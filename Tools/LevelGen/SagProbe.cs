@@ -111,6 +111,15 @@ namespace BS3D.Tools.LevelGen
         /// </summary>
         internal static BepuPhysics.Constraints.SpringSettings? Softness { get; set; }
 
+        /// <summary>
+        /// Threads a run's simulation steps on. 0, the default, is <see cref="PhysicsWorld"/>'s own (one per logical
+        /// processor), which is what the sag gate's threshold was fitted on and what its runs keep. <see cref="PlayProbe"/>
+        /// pins one for its own runs: a run then repeats bit for bit (#946), so its table is the same table every time and
+        /// two tables either side of a rule change differ by the change alone; and a run that takes one core lets several
+        /// processes share the levels between them.
+        /// </summary>
+        internal static int Workers { get; set; }
+
         //The spring the level being played hangs at - Softness when the run pinned one, else the file's own - set per
         //run like the wind clock, and applied the game's way (LatticeSoftness) after the build and after every attach,
         //so a soft level is probed shot by shot as it would play
@@ -266,6 +275,80 @@ namespace BS3D.Tools.LevelGen
         }
 
         /// <summary>
+        /// What one run was like to <b>play</b>, for <see cref="PlayProbe"/> (#1264): the counts a <see cref="Run"/> throws
+        /// away, because the sag gate asks only whether the cluster reached the line. Filled by <see cref="PlayOnce"/> when
+        /// one is handed in and read by nothing in this file, so the gate's own runs are what they were.
+        /// </summary>
+        internal sealed class PlayLog
+        {
+            /// <summary>Removable balls the level hung at the start: what <see cref="LargestRelease"/> is a share of.</summary>
+            public int InitialBalls;
+
+            /// <summary>Shots that released something.</summary>
+            public int Scoring;
+
+            /// <summary>
+            /// Shots whose colour had no landing in the aim band that completes a group, and released nothing: the round with
+            /// nowhere to go. Asked of the lattice before the gun is laid, so it is the deal's doing and not the aim's.
+            /// </summary>
+            public int NowhereToGo;
+
+            /// <summary>
+            /// Shots whose colour had such a landing in the band, and the gun reached none of them (each was behind another
+            /// ball): the round that only stuck although a match stood in the level.
+            /// </summary>
+            public int MatchHidden;
+
+            /// <summary>Shots refused, both rings round the ball they met being full: spent on nothing.</summary>
+            public int Bounced;
+
+            /// <summary>The most balls one shot released.</summary>
+            public int LargestRelease;
+
+            /// <summary>
+            /// Shots after which the lowest ball came within <see cref="PlayProbe.CLOSE_CALL"/> of the line (or under it,
+            /// inside the swing allowance) and the run went on.
+            /// </summary>
+            public int CloseCalls;
+
+            /// <summary>
+            /// Shots after which what was left hanging swung down by <see cref="PlayProbe.SWING_NOTABLE"/> or more: see
+            /// <see cref="DeepestSwing"/> for what is measured.
+            /// </summary>
+            public int Swings;
+
+            /// <summary>
+            /// The furthest one shot's aftermath took the lowest hanging ball <b>down</b>, in world units: from where the
+            /// lowest ball of what the shot left hanging stood when the shot resolved to the lowest point reached in
+            /// <see cref="SHOT_SECONDS"/>, less what the glass itself descended meanwhile. A released weight lets the rest
+            /// spring <i>up</i>, which reads as nothing here; a limb that lost one of its two supports and hinges down reads
+            /// as its drop. A ball parked on the underside is already the lowest ball when the shot resolves, so parking
+            /// reads as nothing either.
+            /// </summary>
+            public float DeepestSwing;
+
+            /// <summary>Takes one resolved shot's aftermath: see the members it fills.</summary>
+            public void Aftermath(float lowestAtResolve, float worstClearance, float glassDescended, bool survived)
+            {
+                if (lowestAtResolve == float.MaxValue || worstClearance == float.MaxValue) return;
+
+                float swing = (lowestAtResolve - ClusterHang.DEATH_Y) - worstClearance - glassDescended;
+
+                if (swing > DeepestSwing) DeepestSwing = swing;
+                if (swing >= PlayProbe.SWING_NOTABLE) Swings++;
+                if (survived && worstClearance < PlayProbe.CLOSE_CALL) CloseCalls++;
+            }
+        }
+
+        /// <summary>
+        /// One run of the level at <paramref name="path"/> with its play written into <paramref name="log"/>: the very run
+        /// <see cref="Play"/> makes of that seed (seed 1 is its first), so <see cref="PlayProbe"/> measures the player the
+        /// sag gate was fitted with and not a second one.
+        /// </summary>
+        internal static Run PlayLogged(string path, int shots, int ceilingStep, int seed, PlayLog log) =>
+            PlayOnce(path, shots, ceilingStep, new Random(seed), trace: false, neutraliseHeavy: false, log);
+
+        /// <summary>
         /// Hangs the level at <paramref name="path"/> and plays it <see cref="RUNS_PER_LEVEL"/> ways.
         /// </summary>
         /// <param name="shots">The design's budget, so the probe stops where the level would.</param>
@@ -345,13 +428,15 @@ namespace BS3D.Tools.LevelGen
             Play(path, shots, ceilingStep, trace: false, neutraliseHeavy: true);
 
         private static Run PlayOnce(string path, int shots, int ceilingStep, Random random, bool trace,
-            bool neutraliseHeavy = false)
+            bool neutraliseHeavy = false, PlayLog log = null)
         {
             _windClock = 0f;
 
             Level level = Level.Load(path);
             BallsMap map = new(level.Map);
             map.Center();
+
+            if (log != null) log.InitialBalls = map.GetRemovableBallsCount();
 
             _spring = Softness ?? (level.Softness is SoftnessSpec softness
                 ? new BepuPhysics.Constraints.SpringSettings(softness.Frequency, softness.Damping) : null);
@@ -402,7 +487,7 @@ namespace BS3D.Tools.LevelGen
             //level as survived.
             Cannon cannon = new(CANNON_ORBIT_CENTRE, orbitRadius);
 
-            using PhysicsWorld world = new();
+            using PhysicsWorld world = new(workerThreads: Workers);
 
             //The glass, exactly as GameplayScreen.BuildCeilingBody makes it: kinematic rather than static
             //because a BallSocket needs a body at both ends, and sized off CeilingPlate's own footprint so the
@@ -477,7 +562,13 @@ namespace BS3D.Tools.LevelGen
                 //attach, and only then ask the match rule. A shot that completes nothing STAYS - which is
                 //two throws in three and is the whole reason this replaced picking a group to delete.
                 Shot shot = FireOneShot(world, cannon, ceiling, ceilingY, map, balls, falling, worldOffsetXna,
-                    random, out BallsReleased released);
+                    random, out BallsReleased released, log);
+
+                //For the play log alone (#1264): where the lowest ball of what the shot LEFT hanging stands as the shot
+                //resolves, and where the glass stands, so the aftermath below can say how far the remainder swung down
+                float lowestAtResolve = log != null ? LowestBallY(balls) : float.MaxValue;
+                float glassAtResolve = ceilingY;
+                float shotWorst = float.MaxValue;
 
                 //⚠ A BOUNCE COSTS A SHOT AND NOTHING ELSE, and treating it as the end of the run was a bug
                 //worth naming: on a dense truss every sampled candidate can come back with both its rings
@@ -504,8 +595,10 @@ namespace BS3D.Tools.LevelGen
                 {
                     //The world still runs: the cluster is swinging from the last landing and the glass may be
                     //mid-step, and a bounce does not pause either.
-                    outcome = Advance(world, ceiling, balls, falling, ref watch, ref worstClearance,
+                    outcome = Advance(world, ceiling, balls, falling, ref watch, ref shotWorst,
                         ref ceilingY, ceilingTargetY, SHOT_SECONDS);
+                    if (shotWorst < worstClearance) worstClearance = shotWorst;
+                    log?.Aftermath(lowestAtResolve, shotWorst, glassAtResolve - ceilingY, survived: outcome == null);
                     continue;
                 }
 
@@ -515,8 +608,12 @@ namespace BS3D.Tools.LevelGen
                 if (ceilingStep > 0 && shotsFired % ceilingStep == 0)
                     ceilingTargetY = MathF.Max(ClusterHang.DEATH_Y, ceilingTargetY - CEILING_DESCENT_PER_STEP);
 
-                outcome = Advance(world, ceiling, balls, falling, ref watch, ref worstClearance,
+                //The shot's own worst, folded into the run's: the same figure Advance kept when it was handed the run's
+                //directly, and the play log's one reading of how low this shot's aftermath went
+                outcome = Advance(world, ceiling, balls, falling, ref watch, ref shotWorst,
                     ref ceilingY, ceilingTargetY, SHOT_SECONDS);
+                if (shotWorst < worstClearance) worstClearance = shotWorst;
+                log?.Aftermath(lowestAtResolve, shotWorst, glassAtResolve - ceilingY, survived: outcome == null);
 
                 if (!trace) continue;
 
@@ -737,7 +834,11 @@ namespace BS3D.Tools.LevelGen
         /// what falls and started choosing where to aim, and lets <see cref="ShotPlacement"/> decide the rest.
         /// </para>
         /// </summary>
-        private static List<XZLevel> PickAimTargets(BallsMap map, BallType loaded, Random random)
+        /// <param name="matchingCells">
+        /// How many gaps in the band would complete a group for <paramref name="loaded"/>, counted before the cap below and
+        /// before the gun is asked whether it can reach one: zero is a round the deal gave nowhere to go (#1264).
+        /// </param>
+        private static List<XZLevel> PickAimTargets(BallsMap map, BallType loaded, Random random, out int matchingCells)
         {
             StaticBall[,,] array = map.GetStaticBallsArray();
             XZLevel size = map.GetStaticBallsArraySize();
@@ -775,6 +876,8 @@ namespace BS3D.Tools.LevelGen
             //The colour's own balls first and everything else behind them, each half shuffled: the caller
             //walks this in order and takes the first shot that is both VISIBLE and lands a match, so the
             //order is the player's preference and the shuffle is what makes five runs five different games.
+            matchingCells = matching.Count;
+
             Shuffle(matching, random);
             Shuffle(anything, random);
             matching.AddRange(anything);
@@ -1008,7 +1111,7 @@ namespace BS3D.Tools.LevelGen
         /// </summary>
         private static Shot FireOneShot(PhysicsWorld world, Cannon cannon, BodyReference ceiling, float ceilingY,
             BallsMap map, PhysicsBall[,,] balls, List<PhysicsBall> falling, Vector3 worldOffset, Random random,
-            out BallsReleased released)
+            out BallsReleased released, PlayLog log = null)
         {
             released = default;
 
@@ -1019,7 +1122,7 @@ namespace BS3D.Tools.LevelGen
             BallType? loaded = LoadedColour(map, random);
             if (loaded == null) return Shot.Nothing;
 
-            List<XZLevel> candidates = PickAimTargets(map, loaded.Value, random);
+            List<XZLevel> candidates = PickAimTargets(map, loaded.Value, random, out int matchingCells);
             if (candidates.Count == 0) return Shot.Nothing;
 
             bool found = false;
@@ -1113,6 +1216,8 @@ namespace BS3D.Tools.LevelGen
                                 maxKick: ShotPush.Feel.Default.MaxKick);
                     }
                 }
+
+                if (log != null) log.Bounced++;
 
                 return Shot.Bounced;
             }
@@ -1208,6 +1313,19 @@ namespace BS3D.Tools.LevelGen
             //swing afterwards runs on the simulation's own step, so it needs no line here.)
             _push.Deliver(world.Simulation, balls, ShotPush.ImpulseOf(BallsConstraintsBuilder.BALL_MASS, flight.ToNumerics(),
                 BallKind.Normal, ShotPush.Feel.Default.Share), ShotPush.Feel.Default.MaxKick);
+
+            //What the round did, for the play log (#1264). A round that released nothing is told apart by WHY: the band
+            //held no landing for its colour at all (the deal), or it held one the gun could not reach (the layout)
+            if (log != null)
+            {
+                if (released.Total > 0)
+                {
+                    log.Scoring++;
+                    if (released.Total > log.LargestRelease) log.LargestRelease = released.Total;
+                }
+                else if (matchingCells == 0) log.NowhereToGo++;
+                else log.MatchHidden++;
+            }
 
             return Shot.Landed;
         }

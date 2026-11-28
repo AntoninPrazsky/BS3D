@@ -71,6 +71,9 @@ Besides the three executables there are eight **tools**, all in `Game.sln` and a
 # Regenerate the pattern levels and the level set
 dotnet run --project Tools\LevelGen\LevelGen.csproj
 
+# What each shipped level is like to play, in figures (#1264): read-only, the whole set or the levels named
+dotnet run --project Tools\LevelGen\LevelGen.csproj -- --play=Colossus,Kepler --deals=8
+
 # Check the scoring still rates the shipped levels the right way round
 dotnet run --project Tools\ScoreSim\ScoreSim.csproj
 
