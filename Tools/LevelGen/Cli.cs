@@ -17,8 +17,8 @@ namespace BS3D.Tools.LevelGen
     internal static partial class Program
     {
         /// <summary>The flags <see cref="Main"/> reads, exactly and by prefix — the one list the refusal below checks.</summary>
-        private static readonly string[] Flags = { "--sag", "--clear", "--arrival", "--cuts", "--drops", "--drops=levels" };
-        private static readonly string[] ValuedFlags = { "--sag=", "--sagfile=", "--clearfile=", "--arrivalfile=", "--wind=", "--softness=" };
+        private static readonly string[] Flags = { "--sag", "--clear", "--arrival", "--cuts", "--drops", "--drops=levels", "--play" };
+        private static readonly string[] ValuedFlags = { "--sag=", "--sagfile=", "--clearfile=", "--arrivalfile=", "--wind=", "--softness=", "--play=", "--deals=" };
 
         /// <summary>Where the prototypes (#604) are written, under the campaign's own directory. See <see cref="Main"/>.</summary>
         private const string PROTOTYPES_DIR = "Prototypes";
@@ -40,7 +40,8 @@ namespace BS3D.Tools.LevelGen
                 foreach (string a in unknown) Console.WriteLine($"Unknown option '{a}'.");
                 if (plain.Length > 1) Console.WriteLine($"More than one output directory: {string.Join(", ", plain)}.");
                 Console.WriteLine("Usage: LevelGen [<output dir>] [--sag[=<name,...>]] [--sagfile=<file,...>] [--clear]"
-                    + " [--clearfile=<file,...>] [--arrival] [--arrivalfile=<file,...>] [--cuts] [--drops[=levels]] [--softness=<Hz>[:<damping>]]");
+                    + " [--clearfile=<file,...>] [--arrival] [--arrivalfile=<file,...>] [--cuts] [--drops[=levels]]"
+                    + " [--play[=<name,...>]] [--deals=<n>] [--softness=<Hz>[:<damping>]]");
                 return 2;
             }
 
@@ -168,6 +169,35 @@ namespace BS3D.Tools.LevelGen
                 try
                 {
                     return DropProbe.Run(FindLevelsDirectory(), args.Any(a => a == "--drops=levels")) ? 0 : 1;
+                }
+                catch (DirectoryNotFoundException e)
+                {
+                    Console.WriteLine(e.Message);
+                    return 1;
+                }
+            }
+
+            //WHAT A LEVEL IS LIKE TO PLAY (#1264): the shipped set, or the levels named, played `--deals=` times each in the
+            //real simulation by the sag probe's player, one line of figures a level. Read-only, like --cuts; see PlayProbe.
+            if (args.Any(a => a == "--play" || a.StartsWith("--play=", StringComparison.Ordinal)))
+            {
+                string[] playOnly = args
+                    .Where(a => a.StartsWith("--play=", StringComparison.Ordinal))
+                    .SelectMany(a => a["--play=".Length..].Split(',', StringSplitOptions.RemoveEmptyEntries))
+                    .ToArray();
+
+                int deals = PlayProbe.DEFAULT_DEALS;
+                string dealsArg = args.FirstOrDefault(a => a.StartsWith("--deals=", StringComparison.Ordinal));
+
+                if (dealsArg != null && (!int.TryParse(dealsArg["--deals=".Length..], out deals) || deals < 1))
+                {
+                    Console.WriteLine($"'{dealsArg}' is not a count of deals: a whole number from 1.");
+                    return 2;
+                }
+
+                try
+                {
+                    return PlayProbe.Run(FindLevelsDirectory(), playOnly, deals) ? 0 : 1;
                 }
                 catch (DirectoryNotFoundException e)
                 {

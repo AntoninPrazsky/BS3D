@@ -20,6 +20,18 @@ Pravidla:
 
 ---
 
+## 2026-11-28 — #1264 LevelGen --play: jak se level hraje, v číslech — desktop (RDT-PC), Claude Code (bs3d-ee)
+
+Hráč sag sondy teď zapisuje, co dřív zahazoval (`SagProbe.PlayLog`), a `--play[=<jména>] --deals=<n>` to vypíše po levelech: rány a jejich rozptyl mezi rozdáními, kuličky bez místa (`nowhere`) a schované za jinou (`hidden`), největší pád, blízkost čáry a zhoupnutí dolů. Jen čte. Tabulka všech 140 levelů je na issue; návod v `docs/formats-and-tools/levelgen-probes.md`.
+
+⚠ Čtyři procesy po 24 vláknech byly pomalejší než jeden: Bepu se o jádra pere. Sonda si proto bere jedno vlákno (`SagProbe.Workers`), což je rychlejší a běh se opakuje bit po bitu; sada se dělí mezi procesy podle jmen. Když má majitel puštěnou hru, pouštěj procesy s prioritou Idle.
+
+⚠ Příznaky nejsou verdikt: Tetra, Ghost, Seam a Trellis, které majitel chválil, mají `LOSES`/`LOTTERY`, protože model střílí bezhlavě. Cube a Cabinet, které vzdal, prohrávají 6 a 8 rozdání z 8.
+
+Otevřené: prahy příznaků zkalibrovat podle majitelova hraní (#1263).
+
+---
+
 ## 2026-11-28 — #1263 #1005 v1.0: 70 levelů v sedmi scénách — desktop (RDT-PC), Claude Code (bs3d-ee)
 
 Druhý hráč zvenčí poslal kritickou zpětnou vazbu na v0.7.0 (vysoké levely, power-upy, snadné hvězdy, rozkolísaný postup, duhová kulička ve třech levelech). Data mu dala za pravdu: medián nejkratšího dohrání 6 ran proti rozpočtu 48, 39 levelů do 4 ran. Záznam, měření a plán: #1263.
