@@ -20,6 +20,18 @@ Pravidla:
 
 ---
 
+## 2026-11-28 — #1263 #1005 v1.0: 70 levelů v sedmi scénách — desktop (RDT-PC), Claude Code (bs3d-ee)
+
+Druhý hráč zvenčí poslal kritickou zpětnou vazbu na v0.7.0 (vysoké levely, power-upy, snadné hvězdy, rozkolísaný postup, duhová kulička ve třech levelech). Data mu dala za pravdu: medián nejkratšího dohrání 6 ran proti rozpočtu 48, 39 levelů do 4 ran. Záznam, měření a plán: #1263.
+
+**Majitel:** v1.0 = 70 vyladěných levelů v sedmi scénách, které vybere on; každý level zahraje člověk; cílem je zábavná hra, ne šíře. Směr (#1005, uzavřeno): fyzikální hlavolam. Hraje na požádání: agent řekne, co pustit, co udělat a čeho si všímat. V téže řeči odsouhlasil: rozdávat z barev v dosahu, Swap zdarma, duhová kulička jako nástroj místo Swapu, Brake pryč, par a hvězdy až nakonec z hraní.
+
+⚠ Agent hratelnost ze skriptů a screenshotů neposuzuje: měří (`LevelGen --play`, #1264) a ptá se. Do výběru sedmi scén se nezačíná žádná změna vzhledu scény (`CLAUDE.md`, „How work is run“).
+
+Otevřené: majitel vybírá scény; od hráče chceme `Stats.json`, `Progress.json` a pět nejlepších a nejhorších levelů.
+
+---
+
 ## 2026-11-27 — #1262 Nicknames: deny "kigger" — Pi (BS3DServer), Claude Code
 
 Po spuštění na itch.io si hráč (ne vlastník) dal přezdívku, přesmyčku rasistické nadávky, a jako jediný hráč pravidel v2 stál první na všech jejích žebříčcích. Ani seznam služby, ani seznam hry slovo „kigger“ neznal. Přidáno do `Nickname.DeniedWords` i do BS3D-API `Nicknames.DeniedWords` (autorita, v0.1.39), testy „K1gger“ a „k_i_g_g_e_r“. Vlastník uloženého hráče přejmenuje přes `admin rename`; samotné přejmenování by nevydrželo, protože každé skóre nese přezdívku ze hry a služba hráče přejmenuje zpět. Teď služba takové skóre odmítne jako `bad-name`. Na další přesmyčku pomůže `admin hide-player`.
