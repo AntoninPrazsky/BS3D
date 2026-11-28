@@ -26,9 +26,11 @@ Druhý hráč zvenčí poslal kritickou zpětnou vazbu na v0.7.0 (vysoké levely
 
 **Majitel:** v1.0 = 70 vyladěných levelů v sedmi scénách, které vybere on; každý level zahraje člověk; cílem je zábavná hra, ne šíře. Směr (#1005, uzavřeno): fyzikální hlavolam. Hraje na požádání: agent řekne, co pustit, co udělat a čeho si všímat. V téže řeči odsouhlasil: rozdávat z barev v dosahu, Swap zdarma, duhová kulička jako nástroj místo Swapu, Brake pryč, par a hvězdy až nakonec z hraní.
 
-⚠ Agent hratelnost ze skriptů a screenshotů neposuzuje: měří (`LevelGen --play`, #1264) a ptá se. Do výběru sedmi scén se nezačíná žádná změna vzhledu scény (`CLAUDE.md`, „How work is run“).
+⚠ Agent hratelnost ze skriptů a screenshotů neposuzuje: měří (`LevelGen --play`, #1264) a ptá se. Hratelnost má přednost před vzhledem (`CLAUDE.md`, „How work is run“).
 
-Otevřené: majitel vybírá scény; od hráče chceme `Stats.json`, `Progress.json` a pět nejlepších a nejhorších levelů.
+Scény (majitel, týž den): Meadow, Desert, Mountains, Aurora, Neon City, Cavern, Big Top. Issue o jiné scéně je `priority-low` (#1265 Dream, #1266 Savana, #1267 Sea).
+
+Otevřené: majitel vybírá hudbu ke scénám (14 rodin na 7 scén); od hráče chceme `Stats.json`, `Progress.json` a pět nejlepších a nejhorších levelů.
 
 ---
 
