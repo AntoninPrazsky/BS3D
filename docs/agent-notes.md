@@ -20,6 +20,18 @@ Pravidla:
 
 ---
 
+## 2026-11-29 — #1270 #1271 hudba pro 1.0: verdikty majitele, varianty, stránky — desktop (RDT-PC), Claude Code (bs3d-ee)
+
+majitel: prošel na sluchátkách sedm rodin scén 1.0 a ke každé nahrávce napsal verdikt (celé na #1270). `puppet` vyřazuje celou, místo ní navrhuje `nebula`; sedm nahrávek se generuje znovu (`summit-celesta`, `summit-piano`, `neon-eurobeat`, `neon-italo`, `nocturne-manouche`, `nocturne-vibes`, `bigtop-ringmaster`); rodiny mimo 1.0 se zatím nechávají. Rodiny ke scénám přiřadí sám.
+
+Hotovo: 28 kandidátů v `C:/Users/panrd/AI/output/masters-1270` se stránkou na výběr (`vyber-variant.html`) a stránka scén s hudbou (scratchpad sezení). Poznámky k traileru 1.0 jsou na #1271 (hudba z `neon`, pády na vokál v `neon-breaks`).
+
+⚠ Sloupce ladění v `measure-music.py` nezabraly na tři nahrávky, které majitel vyřadil jako rozladěné: o ladění kandidátů nic neříkají.
+
+⚠ Zadání s „deep full bass“ dává float mastery se špičkou až 2,25; „clipped runs“ pak nic neznamená.
+
+Otevřené: majitel vybere varianty a přiřadí rodiny; pak zapečení (`MusicBake`) a pořadí v kapitole (Pastoral první).
+
 ## 2026-11-29 — #1269 Swap zdarma, brzda nikde, řez od Věže — desktop (RDT-PC), Claude Code (bs3d-ee)
 
 První část power-upů pro 1.0 (#1263, majitel 28. 11.): Swap nic neutrácí (`PowerupKinds.Spends`, čip nikdy neříká „Swap used“, karta „As often as you like“), brzdu nepřiděluje žádný level (`LevelSet.BrakeChargesAt` vrací 0) a řez přichází ve čtvrté kapitole (`CUT_FROM_BLOCK` 4), takže jeho karta otevírá Column. Nápověda už brzdu nezmiňuje.
