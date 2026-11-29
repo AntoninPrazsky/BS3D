@@ -125,23 +125,76 @@ namespace Prazsky.BS3D
                 for (byte x = 0; x < map.StageSizeX; x++)
                     for (byte z = 0; z < map.StageSizeZ; z++)
                     {
-                        Vector3 world = map.GetRealCenteredPosition(new XZLevel(x, z, level)) + worldOffset;
-                        float cellHorizontal = MathF.Sqrt(world.X * world.X + world.Z * world.Z);
+                        XZLevel cell = new(x, z, level);
 
-                        if (cellHorizontal > horizontalLimit) continue;
-
-                        //Facing shot: the gun on the same side as the cell, so the horizontal separation is the
-                        //smallest it can be and the elevation the steepest. Floored at 1 so a cell directly under
-                        //the carriage cannot divide the angle by nothing.
-                        float facingSeparation = MathF.Max(orbitRadius - cellHorizontal, 1f);
-                        float facingElevation = MathF.Atan2(world.Y - trunnionsY, facingSeparation);
+                        if (!TryFacingElevation(map, cell, orbitRadius, trunnionsY, worldOffset, horizontalLimit,
+                            out float facingElevation, out float worldY)) continue;
 
                         total++;
                         if (facingElevation > maxElevation) unreachable++;
-                        if (facingElevation > worstElevation) { worstElevation = facingElevation; worstCell = new XZLevel(x, z, level); worstY = world.Y; }
+                        if (facingElevation > worstElevation) { worstElevation = facingElevation; worstCell = cell; worstY = worldY; }
                     }
 
             return new AimReachabilityResult(total, unreachable, worstCell, worstY, worstElevation);
+        }
+
+        /// <summary>
+        /// The highest level the gun can be laid on <b>whole</b>: every cell of it, and of every level under it, is a
+        /// facing shot within <paramref name="maxElevation"/>. One less than the lowest level holding a cell that is not,
+        /// so <c>-1</c> when not even level 0 is in reach and the field's top level when all of it is.
+        /// <para>
+        /// <see cref="Check"/>'s question asked upwards, cell for cell in the same arithmetic
+        /// (<see cref="TryFacingElevation"/>): <see cref="Check"/> passes with this as its <c>highestLevel</c> and fails
+        /// with one more. That agreement is what it is for. The Game holds a tall level's gun to a band, feeds the column
+        /// down until its underside is in reach by <see cref="Check"/>, and deals the magazine from the colours hanging in
+        /// reach by this (<see cref="MagazineDeal"/>, #1268): a deal that measured reach its own way would call a band
+        /// empty that the feed had just called delivered.
+        /// </para>
+        /// <para>
+        /// It reads cells and not balls, as <see cref="Check"/> does, so it is pure geometry: it changes with the hang
+        /// (<paramref name="worldOffset"/>), the gun's stand and its clamp, and with nothing a shot does. It stops at the
+        /// first cell out of reach, which on a banded field is a few levels up.
+        /// </para>
+        /// </summary>
+        /// <inheritdoc cref="Check" path="/param"/>
+        public static int HighestReachableLevel(BallsMap map, float orbitRadius, float trunnionsY, float maxElevation,
+            Vector3 worldOffset = default, float horizontalLimit = float.MaxValue)
+        {
+            if (map == null) throw new ArgumentNullException(nameof(map));
+
+            for (byte level = 0; level < map.Levels; level++)
+                for (byte x = 0; x < map.StageSizeX; x++)
+                    for (byte z = 0; z < map.StageSizeZ; z++)
+                        if (TryFacingElevation(map, new XZLevel(x, z, level), orbitRadius, trunnionsY, worldOffset,
+                            horizontalLimit, out float facingElevation, out _) && facingElevation > maxElevation)
+                            return level - 1;
+
+            return map.Levels - 1;
+        }
+
+        /// <summary>
+        /// The elevation the facing shot at one cell demands, and the cell's world height; false for a cell beyond
+        /// <paramref name="horizontalLimit"/>, which is not asked about. The one copy of the arithmetic
+        /// <see cref="Check"/> and <see cref="HighestReachableLevel"/> share.
+        /// </summary>
+        private static bool TryFacingElevation(BallsMap map, XZLevel cell, float orbitRadius, float trunnionsY,
+            Vector3 worldOffset, float horizontalLimit, out float facingElevation, out float worldY)
+        {
+            Vector3 world = map.GetRealCenteredPosition(cell) + worldOffset;
+            float cellHorizontal = MathF.Sqrt(world.X * world.X + world.Z * world.Z);
+
+            worldY = world.Y;
+            facingElevation = 0f;
+
+            if (cellHorizontal > horizontalLimit) return false;
+
+            //Facing shot: the gun on the same side as the cell, so the horizontal separation is the
+            //smallest it can be and the elevation the steepest. Floored at 1 so a cell directly under
+            //the carriage cannot divide the angle by nothing.
+            float facingSeparation = MathF.Max(orbitRadius - cellHorizontal, 1f);
+            facingElevation = MathF.Atan2(world.Y - trunnionsY, facingSeparation);
+
+            return true;
         }
     }
 

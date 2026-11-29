@@ -1066,9 +1066,32 @@ namespace BS3D.Tools.LevelGen
         private static readonly List<XZLevel> _candidateZaps = new();
 
         /// <summary>
-        /// What the barrel is loaded with — <b>uniform over the colours still standing</b>, which is
-        /// <c>GameplayScreen.RandomBallType</c>'s rule exactly, count-blind and all. The magazine's queue of
-        /// five only delays that draw, so a probe that draws per shot loads the same distribution.
+        /// The deepest field the game's camera frames whole (<c>GameplayScreen.FRAMED_LEVELS</c>): a field of more
+        /// levels is a <b>tall</b> one, whose gun the game holds to a band above the underside and whose magazine it
+        /// deals from that band (<see cref="DealReachTop"/>).
+        /// </summary>
+        private const int FRAMED_LEVELS = 18;
+
+        /// <summary>
+        /// The highest level the deal may take a colour from, as the game's <c>GameplayScreen.DealReachTop</c> says it
+        /// (#1268): every level on a field framed whole, and on a tall one the band this player aims in, the underside
+        /// plus <see cref="AIM_BAND_LEVELS"/>.
+        /// <para>
+        /// ⚠ <b>The band is this probe's, not the game's.</b> The game holds the band where the level hung it at the load
+        /// and feeds the column down into it, so after a feed its band is a level or two thick; this probe plays no feed
+        /// and takes the underside plus five at every shot. The rule that says which colours a band allows is the one
+        /// copy (<see cref="MagazineDeal"/>); how much it changes a tall level in the game is more than this measures.
+        /// </para>
+        /// </summary>
+        private static int DealReachTop(BallsMap map) =>
+            map.Levels > FRAMED_LEVELS ? map.GetLowestOccupiedLevel() + AIM_BAND_LEVELS : MagazineDeal.WHOLE_FIELD;
+
+        /// <summary>
+        /// What the barrel is loaded with — <b>uniform over the colours the magazine may load</b>: the colours still
+        /// standing, and on a tall field the ones standing in the aim band, which is
+        /// <c>GameplayScreen.RandomBallType</c>'s rule through the same <see cref="MagazineDeal"/> (#1268), count-blind
+        /// and all. The magazine's queue of five only delays that draw, and the game re-colours a loaded round whose
+        /// colour has left the band, so a probe that draws per shot loads the same distribution.
         /// <para>
         /// <b>Over the MATCHABLE balls only (#323/#325)</b>, which is <c>RecountBallTypes</c>'s own rule and
         /// not a nicety. A rock carries a colour in the file that nothing reads — the granite shading
@@ -1092,6 +1115,17 @@ namespace BS3D.Tools.LevelGen
                         if (ball != null && BallKinds.Matchable(ball.Kind) && !live.Contains(ball.Type))
                             live.Add(ball.Type);
                     }
+
+            //Which of them the magazine may load is the game's own rule (#1268). On a field framed whole it removes
+            //nothing, so such a level draws from its seed exactly what it drew before the rule existed
+            Span<int> counts = stackalloc int[BallTypes.Count];
+            Span<int> lowestLevels = stackalloc int[BallTypes.Count];
+            MagazineDeal.Census(map, counts, lowestLevels);
+
+            int reachTop = DealReachTop(map);
+
+            for (int i = live.Count - 1; i >= 0; i--)
+                if (!MagazineDeal.MayLoad(counts, lowestLevels, reachTop, live[i])) live.RemoveAt(i);
 
             return live.Count == 0 ? null : live[random.Next(live.Count)];
         }
