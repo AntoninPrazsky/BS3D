@@ -2,7 +2,7 @@
 
 Everything the game says back to the player: the HUD, the tutorial, the sound, the music, the pad's rumble, the backlit keyboard, the fireworks and the cup, the light that runs through the cluster, and the camera that follows a good shot down.
 
-**What a player is shown, and when, is the part that decides whether a newcomer understands the game** ([The HUD](game-feedback/hud.md), [The tutorial](game-feedback/tutorial.md)): a mechanism ships with the cue that teaches it. **A sound is pleasant before it is credible, and its identity sits in 300 Hz–4 kHz**, because the owner listens on monitor speakers that drop the bass. **Generated recordings replace the procedural score**, which stays as the About page's player.
+**What a player is shown, and when, is the part that decides whether a newcomer understands the game** ([The HUD](game-feedback/hud.md), [The tutorial](game-feedback/tutorial.md)): a mechanism ships with the cue that teaches it. **A sound is pleasant before it is credible, and its identity sits in 300 Hz–4 kHz**, because the owner listens on monitor speakers that drop the bass. **Generated recordings replace the procedural score**, which stays as the About page's player, **and the music is judged on headphones, where its bass counts** ([Making the recordings](game-feedback/music-generation.md#naming-a-familys-offenders)).
 
 ## Sub-documents
 
