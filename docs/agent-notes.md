@@ -20,6 +20,18 @@ Pravidla:
 
 ---
 
+## 2026-11-29 — #1268 #1263 rozdávání z pásma dosahu, data druhého hráče — desktop (RDT-PC), Claude Code (bs3d-ee)
+
+Na vysokém levelu (pole hlubší než `FRAMED_LEVELS`) zásobník, dokud drží clamp, nabíjí jen barvy visící v dosahu děla, a náboj, jehož barva z dosahu odešla, se přebarví. Pravidlo je `MagazineDeal` v knihovně, sdílí ho hra i `SagProbe`; dosah je `AimReachability.HighestReachableLevel`, otázka feedu položená směrem nahoru. Sonda na 31 vysokých levelech: `nowhere` 14 → 0 %, rány 16 → 13, prohraná rozdání 27 → 18; krátké levely vyšly bit po bitu stejně.
+
+⚠ Po feedu je v dosahu jediné patro. Sonda feed nehraje a bere spodek + 5 pater, takže ve hře je změna větší, než sonda měří.
+
+⚠ Transmute vysokého levelu běží až po `FeedTallColumn`: před ním je pásmo prázdné a náboj se přebarvil dvakrát.
+
+majitel (29. 11.): hudba se posuzuje na sluchátkách, basy jsou důležité. Data druhého hráče jsou na #1263: 139 ze 140 levelů na čtyři hvězdy, level trvá 23 s, žádná prohra pro došlé kuličky.
+
+Otevřené: majitel zahraje dva levely Věže (`verdict-hands`); výběr hudby; cílová délka levelu.
+
 ## 2026-11-28 — #1264 LevelGen --play: jak se level hraje, v číslech — desktop (RDT-PC), Claude Code (bs3d-ee)
 
 Hráč sag sondy teď zapisuje, co dřív zahazoval (`SagProbe.PlayLog`), a `--play[=<jména>] --deals=<n>` to vypíše po levelech: rány a jejich rozptyl mezi rozdáními, kuličky bez místa (`nowhere`) a schované za jinou (`hidden`), největší pád, blízkost čáry a zhoupnutí dolů. Jen čte. Tabulka všech 140 levelů je na issue; návod v `docs/formats-and-tools/levelgen-probes.md`.

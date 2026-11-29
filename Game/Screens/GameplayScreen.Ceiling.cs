@@ -3,6 +3,7 @@ using BepuPhysics;
 using BS3D.Audio;
 using Microsoft.Xna.Framework;
 using Prazsky.BS3D;
+using Prazsky.BS3D.GameStructure;
 using Prazsky.BS3D.Physics;
 using Prazsky.Core.Render;
 using Prazsky.Core.Tools;
@@ -299,6 +300,52 @@ namespace BS3D.Screens
         private bool UndersideInReachAt(byte lowest, float hangY) =>
             AimReachability.Check(_map, _cannon.RestRadius, RestTrunnionY, _cannon.ElevationLimit, lowest,
                 new Vector3(_clusterWorldOffset.X, hangY, _clusterWorldOffset.Z), _tallAimHeldHorizontal).Pass;
+
+        /// <summary>
+        /// The highest level the magazine may deal a colour from (#1268): <see cref="MagazineDeal.WHOLE_FIELD"/> on a
+        /// level the camera frames whole and on a tall one whose clamp has lifted, and while the clamp holds, the highest
+        /// level the gun can be laid on whole where the glass will hang once every queued step has come down
+        /// (<see cref="AimReachability.HighestReachableLevel"/> at <see cref="QueuedHangY"/>).
+        /// <para>
+        /// <b>The feed's question, asked upwards</b>: the same clamp, the same rest stance, the same held horizontal reach
+        /// and the same queued hang as <see cref="UndersideInReachAt"/>, so the level the feed has just brought into
+        /// reach is one the deal calls in reach. At the queued hang and not the glass's present one for the feed's own
+        /// reason (#843): a pour is on its way down, and a round dealt now is fired after it has arrived.
+        /// </para>
+        /// <para>
+        /// Geometry only: it reads cells, not balls, and stops at the first cell out of reach, a few levels up. A
+        /// landing asks it up to six times (its transmute, and a draw for every round that re-colours), so the walk is
+        /// <b>kept until one of the things it is computed from moves</b>: the map, the queued hang, the clamp, the rest
+        /// stance or the held horizontal reach. Keyed by those and not by a stale flag, which would have to be raised by
+        /// every queued step, brake, lift, load and resize, and would be wrong the day one more thing moved the glass.
+        /// </para>
+        /// </summary>
+        private int DealReachTop()
+        {
+            if (!FieldIsTallerThanFrame || _tallAimLifted || _map == null) return MagazineDeal.WHOLE_FIELD;
+
+            float hangY = QueuedHangY, clamp = _cannon.ElevationLimit, radius = _cannon.RestRadius;
+
+            if (!ReferenceEquals(_dealReachMap, _map) || hangY != _dealReachHangY || clamp != _dealReachClamp
+                || radius != _dealReachRadius || _tallAimHeldHorizontal != _dealReachHorizontal)
+            {
+                _dealReachMap = _map;
+                _dealReachHangY = hangY;
+                _dealReachClamp = clamp;
+                _dealReachRadius = radius;
+                _dealReachHorizontal = _tallAimHeldHorizontal;
+
+                _dealReachTop = AimReachability.HighestReachableLevel(_map, radius, RestTrunnionY, clamp,
+                    new Vector3(_clusterWorldOffset.X, hangY, _clusterWorldOffset.Z), _tallAimHeldHorizontal);
+            }
+
+            return _dealReachTop;
+        }
+
+        //What DealReachTop's kept answer was computed from, and the answer
+        private BallsMap _dealReachMap;
+        private float _dealReachHangY, _dealReachClamp, _dealReachRadius, _dealReachHorizontal;
+        private int _dealReachTop;
 
         //Whether a brake's lift would still leave a tall column's underside in reach (#843), and whether that answer has
         //to be asked again. Read every frame by the HUD's chip and on every press; asked again only when something it

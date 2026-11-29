@@ -175,7 +175,10 @@ namespace BS3D.Screens
                 //through on EVERY clear, not only on the late landing its report describes. Not a special case for
                 //the ending either: a queue cannot be re-coloured towards a live colour when none is left, and
                 //RandomBallType's own empty-cluster branch is the one that would answer here.
-                if (AnyBallTypeAlive()) Transmute();
+                //
+                //A tall level's transmute waits for the feed below (TransmuteAfterFeed, #1268): which colours are in
+                //the gun's reach is not known until the feed has been asked.
+                if (AnyBallTypeAlive() && !FieldIsTallerThanFrame) Transmute();
             }
 
             //Before the clear test, because a shot that empties the field is the one most worth watching and
@@ -188,6 +191,7 @@ namespace BS3D.Screens
             //And the cluster has just changed, which is the only thing that can put a tall level's underside
             //out of reach
             FeedTallColumn();
+            TransmuteAfterFeed();
 
             CheckLevelCleared();
 
@@ -313,10 +317,11 @@ namespace BS3D.Screens
                         _ripple.StartAt(_physicsBalls, bomb);
 
                         RecountBallTypes();
-                        if (AnyBallTypeAlive()) Transmute();
+                        if (AnyBallTypeAlive() && !FieldIsTallerThanFrame) Transmute();
 
                         TryBeginDropCinematic(released);
                         FeedTallColumn();
+                        TransmuteAfterFeed();
                         CheckLevelCleared();
                         return;
                     }
@@ -1668,21 +1673,9 @@ namespace BS3D.Screens
         /// </summary>
         private void RecountBallTypes()
         {
-            for (int i = 0; i < _ballsOfType.Length; i++) _ballsOfType[i] = 0;
-
-            StaticBall[,,] balls = _map.GetStaticBallsArray();
-            XZLevel size = XZLevel.FromArray(balls);
-
-            for (int level = 0; level < size.Level; level++)
-                for (int x = 0; x < size.X; x++)
-                    for (int z = 0; z < size.Z; z++)
-                    {
-                        StaticBall ball = balls[x, z, level];
-                        if (ball == null || !BallKinds.Matchable(ball.Kind)) continue;
-
-                        int index = (int)ball.Type - 1;
-                        if (index >= 0 && index < _ballsOfType.Length) _ballsOfType[index]++;
-                    }
+            //The walk and its kind rule are the library's (#1268): the play probe takes the same census, and with it the
+            //level each colour hangs lowest at, which is what the deal asks on a tall level
+            MagazineDeal.Census(_map, _ballsOfType, _lowestLevelOfType);
 
             //A wildcard cycles among exactly the colours that are still hanging (#330), and it is fed from here
             //so that it cannot go stale: this is the one method that knows what is left. It matters beyond the
@@ -1757,15 +1750,22 @@ namespace BS3D.Screens
         /// the one the slot fades out of — for a slot caught mid-transmute, the colour it was already fading out
         /// of — and runs the dissolve over <see cref="Magazine.TRANSMUTE_SECONDS"/>.
         /// </para>
+        /// <para>
+        /// <b>On a tall level a colour that has left the gun's reach is re-coloured too</b> (#1268,
+        /// <see cref="MagazineDeal.MayLoad"/>). The deal alone would not keep the barrel honest there: a round is dealt
+        /// <see cref="Magazine.SIZE"/> shots before it fires, and a band is eaten in fewer, so the queue would hold up to
+        /// four rounds of the band that has just gone while their colours still hang overhead, out of reach. It is the
+        /// stale queue above, with "nowhere in the cluster" read as "nowhere the gun can go".
+        /// </para>
         /// </summary>
         private void Transmute()
         {
+            int reachTop = DealReachTop();
+
             for (int slot = 0; slot < Magazine.SIZE; slot++)
             {
                 BallType loaded = _magazine.Peek(slot);
-
-                int index = (int)loaded - 1;
-                if (index >= 0 && index < _ballsOfType.Length && _ballsOfType[index] > 0) continue;
+                if (MagazineDeal.MayLoad(_ballsOfType, _lowestLevelOfType, reachTop, loaded)) continue;
 
                 BallType replacement = RandomBallType();
                 if (replacement == loaded) continue; //nothing survives to swap to; leave it alone
@@ -1773,8 +1773,35 @@ namespace BS3D.Screens
                 //The ball it is fading OUT of is whatever is on screen now — Recolour keeps that, see its remarks
                 _magazine.Recolour(slot, replacement);
 
-                Console.WriteLine($"[transmute] slot {slot}: {_magazine.Slot(slot).FadingFrom} is gone from the cluster -> {replacement}");
+                //The colour the round was LOADED with, which is the one this is about. The slot's FadingFrom is what is
+                //on screen, and for a slot caught mid-dissolve that is an older colour still
+                int index = (int)loaded - 1;
+                bool hangs = index >= 0 && index < _ballsOfType.Length && _ballsOfType[index] > 0;
+
+                Console.WriteLine($"[transmute] slot {slot}: {loaded} "
+                    + (hangs ? $"hangs out of the gun's reach (above level {reachTop})" : "is gone from the cluster")
+                    + $" -> {replacement}");
             }
+        }
+
+        /// <summary>
+        /// A tall level's transmute, which waits until <see cref="FeedTallColumn"/> has been asked (#1268); a level
+        /// framed whole has had its own where the landing took the census, and this does nothing there.
+        /// <para>
+        /// The order is the point. Which colours hang in the gun's reach depends on where the glass will hang, and a
+        /// landing that eats the last of a band is the one that moves it: before the feed the band holds nothing, which
+        /// restricts nothing, and a transmute run there re-colours a dead round to any colour of the column, most of
+        /// them overhead; the feed then queues the descents that bring the next band into reach, and the same round
+        /// would be re-coloured a second time. Asked once, after the feed, every round is re-coloured to what the gun
+        /// will reach when the pour has come down. On the landing's own gate: not once the level is decided, and not
+        /// with nothing left to re-colour to (#176).
+        /// </para>
+        /// </summary>
+        private void TransmuteAfterFeed()
+        {
+            if (LevelDecided || !FieldIsTallerThanFrame || !AnyBallTypeAlive()) return;
+
+            Transmute();
         }
 
         /// <summary>
@@ -1793,27 +1820,21 @@ namespace BS3D.Screens
         /// <see cref="RecountBallTypes"/>), drawn evenly among them off the session's seeded generator (#582).
         /// Not a static method by accident — the live set changes with every shot that lands, so it cannot
         /// be static the way it was when the cluster was a fixed pyramid.
+        /// <para>
+        /// <b>And on a tall level, while its gun is held to the working band, one of the colours hanging in the gun's
+        /// reach</b> (<see cref="DealReachTop"/>, #1268). The rule is <see cref="MagazineDeal"/>'s, which says why and
+        /// what a band holding nothing does; the draw is as even as it was and takes one number off the generator, so
+        /// a level framed whole deals from its seed exactly what it dealt before.
+        /// </para>
         /// </summary>
         private BallType RandomBallType()
         {
-            int live = 0;
-            for (int i = 0; i < _ballsOfType.Length; i++) if (_ballsOfType[i] > 0) live++;
+            if (MagazineDeal.TryDraw(_ballsOfType, _lowestLevelOfType, DealReachTop(), _random, out BallType type))
+                return type;
 
             //An empty cluster — a level authored with no balls, or one the player has just cleared. There is
             //nothing left to match, so what is loaded cannot matter; the default four keep the barrel full.
-            if (live == 0) return DEFAULT_BALL_TYPES[_random.Next(DEFAULT_BALL_TYPES.Length)];
-
-            int pick = _random.Next(live);
-
-            for (int i = 0; i < _ballsOfType.Length; i++)
-            {
-                if (_ballsOfType[i] <= 0) continue;
-                if (pick == 0) return (BallType)(i + 1);
-
-                pick--;
-            }
-
-            return DEFAULT_BALL_TYPES[0]; //unreachable: pick < live, and live is the count of the loop's hits
+            return DEFAULT_BALL_TYPES[_random.Next(DEFAULT_BALL_TYPES.Length)];
         }
 
         #endregion

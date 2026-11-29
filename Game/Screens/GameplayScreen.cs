@@ -414,6 +414,13 @@ namespace BS3D.Screens
         private readonly int[] _ballsOfType = new int[BallRenderSet.TYPE_COUNT];
 
         /// <summary>
+        /// The lowest level each colour's matchable balls hang at, by colour less one, taken in the same walk as
+        /// <see cref="_ballsOfType"/> (<see cref="MagazineDeal.Census"/>). What says whether a colour hangs inside the band
+        /// a tall level's gun is held to (<see cref="DealReachTop"/>, #1268).
+        /// </summary>
+        private readonly int[] _lowestLevelOfType = new int[BallRenderSet.TYPE_COUNT];
+
+        /// <summary>
         /// Where the lattice frame meets the world, and the <b>only</b> place it does on the drawing side.
         /// <para>
         /// Y hangs the top of the field at <see cref="FIELD_TOP_Y"/> — or higher, when the field is deep
