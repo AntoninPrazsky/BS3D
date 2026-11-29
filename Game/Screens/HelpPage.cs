@@ -777,7 +777,7 @@ namespace BS3D.Screens
 
         //The tab's own lines: what stands before the cluster's kinds, and the aside under them all
         private const string BALLS_LEAD = "Most balls are ordinary. These are not — the first few you will meet as the campaign goes on.";
-        private const string POWERUPS_ASIDE = "And the power-ups — the Swap, the Brake and the Cut — are on the Controls tab.";
+        private const string POWERUPS_ASIDE = "And the power-ups — the Swap and the Cut — are on the Controls tab.";
 
         //THE ODD BALLS AS CARDS on the phone layout (#1183): a card a kind, its live ball over its name, in rows of
         //WideMenuLayout.ODD_BALL_COLUMNS - the cluster's kinds first, then a row of their own for the two the cannon holds and
@@ -1096,9 +1096,6 @@ namespace BS3D.Screens
             column.Widgets.Add(Headed("Throwing away is fair",
                 "When the ball in the gun has nowhere to score, fire it into empty space, or onto a ball of another colour. "
                 + "It costs a shot and your streak, not the level."));
-            column.Widgets.Add(Headed("The brake",
-                $"From chapter\u00A0{LevelSet.BRAKE_FROM_BLOCK}, one press a level lifts the glass a step back up, which is "
-                + "time the ceiling took. It does nothing until the glass has stepped down."));
         }
 
         //The pad's half of every line (#799), the tutorial's bindings exactly (Tutorial.cs): the right stick aims, the right
@@ -1121,7 +1118,6 @@ namespace BS3D.Screens
             (KEY_A + KEY_D, PromptGlyph.PAD_LEFT_STICK_SIDEWAYS, "Walk", "Move the gun round the field."),
             (KEY_W + KEY_S, PromptGlyph.PAD_LEFT_STICK_UP_DOWN, "Step", "In and out: closer means a steeper shot."),
             (KEY_E, PromptGlyph.PAD_X, "Swap", "The next two balls change places."),
-            (KEY_Q, PromptGlyph.PAD_Y, "Brake", "Lifts the glass one step back up."),
             (KEY_R, PromptGlyph.PAD_RB, "Cut", "Your next ball destroys the whole storey it hits."),
             (PromptGlyph.KEY_ESCAPE, PromptGlyph.PAD_MENU, "Pause", $"{BS3DGame.NOTE_ENTRY} is there too."),
         };
@@ -1156,7 +1152,7 @@ namespace BS3D.Screens
 
             //Under the table, one line each: when the three power-ups arrive and their price, said once for the three, and the
             //keys that are not play. The tab fits its frame with both (#997), as it did not with the price on every line
-            column.Widgets.Add(Paragraph("Power-ups", $"Swap from chapter\u00A0{LevelSet.SWAP_FROM_BLOCK}, Brake from {LevelSet.BRAKE_FROM_BLOCK}, Cut from {LevelSet.CUT_FROM_BLOCK}. Each once a level."));
+            column.Widgets.Add(Paragraph("Power-ups", $"Swap from chapter\u00A0{LevelSet.SWAP_FROM_BLOCK}, as often as you like. Cut from chapter\u00A0{LevelSet.CUT_FROM_BLOCK}, once a level."));
             //Not on a phone (#1052), which has no such keys and no window, nor in the phone layout the desktop emulates one in
             //(#1151, inches=), so the emulation shows the phone's tab
             if (!BS3DGame.OnPhone && !_phone)

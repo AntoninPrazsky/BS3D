@@ -8,8 +8,8 @@ namespace BS3D.Tests
     /// Which levels come with a Swap (#213): one from the third chapter on since #705, none before it. A rule of the campaign's
     /// shape (<see cref="LevelSet.SwapChargesAt"/>) rather than a field of each level file, so what is checked here is
     /// the shape: the shipped set's own boundary, and that a set with no chapters, or an index outside the set, grants
-    /// nothing. The price the rule pays for the swap being worth having is that it is one a level - see the doc
-    /// on <see cref="LevelSet.SWAP_FROM_BLOCK"/>.
+    /// nothing. The one a level starts with is what its chip stands on and is never spent (#1269, the doc on
+    /// <see cref="LevelSet.SWAP_FROM_BLOCK"/>).
     /// </summary>
     public class SwapGrantTests
     {
@@ -28,6 +28,23 @@ namespace BS3D.Tests
 
             for (int index = 0; index <= lastOfSecond; index++) Assert.Equal(0, set.SwapChargesAt(index));
             for (int index = lastOfSecond + 1; index < set.Count; index++) Assert.Equal(1, set.SwapChargesAt(index));
+        }
+
+        /// <summary>
+        /// The Swap is free (#1269): a press takes no charge, so the one a level that offers it starts with is still there
+        /// after any number of presses. The Brake and the Cut are spent.
+        /// </summary>
+        [Fact]
+        public void ASwapTakesNoChargeAndTheOtherToolsDo()
+        {
+            Assert.False(BS3D.Screens.PowerupKinds.Spends(BS3D.Screens.PowerupKind.Swap));
+            Assert.True(BS3D.Screens.PowerupKinds.Spends(BS3D.Screens.PowerupKind.Brake));
+            Assert.True(BS3D.Screens.PowerupKinds.Spends(BS3D.Screens.PowerupKind.Cut));
+
+            //And the press is where it is asked: a session that took a charge for every kind would pass the three lines above
+            string source = File.ReadAllText(Path.Combine(Path.GetDirectoryName(Shipped.LevelsDirectory)!, "Screens",
+                "GameplayScreen.Powerups.cs"));
+            Assert.Contains("if (PowerupKinds.Spends(kind)) _run.PowerupCharges[(int)kind]--;", source);
         }
 
         [Fact]

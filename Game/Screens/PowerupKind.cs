@@ -41,4 +41,15 @@ namespace BS3D.Screens
         /// </summary>
         Cut = 3,
     }
+
+    /// <summary>What is true of a <see cref="PowerupKind"/> whatever session holds it.</summary>
+    internal static class PowerupKinds
+    {
+        /// <summary>
+        /// Whether a press of <paramref name="kind"/> takes one of the level's charges. <b>The Swap takes none</b> (#1269,
+        /// the owner's ruling of 2026-11-28): it is a control, pressed as often as the player likes, and the one "charge"
+        /// a level that offers it starts with is only what its chip stands on. The Brake and the Cut are spent.
+        /// </summary>
+        internal static bool Spends(PowerupKind kind) => kind != PowerupKind.Swap;
+    }
 }

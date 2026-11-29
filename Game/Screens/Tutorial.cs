@@ -442,20 +442,20 @@ namespace BS3D.Screens
                 //THE SWAP (#213), the first thing in the game the player carries rather than has done to them. Since #705 a
                 //tool's card (Definition.Tool): offered on the first level that grants one (the third chapter's,
                 //LevelSet.SwapChargesAt), with its chip; until then it was the second chapter's third level, two levels
-                //after its chip. An action card, done when the key is pressed. The detail says the price, because a player
-                //who spends the one swap on the level's first shot has nothing left for the shot that needed it. Its key
-                //stays "swap", so a player taught it on the old schedule is not taught it again.
+                //after its chip. An action card, done when the key is pressed. The detail says it is free (#1269): it said
+                //the price while there was one, and a player who reads no price may still take the tool for a thing to
+                //save. Its key stays "swap", so a player taught it on the old schedule is not taught it again.
                 Lesson = Lesson.Swap, Key = "swap", Tool = true, Action = true,
-                Glyph = KEY_E, Caption = "Swap the next two balls", Detail = "One swap a level",
+                Glyph = KEY_E, Caption = "Swap the next two balls", Detail = "As often as you like",
                 PadGlyph = PAD_X,
-                TouchGlyph = TOUCH_TAP, TouchCaption = "Tap Swap to swap the next two balls", TouchDetail = "One swap a level",
+                TouchGlyph = TOUCH_TAP, TouchCaption = "Tap Swap to swap the next two balls", TouchDetail = "As often as you like",
                 Praise = "Swapped!",
             },
             new()
             {
-                //THE BRAKE (#213, #705): the fourth chapter's tool. Contextual - the glass's first pressure step is the moment it
-                //has a step to give back, and the moment its chip lights - and an action card from there, done when the key is
-                //pressed.
+                //THE BRAKE (#213, #705): granted by no level since #1269 (LevelSet.BrakeChargesAt), so this card is reached
+                //only through powerups=brake:1. Contextual - the glass's first pressure step is the moment it has a step to
+                //give back, and the moment its chip lights - and an action card from there, done when the key is pressed.
                 Lesson = Lesson.Brake, Key = "brake", Tool = true, Contextual = true, Action = true,
                 Glyph = KEY_Q, Caption = "Lift the glass back one step", Detail = "One brake a level",
                 PadGlyph = PAD_Y,
@@ -464,7 +464,7 @@ namespace BS3D.Screens
             },
             new()
             {
-                //THE CUT (#213, #692, #705): the fifth chapter's tool, on the rule the owner settled on #692 - the whole storey
+                //THE CUT (#213, #692, #705): the fourth chapter's tool since #1269, the Tower's, on the rule the owner settled on #692 - the whole storey
                 //the cutter strikes, never more than the cluster's lower half, previewed lit as it is aimed. Done when the key
                 //is pressed, which arms the round in the bore.
                 Lesson = Lesson.Cut, Key = "cut", Tool = true, Action = true,

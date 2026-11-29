@@ -1,25 +1,25 @@
-# Power-ups: Swap, Brake and Cut
+# Power-ups: the Swap and the Cut (and the Brake no level grants)
 
 Part of [The game: a session](../game-session.md).
 
-A **special ball is a map kind; a power-up is the player's E/Q/R** (#213, #392). The owner's order was Swap, Brake, then the anchor cut, each **with a price so the queue and the ceiling stay constraints**.
+A **special ball is a map kind; a power-up is the player's E/Q/R** (#213, #392). **Since #1269 (the owner's ruling of 2026-11-28) the Swap is free, the Brake is granted nowhere and the Cut arrives with the Tower**: a swap a level was a thing to save and so a thing not used (a second outside player called it useless), nobody needed the Brake (#1016; that player's 87 losses were all at the line, on levels that last 23 seconds), and the Cut is first shown on a tall level, where a storey out of the working band drops the most. The owner's first order was Swap, Brake, then the anchor cut, each **with a price so the queue and the ceiling stay constraints**.
 
 ## The grants: one constant each, the campaign's shape
 
 | Tool | Key | From block | Charges |
 |---|---|---|---|
-| Swap | E / pad X | `LevelSet.SWAP_FROM_BLOCK` (3) | 1 a level (`SwapChargesAt`) |
-| Brake | Q / pad Y | `BRAKE_FROM_BLOCK` (4) | 1 a level (`BrakeChargesAt`), **only where `CeilingStep` is set** |
-| Cut | R / pad right bumper | `CUT_FROM_BLOCK` (5) | 1 a level (`CutChargesAt`) |
+| Swap | E / pad X | `LevelSet.SWAP_FROM_BLOCK` (3) | **free**: the 1 of `SwapChargesAt` is what its chip stands on and is never spent (`PowerupKinds.Spends`) |
+| Brake | Q / pad Y | none (`BrakeChargesAt` is 0 everywhere) | reached only by `powerups=brake:1`; the tool, its chip and its card stay built until the owner has played without it |
+| Cut | R / pad right bumper | `CUT_FROM_BLOCK` (4, the Tower) | 1 a level (`CutChargesAt`) |
 
 - All are **0 in a set with no blocks and outside the set**. The grant is the campaign's shape, not a field of each level, so no level file changed, `LevelGen` writes nothing, and `ScoreSim` (which never uses them: the *least* helped player, the conservative side for a gate) is unaffected. One new tool per chapter (#705).
 - `GrantPowerupCharges(index)` sets the charges at install (a retry is granted again). **A charge is never carried between levels** (`LevelRun`). `powerups=swap:3,brake:2,cut:1` assigns over it. Whether once a level is the right price is a **play judgement**: the dials are the three constants.
 - **`Activate` is the one contract**: a power-up is not a shot, never calls `ScoreKeeper`, never feeds the ceiling's cadence. `CanActivate` refuses with the gun's dry "no" (`PlayShotRefused`) and keeps the charge. Scripted: `swap=`, `brake=`, `cut=` (`<t1,...>`, through the very call the key makes).
-- **Taught where the chip first stands** (#705): three chapterless `Tool` lessons in `Tutorial`; the Brake's fires on the glass's **first pressure step** (`AnnounceCeilingStep`), the one moment it has a step to give back. A chip dims to 42 % when spent ("Swap used") and is never removed (a vanished chip reads as a fault).
+- **Taught where the chip first stands** (#705): three chapterless `Tool` lessons in `Tutorial`; the Brake's fires on the glass's **first pressure step** (`AnnounceCeilingStep`), the one moment it has a step to give back. A chip dims to 42 % when spent ("Cut used") and is never removed (a vanished chip reads as a fault).
 
 ## Swap
 
-Exchanges the muzzle slot with the one behind it: no ball, no budget, no ceiling. **The price keeps "play what comes" a constraint.** `Magazine.SwapSlots(a, b, crossFade: true)` exchanges the slots at once, then each dissolves into its new colour over `Magazine.SWAP_FADE_SECONDS` (plain rounds only): what the strip's discs show. **In the bore the two rounds are seen to slide through each other** along it, smeared, under the dither's heaviest cross-fade, with the Swap's own whoosh from the muzzle (#871, [The Swap passes the rounds through each other](../game-feedback/swap-effect.md)); that picture changes nothing here, and a shot fired mid-swap leaves at once as the round now at the muzzle.
+Exchanges the muzzle slot with the one behind it: no ball, no budget, no ceiling, **and no charge** (#1269): `Activate` spends nothing for it, so the chip never reads "Swap used" and a second press in one level trades the rounds back. What the queue still asks is that one of the next two rounds is played. `Magazine.SwapSlots(a, b, crossFade: true)` exchanges the slots at once, then each dissolves into its new colour over `Magazine.SWAP_FADE_SECONDS` (plain rounds only): what the strip's discs show. **In the bore the two rounds are seen to slide through each other** along it, smeared, under the dither's heaviest cross-fade, with the Swap's own whoosh from the muzzle (#871, [The Swap passes the rounds through each other](../game-feedback/swap-effect.md)); that picture changes nothing here, and a shot fired mid-swap leaves at once as the round now at the muzzle.
 
 **Its chip points at the cure** (#845): while a streak runs, the round in the bore has nowhere to score and the round behind has somewhere, it flashes "Swap · keep ×3" ([the chips](../game-feedback/hud-magazine-and-muzzle.md#the-power-up-chips)). A swap that would load a second round with nowhere to score is no cure, so the chip stays dark then.
 

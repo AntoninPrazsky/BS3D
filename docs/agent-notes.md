@@ -20,6 +20,16 @@ Pravidla:
 
 ---
 
+## 2026-11-29 — #1269 Swap zdarma, brzda nikde, řez od Věže — desktop (RDT-PC), Claude Code (bs3d-ee)
+
+První část power-upů pro 1.0 (#1263, majitel 28. 11.): Swap nic neutrácí (`PowerupKinds.Spends`, čip nikdy neříká „Swap used“, karta „As often as you like“), brzdu nepřiděluje žádný level (`LevelSet.BrakeChargesAt` vrací 0) a řez přichází ve čtvrté kapitole (`CUT_FROM_BLOCK` 4), takže jeho karta otevírá Column. Nápověda už brzdu nezmiňuje.
+
+Brzda zůstává postavená (čip, karta, `CeilingDescent.Brake`) a `powerups=brake:1` ji zapne; kód se odstraní, až majitel odehraje bez ní.
+
+⚠ `LevelGen --cuts` pořád měří staré pravidlo jedné kuličky, ne patro (#692): na Věži hlásí 1. Z rozložení levelů: řez na horním okraji úvodního pásma vezme na Column 135 z 540 kuliček.
+
+Otevřené: majitel zahraje Věž (`verdict-hands`, spolu s #1268); druhá část je duhový náboj.
+
 ## 2026-11-29 — #1268 #1263 rozdávání z pásma dosahu, data druhého hráče — desktop (RDT-PC), Claude Code (bs3d-ee)
 
 Na vysokém levelu (pole hlubší než `FRAMED_LEVELS`) zásobník, dokud drží clamp, nabíjí jen barvy visící v dosahu děla, a náboj, jehož barva z dosahu odešla, se přebarví. Pravidlo je `MagazineDeal` v knihovně, sdílí ho hra i `SagProbe`; dosah je `AimReachability.HighestReachableLevel`, otázka feedu položená směrem nahoru. Sonda na 31 vysokých levelech: `nowhere` 14 → 0 %, rány 16 → 13, prohraná rozdání 27 → 18; krátké levely vyšly bit po bitu stejně.

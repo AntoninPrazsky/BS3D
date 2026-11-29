@@ -15,7 +15,7 @@ What a level is while it is played: the simulation, the cluster, the gun, the le
 - [The magazine](game-session/magazine-and-transmute.md): which colours may be loaded, transmute, the slot, the dither cross-fade.
 - [Special balls: the kinds a level places](game-session/special-balls.md): rock, glass, bomb, zap, acid, frozen, infectious, buckshot; what ships.
 - [Special balls: shot and mass](game-session/special-balls-shot-and-mass.md): gravity, heavy, the wildcard.
-- [Power-ups](game-session/powerups.md): Swap, Brake, Cut: grants, prices, chips, cards, the cutter's rules.
+- [Power-ups](game-session/powerups.md): the free Swap, the Cut, the Brake no level grants: grants, chips, cards, the cutter's rules.
 - [Online scores](game-session/online-scores.md): what is sent, losses as attempts, the outbox, which refusals are final, the worker.
 - [Boards, High Scores and Top Players](game-session/online-boards-ui.md): the result plate, level boards, the High Scores page, the players' ranking and its podium.
 - [Play statistics](game-session/play-statistics.md): starts, retries, clears, losses, quits and skips per level in `Stats.json`, the report, and the batches, naming no player, sent with online scores on.
