@@ -278,37 +278,34 @@ namespace Prazsky.BS3D.Levels
         /// The first block (counted from 1) whose levels come with a Swap charge (#213): the third chapter since #705, the
         /// owner's wish - one new thing at a time, each taught the first time the player sees it, and nothing beside the
         /// score, which the second chapter teaches (#666). It was the second until then, and its chip stood unexplained in
-        /// the corner while the Gallery taught the streak and the budget. The price of the swap is that it is one a level
-        /// — the queue is a constraint only because "play what comes" is the one thing it asks, and a swap that could be
-        /// spent any number of times, or held over from one level to the next, would end that.
+        /// the corner while the Gallery taught the streak and the budget.
+        /// <para>
+        /// <b>It has no price since #1269</b> (the owner's ruling of 2026-11-28, reversing his first order that it carry
+        /// one): a swap a level was a thing to save and so a thing not used, and a second outside player called it useless
+        /// in those words. It is a control now, pressed as often as the player likes; what the queue still asks is that
+        /// one of the next two rounds is played.
+        /// </para>
         /// </summary>
         public const int SWAP_FROM_BLOCK = 3;
 
         /// <summary>
-        /// How many Swap charges the level at <paramref name="index"/> starts with (#213): one from
+        /// Whether the level at <paramref name="index"/> offers the Swap (#213), as the count its chip stands on: one from
         /// <see cref="SWAP_FROM_BLOCK"/> on, none before it, and none in an index outside the set or in a set that
-        /// names no blocks (where "the second chapter" has no meaning). A rule of the campaign's shape rather than a
-        /// property of each level file, so no level was touched, LevelGen writes nothing new and a level file can
-        /// still be moved between chapters without a charge to move with it.
+        /// names no blocks (where "the third chapter" has no meaning). <b>The one is never spent</b> (#1269): the game
+        /// takes no charge for a swap. A rule of the campaign's shape rather than a property of each level file, so no
+        /// level was touched, LevelGen writes nothing new and a level file can still be moved between chapters.
         /// </summary>
         public int SwapChargesAt(int index) =>
             index >= 0 && index < Count && HasBlocks && BlockNumber(index) >= SWAP_FROM_BLOCK ? 1 : 0;
 
         /// <summary>
-        /// The first block (counted from 1) whose levels come with a Brake charge (#213): the fourth chapter since #705, one
-        /// tool per chapter after the Swap's third, so the player has the queue's tool in hand before the ceiling's
-        /// arrives. The price is the same shape as the Swap's — one a level, never carried over — because a brake that
-        /// could be pressed at will would take the pressure the ceiling exists to apply out of the game.
+        /// The first block (counted from 1) whose levels come with an anchor cut (#213's third step): <b>the fourth chapter
+        /// since #1269</b>, the Tower, the first whose levels are tall. The owner's wish (2026-11-28): the Cut is first
+        /// shown on a tall level, where a storey taken out of the working band drops the most. It was the fifth from #705,
+        /// behind the Brake's fourth; with the Brake granted nowhere (<see cref="BrakeChargesAt"/>) the slot is free, and one
+        /// new tool still arrives a chapter, after the queue's (the third). One a level, never carried over.
         /// </summary>
-        public const int BRAKE_FROM_BLOCK = 4;
-
-        /// <summary>
-        /// The first block (counted from 1) whose levels come with an anchor cut (#213's third step): the fifth chapter since
-        /// #705, after the queue's tool (the third) and the ceiling's (the fourth) — one new tool a chapter, so the player has
-        /// met what a support is (the Coil's ropes, the Tower's frames) before a tool that cuts one. One a level, never
-        /// carried over, like the other two.
-        /// </summary>
-        public const int CUT_FROM_BLOCK = 5;
+        public const int CUT_FROM_BLOCK = 4;
 
         /// <summary>
         /// How many Cut charges the level at <paramref name="index"/> starts with (#213): one from
@@ -319,14 +316,18 @@ namespace Prazsky.BS3D.Levels
             index >= 0 && index < Count && HasBlocks && BlockNumber(index) >= CUT_FROM_BLOCK ? 1 : 0;
 
         /// <summary>
-        /// How many Brake charges the level at <paramref name="index"/> starts with (#213): one from
-        /// <see cref="BRAKE_FROM_BLOCK"/> on for a level whose ceiling steps, and none for one whose ceiling holds
-        /// (there is no glass coming down to hold back), before that block, outside the set or in a set naming no
-        /// blocks. A rule of the campaign like <see cref="SwapChargesAt"/>, so no level file changed.
+        /// How many Brake charges the level at <paramref name="index"/> starts with: <b>none, anywhere, since #1269</b>
+        /// (the owner's ruling of 2026-11-28: the Brake goes). He never needed it, neither outside player felt a threat it
+        /// answers (#1016), and the second one's 87 losses, every one at the line, were on levels that last 23 seconds:
+        /// one step of the glass given back once a level decides none of them. From #705 it was one a level from the
+        /// fourth block on wherever the ceiling steps.
+        /// <para>
+        /// The tool itself is still built (the Game's <c>CeilingDescent.Brake</c>, its chip and its card) and the testing
+        /// argument <c>powerups=brake:1</c> still grants it, so bringing it back is this one line until the owner has played
+        /// without it; a method and not a constant, so the callers that ask per level stand as they are.
+        /// </para>
         /// </summary>
-        public int BrakeChargesAt(int index) =>
-            index >= 0 && index < Count && HasBlocks && BlockNumber(index) >= BRAKE_FROM_BLOCK
-                && Levels[index].CeilingStep.HasValue ? 1 : 0;
+        public int BrakeChargesAt(int index) => 0;
 
         #endregion
 

@@ -26,9 +26,10 @@ namespace BS3D.Screens
         private const int SWAP_SLOT_B = 1;
 
         /// <summary>
-        /// Grants this level's starting charges. <b>One Swap a level from the third chapter (#213, #705)</b>, by
-        /// <see cref="Prazsky.BS3D.Levels.LevelSet.SwapChargesAt"/> — a rule of the campaign and not a field of each
-        /// level, so none of the 130 shipped files carries one — and, on top of it, the testing argument
+        /// Grants this level's starting charges. <b>The Swap from the third chapter (#213, #705), free since #1269</b>
+        /// (<see cref="PowerupKinds.Spends"/>), by <see cref="Prazsky.BS3D.Levels.LevelSet.SwapChargesAt"/> — a rule of
+        /// the campaign and not a field of each level, so no shipped file carries one — the Cut from the fourth, the Brake
+        /// nowhere, and, on top of it, the testing argument
         /// (<c>powerups=swap:1</c>, <see cref="SessionTestOptions.ForcedPowerups"/>) in <c>wildcard=</c>'s own shape,
         /// which is how the mechanism was reachable and verifiable before any level granted it (#392). Called from
         /// <c>BuildLevel</c>, which is also what a retry runs, so a retried level is granted exactly what it was
@@ -143,7 +144,8 @@ namespace BS3D.Screens
         {
             if (!CanActivate(kind)) return;
 
-            _run.PowerupCharges[(int)kind]--;
+            //The Swap is free (#1269): its one charge is what its chip stands on, and stays
+            if (PowerupKinds.Spends(kind)) _run.PowerupCharges[(int)kind]--;
 
             switch (kind)
             {
@@ -198,10 +200,10 @@ namespace BS3D.Screens
         }
 
         /// <summary>
-        /// The press of the swap key (or the pad's X): activates a Swap when one can fire, and says no when this level
-        /// offers one and it is spent — the same dry "no" the gun answers a refused shot with, so a player who
-        /// pressed it a second time hears that they did, rather than nothing. Silent on a level that offers none:
-        /// a first-chapter player pressing E has nothing to be refused.
+        /// The press of the swap key (or the pad's X): activates a Swap when one can fire. It is never spent (#1269), so
+        /// the dry "no" below is heard only where a testing argument has granted none (<c>powerups=swap:0</c> on a level
+        /// that offers it does not: the chip goes with the grant). Silent on a level that offers none: a first-chapter
+        /// player pressing E has nothing to be refused.
         /// </summary>
         private void PressSwap()
         {

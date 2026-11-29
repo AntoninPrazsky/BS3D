@@ -45,8 +45,9 @@ namespace BS3D.Tools.LevelGen
         //(the cat's profile, the rocket nose-on with its fins in a cross). The anchor and the key are pictures in
         //one plane and go edge-on there like any picture.
         //
-        //THE CAMPAIGN'S FIRST GLASS IS THE UMBRELLA'S, the second level: the Fish is where the Cut's card comes up
-        //(LevelSet.CUT_FROM_BLOCK), so one new thing arrives a level. Its icicles hang under the canopy's rim, out
+        //THE CAMPAIGN'S FIRST GLASS IS THE UMBRELLA'S, the second level: the Fish was where the Cut's card came up
+        //until #1269 took the Cut to the Tower (LevelSet.CUT_FROM_BLOCK), and one new thing a level still holds. Its
+        //icicles hang under the canopy's rim, out
         //to either side of the red handle that hangs lowest in front of the gun, and each is two balls long, so a
         //landing beside one colours both and makes three with itself: the rule states itself on the first shot
         //that meets glass, the Mirage's Facet lesson brought forward. After it, glass is what a thing in the picture

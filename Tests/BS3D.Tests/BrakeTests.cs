@@ -48,53 +48,35 @@ namespace BS3D.Tests
             for (int index = 0; index < set.Count; index++) yield return set.BrakeChargesAt(index);
         }
 
+        /// <summary>
+        /// The Brake is granted nowhere since #1269 (the owner's ruling of 2026-11-28: the Brake goes): not by the shipped
+        /// set, whose fourth chapter on granted one wherever the glass steps from #705, and not by any set, whatever its
+        /// chapters and ceilings. The tool below is still built, and <c>powerups=brake:1</c> is how a run reaches it.
+        /// </summary>
         [Fact]
-        public void TheShippedFourthChapterOnwardHasABrakeWhereTheCeilingSteps()
+        public void NoLevelIsGrantedABrake()
         {
-            LevelSet set = ShippedSet();
+            LevelSet shipped = ShippedSet();
 
-            for (int index = 0; index < set.Count; index++)
-            {
-                bool wanted = set.BlockNumber(index) >= LevelSet.BRAKE_FROM_BLOCK && set.Levels[index].CeilingStep.HasValue;
-                Assert.Equal(wanted ? 1 : 0, set.BrakeChargesAt(index));
-            }
+            //The shipped set does have what the old rule granted on: a fourth chapter, and levels in it whose glass steps
+            Assert.True(shipped.BlockCount >= 4);
+            int stepping = 0;
+            for (int index = 0; index < shipped.Count; index++)
+                if (shipped.BlockNumber(index) >= 4 && shipped.Levels[index].CeilingStep.HasValue) stepping++;
+            Assert.True(stepping > 0, "no level from the fourth chapter on steps its glass");
 
-            //And the boundary is pinned to the shipped set itself rather than to the constant (#705: one tool a chapter, the
-            //Brake the fourth's): the Tower opens the fourth chapter at index 30, the Coil's last level before it grants none,
-            //and the first of the Tower's levels whose glass steps grants one
-            set.BlockRange(30, out int firstOfFourth, out _);
-            Assert.Equal(30, firstOfFourth);
-            for (int index = 0; index < 30; index++) Assert.Equal(0, set.BrakeChargesAt(index));
-            int firstStepping = 30;
-            while (!set.Levels[firstStepping].CeilingStep.HasValue) firstStepping++;
-            Assert.True(firstStepping < 40, "no level of the Tower steps its glass");
-            Assert.Equal(1, set.BrakeChargesAt(firstStepping));
-            Assert.Contains(Grants(set), granted => granted > 0);
-        }
+            Assert.DoesNotContain(Grants(shipped), granted => granted != 0);
 
-        [Fact]
-        public void ALevelWhoseCeilingHoldsHasNoBrakeAndNeitherHasAnIndexOutsideOrASetWithoutChapters()
-        {
             LevelSet set = new();
-            //Every block's ceiling steps except one level's in the fourth, so a constant set lower than the fourth block
-            //would grant in the first three and fail here
-            for (int i = 0; i < 3; i++) set.Levels.Add(new LevelSetEntry { File = $"a{i}.json", Name = $"A{i}", Block = "A", CeilingStep = 8 });
-            for (int i = 0; i < 3; i++) set.Levels.Add(new LevelSetEntry { File = $"b{i}.json", Name = $"B{i}", Block = "B", CeilingStep = 8 });
-            for (int i = 0; i < 3; i++) set.Levels.Add(new LevelSetEntry { File = $"c{i}.json", Name = $"C{i}", Block = "C", CeilingStep = 8 });
-            for (int i = 0; i < 3; i++)
-                set.Levels.Add(new LevelSetEntry { File = $"d{i}.json", Name = $"D{i}", Block = "D", CeilingStep = i == 1 ? null : 8 });
-            for (int i = 0; i < 3; i++) set.Levels.Add(new LevelSetEntry { File = $"e{i}.json", Name = $"E{i}", Block = "E", CeilingStep = 8 });
+            foreach (string block in new[] { "A", "B", "C", "D", "E" })
+                for (int i = 0; i < 3; i++)
+                    set.Levels.Add(new LevelSetEntry { File = $"{block}{i}.json", Name = $"{block}{i}", Block = block, CeilingStep = 8 });
 
-            //The fourth block on grants where the glass steps and not where it holds still
-            Assert.Equal(new[] { 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 1, 1, 1 }, new List<int>(Grants(set)).ToArray());
+            Assert.DoesNotContain(Grants(set), granted => granted != 0);
 
             Assert.Equal(0, set.BrakeChargesAt(-1));
             Assert.Equal(0, set.BrakeChargesAt(set.Count));
             Assert.Equal(0, new LevelSet().BrakeChargesAt(0));
-
-            LevelSet loose = new();
-            for (int i = 0; i < 25; i++) loose.Levels.Add(new LevelSetEntry { File = $"l{i}.json", Name = $"L{i}", CeilingStep = 8 });
-            Assert.All(Grants(loose), granted => Assert.Equal(0, granted));
         }
 
         [Fact]
