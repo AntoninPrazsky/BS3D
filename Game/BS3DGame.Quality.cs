@@ -48,6 +48,17 @@ namespace BS3D
         internal bool IsQualityLocked => QualityLock.Tier.HasValue && !QualityLock.ChosenInSettings;
 
         /// <summary>
+        /// Whether the tier stored for the next start needs the other renderer (#808): Potato picked on the desktop path, or a
+        /// desktop tier picked on a Potato run. Until a start the run draws what it drew, so the benchmark measures nothing it
+        /// could name (#1275: its own Potato offer leads straight here).
+        /// </summary>
+        internal bool QualityAwaitsRestart =>
+            !IsQualityLocked && _settings.Quality is QualityLevel stored && (stored == QualityLevel.Potato) != PotatoPath;
+
+        /// <summary>The Quality row's words in a sentence: the tier waiting for a restart by its name alone, where the page around it says the rest.</summary>
+        internal string QualityInProse => QualityAwaitsRestart ? _settings.Quality.ToString() : QualityLabel;
+
+        /// <summary>
         /// What the Quality row says (#808). A locked build says so. A tier stored for the next start that needs the other
         /// renderer - Potato picked on the desktop path, or a desktop tier picked on a Potato run - says "(restart)",
         /// since the renderer is chosen when the process starts. The desktop path with its scenery turned off reads
@@ -59,8 +70,7 @@ namespace BS3D
             {
                 if (IsQualityLocked) return $"{_quality} (locked)";
 
-                if (_settings.Quality is QualityLevel stored && (stored == QualityLevel.Potato) != PotatoPath)
-                    return $"{stored} (restart)";
+                if (QualityAwaitsRestart) return $"{_settings.Quality} (restart)";
 
                 if (PotatoPath) return QualityLevel.Potato.ToString();
 
@@ -384,8 +394,9 @@ namespace BS3D
             //insurance rather than a live path, like the general step it guards.
             if (_quality is QualityLevel.Low or QualityLevel.Potato)
             {
-                //On a phone Potato is below Low (#1060), a different renderer that only a start can switch to: said, not stored
-                if (_quality == QualityLevel.Low && PhoneTiers.Phone && !PotatoPath) SuggestPotato(fps, where);
+                //Potato is below Low (#1060 on a phone, #1275 on Windows too), a different renderer that only a start can
+                //switch to: said, not stored
+                if (_quality == QualityLevel.Low && !PotatoPath) SuggestPotato(fps, where);
 
                 _qualitySettled = true;
                 return;
@@ -416,9 +427,9 @@ namespace BS3D
             _qualityWarmupLeft = QUALITY_WARMUP_SECONDS;
             _qualityPrevWindowFps = 0f;
 
-            //Nothing left to give: Low is the bottom of the ladder. Not on a phone (#1060), where Potato is below it from the
-            //next start: Low is measured too, and the bottom branch above takes that step if it misses
-            if (_quality == QualityLevel.Low && !(PhoneTiers.Phone && !PotatoPath)) _qualitySettled = true;
+            //Low is measured too (#1060 on a phone, #1275 on Windows): Potato is below it from the next start, and the bottom
+            //branch above says so if Low misses. Only the Potato path has nothing under it, and it never steps to here.
+            if (_quality == QualityLevel.Low && PotatoPath) _qualitySettled = true;
         }
 
         /// <summary>
@@ -491,7 +502,8 @@ namespace BS3D
         private bool _potatoSuggested;
 
         /// <summary>
-        /// The probe's last word on a phone (#1060): Low itself missed the floor, and what is below it is the Potato path, a
+        /// The probe's last word (#1060 on a phone; #1275 on Windows, where a Ryzen 7 2700U's Low read 34 to 53 FPS on every
+        /// level and Potato under 6 ms): Low itself missed the floor, and what is below it is the Potato path, a
         /// different renderer that only a start can switch to. Said on the main menu once a run and never stored: the probe's
         /// verdict is never stored (the owner's ruling, "The probe's verdict is never stored" in
         /// <c>docs/game-shell/adaptive-quality.md</c>), and one hot or heavy minute would otherwise put every later start on

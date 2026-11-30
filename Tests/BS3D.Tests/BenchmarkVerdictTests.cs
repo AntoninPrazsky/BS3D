@@ -18,8 +18,18 @@ namespace BS3D.Tests
             var results = new[] { Scene(6f, 0f), Scene(15f, 0.2f), Scene(7f, 0f) };
             Assert.Equal(QualityLevel.Medium, BenchmarkVerdict.Recommend(QualityLevel.High, results, 3, out int by));
             Assert.Equal(1, by);
-            //Low has nowhere lower to go
-            Assert.Equal(QualityLevel.Low, BenchmarkVerdict.Recommend(QualityLevel.Low, results, 3, out _));
+        }
+
+        [Fact]
+        public void LowDroppingFramesRecommendsPotato()
+        {
+            //#1275: under Low is Potato, never Low again (a 2700U at Low dropped 82-99.9 % and was told "Low")
+            var results = new[] { Scene(30f, 0.998f), Scene(24f, 0.999f), Scene(34f, 0.818f) };
+            Assert.Equal(QualityLevel.Potato, BenchmarkVerdict.Recommend(QualityLevel.Low, results, 3, out int by));
+            Assert.Equal(1, by);
+            //And it ranks below Low, though the enum appends it after Ultra
+            Assert.True(QualityLevel.Potato.Rank() < QualityLevel.Low.Rank());
+            Assert.True(QualityLevel.Ultra.Rank() > QualityLevel.High.Rank());
         }
 
         [Fact]

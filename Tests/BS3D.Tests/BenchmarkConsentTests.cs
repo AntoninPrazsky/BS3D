@@ -38,6 +38,7 @@ namespace BS3D.Tests
             Assert.Null(CopyRules.Fault(BenchmarkConsent.SentNote(phone)));
             Assert.Null(CopyRules.Fault(BenchmarkConsent.Sent(phone)));
             Assert.Null(CopyRules.Fault(BenchmarkConsent.OFFLINE_NOTE));
+            Assert.Null(CopyRules.Fault(BenchmarkConsent.RESTART_NOTE));
         }
 
         [Fact]

@@ -20,6 +20,16 @@ Pravidla:
 
 ---
 
+## 2026-11-30 — #1275 Potato nabízené i na Windows — notebook DESKTOP-867G3TT (Ryzen 7 2700U), Claude Code
+
+majitel: „Ano, nabízej Potato i na Windows.“
+
+Hotovo: probe po nesplnění `Low` řekne v menu jednou „Potato on the Quality row is smoother“ (nic neukládá). Benchmark na `Low` s propady doporučí Potato „from the next start“ a nabídne **Use Potato**. Do restartu stránka nenabízí Start: proces pořád kreslí desktopovou cestu, takže by poslal čísla pod jménem Potato. Ověřeno na 2700U (menu High → Medium → Low → nabídka; kliknutí uloží Potato; další start jede po cestě Potato).
+
+⚠ Podmínka „jen telefon“ byla na dvou místech: u nabídky a u zavření probe po kroku na `Low`. Úprava jen prvního místa nezměnila nic.
+
+⚠ Checkout, který přeskočí #618 (shadery v `Prazsky.Shaders`), má v `<exe>/Content/bin/Windows/Content/Shaders` staré `.xnb`. Build je kopíruje přes čerstvé a hra spadne v `PostProcessPipeline`. Řešení: tu složku smazat.
+
 ## 2026-11-30 — #1275 #1133 #1252 #988 nejslabší notebook (2700U) — notebook DESKTOP-867G3TT (Ryzen 7 2700U, Vega 10), Claude Code
 
 Hotovo: změřeno na release zipu v0.7.0, výsledky jsou v docs („The weakest notebook“ v `quality-measurements.md`, `benchmark.md`, `strict-drivers.md`). `Low` nedrží 60 FPS na žádném z 15 levelů (18,9–29,5 ms), Potato drží všechny (3,0–5,2 ms). Benchmark poslal autorovi dva výsledky (Low, Potato). Pod debug layerem 44 běhů: 0 chyb D3D11. Založeno #1275.

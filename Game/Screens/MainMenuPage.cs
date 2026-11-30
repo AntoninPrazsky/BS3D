@@ -189,7 +189,7 @@ namespace BS3D.Screens
         }
 
         /// <summary>
-        /// A phone where even Low misses the frame rate (#1060): the step below is the Potato renderer, which only a start
+        /// A machine where even Low misses the frame rate (#1060 a phone, #1275 Windows too): the step below is the Potato renderer, which only a start
         /// can switch to, so it is offered rather than taken (the probe's verdict is never stored).
         /// </summary>
         internal void ShowPotatoSuggestion()
