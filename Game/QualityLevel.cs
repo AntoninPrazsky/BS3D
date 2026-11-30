@@ -21,7 +21,7 @@ namespace BS3D
     /// (<c>Platform/QualityLock</c>). Appended for Ultra's reason, so the numbers of the four do not move — which
     /// means the enum's order is NOT the ladder's order: nothing may compare tiers by number or step one by
     /// arithmetic past Low. On Windows the Quality row reaches it after Ultra (#808, <see cref="QualityLevels.NextOnRow"/>)
-    /// and the probe stops at Low. <c>quality=potato</c> applies its preset there and nothing more: what Potato DRAWS
+    /// and the probe stops at Low, saying once that Potato would be smoother when Low misses (#1275). <c>quality=potato</c> applies its preset there and nothing more: what Potato DRAWS
     /// (its own shader set and forward path, #789) is a renderer chosen when the process starts, from the
     /// <c>potato</c> argument or from a Potato the row stored (#808, <c>Platform/QualityLock</c>), never mid-run.
     /// </para>
@@ -74,6 +74,12 @@ namespace BS3D
 
             return LADDER[Math.Clamp(at + Math.Sign(direction), 0, top)];
         }
+
+        /// <summary>
+        /// The tier's place on the ladder, Potato 0 to Ultra 4: what to compare two tiers by, since the enum's numbers put
+        /// Potato above Ultra (#1275: a benchmark's "Low, then Potato" read as a step up by number).
+        /// </summary>
+        internal static int Rank(this QualityLevel quality) => Array.IndexOf(LADDER, quality);
 
         //What each tier draws, least first: the order StepOnLadder walks (the enum's is not it, Potato was appended)
         private static readonly QualityLevel[] LADDER =

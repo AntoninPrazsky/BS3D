@@ -125,10 +125,12 @@ namespace BS3D
         /// <summary>
         /// Puts <paramref name="tier"/> on, as the Quality row's press does (<see cref="CycleQuality"/>): the tier's own look,
         /// pinned by the player, stored, and the Auto quality row off. The benchmark's offer (#988), taken by a press.
+        /// Potato too (#1275), exactly as the row takes it on the desktop path: its preset row now, and the Potato renderer
+        /// from the next start, read back from the stored tier (#808); the row says "Potato (restart)" until then.
         /// </summary>
         internal void ChooseQuality(QualityLevel tier)
         {
-            if (!CanOfferQuality || tier == QualityLevel.Potato) return;
+            if (!CanOfferQuality) return;
             _settings.Scenery = null;
             ApplyQuality(tier);
             _qualityPinnedByPlayer = true;

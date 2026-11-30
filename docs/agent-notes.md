@@ -20,6 +20,16 @@ Pravidla:
 
 ---
 
+## 2026-11-30 — #1275 Potato nabízené i na Windows — notebook DESKTOP-867G3TT (Ryzen 7 2700U), Claude Code
+
+majitel: „Ano, nabízej Potato i na Windows.“
+
+Hotovo: probe po nesplnění `Low` řekne v menu jednou „Potato on the Quality row is smoother“ (nic neukládá). Benchmark na `Low` s propady doporučí Potato „from the next start“ a nabídne **Use Potato**. Do restartu stránka nenabízí Start: proces pořád kreslí desktopovou cestu, takže by poslal čísla pod jménem Potato. Ověřeno na 2700U (menu High → Medium → Low → nabídka; kliknutí uloží Potato; další start jede po cestě Potato).
+
+⚠ Podmínka „jen telefon“ byla na dvou místech: u nabídky a u zavření probe po kroku na `Low`. Úprava jen prvního místa nezměnila nic.
+
+⚠ Checkout, který přeskočí #618 (shadery v `Prazsky.Shaders`), má v `<exe>/Content/bin/Windows/Content/Shaders` staré `.xnb`. Build je kopíruje přes čerstvé a hra spadne v `PostProcessPipeline`. Řešení: tu složku smazat.
+
 ## 2026-11-30 — #1270 #1263 rodiny hudby k sedmi scénám — desktop RDT-PC, Claude Code
 
 Hotovo: majitelovo přiřazení je v `CampaignSet` (`MUSIC_TOWER` = `nebula`, `MUSIC_SILHOUETTES` = `summit`), dvacet levelů přegenerováno (mění se jen řádek `music`). `puppet` odešla z `Game/Music` i s bicími vrstvami a sidecary: 132 nahrávek, 119 s vrstvou. `MusicDecodeHeadroomTests` stojí na `bloom-waltz` (vrchol 1,052).

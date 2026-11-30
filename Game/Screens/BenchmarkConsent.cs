@@ -61,6 +61,12 @@ namespace BS3D.Screens
         /// <summary>What the page says once the result has reached the author.</summary>
         internal static string Sent(bool phone) => $"Sent to the author with your {Machine(phone)}’s specification. Thank you!";
 
+        /// <summary>
+        /// What the page says in Start's place while the quality chosen waits for the next start (#808, #1275): this run draws
+        /// through the other renderer, so a measurement now would not be of the quality chosen.
+        /// </summary>
+        internal const string RESTART_NOTE = "Your new quality takes effect at the next start. Restart the game to measure it.";
+
         /// <summary>What Start says with online scores off, over the door to Settings (which opens on ONLINE).</summary>
         internal const string OFFLINE_NOTE = "The benchmark sends its result to the author, so it runs only with online scores on. "
             + "Turn them on in Settings, then come back to start it.";

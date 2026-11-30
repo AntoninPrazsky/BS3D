@@ -153,7 +153,7 @@ namespace BS3D.Screens
             if (_phase == Phase.Done && _measured > 0) AddResults(column);
             else
             {
-                column.Widgets.Add(Paragraph(BenchmarkConsent.Intro(TOURS, Game.QualityLabel, PhoneWords), ProseMeasure));
+                column.Widgets.Add(Paragraph(BenchmarkConsent.Intro(TOURS, Game.QualityInProse, PhoneWords), ProseMeasure));
                 if (!Game.SceneryShown && !BS3DGame.PotatoPath)
                     column.Widgets.Add(Paragraph("The scenery is off in your settings: the benchmark shows it, so that it has something to measure.", ProseMeasure));
                 column.Widgets.Add(Paragraph(BenchmarkConsent.SentNote(PhoneWords), ProseMeasure));
@@ -170,6 +170,16 @@ namespace BS3D.Screens
                 _firstEntry = MenuButton("Settings", Game.OpenSettings);
                 column.Widgets.Add(_firstEntry);
                 column.Widgets.Add(BackButton());
+                return Laid(column);
+            }
+
+            //A tier stored for the next start draws through the other renderer only after one (#808): a run now would measure
+            //what this process draws and report it under the stored tier's name (#1275, after the Potato offer is taken)
+            if (Game.QualityAwaitsRestart)
+            {
+                column.Widgets.Add(Paragraph(BenchmarkConsent.RESTART_NOTE, ProseMeasure));
+                _firstEntry = BackButton();
+                column.Widgets.Add(_firstEntry);
                 return Laid(column);
             }
 
@@ -296,10 +306,14 @@ namespace BS3D.Screens
             //says when the processor is the limit)
             QualityLevel recommended = BenchmarkVerdict.Recommend(tier, _results, Math.Min(_measured, TOURS), out int decidedBy);
             int hz = Game.DisplayRefreshHz > 0 ? Game.DisplayRefreshHz : 60;
-            string verdict = recommended < tier
+            //Compared on the ladder, never by the enum's numbers: Potato is appended after Ultra and is BELOW Low (#1275)
+            bool lower = recommended.Rank() < tier.Rank();
+            //Potato is a renderer chosen at a start (#808), so its offer takes effect at the next one
+            string when = recommended == QualityLevel.Potato ? ", from the next start" : "";
+            string verdict = lower
                 ? string.Create(CultureInfo.InvariantCulture,
-                    $"{tier} drops frames in {SEGMENTS[decidedBy].Name} ({_results[decidedBy].OverBudgetShare * 100f:0} % over {hz} Hz). {recommended} should hold it.")
-                : recommended > tier
+                    $"{tier} drops frames in {SEGMENTS[decidedBy].Name} ({_results[decidedBy].OverBudgetShare * 100f:0} % over {hz} Hz). {recommended} should hold it{when}.")
+                : recommended.Rank() > tier.Rank()
                     ? $"{tier} holds {hz} Hz in every scene with room to spare. {recommended} may hold it too."
                     : $"{tier} holds your display's {hz} Hz.";
             if (!_complete)
@@ -307,7 +321,7 @@ namespace BS3D.Screens
             if (Game.Quality != tier) verdict += $" Measured at {tier}; your quality is {Game.Quality} now.";
             column.Widgets.Add(Paragraph(verdict, ProseMeasure));
             if (_complete && recommended != tier && recommended != Game.Quality && Game.CanOfferQuality)
-                column.Widgets.Add(MenuButton(recommended > tier ? $"Try {recommended}" : $"Use {recommended}", () => TakeOffer(recommended)));
+                column.Widgets.Add(MenuButton(lower ? $"Use {recommended}" : $"Try {recommended}", () => TakeOffer(recommended)));
 
             _deliveryLabel = null;
             if (_complete && _resultId != Guid.Empty)
