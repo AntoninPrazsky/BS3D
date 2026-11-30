@@ -1,28 +1,111 @@
 {
-    "file":  "theme-neon-italo.wav",
-    "created":  "2026-09-23",
-    "issue":  486,
-    "family":  "neon",
-    "chapter":  "The Arcade (neon city) - new: the night lights up",
-    "purpose":  "Master of Game/Music/neon-italo.ogg, one of the neon family\u0027s recordings (#486): written from this file by Tools/MusicBake --tracks --masters \u003cthis folder\u003e, brought to the themes\u0027 loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository; this sidecar is committed beside the .ogg.",
-    "generator":  "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-486.ps1 -\u003e generate-music.ps1 -Loop -NoCotCaption",
-    "format":  "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model\u0027s fixed native rate",
-    "license":  "ACE-Step 1.5: MIT (code and weights)",
-    "request":  {
-                    "caption":  "Italo disco instrumental: synth bass octaves, drum machine claps, sparkling synth melody, string synth chords, glamorous and nostalgic, no vocals",
-                    "lm_negative_prompt":  "vocals, singing, audience applause, crowd noise, live recording",
-                    "instrumental":  true,
-                    "use_cot_caption":  false,
-                    "duration":  120,
-                    "bpm":  118,
-                    "keyscale":  "E minor",
-                    "inference_steps":  8,
-                    "output_format":  "wav32"
-                },
-    "post_process":  "loop_crossfade.py: a whole-bar loop cut out of the render\u0027s body (the untouched render kept as .raw.wav beside it)",
-    "loop_log":  [
-                     "Wrote C:\\Users\\panrd\\AI\\output\\masters-486\\theme-neon-italo.wav: 52.9s loop = source 31.32s..84.20s (25.96 bars at 117.8 bpm), crossfade 1.02s | context match 0.569 (best 0.615) | crossfade rhythm r=0.94 vs the track a bar later r=0.81: in time | spectrum cos=0.62"
-                 ],
-    "measured":  "generate-music.ps1 end to end 59.3 s (ace-lm + ace-synth + loop cut)",
-    "rendered":  true
+  "file": "theme-neon-italo.wav",
+  "created": "2026-11-29",
+  "issue": 1270,
+  "family": "neon",
+  "chapter": "The Arcade (neon city) - #1270: in place of a recording the owner rejected",
+  "purpose": "Master of Game/Music/neon-italo.ogg: written from this file by Tools/MusicBake --tracks --masters <this folder>, brought to the themes' loudness, peaks held under full scale, encoded as Ogg Vorbis. The master stays outside the repository (masters-1270/picks on the desktop; the candidate it is, theme-neon-italo-c2.wav, and its untouched render beside it in masters-1270).",
+  "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan, DiT acestep-v15-turbo-Q8_0.gguf at 8 steps (the batch log's [Request] synth_model line) -- batch-1270.ps1 -> generate-music.ps1 -Loop -NoCotCaption",
+  "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
+  "license": "ACE-Step 1.5: MIT (code and weights)",
+  "request": {
+    "caption": "Italo disco instrumental with a modern polished production: a bouncing octave synth bass, a punchy drum machine with claps, a sparkling catchy synth lead melody in the middle register, clean and perfectly in tune, staying inside the key, warm string synth chords, glamorous night-city mood, deep full bass and a warm low end, modern polished production, wide stereo mix with instruments panned left and right, stereo delays, spacious reverb, the full band playing throughout from the first bar, no vocals",
+    "lm_negative_prompt": "vocals, singing, choir, humming, audience applause, crowd noise, live recording, comedy, cartoon, silly, childish, cute, sugary, toy piano, music box, out of tune, detuned, dissonance, clashing notes, wrong notes, atonal, pitch bends, wobbly pitch, wow and flutter, tape warble, pitch drift, free tempo, rubato, tempo changes, long quiet intro, long silent passages, near silence, fade out, fade in, white noise, hiss, shrill, thin, tinny, piercing, lo-fi, low quality, muffled, one-bar loop, repetitive loop, chiptune, 8-bit, game boy, bitcrushed, square wave lead, video game console sound, drunk, sloppy",
+    "instrumental": true,
+    "use_cot_caption": false,
+    "duration": 120,
+    "bpm": 118,
+    "keyscale": "E minor",
+    "seed": 1711454151,
+    "inference_steps": 8,
+    "output_format": "wav32"
+  },
+  "post_process": "loop_crossfade.py: a whole-bar loop cut out of the render's body (the untouched render kept as .raw.wav beside it)",
+  "loop_log": [
+    "Wrote C:\\Users\\panrd\\AI\\output\\masters-1270\\theme-neon-italo-c2.wav: 40.7s loop = source 32.77s..73.45s (19.95 bars at 117.7 bpm), crossfade 1.02s | context match 0.636 (best 0.676) | crossfade rhythm r=0.85 vs the track a bar later r=0.72: in time | spectrum cos=0.70"
+  ],
+  "master": {
+    "peak": 1.991,
+    "rms_db": -9.4,
+    "crest_db": 15.4,
+    "note": "A float master over full scale, not clipped: asking for deep bass gave peaks of 1.1 to 2.25 with no flat run at the top. The bake scales it."
+  },
+  "measured": {
+    "seconds": 40.7,
+    "below200": 87.2,
+    "b200_2k": 6.7,
+    "b300_4k": 7.1,
+    "above6k": 3.2,
+    "tonal_mid": 29,
+    "held_changes": 3.02,
+    "tempo_wander": 0.01,
+    "wobble": 3.6,
+    "detune": 2.6,
+    "gaps_per_min": 50.1,
+    "out_of_key": 1.2,
+    "out_of_best": 1.2,
+    "wrap_db": 5.9
+  },
+  "measured_note": "measure-music.py --reference ember, 2026-11-29. Its tune columns (wobble, detune, out of key) did not fire on the three recordings the owner rejected as out of tune, so they say nothing here.",
+  "rendered": true,
+  "chosen": {
+    "candidate": "neon-italo-c2",
+    "round": 1,
+    "of": [
+      "neon-italo-c1",
+      "neon-italo-c2",
+      "neon-nudisco-c1",
+      "neon-nudisco-c2"
+    ],
+    "why": "Chosen by the owner's ear (2026-11-30, #1270) on the picking page of 2026-11-29 (vyber-variant.html: every candidate at one loudness, the rejected recording and his model recordings beside them), on headphones. No agent has heard it."
+  },
+  "alternatives": [
+    {
+      "candidate": "neon-italo-c1",
+      "round": 1,
+      "seed": 856658851,
+      "bpm": 118,
+      "caption": "the same brief",
+      "loop_log": [
+        "Wrote C:\\Users\\panrd\\AI\\output\\masters-1270\\theme-neon-italo-c1.wav: 46.8s loop = source 29.92s..76.70s (22.95 bars at 117.8 bpm), crossfade 1.02s | context match 0.622 (best 0.669) | crossfade rhythm r=0.88 vs the track a bar later r=0.68: in time | spectrum cos=0.75"
+      ],
+      "owner": "maybe"
+    },
+    {
+      "candidate": "neon-nudisco-c1",
+      "round": 1,
+      "seed": 1278540425,
+      "bpm": 116,
+      "caption": "Nu-disco instrumental for a neon boulevard: a deep funky synth bass, a four-on-the-floor kick with crisp claps, rhythm guitar chops, a smooth catchy analog lead melody perfectly in tune, staying inside the key, lush string pads, stylish and confident, deep full bass and a warm low end, modern polished production, wide stereo mix with instruments panned left and right, stereo delays, spacious reverb, the full band playing throughout from the first bar, no vocals",
+      "loop_log": [
+        "Wrote C:\\Users\\panrd\\AI\\output\\masters-1270\\theme-neon-nudisco-c1.wav: 58.4s loop = source 29.27s..87.70s (28.03 bars at 115.1 bpm), crossfade 1.04s | context match 0.839 (best 0.887) | crossfade rhythm r=0.92 vs the track a bar later r=0.85: in time | spectrum cos=0.88"
+      ],
+      "owner": "maybe"
+    },
+    {
+      "candidate": "neon-nudisco-c2",
+      "round": 1,
+      "seed": 1039970709,
+      "bpm": 116,
+      "caption": "Nu-disco instrumental for a neon boulevard: a deep funky synth bass, a four-on-the-floor kick with crisp claps, rhythm guitar chops, a smooth catchy analog lead melody perfectly in tune, staying inside the key, lush string pads, stylish and confident, deep full bass and a warm low end, modern polished production, wide stereo mix with instruments panned left and right, stereo delays, spacious reverb, the full band playing throughout from the first bar, no vocals",
+      "loop_log": [
+        "Wrote C:\\Users\\panrd\\AI\\output\\masters-1270\\theme-neon-nudisco-c2.wav: 45.9s loop = source 31.54s..77.45s (22.04 bars at 115.2 bpm), crossfade 1.04s | context match 0.686 (best 0.690) | crossfade rhythm r=0.72 vs the track a bar later r=0.70: in time | spectrum cos=0.66"
+      ],
+      "owner": "picked as well: ships as neon-nudisco"
+    }
+  ],
+  "replaces": {
+    "recording": "neon-italo",
+    "issue": 486,
+    "created": "2026-09-23",
+    "caption": "Italo disco instrumental: synth bass octaves, drum machine claps, sparkling synth melody, string synth chords, glamorous and nostalgic, no vocals",
+    "negative": "vocals, singing, audience applause, crowd noise, live recording",
+    "seed": null,
+    "bpm": 118,
+    "keyscale": "E minor",
+    "loop_log": [
+      "Wrote C:\\Users\\panrd\\AI\\output\\masters-486\\theme-neon-italo.wav: 52.9s loop = source 31.32s..84.20s (25.96 bars at 117.8 bpm), crossfade 1.02s | context match 0.569 (best 0.615) | crossfade rhythm r=0.94 vs the track a bar later r=0.81: in time | spectrum cos=0.62"
+    ],
+    "why_replaced": "Owner 2026-11-29: 'Ne, hned v prvním taktu zní rozladěně, jako by hudebníkovi ujel prst a byl opilý, vyřazuji' (out of tune from the first bar, as if the player's finger slipped)."
+  }
 }

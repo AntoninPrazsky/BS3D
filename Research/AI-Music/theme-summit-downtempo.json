@@ -1,0 +1,163 @@
+{
+  "file": "theme-summit-downtempo.wav",
+  "created": "2026-11-29",
+  "issue": 1270,
+  "family": "summit",
+  "chapter": "The Tower (mountains) - #1270: in place of a recording the owner rejected; the family lacked the bass and depth of its own synthwave and deephouse",
+  "purpose": "Master of Game/Music/summit-downtempo.ogg: written from this file by Tools/MusicBake --tracks --masters <this folder>, brought to the themes' loudness, peaks held under full scale, encoded as Ogg Vorbis. The master stays outside the repository (masters-1270/picks on the desktop; the candidate it is, theme-summit-downtempo-c1.wav, and its untouched render beside it in masters-1270).",
+  "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan, DiT acestep-v15-turbo-Q8_0.gguf at 8 steps (the batch log's [Request] synth_model line) -- batch-1270.ps1 -> generate-music.ps1 -Loop -NoCotCaption",
+  "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
+  "license": "ACE-Step 1.5: MIT (code and weights)",
+  "request": {
+    "caption": "Downtempo electronica instrumental for a frozen valley at dusk: a deep slow sub bass, a soft heavy half-time beat, warm electric piano chords, a clear calm melody on a round analog synth perfectly in tune, wide cold pads, deep, calm and confident, deep full bass and a warm low end, modern polished production, wide stereo mix with instruments panned left and right, stereo delays, spacious reverb, the full band playing throughout from the first bar, no vocals",
+    "lm_negative_prompt": "vocals, singing, choir, humming, audience applause, crowd noise, live recording, comedy, cartoon, silly, childish, cute, sugary, toy piano, music box, out of tune, detuned, dissonance, clashing notes, wrong notes, atonal, pitch bends, wobbly pitch, wow and flutter, tape warble, pitch drift, free tempo, rubato, tempo changes, long quiet intro, long silent passages, near silence, fade out, fade in, white noise, hiss, shrill, thin, tinny, piercing, lo-fi, low quality, muffled, one-bar loop, repetitive loop, brass band, polka, oompah, march, folk, accordion, fiddle, yodel, alphorn, bagpipe, hurdy-gurdy, heavy distortion, celesta, glockenspiel, bells, harp, solo piano, sad, melancholy, weeping, sentimental",
+    "instrumental": true,
+    "use_cot_caption": false,
+    "duration": 120,
+    "bpm": 90,
+    "keyscale": "E minor",
+    "seed": 184914254,
+    "inference_steps": 8,
+    "output_format": "wav32"
+  },
+  "post_process": "loop_crossfade.py: a whole-bar loop cut out of the render's body (the untouched render kept as .raw.wav beside it)",
+  "loop_log": [
+    "Wrote C:\\Users\\panrd\\AI\\output\\masters-1270\\theme-summit-downtempo-c1.wav: 64.0s loop = source 30.45s..94.45s (23.95 bars at 89.8 bpm), crossfade 1.34s | context match 0.654 (best 0.701) | crossfade rhythm r=0.99 vs the track a bar later r=0.81: in time | spectrum cos=0.99"
+  ],
+  "master": {
+    "peak": 1.176,
+    "rms_db": -17.0,
+    "crest_db": 18.4,
+    "note": "A float master over full scale, not clipped: asking for deep bass gave peaks of 1.1 to 2.25 with no flat run at the top. The bake scales it."
+  },
+  "measured": {
+    "seconds": 64.0,
+    "below200": 86.4,
+    "b200_2k": 13.1,
+    "b300_4k": 11.4,
+    "above6k": 0.3,
+    "tonal_mid": 80,
+    "held_changes": 1.92,
+    "tempo_wander": 0.1,
+    "wobble": 1.8,
+    "detune": 1.3,
+    "gaps_per_min": 0.0,
+    "out_of_key": null,
+    "out_of_best": 0.0,
+    "wrap_db": 23.0
+  },
+  "measured_note": "measure-music.py --reference ember, 2026-11-29. Its tune columns (wobble, detune, out of key) did not fire on the three recordings the owner rejected as out of tune, so they say nothing here.",
+  "rendered": true,
+  "chosen": {
+    "candidate": "summit-downtempo-c1",
+    "round": 1,
+    "of": [
+      "summit-melodictechno-c1",
+      "summit-melodictechno-c2",
+      "summit-progressive-c1",
+      "summit-progressive-c2",
+      "summit-downtempo-c1",
+      "summit-downtempo-c2",
+      "summit-dubtechno-c1",
+      "summit-dubtechno-c2"
+    ],
+    "why": "Chosen by the owner's ear (2026-11-30, #1270) on the picking page of 2026-11-29 (vyber-variant.html: every candidate at one loudness, the rejected recording and his model recordings beside them), on headphones. No agent has heard it."
+  },
+  "alternatives": [
+    {
+      "candidate": "summit-melodictechno-c1",
+      "round": 1,
+      "seed": 491518611,
+      "bpm": 122,
+      "caption": "Melodic techno instrumental with a cold alpine mood: a deep warm kick, a rolling sub bass, a slow soaring analog lead melody in the middle register, perfectly in tune, wide cold pads, crisp hi-hats, hypnotic and majestic like snow blowing off a ridge at night, deep full bass and a warm low end, modern polished production, wide stereo mix with instruments panned left and right, stereo delays, spacious reverb, the full band playing throughout from the first bar, no vocals",
+      "loop_log": [
+        "Wrote C:\\Users\\panrd\\AI\\output\\masters-1270\\theme-summit-melodictechno-c1.wav: 47.2s loop = source 35.54s..82.75s (24.04 bars at 122.2 bpm), crossfade 0.98s | context match 0.850 (best 0.850) | crossfade rhythm r=0.97 vs the track a bar later r=0.82: in time | spectrum cos=0.88"
+      ],
+      "owner": "no"
+    },
+    {
+      "candidate": "summit-melodictechno-c2",
+      "round": 1,
+      "seed": 1529144231,
+      "bpm": 122,
+      "caption": "Melodic techno instrumental with a cold alpine mood: a deep warm kick, a rolling sub bass, a slow soaring analog lead melody in the middle register, perfectly in tune, wide cold pads, crisp hi-hats, hypnotic and majestic like snow blowing off a ridge at night, deep full bass and a warm low end, modern polished production, wide stereo mix with instruments panned left and right, stereo delays, spacious reverb, the full band playing throughout from the first bar, no vocals",
+      "loop_log": [
+        "Wrote C:\\Users\\panrd\\AI\\output\\masters-1270\\theme-summit-melodictechno-c2.wav: 63.0s loop = source 19.85s..82.80s (32.06 bars at 122.2 bpm), crossfade 0.98s | context match 0.497 (best 0.545) | crossfade rhythm r=0.93 vs the track a bar later r=0.68: in time | spectrum cos=0.92"
+      ],
+      "owner": "picked as well: ships as summit-melodictechno"
+    },
+    {
+      "candidate": "summit-progressive-c1",
+      "round": 1,
+      "seed": 241533883,
+      "bpm": 124,
+      "caption": "Progressive house instrumental over a snowy mountain range: a deep round bass line, a warm steady kick, shimmering plucked arpeggios in the same key, a long hopeful lead melody perfectly in tune, wide pads opening into a big bright peak, deep and spacious, deep full bass and a warm low end, modern polished production, wide stereo mix with instruments panned left and right, stereo delays, spacious reverb, the full band playing throughout from the first bar, no vocals",
+      "loop_log": [
+        "Wrote C:\\Users\\panrd\\AI\\output\\masters-1270\\theme-summit-progressive-c1.wav: 61.4s loop = source 30.31s..91.75s (32.00 bars at 125.0 bpm), crossfade 0.96s | context match 0.835 (best 0.885) | crossfade rhythm r=0.81 vs the track a bar later r=0.80: in time | spectrum cos=0.93"
+      ],
+      "owner": "maybe"
+    },
+    {
+      "candidate": "summit-progressive-c2",
+      "round": 1,
+      "seed": 723528755,
+      "bpm": 124,
+      "caption": "Progressive house instrumental over a snowy mountain range: a deep round bass line, a warm steady kick, shimmering plucked arpeggios in the same key, a long hopeful lead melody perfectly in tune, wide pads opening into a big bright peak, deep and spacious, deep full bass and a warm low end, modern polished production, wide stereo mix with instruments panned left and right, stereo delays, spacious reverb, the full band playing throughout from the first bar, no vocals",
+      "loop_log": [
+        "Wrote C:\\Users\\panrd\\AI\\output\\masters-1270\\theme-summit-progressive-c2.wav: 75.4s loop = source 18.45s..93.80s (39.98 bars at 127.3 bpm), crossfade 0.94s | context match 0.277 (best 0.321) | crossfade rhythm r=0.67 vs the track a bar later r=0.65: in time | spectrum cos=0.25"
+      ],
+      "owner": "no"
+    },
+    {
+      "candidate": "summit-downtempo-c2",
+      "round": 1,
+      "seed": 1042723955,
+      "bpm": 90,
+      "caption": "the same brief",
+      "loop_log": [
+        "Wrote C:\\Users\\panrd\\AI\\output\\masters-1270\\theme-summit-downtempo-c2.wav: 47.0s loop = source 28.64s..75.60s (18.03 bars at 92.1 bpm), crossfade 1.30s | context match 0.682 (best 0.731) | crossfade rhythm r=0.93 vs the track a bar later r=0.64: in time | spectrum cos=0.73"
+      ],
+      "owner": "no"
+    },
+    {
+      "candidate": "summit-dubtechno-c1",
+      "round": 1,
+      "seed": 627588669,
+      "bpm": 118,
+      "caption": "Dub techno instrumental with a glacier mood: deep sub bass pulses, a soft steady kick, echoing chord stabs drifting through long delays, a slow simple memorable melody on a warm synth perfectly in tune, vast, deep and hypnotic, deep full bass and a warm low end, modern polished production, wide stereo mix with instruments panned left and right, stereo delays, spacious reverb, the full band playing throughout from the first bar, no vocals",
+      "loop_log": [
+        "Wrote C:\\Users\\panrd\\AI\\output\\masters-1270\\theme-summit-dubtechno-c1.wav: 73.5s loop = source 32.09s..105.55s (36.03 bars at 117.7 bpm), crossfade 1.02s | context match 0.894 (best 0.944) | crossfade rhythm r=0.95 vs the track a bar later r=0.93: in time | spectrum cos=0.94"
+      ],
+      "owner": "no"
+    },
+    {
+      "candidate": "summit-dubtechno-c2",
+      "round": 1,
+      "seed": 1948505766,
+      "bpm": 118,
+      "caption": "Dub techno instrumental with a glacier mood: deep sub bass pulses, a soft steady kick, echoing chord stabs drifting through long delays, a slow simple memorable melody on a warm synth perfectly in tune, vast, deep and hypnotic, deep full bass and a warm low end, modern polished production, wide stereo mix with instruments panned left and right, stereo delays, spacious reverb, the full band playing throughout from the first bar, no vocals",
+      "loop_log": [
+        "Wrote C:\\Users\\panrd\\AI\\output\\masters-1270\\theme-summit-dubtechno-c2.wav: 57.0s loop = source 13.74s..70.75s (27.98 bars at 117.8 bpm), crossfade 1.02s | context match 0.940 (best 0.966) | crossfade rhythm r=0.97 vs the track a bar later r=0.91: in time | spectrum cos=0.97"
+      ],
+      "owner": "maybe"
+    }
+  ],
+  "replaces": {
+    "recording": "summit-piano",
+    "issue": 280,
+    "created": "2026-09-29",
+    "caption": "Gentle piano and strings instrumental for a snowy mountain: a warm, clear grand piano melody, soft sustained strings, light brushed drums and a mellow bass, calm and pleasant, snowfall at dusk, no vocals",
+    "negative": "vocals, singing, brass band, polka, oompah, march, folk, accordion, fiddle, yodel, alphorn, bagpipe, hurdy-gurdy, crowd noise, live recording, heavy distortion",
+    "seed": 2802,
+    "bpm": 84,
+    "keyscale": "E minor",
+    "loop_log": [
+      "Wrote C:\\Users\\panrd\\AI\\output\\masters-280\\theme-summit-piano.wav: 45.2s loop = source 56.72s..101.90s (15.97 bars at 84.8 bpm), crossfade 1.41s | context match 0.670 (best 0.718) | crossfade rhythm r=0.65 vs the track a bar later r=0.36: in time | spectrum cos=0.79"
+    ],
+    "why_replaced": "Owner 2026-11-28: 'Moc lehké, moc snažící se působit na city, ale spíš smutné. Musím vyřadit, to nejde poslouchat.' (too light, trying too hard to move, sad rather; cannot be listened to)."
+  },
+  "bake": {
+    "trim_db": -3.5,
+    "why": "#1270: a master with a crest factor of 18.4 dB (a slow sub bass under soft hits). At the themes' loudness the knee shaped 0.53 % of its samples and the recording decoded to 632 clipped runs (3+ samples at 0.98 of full scale); trimmed 2 dB to 256, 3 dB to 14, 3.5 dB to none, at -17.2 LUFS."
+  }
+}

@@ -1,86 +1,124 @@
 {
   "file": "theme-bigtop-ringmaster.wav",
-  "created": "2026-10-27",
-  "issue": 912,
+  "created": "2026-11-29",
+  "issue": 1270,
   "family": "bigtop",
-  "chapter": "The Big Top",
-  "purpose": "Master of Game/Music/bigtop-ringmaster.ogg: written from this file by Tools/MusicBake --tracks --masters <this folder>. The master stays outside the repository (C:/Users/panrd/AI/output/masters-909-chosen on the desktop, with its .raw.wav; this is candidate c3, theme-bigtop-ringmaster-c3 in masters-909, where every candidate is); this sidecar is committed beside the .ogg.",
-  "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-r.ps1 (#909-#917, adapted from the #908 batch) -> Tools/Generation/generate-music.ps1 -Loop -NoCotCaption",
+  "chapter": "The Big Top - #1270: in place of a recording the owner rejected",
+  "purpose": "Master of Game/Music/bigtop-ringmaster.ogg: written from this file by Tools/MusicBake --tracks --masters <this folder>, brought to the themes' loudness, peaks held under full scale, encoded as Ogg Vorbis. The master stays outside the repository (masters-1270/picks on the desktop; the candidate it is, theme-bigtop-ringmaster-c1.wav, and its untouched render beside it in masters-1270).",
+  "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan, DiT acestep-v15-turbo-Q8_0.gguf at 8 steps (the batch log's [Request] synth_model line) -- batch-1270.ps1 -> generate-music.ps1 -Loop -NoCotCaption",
   "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
   "license": "ACE-Step 1.5: MIT (code and weights)",
   "request": {
-    "caption": "Modern festival house instrumental: a huge warm kick, rolling bass, a grand theatrical analog synth lead melody in the middle register, perfectly in tune, warm piano chords, a big build-up into a soaring euphoric peak with wide supersaw chords, showtime energy, glossy modern production, warm mid-forward mix, modern polished production, wide stereo mix with instruments panned left and right, stereo delays, spacious reverb, the full band playing throughout from the first bar, no vocals",
-    "lm_negative_prompt": "vocals, singing, choir, humming, sampled vocal chops, vocoder, talk box, audience applause, crowd noise, live recording, comedy, cartoon, silly, childish, cute, sugary, toy piano, music box, out of tune, detuned, dissonance, clashing notes, atonal, ambient drone, free tempo, rubato, long quiet intro, long silent passages, quiet breakdown, near silence, long soft passages, fade out, fade in, boomy sub bass, distorted bass, white noise, hiss, bright crash cymbals, splashy cymbals, cymbal wash, open hi-hats, sizzling hi-hats, tambourine, shakers, long drum-only sections, drum solo, one-bar loop, repetitive loop, polka, oompah brass band, marching band, circus music, carnival organ, calliope organ, merry-go-round organ, parody, oriental scale, middle eastern scale, arabic, harmonic minor, exotic scale, plucked strings, pizzicato strings, glockenspiel, xylophone, squeaky, shrill, whistle, sparkling bells, high stabs, shrill high synth shots, pitch bends, risers, sirens, noise sweeps",
+    "caption": "Modern festival house instrumental: a huge warm kick, a deep rolling bass, a grand theatrical analog synth lead melody in the middle register, clean and perfectly in tune, staying inside the key, warm piano chords, a big build-up into a soaring euphoric peak with wide supersaw chords, showtime energy, glossy, deep full bass and a warm low end, modern polished production, wide stereo mix with instruments panned left and right, stereo delays, spacious reverb, the full band playing throughout from the first bar, no vocals",
+    "lm_negative_prompt": "vocals, singing, choir, humming, audience applause, crowd noise, live recording, comedy, cartoon, silly, childish, cute, sugary, toy piano, music box, out of tune, detuned, dissonance, clashing notes, wrong notes, atonal, pitch bends, wobbly pitch, wow and flutter, tape warble, pitch drift, free tempo, rubato, tempo changes, long quiet intro, long silent passages, near silence, fade out, fade in, white noise, hiss, shrill, thin, tinny, piercing, lo-fi, low quality, muffled, one-bar loop, repetitive loop, polka, oompah brass band, marching band, carnival organ, calliope organ, merry-go-round organ, parody, oriental scale, arabic, harmonic minor, glockenspiel, xylophone, squeaky, whistle, risers, sirens, noise sweeps, slowing down",
     "instrumental": true,
     "use_cot_caption": false,
     "duration": 120,
     "bpm": 128,
     "keyscale": "A minor",
-    "seed": 1944201361,
+    "seed": 972982975,
     "inference_steps": 8,
     "output_format": "wav32"
   },
   "post_process": "loop_crossfade.py: a whole-bar loop cut out of the render's body (the untouched render kept as .raw.wav beside it)",
   "loop_log": [
-    "Wrote C:\\Users\\panrd\\AI\\output\\masters-909\\theme-bigtop-ringmaster-c3.wav: 45.0s loop = source 48.55s..93.55s (23.96 bars at 127.8 bpm), crossfade 0.94s | context match 0.854 (best 0.903) | crossfade rhythm r=0.60 vs the track a bar later r=0.67: in time | spectrum cos=0.89"
+    "Wrote C:\\Users\\panrd\\AI\\output\\masters-1270\\theme-bigtop-ringmaster-c1.wav: 60.0s loop = source 29.80s..89.80s (31.95 bars at 127.8 bpm), crossfade 0.94s | context match 0.770 (best 0.816) | crossfade rhythm r=0.93 vs the track a bar later r=0.63: in time | spectrum cos=0.99"
   ],
-  "lm_check": {
-    "request0_captured": true,
-    "caption_verbatim": true,
-    "seed_in_request0": 1944201361,
-    "bpm_in_request0": 128,
-    "keyscale_in_request0": "A minor",
-    "duration_in_request0": 120.0,
-    "lyrics_in_request0": "[Instrumental]"
+  "master": {
+    "peak": 1.609,
+    "rms_db": -9.5,
+    "crest_db": 13.6,
+    "note": "A float master over full scale, not clipped: asking for deep bass gave peaks of 1.1 to 2.25 with no flat run at the top. The bake scales it."
   },
-  "measured": "generate-music.ps1 end to end 58,1 s (ace-lm + ace-synth + loop cut), exit 0",
+  "measured": {
+    "seconds": 60.0,
+    "below200": 93.1,
+    "b200_2k": 4.9,
+    "b300_4k": 3.4,
+    "above6k": 1.4,
+    "tonal_mid": 61,
+    "held_changes": 2.33,
+    "tempo_wander": 0.01,
+    "wobble": 3.3,
+    "detune": 2.3,
+    "gaps_per_min": 27.0,
+    "out_of_key": 0.0,
+    "out_of_best": 0.0,
+    "wrap_db": 25.9
+  },
+  "measured_note": "measure-music.py --reference ember, 2026-11-29. Its tune columns (wobble, detune, out of key) did not fire on the three recordings the owner rejected as out of tune, so they say nothing here.",
   "rendered": true,
   "chosen": {
-    "candidate": "c3",
+    "candidate": "bigtop-ringmaster-c1",
     "round": 1,
     "of": [
-      "c3",
-      "c1",
-      "c2"
+      "bigtop-ringmaster-c1",
+      "bigtop-ringmaster-c2",
+      "bigtop-ringmaster-c3",
+      "bigtop-showtime-c1"
     ],
-    "why": "Chosen by measurement beside the ember family in one measure-music.py run, then the owner's ear: 16.2 % in 200 Hz-2 kHz, 16.4 % in 300 Hz-4 kHz, 1.4 % above 6 kHz, tonal mid 80 %, 4.04 held-note changes a second, tempo wander 0.05 %, wobble 1.4 / detune 0.9 cents, 0.0 short gaps a minute, the opening repeats for 45.0 s, 5.2 % of held notes out of key; a 45.0 s loop at 127.8 bpm, cut context 0.854, crossfade rhythm r 0.6 against 0.67 a bar later, spectrum cosine 0.89, quietest 2 s 1.6 dB under the loud level, 0 % of the loop 10 dB under it. Outside ember's range: opening repeat 45.0 s. Bells, high stabs and pitch bends in the negative (the owner's 'out-of-tune high shots'): 1.4 % above 6 kHz where the old one read 7.2 %. Its opening pattern runs the whole 45 s loop, the one column outside ember.",
-    "how": "Tools/Generation/measure-music.py --reference ember with ember in the same run, the documented gates (docs/game-feedback/music-generation.md, 'Choosing a candidate'), then the owner's listening page (2026-10-27)."
+    "why": "Chosen by the owner's ear (2026-11-30, #1270) on the picking page of 2026-11-29 (vyber-variant.html: every candidate at one loudness, the rejected recording and his model recordings beside them), on headphones. No agent has heard it."
   },
   "alternatives": [
     {
-      "candidate": "c1",
+      "candidate": "bigtop-ringmaster-c2",
       "round": 1,
-      "seed": 1783467342,
+      "seed": 1132073507,
       "bpm": 128,
+      "caption": "the same brief",
       "loop_log": [
-        "Wrote C:\\Users\\panrd\\AI\\output\\masters-909\\theme-bigtop-ringmaster-c1.wav: 45.0s loop = source 34.20s..79.20s (23.96 bars at 127.8 bpm), crossfade 0.94s | context match 0.567 (best 0.568) | crossfade rhythm r=0.65 vs the track a bar later r=0.64: in time | spectrum cos=0.68"
+        "Wrote C:\\Users\\panrd\\AI\\output\\masters-1270\\theme-bigtop-ringmaster-c2.wav: 45.0s loop = source 35.75s..80.75s (23.97 bars at 127.8 bpm), crossfade 0.94s | context match 0.975 (best 0.982) | crossfade rhythm r=0.91 vs the track a bar later r=0.31: in time | spectrum cos=0.98"
       ],
-      "refused_or_not_chosen": "out: hole 16 %, wrap +12.2 dB (p90)",
-      "caption": "same brief"
+      "owner": "no"
     },
     {
-      "candidate": "c2",
+      "candidate": "bigtop-ringmaster-c3",
       "round": 1,
-      "seed": 608543634,
+      "seed": 664354146,
       "bpm": 128,
+      "caption": "the same brief",
       "loop_log": [
-        "Wrote C:\\Users\\panrd\\AI\\output\\masters-909\\theme-bigtop-ringmaster-c2.wav: 92.8s loop = source 11.04s..103.85s (48.98 bars at 126.7 bpm), crossfade 0.95s | context match -0.044 (best 0.005) | crossfade rhythm r=0.58 vs the track a bar later r=0.11: in time | spectrum cos=-0.21"
+        "Wrote C:\\Users\\panrd\\AI\\output\\masters-1270\\theme-bigtop-ringmaster-c3.wav: 90.0s loop = source 4.00s..94.00s (47.97 bars at 127.9 bpm), crossfade 0.94s | context match 0.996 (best 0.997) | crossfade rhythm r=0.99 vs the track a bar later r=0.71: in time | spectrum cos=1.00"
       ],
-      "refused_or_not_chosen": "out: hole 30 %, seam cos -0.21",
-      "caption": "same brief"
+      "owner": "no"
+    },
+    {
+      "candidate": "bigtop-showtime-c1",
+      "round": 1,
+      "seed": 1272130536,
+      "bpm": 126,
+      "caption": "Big room electro house instrumental for a circus ring: a deep punchy kick, a bouncing bass line, a bold brassy synth fanfare melody in the middle register, perfectly in tune, staying inside the key, bright piano stabs, a drum-roll build into a grand triumphant peak, the ringmaster's entrance, glossy, deep full bass and a warm low end, modern polished production, wide stereo mix with instruments panned left and right, stereo delays, spacious reverb, the full band playing throughout from the first bar, no vocals",
+      "loop_log": [
+        "Wrote C:\\Users\\panrd\\AI\\output\\masters-1270\\theme-bigtop-showtime-c1.wav: 46.1s loop = source 34.06s..80.15s (24.00 bars at 125.0 bpm), crossfade 0.96s | context match 0.822 (best 0.847) | crossfade rhythm r=0.53 vs the track a bar later r=0.85: BELOW the track's own timekeeping -- listen | spectrum cos=0.84"
+      ],
+      "owner": "maybe"
     }
   ],
   "replaces": {
-    "issue": 690,
-    "created": "2026-10-02",
-    "caption": "Big room dance instrumental: huge kick, riser builds, a grand theatrical synth lead, off-beat claps, sparkling bells, showtime festival energy, no vocals",
-    "negative": "vocals, singing, audience applause, crowd noise, live recording, polka, oompah brass band, marching band",
-    "seed": null,
+    "recording": "bigtop-ringmaster",
+    "issue": 912,
+    "created": "2026-10-27",
+    "caption": "Modern festival house instrumental: a huge warm kick, rolling bass, a grand theatrical analog synth lead melody in the middle register, perfectly in tune, warm piano chords, a big build-up into a soaring euphoric peak with wide supersaw chords, showtime energy, glossy modern production, warm mid-forward mix, modern polished production, wide stereo mix with instruments panned left and right, stereo delays, spacious reverb, the full band playing throughout from the first bar, no vocals",
+    "negative": "vocals, singing, choir, humming, sampled vocal chops, vocoder, talk box, audience applause, crowd noise, live recording, comedy, cartoon, silly, childish, cute, sugary, toy piano, music box, out of tune, detuned, dissonance, clashing notes, atonal, ambient drone, free tempo, rubato, long quiet intro, long silent passages, quiet breakdown, near silence, long soft passages, fade out, fade in, boomy sub bass, distorted bass, white noise, hiss, bright crash cymbals, splashy cymbals, cymbal wash, open hi-hats, sizzling hi-hats, tambourine, shakers, long drum-only sections, drum solo, one-bar loop, repetitive loop, polka, oompah brass band, marching band, circus music, carnival organ, calliope organ, merry-go-round organ, parody, oriental scale, middle eastern scale, arabic, harmonic minor, exotic scale, plucked strings, pizzicato strings, glockenspiel, xylophone, squeaky, shrill, whistle, sparkling bells, high stabs, shrill high synth shots, pitch bends, risers, sirens, noise sweeps",
+    "seed": 1944201361,
     "bpm": 128,
     "keyscale": "A minor",
     "loop_log": [
-      "Wrote C:\\Users\\panrd\\AI\\output\\masters-690\\theme-bigtop-ringmaster.wav: 45.0s loop = source 35.85s..80.85s (23.96 bars at 127.8 bpm), crossfade 0.94s | context match 0.774 (best 0.823) | crossfade rhythm r=0.72 vs the track a bar later r=0.75: in time | spectrum cos=0.84"
+      "Wrote C:\\Users\\panrd\\AI\\output\\masters-909\\theme-bigtop-ringmaster-c3.wav: 45.0s loop = source 48.55s..93.55s (23.96 bars at 127.8 bpm), crossfade 0.94s | context match 0.854 (best 0.903) | crossfade rhythm r=0.60 vs the track a bar later r=0.67: in time | spectrum cos=0.89"
     ],
-    "why_replaced": "Owner 2026-10-16: 'those out-of-tune high shots are unpleasant, it sounds strange'; the old brief asked for sparkling bells."
+    "replaces": {
+      "issue": 690,
+      "created": "2026-10-02",
+      "caption": "Big room dance instrumental: huge kick, riser builds, a grand theatrical synth lead, off-beat claps, sparkling bells, showtime festival energy, no vocals",
+      "negative": "vocals, singing, audience applause, crowd noise, live recording, polka, oompah brass band, marching band",
+      "seed": null,
+      "bpm": 128,
+      "keyscale": "A minor",
+      "loop_log": [
+        "Wrote C:\\Users\\panrd\\AI\\output\\masters-690\\theme-bigtop-ringmaster.wav: 45.0s loop = source 35.85s..80.85s (23.96 bars at 127.8 bpm), crossfade 0.94s | context match 0.774 (best 0.823) | crossfade rhythm r=0.72 vs the track a bar later r=0.75: in time | spectrum cos=0.84"
+      ],
+      "why_replaced": "Owner 2026-10-16: 'those out-of-tune high shots are unpleasant, it sounds strange'; the old brief asked for sparkling bells."
+    },
+    "why_replaced": "Owner 2026-11-29: 'Tady to bohužel zní rozladěně, až velmi hodně, jako kdyby se na kazeťáku zpomalovala páska, to je špatně, vyřazuji' (badly out of tune, like a tape slowing down in a cassette player)."
   }
 }
