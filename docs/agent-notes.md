@@ -20,6 +20,16 @@ Pravidla:
 
 ---
 
+## 2026-11-30 — #1274 délku levelu určují barevné skupiny — desktop (RDT-PC), Claude Code (bs3d-ee)
+
+Hotovo: počet střel na průchod sleduje počet jednobarevných skupin (`BallsMap.CountSameTypeGroups`), ne počet kuliček: na 140 levelech Spearman +0,90 se sondou a +0,81 s druhým hráčem, střely ≈ 3,7 + 0,62 × skupiny (kuličky +0,31). Příčina ověřena: šest tvarů přebarvených na cihly (24 variant) jde po vlastní přímce, 0,50 až 0,84 střely na skupinu. `LevelGen --play` má sloupec `grp`, `--playfile=` hraje soubory mimo sadu. Pravidlo: „A level's length is its groups“ v `docs/game-session/levels-and-campaign.md`; skripty v `Research/Level-Length`.
+
+⚠ Bloky ve třech směrech se třemi nebo čtyřmi barvami skupiny nenásobí (srůstají do schodů); cihly přes celou hloubku tvaru potřebují čtyři barvy.
+
+⚠ `levelfile=` bere rozpočet, sklo a nástroje od položky sady, za kterou stojí: kandidát se hraje jako `level=Smiley levelfile=…` (60 střel).
+
+Otevřené: cílová délka levelu je rozhodnutí majitele (#1263); tři ukázky délky v `C:/Users/panrd/AI/output/level-length` (`play.cmd 0|3|2`).
+
 ## 2026-11-30 — #1270 hudba 1.0: vybrané varianty zapečené, pořadí v kapitole — desktop (RDT-PC), Claude Code (bs3d-ee)
 
 majitel: z 28 variant vybral devět, všech šest míst v prvním kole; u `neon` čtyři na dvě místa.
