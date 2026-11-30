@@ -20,6 +20,16 @@ Pravidla:
 
 ---
 
+## 2026-11-30 — #1270 #1263 rodiny hudby k sedmi scénám — desktop RDT-PC, Claude Code
+
+Hotovo: majitelovo přiřazení je v `CampaignSet` (`MUSIC_TOWER` = `nebula`, `MUSIC_SILHOUETTES` = `summit`), dvacet levelů přegenerováno (mění se jen řádek `music`). `puppet` odešla z `Game/Music` i s bicími vrstvami a sidecary: 132 nahrávek, 119 s vrstvou. `MusicDecodeHeadroomTests` stojí na `bloom-waltz` (vrchol 1,052).
+
+Majitel: cílová délka levelu odsouhlasena (45–90 s od druhé kapitoly, asi 26–53 střel, 36–80 skupin); sestava neonu potvrzena; hudba scén: Meadow `bloom`, Desert `ember`, Mountains `nebula`, Aurora `summit`, Neon City `neon`, Cavern `nocturne`, Big Top `bigtop`.
+
+⚠ Kapitola Nebula (vesmír) hraje `nebula` taky, dokud se sada nepřestaví na sedm kapitol.
+
+Otevřené: `nebula` majitel neposoudil nahrávku po nahrávce; sporné `ember-punk-01`, `ember-stoner`, `summit-postrock`.
+
 ## 2026-11-30 — #1275 #1133 #1252 #988 nejslabší notebook (2700U) — notebook DESKTOP-867G3TT (Ryzen 7 2700U, Vega 10), Claude Code
 
 Hotovo: změřeno na release zipu v0.7.0, výsledky jsou v docs („The weakest notebook“ v `quality-measurements.md`, `benchmark.md`, `strict-drivers.md`). `Low` nedrží 60 FPS na žádném z 15 levelů (18,9–29,5 ms), Potato drží všechny (3,0–5,2 ms). Benchmark poslal autorovi dva výsledky (Low, Potato). Pod debug layerem 44 běhů: 0 chyb D3D11. Založeno #1275.

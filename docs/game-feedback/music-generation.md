@@ -28,7 +28,7 @@ What a future music round needs: where the recordings come from, how a loop is c
   - **a hole**: a long stretch 10 dB or more under the loop's loud level. `magma-electro` c4 spent 24 s of its 43 s at −9 to −16 dB, the fault the old `doom` was replaced for.
 
   The loop cut's own check must also say "in time". Two more faults ruled candidates out in #732:
-  - **a dropout**: two seconds more than 20 dB under the loop's loud level (its p95 1 s RMS). No shipped `ember`, `magma` or first-generation `puppet` loop dips more than 15.8 dB; `puppet-waltz` c6 dipped 45 dB with only 12 % of its loop under −10 dB, so the hole share alone passed it;
+  - **a dropout**: two seconds more than 20 dB under the loop's loud level (its p95 1 s RMS). No shipped `ember` or `magma` loop, and none of the first generation of `puppet` (a family dropped since, #1270), dips more than 15.8 dB; `puppet-waltz` c6 dipped 45 dB with only 12 % of its loop under −10 dB, so the hole share alone passed it;
   - **a seam whose two sides disagree**: the cut's spectrum cosine under 0.3 (#732's `puppet-fantasy` c1 printed −0.03). The cut's log prints negative r and cosine values, so a parser must keep the sign.
 
   A large wrap step over 250 ms can be one drum hit, so measure it over 1 s and 2 s too: `mural-desertblues` ships with −9.0 dB (p94) over 250 ms, +0.9 dB over 1 s and −1.0 dB over 2 s (#706).
