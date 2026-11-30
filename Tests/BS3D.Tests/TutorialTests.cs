@@ -484,6 +484,73 @@ namespace BS3D.Tests
             Assert.Contains("cut", save);
         }
 
+        /// <summary>
+        /// A tool's card is shown only while its tool can be used (#1277, the owner on the Tower's first level): with the
+        /// Prism armed the bore holds a rainbow ball and R is refused, so the Cut's card must not come up over it, must not
+        /// run its time out unseen and be recorded as taught, and must come up once the rainbow ball has been fired.
+        /// </summary>
+        [Fact]
+        public void TheCutsCardWaitsWhileThePrismIsArmedAndComesUpOnceItIsFired()
+        {
+            HashSet<string> save = new();
+            Tutorial tutorial = Fresh(save);
+
+            tutorial.BeginLevel(-1, 0, 10, ceilingStep: 6, prismOffered: true, cutOffered: true);
+            tutorial.SetToolReadiness(prismReady: true, cutReady: true);
+            for (int frame = 0; frame < 60 && tutorial.Caption != PRISM; frame++)
+                tutorial.Update(0.1f, enabled: true, takeoverEngaged: false, levelDecided: false);
+            Assert.Equal(PRISM, tutorial.Caption);
+
+            //E: the card is done, and from now on the bore holds a rainbow ball, which neither key can turn
+            tutorial.Report(Tutorial.Lesson.Prism);
+            tutorial.SetToolReadiness(prismReady: false, cutReady: false);
+
+            //Forty seconds, well past the card's own time: nothing asks for R, and nothing is recorded
+            for (int frame = 0; frame < 400; frame++)
+            {
+                tutorial.Update(0.1f, enabled: true, takeoverEngaged: false, levelDecided: false);
+                Assert.NotEqual(CUT, tutorial.Caption);
+            }
+            Assert.Contains("prism", save);
+            Assert.DoesNotContain("cut", save);
+            Assert.False(tutorial.CardStands, "a card that cannot be shown is said to stand");
+
+            //The rainbow ball is fired: an ordinary round is in the bore, and the Cut's card comes up
+            tutorial.SetToolReadiness(prismReady: true, cutReady: true);
+            Assert.True(tutorial.CardStands);
+            for (int frame = 0; frame < 60 && tutorial.Caption != CUT; frame++)
+                tutorial.Update(0.1f, enabled: true, takeoverEngaged: false, levelDecided: false);
+            Assert.Equal(CUT, tutorial.Caption);
+        }
+
+        /// <summary>
+        /// A tool's card that is up when its tool stops being usable steps aside unrecorded and comes back (#1277): the bore
+        /// was dealt a special round, or the other tool was armed under the card.
+        /// </summary>
+        [Fact]
+        public void AToolsCardStepsAsideWhenItsToolCannotBeUsedAndComesBack()
+        {
+            HashSet<string> save = new();
+            Tutorial tutorial = Fresh(save);
+
+            tutorial.BeginLevel(-1, 0, 10, ceilingStep: 6, cutOffered: true);
+            tutorial.SetToolReadiness(prismReady: true, cutReady: true);
+            for (int frame = 0; frame < 60 && tutorial.Caption != CUT; frame++)
+                tutorial.Update(0.1f, enabled: true, takeoverEngaged: false, levelDecided: false);
+            Assert.Equal(CUT, tutorial.Caption);
+
+            tutorial.SetToolReadiness(prismReady: true, cutReady: false);
+            for (int frame = 0; frame < 400; frame++)
+                tutorial.Update(0.1f, enabled: true, takeoverEngaged: false, levelDecided: false);
+            Assert.NotEqual(CUT, tutorial.Caption);
+            Assert.DoesNotContain("cut", save);
+
+            tutorial.SetToolReadiness(prismReady: true, cutReady: true);
+            for (int frame = 0; frame < 60 && tutorial.Caption != CUT; frame++)
+                tutorial.Update(0.1f, enabled: true, takeoverEngaged: false, levelDecided: false);
+            Assert.Equal(CUT, tutorial.Caption);
+        }
+
         [Fact]
         public void APressOfThePrismCompletesItsCardAndRecordsItAsTaught()
         {

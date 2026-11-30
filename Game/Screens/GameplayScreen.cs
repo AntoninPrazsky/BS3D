@@ -1818,6 +1818,7 @@ namespace BS3D.Screens
             //And the dead weight's (#1023), the first ball to come to rest wearing the mark
             OfferDeadWeightCard();
 
+            _tutorial.SetToolReadiness(ToolCanBeArmed(PowerupKind.Prism), ToolCanBeArmed(PowerupKind.Cut));
             _tutorial.Update(elapsed, Game.IsTutorialEnabled, CameraTakeoverEngaged, LevelDecided);
 
             UpdateNetReveal(elapsed);
@@ -2407,7 +2408,7 @@ namespace BS3D.Screens
                 prismCharges: _run.PrismOffered ? _run.PowerupCharges[(int)PowerupKind.Prism] : -1,
                 cutCharges: _run.CutOffered ? _run.PowerupCharges[(int)PowerupKind.Cut] : -1,
                 roundBlocked: !PlainRoundLoaded, kinds: _magazineKinds, queueFrom: _magazineFrom,
-                queueFade: _magazineFade);
+                queueFade: _magazineFade, armed: ArmedTool);
 
             if ((parts & HudParts.Play) == 0 && !awardsOnly) return;
 

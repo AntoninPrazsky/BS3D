@@ -149,6 +149,12 @@ namespace BS3D.Screens
         /// </summary>
         internal bool PrismOffered { get; set; }
 
+        /// <summary>
+        /// The tool whose press made the round in the bore what it is (#1277), <see cref="PowerupKind.None"/> for a round
+        /// as it was dealt: what a second press of the same key takes back, until the round is fired.
+        /// </summary>
+        internal PowerupKind ArmedTool { get; set; }
+
         /// <summary>Whether this level was granted an anchor cut at all, spent or not (#213) - <see cref="PrismOffered"/>'s twin for the Cut.</summary>
         internal bool CutOffered { get; set; }
 

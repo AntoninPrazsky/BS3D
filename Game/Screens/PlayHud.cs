@@ -1375,6 +1375,7 @@ namespace BS3D.Screens
         /// chip, drawn on the row above the Prism's.</param>
         /// <param name="roundBlocked">Whether the round in the bore cannot be turned into a cutter or a rainbow ball now
         /// (#844): a special round already, or no shot left.</param>
+        /// <param name="armed">The tool armed in the bore, whose key takes it back (#1277): its chip says "cancel".</param>
         /// <param name="kinds">What kind each loaded round is, slot 0 first, beside <paramref name="queue"/>: a special one
         /// (the wildcard, the Cutter) turns a burst of rays behind its disc (#820). Empty draws none.</param>
         /// <param name="queueFrom">The colour each round is dissolving out of (#705), beside <paramref name="queue"/>.</param>
@@ -1384,7 +1385,7 @@ namespace BS3D.Screens
             ReadOnlySpan<BallType> queue, Tutorial tutorial, HudParts parts = HudParts.All,
             ReadOnlySpan<BS3D.Effects.DozingGun.Z> snores = default, int prismCharges = -1, int cutCharges = -1,
             bool roundBlocked = false, ReadOnlySpan<BallKind> kinds = default, ReadOnlySpan<BallType> queueFrom = default,
-            ReadOnlySpan<float> queueFade = default)
+            ReadOnlySpan<float> queueFade = default, PowerupKind armed = PowerupKind.None)
         {
             //No card's ball unless this frame's card asks for one (#735) - asked by the call that draws the card
             if ((parts & HudParts.Play) != 0) _tutorialBallRadius = 0f;
@@ -1438,7 +1439,7 @@ namespace BS3D.Screens
             if ((parts & HudParts.Field) != 0) DrawMagazine(queue, kinds, queueFrom, queueFade, score, viewport, margin);
             if ((parts & HudParts.Play) != 0)
             {
-                DrawChips(prismCharges, cutCharges, roundBlocked, tutorial.OnGamepad, tutorial.OnTouch, MultiplierOf(score), viewport, margin);
+                DrawChips(prismCharges, cutCharges, roundBlocked, armed, tutorial.OnGamepad, tutorial.OnTouch, MultiplierOf(score), viewport, margin);
 
                 //The card is given the corner's left edge rather than measuring it again: it is what bounds the
                 //strip the card may stand in (#461), and one measurement cannot disagree with the other.
@@ -2434,6 +2435,11 @@ namespace BS3D.Screens
         //already, or a cutter, or no shots are left)
         private const string PRISM_NOT_NOW = "Prism · not now";
 
+        //An armed tool's chip (#1277): the round in the bore is what the tool made it, and the same key takes it back
+        //until the round is fired. It says what the key does now, as "not now" says what it will not
+        private const string PRISM_CANCEL = "Prism · cancel";
+        private const string CUT_CANCEL = "Cut · cancel";
+
         //The glyph the chips' ink is measured on: PromptFont's Y button, whose stored box is its ink (see
         //_chipGlyphInkCentre). No chip draws it; it is the ruler the keycaps' centre and the pictograms' size are read off
         private const string CHIP_INK_RULER_GLYPH = "⇑";
@@ -2501,8 +2507,8 @@ namespace BS3D.Screens
         //powerups= of ten or more) widens it for the frames it is up rather than running past the strip's edge.
         private static readonly string[] CHIP_CAPTIONS =
         {
-            PRISM_READY, PRISM_SPENT, PRISM_READY + " ×9", PRISM_KEEP + "×9", PRISM_NO_MATCH, PRISM_NOT_NOW,
-            CUT_READY, CUT_SPENT, CUT_READY + " ×9", CUT_NOT_NOW,
+            PRISM_READY, PRISM_SPENT, PRISM_READY + " ×9", PRISM_KEEP + "×9", PRISM_NO_MATCH, PRISM_NOT_NOW, PRISM_CANCEL,
+            CUT_READY, CUT_SPENT, CUT_READY + " ×9", CUT_NOT_NOW, CUT_CANCEL,
         };
 
         //The two widths above, measured once per pair of fonts (a resize rebuilds the HUD's fonts), never per frame
@@ -2543,15 +2549,17 @@ namespace BS3D.Screens
         /// <i>carries</i> and may spend, so a spent one says so — dimmed and "Cut used" — rather than vanishing, which
         /// would read as a fault the second time the key is pressed. A chip with a charge it cannot spend now is not shown
         /// ready (a press is refused with the gun's dry "no" and keeps its charge) and not shown spent either: it says so
-        /// (#692, #844). A chip is drawn only on a level that offers its
+        /// (#692, #844). <b>The chip of the tool armed in the bore says "cancel"</b> and stands ready whatever is left of its
+        /// count (#1277): its key takes the tool back until the round is fired. A chip is drawn only on a level that offers its
         /// power-up (<paramref name="prismCharges"/> or <paramref name="cutCharges"/> ≥ 0), so the first chapters show
         /// nothing to press. The glyph is the pad's button when the hand was last on the pad
         /// (<see cref="Tutorial.OnGamepad"/>), as every prompt outside the cards picks.
         /// </summary>
         /// <param name="roundBlocked">Whether the round in the bore cannot be turned into a cutter or a rainbow ball now
         /// (#844): both chips then say "not now".</param>
+        /// <param name="armed">The tool armed in the bore (#1277), whose chip says "cancel" in place of "not now".</param>
         /// <param name="streak">The streak the readout shows, which the Prism's hint names ("Prism · keep ×3", #845).</param>
-        private void DrawChips(int prismCharges, int cutCharges, bool roundBlocked, bool onGamepad,
+        private void DrawChips(int prismCharges, int cutCharges, bool roundBlocked, PowerupKind armed, bool onGamepad,
             bool onTouch, int streak, Viewport viewport, int margin)
         {
             //Last frame's chips are not this frame's buttons (#1051): each is recorded again as it is drawn
@@ -2580,13 +2588,18 @@ namespace BS3D.Screens
                 _prismKeepText = PRISM_KEEP + "×" + streak.ToString(CultureInfo.InvariantCulture);
             }
 
-            string prismText = namesStreak ? _prismKeepText : hint ? PRISM_NO_MATCH : _prismText;
+            //The armed tool's chip says what its key does now (#1277), whatever its count has come to: the charge it
+            //spent is in the round and comes back with it
+            bool prismArmed = armed == PowerupKind.Prism, cutArmed = armed == PowerupKind.Cut;
+
+            string prismText = prismArmed ? PRISM_CANCEL : namesStreak ? _prismKeepText : hint ? PRISM_NO_MATCH : _prismText;
+            string cutText = cutArmed ? CUT_CANCEL : _cutText;
 
             //One column for every chip on the frame (#694): the widest caption a chip can show, or a wider one that is
             //up now, ends on the strip's right edge, and every keycap stands in the column left of the captions
             float captionColumn = _chipCaptionColumn;
             if (prismCharges >= 0) captionColumn = MathF.Max(captionColumn, captionFont.MeasureString(prismText).X);
-            if (cutCharges >= 0) captionColumn = MathF.Max(captionColumn, captionFont.MeasureString(_cutText).X);
+            if (cutCharges >= 0) captionColumn = MathF.Max(captionColumn, captionFont.MeasureString(cutText).X);
 
             ChipColumnLayout layout = ChipColumnLayout.Compute(viewport.Width - margin, _chipGlyphColumn, _chipIconSize, captionColumn,
                 Scaled(HUD_CHIP_GLYPH_GAP));
@@ -2596,12 +2609,12 @@ namespace BS3D.Screens
             //The Prism's halo is the hint's amber while it points at the cure, and otherwise the press's flare in the spectrum
             if (prismCharges >= 0)
                 DrawChip(row++, PowerupKind.Prism, onGamepad ? PRISM_GLYPH_PAD : onTouch ? TOUCH_TAP_GLYPH : PRISM_GLYPH_KEY, prismText,
-                    State(prismCharges, prismNotNow), in layout, viewport, margin, hint ? PrismHintGlow() : _prismPulse.Heat,
-                    hint ? default : PrismPulseColour());
+                    prismArmed ? ChipState.Ready : State(prismCharges, prismNotNow), in layout, viewport, margin,
+                    hint ? PrismHintGlow() : _prismPulse.Heat, hint ? default : PrismPulseColour());
 
             if (cutCharges >= 0)
-                DrawChip(row, PowerupKind.Cut, onGamepad ? CUT_GLYPH_PAD : onTouch ? TOUCH_TAP_GLYPH : CUT_GLYPH_KEY, _cutText, State(cutCharges, cutNotNow), in layout,
-                    viewport, margin, _cutPulse.Heat, HUD_CUT_PULSE);
+                DrawChip(row, PowerupKind.Cut, onGamepad ? CUT_GLYPH_PAD : onTouch ? TOUCH_TAP_GLYPH : CUT_GLYPH_KEY, cutText,
+                    cutArmed ? ChipState.Ready : State(cutCharges, cutNotNow), in layout, viewport, margin, _cutPulse.Heat, HUD_CUT_PULSE);
         }
 
         /// <summary>The Cut's press (#767): the chip flares in the cutter's white-hot as its charge goes into the round.</summary>

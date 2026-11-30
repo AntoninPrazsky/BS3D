@@ -1152,7 +1152,7 @@ namespace BS3D.Screens
 
             //Under the table, one line each: when the power-ups arrive and their price, said once for both, and the
             //keys that are not play. The tab fits its frame with both (#997), as it did not with the price on every line
-            column.Widgets.Add(Paragraph("Power-ups", $"Prism from chapter\u00A0{LevelSet.PRISM_FROM_BLOCK}, {LevelSet.PRISM_CHARGES} a level. Cut from chapter\u00A0{LevelSet.CUT_FROM_BLOCK}, once a level."));
+            column.Widgets.Add(Paragraph("Power-ups", $"Prism from chapter\u00A0{LevelSet.PRISM_FROM_BLOCK}, {LevelSet.PRISM_CHARGES} a level. Cut from chapter\u00A0{LevelSet.CUT_FROM_BLOCK}, once a level. The same key takes one back until you fire it."));
             //Not on a phone (#1052), which has no such keys and no window, nor in the phone layout the desktop emulates one in
             //(#1151, inches=), so the emulation shows the phone's tab
             if (!BS3DGame.OnPhone && !_phone)

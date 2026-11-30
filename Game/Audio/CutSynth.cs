@@ -127,6 +127,62 @@ namespace BS3D.Audio
 
         #endregion
 
+        #region The disarm
+
+        /// <summary>The disarm's whole length, in seconds: a short answer, well under the charge it undoes.</summary>
+        public const float DISARM_DURATION = 0.36f;
+
+        /// <summary>How long the blade takes to run down from the charge's top to where the charge began, in seconds.</summary>
+        public const float DISARM_FALL_SECONDS = 0.26f;
+
+        /// <summary>
+        /// A tool taken back out of the round (#1277): the charge's own blade running <b>down</b>, from
+        /// <see cref="CHARGE_TO_HZ"/> to <see cref="CHARGE_FROM_HZ"/>, fading as it slows and with no "ting", so it is
+        /// heard as the charge undone and not as a second charge or as the gun's dry "no". Mono, the same samples every
+        /// time.
+        /// </summary>
+        public static float[] RenderDisarm(int sampleRate) => RenderDisarm(sampleRate, 1f);
+
+        /// <summary><see cref="RenderDisarm(int)"/> with every pitch scaled: the tests' planted bass-only fault.</summary>
+        internal static float[] RenderDisarm(int sampleRate, float pitchScale)
+        {
+            float[] signal = new float[(int)(sampleRate * DISARM_DURATION)];
+
+            double phase = 0.0, bodyPhase = 0.0, whirrPhase = 0.0;
+
+            for (int i = 0; i < signal.Length; i++)
+            {
+                float t = (float)i / sampleRate;
+
+                //How far down the fall: eased in, so it lets go slowly and drops away
+                float fall = MathF.Min(1f, t / DISARM_FALL_SECONDS);
+                float eased = fall * fall;
+
+                float hz = CHARGE_TO_HZ * pitchScale * MathF.Pow(CHARGE_FROM_HZ / CHARGE_TO_HZ, eased);
+                phase += 2.0 * Math.PI * hz / sampleRate;
+                bodyPhase += Math.PI * hz / sampleRate;
+
+                //The teeth slowing with the blade
+                float whirrHz = WHIRR_TO_HZ + (WHIRR_FROM_HZ - WHIRR_TO_HZ) * eased;
+                whirrPhase += 2.0 * Math.PI * whirrHz / sampleRate;
+                float whirr = 1f - WHIRR_DEPTH * (0.5f + 0.5f * MathF.Cos((float)whirrPhase));
+
+                //Full at once (a few milliseconds of attack so it never clicks) and dying with the fall
+                float attack = MathF.Min(1f, t / 0.006f);
+                float fade = 1f - 0.75f * fall;
+
+                float p = (float)phase;
+                float tone = MathF.Sin(p) + CHARGE_OCTAVE * MathF.Sin(2f * p) + CHARGE_TWELFTH * MathF.Sin(3f * p)
+                    + CHARGE_BAR * MathF.Sin(2.76f * p);
+
+                signal[i] = (tone * whirr + CHARGE_BODY * MathF.Sin((float)bodyPhase)) * attack * fade;
+            }
+
+            return Finish(signal, sampleRate, CHARGE_CUTOFF_HZ, 0.1f);
+        }
+
+        #endregion
+
         #region The slice
 
         /// <summary>The slice's whole length, in seconds.</summary>
