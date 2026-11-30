@@ -143,12 +143,6 @@ namespace BS3D.Screens
                     || _touch.Pressed == TouchControls.Button.Swap)
                     PressSwap();
 
-                //Q (the pad's Y) is the ceiling's Brake (#213), the same kind of un-aimed action and asked the same way
-                if (Game.IsKeyEdge(keyboard, Keys.Q)
-                    || (pad.IsButtonDown(Buttons.Y) && !Game.PreviousPad.IsButtonDown(Buttons.Y))
-                    || _touch.Pressed == TouchControls.Button.Brake)
-                    PressBrake();
-
                 //R (the pad's right bumper) is the anchor Cut (#213): the round in the bore becomes a cutter
                 if (Game.IsKeyEdge(keyboard, Keys.R)
                     || (pad.IsButtonDown(Buttons.RightShoulder) && !Game.PreviousPad.IsButtonDown(Buttons.RightShoulder))
@@ -501,7 +495,7 @@ namespace BS3D.Screens
 
         /// <summary>
         /// <b>Testing only</b> (#402): a scripted run's hands — the barrel swung (<c>sweep=</c>) or posed (<c>aim=</c>), precise aim held
-        /// (<c>rmb=</c>), a shot fired (<c>fire=</c>), the swap, the brake and the cut pressed — each on <see cref="WallClock"/>, through
+        /// (<c>rmb=</c>), a shot fired (<c>fire=</c>), the swap and the cut pressed — each on <see cref="WallClock"/>, through
         /// the very call the key or the button makes. Nothing at all without a script. Called from <see cref="UpdateAim"/> after the
         /// mouse and the pad have had their say, and by <see cref="Update"/> itself in a capture run (#946), which is never the focused
         /// frame that reaches the aim.
@@ -524,7 +518,6 @@ namespace BS3D.Screens
 
             if (script.TryTakeFire(WallClock)) Shoot();
             if (script.TryTakeSwap(WallClock)) PressSwap();
-            if (script.TryTakeBrake(WallClock)) PressBrake();
             if (script.TryTakeCut(WallClock)) PressCut();
         }
 
@@ -644,11 +637,7 @@ namespace BS3D.Screens
             //
             //QUEUED rather than started, because the shot has not landed yet and the descent must not collide
             //with what it is about to do — see CeilingDescent.Update.
-            if (_run.Score.StepCeilingThisShot())
-            {
-                _ceilingDescent.QueuePressureStep();
-                MarkBrakeReachStale();
-            }
+            if (_run.Score.StepCeilingThisShot()) _ceilingDescent.QueuePressureStep();
 
             //The shot's launch smear. Only the ball's authored tint goes over: decoding it to linear, lifting
             //its peak off the floor so even the black ball leaves a mark and boosting it to a glowing radiance

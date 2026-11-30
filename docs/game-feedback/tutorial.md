@@ -5,7 +5,7 @@ Part of [The game: feedback](../game-feedback.md). The card's look, device and d
 The first chapter teaches the game **as it is played**, one thing at a time, as a **card over the play HUD** (a keycap, mouse button or trigger, a line of what to do, a smaller line under it); an action lesson is joined by a word of praise when done. Teach **slowly** (a player buried in instructions stops reading), make it **fun** (not a manual), keep an **off switch**, on by default.
 
 - `Game/Screens/Tutorial.cs` owns lessons, order and state and **draws nothing**; `PlayHud.DrawTutorial` draws; `GameplayScreen` feeds it events. Pinned by `TutorialTests` (the real class, walking the shipped set) and `TutorialCardLayoutTests`.
-- The second chapter's first two levels teach the score (#666). The power-up cards (`swap`, `brake`, `cut`): "The tools' cards" in `docs/game-session.md`.
+- The second chapter's first two levels teach the score (#666). The power-up cards (`swap`, `cut`): "The tools' cards" in `docs/game-session.md`.
 
 ## One thing a step, in plain imperatives (#930)
 
@@ -54,7 +54,7 @@ Each lesson has the level it first becomes eligible at; the opener carries only 
 
 - **Action:** stays up until the game reports it done, then is **joined** by its praise word (*Nice!*, *Boom!*, *Perfect!*, *Sharp!*, *Smooth!*, *Closer!*, *Together!*): amber, the score's blurred halo and spring (`PlayHud.KickTutorial`), the rating's chime (`PlayStarEarned`). It **never blocks** and gives up after `ACTION_TIMEOUT` (22 s) **unrecorded**, returning next level.
 - **Informational:** holds `INFO_SECONDS`, recorded as read.
-- **Contextual** (glass, line, streak, the rainbow ball, the brake): armed at the level's start, shown when the event fires. It **interrupts** the card up (`StepAside`: back to the queue's front, unrecorded) and fires at most once a level.
+- **Contextual** (glass, line, streak, the rainbow ball): armed at the level's start, shown when the event fires. It **interrupts** the card up (`StepAside`: back to the queue's front, unrecorded) and fires at most once a level.
 
 ### Praise: joined, held, and nothing already read moves
 

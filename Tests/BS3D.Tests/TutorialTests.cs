@@ -22,7 +22,6 @@ namespace BS3D.Tests
         private const string LINE_RULE = "Keep the cluster above the red line";
         private const string SEND_OFF = "Fire a ball into empty space when stuck";
         private const string SWAP = "Swap the next two balls";
-        private const string BRAKE = "Lift the glass back one step";
         private const string CUT = "Turn the next ball into a cutter";
 
         //The precise aim's card, and the combination's first step, which says the same (#930)
@@ -45,12 +44,12 @@ namespace BS3D.Tests
 
         /// <summary>Begins the set's entry <paramref name="index"/> and returns every caption the level shows, in order.</summary>
         private static List<string> Play(Tutorial tutorial, LevelSet set, int index, bool lightStreak = false, bool swapOffered = false,
-            bool retry = false, bool brakeOffered = false, bool cutOffered = false, int glassStepsAt = -1, bool holding = false,
+            bool retry = false, bool cutOffered = false, int glassStepsAt = -1, bool holding = false,
             int stuckFrom = -1, bool everyShowing = false)
         {
             bool placed = Tutorial.TryPlace(set, index, out int chapter, out int levelInChapter, out int length);
             tutorial.BeginLevel(placed ? chapter : -1, levelInChapter, length, ceilingStep: 6, swapOffered: swapOffered, retry: retry,
-                brakeOffered: brakeOffered, cutOffered: cutOffered);
+                cutOffered: cutOffered);
 
             List<string> shown = new();
             string previous = null;
@@ -64,12 +63,8 @@ namespace BS3D.Tests
                 //The streak lights a little way in, as it would after a couple of landings
                 if (lightStreak && frame == 20) tutorial.Trigger(Tutorial.Lesson.Streak);
 
-                //The glass's pressure step, which fires the glass's card and the Brake's (GameplayScreen.AnnounceCeilingStep)
-                if (frame == glassStepsAt)
-                {
-                    tutorial.Trigger(Tutorial.Lesson.Ceiling);
-                    tutorial.Trigger(Tutorial.Lesson.Brake);
-                }
+                //The glass's pressure step, which fires the glass's card (GameplayScreen.AnnounceCeilingStep)
+                if (frame == glassStepsAt) tutorial.Trigger(Tutorial.Lesson.Ceiling);
 
                 //A player holding the close-up and walking the whole time: every hold lesson is done as it comes up
                 if (holding)
@@ -95,7 +90,7 @@ namespace BS3D.Tests
         //Every lesson's key, as a save that has completed the whole tutorial holds them
         private static readonly string[] EVERY_LESSON =
             { "aim", "fire", "match", "lean", "ceiling", "line", "traverse", "walk", "combine", "linerule", "throwaway", "streak", "budget", "swap",
-              "brake", "cut" };
+              "cut" };
 
         /// <summary>A save that has been through every card, and a count of what the tutorial writes to it.</summary>
         private static Tutorial Finished(out System.Func<int> writes)
@@ -385,7 +380,7 @@ namespace BS3D.Tests
         /// <summary>
         /// One tool a chapter, each taught where its chip first stands (#705): the Swap's card on a level that grants one,
         /// past the ladder's two chapters as on them (the shipped third chapter's first level is past them); the Cut's
-        /// likewise; the Brake's on the glass's first pressure step and not before; none where nothing is granted, so the
+        /// likewise; none where nothing is granted, so the
         /// Gallery - which grants nothing now - teaches none; and a save that holds the old "swap" key sees no second card.
         /// </summary>
         [Fact]
@@ -407,11 +402,6 @@ namespace BS3D.Tests
 
             Assert.Contains(CUT, Play(Fresh(new HashSet<string>()), set, 40, cutOffered: true));
             Assert.DoesNotContain(CUT, Play(Fresh(new HashSet<string>()), set, 40, cutOffered: false));
-
-            //The Brake waits for the glass to step: no step, no card
-            Assert.DoesNotContain(BRAKE, Play(Fresh(new HashSet<string>()), set, 30, brakeOffered: true));
-            Assert.Contains(BRAKE, Play(Fresh(new HashSet<string>()), set, 30, brakeOffered: true, glassStepsAt: 100));
-            Assert.DoesNotContain(BRAKE, Play(Fresh(new HashSet<string>()), set, 30, brakeOffered: false, glassStepsAt: 100));
         }
 
         /// <summary>
@@ -450,9 +440,9 @@ namespace BS3D.Tests
             Assert.DoesNotContain("aim", ladder);
         }
 
-        /// <summary>A press of the Brake's key and of the Cut's completes its card and records it (#705), as the Swap's does.</summary>
+        /// <summary>A press of the Cut's key completes its card and records it (#705), as the Swap's does.</summary>
         [Fact]
-        public void APressOfTheBrakeOrTheCutCompletesItsCard()
+        public void APressOfTheCutCompletesItsCard()
         {
             HashSet<string> save = new();
             Tutorial tutorial = Fresh(save);
@@ -468,19 +458,6 @@ namespace BS3D.Tests
             for (int frame = 0; frame < 200; frame++)
                 tutorial.Update(0.1f, enabled: true, takeoverEngaged: false, levelDecided: false);
             Assert.Contains("cut", save);
-
-            tutorial.BeginLevel(-1, 0, 10, ceilingStep: 6, brakeOffered: true);
-            tutorial.Trigger(Tutorial.Lesson.Brake);
-            for (int frame = 0; frame < 60 && tutorial.Caption != BRAKE; frame++)
-                tutorial.Update(0.1f, enabled: true, takeoverEngaged: false, levelDecided: false);
-            Assert.Equal(BRAKE, tutorial.Caption);
-
-            tutorial.Report(Tutorial.Lesson.Brake);
-            tutorial.Update(0.1f, enabled: true, takeoverEngaged: false, levelDecided: false);
-            Assert.Equal("Lifted!", tutorial.Praise);
-            for (int frame = 0; frame < 200; frame++)
-                tutorial.Update(0.1f, enabled: true, takeoverEngaged: false, levelDecided: false);
-            Assert.Contains("brake", save);
         }
 
         [Fact]

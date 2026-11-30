@@ -49,4 +49,5 @@ The air moves the cluster **at High and up, and small**: `QualityPreset.ClusterW
 
 - **`WindField`**: a fixed heading and a gusting strength. **It has to vary**: a constant push is absorbed by the sockets, which lean and stay leant. `PhysicsWorld.Wind` joins gravity in the integrator's per-step broadcast. **`SceneWind`** (`Game/SceneWind.cs`) gives each scene a strength and heading, **none** in space, Moon, Mars, cavern, dream, Grid and the Big Top (`Circus`); `wind=<scale>` multiplies it.
 - ⚠ **A sleeping island is not integrated**, so `PhysicsWorld.KeepClusterAwake` sets every ball's sleep threshold negative at the build (waking one ball wakes only its own island).
+- ⚠ **A ceiling step wakes every ball** (`WakeForDescent`): the glass is moved by writing its pose, a shot-apart cluster is several islands and a kinematic plate joins none, so on a tier where balls sleep a column woken by one ball's wake alone stayed at its old height while the plate left it.
 - The strengths are small (sway is the *level's* answer more than the wind's) and the sag gate is undisturbed. Shots do not integrate wind.

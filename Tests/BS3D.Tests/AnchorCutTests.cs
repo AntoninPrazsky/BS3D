@@ -386,7 +386,7 @@ namespace BS3D.Tests
             LevelSet set = ShippedSet();
 
             //The Tower opens the fourth chapter at index 30 (the first three are ten each): the first tall chapter, where the
-            //owner wants the Cut first shown (#1269; from #705 it was the fifth, behind the Brake's fourth)
+            //owner wants the Cut first shown (#1269)
             set.BlockRange(30, out int firstOfFourth, out _);
             Assert.Equal(30, firstOfFourth);
 

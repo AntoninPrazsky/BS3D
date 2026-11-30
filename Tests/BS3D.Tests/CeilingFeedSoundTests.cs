@@ -6,7 +6,7 @@ using Xunit.Abstractions;
 namespace BS3D.Tests
 {
     /// <summary>
-    /// #726: the blue ceiling step (a tall level's feed, and the Brake's lift) has a sound of its own, and it keeps what the
+    /// #726: the blue ceiling step (a tall level's feed) has a sound of its own, and it keeps what the
     /// issue asked of it. The owner heard the red step and not the blue one, which was the red step's recording turned down:
     /// 86.7 % of that recording's energy is under 200 Hz, where his monitor's built-in speakers play almost nothing. So the
     /// new sound's identity has to sit at 300 Hz-4 kHz, it must not hiss, it rises (a reward, where the red step falls and

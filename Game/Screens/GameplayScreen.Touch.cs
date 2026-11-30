@@ -85,7 +85,6 @@ namespace BS3D.Screens
             //The chips where the HUD drew them last frame, each only while its power-up is on offer
             Point at = new((int)point.X, (int)point.Y);
             if (_hud.ChipBounds(PowerupKind.Swap).Contains(at)) return TouchControls.Button.Swap;
-            if (_hud.ChipBounds(PowerupKind.Brake).Contains(at)) return TouchControls.Button.Brake;
             if (_hud.ChipBounds(PowerupKind.Cut).Contains(at)) return TouchControls.Button.Cut;
 
             return TouchControls.Button.None;

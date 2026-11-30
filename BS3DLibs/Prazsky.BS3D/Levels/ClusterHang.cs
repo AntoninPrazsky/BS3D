@@ -138,8 +138,7 @@ namespace Prazsky.BS3D.Levels
         /// </para>
         /// </summary>
         /// <param name="loadFloorY">Where the load hung the field's lowest level (<see cref="FitWorldOffset"/>'s Y).</param>
-        /// <param name="glassBelowRest">How far the glass hangs under its rest now: every descent since the load less every
-        /// brake.</param>
+        /// <param name="glassBelowRest">How far the glass hangs under its rest now: every descent since the load.</param>
         public static float FieldFloorY(float loadFloorY, float glassBelowRest) =>
             MathF.Max(DEATH_Y, loadFloorY - glassBelowRest);
 

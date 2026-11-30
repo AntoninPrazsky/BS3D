@@ -162,7 +162,6 @@ namespace BS3D.Lighting
             Tutorial.Lesson.Walk => Bit(LitKey.W) | Bit(LitKey.S),
             Tutorial.Lesson.Combine when step > 0 => Bit(LitKey.A) | Bit(LitKey.D),
             Tutorial.Lesson.Swap => Bit(LitKey.E),
-            Tutorial.Lesson.Brake => Bit(LitKey.Q),
             Tutorial.Lesson.Cut => Bit(LitKey.R),
             _ => 0,
         };

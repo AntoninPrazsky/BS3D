@@ -20,6 +20,20 @@ Pravidla:
 
 ---
 
+## 2026-11-30 — #1272 brzda odstraněna celá — notebook (ThinkPad), Claude Code (github-5e)
+
+majitel (30. 11., na #1263): brzda ve hře nebude vůbec. Swap se odstraní a nahradí ho nabití duhového náboje (#1273: jméno a ikonu vymyslí agent, 3 náboje na level, od kapitoly s vysokými levely, efekt jako u řezu, ale duhový, plazma při dopadu, zvuk zatím od řezu).
+
+Hotovo: `PowerupKind.Brake`, `CeilingDescent.Brake`, čip, piktogram, karta, Q / pad Y, `brake=`, `powerups=brake:n`, `BrakeTests` i věty v dokumentech jsou pryč; sklo v levelu už nic nezvedá. 3906 testů, čtyři solution, LevelGen a ScoreSim v pořádku.
+
+⚠ Hodnoty `PowerupKind` indexují `LevelRun.PowerupCharges`: po vyjmutí druhu nesmí zůstat mezera (`Cut` je teď 2).
+
+⚠ LevelGen na Windows zapíše `Game/Levels` s CRLF: `git status` ukáže 142 změněných souborů, `git diff --numstat` nulu. Vrátí je `git checkout -- Game/Levels`.
+
+⚠ Cache piktogramů pozná jen počet druhů a jejich čísla: výměna Swapu za jiný druh musí zvednout `RASTER_VERSION`.
+
+Otevřené: #1273 (Prism místo Swapu), zabráno týmž sezením.
+
 ## 2026-11-29 — #1270 #1271 hudba pro 1.0: verdikty majitele, varianty, stránky — desktop (RDT-PC), Claude Code (bs3d-ee)
 
 majitel: prošel na sluchátkách sedm rodin scén 1.0 a ke každé nahrávce napsal verdikt (celé na #1270). `puppet` vyřazuje celou, místo ní navrhuje `nebula`; sedm nahrávek se generuje znovu (`summit-celesta`, `summit-piano`, `neon-eurobeat`, `neon-italo`, `nocturne-manouche`, `nocturne-vibes`, `bigtop-ringmaster`); rodiny mimo 1.0 se zatím nechávají. Rodiny ke scénám přiřadí sám.

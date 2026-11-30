@@ -14,7 +14,7 @@ namespace BS3D.Tests
     /// </summary>
     public class PowerupPictogramTests
     {
-        private static readonly PowerupKind[] Kinds = { PowerupKind.Swap, PowerupKind.Brake, PowerupKind.Cut };
+        private static readonly PowerupKind[] Kinds = { PowerupKind.Swap, PowerupKind.Cut };
 
         private static float[] Coverage(PowerupKind kind, int size)
         {
@@ -151,8 +151,8 @@ namespace BS3D.Tests
                 foreach (Color c in backing) sums[2 * k + 1] += c.A;
             }
 
-            //Swap's picture and backing, the Brake's, the Cut's
-            long[] pinned = { 286016, 446166, 303960, 483238, 456872, 558890 };
+            //Swap's picture and backing, the Cut's
+            long[] pinned = { 286016, 446166, 456872, 558890 };
             Assert.Equal(1, PowerupPictograms.RASTER_VERSION);
             for (int i = 0; i < sums.Length; i++)
                 Assert.True(Math.Abs(sums[i] - pinned[i]) <= 64,
@@ -213,7 +213,6 @@ namespace BS3D.Tests
             internal static float Distance(PowerupKind kind, Vector2 p) => kind switch
             {
                 PowerupKind.Swap => Swap(p),
-                PowerupKind.Brake => Brake(p),
                 PowerupKind.Cut => Cut(p),
                 _ => 1f,
             };
@@ -223,20 +222,6 @@ namespace BS3D.Tests
                 float d = MathF.Min(Disc(p, new Vector2(0.25f, 0.5f), BALL), Disc(p, new Vector2(0.75f, 0.5f), BALL));
                 d = MathF.Min(d, ArrowArc(p, new Vector2(0.5f, 0.66f), 0.46f, 148f, 42f));
                 d = MathF.Min(d, ArrowArc(p, new Vector2(0.5f, 0.34f), 0.46f, -32f, -138f));
-                return d;
-            }
-
-            private static float Brake(Vector2 p)
-            {
-                float d = RoundedBar(p, new Vector2(0.5f, 0.42f), new Vector2(0.4f, 0.055f));
-                d = MathF.Min(d, Segment(p, new Vector2(0.32f, 0.27f), new Vector2(0.5f, 0.1f)) - STROKE);
-                d = MathF.Min(d, Segment(p, new Vector2(0.5f, 0.1f), new Vector2(0.68f, 0.27f)) - STROKE);
-                const float r = 0.095f;
-                d = MathF.Min(d, Disc(p, new Vector2(0.29f, 0.66f), r));
-                d = MathF.Min(d, Disc(p, new Vector2(0.5f, 0.66f), r));
-                d = MathF.Min(d, Disc(p, new Vector2(0.71f, 0.66f), r));
-                d = MathF.Min(d, Disc(p, new Vector2(0.395f, 0.84f), r));
-                d = MathF.Min(d, Disc(p, new Vector2(0.605f, 0.84f), r));
                 return d;
             }
 
@@ -260,13 +245,6 @@ namespace BS3D.Tests
                 Vector2 ab = b - a;
                 float t = MathHelper.Clamp(Vector2.Dot(p - a, ab) / ab.LengthSquared(), 0f, 1f);
                 return Vector2.Distance(p, a + ab * t);
-            }
-
-            private static float RoundedBar(Vector2 p, Vector2 centre, Vector2 half)
-            {
-                Vector2 q = new(MathF.Abs(p.X - centre.X) - (half.X - half.Y), MathF.Abs(p.Y - centre.Y) - half.Y + half.Y);
-                Vector2 outside = Vector2.Max(q, Vector2.Zero);
-                return outside.Length() + MathF.Min(MathF.Max(q.X, q.Y), 0f) - half.Y;
             }
 
             private static float ArrowArc(Vector2 p, Vector2 centre, float radius, float from, float to)

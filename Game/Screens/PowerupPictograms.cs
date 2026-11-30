@@ -8,7 +8,7 @@ namespace BS3D.Screens
     /// The power-ups' pictograms (#991): one picture a power-up, so the stock reads at a glance anywhere it is shown, drawn
     /// procedurally as a signed distance at whatever pixel size it is asked for, so a chip at 40 pixels and a card at 400 are
     /// both crisp and are the same drawing. Each tells its kind by shape before colour: the Swap two balls trading places
-    /// round a pair of arrows, the Brake the glass plate lifted off the balls under it, the Cut the Cutter's own saw blade.
+    /// round a pair of arrows, the Cut the Cutter's own saw blade.
     /// <para>
     /// Coordinates run 0 to 1 across the picture and 0 to 1 down it; a distance is in the same units, negative inside.
     /// </para>
@@ -16,9 +16,9 @@ namespace BS3D.Screens
     /// <b>Written for cold code</b> (#1146): plain floats and <see cref="MathF"/> only, every per-arc figure worked out once,
     /// and the loops <see cref="MethodImplOptions.AggressiveOptimization"/>, so they are compiled optimised at their first call.
     /// The bake runs once a size, so it never runs warm: on the desktop the first version, written with MonoGame's
-    /// <see cref="Vector2"/>, took 24 ms for the chips' three pairs at 3840x1581 at tier 0 and 12-14 ms from ReadyToRun code
-    /// (the kind the Pi runs), which cannot inline MonoGame's methods, against 6-8 ms warm. This one takes about 3 ms in all
-    /// three, and draws the same pixels:
+    /// <see cref="Vector2"/>, took 24 ms for three pairs (the set had three pictures then) at 3840x1581 at tier 0 and 12-14 ms
+    /// from ReadyToRun code (the kind the Pi runs), which cannot inline MonoGame's methods, against 6-8 ms warm. This one
+    /// took about 3 ms in all three cases, and draws the same pixels:
     /// the same float operations in the same order (<c>PowerupPictogramTests</c> holds it against the first version).
     /// </para>
     /// </summary>
@@ -31,7 +31,7 @@ namespace BS3D.Screens
         /// </summary>
         internal const int RASTER_VERSION = 1;
 
-        //How thick a stroke is (the arrows, the chevron), and the balls' radius
+        //How thick a stroke is (the arrows), and the balls' radius
         private const float STROKE = 0.055f;
         private const float BALL = 0.12f;
 
@@ -46,7 +46,6 @@ namespace BS3D.Screens
         internal static float Distance(PowerupKind kind, float x, float y) => kind switch
         {
             PowerupKind.Swap => Swap(x, y),
-            PowerupKind.Brake => Brake(x, y),
             PowerupKind.Cut => Cut(x, y),
             _ => 1f,
         };
@@ -109,7 +108,7 @@ namespace BS3D.Screens
             return new Color(a, a, a, a);
         }
 
-        //--- The three pictures -------------------------------------------------------------------------------------------
+        //--- The pictures -------------------------------------------------------------------------------------------------
 
         //Two balls side by side, an arrow arching over them from the left one to the right, another under them back. The
         //arcs well clear of the balls: drawn through them, the three ran together into a ring with a hole in it
@@ -122,22 +121,6 @@ namespace BS3D.Screens
             float d = MathF.Min(Disc(x, y, 0.25f, 0.5f, BALL), Disc(x, y, 0.75f, 0.5f, BALL));
             d = MathF.Min(d, ArrowArc(x, y, UPPER_ARROW));
             d = MathF.Min(d, ArrowArc(x, y, LOWER_ARROW));
-            return d;
-        }
-
-        //The glass plate, a chevron lifting it, the balls it lifts off hanging under it
-        [MethodImpl(MethodImplOptions.AggressiveOptimization)]
-        private static float Brake(float x, float y)
-        {
-            float d = RoundedBar(x, y, 0.5f, 0.42f, 0.4f, 0.055f);
-            d = MathF.Min(d, Segment(x, y, 0.32f, 0.27f, 0.5f, 0.1f) - STROKE);
-            d = MathF.Min(d, Segment(x, y, 0.5f, 0.1f, 0.68f, 0.27f) - STROKE);
-            const float r = 0.095f;
-            d = MathF.Min(d, Disc(x, y, 0.29f, 0.66f, r));
-            d = MathF.Min(d, Disc(x, y, 0.5f, 0.66f, r));
-            d = MathF.Min(d, Disc(x, y, 0.71f, 0.66f, r));
-            d = MathF.Min(d, Disc(x, y, 0.395f, 0.84f, r));
-            d = MathF.Min(d, Disc(x, y, 0.605f, 0.84f, r));
             return d;
         }
 
@@ -171,14 +154,6 @@ namespace BS3D.Screens
             float abx = bx - ax, aby = by - ay;
             float t = Clamp01((((x - ax) * abx) + ((y - ay) * aby)) / ((abx * abx) + (aby * aby)));
             return Length(x - (ax + abx * t), y - (ay + aby * t));
-        }
-
-        //A bar `hx` by `hy` half-extents round `cx`, `cy` with fully rounded ends
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static float RoundedBar(float x, float y, float cx, float cy, float hx, float hy)
-        {
-            float qx = MathF.Abs(x - cx) - (hx - hy), qy = MathF.Abs(y - cy) - hy + hy;
-            return Length(qx > 0f ? qx : 0f, qy > 0f ? qy : 0f) + MathF.Min(MathF.Max(qx, qy), 0f) - hy;
         }
 
         /// <summary>

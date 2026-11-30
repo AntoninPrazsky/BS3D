@@ -70,11 +70,10 @@ namespace BS3D.Screens
         /// rather than one. Waking a body wakes the whole sleeping set it belongs to, but a cluster that has been shot
         /// apart is several islands (a kinematic plate joins none of them: it is referenced by several sleeping sets
         /// at once and is not islanded with them the way a dynamic is), and waking one ball wakes only its own — the
-        /// other column would be left asleep at its old height while the plate moved away from it, which for a descent
-        /// hides the loss line's walk from that column and for the brake (#213) leaves a rescued cluster half
-        /// rescued. It was one ball until #213, on the reading that the structure is one constraint graph, which
-        /// stops being true at the first shot that cuts it. Balls already awake are skipped, so a cluster in motion
-        /// costs a flag read each. It runs once per step, not per frame.
+        /// other column would be left asleep at its old height while the plate moved away from it, which hides the
+        /// loss line's walk from that column. It was one ball until #213, on the reading that the structure is one
+        /// constraint graph, which stops being true at the first shot that cuts it. Balls already awake are skipped,
+        /// so a cluster in motion costs a flag read each. It runs once per step, not per frame.
         /// </para>
         /// </summary>
         private void WakeForDescent()
@@ -134,50 +133,11 @@ namespace BS3D.Screens
 
             //And a tall level's aim clamp, held since the load, lets go once the column hangs whole in the frame (#842)
             LiftTallAimOnceFramed();
-            MarkBrakeReachStale();
 
             //The tutorial's glass lesson fires on the step the shot count forced, on the frame the plate lights
             //(#189) — never on a feed step, which is a tall level's reward and would teach the pressure in the
             //wrong colour
-            if (!feeding)
-            {
-                _tutorial.Trigger(Tutorial.Lesson.Ceiling);
-
-                //And the Brake's card (#705), armed only on a level that grants one: a pressure step is the moment it has a
-                //step to give back — unless, on a tall level, giving it back would lift the column out of reach (#843),
-                //when a press is refused and a card telling the player to press would be a lie. Not BrakeCanLift: the glass
-                //is sliding on this very frame, and the brake waits for it to stop (#844) — well before the card is read.
-                //Asked after the clamp's lift and the stale mark above, so it reads the glass as this step leaves it.
-                if (_ceilingDescent.HasStepToGiveBack && BrakeKeepsReach()) _tutorial.Trigger(Tutorial.Lesson.Brake);
-            }
-        }
-
-        /// <summary>
-        /// Announces the brake <see cref="CeilingDescent.Brake"/> has just begun (#213) — the lift's counterpart of
-        /// <see cref="AnnounceCeilingStep"/>, in the feed's own soft blue for the same reason: it is good news the
-        /// player asked for. The plate and the cluster are woken first (both are very likely asleep, and the plate
-        /// is about to be moved by writing its pose), then the wave, the blue step's own rising sound (#726: the lift needs
-        /// no counterpart of its own, the sound already rises) and a soft rumble (#836). A tall
-        /// level's aim clamp is held at the load's height (#842), so a lift leaves it alone.
-        /// </summary>
-        private void AnnounceCeilingBrake()
-        {
-            WakeForDescent();
-
-            Game.Balls.RippleAlarmColor = RIPPLE_FEED_COLOR;
-            _ripple.StartFromTop(_physicsBalls);
-
-            int climbed = _feedPour.Step(feed: true);
-            (string cue, float volume) = Game.Audio.PlayCeilingStep(
-                new Microsoft.Xna.Framework.Vector3(0f, _ceilingDescent.Y, 0f), feed: true, climbed);
-
-            //And felt (#836: the owner felt nothing when the Brake lifted the glass), over the same slide a descent takes
-            Game.Rumble.Kick(BRAKE_RUMBLE_LEFT, BRAKE_RUMBLE_RIGHT, CEILING_RUMBLE_SECONDS);
-
-            Console.WriteLine($"[ceiling] Brake to {_ceilingDescent.TargetY:F2} (rest {_ceilingDescent.RestY:F2}"
-                + $", death line {CEILING_DEATH_Y:F2}), {_run.PowerupCharges[(int)PowerupKind.Brake]} left, heard {cue} at {volume:F2} +{climbed} st");
-
-            MarkBrakeReachStale();
+            if (!feeding) _tutorial.Trigger(Tutorial.Lesson.Ceiling);
         }
 
         /// <summary>
@@ -202,8 +162,7 @@ namespace BS3D.Screens
         /// </para>
         /// <para>
         /// It only ever adds descents. The shot-driven <c>ceilingStep</c> still runs underneath it and is
-        /// still the pressure — the feed cannot relieve it, cannot raise the glass (only the player's brake does, #213, and never
-        /// past where the level hung it), and cannot push the
+        /// still the pressure — the feed cannot relieve it, cannot raise the glass (nothing does), and cannot push the
         /// cluster past the death line either: it brings the underside back into reach and stops, never lower than
         /// the height the level started at, so what it hands the player is never less clearance than they opened with.
         /// </para>
@@ -216,9 +175,6 @@ namespace BS3D.Screens
         private void FeedTallColumn()
         {
             if (!FieldIsTallerThanFrame || _map == null) return;
-
-            //The cluster has just changed, and with it what a brake's lift would leave in reach
-            MarkBrakeReachStale();
 
             //An empty map answers GetLowestOccupiedLevel with the field's TOP level — "the layout hangs
             //nowhere" — which reads here as the underside having climbed the whole field and queues a descent
@@ -317,7 +273,7 @@ namespace BS3D.Screens
         /// landing asks it up to six times (its transmute, and a draw for every round that re-colours), so the walk is
         /// <b>kept until one of the things it is computed from moves</b>: the map, the queued hang, the clamp, the rest
         /// stance or the held horizontal reach. Keyed by those and not by a stale flag, which would have to be raised by
-        /// every queued step, brake, lift, load and resize, and would be wrong the day one more thing moved the glass.
+        /// every queued step, lifted clamp, load and resize, and would be wrong the day one more thing moved the glass.
         /// </para>
         /// </summary>
         private int DealReachTop()
@@ -346,46 +302,6 @@ namespace BS3D.Screens
         private BallsMap _dealReachMap;
         private float _dealReachHangY, _dealReachClamp, _dealReachRadius, _dealReachHorizontal;
         private int _dealReachTop;
-
-        //Whether a brake's lift would still leave a tall column's underside in reach (#843), and whether that answer has
-        //to be asked again. Read every frame by the HUD's chip and on every press; asked again only when something it
-        //depends on moves (MarkBrakeReachStale's callers), so the frame pays for one reachability walk per event
-        private bool _brakeKeepsReach = true;
-        private bool _brakeReachStale = true;
-
-        /// <summary>
-        /// Whether the brake has a step to give back <b>and</b>, on a tall level, giving it back leaves the column's
-        /// underside in reach (#843) — what the press asks and what the chip shows, one answer for both.
-        /// <para>
-        /// The second half exists because the feed stops the underside just inside the gun's reach. A pressure step
-        /// lowers it past that edge, and the brake may give that back; but once the underside sits at the edge, a lift
-        /// takes it out of reach, and the next landing's feed brings it straight back down — the glass rising blue and
-        /// falling blue, and the charge spent on nothing. Refused instead, the charge is kept, as for any brake with
-        /// nothing to give.
-        /// </para>
-        /// </summary>
-        private bool BrakeCanLift => _ceilingDescent.CanBrake && BrakeKeepsReach();
-
-        /// <summary>The cached half of <see cref="BrakeCanLift"/>; see there.</summary>
-        private bool BrakeKeepsReach()
-        {
-            if (!_brakeReachStale) return _brakeKeepsReach;
-            _brakeReachStale = false;
-
-            if (!FieldIsTallerThanFrame || _map == null || _map.GetBallsCount() == 0) return _brakeKeepsReach = true;
-
-            //The lift the brake would make (CeilingDescent.Brake: one step, never past the rest), carried onto where the
-            //glass will hang once the steps still queued have come down, which the brake does not cancel
-            float lift = MathF.Min(CeilingDescent.CEILING_DESCENT_PER_STEP, _ceilingDescent.RestY - _ceilingDescent.TargetY);
-
-            return _brakeKeepsReach = UndersideInReachAt(_map.GetLowestOccupiedLevel(), QueuedHangY + lift);
-        }
-
-        /// <summary>
-        /// Says <see cref="BrakeKeepsReach"/> has to be asked again: a landing (the underside moved), a step queued or
-        /// begun, a brake, a lifted clamp, a load or a resize.
-        /// </summary>
-        private void MarkBrakeReachStale() => _brakeReachStale = true;
 
         /// <summary>
         /// Slides the ceiling body by one physics step's worth of <see cref="CeilingDescent.Slide"/> and refreshes

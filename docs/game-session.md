@@ -15,7 +15,7 @@ What a level is while it is played: the simulation, the cluster, the gun, the le
 - [The magazine](game-session/magazine-and-transmute.md): which colours may be loaded, transmute, the slot, the dither cross-fade.
 - [Special balls: the kinds a level places](game-session/special-balls.md): rock, glass, bomb, zap, acid, frozen, infectious, buckshot; what ships.
 - [Special balls: shot and mass](game-session/special-balls-shot-and-mass.md): gravity, heavy, the wildcard.
-- [Power-ups](game-session/powerups.md): the free Swap, the Cut, the Brake no level grants: grants, chips, cards, the cutter's rules.
+- [Power-ups](game-session/powerups.md): the free Swap and the Cut: grants, chips, cards, the cutter's rules.
 - [Online scores](game-session/online-scores.md): what is sent, losses as attempts, the outbox, which refusals are final, the worker.
 - [Boards, High Scores and Top Players](game-session/online-boards-ui.md): the result plate, level boards, the High Scores page, the players' ranking and its podium.
 - [Play statistics](game-session/play-statistics.md): starts, retries, clears, losses, quits and skips per level in `Stats.json`, the report, and the batches, naming no player, sent with online scores on.
@@ -47,6 +47,6 @@ Code comments cite sections by title; this table resolves them. Quoted titles ar
 | "Neither may the barrel show more loaded rounds than there are shots left", "A ball already in the barrel...", the colour-census and dither bullets | [Magazine](game-session/magazine-and-transmute.md) |
 | "Special ball kinds" and the `BallKind` bullets Rock to Buckshot | [Special balls](game-session/special-balls.md) |
 | The `BallKind` bullets Gravity, Heavy, Wildcard | [Shot and mass](game-session/special-balls-shot-and-mass.md) |
-| "The Swap is in the campaign since #213", the brake, "The anchor cut", Cutter, "The tools' cards" | [Power-ups](game-session/powerups.md) |
+| "The Swap is in the campaign since #213", "The anchor cut", Cutter, "The tools' cards" | [Power-ups](game-session/powerups.md) |
 | "High Scores", "The boards, shown (#547)" | [Boards](game-session/online-boards-ui.md) |
 | "The air over a scene" (wind), the #241, #634, #265 and kill-plane bullets | [Physics](game-session/physics-in-the-game.md) |

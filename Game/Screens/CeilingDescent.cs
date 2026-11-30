@@ -8,8 +8,7 @@ namespace BS3D.Screens
     /// <summary>
     /// <b>The ceiling's descent</b> — the state machine that walks the glass plate down: a step is queued (by the
     /// shot count or by a tall level's feed), held, gated behind any cinematic already running, started, slid
-    /// and flashed — and, since #213, lifted one step back by the player's <see cref="Brake"/>. It owns every figure of
-    /// that sequence and nothing else: the kinematic body the cluster hangs
+    /// and flashed. It owns every figure of that sequence and nothing else: the kinematic body the cluster hangs
     /// from stays with <see cref="GameplayScreen"/>, which writes <see cref="Y"/> into it when
     /// <see cref="Slide"/> says the plate moved, and so do the step's announcements (the wake, the ripple, the
     /// sound, the rumble, the tutorial card and the log line), which <see cref="Update"/> hands back as "a step
@@ -83,16 +82,12 @@ namespace BS3D.Screens
         //still reads as the answer to firing.
         private const float CEILING_STEP_HOLD = 0.45f;
 
-        //How far under its rest height the glass has to hang for the brake to have a step to give back (#213): a hair, so
-        //a plate that is "at rest" by a float rounding never counts as having come down
-        private const float BRAKE_REST_TOLERANCE = 0.001f;
-
         /// <summary>
         /// Where the glass hangs now: <c>CeilingPlate.CentreYAbove</c> the field's top level at rest — the
         /// plate's own clearance (<c>CeilingPlate.CLEARANCE</c>, which carries the note about the cluster coming
         /// to rest a unit under the plate rather than settling on its lattice) applied to the base the session
-        /// picks — lower by every descent since and higher by every <see cref="Brake"/> (#213, never above the rest
-        /// height). The kinematic body and the drawn glass box both sit here,
+        /// picks — lower by every descent since: nothing raises it within a level. The kinematic body and the drawn glass
+        /// box both sit here,
         /// and the box is drawn straight from the body's pose (see <c>KinematicBody</c>), so the collidable and
         /// the thing the player sees cannot drift apart.
         /// </summary>
@@ -107,7 +102,7 @@ namespace BS3D.Screens
         public float RestY { get; private set; }
 
         //Where the glass body sits now (Y) and where it is sliding to (TargetY). Equal while at rest; TargetY is
-        //lowered by BeginStep (raised by Brake, #213) and Y catches up in Slide, step by step.
+        //lowered by BeginStep and Y catches up in Slide, step by step.
         /// <summary>Where the glass is sliding to — <see cref="Y"/> while it is at rest.</summary>
         public float TargetY { get; private set; }
 
@@ -158,15 +153,6 @@ namespace BS3D.Screens
         private int _feedStepsPending;
 
         /// <summary>
-        /// How many of the steps taken so far were the <b>pressure's</b> (the shot count's) and have not been given back
-        /// by the brake (#213). What <see cref="CanBrake"/> reads: the brake returns time the ceiling took as a
-        /// punishment, and never a feed step — a tall level's feed lowers the glass to bring the column's underside
-        /// into reach (#843), and a lift that undid one would leave it out of reach with the climb's count already
-        /// spent (the feed's bound counts the grid and would never owe that step again).
-        /// </summary>
-        private int _pressureDepth;
-
-        /// <summary>
         /// Starts a level's descent over: the glass at rest at <paramref name="restY"/> with nothing to slide to,
         /// and the tall-level feed measured from <paramref name="feedFloorLevel"/>.
         /// </summary>
@@ -195,7 +181,6 @@ namespace BS3D.Screens
             _feedFloorLevel = feedFloorLevel;
             _feedStepsQueued = 0;
             _feedStepsPending = 0;
-            _pressureDepth = 0;
             FlashColor = CEILING_FLASH_COLOR;
             FlashIsFeed = false;
         }
@@ -381,7 +366,6 @@ namespace BS3D.Screens
             //queues both kinds says the good news first.
             feeding = _feedStepsPending > 0;
             if (feeding) _feedStepsPending--;
-            else _pressureDepth++;
 
             FlashIsFeed = feeding;
             FlashColor = feeding ? CEILING_FEED_COLOR : CEILING_FLASH_COLOR;
@@ -414,8 +398,7 @@ namespace BS3D.Screens
             }
             else
             {
-                //Toward the target either way (#213): a descent is a target below the glass and the brake's lift
-                //one above it, and a step begun while the glass is still rising simply turns it round
+                //Toward the target, which is never above the glass: nothing raises it within a level
                 Y += MathF.Sign(remaining) * CEILING_DESCENT_SPEED * step;
             }
 
@@ -423,56 +406,9 @@ namespace BS3D.Screens
         }
 
         /// <summary>
-        /// Whether there is a <b>pressure</b> step to give back — one the shot count forced and the brake has not
-        /// returned — and the glass hangs below its rest height: so a charge is never spent on a lift that would move
-        /// nothing, and never on one that would undo a feed step (#213). Whether the glass is still is
-        /// <see cref="Moving"/>'s, and <see cref="CanBrake"/> asks both.
-        /// </summary>
-        public bool HasStepToGiveBack => _pressureDepth > 0 && TargetY < RestY - BRAKE_REST_TOLERANCE;
-
-        /// <summary>
         /// Whether the glass is on its way somewhere: sliding to its target, or with a step queued that has not come down
-        /// yet (the one a shot just owed waits out its hold). While it is, the brake waits (#844).
+        /// yet (the one a shot just owed waits out its hold).
         /// </summary>
         public bool Moving => _sliding || _stepsPending > 0;
-
-        /// <summary>
-        /// What the brake's activation asks: a step to give back (<see cref="HasStepToGiveBack"/>) and the glass <b>still</b>
-        /// (#844, the owner's rule: "it can be used only when the ceiling is not moving"). Pressed mid-slide it used to
-        /// turn the slide round, and pressed during a tall level's pour its lift was taken by the steps still queued, so
-        /// the charge looked spent on nothing. Refused, it keeps the charge and the chip says to wait.
-        /// </summary>
-        public bool CanBrake => HasStepToGiveBack && !Moving;
-
-        /// <summary>
-        /// <b>The brake (#213): lifts the glass one step back up</b> — <see cref="CEILING_DESCENT_PER_STEP"/> towards
-        /// <see cref="RestY"/> and never past it, so it returns time the ceiling took and cannot buy more room than
-        /// the level opened with. Slid rather than jumped, exactly as a descent is (see <see cref="Slide"/>), and
-        /// announced the way a <b>feed</b> step is: the cold blue-white glass and its soft wave, because it is good news
-        /// the player asked for and a red flash would tell them off for it.
-        /// <para>
-        /// It does not touch the queued steps, the feed's own count or the shot cadence: a step the last shot owes still
-        /// comes down after it (a lift and a step in the same second net to the glass where it was, which is the
-        /// honest reading of spending a brake on a shot that owed a step), and the tall level's feed is bounded by the
-        /// <i>grid</i> — how far the underside has climbed in levels — which lifting the plate does not change. Its
-        /// reach is measured from where the glass will hang (<see cref="QueuedTargetY"/>, #843), so a lift that takes
-        /// the underside out of reach is fed back at the next landing, within that bound.
-        /// </para>
-        /// </summary>
-        /// <returns>False, and nothing moved, when there is no pressure step to give back (<see cref="CanBrake"/>).</returns>
-        public bool Brake()
-        {
-            if (!CanBrake) return false;
-
-            TargetY = MathF.Min(RestY, TargetY + CEILING_DESCENT_PER_STEP);
-            _pressureDepth--;
-            _sliding = true;
-
-            FlashIsFeed = true;
-            FlashColor = CEILING_FEED_COLOR;
-            Flash = 1f;
-
-            return true;
-        }
     }
 }

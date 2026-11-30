@@ -1365,12 +1365,8 @@ namespace BS3D.Screens
         /// readouts. Empty on every frame but a nap.</param>
         /// <param name="swapCharges">The level's Swap charges left (#213), or −1 for a level that offers none — which
         /// draws nothing, so a first-chapter player is shown no key that does nothing.</param>
-        /// <param name="brakeCharges">The level's Brake charges left (#213), or −1 for a level that offers none — the ceiling's
-        /// brake chip, drawn on the row above the Swap's.</param>
         /// <param name="cutCharges">The level's Cut charges left (#213), or −1 for a level that offers none — the anchor cut's
-        /// chip, drawn on the row above the Brake's.</param>
-        /// <param name="brakeBlock">Why the brake cannot act now, if it cannot (#692, #844): the glass is moving, or there is
-        /// nothing it would lift (no pressure step to give back, or on a tall level a lift out of reach, #843).</param>
+        /// chip, drawn on the row above the Swap's.</param>
         /// <param name="cutBlocked">Whether the round in the bore cannot be turned into a cutter now (#844).</param>
         /// <param name="kinds">What kind each loaded round is, slot 0 first, beside <paramref name="queue"/>: a special one
         /// (the wildcard, the Cutter) turns a burst of rays behind its disc (#820). Empty draws none.</param>
@@ -1379,8 +1375,8 @@ namespace BS3D.Screens
         /// <paramref name="queueFrom"/> to <paramref name="queue"/> as the ball in the bore dithers. Empty fades none.</param>
         internal void Draw(ScoreKeeper score, ICamera camera, in ClusterProfile profile, ReadOnlySpan<BallMarker> balls,
             ReadOnlySpan<BallType> queue, Tutorial tutorial, HudParts parts = HudParts.All,
-            ReadOnlySpan<BS3D.Effects.DozingGun.Z> snores = default, int swapCharges = -1, int brakeCharges = -1, int cutCharges = -1,
-            BrakeBlock brakeBlock = BrakeBlock.None, bool cutBlocked = false, ReadOnlySpan<BallKind> kinds = default, ReadOnlySpan<BallType> queueFrom = default,
+            ReadOnlySpan<BS3D.Effects.DozingGun.Z> snores = default, int swapCharges = -1, int cutCharges = -1,
+            bool cutBlocked = false, ReadOnlySpan<BallKind> kinds = default, ReadOnlySpan<BallType> queueFrom = default,
             ReadOnlySpan<float> queueFade = default)
         {
             //No card's ball unless this frame's card asks for one (#735) - asked by the call that draws the card
@@ -1435,7 +1431,7 @@ namespace BS3D.Screens
             if ((parts & HudParts.Field) != 0) DrawMagazine(queue, kinds, queueFrom, queueFade, score, viewport, margin);
             if ((parts & HudParts.Play) != 0)
             {
-                DrawSwap(swapCharges, brakeCharges, cutCharges, brakeBlock, cutBlocked, tutorial.OnGamepad, tutorial.OnTouch, MultiplierOf(score), viewport, margin);
+                DrawSwap(swapCharges, cutCharges, cutBlocked, tutorial.OnGamepad, tutorial.OnTouch, MultiplierOf(score), viewport, margin);
 
                 //The card is given the corner's left edge rather than measuring it again: it is what bounds the
                 //strip the card may stand in (#461), and one measurement cannot disagree with the other.
@@ -2426,16 +2422,9 @@ namespace BS3D.Screens
         private const string SWAP_READY = "Swap";
         private const string SWAP_SPENT = "Swap used";
 
-        //The Brake chip's (#213): Q and the pad's Y
-        private const string BRAKE_GLYPH_KEY = "Ｑ";
-        private const string BRAKE_GLYPH_PAD = "⇑";
-        private const string BRAKE_READY = "Brake";
-        private const string BRAKE_SPENT = "Brake used";
-
-        //The Brake chip's two "not now" captions (#844): the glass is moving, or there is nothing it would lift (no pressure
-        //step to give back, or on a tall level a lift that would take the column out of reach)
-        private const string BRAKE_WAIT = "Brake · wait";
-        private const string BRAKE_NOT_NEEDED = "Brake · not needed";
+        //The glyph the chips' ink is measured on: PromptFont's Y button, whose stored box is its ink (see
+        //_chipGlyphInkCentre). No chip draws it; it is the ruler the keycaps' centre and the pictograms' size are read off
+        private const string CHIP_INK_RULER_GLYPH = "⇑";
 
         //The Cut chip's (#213): R and the pad's right bumper. U+2199 is PromptFont's RB; the U+21B1 this held was its
         //PlayStation "R1", which the owner's Xbox pad has no button called
@@ -2484,15 +2473,14 @@ namespace BS3D.Screens
         //Every keycap or button a chip draws, either device's (#694): the column is as wide as the widest of them, so
         //it holds when the hand moves between the keyboard and the pad
         private static readonly string[] CHIP_GLYPHS =
-            { SWAP_GLYPH_KEY, SWAP_GLYPH_PAD, BRAKE_GLYPH_KEY, BRAKE_GLYPH_PAD, CUT_GLYPH_KEY, CUT_GLYPH_PAD, TOUCH_TAP_GLYPH };
+            { SWAP_GLYPH_KEY, SWAP_GLYPH_PAD, CUT_GLYPH_KEY, CUT_GLYPH_PAD, TOUCH_TAP_GLYPH };
 
         //Every caption a chip can show, "×9" standing for any single-digit count (#694): the caption column is as
         //wide as the widest, so it holds when "Swap" becomes "Swap used" or "Swap · keep ×5". A wider one (a testing
         //powerups= of ten or more) widens it for the frames it is up rather than running past the strip's edge.
         private static readonly string[] CHIP_CAPTIONS =
         {
-            SWAP_READY, SWAP_SPENT, SWAP_READY + " ×9", SWAP_KEEP + "×9", BRAKE_READY, BRAKE_SPENT, BRAKE_READY + " ×9",
-            BRAKE_WAIT, BRAKE_NOT_NEEDED, CUT_READY, CUT_SPENT, CUT_READY + " ×9", CUT_NOT_NOW,
+            SWAP_READY, SWAP_SPENT, SWAP_READY + " ×9", SWAP_KEEP + "×9", CUT_READY, CUT_SPENT, CUT_READY + " ×9", CUT_NOT_NOW,
         };
 
         //The two widths above, measured once per pair of fonts (a resize rebuilds the HUD's fonts), never per frame
@@ -2502,7 +2490,8 @@ namespace BS3D.Screens
         //again each time the fonts are rebuilt (a resize does) from the pictures baked once a size (PictogramCache, #1146),
         //the picture and the soft backing it stands on as a chip's words do, indexed by PowerupKind; and the clear margin
         //round each, wide enough for the backing's falloff
-        private readonly Texture2D[] _chipIcons = new Texture2D[4], _chipIconBackings = new Texture2D[4];
+        private readonly Texture2D[] _chipIcons = new Texture2D[CHIP_KINDS], _chipIconBackings = new Texture2D[CHIP_KINDS];
+        private static readonly int CHIP_KINDS = Enum.GetValues<PowerupKind>().Length;
         private int _chipIconSize, _chipIconPad;
         private float _chipGlyphColumn, _chipCaptionColumn;
 
@@ -2510,59 +2499,52 @@ namespace BS3D.Screens
         //theirs, measured with the widths. A keycap is set so the two centres meet: by its ink, not its line box. Set by
         //line boxes, every keycap stood about a tenth of itself under its caption (two fonts, two boxes - 12 px at
         //3840x1600), and it showed worst on the Cut chip's RB, a short pill whose drop under "Cut" the eye reads at once.
-        //One centre for all of them: PromptFont draws every glyph a chip uses - the X and Y buttons, the RB pill, the E,
-        //Q and R keycaps - with its ink centred on the same line (rendered and measured: 127.5 of 200 px for each). It is
-        //read off the Y button, whose stored box is its ink; the pill's stored box runs well below its ink, so a per-glyph
-        //TextBounds set RB 6 px too high.
+        //One centre for all of them: PromptFont draws every glyph a chip uses - the X button, the RB pill, the E and R
+        //keycaps - with its ink centred on the same line (rendered and measured: 127.5 of 200 px for each). It is
+        //read off the Y button (CHIP_INK_RULER_GLYPH), whose stored box is its ink; the pill's stored box runs well below
+        //its ink, so a per-glyph TextBounds set RB 6 px too high.
         private float _chipGlyphInkCentre, _chipCaptionCapCentre;
 
         //The count's text, built when the count changes and not per frame
         private int _swapTextFor = -1;
         private string _swapText = SWAP_READY;
-        private int _brakeTextFor = -1;
-        private string _brakeText = BRAKE_READY;
         private int _cutTextFor = -1;
         private string _cutText = CUT_READY;
 
-        //The "not now" caption each chip's words were last built for (#844), beside the count: a change of either rebuilds them
-        private string _brakeNotNowFor, _cutNotNowFor;
+        //The "not now" caption the Cut chip's words were last built for (#844), beside the count: a change of either rebuilds them
+        private string _cutNotNowFor;
 
         /// <summary>
         /// The power-up chips (#213), above the magazine they act on, the widest caption ending on its right edge and every keycap in one column (#694) — one row each, the Swap's
-        /// nearest the strip and the ceiling's Brake on the row above it (or on the first when a level offers a brake and no
+        /// nearest the strip and the Cut's on the row above it (or on the first when a level offers a cut and no
         /// swap): the key that does it, the word, and how many are left. They are the things in the HUD the player
-        /// <i>carries</i> and may spend, so a spent one says so — dimmed and "Swap used" — rather than vanishing, which
-        /// would read as a fault the second time the key is pressed. A chip is drawn only on a level that offers its
-        /// power-up (<paramref name="swapCharges"/> or <paramref name="brakeCharges"/> ≥ 0), so the first chapter shows
+        /// <i>carries</i> and may spend, so a spent one says so — dimmed and "Cut used" — rather than vanishing, which
+        /// would read as a fault the second time the key is pressed. A chip with a charge it cannot spend now is not shown
+        /// ready (a press is refused with the gun's dry "no" and keeps its charge) and not shown spent either: it says so
+        /// (#692, #844). A chip is drawn only on a level that offers its
+        /// power-up (<paramref name="swapCharges"/> or <paramref name="cutCharges"/> ≥ 0), so the first chapter shows
         /// nothing to press. The glyph is the pad's button when the hand was last on the pad
         /// (<see cref="Tutorial.OnGamepad"/>), as every prompt outside the cards picks.
         /// </summary>
-        /// <param name="brakeBlock">Why the brake cannot act now, if it cannot (#692, #844): a press is then refused with the gun's
-        /// dry "no" and keeps its charge, so the chip is not shown ready — the owner's playtest met that "no" from a chip at full
-        /// brightness and did not understand the brake — and, since #844, not shown spent either: it says to wait.</param>
         /// <param name="cutBlocked">Whether the round in the bore cannot be turned into a cutter now (#844).</param>
         /// <param name="streak">The streak the readout shows, which the Swap's hint names ("Swap · keep ×3", #845).</param>
-        private void DrawSwap(int swapCharges, int brakeCharges, int cutCharges, BrakeBlock brakeBlock, bool cutBlocked, bool onGamepad,
+        private void DrawSwap(int swapCharges, int cutCharges, bool cutBlocked, bool onGamepad,
             bool onTouch, int streak, Viewport viewport, int margin)
         {
             //Last frame's chips are not this frame's buttons (#1051): each is recorded again as it is drawn
             ForgetChipBounds();
 
-            if (swapCharges < 0 && brakeCharges < 0 && cutCharges < 0) return;
+            if (swapCharges < 0 && cutCharges < 0) return;
 
             SpriteFontBase glyphFont = _game.HudFontChipPrompt;
             SpriteFontBase captionFont = _game.HudFontChipDetail;
             MeasureChipColumns(glyphFont, captionFont);
 
             //A chip with a charge it cannot spend now says why instead of how many (#844), and a chip with none left says so
-            string brakeNotNow = brakeCharges > 0
-                ? brakeBlock switch { BrakeBlock.Wait => BRAKE_WAIT, BrakeBlock.NotNeeded => BRAKE_NOT_NEEDED, _ => null }
-                : null;
             string cutNotNow = cutCharges > 0 && cutBlocked ? CUT_NOT_NOW : null;
 
             string noReason = null;
             if (swapCharges >= 0) ChipText(swapCharges, SWAP_READY, SWAP_SPENT, null, ref _swapTextFor, ref noReason, ref _swapText);
-            if (brakeCharges >= 0) ChipText(brakeCharges, BRAKE_READY, BRAKE_SPENT, brakeNotNow, ref _brakeTextFor, ref _brakeNotNowFor, ref _brakeText);
             if (cutCharges >= 0) ChipText(cutCharges, CUT_READY, CUT_SPENT, cutNotNow, ref _cutTextFor, ref _cutNotNowFor, ref _cutText);
 
             //The Swap pointing at the cure (#845) says what it is for in place of its count, for as long as it flashes
@@ -2579,7 +2561,6 @@ namespace BS3D.Screens
             //up now, ends on the strip's right edge, and every keycap stands in the column left of the captions
             float captionColumn = _chipCaptionColumn;
             if (swapCharges >= 0) captionColumn = MathF.Max(captionColumn, captionFont.MeasureString(swapText).X);
-            if (brakeCharges >= 0) captionColumn = MathF.Max(captionColumn, captionFont.MeasureString(_brakeText).X);
             if (cutCharges >= 0) captionColumn = MathF.Max(captionColumn, captionFont.MeasureString(_cutText).X);
 
             ChipColumnLayout layout = ChipColumnLayout.Compute(viewport.Width - margin, _chipGlyphColumn, _chipIconSize, captionColumn,
@@ -2590,10 +2571,6 @@ namespace BS3D.Screens
             if (swapCharges >= 0)
                 DrawChip(row++, PowerupKind.Swap, onGamepad ? SWAP_GLYPH_PAD : onTouch ? TOUCH_TAP_GLYPH : SWAP_GLYPH_KEY, swapText, State(swapCharges, null), in layout,
                     viewport, margin, hint ? SwapHintGlow() : 0f);
-
-            if (brakeCharges >= 0)
-                DrawChip(row++, PowerupKind.Brake, onGamepad ? BRAKE_GLYPH_PAD : onTouch ? TOUCH_TAP_GLYPH : BRAKE_GLYPH_KEY, _brakeText, State(brakeCharges, brakeNotNow),
-                    in layout, viewport, margin);
 
             if (cutCharges >= 0)
                 DrawChip(row, PowerupKind.Cut, onGamepad ? CUT_GLYPH_PAD : onTouch ? TOUCH_TAP_GLYPH : CUT_GLYPH_KEY, _cutText, State(cutCharges, cutNotNow), in layout,
@@ -2631,7 +2608,7 @@ namespace BS3D.Screens
 
             foreach (string glyph in CHIP_GLYPHS) _chipGlyphColumn = MathF.Max(_chipGlyphColumn, glyphFont.MeasureString(glyph).X);
 
-            _chipGlyphInkCentre = InkCentreY(glyphFont, BRAKE_GLYPH_PAD);
+            _chipGlyphInkCentre = InkCentreY(glyphFont, CHIP_INK_RULER_GLYPH);
 
             //A capital with nothing above the cap height or below the baseline stands for every caption's capitals
             _chipCaptionCapCentre = InkCentreY(captionFont, "H");
@@ -2642,7 +2619,7 @@ namespace BS3D.Screens
         }
 
         /// <summary>
-        /// The three pictograms (#991) at the keycap's ink height on <paramref name="glyphFont"/>, the old ones disposed: they
+        /// The pictograms (#991) at the keycap's ink height on <paramref name="glyphFont"/>, the old ones disposed: they
         /// are drawn by <see cref="PowerupPictograms"/> at the size they are shown, never scaled, so they stay crisp at any
         /// resolution, and they follow the HUD's scale as the fonts do. Drawn once a size and kept (#1146,
         /// <see cref="PictogramCache"/>), and asked for ahead whenever the HUD's fonts are resolved, so this normally only
@@ -2684,7 +2661,7 @@ namespace BS3D.Screens
 
         private static PictogramKey ChipPictogramKey(SpriteFontBase glyphFont, int blur)
         {
-            FontStashSharp.Bounds ink = glyphFont.TextBounds(BRAKE_GLYPH_PAD, Vector2.Zero);
+            FontStashSharp.Bounds ink = glyphFont.TextBounds(CHIP_INK_RULER_GLYPH, Vector2.Zero);
             return new PictogramKey(Math.Max(8, (int)MathF.Round((ink.Y2 - ink.Y) * CHIP_ICON_SCALE)), blur * 2 + 2, blur * 1.5f);
         }
 
@@ -2697,9 +2674,6 @@ namespace BS3D.Screens
             FontStashSharp.Bounds ink = font.TextBounds(glyph, Vector2.Zero);
             return (ink.Y + ink.Y2) * 0.5f;
         }
-
-        /// <summary>Why the brake cannot act now (#844), as the session reads it: nothing in the way, the glass moving, or nothing to lift.</summary>
-        internal enum BrakeBlock : byte { None, Wait, NotNeeded }
 
         /// <summary>A chip's three states (#844): it can act, a charge is kept but cannot act now, or none is left.</summary>
         private enum ChipState : byte { Ready, NotNow, Spent }

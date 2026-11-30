@@ -46,7 +46,7 @@ namespace BS3D.Audio
         public void Advance(float elapsed) => _sinceBlue += elapsed;
 
         /// <summary>
-        /// A ceiling step begins. A blue one (<paramref name="feed"/>: a tall level's feed, or the Brake's lift) is placed in
+        /// A ceiling step begins. A blue one (<paramref name="feed"/>: a tall level's feed) is placed in
         /// its pour; a red one is not part of any and leaves the pour alone.
         /// </summary>
         /// <returns>How many semitones above its written pitch the step's sound is played: 0 for a red step and for the

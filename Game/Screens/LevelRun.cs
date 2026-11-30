@@ -149,13 +149,7 @@ namespace BS3D.Screens
         /// </summary>
         internal bool SwapOffered { get; set; }
 
-        /// <summary>
-        /// Whether this level was granted a Brake at all, spent or not (#213) - <see cref="SwapOffered"/>'s twin for the
-        /// ceiling's brake: what the HUD's second chip and the refusal of a press ask.
-        /// </summary>
-        internal bool BrakeOffered { get; set; }
-
-        /// <summary>Whether this level was granted an anchor cut at all, spent or not (#213) - <see cref="BrakeOffered"/>'s third.</summary>
+        /// <summary>Whether this level was granted an anchor cut at all, spent or not (#213) - <see cref="SwapOffered"/>'s twin for the Cut.</summary>
         internal bool CutOffered { get; set; }
 
         /// <summary>

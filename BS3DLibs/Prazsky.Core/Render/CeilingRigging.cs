@@ -22,7 +22,7 @@ namespace Prazsky.Core.Render
     /// core between two flanges (<see cref="DrumProfile"/>) and leaving from its outer side, so it rises clear of the
     /// glass. The drum turns with the plate's height and nothing else (<see cref="DrumTurn"/>): lower by one unit, and the
     /// core has let out one unit of cable. That is a pure function of the pose, so it cannot drift, needs no clock, and
-    /// the brake's lift (#766) winds it back by the same law.
+    /// a plate set back at its rest height by a new level is wound back by the same law.
     /// </para>
     /// <para>
     /// <b>One class for every host</b>, beside <see cref="CeilingPlate"/>: the Game draws one under the session's plate
