@@ -19,10 +19,12 @@ The static gates read the layout as authored ([what the tool refuses](levelgen-g
 - **`clear margin`** (#414): shots the dearest *clearing* order left unspent (`OutOfShots` runs excluded), **THIN** under `CLEAR_MARGIN_TO_REPORT` (6): a level can survive every order and still run the player out. ⚠ **Raise the budget and the ceiling step TOGETHER**: the glass descends every `CeilingStep` shots, so more shots at the same step buy the cluster another 0.60 descent (Causeway: 52 shots at step 8 became 60 at 10).
 - **Anchor load**, printed beside the group count (balls per surviving anchor at the worst single shot): a figure to design against, **not a gate** (it does not separate the reported levels).
 
-## What a level is like to play: `--play`, `--deals=` (`PlayProbe`, #1264)
+## What a level is like to play: `--play`, `--playfile=`, `--deals=` (`PlayProbe`, #1264)
 
 A report, read-only, that refuses nothing. The levels of v1.0 are chosen and tuned by measurement and by a person's play (#1263), and this is the measurement: the set (or `--play=<name,...>`) played `--deals=` times a level (`PlayProbe.DEFAULT_DEALS`, 8) **by the sag gate's own player, seed for seed** (`SagProbe.PlayLogged`; deal 1 is the gate's first run), with the counts the gate throws away kept in a `SagProbe.PlayLog` and printed one line a level.
 
+- **grp**: the level's same-colour groups among its matchable balls (`BallsMap.CountSameTypeGroups`), read off the file before a shot is fired. **The shots follow it** (#1274, "A level's length is its groups" in [Levels and the campaign](../game-session/levels-and-campaign.md)), so a design is held to a length by this column and the table confirms it.
+- **`--playfile=<file,...>`** plays level files the set has never heard of (#1274), as `--sagfile=` does: a variant of a level, or one built to try a length, without editing the campaign. A file that carries the name of one of the set's own is played under that entry's budget and glass and shows its number; any other with no budget and the glass at rest, and shows `-`. The block column is then the file's folder.
 - **shots, [min-max], x**: shots to a clear over the deals that cleared (median, cheapest, dearest) and the dearest over the cheapest. A wide spread is a level the deal decides: the one a player restarts until good balls come.
 - **nowhere**: rounds that released nothing because **no landing in the aim band completed a group for their colour** (asked of the lattice before the gun is laid, so it is the deal's doing). **hidden**: rounds that released nothing although such a landing stood in the band, each behind another ball (the layout's doing). Both as a share of all shots.
 - **top**: the largest single release as a share of the level, the median deal.

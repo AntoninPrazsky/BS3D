@@ -8,11 +8,11 @@ Part of [Formats and tools](../formats-and-tools.md).
 dotnet run --project Tools\LevelGen\LevelGen.csproj [output directory]
     [--sag[=<name,...>]] [--sagfile=<file,...>] [--clear] [--clearfile=<file,...>]
     [--arrival] [--arrivalfile=<file,...>] [--cuts] [--drops[=levels]]
-    [--play[=<name,...>]] [--deals=<n>]
+    [--play[=<name,...>]] [--playfile=<file,...>] [--deals=<n>]
     [--softness=<Hz>[:<damping>]] [--wind=<acceleration>]
 ```
 
-- With no directory it walks up from its bin directory to the first `Game\Levels`. A plain run writes the **whole** set. `--sagfile=`, `--clearfile=`, `--arrivalfile=` probe level files the set has never heard of and generate nothing; `--arrival`, `--cuts`, `--drops`, `--play` are read-only; `--sag` is opt-in (it plays whole levels in physics). `--softness=` and `--wind=` (#95, the game's gusting wind) set the sag probe's conditions.
+- With no directory it walks up from its bin directory to the first `Game\Levels`. A plain run writes the **whole** set. `--sagfile=`, `--clearfile=`, `--arrivalfile=`, `--playfile=` probe level files the set has never heard of and generate nothing; `--arrival`, `--cuts`, `--drops`, `--play` are read-only; `--sag` is opt-in (it plays whole levels in physics). `--softness=` and `--wind=` (#95, the game's gusting wind) set the sag probe's conditions.
 - **An unknown option, or a second output directory, exits 2 before anything is written** (#574): flags were once read by looking for themselves, so `--sagg` ran a full regeneration and `-sag` became the output directory. The Testbed and Game print `[args] Ignored '…'` instead.
 - **Prototypes** (#604) are emitted every run into `Game\Levels\Prototypes` through the same checks but into no set (play with `BS3D.exe levelfile=Levels\Prototypes\Butterfly.json`); the published download leaves the folder out.
 

@@ -55,25 +55,12 @@ namespace BS3D.Tools.LevelGen
         public static bool Run(string levelsDirectory, string[] only, int deals)
         {
             LevelSet set = LevelSet.Load(Path.Combine(levelsDirectory, LevelSet.DefaultFileName));
-            CultureInfo plain = CultureInfo.InvariantCulture;
 
             Console.WriteLine($"=== play probe (#1264): each level played {deals} deals in the real simulation by the sag probe's player ===");
-            Console.WriteLine("    shots   = shots to a clear over the deals that cleared: median [cheapest-dearest]; x = dearest over cheapest");
-            Console.WriteLine("    nowhere = rounds that released nothing because no landing in the aim band completed a group for their colour");
-            Console.WriteLine("    hidden  = rounds that released nothing although such a landing stood in the band, behind another ball");
-            Console.WriteLine("    top     = the largest single release as a share of the level, median deal");
-            Console.WriteLine($"    line    = the closest the lowest ball came to the line; calls = shots a deal that brought it within {CLOSE_CALL.ToString("0.0", plain)} and went on");
-            Console.WriteLine($"    swing   = the furthest one shot's aftermath swung what was left down; swings = such swings of {SWING_NOTABLE.ToString("0.0", plain)} or more a deal");
-            Console.WriteLine("    A model player, the casual one: where to look and what to have played, not a verdict. See PlayProbe.");
-            Console.WriteLine($"  {"#",3} {"level",-12} {"block",-15} {"balls",5} {"col",3}  {"clr",3} {"sag",3} {"out",3}  {"shots",5} {"[min-max]",9} {"x",4}  {"nowhere",7} {"hidden",6} {"top",4}  {"line",5} {"calls",5} {"swing",5} {"swings",6}  flags");
+            PrintLegend();
 
             bool ok = true;
             Stopwatch clock = Stopwatch.StartNew();
-            TextWriter console = Console.Out;
-
-            //One thread a run: the simulation then repeats bit for bit (see SagProbe.Workers), so this table is the same
-            //table on every run and a figure that moved after a change was moved by the change
-            SagProbe.Workers = 1;
 
             for (int index = 0; index < set.Count; index++)
             {
@@ -91,80 +78,156 @@ namespace BS3D.Tools.LevelGen
                 }
 
                 //The set's own pressures, as the sag gate reads them: no budget and a still glass where the entry states none
-                int budget = entry.Shots ?? int.MaxValue;
-                int ceilingStep = entry.CeilingStep ?? 0;
-
-                SagProbe.Run[] runs = new SagProbe.Run[deals];
-                SagProbe.PlayLog[] logs = new SagProbe.PlayLog[deals];
-
-                //BallsMap.Center prints its bounds on every load, three lines a deal: kept off the table
-                Console.SetOut(TextWriter.Null);
-                try
-                {
-                    for (int deal = 0; deal < deals; deal++)
-                    {
-                        logs[deal] = new SagProbe.PlayLog();
-                        runs[deal] = SagProbe.PlayLogged(path, budget, ceilingStep, deal + 1, logs[deal]);
-                    }
-                }
-                finally
-                {
-                    Console.SetOut(console);
-                }
-
-                int cleared = runs.Count(r => r.Outcome == SagProbe.Outcome.Cleared);
-                int sagged = runs.Count(r => r.Outcome == SagProbe.Outcome.Sagged);
-                int outOfShots = deals - cleared - sagged;
-
-                int[] clears = runs.Where(r => r.Outcome == SagProbe.Outcome.Cleared).Select(r => r.Shots).OrderBy(s => s).ToArray();
-                int totalShots = runs.Sum(r => r.Shots);
-
-                float spread = clears.Length > 0 ? clears[^1] / (float)clears[0] : float.NaN;
-                int nowhere = Percent(logs.Sum(l => l.NowhereToGo), totalShots);
-                int hidden = Percent(logs.Sum(l => l.MatchHidden), totalShots);
-                int top = (int)MathF.Round(Median(logs.Select(l => Percent(l.LargestRelease, l.InitialBalls)).ToArray()));
-
-                float[] clearances = runs.Select(r => r.WorstClearance).Where(c => !float.IsNaN(c)).ToArray();
-                float line = clearances.Length > 0 ? clearances.Min() : float.NaN;
-                float calls = (float)logs.Average(l => l.CloseCalls);
-                float swing = logs.Max(l => l.DeepestSwing);
-                float swings = (float)logs.Average(l => l.Swings);
-
-                List<string> flags = new();
-
-                //The sag gate's own threshold, as a share: it names a level at SAG_RUNS_TO_REPORT of its five runs
-                if (sagged * 5 >= SagProbe.SAG_RUNS_TO_REPORT * deals) flags.Add("LOSES");
-                if (cleared == 0 && sagged * 5 < SagProbe.SAG_RUNS_TO_REPORT * deals) flags.Add("NEVER-CLEARS");
-                if (spread >= LOTTERY_SPREAD) flags.Add("LOTTERY");
-                if (nowhere >= NOWHERE_PERCENT) flags.Add("NOWHERE");
-                if (top >= ONE_SHOT_PERCENT) flags.Add("ONE-SHOT");
-                if (logs.All(l => l.CloseCalls == 0 && l.Swings == 0)) flags.Add("STILL");
-
-                string shots = clears.Length > 0 ? Median(clears.Select(c => (float)c).ToArray()).ToString("0", plain) : "-";
-                string range = clears.Length > 0 ? $"[{clears[0]}-{clears[^1]}]" : "-";
-
-                Console.WriteLine(string.Create(plain,
-                    $"  {index + 1,3} {entry.Name.Replace(' ', '_'),-12} {(entry.Block ?? "-").Replace(' ', '_'),-15} {logs[0].InitialBalls,5} {Colours(path),3}"
-                    + $"  {cleared,3} {sagged,3} {outOfShots,3}  {shots,5} {range,9} {(float.IsNaN(spread) ? "-" : spread.ToString("0.0", plain)),4}"
-                    + $"  {nowhere,6}% {hidden,5}% {top,3}%  {(float.IsNaN(line) ? "-" : line.ToString("0.0", plain)),5} {calls,5:0.0} {swing,5:0.0} {swings,6:0.0}"
-                    + $"  {string.Join(' ', flags)}"));
+                PlayRow((index + 1).ToString(CultureInfo.InvariantCulture), entry.Name, entry.Block, path,
+                    entry.Shots ?? int.MaxValue, entry.CeilingStep ?? 0, deals);
             }
 
-            Console.WriteLine(string.Create(plain, $"    played in {clock.Elapsed.TotalMinutes:0.0} min"));
+            Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"    played in {clock.Elapsed.TotalMinutes:0.0} min"));
 
             return ok;
         }
 
-        /// <summary>Distinct colours among the level's matchable balls: what the magazine deals from at the start.</summary>
-        private static int Colours(string path)
+        /// <summary>
+        /// Plays level FILES the set has never heard of (#1274), as <c>--sagfile=</c> and <c>--clearfile=</c> ask theirs: a
+        /// variant of a level, or one built to try a length, measured without editing the campaign. A file that carries
+        /// the name of one of the set's own (in <paramref name="levelsDirectory"/>, which may be null) is played under
+        /// that entry's budget and glass, so a recoloured Fish reads beside the shipped Fish; any other with no budget
+        /// and the glass at rest. False only for a file that is not on disk.
+        /// </summary>
+        public static bool RunFiles(string levelsDirectory, string[] files, int deals)
         {
-            StaticBall[,,] balls = new BallsMap(Level.Load(path).Map).GetStaticBallsArray();
-            HashSet<BallType> colours = new();
+            LevelSet set = levelsDirectory != null ? LevelSet.Load(Path.Combine(levelsDirectory, LevelSet.DefaultFileName)) : null;
 
-            foreach (StaticBall ball in balls)
-                if (ball != null && BallKinds.Matchable(ball.Kind)) colours.Add(ball.Type);
+            Console.WriteLine($"=== play probe (#1264): the named level FILES, each played {deals} deals by the sag probe's player ===");
+            Console.WriteLine("    a file named as one of the set's is played under that entry's budget and glass (its number in the first column);");
+            Console.WriteLine("    any other with no budget and the glass at rest (-). The block column is the file's folder");
+            PrintLegend();
 
-            return colours.Count;
+            bool ok = true;
+            Stopwatch clock = Stopwatch.StartNew();
+
+            foreach (string path in files)
+            {
+                if (!File.Exists(path))
+                {
+                    Console.WriteLine($"    - {Path.GetFileName(path),-12} MISSING - not on disk");
+                    ok = false;
+                    continue;
+                }
+
+                int index = -1;
+                for (int i = 0; set != null && i < set.Count && index < 0; i++)
+                    if (string.Equals(set.Levels[i].File, Path.GetFileName(path), StringComparison.OrdinalIgnoreCase)) index = i;
+
+                LevelSetEntry entry = index >= 0 ? set.Levels[index] : null;
+
+                PlayRow(entry != null ? (index + 1).ToString(CultureInfo.InvariantCulture) : "-", entry?.Name ?? Path.GetFileNameWithoutExtension(path),
+                    Path.GetFileName(Path.GetDirectoryName(Path.GetFullPath(path))), path,
+                    entry?.Shots ?? int.MaxValue, entry?.CeilingStep ?? 0, deals);
+            }
+
+            Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"    played in {clock.Elapsed.TotalMinutes:0.0} min"));
+
+            return ok;
+        }
+
+        private static void PrintLegend()
+        {
+            CultureInfo plain = CultureInfo.InvariantCulture;
+
+            Console.WriteLine("    grp     = same-colour groups among the matchable balls: what the shots follow (#1274), about 4 + 0.6 a group");
+            Console.WriteLine("    shots   = shots to a clear over the deals that cleared: median [cheapest-dearest]; x = dearest over cheapest");
+            Console.WriteLine("    nowhere = rounds that released nothing because no landing in the aim band completed a group for their colour");
+            Console.WriteLine("    hidden  = rounds that released nothing although such a landing stood in the band, behind another ball");
+            Console.WriteLine("    top     = the largest single release as a share of the level, median deal");
+            Console.WriteLine($"    line    = the closest the lowest ball came to the line; calls = shots a deal that brought it within {CLOSE_CALL.ToString("0.0", plain)} and went on");
+            Console.WriteLine($"    swing   = the furthest one shot's aftermath swung what was left down; swings = such swings of {SWING_NOTABLE.ToString("0.0", plain)} or more a deal");
+            Console.WriteLine("    A model player, the casual one: where to look and what to have played, not a verdict. See PlayProbe.");
+            Console.WriteLine($"  {"#",3} {"level",-12} {"block",-15} {"balls",5} {"col",3} {"grp",3}  {"clr",3} {"sag",3} {"out",3}  {"shots",5} {"[min-max]",9} {"x",4}  {"nowhere",7} {"hidden",6} {"top",4}  {"line",5} {"calls",5} {"swing",5} {"swings",6}  flags");
+        }
+
+        /// <summary>One level played <paramref name="deals"/> times under the pressures given, and its line of the table.</summary>
+        private static void PlayRow(string number, string name, string block, string path, int budget, int ceilingStep, int deals)
+        {
+            CultureInfo plain = CultureInfo.InvariantCulture;
+            TextWriter console = Console.Out;
+
+            //One thread a run: the simulation then repeats bit for bit (see SagProbe.Workers), so this table is the same
+            //table on every run and a figure that moved after a change was moved by the change
+            SagProbe.Workers = 1;
+
+            Structure(path, out int colours, out int groups);
+
+            SagProbe.Run[] runs = new SagProbe.Run[deals];
+            SagProbe.PlayLog[] logs = new SagProbe.PlayLog[deals];
+
+            //BallsMap.Center prints its bounds on every load, three lines a deal: kept off the table
+            Console.SetOut(TextWriter.Null);
+            try
+            {
+                for (int deal = 0; deal < deals; deal++)
+                {
+                    logs[deal] = new SagProbe.PlayLog();
+                    runs[deal] = SagProbe.PlayLogged(path, budget, ceilingStep, deal + 1, logs[deal]);
+                }
+            }
+            finally
+            {
+                Console.SetOut(console);
+            }
+
+            int cleared = runs.Count(r => r.Outcome == SagProbe.Outcome.Cleared);
+            int sagged = runs.Count(r => r.Outcome == SagProbe.Outcome.Sagged);
+            int outOfShots = deals - cleared - sagged;
+
+            int[] clears = runs.Where(r => r.Outcome == SagProbe.Outcome.Cleared).Select(r => r.Shots).OrderBy(s => s).ToArray();
+            int totalShots = runs.Sum(r => r.Shots);
+
+            float spread = clears.Length > 0 ? clears[^1] / (float)clears[0] : float.NaN;
+            int nowhere = Percent(logs.Sum(l => l.NowhereToGo), totalShots);
+            int hidden = Percent(logs.Sum(l => l.MatchHidden), totalShots);
+            int top = (int)MathF.Round(Median(logs.Select(l => Percent(l.LargestRelease, l.InitialBalls)).ToArray()));
+
+            float[] clearances = runs.Select(r => r.WorstClearance).Where(c => !float.IsNaN(c)).ToArray();
+            float line = clearances.Length > 0 ? clearances.Min() : float.NaN;
+            float calls = (float)logs.Average(l => l.CloseCalls);
+            float swing = logs.Max(l => l.DeepestSwing);
+            float swings = (float)logs.Average(l => l.Swings);
+
+            List<string> flags = new();
+
+            //The sag gate's own threshold, as a share: it names a level at SAG_RUNS_TO_REPORT of its five runs
+            if (sagged * 5 >= SagProbe.SAG_RUNS_TO_REPORT * deals) flags.Add("LOSES");
+            if (cleared == 0 && sagged * 5 < SagProbe.SAG_RUNS_TO_REPORT * deals) flags.Add("NEVER-CLEARS");
+            if (spread >= LOTTERY_SPREAD) flags.Add("LOTTERY");
+            if (nowhere >= NOWHERE_PERCENT) flags.Add("NOWHERE");
+            if (top >= ONE_SHOT_PERCENT) flags.Add("ONE-SHOT");
+            if (logs.All(l => l.CloseCalls == 0 && l.Swings == 0)) flags.Add("STILL");
+
+            string shots = clears.Length > 0 ? Median(clears.Select(c => (float)c).ToArray()).ToString("0", plain) : "-";
+            string range = clears.Length > 0 ? $"[{clears[0]}-{clears[^1]}]" : "-";
+
+            Console.WriteLine(string.Create(plain,
+                $"  {number,3} {name.Replace(' ', '_'),-12} {(block ?? "-").Replace(' ', '_'),-15} {logs[0].InitialBalls,5} {colours,3} {groups,3}"
+                + $"  {cleared,3} {sagged,3} {outOfShots,3}  {shots,5} {range,9} {(float.IsNaN(spread) ? "-" : spread.ToString("0.0", plain)),4}"
+                + $"  {nowhere,6}% {hidden,5}% {top,3}%  {(float.IsNaN(line) ? "-" : line.ToString("0.0", plain)),5} {calls,5:0.0} {swing,5:0.0} {swings,6:0.0}"
+                + $"  {string.Join(' ', flags)}"));
+        }
+
+        /// <summary>
+        /// Distinct colours among the level's matchable balls, what the magazine deals from at the start, and the groups
+        /// they hang in (<see cref="BallsMap.CountSameTypeGroups"/>).
+        /// </summary>
+        private static void Structure(string path, out int colours, out int groups)
+        {
+            BallsMap map = new(Level.Load(path).Map);
+            HashSet<BallType> seen = new();
+
+            foreach (StaticBall ball in map.GetStaticBallsArray())
+                if (ball != null && BallKinds.Matchable(ball.Kind)) seen.Add(ball.Type);
+
+            colours = seen.Count;
+            groups = map.CountSameTypeGroups();
         }
 
         private static int Percent(int part, int whole) => whole <= 0 ? 0 : (int)MathF.Round(100f * part / whole);
