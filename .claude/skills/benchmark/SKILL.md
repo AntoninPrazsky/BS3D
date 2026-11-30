@@ -373,8 +373,9 @@ the other one was alive through the runs above, which both doubles the load and 
 
 ## Reference numbers
 
-Front end, windowed 1600×900, vsync off, dome 13, **integrated Radeon (Ryzen 7 5700U)** — the project's weakest
-development machine, and the class of hardware the tiers exist for:
+Front end, windowed 1600×900, vsync off, dome 13, **integrated Radeon (Ryzen 7 5700U)** — the reference APU, the class of hardware the tiers
+exist for (the weakest machine on the desk is now a Ryzen 7 2700U whose `Low` costs 1.6–2.0× this one's: "The weakest
+notebook" in `docs/game-shell/quality-measurements.md`):
 
 | Scene | High (ssaa 2) | Medium (ssaa 1) | Low |
 |---|---|---|---|
