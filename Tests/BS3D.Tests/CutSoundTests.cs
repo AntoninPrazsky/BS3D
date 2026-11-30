@@ -34,13 +34,24 @@ namespace BS3D.Tests
 
         public CutSoundTests(ITestOutputHelper output) => _output = output;
 
-        public static TheoryData<string> Sounds => new() { "charge", "slice" };
+        //The disarm (#1277) is the charge's blade running down, and is held to the charge's figures
+        public static TheoryData<string> Sounds => new() { "charge", "disarm", "slice" };
 
-        private static float[] Render(string sound, float pitchScale = 1f) => sound == "charge"
-            ? CutSynth.RenderCharge(SAMPLE_RATE, pitchScale)
-            : CutSynth.RenderSlice(SAMPLE_RATE, pitchScale);
+        private static float[] Render(string sound, float pitchScale = 1f) => sound switch
+        {
+            "charge" => CutSynth.RenderCharge(SAMPLE_RATE, pitchScale),
+            "disarm" => CutSynth.RenderDisarm(SAMPLE_RATE, pitchScale),
+            _ => CutSynth.RenderSlice(SAMPLE_RATE, pitchScale),
+        };
 
-        private static float Duration(string sound) => sound == "charge" ? CutSynth.CHARGE_DURATION : CutSynth.SLICE_DURATION;
+        private static float Duration(string sound) => sound switch
+        {
+            "charge" => CutSynth.CHARGE_DURATION,
+            "disarm" => CutSynth.DISARM_DURATION,
+            _ => CutSynth.SLICE_DURATION,
+        };
+
+        private static float RequiredBandShare(string sound) => sound == "slice" ? SLICE_BAND_SHARE : CHARGE_BAND_SHARE;
 
         [Theory]
         [MemberData(nameof(Sounds))]
@@ -87,7 +98,7 @@ namespace BS3D.Tests
                 + $"under 200 Hz {BandShare(signal, 0f, 200f):P1}, 200-300 Hz {BandShare(signal, 200f, 300f):P1}, "
                 + $"4-5 kHz {BandShare(signal, 4000f, 5000f):P2}, above 5 kHz {hiss:P2}, RMS {Rms(signal):F3}");
 
-            float required = sound == "charge" ? CHARGE_BAND_SHARE : SLICE_BAND_SHARE;
+            float required = RequiredBandShare(sound);
             Assert.True(carried >= required, $"only {carried:P1} of the {sound}'s energy is at 300-4000 Hz");
             Assert.True(hiss <= HISS_SHARE, $"{hiss:P2} of the {sound}'s energy is above 5 kHz");
         }
@@ -102,7 +113,7 @@ namespace BS3D.Tests
             float carried = BandShare(bass, BAND_LOW_HZ, BAND_HIGH_HZ);
             _output.WriteLine($"the {sound} at a fifth of its pitch: 300-4000 Hz {carried:P1}");
 
-            float required = sound == "charge" ? CHARGE_BAND_SHARE : SLICE_BAND_SHARE;
+            float required = RequiredBandShare(sound);
             Assert.True(carried < required, $"the band check passed a bass-only {sound} ({carried:P1} at 300-4000 Hz)");
         }
 
@@ -120,6 +131,23 @@ namespace BS3D.Tests
             _output.WriteLine($"charge: strongest partial {first:F0} Hz at the press, {top:F0} Hz at the top");
 
             Assert.True(top > first * 1.5f, $"the charge does not rise: {first:F0} Hz then {top:F0} Hz");
+        }
+
+        /// <summary>
+        /// The disarm falls (#1277): it starts where the charge tops out and ends where the charge began, so it is heard as
+        /// the charge undone, and it is the shorter of the two.
+        /// </summary>
+        [Fact]
+        public void The_disarm_falls_from_the_charges_top()
+        {
+            float[] signal = CutSynth.RenderDisarm(SAMPLE_RATE);
+
+            float first = StrongestPartial(signal, 0.01f, 0.07f, 250f, 1500f);
+            float last = StrongestPartial(signal, CutSynth.DISARM_FALL_SECONDS - 0.04f, CutSynth.DISARM_FALL_SECONDS + 0.04f, 250f, 1500f);
+            _output.WriteLine($"disarm: strongest partial {first:F0} Hz at the press, {last:F0} Hz at the end of its fall");
+
+            Assert.True(first > last * 1.5f, $"the disarm does not fall: {first:F0} Hz then {last:F0} Hz");
+            Assert.True(CutSynth.DISARM_DURATION < CutSynth.CHARGE_DURATION, "the disarm is no shorter than the charge it undoes");
         }
 
         /// <summary>

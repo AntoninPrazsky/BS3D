@@ -222,7 +222,9 @@ namespace BS3D.Screens
             /// A <b>power-up's card</b> (#705): the Prism's or the Cut's. Like a kind card it belongs to no chapter
             /// and is taught once per player, and it is offered on the first level that grants the tool - the chip and its
             /// card arrive together, never the chip alone (the owner: "one new thing at a time, each taught the first time
-            /// the player sees it"). Both are queued as the level opens.
+            /// the player sees it"). Both are queued as the level opens, and each is <b>shown only while its tool can be
+            /// used</b> (<see cref="SetToolReadiness"/>, #1277): a card asking for a key the game would refuse is worse than
+            /// no card.
             /// </summary>
             public bool Tool;
 
@@ -792,7 +794,38 @@ namespace BS3D.Screens
         /// do, which the "fire" hint must not talk over (#925). A contextual lesson that is merely armed does not count - it is
         /// not a card until its event fires.
         /// </summary>
-        internal bool CardStands => _card != null || _queue.Count > 0;
+        internal bool CardStands => _card != null || NextShowable() >= 0;
+
+        //Whether each tool can be used right now, as the session last said (SetToolReadiness). True until it says
+        //otherwise, which is what the demo reel and a level with no tools leave it at
+        private bool _prismReady = true, _cutReady = true;
+
+        /// <summary>
+        /// Tells the tutorial which tools a press would arm right now (#1277): a charge left and an ordinary round in the
+        /// bore. <b>A tool's card is shown only while its tool is ready.</b> It waits in the queue otherwise, its clock not
+        /// started, behind nothing (a card after it is shown meanwhile), and one that is up when its tool stops being ready
+        /// steps aside unrecorded and comes back. The owner met the fault this closes on the Tower's first level: the
+        /// Prism's card done with E, the Cut's card up at once over a bore holding the rainbow ball, R blinking and
+        /// refused, and the card gone for good when its time ran out. Called every frame before <see cref="Update"/>.
+        /// </summary>
+        internal void SetToolReadiness(bool prismReady, bool cutReady)
+        {
+            _prismReady = prismReady;
+            _cutReady = cutReady;
+        }
+
+        /// <summary>Whether <paramref name="lesson"/> may be shown now: any card but a tool's whose tool cannot be used (#1277).</summary>
+        private bool Showable(Definition lesson) =>
+            !lesson.Tool || _demo || (lesson.Lesson == Lesson.Cut ? _cutReady : _prismReady);
+
+        /// <summary>The first queued card that may be shown now, or −1: a tool's card waiting for its tool is passed over.</summary>
+        private int NextShowable()
+        {
+            for (int i = 0; i < _queue.Count; i++)
+                if (Showable(_queue[i])) return i;
+
+            return -1;
+        }
 
         /// <summary>
         /// Whether the player has been taught <paramref name="lesson"/>, in the save or in this run: the session asks it of the
@@ -1348,15 +1381,19 @@ namespace BS3D.Screens
             //way out (leaving, or praising towards it) runs to its end unseen, so nothing is there to come back (#700)
             if (takeoverEngaged && _phase is not (Phase.Leaving or Phase.Praising)) return;
 
+            //A tool's card whose tool can no longer be used steps aside, unrecorded, and comes back when it can (#1277):
+            //the other tool was armed under it, or the bore was dealt a special round
+            if (_card != null && _phase is Phase.Arriving or Phase.Shown && !Showable(_card)) StepAside();
+
             switch (_phase)
             {
                 case Phase.None:
                     _gap -= elapsed;
 
-                    if (_gap <= 0f && _queue.Count > 0)
+                    if (_gap <= 0f && NextShowable() is int next and >= 0)
                     {
-                        Show(_queue[0]);
-                        _queue.RemoveAt(0);
+                        Show(_queue[next]);
+                        _queue.RemoveAt(next);
                     }
                     break;
 

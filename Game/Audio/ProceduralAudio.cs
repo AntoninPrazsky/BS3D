@@ -175,8 +175,8 @@ namespace BS3D.Audio
         /// <c>Sfx/cut-charge.ogg</c> or <c>Sfx/cut-slice.ogg</c> when there is one, and <see cref="CutSynth"/>'s bake
         /// otherwise, which is what ships: the bake is the sound until a recording is chosen.
         /// </summary>
-        private readonly SoundEffect _cutCharge, _cutSlice;
-        private readonly VoiceRing _cutChargeRing, _cutSliceRing;
+        private readonly SoundEffect _cutCharge, _cutSlice, _toolDisarm;
+        private readonly VoiceRing _cutChargeRing, _cutSliceRing, _toolDisarmRing;
 
         /// <summary>A streak breaking (#845), one per multiplier that can be lost, indexed by it (0 and 1 left empty); see <see cref="StreakBreakSynth"/>.</summary>
         private readonly SoundEffect[] _streakBreak;
@@ -464,6 +464,7 @@ namespace BS3D.Audio
 
             //The Cut's charge and slice (#767), each a recording when one is in Sfx and its bake otherwise
             _cutCharge = FromSfxOrBake("cut-charge", () => ToSoundEffect(CutSynth.RenderCharge(SAMPLE_RATE)));
+            _toolDisarm = ToSoundEffect(CutSynth.RenderDisarm(SAMPLE_RATE));
             _cutSlice = FromSfxOrBake("cut-slice", () => ToSoundEffect(CutSynth.RenderSlice(SAMPLE_RATE)));
 
             //One per multiplier a streak can lose: a handful of short buffers, baked here with the rest so a break never
@@ -499,6 +500,7 @@ namespace BS3D.Audio
 
             //One Cut a level (#213), so a voice each is plenty; two for the slice, for powerups=cut:n runs
             _cutChargeRing = new VoiceRing(_cutCharge, 1, VoiceClass.Play, "cut-charge");
+            _toolDisarmRing = new VoiceRing(_toolDisarm, 1, VoiceClass.Play, "tool-disarm");
             _cutSliceRing = new VoiceRing(_cutSlice, 2, VoiceClass.Play, "cut-slice");
 
             //One hole at a time (Wormhole), so one voice each
@@ -903,6 +905,16 @@ namespace BS3D.Audio
         }
 
         /// <summary>
+        /// An armed tool taken back out of the round (#1277): the charge's blade running down (<see cref="CutSynth.RenderDisarm(int)"/>),
+        /// from the <paramref name="muzzle"/> as the charge is spoken and a little under it. The Prism's and the Cut's
+        /// alike, as the charge is both tools' for now.
+        /// </summary>
+        public void PlayToolDisarm(Vector3 muzzle)
+        {
+            Speak(_toolDisarmRing, muzzle, NEAR_WIDEN, MathHelper.Clamp(TOOL_DISARM_VOLUME * Level, 0f, 1f), NextPitch(0.02f));
+        }
+
+        /// <summary>
         /// A cutter severing a storey (#767): the blade's zing and its long ring over a warm thump (<see cref="CutSynth"/>),
         /// spoken from where it struck. <paramref name="size"/> (0 to 1) is how much the cut freed: bigger is louder and a
         /// shade deeper, the release's and the report's rule. Near-flat with distance and near full level, the bomb's law
@@ -919,6 +931,9 @@ namespace BS3D.Audio
 
         //The charge's level: under the shot that fires the round (full level), over the aim stop (it is an event, not a nudge)
         private const float CUT_CHARGE_VOLUME = 0.7f;
+
+        //The disarm's: an answer to a key, not an event, so under the charge it undoes
+        private const float TOOL_DISARM_VOLUME = 0.5f;
 
         /// <summary>
         /// A streak of <paramref name="lost"/> breaking (#845): a short run of struck notes falling, one per unit of the
@@ -3319,6 +3334,7 @@ namespace BS3D.Audio
             _wormholeOpenRing?.Dispose();
             _wormholePopRing?.Dispose();
             _cutChargeRing?.Dispose();
+            _toolDisarmRing?.Dispose();
             _cutSliceRing?.Dispose();
 
             _shoot?.Dispose();
@@ -3344,6 +3360,7 @@ namespace BS3D.Audio
             _shotRefused?.Dispose();
             _aimStop?.Dispose();
             _cutCharge?.Dispose();
+            _toolDisarm?.Dispose();
             _cutSlice?.Dispose();
             if (_streakBreak != null) foreach (SoundEffect breaking in _streakBreak) breaking?.Dispose();
             _starEarned?.Dispose();

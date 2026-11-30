@@ -650,6 +650,9 @@ namespace BS3D.Screens
             if (kind == BallKind.Cutter) _cutStaging.Fired();
             else if (kind == BallKind.Wildcard) _prismStaging.Fired();
 
+            //And a tool that was armed has gone with its round: nothing is left for its key to take back (#1277)
+            _run.ArmedTool = PowerupKind.None;
+
             //The fired ball's slot empties, the queue shifts up, a fresh colour loads at the back and the glide
             //is armed — and each slot's kind and transmute state ride forward with its colour as one value
             //(Magazine's MagazineSlot, #582), so no slot is left dissolving out of the ball behind it.

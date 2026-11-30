@@ -20,6 +20,18 @@ Pravidla:
 
 ---
 
+## 2026-11-30 — #1277 power-upy: karta čeká na použitelný nástroj, druhý stisk ruší nabití — desktop RDT-PC, Claude Code
+
+Hotovo: karta nástroje se ukáže jen tehdy, když jde nástroj nabít (`Tutorial.SetToolReadiness`), jinak čeká ve frontě bez běžících hodin a z obrazovky ustoupí nezapsaná. Druhý stisk E/R nabitý nástroj vrátí (`Disarm`, `LevelRun.ArmedTool`): kulka je zase obyčejná, náboj se vrací. Čip nabitého nástroje říká „Prism · cancel“ / „Cut · cancel“, zvuk je doběh pily dolů (`CutSynth.RenderDisarm`).
+
+Majitel (Věž, level 31): po nabití Prismu vyskočila karta Cutu, R blikalo a nešlo použít, karta se už nevrátila; chce rušit nabití stejnou klávesou.
+
+⚠ Karta nástroje, které vyprší čas, se zapisuje jako naučená (#705). Proto nesmí běžet, když ji nejde splnit.
+
+⚠ Bash heredoc spolkl `\u00A0` a skript spadl na assertu před zápisem: skripty s lomítky psát nástrojem Write.
+
+Otevřené: verdikt majitele (zvuk zrušení, text čipu).
+
 ## 2026-11-30 — #1276 vysoké levely: posuv zpět na výchozí výšku, dostřel do celého záběru — desktop RDT-PC, Claude Code
 
 Hotovo: `CeilingDescent.Feed` vrací spodek sloupu tam, kde ho level pověsil (všechny celé kroky stoupání), a `TallAimBandTop` je horní hrana záběru (`FramedLevelTop`), ne spodek plus pět pater. `TALL_AIM_HEADROOM_LEVELS`, `StepsIntoReach` a `FeedIntoReachTests` jsou pryč (nově `TallFeedTests`).

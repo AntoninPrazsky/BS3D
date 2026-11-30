@@ -33,6 +33,13 @@ namespace BS3D.Effects
         /// <summary>The press: the round in the bore has just become a rainbow ball. Starts the charge.</summary>
         public void Press() => _pressAge = 0f;
 
+        /// <summary>The rainbow ball was taken back out of the round before it was fired (#1277): the charge and the pad's hold stop.</summary>
+        public void Disarm()
+        {
+            _pressAge = -1f;
+            ToppedOut = false;
+        }
+
         /// <summary>The flight: a rainbow ball has just left the barrel. Starts the lens's pinch and ends the press, whose
         /// round is gone.</summary>
         public void Fired()

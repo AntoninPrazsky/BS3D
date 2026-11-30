@@ -89,6 +89,13 @@ namespace BS3D.Screens
             && PlainRoundLoaded;
 
         /// <summary>
+        /// Whether a press of <paramref name="kind"/>'s key would arm it, the camera aside: a charge left and an ordinary
+        /// round in the bore. What the tutorial shows a tool's card by (#1277, <see cref="Tutorial.SetToolReadiness"/>);
+        /// a takeover is the tutorial's own to wait out, so it is not asked here.
+        /// </summary>
+        private bool ToolCanBeArmed(PowerupKind kind) => _run.PowerupCharges[(int)kind] > 0 && PlainRoundLoaded;
+
+        /// <summary>
         /// Whether the round in the bore can be turned into a cutter or a rainbow ball (#213, #1273): an ordinary one, with
         /// shots left. The press asks it, and since #844 a chip shows "not now" while it does not hold, where it used to
         /// look ready and say no. A rainbow ball turned into a cutter, or a cutter into a rainbow ball, would be a charge
@@ -113,6 +120,7 @@ namespace BS3D.Screens
             if (!CanActivate(kind)) return;
 
             _run.PowerupCharges[(int)kind]--;
+            _run.ArmedTool = kind;
 
             switch (kind)
             {
@@ -160,25 +168,83 @@ namespace BS3D.Screens
         }
 
         /// <summary>
+        /// The tool armed in the bore right now (#1277): the one whose press made the round what it still is. What its chip
+        /// reads to say "cancel", and what a second press of its key takes back. <see cref="PowerupKind.None"/> for a round
+        /// as it was dealt (a rainbow ball the level dealt is not the Prism's to take back) and once the round has gone.
+        /// </summary>
+        internal PowerupKind ArmedTool => _run.ArmedTool switch
+        {
+            PowerupKind.Prism when _magazine.Slot(0).Kind == BallKind.Wildcard => PowerupKind.Prism,
+            PowerupKind.Cut when _magazine.Slot(0).Kind == BallKind.Cutter => PowerupKind.Cut,
+            _ => PowerupKind.None,
+        };
+
+        /// <summary>
+        /// Whether a press of <paramref name="kind"/>'s key takes it back (#1277): it is the tool armed in the bore, and the
+        /// press is one <see cref="CanActivate"/> would hear, not mid a camera takeover and not once the level is decided.
+        /// </summary>
+        internal bool CanDisarm(PowerupKind kind) =>
+            kind != PowerupKind.None && ArmedTool == kind && !CameraTakeoverEngaged && !LevelDecided;
+
+        /// <summary>
+        /// Takes an armed tool back out of the round in the bore (#1277, the owner: "the same key should cancel it while I
+        /// have not fired it"): the round is the ordinary ball it was, in the colour it kept (<see cref="Magazine.SetKind"/>
+        /// leaves the colour alone, and the transmute went on re-colouring it under the tool), and the charge is returned.
+        /// Like <see cref="Activate"/> it is not a shot: no budget, no ceiling cadence, no score.
+        /// </summary>
+        internal void Disarm(PowerupKind kind)
+        {
+            if (!CanDisarm(kind)) return;
+
+            _run.ArmedTool = PowerupKind.None;
+            _run.PowerupCharges[(int)kind]++;
+            _magazine.SetKind(0, BallKind.Normal);
+
+            Vector3 muzzle = _cannon.MuzzlePosition(Game.CannonRig.PivotToFrontBall);
+
+            if (kind == PowerupKind.Prism)
+            {
+                _prismStaging.Disarm();
+                _hud.PulsePrismChip();
+            }
+            else
+            {
+                //What the cutter would have taken is lit no longer, and its refusal goes with it
+                _cutStaging.Disarm();
+                ClearCutPreview();
+                _hud.PulseCutChip();
+            }
+
+            Game.Audio.PlayToolDisarm(muzzle);
+
+            Console.WriteLine(FormattableString.Invariant(
+                $"[{(kind == PowerupKind.Prism ? "prism" : "cut")}] disarmed: the round in the bore is {_magazine.Peek(0)} again, {_run.PowerupCharges[(int)kind]} left"));
+        }
+
+        /// <summary>
         /// The press of the Prism's key (E, or the pad's X) (#1273): turns the round in the bore into a rainbow ball when it
-        /// can, and says no when this level offers a Prism and it cannot fire — spent, the round already a rainbow ball or a
-        /// cutter, or no shot left to fire it with (the charge is kept). Silent on a level that offers none: a first-chapter
-        /// player pressing E has nothing to be refused.
+        /// can, <b>takes it back when the Prism is what is armed there</b> (#1277), and says no when this level offers a
+        /// Prism and it can do neither — spent, the round a cutter or a rainbow ball the level dealt, or no shot left to fire
+        /// it with (the charge is kept). Silent on a level that offers none: a first-chapter player pressing E has nothing
+        /// to be refused.
         /// </summary>
         private void PressPrism()
         {
-            if (CanActivate(PowerupKind.Prism)) Activate(PowerupKind.Prism);
+            if (CanDisarm(PowerupKind.Prism)) Disarm(PowerupKind.Prism);
+            else if (CanActivate(PowerupKind.Prism)) Activate(PowerupKind.Prism);
             else if (_run.PrismOffered && !CameraTakeoverEngaged && !LevelDecided) Game.Audio.PlayShotRefused();
         }
 
         /// <summary>
         /// The press of the cut key (or the pad's right bumper) (#213): turns the round in the bore into a cutter when it can,
-        /// and says no when this level offers a cut and it cannot fire — spent, the round already a cutter or a wildcard, or no
-        /// shot left to fire it with (the charge is kept). Silent on a level that offers none.
+        /// <b>takes it back when the cutter is what is armed there</b> (#1277), and says no when this level offers a cut and
+        /// it can do neither — spent, the round a rainbow ball, or no shot left to fire it with (the charge is kept). Silent
+        /// on a level that offers none.
         /// </summary>
         private void PressCut()
         {
-            if (CanActivate(PowerupKind.Cut)) Activate(PowerupKind.Cut);
+            if (CanDisarm(PowerupKind.Cut)) Disarm(PowerupKind.Cut);
+            else if (CanActivate(PowerupKind.Cut)) Activate(PowerupKind.Cut);
             else if (_run.CutOffered && !CameraTakeoverEngaged && !LevelDecided) Game.Audio.PlayShotRefused();
         }
 
