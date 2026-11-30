@@ -96,6 +96,36 @@ The owner's spare desktop, between the APU and the 6900 XT, and the first NVIDIA
 - **The adaptive probe lands where the table says**, with the window in focus and nothing pinned: Spyglass at 1080p read 47 FPS at `High` against its floor of 54 and stepped to `Medium`, then held 60. Amphora at `High` (17.5 ms, 57 FPS) is above the floor and is kept there, a frame short of the refresh.
 - **The benchmark agrees** (Extras > Benchmark, full screen 1080p at `High`): it recommends `Medium` (Neon City 91.9 % and Forest 78.9 % of their frames over the budget). Its physics: Girandole's step 1.21 ms median on 12 threads with the memory at 2667 MT/s and 1.12–1.14 at 3200 (the tours did not move), 13.4–14.5 % of every frame, under the 5900X's 1.29 on 24 threads: the CPU is nowhere near the limit here.
 
+## The weakest notebook: Ryzen 7 2700U, Vega 10
+
+The slowest machine on the desk, and **not** the reference APU: Ryzen 7 2700U (4 cores, 8 threads, Zen 1) with its integrated Radeon Vega 10 (GCN 5, device `15DD`) on AMD's driver 31.0.21921.1000 of 2024-08-19, 18 GB of shared memory, a 1920x1080 60 Hz panel, Windows 10 Pro 19045, on AC. Two generations older than the ThinkPad's 5700U, and the kind of laptop a player may well still own.
+
+**The v0.7.0 release zip** (the build a player downloads: `[build]` `710c2e9a`, shaders `set 64a5953f`, potato shaders `set 05e4641e`), the reference APU's fifteen levels under its conditions (`level=<name> quality=<tier> nocap logfps windowed width=1600 height=900 mute nofocuspause nofps sceneseed=0`, a scratch profile with `"online": false`, `"tutorial": false`, `"welcomeShown": true`), 45 s a run, the first six readings dropped, the median of the rest; two passes 2026-11-30, the second in the reversed level order, each level's `Low` and Potato (`potato`) run back to back; the minimum of each tier's two runs. The budget is 16.67 ms (60 Hz).
+
+| level (scene) | `Low` | FPS | Potato | the reference APU's `Low` (v0.6.1→`main`, above) |
+|---|---|---|---|---|
+| Spyglass (mountain) | **29.48** over | 33.9 | 3.56 | 15.90 |
+| Spring (cavern) | **28.68** over | 34.9 | 4.90 | 15.01 |
+| Amphora (meadow) | **28.48** over | 35.1 | 3.69 | 15.14 |
+| Diadem (dream) | **26.60** over | 37.6 | 3.18 | 15.38 |
+| Umbrella (aurora) | **26.10** over | 38.3 | 3.53 | 14.06 |
+| Caldera (volcano) | **26.09** over | 38.3 | 3.91 | 14.20 |
+| Girandole (city) | **25.66** over | 39.0 | 5.15 | 12.60 |
+| Balloon (savanna) | **25.19** over | 39.7 | 3.51 | 15.13 |
+| Ghost (neon city) | **24.24** over | 41.2 | 4.04 | 14.41 |
+| SafetyNet (big top) | **23.93** over | 41.8 | 2.99 | 13.97 |
+| Pendulum (desert) | **23.05** over | 43.4 | 3.09 | 13.99 |
+| Orrery (space) | **20.92** over | 47.8 | 3.07 | 10.64 |
+| Colossus (Moon) | **20.98** over | 47.7 | 3.11 | 12.97 |
+| Turbine (city) | **20.26** over | 49.4 | 3.86 | 11.36 |
+| Tesseract (Grid) | **18.90** over | 52.9 | 3.55 | 11.07 |
+
+- **`Low` misses the 60 Hz budget on all fifteen**, by 13 % (the Grid) to 77 % (the mountain): 34–53 FPS. It costs **1.6–2.0× the reference APU's `Low`**, a fair rule for this class against that one; the first chapter (Amphora) is among the three dearest.
+- **Potato holds every level with four to five times the budget to spare**, 3.0–5.2 ms. **Between the two there is nothing**: `Low` is 6–9× Potato's frame here, so a machine of this class plays either at 35–50 FPS or on the Pi's look.
+- **The two passes agree to 0.6 ms or better on most rows**; Spring's `Low` spread 2.6 (28.68 and 31.33), Amphora's 2.0 and Turbine's 1.0 — Amphora's spread is the one the reference APU's notes already flag.
+- ⚠ **Nothing tells this player.** The adaptive probe on Windows stops at `Low` (`BS3DGame.Quality.cs`: `SuggestPotato` is gated on `PhoneTiers.Phone`), and the benchmark's verdict does too (`BenchmarkVerdict.Recommend`: `tier > Low ? tier - 1 : tier`), so this laptop at `Low` with 82–99.9 % of its frames over the budget is told **"recommends Low"** (#1275).
+- **The benchmark here** (Extras > Benchmark, `benchmark`, full screen 1920x1080, sent to the author as `9b6067d9` and `8f6d6efd`): at `Low` the tours' medians are Cavern 34.3 ms, Neon City 24.9, Forest 34.4, Meadow 27.2, the city's intro 22.6 and the city in action 38.5, and the swarm reads **"fewer than 32"** (32 broke at 28.9 ms: space alone is past the budget at `Low`, #1133). On Potato: 3.5–5.6 ms in every tour, the swarm **23 896 balls** (31 065 broke at 19.4 ms), and the city in action 6.9 ms median but **p99 36.2 ms, worst 127.7 ms, 1 % low 20.5 FPS** — the hitches of a cluster falling apart (161 balls loose), which no tier changes. Physics (Girandole, 8 threads): median step **2.61 ms** in the `Low` run and 2.22 in the Potato run, 27–31 % of every frame (the 5900X: 1.29, 15.5 %). Every tour's frame read `Ok`, and every HDR patch finite at `Low`.
+
 ## The phone: the vivo X300 Ultra through the desktop path (#1061)
 
 Adreno 840, 3168×1440, the display held at 60 Hz by the phone (the game's limit 62, so 60 in the table is the display's and not the tier's; at 120 Hz see below), `desktop` with `quality=` and `render=`, the median of a run's last twelve `[fps]` lines. **Every run starts on a cool phone** (thermal status 0, battery under 36 °C). A warm one throttles and lies: a pass run back to back read the meadow at `Low` native at 31 FPS where a cool start reads 48.6.

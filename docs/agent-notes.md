@@ -20,6 +20,18 @@ Pravidla:
 
 ---
 
+## 2026-11-30 — #1275 #1133 #1252 #988 nejslabší notebook (2700U) — notebook DESKTOP-867G3TT (Ryzen 7 2700U, Vega 10), Claude Code
+
+Hotovo: změřeno na release zipu v0.7.0, výsledky jsou v docs („The weakest notebook“ v `quality-measurements.md`, `benchmark.md`, `strict-drivers.md`). `Low` nedrží 60 FPS na žádném z 15 levelů (18,9–29,5 ms), Potato drží všechny (3,0–5,2 ms). Benchmark poslal autorovi dva výsledky (Low, Potato). Pod debug layerem 44 běhů: 0 chyb D3D11. Založeno #1275.
+
+⚠ Tenhle stroj **není** referenční APU. Tím je ThinkPad s 5700U; `Low` je tady 1,6–2,0× dražší.
+
+⚠ Scratch `Settings.json` bez `"format": "bs3d-settings", "version": 1` hra tiše zahodí a jede s výchozím nastavením (tutoriál zapnutý). První sweep šel kvůli tomu do koše.
+
+⚠ Na tomhle stroji není Python, jen stub ze Storu: `tier-matrix.py` ani `alt-paired.py` tu nejdou spustit.
+
+Otevřené: #1275 čeká na majitele.
+
 ## 2026-11-30 — #1274 délku levelu určují barevné skupiny — desktop (RDT-PC), Claude Code (bs3d-ee)
 
 Hotovo: počet střel na průchod sleduje počet jednobarevných skupin (`BallsMap.CountSameTypeGroups`), ne počet kuliček: na 140 levelech Spearman +0,90 se sondou a +0,81 s druhým hráčem, střely ≈ 3,7 + 0,62 × skupiny (kuličky +0,31). Příčina ověřena: šest tvarů přebarvených na cihly (24 variant) jde po vlastní přímce, 0,50 až 0,84 střely na skupinu. `LevelGen --play` má sloupec `grp`, `--playfile=` hraje soubory mimo sadu. Pravidlo: „A level's length is its groups“ v `docs/game-session/levels-and-campaign.md`; skripty v `Research/Level-Length`.
