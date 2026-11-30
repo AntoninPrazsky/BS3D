@@ -18,7 +18,7 @@ namespace BS3D.Tools.LevelGen
     {
         /// <summary>The flags <see cref="Main"/> reads, exactly and by prefix — the one list the refusal below checks.</summary>
         private static readonly string[] Flags = { "--sag", "--clear", "--arrival", "--cuts", "--drops", "--drops=levels", "--play" };
-        private static readonly string[] ValuedFlags = { "--sag=", "--sagfile=", "--clearfile=", "--arrivalfile=", "--wind=", "--softness=", "--play=", "--deals=" };
+        private static readonly string[] ValuedFlags = { "--sag=", "--sagfile=", "--clearfile=", "--arrivalfile=", "--wind=", "--softness=", "--play=", "--playfile=", "--deals=" };
 
         /// <summary>Where the prototypes (#604) are written, under the campaign's own directory. See <see cref="Main"/>.</summary>
         private const string PROTOTYPES_DIR = "Prototypes";
@@ -41,7 +41,7 @@ namespace BS3D.Tools.LevelGen
                 if (plain.Length > 1) Console.WriteLine($"More than one output directory: {string.Join(", ", plain)}.");
                 Console.WriteLine("Usage: LevelGen [<output dir>] [--sag[=<name,...>]] [--sagfile=<file,...>] [--clear]"
                     + " [--clearfile=<file,...>] [--arrival] [--arrivalfile=<file,...>] [--cuts] [--drops[=levels]]"
-                    + " [--play[=<name,...>]] [--deals=<n>] [--softness=<Hz>[:<damping>]]");
+                    + " [--play[=<name,...>]] [--playfile=<file,...>] [--deals=<n>] [--softness=<Hz>[:<damping>]]");
                 return 2;
             }
 
@@ -179,11 +179,19 @@ namespace BS3D.Tools.LevelGen
 
             //WHAT A LEVEL IS LIKE TO PLAY (#1264): the shipped set, or the levels named, played `--deals=` times each in the
             //real simulation by the sag probe's player, one line of figures a level. Read-only, like --cuts; see PlayProbe.
-            if (args.Any(a => a == "--play" || a.StartsWith("--play=", StringComparison.Ordinal)))
+            //`--playfile=` asks it of level files the set has never heard of (#1274), exactly as `--sagfile=` does: a variant
+            //of a level, or one built to try a length, measured without editing the campaign.
+            if (args.Any(a => a == "--play" || a.StartsWith("--play=", StringComparison.Ordinal)
+                    || a.StartsWith("--playfile=", StringComparison.Ordinal)))
             {
                 string[] playOnly = args
                     .Where(a => a.StartsWith("--play=", StringComparison.Ordinal))
                     .SelectMany(a => a["--play=".Length..].Split(',', StringSplitOptions.RemoveEmptyEntries))
+                    .ToArray();
+
+                string[] playFiles = args
+                    .Where(a => a.StartsWith("--playfile=", StringComparison.Ordinal))
+                    .SelectMany(a => a["--playfile=".Length..].Split(',', StringSplitOptions.RemoveEmptyEntries))
                     .ToArray();
 
                 int deals = PlayProbe.DEFAULT_DEALS;
@@ -193,6 +201,22 @@ namespace BS3D.Tools.LevelGen
                 {
                     Console.WriteLine($"'{dealsArg}' is not a count of deals: a whole number from 1.");
                     return 2;
+                }
+
+                if (playFiles.Length > 0)
+                {
+                    //The set is only asked for the pressures of a file that carries one of its names: a run from outside
+                    //the repository plays the files all the same, with no budget and the glass at rest
+                    string setDirectory = null;
+                    try
+                    {
+                        setDirectory = FindLevelsDirectory();
+                    }
+                    catch (DirectoryNotFoundException)
+                    {
+                    }
+
+                    return PlayProbe.RunFiles(setDirectory, playFiles, deals) ? 0 : 1;
                 }
 
                 try

@@ -386,6 +386,54 @@ namespace Prazsky.BS3D.GameStructure
         }
 
         /// <summary>
+        /// How many groups the map's matchable balls fall into: balls of one <see cref="BallType"/> joined through touching
+        /// cells, each group what <see cref="GetConnectedSameTypeCells"/> returns from any ball of it. A ball that cannot
+        /// be matched belongs to none and joins none through itself, by the same rule.
+        /// <para>
+        /// <b>This count is what a level's length is made of</b> (#1274): over the 140 shipped levels the shots a clear
+        /// takes follow it (about 4 + 0.6 a group, for the play probe's player and for a person alike) and hardly follow
+        /// the ball count at all. A group is one thing a player has to find a shot for; how many balls ride on it is
+        /// what falls, not what is aimed at.
+        /// </para>
+        /// </summary>
+        public int CountSameTypeGroups()
+        {
+            XZLevel size = new(StageSizeX, StageSizeZ, Levels);
+
+            var grouped = new bool[StageSizeX, StageSizeZ, Levels];
+            var toVisit = new Queue<XZLevel>();
+            int groups = 0;
+
+            for (int x = 0; x < StageSizeX; x++)
+                for (int z = 0; z < StageSizeZ; z++)
+                    for (int level = 0; level < Levels; level++)
+                    {
+                        StaticBall first = _balls[x, z, level];
+                        if (first == null || grouped[x, z, level] || !BallKinds.Matchable(first.Kind)) continue;
+
+                        groups++;
+                        grouped[x, z, level] = true;
+                        toVisit.Enqueue(new XZLevel(x, z, level));
+
+                        while (toVisit.Count > 0)
+                        {
+                            foreach (XZLevel neighbor in GetNeighboringCells(toVisit.Dequeue(), size))
+                            {
+                                if (grouped[neighbor.X, neighbor.Z, neighbor.Level]) continue;
+
+                                StaticBall ball = _balls[neighbor.X, neighbor.Z, neighbor.Level];
+                                if (ball == null || ball.Type != first.Type || !BallKinds.Matchable(ball.Kind)) continue;
+
+                                grouped[neighbor.X, neighbor.Z, neighbor.Level] = true;
+                                toVisit.Enqueue(neighbor);
+                            }
+                        }
+                    }
+
+            return groups;
+        }
+
+        /// <summary>
         /// How many cells can touch one cell: four on its own level, four on the level above and four below
         /// (<see cref="GetNeighboringCells"/>, and <see cref="CountOccupiedNeighbors"/> states the same figure).
         /// Named because the obvious guess is eight, and a span sized by that guess would throw on the landing
