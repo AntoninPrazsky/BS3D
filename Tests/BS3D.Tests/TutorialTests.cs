@@ -21,7 +21,7 @@ namespace BS3D.Tests
         private const string BUDGET = "Clear fast for a bigger bonus";
         private const string LINE_RULE = "Keep the cluster above the red line";
         private const string SEND_OFF = "Fire a ball into empty space when stuck";
-        private const string SWAP = "Swap the next two balls";
+        private const string PRISM = "Turn the next ball into a rainbow ball";
         private const string CUT = "Turn the next ball into a cutter";
 
         //The precise aim's card, and the combination's first step, which says the same (#930)
@@ -43,12 +43,12 @@ namespace BS3D.Tests
             new(key => save.Contains(key), key => save.Add(key), Tutorial.Mode.Normal);
 
         /// <summary>Begins the set's entry <paramref name="index"/> and returns every caption the level shows, in order.</summary>
-        private static List<string> Play(Tutorial tutorial, LevelSet set, int index, bool lightStreak = false, bool swapOffered = false,
+        private static List<string> Play(Tutorial tutorial, LevelSet set, int index, bool lightStreak = false, bool prismOffered = false,
             bool retry = false, bool cutOffered = false, int glassStepsAt = -1, bool holding = false,
             int stuckFrom = -1, bool everyShowing = false)
         {
             bool placed = Tutorial.TryPlace(set, index, out int chapter, out int levelInChapter, out int length);
-            tutorial.BeginLevel(placed ? chapter : -1, levelInChapter, length, ceilingStep: 6, swapOffered: swapOffered, retry: retry,
+            tutorial.BeginLevel(placed ? chapter : -1, levelInChapter, length, ceilingStep: 6, prismOffered: prismOffered, retry: retry,
                 cutOffered: cutOffered);
 
             List<string> shown = new();
@@ -89,7 +89,7 @@ namespace BS3D.Tests
 
         //Every lesson's key, as a save that has completed the whole tutorial holds them
         private static readonly string[] EVERY_LESSON =
-            { "aim", "fire", "match", "lean", "ceiling", "line", "traverse", "walk", "combine", "linerule", "throwaway", "streak", "budget", "swap",
+            { "aim", "fire", "match", "lean", "ceiling", "line", "traverse", "walk", "combine", "linerule", "throwaway", "streak", "budget", "prism",
               "cut" };
 
         /// <summary>A save that has been through every card, and a count of what the tutorial writes to it.</summary>
@@ -378,30 +378,54 @@ namespace BS3D.Tests
         }
 
         /// <summary>
-        /// One tool a chapter, each taught where its chip first stands (#705): the Swap's card on a level that grants one,
-        /// past the ladder's two chapters as on them (the shipped third chapter's first level is past them); the Cut's
-        /// likewise; none where nothing is granted, so the
-        /// Gallery - which grants nothing now - teaches none; and a save that holds the old "swap" key sees no second card.
+        /// Each tool is taught where its chip first stands (#705, #1273): the Prism's card on a level that grants one,
+        /// past the ladder's two chapters (the Tower's first level, the shipped fourth chapter's, is past them); the Cut's
+        /// likewise, behind the Prism's when one level grants both; none where nothing is granted, so the
+        /// chapters before the Tower teach none; and a save that holds the "prism" key sees no second card. A save taught
+        /// the tool that stood on E before the Prism (its key was "swap") is still taught the Prism.
         /// </summary>
         [Fact]
         public void EachToolIsTaughtWhereItsChipFirstStandsAndNowhereElse()
         {
             LevelSet set = ShippedSet();
 
-            Assert.False(Tutorial.TryPlace(set, 20, out _, out _, out _));
-            Assert.Contains(SWAP, Play(Fresh(new HashSet<string>()), set, 20, swapOffered: true));
-            Assert.DoesNotContain(SWAP, Play(Fresh(new HashSet<string>()), set, 20, swapOffered: false));
-            Assert.DoesNotContain(SWAP, Play(Fresh(new HashSet<string> { "swap" }), set, 20, swapOffered: true));
+            Assert.False(Tutorial.TryPlace(set, 30, out _, out _, out _));
+            Assert.Contains(PRISM, Play(Fresh(new HashSet<string>()), set, 30, prismOffered: true));
+            Assert.DoesNotContain(PRISM, Play(Fresh(new HashSet<string>()), set, 30, prismOffered: false));
+            Assert.DoesNotContain(PRISM, Play(Fresh(new HashSet<string> { "prism" }), set, 30, prismOffered: true));
+            Assert.Contains(PRISM, Play(Fresh(new HashSet<string> { "swap" }), set, 30, prismOffered: true));
 
-            //The Gallery grants nothing since #705, and so teaches no tool
-            for (int index = 10; index < 20; index++)
+            //The Gallery and the Coil grant nothing, and so teach no tool
+            for (int index = 10; index < 30; index++)
             {
-                Assert.Equal(0, set.SwapChargesAt(index));
-                Assert.DoesNotContain(SWAP, Play(Fresh(new HashSet<string>()), set, index, swapOffered: set.SwapChargesAt(index) > 0));
+                Assert.Equal(0, set.PrismChargesAt(index));
+                Assert.Equal(0, set.CutChargesAt(index));
+                Assert.DoesNotContain(PRISM, Play(Fresh(new HashSet<string>()), set, index, prismOffered: set.PrismChargesAt(index) > 0));
             }
 
             Assert.Contains(CUT, Play(Fresh(new HashSet<string>()), set, 40, cutOffered: true));
             Assert.DoesNotContain(CUT, Play(Fresh(new HashSet<string>()), set, 40, cutOffered: false));
+
+            //The Tower's first level grants both: the Prism's card, then the Cut's
+            Assert.True(set.PrismChargesAt(30) > 0 && set.CutChargesAt(30) > 0);
+            List<string> both = Play(Fresh(new HashSet<string>()), set, 30, prismOffered: true, cutOffered: true);
+            Assert.True(both.IndexOf(PRISM) >= 0 && both.IndexOf(CUT) > both.IndexOf(PRISM),
+                $"the Tower's first level showed: {string.Join(" | ", both)}");
+        }
+
+        /// <summary>The Prism's card says its price in the campaign's own figure (<see cref="LevelSet.PRISM_CHARGES"/>).</summary>
+        [Fact]
+        public void ThePrismsCardNamesTheCampaignsPrice()
+        {
+            Assert.Equal(3, LevelSet.PRISM_CHARGES);
+
+            Tutorial tutorial = Fresh(new HashSet<string>());
+            tutorial.BeginLevel(-1, 0, 10, ceilingStep: 6, prismOffered: true);
+            for (int frame = 0; frame < 60 && tutorial.Caption != PRISM; frame++)
+                tutorial.Update(0.1f, enabled: true, takeoverEngaged: false, levelDecided: false);
+
+            Assert.Equal(PRISM, tutorial.Caption);
+            Assert.Equal("Three prisms a level", tutorial.Detail);
         }
 
         /// <summary>
@@ -417,9 +441,9 @@ namespace BS3D.Tests
             //Shown, never pressed, timed out: recorded, and the next level offers it no more
             HashSet<string> save = new();
             Tutorial tutorial = Fresh(save);
-            Assert.Contains(SWAP, Play(tutorial, set, 20, swapOffered: true));
-            Assert.Contains("swap", save);
-            Assert.DoesNotContain(SWAP, Play(tutorial, set, 21, swapOffered: true));
+            Assert.Contains(PRISM, Play(tutorial, set, 30, prismOffered: true));
+            Assert.Contains("prism", save);
+            Assert.DoesNotContain(PRISM, Play(tutorial, set, 31, prismOffered: true));
 
             //Pressed during the first-card delay, before its card is up: taught, and no card is shown at all
             HashSet<string> early = new();
@@ -440,7 +464,7 @@ namespace BS3D.Tests
             Assert.DoesNotContain("aim", ladder);
         }
 
-        /// <summary>A press of the Cut's key completes its card and records it (#705), as the Swap's does.</summary>
+        /// <summary>A press of the Cut's key completes its card and records it (#705), as the Prism's does.</summary>
         [Fact]
         public void APressOfTheCutCompletesItsCard()
         {
@@ -461,35 +485,35 @@ namespace BS3D.Tests
         }
 
         [Fact]
-        public void APressOfTheSwapCompletesItsCardAndRecordsItAsTaught()
+        public void APressOfThePrismCompletesItsCardAndRecordsItAsTaught()
         {
             LevelSet set = ShippedSet();
             HashSet<string> save = new() { "aim", "fire", "match", "lean", "ceiling", "line", "traverse", "walk", "combine", "linerule", "throwaway", "streak", "budget" };
             Tutorial tutorial = Fresh(save);
 
-            //The Coil's first level, the first that grants a Swap since #705 - past the ladder's chapters
-            bool placed = Tutorial.TryPlace(set, 20, out int chapter, out int levelInChapter, out int length);
+            //The Tower's first level, the first that grants a Prism (#1273) - past the ladder's chapters
+            bool placed = Tutorial.TryPlace(set, 30, out int chapter, out int levelInChapter, out int length);
             Assert.False(placed);
-            tutorial.BeginLevel(-1, levelInChapter, length, ceilingStep: 6, swapOffered: true);
+            tutorial.BeginLevel(-1, levelInChapter, length, ceilingStep: 6, prismOffered: true);
 
             //Up, and waiting for the action: an action card stands until it is done or times out
-            for (int frame = 0; frame < 60 && tutorial.Caption != SWAP; frame++)
+            for (int frame = 0; frame < 60 && tutorial.Caption != PRISM; frame++)
                 tutorial.Update(0.1f, enabled: true, takeoverEngaged: false, levelDecided: false);
-            Assert.Equal(SWAP, tutorial.Caption);
-            Assert.DoesNotContain("swap", save);
+            Assert.Equal(PRISM, tutorial.Caption);
+            Assert.DoesNotContain("prism", save);
 
             //The press: the card praises, and once it has left the lesson is in the save
-            tutorial.Report(Tutorial.Lesson.Swap);
+            tutorial.Report(Tutorial.Lesson.Prism);
             tutorial.Update(0.1f, enabled: true, takeoverEngaged: false, levelDecided: false);
             Assert.True(tutorial.Praising);
-            Assert.Equal("Swapped!", tutorial.Praise);
+            Assert.Equal("Rainbow!", tutorial.Praise);
 
             for (int frame = 0; frame < 200; frame++)
                 tutorial.Update(0.1f, enabled: true, takeoverEngaged: false, levelDecided: false);
-            Assert.Contains("swap", save);
+            Assert.Contains("prism", save);
 
-            //A taught swap is not offered again on the next level
-            Assert.DoesNotContain(SWAP, Play(tutorial, set, 21, swapOffered: true));
+            //A taught Prism is not offered again on the next level
+            Assert.DoesNotContain(PRISM, Play(tutorial, set, 31, prismOffered: true));
         }
 
         [Fact]
@@ -684,7 +708,7 @@ namespace BS3D.Tests
             LevelSet set = ShippedSet();
             Tutorial tutorial = Fresh(new HashSet<string>());
             Assert.True(Tutorial.TryPlace(set, 0, out int chapter, out int level, out int length));
-            tutorial.BeginLevel(chapter, level, length, ceilingStep: 6, swapOffered: false);
+            tutorial.BeginLevel(chapter, level, length, ceilingStep: 6, prismOffered: false);
 
             const float frame = 1f / 60f;
             for (int i = 0; i < 600 && tutorial.Presence <= 0f; i++)

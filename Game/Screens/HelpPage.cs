@@ -777,7 +777,7 @@ namespace BS3D.Screens
 
         //The tab's own lines: what stands before the cluster's kinds, and the aside under them all
         private const string BALLS_LEAD = "Most balls are ordinary. These are not — the first few you will meet as the campaign goes on.";
-        private const string POWERUPS_ASIDE = "And the power-ups — the Swap and the Cut — are on the Controls tab.";
+        private const string POWERUPS_ASIDE = "And the power-ups — the Prism and the Cut — are on the Controls tab.";
 
         //THE ODD BALLS AS CARDS on the phone layout (#1183): a card a kind, its live ball over its name, in rows of
         //WideMenuLayout.ODD_BALL_COLUMNS - the cluster's kinds first, then a row of their own for the two the cannon holds and
@@ -1117,7 +1117,7 @@ namespace BS3D.Screens
             (MOUSE_RIGHT, PromptGlyph.PAD_LT, PRECISE_AIM, "Hold it to look down the barrel."),
             (KEY_A + KEY_D, PromptGlyph.PAD_LEFT_STICK_SIDEWAYS, "Walk", "Move the gun round the field."),
             (KEY_W + KEY_S, PromptGlyph.PAD_LEFT_STICK_UP_DOWN, "Step", "In and out: closer means a steeper shot."),
-            (KEY_E, PromptGlyph.PAD_X, "Swap", "The next two balls change places."),
+            (KEY_E, PromptGlyph.PAD_X, "Prism", "Your next ball becomes a rainbow ball."),
             (KEY_R, PromptGlyph.PAD_RB, "Cut", "Your next ball destroys the whole storey it hits."),
             (PromptGlyph.KEY_ESCAPE, PromptGlyph.PAD_MENU, "Pause", $"{BS3DGame.NOTE_ENTRY} is there too."),
         };
@@ -1152,7 +1152,7 @@ namespace BS3D.Screens
 
             //Under the table, one line each: when the power-ups arrive and their price, said once for both, and the
             //keys that are not play. The tab fits its frame with both (#997), as it did not with the price on every line
-            column.Widgets.Add(Paragraph("Power-ups", $"Swap from chapter\u00A0{LevelSet.SWAP_FROM_BLOCK}, as often as you like. Cut from chapter\u00A0{LevelSet.CUT_FROM_BLOCK}, once a level."));
+            column.Widgets.Add(Paragraph("Power-ups", $"Prism from chapter\u00A0{LevelSet.PRISM_FROM_BLOCK}, {LevelSet.PRISM_CHARGES} a level. Cut from chapter\u00A0{LevelSet.CUT_FROM_BLOCK}, once a level."));
             //Not on a phone (#1052), which has no such keys and no window, nor in the phone layout the desktop emulates one in
             //(#1151, inches=), so the emulation shows the phone's tab
             if (!BS3DGame.OnPhone && !_phone)

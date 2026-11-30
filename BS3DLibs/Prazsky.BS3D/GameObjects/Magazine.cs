@@ -51,9 +51,9 @@ namespace Prazsky.BS3D
     /// <b>What a slot carries is one value, <see cref="MagazineSlot"/>, since #582</b>: its colour, its kind (a
     /// wildcard, #330), the colour it is dissolving out of and how far through that dissolve it is. Until then
     /// the colour lived here and the other three in three parallel arrays on <c>GameplayScreen</c>, kept in step
-    /// by three callbacks this type fired on every shift, deal and swap — and the #392 swap is the record of those
-    /// coming apart once, when a swap wired as two one-way copies left both slots holding the same state. A shift
-    /// or a swap now moves one struct, so there is nothing left to keep in step; the kind is dealt through a
+    /// by three callbacks this type fired on every shift and deal — and #392 is the record of those
+    /// coming apart once, when an exchange wired as two one-way copies left both slots holding the same state. A shift
+    /// now moves one struct, so there is nothing left to keep in step; the kind is dealt through a
     /// second injected policy beside the colour, and the dissolve's clock runs in <see cref="Step"/>.
     /// </para>
     /// <para>
@@ -99,13 +99,6 @@ namespace Prazsky.BS3D
         /// only caller of <see cref="Recolour"/>; it moved here with the countdown it paces (#582).
         /// </summary>
         public const float TRANSMUTE_SECONDS = 0.75f;
-
-        /// <summary>
-        /// How long a swap's dissolve takes (#705): the two rounds of a swap trade colours through the same dithered
-        /// cross-fade as a re-coloured round, in under half the time - a swap is pressed to fire straight after it, and a
-        /// three-quarter-second dissolve would still be running as the round left the muzzle.
-        /// </summary>
-        public const float SWAP_FADE_SECONDS = 0.35f;
 
         private readonly MagazineSlot[] _slots = new MagazineSlot[SIZE];
 
@@ -188,7 +181,7 @@ namespace Prazsky.BS3D
         /// of. And the countdown runs <b>1 → 0</b>, so the dissolve's progress is its <i>complement</i>
         /// (<see cref="MagazineSlot.TransmuteProgress"/>) — a caller feeding the countdown straight into
         /// <c>ModelInstance.Dissolve</c> runs the effect backwards, the new colour arriving complete on the frame
-        /// of the swap with the old one never seen at all. That is exactly what the first build did and only a
+        /// of the re-colour with the old one never seen at all. That is exactly what the first build did and only a
         /// zoomed screenshot caught it.
         /// </para>
         /// </summary>
@@ -231,68 +224,18 @@ namespace Prazsky.BS3D
 
         /// <summary>
         /// Changes what the round in one slot IS, leaving its colour, its place in the queue and any dissolve it is part
-        /// way through alone — the Cut power-up's operation (#213, <c>PowerupKind.Cut</c>), which turns the muzzle round into
-        /// a <see cref="BallKind.Cutter"/>. The colour is kept so that the census, the transmute and a swap that carries the
-        /// round to another slot all go on treating the slot as the valid, coloured slot it is; a cutter's own look ignores it.
+        /// way through alone — a power-up's operation: the Cut (#213, <c>PowerupKind.Cut</c>) turns the muzzle round into
+        /// a <see cref="BallKind.Cutter"/> and the Prism (#1273, <c>PowerupKind.Prism</c>) into a
+        /// <see cref="BallKind.Wildcard"/>. The colour is kept so that the census and the transmute go on treating the
+        /// slot as the valid, coloured slot it is; a cutter's and a wildcard's own looks ignore it.
         /// </summary>
         /// <param name="slot">The slot, 0 at the muzzle.</param>
         /// <param name="kind">What it is now.</param>
         public void SetKind(int slot, BallKind kind)
         {
             MagazineSlot current = _slots[slot];
-            _slots[slot] = new MagazineSlot(current.Type, kind, current.FadingFrom, current.Transmute, current.TransmuteSeconds);
+            _slots[slot] = new MagazineSlot(current.Type, kind, current.FadingFrom, current.Transmute);
         }
-
-        /// <summary>
-        /// Exchanges two loaded slots' colours in place — a power-up's own operation (#392, <c>PowerupKind.Swap</c>
-        /// being its first), and the one thing <see cref="Advance"/> and <see cref="Recolour"/> do not offer:
-        /// neither reorders the queue. The "never empty" invariant is untouched, because a swap only ever
-        /// exchanges two already-valid slots, and the slide is left alone — nothing here glides, both balls are
-        /// already exactly where they sit in the bore.
-        /// <para>
-        /// The two slots are exchanged <b>whole</b> — the dissolve each is part way through and its kind travel
-        /// with its colour. That is the #392 fault made unrepresentable: while those lived in the Game's parallel
-        /// arrays, a swap wired as two one-way copies left both slots holding the same state rather than
-        /// exchanged. A no-op on <c>a == b</c>: nothing has actually moved.
-        /// </para>
-        /// <para>
-        /// <b>With <paramref name="crossFade"/></b> (#705, the Swap the player presses) the two are seen to trade: each slot
-        /// holds the other's round at once, exactly as above, and dissolves into it from the colour it was showing over
-        /// <see cref="SWAP_FADE_SECONDS"/> - the re-colour's dithered cross-fade, so the balls in the bore visibly swap
-        /// rather than simply being the other colour on the next frame. From the colour on screen, as
-        /// <see cref="Recolour"/> starts: a slot caught mid-dissolve fades from what it was fading out of. Only between two
-        /// plain rounds: a wildcard or a cutter is drawn by its kind and has no colour to dissolve, so a swap with one is
-        /// the whole exchange alone, as it always was; two of one colour have nothing to fade.
-        /// </para>
-        /// </summary>
-        /// <param name="a">One slot, 0 at the muzzle.</param>
-        /// <param name="b">The other.</param>
-        /// <param name="crossFade">Whether the two are seen to trade colours (the Swap's own press).</param>
-        public void SwapSlots(int a, int b, bool crossFade = false)
-        {
-            if (a == b) return;
-
-            MagazineSlot first = _slots[a], second = _slots[b];
-
-            if (crossFade && first.Kind == BallKind.Normal && second.Kind == BallKind.Normal)
-            {
-                _slots[a] = Arriving(second, Showing(first));
-                _slots[b] = Arriving(first, Showing(second));
-                return;
-            }
-
-            (_slots[a], _slots[b]) = (second, first);
-        }
-
-        //The colour a slot is showing: its own once settled, and while it dissolves the one it is fading out of - the
-        //choice Recolour makes, for its reason
-        private static BallType Showing(MagazineSlot slot) => slot.Transmute <= 0f ? slot.Type : slot.FadingFrom;
-
-        //A round arriving in a slot that was showing another colour: the round whole, dissolving in from that colour
-        private static MagazineSlot Arriving(MagazineSlot round, BallType from) =>
-            from == round.Type
-                ? new MagazineSlot(round.Type, round.Kind, round.Type, 0f)
-                : new MagazineSlot(round.Type, round.Kind, from, 1f, SWAP_FADE_SECONDS);
 
         //Loads one slot from the injected policies. The one place a slot's colour is written by anything but the
         //transmute, so it is the one place the invariant can be enforced: a policy that answered the unused zero
@@ -335,7 +278,7 @@ namespace Prazsky.BS3D
                 if (s.Transmute <= 0f) continue;
 
                 _slots[slot] = new MagazineSlot(s.Type, s.Kind, s.FadingFrom,
-                    MathF.Max(0f, s.Transmute - elapsedSeconds / s.TransmuteSeconds), s.TransmuteSeconds);
+                    MathF.Max(0f, s.Transmute - elapsedSeconds / TRANSMUTE_SECONDS));
             }
 
             if (Slide <= 0f) return;
@@ -379,37 +322,22 @@ namespace Prazsky.BS3D
     /// <summary>
     /// One loaded round, as <see cref="Magazine"/> holds it (#582): what colour it is, what kind, and the
     /// cross-fade it may be part way through. A readonly value, so the magazine moves a slot by assigning one
-    /// and a caller can only read it — sixteen bytes, and no allocation anywhere in its life.
+    /// and a caller can only read it — a few bytes, and no allocation anywhere in its life.
     /// </summary>
     public readonly struct MagazineSlot
     {
         /// <summary>Builds one slot's state. <see cref="Magazine"/> is the only writer.</summary>
         /// <param name="type">The colour it fires as (a wildcard's is dealt and never seen, #330).</param>
-        /// <param name="kind">What it is — <see cref="BallKind.Normal"/>, a <see cref="BallKind.Wildcard"/> dealt by the level, or a <see cref="BallKind.Cutter"/> the player turned it into (#213).</param>
+        /// <param name="kind">What it is — <see cref="BallKind.Normal"/>, a <see cref="BallKind.Wildcard"/> dealt by the level or made by the Prism (#1273), or a <see cref="BallKind.Cutter"/> the player turned it into (#213).</param>
         /// <param name="fadingFrom">The colour it is dissolving out of; its own colour when settled.</param>
         /// <param name="transmute">The dissolve's countdown, 1 just re-coloured to 0 settled.</param>
-        /// <param name="transmuteSeconds">How long the dissolve takes: <see cref="Magazine.TRANSMUTE_SECONDS"/>, or a swap's
-        /// shorter <see cref="Magazine.SWAP_FADE_SECONDS"/> (#705).</param>
-        public MagazineSlot(BallType type, BallKind kind, BallType fadingFrom, float transmute,
-            float transmuteSeconds = Magazine.TRANSMUTE_SECONDS)
+        public MagazineSlot(BallType type, BallKind kind, BallType fadingFrom, float transmute)
         {
             Type = type;
             Kind = kind;
             FadingFrom = fadingFrom;
             Transmute = transmute;
-            TransmuteSeconds = transmuteSeconds;
         }
-
-        /// <summary>How long this slot's dissolve takes from start to settled, in seconds (#705).</summary>
-        public float TransmuteSeconds { get; }
-
-        /// <summary>
-        /// Whether the dissolve this slot is part way through is a <b>swap's</b> (#871), not a re-colour's: the Game draws a
-        /// swap as the two rounds sliding through each other (<c>SwapMotion</c>) and keeps the dither for the re-colour and for the
-        /// 2D strip's discs, which that picture cannot reach. Read off the length, which only <see cref="Magazine.SwapSlots"/>
-        /// sets to <see cref="Magazine.SWAP_FADE_SECONDS"/>.
-        /// </summary>
-        public bool IsSwapFade => Transmute > 0f && TransmuteSeconds == Magazine.SWAP_FADE_SECONDS;
 
         /// <summary>The colour loaded in this slot, and the one that fires — never the one it is fading out of.</summary>
         public BallType Type { get; }
@@ -423,7 +351,7 @@ namespace Prazsky.BS3D
 
         /// <summary>
         /// How far the dissolve still has to go: <b>1</b> on the frame of the re-colour, running down to <b>0</b>
-        /// (settled, nothing to draw twice) over <see cref="TransmuteSeconds"/>. A <i>countdown</i> —
+        /// (settled, nothing to draw twice) over <see cref="Magazine.TRANSMUTE_SECONDS"/>. A <i>countdown</i> —
         /// see <see cref="TransmuteProgress"/> for the value the dissolve itself takes.
         /// </summary>
         public float Transmute { get; }
@@ -450,7 +378,7 @@ namespace Prazsky.BS3D
         /// with Y pointing up the screen as the player looks along the bore, so an emblem stands the way it was drawn.
         /// <para>
         /// A constant, composed with the barrel's own basis and nothing else: it reads no camera, no aim speed, no clock and
-        /// no colour, so a round never turns as the camera moves, as it slides from slot to slot, or when a swap or a
+        /// no colour, so a round never turns as the camera moves, as it slides from slot to slot, or when a
         /// re-colour changes what it is (the owner's rule: "the rotation of the balls loaded in the cannon must never change
         /// tied to the camera"). The Cutter is the exception and takes the barrel's frame unturned (<see cref="SlotWorld"/>'s
         /// <c>barrelFrame</c>): its saw's bearing in the bore is #767's verdict.

@@ -773,14 +773,10 @@ namespace BS3D.Screens
         private readonly CutStaging _cutStaging = new();
 
         /// <summary>
-        /// The picture of a Swap (#871): the two rounds at the muzzle sliding through each other along the bore, smeared and
-        /// cross-faded. The magazine has made the exchange already when this starts, so it is only what the player sees; a
-        /// shot cancels it. See <see cref="SwapMotion"/>. A mutable struct, so never <c>readonly</c>.
+        /// The Prism's beats on the wall clock (#1273): the press's charge and the flight's pinch of a rainbow ball. See
+        /// <see cref="PrismStaging"/>; the impact's burst of rainbow plasma is <see cref="_blasts"/>' third style.
         /// </summary>
-        private SwapMotion _swapMotion;
-
-        //Testing only (swapshot=, #871): how far down the schedule the swap's frames have got
-        private int _swapShotNext;
+        private readonly PrismStaging _prismStaging = new();
 
         /// <summary>
         /// How hard a cut heaves the camera as it severs a storey (#767), as a <c>CameraShake.Rumble</c> strength: a cut that
@@ -790,8 +786,16 @@ namespace BS3D.Screens
         private const float CUT_RUMBLE = 0.32f;
         private const float CUT_RUMBLE_GROWTH = 0.2f;
 
-        /// <summary>How much the collar and the special round's rays flare at the top of the Cut's charge (#767), as a
-        /// multiple of their light, and how much further the rays reach.</summary>
+        /// <summary>
+        /// How hard a rainbow ball's burst heaves the camera as it lands (#1273), as a <c>CameraShake.Rumble</c> strength: a
+        /// landing that completed nothing at the first figure, the biggest at the sum - well under a cut's, since the ball
+        /// lands where a blade goes through.
+        /// </summary>
+        private const float PRISM_RUMBLE = 0.14f;
+        private const float PRISM_RUMBLE_GROWTH = 0.16f;
+
+        /// <summary>How much the collar and the special round's rays flare at the top of a power-up round's charge (#767,
+        /// #1273: the Cut's and the Prism's alike), as a multiple of their light, and how much further the rays reach.</summary>
         private const float CUT_CHARGE_COLLAR_FLARE = 1.2f;
         private const float CUT_CHARGE_RAYS_FLARE = 1.5f;
         private const float CUT_CHARGE_RAYS_REACH = 0.4f;
@@ -1599,7 +1603,7 @@ namespace BS3D.Screens
                     return;
                 }
 
-                //A capture run's scripted hands (#946): fire=, aim=, sweep=, rmb=, swap= and cut= on the capture's clock, as
+                //A capture run's scripted hands (#946): fire=, aim=, sweep=, rmb=, prism= and cut= on the capture's clock, as
                 //the focused frame's aim update runs them, and held off by a takeover as that is
                 if (Game.Capturing && !CameraTakeoverEngaged) StepScriptedHands();
             }
@@ -1653,6 +1657,19 @@ namespace BS3D.Screens
             }
 
             if (_cutStaging.ToppedOut)
+                Game.Rumble.KickTriggers(CutRumble.CHARGED_TRIGGER, CutRumble.CHARGED_TRIGGER, CutRumble.CHARGED_TRIGGER_SECONDS);
+
+            //And the Prism's (#1273), the same beats in the hand: the rising hold under the charge and the click at its top
+            _prismStaging.StepWall(elapsed);
+
+            (float prismLeft, float prismRight, float prismLeftTrigger, float prismRightTrigger) = _prismStaging.PadHold;
+            if (prismLeft > 0f || prismLeftTrigger > 0f)
+            {
+                Game.Rumble.Hold(prismLeft, prismRight);
+                Game.Rumble.HoldTriggers(prismLeftTrigger, prismRightTrigger);
+            }
+
+            if (_prismStaging.ToppedOut)
                 Game.Rumble.KickTriggers(CutRumble.CHARGED_TRIGGER, CutRumble.CHARGED_TRIGGER, CutRumble.CHARGED_TRIGGER_SECONDS);
 
             StepDozing(elapsed);
@@ -1783,15 +1800,15 @@ namespace BS3D.Screens
             //inside the simulation.
             _lineSparks.Update(elapsed);
 
-            //The Swap's hint (#845) is asked here, once a frame, and costs a field walk only when the field or a round's
-            //colour has changed since it was last asked (RoundCanScore)
+            //The Prism's hint (#845, #1273) is asked here, once a frame, and costs a field walk only when the field or a
+            //round's colour has changed since it was last asked (ColourCanScore)
             //and the play clock, which the time bonus under the score is read off (#1045): frozen at the clear through a won
             //level's cleared beat, so the readout fades with the other playing readouts and the streak keeps its place under it,
             //and none once a level is lost (TimeBonusReadout.Clock)
             //The readout says the clock is paused (#1197) under the drop camera on a level still being played: not under a
             //chapter intro's held release (the clock has not started), nor once the level is decided, where the readout stands
             //at the clear's figure and fades, or is gone (the spare volley, the line loss, the clearing shot's own drop)
-            _hud.Update(elapsed, _run.Score, SwapIsTheCure(), TimeBonusReadout.Clock(_phase, _run.Seconds, _run.EndSeconds),
+            _hud.Update(elapsed, _run.Score, PrismIsTheCure(), TimeBonusReadout.Clock(_phase, _run.Seconds, _run.EndSeconds),
                 clockHeld: _cinematic.Engaged && !_releasePending && !LevelDecided);
             //The skip hint over whichever takeover a click can skip (#699): the drop or the chapter's tour. Not over the drop
             //of the shot that cleared the level (the owner, 2026-10-04): the player has finished and there is nothing left
@@ -1937,13 +1954,13 @@ namespace BS3D.Screens
 
         /// <summary>
         /// The gun's own frame: the carriage's orbit and walk (<see cref="Cannon.Update"/>), the loaded queue
-        /// gliding into the slot the fired ball left, the Swap's two rounds sliding through each other (#871), every
-        /// wildcard turning over together (#330) and the recoil stroke sliding home. <b>Wall clock</b>, all five,
+        /// gliding into the slot the fired ball left, every
+        /// wildcard turning over together (#330) and the recoil stroke sliding home. <b>Wall clock</b>, all four,
         /// never the simulation's step: this is the gun answering the shot, not the world.
         /// <para>
         /// One copy for both frames that run it — <see cref="Update"/> and <see cref="UpdateUnderResult"/> — which
         /// each carried their own until #582, in two different orders. That never mattered and still does not:
-        /// the five touch disjoint state (the carriage's pose and aim, the magazine's slots, the Swap's motion, the
+        /// the four touch disjoint state (the carriage's pose and aim, the magazine's slots, the
         /// wildcard clock with the shots' colours, the recoil phase) and none reads another's, so the result page's
         /// frame kept its behaviour when it took this order. A piece of the gun added to one frame and not the other
         /// is what this method exists to make impossible.
@@ -1956,10 +1973,6 @@ namespace BS3D.Screens
             //The queue glides forward into the slot the fired ball left rather than snapping, and the same call
             //runs a re-coloured ball's dissolve out of its old colour (#582 moved that countdown into the magazine)
             _magazine.Step(elapsed);
-
-            //And the Swap's two rounds sliding through each other, on the clock the dissolve beside it runs on, so a pause holds
-            //both and neither depends on the frame rate (#871)
-            StepSwapMotion(elapsed);
 
             //A wildcard cycling in the bore is the gun saying what is loaded, so it turns over on the same clock
             StepWildcards(elapsed);
@@ -2197,9 +2210,8 @@ namespace BS3D.Screens
             //Everything collected above, as one instanced draw per ball type and LOD level — and the frame's
             //collection is closed by it. The heartbeat runs on the WALL clock: the balls go on breathing while
             //a pause has the session frozen, because it is what they are and not something they are doing.
-            //A loaded cutter's charge (#767) rides along: its saw's spin-up and its light's surge - the round's own, wherever
-            //a Swap has put it in the magazine - put back after the draw so nothing else drawing through the shared set
-            //inherits them.
+            //A loaded cutter's charge (#767) rides along: its saw's spin-up and its light's surge, put back after the draw
+            //so nothing else drawing through the shared set inherits them.
             Game.Balls.CutterGlow = _cutStaging.Glow;
             Game.Balls.CutterSpinOffset = _cutStaging.SpinOffset;
             Game.Balls.Draw(WallClock);
@@ -2224,8 +2236,6 @@ namespace BS3D.Screens
             //Over the opaque scene (which the depth buffer now holds, so the cluster and the gun occlude
             //them) and additive, so they glow through the glare. It puts back exactly the states it found,
             //so the frame's translucent baseline still stands for the glass below.
-            //The Swap's streaks behind its two rounds, into the smears' own draw (#871)
-            AddSwapStreaks();
             _smears.Draw(Camera);
 
             //In the smears' own slot and states, for the same reasons: additive over the opaque scene, so the
@@ -2357,10 +2367,6 @@ namespace BS3D.Screens
             //not this frame's: RoundShutterWorld would otherwise carry a stale barrel-back matrix into these rounds.
             _motionThisFrame = false;
 
-            //Nor is a Swap's picture stepped while this screen is off the stack, so one caught mid-slide would hang half
-            //dissolved behind the menu: the rounds are where the magazine says (#871)
-            _swapMotion.Cancel();
-
             //A wildcard in the bore is crossing between the session's two colours, and the set is the whole
             //program's — the same statement the session makes before it collects its own frame
             Game.Balls.SetWildcardCrossing(_wildcard.From, _wildcard.To, _wildcard.Progress, _wildcard.Returning);
@@ -2410,7 +2416,7 @@ namespace BS3D.Screens
                 _magazineQueue[i] = LoadedColour(i);
                 _magazineKinds[i] = slot.Kind;
 
-                //A plain round mid-dissolve - a swap's or a re-colour's - fades its disc too (#705); everything else is settled
+                //A plain round mid-dissolve (a re-colour's) fades its disc too (#705); everything else is settled
                 bool fading = slot.Kind == BallKind.Normal && slot.Transmute > 0f;
                 _magazineFrom[i] = fading ? slot.FadingFrom : _magazineQueue[i];
                 _magazineFade[i] = fading ? slot.TransmuteProgress : 1f;
@@ -2419,9 +2425,9 @@ namespace BS3D.Screens
             _hud.Draw(_run.Score, Camera, in profile,
                 new ReadOnlySpan<PlayHud.BallMarker>(_profileBalls, 0, ballCount),
                 _magazineQueue, _tutorial, parts, _dozing.Letters,
-                swapCharges: _run.SwapOffered ? _run.PowerupCharges[(int)PowerupKind.Swap] : -1,
+                prismCharges: _run.PrismOffered ? _run.PowerupCharges[(int)PowerupKind.Prism] : -1,
                 cutCharges: _run.CutOffered ? _run.PowerupCharges[(int)PowerupKind.Cut] : -1,
-                cutBlocked: !CutRoundFits, kinds: _magazineKinds, queueFrom: _magazineFrom,
+                roundBlocked: !PlainRoundLoaded, kinds: _magazineKinds, queueFrom: _magazineFrom,
                 queueFade: _magazineFade);
 
             if ((parts & HudParts.Play) == 0 && !awardsOnly) return;

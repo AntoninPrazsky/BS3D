@@ -199,6 +199,14 @@ namespace BS3D.Screens
         public const float CUT_WAIT = BS3D.Effects.CutBeats.SLASH_SECONDS * 0.5f;
 
         /// <summary>
+        /// How long a rainbow ball's award waits before it is born on the cell it landed in (#1273), in seconds: half the
+        /// plasma's life (<see cref="BS3D.Effects.PrismBeats.PLASMA_SECONDS"/>), for the cut's reason. Born at once, the number
+        /// stood zoomed to its largest exactly over the burst (photographed, Column). Held by the same countdown as a cut's,
+        /// and born at once where a cut's is.
+        /// </summary>
+        public const float PRISM_WAIT = BS3D.Effects.PrismBeats.PLASMA_SECONDS * 0.5f;
+
+        /// <summary>
         /// What is left of a cut's award's wait (#767) when a level-clearing cut is the shot: none, unless a drop cinematic has
         /// the lens. The cleared beat is <see cref="LevelPhases.ClearedBeatSeconds"/> and the award still needs its read and its
         /// flight (<see cref="Lifetime"/>) after the wait; a number born that late is cut mid-read by the result page and never

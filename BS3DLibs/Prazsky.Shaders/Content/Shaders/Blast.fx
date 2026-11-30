@@ -21,7 +21,17 @@
 //                    blade line through the cluster, a grinder's fan of sparks, a cooling line breaking into amber fragments)
 //  2  the SPARKS   - a grinder's spray: thrown off the cut, along the line and towards the gun, flat and fast, white-hot
 //  3  and as many  cooling to amber, living about a second; part 3 is the blade's extra half, which a bomb collapses
-//No ring and no disc in either style: nothing here is a perfect circle (#389, #640).
+//
+//A PRISM (#1273): the slot's third style, a rainbow ball's impact (BlastShape.z is 2) - a burst of rainbow plasma, the
+//owner's ruling: "an effect like the Cut's, but a rainbow one, plasma at the impact". Its parts:
+//  0  the FLASH    - white, gone in a quarter of a second, a spectral tint in its last light
+//  1  the PLASMA   - one billboard in the fireball's place: a body torn by noise whose bright filaments wind through it
+//                    and whose hue turns with the angle round the impact, the distance from it and the time, so the
+//                    whole spectrum is in it at once and moves; it blooms out, hangs and tears into rags as it thins
+//  2  the MOTES    - thrown every way out of the impact like a bomb's sparks, each its own hue of the spectrum, lighter
+//  3  and as many    than fragments (less drag, a quarter of the gravity), holding their light most of the way
+//
+//No ring and no disc in any style: nothing here is a perfect circle (#389, #640).
 //
 //⚠ There was a fourth part and the first capture threw it out: a SHOCK RING, a thin annulus racing out past the
 //blast radius. In the running game it read as a halo drawn over the cluster - a clean cream-white hoop with an
@@ -47,7 +57,7 @@ float3 CameraUp;
 //                   is sent as a dead slot instead), so zero is the instant it went off
 //  BlastShape.x     size 0..1, from how much the blast took
 //  BlastShape.y     1 for a live slot, 0 for a dead one - which collapses all its quads and costs no pixels
-//  BlastShape.z     the style: 0 a bomb, 1 a blade (#767)
+//  BlastShape.z     the style: 0 a bomb, 1 a blade (#767), 2 a prism (#1273)
 //  BlastShape.w     a blade's half-length in world units: how far the slash reaches either side of its middle
 //  BlastAxis.xyz    a blade's line (#767's verdict): level, unit, square to the shot, and cross(up, it) points back at
 //                   the gun (CutSlash.Axis)
@@ -146,6 +156,56 @@ static const float BLADE_SPARK_RUN = 0.1;
 static const float BLADE_SPARK_BOOST = 2.0;
 static const float BLADE_SPARK_GROW = 2.2;
 
+//THE PRISM (#1273). Its lifetimes are PrismBeats' (Game/Effects/PrismBeats.cs: FLASH_SECONDS, PLASMA_SECONDS,
+//SPARK_SECONDS), which a test holds these to.
+static const float PRISM_FLASH_SECONDS = 0.28;
+static const float PRISM_PLASMA_SECONDS = 1.1;
+static const float PRISM_SPARK_SECONDS = 0.95;
+
+//⚠ EVERY RADIANCE OF THE PRISM IS A LITTLE OVER 1, WHERE A BOMB'S AND A BLADE'S ARE 5 TO 16. A hue driven far over the
+//glare's threshold reaches the tonemap's shoulder and comes out white (#478, and the muzzle rays' own note): the first
+//capture had the plasma at 3.6, the motes at 8 and the flash at 8.4, and the whole burst was a white bloom with pastel
+//specks in it. What says "rainbow" is the hue, so the hue is kept: over the threshold, so it blooms, and no further.
+
+//The flash: under a bomb's size and a small share of its brightness, white for an instant and then a hue. It is the one
+//part wide enough to hide the cell the ball landed in, and what the player has to see there is the ball taking its colour.
+static const float PRISM_FLASH_SCALE = 0.8;
+static const float PRISM_FLASH_GAIN = 0.18;
+
+//The plasma: how far it blooms (a bomb's fireball reaches 2.4 of the blast's scale), how fast, its radiance, and the
+//little white every hue is lifted by (a pure blue reads darker than a pure yellow at one radiance).
+static const float PRISM_PLASMA_RADIUS = 4.2;
+static const float PRISM_PLASMA_BLOOM_RATE = 6.0;
+static const float PRISM_PLASMA_RADIANCE = 2.0;
+static const float PRISM_WHITEN = 0.08;
+
+//The pixel shader's: how many broad rays the plasma's starburst has, how many times the spectrum runs from its heart to
+//its rim, and how far out its hollow heart reaches (as a share of the quad's half-size) by the end of its life
+static const float PRISM_RAYS = 9.0;
+static const float PRISM_BANDS = 1.15;
+static const float PRISM_HOLLOW = 0.3;
+static const float PRISM_PLASMA_RAMP = 5.0;
+
+//The motes: thrown less hard than fragments and stalled later, falling at a quarter of gravity (light, not shrapnel),
+//nearly three times a bomb's sparks' size and at under half their radiance (SPARK_RADIANCE times PRISM_SPARK_BOOST is
+//2.2, see the note above), since the spectrum is carried by them as much as by the plasma. At 1.8 times the size they
+//were specks at play distance.
+static const float PRISM_SPARK_DRAG = 3.0;
+static const float PRISM_SPARK_GRAVITY = 0.25;
+static const float PRISM_SPARK_BOOST = 0.44;
+static const float PRISM_SPARK_GROW = 2.8;
+
+//A mote lights up as it leaves, over an eighth of a second, where a bomb's spark is brightest at its birth: every mote
+//is born at the one point, and two hundred hues added together there were a white knot for the burst's first frames.
+static const float PRISM_SPARK_RAMP = 8.0;
+
+//A fully saturated hue round the wheel, 0..1 and wrapping: red, yellow, green, cyan, blue, magenta and back
+//(PrismBeats.Spectrum is the same wheel, for the burst's light).
+float3 Spectrum(float h)
+{
+    return saturate(abs(frac(h + float3(0.0, 2.0 / 3.0, 1.0 / 3.0)) * 6.0 - 3.0) - 1.0);
+}
+
 struct BlastVertexInput
 {
     //(blast index, part 0/1/2/3, corner x in {-1,1}, corner y in {-1,1})
@@ -159,9 +219,11 @@ struct BlastVertexInput
 struct BlastVertexOutput
 {
     float4 Position : SV_POSITION;
-    float3 Corner : TEXCOORD0;   //xy -1..1 across the billboard, z the part - constant across a quad
+    float3 Corner : TEXCOORD0;   //xy -1..1 across the billboard, z what the pixel draws - constant across a quad:
+                                 //0 a flash, 1 a fireball, 2 a spark, 3 a slash, 4 a prism's plasma
     float3 Tint : TEXCOORD1;     //linear radiance at this part's brightness (the flash and the sparks)
-    float2 Fire : TEXCOORD2;     //the fireball's own: x how far it has cooled 0..1, y a per-blast seed
+    float2 Fire : TEXCOORD2;     //the fireball's, the slash's and the plasma's own: x how far through its life 0..1,
+                                 //y a per-blast seed
 };
 
 //A degenerate quad behind the far plane: discarded before rasterization, so a dead slot or a spent part costs the
@@ -192,8 +254,12 @@ BlastVertexOutput BlastVS(BlastVertexInput input)
     //goes off at not quite twice the size.
     float scale = 0.55 + 0.45 * shape.x;
 
-    //A blade's impact (#767) rather than a bomb's: see the header
-    bool blade = shape.z > 0.5;
+    //A blade's impact (#767) or a prism's (#1273) rather than a bomb's: see the header
+    bool blade = shape.z > 0.5 && shape.z < 1.5;
+    bool prism = shape.z > 1.5;
+
+    //What the pixel shader draws this quad as: its part, a spark for part 3, and 4 for a prism's plasma (set below)
+    float pixelPart = min(part, 2);
 
     float2 corner = input.Slot.zw;
     float2 along = float2(1.0, 0.0);
@@ -204,19 +270,19 @@ BlastVertexOutput BlastVS(BlastVertexInput input)
     float3 radiance = float3(0.0, 0.0, 0.0);
     float2 fire = float2(0.0, blast * 7.31);
 
-    //A bomb has no part 3: those are the blade's extra sparks
-    if (part == 3 && !blade) return Collapsed();
+    //A bomb has no part 3: those are the blade's and the prism's extra sparks
+    if (part == 3 && !blade && !prism) return Collapsed();
 
     if (part == 0)
     {
-        float flashSeconds = blade ? BLADE_FLASH_SECONDS : FLASH_SECONDS;
+        float flashSeconds = blade ? BLADE_FLASH_SECONDS : prism ? PRISM_FLASH_SECONDS : FLASH_SECONDS;
         if (age > flashSeconds) return Collapsed();
 
         float fade = 1.0 - age / flashSeconds;
         fade = fade * fade * fade;
 
         //Swells almost at once and stops: most of its size is there on the first frame, which is what a flash is.
-        float radius = scale * lerp(1.0, 3.0, 1.0 - exp(-age * 25.0)) * (blade ? BLADE_FLASH_SCALE : 1.0);
+        float radius = scale * lerp(1.0, 3.0, 1.0 - exp(-age * 25.0)) * (blade ? BLADE_FLASH_SCALE : prism ? PRISM_FLASH_SCALE : 1.0);
 
         //PULLED TOWARDS THE LENS by its own radius. The flash stands in the hole the blast has just opened, and a
         //billboard left at the centre is cut by the balls round the rim of that hole along hard, flat lines -
@@ -224,7 +290,12 @@ BlastVertexOutput BlastVS(BlastVertexInput input)
         //genuinely nearer the camera than the blast.
         position = centre.xyz + normalize(CameraPosition - centre.xyz) * radius;
 
-        radiance = (blade ? lerp(BLADE_EMBER, BLADE_HOT, fade) : lerp(FIRE, HOT, fade)) * (FLASH_RADIANCE * fade);
+        //A prism's is white, with a hue of the spectrum in its last light: the hue turns as it fades
+        float3 flashHue = blade ? lerp(BLADE_EMBER, BLADE_HOT, fade)
+            : prism ? lerp(Spectrum(fire.y * 0.137 + age * 3.0), float3(1.0, 1.0, 1.0), fade * fade) * PRISM_FLASH_GAIN
+            : lerp(FIRE, HOT, fade);
+
+        radiance = flashHue * (FLASH_RADIANCE * fade);
         halfAlong = radius;
         halfAcross = radius;
     }
@@ -273,6 +344,23 @@ BlastVertexOutput BlastVS(BlastVertexInput input)
         slash.Fire = fire;
         return slash;
     }
+    else if (part == 1 && prism)
+    {
+        //THE PLASMA (#1273): in the fireball's place, a billboard the pixel shader fills with the spectrum. It blooms out
+        //fast and hangs where the ball landed (no rise: it is light, not hot gas), pulled towards the lens by its whole
+        //radius, as the flash is: a rainbow ball lands ON a cluster's face, and at half the radius, the fireball's pull,
+        //the balls round the cell hid most of it (photographed, Column).
+        if (age > PRISM_PLASMA_SECONDS) return Collapsed();
+
+        float radius = scale * lerp(0.9, PRISM_PLASMA_RADIUS, 1.0 - exp(-age * PRISM_PLASMA_BLOOM_RATE));
+
+        position = centre.xyz + normalize(CameraPosition - centre.xyz) * radius;
+
+        fire.x = age / PRISM_PLASMA_SECONDS;
+        halfAlong = radius;
+        halfAcross = radius;
+        pixelPart = 4.0;
+    }
     else if (part == 1)
     {
         if (age > FIRE_SECONDS) return Collapsed();
@@ -291,7 +379,7 @@ BlastVertexOutput BlastVS(BlastVertexInput input)
     }
     else
     {
-        float life = (blade ? BLADE_SPARK_SECONDS : SPARK_SECONDS) * (0.55 + 0.9 * input.Random.x);
+        float life = (blade ? BLADE_SPARK_SECONDS : prism ? PRISM_SPARK_SECONDS : SPARK_SECONDS) * (0.55 + 0.9 * input.Random.x);
 
         //A blade's spark comes off the slash where Random.w puts it along the line, once the slash has shot out that far
         float3 origin = centre.xyz;
@@ -317,18 +405,21 @@ BlastVertexOutput BlastVS(BlastVertexInput input)
 
         float u = age / life;
 
-        float drag = blade ? BLADE_SPARK_DRAG : SPARK_DRAG;
+        float drag = blade ? BLADE_SPARK_DRAG : prism ? PRISM_SPARK_DRAG : SPARK_DRAG;
+
+        //A prism's motes are light: they fall at a quarter of what a fragment does
+        float gravity = prism ? GRAVITY * PRISM_SPARK_GRAVITY : GRAVITY;
 
         //Exponential drag in closed form, so a spark's path and its VELOCITY - which the streak needs - are a pure
         //function of its age, which is what lets the buffer be static.
-        float speed = scale * (blade ? (9.0 + 15.0 * input.Spark.w) : (7.0 + 13.0 * input.Spark.w));
+        float speed = scale * (blade ? (9.0 + 15.0 * input.Spark.w) : prism ? (6.0 + 10.0 * input.Spark.w) : (7.0 + 13.0 * input.Spark.w));
         float decay = exp(-drag * age);
 
         position = origin + direction * (speed * (1.0 - decay) / drag);
-        position.y -= 0.5 * GRAVITY * age * age;
+        position.y -= 0.5 * gravity * age * age;
 
         float3 velocity = direction * (speed * decay);
-        velocity.y -= GRAVITY * age;
+        velocity.y -= gravity * age;
 
         //Through fire to a dull ember as it dies, and only the hottest few are white: the first capture had most
         //of them white, and a spray of white streaks reads as glitter rather than as something burning. A blade's are
@@ -337,14 +428,20 @@ BlastVertexOutput BlastVS(BlastVertexInput input)
         float heat = saturate(fade * (0.9 + 0.5 * input.Random.z) - 0.35);
 
         //A blade's spark holds its light most of the way and goes at the end (#767's verdict: the sparks have to read for
-        //a second), while its colour still cools along the bomb's curve
-        float shine = blade ? 1.0 - u * u : fade;
+        //a second), while its colour still cools along the bomb's curve; a prism's mote holds its light the same way
+        float shine = (blade || prism) ? 1.0 - u * u : fade;
+
+        //A prism's mote keeps one hue of the spectrum all its life (its heat jitter picks it, the blast's seed turning the
+        //wheel so two bursts are not one pattern), whitened a little, and paler only in its first instant
+        float3 moteHue = lerp(Spectrum(input.Random.z + fire.y * 0.137), float3(1.0, 1.0, 1.0), saturate(PRISM_WHITEN + heat * 0.3));
 
         radiance = blade
             ? lerp(BLADE_EMBER, BLADE_HOT, saturate(heat * 1.4)) * (SPARK_RADIANCE * BLADE_SPARK_BOOST * shine)
+            : prism ? moteHue * (SPARK_RADIANCE * PRISM_SPARK_BOOST * shine * saturate(age * PRISM_SPARK_RAMP))
             : lerp(EMBER, lerp(FIRE, HOT, heat), saturate(fade * 1.5)) * (SPARK_RADIANCE * fade);
 
-        float size = SPARK_SIZE * scale * (0.7 + 0.6 * input.Random.y) * (0.5 + 0.5 * shine) * (blade ? BLADE_SPARK_GROW : 1.0);
+        float size = SPARK_SIZE * scale * (0.7 + 0.6 * input.Random.y) * (0.5 + 0.5 * shine)
+            * (blade ? BLADE_SPARK_GROW : prism ? PRISM_SPARK_GROW : 1.0);
 
         //Stretched along its own screen-projected motion, exactly as a firework's star is: a fragment crossing
         //the frame faster than a shutter resolves is a line, and lines radiating from a point are what the eye
@@ -364,8 +461,8 @@ BlastVertexOutput BlastVS(BlastVertexInput input)
 
     BlastVertexOutput output;
     output.Position = mul(mul(float4(position, 1.0), View), Projection);
-    //Part 3 is a spark like part 2 (the slash returned above with its own 3)
-    output.Corner = float3(corner, min(part, 2));
+    //Part 3 is a spark like part 2 (the slash returned above with its own 3), and a prism's part 1 is its plasma
+    output.Corner = float3(corner, pixelPart);
     output.Tint = radiance;
     output.Fire = fire;
 
@@ -406,6 +503,70 @@ float4 BlastPS(BlastVertexOutput input) : COLOR
         //to nothing at the quad's rim so no square is ever seen.
         float falloff = exp(-r2 * 4.0) * saturate(1.0 - r2);
         return float4(input.Tint * falloff, falloff);
+    }
+
+    if (input.Corner.z > 3.5)
+    {
+        //THE PLASMA (#1273). A starburst of the spectrum, in the muzzle rays' own language (the rainbow ball's rays round
+        //the gun, #820): broad RAYS run out from the impact, each angle its own hue, so every colour is in the burst at
+        //once; the hue twists outward and turns with time, so none stands still. Bright FILAMENTS, the ridges of two
+        //noises drifting as it ages, wind through and across the rays (what makes it plasma and not a wheel of spokes),
+        //and a noise decides how far the body reaches at each angle and where it parts as it thins, the fireball's way:
+        //the outline is torn, never a circle, and what is left at the end is rags of colour.
+        //⚠ As a noise-filled cloud with no rays (the first build) it read at play distance as a pale haze over the balls.
+        float cool = input.Fire.x;
+        float seed = input.Fire.y;
+        float r = sqrt(r2);
+
+        //(The small offsets keep atan2 off (0, 0), the quad's exact centre, where it has no answer)
+        float angle = atan2(corner.y + 1.0e-6, corner.x + 1.7e-6);
+
+        float billow = 0.6 * ValueNoise(corner * 2.2 + seed)
+                     + 0.4 * ValueNoise(corner * 5.0 - seed * 1.7 + cool * 2.0);
+
+        float body = saturate(1.0 - r / (0.5 + 0.5 * billow));
+
+        //A ridge is where a noise crosses its middle: 1 on the line, falling off either side
+        float winding = ValueNoise(corner * 3.0 + float2(seed, -seed) + cool * float2(1.3, -0.9));
+        float fine = ValueNoise(corner * 7.0 - seed * 2.3 - cool * float2(0.8, 2.0));
+        float ridge = 1.0 - abs(2.0 * winding - 1.0);
+        float fineRidge = 1.0 - abs(2.0 * fine - 1.0);
+        ridge *= ridge * ridge;
+        fineRidge *= fineRidge;
+        fineRidge *= fineRidge;
+        float filaments = max(ridge, 0.7 * fineRidge);
+
+        //The broad rays and a finer set between them, each bent by a noise so no two are alike
+        float broad = 0.5 + 0.5 * cos(angle * PRISM_RAYS + seed + winding * 2.5);
+        float thin = 0.5 + 0.5 * cos(angle * (PRISM_RAYS * 2.6) - seed * 2.0 + fine * 3.0);
+        broad *= broad;
+        thin *= thin * thin;
+        float rays = max(broad, 0.6 * thin);
+
+        //THE HUE RUNS OUT FROM THE IMPACT, the whole spectrum once across the burst, as light leaves a prism in bands;
+        //the angle and a noise only twist the bands. ⚠ Turned by the angle alone (the first starburst), every hue met
+        //at the centre, and the glare summed the pinwheel there to white.
+        float hue = r * PRISM_BANDS - cool * 0.8 + angle / 6.2831853 * 0.35 + winding * 0.25 + seed * 0.137;
+
+        //Paler on the filaments' crests while it is young, and nowhere white: the flash is the burst's only white
+        float white = saturate(PRISM_WHITEN + 0.3 * filaments * filaments * (1.0 - cool));
+        float3 colour = lerp(Spectrum(hue), float3(1.0, 1.0, 1.0), white);
+
+        //Hollow at the heart, more so as it ages: the middle is where the ball has just landed and taken its colour,
+        //which is what the player has to see there, and the burst opens round it
+        float hollow = smoothstep(0.0, PRISM_HOLLOW, r - PRISM_HOLLOW * cool);
+
+        float intact = saturate((billow - cool * 0.8 + 0.1) * 4.0);
+        float falloff = saturate(pow(body, 0.6) * (0.2 + 0.8 * max(rays, filaments))) * intact * hollow;
+
+        //It comes up over its first fifth, under the flash: at its smallest the bands lie close together, and at full
+        //strength there the glare ran them into one white star
+        float left = saturate(1.0 - cool);
+        float strength = PRISM_PLASMA_RADIANCE * left * sqrt(left) * saturate(cool * PRISM_PLASMA_RAMP);
+
+        //The colour is not multiplied by the falloff as the fireball's is: the blend multiplies by alpha once already,
+        //and with the falloff squared the rays' sides fell away and left thin spokes
+        return float4(colour * strength, falloff);
     }
 
     if (input.Corner.z > 2.5)

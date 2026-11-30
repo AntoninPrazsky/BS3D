@@ -14,7 +14,7 @@ namespace BS3D.Tests
     /// </summary>
     public class PowerupPictogramTests
     {
-        private static readonly PowerupKind[] Kinds = { PowerupKind.Swap, PowerupKind.Cut };
+        private static readonly PowerupKind[] Kinds = { PowerupKind.Prism, PowerupKind.Cut };
 
         private static float[] Coverage(PowerupKind kind, int size)
         {
@@ -151,9 +151,9 @@ namespace BS3D.Tests
                 foreach (Color c in backing) sums[2 * k + 1] += c.A;
             }
 
-            //Swap's picture and backing, the Cut's
-            long[] pinned = { 286016, 446166, 456872, 558890 };
-            Assert.Equal(1, PowerupPictograms.RASTER_VERSION);
+            //The Prism's picture and backing, the Cut's
+            long[] pinned = { 294847, 473162, 456872, 558890 };
+            Assert.Equal(2, PowerupPictograms.RASTER_VERSION);
             for (int i = 0; i < sums.Length; i++)
                 Assert.True(Math.Abs(sums[i] - pinned[i]) <= 64,
                     $"the drawing changed under version {PowerupPictograms.RASTER_VERSION}: {Kinds[i / 2]}'s {(i % 2 == 0 ? "picture" : "backing")} covers {sums[i]}, pinned {pinned[i]} (all: {string.Join(", ", sums)})");
@@ -202,26 +202,29 @@ namespace BS3D.Tests
         }
 
         /// <summary>
-        /// The drawing as #991 wrote it, in MonoGame's <see cref="Vector2"/>, kept as the reference the raster written for cold
-        /// code is held to (#1146). A change to the drawing changes both, and the version with them.
+        /// The drawing in MonoGame's <see cref="Vector2"/>, as #991 first wrote the pictograms, kept as the reference the
+        /// raster written for cold code is held to (#1146). A change to the drawing changes both, and the version with them.
         /// </summary>
         private static class FirstDrawing
         {
             private const float STROKE = 0.055f;
-            private const float BALL = 0.12f;
+            private const float BEAM = 0.03f;
 
             internal static float Distance(PowerupKind kind, Vector2 p) => kind switch
             {
-                PowerupKind.Swap => Swap(p),
+                PowerupKind.Prism => Prism(p),
                 PowerupKind.Cut => Cut(p),
                 _ => 1f,
             };
 
-            private static float Swap(Vector2 p)
+            //The Prism (#1273): a triangle's outline, a beam meeting its left face and a fan of three leaving its right
+            private static float Prism(Vector2 p)
             {
-                float d = MathF.Min(Disc(p, new Vector2(0.25f, 0.5f), BALL), Disc(p, new Vector2(0.75f, 0.5f), BALL));
-                d = MathF.Min(d, ArrowArc(p, new Vector2(0.5f, 0.66f), 0.46f, 148f, 42f));
-                d = MathF.Min(d, ArrowArc(p, new Vector2(0.5f, 0.34f), 0.46f, -32f, -138f));
+                float d = MathF.Abs(Triangle(p, new Vector2(0.40f, 0.16f), new Vector2(0.12f, 0.80f), new Vector2(0.68f, 0.80f))) - STROKE;
+                d = MathF.Min(d, Segment(p, new Vector2(0.05f, 0.62f), new Vector2(0.26f, 0.52f)) - BEAM);
+                d = MathF.Min(d, Segment(p, new Vector2(0.56f, 0.50f), new Vector2(0.94f, 0.33f)) - BEAM);
+                d = MathF.Min(d, Segment(p, new Vector2(0.57f, 0.53f), new Vector2(0.95f, 0.52f)) - BEAM);
+                d = MathF.Min(d, Segment(p, new Vector2(0.58f, 0.56f), new Vector2(0.94f, 0.71f)) - BEAM);
                 return d;
             }
 
@@ -238,32 +241,11 @@ namespace BS3D.Tests
                 return MathF.Max(d, 0.1f - r);
             }
 
-            private static float Disc(Vector2 p, Vector2 centre, float radius) => Vector2.Distance(p, centre) - radius;
-
             private static float Segment(Vector2 p, Vector2 a, Vector2 b)
             {
                 Vector2 ab = b - a;
                 float t = MathHelper.Clamp(Vector2.Dot(p - a, ab) / ab.LengthSquared(), 0f, 1f);
                 return Vector2.Distance(p, a + ab * t);
-            }
-
-            private static float ArrowArc(Vector2 p, Vector2 centre, float radius, float from, float to)
-            {
-                Vector2 q = new(p.X - centre.X, centre.Y - p.Y);
-                float a0 = MathHelper.ToRadians(MathF.Min(from, to)), a1 = MathHelper.ToRadians(MathF.Max(from, to));
-                float angle = MathF.Atan2(q.Y, q.X);
-                float ring = MathF.Abs(q.Length() - radius) - STROKE * 0.85f;
-                Vector2 e0 = new(MathF.Cos(a0) * radius, MathF.Sin(a0) * radius), e1 = new(MathF.Cos(a1) * radius, MathF.Sin(a1) * radius);
-                float arc = angle >= a0 && angle <= a1 ? ring : MathF.Min(Vector2.Distance(q, e0), Vector2.Distance(q, e1)) - STROKE * 0.85f;
-
-                float end = MathHelper.ToRadians(to);
-                float sense = to > from ? 1f : -1f;
-                Vector2 tip0 = new(MathF.Cos(end) * radius, MathF.Sin(end) * radius);
-                Vector2 tangent = new Vector2(-MathF.Sin(end), MathF.Cos(end)) * sense;
-                Vector2 normal = new(tip0.X / radius, tip0.Y / radius);
-                Vector2 tip = tip0 + tangent * 0.09f;
-                Vector2 left = tip0 - tangent * 0.06f + normal * 0.1f, right = tip0 - tangent * 0.06f - normal * 0.1f;
-                return MathF.Min(arc, Triangle(q, tip, left, right));
             }
 
             private static float Triangle(Vector2 p, Vector2 a, Vector2 b, Vector2 c)

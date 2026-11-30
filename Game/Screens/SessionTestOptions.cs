@@ -34,8 +34,8 @@ namespace BS3D.Screens
     /// ball the gun loads — so this is the only door to it. Unlike <c>streak=</c> it <i>does</i> change play,
     /// which is the point.</param>
     /// <param name="ForcedPowerups">The <c>powerups=</c> argument (#392): each level's starting power-up charges
-    /// as <c>"kind:count"</c> pairs separated by commas (<c>powerups=swap:1</c>), or null for none — every
-    /// shipped level today. Kept as the raw string: only the session knows the <c>PowerupKind</c> enum it
+    /// as <c>"kind:count"</c> pairs separated by commas (<c>powerups=prism:1</c>), or null for the campaign's own
+    /// grant. Kept as the raw string: only the session knows the <c>PowerupKind</c> enum it
     /// names, and parses it leniently per level.</param>
     /// <param name="ForceLaserWarning">The <c>lasers</c> argument: pins the floor alarm's laser net on. Reaching it
     /// honestly means playing a level to within three ceiling steps of losing it, which can no more be scripted
@@ -73,12 +73,10 @@ namespace BS3D.Screens
     /// the whole run, as on a phone, whatever is touched (<see cref="Tutorial.PinDevice"/>); <c>pad</c> outranks it.</param>
     /// <param name="LogTilt">The <c>logtilt</c> argument (#720): print the overview's tilt with the aim, the camera's
     /// pitch and where the muzzle and the beam's end sit in the frame, once a frame. Only on request.</param>
-    /// <param name="CutShotSeconds">The <c>cutshot=</c> argument (#767): seconds after a cutter strikes at which the frame is
-    /// saved, in order; empty or null for none. A cut's strike cannot be photographed on <c>shot=</c>'s clock: its flight is
+    /// <param name="CutShotSeconds">The <c>cutshot=</c> argument (#767): seconds after a cutter strikes, or a rainbow ball
+    /// lands (#1273), at which the frame is
+    /// saved, in order; empty or null for none. A strike cannot be photographed on <c>shot=</c>'s clock: its flight is
     /// a few frames long and every capture's own hitch moves the next frame.</param>
-    /// <param name="SwapShotSeconds">The <c>swapshot=</c> argument (#871): seconds of a Swap's own picture at which the frame is
-    /// saved, in order, the picture's age held at each for a frame (<c>SwapMotion.Pin</c>); empty or null for none. A swap is a
-    /// third of a second and every capture's own hitch moves the next frame, so the wall clock's <c>shot=</c> cannot frame it.</param>
     /// <param name="RevealShotSeconds">The <c>revealshot=</c> argument (#933): seconds of the floor net's opening reveal at which the
     /// frame is saved, in order, the reveal's clock held at each for a frame (<c>NetReveal.Pin</c>); empty or null for none. The
     /// reveal is two seconds and every capture's own hitch moves the next frame, so the wall clock's <c>shot=</c> cannot frame it.</param>
@@ -108,7 +106,6 @@ namespace BS3D.Screens
         bool TouchPrompts = false,
         bool LogTilt = false,
         IReadOnlyList<float> CutShotSeconds = null,
-        IReadOnlyList<float> SwapShotSeconds = null,
         IReadOnlyList<float> RevealShotSeconds = null,
         IReadOnlyList<float> IntroShotSeconds = null,
         float? ShotSpeed = null,
@@ -139,7 +136,6 @@ namespace BS3D.Screens
             TouchPrompts: launch.TouchPrompts,
             LogTilt: launch.LogTilt,
             CutShotSeconds: launch.CutShotSeconds ?? Array.Empty<float>(),
-            SwapShotSeconds: launch.SwapShotSeconds ?? Array.Empty<float>(),
             RevealShotSeconds: launch.RevealShotSeconds ?? Array.Empty<float>(),
             IntroShotSeconds: launch.IntroShotSeconds ?? Array.Empty<float>(),
             ShotSpeed: launch.ShotSpeed,

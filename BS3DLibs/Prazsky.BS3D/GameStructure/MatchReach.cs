@@ -5,8 +5,8 @@ using System.Collections.Generic;
 namespace Prazsky.BS3D.GameStructure
 {
     /// <summary>
-    /// <b>Whether a shot of one colour has anywhere to score</b> (#845), asked of the logical map: the Swap chip flashes
-    /// when the round in the bore has nowhere, a streak is running and the round behind it has somewhere.
+    /// <b>Whether a shot of one colour has anywhere to score</b> (#845), asked of the logical map: the Prism chip flashes
+    /// when the round in the bore has nowhere and a ball of another colour has somewhere (#1273).
     /// <para>
     /// <b>The question, in the terms that bound it</b> (BestPractices.md §10): is there an empty cell a shot can come to
     /// rest in (a landing, below), touching a ball, where a ball of this colour would either complete a group of
@@ -15,7 +15,7 @@ namespace Prazsky.BS3D.GameStructure
     /// can thread its way there: the elevation clamps, the crates a shot banks off, the wells that bend it and the gaps
     /// between courses too narrow for a ball are all left out, and every one of them could only take landings away. So
     /// <b>"none" is certain and "some" is only possible</b>, which is the direction a hint has to err in: a chip that
-    /// flashed while a match was there to be had would teach the player to spend the Swap on nothing.
+    /// flashed while a match was there to be had would teach the player to spend a Prism on nothing.
     /// </para>
     /// <list type="bullet">
     /// <item><description><b>A landing is an open cell</b>, what <c>Tools/LevelGen</c>'s <c>ClearProbe</c> floods: the

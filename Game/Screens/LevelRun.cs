@@ -143,13 +143,13 @@ namespace BS3D.Screens
         internal readonly int[] PowerupCharges = new int[Enum.GetValues<PowerupKind>().Length];
 
         /// <summary>
-        /// Whether this level was granted a Swap at all, spent or not (#213) - what the HUD's chip and the "no" of a
-        /// second press ask, to tell a level whose swap is used from one that never had any. Set at install beside the
+        /// Whether this level was granted a Prism at all, spent or not (#1273) - what the HUD's chip and the "no" of a
+        /// refused press ask, to tell a level whose charges are used from one that never had any. Set at install beside the
         /// charges, and a level's own by construction like them.
         /// </summary>
-        internal bool SwapOffered { get; set; }
+        internal bool PrismOffered { get; set; }
 
-        /// <summary>Whether this level was granted an anchor cut at all, spent or not (#213) - <see cref="SwapOffered"/>'s twin for the Cut.</summary>
+        /// <summary>Whether this level was granted an anchor cut at all, spent or not (#213) - <see cref="PrismOffered"/>'s twin for the Cut.</summary>
         internal bool CutOffered { get; set; }
 
         /// <summary>

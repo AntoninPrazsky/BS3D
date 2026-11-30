@@ -79,6 +79,11 @@ namespace BS3D.Screens
             //has had its say (StageCutStrike, at the foot of this method)
             bool cut = landing.Kind == BallKind.Cutter;
 
+            //And a rainbow ball lands in a burst of its own (#1273), whether the Prism made it or the level dealt it: the
+            //burst is staged with the cut's below (StagePrismImpact), and its sound is the Cut's strike for now, by the
+            //owner's word (2026-11-30), in place of the note of the colour it took
+            bool rainbow = landing.Kind == BallKind.Wildcard;
+
             //The landing's own sound, before anything is scored: it depends only on the colour that hit, what it
             //is MADE of (#314) and where — not on what came loose. Spoken from the cell it stuck to — the same
             //solved position the award is born on below — so a hit on the left of the field is heard on the
@@ -87,6 +92,7 @@ namespace BS3D.Screens
             //property of the level and not of the ball that just arrived. A cutter's is the slice (#767): its
             //dealt colour is never seen, and a colour's note would say a ball had stuck.
             if (cut) Game.Audio.PlayCutSlice(landing.World, CutBeats.Size(landing.Released.Total));
+            else if (rainbow) Game.Audio.PlayCutSlice(landing.World, PrismBeats.Size(landing.Released.Total));
             else Game.Audio.PlayLanded(landing.Type, _run.BallStyle, landing.World);
 
             //What came loose answers separately (#46): the lattice's snap and the freed group popping away,
@@ -137,7 +143,7 @@ namespace BS3D.Screens
             //and its type is the colour dealt into its slot, never shown: its number is the Cutter's accent (#766).
             if (award.Scored)
             {
-                _hud.AddAward(landing.World, award, landing.Type, landing.Kind == BallKind.Cutter);
+                _hud.AddAward(landing.World, award, landing.Type, landing.Kind == BallKind.Cutter, rainbow);
 
                 //The tutorial's match lesson done in earnest, and — the keeper having just raised the multiplier
                 //for the next shot, which is the frame the HUD's badge lights — its streak lesson's cue (#189)
@@ -185,8 +191,9 @@ namespace BS3D.Screens
             //CheckLevelCleared starts the countdown that ends the level
             TryBeginDropCinematic(landing.Released);
 
-            //The cut as a moment (#767), after the cinematic has decided whether to take the lens
+            //The cut as a moment (#767), after the cinematic has decided whether to take the lens; and a rainbow ball's burst
             if (cut) StageCutStrike(landing);
+            else if (rainbow) StagePrismImpact(landing);
 
             //And the cluster has just changed, which is the only thing that can put a tall level's underside
             //out of reach
@@ -236,14 +243,36 @@ namespace BS3D.Screens
                 + (_cinematic.Engaged ? ", the drop cinematic has the lens" : ""));
         }
 
-        //Testing only (cutshot=, #767): how far the clock has run since the last cutter struck (negative before any has) and
-        //how far down the schedule the frames have got
+        /// <summary>
+        /// A rainbow ball's impact (#1273), on its own landing: a burst of rainbow plasma where it landed
+        /// (<see cref="Blasts.Prism"/>, the blasts' third style, with its light on the balls round it) and a heave of the
+        /// camera, both growing with what the landing let go. A rainbow ball that completed nothing still bursts, small:
+        /// the landing is the event. Its sound was given where the landing's note would have been; nothing here is a rule.
+        /// </summary>
+        private void StagePrismImpact(BallLanding landing)
+        {
+            float size = PrismBeats.Size(landing.Released.Total);
+
+            _blasts.Prism(landing.World, size);
+            Camera.Shake.Rumble(PRISM_RUMBLE + PRISM_RUMBLE_GROWTH * size);
+
+            //Testing only (cutshot=): the frames after this impact, counted from here as a cut's are
+            _cutShotSeconds = 0f;
+            _cutShotNext = 0;
+
+            Console.WriteLine(FormattableString.Invariant(
+                $"[prism] impact: landed as {landing.Type}, released {landing.Released.Total}, size {size:F2}")
+                + (_cinematic.Engaged ? ", the drop cinematic has the lens" : ""));
+        }
+
+        //Testing only (cutshot=, #767): how far the clock has run since the last cutter struck or the last rainbow ball
+        //landed (negative before any has) and how far down the schedule the frames have got
         private float _cutShotSeconds = -1f;
         private int _cutShotNext;
 
         /// <summary>
-        /// Testing only (the <c>cutshot=</c> argument, #767): saves the frame whose time since the strike has reached the next
-        /// entry, one a frame.
+        /// Testing only (the <c>cutshot=</c> argument, #767): saves the frame whose time since the strike (a cutter's, or a
+        /// rainbow ball's impact, #1273) has reached the next entry, one a frame.
         /// </summary>
         private void StepCutShots(float elapsed)
         {
@@ -1003,14 +1032,14 @@ namespace BS3D.Screens
 
             //And the throw-away lesson's (#936): the net is on and the round in the bore has nowhere to score, so firing it
             //into empty space is the move - while there is a shot left to throw: the magazine keeps a round in the bore after
-            //the budget is spent, and a card advising a ball nobody has would be a lie (the Swap's hint asks the same,
-            //SwapIsTheCure). Asked only while the lesson is armed (Amphora, once its opening card has been read), and a
+            //the budget is spent, and a card advising a ball nobody has would be a lie (the Prism's hint asks the same,
+            //PrismIsTheCure). Asked only while the lesson is armed (Amphora, once its opening card has been read), and a
             //`lasers` run's pinned net counts - the other half of the condition is the field's, and that is how the moment
             //is photographed
             if (warn && _map != null && !_run.Score.OutOfShots && _tutorial.IsArmed(Tutorial.Lesson.ThrowAway)
-                && Tutorial.ThrowAwayIsDue(netOn: true, boreCanScore: RoundCanScore(SWAP_SLOT_A)))
+                && Tutorial.ThrowAwayIsDue(netOn: true, boreCanScore: RoundCanScore(0)))
             {
-                if (_test.LogShots) Console.WriteLine($"[tutorial] throw-away due: the net is on and {_magazine.Slot(SWAP_SLOT_A).Type} has nowhere to score");
+                if (_test.LogShots) Console.WriteLine($"[tutorial] throw-away due: the net is on and {_magazine.Slot(0).Type} has nowhere to score");
                 _tutorial.Trigger(Tutorial.Lesson.ThrowAway);
             }
 
@@ -1502,7 +1531,6 @@ namespace BS3D.Screens
             //no shot worth still showing.
             _smears.Clear();
             _lineSparks.Clear();
-            _swapMotion.Cancel();
 
             //The figures are handed over as a SNAPSHOT taken now, not read by the screen when it draws. The
             //level does not stop the instant it is cleared — the collapse is held for a beat and a player who

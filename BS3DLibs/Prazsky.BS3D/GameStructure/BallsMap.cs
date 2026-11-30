@@ -29,7 +29,7 @@ namespace Prazsky.BS3D.GameStructure
         /// <summary>
         /// Moves on every change to which ball stands in which cell (#845): a ball placed or removed, the map cleared or
         /// loaded. Two reads that agree saw the same field, so an answer worked out over the map can be kept until this
-        /// moves rather than asked again every frame; the Swap chip's "has the round in the bore anywhere to score"
+        /// moves rather than asked again every frame; the Prism chip's "has the round in the bore anywhere to score"
         /// (<see cref="MatchReach"/>) is kept that way. It holds by construction: every write to the cells is one of
         /// this class's own (<see cref="PutBallAt"/>, <see cref="RemoveBallAt"/>, <see cref="Clear"/>, a load), and a
         /// <see cref="StaticBall"/>'s colour and kind cannot change once it is placed. The array

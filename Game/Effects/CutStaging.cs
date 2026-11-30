@@ -58,15 +58,14 @@ namespace BS3D.Effects
 
         /// <summary>
         /// The loaded cutter's light as a multiple of its accent: 1 at rest, up to 1 + <see cref="CHARGE_GLOW"/>. The round's
-        /// own, wherever in the magazine it sits: a Swap that moves a charging cutter back a slot moves its glow with it, as its
-        /// sound and its hold in the hand go on, so the press is never cut in half.
+        /// own: it is drawn on the cutter, which stays at the muzzle until it is fired.
         /// </summary>
         public float Glow => 1f + CHARGE_GLOW * Charge;
 
         /// <summary>
         /// How far the loaded cutter's saw has turned past its idle turn since the press (<see cref="CutBeats.SpinOffset"/>),
-        /// held once the press is over and until the round is fired, 0 when no press is behind it. The round's own, wherever
-        /// it sits: drawn only at the muzzle, a cutter swapped back a slot and forward again leapt by the whole offset.
+        /// held once the press is over and until the round is fired, 0 when no press is behind it. The round's own, as its
+        /// glow is.
         /// </summary>
         public float SpinOffset => _pressAge < 0f ? 0f : CutBeats.SpinOffset(_pressAge);
 

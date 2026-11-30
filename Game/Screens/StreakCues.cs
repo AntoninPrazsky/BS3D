@@ -6,14 +6,14 @@ namespace BS3D.Screens
 {
     /// <summary>
     /// <b>When the game tells the player about the streak</b> (#845): whether a lost streak is announced, how loud, and
-    /// when the Swap chip points at the cure; and, since #875, how it is said in words over the aim point
+    /// when the Prism chip points at the cure; and, since #875, how it is said in words over the aim point
     /// (<see cref="LostCaption"/>). Pure rules over plain values, so the tests hold them without a session (the
     /// session asks them, <c>PlayHud</c> and <c>ProceduralAudio</c> carry them out).
     /// <para>
     /// The owner's playtest of 2026-10-11: losing the multiplier passed almost unnoticed, and he wanted the player to see
-    /// it, so as to chain matches, or to reach for the Swap. So a break is an event with a sound (<see cref="BreakIsTold"/>,
-    /// <see cref="Severity"/>), and while a streak runs the Swap chip flashes when the round in the bore has nowhere to
-    /// score (<see cref="SwapIsTheCure"/>: the owner's answer of the same day, with one condition added to it, below).
+    /// it, so as to chain matches, or to reach for the tool that saves it. So a break is an event with a sound
+    /// (<see cref="BreakIsTold"/>, <see cref="Severity"/>), and the Prism chip flashes when the round in the bore has
+    /// nowhere to score (<see cref="PrismIsTheCure"/>).
     /// </para>
     /// </summary>
     internal static class StreakCues
@@ -109,17 +109,23 @@ namespace BS3D.Screens
         public static bool NeedsAMatch(BallKind kind) => kind == BallKind.Normal;
 
         /// <summary>
-        /// Whether the Swap chip flashes (#845): the player has a Swap that would act now (<paramref name="swapCanAct"/>), a
-        /// streak above ×1 is running and the round in the bore has nowhere to score, which is the owner's rule of
-        /// 2026-10-11; and the round behind it, which the Swap would load, has somewhere.
+        /// Whether the Prism chip flashes (#845, #1273): the player has a Prism that would act now
+        /// (<paramref name="prismCanAct"/>), the round in the bore has nowhere to score, and a ball of another colour has
+        /// somewhere, which is what a rainbow ball would become.
         /// <para>
-        /// The last condition is <b>not the owner's</b>: it is a conservative reading added to his rule,
-        /// because a swap that would load a second round with nowhere to score is no cure, and a chip pointing at it would
-        /// teach the player to spend the Swap for nothing. "Nowhere to score" is <see cref="MatchReach"/>'s certain "none",
-        /// so the chip never asks for the Swap while the bore has a match to be had.
+        /// The owner's rule of 2026-10-11 was for the tool that stood here before it and asked for a running streak; the
+        /// Prism's chip flashes with or without one (the agent's reading on #1273, for the owner's verdict): a dead round is
+        /// the moment the tool is for, and the flash is what says so to a player who has read no Help page. The streak only
+        /// chooses the chip's words (<see cref="PrismHintNamesTheStreak"/>). The last condition keeps the chip from pointing
+        /// at a charge that would be spent on a second dead round. "Nowhere to score" is <see cref="MatchReach"/>'s certain
+        /// "none", so the chip never asks for the Prism while the bore has a match to be had.
         /// </para>
         /// </summary>
-        public static bool SwapIsTheCure(bool swapCanAct, int streak, bool boreCanScore, bool behindCanScore) =>
-            swapCanAct && streak > 1 && !boreCanScore && behindCanScore;
+        public static bool PrismIsTheCure(bool prismCanAct, bool boreCanScore, bool anotherColourCanScore) =>
+            prismCanAct && !boreCanScore && anotherColourCanScore;
+
+        /// <summary>Whether the flashing Prism chip names the streak it would keep ("Prism · keep ×3") rather than the dead
+        /// round ("Prism · no match"): only while a streak above ×1 runs.</summary>
+        public static bool PrismHintNamesTheStreak(int streak) => streak > 1;
     }
 }

@@ -20,6 +20,18 @@ Pravidla:
 
 ---
 
+## 2026-11-30 — #1273 Prism místo Swapu — notebook (ThinkPad), Claude Code (github-5e)
+
+Hotovo: Swap je pryč (i `SwapMotion`, `SwapSynth`, `swap=`, `swapshot=`). Na E / pad X je **Prism**: změní nabitou kuličku na duhovou, 3 náboje na level od Věže (`LevelSet.PRISM_FROM_BLOCK`, `PRISM_CHARGES`). Stisk se nabíjí jako řez (paprsky, límec, čip), dopad je třetí styl `Blast.fx` (duhová plazma, i v portu pro Pi), skóre čeká na konec výbuchu. Čip bliká „Prism · no match“ / „keep ×3“, když nabitá barva nemá kde skórovat. Popis: `docs/game-feedback/prism-staging.md`.
+
+majitel: zvuk zatím od řezu.
+
+⚠ Sytá barva s jasem 3–8 vyjde po tonemapu bílá; drží se kolem 1–2. Nad jasným shlukem je aditivní výbuch i tak bledší než paprsky u hlavně.
+
+⚠ Na Column vezme jedna duhová kulička celé patro (46 kuliček), třikrát za level.
+
+Otevřené: `verdict-hands`; vlastní zvuk; web stále píše „a swap, a brake, a cut“ (změnit s vydáním); `LaunchSmears.AddStreak` nemá volajícího.
+
 ## 2026-11-30 — #1272 brzda odstraněna celá — notebook (ThinkPad), Claude Code (github-5e)
 
 majitel (30. 11., na #1263): brzda ve hře nebude vůbec. Swap se odstraní a nahradí ho nabití duhového náboje (#1273: jméno a ikonu vymyslí agent, 3 náboje na level, od kapitoly s vysokými levely, efekt jako u řezu, ale duhový, plazma při dopadu, zvuk zatím od řezu).

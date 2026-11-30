@@ -211,7 +211,7 @@
     <!--#811: the aim stop's creak and puff, pure arithmetic whose spectrum the tests measure-->
     <Compile Include="..\..\Game\Audio\AimStopSynth.cs" />
     <!--#845: the streak break's falling run, pure arithmetic whose spectrum the tests measure, and the rules of when the
-        break is told and when the Swap chip points at the cure-->
+        break is told and when the Prism chip points at the cure-->
     <Compile Include="..\..\Game\Audio\StreakBreakSynth.cs" />
     <!--#926: the result page's new best - its glitter and chord (pure arithmetic whose spectrum the tests measure) and its bounce,
         rainbow fill and sparkles as functions of the page's clock-->
@@ -245,16 +245,16 @@
         beats' curves over time, and the session's state of them, stepped as the game steps it on a real cut; and where the
         slash runs (#767's verdict)-->
     <Compile Include="..\..\Game\Audio\CutSynth.cs" />
-    <!--#871: the Swap's whoosh (pure arithmetic whose spectrum the tests measure) and its picture's closed-form curves-->
-    <Compile Include="..\..\Game\Audio\SwapSynth.cs" />
     <!--#1077: which voice gives way when the platform has none left, and the line that says so, pure bookkeeping held with
         stand-in voices; VoiceBudget itself plays and is read as source-->
     <Compile Include="..\..\Game\Audio\VoiceLedger.cs" />
-    <Compile Include="..\..\Game\Effects\SwapMotion.cs" />
     <Compile Include="..\..\Game\CutRumble.cs" />
     <Compile Include="..\..\Game\Effects\CutBeats.cs" />
     <Compile Include="..\..\Game\Effects\CutSlash.cs" />
     <Compile Include="..\..\Game\Effects\CutStaging.cs" />
+    <!--#1273: the Prism's impact figures and its two beats on the wall clock (pure arithmetic, stepped at any frame rate)-->
+    <Compile Include="..\..\Game\Effects\PrismBeats.cs" />
+    <Compile Include="..\..\Game\Effects\PrismStaging.cs" />
     <!--The blasts' slots without the device (#767's review): the ages the severing's picture is drawn from, its hurry and
         its light, stepped by the tests through the session's slow motion-->
     <Compile Include="..\..\Game\Effects\BlastSlots.cs" />

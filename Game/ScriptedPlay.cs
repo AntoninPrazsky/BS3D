@@ -38,8 +38,8 @@ namespace BS3D
     /// pressed by a script. ⚠ Like <c>padrt=</c>, it needs the window's focus: the pad is read only inside the menus' and
     /// the play loop's focus gates, so a press in a run that never had focus is never seen (the runs that verified it had
     /// it; <c>walk=</c> and <c>turn=</c> sit outside the gate on purpose and do not).</item>
-    /// <item><c>swap=&lt;t1,t2,…&gt;</c> — presses the swap key at those seconds (#213), through the very call E makes, so
-    /// a second press on a level with one swap is the refusal a player would hear.</item>
+    /// <item><c>prism=&lt;t1,t2,…&gt;</c> — presses the Prism's key at those seconds (#1273), through the very call E makes,
+    /// so a press with a rainbow ball already loaded, or with no charge left, is the refusal a player would hear.</item>
     /// <item><c>skiptakeover=&lt;t1,t2,…&gt;</c> — presses the skip at those seconds (#1106), through the very call Space, a click, the
     /// pad's A or right trigger and a touch make, so a press inside a takeover's lockout or with none running is spent on
     /// nothing, as a player's is. Outside the focus gate, like <c>walk=</c>: a run that shows an opening skipped is
@@ -76,8 +76,8 @@ namespace BS3D
         private readonly System.Collections.Generic.List<(float At, float Elevation, float Traverse)> _aims = new();
         private float[] _fire;
         private int _nextFire;
-        private float[] _swap;
-        private int _nextSwap;
+        private float[] _prism;
+        private int _nextPrism;
         private float[] _cut;
         private int _nextCut;
         private float[] _skip;
@@ -200,12 +200,12 @@ namespace BS3D
                 return true;
             }
 
-            if (arg.StartsWith("swap=", StringComparison.OrdinalIgnoreCase))
+            if (arg.StartsWith("prism=", StringComparison.OrdinalIgnoreCase))
             {
-                float[] times = ScreenshotWriter.ParseSeconds(arg.Substring("swap=".Length));
+                float[] times = ScreenshotWriter.ParseSeconds(arg.Substring("prism=".Length));
                 if (times == null || times.Length == 0) return false;
 
-                (Current ??= new ScriptedPlay())._swap = times;
+                (Current ??= new ScriptedPlay())._prism = times;
                 return true;
             }
 
@@ -446,16 +446,16 @@ namespace BS3D
             return true;
         }
 
-        /// <summary>Whether a scheduled swap press has come due, consuming it - one a call, like <see cref="TryTakeFire"/> (#213).</summary>
-        internal bool TryTakeSwap(float clock)
+        /// <summary>Whether a scheduled press of the Prism has come due, consuming it - one a call, like <see cref="TryTakeFire"/> (#1273).</summary>
+        internal bool TryTakePrism(float clock)
         {
-            if (_swap == null || _nextSwap >= _swap.Length || clock < _swap[_nextSwap]) return false;
+            if (_prism == null || _nextPrism >= _prism.Length || clock < _prism[_nextPrism]) return false;
 
-            _nextSwap++;
+            _nextPrism++;
             return true;
         }
 
-        /// <summary>Whether a scheduled cut press has come due, consuming it - one a call, like <see cref="TryTakeSwap"/> (#213).</summary>
+        /// <summary>Whether a scheduled cut press has come due, consuming it - one a call, like <see cref="TryTakePrism"/> (#213).</summary>
         internal bool TryTakeCut(float clock)
         {
             if (_cut == null || _nextCut >= _cut.Length || clock < _cut[_nextCut]) return false;
@@ -464,7 +464,7 @@ namespace BS3D
             return true;
         }
 
-        /// <summary>Whether a scheduled skip press has come due, consuming it - one a call, like <see cref="TryTakeSwap"/> (#1106).</summary>
+        /// <summary>Whether a scheduled skip press has come due, consuming it - one a call, like <see cref="TryTakePrism"/> (#1106).</summary>
         internal bool TryTakeSkip(float clock)
         {
             if (_skip == null || _nextSkip >= _skip.Length || clock < _skip[_nextSkip]) return false;

@@ -46,8 +46,8 @@ namespace BS3D.Tools.LevelGen
             //the Grid's puzzles, the Big Top's small hanging pieces and the Spectrum's dawn. So: the Quarry's moon, the
             //Grid's machine, the Nebula's void, the circus tent's lights between the void and the volcano, the
             //Eruption, and then the old ending untouched - the Spectrum's dawn, the Arcade's night, the Mirage's dream
-            //(which keeps the campaign's last word, #420). The first seven blocks do not move: the third and the fourth
-            //are where the Swap and the Cut arrive (LevelSet.SWAP_FROM_BLOCK, CUT_FROM_BLOCK),
+            //(which keeps the campaign's last word, #420). The first seven blocks do not move: the fourth
+            //is where the Prism and the Cut arrive (LevelSet.PRISM_FROM_BLOCK, CUT_FROM_BLOCK),
             //and the Quarry ends on Colossus. Every block from the sixth on carries all
             //three, so no grant moved; the gates are a function of position (MinStarsAt) and a save survives by file.
             //(The Grid had been inserted eleventh by #420 and the Big Top twelfth by #690; both rulings' one fixed

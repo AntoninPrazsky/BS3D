@@ -115,9 +115,9 @@ namespace BS3D.Screens
                 Game.ReportCapturePose(aim.Position, aim.Target, aim.FieldOfView, _cannon.Position,
                     new Vector3(_cannon.OrbitCenter.X, _clusterCentreY, _cannon.OrbitCenter.Z));
 
-            //A cutter leaving the barrel pinches the lens for a moment (#767), on the wall clock: the play's own pose, so a
-            //takeover lerped over it below carries none of it
-            float fov = aim.FieldOfView * _cutStaging.FovScale;
+            //A cutter leaving the barrel pinches the lens for a moment (#767), and a rainbow ball the same (#1273), on the wall
+            //clock: the play's own pose, so a takeover lerped over it below carries none of it
+            float fov = aim.FieldOfView * _cutStaging.FovScale * _prismStaging.FovScale;
 
             //The cluster profile's right-axis is taken from THIS pose — the gameplay lens the player is aiming
             //with — before the cinematic blend below swings it away. Resolved here once so the HUD does not

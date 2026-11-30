@@ -23,7 +23,8 @@ namespace BS3D.Effects
         /// <summary>
         /// How long a bomb's slot stays taken. Must cover Blast.fx's longest-lived part of a bomb — a spark at the top of
         /// its life jitter, <c>SPARK_SECONDS</c> × 1.45 = 0.87 s — or a part is cut off mid-fade. A blade's is
-        /// <see cref="CutBeats.LIFE_SECONDS"/>, which covers its slash and its sparks the same way.
+        /// <see cref="CutBeats.LIFE_SECONDS"/>, which covers its slash and its sparks the same way, and a rainbow ball's
+        /// <see cref="PrismBeats.LIFE_SECONDS"/>.
         /// </summary>
         public const float LIFE_SECONDS = 0.95f;
 
@@ -74,6 +75,7 @@ namespace BS3D.Effects
             public bool Active;
             public bool Reported;        //has its report been played and its jolt handed out
             public bool Blade;           //a blade's impact (#767) rather than a bomb's: see Cut
+            public bool Prism;           //a rainbow ball's impact (#1273), a burst of rainbow plasma: see Prism
             public bool Hurried;         //a shot was fired while it burned: it plays out CutBeats.HURRY_RATE times as fast
             public CutSlash Slash;       //a blade's slash: its line, where its middle is and how far it reaches
         }
@@ -139,10 +141,32 @@ namespace BS3D.Effects
         }
 
         /// <summary>
-        /// A shot was fired: every blade still burning plays the rest of its picture <see cref="CutBeats.HURRY_RATE"/> times as
+        /// A rainbow ball's impact (#1273), at <paramref name="landed"/>, at <paramref name="size"/> (0 to 1): see
+        /// <see cref="Blasts.Prism"/>. Reported already: the landing answers with its own sound and the session heaves the
+        /// camera.
+        /// </summary>
+        public void Prism(Vector3 landed, float size)
+        {
+            int slot = FreeOrOldestSlot();
+
+            _blasts[slot] = new Blast
+            {
+                Position = landed,
+                Age = 0f,
+                Link = 0,
+                Size = MathHelper.Clamp(size, 0f, 1f),
+                Active = true,
+                Reported = true,
+                Prism = true
+            };
+        }
+
+        /// <summary>
+        /// A shot was fired: every power-up round's picture still burning - a blade's or a rainbow ball's plasma - plays the
+        /// rest of itself <see cref="CutBeats.HURRY_RATE"/> times as
         /// fast (#765: skippable, #767's review: eased, not stepped), the slash thinning and cooling to amber, the sparks
         /// running out and the light fading through every age they would have passed, so the field clears in a few frames
-        /// and nothing vanishes in one. Returns whether a blade was hurried now.
+        /// and nothing vanishes in one. Returns whether one was hurried now.
         /// </summary>
         public bool HurryBlades()
         {
@@ -150,7 +174,7 @@ namespace BS3D.Effects
 
             for (int i = 0; i < _blasts.Length; i++)
             {
-                if (!_blasts[i].Active || !_blasts[i].Blade || _blasts[i].Hurried) continue;
+                if (!_blasts[i].Active || !(_blasts[i].Blade || _blasts[i].Prism) || _blasts[i].Hurried) continue;
 
                 _blasts[i].Hurried = true;
                 any = true;
@@ -198,7 +222,8 @@ namespace BS3D.Effects
                     due |= 1 << i;
                 }
 
-                if (_blasts[i].Age > (_blasts[i].Blade ? CutBeats.LIFE_SECONDS : LIFE_SECONDS)) _blasts[i].Active = false;
+                float life = _blasts[i].Blade ? CutBeats.LIFE_SECONDS : _blasts[i].Prism ? PrismBeats.LIFE_SECONDS : LIFE_SECONDS;
+                if (_blasts[i].Age > life) _blasts[i].Active = false;
             }
 
             return due;
@@ -222,8 +247,11 @@ namespace BS3D.Effects
                 //Squared, the ceiling flash's rule: unmistakable on the frame it goes off, thinned well before its end. A
                 //blade's is its own (#767): never under half strength, however little the cut freed - the strike itself is the
                 //event - and lasting with its slash and sparks (CutBeats.LightStrength), hurried with them by a shot.
+                //A rainbow ball's (#1273) follows the blade's rule and turns through the spectrum as it fades
+                //(PrismBeats.LightColour).
                 float strength;
                 if (blast.Blade) strength = CutBeats.LightStrength(blast.Age, blast.Size);
+                else if (blast.Prism) strength = PrismBeats.LightStrength(blast.Age, blast.Size);
                 else
                 {
                     if (blast.Age >= LIGHT_SECONDS) continue;
@@ -235,7 +263,7 @@ namespace BS3D.Effects
 
                 total += strength;
                 weighted += blast.Position * strength;
-                tinted += (blast.Blade ? BLADE_LIGHT_COLOR : LIGHT_COLOR) * strength;
+                tinted += (blast.Blade ? BLADE_LIGHT_COLOR : blast.Prism ? PrismBeats.LightColour(blast.Age) : LIGHT_COLOR) * strength;
                 largest = MathF.Max(largest, blast.Size);
             }
 
@@ -254,11 +282,12 @@ namespace BS3D.Effects
             return true;
         }
 
-        /// <summary>Whether any slot holds a blade still burning: only then does the draw take the blade's extra sparks.</summary>
-        public bool AnyBlade()
+        /// <summary>Whether any slot holds a power-up round's picture still burning (a blade's or a rainbow ball's): only then
+        /// does the draw take the extra sparks, which a bomb collapses.</summary>
+        public bool AnyExtraSparks()
         {
             for (int i = 0; i < _blasts.Length; i++)
-                if (_blasts[i].Active && _blasts[i].Blade) return true;
+                if (_blasts[i].Active && (_blasts[i].Blade || _blasts[i].Prism)) return true;
 
             return false;
         }

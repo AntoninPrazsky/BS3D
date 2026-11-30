@@ -11,7 +11,7 @@ namespace BS3D.Screens
     /// Each chip used to be right-aligned as a whole, so its keycap stood at "the right edge minus its own caption",
     /// and three chips' captions of three lengths left their keycaps a ragged column (the owner's playtest, read off a
     /// frame at 1735, 1693 and 1700 px). The column's two widths are the widest a chip can show and not this frame's, so it does
-    /// not move when "Swap" becomes "Swap used" or the hand moves to the pad.
+    /// not move when "Prism" becomes "Prism used" or the hand moves to the pad.
     /// </para>
     /// </summary>
     internal readonly struct ChipColumnLayout

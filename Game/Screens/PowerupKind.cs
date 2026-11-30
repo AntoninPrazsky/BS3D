@@ -9,6 +9,9 @@ namespace BS3D.Screens
     /// machinery instead (a future direct-state kind, touching some other subsystem with no shot involved at
     /// all, is explicitly out of #392's own scope). A small byte enum, the same closed-set idiom every other
     /// axis in this codebase already is.
+    /// <para>
+    /// The values run without a gap: a run's charges are an array indexed by them (<c>LevelRun.PowerupCharges</c>).
+    /// </para>
     /// </summary>
     internal enum PowerupKind : byte
     {
@@ -16,12 +19,12 @@ namespace BS3D.Screens
         None = 0,
 
         /// <summary>
-        /// Exchanges the muzzle slot with the one behind it (#392's own proof of the activation contract,
-        /// the shape with the fewest moving parts) — deferring the ball about to fire by one shot. The
-        /// queue's only reorder; everything else this game does to a magazine changes a slot's colour, never
-        /// its place.
+        /// The Prism (#1273): turns the round in the bore into a <see cref="BallKind.Wildcard"/>, the rainbow ball, which
+        /// takes the colour that completes a group where it lands. Named for what it does to plain light, and not "the
+        /// Rainbow": a power-up and a special ball never share a word (#765). Refused while the round is already a rainbow
+        /// ball or a cutter (a charge spent to lose the other tool's round) or no shot is left to fire it with.
         /// </summary>
-        Swap = 1,
+        Prism = 1,
 
         /// <summary>
         /// The anchor cut (#213): turns the round in the bore into a
@@ -29,21 +32,7 @@ namespace BS3D.Screens
         /// hung on that storey falls (#692); aimed where it would take more than the lower half of the cluster it is refused like an aim past the
         /// elevation clamp (<c>_cutterRefused</c>). Refused while the round is already a cutter or a wildcard (a wildcard turned into a cutter
         /// would be a charge spent to lose a wildcard).
-        /// <para>
-        /// The values run without a gap: a run's charges are an array indexed by them (<c>LevelRun.PowerupCharges</c>).
-        /// </para>
         /// </summary>
         Cut = 2,
-    }
-
-    /// <summary>What is true of a <see cref="PowerupKind"/> whatever session holds it.</summary>
-    internal static class PowerupKinds
-    {
-        /// <summary>
-        /// Whether a press of <paramref name="kind"/> takes one of the level's charges. <b>The Swap takes none</b> (#1269,
-        /// the owner's ruling of 2026-11-28): it is a control, pressed as often as the player likes, and the one "charge"
-        /// a level that offers it starts with is only what its chip stands on. The Cut is spent.
-        /// </summary>
-        internal static bool Spends(PowerupKind kind) => kind != PowerupKind.Swap;
     }
 }
