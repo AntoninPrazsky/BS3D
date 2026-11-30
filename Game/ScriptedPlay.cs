@@ -40,8 +40,6 @@ namespace BS3D
     /// it; <c>walk=</c> and <c>turn=</c> sit outside the gate on purpose and do not).</item>
     /// <item><c>swap=&lt;t1,t2,…&gt;</c> — presses the swap key at those seconds (#213), through the very call E makes, so
     /// a second press on a level with one swap is the refusal a player would hear.</item>
-    /// <item><c>brake=&lt;t1,t2,…&gt;</c> — presses the ceiling's brake key at those seconds (#213), through the very call Q
-    /// makes, so a press with the glass still at rest is the refusal a player would hear.</item>
     /// <item><c>skiptakeover=&lt;t1,t2,…&gt;</c> — presses the skip at those seconds (#1106), through the very call Space, a click, the
     /// pad's A or right trigger and a touch make, so a press inside a takeover's lockout or with none running is spent on
     /// nothing, as a player's is. Outside the focus gate, like <c>walk=</c>: a run that shows an opening skipped is
@@ -80,8 +78,6 @@ namespace BS3D
         private int _nextFire;
         private float[] _swap;
         private int _nextSwap;
-        private float[] _brake;
-        private int _nextBrake;
         private float[] _cut;
         private int _nextCut;
         private float[] _skip;
@@ -219,15 +215,6 @@ namespace BS3D
                 if (times == null || times.Length == 0) return false;
 
                 (Current ??= new ScriptedPlay())._cut = times;
-                return true;
-            }
-
-            if (arg.StartsWith("brake=", StringComparison.OrdinalIgnoreCase))
-            {
-                float[] times = ScreenshotWriter.ParseSeconds(arg.Substring("brake=".Length));
-                if (times == null || times.Length == 0) return false;
-
-                (Current ??= new ScriptedPlay())._brake = times;
                 return true;
             }
 
@@ -468,21 +455,12 @@ namespace BS3D
             return true;
         }
 
-        /// <summary>Whether a scheduled cut press has come due, consuming it - one a call, like <see cref="TryTakeBrake"/> (#213).</summary>
+        /// <summary>Whether a scheduled cut press has come due, consuming it - one a call, like <see cref="TryTakeSwap"/> (#213).</summary>
         internal bool TryTakeCut(float clock)
         {
             if (_cut == null || _nextCut >= _cut.Length || clock < _cut[_nextCut]) return false;
 
             _nextCut++;
-            return true;
-        }
-
-        /// <summary>Whether a scheduled brake press has come due, consuming it - one a call, like <see cref="TryTakeSwap"/> (#213).</summary>
-        internal bool TryTakeBrake(float clock)
-        {
-            if (_brake == null || _nextBrake >= _brake.Length || clock < _brake[_nextBrake]) return false;
-
-            _nextBrake++;
             return true;
         }
 

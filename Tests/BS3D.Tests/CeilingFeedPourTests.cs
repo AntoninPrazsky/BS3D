@@ -8,8 +8,8 @@ using Xunit;
 namespace BS3D.Tests
 {
     /// <summary>
-    /// #726: a pour of blue ceiling steps climbs. <see cref="CeilingFeedPour"/> places each blue step (a feed, or the Brake's
-    /// lift) in its run: a semitone above the last while they keep coming, to a fifth, and from the bottom again after a gap.
+    /// #726: a pour of blue ceiling steps climbs. <see cref="CeilingFeedPour"/> places each blue step (a tall level's
+    /// feed) in its run: a semitone above the last while they keep coming, to a fifth, and from the bottom again after a gap.
     /// It is driven here the way the session drives it, beside <see cref="CeilingDescent.Update"/> on the same frame seconds,
     /// so what is held is the rule against the descent's real timing: the queued steps of one feed come inside the window at
     /// any frame rate, a red step plays at its own pitch and does not break a pour, and a pause (the screen not updated at

@@ -663,7 +663,7 @@ namespace BS3D
         private const int HUD_FONT_TUTORIAL_DETAIL = 120;
         private const int HUD_FONT_PROMPT = 228;
 
-        //THE POWER-UP CHIPS' OWN PAIR (#703), a fifth smaller than the card's. The permanent chips (Swap, Brake, Cut, #213 and
+        //THE POWER-UP CHIPS' OWN PAIR (#703), a fifth smaller than the card's. The permanent chips (Swap, Cut, #213 and
         //#694) borrowed the cards' two figures above, which were sized on purpose for a line that MUST read for a few seconds
         //(#461), and a hint that stays up the whole level at that size was "far too huge" by the owner's account: a keycap
         //114 px tall at 1080p. His ruling is about 20 % smaller, "the words in step", so each is the card's figure times 0.8

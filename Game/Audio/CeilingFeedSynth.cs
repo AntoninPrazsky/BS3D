@@ -3,16 +3,16 @@ using System;
 namespace BS3D.Audio
 {
     /// <summary>
-    /// The blue step's sound as a bake (#726): what plays when the glass comes down to feed a tall level, or the Brake lifts
-    /// it, and <c>Sfx/ceiling-feed.ogg</c> is not there. The recording is the sound; this stands behind a missing file the way
+    /// The blue step's sound as a bake (#726): what plays when the glass comes down to feed a tall level
+    /// and <c>Sfx/ceiling-feed.ogg</c> is not there. The recording is the sound; this stands behind a missing file the way
     /// every generated effect's bake does (<c>ProceduralAudio.FromSfxOrBake</c>), and it is built to say what the recording
     /// says: good news, rising, in the band the owner's speakers play.
     /// <para>
     /// <b>Why the blue step has a sound of its own.</b> Until #726 it played the red step's recording turned down to 0.35, and
     /// that recording is a heavy plate's drone and settle with 86.7 % of its energy under 200 Hz. The owner listens on his
     /// monitor's built-in speakers, which carry almost nothing down there, so the pressure step (louder) was heard and the feed
-    /// step was not heard at all. A feed is a reward (the tall level handing the player more of its column) and the lift is
-    /// the player's own Brake, so the sound is the red step's opposite in every way the ear can tell: <b>rising</b> where the
+    /// step was not heard at all. A feed is a reward (the tall level handing the player more of its column),
+    /// so the sound is the red step's opposite in every way the ear can tell: <b>rising</b> where the
     /// red one falls and settles (every rising gesture in this game is a reward, every falling one a "no"), <b>tonal</b> where
     /// it is a rumble, short, and carried in 300 Hz-4 kHz with only a light warm body under it.
     /// </para>

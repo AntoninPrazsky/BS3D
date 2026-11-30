@@ -301,9 +301,8 @@ namespace Prazsky.BS3D.Levels
         /// <summary>
         /// The first block (counted from 1) whose levels come with an anchor cut (#213's third step): <b>the fourth chapter
         /// since #1269</b>, the Tower, the first whose levels are tall. The owner's wish (2026-11-28): the Cut is first
-        /// shown on a tall level, where a storey taken out of the working band drops the most. It was the fifth from #705,
-        /// behind the Brake's fourth; with the Brake granted nowhere (<see cref="BrakeChargesAt"/>) the slot is free, and one
-        /// new tool still arrives a chapter, after the queue's (the third). One a level, never carried over.
+        /// shown on a tall level, where a storey taken out of the working band drops the most. One
+        /// new tool arrives a chapter, after the queue's (the third). One a level, never carried over.
         /// </summary>
         public const int CUT_FROM_BLOCK = 4;
 
@@ -314,20 +313,6 @@ namespace Prazsky.BS3D.Levels
         /// </summary>
         public int CutChargesAt(int index) =>
             index >= 0 && index < Count && HasBlocks && BlockNumber(index) >= CUT_FROM_BLOCK ? 1 : 0;
-
-        /// <summary>
-        /// How many Brake charges the level at <paramref name="index"/> starts with: <b>none, anywhere, since #1269</b>
-        /// (the owner's ruling of 2026-11-28: the Brake goes). He never needed it, neither outside player felt a threat it
-        /// answers (#1016), and the second one's 87 losses, every one at the line, were on levels that last 23 seconds:
-        /// one step of the glass given back once a level decides none of them. From #705 it was one a level from the
-        /// fourth block on wherever the ceiling steps.
-        /// <para>
-        /// The tool itself is still built (the Game's <c>CeilingDescent.Brake</c>, its chip and its card) and the testing
-        /// argument <c>powerups=brake:1</c> still grants it, so bringing it back is this one line until the owner has played
-        /// without it; a method and not a constant, so the callers that ask per level stand as they are.
-        /// </para>
-        /// </summary>
-        public int BrakeChargesAt(int index) => 0;
 
         #endregion
 

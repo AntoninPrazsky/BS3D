@@ -16,7 +16,7 @@ namespace BS3D.Tests
         private const float GAP = 7f;
         private const float EPSILON = 1e-3f;
 
-        //The widest glyph either device draws, the pictograms' width, and the widest caption a chip can show ("Brake used")
+        //The widest glyph either device draws, the pictograms' width, and a caption column of the widest caption's order of size
         private const float GLYPH_COLUMN = 42f;
         private const float ICON = 30f;
         private const float CAPTION_COLUMN = 120f;

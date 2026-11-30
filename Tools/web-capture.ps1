@@ -114,7 +114,7 @@
     Show the aim beam and the ghost ball, which a capture hides (nobody holds the aim of a clip).
 
 .PARAMETER GameArgs
-    More arguments for the Game, as one string: the scripted ones (fire=, aim=, sweep=, cut=, swap=, brake=, rmb=, wind=, powerups=, seed=, sceneseed=...)
+    More arguments for the Game, as one string: the scripted ones (fire=, aim=, sweep=, cut=, swap=, rmb=, wind=, powerups=, seed=, sceneseed=...)
     on the capture's clock, e.g. 'seed=7 aim=3:35:0 fire=4,5.2 cut=8 fire=9'.
 
 .PARAMETER OutDir

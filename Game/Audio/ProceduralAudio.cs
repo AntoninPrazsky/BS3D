@@ -202,7 +202,7 @@ namespace BS3D.Audio
         private readonly SoundEffect _ceilingStep;
 
         /// <summary>
-        /// The blue step's own sound (#726): the glass coming down to feed a tall level, or lifted by the Brake. See
+        /// The blue step's own sound (#726): the glass coming down to feed a tall level. See
         /// <see cref="PlayCeilingStep"/> and <see cref="CeilingFeedSynth"/>.
         /// </summary>
         private readonly SoundEffect _ceilingFeed;
@@ -319,7 +319,7 @@ namespace BS3D.Audio
         private const int CEILING_VOICES = 2;
         private const float CEILING_LEVEL = 0.5f;
 
-        //The blue step's own sound (#726): a feed bringing a tall level's column back into reach, and the Brake's lift.
+        //The blue step's own sound (#726): a feed bringing a tall level's column back into reach.
         //Until #726 it was the red step's bass recording at 0.35, and on the owner's monitor speakers, which carry almost
         //nothing under 200 Hz, it was not heard at all. Its own sound is in the mids, so a LOWER level than that is far
         //more audible: measured as played (A-weighted, loudest 400 ms, through a 250 Hz high-pass standing in for the
@@ -2802,8 +2802,8 @@ namespace BS3D.Audio
         /// <para>
         /// <b>Two sounds, as the flash has two colours (#726).</b> The red step (the pressure) is
         /// <c>Sfx/ceiling-step.ogg</c>, a heavy plate's drone and settle, or <see cref="BakeCeilingStep"/> when the file is
-        /// not there. The blue step (<paramref name="feed"/>: a tall level's column brought back into reach, or the Brake's
-        /// lift) is <c>Sfx/ceiling-feed.ogg</c>, or <see cref="CeilingFeedSynth"/> when it is not: a rising, tonal sound in
+        /// not there. The blue step (<paramref name="feed"/>: a tall level's column brought back into
+        /// reach) is <c>Sfx/ceiling-feed.ogg</c>, or <see cref="CeilingFeedSynth"/> when it is not: a rising, tonal sound in
         /// the mids, because it is good news and because the red one's bass, turned down, was not heard at all on the
         /// owner's monitor speakers.
         /// </para>
@@ -2815,7 +2815,7 @@ namespace BS3D.Audio
         /// </para>
         /// </summary>
         /// <param name="plate">Where the glass is: the sound is placed there.</param>
-        /// <param name="feed">A blue step (a feed or the Brake's lift) rather than a red one.</param>
+        /// <param name="feed">A blue step (a tall level's feed) rather than a red one.</param>
         /// <param name="semitones">How far up its pour a blue step is (<see cref="CeilingFeedPour.Step"/>); 0 for a red one.</param>
         /// <returns>
         /// Which buffer spoke and the volume its voice was handed: the <c>[ceiling]</c> line prints them, the one record a

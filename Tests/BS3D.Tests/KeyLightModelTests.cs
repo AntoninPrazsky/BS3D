@@ -85,7 +85,6 @@ namespace BS3D.Tests
             Assert.Equal(KeyLightModel.Bit(LitKey.Space), KeyLightModel.KeysFor(Tutorial.Lesson.Fire, 0));
             Assert.Equal(KeyLightModel.Bit(LitKey.A) | KeyLightModel.Bit(LitKey.D), KeyLightModel.KeysFor(Tutorial.Lesson.Traverse, 0));
             Assert.Equal(KeyLightModel.Bit(LitKey.W) | KeyLightModel.Bit(LitKey.S), KeyLightModel.KeysFor(Tutorial.Lesson.Walk, 0));
-            Assert.Equal(KeyLightModel.Bit(LitKey.Q), KeyLightModel.KeysFor(Tutorial.Lesson.Brake, 0));
             Assert.Equal(KeyLightModel.Bit(LitKey.R), KeyLightModel.KeysFor(Tutorial.Lesson.Cut, 0));
 
             //The lean-and-walk card asks for the mouse first and the walk second

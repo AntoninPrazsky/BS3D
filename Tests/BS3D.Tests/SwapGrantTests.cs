@@ -32,13 +32,12 @@ namespace BS3D.Tests
 
         /// <summary>
         /// The Swap is free (#1269): a press takes no charge, so the one a level that offers it starts with is still there
-        /// after any number of presses. The Brake and the Cut are spent.
+        /// after any number of presses. The Cut is spent.
         /// </summary>
         [Fact]
-        public void ASwapTakesNoChargeAndTheOtherToolsDo()
+        public void ASwapTakesNoChargeAndTheCutDoes()
         {
             Assert.False(BS3D.Screens.PowerupKinds.Spends(BS3D.Screens.PowerupKind.Swap));
-            Assert.True(BS3D.Screens.PowerupKinds.Spends(BS3D.Screens.PowerupKind.Brake));
             Assert.True(BS3D.Screens.PowerupKinds.Spends(BS3D.Screens.PowerupKind.Cut));
 
             //And the press is where it is asked: a session that took a charge for every kind would pass the three lines above

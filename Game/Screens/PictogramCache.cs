@@ -17,7 +17,7 @@ namespace BS3D.Screens
     }
 
     /// <summary>
-    /// The chips' three pictograms and their backings at one <see cref="PictogramKey"/>, indexed as
+    /// The chips' pictograms and their backings at one <see cref="PictogramKey"/>, indexed as
     /// <see cref="PictogramCache.KINDS"/>, and where they came from.
     /// </summary>
     internal sealed class PictogramSet
@@ -65,7 +65,7 @@ namespace BS3D.Screens
     internal sealed class PictogramCache
     {
         /// <summary>The kinds a set holds, in its order.</summary>
-        internal static readonly PowerupKind[] KINDS = { PowerupKind.Swap, PowerupKind.Brake, PowerupKind.Cut };
+        internal static readonly PowerupKind[] KINDS = { PowerupKind.Swap, PowerupKind.Cut };
 
         /// <summary>The sizes kept: a window dragged through many heights in the menu leaves no more files than this.</summary>
         internal const int KEPT = 12;

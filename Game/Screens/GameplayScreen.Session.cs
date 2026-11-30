@@ -132,7 +132,7 @@ namespace BS3D.Screens
             if (_run.Benchmark) _tutorial.BeginLevel(-1, 0, 0, null, retry: retry);
             else
                 _tutorial.BeginLevel(tutorialLevel ? chapter : -1, levelInChapter, chapterLength, LevelCeilingStep(index),
-                    swapOffered: _run.SwapOffered, retry: retry, kindsOnMap: _kindsOnMap, brakeOffered: _run.BrakeOffered,
+                    swapOffered: _run.SwapOffered, retry: retry, kindsOnMap: _kindsOnMap,
                     cutOffered: _run.CutOffered, aimHintArmed: _tutorial.HasBeenTaught(Tutorial.Lesson.LeanIn) || !tutorialLevel,
                     deadWeightArmed: true);
 

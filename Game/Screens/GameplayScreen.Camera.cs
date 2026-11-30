@@ -343,7 +343,7 @@ namespace BS3D.Screens
         /// <summary>
         /// One of the four top corners of the cluster's top row (0..3), over the plate's footprint as the fit measures
         /// it. The row is the glass's underside, where the top balls hang (their tops are socketed to it), so it follows
-        /// the descent and a brake — or the framed window's top (<see cref="FramedTopY"/>) where that is lower, as it is
+        /// the descent — or the framed window's top (<see cref="FramedTopY"/>) where that is lower, as it is
         /// at the opening of any field of 16 levels or more and on a tall level until the column hangs whole in the
         /// frame, so a low aim never takes what the fit framed, nor the band #842 holds, off the top of the frame.
         /// </summary>
@@ -501,7 +501,6 @@ namespace BS3D.Screens
             //The overview tilt's zero sits under the clamp the level opens against (#720): re-angled with it on a resize,
             //and held through the attempt when the clamp lifts
             _aimTiltOpeningLimit = OpeningElevationLimit();
-            MarkBrakeReachStale();
 
             //The lens's trail starts behind the gun rather than easing in from where the last level left it
             //(#366) — a placed gun is a placed camera, the same rule Cannon.RestRadius follows for the walk. The aim's
@@ -580,8 +579,8 @@ namespace BS3D.Screens
         private float _tallAimHeldHorizontal;
 
         //Set once what is left of the cluster hangs whole inside the framed window (#842): from then on the tall level
-        //is aimed the way a short one is, at the gun's full range, until the next load. A ratchet, so a brake that lifts
-        //the glass back a step does not take the freedom away again.
+        //is aimed the way a short one is, at the gun's full range, until the next load. A ratchet: once lifted it stays
+        //lifted, whatever the cluster does next.
         private bool _tallAimLifted;
 
         /// <summary>
@@ -691,7 +690,6 @@ namespace BS3D.Screens
 
             _tallAimLifted = true;
             _cannon.ElevationLimit = SolveElevationLimit();
-            MarkBrakeReachStale();
 
             Console.WriteLine($"[aimlimit] lifted {before * RAD_TO_DEG:F1} -> {_cannon.ElevationLimit * RAD_TO_DEG:F1} deg:"
                 + $" the cluster hangs whole in the frame (glass {_ceilingDescent.RestY - _ceilingDescent.TargetY:F2} below rest,"
@@ -700,7 +698,7 @@ namespace BS3D.Screens
 
         /// <summary>
         /// Where the lattice hangs in the world <b>now</b>: <see cref="_clusterWorldOffset"/>, fixed at the load,
-        /// lowered by every ceiling descent since and raised by every brake (<see cref="CeilingDescent.RestY"/> less its
+        /// lowered by every ceiling descent since (<see cref="CeilingDescent.RestY"/> less its
         /// <see cref="CeilingDescent.TargetY"/>). What says which levels the frame holds now
         /// (<see cref="FramedLevelTop"/>), and so when a tall level's clamp lifts. The clamp itself is measured at
         /// the load's hang on purpose (<see cref="SolveElevationLimit"/>, #842). The structure's own stretch under

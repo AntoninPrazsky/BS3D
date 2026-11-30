@@ -110,7 +110,7 @@ namespace BS3D.Screens
 
         //PromptFont's own glyphs, the tutorial's constants exactly (Tutorial.cs) — one face, one set of
         //codepoints, so a key drawn here and the same key drawn on a card cannot come out different
-        private const string KEY_W = "Ｗ", KEY_A = "Ａ", KEY_S = "Ｓ", KEY_D = "Ｄ", KEY_E = "Ｅ", KEY_Q = "Ｑ", KEY_R = "Ｒ";
+        private const string KEY_W = "Ｗ", KEY_A = "Ａ", KEY_S = "Ｓ", KEY_D = "Ｄ", KEY_E = "Ｅ", KEY_R = "Ｒ";
         private const string MOUSE = "⟼", MOUSE_LEFT = "⟵", MOUSE_RIGHT = "⟶";
 
         //The tabs in the order a player needs them (#857): which key does what first - what a player opens Help for - then
@@ -1099,9 +1099,9 @@ namespace BS3D.Screens
         }
 
         //The pad's half of every line (#799), the tutorial's bindings exactly (Tutorial.cs): the right stick aims, the right
-        //trigger fires, the left holds the precise aim, the left stick walks and steps, X, Y and the right bumper are the
-        //three power-ups, and the Menu button pauses. Each line is the action's name and what the key does, and nothing
-        //more (#997): the mechanics behind a power-up are the Cutter's entry on ODD BALLS and THE GLASS's brake, and the
+        //trigger fires, the left holds the precise aim, the left stick walks and steps, X and the right bumper are the
+        //two power-ups, and the Menu button pauses. Each line is the action's name and what the key does, and nothing
+        //more (#997): the mechanics behind a power-up are the Cutter's entry on ODD BALLS, and the
         //chapter it arrives in is LevelSet's own constant, so a moved power-up cannot leave a stale chapter here
         //Precise aim's line as Settings has it (#1054): the table's words are the hold's, and a toggle's replace them
         private const string PRECISE_AIM = "Precise aim";
@@ -1150,7 +1150,7 @@ namespace BS3D.Screens
                     name == PRECISE_AIM && Game.PreciseAimToggles ? PRECISE_AIM_TOGGLE : _phone && what == FIRE_KEY ? "" : what,
                     keyWidth, padWidth, nameWidth));
 
-            //Under the table, one line each: when the three power-ups arrive and their price, said once for the three, and the
+            //Under the table, one line each: when the power-ups arrive and their price, said once for both, and the
             //keys that are not play. The tab fits its frame with both (#997), as it did not with the price on every line
             column.Widgets.Add(Paragraph("Power-ups", $"Swap from chapter\u00A0{LevelSet.SWAP_FROM_BLOCK}, as often as you like. Cut from chapter\u00A0{LevelSet.CUT_FROM_BLOCK}, once a level."));
             //Not on a phone (#1052), which has no such keys and no window, nor in the phone layout the desktop emulates one in

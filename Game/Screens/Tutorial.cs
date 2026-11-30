@@ -86,8 +86,8 @@ namespace BS3D.Screens
         {
             Aim, Fire, Match, LeanIn, Ceiling, Line, Traverse, Walk, Combine, Streak, Budget, LineRule, ThrowAway, Swap,
 
-            //The other two power-ups' cards, beside the Swap's (#705) - see Definition.Tool
-            Brake, Cut,
+            //The other power-up's card, beside the Swap's (#705) - see Definition.Tool
+            Cut,
 
             //A card per special kind, the first time it is met (#735) - see Definition.Kind
             KindStone, KindGlass, KindBomb, KindZap, KindAcid, KindFrozen, KindInfectious, KindGravity, KindHeavy, KindBuckshot,
@@ -219,11 +219,10 @@ namespace BS3D.Screens
             public BallKind? Kind;
 
             /// <summary>
-            /// A <b>power-up's card</b> (#705): the Swap's, the Brake's or the Cut's. Like a kind card it belongs to no chapter
+            /// A <b>power-up's card</b> (#705): the Swap's or the Cut's. Like a kind card it belongs to no chapter
             /// and is taught once per player, and it is offered on the first level that grants the tool - the chip and its
             /// card arrive together, never the chip alone (the owner: "one new thing at a time, each taught the first time
-            /// the player sees it"). The Swap and the Cut are queued as the level opens; the Brake is contextual, armed and
-            /// shown on the glass's first pressure step, the one moment it has something to give back.
+            /// the player sees it"). Both are queued as the level opens.
             /// </summary>
             public bool Tool;
 
@@ -269,8 +268,6 @@ namespace BS3D.Screens
         private const string PAD_RIGHT_TRIGGER = "↗";
         private const string KEY_E = "Ｅ";
         private const string PAD_X = "⇐";
-        private const string KEY_Q = "Ｑ";
-        private const string PAD_Y = "⇑";
         private const string KEY_R = "Ｒ";
 
         //U+2199 is PromptFont's RB (PlayHud's Cut chip draws the same)
@@ -450,17 +447,6 @@ namespace BS3D.Screens
                 PadGlyph = PAD_X,
                 TouchGlyph = TOUCH_TAP, TouchCaption = "Tap Swap to swap the next two balls", TouchDetail = "As often as you like",
                 Praise = "Swapped!",
-            },
-            new()
-            {
-                //THE BRAKE (#213, #705): granted by no level since #1269 (LevelSet.BrakeChargesAt), so this card is reached
-                //only through powerups=brake:1. Contextual - the glass's first pressure step is the moment it has a step to
-                //give back, and the moment its chip lights - and an action card from there, done when the key is pressed.
-                Lesson = Lesson.Brake, Key = "brake", Tool = true, Contextual = true, Action = true,
-                Glyph = KEY_Q, Caption = "Lift the glass back one step", Detail = "One brake a level",
-                PadGlyph = PAD_Y,
-                TouchGlyph = TOUCH_TAP, TouchCaption = "Tap Brake to lift the glass back", TouchDetail = "One brake a level",
-                Praise = "Lifted!",
             },
             new()
             {
@@ -966,7 +952,6 @@ namespace BS3D.Screens
         /// <param name="chapterLength">How many levels the chapter has, which a lesson counted from its end is placed by.</param>
         /// <param name="ceilingStep">The level's ceiling cadence, for the glass lesson's caption; null skips that lesson.</param>
         /// <param name="swapOffered">Whether the level grants a Swap (#213): the Swap's card is offered where it does (#705).</param>
-        /// <param name="brakeOffered">Whether it grants a Brake: the Brake's card is armed for the glass's first step.</param>
         /// <param name="cutOffered">Whether it grants a Cut: the Cut's card is offered.</param>
         /// <param name="retry">Whether this is a retry of the level just played (Retry, Restart). A retry remembers the cards
         /// this run went through; any other start of a level is an entry into it, and shows its own cards again (#715).</param>
@@ -977,7 +962,7 @@ namespace BS3D.Screens
         /// <param name="deadWeightArmed">Whether the dead weight's card may be fired on this level (#1023): every level of
         /// play until it is taught, never the benchmark's.</param>
         internal void BeginLevel(int chapter, int levelInChapter, int chapterLength, int? ceilingStep, bool swapOffered = false,
-            bool retry = false, ReadOnlySpan<BallType> kindsOnMap = default, bool brakeOffered = false, bool cutOffered = false,
+            bool retry = false, ReadOnlySpan<BallType> kindsOnMap = default, bool cutOffered = false,
             bool aimHintArmed = false, bool deadWeightArmed = false)
         {
             Reset();
@@ -994,7 +979,7 @@ namespace BS3D.Screens
             QueueKinds(kindsOnMap);
 
             //And the tools' (#705), for the same reason: the level that first grants one is past the ladder's chapters
-            QueueTools(swapOffered, brakeOffered, cutOffered);
+            QueueTools(swapOffered, cutOffered);
 
             //And the precise-aim hint (#1012), wherever the session arms it - on any level, the ladder's or none; the reel
             //queues it so it can be photographed
@@ -1063,11 +1048,11 @@ namespace BS3D.Screens
 
         /// <summary>
         /// Offers the card of every tool this level grants that the player has not been taught (#705): the Swap's and the
-        /// Cut's queued, the Brake's armed for the glass's first pressure step. A card about a key that does nothing would
+        /// Cut's, queued. A card about a key that does nothing would
         /// be a lie, so a level that grants none - a set with no chapters, the testing argument's zero - offers none. The
-        /// reel queues all three.
+        /// reel queues both.
         /// </summary>
-        private void QueueTools(bool swapOffered, bool brakeOffered, bool cutOffered)
+        private void QueueTools(bool swapOffered, bool cutOffered)
         {
             foreach (Definition lesson in DEFINITIONS)
             {
@@ -1076,7 +1061,6 @@ namespace BS3D.Screens
                 bool offered = lesson.Lesson switch
                 {
                     Lesson.Swap => swapOffered,
-                    Lesson.Brake => brakeOffered,
                     Lesson.Cut => cutOffered,
                     _ => false,
                 };

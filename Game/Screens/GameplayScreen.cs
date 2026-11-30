@@ -695,12 +695,6 @@ namespace BS3D.Screens
         private const float CEILING_RUMBLE_SECONDS = CeilingDescent.SLIDE_SECONDS;
         private const float CEILING_RUMBLE_FEED_SCALE = 0.5f;
 
-        //The Brake's lift (#836), over the same slide: firmer than the descent's buzz and led by the heavy motor, so the
-        //glass heaving back up under the player's own press reads as a different thing from the pressure stepping down,
-        //and a reward rather than a warning. One a level at most, so it can be felt properly without becoming a nuisance.
-        private const float BRAKE_RUMBLE_LEFT = 0.14f;
-        private const float BRAKE_RUMBLE_RIGHT = 0.16f;
-
         //The pad's answer to the loss at the line (#378, asked for on the owner's first feel): the one ending the player
         //is cut out of, so the heaviest pulse the game sends — the heavy motor long, under the net's sear, and the buzz
         //short over it, the way PlayLineLoss is a burst on a long tail. Two kicks, because one Kick decays both motors
@@ -1605,7 +1599,7 @@ namespace BS3D.Screens
                     return;
                 }
 
-                //A capture run's scripted hands (#946): fire=, aim=, sweep=, rmb=, swap=, brake= and cut= on the capture's clock, as
+                //A capture run's scripted hands (#946): fire=, aim=, sweep=, rmb=, swap= and cut= on the capture's clock, as
                 //the focused frame's aim update runs them, and held off by a takeover as that is
                 if (Game.Capturing && !CameraTakeoverEngaged) StepScriptedHands();
             }
@@ -2426,9 +2420,8 @@ namespace BS3D.Screens
                 new ReadOnlySpan<PlayHud.BallMarker>(_profileBalls, 0, ballCount),
                 _magazineQueue, _tutorial, parts, _dozing.Letters,
                 swapCharges: _run.SwapOffered ? _run.PowerupCharges[(int)PowerupKind.Swap] : -1,
-                brakeCharges: _run.BrakeOffered ? _run.PowerupCharges[(int)PowerupKind.Brake] : -1,
                 cutCharges: _run.CutOffered ? _run.PowerupCharges[(int)PowerupKind.Cut] : -1,
-                brakeBlock: BrakeBlockNow(), cutBlocked: !CutRoundFits, kinds: _magazineKinds, queueFrom: _magazineFrom,
+                cutBlocked: !CutRoundFits, kinds: _magazineKinds, queueFrom: _magazineFrom,
                 queueFade: _magazineFade);
 
             if ((parts & HudParts.Play) == 0 && !awardsOnly) return;

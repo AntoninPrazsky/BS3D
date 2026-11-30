@@ -28,8 +28,8 @@ namespace BS3D.Screens
         /// <summary>
         /// Grants this level's starting charges. <b>The Swap from the third chapter (#213, #705), free since #1269</b>
         /// (<see cref="PowerupKinds.Spends"/>), by <see cref="Prazsky.BS3D.Levels.LevelSet.SwapChargesAt"/> — a rule of
-        /// the campaign and not a field of each level, so no shipped file carries one — the Cut from the fourth, the Brake
-        /// nowhere, and, on top of it, the testing argument
+        /// the campaign and not a field of each level, so no shipped file carries one — the Cut from the fourth,
+        /// and, on top of it, the testing argument
         /// (<c>powerups=swap:1</c>, <see cref="SessionTestOptions.ForcedPowerups"/>) in <c>wildcard=</c>'s own shape,
         /// which is how the mechanism was reachable and verifiable before any level granted it (#392). Called from
         /// <c>BuildLevel</c>, which is also what a retry runs, so a retried level is granted exactly what it was
@@ -46,7 +46,6 @@ namespace BS3D.Screens
             //The campaign's own grant first (#213, #705: one Swap a level from the third chapter), then the testing
             //argument on top of it — which assigns, so powerups=swap:3 is three and powerups=swap:0 is none.
             _run.PowerupCharges[(int)PowerupKind.Swap] = LevelSwapCharges(index);
-            _run.PowerupCharges[(int)PowerupKind.Brake] = LevelBrakeCharges(index);
             _run.PowerupCharges[(int)PowerupKind.Cut] = LevelCutCharges(index);
 
             string spec = _test.ForcedPowerups;
@@ -66,7 +65,6 @@ namespace BS3D.Screens
             }
 
             _run.SwapOffered = _run.PowerupCharges[(int)PowerupKind.Swap] > 0;
-            _run.BrakeOffered = _run.PowerupCharges[(int)PowerupKind.Brake] > 0;
             _run.CutOffered = _run.PowerupCharges[(int)PowerupKind.Cut] > 0;
         }
 
@@ -75,12 +73,6 @@ namespace BS3D.Screens
         /// in no set. Asked at install, and again by the HUD's chip to tell "spent" from "this level offers none".
         /// </summary>
         private int LevelSwapCharges(int index) => Game.LevelSet?.SwapChargesAt(index) ?? 0;
-
-        /// <summary>
-        /// How many Brake charges the level at <paramref name="index"/> is granted by the campaign (#213), 0 for a level in
-        /// no set or one whose ceiling never steps.
-        /// </summary>
-        private int LevelBrakeCharges(int index) => Game.LevelSet?.BrakeChargesAt(index) ?? 0;
 
         /// <summary>How many Cut charges the level at <paramref name="index"/> is granted by the campaign (#213), 0 for a level in no set.</summary>
         private int LevelCutCharges(int index) => Game.LevelSet?.CutChargesAt(index) ?? 0;
@@ -96,20 +88,12 @@ namespace BS3D.Screens
         internal bool OffersSwap => _run.SwapOffered;
 
         /// <summary>
-        /// Whether this level offers a Brake at all, spent or not (#213) - what the HUD's second chip and the "no" of a
-        /// refused press ask, as <see cref="OffersSwap"/> does for the Swap.
-        /// </summary>
-        internal bool OffersBrake => _run.BrakeOffered;
-
-        /// <summary>
         /// Whether <paramref name="kind"/> can fire right now: a charge left, and the same two guards
         /// <c>Shoot</c> already states for itself — not mid a camera takeover
         /// (<see cref="CameraTakeoverEngaged"/>) and not once the level is decided (<see cref="LevelDecided"/>).
         /// </summary>
         internal bool CanActivate(PowerupKind kind) =>
             kind != PowerupKind.None && _run.PowerupCharges[(int)kind] > 0 && !CameraTakeoverEngaged && !LevelDecided
-            //A brake has to have a step to give back: pressed with the glass at rest it is refused and keeps its charge (#213)
-            && (kind != PowerupKind.Brake || BrakeCanLift)
             //A cut needs an ordinary round in the bore to turn: never one that already is a cutter, and not a wildcard (#213)
             && (kind != PowerupKind.Cut || CutRoundFits);
 
@@ -118,15 +102,6 @@ namespace BS3D.Screens
         /// it, and since #844 the Cut chip shows "not now" while it does not hold, where it used to look ready and say no.
         /// </summary>
         private bool CutRoundFits => _magazine.Slot(0).Kind == BallKind.Normal && !_run.Score.OutOfShots;
-
-        /// <summary>
-        /// Why the brake cannot act now, for its chip (#844): the glass moving (it waits), or nothing it would lift — no
-        /// pressure step to give back, or on a tall level a lift that would take the column out of reach (#843).
-        /// </summary>
-        private PlayHud.BrakeBlock BrakeBlockNow() =>
-            BrakeCanLift ? PlayHud.BrakeBlock.None
-            : _ceilingDescent.Moving && _ceilingDescent.HasStepToGiveBack ? PlayHud.BrakeBlock.Wait
-            : PlayHud.BrakeBlock.NotNeeded;
 
         /// <summary>
         /// Spends one charge of <paramref name="kind"/> and applies its effect. A no-op, not an exception, on
@@ -168,12 +143,6 @@ namespace BS3D.Screens
 
                     Console.WriteLine(FormattableString.Invariant(
                         $"[swap] press: the rounds trade over {SwapMotion.SECONDS:F2} s, the next shot is {LoadedColour(0)} at once"));
-                    break;
-
-                case PowerupKind.Brake:
-                    _ceilingDescent.Brake();
-                    AnnounceCeilingBrake();
-                    _tutorial.Report(Tutorial.Lesson.Brake);
                     break;
 
                 case PowerupKind.Cut:
@@ -222,20 +191,8 @@ namespace BS3D.Screens
             else if (_run.CutOffered && !CameraTakeoverEngaged && !LevelDecided) Game.Audio.PlayShotRefused();
         }
 
-        /// <summary>Whether this level offers an anchor cut at all, spent or not (#213) - <see cref="OffersBrake"/>'s third.</summary>
+        /// <summary>Whether this level offers an anchor cut at all, spent or not (#213) - <see cref="OffersSwap"/>'s twin for the Cut.</summary>
         internal bool OffersCut => _run.CutOffered;
-
-        /// <summary>
-        /// The press of the brake key (or the pad's Y) (#213): lifts the glass a step when it can, and says no when this level
-        /// offers a brake and it cannot fire — spent, with the glass still at rest (nothing to give back), or on a tall level
-        /// with the lift taking the underside out of reach (#843); the charge is kept in both of the last two. Silent on a level
-        /// that offers none.
-        /// </summary>
-        private void PressBrake()
-        {
-            if (CanActivate(PowerupKind.Brake)) Activate(PowerupKind.Brake);
-            else if (_run.BrakeOffered && !CameraTakeoverEngaged && !LevelDecided) Game.Audio.PlayShotRefused();
-        }
 
         #region The Swap's hint (#845)
 
