@@ -91,9 +91,11 @@ namespace BS3D.Tools.LevelGen
         internal const string MUSIC_RINGS = "bloom";
         internal const string MUSIC_GALLERY = "mural";
         internal const string MUSIC_COIL = "ember";
-        //The Tower's own since #280: bohemia's generated variations read as brass-band folk (a dechovka) to the owner
-        //on every mountain level, and the style went whole, as Dechovka itself did in #264
-        internal const string MUSIC_TOWER = "summit";
+        //The Tower plays NEBULA (#1270): the owner gave each of v1.0's seven scenes its music on 2026-11-30, the Mountains
+        //the family the Nebula chapter was written for, and that chapter plays it too until the set is rebuilt as the
+        //seven (#1263). Summit, the Tower's from #280 (bohemia's generated variations read as brass-band folk, a
+        //dechovka, to the owner on every mountain level), went to the Aurora: see MUSIC_SILHOUETTES
+        internal const string MUSIC_TOWER = "nebula";
         internal const string MUSIC_REVEAL = "nocturne";
         internal const string MUSIC_QUARRY = "lunar";
         internal const string MUSIC_NEBULA = "nebula";
@@ -115,16 +117,10 @@ namespace BS3D.Tools.LevelGen
         //the dechovka the owner turned away twice (#264, #280).
         internal const string MUSIC_BIGTOP = "bigtop";
 
-        //THE SILHOUETTES' PUPPET (#558, #732). The chapter borrowed the Quarry's LUNAR when #491 inserted it, the
-        //one reprise left after #486; it has a family of its own, briefed for the chapter's character rather
-        //than its hour: shadow-puppet theatre under the northern lights. The first ten (#558) were light comedy
-        //(a caper, a rag, a toybox, a cheeky tango); the owner's ruling of 2026-10-11 (#732) is mysterious and
-        //magical, with a melody, so the ten are now a fairy-tale clarinet theme, a dark waltz, Nordic folk, a
-        //shadow-theatre gamelan, baroque harpsichord, late-night jazz, trip-hop, a fantasy orchestra, an oud tale
-        //and an aurora synth-pop, each carrying a tune in the mid range the way the desert's ember family does.
-        //Like every family it ships on the owner's ear: a recording he dislikes is one re-render, and this
-        //constant is the one line that would hand the chapter back to lunar.
-        internal const string MUSIC_SILHOUETTES = "puppet";
+        //THE SILHOUETTES PLAY SUMMIT (#1270), the family the Mountains had: the owner's assignment of 2026-11-30. The
+        //chapter's own puppet family (#558, #732: shadow-puppet theatre under the northern lights) he dropped whole
+        //the day before, and its recordings left the game with this line.
+        internal const string MUSIC_SILHOUETTES = "summit";
 
         //WHAT EACH CHAPTER'S BALLS ARE MADE OF. A property of the block exactly as the music is — the
         //material changes when the chapter does and not when the level does — and stated once per block here
