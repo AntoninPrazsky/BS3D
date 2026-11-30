@@ -984,8 +984,10 @@ namespace Prazsky.BS3D.Physics
             if (_thawedCells.Count > 0) Console.WriteLine($"[shot] thawed {_thawedCells.Count} frozen ball(s)"
                 + $" beside a group of {released.Matched}");
 
+            //What it was fired as goes with it (#1273): a rainbow ball's landing is answered with a burst of its own, and by
+            //here the ball itself is an ordinary one of the colour it took
             BallLanded?.Invoke(new BallLanding(released, restPosition, physicsBall.Type, cell, coloured,
-                _thawedCells.Count, _detonations, push: LastPush));
+                _thawedCells.Count, _detonations, kind: shotKind, push: LastPush));
 
             return true;
         }

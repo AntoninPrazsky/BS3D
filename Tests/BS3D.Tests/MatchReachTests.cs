@@ -9,9 +9,9 @@ using Xunit.Abstractions;
 namespace BS3D.Tests
 {
     /// <summary>
-    /// #845: <see cref="MatchReach"/>, "has a shot of this colour anywhere to score", which the Swap chip's hint asks of the
-    /// round in the bore and the round behind it. Its one promise is the direction it errs in: <b>"none" is certain</b>, so
-    /// the chip never points at the Swap while the bore has a match to be had. Both answers are seen here on fields built
+    /// #845: <see cref="MatchReach"/>, "has a shot of this colour anywhere to score", which the Prism chip's hint asks of the
+    /// round in the bore and of the other colours. Its one promise is the direction it errs in: <b>"none" is certain</b>, so
+    /// the chip never points at the Prism while the bore has a match to be had. Both answers are seen here on fields built
     /// for them, and the "somewhere" answer is held against the match rule's own walk over every shipped level.
     /// </summary>
     public class MatchReachTests
@@ -257,7 +257,7 @@ namespace BS3D.Tests
         /// The certain "nowhere" on real data (BestPractices.md §10: the branch seen to fire): Chest, a chapter-six level, is a
         /// hollow box whose white lines the inside of a sealed hold. A white shot placed in the hold would complete a group of
         /// dozens, but no shot can fly in until the box is opened, so a white round in the bore has nowhere to score, which is
-        /// the moment the Swap's hint is for.
+        /// the moment the Prism's hint is for.
         /// </summary>
         [Fact]
         public void The_chests_white_is_sealed_in_its_hold()

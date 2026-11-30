@@ -133,15 +133,15 @@ namespace BS3D.Screens
                 //Space fires; the gamepad fires off its right trigger, read with the aim (below)
                 if (Game.IsKeyEdge(keyboard, Keys.Space)) Shoot();
 
-                //E (the pad's X) is the Swap (#392, #213) - a fixed, un-aimed action, unlike a shot, so it needs no
-                //direction and no muzzle. PressSwap asks CanActivate rather than assuming: a charge might be
-                //spent, the level might already be decided, or a camera takeover might have started the very
-                //frame this edge fired.
+                //E (the pad's X) is the Prism (#392, #1273): the round in the bore becomes a rainbow ball. An un-aimed
+                //action, unlike a shot, so it needs no direction and no muzzle. PressPrism asks CanActivate rather than
+                //assuming: a charge might be spent, the level might already be decided, or a camera takeover might have
+                //started the very frame this edge fired.
                 //And on a touch screen each chip is its own button (#1051)
                 if (Game.IsKeyEdge(keyboard, Keys.E)
                     || (pad.IsButtonDown(Buttons.X) && !Game.PreviousPad.IsButtonDown(Buttons.X))
-                    || _touch.Pressed == TouchControls.Button.Swap)
-                    PressSwap();
+                    || _touch.Pressed == TouchControls.Button.Prism)
+                    PressPrism();
 
                 //R (the pad's right bumper) is the anchor Cut (#213): the round in the bore becomes a cutter
                 if (Game.IsKeyEdge(keyboard, Keys.R)
@@ -495,7 +495,7 @@ namespace BS3D.Screens
 
         /// <summary>
         /// <b>Testing only</b> (#402): a scripted run's hands — the barrel swung (<c>sweep=</c>) or posed (<c>aim=</c>), precise aim held
-        /// (<c>rmb=</c>), a shot fired (<c>fire=</c>), the swap and the cut pressed — each on <see cref="WallClock"/>, through
+        /// (<c>rmb=</c>), a shot fired (<c>fire=</c>), the Prism and the Cut pressed — each on <see cref="WallClock"/>, through
         /// the very call the key or the button makes. Nothing at all without a script. Called from <see cref="UpdateAim"/> after the
         /// mouse and the pad have had their say, and by <see cref="Update"/> itself in a capture run (#946), which is never the focused
         /// frame that reaches the aim.
@@ -517,7 +517,7 @@ namespace BS3D.Screens
             }
 
             if (script.TryTakeFire(WallClock)) Shoot();
-            if (script.TryTakeSwap(WallClock)) PressSwap();
+            if (script.TryTakePrism(WallClock)) PressPrism();
             if (script.TryTakeCut(WallClock)) PressCut();
         }
 
@@ -551,8 +551,7 @@ namespace BS3D.Screens
             //silently eaten, because a click that does nothing and says nothing reads as a dropped input. Asked again HERE, of the aim and
             //the round as they stand at the trigger, and not read off the preview: that is solved after the step, a frame
             //before the input, so R and a click in one frame fired a cutter the preview had not seen loaded, a flick across the
-            //boundary fired one at the storey it crossed into, and a Swap that took the cutter out refused the ball after it
-            //(the review of #692). One sweep a click.
+            //boundary fired one at the storey it crossed into (the review of #692). One sweep a click.
             //And for every round, not only a cutter (#1192): the ghost's cell and the ball it was solved against go with the
             //shot as its promise (PhysicsBall.PromisedCell, below), which has to be the promise of the flight that leaves.
             UpdateShotPreview();
@@ -569,10 +568,11 @@ namespace BS3D.Screens
             //left finishes at once and is not waited for
             _netReveal.Skip();
 
-            //And the cut's picture: the slash, the sparks and the light last nearly two seconds (#767's verdict made them last),
-            //so a shot that leaves plays the rest of them out fast (Blasts.HurryBlades) and crosses a field already clearing.
+            //And a power-up round's picture: the cut's slash, sparks and light last nearly two seconds (#767's verdict made them
+            //last) and the rainbow ball's plasma over a second (#1273), so a shot that leaves plays the rest of them out fast
+            //(Blasts.HurryBlades) and crosses a field already clearing.
             //Only a shot that leaves: a refused pull fires nothing across it, and the picture runs on at the world's pace
-            if (_blasts.HurryBlades()) Console.WriteLine("[skip] cut's slash hurried");
+            if (_blasts.HurryBlades()) Console.WriteLine("[skip] a power-up round's picture hurried");
 
             //No recoil in either of these: the shot leaves along the TRUE aim on the frame it is fired, before
             //the barrel has moved. The stroke below is drawing only — see CannonRecoilBack.
@@ -645,19 +645,14 @@ namespace BS3D.Screens
             //read before the magazine advances below
             _smears.Add(muzzle, direction, LoadedTint(0));
 
-            //A cutter's flight (#767): the lens pinches as it leaves, and what it will cut off stays lit while it flies
+            //A cutter's flight (#767): the lens pinches as it leaves, and what it will cut off stays lit while it flies.
+            //A rainbow ball's the same (#1273), whether the Prism made it or the level dealt it
             if (kind == BallKind.Cutter) _cutStaging.Fired();
+            else if (kind == BallKind.Wildcard) _prismStaging.Fired();
 
             //The fired ball's slot empties, the queue shifts up, a fresh colour loads at the back and the glide
             //is armed — and each slot's kind and transmute state ride forward with its colour as one value
             //(Magazine's MagazineSlot, #582), so no slot is left dissolving out of the ball behind it.
-            //A shot fired while a Swap's rounds are still sliding leaves at once, as whatever stands at the muzzle (#871): the
-            //picture is only the way they got there, and it ends with the queue moving on
-            if (_swapMotion.Active)
-                Console.WriteLine(FormattableString.Invariant(
-                    $"[swap] shot fired {_swapMotion.Age:F3} s into the swap: {type} leaves at once, the picture ends"));
-
-            _swapMotion.Cancel();
             _magazine.Advance();
 
             //The gun's own answer — the tube thrown back in its cradle, the carriage lurching a beat behind

@@ -132,7 +132,7 @@ namespace BS3D.Screens
             if (_run.Benchmark) _tutorial.BeginLevel(-1, 0, 0, null, retry: retry);
             else
                 _tutorial.BeginLevel(tutorialLevel ? chapter : -1, levelInChapter, chapterLength, LevelCeilingStep(index),
-                    swapOffered: _run.SwapOffered, retry: retry, kindsOnMap: _kindsOnMap,
+                    prismOffered: _run.PrismOffered, retry: retry, kindsOnMap: _kindsOnMap,
                     cutOffered: _run.CutOffered, aimHintArmed: _tutorial.HasBeenTaught(Tutorial.Lesson.LeanIn) || !tutorialLevel,
                     deadWeightArmed: true);
 
@@ -160,8 +160,8 @@ namespace BS3D.Screens
             //Nor a cut still charging, pinching or glowing (#767)
             _cutStaging.Reset();
 
-            //Nor a swap's rounds still sliding (#871)
-            _swapMotion.Cancel();
+            //Nor a rainbow ball still charging or pinching the lens (#1273)
+            _prismStaging.Reset();
 
             //A lean toggled on (#1051, #1054) is the last level's: every level opens in the overview. And the cards say the
             //mode Settings has from the level's first frame
@@ -246,7 +246,6 @@ namespace BS3D.Screens
             _fallingBalls.Clear();
             _smears.Clear();
             _lineSparks.Clear();
-            _swapMotion.Cancel();
 
             _physicsAccumulator = 0f;
 

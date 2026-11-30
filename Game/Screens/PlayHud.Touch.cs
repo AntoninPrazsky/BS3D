@@ -33,7 +33,7 @@ namespace BS3D.Screens
 
         private void NoteChipBounds(PowerupKind kind, float left, float top, float right, float bottom)
         {
-            int reach = Scaled(HUD_SWAP_ROW_GAP);
+            int reach = Scaled(HUD_CHIP_ROW_GAP);
             _chipBounds[(int)kind] = new Rectangle((int)left - reach, (int)top - reach,
                 (int)(right - left) + 2 * reach, (int)(bottom - top) + 2 * reach);
         }

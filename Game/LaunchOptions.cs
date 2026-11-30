@@ -395,7 +395,7 @@ namespace BS3D
         internal int WildcardEvery { get; private set; }
 
         //Testing only: this level's power-up charges (#392), "kind:count" pairs separated by commas
-        //("powerups=swap:1"). Null grants only what the campaign's own rule does (LevelSet.SwapChargesAt and CutChargesAt);
+        //("powerups=prism:1"). Null grants only what the campaign's own rule does (LevelSet.PrismChargesAt and CutChargesAt);
         //no level file authors a charge.
         internal string Powerups { get; private set; }
 
@@ -413,9 +413,6 @@ namespace BS3D
         //Testing only: seconds after a cutter strikes at which the frame is saved (#767). See
         //SessionTestOptions.CutShotSeconds.
         internal float[] CutShotSeconds { get; private set; }
-
-        //Testing only: seconds of a Swap's own picture at which the frame is saved (#871). See SessionTestOptions.SwapShotSeconds.
-        internal float[] SwapShotSeconds { get; private set; }
 
         //Testing only: seconds of the floor net's opening reveal at which the frame is saved (#933). See SessionTestOptions.RevealShotSeconds.
         internal float[] RevealShotSeconds { get; private set; }
@@ -830,14 +827,10 @@ namespace BS3D
             //beside a bomb, which no script can aim, and the effect it answers with is the Game's alone. It
             //DOES change play, like "wildcard=": the bomb really goes. Parsed by the same lenient list.
             Row.List("detonate", (o, v) => o.DetonateSeconds = v),
-            //"cutshot=<s1,s2,…>" saves the frame at those seconds after a cutter strikes (#767), counted from the strike,
-            //so a capture names the moment of the effect it shows. A strike's frame cannot be aimed with shot=: the
-            //flight is a few frames long and each capture costs a tenth of a second.
+            //"cutshot=<s1,s2,…>" saves the frame at those seconds after a cutter strikes (#767) or a rainbow ball lands
+            //(#1273), counted from the strike, so a capture names the moment of the effect it shows. A strike's frame
+            //cannot be aimed with shot=: the flight is a few frames long and each capture costs a tenth of a second.
             Row.List("cutshot", (o, v) => o.CutShotSeconds = v),
-            //"swapshot=<s1,s2,…>" saves the frame at those seconds of a Swap's own picture (#871), 0 to its length: the age is
-            //held at each in turn for one frame, so a capture shows the stated moment of the two rounds sliding through each
-            //other however long the capture before it took (a swap is a third of a second; shot= cannot frame it).
-            Row.List("swapshot", (o, v) => o.SwapShotSeconds = v),
             //"revealshot=<s1,s2,…>" saves the frame at those seconds of the floor net's opening reveal (#933), 0 to its length: the
             //reveal's clock is held at each in turn for one frame, so a capture shows the housings and the light at the stated
             //moment of a two-second show however long the capture before it took (shot= is the wall clock and cannot frame it).

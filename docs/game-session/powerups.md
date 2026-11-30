@@ -1,27 +1,30 @@
-# Power-ups: the Swap and the Cut
+# Power-ups: the Prism and the Cut
 
 Part of [The game: a session](../game-session.md).
 
-A **special ball is a map kind; a power-up is the player's E/R** (#213, #392). **The Swap is free and the Cut arrives with the Tower** (#1269, the owner's ruling of 2026-11-28): a swap a level was a thing to save and so a thing not used (a second outside player called it useless), and the Cut is first shown on a tall level, where a storey out of the working band drops the most. **There is no Brake** (#1272, the owner's ruling of 2026-11-30): a tool that lifted the glass back one step answered a threat no player felt (#1016), and nothing raises the glass within a level.
+A **special ball is a map kind; a power-up is the player's E/R** (#213, #392), and the two never share a word (#765): the tool that makes a rainbow ball is the Prism, not "the Rainbow". **Both arrive with the Tower**, the first chapter of tall levels (the owner's rulings of 2026-11-28 and 2026-11-30): the Cut is first shown where a storey out of the working band drops the most, and the Prism answers what tall levels were faulted for, a loaded colour with nowhere to go. **There is no Swap and no Brake** (#1273, #1272, the owner's rulings of 2026-11-30): a second outside player called the Swap useless ("a ball with nowhere to go is not wanted next turn either"), and a tool that lifted the glass back one step answered a threat no player felt (#1016); nothing reorders the queue and nothing raises the glass within a level.
 
 ## The grants: one constant each, the campaign's shape
 
 | Tool | Key | From block | Charges |
 |---|---|---|---|
-| Swap | E / pad X | `LevelSet.SWAP_FROM_BLOCK` (3) | **free**: the 1 of `SwapChargesAt` is what its chip stands on and is never spent (`PowerupKinds.Spends`) |
+| Prism | E / pad X | `LevelSet.PRISM_FROM_BLOCK` (4, the Tower) | `PRISM_CHARGES` (3) a level (`PrismChargesAt`) |
 | Cut | R / pad right bumper | `CUT_FROM_BLOCK` (4, the Tower) | 1 a level (`CutChargesAt`) |
 
-- Both are **0 in a set with no blocks and outside the set**. The grant is the campaign's shape, not a field of each level, so no level file changed, `LevelGen` writes nothing, and `ScoreSim` (which never uses them: the *least* helped player, the conservative side for a gate) is unaffected. One new tool per chapter (#705).
-- `GrantPowerupCharges(index)` sets the charges at install (a retry is granted again). **A charge is never carried between levels** (`LevelRun`). `powerups=swap:3,cut:1` assigns over it. Whether once a level is the right price is a **play judgement**: the dials are the two constants.
-- **`Activate` is the one contract**: a power-up is not a shot, never calls `ScoreKeeper`, never feeds the ceiling's cadence. `CanActivate` refuses with the gun's dry "no" (`PlayShotRefused`) and keeps the charge. Scripted: `swap=`, `cut=` (`<t1,...>`, through the very call the key makes).
-- **Taught where the chip first stands** (#705): two chapterless `Tool` lessons in `Tutorial`, queued as the level opens. A chip dims to 42 % when spent ("Cut used") and is never removed (a vanished chip reads as a fault).
+- Both are **0 in a set with no blocks and outside the set**. The grant is the campaign's shape, not a field of each level, so no level file changed, `LevelGen` writes nothing, and `ScoreSim` (which never uses them: the *least* helped player, the conservative side for a gate) is unaffected.
+- `GrantPowerupCharges(index)` sets the charges at install (a retry is granted again). **A charge is never carried between levels** (`LevelRun`). `powerups=prism:5,cut:1` assigns over it. Whether three and one a level are the right prices is a **play judgement**: the dials are the constants.
+- **`Activate` is the one contract**: a power-up is not a shot, never calls `ScoreKeeper`, never feeds the ceiling's cadence, and **every press takes a charge**. `CanActivate` refuses with the gun's dry "no" (`PlayShotRefused`) and keeps the charge. **Both tools turn the round in the bore into something else, and neither takes the other's**: each needs an ordinary round there and a shot left (`PlainRoundLoaded`), so while a rainbow ball or a cutter is loaded both chips say "not now". Scripted: `prism=`, `cut=` (`<t1,...>`, through the very call the key makes).
+- **Taught where the chip first stands** (#705): two chapterless `Tool` lessons in `Tutorial`, queued as the level opens, the Prism's before the Cut's on the Tower's first level, which grants both. A chip dims to 42 % when spent ("Cut used") and is never removed (a vanished chip reads as a fault).
 - **A `PowerupKind`'s value is an index** into the run's charges (`LevelRun.PowerupCharges`), so the values run without a gap.
 
-## Swap
+## Prism (the rainbow ball)
 
-Exchanges the muzzle slot with the one behind it: no ball, no budget, no ceiling, **and no charge** (#1269): `Activate` spends nothing for it, so the chip never reads "Swap used" and a second press in one level trades the rounds back. What the queue still asks is that one of the next two rounds is played. `Magazine.SwapSlots(a, b, crossFade: true)` exchanges the slots at once, then each dissolves into its new colour over `Magazine.SWAP_FADE_SECONDS` (plain rounds only): what the strip's discs show. **In the bore the two rounds are seen to slide through each other** along it, smeared, under the dither's heaviest cross-fade, with the Swap's own whoosh from the muzzle (#871, [The Swap passes the rounds through each other](../game-feedback/swap-effect.md)); that picture changes nothing here, and a shot fired mid-swap leaves at once as the round now at the muzzle.
+**Turns the round in the bore into a rainbow ball** (`BallKind.Wildcard`, `Magazine.SetKind`, the call the Cut makes): the ball takes whatever colour completes a group where it lands (`BallsMap.TryChooseWildcardColour`), the aim ghost already wears that colour (#1254), and the rainbow rays turn round the muzzle (#820). It is the owner's "the game picks the colour that is best now", and it keeps the rainbow ball in the player's hand from the Tower on, where three levels alone used to deal one.
 
-**Its chip points at the cure** (#845): while a streak runs, the round in the bore has nowhere to score and the round behind has somewhere, it flashes "Swap · keep ×3" ([the chips](../game-feedback/hud-magazine-and-muzzle.md#the-power-up-chips)). A swap that would load a second round with nowhere to score is no cure, so the chip stays dark then.
+- **Fired it is an ordinary shot**: it spends a ball, counts for the ceiling's cadence and takes the streak by the usual rule. A rainbow ball that completes nothing keeps the colour it was showing and sticks.
+- **Using it is a moment** (#1273, the owner's ruling: an effect like the Cut's, in the rainbow's colours, plasma at the impact): the round charges in the bore (the rays and the collar flare, the pad's hold rises under both triggers, the chip flares through the spectrum), the lens pinches as it leaves, and it lands in a burst of rainbow plasma, with the award held back until the burst has been seen. See [The Prism is a moment](../game-feedback/prism-staging.md). The flight and the burst are every rainbow ball's, the level's dealt ones included: the burst is the ball's, the press is the tool's.
+- **Its chip points at the cure** (#845, #1273): while the round in the bore has nowhere to score and another colour has (which is what a rainbow ball would become), the chip flashes and says what it is for: "Prism · keep ×3" while a streak runs, "Prism · no match" otherwise ([the chips](../game-feedback/hud-magazine-and-muzzle.md#the-power-up-chips)). "Nowhere to score" is `MatchReach`'s certain "none", asked once a colour while the field stands (`ColourCanScore`).
+- ⚠ **What one press is worth depends on the level**: on Column, whose storeys are one colour each, a rainbow ball landed on a storey's face takes the whole storey (46 balls in the first run), three times a level. Whether three is the price is the owner's to play.
 
 ## Cut (the cutter round)
 

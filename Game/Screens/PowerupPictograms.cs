@@ -7,19 +7,20 @@ namespace BS3D.Screens
     /// <summary>
     /// The power-ups' pictograms (#991): one picture a power-up, so the stock reads at a glance anywhere it is shown, drawn
     /// procedurally as a signed distance at whatever pixel size it is asked for, so a chip at 40 pixels and a card at 400 are
-    /// both crisp and are the same drawing. Each tells its kind by shape before colour: the Swap two balls trading places
-    /// round a pair of arrows, the Cut the Cutter's own saw blade.
+    /// both crisp and are the same drawing. Each tells its kind by shape before colour: the Prism a glass prism with one
+    /// beam going in and a fan of beams coming out (#1273), the Cut the Cutter's own saw blade.
     /// <para>
     /// Coordinates run 0 to 1 across the picture and 0 to 1 down it; a distance is in the same units, negative inside.
     /// </para>
     /// <para>
-    /// <b>Written for cold code</b> (#1146): plain floats and <see cref="MathF"/> only, every per-arc figure worked out once,
+    /// <b>Written for cold code</b> (#1146): plain floats and <see cref="MathF"/> only, nothing worked out per sample that
+    /// can be worked out once,
     /// and the loops <see cref="MethodImplOptions.AggressiveOptimization"/>, so they are compiled optimised at their first call.
-    /// The bake runs once a size, so it never runs warm: on the desktop the first version, written with MonoGame's
-    /// <see cref="Vector2"/>, took 24 ms for three pairs (the set had three pictures then) at 3840x1581 at tier 0 and 12-14 ms
-    /// from ReadyToRun code (the kind the Pi runs), which cannot inline MonoGame's methods, against 6-8 ms warm. This one
-    /// took about 3 ms in all three cases, and draws the same pixels:
-    /// the same float operations in the same order (<c>PowerupPictogramTests</c> holds it against the first version).
+    /// The bake runs once a size, so it never runs warm: on the desktop a version written with MonoGame's
+    /// <see cref="Vector2"/> took 24 ms for three pairs (the set had three pictures then) at 3840x1581 at tier 0 and 12-14 ms
+    /// from ReadyToRun code (the kind the Pi runs), which cannot inline MonoGame's methods, against 6-8 ms warm; written this
+    /// way it took about 3 ms in all three cases. It draws the same pixels as the <see cref="Vector2"/> form:
+    /// the same float operations in the same order (<c>PowerupPictogramTests</c> keeps that form and holds this one to it).
     /// </para>
     /// </summary>
     internal static class PowerupPictograms
@@ -29,14 +30,11 @@ namespace BS3D.Screens
         /// change to what the raster draws</b> (a shape, a constant, the falloff, the sampling), or a player's cache keeps
         /// showing the old pictures. <c>PowerupPictogramTests</c> pins the drawing's coverage to it and fails on such a change.
         /// </summary>
-        internal const int RASTER_VERSION = 1;
+        internal const int RASTER_VERSION = 2;
 
-        //How thick a stroke is (the arrows), and the balls' radius
+        //Half the thickness of the prism's outline, and half a beam's
         private const float STROKE = 0.055f;
-        private const float BALL = 0.12f;
-
-        //Half an arrow's stroke
-        private const float ARC_HALF = STROKE * 0.85f;
+        private const float BEAM = 0.03f;
 
         //Samples a pixel, a side
         private const int SUB = 4;
@@ -45,7 +43,7 @@ namespace BS3D.Screens
         [MethodImpl(MethodImplOptions.AggressiveOptimization)]
         internal static float Distance(PowerupKind kind, float x, float y) => kind switch
         {
-            PowerupKind.Swap => Swap(x, y),
+            PowerupKind.Prism => Prism(x, y),
             PowerupKind.Cut => Cut(x, y),
             _ => 1f,
         };
@@ -110,17 +108,17 @@ namespace BS3D.Screens
 
         //--- The pictures -------------------------------------------------------------------------------------------------
 
-        //Two balls side by side, an arrow arching over them from the left one to the right, another under them back. The
-        //arcs well clear of the balls: drawn through them, the three ran together into a ring with a hole in it
-        private static readonly Arc UPPER_ARROW = new(0.5f, 0.66f, 0.46f, 148f, 42f);
-        private static readonly Arc LOWER_ARROW = new(0.5f, 0.34f, 0.46f, -32f, -138f);
-
+        //A prism seen end-on: a triangle's outline, one beam meeting its left face and a fan of three leaving its right.
+        //An outline and not a solid: at chip size the hole is what tells glass from an arrowhead, and the fan's three
+        //beams are spread far enough at their ends to stay three (a third of the square apart at the right edge).
         [MethodImpl(MethodImplOptions.AggressiveOptimization)]
-        private static float Swap(float x, float y)
+        private static float Prism(float x, float y)
         {
-            float d = MathF.Min(Disc(x, y, 0.25f, 0.5f, BALL), Disc(x, y, 0.75f, 0.5f, BALL));
-            d = MathF.Min(d, ArrowArc(x, y, UPPER_ARROW));
-            d = MathF.Min(d, ArrowArc(x, y, LOWER_ARROW));
+            float d = MathF.Abs(Triangle(x, y, 0.40f, 0.16f, 0.12f, 0.80f, 0.68f, 0.80f)) - STROKE;
+            d = MathF.Min(d, Segment(x, y, 0.05f, 0.62f, 0.26f, 0.52f) - BEAM);
+            d = MathF.Min(d, Segment(x, y, 0.56f, 0.50f, 0.94f, 0.33f) - BEAM);
+            d = MathF.Min(d, Segment(x, y, 0.57f, 0.53f, 0.95f, 0.52f) - BEAM);
+            d = MathF.Min(d, Segment(x, y, 0.58f, 0.56f, 0.94f, 0.71f) - BEAM);
             return d;
         }
 
@@ -143,9 +141,6 @@ namespace BS3D.Screens
         //--- Primitives ---------------------------------------------------------------------------------------------------
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static float Disc(float x, float y, float cx, float cy, float radius) => Length(x - cx, y - cy) - radius;
-
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static float Length(float x, float y) => MathF.Sqrt((x * x) + (y * y));
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -156,22 +151,7 @@ namespace BS3D.Screens
             return Length(x - (ax + abx * t), y - (ay + aby * t));
         }
 
-        /// <summary>
-        /// An arc of a circle round its centre from one angle to another (counted up from the right, y up), a stroke thick,
-        /// with an arrowhead at the end it runs to (<see cref="Arc"/>).
-        /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveOptimization)]
-        private static float ArrowArc(float x, float y, Arc a)
-        {
-            float qx = x - a.CentreX, qy = a.CentreY - y;
-            float angle = MathF.Atan2(qy, qx);
-            //Outside the arc's span the distance is to its nearer end
-            float arc = angle >= a.From && angle <= a.To
-                ? MathF.Abs(Length(qx, qy) - a.Radius) - ARC_HALF
-                : MathF.Min(Length(qx - a.FromX, qy - a.FromY), Length(qx - a.ToX, qy - a.ToY)) - ARC_HALF;
-            return MathF.Min(arc, Triangle(qx, qy, a.TipX, a.TipY, a.LeftX, a.LeftY, a.RightX, a.RightY));
-        }
-
+        //A triangle's signed distance: negative inside
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static float Triangle(float x, float y, float ax, float ay, float bx, float by, float cx, float cy)
         {
@@ -196,41 +176,6 @@ namespace BS3D.Screens
         {
             float t = Clamp01((x - edge0) / (edge1 - edge0));
             return t * t * (3f - 2f * t);
-        }
-
-        /// <summary>
-        /// An arrow's figures, worked out once rather than per sample: the span's angles and its two ends, and the head, a
-        /// triangle at the end the arrow runs to, pointing along the circle's tangent there.
-        /// </summary>
-        private sealed class Arc
-        {
-            internal readonly float CentreX, CentreY, Radius, From, To, FromX, FromY, ToX, ToY;
-            internal readonly float TipX, TipY, LeftX, LeftY, RightX, RightY;
-
-            internal Arc(float centreX, float centreY, float radius, float from, float to)
-            {
-                CentreX = centreX;
-                CentreY = centreY;
-                Radius = radius;
-                From = MathHelper.ToRadians(MathF.Min(from, to));
-                To = MathHelper.ToRadians(MathF.Max(from, to));
-                FromX = MathF.Cos(From) * radius;
-                FromY = MathF.Sin(From) * radius;
-                ToX = MathF.Cos(To) * radius;
-                ToY = MathF.Sin(To) * radius;
-
-                float end = MathHelper.ToRadians(to);
-                float sense = to > from ? 1f : -1f;
-                float tipX = MathF.Cos(end) * radius, tipY = MathF.Sin(end) * radius;
-                float tangentX = -MathF.Sin(end) * sense, tangentY = MathF.Cos(end) * sense;
-                float normalX = tipX / radius, normalY = tipY / radius;
-                TipX = tipX + tangentX * 0.09f;
-                TipY = tipY + tangentY * 0.09f;
-                LeftX = tipX - tangentX * 0.06f + normalX * 0.1f;
-                LeftY = tipY - tangentY * 0.06f + normalY * 0.1f;
-                RightX = tipX - tangentX * 0.06f - normalX * 0.1f;
-                RightY = tipY - tangentY * 0.06f - normalY * 0.1f;
-            }
         }
     }
 }

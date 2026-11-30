@@ -104,7 +104,7 @@ namespace BS3D.Screens
 
         /// <summary>
         /// The streak the readout shows (#845): the keeper's multiplier, or the <c>streak=</c> lever's while it holds. What
-        /// a break says was lost and what the Swap's hint asks is running, so the two agree with the badge on screen.
+        /// a break says was lost and what the Prism's hint names, so the two agree with the badge on screen.
         /// </summary>
         internal int StreakShown(ScoreKeeper score) => MultiplierOf(score);
 
@@ -588,8 +588,9 @@ namespace BS3D.Screens
             /// already withheld from the readout.</summary>
             public float Age;
 
-            /// <summary>A cut's award (#767): the seconds it still waits before it is born (<see cref="AwardZoom.CUT_WAIT"/>),
-            /// its <see cref="Age"/> held negative and still meanwhile. Zero for every other award.</summary>
+            /// <summary>A cut's award (#767) or a rainbow ball's (#1273): the seconds it still waits before it is born
+            /// (<see cref="AwardZoom.CUT_WAIT"/>, <see cref="AwardZoom.PRISM_WAIT"/>), its <see cref="Age"/> held negative and
+            /// still meanwhile. Zero for every other award.</summary>
             public float CutWait;
 
             /// <summary>Its zoom (#846): the top size in scores, how long the zoom in takes, and how long it is read
@@ -863,9 +864,10 @@ namespace BS3D.Screens
             _multiplierShown = score.Multiplier;
             _breakLost = 0;
             _lostLength = 0f;
-            _swapHint = false;
-            _swapHintAge = 0f;
-            _swapPulse.Reset();
+            _prismHint = false;
+            _prismHintAge = 0f;
+            _prismHintPulse.Reset();
+            _prismPulse.Reset();
             _cutPulse.Reset();
             _fireHintPresence = 0f;
             _fireHintAge = 0f;
@@ -891,7 +893,9 @@ namespace BS3D.Screens
         /// </remarks>
         /// <param name="cutter">True for a cutter's strike (#766): tinted with the Cutter's accent, never its dealt colour, and born only
         /// once its severing has been seen (<see cref="AwardZoom.CUT_WAIT"/>, #767).</param>
-        internal void AddAward(Vector3 world, ScoreAward award, BallType type, bool cutter = false)
+        /// <param name="rainbow">True for a rainbow ball's landing (#1273): born only once its burst has been seen
+        /// (<see cref="AwardZoom.PRISM_WAIT"/>), in the colour of the group it completed as every landing's is.</param>
+        internal void AddAward(Vector3 world, ScoreAward award, BallType type, bool cutter = false, bool rainbow = false)
         {
             HandOffReads();
 
@@ -915,9 +919,10 @@ namespace BS3D.Screens
 
                 //A cut's award waits for its severing to be seen (#767): born at once it stood, zoomed to its largest, exactly
                 //over the slash running across the storey it was paid for (photographed, Elephant). It waits half the
-                //slash's life (CutWait); every other award is born on its landing, as #846 has it.
-                Age = cutter ? -1f : 0f,
-                CutWait = cutter ? AwardZoom.CUT_WAIT : 0f,
+                //slash's life (CutWait), and a rainbow ball's half its plasma's (#1273); every other award is born on its
+                //landing, as #846 has it.
+                Age = cutter || rainbow ? -1f : 0f,
+                CutWait = cutter ? AwardZoom.CUT_WAIT : rainbow ? AwardZoom.PRISM_WAIT : 0f,
                 Peak = AwardZoom.Peak(award.Points),
                 Birth = AwardZoom.Birth(award.Points),
                 Hold = AwardZoom.Hold(award.Points),
@@ -1173,15 +1178,15 @@ namespace BS3D.Screens
         /// Advances the count-up, the springs and the popups. On the play clock, so all three freeze with a
         /// pause rather than running on behind a menu the player has stopped the game with.
         /// </summary>
-        /// <param name="swapHint">Whether the Swap chip points at the cure this frame (#845, <see cref="StreakCues.SwapIsTheCure"/>
-        /// as the session reads it): a streak is running, the round in the bore has nowhere to score and the Swap would load
-        /// one that has.</param>
+        /// <param name="prismHint">Whether the Prism chip points at the cure this frame (#845, #1273,
+        /// <see cref="StreakCues.PrismIsTheCure"/> as the session reads it): the round in the bore has nowhere to score and a
+        /// rainbow ball would have.</param>
         /// <param name="playSeconds">The level's play clock (#1045, <c>LevelRun.Seconds</c>), which the time bonus under the score
         /// is read off (<see cref="TimeBonusReadout.Clock"/>: frozen at the clear through the cleared beat); negative once a level
         /// is lost, which takes the readout away.</param>
         /// <param name="clockHeld">Whether the play clock is held by the drop camera while the level is still being played
         /// (#1197): the time bonus readout then says it is paused (<see cref="DrawTimeBonus"/>).</param>
-        internal void Update(float elapsed, ScoreKeeper score, bool swapHint = false, float playSeconds = -1f, bool clockHeld = false)
+        internal void Update(float elapsed, ScoreKeeper score, bool prismHint = false, float playSeconds = -1f, bool clockHeld = false)
         {
             _clock += elapsed;
             _playSeconds = playSeconds;
@@ -1192,13 +1197,14 @@ namespace BS3D.Screens
             ChaseScore(elapsed, score);
             WatchStreak(elapsed, score);
             WatchBalls(score);
-            WatchSwapHint(elapsed, swapHint);
+            WatchPrismHint(elapsed, prismHint);
 
             _scorePulse.Update(elapsed);
             _streakPulse.Update(elapsed);
             _ballsPulse.Update(elapsed);
             _tutorialPulse.Update(elapsed);
-            _swapPulse.Update(elapsed);
+            _prismHintPulse.Update(elapsed);
+            _prismPulse.Update(elapsed);
             _cutPulse.Update(elapsed);
         }
 
@@ -1309,19 +1315,19 @@ namespace BS3D.Screens
         }
 
         /// <summary>
-        /// Whether the Swap chip is pointing at the cure (#845), and for how long: the session's answer. Its onset heats the
-        /// chip's own pulse once, a flare that is what catches the eye; the breathing that follows keeps it found.
+        /// Whether the Prism chip is pointing at the cure (#845, #1273), and for how long: the session's answer. Its onset
+        /// heats the hint's own pulse once, a flare that is what catches the eye; the breathing that follows keeps it found.
         /// </summary>
-        private void WatchSwapHint(float elapsed, bool swapHint)
+        private void WatchPrismHint(float elapsed, bool prismHint)
         {
-            if (swapHint && !_swapHint)
+            if (prismHint && !_prismHint)
             {
-                _swapHintAge = 0f;
-                _swapPulse.Kick(0f);
+                _prismHintAge = 0f;
+                _prismHintPulse.Kick(0f);
             }
 
-            _swapHint = swapHint;
-            if (swapHint) _swapHintAge += elapsed;
+            _prismHint = prismHint;
+            if (prismHint) _prismHintAge += elapsed;
         }
 
         private void WatchBalls(ScoreKeeper score)
@@ -1363,11 +1369,12 @@ namespace BS3D.Screens
         /// </param>
         /// <param name="snores">The sleeping gun's letters in the air (#230), drawn over the arena under the corner
         /// readouts. Empty on every frame but a nap.</param>
-        /// <param name="swapCharges">The level's Swap charges left (#213), or −1 for a level that offers none — which
+        /// <param name="prismCharges">The level's Prism charges left (#1273), or −1 for a level that offers none — which
         /// draws nothing, so a first-chapter player is shown no key that does nothing.</param>
         /// <param name="cutCharges">The level's Cut charges left (#213), or −1 for a level that offers none — the anchor cut's
-        /// chip, drawn on the row above the Swap's.</param>
-        /// <param name="cutBlocked">Whether the round in the bore cannot be turned into a cutter now (#844).</param>
+        /// chip, drawn on the row above the Prism's.</param>
+        /// <param name="roundBlocked">Whether the round in the bore cannot be turned into a cutter or a rainbow ball now
+        /// (#844): a special round already, or no shot left.</param>
         /// <param name="kinds">What kind each loaded round is, slot 0 first, beside <paramref name="queue"/>: a special one
         /// (the wildcard, the Cutter) turns a burst of rays behind its disc (#820). Empty draws none.</param>
         /// <param name="queueFrom">The colour each round is dissolving out of (#705), beside <paramref name="queue"/>.</param>
@@ -1375,8 +1382,8 @@ namespace BS3D.Screens
         /// <paramref name="queueFrom"/> to <paramref name="queue"/> as the ball in the bore dithers. Empty fades none.</param>
         internal void Draw(ScoreKeeper score, ICamera camera, in ClusterProfile profile, ReadOnlySpan<BallMarker> balls,
             ReadOnlySpan<BallType> queue, Tutorial tutorial, HudParts parts = HudParts.All,
-            ReadOnlySpan<BS3D.Effects.DozingGun.Z> snores = default, int swapCharges = -1, int cutCharges = -1,
-            bool cutBlocked = false, ReadOnlySpan<BallKind> kinds = default, ReadOnlySpan<BallType> queueFrom = default,
+            ReadOnlySpan<BS3D.Effects.DozingGun.Z> snores = default, int prismCharges = -1, int cutCharges = -1,
+            bool roundBlocked = false, ReadOnlySpan<BallKind> kinds = default, ReadOnlySpan<BallType> queueFrom = default,
             ReadOnlySpan<float> queueFade = default)
         {
             //No card's ball unless this frame's card asks for one (#735) - asked by the call that draws the card
@@ -1431,7 +1438,7 @@ namespace BS3D.Screens
             if ((parts & HudParts.Field) != 0) DrawMagazine(queue, kinds, queueFrom, queueFade, score, viewport, margin);
             if ((parts & HudParts.Play) != 0)
             {
-                DrawSwap(swapCharges, cutCharges, cutBlocked, tutorial.OnGamepad, tutorial.OnTouch, MultiplierOf(score), viewport, margin);
+                DrawChips(prismCharges, cutCharges, roundBlocked, tutorial.OnGamepad, tutorial.OnTouch, MultiplierOf(score), viewport, margin);
 
                 //The card is given the corner's left edge rather than measuring it again: it is what bounds the
                 //strip the card may stand in (#461), and one measurement cannot disagree with the other.
@@ -2132,8 +2139,8 @@ namespace BS3D.Screens
                 bool cutter = i < kinds.Length && kinds[i] == BallKind.Cutter;
                 Color colour = DiscFill(queue[i], figured);
 
-                //A disc whose round is dissolving into another colour - a swap's or a re-colour's (#705) - fades with it,
-                //smoothed, so the strip shows the trade the bore shows instead of jumping on the frame of the press
+                //A disc whose round is dissolving into another colour (a re-colour, #705) fades with it,
+                //smoothed, so the strip shows the change the bore shows instead of jumping on its first frame
                 float fade = 1f;
                 if (i < queueFade.Length && i < queueFrom.Length && queueFade[i] < 1f)
                 {
@@ -2411,16 +2418,21 @@ namespace BS3D.Screens
 
         /// <summary>
         /// How far the magazine's head reaches from its centre, ring and all — the one figure the strip's own layout and
-        /// whatever stands above it (the swap's chip, #213) are both measured from, so the two cannot drift apart.
+        /// whatever stands above it (the power-up chips, #213) are both measured from, so the two cannot drift apart.
         /// </summary>
         private int MagazineHeadOuter() =>
             Scaled(HUD_MAG_HEAD_RADIUS) + Scaled(HUD_MAG_RIM) + Scaled(HUD_MAG_RING_GAP) + Scaled(HUD_MAG_RING_THICKNESS);
 
-        //The Swap chip's keycap and button (PromptFont's own codepoints, as the tutorial's cards name them) and its words
-        private const string SWAP_GLYPH_KEY = "Ｅ";
-        private const string SWAP_GLYPH_PAD = "⇐";
-        private const string SWAP_READY = "Swap";
-        private const string SWAP_SPENT = "Swap used";
+        //The Prism chip's keycap and button (#1273: E and the pad's X; PromptFont's own codepoints, as the tutorial's cards
+        //name them) and its words
+        private const string PRISM_GLYPH_KEY = "Ｅ";
+        private const string PRISM_GLYPH_PAD = "⇐";
+        private const string PRISM_READY = "Prism";
+        private const string PRISM_SPENT = "Prism used";
+
+        //The Prism chip's "not now" (#844's rule): the round in the bore cannot be turned into a rainbow ball (it is one
+        //already, or a cutter, or no shots are left)
+        private const string PRISM_NOT_NOW = "Prism · not now";
 
         //The glyph the chips' ink is measured on: PromptFont's Y button, whose stored box is its ink (see
         //_chipGlyphInkCentre). No chip draws it; it is the ruler the keycaps' centre and the pictograms' size are read off
@@ -2439,48 +2451,58 @@ namespace BS3D.Screens
 
         //The space between a chip's columns (keycap, picture, words since #1030) and between two rows, a fifth under what they
         //were beside the card-sized fonts (14 and 8): they scale with the text they separate (#703)
-        private const int HUD_SWAP_GLYPH_GAP = 11;
-        private const int HUD_SWAP_ROW_GAP = 6;
+        private const int HUD_CHIP_GLYPH_GAP = 11;
+        private const int HUD_CHIP_ROW_GAP = 6;
 
         //The chips' lowest row stands the margin above the queue's head, the same air as under it (#703): the head's ring
         //is flush on HUD_MARGIN above the frame's bottom, so this is that figure and not a second hand-picked one, and the
         //two cannot drift apart again. It was 26, which left the queue 92 units of air under it and 26 over it
-        private const int HUD_SWAP_ABOVE_STRIP = HUD_MARGIN;
-        private const float HUD_SWAP_SPENT_ALPHA = 0.42f;
+        private const int HUD_CHIP_ABOVE_STRIP = HUD_MARGIN;
+        private const float HUD_CHIP_SPENT_ALPHA = 0.42f;
 
-        //THE SWAP POINTS AT THE CURE (#845): while a streak runs and the round in the bore has nowhere to score (the owner's
-        //rule of 2026-10-11), and the Swap would load one that has (a conservative condition added to his rule;
-        //StreakCues.SwapIsTheCure, asked by the session), the Swap chip FLASHES and says what it is for: "Swap · keep ×3". The flash is the streak's own amber, a halo behind the
-        //keycap and the words and the two tinted towards it, so the chip reads as belonging to the badge it would save:
-        //a flare at the onset (the chip's pulse heated once), then a breath every SWAP_HINT_PERIOD between SWAP_HINT_FLOOR
-        //and full, which keeps it found without blinking. Amber is the HUD's colour for gain, and keeping a streak is one.
-        private bool _swapHint;
-        private float _swapHintAge;
-        private Pulse _swapPulse;
+        //THE PRISM POINTS AT THE CURE (#845, #1273): while the round in the bore has nowhere to score and a rainbow ball
+        //would have (StreakCues.PrismIsTheCure, asked by the session), the Prism chip FLASHES and says what it is for:
+        //"Prism · keep ×3" while a streak runs, which the press would save, and "Prism · no match" otherwise. It is how a
+        //player who has read no Help page learns when the tool is for. The flash is the streak's own amber, a halo behind
+        //the keycap and the words and the two tinted towards it: a flare at the onset (the hint's pulse heated once), then
+        //a breath every PRISM_HINT_PERIOD between PRISM_HINT_FLOOR and full, which keeps it found without blinking. Amber
+        //is the HUD's colour for gain, and a round that scores where one would not is one.
+        private bool _prismHint;
+        private float _prismHintAge;
+        private Pulse _prismHintPulse;
 
         //The Cut chip's flare as its charge is spent (#767): the press's pulse on the chip, in the cutter's own white-hot
         //rather than the amber that means gain, falling off at the pulse's own rate into the spent chip's dim
         private Pulse _cutPulse;
         private static readonly Color HUD_CUT_PULSE = new(255, 245, 224);
-        private const string SWAP_KEEP = "Swap · keep ";
-        private const float SWAP_HINT_PERIOD = 0.6f;
-        private const float SWAP_HINT_FLOOR = 0.3f;
 
-        //"Swap · keep ×3", built when the streak it names changes and never per frame
-        private int _swapKeepFor = -1;
-        private string _swapKeepText = SWAP_KEEP;
+        //And the Prism chip's (#1273): the same pulse, its halo turning through the spectrum while it lasts
+        //(PrismPulseColour), since what the charge went into is a rainbow ball
+        private Pulse _prismPulse;
+        private const float PRISM_PULSE_TURNS_A_SECOND = 1.6f;
+        private const float PRISM_PULSE_WHITE = 0.3f;
+
+        private const string PRISM_KEEP = "Prism · keep ";
+        private const string PRISM_NO_MATCH = "Prism · no match";
+        private const float PRISM_HINT_PERIOD = 0.6f;
+        private const float PRISM_HINT_FLOOR = 0.3f;
+
+        //"Prism · keep ×3", built when the streak it names changes and never per frame
+        private int _prismKeepFor = -1;
+        private string _prismKeepText = PRISM_KEEP;
 
         //Every keycap or button a chip draws, either device's (#694): the column is as wide as the widest of them, so
         //it holds when the hand moves between the keyboard and the pad
         private static readonly string[] CHIP_GLYPHS =
-            { SWAP_GLYPH_KEY, SWAP_GLYPH_PAD, CUT_GLYPH_KEY, CUT_GLYPH_PAD, TOUCH_TAP_GLYPH };
+            { PRISM_GLYPH_KEY, PRISM_GLYPH_PAD, CUT_GLYPH_KEY, CUT_GLYPH_PAD, TOUCH_TAP_GLYPH };
 
         //Every caption a chip can show, "×9" standing for any single-digit count (#694): the caption column is as
-        //wide as the widest, so it holds when "Swap" becomes "Swap used" or "Swap · keep ×5". A wider one (a testing
+        //wide as the widest, so it holds when "Prism ×3" becomes "Prism used" or "Prism · keep ×5". A wider one (a testing
         //powerups= of ten or more) widens it for the frames it is up rather than running past the strip's edge.
         private static readonly string[] CHIP_CAPTIONS =
         {
-            SWAP_READY, SWAP_SPENT, SWAP_READY + " ×9", SWAP_KEEP + "×9", CUT_READY, CUT_SPENT, CUT_READY + " ×9", CUT_NOT_NOW,
+            PRISM_READY, PRISM_SPENT, PRISM_READY + " ×9", PRISM_KEEP + "×9", PRISM_NO_MATCH, PRISM_NOT_NOW,
+            CUT_READY, CUT_SPENT, CUT_READY + " ×9", CUT_NOT_NOW,
         };
 
         //The two widths above, measured once per pair of fonts (a resize rebuilds the HUD's fonts), never per frame
@@ -2506,71 +2528,76 @@ namespace BS3D.Screens
         private float _chipGlyphInkCentre, _chipCaptionCapCentre;
 
         //The count's text, built when the count changes and not per frame
-        private int _swapTextFor = -1;
-        private string _swapText = SWAP_READY;
+        private int _prismTextFor = -1;
+        private string _prismText = PRISM_READY;
         private int _cutTextFor = -1;
         private string _cutText = CUT_READY;
 
-        //The "not now" caption the Cut chip's words were last built for (#844), beside the count: a change of either rebuilds them
-        private string _cutNotNowFor;
+        //The "not now" caption each chip's words were last built for (#844), beside the count: a change of either rebuilds them
+        private string _prismNotNowFor, _cutNotNowFor;
 
         /// <summary>
-        /// The power-up chips (#213), above the magazine they act on, the widest caption ending on its right edge and every keycap in one column (#694) — one row each, the Swap's
+        /// The power-up chips (#213), above the magazine they act on, the widest caption ending on its right edge and every keycap in one column (#694) — one row each, the Prism's
         /// nearest the strip and the Cut's on the row above it (or on the first when a level offers a cut and no
-        /// swap): the key that does it, the word, and how many are left. They are the things in the HUD the player
+        /// prism): the key that does it, the word, and how many are left. They are the things in the HUD the player
         /// <i>carries</i> and may spend, so a spent one says so — dimmed and "Cut used" — rather than vanishing, which
         /// would read as a fault the second time the key is pressed. A chip with a charge it cannot spend now is not shown
         /// ready (a press is refused with the gun's dry "no" and keeps its charge) and not shown spent either: it says so
         /// (#692, #844). A chip is drawn only on a level that offers its
-        /// power-up (<paramref name="swapCharges"/> or <paramref name="cutCharges"/> ≥ 0), so the first chapter shows
+        /// power-up (<paramref name="prismCharges"/> or <paramref name="cutCharges"/> ≥ 0), so the first chapters show
         /// nothing to press. The glyph is the pad's button when the hand was last on the pad
         /// (<see cref="Tutorial.OnGamepad"/>), as every prompt outside the cards picks.
         /// </summary>
-        /// <param name="cutBlocked">Whether the round in the bore cannot be turned into a cutter now (#844).</param>
-        /// <param name="streak">The streak the readout shows, which the Swap's hint names ("Swap · keep ×3", #845).</param>
-        private void DrawSwap(int swapCharges, int cutCharges, bool cutBlocked, bool onGamepad,
+        /// <param name="roundBlocked">Whether the round in the bore cannot be turned into a cutter or a rainbow ball now
+        /// (#844): both chips then say "not now".</param>
+        /// <param name="streak">The streak the readout shows, which the Prism's hint names ("Prism · keep ×3", #845).</param>
+        private void DrawChips(int prismCharges, int cutCharges, bool roundBlocked, bool onGamepad,
             bool onTouch, int streak, Viewport viewport, int margin)
         {
             //Last frame's chips are not this frame's buttons (#1051): each is recorded again as it is drawn
             ForgetChipBounds();
 
-            if (swapCharges < 0 && cutCharges < 0) return;
+            if (prismCharges < 0 && cutCharges < 0) return;
 
             SpriteFontBase glyphFont = _game.HudFontChipPrompt;
             SpriteFontBase captionFont = _game.HudFontChipDetail;
             MeasureChipColumns(glyphFont, captionFont);
 
             //A chip with a charge it cannot spend now says why instead of how many (#844), and a chip with none left says so
-            string cutNotNow = cutCharges > 0 && cutBlocked ? CUT_NOT_NOW : null;
+            string prismNotNow = prismCharges > 0 && roundBlocked ? PRISM_NOT_NOW : null;
+            string cutNotNow = cutCharges > 0 && roundBlocked ? CUT_NOT_NOW : null;
 
-            string noReason = null;
-            if (swapCharges >= 0) ChipText(swapCharges, SWAP_READY, SWAP_SPENT, null, ref _swapTextFor, ref noReason, ref _swapText);
+            if (prismCharges >= 0) ChipText(prismCharges, PRISM_READY, PRISM_SPENT, prismNotNow, ref _prismTextFor, ref _prismNotNowFor, ref _prismText);
             if (cutCharges >= 0) ChipText(cutCharges, CUT_READY, CUT_SPENT, cutNotNow, ref _cutTextFor, ref _cutNotNowFor, ref _cutText);
 
-            //The Swap pointing at the cure (#845) says what it is for in place of its count, for as long as it flashes
-            bool hint = _swapHint && swapCharges > 0;
-            if (hint && streak != _swapKeepFor)
+            //The Prism pointing at the cure (#845, #1273) says what it is for in place of its count, for as long as it
+            //flashes: the streak it would keep while one runs, the dead round otherwise
+            bool hint = _prismHint && prismCharges > 0 && prismNotNow == null;
+            bool namesStreak = hint && StreakCues.PrismHintNamesTheStreak(streak);
+            if (namesStreak && streak != _prismKeepFor)
             {
-                _swapKeepFor = streak;
-                _swapKeepText = SWAP_KEEP + "×" + streak.ToString(CultureInfo.InvariantCulture);
+                _prismKeepFor = streak;
+                _prismKeepText = PRISM_KEEP + "×" + streak.ToString(CultureInfo.InvariantCulture);
             }
 
-            string swapText = hint ? _swapKeepText : _swapText;
+            string prismText = namesStreak ? _prismKeepText : hint ? PRISM_NO_MATCH : _prismText;
 
             //One column for every chip on the frame (#694): the widest caption a chip can show, or a wider one that is
             //up now, ends on the strip's right edge, and every keycap stands in the column left of the captions
             float captionColumn = _chipCaptionColumn;
-            if (swapCharges >= 0) captionColumn = MathF.Max(captionColumn, captionFont.MeasureString(swapText).X);
+            if (prismCharges >= 0) captionColumn = MathF.Max(captionColumn, captionFont.MeasureString(prismText).X);
             if (cutCharges >= 0) captionColumn = MathF.Max(captionColumn, captionFont.MeasureString(_cutText).X);
 
             ChipColumnLayout layout = ChipColumnLayout.Compute(viewport.Width - margin, _chipGlyphColumn, _chipIconSize, captionColumn,
-                Scaled(HUD_SWAP_GLYPH_GAP));
+                Scaled(HUD_CHIP_GLYPH_GAP));
 
             int row = 0;
 
-            if (swapCharges >= 0)
-                DrawChip(row++, PowerupKind.Swap, onGamepad ? SWAP_GLYPH_PAD : onTouch ? TOUCH_TAP_GLYPH : SWAP_GLYPH_KEY, swapText, State(swapCharges, null), in layout,
-                    viewport, margin, hint ? SwapHintGlow() : 0f);
+            //The Prism's halo is the hint's amber while it points at the cure, and otherwise the press's flare in the spectrum
+            if (prismCharges >= 0)
+                DrawChip(row++, PowerupKind.Prism, onGamepad ? PRISM_GLYPH_PAD : onTouch ? TOUCH_TAP_GLYPH : PRISM_GLYPH_KEY, prismText,
+                    State(prismCharges, prismNotNow), in layout, viewport, margin, hint ? PrismHintGlow() : _prismPulse.Heat,
+                    hint ? default : PrismPulseColour());
 
             if (cutCharges >= 0)
                 DrawChip(row, PowerupKind.Cut, onGamepad ? CUT_GLYPH_PAD : onTouch ? TOUCH_TAP_GLYPH : CUT_GLYPH_KEY, _cutText, State(cutCharges, cutNotNow), in layout,
@@ -2579,6 +2606,17 @@ namespace BS3D.Screens
 
         /// <summary>The Cut's press (#767): the chip flares in the cutter's white-hot as its charge goes into the round.</summary>
         internal void PulseCutChip() => _cutPulse.Kick(0f);
+
+        /// <summary>The Prism's press (#1273): the chip flares, its halo turning through the spectrum, as its charge goes into the round.</summary>
+        internal void PulsePrismChip() => _prismPulse.Kick(0f);
+
+        /// <summary>The Prism chip's flare now: a hue of the spectrum turning on the HUD's clock, lifted towards white so it
+        /// reads on any sky.</summary>
+        private Color PrismPulseColour()
+        {
+            Vector3 hue = Vector3.Lerp(BS3D.Effects.PrismBeats.Spectrum(_clock * PRISM_PULSE_TURNS_A_SECOND), Vector3.One, PRISM_PULSE_WHITE);
+            return new Color(hue);
+        }
 
         /// <summary>
         /// Measures the chips and makes their pictograms' textures now, at the level's build (#1095), rather than on the first
@@ -2698,12 +2736,12 @@ namespace BS3D.Screens
         }
 
         /// <summary>
-        /// One power-up chip on <paramref name="row"/> above the magazine (0 nearest it), <see cref="DrawSwap"/>'s subject:
+        /// One power-up chip on <paramref name="row"/> above the magazine (0 nearest it), <see cref="DrawChips"/>' subject:
         /// its keycap centred in the shared column, its pictogram after it and its caption from the shared left edge
         /// (<see cref="ChipColumnLayout"/>, #694, #1030), so the keycaps of every chip stand in one column whatever their
         /// captions say.
         /// </summary>
-        /// <param name="hint">How brightly the chip is pointing at itself (#845, the Swap's hint), 0 for not at all: an amber
+        /// <param name="hint">How brightly the chip is pointing at itself (#845, the Prism's hint; or flaring at a press), 0 for not at all: an amber
         /// halo behind the keycap and the words, and both tinted towards the amber, by this much.</param>
         /// <param name="hintColour">The halo's colour when it is not the amber of gain: the Cut's white-hot flare (#767).</param>
         private void DrawChip(int row, PowerupKind kind, string glyph, string text, ChipState state, in ChipColumnLayout layout,
@@ -2715,8 +2753,8 @@ namespace BS3D.Screens
             //ready is the keycap and its word in full white; NOT NOW dims the keycap - the key will do nothing yet - and keeps
             //the words in full, since they say why (#844); used up dims the whole chip, the way it always has
             bool ready = state == ChipState.Ready;
-            float alpha = ready ? 1f : HUD_SWAP_SPENT_ALPHA;
-            float captionAlpha = state == ChipState.Spent ? HUD_SWAP_SPENT_ALPHA : 1f;
+            float alpha = ready ? 1f : HUD_CHIP_SPENT_ALPHA;
+            float captionAlpha = state == ChipState.Spent ? HUD_CHIP_SPENT_ALPHA : 1f;
 
             SpriteFontBase glyphFont = _game.HudFontChipPrompt;
             SpriteFontBase captionFont = _game.HudFontChipDetail;
@@ -2728,7 +2766,7 @@ namespace BS3D.Screens
             //Bottom a little over the head's ring: the head is the tallest thing in the strip and its top is where the
             //chip has to clear. Each row further up is a chip's height and a gap higher.
             float stripTop = viewport.Height - margin - 2 * MagazineHeadOuter();
-            float rise = Scaled(HUD_SWAP_ABOVE_STRIP) + row * (height + Scaled(HUD_SWAP_ROW_GAP));
+            float rise = Scaled(HUD_CHIP_ABOVE_STRIP) + row * (height + Scaled(HUD_CHIP_ROW_GAP));
             float top = MathF.Round(stripTop - rise - height);
 
             //The caption by its line box as ever, and the keycap so its ink is centred on the caption's capitals (above)
@@ -2771,14 +2809,14 @@ namespace BS3D.Screens
         }
 
         /// <summary>
-        /// How brightly the Swap's hint is flashing now (#845): a flare at its onset (the chip's pulse heated once, falling
-        /// off at the pulse's own rate), then a breath every <see cref="SWAP_HINT_PERIOD"/> from full down to
-        /// <see cref="SWAP_HINT_FLOOR"/> and back, on the play clock like every other HUD motion.
+        /// How brightly the Prism's hint is flashing now (#845): a flare at its onset (the hint's pulse heated once, falling
+        /// off at the pulse's own rate), then a breath every <see cref="PRISM_HINT_PERIOD"/> from full down to
+        /// <see cref="PRISM_HINT_FLOOR"/> and back, on the play clock like every other HUD motion.
         /// </summary>
-        private float SwapHintGlow()
+        private float PrismHintGlow()
         {
-            float breath = 0.5f + 0.5f * MathF.Cos(MathHelper.TwoPi * _swapHintAge / SWAP_HINT_PERIOD);
-            return MathF.Max(MathHelper.Lerp(SWAP_HINT_FLOOR, 1f, breath), _swapPulse.Heat);
+            float breath = 0.5f + 0.5f * MathF.Cos(MathHelper.TwoPi * _prismHintAge / PRISM_HINT_PERIOD);
+            return MathF.Max(MathHelper.Lerp(PRISM_HINT_FLOOR, 1f, breath), _prismHintPulse.Heat);
         }
 
         /// <summary>

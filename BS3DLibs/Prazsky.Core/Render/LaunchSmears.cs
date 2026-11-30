@@ -179,8 +179,8 @@ namespace Prazsky.Core.Render
         private const float STREAK_BRIGHTNESS = 1.6f;
 
         /// <summary>
-        /// A streak for <b>this frame only</b> (#871): a comet's tail behind something that is moving now - a round sliding along the
-        /// bore in a Swap - from <paramref name="tail"/> to <paramref name="head"/>, narrow and faint at the tail and wide and bright at
+        /// A streak for <b>this frame only</b> (#871): a comet's tail behind something that is moving now, from
+        /// <paramref name="tail"/> to <paramref name="head"/>, narrow and faint at the tail and wide and bright at
         /// the head, the same billboard and shading as the launch burst. The caller adds it from the draw each frame it is wanted and it
         /// is gone once drawn (<see cref="Update"/> drops any a skipped draw left), so nothing ages and nothing is stored: where it stands
         /// is the frame's own, and its brightness cannot depend on the frame rate.

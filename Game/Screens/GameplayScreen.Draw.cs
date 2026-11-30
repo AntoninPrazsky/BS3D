@@ -497,10 +497,18 @@ namespace BS3D.Screens
         /// round that cuts instead of sticking, and a red collar under the rays told the player it was a red ball.</remarks>
         private void DrawMuzzleCollar(Matrix barrelWorld) =>
             Game.CannonRig.DrawMuzzleCollar(Camera, barrelWorld, Game.SceneEffectParams, LoadedTint(0),
-                MuzzleGlowStrength() * (1f + CUT_CHARGE_COLLAR_FLARE * CutChargeAtMuzzle));
+                MuzzleGlowStrength() * (1f + CUT_CHARGE_COLLAR_FLARE * ChargeAtMuzzle));
 
-        /// <summary>How charged the round at the muzzle is (#767), 0 unless it is a cutter the press has just turned.</summary>
-        private float CutChargeAtMuzzle => CutterLoaded ? _cutStaging.Charge : 0f;
+        /// <summary>
+        /// How charged the round at the muzzle is (#767, #1273), 0 unless it is a cutter or a rainbow ball the press has
+        /// just turned: the Cut's charge for a cutter, the Prism's for a rainbow ball.
+        /// </summary>
+        private float ChargeAtMuzzle => _magazine.Slot(0).Kind switch
+        {
+            BallKind.Cutter => _cutStaging.Charge,
+            BallKind.Wildcard => _prismStaging.Charge,
+            _ => 0f,
+        };
 
         //THE SPECIAL ROUND'S RAYS (#820). The owner met the wildcard in play and did not notice it was special: "whenever
         //I have any special ball loaded (even Cut), I want a strong rotating glow from the cannon, in rays". So a round
@@ -548,8 +556,8 @@ namespace BS3D.Screens
             float strength = MathHelper.Lerp(1f, MUZZLE_RAYS_ADS_STRENGTH, lean);
             float reach = MathHelper.Lerp(MUZZLE_RAYS_REACH, MUZZLE_RAYS_ADS_REACH, lean);
 
-            //The Cut's charge flares the burst and throws it further for its second (#767)
-            float charge = CutChargeAtMuzzle;
+            //The Cut's charge flares the burst and throws it further for its second (#767), and the Prism's the rainbow's (#1273)
+            float charge = ChargeAtMuzzle;
             strength *= 1f + CUT_CHARGE_RAYS_FLARE * charge;
             reach *= 1f + CUT_CHARGE_RAYS_REACH * charge;
 
@@ -633,22 +641,11 @@ namespace BS3D.Screens
                 //is written by exactly one of the two draws. Both stay in the opaque path — no sorting, no
                 //muddy overlap. A settled ball is a single draw at zero, which clips nothing.
                 //
-                //The slot's Transmute counts DOWN from 1 (just swapped) to 0 (settled), so the dissolve's own
+                //The slot's Transmute counts DOWN from 1 (just re-coloured) to 0 (settled), so the dissolve's own
                 //progress is its complement (TransmuteProgress). Feeding the countdown straight in runs the effect
-                //backwards: the new colour arrives complete on the frame of the swap and the old one is never
+                //backwards: the new colour arrives complete on the frame of the re-colour and the old one is never
                 //seen at all.
                 MagazineSlot slot = _magazine.Slot(i);
-
-                //THE SWAP'S TWO ROUNDS (#871) are not where the bore puts them while its picture runs: each slides to the other's
-                //place along the bore, its colour already the one it will fire as, and the dither cuts the pair at their
-                //heaviest where they interpenetrate. The dither is the Swap's own cross-fade here, so the slot's re-colour dissolve
-                //(which the 2D strip's discs still run) is not drawn as well - a swap's, once its picture is over or cancelled by a
-                //shot, draws the round whole
-                bool swapping = _swapMotion.Active && i < 2;
-                float swapDissolve = 0f;
-                Vector3 swapVelocity = Vector3.Zero;
-
-                if (swapping) PlaceSwapRound(pose, i, ref world, out position, out swapVelocity, out swapDissolve);
 
                 //A ball in the barrel has nothing packed around it, so it carries the same unoccluded vector a
                 //shot in flight does — off the one constant, rather than four literals written out here
@@ -662,15 +659,15 @@ namespace BS3D.Screens
                 //lose.
                 //And where the round stood when the motion blur's shutter opened (#402): carried back by the barrel it
                 //rides. Handed to ONE draw of a crossing's two, so the motion record holds the ball once.
-                Matrix shutterWorld = RoundShutterWorld(swapping ? SmearedWorld(world, swapVelocity) : world);
+                Matrix shutterWorld = RoundShutterWorld(world);
 
                 if (slot.Kind == BallKind.Wildcard || slot.Kind == BallKind.Cutter)
                 {
                     //A cutter (#213) is drawn the same way and for the same reason - its look is the render set's, by kind
-                    frame.Add(LoadedColour(i), position, world, BallRenderSet.UNOCCLUDED, swapDissolve, mark, still,
+                    frame.Add(LoadedColour(i), position, world, BallRenderSet.UNOCCLUDED, 0f, mark, still,
                         slot.Kind, shutterWorld);
                 }
-                else if (slot.Transmute > 0f && !slot.IsSwapFade)
+                else if (slot.Transmute > 0f)
                 {
                     float progress = slot.TransmuteProgress;
 
@@ -678,7 +675,7 @@ namespace BS3D.Screens
                         shutterWorld: shutterWorld);
                     frame.Add(slot.FadingFrom, position, world, BallRenderSet.UNOCCLUDED, progress, mark, still);
                 }
-                else frame.Add(slot.Type, position, world, BallRenderSet.UNOCCLUDED, swapDissolve, mark, still,
+                else frame.Add(slot.Type, position, world, BallRenderSet.UNOCCLUDED, 0f, mark, still,
                     shutterWorld: shutterWorld);
             }
         }

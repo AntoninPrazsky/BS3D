@@ -56,10 +56,11 @@ namespace BS3D.Effects
         public const float CHAIN_STAGGER_SECONDS = BlastSlots.CHAIN_STAGGER_SECONDS;
 
         //Sparks per blast, and the blade's more (#767's verdict: "the sparks are barely perceptible, so few and so briefly
-        //are they shown"): a bomb draws SPARKS_PER_BLAST, a blade those and BLADE_EXTRA_SPARKS more, the shader's part 3.
+        //are they shown"): a bomb draws SPARKS_PER_BLAST, a blade those and BLADE_EXTRA_SPARKS more, the shader's part 3,
+        //and a rainbow ball's burst the same number as motes (#1273).
         //The buffer holds every slot's flash, fireball or slash and first sparks first (BOMB_QUADS), then every slot's extra
-        //sparks, and the draw takes the second run only while a blade burns (BlastSlots.AnyBlade): a frame of bombs alone
-        //costs what it did before the blade's sparks were doubled. 1 552 quads and 6 208 vertices in all, inside the 16-bit
+        //sparks, and the draw takes the second run only while a blade or a prism burns (BlastSlots.AnyExtraSparks): a frame
+        //of bombs alone costs what it did before the blade's sparks were doubled. 1 552 quads and 6 208 vertices in all, inside the 16-bit
         //index limit Fireworks is held to. It was 72 sparks for both, and the first capture read the spray as a few white
         //glints.
         private const int SPARKS_PER_BLAST = 96;
@@ -128,6 +129,9 @@ namespace BS3D.Effects
         //GamePi's packed array (see _packedParam): the centre, the shape and the axis of each blast in turn
         private const int PACKED_PER_BLAST = 3;
 
+        //A slot's style as the shader reads it (BlastShape.z): a bomb, a blade (#767), a rainbow ball's plasma (#1273)
+        private const float STYLE_BOMB = 0f, STYLE_BLADE = 1f, STYLE_PRISM = 2f;
+
         /// <summary>
         /// A blade's impact (#767): the flash, the slash and the sparks of a power-up round severing what it struck, at
         /// <paramref name="struck"/> (world space), the slash along <paramref name="slash"/> (<see cref="CutSlash"/>: level
@@ -138,9 +142,19 @@ namespace BS3D.Effects
         public void Cut(Vector3 struck, CutSlash slash, float size) => _slots.Cut(struck, slash, size);
 
         /// <summary>
-        /// A shot was fired while a cut's picture is up (#765: skippable): every blade still burning
+        /// A rainbow ball's impact (#1273): a burst of rainbow plasma where it landed, at <paramref name="landed"/> (world
+        /// space) and <paramref name="size"/> (0 to 1, from what the landing let go) - a white flash, a body of plasma whose
+        /// filaments turn through the spectrum and tear as it thins, and motes thrown every way, each its own hue (the
+        /// shader's third style, lasting as <see cref="PrismBeats"/> says). Silent and joltless here, as a cut's is: the
+        /// caller answers with its own sound and heave.
+        /// </summary>
+        public void Prism(Vector3 landed, float size) => _slots.Prism(landed, size);
+
+        /// <summary>
+        /// A shot was fired while a power-up round's picture is up (#765: skippable): every blade and every rainbow ball's
+        /// plasma still burning
         /// plays the rest of its picture <see cref="CutBeats.HURRY_RATE"/> times as fast, so the field clears in a few frames
-        /// and nothing vanishes in one (<see cref="BlastSlots.HurryBlades"/>). Returns whether a blade was hurried now.
+        /// and nothing vanishes in one (<see cref="BlastSlots.HurryBlades"/>). Returns whether one was hurried now.
         /// </summary>
         public bool HurryBlades() => _slots.HurryBlades();
 
@@ -211,7 +225,9 @@ namespace BS3D.Effects
 
                 any = true;
                 _centres[i] = new Vector4(blast.Position, blast.Age);
-                _shapes[i] = new Vector4(blast.Size, 1f, blast.Blade ? 1f : 0f, blast.Blade ? blast.Slash.HalfLength : 0f);
+                //The style: 0 a bomb, 1 a blade, 2 a rainbow ball's plasma (Blast.fx's BlastShape.z)
+                _shapes[i] = new Vector4(blast.Size, 1f, blast.Blade ? STYLE_BLADE : blast.Prism ? STYLE_PRISM : STYLE_BOMB,
+                    blast.Blade ? blast.Slash.HalfLength : 0f);
                 _axes[i] = blast.Blade ? new Vector4(blast.Slash.Axis, blast.Slash.Offset) : Vector4.Zero;
             }
 
@@ -255,8 +271,8 @@ namespace BS3D.Effects
             _device.SetVertexBuffer(_vertexBuffer);
             _device.Indices = _indexBuffer;
 
-            //The blade's extra sparks, the buffer's second run, only while a blade burns (see SPARKS_PER_BLAST)
-            int quads = _slots.AnyBlade() ? ALL_QUADS : BOMB_QUADS;
+            //The extra sparks, the buffer's second run, only while a blade or a rainbow ball's plasma burns (see SPARKS_PER_BLAST)
+            int quads = _slots.AnyExtraSparks() ? ALL_QUADS : BOMB_QUADS;
 
             _effect.CurrentTechnique.Passes[0].Apply();
             _device.DrawIndexedPrimitives(PrimitiveType.TriangleList, 0, 0, quads * 2);

@@ -401,7 +401,7 @@ namespace BS3D.Tools.LevelGen
         /// A stone hung under the deck on one column: the chapter's first FLOATING member, with air all round the
         /// column so the player sees what the stone hangs by. <b>The column is white and nothing else is</b>, so
         /// white is the key: one white ball landed against it lets the whole stone go, and the player who holds one
-        /// back for it (Swap is theirs by now) trades a lot of quarrying for one shot. The stone sways on the column
+        /// back for it trades a lot of quarrying for one shot (a Prism makes any loaded ball that key). The stone sways on the column
         /// when it is hit.
         /// </summary>
         private static Design Hoist() => new()

@@ -10,8 +10,8 @@ namespace BS3D.Tests
     /// <summary>
     /// #845: when the game tells the player about the streak (<see cref="StreakCues"/>, compiled in from the Game). A break
     /// is told above ×1 and never once the level is decided or its last shot spent (the issue: never over the result); it
-    /// scales with what was lost; and the Swap chip points at the cure only in the one state the owner named, narrowed by
-    /// the conservative condition added to it (the round behind can score).
+    /// scales with what was lost; and the Prism chip points at the cure only where a rainbow ball is one: a dead round in
+    /// the bore and another colour with somewhere to score (#1273).
     /// </summary>
     public class StreakCuesTests
     {
@@ -157,21 +157,31 @@ namespace BS3D.Tests
         }
 
         /// <summary>
-        /// The whole truth table: one row flashes, every other is dark. The owner's rule of 2026-10-11 is a Swap, a streak
-        /// and a dead bore; the live round behind is the conservative condition added to it (<see cref="StreakCues.SwapIsTheCure"/>).
+        /// The whole truth table: one row flashes, every other is dark. A Prism to spend, a dead bore, and another colour
+        /// with somewhere to score, which is what a rainbow ball would become (<see cref="StreakCues.PrismIsTheCure"/>).
         /// </summary>
         [Theory]
-        [InlineData(true, 3, false, true, true)]      //the rule: a Swap to spend, a streak, a dead bore, a live round behind
-        [InlineData(true, 5, false, true, true)]
-        [InlineData(false, 3, false, true, false)]    //no Swap that would act (spent, mid-takeover, level decided)
-        [InlineData(true, 1, false, true, false)]     //no streak running: nothing to keep
-        [InlineData(true, 3, true, true, false)]      //the bore can score: fire it
-        [InlineData(true, 3, false, false, false)]    //the round behind has nowhere either: the Swap is no cure
-        [InlineData(true, 3, true, false, false)]
-        public void The_swap_flashes_only_when_it_is_the_cure(bool swapCanAct, int streak, bool boreCanScore, bool behindCanScore,
+        [InlineData(true, false, true, true)]      //the rule: a Prism to spend, a dead bore, a live colour to become
+        [InlineData(false, false, true, false)]    //no Prism that would act (spent, a special round loaded, mid-takeover, level decided)
+        [InlineData(true, true, true, false)]      //the bore can score: fire it
+        [InlineData(true, false, false, false)]    //no other colour has anywhere either: a rainbow ball is no cure
+        [InlineData(true, true, false, false)]
+        [InlineData(false, true, true, false)]
+        public void The_prism_flashes_only_when_it_is_the_cure(bool prismCanAct, bool boreCanScore, bool anotherColourCanScore,
             bool flashes)
         {
-            Assert.Equal(flashes, StreakCues.SwapIsTheCure(swapCanAct, streak, boreCanScore, behindCanScore));
+            Assert.Equal(flashes, StreakCues.PrismIsTheCure(prismCanAct, boreCanScore, anotherColourCanScore));
+        }
+
+        /// <summary>The flashing chip names the streak only while one runs; with none it names the dead round.</summary>
+        [Theory]
+        [InlineData(0, false)]
+        [InlineData(1, false)]
+        [InlineData(2, true)]
+        [InlineData(5, true)]
+        public void The_hint_names_the_streak_only_while_one_runs(int streak, bool names)
+        {
+            Assert.Equal(names, StreakCues.PrismHintNamesTheStreak(streak));
         }
     }
 }

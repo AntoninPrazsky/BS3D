@@ -226,8 +226,8 @@ namespace BS3D.Tests
         }
 
         /// <summary>
-        /// The charge is the round's: its angle runs from the press and is held once the press is over (a Swap that moves the
-        /// round about cannot make it leap), the glow comes back to rest, the top is felt exactly once at any frame rate, and
+        /// The charge is the round's: its angle runs from the press and is held once the press is over (it cannot leap),
+        /// the glow comes back to rest, the top is felt exactly once at any frame rate, and
         /// firing the round hands everything back.
         /// </summary>
         [Fact]

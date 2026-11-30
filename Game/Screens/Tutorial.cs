@@ -84,10 +84,10 @@ namespace BS3D.Screens
     {
         internal enum Lesson
         {
-            Aim, Fire, Match, LeanIn, Ceiling, Line, Traverse, Walk, Combine, Streak, Budget, LineRule, ThrowAway, Swap,
+            Aim, Fire, Match, LeanIn, Ceiling, Line, Traverse, Walk, Combine, Streak, Budget, LineRule, ThrowAway,
 
-            //The other power-up's card, beside the Swap's (#705) - see Definition.Tool
-            Cut,
+            //The power-ups' cards (#705, #1273) - see Definition.Tool
+            Prism, Cut,
 
             //A card per special kind, the first time it is met (#735) - see Definition.Kind
             KindStone, KindGlass, KindBomb, KindZap, KindAcid, KindFrozen, KindInfectious, KindGravity, KindHeavy, KindBuckshot,
@@ -219,7 +219,7 @@ namespace BS3D.Screens
             public BallKind? Kind;
 
             /// <summary>
-            /// A <b>power-up's card</b> (#705): the Swap's or the Cut's. Like a kind card it belongs to no chapter
+            /// A <b>power-up's card</b> (#705): the Prism's or the Cut's. Like a kind card it belongs to no chapter
             /// and is taught once per player, and it is offered on the first level that grants the tool - the chip and its
             /// card arrive together, never the chip alone (the owner: "one new thing at a time, each taught the first time
             /// the player sees it"). Both are queued as the level opens.
@@ -436,17 +436,18 @@ namespace BS3D.Screens
             },
             new()
             {
-                //THE SWAP (#213), the first thing in the game the player carries rather than has done to them. Since #705 a
-                //tool's card (Definition.Tool): offered on the first level that grants one (the third chapter's,
-                //LevelSet.SwapChargesAt), with its chip; until then it was the second chapter's third level, two levels
-                //after its chip. An action card, done when the key is pressed. The detail says it is free (#1269): it said
-                //the price while there was one, and a player who reads no price may still take the tool for a thing to
-                //save. Its key stays "swap", so a player taught it on the old schedule is not taught it again.
-                Lesson = Lesson.Swap, Key = "swap", Tool = true, Action = true,
-                Glyph = KEY_E, Caption = "Swap the next two balls", Detail = "As often as you like",
+                //THE PRISM (#1273), the first thing in the game the player carries rather than has done to them: a tool's
+                //card (Definition.Tool), offered on the first level that grants one (the fourth chapter's,
+                //LevelSet.PrismChargesAt), with its chip. An action card, done when the key is pressed, which turns the
+                //round in the bore into a rainbow ball; the rainbow ball's own card (KindWildcard) then says what the ball
+                //does, the first time one stands at the muzzle, which is that press. The detail is the price
+                //(LevelSet.PRISM_CHARGES, which a test holds the word to). Its key is its own: a player taught the tool that
+                //stood on E before it has not been taught this one.
+                Lesson = Lesson.Prism, Key = "prism", Tool = true, Action = true,
+                Glyph = KEY_E, Caption = "Turn the next ball into a rainbow ball", Detail = "Three prisms a level",
                 PadGlyph = PAD_X,
-                TouchGlyph = TOUCH_TAP, TouchCaption = "Tap Swap to swap the next two balls", TouchDetail = "As often as you like",
-                Praise = "Swapped!",
+                TouchGlyph = TOUCH_TAP, TouchCaption = "Tap Prism to load a rainbow ball", TouchDetail = "Three prisms a level",
+                Praise = "Rainbow!",
             },
             new()
             {
@@ -951,7 +952,7 @@ namespace BS3D.Screens
         /// <param name="levelInChapter">How far into that chapter the level is, from 0.</param>
         /// <param name="chapterLength">How many levels the chapter has, which a lesson counted from its end is placed by.</param>
         /// <param name="ceilingStep">The level's ceiling cadence, for the glass lesson's caption; null skips that lesson.</param>
-        /// <param name="swapOffered">Whether the level grants a Swap (#213): the Swap's card is offered where it does (#705).</param>
+        /// <param name="prismOffered">Whether the level grants a Prism (#1273): the Prism's card is offered where it does (#705).</param>
         /// <param name="cutOffered">Whether it grants a Cut: the Cut's card is offered.</param>
         /// <param name="retry">Whether this is a retry of the level just played (Retry, Restart). A retry remembers the cards
         /// this run went through; any other start of a level is an entry into it, and shows its own cards again (#715).</param>
@@ -961,7 +962,7 @@ namespace BS3D.Screens
         /// <param name="aimHintArmed">Whether the precise-aim hint is armed on this level (#1012).</param>
         /// <param name="deadWeightArmed">Whether the dead weight's card may be fired on this level (#1023): every level of
         /// play until it is taught, never the benchmark's.</param>
-        internal void BeginLevel(int chapter, int levelInChapter, int chapterLength, int? ceilingStep, bool swapOffered = false,
+        internal void BeginLevel(int chapter, int levelInChapter, int chapterLength, int? ceilingStep, bool prismOffered = false,
             bool retry = false, ReadOnlySpan<BallType> kindsOnMap = default, bool cutOffered = false,
             bool aimHintArmed = false, bool deadWeightArmed = false)
         {
@@ -979,7 +980,7 @@ namespace BS3D.Screens
             QueueKinds(kindsOnMap);
 
             //And the tools' (#705), for the same reason: the level that first grants one is past the ladder's chapters
-            QueueTools(swapOffered, cutOffered);
+            QueueTools(prismOffered, cutOffered);
 
             //And the precise-aim hint (#1012), wherever the session arms it - on any level, the ladder's or none; the reel
             //queues it so it can be photographed
@@ -1047,12 +1048,12 @@ namespace BS3D.Screens
         }
 
         /// <summary>
-        /// Offers the card of every tool this level grants that the player has not been taught (#705): the Swap's and the
-        /// Cut's, queued. A card about a key that does nothing would
+        /// Offers the card of every tool this level grants that the player has not been taught (#705): the Prism's and the
+        /// Cut's, queued in that order. A card about a key that does nothing would
         /// be a lie, so a level that grants none - a set with no chapters, the testing argument's zero - offers none. The
         /// reel queues both.
         /// </summary>
-        private void QueueTools(bool swapOffered, bool cutOffered)
+        private void QueueTools(bool prismOffered, bool cutOffered)
         {
             foreach (Definition lesson in DEFINITIONS)
             {
@@ -1060,7 +1061,7 @@ namespace BS3D.Screens
 
                 bool offered = lesson.Lesson switch
                 {
-                    Lesson.Swap => swapOffered,
+                    Lesson.Prism => prismOffered,
                     Lesson.Cut => cutOffered,
                     _ => false,
                 };

@@ -65,7 +65,7 @@ namespace BS3D.Screens
     internal sealed class PictogramCache
     {
         /// <summary>The kinds a set holds, in its order.</summary>
-        internal static readonly PowerupKind[] KINDS = { PowerupKind.Swap, PowerupKind.Cut };
+        internal static readonly PowerupKind[] KINDS = { PowerupKind.Prism, PowerupKind.Cut };
 
         /// <summary>The sizes kept: a window dragged through many heights in the menu leaves no more files than this.</summary>
         internal const int KEPT = 12;

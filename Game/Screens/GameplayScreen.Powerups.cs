@@ -10,42 +10,32 @@ using System;
 namespace BS3D.Screens
 {
     /// <summary>
-    /// The activation contract every power-up hangs on (#392). This issue implements no power-up beyond
-    /// <see cref="PowerupKind.Swap"/>, which stands here as the contract's own test — Rainbow, Bomb and
-    /// whatever else #213 sketched each get their own issue and their own case in <see cref="Activate"/>.
+    /// The activation contract every power-up hangs on (#392): the grant, <see cref="CanActivate"/> and
+    /// <see cref="Activate"/>, which each power-up has its own case in — the Prism (#1273) and the Cut (#213).
     /// </summary>
     internal sealed partial class GameplayScreen
     {
         /// <summary>
-        /// Which slots <see cref="PowerupKind.Swap"/> exchanges — the cheap, fixed operation the issue asks
-        /// for rather than a picker: letting the player choose which two of five loaded slots to swap would
-        /// be the first mouse-interactive HUD element this game has ever had, a materially bigger feature
-        /// than the power-up itself. Deferring the ball about to fire by one shot.
-        /// </summary>
-        private const int SWAP_SLOT_A = 0;
-        private const int SWAP_SLOT_B = 1;
-
-        /// <summary>
-        /// Grants this level's starting charges. <b>The Swap from the third chapter (#213, #705), free since #1269</b>
-        /// (<see cref="PowerupKinds.Spends"/>), by <see cref="Prazsky.BS3D.Levels.LevelSet.SwapChargesAt"/> — a rule of
-        /// the campaign and not a field of each level, so no shipped file carries one — the Cut from the fourth,
-        /// and, on top of it, the testing argument
-        /// (<c>powerups=swap:1</c>, <see cref="SessionTestOptions.ForcedPowerups"/>) in <c>wildcard=</c>'s own shape,
+        /// Grants this level's starting charges. <b>The Prism and the Cut from the fourth chapter</b> (#1273, #1269), by
+        /// <see cref="Prazsky.BS3D.Levels.LevelSet.PrismChargesAt"/> and <c>CutChargesAt</c> — rules of
+        /// the campaign and not fields of each level, so no shipped file carries one —
+        /// and, on top of them, the testing argument
+        /// (<c>powerups=prism:1</c>, <see cref="SessionTestOptions.ForcedPowerups"/>) in <c>wildcard=</c>'s own shape,
         /// which is how the mechanism was reachable and verifiable before any level granted it (#392). Called from
         /// <c>BuildLevel</c>, which is also what a retry runs, so a retried level is granted exactly what it was
         /// granted the first time.
         /// <para>
         /// Parsed leniently, the way every testing argument in this file is: an entry naming a kind that does
-        /// not exist yet (a future Rainbow or Bomb ahead of the issue that adds it, or a typo) is dropped
+        /// not exist (a power-up ahead of the issue that adds it, one that has left the game, or a typo) is dropped
         /// rather than thrown over, and the rest of the list still stands.
         /// </para>
         /// </summary>
         private void GrantPowerupCharges(int index)
         {
             //Onto the run's own array (LevelRun.PowerupCharges), which a new level starts at zero by construction.
-            //The campaign's own grant first (#213, #705: one Swap a level from the third chapter), then the testing
-            //argument on top of it — which assigns, so powerups=swap:3 is three and powerups=swap:0 is none.
-            _run.PowerupCharges[(int)PowerupKind.Swap] = LevelSwapCharges(index);
+            //The campaign's own grant first, then the testing argument on top of it — which assigns, so
+            //powerups=prism:5 is five and powerups=prism:0 is none.
+            _run.PowerupCharges[(int)PowerupKind.Prism] = LevelPrismCharges(index);
             _run.PowerupCharges[(int)PowerupKind.Cut] = LevelCutCharges(index);
 
             string spec = _test.ForcedPowerups;
@@ -64,15 +54,15 @@ namespace BS3D.Screens
                 }
             }
 
-            _run.SwapOffered = _run.PowerupCharges[(int)PowerupKind.Swap] > 0;
+            _run.PrismOffered = _run.PowerupCharges[(int)PowerupKind.Prism] > 0;
             _run.CutOffered = _run.PowerupCharges[(int)PowerupKind.Cut] > 0;
         }
 
         /// <summary>
-        /// How many Swap charges the level at <paramref name="index"/> is granted by the campaign (#213), 0 for a level
-        /// in no set. Asked at install, and again by the HUD's chip to tell "spent" from "this level offers none".
+        /// How many Prism charges the level at <paramref name="index"/> is granted by the campaign (#1273), 0 for a level
+        /// in no set.
         /// </summary>
-        private int LevelSwapCharges(int index) => Game.LevelSet?.SwapChargesAt(index) ?? 0;
+        private int LevelPrismCharges(int index) => Game.LevelSet?.PrismChargesAt(index) ?? 0;
 
         /// <summary>How many Cut charges the level at <paramref name="index"/> is granted by the campaign (#213), 0 for a level in no set.</summary>
         private int LevelCutCharges(int index) => Game.LevelSet?.CutChargesAt(index) ?? 0;
@@ -81,27 +71,30 @@ namespace BS3D.Screens
         internal int PowerupCharges(PowerupKind kind) => _run.PowerupCharges[(int)kind];
 
         /// <summary>
-        /// Whether this level offers a Swap at all, spent or not (#213): the chip is drawn on every level that grants
-        /// one and on none that does not, so a first chapter shows nothing to press. The campaign's grant or the
+        /// Whether this level offers a Prism at all, spent or not (#1273): the chip is drawn on every level that grants
+        /// one and on none that does not, so the first chapters show nothing to press. The campaign's grant or the
         /// testing argument's, whichever this level was built with.
         /// </summary>
-        internal bool OffersSwap => _run.SwapOffered;
+        internal bool OffersPrism => _run.PrismOffered;
 
         /// <summary>
-        /// Whether <paramref name="kind"/> can fire right now: a charge left, and the same two guards
+        /// Whether <paramref name="kind"/> can fire right now: a charge left, the same two guards
         /// <c>Shoot</c> already states for itself — not mid a camera takeover
-        /// (<see cref="CameraTakeoverEngaged"/>) and not once the level is decided (<see cref="LevelDecided"/>).
+        /// (<see cref="CameraTakeoverEngaged"/>) and not once the level is decided (<see cref="LevelDecided"/>) — and an
+        /// ordinary round in the bore to turn (<see cref="PlainRoundLoaded"/>): both tools turn the round into something
+        /// else, and neither takes the other's.
         /// </summary>
         internal bool CanActivate(PowerupKind kind) =>
             kind != PowerupKind.None && _run.PowerupCharges[(int)kind] > 0 && !CameraTakeoverEngaged && !LevelDecided
-            //A cut needs an ordinary round in the bore to turn: never one that already is a cutter, and not a wildcard (#213)
-            && (kind != PowerupKind.Cut || CutRoundFits);
+            && PlainRoundLoaded;
 
         /// <summary>
-        /// Whether the round in the bore can be turned into a cutter (#213): an ordinary one, with shots left. The press asks
-        /// it, and since #844 the Cut chip shows "not now" while it does not hold, where it used to look ready and say no.
+        /// Whether the round in the bore can be turned into a cutter or a rainbow ball (#213, #1273): an ordinary one, with
+        /// shots left. The press asks it, and since #844 a chip shows "not now" while it does not hold, where it used to
+        /// look ready and say no. A rainbow ball turned into a cutter, or a cutter into a rainbow ball, would be a charge
+        /// spent to lose the other.
         /// </summary>
-        private bool CutRoundFits => _magazine.Slot(0).Kind == BallKind.Normal && !_run.Score.OutOfShots;
+        private bool PlainRoundLoaded => _magazine.Slot(0).Kind == BallKind.Normal && !_run.Score.OutOfShots;
 
         /// <summary>
         /// Spends one charge of <paramref name="kind"/> and applies its effect. A no-op, not an exception, on
@@ -119,30 +112,28 @@ namespace BS3D.Screens
         {
             if (!CanActivate(kind)) return;
 
-            //The Swap is free (#1269): its one charge is what its chip stands on, and stays
-            if (PowerupKinds.Spends(kind)) _run.PowerupCharges[(int)kind]--;
+            _run.PowerupCharges[(int)kind]--;
 
             switch (kind)
             {
-                case PowerupKind.Swap:
-                    //The exchange is made at once, and the next shot is whatever stands at the muzzle however far the picture has
-                    //run. The two rounds' strip discs cross-fade over the same third of a second (#705, the 2D readout the
-                    //picture cannot reach)
-                    _magazine.SwapSlots(SWAP_SLOT_A, SWAP_SLOT_B, crossFade: true);
+                case PowerupKind.Prism:
+                    //The round in the bore becomes the rainbow ball (BallRenderSet draws it by its kind), which takes the
+                    //colour that completes a group where it lands; the aim ghost wears that colour (#1254), and the rainbow
+                    //rays turn round the muzzle (#820).
+                    _magazine.SetKind(0, BallKind.Wildcard);
 
-                    //Seen to trade (#871): the two rounds slide through each other along the bore, smeared along their paths
-                    //under a heavy cross-fade, in place of the re-colour's dither
-                    _swapMotion.Start();
-                    _swapShotNext = 0;
-
-                    //Heard (#871): the swap's own whoosh from the muzzle, two voices crossing - until then the menus' click, which
-                    //it is no longer: the player's hand on the gun moves rounds now - and taught (#213), the tutorial card up, if
-                    //it is this one, being done
-                    Game.Audio.PlaySwap(_cannon.MuzzlePosition(Game.CannonRig.PivotToFrontBall));
-                    _tutorial.Report(Tutorial.Lesson.Swap);
+                    //And it CHARGES, as the Cut's round does (#767, the owner's ruling on #1273: an effect like the Cut's, in
+                    //the rainbow's colours): the rays and the collar flare, the pad's hold rises under both triggers and
+                    //the chip flares as its charge goes into the round - PrismStaging, on the wall clock. The sound is the
+                    //Cut's charge for now, by the owner's word. It holds nothing back: the round can be fired at any moment.
+                    _prismStaging.Press();
+                    Game.Audio.PlayCutCharge(_cannon.MuzzlePosition(Game.CannonRig.PivotToFrontBall));
+                    _hud.PulsePrismChip();
 
                     Console.WriteLine(FormattableString.Invariant(
-                        $"[swap] press: the rounds trade over {SwapMotion.SECONDS:F2} s, the next shot is {LoadedColour(0)} at once"));
+                        $"[prism] press: the round in the bore is a rainbow ball, {_run.PowerupCharges[(int)PowerupKind.Prism]} left;")
+                        + FormattableString.Invariant($" charge {CutBeats.CHARGE_SECONDS:F2} s"));
+                    _tutorial.Report(Tutorial.Lesson.Prism);
                     break;
 
                 case PowerupKind.Cut:
@@ -169,15 +160,15 @@ namespace BS3D.Screens
         }
 
         /// <summary>
-        /// The press of the swap key (or the pad's X): activates a Swap when one can fire. It is never spent (#1269), so
-        /// the dry "no" below is heard only where a testing argument has granted none (<c>powerups=swap:0</c> on a level
-        /// that offers it does not: the chip goes with the grant). Silent on a level that offers none: a first-chapter
+        /// The press of the Prism's key (E, or the pad's X) (#1273): turns the round in the bore into a rainbow ball when it
+        /// can, and says no when this level offers a Prism and it cannot fire — spent, the round already a rainbow ball or a
+        /// cutter, or no shot left to fire it with (the charge is kept). Silent on a level that offers none: a first-chapter
         /// player pressing E has nothing to be refused.
         /// </summary>
-        private void PressSwap()
+        private void PressPrism()
         {
-            if (CanActivate(PowerupKind.Swap)) Activate(PowerupKind.Swap);
-            else if (_run.SwapOffered && !CameraTakeoverEngaged && !LevelDecided) Game.Audio.PlayShotRefused();
+            if (CanActivate(PowerupKind.Prism)) Activate(PowerupKind.Prism);
+            else if (_run.PrismOffered && !CameraTakeoverEngaged && !LevelDecided) Game.Audio.PlayShotRefused();
         }
 
         /// <summary>
@@ -191,45 +182,49 @@ namespace BS3D.Screens
             else if (_run.CutOffered && !CameraTakeoverEngaged && !LevelDecided) Game.Audio.PlayShotRefused();
         }
 
-        /// <summary>Whether this level offers an anchor cut at all, spent or not (#213) - <see cref="OffersSwap"/>'s twin for the Cut.</summary>
+        /// <summary>Whether this level offers an anchor cut at all, spent or not (#213) - <see cref="OffersPrism"/>'s twin for the Cut.</summary>
         internal bool OffersCut => _run.CutOffered;
 
-        #region The Swap's hint (#845)
+        #region The Prism's hint (#845, #1273)
 
         //"Has a round of this colour anywhere to score?", kept per colour until the field changes (BallsMap.Revision, or
         //another map): MatchReach surveys the whole field for it, a fraction of a millisecond on the frame a landing changes
-        //the field and nothing to spend on every frame. Kept by COLOUR rather than by magazine slot, so a swap, which trades
-        //two slots' colours, asks nothing again. 0 is not asked yet, 1 nowhere, 2 somewhere.
+        //the field and nothing to spend on every frame. Kept by COLOUR rather than by magazine slot, so the queue moving
+        //on asks nothing again. 0 is not asked yet, 1 nowhere, 2 somewhere.
         private readonly MatchReach _matchReach = new();
         private readonly byte[] _scoringByType = new byte[BallRenderSet.TYPE_COUNT + 1];
         private BallsMap _scoringMap;
         private int _scoringRevision;
 
         /// <summary>
-        /// Whether the Swap chip flashes this frame (#845): <see cref="StreakCues.SwapIsTheCure"/> over this session's
-        /// state. The streak is the one the HUD <b>shows</b> (<see cref="PlayHud.StreakShown"/>), so the <c>streak=</c>
-        /// lever can photograph it. The cheap questions are asked first, so a frame with no Swap to spend or no streak
-        /// running never reaches the field.
+        /// Whether the Prism chip flashes this frame (#845, #1273): <see cref="StreakCues.PrismIsTheCure"/> over this
+        /// session's state. The cheap questions are asked first, so a frame with no Prism to spend never reaches the field.
         /// </summary>
-        private bool SwapIsTheCure()
+        private bool PrismIsTheCure()
         {
-            bool canAct = _map != null && CanActivate(PowerupKind.Swap) && !_run.Score.OutOfShots;
-            int streak = _hud.StreakShown(_run.Score);
-            if (!canAct || streak <= 1) return false;
+            bool canAct = _map != null && CanActivate(PowerupKind.Prism);
+            if (!canAct) return false;
 
-            return StreakCues.SwapIsTheCure(canAct, streak, RoundCanScore(SWAP_SLOT_A), RoundCanScore(SWAP_SLOT_B));
+            bool boreCanScore = RoundCanScore(0);
+            return StreakCues.PrismIsTheCure(canAct, boreCanScore, !boreCanScore && AnotherColourCanScore(_magazine.Slot(0).Type));
         }
 
         /// <summary>
         /// Whether the round in <paramref name="slot"/> has an open landing that would score: always for a round that needs
-        /// no match (<see cref="StreakCues.NeedsAMatch"/>), otherwise <see cref="MatchReach.HasScoringLanding"/>, asked once
-        /// per colour while the field stands as it is.
+        /// no match (<see cref="StreakCues.NeedsAMatch"/>), otherwise <see cref="ColourCanScore"/>.
         /// </summary>
         private bool RoundCanScore(int slot)
         {
             MagazineSlot round = _magazine.Slot(slot);
-            if (!StreakCues.NeedsAMatch(round.Kind)) return true;
+            return !StreakCues.NeedsAMatch(round.Kind) || ColourCanScore(round.Type);
+        }
 
+        /// <summary>
+        /// Whether a ball of <paramref name="colour"/> has an open landing that would complete a group
+        /// (<see cref="MatchReach.HasScoringLanding"/>), asked once per colour while the field stands as it is.
+        /// </summary>
+        private bool ColourCanScore(BallType colour)
+        {
             if (!ReferenceEquals(_scoringMap, _map) || _scoringRevision != _map.Revision)
             {
                 _scoringMap = _map;
@@ -237,19 +232,37 @@ namespace BS3D.Screens
                 Array.Clear(_scoringByType);
             }
 
-            int type = (int)round.Type;
+            int type = (int)colour;
             if (type < 0 || type >= _scoringByType.Length) return true;
 
             if (_scoringByType[type] == 0)
             {
-                bool canScore = _matchReach.HasScoringLanding(_map, round.Type, BallsConstraintsBuilder.MINIMUM_CLUSTER_SIZE);
+                bool canScore = _matchReach.HasScoringLanding(_map, colour, BallsConstraintsBuilder.MINIMUM_CLUSTER_SIZE);
                 _scoringByType[type] = canScore ? (byte)2 : (byte)1;
 
                 if (_test.LogShots)
-                    Console.WriteLine($"[swaphint] {round.Type}: {(canScore ? "can score" : "nowhere to score")}");
+                    Console.WriteLine($"[prismhint] {colour}: {(canScore ? "can score" : "nowhere to score")}");
             }
 
             return _scoringByType[type] == 2;
+        }
+
+        /// <summary>
+        /// Whether any colour still hanging, other than <paramref name="dead"/>, has somewhere to score: what a rainbow
+        /// ball would take, so a Prism spent now is not spent on a second dead round. The census (<c>_ballsOfType</c>) says
+        /// which colours hang; each is asked once while the field stands (<see cref="ColourCanScore"/>).
+        /// </summary>
+        private bool AnotherColourCanScore(BallType dead)
+        {
+            //The census is indexed from the first colour: entry i counts BallType i + 1
+            for (int i = 0; i < _ballsOfType.Length; i++)
+            {
+                BallType colour = (BallType)(i + 1);
+                if (colour == dead || _ballsOfType[i] <= 0) continue;
+                if (ColourCanScore(colour)) return true;
+            }
+
+            return false;
         }
 
         #endregion

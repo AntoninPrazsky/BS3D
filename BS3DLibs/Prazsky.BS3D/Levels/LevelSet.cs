@@ -275,34 +275,33 @@ namespace Prazsky.BS3D.Levels
         public int BlockCount => Count == 0 ? 0 : BlockNumber(Count - 1);
 
         /// <summary>
-        /// The first block (counted from 1) whose levels come with a Swap charge (#213): the third chapter since #705, the
-        /// owner's wish - one new thing at a time, each taught the first time the player sees it, and nothing beside the
-        /// score, which the second chapter teaches (#666). It was the second until then, and its chip stood unexplained in
-        /// the corner while the Gallery taught the streak and the budget.
-        /// <para>
-        /// <b>It has no price since #1269</b> (the owner's ruling of 2026-11-28, reversing his first order that it carry
-        /// one): a swap a level was a thing to save and so a thing not used, and a second outside player called it useless
-        /// in those words. It is a control now, pressed as often as the player likes; what the queue still asks is that
-        /// one of the next two rounds is played.
-        /// </para>
+        /// The first block (counted from 1) whose levels come with the Prism (#1273): <b>the fourth chapter</b>, the Tower,
+        /// the first whose levels are tall (the owner's ruling of 2026-11-30: it arrives with the chapter of tall levels).
+        /// The Prism turns the loaded ball into a rainbow ball, which takes the colour that completes a group where it
+        /// lands. It stands where the Swap stood until then: a second outside player called the Swap useless ("a ball with
+        /// nowhere to go is not wanted next turn either"), and the owner's own wish for it was a tool that picks the colour
+        /// that is best now.
         /// </summary>
-        public const int SWAP_FROM_BLOCK = 3;
+        public const int PRISM_FROM_BLOCK = 4;
+
+        /// <summary>How many Prism charges a level that offers it starts with (the owner, 2026-11-30: three for now).</summary>
+        public const int PRISM_CHARGES = 3;
 
         /// <summary>
-        /// Whether the level at <paramref name="index"/> offers the Swap (#213), as the count its chip stands on: one from
-        /// <see cref="SWAP_FROM_BLOCK"/> on, none before it, and none in an index outside the set or in a set that
-        /// names no blocks (where "the third chapter" has no meaning). <b>The one is never spent</b> (#1269): the game
-        /// takes no charge for a swap. A rule of the campaign's shape rather than a property of each level file, so no
-        /// level was touched, LevelGen writes nothing new and a level file can still be moved between chapters.
+        /// How many Prism charges the level at <paramref name="index"/> starts with (#1273): <see cref="PRISM_CHARGES"/>
+        /// from <see cref="PRISM_FROM_BLOCK"/> on, none before it, and none in an index outside the set or in a set that
+        /// names no blocks (where "the fourth chapter" has no meaning). A rule of the campaign's shape rather than a
+        /// property of each level file, so no level was touched, LevelGen writes nothing new and a level file can still
+        /// be moved between chapters. Never carried over to the next level.
         /// </summary>
-        public int SwapChargesAt(int index) =>
-            index >= 0 && index < Count && HasBlocks && BlockNumber(index) >= SWAP_FROM_BLOCK ? 1 : 0;
+        public int PrismChargesAt(int index) =>
+            index >= 0 && index < Count && HasBlocks && BlockNumber(index) >= PRISM_FROM_BLOCK ? PRISM_CHARGES : 0;
 
         /// <summary>
         /// The first block (counted from 1) whose levels come with an anchor cut (#213's third step): <b>the fourth chapter
         /// since #1269</b>, the Tower, the first whose levels are tall. The owner's wish (2026-11-28): the Cut is first
-        /// shown on a tall level, where a storey taken out of the working band drops the most. One
-        /// new tool arrives a chapter, after the queue's (the third). One a level, never carried over.
+        /// shown on a tall level, where a storey taken out of the working band drops the most. It arrives beside the
+        /// Prism (<see cref="PRISM_FROM_BLOCK"/>). One a level, never carried over.
         /// </summary>
         public const int CUT_FROM_BLOCK = 4;
 

@@ -93,7 +93,7 @@ namespace BS3D.Screens
         internal const string PRECISE_GLYPH = "🔍";
 
         /// <summary>A control a touch can land on; <see cref="None"/> when it lands on a side.</summary>
-        internal enum Button { None, PreciseAim, Pause, Swap, Cut }
+        internal enum Button { None, PreciseAim, Pause, Prism, Cut }
 
         private enum Role { Aim, Tap, Stick, Button, Ignored }
 

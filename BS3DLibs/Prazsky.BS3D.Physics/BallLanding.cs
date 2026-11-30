@@ -103,8 +103,10 @@ namespace Prazsky.BS3D.Physics
         public readonly IReadOnlyList<Detonation> Detonations;
 
         /// <summary>
-        /// What the shot was (#766): <see cref="BallKind.Cutter"/> for a cutter's strike, whose <see cref="Type"/> is the
-        /// colour dealt into its slot and must not be shown (it completes no group), <see cref="BallKind.Normal"/> else.
+        /// What the shot was fired as (#766, #1273): <see cref="BallKind.Cutter"/> for a cutter's strike, whose
+        /// <see cref="Type"/> is the colour dealt into its slot and must not be shown (it completes no group);
+        /// <see cref="BallKind.Wildcard"/> for a rainbow ball, whose <see cref="Type"/> is the colour it took where it landed
+        /// (the ball itself is an ordinary one by now); <see cref="BallKind.Normal"/> else.
         /// </summary>
         public readonly BallKind Kind;
 

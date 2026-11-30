@@ -68,7 +68,7 @@ namespace BS3D.Tests
         [Fact]
         public void A_cards_keys_blink_white_and_nothing_else_does()
         {
-            int keys = KeyLightModel.KeysFor(Tutorial.Lesson.Swap, 0);
+            int keys = KeyLightModel.KeysFor(Tutorial.Lesson.Prism, 0);
             var on = new KeyLightInput { Mode = KeyLightMode.Playing, HasLoaded = true, Loaded = BLUE, TutorialKeys = keys, Clock = 0.1f };
             var off = on;
             off.Clock = 0.1f + 0.5f / KeyLightModel.BLINK_HERTZ;
