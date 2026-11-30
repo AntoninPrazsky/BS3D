@@ -113,6 +113,8 @@
     <!--The paragraph breaker (#769, #806): lines broken at spaces only, for the paragraph's shape, over a measure handed
         in; and the copy's characters held to the typesetting rules.-->
     <Compile Include="..\..\Game\Screens\SpaceWrap.cs" />
+    <!--The order a family's recordings play in (#1270): which level of a chapter hears what, over file names alone.-->
+    <Compile Include="..\..\Game\Audio\MusicOrder.cs" />
     <Compile Include="..\..\Game\Screens\CopyRules.cs" />
     <!--Tabular figures by hand (#806): every digit in a cell as wide as the widest, as space commands a label lays out,
         over a face's ten advances handed in-->

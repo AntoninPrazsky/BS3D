@@ -20,6 +20,18 @@ Pravidla:
 
 ---
 
+## 2026-11-30 — #1270 hudba 1.0: vybrané varianty zapečené, pořadí v kapitole — desktop (RDT-PC), Claude Code (bs3d-ee)
+
+majitel: z 28 variant vybral devět, všech šest míst v prvním kole; u `neon` čtyři na dvě místa.
+
+Hotovo: devět nahrávek v `Game/Music` i s bicími vrstvami (`summit-melodictechno`, `summit-downtempo`, `neon-frenchhouse-01`/`-02`, `neon-italo`, `neon-nudisco`, `nocturne-jazzhouse`, `nocturne-cooljazz`, `bigtop-ringmaster`). Pryč je sedm vyřazených a navíc `neon-chiptune` a `neon-trance`: rozhodnutí agenta, aby rodina měla deset, majitel ho může vrátit. `MusicOrder.STATED` určuje pořadí v kapitole: `bloom` začíná Pastoralem, `neon` má čtyři disco skladby rozprostřené. Podklady: `C:/Users/panrd/AI/output/masters-1270/picks`.
+
+⚠ Zadání „deep full bass“ dává mastery s crest faktorem až 18 dB: tři nahrávky nesou trim (`summit-downtempo` −3,5 dB, hraje tišeji než rodina).
+
+⚠ „A new section every eight bars“ v zadání: smyčka pak nemá šev, který by seděl (`neon-frenchhouse-01`). Obojí je v `docs/game-feedback/music-generation.md`.
+
+Otevřené: rodiny ke scénám (čeká na majitele), `nebula` nahrávku po nahrávce, pochybné `ember-punk-01`, `ember-stoner`, `summit-postrock`.
+
 ## 2026-11-30 — #1273 Prism místo Swapu — notebook (ThinkPad), Claude Code (github-5e)
 
 Hotovo: Swap je pryč (i `SwapMotion`, `SwapSynth`, `swap=`, `swapshot=`). Na E / pad X je **Prism**: změní nabitou kuličku na duhovou, 3 náboje na level od Věže (`LevelSet.PRISM_FROM_BLOCK`, `PRISM_CHARGES`). Stisk se nabíjí jako řez (paprsky, límec, čip), dopad je třetí styl `Blast.fx` (duhová plazma, i v portu pro Pi), skóre čeká na konec výbuchu. Čip bliká „Prism · no match“ / „keep ×3“, když nabitá barva nemá kde skórovat. Popis: `docs/game-feedback/prism-staging.md`.

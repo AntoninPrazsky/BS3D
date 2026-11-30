@@ -1,0 +1,73 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+
+namespace BS3D.Audio
+{
+    /// <summary>
+    /// The order a family's recordings play in (#1270). A level plays the recording at its place in its chapter
+    /// (<c>GameMusic.SetTheme</c>, #1200), so this order is which level hears what: a chapter's first level plays the
+    /// first recording here.
+    /// <para>
+    /// The standing order needs no list: the family's bare file, then its variants by name, so a recording is still added
+    /// by dropping a file. A family named in <see cref="STATED"/> opens with the recordings listed there, in that order,
+    /// and whatever the list leaves out follows in the standing order. A listed recording that is not on disk is simply
+    /// passed over; <c>MusicOrderTests</c> fails on one, and on a list that names a recording twice.
+    /// </para>
+    /// <para>
+    /// One copy for <c>GameMusic</c> and the Jukebox page, which shows a family in the order its chapter plays it.
+    /// </para>
+    /// </summary>
+    internal static class MusicOrder
+    {
+        /// <summary>The families whose order is stated, each by its recordings' file stems, first to last.</summary>
+        internal static readonly IReadOnlyDictionary<string, string[]> STATED = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase)
+        {
+            //The Meadow opens on Pastoral (the owner, 2026-11-28); the main theme follows it, then the rest by name
+            ["bloom"] = new[] { "bloom-pastoral" },
+
+            //Two renders of one French house brief, an italo and a nu-disco joined the family together (#1270): they
+            //are spread between the darker synth pieces, so no two disco grooves play on consecutive levels
+            ["neon"] = new[]
+            {
+                "neon", "neon-breaks", "neon-frenchhouse-01", "neon-cyber", "neon-italo", "neon-darksynth", "neon-nudisco",
+                "neon-electro", "neon-frenchhouse-02", "neon-fm",
+            },
+        };
+
+        /// <summary>
+        /// Sorts one family's recordings into playing order. The entries may be paths or bare file names, as long as
+        /// they share one folder.
+        /// </summary>
+        public static void Sort(string family, List<string> files)
+        {
+            STATED.TryGetValue(family, out string[] stated);
+
+            files.Sort((a, b) =>
+            {
+                string stemA = Path.GetFileNameWithoutExtension(a);
+                string stemB = Path.GetFileNameWithoutExtension(b);
+
+                int placeA = Place(stated, stemA);
+                int placeB = Place(stated, stemB);
+                if (placeA != placeB) return placeA.CompareTo(placeB);
+
+                //The family's bare file before its variants: an ordinal sort alone puts "ember-punk-01.ogg" before
+                //"ember.ogg" ('-' sorts under '.'), and a chapter with no stated order is meant to open on the bare one
+                bool bareA = string.Equals(stemA, family, StringComparison.OrdinalIgnoreCase);
+                bool bareB = string.Equals(stemB, family, StringComparison.OrdinalIgnoreCase);
+                return bareA == bareB ? string.CompareOrdinal(a, b) : bareA ? -1 : 1;
+            });
+        }
+
+        /// <summary>A recording's place in its family's stated order; everything unstated shares the last place.</summary>
+        private static int Place(string[] stated, string stem)
+        {
+            if (stated != null)
+                for (int i = 0; i < stated.Length; i++)
+                    if (string.Equals(stated[i], stem, StringComparison.OrdinalIgnoreCase)) return i;
+
+            return int.MaxValue;
+        }
+    }
+}
