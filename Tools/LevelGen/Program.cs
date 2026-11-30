@@ -87,7 +87,7 @@ namespace BS3D.Tools.LevelGen
         //
         // 18 is the figure and it is also the CEILING: GameplayScreen.FRAMED_LEVELS is 18 and its test is
         // "Levels > FRAMED_LEVELS", so 20 would quietly turn a picture into a tall level, fed by
-        // FeedTallColumn and aim-clamped by TALL_AIM_HEADROOM. 18 - 14 = 4 is even, which is what keeps every
+        // FeedTallColumn and aim-clamped to the framed window. 18 - 14 = 4 is even, which is what keeps every
         // row's level parity — and therefore the drawing itself — exactly where it was; the emitter refuses
         // an odd offset rather than drawing it shifted. If the air this buys is ever not enough, the next
         // lever is fewer bitmap rows, which means redrawing the pictures.

@@ -312,7 +312,7 @@ namespace BS3D.Audio
         private const int CEILING_VOICES = 2;
         private const float CEILING_LEVEL = 0.5f;
 
-        //The blue step's own sound (#726): a feed bringing a tall level's column back into reach.
+        //The blue step's own sound (#726): a feed bringing a tall level's column back down.
         //Until #726 it was the red step's bass recording at 0.35, and on the owner's monitor speakers, which carry almost
         //nothing under 200 Hz, it was not heard at all. Its own sound is in the mids, so a LOWER level than that is far
         //more audible: measured as played (A-weighted, loudest 400 ms, through a 250 Hz high-pass standing in for the

@@ -800,12 +800,10 @@ namespace BS3D.Tools.LevelGen
         }
 
         /// <summary>
-        /// How far above the cluster's own underside a shot aims, in lattice levels — the working band, and
-        /// the game's own rule rather than a guess: the gun stands under the hanging cluster and shoots up
-        /// into it, so what a shot meets is the underside, which is why
-        /// <c>GameplayScreen.TALL_AIM_HEADROOM_LEVELS</c> holds a tall level's aim to a band just above that
-        /// underside and calls the reason out — <i>"the column has to be eaten from the bottom"</i>. The
-        /// figure is that constant's.
+        /// How far above the cluster's own underside a shot aims, in lattice levels — this player's working band:
+        /// the gun stands under the hanging cluster and shoots up into it, so what a shot meets is the underside.
+        /// Five is the figure the game itself held a tall level's aim to until #1276 gave the gun the whole frame;
+        /// it stays the probe's, since its shots were set against two players' own counts with it (#1264).
         /// <para>
         /// It is where the player <b>points</b>. Where the ball ends up is <see cref="ShotPlacement"/>'s, off
         /// the gun's own line, exactly as in the game.
@@ -1077,10 +1075,11 @@ namespace BS3D.Tools.LevelGen
         /// (#1268): every level on a field framed whole, and on a tall one the band this player aims in, the underside
         /// plus <see cref="AIM_BAND_LEVELS"/>.
         /// <para>
-        /// ⚠ <b>The band is this probe's, not the game's.</b> The game holds the band where the level hung it at the load
-        /// and feeds the column down into it, so after a feed its band is a level or two thick; this probe plays no feed
-        /// and takes the underside plus five at every shot. The rule that says which colours a band allows is the one
-        /// copy (<see cref="MagazineDeal"/>); how much it changes a tall level in the game is more than this measures.
+        /// ⚠ <b>The band is this probe's, not the game's.</b> The game deals from everything the camera framed at the
+        /// load (eight storeys of Column's twenty-four) and feeds the column back down into it (#1276); this probe plays
+        /// no feed and deals from where it aims, the underside plus five at every shot, so a round is never dealt for a
+        /// storey it would not point at. The rule that says which colours a band allows is the one copy
+        /// (<see cref="MagazineDeal"/>); the game's band is the wider of the two on most tall levels.
         /// </para>
         /// </summary>
         private static int DealReachTop(BallsMap map) =>
