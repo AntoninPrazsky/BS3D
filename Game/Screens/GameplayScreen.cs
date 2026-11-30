@@ -487,30 +487,9 @@ namespace BS3D.Screens
         private const int FRAMED_LEVELS = 18;
 
         /// <summary>
-        /// How many levels above a tall column's <b>underside</b> the gun may be aimed — the working band,
-        /// and the dial that decides whether a tall level is a climb or a formality.
-        /// <para>
-        /// It first reached the top of the framed window (sixteen levels) and that made the height
-        /// decorative: a band cut high in the window orphans the whole visible column beneath it, so the
-        /// tallest level in the game could be taken in two or three shots. Held to a band just above the
-        /// underside, the column has to be eaten from the bottom and <see cref="FeedTallColumn"/> — which
-        /// brings that underside back into the band's reach (#843) — is what hands over the next of it. The band
-        /// is the one at the load, held for the attempt (#842): the clamp stops a tall level being cut loose in
-        /// its opening shots and does not tighten as the glass comes down.
-        /// </para>
-        /// <para>
-        /// <b>Five, tried at three.</b> Three was the first tightening and it was measured too tight in play:
-        /// it holds the aim to very nearly the underside itself, which reads as the gun being unable to look
-        /// up rather than as the column being tall. Two more levels give the shot somewhere to go without
-        /// putting a whole band's worth of orphaning back in reach.
-        /// </para>
-        /// </summary>
-        private const int TALL_AIM_HEADROOM_LEVELS = 5;
-
-        /// <summary>
-        /// A little over the steepest shot a tall level's working band actually needs, in radians (~3°), so
-        /// the player is not fighting the clamp on the very cell the limit was solved for. Small on purpose:
-        /// every degree of it is a degree further up the unseen column.
+        /// A little over the steepest shot a tall level's working band (the framed window as the level opened,
+        /// <c>TallAimBandTop</c>) actually needs, in radians (~3°), so the player is not fighting the clamp on the very
+        /// cell the limit was solved for. Small on purpose: every degree of it is a degree further up the unseen column.
         /// </summary>
         private const float TALL_AIM_MARGIN = 0.05f;
 

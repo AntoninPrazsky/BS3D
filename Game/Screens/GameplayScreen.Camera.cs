@@ -538,8 +538,8 @@ namespace BS3D.Screens
         /// </summary>
         private void LogAimReachability()
         {
-            //On a tall field the question is asked of the WORKING BAND the load held (#842) — the underside plus
-            //the aim's headroom, where the level hung it — and against the limit the gun is held to there.
+            //On a tall field the question is asked of the WORKING BAND the load held (#842) — the framed window,
+            //where the level hung it (#1276) — and against the limit the gun is held to there.
             //Everything above that band is unreachable by design until the descent brings it down into the
             //same height, and asking about it where it hangs returns "unfinishable" for a level that finishes.
             //Once the clamp has lifted (the column hangs whole in the frame) every level is asked, where it hangs
@@ -585,9 +585,9 @@ namespace BS3D.Screens
 
         /// <summary>
         /// How steeply the gun may be aimed on this level: its full <see cref="Cannon.MaxElevation"/> on any
-        /// field the camera frames whole, and only as far as the <b>working band</b> on a tall one — the
-        /// column's underside plus <see cref="TALL_AIM_HEADROOM_LEVELS"/>, <b>as the level hung it at the load</b>
-        /// (<see cref="HoldTallAimBand"/>) — until the column hangs whole in the frame, when the clamp lifts
+        /// field the camera frames whole, and only as far as the <b>working band</b> on a tall one — everything the
+        /// camera frames <b>as the level hung at the load</b> (<see cref="TallAimBandTop"/>,
+        /// <see cref="HoldTallAimBand"/>) — until the column hangs whole in the frame, when the clamp lifts
         /// (<see cref="LiftTallAimOnceFramed"/>).
         /// <para>
         /// A tall level's column reaches up out of shot, and with the full 80° the player could cut it off the
@@ -595,9 +595,7 @@ namespace BS3D.Screens
         /// <see cref="AimReachability"/> measures with, run backwards: the steepest <i>facing</i> shot, from
         /// the gun's stand-off to the band's nearest cell, plus <see cref="TALL_AIM_MARGIN"/>. So everything
         /// inside the band stays reachable — including the near edge, which is the steepest legitimate shot
-        /// there is — and nothing much above it is. The band is not the top of the framed window, which is
-        /// what it reached first and was far too generous: the whole column could be taken in two or three
-        /// shots, because a band cut high in the window orphans the entire visible column under it.
+        /// there is — and nothing much above it is.
         /// </para>
         /// <para>
         /// <b>Held, not re-solved, as the glass descends (#842, the owner's ruling).</b> From #582 to #842 it was
@@ -719,18 +717,23 @@ namespace BS3D.Screens
             Prazsky.BS3D.Levels.ClusterHang.FieldFloorY(_clusterWorldOffset.Y, _ceilingDescent.RestY - _ceilingDescent.Y);
 
         /// <summary>
-        /// The topmost level a tall level's gun is solved and policed for — the working band's roof, the
-        /// column's underside plus <see cref="TALL_AIM_HEADROOM_LEVELS"/>. Held to a band just above the
-        /// underside, the player has to eat the column from the bottom, and the descent is what hands them the
-        /// next of it. Read once per attempt, at the load (<see cref="HoldTallAimBand"/>, #842).
+        /// The topmost level a tall level's gun is solved and policed for — the working band's roof: <b>the top of
+        /// what the camera frames</b> (<see cref="FramedLevelTop"/>). Read once per attempt, at the load
+        /// (<see cref="HoldTallAimBand"/>, #842).
         /// <para>
-        /// <b>Never above the top of what is framed</b> (<see cref="FramedLevelTop"/>), which is the rule the band
-        /// narrows and must not break: a band reaching past the window is a clamp that lets the player shoot blind
-        /// into the column that has not arrived. At the load it binds only on a level authored with its underside
-        /// within <see cref="TALL_AIM_HEADROOM_LEVELS"/> of the window's top.
+        /// <b>The whole frame (#1276, the owner's ruling).</b> Until then the band was the column's underside plus five
+        /// levels: a band cut high in the window orphans the whole visible column under it, and a narrow one made the
+        /// column something to be eaten from the bottom. In play it read as a gun that cannot look up — "I should be
+        /// able to shoot into at least half of the map, rather more; only the really very high part of the map should
+        /// be out of reach" — and with a feed that stopped at the edge of reach it left one storey to shoot at. How
+        /// long a tall level lasts is its design's matter now (its colour groups, #1274), not the clamp's.
+        /// </para>
+        /// <para>
+        /// <b>Never above the top of what is framed</b>: a band reaching past the window is a clamp that lets the
+        /// player shoot blind into the column that has not arrived.
         /// </para>
         /// </summary>
-        private int TallAimBandTop() => Math.Min(_map.GetLowestOccupiedLevel() + TALL_AIM_HEADROOM_LEVELS, FramedLevelTop());
+        private int TallAimBandTop() => FramedLevelTop();
 
         /// <summary>
         /// The highest level whose cells hang at or under the framed top (<see cref="FramedTopY"/>) where the glass

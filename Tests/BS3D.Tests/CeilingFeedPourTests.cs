@@ -31,7 +31,7 @@ namespace BS3D.Tests
             //Eleven feed steps queued by one landing, the run a scripted Totem run produced, on glass with room for all
             CeilingDescent glass = new();
             glass.Reset(ClusterHang.DEATH_Y + 30f, feedFloorLevel: 0);
-            Assert.Equal(11, glass.Feed(lowest: 20, intoReach: 11, out _, out _));
+            Assert.Equal(11, glass.Feed(lowest: 10, out _));
 
             CeilingFeedPour pour = new();
             List<int> climbs = new();

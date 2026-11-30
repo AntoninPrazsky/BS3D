@@ -20,6 +20,16 @@ Pravidla:
 
 ---
 
+## 2026-11-30 — #1276 vysoké levely: posuv zpět na výchozí výšku, dostřel do celého záběru — desktop RDT-PC, Claude Code
+
+Hotovo: `CeilingDescent.Feed` vrací spodek sloupu tam, kde ho level pověsil (všechny celé kroky stoupání), a `TallAimBandTop` je horní hrana záběru (`FramedLevelTop`), ne spodek plus pět pater. `TALL_AIM_HEADROOM_LEVELS`, `StepsIntoReach` a `FeedIntoReachTests` jsou pryč (nově `TallFeedTests`).
+
+Majitel (hraní Věže, 2026-11-30): po velkém pádu šlo střílet do jediného patra, „působí to jako bug“; strop se má snížit mnohem víc, střílet má jít nejméně do poloviny mapy. Ruší tím své pravidlo z #843 („jen do dostřelu“).
+
+⚠ Záběr drží 18 pater pole a pod sloupem je 10 prázdných (rozpočet červených kroků), takže Column ukazuje a dává k dostřelu 8 ze 24 pater. Víc je otázka kamery (`FRAMED_LEVELS`), ne pravidel.
+
+Otevřené: verdikt majitele z hraní; rychlost dlouhého přísunu (14 kroků ≈ 7 s).
+
 ## 2026-11-30 — #1270 #1263 rodiny hudby k sedmi scénám — desktop RDT-PC, Claude Code
 
 Hotovo: majitelovo přiřazení je v `CampaignSet` (`MUSIC_TOWER` = `nebula`, `MUSIC_SILHOUETTES` = `summit`), dvacet levelů přegenerováno (mění se jen řádek `music`). `puppet` odešla z `Game/Music` i s bicími vrstvami a sidecary: 132 nahrávek, 119 s vrstvou. `MusicDecodeHeadroomTests` stojí na `bloom-waltz` (vrchol 1,052).

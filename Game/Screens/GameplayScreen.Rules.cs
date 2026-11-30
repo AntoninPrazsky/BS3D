@@ -1819,7 +1819,7 @@ namespace BS3D.Screens
         /// The order is the point. Which colours hang in the gun's reach depends on where the glass will hang, and a
         /// landing that eats the last of a band is the one that moves it: before the feed the band holds nothing, which
         /// restricts nothing, and a transmute run there re-colours a dead round to any colour of the column, most of
-        /// them overhead; the feed then queues the descents that bring the next band into reach, and the same round
+        /// them overhead; the feed then queues the descents that bring the next of the column down, and the same round
         /// would be re-coloured a second time. Asked once, after the feed, every round is re-coloured to what the gun
         /// will reach when the pour has come down. On the landing's own gate: not once the level is decided, and not
         /// with nothing left to re-colour to (#176).

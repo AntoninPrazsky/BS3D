@@ -149,22 +149,23 @@ namespace BS3D.Screens
         /// takes is not a function of how many shots were fired. One good ball into a band can cut fifty
         /// loose and lift the underside four levels in an instant; a fixed cadence then leaves the player
         /// staring at a ceiling of empty lattice with the next band still overhead, and the level stalls.
-        /// So the feed answers the <i>state</i>: once the underside has climbed out of the gun's reach, the glass
-        /// owes the descents that bring it back <b>into reach</b> (<see cref="StepsIntoReach"/>), and it is asked
-        /// for them the moment it happens.
+        /// So the feed answers the <i>state</i>: once the underside has climbed, the glass owes the descents that
+        /// bring it back <b>to where the level hung it</b> (<see cref="CeilingDescent.Feed"/>), and it is asked for them
+        /// the moment it happens.
         /// </para>
         /// <para>
-        /// <b>Into reach and no further (#843, the owner's rule).</b> Until then it owed as many descents as the
-        /// underside had climbed since the level was authored, so it walked the column all the way back to the
-        /// height it opened at — 193 blue steps against 15 red over The Spectrum in the owner's run, the feed and
-        /// not the shot count bringing a tall level's glass low. A feed exists so the player can shoot something
-        /// at all; only the pressure may bring the glass very low.
+        /// <b>All the way back, and no lower (#1276, the owner's ruling, which reverses #843's).</b> From #843 the feed
+        /// stopped as soon as the underside's own storey was a shot under the clamp, so after any drop the gun reached
+        /// one storey and the player shot the column down a storey at a time, which he read as a bug: "where there is a
+        /// lot of room between the cluster and the red line, the ceiling must come down much more". Back at the load's
+        /// height the column stands in the frame as it opened, and the whole frame is the gun's
+        /// (<see cref="TallAimBandTop"/>).
         /// </para>
         /// <para>
         /// It only ever adds descents. The shot-driven <c>ceilingStep</c> still runs underneath it and is
         /// still the pressure — the feed cannot relieve it, cannot raise the glass (nothing does), and cannot push the
-        /// cluster past the death line either: it brings the underside back into reach and stops, never lower than
-        /// the height the level started at, so what it hands the player is never less clearance than they opened with.
+        /// cluster past the death line either: it never takes the underside lower than the height the level started
+        /// at, so what it hands the player is never less clearance than they opened with.
         /// </para>
         /// <para>
         /// The steps are <b>queued</b> rather than taken (<see cref="CeilingDescent.Feed"/>), so a cascade that
@@ -183,63 +184,14 @@ namespace BS3D.Screens
             if (_map.GetBallsCount() == 0) return;
 
             byte lowest = _map.GetLowestOccupiedLevel();
+            int owed = _ceilingDescent.Feed(lowest, out float risen);
 
-            //The reach is searched no further than the climb still owes, which Feed holds itself to anyway: on most
-            //landings that is nothing, and no reachability walk is made at all
-            int bound = _ceilingDescent.FeedHeightOwed(lowest, out _);
-            int intoReach = bound > 0 ? StepsIntoReach(lowest, bound) : 0;
-            int owed = _ceilingDescent.Feed(lowest, intoReach, out float risen, out int heightOwed);
+            if (owed <= 0) return;
 
             //A rare-event line like the rest of the [ceiling] family: it fires when a band goes, not per frame, and
-            //it is the one figure that says whether the feed is keeping up with the player — and, beside it, how
-            //many the climb alone would have asked for before #843. Printed too when the underside has just climbed
-            //and stayed in reach, so a band that went WITHOUT a feed is as visible as one that brought one
-            bool climbed = lowest > _feedWatchedLowest;
-            _feedWatchedLowest = lowest;
-
-            if (owed <= 0 && !(climbed && heightOwed > 0)) return;
-
-            Console.WriteLine($"[ceiling] feeding {owed} step(s) into reach: the underside has climbed to level {lowest}, "
-                + $"{risen:F1} above where the level hung it ({heightOwed} would have taken it back there)");
-        }
-
-        //The underside's level at the last landing the feed was asked about: what tells a landing that lifted the
-        //underside from one that did not, for the log line above. Taken at the load (FitFieldToMap).
-        private byte _feedWatchedLowest;
-
-        /// <summary>
-        /// How many descents bring a tall column's underside, at <paramref name="lowest"/>, within the gun's reach
-        /// (#843): the fewest steps, counted from where the glass will hang once every queued step has come down
-        /// (<see cref="CeilingDescent.QueuedTargetY"/>), after which every cell of the underside's level is a shot
-        /// the gun can take facing it under its clamp — zero when it already is.
-        /// <para>
-        /// The same question in the same arithmetic the clamp was solved with (<see cref="AimReachability"/>, the
-        /// gun at its rest stance, the cluster's horizontal reach held at the load), so the feed and the clamp
-        /// cannot disagree about what "in reach" means: a feed that stopped a hair short of what the clamp allows
-        /// would leave the underside one degree out of reach for good. The whole level and not one ball, because
-        /// the gun orbits and the facing shot is the steepest one; asked of a level, the player can take the
-        /// underside from wherever the gun stands.
-        /// </para>
-        /// <para>
-        /// On every landing of a tall level, never per frame; the first step asked about passes on almost every
-        /// landing, and the walk is bounded by the glass reaching the death line.
-        /// </para>
-        /// </summary>
-        private int StepsIntoReach(byte lowest, int bound)
-        {
-            float hangY = QueuedHangY;
-
-            //No further than the caller's bound (what the climb still owes, CeilingDescent.FeedHeightOwed) and no further
-            //than the glass can go: past the death line BeginStep takes nothing, so a step asked for there would only be
-            //a log line. Bounded, the worst landing is a handful of walks over the levels under the underside.
-            int most = Math.Min(bound, Math.Max(0, (int)MathF.Ceiling(
-                (_ceilingDescent.QueuedTargetY - CEILING_DEATH_Y) / CeilingDescent.CEILING_DESCENT_PER_STEP)));
-
-            for (int steps = 0; steps < most; steps++)
-                if (UndersideInReachAt(lowest, hangY - steps * CeilingDescent.CEILING_DESCENT_PER_STEP))
-                    return steps;
-
-            return most;
+            //it is the one figure that says whether the feed is keeping up with the player
+            Console.WriteLine($"[ceiling] feeding {owed} step(s): the underside has climbed to level {lowest}, "
+                + $"{risen:F1} above where the level hung it");
         }
 
         /// <summary>
@@ -249,24 +201,15 @@ namespace BS3D.Screens
         private float QueuedHangY => _clusterWorldOffset.Y - (_ceilingDescent.RestY - _ceilingDescent.QueuedTargetY);
 
         /// <summary>
-        /// Whether every cell of a tall column's underside level, with level 0 of the lattice hung at
-        /// <paramref name="hangY"/>, is a facing shot the gun can take under its clamp — <see cref="StepsIntoReach"/>'s one
-        /// question, asked from the gun's rest stance and within the cluster's horizontal reach held at the load (#843).
-        /// </summary>
-        private bool UndersideInReachAt(byte lowest, float hangY) =>
-            AimReachability.Check(_map, _cannon.RestRadius, RestTrunnionY, _cannon.ElevationLimit, lowest,
-                new Vector3(_clusterWorldOffset.X, hangY, _clusterWorldOffset.Z), _tallAimHeldHorizontal).Pass;
-
-        /// <summary>
         /// The highest level the magazine may deal a colour from (#1268): <see cref="MagazineDeal.WHOLE_FIELD"/> on a
         /// level the camera frames whole and on a tall one whose clamp has lifted, and while the clamp holds, the highest
         /// level the gun can be laid on whole where the glass will hang once every queued step has come down
         /// (<see cref="AimReachability.HighestReachableLevel"/> at <see cref="QueuedHangY"/>).
         /// <para>
-        /// <b>The feed's question, asked upwards</b>: the same clamp, the same rest stance, the same held horizontal reach
-        /// and the same queued hang as <see cref="UndersideInReachAt"/>, so the level the feed has just brought into
-        /// reach is one the deal calls in reach. At the queued hang and not the glass's present one for the feed's own
-        /// reason (#843): a pour is on its way down, and a round dealt now is fired after it has arrived.
+        /// <b>The clamp's own question, asked upwards</b>: the same rest stance and the same held horizontal reach the
+        /// clamp was solved with (<see cref="SolveElevationLimit"/>), so what the gun can be laid on is what the deal
+        /// calls in reach. At the queued hang and not the glass's present one: a pour is on its way down, and a round
+        /// dealt now is fired after it has arrived.
         /// </para>
         /// <para>
         /// Geometry only: it reads cells, not balls, and stops at the first cell out of reach, a few levels up. A
