@@ -1,0 +1,111 @@
+{
+  "file": "theme-neon-frenchhouse-02.wav",
+  "created": "2026-11-29",
+  "issue": 1270,
+  "family": "neon",
+  "chapter": "The Arcade (neon city) - #1270: in place of a recording the owner rejected",
+  "purpose": "Master of Game/Music/neon-frenchhouse-02.ogg: written from this file by Tools/MusicBake --tracks --masters <this folder>, brought to the themes' loudness, peaks held under full scale, encoded as Ogg Vorbis. The master stays outside the repository (masters-1270/picks on the desktop; the candidate it is, theme-neon-frenchhouse-c2.wav, and its untouched render beside it in masters-1270).",
+  "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan, DiT acestep-v15-turbo-Q8_0.gguf at 8 steps (the batch log's [Request] synth_model line) -- batch-1270.ps1 -> generate-music.ps1 -Loop -NoCotCaption",
+  "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
+  "license": "ACE-Step 1.5: MIT (code and weights)",
+  "request": {
+    "caption": "French house instrumental for a neon city at night: a filtered disco groove, a deep pumping sidechained bass, a punchy kick, funky rhythm guitar chops, a bright catchy analog lead hook perfectly in tune, glossy and euphoric, a new section every eight bars, deep full bass and a warm low end, modern polished production, wide stereo mix with instruments panned left and right, stereo delays, spacious reverb, the full band playing throughout from the first bar, no vocals",
+    "lm_negative_prompt": "vocals, singing, choir, humming, audience applause, crowd noise, live recording, comedy, cartoon, silly, childish, cute, sugary, toy piano, music box, out of tune, detuned, dissonance, clashing notes, wrong notes, atonal, pitch bends, wobbly pitch, wow and flutter, tape warble, pitch drift, free tempo, rubato, tempo changes, long quiet intro, long silent passages, near silence, fade out, fade in, white noise, hiss, shrill, thin, tinny, piercing, lo-fi, low quality, muffled, one-bar loop, repetitive loop, chiptune, 8-bit, game boy, bitcrushed, square wave lead, video game console sound, drunk, sloppy",
+    "instrumental": true,
+    "use_cot_caption": false,
+    "duration": 120,
+    "bpm": 124,
+    "keyscale": "E minor",
+    "seed": 1496196741,
+    "inference_steps": 8,
+    "output_format": "wav32"
+  },
+  "post_process": "loop_crossfade.py: a whole-bar loop cut out of the render's body (the untouched render kept as .raw.wav beside it)",
+  "loop_log": [
+    "Wrote C:\\Users\\panrd\\AI\\output\\masters-1270\\theme-neon-frenchhouse-c2.wav: 46.8s loop = source 31.97s..78.80s (23.95 bars at 122.8 bpm), crossfade 0.98s | context match 0.657 (best 0.684) | crossfade rhythm r=0.89 vs the track a bar later r=0.70: in time | spectrum cos=0.86"
+  ],
+  "master": {
+    "peak": 1.819,
+    "rms_db": -8.9,
+    "crest_db": 14.1,
+    "note": "A float master over full scale, not clipped: asking for deep bass gave peaks of 1.1 to 2.25 with no flat run at the top. The bake scales it."
+  },
+  "measured": {
+    "seconds": 46.8,
+    "below200": 91.5,
+    "b200_2k": 6.0,
+    "b300_4k": 4.7,
+    "above6k": 1.6,
+    "tonal_mid": 44,
+    "held_changes": 4.08,
+    "tempo_wander": 1.9,
+    "wobble": 3.0,
+    "detune": 3.4,
+    "gaps_per_min": 60.2,
+    "out_of_key": null,
+    "out_of_best": 3.0,
+    "wrap_db": 5.9
+  },
+  "measured_note": "measure-music.py --reference ember, 2026-11-29. Its tune columns (wobble, detune, out of key) did not fire on the three recordings the owner rejected as out of tune, so they say nothing here.",
+  "rendered": true,
+  "chosen": {
+    "candidate": "neon-frenchhouse-c2",
+    "round": 1,
+    "of": [
+      "neon-eurobeat-c1",
+      "neon-eurobeat-c2",
+      "neon-frenchhouse-c1",
+      "neon-frenchhouse-c2"
+    ],
+    "why": "Chosen by the owner's ear (2026-11-30, #1270) on the picking page of 2026-11-29 (vyber-variant.html: every candidate at one loudness, the rejected recording and his model recordings beside them), on headphones. No agent has heard it."
+  },
+  "alternatives": [
+    {
+      "candidate": "neon-eurobeat-c1",
+      "round": 1,
+      "seed": 661874237,
+      "bpm": 155,
+      "caption": "Eurobeat instrumental with a modern club production: a fast driving octave synth bass, a punchy four-on-the-floor kick, big bright supersaw lead hooks in the middle register, clean and perfectly in tune, wide supersaw chords, a key-change lift into the final chorus, high-speed night-drive excitement, deep full bass and a warm low end, modern polished production, wide stereo mix with instruments panned left and right, stereo delays, spacious reverb, the full band playing throughout from the first bar, no vocals",
+      "loop_log": [
+        "Wrote C:\\Users\\panrd\\AI\\output\\masters-1270\\theme-neon-eurobeat-c1.wav: 78.4s loop = source 29.25s..107.65s (49.00 bars at 150.0 bpm), crossfade 0.80s | context match 0.910 (best 0.960) | crossfade rhythm r=0.95 vs the track a bar later r=0.72: in time | spectrum cos=0.94"
+      ],
+      "owner": "maybe"
+    },
+    {
+      "candidate": "neon-eurobeat-c2",
+      "round": 1,
+      "seed": 1320130053,
+      "bpm": 155,
+      "caption": "Eurobeat instrumental with a modern club production: a fast driving octave synth bass, a punchy four-on-the-floor kick, big bright supersaw lead hooks in the middle register, clean and perfectly in tune, wide supersaw chords, a key-change lift into the final chorus, high-speed night-drive excitement, deep full bass and a warm low end, modern polished production, wide stereo mix with instruments panned left and right, stereo delays, spacious reverb, the full band playing throughout from the first bar, no vocals",
+      "loop_log": [
+        "Wrote C:\\Users\\panrd\\AI\\output\\masters-1270\\theme-neon-eurobeat-c2.wav: 102.4s loop = source 9.25s..111.65s (63.99 bars at 150.0 bpm), crossfade 0.80s | context match 0.960 (best 0.991) | crossfade rhythm r=0.99 vs the track a bar later r=0.43: in time | spectrum cos=0.99"
+      ],
+      "owner": "no"
+    },
+    {
+      "candidate": "neon-frenchhouse-c1",
+      "round": 1,
+      "seed": 1460656079,
+      "bpm": 124,
+      "caption": "the same brief",
+      "loop_log": [
+        "Wrote C:\\Users\\panrd\\AI\\output\\masters-1270\\theme-neon-frenchhouse-c1.wav: 75.2s loop = source 34.61s..109.85s (39.00 bars at 124.4 bpm), crossfade 0.96s | context match 0.304 (best 0.311) | crossfade rhythm r=0.56 vs the track a bar later r=0.68: BELOW the track's own timekeeping -- listen | spectrum cos=0.38"
+      ],
+      "owner": "picked as well: ships as neon-frenchhouse-01"
+    }
+  ],
+  "replaces": {
+    "recording": "neon-chiptune",
+    "issue": 486,
+    "created": "2026-09-23",
+    "caption": "Arcade chiptune instrumental: 8-bit square-wave melody, fast chip arpeggios, punchy noise-channel drums, catchy and energetic, no vocals",
+    "negative": "vocals, singing, audience applause, crowd noise, live recording",
+    "seed": null,
+    "bpm": 150,
+    "keyscale": "E minor",
+    "loop_log": [
+      "Wrote C:\\Users\\panrd\\AI\\output\\masters-486\\theme-neon-chiptune.wav: 64.0s loop = source 29.60s..93.60s (40.00 bars at 150.0 bpm), crossfade 0.80s | context match 0.937 (best 0.986) | crossfade rhythm r=0.99 vs the track a bar later r=0.65: in time | spectrum cos=0.97"
+    ],
+    "why_replaced": "The owner picked four candidates for the Arcade's two places. The family keeps ten recordings (his rule, #1207), so the agent let the two he had doubted step out for the other two; his to overturn. Owner 2026-11-29 on neon-chiptune: 'OK - rychlé, ale melodie občas nečekaně zní skoro falešně' (OK, fast, but the melody now and then sounds nearly out of tune)."
+  }
+}

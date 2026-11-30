@@ -1,0 +1,116 @@
+{
+  "file": "theme-nocturne-jazzhouse.wav",
+  "created": "2026-11-29",
+  "issue": 1270,
+  "family": "nocturne",
+  "chapter": "The Reveal (cavern) - #1270: in place of a recording the owner rejected",
+  "purpose": "Master of Game/Music/nocturne-jazzhouse.ogg: written from this file by Tools/MusicBake --tracks --masters <this folder>, brought to the themes' loudness, peaks held under full scale, encoded as Ogg Vorbis. The master stays outside the repository (masters-1270/picks on the desktop; the candidate it is, theme-nocturne-jazzhouse-c2.wav, and its untouched render beside it in masters-1270).",
+  "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan, DiT acestep-v15-turbo-Q8_0.gguf at 8 steps (the batch log's [Request] synth_model line) -- batch-1270.ps1 -> generate-music.ps1 -Loop -NoCotCaption",
+  "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
+  "license": "ACE-Step 1.5: MIT (code and weights)",
+  "request": {
+    "caption": "Deep jazz house instrumental for an underground lake: a deep round bass line, a soft four-on-the-floor kick with shuffling hi-hats, warm electric piano chords, a smooth flowing tenor saxophone melody perfectly in tune, staying inside the key, airy pads, deep, warm and mysterious, deep full bass and a warm low end, modern polished production, wide stereo mix with instruments panned left and right, stereo delays, spacious reverb, the full band playing throughout from the first bar, no vocals",
+    "lm_negative_prompt": "vocals, singing, choir, humming, audience applause, crowd noise, live recording, comedy, cartoon, silly, childish, cute, sugary, toy piano, music box, out of tune, detuned, dissonance, clashing notes, wrong notes, atonal, pitch bends, wobbly pitch, wow and flutter, tape warble, pitch drift, free tempo, rubato, tempo changes, long quiet intro, long silent passages, near silence, fade out, fade in, white noise, hiss, shrill, thin, tinny, piercing, lo-fi, low quality, muffled, one-bar loop, repetitive loop, circus, polka, accordion, musette, tango, flamenco, klezmer, elevator music, easy listening, muzak, horror, tremolo, vibrato motor, string bends, slide guitar",
+    "instrumental": true,
+    "use_cot_caption": false,
+    "duration": 120,
+    "bpm": 118,
+    "keyscale": "F minor",
+    "seed": 1314936450,
+    "inference_steps": 8,
+    "output_format": "wav32"
+  },
+  "post_process": "loop_crossfade.py: a whole-bar loop cut out of the render's body (the untouched render kept as .raw.wav beside it)",
+  "loop_log": [
+    "Wrote C:\\Users\\panrd\\AI\\output\\masters-1270\\theme-nocturne-jazzhouse-c2.wav: 44.7s loop = source 30.60s..75.35s (21.96 bars at 117.8 bpm), crossfade 1.02s | context match 0.645 (best 0.655) | crossfade rhythm r=0.91 vs the track a bar later r=0.67: in time | spectrum cos=0.63"
+  ],
+  "master": {
+    "peak": 1.539,
+    "rms_db": -11.6,
+    "crest_db": 15.4,
+    "note": "A float master over full scale, not clipped: asking for deep bass gave peaks of 1.1 to 2.25 with no flat run at the top. The bake scales it."
+  },
+  "measured": {
+    "seconds": 44.7,
+    "below200": 95.3,
+    "b200_2k": 4.3,
+    "b300_4k": 3.5,
+    "above6k": 0.2,
+    "tonal_mid": 39,
+    "held_changes": 1.27,
+    "tempo_wander": 0.01,
+    "wobble": 5.3,
+    "detune": 2.4,
+    "gaps_per_min": 28.2,
+    "out_of_key": null,
+    "out_of_best": 0.0,
+    "wrap_db": -4.7
+  },
+  "measured_note": "measure-music.py --reference ember, 2026-11-29. Its tune columns (wobble, detune, out of key) did not fire on the three recordings the owner rejected as out of tune, so they say nothing here.",
+  "rendered": true,
+  "chosen": {
+    "candidate": "nocturne-jazzhouse-c2",
+    "round": 1,
+    "of": [
+      "nocturne-jazzguitar-c1",
+      "nocturne-jazzguitar-c2",
+      "nocturne-jazzhouse-c1",
+      "nocturne-jazzhouse-c2"
+    ],
+    "why": "Chosen by the owner's ear (2026-11-30, #1270) on the picking page of 2026-11-29 (vyber-variant.html: every candidate at one loudness, the rejected recording and his model recordings beside them), on headphones. No agent has heard it."
+  },
+  "alternatives": [
+    {
+      "candidate": "nocturne-jazzguitar-c1",
+      "round": 1,
+      "seed": 1252855807,
+      "bpm": 92,
+      "caption": "Modern downtempo jazz instrumental for a quiet cave at night: a clean warm hollow-body jazz guitar playing one flowing, hummable melody in the middle register, perfectly in tune, staying inside the key, a deep round upright bass, a slow steady beat with a soft brushed snare, warm electric piano chords, intimate and mysterious, deep full bass and a warm low end, modern polished production, wide stereo mix with instruments panned left and right, stereo delays, spacious reverb, the full band playing throughout from the first bar, no vocals",
+      "loop_log": [
+        "Wrote C:\\Users\\panrd\\AI\\output\\masters-1270\\theme-nocturne-jazzguitar-c1.wav: 53.3s loop = source 23.82s..77.15s (19.95 bars at 89.8 bpm), crossfade 1.34s | context match 0.237 (best 0.285) | crossfade rhythm r=0.84 vs the track a bar later r=0.41: in time | spectrum cos=0.93"
+      ],
+      "owner": "no"
+    },
+    {
+      "candidate": "nocturne-jazzguitar-c2",
+      "round": 1,
+      "seed": 446562692,
+      "bpm": 92,
+      "caption": "Modern downtempo jazz instrumental for a quiet cave at night: a clean warm hollow-body jazz guitar playing one flowing, hummable melody in the middle register, perfectly in tune, staying inside the key, a deep round upright bass, a slow steady beat with a soft brushed snare, warm electric piano chords, intimate and mysterious, deep full bass and a warm low end, modern polished production, wide stereo mix with instruments panned left and right, stereo delays, spacious reverb, the full band playing throughout from the first bar, no vocals",
+      "loop_log": [
+        "Wrote C:\\Users\\panrd\\AI\\output\\masters-1270\\theme-nocturne-jazzguitar-c2.wav: 64.0s loop = source 24.10s..88.10s (23.98 bars at 89.9 bpm), crossfade 1.33s | context match 0.931 (best 0.975) | crossfade rhythm r=0.89 vs the track a bar later r=0.48: in time | spectrum cos=0.91"
+      ],
+      "owner": "maybe"
+    },
+    {
+      "candidate": "nocturne-jazzhouse-c1",
+      "round": 1,
+      "seed": 108756617,
+      "bpm": 118,
+      "caption": "the same brief",
+      "loop_log": [
+        "Wrote C:\\Users\\panrd\\AI\\output\\masters-1270\\theme-nocturne-jazzhouse-c1.wav: 81.8s loop = source 20.51s..102.30s (39.98 bars at 117.3 bpm), crossfade 1.02s | context match 0.384 (best 0.430) | crossfade rhythm r=0.55 vs the track a bar later r=0.45: in time | spectrum cos=0.42"
+      ],
+      "owner": "maybe"
+    }
+  ],
+  "replaces": {
+    "recording": "nocturne-manouche",
+    "issue": 1207,
+    "created": "2026-11-25",
+    "caption": "Modern gypsy jazz instrumental in the natural minor scale, jazz manouche: a warm, sweet violin playing one lively, flowing, hummable melody of quick running eighth notes and sixteenth-note turns in the middle register, clean and perfectly in tune, staying inside the key, answered by a nimble acoustic lead guitar with clean quick runs, a steady acoustic rhythm guitar playing the swinging la pompe pattern on every beat, a round upright bass walking in steady quarter notes, a soft brushed snare, the chords changing every two bars, a different second theme in the middle of the piece, elegant, mysterious and nocturnal like a lamplit street at midnight, warm mid-forward mix, modern polished production, wide stereo mix with instruments panned left and right, spacious reverb, the full ensemble playing throughout from the first bar, no vocals",
+    "negative": "vocals, singing, choir, humming, audience applause, crowd noise, live recording, comedy, cartoon, slapstick, silly, childish, cute, sugary, toy piano, kazoo, circus, polka, accordion, musette, tango, flamenco, rasgueado, klezmer, out of tune, dissonance, discordant, clashing notes, atonal, ambient drone, free tempo, rubato, tempo changes, long quiet intro, long silent passages, quiet breakdown, near silence, long soft passages, fade out, fade in, boomy sub bass, white noise, wind noise, hiss, sleigh bells, glockenspiel, wind chimes, sparkling high chimes, bright crash cymbals, splashy cymbals, cymbal wash, open hi-hats, tambourine, shakers, long drum-only sections, drum solo, horror, harsh dissonance, elevator music, easy listening, muzak, repetitive loop, one chord vamp, drone, detuned strings, out-of-tune strings, string noise, fret buzz, tremolo picking, string bends, pitch bends, slide guitar, wobbly pitch, wow and flutter, ukulele, mandolin, banjo, sitar, harp, wrong notes, key changes, modulation, slow ballad",
+    "seed": 1581686561,
+    "bpm": 128,
+    "keyscale": "F minor",
+    "loop_log": [
+      "Wrote C:\\Users\\panrd\\AI\\output\\masters-1207\\recut\\theme-nocturne-manouche-c2r6.wav: 30.0s loop = source 20.98s..51.00s (15.93 bars at 127.3 bpm), crossfade 0.94s | context match 0.156 (best 0.194) | crossfade rhythm r=0.51 vs the track a bar later r=0.50: in time | spectrum cos=0.70"
+    ],
+    "recut": "Cut again from the raw render's seconds 40-120 with loop_crossfade.py (c2's first cut: a 90.5 s loop whose crossfade rhythm fell BELOW the track's own timekeeping, r=0.29, spectrum cosine 0.23).",
+    "why_replaced": "Owner 2026-11-29: 'Nezní mi dobře, vyřazuji' (does not sound good to me)."
+  },
+  "bake": {
+    "trim_db": -0.5,
+    "why": "#1270: untrimmed it decoded to 2 clipped runs (3+ samples at 0.98 of full scale) and 7 samples on the rail; trimmed 0.5 dB to none, at -15.1 LUFS."
+  }
+}

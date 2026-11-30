@@ -1,0 +1,129 @@
+{
+  "file": "theme-nocturne-cooljazz.wav",
+  "created": "2026-11-29",
+  "issue": 1270,
+  "family": "nocturne",
+  "chapter": "The Reveal (cavern) - #1270: in place of a recording the owner rejected",
+  "purpose": "Master of Game/Music/nocturne-cooljazz.ogg: written from this file by Tools/MusicBake --tracks --masters <this folder>, brought to the themes' loudness, peaks held under full scale, encoded as Ogg Vorbis. The master stays outside the repository (masters-1270/picks on the desktop; the candidate it is, theme-nocturne-cooljazz-c1.wav, and its untouched render beside it in masters-1270).",
+  "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan, DiT acestep-v15-turbo-Q8_0.gguf at 8 steps (the batch log's [Request] synth_model line) -- batch-1270.ps1 -> generate-music.ps1 -Loop -NoCotCaption",
+  "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
+  "license": "ACE-Step 1.5: MIT (code and weights)",
+  "request": {
+    "caption": "Modern cool jazz instrumental in the natural minor scale: a clean warm hollow-body jazz guitar playing one flowing hummable melody of running eighth notes in the middle register, perfectly in tune, staying inside the key, a soft vibraphone comping short dampened chords behind it, a walking upright bass with a deep round tone, a gentle brushed snare swing, refined and mysterious like lantern light in a quiet cave, deep full bass and a warm low end, modern polished production, wide stereo mix with instruments panned left and right, stereo delays, spacious reverb, the full band playing throughout from the first bar, no vocals",
+    "lm_negative_prompt": "vocals, singing, choir, humming, audience applause, crowd noise, live recording, comedy, cartoon, silly, childish, cute, sugary, toy piano, music box, out of tune, detuned, dissonance, clashing notes, wrong notes, atonal, pitch bends, wobbly pitch, wow and flutter, tape warble, pitch drift, free tempo, rubato, tempo changes, long quiet intro, long silent passages, near silence, fade out, fade in, white noise, hiss, shrill, thin, tinny, piercing, lo-fi, low quality, muffled, one-bar loop, repetitive loop, circus, polka, accordion, musette, tango, flamenco, klezmer, elevator music, easy listening, muzak, horror, tremolo, vibrato motor, string bends, slide guitar",
+    "instrumental": true,
+    "use_cot_caption": false,
+    "duration": 120,
+    "bpm": 120,
+    "keyscale": "F minor",
+    "seed": 702791161,
+    "inference_steps": 8,
+    "output_format": "wav32"
+  },
+  "post_process": "loop_crossfade.py: a whole-bar loop cut out of the render's body (the untouched render kept as .raw.wav beside it)",
+  "loop_log": [
+    "Wrote C:\\Users\\panrd\\AI\\output\\masters-1270\\theme-nocturne-cooljazz-c1.wav: 80.0s loop = source 20.65s..100.65s (40.01 bars at 120.0 bpm), crossfade 1.00s | context match 0.947 (best 0.996) | crossfade rhythm r=0.99 vs the track a bar later r=0.42: in time | spectrum cos=1.00"
+  ],
+  "master": {
+    "peak": 1.16,
+    "rms_db": -14.8,
+    "crest_db": 16.1,
+    "note": "A float master over full scale, not clipped: asking for deep bass gave peaks of 1.1 to 2.25 with no flat run at the top. The bake scales it."
+  },
+  "measured": {
+    "seconds": 80.0,
+    "below200": 87.5,
+    "b200_2k": 12.5,
+    "b300_4k": 10.9,
+    "above6k": 0.0,
+    "tonal_mid": 83,
+    "held_changes": 2.09,
+    "tempo_wander": 0.07,
+    "wobble": 2.1,
+    "detune": 1.5,
+    "gaps_per_min": 21.0,
+    "out_of_key": null,
+    "out_of_best": 3.8,
+    "wrap_db": -1.8
+  },
+  "measured_note": "measure-music.py --reference ember, 2026-11-29. Its tune columns (wobble, detune, out of key) did not fire on the three recordings the owner rejected as out of tune, so they say nothing here.",
+  "rendered": true,
+  "chosen": {
+    "candidate": "nocturne-cooljazz-c1",
+    "round": 1,
+    "of": [
+      "nocturne-vibes-c1",
+      "nocturne-vibes-c2",
+      "nocturne-cooljazz-c1",
+      "nocturne-cooljazz-c2"
+    ],
+    "why": "Chosen by the owner's ear (2026-11-30, #1270) on the picking page of 2026-11-29 (vyber-variant.html: every candidate at one loudness, the rejected recording and his model recordings beside them), on headphones. No agent has heard it."
+  },
+  "alternatives": [
+    {
+      "candidate": "nocturne-vibes-c1",
+      "round": 1,
+      "seed": 1600474948,
+      "bpm": 120,
+      "caption": "Modern cool jazz instrumental in the natural minor scale: a warm soft-mallet vibraphone with a full round tone, the notes dampened short, playing one flowing, clearly articulated, hummable melody of running eighth notes in the middle register, clean and perfectly in tune, staying inside the key, a clean hollow-body jazz guitar comping soft chords, a walking upright bass with a deep round tone, a gentle brushed snare swing, refined and mysterious like lantern light in a quiet cave, deep full bass and a warm low end, modern polished production, wide stereo mix with instruments panned left and right, stereo delays, spacious reverb, the full band playing throughout from the first bar, no vocals",
+      "loop_log": [
+        "Wrote C:\\Users\\panrd\\AI\\output\\masters-1270\\theme-nocturne-vibes-c1.wav: 102.5s loop = source 4.56s..107.05s (51.02 bars at 119.5 bpm), crossfade 1.00s | context match 0.216 (best 0.228) | crossfade rhythm r=0.41 vs the track a bar later r=0.37: in time | spectrum cos=0.22"
+      ],
+      "owner": "no"
+    },
+    {
+      "candidate": "nocturne-vibes-c2",
+      "round": 1,
+      "seed": 1336578720,
+      "bpm": 120,
+      "caption": "Modern cool jazz instrumental in the natural minor scale: a warm soft-mallet vibraphone with a full round tone, the notes dampened short, playing one flowing, clearly articulated, hummable melody of running eighth notes in the middle register, clean and perfectly in tune, staying inside the key, a clean hollow-body jazz guitar comping soft chords, a walking upright bass with a deep round tone, a gentle brushed snare swing, refined and mysterious like lantern light in a quiet cave, deep full bass and a warm low end, modern polished production, wide stereo mix with instruments panned left and right, stereo delays, spacious reverb, the full band playing throughout from the first bar, no vocals",
+      "loop_log": [
+        "Wrote C:\\Users\\panrd\\AI\\output\\masters-1270\\theme-nocturne-vibes-c2.wav: 64.4s loop = source 15.97s..80.35s (32.06 bars at 119.5 bpm), crossfade 1.00s | context match 0.408 (best 0.456) | crossfade rhythm r=0.88 vs the track a bar later r=0.28: in time | spectrum cos=0.96"
+      ],
+      "owner": "maybe"
+    },
+    {
+      "candidate": "nocturne-cooljazz-c2",
+      "round": 1,
+      "seed": 1609436931,
+      "bpm": 120,
+      "caption": "the same brief",
+      "loop_log": [
+        "Wrote C:\\Users\\panrd\\AI\\output\\masters-1270\\theme-nocturne-cooljazz-c2.wav: 103.0s loop = source 5.40s..108.40s (52.02 bars at 121.2 bpm), crossfade 0.99s | context match 0.248 (best 0.297) | crossfade rhythm r=0.26 vs the track a bar later r=0.14: in time | spectrum cos=0.22"
+      ],
+      "owner": "no"
+    }
+  ],
+  "replaces": {
+    "recording": "nocturne-vibes",
+    "issue": 908,
+    "created": "2026-10-22",
+    "caption": "Modern cool jazz instrumental in the natural minor scale: a warm soft-mallet vibraphone with a full round tone, motor off and the notes dampened short, playing one flowing, clearly articulated, hummable melody of constant quick running eighth notes in the middle register, never stopping, clean and perfectly in tune, staying inside the key, a clean hollow-body jazz guitar comping soft chords in a steady rhythm, a walking upright bass, a tight steady tempo, a gentle brushed snare swing with a light ride, the chords changing every two bars, a different second theme in the middle of the piece, refined and mysterious like lantern light in a quiet cave, warm mid-forward mix, modern polished production, wide stereo mix with instruments panned left and right, stereo delays, spacious reverb, the full ensemble playing throughout from the first bar, no vocals",
+    "negative": "vocals, singing, choir, humming, audience applause, crowd noise, live recording, comedy, cartoon, slapstick, silly, childish, cute, sugary, toy piano, kazoo, out of tune, dissonance, discordant, clashing notes, atonal, ambient drone, free tempo, rubato, tempo changes, long quiet intro, long silent passages, quiet breakdown, near silence, long soft passages, fade out, fade in, boomy sub bass, white noise, wind noise, hiss, sleigh bells, glockenspiel, wind chimes, sparkling high chimes, bright crash cymbals, splashy cymbals, cymbal wash, open hi-hats, tambourine, shakers, long drum-only sections, drum solo, horror, harsh dissonance, smoky, retro, vintage, lounge, elevator music, cocktail party, easy listening, muzak, background music, nostalgic, old-fashioned, repetitive loop, one chord vamp, drone, piano, grand piano, bright piano, electric piano, Rhodes, keyboard, harpsichord, celesta, marimba, xylophone, bells, music box, shrill, thin, tinny, harsh bright lead, piercing, nasal, muted trumpet, synthesizer lead, long ringing sustained notes, slow ballad, chromatic notes, wrong notes, tremolo, vibrato motor, long decaying notes, pauses, stops, rests, silences, breaks, loose timing, swung rubato",
+    "seed": 227799444,
+    "bpm": 120,
+    "keyscale": "F minor",
+    "loop_log": [
+      "Wrote C:\\Users\\panrd\\AI\\output\\masters-908\\theme-nocturne-vibes-c13r.wav: 68.0s loop = source 4.00s..72.00s (35.01 bars at 123.6 bpm), crossfade 0.97s | context match 0.565 (best 0.599) | crossfade rhythm r=0.54 vs the track a bar later r=0.03: in time | spectrum cos=0.62"
+    ],
+    "recut": "Cut again from the raw render's seconds 10-100 with loop_crossfade.py (c13's first cut: a 76.0 s loop that stepped +11.7 dB across its wrap (p98 of its own 250 ms steps)).",
+    "replaces": {
+      "issue": 486,
+      "created": "2026-09-23",
+      "caption": "Cool jazz instrumental: vibraphone melody, walking upright bass, brushed snare swing, piano comping, late-night and refined, no vocals",
+      "negative": "vocals, singing, audience applause, crowd noise, live recording",
+      "seed": null,
+      "bpm": 96,
+      "keyscale": "F minor",
+      "loop_log": [
+        "Wrote C:\\Users\\panrd\\AI\\output\\masters-486\\theme-nocturne-vibes.wav: 49.4s loop = source 32.54s..81.90s (19.97 bars at 97.1 bpm), crossfade 1.24s | context match 0.431 (best 0.478) | crossfade rhythm r=0.69 vs the track a bar later r=0.34: in time | spectrum cos=0.72"
+      ],
+      "why_replaced": "The owner's Jukebox note of 2026-10-16 (translated from Czech): \"Vibes: it is not clear what instrument it is played on - it sounds a bit like a piano, but it is too weak and shrill, it does not go together with the other instruments.\" (#908). The #486 brief was a vibraphone melody with piano comping and a walking bass. Measured on 2026-10-17 beside ember: 104 clipped runs (ember at most 3) and a +9.7 dB step across its wrap (p89), context match 0.431 at the cut; its drums layer stood 12.6 dB under the mix in 300 Hz-4 kHz."
+    },
+    "why_replaced": "Owner 2026-11-29: 'Občas neladí, vyřazuji' (out of tune at times)."
+  },
+  "bake": {
+    "trim_db": -1.5,
+    "why": "#1270: a master with a crest factor of 16.1 dB (plucked guitar and vibraphone). Untrimmed it decoded to 264 clipped runs (3+ samples at 0.98 of full scale); trimmed 1 dB to 3, 1.5 dB to none, at -15.5 LUFS."
+  }
+}

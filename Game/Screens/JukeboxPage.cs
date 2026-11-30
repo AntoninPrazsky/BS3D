@@ -555,7 +555,7 @@ namespace BS3D.Screens
             }
         }
 
-        /// <summary>The music folder's recordings by family (the name before the first dash), the bare file first, as GameMusic orders them.</summary>
+        /// <summary>The music folder's recordings by family (the name before the first dash), each in the order its chapter plays it (<see cref="MusicOrder"/>).</summary>
         private static Dictionary<string, List<string>> ReadFamilies(string directory)
         {
             Dictionary<string, List<string>> families = new(StringComparer.OrdinalIgnoreCase);
@@ -577,13 +577,7 @@ namespace BS3D.Screens
                 members.Add(file);
             }
 
-            foreach ((string family, List<string> members) in families)
-                members.Sort((a, b) =>
-                {
-                    bool bareA = string.Equals(Path.GetFileNameWithoutExtension(a), family, StringComparison.OrdinalIgnoreCase);
-                    bool bareB = string.Equals(Path.GetFileNameWithoutExtension(b), family, StringComparison.OrdinalIgnoreCase);
-                    return bareA == bareB ? string.CompareOrdinal(a, b) : bareA ? -1 : 1;
-                });
+            foreach ((string family, List<string> members) in families) MusicOrder.Sort(family, members);
 
             return families;
         }

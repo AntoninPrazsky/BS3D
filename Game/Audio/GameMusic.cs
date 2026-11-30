@@ -315,14 +315,9 @@ namespace BS3D.Audio
 
                 foreach ((string family, List<string> members) in grouped)
                 {
-                    //The family's bare file first, then its variants: an ordinal sort puts "ember-punk-01.ogg" before
-                    //"ember.ogg" ('-' sorts under '.'), and a fresh launch is meant to open a chapter on the bare one
-                    members.Sort((a, b) =>
-                    {
-                        bool bareA = string.Equals(Path.GetFileNameWithoutExtension(a), family, StringComparison.OrdinalIgnoreCase);
-                        bool bareB = string.Equals(Path.GetFileNameWithoutExtension(b), family, StringComparison.OrdinalIgnoreCase);
-                        return bareA == bareB ? string.CompareOrdinal(a, b) : bareA ? -1 : 1;
-                    });
+                    //The order its chapter plays them in: the family's bare file, then its variants by name, unless
+                    //the family states another (#1270)
+                    MusicOrder.Sort(family, members);
 
                     string[] names = new string[members.Count];
                     for (int i = 0; i < names.Length; i++) names[i] = Path.GetFileName(members[i]);
