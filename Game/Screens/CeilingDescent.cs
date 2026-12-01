@@ -39,6 +39,21 @@ namespace BS3D.Screens
         //How long one step's slide lasts: what the pad's buzz for a step is stretched over (#378, 2026-10-07)
         internal const float SLIDE_SECONDS = CEILING_DESCENT_PER_STEP / CEILING_DESCENT_SPEED;
 
+        //A FEED POURS FASTER THAN THE PRESSURE STEPS (#1276, the owner having played the Tower: "it could come down a
+        //little faster, at times I waited for the ceiling; now that time counts in the game it makes sense to speed it
+        //up"). Each release of a pour takes up to this many of the queued feed steps at once and slides them that many
+        //times as fast, so a release lasts what a single step's does: the chime, the flash, the wave and the pad's buzz
+        //keep the cadence they were made for (CEILING_STEP_HOLD), and the column arrives in half the time. A pressure
+        //step is one step at the old speed, as ever: it is a threat, and it is read.
+        //
+        //Measured on Column with its bottom twelve storeys gone (14 steps, the glass 8.4 units down): 6.3 s at one step a
+        //release, 3.1 s at two, 2.1 s at three, 1.6 s at four. What is left of the column swings on as the glass stops,
+        //its underside dipping 0.16, 0.30, 0.45 and 0.52 units under where it comes to rest, and is still within a
+        //second and a half at every one of them. The swing is wanted (the owner: "we want the physics to be seen, it is
+        //the core of the game"), and the dip stays inside the swing the line forgives (ClusterHang's allowance).
+        internal const int FEED_STEPS_A_RELEASE = 2;
+        private const float CEILING_FEED_SPEED = FEED_STEPS_A_RELEASE * CEILING_DESCENT_SPEED;
+
         //The line the glass is never walked past — the very figure GameplayScreen.CEILING_DEATH_Y decides the
         //loss by, asked of ClusterHang rather than copied (see that constant for why it lives there).
         private const float DEATH_Y = ClusterHang.DEATH_Y;
@@ -134,6 +149,9 @@ namespace BS3D.Screens
         private float _stepWaited;
         private bool _sliding;
 
+        //How fast the slide under way moves: the feed's speed for a release of a pour, the pressure's for a red step
+        private float _slideSpeed = CEILING_DESCENT_SPEED;
+
         /// <summary>
         /// The lowest occupied level the tall level was authored with — where its underside is <b>fed back down
         /// to</b> as the player clears it, and never lower (#1276). See <see cref="Feed"/>.
@@ -166,6 +184,7 @@ namespace BS3D.Screens
             //At rest to start: target equals current, so nothing slides until a step is taken.
             TargetY = restY;
             _sliding = false;
+            _slideSpeed = CEILING_DESCENT_SPEED;
 
             //The glass is a fresh plate at the top of a fresh field, so nothing about the last level's last
             //descent should still be glowing on it — nor should a step it queued and never got to take come
@@ -301,7 +320,6 @@ namespace BS3D.Screens
             //since #1046: with no slow motion to wait out, its strike is a landing like the rest.
             if (_stepHold > 0f || takeoverEngaged) return false;
 
-            _stepsPending--;
             _stepHold = CEILING_STEP_HOLD;
 
             waited = _stepWaited;
@@ -321,12 +339,25 @@ namespace BS3D.Screens
         {
             feeding = false;
 
+            //Feed steps are spent first, and a pour's release takes several of them at once (FEED_STEPS_A_RELEASE); a
+            //pressure step comes down alone
+            feeding = _feedStepsPending > 0;
+            int steps = feeding ? Math.Min(FEED_STEPS_A_RELEASE, _feedStepsPending) : 1;
+
+            _stepsPending -= steps;
+            if (feeding) _feedStepsPending -= steps;
+
             //No target to reach if the glass is already as low as it can go — further steps would be a no-op and
             //a needless log, and clamping here is what stops an inconsistent level (more steps than the geometry
             //allows) from scraping the body past the death line.
-            if (TargetY <= DEATH_Y) return false;
+            if (TargetY <= DEATH_Y)
+            {
+                feeding = false;
+                return false;
+            }
 
-            TargetY = MathF.Max(DEATH_Y, TargetY - CEILING_DESCENT_PER_STEP);
+            TargetY = MathF.Max(DEATH_Y, TargetY - steps * CEILING_DESCENT_PER_STEP);
+            _slideSpeed = feeding ? CEILING_FEED_SPEED : CEILING_DESCENT_SPEED;
             _sliding = true;
 
             //The descent itself is a slow slide of a translucent plate against a sky, which is very nearly
@@ -337,11 +368,8 @@ namespace BS3D.Screens
             //In WHICH colour is the difference between a threat and a reward. A step the shot count forced is
             //the pressure and burns red. A step the FEED asked for is a tall level handing over more of its
             //column because the player just cleared a great deal of it — nothing has gone wrong, and a red
-            //flash there tells them off for playing well. Feed steps are spent first, so a landing that
+            //flash there tells them off for playing well. Feed steps are spent first (above), so a landing that
             //queues both kinds says the good news first.
-            feeding = _feedStepsPending > 0;
-            if (feeding) _feedStepsPending--;
-
             FlashIsFeed = feeding;
             FlashColor = feeding ? CEILING_FEED_COLOR : CEILING_FLASH_COLOR;
 
@@ -350,7 +378,8 @@ namespace BS3D.Screens
         }
 
         /// <summary>
-        /// Slides the glass toward <see cref="TargetY"/> at <see cref="CEILING_DESCENT_SPEED"/> by one physics
+        /// Slides the glass toward <see cref="TargetY"/> at the speed of the step under way (<see cref="CEILING_DESCENT_SPEED"/>,
+        /// or <see cref="CEILING_FEED_SPEED"/> for a release of a feed's pour) by one physics
         /// step's worth. Called by <c>GameplayScreen.SlideCeiling</c> before each physics step (#577), so the
         /// solver works against the moved body and the contact between a descending cluster and anything below it
         /// resolves rather than interpenetrates — and so the plate moves exactly as far as the world it drags lives
@@ -366,7 +395,7 @@ namespace BS3D.Screens
             //unit and never quite arrive. Snap, stop, and the matrix reflects the final pose exactly.
             float remaining = TargetY - Y;
 
-            if (MathF.Abs(remaining) <= CEILING_DESCENT_SPEED * step)
+            if (MathF.Abs(remaining) <= _slideSpeed * step)
             {
                 Y = TargetY;
                 _sliding = false;
@@ -374,7 +403,7 @@ namespace BS3D.Screens
             else
             {
                 //Toward the target, which is never above the glass: nothing raises it within a level
-                Y += MathF.Sign(remaining) * CEILING_DESCENT_SPEED * step;
+                Y += MathF.Sign(remaining) * _slideSpeed * step;
             }
 
             return true;

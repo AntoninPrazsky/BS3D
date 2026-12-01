@@ -19,3 +19,13 @@ Pravidla:
 - **Starší zápisy jsou od #839 zkrácené** na tvar výše. Plné znění všeho do 10. 10. 2026 je v gitu: `git show 0a3271c8:docs/agent-notes.md` pro říjen a `git show 0a3271c8:docs/agent-notes-archive/<měsíc>.md` pro archiv.
 
 ---
+
+## 2026-12-01 — #1276 #358 rychlejší přísun stropu; rotace deníku — desktop RDT-PC, Claude Code
+
+Hotovo: přísun (modré kroky) jde po dvou krocích na jedno uvolnění a dvojnásobnou rychlostí (`FEED_STEPS_A_RELEASE`), takže zvuk, záblesk i vlna drží svůj rytmus a sloup je dole za polovinu času (12 pater: 3,1 s místo 6,3). Červený krok je beze změny. Deník: říjen a listopad přesunuty do archivu (listopadová rotace se nikdy neudělala).
+
+Majitel (dohrál všechny vysoké levely Hor): snižování stropu je teď dobré, kameru měnit nechce, hudba zněla dobře, power-upy užitečné; přísun „o trochu rychlejší, občas jsem čekal“. K rozhoupání: „chceme, aby byla fyzika vidět, to je jádro hry“.
+
+⚠ Rozhoupání po posuvu není vada, kterou je třeba tlumit. Změřeno: 3× je 2,1 s (zhoupnutí 0,45), 4× 1,6 s.
+
+Otevřené: #1278 (jak přebarvovat levely na délku) čeká na majitelovo zahrání tří kopií Cat.
