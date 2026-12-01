@@ -1,6 +1,7 @@
 using Prazsky.BS3D.GameStructure;
 using Prazsky.Core.Render;
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 
 namespace BS3D
@@ -24,11 +25,19 @@ namespace BS3D
     /// </summary>
     internal sealed class LaunchOptions
     {
-        //Said rather than dropped (#574). Most rows test their value as well as their name, so a typo
-        //("quality=ultr", "fpscap=abc", "levle=3") matches none of them, and the run used to go on as though it had
-        //never been asked - the width/height case of #137 was exactly this. Still not a refusal: this is a
-        //diagnostic and must never be the reason a scripted run fails to start.
-        private const string IGNORED_FORMAT = "[args] Ignored '{0}': not an argument this build takes, or its value did not parse";
+        //AN ARGUMENT NOTHING TOOK REFUSES THE LAUNCH (#1280, the owner's ruling of 2026-12-01: the arguments are ours
+        //alone and are entered exactly). Most rows test their value as well as their name, so a typo ("quality=ultr",
+        //"fpscap=abc", "levle=3") matches none of them. Until #574 the run went on as though it had never been asked
+        //(the width/height case of #137), and from #574 to #1280 it said so on an [args] Ignored line and went on all
+        //the same, which nobody at the screen ever saw. Each is kept here with what is wrong with it, and
+        //Program.Start refuses the launch over them (LaunchRefusal).
+        private readonly List<LaunchFault> _faults = new();
+
+        /// <summary>The arguments of this launch that nothing took, each with what is wrong with it (#1280).</summary>
+        internal IReadOnlyList<LaunchFault> Faults => _faults;
+
+        /// <summary><c>checkargs</c>: the arguments are read and checked and nothing is started (#1280).</summary>
+        internal bool CheckArguments { get; private set; }
 
         #region The values
 
@@ -544,13 +553,14 @@ namespace BS3D
 
         /// <summary>
         /// Reads <paramref name="args"/> in order, a later argument overwriting an earlier one of the same name,
-        /// and prints an <c>[args] Ignored</c> line for each one no row (and not <see cref="ScriptedPlay"/>) took.
+        /// and keeps each one no row (and not <see cref="ScriptedPlay"/>) took in <see cref="Faults"/>, with what is
+        /// wrong with it: the launch is refused over them (#1280).
         /// </summary>
         internal static LaunchOptions Parse(string[] args)
         {
             LaunchOptions options = new();
             foreach (string arg in args)
-                if (!options.TryApply(arg)) Console.WriteLine(string.Format(CultureInfo.InvariantCulture, IGNORED_FORMAT, arg));
+                if (!options.TryApply(arg)) options._faults.Add(Describe(arg));
             if (options.CaptureDirectory != null) options.ImplyCapture();
             return options;
         }
@@ -593,9 +603,40 @@ namespace BS3D
         /// <summary>The session seed a capture plays on when none is given (a capture's magazine is dealt the same every time).</summary>
         internal const int CAPTURE_SEED = 946;
 
+        /// <summary>
+        /// What is wrong with an argument nothing took, in the argument's own spelling: a name no argument has, a value
+        /// its argument does not take, a flag given a value or a valued argument given none.
+        /// </summary>
+        private static LaunchFault Describe(string arg)
+        {
+            int equals = arg.IndexOf('=');
+            string name = equals < 0 ? arg : arg.Substring(0, equals);
+            string value = equals < 0 ? string.Empty : arg.Substring(equals + 1);
+
+            //A scripted input has no row: it is ScriptedPlay's, asked last, and was refused there for its value
+            if (ScriptedPlay.IsInput(name))
+                return new LaunchFault(arg, equals < 0 || value.Length == 0
+                    ? $"needs a value, {name}=<value>"
+                    : $"'{value}' is not a value {name}= takes");
+
+            bool flag = false, valued = false;
+            foreach (Row row in Rows)
+                if (row.IsNamed(name))
+                {
+                    flag |= row.IsFlag;
+                    valued |= !row.IsFlag;
+                }
+
+            if (!flag && !valued) return new LaunchFault(arg, "no such argument");
+            if (equals < 0) return new LaunchFault(arg, $"needs a value, {name}=<value>");
+            if (!valued) return new LaunchFault(arg, $"{name} takes no value");
+
+            return new LaunchFault(arg, value.Length == 0 ? $"needs a value, {name}=<value>" : $"'{value}' is not a value {name}= takes");
+        }
+
         //The rows in order, the first that takes the argument wins. A row whose name matches but whose value
         //does not parse (or is refused) does NOT take it, and the walk goes on - which, since no two rows share a
-        //spelling, ends at the Ignored line. Scripted play is asked last; see its own row note.
+        //spelling, ends in Faults. Scripted play is asked last; see its own row note.
         private bool TryApply(string arg)
         {
             foreach (Row row in Rows)
@@ -613,6 +654,9 @@ namespace BS3D
         //the kind says and then offered to the row's accept test, if it has one. Spellings are case-insensitive.
         private static readonly Row[] Rows =
         [
+            //"checkargs" reads the launch's arguments and starts nothing (#1280): exit code 0 when every one is exact, the
+            //refusal's 2 when one is not. How a launcher or a script's argument line is proved before it is handed on.
+            Row.Flag("checkargs", o => o.CheckArguments = true),
             Row.Flag("fullscreen", o => o.Fullscreen = true),
             //Its pair (#455). Neither is written back to the settings file — both are a run's instruction,
             //like "mute" — so a windowed capture run leaves a player's stored fullscreen exactly as it was.
@@ -1063,6 +1107,12 @@ namespace BS3D
                 _kind = kind;
                 _apply = apply;
             }
+
+            /// <summary>Whether this row is a bare word, taking no value.</summary>
+            internal bool IsFlag => _kind == Kind.Flag;
+
+            /// <summary>Whether <paramref name="name"/> is this row's spelling, whatever followed it.</summary>
+            internal bool IsNamed(string name) => string.Equals(name, _name, StringComparison.OrdinalIgnoreCase);
 
             internal bool TryApply(LaunchOptions options, string arg)
             {

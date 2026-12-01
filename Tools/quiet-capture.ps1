@@ -159,6 +159,7 @@ $id = [QuietCapture.Launcher2]::Start($Exe, $Arguments, $startedFrom, $StdOut)
 if ($id -le 0) { throw "CreateProcess failed with Win32 error $(-$id)." }
 
 $frames = @()
+$endedByItself = $false
 while (((Get-Date) - $started).TotalSeconds -lt $Timeout) {
     Start-Sleep -Milliseconds 500
     if (Test-Path $screenshots) {
@@ -166,7 +167,7 @@ while (((Get-Date) - $started).TotalSeconds -lt $Timeout) {
             Where-Object { $_.LastWriteTime -gt $started -and $_.Length -gt 0 } | Sort-Object LastWriteTime)
     }
     if ($frames.Count -ge $Shots) { Start-Sleep -Milliseconds 800; break }
-    if (-not (Get-Process -Id $id -ErrorAction SilentlyContinue)) { break }
+    if (-not (Get-Process -Id $id -ErrorAction SilentlyContinue)) { $endedByItself = $true; break }
 }
 
 #Waited for, so a capture taken right after this one does not start beside a dying window
@@ -181,4 +182,8 @@ foreach ($frame in $frames) {
 
 $seconds = ((Get-Date) - $started).TotalSeconds
 Write-Output ('{0}: {1} of {2} frame(s) in {3:N0} s' -f $Tag, $n, $Shots, $seconds)
-if ($n -lt $Shots) { exit 1 }
+if ($n -lt $Shots) {
+    #The Game refuses a launch whose arguments are not exact (#1280): no window, exit code 2, the reasons in its log
+    if ($endedByItself) { Write-Output ('{0}: the program ended by itself before its frames; its log says why ([args] Refused lines for an inexact argument)' -f $Tag) }
+    exit 1
+}

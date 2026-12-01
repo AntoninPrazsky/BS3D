@@ -116,6 +116,10 @@
     <!--The order a family's recordings play in (#1270): which level of a chapter hears what, over file names alone.-->
     <Compile Include="..\..\Game\Audio\MusicOrder.cs" />
     <Compile Include="..\..\Game\Screens\LevelFilePath.cs" />
+    <!--A launch whose arguments are not exact starts nothing (#1280): what a person is told, which launches are runs
+        nobody is at, and which level a level= names.-->
+    <Compile Include="..\..\Game\LaunchRefusal.cs" />
+    <Compile Include="..\..\Game\StartupLevel.cs" />
     <Compile Include="..\..\Game\Screens\CopyRules.cs" />
     <!--Tabular figures by hand (#806): every digit in a cell as wide as the widest, as space commands a label lays out,
         over a face's ten advances handed in-->

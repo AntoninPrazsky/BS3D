@@ -1,6 +1,11 @@
 ﻿using BS3D.Platform;
+using BS3D.Screens;
+using Prazsky.BS3D.GameStructure;
+using Prazsky.BS3D.Levels;
 using Prazsky.Core.Tools;
 using System;
+using System.Collections.Generic;
+using System.IO;
 
 namespace BS3D
 {
@@ -49,7 +54,7 @@ namespace BS3D
             BuildStamp.Report(typeof(Program).Assembly);
 
             //Every argument, in one object (#583): the table of spellings, kinds and the reasons each exists is
-            //LaunchOptions', and it prints an [args] Ignored line for anything it did not take (#574)
+            //LaunchOptions', and it keeps what it did not take: the launch is refused over those below (#1280)
             LaunchOptions options = LaunchOptions.Parse(args);
 
             //"potato" (#808): the Pi's renderer for this run. Here, before the game object exists, because which
@@ -85,6 +90,22 @@ namespace BS3D
             //Only now, because the log lives in UserData.Directory and userdata= has to have had its say first
             RunLog.Open();
 
+            //A launch whose arguments are not exact starts nothing (#1280): said in the log this run has just opened and,
+            //to a person, on the screen, before a window is made
+            List<LaunchFault> faults = InexactArguments(options);
+            if (faults.Count > 0)
+            {
+                LaunchRefusal.Report(faults, args);
+                return null;
+            }
+
+            //"checkargs": that was the whole run
+            if (options.CheckArguments)
+            {
+                Console.WriteLine($"[args] checkargs: every one of the {args.Length} argument(s) is exact; nothing was started");
+                return null;
+            }
+
             //A capture whose arguments cannot be taken ends here, before a window opens and with the reason in the log (#946): one
             //that filmed the wrong lens for its whole length, or into a folder of an earlier take, would be found out an hour late
             if (options.CaptureDirectory != null)
@@ -104,6 +125,66 @@ namespace BS3D
             }
 
             return options;
+        }
+
+        /// <summary>
+        /// Everything about this launch's arguments that is not exact (#1280): what the parser did not take, a
+        /// <c>level=</c> or <c>preview=</c> that names no level of the set, and a <c>levelfile=</c> that is not found or is
+        /// not a level this build reads. Each of the last three used to be answered by playing something else: the first
+        /// level, a random backdrop, the session's fallback pyramid.
+        /// </summary>
+        private static List<LaunchFault> InexactArguments(LaunchOptions options)
+        {
+            List<LaunchFault> faults = new(options.Faults);
+
+            if (options.Level != null || options.Preview != null)
+            {
+                //The set the game itself is about to load, read here for its names alone. A set that cannot be read is
+                //the game's own matter (it plays its built-in level and says so): nothing can be checked against it
+                LevelSet set = null;
+                try
+                {
+                    set = LevelSet.Load(Path.Combine(AppContext.BaseDirectory, BS3DGame.LEVELS_DIRECTORY, LevelSet.DefaultFileName));
+                }
+                catch (Exception)
+                {
+                }
+
+                if (set != null)
+                {
+                    if (options.Level != null && StartupLevel.Find(set, options.Level) < 0)
+                        faults.Add(new LaunchFault($"level={options.Level}", $"no level of that number or name in the set of {set.Count}"));
+
+                    if (options.Preview != null && StartupLevel.Find(set, options.Preview) < 0)
+                        faults.Add(new LaunchFault($"preview={options.Preview}", $"no level of that number or name in the set of {set.Count}"));
+                }
+            }
+
+            if (!string.IsNullOrWhiteSpace(options.LevelFile))
+            {
+                string path = LevelFilePath.Resolve(options.LevelFile);
+
+                if (!File.Exists(path))
+                    faults.Add(new LaunchFault($"levelfile={options.LevelFile}", Path.IsPathRooted(options.LevelFile)
+                        ? "no such file"
+                        : $"no such file in '{Directory.GetCurrentDirectory()}' or in '{AppContext.BaseDirectory}'"));
+                else
+                {
+                    //Read once here as the session will read it, so a file that is not a level is said now and not
+                    //played as the fallback map
+                    try
+                    {
+                        if (Level.IsLevelFile(path)) Level.Load(path);
+                        else _ = new BallsMap(path);
+                    }
+                    catch (Exception ex)
+                    {
+                        faults.Add(new LaunchFault($"levelfile={options.LevelFile}", $"not a level this build reads ({ex.Message})"));
+                    }
+                }
+            }
+
+            return faults;
         }
     }
 }

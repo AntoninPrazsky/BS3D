@@ -20,6 +20,18 @@ Pravidla:
 
 ---
 
+## 2026-12-01 — #1280 nepřesný argument hru nespustí a řekne proč — desktop RDT-PC, Claude Code
+
+Hotovo: `Program.Start` před otevřením okna odmítne spuštění s argumentem, který není přesný (neznámé jméno, špatná hodnota, `level=`/`preview=` bez levelu, `levelfile=`, který není nebo není level). Řádky `[args] Refused '<argument>': <důvod>`, kód 2, člověku okno se zprávou (`LaunchRefusal`). Běh bez obsluhy (`shot=`, `capture=`, `logfps`, `nofocuspause`, `checkargs`, nebo `BS3D_UNATTENDED`) okno nedostane. Nový `checkargs` řádek jen ověří.
+
+Majitel: nejdřív se jen ptal, co je lepší, a upozornil, že hláška učí hráče argumenty metodou pokus–omyl. Pak rozhodl: hlášky chce, „dává to smysl i pro tvoje další instance; ve hře se nehraje o ceny ani o peníze“.
+
+⚠ Otázka majitele není zadání: odpovědět a zvážit rizika, stavět až na pokyn. Jeho otázku jsem zapsal jako rozhodnutí a začal kódovat.
+
+⚠ Dřív chybný argument tiše hrál něco jiného (první level, náhradní pyramidu). Spouštěč ověř `checkargs`.
+
+Otevřené: seznamy uvnitř argumentů (`powerups=`, `wildcard=`) se pořád čtou shovívavě.
+
 ## 2026-12-01 — #1278 `levelfile=` se najde i vedle hry — desktop RDT-PC, Claude Code
 
 Hotovo: relativní `levelfile=` se čte proti složce, odkud hra startuje, a když tam soubor není, proti složce hry (`LevelFilePath`, `LevelFilePathTests`). `Tools/quiet-capture.ps1` má `-WorkingDirectory`, aby šel běh spustit tak, jak ho spouští skript odjinud.

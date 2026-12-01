@@ -2239,29 +2239,16 @@ namespace BS3D
             : _startupPreview == null ? null : ResolveStartupLevel(_startupPreview);
 
         /// <summary>
-        /// Which entry the <c>level=</c> argument names: a <b>1-based place</b> in the set, as the title bar
-        /// numbers it and the picker lists it, or a <b>name</b> — either the entry's own or its file's, matched
-        /// case-insensitively. Out of range or unrecognised falls back to the first level and says so on a
-        /// <c>[levels]</c> line, the same leniency the rest of the command line takes: a diagnostic must never
-        /// be the reason a scripted run fails to start.
+        /// Which entry the <c>level=</c> argument names (<see cref="StartupLevel.Find"/>: a 1-based place or a name).
+        /// A launch that names no level is refused before the game exists (#1280, <c>Program.Start</c>), so the first
+        /// level here answers only a set that could not be checked then, and says so.
         /// </summary>
         internal int ResolveStartupLevel(string level)
         {
-            int count = LevelCount;
+            int index = StartupLevel.Find(_levelSet, level);
+            if (index >= 0) return index;
 
-            if (int.TryParse(level, NumberStyles.Integer, CultureInfo.InvariantCulture, out int place))
-            {
-                if (place >= 1 && place <= count) return place - 1;
-            }
-            else
-            {
-                for (int i = 0; i < count; i++)
-                    if (string.Equals(_levelSet.DisplayName(i), level, StringComparison.OrdinalIgnoreCase)
-                        || string.Equals(Path.GetFileNameWithoutExtension(_levelSet.Levels[i].File), level, StringComparison.OrdinalIgnoreCase))
-                        return i;
-            }
-
-            Console.WriteLine($"[levels] No level '{level}' in the set of {count}; starting the first instead");
+            Console.WriteLine($"[levels] No level '{level}' in the set of {LevelCount}; starting the first instead");
             return 0;
         }
 
