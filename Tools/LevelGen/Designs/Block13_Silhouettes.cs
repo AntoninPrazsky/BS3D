@@ -462,6 +462,119 @@ namespace BS3D.Tools.LevelGen
         private static BallKind CatKind(int x, int z, int i) =>
             CatPart(x, z, i) == 3 ? BallKind.Transparent : BallKind.Normal;
 
+        //=== 4b. THE CAT AMONG LANTERNS (#1278, a prototype: in no set) ===================================
+
+        //THE FIRST LEVEL REDRAWN TO A LENGTH. The owner agreed a level lasts 45 to 90 seconds (about 36 to 80 same-colour
+        //groups, #1274) and then played Cat cut into bricks of its own colours: "only wholly random jumbles of balls",
+        //and at 42 groups "no fun at all, I just fired at random". So a level's length has to come from groups a player
+        //can read, and it is drawn level by level. Of this one he said: "I like that cat and would like to leave it
+        //there - the black shape with the transparent eyes; the screen behind it may change as needed."
+        //
+        //So the cat is CatPart's, cell for cell, and what the level gains hangs ROUND it: lanterns on threads, the props
+        //of the chapter's shadow theatre. A thread is one column of balls from the glass; a lantern is the six-ball
+        //octahedron the lattice makes by itself (a ball, the four it rests on, the one under those). Each thread and each
+        //lantern is a group a player can name, and each string is a pendulum: the owner, "we want the physics to be seen,
+        //it is the core of the game". A string carries two lanterns, so its top thread holds three groups under it: the
+        //high thin shot takes four groups, the low wide one takes one.
+
+        /// <summary>
+        /// One string of two lanterns: the plan cell its thread runs down, and the course (0 at the glass) each lantern's
+        /// top ball stands on.
+        /// </summary>
+        private readonly record struct LanternString(int X, int Z, int First, int Second);
+
+        //How many courses a lantern takes: its top ball, the four under it, the ball under those
+        private const int LANTERN_COURSES = 3;
+
+        //Eight strings round the cat, in mirrored pairs: two at the front that frame it, two at the front corners hung
+        //lower, so the lanterns fall away from the cat like a curtain drawn back, and four behind the screen that only
+        //the walk shows whole (from the stand their low lanterns show under the screen's hem). A lantern whose top ball
+        //stands on an even course is centred on X - 8, on an odd course on X - 8.5 (see InLantern), so a pair mirrors
+        //across the cat's own plane at 16 - X and 17 - X.
+        //⚠ No cell of a string may touch the cat, its screen or another string: one that does is braced to it by the
+        //lattice and does not swing (the first draft's flank strings stood beside the tail and the screen's edge and were
+        //three pieces of the cat's own body).
+        //⚠ Seen from the stand, strings one behind another are one red and gold lump: a ninth at the left flank, where
+        //the right has the tail, put four in a row there and the side stopped reading as strings.
+        private static readonly LanternString[] CAT_LANTERNS =
+        {
+            new(12, 13, 2, 8), new(4, 13, 2, 8),
+            new(15, 12, 5, 11), new(2, 12, 5, 11),
+            new(14, 3, 3, 9), new(3, 3, 3, 9),
+            new(10, 2, 4, 10), new(6, 2, 4, 10),
+        };
+
+        private static Design CatAmongLanterns()
+        {
+            //Crown's budget and step (44 shots, the glass every 9), the set entry it is played under until it has one of its
+            //own (`level=Crown levelfile=`): the play probe clears it in 31 shots, 29 to 34 over eight deals, so a careful
+            //player ends with about ten left where the shipped levels leave dozens (#1279), and the four steps a whole
+            //budget brings leave the lowest lantern 1.56 over the line, clear of a swing
+            Design design = SilhouetteSolid("CatLanterns", CAT_DEPTH, shots: 44, ceilingStep: 9,
+                CatLanternsPart, CatLanternsColour, (x, z, i) => CatLanternsPart(x, z, i) == 3 ? BallKind.Transparent : BallKind.Normal);
+
+            design.Name = "Lanterns";
+            return design;
+        }
+
+        /// <summary><see cref="CatPart"/>'s 0 to 3, and round it 4 a thread and 5 a lantern.</summary>
+        private static int CatLanternsPart(int x, int z, int i)
+        {
+            int cat = CatPart(x, z, i);
+            if (cat != 0) return cat;
+
+            int k = SilCourse(i, CAT_DEPTH);
+
+            foreach (LanternString hung in CAT_LANTERNS)
+            {
+                if (InLantern(hung, hung.First, x, z, i, k) || InLantern(hung, hung.Second, x, z, i, k)) return 5;
+
+                //The thread: from the glass to the first lantern, and from under it to the second
+                if (x == hung.X && z == hung.Z && (k < hung.First || (k >= hung.First + LANTERN_COURSES && k < hung.Second)))
+                    return 4;
+            }
+
+            return 0;
+        }
+
+        /// <summary>
+        /// Whether a cell is in the lantern whose top ball stands on course <paramref name="top"/> of a string: that ball
+        /// on the thread's own cell, the four it rests on a course down, and the ball under those, on the thread's cell
+        /// again. The four are the top ball's own lower neighbours, which the lattice's half-cell shift puts to one side
+        /// or the other by the top ball's level.
+        /// </summary>
+        private static bool InLantern(LanternString hung, int top, int x, int z, int i, int k)
+        {
+            if (k == top || k == top + 2) return x == hung.X && z == hung.Z;
+            if (k != top + 1) return false;
+
+            //The top ball is a level up from here: on a shifted (odd) level its four stand at its own cell and the next,
+            //on an unshifted one at its own cell and the one before
+            int low = (i + 1) % 2 != 0 ? 0 : -1;
+
+            return x >= hung.X + low && x <= hung.X + low + 1 && z >= hung.Z + low && z <= hung.Z + low + 1;
+        }
+
+        //ONE KIND OF THING, ONE LOOK: every lantern is red and every thread is gold, colours nothing else in the level
+        //wears, so the eye sorts the picture into the cat, its screen and the lanterns before it reads a single ball.
+        //The first draft's lanterns took two colours and its threads the screen's white, over the shipped screen's three
+        //pale colours in diagonal blocks: yellow lanterns in front of yellow blocks, and nothing read.
+        private const BallType LANTERN = BallType.Type1;           //red
+        private const BallType LANTERN_THREAD = BallType.Type7;    //yellow
+
+        //The screen behind the cat, which the owner left free to change: upright stripes two cells wide in two pale
+        //colours, a curtain. Calm enough to read the black cat and the red lanterns against, and each stripe hangs from
+        //the glass by itself.
+        private static readonly BallType[] CAT_CURTAIN = { BallType.Type5, BallType.Type4 };   //cyan, white
+
+        private static BallType CatLanternsColour(int x, int z, int i) => CatLanternsPart(x, z, i) switch
+        {
+            1 => Band(x / 2, CAT_CURTAIN),
+            4 => LANTERN_THREAD,
+            5 => LANTERN,
+            _ => CatColour(x, z, i),
+        };
+
         //=== 5. TEAPOT: a sealed pot with the tea in it ==================================================
 
         private const byte TEAPOT_DEPTH = 10;
