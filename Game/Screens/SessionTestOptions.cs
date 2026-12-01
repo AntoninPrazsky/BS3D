@@ -60,7 +60,8 @@ namespace BS3D.Screens
     /// <param name="StartupLevelFile">The <c>levelfile=</c> argument (#332): a level file to play <b>instead of
     /// the set's</b>, pinned for the whole run, or null. The set is the campaign, and a level built to try a
     /// mechanic out is not part of it. It replaces the path for <b>every</b> entry, so a run cannot wander off
-    /// the file it was pinned to by finishing one — which is why the session asks it per level.</param>
+    /// the file it was pinned to by finishing one — which is why the session asks it per level. A relative path is
+    /// read against the folder the game was started from and then against the game's own (<see cref="LevelFilePath"/>).</param>
     /// <param name="Seed">The <c>seed=</c> argument (#582): the seed every level's session generator is built
     /// from — the magazine's deal, the transmute's replacements, the drop cinematic's and the chapter intro's
     /// rolls — or null to roll a fresh one per level, which is what a player gets. Either way the session prints
@@ -129,7 +130,7 @@ namespace BS3D.Screens
                 : string.Equals(launch.Tutorial, "demo", StringComparison.OrdinalIgnoreCase) ? Tutorial.Mode.Demo
                 : Tutorial.Mode.Force,
             BallStyleOverride: launch.BallStyle,
-            StartupLevelFile: string.IsNullOrWhiteSpace(launch.LevelFile) ? null : launch.LevelFile,
+            StartupLevelFile: string.IsNullOrWhiteSpace(launch.LevelFile) ? null : LevelFilePath.Resolve(launch.LevelFile),
             Seed: launch.Seed,
             LogShots: launch.LogShots,
             PadPrompts: launch.PadPrompts,
