@@ -28,14 +28,19 @@ namespace BS3D.Tests
         [InlineData(1f / 15f)]
         public void A_feeds_queued_steps_climb_a_semitone_each_to_a_fifth_at_any_frame_rate(float frame)
         {
-            //Eleven feed steps queued by one landing, the run a scripted Totem run produced, on glass with room for all
+            //Twenty-three feed steps queued by one landing (twenty storeys gone), on glass with room for all: they come
+            //down two a release (CeilingDescent.FEED_STEPS_A_RELEASE), eleven doubles and the odd one, so twelve chimes
+            const int steps = 23;
+            int releases = (steps + CeilingDescent.FEED_STEPS_A_RELEASE - 1) / CeilingDescent.FEED_STEPS_A_RELEASE;
+            Assert.Equal(12, releases);
+
             CeilingDescent glass = new();
             glass.Reset(ClusterHang.DEATH_Y + 30f, feedFloorLevel: 0);
-            Assert.Equal(11, glass.Feed(lowest: 10, out _));
+            Assert.Equal(steps, glass.Feed(lowest: 20, out _));
 
             CeilingFeedPour pour = new();
             List<int> climbs = new();
-            for (int i = 0; i < 100_000 && climbs.Count < 11; i++)
+            for (int i = 0; i < 100_000 && climbs.Count < releases; i++)
             {
                 pour.Advance(frame);
                 if (glass.Update(frame, levelDecided: false, takeoverEngaged: false, out bool feeding, out _))
@@ -45,7 +50,10 @@ namespace BS3D.Tests
                 }
             }
 
-            Assert.Equal(new[] { 0, 1, 2, 3, 4, 5, 6, 7, 7, 7, 7 }, climbs);
+            Assert.Equal(new[] { 0, 1, 2, 3, 4, 5, 6, 7, 7, 7, 7, 7 }, climbs);
+
+            //And the whole pour is down: nothing more is released
+            Assert.Equal(glass.RestY - steps * CeilingDescent.CEILING_DESCENT_PER_STEP, glass.TargetY, 3);
         }
 
         [Fact]

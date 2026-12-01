@@ -1,5 +1,6 @@
 using BS3D.Screens;
 using Prazsky.BS3D.Levels;
+using System;
 using Xunit;
 
 namespace BS3D.Tests
@@ -99,10 +100,89 @@ namespace BS3D.Tests
             Assert.Equal(glass.RestY, glass.TargetY);
             Assert.Equal(glass.RestY - 3 * STEP, glass.QueuedTargetY, 4);
 
-            //One comes down, in the feed's colour: the queue and the target trade one step, the queued hang stays
+            //A release comes down, in the feed's colour: the queue and the target trade its steps, the queued hang stays
             Assert.True(glass.Update(1f, false, false, out bool feeding, out _) && feeding);
-            Assert.Equal(glass.RestY - STEP, glass.TargetY, 4);
+            Assert.Equal(glass.RestY - CeilingDescent.FEED_STEPS_A_RELEASE * STEP, glass.TargetY, 4);
             Assert.Equal(glass.RestY - 3 * STEP, glass.QueuedTargetY, 4);
+        }
+
+        /// <summary>
+        /// A pour comes down faster than the pressure does (the owner, having played the Tower: "it could come down a
+        /// little faster, at times I waited for the ceiling"): a release takes <see cref="CeilingDescent.FEED_STEPS_A_RELEASE"/>
+        /// feed steps at once and slides them in the time one step takes, an odd one comes last by itself, the glass ends
+        /// exactly where single steps would have left it, and a pressure step is still one step at its own speed.
+        /// </summary>
+        [Theory]
+        [InlineData(1)]
+        [InlineData(2)]
+        [InlineData(7)]
+        [InlineData(14)]
+        public void APourComesDownSeveralStepsARelease(int steps)
+        {
+            const float frame = 1f / 120f;
+
+            CeilingDescent glass = new();
+            glass.Reset(ClusterHang.DEATH_Y + 30f, feedFloorLevel: 0);
+
+            //The storeys whose climb owes exactly that many steps
+            byte lowest = 1;
+            while ((int)(lowest * LEVEL / STEP) < steps) lowest++;
+            Assert.Equal(steps, glass.Feed(lowest, out _));
+
+            int releases = 0;
+            float seconds = 0f, longestSlide = 0f, slide = 0f;
+            float before = glass.Y;
+            for (int i = 0; i < 100_000 && glass.Moving; i++)
+            {
+                if (glass.Update(frame, levelDecided: false, takeoverEngaged: false, out bool feeding, out _))
+                {
+                    Assert.True(feeding);
+                    releases++;
+                }
+
+                bool moved = glass.Slide(frame);
+                slide = moved ? slide + frame : 0f;
+                longestSlide = MathF.Max(longestSlide, slide);
+                seconds += frame;
+
+                //Never faster than the feed's own speed
+                Assert.True(before - glass.Y <= CeilingDescent.FEED_STEPS_A_RELEASE * 1.5f * frame + 1e-4f);
+                before = glass.Y;
+            }
+
+            Assert.Equal((steps + CeilingDescent.FEED_STEPS_A_RELEASE - 1) / CeilingDescent.FEED_STEPS_A_RELEASE, releases);
+            Assert.Equal(glass.RestY - steps * STEP, glass.Y, 3);
+
+            //Half the releases of a pour taken a step at a time, a hold apart: under 0.6 of its time for a long one
+            float single = steps * 0.45f + CeilingDescent.SLIDE_SECONDS;
+            if (steps >= 7) Assert.True(seconds < single * 0.6f, $"{steps} steps took {seconds:F2} s, a step at a time {single:F2} s");
+        }
+
+        [Fact]
+        public void APressureStepIsStillOneStepAtItsOwnSpeed()
+        {
+            const float frame = 1f / 120f;
+
+            CeilingDescent glass = new();
+            glass.Reset(ClusterHang.DEATH_Y + 30f, feedFloorLevel: 0);
+            glass.QueuePressureStep();
+
+            float seconds = 0f;
+            bool began = false;
+            for (int i = 0; i < 10_000 && glass.Moving; i++)
+            {
+                if (glass.Update(frame, false, false, out bool feeding, out _))
+                {
+                    Assert.False(feeding);
+                    began = true;
+                }
+
+                if (glass.Slide(frame)) seconds += frame;
+            }
+
+            Assert.True(began);
+            Assert.Equal(glass.RestY - STEP, glass.Y, 3);
+            Assert.Equal(CeilingDescent.SLIDE_SECONDS, seconds, 1);
         }
 
         [Fact]
