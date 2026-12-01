@@ -393,10 +393,10 @@
       "file": "Cat.json",
       "name": "Cat",
       "block": "The Silhouettes",
-      "shots": 30,
+      "shots": 44,
       "minStars": 63,
-      "ceilingStep": 7,
-      "par": 30
+      "ceilingStep": 9,
+      "par": 70
     },
     {
       "file": "Teapot.json",
