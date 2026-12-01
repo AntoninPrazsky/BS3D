@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-01 — #1278 `levelfile=` se najde i vedle hry — desktop RDT-PC, Claude Code
+
+Hotovo: relativní `levelfile=` se čte proti složce, odkud hra startuje, a když tam soubor není, proti složce hry (`LevelFilePath`, `LevelFilePathTests`). `Tools/quiet-capture.ps1` má `-WorkingDirectory`, aby šel běh spustit tak, jak ho spouští skript odjinud.
+
+⚠ Level, který se nenačte, běh nezastaví: log řekne `[levels] Failed to load` a hraje se náhradní pyramida pod jménem a rozpočtem položky sady. Majitel dostal spouštěč s relativní cestou a místo prototypu viděl „náhodný pyramidový level na meadows“. `quiet-capture` startuje hru z její složky, takže můj test chybu zakryl: spouštěč ověřuj ze složky, kde leží.
+
+Majitel: `@echo off` ve spouštěčích nechce, klidně si přečte, co se pouští.
+
 ## 2026-12-01 — #1278 #1279 délka z čitelných skupin: prototyp kočky mezi lampiony — desktop RDT-PC, Claude Code
 
 Hotovo: `Game/Levels/Prototypes/CatLanterns.json` (`CatAmongLanterns`), první level kreslený na délku: kočka z Cat beze změny, kolem ní osm šňůr červených lampionů na zlatých vláknech, plátno v klidných svislých pruzích. 38 skupin, sonda 31 střel (29–34) proti 11 u Cat. Hraje se `level=Crown levelfile=Levels\Prototypes\CatLanterns.json`. Nový nástroj `Research/Level-Length/pieces.py`.

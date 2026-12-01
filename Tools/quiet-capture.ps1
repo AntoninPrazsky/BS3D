@@ -48,6 +48,11 @@
     `logfps` run, where every [fps] line is a reading. Without it the output is dropped. With -Shots 1, a shot=
     late in the run and an at=...:Escape after it (the Testbed), the run measures, photographs and ends itself.
 
+.PARAMETER WorkingDirectory
+    The folder the program is started from. The program's own folder when not given, which is where play-latest starts
+    the Game; name another to start it as a shortcut or a script elsewhere would (a relative levelfile= is read against
+    this folder first, #1278).
+
 .EXAMPLE
     .\Tools\quiet-capture.ps1 -Exe C:/src/BS3D/Game/bin/net10.0-windows/BS3D.exe -OutDir C:/tmp/caps -Tag help1 `
         -Arguments 'nosplash windowed width=1600 height=900 preview=1 help=1 userdata=C:/tmp/ud shot=16'
@@ -59,7 +64,8 @@ param(
     [ValidateRange(5, 900)][int]$Timeout = 90,
     [Parameter(Mandatory)][string]$OutDir,
     [string]$Tag = 'shot',
-    [string]$StdOut = ''
+    [string]$StdOut = '',
+    [string]$WorkingDirectory = ''
 )
 
 . "$PSScriptRoot\PathGuard.ps1"
@@ -148,7 +154,8 @@ namespace QuietCapture
 $directory = Split-Path $Exe
 $screenshots = Join-Path $directory 'Screenshots'
 $started = Get-Date
-$id = [QuietCapture.Launcher2]::Start($Exe, $Arguments, $directory, $StdOut)
+$startedFrom = if ($WorkingDirectory) { $WorkingDirectory } else { $directory }
+$id = [QuietCapture.Launcher2]::Start($Exe, $Arguments, $startedFrom, $StdOut)
 if ($id -le 0) { throw "CreateProcess failed with Win32 error $(-$id)." }
 
 $frames = @()
