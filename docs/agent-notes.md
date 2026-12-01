@@ -20,6 +20,16 @@ Pravidla:
 
 ---
 
+## 2026-12-01 — #1278 #1279 délka z čitelných skupin: prototyp kočky mezi lampiony — desktop RDT-PC, Claude Code
+
+Hotovo: `Game/Levels/Prototypes/CatLanterns.json` (`CatAmongLanterns`), první level kreslený na délku: kočka z Cat beze změny, kolem ní osm šňůr červených lampionů na zlatých vláknech, plátno v klidných svislých pruzích. 38 skupin, sonda 31 střel (29–34) proti 11 u Cat. Hraje se `level=Crown levelfile=Levels\Prototypes\CatLanterns.json`. Nový nástroj `Research/Level-Length/pieces.py`.
+
+Majitel: přebarvení tvaru do „cihel“ zamítnuto („náhodné změtě kuliček“, při 42 skupinách „jenom jsem náhodně pálil“); levely se překreslují jeden po druhém, bez termínu („klidně ať to trvá rok“). Kočku (černý tvar s průhlednýma očima) chce zachovat, plátno se měnit smí. Na Věži mu vždy přebývá hodně kuliček (#1279).
+
+⚠ Zavěšený kus se nesmí ničeho dotýkat, jinak ho mřížka přiváže a nehoupe se. Šňůry za sebou splývají v jeden shluk.
+
+Otevřené: majitelův verdikt k prototypu; teprve potom další levely.
+
 ## 2026-12-01 — #1276 #358 rychlejší přísun stropu; rotace deníku — desktop RDT-PC, Claude Code
 
 Hotovo: přísun (modré kroky) jde po dvou krocích na jedno uvolnění a dvojnásobnou rychlostí (`FEED_STEPS_A_RELEASE`), takže zvuk, záblesk i vlna drží svůj rytmus a sloup je dole za polovinu času (12 pater: 3,1 s místo 6,3). Červený krok je beze změny. Deník: říjen a listopad přesunuty do archivu (listopadová rotace se nikdy neudělala).
