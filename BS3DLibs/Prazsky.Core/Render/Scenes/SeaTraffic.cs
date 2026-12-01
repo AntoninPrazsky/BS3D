@@ -77,11 +77,13 @@ namespace Prazsky.Core.Render
 
         /// <summary>
         /// The lighthouse: its bearing, how far out it stands and its turn about the vertical. ⚠ Not nearer the frame's middle:
-        /// 400 out, from a bearing of -1.31 in a ball of the tallest levels (Balloon) hangs over its lantern in the focused play
-        /// view, and from -1.35 in the gun's wheel stands before its rock. The limits move with the distance: the nearer, the
-        /// taller the tower stands over the horizon (<c>SeaTrafficTests</c> hold it in every level's play view).
+        /// 400 out, from a bearing of -1.27 in a string of Cat's lanterns hangs over its lantern in the focused play view
+        /// (#1278; -1.30 until that level was drawn wider, where Balloon's balls were the limit at -1.31), and from -1.35 in
+        /// the gun's wheel stands before its rock. The limits move with the distance: the nearer, the taller the tower
+        /// stands over the horizon (<c>SeaTrafficTests</c> hold it in every level's play view). ⚠ So its place is bounded by
+        /// the widest level: at -1.24 it stands 0.69 of the half-frame out at 4:3.
         /// </summary>
-        public const float LIGHTHOUSE_BEARING = -1.30f, LIGHTHOUSE_DISTANCE = 400f, LIGHTHOUSE_TURN = 0.4f;
+        public const float LIGHTHOUSE_BEARING = -1.24f, LIGHTHOUSE_DISTANCE = 400f, LIGHTHOUSE_TURN = 0.4f;
 
         /// <summary>
         /// How far from the lens a vessel's part begins to sink under the horizon (<c>Rig.fx</c>), and how slowly: the drop is

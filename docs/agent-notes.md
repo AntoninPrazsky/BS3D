@@ -20,6 +20,18 @@ Pravidla:
 
 ---
 
+## 2026-12-01 — #1278 Cat nakreslený na délku je v kampani — desktop RDT-PC, Claude Code
+
+Hotovo: prototyp `CatLanterns` je teď level Cat (44): kočka beze změny (`CatFigure`), osm šňůr po dvou „lampionech“, plátno ve svislých pruzích; 44 střel, strop každých 9 (bylo 30 a 7). 38 skupin, sonda 31 střel. Prototypový soubor je pryč.
+
+Majitel (zahrál si prototyp): „dobrá šablona“, kolem černé kočky „zajímavé a zábavné“, level trvá desítky vteřin, „alespoň při prvním hraní“. Lampiony v tom neviděl: „slaninové lalůčky, červenožluté pružky“.
+
+⚠ Zavěšený kus nemusí být poznat jako to, čím ho autor nazval. Nic na tom nestavět.
+
+⚠ Širší level zakryl maják scény Sea (`SeaTrafficTests` čtou všechny levely): maják posunut z −1,30 na −1,24. Další širší levely na něj narazí znovu.
+
+Otevřené: další level stejnou šablonou (Poušť); tabulka stropů skóre pro Pi při vydání (nový klíč tabulky Cat).
+
 ## 2026-12-01 — #1280 nepřesný argument hru nespustí a řekne proč — desktop RDT-PC, Claude Code
 
 Hotovo: `Program.Start` před otevřením okna odmítne spuštění s argumentem, který není přesný (neznámé jméno, špatná hodnota, `level=`/`preview=` bez levelu, `levelfile=`, který není nebo není level). Řádky `[args] Refused '<argument>': <důvod>`, kód 2, člověku okno se zprávou (`LaunchRefusal`). Běh bez obsluhy (`shot=`, `capture=`, `logfps`, `nofocuspause`, `checkargs`, nebo `BS3D_UNATTENDED`) okno nedostane. Nový `checkargs` řádek jen ověří.

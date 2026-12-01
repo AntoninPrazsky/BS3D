@@ -376,7 +376,8 @@ namespace BS3D.Tests
         {
             //The play view of every shipped level, played on the sea through the pause's Scene list, in every pose the overview
             //holds: the lantern, the tower's middle and the rock under it in the frame, the gun at rest and every ball the level
-            //opens with off the line to them. Seen to fire, 400 out, with the lighthouse's bearing at -1.31 (a ball of Balloon over
+            //opens with off the line to them. Seen to fire, 400 out, with the lighthouse's bearing at -1.27 (a string of Cat's lanterns
+            //over the lantern, focused, since #1278 drew that level wider), at -1.31 (a ball of Balloon over
             //the lantern, focused) and at -1.35 (the gun's wheel before its rock on Analemma).
             Matrix frame = SeaTrafficLayout.Lighthouse(Sea.LevelY);
             Vector3 lantern = Vector3.Transform(new Vector3(0f, 53f, 0f), frame), middle = Vector3.Transform(new Vector3(0f, 30f, 0f), frame);
