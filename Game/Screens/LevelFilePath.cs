@@ -9,10 +9,10 @@ namespace BS3D.Screens
     /// folder</b>, where its levels are: <c>levelfile=Levels\Prototypes\CatLanterns.json</c> names the same file from a
     /// shortcut, a script in another folder and a terminal standing beside the exe.
     /// <para>
-    /// ⚠ The trap this closes: a level file that is not found does not stop the run. The session logs
-    /// <c>[levels] Failed to load</c> and plays its fallback map, a small pyramid in whatever scene was up, under the set
-    /// entry's name and budget. The owner was handed a launcher with a relative path, started it from its own folder and
-    /// met "some random pyramid level on the Meadow" where a prototype should have been.
+    /// A file found in neither place refuses the launch (#1280, <c>Program.Start</c>). Until then the session logged
+    /// <c>[levels] Failed to load</c> and played its fallback map, a small pyramid, under the set entry's name and budget:
+    /// the owner was handed a launcher with a relative path, started it from its own folder and met "some random pyramid
+    /// level on the Meadow" where a prototype should have been.
     /// </para>
     /// Pure, the folders and the file test handed in, so the tests hold it without a disk.
     /// </summary>

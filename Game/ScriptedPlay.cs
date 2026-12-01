@@ -92,6 +92,16 @@ namespace BS3D
         private const float GUN_TRACE_PERIOD = 0.1f;
         private const float GUN_TRACE_TAIL = 0.5f;
 
+        //The inputs TryParse reads, by name. ⚠ A new one is added here too: this is how a launch refused over one's value
+        //says "not a value fire= takes" and not "no such argument" (#1280, LaunchOptions.Describe).
+        private static readonly string[] INPUTS =
+        {
+            "sweep", "aim", "rmb", "padrt", "padpress", "walk", "turn", "mbflip", "fire", "prism", "cut", "skiptakeover",
+        };
+
+        /// <summary>Whether <paramref name="name"/> is one of this class's inputs, whatever value followed it.</summary>
+        internal static bool IsInput(string name) => Array.Exists(INPUTS, input => string.Equals(input, name, StringComparison.OrdinalIgnoreCase));
+
         /// <summary>Takes one command-line argument if it is one of this class's, and says whether it was.</summary>
         internal static bool TryParse(string arg)
         {
