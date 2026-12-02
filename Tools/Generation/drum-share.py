@@ -3,11 +3,11 @@ How loud a recording's separated drums stand against its own mix, in the band th
 (#905, #906): the column that answers "the drums override the melody" and "blows and pounding" with a number.
 
     python drum-share.py Game/Music mural summit ember           every recording with a drums layer, by name prefix
-    python drum-share.py --pairs name=loop.wav,drums.wav ...     a candidate loop and the stem separate_drums.py made of it
+    python drum-share.py --pairs name=loop.wav,drums.wav ...     a candidate loop and the stem separate-drums.py made of it
 
 The first form reads `Music/<stem>.ogg` and its layer `Music/Drums/<stem>.ogg` (stored at half level,
 `DrumLayer.STORED_SCALE`, scaled back here). The second form reads a candidate's loop and the float stem
-`C:/Users/panrd/AI/stems/separate_drums.py` wrote for it (stored at 1.0), before anything is baked. Both are
+`separate-drums.py` wrote for it (stored at 1.0), before anything is baked. Both are
 band-limited to 300 Hz-4 kHz by an FFT mask over the whole loop, then compared:
   - level: the stem's RMS against the mix's, dB (the whole band beside it: a stem can read over the mix under 200 Hz,
     where Demucs puts a bass with a hard attack and the mix cancels part of it);

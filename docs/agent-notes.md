@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-02 — #1289 lupnutí na švu bicí vrstvy — desktop RDT-PC, Claude Code (bs3d-08)
+
+Hotovo: při hledání „glitchů“ v `summit-postrock` se ukázalo, že nahrávka sama nepraská, ale pět jiných ano. Jejich bicí vrstva měla na švu smyčky skok 0,8 až 2,8 % plného rozsahu a v klidné hře lupla jednou za kolo: `summit` (level 41), `bigtop-tightrope`, `lunar-drone`, `mural-sunset`, `skyline-lounge`. Oddělené znovu. `separate-drums.py` je nově v repu a `MusicBake --shipped` takovou smyčku odmítne, i v CI.
+
+⚠ Stránka s plnými nahrávkami tohle ukázat nemohla: lupnutí je jen v klidném mixu (`full - 0.8 × bicí`), který hráč slyší většinu času. Příští výběr hudby ho má pouštět taky.
+
+Zbývá: majitelův výběr náhrady za `summit-postrock`, mastery v `masters-1289`.
+
 ## 2026-12-02 — #1278 Key mezi zámky, prototyp — desktop RDT-PC, Claude Code
 
 Hotovo: prototyp `KeyLocks` (`Levels/Prototypes`, v žádné sadě): klíč s deskou beze změny, kolem něj osm plochých zámků (třmen u skla, oranžové tělo, klíčová dírka ze dvou skleněných kuliček). Střela do třmenu sundá celý zámek. Level tím dostal sklo. Sonda 27 střel (26–32) proti 12; při 40 střelách zavěšení 0 z 5.
