@@ -1851,7 +1851,9 @@ namespace BS3D
         /// One of <c>actions=</c>' verbs (#709), through the call its button makes, and an <c>[actions]</c> line saying what was
         /// up when it was made: <c>retry</c> (the result page's), <c>restart</c> (the pause page's, the same call made over the
         /// pause), <c>skip</c>, <c>next</c>, <c>menu</c> (the result page's with one up, else the pause page's, which keeps the
-        /// session) and <c>level&lt;n&gt;</c> (the picker's tile). A verb whose button is not up does nothing and says so. Testing only.
+        /// session) and <c>level&lt;n&gt;</c> (the picker's tile); and the pause itself (#1281): <c>pause</c> (Escape in play),
+        /// <c>settings</c> (the pause page's), <c>tab:&lt;name&gt;</c> (a tab of the settings page) and <c>back</c> (Escape on a
+        /// page, which over the pause resumes). A verb whose button is not up does nothing and says so. Testing only.
         /// </summary>
         internal void ActForTesting(string verb)
         {
@@ -1867,6 +1869,22 @@ namespace BS3D
                 case "restart" when HasSession && !result:
                     if (_screens.Active is GameplayScreen) PauseGame();
                     RetryLevel();
+                    break;
+
+                case "pause" when _screens.Active is GameplayScreen:
+                    PauseGame();
+                    break;
+
+                case "settings" when _screens.Active is PausePage:
+                    OpenSettings();
+                    break;
+
+                case var tab when tab.StartsWith("tab:", StringComparison.Ordinal) && IsSettingsPageReady:
+                    ActivateSettingsRowsForTesting(tab);
+                    break;
+
+                case "back" when _screens.Active is MenuPage { CanGoBack: true }:
+                    MenuBack();
                     break;
 
                 //Skip Level guards its own rule (CanSkipLevel), as the button's handler does

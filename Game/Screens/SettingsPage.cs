@@ -307,6 +307,12 @@ namespace BS3D.Screens
 
         internal override bool CapturesKeyboard => _typing;
 
+        /// <summary>
+        /// Whether the AUDIO tab is up: over a pause, the one place the level's theme and the scene's bed are heard, for its
+        /// rows to be set against (#1281, <c>BS3DGame.PauseMusicWanted</c>).
+        /// </summary>
+        internal bool ShowsAudio => _tab == TAB_AUDIO;
+
         protected override Widget BuildTree()
         {
             //Rebuilt below by every AddRow call this tree's build makes — cleared first so a resize does not
