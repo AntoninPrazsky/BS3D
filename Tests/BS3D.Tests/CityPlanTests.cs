@@ -107,15 +107,15 @@ namespace BS3D.Tests
                         for (int b = plot.FirstBox; b < plot.FirstBox + plot.BoxCount; b++)
                         {
                             var box = Extent(varied.Buildings[b].World);
-                            string where = $"roll {roll}, neon {neon}, plot {p} ({plot.Plan}), box {b - plot.FirstBox}";
+                            string Where() => $"roll {roll}, neon {neon}, plot {p} ({plot.Plan}), box {b - plot.FirstBox}";
 
                             Assert.True(box.Min.X >= footprint.Min.X - EPSILON && box.Min.Y >= footprint.Min.Y - EPSILON
                                 && box.Max.X <= footprint.Max.X + EPSILON && box.Max.Y <= footprint.Max.Y + EPSILON,
-                                $"{where}: {box.Min}-{box.Max} leaves the footprint {footprint.Min}-{footprint.Max}");
-                            Assert.True(box.Top <= plot.Top + EPSILON, $"{where}: its top {box.Top} is over the plot's {plot.Top}");
+                                $"{Where()}: {box.Min}-{box.Max} leaves the footprint {footprint.Min}-{footprint.Max}");
+                            Assert.True(box.Top <= plot.Top + EPSILON, $"{Where()}: its top {box.Top} is over the plot's {plot.Top}");
                             //No needle: a roof under 1.8 across splits into cells of negative size in the dressing
                             Assert.True(box.Max.X - box.Min.X > 2f && box.Max.Y - box.Min.Y > 2f && box.Top - box.Bottom > 1f,
-                                $"{where}: a sliver {box.Max - box.Min} by {box.Top - box.Bottom}");
+                                $"{Where()}: a sliver {box.Max - box.Min} by {box.Top - box.Bottom}");
                             highest = MathF.Max(highest, box.Top);
                         }
                         Assert.True(MathF.Abs(highest - plot.Top) < EPSILON, $"roll {roll}, neon {neon}, plot {p} ({plot.Plan}): reaches {highest}, not {plot.Top}");

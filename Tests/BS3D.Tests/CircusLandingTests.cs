@@ -195,35 +195,35 @@ namespace BS3D.Tests
                 {
                     shot.Pose(i / (float)POSES, out Vector3 p, out _);
                     float r = new Vector2(p.X, p.Z).Length();
-                    string where = $"roll {roll}, bearing {bearing}, radius {radius}, at {i}/{POSES} ({p.X:F1}, {p.Y:F1}, {p.Z:F1}), {r:F1} out";
+                    string Where() => $"roll {roll}, bearing {bearing}, radius {radius}, at {i}/{POSES} ({p.X:F1}, {p.Y:F1}, {p.Z:F1}), {r:F1} out";
 
                     //Inside the wall, under the canvas, over the floor, never nearer the axis than the pose itself (the island,
                     //the gun, the glass and the cluster all stand nearer) and never over the island
-                    Assert.True(r < tent.WallRadius - 1f, $"{where}: outside the wall");
-                    Assert.True(roofA + roofB * p.Y > r + 2f, $"{where}: through the canvas");
-                    Assert.True(p.Y > ring.FloorY + 1f, $"{where}: under the floor");
-                    Assert.True(r >= radius - 1f, $"{where}: nearer the axis than the pose");
-                    Assert.True(r >= ArenaIsland.RADIUS + 2f, $"{where}: over the island");
+                    Assert.True(r < tent.WallRadius - 1f, $"{Where()}: outside the wall");
+                    Assert.True(roofA + roofB * p.Y > r + 2f, $"{Where()}: through the canvas");
+                    Assert.True(p.Y > ring.FloorY + 1f, $"{Where()}: under the floor");
+                    Assert.True(r >= radius - 1f, $"{Where()}: nearer the axis than the pose");
+                    Assert.True(r >= ArenaIsland.RADIUS + 2f, $"{Where()}: over the island");
 
                     //The seats: over the rake (the front riser's top in front of the first row) wherever it is not inside the
                     //entrance's gap
                     float across = MathF.Abs(MathHelper.WrapAngle(MathF.Atan2(p.Z, p.X) - entrance)) * r;
                     if (r > seats.InnerRadius - 0.5f && across >= seats.EntranceWidth * 0.5f)
-                        Assert.True(p.Y > CircusIntroShots.SeatY(Circus, MathF.Max(r, seats.InnerRadius)) + 0.8f, $"{where}: in the seats' rake");
+                        Assert.True(p.Y > CircusIntroShots.SeatY(Circus, MathF.Max(r, seats.InnerRadius)) + 0.8f, $"{Where()}: in the seats' rake");
 
                     //The king poles, the curb and the footlights on it
                     for (int pole = 0; pole < tent.KingPoleCount; pole++)
                     {
                         float b = CircusIntroShots.PoleBearing(Circus, pole);
                         float off = Vector2.Distance(new Vector2(p.X, p.Z), new Vector2(MathF.Cos(b), MathF.Sin(b)) * tent.KingPoleRadius) - tent.KingPoleThickness;
-                        Assert.True(off >= POLE_CLEAR, $"{where}: {off:F2} off the king pole at {MathHelper.ToDegrees(b):F0} degrees");
+                        Assert.True(off >= POLE_CLEAR, $"{Where()}: {off:F2} off the king pole at {MathHelper.ToDegrees(b):F0} degrees");
                     }
 
                     if (r > ring.CurbRadius - 0.5f && r < ring.CurbRadius + ring.CurbThickness + 0.5f)
-                        Assert.True(p.Y > ring.FloorY + ring.CurbHeight + 0.5f, $"{where}: in the curb");
+                        Assert.True(p.Y > ring.FloorY + ring.CurbHeight + 0.5f, $"{Where()}: in the curb");
 
                     foreach (Vector3 lamp in lamps)
-                        Assert.True(Vector3.Distance(p, lamp) >= LAMP_CLEAR, $"{where}: {Vector3.Distance(p, lamp):F2} from a footlight");
+                        Assert.True(Vector3.Distance(p, lamp) >= LAMP_CLEAR, $"{Where()}: {Vector3.Distance(p, lamp):F2} from a footlight");
                 }
             }
 
@@ -300,14 +300,14 @@ namespace BS3D.Tests
                     float halfWidth = MathF.Atan(MathF.Tan(shot.FieldOfViewAt(t) * 0.5f) * 16f / 9f);
                     float off = MathF.Abs(MathHelper.WrapAngle(MathF.Atan2(GameTarget.Z - position.Z, GameTarget.X - position.X)
                         - MathF.Atan2(look.Z - position.Z, look.X - position.X)));
-                    string where = $"roll {roll}, bearing {bearing}, radius {radius}, at {t:F3}";
+                    string Where() => $"roll {roll}, bearing {bearing}, radius {radius}, at {t:F3}";
                     Assert.True(off <= halfWidth - MathHelper.ToRadians(ARENA_IN_FRAME),
-                        $"{where}: the axis {MathHelper.ToDegrees(off):F0} degrees off the look, the frame's edge {MathHelper.ToDegrees(halfWidth):F0}");
+                        $"{Where()}: the axis {MathHelper.ToDegrees(off):F0} degrees off the look, the frame's edge {MathHelper.ToDegrees(halfWidth):F0}");
 
                     //And the cluster's top and the glass over it, CLUSTER_TOP over the pose's target, stand inside the frame's
                     //height, CLUSTER_TOP_MARGIN of the half height short of its top edge (the bank, 8 degrees at most, left out)
                     float top = ScreenHeight(position, look, GameTarget + Vector3.Up * CLUSTER_TOP, shot.FieldOfViewAt(t));
-                    Assert.True(top <= 1f - CLUSTER_TOP_MARGIN, $"{where}: the cluster's top at {top:F2} of the frame's half height");
+                    Assert.True(top <= 1f - CLUSTER_TOP_MARGIN, $"{Where()}: the cluster's top at {top:F2} of the frame's half height");
                     held++;
                 }
             }

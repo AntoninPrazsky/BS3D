@@ -186,10 +186,10 @@ namespace BS3D.Tests
                         for (int i = 0; i < POSES; i++)
                         {
                             shot.Pose(i / (float)(POSES - 1), out Vector3 lens, out _);
-                            string at = $"sun {sun}, seed {seed}: '{shot.Name}' at {i}/{POSES} stands {lens.Y - sea.LevelY:F2} over the mean level";
+                            string At() => $"sun {sun}, seed {seed}: '{shot.Name}' at {i}/{POSES} stands {lens.Y - sea.LevelY:F2} over the mean level";
 
-                            if (shot.Name == "the depths") Assert.True(lens.Y < sea.LevelY - crest - 10f, at);
-                            else Assert.True(lens.Y >= sea.LevelY + crest + 1f, at);
+                            if (shot.Name == "the depths") Assert.True(lens.Y < sea.LevelY - crest - 10f, $"{At()}");
+                            else Assert.True(lens.Y >= sea.LevelY + crest + 1f, $"{At()}");
                         }
                     }
         }

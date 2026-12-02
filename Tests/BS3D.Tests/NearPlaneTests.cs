@@ -176,9 +176,9 @@ namespace BS3D.Tests
                         float near = ProjectedNear(camera);
                         float stand = Vector3.Distance(lens, Mouth);
                         float band = Band(lens, near) / playBand, atNear = Band(lens, NEAR) / playBand;
-                        string where = $"{reel.Scene}: {shot.Name}, roll {roll} at {t:F2}, {stand:F0} off";
+                        string Where() => $"{reel.Scene}: {shot.Name}, roll {roll} at {t:F2}, {stand:F0} off";
                         farthestShown = MathF.Max(farthestShown, stand);
-                        if (atNear > worstAtNear) (worstAtNear, worstAtNearWhere) = (atNear, where);
+                        if (atNear > worstAtNear) (worstAtNear, worstAtNearWhere) = (atNear, Where());
 
                         //A close target holds the plane under what the drain's distance alone would give it
                         bool targetHolds = near < RecoilCamera.NearPlaneAt(NEAR, float.PositiveInfinity, Vector3.Distance(lens, Subject));
@@ -186,7 +186,7 @@ namespace BS3D.Tests
                         {
                             //A run's point ahead is no subject: a run that shows the drain from afar looks far ahead
                             Assert.False(shot.LooksAhead && band > BAND_SLACK,
-                                $"{where}: the band is {band:F2} of the widest play view's, the plane held at {near:F3} by the point the run looks at ahead (IntroShot.FAR_LOOK)");
+                                $"{Where()}: the band is {band:F2} of the widest play view's, the plane held at {near:F3} by the point the run looks at ahead (IntroShot.FAR_LOOK)");
                             string key = $"{reel.Scene}: {shot.Name}";
                             held.TryGetValue(key, out var h);
                             held[key] = (h.Frames + 1, h.Over + (band > BAND_SLACK ? 1 : 0), MathF.Max(h.Worst, band),
@@ -194,8 +194,8 @@ namespace BS3D.Tests
                             return;
                         }
 
-                        if (band > worst) (worst, worstWhere) = (band, where);
-                        Assert.True(band <= BAND_SLACK, $"{where}: the band is {band:F2} of the widest play view's (the plane {near:F3})");
+                        if (band > worst) (worst, worstWhere) = (band, Where());
+                        Assert.True(band <= BAND_SLACK, $"{Where()}: the band is {band:F2} of the widest play view's (the plane {near:F3})");
                     });
 
             //Where the band at the ceiling comes back to the play view's: the step there over the distance is the play view's
@@ -238,8 +238,8 @@ namespace BS3D.Tests
                     {
                         RecoilCamera wide = Posed(lens, target, shot.FieldOfViewAt(t), WIDEST_ASPECT, shot.RollAt(t));
                         float near = ProjectedNear(wide);
-                        string where = $"{reel.Scene}: {shot.Name}, roll {roll} at {t:F2}";
-                        if (near > mostNear) (mostNear, mostWhere) = (near, where);
+                        string Where() => $"{reel.Scene}: {shot.Name}, roll {roll} at {t:F2}";
+                        if (near > mostNear) (mostNear, mostWhere) = (near, Where());
                         if (!(near > NEAR)) return;
 
                         checkedFrames++;
@@ -249,8 +249,8 @@ namespace BS3D.Tests
                         {
                             Vector3 point = Vector3.Transform(new Vector3(corner.X * half * WIDEST_ASPECT, corner.Y * half, -near), world);
                             float air = reel.Clearance(point);
-                            if (air < leastAir) (leastAir, leastWhere) = (air, where);
-                            Assert.True(air >= CORNER_AIR, $"{where}: a corner of the near plane {near:F3} stands {air:F2} off what it could cut into");
+                            if (air < leastAir) (leastAir, leastWhere) = (air, Where());
+                            Assert.True(air >= CORNER_AIR, $"{Where()}: a corner of the near plane {near:F3} stands {air:F2} off what it could cut into");
                         }
                     });
                 }

@@ -131,10 +131,10 @@ namespace BS3D.Tests
                 Opening open = Open(file, aspect);
                 foreach ((string pose, Vector3 lens, Vector3 target, float fov) in open.Poses)
                 {
-                    string where = $"{open.Level} at {aspect:F2}, {pose}";
+                    string Where() => $"{open.Level} at {aspect:F2}, {pose}";
                     float lensRadius = new Vector2(lens.X, lens.Z).Length();
                     farthestLens = MathF.Max(farthestLens, lensRadius);
-                    Assert.True(lensRadius < ForestLampLayout.OpenGroundRadius, $"{where}: the lens stands {lensRadius:F1} out, past the lamps' {ForestLampLayout.OpenGroundRadius:F1}");
+                    Assert.True(lensRadius < ForestLampLayout.OpenGroundRadius, $"{Where()}: the lens stands {lensRadius:F1} out, past the lamps' {ForestLampLayout.OpenGroundRadius:F1}");
 
                     Matrix viewProjection = Matrix.CreateLookAt(lens, target, Vector3.Up) * Matrix.CreatePerspectiveFieldOfView(fov, aspect, 0.1f, 5000f);
                     float axis = Vector2.Distance(new Vector2(lens.X, lens.Z), Vector2.Zero);
@@ -144,8 +144,8 @@ namespace BS3D.Tests
                             Vector3 ndc = Project(point, viewProjection, out bool ahead);
                             if (!ahead || MathF.Abs(ndc.X) > 1f || MathF.Abs(ndc.Y) > 1f) continue;
                             float distance = Vector2.Distance(new Vector2(lens.X, lens.Z), new Vector2(point.X, point.Z));
-                            Assert.True(distance > axis, $"{where}: a lamp at {point.X:F1}, {point.Z:F1} stands in the frame {distance:F1} from the lens, before the axis at {axis:F1}");
-                            Assert.False(BehindTheGun(lens, point, open.Gun, open.Aim) && distance < axis, $"{where}: a lamp before the gun");
+                            Assert.True(distance > axis, $"{Where()}: a lamp at {point.X:F1}, {point.Z:F1} stands in the frame {distance:F1} from the lens, before the axis at {axis:F1}");
+                            Assert.False(BehindTheGun(lens, point, open.Gun, open.Aim) && distance < axis, $"{Where()}: a lamp before the gun");
                         }
                 }
             }

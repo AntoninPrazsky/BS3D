@@ -443,26 +443,26 @@ namespace BS3D.Tests
                 for (int i = 0; i <= POSES; i++)
                 {
                     shot.Pose(i / (float)POSES, out Vector3 p, out _);
-                    string where = $"layout {layout}, bearing {bearing}, radius {radius}, at {i}/{POSES} ({p.X:F1}, {p.Y:F1}, {p.Z:F1})";
+                    string Where() => $"layout {layout}, bearing {bearing}, radius {radius}, at {i}/{POSES} ({p.X:F1}, {p.Y:F1}, {p.Z:F1})";
 
                     //Over the ground and over the bank round the island as it is built (IslandBerm, off the planting's seed)
                     float ground = MathF.Max(land.Height(p.X, p.Z), IslandBerm.SurfaceY(land.Height, plain.Seed, p.X, p.Z));
-                    Assert.True(p.Y - ground >= CLEARANCE, $"{where}: {p.Y - ground:F2} over the ground");
+                    Assert.True(p.Y - ground >= CLEARANCE, $"{Where()}: {p.Y - ground:F2} over the ground");
 
                     //Never nearer the axis than the pose itself (the island, the gun, the glass and the cluster all stand nearer),
                     //nor ever inside the arena's keep-out but for that arrival
                     float fromAxis = new Vector2(p.X, p.Z).Length();
-                    Assert.True(fromAxis >= MathF.Min(IntroGround.ARENA_KEEP_OUT, radius) - 1f, $"{where}: {fromAxis:F1} from the axis");
-                    Assert.True(fromAxis >= ArenaIsland.RADIUS + 2f, $"{where}: over the island");
+                    Assert.True(fromAxis >= MathF.Min(IntroGround.ARENA_KEEP_OUT, radius) - 1f, $"{Where()}: {fromAxis:F1} from the axis");
+                    Assert.True(fromAxis >= ArenaIsland.RADIUS + 2f, $"{Where()}: over the island");
 
                     //Over the bank's grass and stones, which stand under the game's own lens, never lower than the pose (less the
                     //builder's half unit and the spline's)
-                    if (fromAxis < BANK_DRESSING) Assert.True(p.Y >= pose.Y - 0.6f, $"{where}: {pose.Y - p.Y:F2} under the pose over the bank");
+                    if (fromAxis < BANK_DRESSING) Assert.True(p.Y >= pose.Y - 0.6f, $"{Where()}: {pose.Y - p.Y:F2} under the pose over the bank");
 
                     //Off every campfire's hearth and flame
                     float offFires = OffTheFires(land, p);
                     nearestFire = MathF.Min(nearestFire, offFires);
-                    Assert.True(offFires >= 1f, $"{where}: {offFires:F2} off a campfire");
+                    Assert.True(offFires >= 1f, $"{Where()}: {offFires:F2} off a campfire");
 
                     //And off everything planted but the bank and what stands on it (above), the trees by what they draw and the rest
                     //at its whole figure: by CLEARANCE, or where the pose itself stands nearer a solid (a sphere reaching the game's
@@ -471,12 +471,12 @@ namespace BS3D.Tests
                     {
                         float off = MathF.Min(IntroPaths.DistanceToSegment(p, solid.Root, solid.Crown) - solid.Stem, Vector3.Distance(p, solid.Crown) - solid.Reach);
                         float poseOff = MathF.Min(IntroPaths.DistanceToSegment(pose, solid.Root, solid.Crown) - solid.Stem, Vector3.Distance(pose, solid.Crown) - solid.Reach);
-                        Assert.True(off >= MathF.Min(CLEARANCE, poseOff - 0.6f), $"{where}: {off:F2} off a solid at {solid.Crown} (the pose {poseOff:F2})");
+                        Assert.True(off >= MathF.Min(CLEARANCE, poseOff - 0.6f), $"{Where()}: {off:F2} off a solid at {solid.Crown} (the pose {poseOff:F2})");
                     }
                     foreach (PlantOutline tree in trees)
                     {
                         float off = tree.Off(p, CLEARANCE);
-                        Assert.True(off >= MathF.Min(CLEARANCE, tree.Off(pose) - 0.6f), $"{where}: {off:F2} off a tree at {tree.Root}");
+                        Assert.True(off >= MathF.Min(CLEARANCE, tree.Off(pose) - 0.6f), $"{Where()}: {off:F2} off a tree at {tree.Root}");
                     }
                 }
             }

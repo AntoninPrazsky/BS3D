@@ -388,14 +388,14 @@ namespace BS3D.Tests
                 Opening open = Open(file, aspect);
                 foreach ((string pose, Vector3 lens, Vector3 target, float fov) in open.Poses)
                 {
-                    string where = $"{open.Level} at {aspect:F2}, {pose}";
+                    string Where() => $"{open.Level} at {aspect:F2}, {pose}";
                     Matrix viewProjection = Matrix.CreateLookAt(lens, target, Vector3.Up) * Matrix.CreatePerspectiveFieldOfView(fov, aspect, 0.1f, 5000f);
                     foreach ((string part, Vector3 point) in new[] { ("lantern", lantern), ("tower's middle", middle), ("rock", rock) })
                     {
                         Vector3 ndc = Project(point, viewProjection, out bool ahead);
-                        Assert.True(InFrame(ndc, ahead), $"{where}: the lighthouse's {part} is out of the frame at {ndc.X:F2}, {ndc.Y:F2}");
-                        Assert.False(BehindTheGun(lens, point, open.Gun, open.Aim), $"{where}: the gun stands before the lighthouse's {part}");
-                        Assert.False(BehindABall(lens, point, open.Balls), $"{where}: a ball hangs over the lighthouse's {part}");
+                        Assert.True(InFrame(ndc, ahead), $"{Where()}: the lighthouse's {part} is out of the frame at {ndc.X:F2}, {ndc.Y:F2}");
+                        Assert.False(BehindTheGun(lens, point, open.Gun, open.Aim), $"{Where()}: the gun stands before the lighthouse's {part}");
+                        Assert.False(BehindABall(lens, point, open.Balls), $"{Where()}: a ball hangs over the lighthouse's {part}");
                         widest = MathF.Max(widest, MathF.Abs(ndc.X));
                     }
                 }

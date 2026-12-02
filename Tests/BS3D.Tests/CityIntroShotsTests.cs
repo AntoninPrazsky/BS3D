@@ -234,22 +234,22 @@ namespace BS3D.Tests
                     {
                         facades.Pose(step / (float)POSES, out Vector3 position, out Vector3 target);
                         Vector3 look = Vector3.Normalize(target - position);
-                        string where = $"seed {seed}, neon {neon}, at {step}/{POSES}";
+                        string Where() => $"seed {seed}, neon {neon}, at {step}/{POSES}";
 
                         float clearance = Clearance(city, position);
                         tightest = MathF.Min(tightest, clearance);
-                        Assert.True(clearance >= FACADES_CLEARANCE, $"{where}: the lens stands {clearance:F2} off a box");
+                        Assert.True(clearance >= FACADES_CLEARANCE, $"{Where()}: the lens stands {clearance:F2} off a box");
 
                         float wall = FirstHit(city, position, look, 500f, out Vector3 normal);
                         nearest = MathF.Min(nearest, wall);
                         farthest = MathF.Max(farthest, wall);
                         Assert.True(wall >= FACADES_NEAREST && wall <= FACADES_FARTHEST,
-                            $"{where}: the view's centre meets a wall {wall:F1} from the lens, outside {FACADES_NEAREST}-{FACADES_FARTHEST:F1}");
+                            $"{Where()}: the view's centre meets a wall {wall:F1} from the lens, outside {FACADES_NEAREST}-{FACADES_FARTHEST:F1}");
 
                         float edge = MathHelper.ToDegrees(MathF.Asin(look.Y) - facades.FieldOfView * 0.5f);
                         lowestEdge = MathF.Min(lowestEdge, edge);
                         Assert.True(edge >= FACADES_STREET_MARGIN_DEGREES,
-                            $"{where}: the frame's bottom edge looks {edge:F1} degrees over the horizon, the street in frame");
+                            $"{Where()}: the frame's bottom edge looks {edge:F1} degrees over the horizon, the street in frame");
 
                         Vector3 pane = position + look * wall;
                         Vector3 mirror = look - 2f * Vector3.Dot(look, normal) * normal;

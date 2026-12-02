@@ -351,7 +351,7 @@ namespace BS3D.Tools.MusicBake
                     ? -1
                     : ProceduralMusic.EntryOffset(Enum.Parse<MusicTheme>(name)) / 4.0 / SAMPLE_RATE;
 
-                Report(name, mix, SAMPLE_RATE, clock.Elapsed.TotalMilliseconds, entry);
+                Report(Console.Out, name, mix, SAMPLE_RATE, clock.Elapsed.TotalMilliseconds, entry);
 
                 //#464: a streamed render cannot compute this live, so it plays back a stored figure instead —
                 //here is where that figure gets checked. Menu is baked too, at the table's last slot, for the
@@ -732,59 +732,13 @@ namespace BS3D.Tools.MusicBake
             string highestTrack = null;
             int overshooting = 0;
 
-            foreach (string path in files)
+            //Each recording by itself, several at once and printed in their order (#1251): the decode is the whole cost, and it
+            //is CI's minute twice over. A decoded loop and its layer are about a hundred megabytes, so no more than eight
+            foreach ((string track, string lines, bool holds, double lufs, float codecPeak) in files.AsParallel().AsOrdered()
+                .WithDegreeOfParallelism(Math.Min(8, Environment.ProcessorCount)).Select(path => MeasureShippedTrack(dir, path)))
             {
-                string track = Path.GetFileNameWithoutExtension(path);
-
-                Stopwatch clock = Stopwatch.StartNew();
-                byte[] pcm;
-                float codecPeak;
-
-                try
-                {
-                    //At unity, as the table has always read them, and with the peak the codec made (#919)
-                    using FileStream file = File.OpenRead(path);
-                    pcm = OggTrack.Decode(file, TRACK_RATE, 1f, out codecPeak);
-                }
-                catch (Exception exception)
-                {
-                    Console.WriteLine($"{track,-14} could not be read: {exception.Message}");
-                    read = false;
-                    continue;
-                }
-
-                float[] mix = new float[pcm.Length / 2];
-                for (int i = 0; i < mix.Length; i++) mix[i] = (short)(pcm[i * 2] | (pcm[i * 2 + 1] << 8)) / 32768f;
-
-                clock.Stop();
-
-                double lufs = Report(track, mix, TRACK_RATE, clock.Elapsed.TotalMilliseconds, -1);
-
-                //A shipped track that falls silent too long fails the run (#772)
-                string silent = QuietRefusal(track, mix, TRACK_RATE);
-                if (silent != null)
-                {
-                    Console.WriteLine("                 " + silent);
-                    read = false;
-                }
-
-                //So does one the game's decode headroom cannot hold (#919)
-                string overshoot = OvershootRefusal(track, codecPeak);
-                if (overshoot != null)
-                {
-                    Console.WriteLine("                 " + overshoot);
-                    read = false;
-                }
-
-                //And one that clicks where its loop begins again, by itself or with its drums turned down (#1289)
-                string layerPath = Path.Combine(dir, "Drums", track + ".ogg");
-                string click = ClickRefusal(track, pcm, null);
-                if (click == null && File.Exists(layerPath)) click = ClickRefusal(track, pcm, OggTrack.Decode(layerPath, TRACK_RATE));
-                if (click != null)
-                {
-                    Console.WriteLine("                 " + click);
-                    read = false;
-                }
+                Console.Write(lines);
+                read &= holds;
 
                 if (codecPeak > highestPeak)
                 {
@@ -815,6 +769,51 @@ namespace BS3D.Tools.MusicBake
                     + $"against the +{Db(MusicLevels.MAX_CODEC_PEAK):0.00} the game's {MusicLevels.DECODE_HEADROOM_DB:0.0} dB decode headroom absorbs");
 
             return read ? 0 : 1;
+        }
+
+        /// <summary>One recording of <see cref="MeasureShipped"/>'s table: its lines, and whether it is fit to ship.</summary>
+        private static (string Track, string Lines, bool Holds, double Lufs, float CodecPeak) MeasureShippedTrack(string dir, string path)
+        {
+            string track = Path.GetFileNameWithoutExtension(path);
+            using StringWriter lines = new();
+
+            Stopwatch clock = Stopwatch.StartNew();
+            byte[] pcm;
+            float codecPeak;
+
+            try
+            {
+                //At unity, as the table has always read them, and with the peak the codec made (#919)
+                using FileStream file = File.OpenRead(path);
+                pcm = OggTrack.Decode(file, TRACK_RATE, 1f, out codecPeak);
+            }
+            catch (Exception exception)
+            {
+                return (track, $"{track,-14} could not be read: {exception.Message}{Environment.NewLine}", false, double.NegativeInfinity, 0f);
+            }
+
+            float[] mix = new float[pcm.Length / 2];
+            for (int i = 0; i < mix.Length; i++) mix[i] = (short)(pcm[i * 2] | (pcm[i * 2 + 1] << 8)) / 32768f;
+
+            clock.Stop();
+
+            double lufs = Report(lines, track, mix, TRACK_RATE, clock.Elapsed.TotalMilliseconds, -1);
+
+            //A shipped track that falls silent too long fails the run (#772), one the game's decode headroom cannot hold
+            //(#919), and one that clicks where its loop begins again, by itself or with its drums turned down (#1289)
+            string layer = Path.Combine(dir, "Drums", track + ".ogg");
+            string click = ClickRefusal(track, pcm, null);
+            if (click == null && File.Exists(layer)) click = ClickRefusal(track, pcm, OggTrack.Decode(layer, TRACK_RATE));
+
+            bool holds = true;
+            foreach (string refusal in new[] { QuietRefusal(track, mix, TRACK_RATE), OvershootRefusal(track, codecPeak), click })
+            {
+                if (refusal == null) continue;
+                lines.WriteLine("                 " + refusal);
+                holds = false;
+            }
+
+            return (track, lines.ToString(), holds, lufs, codecPeak);
         }
 
         /// <summary>
@@ -892,7 +891,7 @@ namespace BS3D.Tools.MusicBake
 
                 clock.Stop();
 
-                Report(track, mix, rate, clock.Elapsed.TotalMilliseconds, -1);
+                Report(Console.Out, track, mix, rate, clock.Elapsed.TotalMilliseconds, -1);
                 Console.WriteLine($"                 from {master}.wav at {rate} Hz: gain {gainDb:+0.0;-0.0} dB"
                     + (trimDb != 0 ? $" (the sidecar's trim {trimDb:+0.0;-0.0} dB included)" : "") + ", "
                     + $"{100.0 * shaped / mix.Length:0.000} % of samples shaped above -1 dBFS");
@@ -1329,7 +1328,7 @@ namespace BS3D.Tools.MusicBake
         }
 
         /// <summary>One line of numbers per rendering, with the envelope under it. Returns the integrated loudness.</summary>
-        private static double Report(string name, float[] mix, int rate, double bakeMs, double entrySeconds)
+        private static double Report(TextWriter to, string name, float[] mix, int rate, double bakeMs, double entrySeconds)
         {
             int frames = mix.Length / 2;
             double seconds = frames / (double)rate;
@@ -1364,12 +1363,12 @@ namespace BS3D.Tools.MusicBake
             double lufs = Lufs(mix, frames, rate);
             string lufsText = double.IsNegativeInfinity(lufs) ? "-" : lufs.ToString("0.0");
 
-            Console.WriteLine($"{name,-14} {seconds,6:0.0} {bakeMs,5:0} {(entrySeconds < 0 ? "-" : entrySeconds.ToString("0.0")),6} {Db(peak),6:0.0} {Db(rms),6:0.0} {lufsText,6} "
+            to.WriteLine($"{name,-14} {seconds,6:0.0} {bakeMs,5:0} {(entrySeconds < 0 ? "-" : entrySeconds.ToString("0.0")),6} {Db(peak),6:0.0} {Db(rms),6:0.0} {lufsText,6} "
                 + $"{Db(rmsL) - Db(rmsR),5:+0.0;-0.0;0.0} {Db(monoRms) - Db(rms),5:+0.0;-0.0;0.0} | "
                 + $"{bands[0],4:0.0} {bands[1],7:0.0} {bands[2],7:0.0} {bands[3],7:0.0} {bands[4],7:0.0} {bands[5],6:0.0} | "
                 + $"{Db(head),5:0.0} {Db(tail),6:0.0}");
 
-            Envelope(mix, frames, rate);
+            Envelope(to, mix, frames, rate);
 
             return lufs;
         }
@@ -1379,7 +1378,7 @@ namespace BS3D.Tools.MusicBake
         /// own loudest two seconds. A section 20 dB down is a hole, and a piece whose first ten readings are
         /// all far down does not start for twenty seconds — which is what #201 reported by ear.
         /// </summary>
-        private static void Envelope(float[] mix, int frames, int rate)
+        private static void Envelope(TextWriter to, float[] mix, int frames, int rate)
         {
             int bucket = 2 * rate;
             int buckets = Math.Max(1, frames / bucket);
@@ -1393,16 +1392,16 @@ namespace BS3D.Tools.MusicBake
                 loudest = Math.Max(loudest, db[b]);
             }
 
-            Console.Write("               envelope, 2 s a reading, dB under the loudest:");
+            to.Write("               envelope, 2 s a reading, dB under the loudest:");
 
             for (int b = 0; b < buckets; b++)
             {
-                if (b % 20 == 0) Console.Write("\n                 ");
+                if (b % 20 == 0) to.Write("\n                 ");
 
-                Console.Write($"{db[b] - loudest,4:0}");
+                to.Write($"{db[b] - loudest,4:0}");
             }
 
-            Console.WriteLine();
+            to.WriteLine();
         }
 
         private static double WindowRms(float[] mix, int frames, int from, int count)

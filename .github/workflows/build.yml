@@ -83,6 +83,8 @@ jobs:
       # (BallsMap, the Testbed), so a Release-only break was otherwise found only at tag time. Game.sln alone,
       # because it is the one that ships (and carries the libraries and the tools); the Testbed and the
       # MapEditor are never released and a second shader compile of each would buy nothing.
+      # Everything below RUNS in this configuration (#1251): the same code and the same answers as Debug's (the generator
+      # writes the same levels to the byte) in a half to a third of the time. Debug's own asserts are run by the ARM64 job's tests.
       - name: Build Game.sln (Release)
         run: dotnet build Game.sln -c Release
 
@@ -102,7 +104,7 @@ jobs:
       - name: Regenerate levels and check they match what is committed
         run: |
           Set-Content -Path Game/Levels/Levels.json -Value '{}' -NoNewline
-          dotnet run --project Tools/LevelGen/LevelGen.csproj
+          dotnet run --project Tools/LevelGen/LevelGen.csproj -c Release --no-build
           if ($LASTEXITCODE -ne 0) { throw "LevelGen failed (exit $LASTEXITCODE)" }
           git diff --exit-code Game/Levels
           if ($LASTEXITCODE -ne 0) { throw "The regenerated levels differ from what is committed" }
@@ -110,13 +112,13 @@ jobs:
           if ($stray) { $stray; throw "The generator wrote level file(s) that were never committed" }
 
       - name: Run ScoreSim
-        run: dotnet run --project Tools/ScoreSim/ScoreSim.csproj
+        run: dotnet run --project Tools/ScoreSim/ScoreSim.csproj -c Release --no-build
 
       # The music's gate (#919, #772): MusicBake --shipped decodes every committed recording through the game's own
       # OggTrack (NVorbis, in process - no ffmpeg, no masters, no model) and exits 1 on one whose post-codec peak is over
       # MusicLevels.MAX_CODEC_PEAK, which the game's decode headroom could not absorb, or that falls silent for longer
       # than QUIET_LIMIT_SECONDS. A re-baked recording that clips used to be found by ear. --no-build: the Release build of
-      # Game.sln above built the tool; about a minute for the 140 recordings.
+      # Game.sln above built the tool; it decodes as many recordings at once as there are cores.
       - name: Check the shipped music (MusicBake --shipped)
         run: |
           dotnet run --project Tools/MusicBake/MusicBake.csproj -c Release --no-build -- --shipped
@@ -128,7 +130,7 @@ jobs:
       # --no-build: Game.sln above built the tool; a few seconds.
       - name: Check every procedural mesh is shut (WindingCheck --openness)
         run: |
-          dotnet run --project Tools/WindingCheck/WindingCheck.csproj --no-build -- --openness
+          dotnet run --project Tools/WindingCheck/WindingCheck.csproj -c Release --no-build -- --openness
           if ($LASTEXITCODE -ne 0) { throw "WindingCheck --openness refused a mesh (exit $LASTEXITCODE)" }
 
       # The logic tests (#586): the invariants the libraries state "by construction" - the neighbour rule, one
@@ -136,15 +138,15 @@ jobs:
       # write, the scoring mechanics and the top-level ceiling anchor of #561. Game.sln above built the project;
       # --no-build keeps a failure here the tests' own. See "The logic tests" in docs/formats-and-tools.md.
       - name: Run the logic tests
-        run: dotnet test Tests/BS3D.Tests/BS3D.Tests.csproj --no-build
+        run: dotnet test Tests/BS3D.Tests/BS3D.Tests.csproj -c Release --no-build
 
       # BestPractices.md section 10: a check's answer is evidence only once its failing branch has been seen
       # to fire. These were demonstrations run by hand (#588); here they fire on every push, a few
-      # seconds each (the music's about a minute). --no-build: Game.sln above built both tools, so a nonzero exit is the tool's own.
+      # seconds each. --no-build: Game.sln above built both tools, so a nonzero exit is the tool's own.
       # ScoreSim with every ceiling scaled to a quarter must refuse (exit 1, and say OVER CEILING).
       - name: Self-check - the ScoreSim ceiling gate fires
         run: |
-          $out = dotnet run --project Tools/ScoreSim/ScoreSim.csproj --no-build -- --ceiling-scale 0.25 | Out-String
+          $out = dotnet run --project Tools/ScoreSim/ScoreSim.csproj -c Release --no-build -- --ceiling-scale 0.25 | Out-String
           $code = $LASTEXITCODE
           $out
           if ($code -ne 1 -or $out -notmatch 'OVER CEILING') { throw "ScoreSim --ceiling-scale 0.25 exited $code; the ceiling gate did not fire" }
@@ -153,7 +155,7 @@ jobs:
       # The music's gate with its three limits scaled to a quarter (a peak of -10.5 dBFS, 1.5 s of silence, a wrap 1.25x as
       # sharp as the wave around it) must refuse real recordings for each reason: the shipped set always has recordings over
       # -10.5 dBFS, deliberate breaks longer than 1.5 s (mirage-electronica opens on 5.75 s), and wraps the codec left a
-      # little sharper than their surroundings (nebula-piano 4.1x). A minute or two, the same decode as the gate above.
+      # little sharper than their surroundings (nebula-piano 4.1x). The same decode as the gate above.
       - name: Self-check - the music gate fires on every limit
         run: |
           $out = dotnet run --project Tools/MusicBake/MusicBake.csproj -c Release --no-build -- --shipped --gate-scale 0.25 | Out-String
@@ -171,14 +173,14 @@ jobs:
       # missing GPU does not matter.
       - name: Self-check - WindingCheck catches a flipped mesh and an open one
         run: |
-          dotnet run --project Tools/WindingCheck/WindingCheck.csproj --no-build -- --selftest
+          dotnet run --project Tools/WindingCheck/WindingCheck.csproj -c Release --no-build -- --selftest
           if ($LASTEXITCODE -ne 0) { throw "WindingCheck --selftest failed (exit $LASTEXITCODE)" }
 
       # The openness gate on the real meshes with a box with a face left out planted among them (#974, BestPractices section
       # 10): it must exit 1 and name the planted mesh OPEN, or the gate above passes only because it cannot fail.
       - name: Self-check - the openness gate refuses a planted open mesh
         run: |
-          $out = dotnet run --project Tools/WindingCheck/WindingCheck.csproj --no-build -- --openness --plant-open | Out-String
+          $out = dotnet run --project Tools/WindingCheck/WindingCheck.csproj -c Release --no-build -- --openness --plant-open | Out-String
           $code = $LASTEXITCODE
           if ($code -ne 1 -or $out -cnotmatch 'PLANTED open box.*OPEN') {
             $out
@@ -201,10 +203,10 @@ jobs:
 
       # The lattice probe's own test (#674): synthetic star fields of known answer - a Poisson field it must not flag, a
       # jittered lattice it must, a designed facade it must call a lattice and not an edge, a quantised gradient and a
-      # horizon it must refuse. Exit 3 unless every asserted case holds. About half a minute in Debug.
+      # horizon it must refuse. Exit 3 unless every asserted case holds.
       - name: Self-check - the lattice probe finds a lattice and refuses an edge
         run: |
-          dotnet run --project Tools/LatticeProbe/LatticeProbe.csproj --no-build -- --selftest
+          dotnet run --project Tools/LatticeProbe/LatticeProbe.csproj -c Release --no-build -- --selftest
           if ($LASTEXITCODE -ne 0) { throw "LatticeProbe --selftest failed (exit $LASTEXITCODE)" }
 
   # GamePi (#786, #787): the Game's own sources built for Linux ARM64 on MonoGame DesktopGL, on the platform it runs
@@ -243,7 +245,8 @@ jobs:
         run: dotnet build GamePi.sln -c Release
 
       # The logic tests once more, on ARM64: what they check is the same code, but Bepu's wide types are four lanes
-      # here (NEON) and eight on the Windows runner (AVX2)
+      # here (NEON) and eight on the Windows runner (AVX2). In Debug, where the Windows job runs Release (#1251): the two
+      # between them run both configurations, the libraries' and Bepu's contact events' Debug.Assert with them
       - name: Run the logic tests (linux-arm64)
         run: dotnet test Tests/BS3D.Tests/BS3D.Tests.csproj
 

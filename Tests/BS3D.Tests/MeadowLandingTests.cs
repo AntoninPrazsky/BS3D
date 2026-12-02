@@ -295,29 +295,29 @@ namespace BS3D.Tests
                 for (int i = 0; i <= POSES; i++)
                 {
                     shot.Pose(i / (float)POSES, out Vector3 p, out _);
-                    string where = $"layout {layout}, bearing {bearing}, radius {radius}, at {i}/{POSES} ({p.X:F1}, {p.Y:F1}, {p.Z:F1})";
+                    string Where() => $"layout {layout}, bearing {bearing}, radius {radius}, at {i}/{POSES} ({p.X:F1}, {p.Y:F1}, {p.Z:F1})";
 
                     //Over the ground, and never nearer the axis than the pose itself (the island, the gun, the glass and the
                     //cluster all stand nearer), nor ever inside the arena's keep-out but for that arrival
                     float overGround = p.Y - TerrainMirror.Meadow(p.X, p.Z, config);
-                    Assert.True(overGround >= CLEARANCE, $"{where}: {overGround:F2} over the ground");
+                    Assert.True(overGround >= CLEARANCE, $"{Where()}: {overGround:F2} over the ground");
                     float fromAxis = new Vector2(p.X, p.Z).Length();
-                    Assert.True(fromAxis >= MathF.Min(IntroGround.ARENA_KEEP_OUT, radius) - 1f, $"{where}: {fromAxis:F1} from the axis");
-                    Assert.True(fromAxis >= ArenaIsland.RADIUS + 2f, $"{where}: over the island");
+                    Assert.True(fromAxis >= MathF.Min(IntroGround.ARENA_KEEP_OUT, radius) - 1f, $"{Where()}: {fromAxis:F1} from the axis");
+                    Assert.True(fromAxis >= ArenaIsland.RADIUS + 2f, $"{Where()}: over the island");
 
                     //Every tree by its stem and the roots round its foot, which run out to about twice its flare's radius (the
                     //builder keeps 2.5 past them at its points); by its crown too wherever the lens is not low over the field
                     float overField = p.Y - TerrainMirror.MeadowGround(p.X, p.Z, config);
                     foreach (PlantFigure tree in planting.Figures.Trees)
                     {
-                        Assert.True(IntroPaths.DistanceToSegment(p, tree.Root, tree.Crown) - tree.Stem * 2.1f >= 2f, $"{where}: against a trunk at {tree.Root}");
+                        Assert.True(IntroPaths.DistanceToSegment(p, tree.Root, tree.Crown) - tree.Stem * 2.1f >= 2f, $"{Where()}: against a trunk at {tree.Root}");
                         if (overField > 3.5f)
-                            Assert.True(Vector3.Distance(p, tree.Crown) - tree.Reach >= CLEARANCE, $"{where}: in a crown at {tree.Crown}");
+                            Assert.True(Vector3.Distance(p, tree.Crown) - tree.Reach >= CLEARANCE, $"{Where()}: in a crown at {tree.Crown}");
                     }
 
                     foreach (PlantFigure solid in planting.Figures.Solids)
                         Assert.True(IntroPaths.DistanceToSegment(p, solid.Root, solid.Crown) - solid.Stem >= CLEARANCE
-                            && Vector3.Distance(p, solid.Crown) - solid.Reach >= CLEARANCE, $"{where}: against a solid at {solid.Crown}");
+                            && Vector3.Distance(p, solid.Crown) - solid.Reach >= CLEARANCE, $"{Where()}: against a solid at {solid.Crown}");
 
                     //Over the reeds round the pond (up to 4 tall, 0.9 inside its shore to 1.5 outside, in clumps, each reed up to
                     //0.04 radians off its clump's bearing and 0.54 across), or between two clumps, save on the brook's bank
@@ -328,7 +328,7 @@ namespace BS3D.Tests
                         float a = MathF.Atan2(p.Z - pondZ, p.X - pondX);
                         for (int k = -2; k <= 2; k++)
                             Assert.True(MeadowPath.PondReedClump(a + k * 0.05f) <= MeadowPath.POND_REEDS_FROM,
-                                $"{where}: {overField:F2} over the field in a clump of the pond's reeds");
+                                $"{Where()}: {overField:F2} over the field in a clump of the pond's reeds");
                     }
                 }
             }

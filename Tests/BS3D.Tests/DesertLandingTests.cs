@@ -181,17 +181,17 @@ namespace BS3D.Tests
                     float t = i / (float)POSES;
                     shot.Pose(t, out Vector3 p, out _);
                     float r = new Vector2(p.X, p.Z).Length();
-                    string where = $"roll {roll}, bearing {bearing}, radius {radius}, at {i}/{POSES} ({p.X:F1}, {p.Y:F1}, {p.Z:F1}), {r:F1} out";
+                    string Where() => $"roll {roll}, bearing {bearing}, radius {radius}, at {i}/{POSES} ({p.X:F1}, {p.Y:F1}, {p.Z:F1}), {r:F1} out";
 
-                    Assert.True(p.Y - TerrainMirror.Desert(p.X, p.Z, Desert) >= SAND_CLEARANCE, $"{where}: {p.Y - TerrainMirror.Desert(p.X, p.Z, Desert):F2} over the sand");
-                    Assert.True(r >= radius - 1f, $"{where}: nearer the axis than the pose");
-                    Assert.True(r >= ArenaIsland.RADIUS + 2f, $"{where}: over the island");
+                    Assert.True(p.Y - TerrainMirror.Desert(p.X, p.Z, Desert) >= SAND_CLEARANCE, $"{Where()}: {p.Y - TerrainMirror.Desert(p.X, p.Z, Desert):F2} over the sand");
+                    Assert.True(r >= radius - 1f, $"{Where()}: nearer the axis than the pose");
+                    Assert.True(r >= ArenaIsland.RADIUS + 2f, $"{Where()}: over the island");
 
                     //Off the scorpion wherever it is at that moment of the wall clock (the shot's points are on its eased one)
                     float seconds = t * shot.Seconds;
                     Vector3 foot = SceneRenderer.DesertFeatureAt(walk.Start, walk.Yaw, seconds - DesertLanding.ONSET, Desert);
                     float off = IntroPaths.DistanceToSegment(p, foot, foot + Vector3.Up * DesertLanding.CRITTER_HEIGHT);
-                    Assert.True(off >= DesertLanding.CRITTER_AIR, $"{where}: {off:F2} off the scorpion");
+                    Assert.True(off >= DesertLanding.CRITTER_AIR, $"{Where()}: {off:F2} off the scorpion");
                 }
             }
 
