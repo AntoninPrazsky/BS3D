@@ -274,7 +274,7 @@ namespace Prazsky.Core.Render
         //It lies FLAT on the surface it rings rather than standing proud of it — the top band on the stone
         //dish, the bottom one on the glass cone — see FunnelRimsMesh on why a raised bead was the wrong
         //shape at the one junction every released ball rolls across (#94). The top band also WRAPS the lip,
-        //turning the crease and running a little way down the glass, so no stone can show between the gold
+        //turning the crease and running a little way down over the glass, so no stone can show between the gold
         //and the glass — see FunnelRimsMesh on why burying that edge instead drew the strip it was hiding (#237).
         public static readonly Vector3 FUNNEL_RIM_COLOR = new(0.62f, 0.44f, 0.13f);   //warm gold diffuse (sRGB), Potato only
         public static readonly Vector3 FUNNEL_RIM_SPECULAR = new(1f, 0.83f, 0.48f);   //gold reflectance (sRGB)
@@ -1474,11 +1474,10 @@ namespace Prazsky.Core.Render
             bool underPit = UnderPit(scene);
 
             //On the Potato path, in those scenes, the glass goes down FIRST (#804). The band's collar fades out over its
-            //last pixel above the sheath; drawn before the glass, those half-covered pixels stood in the depth buffer
+            //last pixel above the glass; drawn before the glass, those half-covered pixels stood in the depth buffer
             //and the glass failed the test on them, so the sheath showed through them unglazed - a row of dark specks
-            //along the seam (seen). Drawn after, the fade blends over the glazed sheath. Nothing else moves: the lip
-            //stands above the glass and still covers it, and under the sheath the collar's run beneath the glass is a
-            //hundredth of a unit before the sheath cuts it. The desktop keeps the order below: it multisamples the cut,
+            //along the seam (seen). Drawn after, the fade blends over the glazed sheath. Nothing else moves: the lip and
+            //the collar stand above the glass and cover it (#1295). The desktop keeps the order below: it multisamples the cut,
             //and its glare is tuned on the gold going down first.
             bool glassFirst = underPit && _funnelRimsRenderer.Potato;
             if (glassFirst && (Members & ArenaMembers.Glass) != 0) _funnelRenderer.Draw(camera, _drainWorld, sceneParams);
