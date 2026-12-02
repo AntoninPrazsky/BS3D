@@ -41,6 +41,24 @@ namespace Prazsky.Core.Render
         //Angular tessellation of the plates, in the spoked wheel's spirit — enough for a round silhouette on
         //a prop that fills a quarter of the frame's height from the play camera.
         private const int PLATE_SEGMENTS = 24;
+
+        /// <summary>
+        /// How much of their sky the plates' inner faces and the hub between them have hidden by the wheel itself (#1288), in
+        /// the texture coordinate's X (<see cref="InstancedModelRenderer.Enclosed"/>). One figure for all of it, because a ray
+        /// cast finds one: two plates 0.66 apart with sixteen rollers over the opening leave 1 to 10 % of it, the most at the
+        /// very rim, where the gap between two rollers' ends is. Without it the light reached the plates' inner faces as if the
+        /// rollers were not there, and in a bright scene pale discs shone out between them (the owner).
+        /// </summary>
+        public const float ENCLOSURE_INSIDE = 0.96f;
+
+        /// <summary>And of the plates' rim walls, which the rollers stand past by their own radius.</summary>
+        public const float ENCLOSURE_RIM = 0.15f;
+
+        /// <summary>
+        /// The way a roller's surroundings lie, off straight in at the axle towards the other row (radians): the wheel's inside
+        /// hides it from one side, the other row from the next, and the plate beside it, which it stands past, hides least.
+        /// </summary>
+        private const float ROLLER_SURROUNDINGS_TILT = 0.21f;
         private const int HUB_SEGMENTS = 12;
 
         //The hub face (#485, reshaped by #1212): three raised rings and the nuts on them, so the plate reads as a dished
@@ -131,11 +149,11 @@ namespace Prazsky.Core.Render
             //The two side plates the roller axles run between: an annulus each, hub to the roller circle.
             //Solid rather than spoked on purpose — an omni wheel's plates ARE solid, and the rollers are what
             //the eye is meant to read on this wheel.
-            AddPlate(builder, plateInnerX, plateOuterX, hubRadius, plateRadius);
-            AddPlate(builder, -plateOuterX, -plateInnerX, hubRadius, plateRadius);
+            AddPlate(builder, plateInnerX, plateOuterX, hubRadius, plateRadius, insideLeft: true);
+            AddPlate(builder, -plateOuterX, -plateInnerX, hubRadius, plateRadius, insideLeft: false);
 
             //The hub between them, its ends showing on both sides
-            builder.AddTubeX(Vector3.Zero, plateOuterX, hubRadius, HUB_SEGMENTS);
+            builder.AddTubeX(Vector3.Zero, plateOuterX, hubRadius, HUB_SEGMENTS, new Vector2(ENCLOSURE_INSIDE, 0f));
 
             //The hub face, on each plate's OUTWARD face — the one a camera outside the wheel actually sees. Laid on
             //top of the flat face above rather than carved out of it: see AddHubFace's own remarks.
@@ -146,9 +164,13 @@ namespace Prazsky.Core.Render
         }
 
         //One annular plate spanning x in [x0, x1]: the outer rim wall, the inner bore wall and the two annular
-        //faces. Each face takes its own normal, so the plate reads as a machined disc rather than a soft one.
-        private static void AddPlate(MeshBuilder builder, float x0, float x1, float innerRadius, float outerRadius)
+        //faces. Each face takes its own normal, so the plate reads as a machined disc rather than a soft one. insideLeft:
+        //whether it is the face at x0 that looks into the wheel.
+        private static void AddPlate(MeshBuilder builder, float x0, float x1, float innerRadius, float outerRadius, bool insideLeft)
         {
+            Vector2 shut = new(ENCLOSURE_INSIDE, 0f), rim = new(ENCLOSURE_RIM, 0f);
+            Vector2 leftFace = insideLeft ? shut : Vector2.Zero, rightFace = insideLeft ? Vector2.Zero : shut;
+
             for (int i = 0; i < PLATE_SEGMENTS; i++)
             {
                 float a0 = i / (float)PLATE_SEGMENTS * MathHelper.TwoPi;
@@ -164,16 +186,16 @@ namespace Prazsky.Core.Render
                 Vector3 left = new(x0, 0f, 0f), right = new(x1, 0f, 0f);
 
                 //Outer wall, facing out of the wheel's circle
-                builder.AddQuad(o0 + left, o1 + left, o1 + right, o0 + right, d0, d1, d1, d0, mid);
+                builder.AddQuad(o0 + left, o1 + left, o1 + right, o0 + right, d0, d1, d1, d0, rim, rim, rim, rim, mid);
 
                 //Inner bore, facing in
-                builder.AddQuad(i0 + left, i1 + left, i1 + right, i0 + right, -d0, -d1, -d1, -d0, -mid);
+                builder.AddQuad(i0 + left, i1 + left, i1 + right, i0 + right, -d0, -d1, -d1, -d0, shut, shut, shut, shut, -mid);
 
                 //The two annular faces, each along its own side of the axle
                 builder.AddQuad(i0 + left, i1 + left, o1 + left, o0 + left,
-                    Vector3.Left, Vector3.Left, Vector3.Left, Vector3.Left, Vector3.Left);
+                    Vector3.Left, Vector3.Left, Vector3.Left, Vector3.Left, leftFace, leftFace, leftFace, leftFace, Vector3.Left);
                 builder.AddQuad(i0 + right, i1 + right, o1 + right, o0 + right,
-                    Vector3.Right, Vector3.Right, Vector3.Right, Vector3.Right, Vector3.Right);
+                    Vector3.Right, Vector3.Right, Vector3.Right, Vector3.Right, rightFace, rightFace, rightFace, rightFace, Vector3.Right);
             }
         }
 
@@ -385,6 +407,23 @@ namespace Prazsky.Core.Render
             }
 
             return seats;
+        }
+
+        /// <summary>
+        /// The unit direction each roller's surroundings lie in (#1288), in the wheel's own frame and in
+        /// <see cref="RollerSeats"/>' order: in at the axle, leaning towards the other row. What a roller is drawn with as its
+        /// occluder direction, turned by the wheel's pose and <b>not</b> by the roller's own spin.
+        /// </summary>
+        public static Vector3[] RollerSurroundings(Matrix[] seats)
+        {
+            Vector3[] surroundings = new Vector3[seats.Length];
+
+            //A seat's second row is the way straight out from the axle, and its X says which row it is in
+            for (int i = 0; i < seats.Length; i++)
+                surroundings[i] = -seats[i].Up * MathF.Cos(ROLLER_SURROUNDINGS_TILT)
+                    - Vector3.UnitX * MathF.Sign(seats[i].M41) * MathF.Sin(ROLLER_SURROUNDINGS_TILT);
+
+            return surroundings;
         }
 
         public void Dispose()

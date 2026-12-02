@@ -746,7 +746,7 @@ namespace BS3D.Screens
         /// <b>And not until the tour is over</b> (#1283). #690 waited for the hand-over, and the pose it is built in is a
         /// ball's diameter under the glass: the owner saw the map float there, touching nothing, for the whole flight round
         /// the island and jump to the glass as play began. It is let go as the tour comes to its last leg
-        /// (<see cref="ChapterIntro.RELEASE_LEAD_SECONDS"/>), so the spring is seen from the flight and the gun is handed
+        /// (<see cref="Effects.ChapterIntro.RELEASE_LEAD_SECONDS"/>), so the spring is seen from the flight and the gun is handed
         /// over with the map hanging where it belongs. A skip lets it go at once.
         /// </para>
         /// </summary>

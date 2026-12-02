@@ -431,6 +431,8 @@ namespace Prazsky.Core.Render
         //The metal worn by use (#1199): its technique and the five uniforms only it reads. Looked up null-safe: GL drops a
         //uniform no program reads, and the MapEditor's and the Testbed's older shader builds need not carry them
         private EffectTechnique _wornMetalTechnique;
+        private EffectTechnique _wornMetalEnclosedTechnique;
+        private EffectTechnique _enclosedTechnique;
         private EffectParameter _wearAmountParam, _wearGrainParam, _wearProfileParam, _wearCornersParam, _wearBandsParam;
 
         /// <summary>
@@ -778,6 +780,17 @@ namespace Prazsky.Core.Render
         /// a city, ball, triplanar or glass technique ignores it, and so does the Potato path.
         /// </summary>
         public MetalWear Wear { get; set; }
+
+        /// <summary>
+        /// Draws the plain material, and the one with <see cref="Wear"/>, with the <b>ambient occlusion the part casts on
+        /// itself</b> (#1288): the <c>InstancedModelEnclosed</c> and <c>InstancedWornMetalEnclosed</c> techniques. The mesh says
+        /// in its texture coordinate's X how much of a vertex's sky the part itself hides, and <see cref="ModelInstance"/>'s
+        /// occluder direction, of unit length here, says which way an instance's surroundings lie. The gun's wheels set it
+        /// (<see cref="OmniWheelMesh"/>). ⚠ Only for a mesh built for it: any other's texture coordinate is a place on a
+        /// texture, and read as a shade it darkens the part all over. A part that selects any other technique ignores it, and
+        /// the Potato path knows only its own reading of the direction.
+        /// </summary>
+        public bool Enclosed { get; set; }
 
         /// <summary>
         /// Draws through <c>PotatoBand</c> on the Potato path (#804): <c>PotatoLit</c> for a mesh whose vertices carry
@@ -1608,6 +1621,8 @@ namespace Prazsky.Core.Render
             _crystalTechnique = _effect.Techniques["InstancedCrystal"];
             _drainGlassTechnique = _effect.Techniques["InstancedDrainGlass"];
             _wornMetalTechnique = _effect.Techniques["InstancedWornMetal"];
+            _wornMetalEnclosedTechnique = _effect.Techniques["InstancedWornMetalEnclosed"];
+            _enclosedTechnique = _effect.Techniques["InstancedModelEnclosed"];
             _wearAmountParam = _effect.Parameters["WearAmount"];
             _wearGrainParam = _effect.Parameters["WearGrain"];
             _wearProfileParam = _effect.Parameters["WearProfile"];
@@ -2293,7 +2308,7 @@ namespace Prazsky.Core.Render
                 //The metal worn by use (#1199), on the tiers that ask for it
                 MetalWear wear = Wear;
 
-                _effect.CurrentTechnique = _wornMetalTechnique;
+                _effect.CurrentTechnique = Enclosed ? _wornMetalEnclosedTechnique : _wornMetalTechnique;
                 _wearAmountParam?.SetValue(wear.Amount);
                 _wearGrainParam?.SetValue(wear.Grain);
                 _wearProfileParam?.SetValue(wear.Profile);
@@ -2303,7 +2318,7 @@ namespace Prazsky.Core.Render
             else
             {
                 _effect.CurrentTechnique = Crystal ? _crystalTechnique : DrainGlass ? _drainGlassTechnique
-                    : PolishedMetal ? _polishedMetalTechnique : _mainTechnique;
+                    : PolishedMetal ? _polishedMetalTechnique : Enclosed ? _enclosedTechnique : _mainTechnique;
             }
         }
 

@@ -20,6 +20,18 @@ Pravidla:
 
 ---
 
+## 2026-12-02 — #1288 stín uvnitř kol děla — desktop RDT-PC, Claude Code
+
+Majitel: ve světlých scénách je mezerami mezi válečky kol vidět na světlé disky, jako by světlo dopadalo až dovnitř.
+
+Hotovo na všech úrovních kvality kromě Potato: vnitřek kola (plechy, náboj) nese v modelu jedno číslo zakrytí, válečky dostávají směr, kde mají okolí (`InstancedModelRenderer.Enclosed`, `EnclosedVS`). Čísla jsou z výpočtu paprsků a `WheelEnclosureTests` ho opakuje. Cena neměřitelná (7,46 ms před i po).
+
+⚠ Zastínění dílu, který se v sedle otáčí, nejde zapéct do jeho vrcholů: co ho kryje, se neotáčí s ním.
+
+⚠ Debug build Game startuje o 3–4 s déle než Release; při měření startu porovnávej stejné konfigurace.
+
+Otevřené: verdikt okem; v protisvětle (hory, poušť) válečky splývají s mezerou; Potato má disky dál světlé.
+
 ## 2026-12-02 — #1283 shluk se uvolní už v průletu — desktop RDT-PC, Claude Code
 
 Majitel: mapa při úvodním průletu visí pod stropem a nedotýká se ho, ke sklu se „přisaje“ teprve se startem hry.
