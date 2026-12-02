@@ -36,7 +36,7 @@ namespace BS3D.Screens
         /// key elsewhere.
         /// </summary>
         internal static string Intro(int tours, string quality, bool phone) => FormattableString.Invariant(
-            $"Flies through {tours} of the most demanding scenes at your quality ({quality}), with the frame rate unlocked, then plays the biggest level: the city’s opening flight to the cannon, and the cannon firing by itself. Then a storm of balls grows until your {Machine(phone)} can no longer draw it at 60 FPS. It measures every frame, then times the physics. About two and a half minutes. {(phone ? "A tap stops it." : "The skip key stops it.")}");
+            $"Flies through {tours} of the most demanding scenes at your quality ({quality}), with the frame rate unlocked, then plays the biggest level: the city’s opening flight to the cannon, and the cannon firing by itself. Then a storm of balls grows until your {Machine(phone)} slows down. It measures every frame, then times the physics. About two and a half minutes. {(phone ? "A tap stops it." : "The skip key stops it.")}");
 
         /// <summary>
         /// Whether a finger stops a run this frame (#1183): one landing, on a phone, where the page and the skip hint say a

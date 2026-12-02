@@ -7,10 +7,11 @@ using Xunit;
 namespace BS3D.Tests
 {
     /// <summary>
-    /// The benchmark's swarm (#988): the ramp grows the storm while a step's median frame holds 60 FPS and stops at a count
-    /// that breaks it twice running, the step's first moments left out; the storm's places are the same for an index whatever
-    /// the count. A machine that cannot hold the first count is followed down by halves and grows back up under the count
-    /// that broke, so the Pi gets a figure.
+    /// The benchmark's swarm (#988): the scene alone is measured first, and the ramp grows the storm while a step's median
+    /// frame stays within a fixed slice over it (#1133), so what the scene costs a machine has no part in its figure. It stops
+    /// at a count that breaks that twice running, the step's first moments left out; the storm's places are the same for an
+    /// index whatever the count. A machine that cannot hold the first count is followed down by halves and grows back up under
+    /// the count that broke, so the Pi gets a figure.
     /// </summary>
     public class BenchmarkSwarmTests
     {
@@ -28,10 +29,72 @@ namespace BS3D.Tests
             return ended;
         }
 
+        //A swarm whose scene alone has been measured, at this frame: 60 FPS is then the budget of a scene of 8.33 ms, which is
+        //what most of the figures below are written against
+        private const float SCENE = 1000f / 60f - BenchmarkSwarm.SLICE_MILLISECONDS;
+
+        private static BenchmarkSwarm Begun(float sceneMilliseconds = SCENE)
+        {
+            var swarm = new BenchmarkSwarm();
+            Assert.True(RunStep(swarm, sceneMilliseconds));
+            return swarm;
+        }
+
+        [Fact]
+        public void TheFirstStepMeasuresTheSceneAloneAndSetsTheBudget()
+        {
+            var swarm = new BenchmarkSwarm();
+            Assert.Equal(0, swarm.Balls);
+            Assert.Equal(0f, swarm.Budget);
+
+            //However slow the scene is, it is no count that broke
+            Assert.True(RunStep(swarm, 28f));
+            Assert.False(swarm.Done);
+            Assert.Equal(28f, swarm.SceneMedian, 3);
+            Assert.Equal(28f + BenchmarkSwarm.SLICE_MILLISECONDS, swarm.Budget, 3);
+            Assert.Equal(BenchmarkSwarm.START_BALLS, swarm.Balls);
+            Assert.Equal(0, swarm.Steps);
+            Assert.Equal(0, swarm.Held);
+        }
+
+        [Fact]
+        public void WhatTheSceneCostsHasNoPartInTheFigure()
+        {
+            //#1133: the same card, 0.4 microseconds a ball, under a scene it draws in 2 ms and under one that alone misses 60 FPS
+            int Figure(float scene)
+            {
+                var swarm = new BenchmarkSwarm();
+                RunToEnd(swarm, balls => scene + balls * 0.0004f);
+                return swarm.Held;
+            }
+
+            int held = Figure(2f);
+            Assert.Equal(held, Figure(8.5f));
+            Assert.Equal(held, Figure(20.9f));
+
+            //And it is the card's: what its slice holds, to a step of the ramp
+            float most = BenchmarkSwarm.SLICE_MILLISECONDS / 0.0004f;
+            Assert.InRange(held, most / BenchmarkSwarm.GROWTH * 0.999f, most);
+
+            //A card twice as fast holds about twice as many
+            var faster = new BenchmarkSwarm();
+            RunToEnd(faster, balls => 8.5f + balls * 0.0002f);
+            Assert.InRange((float)faster.Held / held, 2f / BenchmarkSwarm.GROWTH, 2f * BenchmarkSwarm.GROWTH);
+        }
+
+        [Fact]
+        public void TheResultSaysWhoseFigureItIs()
+        {
+            Assert.Equal("Swarm: 23,896 balls (the same test at any quality)", BenchmarkSwarm.ResultLine(23896, 31065, false, false));
+            Assert.Equal("Swarm: 433 balls (on Potato)", BenchmarkSwarm.ResultLine(433, 563, false, true));
+            Assert.Equal("Swarm: more than 262,144 balls (the same test at any quality)", BenchmarkSwarm.ResultLine(262144, 0, true, false));
+            Assert.Equal("Swarm: fewer than 32 balls (the same test at any quality)", BenchmarkSwarm.ResultLine(0, 32, false, false));
+        }
+
         [Fact]
         public void AStepThatHoldsGrowsTheStorm()
         {
-            var swarm = new BenchmarkSwarm();
+            BenchmarkSwarm swarm = Begun();
             Assert.Equal(BenchmarkSwarm.START_BALLS, swarm.Balls);
 
             Assert.True(RunStep(swarm, 8f));
@@ -43,7 +106,7 @@ namespace BS3D.Tests
         [Fact]
         public void TheFirstStepPastTheBudgetEndsItOnTheLastThatHeld()
         {
-            var swarm = new BenchmarkSwarm();
+            BenchmarkSwarm swarm = Begun();
             RunStep(swarm, 8f);
             RunStep(swarm, 12f);
             int held = swarm.Balls;
@@ -77,17 +140,17 @@ namespace BS3D.Tests
         [Fact]
         public void AMachineThatCannotHoldTheFirstCountIsFollowedDownAndGrowsBackUnderTheCountThatBroke()
         {
-            //The Pi's shape (#988): 1024 breaks, half of it holds, and the way back up stops at the first count that breaks
+            //The Pi's shape (#988, measured): 1024 breaks, half of it holds, and the way back up stops at the first count that breaks
             var swarm = new BenchmarkSwarm();
-            RunToEnd(swarm, balls => 10f + balls * 0.012f);
+            RunToEnd(swarm, balls => 11.9f + balls * 0.0122f);
 
             int half = BenchmarkSwarm.START_BALLS / BenchmarkSwarm.DESCENT;
             int up = (int)MathF.Ceiling(half * BenchmarkSwarm.GROWTH);
-            Assert.Equal(half, swarm.Held);
-            Assert.Equal(up, swarm.BrokeAt);
+            Assert.Equal(up, swarm.Held);
+            Assert.Equal((int)MathF.Ceiling(up * BenchmarkSwarm.GROWTH), swarm.BrokeAt);
             Assert.False(swarm.Capped);
-            //1024 twice, its half once, the count over it twice
-            Assert.Equal(5, swarm.Steps);
+            //1024 twice, its half once, the count over it once and the next one twice
+            Assert.Equal(6, swarm.Steps);
         }
 
         [Fact]
@@ -109,7 +172,7 @@ namespace BS3D.Tests
         public void AMachineThatCannotHoldTheFewestHeldNothing()
         {
             var swarm = new BenchmarkSwarm();
-            RunToEnd(swarm, _ => 40f);
+            RunToEnd(swarm, balls => balls == 0 ? 20f : 40f);
 
             Assert.Equal(0, swarm.Held);
             Assert.Equal(BenchmarkSwarm.MIN_BALLS, swarm.BrokeAt);
@@ -122,7 +185,7 @@ namespace BS3D.Tests
         public void OneHitchOfAStepDoesNotEndTheRun()
         {
             //A count broken once and held when measured again goes on growing
-            var swarm = new BenchmarkSwarm();
+            BenchmarkSwarm swarm = Begun();
             RunStep(swarm, 8f);
             int count = swarm.Balls;
             RunStep(swarm, 30f);
@@ -143,7 +206,7 @@ namespace BS3D.Tests
         public void TheBrokenMedianIsTheCountThatBrokeNotAHitchThatHeld()
         {
             //On the way back up a count breaks once and holds when measured again: the figure kept is still BrokeAt's
-            var swarm = new BenchmarkSwarm();
+            BenchmarkSwarm swarm = Begun();
             RunStep(swarm, 30f);
             RunStep(swarm, 30f);
             Assert.Equal(BenchmarkSwarm.START_BALLS, swarm.BrokeAt);
@@ -160,7 +223,7 @@ namespace BS3D.Tests
         public void TheStepsFirstMomentsAreLeftOut()
         {
             //A long hitch inside the settle (the buffers growing for the new count) does not break a step that holds after it
-            var swarm = new BenchmarkSwarm();
+            BenchmarkSwarm swarm = Begun();
             swarm.Tick(BenchmarkSwarm.STEP_SETTLE_SECONDS * 1000f * 0.9f);
             for (int i = 0; i < 200 && !swarm.Tick(5f); i++) { }
 
@@ -171,7 +234,7 @@ namespace BS3D.Tests
         [Fact]
         public void AMachineThatHoldsEveryStepStopsAtTheMost()
         {
-            var swarm = new BenchmarkSwarm();
+            BenchmarkSwarm swarm = Begun();
             int steps = 0;
             while (!swarm.Done && steps++ < 100) RunStep(swarm, 1f);
 

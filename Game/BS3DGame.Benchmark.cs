@@ -113,10 +113,53 @@ namespace BS3D
             if (!_benchmarking) return;
             _benchmarking = false;
             BenchmarkSwarm = null;
+            ReleaseSwarmConditions();
             SetScene(_sceneBeforeBenchmark);
             SetSkyDome(_domeBeforeBenchmark);
             _screens?.Find<BackdropScreen>()?.RollPreviewMap();
             Console.WriteLine("[bench] end");
+        }
+
+        //The player's tier while the swarm is drawn at its own, null when it is not; and the swarm's rows, 0 when it is not
+        private QualityLevel? _tierBeforeSwarm;
+        private int _swarmRenderHeight;
+
+        /// <summary>The rows the 3D is drawn at now (#801).</summary>
+        internal int RenderRows => _renderSize.Y;
+
+        /// <summary>
+        /// Draws what follows at <see cref="Screens.BenchmarkSwarm.TIER"/> and <see cref="Screens.BenchmarkSwarm.RENDER_HEIGHT"/>
+        /// rows whatever the player has (#1133), so the swarm's figure is the machine's. Nothing is stored: the player's own
+        /// come back in <see cref="ReleaseSwarmConditions"/>. The Potato path keeps its tier, since its renderer cannot change
+        /// while it runs, and takes the rows.
+        /// </summary>
+        internal void HoldSwarmConditions()
+        {
+            if (!PotatoPath && _tierBeforeSwarm == null)
+            {
+                _tierBeforeSwarm = _quality;
+                ApplyQuality(Screens.BenchmarkSwarm.TIER);
+
+                //The tier's own factor, over an ssaa= of the command line too, which ApplyQuality lets win
+                SetSupersampleFactor(QualityPreset.Presets[(int)Screens.BenchmarkSwarm.TIER].SupersampleFactor);
+            }
+
+            _swarmRenderHeight = Screens.BenchmarkSwarm.RENDER_HEIGHT;
+            ApplyRenderResolution();
+        }
+
+        /// <summary>The player's own tier and resolution back, if the swarm held them. Called by whatever ends it.</summary>
+        internal void ReleaseSwarmConditions()
+        {
+            if (_tierBeforeSwarm is QualityLevel tier)
+            {
+                _tierBeforeSwarm = null;
+                ApplyQuality(tier);
+            }
+
+            if (_swarmRenderHeight == 0) return;
+            _swarmRenderHeight = 0;
+            ApplyRenderResolution();
         }
 
         /// <summary>Whether the player may be offered another tier: not on a locked or a Potato run, whose renderer cannot change while it runs.</summary>
