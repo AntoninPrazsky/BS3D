@@ -20,6 +20,12 @@ Pravidla:
 
 ---
 
+## 2026-12-02 — #1297 nestálý test a thread pool — desktop RDT-PC, Claude Code (bs3d-08)
+
+Hotovo: test, který jednou spadl při plném běhu, nečekal na chybu v kódu, ale na vlákno. xUnit pouští testy na vláknech poolu a testy s `Parallel.For` ho přeplní. .NET pak na vytíženém stroji přidá další vlákno až po sekundě za každé běžící: naměřeno 23 s a 48 s na 24 vláknech, trpělivost testu je 30 s. `PoolHeadroom` dá poolu rezervu předem: nejdelší čekání v plné sadě kleslo z 8,6 s na 0,06 s.
+
+⚠ Samotný pád se nepodařilo vyvolat, změřené je čekání, které k němu vede.
+
 ## 2026-12-02 — #1252 vadný pixel a záře — desktop RDT-PC, Claude Code (bs3d-08)
 
 Hotovo: statická půlka kontroly pro cizí ovladače. Jediný vadný pixel (NaN) udělal přes záři černý osmiúhelník přes půl obrazovky. Teď ho před září, rozostřením a rozmazáním pohybem zastaví `Finite()`. Argument `nancheck` vadné pixely počítá v Testbedu i ve hře: za 23 900 snímků ve všech scénách žádný, na Radeonu ani na WARP. Běžný obraz je ve třinácti kapitolách shodný na pixel.
