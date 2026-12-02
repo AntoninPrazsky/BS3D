@@ -100,8 +100,9 @@ namespace BS3D.Lighting
     /// <see cref="RAINBOW_SECONDS"/> more once the stars are known, then the board settles into the cup's colour
     /// (<see cref="CupColour"/>), breathing, with a Diamond's keys twinkling white. At the loud end on purpose: the owner's standing
     /// ruling on celebrations.</description></item>
-    /// <item><description><b>Lost</b>: red, pulsing slowly, whether the cluster reached the line (from the moment it does, through
-    /// the camera's hold at the crossing) or the balls ran out.</description></item>
+    /// <item><description><b>Lost</b>: red, pulsing slowly, with a pale-red beam sweeping across it once a pulse, as a beacon's lamp
+    /// turning (<see cref="Siren"/>, #1291), whether the cluster reached the line (from the moment it does, through the camera's hold
+    /// at the crossing) or the balls ran out.</description></item>
     /// <item><description><b>Idle</b> (the menus, a pause): a dim rainbow drifting slowly across the board, so the game still owns the
     /// keyboard it took without shouting over a menu.</description></item>
     /// </list>
@@ -140,6 +141,16 @@ namespace BS3D.Lighting
         /// <summary>The loss's red and its pulse: the period in seconds and the darkest it gets.</summary>
         public static readonly Vector3 LOSS_RED = new(1f, 0.04f, 0.02f);
         public const float LOSS_PULSE_SECONDS = 1.25f, LOSS_LOW = 0.35f;
+
+        /// <summary>
+        /// The beam turning over the loss's red (#1291): half its width in boards, and how far its very middle goes from
+        /// <see cref="LOSS_RED"/> to white. ⚠ Little on purpose: an LED gives light in proportion to its value, so a quarter of the way
+        /// is already a plainly lighter red, and (1, 0.5, 0.45) shows on the G513 as a salmon pink.
+        /// </summary>
+        public const float SIREN_HALF_WIDTH = 0.3f, SIREN_WHITE = 0.25f;
+
+        /// <summary>How fast the beam crosses, in boards a second: in from one edge and out over the other once a pulse.</summary>
+        public const float SIREN_SPEED = (1f + 2f * SIREN_HALF_WIDTH) / LOSS_PULSE_SECONDS;
 
         /// <summary>The menus' drifting rainbow: its brightness, its saturation, and how fast it drifts in turns of the hue a second.</summary>
         public const float IDLE_VALUE = 0.22f, IDLE_SATURATION = 0.75f, IDLE_DRIFT = 0.02f;
@@ -209,8 +220,7 @@ namespace BS3D.Lighting
                     break;
 
                 case KeyLightMode.Lost:
-                    float pulse = LOSS_LOW + (1f - LOSS_LOW) * Wave(input.ModeSeconds / LOSS_PULSE_SECONDS);
-                    Fill(lamps, count, LOSS_RED * pulse);
+                    for (int i = 0; i < count; i++) lamps[i] = Siren(layout.X[i], input.ModeSeconds);
                     break;
 
                 default:
@@ -265,6 +275,31 @@ namespace BS3D.Lighting
         {
             Vector3 light = ColorSpace.SrgbToLinear(NewBestCelebration.Pastel(turn));
             return light / MathF.Max(light.X, MathF.Max(light.Y, light.Z));
+        }
+
+        /// <summary>
+        /// The loss's board at <paramref name="x"/> across it, <paramref name="seconds"/> into the loss (#1291): the slow red pulse, and
+        /// over it a beam of lighter red going from left to right.
+        /// <para>
+        /// <b>One lamp turning, not two effects.</b> The beam passes once a pulse and is over the middle as the red is at its darkest,
+        /// and the red is full again while the beam is off the board, turned away. With a period of its own it would drift against the
+        /// pulse, and be lost on the red whenever it crossed at full.
+        /// </para>
+        /// <para>
+        /// <b>The white is the beam's alone</b>, and its middle's more than its edges': mixed into the whole board it is a pink board.
+        /// Red is the highest channel everywhere, and full at the beam's middle.
+        /// </para>
+        /// </summary>
+        public static Vector3 Siren(float x, float seconds)
+        {
+            float turn = seconds / LOSS_PULSE_SECONDS;
+            float pulse = LOSS_LOW + (1f - LOSS_LOW) * Wave(turn);
+
+            float centre = Fraction(turn) * (1f + 2f * SIREN_HALF_WIDTH) - SIREN_HALF_WIDTH;
+            float off = MathF.Abs(x - centre) / SIREN_HALF_WIDTH;
+            float beam = off < 1f ? Wave(off * 0.5f) : 0f;
+
+            return Vector3.Lerp(LOSS_RED, Vector3.One, SIREN_WHITE * beam * beam) * MathHelper.Lerp(pulse, 1f, beam);
         }
 
         private static void Fill(Vector3[] lamps, int count, Vector3 colour)

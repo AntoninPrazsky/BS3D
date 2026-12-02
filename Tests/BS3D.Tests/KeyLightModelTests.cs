@@ -244,14 +244,81 @@ namespace BS3D.Tests
         }
 
         [Fact]
-        public void A_loss_is_red_and_pulses()
+        public void A_loss_is_red_and_pulses_under_the_beam()
         {
+            //The beam is off the board as a pulse begins, and over the middle of it as the red is at its darkest
             Vector3[] bright = Compose(new KeyLightInput { Mode = KeyLightMode.Lost, ModeSeconds = 0f });
             Vector3[] dim = Compose(new KeyLightInput { Mode = KeyLightMode.Lost, ModeSeconds = KeyLightModel.LOSS_PULSE_SECONDS / 2f });
 
-            Near(KeyLightModel.LOSS_RED, bright[5]);
-            Near(KeyLightModel.LOSS_RED * KeyLightModel.LOSS_LOW, dim[5]);
-            Assert.All(bright, c => Assert.True(c.X > 5f * MathF.Max(c.Y, c.Z), $"{c} is not red"));
+            Assert.All(bright, c => Near(KeyLightModel.LOSS_RED, c));
+            Near(KeyLightModel.LOSS_RED * KeyLightModel.LOSS_LOW, dim[0]);
+            Near(KeyLightModel.LOSS_RED * KeyLightModel.LOSS_LOW, dim[20]);
+            Near(Vector3.Lerp(KeyLightModel.LOSS_RED, Vector3.One, KeyLightModel.SIREN_WHITE), dim[10]);
+        }
+
+        /// <summary>
+        /// #1291: a beacon's beam. It crosses the board left to right at the stated speed, about one pass a second, and comes round off
+        /// the board, so no lamp jumps.
+        /// </summary>
+        [Fact]
+        public void The_losss_beam_crosses_the_board_at_its_speed_and_comes_round_without_a_jump()
+        {
+            Assert.InRange(KeyLightModel.LOSS_PULSE_SECONDS, 0.7f, 1.5f);
+
+            const float step = 0.005f;
+            float firstAt = -1f, lastAt = -1f;
+            int previous = -1;
+
+            for (float t = 0f; t < KeyLightModel.LOSS_PULSE_SECONDS; t += step)
+            {
+                int lightest = -1;
+                float white = 0.1f;
+                for (int i = 0; i <= 200; i++)
+                {
+                    Vector3 c = KeyLightModel.Siren(i / 200f, t);
+                    if (c.Y > white) (lightest, white) = (i, c.Y);
+
+                    //The wrap included: the last step of the pulse reads the next one
+                    Assert.True(Vector3.Distance(c, KeyLightModel.Siren(i / 200f, t + step)) < 0.1f, $"lamp {i} jumps at {t:F3} s");
+                }
+
+                //Its middle is between the edges, so the lightest lamp is the beam's middle
+                if (lightest is <= 0 or >= 200) continue;
+                Assert.True(lightest >= previous, $"the beam goes back at {t:F3} s");
+                previous = lightest;
+                if (firstAt < 0f) firstAt = t;
+                lastAt = t;
+            }
+
+            Assert.InRange(lastAt - firstAt, 1f / KeyLightModel.SIREN_SPEED - 0.03f, 1f / KeyLightModel.SIREN_SPEED + 0.03f);
+        }
+
+        /// <summary>
+        /// #1291, "a little white, a little light", and not pink: the beam is lighter than the red round it, its highest channel at full
+        /// as it passes the middle, and the board outside the beam stays the deep red. In the beam red still leads by far, which keeps it
+        /// off the salmon that (1, 0.5, 0.45) is on the owner's keyboard.
+        /// </summary>
+        [Fact]
+        public void The_white_is_the_beams_alone_and_the_ground_stays_deep_red()
+        {
+            float lightest = 0f;
+            for (float t = 0f; t < KeyLightModel.LOSS_PULSE_SECONDS; t += 0.01f)
+            {
+                int deep = 0;
+                for (int i = 0; i <= 100; i++)
+                {
+                    Vector3 c = KeyLightModel.Siren(i / 100f, t);
+                    float share = MathF.Max(c.Y, c.Z) / c.X;
+
+                    Assert.True(c.X <= 1f + 1e-4f && share < 0.35f, $"{c} is pink at {t:F2} s");
+                    lightest = MathF.Max(lightest, share);
+                    if (share < 0.1f) deep++;
+                }
+                Assert.True(deep >= 60, $"only {deep} of 101 places are the deep red at {t:F2} s");
+            }
+
+            Assert.True(lightest > 0.2f, $"the beam is hardly lighter than the red ({lightest:F2})");
+            Assert.Equal(1f, KeyLightModel.Siren(0.5f, KeyLightModel.LOSS_PULSE_SECONDS / 2f).X, 3);
         }
 
         /// <summary>
