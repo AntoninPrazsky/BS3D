@@ -78,6 +78,10 @@ Testbed.exe logfps alt=all;all,-cap;none            # the old arena-only spellin
 - ⚠ **`shadowmap=`, `volcano=`, `aurora=`, `cavern=`, `meadow=`, `mountain=`, `forest=`, `mars=` and `outback=` are pins only**: `TestOptions.Parse` has no plain case, so `shadowmap=2048` alone prints `[args] Ignored` and changes nothing; use `alt=shadowmap=2048`. A dial added to `ApplyVariant` needs a `TestOptions.Parse` case to work plainly. Any unrecognised argument that does not look like a file is printed as `[args] Ignored '<arg>'` (#574).
 - **A scene's layer dial is `SceneRenderer.<Scene>Layers`, parsed by `LayerDial.Parse`, and listed in `ALTERNATION_DIALS` with an `ApplyVariant` case**; `LayerDialTests` holds all three for every dial the renderer exposes, and that each enum's `All` is every layer it names. The shipping executables never set one: each is a handful of flag tests a frame in the backdrop, the dressing's or planting's buckets of the kinds named picked once when the dial is set.
 
+## Counting the pixels that are not a number: `nancheck`
+
+`nancheck`, `nancheck=<n>` and `nancheck=plant` read the HDR scene back and report every texel that is a NaN or an infinity, as `[nan]` lines (#1252); the Game takes the same. With `alt=scene=…;scene=…` one process counts every scene. See "Counting them" in [Other drivers](../rendering/strict-drivers.md).
+
 ## Checking the terrain mirrors: `mirrorcheck`
 
 Compares the current scene's terrain height on the GPU with `TerrainMirror`, the CPU copy that the scatters, the lamps and the intro lenses are placed by. On the third frame it draws the scene effect's `HeightProbe` technique into a `Vector4` grid (`TerrainMirrorCheck.SAMPLES_PER_SIDE`, ±`HALF_EXTENT`), compares, prints one line and exits:

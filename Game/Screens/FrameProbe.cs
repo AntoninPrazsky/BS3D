@@ -1,5 +1,6 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics.PackedVector;
+using Prazsky.Core.Render;
 using System;
 
 namespace BS3D.Screens
@@ -58,7 +59,7 @@ namespace BS3D.Screens
         /// <para>
         /// ⚠ Read from the packed bits, never through <see cref="HalfVector4.ToVector4"/>: MonoGame's half conversion does not
         /// keep a NaN or an infinity (a NaN put in came back finite in <c>FrameProbeTests</c>), which is exactly what this
-        /// looks for. A half is not finite when its five exponent bits are all set.
+        /// looks for (<see cref="NonFiniteCheck.IsFinite"/>).
         /// </para>
         /// </summary>
         internal static int CountNonFinite(HalfVector4[] samples, int count, out float brightest)
@@ -68,26 +69,17 @@ namespace BS3D.Screens
             for (int i = 0; i < count && i < samples.Length; i++)
             {
                 ulong packed = samples[i].PackedValue;
-                bool finite = true;
-                float colour = 0f;
-                for (int channel = 0; channel < 4; channel++)
+                if (!NonFiniteCheck.IsFinite(packed))
                 {
-                    ushort bits = (ushort)(packed >> (16 * channel));
-                    if ((bits & HALF_EXPONENT) == HALF_EXPONENT)
-                    {
-                        finite = false;
-                        break;
-                    }
-                    //x, y and z are the colour; w the alpha
-                    if (channel < 3) colour = MathF.Max(colour, (float)BitConverter.UInt16BitsToHalf(bits));
+                    bad++;
+                    continue;
                 }
-                if (finite) brightest = MathF.Max(brightest, colour);
-                else bad++;
+
+                //x, y and z are the colour; w the alpha
+                for (int channel = 0; channel < 3; channel++)
+                    brightest = MathF.Max(brightest, (float)BitConverter.UInt16BitsToHalf((ushort)(packed >> (16 * channel))));
             }
             return bad;
         }
-
-        //A half's exponent bits
-        private const ushort HALF_EXPONENT = 0x7C00;
     }
 }

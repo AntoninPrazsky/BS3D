@@ -163,13 +163,16 @@ float4 MarbleShade(PatternVertexShaderOutput input, bool motifCue, ColourCuePain
     //uses: once a pixel spans half a wavelength the veins cannot be resolved and are faded out rather
     //than left to crawl, which on a cluster of thousands of small balls is the difference between stone
     //and a boiling speckle.
+    //
+    //Over 1e-6 and not saturate()d, here and twice below: a sine may come back a hair past 1, pow has no answer for a base
+    //under zero, and the compiler takes a saturate() round a sine away (Finite.fxh, #1252).
     float bandLimit = saturate(1 - footprint * MarbleVeinFrequency / 3.14159265);
-    float core = pow(saturate(1 - abs(band)), MarbleVeinSharpness) * bandLimit;
+    float core = pow(max(1 - abs(band), 1e-6), MarbleVeinSharpness) * bandLimit;
 
     //The stained margin either side of it: the same profile at a lower exponent - so a wider band - with
     //the core taken back out, which leaves the selvage and nothing else. See the header above for why
     //this and not more contrast.
-    float margin = saturate(pow(saturate(1 - abs(band)), MarbleVeinSharpness / MarbleVeinMargin) * bandLimit - core);
+    float margin = saturate(pow(max(1 - abs(band), 1e-6), MarbleVeinSharpness / MarbleVeinMargin) * bandLimit - core);
 
     //And the finer web, on its own axis and more heavily warped, so it crosses the main seams instead of
     //running with them. Its own frequency in its own band limit, which is the per-octave rule this file
@@ -177,7 +180,7 @@ float4 MarbleShade(PatternVertexShaderOutput input, bool motifCue, ColourCuePain
     float fineFrequency = MarbleVeinFrequency * MarbleFineRatio;
     float fineBand = sin(dot(direction, MarbleVeinAxisFine) * fineFrequency + turbulence * MarbleVeinWarp * MarbleFineWarp);
 
-    float fine = pow(saturate(1 - abs(fineBand)), MarbleFineSharpness)
+    float fine = pow(max(1 - abs(fineBand), 1e-6), MarbleFineSharpness)
         * saturate(1 - footprint * fineFrequency / 3.14159265);
 
     float vein = saturate(core + fine * MarbleFineWeight);

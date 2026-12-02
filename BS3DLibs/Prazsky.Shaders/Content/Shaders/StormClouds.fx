@@ -396,6 +396,7 @@ float3 BoltMainPoint(float k, float strike)
     float3 up = float3(0.0, 1.0, 0.0);
     float3 depth = float3(-BoltRun.z, 0.0, BoltRun.x);
 
+    //X3571 left on purpose, here and at the taper in BoltVS: k is a joint's number, 0 to BOLT_SEGMENTS, so t is 0 to 1.
     //Leaves the cell flat and dives once out of it: a channel that came straight down would stand behind
     //the island from the play camera for all but its first few units.
     float3 p = BoltOrigin + BoltRun * (BoltReach * t) - up * (BoltDrop * pow(t, 1.4));
@@ -426,6 +427,7 @@ float3 BoltMainPoint(float k, float strike)
 //Joint k of channel `bolt`: channel 0 is the main one, every other a branch off one of its joints - turned
 //down and to a side, a fraction of its length, kinked in turn - so the forks leave the channel where a fork
 //does instead of all fanning out of one point at its top.
+//X4000 left on purpose (Clouds.fxh says what it is): "potentially uninitialized" is the early return below, and every way out returns a value.
 float3 BoltPoint(float bolt, float k, float strike)
 {
     if (bolt < 0.5) return BoltMainPoint(k, strike);

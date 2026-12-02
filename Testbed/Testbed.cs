@@ -773,6 +773,7 @@ namespace Testbed
                 ChromaticAberration = _options.NoPostEffects ? 0f : CHROMATIC_ABERRATION,
                 FilmGrain = _options.NoPostEffects ? 0f : FILM_GRAIN,
                 SupersampleFactor = _supersampleFactor,
+                NonFiniteCheck = _options.NonFiniteCheck,
             };
 
             //#298 PROBE: "msaa=" prices the samples the two lower quality rungs both carry. Applied after the

@@ -1021,6 +1021,8 @@ namespace BS3D
 
             //The strict-driver check (#1252): which device is made is decided before it is
             AskForStrictDevice(launch.Warp, launch.D3DDebug);
+            if (launch.NanCheck != null && NonFiniteCheck.TryParse(launch.NanCheck, out int nanEvery, out bool nanPlant))
+                _nonFiniteCheck = new NonFiniteCheck(nanEvery, nanPlant);
 
             _graphics = new GraphicsDeviceManager(this);
             _graphics.PreparingDeviceSettings += Graphics_PreparingDeviceSettings;
@@ -1156,6 +1158,10 @@ namespace BS3D
         //own shader: 256 steps on an 8-bit buffer, 1024 on a 10-bit one that is shown as such. Compared with the row on
         //and off (or tenbit against tenbit=off), the steps either halve in width or they do not.
         private bool _ramp;
+
+        //The count of the scene's pixels that are not a number (nancheck, #1252); null in every ordinary run
+        private readonly NonFiniteCheck _nonFiniteCheck;
+
         private Texture2D _rampTexture;
         private const int RAMP_STEPS = 4096;
         private const float RAMP_SHARE = 1f / 3f;
@@ -1613,6 +1619,7 @@ namespace BS3D
                     ChromaticAberration = _effective.Aberration ? CHROMATIC_ABERRATION : 0f,
                     FilmGrain = _effective.Grain ? FILM_GRAIN : 0f,
                     SupersampleFactor = _supersampleFactor,
+                    NonFiniteCheck = _nonFiniteCheck,
                 };
 
                 //The motion blur (#402), the Game's alone: its shader is built only by this content project, and it costs

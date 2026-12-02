@@ -344,6 +344,7 @@ Shaded Shade(float3 worldPosition, float3 rawNormal, float4 occlusionData, float
 //The two parts onto the 8-bit back buffer, premultiplied for BlendState.AlphaBlend: the surface curved with its own added
 //light over the share it covers, and the added light curved alone over the share the background shows through. Opaque
 //(the uniform alpha is 1, so the branch is the same for the whole draw) is the first term alone.
+//X4000 left on purpose: it is the early return, and both ways out return a value.
 float4 ToScreen(Shaded shaded)
 {
     float alpha = shaded.Covered.a;

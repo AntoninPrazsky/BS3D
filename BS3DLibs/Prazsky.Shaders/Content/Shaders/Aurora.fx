@@ -400,6 +400,7 @@ SnowVertexOutput CollarVS(CollarVertexInput input, CollarInstanceInput instance)
     float reach = instance.Shape.y * lee;
     float2 xz = core + outward * (instance.Place.w * 0.7 + reach * u);
 
+    //X3571 left on purpose, here and at the gradient below: u is a vertex's own 0 to 1, read in the vertex shader
     float rise = pow(1.0 - u, 2.5);
     float h = SnowHeight(xz) + instance.Shape.x * rise - 0.02;
 

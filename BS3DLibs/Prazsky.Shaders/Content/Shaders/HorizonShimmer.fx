@@ -155,7 +155,7 @@ float4 RefractPS(BandPixel input) : COLOR
 {
     float3 ray = normalize(input.Ray);
     float2 heading = normalize(ray.xz);
-    float elevation = asin(ray.y);
+    float elevation = asin(clamp(ray.y, -1.0, 1.0));
 
     //The pixel's own texel of the copy, at its centre: every sample a display pixel resolves reads the same one, so where
     //nothing moves the samples are written their own box average and the resolve gives back exactly what it had (on a
