@@ -20,6 +20,16 @@ Pravidla:
 
 ---
 
+## 2026-12-02 — #1293 logo jako scéna v Blenderu: obrázek a animace — desktop RDT-PC, Claude Code
+
+Hotovo: `Tools/logo-blender/build_logo.py` staví logo v Blenderu 4.2 (písmeno = kostra pod Geometry Nodes, jedna kůže), renderuje obrázek v libovolné velikosti a animaci 12,2 s: medaile zespodu, odhalení, dojezd kamery a dvě vlny nafouknutí. Návod a pasti: `Tools/logo-blender/README.md`.
+
+Majitel (vše 2. 12.): písmo „bublinkové“, písmena nesmí vypadat „slepená“; pohyb kamery „až vláčný“; nafouknutí dvakrát, podruhé „když už kamera stojí“, a obrys jde s písmeny; světla se hýbou až do konce.
+
+⚠ Věci klíčované zvlášť dorazí zvlášť a oko to čte jako trhnutí: dojezd je jeden podíl cesty s klíčem na každém snímku. ⚠ Lampa ztlumená přesně na nulu změní na tom snímku zrnění celého obrazu. ⚠ Před hodinovým renderem malý náhled v pohybu: pět dlouhých renderů bylo zastaveno po jeho poznámce.
+
+Otevřené: verdikt majitele na animaci (`verdict-eye`). Blender 5.3 renderuje o 15 % rychleji, ale je to port, ne přepnutí.
+
 ## 2026-12-02 — #1290 Concertina utažená: řetízky po celém obvodu — desktop RDT-PC, Claude Code
 
 Majitel (druhá podoba): po první střele do horního skla visel zbytek „na pár kuličkách“, mezi kuličkami velké mezery, „jako by se rozbíjela simulace“. Kreslit gumu nechce; „utáhnout to, přidat více kuliček, které ty pod nimi drží. Odpojování pater chceme, ale ať to vypadá uvěřitelně.“

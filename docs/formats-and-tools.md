@@ -19,6 +19,7 @@ What is written to disk and what edits, checks and generates it: the map, level 
 - [The map editor](formats-and-tools/map-editor.md): keys, the key help, the command line (`width=`/`height=`/`shot=`/`campos=`/`save=` and the view switches), render pipeline, the setting and the game's frame (the island, the ceiling glass and the game's sky round the field, #1210), the removed scene-config panel.
 - [The `[build]` lines](formats-and-tools/build-lines.md): what a run says it is; `width=`/`height=` in the Game.
 - [The application icon](formats-and-tools/application-icon.md): the ladder, DIB/PNG encoding, the window icon.
+- [The logo as a Blender scene](../Tools/logo-blender/README.md) (beside its script, `Tools/logo-blender/build_logo.py`, #1293): the logo as editable geometry, for a still at any size and the camera-move animation; what is in the scene, what is keyed, what a render costs and the traps.
 
 ## Where the old sections went
 

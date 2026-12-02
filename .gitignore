@@ -20,3 +20,7 @@ obj/
 
 # Crash dumps (MSYS/Cygwin)
 *.stackdump
+
+# What Tools/logo-blender/build_logo.py builds and renders (the .blend, the stills, the animation's frames):
+# build products of the script, which is the source
+Tools/logo-blender/out/
