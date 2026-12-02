@@ -30,7 +30,9 @@ namespace BS3D.Tools.LevelGen
         //            six swags round it, loops hung by both ends (#1278, the fourth level drawn to the length target)
         //  Cat       a black cat puppet in the round before its curtain, hung by its ears too, glass eyes; eight strings
         //            of lanterns hung round it (#1278, the first level drawn to the length target)
-        //  Teapot    a pot hung by its lid, striped in twelve staves, with the tea sealed inside on its own cord
+        //  Teapot    a pot hung by its lid, striped in twelve staves, with the tea sealed inside on its own cord;
+        //            four cakes in the corners, sponge over glass over sponge (#1278, the fifth level drawn to the
+        //            length target)
         //  Key       a key hung by its bow under a board, and the bow is the only black
         //  Rocket    flying level with its back against the glass: crossed fins, glass portholes, a sealed core
         //  Coronet   a crown hung from its five gold points, a velvet cap inside, diamonds of glass in the band
@@ -88,7 +90,8 @@ namespace BS3D.Tools.LevelGen
         //  Bell      352 / 15 / 40   39 %, lip, ribs and panes     Cat       331 / 11 / 30   37 %, the cat; 4 glass
         //  (Since #1278: Cat 479 / 38 / 44, 26 %, the cat, 2026-12-01; Fish 484 / 40 / 46, 39 %, the fish, 2026-12-02;
         //  Umbrella 424 / 33 / 54, 11 %, the handle, 40 glass, 2026-12-02; Bell 442 / 39 / 54, 31 %, lip, ribs and
-        //  panes, 2026-12-02. The totals under this table are the ten of 10-12.)
+        //  panes, 2026-12-02; Teapot 496 / 25 / 40, 7 %, a cake, 48 glass, 2026-12-02. The totals under this table are the
+        //  ten of 10-12.)
         //  Teapot    344 / 17 / 40    9 %                          Key       223 / 13 / 32   48 %, the black bow
         //  Rocket    242 / 12 / 28   29 %, 11 glass                Coronet   367 / 21 / 42   24 %, the cap; 19 glass
         //  Guitar    269 / 16 / 34   37 %, 28 glass                Anchor    252 / 14 / 28   13 %
@@ -870,10 +873,17 @@ namespace BS3D.Tools.LevelGen
         /// A teapot hung by its lid: a squat round pot in twelve staves of black and white, the lid, spout, handle and a
         /// foot ring red, and the tea sealed inside - orange, hung from the glass on a cord through the lid, in a cavity
         /// no shot reaches until a stave is opened (a reveal). Seventeen groups and no big single shot: the chapter's
-        /// middle is worked, not triggered.
+        /// middle is worked, not triggered. In the field's four corners hang four cakes (<see cref="CAKES"/>, #1278),
+        /// which carry the level's glass.
+        /// <para>
+        /// 40 shots and the glass every 8, as before the cakes: the play probe clears it in 26 shots (21 to 38 over eight deals), and in the sag
+        /// probe it hung 0 times in 5 with the line never nearer than 4.8 and six shots to spare in the dearest deal. The owner cleared the prototype in about
+        /// 27 (#1279).
+        /// </para>
         /// </summary>
         private static Design Teapot() => SilhouetteSolid("Teapot", TEAPOT_DEPTH, shots: 40, ceilingStep: 8,
-            (x, z, i) => TeapotPart(x, z, i), TeapotColour, payoff: (x, z, i) => TeapotPart(x, z, i) == 5);
+            CakePart, CakeColour, (x, z, i) => CakePart(x, z, i) == 7 ? BallKind.Transparent : BallKind.Normal,
+            payoff: (x, z, i) => TeapotPart(x, z, i) == 5);
 
         /// <summary>0 air, 1 the pot, 2 the lid and the foot, 3 the spout, 4 the handle, 5 the tea and its cord.</summary>
         private static int TeapotPart(int x, int z, int i)
@@ -928,7 +938,7 @@ namespace BS3D.Tools.LevelGen
             return TEAPOT_GLAZE[SilWedge(dx, dz, 12, 0.03f) % 2];
         }
 
-        //THE TEAPOT AMONG ITS CAKES (#1278), A PROTOTYPE IN NO SET: the fifth level drawn to the length target, by the
+        //THE TEAPOT AMONG ITS CAKES (#1278): the fifth level drawn to the length target, by the
         //template of the four before it: the figure stays cell for cell and what the level gains hangs ROUND it, a
         //kind of piece of its own.
         //
@@ -936,7 +946,8 @@ namespace BS3D.Tools.LevelGen
         //glass. It is the owner's word for what he liked in the Concertina (#1290, "a kind of cake, a pastry: it has
         //many dense tiers that differ, as a pastry has layers of different taste and texture"), and the same stack in
         //small (DrawStack). A shot into the glass and the lower layer comes off; a shot on the upper layer takes the
-        //cake whole, which is the one-shot way down he asked every hung piece to have (the Bell).
+        //cake whole, which is the one-shot way down he asked every hung piece to have (the Bell). Of the level he
+        //said: "yes, this level with the little cakes looks good", and cleared it in about 27 shots of the 40.
         //
         //THE GLASS IS THE CAKES' (his ruling of 2026-12-02: glass stays in use from the Umbrella on, and is where a ball
         //that suits nothing yet goes without breaking the multiplier). The Teapot had none: its tea is a sealed payoff
@@ -976,16 +987,6 @@ namespace BS3D.Tools.LevelGen
 
             return parts;
         });
-
-        /// <summary>
-        /// The teapot among its cakes. 40 shots and the glass every 8, Teapot's own budget (it is played under its
-        /// own entry, <c>level=Teapot levelfile=</c>): the play probe clears it in 25 shots (21 to 31 over eight deals)
-        /// where the teapot alone takes 18 (17 to 35), and at this budget it hung 0 times in 5 with the line never
-        /// nearer than 4.8 and six shots to spare in the dearest deal.
-        /// </summary>
-        private static Design TeapotAmongCakes() => SilhouetteSolid("TeapotCakes", TEAPOT_DEPTH, shots: 40, ceilingStep: 8,
-            CakePart, CakeColour, (x, z, i) => CakePart(x, z, i) == 7 ? BallKind.Transparent : BallKind.Normal,
-            payoff: (x, z, i) => TeapotPart(x, z, i) == 5);
 
         /// <summary><see cref="TeapotPart"/>'s 0 to 5, and round it 6 a cake's upper layer, 7 its glass and 8 its lower layer.</summary>
         private static int CakePart(int x, int z, int i)

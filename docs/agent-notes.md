@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-02 — #1278 Teapot mezi dortíky je v kampani — desktop RDT-PC, Claude Code
+
+Hotovo: prototyp nahradil Teapot (level 45, 40 střel, strop po 8 jako dosud; par 50 → 65 s). Majitel: „Ano, tento level s dortíky vypadá dobře!“, zbylo mu asi 13 ze 40. Sonda 26 střel (21–38), zavěšení 0 z 5.
+
+Poučení: jeho 27 střel se rovná sondě. Figura čajníku zkratku nemá (sedmnáct skupin, žádný velký zásah), zkratku mají jen dortíky. Rozdíl mezi ním a sondou dělají zkratky, ne šikovnost obecně (#1279).
+
+Otevřené: pět z deseti levelů Polární záře hotovo (Cat, Fish, Umbrella, Bell, Teapot). Další je Key; sklo nemá a figura je plochá.
+
 ## 2026-12-02 — #1278 #1290 Teapot mezi dortíky, prototyp — desktop RDT-PC, Claude Code
 
 Majitel (Concertina, třetí podoba): „je dobrý“, zbylo mu 17–20 z 28; „je to takový dort, zákusek: hodně hustých pater, která jsou různá“. Mechanismus přijat.

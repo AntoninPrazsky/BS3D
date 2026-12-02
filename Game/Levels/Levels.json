@@ -405,7 +405,7 @@
       "shots": 40,
       "minStars": 64,
       "ceilingStep": 8,
-      "par": 50
+      "par": 65
     },
     {
       "file": "Key.json",
