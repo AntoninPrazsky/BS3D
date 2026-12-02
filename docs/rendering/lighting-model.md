@@ -13,13 +13,17 @@ Part of [Rendering](../rendering.md).
 
 - `SkyRadiance` evaluates the dome analytically (two-colour gradients: sampled along the normal for diffuse and the reflection for specular, roughness lerping towards the sky average). **Fresnel is Schlick over a dielectric F0 of 0.04** modulated by the specular colour; ⚠ handing `SpecularColor` straight to Schlick makes F near 1 everywhere and veils the scene.
 - **Per-renderer uniforms that every `Draw` must set**, because a leftover value carries to the next surface drawn through the shared effect:
-  - `Metalness` (0, except the funnel's gold rims and the result page's metals, the trophy tiers and ornaments, at 1) lerps F0 up to the specular colour (a gold rim reflects gold).
+  - `Metalness` (0, except the funnel's gold rims on the Potato path and the result page's metals, the trophy tiers and ornaments, at 1) lerps F0 up to the specular colour (a gold rim reflects gold).
   - `SpecularAlphaWeight` (#228): how far specular is scaled by the material's alpha. 1 everywhere, 0 for the crystal trophy alone: reflection is light off the *front*, and unattenuated in a premultiplied target it composites as light added over the background.
   - `DirLightStrength` (#156): how much of the three-light rig reaches the surface; 1 except the ceiling glass, where `SkyLightRig.ApplyToGlass` dims it to the sky's own brightness (Rec. 709 luminance, `ColorSpace.Luminance`, of the sky ambient over `GLASS_FULL_RIG_LUMINANCE`, 0.25), so the plate is not a sunlit slab over a sky-replacing scene's black backdrop. Per-renderer because the `DirLight*` colours are one set per scene. Scene point lights sit above the scale on purpose.
 
 ## Worn metal: the gun and the laser emitters (#1199)
 
 `InstancedModelRenderer.Wear` selects `InstancedWornMetal` (`InstancedModel/WornMetal.fxh`) on High and Ultra: `ShadePixel` itself, fed a worn albedo and a per-pixel `SurfaceSpecular` (rougher and duller in the tarnish, brighter on a rubbed edge), then the scratches laid over the shaded colour. Its five uniforms are per draw and read by no other program. What it draws and why: "The metal's wear on High and Ultra" in `docs/testbed/cannon.md`.
+
+## Brushed gold: the drain's rings (#1287)
+
+`InstancedModelRenderer.InlaidGold` selects `InstancedInlaidGold` (`InstancedModel/InlaidGold.fxh`) on every tier but Potato: the rig's lights as streaks across the brushing, `PolishedMetal.fxh`'s surroundings without their sun, no diffuse, and the joints, edges and wear of a flat band. Only for `FunnelRimsMesh`. Why: "What tells the ring from yellow paint" in `docs/scenes/drain.md`.
 
 ## Polished metal: the result page's cups (#602)
 

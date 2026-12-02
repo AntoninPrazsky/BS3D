@@ -110,3 +110,5 @@ float3 SrgbToLinear(float3 color)
 #include "InstancedModel/CityReflection.fxh"
 //The gun's and the emitters' metal worn by use (#1199), last of all: its uniforms close the buffer.
 #include "InstancedModel/WornMetal.fxh"
+//The drain's gold bands (#1287): one technique and no uniform, after the two metals whose functions it calls.
+#include "InstancedModel/InlaidGold.fxh"
