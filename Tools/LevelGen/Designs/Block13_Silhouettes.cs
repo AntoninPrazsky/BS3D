@@ -26,7 +26,8 @@ namespace BS3D.Tools.LevelGen
         //            eight little fish on gold threads round it (#1278, the second level drawn to the length target)
         //  Umbrella  a solid of revolution hung by its own crown, twelve gores, a hooked handle; eight strings of rain
         //            round it, cyan links and glass drops (#1278, the third level drawn to the length target)
-        //  Bell      a hollow bell hung by its shoulder, its red clapper sealed behind a floor of four glass panes
+        //  Bell      a hollow bell hung by its shoulder, its red clapper sealed behind a floor of four glass panes;
+        //            six swags round it, loops hung by both ends (#1278, the fourth level drawn to the length target)
         //  Cat       a black cat puppet in the round before its curtain, hung by its ears too, glass eyes; eight strings
         //            of lanterns hung round it (#1278, the first level drawn to the length target)
         //  Teapot    a pot hung by its lid, striped in twelve staves, with the tea sealed inside on its own cord
@@ -55,7 +56,9 @@ namespace BS3D.Tools.LevelGen
         //landing beside one colours both and makes three with itself: the rule states itself on the first shot
         //that meets glass, the Mirage's Facet lesson brought forward. After it, glass is what a thing in the picture
         //is made of: the bell's floor, the cat's eyes, the rocket's portholes, the crown's diamonds, the guitar's
-        //strings. Every pane is on the skin and none on the anchor course (the Mirage's law, FindStrandedSpecials),
+        //strings. GLASS STAYS IN USE FROM HERE ON (the owner, 2026-12-02): not in every level, but not in a few only; it
+        //is also where a ball that suits nothing yet can go without breaking the multiplier.
+        //Every pane is on the skin and none on the anchor course (the Mirage's law, FindStrandedSpecials),
         //and the kind card (#735) fires on the Umbrella, the first level whose map carries it.
         //
         //WHAT IS SEALED. Three levels take up the Reveal's payoff (#743, Design.Payoff): the bell's clapper behind its
@@ -84,8 +87,8 @@ namespace BS3D.Tools.LevelGen
         //  Fish      368 / 18 / 46   51 %, the black body          Umbrella  368 / 13 / 36   13 %, 24 glass
         //  Bell      352 / 15 / 40   39 %, lip, ribs and panes     Cat       331 / 11 / 30   37 %, the cat; 4 glass
         //  (Since #1278: Cat 479 / 38 / 44, 26 %, the cat, 2026-12-01; Fish 484 / 40 / 46, 39 %, the fish, 2026-12-02;
-        //  Umbrella 424 / 33 / 54, 11 %, the handle, 40 glass, 2026-12-02. The totals under this table are the ten of
-        //  10-12.)
+        //  Umbrella 424 / 33 / 54, 11 %, the handle, 40 glass, 2026-12-02; Bell 442 / 39 / 54, 31 %, lip, ribs and
+        //  panes, 2026-12-02. The totals under this table are the ten of 10-12.)
         //  Teapot    344 / 17 / 40    9 %                          Key       223 / 13 / 32   48 %, the black bow
         //  Rocket    242 / 12 / 28   29 %, 11 glass                Coronet   367 / 21 / 42   24 %, the cap; 19 glass
         //  Guitar    269 / 16 / 34   37 %, 28 glass                Anchor    252 / 14 / 28   13 %
@@ -547,10 +550,17 @@ namespace BS3D.Tools.LevelGen
         /// <see cref="Design.Payoff"/>). ⚠ The glass does not show it: from the stand the floor reads as the dark of the
         /// hollow, and the red is a glint between the staves, clearest from forty-five degrees round. A landing under a
         /// pane colours it; in white it joins the lip band and the ribs and the whole floor drops at once, which is the
-        /// way in.
+        /// way in. The floor is also where a ball that suits nothing yet can go without breaking the multiplier (the
+        /// owner's: a red one, while the clapper cannot be reached). Round the bell hang six swags
+        /// (<see cref="BELL_SWAGS"/>, #1278).
+        /// <para>
+        /// 54 shots and the glass every 10: the play probe clears it in 43 shots (36 to 46 over eight deals), and in
+        /// the sag probe it hung 0 times in 5 with the line never nearer than 4.9 and eleven shots to spare in the
+        /// dearest deal. The owner cleared the prototype in about 25, a shot a swag on its top bar (#1279).
+        /// </para>
         /// </summary>
-        private static Design Bell() => SilhouetteSolid("Bell", BELL_DEPTH, shots: 40, ceilingStep: 8,
-            (x, z, i) => BellPart(x, z, i), BellColour, BellKind, payoff: (x, z, i) => BellPart(x, z, i) == 5);
+        private static Design Bell() => SilhouetteSolid("Bell", BELL_DEPTH, shots: 54, ceilingStep: 10,
+            SwagPart, SwagColour, BellKind, payoff: (x, z, i) => BellPart(x, z, i) == 5);
 
         /// <summary>0 air, 1 a stave, 2 the crown ring, 3 the lip band and the floor's ribs, 4 the floor's glass, 5 the clapper and its cord.</summary>
         private static int BellPart(int x, int z, int i)
@@ -599,7 +609,7 @@ namespace BS3D.Tools.LevelGen
         private static BallKind BellKind(int x, int z, int i) =>
             BellPart(x, z, i) == 4 ? BallKind.Transparent : BallKind.Normal;
 
-        //THE BELL AMONG ITS SWAGS (#1278), A PROTOTYPE IN NO SET: the fourth level drawn to the length target, by the
+        //THE BELL AMONG ITS SWAGS (#1278): the fourth level drawn to the length target, by the
         //template of Cat, Fish and Umbrella: the figure stays cell for cell and what the level gains hangs ROUND it, a
         //kind of piece of its own.
         //
@@ -613,7 +623,8 @@ namespace BS3D.Tools.LevelGen
         //and a foot, every thread to the glass alone: fun, but "there are too many loops, the level takes quite long
         //to finish", and they should either fall "each also to one shot, a joined top course", or be fewer. He cleared
         //it in about 40 and 37 shots of 54 and ran out once, where the play probe takes 42: with no shortcut to find
-        //(a swag was two shots at best) his shots were the probe's.
+        //(a swag was two shots at best) his shots were the probe's. Of the form below: "the length is good now, the top
+        //bar is practical", and about 25 shots.
         //
         //⚠ A TOP BAR ALONE MAKES THE LEVEL LONGER IN THE PROBE'S HANDS, NOT SHORTER: it is one more group a swag, and
         //a player who does not aim for it clears four groups where there were three. Eight swags with top bars took
@@ -650,15 +661,6 @@ namespace BS3D.Tools.LevelGen
             new(2, 5, 1, 5), new(11, 14, 1, 4),
             new(7, 10, 1, 5, Turned: true), new(7, 10, 15, 4, Turned: true),
         };
-
-        /// <summary>
-        /// The bell among its swags. 54 shots and the glass every 10, which is Umbrella's budget, the set entry it is
-        /// played under until it takes Bell's place (<c>level=Umbrella levelfile=</c>): the play probe clears it in 40
-        /// shots (39 to 42 over eight deals) where the bell alone takes 20 (17 to 34), and at this budget it hung 0
-        /// times in 5 with the line never nearer than 4.9 and eleven shots to spare in the dearest deal.
-        /// </summary>
-        private static Design BellInSwags() => SilhouetteSolid("BellSwags", BELL_DEPTH, shots: 54, ceilingStep: 10,
-            SwagPart, SwagColour, (x, z, i) => BellKind(x, z, i), payoff: (x, z, i) => BellPart(x, z, i) == 5);
 
         /// <summary><see cref="BellPart"/>'s 0 to 5, and round it 6 a thread of a swag and 7 a bar of it, the top one or the foot.</summary>
         private static int SwagPart(int x, int z, int i)
