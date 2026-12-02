@@ -80,7 +80,7 @@ namespace Prazsky.Core.Render
             (((packed & 0x7C00_7C00_7C00_7C00UL) + 0x0400_0400_0400_0400UL) & 0x8000_8000_8000_8000UL) == 0;
 
         /// <summary>
-        /// The scene as it is complete and before anything reads it, still bound. No target is bound afterwards.
+        /// The scene as it is complete and before anything reads it. No target is bound afterwards.
         /// </summary>
         internal void LookAtScene(RenderTarget2D scene)
         {
@@ -94,6 +94,9 @@ namespace Prazsky.Core.Render
                     _nan = new Texture2D(device, 1, 1, false, SurfaceFormat.HalfVector4);
                     _nan.SetData(new[] { new HalfVector4 { PackedValue = 0x3C00_7E00_7E00_7E00UL } });
                 }
+
+                //Bound here and not taken as bound: the Game's velocity pass is the last thing drawn before a level's resolve
+                device.SetRenderTarget(scene);
                 Stamp(_nan, new Rectangle(scene.Width / 2, scene.Height / 2, 1, 1));
             }
 

@@ -1,4 +1,4 @@
-# Other drivers: WARP and the D3D11 debug layer (#1252)
+# Other drivers: WARP, the D3D11 debug layer and numbers that are not numbers (#1252)
 
 Part of [Rendering](../rendering.md).
 
@@ -48,8 +48,47 @@ The same menu sweep on the Ryzen 7 2700U's **Radeon Vega 10** (GCN 5, device `15
 - The benchmark's own probe agrees (`benchmark` at `Low` and Potato, full screen 1080p): every tour's frame `Ok`, every HDR patch at `Low` finite.
 - ⚠ **`[audio] no audio device ... (NullReferenceException)` in every run** was this machine, not the game: Windows listed no active playback endpoint (only a disconnected monitor's HDMI audio), and the game played on without sound as it says it does.
 
+## A pixel that is not a number
+
+A shader that divides by zero, normalizes nothing or raises a negative number to a power draws a NaN. Which cards do it differs, because the specification leaves room: a sine may come back 0.0008 past 1.
+
+**One such pixel was a black octagon half the screen tall.** The glare's pyramid averages the scene down to a thirty-second of its size and back up, and an average with a NaN in it is a NaN: one planted texel of a 2560x1440 scene became 27 140 of the 230 400 in the glare. The motion blur by itself spread it over up to 13 pixels where something moved fast.
+
+- **The barrier is `Finite()` in `Finite.fxh`**, `min(max(x, 0), 1000)`, at the three passes that spread the scene: the glare's bright pass, the downsample (the defocus's first step) and every tap of the motion blur. The bad pixel stays one black pixel. **A new pass that reads the scene into more than one pixel takes it through `Finite()` too.** The limit is ten times the brightest the game was measured to draw (96, the victory fireworks at Ultra; the scenes alone reach 22).
+- ⚠ **Never `isnan()` or `isfinite()`: the compiler takes them away without a word** (`isfinite(x) ? x : 0` compiles to a `mov`). `max` stays, and Direct3D defines `max(NaN, 0)` as 0.
+- ⚠ **`saturate()` round a sine is taken away too.** The compiler holds `sin` and `cos` to be within 1, so `saturate(0.5 + 0.5 * sin(x))`, `saturate(1 - abs(sin(x)))` and `max(.., 0)` round either vanish, and a `pow` with a fractional exponent gets the hair under zero. Two places had the guard in the source, one with a comment saying why, and neither had it in the program. **A limit above zero stays: `max(.., 1e-6)`.** `python Tools/shader-sine-guards.py` finds them: it compiles every entry point (400 programs, about two minutes) and walks the bytecode with the range each register can hold. It named nine in the shaders as they were (the gravity ball, the marble, the wormhole twice, Potato's dream sky) and none now. A `pow` with a small whole exponent is multiplies and needs no guard.
+- ⚠ **With MSAA an interpolated 0 to 1 is not in 0 to 1.** A pixel a triangle covers but whose centre it does not is shaded at that centre, outside the triangle, so a power of a texture coordinate needs its `saturate` (`Flame.fx`).
+- A floor that keeps a `normalize` off zero must have a square the GPU keeps: 1e-20 squared is under float's smallest normal number and Direct3D flushes it to zero (`RELIEF_FLOOR_LEAST` in `Noise.fxh`).
+
+### Counting them: `nancheck`
+
+`nancheck` (every tenth frame), `nancheck=<n>` (every n-th) and `nancheck=plant`, in the Testbed and the Game. The whole HDR scene is read back before anything reads it, and so is the glare made of it; the first twelve faulty frames are reported with the place and the value, and every twenty looks a summary:
+
+```text
+[nan] frame 1: 1 of 3686400 texels are not finite, the first at 1280,720 of 2560x1440: NaN NaN NaN 1
+[nan] 20 frames, 73728000 texels: 0 not finite in 0 frame(s), 0 in the glare; 0 negative (least 0), brightest 3.4
+```
+
+- **`plant`** draws one NaN into the middle of every frame's scene: the check seen to fire, and a picture of what one bad texel does to a pass.
+- Negative light is counted beside it and is no fault: the barrier stops it at the glare.
+- An instrument: a look takes tens of milliseconds. Potato's path has no HDR scene and ignores it. It does not read the shadow maps, the velocities, the cloud and the sky's own targets or a mirror's: a NaN made there is seen once it reaches the scene.
+
+**The count (2026-12-02, RX 6900 XT and WARP): no texel that was not a number.**
+
+About 23 900 frames, 43 thousand million texels, some before the guards and some after:
+
+- **The Testbed**: every scene from ten cameras and samplings (ssaa 1 and 2, `rscale=0.6`, straight up, straight down, far out, under the island), 1280x720; the ten ball materials over the maps of every special kind.
+- **The Game on the Radeon**: every scene behind the main menu at Low and at Ultra; the victory fireworks, two bomb chains, a line loss with the laser net, the benchmark's gun on the city's biggest level, the finale and Help's balls, all at Ultra.
+- **The Game on WARP**: every scene behind the menu at Low, the benchmark's gun at High, and the gravity ball with marble at Ultra.
+
+So the guards above are for a card that was not here. What was there: **light under zero**, a few texels a frame at ssaa 1 in the meadow and the aurora (down to -0.14 on the Radeon and -0.19 on WARP). It draws as a dark speck and was not traced.
+
+### Gradients inside a branch
+
+A `ddx`, a `ddy` or a `tex2D` is undefined where the four pixels of a quad take different ways. In the 252 pixel programs' bytecode (764 gradient operations) one place is left where they can: the ceiling glass's exit facets (`GlassPS`). The source takes their footprints before the branch and the compiler moves them into it, so along the seam between two exit faces a facet's edge may be softened over a wrong width. Nothing else depends on it, and flattening the branch would cost every glass pixel. The palm's and the rig's are moved the same way, and harmlessly: what they branch on is one value across a triangle. Potato's `FxaaPS` samples a texture with one level after an early return, where the gradient picks nothing.
+
 ## What the check cannot say
 
 - **It is not an Intel GPU.** The layer checks what the game asks of Direct3D, and WARP draws it a second way, but neither runs an Intel driver's own shader compiler, where a vendor's bugs live. A run on a real Intel machine stays the only proof of that, and `d3ddebug` there adds nothing the Radeon's did not: the layer's checks are the runtime's, not the driver's.
-- **OpenGL is not covered.** GamePi and GameAndroid draw through MojoShader's GLSL, checked by their own builds ([The shared effects on OpenGL ES](opengl-es.md)), not by this.
+- **OpenGL is not covered.** GamePi and GameAndroid draw through MojoShader's GLSL, checked by their own builds ([The shared effects on OpenGL ES](opengl-es.md)), not by this. GLSL leaves `max()` of a NaN to the driver, so there `Finite()` is likely to help and not certain to.
 - **A frame was looked at, not compared.** The sweep's frames were judged as plausible pictures of their scenes on contact sheets, not diffed against the Radeon's.

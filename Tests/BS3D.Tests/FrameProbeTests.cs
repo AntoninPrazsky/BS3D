@@ -1,6 +1,7 @@
 using BS3D.Screens;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics.PackedVector;
+using Prazsky.Core.Render;
 using Xunit;
 
 namespace BS3D.Tests
@@ -56,6 +57,41 @@ namespace BS3D.Tests
 
             //Only the first count are read
             Assert.Equal(0, FrameProbe.CountNonFinite(hdr, 10, out _));
+        }
+
+        /// <summary>Every lane by itself, beside the largest halves there are: the bits are added, so a carry must not reach the next lane (#1252).</summary>
+        [Theory]
+        [InlineData(0)]
+        [InlineData(1)]
+        [InlineData(2)]
+        [InlineData(3)]
+        public void ATexelIsFiniteByEveryOneOfItsLanes(int lane)
+        {
+            foreach (float neighbour in new[] { 0f, 65504f, -65504f })
+            {
+                foreach (float value in new[] { 0f, -0f, 1f, 65504f, -65504f, 6e-8f }) Assert.True(NonFiniteCheck.IsFinite(With(value, neighbour)), $"{value} beside {neighbour}");
+                foreach (float value in new[] { float.NaN, float.PositiveInfinity, float.NegativeInfinity }) Assert.False(NonFiniteCheck.IsFinite(With(value, neighbour)), $"{value} beside {neighbour}");
+            }
+
+            ulong With(float value, float neighbour)
+            {
+                var lanes = new[] { neighbour, neighbour, neighbour, neighbour };
+                lanes[lane] = value;
+                return Texel(lanes[0], lanes[1], lanes[2], lanes[3]).PackedValue;
+            }
+        }
+
+        [Fact]
+        public void NancheckTakesNothingANumberOrPlant()
+        {
+            Assert.True(NonFiniteCheck.TryParse("", out int every, out bool plant));
+            Assert.Equal((NonFiniteCheck.DEFAULT_EVERY, false), (every, plant));
+            Assert.True(NonFiniteCheck.TryParse("3", out every, out plant));
+            Assert.Equal((3, false), (every, plant));
+            Assert.True(NonFiniteCheck.TryParse("plant", out every, out plant));
+            Assert.Equal((NonFiniteCheck.DEFAULT_EVERY, true), (every, plant));
+
+            foreach (string wrong in new[] { "0", "-1", "often" }) Assert.False(NonFiniteCheck.TryParse(wrong, out _, out _), wrong);
         }
     }
 }

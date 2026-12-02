@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-02 — #1252 vadný pixel a záře — desktop RDT-PC, Claude Code (bs3d-08)
+
+Hotovo: statická půlka kontroly pro cizí ovladače. Jediný vadný pixel (NaN) udělal přes záři černý osmiúhelník přes půl obrazovky. Teď ho před září, rozostřením a rozmazáním pohybem zastaví `Finite()`. Argument `nancheck` vadné pixely počítá v Testbedu i ve hře: za 23 900 snímků ve všech scénách žádný, na Radeonu ani na WARP. Běžný obraz je ve třinácti kapitolách shodný na pixel.
+
+⚠ Překladač zahodí `isfinite()` vždy a `saturate()` i `max(.., 0)` kolem sinu také. Ochrana ve zdrojáku tedy nestačí: piš `max(.., 1e-6)` a pusť `Tools/shader-sine-guards.py`. Na starých shaderech našel devět míst, dvě z nich s ochranou ve zdrojáku.
+
+Otevřené: skutečný Intel nikdo nezkusil. Louka a Aurora mají při ssaa 1 pár pixelů se záporným světlem.
+
 ## 2026-12-02 — #1291 siréna na klávesnici při prohře — desktop RDT-PC, Claude Code (bs3d-08)
 
 Hotovo: přes červené pulzování přejíždí jednou za pulz světle červený paprsek (`KeyLightModel.Siren`), jako otáčející se maják. Bílá je jen uprostřed paprsku; zbytek klávesnice zůstává sytě červený.

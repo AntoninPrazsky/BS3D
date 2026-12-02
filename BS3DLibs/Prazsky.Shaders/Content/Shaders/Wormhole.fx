@@ -114,8 +114,9 @@ float4 WormholePS(WormholeVertexOutput input) : COLOR0
         float armsA = 0.5 + 0.5 * cos(ARMS * (theta + TWIST * logR) - spin);
         float armsB = 0.5 + 0.5 * cos(ARMS_B * (theta + TWIST_B * logR) - spin * 1.37 + 1.3);
         float armsC = 0.5 + 0.5 * cos(ARMS_C * (theta + TWIST_C * logR) - spin * 1.9 + 4.1);
-        //saturate()d before the pow: a cos that overshoots -1 by a rounding would hand pow a negative base and a NaN
-        float arms = saturate(0.55 * armsA * armsA + 0.5 * pow(saturate(armsB), 6.0) + 0.35 * pow(saturate(armsC), 10.0));
+        //Held over zero before the pow: a cos that overshoots -1 by a rounding would hand pow a negative base and a NaN.
+        //max(.., 1e-6) and not saturate(), which the compiler takes away round a cosine (Finite.fxh, #1252)
+        float arms = saturate(0.55 * armsA * armsA + 0.5 * pow(max(armsB, 1e-6), 6.0) + 0.35 * pow(max(armsC, 1e-6), 10.0));
 
         //Gone at the rim, gone again just outside the throat; hotter inwards
         float envelope = smoothstep(1.0, 0.5, r) * smoothstep(THROAT, THROAT + 0.08, r);

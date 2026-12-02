@@ -424,6 +424,7 @@ float4 ReconstructPS(VertexShaderOutput input) : COLOR
 //      the tiles round a moving object can be seen in the same frame as the object, where they belong
 float DebugMode;
 
+//X4000 left on purpose: every branch but the two that return sets both velocity and third, and the two return their own.
 float4 DebugPS(VertexShaderOutput input) : COLOR
 {
     float2 uv = input.TexCoord;

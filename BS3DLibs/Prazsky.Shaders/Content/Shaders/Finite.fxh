@@ -8,6 +8,11 @@
 //instruction, and Direct3D defines it to return the operand that IS a number, so it has to come first: min() alone would
 //turn a NaN into the limit. GLSL leaves a NaN in max() to the driver, so under GL this is a hope and not a promise.
 //
+//⚠ THE SAME TRAP ROUND A SINE, for whoever guards a pow() or a sqrt(): the compiler takes sin() and cos() to lie within 1,
+//and Direct3D lets a GPU be 0.0008 past it. So saturate(0.5 + 0.5 * sin(x)), saturate(1 - abs(sin(x))) and max(.., 0) round
+//either are all compiled away, and a base a hair under zero reaches the pow: a NaN on that card and none on this one. A limit
+//ABOVE zero stays: max(0.5 + 0.5 * sin(x), 1e-6). Tools/shader-sine-guards.py finds them in the compiled programs.
+//
 //The limit is for an infinity, which is no brighter a thing to say than any other overflow. The brightest the game has been
 //measured to draw is under a tenth of it (docs/rendering/strict-drivers.md), so nothing real is touched.
 static const float RADIANCE_LIMIT = 1000.0;
