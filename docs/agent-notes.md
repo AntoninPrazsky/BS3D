@@ -20,6 +20,16 @@ Pravidla:
 
 ---
 
+## 2026-12-02 — #1283 shluk se uvolní už v průletu — desktop RDT-PC, Claude Code
+
+Majitel: mapa při úvodním průletu visí pod stropem a nedotýká se ho, ke sklu se „přisaje“ teprve se startem hry.
+
+Hotovo: shluk se uvolní 4,5 s před předáním kamery, na začátku posledního záběru (`ChapterIntro.RELEASE_LEAD_SECONDS`, `HoldsCluster`), a svět se od té chvíle krokuje i pod průletem. Přeskočení ho uvolní hned, benchmark ho drží až do předání, aby měřil totéž co dřív. Mezera je celá koule (1,0): nahoře je za 0,45 s, v klidu asi za 2 s.
+
+⚠ Uvolnění stojí kdekoli jeden snímek 18–20 ms. Po prologu padne na střih, v průletech, které přistávají (louka, poušť, Big Top, města), doprostřed letu.
+
+Otevřené: verdikt okem; telefon a Pi neměřeny.
+
 ## 2026-12-02 — #1281 hudba pauzy v nastavení — desktop RDT-PC, Claude Code
 
 Majitel: „Ten zvuk hry by se mohl ozvat pouze pokud je uživatel na stránce s nastavením zvuku, jinak ta pause music, pokud je pause.“

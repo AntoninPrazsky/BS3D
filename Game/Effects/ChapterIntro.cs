@@ -75,6 +75,12 @@ namespace BS3D.Effects
         /// <summary>How long it still runs before it ends on its own, 0 when it is not running.</summary>
         public float Remaining => _running ? MathF.Max(TotalSeconds - _elapsed, 0f) : 0f;
 
+        /// <summary>
+        /// Whether the flight still holds the level's cluster as it was built (#690, #1283): until
+        /// <see cref="RELEASE_LEAD_SECONDS"/> before it hands the lens back, or until a skip ends it.
+        /// </summary>
+        public bool HoldsCluster => _running && Remaining > RELEASE_LEAD_SECONDS;
+
         public float Blend => _blend;
 
         /// <summary>
@@ -144,6 +150,19 @@ namespace BS3D.Effects
         //class doc). Long enough for one proper look at the cluster before the gun is handed over. Internal for the
         //tests that hold a prologue's whole length.
         internal const float ARRIVAL_SECONDS = 4.5f;
+
+        /// <summary>
+        /// How long before the hand-over the cluster is let go (#1283). It is built a ball's diameter under where it hangs, so
+        /// held to the very end (#690) it floated under the glass, not touching it, for as long as the lens looked at it, and
+        /// jumped up to the glass as play began: the owner's note. At the last leg's length the whole spring is under the lens:
+        /// up to the glass in 0.45 s, one dip and back by 1.5 s, the strands swaying on (the seven openers of v1.0's scenes),
+        /// and the glass's sockets are their own again (<c>ClusterStartSwing</c>, 1.8 s) well before the gun answers.
+        /// <para>
+        /// ⚠ The last leg's length and not a round figure: after a prologue that leg opens on a cut, so the release, which
+        /// costs a frame of 18 to 20 ms on the desktop, falls on the cut, where no motion shows it.
+        /// </para>
+        /// </summary>
+        internal const float RELEASE_LEAD_SECONDS = ARRIVAL_SECONDS;
 
         //The tour flown this time: all four keys, or after a prologue only the last two (their own arrays,
         //filled in Begin, so Frame walks whichever it is handed and allocates nothing).

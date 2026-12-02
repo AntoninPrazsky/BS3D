@@ -1094,8 +1094,15 @@ namespace BS3D.Screens
         private readonly ChapterIntro _chapterIntro = new();
 
         //The level's cluster is built and still hangs stiff, waiting for ReleaseCluster (#690): set by BuildCluster,
-        //cleared when the release runs - at once, or when a chapter intro hands the lens back
+        //cleared when the release runs - at once, or as a chapter intro comes to its last leg (#1283)
         private bool _releasePending;
+
+        /// <summary>
+        /// Whether a chapter's tour still holds the cluster as it was built (<see cref="ChapterIntro.HoldsCluster"/>). A
+        /// benchmark's play holds it to the hand-over: its intro and its action are measured apart, so the world is first
+        /// stepped under the action, as it was in every run before #1283. A capture's clips show the game as it plays.
+        /// </summary>
+        private bool IntroHoldsCluster => _run.Benchmark && !Game.Capturing ? _chapterIntro.Running : _chapterIntro.HoldsCluster;
 
         //Whether this level's HUD has been drawn once (#1240): false from the build until its first frame
         private bool _hudWarmed;
@@ -1687,8 +1694,8 @@ namespace BS3D.Screens
                     $"[introshot] +{_chapterIntro.Elapsed:F3} s: lens ({lens.X:F2}, {lens.Y:F2}, {lens.Z:F2}) looking at ({look.X:F2}, {look.Y:F2}, {look.Z:F2})"));
             }
 
-            //And the cluster it held still is let go the moment it hands the lens back (#690) - see ReleaseCluster
-            if (_releasePending && !_chapterIntro.Running) ReleaseCluster();
+            //And the cluster it held still is let go as it comes to its last leg (#690, #1283) - see ReleaseCluster
+            if (_releasePending && !IntroHoldsCluster) ReleaseCluster();
 
             //A step that came due while the shot was in the air waits here for its moment — see
             //CeilingDescent.Update. Before the physics step, so a released step slides on the same frame. The
@@ -1704,9 +1711,9 @@ namespace BS3D.Screens
             if (TryTakeForcedDetonation()) DetonateForTesting();
 
             //The level's own play clock (#546), on the frame's real seconds: here, beside the step, is exactly
-            //the time the level is being played - and not while a chapter intro holds the release (#690's review), or a
-            //chapter opener's first attempt would submit a clear nine seconds longer than its retry, nor while any camera
-            //takeover has the lens (#1045: the drop cinematic's seconds are not the player's)
+            //the time the level is being played - and not while a chapter intro holds the release (#690's review) or flies on
+            //after it (#1283), or a chapter opener's first attempt would submit a clear nine seconds longer than its retry, nor
+            //while any other camera takeover has the lens (#1045: the drop cinematic's seconds are not the player's)
             _run.Seconds += PlayClock.Counts(elapsed, _releasePending, CameraTakeoverEngaged);
 
             //NOT STEPPED WHILE THE RELEASE WAITS (#690's review): stepped through a chapter intro at the builder's stiff

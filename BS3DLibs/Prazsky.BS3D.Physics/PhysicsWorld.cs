@@ -329,8 +329,8 @@ namespace Prazsky.BS3D.Physics
 
         /// <summary>
         /// Wakes every ball of <paramref name="balls"/> without touching its sleep threshold — what a release that comes
-        /// late needs (#690): a cluster left hanging still through a chapter intro has fallen asleep by the time the lens
-        /// hands back, and a socket re-described on a sleeping island moves nothing until something wakes it.
+        /// late needs (#690): a cluster left hanging still through a chapter intro may have fallen asleep before it is let
+        /// go, and a socket re-described on a sleeping island moves nothing until something wakes it.
         /// </summary>
         public void WakeCluster(PhysicsBall[,,] balls)
         {
@@ -438,7 +438,7 @@ namespace Prazsky.BS3D.Physics
         /// with no solve and no integration, so no body moves. A freshly hung cluster touches its neighbours everywhere,
         /// and the world's first step otherwise pays for creating every one of those contacts at once: a 959-ball
         /// cluster's ~5000 took 15 ms of a 19.8 ms first step on a Ryzen 5 3600, and on a level a chapter's tour opens
-        /// that step lands on the frame the tour hands the gun over. Primed while the level is built, that first step
+        /// that step lands in the tour's last leg (#1283). Primed while the level is built, that first step
         /// finds the pairs already made. Nothing is listening yet (the contact stream reports registered shots only),
         /// and the stream is flushed as a step flushes it.
         /// </summary>

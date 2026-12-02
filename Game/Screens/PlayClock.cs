@@ -8,7 +8,7 @@ namespace BS3D.Screens
     /// <para>
     /// <b>It stands still while the camera is taken over</b> (#1045, the owner's ruling 2026-11-02: "the clock never runs
     /// while the camera follows the falling balls"): the drop cinematic, whether a shot or a cut set it off, and the chapter's
-    /// tour, which holds the cluster's release besides (#690). Neither is the player's time: the gun does not answer while
+    /// tour, which holds the cluster's release besides until its last leg (#690, #1283). Neither is the player's time: the gun does not answer while
     /// the lens is elsewhere, and a drop cinematic is up to <c>DropCinematic.MAX_SECONDS</c> a time, which a fast clear would
     /// otherwise pay for its own reward. The line's loss and the unused balls' volley are takeovers too, but they come after
     /// the level is decided and its seconds frozen (<c>LevelRun.EndSeconds</c>). What does not stop it: the overview's focus
