@@ -85,13 +85,14 @@ namespace BS3D.Screens
         private readonly float[] _hdrBrightest = new float[SEGMENTS.Length];
         private bool _probed, _skipNext;
 
-        //The finale (BenchmarkSwarm): a storm of the game's balls grown until the frame drops under 60 FPS, in a scene whose own
-        //cost is small and fixed, so what grows is the balls'. Its figures are kept once it ends, and the storm let go
+        //The finale (BenchmarkSwarm): a storm of the game's balls grown until it costs a fixed slice of time over the scene it
+        //stands in, at one tier and one height whatever the player's. Its figures are kept once it ends, and the storm let go
         private static readonly SceneKind SWARM_SCENE = SceneKind.Space;
         private BenchmarkSwarm _swarm;
         private bool _swarmMeasured, _swarmCapped;
-        private int _swarmHeld, _swarmBrokeAt, _swarmSteps;
-        private float _swarmHeldMedian, _swarmBrokenMedian;
+        private int _swarmHeld, _swarmBrokeAt, _swarmSteps, _swarmRows;
+        private float _swarmHeldMedian, _swarmBrokenMedian, _swarmSceneMedian, _swarmBudget;
+        private QualityLevel _swarmTier;
 
         //The physics segment (PhysicsBench): stepped a frame's slice at a time so the window keeps answering on a slow machine;
         //measured is false until every step is taken
@@ -261,15 +262,11 @@ namespace BS3D.Screens
                 });
             }
 
-            //The swarm: how many of the game's balls this machine draws at 60 FPS, a figure two machines compare by
+            //The swarm: how many of the game's balls this machine draws in the slice, a figure two machines compare by
             if (_swarmMeasured)
                 column.Widgets.Add(new Label
                 {
-                    Text = _swarmCapped
-                        ? string.Create(CultureInfo.InvariantCulture, $"Swarm: more than {_swarmHeld:N0} balls at 60 FPS (the most it asks)")
-                        : _swarmHeld > 0
-                            ? string.Create(CultureInfo.InvariantCulture, $"Swarm: {_swarmHeld:N0} balls at 60 FPS")
-                            : string.Create(CultureInfo.InvariantCulture, $"Swarm: fewer than {_swarmBrokeAt:N0} balls at 60 FPS"),
+                    Text = BenchmarkSwarm.ResultLine(_swarmHeld, _swarmBrokeAt, _swarmCapped, _swarmTier == QualityLevel.Potato),
                     Font = FontBody,
                     TextColor = BS3DGame.MENU_TEXT,
                     HorizontalAlignment = HorizontalAlignment.Center,
@@ -601,21 +598,26 @@ namespace BS3D.Screens
             BeginSwarm();
         }
 
-        //The finale: the storm's places worked out, its scene put up and the front end's camera held on its wide turn, so the
-        //run's every frame looks at the storm from outside it; the ramp starts once the scene's first frames have gone
+        //The finale: the swarm's own tier and rows put on, the storm's places worked out, its scene put up and the front end's
+        //camera held on its wide turn, so the run's every frame looks at the storm from outside it; the ramp starts once the
+        //scene's first frames have gone, with the scene alone
         private void BeginSwarm()
         {
             _phase = Phase.Swarm;
+            Game.HoldSwarmConditions();
+            _swarmTier = Game.Quality;
+            _swarmRows = Game.RenderRows;
             Game.SetScene(SWARM_SCENE);
             _swarm = new BenchmarkSwarm();
             _swarm.Prepare();
             Game.BenchmarkSwarm = _swarm;
             Game.Backdrop?.HoldOnWideTurn(true);
-            BeginPart("SWARM", SEGMENTS.Length + 1, "60 FPS", BenchmarkSwarm.BUDGET_MILLISECONDS);
+            //The graph's line is 60 FPS until the scene alone is measured, and the swarm's own budget from there (StepSwarm)
+            BeginPart("SWARM", SEGMENTS.Length + 1, "60 FPS", 1000f / 60f);
             _phaseSeconds = 0f;
             _lastTick = Stopwatch.GetTimestamp();
             Console.WriteLine(string.Create(CultureInfo.InvariantCulture,
-                $"[bench] swarm in {SceneRenderer.SceneName(SWARM_SCENE)}: from {BenchmarkSwarm.START_BALLS} balls, x{BenchmarkSwarm.GROWTH} every {BenchmarkSwarm.STEP_SECONDS} s while the median frame holds {BenchmarkSwarm.BUDGET_MILLISECONDS:0.00} ms"));
+                $"[bench] swarm in {SceneRenderer.SceneName(SWARM_SCENE)} at {_swarmTier}, {_swarmRows} rows: from {BenchmarkSwarm.START_BALLS} balls, x{BenchmarkSwarm.GROWTH} every {BenchmarkSwarm.STEP_SECONDS} s while the storm costs at most {BenchmarkSwarm.SLICE_MILLISECONDS:0.00} ms over the scene alone"));
         }
 
         //One frame of the finale: the scene's first frames apart, then the ramp; when it is over its figures are kept and
@@ -629,9 +631,20 @@ namespace BS3D.Screens
             }
 
             Tally(milliseconds, milliseconds / 1000f, apart: false);
-            if (!_swarm.Tick(milliseconds) || !_swarm.Done) return;
+            bool sceneAlone = _swarm.Budget == 0f;
+            if (!_swarm.Tick(milliseconds)) return;
+
+            if (sceneAlone)
+            {
+                _partBudget = _swarm.Budget;
+                _partBudgetCaption = string.Create(CultureInfo.InvariantCulture, $"scene + {BenchmarkSwarm.SLICE_MILLISECONDS:0.0} ms");
+            }
+
+            if (!_swarm.Done) return;
 
             _swarmMeasured = true;
+            _swarmSceneMedian = _swarm.SceneMedian;
+            _swarmBudget = _swarm.Budget;
             _swarmHeld = _swarm.Held;
             _swarmHeldMedian = _swarm.HeldMedian;
             _swarmBrokeAt = _swarm.BrokeAt;
@@ -640,20 +653,22 @@ namespace BS3D.Screens
             _swarmCapped = _swarm.Capped;
             ReleaseSwarm();
             Console.WriteLine(string.Create(CultureInfo.InvariantCulture,
-                $"[bench] swarm: held {_swarmHeld} balls (median {_swarmHeldMedian:0.00} ms)")
+                $"[bench] swarm: the scene alone {_swarmSceneMedian:0.00} ms, held {_swarmHeld} balls (median {_swarmHeldMedian:0.00} ms)")
                 + (_swarmCapped ? ", the most it asks"
                     : string.Create(CultureInfo.InvariantCulture, $", broke at {_swarmBrokeAt} ({_swarmBrokenMedian:0.00} ms)"))
                 + string.Create(CultureInfo.InvariantCulture, $" after {_swarmSteps} steps"));
             BeginPhysics();
         }
 
-        //The storm let go: out of the frame, its places dropped, and the front end's camera free to fly in again
+        //The storm let go: out of the frame, its places dropped, the front end's camera free to fly in again, and the player's
+        //own tier and resolution back
         private void ReleaseSwarm()
         {
             if (_swarm == null) return;
 
             _swarm = null;
             Game.BenchmarkSwarm = null;
+            Game.ReleaseSwarmConditions();
             Game.Backdrop?.HoldOnWideTurn(false);
         }
 
@@ -788,8 +803,13 @@ namespace BS3D.Screens
             if (_swarmMeasured)
                 swarm = new JsonObject
                 {
+                    ["method"] = BenchmarkSwarm.METHOD,
                     ["scene"] = SceneRenderer.SceneName(SWARM_SCENE),
-                    ["budgetMs"] = Math.Round(BenchmarkSwarm.BUDGET_MILLISECONDS, 3),
+                    ["tier"] = _swarmTier.ToString(),
+                    ["rows"] = _swarmRows,
+                    ["sceneMedianMs"] = Math.Round(_swarmSceneMedian, 3),
+                    ["sliceMs"] = Math.Round(BenchmarkSwarm.SLICE_MILLISECONDS, 3),
+                    ["budgetMs"] = Math.Round(_swarmBudget, 3),
                     ["startBalls"] = BenchmarkSwarm.START_BALLS,
                     ["minBalls"] = BenchmarkSwarm.MIN_BALLS,
                     ["growth"] = BenchmarkSwarm.GROWTH,
@@ -893,6 +913,7 @@ namespace BS3D.Screens
             _readoutUnit.Clear();
             if (physics) _readoutUnit.Append("a step, ").Append(_physicsBalls).Append(" balls");
             else if (apart) _readoutUnit.Append("warming up");
+            else if (_phase == Phase.Swarm && _swarm is { Balls: 0 }) _readoutUnit.Append("the scene alone");
             else if (_phase == Phase.Swarm && _swarm != null && mean > 0f)
                 _readoutUnit.Append(_swarm.Balls).Append(CultureInfo.InvariantCulture, $" balls, {1000f / mean:0} FPS");
             else if (mean > 0f) _readoutUnit.Append(CultureInfo.InvariantCulture, $"{1000f / mean:0} FPS");

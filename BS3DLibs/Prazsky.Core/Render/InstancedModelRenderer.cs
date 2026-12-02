@@ -432,6 +432,8 @@ namespace Prazsky.Core.Render
         //uniform no program reads, and the MapEditor's and the Testbed's older shader builds need not carry them
         private EffectTechnique _wornMetalTechnique;
         private EffectTechnique _wornMetalEnclosedTechnique;
+        private EffectTechnique _inlaidGoldTechnique;
+        private EffectTechnique _inlaidGoldSeatTechnique;
         private EffectTechnique _enclosedTechnique;
         private EffectParameter _wearAmountParam, _wearGrainParam, _wearProfileParam, _wearCornersParam, _wearBandsParam;
 
@@ -791,6 +793,26 @@ namespace Prazsky.Core.Render
         /// the Potato path knows only its own reading of the direction.
         /// </summary>
         public bool Enclosed { get; set; }
+
+        /// <summary>
+        /// Draws the plain material as a <b>flat band of brushed gold let into stone</b> (#1287): the
+        /// <c>InstancedInlaidGold</c> technique, which spreads the lights into streaks across the brushing, has no diffuse
+        /// body, and draws the joints, the bevel and the wear a flat ribbon has no geometry for. The alloy is
+        /// <see cref="BasicEffectParams.SpecularColor"/>, and <see cref="SpecularAmbientStrength"/> below 1 makes it an older,
+        /// darker gold; <see cref="Metalness"/> is the Potato path's alone here. ⚠ Only for <see cref="FunnelRimsMesh"/>: the
+        /// program reads where it is on the band from that mesh's texture coordinate. A part that selects any other
+        /// technique ignores it.
+        /// </summary>
+        public bool InlaidGold { get; set; }
+
+        /// <summary>
+        /// Draws the plain material as a <b>turned piece of the ring's gold</b> (#1296): the <c>InstancedInlaidGoldSeat</c>
+        /// technique, <see cref="InlaidGold"/>'s light on a part turned about its own Y, with nothing of the ring's joints and
+        /// edges. Drawn through <see cref="ArenaIsland.DrawGold"/>, so it is the ring's metal in every scene. ⚠ Only for a mesh
+        /// whose texture coordinate's X says how far the part shuts a vertex in (0 open, 1 the bottom of a recess):
+        /// <see cref="LaserEmitterMesh.Part.Seat"/>. A part that selects any other technique ignores it.
+        /// </summary>
+        public bool InlaidGoldSeat { get; set; }
 
         /// <summary>
         /// Draws through <c>PotatoBand</c> on the Potato path (#804): <c>PotatoLit</c> for a mesh whose vertices carry
@@ -1623,6 +1645,8 @@ namespace Prazsky.Core.Render
             _wornMetalTechnique = _effect.Techniques["InstancedWornMetal"];
             _wornMetalEnclosedTechnique = _effect.Techniques["InstancedWornMetalEnclosed"];
             _enclosedTechnique = _effect.Techniques["InstancedModelEnclosed"];
+            _inlaidGoldTechnique = _effect.Techniques["InstancedInlaidGold"];
+            _inlaidGoldSeatTechnique = _effect.Techniques["InstancedInlaidGoldSeat"];
             _wearAmountParam = _effect.Parameters["WearAmount"];
             _wearGrainParam = _effect.Parameters["WearGrain"];
             _wearProfileParam = _effect.Parameters["WearProfile"];
@@ -2318,7 +2342,8 @@ namespace Prazsky.Core.Render
             else
             {
                 _effect.CurrentTechnique = Crystal ? _crystalTechnique : DrainGlass ? _drainGlassTechnique
-                    : PolishedMetal ? _polishedMetalTechnique : Enclosed ? _enclosedTechnique : _mainTechnique;
+                    : PolishedMetal ? _polishedMetalTechnique : InlaidGold ? _inlaidGoldTechnique : InlaidGoldSeat ? _inlaidGoldSeatTechnique
+                    : Enclosed ? _enclosedTechnique : _mainTechnique;
             }
         }
 

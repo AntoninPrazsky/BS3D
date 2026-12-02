@@ -3,26 +3,34 @@ using Prazsky.BS3D;
 using Prazsky.BS3D.GameStructure;
 using Prazsky.Core.Render;
 using System;
+using System.Globalization;
 
 namespace BS3D.Screens
 {
     /// <summary>
     /// <b>The benchmark's finale, the swarm</b> (#988): a storm of the game's own balls winding up round the island, ramped
-    /// until the frame no longer holds <see cref="BUDGET_MILLISECONDS"/>, and how many it held. The tours say whether a
-    /// machine holds the player's tier; this says how far past it the machine reaches, in one figure that grows with the
-    /// graphics card, so a machine nobody here owns (a stronger Pi, a new integrated GPU) is told apart without its name.
+    /// until it costs <see cref="SLICE_MILLISECONDS"/>, and how many balls that was. The tours say whether a machine holds the
+    /// player's tier; this says what the machine can do, in one figure two machines are compared by, so one nobody here owns
+    /// (a stronger Pi, a new integrated GPU) is told apart without its name.
+    /// <para>
+    /// <b>The figure is the machine's and not the tier's</b> (#1133): the storm is drawn at <see cref="TIER"/> and
+    /// <see cref="RENDER_HEIGHT"/> rows whatever the player has (<see cref="BS3DGame.HoldSwarmConditions"/>), and what it may
+    /// cost is counted over the same frame without it, measured first (<see cref="SceneMedian"/>). Held to 60 FPS at the
+    /// player's own tier, one graphics card read 3.7 times more at Medium than at High, and a laptop whose empty scene alone
+    /// missed 60 FPS read "fewer than 32", below the Pi. The Potato path is another renderer, so its figure stands apart.
+    /// </para>
     /// <para>
     /// <b>The balls are the game's</b>: the shared <see cref="BallRenderSet"/>, its LODs, its instancing and its shadow pass,
     /// fed through the frame's <see cref="BallDrawFrame"/> as the front end's preview is. So the figure is the cost the
-    /// game's levels are made of, CPU side and GPU side, on the player's own tier and resolution.
+    /// game's levels are made of, CPU side and GPU side.
     /// </para>
     /// <para>
-    /// <b>The ramp</b> (<see cref="Tick"/>, pure): <see cref="START_BALLS"/>, then <see cref="GROWTH"/> times more every
-    /// <see cref="STEP_SECONDS"/> while the median frame of the step (its first <see cref="STEP_SETTLE_SECONDS"/> left out:
-    /// the buffers grow and the new balls' first draws) stays within the budget. A step past it is measured once more, so a
-    /// hitch of the machine's own (a background task, a clock step) does not end the run; past it twice, the run ends, and
-    /// <see cref="Held"/> is the last count that held. At most <see cref="MAX_BALLS"/>. <b>The budget is 60 FPS on every
-    /// machine</b>, not the display's refresh the tours are judged by: a figure two machines can be compared by.
+    /// <b>The ramp</b> (<see cref="Tick"/>, pure): one step of the scene alone, which sets the <see cref="Budget"/>; then
+    /// <see cref="START_BALLS"/>, and <see cref="GROWTH"/> times more every <see cref="STEP_SECONDS"/> while the median frame
+    /// of the step (its first <see cref="STEP_SETTLE_SECONDS"/> left out: the buffers grow and the new balls' first draws)
+    /// stays within the budget. A step past it is measured once more, so a hitch of the machine's own (a background task, a
+    /// clock step) does not end the run; past it twice, the run ends, and <see cref="Held"/> is the last count that held. At
+    /// most <see cref="MAX_BALLS"/>.
     /// </para>
     /// <para>
     /// <b>A machine that cannot hold the first count is followed down</b>: halved (<see cref="DESCENT"/>) while nothing has
@@ -48,7 +56,7 @@ namespace BS3D.Screens
         /// <summary>How much a count that broke is cut while nothing has held: halves, so the Pi's way down is a few steps.</summary>
         public const int DESCENT = 2;
 
-        /// <summary>The fewest the storm is cut to: a machine that cannot hold these at 60 FPS cannot play the game.</summary>
+        /// <summary>The fewest the storm is cut to: a machine that cannot draw these in the slice cannot play the game.</summary>
         public const int MIN_BALLS = 32;
 
         /// <summary>The most the storm grows to: past a quarter of a million balls the figure says nothing a player needs.</summary>
@@ -57,8 +65,26 @@ namespace BS3D.Screens
         /// <summary>How long each count is held, and the first part of it left out of its median.</summary>
         public const float STEP_SECONDS = 1.2f, STEP_SETTLE_SECONDS = 0.3f;
 
-        /// <summary>The frame the swarm is held to: 60 FPS, on every machine (see the class).</summary>
-        public const float BUDGET_MILLISECONDS = 1000f / 60f;
+        /// <summary>
+        /// What the storm may add to the frame, on every machine (see the class): half of a 60 FPS frame, long enough that a
+        /// frame's own unevenness is small beside it and short enough that a weak machine's run still answers.
+        /// </summary>
+        public const float SLICE_MILLISECONDS = 1000f / 120f;
+
+        /// <summary>The tier the storm is drawn at, whatever the player's: the desktop path's lowest, which every machine on it can draw.</summary>
+        public const QualityLevel TIER = QualityLevel.Low;
+
+        /// <summary>
+        /// The rows the storm is drawn at, whatever the display's: a ball's pixels go with the square of them. A window with
+        /// fewer rows is drawn at its own, and the result says at how many.
+        /// </summary>
+        public const int RENDER_HEIGHT = 1080;
+
+        /// <summary>
+        /// Which definition of the figure a result carries: 1 was held to 60 FPS at the player's tier and resolution and
+        /// named no method, 2 is this one. The two do not compare.
+        /// </summary>
+        public const int METHOD = 2;
 
         //THE STORM: a funnel of balls round the island, its inner wall clear of the biggest cluster's reach and widening as it
         //rises, from just over the island's stone to well over the glass, in ARMS broad spiral arms that wind TURNS of the way
@@ -76,8 +102,14 @@ namespace BS3D.Screens
         //How fast the storm turns about the island's axis, radians a second: slow, a weather and not a carousel
         private const float TURN_RATE = 0.12f;
 
-        /// <summary>How many balls the storm has this step.</summary>
-        public int Balls { get; private set; } = START_BALLS;
+        /// <summary>How many balls the storm has this step: none in the first, which measures the scene alone.</summary>
+        public int Balls { get; private set; }
+
+        /// <summary>The median frame of the scene without the storm, 0 until it is measured.</summary>
+        public float SceneMedian { get; private set; }
+
+        /// <summary>The frame a count holds: the scene's own and <see cref="SLICE_MILLISECONDS"/>. 0 until the scene is measured.</summary>
+        public float Budget { get; private set; }
 
         /// <summary>The largest count whose step held the budget, 0 when not even <see cref="MIN_BALLS"/> did.</summary>
         public int Held { get; private set; }
@@ -91,7 +123,7 @@ namespace BS3D.Screens
         /// <inheritdoc cref="HeldMedian"/>
         public float BrokenMedian { get; private set; }
 
-        /// <summary>How many steps were measured, a count measured again included.</summary>
+        /// <summary>How many steps of the storm were measured, a count measured again included and the scene's own not.</summary>
         public int Steps { get; private set; }
 
         /// <summary>
@@ -128,12 +160,22 @@ namespace BS3D.Screens
             if (_stepSeconds < STEP_SECONDS) return false;
 
             //Once a step: the sort FrameStats makes is the step's one allocation
-            float median = _step.Summarize(BUDGET_MILLISECONDS).Median;
+            float median = _step.Summarize(Budget).Median;
             _step.Clear();
             _stepSeconds = 0f;
+
+            //The scene alone: what it costs is its own and the machine's, and the storm is counted over it
+            if (Budget == 0f)
+            {
+                SceneMedian = median;
+                Budget = median + SLICE_MILLISECONDS;
+                Balls = START_BALLS;
+                return true;
+            }
+
             Steps++;
 
-            if (median > BUDGET_MILLISECONDS)
+            if (median > Budget)
             {
                 if (!_brokeOnce)
                 {
@@ -177,6 +219,18 @@ namespace BS3D.Screens
 
             Balls = next;
             return true;
+        }
+
+        /// <summary>
+        /// The result as the page says it: the last count that held, and that the player's quality has no part in it, or on
+        /// the Potato path that it is that renderer's (<paramref name="potato"/>).
+        /// </summary>
+        internal static string ResultLine(int held, int brokeAt, bool capped, bool potato)
+        {
+            string balls = capped ? string.Create(CultureInfo.InvariantCulture, $"more than {held:N0}")
+                : held > 0 ? string.Create(CultureInfo.InvariantCulture, $"{held:N0}")
+                : string.Create(CultureInfo.InvariantCulture, $"fewer than {brokeAt:N0}");
+            return $"Swarm: {balls} balls ({(potato ? "on Potato" : "the same test at any quality")})";
         }
 
         /// <summary>Works out every ball's place: once, before the ramp's first frame is measured.</summary>

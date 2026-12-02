@@ -110,8 +110,9 @@ static const float PolishedHighlight = 1.0;
 static const float PolishedRimWidth = 0.22;
 static const float PolishedRimBody = 0.12;
 
-//The sharp environment a polished surface mirrors along a direction. See the constants above.
-float3 PolishedSky(float3 direction)
+//The sharp environment a polished surface mirrors along a direction, without the sun in it (the drain's brushed gold
+//spreads the sun itself, InlaidGold.fxh). See the constants above.
+float3 PolishedSurroundings(float3 direction)
 {
     float up = saturate(direction.y);
     float3 sky = SkyColor * lerp(PolishedZenithGain, PolishedHorizonGain, exp(-up / PolishedHorizonFalloff));
@@ -123,7 +124,13 @@ float3 PolishedSky(float3 direction)
     float3 environment = lerp(ground, sky,
         smoothstep(-PolishedHorizonEdge, PolishedHorizonEdge, direction.y));
 
-    environment = lerp(dot(environment, float3(0.2126, 0.7152, 0.0722)), environment, PolishedEnvironmentSaturation);
+    return lerp(dot(environment, float3(0.2126, 0.7152, 0.0722)), environment, PolishedEnvironmentSaturation);
+}
+
+//And with it
+float3 PolishedSky(float3 direction)
+{
+    float3 environment = PolishedSurroundings(direction);
 
     float towards = saturate(dot(direction, SunDirection));
     float disc = pow(towards, PolishedSunSharpness) + PolishedSunHaloWeight * pow(towards, PolishedSunHaloSharpness);

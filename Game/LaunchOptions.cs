@@ -203,6 +203,13 @@ namespace BS3D
         //for the shipped one
         internal int? PushFeel { get; private set; }
 
+        //Testing only (#1292): how many balls every level is started with, the rest of its budget counted as fired, or null for
+        //the whole budget
+        internal int? ShotsLeft { get; private set; }
+
+        //Trying the warning at the last three shots without its glance of the camera at the barrel (#1292)
+        internal bool NoBarrelGlance { get; private set; }
+
         //Testing only: offer every tutorial card as if none had been taught, and record none (#189). The
         //cards are gated on the save — a lesson done is never shown again — so on a save that finished the
         //chapter months ago they are otherwise unreachable, and a run that taught them for real would write
@@ -808,6 +815,12 @@ namespace BS3D
             //of the momentum, a kick of 12, half a second longer free; the owner's pick and the default since 2026-11-26), 3
             //strongest (2.5, 12, a faster settle). The benchmark's measured run has no push whatever this says.
             Row.Int("pushfeel", (o, v) => o.PushFeel = v, v => v >= 1 && v <= 3),
+            //"shotsleft=<n>" starts every level with that many balls, the rest of its budget counted as fired (#1292): the warning at
+            //the last three is one shot away at 4, where a level gives it after sixteen at the soonest. It changes play, and a
+            //level with no budget, or with no more than that, is left alone.
+            Row.Int("shotsleft", (o, v) => o.ShotsLeft = v, v => v >= 1),
+            //"barrelglance=off" gives that warning without the camera's glance at the barrel's glass, for the owner to compare
+            Row.Text("barrelglance", (o, v) => o.NoBarrelGlance = true, v => v == "off"),
             //"tutorial" offers every tutorial card and records nothing, "tutorial=demo" reels them (#189) —
             //see the property's own note.
             Row.Flag("tutorial", o => o.Tutorial = "force"),

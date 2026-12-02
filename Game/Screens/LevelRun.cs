@@ -170,6 +170,15 @@ namespace BS3D.Screens
         internal bool DebugKindLoaded { get; set; }
 
         /// <summary>
+        /// Whether <c>shotsleft=</c> opened this attempt near the end of its budget (#1292): balls are counted as fired that nobody
+        /// fired, so its shots, its ending and its score are no play of the level either.
+        /// </summary>
+        internal bool OpenedShort { get; set; }
+
+        /// <summary>Whether nothing of this attempt goes to the online boards or the online play counts: it was not the game as dealt.</summary>
+        internal bool KeptOffline => DebugKindLoaded || OpenedShort;
+
+        /// <summary>
         /// Whether this attempt is the benchmark's play (#1018, <c>GameplayScreen.BuildBenchmarkLevel</c>): a level played by
         /// nobody, which writes nothing a player's attempt writes - no play count, no record in the save, nothing to the
         /// online boards, no lesson, no chapter's opening seen. A level's own by construction, as <see cref="DebugKindLoaded"/>.

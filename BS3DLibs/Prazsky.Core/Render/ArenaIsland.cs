@@ -266,17 +266,17 @@ namespace Prazsky.Core.Render
 
         //A polished-gold band runs around both circles of the funnel (the wide top rim and the small bottom
         //hole), which is what makes the glass drain read at a glance — it rings exactly the junction where
-        //the stone meets the glass. Drawn with the metal path (Metalness = 1): the gold diffuse keeps it
-        //visible under any dome, the gold specular is its reflectance so it mirrors the sky in gold rather
-        //than in the 4 % dielectric white every other surface reflects it with, and a tight specular power
-        //keeps the highlight sharp.
+        //the stone meets the glass. Brushed gold let into the stone since #1287 (InstancedModelRenderer.InlaidGold,
+        //InstancedModel/InlaidGold.fxh): FUNNEL_RIM_SPECULAR is the alloy, and the metal has no diffuse body.
+        //FUNNEL_RIM_COLOR is that body on the Potato path alone, whose program draws the band as the plain
+        //metallic material did (Metalness = 1).
         //
         //It lies FLAT on the surface it rings rather than standing proud of it — the top band on the stone
         //dish, the bottom one on the glass cone — see FunnelRimsMesh on why a raised bead was the wrong
         //shape at the one junction every released ball rolls across (#94). The top band also WRAPS the lip,
-        //turning the crease and running a little way down the glass, so no stone can show between the gold
+        //turning the crease and running a little way down over the glass, so no stone can show between the gold
         //and the glass — see FunnelRimsMesh on why burying that edge instead drew the strip it was hiding (#237).
-        public static readonly Vector3 FUNNEL_RIM_COLOR = new(0.62f, 0.44f, 0.13f);   //warm gold diffuse (sRGB)
+        public static readonly Vector3 FUNNEL_RIM_COLOR = new(0.62f, 0.44f, 0.13f);   //warm gold diffuse (sRGB), Potato only
         public static readonly Vector3 FUNNEL_RIM_SPECULAR = new(1f, 0.83f, 0.48f);   //gold reflectance (sRGB)
         public const float FUNNEL_RIM_SPECULAR_POWER = 80f;                           //polished: a tight highlight
 
@@ -318,6 +318,7 @@ namespace Prazsky.Core.Render
         public const float PIT_HOLE_RADIUS = 1.2f;                               //nearly closed at the bottom: a dark receding throat
         public const float PIT_SHEATH_CLEARANCE = 0.35f;                         //how far outside the glass hole the sheath's knee sits: outside at every depth (the gap grows 0 -> this, mouth to hole), never poking through
         public static readonly Vector3 PIT_COLOR = new(0.03f, 0.03f, 0.035f);    //near-black, a touch cool
+        private const float PIT_SPECULAR_POWER = 1f;                             //rough: what is left of the sky in it is the dome's average
 
         private readonly GraphicsDevice _device;
 
@@ -515,6 +516,12 @@ namespace Prazsky.Core.Render
         /// What the drain's ring is in one scene (#404): the band's albedo, the reflectance it mirrors the sky
         /// in, and how hard it mirrors it (<c>SpecularAmbientStrength</c>) — which is the dial that turned out
         /// to matter. The <b>glass</b> is deliberately not in here; see <see cref="DrainLookFor"/>.
+        /// <para>
+        /// <b>The desktop's ring is brushed gold since #1287 and reads the polish as the metal's age</b>: below 1 it is an
+        /// older, darker gold, which the same three scenes need for the same reason (docs/scenes/drain.md has what it
+        /// measures). It does not read the albedo. The figures under <see cref="BLEACHED_SKY_POLISH"/> and
+        /// <see cref="DrainLookFor"/> are the plain metallic material's, which the Potato path's band still is.
+        /// </para>
         /// </summary>
         private readonly record struct DrainLook(Vector3 Rim, Vector3 RimSpecular, float Polish);
 
@@ -967,7 +974,7 @@ namespace Prazsky.Core.Render
 
             //Both gold bands in one mesh (built in the funnel's own local space), so one renderer draws them
             //and they share the one world matrix. Opaque, so they go down with the opaque scene before the
-            //glass the funnel composites over them; metallic (see FUNNEL_RIM_* / Metalness), with the gold
+            //glass the funnel composites over them; brushed gold (see FUNNEL_RIM_* / InlaidGold), with the gold
             //specular riding in as a per-draw effect-params override rather than the scene's white. The dish
             //grade goes in because the top band lies on the stone, which is the one surface here the mesh
             //cannot work out from the funnel's own figures.
@@ -982,6 +989,7 @@ namespace Prazsky.Core.Render
             {
                 Metalness = 1f,
                 SpecularAmbientStrength = 1f,
+                InlaidGold = true,
                 PotatoBand = true
             };
 
@@ -1034,6 +1042,10 @@ namespace Prazsky.Core.Render
                 SpecularAmbientStrength = 0.03f,
                 TwoSidedNormals = 1f
             };
+            //And matte to the lights, which it was not: a procedural mesh's default highlight is white at an exponent of
+            //16, and this renderer, out of the sky lighting, has the default sun in every scene. The highlight stops dead
+            //where that sun's terminator runs, which on a cone is a straight line from the rim to the hole.
+            _pitRenderer.SetMaterialSpecular(Vector3.Zero, PIT_SPECULAR_POWER);
 
             _world = Matrix.CreateTranslation(0f, TOP_Y, 0f);
             _drainWorld = Matrix.CreateTranslation(0f, TOP_Y - DISH_DEPTH, 0f);
@@ -1417,15 +1429,26 @@ namespace Prazsky.Core.Render
         {
             _funnelRimsRenderer.PotatoBandUnderPit = underPit;
 
+            _rimsInstance[0] = new ModelInstance(_drainWorld, new Vector4(0f, 0f, 0f, 1f));
+            DrawGold(_funnelRimsRenderer, _rimsInstance, 1, camera, scene);
+        }
+
+        /// <summary>
+        /// Draws <paramref name="renderer"/> in the ring's own metal as <paramref name="scene"/> has it: the bands above, and
+        /// what a caller has fixed to them in the same gold (the laser emitters' seats, #1296). The renderer is the caller's,
+        /// made with <see cref="FUNNEL_RIM_COLOR"/> and one of the two gold programs
+        /// (<see cref="InstancedModelRenderer.InlaidGold"/>, <see cref="InstancedModelRenderer.InlaidGoldSeat"/>).
+        /// </summary>
+        public void DrawGold(InstancedModelRenderer renderer, ModelInstance[] instances, int count, ICamera camera, SceneKind scene)
+        {
             //The ring's metal, per scene (#404). Mutated rather than rebuilt: BasicEffectParams is a
             //class, so a fresh one per frame would be a per-frame managed allocation (BestPractices.md
-            //§3), and this object is this renderer's alone.
+            //§3), and this object is the gold's alone.
             DrainLook drain = DrainLookFor(scene);
             _funnelRimEffectParams.SpecularColor = drain.RimSpecular;
-            _funnelRimsRenderer.SpecularAmbientStrength = drain.Polish;
+            renderer.SpecularAmbientStrength = drain.Polish;
 
-            _rimsInstance[0] = new ModelInstance(_drainWorld, new Vector4(0f, 0f, 0f, 1f));
-            _funnelRimsRenderer.Draw(camera, _rimsInstance, 1, _funnelRimEffectParams,
+            renderer.Draw(camera, instances, count, _funnelRimEffectParams,
                 drain.Rim == FUNNEL_RIM_COLOR ? null : TintFor(drain.Rim, FUNNEL_RIM_COLOR));
         }
 
@@ -1462,11 +1485,10 @@ namespace Prazsky.Core.Render
             bool underPit = UnderPit(scene);
 
             //On the Potato path, in those scenes, the glass goes down FIRST (#804). The band's collar fades out over its
-            //last pixel above the sheath; drawn before the glass, those half-covered pixels stood in the depth buffer
+            //last pixel above the glass; drawn before the glass, those half-covered pixels stood in the depth buffer
             //and the glass failed the test on them, so the sheath showed through them unglazed - a row of dark specks
-            //along the seam (seen). Drawn after, the fade blends over the glazed sheath. Nothing else moves: the lip
-            //stands above the glass and still covers it, and under the sheath the collar's run beneath the glass is a
-            //hundredth of a unit before the sheath cuts it. The desktop keeps the order below: it multisamples the cut,
+            //along the seam (seen). Drawn after, the fade blends over the glazed sheath. Nothing else moves: the lip and
+            //the collar stand above the glass and cover it (#1295). The desktop keeps the order below: it multisamples the cut,
             //and its glare is tuned on the gold going down first.
             bool glassFirst = underPit && _funnelRimsRenderer.Potato;
             if (glassFirst && (Members & ArenaMembers.Glass) != 0) _funnelRenderer.Draw(camera, _drainWorld, sceneParams);

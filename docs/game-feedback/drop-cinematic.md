@@ -11,7 +11,7 @@ The reward for a good shot: the camera lets go of the gun and follows the wrecka
 - **Every release raises the record**, even ones the gates refuse; the `[cinematic]` line prints the bar it beat. **A blast counts** (#326): `BallsReleased.Total` has a third category, balls a bomb destroyed by geometry, and the bar and `Audio.PlayRelease` read the total.
 - **The clearing shot always gets it (#424)**: `GetRemovableBallsCount() == 0` (the count `CheckLevelCleared` reads a line later) and something fell; the trigger runs *before* `CheckLevelCleared`. The line says `cleared the level`. Other gates stand.
 - **Both level endings wait for it** (`CheckLevelLost`, the cleared countdown).
-- **Settings, Drop camera (#290)**, on by default, is read only in `TryBeginDropCinematic` (a running one finishes; `BiggestDrop` moves either way).
+- **Settings, Drop camera (#290)**, on by default, is read in `TryBeginDropCinematic` (a running one finishes; `BiggestDrop` moves either way) and as [the glance at the barrel](last-shots.md#the-glance) begins.
 
 ## The camera
 

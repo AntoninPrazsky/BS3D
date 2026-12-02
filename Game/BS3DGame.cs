@@ -1451,9 +1451,11 @@ namespace BS3D
         /// <summary>
         /// The height this run draws the 3D at, 0 for native (#801): <c>render=</c> as given (made even), a stored choice
         /// snapped to the display's ladder, or the build's default - which on the Pi the automatic step may have lowered.
+        /// The benchmark's swarm draws at its own over all of them (#1133, <see cref="HoldSwarmConditions"/>).
         /// </summary>
         private int EffectiveRenderHeight =>
-            _renderHeight <= 0 ? 0
+            _swarmRenderHeight > 0 ? _swarmRenderHeight
+            : _renderHeight <= 0 ? 0
             : _renderHeightFromLaunch ? _renderHeight & ~1
             : !_renderHeightChosen ? TallestRungAtMost(_renderHeight)
             : RenderResolution.Nearest(_renderLadder, _renderHeight);

@@ -234,6 +234,9 @@ namespace BS3D
         //below, which is what lets the session put its gun, balls and shot trails between the bands and the glass.
         private ArenaIsland _island;
 
+        /// <summary>The island, for what the session fixes to its gold ring (the laser emitters' seats, #1296).</summary>
+        internal ArenaIsland Island => _island;
+
         //The forest scene's scattered trees, rocks and stumps: every procedural texture, mesh variant,
         //renderer, matte material and encoded tint of them is ForestScatterRenderer's since #75 — the piece
         //stood in this file alone, which is the whole reason the Testbed and the map editor drew the forest as a

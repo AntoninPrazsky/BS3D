@@ -20,6 +20,116 @@ Pravidla:
 
 ---
 
+## 2026-12-02 — #1290 Concertina utažená: řetízky po celém obvodu — desktop RDT-PC, Claude Code
+
+Majitel (druhá podoba): po první střele do horního skla visel zbytek „na pár kuličkách“, mezi kuličkami velké mezery, „jako by se rozbíjela simulace“. Kreslit gumu nechce; „utáhnout to, přidat více kuliček, které ty pod nimi drží. Odpojování pater chceme, ale ať to vypadá uvěřitelně.“
+
+Hotovo: čtvercová patra, řetízek z každé druhé buňky hrany (12 pod horním sklem místo 4), tři patra místo čtyř, každé se středem. Pod horním sklem visí 118 kuliček: 10 na řetízek, v nejhorším 20. Sonda 14 střel (9–19), zavěšení 0 z 5.
+
+⚠ Článek se otevře asi o 0,0022 kuličky za každou kuličku, která na něm visí (pružiny 15 Hz). Počítat zátěž vlákna v nejhorším případě, držet ji pod asi 20.
+
+Otevřené: majitel si prototyp zahraje (`concertina.cmd`).
+
+## 2026-12-02 — #1291 siréna na klávesnici při prohře — desktop RDT-PC, Claude Code (bs3d-08)
+
+Hotovo: přes červené pulzování přejíždí jednou za pulz světle červený paprsek (`KeyLightModel.Siren`), jako otáčející se maják. Bílá je jen uprostřed paprsku; zbytek klávesnice zůstává sytě červený.
+
+⚠ LED svítí úměrně hodnotě, takže bílé stačí čtvrtina. Půlka je na G513 lososová.
+
+Otevřené: verdikt majitele na klávesnici (agent ji nevidí, jdou na ni jen data z okna v popředí).
+
+## 2026-12-02 — #1292 varování při posledních třech střelách — desktop RDT-PC, Claude Code (bs3d-08)
+
+Hotovo: jednou za level, když zbudou tři koule: nápis přes zaměřovač, krátký pohled kamery na kuličky v hlavni, tři červené bliknutí klávesnice, zavibrování ovladače a tři údery jednoho tónu. Popis je v `docs/game-feedback/last-shots.md`.
+
+Pohled na hlaveň majitel chtěl s „možná", proto jde vypnout (`barrelglance=off`) a patří pod řádek Drop camera. Na 1,16 s drží dělo i hodiny; výstřel ho přeskočí.
+
+⚠ Varování nesmí přijít se stiskem spouště: koule dopadne do desetiny sekundy a nápis by zakryl, co udělala. Čeká 0,8 s klidu, nejdéle 2 s.
+
+`shotsleft=<n>` začne level s daným počtem koulí (nic neposílá na žebříčky).
+
+Otevřené: verdikt majitele (vzhled, zvuk, vibrace).
+
+## 2026-12-02 — #1133 hejno v benchmarku měří stroj, ne kvalitu — desktop RDT-PC, Claude Code (bs3d-08)
+
+Hotovo: hejno se kreslí vždy na Nízké kvalitě v 1080 řádcích a počítá se, o kolik zdraží snímek proti samotné scéně. Stolní počítač dává na Vysoké, Střední i Nízké totéž: 88 728 kuliček. Potato má vlastní číslo (40 385).
+
+⚠ Výsledky z v0.7.0 a starší se s novými nesrovnávají (`method` 2 v JSON).
+
+⚠ Měření ruší vše, co sahá na kartu. Před ním se domluv se sezeními, které kreslí, a okno hry nech minimalizované: klávesa v něm běh ukončí.
+
+Otevřené: GTX 1060, notebook s Vega 10 a Pi 5 touhle metodou nikdo nezměřil. Na silné kartě je poslední krok útes (o 30 % víc kuliček stojí 1,5 až 2,8krát tolik) a příčinu nikdo nehledal.
+
+## 2026-12-02 — #1296 laserové projektory stojí ve zlatém prstenci — desktop RDT-PC, Claude Code (bs3d-08)
+
+Hotovo: zlatý prstenec sahá do trychtýře 1,4 hluboko (dřív 0,63) a nese projektory celé. Každý má zlaté lůžko: desku se šrouby, v ní misku a v misce železný čep. Lůžko kreslí stejný program jako prstenec, takže má v každé scéně jeho zlato.
+
+Majitel: projektory „napůl stojí ve skle… To vypadá tak divně“; základna má být z prstence, „že by tam projektory prostě pasovaly“. Ohnutý okraj z #1295: OK.
+
+⚠ Spáry mezi díly prstence začínaly na osách, takže jedna vedla přesně pod každý projektor (čtvercové úrovně je mají na 45°). Posunuté jsou o půl dílu, a **úhel se počítá od spáry**: kde přeskakuje, musí být spára, jinak se tam roztrhne kresba.
+
+⚠ Malý díl kreslený programem prstence se taky rozpadl na šestnáct výsečí, dokud mu ten výpočet někdo nevypnul.
+
+Otevřené: verdikt majitele na vzhled (stránka před/po).
+
+## 2026-12-02 — #1290 Concertina: začíná ve výšce levelu, sklo na okraji pater — desktop RDT-PC, Claude Code
+
+Majitel (první podoba): „nechápu, proč začíná tak příšerně vysoko“, před kanonem obrovská díra, mířil skoro kolmo a do mezipater se netrefil; „asi proto, že chceš hráče chránit před zhoupnutím, ale nad tím musí hráč uvažovat“. Level nezhodnotil, nebyl hratelný.
+
+Hotovo: pole 20 pater (nejnižší kulička v 6.), patra se dolů zmenšují, sklo je prstenec na okraji spodního patra, řetízky dvou barev. Sonda 17 střel (14–21); při 28 střelách jedno rozdání z pěti prohrálo na čáře.
+
+⚠ Bezpečí se nekupuje výškou: díra pod levelem je horší než riziko. Sklo musí být tam, kam se ze stanoviště dá střelit.
+
+Otevřené: majitel si upravený prototyp zahraje (stejný spouštěč `concertina.cmd`).
+
+## 2026-12-02 — #1295 ohnutý okraj zlatého prstenu nad sklem — desktop RDT-PC, Claude Code (bs3d-08)
+
+Hotovo: límec prstenu leží po celé délce **nad** sklem trychtýře, pod sklo zapadne až jeho poslední kousek. Ohnutý okraj je teď stejné zlato ve všech scénách; dřív ho v průhledných zastíralo sklo a v těch s pevnou zemí ho schovala tmavá šachta. Kolize beze změny, shadery taky.
+
+Majitel: prsten z #1287 „vypadá dobře“ (OK), a k němu „chtěl bych ten zlatý prstenec mít nad sklem trychtýře“.
+
+⚠ Konec límce musí jít pod sklo strmě, jinak hloubka kreslí zuby (#423). Zaoblení před ním má vlastní prstenec vrcholů, jinak natočená normála hrany přebarví celý límec.
+
+Otevřené: verdikt majitele na vzhled (stránka před/po).
+
+## 2026-12-02 — #1294 čára uvnitř trychtýře — desktop RDT-PC, Claude Code (bs3d-08)
+
+Hotovo: zmizela ostrá čára shora dolů uvnitř trychtýře, kterou majitel viděl na Louce, Poušti a v Big Topu (byla ve všech scénách s pevnou zemí). Kreslila ji tmavá šachta za sklem, ne sklo.
+
+⚠ Renderer procedurálního meshe má **bílý odlesk s exponentem 16**, dokud mu ho někdo jménem nevypne (`SetMaterialSpecular`); nulový odlesk v parametrech scény znamená „neurčeno“. Na kuželu se odlesk na rozhraní světla utne podél přímky.
+
+⚠ První vysvětlení (odlesk druhého světla na skle) znělo dobře a bylo špatně: úhel nesouhlasil o šest stupňů. Rozhodlo až `arena=` v Testbedu, jedna část po druhé.
+
+## 2026-12-02 — #1290 skleněné jádro: prototyp Concertina — desktop RDT-PC, Claude Code
+
+Hotovo: volný prototyp `Concertina` (`Levels/Prototypes`, v žádné sadě): čtyři pevná patra, mezi nimi skleněné trubky, patra navíc spojená volnými řetízky. Střela do skla vypustí vrstvu a spodek klesne, až se řetízky napnou. Sonda 16 střel (12–24), zavěšení 0 z 5, čára nikdy blíž než 4,2.
+
+⚠ Řetízek z jedné kuličky je pod těžkým nákladem guma (pružiny 15 Hz): čtyři stejně velká patra spustila spodek o 9 a v jednom rozdání z osmi pod čáru. Patra se proto dolů zmenšují.
+
+⚠ Čtyři řetízky nakreslené jedním pravidlem vyšly dvou délek (liché patro stojí o půl buňky vedle) a patro viselo nakřivo. Nakreslit jeden a otočit ho.
+
+Otevřené: majitel si prototyp zahraje (`C:\Users\panrd\AI\output\level-length\concertina.cmd`, pod záznamem Anchor). Pak Teapot.
+
+## 2026-12-02 — #1278 Bell mezi smyčkami je v kampani; sklo od Umbrelly dál — desktop RDT-PC, Claude Code
+
+Hotovo: prototyp nahradil Bell (level 43, 54 střel, strop po 10): šest smyček s horní příčkou. Majitel: „délka je nyní dobrá, horní příčka je praktická“, zbylo mu asi 29 z 54. Sonda 43 střel (36–46), zavěšení 0 z 5.
+
+Majitel (pravidlo): skleněné kuličky zařazovat do levelů od místa, kde je hráč poprvé uvidí (Umbrella, 42): ne nutně do každého, ale nezapomínat na ně. Sklo má i druhý užitek: dá se do něj „zahodit“ kulička, která se zrovna nehodí, bez ztráty násobiče (červená, dokud není vidět srdce zvonu).
+
+Otevřené: v Polární záři sklo nemají Teapot, Key a Anchor. Další je volný prototyp skleněného jádra (#1290), pak Teapot.
+
+## 2026-12-02 — #1287 prsten kolem trychtýře jako zlato — desktop RDT-PC, Claude Code
+
+Majitel: není poznat, jestli je prsten kov, plast, nebo nátěr na betonu.
+
+Hotovo na všech úrovních kromě Potato: vlastní program `InstancedInlaidGold` (kartáčované zlato z článků, pruhy světla, spára, ohmataný okraj). Tvar ani kolize se nezměnily. Cena +0,13 ms z běžného pohledu, +0,52 ms s prstenem přes celý obraz.
+
+⚠ `logfps` ve Hře při 3840x1500 na zátěž karty nereagoval (Low vyšlo pomaleji než Ultra, prsten za půl milisekundy nebyl vidět). Cenu shaderu měř v Testbedu a nejdřív ověř, že se číslo při `ssaa=4` pohne. Stejně byla změřena i cena #1288, proto jsem ji z dokumentu vyškrtl.
+
+⚠ Na poušti, pláži a savaně splývalo leštěné zlato s pískem (7 ΔE), mají starší a tmavší. Tabulka odstupů: `docs/scenes/drain.md`.
+
+Otevřené: verdikt okem; přeměřit kola z #1288, až bude karta volná.
+
 ## 2026-12-02 — #1278 Bell: smyčky s horní příčkou, šest místo osmi — desktop RDT-PC, Claude Code
 
 Majitel (prototyp s osmi smyčkami): baví, ale smyček je moc a level trvá dlouho; buď je předělat, aby šla každá sundat i jednou střelou („spojené vrchní patro“), nebo jich dát míň. Dohrál za asi 40 a 37 střel z 54, jednou mu kuličky došly.
@@ -34,7 +144,7 @@ Otevřené: majitel si upravený prototyp zahraje (stejný spouštěč `bell.cmd
 
 Majitel: ve světlých scénách je mezerami mezi válečky kol vidět na světlé disky, jako by světlo dopadalo až dovnitř.
 
-Hotovo na všech úrovních kvality kromě Potato: vnitřek kola (plechy, náboj) nese v modelu jedno číslo zakrytí, válečky dostávají směr, kde mají okolí (`InstancedModelRenderer.Enclosed`, `EnclosedVS`). Čísla jsou z výpočtu paprsků a `WheelEnclosureTests` ho opakuje. Cena neměřitelná (7,46 ms před i po).
+Hotovo na všech úrovních kvality kromě Potato: vnitřek kola (plechy, náboj) nese v modelu jedno číslo zakrytí, válečky dostávají směr, kde mají okolí (`InstancedModelRenderer.Enclosed`, `EnclosedVS`). Čísla jsou z výpočtu paprsků a `WheelEnclosureTests` ho opakuje. Cena: údaj „7,46 ms před i po“ neplatí, viz zápis #1287.
 
 ⚠ Zastínění dílu, který se v sedle otáčí, nejde zapéct do jeho vrcholů: co ho kryje, se neotáčí s ním.
 

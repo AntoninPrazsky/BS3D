@@ -628,6 +628,9 @@ namespace BS3D.Screens
             //And the "fire" chip leaves with it (#925)
             _fireHint.NoteShot();
 
+            //The shot that leaves three makes the warning due (#1292), and any shot sends its toast away
+            if (!_run.Benchmark) _lastShots.NoteShot(_run.Score.ShotsRemaining);
+
             //And the precise-aim hint counts it, fired from the lean or not (#1012)
             _aimHint.NoteShotFired(leaned: _preciseAim.Blend >= PreciseAimHint.LEANED_BLEND);
 

@@ -384,10 +384,10 @@
       "file": "Bell.json",
       "name": "Bell",
       "block": "The Silhouettes",
-      "shots": 40,
+      "shots": 54,
       "minStars": 61,
-      "ceilingStep": 8,
-      "par": 45
+      "ceilingStep": 10,
+      "par": 85
     },
     {
       "file": "Cat.json",
