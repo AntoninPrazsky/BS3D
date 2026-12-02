@@ -41,12 +41,17 @@ namespace Prazsky.Core.Render
     /// </para>
     /// <para>
     /// So the top band <b>wraps the lip</b>: past its mouth ring it turns the crease and runs
-    /// <see cref="COLLAR_DROP"/> on down the glass cone, ending sunk into the GLASS rather than into the
-    /// stone. Nothing stone-coloured can appear between the gold and the glass any more, because there is no
-    /// longer a radius at the mouth where stone is the front-most thing — and the collar's own buried edge is
-    /// inside the throat, under translucent glass that shows it as a soft gold under-lip rather than hiding
-    /// it. This is the trim piece #237 asked for in as many words. The outer edge keeps its sink: outside the
+    /// <see cref="COLLAR_DROP"/> on down the glass cone. Nothing stone-coloured can appear between the gold and
+    /// the glass any more, because there is no longer a radius at the mouth where stone is the front-most thing.
+    /// This is the trim piece #237 asked for in as many words. The outer edge keeps its sink: outside the
     /// band the front-most thing is stone, which is exactly what belongs there.
+    /// </para>
+    /// <para>
+    /// <b>The collar lies OVER the glass, all of it but its last step (#1295).</b> Until then it ran from the lip
+    /// to a point under the glass, so where the funnel is open below the glass showed the whole bent edge through
+    /// itself, and where it stands in solid ground the dark pit sheath, hugging the glass from below, hid all but
+    /// a thread of it: the same ring had a lip in some scenes and none in others. The owner wanted the lip in
+    /// every one.
     /// </para>
     /// <para>
     /// <b>Where a band goes under a surface is a seam no edge of either mesh runs along</b> (#804): the stone cuts the
@@ -89,8 +94,8 @@ namespace Prazsky.Core.Render
         /// under it everywhere (the island's bore is a finer polygon than the funnel's — chord dips of a few
         /// thousandths).
         /// <para>
-        /// It is applied to the edges that have SURFACE to hide under them — the outer edges of both bands
-        /// and the collar's end down the glass. <b>Not to the mouth ring</b>, which is the one edge where
+        /// It is applied to the edges that have SURFACE to hide under them — the outer edge of the top band
+        /// and both of the hole band's. <b>Not to the mouth ring</b>, which is the one edge where
         /// burying it costs more than it buys (see the class remarks and #237).
         /// </para>
         /// </summary>
@@ -104,9 +109,9 @@ namespace Prazsky.Core.Render
         public const float SEAM_SOLID = 1f;
 
         /// <summary>
-        /// The collar, which goes under the glass: fades there only in the scenes that draw the dark pit sheath hugging
-        /// the glass from below (<c>ArenaIsland.DrawPit</c>, the solid-terrain ones), since under the glass alone it is
-        /// meant to show through as the under-lip. The shader is told which by a uniform.
+        /// The collar, whose end goes under the glass: fades there only in the scenes that draw the dark pit sheath hugging
+        /// the glass from below (<c>ArenaIsland.DrawPit</c>, the solid-terrain ones), where that path lays the glass before
+        /// the band. Elsewhere the glass is laid over the sunk step and shows it. The shader is told which by a uniform.
         /// </summary>
         public const float SEAM_PIT = 2f;
 
@@ -129,24 +134,31 @@ namespace Prazsky.Core.Render
 
         /// <summary>
         /// How far past the mouth the top band's collar runs on down the glass cone, measured as a drop in
-        /// radius. It has to be long enough to read as gold turning the lip rather than as a fringe, and
-        /// short enough to stay in the throat's shadow rather than becoming a bead inside the funnel. About a
-        /// third of the band's width across the stone.
+        /// radius (0.63 along the glass). It has to be long enough to read as gold turning the lip rather than as a
+        /// fringe, and short enough to stay a trim rather than becoming a bead inside the funnel. About a
+        /// third of the band's width across the stone. The laser emitters' flanges stand over it
+        /// (<c>LaserEmitterRing.FOOT_SLANT</c>), 0.07 thick at their edge, so it may not stand as high as they do.
         /// </summary>
         private const float COLLAR_DROP = 0.35f;
 
         /// <summary>
-        /// How far the collar's end sinks through the glass - deeper than <see cref="EDGE_SINK"/>, and that is the point
-        /// (#423). The collar runs from <see cref="LIP_LIFT"/> above the glass at the lip to this far outside it, and
-        /// the line where it passes through a surface is the gold's visible inner edge: through the glass in the scenes
-        /// that are open below, and through the dark pit sheath - which hugs the glass, 0 to 0.01 out across the
-        /// collar's run - in the solid-terrain ones. At EDGE_SINK the collar crossed both at a slope of about 0.15, and
-        /// depth precision drew that grazing crossing as a row of teeth along the whole rim: dark ones against the pit
-        /// in every solid-terrain scene, the "sharp edges on the part of the funnel that isn't the glass" of the report.
-        /// At this depth the slope is 0.38 and the line holds, and it crosses at the same place, so the rim looks as
-        /// wide as it did.
+        /// How far the collar stands off the glass down its length (#1295): under the crown's
+        /// <see cref="SURFACE_LIFT"/>, so a ball crossing it shows no more of a step than on the stone, and enough that
+        /// the glass and the pit sheath behind it stay behind it from the far cameras.
         /// </summary>
-        private const float COLLAR_SINK = 0.12f;
+        private const float COLLAR_LIFT = 0.032f;
+
+        /// <summary>The collar's lower edge: how far above it, in radius, the rounding starts, and how high the edge
+        /// itself stands - below <see cref="COLLAR_LIFT"/>, so the light turns over it.</summary>
+        private const float COLLAR_ROUND = 0.05f, COLLAR_EDGE_LIFT = 0.022f;
+
+        /// <summary>
+        /// The step down into the glass past that edge: how far in, in radius, and how deep. <b>Steep on purpose</b>
+        /// (#423): the line where the gold goes through the glass is its visible inner edge, and where the collar crossed
+        /// it at a slope of about 0.15 depth precision drew that grazing crossing as a row of teeth along the whole rim.
+        /// This one crosses at about 2.
+        /// </summary>
+        private const float COLLAR_STEP = 0.02f, COLLAR_SINK = 0.05f;
 
         /// <summary>
         /// One ring of a band's cross-section: where it sits in the funnel's (radius, y) half-plane, the
@@ -200,21 +212,26 @@ namespace Prazsky.Core.Render
             //cylinder, and this would be the slope of a vertical wall.
             float coneGrade = topRadius > holeRadius ? height / (topRadius - holeRadius) : 0f;
 
-            //The top band, from inside the throat outwards: the collar sunk into the glass, the mouth ring
-            //standing on the lip, the crown, and the outer edge buried in the stone. The collar is what
-            //keeps stone out from between the gold and the glass (#237); everything from the mouth ring
-            //outwards is #109's crown.
+            //The top band, from inside the throat outwards: the collar's step down into the glass, its rounded edge
+            //and its run up the glass, the mouth ring standing on the lip, the crown, and the outer edge buried in the
+            //stone. The collar is what keeps stone out from between the gold and the glass (#237); everything from the
+            //mouth ring outwards is #109's crown.
             float halfTop = topWidth * Constants.HALF;
             //The seam a ring names is the one of the run it shares with the NEXT ring, and the mouth ring's is the
             //collar's: across the top band (mouth to crown) the kind interpolates from the collar's to the stone's,
             //and both fade at the one height, which that run stands clear of by the lip's lift
             BandRing[] topRings =
             {
-                new(topRadius - COLLAR_DROP, -COLLAR_DROP * coneGrade, coneGrade, -COLLAR_SINK, SEAM_PIT),
+                OnGlass(COLLAR_DROP + COLLAR_STEP, -COLLAR_SINK),
+                OnGlass(COLLAR_DROP, COLLAR_EDGE_LIFT),
+                OnGlass(COLLAR_DROP - COLLAR_ROUND, COLLAR_LIFT),
                 new(topRadius, 0f, dishGrade, LIP_LIFT, SEAM_PIT),
                 new(topRadius + halfTop, halfTop * dishGrade, dishGrade, SURFACE_LIFT, SEAM_SOLID),
                 new(topRadius + topWidth, topWidth * dishGrade, dishGrade, -EDGE_SINK, SEAM_SOLID),
             };
+
+            //A ring of the collar, this far in from the mouth and this far off the glass
+            BandRing OnGlass(float drop, float offset) => new(topRadius - drop, -drop * coneGrade, coneGrade, offset, SEAM_PIT);
 
             //The bottom band keeps the plain three-ring crown: inside its inner edge is the drain hole, so
             //there is no surface there for a buried edge to hand to the eye instead of the gold.

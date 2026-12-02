@@ -20,6 +20,16 @@ Pravidla:
 
 ---
 
+## 2026-12-02 — #1295 ohnutý okraj zlatého prstenu nad sklem — desktop RDT-PC, Claude Code (bs3d-08)
+
+Hotovo: límec prstenu leží po celé délce **nad** sklem trychtýře, pod sklo zapadne až jeho poslední kousek. Ohnutý okraj je teď stejné zlato ve všech scénách; dřív ho v průhledných zastíralo sklo a v těch s pevnou zemí ho schovala tmavá šachta. Kolize beze změny, shadery taky.
+
+Majitel: prsten z #1287 „vypadá dobře“ (OK), a k němu „chtěl bych ten zlatý prstenec mít nad sklem trychtýře“.
+
+⚠ Konec límce musí jít pod sklo strmě, jinak hloubka kreslí zuby (#423). Zaoblení před ním má vlastní prstenec vrcholů, jinak natočená normála hrany přebarví celý límec.
+
+Otevřené: verdikt majitele na vzhled (stránka před/po).
+
 ## 2026-12-02 — #1294 čára uvnitř trychtýře — desktop RDT-PC, Claude Code (bs3d-08)
 
 Hotovo: zmizela ostrá čára shora dolů uvnitř trychtýře, kterou majitel viděl na Louce, Poušti a v Big Topu (byla ve všech scénách s pevnou zemí). Kreslila ji tmavá šachta za sklem, ne sklo.
