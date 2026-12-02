@@ -20,6 +20,16 @@ Pravidla:
 
 ---
 
+## 2026-12-02 — #1278 Fish nakreslený na délku je v kampani — desktop RDT-PC, Claude Code
+
+Hotovo: prototyp `FishShoal` je teď level Fish (41): ryba s plátnem beze změny (`FishFigure`), osm rybek na zlatých vláknech; rozpočet zůstal (46 střel, strop po 9), par 60 s místo 35. Prototypový soubor je pryč.
+
+Majitel (zahrál si prototyp): „vypadá to i hraje se to dobře“; s „cancourky“ je level „rozmanitější“: dřív hráč „relativně nudně sestřeloval pruhaté plachtovité pozadí“, teď musí „více pohybovat kanonem a střídat, na co střílí“.
+
+⚠ K čemu zavěšený kus je: cíle jiného druhu rozmístěné kolem obrazu, aby se dělo hýbalo. Ryby v nich neviděl.
+
+Otevřené: Umbrella a dalších sedm levelů kapitoly; měření scény „on Fish“ v `aurora.md` jsou na starém Fish (368 kuliček); webový klip Fish při příštím vydání přetočit.
+
 ## 2026-12-02 — #1278 Fish mezi hejnem, prototyp — desktop RDT-PC, Claude Code
 
 Majitel: redraw pokračuje kapitolou Polární záře („Ano, pokračuj 1“), každý level s jiným druhem zavěšeného kusu.
