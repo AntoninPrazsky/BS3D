@@ -20,6 +20,18 @@ Pravidla:
 
 ---
 
+## 2026-12-02 — #1296 laserové projektory stojí ve zlatém prstenci — desktop RDT-PC, Claude Code (bs3d-08)
+
+Hotovo: zlatý prstenec sahá do trychtýře 1,4 hluboko (dřív 0,63) a nese projektory celé. Každý má zlaté lůžko: desku se šrouby, v ní misku a v misce železný čep. Lůžko kreslí stejný program jako prstenec, takže má v každé scéně jeho zlato.
+
+Majitel: projektory „napůl stojí ve skle… To vypadá tak divně“; základna má být z prstence, „že by tam projektory prostě pasovaly“. Ohnutý okraj z #1295: OK.
+
+⚠ Spáry mezi díly prstence začínaly na osách, takže jedna vedla přesně pod každý projektor (čtvercové úrovně je mají na 45°). Posunuté jsou o půl dílu, a **úhel se počítá od spáry**: kde přeskakuje, musí být spára, jinak se tam roztrhne kresba.
+
+⚠ Malý díl kreslený programem prstence se taky rozpadl na šestnáct výsečí, dokud mu ten výpočet někdo nevypnul.
+
+Otevřené: verdikt majitele na vzhled (stránka před/po).
+
 ## 2026-12-02 — #1290 Concertina: začíná ve výšce levelu, sklo na okraji pater — desktop RDT-PC, Claude Code
 
 Majitel (první podoba): „nechápu, proč začíná tak příšerně vysoko“, před kanonem obrovská díra, mířil skoro kolmo a do mezipater se netrefil; „asi proto, že chceš hráče chránit před zhoupnutím, ale nad tím musí hráč uvažovat“. Level nezhodnotil, nebyl hratelný.

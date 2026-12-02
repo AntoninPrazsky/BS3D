@@ -11,10 +11,11 @@ namespace BS3D.Effects
 {
     /// <summary>
     /// The four laser emitters mounted inside the drain's funnel (#874): where the floor net is projected from. Four of one
-    /// mesh, in four parts (<see cref="LaserEmitterMesh"/>), each part one instanced draw of four, in the gun's own metal
+    /// mesh, in five parts (<see cref="LaserEmitterMesh"/>), each part one instanced draw of four: the seat in the gold of the
+    /// drain's ring (<see cref="ArenaIsland.DrawGold"/>, #1296), the rest in the gun's own metal
     /// and glass (<see cref="CannonRig.STEEL_COLOR"/>, <see cref="CannonRig.FRAME_COLOR"/>,
     /// <see cref="CannonRig.GLASS_COLOR"/>) so they read as made by the same hand. Placed by
-    /// <see cref="LaserEmitterRing"/> on the glass just under the rim at the corners' bearings, and aimed per level at the
+    /// <see cref="LaserEmitterRing"/> on the ring just under the rim at the corners' bearings, and aimed per level at the
     /// net's corners - turned there from a rest pose over the opening of a level that reveals the net (<see cref="SetTurn"/>, #933).
     /// <para>
     /// <b>The glow.</b> The lens always carries a faint ember (standby) and takes the net's own brightness when it is up
@@ -39,11 +40,11 @@ namespace BS3D.Effects
         private const float STANDBY_GLOW = 0.03f;
         private const float ARMED_GLOW = 0.5f;
 
-        private readonly LaserEmitterMesh[] _meshes = new LaserEmitterMesh[4];
-        private readonly InstancedModelRenderer _pedestal, _yoke, _housing, _lens;
+        private readonly LaserEmitterMesh[] _meshes = new LaserEmitterMesh[5];
+        private readonly InstancedModelRenderer _seat, _pedestal, _yoke, _housing, _lens;
         private readonly Vector3 _lensColour;
 
-        //The four parts' worlds, rebuilt per level in Fit: the stand frame for the pedestal and the yoke, the housing's
+        //The parts' worlds, rebuilt per level in Fit: the stand frame for the seat, the pedestal and the yoke, the housing's
         //for the housing and the lens
         private readonly ModelInstance[] _stands = new ModelInstance[LaserEmitterRing.COUNT];
         private readonly ModelInstance[] _housings = new ModelInstance[LaserEmitterRing.COUNT];
@@ -64,6 +65,15 @@ namespace BS3D.Effects
             _meshes[1] = new LaserEmitterMesh(device, LaserEmitterMesh.Part.Yoke);
             _meshes[2] = new LaserEmitterMesh(device, LaserEmitterMesh.Part.Housing);
             _meshes[3] = new LaserEmitterMesh(device, LaserEmitterMesh.Part.Lens);
+            _meshes[4] = new LaserEmitterMesh(device, LaserEmitterMesh.Part.Seat);
+
+            //The seat is the ring's own gold, made as the ring's renderer is (ArenaIsland) and drawn through it; the diffuse
+            //colour is the Potato path's
+            _seat = new InstancedModelRenderer(device, _meshes[4], ArenaIsland.FUNNEL_RIM_COLOR, instancingEffect)
+            {
+                Metalness = 1f,
+                InlaidGoldSeat = true
+            };
 
             //The pedestal and the yoke are the carriage's iron, the housing the barrel's steel, the lens the window's glass
             _pedestal = new InstancedModelRenderer(device, _meshes[0], CannonRig.FRAME_COLOR, instancingEffect)
@@ -83,7 +93,7 @@ namespace BS3D.Effects
                 SpecularAmbientStrength = CannonRig.GLASS_SPECULAR_AMBIENT
             };
 
-            _renderers = new[] { _pedestal, _yoke, _housing, _lens };
+            _renderers = new[] { _seat, _pedestal, _yoke, _housing, _lens };
 
             //Their metal worn as the gun's is, with the gun's figures (#1199): the pedestal and the housing turned about their
             //frame's Y and the housing scratched along it, the yoke's boxes every way
@@ -168,11 +178,15 @@ namespace BS3D.Effects
         /// <summary>Where the housings stand between rest (0) and their aim (1).</summary>
         public float Turn => _turn;
 
-        /// <summary>The emitters' metal, opaque, with the gun's: pedestals, yokes and housings, three instanced draws.</summary>
-        public void DrawBody(ICamera camera, BasicEffectParams effectParams)
+        /// <summary>
+        /// The emitters' metal, opaque, with the gun's: the seats in the ring's gold as <paramref name="scene"/> has it, then
+        /// pedestals, yokes and housings, four instanced draws.
+        /// </summary>
+        public void DrawBody(ICamera camera, BasicEffectParams effectParams, ArenaIsland island, SceneKind scene)
         {
             if (!_fitted) return;
 
+            island.DrawGold(_seat, _stands, _stands.Length, camera, scene);
             _pedestal.Draw(camera, _stands, _stands.Length, effectParams);
             _yoke.Draw(camera, _stands, _stands.Length, effectParams);
             _housing.Draw(camera, _housings, _housings.Length, effectParams);

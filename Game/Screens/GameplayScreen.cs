@@ -2330,7 +2330,7 @@ namespace BS3D.Screens
 
             //The laser emitters' metal inside the funnel (#874), with the gun in both frames: the front end's over a kept
             //session shows them standing there too, and a pod that appeared only in play would pop in with the level
-            _emitters?.DrawBody(Camera, Game.SceneEffectParams);
+            _emitters?.DrawBody(Camera, Game.SceneEffectParams, Game.Island, Game.Scene);
 
             //On the game's birthday the gun wears a hat (#230), on the barrel's own pose so it recoils, walks and
             //nods off with it. Null on every other day.
