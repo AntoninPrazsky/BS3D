@@ -20,6 +20,12 @@ Pravidla:
 
 ---
 
+## 2026-12-02 — #1297 nestálý test a thread pool — desktop RDT-PC, Claude Code (bs3d-08)
+
+Hotovo: test, který jednou spadl při plném běhu, nečekal na chybu v kódu, ale na vlákno. xUnit pouští testy na vláknech poolu a testy s `Parallel.For` ho přeplní. .NET pak na vytíženém stroji přidá další vlákno až po sekundě za každé běžící: naměřeno 23 s a 48 s na 24 vláknech, trpělivost testu je 30 s. `PoolHeadroom` dá poolu rezervu předem: nejdelší čekání v plné sadě kleslo z 8,6 s na 0,06 s.
+
+⚠ Samotný pád se nepodařilo vyvolat, změřené je čekání, které k němu vede.
+
 ## 2026-12-02 — #1278 Teapot mezi dortíky je v kampani — desktop RDT-PC, Claude Code
 
 Hotovo: prototyp nahradil Teapot (level 45, 40 střel, strop po 8 jako dosud; par 50 → 65 s). Majitel: „Ano, tento level s dortíky vypadá dobře!“, zbylo mu asi 13 ze 40. Sonda 26 střel (21–38), zavěšení 0 z 5.
