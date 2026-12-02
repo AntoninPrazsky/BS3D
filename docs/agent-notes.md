@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-02 — #1278 Bell mezi smyčkami, prototyp — desktop RDT-PC, Claude Code
+
+Hotovo: prototyp `BellSwags` (`Levels/Prototypes`, v žádné sadě): zvon beze změny, kolem něj osm smyček zavěšených za oba konce (dvě azurová vlákna, purpurová příčka). Přestřižená na jednom konci se zhoupne na druhém. Sonda 42 střel (38–44) proti 20; při 54 střelách a stropu po 10 zavěšení 0 z 5.
+
+⚠ Uvolněný kus je řetěz dlouhý jako vlákno i příčka dohromady (příčka 1 na kuličku, vlákno 0,71). O patro delší smyčky se v jednom rozdání z osmi zhouply o 4,2 a skončily 0,8 nad čárou. Kus, který se dá uvolnit, nesmí být delší, než je figura hluboká.
+
+Otevřené: majitel si prototyp zahraje (`C:\Users\panrd\AI\output\level-length\bell.cmd`, pod záznamem Umbrella: hraje `summit-ascent`, ne hudbu Bellu). Zbývá šest levelů kapitoly.
+
 ## 2026-12-02 — #1282 prolínání detailu stromů v úvodu Polární záře — desktop RDT-PC, Claude Code
 
 Majitel: líbí se mu „dithered cross-fade“; zjednodušené LODy mají být „tvarem/barvou více“ jako detailní, špice jsou „světlejší než potom smrky“.
