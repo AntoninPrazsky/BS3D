@@ -20,6 +20,18 @@ Pravidla:
 
 ---
 
+## 2026-12-02 — #1292 varování při posledních třech střelách — desktop RDT-PC, Claude Code (bs3d-08)
+
+Hotovo: jednou za level, když zbudou tři koule: nápis přes zaměřovač, krátký pohled kamery na kuličky v hlavni, tři červené bliknutí klávesnice, zavibrování ovladače a tři údery jednoho tónu. Popis je v `docs/game-feedback/last-shots.md`.
+
+Pohled na hlaveň majitel chtěl s „možná", proto jde vypnout (`barrelglance=off`) a patří pod řádek Drop camera. Na 1,16 s drží dělo i hodiny; výstřel ho přeskočí.
+
+⚠ Varování nesmí přijít se stiskem spouště: koule dopadne do desetiny sekundy a nápis by zakryl, co udělala. Čeká 0,8 s klidu, nejdéle 2 s.
+
+`shotsleft=<n>` začne level s daným počtem koulí (nic neposílá na žebříčky).
+
+Otevřené: verdikt majitele (vzhled, zvuk, vibrace).
+
 ## 2026-12-02 — #1133 hejno v benchmarku měří stroj, ne kvalitu — desktop RDT-PC, Claude Code (bs3d-08)
 
 Hotovo: hejno se kreslí vždy na Nízké kvalitě v 1080 řádcích a počítá se, o kolik zdraží snímek proti samotné scéně. Stolní počítač dává na Vysoké, Střední i Nízké totéž: 88 728 kuliček. Potato má vlastní číslo (40 385).

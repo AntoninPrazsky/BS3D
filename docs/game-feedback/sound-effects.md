@@ -87,6 +87,15 @@ The Cut's own pair, so the one thing the player spends a charge on and aims has 
 - **It starts 30 ms in**, so the thud of the landing that broke the streak, or the moment of the miss, is heard first. It plays at `STREAK_BREAK_VOLUME` (0.4, under the aim stop), a lost ×3 at `STREAK_BREAK_LOW_LEVEL` (0.6) of a lost cap: the cap is louder as well as longer (0.73 s heard against 0.54 s).
 - **Checked by `StreakBreakSynthTests`**: 99.8 % of the energy at 300-4000 Hz and none above 5 kHz for both; every note lower than the one before, read off the signal; the same run at a fifth of its pitch puts only 1.3 % in that band and fails the threshold the real one passes, which is the band check seen to refuse a bass-only sound.
 
+### The last three shots (#1292)
+
+`PlayLastShots` sounds as [the warning](last-shots.md) is given, dry and unplaced: it is said to the player and comes from nowhere in the scene. `LastShotsSynth`, pure arithmetic with tests.
+
+- **One note struck three times**, D5 (587 Hz), a strike for each ball that is left and each on a flash of the keyboard. **It neither rises nor falls**: here a rising figure is a reward and a falling one is a "no" or a loss, and a warning is neither. Nothing else in the game repeats one pitch.
+- **A rounded struck tone**: the fundamental, its octave, a quick third partial for the mallet's edge, and a quiet minor third over the note (0.38), which is what makes it a warning and not a doorbell. Rolled off twice at 3 kHz. No noise, no drive, peak-normalised.
+- `LAST_SHOTS_VOLUME` is 0.55, over the aim stop (0.45) and the broken streak (0.4), which answer something the player did: this one has to reach a player whose mind is on the next shot.
+- **Checked by `LastShotsSynthTests`**: 100 % of the energy at 300-4000 Hz and none above 5 kHz; three onsets 0.4 s apart, each as loud as the first and over ten times the level just before it; the same note at a fifth of its pitch puts 4.2 % in that band and fails the threshold.
+
 ### The blue ceiling step (#726)
 
 The glass coming down to feed a tall level has a sound of its own: `Sfx/ceiling-feed.ogg`, played by `PlayCeilingStep(feed: true)` at `CEILING_FEED_LEVEL`. Where it plays, how loud and how a pour climbs: [The ceiling announces itself](ceiling-and-floor-alarms.md#the-ceiling-announces-itself).

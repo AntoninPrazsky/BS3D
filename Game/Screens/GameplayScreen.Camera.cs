@@ -82,7 +82,8 @@ namespace BS3D.Screens
             //only, the tilt's route, so precise aim's lean interpolates it out and a takeover lands on whatever it is
             float overviewFov = GAME_FOV;
             bool overviewHasTheLens = _preciseAim.Blend <= 0f && _cinematic.Blend <= 0f
-                && _lineLoss.Blend <= 0f && _chapterIntro.Blend <= 0f && _spareVolley.Blend <= 0f && _demo.Blend <= 0f;
+                && _lineLoss.Blend <= 0f && _chapterIntro.Blend <= 0f && _spareVolley.Blend <= 0f && _barrelGlance.Blend <= 0f
+                && _demo.Blend <= 0f;
             float focus = _focus.Step(overviewHasTheLens, _chapterIntro.Blend > 0f, elapsed);
             Vector3 focusPoint = _focus.FollowAim(lensMuzzle, lensAim, convergeTarget, elapsed);
 
@@ -140,6 +141,16 @@ namespace BS3D.Screens
                 position = Vector3.Lerp(position, _demo.Position, demo);
                 target = Vector3.Lerp(target, _demo.Target, demo);
                 fov = MathHelper.Lerp(fov, _demo.FieldOfView, demo);
+            }
+
+            //The glance at the barrel's glass (#1292), under the others: it is the one that lets go for them, and eases back
+            //beneath whichever has taken the lens. The field of view stays the player's
+            float glance = _barrelGlance.Blend;
+
+            if (glance > 0f)
+            {
+                position = Vector3.Lerp(position, _barrelGlance.Position, glance);
+                target = Vector3.Lerp(target, _barrelGlance.Target, glance);
             }
 
             float cinematic = _cinematic.Blend;

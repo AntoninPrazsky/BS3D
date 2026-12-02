@@ -90,6 +90,10 @@ namespace BS3D.Screens
     /// (<c>BallContactEventHandler.PushScale</c>), 0 for none, or null for the shipped push.</param>
     /// <param name="PushFeel">The <c>pushfeel=</c> argument (#1248): which <c>ShotPush.Feel</c> a hit reads with, 1 to 3, or null
     /// for the shipped one.</param>
+    /// <param name="ShotsLeft">The <c>shotsleft=</c> argument (#1292): how many balls a level with a bigger budget is started with,
+    /// the rest counted as fired, or null for the whole budget. The budget itself stays, so what an unused ball is worth does too.</param>
+    /// <param name="NoBarrelGlance">The <c>barrelglance=off</c> argument (#1292): the warning at the last three shots leaves the
+    /// camera with the player.</param>
     internal sealed record SessionTestOptions(
         int? ForcedStreak,
         int ForcedWildcardEvery,
@@ -111,7 +115,9 @@ namespace BS3D.Screens
         IReadOnlyList<float> IntroShotSeconds = null,
         float? ShotSpeed = null,
         float? ShotPush = null,
-        int? PushFeel = null)
+        int? PushFeel = null,
+        int? ShotsLeft = null,
+        bool NoBarrelGlance = false)
     {
         /// <summary>
         /// Reads the levers out of what the command line said. The one place their interpretation lives: any
@@ -141,6 +147,8 @@ namespace BS3D.Screens
             IntroShotSeconds: launch.IntroShotSeconds ?? Array.Empty<float>(),
             ShotSpeed: launch.ShotSpeed,
             ShotPush: launch.ShotPush,
-            PushFeel: launch.PushFeel);
+            PushFeel: launch.PushFeel,
+            ShotsLeft: launch.ShotsLeft,
+            NoBarrelGlance: launch.NoBarrelGlance);
     }
 }

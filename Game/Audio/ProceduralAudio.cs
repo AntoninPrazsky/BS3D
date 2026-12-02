@@ -146,6 +146,10 @@ namespace BS3D.Audio
         private const float STREAK_BREAK_VOLUME = 0.4f;
         private const float STREAK_BREAK_LOW_LEVEL = 0.6f;
 
+        //The last three shots (#1292): a step over the aim stop and the broken streak, which answer something the player did, because
+        //this one has to reach a player whose mind is on the next shot; under a shot's own crack and the result's fanfares
+        private const float LAST_SHOTS_VOLUME = 0.55f;
+
         //A new best's glitter and chord (#926): above the earlier star chimes (STAR_VOLUME) and a hair under the last one's
         //(STAR_VOLUME x STAR_FINAL_LIFT) it sounds over, because it is the moment the page is celebrating and not one
         //more step of the count, and under the victory fanfare it plays beside
@@ -169,6 +173,9 @@ namespace BS3D.Audio
 
         /// <summary>The barrel pressed into its stop (#811); see <see cref="AimStopSynth"/>.</summary>
         private readonly SoundEffect _aimStop;
+
+        /// <summary>The last three shots (#1292); see <see cref="LastShotsSynth"/>.</summary>
+        private readonly SoundEffect _lastShots;
 
         /// <summary>
         /// The Cut's own pair (#767): the round in the bore charging, and the slice as it severs a storey. Each is
@@ -461,6 +468,7 @@ namespace BS3D.Audio
             _uiClick = BakeUiClick();
             _shotRefused = BakeShotRefused();
             _aimStop = ToSoundEffect(AimStopSynth.Render(SAMPLE_RATE));
+            _lastShots = ToSoundEffect(LastShotsSynth.Render(SAMPLE_RATE));
 
             //The Cut's charge and slice (#767), each a recording when one is in Sfx and its bake otherwise
             _cutCharge = FromSfxOrBake("cut-charge", () => ToSoundEffect(CutSynth.RenderCharge(SAMPLE_RATE)));
@@ -954,6 +962,14 @@ namespace BS3D.Audio
             if (run != null)
                 VoiceBudget.TryPlay(run, STREAK_BREAK_VOLUME * level * Level * NON_SPATIAL_TRIM, NextPitch(0.02f), 0f, VoiceClass.Event, "streak-break");
         }
+
+        /// <summary>
+        /// The last three shots (#1292): one note struck three times (<see cref="LastShotsSynth"/>), with the toast that says so. Dry
+        /// and unplaced like the aim stop: it is said to the player and comes from nowhere in the scene.
+        /// </summary>
+        public void PlayLastShots() =>
+            VoiceBudget.TryPlay(_lastShots, MathHelper.Clamp(LAST_SHOTS_VOLUME * Level * NON_SPATIAL_TRIM, 0f, 1f), 0f, 0f,
+                VoiceClass.Event, "last-shots");
 
         /// <summary>
         /// The result page's NEW BEST striking (#926): a rising glitter of bells landing on a chord (<see cref="NewBestSynth"/>), on the frame the
@@ -3359,6 +3375,7 @@ namespace BS3D.Audio
             _uiClick?.Dispose();
             _shotRefused?.Dispose();
             _aimStop?.Dispose();
+            _lastShots?.Dispose();
             _cutCharge?.Dispose();
             _toolDisarm?.Dispose();
             _cutSlice?.Dispose();

@@ -5,7 +5,8 @@ Part of [The game: feedback](../game-feedback.md).
 A backlit keyboard shows the game (#987):
 - while playing, the round about to fire and the balls after it;
 - at a clear, a pastel rainbow and then the cup's colour; at a loss, red;
-- under a tutorial card, the keys the card asks for, blinking white.
+- under a tutorial card, the keys the card asks for, blinking white;
+- at the last three shots, three red flashes.
 
 It goes through **Windows' own lighting API, `Windows.Devices.Lights.LampArray`**: the HID LampArray standard behind Windows 11's Dynamic Lighting. There is no vendor SDK and no DLL, so any keyboard Dynamic Lighting lists works the same.
 
@@ -24,6 +25,7 @@ Logitech's own LED SDK was the first idea. It needs a DLL shipped under its EULA
 |---|---|
 | Playing | Every key in the loaded round's colour at `PLAY_BASE` (0.4). **Space**, which fires, at full. **F1 to F4**: the magazine's next four balls at full, F1 next, so the queue reads left to right as the strip on screen does. The colours are `GameplayScreen.LoadedTint`'s, the ones the muzzle collar and the aim beam take, so a wildcard's keys cycle with it and a cutter's are the Cut's accent. The queue stops where the strip stops, at the shots the budget has left. |
 | A tutorial card is asking | Its keys blink white at `BLINK_HERTZ` (2) over whatever else is drawn: Fire's card blinks Space ("Space fires too"), Traverse A and D, Walk W and S, the lean-and-walk card A and D at its second step, Prism E, Cut R. Only while the card is arriving or shown, not while it praises or leaves, and only while the player's hand is on the keyboard and mouse (`Tutorial.AskingLesson`). |
+| The last three shots (#1292, [the warning](last-shots.md)) | The whole board flashes the loss's red three times, 0.4 s apart, on the strikes of the warning's sound, and is the queue again. **Dark between the flashes**, not the loaded round: over a red round's board a flash to red alone would barely show. Three in 1.2 s, so never more than three in a second, the limit for a red flash over a large area. Only while playing, and not while a card blinks its keys. |
 | Won (from the moment the field empties: the cleared beat and its spare volley, the campaign's finale, the result page) | A full-brightness pastel rainbow sweeps across the board, in the colours of the NEW BEST banner (below), through the whole beat and the volley, and `RAINBOW_SECONDS` (3) more once the clear's stars are known. It then hands over in `CUP_FADE_SECONDS` to the cup's colour, breathing between 0.7 and 1. Bronze is orange, Silver a cool white, Gold gold, Diamond an icy blue with a tenth of the keys twinkling white. They are not the podium's metals: an LED has no specular, so a silver and a diamond would be one white. |
 | Lost | Red, pulsing between 0.35 and full every 1.25 s, whether the cluster reached the line (from the crossing, through the camera's hold there) or the balls ran out. |
 | The menus, a pause, the note page | A dim rainbow (value 0.22) drifting slowly across the board. |
@@ -59,6 +61,7 @@ The game has to be the window in front, which a scripted run started without the
 
 ```powershell
 BS3D.exe play level=Pennant tutorial      # playing, the queue on F1 to F4, and the first cards' keys blinking (tutorial offers every card)
+BS3D.exe level=Diabolo shotsleft=4         # fire once: three red flashes, then the queue again
 BS3D.exe result stars=4                   # a clear's rainbow, then the Diamond's icy blue twinkling
 BS3D.exe result lost                      # the loss's red
 ```
