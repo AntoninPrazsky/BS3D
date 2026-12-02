@@ -22,7 +22,8 @@ namespace BS3D.Tools.LevelGen
         //rebuild all ten at once, not a prototype first, and to make this the chapter the campaign meets glass in.
         //
         //EVERY LEVEL IS A SOLID, AND EACH HANGS FROM THE GLASS A DIFFERENT WAY. The subjects and the names stay:
-        //  Fish      a relief: the fish swells out of its lit screen a cell a step in from its outline, front and back
+        //  Fish      a relief: the fish swells out of its lit screen a cell a step in from its outline, front and back;
+        //            eight little fish on gold threads round it (#1278, the second level drawn to the length target)
         //  Umbrella  a solid of revolution hung by its own crown, twelve gores, a hooked handle, glass icicles on the rim
         //  Bell      a hollow bell hung by its shoulder, its red clapper sealed behind a floor of four glass panes
         //  Cat       a black cat puppet in the round before its curtain, hung by its ears too, glass eyes; eight strings
@@ -81,7 +82,8 @@ namespace BS3D.Tools.LevelGen
         //and the glass.
         //  Fish      368 / 18 / 46   51 %, the black body          Umbrella  368 / 13 / 36   13 %, 24 glass
         //  Bell      352 / 15 / 40   39 %, lip, ribs and panes     Cat       331 / 11 / 30   37 %, the cat; 4 glass
-        //  (Cat since #1278, 2026-12-01: 479 / 38 / 44, 26 %, the cat; the totals under this table are the ten of 10-12.)
+        //  (Since #1278: Cat 479 / 38 / 44, 26 %, the cat, 2026-12-01; Fish 484 / 40 / 46, 39 %, the fish, 2026-12-02.
+        //  The totals under this table are the ten of 10-12.)
         //  Teapot    344 / 17 / 40    9 %                          Key       223 / 13 / 32   48 %, the black bow
         //  Rocket    242 / 12 / 28   29 %, 11 glass                Coronet   367 / 21 / 42   24 %, the cap; 19 glass
         //  Guitar    269 / 16 / 34   37 %, 28 glass                Anchor    252 / 14 / 28   13 %
@@ -206,22 +208,48 @@ namespace BS3D.Tools.LevelGen
             return MathF.Sqrt(ex * ex + ey * ey);
         }
 
-        //=== 1. FISH: a relief ===========================================================================
+        //=== 1. FISH: a relief, among its shoal ==========================================================
 
-        private const byte FISH_DEPTH = 12;
+        private const byte FISH_DEPTH = 14;
 
         //How many cells the body swells out of the screen on each side at most, a cell per step in from its outline
         private const int FISH_SWELL = 2;
 
+        //THE SECOND LEVEL DRAWN TO A LENGTH (#1278: 36 to 80 same-colour groups, each a thing a player can name), by the
+        //template the owner approved on Cat: the figure stays cell for cell and what the level gains hangs ROUND it.
+        //His choice of 2026-12-02 was to finish this chapter first, "a different kind of hung piece for every level".
+        //
+        //Cat's pieces are strings of beads. These are FLAT PUPPETS on threads: little fish one ball thick in the plane
+        //that faces the stand, as the chapter's shadow play is. A course of the lattice and the one under it stand half
+        //a cell apart, so a sheet of them is a triangle mesh, stiff in its own plane, and a picture is drawn in it on
+        //half cells (PuppetCell).
+        //
+        //⚠ WHERE THEY HANG IS SET BY THE PICTURE: THIS ONE FILLS THE FIELD'S WIDTH, and Cat's curtain did not. Anything
+        //hung before the screen stands over the picture as the stand sees it, a ball of thread as large as a ball of
+        //the fish: the first draft's minnows before the screen, on threads that crossed the head and the tail, left a
+        //black blob behind a jumble. What the stand's view has room for is the screen's two margins (two cells of check
+        //beside the head and beside the tail) and the air under the belly, where what hangs BEHIND the screen shows
+        //while the screen hides its thread. So two threads frame the picture, and the rest is the shadow play's
+        //backstage: the walk round finds the threads, and the cheap shots with them.
+        //
+        //He played it: "it looks good and plays well too. With those tatters added the level is suddenly more varied:
+        //before, the player shot down the striped, sail-like background, relatively dull; now he has to move the cannon
+        //more and alternate what he shoots at." ⚠ So what a hung piece is FOR: targets of another kind, spread round
+        //the picture, so the gun moves and the aim changes. Tatters, not fish: as on Cat, nothing rests on the name.
+
         /// <summary>
-        /// The fish, and the chapter's opener: the picture the chapter used to be, swelling into a solid. The black fish
-        /// stands a cell proud of its screen for every step in from its outline, front and back, up to <see cref="FISH_SWELL"/>,
-        /// so from the stand it is the picture the player knows and walked round it is a body with a back. One ink: the
-        /// whole fish is one group, half the level on the first black ball - the gentle opener's own payoff - and the
-        /// screen's check (white and cyan, nothing under the fish, #556) is the work.
+        /// The fish, and the chapter's opener: the picture the chapter used to be, swelling into a solid, among a shoal.
+        /// The black fish stands a cell proud of its screen for every step in from its outline, front and back, up to
+        /// <see cref="FISH_SWELL"/>, so from the stand it is the picture the player knows and walked round it is a body
+        /// with a back. One ink: the whole fish is one group, the attractive shot, and the screen's check (white and
+        /// cyan, nothing under the fish, #556) and the eight little fish on gold threads round it are the work.
+        /// <para>
+        /// 46 shots and the glass every 9, as it had: the play probe clears it in 33 shots (25 to 40 over eight deals)
+        /// where the fish alone took 12, in 40 groups where that had 18, and at this budget it hung 0 times in 5 with
+        /// the line never nearer than 2.9.
+        /// </para>
         /// </summary>
-        private static Design Fish() => SilhouetteSolid("Fish", FISH_DEPTH, shots: 46, ceilingStep: 9,
-            (x, z, i) => FishPart(x, z, i), FishColour);
+        private static Design Fish() => SilhouetteSolid("Fish", FISH_DEPTH, shots: 46, ceilingStep: 9, FishPart, FishColour);
 
         private static readonly string[] FISH =
         {
@@ -238,9 +266,6 @@ namespace BS3D.Tools.LevelGen
             ".....###.......",
             "...............",
         };
-
-        /// <summary>0 for air, 1 for the screen, 2 for the fish.</summary>
-        private static int FishPart(int x, int z, int i) => FishFigure(x, z, SilCourse(i, FISH_DEPTH));
 
         /// <summary>
         /// The fish and its screen on course <paramref name="row"/> (0 at the glass), which is the bitmap's row: 0 for
@@ -260,31 +285,8 @@ namespace BS3D.Tools.LevelGen
             return (z == 7 || z == 8) && !UnderInk(FISH, column, row) ? 1 : 0;
         }
 
-        private static BallType FishColour(int x, int z, int i) =>
-            FishPart(x, z, i) == 2 ? SILHOUETTE_INK : FishGround(x, SilCourse(i, FISH_DEPTH));
-
         /// <summary>The screen's check on course <paramref name="row"/>: diagonal blocks two cells square.</summary>
         private static BallType FishGround(int x, int row) => Band((x - 1) / 2 + row / 2, SIL_GROUND);
-
-        //THE FISH AMONG ITS SHOAL (#1278), A PROTOTYPE IN NO SET: the second level drawn to the length target (36 to 80
-        //same-colour groups, each a thing a player can name), by the template the owner approved on Cat: the figure
-        //stays cell for cell and what the level gains hangs ROUND it. The owner's choice of 2026-12-02 was to finish this
-        //chapter first, "a different kind of hung piece for every level".
-        //
-        //Cat's pieces are strings of beads. These are FLAT PUPPETS on threads: little fish one ball thick in the plane
-        //that faces the stand, as the chapter's shadow play is. A course of the lattice and the one under it stand half
-        //a cell apart, so a sheet of them is a triangle mesh, stiff in its own plane, and a picture is drawn in it on
-        //half cells (PuppetCell).
-        //
-        //⚠ WHERE THEY HANG IS SET BY THE PICTURE: THIS ONE FILLS THE FIELD'S WIDTH, and Cat's curtain did not. Anything
-        //hung before the screen stands over the picture as the stand sees it, a ball of thread as large as a ball of
-        //the fish: the first draft's minnows before the screen, on threads that crossed the head and the tail, left a
-        //black blob behind a jumble. What the stand's view has room for is the screen's two margins (two cells of check
-        //beside the head and beside the tail) and the air under the belly, where what hangs BEHIND the screen shows
-        //while the screen hides its thread. So two threads frame the picture, and the rest is the shadow play's
-        //backstage: the walk round finds the threads, and the cheap shots with them.
-
-        private const byte SHOAL_DEPTH = 14;
 
         /// <summary>
         /// A flat puppet on its thread: the plan cell its picture's first column stands on (on the levels of the
@@ -323,7 +325,8 @@ namespace BS3D.Tools.LevelGen
         //Four swim, none over the big fish as the stand sees it: two low behind the screen, which the stand sees under
         //the big fish's belly while the screen hides their threads, and two high behind it for the walk.
         //⚠ Two in one plan row keep a whole cell of air between them, and two rows of them a whole row: PuppetCell's
-        //rows reach four cells from X or five, by the level.
+        //rows reach four cells from X or five, by the level. Research/Level-Length/pieces.py lists a file's hanging
+        //pieces: seven here, the fish with its screen and six threads.
         //⚠ A swimmer struck on its tail tips over, and its tail dips well under where it hung: with the two low ones a
         //course lower (their last course the layout's last), one dipped 1.6 in the sag probe, shot 18 of a deal, and
         //came 0.33 from the line with two of the glass's steps taken. A thing that hangs upright cannot (the hooked
@@ -344,19 +347,10 @@ namespace BS3D.Tools.LevelGen
             new(13, 12, 3), new(13, 12, 9, From: 8),
         };
 
-        /// <summary>
-        /// The fish among its shoal. Fish's own budget and step (46 shots, the glass every 9), the set entry it is played
-        /// under until it takes that level's place (<c>level=Fish levelfile=</c>): the play probe clears it in 33 shots
-        /// (25 to 40 over eight deals) where the fish alone takes 12, in 40 groups where that has 18, and at this budget
-        /// it hung 0 times in 5 with the line never nearer than 2.9.
-        /// </summary>
-        private static Design FishAmongShoal() => SilhouetteSolid("FishShoal", SHOAL_DEPTH, shots: 46, ceilingStep: 9,
-            ShoalPart, ShoalColour);
-
         /// <summary><see cref="FishFigure"/>'s 0 to 2, and round it 3 a thread, 4 a minnow's body and 5 its tail.</summary>
-        private static int ShoalPart(int x, int z, int i)
+        private static int FishPart(int x, int z, int i)
         {
-            int k = SilCourse(i, SHOAL_DEPTH);
+            int k = SilCourse(i, FISH_DEPTH);
             int figure = FishFigure(x, z, k);
             if (figure != 0) return figure;
 
@@ -381,7 +375,7 @@ namespace BS3D.Tools.LevelGen
             if (z != hung.Z) return 0;
             if (k < hung.Top) return k >= hung.From && x == hung.X + thread ? 3 : 0;
 
-            return PuppetCell(hung, picture, x, i, k, SHOAL_DEPTH) switch
+            return PuppetCell(hung, picture, x, i, k, FISH_DEPTH) switch
             {
                 '#' => 4,
                 '>' => 5,
@@ -413,13 +407,13 @@ namespace BS3D.Tools.LevelGen
         private const BallType MINNOW_BODY = BallType.Type9;     //orange
         private const BallType MINNOW_TAIL = BallType.Type7;     //yellow, and the thread's
 
-        private static BallType ShoalColour(int x, int z, int i) => ShoalPart(x, z, i) switch
+        private static BallType FishColour(int x, int z, int i) => FishPart(x, z, i) switch
         {
             2 => SILHOUETTE_INK,
             3 => MINNOW_TAIL,
             4 => MINNOW_BODY,
             5 => MINNOW_TAIL,
-            _ => FishGround(x, SilCourse(i, SHOAL_DEPTH)),
+            _ => FishGround(x, SilCourse(i, FISH_DEPTH)),
         };
 
         //=== 2. UMBRELLA: a solid of revolution, and the campaign's first glass ===========================
