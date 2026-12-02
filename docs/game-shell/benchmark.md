@@ -28,7 +28,7 @@ The owner: *"in the benchmark I do not see the cannon... the shot from the city 
 
 The tours say whether a machine holds the player's tier. The swarm (`BenchmarkSwarm`, after the play and before the physics) says **how strong the machine is, in one figure that grows with the graphics card**: a machine nobody here owns (a stronger Pi, a new integrated GPU) is told apart without its name.
 - **The figure is the machine's, not the tier's** (#1133). Until then the swarm was drawn at the player's own tier against a fixed 60 FPS, so one GTX 1060 read 6435 balls at High and 23 896 at Medium, and a machine whose bare scene missed 60 FPS read "fewer than 32" whatever its card could do. Two things changed:
-  - **One test at any setting** (`BS3DGame.HoldSwarmConditions`): the swarm is drawn at `TIER` (Low, no supersampling) and at `RENDER_HEIGHT` (1080) rows, whatever the Quality and Resolution rows say and whatever the window's size, and the player's own come back after it (`ReleaseSwarmConditions`, from `EndBenchmark` too, for a run that is stopped). ⚠ The rows are pinned and the columns follow the window's shape, so a wide window still draws more pixels than a 16:9 one.
+  - **One test at any setting** (`BS3DGame.HoldSwarmConditions`): the swarm is drawn at `TIER` (Low, no supersampling) and at `RENDER_HEIGHT` (1080) rows, whatever the Quality and Resolution rows say, and the player's own come back after it (`ReleaseSwarmConditions`, from `EndBenchmark` too, for a run that is stopped). ⚠ A window with fewer rows is drawn at its own (`rows` in the result says how many), and the columns follow the window's shape, so a wide window still draws more pixels than a 16:9 one.
   - **The scene's own frame is taken off**: the first step draws no storm and measures the scene alone (`SceneMedian`), and the storm may add `SLICE_MILLISECONDS` (8.33 ms, half a 60 FPS frame) over that. A scene that costs a machine 20 ms leaves the storm the same room as one that costs 1.
 - **Potato is another renderer, so it keeps a figure of its own**: the page and the log say "(on Potato)" beside it, and a Potato run cannot be held at Low, as its renderer is the process's.
 - ⚠ **A result without a `method` in its `swarm`, or with one other than `METHOD` (2), does not compare with these**: v0.7.0 and before wrote none. Raise `METHOD` with any change to the ramp, the slice, the storm, the tier or the rows.
@@ -37,7 +37,19 @@ The tours say whether a machine holds the player's tier. The swarm (`BenchmarkSw
 - **The ramp** (`Tick`, pure, `BenchmarkSwarmTests`): `START_BALLS` 1024, then `GROWTH` 1.3 times more every `STEP_SECONDS` (1.2) while the step's median frame stays within `Budget`, the scene's own and the slice. The first `STEP_SETTLE_SECONDS` (0.3) of each step is left out (the buffers grow, the new balls' first draws). A count past the budget is measured once more, so a hitch of the machine's own does not end the run; past it twice, the run ends on the last count that held. At most `MAX_BALLS` (262 144).
 - **A machine that cannot hold 1024 is followed down**: while nothing has held, a count broken twice is halved (`DESCENT`), to `MIN_BALLS` (32) at the least, and from the first count that holds the storm grows by `GROWTH` again until the next count would be one that already broke (`BrokeAt`). So a weak machine's figure is as fine as a strong one's, and a strong one's run is no longer. The Pi 5 broke 1024 in all of its runs, so without the way down its figure could not tell the next Pi from it. **The slice is the same on every machine**, not the display's refresh the tours are judged by, so two machines compare by it. The panel shows "the scene alone" while that is measured, then the count and a bar of how far it has grown on the ramp's own scale.
 - **What it says**: "Swarm: N balls (the same test at any quality)" on the result page, or "(on Potato)" ("fewer than 32" when not even `MIN_BALLS` held); `[bench] swarm:` in the log; `swarm` in the JSON (the scene, `method`, `tier`, `rows`, `sceneMedianMs`, `sliceMs`, `budgetMs`, the start, `minBalls`, growth and step, `held` with its median, `brokeAt` (the smallest count that broke) with its median, `steps`, `capped`). It plays no part in the recommended tier. A ramp step is 30 %, so two machines a step apart differ by about that much at least, and one machine's runs may land a step apart.
-@@FIGURES@@
+- **Measured** (the desktop RDT-PC, RX 6900 XT, windowed, nothing else on the card, 2026-12-02; the scene alone, the count held and its median, the count that broke and its median):
+
+  | started at | scene alone | held | broke at |
+  |---|---|---|---|
+  | High, 1920x1080 (two runs) | 0.94, 0.94 ms | 88 728 (8.16, 8.22 ms) | 115 347 (12.50, 12.48 ms) |
+  | Medium, 1920x1080 | 0.95 ms | 88 728 (8.30 ms) | 115 347 (16.41 ms) |
+  | Low, 1920x1080 (two runs) | 0.95, 0.95 ms | 88 728 (8.34, 8.17 ms) | 115 347 (12.56, 12.27 ms) |
+  | High, 1280x720 (720 rows) | 0.51 ms | 88 728 (4.61 ms) | 115 347 (10.73 ms) |
+  | Potato, 1920x1080 (two runs) | 0.42, 0.46 ms | 40 385 (6.06, 5.16 ms) | 52 501 (14.64, 14.53 ms) |
+
+  - The player's tier is out of the figure: three tiers read the same count, where one card read 3.7 times more at Medium than at High before.
+  - ⚠ **On a strong card the last step is a cliff, not a slope**: 30 % more balls cost 1.5 to 2 times the frame at 1080 rows, 2.3 times at 720 and 2.4 to 2.8 on Potato. So up there the count is not set by the card's pixels alone, and two strong cards may read the same. What sets it was not looked for.
+  - The GTX 1060, the Radeon Vega 10 laptop and the Pi 5 have not been measured with this method; their older figures do not compare.
 
 ## Sent to the author
 
