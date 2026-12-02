@@ -240,10 +240,16 @@ namespace BS3D.Tools.LevelGen
         };
 
         /// <summary>0 for air, 1 for the screen, 2 for the fish.</summary>
-        private static int FishPart(int x, int z, int i)
+        private static int FishPart(int x, int z, int i) => FishFigure(x, z, SilCourse(i, FISH_DEPTH));
+
+        /// <summary>
+        /// The fish and its screen on course <paramref name="row"/> (0 at the glass), which is the bitmap's row: 0 for
+        /// air, 1 for the screen, 2 for the fish. Nothing under the bitmap's last row.
+        /// </summary>
+        private static int FishFigure(int x, int z, int row)
         {
-            int column = x - 1, row = FISH_DEPTH - 1 - i;
-            if (column < 0 || column >= FISH[0].Length) return 0;
+            int column = x - 1;
+            if (column < 0 || column >= FISH[0].Length || row >= FISH.Length) return 0;
 
             if (SYMBOL_INK.IndexOf(PixelAt(FISH, column, row)) >= 0)
             {
@@ -254,13 +260,167 @@ namespace BS3D.Tools.LevelGen
             return (z == 7 || z == 8) && !UnderInk(FISH, column, row) ? 1 : 0;
         }
 
-        private static BallType FishColour(int x, int z, int i)
-        {
-            if (FishPart(x, z, i) == 2) return SILHOUETTE_INK;
+        private static BallType FishColour(int x, int z, int i) =>
+            FishPart(x, z, i) == 2 ? SILHOUETTE_INK : FishGround(x, SilCourse(i, FISH_DEPTH));
 
-            int column = x - 1, row = FISH_DEPTH - 1 - i;
-            return Band(column / 2 + row / 2, SIL_GROUND);
+        /// <summary>The screen's check on course <paramref name="row"/>: diagonal blocks two cells square.</summary>
+        private static BallType FishGround(int x, int row) => Band((x - 1) / 2 + row / 2, SIL_GROUND);
+
+        //THE FISH AMONG ITS SHOAL (#1278), A PROTOTYPE IN NO SET: the second level drawn to the length target (36 to 80
+        //same-colour groups, each a thing a player can name), by the template the owner approved on Cat: the figure
+        //stays cell for cell and what the level gains hangs ROUND it. The owner's choice of 2026-12-02 was to finish this
+        //chapter first, "a different kind of hung piece for every level".
+        //
+        //Cat's pieces are strings of beads. These are FLAT PUPPETS on threads: little fish one ball thick in the plane
+        //that faces the stand, as the chapter's shadow play is. A course of the lattice and the one under it stand half
+        //a cell apart, so a sheet of them is a triangle mesh, stiff in its own plane, and a picture is drawn in it on
+        //half cells (PuppetCell).
+        //
+        //⚠ WHERE THEY HANG IS SET BY THE PICTURE: THIS ONE FILLS THE FIELD'S WIDTH, and Cat's curtain did not. Anything
+        //hung before the screen stands over the picture as the stand sees it, a ball of thread as large as a ball of
+        //the fish: the first draft's minnows before the screen, on threads that crossed the head and the tail, left a
+        //black blob behind a jumble. What the stand's view has room for is the screen's two margins (two cells of check
+        //beside the head and beside the tail) and the air under the belly, where what hangs BEHIND the screen shows
+        //while the screen hides its thread. So two threads frame the picture, and the rest is the shadow play's
+        //backstage: the walk round finds the threads, and the cheap shots with them.
+
+        private const byte SHOAL_DEPTH = 14;
+
+        /// <summary>
+        /// A flat puppet on its thread: the plan cell its picture's first column stands on (on the levels of the
+        /// picture's second row), the plan row it hangs in, the course (0 at the glass) of its top row, and the course
+        /// its thread starts on: the glass, or under the puppet it hangs from.
+        /// </summary>
+        private readonly record struct Puppet(int X, int Z, int Top, int From = 0);
+
+        //A little fish, nose to the left as the big one's is: a body of seven ('#', the hexagon a ball and its six
+        //neighbours in the sheet make) and a tail of three ('>'). A column is HALF a cell, and a row stands half a cell
+        //off the rows above and under it, so a row's balls are on every second column and the rows alternate.
+        private static readonly string[] MINNOW =
+        {
+            ".#.#...>",
+            "#.#.#.>.",
+            ".#.#...>",
+        };
+
+        //The same fish hung by its mouth, as one on a line is: the body, and its tail under it.
+        private static readonly string[] MINNOW_HOOKED =
+        {
+            ".#.#.",
+            "#.#.#",
+            ".#.#.",
+            "..>..",
+            ".>.>.",
+        };
+
+        //Which cell of its plan row a puppet's thread runs down, counted from the puppet's own. A swimming minnow's is
+        //over the one top ball that stands nearest the weight's middle (seven balls of body about column 2, three of
+        //tail about column 7), so it hangs level and the thread's last ball rests on that ball alone; a hooked one's
+        //is over its middle and rests on both balls of its top row.
+        private const int MINNOW_THREAD = 2;
+        private const int HOOKED_THREAD = 1;
+
+        //Four swim, none over the big fish as the stand sees it: two low behind the screen, which the stand sees under
+        //the big fish's belly while the screen hides their threads, and two high behind it for the walk.
+        //⚠ Two in one plan row keep a whole cell of air between them, and two rows of them a whole row: PuppetCell's
+        //rows reach four cells from X or five, by the level.
+        //⚠ A swimmer struck on its tail tips over, and its tail dips well under where it hung: with the two low ones a
+        //course lower (their last course the layout's last), one dipped 1.6 in the sag probe, shot 18 of a deal, and
+        //came 0.33 from the line with two of the glass's steps taken. A thing that hangs upright cannot (the hooked
+        //ones, Cat's strings), so what lies level is kept a course over the layout's last.
+        private static readonly Puppet[] SHOAL =
+        {
+            new(3, 3, 10), new(9, 3, 10),
+            new(2, 1, 3), new(8, 1, 5),
+        };
+
+        //Four are hooked, two to a thread before each of the screen's margins: the pendulums the stand sees whole, and
+        //the gold lines that frame the picture. The lower hangs from the upper's tail by one ball of thread, which is
+        //the tail's own colour and so one group with it. ⚠ Two on a thread have tops of one parity, or the lower
+        //stands half a cell off the thread.
+        private static readonly Puppet[] HOOKED =
+        {
+            new(1, 12, 3), new(1, 12, 9, From: 8),
+            new(13, 12, 3), new(13, 12, 9, From: 8),
+        };
+
+        /// <summary>
+        /// The fish among its shoal. Fish's own budget and step (46 shots, the glass every 9), the set entry it is played
+        /// under until it takes that level's place (<c>level=Fish levelfile=</c>): the play probe clears it in 33 shots
+        /// (25 to 40 over eight deals) where the fish alone takes 12, in 40 groups where that has 18, and at this budget
+        /// it hung 0 times in 5 with the line never nearer than 2.9.
+        /// </summary>
+        private static Design FishAmongShoal() => SilhouetteSolid("FishShoal", SHOAL_DEPTH, shots: 46, ceilingStep: 9,
+            ShoalPart, ShoalColour);
+
+        /// <summary><see cref="FishFigure"/>'s 0 to 2, and round it 3 a thread, 4 a minnow's body and 5 its tail.</summary>
+        private static int ShoalPart(int x, int z, int i)
+        {
+            int k = SilCourse(i, SHOAL_DEPTH);
+            int figure = FishFigure(x, z, k);
+            if (figure != 0) return figure;
+
+            foreach (Puppet hung in SHOAL)
+            {
+                int part = MinnowPart(hung, MINNOW, MINNOW_THREAD, x, z, i, k);
+                if (part != 0) return part;
+            }
+
+            foreach (Puppet hung in HOOKED)
+            {
+                int part = MinnowPart(hung, MINNOW_HOOKED, HOOKED_THREAD, x, z, i, k);
+                if (part != 0) return part;
+            }
+
+            return 0;
         }
+
+        /// <summary>What one minnow holds at a cell: 0 nothing, 3 its thread, 4 its body, 5 its tail.</summary>
+        private static int MinnowPart(Puppet hung, string[] picture, int thread, int x, int z, int i, int k)
+        {
+            if (z != hung.Z) return 0;
+            if (k < hung.Top) return k >= hung.From && x == hung.X + thread ? 3 : 0;
+
+            return PuppetCell(hung, picture, x, i, k, SHOAL_DEPTH) switch
+            {
+                '#' => 4,
+                '>' => 5,
+                _ => 0,
+            };
+        }
+
+        /// <summary>
+        /// What a puppet's picture holds at a cell of its plan row, '.' for nothing. The picture's columns are half
+        /// cells: its column 0 stands on cell X on the levels of its SECOND row's parity, where a ball stands on the
+        /// cell itself or half a cell on by the level's shift, and on the other levels every ball is half a cell off
+        /// those, which is the lattice's own offset between a course and the next.
+        /// </summary>
+        private static char PuppetCell(Puppet hung, string[] picture, int x, int i, int k, byte depth)
+        {
+            int row = k - hung.Top;
+            if (row < 0 || row >= picture.Length) return '.';
+
+            int anchorShift = (depth - 1 - (hung.Top + 1)) & 1;
+            int column = 2 * x + (i & 1) - (2 * hung.X + anchorShift);
+
+            return column >= 0 && column < picture[row].Length ? picture[row][column] : '.';
+        }
+
+        //ONE KIND OF THING, ONE LOOK (Cat's lesson): every minnow is orange with a gold tail on a gold thread, colours
+        //nothing else in the level wears and the aurora's sky does not hold. The thread is the chapter's: gold, as the
+        //lanterns' is, so what Cat teaches of a thread (the high thin shot takes all that hangs on it) holds here.
+        //A draft with magenta tails and threads was all thread: the loudest colour in the frame on its thinnest part.
+        private const BallType MINNOW_BODY = BallType.Type9;     //orange
+        private const BallType MINNOW_TAIL = BallType.Type7;     //yellow, and the thread's
+
+        private static BallType ShoalColour(int x, int z, int i) => ShoalPart(x, z, i) switch
+        {
+            2 => SILHOUETTE_INK,
+            3 => MINNOW_TAIL,
+            4 => MINNOW_BODY,
+            5 => MINNOW_TAIL,
+            _ => FishGround(x, SilCourse(i, SHOAL_DEPTH)),
+        };
 
         //=== 2. UMBRELLA: a solid of revolution, and the campaign's first glass ===========================
 
