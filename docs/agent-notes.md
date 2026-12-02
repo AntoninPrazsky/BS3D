@@ -20,6 +20,16 @@ Pravidla:
 
 ---
 
+## 2026-12-02 — #1290 skleněné jádro: prototyp Concertina — desktop RDT-PC, Claude Code
+
+Hotovo: volný prototyp `Concertina` (`Levels/Prototypes`, v žádné sadě): čtyři pevná patra, mezi nimi skleněné trubky, patra navíc spojená volnými řetízky. Střela do skla vypustí vrstvu a spodek klesne, až se řetízky napnou. Sonda 16 střel (12–24), zavěšení 0 z 5, čára nikdy blíž než 4,2.
+
+⚠ Řetízek z jedné kuličky je pod těžkým nákladem guma (pružiny 15 Hz): čtyři stejně velká patra spustila spodek o 9 a v jednom rozdání z osmi pod čáru. Patra se proto dolů zmenšují.
+
+⚠ Čtyři řetízky nakreslené jedním pravidlem vyšly dvou délek (liché patro stojí o půl buňky vedle) a patro viselo nakřivo. Nakreslit jeden a otočit ho.
+
+Otevřené: majitel si prototyp zahraje (`C:\Users\panrd\AI\output\level-length\concertina.cmd`, pod záznamem Anchor). Pak Teapot.
+
 ## 2026-12-02 — #1278 Bell mezi smyčkami je v kampani; sklo od Umbrelly dál — desktop RDT-PC, Claude Code
 
 Hotovo: prototyp nahradil Bell (level 43, 54 střel, strop po 10): šest smyček s horní příčkou. Majitel: „délka je nyní dobrá, horní příčka je praktická“, zbylo mu asi 29 z 54. Sonda 43 střel (36–46), zavěšení 0 z 5.
