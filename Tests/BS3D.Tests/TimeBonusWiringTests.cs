@@ -33,8 +33,8 @@ namespace BS3D.Tests
                 new Regex(@"_hud\.Update\([^;]*, TimeBonusReadout\.Clock\(_phase, _run\.Seconds, _run\.EndSeconds\)(?:,[^;]*)?\);"),
                 "TimeBonusReadout.Clock(_phase, _run.Seconds, _run.EndSeconds)", "_run.Seconds"),
             ("the HUD told the drop camera holds the clock on a level still played (#1197)",
-                new Regex(@"_hud\.Update\([^;]*clockHeld: _cinematic\.Engaged && !_releasePending && !LevelDecided\);"),
-                "clockHeld: _cinematic.Engaged && !_releasePending && !LevelDecided", "clockHeld: false"),
+                new Regex(@"_hud\.Update\([^;]*clockHeld: \(_cinematic\.Engaged \|\| _barrelGlance\.Engaged\) && !_releasePending && !LevelDecided\);"),
+                "clockHeld: (_cinematic.Engaged || _barrelGlance.Engaged) && !_releasePending && !LevelDecided", "clockHeld: false"),
         };
 
         [Fact]

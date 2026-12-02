@@ -248,6 +248,13 @@ namespace BS3D.Screens
         private readonly FireHint _fireHint = new();
 
         /// <summary>
+        /// The warning at the last three shots (#1292): its rule and its clock, and the camera's glance at the barrel that goes with
+        /// it. <see cref="StepLastShots"/> feeds them and fires the five parts.
+        /// </summary>
+        private readonly LastShotsWarning _lastShots = new();
+        private readonly BarrelGlance _barrelGlance = new();
+
+        /// <summary>
         /// When the precise-aim hint is due (#1012): told of every shot fired, from the lean or not, and of how every shot
         /// resolved; the card itself is the tutorial's (<see cref="Tutorial.Lesson.AimHint"/>). Its run of misses starts again
         /// with each level.
@@ -1006,6 +1013,13 @@ namespace BS3D.Screens
         private const float SHOT_RUMBLE_RIGHT = 0.25f;
         private const float SHOT_RUMBLE_SECONDS = 0.12f;
 
+        //The warning at the last three shots (#1292): one long buzz of the light motor with a little of the heavy one under it, so
+        //it is neither a shot's thump (heavy-led, an eighth of a second) nor the ceiling's hum (a quarter of its strength). It
+        //falls away over two of the sound's three strikes
+        private const float LAST_SHOTS_RUMBLE_LEFT = 0.2f;
+        private const float LAST_SHOTS_RUMBLE_RIGHT = 0.6f;
+        private const float LAST_SHOTS_RUMBLE_SECONDS = 2f * LastShotsWarning.STRIKE_SECONDS;
+
         //The trigger motors (#188): RT is the gun's own trigger, so it answers the shot under the finger that fired it — a
         //full, short break, shorter than the body's thump so the two read as the trigger and then the recoil. A refused
         //shot (a cutter aimed where the Cut may not strike) is a dry click instead: weak and short, beside PlayShotRefused's
@@ -1119,15 +1133,17 @@ namespace BS3D.Screens
 
         /// <summary>
         /// True while any camera takeover holds the frame — the drop cinematic, the chapter's establishing shot, the line's
-        /// loss or the unused balls' volley (#881) — which is everywhere the gun must not answer and a skip button means "let
-        /// go of it". At most one is ever engaged at once: the intro blocks the very shot the drop cinematic needs to begin,
+        /// loss, the unused balls' volley (#881) or the glance at the barrel (#1292) — which is everywhere the gun must not answer
+        /// and a skip button means "let go of it". At most one is ever engaged at once, but for the glance, which lets go for a
+        /// drop that begins under it and for a level decided under it, and is still on its way back as the other arrives: the intro blocks the very shot the drop cinematic needs to begin,
         /// <see cref="BuildLevel"/> resets every one before a new level's own intro could start, the loss and the volley belong
         /// to two different endings, and the volley begins only once the drop cinematic has let go. Asking them all costs
         /// nothing and needs no further flag to say which one is live. The volley holds the lens beside the gun past its count
         /// (#1198), so this stays true through the rest of a clear's beat: the gun does not answer under that lens either, and
         /// a skip finds nothing left to skip.
         /// </summary>
-        private bool CameraTakeoverEngaged => _cinematic.Engaged || _chapterIntro.Engaged || _lineLoss.Engaged || _spareVolley.Engaged;
+        private bool CameraTakeoverEngaged => _cinematic.Engaged || _chapterIntro.Engaged || _lineLoss.Engaged || _spareVolley.Engaged
+            || _barrelGlance.Engaged;
 
         /// <summary>Skips whichever takeover is currently running — see <see cref="CameraTakeoverEngaged"/>
         /// for why asking them all is safe. The line loss has no skip of its own.</summary>
@@ -1143,6 +1159,7 @@ namespace BS3D.Screens
                 Console.WriteLine("[skip] spare volley");
                 FinishSpareVolley(skipped: true);
             }
+            if (_barrelGlance.TrySkip()) Console.WriteLine("[skip] barrel glance");
         }
 
         //The template a shot is stamped from — the sphere, its inertia, its bare shape index and its sleep
@@ -1673,6 +1690,10 @@ namespace BS3D.Screens
 
             if (!_cinematic.Engaged) _cinematicSubject.Clear();
 
+            //The glance at the barrel (#1292), which nothing keeps from a level decided under it
+            if (LevelDecided) _barrelGlance.Release();
+            _barrelGlance.Update(elapsed);
+
             //The chapter intro has no subject to read and no time scale to feed the step below — see the
             //class remarks on why. Just its own pose and blend, exactly like the line above.
             //Testing only (introshot=, #1109): its clock is held at the next stated moment for the one frame that is saved there
@@ -1791,11 +1812,11 @@ namespace BS3D.Screens
             //and the play clock, which the time bonus under the score is read off (#1045): frozen at the clear through a won
             //level's cleared beat, so the readout fades with the other playing readouts and the streak keeps its place under it,
             //and none once a level is lost (TimeBonusReadout.Clock)
-            //The readout says the clock is paused (#1197) under the drop camera on a level still being played: not under a
+            //The readout says the clock is paused (#1197) under the drop camera and the glance at the barrel on a level still being played: not under a
             //chapter intro's held release (the clock has not started), nor once the level is decided, where the readout stands
             //at the clear's figure and fades, or is gone (the spare volley, the line loss, the clearing shot's own drop)
             _hud.Update(elapsed, _run.Score, PrismIsTheCure(), TimeBonusReadout.Clock(_phase, _run.Seconds, _run.EndSeconds),
-                clockHeld: _cinematic.Engaged && !_releasePending && !LevelDecided);
+                clockHeld: (_cinematic.Engaged || _barrelGlance.Engaged) && !_releasePending && !LevelDecided);
             //The skip hint over whichever takeover a click can skip (#699): the drop or the chapter's tour. Not over the drop
             //of the shot that cleared the level (the owner, 2026-10-04): the player has finished and there is nothing left
             //to skip to, so it says nothing, though a click still skips it. A drop running over a decided level is over a
@@ -1849,6 +1870,9 @@ namespace BS3D.Screens
             if (_fireHint.Showing != fireHintWas)
                 Console.WriteLine(FormattableString.Invariant(
                     $"[firehint] {(_fireHint.Showing ? "up" : "down")} at {WallClock:F2} s ({_run.Seconds:F2} s of play, next pause {_fireHint.Threshold:F0} s)"));
+
+            //The warning at the last three shots (#1292), after everything it waits for has had its frame
+            StepLastShots(elapsed);
 
             //The unused balls fired off and counted (#881), once the drop cinematic has let the lens go: before the camera, whose pose
             //it is part of

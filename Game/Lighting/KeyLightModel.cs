@@ -47,6 +47,13 @@ namespace BS3D.Lighting
 
         /// <summary>The keys a tutorial card is asking for, a bit per <see cref="LitKey"/>: they blink white over the rest.</summary>
         public int TutorialKeys;
+
+        /// <summary>
+        /// Whether the warning at the last three shots is striking (#1292), and how long ago it began
+        /// (<see cref="LastShotsWarning.Age"/>). Read while <see cref="KeyLightMode.Playing"/> alone.
+        /// </summary>
+        public bool Warning;
+        public float WarningSeconds;
     }
 
     /// <summary>
@@ -85,6 +92,9 @@ namespace BS3D.Lighting
     /// does. A wildcard's keys cycle with it and a cutter's take the Cut's accent, because the tint is the one the muzzle collar and the
     /// aim beam are given.</description></item>
     /// <item><description><b>A tutorial card</b> that asks for a key makes it blink white at <see cref="BLINK_HERTZ"/>.</description></item>
+    /// <item><description><b>The last three shots</b> (#1292): the whole board flashes <see cref="LOSS_RED"/> three times, dark between,
+    /// on the strikes of the warning's sound, and is the queue again. Dark between and not the loaded ball, so a red round's board
+    /// flashes as plainly as a blue one's. Not while a card blinks its keys: the card is asking the player for something.</description></item>
     /// <item><description><b>Won</b>, from the moment the field empties (#1258): a full-brightness pastel rainbow, the NEW BEST banner's
     /// colours (<see cref="WonRainbow"/>), sweeps across the board through the clear's beat and the spare volley, and
     /// <see cref="RAINBOW_SECONDS"/> more once the stars are known, then the board settles into the cup's colour
@@ -189,6 +199,9 @@ namespace BS3D.Lighting
                     Paint(layout, LitKey.Space, loaded, lamps);
                     for (int i = 0; i < 4; i++)
                         Paint(layout, LitKey.F1 + i, i < input.QueueCount && i < queue.Length ? queue[i] : Vector3.Zero, lamps);
+
+                    if (input.Warning && input.TutorialKeys == 0)
+                        Fill(lamps, count, LOSS_RED * LastShotsWarning.Strike(input.WarningSeconds));
                     break;
 
                 case KeyLightMode.Won:

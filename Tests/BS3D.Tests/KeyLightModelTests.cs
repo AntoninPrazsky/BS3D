@@ -254,6 +254,66 @@ namespace BS3D.Tests
             Assert.All(bright, c => Assert.True(c.X > 5f * MathF.Max(c.Y, c.Z), $"{c} is not red"));
         }
 
+        /// <summary>
+        /// #1292: the last three shots flash the whole board the loss's red, three times with the dark between them, and it is the
+        /// queue again after the last. Over a red round as well, whose own board is red: the dark between is what tells the flash.
+        /// </summary>
+        [Fact]
+        public void The_last_shots_flash_the_board_red_three_times_and_the_queue_comes_back()
+        {
+            var queue = new[] { GREEN, BLUE, RED, GREEN };
+            foreach (Vector3 loaded in new[] { RED, BLUE })
+            {
+                var input = new KeyLightInput { Mode = KeyLightMode.Playing, HasLoaded = true, Loaded = loaded, QueueCount = 2, Warning = true };
+                int flashes = 0;
+                bool lit = false;
+
+                for (float t = 0f; t < LastShotsWarning.STRIKES * LastShotsWarning.STRIKE_SECONDS; t += 0.01f)
+                {
+                    input.WarningSeconds = t;
+                    Vector3[] lamps = Compose(input, queue);
+                    Assert.All(lamps, c => Near(lamps[0], c));
+
+                    if (lamps[0].X >= 1f && !lit)
+                    {
+                        Near(KeyLightModel.LOSS_RED, lamps[0]);
+                        flashes++;
+                        lit = true;
+                    }
+                    if (lamps[0] == Vector3.Zero) lit = false;
+                }
+
+                Assert.Equal(3, flashes);
+                Assert.False(lit);
+
+                input.Warning = false;
+                Near(loaded, Compose(input, queue)[(int)LitKey.Space]);
+                Near(GREEN, Compose(input, queue)[(int)LitKey.F1]);
+            }
+        }
+
+        [Fact]
+        public void The_flash_is_playings_alone_and_gives_way_to_a_cards_keys()
+        {
+            //An ending's board and the menus' are what they are with or without it
+            foreach (KeyLightMode mode in new[] { KeyLightMode.Won, KeyLightMode.Lost, KeyLightMode.Idle })
+            {
+                var plain = new KeyLightInput { Mode = mode, ModeSeconds = 0.3f, Clock = 0.3f, Stars = 2 };
+                var warned = plain;
+                warned.Warning = true;
+                Assert.Equal(Compose(plain), Compose(warned));
+            }
+
+            //A card asking for a key: its blink, over the board of play
+            var card = new KeyLightInput
+            {
+                Mode = KeyLightMode.Playing, HasLoaded = true, Loaded = BLUE, TutorialKeys = KeyLightModel.Bit(LitKey.E), Clock = 0.1f,
+                Warning = true,
+            };
+            Near(Vector3.One, Compose(card)[(int)LitKey.E]);
+            Near(BLUE, Compose(card)[(int)LitKey.Space]);
+        }
+
         [Fact]
         public void The_menus_are_dim_and_a_key_the_board_lacks_is_skipped()
         {

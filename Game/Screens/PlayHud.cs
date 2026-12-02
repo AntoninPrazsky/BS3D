@@ -871,6 +871,7 @@ namespace BS3D.Screens
             _cutPulse.Reset();
             _fireHintPresence = 0f;
             _fireHintAge = 0f;
+            _lastShotsPresence = 0f;
             _streakCapped = score.Multiplier >= ScoreKeeper.MaxMultiplier;
             _streakCapFlare = 0f;
             _clock = 0f;
@@ -1463,6 +1464,9 @@ namespace BS3D.Screens
             //The "fire" chip for a player who has stopped (#925), over the aim point's own space: after the awards and the lost
             //streak's words, which cannot be up together with it (it needs ten seconds without a shot)
             if ((parts & HudParts.Play) != 0) DrawFireHint(viewport, tutorial.OnGamepad, tutorial.OnTouch);
+
+            //The warning at the last three shots (#1292), where the lost streak's words stand and never with them (it waits for them)
+            if ((parts & HudParts.Play) != 0) DrawLastShots(viewport);
 
             batch.End();
         }
@@ -3897,6 +3901,61 @@ namespace BS3D.Screens
             DrawGlow(captionFont, FireHint.CAPTION, captionAt, captionSize, scale, beat * alpha, HUD_ACCENT, HUD_GLOW_PASSES);
             DrawString(glyphFont, glyph, glyphAt, BS3DGame.MENU_TEXT * alpha, scale);
             DrawString(captionFont, FireHint.CAPTION, captionAt, HUD_ACCENT * alpha, scale);
+        }
+
+        #endregion
+
+        #region The last three shots (#1292)
+
+        //Two lines over the aim point, where the eye is and where a lost streak is said (#875), in the tutorial card's two faces: the
+        //count in the loudest standing type, what it means under it. White, with a red halo that flares on each strike of the
+        //sound: the one red in the HUD, because it is the one thing in it that says the level can be lost
+        private static readonly Color HUD_WARNING = new(255, 58, 40);
+        private const int HUD_WARNING_GLOW_PASSES = 5;
+        private const int HUD_WARNING_LINE_GAP = 10;
+        private const float HUD_WARNING_ARRIVE_FROM = 1.5f;     //it lands, swollen and settling, where a card pops up
+        private const float HUD_WARNING_SWELL = 0.06f;          //how far a strike swells it
+
+        private float _lastShotsPresence;
+        private float _lastShotsAge;
+        private string _lastShotsCaption = string.Empty;
+
+        /// <summary>Whether "STREAK LOST" is on the frame (#875), which the warning waits for.</summary>
+        internal bool StreakLostStands => _lostLength > 0f;
+
+        /// <summary>What the session's <see cref="LastShotsWarning"/> says this frame. Two floats and a reference copied.</summary>
+        internal void SetLastShots(float presence, float age, string caption)
+        {
+            _lastShotsPresence = presence;
+            _lastShotsAge = age;
+            _lastShotsCaption = caption;
+        }
+
+        private void DrawLastShots(Viewport viewport)
+        {
+            float presence = _lastShotsPresence;
+            if (presence <= 0.01f) return;
+
+            SpriteFontBase font = _game.HudFontTutorial;
+            SpriteFontBase detailFont = _game.HudFontTutorialDetail;
+
+            Vector2 size = font.MeasureString(_lastShotsCaption);
+            Vector2 detailSize = detailFont.MeasureString(LastShotsWarning.DETAIL);
+            float gap = Scaled(HUD_WARNING_LINE_GAP);
+
+            float arrived = MathHelper.Clamp(_lastShotsAge / LastShotsWarning.ARRIVE_SECONDS, 0f, 1f);
+            float strike = LastShotsWarning.Strike(_lastShotsAge);
+            float scale = MathHelper.Lerp(HUD_WARNING_ARRIVE_FROM, 1f, HudEase.OutBack(arrived)) * (1f + HUD_WARNING_SWELL * strike);
+
+            //The detail's foot stands where the lost streak's does, clear of the crosshair at its most swollen, and stays there: only
+            //the count swells, upwards and about its own middle
+            float bottom = viewport.Height * 0.5f - StreakCues.ClearancePixels(viewport.Height);
+            Vector2 detailAt = new((viewport.Width - detailSize.X) * 0.5f, bottom - detailSize.Y);
+            Vector2 at = new((viewport.Width - size.X * scale) * 0.5f, detailAt.Y - gap - size.Y * scale);
+
+            DrawGlow(font, _lastShotsCaption, at, size, scale, (0.45f + 0.55f * strike) * presence, HUD_WARNING, HUD_WARNING_GLOW_PASSES);
+            DrawString(font, _lastShotsCaption, at, BS3DGame.MENU_TEXT * presence, scale);
+            DrawString(detailFont, LastShotsWarning.DETAIL, detailAt, BS3DGame.MENU_TEXT * presence, 1f);
         }
 
         #endregion

@@ -142,6 +142,9 @@ namespace BS3D.Screens
             //The first five levels carry the "fire" chip for a player who stops (#925), on the level's own count from zero
             _fireHint.BeginLevel(tutorialLevel && !_run.Benchmark && FireHint.CarriesHint(chapter, levelInChapter));
 
+            //And the warning at the last three shots is every level's own, once (#1292)
+            _lastShots.BeginLevel();
+
             //And no floor alarm either: whatever the last level's ending left lingering over the drain is
             //not this level's danger.
             _laserGrid.Reset();
@@ -259,6 +262,7 @@ namespace BS3D.Screens
             _cinematic.Reset();
             _lineLoss.Reset();
             _spareVolley.Reset();
+            _barrelGlance.Reset();
             _volleyPending = _volleyCounting = false;
             _cinematicSubject.Clear();
 
@@ -274,6 +278,7 @@ namespace BS3D.Screens
             //And a tutorial card caught up, which belongs to the level that is going (#189)
             _tutorial.Reset();
             _fireHint.BeginLevel(false);
+            _lastShots.BeginLevel();
 
             //The magazine is not refilled here: its colours belong to a level, and InstallLevel loads the
             //next one's before the queue means anything again
@@ -289,13 +294,13 @@ namespace BS3D.Screens
         /// Counts the attempt open now as left mid-level (#709), with the shots and seconds it had: what
         /// <see cref="TearDown"/> does first, and what the host does on its way out before the online client stops, so the
         /// change still reaches its outbox. Counts nothing when no attempt is open. A run that used the dev build's debug row
-        /// (#876) is counted in <c>Stats.json</c> but not handed to the online play counts, as its ending is not.
+        /// (#876) or <c>shotsleft=</c> is counted in <c>Stats.json</c> but not handed to the online play counts, as its ending is not.
         /// </summary>
         internal void AbandonAttempt()
         {
             //The benchmark's play (#1018) is no attempt of the player's
             if (_run is { Benchmark: true }) return;
-            Game.Stats?.Abandoned(_run.Score.ShotsFired, _run.Seconds, online: !_run.DebugKindLoaded);
+            Game.Stats?.Abandoned(_run.Score.ShotsFired, _run.Seconds, online: !_run.KeptOffline);
         }
 
         /// <summary>The session's own graphics resources, on the way out of the program.</summary>
@@ -447,6 +452,14 @@ namespace BS3D.Screens
             //built-in map, which then has no rules at all and so an unlimited budget, a still ceiling and no par —
             //the same thing an entry that authors no "shots", "ceilingStep" or "par" means.
             _run.Score = new ScoreKeeper(LevelShotBudget(index), LevelCeilingStep(index), _run.InitialBallCount, LevelPar(index));
+
+            //Testing only (shotsleft=, #1292): the level opened near the end of its budget
+            if (_test.ShotsLeft is int shotsLeft && !_run.Benchmark)
+                while (_run.Score.ShotsRemaining > shotsLeft)
+                {
+                    _run.Score.Shot();
+                    _run.OpenedShort = true;
+                }
         }
 
         /// <summary>

@@ -413,7 +413,8 @@ namespace BS3D.Screens
 
             //Never over a camera takeover already running, and never over the end of a level: the result
             //screen is about to cover this one, and a camera move under it is a move nobody sees.
-            if (CameraTakeoverEngaged || LevelDecided) return;
+            //The glance at the barrel (#1292) is the one takeover that yields: it is let go below, once the drop is sure of the lens.
+            if (_cinematic.Engaged || _chapterIntro.Engaged || _lineLoss.Engaged || _spareVolley.Engaged || LevelDecided) return;
 
             //And never if the player has turned it off (#290). Read HERE, where the takeover is decided, and
             //nowhere else: one already running is left to finish rather than cut off mid-swing. Everything
@@ -440,6 +441,7 @@ namespace BS3D.Screens
             //the first frame would then pull away from.
             if (!_dropFocus.TryResolve(out Vector3 centre)) return;
 
+            _barrelGlance.Release();
             _cinematic.Begin(Game.Scene, centre, Camera.Position, total, _random, Game.SeaLevelY);
 
             //One line per cinematic, in the manner of the [level] and [score] lines: it is a rare event, not a
@@ -1212,6 +1214,39 @@ namespace BS3D.Screens
             ShotInAir = AnyShotUndecided()
         };
 
+        /// <summary>
+        /// One frame of the warning at the last three shots (#1292): what it waits for is read here, and on the frame it is given
+        /// its five parts go together: the toast, the strikes the keyboard flashes by (<see cref="FillKeyLights"/>), the sound, the
+        /// pad's buzz and the camera's glance at the barrel. The glance is the Drop camera row's too: a player who has turned that
+        /// off has said the lens is theirs.
+        /// </summary>
+        private void StepLastShots(float elapsed)
+        {
+            bool speaking = AnyShotUndecided() || _ceilingDescent.Moving || _hud.StreakLostStands;
+
+            if (_lastShots.Update(elapsed, _run.Score.ShotsRemaining, CameraTakeoverEngaged || _releasePending, speaking, LevelDecided))
+            {
+                bool glance = Game.IsDropCinematicEnabled && !_test.NoBarrelGlance;
+                if (glance)
+                {
+                    //The middle of the balls that are left in the tube: the front one sits at the muzzle's end of it
+                    Vector3 aim = _cannon.AimDirection;
+                    Vector3 front = _cannon.MuzzlePosition(Game.CannonRig.PivotToFrontBall);
+                    _barrelGlance.Begin(front - aim * ((MagazineBallsShown - 1) * Constants.HALF * Magazine.SPACING), aim);
+                }
+
+                Game.Audio.PlayLastShots();
+                Game.Rumble.Kick(LAST_SHOTS_RUMBLE_LEFT, LAST_SHOTS_RUMBLE_RIGHT, LAST_SHOTS_RUMBLE_SECONDS);
+
+                //One line a level, with its parts: a report that "nothing warned me" can be checked against it
+                Console.WriteLine(FormattableString.Invariant(
+                    $"[lastshots] {_lastShots.Caption} at {WallClock:F2} s: the toast, the sound, the keyboard's flashes, the pad's buzz")
+                    + (glance ? " and the glance at the barrel" : ", no glance"));
+            }
+
+            _hud.SetLastShots(_lastShots.Presence, _lastShots.Age, _lastShots.Caption);
+        }
+
         /// <summary>The cluster's lowest live ball, for <see cref="StepLineLoss"/>'s staged loss. False on an empty field.</summary>
         private bool TryGetLowestBall(out Vector3 lowest)
         {
@@ -1477,11 +1512,11 @@ namespace BS3D.Screens
             bool newBest = cleared && Game.RecordLevelResult(_run.Index, _run.Score.Score, stars);
 
             //The attempt's ending, counted (#709) at the funnel the save's record and the boards' submission share, with the
-            //shots and seconds the boards are sent. A run that used the dev build's debug row (#876) is counted in Stats.json
+            //shots and seconds the boards are sent. A run that used the dev build's debug row (#876) or shotsleft= is counted in Stats.json
             //like the save's record, but not handed to the online play counts: it is no play of the game as dealt.
             Game.Stats?.Ended(cleared ? PlayEnding.Cleared
                     : _pendingFailure == LevelFailure.OutOfBalls ? PlayEnding.OutOfBalls : PlayEnding.ClusterReachedLine,
-                _run.EndShots, _run.EndSeconds, firstClear, online: !_run.DebugKindLoaded);
+                _run.EndShots, _run.EndSeconds, firstClear, online: !_run.KeptOffline);
 
             //And to the online boards (#546), beside the save's record and with the very figures it kept — every
             //clear rather than only a new best, because the month's board ranks what was done this month — and since
@@ -1490,12 +1525,12 @@ namespace BS3D.Screens
             //the send is the client's worker's, and the page never waits for its answer. Whether anything went is the
             //page's to know, so that it shows this ending's plate or none - never the last one's (#707).
             //
-            //Nothing goes for a run that used the dev build's debug row (#876): a dev build is kept off the boards only by having
+            //Nothing goes for a run that used the dev build's debug row (#876) or shotsleft= (#1292): a dev build is kept off the boards only by having
             //no built-in server, and one whose Settings.json names a server submits, so the run carries its own mark. The save's
             //record above is the player's own file and is left as the game always keeps it.
-            if (_run.DebugKindLoaded)
-                Console.WriteLine("[online] This run used the debug row (#876): the ending is not sent to the boards or the play counts");
-            bool submitted = !_run.DebugKindLoaded && Game.Online.SubmitEnding(_run.Identity, _run.Score.Score, stars, _run.EndShots, _run.EndSeconds,
+            if (_run.KeptOffline)
+                Console.WriteLine("[online] This run used the debug row (#876) or shotsleft=: the ending is not sent to the boards or the play counts");
+            bool submitted = !_run.KeptOffline && Game.Online.SubmitEnding(_run.Identity, _run.Score.Score, stars, _run.EndShots, _run.EndSeconds,
                 savedClear: Game.LevelStars(_run.Index) > 0);
 
             _endingRecord = new EndingRecord(cleared, stars, newBest, submitted);

@@ -26,6 +26,10 @@ namespace BS3D.Screens
             input.QueueCount = next;
 
             input.TutorialKeys = KeyLightModel.KeysFor(_tutorial.AskingLesson, _tutorial.Step);
+
+            //The warning at the last three shots (#1292), on the clock its sound strikes by
+            input.Warning = _lastShots.Striking;
+            input.WarningSeconds = _lastShots.Age;
         }
 
         /// <summary>
