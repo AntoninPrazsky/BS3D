@@ -28,7 +28,9 @@ Hotovo: prototyp nahradil Umbrellu (level 42, 54 střel, strop po 10). Majitel: 
 
 ⚠ Prototyp spuštěný pod cizím záznamem (`level=Ship`) hraje hudbu místa toho záznamu: majitel slyšel `summit-postrock` (v kampani jen Guitar), ne hudbu Umbrelly. Nelíbí se mu, přegenerovat: #1289.
 
-Otevřené: další je Bell. Majitelův nápad na skleněné jádro hustých levelů čeká na rozbor.
+Otevřené: další je Bell.
+
+Majitelův nápad (#1290): skleněné jádro v hustém levelu, po vyprázdnění se tvar propadne. ⚠ Změřeno: vyprázdněné těleso se samo neprotáhne (uzavřená slupka drží kouli, osm dílů jen zavře mezery). Pohne se jen díl na jedné kuličce, který sklo drželo. Zkusit na volném prototypu, pak Teapot.
 
 ## 2026-12-02 — #1278 Umbrella v dešti, prototyp — desktop RDT-PC, Claude Code
 
