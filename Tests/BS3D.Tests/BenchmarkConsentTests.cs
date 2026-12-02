@@ -60,7 +60,7 @@ namespace BS3D.Tests
         public void On_a_computer_it_names_the_computer_and_the_skip_key()
         {
             string intro = BenchmarkConsent.Intro(4, "High", phone: false);
-            Assert.Contains("your computer can no longer draw it", intro, StringComparison.Ordinal);
+            Assert.Contains("until your computer slows down", intro, StringComparison.Ordinal);
             Assert.EndsWith("The skip key stops it.", intro, StringComparison.Ordinal);
             Assert.Contains("4 of the most demanding scenes at your quality (High)", intro, StringComparison.Ordinal);
             Assert.Contains("computer’s specification", BenchmarkConsent.SentNote(phone: false), StringComparison.Ordinal);

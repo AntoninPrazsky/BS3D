@@ -20,6 +20,16 @@ Pravidla:
 
 ---
 
+## 2026-12-02 — #1133 hejno v benchmarku měří stroj, ne kvalitu — desktop RDT-PC, Claude Code (bs3d-08)
+
+Hotovo: hejno se kreslí vždy na Nízké kvalitě v 1080 řádcích a počítá se, o kolik zdraží snímek proti samotné scéně. Stolní počítač dává na Vysoké, Střední i Nízké totéž: 88 728 kuliček. Potato má vlastní číslo (40 385).
+
+⚠ Výsledky z v0.7.0 a starší se s novými nesrovnávají (`method` 2 v JSON).
+
+⚠ Měření ruší vše, co sahá na kartu. Před ním se domluv se sezeními, které kreslí, a okno hry nech minimalizované: klávesa v něm běh ukončí.
+
+Otevřené: GTX 1060, notebook s Vega 10 a Pi 5 touhle metodou nikdo nezměřil. Na silné kartě je poslední krok útes (o 30 % víc kuliček stojí 1,5 až 2,8krát tolik) a příčinu nikdo nehledal.
+
 ## 2026-12-02 — #1296 laserové projektory stojí ve zlatém prstenci — desktop RDT-PC, Claude Code (bs3d-08)
 
 Hotovo: zlatý prstenec sahá do trychtýře 1,4 hluboko (dřív 0,63) a nese projektory celé. Každý má zlaté lůžko: desku se šrouby, v ní misku a v misce železný čep. Lůžko kreslí stejný program jako prstenec, takže má v každé scéně jeho zlato.
