@@ -20,6 +20,18 @@ Pravidla:
 
 ---
 
+## 2026-12-02 — #1278 #1290 Teapot mezi dortíky, prototyp — desktop RDT-PC, Claude Code
+
+Majitel (Concertina, třetí podoba): „je dobrý“, zbylo mu 17–20 z 28; „je to takový dort, zákusek: hodně hustých pater, která jsou různá“. Mechanismus přijat.
+
+Hotovo: prototyp `TeapotCakes` (`Levels/Prototypes`, v žádné sadě): čajník beze změny, ve čtyřech rozích dortíky (dvě vrstvy korpusu, mezi nimi skleněný pás). Level tím dostal sklo. Sonda 25 střel (21–31) proti 18; při 40 střelách zavěšení 0 z 5. Stavitel pater (`DrawStack`) je společný s Concertinou.
+
+⚠ Do dortíku širokého tři buňky se řetízky nevejdou: zazdily prostřední skleněnou kuličku a brána ho odmítla. V malém drží spodní vrstvu jen sklo.
+
+⚠ Pole není v buňkách souměrné podle osy: zrcadlo buněk 1–4 je 13–16 a sebere okrajovou buňku.
+
+Otevřené: majitel si prototyp zahraje (`C:\Users\panrd\AI\output\level-length\teapot.cmd`). Zbývá pět levelů kapitoly.
+
 ## 2026-12-02 — #1293 logo jako scéna v Blenderu: obrázek a animace — desktop RDT-PC, Claude Code
 
 Hotovo: `Tools/logo-blender/build_logo.py` staví logo v Blenderu 4.2 (písmeno = kostra pod Geometry Nodes, jedna kůže), renderuje obrázek v libovolné velikosti a animaci 12,2 s: medaile zespodu, odhalení, dojezd kamery a dvě vlny nafouknutí. Návod a pasti: `Tools/logo-blender/README.md`.

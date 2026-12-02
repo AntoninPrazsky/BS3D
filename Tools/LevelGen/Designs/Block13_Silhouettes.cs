@@ -928,6 +928,89 @@ namespace BS3D.Tools.LevelGen
             return TEAPOT_GLAZE[SilWedge(dx, dz, 12, 0.03f) % 2];
         }
 
+        //THE TEAPOT AMONG ITS CAKES (#1278), A PROTOTYPE IN NO SET: the fifth level drawn to the length target, by the
+        //template of the four before it: the figure stays cell for cell and what the level gains hangs ROUND it, a
+        //kind of piece of its own.
+        //
+        //Here it is a CAKE: two layers of sponge and a band of glass between them, hung by its upper layer against the
+        //glass. It is the owner's word for what he liked in the Concertina (#1290, "a kind of cake, a pastry: it has
+        //many dense tiers that differ, as a pastry has layers of different taste and texture"), and the same stack in
+        //small (DrawStack). A shot into the glass and the lower layer comes off; a shot on the upper layer takes the
+        //cake whole, which is the one-shot way down he asked every hung piece to have (the Bell).
+        //
+        //THE GLASS IS THE CAKES' (his ruling of 2026-12-02: glass stays in use from the Umbrella on, and is where a ball
+        //that suits nothing yet goes without breaking the multiplier). The Teapot had none: its tea is a sealed payoff
+        //and no glass may touch one. Four bands in the corners are in reach from the first shot, on every side of the
+        //walk.
+        //
+        //⚠ AT THIS SIZE THE CAKE HAS NO CHAINS. With a lower layer a cell smaller, hung on chains as the Concertina's
+        //plates are, the four chains stood round the middle ball of glass and walled it in (the gate refused it): there
+        //is no room for a ring of glass and a row of chains inside three cells. So the two layers are the same size
+        //and the glass alone holds the lower one: it falls, where a Concertina's plate drops a notch and hangs.
+        //
+        //WHERE THEY STAND IS SET BY THE FIGURE: the pot with its spout and its handle fills the field from side to
+        //side along x, and before its middle a piece would hide it, so the room is the four corners.
+
+        //A cake's two layers of sponge, half-widths from the glass down. The same, so no chain is drawn between them
+        //(DrawStack hangs chains only where the lower plate is the smaller): the lower layer is held by the glass
+        private static readonly float[] CAKE_LAYERS = { 1.1f, 1.1f };
+
+        //Where the four cakes stand, as an even level's cells count: one in each corner of the field
+        private static readonly (float X, float Z)[] CAKES = { (2.5f, 2.5f), (14.5f, 2.5f), (2.5f, 14.5f), (14.5f, 14.5f) };
+
+        private static readonly Lazy<byte[,,]> TEAPOT_CAKES = new(() =>
+        {
+            byte[,,] parts = new byte[SIL_GRID, SIL_GRID, TEAPOT_DEPTH];
+
+            foreach ((float cx, float cz) in CAKES)
+            {
+                //Each on a table of its own: a stack finds its edges by walking in from the field's side
+                byte[,,] cake = new byte[SIL_GRID, SIL_GRID, TEAPOT_DEPTH];
+                DrawStack(cake, TEAPOT_DEPTH, cx, cz, CAKE_LAYERS, hub: float.MaxValue);
+
+                for (int x = 0; x < SIL_GRID; x++)
+                    for (int z = 0; z < SIL_GRID; z++)
+                        for (int k = 0; k < TEAPOT_DEPTH; k++)
+                            if (cake[x, z, k] != CON_AIR) parts[x, z, k] = cake[x, z, k];
+            }
+
+            return parts;
+        });
+
+        /// <summary>
+        /// The teapot among its cakes. 40 shots and the glass every 8, Teapot's own budget (it is played under its
+        /// own entry, <c>level=Teapot levelfile=</c>): the play probe clears it in 25 shots (21 to 31 over eight deals)
+        /// where the teapot alone takes 18 (17 to 35), and at this budget it hung 0 times in 5 with the line never
+        /// nearer than 4.8 and six shots to spare in the dearest deal.
+        /// </summary>
+        private static Design TeapotAmongCakes() => SilhouetteSolid("TeapotCakes", TEAPOT_DEPTH, shots: 40, ceilingStep: 8,
+            CakePart, CakeColour, (x, z, i) => CakePart(x, z, i) == 7 ? BallKind.Transparent : BallKind.Normal,
+            payoff: (x, z, i) => TeapotPart(x, z, i) == 5);
+
+        /// <summary><see cref="TeapotPart"/>'s 0 to 5, and round it 6 a cake's upper layer, 7 its glass and 8 its lower layer.</summary>
+        private static int CakePart(int x, int z, int i)
+        {
+            int figure = TeapotPart(x, z, i);
+            if (figure != 0) return figure;
+
+            int k = SilCourse(i, TEAPOT_DEPTH);
+
+            return TEAPOT_CAKES.Value[x, z, k] switch
+            {
+                CON_GLASS => 7,
+                CON_HUB or CON_PETAL => k < PLATE_COURSES ? 6 : 8,
+                _ => 0,
+            };
+        }
+
+        private static BallType CakeColour(int x, int z, int i) => CakePart(x, z, i) switch
+        {
+            6 => BallType.Type10,     //the upper layer, brown
+            7 => BallType.Type4,      //glass: unread
+            8 => BallType.Type6,      //the lower layer, magenta
+            _ => TeapotColour(x, z, i),
+        };
+
         //=== 6. KEY: hung by its bow under a board =======================================================
 
         private const byte KEY_DEPTH = 14;
