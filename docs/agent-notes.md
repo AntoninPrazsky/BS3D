@@ -20,6 +20,16 @@ Pravidla:
 
 ---
 
+## 2026-12-02 — #1290 Concertina utažená: řetízky po celém obvodu — desktop RDT-PC, Claude Code
+
+Majitel (druhá podoba): po první střele do horního skla visel zbytek „na pár kuličkách“, mezi kuličkami velké mezery, „jako by se rozbíjela simulace“. Kreslit gumu nechce; „utáhnout to, přidat více kuliček, které ty pod nimi drží. Odpojování pater chceme, ale ať to vypadá uvěřitelně.“
+
+Hotovo: čtvercová patra, řetízek z každé druhé buňky hrany (12 pod horním sklem místo 4), tři patra místo čtyř, každé se středem. Pod horním sklem visí 118 kuliček: 10 na řetízek, v nejhorším 20. Sonda 14 střel (9–19), zavěšení 0 z 5.
+
+⚠ Článek se otevře asi o 0,0022 kuličky za každou kuličku, která na něm visí (pružiny 15 Hz). Počítat zátěž vlákna v nejhorším případě, držet ji pod asi 20.
+
+Otevřené: majitel si prototyp zahraje (`concertina.cmd`).
+
 ## 2026-12-02 — #1291 siréna na klávesnici při prohře — desktop RDT-PC, Claude Code (bs3d-08)
 
 Hotovo: přes červené pulzování přejíždí jednou za pulz světle červený paprsek (`KeyLightModel.Siren`), jako otáčející se maják. Bílá je jen uprostřed paprsku; zbytek klávesnice zůstává sytě červený.
