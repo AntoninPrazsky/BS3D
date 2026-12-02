@@ -8,7 +8,7 @@ namespace Prazsky.Core.Render
     /// <summary>
     /// The daytime forest's far stand's broadleaf (#962): a rounded crown of a few swelling lobes over a short stem, about
     /// 130 triangles at the near detail and 60 at the far, for the hills past the planted wood, where a beech is a soft dome
-    /// among the spruces' spires (<see cref="AuroraStandMesh"/>, which the stand's spruces are). Wound clockwise from outside
+    /// among the spruces' spires (<see cref="SpireStandMesh"/>, which the stand's spruces are). Wound clockwise from outside
     /// like every procedural mesh, every piece shut (<c>Tools/WindingCheck</c> and its <c>--openness</c> gate judge it). Its
     /// vertices carry the vertex layout the spire's do, so one technique (<c>Forest.fx</c>'s <c>ForestStand</c>) draws both:
     /// position, normal, and how much of the crown's upper face the vertex is (the tips catching the sky).
@@ -27,7 +27,7 @@ namespace Prazsky.Core.Render
         /// <inheritdoc/>
         public BoundingSphere BoundingSphere { get; }
 
-        /// <summary>A vertex of the stand: position, normal, and how much of an upper face it is (<see cref="AuroraStandMesh"/>'s layout).</summary>
+        /// <summary>A vertex of the stand: position, normal, and how much of an upper face it is (<see cref="SpireStandMesh"/>'s layout).</summary>
         private readonly struct StandVertex : IVertexType
         {
             public readonly Vector3 Position;

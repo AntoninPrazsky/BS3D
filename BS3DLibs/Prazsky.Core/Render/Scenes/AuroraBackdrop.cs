@@ -44,8 +44,8 @@ namespace Prazsky.Core.Render
         private readonly AuroraMoundMap _mounds;
         private readonly Texture2D _moundTexture;
 
-        //The far stand: two spire meshes (the near ring's and the farther one's, at less detail), AuroraFarStandConfig.Count and FarCount instances of them
-        private readonly AuroraStandMesh _standMesh, _standFarMesh;
+        //The far stand: two meshes of one spruce (the near ring's and the farther one's, at less detail), AuroraFarStandConfig.Count and FarCount instances of them
+        private readonly StandSpruceMesh _standMesh, _standFarMesh;
         private readonly VertexBuffer _standInstances, _standFarInstances;
         private readonly StandSectors _standSectors, _standFarSectors;
 
@@ -53,6 +53,12 @@ namespace Prazsky.Core.Render
         //for its spruce to stand in its place: StandSpruces.SwapRadiusFor the tier, 0 (none) for the far ring
         private readonly StandSpruces _standSpruces;
         private readonly EffectParameter _standSwapRadius;
+
+        //The near ring's instances again, for the frame's pick of those crossing to their spruces (#1282): copied with the share
+        //their spruce has arrived by into the buffer they are drawn from, which holds as many as a lens can be within the swap of
+        private readonly StandSpire[] _standSpires, _standCrossing;
+        private readonly DynamicVertexBuffer _standCrossingInstances;
+        private readonly EffectTechnique _standCrossFade;
 
         //Each ring's instances lie sorted by sector of bearing round the arena's axis, and only the sectors the lens can see
         //are drawn (#1027): the rings close round the clearing, about 3 million triangles, and a lens sees a fifth of them.
@@ -149,19 +155,24 @@ namespace Prazsky.Core.Render
                 _arcCentres[k] = Vector3.Normalize(new Vector3(under.X, arc.LowerEdge + arc.Height * 0.25f, under.Y));
             }
 
-            _standMesh = new AuroraStandMesh(_graphicsDevice, config.FarStand);
-            _standFarMesh = new AuroraStandMesh(_graphicsDevice, config.FarStand, tiers: 2, sides: 8);
+            _standMesh = StandSpruceMesh.Near(_graphicsDevice);
+            _standFarMesh = StandSpruceMesh.Far(_graphicsDevice);
             HashSet<(int, int)> taken = TakenCells(_planting);
             (_standInstances, _standSectors) = PlantStand(_graphicsDevice, config, config.FarStand.InnerRadius, config.FarStand.NearRadius, config.FarStand.Count, 0, taken,
-                out StandInstance[] nearRing);
+                out StandInstance[] nearRing, out _standSpires);
             (_standFarInstances, _standFarSectors) = PlantStand(_graphicsDevice, config, config.FarStand.NearRadius, config.FarStand.OuterRadius, config.FarStand.FarCount, 1, taken,
-                out _);
+                out _, out _);
 
             //The near ring's spires as the wood's spruces, for the hosts' renderer to draw where the lens comes near (#1163):
             //handed over with the planting, which every host builds its renderer of after this
             _standSpruces = StandSprucesOf(nearRing, config, () => Services.FarDetail);
             _planting.Stand = _standSpruces;
             _standSwapRadius = _effect.Parameters["StandSwapRadius"];
+            _standCrossFade = _effect.Techniques["AuroraStandCrossFade"];
+            int crossing = 0;
+            foreach (int most in _standSpruces.MostTaken) crossing += most;
+            _standCrossing = new StandSpire[crossing];
+            _standCrossingInstances = new DynamicVertexBuffer(_graphicsDevice, StandSpire.Declaration, Math.Max(crossing, 1), BufferUsage.WriteOnly);
 
             _collar = _effect.Techniques["AuroraCollar"];
             _collarReduced = _effect.Techniques["AuroraCollarReduced"];
@@ -268,6 +279,8 @@ namespace Prazsky.Core.Render
 
             Set("StandNeedles", _config.FarStand.Needles);
             Set("StandSnow", _config.FarStand.Snow);
+            Set("StandFrost", _config.FarStand.Frost);
+            Set("StandBark", _config.Terrain.Trees.TrunkColor);
 
             PushFog(_effect, Vector2.Zero);
         }
@@ -402,14 +415,17 @@ namespace Prazsky.Core.Render
                 _graphicsDevice.DrawInstanced(PrimitiveType.TriangleList, 0, 0, _collarPrimitives, _collarCount);
             }
 
-            //The far stand, its spires wound clockwise from outside like every procedural mesh: the near ring's four tiers,
-            //then the two of the ring past it. On High and Ultra a near-ring spire the lens is within the swap of is put to a
-            //point, and the hosts' wood draws its spruce there (#1163, StandSpruces); the far ring is never within it
+            //The far stand, its spires wound clockwise from outside like every procedural mesh: the near ring's, then the fewer
+            //triangles of the ring past it. On High and Ultra a near-ring spire the lens is within the swap of is put to a
+            //point, and the hosts' wood draws its spruce there (#1163, StandSpruces); those the lens is crossing the swap with are
+            //drawn again after the ring, each cut as far as its spruce has arrived (#1282). The far ring is never within it
             _graphicsDevice.RasterizerState = RasterizerState.CullCounterClockwise;
             _standFrustum.Matrix = frame.Camera.View * frame.Camera.Projection;
-            _standSwapRadius.SetValue(_standSpruces.SwapRadiusFor(Services.FineMeshes));
+            float swap = _standSpruces.SwapRadiusFor(Services.FineMeshes);
+            _standSwapRadius.SetValue(swap);
             if ((Layers & AuroraLayer.NearStand) != 0) DrawStand(_standMesh, _standInstances, _standSectors);
             _standSwapRadius.SetValue(0f);
+            if ((Layers & AuroraLayer.NearStand) != 0 && swap > 0f) DrawStandCrossing(frame.Camera.Position, swap);
             if ((Layers & AuroraLayer.FarStand) != 0) DrawStand(_standFarMesh, _standFarInstances, _standFarSectors);
 
             //Then the sky, depth-READ at the far plane: every pixel the ground or the stand owns is rejected before it runs
@@ -432,7 +448,7 @@ namespace Prazsky.Core.Render
 
         //One draw per run of neighbouring sectors the lens sees, off the one buffer bound from the run's first instance
         //(not a base instance, which MonoGame's OpenGL ES backend refuses: InstancedDraws)
-        private void DrawStand(AuroraStandMesh mesh, VertexBuffer instances, StandSectors sectors)
+        private void DrawStand(StandSpruceMesh mesh, VertexBuffer instances, StandSectors sectors)
         {
             if (sectors.Total <= 0) return;
 
@@ -443,9 +459,9 @@ namespace Prazsky.Core.Render
             int s = 0;
             while (s < STAND_SECTORS)
             {
-                if (!SectorSeen(sectors, s)) { s++; continue; }
+                if (!SectorSeen(sectors, s, _standFrustum)) { s++; continue; }
                 int first = s;
-                while (s < STAND_SECTORS && SectorSeen(sectors, s)) s++;
+                while (s < STAND_SECTORS && SectorSeen(sectors, s, _standFrustum)) s++;
                 int start = sectors.Start[first], count = sectors.Start[s - 1] + sectors.Count[s - 1] - start;
                 if (count <= 0) continue;
                 InstanceBinding.Set(_graphicsDevice, mesh.VertexBuffer, 0, instances, start);
@@ -453,8 +469,44 @@ namespace Prazsky.Core.Render
             }
         }
 
-        private bool SectorSeen(StandSectors sectors, int s) =>
-            sectors.Count[s] > 0 && _standFrustum.Contains(sectors.Bounds[s]) != ContainmentType.Disjoint;
+        //The near ring's spires that are giving way to their spruces (#1282), each cut by the complement of the dither the hosts'
+        //wood draws that spruce in
+        private void DrawStandCrossing(Vector3 lens, float swap)
+        {
+            int crossing = _standSpruces.Reaches(lens) ? PickCrossing(_standSpires, _standSectors, _standFrustum, lens, swap, _standCrossing) : 0;
+            if (crossing == 0) return;
+
+            _standCrossingInstances.SetData(_standCrossing, 0, crossing, SetDataOptions.Discard);
+            _graphicsDevice.Indices = _standMesh.IndexBuffer;
+            _effect.CurrentTechnique = _standCrossFade;
+            _effect.CurrentTechnique.Passes[0].Apply();
+            InstanceBinding.Set(_graphicsDevice, _standMesh.VertexBuffer, 0, _standCrossingInstances, 0);
+            _graphicsDevice.DrawInstanced(PrimitiveType.TriangleList, 0, 0, _standMesh.PrimitiveCount, crossing);
+        }
+
+        /// <summary>
+        /// The spires of the sectors <paramref name="frustum"/> meets whose spruce has arrived in part, into
+        /// <paramref name="crossing"/> with that share; how many. Picked every frame, as the wood picks its side, from the same feet
+        /// by the same rule (<see cref="StandSpruces.SpruceShare"/>), so no tree is drawn twice over or not at all.
+        /// </summary>
+        internal static int PickCrossing(StandSpire[] spires, StandSectors sectors, BoundingFrustum frustum, Vector3 lens, float swap, StandSpire[] crossing)
+        {
+            int picked = 0;
+            for (int s = 0; s < STAND_SECTORS; s++)
+            {
+                if (!SectorSeen(sectors, s, frustum)) continue;
+                int end = sectors.Start[s] + sectors.Count[s];
+                for (int i = sectors.Start[s]; i < end; i++)
+                {
+                    float share = StandSpruces.SpruceShare(spires[i].Place.X, spires[i].Place.Z, lens, swap);
+                    if (share > 0f && share < 1f) crossing[picked++] = spires[i].Going(share);
+                }
+            }
+            return picked;
+        }
+
+        private static bool SectorSeen(StandSectors sectors, int s, BoundingFrustum frustum) =>
+            sectors.Count[s] > 0 && frustum.Contains(sectors.Bounds[s]) != ContainmentType.Disjoint;
 
         private void DrawGrid(EffectTechnique technique, VertexBuffer vertices, IndexBuffer indices, int indexCount)
         {
@@ -573,6 +625,7 @@ namespace Prazsky.Core.Render
             _standInstances?.Dispose();
             _standFarMesh?.Dispose();
             _standFarInstances?.Dispose();
+            _standCrossingInstances?.Dispose();
             _collarMesh?.Dispose();
             _collarIndices?.Dispose();
             _collarInstances?.Dispose();
@@ -580,8 +633,9 @@ namespace Prazsky.Core.Render
 
         #region The far stand
 
-        /// <summary>A far spruce's instance: its foot and scale, then its yaw's sine and cosine, its height's stretch and its needles' tint.</summary>
-        internal readonly struct StandInstance : IVertexType
+        /// <summary>A far spruce as the planting rolls it: its foot and scale, then its yaw's sine and cosine, its height's stretch and
+        /// a roll about 1 (0.8 to 1.2). What it is drawn as comes of it through <see cref="StandSpruces.Standing"/>.</summary>
+        internal readonly struct StandInstance
         {
             public readonly Vector4 Place;
             public readonly Vector4 Look;
@@ -591,10 +645,48 @@ namespace Prazsky.Core.Render
                 Place = place;
                 Look = look;
             }
+        }
+
+        /// <summary>
+        /// A far spruce as <c>StandVS</c> takes it: the spruce variant it stands for, in its own proportions (#1282). Its foot, then
+        /// its trunk's and crown's heights, its crown's radius and its needles' tint, then its yaw's sine and cosine and how far it
+        /// leans over a unit of height, then the share its spruce has arrived by (0 in the rings' own buffers).
+        /// </summary>
+        internal readonly struct StandSpire : IVertexType
+        {
+            public readonly Vector4 Place;
+            public readonly Vector4 Shape;
+            public readonly Vector4 Stance;
+
+            private StandSpire(Vector4 place, Vector4 shape, Vector4 stance)
+            {
+                Place = place;
+                Shape = shape;
+                Stance = stance;
+            }
+
+            /// <summary>The spire of a spruce of <paramref name="variant"/> standing by <paramref name="world"/>.</summary>
+            public StandSpire(int variant, Matrix world, ForestTreeConfig trees)
+            {
+                ForestScatterRenderer.SpruceVariant spruce = ForestScatterRenderer.CONIFER_VARIANTS[variant];
+                float scale = new Vector3(world.M11, world.M12, world.M13).Length();
+                float trunk = trees.ConiferTrunkHeight * spruce.Height * (spruce.Stand ? trees.ConiferStandTrunk : 1f);
+
+                //The world's x axis says how it is turned and its y axis how it leans, a few hundredths of a radian
+                Place = new Vector4(world.M41, world.M42, world.M43, trunk * scale);
+                Shape = new Vector4(trees.ConiferCrownHeight * spruce.Height * scale, trees.ConiferCrownRadius * spruce.Width * scale,
+                    ForestScatterRenderer.ConiferTint(variant), 0f);
+                Vector2 turned = Vector2.Normalize(new Vector2(world.M11, world.M13));
+                Stance = new Vector4(turned.Y, turned.X, world.M21 / world.M22, world.M23 / world.M22);
+            }
+
+            /// <summary>The same spire giving way to its spruce, which has arrived by <paramref name="share"/>.</summary>
+            public StandSpire Going(float share) => new(Place, new Vector4(Shape.X, Shape.Y, Shape.Z, share), Stance);
 
             public static readonly VertexDeclaration Declaration = new(
                 new VertexElement(0, VertexElementFormat.Vector4, VertexElementUsage.TextureCoordinate, 1),
-                new VertexElement(16, VertexElementFormat.Vector4, VertexElementUsage.TextureCoordinate, 2));
+                new VertexElement(16, VertexElementFormat.Vector4, VertexElementUsage.TextureCoordinate, 2),
+                new VertexElement(32, VertexElementFormat.Vector4, VertexElementUsage.TextureCoordinate, 3));
 
             VertexDeclaration IVertexType.VertexDeclaration => Declaration;
         }
@@ -624,12 +716,25 @@ namespace Prazsky.Core.Render
         }
 
         private static (VertexBuffer, StandSectors) PlantStand(GraphicsDevice device, AuroraSceneConfig config, float innerRadius, float outerRadius, int count, int ring,
-            HashSet<(int, int)> taken, out StandInstance[] planted)
+            HashSet<(int, int)> taken, out StandInstance[] planted, out StandSpire[] spires)
         {
             (planted, StandSectors sectors) = PlantStandInstances(config, innerRadius, outerRadius, count, ring, taken);
-            var buffer = new VertexBuffer(device, StandInstance.Declaration, Math.Max(planted.Length, 1), BufferUsage.WriteOnly);
-            if (planted.Length > 0) buffer.SetData(planted);
+            spires = Spires(planted, config);
+            var buffer = new VertexBuffer(device, StandSpire.Declaration, Math.Max(spires.Length, 1), BufferUsage.WriteOnly);
+            if (spires.Length > 0) buffer.SetData(spires);
             return (buffer, sectors);
+        }
+
+        /// <summary>A ring's trees as they are drawn, in the planting's order, each standing as its spruce does.</summary>
+        internal static StandSpire[] Spires(StandInstance[] planted, AuroraSceneConfig config)
+        {
+            var spires = new StandSpire[planted.Length];
+            for (int i = 0; i < planted.Length; i++)
+            {
+                (int variant, Matrix world) = StandSpruces.Standing(i, planted[i].Place, planted[i].Look, config.FarStand.Height, STAND_SINK, config.Terrain.Trees);
+                spires[i] = new StandSpire(variant, world, config.Terrain.Trees);
+            }
+            return spires;
         }
 
         /// <summary>A ring of the far stand as <see cref="PlantStand"/> plants it, device-free: its spires sorted by sector and
@@ -684,12 +789,18 @@ namespace Prazsky.Core.Render
                     : (p.Place.X * p.Place.X + p.Place.Z * p.Place.Z).CompareTo(q.Place.X * q.Place.X + q.Place.Z * q.Place.Z);
             });
 
-            //Each sector's box holds its spires whole: up to the tallest a spire stretches, out by the widest skirt, down by the stem
-            float up = stand.Height * stand.MaxScale * STAND_STRETCH_MAX, side = stand.Radius * stand.MaxScale, down = stand.MaxScale;
+            //Each sector's box holds its trees whole: as tall as each is rolled and an arm's rise past that, out by the furthest arm of
+            //the widest variant at the largest scale the planting rolls and the lean at the tip, down by the sunk foot
+            float widest = 0f;
+            foreach (ForestScatterRenderer.SpruceVariant variant in ForestScatterRenderer.CONIFER_VARIANTS) widest = MathF.Max(widest, variant.Width);
+            ForestTreeConfig trees = config.Terrain.Trees;
+            float arm = trees.ConiferCrownRadius * widest * trees.MaxScale * StandSpruceMesh.WIDEST, down = stand.MaxScale;
             var sectors = new StandSectors(planted.Count);
             for (int i = 0; i < planted.Count; i++)
             {
                 Vector4 place = planted[i].Place;
+                float tall = stand.Height * place.W * planted[i].Look.Z;
+                float up = tall + arm, side = arm + tall * ForestScatter.TREE_LEAN * 1.01f;
                 int s = StandSector(place);
                 if (sectors.Count[s] == 0) sectors.Start[s] = i;
                 sectors.Count[s]++;
@@ -722,9 +833,6 @@ namespace Prazsky.Core.Render
 
         //How far a spire's foot is sunk under the snow, as a share of its scale: the stem's foot stays under the drifts
         private const float STAND_SINK = 0.4f;
-
-        //The tallest a spire is stretched (the instance's Look.z, drawn from 0.85 + 0.35 x [0, 1) above)
-        private const float STAND_STRETCH_MAX = 1.2f;
 
         private static int StandSector(Vector4 place) =>
             Math.Clamp((int)((MathF.Atan2(place.Z, place.X) + MathF.PI) / MathHelper.TwoPi * STAND_SECTORS), 0, STAND_SECTORS - 1);

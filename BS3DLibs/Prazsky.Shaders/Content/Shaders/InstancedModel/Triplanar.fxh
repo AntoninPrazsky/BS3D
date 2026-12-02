@@ -100,6 +100,52 @@ technique InstancedModelTriplanar
     }
 };
 
+//The same surface on something crossing with what replaces it (#1282, CrossFade.fxh): a spruce between its two crowns, or
+//arriving over the far stand's spire. A program of its own, for a clip in a pixel shader keeps the GPU from rejecting a
+//hidden pixel before shading it (Needles.fxh measured that), and nothing but the few trees in the crossing should pay it.
+struct CrossFadeVertexOutput
+{
+    float4 Position : SV_POSITION;
+    float3 WorldPosition : TEXCOORD0;
+    float3 WorldNormal : TEXCOORD1;
+    float4 OcclusionData : TEXCOORD2;
+    float Dissolve : TEXCOORD3;
+};
+
+CrossFadeVertexOutput CrossFadeVS(VertexShaderInput input, InstanceInput instance)
+{
+    VertexShaderOutput whole = MainVS(input, instance);
+
+    CrossFadeVertexOutput output;
+    output.Position = whole.Position;
+    output.WorldPosition = whole.WorldPosition;
+    output.WorldNormal = whole.WorldNormal;
+    output.OcclusionData = whole.OcclusionData;
+    output.Dissolve = instance.Dissolve;
+    return output;
+}
+
+float4 TriplanarCrossFadePS(CrossFadeVertexOutput input) : COLOR
+{
+    CrossFadeClip(input.Position.xy, input.Dissolve);
+
+    VertexShaderOutput whole;
+    whole.Position = input.Position;
+    whole.WorldPosition = input.WorldPosition;
+    whole.WorldNormal = input.WorldNormal;
+    whole.OcclusionData = input.OcclusionData;
+    return TriplanarPS(whole);
+}
+
+technique InstancedModelTriplanarCrossFade
+{
+    pass P0
+    {
+        VertexShader = compile VS_SHADERMODEL CrossFadeVS();
+        PixelShader = compile PS_SHADERMODEL TriplanarCrossFadePS();
+    }
+};
+
 //The same surface with a COARSE height field: two relief octaves instead of four (three sines of seven until #674). What a quality tier
 //below High draws on the stone cap, and nothing else - see InstancedModelRenderer.CoarseSurfaceRelief and
 //ArenaIsland.SurfaceDetail. It is a second TECHNIQUE and not a branch inside TriplanarPS for the reason

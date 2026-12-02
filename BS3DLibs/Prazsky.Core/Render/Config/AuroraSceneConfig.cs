@@ -414,10 +414,10 @@ namespace Prazsky.Core.Render
     /// </summary>
     public sealed class AuroraFarStandConfig
     {
-        /// <summary>How many spruces in the near ring (<see cref="InnerRadius"/> to <see cref="NearRadius"/>), four tiers each.</summary>
+        /// <summary>How many spruces in the near ring (<see cref="InnerRadius"/> to <see cref="NearRadius"/>), <see cref="StandSpruceMesh.Near"/> each.</summary>
         public int Count { get; set; } = 9000;
 
-        /// <summary>How many past it (from <see cref="NearRadius"/> out to the square <see cref="OuterRadius"/> on a side's half), two tiers each.</summary>
+        /// <summary>How many past it (from <see cref="NearRadius"/> out to the square <see cref="OuterRadius"/> on a side's half), <see cref="StandSpruceMesh.Far"/> each.</summary>
         public int FarCount { get; set; } = 16000;
 
         /// <summary>Where it starts, from the arena's axis: where the hills rise out of the clearing. Inside the planted wood's reach it fills the hills between the groves and stands in none of them.</summary>
@@ -429,10 +429,11 @@ namespace Prazsky.Core.Render
         /// <summary>Where it ends: the half side of the square the far ring fills, the last ridges as far as the coarse grid reaches round the play camera.</summary>
         public float OuterRadius { get; set; } = 880f;
 
-        /// <summary>A spruce's height at scale 1.</summary>
+        /// <summary>A spruce's height at scale 1, trunk and crown together. Its width and its bare trunk are its variant's
+        /// (<see cref="StandSpruces.Standing"/>).</summary>
         public float Height { get; set; } = 21f;
 
-        /// <summary>Its skirt's radius at scale 1.</summary>
+        /// <summary>The radius of the cone the Potato path stands for one, at scale 1.</summary>
         public float Radius { get; set; } = 2.6f;
 
         /// <summary>The smallest and largest scale.</summary>
@@ -444,8 +445,13 @@ namespace Prazsky.Core.Render
         /// <summary>The needles (linear), the wood's own.</summary>
         public Rgb Needles { get; set; } = new(0.011f, 0.026f, 0.019f);
 
-        /// <summary>The snow on the tiers.</summary>
-        public Rgb Snow { get; set; } = new(0.58f, 0.64f, 0.76f);
+        /// <summary>The snow on the arms that carry any. Nearer white than the snowfield's: the hosts' rig lights the wood's snow
+        /// with more than this scene's Moon and sky, and a spire's has to come out as its spruce's does (#1282).</summary>
+        public Rgb Snow { get; set; } = new(0.82f, 0.76f, 0.75f);
+
+        /// <summary>How much of <see cref="Snow"/> lies on the needles of a face turned straight up, where no arm's own snow does: the
+        /// wood's frost (<see cref="ForestTreeConfig.BoughFrost"/>).</summary>
+        public float Frost { get; set; } = 0.25f;
 
         /// <summary>How much of a ridge's ground is left open (glades, scree), 0 to 1.</summary>
         public float Glades { get; set; } = 0.3f;

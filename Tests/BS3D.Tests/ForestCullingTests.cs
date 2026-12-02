@@ -186,15 +186,29 @@ namespace BS3D.Tests
         }
 
         [Fact]
-        public void A_spruce_wears_the_near_crown_round_the_arena_and_round_the_lens()
+        public void A_spruce_wears_the_near_crown_round_the_arena_and_round_the_lens_and_crosses_to_the_far_one_between()
         {
+            const float NEAR = ForestScatterRenderer.NEAR_LENS_RADIUS, FAR = ForestScatterRenderer.FAR_LENS_RADIUS;
             Vector3 lens = new(-150f, 0f, 40f);
-            Assert.True(ForestScatterRenderer.WearsNearCrown(new Vector3(60f, -12f, -60f), lens));
-            Assert.False(ForestScatterRenderer.WearsNearCrown(new Vector3(150f, -12f, 40f), lens));
-            Assert.True(ForestScatterRenderer.WearsNearCrown(new Vector3(-150f + ForestScatterRenderer.NEAR_LENS_RADIUS * 0.9f, -12f, 40f), lens));
-            Assert.False(ForestScatterRenderer.WearsNearCrown(new Vector3(-150f - ForestScatterRenderer.NEAR_LENS_RADIUS * 1.1f, -12f, 40f), lens));
+            float Off(float distance, float y = -12f) => ForestScatterRenderer.NearCrownShare(lens + new Vector3(-distance, y, 0f), lens);
+
+            Assert.Equal(1f, ForestScatterRenderer.NearCrownShare(new Vector3(60f, -12f, -60f), lens));
+            Assert.Equal(0f, ForestScatterRenderer.NearCrownShare(new Vector3(150f, -12f, 40f), lens));
+            Assert.Equal(1f, Off(NEAR * 0.9f));
+            Assert.Equal(0f, Off(FAR * 1.01f));
             //The height does not count: a tree on a hill under the lens is as near as one on the floor
-            Assert.True(ForestScatterRenderer.WearsNearCrown(new Vector3(-150f, 40f, 40f + ForestScatterRenderer.NEAR_LENS_RADIUS * 0.9f), lens));
+            Assert.Equal(1f, Off(NEAR * 0.9f, 40f));
+
+            //Between the two it goes from the one to the other evenly and without a step, at its ends too (#1282)
+            float before = 1f;
+            for (float distance = NEAR - 1f; distance <= FAR + 1f; distance += 0.05f)
+            {
+                float share = Off(distance);
+                Assert.True(share <= before && before - share <= 0.05f / (FAR - NEAR) * 1.01f + 1e-5f, $"{distance:F2} from the lens the near crown's share steps from {before} to {share}");
+                before = share;
+            }
+            Assert.Equal(0f, before);
+            Assert.InRange(Off((NEAR + FAR) / 2f), 0.49f, 0.51f);
         }
 
         //The forest's own planting, with stand-in bounds for the meshes a device would build: a tree some twenty units tall
@@ -229,6 +243,32 @@ namespace BS3D.Tests
             return at;
         }
 
+        /// <summary>
+        /// How much of the near crown each spruce of a pass wears, by where it stands: 1 or 0 for one whole, and for one between its
+        /// two the share its two dithers say, which must be complements of one another (a spruce drawn short of a whole, or over
+        /// it, would be a tree with holes or a doubled one).
+        /// </summary>
+        private static Dictionary<Vector3, float> Shares(ForestPasses passes)
+        {
+            var shares = new Dictionary<Vector3, float>();
+            foreach (Vector3 at in Where(passes.NearConifers)) shares.Add(at, 1f);
+            foreach (Vector3 at in Where(passes.FarConifers)) shares.Add(at, 0f);
+            for (int v = 0; v < passes.NearFading.Items.Length; v++)
+            {
+                Assert.Equal(passes.NearFading.Counts[v], passes.FarFading.Counts[v] - passes.FadingTrunks.Counts[v]);
+                var going = new Dictionary<Vector3, float>();
+                for (int i = 0; i < passes.FarFading.Counts[v]; i++) going.Add(passes.FarFading.Items[v][i].World.Translation, passes.FarFading.Items[v][i].Dissolve);
+                for (int i = 0; i < passes.NearFading.Counts[v]; i++)
+                {
+                    ModelInstance arriving = passes.NearFading.Items[v][i];
+                    Assert.InRange(arriving.Dissolve, -0.99999994f, -float.Epsilon);
+                    Assert.Equal(-arriving.Dissolve, going[arriving.World.Translation]);
+                    shares.Add(arriving.World.Translation, -arriving.Dissolve);
+                }
+            }
+            return shares;
+        }
+
         [Fact]
         public void Every_frame_of_a_flight_gives_each_spruce_the_camera_sees_its_crown_by_the_lens_and_casts_it()
         {
@@ -239,15 +279,18 @@ namespace BS3D.Tests
             //SceneRenderer.DrawShadowMaps runs it
             var start = new Vector3(0f, -4f, 30f);
             var heading = Vector3.Normalize(new Vector3(-0.8f, 0.02f, 0.6f));
-            int nearByLens = 0, both = 0, unseenByLens = 0;
+            int nearByLens = 0, both = 0, crossing = 0, leftThePicture = 0;
+            Dictionary<Vector3, float> castBefore = null, drawnBefore = null;
             for (int frame = 0; frame < 240; frame++)
             {
                 Vector3 lens = start + heading * frame;
                 Matrix camera = ViewProjection(lens, lens + heading * 30f);
-                passes.SunPass(SUN, camera, lens, true);
-                HashSet<Vector3> castNear = Where(passes.NearConifers), castFar = Where(passes.FarConifers);
+                passes.SunPass(SUN, lens, true);
+                Dictionary<Vector3, float> cast = Shares(passes);
+                Assert.Equal(passes.Conifers.Counts.Sum(), cast.Count);
                 passes.CameraPass(camera, lens, true);
-                HashSet<Vector3> drawnNear = Where(passes.NearConifers), drawnFar = Where(passes.FarConifers);
+                Dictionary<Vector3, float> drawn = Shares(passes);
+                Assert.Equal(passes.Conifers.Counts.Sum(), drawn.Count);
 
                 //What the camera's frustum meets is drawn, and nothing else, each spruce in the crown its distance from this
                 //frame's lens gives it
@@ -256,71 +299,69 @@ namespace BS3D.Tests
                     foreach (ModelInstance planted in bucket)
                     {
                         Vector3 at = planted.World.Translation;
-                        bool seen = ForestScatterRenderer.Meets(frustum, tree, planted.World);
-                        float fromLens = new Vector2(at.X - lens.X, at.Z - lens.Z).Length();
-                        bool fromArena = new Vector2(at.X, at.Z).Length() < ForestScatterRenderer.FINE_NEAR_RADIUS;
-                        Assert.Equal(seen, drawnNear.Contains(at) || drawnFar.Contains(at));
-                        if (!seen)
-                        {
-                            //One the camera does not see casts by the arena's reach alone, however near the lens: its shadow
-                            //does not follow the lens from off the screen
-                            if (!castNear.Contains(at) && !castFar.Contains(at)) continue;
-                            Assert.True(fromArena == castNear.Contains(at),
-                                $"frame {frame}: a spruce off the screen {fromLens:F1} from the lens, {(fromArena ? "inside" : "outside")} the arena's reach, casts the wrong crown");
-                            if (!fromArena && fromLens < ForestScatterRenderer.NEAR_LENS_RADIUS) unseenByLens++;
-                            continue;
-                        }
-                        bool near = fromArena || fromLens < ForestScatterRenderer.NEAR_LENS_RADIUS;
-                        Assert.True(near == drawnNear.Contains(at),
-                            $"frame {frame}: a spruce {fromLens:F1} from the lens, {(fromArena ? "inside" : "outside")} the arena's reach, is drawn in the wrong crown");
-                        //Near the lens, out in the wood, a long way from where the flight began: the crown follows the lens itself
-                        if (near && !fromArena && Vector3.Distance(lens, start) > 2f * ForestScatterRenderer.NEAR_LENS_RADIUS) nearByLens++;
-                    }
-                Assert.Equal(passes.Conifers.Counts.Sum(), drawnNear.Count + drawnFar.Count);
+                        Assert.Equal(ForestScatterRenderer.Meets(frustum, tree, planted.World), drawn.ContainsKey(at));
+                        if (!drawn.TryGetValue(at, out float share)) continue;
 
-                //And every spruce both passes take casts the crown it is drawn in
-                foreach (Vector3 at in drawnNear) if (castNear.Contains(at) || castFar.Contains(at)) { both++; Assert.Contains(at, castNear); }
-                foreach (Vector3 at in drawnFar) if (castNear.Contains(at) || castFar.Contains(at)) { both++; Assert.Contains(at, castFar); }
+                        float fromLens = new Vector2(at.X - lens.X, at.Z - lens.Z).Length();
+                        Assert.Equal(ForestScatterRenderer.NearCrownShare(at, lens), share);
+                        if (share > 0f && share < 1f) crossing++;
+                        //Near the lens, out in the wood, a long way from where the flight began: the crown follows the lens itself
+                        if (share == 1f && fromLens < ForestScatterRenderer.NEAR_LENS_RADIUS && new Vector2(at.X, at.Z).Length() > ForestScatterRenderer.FINE_NEAR_RADIUS
+                            && Vector3.Distance(lens, start) > 2f * ForestScatterRenderer.NEAR_LENS_RADIUS) nearByLens++;
+                    }
+
+                //Every spruce both passes take casts the crown it is drawn in
+                foreach ((Vector3 at, float share) in drawn) if (cast.TryGetValue(at, out float casts)) { both++; Assert.Equal(share, casts); }
+
+                //And no tree's crown or shadow moves by more in a frame than a unit's flight gives it, whether or not the picture
+                //still holds the tree (#1282): the trees beside the flight changed their shadows the frame they left it
+                foreach ((Dictionary<Vector3, float> now, Dictionary<Vector3, float> before) in new[] { (cast, castBefore), (drawn, drawnBefore) })
+                {
+                    if (before == null) continue;
+                    foreach ((Vector3 at, float share) in now)
+                        if (before.TryGetValue(at, out float was))
+                            Assert.True(MathF.Abs(share - was) <= 1.001f / (ForestScatterRenderer.FAR_LENS_RADIUS - ForestScatterRenderer.NEAR_LENS_RADIUS),
+                                $"frame {frame}: a spruce at {at} goes from {was} of the near crown to {share} in one frame{(now == cast ? ", in the sun's map" : "")}");
+                }
+                if (drawnBefore != null) leftThePicture += drawnBefore.Keys.Count(at => !drawn.ContainsKey(at) && cast.TryGetValue(at, out float share) && share > 0f);
+                (castBefore, drawnBefore) = (cast, drawn);
             }
             Assert.True(nearByLens > 0, "no spruce near the lens out in the wood, far from where the flight began, wears the near crown");
             Assert.True(both > 0);
-            Assert.True(unseenByLens > 0, "no spruce the camera does not see stood near the lens outside the arena's reach in the map");
+            Assert.True(crossing > 0, "no spruce was ever between its two crowns");
+            Assert.True(leftThePicture > 0, "no spruce in the near crown left the picture while the map still held it");
         }
 
-        //The play camera stands near the axis and looks in; walked round the island it must swap no crown in either pass, so
-        //every near crown it draws or casts is one the arena's reach gives anyway, in both woods. The sun's map is laid round
-        //the lens as the hosts lay it, so it holds trees behind the lens that are within its reach and outside the arena's
+        //The play camera stands near the axis and looks in; walked round the island it must draw no crown that the lens's own reach
+        //gives, so none changes as the gun walks and no pixel goes through the clipping programs, in both woods. The sun's map,
+        //laid round the lens as the hosts lay it, also holds trees behind the lens: those cast by their distance from it, as any
         [Theory]
         [InlineData(false, 28f)]
         [InlineData(false, 55f)]
         [InlineData(true, 28f)]
         [InlineData(true, 45f)]
         [InlineData(true, 55f)]
-        public void The_play_camera_walked_round_the_island_swaps_no_crown_in_either_pass(bool aurora, float standOff)
+        public void The_play_camera_walked_round_the_island_draws_no_crown_in_a_crossing(bool aurora, float standOff)
         {
             ForestPasses passes = aurora ? AuroraPasses(out _) : Passes(out _);
-            int nearLensInMap = 0;
+            int castByLens = 0;
             foreach (Vector3 target in new[] { new Vector3(0f, -2f, 0f), new Vector3(0f, 6f, 0f) })
                 for (int step = 0; step < 144; step++)
                 {
                     float bearing = step * MathHelper.TwoPi / 144f;
                     var lens = new Vector3(MathF.Sin(bearing) * standOff, -1.5f, MathF.Cos(bearing) * standOff);
                     Matrix camera = ViewProjection(lens, target);
-                    passes.SunPass(aurora ? AuroraMoonMap(lens, target) : ForestSunMap(lens, target), camera, lens, true);
-                    foreach (Vector3 at in Where(passes.Conifers))
-                        if (!ForestScatterRenderer.InArenaReach(at) && new Vector2(at.X - lens.X, at.Z - lens.Z).Length() < ForestScatterRenderer.NEAR_LENS_RADIUS)
-                            nearLensInMap++;
-                    foreach (Vector3 at in Where(passes.NearConifers))
-                        Assert.True(ForestScatterRenderer.InArenaReach(at),
-                            $"from {lens}, a spruce at {at} outside the arena's reach casts the near crown: its shadow swaps as the gun walks");
+                    passes.SunPass(aurora ? AuroraMoonMap(lens, target) : ForestSunMap(lens, target), lens, true);
+                    foreach ((Vector3 at, float share) in Shares(passes))
+                        if (share > 0f && !ForestScatterRenderer.InArenaReach(at)) castByLens++;
 
                     passes.CameraPass(camera, lens, true);
                     foreach (Vector3 at in Where(passes.NearConifers))
                         Assert.True(ForestScatterRenderer.InArenaReach(at),
-                            $"from {lens}, a spruce at {at} outside the arena's reach wears the near crown: it swaps as the gun walks");
+                            $"from {lens}, a spruce at {at} outside the arena's reach wears the near crown: it changes as the gun walks");
+                    Assert.Equal(0, passes.NearFading.Counts.Sum() + passes.FarFading.Counts.Sum() + passes.FadingTrunks.Counts.Sum());
                 }
-            //The map did hold trees the lens's reach would have swapped had the camera seen them
-            Assert.True(nearLensInMap > 0, "the sun's map held no spruce near the lens outside the arena's reach");
+            Assert.True(castByLens > 0, "the sun's map held no spruce near the lens outside the arena's reach");
         }
 
         //The sun's map round a lens as SceneRenderer lays it (TryShadowFit, SunShadowMap.FitWindow at Ultra's 8192), over a

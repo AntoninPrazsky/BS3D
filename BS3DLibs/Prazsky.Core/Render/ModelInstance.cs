@@ -39,7 +39,9 @@ namespace Prazsky.Core.Render
         /// <para>
         /// The ball techniques read it, and so does the shadow caster (<c>InstancedDepth</c>, #920): it cuts the same
         /// clip over cells of one shadow-map texel, so a ball that is thinning casts a thinning shadow, and a
-        /// crossing's two halves, being complements, still cast one whole one. Every other technique ignores it. A
+        /// crossing's two halves, being complements, still cast one whole one. So do the spruces where one crown gives way to
+        /// the other (#1282, <c>InstancedModelTriplanarCrossFade</c> and the needles' depth pass, through an ordered dither of
+        /// their own that the resolve averages away: <c>CrossFade.fxh</c>). Every other technique ignores it. A
         /// single float rather than another <see cref="Vector4"/> because one scalar is all it is, and this rides on
         /// every instance in the scene — the city alone is well over a thousand of them.
         /// </para>

@@ -165,6 +165,44 @@ namespace BS3D.Tests
         }
 
         /// <summary>
+        /// The far crown is the near one with every other arm left out, not another tree (#1282): as many arms as that, in the near
+        /// crown's order, each rooted on the stem at the height and on the bearing the near crown's has, and reaching as far. So a
+        /// spruce crossing from the one to the other fills in and nothing on it moves.
+        /// </summary>
+        [Theory]
+        [MemberData(nameof(Spruces))]
+        public void TheFarCrownIsTheNearOneThinned(string wood, int variant)
+        {
+            SpruceWhorlPlan plan = Plan(wood, variant);
+            int seed = ForestScatterRenderer.CONIFER_VARIANTS[variant].Seed, keep = SpruceDetail.Far.Keep;
+            SpruceCrownGeometry near = SpruceCrownGeometry.Build(plan, seed, SpruceDetail.Near);
+            SpruceCrownGeometry far = SpruceCrownGeometry.Build(plan, seed, SpruceDetail.Far);
+            Assert.Equal((near.ArmRoots.Count + keep - 1) / keep, far.ArmRoots.Count);
+
+            for (int a = 0; a < far.ArmRoots.Count - 1; a++)   //the last arm's vertices have no next arm to end them
+            {
+                (Vector3 root, Vector3 tip) = Arm(far, a);
+                (Vector3 nearRoot, Vector3 nearTip) = Arm(near, a * keep);
+                Assert.True(Vector3.Distance(root, nearRoot) < 0.12f * plan.Reach, $"{wood} {variant}: the far crown's arm {a} roots at {root}, the near one's at {nearRoot}");
+                Assert.True(Vector3.Distance(tip, nearTip) < 0.12f * plan.Reach, $"{wood} {variant}: the far crown's arm {a} ends at {tip}, the near one's at {nearTip}");
+            }
+        }
+
+        //An arm's root (the middle of its root ring) and its furthest point from the axis
+        private static (Vector3 Root, Vector3 Tip) Arm(SpruceCrownGeometry crown, int arm)
+        {
+            int first = crown.ArmRoots[arm], end = arm + 1 < crown.ArmRoots.Count ? crown.ArmRoots[arm + 1] : first + 1;
+            Vector3 root = Vector3.Zero, tip = crown.Vertices[first].Position;
+            for (int i = 0; i < 6; i++) root += crown.Vertices[first + i].Position / 6f;
+            for (int i = first; i < Math.Max(end, first + 1); i++)
+            {
+                Vector3 at = crown.Vertices[i].Position;
+                if (at.X * at.X + at.Z * at.Z > tip.X * tip.X + tip.Z * tip.Z) tip = at;
+            }
+            return (root, tip);
+        }
+
+        /// <summary>
         /// Every triangle of both parts faces the way its normals do: the outward face normal the winding gives (clockwise
         /// seen from outside, so <c>(b - a) × (c - a)</c> points in) against the vertex normals the lighting uses. The
         /// device-free twin of what <c>Tools/WindingCheck</c> judges on the uploaded buffers.
@@ -174,10 +212,13 @@ namespace BS3D.Tests
         public void EveryTriangleFacesItsNormals(string wood, int variant)
         {
             SpruceWhorlPlan plan = Plan(wood, variant);
-            SpruceCrownGeometry crown = SpruceCrownGeometry.Build(plan, ForestScatterRenderer.CONIFER_VARIANTS[variant].Seed, SpruceDetail.Near);
+            foreach (SpruceDetail detail in new[] { SpruceDetail.Near, SpruceDetail.Far })
+            {
+                SpruceCrownGeometry crown = SpruceCrownGeometry.Build(plan, ForestScatterRenderer.CONIFER_VARIANTS[variant].Seed, detail);
 
-            Assert.Equal(0, Backwards(crown.Vertices, crown.Indices));
-            Assert.Equal(0, Backwards(crown.SnowVertices, crown.SnowIndices));
+                Assert.Equal(0, Backwards(crown.Vertices, crown.Indices));
+                Assert.Equal(0, Backwards(crown.SnowVertices, crown.SnowIndices));
+            }
         }
 
         private static string Name(SpruceDetail detail) => detail == SpruceDetail.Near ? "near" : "far";
