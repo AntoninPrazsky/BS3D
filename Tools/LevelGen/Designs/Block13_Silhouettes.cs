@@ -485,6 +485,78 @@ namespace BS3D.Tools.LevelGen
         private static BallKind UmbrellaKind(int x, int z, int i) =>
             UmbrellaPart(x, z, i) == 3 ? BallKind.Transparent : BallKind.Normal;
 
+        //THE UMBRELLA IN THE RAIN (#1278), A PROTOTYPE IN NO SET: the third level drawn to the length target, by the
+        //template of Cat and Fish: the figure stays cell for cell and what the level gains hangs ROUND it, a kind of
+        //piece of its own.
+        //
+        //Here it is RAIN, in the level's own material: the campaign's first glass is this umbrella's icicles, and the
+        //rain is the same glass. A string of rain is one column of balls from the glass, links of two cyan balls and
+        //drops of two glass balls by turns, a drop at its end. A landing beside a drop colours both its balls and the
+        //three fall with all that hangs under them, in any colour (the icicles' lesson, met twenty times more); landed
+        //in cyan the drop joins the links above and under it, and they go together; and a cyan ball on a string's top
+        //link takes the whole string.
+        //
+        //⚠ GLASS IS LENGTH THE GROUP COUNT DOES NOT SHOW: a drop is no colour group, and each costs the play probe a
+        //shot. Twelve strings (41 groups, 28 drops) took it 56 shots, over the target's 53; these eight (33 groups, 20
+        //drops) take 42. Read a glass level's length from the probe, never from its groups.
+        //
+        //WHERE IT FALLS IS SET BY THE FIGURE: the canopy is round and the field is square, its rim 6.4 from the axis
+        //where the field's edge is 7, so the rain falls along the field's edges, clear of the rim (which the lattice
+        //would brace it to: an edge's middle cells stand beside the rim's) and never under the canopy.
+
+        /// <summary>One string of rain: the plan cell it falls down and how many courses long it is, from the glass.</summary>
+        private readonly record struct RainString(int X, int Z, int Length);
+
+        //How many balls a link is and a drop is: two, the icicles' own length, so a landing beside a drop makes three
+        private const int RAIN_LINK = 2;
+
+        //Eight, two on every edge of the field, long and short by turns round it, so every side of the walk has both
+        //before it. Off each edge's middle, where a string would stand beside the canopy's rim.
+        private static readonly RainString[] RAIN =
+        {
+            new(4, 15, 8), new(12, 15, 12),
+            new(15, 12, 8), new(15, 4, 12),
+            new(12, 1, 8), new(4, 1, 12),
+            new(1, 4, 8), new(1, 12, 12),
+        };
+
+        /// <summary>
+        /// The umbrella in the rain. 54 shots and the glass every 10, which is Ship's budget, the set entry it is played
+        /// under until it takes Umbrella's place (<c>level=Ship levelfile=</c>): the play probe clears it in 42 shots
+        /// (39 to 48 over eight deals) where the umbrella alone takes 16, and at this budget it hung 0 times in 5 with
+        /// the line never nearer than 2.7 and eight shots to spare in the dearest deal.
+        /// </summary>
+        private static Design UmbrellaInRain() => SilhouetteSolid("UmbrellaRain", UMBRELLA_DEPTH, shots: 54, ceilingStep: 10,
+            RainPart, RainColour, RainKind);
+
+        /// <summary><see cref="UmbrellaPart"/>'s 0 to 3, and round it 4 a link of the rain and 5 a drop of it.</summary>
+        private static int RainPart(int x, int z, int i)
+        {
+            int figure = UmbrellaPart(x, z, i);
+            if (figure != 0) return figure;
+
+            int k = SilCourse(i, UMBRELLA_DEPTH);
+
+            foreach (RainString rain in RAIN)
+                if (x == rain.X && z == rain.Z && k < rain.Length)
+                    return k / RAIN_LINK % 2 == 0 ? 4 : 5;
+
+            return 0;
+        }
+
+        //The rain's links: cyan, which nothing else in the level wears and the aurora's sky does not hold
+        private const BallType RAIN_WATER = BallType.Type5;
+
+        private static BallType RainColour(int x, int z, int i) => RainPart(x, z, i) switch
+        {
+            4 => RAIN_WATER,
+            5 => BallType.Type4,      //glass: unread
+            _ => UmbrellaColour(x, z, i),
+        };
+
+        private static BallKind RainKind(int x, int z, int i) =>
+            RainPart(x, z, i) is 3 or 5 ? BallKind.Transparent : BallKind.Normal;
+
         //=== 3. BELL: a hollow bell with a clapper sealed behind a glass floor ===========================
 
         private const byte BELL_DEPTH = 10;
