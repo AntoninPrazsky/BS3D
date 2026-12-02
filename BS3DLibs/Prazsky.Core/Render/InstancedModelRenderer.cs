@@ -433,6 +433,7 @@ namespace Prazsky.Core.Render
         private EffectTechnique _wornMetalTechnique;
         private EffectTechnique _wornMetalEnclosedTechnique;
         private EffectTechnique _inlaidGoldTechnique;
+        private EffectTechnique _inlaidGoldSeatTechnique;
         private EffectTechnique _enclosedTechnique;
         private EffectParameter _wearAmountParam, _wearGrainParam, _wearProfileParam, _wearCornersParam, _wearBandsParam;
 
@@ -803,6 +804,15 @@ namespace Prazsky.Core.Render
         /// technique ignores it.
         /// </summary>
         public bool InlaidGold { get; set; }
+
+        /// <summary>
+        /// Draws the plain material as a <b>turned piece of the ring's gold</b> (#1296): the <c>InstancedInlaidGoldSeat</c>
+        /// technique, <see cref="InlaidGold"/>'s light on a part turned about its own Y, with nothing of the ring's joints and
+        /// edges. Drawn through <see cref="ArenaIsland.DrawGold"/>, so it is the ring's metal in every scene. ⚠ Only for a mesh
+        /// whose texture coordinate's X says how far the part shuts a vertex in (0 open, 1 the bottom of a recess):
+        /// <see cref="LaserEmitterMesh.Part.Seat"/>. A part that selects any other technique ignores it.
+        /// </summary>
+        public bool InlaidGoldSeat { get; set; }
 
         /// <summary>
         /// Draws through <c>PotatoBand</c> on the Potato path (#804): <c>PotatoLit</c> for a mesh whose vertices carry
@@ -1636,6 +1646,7 @@ namespace Prazsky.Core.Render
             _wornMetalEnclosedTechnique = _effect.Techniques["InstancedWornMetalEnclosed"];
             _enclosedTechnique = _effect.Techniques["InstancedModelEnclosed"];
             _inlaidGoldTechnique = _effect.Techniques["InstancedInlaidGold"];
+            _inlaidGoldSeatTechnique = _effect.Techniques["InstancedInlaidGoldSeat"];
             _wearAmountParam = _effect.Parameters["WearAmount"];
             _wearGrainParam = _effect.Parameters["WearGrain"];
             _wearProfileParam = _effect.Parameters["WearProfile"];
@@ -2331,7 +2342,7 @@ namespace Prazsky.Core.Render
             else
             {
                 _effect.CurrentTechnique = Crystal ? _crystalTechnique : DrainGlass ? _drainGlassTechnique
-                    : PolishedMetal ? _polishedMetalTechnique : InlaidGold ? _inlaidGoldTechnique
+                    : PolishedMetal ? _polishedMetalTechnique : InlaidGold ? _inlaidGoldTechnique : InlaidGoldSeat ? _inlaidGoldSeatTechnique
                     : Enclosed ? _enclosedTechnique : _mainTechnique;
             }
         }

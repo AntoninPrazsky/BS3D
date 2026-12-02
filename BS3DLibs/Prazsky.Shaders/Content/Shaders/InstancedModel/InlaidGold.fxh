@@ -70,6 +70,10 @@ static const float GOLD_SEGMENTS = 16.0;
 static const float GOLD_SEGMENT_LEAN = 0.06;
 static const float GOLD_SEGMENT_TONE = 0.2;
 
+//Where the segments begin, as the cosine and sine of half a segment (11.25 degrees): on the axes a joint ran into each of the
+//four laser emitters, which stand on the diagonals on every square level (#1296). From here each stands in the middle of one.
+static const float2 GOLD_SEGMENT_START = float2(0.98078528, 0.19509032);
+
 //The sheet itself, not quite flat and not polished evenly: what breaks one streak into several, and the references' soft
 //bright and dark fans where no streak falls. Cycles along a unit of the circle, the lean, and the tone either way.
 static const float GOLD_RIPPLE_SCALE = 0.55;
@@ -96,6 +100,10 @@ static const float GOLD_GROOVE_LEAN = 0.16;
 
 //The patina: brown gathering in soft patches and by the stone, what it does to the mirrored light
 static const float3 GOLD_PATINA_TINT = float3(0.42, 0.30, 0.20);
+
+//A seat (#1296): how dark the metal is where the seat itself shuts the light out (1 in the mesh's figure), in the recess
+//its fitting stands in and in the line it meets the ring in
+static const float GOLD_SEAT_SHUT = 0.88;
 
 struct InlaidGoldInput
 {
@@ -157,16 +165,23 @@ float3 BrushedSurroundings(float3 direction)
     return surroundings * max(1.0 + 2.0 * GOLD_SURROUNDINGS * place, 0.15);
 }
 
-float4 InlaidGoldPS(InlaidGoldVSOutput input, FRONT_FACE(isFrontFace)) : COLOR
+//The gold of one point. p is the place in the part's own frame, turned about its Y: the ring's is the world's but for where
+//it stands, and a seat's leans with the funnel's wall, so the frame's X and Z come in as axisX and axisZ. `seat` is a constant
+//of the compile, so the ring's program pays nothing for the seats.
+float3 InlaidGold(float3 worldPosition, float3 worldNormal, float3 p, float2 band, float3 axisX, float3 axisZ, uniform bool seat)
 {
-    FRONT_FACE_BEGIN(isFrontFace)
-    float3 p = input.LocalPosition;
     float radius = length(p.xz);
     float2 outwards = p.xz / max(radius, 1e-3);
-    float azimuth = atan2(p.z, p.x);
+    //The ring's angle is taken from a joint, so the one place it wraps is under the joint too. A seat's wraps on its own -X,
+    //which the yoke's saddle lies over.
+    float2 bearing = seat ? outwards : float2(dot(outwards, GOLD_SEGMENT_START),
+        outwards.y * GOLD_SEGMENT_START.x - outwards.x * GOLD_SEGMENT_START.y);
+    float azimuth = atan2(bearing.y, bearing.x);
 
-    float height = input.Band.x;
-    float seam = input.Band.y;
+    //A seat's mesh says in the first of the two how shut in it is, and has no run that is the ring's
+    float height = seat ? 0.0 : band.x;
+    float seam = seat ? 0.0 : band.y;
+    float shut = seat ? band.x : 0.0;
 
     //A pixel's size on the band, in world units and in height: what every mark below is band-limited against
     float2 field = float2(azimuth * radius, radius);
@@ -183,7 +198,7 @@ float4 InlaidGoldPS(InlaidGoldVSOutput input, FRONT_FACE(isFrontFace)) : COLOR
 
     //--- The segments ---------------------------------------------------------------------------------------------
     float turn = (azimuth / 6.2831853 + 0.5) * GOLD_SEGMENTS;
-    float segment = floor(turn);
+    float segment = seat ? 0.0 : floor(turn); //a seat is turned from one piece
     float2 roll = NoiseHash22(float2(segment, 7.3)) * mouth;
     float jointAt = (0.5 - abs(frac(turn) - 0.5)) * 6.2831853 / GOLD_SEGMENTS * radius;
     float jointDrawn = max(GOLD_JOINT, 0.75 * footprint);
@@ -199,12 +214,10 @@ float4 InlaidGoldPS(InlaidGoldVSOutput input, FRONT_FACE(isFrontFace)) : COLOR
         * ((GOLD_EDGE_BEVEL - GOLD_EDGE_DIRT) / bevelDrawn);
 
     //--- The surface's own frame ------------------------------------------------------------------------------------
-    //The mesh's normals look up, out of the surface, and its triangles are wound the other way round (it is drawn with
-    //culling off, WindingCheck's named exception): the back face is the one seen from above
-    float3 normal = normalize(isFrontFace ? -input.WorldNormal : input.WorldNormal);
-    float3 along = float3(-outwards.y, 0.0, outwards.x);
+    float3 normal = normalize(worldNormal);
+    float3 along = outwards.x * axisZ - outwards.y * axisX;
     float3 across = normalize(cross(along, normal));
-    across *= dot(across, float3(outwards.x, 0.0, outwards.y)) < 0.0 ? -1.0 : 1.0;
+    across *= dot(across, outwards.x * axisX + outwards.y * axisZ) < 0.0 ? -1.0 : 1.0;
 
     //The grooves, each leaning its own way, gone where a pixel is wider than a pair of them
     float grooves = GradientNoise3(float3(field.x * GOLD_GROOVE_RUN, field.y * GOLD_GROOVES, segment))
@@ -220,7 +233,7 @@ float4 InlaidGoldPS(InlaidGoldVSOutput input, FRONT_FACE(isFrontFace)) : COLOR
     along = normalize(along - normal * dot(along, normal));
     across = normalize(across - normal * dot(across, normal));
 
-    float3 eye = normalize(EyePosition - input.WorldPosition);
+    float3 eye = normalize(EyePosition - worldPosition);
 
     //--- The light ----------------------------------------------------------------------------------------------------
     //The surroundings, blurred across the grooves and sharp along them
@@ -239,8 +252,8 @@ float4 InlaidGoldPS(InlaidGoldVSOutput input, FRONT_FACE(isFrontFace)) : COLOR
     surroundings /= weights;
 
     //The rig's three lights as streaks, the key one behind the weather and what the sun casts
-    float sunlight = KeySunlight(input.WorldPosition, normal);
-    float3 towardsKey = normalize(KeyLightPosition - input.WorldPosition);
+    float sunlight = KeySunlight(worldPosition, normal);
+    float3 towardsKey = normalize(KeyLightPosition - worldPosition);
     float3 streaks = DirLight0SpecularColor * (GOLD_KEY_GAIN * sunlight
         * BrushedStreak(towardsKey, eye, normal, along, across));
     streaks += GOLD_FILL_GAIN * (DirLight1SpecularColor * BrushedStreak(-DirLight1Direction, eye, normal, along, across)
@@ -258,7 +271,7 @@ float4 InlaidGoldPS(InlaidGoldVSOutput input, FRONT_FACE(isFrontFace)) : COLOR
     //The scene's own lamps (fire, neon), their highlight alone: a metal has no diffuse
     float3 lampDiffuse = 0.0;
     float3 lamps = 0.0;
-    AddSceneLights(input.WorldPosition, normal, eye, lampDiffuse, lamps);
+    AddSceneLights(worldPosition, normal, eye, lampDiffuse, lamps);
 
     float3 alloy = SrgbToLinear(SpecularColor);
     float3 fresnel = FresnelSchlick(alloy, dot(normal, eye), GOLD_GRAZING);
@@ -266,21 +279,34 @@ float4 InlaidGoldPS(InlaidGoldVSOutput input, FRONT_FACE(isFrontFace)) : COLOR
     light *= lerp(1.0, alloy, GOLD_DEPTH);
 
     //--- Its use ------------------------------------------------------------------------------------------------------
-    //The lip rubbed bright, in places
-    float mottle = GradientNoise3(p * 0.9 + 5.1);
+    //The lip rubbed bright, in places (the four seats share one frame, so theirs is the world's place)
+    float mottle = GradientNoise3((seat ? worldPosition : p) * 0.9 + 5.1);
     float lip = mouth * (1.0 - smoothstep(0.0, GOLD_LIP, fromLip)) * saturate(0.7 + 1.5 * mottle) * (1.0 - 0.6 * collar);
 
     //Brown in soft patches and gathering towards the stone
     float nearStone = outerRun * saturate(1.0 - height / 0.05);
     float patina = saturate(0.25 + 1.1 * mottle + 0.55 * nearStone * nearStone) * (1.0 - lip) * 0.7;
-    float3 soiled = lerp(1.0, GOLD_PATINA_TINT, saturate(patina + dirt));
+    float3 soiled = lerp(1.0, GOLD_PATINA_TINT, saturate(patina + dirt + shut));
 
     //The scratches: the way the grooves run, and the ones the balls leave rolling over the ring into the drain
     float scratchFootprint = max(fwidth(field.x), fwidth(field.y));
     float scratch = WearScratchLayer(field, WEAR_SCRATCH_CELL_GRAIN, WEAR_SCRATCH_SPREAD_GRAIN, 0.3, scratchFootprint, 2.9)
         + WearScratchLayer(field.yx + 0.37, WEAR_SCRATCH_CELL_ANY, 6.2832, 0.3, scratchFootprint, 8.3);
 
-    light *= soiled * (1.0 + 0.5 * lip) * (1.0 + 0.9 * saturate(scratch)) * (1.0 - 0.85 * joint) * (1.0 - 0.6 * dirt);
+    light *= soiled * (1.0 + 0.5 * lip) * (1.0 + 0.9 * saturate(scratch)) * (1.0 - 0.85 * joint) * (1.0 - 0.6 * dirt)
+        * (1.0 - GOLD_SEAT_SHUT * shut);
+
+    return light;
+}
+
+float4 InlaidGoldPS(InlaidGoldVSOutput input, FRONT_FACE(isFrontFace)) : COLOR
+{
+    FRONT_FACE_BEGIN(isFrontFace)
+
+    //The mesh's normals look up, out of the surface, and its triangles are wound the other way round (it is drawn with
+    //culling off, WindingCheck's named exception): the back face is the one seen from above
+    float3 light = InlaidGold(input.WorldPosition, isFrontFace ? -input.WorldNormal : input.WorldNormal, input.LocalPosition,
+        input.Band, float3(1.0, 0.0, 0.0), float3(0.0, 0.0, 1.0), false);
 
     return ApplySeaSubmerge(float4(light, 1.0), input.WorldPosition);
 }
@@ -291,5 +317,52 @@ technique InstancedInlaidGold
     {
         VertexShader = compile VS_SHADERMODEL InlaidGoldVS();
         PixelShader = compile PS_SHADERMODEL InlaidGoldPS();
+    }
+};
+
+//THE SEATS OF THE FOUR LASER EMITTERS (#1296, LaserEmitterMesh.Part.Seat): small turned pieces of the same gold, screwed to
+//the ring's inner run. Wound as every mesh is, so the front face is the one seen, and turned about an axis of their own.
+struct InlaidGoldSeatVSOutput
+{
+    float4 Position : SV_POSITION;
+    float3 WorldPosition : TEXCOORD0;
+    float3 WorldNormal : TEXCOORD1;
+    float4 OcclusionData : TEXCOORD2;
+    float3 LocalPosition : TEXCOORD3;
+    float2 Band : TEXCOORD4;
+    float3 AxisX : TEXCOORD5;
+    float3 AxisZ : TEXCOORD6;
+};
+
+InlaidGoldSeatVSOutput InlaidGoldSeatVS(InlaidGoldInput input, InstanceInput instance)
+{
+    InlaidGoldVSOutput ring = InlaidGoldVS(input, instance);
+
+    InlaidGoldSeatVSOutput output;
+    output.Position = ring.Position;
+    output.WorldPosition = ring.WorldPosition;
+    output.WorldNormal = ring.WorldNormal;
+    output.OcclusionData = ring.OcclusionData;
+    output.LocalPosition = ring.LocalPosition;
+    output.Band = ring.Band;
+    output.AxisX = instance.WorldRow1.xyz;
+    output.AxisZ = instance.WorldRow3.xyz;
+
+    return output;
+}
+
+float4 InlaidGoldSeatPS(InlaidGoldSeatVSOutput input) : COLOR
+{
+    float3 light = InlaidGold(input.WorldPosition, input.WorldNormal, input.LocalPosition, input.Band, input.AxisX, input.AxisZ, true);
+
+    return ApplySeaSubmerge(float4(light, 1.0), input.WorldPosition);
+}
+
+technique InstancedInlaidGoldSeat
+{
+    pass P0
+    {
+        VertexShader = compile VS_SHADERMODEL InlaidGoldSeatVS();
+        PixelShader = compile PS_SHADERMODEL InlaidGoldSeatPS();
     }
 };

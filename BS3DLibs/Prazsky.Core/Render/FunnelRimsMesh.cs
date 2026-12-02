@@ -134,12 +134,12 @@ namespace Prazsky.Core.Render
 
         /// <summary>
         /// How far past the mouth the top band's collar runs on down the glass cone, measured as a drop in
-        /// radius (0.63 along the glass). It has to be long enough to read as gold turning the lip rather than as a
-        /// fringe, and short enough to stay a trim rather than becoming a bead inside the funnel. About a
-        /// third of the band's width across the stone. The laser emitters' flanges stand over it
-        /// (<c>LaserEmitterRing.FOOT_SLANT</c>), 0.07 thick at their edge, so it may not stand as high as they do.
+        /// radius (1.4 along the glass). <b>Far enough to carry the four laser emitters whole (#1296)</b>: their seats reach
+        /// 1.27 down the glass (<c>LaserEmitterRing.FOOT_SLANT</c> and <see cref="LaserEmitterMesh.FOOT_RADIUS"/>,
+        /// <c>LaserEmitterClearanceTests</c> holds the two together). At 0.35 it was a trim round the lip and the emitters
+        /// stood half on the gold and half on the glass.
         /// </summary>
-        private const float COLLAR_DROP = 0.35f;
+        public const float COLLAR_DROP = 0.78f;
 
         /// <summary>
         /// How far the collar stands off the glass down its length (#1295): under the crown's

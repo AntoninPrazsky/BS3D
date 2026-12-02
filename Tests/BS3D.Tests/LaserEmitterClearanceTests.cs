@@ -98,12 +98,13 @@ namespace BS3D.Tests
                 Matrix stand = LaserEmitterRing.Stand(k, cornerX, cornerZ);
                 Matrix housing = LaserEmitterRing.HousingTurned(k, cornerX, cornerZ, PLANE_Y, turn);
 
-                //The pedestal: a ring of points at the flange and the cup, and the middle
+                //The seat and the pedestal in it: a ring of points at the plate's edge and one at the cup
                 for (int i = 0; i < 12; i++)
                 {
                     float a = MathHelper.TwoPi * i / 12f;
-                    samples.Add((Vector3.Transform(new Vector3(MathF.Cos(a) * 0.38f, 0.1f, MathF.Sin(a) * 0.38f), stand), 0.14f));
-                    samples.Add((Vector3.Transform(new Vector3(MathF.Cos(a) * 0.2f, 0.22f, MathF.Sin(a) * 0.2f), stand), 0.12f));
+                    float plate = LaserEmitterMesh.FOOT_RADIUS - 0.06f, cup = LaserEmitterMesh.CUP_RADIUS - 0.12f;
+                    samples.Add((Vector3.Transform(new Vector3(MathF.Cos(a) * plate, 0.06f, MathF.Sin(a) * plate), stand), 0.06f));
+                    samples.Add((Vector3.Transform(new Vector3(MathF.Cos(a) * cup, 0.2f, MathF.Sin(a) * cup), stand), 0.12f));
                 }
 
                 //The yoke's arms up to the pin, and the pin's two stubs
@@ -305,6 +306,35 @@ namespace BS3D.Tests
         }
 
         [Fact]
+        public void EverySeatStandsWhollyOnTheGoldRing()
+        {
+            //The collar's run down the wall, from the mouth to where its edge starts to round off (#1296: the emitters used to
+            //stand half on it and half on the glass). Along the wall, which the stand's own -Z is, and measured on the cone
+            //round its whole edge: the plate is flat and the collar's lower edge is a circle, so the plate's two sides reach
+            //no further down than its middle does
+            float slant = new Vector2(ArenaIsland.FUNNEL_TOP_RADIUS - ArenaIsland.FUNNEL_DRAWN_HOLE_RADIUS, RIM_Y - ArenaIsland.FUNNEL_BOTTOM_Y).Length()
+                / (ArenaIsland.FUNNEL_TOP_RADIUS - ArenaIsland.FUNNEL_DRAWN_HOLE_RADIUS);
+            const float MARGIN_OF_GOLD = 0.05f;
+
+            foreach ((float cornerX, float cornerZ) in Corners())
+                for (int k = 0; k < LaserEmitterRing.COUNT; k++)
+                {
+                    Matrix stand = LaserEmitterRing.Stand(k, cornerX, cornerZ);
+
+                    for (int i = 0; i < 24; i++)
+                    {
+                        (float sin, float cos) = MathF.SinCos(MathHelper.TwoPi * i / 24f);
+                        Vector3 edge = Vector3.Transform(new Vector3(cos, 0f, sin) * LaserEmitterMesh.FOOT_RADIUS, stand);
+                        float down = (ArenaIsland.FUNNEL_TOP_RADIUS - new Vector2(edge.X, edge.Z).Length()) * slant;
+
+                        Assert.True(down > MARGIN_OF_GOLD, $"corner {cornerX},{cornerZ}: emitter {k}'s seat reaches {down:F3} down the wall, over the lip");
+                        Assert.True(down < FunnelRimsMesh.COLLAR_DROP * slant - MARGIN_OF_GOLD,
+                            $"corner {cornerX},{cornerZ}: emitter {k}'s seat reaches {down:F3} down the wall and the gold ends at {FunnelRimsMesh.COLLAR_DROP * slant:F3}");
+                    }
+                }
+        }
+
+        [Fact]
         public void EveryEmitterIsInsideTheFunnelAndPeeksOverItsRim()
         {
             foreach ((float cornerX, float cornerZ) in Corners())
@@ -315,7 +345,7 @@ namespace BS3D.Tests
 
                 for (int k = 0; k < LaserEmitterRing.COUNT; k++)
                 {
-                    //The foot is on the glass: on the cone from the mouth to the drawn hole
+                    //The foot is on the wall: on the cone from the mouth to the drawn hole
                     Vector3 foot = LaserEmitterRing.Foot(k, cornerX, cornerZ);
                     float r = new Vector2(foot.X, foot.Z).Length();
                     float wallY = RIM_Y - (ArenaIsland.FUNNEL_TOP_RADIUS - r)

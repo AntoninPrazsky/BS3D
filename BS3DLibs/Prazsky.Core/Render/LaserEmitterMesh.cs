@@ -6,15 +6,22 @@ using System.Collections.Generic;
 namespace Prazsky.Core.Render
 {
     /// <summary>
-    /// One of the four laser emitters mounted inside the drain's funnel (#874), in four parts so that each material is a
-    /// draw of its own: the flared <see cref="Part.Pedestal"/> whose foot is set on the glass, the swivel
-    /// <see cref="Part.Yoke"/> (two arms and a pin through the housing, the gun's trunnion language), the short ribbed
-    /// <see cref="Part.Housing"/> and the glass <see cref="Part.Lens"/> set into its muzzle. The drawn references were a
+    /// One of the four laser emitters mounted inside the drain's funnel (#874), in five parts so that each material is a
+    /// draw of its own: the gold <see cref="Part.Seat"/> on the drain's ring (#1296), the iron <see cref="Part.Pedestal"/>
+    /// that stands in it with the screws that hold it, the swivel <see cref="Part.Yoke"/> (two arms and a pin through the
+    /// housing, the gun's trunnion language), the short ribbed <see cref="Part.Housing"/> and the glass
+    /// <see cref="Part.Lens"/> set into its muzzle. The drawn references were a
     /// stubby cast-iron barrel with a thick rimmed lens, a ribbed collar behind it and a swivel on a round foot; every
     /// figure below is read off that.
     /// <para>
-    /// <b>Two frames.</b> The pedestal and the yoke are modelled in the <i>stand</i> frame: the origin on the foot
-    /// (the point on the glass the pedestal sits on), +Y out of the surface it stands on, the pin along +X. The housing
+    /// <b>The seat is the ring's, and a place made for the emitter.</b> Until #1296 an iron flange stood over the edge of
+    /// the gold, half of it on the glass, and nothing said what held it there. Now the ring runs on under all of it, and the
+    /// seat is a turned piece of the same gold: a plate screwed to the ring, a raised cup in its middle, and in the cup a
+    /// recess with the swivel's hub standing in it, a dark gap round it. What feeds the lamp comes up through the ring.
+    /// </para>
+    /// <para>
+    /// <b>Two frames.</b> The seat, the pedestal and the yoke are modelled in the <i>stand</i> frame: the origin on the foot
+    /// (the point on the glass under the middle of the seat), +Y out of the surface it stands on, the pin along +X. The housing
     /// and the lens are modelled in the <i>housing</i> frame: the emission axis is +Y, the rear face at 0, the lens at
     /// <see cref="LENS_APEX_Y"/>; the layout (<c>LaserEmitterRing</c> in the game library) swings that axis about the
     /// pin at <see cref="PIVOT_Y"/> off the foot until it points at its corner of the floor net.
@@ -33,27 +40,27 @@ namespace Prazsky.Core.Render
     /// </summary>
     public sealed class LaserEmitterMesh : IProceduralMesh, IDisposable
     {
-        public enum Part { Pedestal, Yoke, Housing, Lens }
+        public enum Part { Seat, Pedestal, Yoke, Housing, Lens }
 
         public VertexBuffer VertexBuffer { get; private set; }
         public IndexBuffer IndexBuffer { get; private set; }
         public int PrimitiveCount { get; }
         public BoundingSphere BoundingSphere { get; }
 
-        /// <summary>The pedestal's outer radius at its flange: the footprint the emitter takes of the glass it stands on.</summary>
-        public const float FOOT_RADIUS = 0.5f;
+        /// <summary>The seat's outer radius: the footprint the emitter takes of the ring it is fixed to.</summary>
+        public const float FOOT_RADIUS = 0.57f;
 
         /// <summary>
         /// How far off the foot the pin runs through the housing: the tail behind the pin (<see cref="PIVOT_ALONG"/>)
-        /// plus the pedestal's cup it has to clear when the housing points straight out of the foot, and a margin.
+        /// plus the pedestal it has to clear when the housing points straight out of the foot, and a margin.
         /// </summary>
         public const float PIVOT_Y = 0.95f;
 
-        /// <summary>The top of the pedestal's cup, off the foot: what the housing's tail has to clear however it is aimed.</summary>
+        /// <summary>The top of the yoke's saddle, off the foot: what the housing's tail has to clear however it is aimed.</summary>
         public const float PEDESTAL_TOP = 0.30f;
 
-        /// <summary>The radius of the pedestal's cup at its top.</summary>
-        public const float CUP_RADIUS = 0.30f;
+        /// <summary>The radius of the seat's cup, all of which lies under <see cref="PEDESTAL_TOP"/>.</summary>
+        public const float CUP_RADIUS = 0.345f;
 
         /// <summary>Where along the housing's axis (from its rear face) the pin crosses it.</summary>
         public const float PIVOT_ALONG = 0.55f;
@@ -72,6 +79,9 @@ namespace Prazsky.Core.Render
 
         private const int SEGMENTS = 24;
 
+        //The seat's: it is the widest, and its edge is seen against the ring
+        private const int SEAT_SEGMENTS = 48;
+
         //The yoke: two arms from the pedestal's top up to the pin, standing just outside the housing's collar-free
         //body, and the pin through the housing with a stub proud of each arm
         private const float ARM_X = 0.48f;
@@ -79,20 +89,91 @@ namespace Prazsky.Core.Render
         private const float PIN_RADIUS = 0.085f;
         private const float PIN_HALF_LENGTH = ARM_X + ARM_HALF_WIDTH + 0.05f;
 
-        //Down the lathe's axis from the top, so the normals face outwards: top disc, the cup's rim, the neck, the flare to the
-        //flange and the flange's edge; sunk a hand's breadth into the band
+        //The seat, from the middle of its recess outwards and down, so the normals face out of it: the recess's floor and wall,
+        //the cup's rounded lip, its flank running out into the plate, the plate's chamfer and its edge, sunk into the gold
+        //under it. The plate stands its edge's height off the glass, over the collar's lift and the little the wall's curve
+        //brings the collar up by at the plate's two sides (FunnelRimsMesh)
+        private const float RECESS_RADIUS = 0.25f, RECESS_FLOOR = 0.12f, LIP_TOP = 0.215f;
+        private const float PLATE_TOP = 0.09f, PLATE_EDGE = 0.068f, PLATE_FOOT = 0.04f;
+
+        private static readonly LathePoint[] SEAT_PROFILE =
+        {
+            new(0f, RECESS_FLOOR, crease: true),
+            new(0.20f, RECESS_FLOOR),
+            new(RECESS_RADIUS, RECESS_FLOOR, crease: true),
+            new(RECESS_RADIUS, 0.19f),
+            new(0.263f, 0.209f),
+            new(0.292f, LIP_TOP),
+            new(0.322f, 0.205f),
+            new(0.338f, 0.18f),
+            new(CUP_RADIUS, 0.15f),
+            new(0.356f, 0.122f),
+            new(0.38f, 0.102f),
+            new(0.42f, 0.092f),
+            new(0.46f, PLATE_TOP),
+            new(0.50f, PLATE_TOP),
+            new(FOOT_RADIUS - 0.025f, PLATE_TOP - 0.002f, crease: true),
+            new(FOOT_RADIUS, PLATE_EDGE, crease: true),
+            new(FOOT_RADIUS, PLATE_FOOT),
+            new(FOOT_RADIUS, -0.04f, crease: true),
+            new(0f, -0.04f, crease: true),
+        };
+
+        //The iron that stands in it: the swivel's hub, its foot on the recess's floor and a gap round it, its head just over
+        //the yoke's saddle
+        private const float HUB_RADIUS = 0.21f;
+
         private static readonly LathePoint[] PEDESTAL_PROFILE =
         {
-            new(0f, PEDESTAL_TOP, crease: true),
-            new(CUP_RADIUS, PEDESTAL_TOP, crease: true),
-            new(CUP_RADIUS, PEDESTAL_TOP - 0.06f, crease: true),
-            new(0.21f, PEDESTAL_TOP - 0.10f, crease: true),
-            new(0.21f, 0.14f),
-            new(0.38f, 0.10f, crease: true),
-            new(FOOT_RADIUS, 0.07f, crease: true),
-            new(FOOT_RADIUS, -0.05f, crease: true),
-            new(0f, -0.05f, crease: true),
+            new(0f, PEDESTAL_TOP + 0.02f, crease: true),
+            new(0.09f, PEDESTAL_TOP + 0.02f, crease: true),
+            new(0.11f, PEDESTAL_TOP, crease: true),
+            new(0.11f, 0.23f, crease: true),
+            new(0.19f, 0.22f, crease: true),
+            new(HUB_RADIUS, 0.20f, crease: true),
+            new(HUB_RADIUS, RECESS_FLOOR - 0.02f, crease: true),
+            new(0f, RECESS_FLOOR - 0.02f, crease: true),
         };
+
+        //The screws through the plate: round heads, between the cup and the chamfer, none of them under the saddle (along X)
+        private const int SCREWS = 6;
+        private const float SCREW_CIRCLE = 0.475f, SCREW_RADIUS = 0.036f, SCREW_HEIGHT = 0.026f;
+
+        private static readonly LathePoint[] SCREW_PROFILE =
+        {
+            new(0f, SCREW_HEIGHT),
+            new(SCREW_RADIUS * 0.55f, SCREW_HEIGHT * 0.88f),
+            new(SCREW_RADIUS * 0.9f, SCREW_HEIGHT * 0.45f),
+            new(SCREW_RADIUS, 0f, crease: true),
+            new(SCREW_RADIUS, -0.01f, crease: true),
+            new(0f, -0.01f, crease: true),
+        };
+
+        //The saddle the yoke's arms spring from lies across the cup: its half width down the wall and its half height
+        private const float SADDLE_HALF_DEPTH = 0.13f, SADDLE_HALF_HEIGHT = 0.04f;
+
+        /// <summary>
+        /// How far the seat itself shuts a point of it in, 0 in the open to 1 at the bottom of the recess: what its gold is
+        /// darkened by (<c>InstancedInlaidGoldSeat</c>). The recess round the hub, the cup's foot, the line the plate meets the
+        /// ring in, and the shade under the yoke's saddle, which stands still with it.
+        /// </summary>
+        private static float SeatShade(Vector3 at)
+        {
+            float radius = new Vector2(at.X, at.Z).Length();
+
+            if (radius < RECESS_RADIUS + 0.02f && at.Y < LIP_TOP - 0.002f)
+                return MathHelper.Lerp(1f, 0.25f, MathHelper.Clamp((at.Y - RECESS_FLOOR) / (0.209f - RECESS_FLOOR), 0f, 1f));
+
+            float shade = 0f;
+            if (at.Y <= PLATE_FOOT + 1e-4f) shade = 1f;
+            else if (radius > CUP_RADIUS - 0.01f) shade = 0.4f * MathF.Max(1f - MathF.Abs(radius - 0.37f) / 0.1f, 0f);
+
+            //The saddle's shade: under it and a little to either side
+            float beside = MathHelper.Clamp((MathF.Abs(at.Z) - SADDLE_HALF_DEPTH * 0.6f) / 0.14f, 0f, 1f);
+            float past = MathHelper.Clamp((MathF.Abs(at.X) - ARM_X) / 0.14f, 0f, 1f);
+
+            return MathHelper.Clamp(shade + 0.6f * (1f - beside) * (1f - past), 0f, 1f);
+        }
 
         //Front to back: the lens seat, the bore wall and the lip, the collar's step and the rib, the body, a second rib, then
         //the taper to the rear face. The seat sits just behind the lens's back
@@ -119,9 +200,9 @@ namespace Prazsky.Core.Render
 
         /// <summary>
         /// The corners of a turned part's profile for the metal's wear on High and Ultra (#1199, <see cref="MetalWear"/>),
-        /// about its frame's Y: the housing's lens seat, lip, collar and ribs, and the pedestal's cup, neck and flange, with
-        /// the line where the flange stands on the glass (the foot's origin is on the glass) as one more join. None for the
-        /// yoke, which is boxes and a pin, or the lens, which is glass.
+        /// about its frame's Y: the housing's lens seat, lip, collar and ribs, and the pedestal's hub, with the line where it
+        /// stands on the recess's floor as one more join. None for the yoke, which is boxes and a pin, the lens, which is glass,
+        /// or the seat, which is the ring's gold.
         /// </summary>
         public static IReadOnlyList<WearCorner> WearCorners(Part part)
         {
@@ -131,7 +212,7 @@ namespace Prazsky.Core.Render
             {
                 case Part.Pedestal:
                     MetalWear.AddLatheCorners(corners, PEDESTAL_PROFILE);
-                    corners.Add(new WearCorner(0f, FOOT_RADIUS, edge: false));
+                    corners.Add(new WearCorner(RECESS_FLOOR, HUB_RADIUS, edge: false));
                     break;
 
                 case Part.Housing:
@@ -146,9 +227,35 @@ namespace Prazsky.Core.Render
         {
             switch (part)
             {
+                case Part.Seat:
+                {
+                    MeshBuilder builder = new();
+                    builder.AddLathe(SEAT_PROFILE, SEAT_SEGMENTS, Matrix.Identity, Vector2.Zero);
+
+                    List<VertexPositionNormalTexture> seat = builder.Geometry.Vertices;
+                    for (int i = 0; i < seat.Count; i++)
+                        seat[i] = new VertexPositionNormalTexture(seat[i].Position, seat[i].Normal, new Vector2(SeatShade(seat[i].Position), 0f));
+
+                    (VertexBuffer, IndexBuffer, PrimitiveCount) = builder.Build(device);
+                    BoundingSphere = new BoundingSphere(Vector3.Zero, FOOT_RADIUS + 0.1f);
+                    return;
+                }
+
                 case Part.Pedestal:
-                    Adopt(new LatheMesh(device, PEDESTAL_PROFILE, SEGMENTS));
-                    break;
+                {
+                    MeshBuilder builder = new();
+                    builder.AddLathe(PEDESTAL_PROFILE, SEGMENTS, Matrix.Identity, Vector2.Zero);
+
+                    for (int i = 0; i < SCREWS; i++)
+                    {
+                        (float sin, float cos) = MathF.SinCos(MathHelper.TwoPi * (i + 0.5f) / SCREWS);
+                        builder.AddLathe(SCREW_PROFILE, 10, Matrix.CreateTranslation(cos * SCREW_CIRCLE, PLATE_TOP, sin * SCREW_CIRCLE), Vector2.Zero);
+                    }
+
+                    (VertexBuffer, IndexBuffer, PrimitiveCount) = builder.Build(device);
+                    BoundingSphere = new BoundingSphere(Vector3.Zero, FOOT_RADIUS);
+                    return;
+                }
 
                 case Part.Housing:
                     Adopt(new LatheMesh(device, HOUSING_PROFILE, SEGMENTS));
@@ -171,18 +278,18 @@ namespace Prazsky.Core.Render
                 {
                     MeshBuilder builder = new();
 
-                    //Two arms from the pedestal's cup up to the pin, and the pin through the housing across them
+                    //Two arms from the saddle up to the pin, and the pin through the housing across them
                     float armTop = PIVOT_Y + PIN_RADIUS * 1.6f;
-                    float armBottom = PEDESTAL_TOP - 0.12f;
+                    float armBottom = PEDESTAL_TOP - 2f * SADDLE_HALF_HEIGHT;
 
                     for (int side = -1; side <= 1; side += 2)
                         builder.AddBox(new Vector3(side * ARM_X, (armTop + armBottom) * 0.5f, 0f),
                             new Vector3(ARM_HALF_WIDTH, 0f, 0f), new Vector3(0f, (armTop - armBottom) * 0.5f, 0f),
-                            new Vector3(0f, 0f, 0.13f));
+                            new Vector3(0f, 0f, SADDLE_HALF_DEPTH));
 
-                    //A saddle across the pedestal's top that the arms spring from, so they read as one casting
-                    builder.AddBox(new Vector3(0f, armBottom + 0.05f, 0f), new Vector3(ARM_X + ARM_HALF_WIDTH, 0f, 0f),
-                        new Vector3(0f, 0.05f, 0f), new Vector3(0f, 0f, 0.13f));
+                    //A saddle across the hub, just over the seat's lip, that the arms spring from, so they read as one casting
+                    builder.AddBox(new Vector3(0f, armBottom + SADDLE_HALF_HEIGHT, 0f), new Vector3(ARM_X + ARM_HALF_WIDTH, 0f, 0f),
+                        new Vector3(0f, SADDLE_HALF_HEIGHT, 0f), new Vector3(0f, 0f, SADDLE_HALF_DEPTH));
 
                     builder.AddTubeX(new Vector3(0f, PIVOT_Y, 0f), PIN_HALF_LENGTH, PIN_RADIUS, 16);
 
