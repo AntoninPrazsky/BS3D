@@ -1429,15 +1429,26 @@ namespace Prazsky.Core.Render
         {
             _funnelRimsRenderer.PotatoBandUnderPit = underPit;
 
+            _rimsInstance[0] = new ModelInstance(_drainWorld, new Vector4(0f, 0f, 0f, 1f));
+            DrawGold(_funnelRimsRenderer, _rimsInstance, 1, camera, scene);
+        }
+
+        /// <summary>
+        /// Draws <paramref name="renderer"/> in the ring's own metal as <paramref name="scene"/> has it: the bands above, and
+        /// what a caller has fixed to them in the same gold (the laser emitters' seats, #1296). The renderer is the caller's,
+        /// made with <see cref="FUNNEL_RIM_COLOR"/> and one of the two gold programs
+        /// (<see cref="InstancedModelRenderer.InlaidGold"/>, <see cref="InstancedModelRenderer.InlaidGoldSeat"/>).
+        /// </summary>
+        public void DrawGold(InstancedModelRenderer renderer, ModelInstance[] instances, int count, ICamera camera, SceneKind scene)
+        {
             //The ring's metal, per scene (#404). Mutated rather than rebuilt: BasicEffectParams is a
             //class, so a fresh one per frame would be a per-frame managed allocation (BestPractices.md
-            //§3), and this object is this renderer's alone.
+            //§3), and this object is the gold's alone.
             DrainLook drain = DrainLookFor(scene);
             _funnelRimEffectParams.SpecularColor = drain.RimSpecular;
-            _funnelRimsRenderer.SpecularAmbientStrength = drain.Polish;
+            renderer.SpecularAmbientStrength = drain.Polish;
 
-            _rimsInstance[0] = new ModelInstance(_drainWorld, new Vector4(0f, 0f, 0f, 1f));
-            _funnelRimsRenderer.Draw(camera, _rimsInstance, 1, _funnelRimEffectParams,
+            renderer.Draw(camera, instances, count, _funnelRimEffectParams,
                 drain.Rim == FUNNEL_RIM_COLOR ? null : TintFor(drain.Rim, FUNNEL_RIM_COLOR));
         }
 

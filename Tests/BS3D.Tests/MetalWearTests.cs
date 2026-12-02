@@ -174,8 +174,8 @@ namespace BS3D.Tests
             Assert.Contains(wheel, c => c.Edge && MathF.Abs(c.Radial - plateRadius) < 1e-4f && MathF.Abs(c.Axial - plateOuterX) < 1e-4f);
             Assert.Equal(5, wheel.Count(c => !c.Edge && MathF.Abs(c.Axial - plateOuterX) < 1e-4f));
 
-            //The pedestal's flange where it stands on the glass (the foot's origin is on it)
-            Assert.Contains(pedestal, c => !c.Edge && c.Axial == 0f && c.Radial == LaserEmitterMesh.FOOT_RADIUS);
+            //The pedestal's hub where it stands in its gold seat: in the recess, inside the cup and over the glass
+            Assert.Contains(pedestal, c => !c.Edge && c.Axial is > 0f and < LaserEmitterMesh.PEDESTAL_TOP && c.Radial < LaserEmitterMesh.CUP_RADIUS);
         }
 
         [Fact]

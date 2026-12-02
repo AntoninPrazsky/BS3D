@@ -15,56 +15,66 @@ namespace BS3D.Tools.LevelGen
         //stretches. Measured on the Onion itself, an emptied body does not stretch: anything two balls thick is a rigid
         //truss and the balls collide, so a skin keeps its shape with or without what was inside it (the bodies and the
         //pictures are in Research/Level-Length/glass-core). What moves in this lattice is a chain one ball thick. So
-        //the body here is a stack of rigid PLATES with a tube of GLASS between each two, and each plate is also tied
-        //to the one above by four CHAINS that are longer than the gap, arcs that bulge out past the rims: while the
-        //glass stands the chains hang slack, and the glass taken, the plate under it drops until they are taut. A shot
-        //into glass lets out one layer and the body grows longer by one notch; with all three out it hangs some three
-        //balls longer, level and straight.
+        //the body here is a stack of rigid PLATES with a ring of GLASS between each two, and each plate is also tied
+        //to the one above by four CHAINS that are a little longer than the gap: while the glass stands the chains
+        //hang slack, and the glass taken, the plate under it drops until they are taut. A shot into glass lets out one
+        //layer and the body grows longer by one notch.
         //
-        //IT CANNOT FALL TO ONE SHOT INTO GLASS: every plate hangs on its chains, the top one is against the glass plate
-        //of the ceiling with every ball of its top course, and a plate is a white hub and four petals, so a shot whose
-        //colour joins the glass to a hub takes the hub and leaves the ring of petals, which is what the chains hold.
+        //IT STARTS WHERE A LEVEL STARTS, AND THE DROP IS THE PLAYER'S TO RECKON WITH (the owner, on the first form,
+        //2026-12-02). That one hung sixteen levels over the floor so that no drop could reach the line, and its glass
+        //was a tube inside the plates: "I do not understand why it starts so terribly high ... probably to protect the
+        //player from the swing, but that is for the player to think about", he "had to aim terribly high nearly all the
+        //time" and "could not hit into the gaps between the plates at all". So the field is an ordinary level's, the
+        //plates grow smaller towards the foot, and the glass is a ring FLUSH WITH THE LOWER PLATE'S RIM, a band a shot
+        //from the stand meets.
         //
-        //⚠ A CHAIN ONE BALL THICK IS RUBBER UNDER A HEAVY LOAD. Four plates of one size (426 balls) hung so far on their
-        //chains that one shot into glass lowered the foot by 9 units, and the cluster went under the line in one deal
-        //of eight; with every glass out the body stood on the line at rest. The sockets are springs
-        //(BallsConstraintsBuilder.SPRING_SETTINGS) and a link stretches with what hangs under it. So the plates grow
-        //SMALLER towards the foot: what a chain carries is light, and the line is never nearer than 4.2.
+        //IT CANNOT FALL TO ONE SHOT INTO GLASS. The top plate is against the ceiling's glass with its whole top course.
+        //The glass touches the petals of the plate over it and under it and the two chains that pass it, so a shot's
+        //colour may take some of those with it: red or yellow takes two opposite petals of each plate and the chains
+        //on them, and the chains' own colour takes two chains. The chains are of two colours for that, the pair along
+        //x and the pair along z, so whatever one shot takes, the plate under the glass still hangs on two.
+        //
+        //⚠ A CHAIN ONE BALL THICK IS RUBBER UNDER A HEAVY LOAD: the sockets are springs
+        //(BallsConstraintsBuilder.SPRING_SETTINGS) and a link stretches with what hangs under it. Four plates of one
+        //size let one shot into glass lower the foot by 9 units. So the plates grow SMALLER towards the foot, and what
+        //a chain carries is light.
         //
         //WHY THE PLATES STAY LEVEL AND DROP ONLY A LITTLE: a landed ball is tied to its lattice neighbours at the
         //lattice's own offsets, wherever those bodies are by then (BallsConstraintsBuilder.ConnectBalls takes the
         //cells' ideal places). A part that has turned or gone far is strained by every ball that lands on it; a level
-        //plate a ball or two lower than drawn is not.
+        //plate a ball lower than drawn is not.
         //
-        //MEASURED (LevelGen --playfile=, 8 deals): 308 balls, 28 groups and 48 glass balls; cleared in 16 shots (12 to
-        //24, a lottery: which deal brings a colour for the hubs early decides it); no round with nowhere to go; the
-        //furthest one shot's aftermath swung the rest down is 8.2. At 28 shots and the glass every 6 (Anchor's budget,
-        //the entry it is played under) it hung 0 times in 5, the line never nearer than 5.4. It is short on purpose:
-        //a toy to put the mechanism in the owner's hands, not a level.
+        //MEASURED (LevelGen --playfile=, 8 deals): 400 balls, 28 groups and 80 glass balls; cleared in 17 shots (14 to
+        //21) in every deal; no round with nowhere to go; the furthest one shot's aftermath swung the rest down is 6.1,
+        //and once the lowest ball went 0.2 under the line and came back. At 28 shots and the glass every 6 (Anchor's
+        //budget, the entry it is played under) one deal of five was lost to the line, after ten shots. That is the
+        //drop the player is to reckon with, left in on purpose. It is short on purpose too: a toy to put the mechanism
+        //in the owner's hands, not a level.
 
         private const byte CONCERTINA_GRID = 17;
         private const byte CONCERTINA_DEPTH = 14;
 
-        //Sixteen levels under the layout, an even number so the layout's parity is the field's: the body grows longer
-        //when its layers are out and swings further down on the way, and the shots still need room under it
-        private const byte CONCERTINA_FIELD = 30;
+        //An even number more than the depth, so the layout's parity is the field's. No more than a level of the
+        //chapter has under it: room bought here for the drop is a hole in front of the gun
+        private const byte CONCERTINA_FIELD = 20;
 
         private const int PLATE_COURSES = 2;          //two, or a plate is a cloth: one course of balls folds
         private const int CORE_COURSES = 2;           //of glass between two plates
-        private const float CONCERTINA_HUB = 1.6f;    //a plate's hub, and the glass between two hubs
+        private const float CONCERTINA_HUB = 1.6f;    //a plate's hub
 
-        //The glass is a tube, not a rod: a ball of glass with no empty cell beside it cannot be shot at (the Mirage's
-        //law, FindStrandedSpecials), and a rod this thick walls its own middle in
-        private const float CONCERTINA_BORE = 0.9f;
+        //A plate's radius, from the glass down: a cell smaller every time, so no chain carries much and every ring of
+        //glass shows under the plate over it; the foot is a knob
+        private static readonly float[] CONCERTINA_PLATES = { 4.6f, 3.6f, 2.6f, 1.6f };
 
-        //A plate's radius, from the glass down: smaller every time, so no chain carries much, and a knob at the foot
-        private static readonly float[] CONCERTINA_PLATES = { 3.6f, 3.1f, 2.6f, 2.0f };
+        //How thick a ring of glass is. One ball: every ball of glass has an empty cell beside it to shoot into (the
+        //Mirage's law, FindStrandedSpecials), which a rod or a thicker ring walls in
+        private const float CONCERTINA_GLASS = 1f;
 
-        //How far past the rims a chain's arc bulges, which is its slack: a level link is a whole ball long and hangs
-        //straight once the glass is gone. One cell is a drop of nearly two balls a gap; two put the cluster on the line
-        private const int CONCERTINA_SLACK = 1;
+        //How far past the upper plate's rim a chain's arc bulges, which adds to its slack: a level link is a whole
+        //ball long and hangs straight once the glass is gone. None: the step between two plates is slack enough
+        private const int CONCERTINA_SLACK = 0;
 
-        private const byte CON_AIR = 0, CON_HUB = 1, CON_PETAL = 2, CON_GLASS = 3, CON_CHAIN = 4;
+        private const byte CON_AIR = 0, CON_HUB = 1, CON_PETAL = 2, CON_GLASS = 3, CON_CHAIN_X = 4, CON_CHAIN_Z = 5;
 
         private static readonly Lazy<byte[,,]> CONCERTINA = new(BuildConcertina);
 
@@ -105,11 +115,18 @@ namespace BS3D.Tools.LevelGen
                         Centred(x, z, CONCERTINA_DEPTH - 1 - k, CONCERTINA_GRID, out float dx, out float dz);
                         float r = MathF.Sqrt(dx * dx + dz * dz);
 
-                        //The foot is all hub: petals round a plate that small would be a ball or two each
-                        bool knob = tier == CONCERTINA_PLATES.Length - 1;
-
-                        if (plate) parts[x, z, k] = r > CONCERTINA_PLATES[tier] ? CON_AIR : knob || r <= CONCERTINA_HUB ? CON_HUB : CON_PETAL;
-                        else if (r <= CONCERTINA_HUB && r >= CONCERTINA_BORE) parts[x, z, k] = CON_GLASS;
+                        if (plate)
+                        {
+                            //The foot is all hub: petals round a plate that small would be a ball or two each
+                            bool knob = tier == CONCERTINA_PLATES.Length - 1;
+                            parts[x, z, k] = r > CONCERTINA_PLATES[tier] ? CON_AIR : knob || r <= CONCERTINA_HUB ? CON_HUB : CON_PETAL;
+                        }
+                        else
+                        {
+                            //The ring of glass, flush with the rim of the plate under it
+                            float rim = CONCERTINA_PLATES[tier + 1];
+                            if (r <= rim && r > rim - CONCERTINA_GLASS) parts[x, z, k] = CON_GLASS;
+                        }
                     }
             }
 
@@ -121,16 +138,12 @@ namespace BS3D.Tools.LevelGen
             {
                 int above = tier * period + PLATE_COURSES - 1;      //the upper plate's last course
                 int below = (tier + 1) * period;                    //the lower plate's first
-
-                //Every other gap's chain stands two rows off the axis, so the four turn round like a pinwheel: on
-                //the axis too, the chains over a plate and under it would lie side by side on its two courses, and
-                //the lattice would tie them into one rib from glass to foot
-                int row = CONCERTINA_GRID / 2 - (tier % 2 == 0 ? 0 : 2);
+                int row = CONCERTINA_GRID / 2;
 
                 int upper = Rim(parts, above, row);
                 int lower = Rim(parts, below, row);
 
-                //Out past both rims, down beside them, and back in: an arc that bulges, slack while the glass stands
+                //Out past both rims, down beside them, and back in to the lower plate's rim
                 int column = Math.Min(upper, lower) - CONCERTINA_SLACK;
 
                 for (int x = upper - 1; x >= column; x--) Chains(parts, x, row, above);
@@ -155,15 +168,15 @@ namespace BS3D.Tools.LevelGen
             return last;
         }
 
-        /// <summary>One cell of a chain and its three quarter turns about the axis.</summary>
+        /// <summary>One cell of a chain and its three quarter turns about the axis: the pair along x, the pair along z.</summary>
         private static void Chains(byte[,,] parts, int x, int z, int k)
         {
             int mx = Across(x, k), mz = Across(z, k);
 
-            parts[x, z, k] = CON_CHAIN;
-            parts[mz, x, k] = CON_CHAIN;
-            parts[mx, mz, k] = CON_CHAIN;
-            parts[z, mx, k] = CON_CHAIN;
+            parts[x, z, k] = CON_CHAIN_X;
+            parts[mx, mz, k] = CON_CHAIN_X;
+            parts[mz, x, k] = CON_CHAIN_Z;
+            parts[z, mx, k] = CON_CHAIN_Z;
         }
 
         /// <summary>
@@ -173,14 +186,16 @@ namespace BS3D.Tools.LevelGen
         private static int Across(int cell, int k) =>
             ((CONCERTINA_DEPTH - 1 - k) % 2 == 0 ? CONCERTINA_GRID : CONCERTINA_GRID - 1) - cell;
 
-        //Petals in red and yellow by turns round a white hub; the chains cyan, which no plate wears
+        //Petals in red and yellow by turns round a white hub; the chains cyan along x and magenta along z, which no
+        //plate wears
         private static BallType ConcertinaColour(int x, int z, int i)
         {
             switch (ConcertinaPart(x, z, i))
             {
                 case CON_HUB: return BallType.Type4;
                 case CON_GLASS: return BallType.Type4;      //glass: unread
-                case CON_CHAIN: return BallType.Type5;
+                case CON_CHAIN_X: return BallType.Type5;
+                case CON_CHAIN_Z: return BallType.Type6;
             }
 
             Centred(x, z, i, CONCERTINA_GRID, out float dx, out float dz);

@@ -9,9 +9,9 @@ namespace Prazsky.BS3D.GameObjects
     /// floor net's four projection cones start at their lenses, so the picture and the light cannot disagree about where
     /// an emitter is or which way it points.
     /// <para>
-    /// <b>Mounted inside the funnel, on its glass, just under the rim.</b> One at each corner's bearing (the line from
-    /// the drain's centre through that corner of the net), its foot <see cref="FOOT_SLANT"/> down the glass from the
-    /// mouth and its pedestal standing straight out of the wall (<see cref="WallNormal"/>), so the housing and the lens
+    /// <b>Mounted inside the funnel, on the gold ring's inner run, just under the rim.</b> One at each corner's bearing
+    /// (the line from the drain's centre through that corner of the net), its foot <see cref="FOOT_SLANT"/> down the wall
+    /// from the mouth and its pedestal standing straight out of it (<see cref="WallNormal"/>), so the housing and the lens
     /// peek a little over the rim. Inside the mouth and under the stone's plane nothing of the gun's ever comes: the
     /// walk's near end keeps the trunnions <c>GameCameraFit.CANNON_DRAIN_CLEARANCE</c> outside the mouth, so the wheels
     /// traversed to their full reach (<c>CannonRig.StandReach</c>) overhang the glass only above the rim, and the barrel
@@ -31,14 +31,14 @@ namespace Prazsky.BS3D.GameObjects
         public const int COUNT = 4;
 
         /// <summary>
-        /// How far down the glass from the mouth (along the wall, not straight down) the pedestal's foot is set: the
-        /// flange's upper edge just under the rim, over the gold band's collar, so the emitter reads as fixed to the
-        /// drain's lip and its head peeks over it.
+        /// How far down the wall from the mouth (along it, not straight down) the foot is set: the seat's upper edge just
+        /// under the rim, and all of the seat on the gold ring's collar (<see cref="FunnelRimsMesh.COLLAR_DROP"/>, #1296), so
+        /// the emitter is fixed to the drain's ring and its head peeks over it.
         /// </summary>
-        public const float FOOT_SLANT = 0.6f;
+        public const float FOOT_SLANT = 0.7f;
 
-        //The drawn glass the emitters stand on: a straight cone from the mouth down to the drawn hole (ArenaIsland's own
-        //figures, the very ones FunnelMesh is built from)
+        //The drawn glass under the gold the emitters are fixed to: a straight cone from the mouth down to the drawn hole
+        //(ArenaIsland's own figures, the very ones FunnelMesh is built from)
         private const float RIM_Y = ArenaIsland.TOP_Y - ArenaIsland.DISH_DEPTH;
         private const float WALL_RUN = ArenaIsland.FUNNEL_TOP_RADIUS - ArenaIsland.FUNNEL_DRAWN_HOLE_RADIUS;
         private const float WALL_DROP = RIM_Y - ArenaIsland.FUNNEL_BOTTOM_Y;
@@ -100,7 +100,7 @@ namespace Prazsky.BS3D.GameObjects
         public static Vector3 Normal(int index, float cornerX, float cornerZ) =>
             OnBearing(Outward(index, cornerX, cornerZ), WallNormal);
 
-        /// <summary>Where the pedestal's foot sits: on the glass, <see cref="FOOT_SLANT"/> down it from the mouth.</summary>
+        /// <summary>Where the foot is: on the glass under the gold, <see cref="FOOT_SLANT"/> down it from the mouth.</summary>
         public static Vector3 Foot(int index, float cornerX, float cornerZ)
         {
             Vector3 outward = Outward(index, cornerX, cornerZ);
