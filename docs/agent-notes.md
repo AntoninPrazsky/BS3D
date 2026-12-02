@@ -28,6 +28,18 @@ Majitel (pravidlo): skleněné kuličky zařazovat do levelů od místa, kde je 
 
 Otevřené: v Polární záři sklo nemají Teapot, Key a Anchor. Další je volný prototyp skleněného jádra (#1290), pak Teapot.
 
+## 2026-12-02 — #1287 prsten kolem trychtýře jako zlato — desktop RDT-PC, Claude Code
+
+Majitel: není poznat, jestli je prsten kov, plast, nebo nátěr na betonu.
+
+Hotovo na všech úrovních kromě Potato: vlastní program `InstancedInlaidGold` (kartáčované zlato z článků, pruhy světla, spára, ohmataný okraj). Tvar ani kolize se nezměnily. Cena +0,13 ms z běžného pohledu, +0,52 ms s prstenem přes celý obraz.
+
+⚠ `logfps` ve Hře při 3840x1500 na zátěž karty nereagoval (Low vyšlo pomaleji než Ultra, prsten za půl milisekundy nebyl vidět). Cenu shaderu měř v Testbedu a nejdřív ověř, že se číslo při `ssaa=4` pohne. Stejně byla změřena i cena #1288, proto jsem ji z dokumentu vyškrtl.
+
+⚠ Na poušti, pláži a savaně splývalo leštěné zlato s pískem (7 ΔE), mají starší a tmavší. Tabulka odstupů: `docs/scenes/drain.md`.
+
+Otevřené: verdikt okem; přeměřit kola z #1288, až bude karta volná.
+
 ## 2026-12-02 — #1278 Bell: smyčky s horní příčkou, šest místo osmi — desktop RDT-PC, Claude Code
 
 Majitel (prototyp s osmi smyčkami): baví, ale smyček je moc a level trvá dlouho; buď je předělat, aby šla každá sundat i jednou střelou („spojené vrchní patro“), nebo jich dát míň. Dohrál za asi 40 a 37 střel z 54, jednou mu kuličky došly.
@@ -42,7 +54,7 @@ Otevřené: majitel si upravený prototyp zahraje (stejný spouštěč `bell.cmd
 
 Majitel: ve světlých scénách je mezerami mezi válečky kol vidět na světlé disky, jako by světlo dopadalo až dovnitř.
 
-Hotovo na všech úrovních kvality kromě Potato: vnitřek kola (plechy, náboj) nese v modelu jedno číslo zakrytí, válečky dostávají směr, kde mají okolí (`InstancedModelRenderer.Enclosed`, `EnclosedVS`). Čísla jsou z výpočtu paprsků a `WheelEnclosureTests` ho opakuje. Cena neměřitelná (7,46 ms před i po).
+Hotovo na všech úrovních kvality kromě Potato: vnitřek kola (plechy, náboj) nese v modelu jedno číslo zakrytí, válečky dostávají směr, kde mají okolí (`InstancedModelRenderer.Enclosed`, `EnclosedVS`). Čísla jsou z výpočtu paprsků a `WheelEnclosureTests` ho opakuje. Cena: údaj „7,46 ms před i po“ neplatí, viz zápis #1287.
 
 ⚠ Zastínění dílu, který se v sedle otáčí, nejde zapéct do jeho vrcholů: co ho kryje, se neotáčí s ním.
 

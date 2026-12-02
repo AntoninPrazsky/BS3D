@@ -56,8 +56,14 @@ namespace Prazsky.Core.Render
     /// and which kind of seam its run makes (<see cref="SEAM_NONE"/>, <see cref="SEAM_SOLID"/>,
     /// <see cref="SEAM_PIT"/>), and <c>PotatoModel.fx</c>'s <c>PotatoBand</c> fades the band out over one pixel just
     /// above the surface - at <see cref="SEAM_HEIGHT"/>, over the dips of the stone's facets - instead of letting the
-    /// depth test cut it. The desktop reads neither (its vertex input has no texture coordinate), and the mesh is what
-    /// it was.
+    /// depth test cut it.
+    /// </para>
+    /// <para>
+    /// ⚠ <b>The desktop's gold reads the same two values for where it is on the band</b> (#1287,
+    /// <c>InstancedModel/InlaidGold.fxh</c>): the seam falls from <see cref="SEAM_PIT"/> at the mouth to
+    /// <see cref="SEAM_SOLID"/> at the crown, which is the lip the balls rub bright, and the height comes down from
+    /// <see cref="SURFACE_LIFT"/> to the stone, which places the bevel's line and the dirt in the joint. Change a seam's
+    /// value, a ring or the lift, and that program's edge figures have to follow.
     /// </para>
     /// </summary>
     public class FunnelRimsMesh : IProceduralMesh, IDisposable

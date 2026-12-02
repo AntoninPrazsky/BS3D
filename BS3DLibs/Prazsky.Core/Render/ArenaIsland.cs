@@ -266,17 +266,17 @@ namespace Prazsky.Core.Render
 
         //A polished-gold band runs around both circles of the funnel (the wide top rim and the small bottom
         //hole), which is what makes the glass drain read at a glance — it rings exactly the junction where
-        //the stone meets the glass. Drawn with the metal path (Metalness = 1): the gold diffuse keeps it
-        //visible under any dome, the gold specular is its reflectance so it mirrors the sky in gold rather
-        //than in the 4 % dielectric white every other surface reflects it with, and a tight specular power
-        //keeps the highlight sharp.
+        //the stone meets the glass. Brushed gold let into the stone since #1287 (InstancedModelRenderer.InlaidGold,
+        //InstancedModel/InlaidGold.fxh): FUNNEL_RIM_SPECULAR is the alloy, and the metal has no diffuse body.
+        //FUNNEL_RIM_COLOR is that body on the Potato path alone, whose program draws the band as the plain
+        //metallic material did (Metalness = 1).
         //
         //It lies FLAT on the surface it rings rather than standing proud of it — the top band on the stone
         //dish, the bottom one on the glass cone — see FunnelRimsMesh on why a raised bead was the wrong
         //shape at the one junction every released ball rolls across (#94). The top band also WRAPS the lip,
         //turning the crease and running a little way down the glass, so no stone can show between the gold
         //and the glass — see FunnelRimsMesh on why burying that edge instead drew the strip it was hiding (#237).
-        public static readonly Vector3 FUNNEL_RIM_COLOR = new(0.62f, 0.44f, 0.13f);   //warm gold diffuse (sRGB)
+        public static readonly Vector3 FUNNEL_RIM_COLOR = new(0.62f, 0.44f, 0.13f);   //warm gold diffuse (sRGB), Potato only
         public static readonly Vector3 FUNNEL_RIM_SPECULAR = new(1f, 0.83f, 0.48f);   //gold reflectance (sRGB)
         public const float FUNNEL_RIM_SPECULAR_POWER = 80f;                           //polished: a tight highlight
 
@@ -515,6 +515,12 @@ namespace Prazsky.Core.Render
         /// What the drain's ring is in one scene (#404): the band's albedo, the reflectance it mirrors the sky
         /// in, and how hard it mirrors it (<c>SpecularAmbientStrength</c>) — which is the dial that turned out
         /// to matter. The <b>glass</b> is deliberately not in here; see <see cref="DrainLookFor"/>.
+        /// <para>
+        /// <b>The desktop's ring is brushed gold since #1287 and reads the polish as the metal's age</b>: below 1 it is an
+        /// older, darker gold, which the same three scenes need for the same reason (docs/scenes/drain.md has what it
+        /// measures). It does not read the albedo. The figures under <see cref="BLEACHED_SKY_POLISH"/> and
+        /// <see cref="DrainLookFor"/> are the plain metallic material's, which the Potato path's band still is.
+        /// </para>
         /// </summary>
         private readonly record struct DrainLook(Vector3 Rim, Vector3 RimSpecular, float Polish);
 
@@ -967,7 +973,7 @@ namespace Prazsky.Core.Render
 
             //Both gold bands in one mesh (built in the funnel's own local space), so one renderer draws them
             //and they share the one world matrix. Opaque, so they go down with the opaque scene before the
-            //glass the funnel composites over them; metallic (see FUNNEL_RIM_* / Metalness), with the gold
+            //glass the funnel composites over them; brushed gold (see FUNNEL_RIM_* / InlaidGold), with the gold
             //specular riding in as a per-draw effect-params override rather than the scene's white. The dish
             //grade goes in because the top band lies on the stone, which is the one surface here the mesh
             //cannot work out from the funnel's own figures.
@@ -982,6 +988,7 @@ namespace Prazsky.Core.Render
             {
                 Metalness = 1f,
                 SpecularAmbientStrength = 1f,
+                InlaidGold = true,
                 PotatoBand = true
             };
 

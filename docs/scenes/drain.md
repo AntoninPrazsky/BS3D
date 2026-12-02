@@ -18,13 +18,30 @@ The centre of the island is a **glass funnel** shot balls fall into: they run do
 
 ## The gold rims
 
-`FunnelRimsMesh`: a polished-gold band round both circles in one mesh (shared drain matrix, one renderer); it is what makes the drain read at a glance.
+`FunnelRimsMesh`: a gold band round both circles in one mesh (shared drain matrix, one renderer); it is what makes the drain read at a glance.
 
 - **Bands lie flat on the surface that meets them**: the top one on the dish at `DISH_GRADE`, the bottom one on the cone at its own grade. (Tori stood half a unit proud at the junction every released ball crosses.) Visual only.
 - **A shallow crown with buried edges**: edges sink `EDGE_SINK`, mid-width rises `SURFACE_LIFT`. The lift stops coplanar z-fighting; a fully floating band showed a strip of surface under its inner edge.
 - ⚠ **At the mouth, burying the edge draws the stone strip it was buying off (#237)**: the surface sits in front of the gold, moving its visible boundary in by `halfWidth * EDGE_SINK / (EDGE_SINK + SURFACE_LIFT)` (about 0.22 units of bare stone). The stone has to be covered, so the top band **wraps the lip**: it turns the crease and runs `COLLAR_DROP` down the glass, sunk into the glass. The mouth ring stands `LIP_LIFT` off the stone (the crease is coplanar with both).
 - ⚠ **The collar's end sinks `COLLAR_SINK`**: at `EDGE_SINK` it crossed the dark pit sheath at a slope of ~0.15 and depth precision drew teeth along the inner edge in every solid-terrain scene. Moving the pit away was rejected (the collar then showed through the glass as a pale band).
-- **Opaque, drawn before the glass, `CullNone` is load-bearing** (a zero-thickness annulus has one face); `ArenaIsland.DrawGlass` puts both draws in one `CullNone` sandwich. ⚠ **The Game draws the bands earlier, with the island** (`ArenaIsland.DrawRims`, from `BeginSceneDraw` right after the pit; `DrawSettingGlass` then passes `drawRims: false`): the savanna's fires and the fireworks are drawn straight after the setting, translucent and writing no depth, so bands drawn with the glass were tested against a buffer with no flame in it and painted the ring over a flame standing nearer the lens (the front end's wide leg looks across the fires' ring at the funnel). The funnel's glass stays after, and the ceiling glass's copy of the frame is taken after the bands, so it holds them. The Potato path keeps the bands in `DrawGlass` (it draws no fires, and its collar needs the glass first); the Testbed does too (it draws its fires after the glass). **Metallic**: `InstancedModel.fx`'s `Metalness` uniform (set every `Draw`, 0 elsewhere) makes the reflection F0 the specular colour, so gold reflects the sky in gold; `FUNNEL_RIM_SPECULAR` goes in as a per-draw override, `FUNNEL_RIM_COLOR` keeps it visible under a dark dome.
+- **Opaque, drawn before the glass, `CullNone` is load-bearing** (a zero-thickness annulus has one face); `ArenaIsland.DrawGlass` puts both draws in one `CullNone` sandwich. ⚠ **The Game draws the bands earlier, with the island** (`ArenaIsland.DrawRims`, from `BeginSceneDraw` right after the pit; `DrawSettingGlass` then passes `drawRims: false`): the savanna's fires and the fireworks are drawn straight after the setting, translucent and writing no depth, so bands drawn with the glass were tested against a buffer with no flame in it and painted the ring over a flame standing nearer the lens (the front end's wide leg looks across the fires' ring at the funnel). The funnel's glass stays after, and the ceiling glass's copy of the frame is taken after the bands, so it holds them. The Potato path keeps the bands in `DrawGlass` (it draws no fires, and its collar needs the glass first); the Testbed does too (it draws its fires after the glass).
+
+### What tells the ring from yellow paint (#1287)
+
+The owner could not tell whether the ring was metal, plastic or paint on concrete. The band is flat on purpose, so the shading has to say all of it, and the plain metallic material said paint: a yellow body under a mirror of the dome's two-colour ramp is one even tone from end to end. `InstancedInlaidGold` (`InstancedModel/InlaidGold.fxh`, `InstancedModelRenderer.InlaidGold`, every tier but Potato) draws what the references showed, the same four things from all three models, one of which put a painted and a gold band side by side:
+
+- **The light fans.** Metal turned on a lathe is brushed round its circle and spreads a light across the grooves, not along them: an anisotropic lobe (`GOLD_ACROSS`, `GOLD_ALONG`) for each of the rig's three lights, so there are bright streaks running outwards and dark gold between them, and they glide round the ring as the gun goes round. The surroundings are mirrored the same way, five samples fanned across the grooves.
+- **It is dark as well as bright.** No diffuse body; what the grooves scatter every way (`GOLD_SCATTER_LIGHT`, `GOLD_SCATTER_SKY`) keeps the gold in a dark scene. ⚠ Turned up, the ring is one even yellow again; at nothing, the neon city's was black.
+- **It is made of pieces.** Sixteen segments round the mouth, each lying a hair differently, so the light jumps at a joint; a ripple in the sheet breaks one streak into several.
+- **Its edges and its use.** A line of light on the bevel, dirt in the joint with the stone, the lip rubbed bright by the balls, patina, scratches. All of it is shading: the mesh, the collision and the place are what they were.
+
+⚠ **Gold has almost no blue to mirror a blue sky with**: the meadow's whole cyan made it olive and the neon city's warm key made it copper, so the mirrored surroundings keep 15 % of the dome's colour and the rig's lights half of theirs. The scene's own lamps (neon, fire) keep all of it.
+
+⚠ **The triangles are wound the other way round** (the band is drawn with culling off, `WindingCheck`'s named exception), so the side seen from above is the back face. A normal flipped the usual way pointed into the stone, and the Fresnel term answered with a white ring.
+
+It reads where a pixel is on the band from the mesh's texture coordinate, so it declares no uniform. To see it move, put the ring's row of every frame of a `turn=` capture under one another: the old ring is one flat colour, the new one slanted bands, and a flicker would be noise.
+
+**Its cost** (the Testbed, meadow, 3840x1500, `ssaa=2`, RX 6900 XT, physics stopped): +0.52 ms with the ring filling the frame (7.00 to 7.52) and about +0.13 ms from the measuring camera below. ⚠ The Game's own `logfps` at that size did not answer to the card's load (Low read slower than Ultra), so it is measured in the Testbed, and `ssaa=4` first to see the figure move.
 
 ## The laser emitters in the funnel (#874)
 
@@ -40,9 +57,26 @@ Four small emitters are mounted inside the funnel, on its glass just under the r
 - ⚠ **They have no collider.** A ball rolling over the rim at an emitter's bearing, or bouncing along the top of the wall there, passes through it. Deliberate: a body on the dish's 6-degree grade could hold a ball against it, and a ball at rest in the drain is sleep-culled where it sits.
 - Opaque metal draws with the gun (`DrawGun`, so the front end's frame over a kept session shows them too); the lens draws with the translucents, after the drain's glass and before the net.
 
-## Why the ring is tuned for three scenes (#404, second pass)
+## How far the ring stands off the stone (#404, #1287)
 
-The band must separate from the cap it rings.
+The band must separate from the cap it rings. Measured in the frame (CIEDE2000, the band at radius 14.4 against the stone at 15.6, every 2 degrees round the ring but where the gun stands; the Testbed at `campos=0,-1,24 camtarget=0,-9,0 fov=60 width=1216 height=832 nopost nooverc sceneseed=0`, its default dome, so the neon city's row is a daylight one), the brushed gold against the plain metallic ring before it:
+
+| Scene | Before | Now | | Scene | Before | Now | | Scene | Before | Now |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Meadow | 17.2 | 19.4 | | Big top | 15.3 | 13.2 | | Outback | 27.8 | 24.8 |
+| Desert | 13.2 | 14.5 | | City | 22.8 | 25.9 | | Tropical | 22.4 | 22.8 |
+| Mountains | 20.9 | 23.9 | | Sea | 25.6 | 22.5 | | Volcano | 30.4 | 23.6 |
+| Aurora | 35.2 | 35.1 | | Savanna | 11.1 | 10.7 | | Mars | 27.8 | 27.3 |
+| Neon city | 22.8 | 25.9 | | Forest | 16.7 | 17.2 | | Storm | 17.1 | 21.9 |
+| Cavern | 36.7 | 34.9 | | Space | 24.8 | 23.5 | | Polar | 26.2 | 29.7 |
+| Grid | 47.8 | 46.1 | | Dream | 32.0 | 33.0 | | Moon | 21.2 | 19.3 |
+
+- ⚠ **Polished as everywhere else, the desert's ring stood 7.2 off its sand**, pale gold on pale gold. The desert, the beach and the savanna (`BLEACHED_SKY_POLISH`) are therefore an older, darker gold (`GOLD_OLD`). It darkens what the metal mirrors and scatters, never the streaks: with those darkened too, the desert's ring was brown with a grain along it, varnished wood. Re-measure these three and the big top after any change to the ring's brightness.
+- The median is half the story: the ring's own lightness now runs over 19 to 53 L* round the circle where it ran over 2 to 33, so its brightest and darkest parts stand off a stone its average would sink into, and the dark line of the joint rings it everywhere.
+
+### The Potato path's band, tuned for three scenes
+
+What follows is the plain metallic material's, which the desktop drew until #1287 and `PotatoBand` still does.
 
 - ⚠ **The albedo analysis (CIEDE2000, hue) was convincing and wrong.** It condemned the warm rocks; **sampling real frames** (ring camera `campos=0,-1,24 camtarget=0,-9,0`, 1216x832, `nopost nooverc sceneseed=0`, ring against cap, two stations checked on a marked-up frame) says the failures are desert 5.7, tropical 7.9 and savanna 13.1 dE, while Mars 24.1 and outback 24.9 are fine (meadow 15.8).
 - ⚠ **The sampler lied first**: its top station sat on the stone above the band. It was caught because the patch came back byte-identical between two builds whose pictures visibly differ.
