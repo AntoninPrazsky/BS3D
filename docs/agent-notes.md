@@ -20,6 +20,16 @@ Pravidla:
 
 ---
 
+## 2026-12-02 — #1290 Concertina: začíná ve výšce levelu, sklo na okraji pater — desktop RDT-PC, Claude Code
+
+Majitel (první podoba): „nechápu, proč začíná tak příšerně vysoko“, před kanonem obrovská díra, mířil skoro kolmo a do mezipater se netrefil; „asi proto, že chceš hráče chránit před zhoupnutím, ale nad tím musí hráč uvažovat“. Level nezhodnotil, nebyl hratelný.
+
+Hotovo: pole 20 pater (nejnižší kulička v 6.), patra se dolů zmenšují, sklo je prstenec na okraji spodního patra, řetízky dvou barev. Sonda 17 střel (14–21); při 28 střelách jedno rozdání z pěti prohrálo na čáře.
+
+⚠ Bezpečí se nekupuje výškou: díra pod levelem je horší než riziko. Sklo musí být tam, kam se ze stanoviště dá střelit.
+
+Otevřené: majitel si upravený prototyp zahraje (stejný spouštěč `concertina.cmd`).
+
 ## 2026-12-02 — #1295 ohnutý okraj zlatého prstenu nad sklem — desktop RDT-PC, Claude Code (bs3d-08)
 
 Hotovo: límec prstenu leží po celé délce **nad** sklem trychtýře, pod sklo zapadne až jeho poslední kousek. Ohnutý okraj je teď stejné zlato ve všech scénách; dřív ho v průhledných zastíralo sklo a v těch s pevnou zemí ho schovala tmavá šachta. Kolize beze změny, shadery taky.
