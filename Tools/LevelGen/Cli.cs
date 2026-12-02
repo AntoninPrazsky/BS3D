@@ -331,7 +331,7 @@ namespace BS3D.Tools.LevelGen
 
                 //5. THE AURORA - "The Silhouettes" (#491, rebuilt in #736). Black figures again, but as SOLIDS
                 //since #736, each hung from the glass its own way (a screen, its own crown, a shoulder, a lid, a
-                //board, a stock), and the chapter the campaign's first glass is met in: the Umbrella's icicles,
+                //board, a stock), and the chapter the campaign's first glass is met in: the Umbrella's rain,
                 //the level after the Fish whose card is the Cut, so one new thing arrives a level. INSERTED rather
                 //than appended - the Mirage keeps the campaign's last word (#420's ruling) - and inserted HERE
                 //because it is the night between the Tower's dusk and the Reveal's cavern, and the breather after
@@ -560,7 +560,7 @@ namespace BS3D.Tools.LevelGen
             //around it. They pass the same per-level checks as everything above, but into Levels/Prototypes and
             //never into the set - played with the Game's `levelfile=`, hung with `--sagfile=`, walked with
             //`--arrivalfile=` - so nothing the campaign counts (unlocks, blocks, ScoreSim's ceilings) moves.
-            Design[] prototypes = { Butterfly(), UmbrellaInRain() };
+            Design[] prototypes = { Butterfly() };
 
             string campaignDir = LevelEmitter.OutDir;
             LevelEmitter.OutDir = Path.Combine(campaignDir, PROTOTYPES_DIR);

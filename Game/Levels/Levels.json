@@ -375,10 +375,10 @@
       "file": "Umbrella.json",
       "name": "Umbrella",
       "block": "The Silhouettes",
-      "shots": 36,
+      "shots": 54,
       "minStars": 60,
-      "ceilingStep": 7,
-      "par": 50
+      "ceilingStep": 10,
+      "par": 85
     },
     {
       "file": "Bell.json",
