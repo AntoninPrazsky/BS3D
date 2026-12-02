@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-02 — #1278 Bell mezi smyčkami je v kampani; sklo od Umbrelly dál — desktop RDT-PC, Claude Code
+
+Hotovo: prototyp nahradil Bell (level 43, 54 střel, strop po 10): šest smyček s horní příčkou. Majitel: „délka je nyní dobrá, horní příčka je praktická“, zbylo mu asi 29 z 54. Sonda 43 střel (36–46), zavěšení 0 z 5.
+
+Majitel (pravidlo): skleněné kuličky zařazovat do levelů od místa, kde je hráč poprvé uvidí (Umbrella, 42): ne nutně do každého, ale nezapomínat na ně. Sklo má i druhý užitek: dá se do něj „zahodit“ kulička, která se zrovna nehodí, bez ztráty násobiče (červená, dokud není vidět srdce zvonu).
+
+Otevřené: v Polární záři sklo nemají Teapot, Key a Anchor. Další je volný prototyp skleněného jádra (#1290), pak Teapot.
+
 ## 2026-12-02 — #1278 Bell: smyčky s horní příčkou, šest místo osmi — desktop RDT-PC, Claude Code
 
 Majitel (prototyp s osmi smyčkami): baví, ale smyček je moc a level trvá dlouho; buď je předělat, aby šla každá sundat i jednou střelou („spojené vrchní patro“), nebo jich dát míň. Dohrál za asi 40 a 37 střel z 54, jednou mu kuličky došly.
