@@ -603,51 +603,64 @@ namespace BS3D.Tools.LevelGen
         //template of Cat, Fish and Umbrella: the figure stays cell for cell and what the level gains hangs ROUND it, a
         //kind of piece of its own.
         //
-        //Here it is a SWAG, the first piece hung by two ends: two threads from the glass and a bar joining their feet.
-        //A string cut anywhere falls; a swag cut at one thread SWINGS from the other, bar and all, and is still there
-        //to shoot ("we want the physics to be seen, it is the core of the game"). The bar taken, two threads are left.
+        //Here it is a SWAG, the first piece hung by two ends: a bar against the glass, a thread from each of its ends
+        //and a second bar joining their feet. A string cut anywhere falls; a swag cut at one thread SWINGS from the
+        //other, foot and all, and is still there to shoot ("we want the physics to be seen, it is the core of the
+        //game"). And ONE SHOT ON ITS TOP BAR TAKES IT WHOLE: the high thin shot takes four groups, the low wide one
+        //takes one.
         //
-        //⚠ A SWAG CUT AT ONE END IS A CHAIN AS LONG AS ITS THREAD AND ITS BAR TOGETHER, and a bar's balls are a whole
-        //ball apart where a thread's are 0.71: it reaches 0.71 a course of its drop and 1 a ball of its bar under the
+        //THE TOP BAR AND THE COUNT ARE THE OWNER'S (2026-12-02). He played the first form, eight swags of two threads
+        //and a foot, every thread to the glass alone: fun, but "there are too many loops, the level takes quite long
+        //to finish", and they should either fall "each also to one shot, a joined top course", or be fewer. He cleared
+        //it in about 40 and 37 shots of 54 and ran out once, where the play probe takes 42: with no shortcut to find
+        //(a swag was two shots at best) his shots were the probe's.
+        //
+        //⚠ A TOP BAR ALONE MAKES THE LEVEL LONGER IN THE PROBE'S HANDS, NOT SHORTER: it is one more group a swag, and
+        //a player who does not aim for it clears four groups where there were three. Eight swags with top bars took
+        //the probe 49 shots (38 to 56) where they had taken 42. So both of his ways are taken: SIX swags, each with
+        //its top bar, take it 40 (39 to 42), and a player who shoots the top bars spends six shots on all of them.
+        //
+        //⚠ A SWAG CUT AT ONE END IS A CHAIN AS LONG AS ITS THREAD AND ITS FOOT TOGETHER, and a bar's balls are a whole
+        //ball apart where a thread's are 0.71: it reaches 0.71 a course of its drop and 1 a ball of its foot under the
         //glass. Swags a course longer than these (drops of 5 and 6) reached 8.2, where the bell's foot is at 6.4: in one
         //deal of eight a cut swag with unmatched balls stuck on its end swung 4.2 down in one shot's aftermath and came
-        //0.8 from the line. At drops of 4 and 5 the line is never nearer than 5.5 (6.1 is the bell at rest), and the
-        //deepest swing is 1.6. A piece that can be freed is drawn no longer than the figure is deep.
+        //0.8 from the line. At drops of 4 and 5 the line is never nearer than 4.0 (6.1 is the bell at rest), and the
+        //deepest swing is 2.3. A piece that can be freed is drawn no longer than the figure is deep.
         //
         //THE THREADS ARE NOT GOLD HERE: the bell's staves are black and yellow, and yellow threads beside them made one
         //yellow jumble of bell and loops from the stand. Cyan and magenta are the two colours the bell does not wear.
         //
         //WHERE THEY HANG IS SET BY THE FIGURE: a bell is narrow at its shoulder and wide at its lip, so the room is
-        //high, along the field's edges and above the lip, two swags to an edge and none before the middle of the bell.
-        //A swag's end stands two cells from the next edge's, or the lattice ties their threads across the corner.
+        //high, along the field's edges and above the lip, and none hangs before the middle of the bell. A swag's end
+        //stands two cells from the next edge's, or the lattice ties their threads across the corner.
 
         /// <summary>
-        /// One swag: a loop hung from the glass by BOTH its ends, two threads and the bar that joins their feet. It lies
-        /// along x in the plan row <paramref name="Row"/>, or turned, along z in the plan column of that number; its
-        /// threads stand in the cells <paramref name="From"/> and <paramref name="To"/>, and the bar is on the course
-        /// <paramref name="Drop"/>.
+        /// One swag: a loop hung from the glass by BOTH its ends: a top bar on the course against the glass, a thread
+        /// from each of its ends, and the foot bar that joins their feet. It lies along x in the plan row
+        /// <paramref name="Row"/>, or turned, along z in the plan column of that number; its threads stand in the
+        /// cells <paramref name="From"/> and <paramref name="To"/>, and the foot is on the course <paramref name="Drop"/>.
         /// </summary>
         private readonly record struct Swag(int From, int To, int Row, int Drop, bool Turned = false);
 
-        //Eight, two on every edge of the field, a drop of four and of five by turns round it
+        //Six: two on the front edge and two on the back, either side of the bell, and one in the middle of each side;
+        //a drop of four and of five by turns
         private static readonly Swag[] BELL_SWAGS =
         {
             new(2, 5, 15, 4), new(11, 14, 15, 5),
             new(2, 5, 1, 5), new(11, 14, 1, 4),
-            new(3, 6, 1, 4, Turned: true), new(10, 13, 1, 5, Turned: true),
-            new(3, 6, 15, 5, Turned: true), new(10, 13, 15, 4, Turned: true),
+            new(7, 10, 1, 5, Turned: true), new(7, 10, 15, 4, Turned: true),
         };
 
         /// <summary>
         /// The bell among its swags. 54 shots and the glass every 10, which is Umbrella's budget, the set entry it is
-        /// played under until it takes Bell's place (<c>level=Umbrella levelfile=</c>): the play probe clears it in 42
-        /// shots (38 to 44 over eight deals) where the bell alone takes 20 (17 to 34), and at this budget it hung 0
-        /// times in 5 with the line never nearer than 4.7 and eleven shots to spare in the dearest deal.
+        /// played under until it takes Bell's place (<c>level=Umbrella levelfile=</c>): the play probe clears it in 40
+        /// shots (39 to 42 over eight deals) where the bell alone takes 20 (17 to 34), and at this budget it hung 0
+        /// times in 5 with the line never nearer than 4.9 and eleven shots to spare in the dearest deal.
         /// </summary>
         private static Design BellInSwags() => SilhouetteSolid("BellSwags", BELL_DEPTH, shots: 54, ceilingStep: 10,
             SwagPart, SwagColour, (x, z, i) => BellKind(x, z, i), payoff: (x, z, i) => BellPart(x, z, i) == 5);
 
-        /// <summary><see cref="BellPart"/>'s 0 to 5, and round it 6 a thread of a swag and 7 its bar.</summary>
+        /// <summary><see cref="BellPart"/>'s 0 to 5, and round it 6 a thread of a swag and 7 a bar of it, the top one or the foot.</summary>
         private static int SwagPart(int x, int z, int i)
         {
             int figure = BellPart(x, z, i);
@@ -661,7 +674,7 @@ namespace BS3D.Tools.LevelGen
                 int across = swag.Turned ? x : z;
                 if (across != swag.Row || along < swag.From || along > swag.To) continue;
 
-                if (k == swag.Drop) return 7;
+                if (k == 0 || k == swag.Drop) return 7;
                 if (k < swag.Drop && (along == swag.From || along == swag.To)) return 6;
             }
 

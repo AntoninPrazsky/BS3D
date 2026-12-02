@@ -20,6 +20,16 @@ Pravidla:
 
 ---
 
+## 2026-12-02 — #1278 Bell: smyčky s horní příčkou, šest místo osmi — desktop RDT-PC, Claude Code
+
+Majitel (prototyp s osmi smyčkami): baví, ale smyček je moc a level trvá dlouho; buď je předělat, aby šla každá sundat i jednou střelou („spojené vrchní patro“), nebo jich dát míň. Dohrál za asi 40 a 37 střel z 54, jednou mu kuličky došly.
+
+Hotovo: každá smyčka má u skla horní příčku (jedna střela tam sundá celou), smyček je šest. Sonda 40 střel (39–42), zavěšení 0 z 5.
+
+⚠ Zkratka sama level v rukou sondy prodlouží: horní příčka je další skupina (osm smyček s příčkou 49 střel proti 42). Kde zkratka není, hraje majitel stejně jako sonda; kde je (Umbrella), o třetinu až polovinu kratší.
+
+Otevřené: majitel si upravený prototyp zahraje (stejný spouštěč `bell.cmd`).
+
 ## 2026-12-02 — #1283 shluk se uvolní už v průletu — desktop RDT-PC, Claude Code
 
 Majitel: mapa při úvodním průletu visí pod stropem a nedotýká se ho, ke sklu se „přisaje“ teprve se startem hry.
