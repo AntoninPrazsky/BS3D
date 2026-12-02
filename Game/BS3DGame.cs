@@ -2283,12 +2283,12 @@ namespace BS3D
         }
 
         /// <summary>
-        /// Whether the pause's own music is wanted (#668): the pause is on the stack, itself or the scene page opened
-        /// from it — but not the settings page over it, whose Music row has to be HEARD against the level's theme to be
-        /// set, so the theme comes back for as long as that page is up. (It was #279's Track row that first asked for
-        /// this; that row is gone since #704, and the volume rows ask the same.)
+        /// Whether the pause's own music is wanted (#668): the pause is on the stack, itself or any page opened from it -
+        /// but not while the settings page shows its AUDIO tab, whose Music and Ambience rows are set against the level's
+        /// theme and the scene's bed, so both come back for as long as that tab is up. They came back under the whole
+        /// settings page until #1281, where the owner heard one pause change its music three times.
         /// </summary>
-        private bool PauseMusicWanted => _screens.Contains<PausePage>() && _screens.Active is not SettingsPage;
+        private bool PauseMusicWanted => _screens.Contains<PausePage>() && _screens.Active is not SettingsPage { ShowsAudio: true };
 
         /// <summary>
         /// Back into the game: the pause pops off and the gameplay screen is the top again — its

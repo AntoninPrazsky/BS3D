@@ -4,7 +4,7 @@ Part of [The game: feedback](../game-feedback.md).
 
 Every backdrop sounds like itself (#46): one looping bed per scene, synthesized from raw PCM in `Game/Audio/ProceduralAmbience.cs` and crossfaded when the scene changes. The host owns it beside the music and `SetScene` (the one scene writer) retargets it. It runs off the frame: the scene is on screen whether or not a session stands, so its sound is too, on the front end as in play.
 
-**Not under the pause over a level (#1243), nor under the Jukebox (#704).** Only one music is meant to be heard there and nobody is playing: `AudioDirector` fades the bed out over `BED_QUIET_SECONDS` through `ProceduralAmbience.Duck` and drops the scene's one-shots (a thunder already on its way included), and both come back on Resume. The settings page over the pause is the exception: the theme comes back there so its rows can be set against it, and the bed with it. The owner heard the desert's wind under the pause's loop, which sits about 10 dB under a theme.
+**Not under the pause over a level (#1243), nor under the Jukebox (#704).** Only one music is meant to be heard there and nobody is playing: `AudioDirector` fades the bed out over `BED_QUIET_SECONDS` through `ProceduralAmbience.Duck` and drops the scene's one-shots (a thunder already on its way included), and both come back on Resume. The AUDIO tab of the settings page over the pause is the one exception (#1281): the theme comes back there so its rows can be set against it, and the bed with it. The owner heard the desert's wind under the pause's loop, which sits about 10 dB under a theme.
 
 ## Design rules
 

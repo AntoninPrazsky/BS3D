@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-02 — #1281 hudba pauzy v nastavení — desktop RDT-PC, Claude Code
+
+Majitel: „Ten zvuk hry by se mohl ozvat pouze pokud je uživatel na stránce s nastavením zvuku, jinak ta pause music, pokud je pause.“
+
+Hotovo: téma levelu i zvuk scény se v pauze vrátí jen na záložce AUDIO (`SettingsPage.ShowsAudio`), na ostatních záložkách a stránkách hraje smyčka pauzy. `actions=` umí i `pause`, `settings`, `tab:<jméno>` a `back`.
+
+Hudbu `captureaudio` nenahrává, ale hlasitosti při něm běží skutečné a zařízení mlčí: dočasná sonda, která vypisuje hlasitost hlasů, ověří přepínání hudby potichu.
+
 ## 2026-12-02 — #1278 Bell mezi smyčkami, prototyp — desktop RDT-PC, Claude Code
 
 Hotovo: prototyp `BellSwags` (`Levels/Prototypes`, v žádné sadě): zvon beze změny, kolem něj osm smyček zavěšených za oba konce (dvě azurová vlákna, purpurová příčka). Přestřižená na jednom konci se zhoupne na druhém. Sonda 42 střel (38–44) proti 20; při 54 střelách a stropu po 10 zavěšení 0 z 5.

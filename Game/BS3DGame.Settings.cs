@@ -176,8 +176,8 @@ namespace BS3D
         }
 
         //The four volume rows (#46). Each steps its own gain and takes effect where it is made — the music
-        //keeps playing under the settings page, so what the row does is heard as it is clicked. They were
-        //four copies of the same three lines until #71; the row is what differs.
+        //and the scene's bed play under the page's AUDIO tab, over a pause too (#1281), so what the row does is
+        //heard as it is clicked. They were four copies of the same three lines until #71; the row is what differs.
         //Each row writes its own entry and no other, because `mute` puts the master at zero WITHOUT a click
         //(#354). A stepper that wrote all four would carry a scripted run's silence into the player's file,
         //which is exactly the leak the rule "an argument is applied but never written back" exists to stop.

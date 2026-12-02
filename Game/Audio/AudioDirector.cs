@@ -149,8 +149,8 @@ namespace BS3D.Audio
         /// <param name="sessionBuilt">Whether a level is standing, which is when returning to it re-wants its theme.</param>
         /// <param name="paused">Whether the pause's own loop is wanted (#668): the pause is up over a level. The scene's
         /// own sound steps aside for it too (#1243): nobody is playing there, and the owner wants only the pause's loop
-        /// heard. Not under the settings page over the pause, where the theme comes back so its rows can be set against
-        /// it, and the bed with it, which has a row of its own.</param>
+        /// heard. Not while the settings page over the pause shows its AUDIO tab (#1281), where the theme comes back so its
+        /// rows can be set against it, and the bed with it, which has a row of its own.</param>
         /// <param name="bedsQuiet">Whether the scene's own sound steps aside (#704): the Jukebox is open, and the owner
         /// wants only its music heard there.</param>
         internal void Update(float elapsed, SceneKind scene, SceneRenderer scenes, float wallClock, bool onFrontEnd, bool sessionBuilt,
