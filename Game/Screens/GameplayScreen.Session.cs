@@ -186,8 +186,8 @@ namespace BS3D.Screens
             TryBeginChapterIntro();
 
             //And the cluster let go - now, unless a chapter intro has just taken the lens, in which case the release
-            //waits for it to hand back (see ReleaseCluster; UpdatePlaying lets it go then)
-            if (!_chapterIntro.Running) ReleaseCluster();
+            //waits for its last leg (see ReleaseCluster; UpdatePlaying lets it go then)
+            if (!IntroHoldsCluster) ReleaseCluster();
         }
 
         /// <summary>
@@ -669,7 +669,8 @@ namespace BS3D.Screens
                 _clusterWorldOffset.ToNumerics());
 
             //Hung stiff and still, at the builder's own springs: the release - the swing from the glass and a soft
-            //level's own spring - is ReleaseCluster's, and it waits for the lens when a chapter intro has it (#690)
+            //level's own spring - is ReleaseCluster's, and it waits for the lens to come to the map when a chapter intro
+            //has it (#690, #1283)
             _releasePending = true;
 
             //A level with air over it (#95) has a cluster that never falls asleep - a sleeping island is not integrated, so
@@ -715,7 +716,7 @@ namespace BS3D.Screens
                 + $"{_world.Simulation.Solver.CountConstraints()} constraints");
 
             //The contacts between the hung balls made now, inside the build's frame, and not by the world's first step
-            //(#1240): on a level a chapter's tour opens, that step is the frame the tour hands the gun over. Nothing moves
+            //(#1240): on a level a chapter's tour opens, that step falls in the tour's last leg. Nothing moves
             _world.PrimeContacts(PHYSICS_TIMESTEP);
 
             //The frame has just become as expensive as it gets, so whatever the probe settled on against the
@@ -732,14 +733,21 @@ namespace BS3D.Screens
         /// keep the builder's, which the swing eases them back to. The contact handler is told the same spring, so a
         /// shot that lands joins the lattice at the lattice's stiffness and not as a rigid knot.
         /// <para>
-        /// <b>It waits for the lens.</b> It ran as the cluster was built until #690, and on a chapter's first level the
-        /// establishing tour has the camera for its first several seconds - so the swing #617 was built to show was over
-        /// before the lens arrived, and on a soft level the drop, the bounce and the settle, which are the whole of what
-        /// its chapter shows, happened where nobody could see them. Until then the world is not stepped at all, so the
-        /// cluster stays exactly as it was built - the still picture the preview showed - and is let go from the pose
-        /// every other start begins at (it was stepped stiff at first, and snapped into its seat unseen, which left the
-        /// swing after the tour a dip from rest; the chapter's review found it). The wake is for safety: nothing sleeps
-        /// that was never stepped.
+        /// <b>It waits for the lens to come to the map.</b> It ran as the cluster was built until #690, and on a chapter's
+        /// first level the establishing tour has the camera for its first several seconds - so the swing #617 was built to
+        /// show was over before the lens arrived, and on a soft level the drop, the bounce and the settle, which are the
+        /// whole of what its chapter shows, happened where nobody could see them. Until the release the world is not
+        /// stepped at all, so the cluster stays exactly as it was built - the still picture the preview showed - and is let
+        /// go from the pose every other start begins at (it was stepped stiff at first, and snapped into its seat unseen,
+        /// which left the swing after the tour a dip from rest; the chapter's review found it). The wake is for safety:
+        /// nothing sleeps that was never stepped.
+        /// </para>
+        /// <para>
+        /// <b>And not until the tour is over</b> (#1283). #690 waited for the hand-over, and the pose it is built in is a
+        /// ball's diameter under the glass: the owner saw the map float there, touching nothing, for the whole flight round
+        /// the island and jump to the glass as play began. It is let go as the tour comes to its last leg
+        /// (<see cref="ChapterIntro.RELEASE_LEAD_SECONDS"/>), so the spring is seen from the flight and the gun is handed
+        /// over with the map hanging where it belongs. A skip lets it go at once.
         /// </para>
         /// </summary>
         private void ReleaseCluster()
