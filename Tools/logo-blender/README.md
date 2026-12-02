@@ -177,9 +177,26 @@ a still looks like.
 the waves' own frames alone.** The renderer keeps the scene loaded between frames, but a letter whose
 modifier is keyed is built again on every frame, swelling or not. So the frames are rendered in
 stretches (`render_frames`), and outside the waves' the letters and their plates are rendered with
-those keys taken off them. At 640 px a frame took 4.0 to 4.3 s with nothing but the camera and the
-lamps moving and 5.7 s in the first wave; with the contour's layer in, 5.8 to 6.8 s, and 7.4 s in the
-second wave.
+those keys taken off them.
+
+## What it costs
+
+On the desktop's RX 6900 XT (Cycles through HIP), Blender 4.2.1. The default run, which builds the
+scene, saves it and renders the 2048 px still at 192 samples, takes 36 to 38 s, 22 s of it the render.
+A frame of the animation, by the files' write times (the middle one of each stretch):
+
+| | 640 px, 32 samples | 1920x1080, 64 samples |
+|---|---|---|
+| The camera and the lamps moving, nothing else | 4.1 s | 13.3 s |
+| The first wave | 5.5 s | 14.5 s |
+| The contour's layer in, no wave | 5.6 to 6.3 s | 18.2 to 19.5 s |
+| The second wave | 7.0 s | 19.7 s |
+| **All 367 frames** | 34 min | 1 h 51 min |
+
+So look at a change in the small one first. The contour's layer adds 5 to 6 s to a frame at
+1920x1080, and a wave costs the same second or so at either size: it is the letters built again, not
+the picture. In the large run a handful of frames took up to two minutes each; the frames' usual
+times add up to 1 h 36 min.
 
 ## Traps
 
