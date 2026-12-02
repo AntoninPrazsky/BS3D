@@ -169,6 +169,10 @@ namespace Prazsky.Core.Render
             new(0.78f, 0.9f, 0.95f)
         };
 
+        /// <summary>How light a conifer variant's tint is (its luminance): what the aurora's far stand, which carries one figure a
+        /// tree, tints a spire of that variant by.</summary>
+        internal static float ConiferTint(int variant) => Vector3.Dot(CONIFER_TINTS[variant], new Vector3(0.2126f, 0.7152f, 0.0722f));
+
         private static readonly Vector3[] BROADLEAF_TINTS =
         {
             new(1f, 1f, 1f),
@@ -233,7 +237,7 @@ namespace Prazsky.Core.Render
         /// <summary>
         /// How far from the arena's axis a spruce wears the finer of High and Ultra's two crowns (<see cref="TreeMesh.FineCrown"/>,
         /// #733); past it the lighter one (<see cref="TreeMesh.FineCrownFar"/>), unless it stands within <see cref="NEAR_LENS_RADIUS"/>
-        /// of the lens (#1163, <see cref="WearsNearCrown"/>). Every host keeps its play camera on or near the island, so there a
+        /// of the lens (#1163, <see cref="NearCrownShare"/>). Every host keeps its play camera on or near the island, so there a
         /// tree out here is never large on the screen, and most of a wood of eight hundred stands out here. The broadleaves
         /// in leaf split by it alone (<see cref="ForestDressing"/>, a static planting).
         /// </summary>
@@ -412,7 +416,8 @@ namespace Prazsky.Core.Render
         /// The instanced draws, in order: conifer trunks, conifer crowns, broadleaf trunks, broadleaf
         /// crowns, boulders, stumps, snags, logs — one draw per kind per mesh variant, and per material within a tree. On
         /// High and Ultra a conifer's crown is seven draws instead of one (#733): the near and the far boughs, their snow, the
-        /// two interiors, drawn after the boughs that hide most of them, and the bark stem they all grow out of (#960). A
+        /// two interiors, drawn after the boughs that hide most of them, and the bark stem they all grow out of (#960). Each is drawn
+        /// once more, through the dithered programs, where a tree is between two details (#1282, <see cref="ForestPasses"/>). A
         /// species' trunk and crown read that variant's own scatter of world matrices (the crown mesh is built
         /// sitting on its trunk's top, so one position places both) and are two draws because their tints
         /// differ — bark and foliage — and the diffuse tint is a per-draw uniform.
@@ -442,8 +447,9 @@ namespace Prazsky.Core.Render
         /// <para>
         /// <b>A spruce's detail follows its distance from the lens, frame by frame</b> (#1163): on High and Ultra the near crown
         /// within <see cref="NEAR_LENS_RADIUS"/> of it (and within <see cref="FINE_NEAR_RADIUS"/> of the arena), the far crown past
-        /// it, and where the planting carries a far stand (<see cref="ForestScatter.Stand"/>, the aurora's) its spires within
-        /// <see cref="StandSpruces.SWAP_RADIUS"/> of the lens are drawn here as spruces, the backdrop leaving them out.
+        /// <see cref="FAR_LENS_RADIUS"/>, both in complementary dithers between them (#1282, <see cref="NearCrownShare"/>), and
+        /// where the planting carries a far stand (<see cref="ForestScatter.Stand"/>, the aurora's) its spires within
+        /// <see cref="StandSpruces.SwapRadius"/> of the lens are drawn here as spruces, the backdrop leaving them out.
         /// </para>
         /// <para>
         /// Allocation-free: plain indexed loops into arrays made at build, and the tints were encoded at build time. An
@@ -468,14 +474,23 @@ namespace Prazsky.Core.Render
                     //The boughs before the interior they hide, so the depth test turns most of its pixels away unshaded
                     DrawNeedleCrowns(camera);
                     DrawCulled(camera, _coniferFineCrownFarRenderers, _passes.FarConifers, _foliageEffectParams, _coniferCrownTints);
+                    DrawCrossing(camera, _coniferFineCrownFarRenderers, _passes.FarFading, _foliageEffectParams, _coniferCrownTints);
                     if (_crownSnow > 0f)
                     {
                         DrawCulled(camera, _coniferFineSnowRenderers, _passes.NearConifers, _foliageEffectParams, _coniferSnowTints);
+                        DrawCrossing(camera, _coniferFineSnowRenderers, _passes.NearFading, _foliageEffectParams, _coniferSnowTints);
                         DrawCulled(camera, _coniferFineSnowFarRenderers, _passes.FarConifers, _foliageEffectParams, _coniferSnowTints);
+                        DrawCrossing(camera, _coniferFineSnowFarRenderers, _passes.FarFading, _foliageEffectParams, _coniferSnowTints);
                     }
                     DrawCulled(camera, _coniferFineShadeRenderers, _passes.NearConifers, _foliageEffectParams, _coniferShadeTints);
+                    DrawCrossing(camera, _coniferFineShadeRenderers, _passes.NearFading, _foliageEffectParams, _coniferShadeTints);
                     DrawCulled(camera, _coniferFineShadeFarRenderers, _passes.FarConifers, _foliageEffectParams, _coniferShadeTints);
+                    DrawCrossing(camera, _coniferFineShadeFarRenderers, _passes.FarFading, _foliageEffectParams, _coniferShadeTints);
                     DrawCulled(camera, _coniferFineStemRenderers, _passes.Conifers, _barkEffectParams, _coniferStemTints);
+
+                    //The wood of the stand's spruces arriving over their spires: a spruce between its two crowns has its whole one
+                    DrawCrossing(camera, _coniferTrunkRenderers, _passes.FadingTrunks, _barkEffectParams, _coniferTrunkTints);
+                    DrawCrossing(camera, _coniferFineStemRenderers, _passes.FadingTrunks, _barkEffectParams, _coniferStemTints);
                 }
                 else DrawCulled(camera, _coniferCrownRenderers, _passes.Conifers, _foliageEffectParams, _coniferCrownTints);
             }
@@ -504,14 +519,21 @@ namespace Prazsky.Core.Render
         public ForestLayer Layers { get; set; } = ForestLayer.All;
 
         /// <summary>
-        /// How near the lens (horizontally) a spruce the camera sees wears the near crown on High and Ultra, wherever the lens
-        /// is and frame by frame (#1163), as well as within <see cref="FINE_NEAR_RADIUS"/> of the arena: a chapter intro's lens
-        /// flies 100 to 200 units out, where every tree past the arena's reach would wear the far crown beside the lens. A tree
-        /// the camera does not see casts by the arena's reach alone (<see cref="ForestPasses.SunPass"/>), so no shadow follows
-        /// the lens from off the screen. The play camera stands within about 50 of the axis and looks in, so every tree it sees
-        /// this near it is inside the arena's reach already, and a gun walked round the island swaps no crown in either pass.
+        /// How near the lens (horizontally) a spruce wears the near crown whole on High and Ultra, wherever the lens is and
+        /// frame by frame (#1163), as well as within <see cref="FINE_NEAR_RADIUS"/> of the arena: a chapter intro's lens flies
+        /// 100 to 200 units out, where every tree past the arena's reach would wear the far crown beside the lens. From here to
+        /// <see cref="FAR_LENS_RADIUS"/> it crosses to the far crown. The play camera stands within about 50 of the axis and
+        /// looks in, so every tree it sees even that far off is inside the arena's reach already, and a gun walked round the
+        /// island crosses no crown it can see.
         /// </summary>
         public const float NEAR_LENS_RADIUS = 90f;
+
+        /// <summary>
+        /// Where a spruce outside the arena's reach wears the far crown whole (#1282): between this and
+        /// <see cref="NEAR_LENS_RADIUS"/> it is drawn in both, each cut by the complement of the other's dither. The aurora's
+        /// intro flies some 20 units a second, so a tree ahead of the lens takes more than a second over it.
+        /// </summary>
+        public const float FAR_LENS_RADIUS = 115f;
 
         /// <summary>Whether a spruce standing at <paramref name="at"/> is within <see cref="FINE_NEAR_RADIUS"/> of the arena's
         /// axis, where it wears High and Ultra's near crown from every lens and in every pass.</summary>
@@ -520,15 +542,20 @@ namespace Prazsky.Core.Render
         internal static bool InArenaReach(Vector3 at) =>
             RenderDetail.Maximum || at.X * at.X + at.Z * at.Z < FINE_NEAR_RADIUS * FINE_NEAR_RADIUS;
 
-        /// <summary>Whether a spruce standing at <paramref name="at"/> that the camera sees wears High and Ultra's near crown
-        /// from <paramref name="lens"/>: within <see cref="FINE_NEAR_RADIUS"/> of the arena's axis, where every host keeps its
-        /// play camera, or within <see cref="NEAR_LENS_RADIUS"/> of the lens (#1163). One the camera does not see wears it only
-        /// in the arena's reach (<see cref="ForestPasses.SunPass"/>).</summary>
-        internal static bool WearsNearCrown(Vector3 at, Vector3 lens)
+        /// <summary>
+        /// How much of High and Ultra's near crown a spruce standing at <paramref name="at"/> wears from <paramref name="lens"/>,
+        /// in every pass and seen or not: 1, whole, within <see cref="FINE_NEAR_RADIUS"/> of the arena's axis, where every host
+        /// keeps its play camera, and within <see cref="NEAR_LENS_RADIUS"/> of the lens (#1163); 0, the far crown whole, past
+        /// <see cref="FAR_LENS_RADIUS"/> of it; and between the two, the share of its pixels the dither gives the near crown
+        /// (#1282). It moves with the lens and never jumps.
+        /// </summary>
+        internal static float NearCrownShare(Vector3 at, Vector3 lens)
         {
-            if (InArenaReach(at)) return true;
-            float dx = at.X - lens.X, dz = at.Z - lens.Z;
-            return dx * dx + dz * dz < NEAR_LENS_RADIUS * NEAR_LENS_RADIUS;
+            if (InArenaReach(at)) return 1f;
+            float dx = at.X - lens.X, dz = at.Z - lens.Z, distance2 = dx * dx + dz * dz;
+            if (distance2 <= NEAR_LENS_RADIUS * NEAR_LENS_RADIUS) return 1f;
+            if (distance2 >= FAR_LENS_RADIUS * FAR_LENS_RADIUS) return 0f;
+            return (FAR_LENS_RADIUS - MathF.Sqrt(distance2)) / (FAR_LENS_RADIUS - NEAR_LENS_RADIUS);
         }
 
         /// <summary>
@@ -555,8 +582,8 @@ namespace Prazsky.Core.Render
         /// <c>SunShadowMap.ViewProjection</c>.</param>
         /// <param name="fineMeshes">Which spruce crown casts: the one <see cref="Draw"/> draws, or the lathe's skirts would
         /// shade the boughs inside them (#733).</param>
-        /// <param name="camera">This frame's camera, which <see cref="Draw"/> is about to be called with: a tree it sees casts
-        /// the crown it is drawn in, and one it does not see casts by the arena's reach alone (<see cref="ForestPasses.SunPass"/>).</param>
+        /// <param name="camera">This frame's camera, which <see cref="Draw"/> is about to be called with: a tree casts the crown
+        /// its distance from this lens gives it, as it is drawn (<see cref="ForestPasses.SunPass"/>).</param>
         public void DrawShadow(Matrix shadowViewProjection, bool fineMeshes, ICamera camera)
         {
             if ((Layers & ForestLayer.WoodShadow) == 0) return;
@@ -565,23 +592,21 @@ namespace Prazsky.Core.Render
             //sun at the forest's 11 degrees throws a crown's shadow a hundred units, so the box is the test, never the lens's.
             //Unsorted, in the planting's order: the map is depth alone, with no shading for the nearest-first order to save. And
             //without the far stand's spruces (#1163), which cast nothing, as the spires they stand in for never did
-            _passes.SunPass(shadowViewProjection, camera.View * camera.Projection, camera.Position, fineMeshes);
+            _passes.SunPass(shadowViewProjection, camera.Position, fineMeshes);
 
             if ((Layers & ForestLayer.Spruces) != 0)
             {
                 CastCulled(shadowViewProjection, _coniferTrunkRenderers, _passes.Conifers);
                 if (fineMeshes)
                 {
-                    CastCulled(shadowViewProjection, _coniferFineShadeRenderers, _passes.NearConifers);
-                    CastCulled(shadowViewProjection, _coniferFineShadeFarRenderers, _passes.FarConifers);
-                    CastCulled(shadowViewProjection, _coniferFineCrownRenderers, _passes.NearConifers);
-                    CastCulled(shadowViewProjection, _coniferFineCrownFarRenderers, _passes.FarConifers);
+                    CastNearCrowns(shadowViewProjection, _passes.NearConifers);
+                    CastFarCrowns(shadowViewProjection, _passes.FarConifers);
                     CastCulled(shadowViewProjection, _coniferFineStemRenderers, _passes.Conifers);
-                    if (_crownSnow > 0f)
-                    {
-                        CastCulled(shadowViewProjection, _coniferFineSnowRenderers, _passes.NearConifers);
-                        CastCulled(shadowViewProjection, _coniferFineSnowFarRenderers, _passes.FarConifers);
-                    }
+
+                    //The trees between their two crowns cast both, each thinned by the other's complement, as they are drawn:
+                    //the caster cuts every instance by its Dissolve (InstancedModel/Depth.fxh)
+                    CastNearCrowns(shadowViewProjection, _passes.NearFading);
+                    CastFarCrowns(shadowViewProjection, _passes.FarFading);
                 }
                 else CastCulled(shadowViewProjection, _coniferCrownRenderers, _passes.Conifers);
             }
@@ -765,7 +790,7 @@ namespace Prazsky.Core.Render
 
         /// <summary>Each variant's instances into those standing within <paramref name="radius"/> of the arena's axis and the
         /// rest, in their order: the static split the broadleaves in leaf are drawn by (<see cref="ForestDressing"/>, near the
-        /// arena the grown wood and the twigs). The spruces' crowns split per pass instead (<see cref="WearsNearCrown"/>).</summary>
+        /// arena the grown wood and the twigs). The spruces' crowns split per pass instead (<see cref="NearCrownShare"/>).</summary>
         internal static void SplitByDistance(ModelInstance[][] variants, float radius, out ModelInstance[][] near,
             out ModelInstance[][] far)
         {
@@ -986,17 +1011,28 @@ namespace Prazsky.Core.Render
             }
         }
 
+        //DrawCulled for the trees in a crossing (#1282): the same draws through the dithered program, each instance cut by its share
+        private static void DrawCrossing(ICamera camera, InstancedModelRenderer[] renderers, ForestPasses.Culled set, BasicEffectParams effectParams,
+            Vector3[] srgbTints)
+        {
+            foreach (InstancedModelRenderer renderer in renderers) renderer.CrossFade = true;
+            DrawCulled(camera, renderers, set, effectParams, srgbTints);
+            foreach (InstancedModelRenderer renderer in renderers) renderer.CrossFade = false;
+        }
+
         //The near crowns in needle (#751): their depth first, the comb cut and no colour written, then shaded on exactly that depth
         //with an equal test, so the shading needs no clip and every visible pixel of plate over plate is shaded once (see
         //InstancedModel/Needles.fxh: the clip alone was 1.0 ms of the near crowns' 1.09 at the close camera). The states are put
-        //back as they were found. With the needles dialled off (Layers) the near crowns are drawn through the plain program the
-        //far crowns are, in one pass.
+        //back as they were found. The crowns arriving over the far ones (#1282) go through both passes with the rest: the depth
+        //pass cuts them by their share as it cuts the comb. With the needles dialled off (Layers) the near crowns are drawn through
+        //the plain program the far crowns are, in one pass.
         private void DrawNeedleCrowns(ICamera camera)
         {
             if ((Layers & ForestLayer.Needles) == 0)
             {
                 foreach (InstancedModelRenderer renderer in _coniferFineCrownRenderers) renderer.NeedleSurface = false;
                 DrawCulled(camera, _coniferFineCrownRenderers, _passes.NearConifers, _foliageEffectParams, _coniferCrownTints);
+                DrawCrossing(camera, _coniferFineCrownRenderers, _passes.NearFading, _foliageEffectParams, _coniferCrownTints);
                 foreach (InstancedModelRenderer renderer in _coniferFineCrownRenderers) renderer.NeedleSurface = true;
                 return;
             }
@@ -1007,11 +1043,13 @@ namespace Prazsky.Core.Render
             _device.BlendState = NO_COLOR;
             foreach (InstancedModelRenderer renderer in _coniferFineCrownRenderers) renderer.NeedleDepthOnly = true;
             DrawCulled(camera, _coniferFineCrownRenderers, _passes.NearConifers, _foliageEffectParams, _coniferCrownTints);
+            DrawCulled(camera, _coniferFineCrownRenderers, _passes.NearFading, _foliageEffectParams, _coniferCrownTints);
             foreach (InstancedModelRenderer renderer in _coniferFineCrownRenderers) renderer.NeedleDepthOnly = false;
 
             _device.BlendState = blend;
             _device.DepthStencilState = DEPTH_EQUAL;
             DrawCulled(camera, _coniferFineCrownRenderers, _passes.NearConifers, _foliageEffectParams, _coniferCrownTints);
+            DrawCulled(camera, _coniferFineCrownRenderers, _passes.NearFading, _foliageEffectParams, _coniferCrownTints);
             _device.DepthStencilState = depth;
         }
 
@@ -1034,6 +1072,22 @@ namespace Prazsky.Core.Render
                 if (count == 0) continue;
                 renderers[variant].DrawDepth(shadowViewProjection, set.Items[variant], count);
             }
+        }
+
+        //The near crowns of one set into the map: the interior, the boughs and, where the config lays any, the snow on them
+        private void CastNearCrowns(Matrix shadowViewProjection, ForestPasses.Culled set)
+        {
+            CastCulled(shadowViewProjection, _coniferFineShadeRenderers, set);
+            CastCulled(shadowViewProjection, _coniferFineCrownRenderers, set);
+            if (_crownSnow > 0f) CastCulled(shadowViewProjection, _coniferFineSnowRenderers, set);
+        }
+
+        //And the far ones
+        private void CastFarCrowns(Matrix shadowViewProjection, ForestPasses.Culled set)
+        {
+            CastCulled(shadowViewProjection, _coniferFineShadeFarRenderers, set);
+            CastCulled(shadowViewProjection, _coniferFineCrownFarRenderers, set);
+            if (_crownSnow > 0f) CastCulled(shadowViewProjection, _coniferFineSnowFarRenderers, set);
         }
 
         //A species at one set of proportions and one structural roll. The two factors scale the crown's width

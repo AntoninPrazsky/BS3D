@@ -20,6 +20,20 @@ Pravidla:
 
 ---
 
+## 2026-12-02 — #1282 prolínání detailu stromů v úvodu Polární záře — desktop RDT-PC, Claude Code
+
+Majitel: líbí se mu „dithered cross-fade“; zjednodušené LODy mají být „tvarem/barvou více“ jako detailní, špice jsou „světlejší než potom smrky“.
+
+Hotovo: blízká a daleká koruna i špice a její smrk se prolínají ditherem (`CrossFade.fxh`, `ForestPasses`). Daleká koruna je blízká s každou druhou větví. Špice (`StandSpruceMesh`) má proporce a barvu svého smrku: plocha 1,56× → 1,00×, jas 1,40× → 1,01×. Skoky v průletu na Ultra 2141 → 167. Cena ve hře: Ultra +0,26 ms, High +0,23, Low +0,05.
+
+⚠ Největší skoky nebyly stromy, ale jejich stíny: strom mimo obraz vrhal jinou korunu než v obraze. Nález z issue (koruny) byl jen část.
+
+⚠ `fardetail=` platí v Testbedu jen uvnitř `alt=`; samotný se tiše ignoruje a snímek je High.
+
+Ostatní úvody natočené: Louka a Savana nic neskáčou, Les 164 → 144 (zbytek jsou střihy).
+
+Otevřené: majitelův verdikt v pohybu; APU neměřeno.
+
 ## 2026-12-02 — #1278 #1289 Umbrella v dešti je v kampani — desktop RDT-PC, Claude Code
 
 Hotovo: prototyp nahradil Umbrellu (level 42, 54 střel, strop po 10). Majitel: déšť baví, deštník je vidět, délka akorát; **skleněné rampouchy z deštníku pryč, sklo má být jen déšť**. Bez nich 424 kuliček, 33 skupin, 40 skla; sonda 39 střel (36–41), zavěšení 0 z 5. Jemu zbylo z 54 asi 27 a 32 (zapsáno na #1279).

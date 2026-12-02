@@ -62,6 +62,7 @@ struct NeedleVertexOutput
     float3 WorldNormal : TEXCOORD1;
     float4 OcclusionData : TEXCOORD2;
     float2 Bough : TEXCOORD3;
+    float Dissolve : TEXCOORD4;     //read by the depth pass alone, which cuts for both (#1282)
 };
 
 NeedleVertexOutput NeedleVS(NeedleVertexInput input, InstanceInput instance)
@@ -76,6 +77,7 @@ NeedleVertexOutput NeedleVS(NeedleVertexInput input, InstanceInput instance)
     output.WorldNormal = NormalToWorld(input.Normal, world);
     output.OcclusionData = instance.Custom;
     output.Bough = input.Bough;
+    output.Dissolve = instance.Dissolve;
 
     return output;
 }
@@ -200,8 +202,12 @@ float4 TriplanarNeedlesPS(NeedleVertexOutput input) : COLOR
 //1.0 of the near crowns' 1.09 ms, the strands without it 0.09. So the near crowns are drawn twice (ForestScatterRenderer):
 //this pass writes their depth with the comb cut and no colour, and InstancedModelTriplanarNeedles shades on exactly that depth
 //(an EQUAL test, no clip), every visible pixel once. Both run NeedleVS, so the two depths are the same to the bit.
+//A near crown arriving over the far one (#1282) is cut here too, by the dither's complement of the far one's cut
+//(InstancedModelTriplanarCrossFade), so the shading pass needs nothing of it; a crown that is whole carries 0, which keeps all.
 float4 NeedleDepthPS(NeedleVertexOutput input) : COLOR
 {
+    CrossFadeClip(input.Position.xy, input.Dissolve);
+
     NeedleBands b = NeedleBandsAt(input.Bough);
     clip(b.Coverage - 0.5);
     return 0;

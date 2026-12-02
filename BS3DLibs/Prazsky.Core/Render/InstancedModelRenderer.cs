@@ -263,7 +263,7 @@ namespace Prazsky.Core.Render
         private EffectParameter _patternReliefStrengthParam;
         private EffectTechnique _mainTechnique;
         private EffectTechnique _triplanarTechnique;
-        private EffectTechnique _triplanarCoarseTechnique;
+        private EffectTechnique _triplanarCoarseTechnique, _triplanarCrossFadeTechnique;
         private EffectTechnique _triplanarDreamTechnique;
         private EffectParameter _dreamPaletteAParam, _dreamPaletteBParam, _dreamPaletteCParam, _dreamPaletteDParam;
         private EffectParameter _dreamMarbleParam, _dreamSheenParam, _dreamRingParam, _dreamGlowParam, _dreamRecessParam;
@@ -554,6 +554,15 @@ namespace Prazsky.Core.Render
         /// surface on that depth with an equal test, so the shading pass needs no clip and the GPU rejects hidden plates early.
         /// </summary>
         public bool NeedleDepthOnly { get; set; }
+
+        /// <summary>
+        /// Draws the plain triplanar surface with each instance cut by its <see cref="ModelInstance.Dissolve"/> (#1282,
+        /// <c>InstancedModelTriplanarCrossFade</c>): the dither a spruce crosses from one crown to the other in, and the far
+        /// stand's spire to its spruce. A technique of its own, since its clip costs the early depth test, so only the few
+        /// instances in a crossing are drawn through it; read only on the triplanar path, and by none of the techniques of
+        /// their own above it (the needles cut theirs in <see cref="NeedleDepthOnly"/>'s pass).
+        /// </summary>
+        public bool CrossFade { get; set; }
 
         /// <summary>The station deck's ring seams' radii from the axis: the collar's edge and the two rings between the
         /// wedge bands. With <see cref="StationSurface"/>.</summary>
@@ -1475,6 +1484,7 @@ namespace Prazsky.Core.Render
             _mainTechnique = _effect.Techniques["InstancedModel"];
             _triplanarTechnique = _effect.Techniques["InstancedModelTriplanar"];
             _triplanarCoarseTechnique = _effect.Techniques["InstancedModelTriplanarCoarse"];
+            _triplanarCrossFadeTechnique = _effect.Techniques["InstancedModelTriplanarCrossFade"];
             _triplanarDreamTechnique = _effect.Techniques["InstancedModelTriplanarDream"];
             _dreamPaletteAParam = _effect.Parameters["DreamPaletteA"];
             _dreamPaletteBParam = _effect.Parameters["DreamPaletteB"];
@@ -2235,6 +2245,7 @@ namespace Prazsky.Core.Render
                     : StationSurface ? _triplanarStationTechnique
                     : NeedleSurface ? (NeedleDepthOnly ? _needleDepthTechnique : _triplanarNeedleTechnique)
                     : DreamSurface ? _triplanarDreamTechnique
+                    : CrossFade ? _triplanarCrossFadeTechnique
                     : CoarseSurfaceRelief ? _triplanarCoarseTechnique
                     : _triplanarTechnique;
 

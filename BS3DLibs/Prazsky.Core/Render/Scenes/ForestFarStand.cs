@@ -7,7 +7,7 @@ namespace Prazsky.Core.Render
 {
     /// <summary>
     /// The daytime forest's far stand on High and Ultra (#962, <see cref="ForestFarStandConfig"/>): the wood on the hills past
-    /// the planted trees, out to the last ridges in the haze, as spires (<see cref="AuroraStandMesh"/>) and rounded broadleaf
+    /// the planted trees, out to the last ridges in the haze, as spires (<see cref="SpireStandMesh"/>) and rounded broadleaf
     /// crowns (<see cref="ForestCrownStandMesh"/>) by the ten thousand, each kind at a near and a far detail, one instanced draw
     /// each through <c>Forest.fx</c>'s <c>ForestStand</c>, which lights and hazes them as the floor under them is. Before it
     /// the trees stopped at 340 units and the hills carried the forest as a painted canopy colour, which from the play
@@ -57,14 +57,13 @@ namespace Prazsky.Core.Render
 
             //Two spires (a broad one of five tiers, a narrow taller one of six) and two crowns rolled apart, each at a near and
             //a far detail
-            var broad = new AuroraFarStandConfig { Height = stand.SpruceHeight, Radius = stand.SpruceRadius };
-            var narrow = new AuroraFarStandConfig { Height = stand.SpruceHeight * 1.15f, Radius = stand.SpruceRadius * 0.78f };
+            (float Height, float Radius) broad = (stand.SpruceHeight, stand.SpruceRadius), narrow = (stand.SpruceHeight * 1.15f, stand.SpruceRadius * 0.78f);
             _meshes = new IProceduralMesh[]
             {
-                new AuroraStandMesh(device, broad, tiers: 5, sides: 10),
-                new AuroraStandMesh(device, narrow, tiers: 6, sides: 10),
-                new AuroraStandMesh(device, broad, tiers: 3, sides: 8),
-                new AuroraStandMesh(device, narrow, tiers: 3, sides: 8),
+                new SpireStandMesh(device, broad.Height, broad.Radius, tiers: 5, sides: 10),
+                new SpireStandMesh(device, narrow.Height, narrow.Radius, tiers: 6, sides: 10),
+                new SpireStandMesh(device, broad.Height, broad.Radius, tiers: 3, sides: 8),
+                new SpireStandMesh(device, narrow.Height, narrow.Radius, tiers: 3, sides: 8),
                 new ForestCrownStandMesh(device, stand.CrownHeight, stand.CrownRadius, slices: 10, stacks: 6, seed: 96202),
                 new ForestCrownStandMesh(device, stand.CrownHeight * 1.12f, stand.CrownRadius * 0.85f, slices: 10, stacks: 6, seed: 96203),
                 new ForestCrownStandMesh(device, stand.CrownHeight, stand.CrownRadius, slices: 7, stacks: 4, seed: 96202),

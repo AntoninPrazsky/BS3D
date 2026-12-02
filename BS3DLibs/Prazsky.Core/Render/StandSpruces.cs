@@ -5,13 +5,17 @@ namespace Prazsky.Core.Render
 {
     /// <summary>
     /// The aurora's far stand drawn as the planted wood's own spruces wherever the lens comes near it (#1163). Each spire of
-    /// the stand's near ring (<see cref="AuroraStandMesh"/>, the silhouette the hills' skylines are made of) has a spruce of
+    /// the stand's near ring (<see cref="StandSpruceMesh"/>, the silhouette the hills' skylines are made of) has a spruce of
     /// the planting's kind in reserve: one of <see cref="ForestScatterRenderer.CONIFER_VARIANTS"/> (<see cref="VariantFor"/>),
-    /// standing on the spire's foot, turned as it is and as tall. On High a spire within <see cref="SWAP_RADIUS"/> of the lens,
-    /// on Ultra within <see cref="FAR_DETAIL_SWAP_RADIUS"/>, is not drawn (<c>Aurora.fx</c>'s <c>StandVS</c> puts it to a point, <see cref="SwapRadiusFor"/>) and the
-    /// hosts' <see cref="ForestScatterRenderer"/> draws its spruce in its place (<see cref="ForestPasses"/>), in the crown its
+    /// standing where the spire stands, in its proportions, turned and leaning as it does (<see cref="Standing"/> says how
+    /// both do). On High a spire within <see cref="SWAP_RADIUS"/> of the lens, on Ultra within
+    /// <see cref="FAR_DETAIL_SWAP_RADIUS"/>, gives way to it: over the radius's outer <see cref="FADE_WIDTH"/> the two cross in
+    /// a dither (#1282, <see cref="SpruceShare"/>), and nearer than that the spire is not drawn
+    /// (<c>Aurora.fx</c>'s <c>StandVS</c> puts it to a point, <see cref="SwapRadiusFor"/>) and the hosts'
+    /// <see cref="ForestScatterRenderer"/> draws its spruce in its place (<see cref="ForestPasses"/>), in the crown its
     /// distance gives it. So what a tree is drawn as follows its distance from the lens frame by frame, wherever the lens
-    /// flies: a chapter intro's run through the wood ends a dozen units short of the stand, where the spires read as funnels.
+    /// flies: a chapter intro's run through the wood ends a dozen units short of the stand, where a spire is plainly the few
+    /// triangles it is.
     /// The spruces cast nothing, as the spires never did: a shadow thrown from two hundred units off would sweep in across
     /// the snow each time the swap reached its tree.
     /// <para>
@@ -23,7 +27,7 @@ namespace Prazsky.Core.Render
     {
         /// <summary>
         /// How near the lens (horizontally, from the foot) a spire of the stand is drawn as a spruce. Past it the spire is a
-        /// silhouette on a ridge, under the mist's haze; this side of it the spire's four skirts read as funnels.
+        /// silhouette on a ridge, under the mist's haze; this side of it the spire's few arms read as the spikes they are.
         /// <c>Aurora.fx</c>'s <c>StandVS</c> applies the same test to the same floats (<see cref="Swaps"/>).
         /// </summary>
         public const float SWAP_RADIUS = 200f;
@@ -43,6 +47,17 @@ namespace Prazsky.Core.Render
         /// reserve turns into it in the frame. The far ring's spires have none and stay spires, under the haze.
         /// </summary>
         public const float MAXIMUM_SWAP_RADIUS = 1000f;
+
+        /// <summary>
+        /// Over how many units inside the swap's radius a spire crosses to its spruce (#1282). The intro's lens flies some 20
+        /// units a second, so a tree it flies at takes a second, and one beside its way longer. High's whole band stands
+        /// nearer than any spire the play camera sees, so only Ultra's play view has trees in the crossing, at 280 to 300 off,
+        /// and the width is what they cost it: a tree in the band is drawn twice, through programs that clip. Twice as wide
+        /// cost that view 0.2 ms more, and a filmed flight measured no smoother.
+        /// Narrower than what would reach a near crown (<see cref="ForestScatterRenderer.FAR_LENS_RADIUS"/>): a spruce is
+        /// whole before it changes its crown, so no instance is ever in two crossings (<c>StandSprucesTests</c>).
+        /// </summary>
+        public const float FADE_WIDTH = 20f;
 
         /// <summary>The widest this stand swaps from, which <see cref="MostTaken"/> is sized for: <see cref="MAXIMUM_SWAP_RADIUS"/>
         /// under <see cref="RenderDetail.Maximum"/> as it stood when the stand was built, <see cref="FAR_DETAIL_SWAP_RADIUS"/>
@@ -103,10 +118,11 @@ namespace Prazsky.Core.Render
             Radius = RenderDetail.Maximum ? MAXIMUM_SWAP_RADIUS : FAR_DETAIL_SWAP_RADIUS;
             int variants = ForestScatterRenderer.CONIFER_VARIANTS.Length;
             var variantOf = new int[count];
+            var worlds = new Matrix[count];
             var perVariant = new int[variants];
             for (int i = 0; i < count; i++)
             {
-                variantOf[i] = VariantFor(i, spireHeight * places[i].W * looks[i].Z, trees);
+                (variantOf[i], worlds[i]) = Standing(i, places[i], looks[i], spireHeight, sink, trees);
                 perVariant[variantOf[i]]++;
             }
 
@@ -122,29 +138,40 @@ namespace Prazsky.Core.Render
             float inner = float.MaxValue;
             for (int i = 0; i < count; i++)
             {
-                Vector4 place = places[i], look = looks[i];
+                Vector4 place = places[i];
                 int v = variantOf[i];
-
-                //As tall as the spire, the spruce's own trunk and crown together, its foot on the spire's ground and planted
-                //as a planted spruce is (ForestScatter.PlantedWorld). Turned as the spire is: StandVS turns a spire's x
-                //axis towards (cos, sin) of its look, which is CreateRotationY of minus the look's angle
-                float scale = spireHeight * place.W * look.Z / SpruceHeight(trees, ForestScatterRenderer.CONIFER_VARIANTS[v]);
-                float ground = place.Y + sink * place.W;
-                float yaw = -MathF.Atan2(look.X, look.Y);
-
-                //A lean from the spire's tint, which the planting rolled independently of everything here
-                float lean = ForestScatter.TREE_LEAN * Math.Clamp((look.W - 0.8f) / 0.4f, 0f, 1f);
-                float leanAzimuth = yaw * 1.7f + 0.9f;
-
                 Feet[v][filled[v]] = new Vector2(place.X, place.Z);
-                Spruces[v][filled[v]++] = new ModelInstance(ForestScatter.PlantedWorld(place.X, ground, place.Z, scale, yaw, lean, leanAzimuth),
-                    new Vector4(0f, 0f, 0f, 1f));
+                Spruces[v][filled[v]++] = new ModelInstance(worlds[i], new Vector4(0f, 0f, 0f, 1f));
                 inner = MathF.Min(inner, MathF.Sqrt(place.X * place.X + place.Z * place.Z));
             }
 
             MostTaken = new int[variants];
             for (int v = 0; v < variants; v++) MostTaken[v] = MostWithinSwap(Feet[v], Radius);
             InnerRadius = count > 0 ? inner : float.MaxValue;
+        }
+
+        /// <summary>
+        /// How the <paramref name="index"/>th tree of a stand stands, given as the constructor's are: the spruce variant it is and
+        /// its world. <b>Both of its drawings stand by it</b> (#1282), the spruce in reserve and the stand's own mesh
+        /// (<c>AuroraBackdrop</c>, the far ring's too, which have no spruce), so a spire has the very trunk, crown and lean of the
+        /// spruce it crosses to. Until then every spire was one funnel of one shape, and a fifth of them turned into a crown a third
+        /// of its width on a long bare stem.
+        /// </summary>
+        public static (int Variant, Matrix World) Standing(int index, Vector4 place, Vector4 look, float spireHeight, float sink, ForestTreeConfig trees)
+        {
+            float tall = spireHeight * place.W * look.Z;
+            int variant = VariantFor(index, tall, trees);
+
+            //As tall as the stand rolled it, trunk and crown together, its foot on the spire's ground and planted as a planted
+            //spruce is (ForestScatter.PlantedWorld)
+            float scale = tall / SpruceHeight(trees, ForestScatterRenderer.CONIFER_VARIANTS[variant]);
+            float ground = place.Y + sink * place.W;
+            float yaw = -MathF.Atan2(look.X, look.Y);
+
+            //A lean from the tint, which the planting rolled independently of everything here
+            float lean = ForestScatter.TREE_LEAN * Math.Clamp((look.W - 0.8f) / 0.4f, 0f, 1f);
+            float leanAzimuth = yaw * 1.7f + 0.9f;
+            return (variant, ForestScatter.PlantedWorld(place.X, ground, place.Z, scale, yaw, lean, leanAzimuth));
         }
 
         /// <summary>
@@ -174,13 +201,28 @@ namespace Prazsky.Core.Render
             + trees.ConiferCrownHeight * variant.Height;
 
         /// <summary>Whether a spire whose foot is at (<paramref name="x"/>, <paramref name="z"/>) is drawn as its spruce from
-        /// <paramref name="lens"/> where the swap is made (<see cref="SwapRadiusFor"/>): within <paramref name="radius"/> (the
-        /// stand's <see cref="SwapRadius"/>) of it horizontally. <c>StandVS</c> keeps the spire on exactly the other side of the
-        /// same test.</summary>
+        /// <paramref name="lens"/> where the swap is made (<see cref="SwapRadiusFor"/>), whole or arriving
+        /// (<see cref="SpruceShare"/>): within <paramref name="radius"/> (the stand's <see cref="SwapRadius"/>) of it
+        /// horizontally. <c>StandVS</c> keeps the spire whole on exactly the other side of the same test.</summary>
         public static bool Swaps(float x, float z, Vector3 lens, float radius)
         {
             float dx = x - lens.X, dz = z - lens.Z;
             return dx * dx + dz * dz < radius * radius;
+        }
+
+        /// <summary>
+        /// How far a spire's spruce has arrived (#1282): 0 at <paramref name="radius"/> from the lens and beyond, where the
+        /// spire stands whole, 1 a <see cref="FADE_WIDTH"/> nearer and all the way in, where the spruce does. Between them
+        /// the spruce is drawn at a <see cref="ModelInstance.Dissolve"/> of minus this and the spire at plus this, which
+        /// together cover each pixel once. Under <see cref="RenderDetail.Maximum"/> nothing crosses: every spruce in reserve
+        /// is whole.
+        /// </summary>
+        public static float SpruceShare(float x, float z, Vector3 lens, float radius)
+        {
+            if (!Swaps(x, z, lens, radius)) return 0f;
+            if (RenderDetail.Maximum) return 1f;
+            float dx = x - lens.X, dz = z - lens.Z;
+            return Math.Clamp((radius - MathF.Sqrt(dx * dx + dz * dz)) / FADE_WIDTH, 0f, 1f);
         }
 
         /// <summary>

@@ -92,10 +92,15 @@ namespace Prazsky.Core.Render
     /// <summary>
     /// How finely a <see cref="SpruceCrownGeometry"/> is built: how far apart its whorls stand, how many arms each has and
     /// how many rings an arm is made of. Two of them (#733): <see cref="Near"/> for the spruces round the arena, where a
-    /// tree stands large on the screen, and <see cref="Far"/> for the rest of the wood — the same kind of crown, arms that
-    /// leave the stem, hang and turn up, at about a fifth of the triangles. The first build, every spruce of the aurora's eight
-    /// hundred at full detail, cost 0.92 ms a frame, and the cost is the triangles: it measured the same at a quarter of
-    /// the pixels.
+    /// tree stands large on the screen, and <see cref="Far"/> for the rest of the wood. The first build, every spruce of the
+    /// aurora's eight hundred at full detail, cost 0.92 ms a frame, and the cost is the triangles: it measured the same at a
+    /// quarter of the pixels.
+    /// <para>
+    /// <b>The far crown is the near one thinned, not another tree</b> (#1282, <see cref="Of"/>): it grows through the near
+    /// crown's own rolls and keeps one arm in <see cref="Keep"/> of them, wider, with the snow that arm carries. Rolled on
+    /// its own (two rolls, fewer arms by far, lumps of snow three times the size) it was a different tree of the same
+    /// height, and the owner saw every swap of the chapter intro's flight as a graphics bug.
+    /// </para>
     /// </summary>
     public sealed class SpruceDetail
     {
@@ -125,8 +130,24 @@ namespace Prazsky.Core.Render
         /// <summary>The rings an arm shorter than <see cref="SpruceCrownGeometry.SHORT_ARM"/> keeps; null keeps them all.</summary>
         public int[] ShortRings { get; init; }
 
-        /// <summary>How many of the arms carry a lump of snow, against the near crown's share.</summary>
-        public float SnowShare { get; init; } = 1f;
+        /// <summary>
+        /// The detail whose rolls this one grows through, arm for arm (#1282): its whorls, its arms' bearings, reaches and
+        /// curves and which of them carry snow. Null, the detail's own.
+        /// </summary>
+        public SpruceDetail Of { get; init; }
+
+        /// <summary>One arm in this many is built, in the order they are rolled (1: every one).</summary>
+        public int Keep { get; init; } = 1;
+
+        /// <summary>
+        /// Whether an arm grows out of one point in the stem rather than a ring of its own (#1282): eight triangles for a two-ring
+        /// arm where the ring takes twelve, off the part of it the crown's interior hides anyway.
+        /// </summary>
+        public bool PointRoots { get; init; }
+
+        /// <summary>A lump of snow's half-width as a share of its plate's: less than 1 where the plates are widened to stand
+        /// in for the arms left out, so the snow stays near the size it has on the near crown's narrow ones.</summary>
+        public float SnowWidth { get; init; } = 1f;
 
         /// <summary>
         /// The interior's radius as a share of the outline (<see cref="SpruceCrownGeometry.ShadeProfileFor"/>): narrow under
@@ -134,9 +155,6 @@ namespace Prazsky.Core.Render
         /// sprigs on it — a stand read as a wood of masts.
         /// </summary>
         public float Shade { get; init; }
-
-        /// <summary>Added to the seed, so the two details of one variant roll their own arms.</summary>
-        public int Salt { get; init; }
 
         /// <summary>
         /// The spruces round the arena: a whorl every unit of six or seven arms and one to three smaller ones between, three
@@ -157,23 +175,25 @@ namespace Prazsky.Core.Render
             RingRidge = new[] { 0.32f, 1f, 0.55f },
             ShortRings = new[] { 0, 2 },
             Shade = 0.28f,
-            Salt = 0,
         };
 
-        /// <summary>The rest of the wood: fewer, wider arms of two rings, the whorls nearly twice as far apart.</summary>
+        /// <summary>The rest of the wood: every other arm of the near crown, nearly twice as wide and of two rings, its snow
+        /// with it (#1282).</summary>
         public static readonly SpruceDetail Far = new()
         {
-            WhorlSpacing = 1.9f,
-            Arms = 4, ArmsSpread = 2, Between = 0, BetweenSpread = 2,
-            Width = 0.3f,
+            Of = Near,
+            Keep = 2,
+            WhorlSpacing = Near.WhorlSpacing,
+            Arms = Near.Arms, ArmsSpread = Near.ArmsSpread, Between = Near.Between, BetweenSpread = Near.BetweenSpread,
+            Width = 0.2f,
             RingT = new[] { 0f, 0.5f },
             RingWidth = new[] { 0.35f, 1f },
             RingHang = new[] { 0.4f, 1f },
             RingRidge = new[] { 0.4f, 1f },
             ShortRings = null,
-            SnowShare = 0.7f,
-            Shade = 0.38f,
-            Salt = 17,
+            PointRoots = true,
+            SnowWidth = 0.85f,
+            Shade = 0.34f,
         };
     }
 
@@ -308,13 +328,16 @@ namespace Prazsky.Core.Render
         private readonly List<int> _armRoots = new();
         private readonly SpruceDetail _detail;
 
+        //The arms rolled so far, which SpruceDetail.Keep counts by
+        private int _rolled;
+
         private SpruceCrownGeometry(SpruceDetail detail) => _detail = detail;
 
         /// <summary>Builds the crown for one plan at one detail. The same plan, seed and detail always build the same crown.</summary>
         public static SpruceCrownGeometry Build(SpruceWhorlPlan plan, int seed, SpruceDetail detail)
         {
             var crown = new SpruceCrownGeometry(detail);
-            crown.Grow(plan, new Random(unchecked(seed * 7919 + 733 + detail.Salt)));
+            crown.Grow(plan, new Random(unchecked(seed * 7919 + 733)));
             return crown;
         }
 
@@ -451,7 +474,6 @@ namespace Prazsky.Core.Render
         {
             float stem = StemRadius(plan, rootY);
             rootRadius = MathF.Min(rootRadius, ROOT_IN_STEM * stem);
-            _armRoots.Add(_needles.Count);
 
             //The root ring's half-width, so its side edges stand inside the stem's facets too: a branch leaves the stem
             //narrow and its plate widens out along it (#960). Only the far crown's wide plates ever meet it.
@@ -481,13 +503,25 @@ namespace Prazsky.Core.Render
             float hang = run * MathHelper.Lerp(0.18f, 0.4f, f) * (0.8f + 0.4f * (float)rng.NextDouble());
             float ridge = run * 0.15f;
 
+            //The detail whose rolls these are: every roll below is its, whether or not this detail builds the arm (#1282)
+            SpruceDetail rolls = _detail.Of ?? _detail;
+
             //The plate rolls a little about the arm, so the whorl's plates do not all lie in one cone
             float roll = 0.3f * ((float)rng.NextDouble() - 0.5f);
 
             //Whether the arm carries snow, and how much: on its plate where it is flattest, the ring the middle of the arm
             //is built from
-            bool lump = rng.NextDouble() < (lengthShare < 1f ? SNOW_ON_SMALL_ARMS : SNOW_ON_ARMS) * _detail.SnowShare;
+            bool lump = rng.NextDouble() < (lengthShare < 1f ? SNOW_ON_SMALL_ARMS : SNOW_ON_ARMS);
             float lumpSize = 0.8f + 0.5f * (float)rng.NextDouble();
+
+            //The ridge's height at each of the rolled arm's rings
+            int rolledRings = run < SHORT_ARM && rolls.ShortRings != null ? rolls.ShortRings.Length : rolls.RingT.Length;
+            Span<float> ridgeRolls = stackalloc float[rolledRings];
+            for (int r = 0; r < rolledRings; r++) ridgeRolls[r] = (float)rng.NextDouble();
+
+            //An arm this detail leaves out has been rolled whole, so the next one is the near crown's next
+            if (_rolled++ % _detail.Keep != 0) return;
+            _armRoots.Add(_needles.Count);
 
             Vector3 outward = new(MathF.Cos(bearing), 0f, MathF.Sin(bearing));
             Vector3 side = new(-outward.Z, 0f, outward.X);
@@ -515,9 +549,10 @@ namespace Prazsky.Core.Render
                 if (r > 0) along += Vector3.Distance(centre, previousCentre);
 
                 float w = width * _detail.RingWidth[k];
-                if (r == 0) w = MathF.Min(w, rootWidth);
-                float h = hang * _detail.RingHang[k];
-                float ridgeHeight = ridge * _detail.RingRidge[k] * (0.6f + 0.9f * (float)rng.NextDouble());
+                bool point = r == 0 && _detail.PointRoots;
+                if (r == 0) w = point ? 0f : MathF.Min(w, rootWidth);
+                float h = point ? 0f : hang * _detail.RingHang[k];
+                float ridgeHeight = point ? 0f : ridge * _detail.RingRidge[k] * (0.6f + 0.9f * ridgeRolls[Math.Min(r, rolledRings - 1)]);
 
                 Vector3 left = centre - across * w - Vector3.Up * (0.3f * h);
                 Vector3 right = centre + across * w - Vector3.Up * (0.3f * h);
@@ -528,7 +563,16 @@ namespace Prazsky.Core.Render
                 _needles.Add(left, new Vector2(along, -1f)); _needles.Add(crest, new Vector2(along, 0f)); _needles.Add(right, new Vector2(along, 1f));   //the top: at, at+1, at+2
                 _needles.Add(left, new Vector2(along, UNDERSIDE - 1f)); _needles.Add(keel, new Vector2(along, UNDERSIDE)); _needles.Add(right, new Vector2(along, UNDERSIDE + 1f));    //the underside: at+3, at+4, at+5
 
-                if (previous >= 0)
+                if (previous >= 0 && r == 1 && _detail.PointRoots)
+                {
+                    //Out of the point: of each quad below, the triangle that has not collapsed into it
+                    Vector3 axis = (centre + previousCentre) * 0.5f;
+                    _needles.Triangle(previous, at + 1, at, axis);
+                    _needles.Triangle(previous + 2, at + 2, at + 1, axis);
+                    _needles.Triangle(previous + 3, at + 4, at + 3, axis);
+                    _needles.Triangle(previous + 5, at + 5, at + 4, axis);
+                }
+                else if (previous >= 0)
                 {
                     Vector3 axis = (centre + previousCentre) * 0.5f;
                     _needles.Quad(previous, previous + 1, at + 1, at, axis);           //the top, left of the ridge
@@ -548,7 +592,7 @@ namespace Prazsky.Core.Render
                         int next = rings == null ? r + 1 : rings[r + 1];
                         nextCrest = Spine(_detail.RingT[next]) + up * ridge * _detail.RingRidge[next] * 0.8f;
                     }
-                    AddLump(previousCrest, crest, nextCrest, across, up, centre, w, h, lumpSize);
+                    AddLump(previousCrest, crest, nextCrest, across, up, centre, w * _detail.SnowWidth, h, lumpSize);
                 }
 
                 previous = at;

@@ -8,6 +8,7 @@
 //  AuroraCollar - the snow drifted against the foot of every trunk, log and stone of the wood, instanced.
 //  AuroraStand - the far stand: cheap spruces by the ten thousand on the hills past the planted wood, instanced, in two
 //      meshes (AuroraFarStandConfig.Count and FarCount say how many of each).
+//  AuroraStandCrossFade - the same, for those giving way to the planted wood's own spruces where the lens comes near.
 //  AuroraSky - the night sky, depth-READ at the far plane behind all of it.
 //
 //The wood standing in the snow is the hosts' ForestScatterRenderer, lit through the shared instanced effect, which
@@ -33,6 +34,7 @@
 #include "Stars.fxh"
 #include "Shadows.fxh"
 #include "SceneFog.fxh"
+#include "CrossFade.fxh"
 
 float4x4 View;
 float4x4 Projection;
@@ -437,21 +439,27 @@ technique AuroraCollarReduced
 //--- The far stand --------------------------------------------------------------------------------------------------
 
 float3 StandNeedles;    //the needles' colour (linear)
-float3 StandSnow;       //the snow on the tiers' tops
+float3 StandSnow;       //the snow on the arms that carry any
+float3 StandBark;       //the trunk
+float StandFrost;       //how much of that snow lies on the needles of a face turned straight up
 float StandSwapRadius;  //a spire whose foot is nearer the lens than this is drawn by the hosts' wood as a spruce (#1163,
-                        //StandSpruces.Swaps, the same test): 0, none
+                        //StandSpruces.Swaps, the same test), or by both where it is crossing (StandCrossFadePS): 0, none
 
+//One spruce of StandSpruceMesh, in the proportions of the variant the instance stands for (#1282): the spruce the hosts' wood
+//draws in its place near the lens has the same trunk, crown and lean
 struct StandVertexInput
 {
-    float3 Position : POSITION0;
+    float3 Position : POSITION0;     //x and z in crown radii from the axis (y is the authored tree's, for the tools)
     float3 Normal : NORMAL0;
-    float Snow : TEXCOORD0;          //how much of a tier's top the snow lies on, per vertex
+    float4 Material : TEXCOORD0;     //-1 bark, 0 needles to 1 snow; the light that gets to it; the share of the crown's height
+                                     //it belongs to, or below 0 the trunk's; and how far above that it stands, in crown radii
 };
 
 struct StandInstanceInput
 {
-    float4 Place : TEXCOORD1;        //foot in world, and the scale
-    float4 Look : TEXCOORD2;         //yaw (sin, cos), the height's stretch, the needles' tint
+    float4 Place : TEXCOORD1;        //foot in world, and the trunk's height
+    float4 Shape : TEXCOORD2;        //the crown's height, its radius, the needles' tint, and how far its spruce has arrived
+    float4 Stance : TEXCOORD3;       //yaw (sin, cos), and how far it leans over a unit of height (x, z)
 };
 
 struct StandVertexOutput
@@ -459,14 +467,14 @@ struct StandVertexOutput
     float4 Position : SV_POSITION;
     float3 WorldPosition : TEXCOORD0;
     float3 Normal : TEXCOORD1;
-    float2 Material : TEXCOORD2;     //snow, tint
+    float4 Material : TEXCOORD2;     //bark, needles or snow; the light; the tint; the spruce's share
 };
 
 StandVertexOutput StandVS(StandVertexInput input, StandInstanceInput instance)
 {
     StandVertexOutput output;
 
-    float s = instance.Look.x, c = instance.Look.y;
+    float s = instance.Stance.x, c = instance.Stance.y;
 
     //A spruce past where the ground is drawn would stand on nothing: it goes to a point (no triangle to draw). So does one
     //the lens is within the swap of, whose spruce the hosts' wood draws in its place
@@ -474,13 +482,17 @@ StandVertexOutput StandVS(StandVertexInput input, StandInstanceInput instance)
     float onGround = step(max(offGround.x, offGround.y), CoarseReach - 4.0);
     float2 fromLens = instance.Place.xz - CameraPosition.xz;
     float kept = step(StandSwapRadius * StandSwapRadius, dot(fromLens, fromLens));
-    float3 local = input.Position * float3(1.0, instance.Look.z, 1.0) * (instance.Place.w * onGround * kept);
-    float3 world = float3(local.x * c - local.z * s, local.y, local.x * s + local.z * c) + instance.Place.xyz;
-    float3 normal = float3(input.Normal.x * c - input.Normal.z * s, input.Normal.y / instance.Look.z, input.Normal.x * s + input.Normal.z * c);
+
+    float share = input.Material.z;
+    float3 local = float3(input.Position.x, input.Material.w, input.Position.z) * instance.Shape.y;
+    local.y += instance.Place.w * (1.0 + min(share, 0.0)) + instance.Shape.x * max(share, 0.0);
+    local *= onGround * kept;
+    float3 world = float3(local.x * c - local.z * s + local.y * instance.Stance.z, local.y, local.x * s + local.z * c + local.y * instance.Stance.w)
+        + instance.Place.xyz;
 
     output.WorldPosition = world;
-    output.Normal = normal;
-    output.Material = float2(input.Snow, instance.Look.w);
+    output.Normal = float3(input.Normal.x * c - input.Normal.z * s, input.Normal.y, input.Normal.x * s + input.Normal.z * c);
+    output.Material = float4(input.Material.xy, instance.Shape.zw);
     output.Position = mul(mul(float4(world, 1.0), View), Projection);
 
     return output;
@@ -489,12 +501,14 @@ StandVertexOutput StandVS(StandVertexInput input, StandInstanceInput instance)
 float4 StandPS(StandVertexOutput input) : COLOR
 {
     float3 normal = normalize(input.Normal);
-    float3 albedo = lerp(StandNeedles * input.Material.y, StandSnow, 0.55 * input.Material.x * saturate(normal.y * 1.6));
+    float up = saturate(normal.y);
+    float3 albedo = lerp(StandNeedles * input.Material.z, StandSnow, max(saturate(input.Material.x), StandFrost * up * up));
+    albedo = lerp(albedo, StandBark, saturate(-input.Material.x));
 
     float moonFacing = saturate((dot(normal, MoonDirection) + 0.3) / 1.3);
     float auroraFacing = saturate((dot(normal, AuroraLightDirection) + 0.5) / 1.5);
     float3 sky = lerp(SkyLightHorizon, SkyLightZenith, saturate(normal.y * 0.5 + 0.5));
-    float3 color = albedo * (MoonLight * moonFacing + AuroraLight * auroraFacing + sky);
+    float3 color = albedo * input.Material.y * (MoonLight * moonFacing + AuroraLight * auroraFacing + sky);
 
     color = ApplySceneFog(color, CameraPosition, input.WorldPosition);
 
@@ -504,12 +518,28 @@ float4 StandPS(StandVertexOutput input) : COLOR
     return float4(color, 1.0);
 }
 
+//A spire giving way to its spruce (#1282), cut by the complement of the dither the spruce arrives in
+float4 StandCrossFadePS(StandVertexOutput input) : COLOR
+{
+    CrossFadeClip(input.Position.xy, input.Material.w);
+    return StandPS(input);
+}
+
 technique AuroraStand
 {
     pass P0
     {
         VertexShader = compile VS_SHADERMODEL StandVS();
         PixelShader = compile PS_SHADERMODEL StandPS();
+    }
+};
+
+technique AuroraStandCrossFade
+{
+    pass P0
+    {
+        VertexShader = compile VS_SHADERMODEL StandVS();
+        PixelShader = compile PS_SHADERMODEL StandCrossFadePS();
     }
 };
 

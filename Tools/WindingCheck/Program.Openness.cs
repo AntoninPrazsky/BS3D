@@ -98,7 +98,7 @@ namespace BS3D.Tools.WindingCheck
 
             //---- the spruces on High and Ultra (#960): every bough roots in the stem with its root ring left open, and the leader's foot is a rim round it
             ("{FineStem+FineCrown+FineSnow}", 10, "a bough's open 4-point root ring, inside the stem's circle (SpruceCrownTests) yet not wholly inside its eight-facet solid (up to nine a crown), and the leader's open 5-point foot, a rim round the stem (SpruceCrownGeometry.STEM_IN_LEADER)"),
-            ("{FineStem+FineCrownFar+FineSnowFar}", 6, "the same on the far crown (up to five root rings and the leader's foot)"),
+            ("{FineStem+FineCrownFar+FineSnowFar}", 1, "the far crown's leader's open 5-point foot, as the near crown's; its boughs grow out of a point and are shut (#1282, SpruceDetail.PointRoots)"),
         };
 
         /// <summary>

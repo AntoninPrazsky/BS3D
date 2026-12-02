@@ -11,7 +11,8 @@ namespace BS3D.Tests
     /// The aurora's far stand drawn as the planted wood's spruces where the lens comes near it (#1163, <see cref="StandSpruces"/>):
     /// on High and Ultra every spire within <see cref="StandSpruces.SWAP_RADIUS"/> of the lens that the camera's frustum meets is
     /// drawn as its spruce, in the crown its distance gives it, none further and none into the Moon's map; each spruce stands on
-    /// its spire's foot, turned as it is and as tall; Low and Medium, the dial and the play camera swap none, and the radius
+    /// its spire's foot, turned as it is and as tall, and the spire is drawn in that spruce's own proportions; over the swap's outer
+    /// band the two are drawn in complementary dithers, the same trees on both sides (#1282); Low and Medium, the dial and the play camera swap none, and the radius
     /// <c>StandVS</c> is handed is 0 exactly where the passes take none; no lens is within the swap of more spruces than the
     /// passes have room for; and <c>Aurora.fx</c>'s <c>StandVS</c> leaves out exactly the spires the passes swap.
     /// </summary>
@@ -54,34 +55,125 @@ namespace BS3D.Tests
             Matrix camera = ForestCullingTests.ViewProjectionFrom(lens, target);
 
             //The Moon's pass first, as SceneRenderer.DrawShadowMaps runs it: the stand's spruces cast nothing, as the spires never did
-            passes.SunPass(ForestCullingTests.AuroraMoonMap(lens, target), camera, lens, true);
+            passes.SunPass(ForestCullingTests.AuroraMoonMap(lens, target), lens, true);
             HashSet<Vector3> cast = ForestCullingTests.WhereDrawn(passes.Conifers);
             foreach (ModelInstance[] bucket in stand.Spruces)
                 foreach (ModelInstance spruce in bucket) Assert.DoesNotContain(spruce.World.Translation, cast);
 
             passes.CameraPass(camera, lens, true);
-            HashSet<Vector3> drawn = ForestCullingTests.WhereDrawn(passes.Conifers);
+            HashSet<Vector3> whole = ForestCullingTests.WhereDrawn(passes.Conifers);
             HashSet<Vector3> near = ForestCullingTests.WhereDrawn(passes.NearConifers);
+            Dictionary<Vector3, float> arrivingTrunks = Arriving(passes.FadingTrunks), arrivingCrowns = Arriving(passes.FarFading);
             var frustum = new BoundingFrustum(camera);
 
-            int swapped = 0;
+            //What the backdrop draws giving way (its pick of the same frame): the same trees, at the complement
+            var config = new AuroraSceneConfig();
+            (AuroraBackdrop.StandInstance[] planted, AuroraBackdrop.StandSectors sectors) = NearRing(config);
+            AuroraBackdrop.StandSpire[] spires = AuroraBackdrop.Spires(planted, config), picked = new AuroraBackdrop.StandSpire[spires.Length];
+            int count = AuroraBackdrop.PickCrossing(spires, sectors, frustum, lens, radius, picked);
+            var going = new Dictionary<Vector3, float>();
+            for (int i = 0; i < count; i++) going.Add(new Vector3(picked[i].Place.X, picked[i].Place.Y, picked[i].Place.Z), picked[i].Shape.W);
+
+            int swapped = 0, crossed = 0;
             foreach (ModelInstance[] bucket in stand.Spruces)
                 foreach (ModelInstance spruce in bucket)
                 {
                     Vector3 at = spruce.World.Translation;
                     float fromLens = new Vector2(at.X - lens.X, at.Z - lens.Z).Length();
                     bool due = fromLens < radius && ForestScatterRenderer.Meets(frustum, TREE, spruce.World);
-                    Assert.True(due == drawn.Contains(at), $"a spire {fromLens:F1} from the lens is {(due ? "not drawn as its spruce" : "drawn as a spruce")}");
+                    float share = StandSpruces.SpruceShare(at.X, at.Z, lens, radius);
+                    Assert.True((due && share == 1f) == whole.Contains(at), $"a spire {fromLens:F1} from the lens is {(due ? "not drawn as its spruce" : "drawn as a spruce")}");
+                    Assert.True((due && share < 1f) == arrivingTrunks.ContainsKey(at), $"a spire {fromLens:F1} from the lens, its spruce arrived by {share}");
                     if (!due) continue;
                     swapped++;
-                    Assert.Equal(fromLens < ForestScatterRenderer.NEAR_LENS_RADIUS, near.Contains(at));
+                    if (share < 1f)
+                    {
+                        //Arriving, trunk and crown alike, over a spire that is going by the same share: the backdrop culls by whole
+                        //sectors, so it draws every spire the passes draw the spruce of
+                        crossed++;
+                        Assert.Equal(-share, arrivingTrunks[at]);
+                        Assert.Equal(-share, arrivingCrowns[at]);
+                        Assert.True(going.TryGetValue(at, out float gone), $"the spire {fromLens:F1} from the lens does not go as its spruce arrives");
+                        Assert.Equal(share, gone);
+                        //Where a spruce arrives it wears the far crown, so it is never between its two crowns as well
+                        Assert.Equal(0f, ForestScatterRenderer.NearCrownShare(at, lens));
+                    }
+                    Assert.Equal(ForestScatterRenderer.NearCrownShare(at, lens) == 1f, near.Contains(at));
                 }
+            Assert.True(crossed > 0, "no spire was crossing to its spruce");
             Assert.True(swapped > 0, "no spire was swapped from a lens beside the stand");
             return swapped;
         }
 
+        private static Dictionary<Vector3, float> Arriving(ForestPasses.Culled set)
+        {
+            var shares = new Dictionary<Vector3, float>();
+            for (int v = 0; v < set.Items.Length; v++)
+                for (int i = 0; i < set.Counts[v]; i++)
+                    if (set.Items[v][i].Dissolve < 0f) shares.Add(set.Items[v][i].World.Translation, set.Items[v][i].Dissolve);
+            return shares;
+        }
+
+        private static (AuroraBackdrop.StandInstance[], AuroraBackdrop.StandSectors) NearRing(AuroraSceneConfig config)
+        {
+            ForestScatter planting = ForestScatterRenderer.Plant(ForestScatterRenderer.DEFAULT_SEED, config.Terrain,
+                (x, z) => TerrainMirror.AuroraBase(x, z, config));
+            return AuroraBackdrop.PlantStandInstances(config, config.FarStand.InnerRadius, config.FarStand.NearRadius, config.FarStand.Count, 0,
+                AuroraBackdrop.TakenCells(planting));
+        }
+
         [Fact]
-        public void Each_spruce_stands_on_its_spire_s_foot_as_tall_as_the_spire()
+        public void A_spruce_arrives_evenly_over_the_swap_s_outer_band_and_is_whole_inside_it()
+        {
+            foreach (float radius in new[] { StandSpruces.SWAP_RADIUS, StandSpruces.FAR_DETAIL_SWAP_RADIUS })
+            {
+                //Whole before any crown of the planted wood's changes, so no spruce is in two crossings at once
+                Assert.True(radius - StandSpruces.FADE_WIDTH > ForestScatterRenderer.FAR_LENS_RADIUS);
+
+                var lens = new Vector3(3f, 20f, -7f);
+                float before = 0f;
+                for (float distance = radius + 1f; distance >= radius - StandSpruces.FADE_WIDTH - 1f; distance -= 0.05f)
+                {
+                    float share = StandSpruces.SpruceShare(lens.X, lens.Z + distance, lens, radius);
+                    Assert.True(share >= before && share - before <= 0.05f / StandSpruces.FADE_WIDTH * 1.01f + 1e-5f, $"{distance:F2} from the lens a spruce's share steps from {before} to {share}");
+                    before = share;
+                }
+                Assert.Equal(1f, before);
+            }
+        }
+
+        //Each sector's box, which both of the backdrop's draws cull by, holds its spires as they are drawn: their feet, their tips
+        //where they lean to, and the furthest reach of their arms, in both rings
+        [Fact]
+        public void A_sector_s_box_holds_every_spire_of_its_run_whole()
+        {
+            var config = new AuroraSceneConfig();
+            ForestScatter planting = ForestScatterRenderer.Plant(ForestScatterRenderer.DEFAULT_SEED, config.Terrain,
+                (x, z) => TerrainMirror.AuroraBase(x, z, config));
+            HashSet<(int, int)> taken = AuroraBackdrop.TakenCells(planting);
+            AuroraFarStandConfig far = config.FarStand;
+            foreach ((float inner, float outer, int count, int ring) in new[] { (far.InnerRadius, far.NearRadius, far.Count, 0), (far.NearRadius, far.OuterRadius, far.FarCount, 1) })
+            {
+                (AuroraBackdrop.StandInstance[] planted, AuroraBackdrop.StandSectors sectors) = AuroraBackdrop.PlantStandInstances(config, inner, outer, count, ring, taken);
+                AuroraBackdrop.StandSpire[] spires = AuroraBackdrop.Spires(planted, config);
+                int held = 0;
+                for (int s = 0; s < sectors.Count.Length; s++)
+                    for (int i = sectors.Start[s]; i < sectors.Start[s] + sectors.Count[s]; i++)
+                    {
+                        Vector4 place = spires[i].Place, shape = spires[i].Shape, stance = spires[i].Stance;
+                        float tall = place.W + shape.X, arm = shape.Y * StandSpruceMesh.WIDEST;
+                        var tip = new Vector3(place.X + stance.Z * tall, place.Y + tall, place.Z + stance.W * tall);
+                        foreach (Vector3 point in new[] { new Vector3(place.X - arm, place.Y, place.Z - arm), new Vector3(place.X + arm, place.Y, place.Z + arm),
+                            tip - new Vector3(arm, 0f, arm), tip + new Vector3(arm, 0f, arm) })
+                            Assert.True(sectors.Bounds[s].Contains(point) != ContainmentType.Disjoint, $"ring {ring}: spire {i} reaches {point}, outside its sector's {sectors.Bounds[s]}");
+                        held++;
+                    }
+                Assert.Equal(spires.Length, held);
+            }
+        }
+
+        [Fact]
+        public void Each_spruce_stands_on_its_spire_s_foot_as_tall_as_the_spire_and_the_spire_has_its_proportions()
         {
             var config = new AuroraSceneConfig();
             ForestScatter planting = ForestScatterRenderer.Plant(ForestScatterRenderer.DEFAULT_SEED, config.Terrain,
@@ -89,6 +181,7 @@ namespace BS3D.Tests
             (AuroraBackdrop.StandInstance[] spires, _) = AuroraBackdrop.PlantStandInstances(config, config.FarStand.InnerRadius,
                 config.FarStand.NearRadius, config.FarStand.Count, 0, AuroraBackdrop.TakenCells(planting));
             StandSpruces stand = AuroraBackdrop.StandSprucesOf(spires, config);
+            AuroraBackdrop.StandSpire[] drawn = AuroraBackdrop.Spires(spires, config);
 
             int variants = ForestScatterRenderer.CONIFER_VARIANTS.Length;
             var next = new int[variants];
@@ -119,6 +212,20 @@ namespace BS3D.Tests
                 float scale = new Vector3(world.M11, world.M12, world.M13).Length();
                 float spruceTall = StandSpruces.SpruceHeight(config.Terrain.Trees, ForestScatterRenderer.CONIFER_VARIANTS[v]) * scale;
                 Assert.InRange(spruceTall, spireTall * 0.999f, spireTall * 1.001f);
+
+                //The spire as StandVS draws it (#1282): on the spruce's own foot, its trunk, crown and radius the variant's at that
+                //scale, turned and leaning as it does, and whole
+                ForestScatterRenderer.SpruceVariant variant = ForestScatterRenderer.CONIFER_VARIANTS[v];
+                ForestTreeConfig trees = config.Terrain.Trees;
+                Assert.Equal(world.Translation, new Vector3(drawn[i].Place.X, drawn[i].Place.Y, drawn[i].Place.Z));
+                Assert.Equal(trees.ConiferTrunkHeight * variant.Height * (variant.Stand ? trees.ConiferStandTrunk : 1f) * scale, drawn[i].Place.W, 3);
+                Assert.Equal(trees.ConiferCrownHeight * variant.Height * scale, drawn[i].Shape.X, 3);
+                Assert.Equal(trees.ConiferCrownRadius * variant.Width * scale, drawn[i].Shape.Y, 3);
+                Assert.Equal(0f, drawn[i].Shape.W);
+                Vector3 spruceTip = Vector3.Transform(new Vector3(0f, spruceTall / scale, 0f), world);
+                var spireTip = new Vector3(drawn[i].Place.X + drawn[i].Stance.Z * spruceTall, drawn[i].Place.Y + spruceTall, drawn[i].Place.Z + drawn[i].Stance.W * spruceTall);
+                Assert.True(Vector3.Distance(spruceTip, spireTip) < 0.12f, $"spire {i}: its tip {spireTip} stands {Vector3.Distance(spruceTip, spireTip):F2} off its spruce's {spruceTip}");
+                Assert.True(Vector2.Dot(new Vector2(drawn[i].Stance.Y, drawn[i].Stance.X), spruceX) > 0.99999f, $"spire {i} is not turned as its spruce");
 
                 //At a scale the planting rolls, wherever a variant stands that tall at one
                 if (scale >= config.Terrain.Trees.MinScale * 0.999f && scale <= config.Terrain.Trees.MaxScale * 1.001f) planted++;
@@ -240,7 +347,15 @@ namespace BS3D.Tests
             string source = File.ReadAllText(Path.Combine(RepoRoot(), "BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "Aurora.fx"));
             Assert.Contains("float2 fromLens = instance.Place.xz - CameraPosition.xz;", source);
             Assert.Contains("float kept = step(StandSwapRadius * StandSwapRadius, dot(fromLens, fromLens));", source);
-            Assert.Contains("* (instance.Place.w * onGround * kept)", source);
+            Assert.Contains("local *= onGround * kept;", source);
+
+            //And the crossing's: the spire keeps what its spruce leaves out (CrossFade.fxh, one dither for both effects), by the
+            //share the instance carries. The hosts' wood cuts through the same function (Triplanar.fxh, Needles.fxh)
+            Assert.Contains("CrossFadeClip(input.Position.xy, input.Material.w);", source);
+            string shaders = Path.Combine(RepoRoot(), "BS3DLibs", "Prazsky.Shaders", "Content", "Shaders");
+            Assert.Contains("clip(share >= 0 ? order - share : -share - order);", File.ReadAllText(Path.Combine(shaders, "CrossFade.fxh")));
+            foreach (string cut in new[] { "Triplanar.fxh", "Needles.fxh" })
+                Assert.Contains("CrossFadeClip(input.Position.xy, input.Dissolve);", File.ReadAllText(Path.Combine(shaders, "InstancedModel", cut)));
 
             Assert.True(StandSpruces.Swaps(10f, 0f, new Vector3(10f + StandSpruces.SWAP_RADIUS * 0.999f, 5f, 0f), StandSpruces.SWAP_RADIUS));
             Assert.False(StandSpruces.Swaps(10f, 0f, new Vector3(10f + StandSpruces.SWAP_RADIUS, 5f, 0f), StandSpruces.SWAP_RADIUS));

@@ -192,9 +192,9 @@ namespace BS3D.Tools.WindingCheck
             //The aurora's wood too (#733): its spruces roll many more, raggeder whorls, so High and Ultra's boughs are laid
             //out by plans the daytime config never makes
             yield return ("ForestScatterRenderer aurora", () => new ForestScatterRenderer(d, fx, new AuroraSceneConfig().Terrain, 0.3f));
-            //And the aurora's far stand's spire (#963), drawn instanced on the hills
-            yield return ("AuroraStandMesh", () => new AuroraStandMesh(d, new AuroraSceneConfig().FarStand));
-            yield return ("AuroraStandMesh far", () => new AuroraStandMesh(d, new AuroraSceneConfig().FarStand, tiers: 2, sides: 8));
+            //And the aurora's far stand's spruces (#963, #1282), drawn instanced on the hills
+            yield return ("StandSpruceMesh near", () => StandSpruceMesh.Near(d));
+            yield return ("StandSpruceMesh far", () => StandSpruceMesh.Far(d));
             //The daytime forest on High and Ultra (#962): what its wood wears (the broadleaves in leaf, the ferns),
             //off the forest's own planting, and the far stand's spires and broadleaf crowns at both details
             yield return ("ForestDressing", () =>
@@ -208,7 +208,7 @@ namespace BS3D.Tools.WindingCheck
                 ForestFarStandConfig stand = new ForestSceneConfig().FarStand;
                 yield return ($"ForestCrownStandMesh {name}", () => new ForestCrownStandMesh(d, stand.CrownHeight, stand.CrownRadius, slices, stacks));
             }
-            yield return ("ForestStand spire", () => new AuroraStandMesh(d, new AuroraFarStandConfig { Height = 19f, Radius = 3.6f }, tiers: 5, sides: 10));
+            yield return ("ForestStand spire", () => new SpireStandMesh(d, 19f, 3.6f, tiers: 5, sides: 10));
             yield return ("ForestFireflies", () => new ForestFireflies(d, fx, new ForestSceneConfig(), 0.3f));
             //The forest's lamps round the island (#1166): the pole, its ironwork, the shade's lining and the bulb; and the wind
             //turbine on the hills: the tower with its nacelle and spinner, the rotor, the aviation light
