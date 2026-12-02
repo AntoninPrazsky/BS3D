@@ -543,9 +543,15 @@ float3 TiltNormalByHeight(float3 normal, float3 dpdx, float3 dpdy, float dhdx, f
 //to about the pixel's own area at the disc's centre and left the relief whole or nearly.
 static const float RELIEF_FLOOR_SHARE = 0.5;
 
+//
+//The least it can be is there for a pixel with no size at all (both derivatives exactly zero), where the vector normalized
+//is this times the normal. ⚠ Its SQUARE has to be a number the GPU keeps: at 1e-20 the squared length was 1e-40, under
+//float's smallest normal number, which Direct3D flushes to zero, and the floor was no guard (#1252).
+static const float RELIEF_FLOOR_LEAST = 1e-16;
+
 float ReliefFloorOfPixel(float3 dpdx, float3 dpdy)
 {
-    return max(RELIEF_FLOOR_SHARE * sqrt(dot(dpdx, dpdx) * dot(dpdy, dpdy)), 1e-20);
+    return max(RELIEF_FLOOR_SHARE * sqrt(dot(dpdx, dpdx) * dot(dpdy, dpdy)), RELIEF_FLOOR_LEAST);
 }
 
 //The scenes' world floor, an area of 1e-4 world units squared (a pixel 0.01 units across), is kept as a

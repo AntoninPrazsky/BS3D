@@ -129,7 +129,9 @@ float4 GravityPS(PatternVertexShaderOutput input) : COLOR
     float phase = GravityArms * azimuth + GravityWind * log(across + GravitySpiralFloor) + PulseTime * GravitySpeed;
     float limit = saturate(1.0 - fwidth(phase) / GravityBandLimit);
 
-    float wave = 0.5 + 0.5 * sin(phase);
+    //Held inside 0 to 1 (#1252): a GPU's sine may come back a hair past 1, and the powers below have no answer for a base
+    //under zero. ⚠ Not saturate() and not max(.., 0): the compiler takes a sine to be within 1 and removes both
+    float wave = clamp(0.5 + 0.5 * sin(phase), 1e-6, 0.999999);
     float light = pow(wave, GravityStreakSharpness) * limit;
     float dark = pow(1.0 - wave, GravityStreakSharpness) * limit;
 

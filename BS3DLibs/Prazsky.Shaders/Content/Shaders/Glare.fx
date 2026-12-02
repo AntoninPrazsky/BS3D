@@ -28,6 +28,7 @@
 //layer, its sharp copy crossfaded into its blurred one, over the resolved frame.
 
 #include "ShaderTarget.fxh"
+#include "Finite.fxh"
 
 texture SourceTexture;
 sampler2D SourceSampler = sampler_state
@@ -72,13 +73,16 @@ VertexShaderOutput MainVS(float3 position : POSITION0, float2 texCoord : TEXCOOR
 //centred tap averaged 4 of the 16 samples a head texel stands for, and a small hot point (a spark, a star, a
 //neon edge, a glint) entered the pyramid only where it happened to sit - so it shimmered as it moved. Each tap
 //now sits on a 2x2 seam, and the four together read all 16.
+//
+//The average is made a number here (Finite.fxh, #1252): this is the pyramid's only read of the scene, and every level under
+//it spreads what it is given.
 float4 BrightPassPS(VertexShaderOutput input) : COLOR
 {
     float2 q = SourceTexelSize * 0.25;
-    float3 color = (tex2D(SourceSampler, input.TexCoord + float2(-q.x, -q.y)).rgb
+    float3 color = Finite((tex2D(SourceSampler, input.TexCoord + float2(-q.x, -q.y)).rgb
         + tex2D(SourceSampler, input.TexCoord + float2(q.x, -q.y)).rgb
         + tex2D(SourceSampler, input.TexCoord + float2(-q.x, q.y)).rgb
-        + tex2D(SourceSampler, input.TexCoord + float2(q.x, q.y)).rgb) * 0.25;
+        + tex2D(SourceSampler, input.TexCoord + float2(q.x, q.y)).rgb) * 0.25);
 
     //Luminance decides whether it glares; the color it glares with is the pixel's own, which is what
     //keeps a red ball's glare red instead of bleaching everything to white
@@ -104,6 +108,9 @@ technique BrightPass
 //
 //All four channels, not .rgb with an alpha of 1: the overlay layer (#438) comes down through this kernel
 //too, and its alpha is the coverage its composite blends by. The bloom never reads the alpha it gets.
+//
+//Through Finite() for the defocus, whose first step down reads the scene itself (#1252). The bloom's own steps are handed
+//numbers already.
 float4 BloomDownPS(VertexShaderOutput input) : COLOR
 {
     float2 h = SourceTexelSize;
@@ -114,7 +121,7 @@ float4 BloomDownPS(VertexShaderOutput input) : COLOR
     sum += tex2D(SourceSampler, input.TexCoord + float2(-h.x, h.y));
     sum += tex2D(SourceSampler, input.TexCoord + float2(h.x, h.y));
 
-    return sum / 8.0;
+    return Finite(sum / 8.0);
 }
 
 technique BloomDown

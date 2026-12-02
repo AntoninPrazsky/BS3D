@@ -17,6 +17,7 @@
 //below read it directly.
 
 #include "ShaderTarget.fxh"
+#include "Finite.fxh"
 
 //---------------------------------------------------------------------------------------------------------
 //Velocity pass
@@ -165,6 +166,9 @@ float2 SceneTexelSize;
 //The scene under the output pixel whose centre is uv, as the tonemap's resolve reads it: one bilinear tap at a
 //factor of 1 or 2, the box of the whole block at 3 and 4 (point reads, each at a texel's centre). The branch is on a
 //uniform, so it is non-divergent, and nothing inside it takes a gradient.
+//
+//A number always (Finite.fxh, #1252), at each tap and not once at the end: a tap is weighed by how far it reaches, and a NaN
+//weighed by nothing is still a NaN, so one bad texel took every pixel whose smear came near it.
 float3 SceneAt(float2 uv)
 {
     float3 scene = 0;
@@ -184,7 +188,7 @@ float3 SceneAt(float2 uv)
         scene /= SupersampleFactor * SupersampleFactor;
     }
 
-    return scene;
+    return Finite(scene);
 }
 
 float2 TileSourceTexelSize;

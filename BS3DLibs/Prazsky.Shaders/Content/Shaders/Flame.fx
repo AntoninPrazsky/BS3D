@@ -120,11 +120,13 @@ struct FlameVertexOutput
 };
 
 //A camera-facing quad's right vector at a point: horizontal, so the billboard stands upright and turns to
-//face the lens about the vertical only - a fire does not tilt over when the camera looks down at it.
+//face the lens about the vertical only - a fire does not tilt over when the camera looks down at it. A lens straight over the
+//fire has no such side, and any will do (#1252: normalized, the zero vector is four vertices that are not numbers).
 float3 FacingRight(float3 at)
 {
     float3 toCam = CameraPosition - at;
     toCam.y = 0.0;
+    if (dot(toCam, toCam) < 1e-8) toCam = float3(0.0, 0.0, 1.0);
     return normalize(cross(float3(0.0, 1.0, 0.0), normalize(toCam)));
 }
 

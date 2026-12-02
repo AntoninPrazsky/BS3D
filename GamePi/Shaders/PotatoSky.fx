@@ -114,7 +114,9 @@ float3 DreamSky(float3 dir)
     float3 palette = DreamPalette(1.0 + 0.09 * field);
 
     //The ribbons: a sharper fine layer travelling fast across the slow marble
-    float ribbon = 0.5 + 0.5 * sin(dot(bent, float3(9.1, 7.3, 5.7)) * swirl + SkyTime * fast);
+    //Held over zero (#1252): a GPU's sine may come back a hair past 1, and a power has no answer for a base under zero.
+    //⚠ Not saturate() and not max(.., 0): the compiler takes a sine to be within 1 and removes both
+    float ribbon = max(0.5 + 0.5 * sin(dot(bent, float3(9.1, 7.3, 5.7)) * swirl + SkyTime * fast), 1e-6);
     ribbon = pow(ribbon, sharpness);
 
     float3 colour = SkyVoid + palette * (brightness * (0.6 + 0.35 * ribbon));

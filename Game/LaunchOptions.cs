@@ -123,6 +123,11 @@ namespace BS3D
         //Graphics Tools; without them the run says so and makes a plain device. Direct3D's alone.
         internal bool D3DDebug { get; private set; }
 
+        //"nancheck", "nancheck=<frames>" or "nancheck=plant" (#1252): the HDR scene read back every few frames and its pixels that
+        //are not a number counted (NonFiniteCheck), so a division by zero in a shader is a line in the log and not a black speck.
+        //Null without it. The Potato path has no HDR scene and ignores it
+        internal string NanCheck { get; private set; }
+
         //"desktop" (#1059): this run draws through the desktop's renderer even where a Potato chosen on the Quality row is
         //stored (#808). What the Windows and Android builds draw anyway since #1060; the Pi stays held.
         internal bool Desktop { get; private set; }
@@ -761,6 +766,8 @@ namespace BS3D
             //"warp" and "d3ddebug" (#1252): the device of the strict-driver check, decided before it is made
             Row.Flag("warp", o => o.Warp = true),
             Row.Flag("d3ddebug", o => o.D3DDebug = true),
+            Row.Flag("nancheck", o => o.NanCheck = ""),
+            Row.Text("nancheck", (o, v) => o.NanCheck = v, v => NonFiniteCheck.TryParse(v, out _, out _)),
             Row.Text("gpumissing", (o, v) => o.GpuMissing = v),
             //"celebrate" fires the victory display at startup. Clearing a level is the only thing that
             //normally starts it, and clearing one cannot be scripted, so without this the fireworks can be

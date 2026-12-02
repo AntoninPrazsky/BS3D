@@ -81,6 +81,12 @@ namespace Testbed.Diagnostics
         public bool NoPostEffects { get; private set; }
 
         /// <summary>
+        /// <c>nancheck</c>, <c>nancheck=&lt;frames&gt;</c> or <c>nancheck=plant</c> (#1252): the HDR scene read back and its pixels that are
+        /// not a number counted (<see cref="NonFiniteCheck"/>). Null without it.
+        /// </summary>
+        public NonFiniteCheck NonFiniteCheck { get; private set; }
+
+        /// <summary>
         /// <c>nooverc</c>: stop stepping the overcast lerp, so <see cref="SkyLightRig.Overcast"/> stays 0 and
         /// the ambient is the dome's own — <b>which is what the shipping game always draws</b>. It exists for
         /// the same reason <see cref="NoPostEffects"/> does, one layer further in: an A/B has to be taken
@@ -583,6 +589,9 @@ namespace Testbed.Diagnostics
                 //try to load a map called "logfps".
                 else if (string.Equals(arg, "logfps", StringComparison.OrdinalIgnoreCase)) options.LogFrameRate = true;
                 else if (string.Equals(arg, "nopost", StringComparison.OrdinalIgnoreCase)) options.NoPostEffects = true;
+                else if ((string.Equals(arg, "nancheck", StringComparison.OrdinalIgnoreCase) || arg.StartsWith("nancheck=", StringComparison.OrdinalIgnoreCase))
+                    && NonFiniteCheck.TryParse(arg.Length > "nancheck=".Length ? arg.Substring("nancheck=".Length) : "", out int nanEvery, out bool nanPlant))
+                    options.NonFiniteCheck = new NonFiniteCheck(nanEvery, nanPlant);
                 else if (string.Equals(arg, "nooverc", StringComparison.OrdinalIgnoreCase)
                     || string.Equals(arg, "noovercast", StringComparison.OrdinalIgnoreCase)) options.NoOvercast = true;
                 else if (arg.StartsWith("arena=", StringComparison.OrdinalIgnoreCase)) options.Arena = ParseArenaMembers(arg.Substring("arena=".Length));

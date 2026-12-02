@@ -660,6 +660,9 @@ namespace Prazsky.Core.Render
         /// frame of every executable but one page of the game's, skips it and costs nothing.</param>
         public void Resolve(float clockSeconds, float underwaterAmount, float defocusAmount, float defocusFocus = 0f, Texture2D foreground = null)
         {
+            //The scene as it is complete, before anything reads it (nancheck, #1252)
+            NonFiniteCheck?.LookAtScene(_sceneTarget);
+
             //The motion blur first, when a velocity pass was opened this frame (#402): everything below reads the
             //frame it returns instead of the scene target — the defocus blurs the blurred frame, the glare blooms
             //the smeared highlights, and the tonemap resolves it. Null, which is every frame of the two executables
@@ -676,6 +679,7 @@ namespace Prazsky.Core.Render
             DrawGlare(foreground, source);
 
             _device.SetRenderTarget(null);
+            NonFiniteCheck?.LookAtGlare(_bloomChain[0]);
 
             //The constants (exposure, glare intensity, supersample factor, the underwater colours) were set
             //once through the properties and persist on the effect; only what can change goes out per frame
@@ -741,6 +745,12 @@ namespace Prazsky.Core.Render
         /// <param name="effect">The compiled <c>Shaders/MotionBlur</c>, from the executable's own content.</param>
         public MotionBlur EnableMotionBlur(Effect effect) =>
             _motionBlur ??= new MotionBlur(_device, effect, _fullScreenQuad);
+
+        /// <summary>
+        /// The count of the scene's pixels that are not a number (#1252, the <c>nancheck</c> argument), or null, which is every
+        /// ordinary run: it reads the whole scene back. Disposed with the pipeline.
+        /// </summary>
+        public NonFiniteCheck NonFiniteCheck { get; set; }
 
         /// <summary>The motion blur, or null in an executable that never enabled it.</summary>
         public MotionBlur MotionBlur => _motionBlur;
@@ -1292,6 +1302,7 @@ namespace Prazsky.Core.Render
         /// <summary>The targets and the quad are the pipeline's own; the effects are the content manager's.</summary>
         public void Dispose()
         {
+            NonFiniteCheck?.Dispose();
             _sceneTarget?.Dispose();
             if (_bloomChain != null) foreach (RenderTarget2D level in _bloomChain) level?.Dispose();
 
