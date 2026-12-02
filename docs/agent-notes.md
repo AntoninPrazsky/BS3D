@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-02 — #1278 Key mezi zámky, prototyp — desktop RDT-PC, Claude Code
+
+Hotovo: prototyp `KeyLocks` (`Levels/Prototypes`, v žádné sadě): klíč s deskou beze změny, kolem něj osm plochých zámků (třmen u skla, oranžové tělo, klíčová dírka ze dvou skleněných kuliček). Střela do třmenu sundá celý zámek. Level tím dostal sklo. Sonda 27 střel (26–32) proti 12; při 40 střelách zavěšení 0 z 5.
+
+Poučení: dvě výšky dělají dvě řady viditelné (krátký třmen vně, dlouhý uvnitř). Vlastní rozpočet Key (32) je pro sondu bez rezervy, hraje se pod záznamem Teapot (40).
+
+Otevřené: majitel si prototyp zahraje (`C:\Users\panrd\AI\output\level-length\key.cmd`, hraje `summit-glacier`, ne hudbu Key). Zbývají čtyři levely kapitoly.
+
 ## 2026-12-02 — #1278 Teapot mezi dortíky je v kampani — desktop RDT-PC, Claude Code
 
 Hotovo: prototyp nahradil Teapot (level 45, 40 střel, strop po 8 jako dosud; par 50 → 65 s). Majitel: „Ano, tento level s dortíky vypadá dobře!“, zbylo mu asi 13 ze 40. Sonda 26 střel (21–38), zavěšení 0 z 5.

@@ -1062,6 +1062,109 @@ namespace BS3D.Tools.LevelGen
             _ => KEY_METAL[(SilCourse(i, KEY_DEPTH) / 2) % 2],
         };
 
+        //THE KEY AMONG ITS PADLOCKS (#1278), A PROTOTYPE IN NO SET: the sixth level drawn to the length target, by the
+        //template of the five before it: the figure stays cell for cell and what the level gains hangs ROUND it, a
+        //kind of piece of its own.
+        //
+        //Here it is a PADLOCK, a picture one ball thick as the key itself is, in the key's own direction so that it
+        //faces the stand: a shackle (a bar against the glass and two legs, one group) and a body with a keyhole of two
+        //glass balls. A shot on the shackle anywhere takes the lock whole, the one-shot way down every hung piece has
+        //since the Bell; a shot on the body takes the body and its keyhole and leaves the shackle.
+        //
+        //THE GLASS IS THE KEYHOLES' (the owner's ruling of 2026-12-02: glass stays in use from the Umbrella on, and is
+        //where a ball that suits nothing yet goes without breaking the multiplier). The Key had none. Eight keyholes
+        //of two balls are in reach from the first shot, and a landing beside one makes three in any colour.
+        //
+        //WHAT HANGS ON A LEG: a body is ten balls on two legs, five a leg, far under the twenty a link carries before
+        //it opens (the Concertina's lesson, #1290).
+        //
+        //WHERE THEY HANG IS SET BY THE FIGURE: the key is one plane across the field under its board, so the room is
+        //before and behind that plane, and a piece before the key's middle would hide it. Two rows before and two
+        //behind, at the field's two sides: on a short shackle in the outer row and on a long one in the inner, so the
+        //inner lock hangs under the outer and both show from the stand. Two rows of locks stand a row apart, and a
+        //ball landed between them touches both shackles: one shot, two locks.
+
+        //A padlock, a picture one ball thick (PuppetCell): S its shackle, a bar against the glass and two legs; B its
+        //body; o its keyhole
+        private static readonly string[] PADLOCK =
+        {
+            ".S.S.S.S",
+            "..S...S.",
+            ".S.....S",
+            "..B.B.B.",
+            ".B.o.o.B",
+            "..B.B.B.",
+        };
+
+        //The same on a long shackle, four courses lower
+        private static readonly string[] PADLOCK_LONG =
+        {
+            ".S.S.S.S",
+            "..S...S.",
+            ".S.....S",
+            "..S...S.",
+            ".S.....S",
+            "..S...S.",
+            ".S.....S",
+            "..B.B.B.",
+            ".B.o.o.B",
+            "..B.B.B.",
+        };
+
+        /// <summary>One padlock: the plan cell its picture's first column stands in, and whether its shackle is the long one.</summary>
+        private readonly record struct Padlock(int X, int Z, bool Long);
+
+        //Eight: at each side of the field a short one in the outer row and a long one in the inner, before the key
+        //and behind it
+        private static readonly Padlock[] KEY_PADLOCKS =
+        {
+            new(1, 14, false), new(12, 14, false),
+            new(1, 12, true), new(12, 12, true),
+            new(1, 2, false), new(12, 2, false),
+            new(1, 4, true), new(12, 4, true),
+        };
+
+        /// <summary>
+        /// The key among its padlocks. 40 shots and the glass every 8, which is Teapot's budget, the set entry it is
+        /// played under until it takes Key's place (<c>level=Teapot levelfile=</c>): the play probe clears it in 27
+        /// shots (26 to 32 over eight deals) where the key alone takes 12 (11 to 19), and at this budget it hung 0
+        /// times in 5 with the line never nearer than 3.5 and nine shots to spare in the dearest deal. At Key's own 32
+        /// shots the dearest deal had none to spare.
+        /// </summary>
+        private static Design KeyAmongPadlocks() => SilhouetteSolid("KeyLocks", KEY_DEPTH, shots: 40, ceilingStep: 8,
+            PadlockPart, PadlockColour, (x, z, i) => PadlockPart(x, z, i) == 7 ? BallKind.Transparent : BallKind.Normal);
+
+        /// <summary><see cref="KeyPart"/>'s 0 to 4, and round it 5 a padlock's shackle, 6 its body and 7 its keyhole.</summary>
+        private static int PadlockPart(int x, int z, int i)
+        {
+            int figure = KeyPart(x, z, i);
+            if (figure != 0) return figure;
+
+            int k = SilCourse(i, KEY_DEPTH);
+
+            foreach (Padlock padlock in KEY_PADLOCKS)
+            {
+                if (z != padlock.Z) continue;
+
+                switch (PuppetCell(new Puppet(padlock.X, padlock.Z, 0), padlock.Long ? PADLOCK_LONG : PADLOCK, x, i, k, KEY_DEPTH))
+                {
+                    case 'S': return 5;
+                    case 'B': return 6;
+                    case 'o': return 7;
+                }
+            }
+
+            return 0;
+        }
+
+        private static BallType PadlockColour(int x, int z, int i) => PadlockPart(x, z, i) switch
+        {
+            5 => BallType.Type11,     //the shackle, silver
+            6 => BallType.Type9,      //the body, orange
+            7 => BallType.Type4,      //glass: unread
+            _ => KeyColour(x, z, i),
+        };
+
         //=== 7. ROCKET: flying level, crossed fins, glass portholes and a sealed core ====================
 
         private const byte ROCKET_DEPTH = 12;
