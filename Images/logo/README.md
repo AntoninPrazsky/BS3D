@@ -9,6 +9,14 @@ re-cut on any machine rather than only on the one that first drew it.
 | `logo-9110-x4.png` | The upscaled master, 4864x3328, still on its plum background. Re-cut from this, not from the 2048. |
 | `logo-tube-9110.png` | The original render, 1216x832. |
 
+## Larger than 2048, or moving
+
+These three are pictures, and 4864 px is all there is of them. `Tools/logo-blender/build_logo.py`
+builds the same drawing as a Blender scene (#1293): curves, one material, the contour and the glow in
+the compositor. It renders a still at any size and the logo's animation; its `README.md` says how.
+`bs3d-logo-2048.png` stays the logo the game draws, and the scene's colours and proportions are taken
+from it, never the other way round.
+
 ## How they were made
 
 All three steps are the `design-references` skill's, and its `SKILL.md` carries the measured notes
