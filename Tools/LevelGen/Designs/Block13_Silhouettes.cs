@@ -599,6 +599,86 @@ namespace BS3D.Tools.LevelGen
         private static BallKind BellKind(int x, int z, int i) =>
             BellPart(x, z, i) == 4 ? BallKind.Transparent : BallKind.Normal;
 
+        //THE BELL AMONG ITS SWAGS (#1278), A PROTOTYPE IN NO SET: the fourth level drawn to the length target, by the
+        //template of Cat, Fish and Umbrella: the figure stays cell for cell and what the level gains hangs ROUND it, a
+        //kind of piece of its own.
+        //
+        //Here it is a SWAG, the first piece hung by two ends: two threads from the glass and a bar joining their feet.
+        //A string cut anywhere falls; a swag cut at one thread SWINGS from the other, bar and all, and is still there
+        //to shoot ("we want the physics to be seen, it is the core of the game"). The bar taken, two threads are left.
+        //
+        //⚠ A SWAG CUT AT ONE END IS A CHAIN AS LONG AS ITS THREAD AND ITS BAR TOGETHER, and a bar's balls are a whole
+        //ball apart where a thread's are 0.71: it reaches 0.71 a course of its drop and 1 a ball of its bar under the
+        //glass. Swags a course longer than these (drops of 5 and 6) reached 8.2, where the bell's foot is at 6.4: in one
+        //deal of eight a cut swag with unmatched balls stuck on its end swung 4.2 down in one shot's aftermath and came
+        //0.8 from the line. At drops of 4 and 5 the line is never nearer than 5.5 (6.1 is the bell at rest), and the
+        //deepest swing is 1.6. A piece that can be freed is drawn no longer than the figure is deep.
+        //
+        //THE THREADS ARE NOT GOLD HERE: the bell's staves are black and yellow, and yellow threads beside them made one
+        //yellow jumble of bell and loops from the stand. Cyan and magenta are the two colours the bell does not wear.
+        //
+        //WHERE THEY HANG IS SET BY THE FIGURE: a bell is narrow at its shoulder and wide at its lip, so the room is
+        //high, along the field's edges and above the lip, two swags to an edge and none before the middle of the bell.
+        //A swag's end stands two cells from the next edge's, or the lattice ties their threads across the corner.
+
+        /// <summary>
+        /// One swag: a loop hung from the glass by BOTH its ends, two threads and the bar that joins their feet. It lies
+        /// along x in the plan row <paramref name="Row"/>, or turned, along z in the plan column of that number; its
+        /// threads stand in the cells <paramref name="From"/> and <paramref name="To"/>, and the bar is on the course
+        /// <paramref name="Drop"/>.
+        /// </summary>
+        private readonly record struct Swag(int From, int To, int Row, int Drop, bool Turned = false);
+
+        //Eight, two on every edge of the field, a drop of four and of five by turns round it
+        private static readonly Swag[] BELL_SWAGS =
+        {
+            new(2, 5, 15, 4), new(11, 14, 15, 5),
+            new(2, 5, 1, 5), new(11, 14, 1, 4),
+            new(3, 6, 1, 4, Turned: true), new(10, 13, 1, 5, Turned: true),
+            new(3, 6, 15, 5, Turned: true), new(10, 13, 15, 4, Turned: true),
+        };
+
+        /// <summary>
+        /// The bell among its swags. 54 shots and the glass every 10, which is Umbrella's budget, the set entry it is
+        /// played under until it takes Bell's place (<c>level=Umbrella levelfile=</c>): the play probe clears it in 42
+        /// shots (38 to 44 over eight deals) where the bell alone takes 20 (17 to 34), and at this budget it hung 0
+        /// times in 5 with the line never nearer than 4.7 and eleven shots to spare in the dearest deal.
+        /// </summary>
+        private static Design BellInSwags() => SilhouetteSolid("BellSwags", BELL_DEPTH, shots: 54, ceilingStep: 10,
+            SwagPart, SwagColour, (x, z, i) => BellKind(x, z, i), payoff: (x, z, i) => BellPart(x, z, i) == 5);
+
+        /// <summary><see cref="BellPart"/>'s 0 to 5, and round it 6 a thread of a swag and 7 its bar.</summary>
+        private static int SwagPart(int x, int z, int i)
+        {
+            int figure = BellPart(x, z, i);
+            if (figure != 0) return figure;
+
+            int k = SilCourse(i, BELL_DEPTH);
+
+            foreach (Swag swag in BELL_SWAGS)
+            {
+                int along = swag.Turned ? z : x;
+                int across = swag.Turned ? x : z;
+                if (across != swag.Row || along < swag.From || along > swag.To) continue;
+
+                if (k == swag.Drop) return 7;
+                if (k < swag.Drop && (along == swag.From || along == swag.To)) return 6;
+            }
+
+            return 0;
+        }
+
+        //Neither is in the bell (black, yellow, white, the red clapper), so a swag is told from it at a glance
+        private const BallType SWAG_THREAD = BallType.Type5;     //cyan
+        private const BallType SWAG_BAR = BallType.Type6;        //magenta
+
+        private static BallType SwagColour(int x, int z, int i) => SwagPart(x, z, i) switch
+        {
+            6 => SWAG_THREAD,
+            7 => SWAG_BAR,
+            _ => BellColour(x, z, i),
+        };
+
         //=== 4. CAT: a black cat puppet before its curtain, among strings of lanterns hung round it =====
 
         private const byte CAT_DEPTH = 14;

@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-02 — #1278 Bell mezi smyčkami, prototyp — desktop RDT-PC, Claude Code
+
+Hotovo: prototyp `BellSwags` (`Levels/Prototypes`, v žádné sadě): zvon beze změny, kolem něj osm smyček zavěšených za oba konce (dvě azurová vlákna, purpurová příčka). Přestřižená na jednom konci se zhoupne na druhém. Sonda 42 střel (38–44) proti 20; při 54 střelách a stropu po 10 zavěšení 0 z 5.
+
+⚠ Uvolněný kus je řetěz dlouhý jako vlákno i příčka dohromady (příčka 1 na kuličku, vlákno 0,71). O patro delší smyčky se v jednom rozdání z osmi zhouply o 4,2 a skončily 0,8 nad čárou. Kus, který se dá uvolnit, nesmí být delší, než je figura hluboká.
+
+Otevřené: majitel si prototyp zahraje (`C:\Users\panrd\AI\output\level-length\bell.cmd`, pod záznamem Umbrella: hraje `summit-ascent`, ne hudbu Bellu). Zbývá šest levelů kapitoly.
+
 ## 2026-12-02 — #1278 #1289 Umbrella v dešti je v kampani — desktop RDT-PC, Claude Code
 
 Hotovo: prototyp nahradil Umbrellu (level 42, 54 střel, strop po 10). Majitel: déšť baví, deštník je vidět, délka akorát; **skleněné rampouchy z deštníku pryč, sklo má být jen déšť**. Bez nich 424 kuliček, 33 skupin, 40 skla; sonda 39 střel (36–41), zavěšení 0 z 5. Jemu zbylo z 54 asi 27 a 32 (zapsáno na #1279).
