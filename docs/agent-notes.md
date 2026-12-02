@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-02 — #1278 Umbrella v dešti, prototyp — desktop RDT-PC, Claude Code
+
+Hotovo: prototyp `UmbrellaRain` (`Levels/Prototypes`, v žádné sadě): deštník beze změny, kolem něj osm šňůr deště po obvodu pole, azurové články a skleněné kapky po dvou. Sonda 42 střel (39–48) proti 16; při 54 střelách a stropu po 10 se nezavěsil ani jednou z 5.
+
+⚠ Sklo je délka, kterou počet skupin neukáže: kapka není barevná skupina, a přesto stojí střelu. Dvanáct šňůr dalo 56 střel (nad cílem), osm 42. Délku levelu se sklem číst ze sondy.
+
+Otevřené: majitel si prototyp zahraje (`C:\Users\panrd\AI\output\level-length\umbrella.cmd`, pod rozpočtem Ship), pak nahradí Umbrellu s novým rozpočtem. Zbývá sedm levelů kapitoly.
+
 ## 2026-12-02 — #1278 Fish nakreslený na délku je v kampani — desktop RDT-PC, Claude Code
 
 Hotovo: prototyp `FishShoal` je teď level Fish (41): ryba s plátnem beze změny (`FishFigure`), osm rybek na zlatých vláknech; rozpočet zůstal (46 střel, strop po 9), par 60 s místo 35. Prototypový soubor je pryč.
