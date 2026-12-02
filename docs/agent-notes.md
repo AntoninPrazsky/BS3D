@@ -20,6 +20,16 @@ Pravidla:
 
 ---
 
+## 2026-12-02 — #1278 Fish mezi hejnem, prototyp — desktop RDT-PC, Claude Code
+
+Majitel: redraw pokračuje kapitolou Polární záře („Ano, pokračuj 1“), každý level s jiným druhem zavěšeného kusu.
+
+Hotovo: prototyp `FishShoal` (`Levels/Prototypes`, v žádné sadě): ryba s plátnem beze změny, osm plochých rybek na zlatých vláknech. 40 skupin, sonda 33 střel (25–40) proti 12; při 46 střelách a stropu po 9 se nezavěsil ani jednou z 5.
+
+⚠ Plátno přes celou šířku pole: cokoli visí před ním, zakrývá figuru. Místo je jen na okrajích plátna a pod figurou (kus visí za plátnem, které schová jeho vlákno). ⚠ Vodorovný kus se po zásahu do ocasu překlopí a propadne o 1,6; svislý ne. Podrobně `levelgen-design-lessons.md`.
+
+Otevřené: majitel si prototyp zahraje (`C:\Users\panrd\AI\output\level-length\fish.cmd`), pak nahradí Fish. Zbývá osm levelů kapitoly.
+
 ## 2026-12-01 — #1278 Cat nakreslený na délku je v kampani — desktop RDT-PC, Claude Code
 
 Hotovo: prototyp `CatLanterns` je teď level Cat (44): kočka beze změny (`CatFigure`), osm šňůr po dvou „lampionech“, plátno ve svislých pruzích; 44 střel, strop každých 9 (bylo 30 a 7). 38 skupin, sonda 31 střel. Prototypový soubor je pryč.
