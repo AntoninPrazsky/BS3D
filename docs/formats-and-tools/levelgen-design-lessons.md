@@ -80,14 +80,14 @@ A level lasts 45 to 90 seconds from the second chapter on, about 36 to 80 same-c
 - **Its second use is a place to put a ball that suits nothing yet, without breaking the multiplier.** A landing beside glass always makes a match, where a ball with nowhere to go costs a Prism or the streak. He met it on the Bell: the red clapper cannot be reached at the start, and a red ball in the bore goes into the glass at the bell's foot.
 - So a level drawn from here on carries some glass that a shot can reach from the first round, in bodies of two or more, unless the level has a reason against it. In the Aurora that is Teapot, Key and Anchor, which have none today.
 
-**The fifth is the prototype `TeapotCakes`** (`TeapotAmongCakes`, `Game/Levels/Prototypes/TeapotCakes.json`, in no set until the owner has played it): the teapot cell for cell, among cakes.
+**The fifth is Teapot** (the owner played its prototype on 2026-12-02: "yes, this level with the little cakes looks good", about 27 shots of 40): the teapot cell for cell, among cakes.
 
 - **A cake is two layers of sponge and a band of glass between them**, hung by its upper layer against the glass: the stack of #1290 in small (`DrawStack`), and the owner's own word for what he liked in it. A shot into the glass and the lower layer comes off; a shot on the upper layer takes the cake whole.
 - **It is where the level's glass is.** The Teapot had none (its tea is a sealed payoff, which no glass may touch); four bands in the corners are in reach from the first shot.
 - ⚠ **A stack three cells wide has no room for chains**: with a lower layer a cell smaller, hung on chains, the four chains stood round the one middle ball of glass and walled it in, and the gate refused it. At this size the layers are the same and the glass alone holds the lower one.
 - **Where they stand is set by the figure**: the pot with its spout and handle fills the field along x, and before its middle a piece would hide it, so the room is the four corners.
 - ⚠ **The field's cells are not the same on both sides of the axis**: even levels have a cell at -8.5 and none at +8.5, so a piece mirrored from cells 1 to 4 lands on 13 to 16 and takes the margin's cell. Place pieces by their distance from the axis and read the gate's "lateral margin" line.
-- **Measured** (`LevelGen --playfile=`, 8 deals, beside the shipped Teapot): 496 balls, 25 groups and 48 glass against 344, 17 and none; cleared in 25 shots (21 to 31) against 18 (17 to 35, a lottery); 2 % of rounds with nowhere to go against 12 %. At 40 shots and the glass every 8 it hung 0 times in 5, the line never nearer than 4.8, six shots to spare in the dearest deal.
+- **Measured** (`LevelGen --play=Teapot`, 8 deals; the Teapot it replaces had 344 balls, 17 groups and no glass and took the probe 18 shots, 17 to 35, a lottery): 496 balls, 25 groups and 48 glass; cleared in 26 shots (21 to 38), 8 % of rounds with nowhere to go against 12 %. In the sag probe at 40 shots and the glass every 8 it hung 0 times in 5, the line never nearer than 4.8, six shots to spare in the dearest deal. The owner's 27 shots are the probe's: the figure has no shortcut, only the cakes do.
 
 ## A core of glass that lets a body out (#1290)
 
