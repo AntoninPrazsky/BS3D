@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-02 — #1278 Key mezi zámky, prototyp — desktop RDT-PC, Claude Code
+
+Hotovo: prototyp `KeyLocks` (`Levels/Prototypes`, v žádné sadě): klíč s deskou beze změny, kolem něj osm plochých zámků (třmen u skla, oranžové tělo, klíčová dírka ze dvou skleněných kuliček). Střela do třmenu sundá celý zámek. Level tím dostal sklo. Sonda 27 střel (26–32) proti 12; při 40 střelách zavěšení 0 z 5.
+
+Poučení: dvě výšky dělají dvě řady viditelné (krátký třmen vně, dlouhý uvnitř). Vlastní rozpočet Key (32) je pro sondu bez rezervy, hraje se pod záznamem Teapot (40).
+
+Otevřené: majitel si prototyp zahraje (`C:\Users\panrd\AI\output\level-length\key.cmd`, hraje `summit-glacier`, ne hudbu Key). Zbývají čtyři levely kapitoly.
+
 ## 2026-12-02 — #1297 nestálý test a thread pool — desktop RDT-PC, Claude Code (bs3d-08)
 
 Hotovo: test, který jednou spadl při plném běhu, nečekal na chybu v kódu, ale na vlákno. xUnit pouští testy na vláknech poolu a testy s `Parallel.For` ho přeplní. .NET pak na vytíženém stroji přidá další vlákno až po sekundě za každé běžící: naměřeno 23 s a 48 s na 24 vláknech, trpělivost testu je 30 s. `PoolHeadroom` dá poolu rezervu předem: nejdelší čekání v plné sadě kleslo z 8,6 s na 0,06 s.
