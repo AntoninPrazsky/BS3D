@@ -32,7 +32,7 @@ Hotovo: blízká a daleká koruna i špice a její smrk se prolínají ditherem 
 
 Ostatní úvody natočené: Louka a Savana nic neskáčou, Les 164 → 144 (zbytek jsou střihy).
 
-Otevřené: majitelův verdikt v pohybu; APU neměřeno.
+Majitel (verdikt): „Vypadá to OK!“; zavřeno. Otevřené: APU neměřeno.
 
 ## 2026-12-02 — #1278 #1289 Umbrella v dešti je v kampani — desktop RDT-PC, Claude Code
 
