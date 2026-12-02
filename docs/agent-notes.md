@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-02 — #1291 siréna na klávesnici při prohře — desktop RDT-PC, Claude Code (bs3d-08)
+
+Hotovo: přes červené pulzování přejíždí jednou za pulz světle červený paprsek (`KeyLightModel.Siren`), jako otáčející se maják. Bílá je jen uprostřed paprsku; zbytek klávesnice zůstává sytě červený.
+
+⚠ LED svítí úměrně hodnotě, takže bílé stačí čtvrtina. Půlka je na G513 lososová.
+
+Otevřené: verdikt majitele na klávesnici (agent ji nevidí, jdou na ni jen data z okna v popředí).
+
 ## 2026-12-02 — #1292 varování při posledních třech střelách — desktop RDT-PC, Claude Code (bs3d-08)
 
 Hotovo: jednou za level, když zbudou tři koule: nápis přes zaměřovač, krátký pohled kamery na kuličky v hlavni, tři červené bliknutí klávesnice, zavibrování ovladače a tři údery jednoho tónu. Popis je v `docs/game-feedback/last-shots.md`.
