@@ -111,35 +111,54 @@ namespace BS3D.Tools.LevelGen
         private static byte[,,] BuildConcertina()
         {
             byte[,,] parts = new byte[CONCERTINA_GRID, CONCERTINA_GRID, CONCERTINA_DEPTH];
-            int period = PLATE_COURSES + CORE_COURSES;
+            float axis = (CONCERTINA_GRID - 1) * HALF + HALF;
 
-            for (int k = 0; k < CONCERTINA_DEPTH; k++)
+            DrawStack(parts, CONCERTINA_DEPTH, axis, axis, CONCERTINA_PLATES, CONCERTINA_HUB);
+            return parts;
+        }
+
+        /// <summary>
+        /// Draws one stack into a table of parts (by plan cell and course from the glass): square plates of the given
+        /// half-widths from the glass down, a ring of glass between each two flush with the lower one's rim, and the
+        /// chains. It stands about the plan point (<paramref name="cx"/>, <paramref name="cz"/>), given as an even
+        /// level's cells count it; the point has to be a cell's corner there (a whole number and a half), which is a
+        /// cell's middle on an odd level, or the stack is not the same seen from its four sides.
+        /// </summary>
+        /// <param name="depth">The layout's depth, which says which courses stand half a cell over.</param>
+        /// <param name="hub">How far out the top plate's hub reaches; the hanging plates' is <see cref="CONCERTINA_PIN"/>.</param>
+        private static void DrawStack(byte[,,] parts, int depth, float cx, float cz, float[] plates, float hub)
+        {
+            int grid = parts.GetLength(0);
+            int period = PLATE_COURSES + CORE_COURSES;
+            int courses = plates.Length * period - CORE_COURSES;
+
+            for (int k = 0; k < courses; k++)
             {
                 int tier = k / period;
                 bool plate = k % period < PLATE_COURSES;
+                float shift = (depth - 1 - k) % 2 * HALF;
 
-                for (int x = 0; x < CONCERTINA_GRID; x++)
-                    for (int z = 0; z < CONCERTINA_GRID; z++)
+                for (int x = 0; x < grid; x++)
+                    for (int z = 0; z < grid; z++)
                     {
                         //Square plates: how far out a cell is, is the larger of its two offsets
-                        Centred(x, z, CONCERTINA_DEPTH - 1 - k, CONCERTINA_GRID, out float dx, out float dz);
-                        float r = MathF.Max(MathF.Abs(dx), MathF.Abs(dz));
+                        float r = MathF.Max(MathF.Abs(x + shift - cx), MathF.Abs(z + shift - cz));
 
                         if (plate)
                         {
-                            float rim = CONCERTINA_PLATES[tier];
+                            float rim = plates[tier];
 
                             //A hub in the middle of every plate ties its four petals: a shot may take two opposite
                             //ones with the glass, and without a hub the other two would be two flaps. The foot is all
                             //hub: petals round a plate that small would be a ball or two each
                             if (r > rim) continue;
-                            bool foot = tier == CONCERTINA_PLATES.Length - 1;
-                            parts[x, z, k] = foot || r <= (tier == 0 ? CONCERTINA_HUB : CONCERTINA_PIN) ? CON_HUB : CON_PETAL;
+                            bool foot = tier == plates.Length - 1;
+                            parts[x, z, k] = foot || r <= (tier == 0 ? hub : CONCERTINA_PIN) ? CON_HUB : CON_PETAL;
                         }
                         else
                         {
                             //The ring of glass, flush with the rim of the plate under it
-                            float rim = CONCERTINA_PLATES[tier + 1];
+                            float rim = plates[tier + 1];
                             if (r <= rim && r > rim - CONCERTINA_GLASS) parts[x, z, k] = CON_GLASS;
                         }
                     }
@@ -152,29 +171,31 @@ namespace BS3D.Tools.LevelGen
             //on the shorter ones
             List<(int X, int Z, int K)> hung = new();
 
-            for (int tier = 0; tier + 1 < CONCERTINA_PLATES.Length; tier++)
+            for (int tier = 0; tier + 1 < plates.Length; tier++)
             {
                 int above = tier * period + PLATE_COURSES - 1;      //the upper plate's last course
                 int below = (tier + 1) * period;                    //the lower plate's first
-                int middle = CONCERTINA_GRID / 2;
+                int middle = (int)MathF.Floor(cz - HALF);           //the row whose odd-level cell stands on the axis
 
                 //From the middle row outwards by twos: two chains in neighbouring rows are tied to each other by
                 //the lattice into a sheet, and a sheet does not hang slack
-                for (int off = 0; off <= middle; off += 2)
+                for (int off = 0; off < grid; off += 2)
                     foreach (int row in off == 0 ? new[] { middle } : new[] { middle - off, middle + off })
                     {
-                        int upper = Edge(parts, above, row);
-                        int lower = Edge(parts, below, row);
+                        if (row < 0 || row >= grid) continue;
+
+                        int upper = Edge(parts, above, row, cx);
+                        int lower = Edge(parts, below, row, cx);
 
                         //Only where the lower plate's edge stands one cell in from the upper one's: down from
                         //under the upper plate's rim past the glass, and one ball in to the lower plate's rim
                         if (upper < 0 || lower != upper + 1) continue;
 
                         List<(int X, int Z, int K)> chain = new();
-                        for (int k = above + 1; k <= below; k++) Turned(chain, upper, row, k);
+                        for (int k = above + 1; k <= below; k++) Turned(chain, upper, row, k, depth, cx, cz);
 
                         //Not where it would touch a chain already hung, which happens at the corners
-                        if (Touches(chain, hung)) continue;
+                        if (Touches(chain, hung, depth)) continue;
 
                         for (int n = 0; n < chain.Count; n++)
                             parts[chain[n].X, chain[n].Z, chain[n].K] = n % 2 == 0 ? CON_CHAIN_X : CON_CHAIN_Z;
@@ -182,42 +203,37 @@ namespace BS3D.Tools.LevelGen
                         hung.AddRange(chain);
                     }
             }
-
-            return parts;
         }
 
-        /// <summary>The first cell a plate fills in one plan row of one course, coming in from -x; -1 for none.</summary>
-        private static int Edge(byte[,,] parts, int k, int row)
+        /// <summary>The first cell a plate fills in one plan row of one course, coming in from -x as far as the axis; -1 for none.</summary>
+        private static int Edge(byte[,,] parts, int k, int row, float cx)
         {
-            for (int x = 0; x <= CONCERTINA_GRID / 2; x++)
+            for (int x = 0; x <= (int)cx; x++)
                 if (parts[x, row, k] == CON_HUB || parts[x, row, k] == CON_PETAL) return x;
 
             return -1;
         }
 
         /// <summary>
-        /// Adds one cell of a chain and its three quarter turns about the axis, in the order the sides along x, then
-        /// the sides along z, twice: an even index is a cell of a chain on a side along x.
+        /// Adds one cell of a chain and its three quarter turns about the stack's axis, in the order the sides along x,
+        /// then the sides along z, twice: an even index is a cell of a chain on a side along x.
         /// </summary>
-        private static void Turned(List<(int X, int Z, int K)> cells, int x, int z, int k)
+        private static void Turned(List<(int X, int Z, int K)> cells, int x, int z, int k, int depth, float cx, float cz)
         {
-            int mx = Across(x, k), mz = Across(z, k);
+            //A level's cells count from where its first cell stands: half a cell over on an odd level. A quarter turn
+            //takes the offsets (dx, dz) to (-dz, dx)
+            float shift = (depth - 1 - k) % 2 * HALF;
+            float dx = x + shift - cx, dz = z + shift - cz;
 
-            cells.Add((x, z, k));
-            cells.Add((mz, x, k));
-            cells.Add((mx, mz, k));
-            cells.Add((z, mx, k));
+            for (int turn = 0; turn < 4; turn++)
+            {
+                cells.Add(((int)MathF.Round(cx + dx - shift), (int)MathF.Round(cz + dz - shift), k));
+                (dx, dz) = (-dz, dx);
+            }
         }
 
-        /// <summary>
-        /// The cell as far on the other side of the axis, on a course: the axis runs through a cell's corner on an even
-        /// level and through a cell's middle on an odd one (which stands half a cell over), so the two count differently.
-        /// </summary>
-        private static int Across(int cell, int k) =>
-            ((CONCERTINA_DEPTH - 1 - k) % 2 == 0 ? CONCERTINA_GRID : CONCERTINA_GRID - 1) - cell;
-
         /// <summary>Whether any cell of one set is a lattice neighbour of a cell of the other, or the same cell.</summary>
-        private static bool Touches(List<(int X, int Z, int K)> cells, List<(int X, int Z, int K)> others)
+        private static bool Touches(List<(int X, int Z, int K)> cells, List<(int X, int Z, int K)> others, int depth)
         {
             foreach ((int x, int z, int k) in cells)
                 foreach ((int ox, int oz, int ok) in others)
@@ -225,7 +241,7 @@ namespace BS3D.Tools.LevelGen
                     if (Math.Abs(k - ok) > 1) continue;
 
                     //Neighbours are one ball apart: a cell beside it on its level, or one of the four it rests in
-                    float shift = (CONCERTINA_DEPTH - 1 - k) % 2 * HALF, otherShift = (CONCERTINA_DEPTH - 1 - ok) % 2 * HALF;
+                    float shift = (depth - 1 - k) % 2 * HALF, otherShift = (depth - 1 - ok) % 2 * HALF;
                     float dx = x + shift - (ox + otherShift), dz = z + shift - (oz + otherShift), dy = (k - ok) * INV_SQRT_TWO;
 
                     if (dx * dx + dy * dy + dz * dz < 1.1f) return true;
