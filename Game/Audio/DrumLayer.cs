@@ -5,7 +5,7 @@ namespace BS3D.Audio
     /// <summary>
     /// A recording's drums, as a layer the game can turn down (#495): the music relaxes while the cluster hangs safely
     /// high and tightens as it nears the line. The layer is the recording's own drums, separated out of the shipped
-    /// loop by Demucs (<c>C:/Users/panrd/AI/stems/separate_drums.py</c>) and written beside it by
+    /// loop by Demucs (<c>Tools/Generation/separate-drums.py</c>) and written beside it by
     /// <c>Tools/MusicBake --drums</c> as <c>Music/Drums/&lt;recording&gt;.ogg</c> — the same length to the frame and
     /// aligned to it sample for sample, so what plays is <c>full − (1 − g) × drums</c>: at <c>g = 1</c> exactly the
     /// recording as it always was, and below it the same piece with its drums turned down. Not a second generation

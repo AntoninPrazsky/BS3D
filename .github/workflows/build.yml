@@ -150,16 +150,17 @@ jobs:
           if ($code -ne 1 -or $out -notmatch 'OVER CEILING') { throw "ScoreSim --ceiling-scale 0.25 exited $code; the ceiling gate did not fire" }
           exit 0
 
-      # The music's gate with both its limits scaled to a quarter (a peak of -10.5 dBFS, 1.5 s of silence) must refuse
-      # real recordings for both reasons: the shipped set always has recordings over -10.5 dBFS, and deliberate breaks
-      # longer than 1.5 s (mirage-electronica opens on 5.75 s). About a minute, the same decode as the gate above.
-      - name: Self-check - the music gate fires on both limits
+      # The music's gate with its three limits scaled to a quarter (a peak of -10.5 dBFS, 1.5 s of silence, a wrap 1.25x as
+      # sharp as the wave around it) must refuse real recordings for each reason: the shipped set always has recordings over
+      # -10.5 dBFS, deliberate breaks longer than 1.5 s (mirage-electronica opens on 5.75 s), and wraps the codec left a
+      # little sharper than their surroundings (nebula-piano 4.1x). A minute or two, the same decode as the gate above.
+      - name: Self-check - the music gate fires on every limit
         run: |
           $out = dotnet run --project Tools/MusicBake/MusicBake.csproj -c Release --no-build -- --shipped --gate-scale 0.25 | Out-String
           $code = $LASTEXITCODE
-          if ($code -ne 1 -or $out -notmatch 'decodes to .* REFUSED' -or $out -notmatch 'falls silent .* REFUSED') {
+          if ($code -ne 1 -or $out -notmatch 'decodes to .* REFUSED' -or $out -notmatch 'falls silent .* REFUSED' -or $out -notmatch 'clicks at its wrap.* REFUSED') {
             $out
-            throw "MusicBake --shipped --gate-scale 0.25 exited $code; the peak or the silence refusal did not fire"
+            throw "MusicBake --shipped --gate-scale 0.25 exited $code; the peak, the silence or the click refusal did not fire"
           }
           exit 0
 

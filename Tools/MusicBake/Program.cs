@@ -108,10 +108,18 @@ namespace BS3D.Tools.MusicBake
         private const double QUIET_WINDOW_SECONDS = 0.25;
         private const double QUIET_LIMIT_SECONDS = 6.0;
 
-        //The two limits the refusals read: the constants, unless --gate-scale tightens both for CI's "seen to fire" check
+        //A loop may not click where its end meets its start (#1289): how far the wave bends there against the most it bends
+        //within WRAP_FRAMES either side. Five shipped drums layers had a step of 0.8 to 2.8 % of full scale at their wrap, so
+        //the recording clicked once a loop while its drums were turned down, and read 3.7 to 19.1; what the codec alone leaves
+        //at a wrap reads 4.1 at the most (nebula-piano).
+        private const int WRAP_FRAMES = 960;
+        private const double CLICK_LIMIT = 5.0;
+
+        //The limits the refusals read: the constants, unless --gate-scale tightens them for CI's "seen to fire" check
         //(BestPractices §10), which asks the gate to refuse real recordings and fails the build if it does not
         private static double _quietLimitSeconds = QUIET_LIMIT_SECONDS;
         private static float _peakLimit = MusicLevels.MAX_CODEC_PEAK;
+        private static double _clickLimit = CLICK_LIMIT;
 
         //The generated sound effects (#482): the game's effects are baked at 44.1 kHz (ProceduralAudio.SAMPLE_RATE), and
         //a render that is not is refused rather than resampled here. The file is written at a sane peak; the loudness
@@ -284,12 +292,13 @@ namespace BS3D.Tools.MusicBake
                     && float.TryParse(args[++i], NumberStyles.Float, CultureInfo.InvariantCulture, out float scale)
                     && scale > 0f && scale <= 1f)
                 {
-                    //Testing only: CI's "seen to fire" check tightens both refusal limits by the factor and expects
+                    //Testing only: CI's "seen to fire" check tightens every refusal limit by the factor and expects
                     //real recordings to be refused (BestPractices §10)
                     _peakLimit = MusicLevels.MAX_CODEC_PEAK * scale;
                     _quietLimitSeconds = QUIET_LIMIT_SECONDS * scale;
+                    _clickLimit = CLICK_LIMIT * scale;
                     Console.WriteLine(FormattableString.Invariant(
-                        $"[gate] limits scaled by {scale}: post-codec peak {Db(_peakLimit):+0.00;-0.00} dBFS, silence {_quietLimitSeconds:0.##} s (a test of the refusals, not a bake)"));
+                        $"[gate] limits scaled by {scale}: post-codec peak {Db(_peakLimit):+0.00;-0.00} dBFS, silence {_quietLimitSeconds:0.##} s, click {_clickLimit:0.##}x (a test of the refusals, not a bake)"));
                 }
                 else
                 {
@@ -501,11 +510,12 @@ namespace BS3D.Tools.MusicBake
 
         /// <summary>
         /// One recording's drums (#495) -> <c>Game/Music/Drums/&lt;recording&gt;.ogg</c>, the layer the game turns down while
-        /// the cluster hangs safely high. The stem comes from <c>C:/Users/panrd/AI/stems/separate_drums.py</c>, which
+        /// the cluster hangs safely high. The stem comes from <c>Tools/Generation/separate-drums.py</c>, which
         /// separates the SHIPPED recording, so it is aligned to it sample for sample and has to be exactly as long: the
         /// game plays <c>full - (1 - g) * drums</c> and a stem a frame off would leave every hit twice. Nothing is
         /// normalised - its level IS its place in the mix - but it is stored at <see cref="DrumLayer.STORED_SCALE"/>,
-        /// because a separated stem can peak over full scale where its mix does not; a peak still over it is refused.
+        /// because a separated stem can peak over full scale where its mix does not; a peak still over it is refused, and so is
+        /// a layer that clicks at its wrap (<see cref="ClickRefusal"/>).
         /// Written through the tracks' encoder and decoded straight back, as a track is, so the length is proved to survive,
         /// and the line says how loud the drums are and how loud the recording is without them.
         /// </summary>
@@ -583,13 +593,15 @@ namespace BS3D.Tools.MusicBake
             }
 
             double n = Math.Max(1, samples);
-            bool good = back.Length / 4 == frames && calmPeak < 1;
+            string click = back.Length == full.Length ? ClickRefusal(recording, full, back) : null;
+            bool good = back.Length / 4 == frames && calmPeak < 1 && click == null;
 
             Console.WriteLine($"{recording,-20} {frames / (double)rate,6:F2} s  full {Db(Math.Sqrt(fullSum / n)),6:F1}  drums {Db(Math.Sqrt(drumSum / n)),6:F1}"
                 + $"  without {Db(Math.Sqrt(restSum / n)),6:F1} dBFS  peak {peak / DrumLayer.STORED_SCALE:F2}  ogg {ogg.Length / 1024.0,7:F1} KB  decoded {back.Length / 4} of {frames} frames"
                 + $"  calm peak {calmPeak:F2}"
                 + (back.Length / 4 == frames ? "" : "  LENGTH DIFFERS") + (calmPeak < 1 ? "" : "  CLIPS WHEN CALM")
                 + (good && write ? "  -> " + path : "  (not written)"));
+            if (click != null) Console.WriteLine("                 " + click);
 
             if (good && write)
             {
@@ -761,6 +773,16 @@ namespace BS3D.Tools.MusicBake
                 if (overshoot != null)
                 {
                     Console.WriteLine("                 " + overshoot);
+                    read = false;
+                }
+
+                //And one that clicks where its loop begins again, by itself or with its drums turned down (#1289)
+                string layerPath = Path.Combine(dir, "Drums", track + ".ogg");
+                string click = ClickRefusal(track, pcm, null);
+                if (click == null && File.Exists(layerPath)) click = ClickRefusal(track, pcm, OggTrack.Decode(layerPath, TRACK_RATE));
+                if (click != null)
+                {
+                    Console.WriteLine("                 " + click);
                     read = false;
                 }
 
@@ -1260,6 +1282,51 @@ namespace BS3D.Tools.MusicBake
             codecPeak > _peakLimit
                 ? FormattableString.Invariant($"{track} decodes to {Db(codecPeak):+0.00;-0.00} dBFS - over the {Db(_peakLimit):+0.00;-0.00} dBFS the game's {MusicLevels.DECODE_HEADROOM_DB:0.0} dB decode headroom absorbs, so it would clip in play (trim the master in its sidecar): REFUSED")
                 : null;
+
+        /// <summary>
+        /// The line a loop is refused with when it clicks at its wrap (#1289), or null when it does not. The wave's second
+        /// difference over the two joints of the last frame and the first, against the largest in <see cref="WRAP_FRAMES"/>
+        /// either side: a step stands out of it whatever the music is, where the step's own size says nothing beside a loud
+        /// treble. With <paramref name="drums"/> it is the calmest mix the game plays of the two (<see cref="DrumLayer.Mix"/>)
+        /// that is judged: the click lives in the layer, and at full gain the layer is not heard.
+        /// </summary>
+        private static string ClickRefusal(string track, byte[] full, byte[] drums)
+        {
+            int frames = full.Length / 4;
+            if (frames < 2 * WRAP_FRAMES) return null;
+            if (drums != null && drums.Length != full.Length) return $"{track}'s drums layer is {drums.Length / 4} frames and the recording {frames}: REFUSED";
+
+            double cut = (1 - DrumLayer.CALM_GAIN) / DrumLayer.STORED_SCALE;
+            double worst = 0, worstStep = 0;
+
+            for (int channel = 0; channel < 4; channel += 2)
+            {
+                //A frame counted from the wrap, so -1 is the loop's last
+                double At(int frame)
+                {
+                    int b = (frame < 0 ? frames + frame : frame) * 4 + channel;
+                    double value = (short)(full[b] | (full[b + 1] << 8));
+                    if (drums != null) value -= cut * (short)(drums[b] | (drums[b + 1] << 8));
+                    return value / 32768.0;
+                }
+
+                double at = 0, around = 0;
+                for (int frame = -WRAP_FRAMES + 1; frame < WRAP_FRAMES - 1; frame++)
+                {
+                    double bend = Math.Abs(At(frame - 1) - 2 * At(frame) + At(frame + 1));
+                    if (frame == -1 || frame == 0) at = Math.Max(at, bend);
+                    else around = Math.Max(around, bend);
+                }
+
+                //One 16-bit step is the least there is to stand out of
+                double ratio = at / Math.Max(around, 1 / 32768.0);
+                if (ratio > worst) (worst, worstStep) = (ratio, Math.Abs(At(0) - At(-1)));
+            }
+
+            return worst > _clickLimit
+                ? FormattableString.Invariant($"{track} clicks at its wrap{(drums != null ? " with its drums turned down" : "")}: a step of {100 * worstStep:0.0} % of full scale, {worst:0.0}x the wave's sharpest bend around it - over the {_clickLimit:0.##}x a loop may: REFUSED")
+                : null;
+        }
 
         /// <summary>One line of numbers per rendering, with the envelope under it. Returns the integrated loudness.</summary>
         private static double Report(string name, float[] mix, int rate, double bakeMs, double entrySeconds)
