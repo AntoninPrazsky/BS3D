@@ -111,17 +111,18 @@ namespace Prazsky.Core.Render
         /// A cylinder along the local X axis about <paramref name="centre"/>, smooth-shaded around its wall,
         /// with flat end caps — the carriage's axle and the wheel's hub.
         /// </summary>
-        public void AddTubeX(Vector3 centre, float halfLength, float radius, int segments) =>
-            AddTube(centre, Vector3.UnitX, Vector3.UnitY, halfLength, radius, segments);
+        public void AddTubeX(Vector3 centre, float halfLength, float radius, int segments, Vector2 texCoord = default) =>
+            AddTube(centre, Vector3.UnitX, Vector3.UnitY, halfLength, radius, segments, texCoord);
 
         /// <summary>
         /// A cylinder along any <paramref name="axis"/> (unit length) about <paramref name="centre"/>, smooth-shaded
         /// around its wall, with flat end caps — <see cref="AddTubeX"/> is this along X, and the trail legs'
         /// hinge knuckles stand it upright (#403). <paramref name="reference"/> is any unit vector square to the
         /// axis, where the ring's angle starts; along X from Y it lays down exactly the vertices
-        /// <see cref="AddTubeX"/> always did.
+        /// <see cref="AddTubeX"/> always did. <paramref name="texCoord"/> is every vertex's.
         /// </summary>
-        public void AddTube(Vector3 centre, Vector3 axis, Vector3 reference, float halfLength, float radius, int segments)
+        public void AddTube(Vector3 centre, Vector3 axis, Vector3 reference, float halfLength, float radius, int segments,
+            Vector2 texCoord = default)
         {
             Vector3 across = Vector3.Cross(axis, reference);
             Vector3 left = centre - axis * halfLength;
@@ -141,11 +142,12 @@ namespace Prazsky.Core.Render
                     d1 * radius + left,
                     d1 * radius + right,
                     d0 * radius + right,
-                    d0, d1, d1, d0, mid);
+                    d0, d1, d1, d0,
+                    texCoord, texCoord, texCoord, texCoord, mid);
 
                 //End caps, one triangle of the fan each: normals along -axis and +axis
-                AddTriangle(left, d0 * radius + left, d1 * radius + left, -axis, -axis, -axis, -axis);
-                AddTriangle(right, d0 * radius + right, d1 * radius + right, axis, axis, axis, axis);
+                AddTriangle(left, d0 * radius + left, d1 * radius + left, -axis, -axis, -axis, texCoord, texCoord, texCoord, -axis);
+                AddTriangle(right, d0 * radius + right, d1 * radius + right, axis, axis, axis, texCoord, texCoord, texCoord, axis);
             }
         }
 

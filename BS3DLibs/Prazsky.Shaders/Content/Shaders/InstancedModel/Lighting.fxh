@@ -470,3 +470,50 @@ technique InstancedModel
         PixelShader = compile PS_SHADERMODEL MainPS();
     }
 };
+
+//A part that shuts some of itself in (#1288): the gun's wheels, whose plates, hub and rollers hide one another from the
+//sky. The plain material's shading with OcclusionData.w worked out per vertex, from what the mesh carries and from the way
+//its surroundings lie:
+// - Enclosure.x (TEXCOORD0) is how much of its hemisphere a vertex has taken by the part itself, 0 for open air. It is the
+//   mesh's own figure, so it turns with the mesh.
+// - Custom.xyz is the unit direction an instance's surroundings lie in, zero for none: a roller turns in its seat, so what
+//   hides it stands still while its vertices go round, and no figure of the mesh's could say which side faces in.
+//SurfaceOcclusion's own directional term cannot say that: it leaves everything square to the direction fully lit, and a
+//roller's flank is half hidden.
+struct EnclosedVertexInput
+{
+    float4 Position : POSITION0;
+    float3 Normal : NORMAL0;
+    float2 Enclosure : TEXCOORD0;
+};
+
+//A seated part's share of hidden sky, by the cosine between its normal and the direction its surroundings lie in: fitted
+//to a ray cast of the wheel (WheelEnclosureTests repeats it). And what nothing in a wheel goes under, the light that comes in
+//through the gaps.
+static const float ENCLOSED_FLANK = 0.74;
+static const float ENCLOSED_SLOPE = 1.2;
+static const float ENCLOSED_OPENNESS_FLOOR = 0.03;
+
+VertexShaderOutput EnclosedVS(EnclosedVertexInput input, InstanceInput instance)
+{
+    VertexShaderInput plain;
+    plain.Position = input.Position;
+    plain.Normal = input.Normal;
+
+    VertexShaderOutput output = MainVS(plain, instance);
+
+    float3 towards = instance.Custom.xyz;
+    float hidden = input.Enclosure.x + ENCLOSED_FLANK * length(towards) + ENCLOSED_SLOPE * dot(output.WorldNormal, towards);
+    output.OcclusionData = float4(0, 0, 0, clamp(instance.Custom.w - hidden, ENCLOSED_OPENNESS_FLOOR, 1.0));
+
+    return output;
+}
+
+technique InstancedModelEnclosed
+{
+    pass P0
+    {
+        VertexShader = compile VS_SHADERMODEL EnclosedVS();
+        PixelShader = compile PS_SHADERMODEL MainPS();
+    }
+};

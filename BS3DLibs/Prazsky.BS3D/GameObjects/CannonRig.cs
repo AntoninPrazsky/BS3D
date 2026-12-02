@@ -515,9 +515,10 @@ namespace Prazsky.BS3D
         //apart from them STANDING STILL, which is what keeps the wheel legible when nothing turns; and the rubber is dark
         //but not black so the helical flutes still shade, which is what shows the rollers turning (OmniRollerMesh's
         //class note). Measured from pixels against a mask of the two parts, the Game at High in the meadow's daylight
-        //(the gun at rest, 1920x1080, side-on and from behind the flank): the rollers' mean luma 38 to 40 of 255 with
-        //their flutes spread over 93 to 96 (10th to 90th percentile), the plates 62 to 66, a step of +22 to +29 (x1.6
-        //to x1.8 in linear luminance); in the neon city's night 49 against 101. Measure both again before retuning.
+        //(the gun at rest, 1920x1080, side-on and from behind the flank, since #1288 darkened the rollers' inner sides): the
+        //rollers' mean luma 38 and 28 of 255 with their flutes spread over 92 and 79 (10th to 90th percentile), the plates
+        //69 and 57, a step of +31 and +29; in the neon city's night 39 against 101 and 38 against 74. Measure both again
+        //before retuning (docs/testbed/cannon.md has the two cameras).
         //
         //The hub face is the body's own material: a colour of its own would be a third draw (with its shadow and
         //motion passes) for a part its shape already sets apart (OmniWheelMesh.AddHubFace).
@@ -640,6 +641,9 @@ namespace Prazsky.BS3D
         //Where each roller sits in the wheel's frame — constant, so it is solved once and only the spin is
         //multiplied through it per frame
         private Matrix[] _rollerSeats;
+
+        //Which way each roller's surroundings lie in the wheel's frame: what hides it from the sky (#1288)
+        private Vector3[] _rollerSurroundings;
 
         //Scratch for the per-frame spin ∘ seat products, which are the SAME for both wheels (the seats are),
         //so twelve of them are built once a frame and used twice. A field, not a local: this is the gameplay
@@ -776,7 +780,8 @@ namespace Prazsky.BS3D
 
             _wheelRenderer = new InstancedModelRenderer(graphicsDevice, _wheelMesh, WHEEL_COLOR, instancingEffect)
             {
-                SpecularAmbientStrength = WHEEL_SPECULAR_AMBIENT
+                SpecularAmbientStrength = WHEEL_SPECULAR_AMBIENT,
+                Enclosed = true
             };
 
             _rollerMesh = new OmniRollerMesh(graphicsDevice, WHEEL_RADIUS, ROLLER_RADIUS, ROLLER_HALF_LENGTH);
@@ -784,7 +789,8 @@ namespace Prazsky.BS3D
             //The rubber's own highlight, where every other part of the gun keeps the renderer's default
             _rollerRenderer = new InstancedModelRenderer(graphicsDevice, _rollerMesh, ROLLER_COLOR, instancingEffect)
             {
-                SpecularAmbientStrength = ROLLER_SPECULAR_AMBIENT
+                SpecularAmbientStrength = ROLLER_SPECULAR_AMBIENT,
+                Enclosed = true
             };
             _rollerRenderer.SetMaterialSpecular(ROLLER_SPECULAR, ROLLER_SPECULAR_POWER);
 
@@ -792,6 +798,7 @@ namespace Prazsky.BS3D
             //is refused, at load rather than on screen
             _rollerSeats = OmniWheelMesh.RollerSeats(WHEEL_RADIUS, ROLLER_RADIUS, ROLLER_HALF_LENGTH,
                 ROLLER_ROW_OFFSET, ROLLER_ROWS, ROLLERS_PER_ROW);
+            _rollerSurroundings = OmniWheelMesh.RollerSurroundings(_rollerSeats);
             _rollerSpun = new Matrix[_rollerSeats.Length];
 
             //The metal's wear (#1199), off until a host asks (Worn): the barrel scratched down its bore and turned about it,
@@ -1130,9 +1137,11 @@ namespace Prazsky.BS3D
 
             for (int i = 0; i < _rollerSeats.Length; i++)
             {
-                _rollerInstances[i] = new ModelInstance(_rollerSpun[i] * leftWheel, new Vector4(0f, 0f, 0f, 1f));
-                _rollerInstances[_rollerSeats.Length + i] =
-                    new ModelInstance(_rollerSpun[i] * rightWheel, new Vector4(0f, 0f, 0f, 1f));
+                //The same on both wheels: they stand on one axle and roll as one
+                Vector4 surroundings = new(Vector3.TransformNormal(_rollerSurroundings[i], leftWheel), 1f);
+
+                _rollerInstances[i] = new ModelInstance(_rollerSpun[i] * leftWheel, surroundings);
+                _rollerInstances[_rollerSeats.Length + i] = new ModelInstance(_rollerSpun[i] * rightWheel, surroundings);
             }
         }
 

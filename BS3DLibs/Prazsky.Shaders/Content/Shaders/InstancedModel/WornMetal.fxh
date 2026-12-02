@@ -145,19 +145,29 @@ struct WornVSOutput
     float3 LocalNormal : TEXCOORD4;
 };
 
-WornVSOutput WornVS(VertexShaderInput input, InstanceInput instance)
+WornVSOutput WornVertex(VertexShaderOutput main, float4 position, float3 normal)
 {
-    VertexShaderOutput main = MainVS(input, instance);
-
     WornVSOutput output;
     output.Position = main.Position;
     output.WorldPosition = main.WorldPosition;
     output.WorldNormal = main.WorldNormal;
     output.OcclusionData = main.OcclusionData;
-    output.LocalPosition = mul(input.Position, Bone).xyz;
-    output.LocalNormal = mul(float4(input.Normal, 0), Bone).xyz;
+    output.LocalPosition = mul(position, Bone).xyz;
+    output.LocalNormal = mul(float4(normal, 0), Bone).xyz;
 
     return output;
+}
+
+WornVSOutput WornVS(VertexShaderInput input, InstanceInput instance)
+{
+    return WornVertex(MainVS(input, instance), input.Position, input.Normal);
+}
+
+//The wheels' (#1288): a part that shuts some of itself in. ⚠ Not for every worn part: the emitters' turned parts carry a
+//real texture coordinate where this reads how shut in a vertex is, and went dark all over when they came through here.
+WornVSOutput WornEnclosedVS(EnclosedVertexInput input, InstanceInput instance)
+{
+    return WornVertex(EnclosedVS(input, instance), input.Position, input.Normal);
 }
 
 //One layer of scratches over a 2D field laid in the grain's frame (x along it): each cell holds at most one straight
@@ -325,7 +335,7 @@ float4 WornMetalPS(WornVSOutput input) : COLOR
 
     //The scratches: the light's average round the groove, the sky's two halves and a share of the sun (see WEAR_SCRATCH_TONE)
     float3 average = SrgbToLinear(DiffuseColor.rgb) * albedo
-        * (0.5 * (SkyColor + GroundColor) + WEAR_SCRATCH_SUN * DirLight0DiffuseColor * DirLightStrength);
+        * (0.5 * (SkyColor + GroundColor) + WEAR_SCRATCH_SUN * DirLight0DiffuseColor * DirLightStrength) * input.OcclusionData.w;
     shaded.rgb = lerp(shaded.rgb, average, WEAR_SCRATCH_TONE * scratch);
 
     //The sea's submerge fade, as MainPS takes it: the emitters stand in the drain the sea's pool fills
@@ -337,6 +347,15 @@ technique InstancedWornMetal
     pass P0
     {
         VertexShader = compile VS_SHADERMODEL WornVS();
+        PixelShader = compile PS_SHADERMODEL WornMetalPS();
+    }
+};
+
+technique InstancedWornMetalEnclosed
+{
+    pass P0
+    {
+        VertexShader = compile VS_SHADERMODEL WornEnclosedVS();
         PixelShader = compile PS_SHADERMODEL WornMetalPS();
     }
 };
