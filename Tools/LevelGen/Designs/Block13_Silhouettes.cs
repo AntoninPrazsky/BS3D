@@ -24,7 +24,8 @@ namespace BS3D.Tools.LevelGen
         //EVERY LEVEL IS A SOLID, AND EACH HANGS FROM THE GLASS A DIFFERENT WAY. The subjects and the names stay:
         //  Fish      a relief: the fish swells out of its lit screen a cell a step in from its outline, front and back;
         //            eight little fish on gold threads round it (#1278, the second level drawn to the length target)
-        //  Umbrella  a solid of revolution hung by its own crown, twelve gores, a hooked handle, glass icicles on the rim
+        //  Umbrella  a solid of revolution hung by its own crown, twelve gores, a hooked handle; eight strings of rain
+        //            round it, cyan links and glass drops (#1278, the third level drawn to the length target)
         //  Bell      a hollow bell hung by its shoulder, its red clapper sealed behind a floor of four glass panes
         //  Cat       a black cat puppet in the round before its curtain, hung by its ears too, glass eyes; eight strings
         //            of lanterns hung round it (#1278, the first level drawn to the length target)
@@ -48,9 +49,9 @@ namespace BS3D.Tools.LevelGen
         //one plane and go edge-on there like any picture.
         //
         //THE CAMPAIGN'S FIRST GLASS IS THE UMBRELLA'S, the second level: the Fish was where the Cut's card came up
-        //until #1269 took the Cut to the Tower (LevelSet.CUT_FROM_BLOCK), and one new thing a level still holds. Its
-        //icicles hang under the canopy's rim, out
-        //to either side of the red handle that hangs lowest in front of the gun, and each is two balls long, so a
+        //until #1269 took the Cut to the Tower (LevelSet.CUT_FROM_BLOCK), and one new thing a level still holds. It
+        //is the drops of the rain that falls round the umbrella (#1278; until then an icicle under every gore), and
+        //each drop is two balls long, so a
         //landing beside one colours both and makes three with itself: the rule states itself on the first shot
         //that meets glass, the Mirage's Facet lesson brought forward. After it, glass is what a thing in the picture
         //is made of: the bell's floor, the cat's eyes, the rocket's portholes, the crown's diamonds, the guitar's
@@ -82,8 +83,9 @@ namespace BS3D.Tools.LevelGen
         //and the glass.
         //  Fish      368 / 18 / 46   51 %, the black body          Umbrella  368 / 13 / 36   13 %, 24 glass
         //  Bell      352 / 15 / 40   39 %, lip, ribs and panes     Cat       331 / 11 / 30   37 %, the cat; 4 glass
-        //  (Since #1278: Cat 479 / 38 / 44, 26 %, the cat, 2026-12-01; Fish 484 / 40 / 46, 39 %, the fish, 2026-12-02.
-        //  The totals under this table are the ten of 10-12.)
+        //  (Since #1278: Cat 479 / 38 / 44, 26 %, the cat, 2026-12-01; Fish 484 / 40 / 46, 39 %, the fish, 2026-12-02;
+        //  Umbrella 424 / 33 / 54, 11 %, the handle, 40 glass, 2026-12-02. The totals under this table are the ten of
+        //  10-12.)
         //  Teapot    344 / 17 / 40    9 %                          Key       223 / 13 / 32   48 %, the black bow
         //  Rocket    242 / 12 / 28   29 %, 11 glass                Coronet   367 / 21 / 42   24 %, the cap; 19 glass
         //  Guitar    269 / 16 / 34   37 %, 28 glass                Anchor    252 / 14 / 28   13 %
@@ -160,14 +162,6 @@ namespace BS3D.Tools.LevelGen
         /// <summary>Which of <paramref name="wedges"/> equal wedges round the axis a plan offset is in, turned by <paramref name="turn"/>.</summary>
         private static int SilWedge(float dx, float dz, int wedges, float turn = 0f) =>
             SectorIndex(MathF.Atan2(dz, dx), turn, wedges);
-
-        /// <summary>The plan point at the middle of wedge <paramref name="wedge"/> (see <see cref="SilWedge"/>), at radius <paramref name="r"/>.</summary>
-        private static void WedgeMiddle(int wedge, int wedges, float turn, float r, out float px, out float pz)
-        {
-            float angle = ((wedge + HALF) / wedges - HALF - turn) * MathF.Tau;
-            px = r * MathF.Cos(angle);
-            pz = r * MathF.Sin(angle);
-        }
 
         /// <summary>
         /// How far inside its ink a bitmap cell is: 1 on the ink's edge, 2 one cell in, and so on — the Chebyshev
@@ -416,7 +410,7 @@ namespace BS3D.Tools.LevelGen
             _ => FishGround(x, SilCourse(i, FISH_DEPTH)),
         };
 
-        //=== 2. UMBRELLA: a solid of revolution, and the campaign's first glass ===========================
+        //=== 2. UMBRELLA: a solid of revolution in the rain, and the campaign's first glass ===============
 
         private const byte UMBRELLA_DEPTH = 14;
 
@@ -427,20 +421,67 @@ namespace BS3D.Tools.LevelGen
         private const float UMBRELLA_TIP = 1.2f;        //the ferrule at the crown, the handle's colour
         private const int UMBRELLA_GORES = 12;
         private const float UMBRELLA_TURN = 0.03f;      //keeps every cell off a gore's edge
-        private const float UMBRELLA_ICICLE_R = 5.8f;
-        private const int UMBRELLA_ICICLE = 2;          //balls of glass an icicle is long
+
+        //THE UMBRELLA IN THE RAIN (#1278): the third level drawn to the length target, by the template of Cat and
+        //Fish: the figure stays and what the level gains hangs ROUND it, a kind of piece of its own.
+        //
+        //Here it is RAIN, and the rain is the level's glass, the campaign's first. A string of rain is one column of
+        //balls from the glass, links of two cyan balls and drops of two glass balls by turns, a drop at its end. A
+        //landing beside a drop colours both its balls and the three fall with all that hangs under them, in any
+        //colour: the rule states itself on the first shot that meets glass. Landed in cyan the drop joins the links
+        //above and under it, and they go together; and a cyan ball on a string's top link takes the whole string.
+        //
+        //THE GLASS IS THE RAIN'S ALONE (the owner, on playing the prototype, 2026-12-02). The umbrella had an icicle
+        //of glass under every gore, the chapter's first glass before there was rain; with the rain round it he asked
+        //for them off the figure: "the glass that is the rain is enough".
+        //
+        //⚠ GLASS IS LENGTH THE GROUP COUNT DOES NOT SHOW: a drop is no colour group, and each costs the play probe a
+        //shot. With the icicles still on the umbrella, twelve strings (41 groups, 28 drops) took it 56 shots, over the
+        //target's 53, and eight (33 groups, 20 drops) took 42; these eight round the bare umbrella take 39. Read a
+        //glass level's length from the probe, never from its groups.
+        //
+        //WHERE IT FALLS IS SET BY THE FIGURE: the canopy is round and the field is square, its rim 6.4 from the axis
+        //where the field's edge is 7, so the rain falls along the field's edges, clear of the rim (which the lattice
+        //would brace it to: an edge's middle cells stand beside the rim's) and never under the canopy.
+
+        /// <summary>One string of rain: the plan cell it falls down and how many courses long it is, from the glass.</summary>
+        private readonly record struct RainString(int X, int Z, int Length);
+
+        //How many balls a link is and a drop is: two, so a landing beside a drop makes three with it
+        private const int RAIN_LINK = 2;
+
+        //Eight, two on every edge of the field, long and short by turns round it, so every side of the walk has both
+        //before it. Off each edge's middle, where a string would stand beside the canopy's rim.
+        private static readonly RainString[] RAIN =
+        {
+            new(4, 15, 8), new(12, 15, 12),
+            new(15, 12, 8), new(15, 4, 12),
+            new(12, 1, 8), new(4, 1, 12),
+            new(1, 4, 8), new(1, 12, 12),
+        };
+
+        //The rain's links: cyan, which nothing else in the level wears and the aurora's sky does not hold
+        private const BallType RAIN_WATER = BallType.Type5;
 
         /// <summary>
-        /// An umbrella, a solid of revolution hung by its own crown: a stepped canopy of twelve gores in black and white,
-        /// each reaching the glass alone, a red ferrule, shaft and hook in one group, and the campaign's FIRST GLASS - an
-        /// icicle two balls long under the middle of every gore, out under the rim to either side of the handle, which
-        /// hangs lowest and in front of the gun. A landing beside an icicle colours both and the three fall; landed in
-        /// the colour of the gore above, the gore comes down with them. It reads as an umbrella from every side of the walk.
+        /// An umbrella in the rain. The umbrella is a solid of revolution hung by its own crown: a stepped canopy of
+        /// twelve gores in black and white, each reaching the glass alone, and a red ferrule, shaft and hook in one
+        /// group, the hook hanging lowest and in front of the gun; it reads as an umbrella from every side of the
+        /// walk. Round it, along the field's edges, eight strings of rain (<see cref="RAIN"/>), which carry the
+        /// campaign's FIRST GLASS.
+        /// <para>
+        /// 54 shots and the glass every 10: the play probe clears it in 39 shots (36 to 41 over eight deals), and at
+        /// this budget it hung 0 times in 5 with the line never nearer than 2.6 and thirteen shots to spare in the
+        /// dearest deal. The owner cleared the prototype, which still had its icicles, in about 27 and about 22 (#1279).
+        /// </para>
         /// </summary>
-        private static Design Umbrella() => SilhouetteSolid("Umbrella", UMBRELLA_DEPTH, shots: 36, ceilingStep: 7,
-            (x, z, i) => UmbrellaPart(x, z, i), UmbrellaColour, UmbrellaKind);
+        private static Design Umbrella() => SilhouetteSolid("Umbrella", UMBRELLA_DEPTH, shots: 54, ceilingStep: 10,
+            UmbrellaPart, UmbrellaColour, UmbrellaKind);
 
-        /// <summary>0 for air, 1 for the canopy, 2 for the ferrule, the shaft and the hook, 3 for an icicle.</summary>
+        /// <summary>
+        /// 0 for air, 1 for the canopy, 2 for the ferrule, the shaft and the hook, 3 for a link of the rain and 4 for
+        /// a drop of it.
+        /// </summary>
         private static int UmbrellaPart(int x, int z, int i)
         {
             int k = SilCourse(i, UMBRELLA_DEPTH);
@@ -462,100 +503,28 @@ namespace BS3D.Tools.LevelGen
                 if (k >= UMBRELLA_DEPTH - 4 && dx >= 2f && dx <= 3f) return 2;
             }
 
-            if (k > UMBRELLA_RIM && k <= UMBRELLA_RIM + UMBRELLA_ICICLE)
-                for (int gore = 0; gore < UMBRELLA_GORES; gore++)
-                {
-                    WedgeMiddle(gore, UMBRELLA_GORES, UMBRELLA_TURN, UMBRELLA_ICICLE_R, out float px, out float pz);
-                    if (NearestTo(dx, dz, px, pz)) return 3;
-                }
+            foreach (RainString rain in RAIN)
+                if (x == rain.X && z == rain.Z && k < rain.Length)
+                    return k / RAIN_LINK % 2 == 0 ? 3 : 4;
 
             return 0;
         }
 
         private static BallType UmbrellaColour(int x, int z, int i)
         {
-            int part = UmbrellaPart(x, z, i);
-            if (part == 2) return BallType.Type1;        //red handle
-            if (part == 3) return BallType.Type4;        //glass: unread
+            switch (UmbrellaPart(x, z, i))
+            {
+                case 2: return BallType.Type1;       //red handle
+                case 3: return RAIN_WATER;
+                case 4: return BallType.Type4;       //glass: unread
+            }
 
             SilPlan(x, z, i, out float dx, out float dz);
             return SilWedge(dx, dz, UMBRELLA_GORES, UMBRELLA_TURN) % 2 == 0 ? SILHOUETTE_INK : BallType.Type4;
         }
 
         private static BallKind UmbrellaKind(int x, int z, int i) =>
-            UmbrellaPart(x, z, i) == 3 ? BallKind.Transparent : BallKind.Normal;
-
-        //THE UMBRELLA IN THE RAIN (#1278), A PROTOTYPE IN NO SET: the third level drawn to the length target, by the
-        //template of Cat and Fish: the figure stays cell for cell and what the level gains hangs ROUND it, a kind of
-        //piece of its own.
-        //
-        //Here it is RAIN, in the level's own material: the campaign's first glass is this umbrella's icicles, and the
-        //rain is the same glass. A string of rain is one column of balls from the glass, links of two cyan balls and
-        //drops of two glass balls by turns, a drop at its end. A landing beside a drop colours both its balls and the
-        //three fall with all that hangs under them, in any colour (the icicles' lesson, met twenty times more); landed
-        //in cyan the drop joins the links above and under it, and they go together; and a cyan ball on a string's top
-        //link takes the whole string.
-        //
-        //⚠ GLASS IS LENGTH THE GROUP COUNT DOES NOT SHOW: a drop is no colour group, and each costs the play probe a
-        //shot. Twelve strings (41 groups, 28 drops) took it 56 shots, over the target's 53; these eight (33 groups, 20
-        //drops) take 42. Read a glass level's length from the probe, never from its groups.
-        //
-        //WHERE IT FALLS IS SET BY THE FIGURE: the canopy is round and the field is square, its rim 6.4 from the axis
-        //where the field's edge is 7, so the rain falls along the field's edges, clear of the rim (which the lattice
-        //would brace it to: an edge's middle cells stand beside the rim's) and never under the canopy.
-
-        /// <summary>One string of rain: the plan cell it falls down and how many courses long it is, from the glass.</summary>
-        private readonly record struct RainString(int X, int Z, int Length);
-
-        //How many balls a link is and a drop is: two, the icicles' own length, so a landing beside a drop makes three
-        private const int RAIN_LINK = 2;
-
-        //Eight, two on every edge of the field, long and short by turns round it, so every side of the walk has both
-        //before it. Off each edge's middle, where a string would stand beside the canopy's rim.
-        private static readonly RainString[] RAIN =
-        {
-            new(4, 15, 8), new(12, 15, 12),
-            new(15, 12, 8), new(15, 4, 12),
-            new(12, 1, 8), new(4, 1, 12),
-            new(1, 4, 8), new(1, 12, 12),
-        };
-
-        /// <summary>
-        /// The umbrella in the rain. 54 shots and the glass every 10, which is Ship's budget, the set entry it is played
-        /// under until it takes Umbrella's place (<c>level=Ship levelfile=</c>): the play probe clears it in 42 shots
-        /// (39 to 48 over eight deals) where the umbrella alone takes 16, and at this budget it hung 0 times in 5 with
-        /// the line never nearer than 2.7 and eight shots to spare in the dearest deal.
-        /// </summary>
-        private static Design UmbrellaInRain() => SilhouetteSolid("UmbrellaRain", UMBRELLA_DEPTH, shots: 54, ceilingStep: 10,
-            RainPart, RainColour, RainKind);
-
-        /// <summary><see cref="UmbrellaPart"/>'s 0 to 3, and round it 4 a link of the rain and 5 a drop of it.</summary>
-        private static int RainPart(int x, int z, int i)
-        {
-            int figure = UmbrellaPart(x, z, i);
-            if (figure != 0) return figure;
-
-            int k = SilCourse(i, UMBRELLA_DEPTH);
-
-            foreach (RainString rain in RAIN)
-                if (x == rain.X && z == rain.Z && k < rain.Length)
-                    return k / RAIN_LINK % 2 == 0 ? 4 : 5;
-
-            return 0;
-        }
-
-        //The rain's links: cyan, which nothing else in the level wears and the aurora's sky does not hold
-        private const BallType RAIN_WATER = BallType.Type5;
-
-        private static BallType RainColour(int x, int z, int i) => RainPart(x, z, i) switch
-        {
-            4 => RAIN_WATER,
-            5 => BallType.Type4,      //glass: unread
-            _ => UmbrellaColour(x, z, i),
-        };
-
-        private static BallKind RainKind(int x, int z, int i) =>
-            RainPart(x, z, i) is 3 or 5 ? BallKind.Transparent : BallKind.Normal;
+            UmbrellaPart(x, z, i) == 4 ? BallKind.Transparent : BallKind.Normal;
 
         //=== 3. BELL: a hollow bell with a clapper sealed behind a glass floor ===========================
 

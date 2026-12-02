@@ -20,6 +20,16 @@ Pravidla:
 
 ---
 
+## 2026-12-02 — #1278 #1289 Umbrella v dešti je v kampani — desktop RDT-PC, Claude Code
+
+Hotovo: prototyp nahradil Umbrellu (level 42, 54 střel, strop po 10). Majitel: déšť baví, deštník je vidět, délka akorát; **skleněné rampouchy z deštníku pryč, sklo má být jen déšť**. Bez nich 424 kuliček, 33 skupin, 40 skla; sonda 39 střel (36–41), zavěšení 0 z 5. Jemu zbylo z 54 asi 27 a 32 (zapsáno na #1279).
+
+⚠ `--play=`/`--playfile=` hraje level sady pod rozpočtem z commitnutého `Levels.json`: po zvýšení rozpočtu v návrhu tři rozdání „došly střely" přesně na starých 36. Nejdřív přegenerovat sadu.
+
+⚠ Prototyp spuštěný pod cizím záznamem (`level=Ship`) hraje hudbu místa toho záznamu: majitel slyšel `summit-postrock` (v kampani jen Guitar), ne hudbu Umbrelly. Nelíbí se mu, přegenerovat: #1289.
+
+Otevřené: další je Bell. Majitelův nápad na skleněné jádro hustých levelů čeká na rozbor.
+
 ## 2026-12-02 — #1278 Umbrella v dešti, prototyp — desktop RDT-PC, Claude Code
 
 Hotovo: prototyp `UmbrellaRain` (`Levels/Prototypes`, v žádné sadě): deštník beze změny, kolem něj osm šňůr deště po obvodu pole, azurové články a skleněné kapky po dvou. Sonda 42 střel (39–48) proti 16; při 54 střelách a stropu po 10 se nezavěsil ani jednou z 5.
