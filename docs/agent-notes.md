@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-02 — #1294 čára uvnitř trychtýře — desktop RDT-PC, Claude Code (bs3d-08)
+
+Hotovo: zmizela ostrá čára shora dolů uvnitř trychtýře, kterou majitel viděl na Louce, Poušti a v Big Topu (byla ve všech scénách s pevnou zemí). Kreslila ji tmavá šachta za sklem, ne sklo.
+
+⚠ Renderer procedurálního meshe má **bílý odlesk s exponentem 16**, dokud mu ho někdo jménem nevypne (`SetMaterialSpecular`); nulový odlesk v parametrech scény znamená „neurčeno“. Na kuželu se odlesk na rozhraní světla utne podél přímky.
+
+⚠ První vysvětlení (odlesk druhého světla na skle) znělo dobře a bylo špatně: úhel nesouhlasil o šest stupňů. Rozhodlo až `arena=` v Testbedu, jedna část po druhé.
+
 ## 2026-12-02 — #1290 skleněné jádro: prototyp Concertina — desktop RDT-PC, Claude Code
 
 Hotovo: volný prototyp `Concertina` (`Levels/Prototypes`, v žádné sadě): čtyři pevná patra, mezi nimi skleněné trubky, patra navíc spojená volnými řetízky. Střela do skla vypustí vrstvu a spodek klesne, až se řetízky napnou. Sonda 16 střel (12–24), zavěšení 0 z 5, čára nikdy blíž než 4,2.

@@ -318,6 +318,7 @@ namespace Prazsky.Core.Render
         public const float PIT_HOLE_RADIUS = 1.2f;                               //nearly closed at the bottom: a dark receding throat
         public const float PIT_SHEATH_CLEARANCE = 0.35f;                         //how far outside the glass hole the sheath's knee sits: outside at every depth (the gap grows 0 -> this, mouth to hole), never poking through
         public static readonly Vector3 PIT_COLOR = new(0.03f, 0.03f, 0.035f);    //near-black, a touch cool
+        private const float PIT_SPECULAR_POWER = 1f;                             //rough: what is left of the sky in it is the dome's average
 
         private readonly GraphicsDevice _device;
 
@@ -1041,6 +1042,10 @@ namespace Prazsky.Core.Render
                 SpecularAmbientStrength = 0.03f,
                 TwoSidedNormals = 1f
             };
+            //And matte to the lights, which it was not: a procedural mesh's default highlight is white at an exponent of
+            //16, and this renderer, out of the sky lighting, has the default sun in every scene. The highlight stops dead
+            //where that sun's terminator runs, which on a cone is a straight line from the rim to the hole.
+            _pitRenderer.SetMaterialSpecular(Vector3.Zero, PIT_SPECULAR_POWER);
 
             _world = Matrix.CreateTranslation(0f, TOP_Y, 0f);
             _drainWorld = Matrix.CreateTranslation(0f, TOP_Y - DISH_DEPTH, 0f);
