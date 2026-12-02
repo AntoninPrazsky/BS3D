@@ -20,6 +20,34 @@ Pravidla:
 
 ---
 
+## 2026-12-02 — #1295 ohnutý okraj zlatého prstenu nad sklem — desktop RDT-PC, Claude Code (bs3d-08)
+
+Hotovo: límec prstenu leží po celé délce **nad** sklem trychtýře, pod sklo zapadne až jeho poslední kousek. Ohnutý okraj je teď stejné zlato ve všech scénách; dřív ho v průhledných zastíralo sklo a v těch s pevnou zemí ho schovala tmavá šachta. Kolize beze změny, shadery taky.
+
+Majitel: prsten z #1287 „vypadá dobře“ (OK), a k němu „chtěl bych ten zlatý prstenec mít nad sklem trychtýře“.
+
+⚠ Konec límce musí jít pod sklo strmě, jinak hloubka kreslí zuby (#423). Zaoblení před ním má vlastní prstenec vrcholů, jinak natočená normála hrany přebarví celý límec.
+
+Otevřené: verdikt majitele na vzhled (stránka před/po).
+
+## 2026-12-02 — #1294 čára uvnitř trychtýře — desktop RDT-PC, Claude Code (bs3d-08)
+
+Hotovo: zmizela ostrá čára shora dolů uvnitř trychtýře, kterou majitel viděl na Louce, Poušti a v Big Topu (byla ve všech scénách s pevnou zemí). Kreslila ji tmavá šachta za sklem, ne sklo.
+
+⚠ Renderer procedurálního meshe má **bílý odlesk s exponentem 16**, dokud mu ho někdo jménem nevypne (`SetMaterialSpecular`); nulový odlesk v parametrech scény znamená „neurčeno“. Na kuželu se odlesk na rozhraní světla utne podél přímky.
+
+⚠ První vysvětlení (odlesk druhého světla na skle) znělo dobře a bylo špatně: úhel nesouhlasil o šest stupňů. Rozhodlo až `arena=` v Testbedu, jedna část po druhé.
+
+## 2026-12-02 — #1290 skleněné jádro: prototyp Concertina — desktop RDT-PC, Claude Code
+
+Hotovo: volný prototyp `Concertina` (`Levels/Prototypes`, v žádné sadě): čtyři pevná patra, mezi nimi skleněné trubky, patra navíc spojená volnými řetízky. Střela do skla vypustí vrstvu a spodek klesne, až se řetízky napnou. Sonda 16 střel (12–24), zavěšení 0 z 5, čára nikdy blíž než 4,2.
+
+⚠ Řetízek z jedné kuličky je pod těžkým nákladem guma (pružiny 15 Hz): čtyři stejně velká patra spustila spodek o 9 a v jednom rozdání z osmi pod čáru. Patra se proto dolů zmenšují.
+
+⚠ Čtyři řetízky nakreslené jedním pravidlem vyšly dvou délek (liché patro stojí o půl buňky vedle) a patro viselo nakřivo. Nakreslit jeden a otočit ho.
+
+Otevřené: majitel si prototyp zahraje (`C:\Users\panrd\AI\output\level-length\concertina.cmd`, pod záznamem Anchor). Pak Teapot.
+
 ## 2026-12-02 — #1278 Bell mezi smyčkami je v kampani; sklo od Umbrelly dál — desktop RDT-PC, Claude Code
 
 Hotovo: prototyp nahradil Bell (level 43, 54 střel, strop po 10): šest smyček s horní příčkou. Majitel: „délka je nyní dobrá, horní příčka je praktická“, zbylo mu asi 29 z 54. Sonda 43 střel (36–46), zavěšení 0 z 5.
