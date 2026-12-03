@@ -2,7 +2,7 @@
 
 Part of [The scenes](../scenes.md).
 
-What happens where the sea meets something solid or the lens: a ball that falls into it, the drain's standing pool, the camera diving under. The water itself is in [The sea](sea.md). Everything here rests on one fact: **the open water writes no depth** (`DepthStencilState.DepthRead` in `SeaBackdrop.Draw`, restored to `Default` after it). The island is drawn after the sea, is opaque and owns its own depth.
+What happens where the sea meets something solid or the lens: a ball that falls into it, the drain's standing pool, the camera diving under. The water itself is in [The sea](sea.md). Everything here rests on one fact: **the open water writes no depth** (`DepthStencilState.DepthRead` in `SeaBackdrop.Draw`, restored to `Default` after it). The island is opaque, writes its own depth and is drawn before the sea (#1267, "Where the swell strikes the island" in [The sea](sea.md)); the balls, the gun and the drain come after it.
 
 ## A missed ball sinks instead of being cut off (#131)
 

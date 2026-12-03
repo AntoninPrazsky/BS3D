@@ -139,7 +139,7 @@ namespace BS3D.Tests
                 string code = CodeOf(host);
                 int sky = code.IndexOf("DrawEnvironmentBlended(_scene, sceneFrame)", StringComparison.Ordinal);
                 int shimmer = code.IndexOf("DrawHorizonRefraction(_scene, sceneFrame, _pipeline)", StringComparison.Ordinal);
-                int island = code.IndexOf("_island.DrawIsland(", StringComparison.Ordinal);
+                int island = code.IndexOf("if (!lapped) _island.DrawIsland(", StringComparison.Ordinal);   //lapped: the sea alone (#1267)
 
                 Assert.True(sky >= 0 && shimmer > sky && island > shimmer, $"{host} does not draw the shimmer between the environment's second half and the island");
             }

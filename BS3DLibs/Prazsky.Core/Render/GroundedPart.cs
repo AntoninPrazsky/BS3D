@@ -1,3 +1,6 @@
+using Microsoft.Xna.Framework;
+using System;
+
 namespace Prazsky.Core.Render
 {
     /// <summary>
@@ -17,5 +20,19 @@ namespace Prazsky.Core.Render
 
         /// <summary>Those nothing in the arena can be in front of, after the last of the screen's own draws.</summary>
         BeforeArena
+    }
+
+    /// <summary>Which of the two parts a thing standing round the island belongs to.</summary>
+    internal static class GroundedParts
+    {
+        /// <summary>
+        /// Whether what stands at <paramref name="position"/> is something the <paramref name="lens"/> looks at the arena across:
+        /// the lens is farther out on its bearing than anything in the arena. That upright plane at the island's edge parts the
+        /// two: what is asked about is outside it whole and the arena inside, so from a lens beyond it nothing in the arena can
+        /// cover it, and from one within it, it can cover nothing in the arena. The savanna's fires (#1266,
+        /// <c>CampfireOrderTests</c> holds them to being outside) and the sea's breakers (#1267).
+        /// </summary>
+        public static bool StandsBeforeArena(Vector3 position, Vector3 lens) =>
+            lens.X * position.X + lens.Z * position.Z > ArenaIsland.RADIUS * MathF.Sqrt(position.X * position.X + position.Z * position.Z);
     }
 }

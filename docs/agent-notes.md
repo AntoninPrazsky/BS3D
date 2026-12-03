@@ -20,6 +20,15 @@ Pravidla:
 
 ---
 
+## 2026-12-03 — #1267 vlny narážejí do ostrova — desktop RDT-PC, Claude Code (bs3d-08)
+
+- Hotovo: voda vystřikuje nad okraj tam, kde kreslená vlna opravdu narazí do zdi (`BreakerStrikes`, `SeaBreakers`, `Breakers.fx`), kolem ostrova leží pěna a hřebeny šplhají po kameni. Testy `SeaBreakerTests`, dvacet vložených chyb je shodilo.
+- Moře běželo proti vlastnímu větru. Znaménko fáze je teď `- w*t` i v laguně.
+- ⚠ Poučení: voda nezapisuje hloubku, takže kámen kreslený po ní překreslil každý hřeben před sebou. To byla ta stížnost „prochází a nenaráží“. V moři se proto barva ostrova kreslí před vodou (`Backdrop.LapsIsland`), ve všech třech programech.
+- Pod patou ostrova svítil v údolích vln obzor. Kreslí se tam skála.
+- Cena na desktopu: při hře 0,07 ms, zblízka u návětrné strany 1,1 ms.
+- Zbývá: verdikt okem. Příboj nemá zvuk a žádný dodávaný level na moři není.
+
 ## 2026-12-03 — #1224 Každá pata v lese sedí v zemi — desktop RDT-PC, Claude Code (bs3d-08)
 
 - Na High a Ultra má každý strom, pařez, kámen, kláda i sloup kupku jehličí (`ForestSeats`, kreslí ji sama podlaha) a kmeny mají náběhy a kořeny (`RootFoot`). Kmeny smrků, pařezy, klády a kameny kreslí materiál rostlin. Low, Medium a ostatní scény jsou beze změny.

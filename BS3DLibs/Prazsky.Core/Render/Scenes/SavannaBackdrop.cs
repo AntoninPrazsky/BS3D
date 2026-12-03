@@ -544,18 +544,9 @@ namespace Prazsky.Core.Render
         /// <summary>
         /// The fires' flames and sparks. In the Game one the lens looks at past the arena is drawn with the setting, before the
         /// copy the ceiling's glass bends, so a fire seen through the plate is bent with the ground it stands on; one the lens
-        /// looks at the arena across is drawn after it (<see cref="StandsBeforeArena"/>, #1266).
+        /// looks at the arena across is drawn after it (<see cref="GroundedParts.StandsBeforeArena"/>, #1266).
         /// </summary>
         public override void DrawGrounded(in SceneFrame frame, GroundedPart part) => DrawFlames(frame, part);
-
-        /// <summary>
-        /// Whether the fire at <paramref name="fire"/> is one the <paramref name="lens"/> looks at the arena across: the lens is
-        /// farther out on the fire's bearing than anything in the arena. That upright plane at the island's edge parts the two.
-        /// The fire is outside it whole (<c>CampfireOrderTests</c> holds it to that) and the arena inside, so from a lens
-        /// beyond it nothing in the arena can cover the fire, and from one within it the fire can cover nothing in the arena.
-        /// </summary>
-        internal static bool StandsBeforeArena(Vector3 fire, Vector3 lens) =>
-            lens.X * fire.X + lens.Z * fire.Z > ArenaIsland.RADIUS * MathF.Sqrt(fire.X * fire.X + fire.Z * fire.Z);
 
         /// <summary>
         /// Draws the savanna grassland: the grid pinned to the camera (snapped to a cell so it does not swim),
@@ -795,7 +786,7 @@ namespace Prazsky.Core.Render
             for (int fire = 0; fire < fires; fire++)
             {
                 Vector3 position = CampfireRingPoint(config, fire, config.Campfire.HeightAboveTerrain);
-                if (part != GroundedPart.All && (part == GroundedPart.BeforeArena) != StandsBeforeArena(position, lens)) continue;
+                if (part != GroundedPart.All && (part == GroundedPart.BeforeArena) != GroundedParts.StandsBeforeArena(position, lens)) continue;
 
                 float distance = Vector3.DistanceSquared(position, lens);
                 int at = count++;

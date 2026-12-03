@@ -1325,6 +1325,9 @@ namespace MapEditor
 
             //The backdrop's second half (#1098): what it blends over the sky and the ground without writing depth (the sea,
             //the storm, the fountains, the moons). Then the outback's heat shimmer at the skyline (#1135), before the island.
+            //The sea's water laps the island, so there the stone goes in before it (#1267), as in the Game.
+            bool lapped = _islandShown && _sceneRenderer.EnvironmentLapsIsland(_scene);
+            if (lapped) _island.DrawIsland(_gameCamera, _sceneEffectParams, _scene);
             _sceneRenderer.DrawEnvironmentBlended(_scene, sceneFrame);
             _sceneRenderer.DrawHorizonRefraction(_scene, sceneFrame, _pipeline);
 
@@ -1332,7 +1335,7 @@ namespace MapEditor
             //behind the glass drain in the solid-terrain scenes (I)
             if (_islandShown)
             {
-                _island.DrawIsland(_gameCamera, _sceneEffectParams, _scene);
+                if (!lapped) _island.DrawIsland(_gameCamera, _sceneEffectParams, _scene);
                 _island.DrawPit(_gameCamera, _sceneEffectParams, _scene);
             }
 

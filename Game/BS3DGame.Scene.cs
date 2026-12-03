@@ -1226,7 +1226,10 @@ namespace BS3D
 
             //The backdrop's second half (#1098): what it blends over everything above without writing depth, to its end
             //(the sea, the lagoon and its beach, the storm, the fountains, the moons, the desert's creatures), over the sky
-            //just drawn. A no-op for the two cities and for a scene with no such half.
+            //just drawn. A no-op for the two cities and for a scene with no such half. The sea's water laps the island, so
+            //there the stone goes in before it (#1267, SceneRenderer.EnvironmentLapsIsland) and not where it is drawn below.
+            bool lapped = SceneryShown && _sceneRenderer.EnvironmentLapsIsland(_scene);
+            if (lapped) _island.DrawIsland(_camera, _sceneEffectParams, _scene);
             if (SceneryShown) _sceneRenderer.DrawEnvironmentBlended(_scene, sceneFrame);
 
             //THE HEAT SHIMMER AT THE SKYLINE (#1135): the outback's far horizon read again from a copy of the frame at wavering
@@ -1243,7 +1246,7 @@ namespace BS3D
             //haze — and which brings the culling its open cone needs with it. Each slice owns the states its own
             //geometry wants; where they sit in the frame is this file's decision, which is the whole reason
             //ArenaIsland hands them over separately.
-            _island.DrawIsland(_camera, _sceneEffectParams, _scene);
+            if (!lapped) _island.DrawIsland(_camera, _sceneEffectParams, _scene);
             if (SceneryShown) _island.DrawPit(_camera, _sceneEffectParams, _scene);
 
             //The drain's gold bands with the island (#888), opaque and written into the depth buffer BEFORE the fires and

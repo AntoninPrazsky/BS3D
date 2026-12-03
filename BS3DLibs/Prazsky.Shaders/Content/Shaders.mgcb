@@ -230,6 +230,12 @@
 /processorParam:DebugMode=Auto
 /build:Shaders/Spray.fx
 
+#begin Shaders/Breakers.fx
+/importer:EffectImporter
+/processor:EffectProcessor
+/processorParam:DebugMode=Auto
+/build:Shaders/Breakers.fx
+
 #begin Shaders/CityStreets.fx
 /importer:EffectImporter
 /processor:EffectProcessor

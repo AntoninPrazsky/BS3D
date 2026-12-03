@@ -248,6 +248,9 @@ namespace Testbed
                 //The backdrop's second half (#1098): what it blends over everything above without writing depth, to
                 //its end (the sea, the lagoon and its beach, the storm, the fountains, the moons, the desert's
                 //creatures), over the sky just drawn. A no-op for the two cities and for a scene with no such half.
+                //The sea's water laps the island, so there the stone goes in before it (#1267), as in the Game.
+                bool lapped = _sceneRenderer.EnvironmentLapsIsland(_scene);
+                if (lapped) _island.DrawIsland(_camera, _sceneEffectParams, _scene);
                 _sceneRenderer.DrawEnvironmentBlended(_scene, sceneFrame);
 
                 //The outback's heat shimmer at the skyline (#1135), where the Game's BeginSceneDraw draws it: after the sky and
@@ -261,7 +264,7 @@ namespace Testbed
                 //only and brings its own culling with it. Each slice owns the states its own geometry needs; where
                 //they sit in the frame is this file's decision, which is the whole reason the component hands them
                 //over separately.
-                _island.DrawIsland(_camera, _sceneEffectParams, _scene);
+                if (!lapped) _island.DrawIsland(_camera, _sceneEffectParams, _scene);
                 _island.DrawPit(_camera, _sceneEffectParams, _scene);
 
                 //Into a local because the glazing further down is drawn with the very same pose — it is set into
