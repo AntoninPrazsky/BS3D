@@ -62,6 +62,16 @@ namespace Prazsky.Core.Render
         /// <summary>Multiplier on the dispersion-derived wave speed.</summary>
         public float WaveSpeed { get; set; } = 1.2f;
 
+        /// <summary>
+        /// How much higher than the open swell a crest stands against the side of the island it runs into (#1267), the lee half of
+        /// it. A long swell against a wall stands at twice its height; this is under that so that the highest stays under the
+        /// island's top. 0 turns it off.
+        /// </summary>
+        public float WallRunUp { get; set; } = 0.4f;
+
+        /// <summary>How white the net of foam round the island is (#1267), 0 none.</summary>
+        public float WallFoam { get; set; } = 0.95f;
+
         /// <summary>Camera distance at which the waves begin fading towards flat.</summary>
         public float WaveFadeStart { get; set; } = 340f;
 

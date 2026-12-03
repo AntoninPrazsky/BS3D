@@ -64,7 +64,7 @@ namespace Prazsky.Core.Render
         /// also refuses a multisampled target and a phone whatever this answers). True by default, and from any lens:
         /// every depth-tested pixel of the environment the island stands in front of is then turned away before its
         /// program runs, and the picture is the old one to the pixel, because the island's colour still goes over
-        /// everything the environment drew — opaque or blended, nearer than the island or not, depth-tested or drawn with
+        /// everything the environment drew — opaque or blended, nearer than the island or not (but the sea, <see cref="LapsIsland"/>), depth-tested or drawn with
         /// the test off (<c>ArenaIsland.DrawIslandDepth</c> has the whole argument). The island is opaque in every scene:
         /// its stone's program takes no fade, the sea's submerge included. A pass drawn with the depth test off (space) is
         /// not turned away, but space measured cheaper with the depth laid all the same. The big top shades its pass into
@@ -79,6 +79,14 @@ namespace Prazsky.Core.Render
         /// </para>
         /// </summary>
         public virtual bool FollowsIslandDepth => true;
+
+        /// <summary>
+        /// Whether the island's colour belongs <b>between the two halves</b> of this environment
+        /// (<see cref="SceneRenderer.EnvironmentLapsIsland"/>, #1267) instead of after both: where <see cref="DrawBlended"/>
+        /// draws something that writes no depth and may stand in front of the stone. Drawn after it, the stone is painted over
+        /// whatever it shows through. False by default; the sea's water says true.
+        /// </summary>
+        public virtual bool LapsIsland => false;
 
         /// <summary>
         /// The depth of a backdrop's solid things that can stand in front of the arena (#755), drawn into the caller's

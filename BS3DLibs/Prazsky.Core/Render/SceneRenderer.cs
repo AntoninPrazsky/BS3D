@@ -2005,6 +2005,15 @@ namespace Prazsky.Core.Render
             && (BackdropFor(scene)?.FollowsIslandDepth ?? true);
 
         /// <summary>
+        /// Whether a host draws the island's colour (<c>ArenaIsland.DrawIsland</c>) right before
+        /// <see cref="DrawEnvironmentBlended"/> and not after it (#1267): the sea, whose water writes no depth (#131), so a crest
+        /// standing against the island was painted over by the stone behind it, and the platform showed to its foot under every
+        /// wave. The sky is in the frame by then and the stone writes its depth either way, so nothing else of the picture
+        /// depends on which. False for every other scene, and where no island is drawn (<see cref="TerrainHoleRadius"/> 0).
+        /// </summary>
+        public bool EnvironmentLapsIsland(SceneKind scene) => BackdropFor(scene)?.LapsIsland ?? false;
+
+        /// <summary>
         /// Draws the foreground weather that belongs after the opaque scene and the cluster — the backdrop's
         /// <see cref="Backdrop.DrawOverlays"/>: falling snow in the mountains and the aurora, blown spray and
         /// spindrift over the sea, drifting ash in the volcano — and on High and Ultra space's saucer's dome of glass

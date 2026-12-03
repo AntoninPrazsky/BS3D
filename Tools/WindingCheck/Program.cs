@@ -272,6 +272,7 @@ namespace BS3D.Tools.WindingCheck
             yield return ("DeadwoodMesh", () => new DeadwoodMesh(d, 3f, 0.25f, 6260));
             yield return ("RockMesh(hearth)", () => new RockMesh(d, radius: 0.4f, height: 0.3f, irregularityPhase: 1.7f));
             yield return ("LatheMesh(moss cap)", () => MossCap(d, 1.5f, 1f, 0.57f));
+            yield return ("LatheMesh(sea stack)", () => SeaStack(d, -13f));
             yield return ("SphereMesh(beacon)", () => new SphereMesh(d, 1f, 10, 6));
 
             //CityRooftops' props and the Game's own meshes.
@@ -351,6 +352,19 @@ namespace BS3D.Tools.WindingCheck
 
             profile.Add(new LathePoint(0f, -halfThickness));
             return profile;
+        }
+
+        /// <summary>SeaBreakers.StackProfile (#1267), the rock under the platform in the sea scene, which is internal there.</summary>
+        private static LatheMesh SeaStack(GraphicsDevice d, float seaLevelY)
+        {
+            float inside = ArenaIsland.FUNNEL_TOP_RADIUS + 0.2f, outside = ArenaIsland.RADIUS - 1f;
+            float top = ArenaIsland.TOP_Y - ArenaIsland.EDGE_HEIGHT + 0.2f, bottom = seaLevelY - 4.2f;
+            return new LatheMesh(d, new LathePoint[]
+            {
+                new(inside, top), new(outside, top, crease: true),
+                new(outside - 0.1f, seaLevelY - 1.5f, wobble: 0.6f), new(outside - 0.5f, seaLevelY - 2.9f, wobble: 1f),
+                new(outside - 1.8f, bottom, crease: true, wobble: 1f), new(inside, bottom, crease: true), new(inside, top)
+            }, 128, 0.5f, irregularityPhase: 1.7f);
         }
 
         /// <summary>SceneRenderer.BuildMossCap's profile, which is private there.</summary>

@@ -59,6 +59,11 @@ float IslandHoleRadius;
 //the island's stone is clipped. Ignored wherever IslandHoleRadius is 0 (no island drawn), where nothing is cut.
 float FunnelPoolRadius;
 
+//The swell against the island's wall (#1267), 0 in the lagoon, whose island stands on its beach. WallRunUp is how much higher
+//than the open swell a crest stands against the side it runs into; WallFoam how white the water is round the wall
+float WallRunUp;
+float WallFoam;
+
 //Deep body color of the water and the paler shade its up-facing faces take, both linear and both treated
 //as reflectances - they are multiplied by the sky's own light below, so night water goes dark.
 float3 WaterColorDeep;
@@ -261,6 +266,21 @@ static const float3 LUMA = float3(0.2126, 0.7152, 0.0722);
 static const float FOAM_AMBIENT_GAIN = 1.9;
 
 static const float CALM_BAND = 4.0;
+
+//THE WALL (#1267). How far outside the hole the stone's own face stands at the waterline (world units: the platform is 26 out and
+//a little under it here, the hole 24), how far off the swell starts to feel it - two cells of the grid and more, or the rise is a
+//kink along one row of triangles - and what share of the run-up the lee keeps
+static const float WALL_FACE = 1.6;
+static const float WALL_BAND = 11.0;
+static const float WALL_LEE = 0.5;
+
+//The foam round it: a net of white with dark water in its holes, the references' own, closed against the stone and opening
+//outwards until only threads are left. How far it reaches off the wall in its narrowest and its widest places, how many of its
+//holes go to a world unit, and how fast the net creeps on the wind
+static const float WALL_FOAM_NARROW = 3.5;
+static const float WALL_FOAM_WIDE = 13.0;
+static const float WALL_FOAM_CELLS = 0.62;
+static const float WALL_FOAM_DRIFT = 0.35;
 static const float POOL_CHOP = 0.18;
 static const float MENISCUS_BAND = 0.9;
 static const float MENISCUS_TILT = 0.35;
@@ -309,7 +329,7 @@ void OceanSurface(float2 p0, float ampScale, out float3 disp, out float3 slope, 
         float w = sqrt(GRAVITY * k) * WaveSpeed;   //deep-water dispersion: long swells roll slower than chop
         float q = WaveSteepness * WAVE_STEEP_WEIGHT;
 
-        float phase = k * dot(d, p0) + w * SeaTime + WAVE_PHASE[i];
+        float phase = k * dot(d, p0) - w * SeaTime + WAVE_PHASE[i];   //minus: along its direction, with the wind (#1267)
         float c = cos(phase);
         float s = sin(phase);
 
@@ -363,7 +383,7 @@ float3 SwellNormal(float2 p0, float ampScale, float footprint, float3 vertexSlop
         float q = WaveSteepness * WAVE_STEEP_WEIGHT;
 
         float s, c;
-        sincos(k * dot(d, p0) + w * SeaTime + WAVE_PHASE[i], s, c);
+        sincos(k * dot(d, p0) - w * SeaTime + WAVE_PHASE[i], s, c);
 
         float wa = k * a;
         nx += d.x * wa * c;
@@ -414,6 +434,19 @@ SeaVertexOutput SeaVS(SeaVertexInput input)
     if (StillAt > 0.0)
         disp *= saturate((StillAt - length(restXZ)) / max(StillAt - StillFrom, 1.0));
 
+    //AGAINST THE WALL (#1267). Water cannot sway through stone, so towards the wall the sideways half of the wave's motion dies
+    //across it and only runs along it; and what cannot go on goes up, so a crest stands higher on the side it runs into. Only a
+    //crest: a trough is left as deep as the open sea's, which is what the rock under the platform reaches below (SeaBreakers.StackProfile)
+    [branch]
+    if (WallRunUp > 0.0 && IslandHoleRadius > 0.0)
+    {
+        float fromAxis = length(restXZ);
+        float2 outward = restXZ / max(fromAxis, 1e-3);
+        float near = 1.0 - smoothstep(0.0, WALL_BAND, abs(fromAxis - IslandHoleRadius - WALL_FACE));
+        disp.xz -= outward * (dot(disp.xz, outward) * near);
+        disp.y += max(disp.y, 0.0) * WallRunUp * near * lerp(WALL_LEE, 1.0, saturate(0.5 - 0.5 * dot(outward, WindDirection)));
+    }
+
     float3 worldPosition = float3(restXZ.x + disp.x, SeaLevelY + disp.y, restXZ.y + disp.z);
 
     output.WorldPosition = worldPosition;
@@ -450,7 +483,7 @@ float ChopRipple(float2 xz, float2 dir, float frequency, float footprint, float2
 //The fine wind-chop height field: a few octaves crossing the wind, scrolling downwind so the surface crawls
 float ChopHeight(float2 xz, float footprint)
 {
-    float2 p = xz + WindDirection * SeaTime * ChopSpeed;
+    float2 p = xz - WindDirection * SeaTime * ChopSpeed;
     float f = ChopFrequency;
 
     float h = 0.5 * ChopRipple(p, normalize(float2(0.9, 0.4)), f, footprint, float2(0.0, 0.0))
@@ -593,7 +626,7 @@ float4 SeaPS(SeaVertexOutput input) : COLOR
         [branch]
         if (depth < SWASH_DEPTH + SWASH_WIDTH && laceSeen > 0.0)
         {
-            float2 laceAt = worldPosition.xz * SWASH_LACE + WindDirection * (SeaTime * SWASH_DRIFT);
+            float2 laceAt = worldPosition.xz * SWASH_LACE - WindDirection * (SeaTime * SWASH_DRIFT);
             float lace = GradientNoise2(laceAt) + 0.5 * GradientNoise2(laceAt * 2.3 + float2(7.1, 3.4));
             //The line wanders across the band with the lace itself, so it is a scalloped thread and not a contour
             float thread = 1.0 - smoothstep(0.0, SWASH_WIDTH, abs(depth - SWASH_DEPTH * saturate(0.5 + lace)));
@@ -643,7 +676,7 @@ float4 SeaPS(SeaVertexOutput input) : COLOR
     float crestGate = saturate((input.Foam.y - FoamCrestStart) / max(1.0 - FoamCrestStart, 1e-3));
     float density = saturate(max(input.Foam.x * FoamStrength, crestGate * FoamCrestStrength)) * (1.0 - calm);
 
-    float2 foamDomain = (worldPosition.xz + WindDirection * SeaTime * ChopSpeed * 0.5) * FOAM_STREAK_FREQUENCY;
+    float2 foamDomain = (worldPosition.xz - WindDirection * SeaTime * ChopSpeed * 0.5) * FOAM_STREAK_FREQUENCY;
     float streaks = Fbm2Combed(foamDomain, FOAM_STREAK_ALONG, FOAM_STREAK_STRETCH, 4,
         footprint * FOAM_STREAK_FREQUENCY) + 0.5;
 
@@ -664,6 +697,29 @@ float4 SeaPS(SeaVertexOutput input) : COLOR
     float3 foamCol = FoamColor * (ambient * FOAM_AMBIENT_GAIN
         + SunColor * sunlight * saturate(dot(normal, SunDirection)) * 0.7);
     foam = max(foam, swash);
+
+    //THE FOAM ROUND THE WALL (#1267): what every strike leaves on the water. Its reach wanders round the wall and in and out
+    //with the crests that bring it, and the net's threads thin as it thins
+    float offWall = r - IslandHoleRadius - WALL_FACE;
+    [branch]
+    if (WallFoam > 0.0 && IslandHoleRadius > 0.0 && offWall < WALL_FOAM_WIDE)
+    {
+        float2 net = worldPosition.xz - WindDirection * (SeaTime * WALL_FOAM_DRIFT);
+        float2 bent = net + 1.1 * float2(GradientNoise2(net * 0.55), GradientNoise2(net * 0.55 + 31.7));
+        float wander = saturate(0.5 + 0.9 * GradientNoise2(net * 0.11 + 7.3) + 0.5 * (input.Foam.y - 0.5));
+        float lying = saturate(1.0 - offWall / lerp(WALL_FOAM_NARROW, WALL_FOAM_WIDE, wander));
+
+        //Round holes, not cells with walls: white wherever no hole's middle is near, and the holes grow outwards until they run
+        //together and leave only the threads between them. Two sizes, the finer gone by the time a pixel holds one
+        float hole = lerp(0.70, 0.08, lying);
+        float soft = 0.07 + footprint * WALL_FOAM_CELLS;
+        float lace = smoothstep(hole - soft, hole + soft, Voronoi2(bent * WALL_FOAM_CELLS) + 0.3 * GradientNoise2(net * 1.9));
+        float finer = saturate(1.0 - footprint * WALL_FOAM_CELLS * 5.0);
+        float fineHole = lerp(0.62, 0.08, lying);
+        lace *= lerp(1.0, smoothstep(fineHole - 0.1, fineHole + 0.1, Voronoi2(bent * (WALL_FOAM_CELLS * 2.9) + 9.1)), finer);
+        foam = max(foam, lace * saturate(lying * 5.0) * WallFoam * chopFade * (1.0 - calm));
+    }
+
     color = lerp(color, foamCol, foam);
     alpha = lerp(alpha, 1.0, foam);
 

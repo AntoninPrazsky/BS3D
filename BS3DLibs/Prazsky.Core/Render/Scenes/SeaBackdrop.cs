@@ -57,6 +57,9 @@ namespace Prazsky.Core.Render
         private readonly OilRigs _rigs;
         private readonly SeaTraffic _traffic;
 
+        //The water thrown up where the swell strikes the island (#1267)
+        private readonly SeaBreakers _breakers;
+
         //The six values the spray takes every frame, resolved once at load (BestPractices §1: the by-name indexer is a
         //linear scan). The look it takes once is pushed by ApplySprayParameters and needs no reference kept.
         private readonly EffectParameter _sprayView, _sprayProjection, _sprayCameraPosition, _sprayCameraRight,
@@ -103,6 +106,7 @@ namespace Prazsky.Core.Render
             _shafts = new SeaLightShafts(_graphicsDevice, content, services);
             _rigs = new OilRigs(_graphicsDevice, content, _seaConfig);
             _traffic = new SeaTraffic(_graphicsDevice, content, _seaConfig);
+            _breakers = new SeaBreakers(_graphicsDevice, content, _seaConfig);
         }
 
         /// <inheritdoc/>
@@ -169,6 +173,8 @@ namespace Prazsky.Core.Render
             _seaEffect.Parameters["WaveSteepness"].SetValue(_seaConfig.WaveSteepness);
             _seaPass.SidewaysReach = SwayReach(_seaConfig.WaveSteepness, _seaConfig.WaveAmplitude);
             _seaEffect.Parameters["WaveSpeed"].SetValue(_seaConfig.WaveSpeed);
+            _seaEffect.Parameters["WallRunUp"].SetValue(_seaConfig.WallRunUp);
+            _seaEffect.Parameters["WallFoam"].SetValue(_seaConfig.WallFoam);
             _seaEffect.Parameters["WaveFadeStart"].SetValue(_seaConfig.WaveFadeStart);
             _seaEffect.Parameters["WaveFadeEnd"].SetValue(_seaConfig.WaveFadeEnd);
             _seaEffect.Parameters["CalmFrom"].SetValue(_seaConfig.CalmFrom);
@@ -207,16 +213,23 @@ namespace Prazsky.Core.Render
         private void BuildSprayBuffers() =>
             Services.BuildBillboardParticles(_seaConfig.Spray.ParticleCount, 5023, ref _sprayVertexBuffer, ref _sprayIndexBuffer);
 
-        /// <summary>Nothing: the sea has no opaque half (<see cref="DrawBlended"/>).</summary>
-        public override void Draw(in SceneFrame frame) { }
+        /// <summary>The water stands against the island's stone, and over it where a crest is the nearer (#1267).</summary>
+        public override bool LapsIsland => Services.TerrainHoleRadius > 0f;
+
+        /// <summary>The rock under the platform (#1267), and nothing else: the water and what stands in it are the blended half
+        /// (<see cref="DrawBlended"/>), and it is seen where the water's troughs fall below the platform's foot.</summary>
+        public override void Draw(in SceneFrame frame)
+        {
+            if (Services.TerrainHoleRadius > 0f) _breakers.DrawStack(frame);
+        }
 
         /// <summary>
         /// Draws the sea: a camera-centred grid (snapped to a cell so the waves do not swim) displaced into
         /// Gerstner swell with foam, subsurface scattering and a Fresnel reflection of the current dome,
         /// shadowed by the same cloud field as the rest of the scene.
         /// <para>
-        /// <b>All of it is the blended half</b> (#1098): the water is the first thing drawn and writes no depth, so
-        /// <see cref="Draw"/> draws nothing and the sea comes after whatever it lies over. It follows the island's depth
+        /// <b>All of it is the blended half</b> (#1098): the water writes no depth, so it comes after whatever it lies over, the
+        /// rock under the platform (<see cref="Draw"/>) included. It follows the island's depth
         /// like any other scene (<see cref="Backdrop.FollowsIslandDepth"/>): the island's stone is opaque here too (its
         /// triplanar program takes no submerge fade, which only the drain's parts and the balls do), so the water it
         /// stands in front of was always painted over, and the platforms, the lighthouse, the vessels and the school are
@@ -267,6 +280,15 @@ namespace Prazsky.Core.Render
             //play the lens never goes under. After the surface, which writes no depth, so a fish between the lens and
             //the surface is drawn over it, as it is.
             if (LensUnderEveryTrough(frame.Camera.Position)) _fish.Draw(frame, _seaConfig.WaterShallow.ToVector3());
+        }
+
+        /// <summary>
+        /// The water the swell throws up where it strikes the island (#1267), before or after the arena by the side it stands on
+        /// (<see cref="SeaBreakers"/>). Nothing with no island drawn (the map editor with I off), as nothing is struck.
+        /// </summary>
+        public override void DrawGrounded(in SceneFrame frame, GroundedPart part)
+        {
+            if (Services.TerrainHoleRadius > 0f) _breakers.Draw(frame, part, Services.FineMeshes);
         }
 
         /// <summary>The blown spray and spindrift over the water, and with the lens under it the sun's light coming down.</summary>
@@ -346,6 +368,7 @@ namespace Prazsky.Core.Render
         {
             _rigs?.Dispose();
             _traffic?.Dispose();
+            _breakers?.Dispose();
             _seaEffect?.Dispose();
             _sprayVertexBuffer?.Dispose();
             _sprayIndexBuffer?.Dispose();
