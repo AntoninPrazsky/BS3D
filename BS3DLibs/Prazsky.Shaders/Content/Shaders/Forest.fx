@@ -133,9 +133,9 @@ static const float FOREST_SHADOW_STRENGTH_MAX = 0.80;
 //
 //⚠ THE SKY IS THE ONE DRAWN BEHIND THE POINT (#1121), FarSkyAt along its own direction, the colour FarFadeToSky ends at too,
 //never the light rig's HorizonColor. That one is the average of the bottom fifth of the dome's capture, nearly all of it
-//below the skyline where no one sees it, and under the forest's own dome 15 it is a teal (linear 0.055, 0.282, 0.315) that
-//no part of the sky drawn over the ridges has (a pale blue-grey, 0.134, 0.145, 0.182, #1165): hazed to it, the far spires
-//came out azure and brighter than the sky behind them, cut-outs on every ridge. HorizonColor stands in only for a host
+//below the skyline where no one sees it, and no part of the sky drawn over the ridges has its colour. Under the forest's own
+//dome 15 it was a teal until #1285 and is a warm grey now, lighter than the pale blue-grey skyline either way: hazed to the
+//teal, the far spires came out azure and brighter than the sky behind them, cut-outs on every ridge. HorizonColor stands in only for a host
 //that hands no drawn dome over (FarFade off).
 //
 //⚠ FarSky IS THE DOME WITHOUT THE CLOUD DECK, and the forest's overcast lid closes over the dome from the skyline up (Sky.fx's

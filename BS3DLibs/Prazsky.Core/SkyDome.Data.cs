@@ -192,14 +192,14 @@
             //over a spruce forest (three local models, #1165) all drew an overcast lid in a cool, nearly neutral grey
             //(saturation 0.1-0.3, hue 210-235 in most) over a paler strip at the horizon, and none a saturated violet.
             //Generated as dome 14 was (#681), colour as a function of each captured vertex's height, t = 0.5 the horizon -
-            //(0.20,90,98,114), (0.28,92,100,116), (0.41,122,121,126), (0.59,86,94,112), (0.74,62,71,94), (0.88,46,55,82),
-            //(0.97,39,47,74), (1.00,35,43,70) - except the bottom fifth (t <= 0.2), which is the old palette's own teal,
-            //vertex for vertex: it is the light rig's HorizonColor, the sun's tint and the ground's bounce the wood's
-            //twilight grade (#1121) was made under, and no part of it is drawn above the ground. The zenith keeps the old
-            //one's brightness (the light from above, linear luminance 0.044 against 0.043), so the wood, the island and the
-            //balls are lit as bright as before and only less violet. The string is that function's output; change the look
-            //in the formula, never the digits.
-            "428CA0428CA05B6373428CA05B6373449A8E449A8E5C64745C64743F937C5B6373428CA0428CA05B6373449A8E5C64745B6373428CA0428CA05B6373449A8E5C6474428CA05B6373428CA05B6373449A8E5C6474428CA05B63735B6373555D703C455D575F70575F703C455D79787E79787E414A60414A603C455D575F70555D703C455D575F7079787E79787E414A603C455D555D70575F7079787E79787E3C455D575F70414A60575F70555D703C455D575F703C455D79787E79787E414A60575F70555D703C455D575F703C455D79787E79787E79787E79787E79787E79787E79787E2D3550303953303953272F4A272F4A232B462D3550303953272F4A2D3550303953272F4A2D3550303953272F4A2D3550",
+            //(just over 0.20,88,98,112), (0.28,91,101,114), (0.41,120,122,125), (0.59,84,95,110), (0.74,61,72,91), (0.88,45,56,77),
+            //(0.97,38,48,67), (1.00,35,45,64) - and the bottom fifth (t <= 0.2) is one colour, (139,133,125). No part of it is
+            //drawn above the ground: it is the light rig's HorizonColor, the sun's tint and the ground's bounce. Until #1285 it was
+            //the oldest palette's teal (66,145,152), and it turned a white wind turbine azure, the island's stone olive and the
+            //leaves a bright green; a warm grey of the teal's brightness, as the sea's dome 22 has. The zenith keeps the older
+            //ones' brightness (the light from above, linear luminance 0.044), so the wood, the island and the balls are lit as
+            //bright as before. The string is that function's output; change the look in the formula, never the digits.
+            "8B857D8B857D5A64718B857D5A64718B857D8B857D5B65725B65728B857D5A64718B857D8B857D5A64718B857D5B65725A64718B857D8B857D5A64718B857D5B65728B857D5A64718B857D5A64718B857D5B65728B857D5A64715A6471535E6E3B465955606E55606E3B465977797D77797D404B5D404B5D3B465955606E535E6E3B465955606E77797D77797D404B5D3B4659535E6E55606E77797D77797D3B465955606E404B5D55606E535E6E3B465955606E3B465977797D77797D404B5D55606E535E6E3B465955606E3B465977797D77797D77797D77797D77797D77797D77797D2C364B2F3A4F2F3A4F263043263043232D402C364B2F3A4F2630432C364B2F3A4F2630432C364B2F3A4F2630432C364B",
             //Dome 16
             "E6C3A1E6C3A1BDC1B8E6C3A1BDC1B8FDAC60FDAC60BDC1B8BDC1B8FD9746BDC1B8E6C3A1E6C3A1BDC1B8FDAC60BDC1B8BDC1B8E6C3A1E6C3A1BDC1B8FDAC60BDC1B8E6C3A1BDC1B8E6C3A1BDC1B8FDAC60BDC1B8E6C3A1BDC1B8BDC1B80115360016360115360115360016361D6EA31D6EA30016360016360016360115360115360016360115361D6EA31D6EA30016360016360115360115361D6EA31D6EA30016360115360016360115360115360016360115360016361D6EA31D6EA30016360115360115360016360115360016361D6EA31D6EA31D6EA31D6EA31D6EA31D6EA31D6EA3010313010313010313000108000108000105010313010313000108010313010313000108010313010313000108010313",
             //Dome 17

@@ -65,25 +65,25 @@ namespace Prazsky.Core.Render
         /// #281, which the owner's playtest found far too green for a forest floor; the floor is needle litter now
         /// and this is the moss laid over it.
         /// </summary>
-        public Rgb ForestColor { get; set; } = new(0.05f, 0.1f, 0.028f);
+        public Rgb ForestColor { get; set; } = new(0.062f, 0.092f, 0.030f);
 
         /// <summary>The shaded green of the moss cushions (linear).</summary>
         public Rgb ForestColorDark { get; set; } = new(0.022f, 0.048f, 0.016f);
 
-        /// <summary>The rusty spruce-needle litter the floor is a carpet of (linear).</summary>
-        public Rgb LitterColor { get; set; } = new(0.13f, 0.078f, 0.04f);
+        /// <summary>The rusty spruce-needle litter the floor is a carpet of (linear), as light as dry litter is (#1285).</summary>
+        public Rgb LitterColor { get; set; } = new(0.165f, 0.105f, 0.062f);
 
         /// <summary>The darker, decayed litter it mottles towards (linear).</summary>
-        public Rgb LitterColorDark { get; set; } = new(0.055f, 0.037f, 0.024f);
+        public Rgb LitterColorDark { get; set; } = new(0.076f, 0.054f, 0.038f);
 
         /// <summary>Bare earth where the litter has worn through (linear).</summary>
-        public Rgb EarthColor { get; set; } = new(0.035f, 0.025f, 0.017f);
+        public Rgb EarthColor { get; set; } = new(0.045f, 0.034f, 0.025f);
 
         /// <summary>The low bilberry undergrowth (linear).</summary>
-        public Rgb UndergrowthColor { get; set; } = new(0.034f, 0.062f, 0.022f);
+        public Rgb UndergrowthColor { get; set; } = new(0.038f, 0.058f, 0.026f);
 
         /// <summary>Dry grass where the clearing stands open to the sun (linear).</summary>
-        public Rgb DryGrassColor { get; set; } = new(0.22f, 0.17f, 0.08f);
+        public Rgb DryGrassColor { get; set; } = new(0.26f, 0.205f, 0.11f);
 
         /// <summary>How much of the flats the moss cushions cover, roughly (0 = none).</summary>
         public float MossCoverage { get; set; } = 0.4f;
@@ -103,16 +103,18 @@ namespace Prazsky.Core.Render
         /// towards this canopy field as the hill ramp rises, mottled at grove and crown scale so it reads as
         /// treetops seen from below rather than as dark paint.
         /// </summary>
-        public Rgb TreelineColor { get; set; } = new(0.012f, 0.034f, 0.010f);
+        public Rgb TreelineColor { get; set; } = new(0.020f, 0.029f, 0.014f);
 
         /// <summary>How completely the hills dress in the canopy (0 = bare grass hills, 1 = solid treeline).</summary>
         public float TreelineStrength { get; set; } = 0.95f;
 
         /// <summary>
-        /// How much sky fills the flats (ambient strength). Lower than the meadow: a clearing is shaded by the
-        /// trees around it, not open sky.
+        /// How much sky fills the flats (ambient strength): the scale the light rig gives the sky's light on everything that stands
+        /// on them (<c>SkyLightRig</c>'s zenith scale). Under an overcast lid the sky is most of a clearing's light, and at 0.5, less
+        /// than any other scene's ground took, the floor was the darkest thing in the wood where every reference draws it lighter
+        /// than the spruces (#1285).
         /// </summary>
-        public float AmbientStrength { get; set; } = 0.5f;
+        public float AmbientStrength { get; set; } = 1.3f;
 
         /// <summary>
         /// Distance over which the clearing melts into the skyline: by it the haze has taken a point 0.6 of the way to the murk
@@ -128,8 +130,8 @@ namespace Prazsky.Core.Render
         /// haze of the plant material standing on them: the sky drawn at the horizon, greyed to <see cref="MurkSaturation"/>
         /// of its own colour and multiplied by this. Darker than that sky, so a ridge stays a ridge, and cooler, because the air
         /// on a short path to a hill scatters blue where the horizon's long path has reddened (every #1121 reference draws the
-        /// far ridges slate blue). It used to be made of the light rig's horizon colour, whose teal under the
-        /// forest's dome is a colour no part of this sky is drawn in.
+        /// far ridges slate blue). It used to be made of the light rig's horizon colour, a
+        /// colour no part of this sky is drawn in.
         /// </summary>
         public Rgb MurkShade { get; set; } = new(0.20f, 0.30f, 0.40f);
 
@@ -237,11 +239,11 @@ namespace Prazsky.Core.Render
         public float MaxScale { get; set; } = 1.35f;
 
         /// <summary>The spruces' needles (linear): the planted spruces' green, a shade darker for a stand's crowded crowns.</summary>
-        public Rgb SpruceColor { get; set; } = new(0.011f, 0.030f, 0.014f);
+        public Rgb SpruceColor { get; set; } = new(0.0165f, 0.027f, 0.0165f);
 
         /// <summary>The broadleaves' leaves (linear): the planted broadleaves' olive, as much lighter than the stand's spruces as
         /// the planted broadleaves are than the planted spruces (<see cref="ForestTreeConfig.BROADLEAF_LIGHTER"/>, #1121).</summary>
-        public Rgb BroadleafColor { get; set; } = new(0.022f, 0.039f, 0.008f);
+        public Rgb BroadleafColor { get; set; } = new(0.0225f, 0.0378f, 0.0085f);
 
         /// <summary>How much lighter than the rest the young growth on some arms and clumps is, catching the sky.</summary>
         public float TipLight { get; set; } = 0.5f;
@@ -398,11 +400,11 @@ namespace Prazsky.Core.Render
         public float ConiferRaggedness { get; set; } = 1f;
 
         /// <summary>
-        /// Bark colour (linear radiance), applied as the trunk renderers' diffuse tint. Only mildly warm: the
-        /// bark texture carries a warm tint of its own, and a saturated brown under it reads as a terracotta
-        /// pipe rather than as a trunk.
+        /// Bark colour (linear radiance), applied as the trunk renderers' diffuse tint. Nearly
+        /// neutral: the bark texture carries a warm tint of its own and the lamps add theirs, and a brown under
+        /// them reads as a terracotta pipe rather than as a trunk.
         /// </summary>
-        public Rgb TrunkColor { get; set; } = new(0.058f, 0.045f, 0.033f);
+        public Rgb TrunkColor { get; set; } = new(0.047f, 0.0455f, 0.043f);
 
         /// <summary>
         /// Broadleaf foliage colour (linear radiance): an olive green about a third lighter than the conifers' (#1121,
@@ -410,7 +412,7 @@ namespace Prazsky.Core.Render
         /// dusk reference, and its leaves reflect a third to a half more of the light; what read as unnatural was a pure
         /// leaf-green half as light again, lit in full sun while the spruces stood under the overcast.
         /// </summary>
-        public Rgb FoliageColor { get; set; } = new(0.053f, 0.098f, 0.019f);
+        public Rgb FoliageColor { get; set; } = new(0.054f, 0.0935f, 0.022f);
 
         /// <summary>
         /// How much lighter a broadleaf crown is than a conifer's, by luminance, near (<see cref="FoliageColor"/> against
@@ -419,20 +421,24 @@ namespace Prazsky.Core.Render
         /// </summary>
         public const float BROADLEAF_LIGHTER = 1.35f;
 
-        /// <summary>Conifer foliage colour (linear radiance) — the dark blue-green a spruce reads as.</summary>
-        public Rgb ConiferColor { get; set; } = new(0.028f, 0.075f, 0.026f);
+        /// <summary>
+        /// Conifer foliage colour (linear radiance): a dark grey-green. Every reference of a spruce wood at an overcast dusk shows
+        /// its needles nearly neutral, at a third of a broadleaf's chroma (#1285); a needle 2.7 times as green as red, which stood
+        /// here, is a leaf.
+        /// </summary>
+        public Rgb ConiferColor { get; set; } = new(0.040f, 0.067f, 0.038f);
 
         /// <summary>
         /// What shows between the boughs of High and Ultra's spruces (<see cref="TreeMesh.FineShade"/>; linear): the bark, in the shade
-        /// of every bough above it, so about a third of <see cref="TrunkColor"/>. Half the needles' own colour there reads as a thick
+        /// of every bough above it, so about a third as light as <see cref="TrunkColor"/>. Half the needles' own colour there reads as a thick
         /// green trunk (#1222, the owner: "some of the conifers have a trunk in the colour of the needles"), and the bark any lighter
         /// than this as a wood of dying trees.
         /// </summary>
-        public Rgb ConiferInteriorColor { get; set; } = new(0.020f, 0.016f, 0.011f);
+        public Rgb ConiferInteriorColor { get; set; } = new(0.018f, 0.016f, 0.0132f);
 
         /// <summary>The same in the far crown (<see cref="TreeMesh.FineShadeFar"/>), whose arms are few: there it is most of what
         /// is seen of the tree, and it carries some of the needles' green.</summary>
-        public Rgb ConiferInteriorFarColor { get; set; } = new(0.016f, 0.026f, 0.011f);
+        public Rgb ConiferInteriorFarColor { get; set; } = new(0.0185f, 0.021f, 0.0125f);
     }
 
     /// <summary>The scattered rocks and boulders of the forest floor.</summary>
@@ -562,7 +568,7 @@ namespace Prazsky.Core.Render
 
         /// <summary>Stump wood colour (linear radiance), applied as the stump renderers' diffuse tint. Lighter
         /// than the bark it shares a texture with — a stump is mostly the pale sawn face.</summary>
-        public Rgb Color { get; set; } = new(0.095f, 0.072f, 0.048f);
+        public Rgb Color { get; set; } = new(0.078f, 0.074f, 0.066f);
 
         /// <summary>Snow lying on its top (the triplanar dust term, in <see cref="ForestTreeConfig.CrownSnowColor"/>), 0 to 1: none in the daytime forest, a cap in the aurora's snow (#963).</summary>
         public float TopSnow { get; set; }

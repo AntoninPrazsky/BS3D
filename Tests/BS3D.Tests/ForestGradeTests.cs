@@ -10,8 +10,8 @@ namespace BS3D.Tests
 {
     /// <summary>
     /// The forest's twilight grade (#1121). The far spires went azure against the sky because the haze carried them to the
-    /// light rig's HorizonColor, the average of the bottom fifth of the dome's capture and under the forest's dome 15 a teal
-    /// that no part of the drawn sky has; and the broadleaf crowns read lighter than anything else in the wood. What can be
+    /// light rig's HorizonColor, the average of the bottom fifth of the dome's capture, then a teal (a warm grey since #1285) and
+    /// either way a colour that no part of the drawn sky has; and the broadleaf crowns read lighter than anything else in the wood. What can be
     /// held without a frame: the haze's last stage is the sky drawn behind the point, the overcast lid closed over the dome as
     /// the sky shader closes it (Forest.fx), the murk before it is worked out of that drawn sky at the horizon and never of the
     /// rig's horizon, and the broadleaves are authored the same step lighter than the conifers near and on the far hills. How it
@@ -20,7 +20,7 @@ namespace BS3D.Tests
     public class ForestGradeTests
     {
         //The forest's dome as SkyDome draws it at direction.y 0, its zenith, and the rig's horizon for that dome, in linear
-        //radiance: the pale blue-grey the ridges stand against (#1165) and the teal that is drawn nowhere above the skyline
+        //radiance: the pale blue-grey the ridges stand against (#1165) and the light's own colour, drawn nowhere above the skyline
         private static readonly int Dome = SkyDome.SceneDefault(SceneKind.Forest);
         private static readonly Vector3 DrawnHorizon = SkyDome.DrawnLinearOf(Dome, 0f);
         private static readonly Vector3 Zenith = ColorSpace.SrgbToLinear(SkyDome.RigColoursOf(Dome).Zenith);

@@ -90,7 +90,7 @@ namespace Prazsky.Core.Render
             //The logs lie in drifts with a cap of snow along their tops, as every reference of a log in snow draws them
             Logs = new() { Count = 18, Length = 8f, Radius = 0.38f, Clusters = 8, MaxRadius = 300f, Color = new(0.05f, 0.05f, 0.055f), TopSnow = 0.95f },
             Rocks = new() { TopSnow = 0.95f },
-            Stumps = new() { TopSnow = 0.95f },
+            Stumps = new() { Color = new(0.095f, 0.072f, 0.048f), TopSnow = 0.95f },
         };
 
         /// <summary>The snow on the ground: its drifts, the bank against the island, the drifts round the planting, and how it takes the light.</summary>
