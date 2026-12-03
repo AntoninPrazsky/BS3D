@@ -1686,12 +1686,19 @@ namespace BS3D.Screens
 
             Game.Balls.Draw(Game.WallClock);
 
+            //The preview plate, hung from the pose RollPreviewMap wrote, at rest above the preview field's top level, and
+            //drawn through the host, so this plate and the session's are one decision about how glass draws (#299). Null only
+            //through the no-readable-level fallback above. From under it before the drain's glass (CeilingPlate.SeenFromUnder):
+            //a scene's flight replayed from the Scene page looks up through the funnel, and drawn after it the pane was not
+            //there and the cluster hung from nothing (#1265)
+            bool plateFirst = Game.CameraUnderCeiling(_menuCeilingWorld);
+
+            if (plateFirst && Game.MenuCeilingRenderer != null)
+                Game.DrawCeilingGlass(Game.MenuCeilingRenderer, _menuCeilingWorld);
+
             Game.DrawSettingGlass();
 
-            //Over the glass drain, as in play — and hung from the pose RollPreviewMap wrote, at rest above
-            //the preview field's top level. Null only through the no-readable-level fallback above.
-            //Through the host, so this plate and the session's are one decision about how glass draws (#299).
-            if (Game.MenuCeilingRenderer != null)
+            if (!plateFirst && Game.MenuCeilingRenderer != null)
                 Game.DrawCeilingGlass(Game.MenuCeilingRenderer, _menuCeilingWorld);
 
             //And its rigging from level with it or above, in front of the pane (#896)

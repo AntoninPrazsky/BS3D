@@ -20,6 +20,12 @@ Pravidla:
 
 ---
 
+## 2026-12-03 — #1265 skleněný strop skrz trychtýř — desktop RDT-PC, Claude Code (bs3d-08)
+
+Hotovo: deska stropu je zespodu vidět i skrz sklo trychtýře. Nebylo to jen Snem, ale každou scénou s ostrovem zespodu otevřeným, a ne při hraní (tam je pořadí správně od #1013), ale v letu scény přehraném nad menu, v Testbedu a v editoru map.
+
+Příčina: sklo trychtýře zapisuje hloubku a deska se kreslila až po něm, takže za trychtýřem neprošla testem. Kdy má jít první, teď říká jedna funkce pro všechny, `CeilingPlate.SeenFromUnder`; popis je v `docs/rendering/glass.md`.
+
 ## 2026-12-02 — #1289 lupnutí na švu bicí vrstvy — desktop RDT-PC, Claude Code (bs3d-08)
 
 Hotovo: při hledání „glitchů“ v `summit-postrock` se ukázalo, že nahrávka sama nepraská, ale pět jiných ano. Jejich bicí vrstva měla na švu smyčky skok 0,8 až 2,8 % plného rozsahu a v klidné hře lupla jednou za kolo: `summit` (level 41), `bigtop-tightrope`, `lunar-drone`, `mural-sunset`, `skyline-lounge`. Oddělené znovu. `separate-drums.py` je nově v repu a `MusicBake --shipped` takovou smyčku odmítne, i v CI.
