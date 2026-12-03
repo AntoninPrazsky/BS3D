@@ -509,7 +509,7 @@ namespace Prazsky.Core.Render
         public int TreeCount { get; set; } = 60;
         public int BushCount { get; set; } = 90;
 
-        /// <summary>The ring they stand in: from the wood's first trunks to where the play camera sees no plant this small.</summary>
+        /// <summary>The ring they stand in, from the wood's first trunks outwards.</summary>
         public float MinRadius { get; set; } = 52f;
         public float MaxRadius { get; set; } = 190f;
 
