@@ -1257,6 +1257,162 @@ namespace BS3D.Tools.LevelGen
         private static BallKind RocketKind(int x, int z, int i) =>
             RocketPart(x, z, i) == 5 ? BallKind.Transparent : BallKind.Normal;
 
+        //THE ROCKET OVER ITS BALANCES (#1278), A PROTOTYPE IN NO SET: the seventh level drawn to the length target, by
+        //the template of the six before it: the figure stays cell for cell and what the level gains hangs ROUND it, a
+        //kind of piece of its own.
+        //
+        //Here it is a BALANCE, a picture one ball thick (PuppetCell) along the rocket: a beam hung by its middle, a
+        //weight under each end, one of them glass. Take a weight and the beam tips towards the other and swings: the
+        //one piece of the chapter that answers a shot by turning, not by falling. A shot on the hanger or the beam (one
+        //colour, one group) takes the balance whole, the one-shot way down every hung piece has since the Bell.
+        //
+        //THE GLASS IS ONE WEIGHT OF EVERY BALANCE (the owner's ruling of 2026-12-02: glass stays in use from the
+        //Umbrella on): a ball that suits nothing takes it and tips the beam, so any ball in the gun has a shot worth
+        //watching.
+        //
+        //WHAT TURNS AND WHAT HOLDS.
+        //  - A beam of one row is a chain and would hang as two; two rows are a truss that stays straight.
+        //  - ⚠ ON A THREAD IT SPINS. A first draft hung the beam on a thread of single links, and every balance turned
+        //    about its thread to a bearing of its own (nothing in a ball socket resists it): from the stand one stood
+        //    edge on and the next back to front. So the beam hangs on a HINGE: the hanger's last ball (H) has a twin
+        //    beside it in the next plan row, and the beam's top ball hangs from both, two sockets on a line across the
+        //    picture, which lets the beam tip in its own plane and nothing else. The hanger over it is a truss too (a
+        //    ball between two and two cannot turn about the plumb line), and at the glass it is three balls in a row,
+        //    which is a hinge the other way: the whole piece swings to and fro under a shot, as a padlock does.
+        //  - The hinge's two links carry eighteen balls between them, and the glass's three sockets the piece: far
+        //    under the twenty a link holds before it opens (the Concertina's lesson, #1290).
+        //
+        //WHERE THEY HANG IS SET BY THE FIGURE: the rocket fills the field's length against the glass, so the room is
+        //before and behind it and UNDER it. ⚠ From the stand a piece BEFORE the rocket stands large and high in the
+        //frame: a draft with three short ones before it showed cyan beams across the hull and no rocket. So the two
+        //before it hang on the long hanger, their beams at the hull's belly and their weights under it; the three
+        //behind it show under the hull by themselves, being further off. The pictures stand in the field's outermost
+        //rows and their twins a row nearer the rocket; the long hanger's hinge is under the side fins' tips, which
+        //reach the row beside the twin's. (Read off the file: five pieces of 25 and 28 balls, none nearer a ball of
+        //the rocket than 1.7.)
+        //
+        //⚠ A MIRRORED PICTURE IS DRAWN ABOUT ITS MIDDLE COLUMN, or its mirror stands a cell over: two weights of one
+        //colour met across the gap between two balances, and the group count said so (20 where 22 were drawn).
+
+        //A balance: S its hanger and its beam, H the hanger's last ball, which has a twin a plan row nearer the rocket
+        //(the hinge), P its weight, G its weight of glass
+        private static readonly string[] BALANCE =
+        {
+            ".....S.S.S...",
+            "......S.S....",
+            ".......H.....",
+            "......S......",
+            "...S.S.S.S...",
+            "..S.S.S.S.S..",
+            ".P.........G.",
+            "P.P.......G.G",
+            ".P.........G.",
+        };
+
+        //The same two courses lower
+        private static readonly string[] BALANCE_LONG =
+        {
+            ".....S.S.S...",
+            "......S.S....",
+            ".......S.....",
+            "......S.S....",
+            ".......H.....",
+            "......S......",
+            "...S.S.S.S...",
+            "..S.S.S.S.S..",
+            ".P.........G.",
+            "P.P.......G.G",
+            ".P.........G.",
+        };
+
+        private static readonly string[] BALANCE_TURNED = Mirrored(BALANCE);
+        private static readonly string[] BALANCE_LONG_TURNED = Mirrored(BALANCE_LONG);
+
+        /// <summary>A picture left for right. Its width is odd, so every ball keeps its column's parity, and a picture
+        /// drawn about its middle column stands in the same cells either way.</summary>
+        private static string[] Mirrored(string[] picture)
+        {
+            string[] turned = new string[picture.Length];
+
+            for (int row = 0; row < picture.Length; row++)
+            {
+                char[] cells = picture[row].ToCharArray();
+                Array.Reverse(cells);
+                turned[row] = new string(cells);
+            }
+
+            return turned;
+        }
+
+        /// <summary>One balance: the plan cell its picture's first column stands in, the plan row its hinge's twin
+        /// stands in (the row beside its own, towards the rocket), whether it is the long one, and whether its glass
+        /// weight is at the left.</summary>
+        private readonly record struct Balance(int X, int Z, int TwinZ, bool Long, bool GlassLeft);
+
+        //Five, their glass outwards: two long ones before the rocket at the field's sides, and behind it two short ones
+        //at the sides and a long one between them two rows in
+        private static readonly Balance[] ROCKET_BALANCES =
+        {
+            new(1, 15, 14, true, true), new(9, 15, 14, true, false),
+            new(1, 1, 2, false, true), new(9, 1, 2, false, false), new(5, 3, 4, true, true),
+        };
+
+        /// <summary>
+        /// The rocket over its balances. 40 shots and the glass every 8, which is Key's budget, the set entry it is
+        /// played under until it takes Rocket's place (<c>level=Key levelfile=</c>): the play probe clears it in 22
+        /// shots (17 to 27 over eight deals) where the rocket alone takes 11 (7 to 20), and at this budget it hung 0
+        /// times in 5 with the line never nearer than 4.0 and fourteen shots to spare in the dearest deal.
+        /// </summary>
+        private static Design RocketOverBalances() => SilhouetteSolid("RocketScales", ROCKET_DEPTH, shots: 40, ceilingStep: 8,
+            BalancePart, BalanceColour,
+            (x, z, i) => BalancePart(x, z, i) is 5 or 9 ? BallKind.Transparent : BallKind.Normal,
+            payoff: (x, z, i) => RocketPart(x, z, i) == 6);
+
+        /// <summary><see cref="RocketPart"/>'s 0 to 6, and round it 7 a balance's hanger and beam, 8 its weight and 9 its
+        /// weight of glass.</summary>
+        private static int BalancePart(int x, int z, int i)
+        {
+            int figure = RocketPart(x, z, i);
+            if (figure != 0) return figure;
+
+            int k = SilCourse(i, ROCKET_DEPTH);
+
+            foreach (Balance balance in ROCKET_BALANCES)
+            {
+                if (z != balance.Z && z != balance.TwinZ) continue;
+
+                string[] picture = balance.Long
+                    ? (balance.GlassLeft ? BALANCE_LONG_TURNED : BALANCE_LONG)
+                    : (balance.GlassLeft ? BALANCE_TURNED : BALANCE);
+
+                char cell = PuppetCell(new Puppet(balance.X, balance.Z, 0), picture, x, i, k, ROCKET_DEPTH);
+
+                //The twin's row holds the hinge's second ball and nothing else of the picture
+                if (z == balance.TwinZ)
+                {
+                    if (cell == 'H') return 7;
+                    continue;
+                }
+
+                switch (cell)
+                {
+                    case 'S' or 'H': return 7;
+                    case 'P': return 8;
+                    case 'G': return 9;
+                }
+            }
+
+            return 0;
+        }
+
+        private static BallType BalanceColour(int x, int z, int i) => BalancePart(x, z, i) switch
+        {
+            7 => BallType.Type5,      //the hanger and the beam, cyan
+            8 => BallType.Type7,      //the weight, yellow
+            9 => BallType.Type5,      //glass: unread
+            _ => RocketColour(x, z, i),
+        };
+
         //=== 8. CORONET: a crown hung from its points ====================================================
 
         private const byte CORONET_DEPTH = 10;

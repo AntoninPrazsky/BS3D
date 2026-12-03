@@ -20,6 +20,13 @@ Pravidla:
 
 ---
 
+## 2026-12-03 — #1278 Rocket nad vahami, prototyp — desktop RDT-PC, Claude Code
+
+Hotovo: prototyp `RocketScales` (`Levels/Prototypes`, v žádné sadě): raketa beze změny, kolem ní pět vah (rameno zavěšené uprostřed, pod konci závaží, jedno skleněné). Sestřel závaží rameno překlopí; střela do závěsu nebo ramene sundá váhu celou. Sonda 22 střel (17–27) proti 11; při 40 střelách zavěšení 0 z 5.
+
+Poučení: obrázek na vlákně z jednotlivých spojů se volně otáčí kolem svislé osy (první návrh stál ze stanoviště hranou). Pomáhá pant: poslední kulička závěsu má dvojče ve vedlejší řadě a rameno visí pod oběma. Kus před figurou, která vyplní šířku pole, ji ze stanoviště zakryje. Zrcadlený obrázek se kreslí kolem prostředního sloupce.
+
+Otevřené: majitel si prototyp zahraje (`C:\Users\panrd\AI\output\level-length\rocket.cmd`, pod záznamem Key). Zbývají Coronet, Guitar, Anchor.
 ## 2026-12-03 — #1300 Konec levelu: kamera jako znuděný kameraman — desktop RDT-PC, Claude Code (bs3d-08)
 
 - Hotovo, čeká na verdikt (`verdict-eye`). Majitel: pod rozmazáním má být pohyb plynulý, pomalý a „velmi náhodný, nic není v tenhle moment deterministické, jako kameraman, co se nudí“.
