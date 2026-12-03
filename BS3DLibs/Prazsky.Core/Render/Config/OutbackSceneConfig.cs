@@ -56,10 +56,10 @@ namespace Prazsky.Core.Render
     /// The land: a near-flat plain with a broad swell in it, and two lattices of rock standing on it — the
     /// monoliths that make the skyline and the small outcrops that give the plain its scale.
     /// <para>
-    /// The clearing gates the <b>rock</b> only, and per formation rather than per pixel (see
-    /// <c>RockLayer</c> in <c>Outback.fx</c>): a ramp applied per pixel slices a monolith with a radial
-    /// gradient and draws it half sunk, and a ramp over the plain's own swell would make its mean a bowl with
-    /// the island at the bottom — the trap the desert's dune sum carries a trailing constant to avoid.
+    /// The clearing gates the <b>rock</b> only, and per formation rather than per pixel (<c>RollRock</c> in
+    /// <c>Outback.fx</c>): a ramp applied per pixel slices a monolith with a radial gradient and draws it half sunk, and a
+    /// ramp over the plain's own swell would make its mean a bowl with the island at the bottom — the trap the desert's dune
+    /// sum carries a trailing constant to avoid.
     /// </para>
     /// </summary>
     public sealed class OutbackTerrainConfig
@@ -74,13 +74,10 @@ namespace Prazsky.Core.Render
         /// </summary>
         public float PlainRelief { get; set; } = 3.2f;
 
-        /// <summary>Radius of the clearing the island stands in; no monolith's centre falls inside it.</summary>
-        public float ClearingRadius { get; set; } = 95f;
-
-        /// <summary>Transition band over which formations are allowed to stand at their full height. Short: the
-        /// band is not a look, it is only what keeps a formation that lands right on the clearing's edge from
-        /// popping to full height across one cell of the lattice.</summary>
-        public float ClearingTransition { get; set; } = 55f;
+        /// <summary>The clearing the island stands in: no formation's foot comes nearer its axis than this, and a formation
+        /// that would is not there at all (#1227). Scaled down by a ramp instead, as it was, the ones near the edge stood as
+        /// stumps: a pillar 36 tall came out 4.</summary>
+        public float ClearingRadius { get; set; } = 55f;
 
         /// <summary>
         /// How far apart the monoliths' lattice cells sit. Large on purpose — the outback's monoliths stand
@@ -99,16 +96,10 @@ namespace Prazsky.Core.Render
         /// </para>
         /// <para>
         /// <b>Why the cell shrank rather than the formations growing.</b> A formation's radius is a fraction of
-        /// its own cell (0.10–0.16 in <c>Outback.fx</c>), and its margin — reach × apron × gully × elongation —
-        /// already stands at 0.44 against the 0.45 the clamp allows. Raising the fraction to keep the world
-        /// size would push every formation across its cell edge and break the single-cell read. So the cell
-        /// came in instead, and the monoliths came in with it: 27–43 units of radius rather than 37–59,
-        /// against an unchanged <see cref="RockHeight"/>, which reads as a steeper bornhardt and not as a
-        /// spire (they are still twice as wide as they are tall). The jitter box is the same 0.116 of a cell,
-        /// so 31 world units of wander rather than 43. <b>Measured cost</b>, two whole builds run alternately
-        /// on the reference desktop, windowed 1920×1080 at ssaa 4 through the wide free camera — the harshest
-        /// view for this, with far more rock on screen than the play camera holds: <b>+0.183 ms of 12.0</b>,
-        /// slower in three pairs of three.
+        /// its own cell (0.085–0.165 by its kind in <c>Outback.fx</c>), and its margin, the reach of its talus along its
+        /// longer axis, stands at up to 0.39 of the cell on either side (<c>ROCK_LONGEST</c>). Raising the fraction to keep
+        /// the world size would push the formations across their cell's edge and break the single-cell read. So the cell
+        /// came in instead, and the monoliths came in with it, 23–45 units of radius.
         /// </para>
         /// </summary>
         public float RockSpacing { get; set; } = 270f;
@@ -133,13 +124,6 @@ namespace Prazsky.Core.Render
         /// Kept near the outcrop's own width in <c>Outback.fx</c>: a rock much wider than it is tall is a disc,
         /// and a gullied disc is a starfish.</summary>
         public float OutcropHeight { get; set; } = 7f;
-
-        /// <summary>
-        /// What share of the monoliths are a CLUSTER of three to five tall rounded domes leaning on each other (Kata
-        /// Tjuta) rather than one buttressed loaf (Uluru) — #967: a skyline of loaves alone was one shape repeated, and
-        /// both drew in every reference of the place. Rolled per formation, so no formation moved.
-        /// </summary>
-        public float ClusterChance { get; set; } = 0.4f;
 
         /// <summary>How tall a cluster's tallest dome stands against <see cref="RockHeight"/>: a dome is taller for its
         /// width than a loaf, and the cluster is what gives the skyline its peaks.</summary>
@@ -168,6 +152,9 @@ namespace Prazsky.Core.Render
         /// </summary>
         public Rgb VarnishColor { get; set; } = new(0.020f, 0.011f, 0.007f);
 
+        /// <summary>The palest of the beds a painted hill is built of (#1227): a chalky cream with the iron still in it.</summary>
+        public Rgb BedColorPale { get; set; } = new(0.60f, 0.37f, 0.20f);
+
         /// <summary>How dark the streaks down the walls run. 0 leaves clean unstreaked rock.</summary>
         public float VarnishStrength { get; set; } = 0.55f;
 
@@ -187,11 +174,12 @@ namespace Prazsky.Core.Render
         /// <summary>How dark the hollows along a wall's foot are. 0 lights the foot like the face above it.</summary>
         public float CaveShade { get; set; } = 0.35f;
 
-        /// <summary>Roughly how many gullies run round a formation, over 2·pi. They are cut into the geometry, so
-        /// they reach the silhouette — and so they must stay several grid cells wide, which is what caps this.</summary>
+        /// <summary>Roughly how many gullies run round a loaf, over 2·pi; a kind takes its own multiple of it. They are cut into
+        /// the geometry, so they reach the silhouette — and so they must stay several of the disc's segments wide, which is what
+        /// caps this.</summary>
         public float RibCount { get; set; } = 3.2f;
 
-        /// <summary>How deeply a gully cuts into the formation's radius, as a fraction of it.</summary>
+        /// <summary>How deeply a gully cuts into a loaf's radius, as a fraction of it; a loaf's own roll takes 0.24 to 2.4 of it.</summary>
         public float RibDepth { get; set; } = 0.18f;
 
         /// <summary>
@@ -199,7 +187,7 @@ namespace Prazsky.Core.Render
         /// near monolith is read from: without it the closest formation, which from the play camera fills a
         /// third of the frame, is one airbrushed orange dome however well the gullies shape its silhouette.
         /// </summary>
-        public float RockRelief { get; set; } = 0.55f;
+        public float RockRelief { get; set; } = 1.0f;
 
         /// <summary>Red sand — a vivid iron red, redder than the brown-orange it was before the references.</summary>
         public Rgb SoilColor { get; set; } = new(0.40f, 0.078f, 0.026f);

@@ -133,8 +133,8 @@ namespace BS3D.Tests
             if (Regex.Matches(discs, @"\bDepthStencilState\.DepthRead\b").Count != 1
                 || !Regex.IsMatch(discs, @"monolithDepth != null && !group\.Outcrop \? DepthStencilState\.DepthRead : "))
                 failures.Add("OutbackRockDiscs.Draw: something but the monoliths, whose depth alone was laid, is shaded on DepthRead");
-            if (!Regex.IsMatch(discs, @"new Vector4\([^;]*, Outcrop \? 1f : 0f, 0f\)\);"))
-                failures.Add("OutbackRockDiscs.Group.Cull: an instance's flag (Size.z) is not its group's kind, Outcrop ? 1f : 0f");
+            if (!Regex.IsMatch(discs, @"new Vector4\([^;]*, Outcrop \? 1f : 0f, f\.Number\)[,;]"))
+                failures.Add("OutbackRockDiscs.Group: an instance's flag (Size.z) is not its group's kind, Outcrop ? 1f : 0f");
             if (!outback.Bodies.TryGetValue("OutbackRockVS", out List<string> vertex)
                 || vertex.Count != 1 || !Regex.IsMatch(vertex[0], @"\boutput\.Outcrop\s*=\s*size\.z\s*;"))
                 failures.Add("Outback.fx: OutbackRockVS does not hand the cut the instance's flag (output.Outcrop = size.z)");

@@ -30,26 +30,46 @@ namespace Prazsky.Core.Render
         //Its camera grid and the pass that draws it (#580): the skeleton this scene shared with two others
         private readonly TerrainPass _outbackPass;
 
-        //The formations as geometry of their own (#967), drawn through the pass before its grid, which stops on them;
+        //The formations as geometry of their own (#967), drawn through the pass before its grid, which runs on under them;
         //the delegate is made once, never per frame. Their program and its depth alone, which High and Ultra lay for the
         //monoliths first (#1137, OutbackRockDiscs), null where the effect compiled none (OpenGL ES)
         private OutbackRockDiscs _rockDiscs;
         private readonly EffectPass _rockPass, _rockDepthPass;
-        private readonly Action _drawRock;
+        private readonly Action _drawRock, _drawHeights, _drawSunBake, _drawShapeBake;
 
         //The formations' cast shadows over the land (#967), baked through the effect's OutbackSunBake when the sun moves.
         //A square of SUN_BAKE_EXTENT round the arena: the far ring's reach. 2048 a side is 1.5 units a texel; Low and
-        //Medium bake 1024 (one pass, at the scene's first frame and on a change of dome).
+        //Medium bake 1024 (at the scene's first frame and on a change of dome). The land's heights the rays walk are laid down
+        //first, 2048 a side at every tier, in a target of the bake's own moment.
         private const float SUN_BAKE_EXTENT = 3072f;
         private const int SUN_BAKE_SIZE = 2048, SUN_BAKE_SIZE_COARSE = 1024;
         private const float SUN_BAKE_STRENGTH = 0.9f;
         private RenderTarget2D _sunBake;
         private Vector3 _bakedSun;
 
+        //The formations' shapes (#1227, OutbackRockDiscs.BakeShapes), baked once at the tier's size: what their pixels read in
+        //place of the height field
+        private RenderTarget2D _rockShapes;
+        private readonly EffectPass _shapeBakePass, _shapeSlopePass;
+        private readonly EffectParameter _rockShapesMap, _rockShapesTexel, _bakeAxis;
+
+        //Outback.fx's SHAPE_SPAN, and the atlas' channels, one draw each: OutbackShapeSlope's two and OutbackShapeBake's
+        private const float SHAPE_SPAN = 0.6f;
+        private static readonly BlendState WRITE_RED = Writing(ColorWriteChannels.Red), WRITE_GREEN = Writing(ColorWriteChannels.Green),
+            WRITE_BLUE_ALPHA = Writing(ColorWriteChannels.Blue | ColorWriteChannels.Alpha);
+
+        private static BlendState Writing(ColorWriteChannels channels) => new()
+        {
+            ColorSourceBlend = Blend.One, AlphaSourceBlend = Blend.One, ColorDestinationBlend = Blend.Zero, AlphaDestinationBlend = Blend.Zero,
+            ColorWriteChannels = channels
+        };
+
         //What the land and the plants on it are handed while the bake is read (TerrainShadowArea), zero while there is none: kept
         //so the measurement dial can take the formations' shadows off them and give them back without a bake (Layers)
         private Vector4 _bakedArea;
         private readonly EffectTechnique _bakeTechnique;
+        private readonly EffectPass _heightsPass;
+        private readonly EffectParameter _landHeights;
         private readonly EffectParameter _bakeArea, _bakeSun, _terrainShadowMap, _terrainShadowArea;
 
         //The crust and the gibber (#776): on at High and Ultra, stated every frame off the tier
@@ -61,7 +81,7 @@ namespace Prazsky.Core.Render
 
         //The plain's grid. It carried the monoliths until #967, which set its density (a flank falling over some
         //eight 2.5-unit cells); the formations have their own discs now (OutbackRockDiscs) and the grid only the
-        //swell and the boulders' footprints it stops on, but it keeps the density its shading was tuned at. Above
+        //swell, but it keeps the density its shading was tuned at. Above
         //255 a side, so the grid cache's 32-bit index buffer is load-bearing here (the mountain's lesson — a 16-bit
         //one wraps silently).
         internal const int OUTBACK_GRID_N = 400;
@@ -82,7 +102,7 @@ namespace Prazsky.Core.Render
             //a near-flat spinifex plain with red monoliths standing on a jittered single-cell lattice
             _outbackEffect = content.Load<Effect>("Shaders/Outback");
             //No clock: nothing on the plain moves but the cloud shadows (their own) and the birds (#1123)
-            _outbackPass = new TerrainPass(Services, _outbackEffect, OUTBACK_GRID_N, OUTBACK_EXTENT, null);
+            _outbackPass = new TerrainPass(Services, _outbackEffect, OUTBACK_GRID_N, OUTBACK_EXTENT, null) { RingAtEveryTier = true, RingOverlap = 40f };
 
             ApplyOutbackParameters();
 
@@ -90,6 +110,13 @@ namespace Prazsky.Core.Render
             _rockPass = rock.Passes[0];
             _rockDepthPass = TerrainGridCache.DepthTwin(_outbackEffect, rock);
             _bakeTechnique = _outbackEffect.Techniques["OutbackSunBake"];
+            _shapeBakePass = _outbackEffect.Techniques["OutbackShapeBake"].Passes[0];
+            _shapeSlopePass = _outbackEffect.Techniques["OutbackShapeSlope"].Passes[0];
+            _bakeAxis = _outbackEffect.Parameters["BakeAxis"];
+            _heightsPass = _outbackEffect.Techniques["OutbackHeights"].Passes[0];
+            _landHeights = _outbackEffect.Parameters["LandHeights"];
+            _rockShapesMap = _outbackEffect.Parameters["RockShapes"];
+            _rockShapesTexel = _outbackEffect.Parameters["RockShapesTexel"];
             _bakeArea = _outbackEffect.Parameters["BakeArea"];
             _bakeSun = _outbackEffect.Parameters["BakeSun"];
             _terrainShadowMap = _outbackEffect.Parameters["TerrainShadowMap"];
@@ -102,6 +129,20 @@ namespace Prazsky.Core.Render
             {
                 DrawBank();
                 if ((_layers & OutbackLayer.Formations) != 0) _rockDiscs?.Draw(_rockPass, RockDepthFirst ? _rockDepthPass : null);
+            };
+
+            _drawHeights = () => DrawOver(_heightsPass);
+            _drawSunBake = () => DrawOver(_bakeTechnique.Passes[0]);
+            _drawShapeBake = () =>
+            {
+                services.GraphicsDevice.BlendState = WRITE_RED;
+                _bakeAxis.SetValue(new Vector2(SHAPE_SPAN, 0f));
+                _rockDiscs.BakeShapes(_shapeSlopePass);
+                services.GraphicsDevice.BlendState = WRITE_GREEN;
+                _bakeAxis.SetValue(new Vector2(0f, SHAPE_SPAN));
+                _rockDiscs.BakeShapes(_shapeSlopePass);
+                services.GraphicsDevice.BlendState = WRITE_BLUE_ALPHA;
+                _rockDiscs.BakeShapes(_shapeBakePass);
             };
 
             _plants = new PlantPass(services, content);
@@ -118,7 +159,7 @@ namespace Prazsky.Core.Render
             _outbackEffect.Parameters["BankCoverPhase"].SetValue(IslandBerm.Phase(BERM_SEED + Services.SeedOffset));
             _outbackEffect.Parameters["BankCoverOn"].SetValue(1f);
 
-            //The plain's spinifex, saltbush, timber and trees (#749), kept off the very footprints the plain stops on
+            //The plain's spinifex, saltbush, timber and trees (#749), kept off the formations' footprints
             _planting = new OutbackPlanting(services.GraphicsDevice, (x, z) => TerrainMirror.Outback(x, z, _outbackConfig),
                 TerrainMirror.OutbackFootprints(_outbackConfig, PLANTING_REACH), PLANTING_SEED + Services.SeedOffset);
             _plantingDrawn = _planting.Buckets;
@@ -160,7 +201,6 @@ namespace Prazsky.Core.Render
             _outbackEffect.Parameters["OutbackLevelY"].SetValue(terrain.LevelY);
             _outbackEffect.Parameters["PlainRelief"].SetValue(terrain.PlainRelief);
             _outbackEffect.Parameters["ClearingRadius"].SetValue(terrain.ClearingRadius);
-            _outbackEffect.Parameters["ClearingTransition"].SetValue(terrain.ClearingTransition);
 
             //The spacings divide a world position in the shader, so a zero would take the whole terrain with it
             //(a NaN height field is a mesh that vanishes, and the property grid is one keystroke from a zero).
@@ -170,12 +210,12 @@ namespace Prazsky.Core.Render
             _outbackEffect.Parameters["OutcropSpacing"].SetValue(MathF.Max(terrain.OutcropSpacing, 1f));
             _outbackEffect.Parameters["OutcropChance"].SetValue(terrain.OutcropChance);
             _outbackEffect.Parameters["OutcropHeight"].SetValue(terrain.OutcropHeight);
-            _outbackEffect.Parameters["ClusterChance"].SetValue(terrain.ClusterChance);
             _outbackEffect.Parameters["ClusterHeight"].SetValue(terrain.ClusterHeight);
 
             _outbackEffect.Parameters["RockColorDeep"].SetValue(surface.RockColorDeep.ToVector3());
             _outbackEffect.Parameters["RockColorBright"].SetValue(surface.RockColorBright.ToVector3());
             _outbackEffect.Parameters["VarnishColor"].SetValue(surface.VarnishColor.ToVector3());
+            _outbackEffect.Parameters["BedColorPale"].SetValue(surface.BedColorPale.ToVector3());
             _outbackEffect.Parameters["VarnishStrength"].SetValue(surface.VarnishStrength);
             _outbackEffect.Parameters["VarnishGloss"].SetValue(surface.VarnishGloss);
             _outbackEffect.Parameters["FlakeColor"].SetValue(surface.FlakeColor.ToVector3());
@@ -207,7 +247,7 @@ namespace Prazsky.Core.Render
 
         /// <summary>
         /// Draws the outback (#112): the formations' discs (#967), then the grid pinned to the camera (snapped to a cell
-        /// so the land does not swim) carrying the near-flat spinifex plain that stops on their footprints, and the far
+        /// so the land does not swim) carrying the near-flat spinifex plain, and the far
         /// ring past it, all shaded per pixel by the current dome, the formations' baked shadows and the shared cloud
         /// field. Like the desert it has no point lights, so it sets none.
         /// </summary>
@@ -315,6 +355,8 @@ namespace Prazsky.Core.Render
         /// </summary>
         public override void BeforeShadowMaps(Vector3 sunDirection)
         {
+            BakeShapes();
+
             if (sunDirection.Y <= SceneRenderer.SHADOW_MIN_SUN_HEIGHT)
             {
                 _bakedArea = Vector4.Zero;
@@ -333,35 +375,78 @@ namespace Prazsky.Core.Render
                 _sunBake = new RenderTarget2D(device, size, size, false, SurfaceFormat.HalfSingle, DepthFormat.None);
             }
 
-            BlendState blend = device.BlendState;
-            DepthStencilState depth = device.DepthStencilState;
-            RasterizerState rasterizer = device.RasterizerState;
-            EffectTechnique technique = _outbackEffect.CurrentTechnique;
-
             float corner = -SUN_BAKE_EXTENT * Constants.HALF;
-            _bakeArea.SetValue(new Vector4(corner, corner, SUN_BAKE_EXTENT, 1f / size));
-            _bakeSun.SetValue(Vector3.Normalize(sunDirection));
             _terrainShadowMap.SetValue((Texture2D)null);
 
-            device.SetRenderTarget(_sunBake);
-            device.BlendState = BlendState.Opaque;
-            device.DepthStencilState = DepthStencilState.None;
-            device.RasterizerState = RasterizerState.CullNone;
-            device.SetVertexBuffer(Services.FullScreenQuad);
-            _outbackEffect.CurrentTechnique = _bakeTechnique;
-            _bakeTechnique.Passes[0].Apply();
-            device.DrawPrimitives(PrimitiveType.TriangleStrip, 0, 2);
-            device.SetRenderTarget(null);
+            using (var heights = new RenderTarget2D(device, SUN_BAKE_SIZE, SUN_BAKE_SIZE, false, SurfaceFormat.HalfSingle, DepthFormat.None))
+            {
+                _bakeArea.SetValue(new Vector4(corner, corner, SUN_BAKE_EXTENT, 1f / SUN_BAKE_SIZE));
+                Bake(heights, _drawHeights);
 
-            _outbackEffect.CurrentTechnique = technique;
-            device.BlendState = blend;
-            device.DepthStencilState = depth;
-            device.RasterizerState = rasterizer;
+                _bakeArea.SetValue(new Vector4(corner, corner, SUN_BAKE_EXTENT, 1f / size));
+                _bakeSun.SetValue(Vector3.Normalize(sunDirection));
+                _landHeights.SetValue(heights);
+                Bake(_sunBake, _drawSunBake);
+                _landHeights.SetValue((Texture2D)null);
+            }
 
             _terrainShadowMap.SetValue(_sunBake);
             _bakedArea = new Vector4(corner, corner, 1f / SUN_BAKE_EXTENT, SUN_BAKE_STRENGTH);
             StateBakedShadow();
             _bakedSun = sunDirection;
+        }
+
+        /// <summary>The formations' shapes, if the tier's size of them is not there yet (#1227).</summary>
+        private void BakeShapes()
+        {
+            int size = Services.FineMeshes ? OutbackRockDiscs.ATLAS : OutbackRockDiscs.ATLAS / 2;
+            if (_rockDiscs == null || _rockShapes != null && _rockShapes.Width == size) return;
+
+            _rockShapes?.Dispose();
+            _rockShapes = new RenderTarget2D(Services.GraphicsDevice, size, size, false, SurfaceFormat.HalfVector4, DepthFormat.None);
+            _rockShapesMap.SetValue((Texture2D)null);
+            _rockShapesTexel.SetValue(1f / size);
+
+            Bake(_rockShapes, _drawShapeBake);
+
+            _rockShapesMap.SetValue(_rockShapes);
+        }
+
+        /// <summary>The host has turned to another scene: the shapes' 34 MB are given back, and baked again in one frame when the
+        /// outback is next drawn.</summary>
+        public override void Leave()
+        {
+            _rockShapesMap.SetValue((Texture2D)null);
+            _rockShapes?.Dispose();
+            _rockShapes = null;
+        }
+
+        //The whole of the bound target, through one pass
+        private void DrawOver(EffectPass pass)
+        {
+            Services.GraphicsDevice.SetVertexBuffer(Services.FullScreenQuad);
+            pass.Apply();
+            Services.GraphicsDevice.DrawPrimitives(PrimitiveType.TriangleStrip, 0, 2);
+        }
+
+        //Draws a bake into its target and puts back every state it found
+        private void Bake(RenderTarget2D target, Action draw)
+        {
+            GraphicsDevice device = Services.GraphicsDevice;
+            BlendState blend = device.BlendState;
+            DepthStencilState depth = device.DepthStencilState;
+            RasterizerState rasterizer = device.RasterizerState;
+
+            device.SetRenderTarget(target);
+            device.BlendState = BlendState.Opaque;
+            device.DepthStencilState = DepthStencilState.None;
+            device.RasterizerState = RasterizerState.CullNone;
+            draw();
+            device.SetRenderTarget(null);
+
+            device.BlendState = blend;
+            device.DepthStencilState = depth;
+            device.RasterizerState = rasterizer;
         }
 
         /// <inheritdoc/>
@@ -377,6 +462,8 @@ namespace Prazsky.Core.Render
             _rockDiscs = null;
             _sunBake?.Dispose();
             _sunBake = null;
+            _rockShapes?.Dispose();
+            _rockShapes = null;
             _shimmer?.Dispose();
             _shimmer = null;
         }

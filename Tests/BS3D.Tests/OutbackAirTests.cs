@@ -107,7 +107,7 @@ namespace BS3D.Tests
 
             string pass = CodeOf(Path.Combine(scenes, "TerrainPass.cs"));
             Assert.Matches(@"public\s+float\s+FarFadeStartLatest\s*\{\s*get\s*;\s*set\s*;\s*\}\s*=\s*FarField\.FAR_FADE_START_LATEST\s*;", pass);
-            Assert.Matches(@"_farField\.Begin\(\s*Effect\s*,\s*frame\s*,\s*_extent\s*,\s*FarFadeStartLatest\s*\)", pass);
+            Assert.Matches(@"_farField\.Begin\(\s*Effect\s*,\s*frame\s*,\s*_extent\s*,\s*FarFadeStartLatest\s*,\s*RingAtEveryTier\s*\)", pass);
 
             Assert.Matches(@"_outbackPass\.FarFadeStartLatest\s*=\s*air\.HorizonHazeDistance\s*;", CodeOf(Path.Combine(scenes, "OutbackBackdrop.cs")));
 

@@ -197,25 +197,23 @@ namespace Prazsky.Core.Render
 
         #endregion
 
-        #region The outback (Outback.fx: OutbackHeight, RockLayer, Bornhardt)
+        #region The outback (Outback.fx: OutbackHeight, RollRock, FormOf, RockAt, Bornhardt)
 
-        private const float TALUS_REACH = 1.3f;
-
-        //Outback.fx's constants of the same names (#967): a loaf's wall, a cluster's domes, the gullies' floor and
-        //the apron's share of the height.
-        private const float LOAF_WALL = 0.20f, DOME_WALL = 0.42f, DOME_RADIUS_MIN = 0.46f, DOME_RADIUS_MAX = 0.62f,
-            DOME_REACH = 1.25f, RIB_SHARPNESS = 2.4f, APRON_SHARE = 0.05f;
+        //Outback.fx's constants of the same names (#967, #1227)
+        private const float TALUS_REACH = 1.3f, ROCK_LONGEST = 0.30f, ROCK_TALLEST = 1.15f, HEAP_CHANCE = 0.55f, DOME_SKIRT = 0.08f,
+            DOME_REACH = 1.25f, LEDGE_RUN = 0.76f, LEDGE_LOW = 0.34f, OUTLINE_LOBES = 0.95f;
         private const int MAX_DOMES = 5;
 
         //The golden angle a cluster's domes are turned round its centre by, as the rotation the shader multiplies by
         //(its cosine and sine as literals on both sides, so no sin/cos approximation stands between the two).
         private const float GOLDEN_COS = -0.7373688f, GOLDEN_SIN = 0.6754903f;
 
-        //The two lattices' fixed figures, as OutbackHeight passes them to RockLayer (MONOLITH_ARGS, OUTCROP_ARGS).
+        //The two lattices' seeds (RollMonolith, RollOutcrop) and the boulders' turned frame
         private const float ROCK_SEED = 13.7f, OUTCROP_SEED = 71.3f;
-        private const float ROCK_MIN_RADIUS = 0.10f, ROCK_MAX_RADIUS = 0.16f, ROCK_MAX_ELONGATION = 1.8f;
-        private const float OUTCROP_MIN_RADIUS = 0.045f, OUTCROP_MAX_RADIUS = 0.085f, OUTCROP_MAX_ELONGATION = 1.35f;
         private static readonly Vector2 OUTCROP_AXIS = new(0.8253f, 0.5647f);
+
+        /// <summary>What a monolith is built as (#1227): <c>Outback.fx</c>'s <c>KIND_…</c>, which say what each stands for.</summary>
+        internal enum RockKind { Loaf, Cluster, Mesa, Butte, Whaleback, Pillar }
 
         /// <summary>
         /// One monolith of the outback: where it stands, how far its apron reaches, and how high its crown
@@ -236,8 +234,8 @@ namespace Prazsky.Core.Render
         }
 
         /// <summary>
-        /// One formation's footprint (#967): the ellipse <c>Outback.fx</c>'s plain stops on and the formation's own
-        /// polar mesh is laid over. <see cref="Axis"/> is its long axis in world XZ; the semi-axes are world units.
+        /// One formation's footprint (#967): the ellipse that holds it, talus included, which its own polar mesh is laid over
+        /// (<c>Outback.fx</c>'s <c>InsideFootprint</c>). <see cref="Axis"/> is its long axis in world XZ; the semi-axes are world units.
         /// </summary>
         public readonly struct Footprint
         {
@@ -246,9 +244,20 @@ namespace Prazsky.Core.Render
             public readonly float SemiLong;
             public readonly float SemiShort;
             public readonly bool Outcrop;
+            internal readonly RockKind Kind;
 
-            public Footprint(Vector2 centre, Vector2 axis, float semiLong, float semiShort, bool outcrop)
+            //What its pixels are dressed by (Outback.fx's RockLook): its own colour, where its beds begin and how many a butte
+            //climbs in, and a number of its own for what is rolled along them
+            internal readonly float Tint, Phase, Beds, Number;
+
+            internal Footprint(Vector2 centre, Vector2 axis, float semiLong, float semiShort, bool outcrop, RockKind kind,
+                float tint, float phase, float beds, float number)
             {
+                Kind = kind;
+                Tint = tint;
+                Phase = phase;
+                Beds = beds;
+                Number = number;
                 Centre = centre;
                 Axis = axis;
                 SemiLong = semiLong;
@@ -260,8 +269,11 @@ namespace Prazsky.Core.Render
         //Outback.fx's RockRoll: one lattice cell's formation, if it has one
         private struct RockRoll
         {
-            public float Ramp;
+            public bool Stands;
+            public Vector2 Cell;
             public Vector2 Centre;
+            public float CellSize, Seed;
+            public RockKind Kind;
             public float Radius;
             public float Elongation;
             public Vector2 Axis;
@@ -271,17 +283,22 @@ namespace Prazsky.Core.Render
         /// <summary>World Y of the outback's ground at a world XZ, as <c>Outback.fx</c>'s <c>OutbackHeight</c> displaces it.</summary>
         public static float Outback(float x, float z, OutbackSceneConfig config)
         {
-            OutbackTerrainConfig terrain = config.Terrain;
             Vector2 p = new(x, z);
+            Vector2 turned = RotateIntoOutcropFrame(p);
 
-            float rock = RockLayer(p, MathF.Max(terrain.RockSpacing, 1f), ROCK_SEED, terrain.RockChance, ROCK_MIN_RADIUS, ROCK_MAX_RADIUS,
-                ROCK_MAX_ELONGATION, config.Surface.RibDepth, terrain.RockHeight, LOAF_WALL, 2.0f, 3.4f, true, config);
+            //A boulder on a monolith's foot is whole at its reach and gone at its wall
+            RockRoll monolith = RollRock(p, true, config.Terrain);
+            float boulder = RockAt(RollRock(turned, false, config.Terrain), turned, config.Terrain.OutcropHeight, false, config);
+            if (monolith.Stands) boulder *= ShaderMath.SmoothStep(1f, TALUS_REACH, InFormation(monolith, p).Length());
 
-            float outcrop = RockLayer(RotateIntoOutcropFrame(p), MathF.Max(terrain.OutcropSpacing, 1f), OUTCROP_SEED, terrain.OutcropChance,
-                OUTCROP_MIN_RADIUS, OUTCROP_MAX_RADIUS, OUTCROP_MAX_ELONGATION, 0f, terrain.OutcropHeight, 0.475f, 1.5f, 5.5f, false, config);
-
-            return OutbackPlain(p, terrain) + rock + outcrop;
+            return OutbackPlain(p, config.Terrain) + RockAt(monolith, p, config.Terrain.RockHeight, true, config) + boulder;
         }
+
+        private static float Monoliths(Vector2 p, OutbackSceneConfig config) =>
+            RockAt(RollRock(p, true, config.Terrain), p, config.Terrain.RockHeight, true, config);
+
+        /// <summary>What the monoliths alone raise over the outback's plain at a world XZ: no swell and no boulders.</summary>
+        internal static float OutbackRise(float x, float z, OutbackSceneConfig config) => Monoliths(new Vector2(x, z), config);
 
         /// <summary>World Y of the outback's plain alone (<c>Outback.fx</c>'s <c>PlainHeight</c>): the swell, no rock.</summary>
         public static float OutbackPlain(Vector2 p, OutbackTerrainConfig terrain)
@@ -293,31 +310,29 @@ namespace Prazsky.Core.Render
 
         /// <summary>
         /// Every monolith (the big lattice, not the boulders) whose centre stands within
-        /// <paramref name="maxRadius"/> of the arena — the same cells, rolls and clearing ramp
-        /// <c>RockLayer</c> decides them by, so a formation listed here is one the shader draws.
+        /// <paramref name="maxRadius"/> of the arena — the same cells, rolls and clearing
+        /// <c>RollRock</c> decides them by, so a formation listed here is one the shader draws.
         /// </summary>
         public static List<Formation> OutbackMonoliths(OutbackSceneConfig config, float maxRadius)
         {
             OutbackTerrainConfig terrain = config.Terrain;
-            float cellSize = MathF.Max(terrain.RockSpacing, 1f);
-            int cells = (int)MathF.Ceiling(maxRadius / cellSize) + 1;
+            int cells = (int)MathF.Ceiling(maxRadius / terrain.RockSpacing) + 1;
             var found = new List<Formation>();
 
             for (int cz = -cells; cz <= cells; cz++)
             {
                 for (int cx = -cells; cx <= cells; cx++)
                 {
-                    RockRoll roll = RollRock(cx, cz, cellSize, ROCK_SEED, terrain.RockChance, ROCK_MIN_RADIUS, ROCK_MAX_RADIUS,
-                        ROCK_MAX_ELONGATION, config.Surface.RibDepth, terrain);
-                    if (roll.Ramp <= 0f) continue;
+                    RockRoll roll = RollRock(InCell(cx, cz, terrain.RockSpacing), true, terrain);
+                    if (!roll.Stands) continue;
 
-                    Vector2 centreWorld = (new Vector2(cx, cz) + roll.Centre) * cellSize;
+                    Vector2 centreWorld = (roll.Cell + roll.Centre) * roll.CellSize;
                     if (centreWorld.Length() > maxRadius) continue;
 
-                    float reach = roll.Radius * TALUS_REACH * (1f + config.Surface.RibDepth) * roll.Elongation * cellSize;
-                    float crown = terrain.LevelY + terrain.PlainRelief + terrain.RockHeight * MathF.Max(config.Terrain.ClusterHeight, 1f)
-                        * MathHelper.Lerp(0.62f, 1f, roll.RollB.Y) * roll.Ramp + terrain.OutcropHeight;
-                    found.Add(new Formation(centreWorld, reach, crown));
+                    float tall = roll.Kind == RockKind.Cluster ? terrain.ClusterHeight * MathHelper.Lerp(0.62f, 1f, roll.RollB.Y)
+                        : FormOf(roll, true, config).Height;
+                    float crown = terrain.LevelY + terrain.PlainRelief + terrain.RockHeight * tall + terrain.OutcropHeight;
+                    found.Add(new Formation(centreWorld, roll.Radius * TALUS_REACH * roll.Elongation * roll.CellSize, crown));
                 }
             }
 
@@ -332,34 +347,32 @@ namespace Prazsky.Core.Render
         /// </summary>
         public static List<Footprint> OutbackFootprints(OutbackSceneConfig config, float maxRadius)
         {
-            OutbackTerrainConfig terrain = config.Terrain;
             var found = new List<Footprint>();
 
-            AddFootprints(found, MathF.Max(terrain.RockSpacing, 1f), ROCK_SEED, terrain.RockChance, ROCK_MIN_RADIUS, ROCK_MAX_RADIUS,
-                ROCK_MAX_ELONGATION, config.Surface.RibDepth, terrain, maxRadius, outcrop: false);
-            AddFootprints(found, MathF.Max(terrain.OutcropSpacing, 1f), OUTCROP_SEED, terrain.OutcropChance, OUTCROP_MIN_RADIUS,
-                OUTCROP_MAX_RADIUS, OUTCROP_MAX_ELONGATION, 0f, terrain, maxRadius, outcrop: true);
+            AddFootprints(found, true, config, maxRadius);
+            AddFootprints(found, false, config, maxRadius);
 
             return found;
         }
 
-        private static void AddFootprints(List<Footprint> found, float cellSize, float seed, float chance, float minRadius, float maxRadius,
-            float maxElongation, float ribDepth, OutbackTerrainConfig terrain, float searchRadius, bool outcrop)
+        private static void AddFootprints(List<Footprint> found, bool monolith, OutbackSceneConfig config, float searchRadius)
         {
+            OutbackTerrainConfig terrain = config.Terrain;
+            float cellSize = monolith ? terrain.RockSpacing : terrain.OutcropSpacing;
             int cells = (int)MathF.Ceiling(searchRadius / cellSize) + 2;
 
             for (int cz = -cells; cz <= cells; cz++)
             {
                 for (int cx = -cells; cx <= cells; cx++)
                 {
-                    RockRoll roll = RollRock(cx, cz, cellSize, seed, chance, minRadius, maxRadius, maxElongation, ribDepth, terrain);
-                    if (roll.Ramp <= 0f) continue;
+                    RockRoll roll = RollRock(InCell(cx, cz, cellSize), monolith, terrain);
+                    if (!roll.Stands) continue;
 
                     //The roll lives in its lattice's own frame: the outcrops' is turned by OUTCROP_AXIS, so its centre and
                     //axis are turned back into the world's (RotateInto's inverse)
-                    Vector2 centre = (new Vector2(cx, cz) + roll.Centre) * cellSize;
+                    Vector2 centre = (roll.Cell + roll.Centre) * cellSize;
                     Vector2 axis = roll.Axis;
-                    if (outcrop)
+                    if (!monolith)
                     {
                         centre = FromOutcropFrame(centre);
                         axis = FromOutcropFrame(axis);
@@ -367,11 +380,15 @@ namespace Prazsky.Core.Render
 
                     if (centre.Length() > searchRadius) continue;
 
-                    float semiShort = roll.Radius * TALUS_REACH * (1f + ribDepth) * cellSize;
-                    found.Add(new Footprint(centre, axis, semiShort * roll.Elongation, semiShort, outcrop));
+                    float semiShort = roll.Radius * TALUS_REACH * cellSize;
+                    found.Add(new Footprint(centre, axis, semiShort * roll.Elongation, semiShort, !monolith, roll.Kind,
+                        roll.RollB.Y, roll.RollF.X, FormOf(roll, monolith, config).Beds, roll.Cell.X * 7f + roll.Cell.Y));
                 }
             }
         }
+
+        //A point of a cell, for the rolls that are asked for cell by cell
+        private static Vector2 InCell(int cx, int cz, float cellSize) => new Vector2(cx + 0.5f, cz + 0.5f) * cellSize;
 
         //Outback.fx's RotateInto(p, OUTCROP_FRAME), and back
         private static Vector2 RotateIntoOutcropFrame(Vector2 p) =>
@@ -379,57 +396,191 @@ namespace Prazsky.Core.Render
 
         private static Vector2 FromOutcropFrame(Vector2 r) => OUTCROP_AXIS * r.X + new Vector2(-OUTCROP_AXIS.Y, OUTCROP_AXIS.X) * r.Y;
 
-        //Outback.fx's RollRock, for one cell. The constants are added to the seed FIRST, as the shader compiler folds them.
-        private static RockRoll RollRock(float cellX, float cellZ, float cellSize, float seed, float chance,
-            float minRadius, float maxRadius, float maxElongation, float ribDepth, OutbackTerrainConfig terrain)
+        private static readonly Vector2 KIND_SHIFT = new(1f, 2f);
+
+        //Outback.fx's KindAt: which kind stands in a cell of the monoliths' lattice
+        internal static RockKind KindAt(Vector2 cell)
+        {
+            cell += KIND_SHIFT;
+            float odd = ShaderMath.Frac(cell.X * 0.5f) * 2f;
+            float slot = ShaderMath.Frac((cell.X + cell.Y) * 0.25f) * 4f;
+
+            return odd < 0.5f
+                ? slot < 0.5f ? RockKind.Loaf : slot < 1.5f ? RockKind.Mesa : slot < 2.5f ? RockKind.Loaf : RockKind.Whaleback
+                : slot < 0.5f ? RockKind.Butte : slot < 1.5f ? RockKind.Cluster : slot < 2.5f ? RockKind.Pillar : RockKind.Cluster;
+        }
+
+        //Outback.fx's RollRock at a point of one lattice. The constants are added to the seed FIRST, as the shader compiler folds them.
+        private static RockRoll RollRock(Vector2 p, bool monolith, OutbackTerrainConfig terrain)
         {
             RockRoll roll = default;
-            roll.RollA = Roll01(cellX + seed, cellZ + seed);
-            roll.RollB = Roll01(cellX + (seed + 23.7f), cellZ + (seed + 23.7f));
-            Vector2 rollC = Roll01(cellX + (seed + 57.1f), cellZ + (seed + 57.1f));
-            Vector2 rollD = Roll01(cellX + (seed + 91.3f), cellZ + (seed + 91.3f));
+            float cellSize = roll.CellSize = monolith ? terrain.RockSpacing : terrain.OutcropSpacing;
+            float seed = roll.Seed = monolith ? ROCK_SEED : OUTCROP_SEED;
+            Vector2 cell = roll.Cell = new Vector2(MathF.Floor(p.X / cellSize), MathF.Floor(p.Y / cellSize));
 
-            roll.Radius = MathHelper.Lerp(minRadius, maxRadius, roll.RollB.X);
-            roll.Elongation = MathHelper.Lerp(1f, maxElongation, rollD.Y);
+            roll.RollA = Roll01(cell.X + seed, cell.Y + seed);
+            roll.RollB = Roll01(cell.X + (seed + 23.7f), cell.Y + (seed + 23.7f));
+            Vector2 rollC = Roll01(cell.X + (seed + 57.1f), cell.Y + (seed + 57.1f));
+            Vector2 rollD = Roll01(cell.X + (seed + 91.3f), cell.Y + (seed + 91.3f));
             roll.Axis = RollDirection(rollD);
 
-            float margin = MathF.Min(roll.Radius * TALUS_REACH * (1f + ribDepth) * roll.Elongation, 0.45f);
+            if (monolith)
+            {
+                roll.Kind = KindAt(cell);
+                (float least, float most, float round, float length) = roll.Kind switch
+                {
+                    RockKind.Whaleback => (0.085f, 0.115f, 2.2f, 3.1f),
+                    RockKind.Pillar => (0.085f, 0.120f, 1.0f, 1.3f),
+                    RockKind.Loaf => (0.090f, 0.165f, 1.0f, 2.2f),
+                    _ => (0.115f, 0.165f, 1.0f, 1.7f),
+                };
+                roll.Radius = MathHelper.Lerp(least, most, roll.RollB.X);
+                roll.Elongation = MathF.Min(MathHelper.Lerp(round, length, rollD.Y), ROCK_LONGEST / roll.Radius);
+            }
+            else
+            {
+                roll.Kind = roll.RollA.Y < HEAP_CHANCE ? RockKind.Cluster : RockKind.Loaf;
+                roll.Radius = MathHelper.Lerp(0.045f, 0.085f, roll.RollB.X);
+                roll.Elongation = MathHelper.Lerp(1f, 1.35f, rollD.Y);
+            }
+
+            float margin = MathF.Min(roll.Radius * TALUS_REACH * roll.Elongation, 0.45f);
             roll.Centre = new Vector2(margin) + rollC * (1f - 2f * margin);
 
-            Vector2 centreWorld = (new Vector2(cellX, cellZ) + roll.Centre) * cellSize;
-            roll.Ramp = roll.RollA.X > chance ? 0f
-                : ShaderMath.SmoothStep(terrain.ClearingRadius, terrain.ClearingRadius + terrain.ClearingTransition, centreWorld.Length());
+            Vector2 centreWorld = (cell + roll.Centre) * cellSize;
+            Vector2 towards = new(Vector2.Dot(centreWorld, roll.Axis), Vector2.Dot(centreWorld, new Vector2(-roll.Axis.Y, roll.Axis.X)));
+            float reach = roll.Radius * TALUS_REACH * cellSize * new Vector2(towards.X * roll.Elongation, towards.Y).Length() / MathF.Max(centreWorld.Length(), 1f);
+            roll.Stands = roll.RollA.X <= (monolith ? terrain.RockChance : terrain.OutcropChance) && centreWorld.Length() - reach > terrain.ClearingRadius;
 
-            roll.RollE = Roll01(cellX + (seed + 131.9f), cellZ + (seed + 131.9f));
-            roll.RollF = Roll01(cellX + (seed + 173.3f), cellZ + (seed + 173.3f));
+            roll.RollE = Roll01(cell.X + (seed + 131.9f), cell.Y + (seed + 131.9f));
+            roll.RollF = Roll01(cell.X + (seed + 173.3f), cell.Y + (seed + 173.3f));
 
             return roll;
         }
 
-        private static float RockLayer(Vector2 p, float cellSize, float seed, float chance, float minRadius, float maxRadius,
-            float maxElongation, float ribDepth, float height, float wall, float minSquareness, float maxSquareness, bool clusters,
-            OutbackSceneConfig config)
+        //Outback.fx's RockForm: what a formation is built of
+        private struct RockForm
         {
-            OutbackTerrainConfig terrain = config.Terrain;
-            Vector2 q = p / cellSize;
-            float cellX = MathF.Floor(q.X), cellZ = MathF.Floor(q.Y);
+            public float Height, CliffFoot, WallSteep, WallFar, Squareness, Skirt, Outline, Cuts, CutDepth, CutSharp, Lean, Beds, ShoulderHigh, ShoulderWide, ShoulderOff;
+            public Vector2 LeanTo;
+        }
 
-            RockRoll roll = RollRock(cellX, cellZ, cellSize, seed, chance, minRadius, maxRadius, maxElongation, ribDepth, terrain);
-            if (roll.Ramp <= 0f) return 0f;
+        //Outback.fx's FormOf
+        private static RockForm FormOf(in RockRoll roll, bool monolith, OutbackSceneConfig config)
+        {
+            static float Lerp(float a, float b, float by) => MathHelper.Lerp(a, b, by);
+            float ribCount = config.Surface.RibCount, ribDepth = config.Surface.RibDepth;
+            float diceX = ShaderMath.Frac(roll.RollE.Y * 5.31f + roll.RollF.X * 3.17f), diceY = ShaderMath.Frac(roll.RollF.Y * 6.11f + roll.RollB.X * 3.37f),
+                diceZ = ShaderMath.Frac(roll.RollE.X * 5.83f + roll.RollA.Y * 2.71f);
 
-            Vector2 offset = q - new Vector2(cellX, cellZ) - roll.Centre;
-            Vector2 local = new(Vector2.Dot(offset, roll.Axis), Vector2.Dot(offset, new Vector2(-roll.Axis.Y, roll.Axis.X)));
-            local.X /= roll.Elongation;
+            RockForm form = default;
+            form.LeanTo = RollDirection(roll.RollE);
+            form.Height = Lerp(0.50f, 1f, roll.RollB.Y);
+            form.CliffFoot = 1f;
+            form.WallSteep = Lerp(0.10f, 0.20f, diceX);
+            form.WallFar = Lerp(0.20f, 0.50f, diceY);
+            form.Squareness = Lerp(2f, 3.4f, roll.RollA.Y);
+            form.Skirt = 0.05f;
+            form.Outline = 0.30f * diceY;
+            form.Cuts = ribCount * Lerp(0.45f, 1.5f, roll.RollF.X);
+            form.CutDepth = ribDepth * Lerp(2.2f, 0.6f, roll.RollF.X) * Lerp(0.4f, 1.1f, roll.RollF.Y);
+            form.CutSharp = Lerp(1.8f, 4.5f, diceX);
+            form.Lean = 0.75f * diceZ;
+            form.ShoulderHigh = Lerp(0.45f, 0.95f, roll.RollE.X);
+            form.ShoulderWide = Lerp(0.34f, 0.60f, roll.RollE.Y);
+            form.ShoulderOff = 0.5f;
 
-            float radius = roll.Radius;
-            float d1 = local.Length() / radius;
-            Vector2 radial = local / MathF.Sqrt(MathF.Max(Vector2.Dot(local, local), 1e-6f));
-
-            float rise, apron;
-
-            if (clusters && roll.RollF.X < terrain.ClusterChance)
+            if (!monolith)
             {
-                int count = 3 + (int)(roll.RollF.Y * 2.999f);
+                form.Height = Lerp(0.45f, 1f, roll.RollB.Y);
+                form.WallSteep = 0.25f;
+                form.WallFar = 0.60f;
+                form.Outline = 0.45f * diceY;
+                form.CutDepth = 0f;
+
+                return form;
+            }
+
+            switch (roll.Kind)
+            {
+                case RockKind.Mesa:
+                    form.Height = Lerp(0.50f, 0.85f, roll.RollB.Y);
+                    form.CliffFoot = Lerp(0.58f, 0.82f, roll.RollF.X);
+                    form.WallSteep = 0.07f;
+                    form.WallFar = 0.11f;
+                    form.Squareness = 7f;
+                    form.Skirt = Lerp(0.32f, 0.52f, roll.RollF.Y);
+                    form.Outline = Lerp(0.18f, 0.45f, diceY);
+                    form.Cuts = ribCount * Lerp(0.9f, 1.6f, diceX);
+                    form.CutDepth = 0.12f;
+                    form.CutSharp = 4f;
+                    form.Lean = 0.22f * diceZ;
+                    form.ShoulderHigh = 0f;
+                    break;
+                case RockKind.Butte:
+                    form.Height = Lerp(0.70f, 1.10f, roll.RollB.Y);
+                    form.CliffFoot = Lerp(0.10f, 0.34f, roll.RollF.X);
+                    form.Outline = Lerp(0.10f, 0.35f, diceY);
+                    form.Cuts = ribCount * Lerp(0.9f, 1.8f, diceX);
+                    form.CutDepth = Lerp(0.16f, 0.42f, roll.RollF.Y);
+                    form.CutSharp = 1.5f;
+                    form.Lean = 0f;
+                    form.Beds = 3f + MathF.Floor(diceZ * 2.999f);
+                    break;
+                case RockKind.Whaleback:
+                    form.Height = Lerp(0.24f, 0.42f, roll.RollB.Y);
+                    form.WallSteep = 0.10f;
+                    form.WallFar = 0.70f;
+                    form.Squareness = 2f;
+                    form.Skirt = 0.04f;
+                    form.Outline = 0.15f * diceY;
+                    form.Cuts = ribCount * 0.5f;
+                    form.CutDepth = 0.05f;
+                    form.Lean = Lerp(0.15f, 0.55f, diceZ);
+                    break;
+                case RockKind.Pillar:
+                    form.Height = Lerp(0.75f, ROCK_TALLEST, roll.RollB.Y);
+                    form.CliffFoot = Lerp(0.26f, 0.38f, roll.RollF.X);
+                    form.WallSteep = 0.10f;
+                    form.WallFar = 0.34f;
+                    form.Squareness = 9f;
+                    form.Skirt = Lerp(0.28f, 0.46f, roll.RollF.Y);
+                    form.Outline = Lerp(0.30f, 0.60f, diceY);
+                    form.Cuts = ribCount * 0.8f;
+                    form.CutDepth = 0.34f;
+                    form.CutSharp = 2f;
+                    form.Lean = Lerp(0.20f, 0.50f, diceZ);
+                    form.ShoulderHigh = Lerp(0.35f, 0.75f, diceY);
+                    form.ShoulderWide = Lerp(0.50f, 0.85f, roll.RollE.Y);
+                    form.ShoulderOff = 1f;
+                    break;
+            }
+
+            return form;
+        }
+
+        //Outback.fx's InFormation: where a point lies in a formation's own frame, in its radii
+        private static Vector2 InFormation(in RockRoll roll, Vector2 p)
+        {
+            Vector2 offset = p / roll.CellSize - roll.Cell - roll.Centre;
+
+            return new Vector2(Vector2.Dot(offset, roll.Axis) / roll.Elongation, Vector2.Dot(offset, new Vector2(-roll.Axis.Y, roll.Axis.X))) / roll.Radius;
+        }
+
+        //Outback.fx's RockAt, its rise alone
+        private static float RockAt(in RockRoll roll, Vector2 p, float height, bool monolith, OutbackSceneConfig config)
+        {
+            Vector2 local = InFormation(roll, p);
+            float d = local.Length();
+            if (!roll.Stands || d >= TALUS_REACH) return 0f;
+
+            Vector2 radial = local / MathF.Sqrt(MathF.Max(Vector2.Dot(local, local), 1e-6f));
+            Vector2 noiseAt = roll.Cell * 13.1f + new Vector2(roll.Seed);
+            float rise;
+
+            if (roll.Kind == RockKind.Cluster)
+            {
+                float count = 3f + MathF.Floor(roll.RollF.Y * 2.999f);
                 float best = 0f;
                 float nearest = 1e4f;
                 Vector2 direction = RollDirection(roll.RollE);
@@ -439,45 +590,62 @@ namespace Prazsky.Core.Render
                     Vector2 dhRaw = roll.RollE * (3.17f + 2.31f * i) + new Vector2(roll.RollF.Y, roll.RollF.X) * (1.93f + 0.77f * i)
                         + new Vector2(0.43f, 0.71f) * i;
                     Vector2 dh = new(ShaderMath.Frac(dhRaw.X), ShaderMath.Frac(dhRaw.Y));
-                    float spread = i == 0 ? 0.12f * dh.X : MathHelper.Lerp(0.32f, 0.50f, dh.X);
-                    Vector2 domeCentre = direction * radius * spread;
-                    float domeRadius = radius * MathHelper.Lerp(DOME_RADIUS_MIN, DOME_RADIUS_MAX, i == 0 ? 0.6f + 0.4f * dh.Y : dh.Y);
+                    float domeRadius = i == 0 ? MathHelper.Lerp(0.42f, 0.58f, dh.Y) : MathHelper.Lerp(0.24f, 0.50f, dh.Y);
+                    float spread = i == 0 ? 0.12f * dh.X : MathHelper.Lerp(0.44f, 1.26f - DOME_REACH * domeRadius, dh.X);
 
-                    float d = (local - domeCentre).Length() / domeRadius;
+                    float away = (local - direction * spread).Length() / domeRadius;
                     float present = i < count ? 1f : 0f;
-                    float tall = (i == 0 ? 1f : MathHelper.Lerp(0.55f, 0.85f, dh.Y)) * present;
-                    float h = Bornhardt(d, MathHelper.Lerp(2.0f, 2.5f, dh.X), DOME_WALL) * tall;
+                    float taper = ShaderMath.Frac(dh.X * 3.7f + dh.Y * 2.3f);
+                    float tall = (i == 0 ? 1f : MathHelper.Lerp(0.30f, 0.90f, ShaderMath.Frac(dh.X * 5.3f + dh.Y * 1.9f))) * present;
 
-                    best = MathF.Max(best, h);
-                    nearest = MathF.Min(nearest, MathHelper.Lerp(1e4f, d, present));
-
+                    best = MathF.Max(best, Bornhardt(away, MathHelper.Lerp(1.5f, 2.8f, taper), MathHelper.Lerp(0.85f, 0.28f, taper)) * tall);
+                    nearest = MathF.Min(nearest, MathHelper.Lerp(1e4f, away, present));
                     direction = new Vector2(direction.X * GOLDEN_COS - direction.Y * GOLDEN_SIN, direction.X * GOLDEN_SIN + direction.Y * GOLDEN_COS);
                 }
 
-                apron = ShaderMath.SmoothStep(DOME_REACH, 1f, nearest);
-                rise = best * terrain.ClusterHeight;
+                rise = (best * (1f - DOME_SKIRT) + ShaderMath.SmoothStep(DOME_REACH, 1f, nearest) * DOME_SKIRT) * MathHelper.Lerp(0.62f, 1f, roll.RollB.Y)
+                    * (monolith ? config.Terrain.ClusterHeight : 1f);
             }
             else
             {
-                float n = ShaderMath.Noise(radial * config.Surface.RibCount + new Vector2(cellX, cellZ) * 13.1f + new Vector2(seed));
-                float gully = 1f - MathHelper.Clamp(MathF.Abs(n) * RIB_SHARPNESS, 0f, 1f);
+                RockForm form = FormOf(roll, monolith, config);
+                float broad = ShaderMath.Noise(radial * OUTLINE_LOBES + new Vector2(noiseAt.Y, noiseAt.X) + new Vector2(4.7f));
+                float n = ShaderMath.Noise(radial * form.Cuts + noiseAt);
+
+                float gully = 1f - MathHelper.Clamp(MathF.Abs(n) * form.CutSharp, 0f, 1f);
                 gully *= gully;
+                float uneven = MathHelper.Clamp(0.5f + broad * 1.9f, 0f, 1f);
+                float cut = gully * form.CutDepth * uneven;
+                float edge = d * (1f + form.Outline * MathHelper.Clamp(0.5f - broad * 1.6f, 0f, 1f));
 
-                float ribbed = d1 * (1f + gully * ribDepth * ShaderMath.SmoothStep(0.20f, 0.62f, d1));
+                if (form.Beds > 0.5f)
+                {
+                    float climb = MathHelper.Clamp((TALUS_REACH - edge * (1f + gully * form.CutDepth * (0.5f + 0.5f * uneven))) / (TALUS_REACH - form.CliffFoot), 0f, 1f);
+                    float bed = climb * form.Beds;
+                    float within = ShaderMath.Frac(bed);
+                    float part = within < LEDGE_RUN ? within * (LEDGE_LOW / LEDGE_RUN) : LEDGE_LOW + (within - LEDGE_RUN) * ((1f - LEDGE_LOW) / (1f - LEDGE_RUN));
+                    rise = (bed - within + part) / form.Beds * form.Height;
+                }
+                else
+                {
+                    float toCliff = edge / form.CliffFoot;
+                    float body = Bornhardt(toCliff * (1f + cut * ShaderMath.SmoothStep(0.20f, 0.62f, toCliff)), form.Squareness,
+                        MathHelper.Lerp(form.WallSteep, form.WallFar, 0.5f + 0.5f * Vector2.Dot(radial, form.LeanTo)));
 
-                float lobeScale = MathHelper.Lerp(0.40f, 0.60f, roll.RollE.Y);
-                Vector2 lobeCentre = RollDirection(roll.RollE) * radius * 0.5f;
-                float d2 = (local - lobeCentre).Length() / (radius * lobeScale);
+                    if (form.ShoulderHigh > 0f)
+                    {
+                        float lobe = Bornhardt((local - form.LeanTo * (form.CliffFoot * form.ShoulderOff)).Length() / (form.CliffFoot * form.ShoulderWide),
+                            form.Squareness, MathF.Min(form.WallSteep / form.ShoulderWide, 0.9f));
+                        body = MathF.Max(body, lobe * form.ShoulderHigh);
+                    }
 
-                float squareness = MathHelper.Lerp(minSquareness, maxSquareness, roll.RollA.Y);
-                float mainBody = Bornhardt(ribbed, squareness, wall);
-                float lobeBody = Bornhardt(d2, squareness, MathF.Min(wall / lobeScale, 0.9f)) * MathHelper.Lerp(0.55f, 0.90f, roll.RollE.X);
-
-                rise = MathF.Max(mainBody, lobeBody);
-                apron = ShaderMath.SmoothStep(TALUS_REACH, 1f, MathF.Min(d1, d2));
+                    float crown = body * (1f - form.Lean * MathHelper.Clamp(0.5f + 0.5f * Vector2.Dot(local, form.LeanTo) / form.CliffFoot, 0f, 1f));
+                    float run = MathHelper.Clamp((TALUS_REACH - edge * (1f + 0.8f * cut * ShaderMath.SmoothStep(form.CliffFoot, 1f, edge))) / (TALUS_REACH - form.CliffFoot), 0f, 1f);
+                    rise = (crown * (1f - form.Skirt) + run * (0.45f + 0.55f * run) * form.Skirt) * form.Height;
+                }
             }
 
-            return (rise * (1f - APRON_SHARE) + apron * APRON_SHARE) * height * MathHelper.Lerp(0.62f, 1f, roll.RollB.Y) * roll.Ramp;
+            return rise * height;
         }
 
         private static float Bornhardt(float t, float squareness, float wall)
