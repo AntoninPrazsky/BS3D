@@ -20,6 +20,16 @@ Pravidla:
 
 ---
 
+## 2026-12-03 — #1221 Podrost lesa místo hračkovitých listnáčů — desktop RDT-PC, Claude Code (bs3d-08)
+
+- Malé listnáče byly dospělé stromy zmenšené na pětinu. Na High a Ultra je nahradil podrost (`ForestUnderstorey`): 60 mladých stromů (buk, bříza, javor; vlastní mesh `ForestYoungTreeMesh`) a 90 lísek.
+- Dospělé listnáče mají na všech úrovních kvality vlastní rozsah velikostí. Pod polovinou výšky okolních smrků jich stojí 4-5 %, dřív 17-19 %.
+- Cena na desktopu je v průměru sedmi výsadeb +0,45 ms (9,35 → 9,80 ms při `ssaa=2`). #1299 předtím ušetřil víc.
+- **Poučení 1:** smrk zmenšit lze, listnáč ne. Rozvětvený kmen a koruna ze shluků vypadají v malém jako hračka.
+- **Poučení 2:** bříza bez tmavých jizev je plastová tyč.
+- **Poučení 3:** když listy mladého stromu nevrhají stín na vlastní korunu, je z něj jedna zelená plocha.
+- Otevřené: verdikt majitele (`verdict-eye`). Neměřeno na referenčním APU. `WindingCheck` hlásí na mainu dva keře savany jako obrácené, nesouvisí s tím.
+
 ## 2026-12-03 — #1299 Hloubka listů předem — desktop RDT-PC, Claude Code (bs3d-08)
 
 - Listové karty mají vlastní program (`AcaciaLeaves`) a na High a Ultra se nejdřív zapíše jejich hloubka, teprve pak se stínují (rovný test hloubky). `PlantPrograms` je společný pro `PlantPass` i savanu. Obraz je stejný do pixelu.

@@ -195,13 +195,14 @@ namespace BS3D.Tools.WindingCheck
             //And the aurora's far stand's spruces (#963, #1282), drawn instanced on the hills
             yield return ("StandSpruceMesh near", () => StandSpruceMesh.Near(d));
             yield return ("StandSpruceMesh far", () => StandSpruceMesh.Far(d));
-            //The daytime forest on High and Ultra (#962): what its wood wears (the broadleaves in leaf, the ferns),
+            //The daytime forest on High and Ultra (#962): what its wood wears (the broadleaves in leaf, the understorey, the ferns),
             //off the forest's own planting, and the far stand's broadleaves at both details (its spruces are the aurora's, above)
             yield return ("ForestDressing", () =>
             {
                 var forest = new ForestSceneConfig();
-                return new ForestDressing(d, forest, ForestScatterRenderer.Plant(ForestScatterRenderer.DEFAULT_SEED, forest,
-                    (x, z) => TerrainMirror.Forest(x, z, forest)), ForestScatterRenderer.DEFAULT_SEED);
+                ForestScatter planting = ForestScatterRenderer.Plant(ForestScatterRenderer.DEFAULT_SEED, forest, (x, z) => TerrainMirror.Forest(x, z, forest));
+                planting.Understorey = ForestUnderstorey.Plant(forest, planting, ForestLampLayout.Plan(forest, planting), ForestScatterRenderer.DEFAULT_SEED);
+                return new ForestDressing(d, forest, planting, ForestScatterRenderer.DEFAULT_SEED);
             });
             foreach (int roll in StandBroadleafMesh.ROLLS)
             {

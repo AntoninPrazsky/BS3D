@@ -158,11 +158,15 @@ namespace Prazsky.Core.Render
 
         /// <summary>
         /// The scattered trees (conifers and broadleaves). An empty scatter renders the clearing. High and Ultra stand a
-        /// wood twice as thick round the clearing and a young growth among it (#962, <see cref="ForestTreeConfig.FineCount"/>
+        /// wood twice as thick round the clearing and young spruces among it (#962, <see cref="ForestTreeConfig.FineCount"/>
         /// and <see cref="ForestTreeConfig.SaplingCount"/>); the references' wall round a clearing is crowded trees of every
-        /// age, and two hundred and forty old ones over the whole ring read as a park.
+        /// age, and two hundred and forty old ones over the whole ring read as a park. The young broadleaves are
+        /// <see cref="Understorey"/>.
         /// </summary>
-        public ForestTreeConfig Trees { get; set; } = new() { FineCount = 400, FineMinRadius = 54f, FineMaxRadius = 290f, SaplingCount = 160 };
+        public ForestTreeConfig Trees { get; set; } = new() { FineCount = 400, FineMinRadius = 54f, FineMaxRadius = 290f, SaplingCount = 128 };
+
+        /// <summary>The young broadleaves and the hazels High and Ultra grow between the grown trees (#1221, <see cref="ForestUnderstorey"/>).</summary>
+        public ForestUnderstoreyConfig Understorey { get; set; } = new();
 
         /// <summary>The scattered rocks and boulders; High and Ultra lay more of them (#962).</summary>
         public ForestRockConfig Rocks { get; set; } = new() { FineCount = 40 };
@@ -277,7 +281,7 @@ namespace Prazsky.Core.Render
         public int FineCount { get; set; }
 
         /// <summary>
-        /// The share of <see cref="FineCount"/> and <see cref="SaplingCount"/> that is spruce. Higher than <see cref="ConiferFraction"/>:
+        /// The share of <see cref="FineCount"/> that is spruce. Higher than <see cref="ConiferFraction"/>:
         /// the references' wood round a clearing is mostly spruce, and a broadleaf in leaf is the dearest tree on the screen (its
         /// alpha-tested cards, #962, measured).
         /// </summary>
@@ -292,9 +296,10 @@ namespace Prazsky.Core.Render
         public int FineClusters { get; set; } = 60;
 
         /// <summary>
-        /// How many young trees High and Ultra stand among the old ones (#962): the same meshes at
-        /// <see cref="SaplingMinScale"/> to <see cref="SaplingMaxScale"/> of their size, the understorey of every age the
-        /// references draw. 0 plants none.
+        /// How many young spruces High and Ultra stand among the old ones (#962): the same meshes at
+        /// <see cref="SaplingMinScale"/> to <see cref="SaplingMaxScale"/> of their size. 0 plants none. ⚠ Spruces only: a small
+        /// spruce is a small cone clothed to the ground, as a young one is, but a broadleaf at a fifth of its size is a toy of a
+        /// grown tree (#1221, the owner), so the young broadleaves have a mesh of their own (<see cref="ForestUnderstorey"/>).
         /// </summary>
         public int SaplingCount { get; set; }
 
@@ -318,11 +323,20 @@ namespace Prazsky.Core.Render
         /// <summary>Spread of trees around each cluster centre.</summary>
         public float ClusterSpread { get; set; } = 34f;
 
-        /// <summary>Smallest tree scale (a fraction of the mesh's authored size).</summary>
+        /// <summary>Smallest spruce scale (a fraction of the mesh's authored size).</summary>
         public float MinScale { get; set; } = 0.7f;
 
-        /// <summary>Largest tree scale.</summary>
+        /// <summary>Largest spruce scale.</summary>
         public float MaxScale { get; set; } = 1.5f;
+
+        /// <summary>
+        /// The smallest and the largest scale of a grown broadleaf. Its own since #1221: at the spruces' 0.7 one tree in six stood
+        /// under half the height of the spruces beside it (the owner: "a small deciduous tree that hardly fits between them, it is so
+        /// unnaturally tiny"), and a grown tree's build at that size reads as a toy whatever its leaves are. The references' stand two
+        /// thirds to nearly as tall as the spruces; what is smaller there is young, and built so (<see cref="ForestUnderstorey"/>).
+        /// </summary>
+        public float BroadleafMinScale { get; set; } = 1.05f;
+        public float BroadleafMaxScale { get; set; } = 1.6f;
 
         //THE TREES ARE 1.6 TIMES WHAT THEY WERE, since #647 — every figure below that sizes one. The owner: "the
         //trees are too low and don't read as real." Against the island (52 across) a spruce of 11 units and an
@@ -483,6 +497,33 @@ namespace Prazsky.Core.Render
 
         /// <summary>Snow lying on its top (the triplanar dust term, in <see cref="ForestTreeConfig.CrownSnowColor"/>), 0 to 1: none in the daytime forest, a cap in the aurora's snow (#963).</summary>
         public float TopSnow { get; set; }
+    }
+
+    /// <summary>
+    /// The young broadleaves and the hazels between the forest's grown trees, on High and Ultra (#1221, <see cref="ForestUnderstorey"/>,
+    /// where their sizes are).
+    /// </summary>
+    public sealed class ForestUnderstoreyConfig
+    {
+        /// <summary>How many young trees and how many hazels are planted, less the few that find no room. 0 plants none.</summary>
+        public int TreeCount { get; set; } = 60;
+        public int BushCount { get; set; } = 90;
+
+        /// <summary>The ring they stand in, from the wood's first trunks outwards.</summary>
+        public float MinRadius { get; set; } = 52f;
+        public float MaxRadius { get; set; } = 190f;
+
+        /// <summary>How they thin out over the ring: 1 evenly over its radius, more crowds them towards the clearing, where the light is.</summary>
+        public float EdgeBias { get; set; } = 1.7f;
+
+        /// <summary>How many groups they stand in, how wide a group is, and the share of them that stand in one.</summary>
+        public int Groups { get; set; } = 34;
+        public float GroupSpread { get; set; } = 11f;
+        public float Grouped { get; set; } = 0.75f;
+
+        /// <summary>The smallest and the largest scale of either kind's meshes.</summary>
+        public float MinScale { get; set; } = 0.75f;
+        public float MaxScale { get; set; } = 1.25f;
     }
 
     /// <summary>

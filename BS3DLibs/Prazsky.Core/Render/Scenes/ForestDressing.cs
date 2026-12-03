@@ -15,19 +15,24 @@ namespace Prazsky.Core.Render
     /// and Medium draw with solid clumps, grown here with the meadow's twigs and broad-leaf cards (#697) instead, the grown wood
     /// (#889) on the ones near the arena and the plain wood past them. The renderer draws none of the broadleaves on these
     /// tiers (its <c>broadleavesInLeaf</c>).</item>
+    /// <item><b>The understorey</b> (<see cref="ForestUnderstorey"/>, #1221): the young broadleaves and the hazels between the grown trees.</item>
     /// <item><b>The ferns</b> (<see cref="FernClump"/>): clumps in damp patches over the floor and at the feet of the trees round
     /// the arena, so a trunk stands in undergrowth rather than on bare painted ground.</item>
     /// </list>
     /// </summary>
     public sealed class ForestDressing : IDisposable
     {
+        //The hazels' meshes, owned with the rest. ⚠ Before _owned: WindingCheck names a mesh by the first field it meets it in, and a place in
+        //_owned moves with every bucket
+        private readonly MeadowShrubMesh[] _hazels = new MeadowShrubMesh[ForestUnderstorey.BUSHES.Length];
+
         private readonly List<IDisposable> _owned = new();
 
         /// <summary>Every bucket, in draw order: the wood first, then the cards.</summary>
         public ScatterBucket[] Buckets { get; }
 
         /// <summary>Which of the forest's layers each of <see cref="Buckets"/> is (<see cref="ForestLayer.Broadleaves"/>' wood,
-        /// <see cref="ForestLayer.Twigs"/>, <see cref="ForestLayer.Leaves"/>, <see cref="ForestLayer.Ferns"/>), for the
+        /// <see cref="ForestLayer.Twigs"/>, <see cref="ForestLayer.Leaves"/>, <see cref="ForestLayer.Understorey"/>, <see cref="ForestLayer.Ferns"/>), for the
         /// measurement dial (<see cref="SceneRenderer.ForestLayers"/>).</summary>
         public ForestLayer[] Kinds { get; }
 
@@ -44,6 +49,12 @@ namespace Prazsky.Core.Render
 
         //The leaves against the config's foliage colour, which Low and Medium's solid crowns are drawn in
         private const float LEAF_SHADE = 0.75f;
+
+        //The understorey's leaves against the same colour, by what grows: a beech's and a maple's a little lighter and yellower than the
+        //grown crowns' (thin leaves with the light through them), a birch's yellower yet, a hazel's darker, in the others' shade. And a
+        //birch's bark (linear), a worn white, and the scars across it, near black: the references' spruce edges are told by them
+        private static readonly Vector3 YOUNG_LEAF = new(0.74f, 0.80f, 0.72f), BIRCH_LEAF = new(0.82f, 0.84f, 0.60f), BUSH_LEAF = new(0.56f, 0.62f, 0.60f);
+        private static readonly Vector3 BIRCH_BARK = new(0.21f, 0.20f, 0.18f), BIRCH_SCAR = new(0.022f, 0.020f, 0.018f);
 
         //The ferns (linear): a fresh green, and the rust of the old fronds the references mix among them
         private static readonly Vector3 FERN = new(0.032f, 0.072f, 0.020f);
@@ -132,6 +143,49 @@ namespace Prazsky.Core.Render
                     cards.Add(Own(new ScatterBucket(device, tree.Leaves, farAt, leaf, leafDry, dapple: 0f, bark: 0f, detailOnly: false,
                         leaves: 2f, castsShadow: false, fineMeshes: true, cells: true)));
                     cardKinds.Add(ForestLayer.Leaves);
+                }
+            }
+
+            //--- The understorey
+            if (planting.Understorey != null)
+            {
+                void Grow(IProceduralMesh wood, IProceduralMesh leaves, ModelInstance[] planted, Vector3 bark, float fissures, Vector3 leaf)
+                {
+                    List<ModelInstance> at = Dressed(planted, ground, seed);
+                    if (at.Count == 0) return;
+                    buckets.Add(Own(new ScatterBucket(device, wood, at, bark, bark * 1.15f, dapple: 0f, bark: fissures, detailOnly: false,
+                        fineMeshes: true, cells: true)));
+                    bucketKinds.Add(ForestLayer.Understorey);
+
+                    //Round the arena the leaves cast, on their own crown first of all: without it a young tree is one flat green. Past
+                    //it they do not, as the grown broadleaves' do not
+                    ForestScatterRenderer.SplitByDistance(new[] { planted }, RenderDetail.Maximum ? float.MaxValue : ForestScatterRenderer.FINE_NEAR_RADIUS,
+                        out ModelInstance[][] near, out ModelInstance[][] far);
+                    foreach ((ModelInstance[] some, bool casts) in new[] { (near[0], true), (far[0], false) })
+                    {
+                        if (some.Length == 0) continue;
+                        cards.Add(Own(new ScatterBucket(device, leaves, Dressed(some, ground, seed), leaf, leaf * new Vector3(1.35f, 1.1f, 0.8f), dapple: 0f, bark: 0f,
+                            detailOnly: false, leaves: 2f, castsShadow: casts, fineMeshes: true, cells: true)));
+                        cardKinds.Add(ForestLayer.Understorey);
+                    }
+                }
+
+                for (int v = 0; v < ForestUnderstorey.TREES.Length; v++)
+                {
+                    ForestUnderstorey.TreeShape shape = ForestUnderstorey.TREES[v];
+                    ForestYoungTreeMesh tree = Own(new ForestYoungTreeMesh(device, shape.Height, shape.Reach, shape.Seed, shape.Birch));
+                    Grow(tree.Wood, tree.Leaves, planting.Understorey.Trees[v], shape.Birch ? BIRCH_BARK : BARK, shape.Birch ? 1f : 0.35f, foliage * (shape.Birch ? BIRCH_LEAF : YOUNG_LEAF));
+                    if (tree.Scars == null || planting.Understorey.Trees[v].Length == 0) continue;
+                    buckets.Add(Own(new ScatterBucket(device, tree.Scars, Dressed(planting.Understorey.Trees[v], ground, seed), BIRCH_SCAR, BIRCH_SCAR, dapple: 0f,
+                        bark: 0.35f, detailOnly: false, castsShadow: false, fineMeshes: true, cells: true)));
+                    bucketKinds.Add(ForestLayer.Understorey);
+                }
+                for (int v = 0; v < ForestUnderstorey.BUSHES.Length; v++)
+                {
+                    ForestUnderstorey.BushShape shape = ForestUnderstorey.BUSHES[v];
+                    MeadowShrubMesh bush = _hazels[v] = Own(new MeadowShrubMesh(device, shape.Reach, shape.Height, shape.Seed, ForestUnderstorey.BUSH_CARD,
+                        ForestUnderstorey.BUSH_COVER, ForestUnderstorey.BUSH_FORM));
+                    Grow(bush.Wood, bush.Leaves, planting.Understorey.Bushes[v], BARK, 0.35f, foliage * BUSH_LEAF);
                 }
             }
 
