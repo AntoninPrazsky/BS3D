@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-03 — #1266 plameny a kanón v savaně — desktop RDT-PC, Claude Code (bs3d-08)
+
+Hotovo: oheň, který stojí mezi kamerou a ostrovem, se kreslí až po dělu a shluku. Dřív ho obojí přemalovalo, protože plameny nezapisují hloubku a kreslily se s krajinou. Při hraní to vidět nebylo (kamera stojí uvnitř kruhu ohňů), v letu domů a v menu ano. Ohně se navíc kreslí od nejvzdálenějšího, každý se svými jiskrami.
+
+Pravidlo: `GroundedPart` a `SavannaBackdrop.StandsBeforeArena`, popis v `docs/scenes/shared-effects.md`.
+
+⚠ Dvojice snímků letu před a po potřebuje `sceneseed=` i `seed=`; se samotným `seed=` se savana i let pokaždé vysází jinak.
+
 ## 2026-12-03 — #1251 přehled všech testů — desktop RDT-PC, Claude Code (bs3d-08)
 
 Hotovo: tabulka skupin s verdikty a čísly je v issue. Testy v CI běží 2 minuty místo 8, na desktopu 75 s místo 183 s. Smazané jsou čtyři testy, které jen opisovaly vzorec shaderu, a v šesti dalších třídách takové řádky.
