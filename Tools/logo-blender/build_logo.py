@@ -2077,13 +2077,16 @@ def animate(scene, logo, studio, contour, still_glow, move_glow, first_wave):
     # The bands: (frame, share of the still's radiance, degrees turned round the axis to the still's lens). They
     # come up through the medal, softly; from the reveal's end to the rest each sways to and fro about where it
     # is in the still, a little less each time and none in step with another, so the streaks it lays along the
-    # tubes never stand. (That axis goes with the camera: see the bands' rig.) The key is at half where the
-    # reveal ends and full only late in the settle: under the low, wide lens its streak is broad on the letters
-    # at the frame's edges (on frame 57 at 960 px, 4.9 % of the lit pixels were white with it at full and 2.6 %
-    # at half; with the camera nearly square on, under 0.4 %).
+    # tubes never stand. (That axis goes with the camera: see the bands' rig.) THE KEY IS LOW UNTIL THE LENS IS
+    # LONG: the rig is right for the letter the lens is aimed at, and under the low camera's wide lens the S and
+    # the R are seen from 33 to 38 degrees to the side of that (6 where the camera lands), so their faces still
+    # mirror part of the band. On frame 57 at 1280 px, of the lit pixels: at half the still's radiance 10.5 %
+    # pale and 2.6 % white, at 0.3 of it 7.7 % and 1.2 % (9.7 % and 0.5 % before the rig, as the foil look). And
+    # 0.15 where the medal ends keeps the opening what it was: at 0.35 the disc's edge was a wide pale band
+    # (10.0 % of the lit pixels pale on frame 27 against 7.0 %).
     turns = {
-        "Key": ((still, 1.0, 0.0), (medal, 0.0, -80.0), (medal_end, 0.35, -40.0),
-                (reveal_end, 0.5, 20.0), (on_the_way(0.30), 0.8, -14.0), (on_the_way(0.62), 1.0, 10.0),
+        "Key": ((still, 1.0, 0.0), (medal, 0.0, -80.0), (medal_end, 0.15, -40.0),
+                (reveal_end, 0.3, 20.0), (on_the_way(0.30), 0.8, -14.0), (on_the_way(0.62), 1.0, 10.0),
                 (finale, 1.0, 0.0)),
         "Sheen": ((still, 1.0, 0.0), (medal, 0.0, -40.0), (medal_end, 0.4, -25.0), (reveal_end, 0.8, 10.0),
                   (on_the_way(0.40), 1.0, -12.0), (on_the_way(0.75), 1.0, 7.0), (finale, 1.0, 0.0)),
