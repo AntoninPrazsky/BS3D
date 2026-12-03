@@ -25,6 +25,11 @@ namespace Prazsky.Core.Render
         /// <summary>The thick end's radius, at scale 1.</summary>
         public float Radius { get; }
 
+        private readonly int _seed;
+
+        /// <summary>This log's own <see cref="Body"/>.</summary>
+        internal Slab[] Trunk => Body(Length, Radius, _seed);
+
         /// <param name="device">The device the buffers are created on.</param>
         /// <param name="length">End to end.</param>
         /// <param name="radius">At the thick (root) end; the log tapers to about half of it.</param>
@@ -36,6 +41,7 @@ namespace Prazsky.Core.Render
             BoundingSphere = bounds;
             Length = length;
             Radius = radius;
+            _seed = seed;
             (VertexBuffer, IndexBuffer) = TubeGeometry.Upload(device, v, idx);
         }
 
