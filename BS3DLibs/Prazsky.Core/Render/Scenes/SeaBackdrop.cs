@@ -60,8 +60,8 @@ namespace Prazsky.Core.Render
         //The water thrown up where the swell strikes the island (#1267)
         private readonly SeaBreakers _breakers;
 
-        //The six values the spray takes every frame, resolved once at load (BestPractices §1: the by-name indexer is a
-        //linear scan). The look it takes once is pushed by ApplySprayParameters and needs no reference kept.
+        //The six values the spray takes every frame, resolved once at load (BestPractices §1: the by-name indexer
+        //looks the name up on every call). The look it takes once is pushed by ApplySprayParameters and needs no reference kept.
         private readonly EffectParameter _sprayView, _sprayProjection, _sprayCameraPosition, _sprayCameraRight,
             _sprayCameraUp, _sprayTime;
         private VertexBuffer _sprayVertexBuffer;

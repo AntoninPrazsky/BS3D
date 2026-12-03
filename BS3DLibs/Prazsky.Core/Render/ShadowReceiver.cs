@@ -13,7 +13,7 @@ namespace Prazsky.Core.Render
     /// three named quintets of fields, and the shape of that code was itself the reason the feature read as a
     /// savanna feature rather than as the infrastructure it is: adding the meadow meant adding five more
     /// fields, five more lookups and five more <c>SetValue</c> lines in three places. Ten scenes later that
-    /// is fifty. The lookups still happen once at load — the by-name indexer is a linear scan and this is
+    /// is fifty. The lookups still happen once at load — the by-name indexer looks the name up on every call and this is
     /// <c>BestPractices.md</c> §1 — and the push is still a plain indexed loop over a struct array, so
     /// nothing here allocates per frame.
     /// </para>

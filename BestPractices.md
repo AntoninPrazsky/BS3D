@@ -10,12 +10,14 @@ The scene-specific lore lives in `CLAUDE.md` and the documents it points at — 
 `CLAUDE.md` itself, colour management and the cloud architecture in `docs/rendering.md`, the per-scene dials
 in `docs/scenes.md`. This file is the *general* discipline for frame-loop code and shaders.
 
-## 1. Effect parameters and techniques are looked up by linear scan
+## 1. Effect parameters and techniques are looked up once, at load
 
-MonoGame's `Effect.Parameters["name"]` and `Techniques["name"]` indexers walk the collection comparing
-strings — on `InstancedModel.fx` that is a scan over ~70 parameters per lookup. A by-name lookup is fine
-at load; per frame it multiplies out fast (the worst case found: `SetLightTint` re-tinting ~9 renderers
-every frame through the shared effect = ~54 scans, thousands of string compares a frame).
+MonoGame's `Effect.Parameters["name"]` hashes the name on every call and `Techniques["name"]` walks the
+techniques comparing strings. Measured for 3.8.5 on the desktop, with `InstancedModel.fx`'s names (198
+parameters, 59 techniques): **about 25 ns a parameter, 75 ns a technique**. A lookup at load is fine, and one
+left in a draw is a habit to keep out of new code rather than a cost to hunt in old: a frame's worth only shows
+where it multiplies (the worst case found: `SetLightTint` re-tinting ~9 renderers every frame through the shared
+effect, ~54 lookups).
 
 - **Cache `EffectParameter`/`EffectTechnique` references in fields, resolved once at load.**
   `InstancedModelRenderer.InitializeEffect` and `CloudField.ApplyTo` (a per-`Effect` slot cache that

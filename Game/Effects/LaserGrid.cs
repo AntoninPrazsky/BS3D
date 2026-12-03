@@ -142,7 +142,7 @@ namespace BS3D.Effects
         private IndexBuffer _indexBuffer;
         private int _quadCount;
 
-        //Cached parameter handles: the by-name indexer is a linear scan, and these are set every frame.
+        //Cached parameter handles: the by-name indexer looks the name up on every call, and these are set every frame.
         private readonly EffectParameter _viewParam, _projectionParam, _cameraPositionParam;
         private readonly EffectParameter _intensityParam, _timeParam;
 

@@ -28,7 +28,7 @@ namespace BS3D.Effects
         private readonly VertexBuffer _vertexBuffer;
         private readonly IndexBuffer _indexBuffer;
 
-        //Cached parameter handles: the by-name indexer is a linear scan
+        //Cached parameter handles: the by-name indexer looks the name up on every call
         private readonly EffectParameter _worldParam, _viewParam, _projectionParam, _shapeParam, _lightParam;
 
         public MuzzleRays(GraphicsDevice device, Effect effect)

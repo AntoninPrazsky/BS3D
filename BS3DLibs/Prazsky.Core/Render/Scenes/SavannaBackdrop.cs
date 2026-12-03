@@ -43,7 +43,7 @@ namespace Prazsky.Core.Render
 
         private readonly Effect _acaciaEffect;
 
-        //Cached effect parameters for the per-frame instanced draw (the by-name indexer is a linear scan).
+        //Cached effect parameters for the per-frame instanced draw (the by-name indexer looks the name up on every call).
         private EffectParameter _acaciaViewParam, _acaciaProjectionParam, _acaciaCameraParam,
             _acaciaSunDirectionParam, _acaciaSunColorParam, _acaciaZenithParam, _acaciaHorizonParam, _acaciaHazeColorParam, _acaciaCloudGainParam,
             _acaciaDiffuseParam, _acaciaDiffuseDryParam, _acaciaDappleParam, _acaciaBarkParam, _acaciaLeavesParam, _acaciaAddedLightParam,
@@ -837,7 +837,7 @@ namespace Prazsky.Core.Render
             _graphicsDevice.BlendState = BlendState.AlphaBlend;
             _graphicsDevice.DepthStencilState = DepthStencilState.DepthRead;
 
-            //Cached out of the loop: the by-name indexer is a linear scan, and this runs once per fire per
+            //Cached out of the loop: the by-name indexer looks the name up on every call, and this runs once per fire per
             //frame (BestPractices.md §1). Not fields, because nothing else in this class touches them.
             EffectParameter flamePosition = _flameEffect.Parameters["FlamePosition"];
             EffectParameter flameSeed = _flameEffect.Parameters["FlameSeed"];

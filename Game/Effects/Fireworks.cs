@@ -209,7 +209,7 @@ namespace BS3D.Effects
             AlphaDestinationBlend = Blend.One
         };
 
-        //Cached parameter handles: the by-name indexer is a linear scan, and these are set every frame.
+        //Cached parameter handles: the by-name indexer looks the name up on every call, and these are set every frame.
         private readonly EffectParameter _viewParam, _projectionParam, _cameraPositionParam;
         private readonly EffectParameter _cameraRightParam, _cameraUpParam;
         private readonly EffectParameter _originParam, _burstParam, _colorParam, _colorBParam, _shapeParam;

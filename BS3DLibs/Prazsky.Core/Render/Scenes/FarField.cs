@@ -80,7 +80,7 @@ namespace Prazsky.Core.Render
         private int _farDiskRows;
         private float _farRingGrowth;
 
-        //Per effect, cached on its first draw (BestPractices §1: the by-name indexer is a linear scan, and every
+        //Per effect, cached on its first draw (BestPractices §1: the by-name indexer looks the name up on every call, and every
         //open-ground draw sets these every frame). The haze distance is read BACK from the effect: it is where each
         //scene has already said its own ground has become air, which is where the last step to the sky begins.
         private sealed class FarFieldSlots

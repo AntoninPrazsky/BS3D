@@ -55,8 +55,8 @@ namespace Prazsky.Core.Render
         private readonly Vector3[] _lightColor = new Vector3[MaxLights];
         private readonly float[] _lightRange = new float[MaxLights];
 
-        //Resolved once in the constructor, for the same per-frame reason: Effect.Parameters["name"] is a
-        //linear scan over the instanced effect's ~70 parameters, and Apply would pay four of them a frame.
+        //Resolved once in the constructor, for the same per-frame reason: Effect.Parameters["name"] looks
+        //the name up on every call, and Apply would pay four of them a frame.
         private readonly EffectParameter _lightPositionParam;
         private readonly EffectParameter _lightColorParam;
         private readonly EffectParameter _lightRangeParam;

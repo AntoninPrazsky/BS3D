@@ -30,7 +30,7 @@ namespace Prazsky.Core.Render
         private IndexBuffer _sphereIndices, _starIndices;
         private readonly int _sphereTriangles, _starCount;
 
-        //The effect's techniques and uniforms, looked up once here (BestPractices.md: the by-name indexers are linear scans,
+        //The effect's techniques and uniforms, looked up once here (BestPractices.md: the by-name indexers look the name up on every call,
         //and this draws every frame of four scenes). A technique is null on an effect compiled before it existed; a
         //parameter the compiler dropped is null and skipped
         private readonly Effect _effect;
