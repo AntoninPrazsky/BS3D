@@ -582,31 +582,31 @@ namespace Prazsky.Core.Render
     /// </summary>
     public sealed class ForestFireflyConfig
     {
-        /// <summary>How many fireflies hover over the clearing: enough that a few are always glowing and the eye
-        /// takes them for a swarm, where five read as one odd light that blinks now and then.</summary>
-        public int Count { get; set; } = 12;
+        /// <summary>How many fireflies there are, all round the island and the dark ones with them: two in five glow at a
+        /// time, a sixth of the circle is in the picture and the trunks and the island's rim hide some, so ten or so are seen in play
+        /// and more from the wood. The references of a wood at dusk show twenty to fifty (#1284).</summary>
+        public int Count { get; set; } = 400;
 
         /// <summary>Nearest a firefly may sit to the island (world units from the origin): just outside the
         /// island and its berm, so the nearest ones are a few strides from the gun.</summary>
         public float MinRadius { get; set; } = 32f;
 
-        /// <summary>Farthest a firefly may sit from the island — kept well inside the tree scatter's own
-        /// <see cref="ForestTreeConfig.MaxRadius"/>, so every one stays in range of a camera in the clearing.</summary>
-        public float MaxRadius { get; set; } = 72f;
+        /// <summary>Farthest a firefly may sit from the island: well in among the trunks, so the swarm has a depth and the far ones
+        /// are points.</summary>
+        public float MaxRadius { get; set; } = 120f;
 
-        /// <summary>How far a firefly hovers above the ground it was planted on: well off it, so a glow reads as
-        /// a thing in the air and not as a spark on the ground.</summary>
-        public float HoverHeight { get; set; } = 1.2f;
+        /// <summary>The lowest and the highest a firefly hovers above the ground it was planted on (a unit is half a metre): most
+        /// of them low, over the floor rather than on it, where a glow reads as a spark.</summary>
+        public float MinHover { get; set; } = 1.2f;
+        public float MaxHover { get; set; } = 8f;
 
         /// <summary>
-        /// Radius of the small glowing sphere each firefly is (world units). Measured rather than guessed at
-        /// a real firefly's own scale (a centimetre or so): at 40-75 units out that came back under a pixel
-        /// at 1600x900 and the bloom had nothing to spread from, which read as nothing lit at all rather than
-        /// as a dim one. This is a stylised size — bigger than life, the same liberty the roof beacon's own
-        /// sphere already takes on a mast — chosen to hold a few pixels pre-bloom at the far end of
-        /// <see cref="MaxRadius"/> so the bloom pass has a seed to work from.
+        /// Radius of the small glowing sphere each firefly is (world units, half a metre each), so a light eight centimetres
+        /// across: several times a real one, the liberty that lets a player notice them, and a third of what it was when the owner
+        /// found them too big (#1284). A far one is drawn no smaller than a share of the picture, and dimmer for it
+        /// (<see cref="ForestFireflySwarm.OnScreen"/>).
         /// </summary>
-        public float BodyRadius { get; set; } = 0.25f;
+        public float BodyRadius { get; set; } = 0.08f;
 
         /// <summary>Shortest glow period, in seconds (a randomly rolled period between this and
         /// <see cref="MaxPeriod"/> per firefly, so the handful of them never beat in unison).</summary>
@@ -624,18 +624,18 @@ namespace Prazsky.Core.Render
         /// on purpose: the body is a few pixels and the soft halo round it is the bloom's, whose energy goes
         /// with how far over the threshold the body is.
         /// </summary>
-        public float Brightness { get; set; } = 10f;
+        public float Brightness { get; set; } = 9f;
 
         /// <summary>How far, in world units, a firefly wanders sideways of where it hovers (a slow circuit of
         /// fifteen to forty seconds, so a glow moves a little and the next one is elsewhere).</summary>
         public float WanderRadius { get; set; } = 1.6f;
 
-        /// <summary>How far it bobs up and down; never more than <see cref="HoverHeight"/>, so it stays off the
+        /// <summary>How far it bobs up and down; never more than it hovers, so it stays off the
         /// floor.</summary>
         public float WanderBob { get; set; } = 0.4f;
 
         /// <summary>The glow's colour (linear radiance) — a firefly's own warm yellow-green, not the beacon's
         /// warning red.</summary>
-        public Rgb Color { get; set; } = new(0.55f, 0.95f, 0.25f);
+        public Rgb Color { get; set; } = new(0.72f, 0.95f, 0.06f);
     }
 }

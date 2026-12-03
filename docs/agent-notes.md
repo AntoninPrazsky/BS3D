@@ -20,6 +20,24 @@ Pravidla:
 
 ---
 
+## 2026-12-03 — #1284 světlušky v lese: menší a víc — desktop RDT-PC, Claude Code (bs3d-08)
+
+Hotovo: místo dvanácti půlmetrových světel je kolem ostrova 400 drobných žlutozelených teček, od země do čtyř metrů a hluboko mezi kmeny. Při hře je jich vidět kolem deseti. Barva, velikost i počet jsou podle předloh tří modelů; čísla jsou v `docs/scenes/forest.md`. Kde světluška je a jak svítí, říká `ForestFireflySwarm` bez grafického zařízení, takže to drží testy.
+
+⚠ Vzdálené světlo se nesmí zmenšit pod kus výšky obrazu, jinak zapadne mezi vzorky a problikává. Ztlumené je o poměr šířek, ne ploch: podle ploch se daleké světlušky ztratily.
+
+⚠ Čas procesoru v kreslení měř v malém rozlišení. Když grafika nestíhá, čekání na ni spadne do libovolného volání a 60 µs vypadá jako 6 ms.
+
+Otevřené: verdikt majitele (`verdict-eye`).
+
+## 2026-12-03 — #1285 barvy lesa jako celek, #1261 článek o sopce — desktop RDT-PC, Claude Code (bs3d-08)
+
+**#1285** (3e54ffab): vina byla ve světle, ne v materiálech. Spodní pětina kupole je `HorizonColor` světelného rigu a pod kupolí 15 to byla tyrkysová: bílý větrník byl modrý, kámen olivový, listí křiklavé. Teď je teple šedá stejné síly a s ní jsou přebarvené kámen, jehličí, kůra, mech a zem. Měřeno po oblastech v OKLab proti předlohám tří modelů; tabulka je v `docs/scenes/forest.md`. Obloha zůstala tmavá schválně (#961). Čeká na verdikt (`verdict-eye`), tichem do 10. 12.
+
+**Ponaučení:** než začneš přebarvovat materiály scény, podívej se na spodní pětinu její kupole. Část albed bývá namíchaná proti ní.
+
+**#1261** (6a37c55e): článek `lava-that-remembers-how-hard-it-was-thrown` s jednou dvojicí záběrů. Na webu není, publikuje majitel. Čeká na verdikt (`verdict-eye`), tichem do 10. 12.
+
 ## 2026-12-03 — #1222 #1223 les: vzdálené stromy a kmeny smrků — desktop RDT-PC, Claude Code (bs3d-08)
 
 Hotovo: kopce za lesem mají místo kuželů a kopulí zhrublé stromy z vysazeného lesa, v poměrech jeho variant. Smrk je společný s Aurorou, listnáč je nový (`StandBroadleafMesh`), kmeny mají barvu kůry. Porost je levnější než dřív: 0,16 ms místo 0,28. Ultra kreslí jemnější stromy až na okraj.
