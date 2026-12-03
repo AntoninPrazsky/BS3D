@@ -64,8 +64,8 @@ namespace Prazsky.Core.Render
         //swell and the boulders' footprints it stops on, but it keeps the density its shading was tuned at. Above
         //255 a side, so the grid cache's 32-bit index buffer is load-bearing here (the mountain's lesson — a 16-bit
         //one wraps silently).
-        private const int OUTBACK_GRID_N = 400;
-        private const float OUTBACK_EXTENT = 1000f;
+        internal const int OUTBACK_GRID_N = 400;
+        internal const float OUTBACK_EXTENT = 1000f;
 
         //Look/tuning parameters (plain, monoliths, rock and ground materials, the air) live in
         //OutbackSceneConfig; the backdrop reads them from _outbackConfig.
@@ -271,8 +271,8 @@ namespace Prazsky.Core.Render
         private const int BERM_SEED = 9300;
 
         //The planting's seed, and how far out the formations it keeps off are listed (past its own reach)
-        private const int PLANTING_SEED = 7490;
-        private const float PLANTING_REACH = 420f;
+        internal const int PLANTING_SEED = 7490;
+        internal const float PLANTING_REACH = 420f;
 
         //The bank (#983): drawn as the plain inside the terrain pass, its stones as plants; the planting's buckets still cast
         private ScatterBucket[] _bermStones;
