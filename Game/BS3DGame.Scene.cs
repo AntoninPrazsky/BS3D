@@ -1540,8 +1540,7 @@ namespace BS3D
         /// </summary>
         internal void DrawCeilingRigging(CeilingRigging rigging, Matrix plateWorld, bool overGlass)
         {
-            float underside = plateWorld.Translation.Y - CeilingPlate.THICKNESS * Constants.HALF;
-            if ((_camera.Position.Y < underside) == overGlass) return;
+            if (CameraUnderCeiling(plateWorld) == overGlass) return;
 
             rigging.Draw(_camera, plateWorld, _sceneEffectParams, _sceneRenderer, _scene);
         }
@@ -1598,11 +1597,10 @@ namespace BS3D
         /// <summary>
         /// Whether the camera stands under the underside of the ceiling's glass hanging at <paramref name="plateWorld"/>:
         /// from there everything the session hangs under the glass stands between the lens and the pane, which is when
-        /// <see cref="GrabCeilingBackground"/> takes its copy early (#541) and the session draws its pane before the layers
-        /// that hold no depth (#1013).
+        /// <see cref="GrabCeilingBackground"/> takes its copy early (#541), the session draws its pane before the layers
+        /// that hold no depth (#1013), and both screens draw theirs before the drain's glass (#1265).
         /// </summary>
-        internal bool CameraUnderCeiling(Matrix plateWorld) =>
-            _camera.Position.Y < plateWorld.Translation.Y - CeilingPlate.THICKNESS * Constants.HALF;
+        internal bool CameraUnderCeiling(Matrix plateWorld) => CeilingPlate.SeenFromUnder(_camera.Position, plateWorld);
 
         /// <summary>
         /// Whether any of the plate can be on screen this frame (#541) — the slab's own box, the one the renderer was

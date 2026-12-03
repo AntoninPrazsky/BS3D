@@ -375,8 +375,8 @@ namespace Prazsky.BS3D.Physics
         /// Starts the start-of-level spring on a cluster <see cref="BallsConstraintsBuilder.BuildBallsStructure"/>
         /// has just hung (#617). <b>Every caller that hangs a level calls it</b> — the Game, the Testbed and the sag
         /// gate — so none of them hangs a level differently from the others; it lives here and not in the builder
-        /// because it is advanced by the step, and the builder only builds. The logic tests do not call it: they
-        /// check bookkeeping, which it never touches.
+        /// because it is advanced by the step, and the builder only builds. Of the logic tests only its own call it: the
+        /// others check bookkeeping, which it never touches.
         /// </summary>
         public void BeginStartSwing(PhysicsBall[,,] balls) => StartSwing = ClusterStartSwing.Begin(Simulation, balls);
 

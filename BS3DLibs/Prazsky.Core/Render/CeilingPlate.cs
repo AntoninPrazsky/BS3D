@@ -264,6 +264,16 @@ namespace Prazsky.Core.Render
         public static float TopFaceY(float centreY) => centreY + THICKNESS * Constants.HALF;
 
         /// <summary>
+        /// Whether a lens at <paramref name="eye"/> stands under the underside of the plate hanging at
+        /// <paramref name="plateWorld"/>, which is what decides where in the frame the pane goes. ⚠ From there it is drawn
+        /// <b>before the drain's glass</b> (<see cref="ArenaIsland.DrawGlass"/>): a lens below an island that is open
+        /// underneath sees the plate up through the funnel, whose glass writes depth and turned away a plate drawn after it
+        /// (#1265). From level with the plate or above it, the drain is behind the pane and goes first.
+        /// </summary>
+        public static bool SeenFromUnder(Vector3 eye, Matrix plateWorld) =>
+            eye.Y < plateWorld.Translation.Y - THICKNESS * Constants.HALF;
+
+        /// <summary>
         /// Disposes the previous mesh and renderer and builds both again at the loaded field's footprint
         /// (<see cref="FootprintFor"/> of each cell count, <see cref="THICKNESS"/> thick). This is what the
         /// type exists for: the plate's size is runtime data, so a level load remakes it rather than scaling

@@ -17,7 +17,7 @@ namespace BS3D.Tests
     /// #1144 and #1196: the aim beam is one dashed line from the muzzle to the ball it reaches. Where the shot snaps into a
     /// lattice cell its far dashes widen a little along one smooth curve, lengthen with it and fade out, each along itself,
     /// where the lens sees the beam reach the ball it touches; a cutter's line stops there at full strength. Never bolder
-    /// than the line and never over that ball. <see cref="AimBeam.Lay"/> is asked without a graphics device. The dashes'
+    /// than the line and never over that ball. <see cref="AimBeam"/>'s layout is asked without a graphics device. The dashes'
     /// light is reckoned as <c>ShotTrail.fx</c>'s streak draws it: the alpha across a piece <c>(1 - |x|/w)²</c>, lerped along
     /// it from its tail's to its head's (<c>TrailHeadFade</c>), its quarter-length fades along, and the additive blend
     /// weighing the alpha twice; in the world (<see cref="Light"/>) or on a lens's screen (<see cref="ScreenLight"/>).

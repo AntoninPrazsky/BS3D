@@ -1,0 +1,317 @@
+using System;
+
+namespace Prazsky.BS3D.Levels
+{
+    /// <summary>
+    /// What a campaign has open, finished and left to skip: a <see cref="LevelSet"/>'s gates read against a
+    /// <see cref="PlayerProgress"/>. The Game asks every one of these questions through <c>BS3DGame</c>'s members of the same
+    /// names; they stood there, in the window's class, until #1251 found that no test could reach them
+    /// (<c>CampaignRulesTests</c> does now).
+    /// </summary>
+    /// <param name="set">The campaign, or null: the built-in level plays, and nothing is gated.</param>
+    /// <param name="progress">The player's save, or null for none.</param>
+    /// <param name="unlockAll">The debug unlock (#349): everything is open, and the save is untouched.</param>
+    public readonly struct CampaignRules(LevelSet set, PlayerProgress progress, bool unlockAll = false)
+    {
+        /// <summary>All the stars collected across the campaign — the currency unlocks are weighed in.</summary>
+        public int TotalStars => progress?.TotalStars ?? 0;
+
+        /// <summary>The best stars one entry has earned, or 0 for a level never cleared.</summary>
+        public int LevelStars(int index) =>
+            progress != null && set != null && index >= 0 && index < set.Count
+                ? progress.StarsFor(set.Levels[index].File)
+                : 0;
+
+        /// <summary>
+        /// The total stars the entry demands before it unlocks. Zero — an absent rule, a missing set and an
+        /// index outside it — means open from the start, which is the read site the nullable rule is
+        /// documented against, like the budget's and the ceiling's in <c>GameplayScreen.Rules.cs</c>.
+        /// </summary>
+        public int LevelMinStars(int index) =>
+            set != null && index >= 0 && index < set.Count
+                ? set.Levels[index].MinStars.GetValueOrDefault()
+                : 0;
+
+        /// <summary>Whether the player skipped past this entry rather than clearing it (#347).</summary>
+        public bool LevelSkipped(int index) =>
+            progress != null && set != null && index >= 0 && index < set.Count
+            && progress.WasSkipped(set.Levels[index].File);
+
+        /// <summary>
+        /// Whether the player is <b>done with</b> this entry, one way or the other: cleared, or skipped past.
+        /// The frontier walks on this rather than on the clear alone, which is the whole of what a skip buys.
+        /// </summary>
+        public bool LevelFinished(int index) => LevelStars(index) > 0 || LevelSkipped(index);
+
+        /// <summary>
+        /// <b>The campaign's frontier: the first entry the player has neither cleared nor skipped</b>, and —
+        /// by the sequence rule in <see cref="IsLevelUnlocked"/> — the only unfinished level they may play.
+        /// The set's <c>Count</c> once every level is behind them, which is what makes that rule open the
+        /// whole campaign to a player who has finished it rather than closing it behind them.
+        /// <para>
+        /// A level counts as cleared when it holds at least one star, which is <see cref="IsBlockComplete"/>'s
+        /// test and the picker's tiles', and it is sound because <c>StarRating.Rate</c> has a floor of one:
+        /// "the one star that cleared always is". A clear that rated zero would leave the player standing on a
+        /// level they had just finished.
+        /// </para>
+        /// <para>
+        /// Walked rather than cached, deliberately. It is a dictionary lookup per entry up to the frontier, off a page
+        /// refresh and a level's end, never off a frame; the costly caller is <c>LevelSelectPage.FrontierChapter</c>, which
+        /// asks it once per level when the picker opens. A cache would buy that back for three
+        /// invalidation points (the record, the reset, the load) that must never be missed, and a stale
+        /// frontier is a campaign that will not open its next level.
+        /// </para>
+        /// </summary>
+        public int FirstUnfinishedLevel
+        {
+            get
+            {
+                if (set == null) return int.MaxValue;
+
+                for (int i = 0; i < set.Count; i++)
+                    if (!LevelFinished(i)) return i;
+
+                return set.Count;
+            }
+        }
+
+        /// <summary>
+        /// Whether the entry is past the frontier — locked because the player has not got there yet, rather
+        /// than because they are short of stars. The two locks are different sentences on the picker's tiles
+        /// and in its detail line, and a tile that quoted a star price the player already holds would read as
+        /// a bug rather than as a rule.
+        /// </summary>
+        public bool IsLevelBeyondReach(int index) =>
+            !unlockAll && index > FirstUnfinishedLevel && !LevelFinished(index);
+
+        /// <summary>
+        /// Whether the entry may be played yet: <b>enough stars, and no further than one level past what the
+        /// player has cleared</b>. A missing set (the built-in level) and an unauthored gate are both open, so
+        /// the gate only ever bites where a set said it should.
+        /// <para>
+        /// <b>The one place the debug unlock is answered</b> (#349), which is why it is answered here and not
+        /// at the six call sites: the level select's tiles and its chapter reach, the result page's "next
+        /// level", and the front end's choice of backdrop level all go through this, so a short-circuit here
+        /// cannot leave one of them disagreeing with the others about what is open.
+        /// </para>
+        /// <para>
+        /// <b>⚠ The sequence half is #347's fix and it is a fix at the ROOT rather than at the symptom</b>
+        /// (the owner's ruling: only ever one level ahead opens). The star gate alone is a *total*, so a
+        /// player banking four stars a level ran ahead of themselves — levels 40 and 41 open while 37 was
+        /// never played — and the campaign could be finished with holes in it. That is what let
+        /// CAMPAIGN COMPLETE fire on a campaign that was not complete; every other cure for that fires the
+        /// banner correctly at the end of a run the player should never have been able to make. The star gate
+        /// is kept underneath rather than replaced: it is the thing that says a struggling player must go back
+        /// and rate a level better before the next one opens, and it is the economy the set's own
+        /// <c>MinStars</c> values are authored against.
+        /// </para>
+        /// <para>
+        /// <b>⚠ A LEVEL ALREADY CLEARED IS ALWAYS OPEN, whatever the sequence says, and that clause is not
+        /// theoretical.</b> The rule arrived on a campaign that had been played under the old one, and the
+        /// author's own save holds <b>65 cleared levels with its frontier at 38 — 28 of them sit past it</b>.
+        /// Without this clause the new rule would have shut twenty-eight levels the player had beaten,
+        /// which does not read as a rule tightening; it reads as lost progress. A save from the debug unlock
+        /// (#349) reaches the same state by the same road.
+        /// </para>
+        /// </summary>
+        public bool IsLevelUnlocked(int index) =>
+            unlockAll
+            || (TotalStars >= LevelMinStars(index)
+                && (index <= FirstUnfinishedLevel || LevelFinished(index)));
+
+        /// <summary>
+        /// Whether <b>every</b> level of the block containing <paramref name="index"/> has been cleared — which
+        /// is what finishing a block means, and it is deliberately not "the last level of the block was cleared".
+        /// <para>
+        /// A skip (#347), the debug unlock and a save from before the sequence rule all leave a hole behind the player, and a
+        /// block with a hole is not finished. Asking whether the whole run is cleared is right however they got there, and it
+        /// makes the milestone survive the return: the clear of the level that was left is the one that completes the block,
+        /// which is exactly when it should fire.
+        /// </para>
+        /// <para>
+        /// A level counts as cleared when it holds at least one star, which is the same test the picker's tiles
+        /// read. A set with no blocks has every entry in a run of one, so this is simply "was this level
+        /// cleared" there, and <see cref="Prazsky.BS3D.Levels.LevelSet.HasBlocks"/> is what keeps a milestone
+        /// from being claimed for it.
+        /// </para>
+        /// </summary>
+        public bool IsBlockComplete(int index)
+        {
+            if (set == null || progress == null || index < 0 || index >= set.Count) return false;
+
+            set.BlockRange(index, out int first, out int last);
+
+            for (int i = first; i <= last; i++)
+                if (progress.StarsFor(set.Levels[i].File) <= 0) return false;
+
+            return true;
+        }
+
+        /// <summary>
+        /// Whether clearing <paramref name="index"/> <b>right now</b> would finish its block — every other level
+        /// of the chapter already cleared, and the chapter not already finished. It is the question the game
+        /// actually has at the moment a field empties, which is <i>before</i> the clear has been recorded, so
+        /// <see cref="IsBlockComplete"/> would answer it one level short.
+        /// <para>
+        /// The "not already finished" half is what makes a <b>replay</b> an ordinary clear. Take a block whose
+        /// five levels are all cleared and play the third again: every other level is cleared, so the first test
+        /// passes on its own and the milestone would fire every time the player went back for a better rating.
+        /// </para>
+        /// </summary>
+        public bool WouldCompleteBlock(int index)
+        {
+            if (set == null || progress == null || index < 0 || index >= set.Count) return false;
+            if (!set.HasBlocks || IsBlockComplete(index)) return false;
+
+            set.BlockRange(index, out int first, out int last);
+
+            for (int i = first; i <= last; i++)
+                if (i != index && progress.StarsFor(set.Levels[i].File) <= 0) return false;
+
+            return true;
+        }
+
+        /// <summary>
+        /// Whether clearing <paramref name="index"/> <b>right now</b> would finish the campaign — every other
+        /// level already cleared, and the campaign not already finished. <see cref="WouldCompleteBlock"/>'s
+        /// question one scale up, asked at the same moment and for the same reason: the field empties before
+        /// the clear is recorded, so "is every level finished" would answer it one level short. A set of one entry has no
+        /// campaign to finish (#215).
+        /// <para>
+        /// <b>⚠ This replaces "the level just cleared was the last entry of the set" (#347).</b> That test was
+        /// cheap and knowable early, and it was answering a different question: with unlocks gated on a star
+        /// <i>total</i>, a player could reach the last entry with earlier levels never played, and clearing it
+        /// announced a campaign complete that was full of holes. #347's other half closed the road in
+        /// (<see cref="IsLevelUnlocked"/>'s sequence rule), and this closes the claim — <b>both</b>, because
+        /// the road can still be opened by the debug unlock (#349) or by a save from an older build, and the
+        /// banner must be true whatever let the player stand there.
+        /// </para>
+        /// <para>
+        /// The "not already finished" half makes a <b>replay</b> of the finale an ordinary clear, exactly as
+        /// it does for a block: without it, every return visit to the last level would rain confetti again. It is
+        /// stated as <b>this level was not finished before this clear</b> rather than as "the campaign is not
+        /// complete", which is the same thing on a campaign with no skips in it and the right thing on one
+        /// with them — see below.
+        /// </para>
+        /// <para>
+        /// <b>⚠ A SKIP COUNTS AS FINISHED HERE, AND THE MOMENT STILL BELONGS TO A CLEAR.</b> #347's skip lets
+        /// the frontier past a level the player cannot beat, and the campaign is complete when every level is
+        /// cleared <i>or</i> skipped — the issue's own wording. But this predicate is only ever asked from
+        /// <c>CheckLevelCleared</c>, so the celebration always lands on a level the player actually finished,
+        /// never on the skip itself. That leaves one gap and it is deliberate: a player whose <i>last</i>
+        /// unfinished level is one they skip ends the campaign without the moment, and going back to clear
+        /// some earlier skipped level does not summon it afterwards (that level was already finished before
+        /// the clear). Ending a campaign by skipping its last wall is not the ending the confetti is for.
+        /// </para>
+        /// </summary>
+        public bool WouldCompleteCampaign(int index)
+        {
+            if (set == null || progress == null || index < 0 || index >= set.Count) return false;
+            if (set.Count <= 1 || LevelFinished(index)) return false;
+
+            for (int i = 0; i < set.Count; i++)
+                if (i != index && !LevelFinished(i)) return false;
+
+            return true;
+        }
+
+        /// <summary>
+        /// How many skips a chapter may hold — <b>one</b>, the owner's bound, and the reason the skip is a
+        /// relief valve rather than a road through the campaign. It is per <i>chapter</i> and not per
+        /// campaign because the sequence rule (<see cref="IsLevelUnlocked"/>) turned a level the player cannot
+        /// beat into a wall across the whole set: one skip in the whole of it leaves them permanently stuck on the
+        /// second such wall. A chapter is ten levels, so a skip can never take the player past one.
+        /// </summary>
+        public const int SKIPS_PER_BLOCK = 1;
+
+        /// <summary>
+        /// Whether the player may skip this level right now: it is not one they have already finished, there
+        /// is somewhere to skip <i>to</i>, and their chapter's budget is unspent.
+        /// <para>
+        /// <b>The budget is per chapter where the set has chapters and per campaign where it does not.</b> A
+        /// set with no blocks puts every entry in a run of one (see <see cref="IsBlockComplete"/>), so a
+        /// per-block budget there would be one skip per level, which is no budget at all.
+        /// </para>
+        /// <para>
+        /// It deliberately does <b>not</b> ask whether the player has failed the level, or how often. The
+        /// bound is the budget, not a toll: a player who knows a level is not for them should not have to lose
+        /// to it three times to be allowed to say so, and a counter of failures per level is state nobody
+        /// wants to persist.
+        /// </para>
+        /// </summary>
+        public bool CanSkipLevel(int index)
+        {
+            if (set == null || progress == null || index < 0 || index >= set.Count) return false;
+
+            //Nothing to relieve: the level is behind them, or it is the last one and a skip would lead nowhere.
+            if (LevelFinished(index) || index + 1 >= set.Count) return false;
+
+            //⚠ AND THE SKIP MAY NOT SMUGGLE THE PLAYER PAST THE STAR GATE. It moves the frontier, which is
+            //the sequence half of IsLevelUnlocked and nothing else; the price half still stands. Without this
+            //the button would drop the player into a level the picker calls locked — the two surfaces
+            //disagreeing about the same entry, which is the fault #349's one-place answer exists to prevent.
+            //A player who is both stuck and short of stars is being told something real by the absence: the
+            //way on is a better rating somewhere behind them, and the next level's own tile says the price.
+            if (TotalStars < LevelMinStars(index + 1)) return false;
+
+            return SkipsLeftIn(index) > 0;
+        }
+
+        /// <summary>
+        /// How many skips are left in the chapter holding <paramref name="index"/> — what the button says out
+        /// loud, so the player is told what they are spending rather than finding out afterwards.
+        /// </summary>
+        public int SkipsLeftIn(int index)
+        {
+            if (set == null || progress == null || index < 0 || index >= set.Count) return 0;
+
+            int first = 0, last = set.Count - 1;
+
+            if (set.HasBlocks) set.BlockRange(index, out first, out last);
+
+            int spent = 0;
+
+            for (int i = first; i <= last; i++)
+                if (LevelSkipped(i)) spent++;
+
+            return Math.Max(0, SKIPS_PER_BLOCK - spent);
+        }
+
+        /// <summary>
+        /// Whether the save holds any progress at all — a level cleared or skipped (#607). What turns the main
+        /// menu's first entry from New Game into Continue when no session stands. False off a set, where the
+        /// built-in level has no campaign to be part way through.
+        /// </summary>
+        public bool HasProgress
+        {
+            get
+            {
+                if (set == null) return false;
+
+                for (int i = 0; i < set.Count; i++)
+                    if (LevelFinished(i)) return true;
+
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Where Continue picks the campaign up when no session stands (#607): the first entry the player has
+        /// neither cleared nor skipped <b>and may play</b>, in set order — which by the sequence rule in
+        /// <see cref="IsLevelUnlocked"/> is the frontier itself when its star gate is met, and nothing (−1)
+        /// when it is not, or when every level is finished. Walked on a press, never on a frame.
+        /// </summary>
+        public int ContinueLevel
+        {
+            get
+            {
+                if (set == null) return -1;
+
+                for (int i = 0; i < set.Count; i++)
+                    if (!LevelFinished(i) && IsLevelUnlocked(i)) return i;
+
+                return -1;
+            }
+        }
+    }
+}

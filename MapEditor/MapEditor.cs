@@ -1355,10 +1355,13 @@ namespace MapEditor
             _aabb.Draw(Camera3D);
             GraphicsDevice.DepthStencilState = DepthStencilState.Default;
 
-            //The drain's gold bands and its glass (I), then the ceiling's pane (C), over everything already in the frame. The
-            //editor's pane is the plain translucent one the Testbed draws: the Game alone bends the frame behind it (#541).
+            //The drain's gold bands and its glass (I) and the ceiling's pane (C), over everything already in the frame, the pane
+            //first from under it (#1265). The editor's pane is the plain translucent one the Testbed draws: the Game alone
+            //bends the frame behind it (#541).
+            bool plateFirst = CeilingPlate.SeenFromUnder(_gameCamera.Position, plateWorld);
+            if (_ceilingGlassShown && plateFirst) _ceilingPlate.Renderer.Draw(_gameCamera, plateWorld, _sceneEffectParams);
             if (_islandShown) _island.DrawGlass(_gameCamera, _sceneEffectParams, _scene);
-            if (_ceilingGlassShown) _ceilingPlate.Renderer.Draw(_gameCamera, plateWorld, _sceneEffectParams);
+            if (_ceilingGlassShown && !plateFirst) _ceilingPlate.Renderer.Draw(_gameCamera, plateWorld, _sceneEffectParams);
 
             //The savanna's fires, the meadow's water and the Grid's walls of light, then falling snow (mountain), which
             //settles in front of everything; each a no-op for every other scene

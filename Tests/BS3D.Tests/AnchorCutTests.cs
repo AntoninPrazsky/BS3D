@@ -82,11 +82,14 @@ namespace BS3D.Tests
             ClusterInvariants.Verify(chain.Balls, chain.Map, chain.World.Simulation, chain.Ceiling.Handle);
         }
 
-        [Fact]
-        public void CuttingTheEndOfARopeDestroysOnlyThatBall()
+        /// <summary>The rope hangs down to the field's lowest level at its longest, where a landing can be cut like any other.</summary>
+        [Theory]
+        [InlineData(5)]
+        [InlineData(10)]
+        public void CuttingTheEndOfARopeDestroysOnlyThatBall(int length)
         {
             using HungLevel hung = new(new BallsMap(7, 7, 10));
-            List<XZLevel> rope = Chain(hung.Map, 5);
+            List<XZLevel> rope = Chain(hung.Map, length);
             using HungLevel chain = new(RebuildFrom(hung.Map, rope));
 
             var released = new List<PhysicsBall>();
