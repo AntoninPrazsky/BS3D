@@ -289,11 +289,15 @@ namespace Testbed
                 //translucent baseline - which the two glass draws below depend on - is still standing here.
                 _smears.Draw(_camera);
 
+                //The ceiling's plate before the drain from under it and after the drain otherwise, as the Game draws it (#1265)
+                bool plateFirst = CeilingPlate.SeenFromUnder(_camera.Position, _ceiling.World);
+                if (plateFirst) _ceilingPlate.Renderer.Draw(_camera, _ceiling.World, _sceneEffectParams);
+
                 //The drain's gold beads and then its glass, after the shots' smears: the beads are opaque and
                 //belong with the opaque scene, and the glass composites over everything already in the frame.
                 _island.DrawGlass(_camera, _sceneEffectParams, _scene);
 
-                _ceilingPlate.Renderer.Draw(_camera, _ceiling.World, _sceneEffectParams);
+                if (!plateFirst) _ceilingPlate.Renderer.Draw(_camera, _ceiling.World, _sceneEffectParams);
 
                 //The gun's own glass last of the three, because it is far and away the nearest: the loaded queue
                 //is behind it and in the depth buffer by now, and so are the drain's cone and the ceiling's plate
