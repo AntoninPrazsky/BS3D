@@ -7,9 +7,10 @@ namespace Prazsky.Core.Render
 {
     /// <summary>
     /// The daytime forest's far stand on High and Ultra (#962, <see cref="ForestFarStandConfig"/>): the wood on the hills past
-    /// the planted trees, out to the last ridges in the haze, as spires (<see cref="SpireStandMesh"/>) and rounded broadleaf
-    /// crowns (<see cref="ForestCrownStandMesh"/>) by the ten thousand, each kind at a near and a far detail, one instanced draw
-    /// each through <c>Forest.fx</c>'s <c>ForestStand</c>, which lights and hazes them as the floor under them is. Before it
+    /// the planted trees, out to the last ridges in the haze, as the planted wood's own trees at 90 to 250 triangles: spruces
+    /// (<see cref="StandSpruceMesh"/>, the aurora's) and broadleaves (<see cref="StandBroadleafMesh"/>) by the ten thousand, each of
+    /// one of the planted variants' proportions (<see cref="StandTree"/>), each kind at a near and a far detail, through
+    /// <c>Forest.fx</c>'s <c>ForestStand</c>, which lights and hazes them as the floor under them is. Before it
     /// the trees stopped at 340 units and the hills carried the forest as a painted canopy colour, which from the play
     /// camera read as bare green hills. It casts no shadow (the sun's map does not reach it) and is in no planting a host reads.
     /// </summary>
@@ -18,28 +19,31 @@ namespace Prazsky.Core.Render
         private readonly GraphicsDevice _device;
         private readonly Effect _effect;
         private readonly EffectTechnique _technique;
-        private readonly EffectParameter _albedo, _tipLight;
-        private readonly Vector3 _spruceColor, _broadleafColor;
+        private readonly EffectParameter _albedo, _bark, _tipLight;
+        private readonly Vector3 _spruceColor, _broadleafColor, _spruceBark, _broadleafBark;
         private readonly float _tip;
 
-        //The eight draws, each kind in two shapes (so a ridge is not one tree stamped out a thousand times) at two details:
-        //the spires first (near A, near B, far A, far B), then the crowns in the same order
+        //The six draws: a spruce near and far (one mesh, its variants are its instances' proportions), then the broadleaves, whose two
+        //rolls of clumps are a mesh each, near and far, so a ridge is not one tree stamped out a thousand times
         private readonly IProceduralMesh[] _meshes;
         private readonly VertexBuffer[] _instances;
         private readonly int[] _counts;
 
-        private const int CROWNS = 4;
+        private const int BROADLEAVES = 2, DRAWS = 6;
 
-        //A draw's index: kind (0 spire, 1 crown), detail (0 near, 1 far), shape (0, 1)
-        private static int DrawOf(bool crown, bool far, int shape) => (crown ? CROWNS : 0) + (far ? 2 : 0) + shape;
+        //A draw's index: kind, detail (0 near, 1 far), and a broadleaf's roll (0, 1)
+        private static int DrawOf(bool broadleaf, bool far, int roll) => broadleaf ? BROADLEAVES + (far ? 2 : 0) + roll : far ? 1 : 0;
+
+        //The same draw's mesh in the near ring's detail: the same roll of the same kind
+        private static int NearerOf(int draw) => draw < BROADLEAVES ? 0 : BROADLEAVES + (draw - BROADLEAVES) % 2;
 
         //The cells the planted wood stands in: the stand never puts a tree inside one (the aurora's rule)
         private const float TAKEN_CELL = 7f;
 
-        /// <summary>How many trees the stand planted, all four draws together (for a test and the run log).</summary>
+        /// <summary>How many trees the stand planted, all the draws together (for a test and the run log).</summary>
         public int Count { get; }
 
-        /// <summary>How many triangles a frame draws for it.</summary>
+        /// <summary>How many triangles the whole stand is on High.</summary>
         public long Triangles { get; }
 
         public ForestFarStand(GraphicsDevice device, Effect forestEffect, ForestSceneConfig config, ForestScatter planting)
@@ -48,37 +52,32 @@ namespace Prazsky.Core.Render
             _effect = forestEffect;
             _technique = forestEffect.Techniques["ForestStand"];
             _albedo = forestEffect.Parameters["StandAlbedo"];
+            _bark = forestEffect.Parameters["StandBark"];
             _tipLight = forestEffect.Parameters["StandTipLight"];
 
             ForestFarStandConfig stand = config.FarStand;
             _spruceColor = stand.SpruceColor.ToVector3();
             _broadleafColor = stand.BroadleafColor.ToVector3();
             _tip = stand.TipLight;
+            _spruceBark = config.Trees.TrunkColor.ToVector3();
+            _broadleafBark = ForestDressing.BARK;
 
-            //Two spires (a broad one of five tiers, a narrow taller one of six) and two crowns rolled apart, each at a near and
-            //a far detail
-            (float Height, float Radius) broad = (stand.SpruceHeight, stand.SpruceRadius), narrow = (stand.SpruceHeight * 1.15f, stand.SpruceRadius * 0.78f);
             _meshes = new IProceduralMesh[]
             {
-                new SpireStandMesh(device, broad.Height, broad.Radius, tiers: 5, sides: 10),
-                new SpireStandMesh(device, narrow.Height, narrow.Radius, tiers: 6, sides: 10),
-                new SpireStandMesh(device, broad.Height, broad.Radius, tiers: 3, sides: 8),
-                new SpireStandMesh(device, narrow.Height, narrow.Radius, tiers: 3, sides: 8),
-                new ForestCrownStandMesh(device, stand.CrownHeight, stand.CrownRadius, slices: 10, stacks: 6, seed: 96202),
-                new ForestCrownStandMesh(device, stand.CrownHeight * 1.12f, stand.CrownRadius * 0.85f, slices: 10, stacks: 6, seed: 96203),
-                new ForestCrownStandMesh(device, stand.CrownHeight, stand.CrownRadius, slices: 7, stacks: 4, seed: 96202),
-                new ForestCrownStandMesh(device, stand.CrownHeight * 1.12f, stand.CrownRadius * 0.85f, slices: 7, stacks: 4, seed: 96203),
+                StandSpruceMesh.Near(device), StandSpruceMesh.Far(device),
+                StandBroadleafMesh.Near(device, StandBroadleafMesh.ROLLS[0]), StandBroadleafMesh.Near(device, StandBroadleafMesh.ROLLS[1]),
+                StandBroadleafMesh.Far(device, StandBroadleafMesh.ROLLS[0]), StandBroadleafMesh.Far(device, StandBroadleafMesh.ROLLS[1]),
             };
 
-            List<StandInstance>[] planted = Plant(config, planting);
+            List<StandTree>[] planted = Plant(config, planting);
             _instances = new VertexBuffer[planted.Length];
             _counts = new int[planted.Length];
             _cells = new InstanceCells[planted.Length];
             for (int k = 0; k < planted.Length; k++)
             {
-                StandInstance[] laid = LaidOut(planted[k], _meshes[k].BoundingSphere, out _cells[k]);
+                StandTree[] laid = LaidOut(planted[k], k < BROADLEAVES ? StandSpruceMesh.WIDEST : StandBroadleafMesh.WIDEST, out _cells[k]);
                 _counts[k] = laid.Length;
-                _instances[k] = new VertexBuffer(device, StandInstance.Declaration, Math.Max(laid.Length, 1), BufferUsage.WriteOnly);
+                _instances[k] = new VertexBuffer(device, StandTree.Declaration, Math.Max(laid.Length, 1), BufferUsage.WriteOnly);
                 if (laid.Length > 0) _instances[k].SetData(laid);
                 Count += laid.Length;
                 Triangles += (long)laid.Length * _meshes[k].PrimitiveCount;
@@ -91,34 +90,35 @@ namespace Prazsky.Core.Render
         private readonly BoundingFrustum _frustum = new(Matrix.Identity);
 
         /// <summary>
-        /// <paramref name="planted"/> in the order of its sectors (<see cref="InstanceCells"/>), each tree's bounds its
-        /// mesh's as <c>Forest.fx</c>'s <c>StandVS</c> places it: stretched in height by <c>Look.z</c>, scaled by <c>Place.w</c>,
-        /// turned about the vertical (so the sphere's centre off the axis is taken as reach) and stood at <c>Place.xyz</c>.
+        /// <paramref name="planted"/> in the order of its sectors (<see cref="InstanceCells"/>), each tree bounded as
+        /// <c>StandTree.fxh</c> stands it: its trunk and crown over its foot, its crown as wide as its mesh reaches
+        /// (<paramref name="widest"/>, in crown radii), and as far aside as it leans.
         /// </summary>
-        private static StandInstance[] LaidOut(List<StandInstance> planted, BoundingSphere mesh, out InstanceCells cells)
+        private static StandTree[] LaidOut(List<StandTree> planted, float widest, out InstanceCells cells)
         {
             var centres = new Vector3[planted.Count];
             var radii = new float[planted.Count];
-            float offAxis = new Vector2(mesh.Center.X, mesh.Center.Z).Length();
             for (int i = 0; i < planted.Count; i++)
             {
-                Vector4 place = planted[i].Place;
-                float stretch = planted[i].Look.Z;
-                centres[i] = new Vector3(place.X, place.Y + mesh.Center.Y * stretch * place.W, place.Z);
-                radii[i] = (mesh.Radius * MathF.Max(1f, stretch) + offAxis) * place.W;
+                StandTree tree = planted[i];
+                float arm = tree.Shape.Y * widest, half = (tree.Place.W + tree.Shape.X + arm) * 0.5f;
+                centres[i] = new Vector3(tree.Place.X + tree.Stance.Z * half, tree.Place.Y + half, tree.Place.Z + tree.Stance.W * half);
+                radii[i] = half + arm;
             }
             cells = InstanceCells.Build(centres, radii, out int[] order);
-            var laid = new StandInstance[planted.Count];
+            var laid = new StandTree[planted.Count];
             for (int k = 0; k < order.Length; k++) laid[k] = planted[order[k]];
             return laid;
         }
 
         /// <summary>
-        /// Draws the eight through the forest's effect, whose view, projection and light the terrain pass has just set, each
+        /// Draws them all through the forest's effect, whose view, projection and light the terrain pass has just set, each
         /// as the runs of its sectors <paramref name="camera"/>'s frustum meets (#1099); the technique, the culling and the
         /// blend it found are put back.
         /// </summary>
-        public void Draw(Prazsky.Core.Camera.ICamera camera)
+        /// <param name="camera">The lens.</param>
+        /// <param name="farDetail">Ultra's reach (<see cref="SceneRenderer.FarDetail"/>): the far ring's trees in the near ring's detail.</param>
+        public void Draw(Prazsky.Core.Camera.ICamera camera, bool farDetail)
         {
             _frustum.Matrix = camera.View * camera.Projection;
 
@@ -136,17 +136,19 @@ namespace Prazsky.Core.Render
             for (int k = 0; k < _meshes.Length; k++)
             {
                 if (_counts[k] == 0) continue;
-                _albedo.SetValue(k < CROWNS ? _spruceColor : _broadleafColor);
+                _albedo.SetValue(k < BROADLEAVES ? _spruceColor : _broadleafColor);
+                _bark.SetValue(k < BROADLEAVES ? _spruceBark : _broadleafBark);
                 _technique.Passes[0].Apply();
-                _device.Indices = _meshes[k].IndexBuffer;
+                IProceduralMesh mesh = _meshes[farDetail ? NearerOf(k) : k];
+                _device.Indices = mesh.IndexBuffer;
 
                 //Each run bound from its first instance (not a base instance, which MonoGame's OpenGL ES backend refuses)
                 InstanceCells cells = _cells[k];
                 int runs = cells.Runs(_frustum);
                 for (int r = 0; r < runs; r++)
                 {
-                    InstanceBinding.Set(_device, _meshes[k].VertexBuffer, 0, _instances[k], cells.RunStart[r]);
-                    _device.DrawInstanced(PrimitiveType.TriangleList, 0, 0, _meshes[k].PrimitiveCount, cells.RunCount[r]);
+                    InstanceBinding.Set(_device, mesh.VertexBuffer, 0, _instances[k], cells.RunStart[r]);
+                    _device.DrawInstanced(PrimitiveType.TriangleList, 0, 0, mesh.PrimitiveCount, cells.RunCount[r]);
                 }
             }
 
@@ -162,32 +164,13 @@ namespace Prazsky.Core.Render
             foreach (VertexBuffer buffer in _instances) buffer?.Dispose();
         }
 
-        /// <summary>A far tree's instance: its foot and scale, then its yaw's sine and cosine, its height's stretch and its tint.</summary>
-        private readonly struct StandInstance : IVertexType
-        {
-            public readonly Vector4 Place;
-            public readonly Vector4 Look;
-
-            public StandInstance(Vector4 place, Vector4 look)
-            {
-                Place = place;
-                Look = look;
-            }
-
-            public static readonly VertexDeclaration Declaration = new(
-                new VertexElement(0, VertexElementFormat.Vector4, VertexElementUsage.TextureCoordinate, 1),
-                new VertexElement(16, VertexElementFormat.Vector4, VertexElementUsage.TextureCoordinate, 2));
-
-            VertexDeclaration IVertexType.VertexDeclaration => Declaration;
-        }
-
         /// <summary>
         /// Where the stand stands, by draw: a jittered grid over the ring from <see cref="ForestFarStandConfig.InnerRadius"/> out,
         /// a finer one inside <see cref="ForestFarStandConfig.NearRadius"/>; open where a broad field says glade, never in a cell
         /// the planted wood stands in nor on the wind turbine's pad (<see cref="ForestTurbineLayout.PAD_RADIUS"/>), spruce or broadleaf by a field a grove or two across, planted a little sunk on the floor
         /// <c>Forest.fx</c> draws, and sorted nearest the arena first so the depth test turns away what the near ones hide.
         /// </summary>
-        private static List<StandInstance>[] Plant(ForestSceneConfig config, ForestScatter planting)
+        private static List<StandTree>[] Plant(ForestSceneConfig config, ForestScatter planting)
         {
             ForestFarStandConfig stand = config.FarStand;
             var taken = new HashSet<(int, int)>();
@@ -199,12 +182,12 @@ namespace Prazsky.Core.Render
             }
 
             var rng = new Random(stand.Seed);
-            var planted = new List<StandInstance>[2 * CROWNS];
+            var planted = new List<StandTree>[DRAWS];
 
             //The wind turbine's pad (#1166): its tower stands on open ground, not through a crown
             Vector2 turbine = ForestTurbineLayout.FootXZ;
             const float PAD2 = ForestTurbineLayout.PAD_RADIUS * ForestTurbineLayout.PAD_RADIUS;
-            for (int k = 0; k < planted.Length; k++) planted[k] = new List<StandInstance>();
+            for (int k = 0; k < planted.Length; k++) planted[k] = new List<StandTree>();
 
             void Ring(float inner, float outer, float spacing, bool near)
             {
@@ -234,30 +217,33 @@ namespace Prazsky.Core.Render
                         bool broadleaf = patch < stand.BroadleafShare;
 
                         float scale = MathHelper.Lerp(stand.MinScale, stand.MaxScale, scaleRoll);
-                        float yaw = yawRoll * MathHelper.TwoPi;
-                        float stretch = 0.85f + 0.35f * stretchRoll;
                         float tint = 0.75f + 0.5f * tintRoll;
                         float y = TerrainMirror.Forest(x, z, config) - 0.4f * scale;
 
-                        int draw = DrawOf(broadleaf, !near, shape);
-                        planted[draw].Add(new StandInstance(new Vector4(x, y, z, scale),
-                            new Vector4(MathF.Sin(yaw), MathF.Cos(yaw), stretch, tint)));
+                        //Which of the planted wood's variants it is, off the roll that was its stretch, and a few hundredths of lean
+                        float lean = 0.05f * (2f * tintRoll - 1f);
+                        Matrix world = Matrix.CreateScale(scale) * Matrix.CreateRotationX(lean) * Matrix.CreateRotationY(yawRoll * MathHelper.TwoPi)
+                            * Matrix.CreateTranslation(x, y, z);
+                        StandTree tree = broadleaf
+                            ? StandTree.Broadleaf((int)(stretchRoll * ForestScatterRenderer.BROADLEAF_VARIANTS), world, config.Trees)
+                            : StandTree.Spruce((int)(stretchRoll * ForestScatterRenderer.CONIFER_VARIANTS.Length), world, config.Trees);
+                        planted[DrawOf(broadleaf, !near, shape)].Add(tree.Tinted(tint));
                     }
             }
 
             Ring(stand.InnerRadius, stand.NearRadius, stand.Spacing, near: true);
             Ring(stand.NearRadius, stand.OuterRadius, stand.FarSpacing, near: false);
 
-            foreach (List<StandInstance> list in planted)
+            foreach (List<StandTree> list in planted)
                 list.Sort((p, q) => (p.Place.X * p.Place.X + p.Place.Z * p.Place.Z).CompareTo(q.Place.X * q.Place.X + q.Place.Z * q.Place.Z));
             return planted;
         }
 
-        /// <summary>Every far tree's foot and scale (x, y, z, scale), as <see cref="Plant"/> stands them: for the tests.</summary>
+        /// <summary>Every far tree's foot and its trunk's height (x, y, z, height), as <see cref="Plant"/> stands them: for the tests.</summary>
         internal static IEnumerable<Vector4> PlacesOf(ForestSceneConfig config, ForestScatter planting)
         {
-            foreach (List<StandInstance> draw in Plant(config, planting))
-                foreach (StandInstance tree in draw) yield return tree.Place;
+            foreach (List<StandTree> draw in Plant(config, planting))
+                foreach (StandTree tree in draw) yield return tree.Place;
         }
 
         //The planted wood's cells and their neighbours

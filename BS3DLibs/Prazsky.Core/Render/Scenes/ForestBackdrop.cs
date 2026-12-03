@@ -231,7 +231,7 @@ namespace Prazsky.Core.Render
                 _forestPass.Draw(frame, Services.TerrainHoleRadius, _drawBank);
 
             //The wood on the hills (#962), after the floor so the depth test turns away every tree a nearer hill hides
-            if (Services.FineMeshes && (_layers & ForestLayer.FarStand) != 0) _farStand?.Draw(frame.Camera);
+            if (Services.FineMeshes && (_layers & ForestLayer.FarStand) != 0) _farStand?.Draw(frame.Camera, Services.FarDetail);
 
             //The turbine on its hill (#1166), after the floor and the stand round its foot, in their light and their haze. Every
             //tier: it is what says where the lamps' power comes from

@@ -69,7 +69,7 @@ namespace BS3D.Tests
             //What the backdrop draws giving way (its pick of the same frame): the same trees, at the complement
             var config = new AuroraSceneConfig();
             (AuroraBackdrop.StandInstance[] planted, AuroraBackdrop.StandSectors sectors) = NearRing(config);
-            AuroraBackdrop.StandSpire[] spires = AuroraBackdrop.Spires(planted, config), picked = new AuroraBackdrop.StandSpire[spires.Length];
+            StandTree[] spires = AuroraBackdrop.Spires(planted, config), picked = new StandTree[spires.Length];
             int count = AuroraBackdrop.PickCrossing(spires, sectors, frustum, lens, radius, picked);
             var going = new Dictionary<Vector3, float>();
             for (int i = 0; i < count; i++) going.Add(new Vector3(picked[i].Place.X, picked[i].Place.Y, picked[i].Place.Z), picked[i].Shape.W);
@@ -155,7 +155,7 @@ namespace BS3D.Tests
             foreach ((float inner, float outer, int count, int ring) in new[] { (far.InnerRadius, far.NearRadius, far.Count, 0), (far.NearRadius, far.OuterRadius, far.FarCount, 1) })
             {
                 (AuroraBackdrop.StandInstance[] planted, AuroraBackdrop.StandSectors sectors) = AuroraBackdrop.PlantStandInstances(config, inner, outer, count, ring, taken);
-                AuroraBackdrop.StandSpire[] spires = AuroraBackdrop.Spires(planted, config);
+                StandTree[] spires = AuroraBackdrop.Spires(planted, config);
                 int held = 0;
                 for (int s = 0; s < sectors.Count.Length; s++)
                     for (int i = sectors.Start[s]; i < sectors.Start[s] + sectors.Count[s]; i++)
@@ -181,7 +181,7 @@ namespace BS3D.Tests
             (AuroraBackdrop.StandInstance[] spires, _) = AuroraBackdrop.PlantStandInstances(config, config.FarStand.InnerRadius,
                 config.FarStand.NearRadius, config.FarStand.Count, 0, AuroraBackdrop.TakenCells(planting));
             StandSpruces stand = AuroraBackdrop.StandSprucesOf(spires, config);
-            AuroraBackdrop.StandSpire[] drawn = AuroraBackdrop.Spires(spires, config);
+            StandTree[] drawn = AuroraBackdrop.Spires(spires, config);
 
             int variants = ForestScatterRenderer.CONIFER_VARIANTS.Length;
             var next = new int[variants];
@@ -347,7 +347,8 @@ namespace BS3D.Tests
             string source = Repository.Text("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "Aurora.fx");
             Assert.Contains("float2 fromLens = instance.Place.xz - CameraPosition.xz;", source);
             Assert.Contains("float kept = step(StandSwapRadius * StandSwapRadius, dot(fromLens, fromLens));", source);
-            Assert.Contains("local *= onGround * kept;", source);
+            Assert.Contains("StandTreePosition(input, instance, onGround * kept);", source);
+            Assert.Contains("local *= drawn;", Repository.Text("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "StandTree.fxh"));
 
             //And the crossing's: the spire keeps what its spruce leaves out (CrossFade.fxh, one dither for both effects), by the
             //share the instance carries. The hosts' wood cuts through the same function (Triplanar.fxh, Needles.fxh)

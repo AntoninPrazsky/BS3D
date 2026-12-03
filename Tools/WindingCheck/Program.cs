@@ -196,19 +196,18 @@ namespace BS3D.Tools.WindingCheck
             yield return ("StandSpruceMesh near", () => StandSpruceMesh.Near(d));
             yield return ("StandSpruceMesh far", () => StandSpruceMesh.Far(d));
             //The daytime forest on High and Ultra (#962): what its wood wears (the broadleaves in leaf, the ferns),
-            //off the forest's own planting, and the far stand's spires and broadleaf crowns at both details
+            //off the forest's own planting, and the far stand's broadleaves at both details (its spruces are the aurora's, above)
             yield return ("ForestDressing", () =>
             {
                 var forest = new ForestSceneConfig();
                 return new ForestDressing(d, forest, ForestScatterRenderer.Plant(ForestScatterRenderer.DEFAULT_SEED, forest,
                     (x, z) => TerrainMirror.Forest(x, z, forest)), ForestScatterRenderer.DEFAULT_SEED);
             });
-            foreach ((string name, int slices, int stacks) in new[] { ("near", 10, 6), ("far", 7, 4) })
+            foreach (int roll in StandBroadleafMesh.ROLLS)
             {
-                ForestFarStandConfig stand = new ForestSceneConfig().FarStand;
-                yield return ($"ForestCrownStandMesh {name}", () => new ForestCrownStandMesh(d, stand.CrownHeight, stand.CrownRadius, slices, stacks));
+                yield return ($"StandBroadleafMesh near {roll}", () => StandBroadleafMesh.Near(d, roll));
+                yield return ($"StandBroadleafMesh far {roll}", () => StandBroadleafMesh.Far(d, roll));
             }
-            yield return ("ForestStand spire", () => new SpireStandMesh(d, 19f, 3.6f, tiers: 5, sides: 10));
             yield return ("ForestFireflies", () => new ForestFireflies(d, fx, new ForestSceneConfig(), 0.3f));
             //The forest's lamps round the island (#1166): the pole, its ironwork, the shade's lining and the bulb; and the wind
             //turbine on the hills: the tower with its nacelle and spinner, the rotor, the aviation light

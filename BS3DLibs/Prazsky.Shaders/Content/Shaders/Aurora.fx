@@ -446,22 +446,9 @@ float StandFrost;       //how much of that snow lies on the needles of a face tu
 float StandSwapRadius;  //a spire whose foot is nearer the lens than this is drawn by the hosts' wood as a spruce (#1163,
                         //StandSpruces.Swaps, the same test), or by both where it is crossing (StandCrossFadePS): 0, none
 
-//One spruce of StandSpruceMesh, in the proportions of the variant the instance stands for (#1282): the spruce the hosts' wood
-//draws in its place near the lens has the same trunk, crown and lean
-struct StandVertexInput
-{
-    float3 Position : POSITION0;     //x and z in crown radii from the axis (y is the authored tree's, for the tools)
-    float3 Normal : NORMAL0;
-    float4 Material : TEXCOORD0;     //-1 bark, 0 needles to 1 snow; the light that gets to it; the share of the crown's height
-                                     //it belongs to, or below 0 the trunk's; and how far above that it stands, in crown radii
-};
-
-struct StandInstanceInput
-{
-    float4 Place : TEXCOORD1;        //foot in world, and the trunk's height
-    float4 Shape : TEXCOORD2;        //the crown's height, its radius, the needles' tint, and how far its spruce has arrived
-    float4 Stance : TEXCOORD3;       //yaw (sin, cos), and how far it leans over a unit of height (x, z)
-};
+//A spruce in the proportions of the variant the instance stands for (#1282): the spruce the hosts' wood draws in its place near
+//the lens has the same trunk, crown and lean
+#include "StandTree.fxh"
 
 struct StandVertexOutput
 {
@@ -475,8 +462,6 @@ StandVertexOutput StandVS(StandVertexInput input, StandInstanceInput instance)
 {
     StandVertexOutput output;
 
-    float s = instance.Stance.x, c = instance.Stance.y;
-
     //A spruce past where the ground is drawn would stand on nothing: it goes to a point (no triangle to draw). So does one
     //the lens is within the swap of, whose spruce the hosts' wood draws in its place
     float2 offGround = abs(instance.Place.xz - CoarseOriginXZ);
@@ -484,15 +469,10 @@ StandVertexOutput StandVS(StandVertexInput input, StandInstanceInput instance)
     float2 fromLens = instance.Place.xz - CameraPosition.xz;
     float kept = step(StandSwapRadius * StandSwapRadius, dot(fromLens, fromLens));
 
-    float share = input.Material.z;
-    float3 local = float3(input.Position.x, input.Material.w, input.Position.z) * instance.Shape.y;
-    local.y += instance.Place.w * (1.0 + min(share, 0.0)) + instance.Shape.x * max(share, 0.0);
-    local *= onGround * kept;
-    float3 world = float3(local.x * c - local.z * s + local.y * instance.Stance.z, local.y, local.x * s + local.z * c + local.y * instance.Stance.w)
-        + instance.Place.xyz;
+    float3 world = StandTreePosition(input, instance, onGround * kept);
 
     output.WorldPosition = world;
-    output.Normal = float3(input.Normal.x * c - input.Normal.z * s, input.Normal.y, input.Normal.x * s + input.Normal.z * c);
+    output.Normal = StandTreeNormal(input.Normal, instance);
     output.Material = float4(input.Material.xy, instance.Shape.zw);
     output.Position = mul(mul(float4(world, 1.0), View), Projection);
 

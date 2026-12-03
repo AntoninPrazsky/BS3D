@@ -624,46 +624,33 @@ technique ForestReducedDepth
 
 //--- The far stand (#962) -------------------------------------------------------------------------------------
 
-//High and Ultra's wood on the hills past the planted trees, to the last ridges in the haze: cheap spires and rounded
-//broadleaf crowns by the ten thousand, instanced (ForestFarStand), lit as the floor under them is and receding in its
-//haze (ForestHaze), so every ridge's skyline is tree tips and a tree on a ridge fades as its ground does. The aurora's
-//far stand (Aurora.fx's AuroraStand) is the pattern; this one draws two species, each its own draw in its own colour.
-float3 StandAlbedo;      //this draw's species colour (linear)
-float StandTipLight;     //how much lighter the upper faces' outer edge is: the needles' and the leaves' tips catch the sky
+//High and Ultra's wood on the hills past the planted trees, to the last ridges in the haze: spruces and broadleaves by the ten
+//thousand, instanced (ForestFarStand), each a planted tree's proportions at 90 to 250 triangles (StandTree.fxh, #1223), lit as the
+//floor under them is and receding in its haze (ForestHaze), so every ridge's skyline is tree tips and a tree on a ridge fades as
+//its ground does. The aurora's far stand (Aurora.fx's AuroraStand) is the pattern; this one draws two kinds, each in its own colours.
+#include "StandTree.fxh"
 
-struct StandVertexInput
-{
-    float3 Position : POSITION0;
-    float3 Normal : NORMAL0;
-    float Tip : TEXCOORD0;           //how much of a tier's or a crown's upper face the vertex is, 0 to 1
-};
-
-struct StandInstanceInput
-{
-    float4 Place : TEXCOORD1;        //foot in world, and the scale
-    float4 Look : TEXCOORD2;         //yaw (sin, cos), the height's stretch, the instance's tint
-};
+float3 StandAlbedo;      //this kind's leaves (linear)
+float3 StandBark;        //and its trunk and limbs
+float StandTipLight;     //how much lighter the young growth on some arms and clumps is: it catches the sky
 
 struct StandVertexOutput
 {
     float4 Position : SV_POSITION;
     float3 WorldPosition : TEXCOORD0;
     float3 Normal : TEXCOORD1;
-    float2 Material : TEXCOORD2;     //tip, tint
+    float3 Material : TEXCOORD2;     //bark, leaves or young growth; the light that gets to it; the tint
 };
 
 StandVertexOutput StandVS(StandVertexInput input, StandInstanceInput instance)
 {
     StandVertexOutput output;
 
-    float s = instance.Look.x, c = instance.Look.y;
-    float3 local = input.Position * float3(1.0, instance.Look.z, 1.0) * instance.Place.w;
-    float3 world = float3(local.x * c - local.z * s, local.y, local.x * s + local.z * c) + instance.Place.xyz;
-    float3 normal = float3(input.Normal.x * c - input.Normal.z * s, input.Normal.y / instance.Look.z, input.Normal.x * s + input.Normal.z * c);
+    float3 world = StandTreePosition(input, instance, 1.0);
 
     output.WorldPosition = world;
-    output.Normal = normal;
-    output.Material = float2(input.Tip, instance.Look.w);
+    output.Normal = StandTreeNormal(input.Normal, instance);
+    output.Material = float3(input.Material.xy, instance.Shape.z);
     output.Position = mul(mul(float4(world, 1.0), View), Projection);
 
     return output;
@@ -672,14 +659,15 @@ StandVertexOutput StandVS(StandVertexInput input, StandInstanceInput instance)
 float4 StandPS(StandVertexOutput input) : COLOR
 {
     float3 normal = normalize(input.Normal);
-    float3 albedo = StandAlbedo * input.Material.y * (1.0 + StandTipLight * input.Material.x);
+    float3 albedo = StandAlbedo * input.Material.z * (1.0 + StandTipLight * saturate(input.Material.x));
+    albedo = lerp(albedo, StandBark, saturate(-input.Material.x));
 
     //A crown scatters the light it takes, so the sun wraps round it; the dome's hemisphere and the clouds' shadow as the
-    //floor takes them, at the floor's own ambient
+    //floor takes them, at the floor's own ambient; and what of it all gets in through the crown (the vertex's own figure)
     float wrap = saturate((dot(normal, SunDirection) + 0.35) / 1.35);
     float sunlight = CloudSunlight(input.WorldPosition, SunDirection);
     float3 sky = lerp(HorizonColor, ZenithColor, saturate(normal.y * 0.5 + 0.5));
-    float3 color = albedo * (sky * AmbientStrength + SunColor * wrap * sunlight);
+    float3 color = albedo * input.Material.y * (sky * AmbientStrength + SunColor * wrap * sunlight);
 
     return float4(ForestHaze(color, input.WorldPosition), 1.0);
 }

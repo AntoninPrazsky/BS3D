@@ -96,6 +96,21 @@ namespace BS3D.Tests
         }
 
         [Fact]
+        public void TheInsideOfASpruceIsItsTrunkInTheDarkNotNeedles()
+        {
+            //#1222: between the boughs the owner saw a trunk in the needles' colour. Seen to fire with the needles' colour at 0.55,
+            //what it was, put back
+            ForestTreeConfig trees = new ForestSceneConfig().Trees;
+            Vector3 bark = trees.TrunkColor.ToVector3(), inside = trees.ConiferInteriorColor.ToVector3(), far = trees.ConiferInteriorFarColor.ToVector3();
+            Vector3 needles = trees.ConiferColor.ToVector3();
+
+            Assert.InRange(inside.Y / inside.X, 0.9f * bark.Y / bark.X, 1.1f * bark.Y / bark.X);
+            Assert.True(far.Y / far.X < 0.7f * needles.Y / needles.X, $"the far crown's inside {far} is as green as the needles {needles}");
+            Assert.True(ColorSpace.Luminance(inside) < 0.5f * ColorSpace.Luminance(bark), $"the inside {inside} is no darker than a trunk in the light {bark}");
+            Assert.True(ColorSpace.Luminance(far) < 0.5f * ColorSpace.Luminance(needles), $"the far crown's inside {far} is no darker than its needles {needles}");
+        }
+
+        [Fact]
         public void ABroadleafIsOliveNotLeafGreen()
         {
             //Every dusk reference draws a beech's or a birch's crown yellower than a spruce's, and a pure leaf green (red a
