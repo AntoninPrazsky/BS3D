@@ -273,20 +273,21 @@ do not swim.
 
 On the desktop's RX 6900 XT (Cycles through HIP), Blender 4.2.1. The default run, which builds the
 scene, saves it and renders the 2048 px still at 192 samples, takes 53 s, 26 to 28 s of it the render.
-A frame of the animation at 640 px and 32 samples, by the files' write times (the middle one of each
-stretch):
+A frame of the animation, by the files' write times (the middle one of each stretch):
 
-| | 640 px, 32 samples |
-|---|---|
-| The camera and the lamps moving, nothing else | 4.6 s |
-| The first wave | 4.7 s |
-| The contour's layer coming in, the first wave still passing | 6.8 s |
-| The second wave | 6.7 s |
-| The hold | 5.9 s |
-| **All 194 frames** | 18 min |
+| | 640 px, 32 samples | 1920 px, 64 samples |
+|---|---|---|
+| The camera and the lamps moving, nothing else | 4.6 s | 14.3 s |
+| The first wave | 4.7 s | 13.5 s |
+| The contour's layer coming in, the first wave still passing | 6.8 s | 17.7 s |
+| The second wave | 6.7 s | 18.2 s |
+| The hold | 5.9 s | 17.7 s |
+| **All 194 frames** | 18 min | 53 min |
 
-So look at a change in the small one first. The contour's layer adds about 1.3 s to a frame at that
-size, and a wave a tenth of a second to a second: it is the letters built again, not the picture.
+So look at a change in the small one first: eighteen times the work (nine times the pixels, twice
+the samples) takes three times as long, not eighteen. The contour's layer adds about 1.3 s to a
+frame at the small size and about 4 s at the large one, and a wave a tenth of a second to a second:
+it is the letters built again, not the picture.
 
 ## Traps
 
