@@ -26,8 +26,8 @@ namespace Prazsky.Core.Render
         //The six draws: a spruce near and far (one mesh, its variants are its instances' proportions), then the broadleaves, whose two
         //rolls of clumps are a mesh each, near and far, so a ridge is not one tree stamped out a thousand times
         private readonly IProceduralMesh[] _meshes;
-        private readonly VertexBuffer[] _instances;
-        private readonly int[] _counts;
+        private readonly StandInstances[] _instances;
+        private readonly BoundingFrustum _frustum = new(Matrix.Identity);
 
         private const int BROADLEAVES = 2, DRAWS = 6;
 
@@ -70,45 +70,13 @@ namespace Prazsky.Core.Render
             };
 
             List<StandTree>[] planted = Plant(config, planting);
-            _instances = new VertexBuffer[planted.Length];
-            _counts = new int[planted.Length];
-            _cells = new InstanceCells[planted.Length];
+            _instances = new StandInstances[planted.Length];
             for (int k = 0; k < planted.Length; k++)
             {
-                StandTree[] laid = LaidOut(planted[k], k < BROADLEAVES ? StandSpruceMesh.WIDEST : StandBroadleafMesh.WIDEST, out _cells[k]);
-                _counts[k] = laid.Length;
-                _instances[k] = new VertexBuffer(device, StandTree.Declaration, Math.Max(laid.Length, 1), BufferUsage.WriteOnly);
-                if (laid.Length > 0) _instances[k].SetData(laid);
-                Count += laid.Length;
-                Triangles += (long)laid.Length * _meshes[k].PrimitiveCount;
+                _instances[k] = new StandInstances(device, planted[k], k < BROADLEAVES ? StandSpruceMesh.WIDEST : StandBroadleafMesh.WIDEST);
+                Count += _instances[k].Count;
+                Triangles += (long)_instances[k].Count * _meshes[k].PrimitiveCount;
             }
-        }
-
-        //Each draw's instances laid out by sector round the axis (#1099), so a draw sends the sectors the lens looks across:
-        //from the play camera about a quarter of the ring, and the stand is ten thousand trees all round it
-        private readonly InstanceCells[] _cells;
-        private readonly BoundingFrustum _frustum = new(Matrix.Identity);
-
-        /// <summary>
-        /// <paramref name="planted"/> in the order of its sectors (<see cref="InstanceCells"/>), each tree bounded as
-        /// <c>StandTree.fxh</c> stands it: its trunk and crown over its foot, its crown as wide as its mesh reaches
-        /// (<paramref name="widest"/>, in crown radii), and as far aside as it leans.
-        /// </summary>
-        private static StandTree[] LaidOut(List<StandTree> planted, float widest, out InstanceCells cells)
-        {
-            var centres = new Vector3[planted.Count];
-            var radii = new float[planted.Count];
-            for (int i = 0; i < planted.Count; i++)
-            {
-                StandTree tree = planted[i];
-                float arm = tree.Shape.Y * widest, half = (tree.Place.W + tree.Shape.X + arm) * 0.5f;
-                centres[i] = new Vector3(tree.Place.X + tree.Stance.Z * half, tree.Place.Y + half, tree.Place.Z + tree.Stance.W * half);
-                radii[i] = half + arm;
-            }
-            cells = InstanceCells.Build(centres, radii, out int[] order);
-            var laid = new StandTree[planted.Count];
-            for (int k = 0; k < order.Length; k++) laid[k] = planted[order[k]];
-            return laid;
         }
 
         /// <summary>
@@ -135,21 +103,11 @@ namespace Prazsky.Core.Render
 
             for (int k = 0; k < _meshes.Length; k++)
             {
-                if (_counts[k] == 0) continue;
+                if (_instances[k].Count == 0) continue;
                 _albedo.SetValue(k < BROADLEAVES ? _spruceColor : _broadleafColor);
                 _bark.SetValue(k < BROADLEAVES ? _spruceBark : _broadleafBark);
                 _technique.Passes[0].Apply();
-                IProceduralMesh mesh = _meshes[farDetail ? NearerOf(k) : k];
-                _device.Indices = mesh.IndexBuffer;
-
-                //Each run bound from its first instance (not a base instance, which MonoGame's OpenGL ES backend refuses)
-                InstanceCells cells = _cells[k];
-                int runs = cells.Runs(_frustum);
-                for (int r = 0; r < runs; r++)
-                {
-                    InstanceBinding.Set(_device, mesh.VertexBuffer, 0, _instances[k], cells.RunStart[r]);
-                    _device.DrawInstanced(PrimitiveType.TriangleList, 0, 0, mesh.PrimitiveCount, cells.RunCount[r]);
-                }
+                _instances[k].Draw(_meshes[farDetail ? NearerOf(k) : k], _frustum);
             }
 
             _effect.CurrentTechnique = technique;
@@ -161,7 +119,7 @@ namespace Prazsky.Core.Render
         public void Dispose()
         {
             foreach (IProceduralMesh mesh in _meshes) (mesh as IDisposable)?.Dispose();
-            foreach (VertexBuffer buffer in _instances) buffer?.Dispose();
+            foreach (StandInstances instances in _instances) instances?.Dispose();
         }
 
         /// <summary>

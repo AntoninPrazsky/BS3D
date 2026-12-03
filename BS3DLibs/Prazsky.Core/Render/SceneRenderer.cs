@@ -478,7 +478,8 @@ namespace Prazsky.Core.Render
         /// glass (<see cref="SaucerFineMesh"/>), where Low and Medium keep two lathes with the bulbs and the crew painted on — and the
         /// sea's oil platforms (#1169): within <c>OilRigs.FINE_REACH</c> of the lens, the chapter intro's run, a jacket of round
         /// tubes, railings, stairs, lifeboats, a real lattice derrick, a crane's lattice boom and a marked helideck where Low and
-        /// Medium, and every tier farther out, keep 52 boxes. The spruces belong to the hosts' own <see cref="ForestScatterRenderer"/>s, which take this flag at every draw.
+        /// Medium, and every tier farther out, keep 52 boxes — and the jungle on the lagoon's far shore (#1218): seven thousand trees and
+        /// the beach's palms (<see cref="TropicalFarStand"/>) where Low and Medium paint the crowns on the hills. The spruces belong to the hosts' own <see cref="ForestScatterRenderer"/>s, which take this flag at every draw.
         /// <para>
         /// A switch of its own rather than a step of <see cref="SceneDetail"/>, because that one is Low's alone (#298) and
         /// this one is Medium's too: Medium is the weak machine's rung. A plain flag for <see cref="SupersampleFactor"/>'s
@@ -487,7 +488,7 @@ namespace Prazsky.Core.Render
         /// "The scrub and the treeline near the lens (#1195)" in docs/scenes/savanna-trees.md, in "Two woods (#889)" and "The shrubs (#890)" in docs/scenes/meadow.md, in "The spruces on High and Ultra"
         /// in docs/scenes/aurora.md, in "High and Ultra's range" in docs/scenes/mountains.md, in "High and Ultra's rocks" in docs/scenes/moon.md, in
         /// "One height field, two kinds of mesh" in docs/scenes/outback.md, in "High and Ultra's wood" in docs/scenes/forest.md, in
-        /// "The beetles and scorpions (#966)" in docs/scenes/desert.md, in "The saucer (#955)" in docs/scenes/space.md and in
+        /// "The beetles and scorpions (#966)" in docs/scenes/desert.md, in "Costs to compare against" in docs/scenes/tropical.md, in "The saucer (#955)" in docs/scenes/space.md and in
         /// "Costs a change must compare against" in docs/scenes/sea.md.
         /// </para>
         /// </summary>
@@ -528,8 +529,8 @@ namespace Prazsky.Core.Render
         /// out to <see cref="StandSpruces.FAR_DETAIL_SWAP_RADIUS"/> from <see cref="StandSpruces.SWAP_RADIUS"/>, and the savanna
         /// treeline's from dome to shrub out to <see cref="SavannaScatter.TREELINE_FAR_DETAIL_SWAP_RADIUS"/> from
         /// <see cref="SavannaScatter.TREELINE_SWAP_RADIUS"/> (#1195), and draws the forest's far stand in its near detail out to its edge
-        /// (<see cref="ForestFarStand"/>, #1223), all three only with <see cref="FineMeshes"/>;
-        /// <see cref="RenderDetail.Maximum"/> still goes past both.
+        /// (<see cref="ForestFarStand"/>, #1223) and the lagoon's far trees in theirs (<see cref="TropicalFarStand"/>, #1218), all only
+        /// with <see cref="FineMeshes"/>; <see cref="RenderDetail.Maximum"/> still goes past the first two.
         /// Off unless a caller says otherwise: the Testbed's <c>fardetail=</c> and the map editor draw High's reach. What it
         /// costs is in "The stand's spruces" in docs/scenes/aurora.md and "The scrub and the treeline near the lens (#1195)" in
         /// docs/scenes/savanna-trees.md.

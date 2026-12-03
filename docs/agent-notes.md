@@ -20,6 +20,13 @@ Pravidla:
 
 ---
 
+## 2026-12-03 — #1218 Tropická scéna: kopce za lagunou — desktop RDT-PC, Claude Code (bs3d-08)
+
+- Hotovo, sloučeno: protější břeh má dvě pásma kopců s hřbety a roklemi (gradientní šum, `TerrainMirror` ho počítá bit po bitu stejně), vzduch podle vzdálenosti místo dvou světlých oparů a džungli: na všech stupních malované koruny, na High a Ultra navíc asi 7000 stromů a 300 palem (`TropicalFarStand`). Rozložení vzdálených stromů po výsečích je teď společné s lesem (`StandInstances`), les vyšel bod po bodu stejný.
+- Poučení: koruny malované podle derivací obrazovky se bez supersamplingu rozpadly na dvoupixelové čtverce, sklon se musí spočítat. Kulaté koruny na mřížce vypadají jako dlažba, okraj musí být roztřepený. Stromy se kreslí před zemí pod sebou, její drahé pixely se pod nimi zahodí.
+- Cena: herní pohled na High 5,90 → 6,36 ms, pohled shora levnější; Medium +1,2, Low +0,5.
+- Zbývá: verdikt. Notebook ani telefon neměřené, žádný vydaný level na pláži není.
+
 ## 2026-12-03 — #1267 vlny narážejí do ostrova — desktop RDT-PC, Claude Code (bs3d-08)
 
 - Hotovo: voda vystřikuje nad okraj tam, kde kreslená vlna opravdu narazí do zdi (`BreakerStrikes`, `SeaBreakers`, `Breakers.fx`), kolem ostrova leží pěna a hřebeny šplhají po kameni. Testy `SeaBreakerTests`, dvacet vložených chyb je shodilo.

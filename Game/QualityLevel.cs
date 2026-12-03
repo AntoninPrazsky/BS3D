@@ -356,11 +356,12 @@ namespace BS3D
         public readonly bool HorizonShimmer;
 
         /// <summary>
-        /// Whether the distance rules reach farther than High's (<c>SceneRenderer.FarDetail</c>, #1208). Three follow it: the aurora
+        /// Whether the distance rules reach farther than High's (<c>SceneRenderer.FarDetail</c>, #1208). Four follow it: the aurora
         /// stand's spires are spruces out to <c>StandSpruces.FAR_DETAIL_SWAP_RADIUS</c> (300) where High swaps them within 200,
         /// the savanna's treeline masses are shrubs out to <c>SavannaScatter.TREELINE_FAR_DETAIL_SWAP_RADIUS</c> (600) where
-        /// High stops at <c>TREELINE_SWAP_RADIUS</c> (240, #1195), and the forest's far stand keeps its near detail out to its
-        /// edge where High draws it coarser past 420 (<c>ForestFarStand</c>, #1223).
+        /// High stops at <c>TREELINE_SWAP_RADIUS</c> (240, #1195), the forest's far stand keeps its near detail out to its
+        /// edge where High draws it coarser past 420 (<c>ForestFarStand</c>, #1223), and the trees on the lagoon's far shore are
+        /// in their near detail, which High draws in their far one (<c>TropicalFarStand</c>, #1218).
         /// <b>Ultra only</b>: the owner, of the post that compared the tiers, "High has fewer detailed trees than Ultra, and Max
         /// has every tree in detail", where Ultra had drawn High's trees to the tree. What it costs is in "The stand's spruces"
         /// in docs/scenes/aurora.md and "The scrub and the treeline near the lens (#1195)" in docs/scenes/savanna-trees.md.
@@ -460,7 +461,7 @@ namespace BS3D
             //Ultra (#484) — High, the sun shadow map at twice the scene's authored size (8192), and the farther reach of
             //the distance rules that trade a far thing's detail for frame time (#1208, FarDetail: the aurora stand's spruces
             //out to 300 where High stops at 200, the savanna's treeline masses as shrubs out to 600 where High stops at 240, the
-            //forest's far stand in its near detail to its edge).
+            //forest's far stand and the lagoon's far trees in their near detail).
             //The one rung ABOVE the authored look, so it is the player's alone: the probe
             //starts at High and only steps down. Every other entry is already at the authored maximum
             //on High (full scene detail, full stone cap, full city, the ceiling's refraction), and the one dial
