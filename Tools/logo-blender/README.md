@@ -66,7 +66,7 @@ along +Y, so depth is Y.
 | The strokes' weight, how soft the joints are, the dark keyline | The letter's **Balloon Tube** modifier: Radius, Flatness, Joint Smoothing, Keyline Width. Select several letters and hold Alt while dragging a value to change them together. (Inflation is the animation's: 1 at rest.) |
 | The colours | Material **BS3D Balloon**: one colour ramp a line (`BUBBLE colours`, `SHOOTER colours`, `3D colours`). A letter's place on its ramp is its custom property `bs3d_u`, its line `bs3d_row`. |
 | The finish | Materials **BS3D Balloon** and **BS3D Disc** share it: the Principled BSDF's coat and subsurface, and the two `... (the grain's two ends)` nodes, which spread the body's and the coat's roughness over the `Finish grain` noise. |
-| The streaks on the tubes | Collection `Studio`: `Key arc`, `Sheen arc` and `Fill arc` are glowing bands the tubes mirror. Their brightness is the `Radiance` node of each one's material. |
+| The streaks on the tubes | Collection `Studio`: `Key arc`, `Sheen arc` and `Fill arc` are glowing bands the tubes mirror. Their brightness is the `Radiance` node of each one's material. They hang on the empty `Band rig`, which the animation turns. |
 | What the tubes mirror besides the bands | The world's nodes: a room only mirror-like rays see, with a glow below, a paler one above and a dim lilac between. `Mirror strength` is how much of it there is. |
 | How bright the colours are | `Soft`, the one lamp of the still, and the world's strength. |
 | The contour | Scene properties, Custom Properties: `contour_offset`, `contour_width`, `contour_closing` (cap heights). Its colour and strength are nodes in the compositor. |
@@ -225,13 +225,21 @@ What is keyed, and where to change it:
   plane that light the logo alone and draw its outline from the reveal on. **The glint** (`GLINT`)
   is a narrow upright lamp that crosses in front of the badge during the medal; it is seen in
   mirrorings only.
-- **The bands** the tubes mirror turn round the still's lens axis, so the streaks slide along the
-  tubes, and their radiance is keyed. **The key band's radiance follows the camera** (`KEY_LOW`):
-  a sixth of the still's under the low camera, full when the camera is square on. The band is
-  placed for the still's lens, where a tube mirrors it along one flank. A camera that looks up at
-  the letters sees it in the whole upper half of every tube and in most of the disc's face, which
-  bleached the red S and the orange H to pale pink with dark flecks and burnt the disc's upper edge
-  out in the opening (the owner, 2026-12-03, of both).
+- **The bands** the tubes mirror hang on an empty, `Band rig`, and **the rig turns against the
+  camera**: its axis follows the camera's own axis mirrored in the letters' plane, so on every frame
+  the bands stand, in the letters' faces, where the still's lens sees them, and the key stays a
+  streak along one flank. A letter's face is a mirror: when the lens goes down and looks up, what
+  the face shows it goes up. Left standing, the key was mirrored in the middle of every face under
+  the low camera, which bleached the red S and the orange H to pale pink with dark flecks and burnt
+  the disc's upper edge out in the opening (the owner, 2026-12-03, of both): on a frame of the
+  settle 12.4 % of the left letters' pixels were pale with the key at a fifth of its radiance, and
+  3.2 % with no key at all. Each band also turns round the axis to the lens, so the streaks slide
+  along the tubes, and its radiance is keyed. **The key is low until the lens is long**: 0.15 of
+  the still's where the medal ends, 0.3 where the reveal ends, full late in the settle. The rig is
+  right for the letter the lens is aimed at, and under the low camera's wide lens the S and the R
+  are seen from 33 to 38 degrees to the side of that (6 where the camera lands), so their faces
+  still mirror part of the band: on frame 57, of the lit pixels, 10.5 % pale and 2.6 % white at
+  half the radiance, 7.7 % and 1.2 % at 0.3 of it.
 - **The lamps move until the last letter is at rest** (the owner, 2026-12-02: lit and moving for the
   whole of it, until the end that copies the bitmap). From the reveal's end the spots cross the logo
   to and fro, each along its own height, and the bands sway about where they stand in the still,
@@ -307,7 +315,8 @@ size, and a wave a tenth of a second to a second: it is the letters built again,
 - **A band placed for the still's lens is a floodlight from anywhere else.** Before blaming a lamp
   for letters that go pale under the moving camera, render the frame once with each band and lamp
   left out: the pale S and H looked like the work of the new rims and of the room, and were the key
-  band's alone.
+  band's alone. **And a band that is to stay where the lens sees it turns against the camera, not
+  with it**: turned with the camera, the frame that was 12.4 % pale went to 39.4 %.
 - **A lamp close to the logo lights by the square of its distance**: its near letters several times
   as hard as the rest, and a narrow one that is also seen by the body under the coat lays a wide
   pale band round its streak. The glint is weak, narrow and seen in mirrorings only for that.

@@ -25,7 +25,7 @@ import sys
 import bmesh
 import bpy
 import numpy
-from mathutils import Vector
+from mathutils import Quaternion, Vector
 
 # === THE FIGURES ===
 
@@ -166,9 +166,9 @@ WORLD_STRENGTH = 0.30
 # it the underside of every tube mirrors nothing, and the low camera looks at the undersides (the owner,
 # 2026-12-03: there the red S and the orange H carried dark stripes). IT IS A GENTLE LIFT, AND NOT WHAT CURED
 # THE FOIL: measured on two frames of the reveal it raises the letters by 3 of 255 and the darkest tenth of
-# them from 41 to 44. What bleached those letters was the key band (see KEY_LOW). How much of the room there
-# is while the camera moves and in the still, as shares: the still keeps some, so the move does not end on a
-# different material.
+# them from 41 to 44. What bleached those letters was the key band (see the bands' rig below). How much of the
+# room there is while the camera moves and in the still, as shares: the still keeps some, so the move does not
+# end on a different material.
 MIRROR_FLOOR = ((1.00, 0.80, 1.00), 0.55)
 MIRROR_SKY = ((0.85, 0.88, 1.00), 0.35)
 MIRROR_BETWEEN = ((0.50, 0.36, 0.78), 0.12)
@@ -244,13 +244,15 @@ SPOT_OUT = 1e-6
 # What the move starts on, as shares of the still's: the soft lamp, the room's light and the wall's own. Dark
 # enough that the spots are what is seen, and that their pools show on the wall.
 MOVE_SOFT, MOVE_WORLD, MOVE_WALL = 0.0, 0.15, 0.30
-# THE KEY BAND UNDER THE LOW CAMERA, as a share of its radiance in the still. The band is placed for the still's
-# lens, where a tube mirrors it along one flank, as a streak. A camera that looks up at the letters sees it
-# mirrored in the whole upper half of every tube and in most of the disc's face: at its full radiance that
-# bleached the red S and the orange H to a pale pink with dark flecks, which read as foil, and burnt the disc's
-# upper edge out in the opening (the owner, 2026-12-03, of both). It comes up to full with the settle's share of
-# the way, as the camera comes square on.
-KEY_LOW = 0.15
+# THE BANDS TURN AGAINST THE ANIMATION'S CAMERA: they hang on a rig (see build_studio) whose axis follows that
+# camera's axis MIRRORED in the letters' plane, because a letter's face is a mirror: when the lens goes down
+# and looks up, what the face shows it goes up. A band is placed for one lens: seen through it, a tube mirrors
+# the key along one flank, as a streak. Left standing while the camera went low, the key was mirrored in the
+# middle of every tube's face and of the disc's. At its full radiance that bleached the red S and the orange H
+# to a pale pink with dark flecks, which read as foil, and burnt the disc's upper edge out in the opening (the
+# owner, 2026-12-03, of both); turned down to a fifth it still left the S pale (on a frame of the settle 12.4 %
+# of the letters' pixels were pale with it and 3.2 % without). TURNED WITH THE CAMERA INSTEAD OF AGAINST IT,
+# the same frame was 39.4 % pale.
 # How far up from those towards the still's the three are when the camera comes to stand. Not all the way: the
 # lamps move until the last letter is at rest (the owner, 2026-12-02: lit and moving for the whole of it, until
 # the end that copies the bitmap), and what the spots do can only be seen while the soft lamp is short of full.
@@ -1441,6 +1443,7 @@ class Studio:
         self.still_camera = None
         self.move_camera = None
         self.move_aim = None
+        self.band_rig = None    # what the bands hang on (see the figures)
         self.soft = None
         self.room = None        # the socket the world's strength is on
         self.wall_glow = None   # the socket the strength of the wall's own light is on
@@ -1612,6 +1615,17 @@ def build_studio(scene, logo, frame_width):
     studio.move_camera.location = centre + Vector((0.0, -frame_width * SETTLE_LENS / data.sensor_width, 0.0))
     follow(studio.move_camera, studio.move_aim)
     collection.objects.link(studio.move_camera)
+
+    # The bands' rig (see the figures): an empty at the logo's middle, which the animation turns. Left alone it
+    # leaves the bands where they were built, which is where the still wants them.
+    studio.band_rig = bpy.data.objects.new("Band rig", None)
+    studio.band_rig.empty_display_size = 0.5
+    studio.band_rig.location = centre
+    studio.band_rig.rotation_mode = "QUATERNION"
+    collection.objects.link(studio.band_rig)
+    for band, _, _ in studio.arcs.values():
+        band.parent = studio.band_rig
+        band.location = (0.0, 0.0, 0.0)
     return studio
 
 
@@ -1937,19 +1951,24 @@ def animate(scene, logo, studio, contour, still_glow, move_glow, first_wave):
     # and it does not stop: it runs on at its own pace, and the reveal is that view going out of the settle's
     # pose, so there is no frame between the three parts on which the camera stands. The settle's pose is
     # settle_pose at that frame's share of the way, which is nothing until the settle starts.
+    # The bands' rig goes with it (see the figures): its axis to the still's lens is laid along the camera's own
+    # axis mirrored in the letters' plane, and its top stays up.
     close = (badge + Vector((0.0, 0.0, -0.04)), badge + Vector((0.0, 0.0, 0.10)))
-    way = {}
+    rig = studio.band_rig
+    key(rig, "rotation_quaternion", still, Quaternion())
     for frame in range(medal, settle_end + 1):
         drift = (frame - medal) / (medal_end - medal)
         looked = smoother((frame - medal_end) / (reveal_end - medal_end))
         time = min(1.0, max(0.0, (frame - settle_start) / (settle_end - settle_start)))
-        way[frame] = smoother(1.0 - (1.0 - time) ** SETTLE_LANDING)
-        place, aim_z, length = settle_pose(way[frame])
+        place, aim_z, length = settle_pose(smoother(1.0 - (1.0 - time) ** SETTLE_LANDING))
         close_aim = close[0] + (close[1] - close[0]) * drift
         close_lens = MEDAL_LENS[0] * (MEDAL_LENS[1] / MEDAL_LENS[0]) ** drift
+        aim = close_aim.lerp(Vector((centre.x, 0.0, aim_z)), looked)
+        back = place - aim
         key(camera, "location", frame, place)
-        key(aim_at, "location", frame, close_aim.lerp(Vector((centre.x, 0.0, aim_z)), looked))
+        key(aim_at, "location", frame, aim)
         key(lens, "lens", frame, close_lens ** (1.0 - looked) * length ** looked)
+        key(rig, "rotation_quaternion", frame, Vector((-back.x, back.y, -back.z)).to_track_quat("-Y", "Z"))
 
     # THE WAVES. A letter's strokes swell and the letter grows, comes forward and nods, each by its share of the
     # wave's full swell on that frame; its neighbours lean away from it; and the letters of its line stand where
@@ -2058,11 +2077,17 @@ def animate(scene, logo, studio, contour, still_glow, move_glow, first_wave):
     # The bands: (frame, share of the still's radiance, degrees turned round the axis to the still's lens). They
     # come up through the medal, softly; from the reveal's end to the rest each sways to and fro about where it
     # is in the still, a little less each time and none in step with another, so the streaks it lays along the
-    # tubes never stand. The key's radiance is not among these: it follows the camera (see KEY_LOW).
+    # tubes never stand. (That axis goes with the camera: see the bands' rig.) THE KEY IS LOW UNTIL THE LENS IS
+    # LONG: the rig is right for the letter the lens is aimed at, and under the low camera's wide lens the S and
+    # the R are seen from 33 to 38 degrees to the side of that (6 where the camera lands), so their faces still
+    # mirror part of the band. On frame 57 at 1280 px, of the lit pixels: at half the still's radiance 10.5 %
+    # pale and 2.6 % white, at 0.3 of it 7.7 % and 1.2 % (9.7 % and 0.5 % before the rig, as the foil look). And
+    # 0.15 where the medal ends keeps the opening what it was: at 0.35 the disc's edge was a wide pale band
+    # (10.0 % of the lit pixels pale on frame 27 against 7.0 %).
     turns = {
-        "Key": ((still, None, 0.0), (medal, None, -80.0), (medal_end, None, -40.0),
-                (reveal_end, None, 20.0), (on_the_way(0.30), None, -14.0), (on_the_way(0.62), None, 10.0),
-                (finale, None, 0.0)),
+        "Key": ((still, 1.0, 0.0), (medal, 0.0, -80.0), (medal_end, 0.15, -40.0),
+                (reveal_end, 0.3, 20.0), (on_the_way(0.30), 0.8, -14.0), (on_the_way(0.62), 1.0, 10.0),
+                (finale, 1.0, 0.0)),
         "Sheen": ((still, 1.0, 0.0), (medal, 0.0, -40.0), (medal_end, 0.4, -25.0), (reveal_end, 0.8, 10.0),
                   (on_the_way(0.40), 1.0, -12.0), (on_the_way(0.75), 1.0, 7.0), (finale, 1.0, 0.0)),
         "Fill": ((still, 1.0, 0.0), (medal, 0.0, 60.0), (medal_end, 0.5, 40.0), (reveal_end, 1.0, 15.0),
@@ -2072,14 +2097,8 @@ def animate(scene, logo, studio, contour, still_glow, move_glow, first_wave):
     for name, steps in turns.items():
         band, radiance, full = studio.arcs[name]
         for frame, share, degrees in steps:
-            if share is not None:
-                key(radiance, "default_value", frame, full * share)
+            key(radiance, "default_value", frame, full * share)
             key(band, "rotation_euler", frame, (0.0, math.radians(degrees), 0.0))
-    _, radiance, full = studio.arcs["Key"]
-    key(radiance, "default_value", still, full)
-    key(radiance, "default_value", medal, 0.0)
-    for frame in range(medal_end, settle_end + 1):
-        key(radiance, "default_value", frame, full * (KEY_LOW + (1.0 - KEY_LOW) * way[frame] ** 2))
 
     def lit(share, frame):
         # A lamp that is out keeps a breath of its power on every frame but the still (see SPOT_OUT).
