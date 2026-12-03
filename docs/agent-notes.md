@@ -20,6 +20,16 @@ Pravidla:
 
 ---
 
+## 2026-12-03 — #1286 průlet lesem ukazuje lampy a větrník — desktop RDT-PC, Claude Code (bs3d-08)
+
+Hotovo: průlet má čtyři záběry ve stejných deseti sekundách. Les shora, háj ve světle lamp, jeřáb podél lampy, až se vedle stínítka objeví větrník, a jeřáb z korun k větrníku. Dřív šel druhý záběr k nejhustšímu háji celého lesa a ten stál většinou ve tmě na kopcích; třetí končil téměř černým obrazem.
+
+⚠ Průlet znal jen 240 stromů, které kreslí každá kvalita. Na Vysoké a Ultra jich je o 560 víc, takže jim kamera nemusela uhnout. Platí pro každou scénu, kde vyšší kvalita něco přisazuje: cestu měř proti nejplnější výsadbě.
+
+⚠ Film z `levelfile=` začíná pod počasím louky a osm sekund se prolíná do nového. To je záměr (#411), ne chyba scény.
+
+Otevřené: verdikt majitele (`verdict-eye`).
+
 ## 2026-12-03 — #1284 světlušky v lese: menší a víc — desktop RDT-PC, Claude Code (bs3d-08)
 
 Hotovo: místo dvanácti půlmetrových světel je kolem ostrova 400 drobných žlutozelených teček, od země do čtyř metrů a hluboko mezi kmeny. Při hře je jich vidět kolem deseti. Barva, velikost i počet jsou podle předloh tří modelů; čísla jsou v `docs/scenes/forest.md`. Kde světluška je a jak svítí, říká `ForestFireflySwarm` bez grafického zařízení, takže to drží testy.
