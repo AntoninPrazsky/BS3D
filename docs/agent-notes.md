@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-03 — #400 průchod 19 (úzký): telefonní menu, herní změny, Outback — desktop RDT-PC, Claude Code (bs3d-08)
+
+- Hotovo, sloučeno. Tři čtoucí agenti nad sloučeními od průchodu 18: #1273 #1276 #1272 #1268 #1292 čisté, #1151 #1153 #1181 čisté.
+- Opraveno (#1152): na telefonu zůstal pod jménem právě vybraného levelu žebříček předchozího, dokud jeho požadavek nedoběhl. Viděno i opraveno na místním falešném serveru s osmivteřinovou odpovědí.
+- Vyvráceno: věta „No best under the new scoring“ se na kartu vejde (vyfoceno).
+- `DocDrift --citations` čte i tučné začátky odrážek, odkazy na sousední dokument a citace přes konec řádku: 429, všechny sedí. `WindingCheck` na mainu už nic nehlásí.
+- Otevřené: co s upečenými texturami (Outback, čipy) udělá ztráta GL kontextu na telefonu, nikdo neověřil. Zbytek sloučení od průchodu 18 nečten.
+
 ## 2026-12-03 — #1227 Outback: hory se neopakují — desktop RDT-PC, Claude Code (bs3d-08)
 
 - Hotovo, sloučeno: šest druhů hor místo dvou (hřbet, skupina kopulí, stolová hora, pruhovaný kopec, velrybí hřbet, sloup), rozdělené tak, aby vedle sebe nikdy nestály dvě stejné. Suť a spadané balvany pod stěnami. Podobnost hor v jednom záběru hlídá `OutbackFormationVarietyTests`.

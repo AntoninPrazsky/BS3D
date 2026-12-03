@@ -291,6 +291,10 @@ namespace BS3D.Screens
         //a pointer swept along a row asks for the tile it comes to rest on, not for every tile it crossed, and the
         //online client's one worker never queues behind requests nobody is still waiting for
         private int _boardsLevel = -1;
+
+        //The level the lines were last written for: on the panel's layout the selected one, which may have moved on while the pair
+        //for the one before it is still on its way
+        private int _boardsWrittenFor = -1;
         private int _boardsFrontier = -1;
         private bool _boardsStale = true;
         private int _boardsMonthTicket = -1, _boardsAllTimeTicket = -1;
@@ -916,8 +920,15 @@ namespace BS3D.Screens
                 changed = true;
             }
 
-            if (changed) WriteBoards();
+            if (changed || BoardsShown != _boardsWrittenFor) WriteBoards();
         }
+
+        /// <summary>
+        /// The level the boards' lines stand under. The plate names its own (<see cref="_boardsHeading"/>), so it keeps the last
+        /// answer until the next one is asked for; the panel's stand under the selected level's name (#1152) and are its or
+        /// empty, never the board of the level chosen before it.
+        /// </summary>
+        private int BoardsShown => _panelMode ? BoardsLevel() : _boardsLevel;
 
         private bool TreeIsStale() =>
             _builtWidth != Game.GraphicsDevice.PresentationParameters.BackBufferWidth || _builtOnline != Game.Online.Enabled;
@@ -969,11 +980,14 @@ namespace BS3D.Screens
         {
             //The plate, or the panel's places (#1152): neither for a locked level, nor before any level is chosen
             Widget boards = (Widget)_boardsPlate ?? _panelPlaces;
-            boards.Visible = _boardsLevel >= 0;
-            if (_boardsLevel < 0) return;
+            int shown = _boardsWrittenFor = BoardsShown;
+            boards.Visible = shown >= 0;
+            if (shown < 0) return;
 
-            BoardPageBody month = _boardsMonthReply?.Page, allTime = _boardsAllTimeReply?.Page;
-            bool waiting = _boardsMonthTicket >= 0 || _boardsAllTimeTicket >= 0;
+            //What has come back is another level's: this one's is asked for as soon as that pair is in (UpdateBoards)
+            bool notYetAsked = shown != _boardsLevel;
+            BoardPageBody month = notYetAsked ? null : _boardsMonthReply?.Page, allTime = notYetAsked ? null : _boardsAllTimeReply?.Page;
+            bool waiting = notYetAsked || _boardsMonthTicket >= 0 || _boardsAllTimeTicket >= 0;
 
             //Nothing asked is a level without a board key (its file would not read) or a client that has gone offline
             //since the page was built; a reply without a page is the service not answering

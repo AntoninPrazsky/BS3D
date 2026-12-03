@@ -296,7 +296,11 @@ namespace Prazsky.Core.Render
                     points2[k] = (1f - t) * (1f - t) * from + 2f * t * (1f - t) * mid + t * t * spray;
                     radii2[k] = MathHelper.Lerp(fromRadius * BRANCH_FROM, stemRadius * 0.3f, t);
                 }
-                TubeGeometry.AddSweep(g.WoodVertices, g.WoodIndices, 5, points2, radii2, capStart: true, capEnd: true);
+
+                //A clump whose twigs start at the stem itself needs no branch: one shorter than it is thick folds through its own
+                //bend, and is inside the stem anyway
+                if (span > radii2[0])
+                    TubeGeometry.AddSweep(g.WoodVertices, g.WoodIndices, 5, points2, radii2, capStart: true, capEnd: true);
                 sprayBacks[c] = Vector3.Normalize(points2[BRANCH_PIECES - 1] - points2[BRANCH_PIECES]);
                 for (int k = 0; k < BRANCH_PIECES; k++) g.Skeleton.Add((points2[k], points2[k + 1]));
                 g.Branches.Add((from, fromRadius));

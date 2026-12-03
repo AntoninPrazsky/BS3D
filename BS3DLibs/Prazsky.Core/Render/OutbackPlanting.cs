@@ -54,9 +54,9 @@ namespace Prazsky.Core.Render
         private const int GIBBER_NEAR = 3200, GIBBER_FAR = 1400;
         private const float GIBBER_NEAR_TO = 90f, GIBBER_FARTHEST = 180f;
 
-        //The fallen blocks (#1227) of a formation, on a skirt of scree and round a foot without one, and how far out they are laid
+        //The fallen blocks (#1227) of a formation, on a skirt of scree and round a foot without one. Every formation the
+        //planting is told of has them (OutbackBackdrop.PLANTING_REACH)
         private const int BLOCKS_ON_SKIRT = 260, BLOCKS_AT_FOOT = 90;
-        private const float BLOCKS_FARTHEST = 480f;
         private static readonly Vector3 GIBBER = new(0.15f, 0.058f, 0.034f), GIBBER_DUSTED = new(0.32f, 0.12f, 0.055f);
 
         //The colours, linear: the hummocks' grey-green and their straw-dry tips, the saltbush's silver, the bleached
@@ -274,7 +274,7 @@ namespace Prazsky.Core.Render
             var blocksAt = Lists(gibber.Length);
             foreach (TerrainMirror.Footprint f in footprints)
             {
-                if (f.Outcrop || f.Centre.Length() > BLOCKS_FARTHEST) continue;
+                if (f.Outcrop) continue;
 
                 bool skirted = f.Kind is TerrainMirror.RockKind.Mesa or TerrainMirror.RockKind.Pillar;
                 Vector2 side = new(-f.Axis.Y, f.Axis.X);

@@ -13,7 +13,7 @@ namespace BS3D.Effects
     /// hazed skyline 300 units off.
     /// <para>
     /// <b>The monolith is found, not placed</b>: <see cref="TerrainMirror.OutbackMonoliths"/> rolls the same
-    /// cells <c>Outback.fx</c>'s <c>RockLayer</c> does and hands back each formation's centre, the reach of its
+    /// cells <c>Outback.fx</c>'s <c>RollRock</c> does and hands back each formation's centre, the reach of its
     /// talus apron and a bound on its crown, and every height a lens flies at is read off
     /// <see cref="TerrainMirror.Outback"/>, the mirror of the whole field, boulders included. The plain is not
     /// seeded by <c>sceneseed=</c>, so every roll chooses among the same rocks. Built once when the intro begins;
