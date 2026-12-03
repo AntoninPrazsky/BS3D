@@ -2,7 +2,6 @@ using Microsoft.Xna.Framework;
 using Prazsky.Core.Render;
 using System;
 using System.Globalization;
-using System.IO;
 using System.Text.RegularExpressions;
 using Xunit;
 
@@ -20,21 +19,10 @@ namespace BS3D.Tests
     /// </summary>
     public class DreamSolidsSourceTests
     {
-        private static readonly string Source = FindFile(Path.Combine("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "Dream.fx"));
-
-        private static string FindFile(string relative)
-        {
-            for (DirectoryInfo directory = new(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
-            {
-                string candidate = Path.Combine(directory.FullName, relative);
-                if (File.Exists(candidate)) return candidate;
-            }
-
-            throw new FileNotFoundException($"No {relative} was found above the test assembly.");
-        }
+        private static readonly string Source = Repository.Find("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "Dream.fx");
 
         //The text of the effect without its comments, so a word in a note is not taken for code
-        private static string Code() => Regex.Replace(File.ReadAllText(Source), @"//[^\n]*", string.Empty);
+        private static string Code() => Repository.Code(Source);
 
         private static float Define(string name)
         {

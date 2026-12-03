@@ -1,7 +1,6 @@
 using Prazsky.Core.Render;
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
@@ -102,7 +101,7 @@ namespace BS3D.Tests
         [Fact]
         public void EveryDialIsOneTheTestbedAlternatesAndApplies()
         {
-            string source = File.ReadAllText(Path.Combine(RepoRoot(), "Testbed", "Testbed.cs"));
+            string source = Repository.Text("Testbed", "Testbed.cs");
             Match list = Regex.Match(source, @"ALTERNATION_DIALS\s*=\s*\{([^}]*)\}");
             Assert.True(list.Success, "ALTERNATION_DIALS not found in Testbed.cs");
             string[] alternated = Regex.Matches(list.Groups[1].Value, "\"([a-z]+)\"").Select(m => m.Groups[1].Value).ToArray();
@@ -115,13 +114,6 @@ namespace BS3D.Tests
                 Assert.Contains($"case \"{spelling}\":", source);
                 Assert.Contains($"_sceneRenderer.{dial.Name} = ", source);
             }
-        }
-
-        private static string RepoRoot()
-        {
-            string dir = AppContext.BaseDirectory;
-            while (dir != null && !File.Exists(Path.Combine(dir, "Testbed.sln"))) dir = Path.GetDirectoryName(dir);
-            return dir ?? throw new DirectoryNotFoundException("no Testbed.sln above " + AppContext.BaseDirectory);
         }
     }
 }

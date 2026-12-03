@@ -2,7 +2,6 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Prazsky.Core.Render;
 using System;
-using System.IO;
 using System.Text.RegularExpressions;
 using Xunit;
 
@@ -97,22 +96,11 @@ namespace BS3D.Tests
         [Fact]
         public void TheShaderReadsTheTileWithTheClassesFigure()
         {
-            string source = File.ReadAllText(FindUnderRepository(Path.Combine("GamePi", "Shaders", "PotatoSky.fx")));
+            string source = Repository.Text("GamePi", "Shaders", "PotatoSky.fx");
 
             Match tile = Regex.Match(source, @"#define\s+CLOUD_TILE_FEATURES\s+([0-9.]+)");
             Assert.True(tile.Success, "PotatoSky.fx defines no CLOUD_TILE_FEATURES");
             Assert.Equal(PotatoCloudDeck.TILE_FEATURES, float.Parse(tile.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture));
-        }
-
-        private static string FindUnderRepository(string relative)
-        {
-            for (DirectoryInfo directory = new(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
-            {
-                string candidate = Path.Combine(directory.FullName, relative);
-                if (File.Exists(candidate)) return candidate;
-            }
-
-            throw new FileNotFoundException($"No {relative} was found above the test assembly.");
         }
     }
 }

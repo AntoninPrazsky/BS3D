@@ -189,17 +189,10 @@ namespace BS3D.Tests
         //SceneLamp.fxh's constants, read off its source: the test's copy of the cut below is the shader's
         private static float ShaderConstant(string name)
         {
-            string source = File.ReadAllText(Path.Combine(RepoRoot(), "BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "SceneLamp.fxh"));
+            string source = Repository.Text("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "SceneLamp.fxh");
             Match match = Regex.Match(source, @"static const float " + name + @" = ([0-9.]+);");
             Assert.True(match.Success, $"SceneLamp.fxh states no {name}");
             return float.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture);
-        }
-
-        private static string RepoRoot()
-        {
-            var dir = new DirectoryInfo(AppContext.BaseDirectory);
-            while (dir != null && !File.Exists(Path.Combine(dir.FullName, "Game.sln"))) dir = dir.Parent;
-            return dir?.FullName ?? throw new DirectoryNotFoundException("Game.sln not found above the test's output");
         }
 
         //SceneLamp.fxh's SceneLightFalloff for a shaded lamp, line for line: the falloff to the range, times the soft cut at
@@ -321,7 +314,7 @@ namespace BS3D.Tests
             Assert.Matches(@"_renderers\[lod\] = new InstancedModelRenderer\([^;]*SceneLampHighlight = 0f\s*\};", balls);
         }
 
-        private static string Source(params string[] path) => File.ReadAllText(Path.Combine(new[] { RepoRoot() }.Concat(path).ToArray()));
+        private static string Source(params string[] path) => File.ReadAllText(Path.Combine(new[] { Repository.Root }.Concat(path).ToArray()));
 
         [Fact]
         public void TheOldLampStuttersAndTheOthersOnlyBreathe()

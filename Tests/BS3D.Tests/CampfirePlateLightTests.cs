@@ -2,7 +2,6 @@ using Microsoft.Xna.Framework;
 using Prazsky.Core.Render;
 using System;
 using System.IO;
-using System.Text.RegularExpressions;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -199,17 +198,6 @@ namespace BS3D.Tests
             Assert.Matches(@"_savannaLightPos\[fire\]\s*=\s*CampfirePosition\(fire\)", Code(Path.Combine("Scenes", "SavannaBackdrop.cs")));
         }
 
-        private static string Code(string fileInRender)
-        {
-            string relative = Path.Combine("BS3DLibs", "Prazsky.Core", "Render", fileInRender);
-
-            for (DirectoryInfo directory = new(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
-            {
-                string candidate = Path.Combine(directory.FullName, relative);
-                if (File.Exists(candidate)) return Regex.Replace(File.ReadAllText(candidate), @"//[^\n]*", string.Empty);
-            }
-
-            throw new FileNotFoundException($"No {relative} was found above the test assembly.");
-        }
+        private static string Code(string fileInRender) => Repository.Code("BS3DLibs", "Prazsky.Core", "Render", fileInRender);
     }
 }

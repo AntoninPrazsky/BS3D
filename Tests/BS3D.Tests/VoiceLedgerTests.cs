@@ -96,7 +96,7 @@ namespace BS3D.Tests
         [Fact]
         public void The_scenes_bed_is_played_in_musics_class()
         {
-            string source = File.ReadAllText(Path.Combine(FindUnderRepository("Game"), "Audio", "ProceduralAmbience.cs"));
+            string source = File.ReadAllText(Path.Combine(Repository.Find("Game"), "Audio", "ProceduralAmbience.cs"));
             MatchCollection calls = BedPlayedIn.Matches(source);
 
             Assert.Single(calls);
@@ -205,7 +205,7 @@ namespace BS3D.Tests
         [Fact]
         public void Every_sound_of_the_game_plays_through_the_budget()
         {
-            string game = FindUnderRepository("Game");
+            string game = Repository.Find("Game");
             string[] sources = Directory.GetFiles(game, "*.cs", SearchOption.AllDirectories)
                 .Where(path => !path.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar)
                     && !path.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar)
@@ -235,17 +235,6 @@ namespace BS3D.Tests
             Assert.DoesNotMatch(PlayedAround, "            //_fanfare.Play() was the old way");
             Assert.Matches(NotASound, "                ring.Play(voice);");
             Assert.DoesNotMatch(NotASound, "                _fanfare.Play();");
-        }
-
-        private static string FindUnderRepository(string relative)
-        {
-            for (DirectoryInfo directory = new(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
-            {
-                string candidate = Path.Combine(directory.FullName, relative);
-                if (Directory.Exists(candidate)) return candidate;
-            }
-
-            throw new DirectoryNotFoundException($"No {relative} was found above the test assembly.");
         }
     }
 }

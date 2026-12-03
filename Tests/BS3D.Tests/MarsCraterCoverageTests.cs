@@ -225,18 +225,6 @@ namespace BS3D.Tests
 
         //Mars.fx with its comments taken out, so a figure quoted in a comment is never read as code
         private static string Code() =>
-            Regex.Replace(File.ReadAllText(FindFile(Path.Combine("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "Mars.fx"))),
-                @"//[^\n]*", string.Empty);
-
-        private static string FindFile(string relative)
-        {
-            for (DirectoryInfo directory = new(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
-            {
-                string candidate = Path.Combine(directory.FullName, relative);
-                if (File.Exists(candidate)) return candidate;
-            }
-
-            throw new FileNotFoundException($"No {relative} was found above the test assembly.");
-        }
+            Repository.Shader("Mars.fx");
     }
 }

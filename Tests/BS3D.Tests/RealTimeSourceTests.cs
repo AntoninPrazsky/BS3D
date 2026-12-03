@@ -103,7 +103,7 @@ namespace BS3D.Tests
 
         private static string[] GameSources()
         {
-            string game = FindUnderRepository("Game");
+            string game = Repository.Find("Game");
             string[] sources = Directory.GetFiles(game, "*.cs", SearchOption.AllDirectories)
                 .Where(path => !path.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar)
                     && !path.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar))
@@ -131,17 +131,6 @@ namespace BS3D.Tests
         {
             int comment = line.IndexOf("//", StringComparison.Ordinal);
             return comment < 0 ? line : line[..comment];
-        }
-
-        private static string FindUnderRepository(string relative)
-        {
-            for (DirectoryInfo directory = new(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
-            {
-                string candidate = Path.Combine(directory.FullName, relative.Replace('/', Path.DirectorySeparatorChar));
-                if (File.Exists(candidate) || Directory.Exists(candidate)) return candidate;
-            }
-
-            throw new FileNotFoundException($"No {relative} was found above the test assembly.");
         }
     }
 }

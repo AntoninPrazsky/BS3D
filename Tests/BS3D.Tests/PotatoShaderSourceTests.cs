@@ -16,18 +16,7 @@ namespace BS3D.Tests
     /// </summary>
     public class PotatoShaderSourceTests
     {
-        private static readonly string Sources = FindUnderRepository(Path.Combine("GamePi", "Shaders"));
-
-        private static string FindUnderRepository(string relative)
-        {
-            for (DirectoryInfo directory = new(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
-            {
-                string candidate = Path.Combine(directory.FullName, relative);
-                if (Directory.Exists(candidate) || File.Exists(candidate)) return candidate;
-            }
-
-            throw new DirectoryNotFoundException($"No {relative} was found above the test assembly.");
-        }
+        private static readonly string Sources = Repository.Find("GamePi", "Shaders");
 
         public static IEnumerable<object[]> Effects() =>
             Directory.GetFiles(Sources, "*.fx").OrderBy(path => path, StringComparer.Ordinal).Select(path => new object[] { Path.GetFileName(path) });
@@ -106,7 +95,7 @@ namespace BS3D.Tests
             string openGl = File.ReadAllText(Path.Combine(Sources, "Shaders.mgcb"));
 
             //...and the Windows build's, where each lands under Content/Potato/Shaders, apart from the desktop's
-            string directX = File.ReadAllText(FindUnderRepository(Path.Combine("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders.mgcb")));
+            string directX = Repository.Text("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders.mgcb");
 
             Assert.All(effects, effect =>
             {

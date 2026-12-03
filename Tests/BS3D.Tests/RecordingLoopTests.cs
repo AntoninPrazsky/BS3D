@@ -2,7 +2,6 @@ using BS3D.Audio;
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Text.RegularExpressions;
 using Xunit;
 
 namespace BS3D.Tests
@@ -367,7 +366,7 @@ namespace BS3D.Tests
         [Fact]
         public void The_player_loops_and_no_longer_moves_on_when_a_recording_ends()
         {
-            string code = WithoutComments(File.ReadAllText(PlayerPath()));
+            string code = Repository.Code(PlayerPath());
 
             //Built on the loop's arithmetic, both in the feed and in the clock
             Assert.Contains("RecordingLoop.ChunkFrames(", code);
@@ -392,7 +391,7 @@ namespace BS3D.Tests
         [Fact]
         public void The_players_clock_is_pinned_to_the_chunk_the_voice_is_playing()
         {
-            string code = WithoutComments(File.ReadAllText(PlayerPath()));
+            string code = Repository.Code(PlayerPath());
 
             //The feed keeps the book of chunk starts and pins the clock to its head when a chunk has gone
             string feed = Between(code, "private void Feed()", "private void ReleaseVoice()");
@@ -412,7 +411,7 @@ namespace BS3D.Tests
         [Fact]
         public void The_about_players_clock_is_pinned_the_same_way()
         {
-            string code = WithoutComments(File.ReadAllText(SourcePath("ProceduralJukebox.cs")));
+            string code = Repository.Code(SourcePath("ProceduralJukebox.cs"));
 
             string feed = Between(code, "private void Feed()", "private void Release()");
             Assert.Contains("_chunks.Retire(pending)", feed);
@@ -437,21 +436,8 @@ namespace BS3D.Tests
             return source.Substring(start, end - start);
         }
 
-        private static string WithoutComments(string source) => Regex.Replace(source, @"//[^\r\n]*", string.Empty);
-
         private static string PlayerPath() => SourcePath("RecordingPlayer.cs");
 
-        private static string SourcePath(string fileInGameAudio)
-        {
-            string relative = Path.Combine("Game", "Audio", fileInGameAudio);
-
-            for (DirectoryInfo directory = new(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
-            {
-                string candidate = Path.Combine(directory.FullName, relative);
-                if (File.Exists(candidate)) return candidate;
-            }
-
-            throw new FileNotFoundException($"No {relative} was found above the test assembly.");
-        }
+        private static string SourcePath(string fileInGameAudio) => Repository.Find("Game", "Audio", fileInGameAudio);
     }
 }

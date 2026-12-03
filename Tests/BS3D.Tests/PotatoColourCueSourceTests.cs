@@ -1,5 +1,4 @@
 using System;
-using System.IO;
 using Xunit;
 
 namespace BS3D.Tests
@@ -12,24 +11,13 @@ namespace BS3D.Tests
     /// </summary>
     public class PotatoColourCueSourceTests
     {
-        private static string FindUnderRepository(string relative)
-        {
-            for (DirectoryInfo directory = new(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
-            {
-                string candidate = Path.Combine(directory.FullName, relative);
-                if (File.Exists(candidate)) return candidate;
-            }
-
-            throw new FileNotFoundException($"No {relative} was found above the test assembly.");
-        }
-
         private static string Normalised(string text) => text.Replace("\r\n", "\n").Trim();
 
         [Fact]
         public void ThePotatoCopyOfTheFiguresIsTheDesktopsVerbatim()
         {
-            string desktop = File.ReadAllText(FindUnderRepository(Path.Combine("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "InstancedModel", "BallColourCue.fxh")));
-            string potato = File.ReadAllText(FindUnderRepository(Path.Combine("GamePi", "Shaders", "PotatoModel.fx")));
+            string desktop = Repository.Text("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "InstancedModel", "BallColourCue.fxh");
+            string potato = Repository.Text("GamePi", "Shaders", "PotatoModel.fx");
 
             const string from = "//The regular solids' vertices";
             const string to = "//The ink at this pixel";

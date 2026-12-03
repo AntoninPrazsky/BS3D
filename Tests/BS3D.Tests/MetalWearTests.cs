@@ -206,19 +206,8 @@ namespace BS3D.Tests
             Assert.All(wear.Corners, slot => Assert.Equal(Vector4.Zero, slot));
         }
 
-        private static string FindFile(string relative)
-        {
-            for (DirectoryInfo directory = new(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
-            {
-                string candidate = Path.Combine(directory.FullName, relative);
-                if (File.Exists(candidate)) return candidate;
-            }
-
-            throw new FileNotFoundException($"No {relative} was found above the test assembly.");
-        }
-
         //The text of a source file without its comments, so a word in a note is not taken for code
-        private static string CodeOf(string relative) => Regex.Replace(File.ReadAllText(FindFile(relative)), @"//[^\n]*", string.Empty);
+        private static string CodeOf(string relative) => Repository.Code(relative);
 
         //A C# method's body, from its head to the brace that closes it at the method's own indentation (eight spaces)
         private static string MethodBody(string code, string head)

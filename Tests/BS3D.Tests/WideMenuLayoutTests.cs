@@ -173,7 +173,7 @@ namespace BS3D.Tests
         {
             foreach (string page in WIDE_PAGES)
             {
-                string code = WithoutComments(File.ReadAllText(Path.Combine(GameScreens(), page)));
+                string code = Repository.Code(Path.Combine(GameScreens(), page));
                 Assert.True(StatesItsWidth(code), $"{page} builds a layout wider than a stacked page without stating its width.");
                 Assert.True(AsksForTheWidth(code), $"{page} builds its wide layout without asking UsesTheWidth.");
             }
@@ -182,7 +182,7 @@ namespace BS3D.Tests
         [Fact]
         public void The_source_rules_fire_on_a_page_that_breaks_them()
         {
-            string code = WithoutComments(File.ReadAllText(Path.Combine(GameScreens(), "ScenePage.cs")));
+            string code = Repository.Code(Path.Combine(GameScreens(), "ScenePage.cs"));
             Assert.True(StatesItsWidth(code) && AsksForTheWidth(code));
 
             //The page as review found it: no width stated, the grid built wherever the interface is drawn larger
@@ -211,17 +211,6 @@ namespace BS3D.Tests
             return double.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture);
         }
 
-        private static string WithoutComments(string code) => Regex.Replace(code, @"//[^\r\n]*", string.Empty);
-
-        private static string GameScreens()
-        {
-            for (DirectoryInfo directory = new(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
-            {
-                string candidate = Path.Combine(directory.FullName, "Game", "Screens");
-                if (Directory.Exists(candidate)) return candidate;
-            }
-
-            throw new DirectoryNotFoundException("No Game/Screens was found above the test assembly.");
-        }
+        private static string GameScreens() => Repository.Find("Game", "Screens");
     }
 }

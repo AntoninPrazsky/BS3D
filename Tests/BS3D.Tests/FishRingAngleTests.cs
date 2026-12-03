@@ -1,6 +1,5 @@
 using Prazsky.Core.Render;
 using System;
-using System.IO;
 using System.Text.RegularExpressions;
 using Xunit;
 
@@ -26,17 +25,6 @@ namespace BS3D.Tests
         private const double BREATH_AMPLITUDE = 0.8, BREATH_RATE = 0.31, BREATH_PHASE = 1.7;
 
         private const int FISH_COUNT = 110;
-
-        private static string FindUnderRepository(string relative)
-        {
-            for (DirectoryInfo directory = new(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
-            {
-                string candidate = Path.Combine(directory.FullName, relative);
-                if (File.Exists(candidate)) return candidate;
-            }
-
-            throw new FileNotFoundException($"No {relative} was found above the test assembly.");
-        }
 
         /// <summary>The shader's code with its comments taken out and every run of white space made one space.</summary>
         private static string Code(string shader) => Regex.Replace(Regex.Replace(shader, @"//[^\r\n]*", ""), @"\s+", " ");
@@ -120,7 +108,7 @@ namespace BS3D.Tests
         [Fact]
         public void TheShaderStillBuildsTheAngleFromTheBaseRadius()
         {
-            string shader = File.ReadAllText(FindUnderRepository(Path.Combine("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "Fish.fx")));
+            string shader = Repository.Text("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "Fish.fx");
             Assert.True(HasTheRingTheMirrorCopies(shader), "Fish.fx no longer has the ring lines FishRingAngleTests mirrors: change the mirror with them");
         }
 
@@ -128,7 +116,7 @@ namespace BS3D.Tests
         public void TheSourceCheckFiresOnTheOldAngleAndOnAChangedWobble()
         {
             //Seen to fire (BestPractices.md, section 10), on the shader text as it stood and on the likeliest drifts
-            string shader = File.ReadAllText(FindUnderRepository(Path.Combine("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "Fish.fx")));
+            string shader = Repository.Text("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "Fish.fx");
             const string now = "Time * SwimSpeed / max(baseRadius, 1.0)";
             Assert.Contains(now, Code(shader), StringComparison.Ordinal);
             Assert.False(HasTheRingTheMirrorCopies(shader.Replace(now, "Time * SwimSpeed / max(radius, 1.0)", StringComparison.Ordinal)));

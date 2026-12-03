@@ -481,7 +481,7 @@ namespace BS3D.Tests
         [InlineData("GamePi/Shaders/Blast.fx")]
         public void Both_shaders_carry_the_severings_figures(string relative)
         {
-            string shader = File.ReadAllText(FindUnderRepository(relative.Replace('/', Path.DirectorySeparatorChar)));
+            string shader = File.ReadAllText(Repository.Find(relative.Replace('/', Path.DirectorySeparatorChar)));
 
             float Figure(string name)
             {
@@ -497,17 +497,6 @@ namespace BS3D.Tests
             Assert.Contains("(0.55 + 0.9 * input.Random.x)", shader);
             Assert.Equal(CutBeats.SPARK_LIFE_LEAST, 0.55f, 4);
             Assert.Equal(CutBeats.SPARK_LIFE_MOST, 0.55f + 0.9f, 4);
-        }
-
-        private static string FindUnderRepository(string relative)
-        {
-            for (DirectoryInfo directory = new(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
-            {
-                string candidate = Path.Combine(directory.FullName, relative);
-                if (File.Exists(candidate)) return candidate;
-            }
-
-            throw new FileNotFoundException($"No {relative} was found above the test assembly.");
         }
     }
 }

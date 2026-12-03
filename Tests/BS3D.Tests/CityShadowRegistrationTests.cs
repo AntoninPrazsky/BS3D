@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Text.RegularExpressions;
 using Prazsky.Core.Render;
 using Xunit;
 
@@ -37,7 +36,7 @@ namespace BS3D.Tests
         [Fact]
         public void Every_host_that_builds_a_scene_renderer_registers_the_citys_shadows()
         {
-            string root = RepositoryRoot();
+            string root = Repository.Root;
             List<string> missing = new();
             int builders = 0;
 
@@ -51,7 +50,7 @@ namespace BS3D.Tests
                     if (file.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar) ||
                         file.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar)) continue;
 
-                    string code = Regex.Replace(File.ReadAllText(file), @"//[^\r\n]*", string.Empty);
+                    string code = Repository.Code(file);
                     builds |= code.Contains("new SceneRenderer(", StringComparison.Ordinal);
                     registers |= code.Contains("SetHostCityShadows(", StringComparison.Ordinal);
                 }
@@ -65,17 +64,6 @@ namespace BS3D.Tests
             Assert.Equal(Hosts.Length, builders);
             Assert.True(missing.Count == 0,
                 "These executables build a SceneRenderer but never register the city's shadows: " + string.Join(", ", missing));
-        }
-
-        private static string RepositoryRoot()
-        {
-            for (DirectoryInfo directory = new(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
-            {
-                if (File.Exists(Path.Combine(directory.FullName, "BS3DLibs", "Prazsky.Core", "Render", "SceneRenderer.cs")))
-                    return directory.FullName;
-            }
-
-            throw new DirectoryNotFoundException("No repository root (BS3DLibs/Prazsky.Core/Render/SceneRenderer.cs) was found above the test assembly.");
         }
     }
 }

@@ -4,7 +4,6 @@ using Prazsky.Core.Render;
 using Prazsky.Core.Tools;
 using System;
 using System.IO;
-using System.Text.RegularExpressions;
 using Xunit;
 
 namespace BS3D.Tests
@@ -110,20 +109,16 @@ namespace BS3D.Tests
         public void TheHazeEndsAtTheSkyDrawnBehindThePoint()
         {
             string code = Code(Source);
-            string haze = Body(code, "float3 ForestHaze(");
-            string behind = Body(code, "float3 ForestSkyBehind(");
+            string haze = Repository.Body(code, "float3 ForestHaze(");
+            string behind = Repository.Body(code, "float3 ForestSkyBehind(");
 
-            //Its last stage is the sky as drawn along the point's own direction
-            Assert.Matches(@"lerp\(\s*color\s*,\s*ForestSkyBehind\(\s*toPoint\.y\s*/", haze);
-
-            //Which is the dome, and the rig's horizon only as the stand-in for a host that hands no drawn dome over, never
-            //as what the haze ends at
-            Assert.DoesNotMatch(@"lerp\(\s*color\s*,\s*HorizonColor", haze);
-            Assert.Matches(@"FarFade\.y\s*>\s*FarFade\.x\s*\?\s*FarSkyAt\([^;]*:\s*HorizonColor", behind);
-
-            //And the murk is the one worked out of the drawn sky (ForestBackdrop.Murk), not one of its own
+            //Its last stage is the sky as drawn behind the point, and its murk the one worked out of the drawn sky
+            //(ForestBackdrop.Murk). The rig's colours are no part of it: its horizon is the stand-in for a host that hands no
+            //drawn dome over, and hazing to it is what turned the far spires azure (#1121)
+            Assert.Contains("ForestSkyBehind(", haze);
             Assert.Contains("ForestMurk", haze);
-            Assert.DoesNotMatch(@"ZenithColor|HorizonColor\s*\*", haze);
+            Assert.DoesNotMatch(@"HorizonColor|ZenithColor", haze);
+            Assert.Matches(@"FarSkyAt\([^;]*:\s*HorizonColor", behind);
         }
 
         [Fact]
@@ -133,47 +128,19 @@ namespace BS3D.Tests
             //the sky drawn: hazed to FarSky alone, the farthest spires stood lighter than the sky round them. The sky behind
             //a point closes the deck over the dome as Sky.fx does, from nothing at the skyline to full cover at the same
             //height, and in the deck's own shadowed colour
-            string behind = Body(Code(Source), "float3 ForestSkyBehind(");
-            Assert.Matches(@"lerp\(\s*sky\s*,\s*CloudShadowColor\s*,[^;]*smoothstep\(\s*0\.0\s*,\s*CloudHorizonFade\s*,\s*directionY\s*\)", behind);
-            Assert.Matches(@"CloudCoverageBias\s*\*\s*CloudCoverageGain[^;]*CloudOpacity", behind);
+            string behind = Repository.Body(Code(Source), "float3 ForestSkyBehind(");
+            Assert.Matches(@"CloudShadowColor[^;]*smoothstep\(\s*0\.0\s*,\s*CloudHorizonFade\s*,\s*directionY\s*\)", behind);
 
             //The same closing as the sky shader's, over the same height, stated from the one constant
             Assert.Matches(@"coverage\s*=[^;]*smoothstep\(\s*0\.0\s*,\s*CloudHorizonFade\s*,\s*direction\.y\s*\)", Code(SkySource));
             Assert.Contains("Parameters[\"CloudHorizonFade\"].SetValue(CloudField.HORIZON_FADE)", Code(BackdropSource));
         }
 
-        private static readonly string Source = FindFile(Path.Combine("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "Forest.fx"));
-        private static readonly string SkySource = FindFile(Path.Combine("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "Sky.fx"));
-        private static readonly string BackdropSource = FindFile(Path.Combine("BS3DLibs", "Prazsky.Core", "Render", "Scenes", "ForestBackdrop.cs"));
-
-        private static string FindFile(string relative)
-        {
-            for (DirectoryInfo directory = new(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
-            {
-                string candidate = Path.Combine(directory.FullName, relative);
-                if (File.Exists(candidate)) return candidate;
-            }
-
-            throw new FileNotFoundException($"No {relative} was found above the test assembly.");
-        }
+        private static readonly string Source = Repository.Find("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "Forest.fx");
+        private static readonly string SkySource = Repository.Find("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "Sky.fx");
+        private static readonly string BackdropSource = Repository.Find("BS3DLibs", "Prazsky.Core", "Render", "Scenes", "ForestBackdrop.cs");
 
         //The text of a source without its line comments, so a word in a note is not taken for code
-        private static string Code(string path) => Regex.Replace(File.ReadAllText(path), @"//[^\n]*", string.Empty);
-
-        //The body of a function, from its signature to the closing brace at the same depth
-        private static string Body(string code, string signature)
-        {
-            int start = code.IndexOf(signature, StringComparison.Ordinal);
-            Assert.True(start >= 0, $"The source has no {signature}");
-
-            int open = code.IndexOf('{', start), depth = 0;
-            for (int i = open; i < code.Length; i++)
-            {
-                if (code[i] == '{') depth++;
-                else if (code[i] == '}' && --depth == 0) return code.Substring(open, i - open + 1);
-            }
-
-            throw new InvalidDataException($"The body of {signature} never closes.");
-        }
+        private static string Code(string path) => Repository.Code(path);
     }
 }

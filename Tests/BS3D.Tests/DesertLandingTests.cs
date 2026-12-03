@@ -3,7 +3,7 @@ using Microsoft.Xna.Framework;
 using Prazsky.Core.Render;
 using System;
 using System.Collections.Generic;
-using System.Globalization;
+using System.Linq;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -38,14 +38,15 @@ namespace BS3D.Tests
         //pose gets one off every roll.
         private const float MIN_BUILT_SHARE = 0.95f;
 
-        //The ride: the other landings' limits for the view's turn and pitch and the landing (MeadowLandingTests), the desert's
-        //own for the speed (its cruise is 8-11 u/s), the bank (DesertLanding.Landing) and the length
-        private const float MAX_SPEED = 20f;
-        private const float MAX_YAW_RATE = 170f;
-        private const float MAX_PITCH_RATE = 80f;
-        private const float MAX_ROLL_DEGREES = 6f;
-        private const float MAX_LANDING_SPEED = 8f;
-        private const float MIN_SECONDS = 6f, MAX_SECONDS = 13f;
+        //The ride: the drone's limits for the view's turn and pitch and the landing (MeadowLandingTests), the desert's own for
+        //the rest, a margin over what the sweep comes to (9.4-9.9 s, up to 12.5 u/s, the view turning 23 and pitching 13 degrees
+        //a second, banked 2.1, 1.3 u/s in the last half second)
+        private const float MAX_SPEED = 16f;
+        private const float MAX_YAW_RATE = 50f;
+        private const float MAX_PITCH_RATE = 20f;
+        private const float MAX_ROLL_DEGREES = 4f;
+        private const float MAX_LANDING_SPEED = 3f;
+        private const float MIN_SECONDS = 8f, MAX_SECONDS = 12f;
 
         //How finely the shot is walked, and how far over the sand every pose must stay (the builder keeps LOWEST at its points;
         //the lens runs a spline through them)
@@ -85,6 +86,10 @@ namespace BS3D.Tests
             return sweep;
         });
 
+        //The flights that were laid, for the promises every scene's flight home keeps (LandingRide)
+        private static IEnumerable<LandingRide.Flight> Flights() => Sweep.Value.Where(entry => entry.Shot != null)
+            .Select(entry => new LandingRide.Flight($"roll {entry.Roll}, bearing {entry.Bearing}, radius {entry.Radius}", Pose(entry.Bearing, entry.Radius), entry.Shot));
+
         [Fact]
         public void A_flight_home_is_found_for_nearly_every_pose_and_for_the_levels_own_off_every_roll()
         {
@@ -119,23 +124,8 @@ namespace BS3D.Tests
         }
 
         [Fact]
-        public void It_lands_on_the_pose_with_the_games_lens_and_level()
-        {
-            foreach (var (roll, bearing, radius, shot, _) in Sweep.Value)
-            {
-                if (shot == null) continue;
-
-                Vector3 pose = Pose(bearing, radius);
-                shot.Pose(1f, out Vector3 position, out Vector3 target);
-                string where = $"roll {roll}, bearing {bearing}, radius {radius}";
-                Assert.True(shot.Lands);
-                Assert.Equal(DesertLanding.NAME, shot.Name);
-                Assert.True(Vector3.Distance(position, pose) < 1e-3f, $"{where}: lands {Vector3.Distance(position, pose):F4} off the pose");
-                Assert.True(Vector3.Distance(target, GameTarget) < 1e-3f, $"{where}: looks {Vector3.Distance(target, GameTarget):F4} off the pose's look");
-                Assert.Equal(FieldOfView, shot.FieldOfViewAt(1f), 4);
-                Assert.Equal(0f, shot.RollAt(1f), 4);
-            }
-        }
+        public void It_lands_on_the_pose_with_the_games_lens_and_level() =>
+            LandingRide.LandsOnThePose(Flights(), GameTarget, FieldOfView);
 
         [Fact]
         public void It_opens_low_beside_the_scorpions_burrow_and_holds_the_scorpion_in_frame()
@@ -199,55 +189,8 @@ namespace BS3D.Tests
         }
 
         [Fact]
-        public void The_ride_stays_inside_its_limits()
-        {
-            var stats = new Stats();
-            foreach (var (roll, bearing, radius, shot, _) in Sweep.Value)
-            {
-                if (shot == null) continue;
-
-                string where = $"roll {roll}, bearing {bearing}, radius {radius}";
-                Assert.InRange(shot.Seconds, MIN_SECONDS, MAX_SECONDS);
-                stats.Seconds(shot.Seconds);
-
-                float dt = shot.Seconds / POSES;
-                shot.Pose(0f, out Vector3 last, out Vector3 lastTarget);
-                float lastYaw = Yaw(last, lastTarget), lastPitch = Pitch(last, lastTarget);
-
-                for (int i = 1; i <= POSES; i++)
-                {
-                    float t = i / (float)POSES;
-                    shot.Pose(t, out Vector3 position, out Vector3 target);
-                    float speed = Vector3.Distance(position, last) / dt;
-                    float yaw = Yaw(position, target), pitch = Pitch(position, target);
-
-                    Assert.True(speed <= MAX_SPEED, $"{where}: {speed:F0} u/s at {t:F2}");
-                    if (t > 1f - 0.5f / shot.Seconds)
-                    {
-                        Assert.True(speed <= MAX_LANDING_SPEED, $"{where}: still {speed:F1} u/s at {t:F3}, landing");
-                        stats.Landing = MathF.Max(stats.Landing, speed);
-                    }
-
-                    float yawRate = MathF.Abs(MathHelper.ToDegrees(MathHelper.WrapAngle(yaw - lastYaw))) / dt;
-                    float pitchRate = MathF.Abs(MathHelper.ToDegrees(pitch - lastPitch)) / dt;
-                    float rollDegrees = MathF.Abs(MathHelper.ToDegrees(shot.RollAt(t)));
-                    Assert.True(yawRate <= MAX_YAW_RATE, $"{where}: the view turns {yawRate:F0} deg/s at {t:F2}");
-                    Assert.True(pitchRate <= MAX_PITCH_RATE, $"{where}: the view pitches {pitchRate:F0} deg/s at {t:F2}");
-                    Assert.True(rollDegrees <= MAX_ROLL_DEGREES, $"{where}: banked past the limit at {t:F2}");
-
-                    stats.Speed = MathF.Max(stats.Speed, speed);
-                    stats.YawRate = MathF.Max(stats.YawRate, yawRate);
-                    stats.PitchRate = MathF.Max(stats.PitchRate, pitchRate);
-                    stats.Roll = MathF.Max(stats.Roll, rollDegrees);
-                    last = position;
-                    lastYaw = yaw;
-                    lastPitch = pitch;
-                }
-            }
-
-            _output.WriteLine(stats.ToString());
-            Assert.True(stats.Longest > 0f, "no flight home was walked");
-        }
+        public void The_ride_stays_inside_its_limits() =>
+            _output.WriteLine(LandingRide.StaysInside(Flights(), new(MAX_SPEED, MAX_YAW_RATE, MAX_PITCH_RATE, MAX_ROLL_DEGREES, MAX_LANDING_SPEED, MIN_SECONDS, MAX_SECONDS)));
 
         [Fact]
         public void A_landing_desert_prologue_plays_no_tour_leg_and_ends_on_the_pose()
@@ -320,26 +263,6 @@ namespace BS3D.Tests
             float depth = Vector3.Dot(d, forward);
             float tan = MathF.Tan(fieldOfView * 0.5f);
             return new Vector2(Vector3.Dot(d, right) / depth / (tan * aspect), Vector3.Dot(d, up) / depth / tan);
-        }
-
-        private static float Yaw(Vector3 position, Vector3 target) => MathF.Atan2(target.Z - position.Z, target.X - position.X);
-
-        private static float Pitch(Vector3 position, Vector3 target) =>
-            MathF.Atan2(target.Y - position.Y, new Vector2(target.X - position.X, target.Z - position.Z).Length());
-
-        private sealed class Stats
-        {
-            public float Speed, YawRate, PitchRate, Roll, Landing, Shortest = float.MaxValue, Longest;
-
-            public void Seconds(float s)
-            {
-                Shortest = MathF.Min(Shortest, s);
-                Longest = MathF.Max(Longest, s);
-            }
-
-            public override string ToString() => string.Format(CultureInfo.InvariantCulture,
-                "{0:F1}-{1:F1} s, {2:F1} u/s, yaw {3:F0} deg/s, pitch {4:F0} deg/s, bank {5:F1} deg, landing {6:F1} u/s",
-                Shortest, Longest, Speed, YawRate, PitchRate, Roll, Landing);
         }
     }
 }

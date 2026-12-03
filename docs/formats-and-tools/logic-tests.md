@@ -8,7 +8,17 @@ xUnit, not a console gate, because most checks are one assertion over every ship
 
 **A message is put together only when its assertion fails** (#1251). `Assert` in this project is `BS3D.Tests.Assert`, xUnit's own with `True` and `False` taking an interpolated string in pieces: a test that walked four hundred flights pose by pose spent 48 of its 62 seconds formatting the sentences of assertions that held. Write `Assert.True(far, $"{where}: {distance:F2} off")` as ever. A `string where = $"…"` built ahead of the assertions in a loop over poses is still built every time: make it a local function, `string Where() => $"…"`.
 
-**What takes the time is planting and flying, not asserting**: 270 of the 283 classes take under 10 s each, and half of the whole is ten classes that plant hundreds of savannas, fly hundreds of routes or step real clusters. Two tests that ask about the same plains share them through a `Lazy`. Time a run with `--logger trx`, and read it with `-- xUnit.MaxParallelThreads=1`: beside twenty others a test's clock runs up to four times too long.
+**What takes the time is planting and flying, not asserting**: all but seven of the 283 classes take under 10 s, and half of the whole is ten classes that plant hundreds of savannas, fly hundreds of routes or step real clusters. Two tests that ask about the same plains share them through a `Lazy`. Time a run with `--logger trx`, and read it with `-- xUnit.MaxParallelThreads=1`: beside twenty others a test's clock runs up to four times too long.
+
+**When to write a test that reads a source as text** (#1251). Some sixty classes do, through `Repository` (the root found once, `Text`, `Code` without the comments, a function's `Body`, a shader's `Constant`, a function's `Calls`); write no walk up to the repository of your own. They cost nothing to run, and a careless one breaks on every rewrite while a wrong picture passes it. Worth writing:
+- **a number kept in two places**, a host's copy of a shader's constant or a C# port that means something only while the shader says the same;
+- **a ban over the repository** ("nothing but `InstanceBinding` calls `SetVertexBuffers`", "nothing slows the clock");
+- **one call that wires a rule** into a class no test can compile;
+- **a fault one capture cannot show**: it needs motion, another resolution, another tier or another platform.
+
+Not worth writing: a shader's formula, line by line. The comment at the line carries its reason and a capture judges it. Assert the fault's own mark (the old call, the linear sampler, a missing branch), as loosely as still refuses it, and see it refuse.
+
+**A limit is a margin over what was measured, not a neighbour's number.** Three landings held their view to the city's 170 degrees a second while they turned at 23, 70 and 73, so nothing short of a broken ride could fail them. The five flights home share their two promises through `LandingRide`, each with limits of its own and the measured figures beside them.
 
 ## What it checks
 

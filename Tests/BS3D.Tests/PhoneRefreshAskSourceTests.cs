@@ -43,7 +43,7 @@ namespace BS3D.Tests
         [Fact]
         public void No_refresh_ask_is_gated_on_the_android_version()
         {
-            string android = FindUnderRepository("GameAndroid");
+            string android = Repository.Find("GameAndroid");
             string repository = Path.GetDirectoryName(android);
             string displayRefresh = Path.Combine(android, "Platform", "DisplayRefresh.cs");
 
@@ -61,7 +61,7 @@ namespace BS3D.Tests
 
             //Every call of an ask, wherever it stands: the activity's, DisplayRefresh's own and the shared Game's
             List<string> sources = new() { Path.Combine(android, "MainActivity.cs"), displayRefresh };
-            sources.AddRange(Directory.EnumerateFiles(FindUnderRepository("Game"), "*.cs", SearchOption.AllDirectories)
+            sources.AddRange(Directory.EnumerateFiles(Repository.Find("Game"), "*.cs", SearchOption.AllDirectories)
                 .Where(path => !IsBuildOutput(path)));
 
             Dictionary<string, int> calls = new();
@@ -93,7 +93,7 @@ namespace BS3D.Tests
         [Fact]
         public void The_app_installs_on_no_android_without_the_preferred_mode()
         {
-            string project = File.ReadAllText(Path.Combine(FindUnderRepository("GameAndroid"), "GameAndroid.csproj"));
+            string project = File.ReadAllText(Path.Combine(Repository.Find("GameAndroid"), "GameAndroid.csproj"));
             Match version = Regex.Match(project, @"<SupportedOSPlatformVersion>(\d+)</SupportedOSPlatformVersion>");
 
             Assert.True(version.Success);
@@ -276,17 +276,6 @@ namespace BS3D.Tests
             string separator = Path.DirectorySeparatorChar.ToString();
             return path.Contains(separator + "bin" + separator, StringComparison.OrdinalIgnoreCase)
                 || path.Contains(separator + "obj" + separator, StringComparison.OrdinalIgnoreCase);
-        }
-
-        private static string FindUnderRepository(string relative)
-        {
-            for (DirectoryInfo directory = new(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
-            {
-                string candidate = Path.Combine(directory.FullName, relative);
-                if (Directory.Exists(candidate)) return candidate;
-            }
-
-            throw new DirectoryNotFoundException($"No {relative} was found above the test assembly.");
         }
     }
 }

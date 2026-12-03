@@ -97,7 +97,7 @@ namespace BS3D.Tests
         [Fact]
         public void The_dialogs_answer_is_handed_to_the_page_in_one_call()
         {
-            string menu = File.ReadAllText(Path.Combine(FindUnderRepository(Path.Combine("Game", "Screens")), "PhoneTyping.cs"));
+            string menu = File.ReadAllText(Path.Combine(Repository.Find("Game", "Screens"), "PhoneTyping.cs"));
 
             Assert.DoesNotMatch(KeyByKey, menu);
             Assert.Contains("page.TakeTypedText(text);", menu, StringComparison.Ordinal);
@@ -109,17 +109,6 @@ namespace BS3D.Tests
             Assert.Matches(KeyByKey, "                for (int i = 0; i < TYPING_DIALOG_CLEAR; i++) page.OnTextInput('\\b');");
             Assert.Matches(KeyByKey, "                foreach (char c in text) page.OnTextInput(c);");
             Assert.DoesNotMatch(KeyByKey, "                if (page.TypingDialogEnters) page.OnTextInput('\\r');");
-        }
-
-        private static string FindUnderRepository(string relative)
-        {
-            for (DirectoryInfo directory = new(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
-            {
-                string candidate = Path.Combine(directory.FullName, relative);
-                if (Directory.Exists(candidate)) return candidate;
-            }
-
-            throw new DirectoryNotFoundException($"No {relative} was found above the test assembly.");
         }
     }
 }

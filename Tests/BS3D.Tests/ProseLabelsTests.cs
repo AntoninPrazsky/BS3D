@@ -90,17 +90,6 @@ namespace BS3D.Tests
             Assert.True(faults.Count == 0, string.Join(Environment.NewLine, faults));
         }
 
-        private static string ScreensDirectory()
-        {
-            string relative = Path.Combine("Game", "Screens");
-
-            for (DirectoryInfo directory = new(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
-            {
-                string candidate = Path.Combine(directory.FullName, relative);
-                if (Directory.Exists(candidate)) return candidate;
-            }
-
-            throw new DirectoryNotFoundException($"No {relative} was found above the test assembly.");
-        }
+        private static string ScreensDirectory() => Repository.Find("Game", "Screens");
     }
 }

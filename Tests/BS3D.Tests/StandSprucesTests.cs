@@ -344,7 +344,7 @@ namespace BS3D.Tests
             //The shader's side keeps a spire at or past it and multiplies its size by that, from the same uniform. No test runs a
             //shader, so this side is a tripwire on the source's text: a rewording breaks it as surely as a change of rule, and
             //either way the two sides are to be read together again
-            string source = File.ReadAllText(Path.Combine(RepoRoot(), "BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "Aurora.fx"));
+            string source = Repository.Text("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "Aurora.fx");
             Assert.Contains("float2 fromLens = instance.Place.xz - CameraPosition.xz;", source);
             Assert.Contains("float kept = step(StandSwapRadius * StandSwapRadius, dot(fromLens, fromLens));", source);
             Assert.Contains("local *= onGround * kept;", source);
@@ -352,20 +352,13 @@ namespace BS3D.Tests
             //And the crossing's: the spire keeps what its spruce leaves out (CrossFade.fxh, one dither for both effects), by the
             //share the instance carries. The hosts' wood cuts through the same function (Triplanar.fxh, Needles.fxh)
             Assert.Contains("CrossFadeClip(input.Position.xy, input.Material.w);", source);
-            string shaders = Path.Combine(RepoRoot(), "BS3DLibs", "Prazsky.Shaders", "Content", "Shaders");
+            string shaders = Path.Combine(Repository.Root, "BS3DLibs", "Prazsky.Shaders", "Content", "Shaders");
             Assert.Contains("clip(share >= 0 ? order - share : -share - order);", File.ReadAllText(Path.Combine(shaders, "CrossFade.fxh")));
             foreach (string cut in new[] { "Triplanar.fxh", "Needles.fxh" })
                 Assert.Contains("CrossFadeClip(input.Position.xy, input.Dissolve);", File.ReadAllText(Path.Combine(shaders, "InstancedModel", cut)));
 
             Assert.True(StandSpruces.Swaps(10f, 0f, new Vector3(10f + StandSpruces.SWAP_RADIUS * 0.999f, 5f, 0f), StandSpruces.SWAP_RADIUS));
             Assert.False(StandSpruces.Swaps(10f, 0f, new Vector3(10f + StandSpruces.SWAP_RADIUS, 5f, 0f), StandSpruces.SWAP_RADIUS));
-        }
-
-        private static string RepoRoot()
-        {
-            var dir = new DirectoryInfo(AppContext.BaseDirectory);
-            while (dir != null && !File.Exists(Path.Combine(dir.FullName, "Game.sln"))) dir = dir.Parent;
-            return dir?.FullName ?? throw new DirectoryNotFoundException("Game.sln not found above the test's output");
         }
     }
 }

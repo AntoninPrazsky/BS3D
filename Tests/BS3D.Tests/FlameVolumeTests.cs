@@ -1,7 +1,5 @@
 using System;
-using System.Globalization;
 using System.IO;
-using System.Text.RegularExpressions;
 using Microsoft.Xna.Framework;
 using Prazsky.Core.Render;
 using Xunit;
@@ -16,25 +14,9 @@ namespace BS3D.Tests
     /// </summary>
     public class FlameVolumeTests
     {
-        private static readonly string Source = FindFile(Path.Combine("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "Flame.fx"));
+        private static readonly string Source = Repository.Find("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "Flame.fx");
 
-        private static string FindFile(string relative)
-        {
-            for (DirectoryInfo directory = new(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
-            {
-                string candidate = Path.Combine(directory.FullName, relative);
-                if (File.Exists(candidate)) return candidate;
-            }
-
-            throw new FileNotFoundException($"No {relative} was found above the test assembly.");
-        }
-
-        private static float Constant(string name)
-        {
-            Match match = Regex.Match(File.ReadAllText(Source), $@"static const float {name} = ([0-9.]+);");
-            Assert.True(match.Success, $"Flame.fx has no {name}");
-            return float.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture);
-        }
+        private static float Constant(string name) => (float)Repository.Constant(File.ReadAllText(Source), name);
 
         //How many triangles of a list are NOT wound clockwise seen from outside the unit box (their (b - a) x (c - a) points
         //out of it, which MonoGame's default cull throws away from the outside)

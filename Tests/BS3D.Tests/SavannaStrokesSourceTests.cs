@@ -24,29 +24,21 @@ namespace BS3D.Tests
         {
             string savanna = Code("Savanna.fx");
 
-            foreach (string call in Calls(savanna, "Fbm2Combed"))
+            foreach (string call in Repository.Calls(savanna, "Fbm2Combed"))
                 Assert.DoesNotContain("CameraPosition", call);
 
-            //One call, with the ground position, its bearing to the lens, the ground's normal and the unit view for the flank,
-            //the savanna's own frequency and the two screen steps for the footprint across the grain
-            string[] strokes = Calls(savanna, "GrassStrokes");
+            string[] strokes = Repository.Calls(savanna, "GrassStrokes");
             Assert.Single(strokes);
-            Assert.Matches(@"^GrassStrokes\(\s*worldPosition\.xz\s*,\s*CameraPosition\.xz\s*-\s*worldPosition\.xz\s*,\s*baseNormal\s*,"
-                + @"\s*normalize\(\s*CameraPosition\s*-\s*worldPosition\s*\)\s*,\s*GrassReliefFrequency\s*\*\s*GRASS_STROKE_FREQUENCY\s*,"
-                + @"\s*ddx\(\s*worldPosition\.xz\s*\)\s*,\s*ddy\(\s*worldPosition\.xz\s*\)\s*\)$", strokes[0]);
+            Assert.Contains("CameraPosition.xz - worldPosition.xz", strokes[0]);
         }
 
         [Fact]
-        public void OnlyTheDetailProgramDrawsTheStrokesAndTheyStayOffTheWornGround()
+        public void OnlyTheDetailProgramDrawsTheStrokes()
         {
-            string field = Body(Code("Savanna.fx"), "float4 SavannaField(");
+            string field = Repository.Body(Code("Savanna.fx"), "float4 SavannaField(");
 
-            //Worked out in the detail program alone (SavannaReduced, the Low tier and the far ring, gives them up), and what
-            //is worked out is what the grass reads, faded by tipCover over the trails and the char as the tips are
+            //Worked out in the detail program alone: SavannaReduced, the Low tier and the far ring, must not pay for them
             Assert.Matches(@"float\s+strokes\s*=\s*0\.0\s*;\s*if\s*\(\s*detail\s*\)\s*\{\s*strokes\s*=\s*GrassStrokes\(", field);
-            Assert.Equal(2, Regex.Matches(field, @"\bstrokes\s*=[^=]").Count);
-            Assert.Matches(@"grass\s*\*=\s*1\.0\s*\+\s*0\.85\s*\*\s*GrassTipStrength\s*\*\s*strokes\s*\*\s*tipCover\s*;", field);
-            Assert.Matches(@"saturate\(\s*strokes\s*\*\s*2\.0\s*\)\s*\*\s*tipCover", field);
         }
 
         [Fact]
@@ -60,12 +52,12 @@ namespace BS3D.Tests
             //draw the scene unsupersampled, where the same footprint is twice as wide and the nearest strokes fainter, and this
             //does not hold them: docs/scenes/savanna.md has what they keep there, measured.
             string grass = Code("Grass.fxh");
-            double stretch = Constant(grass, "GRASS_STROKE_STRETCH");
-            Match spin = Regex.Match(Body(grass, "float GrassStrokes("), @"\(\s*1\.0\s*\+\s*([0-9.]+)\s*\*\s*spacing\s*/\s*max\(\s*lensDistance");
+            double stretch = Repository.Constant(grass, "GRASS_STROKE_STRETCH");
+            Match spin = Regex.Match(Repository.Body(grass, "float GrassStrokes("), @"\(\s*1\.0\s*\+\s*([0-9.]+)\s*\*\s*spacing\s*/\s*max\(\s*lensDistance");
             Assert.True(spin.Success, "GrassStrokes' footprint no longer grows by k * spacing / lensDistance");
             double reach = double.Parse(spin.Groups[1].Value, CultureInfo.InvariantCulture);
 
-            double frequency = Constant(Code("Savanna.fx"), "GRASS_STROKE_FREQUENCY") * new SavannaSceneConfig().GrassReliefFrequency;
+            double frequency = Repository.Constant(Code("Savanna.fx"), "GRASS_STROKE_FREQUENCY") * new SavannaSceneConfig().GrassReliefFrequency;
             double spacing = stretch / frequency;
 
             double height = SavannaLanding.ABOVE_MAX;

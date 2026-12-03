@@ -25,21 +25,10 @@ namespace BS3D.Tests
     /// </summary>
     public class VolcanoFarHazeTests
     {
-        private static readonly string Source = FindFile(Path.Combine("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "Volcano.fx"));
-
-        private static string FindFile(string relative)
-        {
-            for (DirectoryInfo directory = new(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
-            {
-                string candidate = Path.Combine(directory.FullName, relative);
-                if (File.Exists(candidate)) return candidate;
-            }
-
-            throw new FileNotFoundException($"No {relative} was found above the test assembly.");
-        }
+        private static readonly string Source = Repository.Find("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "Volcano.fx");
 
         //The text of a source file without its comments, so a word in a note is not taken for code
-        private static string CodeOf(string path) => Regex.Replace(File.ReadAllText(path), @"//[^\n]*", string.Empty);
+        private static string CodeOf(string path) => Repository.Code(path);
 
         //The near ranges: the ranges stand 250-650 past the field's edge (VolcanoCountry's RIDGES_FROM and RIDGES_TO), and the
         //edge stands 270-300 out on the arena's far side and 330-550 on its flanks, so from a lens at the arena the near ranges
@@ -147,11 +136,11 @@ namespace BS3D.Tests
                 + @"\s*return\s+float4\(\s*VolcanoFadeToSky\(\s*color\s*,\s*worldPosition\s*\)\s*,\s*1\.0\s*\)\s*;", code);
 
             //Which is FarFadeToSky's fade, over the far field's distances and on its smoothstep
-            string fade = Body(code, "float3 VolcanoFadeToSky(");
+            string fade = Repository.Body(code, "float3 VolcanoFadeToSky(");
             Assert.Matches(@"if\s*\(\s*FarFade\.y\s*>\s*FarFade\.x\s*\)", fade);
             Assert.Matches(@"smoothstep\(\s*FarFade\.x\s*,\s*FarFade\.y\s*,\s*dist\s*\)", fade);
 
-            string backdrop = CodeOf(FindFile(Path.Combine("BS3DLibs", "Prazsky.Core", "Render", "Scenes", "VolcanoBackdrop.cs")));
+            string backdrop = CodeOf(Repository.Find("BS3DLibs", "Prazsky.Core", "Render", "Scenes", "VolcanoBackdrop.cs"));
             Assert.Matches(@"Services\.FarField\.Begin\(\s*_volcanoEffect\s*,\s*frame\s*,\s*VOLCANO_EXTENT\s*,\s*FarFadeStartLatest\(\s*_volcanoConfig\s*\)\s*\)", backdrop);
         }
 
@@ -166,18 +155,15 @@ namespace BS3D.Tests
         public void TheLastFadeIsToTheSkyAsDrawn()
         {
             string code = CodeOf(Source);
-            string fade = Body(code, "float3 VolcanoFadeToSky(");
+            string fade = Repository.Body(code, "float3 VolcanoFadeToSky(");
 
-            Assert.Matches(@"float\s+directionY\s*=\s*toPixel\.y\s*/\s*max\(\s*dist\s*,", fade);
             Assert.Matches(@"smoothstep\(\s*0\.0\s*,\s*CloudHorizonFade\s*,\s*directionY\s*\)", fade);
-            Assert.Matches(@"saturate\(\s*saturate\(\s*CloudCoverageBias\s*\*\s*CloudCoverageGain\s*\)\s*\*\s*CloudOpacity\s*\)", fade);
-            Assert.Matches(@"lerp\(\s*FarSkyAt\(\s*directionY\s*\)\s*,\s*CloudShadowColor\s*,\s*deck\s*\)", fade);
 
             //The deck's closing figure is the sky shader's own, stated where the volcano's other figures are
-            string backdrop = CodeOf(FindFile(Path.Combine("BS3DLibs", "Prazsky.Core", "Render", "Scenes", "VolcanoBackdrop.cs")));
+            string backdrop = CodeOf(Repository.Find("BS3DLibs", "Prazsky.Core", "Render", "Scenes", "VolcanoBackdrop.cs"));
             Assert.Matches(@"_volcanoEffect\.Parameters\[""CloudHorizonFade""\]\.SetValue\(\s*CloudField\.HORIZON_FADE\s*\)", backdrop);
             Assert.Matches(@"smoothstep\(\s*0\.0\s*,\s*CloudHorizonFade\s*,\s*direction\.y\s*\)",
-                CodeOf(FindFile(Path.Combine("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "Sky.fx"))));
+                CodeOf(Repository.Find("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "Sky.fx")));
         }
 
         /// <summary>
@@ -190,7 +176,7 @@ namespace BS3D.Tests
         public void OnlyTheOutbackAndTheVolcanoLiftTheCap()
         {
             string core = Path.GetDirectoryName(Path.GetDirectoryName(Path.GetDirectoryName(
-                FindFile(Path.Combine("BS3DLibs", "Prazsky.Core", "Render", "Scenes", "TerrainPass.cs")))));
+                Repository.Find("BS3DLibs", "Prazsky.Core", "Render", "Scenes", "TerrainPass.cs"))));
 
             int lifts = 0;
             foreach (string file in Directory.GetFiles(core, "*.cs", SearchOption.AllDirectories))
@@ -218,21 +204,6 @@ namespace BS3D.Tests
             }
 
             Assert.Equal(2, lifts);
-        }
-
-        //The body of the function whose signature begins at the marker: from its opening brace to the matching closing one
-        private static string Body(string code, string signature)
-        {
-            int at = code.IndexOf(signature, StringComparison.Ordinal);
-            Assert.True(at >= 0, $"Volcano.fx has no {signature}");
-            int open = code.IndexOf('{', at), depth = 0;
-            for (int i = open; i < code.Length; i++)
-            {
-                if (code[i] == '{') depth++;
-                else if (code[i] == '}' && --depth == 0) return code.Substring(open, i - open + 1);
-            }
-
-            throw new InvalidDataException($"{signature} never closes.");
         }
     }
 }

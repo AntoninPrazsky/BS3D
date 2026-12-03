@@ -27,18 +27,7 @@ namespace BS3D.Tests
         //Phrases that were once the sentence and are false now (or say it by hand): none may be typed into the site or the notes
         private static readonly string[] Stale = { "no scenery", "no shadows" };
 
-        private static string FindUnderRepository(string relative)
-        {
-            for (DirectoryInfo directory = new(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
-            {
-                string candidate = Path.Combine(directory.FullName, relative);
-                if (File.Exists(candidate) || Directory.Exists(candidate)) return candidate;
-            }
-
-            throw new FileNotFoundException($"No {relative} was found above the test assembly.");
-        }
-
-        private static string Text(params string[] relative) => File.ReadAllText(FindUnderRepository(Path.Combine(relative)));
+        private static string Text(params string[] relative) => Repository.Text(relative);
 
         private static string PiPicture()
         {
@@ -127,7 +116,7 @@ namespace BS3D.Tests
         [Fact]
         public void NoPageOfTheSiteSaysThePiHasNoScenery()
         {
-            string site = FindUnderRepository(Path.Combine("Web", "src"));
+            string site = Repository.Find("Web", "src");
             string[] files = Directory.GetFiles(site, "*.*", SearchOption.AllDirectories)
                 .Where(path => path.EndsWith(".njk") || path.EndsWith(".md") || path.EndsWith(".json") || path.EndsWith(".html")).ToArray();
             Assert.NotEmpty(files);
