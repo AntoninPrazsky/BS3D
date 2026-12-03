@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-03 — #1293 logo v Blenderu: druhý průchod — desktop RDT-PC, Claude Code
+
+- Hotovo, sloučeno: obrázek bez „zubů“ ve spojích, jeden povrch pro písmena i terč, animace 6,5 s místo 12,2 s (jeden pohyb kamery, dvě vlny, pop na 3D, puls záře, bubliny za logem, žádné stíny na zdi).
+- majitel (3. 12.): zub v jednom rohu ze dvou; písmena jako fólie s fleky; „jako by ležela na desce“; 6–7 s; logo dosedne na velikost napoprvé. Obě poznámky doslova na issue.
+- ⚠ Zub nebyl v geometrii: tenký odlesk přecházel příliš úzké údolí spoje. Rohy se soudí v odlescích, ne v obrysu.
+- ⚠ Fóliový vzhled dělal hlavní světelný pás, který se z nízké kamery zrcadlí v celé ploše písmen. Než obviníš lampu, vyrenderuj snímek bez každé zvlášť: dvě moje domněnky byly špatně.
+- Zbývá: verdikt okem; render 1920×1080 a jeho cena. Vše v `Tools/logo-blender/README.md`.
+
 ## 2026-12-03 — #1218 Tropická scéna: kopce za lagunou — desktop RDT-PC, Claude Code (bs3d-08)
 
 - Hotovo, sloučeno: protější břeh má dvě pásma kopců s hřbety a roklemi (gradientní šum, `TerrainMirror` ho počítá bit po bitu stejně), vzduch podle vzdálenosti místo dvou světlých oparů a džungli: na všech stupních malované koruny, na High a Ultra navíc asi 7000 stromů a 300 palem (`TropicalFarStand`). Rozložení vzdálených stromů po výsečích je teď společné s lesem (`StandInstances`), les vyšel bod po bodu stejný.
