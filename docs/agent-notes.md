@@ -20,6 +20,18 @@ Pravidla:
 
 ---
 
+## 2026-12-03 — #1222 #1223 les: vzdálené stromy a kmeny smrků — desktop RDT-PC, Claude Code (bs3d-08)
+
+Hotovo: kopce za lesem mají místo kuželů a kopulí zhrublé stromy z vysazeného lesa, v poměrech jeho variant. Smrk je společný s Aurorou, listnáč je nový (`StandBroadleafMesh`), kmeny mají barvu kůry. Porost je levnější než dřív: 0,16 ms místo 0,28. Ultra kreslí jemnější stromy až na okraj.
+
+Zelený kmen z #1222 měly hlavně blízké smrky. Sloup uvnitř koruny měl barvu jehličí; teď je to kůra ve tmě.
+
+⚠ Kůra uvnitř koruny nesmí být světlejší než asi třetina kmene. Jinak slunné kopce zrezaví a les vypadá uschlý.
+
+Výměna vzdáleného stromu za vysazený podle vzdálenosti od kamery (jako v Auroře) tu není: vysazený les v téhle scéně nebere opar a vyměněný strom by stál černý mezi zamlženými.
+
+Otevřené: verdikt majitele (`verdict-eye`).
+
 ## 2026-12-03 — #1226 rostliny v Outbacku ve stínu skal — desktop RDT-PC, Claude Code (bs3d-08)
 
 Hotovo: keře, trsy, stromy, klády i kamínky čtou zapečený stín skal, který předtím četla jen země. Společný kód je v `TerrainShadow.fxh`; `PlantPass.SetTerrainShadow` ho nastaví jen kolem svého kreslení, protože efekt rostlin sdílejí všechny scény.
