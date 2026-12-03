@@ -46,8 +46,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'Directory.Packages.props', '**/.config/dotnet-tools.json') }}
-          restore-keys: nuget-${{ runner.os }}-
+          key: packages-build-${{ hashFiles('**/*.csproj', 'Directory.Packages.props', '**/.config/dotnet-tools.json') }}
 
       # Each project with a content build carries its own manifest, and the content build shells out to
       # `dotnet mgcb` with the manifest search walking up from the *project* directory — so this has to run
@@ -250,8 +249,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/*.csproj', 'Directory.Packages.props', '**/.config/dotnet-tools.json') }}
-          restore-keys: nuget-${{ runner.os }}-${{ runner.arch }}-
+          key: packages-gamepi-${{ hashFiles('**/*.csproj', 'Directory.Packages.props', '**/.config/dotnet-tools.json') }}
 
       # GamePi pins the official dotnet-mgcb 3.8.5: the bad-echo-mgcb the Windows projects pin imports textures
       # through FreeImage, which has no ARM64 build
@@ -311,8 +309,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-android-${{ hashFiles('**/*.csproj', 'Directory.Packages.props', '**/.config/dotnet-tools.json') }}
-          restore-keys: nuget-${{ runner.os }}-android-
+          key: packages-android-${{ hashFiles('**/*.csproj', 'Directory.Packages.props', '**/.config/dotnet-tools.json') }}
 
       - name: Install the Android workload
         run: dotnet workload install android
