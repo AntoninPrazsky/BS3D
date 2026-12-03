@@ -1302,7 +1302,7 @@ namespace Prazsky.Core.Render
         /// (<see cref="SceneRenderer.EnvironmentFollowsIslandDepth"/>).
         /// <para>
         /// <b>Why it changes no pixel.</b> The host goes on to draw the environment and then the island, in the order it
-        /// always did. A sample of the environment that lies behind the island was always painted over by the island's
+        /// always did (the sea's water after the island, #1267, where the island's colour is simply there first). A sample of the environment that lies behind the island was always painted over by the island's
         /// colour, whatever it was (ground, a tree, steam, a flame): now the depth test turns it away before its program
         /// runs, and the island's colour lands on the same sample. A sample in front of the island is drawn as before,
         /// and the island's own draw is then turned away there as before. Where the two hold the same depth (the line

@@ -917,7 +917,7 @@ namespace BS3D
         /// The order inside it: <b>the island's depth</b> (#1098, so the environment is shaded only where the island leaves
         /// it showing), the environment's opaque half and the host's wood, <b>the sky</b> behind them (#1104, so it is shaded
         /// only where nothing opaque stands), the environment's blended half, then the island itself, its pit and the
-        /// drain's bands. The heaps of High and Ultra are marched before the scene target is bound. The body holds why at
+        /// drain's bands (a water that laps the island goes in after its stone, #1267). The heaps of High and Ultra are marched before the scene target is bound. The body holds why at
         /// each step.
         /// </para>
         /// </summary>
