@@ -39,8 +39,9 @@ jobs:
 
       # The NuGet packages, keyed on every project file and tool manifest (#588): a push that changes no
       # package reference restores from the cache instead of the feed. This saves the restore and nothing
-      # more. The shader compile, which dominates a cold build, happens once per run since #618: the effects
-      # compile in Prazsky.Shaders, whose intermediates every later solution build (Release included) reuses.
+      # more. The shader compile, which dominates a cold build, happens once per run at most since #618: the effects
+      # compile in Prazsky.Shaders, whose intermediates every later solution build (Release included) reuses, and
+      # since #1298 they are kept between runs too (below).
       - name: Cache NuGet packages
         uses: actions/cache@v4
         with:
