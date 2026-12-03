@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-03 — #1227 Outback: hory se neopakují — desktop RDT-PC, Claude Code (bs3d-08)
+
+- Hotovo, sloučeno: šest druhů hor místo dvou (hřbet, skupina kopulí, stolová hora, pruhovaný kopec, velrybí hřbet, sloup), rozdělené tak, aby vedle sebe nikdy nestály dvě stejné. Suť a spadané balvany pod stěnami. Podobnost hor v jednom záběru hlídá `OutbackFormationVarietyTests`.
+- ⚠ Poučení: tvar skály se nesmí počítat v pixelu. Herní snímek narostl z 6,7 na 10,5 ms, upečený atlas (`OutbackShapeBake`) ho stáhl na 6,4.
+- ⚠ Poučení: po změně terénu přelož i `GameAndroid`. OpenGL ES má 32 registrů na program, DirectX nic nehlásil.
+- Cestou opraveno: na Nízké stály vzdálené hory na pruhu nebe, na Nízké a Střední byly v pláni bílé čárky.
+- Zbývá: verdikt. Na telefonu ani notebooku neměřeno, žádný vydaný level tu není.
+
 ## 2026-12-03 — #1293 logo v Blenderu: druhý průchod — desktop RDT-PC, Claude Code
 
 - Hotovo, sloučeno: obrázek bez „zubů“ ve spojích, jeden povrch pro písmena i terč, animace 6,5 s místo 12,2 s (jeden pohyb kamery, dvě vlny, pop na 3D, puls záře, bubliny za logem, žádné stíny na zdi).

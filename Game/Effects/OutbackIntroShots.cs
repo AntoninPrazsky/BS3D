@@ -44,12 +44,18 @@ namespace BS3D.Effects
         internal const float APPROACH_CLEARANCE = 2.4f;
         private const float APPROACH_LOOK_FRACTION = 0.45f;
         private const float APPROACH_ARENA_CLEARANCE = 90f;
+
+        //And this clear of every other formation and boulder (#1227): over one the low lens rises and falls at the rock's pace
+        private const float APPROACH_ROCK_CLEARANCE = 6f;
+        private const int APPROACH_ROLLS = 40;
         private const float APPROACH_SECONDS = 3.2f;
 
         //The crown: a crane from near the foot to over the crown, this far outside the apron and turning this
         //much round the rock as it rises, the lens on a point that climbs the wall with it — up the wall and over
-        //the rounded top.
+        //the rounded top. A rock taller than it is wide (a pillar, #1227) is craned from further out, this many times the
+        //climb: from beside its foot the view tilted at 32 degrees a second.
         private const float CRANE_PAST_APRON = 16f;
+        private const float CRANE_PER_CLIMB = 1.5f;
         private const float CRANE_SWEEP_RADIANS = 0.45f;
         private const float CRANE_FROM_HEIGHT = 4f;
         internal const float CRANE_OVER_CROWN = 18f;
@@ -122,18 +128,24 @@ namespace BS3D.Effects
             //In from the rock's SIDE, never from the arena: a run laid on the line from the island starts beside
             //it, a few units under its rim, and the first cut photographed the island's edge and the hanging
             //field sliding past the lens. So the run comes in 50-110 degrees off that line, and a roll whose run
-            //still passes within APPROACH_ARENA_CLEARANCE of the arena is refused; if every roll is, the run comes
-            //in from the rock's far side, where the arena is behind it.
+            //still passes within APPROACH_ARENA_CLEARANCE of the arena is refused, and so is one over another rock, for as
+            //long as a clear one may still be rolled; if every roll is by the arena, the run comes in from the rock's far
+            //side, where the arena is behind it.
             Vector2 to = Vector2.Zero, from = Vector2.Zero;
-            bool found = false;
+            bool found = false, clear = false;
+            List<TerrainMirror.Footprint> rocks = TerrainMirror.OutbackFootprints(outback,
+                rock.Centre.Length() + rock.Reach + APPROACH_STOP_PAST_APRON + APPROACH_RUN);
 
-            for (int attempt = 0; attempt < 12 && !found; attempt++)
+            for (int attempt = 0; attempt < APPROACH_ROLLS && !clear; attempt++)
             {
                 float side = random.Next(2) == 0 ? 1f : -1f;
                 Vector2 outward = AridIntroPaths.Bearing(arenaBearing + side * AridIntroPaths.Roll(random, 0.87f, 1.92f));
-                to = rock.Centre + outward * (rock.Reach + APPROACH_STOP_PAST_APRON);
-                from = to + outward * APPROACH_RUN;
-                found = DistanceToOrigin(from, to) >= APPROACH_ARENA_CLEARANCE;
+                Vector2 end = rock.Centre + outward * (rock.Reach + APPROACH_STOP_PAST_APRON), start = end + outward * APPROACH_RUN;
+                if (DistanceToOrigin(start, end) < APPROACH_ARENA_CLEARANCE) continue;
+
+                clear = ClearOfRocks(start, end, rocks);
+                if (clear || !found) (from, to) = (start, end);
+                found = true;
             }
 
             if (!found)
@@ -142,7 +154,10 @@ namespace BS3D.Effects
                 from = to - towardsArena * APPROACH_RUN;
             }
 
-            Vector3[] path = AridIntroPaths.Hug(AridIntroPaths.Line(from, to), ground, APPROACH_CLEARANCE, 2f, APPROACH_SECONDS);
+            //Over the plain alone where no rock is under the run: its heights are rounded with the ground read on past its end,
+            //and past this one's end stands the rock itself, whose wall lifted the lens and jogged its last frames
+            Func<float, float, float> under = clear ? (x, z) => TerrainMirror.OutbackPlain(new Vector2(x, z), outback.Terrain) : ground;
+            Vector3[] path = AridIntroPaths.Hug(AridIntroPaths.Line(from, to), under, APPROACH_CLEARANCE, 2f, APPROACH_SECONDS);
 
             float level = outback.Terrain.LevelY;
             Vector3 lookAt = new(rock.Centre.X, level + (rock.CrownY - level) * APPROACH_LOOK_FRACTION, rock.Centre.Y);
@@ -160,11 +175,11 @@ namespace BS3D.Effects
             //Which side of the rock, and which way round, are rolled: every side of a bornhardt is a wall.
             float from = AridIntroPaths.Roll(random, 0f, MathHelper.TwoPi);
             float sign = random.Next(2) == 0 ? 1f : -1f;
-            float radius = rock.Reach + CRANE_PAST_APRON;
-            Vector2[] plan = AridIntroPaths.Arc(rock.Centre, from, from + sign * CRANE_SWEEP_RADIANS, radius, radius);
-
             float level = outback.Terrain.LevelY;
             float top = rock.CrownY + CRANE_OVER_CROWN;
+            float radius = MathF.Max(rock.Reach + CRANE_PAST_APRON, (top - level - CRANE_FROM_HEIGHT) * CRANE_PER_CLIMB);
+            Vector2[] plan = AridIntroPaths.Arc(rock.Centre, from, from + sign * CRANE_SWEEP_RADIANS, radius, radius);
+
             Vector3[] path = AridIntroPaths.Hug(plan, ground, CRANE_CLEARANCE, 3f, CRANE_SECONDS,
                 i => MathHelper.Lerp(level + CRANE_FROM_HEIGHT, top, Smooth(i, plan.Length)));
 
@@ -174,6 +189,24 @@ namespace BS3D.Effects
             Vector3 lookAt = new(rock.Centre.X, level + (rock.CrownY - level) * 0.7f, rock.Centre.Y);
 
             return new IntroShot("the crown", path, CRANE_SECONDS, fieldOfView * 1.15f, lookAt: lookAt);
+        }
+
+        //Whether a straight run keeps APPROACH_ROCK_CLEARANCE of every footprint, read at every unit of it
+        private static bool ClearOfRocks(Vector2 from, Vector2 to, List<TerrainMirror.Footprint> rocks)
+        {
+            int steps = (int)MathF.Ceiling(Vector2.Distance(from, to));
+            foreach (TerrainMirror.Footprint rock in rocks)
+            {
+                for (int i = 0; i <= steps; i++)
+                {
+                    Vector2 d = Vector2.Lerp(from, to, i / (float)steps) - rock.Centre;
+                    float along = Vector2.Dot(d, rock.Axis) / (rock.SemiLong + APPROACH_ROCK_CLEARANCE);
+                    float across = (d.X * -rock.Axis.Y + d.Y * rock.Axis.X) / (rock.SemiShort + APPROACH_ROCK_CLEARANCE);
+                    if (along * along + across * across < 1f) return false;
+                }
+            }
+
+            return true;
         }
 
         //The least distance from the arena's axis to a straight run.

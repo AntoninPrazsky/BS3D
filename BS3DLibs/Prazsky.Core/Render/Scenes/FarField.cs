@@ -52,7 +52,7 @@ namespace Prazsky.Core.Render
 
         //How far inside the camera grid's edge the ring takes over: a strip where both surfaces are drawn, so the
         //two different tessellations of the same ground can never open a crack of sky between them.
-        private const float FAR_RING_OVERLAP = 6f;
+        internal const float FAR_RING_OVERLAP = 6f;
 
         /// <summary>Where the far ground has become the sky behind it (FarField.fxh's FarFadeToSky). Past the ring's
         /// inner edge everywhere and short of its outer edge, so nothing about where the ring ends can show.</summary>
@@ -142,9 +142,10 @@ namespace Prazsky.Core.Render
         /// States the far fade for this frame's draws of <paramref name="effect"/>: the dome it fades into and the
         /// distances it runs over, and the ring clip OFF for the camera grid that draws first. A frame with no
         /// <see cref="SceneFrame.FarSky"/> gets no fade at all. <paramref name="latestStart"/> is the pass's own
-        /// <see cref="TerrainPass.FarFadeStartLatest"/>.
+        /// <see cref="TerrainPass.FarFadeStartLatest"/>, and <paramref name="ringAtEveryTier"/> its
+        /// <see cref="TerrainPass.RingAtEveryTier"/>.
         /// </summary>
-        public void Begin(Effect effect, in SceneFrame frame, float gridExtent, float latestStart = FAR_FADE_START_LATEST)
+        public void Begin(Effect effect, in SceneFrame frame, float gridExtent, float latestStart = FAR_FADE_START_LATEST, bool ringAtEveryTier = false)
         {
             FarFieldSlots slots = FarSlots(effect);
             slots.Ring?.SetValue(Vector4.Zero);
@@ -161,7 +162,7 @@ namespace Prazsky.Core.Render
             //The reduced tier draws no ring (FarRingDrawn), so its fade has to be complete inside the camera grid
             //instead: by the largest circle round the lens the grid covers on every side. Nearer than the ring's
             //fade, so a Low player sees less far - but still no edge, which is the part #551 is about.
-            if (!FarRingDrawn)
+            if (!FarRingDrawn && !ringAtEveryTier)
             {
                 end = gridExtent * Constants.HALF - FAR_RING_OVERLAP;
                 start = MathF.Min(start, end * FAR_FADE_REDUCED_START);
@@ -181,7 +182,8 @@ namespace Prazsky.Core.Render
         private const float FAR_FADE_REDUCED_START = 0.85f;
 
         /// <summary>
-        /// Whether the far ring is drawn: on every tier but the reduced one. Measured on Mars from a low camera
+        /// Whether the far ring is drawn: on every tier but the reduced one, and there too for a pass that asks
+        /// (<see cref="TerrainPass.RingAtEveryTier"/>). Measured on Mars from a low camera
         /// looking out over the mesas, the ring costs most of a millisecond on the desktop at 4K (docs/scenes.md,
         /// "The far field"), and the reduced tier exists for the machine that cannot spare one - so there the
         /// land ends at the grid, faded into the sky before it does (<see cref="Begin"/>).
@@ -205,12 +207,12 @@ namespace Prazsky.Core.Render
         /// its ring shaded on its laid depth measured dearer than drawn once (<see cref="VolcanoBackdrop"/>).
         /// </para>
         /// </summary>
-        public void DrawRing(Effect effect, Vector2 gridOrigin, float gridExtent, bool depthFirst = false)
+        public void DrawRing(Effect effect, Vector2 gridOrigin, float gridExtent, bool depthFirst = false, bool atEveryTier = false, float overlap = FAR_RING_OVERLAP)
         {
             FarFieldSlots slots = FarSlots(effect);
-            if (slots.Ring == null || !FarRingDrawn) return;
+            if (slots.Ring == null || !(FarRingDrawn || atEveryTier)) return;
 
-            slots.Ring.SetValue(new Vector4(gridOrigin.X, gridOrigin.Y, gridExtent * Constants.HALF - FAR_RING_OVERLAP, 1f));
+            slots.Ring.SetValue(new Vector4(gridOrigin.X, gridOrigin.Y, gridExtent * Constants.HALF - overlap, 1f));
             slots.Origin.SetValue(Vector2.Zero);
 
             //The rows wholly inside the camera grid are not drawn at all. The rows run outward in the index buffer, so
@@ -219,7 +221,7 @@ namespace Prazsky.Core.Render
             //only be clipped away pixel by pixel. For the Game's cameras that is the whole disk and two fifths of the
             //ring's rows; a lens whose grid covers less than FAR_RING_INNER round the arena (or none of it) draws the disk
             //from the row inside what it covers.
-            float covered = gridExtent * Constants.HALF - MathF.Max(MathF.Abs(gridOrigin.X), MathF.Abs(gridOrigin.Y)) - FAR_RING_OVERLAP;
+            float covered = gridExtent * Constants.HALF - MathF.Max(MathF.Abs(gridOrigin.X), MathF.Abs(gridOrigin.Y)) - overlap;
             int firstRow = covered > FAR_RING_INNER
                 ? _farDiskRows + Math.Clamp((int)(MathF.Log(covered / FAR_RING_INNER) / MathF.Log(_farRingGrowth)) - 1, 0, _farRingRows - _farDiskRows - 2)
                 : Math.Max((int)(covered / FAR_RING_INNER * _farDiskRows) - 1, 0);

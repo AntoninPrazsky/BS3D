@@ -89,6 +89,19 @@ namespace Prazsky.Core.Render
         public float FarFadeStartLatest { get; set; } = FarField.FAR_FADE_START_LATEST;
 
         /// <summary>
+        /// Whether the far ring is drawn at Low too, where the others' ground ends at the grid: the outback's formations stand
+        /// past it at every tier, and without the ring they stood on a strip of bare sky (#1227).
+        /// </summary>
+        public bool RingAtEveryTier { get; set; }
+
+        /// <summary>
+        /// How far inside the grid's edge the far ring takes over, world units. A ground as flat as the outback's is seen so nearly
+        /// edge on there that one pixel spans more than <see cref="FarField.FAR_RING_OVERLAP"/>, and the ring's clip, asked once a
+        /// pixel, left white dashes of sky along the seam below the supersampling tiers (#1227): such a ground states more.
+        /// </summary>
+        public float RingOverlap { get; set; } = FarField.FAR_RING_OVERLAP;
+
+        /// <summary>
         /// Takes a grid of <paramref name="gridN"/> vertices a side over <paramref name="extent"/> and resolves
         /// <paramref name="effect"/>'s per-frame parameters, <paramref name="timeParameter"/> being the name of
         /// the scene's own clock uniform (<c>PolarTime</c>, <c>DesertTime</c>, …), or null for a ground on which
@@ -180,7 +193,7 @@ namespace Prazsky.Core.Render
         /// <paramref name="holeRadius"/>. Leaves the blend state alpha and the rasterizer culling
         /// counter-clockwise, which is what the scene block expects after every terrain. <paramref name="beforeGrid"/>
         /// draws first, through the same effect with the frame's parameters and the far fade already pushed and the
-        /// grid's states current: the outback's formations (#967), which the grid stops on. <paramref name="blend"/> is what the
+        /// grid's states current: the outback's formations (#967), whose hidden plain then fails the depth test. <paramref name="blend"/> is what the
         /// grid is drawn with, opaque unless said: the tropical lagoon is premultiplied over the sand its shallows show (#968).
         /// </summary>
         public void Draw(in SceneFrame frame, float holeRadius, Action beforeGrid = null, BlendState blend = null)
@@ -204,7 +217,7 @@ namespace Prazsky.Core.Render
             _graphicsDevice.BlendState = blend ?? BlendState.Opaque;
             _graphicsDevice.RasterizerState = RasterizerState.CullNone;
 
-            _farField.Begin(Effect, frame, _extent, FarFadeStartLatest);
+            _farField.Begin(Effect, frame, _extent, FarFadeStartLatest, RingAtEveryTier);
             beforeGrid?.Invoke();
             _graphicsDevice.SetVertexBuffer(_vertexBuffer);
             _graphicsDevice.Indices = _indexBuffer;
@@ -227,7 +240,7 @@ namespace Prazsky.Core.Render
                 ground.Passes[0].Apply();
                 _graphicsDevice.DrawIndexedPrimitives(PrimitiveType.TriangleList, 0, 0, _indexCount / 3);
             }
-            if (DrawsFarRing) _farField.DrawRing(Effect, new Vector2(originX, originZ), _extent, depthFirst);
+            if (DrawsFarRing) _farField.DrawRing(Effect, new Vector2(originX, originZ), _extent, depthFirst, RingAtEveryTier, RingOverlap);
 
             _graphicsDevice.BlendState = BlendState.AlphaBlend;
             _graphicsDevice.RasterizerState = RasterizerState.CullCounterClockwise;

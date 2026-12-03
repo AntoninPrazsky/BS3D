@@ -18,9 +18,11 @@ namespace Prazsky.Core.Render
     /// <item><b>Dead timber</b>, bleached grey-white, lying about (<see cref="DeadwoodMesh"/>).</item>
     /// <item><b>Mulga and dead trees</b>, few and upright, most of them at a formation's foot, where the water runs off the
     /// rock (<see cref="AcaciaMesh"/>'s young and dead kinds in the outback's own colours): not the savanna's umbrella.</item>
+    /// <item><b>The blocks that have come off the rock</b> (#1227), on the formations' skirts of scree and round their feet: the one
+    /// thing here that stands on a footprint.</item>
     /// </list>
-    /// Nothing stands on a formation's footprint or on the island's bank. Deterministic off one seed; the formations are
-    /// <see cref="TerrainMirror.OutbackFootprints"/>, the very ellipses the plain stops on.
+    /// Nothing that grows stands on a formation's footprint or on the island's bank. Deterministic off one seed; the formations are
+    /// <see cref="TerrainMirror.OutbackFootprints"/>, the very ellipses the formations' meshes are laid over.
     /// </summary>
     public sealed class OutbackPlanting : IDisposable
     {
@@ -51,6 +53,10 @@ namespace Prazsky.Core.Render
         //under a pixel; and its colours, iron-stained and dusted with the plain's own red
         private const int GIBBER_NEAR = 3200, GIBBER_FAR = 1400;
         private const float GIBBER_NEAR_TO = 90f, GIBBER_FARTHEST = 180f;
+
+        //The fallen blocks (#1227) of a formation, on a skirt of scree and round a foot without one, and how far out they are laid
+        private const int BLOCKS_ON_SKIRT = 260, BLOCKS_AT_FOOT = 90;
+        private const float BLOCKS_FARTHEST = 480f;
         private static readonly Vector3 GIBBER = new(0.15f, 0.058f, 0.034f), GIBBER_DUSTED = new(0.32f, 0.12f, 0.055f);
 
         //The colours, linear: the hummocks' grey-green and their straw-dry tips, the saltbush's silver, the bleached
@@ -59,6 +65,8 @@ namespace Prazsky.Core.Render
         private static readonly Vector3 SALTBUSH = new(0.13f, 0.16f, 0.13f), SALTBUSH_DRY = new(0.20f, 0.20f, 0.15f);
         //Weathered grey, not bone: at the first cut's 0.42 a log with its stubs read as a white toy aeroplane on the red earth
         private static readonly Vector3 TIMBER = new(0.22f, 0.20f, 0.18f), TIMBER_DRY = new(0.30f, 0.28f, 0.25f);
+        //The fallen blocks: the rock's own red, and the paler inside of it where one broke
+        private static readonly Vector3 BLOCK = new(0.135f, 0.030f, 0.012f), BLOCK_PALE = new(0.20f, 0.050f, 0.019f);
         private static readonly Vector3 MULGA = new(0.055f, 0.075f, 0.045f), MULGA_DRY = new(0.10f, 0.10f, 0.06f);
         private static readonly Vector3 MULGA_BARK = new(0.07f, 0.045f, 0.032f), DEAD_TREE = new(0.30f, 0.28f, 0.25f);
 
@@ -260,6 +268,33 @@ namespace Prazsky.Core.Render
                 if (gibberAt[m].Count > 0)
                     Add(new ScatterBucket(device, gibber[m], gibberAt[m], GIBBER, GIBBER_DUSTED, dapple: 0.2f, bark: 0.3f,
                         detailOnly: false, fineMeshes: true), OutbackLayer.Gibber);
+
+            //--- The blocks that have come off the rock (#1227), at every tier: on a skirt of scree and round a foot, where the rock's own
+            //program paints the small ones. The same broken block, from a chair's size to a hut's, small ones by far the most
+            var blocksAt = Lists(gibber.Length);
+            foreach (TerrainMirror.Footprint f in footprints)
+            {
+                if (f.Outcrop || f.Centre.Length() > BLOCKS_FARTHEST) continue;
+
+                bool skirted = f.Kind is TerrainMirror.RockKind.Mesa or TerrainMirror.RockKind.Pillar;
+                Vector2 side = new(-f.Axis.Y, f.Axis.X);
+                for (int i = 0, tries = 0, count = skirted ? BLOCKS_ON_SKIRT : BLOCKS_AT_FOOT; i < count && tries < count * 12; tries++)
+                {
+                    float a = (float)rng.NextDouble() * MathHelper.TwoPi, u = MathHelper.Lerp(skirted ? 0.3f : 0.6f, 1.06f, MathF.Sqrt((float)rng.NextDouble()));
+                    Vector2 p = f.Centre + f.Axis * (MathF.Cos(a) * f.SemiLong * u) + side * (MathF.Sin(a) * f.SemiShort * u);
+                    float roll = (float)rng.NextDouble(), size = MathHelper.Lerp(0.5f, 3.4f, roll * roll * roll);
+
+                    //Not on a cliff: where the ground climbs away faster than a block would lie still
+                    float low = Ground(p.X, p.Y, size), here = height(p.X, p.Y);
+                    if (here - low > size * 1.1f || p.Length() < NEAREST + 6f) continue;
+                    blocksAt[rng.Next(gibber.Length)].Add(Planted(p.X, p.Y, size, 0.5f, 0.06f, 0f, laid: true));
+                    i++;
+                }
+            }
+            for (int m = 0; m < gibber.Length; m++)
+                if (blocksAt[m].Count > 0)
+                    Add(new ScatterBucket(device, gibber[m], blocksAt[m], BLOCK, BLOCK_PALE, dapple: 0.2f, bark: 0.3f,
+                        detailOnly: false, stone: 0.7f, footDust: GIBBER_DUSTED), OutbackLayer.Stones);
 
             Buckets = buckets.ToArray();
             Kinds = kinds.ToArray();
