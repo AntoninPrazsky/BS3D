@@ -49,6 +49,9 @@ namespace Prazsky.Core.Render
         /// <summary>The rocks strung along the waterline, green-capped with moss.</summary>
         public TropicalRockConfig Rocks { get; set; } = new();
 
+        /// <summary>The jungle on the far shore (#1218), High and Ultra.</summary>
+        public TropicalFarStandConfig FarStand { get; set; } = new();
+
         /// <summary>What lies and grows on the sand besides the palms and the rocks (#445).</summary>
         public TropicalDressingConfig Dressing { get; set; } = new();
 
@@ -63,7 +66,7 @@ namespace Prazsky.Core.Render
     /// The land, as one radial profile keyed on the distance to the waterline rather than the distance to
     /// the island: flat dry sand at the island's foot, a slope down through the waterline (which is where
     /// the profile crosses <see cref="TropicalWaterConfig.LevelY"/> by construction), the lagoon bed
-    /// hidden under opaque water, and the far shore ridge rising out of the water all around — with one
+    /// hidden under opaque water, and the far shore's hills rising out of the water all around — with one
     /// channel through it where the open sea reaches the horizon, so the lagoon is an island's lagoon
     /// and not a crater lake's.
     /// <para>
@@ -103,8 +106,8 @@ namespace Prazsky.Core.Render
         /// visible past the island are things that STAND UP</b> — the palms, the far ridge, the sky. A flat
         /// beach and a flat lagoon are equally invisible whatever their radii, so the lagoon is a feature of
         /// the raised vantages (the front end's orbit, the drop cinematic, the editor) and the far ridge is
-        /// what the play camera actually gets. That is where #268's effort went instead: making the ridge
-        /// read as a green jungle shore rather than a beige dune line.
+        /// what the play camera actually gets. That is where #268's effort went instead, and #1218's: hills of jungle
+        /// with a shape of their own (<see cref="HillHeight"/>, <see cref="TropicalFarStandConfig"/>).
         /// </para>
         /// </summary>
         public float ShoreRadius { get; set; } = 100f;
@@ -123,7 +126,7 @@ namespace Prazsky.Core.Render
         public float BeachRun { get; set; } = 22f;
 
         /// <summary>The lagoon bed's level, well under the water and invisible — the water is drawn
-        /// opaque. Only its rise into the far shore ridge is ever seen.</summary>
+        /// opaque. Only its rise into the far shore is ever seen.</summary>
         public float SeabedY { get; set; } = -19.5f;
 
         /// <summary>Mean radius at which the far shore begins to rise out of the water all around.</summary>
@@ -132,13 +135,16 @@ namespace Prazsky.Core.Render
         /// <summary>How far the far shore's own coastline wiggles around its mean.</summary>
         public float RingNoise { get; set; } = 36f;
 
-        /// <summary>Over how far the far shore rises from the bed to its crest. Wide, deliberately: a
-        /// tropical island's skyline is a jungle ridge, rounded and vegetated, not a crater rim.</summary>
+        /// <summary>Over how far the far shore rises from the bed to its front range's crest.</summary>
         public float RingWidth { get; set; } = 95f;
 
-        /// <summary>How high the far ridge crests above the bed. What decides whether the scene has a
-        /// skyline at all from the play camera's low lens — the Moon's highland-belt lesson.</summary>
-        public float HillHeight { get; set; } = 28f;
+        /// <summary>How high the front range's highest summits stand above the bed (#1218; 28 until then, one swell three degrees
+        /// high at the play lens). What decides whether the scene has a skyline at all from that low lens, the Moon's
+        /// highland-belt lesson. Its saddles are half as high, and a gully takes half of either.</summary>
+        public float HillHeight { get; set; } = 62f;
+
+        /// <summary>How high the range behind it stands above the bed, seen over the front one's saddles.</summary>
+        public float BackHeight { get; set; } = 92f;
 
         /// <summary>The bearing (radians) of the one channel cut through the far ridge, where the open
         /// sea reaches the horizon. Without it the ring closes and the lagoon reads as a crater lake.</summary>
@@ -154,17 +160,14 @@ namespace Prazsky.Core.Render
         public Rgb SandColorPale { get; set; } = new(0.52f, 0.48f, 0.40f);
 
         /// <summary>The far ridge's jungle green (linear).</summary>
-        public Rgb VegetationColor { get; set; } = new(0.055f, 0.13f, 0.035f);
+        public Rgb VegetationColor { get; set; } = new(0.042f, 0.092f, 0.026f);
 
         /// <summary>A drier, yellower green the ridge's canopy mottles towards.</summary>
-        public Rgb VegetationDry { get; set; } = new(0.14f, 0.15f, 0.045f);
+        public Rgb VegetationDry { get; set; } = new(0.098f, 0.122f, 0.034f);
 
         /// <summary>How much the wind combs the ridge's canopy in travelling bands — the savanna's grass
         /// trick, at a distance only the far shore can be seen from.</summary>
         public float CanopyWindStrength { get; set; } = 0.10f;
-
-        /// <summary>How strongly the ridge's canopy relief tilts the normal (world units of height).</summary>
-        public float CanopyRelief { get; set; } = 0.35f;
 
         /// <summary>A fine ripple relief on the near sand (world units) — what the surf leaves behind.</summary>
         public float SandRelief { get; set; } = 0.045f;
@@ -181,13 +184,53 @@ namespace Prazsky.Core.Render
         /// ring now, and this is also where its last fade to the drawn sky begins (FarField.fxh).</summary>
         public float HorizonHazeDistance { get; set; } = 480f;
 
-        /// <summary>The warm marine haze's own colour (linear), lit by the sky where it is applied.
-        /// Kept paler and weaker than the outback's red dust: clear tropical air, not dust.</summary>
-        public Rgb HazeTint { get; set; } = new(0.50f, 0.52f, 0.50f);
+        /// <summary>The air's length: the distance over which a surface gives up 1 - 1/e of its own light to the air in front of
+        /// it (#1218). Long, for a clear day at sea: the front range keeps five sixths of its green and the one behind it three
+        /// quarters.</summary>
+        public float AirDistance { get; set; } = 2200f;
+    }
 
-        /// <summary>How far the distance haze is carried from the dome's horizon colour towards
-        /// <see cref="HazeTint"/>. Low for the same reason: the scene keeps its own colours.</summary>
-        public float HazeStrength { get; set; } = 0.38f;
+    /// <summary>
+    /// The jungle on the lagoon's far shore on High and Ultra (#1218, <see cref="TropicalFarStand"/>): broadleaves over the front
+    /// range's near flank, palms on its beach.
+    /// </summary>
+    public sealed class TropicalFarStandConfig
+    {
+        /// <summary>Where it ends, from the arena's axis: past the front range's crest and inside the land's grid
+        /// (500 from the lens), whose triangles the trees stand on.</summary>
+        public float OuterRadius { get; set; } = 430f;
+
+        /// <summary>The grid a tree is jittered in, world units: a crown is wider, so they close over one another.</summary>
+        public float Spacing { get; set; } = 5.6f;
+
+        /// <summary>How high over the water the palms begin, and the jungle's edge, where they end.</summary>
+        public float PalmFoot { get; set; } = 0.7f;
+        public float JungleFoot { get; set; } = 3.4f;
+
+        /// <summary>The share of the beach's cells a palm stands in; the rest are low scrub from <see cref="ScrubFoot"/> up.</summary>
+        public float PalmShare { get; set; } = 0.6f;
+        public float ScrubFoot { get; set; } = 1.5f;
+
+        /// <summary>How tall the trees are that stand over the rest, and their share.</summary>
+        public float Emergent { get; set; } = 11f;
+        public float EmergentShare { get; set; } = 0.05f;
+
+        /// <summary>The broadleaves' leaves (linear), half of them each: a deep green and an olive, the two the ridge's own crowns
+        /// run between (<see cref="TropicalTerrainConfig.VegetationColor"/>, <see cref="TropicalTerrainConfig.VegetationDry"/>).</summary>
+        public Rgb JungleColor { get; set; } = new(0.044f, 0.088f, 0.024f);
+        public Rgb JungleOlive { get; set; } = new(0.084f, 0.110f, 0.028f);
+
+        /// <summary>The palms' fronds, yellower and lighter than the jungle behind them.</summary>
+        public Rgb PalmColor { get; set; } = new(0.130f, 0.165f, 0.040f);
+
+        /// <summary>Their trunks.</summary>
+        public Rgb BarkColor { get; set; } = new(0.17f, 0.14f, 0.11f);
+
+        /// <summary>How much lighter than the rest the young growth on some clumps is.</summary>
+        public float TipLight { get; set; } = 0.5f;
+
+        /// <summary>The planting's seed.</summary>
+        public int Seed { get; set; } = 121;
     }
 
     /// <summary>

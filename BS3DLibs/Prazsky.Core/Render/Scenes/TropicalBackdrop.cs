@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
+using Prazsky.Core.Camera;
 using System;
 using System.Collections.Generic;
 
@@ -28,6 +29,11 @@ namespace Prazsky.Core.Render
 
         private readonly Effect _tropicalEffect;
 
+        //High and Ultra's jungle on the far shore (#1218)
+        private TropicalFarStand _farStand;
+        private ICamera _standCamera;
+        private readonly Action _drawFarStand;
+
         //The land's camera grid and the pass that draws it (#580)
         private readonly TerrainPass _tropicalPass;
 
@@ -37,11 +43,26 @@ namespace Prazsky.Core.Render
         private readonly TerrainPass _lagoonPass;
         private readonly EffectParameter _lagoonPoolRadius;
 
-        //The beach and the far shore ridge are real geometry on the desert's grid density: the slopes
-        //here are the gentlest of any terrain scene (a beach, then a rounded jungle ridge), the
+        //The beach and the far shore's hills are real geometry on the desert's grid density: the beach is
+        //the gentlest ground of any terrain scene, the hills' gullies are some thirty units across (#1218), the
         //shading normal is per-pixel so no grid shows, and the silhouette is far away. 360 over 1000.
-        private const int TROPICAL_GRID_N = 360;
-        private const float TROPICAL_EXTENT = 1000f;
+        internal const int TROPICAL_GRID_N = 360;
+        internal const float TROPICAL_EXTENT = 1000f;
+
+        /// <summary>The ground as the grid's triangles draw it, which on the far shore's spurs stands up to 1.5 units off the
+        /// height field itself: a cell is 2.8 units across. It keeps the vertices it has worked out, for a planting asks for each a dozen times
+        /// over; let it go with the planting.</summary>
+        internal static Func<float, float, float> DrawnGround(TropicalSceneConfig config)
+        {
+            var known = new Dictionary<(float, float), float>();
+            float Vertex(float x, float z)
+            {
+                if (!known.TryGetValue((x, z), out float y)) known[(x, z)] = y = TerrainMirror.Tropical(x, z, config);
+                return y;
+            }
+            Func<float, float, float> vertex = Vertex;
+            return (x, z) => TerrainMirror.OnGrid(vertex, TROPICAL_GRID_N, TROPICAL_EXTENT, x, z);
+        }
 
         //How far inside the innermost waterline the lagoon's clip sits: Sea.fx flattens the swell over
         //a 4-unit calm band inside its clip radius, plus a unit tucked under the beach slope, so the
@@ -199,6 +220,10 @@ namespace Prazsky.Core.Render
             _palmShadowViewProjection = _palmEffect.Parameters["ShadowViewProjection"];
             BuildTropicalBuffers();
 
+            //The jungle on the far shore (#1218), on the triangles the land's grid draws
+            _farStand = new TropicalFarStand(_graphicsDevice, _tropicalEffect, _tropicalConfig, DrawnGround(_tropicalConfig));
+            _drawFarStand = () => _farStand?.Draw(_standCamera, Services.FarDetail);
+
             //Sand drifted against the drum, a few pale bits of coral and shell strewn past its foot
             _plants = new PlantPass(services, content);
             _berm = new IslandBermPlanting(_graphicsDevice, (x, z) => TerrainMirror.Tropical(x, z, _tropicalConfig), BERM_SEED + Services.SeedOffset,
@@ -283,6 +308,7 @@ namespace Prazsky.Core.Render
             effect.Parameters["RingNoise"].SetValue(terrain.RingNoise);
             effect.Parameters["RingWidth"].SetValue(MathF.Max(terrain.RingWidth, 1f));
             effect.Parameters["HillHeight"].SetValue(terrain.HillHeight);
+            effect.Parameters["BackHeight"].SetValue(terrain.BackHeight);
             effect.Parameters["ChannelBearing"].SetValue(terrain.ChannelBearing);
             effect.Parameters["ChannelSharpness"].SetValue(MathF.Max(terrain.ChannelSharpness, 1f));
 
@@ -309,12 +335,10 @@ namespace Prazsky.Core.Render
             _tropicalEffect.Parameters["VegetationColor"].SetValue(terrain.VegetationColor.ToVector3());
             _tropicalEffect.Parameters["VegetationDry"].SetValue(terrain.VegetationDry.ToVector3());
             _tropicalEffect.Parameters["CanopyWindStrength"].SetValue(terrain.CanopyWindStrength);
-            _tropicalEffect.Parameters["CanopyRelief"].SetValue(terrain.CanopyRelief);
             _tropicalEffect.Parameters["SandRelief"].SetValue(terrain.SandRelief);
             _tropicalEffect.Parameters["AmbientStrength"].SetValue(terrain.AmbientStrength);
             _tropicalEffect.Parameters["WindDirection"].SetValue(terrain.Wind.ToVector2());
-            _tropicalEffect.Parameters["HazeTint"].SetValue(terrain.HazeTint.ToVector3());
-            _tropicalEffect.Parameters["HazeStrength"].SetValue(terrain.HazeStrength);
+            _tropicalEffect.Parameters["AirDistance"].SetValue(MathF.Max(terrain.AirDistance, 1f));
             _tropicalEffect.Parameters["HorizonHazeDistance"].SetValue(terrain.HorizonHazeDistance);
 
             //Stored rather than pushed: the palms' and rocks' colours are the per-draw DiffuseColor now,
@@ -890,7 +914,9 @@ namespace Prazsky.Core.Render
         /// </summary>
         private void DrawTropicalTerrain(in SceneFrame frame)
         {
-            _tropicalPass.Draw(frame, Services.TerrainHoleRadius);
+            //The jungle before the ground it stands on, so the ground is turned away under it: the hills are its dearest pixels
+            _standCamera = frame.Camera;
+            _tropicalPass.Draw(frame, Services.TerrainHoleRadius, Services.FineMeshes ? _drawFarStand : null);
         }
 
         /// <summary>
@@ -1157,12 +1183,16 @@ namespace Prazsky.Core.Render
             }
         }
 
+        //The height the sun's map holds over the sand
+        private const float SHADOW_ABOVE = 28f;
+
         /// <inheritdoc/>
         public override bool TryShadowFit(out float groundY, out float below, out float above)
         {
             groundY = _tropicalConfig.Terrain.LevelY;
-            below = _tropicalConfig.Terrain.HillHeight * 0.5f;
-            above = _tropicalConfig.Terrain.HillHeight;
+            //What casts is the palms and the beach's scatter, and the palms are the tallest of it; the hills stand past the map
+            below = SHADOW_ABOVE * 0.5f;
+            above = SHADOW_ABOVE;
             return true;
         }
 
@@ -1240,6 +1270,8 @@ namespace Prazsky.Core.Render
         {
             DisposeTropical();
             _lagoonEffect?.Dispose();
+            _farStand?.Dispose();
+            _farStand = null;
             _berm?.Dispose();
             _berm = null;
         }

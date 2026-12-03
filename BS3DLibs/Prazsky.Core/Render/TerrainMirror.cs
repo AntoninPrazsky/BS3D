@@ -676,7 +676,7 @@ namespace Prazsky.Core.Render
 
         #endregion
 
-        #region The tropical beach (TropicalTerrain.fxh: TropicalHeight, CoastRadius, ShoreRingRadius, ChannelMask)
+        #region The tropical beach (TropicalTerrain.fxh: TropicalHeight, CoastRadius, ShoreRingRadius, ChannelMask, TropicalHills)
 
         /// <summary>
         /// The tropical terrain height at a world point, mirroring <c>TropicalTerrain.fxh</c>'s
@@ -705,20 +705,38 @@ namespace Prazsky.Core.Render
             float h = MathHelper.Lerp(terrain.LevelY + gentle, config.Water.LevelY, toWaterline);
             h = MathHelper.Lerp(h, terrain.SeabedY, toBed);
 
-            float ring = ShaderMath.SmoothStep(0f, terrain.RingWidth, r - TropicalRingRadius(b, terrain))
-                * (1f - TropicalChannelMask(b, terrain));
-
-            float qx = x + 26f * MathF.Sin(z * 0.011f + 2f);
-            float qz = z + 26f * MathF.Sin(x * 0.013f + 5f);
-
-            float rolling = 0.40f * MathF.Sin(qx * 0.020f + qz * 0.015f)
-                + 0.27f * MathF.Sin(-qx * 0.013f + qz * 0.024f + 1.5f)
-                + 0.19f * MathF.Sin(qx * 0.031f + qz * 0.026f + 3.0f)
-                + 0.14f * MathF.Sin(-qx * 0.056f + qz * 0.041f + 0.7f);
-
-            h += ring * terrain.HillHeight * (0.55f + 0.45f * (0.5f + 0.5f * rolling));
+            float inland = r - TropicalRingRadius(b, terrain);
+            if (inland > 0f) h += TropicalHills(new Vector2(x, z), r, inland, terrain) * (1f - TropicalChannelMask(b, terrain));
 
             return h;
+        }
+
+        private static float Saturate(float value) => MathHelper.Clamp(value, 0f, 1f);
+
+        //TropicalTerrain.fxh's constants of the same names (TropicalFarShoreTests holds the two together)
+        internal const float HILL_VALLEY = 80f, HILL_VALLEY_DEPTH = 0.5f, HILL_SPURS = 0.5f;
+        internal const float BACK_SPURS = 0.4f, BACK_BEGINS = 10f, BACK_RISES = 140f;
+
+        //The far shore's two ranges — TropicalTerrain.fxh's TropicalSummits and TropicalHills.
+        private static float TropicalHills(Vector2 p, float r, float inland, TropicalTerrainConfig terrain)
+        {
+            Vector2 along = p / r;
+
+            var q = new Vector2(p.X + 26f * MathF.Sin(p.Y * 0.011f + 2f), p.Y + 26f * MathF.Sin(p.X * 0.013f + 5f));
+
+            float broad = 1f - 2.2f * MathF.Abs(ShaderMath.Noise(q * 0.0155f));
+            float fine = 1f - 2.2f * MathF.Abs(ShaderMath.Noise(q * 0.037f + new Vector2(5.3f)));
+
+            float summits = 0.5f + 0.5f * Saturate(0.5f + ShaderMath.Noise(along * 3.1f + new Vector2(11.7f)));
+            float front = terrain.HillHeight * summits * ShaderMath.SmoothStep(0f, terrain.RingWidth, inland)
+                * (1f - HILL_VALLEY_DEPTH * ShaderMath.SmoothStep(terrain.RingWidth, terrain.RingWidth + HILL_VALLEY, inland));
+
+            float peaks = 0.45f + 0.55f * Saturate(0.5f + 1.2f * ShaderMath.Noise(along * 2.3f + new Vector2(37.1f)));
+            float back = terrain.BackHeight * peaks
+                * ShaderMath.SmoothStep(terrain.RingWidth + BACK_BEGINS, terrain.RingWidth + BACK_BEGINS + BACK_RISES, inland);
+
+            return front * (1f - HILL_SPURS * (1f - Saturate(0.66f * broad + 0.34f * fine)))
+                + MathF.Max(0f, back * (1f - BACK_SPURS * (1f - Saturate(0.85f * broad + 0.15f * fine))) - 0.6f * front);
         }
 
         //The waterline's radius at a bearing — TropicalTerrain.fxh's CoastRadius, in one change with it.

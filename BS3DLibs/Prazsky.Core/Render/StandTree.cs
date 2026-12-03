@@ -48,6 +48,10 @@ namespace Prazsky.Core.Render
             return new StandTree(world, trunk, height, radius, ForestScatterRenderer.BroadleafLightness(variant));
         }
 
+        /// <summary>A far tree of no planted variant, in the proportions it is given: the jungle's and the palms of the lagoon's far
+        /// shore (<see cref="TropicalFarStand"/>).</summary>
+        public static StandTree Of(Matrix world, float trunk, float crownHeight, float crownRadius, float tint) => new(world, trunk, crownHeight, crownRadius, tint);
+
         /// <summary>The same tree giving way to its planted one, which has arrived by <paramref name="share"/>.</summary>
         public StandTree Going(float share) => new(Place, new Vector4(Shape.X, Shape.Y, Shape.Z, share), Stance);
 

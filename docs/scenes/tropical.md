@@ -4,15 +4,15 @@ Part of [The scenes](../scenes.md).
 
 ## What it is
 
-The fourteenth `SceneKind` (#244): the island in the middle of a tropical lagoon. White-gold sand with palms and mossy rocks slopes through a wiggling waterline into turquoise water; some 300 units out a green shore ridge closes the horizon, with one channel to the open sea.
+The fourteenth `SceneKind` (#244): the island in the middle of a tropical lagoon. White-gold sand with palms and mossy rocks slopes through a wiggling waterline into turquoise water; some 300 units out [a far shore](#the-far-shore) of jungle hills closes the horizon, two ranges deep, with one channel to the open sea.
 
-- Code: `Tropical.fx`, `TropicalBackdrop`, `TropicalSceneConfig` (groups Terrain, Water, Palms, Rocks, Birds), `Palm.fx`, `PalmMesh`, `TerrainMirror.Tropical`. Grid `TROPICAL_GRID_N` 360 over `TROPICAL_EXTENT` 1000.
+- Code: `Tropical.fx`, `TropicalBackdrop`, `TropicalSceneConfig` (groups Terrain, FarStand, Water, Palms, Rocks, Birds), `TropicalFarStand`, `Palm.fx`, `PalmMesh`, `TerrainMirror.Tropical`. Grid `TROPICAL_GRID_N` 360 over `TROPICAL_EXTENT` 1000.
 - Launch: `scene=tropical`. No shipped level names it.
 - The first `IsSolidTerrainScene` with water (sand under the island; the lagoon starts past the beach, outside the hole). It **defaults to dome 1** on entry, overridable. The flock ([birds](birds.md)) circles the lagoon on its own `BirdsConfig`.
 
 ## Draw order and the lagoon
 
-`TropicalBackdrop` states its order: the land and the bank (`Draw`: opaque, depth-writing), then (`DrawBlended`) the lagoon depth-**READ** over the bed, then palms, rocks and flock.
+`TropicalBackdrop` states its order: the far shore's trees, the land and the bank (`Draw`: opaque, depth-writing), then (`DrawBlended`) the lagoon depth-**READ** over the bed, then palms, rocks and flock.
 
 - **The lagoon is `Sea.fx`**, with the tropical water values, and each water draw has **its own `Effect.Clone()`** (#580). ⚠ A NumPad2/V switch applies no config, so with one shared instance the scene switched to drew the other's water.
 - **The shore** (#968; the owner: the sea met the sand "sharp and unreal"). The references (`968-zimage`, `968-klein`) agree: clear water over wet sand at the edge, pale turquoise a few units out, then the lagoon's own colour, with a lace of foam where the swash dies. The beach's land is `TropicalTerrain.fxh`, included by `Tropical.fx` and by `Sea.fx` and pushed into both (`PushLand`), so the water reads its depth off the very height the sand is drawn from (`TerrainMirror.Tropical` still mirrors it; `mirrorcheck` PASS). In `Sea.fx`, behind `ShoreClarity` (0 on the open sea):
@@ -26,13 +26,23 @@ The fourteenth `SceneKind` (#244): the island in the middle of a tropical lagoon
 
 ## The land
 
-One radial profile keyed on the distance to the **waterline**: flat dry sand, a hermite down through the water level exactly at the coast, the lagoon bed, then the far shore's rise. The hermites meet at the coast, so waterline, wet band, fringe and clip share one figure. The waterline wobbles by sine octaves of **bearing**, the far shore by its own, and the ridge has one channel (a closed ring reads as a crater lake).
+One radial profile keyed on the distance to the **waterline**: flat dry sand, a hermite down through the water level exactly at the coast, the lagoon bed, then the far shore's two ranges. The hermites meet at the coast, so waterline, wet band, fringe and clip share one figure. The waterline wobbles by sine octaves of **bearing**, the far shore by its own, and the hills have one channel (a closed ring reads as a crater lake).
 
-- ⚠ **The height field is sines and hermite ramps ONLY, no gradient noise**, because `TerrainMirror.Tropical` mirrors it to plant on. Noisy things (sand patches, canopy mottle, wind bands) live in the pixel shader.
+- **The beach is sines and hermite ramps; the hills read gradient noise**, whose hash the CPU rolls bit for bit (`ShaderMath.Noise`), so `TerrainMirror.Tropical` mirrors both to plant on (`mirrorcheck` 0.0017 at worst). The hills are behind a branch on the distance inland, so the beach and the lagoon's bed never run their noise.
 - The near beach has a **wet band** keyed on height above water and a ripple that shades its troughs (`RIPPLE_SHADE`; domain scale 0.28, or it fades at a third of the distance); the far shore is jungle over a sand fringe.
 - ⚠ **Vegetation is two questions** (#268): a short radial gate says which landmass, and the ridge's height above water says how green (`SHORE_SAND_FRINGE`, `JUNGLE_RISE`). Keyed on the ridge's own rise ramp, greenness grew outward and the near flank was sand.
-- The haze is two stages, the arrangement the [outback](outback.md) had until #967 replaced its air, weaker: `HazeStrength` towards a sky-lit tint over `haze²`, then the dome's `HorizonColor`. ⚠ The last stage is `haze⁸`, not `haze⁴`: the ridge stands at 300–420 against a 480 haze distance, and at the fourth power its crest was already 48 % to the sky and the jungle came out beige.
+- **The air is an extinction by distance** (`TropicalAir`, `AirDistance` 2200, in one copy for the ground and the trees on it), towards the sky drawn behind the pixel, leaned to the zenith by `AIR_BLUE`: what scatters in over clear sea air is bluer than the skyline, and that sets the second range behind the first. ⚠ It replaced two stages of pale haze that were to be whole at 480 units, because the grid ended there; the hills stand at 300 to 450 and gave up half and more of their colour to it. The far ring and `FarFadeToSky` hide the land's end now.
 - **The foam line is on the land**, as lace from one gradient-noise octave, centred a little *above* the water (on it, it reads as a ring round the island).
+
+## The far shore
+
+The only land past the island the play camera sees, and it sees it in every frame. Until #1218 it was one smooth swell in a pale green (the owner: "too light and without detail"). The references (`1218-zimage`, `1218-klein`, `1218-flux3`) agree: a dark green front range of separate crowns with deep shaded gullies, a fringe of yellower palms over a thread of white beach, and smoother, bluer ranges over its saddles.
+
+- **Two ranges** (`TropicalHills`): a front one (`HillHeight` 62) rising from the beach over `RingWidth`, a valley, and a higher one behind (`BackHeight` 92) that shows over the first nearly all the way round. Summits and saddles follow one another by a noise of the bearing's direction, and down the flanks run spurs with gullies between them, a ridged noise in two scales. ⚠ A sum of sines has no spur: the sun had nothing to shade, whatever the colour.
+- **On every tier the jungle is painted on the ground** (`JungleCrown`): lit domes on a jittered lattice, each its own green, the dark between them, the sun wrapped round them. ⚠ Round crowns read as cobblestones; their edges wander by a noise the size of a clump of leaves (`CROWN_RAGGED`), which tilts them too. ⚠ Their slope is worked out, not read off the screen's derivatives: with no supersampling `PerturbNormalFromHeight` shaded the ridge in two-pixel squares.
+- **On High and Ultra trees stand on the front range** (`TropicalFarStand`, `TropicalFarStandConfig`, the technique `TropicalStand`): some 6,900 broadleaves, the forest's far mesh in crowded proportions of its own in a deep green and an olive, a few tall and pale over the rest, and 300 coconut palms on the beach (`StandPalmMesh`, 94 triangles). They stand on the triangles the land's grid draws (`TropicalBackdrop.DrawnGround`), not on the height field, which the 2.8-unit cells leave by up to 1.5 units on a spur. ⚠ Each crown takes the hollow or the spur of its ground into its tint: lit by their own normals alone the trees hid every fold of the hill. None stands down a crest's far side, where no lens under 40 units sees (`TropicalFarShoreTests`). Ultra draws the broadleaves finer.
+- **The trees are drawn before the ground under them**, through `TerrainPass.Draw`'s `beforeGrid`, so the ground, whose pixels are the dearest here, is turned away where they cover it.
+- The sun's shadow map does not reach the hills and is fitted as if they stood `SHADOW_ABOVE` over the sand (`TryShadowFit`), or taller hills would stretch it and coarsen the palms' shadows.
 
 ## Palms and rocks
 
@@ -51,4 +61,5 @@ One radial profile keyed on the distance to the **waterline**: flat dry sand, a 
 ## Costs to compare against
 
 - Desktop (RX 6900 XT), Testbed `scene=tropical sceneseed=0 sky=1 nopost nocap`, 1600×900: play camera 2.97 ms at ssaa 2, low grove camera 2.68; the Low tier's program (`detail=0 ssaa=1`) 1.69, so there is no reduced path. The laptop is not measured; if it misses budget, make `LIVE_PAIRS` a `PalmMesh` parameter.
+- **The far shore** (#1218), Testbed `scene=tropical sceneseed=0 sky=1 nopost fpscap=1000`, 3840x1500, before and after: at High (ssaa 2) the play view 5.90 and 6.36 ms, a low look straight at the hills (`campos=0,-5,20 camtarget=300,12,140 fov=43`) 9.81 and 9.97, the lagoon from above (`campos=-30,30,40 camtarget=40,-15,170`) 7.90 and 7.48, for the trees hide dear ground; Ultra's finer trees cost what High's do. Without the trees every pixel of the hills runs the painted crowns and three heights off four noises: the play view at ssaa 1 went from 4.59 to 5.75 ms as Medium draws it (`finemeshes=0`) and from 3.86 to 4.39 as Low does (`detail=0` too). A normal's three heights share one pair of summit noises (`TropicalSummits`) and the jungle skips the sand's ripple; before both, and with the trees drawn after the ground, the play view at High was 7.59.
 - The play camera pays for the beach's detail while seeing almost none of it (the coping hides the near sand; instances are submitted regardless).

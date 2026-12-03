@@ -15,10 +15,9 @@
 //
 //TWO THINGS THE HEIGHT FIELD DELIBERATELY IS NOT:
 //
-//  1. It is built from SINES AND HERMITE RAMPS ONLY, no gradient noise, because the C#
-//     TerrainMirror.Tropical mirrors it exactly to plant the palms and the rocks on the ground this
-//     shader draws — the same contract TerrainMirror.Savanna holds. Everything noisy (sand patches,
-//     grain, canopy mottle) lives in the pixel shader, where no plant ever asks for it.
+//  1. On the beach it is SINES AND HERMITE RAMPS ONLY, no gradient noise. The C# TerrainMirror.Tropical mirrors it
+//     exactly to plant the palms and the rocks on the ground this shader draws, the same contract TerrainMirror.Savanna
+//     holds; the far shore's hills (#1218) do read noise, the one the CPU rolls bit for bit (ShaderMath.Noise).
 //  2. The far ridge is RINGED, not a horizon of hills — and it carries ONE CHANNEL through it, carved
 //     by a cosine bump of the bearing, where the open sea reaches the horizon. A closed ring reads as
 //     a crater lake; the channel is what says the lagoon belongs to an island in an ocean.
@@ -35,7 +34,7 @@
 //pass and this reads it. See Shadows.fxh for what casts and what a receiver owes.
 #include "Shadows.fxh"
 
-//The shared noise library: gradient noise for the sand's patches and the canopy's mottle, combed fBm
+//The shared noise library: gradient noise for the sand's patches, the hills and their crowns, combed fBm
 //for the sand's wind ripple. Its hashes are the sine-free ones and its gradient noise fades
 //quintically, which matters here for the same reason it matters in the desert — these fields end up
 //driving a normal, and the cubic fade's discontinuous second derivative shows as faint lattice
@@ -74,10 +73,8 @@ float3 SandColorPale;
 float3 VegetationColor;
 float3 VegetationDry;
 
-//How strongly the wind combs the far canopy in travelling bands, and the two fine reliefs (sand
-//ripple, canopy) that tilt the normal.
+//How strongly the wind combs the far canopy in travelling bands, and the sand's ripple, which tilts the normal.
 float CanopyWindStrength;
-float CanopyRelief;
 float SandRelief;
 
 //How much of the sky's hemisphere light fills the flats
@@ -86,11 +83,9 @@ float AmbientStrength;
 //The wind, a direction in the XZ plane: it combs the canopy and lays the sand's ripple downwind.
 float2 WindDirection;
 
-//Airborne marine haze: how far the distance fade is carried from the dome's own horizon colour
-//towards HazeTint. Weaker than the outback's red dust — tropical air is clear, and the scene keeps
-//its own colours; the two-stage arrangement itself is the outback's, for the outback's reason.
-float3 HazeTint;
-float HazeStrength;
+//The air (#1218): AirDistance is its length, over which a surface gives up 1 - 1/e of its light to it. HorizonHazeDistance is
+//where the last fade to the drawn sky begins (FarField.cs reads it back), and the plants' haze (PlantPass).
+float AirDistance;
 float HorizonHazeDistance;
 
 //The wall clock, for the wind bands travelling through the far canopy.
@@ -126,6 +121,12 @@ static const float FOAM_STRENGTH = 0.55;   //how far the sand goes towards white
 static const float FOAM_LACE_SCALE = 0.75; //the lace's frequency, in cycles per world unit
 static const float FOAM_DRIFT = 0.10;      //how fast the lace creeps along the shore
 
+//How far the far shore's beach goes to pale dry sand
+static const float FAR_BEACH = 0.8;
+
+//How far the air's colour leans from the skyline's to the zenith's
+static const float AIR_BLUE = 0.45;
+
 //THE SAND UNDER THE LAGOON (#968). Sea.fx's shallows now let the bed show, and the light that reaches it has crossed
 //the water twice: the red goes first, so white sand under a metre of water is the pale turquoise every reference
 //(968-zimage, 968-klein) draws, and deeper it is gone into the lagoon's own colour. That tint is a multiplication,
@@ -144,6 +145,53 @@ static const float CAUSTIC_SPEED = 0.16;     //how fast the two layers drift
 static const float CAUSTIC_STRENGTH = 0.9;   //against the sun's own light on the sand
 static const float CAUSTIC_DEPTH = 0.6;      //how fast they fade with depth, per world unit
 static const float CAUSTIC_MAX_DEPTH = 3.0;  //and the depth past which no pixel computes them
+
+//THE JUNGLE ON THE FAR SHORE (#1218), a crown to a cell of a jittered lattice: lit domes with the dark between them, each crown
+//its own green. From a play lens the near flank stands 300 units out, where a crown is some thirty pixels across at 1080 rows.
+static const float CROWN_CELLS = 0.15;        //crowns a world unit: between six and seven units across
+static const float CROWN_HEIGHT = 2.6;        //how high a crown stands over the dark round it, world units (it tilts the normal)
+static const float CROWN_DARK = 0.30;         //how much light gets down between two crowns
+static const float CROWN_WRAP = 0.30;         //a crown scatters the light it takes, so the sun wraps this far round it
+static const float CROWN_RAGGED = 1.5;        //how far a crown's edge wanders, world units: round crowns on a lattice read as cobbles
+static const float CROWN_CLUMPS = 0.45;       //the clumps of leaves that edge is made of, cycles a world unit
+static const float CROWN_LEAVES = 0.55;       //how far a clump of leaves tilts the crown it is on
+
+//A crown's dome (1 its top, 0 the dark between) and its two rolls; `slope` is its height's, worked out and not read off the screen:
+//below High a pixel is a pixel, and the screen's derivatives (PerturbNormalFromHeight) shaded the whole ridge in two-pixel squares.
+//Of the four cells nearest, not nine: a crown missed by that stands over half a cell off, where its dome is in the dark anyway
+float3 JungleCrown(float2 xz, out float2 slope)
+{
+    float2 clumps = float2(GradientNoise2(xz * CROWN_CLUMPS), GradientNoise2(xz * CROWN_CLUMPS + 19.7));
+    float2 p = (xz + CROWN_RAGGED * 2.0 * clumps) * CROWN_CELLS;
+    float2 i = floor(p - 0.5);
+    float2 f = p - i;
+    float best = 8.0;
+    float2 roll = 0.0;
+    float2 off = 0.0;
+
+    [unroll]
+    for (int y = 0; y <= 1; y++)
+    {
+        [unroll]
+        for (int x = 0; x <= 1; x++)
+        {
+            float2 cell = float2(x, y);
+            float2 dice = NoiseHash22(i + cell);
+            float2 toSite = f - (cell + 0.5 + 0.4 * dice);
+            float d = dot(toSite, toSite);
+            if (d < best)
+            {
+                best = d;
+                roll = dice;
+                off = toSite;
+            }
+        }
+    }
+
+    slope = CROWN_HEIGHT * CROWN_CELLS * -4.0 * off + CROWN_LEAVES * clumps;
+
+    return float3(saturate((1.0 - 2.0 * best) * (1.0 + 0.9 * clumps.x)), roll * 0.5 + 0.5);
+}
 
 //--- The land ------------------------------------------------------------------------------------------
 
@@ -173,6 +221,28 @@ TropicalVertexOutput TropicalVS(TropicalVertexInput input)
     output.Position = mul(mul(float4(worldPosition, 1.0), View), Projection);
 
     return output;
+}
+
+//--- The air -------------------------------------------------------------------------------------------
+
+//AN EXTINCTION BY DISTANCE and nothing else (#1218, the outback's since #967). What it replaced was two stages: a pale tint by
+//the square of the distance, then the dome's HorizonColor by its eighth power, whole at 480 units because the grid ended there.
+//The ridge stands at 300 to 420, so it was laid over the jungle by a half and more and the owner saw pale hills with nothing on
+//them. Past the grid there is the far ring now, and the last fade to the drawn sky (FarFadeToSky) hides where it ends.
+//
+//The air's own colour is the sky drawn behind the pixel, leaned to the zenith's: what scatters in over a few kilometres of clear
+//sea air is bluer than the skyline, and it is what sets the second range behind the first. The ground and the far shore's trees
+//take it here, in one copy.
+float3 TropicalAir(float3 color, float3 worldPosition)
+{
+    float3 toPixel = worldPosition - CameraPosition;
+    float dist = length(toPixel);
+    bool farSky = FarFade.y > FarFade.x;
+    float3 behind = farSky ? FarSkyAt(toPixel.y / max(dist, 1e-3)) : HorizonColor;
+
+    color = lerp(color, lerp(behind, ZenithColor, AIR_BLUE), 1.0 - exp(-dist / AirDistance));
+
+    return FarFadeToSky(color, worldPosition);
 }
 
 //--- The surface ---------------------------------------------------------------------------------------
@@ -207,9 +277,13 @@ float4 TropicalSurface(TropicalVertexOutput input)
     //is what left a Mach-band grid across the old dunes; evaluated per pixel the shading is smooth
     //whatever the tessellation.
     float e = 1.5;
-    float here = TropicalHeight(worldPosition.xz);
-    float hx = TropicalHeight(worldPosition.xz + float2(e, 0.0));
-    float hz = TropicalHeight(worldPosition.xz + float2(0.0, e));
+    float2 summits = 0.0;
+    [branch]
+    if (length(worldPosition.xz) > RingRadius - RingNoise - e)
+        summits = TropicalSummits(worldPosition.xz);
+    float here = TropicalHeightUnder(worldPosition.xz, summits);
+    float hx = TropicalHeightUnder(worldPosition.xz + float2(e, 0.0), summits);
+    float hz = TropicalHeightUnder(worldPosition.xz + float2(0.0, e), summits);
 
     float2 slope = float2(hx - here, hz - here) / e;
     float3 baseNormal = normalize(float3(-slope.x, 1.0, -slope.y));
@@ -229,18 +303,18 @@ float4 TropicalSurface(TropicalVertexOutput input)
     float b = atan2(worldPosition.z, worldPosition.x);
 
     //The gate is now SHORT — a couple of units of feather either side of the far coastline. It only
-    //separates the two landmasses; it no longer decides how green anything is.
-    float onRidge = smoothstep(-2.0, 8.0, length(worldPosition.xz) - ShoreRingRadius(b))
-        * (1.0 - ChannelMask(b));
+    //separates the two landmasses; it no longer decides how green anything is. The channel needs no gate of its own: its ground
+    //is under the water, and the hills going down to it are as green as the rest (gated, the range's end stood bare, #1218).
+    float onRidge = smoothstep(-2.0, 8.0, length(worldPosition.xz) - ShoreRingRadius(b));
 
     //The bare band every shore keeps at its waterline, and the rise over which the jungle closes above
     //it. Form constants rather than config dials (the meadow's rosette rule): they say what a shore IS,
-    //and the ridge stands 15–28 units out of the water, so all but its own beach comes up green.
+    //and the hills stand tens of units out of the water, so all but their own beach comes up green.
     float fringe = smoothstep(SHORE_SAND_FRINGE, SHORE_SAND_FRINGE + JUNGLE_RISE, here - WaterLevelY);
     float green = onRidge * fringe;
 
     //A broad field doing two jobs: the sand's patch tone and the canopy's dry patches. One octave —
-    //everything above this scale is carried by the canopy mottle and the grain, and nothing below the
+    //everything above this scale is carried by the crowns and the grain, and nothing below the
     //pixel frequency at any distance this is drawn from.
     float broad = GradientNoise2(worldPosition.xz * 0.017);
 
@@ -258,7 +332,11 @@ float4 TropicalSurface(TropicalVertexOutput input)
     //Four octaves rather than three, since the coarsest is now three times coarser: the family still reaches
     //down to the half-unit detail the near sand had, and the band-limit drops each one as it becomes
     //unresolvable rather than all of them at once.
-    float ripple = Fbm2Combed(worldPosition.xz * rippleDomain, WindDirection, 2.2, 4, footprint * rippleDomain);
+    //Behind a branch: under the jungle there is no sand to see, and it was four octaves on every pixel of the hills.
+    float ripple = 0.0;
+    [branch]
+    if (green < 1.0)
+        ripple = Fbm2Combed(worldPosition.xz * rippleDomain, WindDirection, 2.2, 4, footprint * rippleDomain);
 
     //--- The sand --------------------------------------------------------------------------------------
     float3 sand = lerp(SandColor, SandColorPale, saturate(0.5 + broad * 1.6));
@@ -272,7 +350,10 @@ float4 TropicalSurface(TropicalVertexOutput input)
     //which is how a beach says where its surf dies. Keyed on HEIGHT above the water, not on distance
     //to the coast, so it follows the wiggling waterline of either coast exactly.
     float wet = 1.0 - smoothstep(0.12, 1.05, here - WaterLevelY);
-    sand *= lerp(1.0, 0.60, wet);
+    sand *= lerp(1.0, 0.60, wet * (1.0 - onRidge * FAR_BEACH));
+
+    //The far shore's beach is a thread under the jungle, and the references draw it as the brightest line in the picture
+    sand = lerp(sand, SandColorPale * 1.3, onRidge * FAR_BEACH);
 
     //The foam line, over the wet band and inside it. It is LACE and not a stripe: a swash line is scalloped,
     //and a smooth band at a constant height reads as a contour drawn round the island - which is exactly
@@ -291,34 +372,31 @@ float4 TropicalSurface(TropicalVertexOutput input)
     float grainFade = saturate(1.0 - footprint * 90.0);
     sand *= 1.0 + NoiseHash22(floor(worldPosition.xz * 45.0)).x * 0.14 * grainFade;
 
-    //--- The canopy ------------------------------------------------------------------------------------
-    //Two scales of broken foliage — the forest floor's lesson that a two-scale mottle is what reads
-    //as vegetation and a one-scale patch reads as camouflage — both band-limited against the footprint,
-    //which at the distances the ridge is seen from is most of the point.
-    float canopyDomain = 0.045;
-    float canopy = Fbm2BandLimited(worldPosition.xz * canopyDomain, 3, footprint * canopyDomain);
+    //--- The jungle ------------------------------------------------------------------------------------
+    //Behind a branch, so the beach never looks a crown up. The crowns fade into their own mean where one is under a few pixels.
+    float3 veg = 0.0;
+    float2 crownSlope = 0.0;
+    [branch]
+    if (green > 0.0)
+    {
+        float3 tree = JungleCrown(worldPosition.xz, crownSlope);
+        float seen = saturate(1.6 - footprint * CROWN_CELLS * 3.2);
+        float crown = lerp(0.6, tree.x, seen);
+        crownSlope *= seen * green * green;
 
-    float3 veg = lerp(VegetationColor, VegetationDry, saturate(0.5 - broad * 1.4 + canopy * 1.1));
+        veg = lerp(VegetationColor, VegetationDry, saturate(0.42 - broad * 1.5 + (tree.y - 0.5) * 0.9 * seen));
+        veg *= lerp(CROWN_DARK, 1.15, crown) * (1.0 + (tree.z - 0.5) * 0.5 * seen);
 
-    //Travelling wind bands through the canopy, the savanna's grass trick at a distance: brightness
-    //riding a plane wave laid along the wind. Mild — at this range it is a shimmer in the green, not
-    //a pattern.
-    veg *= 1.0 + CanopyWindStrength * sin(dot(worldPosition.xz, WindDirection) * 0.14 - TropicalTime * 1.2);
-
-    //Shading between the canopy's masses: the cheap ambient occlusion every scene here leans on, so a
-    //shadowed flank of the ridge is not a flat patch of colour. Rides the mottle, not the mask.
-    veg *= 0.80 + 0.30 * saturate(0.5 + canopy * 1.6);
+        //The wind in the canopy: brightness riding a plane wave laid along it, the savanna's grass trick at a distance. Mild.
+        veg *= 1.0 + CanopyWindStrength * sin(dot(worldPosition.xz, WindDirection) * 0.14 - TropicalTime * 1.2);
+    }
 
     float3 albedo = lerp(sand, veg, green);
 
     //--- Normal ----------------------------------------------------------------------------------------
-    //ONE height field for the fine relief and ONE perturbation off it, the two materials' reliefs
-    //lerped by the same mask their colours are (the outback's rule: two PerturbNormalFromHeight calls
-    //would be two more pairs of screen derivatives for a result that is a lerp of the inputs anyway).
-    //The sand's ripple (computed up in the sand block, since it shades as well as tilts) and the canopy's,
-    //which runs at its own two scales with no grain — a crown of leaves from far away has none of.
-    float relief = lerp(ripple * SandRelief, canopy * CanopyRelief, green);
-    float3 normal = PerturbNormalFromHeight(baseNormal, worldPosition, relief);
+    //The crowns' slope on the ground's own, then the sand's ripple, which also shaded it above
+    float3 crowned = normalize(float3(-slope.x - crownSlope.x, 1.0, -slope.y - crownSlope.y));
+    float3 normal = PerturbNormalFromHeight(crowned, worldPosition, ripple * SandRelief * (1.0 - green));
 
     //--- Lighting --------------------------------------------------------------------------------------
     float sunlight = CloudSunlight(worldPosition, SunDirection);
@@ -330,7 +408,8 @@ float4 TropicalSurface(TropicalVertexOutput input)
     if (ShadowStrength > 0.0)
         sunlight *= SunShadow(worldPosition, baseNormal, SunDirection);
 
-    float ndotl = saturate(dot(normal, SunDirection));
+    float wrap = CROWN_WRAP * green;
+    float ndotl = saturate((dot(normal, SunDirection) + wrap) / (1.0 + wrap));
 
     //Hemisphere sky light: up-facing ground takes the zenith, faces turned to the skyline take the horizon
     float3 skyAmbient = lerp(HorizonColor, ZenithColor, saturate(normal.y * 0.5 + 0.5));
@@ -361,34 +440,7 @@ float4 TropicalSurface(TropicalVertexOutput input)
         color *= lerp(1.0, BED_BRIGHT, smoothstep(0.0, BED_BRIGHT_RAMP, underwater)) * exp(-2.0 * underwater * BED_EXTINCTION);
     }
 
-    //--- The air ---------------------------------------------------------------------------------------
-    //The outback's two-stage fade, for the outback's reason: the mid-distance keeps the scene's own
-    //colour under any dome (aerial perspective tinting the far shore with a teal horizon is correct
-    //and still the wrong picture at strength), and only the last stretch arrives at the dome's exact
-    //HorizonColor, so the terrain's edge has no seam against the sky it does not match. The tint is
-    //weak and near-neutral here — clear marine air, not dust.
-    float3 skyLight = HorizonColor + SunColor * 0.35;
-    float skyLuminance = dot(skyLight, float3(0.2126, 0.7152, 0.0722));
-
-    float3 hazeLit = HazeTint * lerp(skyLuminance.xxx, skyLight, 0.45);
-
-    float haze = saturate(dist / HorizonHazeDistance);
-    float haze2 = haze * haze;
-    float haze4 = haze2 * haze2;
-
-    color = lerp(color, hazeLit, HazeStrength * haze2);
-
-    //The eighth power, where the outback used the fourth while it had this arrangement (until #967) — and the
-    //difference was the two scenes' compositions, not taste. The outback's far field was empty plain and arriving at
-    //the dome's exact horizon colour early cost it nothing; THIS scene's horizon IS a feature, the green
-    //ridge that closes the lagoon, and it stands at 300–420 units against a haze distance pinned at 480
-    //by the grid's own half-extent (see HorizonHazeDistance). At the fourth power the ridge's crest was
-    //already 48 % of the way to the sky, which is what turned the jungle beige and left #268 measuring
-    //(204, 199, 168) across it — red over green, with no green in it anywhere. The eighth still reaches 1
-    //at the grid's edge, so the seam it exists to hide is still hidden; it just stops eating the ridge.
-    color = lerp(color, HorizonColor, haze4 * haze4);
-
-    return float4(FarFadeToSky(color, worldPosition), 1.0);
+    return float4(TropicalAir(color, worldPosition), 1.0);
 }
 
 float4 TropicalPS(TropicalVertexOutput input) : COLOR
@@ -429,6 +481,61 @@ technique TropicalDepth
     }
 };
 #endif
+
+//--- The jungle on the far shore (#1218) ----------------------------------------------------------------
+
+//High and Ultra's trees on the front range (TropicalFarStand): broadleaves by the thousand and the beach's palms, instanced in
+//a far stand's units (StandTree.fxh, the daytime forest's and the aurora's), lit as the painted crowns under them are and in
+//their air.
+#include "StandTree.fxh"
+
+float3 StandAlbedo;      //this kind's leaves (linear)
+float3 StandBark;        //and its trunk and limbs
+float StandTipLight;     //how much lighter the young growth on some clumps is
+
+struct StandVertexOutput
+{
+    float4 Position : SV_POSITION;
+    float3 WorldPosition : TEXCOORD0;
+    float3 Normal : TEXCOORD1;
+    float3 Material : TEXCOORD2;     //bark, leaves or young growth; the light that gets to it; the tint
+};
+
+StandVertexOutput StandVS(StandVertexInput input, StandInstanceInput instance)
+{
+    StandVertexOutput output;
+
+    float3 world = StandTreePosition(input, instance, 1.0);
+
+    output.WorldPosition = world;
+    output.Normal = StandTreeNormal(input.Normal, instance);
+    output.Material = float3(input.Material.xy, instance.Shape.z);
+    output.Position = mul(mul(float4(world, 1.0), View), Projection);
+
+    return output;
+}
+
+float4 StandPS(StandVertexOutput input) : COLOR
+{
+    float3 normal = normalize(input.Normal);
+    float3 albedo = StandAlbedo * input.Material.z * (1.0 + StandTipLight * saturate(input.Material.x));
+    albedo = lerp(albedo, StandBark, saturate(-input.Material.x));
+
+    float wrap = saturate((dot(normal, SunDirection) + CROWN_WRAP) / (1.0 + CROWN_WRAP));
+    float3 sky = lerp(HorizonColor, ZenithColor, saturate(normal.y * 0.5 + 0.5));
+    float3 color = albedo * input.Material.y * (sky * AmbientStrength + SunColor * wrap * CloudSunlight(input.WorldPosition, SunDirection));
+
+    return float4(TropicalAir(color, input.WorldPosition), 1.0);
+}
+
+technique TropicalStand
+{
+    pass P0
+    {
+        VertexShader = compile VS_SHADERMODEL StandVS();
+        PixelShader = compile PS_SHADERMODEL StandPS();
+    }
+};
 
 //--- The height probe (#590) ----------------------------------------------------------------------------
 

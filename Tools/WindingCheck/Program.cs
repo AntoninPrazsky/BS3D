@@ -209,6 +209,8 @@ namespace BS3D.Tools.WindingCheck
                 yield return ($"StandBroadleafMesh near {roll}", () => StandBroadleafMesh.Near(d, roll));
                 yield return ($"StandBroadleafMesh far {roll}", () => StandBroadleafMesh.Far(d, roll));
             }
+            //And the palms of the lagoon's far shore (#1218), whose jungle is the broadleaves above
+            foreach (int roll in StandPalmMesh.ROLLS) yield return ($"StandPalmMesh {roll}", () => new StandPalmMesh(d, roll));
             yield return ("ForestFireflies", () => new ForestFireflies(d, fx, new ForestSceneConfig(), 0.3f));
             //The forest's lamps round the island (#1166): the pole, its ironwork, the shade's lining and the bulb; and the wind
             //turbine on the hills: the tower with its nacelle and spinner, the rotor, the aviation light
