@@ -327,8 +327,10 @@ namespace Prazsky.Core.Render
         /// <param name="seed">The shapes' own seed, never the planting's stream, so where the rocks lie does not move.</param>
         /// <param name="dust">The ground's colour (linear) dusted on the foot and the top, <see cref="ScatterBucket.FootDust"/>.</param>
         /// <param name="stone">How deep the stone's surface goes, <see cref="ScatterBucket.Stone"/>.</param>
+        /// <param name="cells">Whether the rocks are laid out by cell round the axis (<see cref="ScatterBucket.Cells"/>).</param>
+        /// <param name="mossy">Whether <paramref name="dust"/> is moss (<see cref="ScatterBucket.Mossy"/>).</param>
         public FracturedRockSet(GraphicsDevice device, List<ModelInstance>[,] blocks, List<ModelInstance>[,] boulders,
-            Func<int, float> boulderHeight, int seed, Vector3 rock, Vector3 rockDusted, Vector3 dust, float stone = 1f)
+            Func<int, float> boulderHeight, int seed, Vector3 rock, Vector3 rockDusted, Vector3 dust, float stone = 1f, bool cells = false, bool mossy = false)
         {
             var buckets = new List<ScatterBucket>();
             void Add(List<ModelInstance>[,] instances, int salt, Func<int, float> height)
@@ -347,7 +349,7 @@ namespace Prazsky.Core.Render
                         _owned.Add(mesh);
                         _owned.Add(caster);
                         var bucket = new ScatterBucket(device, mesh, instances[m, k], rock, rockDusted, dapple: 0f, bark: 0f,
-                            detailOnly: false, fineMeshes: true, stone: stone, footDust: dust, casterMesh: caster);
+                            detailOnly: false, fineMeshes: true, stone: stone, footDust: dust, casterMesh: caster, cells: cells, mossy: mossy);
                         _owned.Add(bucket);
                         buckets.Add(bucket);
                     }

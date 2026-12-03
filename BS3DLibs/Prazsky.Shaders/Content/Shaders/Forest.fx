@@ -109,6 +109,7 @@ float MossHeight;
 //FOREST_CROWN_MAX_RADIUS so the 3x3 cells searched always hold every crown that can shade a point). Strength is the
 //darkest a crown's middle can make the floor, and it and whether the cell holds a tree at all (FOREST_CELL_PLANTED
 //of them do) are the hash's too: a grid of equal crowns with equal shadows reads as polka dots, not as a wood.
+static const float SEAT_SHADE = 0.8;     //how dark the floor is against what stands on it (#1224)
 static const float FOREST_SHADOW_CELL = 9.0;
 static const float FOREST_SHADOW_MIN_H = 5.0;
 static const float FOREST_SHADOW_MAX_H = 11.0;
@@ -339,7 +340,9 @@ float ForestShadow(float3 worldPosition, float3 sunDir, float density)
 //parse a uniform argument in a compile statement ("Unexpected token 't' found. Expected CloseParenthesis").
 //The floor at a point of the ground, its surface turned to `baseNormal`: the terrain's own (ForestFloor below) or the
 //bank's round the island's foot (ForestBankPS, #983), so the two wear one floor and meet without a seam
-float4 ForestFloorAt(float3 worldPosition, float3 baseNormal, bool detail)
+//`seat` is what a seat's floor carries past the ground's (#1224, ForestSeatPS): x how near the wood it lies against, y how much of it
+//is dug earth. A literal zero everywhere else, so it folds away there and the ground's program is the one it was.
+float4 ForestFloorAt(float3 worldPosition, float3 baseNormal, bool detail, float2 seat)
 {
     float footprint = length(fwidth(worldPosition.xz));
     float2 xz = worldPosition.xz;
@@ -393,12 +396,12 @@ float4 ForestFloorAt(float3 worldPosition, float3 baseNormal, bool detail)
 
     //Bilberry: low dark-green patches several units across on the damp ground, broken into leafy clumps up close
     float leafy = 0.75 + 0.5 * fine;
-    float undergrowth = smoothstep(-0.1, 0.15, broad + UndergrowthCoverage - 0.5) * lerp(0.5, 1.0, slope);
+    float undergrowth = smoothstep(-0.1, 0.15, broad + UndergrowthCoverage - 0.5) * lerp(0.5, 1.0, slope) * (1.0 - seat.x);
     floor = lerp(floor, UndergrowthColor * leafy, undergrowth);
 
     //Pale dry grass on the dry ground where the clearing stands open to the sun, fading out towards its edge
     float open = 1.0 - smoothstep(ClearingRadius * 0.45, ClearingRadius * 0.85, length(xz));
-    float dry = smoothstep(-0.1, 0.2, DryGrassCoverage - 0.5 - broad) * open * (1.0 - undergrowth);
+    float dry = smoothstep(-0.1, 0.2, DryGrassCoverage - 0.5 - broad) * open * (1.0 - undergrowth) * (1.0 - seat.x);
     floor = lerp(floor, DryGrassColor * (0.85 + 0.3 * leafy), dry);
 
     //The moss last, over everything, with a darker contact rim in the litter round each cushion - the cue that it
@@ -406,6 +409,11 @@ float4 ForestFloorAt(float3 worldPosition, float3 baseNormal, bool detail)
     float rim = saturate(moss * (1.0 - moss) * 4.0) * mossResolved;
     floor *= 1.0 - 0.3 * rim;
     floor = lerp(floor, lerp(ForestColorDark, ForestColor, saturate(0.5 + 0.8 * fine)), moss);
+
+    //A seat: the earth a pole was dug into, and the dark under everything that stands, deepest in the angle between it and the
+    //ground, where neither the sky nor the sun reaches
+    floor = lerp(floor, EarthColor * (0.8 + 0.4 * leafy), seat.y * smoothstep(0.1, 0.7, seat.x + 0.35 * tone));
+    floor *= 1.0 - SEAT_SHADE * seat.x * seat.x;
 
     //Wind over the clearing, and on a forest floor this is the ONLY thing the wind does: patches of shade
     //running across the ground as the canopy moves over it. Same dial and the same range it always had; what
@@ -503,7 +511,7 @@ float4 ForestFloor(ForestVertexOutput input, bool detail)
 {
     float3 worldPosition = input.WorldPosition;
 
-    return ForestFloorAt(worldPosition, TerrainNormal(worldPosition.xz), detail);
+    return ForestFloorAt(worldPosition, TerrainNormal(worldPosition.xz), detail, float2(0.0, 0.0));
 }
 
 //Two programs from one body. "Forest" is the authored floor; "ForestReduced" is the same floor without the
@@ -559,8 +567,8 @@ ForestBankVertexOutput ForestBankVS(ForestBankVertexInput input)
     return output;
 }
 
-float4 ForestBankPS(ForestBankVertexOutput input) : COLOR { return ForestFloorAt(input.WorldPosition, normalize(input.Normal), true); }
-float4 ForestBankReducedPS(ForestBankVertexOutput input) : COLOR { return ForestFloorAt(input.WorldPosition, normalize(input.Normal), false); }
+float4 ForestBankPS(ForestBankVertexOutput input) : COLOR { return ForestFloorAt(input.WorldPosition, normalize(input.Normal), true, float2(0.0, 0.0)); }
+float4 ForestBankReducedPS(ForestBankVertexOutput input) : COLOR { return ForestFloorAt(input.WorldPosition, normalize(input.Normal), false, float2(0.0, 0.0)); }
 
 technique ForestBank
 {
@@ -577,6 +585,38 @@ technique ForestBankReduced
     {
         VertexShader = compile VS_SHADERMODEL ForestBankVS();
         PixelShader = compile PS_SHADERMODEL ForestBankReducedPS();
+    }
+};
+
+//A SEAT (#1224, ForestSeats): the litter gathered against whatever stands or lies on the floor, the floor itself as the bank is. Its
+//mesh rises against the wood and goes under the ground at its rim, where its normal is the ground's and `seat` is zero, so the rim is no
+//line. High and Ultra only, so there is one program.
+struct ForestSeatVertexOutput
+{
+    float4 Position : SV_POSITION;
+    float3 WorldPosition : TEXCOORD0;
+    float3 Normal : TEXCOORD1;
+    float2 Seat : TEXCOORD2;
+};
+
+ForestSeatVertexOutput ForestSeatVS(ForestBankVertexInput input)
+{
+    ForestSeatVertexOutput output;
+    output.WorldPosition = input.Position.xyz;
+    output.Normal = input.Normal;
+    output.Seat = input.TextureCoordinate;
+    output.Position = mul(mul(float4(input.Position.xyz, 1.0), View), Projection);
+    return output;
+}
+
+float4 ForestSeatPS(ForestSeatVertexOutput input) : COLOR { return ForestFloorAt(input.WorldPosition, normalize(input.Normal), true, input.Seat); }
+
+technique ForestSeat
+{
+    pass P0
+    {
+        VertexShader = compile VS_SHADERMODEL ForestSeatVS();
+        PixelShader = compile PS_SHADERMODEL ForestSeatPS();
     }
 };
 

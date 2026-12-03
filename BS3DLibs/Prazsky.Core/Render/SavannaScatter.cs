@@ -109,6 +109,21 @@ namespace Prazsky.Core.Render
         public float BarkRelief { get; }
 
         /// <summary>
+        /// How a stem with <see cref="BarkRelief"/> darkens going up into its crown (#1224), zero for one that stands in the open: the
+        /// height over the foot where it begins and one over the height it takes, in the tree's own units, and the shade it comes to.
+        /// The forest's spruces, whose trunk and crown's stem are one mesh, carry it. Only <see cref="PlantPass"/> states it.
+        /// </summary>
+        public Vector3 CrownShade { get; }
+
+        /// <summary>How much of the lichen a bark with <see cref="BarkRelief"/> keeps off (#1224): 0 wears it whole, as the meadow's oaks do.
+        /// It is pale grey-green, and a dark spruce under all of it is bleached white. Only <see cref="PlantPass"/> states it.</summary>
+        public float LichenLess { get; }
+
+        /// <summary>Whether what is on the foot (<see cref="FootDust"/>) is moss (#1224): in patches and thickest on what faces the sky, where
+        /// earth and dust are an even stain. Only <see cref="PlantPass"/> states it.</summary>
+        public bool Mossy { get; }
+
+        /// <summary>
         /// Light the bucket gives off of its own (linear radiance), added after the sky's and the sun's - black on everything but
         /// the volcano's village windows (#748), lamps behind glass. Only <see cref="PlantPass"/> states it, through
         /// <c>Acacia.fx</c>'s <c>AddedLight</c>, and puts black back after the bucket.
@@ -141,7 +156,7 @@ namespace Prazsky.Core.Render
             Vector3 diffuse, Vector3 diffuseDry, float dapple, float bark, bool detailOnly,
             bool lowOnly = false, float leaves = 0f, bool earthed = false, bool? castsShadow = null, bool? fineMeshes = null,
             float stone = 0f, Vector3 footDust = default, IProceduralMesh casterMesh = null, float straw = 0f, float barkRelief = 0f,
-            Vector3 emissive = default, bool cells = false, ScatterSwap swap = null, int swapShape = 0)
+            Vector3 emissive = default, bool cells = false, ScatterSwap swap = null, int swapShape = 0, Vector3 crownShade = default, float lichenLess = 0f, bool mossy = false)
         {
             Mesh = mesh;
             Swap = swap;
@@ -151,6 +166,9 @@ namespace Prazsky.Core.Render
             Stone = stone;
             Straw = straw;
             BarkRelief = barkRelief;
+            CrownShade = crownShade;
+            LichenLess = lichenLess;
+            Mossy = mossy;
             FootDust = footDust;
             FineMeshes = fineMeshes;
             Earthed = earthed;

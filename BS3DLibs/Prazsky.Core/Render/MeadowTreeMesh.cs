@@ -80,6 +80,18 @@ namespace Prazsky.Core.Render
         /// <summary>The root flare's radius at scale 1.</summary>
         public float BaseRadius { get; }
 
+        /// <summary>The radius of a bole of <paramref name="trunk"/> at a height over the ground, from its flared foot to where the bole is even:
+        /// the stations its trunk is swept through, for the roots a <see cref="RootFoot"/> stands it on (#1224).</summary>
+        internal static float BoleRadius(float trunk, float y)
+        {
+            float low = trunk * 0.3f, high = trunk * 0.9f;
+            return trunk * (y <= low ? MathHelper.Lerp(1.6f, 1.3f, Math.Clamp((y + 0.6f) / (low + 0.6f), 0f, 1f))
+                : y <= high ? MathHelper.Lerp(1.3f, 1.08f, (y - low) / (high - low)) : MathHelper.Lerp(1.08f, 1.03f, Math.Clamp((y - high) / trunk, 0f, 1f)));
+        }
+
+        /// <summary>The bole's own radius, over the flare at its foot: what a <see cref="RootFoot"/> round it is measured in (#1224).</summary>
+        public float TrunkRadius { get; }
+
         //The clumps' tessellation, coarser than a lone bush's (FoliageMesh's own 16 by 11): fifty-odd of them a tree
         private const int LUMP_SLICES = 10, LUMP_STACKS = 7;
 
@@ -157,20 +169,21 @@ namespace Prazsky.Core.Render
         /// (<see cref="FineWood"/>), the twigs every clump's spray fans out of and the broad-leaf cards hung along them, which
         /// the forest draws through the plant material (<c>Acacia.fx</c>, <see cref="PlantPass"/>) as the meadow draws its old trees.
         /// </summary>
+        /// <remarks>Without the roots its trunk is built with below those tiers: it stands on a <see cref="RootFoot"/> (#1224).</remarks>
         public static MeadowTreeMesh ForestInLeaf(GraphicsDevice device, float trunkRadius, float trunkHeight,
             float crownRadius, float crownHeight, int seed) =>
-            new(device, ForestGeometry(trunkRadius, trunkHeight, crownRadius, crownHeight, seed, inLeaf: true));
+            new(device, ForestGeometry(trunkRadius, trunkHeight, crownRadius, crownHeight, seed, inLeaf: true, roots: false));
 
         /// <summary>A forest broadleaf as lists, with no device: the trees <see cref="ForForest"/> and <see cref="ForestInLeaf"/> upload.</summary>
         internal static MeadowTreeGeometry ForestGeometry(float trunkRadius, float trunkHeight, float crownRadius, float crownHeight,
-            int seed, bool inLeaf)
+            int seed, bool inLeaf, bool roots = true)
         {
             float height = trunkHeight + crownHeight;
             var figure = new Figure(height, trunkRadius, trunkHeight * 0.82f / height, crownRadius,
                 (trunkHeight + crownHeight * 0.55f) / height, crownHeight * 0.48f / height,
                 limbsMin: 3, limbsMax: 4, elevationMin: 50f, elevationMax: 72f,
                 clumps: FOREST_CLUMPS, clumpMin: 0.24f, clumpMax: 0.32f, lean: 0.03f);
-            return Build(figure, seed, cards: inLeaf, FOREST_LUMP_SLICES, FOREST_LUMP_STACKS, plugged: true);
+            return Build(figure, seed, cards: inLeaf, FOREST_LUMP_SLICES, FOREST_LUMP_STACKS, plugged: true, rooted: roots);
         }
 
         //A forest broadleaf's clumps: fewer and coarser than a meadow tree's, eighty trees standing together
@@ -181,6 +194,7 @@ namespace Prazsky.Core.Render
             CrownReach = g.CrownReach;
             Height = g.Height;
             BaseRadius = g.BaseRadius;
+            TrunkRadius = g.Trunk;
             Wood = new UploadedMesh(device, g.WoodVertices, g.WoodIndices, g.Bounds);
             Crown = new UploadedMesh(device, g.CrownVertices, g.CrownIndices, g.Bounds);
             if (g.HasFineWood) FineWood = new UploadedMesh(device, g.FineWoodVertices, g.FineWoodIndices, g.Bounds);
@@ -191,7 +205,7 @@ namespace Prazsky.Core.Render
             }
         }
 
-        private static MeadowTreeGeometry Build(Figure f, int seed, bool cards, int lumpSlices, int lumpStacks, bool plugged)
+        private static MeadowTreeGeometry Build(Figure f, int seed, bool cards, int lumpSlices, int lumpStacks, bool plugged, bool rooted = true)
         {
             var g = new MeadowTreeGeometry { HasCards = cards, HasFineWood = cards };
             Random rng = new(seed);
@@ -270,6 +284,7 @@ namespace Prazsky.Core.Render
                 Vector3 dir = new(MathF.Cos(a), 0f, MathF.Sin(a));
                 float spread = trunk * (2.3f + 0.9f * (float)rng.NextDouble());
                 Vector3 rootFrom = dir * (trunk * 0.55f) + new Vector3(0f, trunk * 0.9f, 0f), rootTo = dir * spread + new Vector3(0f, -0.45f, 0f);
+                if (!rooted) continue;   //after its rolls, so the tree over it is the same
                 TubeGeometry.AddTube(wv, widx, 7, rootFrom, trunk * 0.42f, rootTo, trunk * 0.1f);
                 //The tip, closed in AddTube's own frame (AddCap's basis for the same axis): it dives into the ground, but a
                 //slope can bare it

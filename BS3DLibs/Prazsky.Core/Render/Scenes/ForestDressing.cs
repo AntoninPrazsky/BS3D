@@ -14,7 +14,10 @@ namespace Prazsky.Core.Render
     /// <item><b>The broadleaves in leaf</b> (<see cref="MeadowTreeMesh.ForestInLeaf"/>, #751's broadleaf half): the very tree Low
     /// and Medium draw with solid clumps, grown here with the meadow's twigs and broad-leaf cards (#697) instead, the grown wood
     /// (#889) on the ones near the arena and the plain wood past them. The renderer draws none of the broadleaves on these
-    /// tiers (its <c>broadleavesInLeaf</c>).</item>
+    /// tiers (its <c>woodDressed</c>).</item>
+    /// <item><b>The bare wood and the stones</b> (#1224): the spruces' stems, the stumps, the snags, the logs and the boulders, which the
+    /// renderer leaves to this on the same terms, and the roots everything that grew stands on (<see cref="RootFoot"/>), in one
+    /// material with the trunk over them. The litter heaped against them is the floor's own (<see cref="ForestSeats"/>).</item>
     /// <item><b>The understorey</b> (<see cref="ForestUnderstorey"/>, #1221): the young broadleaves and the hazels between the grown trees.</item>
     /// <item><b>The ferns</b> (<see cref="FernClump"/>): clumps in damp patches over the floor and at the feet of the trees round
     /// the arena, so a trunk stands in undergrowth rather than on bare painted ground.</item>
@@ -49,6 +52,24 @@ namespace Prazsky.Core.Render
 
         //The leaves against the config's foliage colour, which Low and Medium's solid crowns are drawn in
         private const float LEAF_SHADE = 0.75f;
+
+        //The spruces' bark (linear), a shade redder than the beeches', and how much of the lichen they keep off. And how the stem darkens
+        //up into the crown: it is nearly black where the crown's dark inside (TreeMesh.FineShade) closes round it, so that edge is no line
+        private static readonly Vector3 SPRUCE_BARK = new(0.062f, 0.051f, 0.043f);
+        private const float SPRUCE_LICHEN_LESS = 0.82f;
+        private const float CROWN_SHADE = 0.1f, CROWN_SHADE_OVER = 1.7f;
+
+        //Within this of the arena's axis a foot has every root and fork; past it the same roots in a third of the triangles (RootFoot.FAR)
+        private const float FEET_NEAR_RADIUS = 80f;
+
+        //How deep a tree is planted at scale 1 (ForestScatter.PlantedWorld, at half its lean): its foot's heights are over the ground
+        private const float PLANTED_DEEP = 0.18f;
+
+        //How deep the stone's own surface goes
+        private const float ROCK_STONE = 0.8f;
+
+        //The moss on everything's foot and on the boulders, and a stump's sawn face (linear)
+        private static readonly Vector3 MOSS = new(0.042f, 0.066f, 0.014f), SAWN = new(0.135f, 0.105f, 0.070f);
 
         //The understorey's leaves against the same colour, by what grows: a beech's and a maple's a little lighter and yellower than the
         //grown crowns' (thin leaves with the light through them), a birch's yellower yet, a hazel's darker, in the others' shade. And a
@@ -92,6 +113,37 @@ namespace Prazsky.Core.Render
             var cardKinds = new List<ForestLayer>();
             Vector3 foliage = trees.FoliageColor.ToVector3();
 
+            //What stands bare in the plant material (#1224), on the floor as it is drawn
+            Func<float, float, float> floor = (x, z) => ForestBackdrop.DrawnFloor(config, x, z);
+            ScatterBucket Stand(ForestLayer kind, IProceduralMesh mesh, List<ModelInstance> at, Vector3 colour, float fissures, float relief = 0f,
+                Vector3 stain = default, bool casts = true, Vector3 crownShade = default)
+            {
+                if (at.Count == 0) return null;
+                var bucket = Own(new ScatterBucket(device, mesh, at, colour, colour * 1.15f, dapple: 0f, bark: fissures, detailOnly: false,
+                    castsShadow: casts, fineMeshes: true, barkRelief: relief, footDust: stain, cells: true, crownShade: crownShade, lichenLess: relief > 0f ? SPRUCE_LICHEN_LESS : 0f, mossy: true));
+                buckets.Add(bucket);
+                bucketKinds.Add(kind);
+                return bucket;
+            }
+
+            //The roots under a kind of trunk, each instance on the slope it stands on. They cast nothing: they lie on what they would shade
+            void Root(ModelInstance[] planted, Func<float, float> trunk, float radius, RootFoot.Form form, int roll, Vector3 colour, float fissures, float relief,
+                Vector3 crownShade = default)
+            {
+                ForestScatterRenderer.SplitByDistance(new[] { planted }, RenderDetail.Maximum ? float.MaxValue : FEET_NEAR_RADIUS,
+                    out ModelInstance[][] near, out ModelInstance[][] far);
+                Under(near[0], RootFoot.NEAR);
+                Under(far[0], RootFoot.FAR);
+
+                void Under(ModelInstance[] over, RootFoot.Detail detail)
+                {
+                    if (over.Length == 0) return;
+                    (List<VertexPositionNormalTexture> vertices, List<short> indices, BoundingSphere bounds) = RootFoot.Build(trunk, radius, form, roll, detail);
+                    Stand(ForestLayer.Seats, Own(new UploadedMesh(device, vertices, indices, bounds)), Footed(over, floor, radius * form.Reach * 0.5f, seed),
+                        colour, fissures, relief, MOSS, casts: false, crownShade);
+                }
+            }
+
             //--- The broadleaves in leaf
             for (int v = 0; v < ForestScatterRenderer.BROADLEAF_SHAPES.Length && v < planting.FineBroadleaves.Length; v++)
             {
@@ -109,6 +161,7 @@ namespace Prazsky.Core.Render
 
                 //A shade under the solid crowns' colour: the plant material lights a card on both faces and lets the sky through it
                 Vector3 leaf = foliage * ForestScatterRenderer.BroadleafTint(v) * LEAF_SHADE;
+                Root(planting.FineBroadleaves[v], y => MeadowTreeMesh.BoleRadius(tree.TrunkRadius, y), tree.TrunkRadius, RootFoot.BROADLEAF, 1230 + v, BARK, 0.45f, 0f);
                 //Every bucket is laid out by cell round the axis and drawn only where a frustum meets it (#1099). Nothing is cut by
                 //distance: the twigs and the ferns cost 0.03 and 0.05 ms at the play camera once culled (docs/scenes/forest.md)
                 if (nearAt.Count > 0)
@@ -144,6 +197,72 @@ namespace Prazsky.Core.Render
                         leaves: 2f, castsShadow: false, fineMeshes: true, cells: true)));
                     cardKinds.Add(ForestLayer.Leaves);
                 }
+            }
+
+            //--- The bare wood and the stones
+            for (int v = 0; v < ForestScatterRenderer.CONIFER_VARIANTS.Length && v < planting.FineConifers.Length; v++)
+            {
+                (SpruceWhorlPlan plan, float trunk) = ForestScatterRenderer.PlanOf(trees, ForestScatterRenderer.CONIFER_VARIANTS[v]);
+                (List<VertexPositionNormalTexture> vertices, List<short> indices, BoundingSphere bounds) = ForestWood.SpruceStem(plan, trunk);
+                //Where the crown's dark inside closes round the stem (SpruceCrownGeometry.ShadeProfileFor): its lowest skirt
+                float under = plan.SkirtHeights[^1], over = MathF.Min(CROWN_SHADE_OVER, under * 0.7f);
+                var shade = new Vector3(under - over, 1f / over, CROWN_SHADE);
+                Stand(ForestLayer.Spruces, Own(new UploadedMesh(device, vertices, indices, bounds)), Dressed(planting.FineConifers[v], floor, seed),
+                    SPRUCE_BARK, 0.4f, 1f, MOSS, crownShade: shade);
+                Root(planting.FineConifers[v], y => ForestWood.SpruceRadius(plan, trunk, y), trunk, RootFoot.SPRUCE, 1224 + v, SPRUCE_BARK, 0.4f, 1f,
+                    shade - new Vector3(PLANTED_DEEP, 0f, 0f));
+            }
+
+            for (int v = 0; v < ForestScatterRenderer.STUMP_SHAPES.Length && v < planting.FineStumps.Length; v++)
+            {
+                Vector2 shape = ForestScatterRenderer.STUMP_SHAPES[v];
+                float radius = config.Stumps.Radius * shape.X, height = config.Stumps.Height * shape.Y;
+                var stump = ForestWood.Stump(radius, height, 12240 + v);
+                List<ModelInstance> at = Dressed(planting.FineStumps[v], floor, seed);
+                Stand(ForestLayer.Deadwood, Own(new UploadedMesh(device, stump.Bark, stump.BarkIndices, stump.Bounds)), at, SPRUCE_BARK, 0.6f, 1f, MOSS);
+                Stand(ForestLayer.Deadwood, Own(new UploadedMesh(device, stump.Face, stump.FaceIndices, stump.Bounds)), at, SAWN, 0.5f, casts: false);
+                Root(planting.FineStumps[v], y => ForestWood.StumpRadius(radius, height, y), radius, ForestWood.StumpForm(radius, height), 1240 + v, SPRUCE_BARK, 0.6f, 1f);
+            }
+
+            ForestDeadwoodConfig snags = config.Snags, logs = config.Logs;
+            for (int v = 0; v < ForestScatterRenderer.SNAG_SHAPES.Length && v < planting.FineSnags.Length; v++)
+            {
+                Vector2 shape = ForestScatterRenderer.SNAG_SHAPES[v];
+                float radius = snags.Radius * shape.Y;
+                Vector3 colour = snags.Color.ToVector3();
+                Stand(ForestLayer.Deadwood, Own(new SnagMesh(device, snags.Length * shape.X, radius, ForestScatterRenderer.SNAG_SEEDS[v])),
+                    Dressed(planting.FineSnags[v], floor, seed), colour, 0.8f, stain: MOSS);
+                Root(planting.FineSnags[v], y => SnagMesh.FootRadius(radius, y), radius, RootFoot.SPRUCE, 1250 + v, colour, 0.8f, 0f);
+            }
+            for (int v = 0; v < ForestScatterRenderer.LOG_SHAPES.Length && v < planting.FineLogs.Length; v++)
+            {
+                Vector2 shape = ForestScatterRenderer.LOG_SHAPES[v];
+                Stand(ForestLayer.Deadwood, Own(new DeadwoodMesh(device, logs.Length * shape.X, logs.Radius * shape.Y, ForestScatterRenderer.LOG_SEEDS[v])),
+                    Dressed(planting.FineLogs[v], floor, seed), logs.Color.ToVector3(), 0.8f, stain: MOSS);
+            }
+
+            //The boulders: broken stone in place of the lathe's domes (#777's, the Moon's and the volcano's), as wide as the dome each
+            //stands for, moss on their tops
+            ForestRockConfig rocks = config.Rocks;
+            var blocks = new List<ModelInstance>[ForestScatterRenderer.ROCK_SHAPES.Length, FracturedRockSet.DENSITIES];
+            for (int v = 0; v < blocks.GetLength(0); v++)
+            {
+                for (int k = 0; k < FracturedRockSet.DENSITIES; k++) blocks[v, k] = new List<ModelInstance>();
+                float radius = rocks.Radius * ForestScatterRenderer.ROCK_SHAPES[v].X;
+                foreach (ModelInstance rock in Dressed(planting.FineRocks[v], floor, seed))
+                {
+                    Matrix world = Matrix.CreateScale(radius / FracturedRockSet.BLOCK_REACH) * rock.World;
+                    float reach = new Vector3(world.M11, world.M12, world.M13).Length() * FracturedRockSet.BLOCK_REACH;
+                    blocks[v, FracturedRockSet.Density(reach)].Add(new ModelInstance(world, rock.Custom));
+                }
+            }
+            Vector3 stone = rocks.Color.ToVector3();
+            FracturedRockSet stones = Own(new FracturedRockSet(device, blocks, new List<ModelInstance>[0, FracturedRockSet.DENSITIES], _ => 0f, 12245,
+                stone, stone * 1.2f, MOSS, ROCK_STONE, cells: true, mossy: true));
+            foreach (ScatterBucket bucket in stones.Buckets)
+            {
+                buckets.Add(bucket);
+                bucketKinds.Add(ForestLayer.Deadwood);
             }
 
             //--- The understorey
@@ -222,6 +341,15 @@ namespace Prazsky.Core.Render
                     ground(x, z) - world.M42, 0f)));
             }
             return dressed;
+        }
+
+        //The same trees' roots: on the floor where the trunk comes out of it, along its slope (RootFoot.Stand), in the trunk's own shade
+        private static List<ModelInstance> Footed(ModelInstance[] planted, Func<float, float, float> floor, float span, int seed)
+        {
+            List<ModelInstance> footed = Dressed(planted, floor, seed);
+            for (int i = 0; i < footed.Count; i++)
+                footed[i] = new ModelInstance(RootFoot.Stand(footed[i].World, floor, span), new Vector4(footed[i].Custom.X, footed[i].Custom.Y, 0f, 0f));
+            return footed;
         }
 
         private static float Hash(float x, float z, int seed)
