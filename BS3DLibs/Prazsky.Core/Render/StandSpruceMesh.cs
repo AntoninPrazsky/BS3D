@@ -6,15 +6,15 @@ using System.Collections.Generic;
 namespace Prazsky.Core.Render
 {
     /// <summary>
-    /// The aurora's far stand's spruce (#1282): the planted wood's own tree at 180 triangles (92 in the far ring), drawn by the
-    /// thousand on the hills past the wood. <b>It is what a spruce of High and Ultra's far crown
+    /// The far stands' spruce, the aurora's (#1282) and the daytime forest's (#1223): the planted wood's own tree at 180 triangles
+    /// (92 in the far ring), drawn by the thousand on the hills past the wood. <b>It is what a spruce of High and Ultra's far crown
     /// (<see cref="SpruceDetail.Far"/>) is seen as from two hundred units</b>: separate arms that leave a dark interior, hang
-    /// and spread, snow on some of them, on a bare trunk where its variant has one. Until then the stand was drawn as stacks
-    /// of skirts (<see cref="SpireStandMesh"/>, the daytime forest's still): funnels half again as wide as the spruce that
+    /// and spread, snow on some of them (young growth in the daytime forest), on a bare trunk where its variant has one. Until then
+    /// the stands were drawn as stacks of skirts: funnels half again as wide as the spruce that
     /// takes their place near the lens, three to four times as light where most of a tree is (a frost over the whole skirt,
     /// where a spruce is dark with snow in lumps), and the owner saw each one turn into its spruce as a graphics bug.
     /// <para>
-    /// <b>One mesh in units of its own, every variant's proportions from the instance</b> (<c>Aurora.fx</c>'s <c>StandVS</c>):
+    /// <b>One mesh in units of its own, every variant's proportions from the instance</b> (<c>StandTree.fxh</c>):
     /// a vertex stands at a share of the crown's height (0 its foot, 1 its tip; below 0, a share of the trunk under it, -1 the
     /// ground) and at a place in units of the crown's <b>radius</b> about that height, up and down included. So a tall narrow
     /// variant's arms are the arms of a short broad one, further apart, as the real crowns' are, and no arm is stretched into
@@ -39,35 +39,7 @@ namespace Prazsky.Core.Render
         /// <summary>Of the mesh in its own units, which an instance scales by three figures: a host culls by its instances' boxes, not by this.</summary>
         public BoundingSphere BoundingSphere { get; }
 
-        /// <summary>
-        /// A vertex: where it stands on a tree of the wood's authored proportions, in crown radii (the shader reads x and z of it;
-        /// y is there for whatever reads a mesh by its positions, <c>Tools/WindingCheck</c>), its normal, and its material: x what
-        /// it is made of (<see cref="BARK"/>, or from 0, needles, to 1, snow), y how much light gets to it through the crown, z the
-        /// share of the crown's height it belongs to (below 0, of the trunk's), w how far above that it stands, in crown radii.
-        /// </summary>
-        private readonly struct StandVertex : IVertexType
-        {
-            public readonly Vector3 Position;
-            public readonly Vector3 Normal;
-            public readonly Vector4 Material;
-
-            public StandVertex(Vector3 position, Vector3 normal, Vector4 material)
-            {
-                Position = position;
-                Normal = normal;
-                Material = material;
-            }
-
-            public static readonly VertexDeclaration Declaration = new(
-                new VertexElement(0, VertexElementFormat.Vector3, VertexElementUsage.Position, 0),
-                new VertexElement(12, VertexElementFormat.Vector3, VertexElementUsage.Normal, 0),
-                new VertexElement(24, VertexElementFormat.Vector4, VertexElementUsage.TextureCoordinate, 0));
-
-            VertexDeclaration IVertexType.VertexDeclaration => Declaration;
-        }
-
-        /// <summary>The material of the trunk, below every share of snow.</summary>
-        private const float BARK = -1f;
+        private const float BARK = StandTreeVertex.BARK;
 
         //The trunk's radius in crown radii: the wood's own (ForestTreeConfig.TrunkBaseRadius and TrunkTopRadius over
         //ConiferCrownRadius, which every variant scales together), and how far up into the crown it runs, inside the interior
@@ -92,7 +64,7 @@ namespace Prazsky.Core.Render
         /// <param name="trunkSides">The trunk's.</param>
         public StandSpruceMesh(GraphicsDevice device, int whorls, int arms, float width, float core, int coreSides, int trunkSides)
         {
-            var vertices = new List<StandVertex>();
+            var vertices = new List<StandTreeVertex>();
             var indices = new List<int>();
 
             //A triangle facing outward: wound so its (b - a) x (c - a) points into the mesh (CLAUDE.md's winding). Corners are in
@@ -104,7 +76,7 @@ namespace Prazsky.Core.Render
                 if (Vector3.Dot(Vector3.Cross(pb - pa, pc - pa), outward) > 0f) (b, c) = (c, b);
                 int at = vertices.Count;
                 foreach (Corner corner in new[] { a, b, c })
-                    vertices.Add(new StandVertex(corner.Flat, corner.Normal, new Vector4(corner.Snow, corner.Light, corner.Height, corner.Rise)));
+                    vertices.Add(new StandTreeVertex(corner.Flat, corner.Normal, new Vector4(corner.Snow, corner.Light, corner.Height, corner.Rise)));
                 indices.Add(at);
                 indices.Add(at + 1);
                 indices.Add(at + 2);
@@ -179,7 +151,7 @@ namespace Prazsky.Core.Render
                 turn += 2.39996f;
             }
 
-            VertexBuffer = new VertexBuffer(device, StandVertex.Declaration, vertices.Count, BufferUsage.WriteOnly);
+            VertexBuffer = new VertexBuffer(device, StandTreeVertex.Declaration, vertices.Count, BufferUsage.WriteOnly);
             VertexBuffer.SetData(vertices.ToArray());
             IndexBuffer = new IndexBuffer(device, IndexElementSize.ThirtyTwoBits, indices.Count, BufferUsage.WriteOnly);
             IndexBuffer.SetData(indices.ToArray());

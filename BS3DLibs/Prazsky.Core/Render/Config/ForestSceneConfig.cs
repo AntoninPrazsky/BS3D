@@ -202,8 +202,8 @@ namespace Prazsky.Core.Render
     }
 
     /// <summary>
-    /// The daytime forest's far stand (#962): the hills' wood past the planted trees as thousands of cheap spires and rounded
-    /// broadleaf crowns, instanced, so every ridge's skyline is tree tips — every reference of a wooded hill (#962's set, both
+    /// The daytime forest's far stand (#962): the hills' wood past the planted trees as thousands of the same spruces and
+    /// broadleaves at 90 to 250 triangles each, instanced, so every ridge's skyline is tree tips — every reference of a wooded hill (#962's set, both
     /// models) draws the ridges jagged with them, darker spruce stands and lighter beech stands in patches, each ridge paler
     /// and bluer than the one before. The aurora's far stand is the pattern (<see cref="AuroraFarStandConfig"/>). Planted on a
     /// jittered grid, so the canopy closes as a real wood's does instead of clumping and leaving holes, and never inside the
@@ -232,15 +232,7 @@ namespace Prazsky.Core.Render
         /// <summary>The share of the stand that is broadleaf, laid in patches a grove or two across.</summary>
         public float BroadleafShare { get; set; } = 0.4f;
 
-        /// <summary>A spire's height and skirt radius at scale 1: the planted spruces' proportions.</summary>
-        public float SpruceHeight { get; set; } = 19f;
-        public float SpruceRadius { get; set; } = 3.6f;
-
-        /// <summary>A broadleaf crown's height (ground to top) and radius at scale 1.</summary>
-        public float CrownHeight { get; set; } = 17f;
-        public float CrownRadius { get; set; } = 5f;
-
-        /// <summary>The smallest and the largest scale.</summary>
+        /// <summary>The smallest and the largest scale, on the planted trees' own figures (<see cref="ForestTreeConfig"/>).</summary>
         public float MinScale { get; set; } = 0.75f;
         public float MaxScale { get; set; } = 1.35f;
 
@@ -251,7 +243,7 @@ namespace Prazsky.Core.Render
         /// the planted broadleaves are than the planted spruces (<see cref="ForestTreeConfig.BROADLEAF_LIGHTER"/>, #1121).</summary>
         public Rgb BroadleafColor { get; set; } = new(0.022f, 0.039f, 0.008f);
 
-        /// <summary>How much lighter the outer edge of a tier's or a crown's upper face is, its tips catching the sky.</summary>
+        /// <summary>How much lighter than the rest the young growth on some arms and clumps is, catching the sky.</summary>
         public float TipLight { get; set; } = 0.5f;
 
         /// <summary>The planting's seed.</summary>
@@ -429,6 +421,18 @@ namespace Prazsky.Core.Render
 
         /// <summary>Conifer foliage colour (linear radiance) — the dark blue-green a spruce reads as.</summary>
         public Rgb ConiferColor { get; set; } = new(0.028f, 0.075f, 0.026f);
+
+        /// <summary>
+        /// What shows between the boughs of High and Ultra's spruces (<see cref="TreeMesh.FineShade"/>; linear): the bark, in the shade
+        /// of every bough above it, so about a third of <see cref="TrunkColor"/>. Half the needles' own colour there reads as a thick
+        /// green trunk (#1222, the owner: "some of the conifers have a trunk in the colour of the needles"), and the bark any lighter
+        /// than this as a wood of dying trees.
+        /// </summary>
+        public Rgb ConiferInteriorColor { get; set; } = new(0.020f, 0.016f, 0.011f);
+
+        /// <summary>The same in the far crown (<see cref="TreeMesh.FineShadeFar"/>), whose arms are few: there it is most of what
+        /// is seen of the tree, and it carries some of the needles' green.</summary>
+        public Rgb ConiferInteriorFarColor { get; set; } = new(0.016f, 0.026f, 0.011f);
     }
 
     /// <summary>The scattered rocks and boulders of the forest floor.</summary>

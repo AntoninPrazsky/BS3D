@@ -169,8 +169,8 @@ namespace Prazsky.Core.Render
             new(0.78f, 0.9f, 0.95f)
         };
 
-        /// <summary>How light a conifer variant's tint is (its luminance): what the aurora's far stand, which carries one figure a
-        /// tree, tints a spire of that variant by.</summary>
+        /// <summary>How light a conifer variant's tint is (its luminance): what a far stand, which carries one figure a tree, tints
+        /// a spruce of that variant by.</summary>
         internal static float ConiferTint(int variant) => Vector3.Dot(CONIFER_TINTS[variant], new Vector3(0.2126f, 0.7152f, 0.0722f));
 
         private static readonly Vector3[] BROADLEAF_TINTS =
@@ -180,6 +180,9 @@ namespace Prazsky.Core.Render
             new(0.84f, 0.94f, 0.9f),
             new(1.04f, 1.12f, 0.9f)
         };
+
+        /// <summary>How light a broadleaf variant's tint is, as <see cref="ConiferTint"/> is a conifer's: the forest's far stand's (#1223).</summary>
+        internal static float BroadleafLightness(int variant) => Vector3.Dot(BROADLEAF_TINTS[variant], new Vector3(0.2126f, 0.7152f, 0.0722f));
 
         /// <summary>A broadleaf variant's tint on the foliage's linear colour: what the forest's backdrop dresses that variant's
         /// leaves in on High and Ultra (#962), so they are its crown's shade on Low and Medium.</summary>
@@ -227,10 +230,10 @@ namespace Prazsky.Core.Render
         private const float SKY_TINT_STRENGTH = 0.34f;
 
         /// <summary>
-        /// How dark the interior of High and Ultra's spruce crown (<see cref="TreeMesh.FineShade"/>, #733) is against its
-        /// boughs, as a share of the needles' linear colour, and its stem (<see cref="TreeMesh.FineStem"/>, #960) against
-        /// the trunk's bark. The shader has no occlusion term a mesh could feed, so the old needles and the stem inside the
-        /// crown, shaded by every bough above them, take it as pigment; and no snow, which the boughs over them catch.
+        /// How dark the stem of High and Ultra's spruce crown (<see cref="TreeMesh.FineStem"/>, #960) is against the trunk's bark.
+        /// The shader has no occlusion term a mesh could feed, so the stem inside the crown, shaded by every bough above it,
+        /// takes it as pigment, as the interior round it does (<see cref="ForestTreeConfig.ConiferInteriorColor"/>); and neither
+        /// takes snow, which the boughs over them catch.
         /// </summary>
         private const float SPRUCE_SHADE = 0.55f;
 
@@ -279,7 +282,7 @@ namespace Prazsky.Core.Render
         //One already-encoded sRGB tint per mesh variant per draw — the whole point of the cache. Eleven arrays
         //rather than a few colours and multiplier tables, so the draw is one uniform path with no branch and
         //no arithmetic in it (see EncodeTints, which holds the colour-space reasoning).
-        private Vector3[] _coniferTrunkTints, _coniferCrownTints, _coniferShadeTints, _coniferSnowTints, _coniferStemTints;
+        private Vector3[] _coniferTrunkTints, _coniferCrownTints, _coniferShadeTints, _coniferShadeFarTints, _coniferSnowTints, _coniferStemTints;
         private Vector3[] _broadleafTrunkTints, _broadleafCrownTints;
         private Vector3[] _rockTints, _stumpTints;
         private Vector3[] _snagTints, _logTints;
@@ -303,6 +306,9 @@ namespace Prazsky.Core.Render
 
         //The share of the crown snow High and Ultra's boughs take (ForestTreeConfig.BoughFrost)
         private float _boughFrost;
+
+        //The inside of High and Ultra's two spruce crowns (ForestTreeConfig.ConiferInteriorColor)
+        private Vector3 _interiorLinear, _interiorFarLinear;
 
         private ForestScatter _scatter;
 
@@ -484,8 +490,8 @@ namespace Prazsky.Core.Render
                     }
                     DrawCulled(camera, _coniferFineShadeRenderers, _passes.NearConifers, _foliageEffectParams, _coniferShadeTints);
                     DrawCrossing(camera, _coniferFineShadeRenderers, _passes.NearFading, _foliageEffectParams, _coniferShadeTints);
-                    DrawCulled(camera, _coniferFineShadeFarRenderers, _passes.FarConifers, _foliageEffectParams, _coniferShadeTints);
-                    DrawCrossing(camera, _coniferFineShadeFarRenderers, _passes.FarFading, _foliageEffectParams, _coniferShadeTints);
+                    DrawCulled(camera, _coniferFineShadeFarRenderers, _passes.FarConifers, _foliageEffectParams, _coniferShadeFarTints);
+                    DrawCrossing(camera, _coniferFineShadeFarRenderers, _passes.FarFading, _foliageEffectParams, _coniferShadeFarTints);
                     DrawCulled(camera, _coniferFineStemRenderers, _passes.Conifers, _barkEffectParams, _coniferStemTints);
 
                     //The wood of the stand's spruces arriving over their spires: a spruce between its two crowns has its whole one
@@ -762,6 +768,8 @@ namespace Prazsky.Core.Render
             _crownSnowLinear = trees.CrownSnowColor.ToVector3();
             _crownSnow = trees.CrownSnow;
             _boughFrost = trees.BoughFrost;
+            _interiorLinear = trees.ConiferInteriorColor.ToVector3();
+            _interiorFarLinear = trees.ConiferInteriorFarColor.ToVector3();
             _rockSnow = config.Rocks.TopSnow;
             _stumpSnow = config.Stumps.TopSnow;
             _snagSnow = snags.TopSnow;
@@ -874,7 +882,7 @@ namespace Prazsky.Core.Render
             return Vector3.Lerp(linear, domeHued, SKY_TINT_STRENGTH);
         }
 
-        //Re-encodes every tint table from the authored linear colours, in place: eleven small arrays, forty-eight entries
+        //Re-encodes every tint table from the authored linear colours, in place: twelve small arrays, fifty-four entries
         //between them, run at build and whenever the sky's tint moves, so nothing here may allocate once the tables
         //exist.
         private void EncodeAllTints()
@@ -883,7 +891,8 @@ namespace Prazsky.Core.Render
             //being mostly the pale sawn face. Only the two canopies take per-variant multipliers.
             EncodeTints(_barkColorLinear, _coniferMeshes.Length, null, ref _coniferTrunkTints);
             EncodeTints(_coniferColorLinear, _coniferMeshes.Length, CONIFER_TINTS, ref _coniferCrownTints);
-            EncodeTints(_coniferColorLinear * SPRUCE_SHADE, _coniferMeshes.Length, CONIFER_TINTS, ref _coniferShadeTints);
+            EncodeTints(_interiorLinear, _coniferMeshes.Length, CONIFER_TINTS, ref _coniferShadeTints);
+            EncodeTints(_interiorFarLinear, _coniferMeshes.Length, CONIFER_TINTS, ref _coniferShadeFarTints);
             //High and Ultra's stem (#960) is the bark under every bough above it, shaded as the interior round it is
             EncodeTints(_barkColorLinear * SPRUCE_SHADE, _coniferMeshes.Length, null, ref _coniferStemTints);
             //The boughs' lumps of snow are the snow's own colour, unshifted: what the lathe's dust term arrives at too

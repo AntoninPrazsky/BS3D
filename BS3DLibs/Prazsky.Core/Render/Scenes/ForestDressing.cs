@@ -41,7 +41,7 @@ namespace Prazsky.Core.Render
         //the dome's zenith and horizon colours and a sun tinted by the horizon, at full strength, and the forest's dusk dome
         //rigs a teal horizon: by that sum a neutral grey trunk is shown teal (hue 184 in the lid's half sun, 196 in shade)
         //beside the spruces' brown trunks
-        private static readonly Vector3 BARK = new(0.075f, 0.058f, 0.042f);
+        internal static readonly Vector3 BARK = new(0.075f, 0.058f, 0.042f);
 
         //The leaves against the config's foliage colour, which Low and Medium's solid crowns are drawn in
         private const float LEAF_SHADE = 0.75f;

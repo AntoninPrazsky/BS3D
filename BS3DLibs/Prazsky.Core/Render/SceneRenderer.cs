@@ -515,7 +515,8 @@ namespace Prazsky.Core.Render
         /// tree in detail", where Ultra had drawn High's trees to the tree. It moves the aurora stand's swap from spire to spruce
         /// out to <see cref="StandSpruces.FAR_DETAIL_SWAP_RADIUS"/> from <see cref="StandSpruces.SWAP_RADIUS"/>, and the savanna
         /// treeline's from dome to shrub out to <see cref="SavannaScatter.TREELINE_FAR_DETAIL_SWAP_RADIUS"/> from
-        /// <see cref="SavannaScatter.TREELINE_SWAP_RADIUS"/> (#1195; only with <see cref="FineMeshes"/>, which makes either swap at all);
+        /// <see cref="SavannaScatter.TREELINE_SWAP_RADIUS"/> (#1195), and draws the forest's far stand in its near detail out to its edge
+        /// (<see cref="ForestFarStand"/>, #1223), all three only with <see cref="FineMeshes"/>;
         /// <see cref="RenderDetail.Maximum"/> still goes past both.
         /// Off unless a caller says otherwise: the Testbed's <c>fardetail=</c> and the map editor draw High's reach. What it
         /// costs is in "The stand's spruces" in docs/scenes/aurora.md and "The scrub and the treeline near the lens (#1195)" in

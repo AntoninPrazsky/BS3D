@@ -61,6 +61,9 @@ namespace Prazsky.Core.Render
                 ClusterSpread = 40f,
                 MaxRadius = 430f,
                 ConiferColor = new(0.011f, 0.026f, 0.019f),
+                //The needles' at 0.55: the night leaves it near black, and the far stand is matched to it (#1282)
+                ConiferInteriorColor = new(0.00605f, 0.0143f, 0.01045f),
+                ConiferInteriorFarColor = new(0.00605f, 0.0143f, 0.01045f),
                 TrunkColor = new(0.030f, 0.024f, 0.020f),
                 TrunkBaseRadius = 0.40f,
                 TrunkTopRadius = 0.24f,
