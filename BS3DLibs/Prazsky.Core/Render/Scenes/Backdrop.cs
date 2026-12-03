@@ -102,8 +102,9 @@ namespace Prazsky.Core.Render
         public virtual void DrawOverlays(in SceneFrame frame) { }
 
         /// <summary>The translucent things that stand on the ground rather than around the lens
-        /// (<see cref="SceneRenderer.DrawGrounded"/>); nothing by default.</summary>
-        public virtual void DrawGrounded(in SceneFrame frame) { }
+        /// (<see cref="SceneRenderer.DrawGrounded"/>), those of <paramref name="part"/>: between the two halves everything is
+        /// drawn once. Nothing by default.</summary>
+        public virtual void DrawGrounded(in SceneFrame frame, GroundedPart part) { }
 
         /// <summary>
         /// Whether a supersampled frame shades this backdrop at the back buffer's size and scales it up

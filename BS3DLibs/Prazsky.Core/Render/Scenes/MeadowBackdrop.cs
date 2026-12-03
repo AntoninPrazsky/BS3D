@@ -190,11 +190,12 @@ namespace Prazsky.Core.Render
         /// <summary>
         /// The water in the cut (#892): a surface of its own at the water's level, after the planting so a reed's foot is
         /// under it, blended over the cut's bed and reading the depth without writing it, so the banks hide its edge. The
-        /// effect still holds this frame's camera, sky and clouds from <see cref="Draw"/>.
+        /// effect still holds this frame's camera, sky and clouds from <see cref="Draw"/>. It lies below everything in the arena
+        /// and the lens is over it, so it is never in front of the gun or the cluster: all of it goes with the setting.
         /// </summary>
-        public override void DrawGrounded(in SceneFrame frame)
+        public override void DrawGrounded(in SceneFrame frame, GroundedPart part)
         {
-            if (_patch == null || (Layers & MeadowLayer.Water) == 0) return;
+            if (part == GroundedPart.BeforeArena || _patch == null || (Layers & MeadowLayer.Water) == 0) return;
 
             _graphicsDevice.BlendState = BlendState.AlphaBlend;
             _graphicsDevice.DepthStencilState = DepthStencilState.DepthRead;

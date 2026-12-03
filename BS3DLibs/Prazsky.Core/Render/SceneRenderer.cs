@@ -2018,8 +2018,14 @@ namespace Prazsky.Core.Render
         /// painted over the glass unbent from above it (#641, the owner's report). Snow, spray
         /// and ash stay overlays: they fill the air round the lens and are in front of the plate as often as behind
         /// it, and a flake in front of the glass must not be bent (or covered) by it. A no-op for every other scene.
+        /// <para>
+        /// ⚠ <b>The Game calls it twice a frame</b>, by <see cref="GroundedPart"/> (#1266): with the setting for what stands
+        /// behind the arena, and at the frame's close for what stands between the lens and the arena, which the gun and the
+        /// cluster would otherwise paint over.
+        /// </para>
         /// </summary>
-        public void DrawGrounded(SceneKind scene, in SceneFrame frame) => BackdropFor(scene)?.DrawGrounded(frame);
+        public void DrawGrounded(SceneKind scene, in SceneFrame frame, GroundedPart part = GroundedPart.All) =>
+            BackdropFor(scene)?.DrawGrounded(frame, part);
 
         /// <summary>
         /// States that the ceiling's glass hangs this frame with its centre at <paramref name="centre"/>, so the

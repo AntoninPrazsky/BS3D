@@ -1411,7 +1411,7 @@ namespace BS3D
         private float LensUnderwater => SceneryShown ? _sceneRenderer.LensSubmergedAmount(_scene, _camera.Position) : 0f;
 
         /// <summary>
-        /// The translucent things that stand behind the ceiling's glass from the play camera — the savanna's fires
+        /// The translucent things that stand behind the ceiling's glass — the savanna's fires beyond the arena
         /// (#641, <see cref="SceneRenderer.DrawGrounded"/>, with the meadow's water and the Grid's walls of light) and the
         /// victory fireworks (#689) — drawn by a screen straight after <see cref="BeginSceneDraw"/>, with the setting and
         /// <b>before</b> <see cref="GrabCeilingBackground"/>, so the copy the ceiling's glass bends holds them. Every screen
@@ -1424,13 +1424,12 @@ namespace BS3D
         /// draws the setting, so they go on once the result page covers the session.
         /// </para>
         /// <para>
-        /// Before the cluster and the gun, which therefore cover a fire or a spark only where they stand in front of it —
-        /// never the other way round, since neither writes depth. That is only right because nothing a screen draws
-        /// stands behind them: the fires' ring stands 33 units out, beyond the play camera's 30-unit stand-off and outside
-        /// the island the gun and the cluster are on, and the shells go up from a ring 34 to 110 units out and burst 44
-        /// to 122 units up — and by then the field is clear. The Grid's walls of light stand on the floor 56 units out and
-        /// more, lower than the island's top, so a lens that sees one in front of the cluster or the gun would have to be
-        /// lower than the walls themselves.
+        /// ⚠ <b>Only what stands behind the arena</b> (<see cref="GroundedPart.BehindArena"/>): drawn before the cluster and the
+        /// gun and writing no depth, it is painted over by both wherever they overlap. The play camera stands inside the
+        /// fires' ring and sees every fire past the arena, but a flight home or the front end's wide leg stands outside it and
+        /// looks at the arena across a fire or two, and the gun was painted over their flames (#1266). Those are drawn by
+        /// <see cref="FinishSceneDraw"/>, after everything the screen draws. The shells are not parted: they go up from a ring
+        /// 34 to 110 units out and burst 44 to 122 units up, over the arena, and by then the field is clear.
         /// </para>
         /// <para>
         /// <b>The drain's gold bands are in the depth buffer by now</b> (#888: <see cref="BeginSceneDraw"/> draws them
@@ -1448,7 +1447,7 @@ namespace BS3D
                 return;
             }
 
-            if (SceneryShown) _sceneRenderer.DrawGrounded(_scene, sceneFrame);
+            if (SceneryShown) _sceneRenderer.DrawGrounded(_scene, sceneFrame, GroundedPart.BehindArena);
 
             //Gone under the water (#761), fading with the murk as the lens goes down; the sea is the only scene with
             //water a lens can get under, and everywhere else the figure is 0
@@ -1632,8 +1631,8 @@ namespace BS3D
         }
 
         /// <summary>
-        /// The frame's close: the scene's foreground weather — the mountain's snow, the sea's spray, the
-        /// savanna's flame — settles over everything, and the resolve takes the HDR target to the back
+        /// The frame's close: what stands between the lens and the arena (a fire of the savanna's) and the scene's foreground
+        /// weather (the mountain's snow, the sea's spray) settle over everything, and the resolve takes the HDR target to the back
         /// buffer. Display space from here on.
         /// </summary>
         /// <param name="drawMotion">The session's velocity pass (#402), run after the last of the scene and before
@@ -1666,8 +1665,15 @@ namespace BS3D
                 : null;
             _pageForegroundDrawn = false;
 
-            //A no-op in the two cities and the desert, which carry no overlay weather
-            if (SceneryShown) _sceneRenderer.DrawOverlays(_scene, sceneFrame);
+            if (SceneryShown)
+            {
+                //The fires between the lens and the arena, over the gun, the cluster and every glass of theirs (#1266): the
+                //rest went with the setting (DrawTranslucentsBehindGlass)
+                _sceneRenderer.DrawGrounded(_scene, sceneFrame, GroundedPart.BeforeArena);
+
+                //A no-op in the two cities and the desert, which carry no overlay weather
+                _sceneRenderer.DrawOverlays(_scene, sceneFrame);
+            }
 
             //The victory display is not drawn here since #689: it goes with the setting, before the ceiling glass's copy
             //is taken, so the glass bends a burst behind it (DrawTranslucentsBehindGlass) - still inside the HDR pass.

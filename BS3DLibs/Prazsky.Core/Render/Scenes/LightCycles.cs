@@ -156,6 +156,9 @@ namespace Prazsky.Core.Render
             _graphicsDevice.RasterizerState = rasterizer;
         }
 
+        /// <summary>Whether <paramref name="lens"/> is lower than the walls of light stand.</summary>
+        public bool LensUnderWallTops(Vector3 lens) => lens.Y < _floorY + TRAIL_HEIGHT;
+
         /// <summary>
         /// Draws the cycles' walls of light, added over the frame and depth read only: after the island and everything opaque
         /// the setting draws (the backdrop's <see cref="Backdrop.DrawGrounded"/>), so the island hides a wall behind it and

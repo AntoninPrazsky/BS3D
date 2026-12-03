@@ -582,8 +582,14 @@ namespace Prazsky.Core.Render
         /// The light cycles' walls of light (<see cref="LightCycles.DrawWalls"/>), which are added over the frame and write no
         /// depth: drawn here, after the island, so the island hides a wall only where it stands in front of it. Drawn with the
         /// cycles in <see cref="Draw"/>, before it, a wall between the lens and the island was painted over by it (#1116).
+        /// The walls are lower than the island's top, so only a lens lower than they are (the intro's ride) sees one in front of
+        /// the cluster or the gun, and from there none is behind the ceiling's glass: they go all of them one way or the other.
         /// </summary>
-        public override void DrawGrounded(in SceneFrame frame) => _cycles.DrawWalls(frame);
+        public override void DrawGrounded(in SceneFrame frame, GroundedPart part)
+        {
+            if (part == GroundedPart.All || (part == GroundedPart.BeforeArena) == _cycles.LensUnderWallTops(frame.Camera.Position))
+                _cycles.DrawWalls(frame);
+        }
 
         /// <inheritdoc/>
         public override bool TryGetLightRig(float wallClock, out SceneLightRig rig)

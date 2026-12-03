@@ -542,10 +542,21 @@ namespace Prazsky.Core.Render
             Services.Birds.Draw(frame, _savannaConfig.Birds);
         }
 
-        /// <summary>The fires' flames and sparks, drawn with the setting in the Game, before the copy the ceiling's glass
-        /// bends — they stand on the ground, so a fire seen through the plate is bent with it
-        /// (<see cref="SceneRenderer.DrawGrounded"/>).</summary>
-        public override void DrawGrounded(in SceneFrame frame) => DrawFlame(frame);
+        /// <summary>
+        /// The fires' flames and sparks. In the Game one the lens looks at past the arena is drawn with the setting, before the
+        /// copy the ceiling's glass bends, so a fire seen through the plate is bent with the ground it stands on; one the lens
+        /// looks at the arena across is drawn after it (<see cref="StandsBeforeArena"/>, #1266).
+        /// </summary>
+        public override void DrawGrounded(in SceneFrame frame, GroundedPart part) => DrawFlames(frame, part);
+
+        /// <summary>
+        /// Whether the fire at <paramref name="fire"/> is one the <paramref name="lens"/> looks at the arena across: the lens is
+        /// farther out on the fire's bearing than anything in the arena. That upright plane at the island's edge parts the two.
+        /// The fire is outside it whole (<c>CampfireOrderTests</c> holds it to that) and the arena inside, so from a lens
+        /// beyond it nothing in the arena can cover the fire, and from one within it the fire can cover nothing in the arena.
+        /// </summary>
+        internal static bool StandsBeforeArena(Vector3 fire, Vector3 lens) =>
+            lens.X * fire.X + lens.Z * fire.Z > ArenaIsland.RADIUS * MathF.Sqrt(fire.X * fire.X + fire.Z * fire.Z);
 
         /// <summary>
         /// Draws the savanna grassland: the grid pinned to the camera (snapped to a cell so it does not swim),
@@ -736,20 +747,55 @@ namespace Prazsky.Core.Render
             _acaciaInstanceBuffer.SetData(instances, 0, instances.Length, SetDataOptions.Discard);
         }
 
+        //The fires a draw is for, the farthest first (OrderFires)
+        private readonly int[] _fireOrder = new int[SceneLights.MaxLights];
+
         /// <summary>
-        /// Draws the visible flames: one billboard per fire at its <see cref="CampfirePosition"/>, a
-        /// procedural flickering flame in the shader, drawn additively and depth-read (the terrain or platform
-        /// in front hides one) but writing no depth. The light each casts is a separate scene point light.
-        /// Savanna scene only, drawn last with the overlays.
+        /// Writes the fires of <paramref name="part"/> into <paramref name="order"/> from the farthest to the nearest, and
+        /// answers how many. A flame covers what is behind it and writes no depth, so drawn in the ring's own order a far fire
+        /// was painted over a near one wherever the two overlapped (#1266).
+        /// </summary>
+        internal static int OrderFires(SavannaSceneConfig config, Vector3 lens, GroundedPart part, Span<int> order)
+        {
+            Span<float> distances = stackalloc float[SceneLights.MaxLights];
+            int count = 0, fires = CampfireRingCount(config);
+            for (int fire = 0; fire < fires; fire++)
+            {
+                Vector3 position = CampfireRingPoint(config, fire, config.Campfire.HeightAboveTerrain);
+                if (part != GroundedPart.All && (part == GroundedPart.BeforeArena) != StandsBeforeArena(position, lens)) continue;
+
+                float distance = Vector3.DistanceSquared(position, lens);
+                int at = count++;
+                for (; at > 0 && distances[at - 1] < distance; at--)
+                {
+                    distances[at] = distances[at - 1];
+                    order[at] = order[at - 1];
+                }
+
+                distances[at] = distance;
+                order[at] = fire;
+            }
+
+            return count;
+        }
+
+        /// <summary>
+        /// Draws the visible flames of <paramref name="part"/>'s fires, each at its <see cref="CampfirePosition"/> with its
+        /// sparks, from the farthest to the nearest: a procedural flickering flame in the shader, blended and depth-read (the
+        /// terrain or platform in front hides one) but writing no depth. The light each casts is a separate scene point light.
+        /// Savanna scene only.
         /// <para>
         /// A draw per fire rather than one instanced pass: it is <see cref="FLAME_SUBFLAME_COUNT"/> quads
         /// each (#481, six triangles), eight fires at most, once a frame and only in this scene — and the
         /// alternative is an instance buffer and a vertex format for a quad that already has neither. What
-        /// varies per fire is two uniforms; the sub-flames themselves are the one buffer built once.
+        /// varies per fire is three uniforms; the sub-flames themselves are the one buffer built once.
         /// </para>
         /// </summary>
-        private void DrawFlame(in SceneFrame frame)
+        private void DrawFlames(in SceneFrame frame, GroundedPart part)
         {
+            int fires = OrderFires(_savannaConfig, frame.Camera.Position, part, _fireOrder);
+            if (fires == 0) return;
+
             _flameEffect.Parameters["View"].SetValue(frame.Camera.View);
             _flameEffect.Parameters["Projection"].SetValue(frame.Camera.Projection);
             _flameEffect.Parameters["CameraPosition"].SetValue(frame.Camera.Position);
@@ -766,10 +812,6 @@ namespace Prazsky.Core.Render
             //and the glare pass reads the scene target rather than the blend.
             _graphicsDevice.BlendState = BlendState.AlphaBlend;
             _graphicsDevice.DepthStencilState = DepthStencilState.DepthRead;
-            _graphicsDevice.RasterizerState = RasterizerState.CullNone;
-
-            _graphicsDevice.SetVertexBuffer(_flameVertexBuffer);
-            _graphicsDevice.Indices = _flameIndexBuffer;
 
             //Cached out of the loop: the by-name indexer is a linear scan, and this runs once per fire per
             //frame (BestPractices.md §1). Not fields, because nothing else in this class touches them.
@@ -777,12 +819,14 @@ namespace Prazsky.Core.Render
             EffectParameter flameSeed = _flameEffect.Parameters["FlameSeed"];
             EffectParameter flameTime = _flameEffect.Parameters["FlameTime"];
 
-            _flameEffect.CurrentTechnique = _flameTechnique;
             bool volume = Services.FineMeshes && _flameNoise != null;
             float boxRadius = FLAME_VOLUME_RADIUS * _savannaConfig.Campfire.FlameSize + FLAME_VOLUME_CLEAR;
             float boxHeight = _savannaConfig.Campfire.FlameSize * _savannaConfig.Campfire.FlameHeightScale + FLAME_VOLUME_CLEAR;
-            for (int fire = 0; fire < CampfireCount; fire++)
+            int sparks = _sparkVertexBuffer == null ? 0 : Math.Clamp(_savannaConfig.Campfire.SparkCount, 0, MAX_SPARKS);
+
+            for (int k = 0; k < fires; k++)
             {
+                int fire = _fireOrder[k];
                 Vector3 position = CampfirePosition(fire);
                 flamePosition.SetValue(position);
 
@@ -796,45 +840,30 @@ namespace Prazsky.Core.Render
                 bool inside = MathF.Abs(toLens.X) < boxRadius && MathF.Abs(toLens.Z) < boxRadius
                     && toLens.Y > -FLAME_VOLUME_CLEAR && toLens.Y < boxHeight;
                 if (volume && !inside)
-                {
-                    _flameEffect.CurrentTechnique = _flameVolumeTechnique;
-                    _graphicsDevice.RasterizerState = RasterizerState.CullCounterClockwise;
-                    _graphicsDevice.SetVertexBuffer(_flameBoxVertexBuffer);
-                    _graphicsDevice.Indices = _flameBoxIndexBuffer;
-                    _flameEffect.CurrentTechnique.Passes[0].Apply();
-                    _graphicsDevice.DrawIndexedPrimitives(PrimitiveType.TriangleList, 0, 0, 12);
-                    _flameEffect.CurrentTechnique = _flameTechnique;
-                    _graphicsDevice.RasterizerState = RasterizerState.CullNone;
-                    _graphicsDevice.SetVertexBuffer(_flameVertexBuffer);
-                    _graphicsDevice.Indices = _flameIndexBuffer;
-                    continue;
-                }
+                    DrawFlamePart(_flameVolumeTechnique, RasterizerState.CullCounterClockwise, _flameBoxVertexBuffer, _flameBoxIndexBuffer, 12);
+                else
+                    DrawFlamePart(_flameTechnique, RasterizerState.CullNone, _flameVertexBuffer, _flameIndexBuffer, FLAME_SUBFLAME_COUNT * 2);
 
-                _flameEffect.CurrentTechnique.Passes[0].Apply();
-                _graphicsDevice.DrawIndexedPrimitives(PrimitiveType.TriangleList, 0, 0, FLAME_SUBFLAME_COUNT * 2);
+                //The fire's own sparks (#468), over its flame and under a nearer fire's: the shared spark buffer, one draw per fire
+                if (sparks > 0)
+                    DrawFlamePart(_sparkTechnique, RasterizerState.CullNone, _sparkVertexBuffer, _sparkIndexBuffer, sparks * 2);
             }
 
-            //The sparks (#468): the same per-fire uniforms over the shared spark buffer, one draw per fire.
-            int sparks = Math.Clamp(_savannaConfig.Campfire.SparkCount, 0, MAX_SPARKS);
-            if (sparks > 0 && _sparkVertexBuffer != null)
-            {
-                _flameEffect.CurrentTechnique = _sparkTechnique;
-                _graphicsDevice.SetVertexBuffer(_sparkVertexBuffer);
-                _graphicsDevice.Indices = _sparkIndexBuffer;
-                for (int fire = 0; fire < CampfireCount; fire++)
-                {
-                    flamePosition.SetValue(CampfirePosition(fire));
-                    flameSeed.SetValue(1f + fire * 0.031f);
-                    flameTime.SetValue(frame.Time + fire * 3.77f);
-                    _flameEffect.CurrentTechnique.Passes[0].Apply();
-                    _graphicsDevice.DrawIndexedPrimitives(PrimitiveType.TriangleList, 0, 0, sparks * 2);
-                }
-                _flameEffect.CurrentTechnique = _flameTechnique;
-            }
-
+            _flameEffect.CurrentTechnique = _flameTechnique;
             _graphicsDevice.BlendState = BlendState.AlphaBlend;
             _graphicsDevice.DepthStencilState = DepthStencilState.Default;
             _graphicsDevice.RasterizerState = RasterizerState.CullCounterClockwise;
+        }
+
+        //One draw of the fire whose uniforms are set: its flame, marched or as billboards, or its sparks
+        private void DrawFlamePart(EffectTechnique technique, RasterizerState cull, VertexBuffer vertices, IndexBuffer indices, int triangles)
+        {
+            _flameEffect.CurrentTechnique = technique;
+            _graphicsDevice.RasterizerState = cull;
+            _graphicsDevice.SetVertexBuffer(vertices);
+            _graphicsDevice.Indices = indices;
+            technique.Passes[0].Apply();
+            _graphicsDevice.DrawIndexedPrimitives(PrimitiveType.TriangleList, 0, 0, triangles);
         }
 
         /// <inheritdoc/>
