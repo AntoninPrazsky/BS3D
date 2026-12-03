@@ -67,6 +67,26 @@ jobs:
         run: dotnet tool restore
         working-directory: Game
 
+      # The compiled effects, kept between runs (#1298): compiling them was twelve of the Android job's fourteen minutes and
+      # two and a half of this one's, on every push, and most pushes touch no shader. The key is a hash of everything that
+      # goes into them and there is no restore-keys, so a run either has exactly these effects or compiles every one; a run
+      # that failed saves nothing. mgcb reuses an effect whose source still has the write time it recorded and whose includes
+      # are older than the output, and a checkout gives every file the time of the checkout: hence the one fixed time. Should
+      # the times ever not match, mgcb compiles, which is slow and not wrong. release.yml compiles from scratch.
+      - name: Give the effects' sources one write time
+        run: |
+          $sources = @(Get-ChildItem BS3DLibs/Prazsky.Shaders/Content/Shaders -Recurse -File) + @(Get-ChildItem GamePi/Shaders/*.fx*) + @(Get-ChildItem BS3DLibs/Prazsky.Shaders/Content/*.mgcb)
+          foreach ($file in $sources) { $file.LastWriteTimeUtc = [datetime]'2020-01-01' }
+          "$($sources.Count) files"
+
+      - name: Cache the compiled effects
+        uses: actions/cache@v4
+        with:
+          path: |
+            BS3DLibs/Prazsky.Shaders/Content/bin
+            BS3DLibs/Prazsky.Shaders/Content/obj
+          key: effects-dx-${{ hashFiles('BS3DLibs/Prazsky.Shaders/Content/Shaders/**', 'BS3DLibs/Prazsky.Shaders/Content/*.mgcb', 'GamePi/Shaders/*.fx*', 'BS3DLibs/Prazsky.Shaders/Prazsky.Shaders.csproj', 'Directory.Packages.props', 'BS3DLibs/Prazsky.Shaders/.config/dotnet-tools.json') }}
+
       - name: Build BS3DLibs.sln
         run: dotnet build BS3DLibs.sln
 
@@ -306,6 +326,23 @@ jobs:
         run: |
           dotnet build GameAndroid/GameAndroid.csproj -t:InstallAndroidDependencies "-p:AndroidSdkDirectory=$env:ANDROID_HOME" "-p:JavaSdkDirectory=$env:JAVA_HOME" -p:AcceptAndroidSDKLicenses=True
           if ($LASTEXITCODE -ne 0) { throw "InstallAndroidDependencies failed (exit $LASTEXITCODE)" }
+
+      # The effects compiled for OpenGL ES, kept between runs as the build job's are (#1298, above). GameAndroid.csproj is in the
+      # key because FinishGlEffects rewrites them after mgcb; it keeps their write times, and it checks them on every build,
+      # the reused ones too.
+      - name: Give the effects' sources one write time
+        run: |
+          $sources = @(Get-ChildItem BS3DLibs/Prazsky.Shaders/Content/Shaders -Recurse -File) + @(Get-ChildItem GamePi/Shaders/*.fx*) + @(Get-ChildItem BS3DLibs/Prazsky.Shaders/Content/*.mgcb)
+          foreach ($file in $sources) { $file.LastWriteTimeUtc = [datetime]'2020-01-01' }
+          "$($sources.Count) files"
+
+      - name: Cache the compiled effects
+        uses: actions/cache@v4
+        with:
+          path: |
+            BS3DLibs/Prazsky.Shaders/Content/bin
+            BS3DLibs/Prazsky.Shaders/Content/obj
+          key: effects-gl-${{ hashFiles('BS3DLibs/Prazsky.Shaders/Content/Shaders/**', 'BS3DLibs/Prazsky.Shaders/Content/*.mgcb', 'GamePi/Shaders/*.fx*', 'BS3DLibs/Prazsky.Shaders/Prazsky.Shaders.csproj', 'Directory.Packages.props', 'GameAndroid/GameAndroid.csproj', 'GameAndroid/.config/dotnet-tools.json') }}
 
       # The APK and the files without which the game cannot start on a phone: the runtime (CoreCLR, not Mono) and OpenAL,
       # the content (the logo, the HUD's font), every effect compiled for OpenGL ES - the desktop's under Content/Shaders
