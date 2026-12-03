@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-03 — #1300 Konec levelu: kamera jako znuděný kameraman — desktop RDT-PC, Claude Code (bs3d-08)
+
+- Hotovo, čeká na verdikt (`verdict-eye`). Majitel: pod rozmazáním má být pohyb plynulý, pomalý a „velmi náhodný, nic není v tenhle moment deterministické, jako kameraman, co se nudí“.
+- Pohled na ohňostroj je jen jednou, dokud je obraz ostrý. Pak přebírá `WanderingLens`: sedm os, každá je B-spline přes náhodné body v jiném rytmu.
+- ⚠ Řada navazujících smoothstepů na konci každého stojí, a to působí jako stroj. B-spline nestojí nikdy a je hladký i ve zrychlení.
+- ⚠ Starý pohled po poslední raketě spadl o 35° v jednom snímku a u kanónu se díval 64° vzhůru: zdvih cíle ve světových jednotkách není úhel.
+- ⚠ `result` otáčí oblet dvakrát (menu běží pod stránkou). Skutečný konec ve skriptu: level s jednou bombou, `detonate=`, `skiptakeover=`, `loglens`.
+
 ## 2026-12-03 — #1278 Key je na svém místě — desktop RDT-PC, Claude Code
 
 Hotovo: majitel si prototyp zahrál („level je příjemný“, 24 a 25 střel ze 40) a `KeyLocks` nahradil Key (level 46): 40 střel, sklo po 8 (dřív 32/7). Sonda 28 střel (26–31), zavěšení 0 z 5. Šest z deseti levelů Aurory je překresleno.

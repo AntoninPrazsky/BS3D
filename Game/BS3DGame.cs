@@ -2316,6 +2316,7 @@ namespace BS3D
             //Down to the backdrop rather than a pop: the player may be anywhere — the pause, a settings panel
             //over it, the result screen — and the front end sits directly over the backdrop, not on top of
             //wherever they wandered.
+            _backdrop.TakeLens(offTheResultPage: _screens.Contains<ResultPage>());
             _screens.PopTo<BackdropScreen>();
             _screens.Push(_mainMenuPage);
 

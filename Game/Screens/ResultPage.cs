@@ -180,17 +180,18 @@ namespace BS3D.Screens
         //arena at the trophy, and the show goes off above the frame. Two cameras, one burst height, and the
         //height was tuned for the other one.
         //
-        //The answer is the first of the two the issue offers: the page looks UP now and then, rather than the
+        //The answer is the first of the two the issue offers: the page looks UP, rather than the
         //shells being brought down. Bringing them down would break the camera they were tuned for - they are
         //launched on the clear, while the gun's view is still up - and a player who has just won should be
         //shown the arena AND the sky, not made to choose.
         //SLOWER since #480: the owner found the 1.6 s rise read as the camera falling onto its back, a comfort
         //complaint rather than a framing one. The rise (and the matching fall) is doubled, which halves the
-        //peak rate of the SmoothStep — 43 world units a second at the top of the ease became 22 — and the
-        //period grows by the same 3.2 s so the level stretch between glances is what it was; the hold stays.
-        private const float GLANCE_PERIOD = 12.7f;
+        //peak rate of the SmoothStep — 43 world units a second at the top of the ease became 22; the hold stays.
+        //ONCE since #1300, while the picture is sharp: it came round every 12.7 s for as long as the shells flew, most of
+        //that under the blur, and the owner called it robotic. What follows it is the wandering lens.
         private const float GLANCE_RISE = 3.2f;
         private const float GLANCE_HOLD = 3.2f;
+        private const float GLANCE_SECONDS = 2f * GLANCE_RISE + GLANCE_HOLD;
 
         //How far the aim point is lifted at the top of a glance, in world units. It was 46 until #722 - the burst
         //zone's own floor, which put the whole zone in shot (#430) - and 46 measured, from the camera's own base
@@ -208,6 +209,16 @@ namespace BS3D.Screens
         private const float GLANCE_FOV_WIDEN_DEGREES = 8f;
 
         private float _glanceClock;
+
+        /// <summary>
+        /// When the lens begins to wander (<see cref="WanderingLens"/>), since the page opened: as the glance ends. It sets out from
+        /// rest, so what is seen of it arrives with the blur (<see cref="BLUR_DELAY_SECONDS"/>), and a lost field stays where it
+        /// is looked at for as long as it is sharp.
+        /// </summary>
+        private const float WANDER_FROM_SECONDS = GLANCE_SECONDS;
+
+        private static readonly Random WANDER_RANDOM = new();
+        private WanderingLens _wander;
 
         private float _orbitBlend;
         private Vector3 _fromPosition, _fromTarget;
@@ -237,6 +248,10 @@ namespace BS3D.Screens
             //And the arena is sharp again on every arrival, for the reveal's reason: a retry lands back here
             //through this same page, and it owes the next ending the same few seconds in focus as the first
             _blurClock = 0f;
+
+            //Every ending has its one glance and a wandering of its own (#1300)
+            _glanceClock = 0f;
+            _wander = new WanderingLens(WANDER_RANDOM);
 
             //And NEW BEST strikes again, with its cue, if the next ending is a best too (#926)
             _bannerClock = 0f;
@@ -290,6 +305,7 @@ namespace BS3D.Screens
         {
             base.Leave();
             Game.Trophy?.Hide();
+            Game.Backdrop.HoldWideLeg = false;
         }
 
         public override void Update(GameTime gameTime)
@@ -328,7 +344,10 @@ namespace BS3D.Screens
             }
             ApplyBoards();
 
-            Game.Backdrop.AdvanceOrbit(elapsed, out Vector3 position, out Vector3 target, out float fieldOfView);
+            //The wide turn only (#1300): the flight's passes at the cluster and the gun are the menu's, moves on a timetable, and
+            //under the blur the wandering is the whole of what the lens does
+            Game.Backdrop.HoldWideLeg = true;
+            Game.Backdrop.AdvanceOrbit(elapsed * _wander.Pace, out Vector3 position, out Vector3 target, out float fieldOfView);
 
             _orbitBlend = MathF.Min(1f, _orbitBlend + elapsed / ORBIT_EASE_SECONDS);
 
@@ -340,12 +359,15 @@ namespace BS3D.Screens
 
             RecoilCamera camera = Game.Camera;
 
-            //The glance (#430), on top of the orbit's own aim and only while something is actually in the
-            //air: a camera that pitches up at an empty sky reads as a fault, and the shells are finite.
+            //The glance (#430), on top of the orbit's own aim.
             //Folded into the ORBIT's target before the release blend, so the first seconds - when the page is
             //still easing off the gun's pose - are not yanked upward as well.
-            float glance = Glance(elapsed);
+            bool skyLit = Game.Fireworks?.Active ?? false;
+            float glance = Glance(elapsed, skyLit);
             target.Y += glance;
+
+            if (_blurClock >= WANDER_FROM_SECONDS) _wander.Update(elapsed, skyLit);
+            _wander.Apply(ref position, ref target, ref fieldOfView, out float bank);
 
             camera.BasePosition = Vector3.Lerp(_fromPosition, position, eased);
             camera.BaseTarget = Vector3.Lerp(_fromTarget, target, eased);
@@ -353,8 +375,8 @@ namespace BS3D.Screens
                 + MathHelper.ToRadians(GLANCE_FOV_WIDEN_DEGREES) * (glance / GLANCE_HEIGHT);
 
             //Back to a level horizon: a level can end mid-tilt if a drop cinematic was running, and a result
-            //screen read over a dutched frame reads as a fault
-            camera.BaseRoll = MathHelper.Lerp(_fromRoll, 0f, eased);
+            //screen read over a dutched frame reads as a fault. The wandering's bank comes with the blur, a few degrees
+            camera.BaseRoll = MathHelper.Lerp(_fromRoll, bank, eased);
 
             //Also what settles the recoil: the last shot's kick decays here rather than being frozen into the
             //pose the player is left looking at
@@ -362,29 +384,23 @@ namespace BS3D.Screens
         }
 
         /// <summary>
-        /// How far the aim is lifted towards the burst zone this frame (#430): level, then up over
+        /// How far the aim is lifted towards the burst zone this frame (#430): up over
         /// <see cref="GLANCE_RISE"/>, held for <see cref="GLANCE_HOLD"/>, and back down the same way - a
-        /// look, not a pitch that stays. Zero whenever the sky is empty, and the clock is <b>reset</b> then
-        /// rather than left running, so the first glance after a burst begins at its start instead of
-        /// wherever the cycle happened to stand.
+        /// look, not a pitch that stays. It begins only with something in the air, a camera that pitches up at an empty sky
+        /// reads as a fault, and once begun it is flown to its end: dropped where it stood when the last shell died, the
+        /// camera fell 35 degrees in one frame (#1300).
         /// <para>
         /// Smoothstep at both ends, for the reason the release blend above gives: a linear rise starts with
         /// a lurch, and a camera that lurches upward at the sky reads as the frame being dragged rather than
         /// as somebody looking.
         /// </para>
         /// </summary>
-        private float Glance(float elapsed)
+        private float Glance(float elapsed, bool skyLit)
         {
-            if (Game.Fireworks == null || !Game.Fireworks.Active)
-            {
-                _glanceClock = 0f;
-                return 0f;
-            }
+            if (_glanceClock <= 0f && (!skyLit || _blurClock >= WANDER_FROM_SECONDS)) return 0f;
 
-            _glanceClock += elapsed;
-            if (_glanceClock >= GLANCE_PERIOD) _glanceClock -= GLANCE_PERIOD;
+            _glanceClock = MathF.Min(_glanceClock + elapsed, GLANCE_SECONDS);
 
-            //Up, hold, down, then the rest of the period looking at the arena and its trophy.
             float t = _glanceClock;
             float up = MathHelper.SmoothStep(0f, 1f, MathHelper.Clamp(t / GLANCE_RISE, 0f, 1f));
             float down = MathHelper.SmoothStep(0f, 1f,

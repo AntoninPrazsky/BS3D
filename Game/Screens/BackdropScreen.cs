@@ -505,6 +505,12 @@ namespace BS3D.Screens
         //And how far into the current fly-in cycle it is, on that same clock and for that same reason.
         private float _flightClock;
 
+        //The way off the lens the result page left wandering (#1300), 1 with nothing to come back from
+        private const float RETURN_SECONDS = 2.5f;
+        private float _return = 1f;
+        private Vector3 _returnPosition, _returnTarget;
+        private float _returnFov, _returnRoll;
+
         /// <summary>
         /// How far the wide leg's aim is dropped BELOW the cluster's middle, as a fraction of the frame's
         /// own half-height (#472). Dropping the aim raises the subject in the frame, so this is "put the
@@ -863,6 +869,17 @@ namespace BS3D.Screens
 
             RecoilCamera camera = Game.Camera;
 
+            float roll = _tour.Engaged ? _tour.Roll * _tour.Blend : 0f;
+            if (_return < 1f)
+            {
+                _return = MathF.Min(1f, _return + elapsed / RETURN_SECONDS);
+                float eased = MathHelper.SmoothStep(0f, 1f, _return);
+                position = Vector3.Lerp(_returnPosition, position, eased);
+                target = Vector3.Lerp(_returnTarget, target, eased);
+                fieldOfView = MathHelper.Lerp(_returnFov, fieldOfView, eased);
+                roll = MathHelper.Lerp(_returnRoll, roll, eased);
+            }
+
             camera.BasePosition = position;
             camera.BaseTarget = target;
             camera.FieldOfView = fieldOfView;
@@ -870,7 +887,7 @@ namespace BS3D.Screens
             //Every frame, as the pose is: a prologue shot's bank (#972) while a replayed tour flies, level otherwise. Written
             //only while a tour flew, it kept the bank a session left on the camera when Pause and Main Menu were taken in
             //the middle of the city's swing (the review of #972); the menu owns the whole camera while it updates
-            camera.BaseRoll = _tour.Engaged ? _tour.Roll * _tour.Blend : 0f;
+            camera.BaseRoll = roll;
 
             camera.Update(elapsed);
 
@@ -885,8 +902,8 @@ namespace BS3D.Screens
         /// ends. <b>One flight and one angle</b>, deliberately: a second orbit of its own would leave the front
         /// end at some unrelated bearing, so pressing "Main Menu" off the result screen would cut to a
         /// different view of the same arena. Sharing it makes that a continuation — the angle the result
-        /// screen leaves is the angle this screen picks up, and the pose at the end of its ease is the pose
-        /// this screen would have set on its own next frame.
+        /// screen leaves is the angle this screen picks up, and what that screen's lens wandered off the flight by
+        /// (#1300) is eased out (<see cref="TakeLens"/>).
         /// </para>
         /// <para>
         /// That contract survived the fly-in (#254) because the fly-in lives in <i>here</i>, with the orbit,
@@ -1245,8 +1262,8 @@ namespace BS3D.Screens
         /// It puts the two other things a release has to agree with in the same place, for the same reason.
         /// The <b>flight</b> goes back to the start of its wide leg, so what the result screen eases onto is
         /// the establishing turn — a page of numbers over a camera that dived at the arena a second after
-        /// arriving is not the moment being asked for, and the pass comes round on its own if the player sits
-        /// there. And the <b>framing</b> snaps to the level's rather than drifting onto it: the camera is
+        /// arriving is not the moment being asked for, and the result page holds it there
+        /// (<see cref="HoldWideLeg"/>, #1300). And the <b>framing</b> snaps to the level's rather than drifting onto it: the camera is
         /// about to lerp in from behind the gun anyway, so there is nothing to be gained by easing the figures
         /// it is lerping towards, and a whole ease to be wasted aiming at the menu's last preview.
         /// </para>
@@ -1260,6 +1277,22 @@ namespace BS3D.Screens
             //A release lands on the top of a wide leg, so the next cycle is a fresh roll — the pass that
             //eventually follows is not the one the menu was about to make when the level began
             RollCycle();
+        }
+
+        /// <summary>
+        /// The front end is coming back (<see cref="BS3DGame.ReturnToMainMenu"/>): off the result page the lens is eased from where
+        /// it wandered to (<see cref="WanderingLens"/>) onto the flight, whose angle it has kept; from anywhere else the flight has
+        /// it at once.
+        /// </summary>
+        internal void TakeLens(bool offTheResultPage)
+        {
+            _return = offTheResultPage ? 0f : 1f;
+
+            RecoilCamera camera = Game.Camera;
+            _returnPosition = camera.BasePosition;
+            _returnTarget = camera.BaseTarget;
+            _returnFov = camera.FieldOfView;
+            _returnRoll = camera.BaseRoll;
         }
 
         /// <summary>
