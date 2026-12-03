@@ -70,6 +70,28 @@ namespace BS3D.Effects
             return Vector3.Distance(p, a + ab * t);
         }
 
+        /// <summary>How near the segments <paramref name="a"/>–<paramref name="b"/> and <paramref name="c"/>–<paramref name="d"/> come to
+        /// each other, in space.</summary>
+        public static float DistanceBetweenSegments(Vector3 a, Vector3 b, Vector3 c, Vector3 d)
+        {
+            //Where the two lines are nearest, clamped onto both; the second clamp is what moves the first point again
+            Vector3 u = b - a, v = d - c, w = a - c;
+            float uu = u.LengthSquared(), vv = v.LengthSquared(), uv = Vector3.Dot(u, v), uw = Vector3.Dot(u, w), vw = Vector3.Dot(v, w);
+            if (uu < 1e-6f) return DistanceToSegment(a, c, d);
+            if (vv < 1e-6f) return DistanceToSegment(c, a, b);
+
+            float skew = uu * vv - uv * uv;
+            float s = skew > 1e-6f * uu * vv ? MathHelper.Clamp((uv * vw - uw * vv) / skew, 0f, 1f) : 0f;
+            float t = (uv * s + vw) / vv;
+            if (t < 0f || t > 1f)
+            {
+                t = MathHelper.Clamp(t, 0f, 1f);
+                s = MathHelper.Clamp((uv * t - uw) / uu, 0f, 1f);
+            }
+
+            return Vector3.Distance(a + u * s, c + v * t);
+        }
+
         /// <summary>A value drawn evenly between <paramref name="from"/> and <paramref name="to"/>.</summary>
         public static float RandomRange(Random random, float from, float to) => from + (float)random.NextDouble() * (to - from);
 

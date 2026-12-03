@@ -92,7 +92,8 @@ namespace BS3D.Effects
                 //#1108: and the savanna, its grass home (SavannaLanding)
                 SceneKind.Savanna => SavannaIntroShots.Build(renderer, context.GamePosition, context.GameTarget, fieldOfView, random),
                 SceneKind.Forest => ForestIntroShots.Build(context.ForestScatter,
-                    renderer?.GetSceneConfig(SceneKind.Forest) as ForestSceneConfig, fieldOfView, random, renderer?.ForestLamps),
+                    renderer?.GetSceneConfig(SceneKind.Forest) as ForestSceneConfig, renderer?.ForestLamps, renderer?.FineMeshes ?? false,
+                    fieldOfView, random),
                 SceneKind.Tropical => TropicalIntroShots.Build(renderer, fieldOfView, random),
                 SceneKind.Dream => DreamIntroShots.Build(renderer, context.WallClock, fieldOfView, random),
                 SceneKind.Cavern => CavernIntroShots.Build(renderer, fieldOfView, random),

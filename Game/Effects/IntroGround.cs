@@ -102,6 +102,53 @@ namespace BS3D.Effects
             return blocked;
         }
 
+        /// <summary>
+        /// Whether <paramref name="target"/> is seen from <paramref name="lens"/>: the line between them, up to
+        /// <paramref name="reach"/> short of the target, through no solid and no ground. Every solid is measured against the
+        /// whole line, where <see cref="SightBlocked"/> asks at 24 points along it: over the five hundred units to the forest's
+        /// turbine those stand twenty apart, and a spruce stands between two of them.
+        /// </summary>
+        public bool Sees(Vector3 lens, Vector3 target, float reach)
+        {
+            const int GROUND_SAMPLES = 64;
+            float length = Vector3.Distance(lens, target) - reach;
+            if (length <= 0f) return true;
+
+            Vector3 end = lens + Vector3.Normalize(target - lens) * length;
+            foreach ((Vector3 a, Vector3 b, float radius) in _solids)
+                if (IntroPaths.DistanceBetweenSegments(lens, end, a, b) < radius) return false;
+
+            for (int k = 1; k <= GROUND_SAMPLES; k++)
+            {
+                Vector3 p = Vector3.Lerp(lens, end, k / (float)GROUND_SAMPLES);
+                if (p.Y < _height(p.X, p.Z)) return false;
+            }
+
+            return true;
+        }
+
+        /// <summary>The same ground with the arena's column <paramref name="radius"/> wide instead of <see cref="ARENA_KEEP_OUT"/>,
+        /// for a shot that stands low beside the island and looks away from it.</summary>
+        public IntroGround WithArena(float radius)
+        {
+            var ground = new IntroGround(_height);
+            ground._solids.Clear();
+            ground._solids.AddRange(_solids);
+            ground._solids[0] = (_solids[0].A, _solids[0].B, radius);
+            return ground;
+        }
+
+        /// <summary>The same ground with only the solids that come within <paramref name="reach"/> of the line from
+        /// <paramref name="a"/> to <paramref name="b"/>, for a builder that asks many sight lines along it.</summary>
+        public IntroGround Near(Vector3 a, Vector3 b, float reach)
+        {
+            var ground = new IntroGround(_height);
+            ground._solids.Clear();
+            foreach ((Vector3 A, Vector3 B, float Radius) solid in _solids)
+                if (IntroPaths.DistanceBetweenSegments(a, b, solid.A, solid.B) < solid.Radius + reach) ground._solids.Add(solid);
+            return ground;
+        }
+
         /// <summary>How far a point stands off the nearest solid's surface (negative inside one).</summary>
         public float Nearest(Vector3 p)
         {
