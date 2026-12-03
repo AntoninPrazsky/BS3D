@@ -2,7 +2,6 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Prazsky.Core.Render;
 using System;
-using System.IO;
 using System.Text.RegularExpressions;
 using Xunit;
 
@@ -308,24 +307,12 @@ namespace BS3D.Tests
         [Fact]
         public void TheShadersConeIsTheBackdrops()
         {
-            string code = Regex.Replace(File.ReadAllText(FindFile(Path.Combine("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "Mars.fx"))),
-                @"//[^\n]*", string.Empty);
+            string code = Repository.Shader("Mars.fx");
 
             Match constant = Regex.Match(code, @"static\s+const\s+float\s+MOON_CONE_SCALE\s*=\s*([0-9.]+)\s*;");
             Assert.True(constant.Success, "Mars.fx names no MOON_CONE_SCALE");
             Assert.Equal(MarsBackdrop.MOON_CONE_SCALE, float.Parse(constant.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture));
             Assert.Matches(@"dot\(dir,\s*moonDirection\)\s*>\s*cos\(angularRadius\s*\*\s*MOON_CONE_SCALE\s*\+\s*pixelAngle\)", code);
-        }
-
-        private static string FindFile(string relative)
-        {
-            for (DirectoryInfo directory = new(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
-            {
-                string candidate = Path.Combine(directory.FullName, relative);
-                if (File.Exists(candidate)) return candidate;
-            }
-
-            throw new FileNotFoundException($"No {relative} was found above the test assembly.");
         }
     }
 }

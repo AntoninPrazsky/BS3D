@@ -331,17 +331,7 @@ namespace BS3D.Tests
                 .ToArray();
         }
 
-        private static string FiguresFile()
-        {
-            string relative = Path.Combine("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "InstancedModel", "BallColourCue.fxh");
-
-            for (DirectoryInfo directory = new(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
-            {
-                string candidate = Path.Combine(directory.FullName, relative);
-                if (File.Exists(candidate)) return candidate;
-            }
-
-            throw new FileNotFoundException($"No {relative} was found above the test assembly.");
-        }
+        private static string FiguresFile() =>
+            Repository.Find("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "InstancedModel", "BallColourCue.fxh");
     }
 }

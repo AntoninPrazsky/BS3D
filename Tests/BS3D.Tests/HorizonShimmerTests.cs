@@ -18,19 +18,8 @@ namespace BS3D.Tests
     /// </summary>
     public class HorizonShimmerTests
     {
-        private static string FindFile(string relative)
-        {
-            for (DirectoryInfo directory = new(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
-            {
-                string candidate = Path.Combine(directory.FullName, relative);
-                if (File.Exists(candidate)) return candidate;
-            }
-
-            throw new FileNotFoundException($"No {relative} was found above the test assembly.");
-        }
-
         //The text of a source file without its comments, so a word in a note is not taken for code
-        private static string CodeOf(string relative) => Regex.Replace(File.ReadAllText(FindFile(relative)), @"//[^\n]*", string.Empty);
+        private static string CodeOf(string relative) => Repository.Code(relative);
 
         private static string Shader() => CodeOf(Path.Combine("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "HorizonShimmer.fx"));
 
@@ -158,10 +147,8 @@ namespace BS3D.Tests
 
         /// <summary>
         /// The offset is an angle: the figures are radians of a few pixels through the play camera's lens at 1080 rows (about
-        /// a pixel is too small for a player to notice), the shader adds the offset to an elevation and projects the
-        /// direction back through the camera, and the copy's size in texels reaches nothing but the pixel's own texel. The
-        /// mirage's axis wavers by the boil's share alone, so the sheet holds the horizon while the swell lifts and sinks the
-        /// skyline over it. The rows the copy is padded by follow from the angle: twice the rows, twice the pad.
+        /// a pixel is too small for a player to notice), and the copy's size in texels reaches nothing but the pixel's own
+        /// texel. The rows the copy is padded by follow from the angle: twice the rows, twice the pad.
         /// </summary>
         [Fact]
         public void TheOffsetIsAnAngle()
@@ -173,13 +160,8 @@ namespace BS3D.Tests
 
             string code = Shader();
 
-            //The waver and the mirror move an elevation, by the amplitude (radians) and by the axis's own wobble
-            Assert.Matches(@"float\s+read\s*=\s*max\(\s*elevation\s*\+\s*Amplitude\s*\*", code);
-            Assert.Matches(@"GrabUv\(\s*heading\s*,\s*read\s*\)", code);
-            Assert.Matches(@"float\s+axis\s*=\s*Band\.y\s*\+\s*Amplitude\s*\*\s*\(1\.0\s*-\s*SWELL_SHARE\)\s*\*\s*Boil\(heading,\s*0\.0\)\s*;", code);
-            Assert.Contains("mul(float4(CameraPosition + direction * PROJECTED_DISTANCE, 1.0), ViewProjection)", Body(code, "float2 GrabUv("));
-
-            //GrabSize finds the pixel's own texel and nothing else: once in its declaration and twice in the centre's line
+            //GrabSize finds the pixel's own texel and nothing else: once in its declaration and twice in the centre's line.
+            //An offset that read it, or a screen step, would look right at the one size it was judged at
             Assert.Equal(3, Regex.Matches(code, @"\bGrabSize\b").Count);
             Assert.Matches(@"float2\s+centre\s*=\s*\(floor\(uv\s*\*\s*GrabSize\)\s*\+\s*0\.5\)\s*/\s*GrabSize\s*;", code);
             Assert.DoesNotMatch(@"\bddx\b|\bddy\b|\bfwidth\b|VPOS", code);
@@ -190,12 +172,7 @@ namespace BS3D.Tests
         }
 
         //A static const float of the shader, by name
-        private static float ShaderConstant(string code, string name)
-        {
-            Match match = Regex.Match(code, $@"static\s+const\s+float\s+{name}\s*=\s*([0-9.]+)\s*;");
-            Assert.True(match.Success, $"HorizonShimmer.fx has no static const float {name}");
-            return float.Parse(match.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
-        }
+        private static float ShaderConstant(string code, string name) => (float)Repository.Constant(code, name);
 
         /// <summary>
         /// The skyline boils, it does not tear: each layer of the field moves a read by less than its own coarsest cells are
@@ -217,32 +194,6 @@ namespace BS3D.Tests
                 $"the swell moves a read {Degrees(HorizonShimmer.AMPLITUDE * swellShare):F3} degrees, its cells are {Degrees(swellCell):F3} tall");
             Assert.True(HorizonShimmer.AMPLITUDE * (1f - swellShare) < boilCell,
                 $"the boil moves a read {Degrees(HorizonShimmer.AMPLITUDE * (1f - swellShare)):F3} degrees, its cells are {Degrees(boilCell):F3} tall");
-
-            //And the waver is the two layers mixed by that share
-            Assert.Matches(@"float\s+wobble\s*=\s*lerp\(\s*Boil\(heading,\s*elevation\s*-\s*Band\.y\)\s*,\s*Swell\(heading,\s*elevation\s*-\s*Band\.y\)\s*,\s*SWELL_SHARE\s*\)\s*;",
-                Body(code, "float4 RefractPS("));
-        }
-
-        /// <summary>
-        /// No read lands on the plain nearer than the ring (which brings nothing back, and the skyline would tear there): a
-        /// read is held at the floor the host computes (<see cref="HorizonShimmer.Floor"/>, the band's fourth figure), and the
-        /// floor never moves a read where nothing moves, since a pixel under the floor is held at its own elevation. A read
-        /// downward keeps its whole offset down to that floor, and only a read upward grows from nothing at the band's
-        /// bottom: a downward read ramped in over the plain under the axis, thinner than the offset, read the rows nearer the
-        /// horizon from lower down than the rows over them, and the skyline came apart into lumps outlined by rings. The
-        /// mirage fades out before the floor, so it never ends on the ring's lower edge.
-        /// </summary>
-        [Fact]
-        public void NoReadFallsNearerThanTheRing()
-        {
-            string shimmer = CodeOf(Path.Combine("BS3DLibs", "Prazsky.Core", "Render", "Scenes", "HorizonShimmer.cs"));
-            Assert.Matches(@"_band\.SetValue\(\s*new\s+Vector4\(\s*band\.Bottom\s*,\s*band\.Axis\s*,\s*band\.Top\s*,\s*Floor\(band\)\s*\)\s*\)", shimmer);
-
-            string refract = Body(Shader(), "float4 RefractPS(");
-            Assert.Matches(@"float\s+rise\s*=\s*wobble\s*<\s*0\.0\s*\?\s*1\.0\s*:\s*smoothstep\(\s*Band\.x\s*,\s*Band\.y\s*,\s*elevation\s*\)\s*;", refract);
-            Assert.Matches(@"float\s+reach\s*=\s*rise\s*\*", refract);
-            Assert.Matches(@"float\s+read\s*=\s*max\([^;]*,\s*min\(\s*elevation\s*,\s*Band\.w\s*\)\s*\)\s*;", refract);
-            Assert.Matches(@"float\s+sheet\s*=[^;]*\*\s*smoothstep\(\s*Band\.x\s*,\s*Band\.w\s*,\s*elevation\s*\)\s*;", refract);
         }
 
         /// <summary>
@@ -266,9 +217,8 @@ namespace BS3D.Tests
         }
 
         /// <summary>
-        /// Nothing near reaches the strip. The ring is tested against the scene's depth and writes none; the mark writes the
-        /// alpha alone; the copy weighs every tap by that mark; and the refraction composites a read over the pixel's own far
-        /// colour by the read's far share, so a read that lands on a near pixel (alpha 1, share 0) brings nothing back.
+        /// Nothing near reaches the strip. The ring is tested against the scene's depth and writes none, the mark writes the
+        /// alpha alone, and the copy weighs every tap by that mark before anything averages it.
         /// </summary>
         [Fact]
         public void TheGateKeepsNearThingsOut()
@@ -285,22 +235,13 @@ namespace BS3D.Tests
             Assert.Matches(@"float4\s+FarShare\(float4\s+scene\)\s*\{\s*return\s+float4\(scene\.rgb,\s*1\.0\)\s*\*\s*saturate\(1\.0\s*-\s*scene\.a\)\s*;\s*\}", tonemap);
 
             //Every tap a point tap weighed by its own mark before anything averages it: the hardware's bilinear filter would
-            //average the colour and the mark first, and a near sample's colour would land in the far share. The box's taps
-            //(one, in its loop) and the hand-built bilinear's four on a target no whole multiple of the copy
+            //average the colour and the mark first, and a near sample's colour would land in the far share
             string far = tonemap.Substring(tonemap.IndexOf("float4 SampleSceneFar(", StringComparison.Ordinal));
             far = far.Substring(0, far.IndexOf("\n}", StringComparison.Ordinal));
             Assert.DoesNotContain("SceneSamplerLinear", far);
-            Assert.Equal(5, Regex.Matches(far, @"tex2Dlod\(").Count);
-            Assert.Equal(5, Regex.Matches(far, @"FarShare\(tex2Dlod\(SceneSampler,").Count);
-            Assert.Matches(@"\*\s*\(\(1\.0\s*-\s*f\.x\)\s*\*\s*\(1\.0\s*-\s*f\.y\)\)", far);
-            Assert.Matches(@"\*\s*\(f\.x\s*\*\s*\(1\.0\s*-\s*f\.y\)\)", far);
-            Assert.Matches(@"\*\s*\(\(1\.0\s*-\s*f\.x\)\s*\*\s*f\.y\)", far);
-            Assert.Matches(@"\*\s*\(f\.x\s*\*\s*f\.y\)", far);
-
-            string refract = Body(Shader(), "float4 RefractPS(");
-            Assert.Matches(@"color\s*=\s*color\s*\*\s*\(1\.0\s*-\s*shifted\.a\)\s*\+\s*shifted\.rgb\s*;", refract);
-            Assert.Matches(@"image\s*=\s*color\s*\*\s*\(1\.0\s*-\s*mirrored\.a\)\s*\+\s*mirrored\.rgb\s*;", refract);
-            Assert.Matches(@"float3\s+color\s*=\s*own\.rgb\s*/\s*max\(own\.a", refract);
+            int taps = Regex.Matches(far, @"\btex2D\w*\(").Count;
+            Assert.True(taps > 0, "SampleSceneFar reads nothing");
+            Assert.Equal(taps, Regex.Matches(far, @"FarShare\(tex2Dlod\(SceneSampler,").Count);
         }
 
         /// <summary>

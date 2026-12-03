@@ -130,27 +130,11 @@ namespace BS3D.Tests
             Assert.True(before.Z / before.W > 1f, "the camera's own projection already reached 4400");
         }
 
-        private static readonly string Source = FindFile(Path.Combine("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "CloudVolume.fx"));
-
-        private static string FindFile(string relative)
-        {
-            for (DirectoryInfo directory = new(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
-            {
-                string candidate = Path.Combine(directory.FullName, relative);
-                if (File.Exists(candidate)) return candidate;
-            }
-
-            throw new FileNotFoundException($"No {relative} was found above the test assembly.");
-        }
+        private static readonly string Source = Repository.Find("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "CloudVolume.fx");
 
         private static readonly string SourceText = File.ReadAllText(Source);
 
-        private static float Constant(string name)
-        {
-            Match match = Regex.Match(SourceText, $@"static const float {name} = ([0-9.]+);");
-            Assert.True(match.Success, $"CloudVolume.fx has no {name}");
-            return float.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture);
-        }
+        private static float Constant(string name) => (float)Repository.Constant(SourceText, name);
 
         /// <summary>
         /// Where a point in a heap's own measure stands against its outline (CloudVolume.fx's HeapInside): how far inside it,

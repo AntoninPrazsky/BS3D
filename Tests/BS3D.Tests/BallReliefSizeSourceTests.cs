@@ -25,7 +25,7 @@ namespace BS3D.Tests
         //Every ball technique's file: the ten styles and the special kinds, each a Ball<Name>.fxh beside InstancedModel.fx
         private static string[] BallFiles()
         {
-            string any = FindFile(Path.Combine(BallDirectory, "BallCommon.fxh"));
+            string any = Repository.Find(BallDirectory, "BallCommon.fxh");
             string[] files = Directory.GetFiles(Path.GetDirectoryName(any)!, "Ball*.fxh").Select(Path.GetFileName).ToArray()!;
             Assert.True(files.Length >= 20, $"Only {files.Length} ball files were found beside BallCommon.fxh");
 
@@ -50,7 +50,7 @@ namespace BS3D.Tests
         {
             //The styles whose figure lives in the normal; plasma has no relief and marble is the sphere itself
             foreach (string file in new[] { "BallVinyl.fxh", "BallWool.fxh", "BallMetal.fxh", "BallIce.fxh", "BallGem.fxh", "BallLava.fxh", "BallPorcelain.fxh" })
-                Assert.True(Calls(Code(Path.Combine("InstancedModel", file)), "PerturbNormalFromHeightAtAnySize").Length > 0,
+                Assert.True(Repository.Calls(Code(Path.Combine("InstancedModel", file)), "PerturbNormalFromHeightAtAnySize").Length > 0,
                     $"{file} draws no relief through PerturbNormalFromHeightAtAnySize");
         }
 
@@ -59,13 +59,13 @@ namespace BS3D.Tests
         {
             string noise = Code("Noise.fxh");
 
-            string pixelFloor = Body(noise, "float ReliefFloorOfPixel(");
+            string pixelFloor = Repository.Body(noise, "float ReliefFloorOfPixel(");
             Assert.Contains("RELIEF_FLOOR_SHARE", pixelFloor);
 
-            double share = Constant(noise, "RELIEF_FLOOR_SHARE");
+            double share = Repository.Constant(noise, "RELIEF_FLOOR_SHARE");
             Assert.InRange(share, 0.05, 1.0);
 
-            string atAnySize = Body(noise, "float3 PerturbNormalFromHeightAtAnySize(");
+            string atAnySize = Repository.Body(noise, "float3 PerturbNormalFromHeightAtAnySize(");
             Assert.Contains("ReliefFloorOfPixel(", atAnySize);
             Assert.Contains("TiltNormalByHeight(", atAnySize);
             Assert.DoesNotContain("SCENE_RELIEF_FLOOR", atAnySize);
@@ -73,7 +73,7 @@ namespace BS3D.Tests
 
             //The scenes' relief stays whole close to the lens too (#1236): their floor is the pixel's share, capped at the
             //world floor they were tuned under, so a pixel larger than that (everything far) is floored as it always was
-            string scenes = Body(noise, "float3 PerturbNormalFromHeight(");
+            string scenes = Repository.Body(noise, "float3 PerturbNormalFromHeight(");
             Assert.Contains("TiltNormalByHeight(", scenes);
             Assert.Matches(@"min\(\s*ReliefFloorOfPixel\([^)]*\)\s*,\s*SCENE_RELIEF_FLOOR\s*\)", scenes);
             Assert.Matches(@"static\s+const\s+float\s+SCENE_RELIEF_FLOOR\s*=\s*1e-4\s*;", noise);
@@ -82,21 +82,21 @@ namespace BS3D.Tests
         [Fact]
         public void TheMetalsStreakTakesExactlyWhatItsGrainLoses()
         {
-            string metal = Body(Code(Path.Combine("InstancedModel", "BallMetal.fxh")), "float4 MetalShade(");
+            string metal = Repository.Body(Code(Path.Combine("InstancedModel", "BallMetal.fxh")), "float4 MetalShade(");
 
             //One list of octaves and one fade for both halves, so a retuned octave moves the grain and the streak together
             Assert.Contains("MetalBrushWeights * brushKept", metal);
             Assert.Contains("1 - brushKept * brushKept", metal);
-            Assert.DoesNotContain(Calls(metal, "ReliefOctave"), call => call.Contains("MetalBrushA"));
+            Assert.DoesNotContain(Repository.Calls(metal, "ReliefOctave"), call => call.Contains("MetalBrushA"));
 
-            Assert.Single(Calls(metal, "MetalSkyBrushed"));
-            Assert.Empty(Calls(metal, "MetalSky"));
+            Assert.Single(Repository.Calls(metal, "MetalSkyBrushed"));
+            Assert.Empty(Repository.Calls(metal, "MetalSky"));
         }
 
         [Fact]
         public void AnIceCrackUnderAPixelKeepsItsCoverage()
         {
-            string fracture = Body(Code(Path.Combine("InstancedModel", "BallIce.fxh")), "float3 IceFracture(");
+            string fracture = Repository.Body(Code(Path.Combine("InstancedModel", "BallIce.fxh")), "float3 IceFracture(");
 
             //Widened to the pixel and dimmed by the same ratio, never faded out on a limit of its own
             Assert.Matches(@"max\(\s*width\s*,\s*cells\s*\)", fracture);

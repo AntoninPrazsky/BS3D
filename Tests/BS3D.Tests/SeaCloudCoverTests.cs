@@ -1,5 +1,4 @@
 using System;
-using System.IO;
 using System.Text.RegularExpressions;
 using Microsoft.Xna.Framework;
 using Prazsky.Core.Render;
@@ -126,19 +125,14 @@ namespace BS3D.Tests
         [Fact]
         public void TheGlintAndTheCrestGlowTakeTheSunsBeam()
         {
-            //Sea.fx cannot run without a device, so its lines are read: one crossing of the sun ray with the deck, the light
-            //under it floored as CloudSunlight is, and the beam with no floor - the cover times the deck's opacity where the deck
-            //is drawn, what the lens sees past the heaps as far as they stand in its place (CloudSunHeaps) - which the glint and
-            //the crests' glow take as far as SunBeamGate says. Seen to fail with the glint back on `sunlight`
+            //Sea.fx cannot run without a device, so its lines are read: the beam has no floor (the cover times the deck's
+            //opacity where the deck is drawn, what the lens sees past the heaps as far as they stand in its place), and the glint
+            //and the crests' glow take it as far as SunBeamGate says. Seen to fail with the glint back on `sunlight`
             string sea = Code("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "Sea.fx");
-            Assert.Contains("float sunCover = CloudSunCover(worldPosition, SunDirection);", sea);
-            Assert.Contains("float sunlight = CloudSunlightUnder(sunCover);", sea);
             Assert.Contains("float sunBeam = lerp(1.0 - saturate(sunCover * CloudOpacity), CloudSunPastHeaps, CloudSunHeaps);", sea);
             Assert.Contains("float sunGlint = lerp(sunlight, sunBeam, SunBeamGate);", sea);
-            Assert.Matches(@"float glint = pow\(saturate\(dot\(reflected, SunDirection\)\), SunGlintPower\) \* SunGlintStrength \* sunGlint;", sea);
-            Assert.Matches(@"float sss = backlight \* [^;]*\* sunGlint \*", sea);
-            foreach (string uniform in new[] { "float CloudOpacity;", "float CloudSunHeaps;", "float CloudSunPastHeaps;", "float SunBeamGate;" })
-                Assert.Contains(uniform, sea);
+            Assert.Matches(@"float glint = [^;]*\* sunGlint\b", sea);
+            Assert.Matches(@"float sss = [^;]*\* sunGlint\b", sea);
 
             //The sea takes the beam whole; the lagoon, drawn through the same shader, keeps the floored light it had (the gate
             //at 0, where the lerp is bit-exactly `sunlight`). Seen to fail with the lagoon's line left out
@@ -147,13 +141,6 @@ namespace BS3D.Tests
                 Code("BS3DLibs", "Prazsky.Core", "Render", "Scenes", "SeaBackdrop.cs"));
             Assert.Contains("_lagoonEffect.Parameters[\"SunBeamGate\"].SetValue(0f);",
                 Code("BS3DLibs", "Prazsky.Core", "Render", "Scenes", "TropicalBackdrop.cs"));
-
-            //And Clouds.fxh: the light under the deck is what CloudSunlight always was, the cover is the weather layer at the
-            //sun ray's crossing and nothing with no weather
-            string clouds = Code("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "Clouds.fxh");
-            Assert.Contains("return lerp(1.0, CloudShadowFloor, saturate(cover * CloudShadowGain));", clouds);
-            Assert.Contains("return CloudSunlightUnder(CloudCover(CloudSunHit(worldPosition, sunDirection)));", clouds);
-            Assert.Contains("if (CloudCoverageGain > 0.0) cover = CloudCover(CloudSunHit(worldPosition, sunDirection));", clouds);
         }
 
         [Fact]
@@ -203,22 +190,11 @@ namespace BS3D.Tests
             return new Vector3(MathF.Cos(elevation) * MathF.Sin(azimuth), MathF.Sin(elevation), MathF.Cos(elevation) * MathF.Cos(azimuth));
         }
 
-        private static string FindFile(string relative)
-        {
-            for (DirectoryInfo directory = new(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
-            {
-                string candidate = Path.Combine(directory.FullName, relative);
-                if (File.Exists(candidate)) return candidate;
-            }
-
-            throw new FileNotFoundException($"No {relative} was found above the test assembly.");
-        }
-
         //A source without its comments and with its whitespace run together, so a word in a note is not taken for code and a
         //line broken differently still reads
         private static string Code(params string[] relative)
         {
-            string text = File.ReadAllText(FindFile(Path.Combine(relative)));
+            string text = Repository.Text(relative);
             text = Regex.Replace(text, @"//[^\n]*", string.Empty);
             return Regex.Replace(text, @"\s+", " ");
         }

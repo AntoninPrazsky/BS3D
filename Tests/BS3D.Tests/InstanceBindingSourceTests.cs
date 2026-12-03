@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Text.RegularExpressions;
 using Xunit;
 
 namespace BS3D.Tests
@@ -24,7 +23,7 @@ namespace BS3D.Tests
         [Fact]
         public void Only_InstanceBinding_sets_vertex_buffers()
         {
-            string root = RepositoryRoot();
+            string root = Repository.Root;
             List<string> offenders = new();
             int scanned = 0;
 
@@ -41,7 +40,7 @@ namespace BS3D.Tests
                     scanned++;
                     if (Path.GetFileName(file) == "InstanceBinding.cs") continue;
 
-                    string code = Regex.Replace(File.ReadAllText(file), @"//[^\r\n]*", string.Empty);
+                    string code = Repository.Code(file);
                     if (code.Contains("SetVertexBuffers(", StringComparison.Ordinal))
                         offenders.Add(Path.GetRelativePath(root, file));
                 }
@@ -51,17 +50,6 @@ namespace BS3D.Tests
             Assert.True(scanned > 100, $"Only {scanned} source files were scanned; update this test with the tree.");
             Assert.True(offenders.Count == 0,
                 "SetVertexBuffers is called outside InstanceBinding (a params array per draw): " + string.Join(", ", offenders));
-        }
-
-        private static string RepositoryRoot()
-        {
-            for (DirectoryInfo directory = new(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
-            {
-                if (File.Exists(Path.Combine(directory.FullName, "BS3DLibs", "Prazsky.Core", "Render", "InstanceBinding.cs")))
-                    return directory.FullName;
-            }
-
-            throw new DirectoryNotFoundException("No repository root (BS3DLibs/Prazsky.Core/Render/InstanceBinding.cs) was found above the test assembly.");
         }
     }
 }

@@ -62,17 +62,18 @@ namespace BS3D.Tests
         //game lens stands there: on the gun's bearing the nearest fire is 7.1 off the line the lens stands on).
         private const float MIN_BUILT_SHARE = 0.95f;
 
-        //The ride: the meadow's limits (MeadowLandingTests) for the view's turn and pitch, the bank and the landing, and the
-        //savanna's own for the speed (its cruise of up to 26 round the island at the eased clock's peak, 1.15 of it, about the
-        //28 the arid shots that look at the ground under the lens are held to) and the length: no longer than the builder's
+        //The ride: for the view's turn and pitch and the landing a margin over what the sweep comes to (70 and 10 degrees a
+        //second, 3.7 u/s in the last half second), and for the speed (its cruise of up to 26 round the island at the eased
+        //clock's peak, 1.15 of it, about the 28 the arid shots that look at the ground under the lens are held to) and the
+        //length: no longer than the builder's
         //LONGEST_SECONDS and a little, and no shorter than the shortest way in, START_RUN_MIN at the fastest straight cruise
         //(24) with SETTLE_SECONDS of deceleration at its end, 2.9 s (the builder prefers 5 s but weighs the trees passed more,
         //so the short ways are flown: 2.9 to 6.0 s over 400 scene seeds at the levels' own poses)
         private const float MAX_SPEED = 30f;
-        private const float MAX_YAW_RATE = 170f;
-        private const float MAX_PITCH_RATE = 80f;
+        private const float MAX_YAW_RATE = 85f;
+        private const float MAX_PITCH_RATE = 20f;
         private const float MAX_ROLL_DEGREES = 8f;
-        private const float MAX_LANDING_SPEED = 8f;
+        private const float MAX_LANDING_SPEED = 5f;
         private const float MIN_SECONDS = 2.7f, MAX_SECONDS = 6.5f;
         private const float MAX_VERTICAL_ACCELERATION = 20f;
 
@@ -179,6 +180,10 @@ namespace BS3D.Tests
                 }
                 return sweep;
             });
+
+        //The flights that were laid, for the promises every scene's flight home keeps (LandingRide)
+        private static IEnumerable<LandingRide.Flight> Flights() => Sweep.Value.Where(entry => entry.Shot != null)
+            .Select(entry => new LandingRide.Flight($"layout {entry.Layout}, bearing {entry.Bearing}, radius {entry.Radius}", Pose(entry.Bearing, entry.Radius), entry.Shot));
 
         //The plains of the SCENE_SEEDS scene seeds, planted once for the tests that fly over every one, here and in
         //SavannaTourShotsTests (32 MB held; nothing in a plain changes once planted, so the two classes may read one at once)
@@ -344,23 +349,8 @@ namespace BS3D.Tests
         }
 
         [Fact]
-        public void It_lands_on_the_pose_with_the_games_lens_and_level()
-        {
-            foreach (var (layout, bearing, radius, _, shot) in Sweep.Value)
-            {
-                if (shot == null) continue;
-
-                Vector3 pose = Pose(bearing, radius);
-                shot.Pose(1f, out Vector3 position, out Vector3 target);
-                string where = $"layout {layout}, bearing {bearing}, radius {radius}";
-                Assert.True(shot.Lands);
-                Assert.Equal(SavannaLanding.NAME, shot.Name);
-                Assert.True(Vector3.Distance(position, pose) < 1e-3f, $"{where}: lands {Vector3.Distance(position, pose):F4} off the pose");
-                Assert.True(Vector3.Distance(target, GameTarget) < 1e-3f, $"{where}: looks {Vector3.Distance(target, GameTarget):F4} off the pose's look");
-                Assert.Equal(FieldOfView, shot.FieldOfViewAt(1f), 4);
-                Assert.Equal(0f, shot.RollAt(1f), 4);
-            }
-        }
+        public void It_lands_on_the_pose_with_the_games_lens_and_level() =>
+            LandingRide.LandsOnThePose(Flights(), GameTarget, FieldOfView);
 
         [Fact]
         public void It_opens_low_over_the_grass_among_the_trees()
@@ -443,26 +433,26 @@ namespace BS3D.Tests
                 for (int i = 0; i <= POSES; i++)
                 {
                     shot.Pose(i / (float)POSES, out Vector3 p, out _);
-                    string where = $"layout {layout}, bearing {bearing}, radius {radius}, at {i}/{POSES} ({p.X:F1}, {p.Y:F1}, {p.Z:F1})";
+                    string Where() => $"layout {layout}, bearing {bearing}, radius {radius}, at {i}/{POSES} ({p.X:F1}, {p.Y:F1}, {p.Z:F1})";
 
                     //Over the ground and over the bank round the island as it is built (IslandBerm, off the planting's seed)
                     float ground = MathF.Max(land.Height(p.X, p.Z), IslandBerm.SurfaceY(land.Height, plain.Seed, p.X, p.Z));
-                    Assert.True(p.Y - ground >= CLEARANCE, $"{where}: {p.Y - ground:F2} over the ground");
+                    Assert.True(p.Y - ground >= CLEARANCE, $"{Where()}: {p.Y - ground:F2} over the ground");
 
                     //Never nearer the axis than the pose itself (the island, the gun, the glass and the cluster all stand nearer),
                     //nor ever inside the arena's keep-out but for that arrival
                     float fromAxis = new Vector2(p.X, p.Z).Length();
-                    Assert.True(fromAxis >= MathF.Min(IntroGround.ARENA_KEEP_OUT, radius) - 1f, $"{where}: {fromAxis:F1} from the axis");
-                    Assert.True(fromAxis >= ArenaIsland.RADIUS + 2f, $"{where}: over the island");
+                    Assert.True(fromAxis >= MathF.Min(IntroGround.ARENA_KEEP_OUT, radius) - 1f, $"{Where()}: {fromAxis:F1} from the axis");
+                    Assert.True(fromAxis >= ArenaIsland.RADIUS + 2f, $"{Where()}: over the island");
 
                     //Over the bank's grass and stones, which stand under the game's own lens, never lower than the pose (less the
                     //builder's half unit and the spline's)
-                    if (fromAxis < BANK_DRESSING) Assert.True(p.Y >= pose.Y - 0.6f, $"{where}: {pose.Y - p.Y:F2} under the pose over the bank");
+                    if (fromAxis < BANK_DRESSING) Assert.True(p.Y >= pose.Y - 0.6f, $"{Where()}: {pose.Y - p.Y:F2} under the pose over the bank");
 
                     //Off every campfire's hearth and flame
                     float offFires = OffTheFires(land, p);
                     nearestFire = MathF.Min(nearestFire, offFires);
-                    Assert.True(offFires >= 1f, $"{where}: {offFires:F2} off a campfire");
+                    Assert.True(offFires >= 1f, $"{Where()}: {offFires:F2} off a campfire");
 
                     //And off everything planted but the bank and what stands on it (above), the trees by what they draw and the rest
                     //at its whole figure: by CLEARANCE, or where the pose itself stands nearer a solid (a sphere reaching the game's
@@ -471,12 +461,12 @@ namespace BS3D.Tests
                     {
                         float off = MathF.Min(IntroPaths.DistanceToSegment(p, solid.Root, solid.Crown) - solid.Stem, Vector3.Distance(p, solid.Crown) - solid.Reach);
                         float poseOff = MathF.Min(IntroPaths.DistanceToSegment(pose, solid.Root, solid.Crown) - solid.Stem, Vector3.Distance(pose, solid.Crown) - solid.Reach);
-                        Assert.True(off >= MathF.Min(CLEARANCE, poseOff - 0.6f), $"{where}: {off:F2} off a solid at {solid.Crown} (the pose {poseOff:F2})");
+                        Assert.True(off >= MathF.Min(CLEARANCE, poseOff - 0.6f), $"{Where()}: {off:F2} off a solid at {solid.Crown} (the pose {poseOff:F2})");
                     }
                     foreach (PlantOutline tree in trees)
                     {
                         float off = tree.Off(p, CLEARANCE);
-                        Assert.True(off >= MathF.Min(CLEARANCE, tree.Off(pose) - 0.6f), $"{where}: {off:F2} off a tree at {tree.Root}");
+                        Assert.True(off >= MathF.Min(CLEARANCE, tree.Off(pose) - 0.6f), $"{Where()}: {off:F2} off a tree at {tree.Root}");
                     }
                 }
             }
@@ -555,54 +545,8 @@ namespace BS3D.Tests
         }
 
         [Fact]
-        public void The_ride_stays_inside_its_limits()
-        {
-            float longest = 0f, shortest = float.MaxValue, fastest = 0f, yawPeak = 0f, pitchPeak = 0f, landing = 0f;
-            foreach (var (layout, bearing, radius, _, shot) in Sweep.Value)
-            {
-                if (shot == null) continue;
-
-                string where = $"layout {layout}, bearing {bearing}, radius {radius}";
-                Assert.True(shot.Seconds >= MIN_SECONDS && shot.Seconds <= MAX_SECONDS, $"{where}: {shot.Seconds:F2} s");
-                longest = MathF.Max(longest, shot.Seconds);
-                shortest = MathF.Min(shortest, shot.Seconds);
-
-                float dt = shot.Seconds / POSES;
-                shot.Pose(0f, out Vector3 last, out Vector3 lastTarget);
-                float lastYaw = Yaw(last, lastTarget), lastPitch = Pitch(last, lastTarget);
-
-                for (int i = 1; i <= POSES; i++)
-                {
-                    float t = i / (float)POSES;
-                    shot.Pose(t, out Vector3 position, out Vector3 target);
-                    float speed = Vector3.Distance(position, last) / dt;
-                    float yaw = Yaw(position, target), pitch = Pitch(position, target);
-
-                    Assert.True(speed <= MAX_SPEED, $"{where}: {speed:F0} u/s at {t:F2}");
-                    fastest = MathF.Max(fastest, speed);
-                    if (t > 1f - 0.5f / shot.Seconds)
-                    {
-                        Assert.True(speed <= MAX_LANDING_SPEED, $"{where}: still {speed:F1} u/s at {t:F3}, landing");
-                        landing = MathF.Max(landing, speed);
-                    }
-
-                    float yawRate = MathF.Abs(MathHelper.ToDegrees(MathHelper.WrapAngle(yaw - lastYaw))) / dt;
-                    float pitchRate = MathF.Abs(MathHelper.ToDegrees(pitch - lastPitch)) / dt;
-                    Assert.True(yawRate <= MAX_YAW_RATE, $"{where}: the view turns {yawRate:F0} deg/s at {t:F2}");
-                    Assert.True(pitchRate <= MAX_PITCH_RATE, $"{where}: the view pitches {pitchRate:F0} deg/s at {t:F2}");
-                    Assert.True(MathF.Abs(MathHelper.ToDegrees(shot.RollAt(t))) <= MAX_ROLL_DEGREES, $"{where}: banked past the limit at {t:F2}");
-                    yawPeak = MathF.Max(yawPeak, yawRate);
-                    pitchPeak = MathF.Max(pitchPeak, pitchRate);
-
-                    last = position;
-                    lastYaw = yaw;
-                    lastPitch = pitch;
-                }
-            }
-
-            _output.WriteLine($"{shortest:F2}-{longest:F2} s, {fastest:F1} u/s, {yawPeak:F0} and {pitchPeak:F0} deg/s, landing {landing:F1} u/s");
-            Assert.True(longest > 0f, "no flight home was walked");
-        }
+        public void The_ride_stays_inside_its_limits() =>
+            _output.WriteLine(LandingRide.StaysInside(Flights(), new(MAX_SPEED, MAX_YAW_RATE, MAX_PITCH_RATE, MAX_ROLL_DEGREES, MAX_LANDING_SPEED, MIN_SECONDS, MAX_SECONDS)));
 
         [Fact]
         public void The_lens_rides_the_grass_smoothly()
@@ -746,10 +690,5 @@ namespace BS3D.Tests
             Assert.True(land.FireReach >= SavannaBackdrop.FLAME_VOLUME_RADIUS * cf.FlameSize, "the flame's volume");
             Assert.Equal(cf.FlameSize * cf.FlameHeightScale, land.FireHeight, 4);
         }
-
-        private static float Yaw(Vector3 position, Vector3 target) => MathF.Atan2(target.Z - position.Z, target.X - position.X);
-
-        private static float Pitch(Vector3 position, Vector3 target) =>
-            MathF.Atan2(target.Y - position.Y, new Vector2(target.X - position.X, target.Z - position.Z).Length());
     }
 }

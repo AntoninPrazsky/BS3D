@@ -291,22 +291,11 @@ namespace BS3D.Tests
         [Fact]
         public void The_session_counts_the_glance_among_its_takeovers()
         {
-            string screen = File.ReadAllText(Path.Combine(FindUnderRepository("Game"), "Screens", "GameplayScreen.cs"));
+            string screen = File.ReadAllText(Path.Combine(Repository.Find("Game"), "Screens", "GameplayScreen.cs"));
             Match gate = Regex.Match(screen, @"private bool CameraTakeoverEngaged =>[^;]+;");
 
             Assert.True(gate.Success);
             Assert.Contains("_barrelGlance.Engaged", gate.Value);
-        }
-
-        private static string FindUnderRepository(string relative)
-        {
-            for (DirectoryInfo directory = new(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
-            {
-                string candidate = Path.Combine(directory.FullName, relative);
-                if (Directory.Exists(candidate)) return candidate;
-            }
-
-            throw new DirectoryNotFoundException($"No {relative} was found above the test assembly.");
         }
     }
 }

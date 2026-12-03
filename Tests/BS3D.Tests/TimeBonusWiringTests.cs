@@ -61,22 +61,11 @@ namespace BS3D.Tests
         //Every part of the gameplay screen, in one string with LF line ends, as the patterns read it
         private static string ScreenSource()
         {
-            string screens = Path.Combine(FindUnderRepository("Game"), "Screens");
+            string screens = Path.Combine(Repository.Find("Game"), "Screens");
             string[] parts = Directory.GetFiles(screens, "GameplayScreen*.cs").OrderBy(p => p, StringComparer.Ordinal).ToArray();
             Assert.Contains(parts, path => path.EndsWith("GameplayScreen.Rules.cs", StringComparison.Ordinal));
 
             return string.Join("\n", parts.Select(File.ReadAllText)).Replace("\r\n", "\n");
-        }
-
-        private static string FindUnderRepository(string relative)
-        {
-            for (DirectoryInfo directory = new(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
-            {
-                string candidate = Path.Combine(directory.FullName, relative);
-                if (Directory.Exists(candidate)) return candidate;
-            }
-
-            throw new DirectoryNotFoundException($"No {relative} was found above the test assembly.");
         }
     }
 }

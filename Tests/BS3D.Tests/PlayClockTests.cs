@@ -57,7 +57,7 @@ namespace BS3D.Tests
         [Fact]
         public void The_gameplay_screen_advances_the_clock_only_through_PlayClock()
         {
-            string game = FindUnderRepository("Game");
+            string game = Repository.Find("Game");
             string[] screen = Directory.GetFiles(Path.Combine(game, "Screens"), "GameplayScreen*.cs");
             Assert.Contains(screen, path => path.EndsWith("GameplayScreen.cs", StringComparison.Ordinal));
 
@@ -78,17 +78,6 @@ namespace BS3D.Tests
         {
             Assert.Matches(ClockAdvancedAround, "if (!_releasePending) _run.Seconds += elapsed;");
             Assert.DoesNotMatch(ClockAdvancedAround, "_run.Seconds += PlayClock.Counts(elapsed, _releasePending, CameraTakeoverEngaged);");
-        }
-
-        private static string FindUnderRepository(string relative)
-        {
-            for (DirectoryInfo directory = new(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
-            {
-                string candidate = Path.Combine(directory.FullName, relative);
-                if (Directory.Exists(candidate)) return candidate;
-            }
-
-            throw new DirectoryNotFoundException($"No {relative} was found above the test assembly.");
         }
     }
 }

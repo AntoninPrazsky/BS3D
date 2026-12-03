@@ -1,9 +1,7 @@
 using Microsoft.Xna.Framework;
 using Prazsky.Core.Render;
 using System;
-using System.Data;
 using System.Globalization;
-using System.IO;
 using System.Text.RegularExpressions;
 using Xunit;
 
@@ -21,53 +19,17 @@ namespace BS3D.Tests
     /// </summary>
     public class PolarSastrugiSourceTests
     {
-        private static readonly string Source = FindFile(Path.Combine("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "Polar.fx"));
-
-        private static string FindFile(string relative)
-        {
-            for (DirectoryInfo directory = new(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
-            {
-                string candidate = Path.Combine(directory.FullName, relative);
-                if (File.Exists(candidate)) return candidate;
-            }
-
-            throw new FileNotFoundException($"No {relative} was found above the test assembly.");
-        }
+        private static readonly string Source = Repository.Find("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "Polar.fx");
 
         //The text of the effect without its comments, so a word in a note is not taken for code
-        private static string Code() => Regex.Replace(File.ReadAllText(Source), @"//[^\n]*", string.Empty);
-
-        //The body of a function, from its signature to the closing brace at the same depth
-        private static string Body(string code, string signature)
-        {
-            int start = code.IndexOf(signature, StringComparison.Ordinal);
-            Assert.True(start >= 0, $"Polar.fx has no {signature}");
-
-            int open = code.IndexOf('{', start), depth = 0;
-            for (int i = open; i < code.Length; i++)
-            {
-                if (code[i] == '{') depth++;
-                else if (code[i] == '}' && --depth == 0) return code.Substring(open, i - open + 1);
-            }
-
-            throw new InvalidDataException($"The body of {signature} never closes.");
-        }
-
-        //A static const's value, its expression evaluated (the thresholds are written as fractions)
-        private static double Constant(string code, string name)
-        {
-            Match match = Regex.Match(code, $@"static\s+const\s+float\s+{name}\s*=\s*([^;]+);");
-            Assert.True(match.Success, $"Polar.fx defines no {name}");
-
-            return Convert.ToDouble(new DataTable().Compute(match.Groups[1].Value.Trim(), null), CultureInfo.InvariantCulture);
-        }
+        private static string Code() => Repository.Code(Source);
 
         [Fact]
         public void TheFieldIsGoneBySixteenPixelsACell()
         {
             string code = Code();
-            double whole = Constant(code, "SASTRUGI_WHOLE_CELLS");
-            double gone = Constant(code, "SASTRUGI_GONE_CELLS");
+            double whole = Repository.Constant(code, "SASTRUGI_WHOLE_CELLS");
+            double gone = Repository.Constant(code, "SASTRUGI_GONE_CELLS");
 
             Assert.True(gone <= 1.0 / 16.0 + 1e-9,
                 $"SASTRUGI_GONE_CELLS is {gone:0.####}: the sastrugi must be gone by the time a pixel spans a sixteenth of a cell, or the play view's plain keeps the comb (#1168)");
@@ -75,13 +37,13 @@ namespace BS3D.Tests
 
             //The fade itself runs from the first to the second and nowhere else
             Assert.Matches(@"1\.0\s*-\s*smoothstep\(\s*SASTRUGI_WHOLE_CELLS\s*,\s*SASTRUGI_GONE_CELLS\s*,\s*cellsPerPixel\s*\)",
-                Body(code, "float SastrugiResolvable("));
+                Repository.Body(code, "float SastrugiResolvable("));
         }
 
         [Fact]
         public void TheSpanIsTakenInTheFieldsOwnCells()
         {
-            string body = Body(Code(), "float Sastrugi(");
+            string body = Repository.Body(Code(), "float Sastrugi(");
 
             //The world footprint is not the yardstick: the field is stretched along the wind, so a pixel's share of a cell
             //is the derivative of the domain the noise is sampled on
@@ -100,7 +62,7 @@ namespace BS3D.Tests
         [Fact]
         public void TheFineOctaveFadesOnItsOwnFrequency()
         {
-            string body = Body(Code(), "float Sastrugi(");
+            string body = Repository.Body(Code(), "float Sastrugi(");
 
             //The share of a coarse cell a pixel spans, as TheSpanIsTakenInTheFieldsOwnCells holds it
             Match cells = Regex.Match(body, @"float\s+(\w+)\s*=\s*length\(\s*fwidth\(\s*\w+\s*\)\s*\)\s*;");
@@ -127,7 +89,7 @@ namespace BS3D.Tests
         public void EachOctaveFadesTowardsItsOwnMean()
         {
             string code = Code();
-            string body = Body(code, "float Sastrugi(");
+            string body = Repository.Body(code, "float Sastrugi(");
 
             Match ridges = Regex.Match(body,
                 @"float\s+(\w+)\s*=\s*saturate\(\s*(\w+)\s*\*\s*\2\s*\*\s*([0-9.]+)\s*\+\s*(\w+)\s*\*\s*([0-9.]+)\s*\)\s*;");
@@ -136,7 +98,7 @@ namespace BS3D.Tests
 
             double coarseWeight = double.Parse(ridges.Groups[3].Value, CultureInfo.InvariantCulture);
             double fineWeight = double.Parse(ridges.Groups[5].Value, CultureInfo.InvariantCulture);
-            float fineScale = (float)Constant(code, "SASTRUGI_FINE_SCALE");
+            float fineScale = (float)Repository.Constant(code, "SASTRUGI_FINE_SCALE");
 
             //Far more cells than the field's correlation length, so the sample's own error is a few ten-thousandths
             Random random = new(1168);
@@ -155,8 +117,8 @@ namespace BS3D.Tests
 
             double fineMean = fineSum / samples, ridgesMean = ridgesSum / samples;
 
-            Assert.InRange(Constant(code, "SASTRUGI_FINE_MEAN"), fineMean - 0.01, fineMean + 0.01);
-            Assert.InRange(Constant(code, "SASTRUGI_RIDGES_MEAN"), ridgesMean - 0.01, ridgesMean + 0.01);
+            Assert.InRange(Repository.Constant(code, "SASTRUGI_FINE_MEAN"), fineMean - 0.01, fineMean + 0.01);
+            Assert.InRange(Repository.Constant(code, "SASTRUGI_RIDGES_MEAN"), ridgesMean - 0.01, ridgesMean + 0.01);
         }
     }
 }

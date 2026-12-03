@@ -41,7 +41,7 @@ namespace BS3D.Tests
         [Fact]
         public void The_list_sets_its_labels_in_the_bold_cut_as_written()
         {
-            string source = File.ReadAllText(Path.Combine(RepositoryRoot(), "Game", "Screens", "MenuPage.cs"));
+            string source = Repository.Text("Game", "Screens", "MenuPage.cs");
 
             //The method's body: from its signature to the first line that closes a member at its indentation
             Match method = Regex.Match(source, @"protected Grid FactList\(.*?\n        \}", RegexOptions.Singleline);
@@ -103,17 +103,6 @@ namespace BS3D.Tests
             private static int Int16(byte[] font, int at) => BinaryPrimitives.ReadInt16BigEndian(font.AsSpan(at, 2));
         }
 
-        private static string FontPath(string file) => Path.Combine(RepositoryRoot(), "Game", "Content", "Fonts", file);
-
-        private static string RepositoryRoot()
-        {
-            for (DirectoryInfo directory = new(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
-            {
-                if (File.Exists(Path.Combine(directory.FullName, "Game", "Content", "Fonts", "Inter-Bold.ttf")))
-                    return directory.FullName;
-            }
-
-            throw new DirectoryNotFoundException("No repository root (Game/Content/Fonts/Inter-Bold.ttf) was found above the test assembly.");
-        }
+        private static string FontPath(string file) => Path.Combine(Repository.Root, "Game", "Content", "Fonts", file);
     }
 }

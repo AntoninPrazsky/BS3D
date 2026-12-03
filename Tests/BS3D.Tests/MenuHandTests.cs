@@ -1,6 +1,5 @@
 using BS3D.Screens;
 using System;
-using System.IO;
 using System.Text.RegularExpressions;
 using Xunit;
 
@@ -35,15 +34,6 @@ namespace BS3D.Tests
         private static bool StartsByTheRule(string code) =>
             Regex.IsMatch(code, @"_promptsForTouch\s*=\s*(?:Screens\.)?MenuHand\.StartsOnTouch\(\s*OnPhone\s*,");
 
-        private static string HostSource()
-        {
-            for (DirectoryInfo directory = new(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
-            {
-                string candidate = Path.Combine(directory.FullName, "Game", "BS3DGame.cs");
-                if (File.Exists(candidate)) return File.ReadAllText(candidate);
-            }
-
-            throw new FileNotFoundException("No Game/BS3DGame.cs was found above the test assembly.");
-        }
+        private static string HostSource() => Repository.Text("Game", "BS3DGame.cs");
     }
 }

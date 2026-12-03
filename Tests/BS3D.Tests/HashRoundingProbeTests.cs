@@ -1,7 +1,6 @@
 using Microsoft.Xna.Framework;
 using Prazsky.Core.Render;
 using System;
-using System.IO;
 using Xunit;
 
 namespace BS3D.Tests
@@ -81,18 +80,11 @@ namespace BS3D.Tests
         public void TheShaderHashesTheSameSquareOfInputs()
         {
             //HashProbe.fx's side and its input, as InputAt states them
-            string shader = File.ReadAllText(Path.Combine(RepoRoot(), "BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "HashProbe.fx"));
+            string shader = Repository.Text("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "HashProbe.fx");
 
             Assert.Contains($"static const float HASH_PROBE_SIZE = {HashRoundingProbe.SIZE}.0;", shader);
             Assert.Contains("float2 p = cell * float2(19.0, 23.0) + float2(23.7, 57.1);", shader);
             Assert.Equal(new Vector2(-32 * 19f + 23.7f, -32 * 23f + 57.1f), HashRoundingProbe.InputAt(0, 0));
-        }
-
-        private static string RepoRoot()
-        {
-            string dir = AppContext.BaseDirectory;
-            while (dir != null && !File.Exists(Path.Combine(dir, "Testbed.sln"))) dir = Path.GetDirectoryName(dir);
-            return dir ?? throw new DirectoryNotFoundException("no Testbed.sln above " + AppContext.BaseDirectory);
         }
     }
 }

@@ -33,18 +33,7 @@ namespace BS3D.Tests
 
         public TerrainDepthTwinSourceTests(ITestOutputHelper output) => _output = output;
 
-        private static readonly string Shaders = FindUnderRepository(Path.Combine("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders"));
-
-        private static string FindUnderRepository(string relative)
-        {
-            for (DirectoryInfo directory = new(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
-            {
-                string candidate = Path.Combine(directory.FullName, relative);
-                if (Directory.Exists(candidate) || File.Exists(candidate)) return candidate;
-            }
-
-            throw new DirectoryNotFoundException($"No {relative} was found above the test assembly.");
-        }
+        private static readonly string Shaders = Repository.Find("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders");
 
         //The effects whose ground or far ring lays its depth first, and the outback, whose monoliths do (OutbackRockDepth,
         //#1137). Held whole, so a reading that finds no twin in one of them fails here instead of passing on nothing, and a
@@ -132,7 +121,7 @@ namespace BS3D.Tests
         [Fact]
         public void TheOutbacksUncutDepthIsLaidForTheMonolithsAlone()
         {
-            string discs = File.ReadAllText(FindUnderRepository(Path.Combine("BS3DLibs", "Prazsky.Core", "Render", "Scenes", "OutbackRockDiscs.cs")));
+            string discs = Repository.Text("BS3DLibs", "Prazsky.Core", "Render", "Scenes", "OutbackRockDiscs.cs");
             discs = Regex.Replace(Regex.Replace(discs, @"//[^\n]*", string.Empty), @"\s+", " ");
             EffectSource outback = Read(Path.Combine(Shaders, "Outback.fx"));
             var failures = new List<string>();

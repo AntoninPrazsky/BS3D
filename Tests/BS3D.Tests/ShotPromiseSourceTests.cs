@@ -1,5 +1,4 @@
 using System;
-using System.IO;
 using System.Text.RegularExpressions;
 using Xunit;
 
@@ -15,19 +14,7 @@ namespace BS3D.Tests
     /// </summary>
     public class ShotPromiseSourceTests
     {
-        private static string Code(string file)
-        {
-            string relative = Path.Combine("Game", "Screens", file);
-            for (DirectoryInfo directory = new(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
-            {
-                string candidate = Path.Combine(directory.FullName, relative);
-
-                //The text without its comments, so a word in a note is not taken for code
-                if (File.Exists(candidate)) return Regex.Replace(File.ReadAllText(candidate), @"//[^\n]*", string.Empty);
-            }
-
-            throw new FileNotFoundException($"No {relative} was found above the test assembly.");
-        }
+        private static string Code(string file) => Repository.Code("Game", "Screens", file);
 
         /// <summary>The aim's preview solves the ghost leading a moving cluster.</summary>
         [Fact]

@@ -279,7 +279,7 @@ namespace BS3D.Tests
         [Fact]
         public void TheMirroredFiguresAreBackdropScreensOwn()
         {
-            string source = Squeezed(File.ReadAllText(Path.Combine(FindUnderRepository("Game/Screens"), "BackdropScreen.cs")));
+            string source = Squeezed(File.ReadAllText(Path.Combine(Repository.Find("Game/Screens"), "BackdropScreen.cs")));
 
             List<string> missing = new();
             foreach (string expected in MirroredSource)
@@ -324,17 +324,6 @@ namespace BS3D.Tests
 
         //Whitespace run together, so a re-wrapped line is the same line
         private static string Squeezed(string text) => System.Text.RegularExpressions.Regex.Replace(text, @"\s+", " ");
-
-        private static string FindUnderRepository(string relative)
-        {
-            for (DirectoryInfo directory = new(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
-            {
-                string candidate = Path.Combine(directory.FullName, relative.Replace('/', Path.DirectorySeparatorChar));
-                if (Directory.Exists(candidate)) return candidate;
-            }
-
-            throw new DirectoryNotFoundException($"No {relative} was found above the test assembly.");
-        }
 
         //The horizontal distance from the lens to the nearest of the four cables at (+-x, +-z)
         private static float NearestCable(Vector3 lens, float x, float z)

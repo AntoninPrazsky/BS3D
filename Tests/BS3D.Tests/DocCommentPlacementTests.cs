@@ -22,7 +22,7 @@ namespace BS3D.Tests
         [Fact]
         public void No_doc_comment_holds_two_summaries()
         {
-            string root = RepositoryRoot();
+            string root = Repository.Root;
             List<string> found = new();
             int files = 0;
 
@@ -111,14 +111,6 @@ namespace BS3D.Tests
             string separator = Path.DirectorySeparatorChar.ToString();
             return path.Contains(separator + "bin" + separator, StringComparison.Ordinal)
                 || path.Contains(separator + "obj" + separator, StringComparison.Ordinal);
-        }
-
-        private static string RepositoryRoot()
-        {
-            for (DirectoryInfo directory = new(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
-                if (File.Exists(Path.Combine(directory.FullName, "Game.sln"))) return directory.FullName;
-
-            throw new DirectoryNotFoundException("No Game.sln was found above the test assembly.");
         }
     }
 }

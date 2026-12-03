@@ -57,16 +57,7 @@ namespace BS3D.Tests
         public static IEnumerable<object[]> LevelFileNames() =>
             LevelFiles().Select(p => new object[] { Path.GetFileName(p) });
 
-        private static string FindLevelsDirectory()
-        {
-            for (DirectoryInfo directory = new(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
-            {
-                string candidate = Path.Combine(directory.FullName, "Game", "Levels");
-                if (Directory.Exists(candidate)) return candidate;
-            }
-
-            throw new DirectoryNotFoundException("No Game\\Levels directory was found above the test assembly.");
-        }
+        private static string FindLevelsDirectory() => Repository.Find("Game", "Levels");
     }
 
     /// <summary>A scratch directory of the test's own, removed when the test ends.</summary>

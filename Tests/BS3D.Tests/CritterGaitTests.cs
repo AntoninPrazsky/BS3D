@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using Microsoft.Xna.Framework;
@@ -55,16 +54,9 @@ namespace BS3D.Tests
             "Quad(ref discs, centre, Vector3.UnitX * (size * PRINT_RADIUS), Vector3.UnitZ * (size * PRINT_RADIUS),",
         };
 
-        private static string Shader() => File.ReadAllText(Path.Combine(RepoRoot(), "BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "Critter.fx"));
+        private static string Shader() => Repository.Text("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "Critter.fx");
 
-        private static string Critters() => File.ReadAllText(Path.Combine(RepoRoot(), "BS3DLibs", "Prazsky.Core", "Render", "Scenes", "DesertCritters.cs"));
-
-        private static string RepoRoot()
-        {
-            string dir = AppContext.BaseDirectory;
-            while (dir != null && !File.Exists(Path.Combine(dir, "Game.sln"))) dir = Path.GetDirectoryName(dir);
-            return dir ?? throw new InvalidOperationException("no Game.sln above " + AppContext.BaseDirectory);
-        }
+        private static string Critters() => Repository.Text("BS3DLibs", "Prazsky.Core", "Render", "Scenes", "DesertCritters.cs");
 
         private static string Squash(string s) => Regex.Replace(s, @"\s+", " ");
 

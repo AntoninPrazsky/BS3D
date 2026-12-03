@@ -152,7 +152,7 @@ namespace BS3D.Tests
         [Fact]
         public void The_fit_refreshes_the_page_before_it_reads_the_tree()
         {
-            string fit = BodyOf(Prepared(File.ReadAllText(Path.Combine(FindUnderRepository("Game"), "BS3DGame.Menu.cs"))), "FitPage");
+            string fit = BodyOf(Prepared(File.ReadAllText(Path.Combine(Repository.Find("Game"), "BS3DGame.Menu.cs"))), "FitPage");
             Assert.True(RefreshesBeforeReading(fit), "FitPage reads page.Root before it calls page.Refresh(), or does not do both");
 
             //Seen to fire on the order it replaced, and on a fit with no Refresh at all
@@ -261,7 +261,7 @@ namespace BS3D.Tests
 
         private static string[] GameSources()
         {
-            string game = FindUnderRepository("Game");
+            string game = Repository.Find("Game");
             string[] sources = Directory.GetFiles(game, "*.cs", SearchOption.AllDirectories)
                 .Where(path => !path.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar)
                     && !path.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar))
@@ -270,17 +270,6 @@ namespace BS3D.Tests
             //The file the two puts live in is among those read, or the sweep could pass by reading nothing
             Assert.Contains(sources, path => path.EndsWith("BS3DGame.Menu.cs", StringComparison.Ordinal));
             return sources;
-        }
-
-        private static string FindUnderRepository(string relative)
-        {
-            for (DirectoryInfo directory = new(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
-            {
-                string candidate = Path.Combine(directory.FullName, relative.Replace('/', Path.DirectorySeparatorChar));
-                if (Directory.Exists(candidate)) return candidate;
-            }
-
-            throw new DirectoryNotFoundException($"No {relative} was found above the test assembly.");
         }
     }
 }

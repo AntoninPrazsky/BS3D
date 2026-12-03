@@ -5,7 +5,6 @@ using Prazsky.Core.Render;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
@@ -191,18 +190,10 @@ namespace BS3D.Tests
 
         private static float Shader(string name)
         {
-            string source = File.ReadAllText(Path.Combine(RepoRoot(), "BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "InstancedModel", "Lighting.fxh"));
+            string source = Repository.Text("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "InstancedModel", "Lighting.fxh");
             Match match = Regex.Match(source, $@"^static const float {name} = ([\d.]+);", RegexOptions.Multiline);
             Assert.True(match.Success, $"Lighting.fxh defines no {name}");
             return float.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture);
-        }
-
-        private static string RepoRoot()
-        {
-            DirectoryInfo at = new(AppContext.BaseDirectory);
-            while (at != null && !File.Exists(Path.Combine(at.FullName, "Game.sln"))) at = at.Parent;
-            Assert.NotNull(at);
-            return at.FullName;
         }
     }
 }

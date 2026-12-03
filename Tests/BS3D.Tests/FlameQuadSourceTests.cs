@@ -1,6 +1,5 @@
 using System;
 using System.Globalization;
-using System.IO;
 using System.Text.RegularExpressions;
 using Xunit;
 
@@ -16,37 +15,10 @@ namespace BS3D.Tests
     /// </summary>
     public class FlameQuadSourceTests
     {
-        private static readonly string Source = FindFile(Path.Combine("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "Flame.fx"));
-
-        private static string FindFile(string relative)
-        {
-            for (DirectoryInfo directory = new(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
-            {
-                string candidate = Path.Combine(directory.FullName, relative);
-                if (File.Exists(candidate)) return candidate;
-            }
-
-            throw new FileNotFoundException($"No {relative} was found above the test assembly.");
-        }
+        private static readonly string Source = Repository.Find("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "Flame.fx");
 
         //The text of the effect without its comments, so a word in a note is not taken for code
-        private static string Code() => Regex.Replace(File.ReadAllText(Source), @"//[^\n]*", string.Empty);
-
-        //The body of a function, from its signature to the closing brace at the same depth
-        private static string Body(string code, string signature)
-        {
-            int start = code.IndexOf(signature, StringComparison.Ordinal);
-            Assert.True(start >= 0, $"Flame.fx has no {signature}");
-
-            int open = code.IndexOf('{', start), depth = 0;
-            for (int i = open; i < code.Length; i++)
-            {
-                if (code[i] == '{') depth++;
-                else if (code[i] == '}' && --depth == 0) return code.Substring(open, i - open + 1);
-            }
-
-            throw new InvalidDataException($"The body of {signature} never closes.");
-        }
+        private static string Code() => Repository.Code(Source);
 
         [Fact]
         public void TheQuadIsWiderThanTheFire()
@@ -59,7 +31,7 @@ namespace BS3D.Tests
         [Fact]
         public void TheVertexShaderWidensThePositionAndTheUvTogether()
         {
-            string body = Body(Code(), "FlameVertexOutput FlameVS(");
+            string body = Repository.Body(Code(), "FlameVertexOutput FlameVS(");
 
             //One widened U feeds both: a position widened without the UV would stretch the tongues, a UV without the position would shrink them
             Match widened = Regex.Match(body, @"float\s+(\w+)\s*=\s*input\.Data\.x\s*\*\s*FLAME_QUAD_WIDEN\s*;");
@@ -73,7 +45,7 @@ namespace BS3D.Tests
         [Fact]
         public void TheHeatTapersToNothingAtTheBorderBeforeTheClip()
         {
-            string body = Body(Code(), "float4 FlamePS(");
+            string body = Repository.Body(Code(), "float4 FlamePS(");
 
             int taper = body.IndexOf("heat *= smoothstep(FLAME_QUAD_WIDEN, 1.0, abs(u));", StringComparison.Ordinal);
             int clip = body.IndexOf("clip(heat", StringComparison.Ordinal);

@@ -1,5 +1,4 @@
 using System;
-using System.IO;
 using System.Text.RegularExpressions;
 using Microsoft.Xna.Framework;
 using Prazsky.Core.Render;
@@ -49,21 +48,10 @@ namespace BS3D.Tests
             }
         }
 
-        private static readonly string Header = FindFile(Path.Combine("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "Shadows.fxh"));
-
-        private static string FindFile(string relative)
-        {
-            for (DirectoryInfo directory = new(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
-            {
-                string candidate = Path.Combine(directory.FullName, relative);
-                if (File.Exists(candidate)) return candidate;
-            }
-
-            throw new FileNotFoundException($"No {relative} was found above the test assembly.");
-        }
+        private static readonly string Header = Repository.Find("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "Shadows.fxh");
 
         //The header without its comments, so a word in a note is not taken for code
-        private static string Code() => Regex.Replace(File.ReadAllText(Header), @"//[^\n]*", string.Empty);
+        private static string Code() => Repository.Code(Header);
 
         //SunShadow's body, split at its #if OPENGL / #else / #endif into the GL half and the DirectX half
         private static (string gl, string directX, string shared) SunShadowHalves()

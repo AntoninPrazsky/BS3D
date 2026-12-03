@@ -42,18 +42,18 @@ namespace BS3D.Tests
                             shot.Pose(k / 400f, out Vector3 p, out _);
                             float r = new Vector2(p.X, p.Z).Length();
                             float across = MathF.Abs(MathHelper.WrapAngle(MathF.Atan2(p.Z, p.X) - entrance)) * r;
-                            string at = $"roll {roll}: '{shot.Name}' at {p}";
+                            string At() => $"roll {roll}: '{shot.Name}' at {p}";
 
-                            Assert.True(r < tent.WallRadius - 1f, at + " is outside the wall");
-                            Assert.True(r > ArenaIsland.RADIUS + 2f, at + " is inside the island");
+                            Assert.True(r < tent.WallRadius - 1f, $"{At()} is outside the wall");
+                            Assert.True(r > ArenaIsland.RADIUS + 2f, $"{At()} is inside the island");
                             //Under the canvas: the roof's radius at this height is wider than the lens's
-                            Assert.True(roofA + roofB * p.Y > r + 2f, at + " is through the canvas");
-                            Assert.True(p.Y > circus.Ring.FloorY + 1f, at + " is under the floor");
+                            Assert.True(roofA + roofB * p.Y > r + 2f, $"{At()} is through the canvas");
+                            Assert.True(p.Y > circus.Ring.FloorY + 1f, $"{At()} is under the floor");
                             //Over the rake, unless inside the entrance's gap (the 14-wide strip down its middle)
                             if (r > circus.Seating.InnerRadius && across >= circus.Seating.EntranceWidth * 0.5f)
-                                Assert.True(p.Y > CircusIntroShots.SeatY(circus, r) + 0.8f, at + " is in the seats' rake");
+                                Assert.True(p.Y > CircusIntroShots.SeatY(circus, r) + 0.8f, $"{At()} is in the seats' rake");
                             if (shot.Name == CircusIntroShots.GATE_NAME)
-                                Assert.True(across < circus.Seating.EntranceWidth * 0.5f, at + " is outside the entrance gap");
+                                Assert.True(across < circus.Seating.EntranceWidth * 0.5f, $"{At()} is outside the entrance gap");
                         }
                 }
 

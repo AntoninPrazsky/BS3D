@@ -131,10 +131,10 @@ namespace BS3D.Tests
                 Opening open = Open(file, aspect);
                 foreach ((string pose, Vector3 lens, Vector3 target, float fov) in open.Poses)
                 {
-                    string where = $"{open.Level} at {aspect:F2}, {pose}";
+                    string Where() => $"{open.Level} at {aspect:F2}, {pose}";
                     float lensRadius = new Vector2(lens.X, lens.Z).Length();
                     farthestLens = MathF.Max(farthestLens, lensRadius);
-                    Assert.True(lensRadius < ForestLampLayout.OpenGroundRadius, $"{where}: the lens stands {lensRadius:F1} out, past the lamps' {ForestLampLayout.OpenGroundRadius:F1}");
+                    Assert.True(lensRadius < ForestLampLayout.OpenGroundRadius, $"{Where()}: the lens stands {lensRadius:F1} out, past the lamps' {ForestLampLayout.OpenGroundRadius:F1}");
 
                     Matrix viewProjection = Matrix.CreateLookAt(lens, target, Vector3.Up) * Matrix.CreatePerspectiveFieldOfView(fov, aspect, 0.1f, 5000f);
                     float axis = Vector2.Distance(new Vector2(lens.X, lens.Z), Vector2.Zero);
@@ -144,8 +144,8 @@ namespace BS3D.Tests
                             Vector3 ndc = Project(point, viewProjection, out bool ahead);
                             if (!ahead || MathF.Abs(ndc.X) > 1f || MathF.Abs(ndc.Y) > 1f) continue;
                             float distance = Vector2.Distance(new Vector2(lens.X, lens.Z), new Vector2(point.X, point.Z));
-                            Assert.True(distance > axis, $"{where}: a lamp at {point.X:F1}, {point.Z:F1} stands in the frame {distance:F1} from the lens, before the axis at {axis:F1}");
-                            Assert.False(BehindTheGun(lens, point, open.Gun, open.Aim) && distance < axis, $"{where}: a lamp before the gun");
+                            Assert.True(distance > axis, $"{Where()}: a lamp at {point.X:F1}, {point.Z:F1} stands in the frame {distance:F1} from the lens, before the axis at {axis:F1}");
+                            Assert.False(BehindTheGun(lens, point, open.Gun, open.Aim) && distance < axis, $"{Where()}: a lamp before the gun");
                         }
                 }
             }
@@ -189,17 +189,10 @@ namespace BS3D.Tests
         //SceneLamp.fxh's constants, read off its source: the test's copy of the cut below is the shader's
         private static float ShaderConstant(string name)
         {
-            string source = File.ReadAllText(Path.Combine(RepoRoot(), "BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "SceneLamp.fxh"));
+            string source = Repository.Text("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "SceneLamp.fxh");
             Match match = Regex.Match(source, @"static const float " + name + @" = ([0-9.]+);");
             Assert.True(match.Success, $"SceneLamp.fxh states no {name}");
             return float.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture);
-        }
-
-        private static string RepoRoot()
-        {
-            var dir = new DirectoryInfo(AppContext.BaseDirectory);
-            while (dir != null && !File.Exists(Path.Combine(dir.FullName, "Game.sln"))) dir = dir.Parent;
-            return dir?.FullName ?? throw new DirectoryNotFoundException("Game.sln not found above the test's output");
         }
 
         //SceneLamp.fxh's SceneLightFalloff for a shaded lamp, line for line: the falloff to the range, times the soft cut at
@@ -321,7 +314,7 @@ namespace BS3D.Tests
             Assert.Matches(@"_renderers\[lod\] = new InstancedModelRenderer\([^;]*SceneLampHighlight = 0f\s*\};", balls);
         }
 
-        private static string Source(params string[] path) => File.ReadAllText(Path.Combine(new[] { RepoRoot() }.Concat(path).ToArray()));
+        private static string Source(params string[] path) => File.ReadAllText(Path.Combine(new[] { Repository.Root }.Concat(path).ToArray()));
 
         [Fact]
         public void TheOldLampStuttersAndTheOthersOnlyBreathe()

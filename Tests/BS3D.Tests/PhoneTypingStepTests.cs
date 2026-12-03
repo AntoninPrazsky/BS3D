@@ -180,7 +180,7 @@ namespace BS3D.Tests
         [Fact]
         public void The_note_page_says_a_cancel_is_not_its_Esc()
         {
-            string note = File.ReadAllText(Path.Combine(FindUnderRepository(Path.Combine("Game", "Screens")), "NotePage.cs"));
+            string note = File.ReadAllText(Path.Combine(Repository.Find("Game", "Screens"), "NotePage.cs"));
             Assert.Matches(NoteKeepsOnCancel, note);
         }
 
@@ -189,17 +189,6 @@ namespace BS3D.Tests
         {
             Assert.DoesNotMatch(NoteKeepsOnCancel, "        internal override bool TypingDialogEnters => false;");
             Assert.DoesNotMatch(NoteKeepsOnCancel, "        internal override bool TypingDialogEscapes => true;");
-        }
-
-        private static string FindUnderRepository(string relative)
-        {
-            for (DirectoryInfo directory = new(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
-            {
-                string candidate = Path.Combine(directory.FullName, relative);
-                if (Directory.Exists(candidate)) return candidate;
-            }
-
-            throw new DirectoryNotFoundException($"No {relative} was found above the test assembly.");
         }
     }
 }

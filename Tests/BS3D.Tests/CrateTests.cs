@@ -7,7 +7,6 @@ using Prazsky.BS3D.Physics;
 using Prazsky.Core.Tools;
 using System;
 using System.Collections.Generic;
-using System.IO;
 using Xunit;
 using NVector3 = System.Numerics.Vector3;
 using XVector3 = Microsoft.Xna.Framework.Vector3;
@@ -256,15 +255,6 @@ namespace BS3D.Tests
             return lowest;
         }
 
-        private static string LevelPath(string file)
-        {
-            for (DirectoryInfo dir = new(AppContext.BaseDirectory); dir != null; dir = dir.Parent)
-            {
-                string candidate = Path.Combine(dir.FullName, "Game", "Levels", file);
-                if (File.Exists(candidate)) return candidate;
-            }
-
-            throw new FileNotFoundException(file);
-        }
+        private static string LevelPath(string file) => Repository.Find("Game", "Levels", file);
     }
 }

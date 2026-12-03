@@ -120,7 +120,7 @@ namespace BS3D.Tests
                 if (open.Poses.Length > 2) contacts++;
                 foreach ((string pose, Vector3 lens, Vector3 target, float fov) in open.Poses)
                 {
-                    string where = $"{open.Level} at {aspect:F2}, {pose}";
+                    string Where() => $"{open.Level} at {aspect:F2}, {pose}";
                     Matrix viewProjection = Matrix.CreateLookAt(lens, target, Vector3.Up)
                         * Matrix.CreatePerspectiveFieldOfView(fov, aspect, 0.1f, 5000f);
 
@@ -132,10 +132,10 @@ namespace BS3D.Tests
                         foreach (Vector3 point in new[] { mark.Top, Vector3.Lerp(mark.Foot, mark.Top, 0.5f) })
                         {
                             Vector3 ndc = Project(point, viewProjection, out bool ahead);
-                            Assert.True(InFrame(ndc, ahead), $"{where}: the camp's {mark.Name} is out of the frame at {ndc.X:F2}, {ndc.Y:F2}");
+                            Assert.True(InFrame(ndc, ahead), $"{Where()}: the camp's {mark.Name} is out of the frame at {ndc.X:F2}, {ndc.Y:F2}");
                             widest = MathF.Max(widest, MathF.Abs(ndc.X));
 
-                            Assert.False(BehindTheGun(lens, point, open.Gun, open.Aim), $"{where}: the gun stands before the camp's {mark.Name}");
+                            Assert.False(BehindTheGun(lens, point, open.Gun, open.Aim), $"{Where()}: the gun stands before the camp's {mark.Name}");
                         }
 
                         //Not behind the cluster: no ball the level opens with on the line to its top
@@ -144,7 +144,7 @@ namespace BS3D.Tests
                         {
                             float t = MathHelper.Clamp(Vector3.Dot(ball - lens, line) / line.LengthSquared(), 0f, 1f);
                             Assert.True(Vector3.Distance(lens + line * t, ball) >= BallRenderSet.BALL_RADIUS,
-                                $"{where}: a ball hangs over the camp's {mark.Name}");
+                                $"{Where()}: a ball hangs over the camp's {mark.Name}");
                         }
 
                         //Over the deck: each module from its middle up, the rest from its top
@@ -152,7 +152,7 @@ namespace BS3D.Tests
                         if (mark.Name != "turbine" && (wide || CORE.Contains(mark.Name)))
                         {
                             float margin = SightMargin(lens, seen);
-                            Assert.True(margin >= 0f, $"{where}: the camp's {mark.Name} is {-margin:F2} under the deck's line");
+                            Assert.True(margin >= 0f, $"{Where()}: the camp's {mark.Name} is {-margin:F2} under the deck's line");
                             leastSight = MathF.Min(leastSight, margin);
                         }
 
@@ -162,18 +162,18 @@ namespace BS3D.Tests
                             float fromLeft = (Project(mark.Top, viewProjection, out _).X + 1f) * 0.5f;
                             leastOffProfile = MathF.Min(leastOffProfile, fromLeft - PROFILE_RIGHT / aspect);
                             Assert.True(fromLeft > PROFILE_RIGHT / aspect,
-                                $"{where}: the camp's {mark.Name} stands behind the HUD's cluster profile, {fromLeft:F3} of the width in");
+                                $"{Where()}: the camp's {mark.Name} stands behind the HUD's cluster profile, {fromLeft:F3} of the width in");
                         }
 
                         float pixels = (Project(mark.Top, viewProjection, out _).Y - Project(mark.Foot, viewProjection, out _).Y) * 0.5f * 1080f;
                         if (mark.Name.StartsWith("module", StringComparison.Ordinal))
                         {
-                            Assert.True(pixels >= MIN_MODULE_PIXELS, $"{where}: the camp's {mark.Name} is {pixels:F0} px tall at 1080 lines");
+                            Assert.True(pixels >= MIN_MODULE_PIXELS, $"{Where()}: the camp's {mark.Name} is {pixels:F0} px tall at 1080 lines");
                             leastModule = MathF.Min(leastModule, pixels);
                         }
                         if (mark.Name == "mast")
                         {
-                            Assert.True(pixels >= MIN_MAST_PIXELS, $"{where}: the mast is {pixels:F0} px tall at 1080 lines");
+                            Assert.True(pixels >= MIN_MAST_PIXELS, $"{Where()}: the mast is {pixels:F0} px tall at 1080 lines");
                             leastMast = MathF.Min(leastMast, pixels);
                         }
                     }

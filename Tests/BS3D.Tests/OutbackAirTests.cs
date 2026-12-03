@@ -17,28 +17,17 @@ namespace BS3D.Tests
     /// </summary>
     public class OutbackAirTests
     {
-        private static readonly string Source = FindFile(Path.Combine("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "Outback.fx"));
-
-        private static string FindFile(string relative)
-        {
-            for (DirectoryInfo directory = new(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
-            {
-                string candidate = Path.Combine(directory.FullName, relative);
-                if (File.Exists(candidate)) return candidate;
-            }
-
-            throw new FileNotFoundException($"No {relative} was found above the test assembly.");
-        }
+        private static readonly string Source = Repository.Find("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "Outback.fx");
 
         //The text of a source file without its comments, so a word in a note is not taken for code
-        private static string CodeOf(string path) => Regex.Replace(File.ReadAllText(path), @"//[^\n]*", string.Empty);
+        private static string CodeOf(string path) => Repository.Code(path);
 
         private static string Code() => CodeOf(Source);
 
         //Prazsky.Core's folder, for the C# side of the lift
         private static string CoreDirectory() =>
             Path.GetDirectoryName(Path.GetDirectoryName(Path.GetDirectoryName(
-                FindFile(Path.Combine("BS3DLibs", "Prazsky.Core", "Render", "Scenes", "TerrainPass.cs")))));
+                Repository.Find("BS3DLibs", "Prazsky.Core", "Render", "Scenes", "TerrainPass.cs"))));
 
         /// <summary>
         /// Nothing in the outback's ground moves with the clock: a uniform named for time is what the shimmer slid on, and

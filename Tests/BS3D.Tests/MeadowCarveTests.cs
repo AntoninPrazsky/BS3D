@@ -341,10 +341,10 @@ namespace BS3D.Tests
                     foreach ((int di, int dj) in new[] { (1, 0), (0, 1) })
                     {
                         if (i + di >= n || j + dj >= n || water[i + di, j + dj] is not { } b) continue;
-                        string at = $"{mx - reach + i * step:F2}, {mz - reach + j * step:F2}";
-                        if (MathF.Abs(a.Still - b.Still) > still) { still = MathF.Abs(a.Still - b.Still); stillAt = at; }
-                        if (MathF.Abs(a.Depth - b.Depth) > depth) { depth = MathF.Abs(a.Depth - b.Depth); depthAt = at; }
-                        if (MathF.Abs(a.GrooveShade - b.GrooveShade) > shade) { shade = MathF.Abs(a.GrooveShade - b.GrooveShade); shadeAt = at; }
+                        string At() => $"{mx - reach + i * step:F2}, {mz - reach + j * step:F2}";
+                        if (MathF.Abs(a.Still - b.Still) > still) { still = MathF.Abs(a.Still - b.Still); stillAt = At(); }
+                        if (MathF.Abs(a.Depth - b.Depth) > depth) { depth = MathF.Abs(a.Depth - b.Depth); depthAt = At(); }
+                        if (MathF.Abs(a.GrooveShade - b.GrooveShade) > shade) { shade = MathF.Abs(a.GrooveShade - b.GrooveShade); shadeAt = At(); }
                     }
                 }
 

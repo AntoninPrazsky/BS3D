@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-using System.Text.RegularExpressions;
 using Xunit;
 
 namespace BS3D.Tests
@@ -21,7 +20,7 @@ namespace BS3D.Tests
         [Fact]
         public void A_chapter_pick_does_not_rebuild_the_page()
         {
-            string code = WithoutComments(File.ReadAllText(JukeboxPagePath()));
+            string code = Repository.Code(JukeboxPagePath());
 
             Assert.DoesNotContain("InvalidateTree", code);
             Assert.DoesNotContain("RebuildPage", code);
@@ -45,7 +44,7 @@ namespace BS3D.Tests
         [Fact]
         public void The_now_playing_line_stands_between_the_visualizer_and_the_buttons_and_is_cut_to_the_column()
         {
-            string code = WithoutComments(File.ReadAllText(JukeboxPagePath()));
+            string code = Repository.Code(JukeboxPagePath());
 
             int build = code.IndexOf("private void BuildPlayer(", StringComparison.Ordinal);
             int end = code.IndexOf("private VerticalStackPanel SubColumn()", StringComparison.Ordinal);
@@ -86,7 +85,7 @@ namespace BS3D.Tests
         [Fact]
         public void The_chapter_playing_is_marked_whichever_chapter_is_shown()
         {
-            string code = WithoutComments(File.ReadAllText(JukeboxPagePath()));
+            string code = Repository.Code(JukeboxPagePath());
 
             int show = code.IndexOf("private void ShowPlayer()", StringComparison.Ordinal);
             Assert.True(show >= 0, "ShowPlayer was not found; update this test with the page.");
@@ -101,19 +100,6 @@ namespace BS3D.Tests
             Assert.Contains("mark.HorizontalAlignment = HorizontalAlignment.Left", code);
         }
 
-        private static string WithoutComments(string source) => Regex.Replace(source, @"//[^\r\n]*", string.Empty);
-
-        private static string JukeboxPagePath()
-        {
-            string relative = Path.Combine("Game", "Screens", "JukeboxPage.cs");
-
-            for (DirectoryInfo directory = new(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
-            {
-                string candidate = Path.Combine(directory.FullName, relative);
-                if (File.Exists(candidate)) return candidate;
-            }
-
-            throw new FileNotFoundException($"No {relative} was found above the test assembly.");
-        }
+        private static string JukeboxPagePath() => Repository.Find("Game", "Screens", "JukeboxPage.cs");
     }
 }

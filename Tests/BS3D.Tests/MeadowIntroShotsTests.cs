@@ -456,24 +456,24 @@ namespace BS3D.Tests
                     for (int step = 0; step <= POSES; step++)
                     {
                         shot.Pose(step / (float)POSES, out Vector3 p, out _);
-                        string where = $"seed {seed}, '{name}' at {step}/{POSES}, {p}";
+                        string Where() => $"seed {seed}, '{name}' at {step}/{POSES}, {p}";
 
                         float above = p.Y - TerrainMirror.Meadow(p.X, p.Z, config);
                         Assert.True(above >= MeadowIntroShots.ORBIT_ABOVE_FROM - LENS_SLACK && above <= MeadowIntroShots.ORBIT_ABOVE_TO + LENS_SLACK,
-                            $"{where}: the lens is {above:F2} over the ground, the shot's own band {MeadowIntroShots.ORBIT_ABOVE_FROM} to {MeadowIntroShots.ORBIT_ABOVE_TO}");
+                            $"{Where()}: the lens is {above:F2} over the ground, the shot's own band {MeadowIntroShots.ORBIT_ABOVE_FROM} to {MeadowIntroShots.ORBIT_ABOVE_TO}");
 
                         //The arena's column, every old tree by its stem, every solid by its own sphere or capsule
-                        Assert.True(Plan(p).Length() >= IntroGround.ARENA_KEEP_OUT, $"{where}: inside the arena's column");
+                        Assert.True(Plan(p).Length() >= IntroGround.ARENA_KEEP_OUT, $"{Where()}: inside the arena's column");
                         foreach (PlantFigure tree in planting.Figures.Trees)
-                            Assert.True(IntroPaths.DistanceToSegment(p, tree.Root, tree.Crown) - tree.Stem >= 0.5f, $"{where}: against a trunk");
+                            Assert.True(IntroPaths.DistanceToSegment(p, tree.Root, tree.Crown) - tree.Stem >= 0.5f, $"{Where()}: against a trunk");
                         foreach (PlantFigure solid in planting.Figures.Solids)
                         {
                             Assert.True(IntroPaths.DistanceToSegment(p, solid.Root, solid.Crown) - solid.Stem >= 0.5f
-                                && Vector3.Distance(p, solid.Crown) - solid.Reach >= 0.5f, $"{where}: against a solid at {solid.Crown}");
+                                && Vector3.Distance(p, solid.Crown) - solid.Reach >= 0.5f, $"{Where()}: against a solid at {solid.Crown}");
                         }
 
-                        Assert.True(MeadowPath.PondShore(p.X, p.Z, config) >= 2f, $"{where}: over the pond's edge");
-                        Assert.True(MathF.Abs(MeadowPath.BrookLateral(p.X, p.Z, config)) >= config.BrookWidth * 0.5f + 2f, $"{where}: over the brook");
+                        Assert.True(MeadowPath.PondShore(p.X, p.Z, config) >= 2f, $"{Where()}: over the pond's edge");
+                        Assert.True(MathF.Abs(MeadowPath.BrookLateral(p.X, p.Z, config)) >= config.BrookWidth * 0.5f + 2f, $"{Where()}: over the brook");
                     }
                 }
             }

@@ -24,14 +24,14 @@ namespace BS3D.Tests
         //Referenced only to build: it compiles the content and ships nothing of its own
         private static readonly string[] BuildOnly = { "MonoGame.Content.Builder.Task" };
 
-        private static readonly string Notices = File.ReadAllText(FindUnderRepository(Path.Combine("Game", "THIRD-PARTY-NOTICES.txt")));
+        private static readonly string Notices = Repository.Text("Game", "THIRD-PARTY-NOTICES.txt");
 
         public static TheoryData<string> ShippedPackages()
         {
             var data = new TheoryData<string>();
 
             foreach (string package in Projects
-                .SelectMany(project => Regex.Matches(File.ReadAllText(FindUnderRepository(project)), "<PackageReference Include=\"([^\"]+)\"")
+                .SelectMany(project => Regex.Matches(Repository.Text(project), "<PackageReference Include=\"([^\"]+)\"")
                 .Select(match => match.Groups[1].Value))
                 .Except(BuildOnly).Distinct().OrderBy(name => name, StringComparer.Ordinal))
                 data.Add(package);
@@ -61,7 +61,7 @@ namespace BS3D.Tests
         [MemberData(nameof(ProjectFiles))]
         public void Every_game_project_carries_the_notices(string project)
         {
-            Assert.Contains("THIRD-PARTY-NOTICES.txt", File.ReadAllText(FindUnderRepository(project)));
+            Assert.Contains("THIRD-PARTY-NOTICES.txt", Repository.Text(project));
         }
 
         public static TheoryData<string> ProjectFiles() => new(Projects);
@@ -71,22 +71,11 @@ namespace BS3D.Tests
         {
             //.gitattributes holds every file to LF; a CR or a BOM here would come from pasting a licence in by hand
             //(read as bytes: File.ReadAllText takes a BOM off before anyone sees it)
-            byte[] bytes = File.ReadAllBytes(FindUnderRepository(Path.Combine("Game", "THIRD-PARTY-NOTICES.txt")));
+            byte[] bytes = File.ReadAllBytes(Repository.Find("Game", "THIRD-PARTY-NOTICES.txt"));
 
             Assert.DoesNotContain((byte)'\r', bytes);
             Assert.False(bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF,
                 "THIRD-PARTY-NOTICES.txt begins with a byte-order mark");
-        }
-
-        private static string FindUnderRepository(string relative)
-        {
-            for (DirectoryInfo directory = new(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
-            {
-                string candidate = Path.Combine(directory.FullName, relative);
-                if (File.Exists(candidate)) return candidate;
-            }
-
-            throw new FileNotFoundException($"No {relative} was found above the test assembly.");
         }
     }
 }

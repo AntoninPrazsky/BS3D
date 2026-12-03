@@ -3,6 +3,7 @@ using Microsoft.Xna.Framework;
 using Prazsky.Core.Render;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Xunit;
 
 namespace BS3D.Tests
@@ -35,13 +36,13 @@ namespace BS3D.Tests
         //on the gun's bearing, gets one off every roll.
         private const float MIN_BUILT_SHARE = 0.95f;
 
-        //The ride: the meadow's limits (MeadowLandingTests) for the view's turn and pitch, the bank and the landing, and the
-        //tent's own for the speed (its cruise is 18-27 u/s, the meadow's 34-42) and the length
+        //The ride: the tent's own limits, a margin over what the sweep comes to (4.6-11.3 s, up to 31 u/s, the view turning 73
+        //and pitching 33 degrees a second, banked 6.9, 3.0 u/s in the last half second)
         private const float MAX_SPEED = 35f;
-        private const float MAX_YAW_RATE = 170f;
-        private const float MAX_PITCH_RATE = 80f;
+        private const float MAX_YAW_RATE = 90f;
+        private const float MAX_PITCH_RATE = 40f;
         private const float MAX_ROLL_DEGREES = 8f;
-        private const float MAX_LANDING_SPEED = 8f;
+        private const float MAX_LANDING_SPEED = 4f;
         private const float MIN_SECONDS = 4f, MAX_SECONDS = 12f;
 
         //How finely the shot is walked, and how far off a solid every pose must stay where the builder keeps more at its points
@@ -94,6 +95,10 @@ namespace BS3D.Tests
             return sweep;
         });
 
+        //The flights that were laid, for the promises every scene's flight home keeps (LandingRide)
+        private static IEnumerable<LandingRide.Flight> Flights() => Sweep.Value.Where(entry => entry.Shot != null)
+            .Select(entry => new LandingRide.Flight($"roll {entry.Roll}, bearing {entry.Bearing}, radius {entry.Radius}", Pose(entry.Bearing, entry.Radius), entry.Shot));
+
         [Fact]
         public void A_flight_home_is_found_for_nearly_every_pose_and_for_the_levels_own_off_every_roll()
         {
@@ -108,23 +113,8 @@ namespace BS3D.Tests
         }
 
         [Fact]
-        public void It_lands_on_the_pose_with_the_games_lens_and_level()
-        {
-            foreach (var (roll, bearing, radius, shot) in Sweep.Value)
-            {
-                if (shot == null) continue;
-
-                Vector3 pose = Pose(bearing, radius);
-                shot.Pose(1f, out Vector3 position, out Vector3 target);
-                string where = $"roll {roll}, bearing {bearing}, radius {radius}";
-                Assert.True(shot.Lands);
-                Assert.Equal(CircusLanding.NAME, shot.Name);
-                Assert.True(Vector3.Distance(position, pose) < 1e-3f, $"{where}: lands {Vector3.Distance(position, pose):F4} off the pose");
-                Assert.True(Vector3.Distance(target, GameTarget) < 1e-3f, $"{where}: looks {Vector3.Distance(target, GameTarget):F4} off the pose's look");
-                Assert.Equal(FieldOfView, shot.FieldOfViewAt(1f), 4);
-                Assert.Equal(0f, shot.RollAt(1f), 4);
-            }
-        }
+        public void It_lands_on_the_pose_with_the_games_lens_and_level() =>
+            LandingRide.LandsOnThePose(Flights(), GameTarget, FieldOfView);
 
         [Fact]
         public void It_comes_in_low_down_the_performers_entrance()
@@ -195,35 +185,35 @@ namespace BS3D.Tests
                 {
                     shot.Pose(i / (float)POSES, out Vector3 p, out _);
                     float r = new Vector2(p.X, p.Z).Length();
-                    string where = $"roll {roll}, bearing {bearing}, radius {radius}, at {i}/{POSES} ({p.X:F1}, {p.Y:F1}, {p.Z:F1}), {r:F1} out";
+                    string Where() => $"roll {roll}, bearing {bearing}, radius {radius}, at {i}/{POSES} ({p.X:F1}, {p.Y:F1}, {p.Z:F1}), {r:F1} out";
 
                     //Inside the wall, under the canvas, over the floor, never nearer the axis than the pose itself (the island,
                     //the gun, the glass and the cluster all stand nearer) and never over the island
-                    Assert.True(r < tent.WallRadius - 1f, $"{where}: outside the wall");
-                    Assert.True(roofA + roofB * p.Y > r + 2f, $"{where}: through the canvas");
-                    Assert.True(p.Y > ring.FloorY + 1f, $"{where}: under the floor");
-                    Assert.True(r >= radius - 1f, $"{where}: nearer the axis than the pose");
-                    Assert.True(r >= ArenaIsland.RADIUS + 2f, $"{where}: over the island");
+                    Assert.True(r < tent.WallRadius - 1f, $"{Where()}: outside the wall");
+                    Assert.True(roofA + roofB * p.Y > r + 2f, $"{Where()}: through the canvas");
+                    Assert.True(p.Y > ring.FloorY + 1f, $"{Where()}: under the floor");
+                    Assert.True(r >= radius - 1f, $"{Where()}: nearer the axis than the pose");
+                    Assert.True(r >= ArenaIsland.RADIUS + 2f, $"{Where()}: over the island");
 
                     //The seats: over the rake (the front riser's top in front of the first row) wherever it is not inside the
                     //entrance's gap
                     float across = MathF.Abs(MathHelper.WrapAngle(MathF.Atan2(p.Z, p.X) - entrance)) * r;
                     if (r > seats.InnerRadius - 0.5f && across >= seats.EntranceWidth * 0.5f)
-                        Assert.True(p.Y > CircusIntroShots.SeatY(Circus, MathF.Max(r, seats.InnerRadius)) + 0.8f, $"{where}: in the seats' rake");
+                        Assert.True(p.Y > CircusIntroShots.SeatY(Circus, MathF.Max(r, seats.InnerRadius)) + 0.8f, $"{Where()}: in the seats' rake");
 
                     //The king poles, the curb and the footlights on it
                     for (int pole = 0; pole < tent.KingPoleCount; pole++)
                     {
                         float b = CircusIntroShots.PoleBearing(Circus, pole);
                         float off = Vector2.Distance(new Vector2(p.X, p.Z), new Vector2(MathF.Cos(b), MathF.Sin(b)) * tent.KingPoleRadius) - tent.KingPoleThickness;
-                        Assert.True(off >= POLE_CLEAR, $"{where}: {off:F2} off the king pole at {MathHelper.ToDegrees(b):F0} degrees");
+                        Assert.True(off >= POLE_CLEAR, $"{Where()}: {off:F2} off the king pole at {MathHelper.ToDegrees(b):F0} degrees");
                     }
 
                     if (r > ring.CurbRadius - 0.5f && r < ring.CurbRadius + ring.CurbThickness + 0.5f)
-                        Assert.True(p.Y > ring.FloorY + ring.CurbHeight + 0.5f, $"{where}: in the curb");
+                        Assert.True(p.Y > ring.FloorY + ring.CurbHeight + 0.5f, $"{Where()}: in the curb");
 
                     foreach (Vector3 lamp in lamps)
-                        Assert.True(Vector3.Distance(p, lamp) >= LAMP_CLEAR, $"{where}: {Vector3.Distance(p, lamp):F2} from a footlight");
+                        Assert.True(Vector3.Distance(p, lamp) >= LAMP_CLEAR, $"{Where()}: {Vector3.Distance(p, lamp):F2} from a footlight");
                 }
             }
 
@@ -231,46 +221,8 @@ namespace BS3D.Tests
         }
 
         [Fact]
-        public void The_ride_stays_inside_its_limits()
-        {
-            float longest = 0f;
-            foreach (var (roll, bearing, radius, shot) in Sweep.Value)
-            {
-                if (shot == null) continue;
-
-                string where = $"roll {roll}, bearing {bearing}, radius {radius}";
-                Assert.InRange(shot.Seconds, MIN_SECONDS, MAX_SECONDS);
-                longest = MathF.Max(longest, shot.Seconds);
-
-                float dt = shot.Seconds / POSES;
-                shot.Pose(0f, out Vector3 last, out Vector3 lastTarget);
-                float lastYaw = Yaw(last, lastTarget), lastPitch = Pitch(last, lastTarget);
-
-                for (int i = 1; i <= POSES; i++)
-                {
-                    float t = i / (float)POSES;
-                    shot.Pose(t, out Vector3 position, out Vector3 target);
-                    float speed = Vector3.Distance(position, last) / dt;
-                    float yaw = Yaw(position, target), pitch = Pitch(position, target);
-
-                    Assert.True(speed <= MAX_SPEED, $"{where}: {speed:F0} u/s at {t:F2}");
-                    if (t > 1f - 0.5f / shot.Seconds)
-                        Assert.True(speed <= MAX_LANDING_SPEED, $"{where}: still {speed:F1} u/s at {t:F3}, landing");
-
-                    float yawRate = MathF.Abs(MathHelper.ToDegrees(MathHelper.WrapAngle(yaw - lastYaw))) / dt;
-                    float pitchRate = MathF.Abs(MathHelper.ToDegrees(pitch - lastPitch)) / dt;
-                    Assert.True(yawRate <= MAX_YAW_RATE, $"{where}: the view turns {yawRate:F0} deg/s at {t:F2}");
-                    Assert.True(pitchRate <= MAX_PITCH_RATE, $"{where}: the view pitches {pitchRate:F0} deg/s at {t:F2}");
-                    Assert.True(MathF.Abs(MathHelper.ToDegrees(shot.RollAt(t))) <= MAX_ROLL_DEGREES, $"{where}: banked past the limit at {t:F2}");
-
-                    last = position;
-                    lastYaw = yaw;
-                    lastPitch = pitch;
-                }
-            }
-
-            Assert.True(longest > 0f, "no flight home was walked");
-        }
+        public void The_ride_stays_inside_its_limits() =>
+            LandingRide.StaysInside(Flights(), new(MAX_SPEED, MAX_YAW_RATE, MAX_PITCH_RATE, MAX_ROLL_DEGREES, MAX_LANDING_SPEED, MIN_SECONDS, MAX_SECONDS));
 
         [Fact]
         public void Round_the_island_the_look_keeps_the_arena_in_frame()
@@ -300,14 +252,14 @@ namespace BS3D.Tests
                     float halfWidth = MathF.Atan(MathF.Tan(shot.FieldOfViewAt(t) * 0.5f) * 16f / 9f);
                     float off = MathF.Abs(MathHelper.WrapAngle(MathF.Atan2(GameTarget.Z - position.Z, GameTarget.X - position.X)
                         - MathF.Atan2(look.Z - position.Z, look.X - position.X)));
-                    string where = $"roll {roll}, bearing {bearing}, radius {radius}, at {t:F3}";
+                    string Where() => $"roll {roll}, bearing {bearing}, radius {radius}, at {t:F3}";
                     Assert.True(off <= halfWidth - MathHelper.ToRadians(ARENA_IN_FRAME),
-                        $"{where}: the axis {MathHelper.ToDegrees(off):F0} degrees off the look, the frame's edge {MathHelper.ToDegrees(halfWidth):F0}");
+                        $"{Where()}: the axis {MathHelper.ToDegrees(off):F0} degrees off the look, the frame's edge {MathHelper.ToDegrees(halfWidth):F0}");
 
                     //And the cluster's top and the glass over it, CLUSTER_TOP over the pose's target, stand inside the frame's
                     //height, CLUSTER_TOP_MARGIN of the half height short of its top edge (the bank, 8 degrees at most, left out)
                     float top = ScreenHeight(position, look, GameTarget + Vector3.Up * CLUSTER_TOP, shot.FieldOfViewAt(t));
-                    Assert.True(top <= 1f - CLUSTER_TOP_MARGIN, $"{where}: the cluster's top at {top:F2} of the frame's half height");
+                    Assert.True(top <= 1f - CLUSTER_TOP_MARGIN, $"{Where()}: the cluster's top at {top:F2} of the frame's half height");
                     held++;
                 }
             }
@@ -424,10 +376,5 @@ namespace BS3D.Tests
             Vector3 d = point - position;
             return Vector3.Dot(d, up) / Vector3.Dot(d, forward) / MathF.Tan(fieldOfView * 0.5f);
         }
-
-        private static float Yaw(Vector3 position, Vector3 target) => MathF.Atan2(target.Z - position.Z, target.X - position.X);
-
-        private static float Pitch(Vector3 position, Vector3 target) =>
-            MathF.Atan2(target.Y - position.Y, new Vector2(target.X - position.X, target.Z - position.Z).Length());
     }
 }

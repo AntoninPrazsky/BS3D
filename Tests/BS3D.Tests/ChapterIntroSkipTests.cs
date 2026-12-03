@@ -215,7 +215,7 @@ namespace BS3D.Tests
         /// <summary>The paths of every file of the gameplay screen.</summary>
         internal static string[] ScreenSources()
         {
-            string screens = FindUnderRepository("Game/Screens");
+            string screens = Repository.Find("Game/Screens");
             string[] sources = Directory.GetFiles(screens, "GameplayScreen*.cs", SearchOption.TopDirectoryOnly);
 
             //The files the hold lived in are among those read, or the sweep could pass by reading nothing
@@ -240,17 +240,6 @@ namespace BS3D.Tests
         {
             int comment = line.IndexOf("//", StringComparison.Ordinal);
             return comment < 0 ? line : line[..comment];
-        }
-
-        private static string FindUnderRepository(string relative)
-        {
-            for (DirectoryInfo directory = new(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
-            {
-                string candidate = Path.Combine(directory.FullName, relative.Replace('/', Path.DirectorySeparatorChar));
-                if (File.Exists(candidate) || Directory.Exists(candidate)) return candidate;
-            }
-
-            throw new FileNotFoundException($"No {relative} was found above the test assembly.");
         }
     }
 }

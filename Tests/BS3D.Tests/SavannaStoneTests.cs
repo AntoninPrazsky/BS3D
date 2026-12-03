@@ -12,7 +12,8 @@ namespace BS3D.Tests
     /// Nothing on the savanna grows through a rock (#1157): every tree, bush, scrub, mound, fallen log, tuft and treeline mass
     /// the game plants stands clear of every rock it plants (a kopje's, a lone boulder, a stone on the bank), each held by the
     /// slabs it is made of (<see cref="SavannaScatter.Bodies"/>) against the rock's own surface (<see cref="RockMesh.Off"/>),
-    /// over the plains of <see cref="SCENE_SEEDS"/> scene seeds rolled as the game rolls them, planted with no device.
+    /// over the plains of the first <see cref="SCENE_SEEDS"/> scene seeds, planted with no device and once for both the tests that
+    /// ask about them (planting is most of what they cost, #1251).
     /// </summary>
     public class SavannaStoneTests
     {
@@ -20,22 +21,27 @@ namespace BS3D.Tests
 
         public SavannaStoneTests(ITestOutputHelper output) => _output = output;
 
-        //The game rolls a new scene seed every launch (BS3DGame: Random.Shared.Next()); here off a fixed draw, so the test is the
-        //same every run
-        private const int SCENE_SEEDS = 200, SCENE_SEED_DRAW = 1157;
+        //sceneseed 0 to 199, each a plain as good as any other the game rolls at a launch (BS3DGame: Random.Shared.Next())
+        private const int SCENE_SEEDS = 200;
 
-        [Fact]
-        public void Nothing_planted_on_the_savanna_stands_in_a_rock()
+        //What the two tests below ask of the plains
+        private sealed class Plains
         {
-            var draw = new Random(SCENE_SEED_DRAW);
-            var offenders = new Dictionary<string, List<float>>();
-            var planted = new Dictionary<string, int>();
+            public readonly Dictionary<string, List<float>> Offenders = new();
+            public readonly Dictionary<string, int> Planted = new();
+            public readonly List<string> Deepest = new();
+            public readonly List<(int Layout, SavannaScatter.CrowdedSite Site)> Crowded = new();
+        }
+
+        private static readonly Lazy<Plains> Walked = new(() =>
+        {
+            var plains = new Plains();
             var points = new List<Vector3>();
 
-            for (int k = 0; k < SCENE_SEEDS; k++)
+            for (int layout = 0; layout < SCENE_SEEDS; layout++)
             {
-                int layout = draw.Next();
                 SavannaScatter scatter = Plant(layout, out Func<float, float, float> ground);
+                foreach (SavannaScatter.CrowdedSite site in scatter.Crowded) plains.Crowded.Add((layout, site));
 
                 //Every rock drawn, as it stands
                 var stones = new List<PlantVolumes.Stone>();
@@ -49,17 +55,26 @@ namespace BS3D.Tests
                     if (!scatter.Bodies.TryGetValue(bucket.Mesh, out (string Kind, Slab[] Body) made)) continue;
                     foreach (ModelInstance instance in bucket.Placed)
                     {
-                        planted[made.Kind] = planted.GetValueOrDefault(made.Kind) + 1;
+                        plains.Planted[made.Kind] = plains.Planted.GetValueOrDefault(made.Kind) + 1;
                         float clearance = PlantVolumes.StoneClearance(instance.World, made.Body, stones, ground, points);
                         if (clearance >= 0f) continue;
-                        if (!offenders.TryGetValue(made.Kind, out List<float> depths)) offenders[made.Kind] = depths = new List<float>();
+                        if (!plains.Offenders.TryGetValue(made.Kind, out List<float> depths)) plains.Offenders[made.Kind] = depths = new List<float>();
                         depths.Add(-clearance);
                         if (depths.Count <= 3)
-                            _output.WriteLine($"sceneseed={layout}: a {made.Kind} at ({instance.World.M41:0.0}, {instance.World.M43:0.0}) stands {-clearance:0.00} in a rock");
+                            plains.Deepest.Add($"sceneseed={layout}: a {made.Kind} at ({instance.World.M41:0.0}, {instance.World.M43:0.0}) stands {-clearance:0.00} in a rock");
                     }
                 }
             }
 
+            return plains;
+        });
+
+        [Fact]
+        public void Nothing_planted_on_the_savanna_stands_in_a_rock()
+        {
+            (Dictionary<string, List<float>> offenders, Dictionary<string, int> planted) = (Walked.Value.Offenders, Walked.Value.Planted);
+
+            foreach (string line in Walked.Value.Deepest) _output.WriteLine(line);
             foreach ((string kind, int count) in planted.OrderBy(p => p.Key))
                 _output.WriteLine($"{kind}: {count} planted, {offenders.GetValueOrDefault(kind)?.Count ?? 0} in a rock"
                     + (offenders.TryGetValue(kind, out List<float> d) ? $", up to {d.Max():0.00} deep" : ""));
@@ -73,29 +88,21 @@ namespace BS3D.Tests
         [Fact]
         public void No_plant_settles_for_a_site_in_a_rock_or_a_neighbours_volume()
         {
-            //Every site the plain settled for at negative clearance (SavannaScatter.Crowded, the last sweep's), at sceneseed 0 to
-            //CROWDED_SEEDS - 1: none stands in a rock or in a neighbour's volume. The footprints alone may overlap, a spacing
+            //Every site the plain settled for at negative clearance (SavannaScatter.Crowded, the last sweep's): none stands in a rock or in a neighbour's volume. The footprints alone may overlap, a spacing
             //radius over another's, and are reported (measured: one, a tree at sceneseed=140, 1.16 into a neighbour's)
             int footprintsOnly = 0;
-            for (int layout = 0; layout < CROWDED_SEEDS; layout++)
+            foreach ((int layout, SavannaScatter.CrowdedSite site) in Walked.Value.Crowded)
             {
-                SavannaScatter scatter = Plant(layout, out _);
-                foreach (SavannaScatter.CrowdedSite site in scatter.Crowded)
-                {
-                    string where = $"sceneseed={layout}: a site at ({site.X:0.0}, {site.Z:0.0}), a footprint {site.HalfWidth:0.0} round, its answers "
-                        + $"{site.Footprint:0.00} (footprints), {site.Volume:0.00} (volumes), {site.Stone:0.00} (rocks)";
-                    _output.WriteLine(where);
-                    Assert.True(site.Volume >= 0f, where);
-                    Assert.True(site.Stone >= 0f, where);
-                    footprintsOnly++;
-                }
+                string where = $"sceneseed={layout}: a site at ({site.X:0.0}, {site.Z:0.0}), a footprint {site.HalfWidth:0.0} round, its answers "
+                    + $"{site.Footprint:0.00} (footprints), {site.Volume:0.00} (volumes), {site.Stone:0.00} (rocks)";
+                _output.WriteLine(where);
+                Assert.True(site.Volume >= 0f, where);
+                Assert.True(site.Stone >= 0f, where);
+                footprintsOnly++;
             }
 
-            _output.WriteLine($"{footprintsOnly} sites settled for over the footprints alone, at sceneseed 0 to {CROWDED_SEEDS - 1}");
+            _output.WriteLine($"{footprintsOnly} sites settled for over the footprints alone, at sceneseed 0 to {SCENE_SEEDS - 1}");
         }
-
-        //#1157's range: sceneseed 0 to 199
-        private const int CROWDED_SEEDS = 200;
 
         [Fact]
         public void A_rock_reads_its_own_surface()

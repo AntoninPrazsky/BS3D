@@ -410,17 +410,7 @@ namespace BS3D.Tests
             Assert.True(DiscShare(empty, 48) < 0.01f);
         }
 
-        private static string EffectFile(string name)
-        {
-            string relative = Path.Combine("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "InstancedModel", name);
-
-            for (DirectoryInfo directory = new(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
-            {
-                string candidate = Path.Combine(directory.FullName, relative);
-                if (File.Exists(candidate)) return candidate;
-            }
-
-            throw new FileNotFoundException($"No {relative} was found above the test assembly.");
-        }
+        private static string EffectFile(string name) =>
+            Repository.Find("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "InstancedModel", name);
     }
 }

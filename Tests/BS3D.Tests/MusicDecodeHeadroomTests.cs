@@ -100,7 +100,7 @@ namespace BS3D.Tests
         [Fact]
         public void The_themes_voices_are_given_the_compensated_volume_and_decode_with_the_headroom()
         {
-            string code = WithoutComments(File.ReadAllText(SourcePath("GameMusic.cs")));
+            string code = Repository.Code(SourcePath("GameMusic.cs"));
 
             Assert.Contains("MusicLevels.THEME_VOICE * _gain", code);
             Assert.Contains("MusicLevels.MENU_VOICE * _gain", code);
@@ -122,7 +122,7 @@ namespace BS3D.Tests
         [Fact]
         public void The_jukeboxs_recording_player_decodes_and_plays_as_the_game_does()
         {
-            string code = WithoutComments(File.ReadAllText(SourcePath("RecordingPlayer.cs")));
+            string code = Repository.Code(SourcePath("RecordingPlayer.cs"));
 
             Assert.Equal(1, Count(code, "OggTrack.DecodeMusic("));
             Assert.Equal(0, Count(code, "OggTrack.Decode("));
@@ -137,13 +137,13 @@ namespace BS3D.Tests
         public void The_about_pages_procedural_pieces_keep_the_authored_volume()
         {
             //Their PCM never passes the decoder, so there is no headroom to give back
-            string code = WithoutComments(File.ReadAllText(SourcePath("ProceduralJukebox.cs")));
+            string code = Repository.Code(SourcePath("ProceduralJukebox.cs"));
 
             Assert.DoesNotContain("OggTrack", code);
             Assert.Equal(2, Count(code, "GameMusic.MUSIC_VOLUME * _gain"));
 
             //GameMusic holds a device and cannot be compiled in: that figure is the authored level, read off its source
-            string music = WithoutComments(File.ReadAllText(SourcePath("GameMusic.cs")));
+            string music = Repository.Code(SourcePath("GameMusic.cs"));
             Assert.Contains("public const float MUSIC_VOLUME = MusicLevels.THEME_LEVEL;", music);
         }
 
@@ -152,7 +152,7 @@ namespace BS3D.Tests
         {
             //ProceduralAudio loads them (and the fanfare, GameMusic) through the plain Decode, peak-normalised to 0.9 by the bake:
             //the headroom is the music's alone
-            string code = WithoutComments(File.ReadAllText(SourcePath("ProceduralAudio.cs")));
+            string code = Repository.Code(SourcePath("ProceduralAudio.cs"));
 
             Assert.Equal(1, Count(code, "OggTrack.Decode("));
             Assert.DoesNotContain("OggTrack.DecodeMusic(", code);
@@ -186,19 +186,6 @@ namespace BS3D.Tests
             return source.Substring(start, end - start);
         }
 
-        private static string WithoutComments(string source) => Regex.Replace(source, @"//[^\r\n]*", string.Empty);
-
-        private static string SourcePath(string file)
-        {
-            string relative = Path.Combine("Game", "Audio", file);
-
-            for (DirectoryInfo directory = new(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
-            {
-                string candidate = Path.Combine(directory.FullName, relative);
-                if (File.Exists(candidate)) return candidate;
-            }
-
-            throw new FileNotFoundException($"No {relative} was found above the test assembly.");
-        }
+        private static string SourcePath(string file) => Repository.Find("Game", "Audio", file);
     }
 }

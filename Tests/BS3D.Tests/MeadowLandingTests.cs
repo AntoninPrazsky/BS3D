@@ -3,6 +3,7 @@ using Microsoft.Xna.Framework;
 using Prazsky.Core.Render;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Xunit;
 
 namespace BS3D.Tests
@@ -103,6 +104,10 @@ namespace BS3D.Tests
                 return sweep;
             });
 
+        //The flights that were laid, for the promises every scene's flight home keeps (LandingRide)
+        private static IEnumerable<LandingRide.Flight> Flights() => Sweep.Value.Where(entry => entry.Shot != null)
+            .Select(entry => new LandingRide.Flight($"layout {entry.Layout}, bearing {entry.Bearing}, radius {entry.Radius}", Pose(entry.Bearing, entry.Radius), entry.Shot));
+
         [Fact]
         public void A_flight_home_is_found_for_nearly_every_pose_and_for_the_levels_own_in_every_layout()
         {
@@ -117,23 +122,8 @@ namespace BS3D.Tests
         }
 
         [Fact]
-        public void It_lands_on_the_pose_with_the_games_lens_and_level()
-        {
-            foreach (var (layout, bearing, radius, _, shot) in Sweep.Value)
-            {
-                if (shot == null) continue;
-
-                Vector3 pose = Pose(bearing, radius);
-                shot.Pose(1f, out Vector3 position, out Vector3 target);
-                string where = $"layout {layout}, bearing {bearing}, radius {radius}";
-                Assert.True(shot.Lands);
-                Assert.Equal(MeadowLanding.NAME, shot.Name);
-                Assert.True(Vector3.Distance(position, pose) < 1e-3f, $"{where}: lands {Vector3.Distance(position, pose):F4} off the pose");
-                Assert.True(Vector3.Distance(target, Target) < 1e-3f, $"{where}: looks {Vector3.Distance(target, Target):F4} off the pose's look");
-                Assert.Equal(FieldOfView, shot.FieldOfViewAt(1f), 4);
-                Assert.Equal(0f, shot.RollAt(1f), 4);
-            }
-        }
+        public void It_lands_on_the_pose_with_the_games_lens_and_level() =>
+            LandingRide.LandsOnThePose(Flights(), Target, FieldOfView);
 
         [Fact]
         public void It_flies_down_the_brook_and_over_the_pond()
@@ -295,29 +285,29 @@ namespace BS3D.Tests
                 for (int i = 0; i <= POSES; i++)
                 {
                     shot.Pose(i / (float)POSES, out Vector3 p, out _);
-                    string where = $"layout {layout}, bearing {bearing}, radius {radius}, at {i}/{POSES} ({p.X:F1}, {p.Y:F1}, {p.Z:F1})";
+                    string Where() => $"layout {layout}, bearing {bearing}, radius {radius}, at {i}/{POSES} ({p.X:F1}, {p.Y:F1}, {p.Z:F1})";
 
                     //Over the ground, and never nearer the axis than the pose itself (the island, the gun, the glass and the
                     //cluster all stand nearer), nor ever inside the arena's keep-out but for that arrival
                     float overGround = p.Y - TerrainMirror.Meadow(p.X, p.Z, config);
-                    Assert.True(overGround >= CLEARANCE, $"{where}: {overGround:F2} over the ground");
+                    Assert.True(overGround >= CLEARANCE, $"{Where()}: {overGround:F2} over the ground");
                     float fromAxis = new Vector2(p.X, p.Z).Length();
-                    Assert.True(fromAxis >= MathF.Min(IntroGround.ARENA_KEEP_OUT, radius) - 1f, $"{where}: {fromAxis:F1} from the axis");
-                    Assert.True(fromAxis >= ArenaIsland.RADIUS + 2f, $"{where}: over the island");
+                    Assert.True(fromAxis >= MathF.Min(IntroGround.ARENA_KEEP_OUT, radius) - 1f, $"{Where()}: {fromAxis:F1} from the axis");
+                    Assert.True(fromAxis >= ArenaIsland.RADIUS + 2f, $"{Where()}: over the island");
 
                     //Every tree by its stem and the roots round its foot, which run out to about twice its flare's radius (the
                     //builder keeps 2.5 past them at its points); by its crown too wherever the lens is not low over the field
                     float overField = p.Y - TerrainMirror.MeadowGround(p.X, p.Z, config);
                     foreach (PlantFigure tree in planting.Figures.Trees)
                     {
-                        Assert.True(IntroPaths.DistanceToSegment(p, tree.Root, tree.Crown) - tree.Stem * 2.1f >= 2f, $"{where}: against a trunk at {tree.Root}");
+                        Assert.True(IntroPaths.DistanceToSegment(p, tree.Root, tree.Crown) - tree.Stem * 2.1f >= 2f, $"{Where()}: against a trunk at {tree.Root}");
                         if (overField > 3.5f)
-                            Assert.True(Vector3.Distance(p, tree.Crown) - tree.Reach >= CLEARANCE, $"{where}: in a crown at {tree.Crown}");
+                            Assert.True(Vector3.Distance(p, tree.Crown) - tree.Reach >= CLEARANCE, $"{Where()}: in a crown at {tree.Crown}");
                     }
 
                     foreach (PlantFigure solid in planting.Figures.Solids)
                         Assert.True(IntroPaths.DistanceToSegment(p, solid.Root, solid.Crown) - solid.Stem >= CLEARANCE
-                            && Vector3.Distance(p, solid.Crown) - solid.Reach >= CLEARANCE, $"{where}: against a solid at {solid.Crown}");
+                            && Vector3.Distance(p, solid.Crown) - solid.Reach >= CLEARANCE, $"{Where()}: against a solid at {solid.Crown}");
 
                     //Over the reeds round the pond (up to 4 tall, 0.9 inside its shore to 1.5 outside, in clumps, each reed up to
                     //0.04 radians off its clump's bearing and 0.54 across), or between two clumps, save on the brook's bank
@@ -328,7 +318,7 @@ namespace BS3D.Tests
                         float a = MathF.Atan2(p.Z - pondZ, p.X - pondX);
                         for (int k = -2; k <= 2; k++)
                             Assert.True(MeadowPath.PondReedClump(a + k * 0.05f) <= MeadowPath.POND_REEDS_FROM,
-                                $"{where}: {overField:F2} over the field in a clump of the pond's reeds");
+                                $"{Where()}: {overField:F2} over the field in a clump of the pond's reeds");
                     }
                 }
             }
@@ -337,47 +327,8 @@ namespace BS3D.Tests
         }
 
         [Fact]
-        public void The_ride_stays_inside_its_limits()
-        {
-            float longest = 0f, shortest = float.MaxValue;
-            foreach (var (layout, bearing, radius, _, shot) in Sweep.Value)
-            {
-                if (shot == null) continue;
-
-                string where = $"layout {layout}, bearing {bearing}, radius {radius}";
-                Assert.InRange(shot.Seconds, MIN_SECONDS, MAX_SECONDS);
-                longest = MathF.Max(longest, shot.Seconds);
-                shortest = MathF.Min(shortest, shot.Seconds);
-
-                float dt = shot.Seconds / POSES;
-                shot.Pose(0f, out Vector3 last, out Vector3 lastTarget);
-                float lastYaw = Yaw(last, lastTarget), lastPitch = Pitch(last, lastTarget);
-
-                for (int i = 1; i <= POSES; i++)
-                {
-                    float t = i / (float)POSES;
-                    shot.Pose(t, out Vector3 position, out Vector3 target);
-                    float speed = Vector3.Distance(position, last) / dt;
-                    float yaw = Yaw(position, target), pitch = Pitch(position, target);
-
-                    Assert.True(speed <= MAX_SPEED, $"{where}: {speed:F0} u/s at {t:F2}");
-                    if (t > 1f - 0.5f / shot.Seconds)
-                        Assert.True(speed <= MAX_LANDING_SPEED, $"{where}: still {speed:F1} u/s at {t:F3}, landing");
-
-                    float yawRate = MathF.Abs(MathHelper.ToDegrees(MathHelper.WrapAngle(yaw - lastYaw))) / dt;
-                    float pitchRate = MathF.Abs(MathHelper.ToDegrees(pitch - lastPitch)) / dt;
-                    Assert.True(yawRate <= MAX_YAW_RATE, $"{where}: the view turns {yawRate:F0} deg/s at {t:F2}");
-                    Assert.True(pitchRate <= MAX_PITCH_RATE, $"{where}: the view pitches {pitchRate:F0} deg/s at {t:F2}");
-                    Assert.True(MathF.Abs(MathHelper.ToDegrees(shot.RollAt(t))) <= MAX_ROLL_DEGREES, $"{where}: banked past the limit at {t:F2}");
-
-                    last = position;
-                    lastYaw = yaw;
-                    lastPitch = pitch;
-                }
-            }
-
-            Assert.True(longest > 0f, "no flight home was walked");
-        }
+        public void The_ride_stays_inside_its_limits() =>
+            LandingRide.StaysInside(Flights(), new(MAX_SPEED, MAX_YAW_RATE, MAX_PITCH_RATE, MAX_ROLL_DEGREES, MAX_LANDING_SPEED, MIN_SECONDS, MAX_SECONDS));
 
         /// <summary>
         /// Over the whole sweep the flight rides as drone footage (#1187): the lens's acceleration and jerk, vertical and whole,
@@ -587,10 +538,5 @@ namespace BS3D.Tests
             //A clearance that refuses the route's height refuses every candidate, and none is flown
             Assert.Null(IntroLanding.Best(4, Straight, p => p.Y < 5f));
         }
-
-        private static float Yaw(Vector3 position, Vector3 target) => MathF.Atan2(target.Z - position.Z, target.X - position.X);
-
-        private static float Pitch(Vector3 position, Vector3 target) =>
-            MathF.Atan2(target.Y - position.Y, new Vector2(target.X - position.X, target.Z - position.Z).Length());
     }
 }
