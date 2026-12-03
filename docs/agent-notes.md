@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-03 — #1300 Konec levelu: kamera jako znuděný kameraman — desktop RDT-PC, Claude Code (bs3d-08)
+
+- Hotovo, čeká na verdikt (`verdict-eye`). Majitel: pod rozmazáním má být pohyb plynulý, pomalý a „velmi náhodný, nic není v tenhle moment deterministické, jako kameraman, co se nudí“.
+- Pohled na ohňostroj je jen jednou, dokud je obraz ostrý. Pak přebírá `WanderingLens`: sedm os, každá je B-spline přes náhodné body v jiném rytmu.
+- ⚠ Řada navazujících smoothstepů na konci každého stojí, a to působí jako stroj. B-spline nestojí nikdy a je hladký i ve zrychlení.
+- ⚠ Starý pohled po poslední raketě spadl o 35° v jednom snímku a u kanónu se díval 64° vzhůru: zdvih cíle ve světových jednotkách není úhel.
+- ⚠ `result` otáčí oblet dvakrát (menu běží pod stránkou). Skutečný konec ve skriptu: level s jednou bombou, `detonate=`, `skiptakeover=`, `loglens`.
+
 ## 2026-12-03 — #1293 logo v Blenderu: kerning O–T — desktop RDT-PC, Claude Code
 
 - Hotovo, sloučeno: záporný kerning dvojice O–T (`KERNING`, −0,137), řádek se centruje sám; `check_kerning.py` měří vzdálenost dvou písmen na sítích přes obě vlny a průnik ohlásí chybou.

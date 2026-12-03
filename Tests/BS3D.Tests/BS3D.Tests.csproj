@@ -76,6 +76,8 @@
     <Compile Include="..\..\Game\Effects\NetReveal.cs" />
     <!--The "fire" chip for a player who has stopped (#925): its rules over plain values, no device.-->
     <Compile Include="..\..\Game\Screens\FireHint.cs" />
+    <!--The result page's camera under the blur (#1300): a pose over plain vectors, no device.-->
+    <Compile Include="..\..\Game\Screens\WanderingLens.cs" />
     <!--The warning at the last three shots: its rule, its glance and its sound (#1292)-->
     <Compile Include="..\..\Game\Screens\LastShotsWarning.cs" />
     <Compile Include="..\..\Game\Effects\BarrelGlance.cs" />
