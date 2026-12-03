@@ -90,8 +90,8 @@ namespace BS3D.Tools.LevelGen
         //  Bell      352 / 15 / 40   39 %, lip, ribs and panes     Cat       331 / 11 / 30   37 %, the cat; 4 glass
         //  (Since #1278: Cat 479 / 38 / 44, 26 %, the cat, 2026-12-01; Fish 484 / 40 / 46, 39 %, the fish, 2026-12-02;
         //  Umbrella 424 / 33 / 54, 11 %, the handle, 40 glass, 2026-12-02; Bell 442 / 39 / 54, 31 %, lip, ribs and
-        //  panes, 2026-12-02; Teapot 496 / 25 / 40, 7 %, a cake, 48 glass, 2026-12-02. The totals under this table are the
-        //  ten of 10-12.)
+        //  panes, 2026-12-02; Teapot 496 / 25 / 40, 7 %, a cake, 48 glass, 2026-12-02; Key 399 / 29 / 40, 27 %, the
+        //  black bow, 16 glass, 2026-12-03. The totals under this table are the ten of 10-12.)
         //  Teapot    344 / 17 / 40    9 %                          Key       223 / 13 / 32   48 %, the black bow
         //  Rocket    242 / 12 / 28   29 %, 11 glass                Coronet   367 / 21 / 42   24 %, the cap; 19 glass
         //  Guitar    269 / 16 / 34   37 %, 28 glass                Anchor    252 / 14 / 28   13 %
@@ -1017,14 +1017,21 @@ namespace BS3D.Tools.LevelGen
         private const byte KEY_DEPTH = 14;
 
         /// <summary>
-        /// A key hung by its bow under a pale board: the bow a ring the board shows through, the shank and the warded bit
-        /// in bands of red and yellow. The bow is the only black in the level, so one black ball lets the shank and the
-        /// bit go - the key colour the Quarry's Hoist plays later - and the board's check is the work. ⚠ From the stand
-        /// and from forty-five degrees round, the barrel covers the warded bit and the lower shank, the parts that make
-        /// it a key, so it reads as a black loop over a red and yellow knot (and ninety degrees round it is edge-on).
+        /// A key hung by its bow under a pale board, among eight padlocks (<see cref="PadlockPart"/>): the bow a ring the
+        /// board shows through, the shank and the warded bit in bands of red and yellow. The bow is the only black in the
+        /// level, so one black ball lets the shank and the bit go - the key colour the Quarry's Hoist plays later - and
+        /// the board's check and the locks are the work. ⚠ From the stand and from forty-five degrees round, the barrel
+        /// covers the warded bit and the lower shank, the parts that make it a key, so it reads as a black loop over a
+        /// red and yellow knot (and ninety degrees round it is edge-on).
+        /// <para>
+        /// 40 shots and the glass every 8 since #1278 (32 and 7 before it, when it was the key alone): the play probe
+        /// clears it in 28 shots (26 to 31 over eight deals) where the key alone took 12 (11 to 19), and it hung 0 times
+        /// in 5 with the line never nearer than 3.5 and eight shots to spare in the dearest deal. At 32 shots the
+        /// dearest deal had none to spare.
+        /// </para>
         /// </summary>
-        private static Design Key() => SilhouetteSolid("Key", KEY_DEPTH, shots: 32, ceilingStep: 7,
-            (x, z, i) => KeyPart(x, z, i), KeyColour);
+        private static Design Key() => SilhouetteSolid("Key", KEY_DEPTH, shots: 40, ceilingStep: 8,
+            PadlockPart, PadlockColour, (x, z, i) => PadlockPart(x, z, i) == 7 ? BallKind.Transparent : BallKind.Normal);
 
         /// <summary>0 air, 1 the board, 2 the bow, 3 the shank, 4 the bit.</summary>
         private static int KeyPart(int x, int z, int i)
@@ -1062,9 +1069,8 @@ namespace BS3D.Tools.LevelGen
             _ => KEY_METAL[(SilCourse(i, KEY_DEPTH) / 2) % 2],
         };
 
-        //THE KEY AMONG ITS PADLOCKS (#1278), A PROTOTYPE IN NO SET: the sixth level drawn to the length target, by the
-        //template of the five before it: the figure stays cell for cell and what the level gains hangs ROUND it, a
-        //kind of piece of its own.
+        //THE KEY AMONG ITS PADLOCKS (#1278): the sixth level drawn to the length target, by the template of the five
+        //before it: the figure stays cell for cell and what the level gains hangs ROUND it, a kind of piece of its own.
         //
         //Here it is a PADLOCK, a picture one ball thick as the key itself is, in the key's own direction so that it
         //faces the stand: a shackle (a bar against the glass and two legs, one group) and a body with a keyhole of two
@@ -1123,16 +1129,6 @@ namespace BS3D.Tools.LevelGen
             new(1, 2, false), new(12, 2, false),
             new(1, 4, true), new(12, 4, true),
         };
-
-        /// <summary>
-        /// The key among its padlocks. 40 shots and the glass every 8, which is Teapot's budget, the set entry it is
-        /// played under until it takes Key's place (<c>level=Teapot levelfile=</c>): the play probe clears it in 27
-        /// shots (26 to 32 over eight deals) where the key alone takes 12 (11 to 19), and at this budget it hung 0
-        /// times in 5 with the line never nearer than 3.5 and nine shots to spare in the dearest deal. At Key's own 32
-        /// shots the dearest deal had none to spare.
-        /// </summary>
-        private static Design KeyAmongPadlocks() => SilhouetteSolid("KeyLocks", KEY_DEPTH, shots: 40, ceilingStep: 8,
-            PadlockPart, PadlockColour, (x, z, i) => PadlockPart(x, z, i) == 7 ? BallKind.Transparent : BallKind.Normal);
 
         /// <summary><see cref="KeyPart"/>'s 0 to 4, and round it 5 a padlock's shackle, 6 its body and 7 its keyhole.</summary>
         private static int PadlockPart(int x, int z, int i)

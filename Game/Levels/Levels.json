@@ -411,10 +411,10 @@
       "file": "Key.json",
       "name": "Key",
       "block": "The Silhouettes",
-      "shots": 32,
+      "shots": 40,
       "minStars": 66,
-      "ceilingStep": 7,
-      "par": 35
+      "ceilingStep": 8,
+      "par": 75
     },
     {
       "file": "Rocket.json",
