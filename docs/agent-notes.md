@@ -20,6 +20,16 @@ Pravidla:
 
 ---
 
+## 2026-12-03 — #1298 CI si nechává přeložené shadery — desktop RDT-PC, Claude Code (bs3d-08)
+
+Hotovo: běh, který nesáhl na shader, trvá 8 minut místo 12 až 18. Android 260 s místo 730 až 980, `build` 484 s. Klíč je hash všeho, co do shaderů vstupuje, bez záložních klíčů: buď jsou přesně tyhle, nebo se přeloží všechno. Release překládá vždy od nuly.
+
+Cache balíčků NuGet zůstala jen úloze `build` a začala od prázdna (0,5 GB místo 1,9). Androidu nešetřila nic a ARM dvanáct vteřin.
+
+⚠ `restore-keys` dělá z cache sněhovou kouli: každý nový klíč zdědí všechno z předchozího. Prefix `nuget-Windows-` navíc pasoval i na cache Androidu.
+
+⚠ mgcb pozná hotový efekt podle času zápisu zdroje a checkout dá všem souborům čas „teď“. Zdroje proto dostávají jeden pevný čas (`docs/build-and-release.md`).
+
 ## 2026-12-03 — #1266 plameny a kanón v savaně — desktop RDT-PC, Claude Code (bs3d-08)
 
 Hotovo: oheň, který stojí mezi kamerou a ostrovem, se kreslí až po dělu a shluku. Dřív ho obojí přemalovalo, protože plameny nezapisují hloubku a kreslily se s krajinou. Při hraní to vidět nebylo (kamera stojí uvnitř kruhu ohňů), v letu domů a v menu ano. Ohně se navíc kreslí od nejvzdálenějšího, každý se svými jiskrami.
