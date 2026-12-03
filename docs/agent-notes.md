@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-03 — #1293 logo v Blenderu: kerning O–T — desktop RDT-PC, Claude Code
+
+- Hotovo, sloučeno: záporný kerning dvojice O–T (`KERNING`, −0,137), řádek se centruje sám; `check_kerning.py` měří vzdálenost dvou písmen na sítích přes obě vlny a průnik ohlásí chybou.
+- majitel (3. 12.): druhý průchod „vypadá skvěle“, animace i vzhled zůstávají; řádek se „čte trochu jako SHOO TER“.
+- ⚠ Písmena byla sázená na stejnou vzdálenost krajních bodů. Kulaté O a rameno T se v jedné výšce nepotkají, takže jejich nejbližší body byly 0,159 od sebe proti 0,040 u všech ostatních dvojic.
+- Větev `1293-logo-bands-follow-camera` čeká na jeho rozhodnutí (odlesky pod nízkou kamerou: světelné pásy zrcadlově proti kameře). NESLUČOVAT bez něj.
+- Zbývá: verdikt okem; cena renderu 1920×1080 do README.
+
 ## 2026-12-03 — #400 průchod 19 (úzký): telefonní menu, kampaň, scény — desktop RDT-PC, Claude Code (bs3d-08)
 
 - Hotovo, sloučeno. Pět čtoucích agentů nad 21 sloučeními od průchodu 18, každý nález ověřen v kódu nebo v běhu. Seznam čistých je v komentáři #400.
