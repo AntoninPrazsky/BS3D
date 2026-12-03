@@ -49,7 +49,7 @@ Otevřené: obojí čeká na jeho slovo (viz issue). Další prototyp: Rocket. L
 - majitel (3. 12.): druhý průchod „vypadá skvěle“; řádek se „čte trochu jako SHOO TER“; kerning „je dobrý“; „opravu odlesků chci“.
 - ⚠ Písmena byla sázená na stejnou vzdálenost krajních bodů. Kulaté O a rameno T se v jedné výšce nepotkají: nejbližší body 0,159 od sebe proti 0,040 u ostatních dvojic.
 - ⚠ Čelo písmene je zrcadlo: jde-li kamera dolů, to, co čelo ukazuje, jde nahoru. Pásy otočené S kamerou bledost ztrojnásobily (12,4 % → 39,4 %), teprve PROTI ní zůstal odlesk pruhem.
-- Zbývá: verdikt okem na odlesky; render 1920×1080 a jeho cena do README.
+- Zbývá: verdikt okem na odlesky. Film 1920×1080 je vyrenderovaný (53 min), jeho cena je v README.
 
 ## 2026-12-03 — #400 průchod 19 (úzký): telefonní menu, kampaň, scény — desktop RDT-PC, Claude Code (bs3d-08)
 
