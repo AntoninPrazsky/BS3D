@@ -80,7 +80,7 @@ namespace BS3D.Effects
         private readonly VertexBuffer _vertexBuffer;
         private readonly IndexBuffer _indexBuffer;
 
-        //Cached parameter handles: the by-name indexer is a linear scan, and these are set every frame a blast is up.
+        //Cached parameter handles: the by-name indexer looks the name up on every call, and these are set every frame a blast is up.
         private readonly EffectParameter _viewParam, _projectionParam, _cameraPositionParam;
         private readonly EffectParameter _cameraRightParam, _cameraUpParam;
         private readonly EffectParameter _centreParam, _shapeParam, _axisParam;

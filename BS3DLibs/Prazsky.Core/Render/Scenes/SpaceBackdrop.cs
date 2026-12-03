@@ -21,7 +21,7 @@ namespace Prazsky.Core.Render
         private readonly Effect _spaceEffect;
 
         //The handful of parameters that change per frame, resolved once (BestPractices §1: the by-name
-        //indexer is a linear scan). Everything else is pushed by ApplySpaceParameters when a config lands.
+        //indexer looks the name up on every call). Everything else is pushed by ApplySpaceParameters when a config lands.
         private readonly EffectParameter _spaceViewRayBasis, _spaceCameraPosition, _spaceSunDirection, _spaceSupersample, _spaceTime, _spaceBaseTexture;
 
         //The whole sky in one pass, and a supersampled frame's two halves (#1132): all but the stars once a display

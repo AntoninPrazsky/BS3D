@@ -20,7 +20,7 @@ namespace Prazsky.Core.Render
         private readonly Effect _birdsEffect;
         private readonly BirdMesh _birdMesh;
 
-        //Cached at load: Draw sets three of these PER BIRD, and the by-name indexer is a linear scan
+        //Cached at load: Draw sets three of these PER BIRD, and the by-name indexer looks the name up on every call
         //(BestPractices.md, section 1).
         private readonly EffectParameter _birdWorldParam, _birdViewParam, _birdProjectionParam, _birdColorParam,
             _birdSunDirectionParam, _birdSunColorParam, _birdZenithParam, _birdHorizonParam,

@@ -145,8 +145,8 @@ namespace Prazsky.Core.Render
         //foreground composite has to know, since it samples with whatever the resolve last told the tonemap.
         private bool _resolvedFromMotion;
 
-        //Cached in the constructor: the resolve runs every frame and the by-name indexer is a linear scan
-        //over the effect's parameter list. Values that never change after startup are set once through the
+        //Cached in the constructor: the resolve runs every frame and the by-name indexer looks the name up
+        //on every call. Values that never change after startup are set once through the
         //properties below and never touched again; the textures and texel sizes still go out per frame
         //through these references, because the render targets are recreated on every resize.
         private readonly EffectTechnique _glareBrightPassTechnique;

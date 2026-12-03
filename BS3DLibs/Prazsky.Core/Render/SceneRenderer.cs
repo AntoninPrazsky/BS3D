@@ -682,7 +682,7 @@ namespace Prazsky.Core.Render
         private bool _shadowsActive;
 
         //Every receiver's nine parameters (six of the map, three of the ceiling glass), cached at load
-        //(BestPractices.md §1 — the by-name indexer is a linear scan) and pushed in one indexed loop. An array
+        //(BestPractices.md §1 — the by-name indexer looks the name up on every call) and pushed in one indexed loop. An array
         //of the struct rather than named fields per effect: with ten terrain shaders reading the map, a named
         //quintet each (all the map had then) was the shape that made the savanna's version look like a savanna
         //feature instead of the infrastructure it is.

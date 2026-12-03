@@ -253,10 +253,9 @@ namespace Prazsky.Core.Render
                 GroundGlowPosition, GroundGlowColor, GroundGlowRange, SunHeaps, SunPastHeaps;
         }
 
-        //Callers apply the field to the same two or three effects every frame, and the by-name indexer is
-        //a linear scan over the effect's parameter list (~70 entries on the instanced-model effect) — so
-        //the whole cloud surface of an effect is resolved by one scan per name per effect, ever, and every
-        //apply path below is direct SetValue calls.
+        //Callers apply the field to the same two or three effects every frame, and the by-name indexer looks
+        //the name up on every call (BestPractices.md §1) — so the whole cloud surface of an effect is resolved
+        //once per name per effect, ever, and every apply path below is direct SetValue calls.
         private readonly Dictionary<Effect, EffectSlots> _slotsByEffect = new();
 
         /// <summary>
