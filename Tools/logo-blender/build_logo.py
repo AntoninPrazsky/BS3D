@@ -41,6 +41,15 @@ TUBE_RADIUS = 0.17
 # each to keep a contour of its own with clear paper between the two (see CONTOUR_CLOSING).
 DAYLIGHT = 0.04
 LINE_GAP = 0.26
+# KERNING, in cap heights: what is added to the distance between two neighbours of a line (negative draws them
+# together). The layout stands every two letters so that their skeletons' facing edges are a tube and the
+# daylight apart, which leaves DAYLIGHT between their ink where the two face each other at one height. A round O
+# and a T's arm never do: the O is widest at its middle and the T at its top, so their ink stood 0.159 apart at
+# its nearest, four times every other pair's 0.040, and the line read as SHOO TER (the owner, 2026-12-03). With
+# this the end of the T's arm sits over the O's shoulder 0.040 from it, as its other end sits by the E. A line
+# is centred as it is set, so a kern moves every letter of it. There is little further to go: at -0.185 the two
+# letters' ink touches.
+KERNING = {("O", "T"): -0.137}
 
 # The dark rim hugging every letter, from the letter's surface, and how flat its shell is against the letter's
 # own depth (it is a fatter skin off the same skeleton, squashed towards the letter's middle plane, so from the
@@ -536,8 +545,14 @@ def add_spline(curve, chain, origin):
         point.handle_right_type = "ALIGNED"
 
 
+def kern(word, index):
+    """What KERNING adds between a word's letter at that index and the next."""
+    return KERNING.get((word[index], word[index + 1]), 0.0) if index + 1 < len(word) else 0.0
+
+
 def word_width(word, tracking):
-    return sum(GLYPHS[c][0] for c in word) + tracking * (len(word) - 1)
+    return (sum(GLYPHS[c][0] for c in word) + tracking * (len(word) - 1)
+            + sum(kern(word, index) for index in range(len(word))))
 
 
 # === GEOMETRY NODES: the balloon's skin, its keyline and its contour plates ===
@@ -1196,7 +1211,7 @@ def build_logo(scene):
                                 i / (len(word) - 1), row, TUBE_RADIUS, 1.0, KEYLINE_WIDTH, keyline)
             add_plate(logo, letter, character, TUBE_RADIUS + KEYLINE_WIDTH, plate, mask, plates)
             logo.letters.append((letter, row, i))
-            pen += advance + tracking
+            pen += advance + tracking + kern(word, i)
         logo.grow(-width / 2.0 - TUBE_RADIUS - KEYLINE_WIDTH, width / 2.0 + TUBE_RADIUS + KEYLINE_WIDTH,
                   top - ink - KEYLINE_WIDTH, top + KEYLINE_WIDTH)
         top -= ink + LINE_GAP
@@ -1219,7 +1234,7 @@ def build_logo(scene):
                             tube, i / max(1, len(BADGE) - 1), len(WORDS), TUBE_RADIUS, BADGE_FLATNESS,
                             BADGE_KEYLINE_WIDTH, badge_rim)
         logo.letters.append((letter, len(WORDS), i))
-        pen += advance + badge_tracking * BADGE_SCALE
+        pen += advance + (badge_tracking + kern(BADGE, i)) * BADGE_SCALE
 
     # The sparkles, each its letter's child: a star in the letters' plane, floating just in front of the tube.
     sparkles = new_collection("Sparkles", collection)

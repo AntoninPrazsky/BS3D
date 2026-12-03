@@ -103,6 +103,29 @@ curve, not beside it. A stroke that stops short is a sausage laid against the ot
 between the two round ends and a valley crosses the ridge, and the letter reads as glued together.
 The B, L, E, R and D did while their bars started 0.15 beside the stem's end.
 
+**Two letters stand `DAYLIGHT` apart, and one pair is kerned** (`KERNING`, a figure of the script:
+the layout is built from it, so change it there and build again; the owner, 2026-12-03: the line
+read as SHOO TER). The layout stands two neighbours with their skeletons' facing edges a tube and
+the daylight apart, which leaves 0.040 between their ink where the two face each other at one
+height. A round O and a T's arm never do: the O is widest at its middle and the T at its top, so
+their ink stood 0.159 apart at its nearest, four times every other pair's. The kern of -0.137
+puts the end of the T's arm over the O's shoulder 0.040 from it, as its other end sits by the E.
+A line is centred as it is set, so the whole of SHOOTER moved and the still's frame, which is cut
+to the widest line, is a little narrower. **A kern is checked on the swollen letters, not at
+rest**: a swelling letter grows towards its neighbour. `check_kerning.py` reads the two skins off
+the meshes Blender renders, frame by frame, and ends with an error when a face of one crosses a
+face of the other:
+
+```
+render-logo.cmd --aspect 16:9 --backdrop 1 --blend out\anim.blend
+blender --background out\anim.blend --python check_kerning.py -- 62 160
+```
+
+As it stands the O's and the T's skins are 0.042 apart at rest (the T's and the E's 0.043), and on
+no frame of the two waves nearer: 0.044 to 0.097 while either is swollen, since a letter that
+swells is made room for. At a kern of -0.20 the check finds 250 faces crossing at rest, and at
+-0.185 the two letters' ink touches.
+
 **The light is in two halves that do not see each other's work.** The bands are seen by reflections
 only, the lamp by everything but reflections. A band bright and wide enough to draw the PNG's streak
 bleaches the letters if it also lights them, so change the streaks on the bands and the colours'
@@ -177,9 +200,9 @@ What is keyed, and where to change it:
   retime it in Blender, scale its keys in the dope sheet; to reshape it, change the figures.
 - **After changing a figure of the move, run `--fit 1`**: it prints, every third frame from the
   reveal's end on, the space left round the logo, swollen letters and all, and how wide the logo is
-  in the frame, and it warns when a line leaves the frame. As it stands the tightest is 5.0 % of
-  the frame, on the right at frame 62, and with `--first-wave 0` the width falls from 88.9 % at
-  frame 62 to 66.8 % by frame 101 and does not rise again until the second wave widens the lines.
+  in the frame, and it warns when a line leaves the frame. As it stands the tightest is 5.7 % of
+  the frame, on the top at frame 68, and with `--first-wave 0` the width falls from 87.2 % at
+  frame 62 to 65.5 % by frame 104 and does not rise again until the second wave widens the lines.
 - **The waves** (`WAVES`, a record each: its first frame, the frames between two letters, how far
   the strokes swell, how far the whole letter grows, how far it comes forward and nods, the shape of
   one swelling, and the badge's pop) are keyed on every frame: on the `Inflation` of the letter's
