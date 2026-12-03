@@ -99,13 +99,6 @@ namespace BS3D
                 return null;
             }
 
-            //"checkargs": that was the whole run
-            if (options.CheckArguments)
-            {
-                Console.WriteLine($"[args] checkargs: every one of the {args.Length} argument(s) is exact; nothing was started");
-                return null;
-            }
-
             //A capture whose arguments cannot be taken ends here, before a window opens and with the reason in the log (#946): one
             //that filmed the wrong lens for its whole length, or into a folder of an earlier take, would be found out an hour late
             if (options.CaptureDirectory != null)
@@ -122,6 +115,13 @@ namespace BS3D
                     Environment.ExitCode = 2;
                     return null;
                 }
+            }
+
+            //"checkargs": that was the whole run. After the capture's own check, or a line it refuses would be called exact
+            if (options.CheckArguments)
+            {
+                Console.WriteLine($"[args] checkargs: every one of the {args.Length} argument(s) is exact; nothing was started");
+                return null;
             }
 
             return options;
