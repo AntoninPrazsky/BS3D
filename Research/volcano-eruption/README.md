@@ -1,5 +1,7 @@
 # The volcano's eruption, before and after #1260
 
+**The post is written** (#1261): `Web/src/blog/lava-that-remembers-how-hard-it-was-thrown.md`. Its two clips were filmed anew, larger and without the film grain, from the builds just before and just after merge 0706b175: the command below with `nograin`, `capturefps=60`, `captureseconds=7.5` and `capturesize=1920x1080`, cut to 720x844 from (604, 70) and scaled to 544x638.
+
 Material for a blog post (the owner, 2026-11-26: "we could write a post about it, with exactly the animation on the verdict page").
 
 - `eruption.gif`: one burst side by side, before (left) and after (right), in real time: 70 frames at 10 a second, the crater cropped out of 960x540 frames.
