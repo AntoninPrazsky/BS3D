@@ -99,7 +99,7 @@ namespace Prazsky.Core.Render
     /// to 0 after the last.
     /// </para>
     /// <para>
-    /// <b>The layout is a pure function</b> (<see cref="Lay"/>), apart from the draw, so what the beam promises can be
+    /// <b>The layout is a pure function</b> (<see cref="Lay(ReadOnlySpan{Vector3}, float, FarEnd, Vector3, Vector3, Span{Piece})"/>), apart from the draw, so what the beam promises can be
     /// asked of it without a graphics device: <c>AimBeamTests</c> holds the near end to the plain line, the width to one
     /// smooth curve however the flight is cut into legs, nothing past the touch, the far dashes never bolder than the line
     /// and faded to next to nothing by the last one at every point of the crawl, and, through the Game's overview, the far
