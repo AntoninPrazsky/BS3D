@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-03 — #1225 trsy trávy v Outbacku leží na zemi — desktop RDT-PC, Claude Code (bs3d-08)
+
+Hotovo: trsy spinifexu a padlé klády stojí na zemi pod svým středem a kopírují její sklon (`OutbackPlanting.LaidOnTheGround`). Předtím začínala pod zemí každá jehla, 18 % jich mělo v zemi třetinu délky a 42 ze 110 klád mělo celý konec zasypaný. Teď nic z toho. Klády dostaly povrch kamenů (dírky, praskliny, rudý prach), protože odkryté a hladké působily jako trubka.
+
+⚠ Osazení „na nejnižší bod pod půdorysem a ještě kousek níž“ je pro věci, které ze země vyrůstají. Na to, co na zemi leží, nestačí rezerva pár setin.
+
+Cena beze změny (7,83 ms mezi trsy před i po). Keře, stromy a kamínky mají osazení původní.
+
 ## 2026-12-03 — #1298 CI si nechává přeložené shadery — desktop RDT-PC, Claude Code (bs3d-08)
 
 Hotovo: běh, který nesáhl na shader, trvá 8 minut místo 12 až 18. Android 260 s místo 730 až 980, `build` 484 s. Klíč je hash všeho, co do shaderů vstupuje, bez záložních klíčů: buď jsou přesně tyhle, nebo se přeloží všechno. Release překládá vždy od nuly.
