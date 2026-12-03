@@ -13,8 +13,8 @@ namespace BS3D.Tests
     /// lid is tinted by, where every reference of a real dusk over a spruce forest draws a cool, nearly neutral grey lid over a
     /// paler strip at the horizon. What can be held without a frame: the dome as it is drawn, through the resolve's exposure and per-channel ACES,
     /// is blue-grey and quiet from the skyline up through the band the lid closes over, brightest at the skyline; the lid's
-    /// tint, the dome's zenith, is blue-grey too; and the light rig keeps the horizon colour the wood was graded under. How it
-    /// looks is the owner's eye.
+    /// tint, the dome's zenith, is blue-grey too. The light the dome gives is <see cref="ForestColourTests"/>'; how it looks is the
+    /// owner's eye.
     /// </summary>
     public class ForestSkyTests
     {
@@ -71,20 +71,6 @@ namespace BS3D.Tests
             Assert.True(saturation < 0.6f, $"the forest's zenith is shown at saturation {saturation:0.00}");
         }
 
-        [Fact]
-        public void TheLightRigKeepsTheHorizonAndTheZenithsBrightness()
-        {
-            //The rig's horizon (the sun's tint and the ground's bounce, the average of the capture's bottom fifth) is the one the
-            //wood's twilight grade (#1121) was made under: the re-ramp leaves those vertices as they were
-            Vector3 horizon = SkyDome.RigColoursOf(Dome).Horizon;
-            Assert.Equal(new Vector3(66f, 145f, 152f), Round(horizon * 255f));
-
-            //And the zenith, the hemisphere's light from above, keeps its brightness while it loses the violet: the wood, the
-            //island and the balls are not lit brighter or darker than before, only less purple
-            float luminance = ColorSpace.Luminance(ColorSpace.SrgbToLinear(SkyDome.RigColoursOf(Dome).Zenith));
-            Assert.InRange(luminance, 0.040f, 0.045f);
-        }
-
         //The resolve's own exit from linear light (Tonemap.fx): the exposure, Narkowicz's ACES fit per channel, the sRGB curve
         private static Vector3 Displayed(Vector3 linear)
         {
@@ -106,7 +92,5 @@ namespace BS3D.Tests
             float hue = max == c.X ? (c.Y - c.Z) / span : max == c.Y ? 2f + (c.Z - c.X) / span : 4f + (c.X - c.Y) / span;
             return ((hue * 60f + 360f) % 360f, span / max);
         }
-
-        private static Vector3 Round(Vector3 v) => new(MathF.Round(v.X), MathF.Round(v.Y), MathF.Round(v.Z));
     }
 }

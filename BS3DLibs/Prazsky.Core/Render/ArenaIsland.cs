@@ -458,6 +458,13 @@ namespace Prazsky.Core.Render
         private const float DRIFT_REACH = 6.5f;
         private const float DRIFT_HALF_ARC = 1.9f;
 
+        /// <summary>The scene's island as it is authored: the cap's and the drum's colour (sRGB). For the tests.</summary>
+        internal static Vector3[] StoneOf(SceneKind scene)
+        {
+            IslandLook look = LookFor(scene, potato: false);
+            return new[] { look.Cap, look.Drum };
+        }
+
         private static IslandLook LookFor(SceneKind scene, bool potato) => scene switch
         {
             //Polished pale concrete and brushed steel, laid in bigger plates: a plaza on a rooftop
@@ -470,8 +477,9 @@ namespace Prazsky.Core.Render
             SceneKind.Desert => new(new Vector3(0.74f, 0.62f, 0.46f), new Vector3(0.64f, 0.52f, 0.38f), 0.12f, 0.07f, 2.2f),
             //Blue-grey granite
             SceneKind.Mountain => new(new Vector3(0.50f, 0.52f, 0.55f), new Vector3(0.40f, 0.42f, 0.45f), 0.16f, 0.09f, 2f),
-            //Stone gone green with moss
-            SceneKind.Forest => new(new Vector3(0.45f, 0.49f, 0.40f), new Vector3(0.37f, 0.40f, 0.33f), 0.10f, 0.06f, 2f),
+            //Plain grey stone, as every reference of a stone floor in a wood draws it (#1285); the moss is the drum's height band
+            //(the dressing's, below). Green over the whole of it read as olive paint under the lamps
+            SceneKind.Forest => new(new Vector3(0.47f, 0.475f, 0.46f), new Vector3(0.385f, 0.39f, 0.375f), 0.10f, 0.06f, 2f),
             //Machined plates of pale metal on a dark hull - the station's deck a shade paler since #954, as the references
             //lay it, so its plates read against the hull and the void
             SceneKind.Space => new(new Vector3(0.54f, 0.56f, 0.60f), new Vector3(0.26f, 0.28f, 0.32f), 0.22f, 0.20f, 4f),

@@ -240,7 +240,7 @@ namespace Prazsky.Core.Render
             //The plant material in the weather the rest of the wood stands in (#1121): under the overcast lid the floor, the far
             //stand and the hosts' trees take about half the sun (CloudSunlight), and drawn in full sun the broadleaves in leaf
             //came out the lightest thing in the wood. Hazed to the murk the floor under them recedes into first (ForestHaze),
-            //and not to the light rig's horizon, whose teal is a colour no part of this sky is drawn in.
+            //and not to the light rig's horizon, a colour no part of this sky is drawn in.
             if (_berm != null && (_layers & ForestLayer.Stones) != 0)
                 _plants.DrawInWeather(frame, _bermStones, _forestConfig.HorizonHazeDistance, _sceneDetail > 0.5f, Services.FineMeshes, murk);
 

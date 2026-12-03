@@ -47,7 +47,7 @@ namespace Prazsky.Core
         //a flat saturated teal that covered half the sky above the black hills. Dome 15 is the late twilight
         //(sun 11 degrees, so the canopy still throws its shadows), drawn for this wood from references of real dusk
         //over spruce forest (#1165): a pale, nearly neutral strip at the skyline under a blue-grey sky and a deep
-        //slate zenith (its teal skirt lies below the horizon, where only the light rig sees it), the hills going slate
+        //slate zenith (the warm grey below the horizon is seen by the light rig alone, #1285), the hills going slate
         //blue under it and the broadleaf crowns olive (#1121). ⚠ Not violet: the painted dome it replaced drew a violet
         //skyline (shown at hue 275), and the owner: "in reality the sky would not be so very purple".
         private const byte FOREST_DOME = 15;
