@@ -146,23 +146,9 @@ float DustStrength;
 float HazeDistance;
 float HorizonHazeDistance;
 
-//The formations' cast shadows (#967), baked once per sun into a square of the world round the arena by the
-//OutbackSunBake technique below (OutbackBackdrop.BakeSunShadows). xy: the square's lowest corner in world XZ,
-//z: one over its side, w: how dark a full shadow is (0 = none baked: the map editor's first frame, a sun under
-//the horizon). Separate from the sun's shadow MAP, which is fitted round the camera and holds what stands on the
-//island; this holds the land itself, out to the far ring.
-texture TerrainShadowMap;
-sampler TerrainShadowSampler = sampler_state
-{
-    Texture = <TerrainShadowMap>;
-    MinFilter = Linear;
-    MagFilter = Linear;
-    MipFilter = NONE;
-    AddressU = Clamp;
-    AddressV = Clamp;
-};
-
-float4 TerrainShadowArea;
+//The formations' cast shadows (#967), baked by the OutbackSunBake technique below and read here and by what is planted on
+//the plain
+#include "TerrainShadow.fxh"
 
 //The bake's own inputs: the square (xy its lowest corner, z its side, w one over the target's side in texels)
 //and the direction towards the sun. Read by OutbackSunBake only.
@@ -511,27 +497,6 @@ OutbackLand PlainLand(float2 p)
     return land;
 }
 
-//--- The formations' cast shadows ------------------------------------------------------------------------
-
-float TerrainSunShadow(float3 worldPosition)
-{
-    float shadow = 1.0;
-
-    [branch]
-    if (TerrainShadowArea.w > 0.0)
-    {
-        float2 uv = (worldPosition.xz - TerrainShadowArea.xy) * TerrainShadowArea.z;
-        float lit = tex2Dlod(TerrainShadowSampler, float4(uv, 0.0, 0.0)).r;
-
-        //Past the baked square the land is lit, rather than clamped to its edge texel's shadow
-        float inside = all(saturate(uv) == uv) ? 1.0 : 0.0;
-
-        shadow = 1.0 - TerrainShadowArea.w * inside * (1.0 - lit);
-    }
-
-    return shadow;
-}
-
 //--- The surface ---------------------------------------------------------------------------------------
 
 struct OutbackVertexOutput
@@ -718,7 +683,7 @@ float3 ShadeOutback(float3 worldPosition, bool rocky, float3 meshNormal, bool on
 
     //The sun's cast shadows: the map (the island, the gun and the bank on the spinifex near the lens) and the
     //formations' own, baked over the whole land. Where both hold one shadow they agree, so the darker one wins.
-    float landShadow = TerrainSunShadow(worldPosition);
+    float landShadow = TerrainSunShadow(worldPosition.xz);
 
     [branch]
     if (ShadowStrength > 0.0)

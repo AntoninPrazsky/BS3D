@@ -20,6 +20,16 @@ Pravidla:
 
 ---
 
+## 2026-12-03 — #1226 rostliny v Outbacku ve stínu skal — desktop RDT-PC, Claude Code (bs3d-08)
+
+Hotovo: keře, trsy, stromy, klády i kamínky čtou zapečený stín skal, který předtím četla jen země. Společný kód je v `TerrainShadow.fxh`; `PlantPass.SetTerrainShadow` ho nastaví jen kolem svého kreslení, protože efekt rostlin sdílejí všechny scény.
+
+Zapečený je stín na zemi. Bod nad zemí se proto ptá na místo, kam dopadá jeho vlastní paprsek, a strom na hraně stínu je zastíněný jen do výšky, kudy stín prochází.
+
+Cena: 0,04 ms mezi trsy v Outbacku, 0,01 až 0,03 ms v Savaně a na Louce.
+
+Nehotovo záměrně: ostrov, dělo a shluk tento stín nečtou (pod kupolí 21 k nim žádný nedosáhne).
+
 ## 2026-12-03 — #1225 trsy trávy v Outbacku leží na zemi — desktop RDT-PC, Claude Code (bs3d-08)
 
 Hotovo: trsy spinifexu a padlé klády stojí na zemi pod svým středem a kopírují její sklon (`OutbackPlanting.LaidOnTheGround`). Předtím začínala pod zemí každá jehla, 18 % jich mělo v zemi třetinu délky a 42 ze 110 klád mělo celý konec zasypaný. Teď nic z toho. Klády dostaly povrch kamenů (dírky, praskliny, rudý prach), protože odkryté a hladké působily jako trubka.
