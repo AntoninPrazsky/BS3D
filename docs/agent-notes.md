@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-03 — #1278 Key je na svém místě — desktop RDT-PC, Claude Code
+
+Hotovo: majitel si prototyp zahrál („level je příjemný“, 24 a 25 střel ze 40) a `KeyLocks` nahradil Key (level 46): 40 střel, sklo po 8 (dřív 32/7). Sonda 28 střel (26–31), zavěšení 0 z 5. Šest z deseti levelů Aurory je překresleno.
+
+Poučení: majitel si všiml, že po sestřelu se zbytek mapy „ani nepohne“. Změřeno: zámek visící jen na skle po sobě nenechá nic, kam by `ShotPush` dosáhl (38 % sestřelů v tomto levelu, zbytek se pohne o 0,12 kuličky proti 0,27). A sklo obarvené střelou se počítá jako shoda (10 bodů), ne jako pád (20): zásah přes sklo dnes platí méně.
+
+Otevřené: obojí čeká na jeho slovo (viz issue). Další prototyp: Rocket. Launcher `C:\Users\panrd\AI\output\level-length\key.cmd`.
+
 ## 2026-12-03 — #1293 logo v Blenderu: kerning O–T a odlesky pod nízkou kamerou — desktop RDT-PC, Claude Code
 
 - Hotovo, sloučeno: záporný kerning dvojice O–T (`KERNING`, −0,137), řádek se centruje sám; `check_kerning.py` měří vzdálenost dvou písmen na sítích přes obě vlny a průnik ohlásí chybou. Světelné pásy visí na `Band rig`, který se otáčí zrcadlově proti kameře.
