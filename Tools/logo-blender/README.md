@@ -25,7 +25,8 @@ render-logo.cmd --render out\logo-4096.png --width 4096
 render-logo.cmd --render out\poster.png --width 3840 --aspect 16:9 --backdrop 1 --glow 0.6
 render-logo.cmd --movie out\logo.mp4 --width 1920
 render-logo.cmd --movie out\look.mp4 --width 640 --samples 32 --step 6
-render-logo.cmd --blend out\logo-animation.blend --frames out\frames --width 1920 --first 140 --last 367
+render-logo.cmd --blend out\logo-animation.blend --frames out\frames --width 1920 --first 50 --last 194
+render-logo.cmd --movie out\one-wave.mp4 --width 640 --samples 32 --first-wave 0
 render-logo.cmd --fit 1
 ```
 
@@ -43,11 +44,12 @@ render-logo.cmd --fit 1
 | `--margin N` | 0.30, 0.75 | Empty space round the ink, in cap heights (the second figure is a frame with an aspect). |
 | `--samples N` | 192 | Cycles samples a pixel. 64 is enough for the animation. |
 | `--frame N` | 0 | The frame `--render` takes. 0 is the still. |
-| `--first N`, `--last N` | 1, 367 | The frames `--movie` and `--frames` take. |
+| `--first N`, `--last N` | 1, 194 | The frames `--movie` and `--frames` take. |
 | `--contour 0\|1` | 1 | The violet contour round the words. |
 | `--glow S` | 0, 0.6 | The glow's strength, 0 to 1 (the second figure is what the animation ends on). |
 | `--backdrop 0\|1` | 0, 1 | The stage's wall behind the logo; without it the picture is transparent (the second figure is the animation's). |
 | `--sparkles 0\|1` | 1 | The four stars. |
+| `--first-wave 0\|1` | 1 | The wave of swelling that passes while the camera pulls back (`FIRST_WAVE` in the script). 0 is the move with the last wave alone. |
 
 The glow is off in a still by default for the reason `Images/logo/README.md` gives for cutting it out
 of the PNG: it is light over dark plum, and over a bright picture it is a purple smudge. Turn it on
@@ -63,12 +65,13 @@ along +Y, so depth is Y.
 | A letter's shape | Collections `BUBBLE`, `SHOOTER`, `Badge`: each letter is a Bezier **curve**, its skeleton. Edit its points; the balloon follows. |
 | The strokes' weight, how soft the joints are, the dark keyline | The letter's **Balloon Tube** modifier: Radius, Flatness, Joint Smoothing, Keyline Width. Select several letters and hold Alt while dragging a value to change them together. (Inflation is the animation's: 1 at rest.) |
 | The colours | Material **BS3D Balloon**: one colour ramp a line (`BUBBLE colours`, `SHOOTER colours`, `3D colours`). A letter's place on its ramp is its custom property `bs3d_u`, its line `bs3d_row`. |
-| The gloss | The same material's Principled BSDF (Coat, Roughness). |
+| The finish | Materials **BS3D Balloon** and **BS3D Disc** share it: the Principled BSDF's coat and subsurface, and the two `... (the grain's two ends)` nodes, which spread the body's and the coat's roughness over the `Finish grain` noise. |
 | The streaks on the tubes | Collection `Studio`: `Key arc`, `Sheen arc` and `Fill arc` are glowing bands the tubes mirror. Their brightness is the `Radiance` node of each one's material. |
+| What the tubes mirror besides the bands | The world's nodes: a room only mirror-like rays see, with a glow below, a paler one above and a dim lilac between. `Mirror strength` is how much of it there is. |
 | How bright the colours are | `Soft`, the one lamp of the still, and the world's strength. |
 | The contour | Scene properties, Custom Properties: `contour_offset`, `contour_width`, `contour_closing` (cap heights). Its colour and strength are nodes in the compositor. |
 | The glow | The compositor: `Glow strength`, `Glow colour`, `Glow: how far it spreads`. |
-| The backdrop | Collection `Stage`: the `Wall` and its material's `Wall colours` ramp. The switch before the compositor's output lays the logo on it. |
+| The backdrop | Collection `Stage`: the `Wall` and its material's `Wall colours` ramp, and the `Bubbles` in front of it (material **BS3D Bubble**; `Bubbles strength` is 0 in the still). The switch before the compositor's output lays the logo on it. |
 | The stars | Collection `Sparkles`. |
 | The whole logo's pose | The empty `Logo`: every letter and the disc are its children. |
 
@@ -76,11 +79,22 @@ along +Y, so depth is Y.
 edges, and the lettering is to read as blown up like a balloon). The modifier puts a ball of the
 stroke's radius every half voxel along the curve, makes the balls one solid on a grid (`JOINT_VOXEL`,
 0.008 of a cap height), takes the solid's skin and moves each point of it to the middle of its
-neighbours `Joint Smoothing` times over (35). That is what a stretched membrane does: a crease
-becomes a shallow valley, about 0.03 to either side as it stands, and the streaks of light run through
+neighbours `Joint Smoothing` times over (70). That is what a stretched membrane does: a crease
+becomes a shallow valley, about 0.04 to either side as it stands, and the streaks of light run through
 a joint instead of breaking at it. The balls are made larger by what the smoothing pulls a stroke in,
-so a stroke keeps its weight (measured: a stem's width within 0.002 of twice the radius). 0 leaves
-the creases as they were; from roughly four times the steps on, the counters of a B start to fill.
+so a stroke keeps its weight. The skin is then made four faces for one (`JOINT_SUBDIVISION`): on the
+grid's own faces the streaks show the grid, as a weave of fine lines, from about 4000 px of width on.
+0 steps leave the creases as they were; a B's counters are plainly smaller at 100 and small ovals at
+140.
+
+**How wide that valley is decides how a thin streak crosses a corner** (the owner, 2026-12-03: one
+corner of two carried a tooth, in the B's counters, under the E's bars, in the T's right bend). The
+two corners of such a pair are the same shape to the last digit. What differs is what they mirror:
+the fill band's streak is a thin line along the underside of a bar and down a stem's right flank, at
+different distances from the edge, and where the two meet it has to run along the valley from one to
+the other. In a valley 0.03 wide (35 steps) it does that in a few pixels and turns back on itself.
+At 70 steps it goes round the corner in a bow. So judge a change of the joints or of a band in the
+corners' mirrorings, not in the outline.
 
 **A stroke that meets another runs to its axis, and a corner is two strokes that share an end**
 (the owner, the same day: a letter is to look like a balloon cut in its shape, with its top and its
@@ -92,7 +106,18 @@ The B, L, E, R and D did while their bars started 0.15 beside the stem's end.
 **The light is in two halves that do not see each other's work.** The bands are seen by reflections
 only, the lamp by everything but reflections. A band bright and wide enough to draw the PNG's streak
 bleaches the letters if it also lights them, so change the streaks on the bands and the colours'
-brightness on the lamp.
+brightness on the lamp. The room the tubes mirror (above) belongs to the first half: without it the
+underside of a tube mirrors nothing, and the animation's low camera looks at the undersides (the
+owner, 2026-12-03: there the red S and the orange H carried dark stripes). It is a gentle lift:
+on two frames of the reveal it raises the letters by 3 of 255 and the darkest tenth of them from 41
+to 44.
+
+**One finish for the letters and the disc** (the owner, the same day: the badge read as soft and half
+matt beside letters with hard mirrorings; all of it is to be a candy balloon): a body of roughness
+0.25 under a full clear coat of 0.045, each spread a little over a fine grain so a close look at the
+badge is not at a sterile surface, and a fifth of the letters' colour is light scattered inside them
+(`BALLOON_SUBSURFACE`, reaching `SUBSURFACE_REACH` of a cap height), which softens the shade in a
+joint's valley.
 
 **The contour is geometry, not a blur of the picture.** A render layer of its own, `Contour mask`,
 holds a flat plate off every letter's curve (so a plate follows its letter when the curve is edited),
@@ -104,63 +129,86 @@ the render switch of `Disc contour plate`).
 
 **The backdrop is a wall, in a render layer of its own** (`Stage`), laid under the glow and the
 contour. Its colours are its own light's and are measured off `Images/logo/logo-9110-x4.png`: the
-poster's plum, brightest behind the logo's middle. The still's lamp is linked to the logo alone, so
-nothing but the animation's spots changes the wall. The logo is in that layer only as what casts
-shadows on the wall.
+poster's plum, brightest behind the logo's middle, and the picture's corners are darkened a quarter
+(`VIGNETTE`). The still's lamp is linked to the logo alone, so nothing but the animation's spots
+changes the wall. **The logo is not in that layer, not even as a shadow**: the letters' shadows on a
+wall close behind them made the logo read as lying on a board (the owner, 2026-12-03). The wall
+stands 4.5 cap heights back, and between it and the logo float the animation's bubbles, which are
+their own light and nothing a lamp does. The compositor blurs the layer (`STAGE_BLUR`, a share of the
+frame's width), which is the lens's depth of field at no cost.
 
 ## The animation
 
-30 frames a second, 12.2 seconds, markers on the timeline. Frame 0 is the still, in front of a camera
+30 frames a second, 6.5 seconds, markers on the timeline. Frame 0 is the still, in front of a camera
 with no perspective (`Camera`); from frame 1 a second camera (`Camera move`) makes one move:
 
 | Frames | | |
 |---|---|---|
 | 0 | **Still** | The logo at rest; what `--render` takes. |
-| 1 to 60 | **Medal** | Close on the "3D" badge from low in front of it, looking up. It comes out of the dark as a blue rim, then the warm spot is struck. |
-| 60 to 140 | **Reveal** | From the same spot the camera looks higher and its lens opens from 50 to 17.5 mm: the whole logo towers over it. The magenta spot comes on and the three sweep up the letters. |
-| 128 to 219 | **The first wave** | Every letter in reading order, four frames after the one before it: its strokes swell by a quarter, sink back a little past their own weight and come to rest. |
-| 140 to 260 | **Settle** | The camera pulls back and up to the still's own view while its lens lengthens to 100 mm: the logo stays in the middle of the frame and the perspective drains out of it. The spots and the bands go to and fro across the logo, the still's light comes up, and over the last 26 frames the contour and the glow come in and the stars start to come on. |
-| 264 to 331 | **The second wave** | The camera stands. The letters swell once more, three frames apart, quicker and further, and each grows by a seventh as it does; the contour, the glow and the stars go with them. The spots sweep off and go out, and the last letter comes to rest in the still's light. |
-| 331 to 367 | **Hold** | The still, with its stars twinkling. |
+| 1 to 27 | **Medal** | Close on the "3D" badge from low in front of it, looking up. It comes out of the dark as a blue rim, a glint slides across the 3, the D and the disc, and the warm spot comes up. |
+| 27 to 62 | **Reveal** | From the same spot the camera looks higher and its lens opens: the whole logo towers over it. The magenta spot and the rims come on. |
+| 50 to 113 | **Settle** | Before the reveal is over the camera starts to pull back and up to the still's own view while its lens lengthens to 100 mm. The logo stays in the middle of the frame, the perspective drains out of it, and it gets smaller in the frame all the way: it lands on its last size once. The spots and the bands go to and fro across it and the still's light comes up. |
+| 62 to 109 | **The first wave** | Every letter in reading order, two frames after the one before it: its strokes swell by a third, it comes towards the lens and nods at it, sinks back a little past its own weight and comes to rest. `--first-wave 0` leaves it out. |
+| 99 to 129 | **The charge** | Over the settle's last 14 frames the contour and the glow come in and the stars pop on, each growing past its size while it turns into place. The glow overshoots to more than twice its strength on the frame after the camera stands and the logo's own light blooms over the picture; both are back by frame 129. |
+| 111 to 158 | **The second wave** | With no pause after the landing the letters swell once more, quicker and springier, and each grows by a sixth as it does; the contour, the glow and the stars go with them. It ends on the badge: the 3 and the D pop together, further than any letter, and the disc pulses with them. The spots sweep off and go out, and the last letter comes to rest in the still's light. |
+| 158 to 194 | **Hold** | The still, with its stars breathing and the bubbles floating behind it. |
 
 What is keyed, and where to change it:
 
-- **The camera** follows the empty `Camera aim`; its place, the empty's and the lens are keyed. The
-  low position is `LOW_CAMERA` in the script: straight in front of the logo's middle on purpose. Off
-  to a side, the rows slant across the frame and the logo reads as lying on a floor, not as towering.
-  Lower than it is, the top line is squashed flat before the medal reads as any larger.
+- **The camera** follows the empty `Camera aim`; its place, the empty's and the lens have a key on
+  every frame from 1 to the settle's end. The low position is `LOW_CAMERA` in the script: straight in
+  front of the logo's middle on purpose. Off to a side, the rows slant across the frame and the logo
+  reads as lying on a floor, not as towering. Lower than it is, the top line is squashed flat before
+  the medal reads as any larger.
+- **The three parts are one move, and the camera stands on no frame between them** (the owner,
+  2026-12-03: twelve seconds were long for a logo; the medal under a second, the move under three).
+  The medal's drift up the badge runs on at its own pace, the reveal is that view going out of the
+  settle's pose, and the settle starts 12 frames before the reveal is over.
 - **The settle is one share of the way, not three eases** (the owner, 2026-12-02: the centring was
   too sharp and the move robotic; it is to be as fluid as can be). The camera's distance, its aim and
   its lens all follow from one figure that runs from 0 at the low view to 1 at the still's
-  (`settle_pose` in the script), and there is a key on every frame. Keyed apart, each with its own
-  ease, they arrive apart and every arrival is a jolt: an aim that reached the logo's middle 50
-  frames before the camera did pushed the logo's top 3 % of the frame towards the edge and drew it
-  back within thirty frames. The share is even in what the eye follows: the perspective (one over
-  the camera's distance; even in distance, four fifths of it drain away in the first third of the
-  move and the rest looks like standing still), the logo's width in the frame, which the lens is cut
-  to, and the logo's place, which the aim holds in the middle. How slowly it lands is
-  `SETTLE_LANDING`. To retime it in Blender, scale its keys in the dope sheet; to reshape it, change
-  the figures.
-- **After changing a figure of the move, run `--fit 1`**: it prints the space left round the logo
-  every fifth frame from the reveal's end on, swollen letters and all, and warns when a line leaves
-  the frame. As it stands the tightest is 2.7 % of the frame, on the right at frame 140.
-- **The waves** (`WAVES`: for each its first frame, the frames between two letters, how far the
-  strokes swell, how far the whole letter grows, and the shape of one swelling) are keyed on every
-  frame, on three things: the `Inflation` of the letter's Balloon Tube modifier, 1 at rest; the
-  letter's scale; and where it stands along its line. The owner, 2026-12-02: under a moving camera a
-  swelling is easy to miss, so it comes once more when the camera stands, quicker and further, and
-  what is drawn round the letters goes with it.
-- **A letter that swells is made room for**: its neighbours move apart by what it gained, so the gap
-  between two letters stays what it is at rest, and the line is wider while the wave passes (3 % of
-  the frame on either side at the second wave's widest). The gap is a quarter of a stroke's radius;
-  two swollen letters with nowhere to go stand inside one another and read as glued.
-- **The contour goes with the letters** because each letter's plate is its child, which grows and
-  moves with it, and the plate's `Ink Radius` is keyed beside the letter's `Inflation`. The glow is
-  made of the picture and the stars are their letters' children, so those follow by themselves.
+  (`settle_pose` in the script). Keyed apart, each with its own ease, they arrive apart and every
+  arrival is a jolt: an aim that reached the logo's middle 50 frames before the camera did pushed
+  the logo's top 3 % of the frame towards the edge and drew it back within thirty frames. The share
+  is even in what the eye follows: the perspective (one over the camera's distance; even in
+  distance, four fifths of it drain away in the first third of the move and the rest looks like
+  standing still), the logo's width in the frame, which the lens is cut to, and the logo's place,
+  which the aim holds in the middle. How much longer it lands than it starts is `SETTLE_LANDING`. To
+  retime it in Blender, scale its keys in the dope sheet; to reshape it, change the figures.
+- **After changing a figure of the move, run `--fit 1`**: it prints, every third frame from the
+  reveal's end on, the space left round the logo, swollen letters and all, and how wide the logo is
+  in the frame, and it warns when a line leaves the frame. As it stands the tightest is 5.0 % of
+  the frame, on the right at frame 62, and with `--first-wave 0` the width falls from 88.9 % at
+  frame 62 to 66.8 % by frame 101 and does not rise again until the second wave widens the lines.
+- **The waves** (`WAVES`, a record each: its first frame, the frames between two letters, how far
+  the strokes swell, how far the whole letter grows, how far it comes forward and nods, the shape of
+  one swelling, and the badge's pop) are keyed on every frame: on the `Inflation` of the letter's
+  Balloon Tube modifier, 1 at rest, and on the letter's scale, place and tilt. The owner, 2026-12-03:
+  under a moving camera a swelling alone is lost, so in the first wave a letter also comes 0.08
+  towards the lens and tips 3 degrees at it, which slides the streaks along it; and the second
+  starts as the camera lands, up fast, back past rest, a small rebound.
+- **A letter that swells is made room for, and its neighbours lean away from it.** They move apart
+  by what it gained, so the gap between two letters stays what it is at rest, and the line is wider
+  while the wave passes. The gap is a quarter of a stroke's radius; two swollen letters with nowhere
+  to go stand inside one another and read as glued. The lean is `WAVE_LEAN` degrees at the
+  swelling's fullest, in the letters' own plane: about Y, the axis the still's lens looks along (Z
+  is up here, and a turn about it would swing a letter's side at the lens).
+- **The contour goes with the letters** because each letter's plate is its child, which grows, moves
+  and leans with it, and the plate's `Ink Radius` is keyed beside the letter's `Inflation`. The glow
+  is made of the picture and the stars are their letters' children, so those follow by themselves.
 - **The spots** `Spot warm`, `Spot blue`, `Spot magenta` each follow an empty (`... aim`); the empties'
   places and the lamps' powers are keyed. Their places, colours, cones and full powers are `SPOTS`.
+- **The rims** `Rim top`, `Rim left`, `Rim right` (`RIMS`) are wide soft lamps behind the letters'
+  plane that light the logo alone and draw its outline from the reveal on. **The glint** (`GLINT`)
+  is a narrow upright lamp that crosses in front of the badge during the medal; it is seen in
+  mirrorings only.
 - **The bands** the tubes mirror turn round the still's lens axis, so the streaks slide along the
-  tubes, and their radiance is keyed.
+  tubes, and their radiance is keyed. **The key band's radiance follows the camera** (`KEY_LOW`):
+  a sixth of the still's under the low camera, full when the camera is square on. The band is
+  placed for the still's lens, where a tube mirrors it along one flank. A camera that looks up at
+  the letters sees it in the whole upper half of every tube and in most of the disc's face, which
+  bleached the red S and the orange H to pale pink with dark flecks and burnt the disc's upper edge
+  out in the opening (the owner, 2026-12-03, of both).
 - **The lamps move until the last letter is at rest** (the owner, 2026-12-02: lit and moving for the
   whole of it, until the end that copies the bitmap). From the reveal's end the spots cross the logo
   to and fro, each along its own height, and the bands sway about where they stand in the still,
@@ -168,7 +216,16 @@ What is keyed, and where to change it:
   (`MOVE_SOFT`, `MOVE_WORLD`, `MOVE_WALL`), are four fifths of the way up when the camera stands
   (`SETTLE_LIGHT`) and at the still's values when the second wave ends: with the soft lamp at full
   there is nothing left for a spot to show.
-- **The stars** are keyed by their light (the custom property `twinkle`), not their size.
+- **The charge** is two keys in the compositor: `Glow strength`, which overshoots (`GLOW_PULSE`),
+  and `Charge`, which adds a wide blur of the logo over the picture for a dozen frames (`FLASH`,
+  `FLASH_SPREAD`). The change from the moving lamps' mirrorings to the still's happens under it.
+  It is a blur and not Blender's Glare node because the node's reach is in pixels of the picture: a
+  640 px look and a 1920 px render would not be the same animation.
+- **The stars** are keyed by their size, their turn and their light (the custom property
+  `twinkle`): `SPARKLE_POP`, `SPARKLE_TURN`, and `SPARKLE_BREATH` for the hold, where each goes a
+  tenth smaller and dimmer and back, out of step with the next, so the last second is not a frozen
+  picture.
+- **The bubbles** float up for the whole animation, the near ones faster (`BUBBLES`, `BUBBLE_RISE`).
 
 Every key at frame 0 is the still's value and holds until frame 1, so the animation never changes what
 a still looks like.
@@ -177,26 +234,28 @@ a still looks like.
 the waves' own frames alone.** The renderer keeps the scene loaded between frames, but a letter whose
 modifier is keyed is built again on every frame, swelling or not. So the frames are rendered in
 stretches (`render_frames`), and outside the waves' the letters and their plates are rendered with
-those keys taken off them.
+those keys taken off them. The skin's grid is a fixed size (`JOINT_VOXEL`, in cap heights), not a
+count of voxels across the letter, so a swelling letter's faces stay where they are and the streaks
+do not swim.
 
 ## What it costs
 
 On the desktop's RX 6900 XT (Cycles through HIP), Blender 4.2.1. The default run, which builds the
-scene, saves it and renders the 2048 px still at 192 samples, takes 36 to 38 s, 22 s of it the render.
-A frame of the animation, by the files' write times (the middle one of each stretch):
+scene, saves it and renders the 2048 px still at 192 samples, takes 53 s, 26 to 28 s of it the render.
+A frame of the animation at 640 px and 32 samples, by the files' write times (the middle one of each
+stretch):
 
-| | 640 px, 32 samples | 1920x1080, 64 samples |
-|---|---|---|
-| The camera and the lamps moving, nothing else | 4.1 s | 13.3 s |
-| The first wave | 5.5 s | 14.5 s |
-| The contour's layer in, no wave | 5.6 to 6.3 s | 18.2 to 19.5 s |
-| The second wave | 7.0 s | 19.7 s |
-| **All 367 frames** | 34 min | 1 h 51 min |
+| | 640 px, 32 samples |
+|---|---|
+| The camera and the lamps moving, nothing else | 4.6 s |
+| The first wave | 4.7 s |
+| The contour's layer coming in, the first wave still passing | 6.8 s |
+| The second wave | 6.7 s |
+| The hold | 5.9 s |
+| **All 194 frames** | 18 min |
 
-So look at a change in the small one first. The contour's layer adds 5 to 6 s to a frame at
-1920x1080, and a wave costs the same second or so at either size: it is the letters built again, not
-the picture. In the large run a handful of frames took up to two minutes each; the frames' usual
-times add up to 1 h 36 min.
+So look at a change in the small one first. The contour's layer adds about 1.3 s to a frame at that
+size, and a wave a tenth of a second to a second: it is the letters built again, not the picture.
 
 ## Traps
 
@@ -222,6 +281,13 @@ times add up to 1 h 36 min.
 - **A spot's power is not the soft lamp's.** An area lamp lights about four times what a spot of the
   same watts does at the same distance; a spot bright enough to read on the wall bleaches the letters,
   which is why three spots do not share one part of the logo.
+- **A band placed for the still's lens is a floodlight from anywhere else.** Before blaming a lamp
+  for letters that go pale under the moving camera, render the frame once with each band and lamp
+  left out: the pale S and H looked like the work of the new rims and of the room, and were the key
+  band's alone.
+- **A lamp close to the logo lights by the square of its distance**: its near letters several times
+  as hard as the rest, and a narrow one that is also seen by the body under the coat lays a wide
+  pale band round its streak. The glint is weak, narrow and seen in mirrorings only for that.
 - **Blender 4.2 is what this is written against.** The script uses the scene's `node_tree` and an
   action's `fcurves`, both of which later versions replace. **A newer Blender is a port, not a
   switch**: Blender 5.3 rendered the scene 4.2 had saved about 15 % faster (14.6 to 15.8 s a frame

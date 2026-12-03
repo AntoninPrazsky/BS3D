@@ -22,6 +22,7 @@ import math
 import os
 import sys
 
+import bmesh
 import bpy
 import numpy
 from mathutils import Vector
@@ -70,11 +71,21 @@ TUBE_SIDES = 64
 # a sharp line that a balloon does not have. So a letter is not tubes but ONE SKIN (see Sweep.one_skin): balls
 # along its strokes made one solid on a grid of JOINT_VOXEL, skinned, and the skin drawn smooth JOINT_SMOOTHING
 # times over, which is what a stretched membrane does to a crease and turns each into a shallow valley. The
-# smoothing reaches about JOINT_VOXEL * sqrt(0.4 * JOINT_SMOOTHING) to either side (0.03 as it stands). Past
-# roughly twice that the counters of a B start to fill. The keyline's grid is coarser by KEYLINE_VOXELS (it is
-# flat and dark and only its outline shows) and it is smoothed as far, in fewer steps.
+# smoothing reaches about JOINT_VOXEL * sqrt(0.4 * JOINT_SMOOTHING) to either side (0.042 as it stands).
+# HOW WIDE THE VALLEY IS DECIDES HOW A THIN REFLECTION CROSSES A CORNER (the owner, 2026-12-03: one corner of two
+# had a tooth, in the B's counters, under the E's bars, in the T's right bend). The fill band's streak is a thin
+# line along the underside of a bar and down the right flank of a stem, not as far from the edge on the one as
+# on the other; where the two meet the line has to run along the valley from one to the other, and in a valley
+# 0.03 wide (35 steps) it does so in a few pixels and turns back on itself: a tooth. The other corner of each
+# pair is the same shape exactly and carries the key's broad streak, which just ends there. At 70 steps the line
+# goes round the corner in a bow. More fills the counters: a B's are plainly smaller at 100 steps and small
+# ovals at 140. The keyline's grid is coarser by KEYLINE_VOXELS (it is flat and dark and only its outline shows)
+# and it is smoothed as far, in fewer steps.
+# The letter's skin is then made four faces for one (JOINT_SUBDIVISION levels of Catmull-Clark): on the grid's
+# own faces the streaks show the grid, as a weave of fine lines, from about 4000 px of width on.
 JOINT_VOXEL = 0.008
-JOINT_SMOOTHING = 35
+JOINT_SMOOTHING = 70
+JOINT_SUBDIVISION = 1
 KEYLINE_VOXELS = 2.0
 
 # Every letter's own colour, in reading order (sRGB, 0-255): each line its own sweep of the wheel.
@@ -93,8 +104,18 @@ DISC_RIM_COLOUR = (60, 10, 120)
 # How much of a drawn line's colour is its own light rather than the lamps' (see build_ink_material).
 INK_OWN_LIGHT = 0.7
 
-# How much of the letters' colour is light scattered inside them rather than off their surface.
-BALLOON_SUBSURFACE = 0.0
+# THE FINISH, one for the letters and the disc: a rubbery body under a clear wet coat (the owner, 2026-12-03: the
+# badge and its disc read as soft and half matt beside letters with hard, foil-like mirrorings, and all of it is
+# to be a candy balloon). The body's roughness and the coat's, each as the two ends of a fine grain (FINISH_GRAIN
+# is how many of its spots lie along one cap height), so a close look at the badge is not at a sterile surface;
+# how much of the letters' colour is light scattered inside them rather than off their surface, which softens
+# the shade in a joint's valley, and how far it travels there (in cap heights, by the letter's own colour).
+FINISH_ROUGHNESS = (0.235, 0.265)
+FINISH_COAT = 1.0
+FINISH_COAT_ROUGHNESS = (0.040, 0.052)
+FINISH_GRAIN = 40.0
+BALLOON_SUBSURFACE = 0.2
+SUBSURFACE_REACH = 0.06
 
 # The violet contour, in cap heights: how far outside the ink (the keyline's outer edge) its middle runs, how wide
 # it is, and how wide a gap it steps over instead of running into (twice the closing: a pocket between an E's bar
@@ -131,24 +152,74 @@ SHEEN_POLAR, SHEEN_THICKNESS, SHEEN_SPAN, SHEEN_RADIANCE = 30.0, 36.0, 230.0, 2.
 FILL_POLAR, FILL_THICKNESS, FILL_SPAN, FILL_RADIANCE = 76.0, 10.0, 130.0, 4.0
 SOFT_POLAR, SOFT_SIZE, SOFT_POWER = 42.0, 8.0, 1250.0
 WORLD_STRENGTH = 0.30
+# WHAT THE TUBES MIRROR BESIDES THE BANDS: a room that only mirror-like rays see, lit from below and a little
+# from above (each a colour and a radiance), and a dim lilac between, so that nothing mirrors black: without
+# it the underside of every tube mirrors nothing, and the low camera looks at the undersides (the owner,
+# 2026-12-03: there the red S and the orange H carried dark stripes). IT IS A GENTLE LIFT, AND NOT WHAT CURED
+# THE FOIL: measured on two frames of the reveal it raises the letters by 3 of 255 and the darkest tenth of
+# them from 41 to 44. What bleached those letters was the key band (see KEY_LOW). How much of the room there
+# is while the camera moves and in the still, as shares: the still keeps some, so the move does not end on a
+# different material.
+MIRROR_FLOOR = ((1.00, 0.80, 1.00), 0.55)
+MIRROR_SKY = ((0.85, 0.88, 1.00), 0.35)
+MIRROR_BETWEEN = ((0.50, 0.36, 0.78), 0.12)
+MOVE_MIRROR, STILL_MIRROR = 1.0, 0.3
 
 # The stage: a wall behind the logo, which is the backdrop. Its own light is the poster's plum, brightest behind
 # the logo's middle and fallen to the corners' colour WALL_GLOW_RADIUS out (both colours are measured off
 # Images/logo/logo-9110-x4.png); what the lamps add to that is its paint's, WALL_PAINT. It is a render layer of
-# its own, laid under the contour and the glow, with the logo in it only as what casts shadows.
+# its own, laid under the contour and the glow. THE LOGO IS NOT IN IT: the letters' shadows on a wall close
+# behind them made the logo read as lying on a board (the owner, 2026-12-03), so the wall stands well back and
+# takes the lamps' pools and no shadow. The layer is blurred in the compositor (STAGE_BLUR, a share of the
+# frame's width), which is the lens's depth of field at no cost, and its corners are darkened by VIGNETTE.
 STAGE_LAYER = "Stage"
 STAGE_SAMPLES = 32
-WALL_BEHIND = 2.6
+WALL_BEHIND = 4.5
 WALL_CENTRE_COLOUR = (72, 22, 105)
 WALL_EDGE_COLOUR = (42, 14, 70)
 WALL_GLOW_RADIUS = 7.5
 WALL_PAINT = (0.16, 0.035, 0.26)
+STAGE_BLUR = 0.008
+VIGNETTE = 0.25
+# THE BUBBLES between the logo and the wall, which give the room its depth while the camera moves: each is where
+# it stands across and up from the logo's middle, how far behind the letters' plane, and its radius. They are
+# their own light (nothing a lamp does shows on them), brighter at the rim, and they float up by BUBBLE_RISE
+# cap heights over the whole animation, the near ones faster. Not in the still.
+BUBBLES = [
+    (-4.6, 2.1, 2.6, 0.55), (-3.3, -1.9, 1.5, 0.36), (-1.3, 2.7, 3.4, 0.30), (0.8, -2.6, 2.2, 0.44),
+    (2.7, 2.4, 3.0, 0.34), (4.7, 0.7, 2.4, 0.60), (3.8, -2.2, 1.4, 0.27), (-5.2, -0.5, 3.6, 0.30),
+    (1.9, 0.3, 3.2, 0.24), (-2.2, 0.4, 2.9, 0.26), (0.3, 1.3, 3.8, 0.20), (5.3, -2.7, 3.1, 0.42),
+    (-0.6, -0.9, 3.5, 0.33), (-3.9, 0.9, 1.9, 0.22),
+]
+BUBBLE_RISE = 0.8
+BUBBLE_LIGHT = 0.35
+
+# THE RIMS: three wide soft lamps behind the letters' plane, above and to either side, which light the logo
+# alone and draw its outline while the camera moves (the owner, 2026-12-03). Each is where it stands from the
+# logo's middle, its size across and up, its colour and its power at full. Dark in the still. THEY STAND FAR
+# OFF: a lamp's light falls with the square of the distance, so a side lamp 6 from the logo's middle, which is
+# 2.6 from the outer letters, lights those nearly six times as hard as the middle of the line. From 9 off it
+# is under three times.
+RIMS = {
+    "Rim top": ((0.0, 2.2, 4.6), (9.0, 2.0), (1.00, 0.95, 1.00), 320.0),
+    "Rim left": ((-9.0, 2.0, 0.5), (2.0, 6.0), (0.84, 0.90, 1.00), 420.0),
+    "Rim right": ((9.0, 2.0, 0.2), (2.0, 6.0), (1.00, 0.85, 0.95), 420.0),
+}
+# THE GLINT: a narrow upright lamp in front of the badge that crosses it while the animation opens, so the first
+# thing seen is a streak sliding along the edges of the 3, the D and the disc, and not a lamp struck all at once
+# (the owner, 2026-12-03: the opening came on in a jump and burnt the disc's upper edge out). Where it stands
+# from the badge when it is across from it, how far to either side it travels, its size, its colour, its power.
+# IT IS SEEN IN MIRRORINGS ONLY: this close, a lamp of a few hundred watts that also lit would give the badge
+# more light than the still's lamp does, and the disc is to come out of the dark, not go pale. AND IT IS
+# NARROW AND WEAK: the body under the coat mirrors it too, as a wide pale band round the streak, and at 0.26
+# wide and 420 W the pale part of the frame was 6.3 % at its most during the medal; as it stands, 2.8 %.
+GLINT = ((0.0, -2.6, 1.2), 3.2, (0.12, 2.6), (1.00, 0.96, 0.92), 130.0)
 
 # The animation's three spot lamps, which are dark in the still: where each stands from the logo's middle, its
-# colour, its cone in degrees and its power at full. One low and warm in front, which throws the letters'
-# shadows up the wall; a blue one high on the left and a magenta one level on the right. A spot lights about a
-# quarter of what the soft lamp does watt for watt, and one bright enough to read on the wall bleaches a letter,
-# which is why the three never share one part of the logo (see the sweeps in animate).
+# colour, its cone in degrees and its power at full. One low and warm in front; a blue one high on the left and
+# a magenta one level on the right. A spot lights about a quarter of what the soft lamp does watt for watt, and
+# one bright enough to read on the wall bleaches a letter, which is why the three never share one part of the
+# logo (see the sweeps in animate).
 SPOTS = {
     "Spot warm": ((-2.8, -4.2, -3.4), (1.00, 0.84, 0.66), 36.0, 1700.0),
     "Spot blue": ((-7.0, -1.5, 3.5), (0.36, 0.52, 1.00), 28.0, 3200.0),
@@ -162,8 +233,15 @@ SPOT_RADIUS = 0.15
 # of 255 before it, 0.49 on it and 0.01 after; with this, 0.13, 0.07 and 0.01.
 SPOT_OUT = 1e-6
 # What the move starts on, as shares of the still's: the soft lamp, the room's light and the wall's own. Dark
-# enough that the spots are what is seen, and that their pools and the letters' shadows show on the wall.
+# enough that the spots are what is seen, and that their pools show on the wall.
 MOVE_SOFT, MOVE_WORLD, MOVE_WALL = 0.0, 0.15, 0.30
+# THE KEY BAND UNDER THE LOW CAMERA, as a share of its radiance in the still. The band is placed for the still's
+# lens, where a tube mirrors it along one flank, as a streak. A camera that looks up at the letters sees it
+# mirrored in the whole upper half of every tube and in most of the disc's face: at its full radiance that
+# bleached the red S and the orange H to a pale pink with dark flecks, which read as foil, and burnt the disc's
+# upper edge out in the opening (the owner, 2026-12-03, of both). It comes up to full with the settle's share of
+# the way, as the camera comes square on.
+KEY_LOW = 0.15
 # How far up from those towards the still's the three are when the camera comes to stand. Not all the way: the
 # lamps move until the last letter is at rest (the owner, 2026-12-02: lit and moving for the whole of it, until
 # the end that copies the bitmap), and what the spots do can only be seen while the soft lamp is short of full.
@@ -186,14 +264,25 @@ SPARKLE_LIFT = 0.05
 #   THE SETTLE   it pulls back and up to the still's own view, its lens lengthening as it goes so the logo keeps
 #                its size while the perspective drains out of it
 # and then stands: the second of THE WAVES (below) runs through the letters, and the picture holds for HOLD
-# frames as the still. Each part is (first frame, last frame); a part starts where the one before it ends.
+# frames as the still. Each part is (first frame, last frame). SIX AND A HALF SECONDS IN ALL (the owner,
+# 2026-12-03: twelve were long for a logo; the medal under a second, the move under three, the rest under three).
+# THE SETTLE STARTS BEFORE THE REVEAL IS OVER, so the camera never stands between the two: the reveal is what is
+# left of the medal's view, going out of the settle's pose (see the camera in animate).
 FPS = 30
-SHOT_MEDAL = (1, 60)
-SHOT_REVEAL = (60, 140)
-SHOT_SETTLE = (140, 260)
+SHOT_MEDAL = (1, 27)
+SHOT_REVEAL = (27, 62)
+SHOT_SETTLE = (50, 113)
 HOLD = 36
-# The contour and the glow are drawn for the flat view: they fade in over the settle's last frames, this many.
-CONTOUR_FADE = 26
+# The contour and the glow are drawn for the flat view: they come in over the settle's last frames, this many.
+CONTOUR_FADE = 14
+# THE CHARGE. The glow does not fade in to where it stays: it overshoots, GLOW_PULSE times as strong on the frame
+# after the camera comes to stand, and for a few frames round that one the logo's own light blooms over the
+# picture (FLASH is how much of a wide blur of the logo is added at its height, FLASH_SPREAD the blur's
+# deviation as a share of the frame's width). The change from the moving lamps' mirrorings to the still's
+# happens under it (the owner, 2026-12-03: there the logo is to be charged with energy).
+GLOW_PULSE = 2.2
+FLASH = 0.45
+FLASH_SPREAD = 0.012
 # Where the low camera stands: across from the logo's middle, in front of the letters' plane, and below the disc's
 # lowest point. Straight in front on purpose: from off to a side the rows slant across the frame, and the logo
 # reads as lying on a floor instead of towering. Then the lens at the medal shot's two ends, at the reveal's end
@@ -208,29 +297,63 @@ SETTLE_LENS = 100.0
 # jolt: an aim that reached the logo's middle 50 frames before the camera did pushed the logo's top 3 % of the
 # frame towards the edge and drew it back within thirty frames, and what the lens saw move slowed to a third and
 # sped up again (the owner, 2026-12-02: the centring was too sharp, the move robotic; it is to be as fluid as
-# can be, languid even). The share's own ease is slow at both ends and slower into the end than out of the
-# start: SETTLE_LANDING is how much (1 is the same at both ends).
-SETTLE_LANDING = 1.3
+# can be). The share's own ease is slow at both ends and slower into the end than out of the start:
+# SETTLE_LANDING is how much (1 is the same at both ends; the owner, 2026-12-03: a plainer gathering of speed
+# and a longer landing, and the logo is to sit down on its last size at once, with no coming back to it).
+SETTLE_LANDING = 1.7
 # THE WAVES. Every letter is there from the first frame; twice they swell one after another in reading order,
 # past their own weight and back, like a breath passing down the lines (the owner, 2026-12-02: playful, this is
-# a fun game). The first passes while the camera pulls back. The second comes when the camera stands and the
-# contour, the glow and the stars are in, quicker and further, and those go with the letters (the owner, the
-# same day: under a moving camera a swelling is easy to miss, so it comes once more where nothing else moves).
-# A wave is: its first frame, the frames from one letter's turn to the next one's, how much of their radius the
-# strokes swell by, how much the whole letter grows, and one letter's swelling as (frames, share of the full
-# swell) from rest: up, down a little past rest, and back.
+# a fun game). The first passes while the camera pulls back, and under a moving camera a swelling alone is lost
+# (the owner, 2026-12-03), so there a letter also comes towards the lens and nods at it, which slides the
+# streaks along it; FIRST_WAVE switches that wave off, for a look at the move with the last wave alone. The
+# second starts as the camera comes to stand, with nothing between, quicker and springier: up fast, back past
+# rest, a small rebound. It ends on THE BADGE: when the words' last letter is at its fullest the 3 and the D pop
+# together, further than any letter, and the disc behind them pulses with them.
+# A wave is:
+#   first      its first frame
+#   stagger    the frames from one letter's turn to the next one's
+#   swell      how much of their radius the strokes swell by
+#   growth     how much the whole letter grows
+#   forward    how far it comes towards the lens, in cap heights
+#   nod        how far its top tips towards the lens, in degrees
+#   shape      one letter's swelling as (frames, share of the full swell) from rest
+#   badge      None when the 3 and the D just take their turns after the words' last letter; or (frames after
+#              that letter's turn, swell, growth, the disc's growth) for a pop of the two together
 # A LETTER THAT SWELLS IS MADE ROOM FOR: its neighbours along the line move apart by what it gained, so the gap
 # between two letters stays what it is at rest (see the waves in animate). That gap is a quarter of a stroke's
 # radius, and two swollen letters with nowhere to go stand inside one another: glued, which a row of balloons
-# never is.
+# never is. AND ITS NEIGHBOURS LEAN AWAY FROM IT, by WAVE_LEAN degrees at its fullest, as rubber letters pressed
+# together do (the owner, 2026-12-03); a letter that leans is made room for as well.
+FIRST_WAVE = True
+WAVE_LEAN = 2.5
 WAVES = (
-    (128, 4, 0.24, 0.00, ((14, 1.0), (12, -0.15), (9, 0.0))),
-    (264, 3, 0.26, 0.14, ((9, 1.0), (9, -0.18), (7, 0.0))),
+    {"first": 62, "stagger": 2, "swell": 0.35, "growth": 0.0, "forward": 0.08, "nod": 3.0,
+     "shape": ((7, 1.0), (7, -0.15), (5, 0.0)), "badge": None},
+    {"first": 111, "stagger": 2, "swell": 0.28, "growth": 0.16, "forward": 0.0, "nod": 0.0,
+     "shape": ((5, 1.0), (5, -0.25), (4, 0.10), (4, 0.0)), "badge": (5, 0.32, 0.22, 0.09)},
 )
+
+
+def wave_turns(wave):
+    """The frame each letter's turn comes on in a wave, in reading order, the badge's letters last."""
+    turns = [wave["first"] + wave["stagger"] * order for order in range(len("".join(WORDS)))]
+    if wave["badge"]:
+        return turns + [turns[-1] + wave["badge"][0]] * len(BADGE)
+    return turns + [turns[-1] + wave["stagger"] * (order + 1) for order in range(len(BADGE))]
+
+
 # Each wave's first frame, and the last one on which a letter is anything but at rest.
-WAVE_SPANS = [(first, first + stagger * (len("".join(WORDS) + BADGE) - 1) + sum(frames for frames, _ in shape))
-              for first, stagger, _, _, shape in WAVES]
+WAVE_SPANS = [(wave["first"], max(wave_turns(wave)) + sum(frames for frames, _ in wave["shape"]))
+              for wave in WAVES]
 LAST_FRAME = WAVE_SPANS[-1][1] + HOLD
+# THE STARS come on as the glow does, one SPARKLE_STAGGER frames after another: each grows from nothing past its
+# size and back (SPARKLE_POP, as (frames, size)) while it turns SPARKLE_TURN degrees into place. From then on it
+# never stands: its size and its light go gently down and up again (SPARKLE_BREATH: the frames one way, how much
+# smaller, how much dimmer), so the hold is not a frozen picture (the owner, 2026-12-03).
+SPARKLE_STAGGER = 3
+SPARKLE_POP = ((4, 1.25), (3, 0.85), (3, 1.0))
+SPARKLE_TURN = 45.0
+SPARKLE_BREATH = (7, 0.10, 0.45)
 # The frame the animation is fitted to when no aspect is asked for, and the space it leaves round the ink.
 MOVE_ASPECT = 16.0 / 9.0
 MOVE_MARGIN = 0.75
@@ -505,12 +628,13 @@ class Sweep:
         links.new(realized.outputs["Geometry"], joined.inputs["Geometry"])
         return joined.outputs["Geometry"]
 
-    def one_skin(self, radius, smoothing, voxel, label):
+    def one_skin(self, radius, smoothing, voxel, label, subdivision=0):
         """
         The same shell as ONE SKIN, its joints smooth (see THE JOINTS among the figures). A ball of the tube's
         radius every half voxel along every stroke, the balls made one solid, the solid skinned: that is the
         tubes and their round ends with nothing inside them, and every crease still in it. Then each point of the
-        skin is moved to the middle of its neighbours, `smoothing` times over.
+        skin is moved to the middle of its neighbours, `smoothing` times over, and with `subdivision` every face
+        is made four that many times.
 
         Balls, and not the tubes' own mesh made a solid: tubes pushed into one another are full of walls inside
         the letter, a solid made of a mesh measures its depth from those walls too, and its skin comes out torn
@@ -546,14 +670,20 @@ class Sweep:
         smoothed = self.node("GeometryNodeSetPosition", label + ": joints drawn smooth")
         links.new(skin.outputs["Mesh"], smoothed.inputs["Geometry"])
         links.new(among.outputs["Value"], smoothed.inputs["Position"])
-        return smoothed.outputs["Geometry"]
+        if not subdivision:
+            return smoothed.outputs["Geometry"]
+        finer = self.node("GeometryNodeSubdivisionSurface", label + ": four faces for one")
+        finer.inputs["Level"].default_value = subdivision
+        links.new(smoothed.outputs["Geometry"], finer.inputs["Mesh"])
+        return finer.outputs["Mesh"]
 
-    def shell(self, radius, flatness, material, label, towards_lens=0.0, smoothing=None, voxel=JOINT_VOXEL):
+    def shell(self, radius, flatness, material, label, towards_lens=0.0, smoothing=None, voxel=JOINT_VOXEL,
+              subdivision=0):
         links = self.links
         if smoothing is None:
             body = self.tubes(radius, label)
         else:
-            body = self.one_skin(radius, smoothing, voxel, label)
+            body = self.one_skin(radius, smoothing, voxel, label, subdivision)
         smooth = self.node("GeometryNodeSetShadeSmooth")
         links.new(body, smooth.inputs["Geometry"])
 
@@ -601,7 +731,7 @@ def build_tube_group(balloon, keyline):
     swelling = sweep.input("Inflation", "NodeSocketFloat", 1.0, 0.0)
     radius = sweep.math("MULTIPLY", weight, swelling, "Swollen radius")
 
-    letter = sweep.shell(radius, flatness, material, "Letter", smoothing=smoothing)
+    letter = sweep.shell(radius, flatness, material, "Letter", smoothing=smoothing, subdivision=JOINT_SUBDIVISION)
     # The keyline's depth is a share of the letter's own, so a flat letter keeps its rim behind its face. Its
     # joints are smoothed as far as the letter's, so the rim is as wide in a letter's corners as along its
     # strokes: on a grid KEYLINE_VOXELS coarser, that is the square of it fewer steps.
@@ -724,14 +854,39 @@ def build_balloon_material():
     links.new(colour, shader.inputs["Emission Color"])
     links.new(colour, shader.inputs["Subsurface Radius"])
     shader.inputs["Emission Strength"].default_value = 0.04
-    shader.inputs["Roughness"].default_value = 0.32
-    shader.inputs["IOR"].default_value = 1.45
-    shader.inputs["Coat Weight"].default_value = 1.0
-    shader.inputs["Coat Roughness"].default_value = 0.035
-    shader.inputs["Coat IOR"].default_value = 1.6
     shader.inputs["Subsurface Weight"].default_value = BALLOON_SUBSURFACE
-    shader.inputs["Subsurface Scale"].default_value = 0.08
+    shader.inputs["Subsurface Scale"].default_value = SUBSURFACE_REACH
+    balloon_finish(material, shader)
     return material
+
+
+def balloon_finish(material, shader):
+    """The finish the letters and the disc share (see THE FINISH among the figures): body, coat and their grain."""
+    nodes, links = material.node_tree.nodes, material.node_tree.links
+    shader.inputs["IOR"].default_value = 1.45
+    shader.inputs["Coat Weight"].default_value = FINISH_COAT
+    shader.inputs["Coat IOR"].default_value = 1.6
+
+    place = nodes.new("ShaderNodeTexCoord")
+    place.location = (-900, -700)
+    grain = nodes.new("ShaderNodeTexNoise")
+    grain.label = grain.name = "Finish grain"
+    grain.location = (-700, -700)
+    grain.inputs["Scale"].default_value = FINISH_GRAIN
+    grain.inputs["Detail"].default_value = 2.0
+    links.new(place.outputs["Object"], grain.inputs["Vector"])
+    for name, (low, high), y in (("Roughness", FINISH_ROUGHNESS, -600), ("Coat Roughness", FINISH_COAT_ROUGHNESS,
+                                                                        -850)):
+        spread = nodes.new("ShaderNodeMapRange")
+        spread.label = spread.name = name + " (the grain's two ends)"
+        spread.location = (-450, y)
+        # The noise keeps to the middle of 0-1: these two are where nearly all of it lies.
+        spread.inputs["From Min"].default_value = 0.3
+        spread.inputs["From Max"].default_value = 0.7
+        spread.inputs["To Min"].default_value = low
+        spread.inputs["To Max"].default_value = high
+        links.new(grain.outputs["Fac"], spread.inputs["Value"])
+        links.new(spread.outputs["Result"], shader.inputs[name])
 
 
 def build_ink_material(name, colour):
@@ -841,9 +996,7 @@ def build_disc_material():
     links.new(ramp.outputs["Color"], shader.inputs["Base Color"])
     links.new(ramp.outputs["Color"], shader.inputs["Emission Color"])
     shader.inputs["Emission Strength"].default_value = 0.10
-    shader.inputs["Roughness"].default_value = 0.38
-    shader.inputs["Coat Weight"].default_value = 0.5
-    shader.inputs["Coat Roughness"].default_value = 0.15
+    balloon_finish(material, shader)
     return material
 
 
@@ -1108,8 +1261,9 @@ def build_star_mesh(material):
 def build_layers(scene, contour, backdrop, sparkles):
     """
     Three render layers. THE LOGO. THE CONTOUR'S MASK (see build_plate_group): plates of one flat material and
-    nothing else, so a handful of samples is all it needs. THE STAGE: the wall, with the logo in it only as what
-    casts shadows on the wall and nothing the lens sees. A layer nothing asks for is not rendered.
+    nothing else, so a handful of samples is all it needs. THE STAGE: the wall and the bubbles in front of it,
+    and nothing of the logo, not even its shadow (see the stage among the figures). A layer nothing asks for is
+    not rendered.
     """
     names = (LOGO_LAYER, MASK_LAYER, STAGE_LAYER)
     scene.view_layers[0].name = names[0]
@@ -1126,10 +1280,6 @@ def build_layers(scene, contour, backdrop, sparkles):
             layer.samples = MASK_SAMPLES
             layer.use = contour
         else:
-            logo.exclude = False
-            logo.indirect_only = True
-            # A star is a card of light with clear corners, and its shadow on the wall would be a card's.
-            logo.children["Sparkles"].exclude = True
             layer.samples = STAGE_SAMPLES
             layer.use = backdrop
 
@@ -1279,8 +1429,13 @@ class Studio:
         self.soft = None
         self.room = None        # the socket the world's strength is on
         self.wall_glow = None   # the socket the strength of the wall's own light is on
+        self.mirror = None      # the socket the strength of the room the tubes mirror is on
+        self.bubbles = None     # the socket the bubbles' light is on
+        self.bubble_items = []  # (a bubble, how far behind the letters' plane it floats)
         self.arcs = {}          # name: (the band, the socket its radiance is on, its radiance in the still)
         self.spots = {}         # name: (the lamp, what it is pointed at, its power at full)
+        self.rims = {}          # name: (the lamp, its power at full)
+        self.glint = None       # (the lamp, what it is pointed at, its power at full)
 
 
 def build_studio(scene, logo, frame_width):
@@ -1332,12 +1487,86 @@ def build_studio(scene, logo, frame_width):
         collection.objects.link(lamp)
         studio.spots[name] = (lamp, target, power)
 
+    # The rims and the glint, dark until the animation lights them. They light the logo and nothing else.
+    for name, (place, size, colour, power) in RIMS.items():
+        lamp = add_area_light(name, collection, centre + Vector(place), centre, "RECTANGLE", size, 0.0, colour)
+        lamp.visible_camera = False
+        lamp.light_linking.receiver_collection = bpy.data.collections[LOGO_LAYER]
+        studio.rims[name] = (lamp, power)
+    _, _, size, colour, power = GLINT
+    target = bpy.data.objects.new("Glint aim", None)
+    target.empty_display_size = 0.3
+    target.location = centre
+    collection.objects.link(target)
+    lamp = add_area_light("Glint", collection, centre + Vector((0.0, -3.0, 0.0)), centre, "RECTANGLE", size, 0.0,
+                          colour)
+    lamp.rotation_euler = (0.0, 0.0, 0.0)
+    lamp.visible_camera = False
+    lamp.visible_diffuse = False
+    lamp.light_linking.receiver_collection = bpy.data.collections[LOGO_LAYER]
+    follow(lamp, target)
+    studio.glint = (lamp, target, power)
+
+    # The room: plum light on everything, and for mirror-like rays alone a glow from below and a paler one from
+    # above (see the figures). A world's own coordinates are the direction a ray looks in.
     world = bpy.data.worlds.new("BS3D Studio")
     world.use_nodes = True
-    background = world.node_tree.nodes["Background"]
+    nodes, links = world.node_tree.nodes, world.node_tree.links
+    background = nodes["Background"]
     background.inputs["Color"].default_value = (0.20, 0.12, 0.34, 1.0)
     background.inputs["Strength"].default_value = WORLD_STRENGTH
     studio.room = background.inputs["Strength"]
+    looking = nodes.new("ShaderNodeTexCoord")
+    looking.location = (-1100, -300)
+    parts = nodes.new("ShaderNodeSeparateXYZ")
+    parts.location = (-900, -300)
+    links.new(looking.outputs["Generated"], parts.inputs["Vector"])
+    zones = []
+    for label, (colour, radiance), low, high, y in (("Mirrored: the glow below", MIRROR_FLOOR, 0.0, -0.70, -200),
+                                                    ("Mirrored: the glow above", MIRROR_SKY, 0.30, 0.95, -500)):
+        share = nodes.new("ShaderNodeMapRange")
+        share.label = label
+        share.interpolation_type = "SMOOTHSTEP"
+        share.location = (-700, y)
+        share.inputs["From Min"].default_value = low
+        share.inputs["From Max"].default_value = high
+        links.new(parts.outputs["Z"], share.inputs["Value"])
+        light = nodes.new("ShaderNodeVectorMath")
+        light.operation = "SCALE"
+        light.location = (-500, y)
+        light.inputs[0].default_value = tuple(part * radiance for part in colour)
+        links.new(share.outputs["Result"], light.inputs["Scale"])
+        zones.append(light.outputs["Vector"])
+    two = nodes.new("ShaderNodeVectorMath")
+    two.operation = "ADD"
+    two.location = (-300, -350)
+    links.new(zones[0], two.inputs[0])
+    links.new(zones[1], two.inputs[1])
+    glow = nodes.new("ShaderNodeVectorMath")
+    glow.operation = "ADD"
+    glow.label = "Mirrored: the room between"
+    glow.location = (-150, -350)
+    links.new(two.outputs["Vector"], glow.inputs[0])
+    glow.inputs[1].default_value = tuple(part * MIRROR_BETWEEN[1] for part in MIRROR_BETWEEN[0])
+    ray = nodes.new("ShaderNodeLightPath")
+    ray.location = (-500, -800)
+    seen = nodes.new("ShaderNodeMath")
+    seen.operation = "MULTIPLY"
+    seen.label = seen.name = "Mirror strength"
+    seen.location = (-300, -700)
+    seen.inputs[1].default_value = STILL_MIRROR
+    links.new(ray.outputs["Is Glossy Ray"], seen.inputs[0])
+    mirrored = nodes.new("ShaderNodeBackground")
+    mirrored.label = "What the tubes mirror"
+    mirrored.location = (-100, -400)
+    links.new(glow.outputs["Vector"], mirrored.inputs["Color"])
+    links.new(seen.outputs[0], mirrored.inputs["Strength"])
+    both = nodes.new("ShaderNodeAddShader")
+    both.location = (150, 0)
+    links.new(background.outputs["Background"], both.inputs[0])
+    links.new(mirrored.outputs["Background"], both.inputs[1])
+    links.new(both.outputs["Shader"], nodes["World Output"].inputs["Surface"])
+    studio.mirror = seen.inputs[1]
     scene.world = world
 
     # The still's camera: no perspective, square on to the letters.
@@ -1371,8 +1600,59 @@ def build_studio(scene, logo, frame_width):
     return studio
 
 
-def build_stage(scene, centre):
-    """The wall behind the logo (see the figures): its own light is the backdrop, its paint is what the lamps find."""
+def build_bubble_material():
+    """A bubble: its own light and nothing a lamp does, faint across its face and brighter at its rim."""
+    material = bpy.data.materials.new("BS3D Bubble")
+    material.use_nodes = True
+    nodes, links = material.node_tree.nodes, material.node_tree.links
+    nodes.clear()
+    output = nodes.new("ShaderNodeOutputMaterial")
+    output.location = (600, 0)
+    mix = nodes.new("ShaderNodeMixShader")
+    mix.location = (400, 0)
+    clear = nodes.new("ShaderNodeBsdfTransparent")
+    clear.location = (200, 100)
+    light = nodes.new("ShaderNodeEmission")
+    light.location = (200, -100)
+    light.inputs["Strength"].default_value = BUBBLE_LIGHT
+    # Each bubble its own tint, between lilac, pink and a pale blue.
+    which = nodes.new("ShaderNodeObjectInfo")
+    which.location = (-400, -250)
+    tint = nodes.new("ShaderNodeValToRGB")
+    tint.label = tint.name = "Bubble colours"
+    tint.location = (-200, -250)
+    set_ramp(tint.color_ramp, [(0.0, (0.75, 0.45, 1.0, 1.0)), (0.5, (1.0, 0.55, 0.9, 1.0)),
+                               (1.0, (0.55, 0.7, 1.0, 1.0))])
+    links.new(which.outputs["Random"], tint.inputs["Fac"])
+    links.new(tint.outputs["Color"], light.inputs["Color"])
+    rim = nodes.new("ShaderNodeLayerWeight")
+    rim.location = (-400, 100)
+    rim.inputs["Blend"].default_value = 0.35
+    shown = nodes.new("ShaderNodeMapRange")
+    shown.label = "How much of it shows: face to rim"
+    shown.location = (-200, 100)
+    shown.inputs["To Min"].default_value = 0.06
+    shown.inputs["To Max"].default_value = 0.45
+    links.new(rim.outputs["Facing"], shown.inputs["Value"])
+    strength = nodes.new("ShaderNodeMath")
+    strength.operation = "MULTIPLY"
+    strength.label = strength.name = "Bubbles strength"
+    strength.location = (0, 100)
+    strength.inputs[1].default_value = 0.0
+    links.new(shown.outputs["Result"], strength.inputs[0])
+    links.new(strength.outputs[0], mix.inputs["Fac"])
+    links.new(clear.outputs["BSDF"], mix.inputs[1])
+    links.new(light.outputs["Emission"], mix.inputs[2])
+    links.new(mix.outputs["Shader"], output.inputs["Surface"])
+    return material, strength.inputs[1]
+
+
+def build_stage(scene, studio):
+    """
+    The wall behind the logo (see the figures): its own light is the backdrop, its paint is what the lamps find.
+    And the bubbles between the two.
+    """
+    centre = studio.centre
     stage = new_collection(STAGE_LAYER, scene.collection)
 
     material = bpy.data.materials.new("BS3D Stage wall")
@@ -1409,7 +1689,32 @@ def build_stage(scene, centre):
     links.new(place.outputs["Object"], distance.inputs[0])
     links.new(distance.outputs["Value"], fall.inputs["Value"])
     links.new(fall.outputs["Result"], ramp.inputs["Fac"])
-    links.new(ramp.outputs["Color"], shader.inputs["Emission Color"])
+    # The corners of the PICTURE are darker than its middle, whatever the lens sees of the wall there: the
+    # window's own coordinates run 0-1 across the frame and up it.
+    centred = nodes.new("ShaderNodeVectorMath")
+    centred.operation = "SUBTRACT"
+    centred.location = (-600, -300)
+    centred.inputs[1].default_value = (0.5, 0.5, 0.0)
+    links.new(place.outputs["Window"], centred.inputs[0])
+    off_middle = nodes.new("ShaderNodeVectorMath")
+    off_middle.operation = "LENGTH"
+    off_middle.location = (-400, -300)
+    links.new(centred.outputs["Vector"], off_middle.inputs[0])
+    shade = nodes.new("ShaderNodeMapRange")
+    shade.label = "Vignette: the picture's middle to its corners"
+    shade.interpolation_type = "SMOOTHSTEP"
+    shade.location = (-200, -300)
+    shade.inputs["From Min"].default_value = 0.30
+    shade.inputs["From Max"].default_value = 0.72
+    shade.inputs["To Min"].default_value = 1.0
+    shade.inputs["To Max"].default_value = 1.0 - VIGNETTE
+    links.new(off_middle.outputs["Value"], shade.inputs["Value"])
+    lit = nodes.new("ShaderNodeVectorMath")
+    lit.operation = "SCALE"
+    lit.location = (-50, -150)
+    links.new(ramp.outputs["Color"], lit.inputs[0])
+    links.new(shade.outputs["Result"], lit.inputs["Scale"])
+    links.new(lit.outputs["Vector"], shader.inputs["Emission Color"])
 
     # Wide enough that no lens of the animation's sees past its edge.
     reach = 200.0
@@ -1421,7 +1726,26 @@ def build_stage(scene, centre):
     wall = bpy.data.objects.new("Wall", mesh)
     wall.location = centre + Vector((0.0, WALL_BEHIND, 0.0))
     stage.objects.link(wall)
-    return shader.inputs["Emission Strength"]
+    studio.wall_glow = shader.inputs["Emission Strength"]
+
+    bubbles = new_collection("Bubbles", stage)
+    material, studio.bubbles = build_bubble_material()
+    ball = bmesh.new()
+    bmesh.ops.create_uvsphere(ball, u_segments=48, v_segments=24, radius=1.0)
+    mesh = bpy.data.meshes.new("Bubble")
+    ball.to_mesh(mesh)
+    ball.free()
+    for polygon in mesh.polygons:
+        polygon.use_smooth = True
+    mesh.materials.append(material)
+    for index, (x, z, behind, radius) in enumerate(BUBBLES):
+        bubble = bpy.data.objects.new("Bubble %d" % (index + 1), mesh)
+        bubble.location = centre + Vector((x, behind, z))
+        bubble.scale = (radius, radius, radius)
+        # Light with no shadow: a lamp's pool on the wall behind a bubble is whole.
+        bubble.visible_shadow = False
+        bubbles.objects.link(bubble)
+        studio.bubble_items.append((bubble, behind))
 
 
 # === THE ANIMATION ===
@@ -1511,25 +1835,26 @@ def put_at_rest(item, action):
     item.update_tag()
 
 
-def animate(scene, logo, studio, contour, still_glow, move_glow):
+def animate(scene, logo, studio, contour, still_glow, move_glow, first_wave):
     """
-    The camera's move and the light that goes with it (see the figures). Everything the move changes is keyed at
-    frame 0 as the still has it and from frame 1 as the move wants it, and the move ends on the still's own
-    light: the lamps start low, the spots come on one by one and sweep up the letters with the camera, the bands
-    the tubes mirror turn round the lens so the streaks slide along the tubes, and from the reveal on spots and
-    bands go to and fro across the logo, dimming as the soft lamp comes up, until the last letter of the last
-    wave is at rest. The contour, the glow and the stars belong to the flat view and come in with it.
+    The camera's move and everything that goes with it (see the figures). Everything the move changes is keyed
+    at frame 0 as the still has it and from frame 1 as the move wants it, and the move ends on the still's own
+    light: the lamps start low, a glint crosses the badge, the spots come on one by one and sweep up the letters
+    with the camera, the bands the tubes mirror turn round the lens so the streaks slide along the tubes, the
+    rims draw the logo's outline, and from the reveal on spots and bands go to and fro across the logo, dimming
+    as the soft lamp comes up, until the last letter of the last wave is at rest. The contour, the glow and the
+    stars belong to the flat view and come in with it, under the charge.
     """
     scene.render.fps = FPS
     scene.frame_start, scene.frame_end = 1, LAST_FRAME
     still = 0
     medal, medal_end = SHOT_MEDAL
     reveal_end = SHOT_REVEAL[1]
-    settle_end = SHOT_SETTLE[1]
+    settle_start, settle_end = SHOT_SETTLE
     # Where everything comes to rest: the last letter of the last wave. The lamps move until then.
     finale = WAVE_SPANS[-1][1]
     for name, frame, camera in (("Still", still, studio.still_camera), ("Medal", medal, studio.move_camera),
-                                ("Reveal", medal_end, None), ("Settle", reveal_end, None),
+                                ("Reveal", medal_end, None), ("Settle", settle_start, None),
                                 ("Stand", settle_end, None), ("Hold", finale, None)):
         marker = scene.timeline_markers.new(name, frame=frame)
         if camera:
@@ -1542,25 +1867,20 @@ def animate(scene, logo, studio, contour, still_glow, move_glow):
     disc_bottom = disc.z - DISC_RADIUS - DISC_RIM
     badge = Vector((disc.x, DISC_BEHIND - BADGE_LIFT, disc.z))
     low = Vector((centre.x + LOW_CAMERA[0], LOW_CAMERA[1], disc_bottom + LOW_CAMERA[2]))
-    highest = math.atan2(logo.bounds[3] - low.z, -low.y)
-    lowest = math.atan2(disc_bottom - low.z, disc.y - low.y)
-    reveal = Vector((centre.x, 0.0, low.z - low.y * math.tan((highest + lowest) / 2.0)))
 
     def across(x, z):
         return centre + Vector((x, 0.0, z))
 
-    # The camera: where it stands, what it looks at, its lens. The medal and the reveal are keys to ease between;
-    # the settle is a key on every frame, each of them settle_pose at that frame's share of the way.
+    def smoother(time):
+        # 0 to 1 with no speed and no gathering of speed at either end.
+        time = min(1.0, max(0.0, time))
+        return time * time * time * (time * (6.0 * time - 15.0) + 10.0)
+
     camera, lens, aim_at = studio.move_camera, studio.move_camera.data, studio.move_aim
     final = Vector(camera.location)
-    for frame, place in ((still, final), (medal, low), (reveal_end, low)):
-        key(camera, "location", frame, place)
-    for frame, place in ((still, centre), (medal, badge + Vector((0.0, 0.0, -0.04))),
-                         (medal_end, badge + Vector((0.0, 0.0, 0.10))), (reveal_end, reveal)):
-        key(aim_at, "location", frame, place)
-    for frame, length in ((still, SETTLE_LENS), (medal, MEDAL_LENS[0]), (medal_end, MEDAL_LENS[1]),
-                          (reveal_end, REVEAL_LENS)):
-        key(lens, "lens", frame, length)
+    key(camera, "location", still, final)
+    key(aim_at, "location", still, centre)
+    key(lens, "lens", still, SETTLE_LENS)
 
     outline = outline_points(scene, logo)
     half_sensor = lens.sensor_width / 2.0
@@ -1579,7 +1899,7 @@ def animate(scene, logo, studio, contour, still_glow, move_glow):
         sideways = (offset @ numpy.array(right)) / (offset @ numpy.array(forward))
         return float(sideways.max() - sideways.min()) * length / (2.0 * half_sensor)
 
-    width_low = width(low, reveal.z, REVEAL_LENS)
+    width_low = width(low, centred(low), REVEAL_LENS)
     width_final = width(final, centre.z, SETTLE_LENS)
     off_centre = centre.z - centred(final)
 
@@ -1598,57 +1918,100 @@ def animate(scene, logo, studio, contour, still_glow, move_glow):
         wanted = width_low + (width_final - width_low) * share
         return place, aim_z, wanted / width(place, aim_z, 1.0)
 
-    for frame in range(reveal_end + 1, settle_end + 1):
-        time = (frame - reveal_end) / (settle_end - reveal_end)
-        eased = 1.0 - (1.0 - time) ** SETTLE_LANDING
-        share = eased * eased * eased * (eased * (6.0 * eased - 15.0) + 10.0)
-        place, aim_z, length = settle_pose(share)
+    # THE CAMERA, a key on every frame. The medal is a slow drift up the badge with the lens opening a little,
+    # and it does not stop: it runs on at its own pace, and the reveal is that view going out of the settle's
+    # pose, so there is no frame between the three parts on which the camera stands. The settle's pose is
+    # settle_pose at that frame's share of the way, which is nothing until the settle starts.
+    close = (badge + Vector((0.0, 0.0, -0.04)), badge + Vector((0.0, 0.0, 0.10)))
+    way = {}
+    for frame in range(medal, settle_end + 1):
+        drift = (frame - medal) / (medal_end - medal)
+        looked = smoother((frame - medal_end) / (reveal_end - medal_end))
+        time = min(1.0, max(0.0, (frame - settle_start) / (settle_end - settle_start)))
+        way[frame] = smoother(1.0 - (1.0 - time) ** SETTLE_LANDING)
+        place, aim_z, length = settle_pose(way[frame])
+        close_aim = close[0] + (close[1] - close[0]) * drift
+        close_lens = MEDAL_LENS[0] * (MEDAL_LENS[1] / MEDAL_LENS[0]) ** drift
         key(camera, "location", frame, place)
-        key(aim_at, "location", frame, (centre.x, 0.0, aim_z))
-        key(lens, "lens", frame, length)
+        key(aim_at, "location", frame, close_aim.lerp(Vector((centre.x, 0.0, aim_z)), looked))
+        key(lens, "lens", frame, close_lens ** (1.0 - looked) * length ** looked)
 
-    # The waves: a letter's strokes swell and the letter grows, each by its share of the wave's full swell on
-    # that frame, and the letters of its line stand where the gaps between them are what they are at rest: the
-    # line's two ends move out by the same, and every letter by what the ones on either side of it gained. The
-    # contour's plate swells with its letter (it is the letter's child, so it grows and moves with it already).
-    # A key on every frame, as in the settle: where a letter stands follows from all its line's swellings.
+    # THE WAVES. A letter's strokes swell and the letter grows, comes forward and nods, each by its share of the
+    # wave's full swell on that frame; its neighbours lean away from it; and the letters of its line stand where
+    # the gaps between them are what they are at rest: the line's two ends move out by the same, and every
+    # letter by what the ones on either side of it gained. The contour's plate swells with its letter (it is the
+    # letter's child, so it grows, moves and leans with it already). A key on every frame, as for the camera:
+    # where a letter stands follows from all its line's swellings.
     names = WORDS + [BADGE]
+    tall = CAP_HEIGHT / 2.0 + TUBE_RADIUS
     lines = {}
     for order, (letter, row, index) in enumerate(logo.letters):
         modifier = letter.modifiers["Balloon Tube"]
         plate = logo.plates.get(letter.name)
-        member = {"order": order, "letter": letter, "modifier": modifier,
-                  "swelling": input_path(modifier, "Inflation"), "size": letter.scale.x, "place": letter.location.x,
-                  "half": GLYPHS[names[row][index]][0] / 2.0, "plate": plate and plate.modifiers["Contour Plate"]}
+        member = {"order": order, "letter": letter, "modifier": modifier, "of_badge": row == len(WORDS),
+                  "swelling": input_path(modifier, "Inflation"), "size": letter.scale.x,
+                  "place": Vector(letter.location), "half": GLYPHS[names[row][index]][0] / 2.0,
+                  "plate": plate and plate.modifiers["Contour Plate"]}
         key(modifier, member["swelling"], still, 1.0)
         key(letter, "scale", still, tuple(letter.scale))
-        key(letter, "location", still, member["place"], 0)
+        for axis in (0, 1):
+            key(letter, "location", still, member["place"][axis], axis)
+            key(letter, "rotation_euler", still, 0.0, axis)
         if plate:
             member["ink"] = input_path(member["plate"], "Ink Radius")
             key(member["plate"], member["ink"], still, TUBE_RADIUS + KEYLINE_WIDTH)
         lines.setdefault(row, []).append(member)
-    for (first, stagger, swell, growth, shape), (_, last) in zip(WAVES, WAVE_SPANS):
-        frames = range(first, last + 1)
+    key(logo.disc, "scale", still, (1.0, 1.0, 1.0))
+    for wave, (_, last) in zip(WAVES, WAVE_SPANS):
+        if wave is WAVES[0] and not first_wave:
+            continue
+        turns = wave_turns(wave)
+        frames = range(wave["first"], last + 1)
         for members in lines.values():
-            shares = [[swollen(frame - first - stagger * member["order"], shape) for frame in frames]
-                      for member in members]
-            # What each letter's tube gained in half its width, in the line's own measure, frame by frame.
+            runs = []
+            for member in members:
+                swell, growth = wave["swell"], wave["growth"]
+                if member["of_badge"] and wave["badge"]:
+                    swell, growth = wave["badge"][1], wave["badge"][2]
+                runs.append((member, swell, growth,
+                             [swollen(frame - turns[member["order"]], wave["shape"]) for frame in frames]))
+            # A letter leans away from the neighbour that is swollen: towards the right for the one on its left.
+            rest = [0.0] * len(frames)
+            leans = [[math.radians(WAVE_LEAN) * (left - right)
+                      for left, right in zip(runs[at - 1][3] if at else rest,
+                                             runs[at + 1][3] if at + 1 < len(runs) else rest)]
+                     for at in range(len(runs))]
+            # What each letter gained in half its width, in the line's own measure, frame by frame: its tube's
+            # swelling, its own growth, and what its lean swings its top and its foot out by.
             gains = [[member["size"] * ((member["half"] + TUBE_RADIUS * (1.0 + swell * share))
-                                        * (1.0 + growth * share) - member["half"] - TUBE_RADIUS)
-                      for share in run] for member, run in zip(members, shares)]
+                                        * (1.0 + growth * share) - member["half"] - TUBE_RADIUS
+                                        + tall * abs(math.sin(angle)))
+                      for share, angle in zip(shares, lean)]
+                     for (member, swell, growth, shares), lean in zip(runs, leans)]
             shifts = [[gains[0][at] - sum(gain[at] for gain in gains) for at in range(len(frames))]]
             for before, after in zip(gains, gains[1:]):
                 shifts.append([shift + left + right for shift, left, right in zip(shifts[-1], before, after)])
-            for member, run, shift in zip(members, shares, shifts):
-                letter = member["letter"]
-                key_run(member["modifier"], member["swelling"], frames, [1.0 + swell * share for share in run])
+            for (member, swell, growth, shares), lean, shift in zip(runs, leans, shifts):
+                letter, place = member["letter"], member["place"]
+                key_run(member["modifier"], member["swelling"], frames, [1.0 + swell * share for share in shares])
                 for axis in range(3):
-                    key_run(letter, "scale", frames, [member["size"] * (1.0 + growth * share) for share in run],
+                    key_run(letter, "scale", frames, [member["size"] * (1.0 + growth * share) for share in shares],
                             axis)
-                key_run(letter, "location", frames, [member["place"] + moved for moved in shift], 0)
+                key_run(letter, "location", frames, [place.x + moved for moved in shift], 0)
+                # The lens is on the letters' negative Y, and a turn about X brings a letter's top towards it.
+                key_run(letter, "location", frames, [place.y - wave["forward"] * share for share in shares], 1)
+                key_run(letter, "rotation_euler", frames, [math.radians(wave["nod"]) * share for share in shares], 0)
+                key_run(letter, "rotation_euler", frames, lean, 1)
                 if member["plate"]:
                     key_run(member["plate"], member["ink"], frames,
-                            [TUBE_RADIUS * (1.0 + swell * share) + KEYLINE_WIDTH for share in run])
+                            [TUBE_RADIUS * (1.0 + swell * share) + KEYLINE_WIDTH for share in shares])
+        if wave["badge"]:
+            # The disc pulses with its two letters.
+            frames = range(turns[-1], last + 1)
+            for axis in range(3):
+                key_run(logo.disc, "scale", frames,
+                        [1.0 + wave["badge"][3] * swollen(frame - turns[-1], wave["shape"]) for frame in frames],
+                        axis)
 
     # The soft lamp, the room and the wall's own light, each as a share of what it is in the still.
     for owner, path, full, low_share in ((studio.soft.data, "energy", SOFT_POWER, MOVE_SOFT),
@@ -1657,88 +2020,151 @@ def animate(scene, logo, studio, contour, still_glow, move_glow):
         for frame, share in ((still, 1.0), (medal, low_share), (reveal_end, low_share + (1.0 - low_share) * 0.35),
                              (settle_end, low_share + (1.0 - low_share) * SETTLE_LIGHT), (finale, 1.0)):
             key(owner, path, frame, full * share)
+    # What the tubes mirror of the room: all of it while the camera moves, the still's share from the rest on.
+    for frame, share in ((still, STILL_MIRROR), (medal, MOVE_MIRROR), (settle_end, MOVE_MIRROR),
+                         (finale, STILL_MIRROR)):
+        key(studio.mirror, "default_value", frame, share)
+    # The bubbles are the animation's alone, and float up for the whole of it, the near ones faster.
+    key(studio.bubbles, "default_value", still, 0.0)
+    key(studio.bubbles, "default_value", medal, 1.0)
+    floating = set()
+    for index, (bubble, behind) in enumerate(studio.bubble_items):
+        start = Vector(bubble.location)
+        rise = BUBBLE_RISE * (1.6 - behind / WALL_BEHIND)
+        sway = 0.25 * rise * (1.0 if index % 2 else -1.0)
+        for frame, place in ((still, start), (medal, start), (LAST_FRAME, start + Vector((sway, 0.0, rise)))):
+            key(bubble, "location", frame, place)
+        floating.add(bubble.animation_data.action)
 
     def on_the_way(share):
         # A frame between the reveal's end and the rest, at that share of the way.
         return round(reveal_end + (finale - reveal_end) * share)
 
-    # The bands: (frame, share of the still's radiance, degrees turned round the axis to the still's lens). From
-    # the reveal's end to the rest each sways to and fro about where it is in the still, a little less each time
-    # and none in step with another, so the streaks it lays along the tubes never stand.
+    # The bands: (frame, share of the still's radiance, degrees turned round the axis to the still's lens). They
+    # come up through the medal, softly; from the reveal's end to the rest each sways to and fro about where it
+    # is in the still, a little less each time and none in step with another, so the streaks it lays along the
+    # tubes never stand. The key's radiance is not among these: it follows the camera (see KEY_LOW).
     turns = {
-        "Key": ((still, 1.0, 0.0), (medal, 0.0, -80.0), (medal + 24, 0.9, -55.0), (reveal_end, 1.0, 20.0),
-                (on_the_way(0.27), 1.0, -16.0), (on_the_way(0.55), 1.0, 12.0), (on_the_way(0.80), 1.0, -7.0),
-                (finale, 1.0, 0.0)),
+        "Key": ((still, None, 0.0), (medal, None, -80.0), (medal_end, None, -40.0),
+                (reveal_end, None, 20.0), (on_the_way(0.30), None, -14.0), (on_the_way(0.62), None, 10.0),
+                (finale, None, 0.0)),
         "Sheen": ((still, 1.0, 0.0), (medal, 0.0, -40.0), (medal_end, 0.4, -25.0), (reveal_end, 0.8, 10.0),
-                  (on_the_way(0.36), 1.0, -14.0), (on_the_way(0.70), 1.0, 9.0), (finale, 1.0, 0.0)),
+                  (on_the_way(0.40), 1.0, -12.0), (on_the_way(0.75), 1.0, 7.0), (finale, 1.0, 0.0)),
         "Fill": ((still, 1.0, 0.0), (medal, 0.0, 60.0), (medal_end, 0.5, 40.0), (reveal_end, 1.0, 15.0),
-                 (on_the_way(0.22), 1.0, -12.0), (on_the_way(0.47), 1.0, 14.0), (on_the_way(0.74), 1.0, -8.0),
+                 (on_the_way(0.25), 1.0, -12.0), (on_the_way(0.55), 1.0, 12.0), (on_the_way(0.80), 1.0, -6.0),
                  (finale, 1.0, 0.0)),
     }
     for name, steps in turns.items():
-        band, radiance, rest = studio.arcs[name]
+        band, radiance, full = studio.arcs[name]
         for frame, share, degrees in steps:
-            key(radiance, "default_value", frame, rest * share)
+            if share is not None:
+                key(radiance, "default_value", frame, full * share)
             key(band, "rotation_euler", frame, (0.0, math.radians(degrees), 0.0))
+    _, radiance, full = studio.arcs["Key"]
+    key(radiance, "default_value", still, full)
+    key(radiance, "default_value", medal, 0.0)
+    for frame in range(medal_end, settle_end + 1):
+        key(radiance, "default_value", frame, full * (KEY_LOW + (1.0 - KEY_LOW) * way[frame] ** 2))
+
+    def lit(share, frame):
+        # A lamp that is out keeps a breath of its power on every frame but the still (see SPOT_OUT).
+        return share if frame == still else max(share, SPOT_OUT)
 
     # The spots: (frame, share of full power, what it is pointed at). The blue one is on from the first frame, so
-    # the medal comes out of the dark as a rim; the warm one is struck a moment later; the magenta one comes with
-    # the reveal. At the reveal's end each has its own part of the logo, so no part is lit by all three and
-    # bleached, and the warm one still reaches the medal. From there to the rest they cross the logo to and fro,
-    # each along its own height and none turning when another does, dimming as the soft lamp comes up; over the
-    # last wave they sweep off to the sides and go out.
+    # the medal comes out of the dark as a rim; the warm one comes up through the medal and on through the
+    # reveal, not struck (at the medal's end the two together light the badge about as the still does); the magenta
+    # one comes with the reveal. At the reveal's end each has its own part of the logo, so no part is lit by all
+    # three and bleached, and the warm one still reaches the medal. From there to the rest they cross the logo
+    # to and fro, each along its own height and none turning when another does, dimming as the soft lamp comes
+    # up; over the last wave they sweep off to the sides and go out.
     sweeps = {
-        "Spot blue": ((still, 0.0, centre), (medal, 0.85, badge), (medal_end, 1.0, badge + Vector((0.3, 0.0, 0.3))),
-                      (reveal_end, 0.8, across(-1.6, 1.4)), (on_the_way(0.30), 0.75, across(1.7, 1.1)),
-                      (on_the_way(0.58), 0.55, across(-1.5, 0.9)), (on_the_way(0.82), 0.35, across(1.6, 1.3)),
-                      (finale, 0.0, across(-4.5, 2.8))),
+        "Spot blue": ((still, 0.0, centre), (medal, 0.5, badge), (medal_end, 0.75, badge + Vector((0.3, 0.0, 0.3))),
+                      (reveal_end, 0.8, across(-1.6, 1.4)), (on_the_way(0.33), 0.7, across(1.7, 1.1)),
+                      (on_the_way(0.66), 0.45, across(-1.5, 0.9)), (finale, 0.0, across(-4.5, 2.8))),
         "Spot warm": ((still, 0.0, centre), (medal, 0.0, badge + Vector((-0.3, 0.0, 0.0))),
-                      (medal + 10, 0.0, badge + Vector((-0.2, 0.0, 0.0))), (medal + 17, 1.0, badge),
-                      (medal_end, 1.0, badge), (reveal_end, 0.9, across(0.0, -0.9)),
-                      (on_the_way(0.24), 0.8, across(1.2, -1.5)), (on_the_way(0.50), 0.6, across(-1.1, -1.1)),
-                      (on_the_way(0.76), 0.4, across(0.9, -1.6)), (finale - 4, 0.0, across(0.0, 0.2))),
+                      (medal_end, 0.5, badge), (reveal_end, 0.9, across(0.0, -0.9)),
+                      (on_the_way(0.30), 0.75, across(1.2, -1.5)), (on_the_way(0.60), 0.5, across(-1.1, -1.1)),
+                      (finale - 3, 0.0, across(0.0, 0.2))),
         "Spot magenta": ((still, 0.0, centre), (medal, 0.0, across(2.6, -1.2)),
-                         (medal_end - 10, 0.0, across(2.6, -1.2)), (medal_end + 8, 1.0, across(2.2, -0.9)),
-                         (reveal_end, 0.8, across(1.8, 0.4)), (on_the_way(0.36), 0.75, across(-1.6, -0.2)),
-                         (on_the_way(0.64), 0.55, across(1.5, 0.1)), (on_the_way(0.86), 0.35, across(-1.4, -0.3)),
-                         (finale, 0.0, across(4.5, 2.6))),
+                         (medal_end - 4, 0.0, across(2.6, -1.2)), (medal_end + 10, 1.0, across(2.2, -0.9)),
+                         (reveal_end, 0.8, across(1.8, 0.4)), (on_the_way(0.40), 0.7, across(-1.6, -0.2)),
+                         (on_the_way(0.72), 0.45, across(1.5, 0.1)), (finale, 0.0, across(4.5, 2.6))),
     }
     for name, steps in sweeps.items():
         lamp, target, power = studio.spots[name]
         for frame, share, place in steps:
-            key(lamp.data, "energy", frame, power * (share if frame == still else max(share, SPOT_OUT)))
+            key(lamp.data, "energy", frame, power * lit(share, frame))
             key(target, "location", frame, place)
 
-    # The contour and the glow are drawn for the flat view: they come in as the camera reaches it.
+    # The rims come up with the reveal, when there is an outline to draw, and go out with the spots.
+    for lamp, power in studio.rims.values():
+        for frame, share in ((still, 0.0), (medal, 0.0), (medal_end, 0.15), (reveal_end, 1.0), (settle_end, 0.6),
+                             (finale, 0.0)):
+            key(lamp.data, "energy", frame, power * lit(share, frame))
+    # The glint crosses the badge from left to right while the medal is on, and is gone as the reveal gets going.
+    lamp, target, power = studio.glint
+    (x, y, z), travel = GLINT[0], GLINT[1]
+    out = medal_end + 10
+    for frame in (still, medal, out):
+        key(target, "location", frame, badge)
+    for frame, share in ((still, 0.0), (medal, 0.0), (medal + 5, 1.0), (medal_end, 1.0), (out, 0.0)):
+        key(lamp.data, "energy", frame, power * lit(share, frame))
+    key(lamp, "location", still, badge + Vector((x - travel, y, z)))
+    key(lamp, "location", medal, badge + Vector((x - travel, y, z)))
+    key(lamp, "location", out, badge + Vector((x + travel, y, z)))
+    floating.add(lamp.animation_data.action)
+
+    # The contour and the glow are drawn for the flat view: they come in as the camera reaches it, the glow past
+    # where it stays and back, with the logo's own light blooming over the picture for those frames (the charge).
     nodes = scene.node_tree.nodes
     line = nodes["Contour strength"].inputs[1]
     halo = nodes["Glow strength"].inputs[1]
+    charge = nodes["Charge"].inputs[0]
     full = 1.0 if contour else 0.0
     for frame, share in ((still, full), (medal, 0.0), (settle_end - CONTOUR_FADE, 0.0), (settle_end, full)):
         key(line, "default_value", frame, share)
     for frame, share in ((still, still_glow), (medal, 0.0), (settle_end - CONTOUR_FADE, 0.0),
-                         (settle_end + 14, move_glow)):
+                         (settle_end + 1, move_glow * GLOW_PULSE), (settle_end + 16, move_glow)):
         key(halo, "default_value", frame, share)
+    for frame, share in ((still, 0.0), (medal, 0.0), (settle_end - 7, 0.0), (settle_end, FLASH),
+                         (settle_end + 12, 0.0)):
+        key(charge, "default_value", frame, share)
 
-    # The stars are flat cards, which only the flat view can show: they come on at the end, one after another,
-    # and twinkle through the hold. It is their light that is keyed and not their size, so they are nothing the
-    # renderer has to load again.
+    # The stars are flat cards, which only the flat view can show: they pop on with the glow, one after another,
+    # turning into place, and from then on they breathe, each out of step with the next.
+    beat, smaller, dimmer = SPARKLE_BREATH
     for order, sparkle in enumerate(logo.sparkles):
+        size = sparkle.scale.x
+        frame = settle_end - 8 + SPARKLE_STAGGER * order
+        popped = frame + sum(frames for frames, _ in SPARKLE_POP)
         key(sparkle, '["twinkle"]', still, 1.0)
-        key(sparkle, '["twinkle"]', medal, 0.0)
-        frame = settle_end - 12 + 5 * order
-        key(sparkle, '["twinkle"]', frame, 0.0)
-        frame += 6
-        while frame <= LAST_FRAME:
-            key(sparkle, '["twinkle"]', frame, 1.0)
-            key(sparkle, '["twinkle"]', frame + 9, 0.3)
-            frame += 18
+        key(sparkle, "scale", still, (size, size, size))
+        key(sparkle, "rotation_euler", still, 0.0, 1)
+        for at in (medal, frame):
+            key(sparkle, '["twinkle"]', at, 0.0)
+            key(sparkle, "scale", at, (0.001 * size, 0.001 * size, 0.001 * size))
+            key(sparkle, "rotation_euler", at, math.radians(-SPARKLE_TURN), 1)
+        key(sparkle, '["twinkle"]', frame + 3, 1.0)
+        key(sparkle, "rotation_euler", popped, 0.0, 1)
+        for frames, share in SPARKLE_POP:
+            frame += frames
+            key(sparkle, "scale", frame, (size * share, size * share, size * share))
+        frame = popped + beat + 2 * order
+        low_tide = True
+        while frame <= LAST_FRAME + beat:
+            share = 1.0 - smaller if low_tide else 1.0
+            key(sparkle, "scale", frame, (size * share, size * share, size * share))
+            key(sparkle, '["twinkle"]', frame, 1.0 - dimmer if low_tide else 1.0)
+            low_tide = not low_tide
+            frame += beat
 
-    # Frame 0 holds until the move starts; everything after it eases from key to key without overshooting one.
+    # Frame 0 holds until the move starts; everything after it eases from key to key without overshooting one,
+    # bar what floats or crosses at one pace from its first key to its last.
     for action in bpy.data.actions:
         for curve in action.fcurves:
+            steady = action in floating and curve.data_path == "location"
             for point in curve.keyframe_points:
-                point.interpolation = "CONSTANT" if point.co[0] < 0.5 else "BEZIER"
+                point.interpolation = "CONSTANT" if point.co[0] < 0.5 else ("LINEAR" if steady else "BEZIER")
                 point.handle_left_type = point.handle_right_type = "AUTO_CLAMPED"
             curve.update()
     scene.frame_set(0)
@@ -1746,16 +2172,17 @@ def animate(scene, logo, studio, contour, still_glow, move_glow):
 
 def report_fit(scene, logo):
     """
-    How much of the frame is left round the logo, every fifth frame from the reveal's end to the last wave's:
+    How much of the frame is left round the logo, every third frame from the reveal's end to the last wave's:
     every vertex of the letters with their keylines and of the disc, swollen and moved as that frame has them,
     through that frame's camera. A figure of the move or of a wave that is changed can put a line of the logo
-    outside the frame for a dozen frames; this says so.
+    outside the frame for a dozen frames; this says so. And how wide the logo is in the frame, which is what
+    says whether it lands on its last size at once or comes back to it.
     """
     # The disc's dark rim is a mesh of its own, the disc's child, and reaches further than the disc.
     items = [letter for letter, _, _ in logo.letters] + [logo.disc]
     items += [child for child in logo.disc.children if child.type == "MESH"]
     tightest = (9.0, 0, "")
-    for frame in range(SHOT_REVEAL[1], WAVE_SPANS[-1][1] + 1, 5):
+    for frame in range(SHOT_REVEAL[1], WAVE_SPANS[-1][1] + 1, 3):
         scene.frame_set(frame)
         depsgraph = bpy.context.evaluated_depsgraph_get()
         camera = scene.camera.evaluated_get(depsgraph)
@@ -1779,8 +2206,9 @@ def report_fit(scene, logo):
             low = [min(low[0], float(across.min())), min(low[1], float(up.min()))]
             high = [max(high[0], float(across.max())), max(high[1], float(up.max()))]
         margins = {"left": low[0], "right": 1.0 - high[0], "top": 1.0 - high[1], "bottom": low[1]}
-        print("[logo] fit, frame %3d: %s" % (frame, "  ".join("%s %5.1f %%" % (side, 100.0 * share)
-                                                             for side, share in margins.items())))
+        print("[logo] fit, frame %3d: %s  wide %5.1f %%" % (
+            frame, "  ".join("%s %5.1f %%" % (side, 100.0 * share) for side, share in margins.items()),
+            100.0 * (high[0] - low[0])))
         side = min(margins, key=margins.get)
         if margins[side] < tightest[0]:
             tightest = (margins[side], frame, side)
@@ -1939,22 +2367,36 @@ def build_compositor(scene, frame_width, contour, glow, backdrop):
     links.new(halo.outputs["Image"], lit.inputs[1])
     links.new(logo.outputs["Image"], lit.inputs[2])
 
-    # The backdrop, for a picture that is not to be laid over anything.
+    # The backdrop, for a picture that is not to be laid over anything: the stage's layer, out of focus.
     stage = layer(STAGE_LAYER, -600)
+    size = 100.0 * 3.0 * STAGE_BLUR
+    far = node("CompositorNodeBlur", "Stage: out of focus", 2100, -600, filter_type="GAUSS", use_relative=True,
+               aspect_correction="X", factor_x=size, factor_y=size)
+    links.new(stage.outputs["Image"], far.inputs["Image"])
     on_backdrop = node("CompositorNodeAlphaOver", "On the backdrop", 2300, 0)
-    links.new(stage.outputs["Image"], on_backdrop.inputs[1])
+    links.new(far.outputs["Image"], on_backdrop.inputs[1])
     links.new(lit.outputs["Image"], on_backdrop.inputs[2])
-    choice = node("CompositorNodeSwitch", "Backdrop (ticked) or transparent", 2500, 200, check=backdrop)
+    # The charge (see the figures): the logo's own light spread wide and added over the picture, which the
+    # animation does for a few frames as the glow comes in. Nothing in a still.
+    size = 100.0 * 3.0 * FLASH_SPREAD
+    bloom = node("CompositorNodeBlur", "Charge: the logo's light, spread wide", 2300, -300, filter_type="GAUSS",
+                 use_relative=True, aspect_correction="X", factor_x=size, factor_y=size)
+    links.new(lit.outputs["Image"], bloom.inputs["Image"])
+    charged = node("CompositorNodeMixRGB", "Charge (0 = none)", 2500, -100, blend_type="ADD", name="Charge")
+    charged.inputs[0].default_value = 0.0
+    links.new(on_backdrop.outputs["Image"], charged.inputs[1])
+    links.new(bloom.outputs["Image"], charged.inputs[2])
+    choice = node("CompositorNodeSwitch", "Backdrop (ticked) or transparent", 2700, 200, check=backdrop)
     links.new(lit.outputs["Image"], choice.inputs[0])
-    links.new(on_backdrop.outputs["Image"], choice.inputs[1])
+    links.new(charged.outputs["Image"], choice.inputs[1])
 
-    output = node("CompositorNodeComposite", "", 2700, 200)
+    output = node("CompositorNodeComposite", "", 2900, 200)
     links.new(choice.outputs[0], output.inputs["Image"])
-    viewer = node("CompositorNodeViewer", "", 2700, 0)
+    viewer = node("CompositorNodeViewer", "", 2900, 0)
     links.new(choice.outputs[0], viewer.inputs["Image"])
 
 
-def render_frames(scene, logo, folder, first, last, step, resume):
+def render_frames(scene, logo, folder, first, last, step, resume, first_wave):
     """
     The animation's frames, as PNGs in folder, rendered in stretches that each pay only for what they show.
     The contour's mask is a render layer, and the contour is not drawn until the settle's last CONTOUR_FADE
@@ -1975,12 +2417,13 @@ def render_frames(scene, logo, folder, first, last, step, resume):
     letters = [letter for letter, _, _ in logo.letters]
     keyed = [(item, item.animation_data.action, item in letters) for item in letters + list(logo.plates.values())
              if item.animation_data and item.animation_data.action]
+    spans = WAVE_SPANS if first_wave else WAVE_SPANS[1:]
     cuts = {first, last + 1, shown_from}
-    for wave_first, wave_last in WAVE_SPANS:
+    for wave_first, wave_last in spans:
         cuts |= {wave_first, wave_last + 1}
     cuts = sorted(cut for cut in cuts if first <= cut <= last + 1)
     for start, after in zip(cuts, cuts[1:]):
-        swelling = any(wave_first <= start <= wave_last for wave_first, wave_last in WAVE_SPANS)
+        swelling = any(wave_first <= start <= wave_last for wave_first, wave_last in spans)
         mask.use = drawn and start >= shown_from
         for item, action, is_letter in keyed:
             # A plate is in the mask and nowhere else: where the mask is not drawn it has no keys to follow.
@@ -1989,9 +2432,11 @@ def render_frames(scene, logo, folder, first, last, step, resume):
             if not moving:
                 put_at_rest(item, action)
         # A stretch starts on a frame the step lands on.
-        scene.frame_start = first + -(-(start - first) // step) * step
-        scene.frame_end = after - 1
-        if scene.frame_start <= scene.frame_end:
+        # (Not set before it is known to be in the stretch: Blender moves each of the two to keep them in order.)
+        starts = first + -(-(start - first) // step) * step
+        if starts < after:
+            scene.frame_start = starts
+            scene.frame_end = after - 1
             bpy.ops.render.render(animation=True)
     for item, action, _ in keyed:
         item.animation_data.action = action
@@ -2041,10 +2486,11 @@ def arguments():
     --glow 0..1      the glow's strength (the animation ends on MOVE_GLOW without it)
     --backdrop 0|1   the stage's wall behind the logo (on for the animation without it, off for a still)
     --sparkles 0|1   the stars
+    --first-wave 0|1 the wave of swelling that passes while the camera pulls back (FIRST_WAVE without it)
     """
     values = {"blend": None, "render": None, "movie": None, "frames": None, "width": 2048, "samples": 192,
               "frame": 0, "first": 1, "last": LAST_FRAME, "step": 1, "resume": 0, "fit": 0, "contour": 1,
-              "sparkles": 1}
+              "sparkles": 1, "first-wave": int(FIRST_WAVE)}
     unset = {"aspect": str, "margin": float, "glow": float, "backdrop": int}
     paths = ("blend", "render", "movie", "frames")
     values.update(dict.fromkeys(unset))
@@ -2086,11 +2532,11 @@ def main():
     logo = build_logo(scene)
     frame_width, frame_height = frame_size(logo.bounds, margin, aspect)
     studio = build_studio(scene, logo, frame_width)
-    studio.wall_glow = build_stage(scene, studio.centre)
+    build_stage(scene, studio)
     build_layers(scene, bool(options["contour"]), backdrop, bool(options["sparkles"]))
     setup_render(scene, frame_width, frame_height, options["width"], options["samples"])
     build_compositor(scene, frame_width, bool(options["contour"]), still_glow, backdrop)
-    animate(scene, logo, studio, bool(options["contour"]), still_glow, move_glow)
+    animate(scene, logo, studio, bool(options["contour"]), still_glow, move_glow, bool(options["first-wave"]))
     if options["fit"]:
         report_fit(scene, logo)
 
@@ -2110,7 +2556,7 @@ def main():
             print("[logo] Warning: a .mp4 holds no alpha, so without the backdrop the logo stands on black")
         folder = options["frames"] or os.path.splitext(options["movie"])[0] + "-frames"
         names = render_frames(scene, logo, folder, options["first"], options["last"], options["step"],
-                              bool(options["resume"]))
+                              bool(options["resume"]), bool(options["first-wave"]))
         print("[logo] Rendered %d frames into %s" % (len(names), folder))
         if options["movie"]:
             encode(folder, names, options["movie"], scene.render.resolution_x, scene.render.resolution_y,
