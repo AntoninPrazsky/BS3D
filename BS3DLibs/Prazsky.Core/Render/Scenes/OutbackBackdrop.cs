@@ -318,7 +318,8 @@ namespace Prazsky.Core.Render
 
         private const int BERM_SEED = 9300;
 
-        //The planting's seed, and how far out the formations it keeps off are listed (past its own reach)
+        //The planting's seed, and how far out the formations are listed that it keeps off (past its own reach) and lays fallen
+        //blocks under
         internal const int PLANTING_SEED = 7490;
         internal const float PLANTING_REACH = 420f;
 
@@ -348,9 +349,10 @@ namespace Prazsky.Core.Render
         }
 
         /// <summary>
-        /// Bakes the formations' cast shadows over the land (#967) when the sun has moved since the last bake: one pass of
-        /// <c>Outback.fx</c>'s <c>OutbackSunBake</c> into a square of <see cref="SUN_BAKE_EXTENT"/> round the arena, each
-        /// texel walking a ray to the sun through the height field. A sun under the shadow map's own floor bakes nothing
+        /// Bakes the formations' shapes (<see cref="BakeShapes"/>), and their cast shadows over the land (#967) when the sun has
+        /// moved since the last bake: <c>Outback.fx</c>'s <c>OutbackHeights</c> lays the land's heights over a square of
+        /// <see cref="SUN_BAKE_EXTENT"/> round the arena into a target that lives for the bake alone, and each texel of
+        /// <c>OutbackSunBake</c> walks a ray to the sun through them. A sun under the shadow map's own floor bakes nothing
         /// and the land takes no shadow from it, as the map's receivers do.
         /// </summary>
         public override void BeforeShadowMaps(Vector3 sunDirection)
