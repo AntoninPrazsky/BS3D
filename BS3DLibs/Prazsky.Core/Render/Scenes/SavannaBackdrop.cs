@@ -64,7 +64,7 @@ namespace Prazsky.Core.Render
         //Where the savanna's trails step aside for what is standing on it (#476), built with the planting.
         private TrailWarpField _trailWarp;
 
-        private EffectTechnique _acaciaTechnique, _acaciaShadowTechnique;
+        private readonly PlantPrograms _acaciaPrograms;
 
         //The campfires' hearths (#282): a ring of stones set around each fire, and the scorched ground under
         //it. The stones ride the acacia's own instanced path - same shader, same lighting as everything else
@@ -163,8 +163,7 @@ namespace Prazsky.Core.Render
             _acaciaAddedLightParam = _acaciaEffect.Parameters["AddedLight"];
             _acaciaHazeParam = _acaciaEffect.Parameters["HorizonHazeDistance"];
             _acaciaFootEarthParam = _acaciaEffect.Parameters["FootEarth"];
-            _acaciaTechnique = _acaciaEffect.Techniques["Acacia"];
-            _acaciaShadowTechnique = _acaciaEffect.Techniques["ShadowCaster"];
+            _acaciaPrograms = new PlantPrograms(_acaciaEffect);
             ApplyAcaciaParameters();
             BuildSavannaScatter();
             BuildHearthStones();
@@ -621,14 +620,28 @@ namespace Prazsky.Core.Render
             //The scrub and the treeline as shrubs near the lens and domes beyond it, on High and Ultra (#1195)
             if (fine) SelectSwaps(frame.Camera.View * frame.Camera.Projection, frame.Camera.Position);
 
+            //The leaf cards' depth before anything is shaded, on the tiers that supersample (#1299, as PlantPass lays it)
+            bool laid = _acaciaPrograms.LaysLeaves(Services);
+            if (laid)
+            {
+                _graphicsDevice.BlendState = TerrainGridCache.DEPTH_ONLY;
+                _graphicsDevice.RasterizerState = RasterizerState.CullNone;
+                _acaciaEffect.CurrentTechnique = _acaciaPrograms.LeafDepth;
+                for (int b = 0; b < buckets.Length; b++)
+                {
+                    ScatterBucket bucket = buckets[b];
+                    if (bucket.Leaves <= 0f || !Drawn(bucket, detail, fine, out VertexBuffer instances, out int count)) continue;
+                    _acaciaLeavesParam.SetValue(bucket.Leaves);
+                    _acaciaEffect.CurrentTechnique.Passes[0].Apply();
+                    DrawInstances(bucket.Mesh, instances, count);
+                }
+                _graphicsDevice.BlendState = BlendState.Opaque;
+            }
+
             for (int b = 0; b < buckets.Length; b++)
             {
                 ScatterBucket bucket = buckets[b];
-                if (bucket.DetailOnly && !detail) continue;
-                if (bucket.LowOnly && detail) continue;
-                if (bucket.FineMeshes is bool meshes && meshes != fine) continue;
-                (VertexBuffer instances, int count) = Drawn(bucket, fine);
-                if (count == 0) continue;
+                if (!Drawn(bucket, detail, fine, out VertexBuffer instances, out int count)) continue;
 
                 _acaciaDiffuseParam.SetValue(bucket.Diffuse);
                 _acaciaDiffuseDryParam.SetValue(bucket.DiffuseDry);
@@ -640,13 +653,14 @@ namespace Prazsky.Core.Render
                 //Leaf cards are one-sided sheets seen from both sides (#610); everything else is a wound solid
                 _graphicsDevice.RasterizerState = bucket.Leaves > 0f ? RasterizerState.CullNone : RasterizerState.CullCounterClockwise;
                 _acaciaAddedLightParam.SetValue(Vector3.Zero);
+                _graphicsDevice.DepthStencilState = laid && bucket.Leaves > 0f ? PlantPrograms.ON_LEAF_DEPTH : DepthStencilState.Default;
+                _acaciaEffect.CurrentTechnique = _acaciaPrograms.For(bucket);
                 _acaciaEffect.CurrentTechnique.Passes[0].Apply();
-
-                InstanceBinding.Set(_graphicsDevice, bucket.Mesh.VertexBuffer, 0, instances, 0);
-                _graphicsDevice.Indices = bucket.Mesh.IndexBuffer;
-                _graphicsDevice.DrawInstanced(PrimitiveType.TriangleList, 0, 0, bucket.Mesh.PrimitiveCount, count);
+                DrawInstances(bucket.Mesh, instances, count);
             }
 
+            _acaciaEffect.CurrentTechnique = _acaciaPrograms.Solid;
+            _graphicsDevice.DepthStencilState = DepthStencilState.Default;
             _graphicsDevice.RasterizerState = RasterizerState.CullCounterClockwise;
             _acaciaLeavesParam.SetValue(0f);
             _acaciaFootEarthParam.SetValue(Vector3.Zero);
@@ -654,6 +668,25 @@ namespace Prazsky.Core.Render
             //And the hearths the fires stand in: one draw per fire, because the firelight on a ring is its
             //own fire's and they do not flicker together.
             DrawHearthStones(frame);
+        }
+
+        //Whether a draw at this detail and these meshes takes a bucket, and its instances
+        private static bool Drawn(ScatterBucket bucket, bool detail, bool fine, out VertexBuffer instances, out int count)
+        {
+            instances = null;
+            count = 0;
+            if (bucket.DetailOnly && !detail) return false;
+            if (bucket.LowOnly && detail) return false;
+            if (bucket.FineMeshes is bool meshes && meshes != fine) return false;
+            (instances, count) = Drawn(bucket, fine);
+            return count > 0;
+        }
+
+        private void DrawInstances(IProceduralMesh mesh, VertexBuffer instances, int count)
+        {
+            InstanceBinding.Set(_graphicsDevice, mesh.VertexBuffer, 0, instances, 0);
+            _graphicsDevice.Indices = mesh.IndexBuffer;
+            _graphicsDevice.DrawInstanced(PrimitiveType.TriangleList, 0, 0, mesh.PrimitiveCount, count);
         }
 
         //The frustum a pass splits the scatter's swaps by: the camera's, or the sun's map's box. One instance, set per pass
@@ -911,9 +944,7 @@ namespace Prazsky.Core.Render
         {
             if (_savannaScatter == null) return;
 
-            _acaciaEffect.CurrentTechnique = _acaciaShadowTechnique;
             _acaciaEffect.Parameters["ShadowViewProjection"].SetValue(shadowViewProjection);
-            _acaciaEffect.CurrentTechnique.Passes[0].Apply();
 
             ScatterBucket[] buckets = _savannaScatter.Buckets;
             bool fine = Services.FineMeshes;
@@ -933,15 +964,15 @@ namespace Prazsky.Core.Render
                 (VertexBuffer instances, int count) = Drawn(bucket, fine);
                 if (count == 0) continue;
                 _acaciaLeavesParam.SetValue(bucket.Leaves);
+                _acaciaEffect.CurrentTechnique = _acaciaPrograms.CasterFor(bucket);
                 _acaciaEffect.CurrentTechnique.Passes[0].Apply();
-
-                InstanceBinding.Set(_graphicsDevice, bucket.Mesh.VertexBuffer, 0, instances, 0);
-                _graphicsDevice.Indices = bucket.Mesh.IndexBuffer;
-                _graphicsDevice.DrawInstanced(PrimitiveType.TriangleList, 0, 0, bucket.Mesh.PrimitiveCount, count);
+                DrawInstances(bucket.Mesh, instances, count);
             }
 
             if (_hearthStoneInstances != null && _hearthStoneMeshes != null)
             {
+                _acaciaEffect.CurrentTechnique = _acaciaPrograms.SolidCaster;
+                _acaciaEffect.CurrentTechnique.Passes[0].Apply();
                 for (int fire = 0; fire < _hearthStoneInstances.Length; fire++)
                 {
                     ModelInstance[] instances = _hearthStoneInstances[fire];
@@ -955,7 +986,7 @@ namespace Prazsky.Core.Render
             }
 
             _acaciaLeavesParam.SetValue(0f);
-            _acaciaEffect.CurrentTechnique = _acaciaTechnique;
+            _acaciaEffect.CurrentTechnique = _acaciaPrograms.Solid;
         }
 
         /// <inheritdoc/>

@@ -142,6 +142,40 @@ namespace BS3D.Tests
             Assert.Empty(failures);
         }
 
+        //The planting's leaf cards (#1299), whose depth goes first on High and Ultra as a ground's does, and whose shading is then tested
+        //for the very depth that was laid. So the two run one vertex program and make one cut, read to the letter: one that differed would
+        //leave depth where no colour is written, or colour over the hole it cut. And only the cards' own program may cut at all: a trunk, a bush
+        //or a boulder whose program can discard is shaded in full behind whatever stands in front of it
+        [Fact]
+        public void TheLeafCardsDepthCutsAsTheyDoAndNothingElsePlantedCuts()
+        {
+            EffectSource acacia = Read(Path.Combine(Shaders, "Acacia.fx"));
+            Technique cards = acacia.Techniques["AcaciaLeaves"], depth = acacia.Techniques["AcaciaLeafDepth"];
+            Assert.Equal(cards.Vertex, depth.Vertex);
+
+            (string Function, string Argument) OneCut(string pixel)
+            {
+                string cut = Assert.Single(acacia.CutsReachedFrom(pixel));
+                string function = cut[..cut.IndexOf('#')], body = Assert.Single(acacia.Bodies[function]);
+                Match site = Regex.Match(body, @"\bclip\s*\(");
+                return (function, Argument(body, site.Index + site.Length));
+            }
+
+            (string shade, string shaded) = OneCut(cards.Pixel);
+            Assert.Equal(shaded, OneCut(depth.Pixel).Argument);
+
+            //The shared body cuts under its `leaves` flag alone, the third thing it is handed, and only the cards' program raises it
+            Assert.Matches(@"if\s*\(leaves\)\s*\{\s*clip\s*\(", Assert.Single(acacia.Bodies[shade]));
+            string[] Running(string arguments) => acacia.Techniques
+                .Where(t => acacia.Bodies[t.Value.Pixel].Any(b => Regex.IsMatch(b, $@"\b{shade}\s*\({arguments}")))
+                .Select(t => t.Key).OrderBy(t => t, StringComparer.Ordinal).ToArray();
+            string[] sharing = Running(string.Empty);
+            _output.WriteLine($"{shade} is run by {string.Join(", ", sharing)}");
+            Assert.Equal(new[] { "Acacia", "AcaciaBarkRelief", "AcaciaFull", "AcaciaLeaves", "AcaciaStone", "AcaciaStraw" }, sharing);
+            Assert.Equal(new[] { "AcaciaLeaves" }, Running(@"\s*input\s*,\s*front\s*,\s*true\b"));
+            Assert.Equal(sharing.Length - 1, Running(@"\s*input\s*,\s*front\s*,\s*false\b").Length);
+        }
+
         //A ground's one cut that its twin does not make (TwinsOfUncutDraws): the clip()'s argument must read as uncut.Clip,
         //and every call of the cut's function must hand it uncut.Flag first, so the cut fires only where the flag is up
         private static IEnumerable<string> SparingFailures(string effect, string twin, EffectSource source, string groundPixel, UncutDraws uncut)
@@ -225,6 +259,8 @@ namespace BS3D.Tests
             text = Regex.Replace(text, @"//[^\n]*", string.Empty);
             text = Regex.Replace(text, @"\\\r?\n", " ");
             text = Regex.Replace(text, @"^[ \t]*#[^\n]*", string.Empty, RegexOptions.Multiline);
+            //The one macro that stands among an entry point's parameters (ShaderTarget.fxh), read as what it declares
+            text = Regex.Replace(text, @"\bFRONT_FACE\s*\(\s*(\w+)\s*\)", "bool $1");
 
             var effect = new EffectSource();
             int depth = 0, headerStart = 0, open = 0;

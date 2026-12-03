@@ -889,6 +889,9 @@ namespace Testbed
             //#1130: "terraindepth=0" draws every terrain once with depth writes on instead of laying its depth through its twin first
             _sceneRenderer.TerrainDepthFirst = _options.TerrainDepthFirst;
 
+            //#1299: "leafdepth=0" shades every leaf card where it lies instead of laying the cards' depth first
+            _sceneRenderer.LeafDepthFirst = _options.LeafDepthFirst;
+
             //#471 PROBE: "shadow=" pins SceneRenderer.ShadowScale so a sun shadow map can be measured and
             //photographed against its own absence WITHOUT a second build - 0 is what a scene with no map
             //renders, exactly. It is alternable (see ApplyVariant), which is the point: alt=shadow=0;shadow=1
@@ -1461,7 +1464,7 @@ namespace Testbed
         /// behind alike and <see cref="MarkVariantSwitch"/> waits out (#1129).
         /// </summary>
         private static readonly string[] ALTERNATION_DIALS =
-            { "arena", "capprobe", "scene", "sky", "balls", "colourcue", "ssaa", "msaa", "rscale", "detail", "finemeshes", "fardetail", "wear", "wearage", "envorder", "skyorder", "skyres", "bdres", "terraindepth","cityreflect", "cityreflectreach", "cityreflectsteps", "shadow", "shadowmap", "ballshadow", "glassshadow", "exposure", "nopost", "volcano", "aurora", "cavern", "meadow", "mountain", "forest", "mars", "outback" };
+            { "arena", "capprobe", "scene", "sky", "balls", "colourcue", "ssaa", "msaa", "rscale", "detail", "finemeshes", "fardetail", "wear", "wearage", "envorder", "skyorder", "skyres", "bdres", "terraindepth", "leafdepth", "cityreflect", "cityreflectreach", "cityreflectsteps", "shadow", "shadowmap", "ballshadow", "glassshadow", "exposure", "nopost", "volcano", "aurora", "cavern", "meadow", "mountain", "forest", "mars", "outback" };
 
         /// <summary>
         /// Prints the sweep's plan before the first window, and names anything it will not switch. A pin that
@@ -1695,6 +1698,11 @@ namespace Testbed
                     //"terraindepth=0;terraindepth=1" is identical unless the twin and its ground disagree on this GPU (#1130)
                     case "terraindepth":
                         _sceneRenderer.TerrainDepthFirst = pin.Value is not ("0" or "false" or "off");
+                        break;
+
+                    //Whether a supersampled frame lays the leaf cards' depth before shading them (#1299)
+                    case "leafdepth":
+                        _sceneRenderer.LeafDepthFirst = pin.Value is not ("0" or "false" or "off");
                         break;
 
                     //On/off like the switch it mirrors: "nopost=1" is the argument, "nopost=0" the authored look

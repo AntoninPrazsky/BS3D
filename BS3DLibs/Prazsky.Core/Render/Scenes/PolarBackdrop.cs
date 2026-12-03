@@ -50,7 +50,7 @@ namespace Prazsky.Core.Render
 
             ApplyPolarParameters();
 
-            _plants = new PlantPass(services.GraphicsDevice, content);
+            _plants = new PlantPass(services, content);
             _camp = new PolarPlanting(services.GraphicsDevice, (x, z) => TerrainMirror.Polar(x, z, _polarConfig), _polarConfig.CampCentre,
                 _polarConfig.CampTurn);
         }

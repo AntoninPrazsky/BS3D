@@ -20,6 +20,15 @@ Pravidla:
 
 ---
 
+## 2026-12-03 — #1299 Hloubka listů předem — desktop RDT-PC, Claude Code (bs3d-08)
+
+- Listové karty mají vlastní program (`AcaciaLeaves`) a na High a Ultra se nejdřív zapíše jejich hloubka, teprve pak se stínují (rovný test hloubky). `PlantPrograms` je společný pro `PlantPass` i savanu. Obraz je stejný do pixelu.
+- Úspora na desktopu při `ssaa=2`: les 0,7-1,6 ms, savana 0,7, louka 0,3-0,4. Úvodní obrazovka hry nad lesem na Ultra 12,28 → 11,14 ms.
+- **Poučení 1:** `clip()` za nevybranou větví pořád ruší časný test hloubky. Kmeny, keře a kameny se kvůli listům stínovaly i za vším, co je zakrývá.
+- **Poučení 2:** stínování na položené hloubce musí řezat znovu. Bez řezu vyhrála odříznutá část karty pixel tam, kde protíná jinou kartu přesně v její hloubce (0,3 % pixelů lesa).
+- **Poučení 3:** výsadba hýbe snímkem o půl milisekundy, proto měřit vždy více `sceneseed`.
+- Neměřeno na referenčním APU ani na telefonu (tam je jen rozdělení programů). Popis: `docs/rendering/plant-programs.md`.
+
 ## 2026-12-03 — #1286 průlet lesem ukazuje lampy a větrník — desktop RDT-PC, Claude Code (bs3d-08)
 
 Hotovo: průlet má čtyři záběry ve stejných deseti sekundách. Les shora, háj ve světle lamp, jeřáb podél lampy, až se vedle stínítka objeví větrník, a jeřáb z korun k větrníku. Dřív šel druhý záběr k nejhustšímu háji celého lesa a ten stál většinou ve tmě na kopcích; třetí končil téměř černým obrazem.

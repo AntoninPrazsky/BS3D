@@ -72,7 +72,7 @@ namespace Prazsky.Core.Render
             _mountainSnowEffect = content.Load<Effect>("Shaders/Snow").Clone();
             _mountainSnowLook = Snowfall.Prepare(_mountainSnowEffect, _mountainConfig.Snow);
 
-            _plants = new PlantPass(services.GraphicsDevice, content);
+            _plants = new PlantPass(services, content);
             _berm = new IslandBermPlanting(services.GraphicsDevice, (x, z) => TerrainMirror.Mountain(x, z, _mountainConfig),
                 BERM_SEED + Services.SeedOffset,
                 earth: _mountainConfig.RockColorLight.ToVector3(), earthDry: _mountainConfig.RockColor.ToVector3() * 1.6f,

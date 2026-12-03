@@ -139,7 +139,7 @@ namespace Prazsky.Core.Render
             _eruptionPast2 = _fountainEffect.Parameters["EruptionPast2"];
             _eruptionPast3 = _fountainEffect.Parameters["EruptionPast3"];
             _ashEffect = content.Load<Effect>("Shaders/Ash");
-            _plants = new PlantPass(_graphicsDevice, content);
+            _plants = new PlantPass(services, content);
 
             ApplyVolcanoParameters();
             BuildVolcanoBuffers();

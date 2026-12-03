@@ -15,6 +15,7 @@ Three rules govern most of it. **The scene renders in linear radiance and is ton
 - [Glass](rendering/glass.md): the cup's refraction, the crystal and drain glass, the ceiling plate bending a frame copy.
 - [Colour decoding and the lighting model](rendering/lighting-model.md): where colours decode, Blinn-Phong plus specular ambient, per-draw uniforms, polished metal.
 - [The instanced effect's files](rendering/instanced-effect.md): `InstancedModel.fx`'s includes, the constant-buffer rule, shader warnings.
+- [The planting's programs](rendering/plant-programs.md): `Acacia.fx`'s programs and who may cut, the leaf cards' depth laid first on High and Ultra, what each saves.
 - [Ball rendering](rendering/ball-rendering.md): buckets, burial, emission, the LOD ladder, the display-pixel dissolve, relief, Testbed arguments.
 - [The palette](rendering/ball-palette.md): the thirteen colours, measuring them, navy and olive, `nooverc`.
 - [Ball shading styles](rendering/ball-styles.md): the style system, what every technique owes, the ten styles and their traps, the #737 colour cue (a painted figure per colour, one of four figure sets per style, on by default), what each layer of each style does as a ball shrinks on screen and the check that a ball keeps its detail between the menu's close pass and the play view ("What fades where", #1216), and what each style costs with the cue on and off (#1215).

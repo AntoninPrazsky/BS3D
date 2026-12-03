@@ -106,7 +106,7 @@ namespace Prazsky.Core.Render
             _sceneLightCount = _forestEffect.Parameters["SceneLightCount"];
             _turbine = new ForestTurbine(services.GraphicsDevice, _forestEffect, config);
 
-            _plants = new PlantPass(services.GraphicsDevice, content);
+            _plants = new PlantPass(services, content);
             _berm = new IslandBermPlanting(services.GraphicsDevice, (x, z) => TerrainMirror.Forest(x, z, _forestConfig),
                 ForestScatterRenderer.DEFAULT_SEED + Services.SeedOffset,
                 earth: _forestConfig.EarthColor.ToVector3() * 2.5f, earthDry: _forestConfig.LitterColorDark.ToVector3(),

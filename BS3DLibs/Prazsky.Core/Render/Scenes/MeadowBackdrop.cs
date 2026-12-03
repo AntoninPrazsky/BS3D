@@ -67,7 +67,7 @@ namespace Prazsky.Core.Render
 
             _graphicsDevice = services.GraphicsDevice;
             _patch = new MeadowPatch(_graphicsDevice, _meadowConfig);
-            _plants = new PlantPass(_graphicsDevice, content);
+            _plants = new PlantPass(services, content);
 
             _scatter = new MeadowScatter(_graphicsDevice, _meadowConfig, MeadowScatter.DEFAULT_SEED + Services.SeedOffset);
         }

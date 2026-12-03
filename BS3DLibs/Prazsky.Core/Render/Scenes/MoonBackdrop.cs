@@ -91,7 +91,7 @@ namespace Prazsky.Core.Render
             //The rover's tracks (#746): pressed into the plain the shader draws, along the traverse MoonPlanting keeps its rocks off
             RoverTracks.Push(_moonEffect, MoonPlanting.TRAVERSE_PATH);
 
-            _plants = new PlantPass(_graphicsDevice, content);
+            _plants = new PlantPass(services, content);
             //On the ground as the grid draws it, not the exact field (see MoonPlanting's height)
             MoonTerrainConfig terrain = _moonConfig.Terrain;
             //The ground as the grid draws it, and the dust drifted against the drum (#983) built off it, so its outer edge goes

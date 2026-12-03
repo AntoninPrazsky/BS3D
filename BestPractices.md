@@ -153,6 +153,13 @@ savanna, and nothing off the desert, which draws no plants through it. So when a
 take it, give those draws a program of their own (the `MeadowReduced` pattern: one body, literal flags) rather than a
 branch in the program everything else runs.
 
+**And a `clip()` behind a branch not taken still costs the early depth test.** A program that may discard writes its depth only
+after it has run, whatever the branch decides, so nothing it draws is turned away by its own draw. The leaf cards' cut sat in the
+plants' one program too, and every trunk, bush and boulder was shaded in full behind whatever hid it. A program of its own for the
+cards (#1299) took 0.35 ms off the forest and 0.37 off the savanna on the desktop at High, with the picture the same to the pixel. So **the cut is the first
+thing to give a program of its own**, and where the cut things themselves lie many deep, lay their depth first
+(`docs/rendering/plant-programs.md`).
+
 The counter-lesson matters equally: know *why* a "branchless on purpose" comment exists before overruling
 it. Both of these functions sit near derivative-driven code, and the original comments guarded real
 derivative-coherence concerns — which a uniform branch does not violate, but a data-dependent one would.

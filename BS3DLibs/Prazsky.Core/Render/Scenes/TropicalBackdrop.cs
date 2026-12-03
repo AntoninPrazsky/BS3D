@@ -200,7 +200,7 @@ namespace Prazsky.Core.Render
             BuildTropicalBuffers();
 
             //Sand drifted against the drum, a few pale bits of coral and shell strewn past its foot
-            _plants = new PlantPass(_graphicsDevice, content);
+            _plants = new PlantPass(services, content);
             _berm = new IslandBermPlanting(_graphicsDevice, (x, z) => TerrainMirror.Tropical(x, z, _tropicalConfig), BERM_SEED + Services.SeedOffset,
                 earth: _tropicalConfig.Terrain.SandColor.ToVector3() * 0.8f, earthDry: _tropicalConfig.Terrain.SandColor.ToVector3(),
                 cover: _tropicalConfig.Terrain.SandColor.ToVector3() * 0.85f, coverDry: _tropicalConfig.Terrain.SandColor.ToVector3(), coverDapple: 0.3f,
