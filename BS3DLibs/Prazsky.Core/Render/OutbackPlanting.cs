@@ -102,17 +102,18 @@ namespace Prazsky.Core.Render
                 return (MathF.Cos(a) * d, MathF.Sin(a) * d);
             }
 
-            ModelInstance Planted(float x, float z, float size, float reach, float sink, float tilt)
+            ModelInstance Planted(float x, float z, float size, float reach, float sink, float tilt, bool laid)
             {
                 float yaw = (float)rng.NextDouble() * MathHelper.TwoPi;
                 float lean = ((float)rng.NextDouble() - 0.5f) * tilt;
                 Vector4 tint = new((float)rng.NextDouble(), ((float)rng.NextDouble() - 0.5f) * 0.2f, 0f, 0f);
+                if (laid) return new ModelInstance(Matrix.CreateScale(size) * Matrix.CreateRotationY(yaw) * LaidOnTheGround(height, x, z, reach * size, sink * size), tint);
                 return new ModelInstance(Matrix.CreateScale(size) * Matrix.CreateRotationX(lean) * Matrix.CreateRotationY(yaw)
                     * Matrix.CreateTranslation(x, Ground(x, z, reach * size) - sink * size, z), tint);
             }
 
             void Scatter(List<ModelInstance>[] into, int count, float sizeMin, float sizeMax, float reach, float margin, float sink, float tilt,
-                float from = NEAREST, float to = FARTHEST)
+                float from = NEAREST, float to = FARTHEST, bool laid = false)
             {
                 for (int i = 0, tries = 0; i < count && tries < count * 10; tries++)
                 {
@@ -120,7 +121,7 @@ namespace Prazsky.Core.Render
                     float size = MathHelper.Lerp(sizeMin, sizeMax, (float)rng.NextDouble());
                     int variant = rng.Next(into.Length);
                     if (OnRock(x, z, margin + reach * size)) continue;
-                    into[variant].Add(Planted(x, z, size, reach, sink, tilt));
+                    into[variant].Add(Planted(x, z, size, reach, sink, tilt, laid));
                     i++;
                 }
             }
@@ -142,8 +143,8 @@ namespace Prazsky.Core.Render
                 spinifexFar[m] = Own(SpinifexMesh(device, hummock, 7490 + m, FAR_NEEDLES));
                 spinifexCaster[m] = Own(SpinifexMesh(device, hummock, 7490 + m, CASTER_NEEDLES));
             }
-            Scatter(spinifexAt, SPINIFEX_NEAR, 0.7f, 1.6f, 1f, 1f, 0.06f, 0.15f, NEAREST, SPINIFEX_NEAR_TO);
-            Scatter(spinifexFarAt, SPINIFEX_FAR, 0.9f, 1.8f, 1f, 1f, 0.06f, 0.15f, SPINIFEX_NEAR_TO, FARTHEST);
+            Scatter(spinifexAt, SPINIFEX_NEAR, 0.7f, 1.6f, 1f, 1f, HUMMOCK_SINK, 0f, NEAREST, SPINIFEX_NEAR_TO, laid: true);
+            Scatter(spinifexFarAt, SPINIFEX_FAR, 0.9f, 1.8f, 1f, 1f, HUMMOCK_SINK, 0f, SPINIFEX_NEAR_TO, FARTHEST, laid: true);
             for (int m = 0; m < spinifex.Length; m++)
             {
                 //The near band at full needles where FineMeshes is on, and as the far band's hummock below it
@@ -184,15 +185,17 @@ namespace Prazsky.Core.Render
                     detailOnly: false, leaves: 3f, fineMeshes: true), OutbackLayer.Saltbush);
             }
 
-            //--- The dead timber: logs and limbs lying where they fell, bleached
+            //--- The dead timber: logs and limbs lying where they fell, bleached. They wear the rocks' surface (#777) over their
+            //bark: lying on the ground with their whole side to the lens (#1225) the smooth logs read as plastic pipe, and its pits,
+            //cracks and red dust read as wood the sun has split
             var timber = new DeadwoodMesh[3];
             var timberAt = Lists(timber.Length);
             for (int m = 0; m < timber.Length; m++) timber[m] = Own(new DeadwoodMesh(device, 2.4f + 1.2f * m, 0.14f + 0.04f * m, 7500 + m));
-            Scatter(timberAt, DEADWOOD_COUNT, 0.7f, 1.4f, 1.8f, 1f, 0.15f, 0.12f);
+            Scatter(timberAt, DEADWOOD_COUNT, 0.7f, 1.4f, 1.8f, 1f, TIMBER_SINK, 0f, laid: true);
             for (int m = 0; m < timber.Length; m++)
                 if (timberAt[m].Count > 0)
                     Add(new ScatterBucket(device, timber[m], timberAt[m], TIMBER, TIMBER_DRY, dapple: 0f, bark: 0.5f,
-                        detailOnly: false, earthed: true), OutbackLayer.Timber);
+                        detailOnly: false, earthed: true, stone: 0.7f, footDust: GIBBER_DUSTED), OutbackLayer.Timber);
 
             //--- The trees: mulga (upright, dark, feathery) and dead ones, most of them at a formation's foot
             var trees = new List<AcaciaMesh>();
@@ -221,7 +224,7 @@ namespace Prazsky.Core.Render
                 int variant = rng.Next(trees.Count);
                 float size = 0.85f + 0.35f * (float)rng.NextDouble();
                 if (r < NEAREST + 6f || r > FARTHEST || OnRock(x, z, 3f)) continue;
-                treeAt[variant].Add(Planted(x, z, size, 0.3f, 0.05f, 0.08f));
+                treeAt[variant].Add(Planted(x, z, size, 0.3f, 0.05f, 0.08f, laid: false));
                 i++;
             }
             for (int m = 0; m < trees.Count; m++)
@@ -270,18 +273,40 @@ namespace Prazsky.Core.Render
         private const int NEEDLES = 130, FAR_NEEDLES = 50, CASTER_NEEDLES = 24;
         private const float NEEDLE_WIDTH = 0.022f, NEEDLE_ROOT = 0.12f;
 
+        //How high over the hummock's foot a needle starts and how high the lowest one ends, and how deep the foot stands in the
+        //ground, all in shares of the radius: the needles start out of the soil and not one of them ends in it (#1225)
+        private const float NEEDLE_ROOT_Y = 0.02f, NEEDLE_TIP_Y = 0.03f, HUMMOCK_SINK = 0.015f;
+
+        //A log's mesh lies an eighth of its own thickness in the ground by itself (DeadwoodMesh), and this much of the size deeper
+        private const float TIMBER_SINK = 0.045f;
+
+        /// <summary>
+        /// The stand of a hummock and of a log (#1225): on the ground under its middle and laid on that ground's slope, which is
+        /// taken across its own width. Both lie along the ground, a hummock's lowest needles a few hundredths of its radius over
+        /// it, so neither has the slack for the seat everything else here has (the lowest ground under the footprint, a share of
+        /// the size deeper, leaning a few degrees any way). On that one every needle began under the ground and a sixth of them
+        /// had a third of their length in it, and two logs in five had an end wholly buried.
+        /// </summary>
+        private static Matrix LaidOnTheGround(Func<float, float, float> height, float x, float z, float reach, float sink)
+        {
+            Vector3 up = Vector3.Normalize(new Vector3(height(x - reach, z) - height(x + reach, z), 2f * reach, height(x, z - reach) - height(x, z + reach)));
+            Vector3 right = Vector3.Normalize(Vector3.Cross(up, Vector3.UnitZ)), back = Vector3.Cross(right, up);
+            return new Matrix(new Vector4(right, 0f), new Vector4(up, 0f), new Vector4(back, 0f), new Vector4(x, height(x, z) - sink, z, 1f));
+        }
+
         /// <summary>
         /// One spinifex hummock (#749): <paramref name="needles"/> stiff needles from one root out to a dome a unit
         /// across and <paramref name="height"/> high, low ones nearly flat over the ground, high ones standing up, every needle
         /// a thin triangle emitted once for each face (wound clockwise seen from that face, CLAUDE.md's rule). Its normal is
         /// half the face's and half the dome's, so the hummock shades as a mound and each needle still reads by its face.
         /// </summary>
-        internal static UploadedMesh SpinifexMesh(GraphicsDevice device, float height, int seed, int needles)
+        internal static HummockMesh SpinifexMesh(GraphicsDevice device, float height, int seed, int needles)
         {
             const float radius = 1f;
             Random rng = new(seed);
             var v = new List<VertexPositionNormalTexture>();
             var idx = new List<short>();
+            var made = new (Vector3 Root, Vector3 Tip)[needles];
 
             for (int n = 0; n < needles; n++)
             {
@@ -289,9 +314,11 @@ namespace Prazsky.Core.Render
                 //Elevation from the ground to near upright, more of them low: a hummock is wider than it is high
                 float elevation = MathHelper.PiOver2 * 0.92f * (float)rng.NextDouble();
                 float reach = 0.8f + 0.25f * (float)rng.NextDouble();
-                Vector3 tip = new(MathF.Cos(elevation) * MathF.Cos(azimuth) * radius * reach, MathF.Sin(elevation) * height * reach + 0.03f,
+                Vector3 tip = new(MathF.Cos(elevation) * MathF.Cos(azimuth) * radius * reach, MathF.Sin(elevation) * height * reach + NEEDLE_TIP_Y,
                     MathF.Cos(elevation) * MathF.Sin(azimuth) * radius * reach);
-                Vector3 root = new Vector3(tip.X, 0f, tip.Z) * NEEDLE_ROOT * (float)rng.NextDouble() + new Vector3(0f, 0.02f, 0f);
+                Vector3 root = new Vector3(tip.X, 0f, tip.Z) * NEEDLE_ROOT * (float)rng.NextDouble() + new Vector3(0f, NEEDLE_ROOT_Y, 0f);
+
+                made[n] = (root, tip);
 
                 Vector3 along = Vector3.Normalize(tip - root);
                 float turn = (float)rng.NextDouble() * MathHelper.Pi;
@@ -318,7 +345,16 @@ namespace Prazsky.Core.Render
                 }
             }
 
-            return new UploadedMesh(device, v, idx, new BoundingSphere(new Vector3(0f, height * 0.4f, 0f), radius * 1.1f));
+            return new HummockMesh(device, v, idx, new BoundingSphere(new Vector3(0f, height * 0.4f, 0f), radius * 1.1f), made);
+        }
+
+        /// <summary>A hummock and the needles it was made of, root and tip, which a test stands on the plain (#1225).</summary>
+        internal sealed class HummockMesh : UploadedMesh
+        {
+            public IReadOnlyList<(Vector3 Root, Vector3 Tip)> Needles { get; }
+
+            public HummockMesh(GraphicsDevice device, List<VertexPositionNormalTexture> v, List<short> idx, BoundingSphere bounds,
+                (Vector3 Root, Vector3 Tip)[] needles) : base(device, v, idx, bounds) => Needles = needles;
         }
 
         private static List<ModelInstance>[] Lists(int count)

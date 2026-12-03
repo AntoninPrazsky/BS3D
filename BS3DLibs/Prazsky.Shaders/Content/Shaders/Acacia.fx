@@ -26,6 +26,9 @@
 //its storm deck the ground gets a sixth of the sun, and a wood in full sun on that ground stood out as pale cones, and so
 //does the forest's dressing (#1121), whose leaves in full sun under the overcast lid were the lightest thing in the wood.
 #include "Clouds.fxh"
+//The outback's formations' baked shadow on what is planted round them (#1226), off (its area zero) in every other scene:
+//PlantPass.SetTerrainShadow states it for the one pass that has it and takes it off after the draw.
+#include "TerrainShadow.fxh"
 
 float4x4 View;
 float4x4 Projection;
@@ -605,6 +608,7 @@ float4 AcaciaShade(AcaciaVertexOutput input, bool front, bool stone, bool barkRe
     [branch]
     if (ShadowStrength > 0.0)
         shadow = SunShadow(input.WorldPosition, N, SunDirection);
+    shadow = min(shadow, TerrainSunShadow(GroundUnderSunRay(input.WorldPosition, input.RootY, SunDirection)));
     shadow *= CloudSunlight(input.WorldPosition, SunDirection);
 
     float3 color = albedo * (ambient + SunColor * (ndotl * shadow));
