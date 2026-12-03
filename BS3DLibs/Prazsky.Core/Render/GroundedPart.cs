@@ -30,7 +30,8 @@ namespace Prazsky.Core.Render
         /// the lens is farther out on its bearing than anything in the arena. That upright plane at the island's edge parts the
         /// two: what is asked about is outside it whole and the arena inside, so from a lens beyond it nothing in the arena can
         /// cover it, and from one within it, it can cover nothing in the arena. The savanna's fires (#1266,
-        /// <c>CampfireOrderTests</c> holds them to being outside) and the sea's breakers (#1267).
+        /// <c>CampfireOrderTests</c> holds them to being outside) and the sea's breakers (#1267), which are asked about by the foot of
+        /// the wall they strike: their mist drifts in over the rim, thin by then.
         /// </summary>
         public static bool StandsBeforeArena(Vector3 position, Vector3 lens) =>
             lens.X * position.X + lens.Z * position.Z > ArenaIsland.RADIUS * MathF.Sqrt(position.X * position.X + position.Z * position.Z);

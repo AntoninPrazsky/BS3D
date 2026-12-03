@@ -260,8 +260,8 @@ namespace Prazsky.Core.Render
 
             //Depth-read, not depth-write: a missed ball falls through the surface and the sea has to stop
             //claiming the depth under the waterline so the ball's own pixels run (and fade) instead of being
-            //depth-killed by the surface plane. The island draws after this and is opaque, so it still writes
-            //and owns its own depth; only the open water gives the depth up (#131).
+            //depth-killed by the surface plane. The island is drawn before this (#1267) or after it and is opaque, so it
+            //owns its own depth either way; only the open water gives the depth up (#131).
             _graphicsDevice.DepthStencilState = DepthStencilState.DepthRead;
 
             //Opaque and CullNone (one open surface, read from above and through the crests), and it puts back
