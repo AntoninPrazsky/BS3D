@@ -20,6 +20,16 @@ Pravidla:
 
 ---
 
+## 2026-12-03 — #1251 přehled všech testů — desktop RDT-PC, Claude Code (bs3d-08)
+
+Hotovo: tabulka skupin s verdikty a čísly je v issue. Testy v CI běží 2 minuty místo 8, na desktopu 75 s místo 183 s. Smazané jsou čtyři testy, které jen opisovaly vzorec shaderu, a v šesti dalších třídách takové řádky.
+
+Do kódu jsem zkusmo dal 36 drobných chyb. Testy jich 17 zachytily, 8 ukázalo skutečnou mezeru (dnes má každá test), zbytek nic nemění nebo je to vzhled. Pravidla kampaně (odemykání, přeskakování) proto leží v knihovně jako `CampaignRules`, kde na ně testy dosáhnou.
+
+⚠ Červené CI za poslední tři měsíce skoro nikdy nebyla chyba hry, ale nestálý test: závislost na pořadí vláken, na GC nebo na volném vláknu poolu.
+
+⚠ Test, který čte zdroják, drží číslo na dvou místech nebo zákaz v celém repu. Vzorec shaderu řádek po řádku ne: spadne při každém přepsání a špatný obraz pustí.
+
 ## 2026-12-03 — #1265 skleněný strop skrz trychtýř — desktop RDT-PC, Claude Code (bs3d-08)
 
 Hotovo: deska stropu je zespodu vidět i skrz sklo trychtýře. Nebylo to jen Snem, ale každou scénou s ostrovem zespodu otevřeným, a ne při hraní (tam je pořadí správně od #1013), ale v letu scény přehraném nad menu, v Testbedu a v editoru map.

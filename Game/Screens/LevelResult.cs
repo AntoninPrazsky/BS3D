@@ -86,7 +86,7 @@ namespace BS3D.Screens
 
         /// <summary>
         /// Whether what shuts the next entry is the <b>sequence</b> rather than the price (#397) — it lies past
-        /// the campaign's frontier (<c>BS3DGame.IsLevelBeyondReach</c>), however many stars the player holds.
+        /// the campaign's frontier (<c>CampaignRules.IsLevelBeyondReach</c>), however many stars the player holds.
         /// <para>
         /// A clear moves the frontier past the level it cleared <i>only when that level was the frontier</i>.
         /// Replaying a level cleared out of order — the author's own save holds twenty-eight past its frontier,
