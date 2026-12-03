@@ -58,7 +58,7 @@ namespace Prazsky.Core.Render
     /// <summary>
     /// The forest's separately drawn layers, for <see cref="SceneRenderer.ForestLayers"/> (#1099, #1122, #1102): the floor (the
     /// camera grid), its far ring and the bank the island sits in (#1102 split them out of the floor), the far stand, High and
-    /// Ultra's dressing (the broadleaves' wood, their twigs, their leaf cards, the ferns), the bank's stones; and the host's wood
+    /// Ultra's dressing (the grown broadleaves' wood, their twigs, their leaf cards, the ferns, and the understorey whole, #1221), the bank's stones; and the host's wood
     /// (<see cref="ForestScatterRenderer.Layers"/>, which the host sets from the same value): the spruces, the needles on the near
     /// crowns (off draws those crowns' plain program), the rocks, stumps and dead wood, and what the host's wood and the dressing
     /// cast into the sun's map; and the lamps round the island (#1166: the host's <see cref="ForestLamps"/>, their lights on
@@ -69,9 +69,9 @@ namespace Prazsky.Core.Render
     {
         None = 0, Floor = 1, FarStand = 2, Broadleaves = 4, Twigs = 8, Leaves = 16, Ferns = 32, Stones = 64,
         Spruces = 128, Needles = 256, Deadwood = 512, WoodShadow = 1024, LeafShadow = 2048, FarRing = 4096, Bank = 8192,
-        Lamps = 16384, Turbine = 32768,
+        Lamps = 16384, Turbine = 32768, Understorey = 65536,
         All = Floor | FarStand | Broadleaves | Twigs | Leaves | Ferns | Stones | Spruces | Needles | Deadwood | WoodShadow | LeafShadow
-            | FarRing | Bank | Lamps | Turbine
+            | FarRing | Bank | Lamps | Turbine | Understorey
     }
 
     /// <summary>
@@ -461,8 +461,8 @@ namespace Prazsky.Core.Render
         /// radius of the lens, stems and clumps of broad-leaf cards in place of the domes (<see cref="ScatterSwap"/>, #1195) — the meadow's free-standing shrubs, stems and
         /// clumps of broad-leaf cards in place of the lobed loaf the hedgerows keep (<see cref="MeadowShrubMesh"/>, #890) — the spruces of the aurora's
         /// wood and the daytime forest, whose crowns are separate boughs with snow lying on them in lumps instead of a lathe
-        /// of smooth skirts (<see cref="TreeMesh.FineCrown"/>, #733) — the daytime forest's wood twice as thick with saplings, snags and
-        /// logs, its broadleaves in leaf, ferns at its feet and a far stand on its hills (<see cref="ForestScatter.FineConifers"/>,
+        /// of smooth skirts (<see cref="TreeMesh.FineCrown"/>, #733) — the daytime forest's wood twice as thick with young spruces, an
+        /// understorey (<see cref="ForestUnderstorey"/>, #1221), snags and logs, its broadleaves in leaf, ferns at its feet and a far stand on its hills (<see cref="ForestScatter.FineConifers"/>,
         /// <see cref="ForestDressing"/>, #962) — the mountain range (#781): a grid twice as fine
         /// carrying a sixth octave and crags, shaded by a program that lays the rock in three dimensions where the coarser
         /// one projects it on the ground plane — and the cavern's hall (<see cref="CavernGeometry.Detail"/>, #958): 176 cells

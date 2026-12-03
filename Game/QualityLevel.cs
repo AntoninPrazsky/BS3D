@@ -313,7 +313,7 @@ namespace BS3D
         /// of stems, twigs and leaf cards where Low and Medium keep the lobed dome (#883), the meadow's free-standing shrubs as
         /// stems and clumps of broad-leaf cards where Low and Medium, and every hedgerow, keep the lobed loaf (#890), the spruces' crowns as separate
         /// boughs with lumps of snow where Low and Medium keep the lathe of smooth skirts (#733), the daytime forest's wood twice as thick
-        /// with saplings, snags and logs, its broadleaves in leaf, ferns at its feet and a far stand on its hills where Low and Medium keep
+        /// with young spruces, an understorey of young broadleaves and hazels (#1221), snags and logs, its broadleaves in leaf, ferns at its feet and a far stand on its hills where Low and Medium keep
         /// the wood they had (#962), the mountain range on a
         /// grid twice as fine with crags and the rock shaded in three dimensions (#781), and the cavern's hall in 176 cells
         /// along a cube face's edge with every stalactite where Low and Medium use 104 and leave the short ones out (#958), the Moon's

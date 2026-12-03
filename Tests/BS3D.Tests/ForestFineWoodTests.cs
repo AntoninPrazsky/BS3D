@@ -6,7 +6,7 @@ using Xunit.Abstractions;
 namespace BS3D.Tests
 {
     /// <summary>
-    /// High and Ultra's wood in the daytime forest (#962): more trees, saplings and dead wood planted after everything else, and
+    /// High and Ultra's wood in the daytime forest (#962): more trees, young spruces and dead wood planted after everything else, and
     /// the broadleaves grown in leaf. What Low and Medium draw must not move, and the aurora, which plants no more, must get its
     /// own arrays back. Device-free.
     /// </summary>

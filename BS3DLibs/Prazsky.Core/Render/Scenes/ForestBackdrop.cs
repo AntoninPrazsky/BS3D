@@ -96,6 +96,7 @@ namespace Prazsky.Core.Render
             //The lamps first: where no spot in a pole's reach is clear the wood gives way (ForestLampLayout.Plan fells out of
             //the planting), so everything built from the planting comes after
             _lamps = ForestLampLayout.Plan(config, _planting);
+            _planting.Understorey = ForestUnderstorey.Plant(config, _planting, _lamps, ForestScatterRenderer.DEFAULT_SEED + Services.SeedOffset);
             _farStand = new ForestFarStand(services.GraphicsDevice, _forestEffect, config, _planting);
             _dressing = new ForestDressing(services.GraphicsDevice, config, _planting, ForestScatterRenderer.DEFAULT_SEED + Services.SeedOffset);
             _dressingDrawn = _dressing.Buckets;

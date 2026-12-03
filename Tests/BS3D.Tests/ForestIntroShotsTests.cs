@@ -59,6 +59,7 @@ namespace BS3D.Tests
         {
             ForestScatter planting = ForestScatterRenderer.Plant(ForestScatterRenderer.DEFAULT_SEED + roll, Forest, (x, z) => TerrainMirror.Forest(x, z, Forest));
             ForestLampLayout lamps = ForestLampLayout.Plan(Forest, planting);
+            planting.Understorey = ForestUnderstorey.Plant(Forest, planting, lamps, ForestScatterRenderer.DEFAULT_SEED + roll);
             return new[] { false, true }.Select(fine => new Flight(roll, fine, planting, lamps,
                 ForestIntroShots.Build(planting, Conifers, Broadleaves, Forest, lamps, fine, FIELD_OF_VIEW, new Random(roll))));
         }).ToArray());
@@ -76,6 +77,7 @@ namespace BS3D.Tests
                         float scale = new Vector3(tree.World.M11, tree.World.M12, tree.World.M13).Length();
                         yield return new Standing(what, tree.World.Translation, figures[v].Height * scale, figures[v].Crown * scale, what == "a spruce");
                     }
+            foreach (ForestUnderstorey.Standing plant in planting.Understorey.All) yield return new Standing("the understorey", plant.Foot, plant.Height, plant.Reach, false);
         }
 
         private static float Plan(Vector3 a, Vector3 b) => new Vector2(a.X - b.X, a.Z - b.Z).Length();
@@ -180,8 +182,10 @@ namespace BS3D.Tests
             foreach (Flight flight in Flights.Value)
             {
                 IntroShot shot = flight.Shot("the lamp");
-                shot.Pose(0f, out Vector3 start, out _);
-                Vector3 bulb = flight.Lamps.Lamps.MinBy(l => Plan(l.Foot, start)).Bulb;
+                //The lamp it looks at: two poles walked towards each other can leave the lens nearer the other one's
+                shot.Pose(0f, out Vector3 start, out Vector3 ahead);
+                Vector3 bulb = flight.Lamps.Lamps.Where(l => Plan(l.Foot, start) < 30f)
+                    .MaxBy(l => Vector3.Dot(Vector3.Normalize(l.Bulb - start), Vector3.Normalize(ahead - start))).Bulb;
                 foreach (float aspect in ASPECTS)
                     for (int i = 0; i <= POSES; i++)
                         Assert.True(IsIn(InPicture(shot, i / (float)POSES, aspect, bulb)),

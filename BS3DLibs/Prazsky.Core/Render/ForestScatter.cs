@@ -43,7 +43,7 @@ namespace Prazsky.Core.Render
 
         /// <summary>
         /// The wood High and Ultra stand (#962), by mesh variant: each of the arrays above with the config's <c>FineCount</c>
-        /// more of its kind after it (and the trees' saplings, <see cref="ForestTreeConfig.SaplingCount"/>), each variant's
+        /// more of its kind after it (and the young spruces, <see cref="ForestTreeConfig.SaplingCount"/>), each variant's
         /// own instances first, so every instance a lower tier draws is drawn in the same place by this one. The very arrays
         /// above where a config plants no more (the aurora's). Planted after everything else, from the same stream, so the
         /// lower tiers' wood does not move.
@@ -70,6 +70,12 @@ namespace Prazsky.Core.Render
         /// this planting, before any host builds a renderer of it. Null in every other wood.
         /// </summary>
         public StandSpruces Stand { get; internal set; }
+
+        /// <summary>
+        /// The young broadleaves and the hazels between this wood's trees on High and Ultra (#1221): the daytime forest's, which its
+        /// backdrop plants round the wood once the lamps' poles stand in it. Null in every other wood.
+        /// </summary>
+        public ForestUnderstorey Understorey { get; set; }
 
         //No neighbouring-cell occlusion; the instanced shader still expects the vector (W=1 = fully open).
         private static readonly Vector4 NO_OCCLUSION = new(0f, 0f, 0f, 1f);
@@ -180,7 +186,7 @@ namespace Prazsky.Core.Render
                 trees.MinScale, trees.MaxScale, TREE_LEAN, coniferVariants, terrainHeight, rng,
                 trees.ConiferCrownRadius, trunks);
             Broadleaves = Scatter(trees.Count - coniferCount, trees.MinRadius, trees.MaxRadius, trees.Clusters, trees.ClusterSpread,
-                trees.MinScale, trees.MaxScale, TREE_LEAN, broadleafVariants, terrainHeight, rng,
+                trees.BroadleafMinScale, trees.BroadleafMaxScale, TREE_LEAN, broadleafVariants, terrainHeight, rng,
                 trees.CrownRadius, trunks);
 
             //Their own lists: a pile of boulders in one spot reads as a pile, but a boulder inside another
@@ -213,25 +219,21 @@ namespace Prazsky.Core.Render
 
             float coniferShare = MathHelper.Clamp(trees.FineConiferFraction, 0f, 1f);
             int fineConifers = (int)MathF.Round(trees.FineCount * coniferShare);
-            int youngConifers = (int)MathF.Round(trees.SaplingCount * coniferShare);
             ModelInstance[][] moreConifers = Scatter(fineConifers, trees.FineMinRadius, trees.FineMaxRadius, trees.FineClusters,
                 trees.ClusterSpread, trees.MinScale, trees.MaxScale, TREE_LEAN, coniferVariants, terrainHeight, rng,
                 trees.ConiferCrownRadius, trunks);
             ModelInstance[][] moreBroadleaves = Scatter(trees.FineCount - fineConifers, trees.FineMinRadius, trees.FineMaxRadius,
-                trees.FineClusters, trees.ClusterSpread, trees.MinScale, trees.MaxScale, TREE_LEAN, broadleafVariants, terrainHeight,
+                trees.FineClusters, trees.ClusterSpread, trees.BroadleafMinScale, trees.BroadleafMaxScale, TREE_LEAN, broadleafVariants, terrainHeight,
                 rng, trees.CrownRadius, trunks);
 
-            //The saplings: the same meshes at a fraction of the size, the young growth of every age the references stand
-            //between a wood's old trees. Spaced by their own small crowns, among the old trees' feet.
-            ModelInstance[][] saplingConifers = Scatter(youngConifers, trees.FineMinRadius, trees.FineMaxRadius, trees.FineClusters,
+            //The young spruces: the same meshes at a fraction of the size. Spaced by their own small crowns, among the old trees'
+            //feet. The young broadleaves are not a shrunken mesh and are planted after the lamps (ForestUnderstorey, #1221)
+            ModelInstance[][] saplingConifers = Scatter(trees.SaplingCount, trees.FineMinRadius, trees.FineMaxRadius, trees.FineClusters,
                 trees.ClusterSpread, trees.SaplingMinScale, trees.SaplingMaxScale, TREE_LEAN, coniferVariants, terrainHeight, rng,
                 trees.ConiferCrownRadius, trunks);
-            ModelInstance[][] saplingBroadleaves = Scatter(trees.SaplingCount - youngConifers, trees.FineMinRadius,
-                trees.FineMaxRadius, trees.FineClusters, trees.ClusterSpread, trees.SaplingMinScale, trees.SaplingMaxScale, TREE_LEAN,
-                broadleafVariants, terrainHeight, rng, trees.CrownRadius, trunks);
 
             FineConifers = Join(Conifers, moreConifers, saplingConifers);
-            FineBroadleaves = Join(Broadleaves, moreBroadleaves, saplingBroadleaves);
+            FineBroadleaves = Join(Broadleaves, moreBroadleaves);
             FineRocks = Join(Rocks, Scatter(rocks.FineCount, rocks.MinRadius, rocks.MaxRadius, rocks.Clusters, rocks.ClusterSpread,
                 rocks.MinScale, rocks.MaxScale, ROCK_TUMBLE, rockVariants, terrainHeight, rng, ROCK_FOOTPRINT, rockSpace));
             FineStumps = Join(Stumps, Scatter(stumps.FineCount, stumps.MinRadius, stumps.MaxRadius, stumps.Clusters,

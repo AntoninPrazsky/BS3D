@@ -172,6 +172,15 @@ namespace BS3D.Effects
             Trees(scatter.FineConifers, scatter.ConifersAt(fineMeshes), conifers, broadleaf: false);
             Trees(scatter.FineBroadleaves, scatter.BroadleavesAt(fineMeshes), broadleaves, broadleaf: true);
 
+            //The young trees and the hazels High and Ultra grow between them (#1221), at every tier as the trees are
+            if (scatter.Understorey != null)
+                foreach (ForestUnderstorey.Standing plant in scatter.Understorey.All)
+                {
+                    float radius = plant.Reach * LOBES + plant.Height * LEAN;
+                    ground.Add(plant.Foot - Vector3.Up, plant.Foot + Vector3.Up * plant.Height * LOBES, radius);
+                    sight.Add(plant.Foot, plant.Foot + Vector3.Up * plant.Height * LOBES, radius);
+                }
+
             //A snag leans far more than a living tree (SNAG_LEAN, 0.28): its column is as wide as that lean
             //carries its top.
             Columns(ground, scatter.FineSnags, forest.Snags.Length * TALLEST_SNAG, forest.Snags.Length * TALLEST_SNAG * 0.3f);
