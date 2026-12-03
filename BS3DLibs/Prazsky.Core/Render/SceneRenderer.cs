@@ -510,6 +510,17 @@ namespace Prazsky.Core.Render
         }
 
         /// <summary>
+        /// Whether a supersampled frame lays the depth of the planting's leaf cards before shading them (#1299: <c>PlantPass</c> and the savanna's
+        /// own draw). True, the shipped frame. False shades every card where it lies, as below supersampling: the Testbed's
+        /// <c>leafdepth=0</c>, so the two can be priced and photographed in one process. Read per draw.
+        /// </summary>
+        public bool LeafDepthFirst
+        {
+            get => _services.LeafDepthFirst;
+            set => _services.LeafDepthFirst = value;
+        }
+
+        /// <summary>
         /// Whether a distance rule that trades a far thing's detail for frame time reaches farther than High's: Ultra's rung
         /// (#1208). The owner, of the post that compared the tiers: "High has fewer detailed trees than Ultra, and Max has every
         /// tree in detail", where Ultra had drawn High's trees to the tree. It moves the aurora stand's swap from spire to spruce

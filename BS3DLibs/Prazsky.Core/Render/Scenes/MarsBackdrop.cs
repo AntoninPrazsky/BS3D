@@ -147,7 +147,7 @@ namespace Prazsky.Core.Render
             RoverTracks.Push(_marsEffect, MarsTracks.TRAVERSE_PATH);
 
             //The clearing round the island is the plain at LevelY: the craters and the mesas stand far out past it
-            _plants = new PlantPass(_graphicsDevice, content);
+            _plants = new PlantPass(services, content);
             _berm = new IslandBermPlanting(_graphicsDevice, (x, z) => _marsConfig.Terrain.LevelY, BERM_SEED + Services.SeedOffset,
                 earth: _marsConfig.Surface.RustColor.ToVector3(), earthDry: _marsConfig.Surface.StrataColorDark.ToVector3(),
                 //The plain's rust, deeper and redder than its pale pigment: measured against the plain in the issue's

@@ -349,6 +349,13 @@ namespace Testbed.Diagnostics
         public bool TerrainDepthFirst { get; private set; } = true;
 
         /// <summary>
+        /// <c>leafdepth=&lt;0|1&gt;</c>: whether a supersampled frame lays the depth of the planting's leaf cards before shading them
+        /// (<c>SceneRenderer.LeafDepthFirst</c>, #1299). 1, the default, is the shipped frame; 0 shades every card where it lies. An
+        /// <c>alt=</c> dial too: the picture is the same either side of the switch.
+        /// </summary>
+        public bool LeafDepthFirst { get; private set; } = true;
+
+        /// <summary>
         /// <c>cityreflect=&lt;strength&gt;</c>: the city's windows mirroring the towers round them (#1065), the Game's High and
         /// Ultra look - the towers' draw takes <c>InstancedCityReflect</c> over a map of the city. 1 by default; 0 draws the
         /// plain technique (the Game's Low and Medium), so the two can be photographed from one pinned camera and, through
@@ -612,6 +619,7 @@ namespace Testbed.Diagnostics
                 else if (arg.StartsWith("skyorder=", StringComparison.OrdinalIgnoreCase)) options.SkyBehindScene = ParseSkyBehindScene(arg.Substring("skyorder=".Length));
                 else if (arg.StartsWith("skyres=", StringComparison.OrdinalIgnoreCase)) options.SkyAtDisplayResolution = ParseSkyAtDisplayResolution(arg.Substring("skyres=".Length));
                 else if (arg.StartsWith("bdres=", StringComparison.OrdinalIgnoreCase)) options.BackdropsAtDisplayResolution = arg.Substring("bdres=".Length) is not ("0" or "false" or "off");
+                else if (arg.StartsWith("leafdepth=", StringComparison.OrdinalIgnoreCase)) options.LeafDepthFirst = arg.Substring("leafdepth=".Length) is not ("0" or "false" or "off");
                 else if (arg.StartsWith("terraindepth=", StringComparison.OrdinalIgnoreCase)) options.TerrainDepthFirst = arg.Substring("terraindepth=".Length) is not ("0" or "false" or "off");
                 else if (arg.StartsWith("cityreflect=", StringComparison.OrdinalIgnoreCase) && float.TryParse(arg.Substring("cityreflect=".Length), NumberStyles.Float, CultureInfo.InvariantCulture, out float cityReflect)) options.CityReflect = MathF.Max(0f, cityReflect);
                 else if (arg.StartsWith("shadow=", StringComparison.OrdinalIgnoreCase) && float.TryParse(arg.Substring("shadow=".Length), NumberStyles.Float, CultureInfo.InvariantCulture, out float parsedShadow)) options.ShadowScale = parsedShadow;

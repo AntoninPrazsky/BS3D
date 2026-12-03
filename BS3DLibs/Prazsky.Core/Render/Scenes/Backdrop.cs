@@ -310,6 +310,16 @@ namespace Prazsky.Core.Render
         /// </summary>
         public bool LaysTerrainDepth => SupersampleFactor > 1 && TerrainDepthFirst;
 
+        /// <summary>Whether a supersampled frame lays the planting's leaf cards' depth before they are shaded —
+        /// <see cref="SceneRenderer.LeafDepthFirst"/>, which forwards here.</summary>
+        public bool LeafDepthFirst { get; set; } = true;
+
+        /// <summary>
+        /// Whether this frame's leaf cards are drawn twice (#1299): their depth, cut and with no colour, then shaded on it once a pixel.
+        /// Where the frame supersamples, unless the Testbed pins it off.
+        /// </summary>
+        public bool LaysLeafDepth => SupersampleFactor > 1 && LeafDepthFirst;
+
         /// <summary>Whether a distance rule reaches farther than High's — <see cref="SceneRenderer.FarDetail"/>, which forwards
         /// here. Read per draw, so a tier change needs no hook.</summary>
         public bool FarDetail { get; set; }

@@ -104,7 +104,7 @@ namespace Prazsky.Core.Render
                 if ((_layers & OutbackLayer.Formations) != 0) _rockDiscs?.Draw(_rockPass, RockDepthFirst ? _rockDepthPass : null);
             };
 
-            _plants = new PlantPass(services.GraphicsDevice, content);
+            _plants = new PlantPass(services, content);
             _berm = new IslandBermPlanting(services.GraphicsDevice, (x, z) => TerrainMirror.Outback(x, z, _outbackConfig), BERM_SEED + Services.SeedOffset,
                 earth: _outbackConfig.Surface.SoilColor.ToVector3() * 0.7f, earthDry: _outbackConfig.Surface.RockColorDeep.ToVector3(),
                 cover: _outbackConfig.Surface.SoilColor.ToVector3(), coverDry: _outbackConfig.Surface.SoilColorPale.ToVector3(), coverDapple: 0.5f,

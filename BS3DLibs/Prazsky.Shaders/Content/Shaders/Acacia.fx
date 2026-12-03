@@ -417,24 +417,25 @@ AcaciaVertexOutput AcaciaVS(AcaciaVertexInput input)
     return output;
 }
 
-//ONE BODY, FIVE PROGRAMS (#1028). The stone (#777), the bark's relief (#980) and the straw (#971) are each a block of
+//ONE BODY, SIX PROGRAMS (#1028). The stone (#777), the bark's relief (#980) and the straw (#971) are each a block of
 //noise octaves that only rocks, oak trunks or bales take, and each sat behind a uniform branch in the one program every
 //plant pixel ran. A branch that is not taken skips the arithmetic but not the registers: the program is allocated for its
 //widest path, so every leaf card paid for the stone it never shaded. On the reference APU that was the meadow's Low
-//+1.04 ms from the stone alone. So each block is compiled in only where its flag is a literal true here, and PlantPass
+//+1.04 ms from the stone alone. So each block is compiled in only where its flag is a literal true here, and PlantPrograms
 //picks the program by what a bucket carries (Acacia for plain plants, the savanna's own draw included; AcaciaFull for a
 //bucket with more than one).
-float4 AcaciaShade(AcaciaVertexOutput input, bool front, bool stone, bool barkRelief, bool straw)
+//The leaves are the same kind of block (#1299), and a dearer one: a program that may cut a pixel writes its depth only after it has
+//run, so behind a leaf card's clip() every trunk, bush and boulder drawn through the one program was shaded in full under whatever
+//stood in front of it. So only the leaf cards' own program carries the cards and the cut (AcaciaLeaves).
+float4 AcaciaShade(AcaciaVertexOutput input, bool front, bool leaves, bool stone, bool barkRelief, bool straw)
 {
     float3 N = normalize(input.WorldNormal);
 
     //The leaf sprays (#610): cut out, turned to the side seen, and the deeper in the crown the darker the
-    //shade. Uniform branch: one side for every pixel of a draw, so the derivative inside LeafMask is taken
-    //by every pixel of a quad alike.
+    //shade.
     float layerShade = 1.0;
     float leaf = 0.0;
-    BRANCH_UNIFORM_GRADIENTS
-    if (LeafStrength > 0.0)
+    if (leaves)
     {
         clip(CardMask(input.UV, input.Seed));
         N = front ? N : -N;
@@ -632,8 +633,7 @@ float4 AcaciaShade(AcaciaVertexOutput input, bool front, bool stone, bool barkRe
 
     //The sun THROUGH the leaves (#610): strongest looking straight towards the sun, yellow-green, and only where
     //the sun reaches the leaf - the shadow map is the upper layers shading the lower ones
-    [branch]
-    if (LeafStrength > 0.0)
+    if (leaves)
     {
         float towards = saturate(dot(normalize(input.WorldPosition - CameraPosition), SunDirection));
         color += albedo * TRANSMISSION_TINT * SunColor * (TRANSMISSION_GAIN * pow(towards, TRANSMISSION_POWER) * shadow);
@@ -683,11 +683,12 @@ float4 AcaciaShade(AcaciaVertexOutput input, bool front, bool stone, bool barkRe
     return float4(color, 1.0);
 }
 
-float4 AcaciaPS(AcaciaVertexOutput input, FRONT_FACE(front)) : COLOR { FRONT_FACE_BEGIN(front) return AcaciaShade(input, front, false, false, false); }
-float4 AcaciaStonePS(AcaciaVertexOutput input, FRONT_FACE(front)) : COLOR { FRONT_FACE_BEGIN(front) return AcaciaShade(input, front, true, false, false); }
-float4 AcaciaBarkReliefPS(AcaciaVertexOutput input, FRONT_FACE(front)) : COLOR { FRONT_FACE_BEGIN(front) return AcaciaShade(input, front, false, true, false); }
-float4 AcaciaStrawPS(AcaciaVertexOutput input, FRONT_FACE(front)) : COLOR { FRONT_FACE_BEGIN(front) return AcaciaShade(input, front, false, false, true); }
-float4 AcaciaFullPS(AcaciaVertexOutput input, FRONT_FACE(front)) : COLOR { FRONT_FACE_BEGIN(front) return AcaciaShade(input, front, true, true, true); }
+float4 AcaciaPS(AcaciaVertexOutput input, FRONT_FACE(front)) : COLOR { FRONT_FACE_BEGIN(front) return AcaciaShade(input, front, false, false, false, false); }
+float4 AcaciaStonePS(AcaciaVertexOutput input, FRONT_FACE(front)) : COLOR { FRONT_FACE_BEGIN(front) return AcaciaShade(input, front, false, true, false, false); }
+float4 AcaciaBarkReliefPS(AcaciaVertexOutput input, FRONT_FACE(front)) : COLOR { FRONT_FACE_BEGIN(front) return AcaciaShade(input, front, false, false, true, false); }
+float4 AcaciaStrawPS(AcaciaVertexOutput input, FRONT_FACE(front)) : COLOR { FRONT_FACE_BEGIN(front) return AcaciaShade(input, front, false, false, false, true); }
+float4 AcaciaFullPS(AcaciaVertexOutput input, FRONT_FACE(front)) : COLOR { FRONT_FACE_BEGIN(front) return AcaciaShade(input, front, false, true, true, true); }
+float4 AcaciaLeavesPS(AcaciaVertexOutput input, FRONT_FACE(front)) : COLOR { FRONT_FACE_BEGIN(front) return AcaciaShade(input, front, true, false, false, false); }
 
 technique Acacia
 {
@@ -695,6 +696,15 @@ technique Acacia
     {
         VertexShader = compile VS_SHADERMODEL AcaciaVS();
         PixelShader = compile PS_SHADERMODEL AcaciaPS();
+    }
+};
+
+technique AcaciaLeaves
+{
+    pass P0
+    {
+        VertexShader = compile VS_SHADERMODEL AcaciaVS();
+        PixelShader = compile PS_SHADERMODEL AcaciaLeavesPS();
     }
 };
 
@@ -734,6 +744,30 @@ technique AcaciaFull
     }
 };
 
+//--- THE LEAF CARDS' DEPTH FIRST (#1299), on the tiers that supersample (BackdropServices.LaysLeafDepth). A crown is card over card,
+//and every card behind the nearest one was lit in full and painted over. So this cuts the cards and writes their depth, no colour, and
+//AcaciaLeaves then shades them under an EQUAL test with nothing written: the depth test turns the hidden ones away before they are lit.
+//⚠ Both run AcaciaVS and nothing else may: the test is for the very depth, and another vertex program rounds it apart (the leaves
+//would flicker out). ⚠ AcaciaLeaves cuts again all the same, at no price that could be measured: without its clip() a card is also shaded
+//where it was cut and crosses the card in front of it at that very depth, and 0.3 % of the forest's pixels changed.
+//DirectX only, as the terrains' depth twins are (no tier of a phone supersamples).
+#if !OPENGL
+float4 AcaciaLeafDepthPS(AcaciaVertexOutput input) : COLOR
+{
+    clip(CardMask(input.UV, input.Seed));
+    return 0.0;
+}
+
+technique AcaciaLeafDepth
+{
+    pass P0
+    {
+        VertexShader = compile VS_SHADERMODEL AcaciaVS();
+        PixelShader = compile PS_SHADERMODEL AcaciaLeafDepthPS();
+    }
+};
+#endif
+
 //--- The shadow caster (#469): the same instanced geometry drawn from the sun into SunShadowMap's target,
 //writing the map's own clip depth (orthographic, so linear) into a 32-bit channel. No material, no light -
 //the instance stream is read for the world matrix and nothing else.
@@ -758,13 +792,13 @@ ShadowVertexOutput ShadowVS(AcaciaVertexInput input)
     return output;
 }
 
-float4 ShadowPS(ShadowVertexOutput input) : COLOR
-{
-    //The leaf sprays cast their leaflets, not their cards (#610): the dapple under the umbrella
-    BRANCH_UNIFORM_GRADIENTS
-    if (LeafStrength > 0.0)
-        clip(CardMask(input.UV, input.Seed));
+float4 ShadowPS(ShadowVertexOutput input) : COLOR { return float4(input.Depth, 0.0, 0.0, 1.0); }
 
+//The leaf sprays cast their leaflets, not their cards (#610): the dapple under the umbrella. A program of their own, as they have for
+//the camera (#1299)
+float4 ShadowLeavesPS(ShadowVertexOutput input) : COLOR
+{
+    clip(CardMask(input.UV, input.Seed));
     return float4(input.Depth, 0.0, 0.0, 1.0);
 }
 
@@ -774,5 +808,14 @@ technique ShadowCaster
     {
         VertexShader = compile VS_SHADERMODEL ShadowVS();
         PixelShader = compile PS_SHADERMODEL ShadowPS();
+    }
+};
+
+technique ShadowCasterLeaves
+{
+    pass P0
+    {
+        VertexShader = compile VS_SHADERMODEL ShadowVS();
+        PixelShader = compile PS_SHADERMODEL ShadowLeavesPS();
     }
 };

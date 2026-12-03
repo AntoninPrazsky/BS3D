@@ -19,13 +19,12 @@ namespace Prazsky.Core.Render
     internal sealed class PlantPass
     {
         private readonly GraphicsDevice _graphicsDevice;
+        private readonly BackdropServices _services;
 
         /// <summary>The shared plant effect, for a backdrop to list among its shadow receivers.</summary>
         public Effect Effect { get; }
 
-        //The plain plant program, and the ones that carry the stone, the bark's relief, the straw or all three (#1028: see
-        //ONE BODY, FIVE PROGRAMS in Acacia.fx)
-        private readonly EffectTechnique _technique, _stoneTechnique, _barkReliefTechnique, _strawTechnique, _fullTechnique, _shadowTechnique;
+        private readonly PlantPrograms _programs;
         private readonly EffectParameter _view, _projection, _camera, _sunDirection, _sunColor, _zenith, _horizon,
             _diffuse, _diffuseDry, _dapple, _bark, _leaves, _addedLight, _haze, _hazeColor, _cloudGain, _shadowViewProjection, _footEarth,
             _stone, _straw, _barkRelief, _lightPosition, _lightColour, _lightRange, _lightCount,
@@ -38,9 +37,10 @@ namespace Prazsky.Core.Render
         //The scene's point lights this pass's draws take (#1166, SetSceneLights): none unless its backdrop states them
         private int _sceneLights;
 
-        public PlantPass(GraphicsDevice device, ContentManager content)
+        public PlantPass(BackdropServices services, ContentManager content)
         {
-            _graphicsDevice = device;
+            _services = services;
+            _graphicsDevice = services.GraphicsDevice;
             Effect = content.Load<Effect>("Shaders/Acacia");
             _view = Effect.Parameters["View"];
             _projection = Effect.Parameters["Projection"];
@@ -63,12 +63,7 @@ namespace Prazsky.Core.Render
             _hazeColor = Effect.Parameters["HazeColor"];
             _cloudGain = Effect.Parameters["CloudCoverageGain"];
             _shadowViewProjection = Effect.Parameters["ShadowViewProjection"];
-            _technique = Effect.Techniques["Acacia"];
-            _stoneTechnique = Effect.Techniques["AcaciaStone"];
-            _barkReliefTechnique = Effect.Techniques["AcaciaBarkRelief"];
-            _strawTechnique = Effect.Techniques["AcaciaStraw"];
-            _fullTechnique = Effect.Techniques["AcaciaFull"];
-            _shadowTechnique = Effect.Techniques["ShadowCaster"];
+            _programs = new PlantPrograms(Effect);
             _lightPosition = Effect.Parameters["SceneLightPosition"];
             _lightColour = Effect.Parameters["SceneLightColor"];
             _lightRange = Effect.Parameters["SceneLightRange"];
@@ -103,19 +98,9 @@ namespace Prazsky.Core.Render
             _lightRange?.SetValue(range);
         }
 
-        /// <summary>
-        /// The program <paramref name="bucket"/> is drawn with: the plain one unless it carries the stone, the bark's relief or
-        /// the straw, each of which only its own program compiles in (#1028), and the one with all three for a bucket with more.
-        /// </summary>
-        private EffectTechnique TechniqueFor(ScatterBucket bucket)
-        {
-            bool stone = bucket.Stone > 0f, barkRelief = bucket.BarkRelief > 0f, straw = bucket.Straw > 0f;
-            int extras = (stone ? 1 : 0) + (barkRelief ? 1 : 0) + (straw ? 1 : 0);
-            if (extras > 1) return _fullTechnique;
-            if (stone) return _stoneTechnique;
-            if (barkRelief) return _barkReliefTechnique;
-            return straw ? _strawTechnique : _technique;
-        }
+        //Which buckets a draw at this detail and these meshes takes
+        private static bool Drawn(ScatterBucket bucket, bool detail, bool fineMeshes) =>
+            !(bucket.DetailOnly && !detail) && !(bucket.LowOnly && detail) && ScatterBucket.DrawnAt(bucket.FineMeshes, fineMeshes);
 
         /// <summary>
         /// Draws <paramref name="buckets"/> lit from the frame, hazed to <paramref name="hazeDistance"/>; at
@@ -150,7 +135,7 @@ namespace Prazsky.Core.Render
         private void Draw(in SceneFrame frame, IReadOnlyList<ScatterBucket> buckets, float hazeDistance, bool detail, bool fineMeshes,
             Vector3 sunColor, Vector3 zenith, Vector3 horizon, Vector3 hazeColor, bool clouds)
         {
-            Effect.CurrentTechnique = _technique;
+            Effect.CurrentTechnique = _programs.Solid;
             _view.SetValue(frame.Camera.View);
             _projection.SetValue(frame.Camera.Projection);
             _camera.SetValue(frame.Camera.Position);
@@ -194,12 +179,28 @@ namespace Prazsky.Core.Render
             _graphicsDevice.DepthStencilState = DepthStencilState.Default;
             _frustum.Matrix = frame.Camera.View * frame.Camera.Projection;
 
+            //The leaf cards' depth before anything is shaded (#1299): the wood in front of them is drawn over it, the wood behind is turned away
+            bool laid = _programs.LaysLeaves(_services);
+            if (laid)
+            {
+                _graphicsDevice.BlendState = TerrainGridCache.DEPTH_ONLY;
+                _graphicsDevice.RasterizerState = RasterizerState.CullNone;
+                Effect.CurrentTechnique = _programs.LeafDepth;
+                for (int i = 0; i < buckets.Count; i++)
+                {
+                    ScatterBucket bucket = buckets[i];
+                    if (bucket.Leaves <= 0f || !Drawn(bucket, detail, fineMeshes)) continue;
+                    _leaves.SetValue(bucket.Leaves);
+                    Effect.CurrentTechnique.Passes[0].Apply();
+                    DrawBucket(bucket, bucket.Mesh);
+                }
+                _graphicsDevice.BlendState = BlendState.Opaque;
+            }
+
             for (int i = 0; i < buckets.Count; i++)
             {
                 ScatterBucket bucket = buckets[i];
-                if (bucket.DetailOnly && !detail) continue;
-                if (bucket.LowOnly && detail) continue;
-                if (!ScatterBucket.DrawnAt(bucket.FineMeshes, fineMeshes)) continue;
+                if (!Drawn(bucket, detail, fineMeshes)) continue;
 
                 _diffuse.SetValue(bucket.Diffuse);
                 _diffuseDry.SetValue(bucket.DiffuseDry);
@@ -212,7 +213,8 @@ namespace Prazsky.Core.Render
                 _footEarth.SetValue(bucket.FootDust);
                 _addedLight.SetValue(bucket.Emissive);
                 _graphicsDevice.RasterizerState = bucket.Leaves > 0f ? RasterizerState.CullNone : RasterizerState.CullCounterClockwise;
-                Effect.CurrentTechnique = TechniqueFor(bucket);
+                _graphicsDevice.DepthStencilState = laid && bucket.Leaves > 0f ? PlantPrograms.ON_LEAF_DEPTH : DepthStencilState.Default;
+                Effect.CurrentTechnique = _programs.For(bucket);
                 Effect.CurrentTechnique.Passes[0].Apply();
                 DrawBucket(bucket, bucket.Mesh);
             }
@@ -220,7 +222,7 @@ namespace Prazsky.Core.Render
             //Nothing of a rock's, a bale's or a lit window's stays on the one effect the savanna's own draw shares (it states
             //neither, and its hearth stones' light is stated per draw), its program included: that draw applies whatever
             //technique the effect holds
-            Effect.CurrentTechnique = _technique;
+            Effect.CurrentTechnique = _programs.Solid;
             _addedLight.SetValue(Vector3.Zero);
             _lightCount?.SetValue(0);
             _terrainShadowMap.SetValue((Texture2D)null);
@@ -241,7 +243,6 @@ namespace Prazsky.Core.Render
         /// does, or a tree casts twice.</summary>
         public void DrawShadowCasters(Matrix shadowViewProjection, IReadOnlyList<ScatterBucket> buckets, bool fineMeshes)
         {
-            Effect.CurrentTechnique = _shadowTechnique;
             _shadowViewProjection.SetValue(shadowViewProjection);
             _frustum.Matrix = shadowViewProjection;
 
@@ -251,12 +252,13 @@ namespace Prazsky.Core.Render
                 if (!bucket.CastsShadow) continue;
                 if (!ScatterBucket.DrawnAt(bucket.FineMeshes, fineMeshes)) continue;
                 _leaves.SetValue(bucket.Leaves);
+                Effect.CurrentTechnique = _programs.CasterFor(bucket);
                 Effect.CurrentTechnique.Passes[0].Apply();
                 DrawBucket(bucket, bucket.CasterMesh);
             }
 
             _leaves.SetValue(0f);
-            Effect.CurrentTechnique = _technique;
+            Effect.CurrentTechnique = _programs.Solid;
         }
 
         //A bucket whole, or one with cells (#1099) as the runs of them inside this pass's frustum (_frustum). Each run is bound
