@@ -59,7 +59,8 @@ namespace BS3D.Tests
 
         /// <summary>
         /// The push itself, on a cluster at rest: the momentum it hands out is the impulse it was given when no ball reaches
-        /// <see cref="ShotPush.MAX_KICK"/>, no ball beyond <see cref="ShotPush.REACH"/> hops through the sockets is touched,
+        /// <see cref="ShotPush.MAX_KICK"/>, each hop through the sockets takes <see cref="ShotPush.HOP_FALLOFF"/> of the one
+        /// before it, no ball beyond <see cref="ShotPush.REACH"/> hops is touched,
         /// every ball it reaches is awake afterwards, and an impulse a hundred times the shot's changes no ball's velocity by
         /// more than <see cref="ShotPush.MAX_KICK"/>.
         /// </summary>
@@ -82,6 +83,7 @@ namespace BS3D.Tests
 
             System.Numerics.Vector3 handed = System.Numerics.Vector3.Zero;
             int changed = 0;
+            float[] momentumAtHop = new float[ShotPush.REACH + 1];
             foreach ((PhysicsBall ball, System.Numerics.Vector3 velocity) in before)
             {
                 System.Numerics.Vector3 kick = ball.BallReference.Velocity.Linear - velocity;
@@ -90,7 +92,9 @@ namespace BS3D.Tests
                 changed++;
                 handed += kick / ball.BallReference.LocalInertia.InverseMass;
                 Assert.True(kick.Length() <= ShotPush.MAX_KICK + 1e-3f, $"a ball's velocity changed by {kick.Length():0.00}");
-                Assert.True(Hops(hung.Balls, origin, ball.ArrayPosition) <= ShotPush.REACH, "a ball beyond the push's reach was pushed");
+                int hops = Hops(hung.Balls, origin, ball.ArrayPosition);
+                Assert.True(hops <= ShotPush.REACH, "a ball beyond the push's reach was pushed");
+                momentumAtHop[hops] = kick.Length() / ball.BallReference.LocalInertia.InverseMass;
                 Assert.True(ball.BallReference.Awake, "a pushed ball was left asleep");
             }
 
@@ -98,6 +102,10 @@ namespace BS3D.Tests
             Assert.Equal(result.Balls, changed);
             Assert.True(System.Numerics.Vector3.Distance(handed, impulse) < 0.01f * impulse.Length(),
                 $"the push handed out {handed} for an impulse of {impulse}");
+
+            for (int hop = 1; hop <= ShotPush.REACH; hop++)
+                Assert.True(MathF.Abs(momentumAtHop[hop] / momentumAtHop[hop - 1] - ShotPush.HOP_FALLOFF) < 0.01f,
+                    $"a ball {hop} hops away took {momentumAtHop[hop]:0.00}, one a hop nearer {momentumAtHop[hop - 1]:0.00}");
 
             //A hundred times the shot: every ball the walk reaches is held to the cap
             new ShotPush().Apply(hung.World.Simulation, hung.Balls, origin, impulse * 100f);
