@@ -20,6 +20,16 @@ Pravidla:
 
 ---
 
+## 2026-12-03 — #1224 Každá pata v lese sedí v zemi — desktop RDT-PC, Claude Code (bs3d-08)
+
+- Na High a Ultra má každý strom, pařez, kámen, kláda i sloup kupku jehličí (`ForestSeats`, kreslí ji sama podlaha) a kmeny mají náběhy a kořeny (`RootFoot`). Kmeny smrků, pařezy, klády a kameny kreslí materiál rostlin. Low, Medium a ostatní scény jsou beze změny.
+- Cena na desktopu: 9,47 → 9,84 ms přes sedm výsadeb při `ssaa=2`.
+- ⚠ Kdo v lese něco staví na zem, bere výšku **nakreslené** země (`ForestBackdrop.DrawnFloor`). Od výškového pole se liší až o 0,37.
+- ⚠ Kupka musí být obyčejná podlaha dřív, než zajde pod zem. Jinak je z ní tmavý kotouč s hranou.
+- ⚠ Celý kmen smrku uvnitř koruny stál 0,18 ms, i když není vidět.
+- Návod je v `docs/scenes/forest.md`, „How a foot stands in the floor“.
+- Otevřené: majitelův verdikt na vzhled (`verdict-eye`).
+
 ## 2026-12-03 — #1221 Podrost lesa místo hračkovitých listnáčů — desktop RDT-PC, Claude Code (bs3d-08)
 
 - Malé listnáče byly dospělé stromy zmenšené na pětinu. Na High a Ultra je nahradil podrost (`ForestUnderstorey`): 60 mladých stromů (buk, bříza, javor; vlastní mesh `ForestYoungTreeMesh`) a 90 lísek.

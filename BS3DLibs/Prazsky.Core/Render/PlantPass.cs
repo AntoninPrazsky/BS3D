@@ -27,7 +27,7 @@ namespace Prazsky.Core.Render
         private readonly PlantPrograms _programs;
         private readonly EffectParameter _view, _projection, _camera, _sunDirection, _sunColor, _zenith, _horizon,
             _diffuse, _diffuseDry, _dapple, _bark, _leaves, _addedLight, _haze, _hazeColor, _cloudGain, _shadowViewProjection, _footEarth,
-            _stone, _straw, _barkRelief, _lightPosition, _lightColour, _lightRange, _lightCount,
+            _stone, _straw, _barkRelief, _crownShade, _lichenLess, _footMoss, _lightPosition, _lightColour, _lightRange, _lightCount,
             _terrainShadowMap, _terrainShadowArea;
 
         //The land's own baked shadow this pass's draws take (#1226, SetTerrainShadow): none unless its backdrop states one
@@ -63,6 +63,9 @@ namespace Prazsky.Core.Render
             _hazeColor = Effect.Parameters["HazeColor"];
             _cloudGain = Effect.Parameters["CloudCoverageGain"];
             _shadowViewProjection = Effect.Parameters["ShadowViewProjection"];
+            _crownShade = Effect.Parameters["CrownShade"];
+            _lichenLess = Effect.Parameters["LichenLess"];
+            _footMoss = Effect.Parameters["FootMoss"];
             _programs = new PlantPrograms(Effect);
             _lightPosition = Effect.Parameters["SceneLightPosition"];
             _lightColour = Effect.Parameters["SceneLightColor"];
@@ -210,6 +213,9 @@ namespace Prazsky.Core.Render
                 _stone.SetValue(bucket.Stone);
                 _straw.SetValue(bucket.Straw);
                 _barkRelief.SetValue(bucket.BarkRelief);
+                _crownShade.SetValue(bucket.CrownShade);
+                _lichenLess.SetValue(bucket.LichenLess);
+                _footMoss.SetValue(bucket.Mossy ? 1f : 0f);
                 _footEarth.SetValue(bucket.FootDust);
                 _addedLight.SetValue(bucket.Emissive);
                 _graphicsDevice.RasterizerState = bucket.Leaves > 0f ? RasterizerState.CullNone : RasterizerState.CullCounterClockwise;
@@ -231,6 +237,9 @@ namespace Prazsky.Core.Render
             _stone.SetValue(0f);
             _straw.SetValue(0f);
             _barkRelief.SetValue(0f);
+            _crownShade.SetValue(Vector3.Zero);
+            _lichenLess.SetValue(0f);
+            _footMoss.SetValue(0f);
             _footEarth.SetValue(Vector3.Zero);
             _graphicsDevice.BlendState = blend;
             _graphicsDevice.DepthStencilState = depth;

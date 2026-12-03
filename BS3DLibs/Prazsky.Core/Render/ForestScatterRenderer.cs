@@ -112,6 +112,16 @@ namespace Prazsky.Core.Render
             new(0.95f, 1.12f, 101),   //an ordinary tree between them
         };
 
+        /// <summary>
+        /// The whorl plan and the trunk's radius of a spruce variant as <paramref name="cfg"/> grows it, with no device: what the stem
+        /// its boughs are rooted in is built by where the backdrop draws it (#1224, <see cref="ForestWood.SpruceStem"/>).
+        /// </summary>
+        internal static (SpruceWhorlPlan Plan, float Trunk) PlanOf(ForestTreeConfig cfg, SpruceVariant variant) =>
+            (TreeMesh.PlanConifer(cfg.TrunkBaseRadius * variant.Width, cfg.TrunkTopRadius * variant.Width,
+                cfg.ConiferTrunkHeight * variant.Height * (variant.Stand ? cfg.ConiferStandTrunk : 1f),
+                cfg.ConiferCrownRadius * variant.Width, cfg.ConiferCrownHeight * variant.Height, variant.Seed,
+                cfg.ConiferTiers, cfg.ConiferTierSpread, cfg.ConiferRaggedness), cfg.TrunkBaseRadius * variant.Width);
+
         /// <summary>A broadleaf variant's figures (trunk radius, trunk height, crown radius, crown height) from the config's.</summary>
         public static (float TrunkRadius, float TrunkHeight, float CrownRadius, float CrownHeight) BroadleafFigures(
             ForestTreeConfig cfg, BroadleafVariant variant) =>
@@ -132,6 +142,9 @@ namespace Prazsky.Core.Render
 
         /// <summary>The two logs' proportions against <see cref="ForestDeadwoodConfig.Length"/> and <c>Radius</c> (X length, Y radius).</summary>
         public static readonly Vector2[] LOG_SHAPES = { new(1f, 1f), new(0.7f, 0.85f) };
+
+        /// <summary>The three snags' structural rolls (<see cref="SnagMesh"/>'s seed), indexed as <see cref="SNAG_SHAPES"/>.</summary>
+        public static readonly int[] SNAG_SEEDS = { 131, 137, 139 };
 
         /// <summary>The two logs' structural rolls (<see cref="DeadwoodMesh"/>'s seed), indexed as <see cref="LOG_SHAPES"/>.</summary>
         public static readonly int[] LOG_SEEDS = { 149, 151 };
@@ -312,8 +325,8 @@ namespace Prazsky.Core.Render
 
         private ForestScatter _scatter;
 
-        //Whether High and Ultra's broadleaves are drawn in leaf by the backdrop (#962) and none of them here
-        private readonly bool _broadleavesInLeaf;
+        //Whether High and Ultra's wood is dressed by the backdrop: its broadleaves in leaf (#962), and everything bare (#1224)
+        private readonly bool _woodDressed;
 
         /// <summary>
         /// Builds the whole wood here and now: both procedural textures, the twenty mesh variants, the seventy-two
@@ -352,19 +365,20 @@ namespace Prazsky.Core.Render
         /// the aurora's (<c>SceneRenderer.AuroraPlanting</c>), which the backdrop drifts its snow round (#963), and the
         /// daytime forest's (<c>SceneRenderer.ForestPlanting</c>), which the backdrop dresses (#962). Null plants
         /// <paramref name="config"/> on <c>TerrainMirror.Forest</c> with <paramref name="seed"/>.</param>
-        /// <param name="broadleavesInLeaf">Whether High and Ultra's broadleaves are someone else's to draw: the daytime
-        /// forest's backdrop draws them in leaf (#962, <c>ForestBackdrop</c>), wood, twigs and leaf cards through the plant
-        /// material, and this then draws and casts none of them where <c>fineMeshes</c> is set. False draws them here at
-        /// every tier.</param>
+        /// <param name="woodDressed">Whether High and Ultra's broadleaves and bare wood are someone else's to draw: the daytime
+        /// forest's backdrop draws them through the plant material (<see cref="ForestDressing"/>: the broadleaves in leaf, #962, and the
+        /// spruces' stems, the boulders, the stumps, the snags and the logs, seated in the floor, #1224), and this then draws and
+        /// casts the spruces' crowns alone where <c>fineMeshes</c> is set. False draws everything here at every tier, as the aurora's
+        /// wood is.</param>
         public ForestScatterRenderer(GraphicsDevice device, Effect instancingEffect, ForestSceneConfig config,
             float sceneAmbientIntensity, SurfaceTexture stoneTexture = null, int seed = DEFAULT_SEED, ForestScatter planting = null,
-            bool broadleavesInLeaf = false)
+            bool woodDressed = false)
         {
             _device = device;
             _instancingEffect = instancingEffect;
             _seed = seed;
             _scatter = planting;
-            _broadleavesInLeaf = broadleavesInLeaf;
+            _woodDressed = woodDressed;
 
             //The detail texture is what selects the triplanar technique — without one the renderer falls
             //through to plain and every relief and cavity setting below is silently dead, as the island's own
@@ -472,9 +486,10 @@ namespace Prazsky.Core.Render
         {
             _passes.CameraPass(camera.View * camera.Projection, camera.Position, fineMeshes);
 
+            bool dressed = fineMeshes && _woodDressed;
             if ((Layers & ForestLayer.Spruces) != 0)
             {
-                DrawCulled(camera, _coniferTrunkRenderers, _passes.Conifers, _barkEffectParams, _coniferTrunkTints);
+                if (!dressed) DrawCulled(camera, _coniferTrunkRenderers, _passes.Conifers, _barkEffectParams, _coniferTrunkTints);
                 if (fineMeshes)
                 {
                     //The boughs before the interior they hide, so the depth test turns most of its pixels away unshaded
@@ -492,7 +507,7 @@ namespace Prazsky.Core.Render
                     DrawCrossing(camera, _coniferFineShadeRenderers, _passes.NearFading, _foliageEffectParams, _coniferShadeTints);
                     DrawCulled(camera, _coniferFineShadeFarRenderers, _passes.FarConifers, _foliageEffectParams, _coniferShadeFarTints);
                     DrawCrossing(camera, _coniferFineShadeFarRenderers, _passes.FarFading, _foliageEffectParams, _coniferShadeFarTints);
-                    DrawCulled(camera, _coniferFineStemRenderers, _passes.Conifers, _barkEffectParams, _coniferStemTints);
+                    if (!dressed) DrawCulled(camera, _coniferFineStemRenderers, _passes.Conifers, _barkEffectParams, _coniferStemTints);
 
                     //The wood of the stand's spruces arriving over their spires: a spruce between its two crowns has its whole one
                     DrawCrossing(camera, _coniferTrunkRenderers, _passes.FadingTrunks, _barkEffectParams, _coniferTrunkTints);
@@ -500,12 +515,12 @@ namespace Prazsky.Core.Render
                 }
                 else DrawCulled(camera, _coniferCrownRenderers, _passes.Conifers, _foliageEffectParams, _coniferCrownTints);
             }
-            if (!fineMeshes || !_broadleavesInLeaf)
+            if (!dressed)
             {
                 DrawCulled(camera, _broadleafTrunkRenderers, _passes.Broadleaves, _barkEffectParams, _broadleafTrunkTints);
                 DrawCulled(camera, _broadleafCrownRenderers, _passes.Broadleaves, _foliageEffectParams, _broadleafCrownTints);
             }
-            if ((Layers & ForestLayer.Deadwood) != 0)
+            if (!dressed && (Layers & ForestLayer.Deadwood) != 0)
             {
                 DrawCulled(camera, _rockRenderers, _passes.Rocks, _rockEffectParams, _rockTints);
                 DrawCulled(camera, _stumpRenderers, _passes.Stumps, _barkEffectParams, _stumpTints);
@@ -600,14 +615,15 @@ namespace Prazsky.Core.Render
             //without the far stand's spruces (#1163), which cast nothing, as the spires they stand in for never did
             _passes.SunPass(shadowViewProjection, camera.Position, fineMeshes);
 
+            bool dressed = fineMeshes && _woodDressed;
             if ((Layers & ForestLayer.Spruces) != 0)
             {
-                CastCulled(shadowViewProjection, _coniferTrunkRenderers, _passes.Conifers);
+                if (!dressed) CastCulled(shadowViewProjection, _coniferTrunkRenderers, _passes.Conifers);
                 if (fineMeshes)
                 {
                     CastNearCrowns(shadowViewProjection, _passes.NearConifers);
                     CastFarCrowns(shadowViewProjection, _passes.FarConifers);
-                    CastCulled(shadowViewProjection, _coniferFineStemRenderers, _passes.Conifers);
+                    if (!dressed) CastCulled(shadowViewProjection, _coniferFineStemRenderers, _passes.Conifers);
 
                     //The trees between their two crowns cast both, each thinned by the other's complement, as they are drawn:
                     //the caster cuts every instance by its Dissolve (InstancedModel/Depth.fxh)
@@ -616,12 +632,12 @@ namespace Prazsky.Core.Render
                 }
                 else CastCulled(shadowViewProjection, _coniferCrownRenderers, _passes.Conifers);
             }
-            if (!fineMeshes || !_broadleavesInLeaf)
+            if (!dressed)
             {
                 CastCulled(shadowViewProjection, _broadleafTrunkRenderers, _passes.Broadleaves);
                 CastCulled(shadowViewProjection, _broadleafCrownRenderers, _passes.Broadleaves);
             }
-            if ((Layers & ForestLayer.Deadwood) != 0)
+            if (!dressed && (Layers & ForestLayer.Deadwood) != 0)
             {
                 CastCulled(shadowViewProjection, _rockRenderers, _passes.Rocks);
                 CastCulled(shadowViewProjection, _stumpRenderers, _passes.Stumps);
@@ -687,9 +703,9 @@ namespace Prazsky.Core.Render
             ForestDeadwoodConfig snags = config.Snags, logs = config.Logs;
             _snagMeshes = new[]
             {
-                new SnagMesh(_device, snags.Length * SNAG_SHAPES[0].X, snags.Radius * SNAG_SHAPES[0].Y, seed: 131),
-                new SnagMesh(_device, snags.Length * SNAG_SHAPES[1].X, snags.Radius * SNAG_SHAPES[1].Y, seed: 137),   //a tall one, broken high
-                new SnagMesh(_device, snags.Length * SNAG_SHAPES[2].X, snags.Radius * SNAG_SHAPES[2].Y, seed: 139)  //broken low - most of it gone
+                new SnagMesh(_device, snags.Length * SNAG_SHAPES[0].X, snags.Radius * SNAG_SHAPES[0].Y, SNAG_SEEDS[0]),
+                new SnagMesh(_device, snags.Length * SNAG_SHAPES[1].X, snags.Radius * SNAG_SHAPES[1].Y, SNAG_SEEDS[1]),   //a tall one, broken high
+                new SnagMesh(_device, snags.Length * SNAG_SHAPES[2].X, snags.Radius * SNAG_SHAPES[2].Y, SNAG_SEEDS[2])  //broken low - most of it gone
             };
 
             _logMeshes = new[]
@@ -1103,6 +1119,7 @@ namespace Prazsky.Core.Render
         //and its height against the config's authored figures; the trunk follows the crown's height, so a
         //taller tree is not a taller crown on the same stump of a trunk. `trunk` lengthens the bare stem under the
         //crown on its own (#647): the stand's crowded stems have shed their lower branches, the edge's have not.
+        //The same figures are the plan the backdrop builds a spruce's stem by (PlanOf)
         private TreeMesh NewConifer(ForestTreeConfig cfg, float width, float height, int seed, float trunk = 1f) =>
             new(_device, TreeSpecies.Conifer,
                 trunkBaseRadius: cfg.TrunkBaseRadius * width, trunkTopRadius: cfg.TrunkTopRadius * width,

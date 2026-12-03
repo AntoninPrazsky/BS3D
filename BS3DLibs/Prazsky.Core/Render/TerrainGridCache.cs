@@ -272,6 +272,27 @@ namespace Prazsky.Core.Render
         }
 
         /// <summary>
+        /// The ground at a point as a grid of <paramref name="n"/> vertices a side over <paramref name="extent"/> draws it (#1224), off
+        /// the scene's own <paramref name="height"/>: the plane through the corners of the triangle it lies in. The grid follows the camera
+        /// in whole cells (<see cref="TerrainPass.Draw"/>), so its vertices stand on one lattice of the world whichever way the lens
+        /// goes, half a cell off the origin where <paramref name="n"/> is even.
+        /// </summary>
+        internal static float DrawnHeight(Func<float, float, float> height, int n, float extent, float x, float z)
+        {
+            float cell = extent / (n - 1), offset = (n - 1) * 0.5f % 1f;
+            float u = x / cell - offset, w = z / cell - offset;
+            float i = MathF.Floor(u), j = MathF.Floor(w);
+            u -= i;
+            w -= j;
+            float At(float a, float b) => height((i + a + offset) * cell, (j + b + offset) * cell);
+
+            //The quad's two triangles meet on the diagonal from (1, 0) to (0, 1) (Indices)
+            return u + w < 1f
+                ? At(0f, 0f) * (1f - u - w) + At(1f, 0f) * u + At(0f, 1f) * w
+                : At(1f, 1f) * (u + w - 1f) + At(1f, 0f) * (1f - w) + At(0f, 1f) * (1f - u);
+        }
+
+        /// <summary>
         /// Builds a flat lattice grid: <paramref name="n"/> vertices per side over <paramref name="extent"/>,
         /// centred on the origin. Every terrain shader recentres it on the camera and lifts it into waves, dunes,
         /// peaks or hills; it is drawn CullNone, so the winding does not matter. Indices are 32-bit: every one of

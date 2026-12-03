@@ -33,6 +33,9 @@ namespace Prazsky.Core.Render
             (VertexBuffer, IndexBuffer) = TubeGeometry.Upload(device, v, idx);
         }
 
+        /// <summary>The trunk's radius at a height over its foot, up to where the flare ends and a little over it: what its roots are built round (#1224).</summary>
+        internal static float FootRadius(float radius, float y) => radius * MathHelper.Lerp(1.45f, 1f, Math.Clamp((y / radius + 0.2f) / 1.6f, 0f, 1f));
+
         /// <summary>
         /// The snag's geometry with no device, so a test holds it shut (#974). <b>The trunk is one sweep</b> from the foot to the
         /// broken top and on to the splinter's tip, a ring at every kink shared by the two runs it joins and mitred to both: the

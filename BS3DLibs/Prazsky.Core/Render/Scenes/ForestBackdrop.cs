@@ -42,7 +42,7 @@ namespace Prazsky.Core.Render
         //the forest floor so it is the ground rising to the stone and not a mat laid round it (#983)
         private IslandBerm.BermMesh _bank;
         private readonly EffectTechnique _bankTechnique, _bankReducedTechnique;
-        private readonly Action _drawBank;
+        private readonly Action _drawOnFloor;
 
         //Where the wood stands (#962): planted here rather than by the hosts' renderers, so what this backdrop dresses the
         //wood with on High and Ultra hangs on the trees they draw (SceneRenderer.ForestPlanting)
@@ -65,8 +65,18 @@ namespace Prazsky.Core.Render
         //And the wind turbine on the hills that powers them, drawn after the far stand
         private ForestTurbine _turbine;
 
-        private const int FOREST_GRID_N = 220;
-        private const float FOREST_EXTENT = 1200f;
+        //What is gathered round every foot on High and Ultra (#1224), drawn as the floor before the grid, as the bank is
+        private ForestSeats _seats;
+        private readonly EffectTechnique _seatTechnique;
+        private readonly BoundingFrustum _seen = new(Matrix.Identity);
+
+        internal const int FOREST_GRID_N = 220;
+        internal const float FOREST_EXTENT = 1200f;
+
+        /// <summary>The forest's floor as its grid draws it: what stands in it is seated on this (#1224), and not on the height field, which
+        /// the grid's triangles cut across by up to 0.37 on the hills.</summary>
+        internal static float DrawnFloor(ForestSceneConfig config, float x, float z) =>
+            TerrainGridCache.DrawnHeight((a, b) => TerrainMirror.Forest(a, b, config), FOREST_GRID_N, FOREST_EXTENT, x, z);
 
         //Look/tuning parameters (hills, clearing, forest floor colours, treeline, ambient, haze, wind, needle
         //relief, floor lumps) live in ForestSceneConfig; read from _forestConfig. Its Trees/Rocks/Stumps
@@ -123,7 +133,28 @@ namespace Prazsky.Core.Render
             _forestEffect.Parameters["BankCoverOn"].SetValue(1f);
             _bankTechnique = _forestEffect.Techniques["ForestBank"];
             _bankReducedTechnique = _forestEffect.Techniques["ForestBankReduced"];
-            _drawBank = DrawBank;
+            _seatTechnique = _forestEffect.Techniques["ForestSeat"];
+            _seats = new ForestSeats(services.GraphicsDevice, ForestSeats.Of(config, _planting, _lamps, (x, z) => DrawnFloor(config, x, z)),
+                (x, z) => DrawnFloor(config, x, z), (x, z) => TerrainMirror.Forest(x, z, config));
+            _drawOnFloor = DrawOnFloor;
+        }
+
+        //What is the floor too and stands over the grid's: drawn before it, so the grid is turned away under both
+        private void DrawOnFloor()
+        {
+            DrawBank();
+            DrawSeats();
+        }
+
+        private void DrawSeats()
+        {
+            if (_seats == null || !Services.FineMeshes || (_layers & ForestLayer.Seats) == 0) return;
+
+            EffectTechnique grid = _forestEffect.CurrentTechnique;
+            _forestEffect.CurrentTechnique = _seatTechnique;
+            _forestEffect.CurrentTechnique.Passes[0].Apply();
+            _seats.Draw(Services.GraphicsDevice, _seen);
+            _forestEffect.CurrentTechnique = grid;
         }
 
         //The bank, through the floor's own program for the tier, inside the terrain pass: the frame's parameters and the far
@@ -228,8 +259,9 @@ namespace Prazsky.Core.Render
 
             _forestPass.DrawsGrid = (_layers & ForestLayer.Floor) != 0;
             _forestPass.DrawsFarRing = (_layers & ForestLayer.FarRing) != 0;
-            if ((_layers & (ForestLayer.Floor | ForestLayer.FarRing | ForestLayer.Bank)) != 0)
-                _forestPass.Draw(frame, Services.TerrainHoleRadius, _drawBank);
+            _seen.Matrix = frame.Camera.View * frame.Camera.Projection;
+            if ((_layers & (ForestLayer.Floor | ForestLayer.FarRing | ForestLayer.Bank | ForestLayer.Seats)) != 0)
+                _forestPass.Draw(frame, Services.TerrainHoleRadius, _drawOnFloor);
 
             //The wood on the hills (#962), after the floor so the depth test turns away every tree a nearer hill hides
             if (Services.FineMeshes && (_layers & ForestLayer.FarStand) != 0) _farStand?.Draw(frame.Camera, Services.FarDetail);
@@ -310,6 +342,8 @@ namespace Prazsky.Core.Render
             _berm = null;
             _bank?.Dispose();
             _bank = null;
+            _seats?.Dispose();
+            _seats = null;
             _farStand?.Dispose();
             _farStand = null;
             _dressing?.Dispose();

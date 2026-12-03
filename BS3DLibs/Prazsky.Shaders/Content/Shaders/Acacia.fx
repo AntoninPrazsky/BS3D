@@ -115,6 +115,14 @@ static const float FOOT_DARKEN = 0.35;
 //black is none — the plant pass other scenes draw through shares this effect and sets it black. Over about
 //EARTH_HEIGHT above the root, its line broken by one noise octave, at most EARTH_AMOUNT of the way to the earth.
 float3 FootEarth;
+//What the foot carries is moss rather than earth (#1224, the forest's): 1 grows it in patches, thickest on what faces the sky, and
+//higher up than earth is splashed; 0 is the savanna's even stain. On a rock it lies thick on the top, over granite: rough all over
+//where the Moon's and the volcano's stone is smooth between its pits, and with none of their hairline cracks
+float FootMoss;
+static const float CONTACT_HEIGHT = 0.9;           //such a foot's flanks stand in the angle with the ground, where little light reaches: how far up,
+static const float CONTACT_DARKEN = 0.6;           //and how dark, against the dark of the litter they meet (Forest.fx's SEAT_SHADE)
+static const float MOSS_FROM = 0.04;               //how far under its mean the bark's patch field must lie to carry moss
+static const float MOSS_SKY = 0.22;                //and how much of that a face turned to the sky is let off
 static const float EARTH_HEIGHT = 0.9;
 static const float EARTH_AMOUNT = 0.8;
 
@@ -145,6 +153,16 @@ float StoneStrength;
 //grain on the faces and lichen, every one faded as its period nears a few pixels, the furrows far darker than the first
 //cut's.
 float BarkRelief;
+//A spruce's stem darkens where it goes up into its crown (#1224): x the height over its foot where that begins, in the tree's own
+//units, y one over the height it takes, z the shade it comes to. All zero for a trunk that stands in the open.
+float3 CrownShade;
+//How much of the lichen below a bark keeps off: 0 the meadow's oaks', which wear it whole; it is pale, and whole it bleaches a dark bark
+float LichenLess;
+//And a root (RootFoot) says it is one with a u past 1: its furrows run along it, laid out by its own u and v, where the trunk's run up the
+//world's height and would cross it. How far round and how long a root is for them, in world units, and how deep they go on one
+static const float ROOT_GIRTH = 0.3;
+static const float ROOT_LENGTH = 4.0;
+static const float ROOT_RELIEF = 0.6;
 static const float BARK_RELIEF_FREQUENCY = 9.0;  //furrows across the trunk per world unit; up it BARK_RELIEF_STRETCH times that
 static const float BARK_RELIEF_STRETCH = 0.09;   //the references' furrows run about eleven times as long as they are apart
 static const float BARK_RELIEF_DEPTH = 0.06;     //the plates' height over the furrows, world units
@@ -174,6 +192,7 @@ static const float STONE_GRAIN = 3.2;            //the rough grain, per world un
 static const float STONE_GRAIN_DEPTH = 0.04;     //world units, on a rock a unit or more across
 static const float STONE_PITS = 14.0;            //the pits (vesicles), per world unit: the references' face is pocked with them
 static const float STONE_PIT_DEPTH = 0.015;
+static const float STONE_ROUGH = 0.85;            //how far a granite's face goes up and down, in pits
 static const float STONE_PATCHES = 1.4;          //the mottle, per the rock's size
 static const float STONE_MOTTLE = 0.6;           //how far the patches lift and lower the colour
 static const float STONE_CAVITY = 0.8;           //how much darker a hollow of the relief is than its rim
@@ -467,7 +486,8 @@ float4 AcaciaShade(AcaciaVertexOutput input, bool front, bool leaves, bool stone
         float pitShadeW = StoneOctave(footprint, STONE_PITS * 1.5);
         float dent = GradientNoise3(q * STONE_DENTS + 7.3);
         float grain = GradientNoise3(p * STONE_GRAIN + 1.9);
-        float pit = smoothstep(0.26, 0.42, GradientNoise3(p * STONE_PITS + 4.7));   //round, where the field peaks
+        float rough = GradientNoise3(p * STONE_PITS + 4.7);
+        float pit = lerp(smoothstep(0.26, 0.42, rough), -STONE_ROUGH * rough, FootMoss);   //round, where the field peaks; granite is the field itself
         float relief = dent * dentW * STONE_DENT_DEPTH * size + grain * grainW * STONE_GRAIN_DEPTH - pit * pitW * STONE_PIT_DEPTH;
         float3 geometric = N;
         N = PerturbNormalFromHeight(N, p, relief * StoneStrength);
@@ -481,7 +501,7 @@ float4 AcaciaShade(AcaciaVertexOutput input, bool front, bool leaves, bool stone
         float field = GradientNoise3(q * STONE_CRACKS + 3.1);
         float width = max(fwidth(field), 1e-5);
         float crack = saturate((STONE_CRACK_HALF - abs(field)) / width + 0.5) * saturate(2.0 * STONE_CRACK_HALF / width)
-            * smoothstep(-0.1, 0.1, patch);
+            * smoothstep(-0.1, 0.1, patch) * (1.0 - FootMoss);
         float shade = STONE_MEAN * (1.0 + STONE_MOTTLE * patch) * (1.0 + STONE_CAVITY * hollow)
             * (1.0 + STONE_FLECK_GAIN * fleck) * (1.0 - 0.7 * crack);
         albedo *= lerp(1.0, shade, saturate(StoneStrength));
@@ -492,7 +512,7 @@ float4 AcaciaShade(AcaciaVertexOutput input, bool front, bool leaves, bool stone
         float foot = 1.0 - saturate(above / dustLine);
         float top = saturate(geometric.y);
         top *= top;
-        float dust = max(foot * foot * 0.85, top * top * STONE_TOP_DUST * saturate(0.6 + patch));
+        float dust = max(foot * foot * 0.85, top * lerp(top, 1.0, FootMoss) * STONE_TOP_DUST * (1.0 + FootMoss) * saturate(0.6 + (1.0 + 3.0 * FootMoss) * patch));
         albedo = lerp(albedo, FootEarth * (1.0 + input.Tint.y), dust * (any(FootEarth) ? 1.0 : 0.0));
     }
 
@@ -502,14 +522,19 @@ float4 AcaciaShade(AcaciaVertexOutput input, bool front, bool leaves, bool stone
     {
         float3 p = input.WorldPosition;
         float footprint = max(length(fwidth(p)), 1e-4);
-        float3 stretch = float3(1.0, BARK_RELIEF_STRETCH, 1.0);
+        float root = step(1.5, input.UV.x);
+        float2 round;
+        sincos(input.UV.x * 6.2831853, round.x, round.y);
+        float3 run = lerp(p, float3(round.x * ROOT_GIRTH, input.UV.y * ROOT_LENGTH + 40.0 * input.Tint.y, round.y * ROOT_GIRTH), root);
+        run.y *= BARK_RELIEF_STRETCH;
+        float strength = BarkRelief * lerp(1.0, ROOT_RELIEF, root);
 
         //The furrows: bands about a noise's zero set, deep and narrow between flat-topped ridges, and the finer furrows
         //inside the plates, each faded out as its period nears a few pixels
         float plateSeen = saturate(1.6 - footprint * BARK_RELIEF_FREQUENCY * 3.0);
         float fineSeen = saturate(1.6 - footprint * BARK_FINE_FREQUENCY * 3.0);
-        float ridge = smoothstep(0.0, 0.22, abs(GradientNoise3(p * stretch * BARK_RELIEF_FREQUENCY + 3.7)));
-        float fine = smoothstep(0.0, 0.3, abs(GradientNoise3(p * stretch * BARK_FINE_FREQUENCY + 8.1)));
+        float ridge = smoothstep(0.0, 0.22, abs(GradientNoise3(run * BARK_RELIEF_FREQUENCY + 3.7)));
+        float fine = smoothstep(0.0, 0.3, abs(GradientNoise3(run * BARK_FINE_FREQUENCY + 8.1)));
 
         //The ridges broken into blocks of their own heights
         float block = smoothstep(-0.12, 0.12, GradientNoise3(p * float3(BARK_BLOCK_ACROSS, BARK_BLOCK_ALONG, BARK_BLOCK_ACROSS) + 1.3));
@@ -520,12 +545,15 @@ float4 AcaciaShade(AcaciaVertexOutput input, bool front, bool leaves, bool stone
 
         float plate = lerp(1.0, ridge, plateSeen) * lerp(1.0, 0.55 + 0.45 * fine, fineSeen) * lerp(1.0, 0.6 + 0.4 * block, plateSeen);
         float height = (plate + 0.12 * grain) * BARK_RELIEF_DEPTH;
-        N = PerturbNormalFromHeight(N, p, height * BarkRelief);
+        N = PerturbNormalFromHeight(N, p, height * strength);
 
         //The furrows in deep shade, the plates' faces weathered paler, and lichen on them
-        albedo *= lerp(1.0, lerp(0.32, 1.3, plate) * (1.0 + 0.12 * grain), BarkRelief);
+        albedo *= lerp(1.0, lerp(0.32, 1.3, plate) * (1.0 + 0.12 * grain), strength);
         float lichen = smoothstep(0.15, 0.45, GradientNoise3(p * BARK_LICHEN_FREQUENCY + 2.2) + 0.25 * fine) * plate;
-        albedo = lerp(albedo, BARK_LICHEN * (0.8 + 0.3 * grain), 0.75 * lichen * BarkRelief);
+        albedo = lerp(albedo, BARK_LICHEN * (0.8 + 0.3 * grain), 0.75 * lichen * strength * (1.0 - LichenLess));
+
+        float under = saturate(((p.y - input.RootY) / max(input.Scale, 1e-3) - CrownShade.x) * CrownShade.y);
+        albedo *= lerp(1.0, CrownShade.z, under * under * (3.0 - 2.0 * under));
     }
 
     //A round bale's straw (#971): see STRAW above
@@ -656,20 +684,24 @@ float4 AcaciaShade(AcaciaVertexOutput input, bool front, bool leaves, bool stone
         color *= saturate(1.0 + BarkStrength * BARK_GAIN * Fbm3(p, 2));
 
         //Lichen in patches, the lit colour of its own grey-green rather than the bark's
-        float lichen = smoothstep(LICHEN_COVER, LICHEN_COVER + 0.08, Fbm3(input.WorldPosition * LICHEN_FREQUENCY + 17.3, 2));
+        float patches = Fbm3(input.WorldPosition * LICHEN_FREQUENCY + 17.3, 2);
+        float lichen = smoothstep(LICHEN_COVER, LICHEN_COVER + 0.08, patches);
         float light = dot(color, float3(0.2126, 0.7152, 0.0722)) / max(dot(albedo, float3(0.2126, 0.7152, 0.0722)), 1e-3);
         color = lerp(color, LICHEN_COLOR * light, lichen * LICHEN_AMOUNT * BarkStrength);
 
         //The foot stained with the ground it stands in (#670): the references' lower bark is the soil's colour,
         //dusted and splashed, and a root diving into the plain is the plain's colour where it goes in. Lit as
         //the bark is, so the stain takes the light the trunk takes.
-        float earthLine = EARTH_HEIGHT * (0.65 + 0.7 * saturate(0.5 + Fbm3(input.WorldPosition * 2.1 + 5.0, 1)));
+        float earthLine = EARTH_HEIGHT * (1.0 + 1.2 * FootMoss) * (0.65 + 0.7 * saturate(0.5 + Fbm3(input.WorldPosition * 2.1 + 5.0, 1)));
         float earth = 1.0 - saturate((input.WorldPosition.y - input.RootY) / earthLine);
-        color = lerp(color, FootEarth * light, earth * earth * EARTH_AMOUNT * (any(FootEarth) ? 1.0 : 0.0));
+        earth *= earth * lerp(1.0, smoothstep(MOSS_FROM, MOSS_FROM + 0.2, MOSS_SKY * N.y - patches), FootMoss);
+        color = lerp(color, FootEarth * light, earth * EARTH_AMOUNT * (any(FootEarth) ? 1.0 : 0.0));
 
         //The foot darker, fading out over FOOT_HEIGHT above the plant's root
         float foot = 1.0 - saturate((input.WorldPosition.y - input.RootY) / FOOT_HEIGHT);
         color *= 1.0 - FOOT_DARKEN * foot * foot * saturate(BarkStrength * 1.7);
+        float contact = 1.0 - saturate((input.WorldPosition.y - input.RootY) / CONTACT_HEIGHT);
+        color *= 1.0 - FootMoss * CONTACT_DARKEN * contact * saturate(1.0 - N.y);
     }
 
     //The per-draw light that is not the sky's - a hearth stone's own fire, a lit window's lamp.
