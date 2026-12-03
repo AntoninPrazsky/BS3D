@@ -46,8 +46,8 @@ namespace Prazsky.Core.Render
         private RenderTarget2D _sunBake;
         private Vector3 _bakedSun;
 
-        //What the land is handed while the bake is read (TerrainShadowArea), zero while there is none: kept so the measurement
-        //dial can take the formations' shadows off the land and give them back without a bake (Layers)
+        //What the land and the plants on it are handed while the bake is read (TerrainShadowArea), zero while there is none: kept
+        //so the measurement dial can take the formations' shadows off them and give them back without a bake (Layers)
         private Vector4 _bakedArea;
         private readonly EffectTechnique _bakeTechnique;
         private readonly EffectParameter _bakeArea, _bakeSun, _terrainShadowMap, _terrainShadowArea;
@@ -230,7 +230,7 @@ namespace Prazsky.Core.Render
         /// The layers drawn (#1102): a measurement dial (<see cref="SceneRenderer.OutbackLayers"/>, the Testbed's <c>outback=</c>),
         /// <see cref="OutbackLayer.All"/> for every other caller. Each layer is drawn or not on the next frame; nothing carries:
         /// the planting's buckets of the kinds named are picked here, and <see cref="OutbackLayer.SunBake"/> off hands the land
-        /// no baked shadow while the bake itself is kept, so turning it back on bakes nothing.
+        /// and what is planted on it no baked shadow while the bake itself is kept, so turning it back on bakes nothing.
         /// </summary>
         public OutbackLayer Layers
         {
@@ -239,8 +239,16 @@ namespace Prazsky.Core.Render
             {
                 _layers = value;
                 _plantingDrawn = _planting == null ? Array.Empty<ScatterBucket>() : Of(_planting, value);
-                _terrainShadowArea.SetValue((value & OutbackLayer.SunBake) != 0 ? _bakedArea : Vector4.Zero);
+                StateBakedShadow();
             }
+        }
+
+        //The formations' baked shadow to everything that stands in it: the land's two meshes, and the plants and stones on it (#1226)
+        private void StateBakedShadow()
+        {
+            Vector4 area = (_layers & OutbackLayer.SunBake) != 0 ? _bakedArea : Vector4.Zero;
+            _terrainShadowArea.SetValue(area);
+            _plants?.SetTerrainShadow(_sunBake, area);
         }
 
         private OutbackLayer _layers = OutbackLayer.All;
@@ -310,7 +318,7 @@ namespace Prazsky.Core.Render
             if (sunDirection.Y <= SceneRenderer.SHADOW_MIN_SUN_HEIGHT)
             {
                 _bakedArea = Vector4.Zero;
-                _terrainShadowArea.SetValue(Vector4.Zero);
+                StateBakedShadow();
                 _bakedSun = Vector3.Zero;
                 return;
             }
@@ -352,7 +360,7 @@ namespace Prazsky.Core.Render
 
             _terrainShadowMap.SetValue(_sunBake);
             _bakedArea = new Vector4(corner, corner, 1f / SUN_BAKE_EXTENT, SUN_BAKE_STRENGTH);
-            _terrainShadowArea.SetValue((_layers & OutbackLayer.SunBake) != 0 ? _bakedArea : Vector4.Zero);
+            StateBakedShadow();
             _bakedSun = sunDirection;
         }
 

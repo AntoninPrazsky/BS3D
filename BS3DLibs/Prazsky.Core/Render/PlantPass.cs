@@ -28,7 +28,12 @@ namespace Prazsky.Core.Render
         private readonly EffectTechnique _technique, _stoneTechnique, _barkReliefTechnique, _strawTechnique, _fullTechnique, _shadowTechnique;
         private readonly EffectParameter _view, _projection, _camera, _sunDirection, _sunColor, _zenith, _horizon,
             _diffuse, _diffuseDry, _dapple, _bark, _leaves, _addedLight, _haze, _hazeColor, _cloudGain, _shadowViewProjection, _footEarth,
-            _stone, _straw, _barkRelief, _lightPosition, _lightColour, _lightRange, _lightCount;
+            _stone, _straw, _barkRelief, _lightPosition, _lightColour, _lightRange, _lightCount,
+            _terrainShadowMap, _terrainShadowArea;
+
+        //The land's own baked shadow this pass's draws take (#1226, SetTerrainShadow): none unless its backdrop states one
+        private Texture2D _terrainShadow;
+        private Vector4 _terrainShadowOver;
 
         //The scene's point lights this pass's draws take (#1166, SetSceneLights): none unless its backdrop states them
         private int _sceneLights;
@@ -68,6 +73,19 @@ namespace Prazsky.Core.Render
             _lightColour = Effect.Parameters["SceneLightColor"];
             _lightRange = Effect.Parameters["SceneLightRange"];
             _lightCount = Effect.Parameters["SceneLightCount"];
+            _terrainShadowMap = Effect.Parameters["TerrainShadowMap"];
+            _terrainShadowArea = Effect.Parameters["TerrainShadowArea"];
+        }
+
+        /// <summary>
+        /// The shadow the land casts on itself, for what is planted on it (#1226): the outback's baked formations
+        /// (<c>TerrainShadow.fxh</c>), <paramref name="area"/> as that include reads it, zero for none. Like the lamps, stated by
+        /// this pass round its own draws and taken off after them, because the effect is every planted scene's.
+        /// </summary>
+        public void SetTerrainShadow(Texture2D baked, Vector4 area)
+        {
+            _terrainShadow = baked;
+            _terrainShadowOver = baked == null ? Vector4.Zero : area;
         }
 
         /// <summary>
@@ -147,6 +165,10 @@ namespace Prazsky.Core.Render
             //This pass's lamps, or none (#1166)
             _lightCount?.SetValue(_sceneLights);
 
+            //The land's baked shadow, or none (#1226)
+            _terrainShadowMap.SetValue(_terrainShadow);
+            _terrainShadowArea.SetValue(_terrainShadowOver);
+
             //No deck unless asked for (the effect is shared, so a deck one draw states would stay for the next)
             _cloudGain.SetValue(0f);
             if (clouds) frame.ApplyClouds?.Invoke(Effect);
@@ -201,6 +223,8 @@ namespace Prazsky.Core.Render
             Effect.CurrentTechnique = _technique;
             _addedLight.SetValue(Vector3.Zero);
             _lightCount?.SetValue(0);
+            _terrainShadowMap.SetValue((Texture2D)null);
+            _terrainShadowArea.SetValue(Vector4.Zero);
             _leaves.SetValue(0f);
             _stone.SetValue(0f);
             _straw.SetValue(0f);
