@@ -37,11 +37,11 @@ jobs:
         with:
           dotnet-version: '10.0.2xx'
 
-      # The NuGet packages, keyed on every project file and tool manifest (#588): a push that changes no
-      # package reference restores from the cache instead of the feed. This saves the restore and nothing
-      # more. The shader compile, which dominates a cold build, happens once per run at most since #618: the effects
-      # compile in Prazsky.Shaders, whose intermediates every later solution build (Release included) reuses, and
-      # since #1298 they are kept between runs too (below).
+      # The NuGet packages, keyed on every project file and tool manifest (#588): a push that changes no package reference
+      # restores from the cache instead of the feed. ⚠ No restore-keys (#1298): seeded from the last one, each new key's
+      # cache carried everything every earlier one had, the Android job's packages too, whose key this job's prefix matched:
+      # 1.9 GB where this job reads 0.5, and unpacking it took longer than the feed. The other two jobs keep none: theirs are
+      # 0.8 and 1.4 GB of the repository's 10, for twelve seconds of the Pi's job and nothing of the Android one's.
       - name: Cache NuGet packages
         uses: actions/cache@v4
         with:
@@ -244,13 +244,6 @@ jobs:
         with:
           dotnet-version: '10.0.2xx'
 
-      # Its own key: the Windows job's cache holds win-x64 runtime packs and a Windows mgcb, none of which this reads
-      - name: Cache NuGet packages
-        uses: actions/cache@v4
-        with:
-          path: ~/.nuget/packages
-          key: packages-gamepi-${{ hashFiles('**/*.csproj', 'Directory.Packages.props', '**/.config/dotnet-tools.json') }}
-
       # GamePi pins the official dotnet-mgcb 3.8.5: the bad-echo-mgcb the Windows projects pin imports textures
       # through FreeImage, which has no ARM64 build
       - name: Restore content tools (GamePi)
@@ -303,13 +296,6 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-
-      # Its own key: the Android runtime packs and workload-resolved packages are not what the Windows job reads
-      - name: Cache NuGet packages
-        uses: actions/cache@v4
-        with:
-          path: ~/.nuget/packages
-          key: packages-android-${{ hashFiles('**/*.csproj', 'Directory.Packages.props', '**/.config/dotnet-tools.json') }}
 
       - name: Install the Android workload
         run: dotnet workload install android
