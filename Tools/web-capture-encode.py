@@ -12,6 +12,9 @@ own (the page's <video loop> loops them), and the MP4s carry +faststart so they 
 --master writes <out>-master.mp4 instead of the page's pair: H.264 at the frames' own size, at a quality meant to be cut and uploaded
 (YouTube and itch.io, which re-encode it) rather than streamed from the page. With --video-width as well, the page's pair is written
 from the same decode, scaled down.
+
+--pattern names the pictures when they are not a capture's (the Blender logo's are logo-NNNN.png, Tools/logo-blender): they are taken
+in the order of their sorted names.
 """
 import argparse
 import glob
@@ -32,10 +35,10 @@ H264 = ("libx264", {"crf": "21", "preset": "slow", "profile": "high"}, {"movflag
 MASTER = ("libx264", {"crf": "16", "preset": "slow", "profile": "high", "bf": "2"}, {"movflags": "+faststart"})
 
 
-def frame_files(folder):
-    files = sorted(glob.glob(os.path.join(folder, "frame-*.png")))
+def frame_files(folder, pattern):
+    files = sorted(glob.glob(os.path.join(folder, pattern)))
     if not files:
-        sys.exit("no frame-*.png in " + folder)
+        sys.exit("no %s in %s" % (pattern, folder))
     return files
 
 
@@ -156,6 +159,7 @@ def still(files, base):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--frames", required=True, help="the folder of frame-NNNNNN.png")
+    parser.add_argument("--pattern", default="frame-*.png", help="the pictures' names in the folder, taken in sorted order")
     parser.add_argument("--fps", required=True, type=float)
     parser.add_argument("--out", required=True, help="the files' path without an extension")
     parser.add_argument("--video-width", type=int, default=0, help="scale the videos down to this width (0: the frames' own)")
@@ -166,7 +170,7 @@ def main():
     parser.add_argument("--audio", default=None, help="the capture's audio.wav, muxed into the master as AAC (#1179)")
     arguments = parser.parse_args()
 
-    files = frame_files(arguments.frames)
+    files = frame_files(arguments.frames, arguments.pattern)
     if arguments.still:
         still(files, arguments.out)
         return

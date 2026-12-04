@@ -2503,6 +2503,11 @@ def encode(folder, names, movie, width, height, rate):
     """
     The pictures as an H.264 .mp4 of rate pictures a second, cut in the sequencer of a scene of its own (which
     renders nothing).
+    IT IS A LOOK, NOT A MASTER: Blender 4.2 turns the pictures into YUV with the BT.601 matrix and tags the
+    stream with nothing, and a player takes an untagged stream of this size for BT.709, so it shows every colour
+    off (on the last picture of the 3840 px movie the green letters' G went from 204 to 185 and the wall's from
+    4 to 12). The pictures are right: a colour is judged on a picture, and a movie to keep is cut from them by
+    Tools/web-capture-encode.py, which converts and tags BT.709 (main prints the line).
     """
     cut = bpy.data.scenes.new("BS3D Logo movie")
     cut.render.resolution_x, cut.render.resolution_y, cut.render.resolution_percentage = width, height, 100
@@ -2530,7 +2535,8 @@ def arguments():
     """
     --blend FILE     save the scene, set up for whatever else the line asks for
     --render FILE    render one picture (PNG; with alpha unless there is a backdrop), at --frame (0, the still)
-    --movie FILE     render frames --first to --last and cut them into an H.264 .mp4 (the frames stay beside it)
+    --movie FILE     render frames --first to --last and cut them into an H.264 .mp4 (the frames stay beside it);
+                     the .mp4 is a look, not a master: a player shows its colours off (see encode)
     --frames DIR     render frames --first to --last as PNGs
     --step N         every N-th frame only, for a quick look at the whole move
     --fps N          pictures a second, a multiple of FPS: the frames stay what they are, with pictures between
@@ -2625,6 +2631,10 @@ def main():
             encode(folder, names, options["movie"], scene.render.resolution_x, scene.render.resolution_y,
                    max(1, round(options["fps"] / options["step"])))
             print("[logo] Cut the movie", options["movie"])
+            print("[logo] That .mp4 is a look: a player shows its colours off (see encode). For a movie to keep,")
+            print('[logo] with a Python that has PyAV: python -I Tools/web-capture-encode.py --frames "%s"' % folder
+                  + ' --pattern "logo-*.png" --fps %d --out <path> --master'
+                  % max(1, round(options["fps"] / options["step"])))
 
 
 main()
