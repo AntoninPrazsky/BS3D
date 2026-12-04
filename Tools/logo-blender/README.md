@@ -24,6 +24,7 @@ With no arguments that writes `out\bs3d-logo.blend` and `out\bs3d-logo-2048.png`
 render-logo.cmd --render out\logo-4096.png --width 4096
 render-logo.cmd --render out\poster.png --width 3840 --aspect 16:9 --backdrop 1 --glow 0.6
 render-logo.cmd --movie out\logo.mp4 --width 1920
+render-logo.cmd --movie out\logo-4k60.mp4 --width 3840 --samples 64 --fps 60
 render-logo.cmd --movie out\look.mp4 --width 640 --samples 32 --step 6
 render-logo.cmd --blend out\logo-animation.blend --frames out\frames --width 1920 --first 50 --last 194
 render-logo.cmd --movie out\one-wave.mp4 --width 640 --samples 32 --first-wave 0
@@ -37,6 +38,7 @@ render-logo.cmd --fit 1
 | `--movie FILE` | none | Frames `--first` to `--last`, rendered as PNGs into `FILE` less its extension plus `-frames`, then cut into an H.264 `.mp4`. |
 | `--frames DIR` | none | Frames `--first` to `--last` as PNGs, `logo-0001.png` on. |
 | `--step N` | 1 | Every N-th frame only: a quick look at the whole move, played at its own speed. |
+| `--fps N` | 30 | Pictures a second, a multiple of 30. The timeline stays in frames at 30 a second and the pictures between two frames are rendered between their keys. They are numbered as the whole timeline's pictures: at 60, frame 50 is `logo-0099.png`. Not with `--step`. |
 | `--resume 1` | 0 | Keep the frames already in the folder, so a stopped render goes on. Not after the scene changed. |
 | `--fit 1` | 0 | Print the space the move leaves round the logo, frame by frame. Renders nothing by itself. |
 | `--width N` | 2048 | The picture's width in pixels. Its height follows from the frame. |
@@ -268,6 +270,18 @@ stretches (`render_frames`), and outside the waves' the letters and their plates
 those keys taken off them. The skin's grid is a fixed size (`JOINT_VOXEL`, in cap heights), not a
 count of voxels across the letter, so a swelling letter's faces stay where they are and the streaks
 do not swim.
+
+**A higher rate renders the pictures between the frames and re-times nothing** (`--fps`, a multiple
+of the timeline's 30). Every key after frame 0 is eased into the next, so the scene between two
+frames is the scene between their keys. At 60 a second a picture on a whole frame is the frame the
+30-a-second render makes (largest difference 1 of 255, on frames 96 to 112 at 640 px), and a picture
+between two frames is half the way from one to the other (0.47 to 0.60 of it by its pixels, and a
+third where the charge or a wave sets off, which is their ease), so the change from picture to
+picture does not alternate. A picture between two frames is rendered with what either of them needs
+(the contour's mask, a wave's keys), one at a time and under another name until it is whole, so a
+stopped render leaves nothing half written for `--resume` to keep. Rendered that way a picture in a
+wave takes about 2.5 s longer than a frame in a run does (at 640 px and 16 samples 7.9 s against
+5.5 s with the contour's layer, 6.2 s against 3.7 s without it).
 
 ## What it costs
 
