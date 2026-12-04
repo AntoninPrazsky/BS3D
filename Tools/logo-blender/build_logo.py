@@ -18,6 +18,7 @@
 # the colours are the ones TitleWordmark sampled off Images/logo/bs3d-logo-2048.png. From here on they are this
 # file's own: the logo is drawn fatter here than the game can afford to.
 
+import itertools
 import math
 import os
 import sys
@@ -2430,20 +2431,26 @@ def build_compositor(scene, frame_width, contour, glow, backdrop):
     links.new(choice.outputs[0], viewer.inputs["Image"])
 
 
-def render_frames(scene, logo, folder, first, last, step, resume, first_wave):
+def render_frames(scene, logo, folder, first, last, step, resume, first_wave, rate):
     """
-    The animation's frames, as PNGs in folder, rendered in stretches that each pay only for what they show.
+    The animation's pictures, as PNGs in folder, rendered in stretches that each pay only for what they show.
     The contour's mask is a render layer, and the contour is not drawn until the settle's last CONTOUR_FADE
     frames: the stretches before those are rendered without that layer. The renderer keeps the scene loaded
     between frames, but a letter whose swelling is keyed is built again on every frame, swelling or not: outside
     the waves' own frames the letters and their plates are rendered with those keys taken off them.
-    With resume, a frame already in the folder is kept: a render that was stopped goes on where it stopped.
+    With resume, a picture already in the folder is kept: a render that was stopped goes on where it stopped.
+    THE TIMELINE STAYS IN FRAMES AT FPS, WHATEVER THE PICTURES' RATE: rate is how many pictures are made of one
+    frame, the first on the frame itself and the others between it and the next, where every key is eased into
+    the next one. A picture between two frames needs what either of them needs (the contour's mask from the
+    frame before the first one it is drawn on, a wave's keys up to the frame after its last). Those pictures
+    are rendered one at a time, each under another name until it is whole: a render that is stopped leaves no
+    half-written picture for resume to keep. They are numbered as the pictures of the whole timeline, so with
+    two to a frame, frame 50 is logo-0099.png.
     """
     scene.render.use_persistent_data = True
     scene.render.use_overwrite = not resume
     scene.render.image_settings.color_depth = "8"
     scene.render.image_settings.compression = 15
-    scene.render.filepath = os.path.join(folder, "logo-")
     scene.frame_step = step
     mask = scene.view_layers[MASK_LAYER]
     drawn = mask.use
@@ -2452,38 +2459,54 @@ def render_frames(scene, logo, folder, first, last, step, resume, first_wave):
     keyed = [(item, item.animation_data.action, item in letters) for item in letters + list(logo.plates.values())
              if item.animation_data and item.animation_data.action]
     spans = WAVE_SPANS if first_wave else WAVE_SPANS[1:]
-    cuts = {first, last + 1, shown_from}
-    for wave_first, wave_last in spans:
-        cuts |= {wave_first, wave_last + 1}
-    cuts = sorted(cut for cut in cuts if first <= cut <= last + 1)
-    for start, after in zip(cuts, cuts[1:]):
-        swelling = any(wave_first <= start <= wave_last for wave_first, wave_last in spans)
-        mask.use = drawn and start >= shown_from
+
+    def needs(picture):
+        """Whether a picture is in a wave, and whether the contour's mask is drawn in it."""
+        frame, part = picture
+        near = (frame, frame + 1) if part else (frame,)
+        swelling = any(wave_first <= at <= wave_last for at in near for wave_first, wave_last in spans)
+        return swelling, drawn and near[-1] >= shown_from
+
+    pictures = [(frame, part) for frame in range(first, last + 1, step) for part in range(rate)]
+    names = {(frame, part): "logo-%04d.png" % ((frame - 1) * rate + part + 1) for frame, part in pictures}
+    os.makedirs(folder, exist_ok=True)
+    for (swelling, masked), stretch in itertools.groupby(pictures, needs):
+        stretch = list(stretch)
+        mask.use = masked
         for item, action, is_letter in keyed:
             # A plate is in the mask and nowhere else: where the mask is not drawn it has no keys to follow.
             moving = swelling and (is_letter or mask.use)
             item.animation_data.action = action if moving else None
             if not moving:
                 put_at_rest(item, action)
-        # A stretch starts on a frame the step lands on.
-        # (Not set before it is known to be in the stretch: Blender moves each of the two to keep them in order.)
-        starts = first + -(-(start - first) // step) * step
-        if starts < after:
-            scene.frame_start = starts
-            scene.frame_end = after - 1
+        if rate == 1:
+            # (The first frame before the last: Blender moves each of the two to keep them in order.)
+            scene.render.filepath = os.path.join(folder, "logo-")
+            scene.frame_start = stretch[0][0]
+            scene.frame_end = stretch[-1][0]
             bpy.ops.render.render(animation=True)
+            continue
+        scene.render.filepath = os.path.join(folder, "unfinished")
+        for frame, part in stretch:
+            picture = os.path.join(folder, names[frame, part])
+            if not (resume and os.path.exists(picture)):
+                scene.frame_set(frame, subframe=part / rate)
+                bpy.ops.render.render(write_still=True)
+                os.replace(scene.render.filepath + ".png", picture)
     for item, action, _ in keyed:
         item.animation_data.action = action
     mask.use = drawn
-    return ["logo-%04d.png" % frame for frame in range(first, last + 1, step)]
+    return [names[picture] for picture in pictures]
 
 
-def encode(folder, names, movie, width, height, step):
-    """The frames as an H.264 .mp4, cut in the sequencer of a scene of its own (which renders nothing)."""
+def encode(folder, names, movie, width, height, rate):
+    """
+    The pictures as an H.264 .mp4 of rate pictures a second, cut in the sequencer of a scene of its own (which
+    renders nothing).
+    """
     cut = bpy.data.scenes.new("BS3D Logo movie")
     cut.render.resolution_x, cut.render.resolution_y, cut.render.resolution_percentage = width, height, 100
-    # A quick look at every step-th frame still plays at the animation's own speed.
-    cut.render.fps = max(1, round(FPS / step))
+    cut.render.fps = rate
     # The frames are finished pictures: nothing is to be done to their colours a second time.
     cut.display_settings.display_device = "sRGB"
     cut.view_settings.view_transform = "Standard"
@@ -2497,7 +2520,7 @@ def encode(folder, names, movie, width, height, step):
     cut.render.ffmpeg.format = "MPEG4"
     cut.render.ffmpeg.codec = "H264"
     cut.render.ffmpeg.constant_rate_factor = "HIGH"
-    cut.render.ffmpeg.gopsize = FPS // 2
+    cut.render.ffmpeg.gopsize = max(1, rate // 2)
     cut.render.ffmpeg.audio_codec = "NONE"
     cut.render.filepath = movie
     bpy.ops.render.render(animation=True, scene=cut.name)
@@ -2510,6 +2533,7 @@ def arguments():
     --movie FILE     render frames --first to --last and cut them into an H.264 .mp4 (the frames stay beside it)
     --frames DIR     render frames --first to --last as PNGs
     --step N         every N-th frame only, for a quick look at the whole move
+    --fps N          pictures a second, a multiple of FPS: the frames stay what they are, with pictures between
     --resume 1       keep the frames already rendered (a stopped render goes on; a CHANGED scene must not use it)
     --fit 1          print the space the move leaves round the logo, frame by frame (after moving a camera key)
     --width N        the picture's width in pixels; its height follows from the frame
@@ -2523,8 +2547,8 @@ def arguments():
     --first-wave 0|1 the wave of swelling that passes while the camera pulls back (FIRST_WAVE without it)
     """
     values = {"blend": None, "render": None, "movie": None, "frames": None, "width": 2048, "samples": 192,
-              "frame": 0, "first": 1, "last": LAST_FRAME, "step": 1, "resume": 0, "fit": 0, "contour": 1,
-              "sparkles": 1, "first-wave": int(FIRST_WAVE)}
+              "frame": 0, "first": 1, "last": LAST_FRAME, "step": 1, "fps": FPS, "resume": 0, "fit": 0,
+              "contour": 1, "sparkles": 1, "first-wave": int(FIRST_WAVE)}
     unset = {"aspect": str, "margin": float, "glow": float, "backdrop": int}
     paths = ("blend", "render", "movie", "frames")
     values.update(dict.fromkeys(unset))
@@ -2536,6 +2560,10 @@ def arguments():
         if option not in values:
             raise SystemExit("[logo] Unknown argument: " + name)
         values[option] = value if option in paths else unset.get(option, type(values[option]))(value)
+    if values["fps"] < FPS or values["fps"] % FPS:
+        raise SystemExit("[logo] --fps takes a multiple of %d: the timeline is in frames at that rate" % FPS)
+    if values["fps"] > FPS and (values["step"] != 1 or values["first"] < 1):
+        raise SystemExit("[logo] Pictures between the frames go with every frame from 1 on: no --step, no frame 0")
     if values["aspect"]:
         across, _, up = values["aspect"].partition(":")
         values["aspect"] = float(across) / float(up or 1.0)
@@ -2590,11 +2618,12 @@ def main():
             print("[logo] Warning: a .mp4 holds no alpha, so without the backdrop the logo stands on black")
         folder = options["frames"] or os.path.splitext(options["movie"])[0] + "-frames"
         names = render_frames(scene, logo, folder, options["first"], options["last"], options["step"],
-                              bool(options["resume"]), bool(options["first-wave"]))
+                              bool(options["resume"]), bool(options["first-wave"]), options["fps"] // FPS)
         print("[logo] Rendered %d frames into %s" % (len(names), folder))
         if options["movie"]:
+            # A quick look at every step-th frame still plays at the animation's own speed.
             encode(folder, names, options["movie"], scene.render.resolution_x, scene.render.resolution_y,
-                   options["step"])
+                   max(1, round(options["fps"] / options["step"])))
             print("[logo] Cut the movie", options["movie"])
 
 
