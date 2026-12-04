@@ -35,7 +35,7 @@ render-logo.cmd --fit 1
 |---|---|---|
 | `--blend FILE` | none | Save the scene, set up for whatever else the line asks for. |
 | `--render FILE` | none | One PNG (16 bit, straight alpha unless there is a backdrop), of `--frame`. |
-| `--movie FILE` | none | Frames `--first` to `--last`, rendered as PNGs into `FILE` less its extension plus `-frames`, then cut into an H.264 `.mp4`. |
+| `--movie FILE` | none | Frames `--first` to `--last`, rendered as PNGs into `FILE` less its extension plus `-frames`, then cut into an H.264 `.mp4`. That `.mp4` is a look, not a master: a player shows its colours off (see Traps). |
 | `--frames DIR` | none | Frames `--first` to `--last` as PNGs, `logo-0001.png` on. |
 | `--step N` | 1 | Every N-th frame only: a quick look at the whole move, played at its own speed. |
 | `--fps N` | 30 | Pictures a second, a multiple of 30. The timeline stays in frames at 30 a second and the pictures between two frames are rendered between their keys. They are numbered as the whole timeline's pictures: at 60, frame 50 is `logo-0099.png`. Not with `--step`. |
@@ -289,19 +289,20 @@ On the desktop's RX 6900 XT (Cycles through HIP), Blender 4.2.1. The default run
 scene, saves it and renders the 2048 px still at 192 samples, takes 53 s, 26 to 28 s of it the render.
 A frame of the animation, by the files' write times (the middle one of each stretch):
 
-| | 640 px, 32 samples | 1920 px, 64 samples |
-|---|---|---|
-| The camera and the lamps moving, nothing else | 4.6 s | 14.3 s |
-| The first wave | 4.7 s | 13.5 s |
-| The contour's layer coming in, the first wave still passing | 6.8 s | 17.7 s |
-| The second wave | 6.7 s | 18.2 s |
-| The hold | 5.9 s | 17.7 s |
-| **All 194 frames** | 18 min | 53 min |
+| | 640 px, 32 samples | 1920 px, 64 samples | 3840 px, 64 samples, a picture of `--fps 60` |
+|---|---|---|---|
+| The camera and the lamps moving, nothing else | 4.6 s | 14.3 s | 48.7 s |
+| The first wave | 4.7 s | 13.5 s | 49.0 s |
+| The contour's layer coming in, the first wave still passing | 6.8 s | 17.7 s | 65.2 s |
+| The second wave | 6.7 s | 18.2 s | 64.9 s |
+| The hold | 5.9 s | 17.7 s | 61.9 s |
+| **All 194 frames** | 18 min | 53 min | 6.1 h (388 pictures) |
 
 So look at a change in the small one first: eighteen times the work (nine times the pixels, twice
 the samples) takes three times as long, not eighteen. The contour's layer adds about 1.3 s to a
 frame at the small size and about 4 s at the large one, and a wave a tenth of a second to a second:
-it is the letters built again, not the picture.
+it is the letters built again, not the picture. At 3840 px a picture takes 3.4 to 3.7 times what a
+1920 px frame does, for four times the pixels, and the 388 pictures are 3.6 GB of PNGs.
 
 ## Traps
 
@@ -335,6 +336,20 @@ it is the letters built again, not the picture.
 - **A lamp close to the logo lights by the square of its distance**: its near letters several times
   as hard as the rest, and a narrow one that is also seen by the body under the coat lays a wide
   pale band round its streak. The glint is weak, narrow and seen in mirrorings only for that.
+- **The `.mp4` that `--movie` cuts is a look, not a master: a player shows its colours off.**
+  Blender 4.2 turns the pictures into YUV with the BT.601 matrix and tags the stream with nothing,
+  and a player takes an untagged stream of this size for BT.709. On the last picture of the 3840 px
+  movie the green letters' G went from 204 to 185, the pinks' from 92 to 111 and the wall's from 4
+  to 12, and the whole picture was 5.7 of 255 off (read as BT.601, which is what the stream holds,
+  two other pictures were 1.7 and 1.8 off). The pictures are right. So judge a colour on a picture,
+  and cut a movie to keep from the pictures with the repository's encoder, which converts and tags
+  BT.709 (H.264 at crf 16, as the trailer's master is; it wants a Python with PyAV, and
+  `docs/website.md` says which). It writes `logo-4k60-master.mp4`, which was 1.6 of 255 off on that
+  same picture, every colour within 2:
+
+  ```
+  python -I Tools\web-capture-encode.py --frames Tools\logo-blender\out\logo-4k60-frames --pattern "logo-*.png" --fps 60 --out Tools\logo-blender\out\logo-4k60 --master
+  ```
 - **Blender 4.2 is what this is written against.** The script uses the scene's `node_tree` and an
   action's `fcurves`, both of which later versions replace. **A newer Blender is a port, not a
   switch**: Blender 5.3 rendered the scene 4.2 had saved about 15 % faster (14.6 to 15.8 s a frame

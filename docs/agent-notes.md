@@ -20,6 +20,13 @@ Pravidla:
 
 ---
 
+## 2026-12-04 — #1293 logo v Blenderu: 4K při 60 obrazech a barvy filmu — desktop RDT-PC, Claude Code (bs3d-1b)
+
+- Hotovo, sloučeno. Majitel: „Odlesky vypadajá dobře! Teď vyrenderuj 4K 60FPS verzi, která se bude hodit pro trailer.“
+- `--fps 60`: časová osa zůstává ve snímcích po 1/30 s, obrazy mezi nimi se renderují mezi klíči. Celý snímek při 60 je snímek při 30 (rozdíl nejvýš 1 z 255), mezisnímek leží v půli cesty. 388 obrazů 3840×2160 trvalo 6,1 h.
+- ⚠ Film, který stříhá Blender 4.2, má matici BT.601 a žádné značky; přehrávač ho čte jako BT.709 a barvy posune (zelená písmena G 204 → 185, zeď 4 → 12). Takové byly všechny dosavadní náhledy mp4; PNG jsou správně. Film k uchování stříhá `Tools/web-capture-encode.py --pattern "logo-*.png" --master`.
+- Zbývá: zapojit animované logo do `trailer-cut.py`, až o to majitel řekne.
+
 ## 2026-12-03 — #1278 Rocket nad vahami, prototyp — desktop RDT-PC, Claude Code
 
 Hotovo: prototyp `RocketScales` (`Levels/Prototypes`, v žádné sadě): raketa beze změny, kolem ní pět vah (rameno zavěšené uprostřed, pod konci závaží, jedno skleněné). Sestřel závaží rameno překlopí; střela do závěsu nebo ramene sundá váhu celou. Sonda 22 střel (17–27) proti 11; při 40 střelách zavěšení 0 z 5.
