@@ -1420,6 +1420,10 @@ namespace BS3D.Tools.LevelGen
         private const float CORONET_OUTER = 5.4f;
         private const int CORONET_BAND = 6;              //the band's first course
 
+        //Where the band is in arcs: how much of the way round is left out at each end of an arc, in turns. Two of them
+        //are a cell of air at the band's radius
+        private const float CORONET_GAP = 0.028f;
+
         /// <summary>
         /// A crown hung from its five gold points: a band of black and blue below them, set with rubies under the points
         /// and diamonds of glass between, and a magenta velvet cap inside, hung from the glass on its own. The band hangs
@@ -1428,8 +1432,13 @@ namespace BS3D.Tools.LevelGen
         private static Design Coronet() => SilhouetteSolid("Coronet", CORONET_DEPTH, shots: 42, ceilingStep: 8,
             (x, z, i) => CoronetPart(x, z, i), CoronetColour, CoronetKind);
 
-        /// <summary>0 air, 1 the band, 2 a point, 3 a ruby, 4 a diamond (glass), 5 the cap.</summary>
-        private static int CoronetPart(int x, int z, int i)
+        /// <summary>
+        /// 0 air, 1 the band, 2 a point, 3 a ruby, 4 a diamond (glass), 5 the cap. The coronet's own are five points over
+        /// one ring. With <paramref name="arcs"/> the points are that many, standing on the field's own axes, and the
+        /// band is that many arcs, one under each point, a cell of air between two (<see cref="CORONET_GAP"/>), with a
+        /// diamond at each end of every arc.
+        /// </summary>
+        private static int CoronetPart(int x, int z, int i, int arcs = 0)
         {
             int k = SilCourse(i, CORONET_DEPTH);
             float r = SilPlan(x, z, i, out float dx, out float dz);
@@ -1440,17 +1449,30 @@ namespace BS3D.Tools.LevelGen
 
             if (r < CORONET_INNER || r > CORONET_OUTER) return 0;
 
-            //How far round from the nearest point's middle, in turns
-            float u = MathF.Atan2(dz, dx) / MathF.Tau * CORONET_POINTS + 0.25f;
-            float off = MathF.Abs(u - MathF.Round(u)) / CORONET_POINTS;
+            //How far round from the nearest point's middle, in turns. The coronet's five stand a quarter of their pitch
+            //round, so that one faces the far side; arcs' points stand on the axes
+            int points = arcs > 0 ? arcs : CORONET_POINTS;
+            float u = MathF.Atan2(dz, dx) / MathF.Tau * points + (arcs > 0 ? 0f : 0.25f);
+            float off = MathF.Abs(u - MathF.Round(u)) / points;
 
             if (k >= CORONET_BAND)
             {
-                //Jewels on the band's outer face: a ruby under each point, a diamond between
-                if ((k == CORONET_BAND + 1 || k == CORONET_BAND + 2) && r > CORONET_OUTER - 1.0f)
+                //An arc reaches half its point's pitch less the gap: nothing stands in the middle between two points
+                float reach = 0.5f / points - CORONET_GAP;
+                if (arcs > 0 && off > reach) return 0;
+
+                //Jewels: a ruby under each point and a diamond between, on the band's outer face. In arcs the diamonds
+                //are the arcs' ends, through the band's whole thickness: on the outer face alone the lattice left some
+                //of them one ball each, and a glass ball alone only ever makes a pair with the shot beside it
+                if (k == CORONET_BAND + 1 || k == CORONET_BAND + 2)
                 {
-                    if (off < 0.03f) return 3;
-                    if (off > 0.07f) return 4;
+                    if (arcs > 0 && off > reach - 0.03f) return 4;
+
+                    if (r > CORONET_OUTER - 1.0f)
+                    {
+                        if (off < 0.03f) return 3;
+                        if (arcs == 0 && off > 0.07f) return 4;
+                    }
                 }
 
                 return 1;
@@ -1477,6 +1499,120 @@ namespace BS3D.Tools.LevelGen
 
         private static BallKind CoronetKind(int x, int z, int i) =>
             CoronetPart(x, z, i) == 4 ? BallKind.Transparent : BallKind.Normal;
+
+        //THE CORONET AMONG ITS POSTS (#1278), A PROTOTYPE IN NO SET: the eighth level drawn to the length target, and the
+        //first drawn under the owner's rule of 2026-12-05: a level is a form, not a likeness, and it is judged from
+        //every side. So what is added is drawn IN THE ROUND, about the axis the gun walks round, where the pieces of the
+        //seven before it are pictures that face the stand; and the figure itself is changed where it was unsound.
+        //
+        //THE BAND IS FOUR ARCS, each hung from its own point. ⚠ The coronet as it stood loses to the line by itself: the
+        //band was one ring hung from five slender points, and with the points of one side cut the ring's whole weight
+        //bent the others and it swung down through the line on the far side (the sag probe lost 1 deal of 5 that way and
+        //the play probe 2 of 8, 2026-12-05, before anything was added; with the level longer, 2 of 5). An arc hangs
+        //plumb under its point, swings on it under a shot, and a shot on the point drops the arc and nothing else.
+        //
+        //AND THE POINTS ARE FOUR, on the field's axes. The lattice turned a quarter about the axis is itself, so four
+        //points and four arcs are one piece four times; five came out five different lumps, each a staircase of its
+        //own. An arc is one colour, black and blue by turns, a ruby under its point and a diamond at each end.
+        //⚠ Five arcs in the coronet's own wedges, two to an arc, were 35 groups and took 32 shots.
+        //(Read off the file: nine pieces that hang by themselves, the cap with the crystal, four arcs of 52 balls
+        //standing on the axes to the cell, and four posts of 20.)
+        //
+        //WHAT IS ADDED:
+        //  - FOUR POSTS at the corners, from the glass: each a twist, two balls a course, a bar along the field's x on
+        //    one course and along its z on the next, which is the lattice's own chain of tetrahedra (every ball of a bar
+        //    touches both balls of the bars over and under it) and looks the same from four sides. Orange above, red
+        //    below and a bar of glass at the foot, as deep as the arcs. A shot on the upper band takes the post whole.
+        //  - ONE CRYSTAL on the axis, under the cap's tip and through the band's hollow: two balls of thread and the
+        //    lattice's octahedron of three balls an edge (1, 4, 9, 4, 1), orange above and red below as the posts are,
+        //    its waist a ring of eight glass round its middle ball. A ball that suits nothing takes the waist and
+        //    leaves two pyramids tip to tip.
+        //
+        //WHAT HANGS ON A LINK: the crystal is nineteen balls and its thread's upper link carries twenty, the most a
+        //link holds before it opens (the Concertina's lesson, #1290); a post's bars hold each other by four links, and
+        //an arc hangs on every link of its point's foot.
+
+        private const byte POSTS_DEPTH = 14;             //the coronet's ten courses and four under them for the crystal
+        private const int POSTS_POINTS = 4;              //points and arcs: the lattice's own symmetry about the axis
+        private const int POST_BAND = 5;                 //the first course of a post's lower band
+        private const int POST_FOOT = 9;                 //the course of a post's bar of glass, the band's last
+        private const int CRYSTAL_THREAD = CORONET_BAND; //the thread's first course, under the cap's tip
+        private const int CRYSTAL_TOP = CRYSTAL_THREAD + 2;
+
+        //The four posts, each by the plan cell its bars cross over: symmetric about the axis the gun orbits
+        private static readonly (int X, int Z)[] POSTS = { (3, 3), (13, 3), (3, 14), (13, 14) };
+
+        /// <summary>
+        /// The coronet among its posts. 42 shots and the glass every 8, which is Coronet's own budget: it is played
+        /// under Coronet's entry (<c>level=Coronet levelfile=</c>). The play probe clears it in 22 shots (21 to 26 over
+        /// eight deals) where the coronet takes 19 (18 to 21) and loses 2 deals of 8 to the line; it hung 0 times in 5
+        /// with the line never nearer than 4.6 and fourteen shots to spare in the dearest deal.
+        /// </summary>
+        private static Design CoronetAmongPosts() => SilhouetteSolid("CoronetPosts", POSTS_DEPTH, shots: 42, ceilingStep: 8,
+            PostsPart, PostsColour, (x, z, i) => PostsPart(x, z, i) is 4 or 7 or 10 ? BallKind.Transparent : BallKind.Normal);
+
+        /// <summary><see cref="CoronetPart"/>'s 0 to 5 with the band in arcs, and round it 6 a post's upper band, 7 its foot
+        /// of glass, 8 the crystal's thread, 9 its upper half, 10 its waist of glass, 11 a post's lower band and 12 the
+        /// crystal's lower half.</summary>
+        private static int PostsPart(int x, int z, int i)
+        {
+            //The coronet keeps its own courses: the layout is four courses deeper, so its cells stand four indices up
+            int lift = POSTS_DEPTH - CORONET_DEPTH;
+            if (i >= lift)
+            {
+                int figure = CoronetPart(x, z, i - lift, arcs: POSTS_POINTS);
+                if (figure != 0) return figure;
+            }
+
+            int k = SilCourse(i, POSTS_DEPTH);
+            bool shifted = i % 2 != 0;      //an odd level stands half a cell on in x and z
+
+            if (k <= POST_FOOT)
+            {
+                foreach ((int px, int pz) in POSTS)
+                {
+                    //A bar along z on a shifted course and along x on the next, both about the same plan point
+                    bool bar = shifted ? x == px && (z == pz - 1 || z == pz) : z == pz && (x == px || x == px + 1);
+                    if (bar) return k == POST_FOOT ? 7 : k < POST_BAND ? 6 : 11;
+                }
+            }
+
+            //The crystal, about the axis: the cell the axis passes through on a shifted course, the four round it on the next
+            int mid = SIL_GRID / 2;
+            bool axis = x == mid && z == mid;
+            bool four = x >= mid && x <= mid + 1 && z >= mid && z <= mid + 1;
+            bool nine = Math.Abs(x - mid) <= 1 && Math.Abs(z - mid) <= 1;
+
+            if (k >= CRYSTAL_THREAD && k < CRYSTAL_TOP) return axis ? 8 : 0;
+
+            return (k - CRYSTAL_TOP) switch
+            {
+                0 => axis ? 9 : 0,
+                1 => four ? 9 : 0,
+                2 => axis ? 9 : nine ? 10 : 0,
+                3 => four ? 12 : 0,
+                4 => axis ? 12 : 0,
+                _ => 0,
+            };
+        }
+
+        private static BallType PostsColour(int x, int z, int i)
+        {
+            switch (PostsPart(x, z, i))
+            {
+                case 6 or 9: return BallType.Type9;      //what hangs is orange above
+                case 11 or 12: return BallType.Type1;    //and red below, the rubies' red
+                case 8: return BallType.Type7;           //the thread, gold as the points are
+                case 5: return BallType.Type6;           //magenta velvet
+                case 3: return BallType.Type1;           //ruby
+                case 2: return BallType.Type7;           //gold points
+                case 4 or 7 or 10: return BallType.Type5;    //glass: unread
+            }
+
+            //The band: an arc is one colour, black and blue by turns (the wedges part at the gaps, an eighth of a turn round)
+            SilPlan(x, z, i, out float dx, out float dz);
+            return SilWedge(dx, dz, POSTS_POINTS, 0.125f) % 2 == 0 ? SILHOUETTE_INK : BallType.Type3;
+        }
 
         //=== 9. GUITAR: a solid guitar in the screen, its strings in glass ==============================
 
