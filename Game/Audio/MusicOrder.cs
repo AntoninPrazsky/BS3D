@@ -26,6 +26,15 @@ namespace BS3D.Audio
             //The Meadow opens on Pastoral (the owner, 2026-11-28); the main theme follows it, then the rest by name
             ["bloom"] = new[] { "bloom-pastoral" },
 
+            //Five of the owner's picks of #1289 took the places of the recordings they replaced, so each of the Aurora's
+            //levels kept its place: Nightdrive the main theme's (the family has no bare file since), Guitarhouse Glacier's,
+            //Liquid IDM's, Dubtechno Marimba's, and the new Postrock the old one's on level 49, Guitar
+            ["summit"] = new[]
+            {
+                "summit-nightdrive", "summit-ascent", "summit-deephouse", "summit-downtempo", "summit-guitarhouse",
+                "summit-liquid", "summit-dubtechno", "summit-melodictechno", "summit-postrock", "summit-synthwave",
+            },
+
             //Two renders of one French house brief, an italo and a nu-disco joined the family together (#1270): they
             //are spread between the darker synth pieces, so no two disco grooves play on consecutive levels
             ["neon"] = new[]

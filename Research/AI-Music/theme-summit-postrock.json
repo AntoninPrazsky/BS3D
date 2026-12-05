@@ -1,224 +1,210 @@
 {
   "file": "theme-summit-postrock.wav",
-  "created": "2026-11-25",
-  "issue": 1207,
+  "created": "2026-12-02",
+  "issue": 1289,
   "family": "summit",
-  "chapter": "The Tower (mountains, levels 31-40) - #1207: the family's tenth recording and its first with guitars: instrumental post-rock in E minor at 104 bpm, two clean chiming electric guitars with stereo delay playing one interlocking melody of running eighth notes over a round bass guitar, a steady kick, snare and toms with a dark ride, and pads and strings holding the chords",
-  "purpose": "Master of Game/Music/summit-postrock.ogg: written from this file by Tools/MusicBake --tracks --masters <this folder>, brought to the themes' loudness, peaks held under full scale, Ogg Vorbis; its drums layer Game/Music/Drums/summit-postrock.ogg from C:/Users/panrd/AI/stems/separate_drums.py over the baked .ogg and MusicBake --drums. The master stays outside the repository (C:/Users/panrd/AI/output/masters-1207-chosen on the desktop, with its .raw.wav; this is candidate c3, theme-summit-postrock-c3 in masters-1207, where every candidate is); this sidecar is committed beside the .ogg.",
-  "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan, DiT acestep-v15-turbo-Q8_0.gguf at 8 steps (the [GGUF] line of every ace-synth run in the batch logs) -- batch-1207.ps1 -> generate-music.ps1 -Loop -NoCotCaption",
+  "chapter": "The Aurora (summit), in the place of summit-postrock, level 49 Guitar - #1289",
+  "purpose": "Master of Game/Music/summit-postrock.ogg: written from this file by Tools/MusicBake --tracks --masters <this folder>, brought to the themes' loudness, peaks held under full scale, encoded as Ogg Vorbis. The master stays outside the repository (masters-1289/picks on the desktop; the candidate it is, theme-summit-postrock-c3.wav, and its untouched render beside it in masters-1289).",
+  "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-1289.ps1 -> generate-music.ps1 -Loop -NoCotCaption",
   "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
   "license": "ACE-Step 1.5: MIT (code and weights)",
   "request": {
-    "caption": "Modern uplifting instrumental post-rock in the natural minor scale: two clean chiming electric guitars with shimmering stereo delay playing one bright, flowing, hummable interlocking melody of quick running eighth notes in the middle register, clean and perfectly in tune, staying inside the key, a warm round bass guitar playing steady eighth notes, kick, snare and toms with a dark ride cymbal keeping a steady driving beat, warm sustained synth pads and soft strings holding the chords through every bar, the chords changing every two bars, a build into a soaring euphoric peak with the guitars ringing out wide, hopeful, crisp and vast like thin mountain air at dawn, the feeling of climbing towards a summit, glossy modern production, wide stereo mix with instruments panned left and right, stereo delays, spacious reverb, the full band playing throughout from the first bar, no vocals",
-    "lm_negative_prompt": "vocals, singing, choir, humming, brass band, polka, oompah, march, folk, accordion, fiddle, yodel, alphorn, bagpipe, hurdy-gurdy, crowd noise, audience applause, live recording, heavy distortion, distorted guitars, overdriven guitars, heavy metal, shoegaze, wall of noise, guitar feedback, power chords, grunge, punk, emo, screaming, long quiet intro, quiet breakdown, near silence, long soft passages, long silent passages, fade in, fade out, slow build from silence, ambient drone, free tempo, rubato, tempo changes, bright crash cymbals, splashy cymbals, cymbal wash, open hi-hats, tambourine, shakers, long drum-only sections, drum solo, boomy sub bass, out of tune, wobbly pitch, dissonance, sad, melancholic, slow ballad",
+    "caption": "Instrumental post-rock over a snowy range at night: two clean electric guitars with long echoes, one soaring melody, a deep driving bass guitar, big steady drums, wide pads, deep full bass and a warm low end, wide stereo, the full band playing throughout, no vocals",
+    "lm_negative_prompt": "vocals, singing, choir, brass band, polka, oompah, march, folk, accordion, fiddle, yodel, alphorn, bagpipe, hurdy-gurdy, crowd noise, live recording, heavy distortion, childish, cute, sugary, out of tune, dissonance, pitch bends, long quiet intro, near silence, fade in, fade out, shrill, thin, tinny",
     "instrumental": true,
     "use_cot_caption": false,
     "duration": 120,
     "bpm": 104,
     "keyscale": "E minor",
-    "seed": 1772379639,
+    "seed": 1614161134,
     "inference_steps": 8,
     "output_format": "wav32"
   },
   "post_process": "loop_crossfade.py: a whole-bar loop cut out of the render's body (the untouched render kept as .raw.wav beside it)",
   "loop_log": [
-    "Wrote C:\\Users\\panrd\\AI\\output\\masters-1207\\theme-summit-postrock-c3.wav: 55.4s loop = source 41.82s..97.20s (24.01 bars at 104.0 bpm), crossfade 1.15s | context match 0.721 (best 0.761) | crossfade rhythm r=0.72 vs the track a bar later r=0.79: in time | spectrum cos=0.75"
+    "Wrote C:\\Users\\panrd\\AI\\output\\masters-1289\\theme-summit-postrock-c3.wav: 39.6s loop = source 35.09s..74.70s (17.03 bars at 103.2 bpm), crossfade 1.16s | context match 0.401 (best 0.401) | crossfade rhythm r=0.78 vs the track a bar later r=0.69: in time | spectrum cos=0.43"
   ],
-  "lm_check": {
-    "request0_captured": false,
-    "note": "batch-1207.ps1 did not keep ace-lm's request0.json; the seed, bpm and key asked are the request above (seeds.log)"
+  "master": {
+    "peak": 1.342,
+    "rms_db": -12.5,
+    "crest_db": 15.0
   },
-  "measured": "generate-music.ps1 end to end 55,6 s (ace-lm + ace-synth + loop cut), exit 0",
+  "measured": {
+    "seconds": 39.6,
+    "below200": 80.8,
+    "b200_2k": 18.2,
+    "b300_4k": 13.1,
+    "tonal_mid": 95,
+    "held_changes": 1.44,
+    "tempo_wander": 0.03,
+    "wobble": 1.7,
+    "detune": 1.4,
+    "gaps_per_min": 0.0,
+    "open_bars": 1,
+    "bars": 17,
+    "out_of_best": 0.0,
+    "clipped": 33,
+    "wrap_db": -0.4
+  },
+  "measured_note": "measure-music.py, 2026-12-05, on the master; clipped counts the master's runs at its own level, before the bake brings it to the themes' loudness.",
+  "aesthetics": {
+    "CE": 7.785,
+    "CU": 8.301,
+    "PC": 5.485,
+    "PQ": 8.306
+  },
   "rendered": true,
   "chosen": {
-    "candidate": "c3",
+    "candidate": "summit-postrock-c3",
     "round": 1,
     "of": [
-      "c1",
-      "c2",
-      "c3",
-      "c4",
-      "c5",
-      "c6",
-      "c10",
-      "c11",
-      "c12",
-      "c13",
-      "c3r1",
-      "c3r2",
-      "c3r3",
-      "c3r4"
+      "summit-nightdrive-c2",
+      "summit-nightdrive-c3",
+      "summit-postrock-c2",
+      "summit-postrock-c3",
+      "summit-guitarhouse-c1",
+      "summit-guitarhouse-c3",
+      "summit-liquid-c2",
+      "summit-liquid-c3",
+      "summit-progressive-c1",
+      "summit-dubtechno-c2"
     ],
-    "why": "Chosen by the owner's ear, twice: over c5 on the first listening page (\"Lépe zní c3\", c3 sounds better) and then over c13, the round made for the owner's note on c3 (\"U c3 by se mi ale líbilo, kdyby byla méně „ukuňkaná“ (hlavně na začátku) a více dospělá.\", I would like c3 less cute, mainly at the start, and more grown-up): \"Použijeme c3\" (2026-11-25). Measured on the baked recording beside the ember family: 21.3 % in 200 Hz-2 kHz, 19.1 % in 300 Hz-4 kHz, 1.2 % above 6 kHz, tonal mid 91 %, 3.92 held-note changes a second, tempo wander 0.02 %, 0 clipped runs, every held note in E minor (0 of 230), no short gaps; Content Enjoyment 7.61 on the shipped .ogg (ember.ogg 7.56 in the same run). The one column over ember's: its longest repeat, 24 bars (55.4 s) at --similar 0.90 and 16 bars (36.9 s) at 0.93, against ember's 48.0 s and 17.5 s - the column that named c5's stuck record, and the owner heard c3 and kept it. A 55.4 s loop (24 bars at 104 bpm); drums layer 12.6 dB under the mix in 300 Hz-4 kHz (ember -4.5 to -13.8)."
+    "why": "Chosen by the owner's ear (2026-12-05, #1289) on the listening page of 2026-12-03 (Hudba pro Guitar: every candidate at one loudness, the replaced recording and his model recordings beside them); from 2026-12-05 the page played every candidate whole, as the game does since #1303. Owner 2026-12-05 picked five of the ten for one place (vybrat: nightdrive-c3, postrock-c3, guitarhouse-c1, liquid-c3, dubtechno-c2; nothing marked maybe or no). Asked what the other four should do, he answered that they replace the weakest of the Aurora's family and let the agent choose Guitar's; he approved the agent's list ('OK, nahraď je'). The agent's choice for level 49 Guitar, which the owner left to it: the direct repair of what the level played -- the same idea (two clean guitars, long echoes) with a melody that does not repeat over the loop (1 of 17 bars), more bass (81 % under 200 Hz against 75 %), the cleanest master of the five (33 clipped runs) and Content Enjoyment 7.79, the second highest. Against it: the shortest loop, 40 s."
   },
   "alternatives": [
     {
-      "candidate": "c1",
+      "candidate": "summit-nightdrive-c2",
       "round": 1,
-      "seed": 1405299088,
-      "bpm": 104,
-      "caption": "brief_1 (the chosen one's, above)",
+      "seed": 672873836,
+      "bpm": 108,
+      "caption": "Night synthwave instrumental over a snowy range: pulsing analog bass, gated reverb drums, a soaring electric guitar lead, shimmering arpeggios, wide cold pads, starlit, deep full bass and a warm low end, wide stereo, the full band playing throughout, no vocals",
       "loop_log": [
-        "Wrote C:\\Users\\panrd\\AI\\output\\masters-1207\\theme-summit-postrock-c1.wav: 37.3s loop = source 44.77s..82.05s (16.04 bars at 103.2 bpm), crossfade 1.16s | context match 0.652 (best 0.692) | crossfade rhythm r=0.79 vs the track a bar later r=0.86: in time | spectrum cos=0.67"
+        "Wrote C:\\Users\\panrd\\AI\\output\\masters-1289\\theme-summit-nightdrive-c2.wav: 71.7s loop = source 21.10s..92.80s (32.01 bars at 107.2 bpm), crossfade 1.12s | context match 0.682 (best 0.732) | crossfade rhythm r=0.80 vs the track a bar later r=0.79: in time | spectrum cos=0.71"
       ],
-      "refused_or_not_chosen": "Ruled out by measurement: 3.3 % above 6 kHz (ember at most 2.0) and the opening repeats for the whole 37.3 s loop (16 bars; ember at most 7.5 s)."
+      "owner": "not picked"
     },
     {
-      "candidate": "c2",
+      "candidate": "summit-nightdrive-c3",
       "round": 1,
-      "seed": 1669124727,
-      "bpm": 104,
-      "caption": "brief_1 (the chosen one's, above)",
+      "seed": 86323727,
+      "bpm": 108,
+      "caption": "Night synthwave instrumental over a snowy range: pulsing analog bass, gated reverb drums, a soaring electric guitar lead, shimmering arpeggios, wide cold pads, starlit, deep full bass and a warm low end, wide stereo, the full band playing throughout, no vocals",
       "loop_log": [
-        "Wrote C:\\Users\\panrd\\AI\\output\\masters-1207\\theme-summit-postrock-c2.wav: 57.6s loop = source 47.47s..105.05s (24.00 bars at 100.1 bpm), crossfade 1.20s | context match 0.691 (best 0.740) | crossfade rhythm r=0.65 vs the track a bar later r=0.15: in time | spectrum cos=0.81"
+        "Wrote C:\\Users\\panrd\\AI\\output\\masters-1289\\theme-summit-nightdrive-c3.wav: 53.8s loop = source 31.77s..85.60s (24.02 bars at 107.1 bpm), crossfade 1.12s | context match 0.796 (best 0.845) | crossfade rhythm r=0.96 vs the track a bar later r=0.87: in time | spectrum cos=0.84"
       ],
-      "refused_or_not_chosen": "Ruled out by measurement: 1.3 held-note changes a second (ember at least 2.74), the opening repeats for 4 bars (9.6 s)."
+      "owner": "picked as well: ships as summit-nightdrive"
     },
     {
-      "candidate": "c4",
-      "round": 2,
-      "seed": 327475508,
-      "bpm": 104,
-      "caption": "brief_2 (below)",
-      "loop_log": [
-        "Wrote C:\\Users\\panrd\\AI\\output\\masters-1207\\theme-summit-postrock-c4.wav: 92.3s loop = source 17.53s..109.85s (39.98 bars at 103.9 bpm), crossfade 1.15s | context match 0.300 (best 0.300) | crossfade rhythm r=0.57 vs the track a bar later r=0.61: in time | spectrum cos=0.18"
-      ],
-      "refused_or_not_chosen": "Ruled out by measurement: 1.85 held-note changes a second, the opening repeats for 16 bars (36.9 s)."
-    },
-    {
-      "candidate": "c5",
-      "round": 2,
-      "seed": 1975697373,
-      "bpm": 104,
-      "caption": "brief_2 (below)",
-      "loop_log": [
-        "Wrote C:\\Users\\panrd\\AI\\output\\masters-1207\\theme-summit-postrock-c5.wav: 64.0s loop = source 31.20s..95.20s (28.03 bars at 105.1 bpm), crossfade 1.14s | context match 0.533 (best 0.577) | crossfade rhythm r=0.96 vs the track a bar later r=0.77: in time | spectrum cos=0.48"
-      ],
-      "refused_or_not_chosen": "On the listening page beside c3, every first-table column inside ember's range, but its longest repeat ran 26 bars (59.4 s of a 64.1 s loop) at --similar 0.90 and 15 bars (34.3 s) at 0.93, against ember's 48.0 s and 17.5 s. The owner (2026-11-25): \"Ta c5 se hodně opakuje, že zní trochu jako zaseknutá deska.\" (c5 repeats so much it sounds a bit like a stuck record)."
-    },
-    {
-      "candidate": "c6",
-      "round": 2,
-      "seed": 462590939,
-      "bpm": 104,
-      "caption": "brief_2 (below)",
-      "loop_log": [
-        "Wrote C:\\Users\\panrd\\AI\\output\\masters-1207\\theme-summit-postrock-c6.wav: 64.0s loop = source 28.05s..92.10s (30.05 bars at 112.6 bpm), crossfade 1.07s | context match 0.293 (best 0.332) | crossfade rhythm r=0.44 vs the track a bar later r=0.43: in time | spectrum cos=0.40"
-      ],
-      "refused_or_not_chosen": "Ruled out by measurement: 2.47 held-note changes a second and 1.17 % tempo wander (ember at most 0.29 %)."
-    },
-    {
-      "candidate": "c10",
-      "round": 4,
-      "seed": 321629143,
-      "bpm": 104,
-      "caption": "brief_4 (below)",
-      "loop_log": [
-        "Wrote C:\\Users\\panrd\\AI\\output\\masters-1207\\theme-summit-postrock-c10.wav: 55.4s loop = source 29.47s..84.85s (23.95 bars at 103.8 bpm), crossfade 1.16s | context match 0.435 (best 0.482) | crossfade rhythm r=0.74 vs the track a bar later r=0.52: in time | spectrum cos=0.83"
-      ],
-      "refused_or_not_chosen": "Ruled out by measurement: 5.0 % in 200 Hz-2 kHz and 1.8 % in 300 Hz-4 kHz (ember at least 9.5 and 5.6), 0.96 held-note changes a second, a 22-bar repeat, 17.9 % of held notes outside E minor (ember at most 8.6)."
-    },
-    {
-      "candidate": "c11",
-      "round": 4,
-      "seed": 1951331863,
-      "bpm": 104,
-      "caption": "brief_4 (below)",
-      "loop_log": [
-        "Wrote C:\\Users\\panrd\\AI\\output\\masters-1207\\theme-summit-postrock-c11.wav: 54.9s loop = source 27.04s..81.90s (24.03 bars at 105.2 bpm), crossfade 1.14s | context match 0.512 (best 0.561) | crossfade rhythm r=0.59 vs the track a bar later r=0.60: in time | spectrum cos=0.62"
-      ],
-      "refused_or_not_chosen": "Ruled out by measurement: 2.02 held-note changes a second and a +11.8 dB level step across the wrap (91st percentile of its own steps)."
-    },
-    {
-      "candidate": "c12",
-      "round": 4,
-      "seed": 1851102547,
-      "bpm": 104,
-      "caption": "brief_4 (below)",
-      "loop_log": [
-        "Wrote C:\\Users\\panrd\\AI\\output\\masters-1207\\theme-summit-postrock-c12.wav: 84.5s loop = source 11.83s..96.30s (35.99 bars at 102.3 bpm), crossfade 1.17s | context match 0.281 (best 0.310) | crossfade rhythm r=0.28 vs the track a bar later r=0.79: BELOW the track's own timekeeping -- listen | spectrum cos=0.22"
-      ],
-      "refused_or_not_chosen": "Ruled out by measurement: 9.2 % in 200 Hz-2 kHz (ember at least 9.5), 1.42 held-note changes a second."
-    },
-    {
-      "candidate": "c13",
-      "round": 4,
-      "seed": 1559494944,
-      "bpm": 104,
-      "caption": "brief_4 (below)",
-      "loop_log": [
-        "Wrote C:\\Users\\panrd\\AI\\output\\masters-1207\\theme-summit-postrock-c13.wav: 55.4s loop = source 46.21s..101.60s (23.97 bars at 103.9 bpm), crossfade 1.16s | context match 0.479 (best 0.527) | crossfade rhythm r=0.75 vs the track a bar later r=0.69: in time | spectrum cos=0.33"
-      ],
-      "refused_or_not_chosen": "On the listening page against c3 as the answer to the owner's note on c3 (less cute, more grown-up): Content Enjoyment 7.47, no repeat past 8 bars (18.5 s), every held note in E minor, 2.51 held-note changes a second (ember at least 2.74). The owner (2026-11-25): \"Použijeme c3\" (we'll use c3)."
-    },
-    {
-      "candidate": "c3r1",
+      "candidate": "summit-postrock-c2",
       "round": 1,
-      "seed": 1772379639,
+      "seed": 1198131394,
       "bpm": 104,
-      "caption": "brief_1 (the chosen one's, above)",
+      "caption": "the same brief",
       "loop_log": [
-        "Wrote C:\\Users\\panrd\\AI\\output\\masters-1207\\recut\\theme-summit-postrock-c3r1.wav: 36.9s loop = source 9.23s..46.15s (16.00 bars at 104.0 bpm), crossfade 1.15s | context match 0.432 (best 0.455) | crossfade rhythm r=0.68 vs the track a bar later r=0.74: in time | spectrum cos=0.54"
+        "Wrote C:\\Users\\panrd\\AI\\output\\masters-1289\\theme-summit-postrock-c2.wav: 55.9s loop = source 22.18s..78.10s (24.05 bars at 103.2 bpm), crossfade 1.16s | context match 0.334 (best 0.383) | crossfade rhythm r=0.90 vs the track a bar later r=0.82: in time | spectrum cos=0.57"
       ],
-      "refused_or_not_chosen": "A recut of c3 from a later stretch, for the owner's note on its start: the 16-bar loop is one pattern throughout (opening and longest repeat 16 bars, 36.9 s).",
-      "recut_of": "c3"
+      "owner": "not picked"
     },
     {
-      "candidate": "c3r2",
+      "candidate": "summit-guitarhouse-c1",
       "round": 1,
-      "seed": 1772379639,
-      "bpm": 104,
-      "caption": "brief_1 (the chosen one's, above)",
+      "seed": 124760891,
+      "bpm": 120,
+      "caption": "Deep house instrumental with a cold alpine mood: warm deep kick, rolling bass, a clean electric guitar playing a smooth melody with long echoes, airy chord stabs, shimmering pads, hypnotic, deep full bass and a warm low end, wide stereo, the full band playing throughout, no vocals",
       "loop_log": [
-        "Wrote C:\\Users\\panrd\\AI\\output\\masters-1207\\recut\\theme-summit-postrock-c3r2.wav: 18.5s loop = source 16.09s..34.55s (8.00 bars at 104.0 bpm), crossfade 1.15s | context match 0.541 (best 0.541) | crossfade rhythm r=0.14 vs the track a bar later r=0.70: BELOW the track's own timekeeping -- listen | spectrum cos=0.67"
+        "Wrote C:\\Users\\panrd\\AI\\output\\masters-1289\\theme-summit-guitarhouse-c1.wav: 96.0s loop = source 4.00s..100.00s (48.00 bars at 120.0 bpm), crossfade 1.00s | context match 0.995 (best 0.996) | crossfade rhythm r=1.00 vs the track a bar later r=0.95: in time | spectrum cos=1.00"
       ],
-      "refused_or_not_chosen": "A recut of c3 from a later stretch: an 8-bar loop (18.5 s), its crossfade rhythm BELOW the track's own timekeeping (r=0.14).",
-      "recut_of": "c3"
+      "owner": "picked as well: ships as summit-guitarhouse"
     },
     {
-      "candidate": "c3r3",
+      "candidate": "summit-guitarhouse-c3",
       "round": 1,
-      "seed": 1772379639,
-      "bpm": 104,
-      "caption": "brief_1 (the chosen one's, above)",
+      "seed": 122897057,
+      "bpm": 120,
+      "caption": "Deep house instrumental with a cold alpine mood: warm deep kick, rolling bass, a clean electric guitar playing a smooth melody with long echoes, airy chord stabs, shimmering pads, hypnotic, deep full bass and a warm low end, wide stereo, the full band playing throughout, no vocals",
       "loop_log": [
-        "Wrote C:\\Users\\panrd\\AI\\output\\masters-1207\\recut\\theme-summit-postrock-c3r3.wav: 18.5s loop = source 13.19s..31.65s (8.00 bars at 104.0 bpm), crossfade 1.15s | context match 0.716 (best 0.716) | crossfade rhythm r=0.33 vs the track a bar later r=0.63: BELOW the track's own timekeeping -- listen | spectrum cos=0.87"
+        "Wrote C:\\Users\\panrd\\AI\\output\\masters-1289\\theme-summit-guitarhouse-c3.wav: 96.0s loop = source 4.00s..100.00s (48.00 bars at 120.0 bpm), crossfade 1.00s | context match 0.954 (best 0.968) | crossfade rhythm r=0.98 vs the track a bar later r=0.97: in time | spectrum cos=0.94"
       ],
-      "refused_or_not_chosen": "A recut of c3 from a later stretch: an 8-bar loop (18.5 s), its crossfade rhythm BELOW the track's own timekeeping (r=0.33), 2.8 % above 6 kHz.",
-      "recut_of": "c3"
+      "owner": "not picked"
     },
     {
-      "candidate": "c3r4",
+      "candidate": "summit-liquid-c2",
       "round": 1,
-      "seed": 1772379639,
-      "bpm": 104,
-      "caption": "brief_1 (the chosen one's, above)",
+      "seed": 518121009,
+      "bpm": 172,
+      "caption": "Liquid drum and bass instrumental under northern lights: deep rolling sub bass, a soft crisp breakbeat, a clean electric guitar melody with long echoes, warm chords, wide pads, smooth and fast, deep full bass and a warm low end, wide stereo, the full band playing throughout, no vocals",
       "loop_log": [
-        "Wrote C:\\Users\\panrd\\AI\\output\\masters-1207\\recut\\theme-summit-postrock-c3r4.wav: 36.9s loop = source 4.18s..41.10s (16.00 bars at 104.0 bpm), crossfade 1.15s | context match 0.297 (best 0.346) | crossfade rhythm r=0.66 vs the track a bar later r=0.72: in time | spectrum cos=0.45"
+        "Wrote C:\\Users\\panrd\\AI\\output\\masters-1289\\theme-summit-liquid-c2.wav: 77.2s loop = source 24.86s..102.10s (56.03 bars at 174.1 bpm), crossfade 0.69s | context match 0.887 (best 0.933) | crossfade rhythm r=0.90 vs the track a bar later r=0.73: in time | spectrum cos=0.94"
       ],
-      "refused_or_not_chosen": "A recut of c3 from a later stretch: the 16-bar loop is one pattern throughout (opening and longest repeat 16 bars, 36.9 s).",
-      "recut_of": "c3"
+      "owner": "not picked"
+    },
+    {
+      "candidate": "summit-liquid-c3",
+      "round": 1,
+      "seed": 1636856513,
+      "bpm": 172,
+      "caption": "Liquid drum and bass instrumental under northern lights: deep rolling sub bass, a soft crisp breakbeat, a clean electric guitar melody with long echoes, warm chords, wide pads, smooth and fast, deep full bass and a warm low end, wide stereo, the full band playing throughout, no vocals",
+      "loop_log": [
+        "Wrote C:\\Users\\panrd\\AI\\output\\masters-1289\\theme-summit-liquid-c3.wav: 50.2s loop = source 24.22s..74.45s (35.93 bars at 171.7 bpm), crossfade 0.70s | context match 0.539 (best 0.578) | crossfade rhythm r=0.90 vs the track a bar later r=0.84: in time | spectrum cos=0.60"
+      ],
+      "owner": "picked as well: ships as summit-liquid"
+    },
+    {
+      "candidate": "summit-progressive-c1",
+      "round": 1,
+      "seed": 241533883,
+      "bpm": 124,
+      "caption": "Progressive house instrumental over a snowy mountain range: a deep round bass line, a warm steady kick, shimmering plucked arpeggios in the same key, a long hopeful lead melody perfectly in tune, wide pads opening into a big bright peak, deep and spacious, deep full bass and a warm low end, modern polished production, wide stereo mix with instruments panned left and right, stereo delays, spacious reverb, the full band playing throughout from the first bar, no vocals",
+      "loop_log": [
+        "Wrote C:\\Users\\panrd\\AI\\output\\masters-1270\\theme-summit-progressive-c1.wav: 61.4s loop = source 30.31s..91.75s (32.00 bars at 125.0 bpm), crossfade 0.96s | context match 0.835 (best 0.885) | crossfade rhythm r=0.81 vs the track a bar later r=0.80: in time | spectrum cos=0.93"
+      ],
+      "owner": "not picked"
+    },
+    {
+      "candidate": "summit-dubtechno-c2",
+      "round": 1,
+      "seed": 1948505766,
+      "bpm": 118,
+      "caption": "Dub techno instrumental with a glacier mood: deep sub bass pulses, a soft steady kick, echoing chord stabs drifting through long delays, a slow simple memorable melody on a warm synth perfectly in tune, vast, deep and hypnotic, deep full bass and a warm low end, modern polished production, wide stereo mix with instruments panned left and right, stereo delays, spacious reverb, the full band playing throughout from the first bar, no vocals",
+      "loop_log": [
+        "Wrote C:\\Users\\panrd\\AI\\output\\masters-1270\\theme-summit-dubtechno-c2.wav: 57.0s loop = source 13.74s..70.75s (27.98 bars at 117.8 bpm), crossfade 1.02s | context match 0.940 (best 0.966) | crossfade rhythm r=0.97 vs the track a bar later r=0.91: in time | spectrum cos=0.97"
+      ],
+      "owner": "picked as well: ships as summit-dubtechno"
     }
   ],
-  "alternative_briefs": {
-    "brief_1": {
-      "caption": "Modern uplifting instrumental post-rock in the natural minor scale: two clean chiming electric guitars with shimmering stereo delay playing one bright, flowing, hummable interlocking melody of quick running eighth notes in the middle register, clean and perfectly in tune, staying inside the key, a warm round bass guitar playing steady eighth notes, kick, snare and toms with a dark ride cymbal keeping a steady driving beat, warm sustained synth pads and soft strings holding the chords through every bar, the chords changing every two bars, a build into a soaring euphoric peak with the guitars ringing out wide, hopeful, crisp and vast like thin mountain air at dawn, the feeling of climbing towards a summit, glossy modern production, wide stereo mix with instruments panned left and right, stereo delays, spacious reverb, the full band playing throughout from the first bar, no vocals",
-      "negative": "vocals, singing, choir, humming, brass band, polka, oompah, march, folk, accordion, fiddle, yodel, alphorn, bagpipe, hurdy-gurdy, crowd noise, audience applause, live recording, heavy distortion, distorted guitars, overdriven guitars, heavy metal, shoegaze, wall of noise, guitar feedback, power chords, grunge, punk, emo, screaming, long quiet intro, quiet breakdown, near silence, long soft passages, long silent passages, fade in, fade out, slow build from silence, ambient drone, free tempo, rubato, tempo changes, bright crash cymbals, splashy cymbals, cymbal wash, open hi-hats, tambourine, shakers, long drum-only sections, drum solo, boomy sub bass, out of tune, wobbly pitch, dissonance, sad, melancholic, slow ballad",
-      "bpm": 104,
-      "keyscale": "E minor"
+  "replaces": {
+    "recording": "summit-postrock",
+    "issue": 1207,
+    "created": "2026-11-25",
+    "caption": "Modern uplifting instrumental post-rock in the natural minor scale: two clean chiming electric guitars with shimmering stereo delay playing one bright, flowing, hummable interlocking melody of quick running eighth notes in the middle register, clean and perfectly in tune, staying inside the key, a warm round bass guitar playing steady eighth notes, kick, snare and toms with a dark ride cymbal keeping a steady driving beat, warm sustained synth pads and soft strings holding the chords through every bar, the chords changing every two bars, a build into a soaring euphoric peak with the guitars ringing out wide, hopeful, crisp and vast like thin mountain air at dawn, the feeling of climbing towards a summit, glossy modern production, wide stereo mix with instruments panned left and right, stereo delays, spacious reverb, the full band playing throughout from the first bar, no vocals",
+    "negative": "vocals, singing, choir, humming, brass band, polka, oompah, march, folk, accordion, fiddle, yodel, alphorn, bagpipe, hurdy-gurdy, crowd noise, audience applause, live recording, heavy distortion, distorted guitars, overdriven guitars, heavy metal, shoegaze, wall of noise, guitar feedback, power chords, grunge, punk, emo, screaming, long quiet intro, quiet breakdown, near silence, long soft passages, long silent passages, fade in, fade out, slow build from silence, ambient drone, free tempo, rubato, tempo changes, bright crash cymbals, splashy cymbals, cymbal wash, open hi-hats, tambourine, shakers, long drum-only sections, drum solo, boomy sub bass, out of tune, wobbly pitch, dissonance, sad, melancholic, slow ballad",
+    "seed": 1772379639,
+    "bpm": 104,
+    "keyscale": "E minor",
+    "loop_log": [
+      "Wrote C:\\Users\\panrd\\AI\\output\\masters-1207\\theme-summit-postrock-c3.wav: 55.4s loop = source 41.82s..97.20s (24.01 bars at 104.0 bpm), crossfade 1.15s | context match 0.721 (best 0.761) | crossfade rhythm r=0.72 vs the track a bar later r=0.79: in time | spectrum cos=0.75"
+    ],
+    "chosen": {
+      "candidate": "c3",
+      "round": 1,
+      "of": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6",
+        "c10",
+        "c11",
+        "c12",
+        "c13",
+        "c3r1",
+        "c3r2",
+        "c3r3",
+        "c3r4"
+      ],
+      "why": "Chosen by the owner's ear, twice: over c5 on the first listening page (\"Lépe zní c3\", c3 sounds better) and then over c13, the round made for the owner's note on c3 (\"U c3 by se mi ale líbilo, kdyby byla méně „ukuňkaná“ (hlavně na začátku) a více dospělá.\", I would like c3 less cute, mainly at the start, and more grown-up): \"Použijeme c3\" (2026-11-25). Measured on the baked recording beside the ember family: 21.3 % in 200 Hz-2 kHz, 19.1 % in 300 Hz-4 kHz, 1.2 % above 6 kHz, tonal mid 91 %, 3.92 held-note changes a second, tempo wander 0.02 %, 0 clipped runs, every held note in E minor (0 of 230), no short gaps; Content Enjoyment 7.61 on the shipped .ogg (ember.ogg 7.56 in the same run). The one column over ember's: its longest repeat, 24 bars (55.4 s) at --similar 0.90 and 16 bars (36.9 s) at 0.93, against ember's 48.0 s and 17.5 s - the column that named c5's stuck record, and the owner heard c3 and kept it. A 55.4 s loop (24 bars at 104 bpm); drums layer 12.6 dB under the mix in 300 Hz-4 kHz (ember -4.5 to -13.8)."
     },
-    "brief_2": {
-      "caption": "Modern uplifting instrumental post-rock in the natural minor scale: two clean chiming electric guitars with shimmering stereo delay playing one bright, flowing, hummable interlocking melody of quick running eighth notes in the middle register, clean and perfectly in tune, staying inside the key, a warm round bass guitar playing steady eighth notes, kick, snare and toms with a dark ride cymbal keeping a steady driving beat, warm sustained synth pads and soft strings holding the chords through every bar, the chords changing every two bars, a different second theme in the middle of the piece, the melody developing from phrase to phrase, a build into a soaring euphoric peak with the guitars ringing out wide, hopeful, crisp and vast like thin mountain air at dawn, the feeling of climbing towards a summit, glossy modern production, wide stereo mix with instruments panned left and right, stereo delays, spacious reverb, the full band playing throughout from the first bar, no vocals",
-      "negative": "vocals, singing, choir, humming, brass band, polka, oompah, march, folk, accordion, fiddle, yodel, alphorn, bagpipe, hurdy-gurdy, crowd noise, audience applause, live recording, heavy distortion, distorted guitars, overdriven guitars, heavy metal, shoegaze, wall of noise, guitar feedback, power chords, grunge, punk, emo, screaming, long quiet intro, quiet breakdown, near silence, long soft passages, long silent passages, fade in, fade out, slow build from silence, ambient drone, free tempo, rubato, tempo changes, bright crash cymbals, splashy cymbals, cymbal wash, open hi-hats, tambourine, shakers, long drum-only sections, drum solo, boomy sub bass, out of tune, wobbly pitch, dissonance, sad, melancholic, slow ballad, repetitive loop, one chord vamp, monotonous ostinato, the same phrase over and over",
-      "bpm": 104,
-      "keyscale": "E minor"
-    },
-    "brief_4": {
-      "caption": "Mature cinematic instrumental post-rock in the natural minor scale: warm, deep, clean electric guitars with long shimmering stereo delay playing one grand, flowing, hummable melody of steady eighth notes in the low-middle register, with a round, warm, full tone, clean and perfectly in tune, staying inside the key, a second guitar answering an octave below, a warm round bass guitar playing steady eighth notes, kick, snare and toms with a dark ride cymbal keeping a steady driving beat, warm sustained synth pads and low cello-like strings holding the chords through every bar, the chords changing every two bars, a different second theme in the middle of the piece, the melody developing from phrase to phrase, a build into a powerful soaring peak, serious, grown-up and vast like a mountain range at dusk, glossy modern production, wide stereo mix with instruments panned left and right, stereo delays, spacious reverb, the full band playing throughout from the first bar, no vocals",
-      "negative": "vocals, singing, choir, humming, brass band, polka, oompah, march, folk, accordion, fiddle, yodel, alphorn, bagpipe, hurdy-gurdy, crowd noise, audience applause, live recording, heavy distortion, distorted guitars, overdriven guitars, heavy metal, shoegaze, wall of noise, guitar feedback, power chords, grunge, punk, emo, screaming, long quiet intro, quiet breakdown, near silence, long soft passages, long silent passages, fade in, fade out, slow build from silence, ambient drone, free tempo, rubato, tempo changes, bright crash cymbals, splashy cymbals, cymbal wash, open hi-hats, tambourine, shakers, long drum-only sections, drum solo, boomy sub bass, out of tune, wobbly pitch, dissonance, sad, melancholic, slow ballad, repetitive loop, one chord vamp, monotonous ostinato, the same phrase over and over, cute, childish, sugary, twee, toy-like, plinky, tinkly, whiny, high-pitched twinkling melody, music box, glockenspiel, celesta, bells, chimes, chiptune, video game bleeps, nursery rhyme, bright jangly guitar",
-      "bpm": 104,
-      "keyscale": "E minor"
-    },
-    "note": "c7-c9 were never rendered for the Tower: round 3 was the Reveal's alone. brief_2 is brief_1 with 'a different second theme in the middle of the piece, the melody developing from phrase to phrase' in the caption and 'repetitive loop, one chord vamp, monotonous ostinato, the same phrase over and over' in the negative; brief_4 the 'mature' rewrite for the owner's note on c3 (warm, deep guitars in the low-middle register, a second guitar an octave below, low strings; 'cute, childish, plinky, tinkly, whiny' and bells in the negative)."
+    "why_replaced": "Owner 2026-11-28 (#1270): 'Takové trochu zmatené a halucinační. Ale dobrý, snaživý, nadějný začátek a refrén. Tohle nemusíme vyřazovat, ale zkusit to vylepšit.' Then 2026-12-02 (#1289), in play: 'zní velmi generovaně a jako by měla zvukové glitche' (very generated, as if it had audio glitches; he heard it with the drums layer #1303 removed). Measured: one motif over the whole 55 s loop (24 of 24 bars), 75 % of its energy under 200 Hz."
   }
 }
