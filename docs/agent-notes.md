@@ -20,6 +20,13 @@ Pravidla:
 
 ---
 
+## 2026-12-05 — #1303 pryč s vrstvou bicích: hudba hraje vždy celá — desktop RDT-PC, Claude Code
+
+- Majitel (5. 12.) u stránky #1289 zjistil, co znamená přepínač „V klidu / U čáry“: „To naprosto vysvětluje, proč mi tolik skladeb přišlo ‚low-res‘ a ‚bez basů‘. Jednoznačně toto chci odstranit, vždycky má hrát ‚u čáry‘.“
+- Hotovo: pryč je `DrumLayer`, `Intensity` a `Game/Music/Drums` (119 souborů, 151 MB), stejně tak v Pi, Androidu a MusicBake. `separate-drums.py` a `drum-share.py --pairs` zůstaly jen jako měření.
+- ⚠ #495 dostal OK na třech offline renderech jedné kapitoly a rozšířil se na všechny. Ve hře přitom většinu levelu hrál ztišený mix. Míchání, které se mění podle hry, se posuzuje ve hře, ne na ukázkách.
+- Stránka #1289 je bez přepínače, hraje skladby celé.
+
 ## 2026-12-04 — #1293 logo v Blenderu: 4K při 60 obrazech a barvy filmu — desktop RDT-PC, Claude Code (bs3d-1b)
 
 - Hotovo, sloučeno. Majitel: „Odlesky vypadajá dobře! Teď vyrenderuj 4K 60FPS verzi, která se bude hodit pro trailer.“

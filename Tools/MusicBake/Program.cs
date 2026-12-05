@@ -99,7 +99,7 @@ namespace BS3D.Tools.MusicBake
         private const int TRACK_RATE = 48000;
 
         //A recording may not fall silent for longer than this (#772): lunar-idm shipped with an 18.25 s breakdown at
-        //-40 to -62 dBFS in the middle of its loop, its drums layer silent with it, and a level on the Moon that rotated
+        //-40 to -62 dBFS in the middle of its loop, and a level on the Moon that rotated
         //onto it played a quarter of every minute in silence - "in some levels on the Moon no music plays". Measured in
         //quarter-second windows of the mono fold, round the loop (a quiet tail runs on into a quiet head). The limit sits
         //over the longest deliberate-sounding breaks the rest of the music has (5.75 s at mirage-electronica's opening, 5
@@ -109,9 +109,9 @@ namespace BS3D.Tools.MusicBake
         private const double QUIET_LIMIT_SECONDS = 6.0;
 
         //A loop may not click where its end meets its start (#1289): how far the wave bends there against the most it bends
-        //within WRAP_FRAMES either side. Five shipped drums layers had a step of 0.8 to 2.8 % of full scale at their wrap, so
-        //the recording clicked once a loop while its drums were turned down, and read 3.7 to 19.1; what the codec alone leaves
-        //at a wrap reads 4.1 at the most (nebula-piano).
+        //within WRAP_FRAMES either side. The clicks it was set against read 3.7 to 19.1 (five loops played with the drums
+        //layer #1303 removed, a step of 0.8 to 2.8 % of full scale at the wrap); what the codec alone leaves at a wrap reads
+        //4.1 at the most (nebula-piano).
         private const int WRAP_FRAMES = 960;
         private const double CLICK_LIMIT = 5.0;
 
@@ -261,7 +261,6 @@ namespace BS3D.Tools.MusicBake
             string extraMasters = null;
             string onlyTracks = null;
             string sfxWav = null, sfxName = null;
-            string drumsWav = null, drumsTrack = null;
             bool sfxMusic = false;
             int sfxRoot = -1;
             float sfxBpm = 0f;
@@ -280,7 +279,6 @@ namespace BS3D.Tools.MusicBake
                 else if (Is(arg, "--masters") && i + 1 < args.Length) extraMasters = args[++i];
                 else if (Is(arg, "--only") && i + 1 < args.Length) onlyTracks = args[++i];
                 else if (Is(arg, "--sfx") && i + 2 < args.Length) { sfxWav = args[++i]; sfxName = args[++i]; }
-                else if (Is(arg, "--drums") && i + 2 < args.Length) { drumsWav = args[++i]; drumsTrack = args[++i]; }
                 else if (Is(arg, "--music")) sfxMusic = true;
                 else if (Is(arg, "--root") && i + 1 < args.Length && int.TryParse(args[++i], out sfxRoot)) continue;
                 else if (Is(arg, "--bpm") && i + 1 < args.Length
@@ -302,13 +300,13 @@ namespace BS3D.Tools.MusicBake
                 }
                 else
                 {
-                    Console.WriteLine("usage: MusicBake [--out <dir>] [--theme <name>] [--no-write] | --tracks [--masters <dir>] [--only <prefix>] [--quality <-0.1..0.59>] [--no-write] | --shipped [--only <prefix>] [--gate-scale <0..1>] | --sfx <wav> <name> [--music [--root <midi>] [--bpm <n>]] [--no-write] | --drums <wav> <recording> [--no-write]");
+                    Console.WriteLine("usage: MusicBake [--out <dir>] [--theme <name>] [--no-write] | --tracks [--masters <dir>] [--only <prefix>] [--quality <-0.1..0.59>] [--no-write] | --shipped [--only <prefix>] [--gate-scale <0..1>] | --sfx <wav> <name> [--music [--root <midi>] [--bpm <n>]] [--no-write]");
                     return 2;
                 }
             }
 
             //#467: every table carries a loudness column, read off a meter that has just been held to its standard
-            if (sfxWav == null && drumsWav == null && !CheckMeter())
+            if (sfxWav == null && !CheckMeter())
             {
                 Console.WriteLine("The loudness meter is off its standard (above), so its lufs column would lie.");
                 return 5;
@@ -317,7 +315,6 @@ namespace BS3D.Tools.MusicBake
             if (shipped) return MeasureShipped(onlyTracks);
             if (tracks) return BuildTracks(write, quality, extraMasters, onlyTracks);
             if (sfxWav != null) return BuildSfx(sfxWav, sfxName, write, quality, sfxMusic, sfxRoot, sfxBpm);
-            if (drumsWav != null) return BuildDrums(drumsWav, drumsTrack, write, quality);
 
             if (write) Directory.CreateDirectory(outDir);
 
@@ -508,110 +505,6 @@ namespace BS3D.Tools.MusicBake
             return back == frames ? 0 : 1;
         }
 
-        /// <summary>
-        /// One recording's drums (#495) -> <c>Game/Music/Drums/&lt;recording&gt;.ogg</c>, the layer the game turns down while
-        /// the cluster hangs safely high. The stem comes from <c>Tools/Generation/separate-drums.py</c>, which
-        /// separates the SHIPPED recording, so it is aligned to it sample for sample and has to be exactly as long: the
-        /// game plays <c>full - (1 - g) * drums</c> and a stem a frame off would leave every hit twice. Nothing is
-        /// normalised - its level IS its place in the mix - but it is stored at <see cref="DrumLayer.STORED_SCALE"/>,
-        /// because a separated stem can peak over full scale where its mix does not; a peak still over it is refused, and so is
-        /// a layer that clicks at its wrap (<see cref="ClickRefusal"/>).
-        /// Written through the tracks' encoder and decoded straight back, as a track is, so the length is proved to survive,
-        /// and the line says how loud the drums are and how loud the recording is without them.
-        /// </summary>
-        private static int BuildDrums(string wavPath, string recording, bool write, float quality)
-        {
-            string repo = FindRepo();
-            if (repo == null)
-            {
-                Console.WriteLine("MusicBake --drums: run from inside the repository (no Game.sln with a docs folder above it)");
-                return 1;
-            }
-
-            string trackPath = Path.Combine(repo, "Game", "Music", recording + ".ogg");
-            if (!File.Exists(trackPath) || !File.Exists(wavPath))
-            {
-                Console.WriteLine($"MusicBake --drums: missing {(File.Exists(trackPath) ? wavPath : trackPath)}");
-                return 1;
-            }
-
-            byte[] full = OggTrack.Decode(trackPath, TRACK_RATE);
-            int frames = full.Length / 4;
-
-            float[] stem;
-            int rate;
-            try
-            {
-                (stem, rate) = ReadWav(wavPath);
-            }
-            catch (InvalidDataException exception)
-            {
-                Console.WriteLine($"MusicBake --drums: {exception.Message}");
-                return 1;
-            }
-
-            if (rate != TRACK_RATE || stem.Length / 2 != frames)
-            {
-                Console.WriteLine($"MusicBake --drums: {wavPath} is {stem.Length / 2} frames at {rate} Hz, the recording {frames} at {TRACK_RATE}");
-                return 1;
-            }
-
-            float peak = 0f;
-            for (int i = 0; i < stem.Length; i++)
-            {
-                stem[i] *= DrumLayer.STORED_SCALE;
-                peak = Math.Max(peak, Math.Abs(stem[i]));
-            }
-
-            if (peak >= 1f)
-            {
-                Console.WriteLine($"MusicBake --drums: the stem peaks at {peak / DrumLayer.STORED_SCALE:F3}, over even its stored scale");
-                return 1;
-            }
-
-            byte[] ogg = EncodeOgg(stem, rate, quality, SerialFor("drums-" + recording), title: recording + " (drums)");
-
-            string dir = Path.Combine(repo, "Game", "Music", "Drums");
-            string path = Path.Combine(dir, recording + ".ogg");
-
-            //Everything is judged on the encoded bytes in memory, and only a layer that passes is written: a rebake whose
-            //calm mix clips must not overwrite the good layer that is there (the review of #495)
-            byte[] back = OggTrack.Decode(new MemoryStream(ogg), rate);
-
-            //The recording, its drums and the two told apart, as the decoder hands them to the game - and the calmest
-            //mix the game plays, whose peak is the one the layer can push over full scale
-            double fullSum = 0, drumSum = 0, restSum = 0, calmPeak = 0;
-            int samples = Math.Min(full.Length, back.Length) / 2;
-            for (int i = 0; i < samples; i++)
-            {
-                double f = (short)(full[i * 2] | (full[i * 2 + 1] << 8)) / 32768.0;
-                double d = (short)(back[i * 2] | (back[i * 2 + 1] << 8)) / 32768.0 / DrumLayer.STORED_SCALE;
-                fullSum += f * f;
-                drumSum += d * d;
-                restSum += (f - d) * (f - d);
-                calmPeak = Math.Max(calmPeak, Math.Abs(f - (1 - DrumLayer.CALM_GAIN) * d));
-            }
-
-            double n = Math.Max(1, samples);
-            string click = back.Length == full.Length ? ClickRefusal(recording, full, back) : null;
-            bool good = back.Length / 4 == frames && calmPeak < 1 && click == null;
-
-            Console.WriteLine($"{recording,-20} {frames / (double)rate,6:F2} s  full {Db(Math.Sqrt(fullSum / n)),6:F1}  drums {Db(Math.Sqrt(drumSum / n)),6:F1}"
-                + $"  without {Db(Math.Sqrt(restSum / n)),6:F1} dBFS  peak {peak / DrumLayer.STORED_SCALE:F2}  ogg {ogg.Length / 1024.0,7:F1} KB  decoded {back.Length / 4} of {frames} frames"
-                + $"  calm peak {calmPeak:F2}"
-                + (back.Length / 4 == frames ? "" : "  LENGTH DIFFERS") + (calmPeak < 1 ? "" : "  CLIPS WHEN CALM")
-                + (good && write ? "  -> " + path : "  (not written)"));
-            if (click != null) Console.WriteLine("                 " + click);
-
-            if (good && write)
-            {
-                Directory.CreateDirectory(dir);
-                File.WriteAllBytes(path, ogg);
-            }
-
-            return good ? 0 : 1;
-        }
-
         private static readonly string[] NOTE_NAMES = { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
 
         private static string NoteName(int midi) => NOTE_NAMES[((midi % 12) + 12) % 12] + (midi / 12 - 1);
@@ -733,9 +626,9 @@ namespace BS3D.Tools.MusicBake
             int overshooting = 0;
 
             //Each recording by itself, several at once and printed in their order (#1251): the decode is the whole cost, and it
-            //is CI's minute twice over. A decoded loop and its layer are about a hundred megabytes, so no more than eight
+            //is CI's minute twice over. A decoded loop and its float copy are tens of megabytes, so no more than eight
             foreach ((string track, string lines, bool holds, double lufs, float codecPeak) in files.AsParallel().AsOrdered()
-                .WithDegreeOfParallelism(Math.Min(8, Environment.ProcessorCount)).Select(path => MeasureShippedTrack(dir, path)))
+                .WithDegreeOfParallelism(Math.Min(8, Environment.ProcessorCount)).Select(MeasureShippedTrack))
             {
                 Console.Write(lines);
                 read &= holds;
@@ -772,7 +665,7 @@ namespace BS3D.Tools.MusicBake
         }
 
         /// <summary>One recording of <see cref="MeasureShipped"/>'s table: its lines, and whether it is fit to ship.</summary>
-        private static (string Track, string Lines, bool Holds, double Lufs, float CodecPeak) MeasureShippedTrack(string dir, string path)
+        private static (string Track, string Lines, bool Holds, double Lufs, float CodecPeak) MeasureShippedTrack(string path)
         {
             string track = Path.GetFileNameWithoutExtension(path);
             using StringWriter lines = new();
@@ -800,10 +693,8 @@ namespace BS3D.Tools.MusicBake
             double lufs = Report(lines, track, mix, TRACK_RATE, clock.Elapsed.TotalMilliseconds, -1);
 
             //A shipped track that falls silent too long fails the run (#772), one the game's decode headroom cannot hold
-            //(#919), and one that clicks where its loop begins again, by itself or with its drums turned down (#1289)
-            string layer = Path.Combine(dir, "Drums", track + ".ogg");
-            string click = ClickRefusal(track, pcm, null);
-            if (click == null && File.Exists(layer)) click = ClickRefusal(track, pcm, OggTrack.Decode(layer, TRACK_RATE));
+            //(#919), and one that clicks where its loop begins again (#1289)
+            string click = ClickRefusal(track, pcm);
 
             bool holds = true;
             foreach (string refusal in new[] { QuietRefusal(track, mix, TRACK_RATE), OvershootRefusal(track, codecPeak), click })
@@ -1286,16 +1177,13 @@ namespace BS3D.Tools.MusicBake
         /// The line a loop is refused with when it clicks at its wrap (#1289), or null when it does not. The wave's second
         /// difference over the two joints of the last frame and the first, against the largest in <see cref="WRAP_FRAMES"/>
         /// either side: a step stands out of it whatever the music is, where the step's own size says nothing beside a loud
-        /// treble. With <paramref name="drums"/> it is the calmest mix the game plays of the two (<see cref="DrumLayer.Mix"/>)
-        /// that is judged: the click lives in the layer, and at full gain the layer is not heard.
+        /// treble.
         /// </summary>
-        private static string ClickRefusal(string track, byte[] full, byte[] drums)
+        private static string ClickRefusal(string track, byte[] full)
         {
             int frames = full.Length / 4;
             if (frames < 2 * WRAP_FRAMES) return null;
-            if (drums != null && drums.Length != full.Length) return $"{track}'s drums layer is {drums.Length / 4} frames and the recording {frames}: REFUSED";
 
-            double cut = (1 - DrumLayer.CALM_GAIN) / DrumLayer.STORED_SCALE;
             double worst = 0, worstStep = 0;
 
             for (int channel = 0; channel < 4; channel += 2)
@@ -1304,9 +1192,7 @@ namespace BS3D.Tools.MusicBake
                 double At(int frame)
                 {
                     int b = (frame < 0 ? frames + frame : frame) * 4 + channel;
-                    double value = (short)(full[b] | (full[b + 1] << 8));
-                    if (drums != null) value -= cut * (short)(drums[b] | (drums[b + 1] << 8));
-                    return value / 32768.0;
+                    return (short)(full[b] | (full[b + 1] << 8)) / 32768.0;
                 }
 
                 double at = 0, around = 0;
@@ -1323,7 +1209,7 @@ namespace BS3D.Tools.MusicBake
             }
 
             return worst > _clickLimit
-                ? FormattableString.Invariant($"{track} clicks at its wrap{(drums != null ? " with its drums turned down" : "")}: a step of {100 * worstStep:0.0} % of full scale, {worst:0.0}x the wave's sharpest bend around it - over the {_clickLimit:0.##}x a loop may: REFUSED")
+                ? FormattableString.Invariant($"{track} clicks at its wrap: a step of {100 * worstStep:0.0} % of full scale, {worst:0.0}x the wave's sharpest bend around it - over the {_clickLimit:0.##}x a loop may: REFUSED")
                 : null;
         }
 

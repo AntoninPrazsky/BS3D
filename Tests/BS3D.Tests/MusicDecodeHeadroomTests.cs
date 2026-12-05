@@ -111,7 +111,7 @@ namespace BS3D.Tests
             Assert.DoesNotContain("MENU_VOLUME *", code);
             Assert.DoesNotContain("PAUSE_VOLUME *", code);
 
-            //One music decode (every track, the menu's, the pause's and the drums layers go through Load), and one at
+            //One music decode (every track, the menu's and the pause's go through Load), and one at
             //unity: the victory fanfare's, from the effects' folder
             Assert.Equal(1, Count(code, "OggTrack.DecodeMusic("));
             Assert.Equal(1, Count(code, "OggTrack.Decode("));
