@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-05 — #1278 Coronet mezi sloupky, prototyp — desktop RDT-PC, Claude Code
+
+Hotovo: prototyp `CoronetPosts` (`Levels/Prototypes`, v žádné sadě), první podle pravidla „level je tvar, ne podoba“: čtyři hroty a pod každým oblouk prstence, v rozích čtyři zkroucené sloupky, uprostřed krystal se skleněným pásem. Sonda 22 střel (21–26) proti 19; zavěšení 0 z 5.
+
+Poučení: koruna v kampani prohrává sama od sebe. Prstenec na pěti tenkých hrotech se po odstřelení jedné strany prověsí pod čáru (sonda zavěšení 1 z 5, sonda hraní 2 z 8). Oblouk pod každým hrotem to řeší. Pět kusů na čtvercové mřížce vyjde pětkrát jinak; čtyři jsou přesně stejné. Sklo na okraji tvaru musí jít celou tloušťkou, jinak zbude jedna kulička.
+
+Otevřené: majitel si prototyp zahraje (`C:\Users\panrd\AI\output\level-length\coronet.cmd`, pod vlastním záznamem Coronet). Zbývají Guitar a Anchor.
+
 ## 2026-12-05 — #1278 Rocket je na svém místě; level je tvar, ne podoba — desktop RDT-PC, Claude Code
 
 Hotovo: majitel si prototyp zahrál („ano, level je zábavný“; 24, 21 a 20 střel ze 40) a `RocketScales` nahradil Rocket (level 47): 40 střel, sklo po 8 (dřív 28/6). Sonda 21 střel (16–24), zavěšení 0 z 5. Sedm z deseti levelů Aurory je překresleno.
