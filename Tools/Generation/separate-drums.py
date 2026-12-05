@@ -1,17 +1,17 @@
-"""The drums of one shipped BS3D music loop, for #495's danger-driven mix.
+"""The drums of one BS3D music loop, for measuring how loud they stand against the mix (`drum-share.py --pairs`).
 
     separate-drums.py <track.ogg|wav> <drums.wav>      (the Demucs venv's python, C:/Users/panrd/AI/stems/venv)
 
 Reads a seamless loop (48 kHz stereo), separates its drums with Demucs on the CPU and writes them as a float
-WAV of EXACTLY the loop's length, aligned to it sample for sample, so the game can play `full - (1 - g) * drums`
-and get the same piece with its drums turned down - the sparse variant is the recording itself, not a second
-generation that might come back in another key or tempo.
+WAV of EXACTLY the loop's length, aligned to it sample for sample. A measurement only: from #495 to #1303 the game
+played such a stem turned down under its recording, and the owner heard that as "low-res" and "without bass", so
+nothing separated is ever shipped or mixed into the game's music again (#1303).
 
 The loop is separated THREE TIMES OVER, end to end, and the middle copy kept: a loop has no start and no end, and
 the model judges each moment by what is around it, so the copy in the middle is separated with the seam heard from
 both sides. That alone does not make it wrap (#1289): the model works in stretches that fall elsewhere in each copy,
-so the middle copy's end runs on into the THIRD copy's start and not into its own, and five shipped layers stepped by
-0.8 to 2.8 % of full scale there, a click once a loop while the drums were turned down. What does run into the middle
+so the middle copy's end runs on into the THIRD copy's start and not into its own, and five stems stepped by
+0.8 to 2.8 % of full scale there. What does run into the middle
 copy's start is the first copy's end, so the last WRAP_SECONDS are faded over to it. The model runs at its own 44.1 kHz; the resampling there and back is julius's, which
 is linear phase, so nothing is shifted against the full mix it will be subtracted from.
 

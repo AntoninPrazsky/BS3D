@@ -105,12 +105,8 @@ namespace BS3D
             }
             if (HasSession) _gameplayScreen.DescribeForNote(context);
             //The recording the level's theme is playing (#824): a family rotates through its recordings, so a note about
-            //the music can be traced to one only with this, and the drums layer is half of what is heard
-            if (Music?.SoundingRecording is string recording)
-            {
-                context["music"] = recording;
-                context["musicDrums"] = Music.SoundingLayered;
-            }
+            //the music can be traced to one only with this
+            if (Music?.SoundingRecording is string recording) context["music"] = recording;
             return context;
         }
 

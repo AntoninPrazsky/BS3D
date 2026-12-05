@@ -56,10 +56,10 @@ namespace BS3D.Audio
     /// authored one and nothing got quieter.
     /// </para>
     /// <para>
-    /// <b>A recording with a drums layer is fed in chunks and mixed (#495).</b> When <c>Music/Drums/</c> holds a file of
-    /// the recording's own name (<see cref="DrumLayer"/>), the chain is not handed the whole loop again and again: it is
-    /// fed <see cref="LAYER_CHUNK_FRAMES"/> at a time, each chunk the recording with its drums at the gain
-    /// <see cref="Intensity"/> asks for, ramped across the chunk. A recording without one plays exactly as it always did.
+    /// <b>A recording always plays whole, as it was rendered</b> (the owner's ruling, #1303). From #495 to #1303 a
+    /// recording's drums, separated out of it by Demucs, were turned down to a fifth while the cluster hung high, which
+    /// is most of a level: the owner heard the thinned mix as "low-res" and "without bass". Nothing here varies the
+    /// music with the play any more.
     /// </para>
     /// </summary>
     public sealed class GameMusic : IDisposable
@@ -73,25 +73,6 @@ namespace BS3D.Audio
 
         /// <summary>The rate ACE-Step renders at and every track is written at; the procedural pieces are 44.1 kHz.</summary>
         private const int SAMPLE_RATE = 48000;
-
-        /// <summary>Where a recording's drums layer lives (#495): a folder under the tracks', so the families never count it.</summary>
-        private const string DRUMS_DIRECTORY = "Drums";
-
-        /// <summary>
-        /// How much of a layered recording one chunk of the feed is (#495): a quarter of a second, and
-        /// <see cref="LAYER_CHUNKS_AHEAD"/> of them kept queued — two seconds, which is what the voice plays on through a
-        /// stall before it would run dry. The whole-loop feed it replaces could not run dry at all, and a layered chain
-        /// is started in the middle of a level's build, before the physics, the cluster and the first frame (the review
-        /// of #495), so the margin is generous; the price is that a change of <see cref="Intensity"/> is heard up to two
-        /// seconds late, which the slow ramps below make little of.
-        /// </summary>
-        private const int LAYER_CHUNK_FRAMES = 12000;
-        private const int LAYER_CHUNKS_AHEAD = 8;
-
-        //How fast the drums follow the danger, in units of full level a second: up in about two seconds - the cluster
-        //coming down is heard promptly - and back down over five, so a good shot is a slow exhale rather than a cut.
-        private const float DRUMS_RISE_PER_SECOND = 0.5f;
-        private const float DRUMS_FALL_PER_SECOND = 0.2f;
 
         /// <summary>
         /// The authored level of the music, under the effects — a soundtrack is not an event. A constant so the
@@ -192,10 +173,6 @@ namespace BS3D.Audio
             public string[] Names;
             public Task<byte[]>[] Loads;
             public int Next;
-
-            /// <summary>Each recording's drums layer (#495), or null where it has none; decoded on demand beside it.</summary>
-            public string[] DrumFiles;
-            public Task<byte[]>[] DrumLoads;
         }
 
         private readonly Dictionary<string, Family> _families = new(StringComparer.OrdinalIgnoreCase);
@@ -221,17 +198,6 @@ namespace BS3D.Audio
 
         //Its file name, as the "[music]" line gives it, for SoundingRecording
         private string _soundingName;
-
-        //The sounding chain's drums layer (#495), null when its recording has none and the feed submits it whole; where
-        //the next chunk starts, the drums' gain at the end of the last chunk, and the ring the chunks are written into
-        private byte[] _soundingDrums;
-        private int _layerCursor;
-        private float _layerGain = 1f;
-        //One chunk's scratch, reused: MonoGame's SubmitBuffer copies what it is handed into a pooled buffer of its own
-        //before XAudio2 reads it (read out of its IL by the review of #495), so a chunk can be rewritten the moment it
-        //is submitted. The first cut kept a ring of twelve on the belief that the array itself was pinned.
-        private readonly byte[] _layerChunk = new byte[LAYER_CHUNK_FRAMES * 4];
-        private float _intensity = 1f;
 
         private bool _wanted;
         private bool _failed;
@@ -322,22 +288,12 @@ namespace BS3D.Audio
                     string[] names = new string[members.Count];
                     for (int i = 0; i < names.Length; i++) names[i] = Path.GetFileName(members[i]);
 
-                    //And each recording's drums layer, where there is one (#495)
-                    string[] drums = new string[members.Count];
-                    for (int i = 0; i < drums.Length; i++)
-                    {
-                        string layer = Path.Combine(directory, DRUMS_DIRECTORY, names[i]);
-                        if (ShippedFiles.Exists(layer)) drums[i] = layer;
-                    }
-
                     _families[family] = new Family
                     {
                         Name = family.ToLowerInvariant(),
                         Files = members.ToArray(),
                         Names = names,
                         Loads = new Task<byte[]>[members.Count],
-                        DrumFiles = drums,
-                        DrumLoads = new Task<byte[]>[members.Count],
                     };
                 }
             }
@@ -364,9 +320,6 @@ namespace BS3D.Audio
         /// </summary>
         public string SoundingRecording => _voice == null || _failed ? null : Path.GetFileNameWithoutExtension(_soundingName);
 
-        /// <summary>Whether <see cref="SoundingRecording"/> has its drums layer mixed in (#495).</summary>
-        public bool SoundingLayered => _voice != null && !_failed && _soundingDrums != null;
-
         /// <summary>
         /// The player's volume settings (master × music), 1 for the authored level. Pushed onto whatever is already
         /// sounding — a minute-long loop is long enough that "on the next play" would mean a minute late.
@@ -381,21 +334,6 @@ namespace BS3D.Audio
                 WriteVolumes();
             }
         }
-
-        /// <summary>
-        /// How much danger the level is in, 0 to 1 (#495): the session sets it every frame from how close the cluster
-        /// hangs to the line, and a recording with a drums layer plays its drums from <see cref="DrumLayer.CALM_GAIN"/> at 0 to
-        /// full at 1, following at <c>DRUMS_RISE_PER_SECOND</c> and <c>DRUMS_FALL_PER_SECOND</c> of the music's own
-        /// time. 1 until anything says otherwise, so music nobody asks about plays as recorded.
-        /// </summary>
-        public float Intensity
-        {
-            get => _intensity;
-            set => _intensity = Math.Clamp(value, 0f, 1f);
-        }
-
-        /// <summary>The drums' gain the current <see cref="Intensity"/> asks for.</summary>
-        private float DrumsTarget => DrumLayer.CALM_GAIN + (1f - DrumLayer.CALM_GAIN) * _intensity;
 
         /// <summary>
         /// Steps the game's music aside while the About page's player holds a piece, and brings it back when it
@@ -519,11 +457,7 @@ namespace BS3D.Audio
             //The same family again with the same pin is the same music — a retry, a Continue — and keeps its chain
             if (family == _family && pinned == _pinned) return;
 
-            if (_family != null && _family != family)
-            {
-                Array.Clear(_family.Loads);
-                Array.Clear(_family.DrumLoads);
-            }
+            if (_family != null && _family != family) Array.Clear(_family.Loads);
 
             _family = family;
             _pinned = pinned;
@@ -551,7 +485,6 @@ namespace BS3D.Audio
             _voice?.Dispose();
             _voice = null;
             _sounding = null;
-            _soundingDrums = null;
 
             _retiring?.Dispose();
             _retiring = null;
@@ -710,19 +643,7 @@ namespace BS3D.Audio
                 return;
             }
 
-            if (_soundingDrums != null)
-            {
-                try
-                {
-                    FeedLayered();
-                }
-                catch (Exception exception)
-                {
-                    Console.WriteLine($"[music] the theme could not be queued again, playing on without it: {exception.Message}");
-                    _failed = true;
-                }
-            }
-            else if (_sounding != null && _voice.PendingBufferCount < 2)
+            if (_sounding != null && _voice.PendingBufferCount < 2)
             {
                 try
                 {
@@ -813,34 +734,6 @@ namespace BS3D.Audio
 
             _voice = null;
             _sounding = null;
-            _soundingDrums = null;
-        }
-
-        /// <summary>
-        /// The layered feed (#495): chunks of the recording mixed with its drums at the gain <see cref="Intensity"/>
-        /// asks for, queued until <see cref="LAYER_CHUNKS_AHEAD"/> wait on the voice. The gain moves towards its
-        /// target by the chunk's own length of time at the rise or fall rate, ramped across the chunk, so how fast the
-        /// drums come and go is the music's time and not the frame rate's.
-        /// </summary>
-        private void FeedLayered()
-        {
-            byte[] full = _sounding.Result;
-            float seconds = LAYER_CHUNK_FRAMES / (float)SAMPLE_RATE;
-
-            //Bounded as well as counted: a voice whose pending count lagged its submits would otherwise spin here for good
-            for (int queued = 0; queued < LAYER_CHUNKS_AHEAD && _voice.PendingBufferCount < LAYER_CHUNKS_AHEAD; queued++)
-            {
-                float target = DrumsTarget;
-                float from = _layerGain;
-                float to = target > from
-                    ? Math.Min(target, from + DRUMS_RISE_PER_SECOND * seconds)
-                    : Math.Max(target, from - DRUMS_FALL_PER_SECOND * seconds);
-
-                _layerCursor = DrumLayer.Mix(full, _soundingDrums, _layerCursor, LAYER_CHUNK_FRAMES, from, to, _layerChunk);
-                _layerGain = to;
-
-                _voice.SubmitBuffer(_layerChunk, 0, _layerChunk.Length);
-            }
         }
 
         /// <summary>
@@ -863,36 +756,28 @@ namespace BS3D.Audio
 
                     Task<byte[]> track = family.Loads[variant] ??= Load(family.Files[variant]);
 
-                    //Its drums layer beside it (#495), when it has one
-                    Task<byte[]> drums = family.DrumFiles[variant] == null
-                        ? null
-                        : family.DrumLoads[variant] ??= Load(family.DrumFiles[variant]);
-
-                    if (!track.IsCompleted || drums?.IsCompleted == false) return;
+                    if (!track.IsCompleted) return;
 
                     //And the one after it starts decoding once this one is decoded, so the chapter's next level finds it
                     //ready (#486). After and not beside it (#1147): on a Raspberry Pi 5 each decode is a core's work for
-                    //one to two seconds, and four at once (this recording, its drums, the next and its drums) took every
-                    //core as the level opened. Alone, this one's two were ready 0.76-0.86 s after the level's build there
-                    //rather than 1.07-1.30 s, and the level's music with them; the next level is minutes away
+                    //one to two seconds, and decodes side by side took every core as the level opened, which held the
+                    //level's own music back; the next level is minutes away
                     if (_pinned < 0 && family.Files.Length > 1)
                     {
                         int following = (variant + 1) % family.Files.Length;
                         family.Loads[following] ??= Load(family.Files[following]);
-                        if (family.DrumFiles[following] != null) family.DrumLoads[following] ??= Load(family.DrumFiles[following]);
                     }
 
                     if (_pinned < 0) family.Next = (variant + 1) % family.Files.Length;
 
                     //And every other recording of the family is let go - all but this one and the one after it (the
                     //review of #495): nothing else freed a variant once it had played, so a chapter of ten levels on one
-                    //family ended up holding all ten decoded, and with their drums layers the Meadow's would be some
-                    //90 MB more. A chain that is still sounding keeps nothing of these: SubmitBuffer copied what it played.
+                    //family ended up holding all ten decoded. A chain that is still sounding keeps nothing of these:
+                    //SubmitBuffer copied what it played.
                     for (int other = 0; other < family.Files.Length; other++)
                     {
                         if (other == variant || (_pinned < 0 && other == (variant + 1) % family.Files.Length)) continue;
                         family.Loads[other] = null;
-                        family.DrumLoads[other] = null;
                     }
 
                     if (track.Result == null)
@@ -906,15 +791,7 @@ namespace BS3D.Audio
                     //plays, so the record stands even on a machine whose audio device is missing (the desktop's
                     //monitor asleep takes its HDMI endpoint with it, and XAudio2 then has no device to make a
                     //voice on) — the one case the catch below exists for.
-                    //A layer that could not be read, or is not its recording's length, is dropped: the recording plays whole
-                    byte[] layer = drums?.Result;
-                    if (layer != null && layer.Length != track.Result.Length)
-                    {
-                        Console.WriteLine($"[music] the drums of {family.Names[variant]} are not its length, playing it without them");
-                        layer = null;
-                    }
-
-                    Console.WriteLine($"[music] {family.Name}: {family.Names[variant]}{(layer != null ? " (drums layered)" : "")}");
+                    Console.WriteLine($"[music] {family.Name}: {family.Names[variant]}");
                     _soundingName = family.Names[variant];
 
                     DynamicSoundEffectInstance old = _voice;
@@ -931,16 +808,7 @@ namespace BS3D.Audio
                     _themeFade.Arrive(THEME_ARRIVAL_SECONDS);
                     _voice.Volume = ThemeVolume;
                     _sounding = track;
-                    _soundingDrums = layer;
-
-                    if (layer != null)
-                    {
-                        //A fresh chain starts where the danger already is rather than ramping to it from full
-                        _layerCursor = 0;
-                        _layerGain = DrumsTarget;
-                        FeedLayered();
-                    }
-                    else _voice.SubmitBuffer(track.Result);
+                    _voice.SubmitBuffer(track.Result);
 
                     //Disposed only once the replacement exists, so a failure part-way leaves the old chain playable
                     old?.Dispose();
@@ -983,9 +851,7 @@ namespace BS3D.Audio
         /// <summary>
         /// Decodes one track on a background thread; null, logged, when the file cannot be played. Every track is
         /// started at construction, so they decode side by side while the splash is up — see
-        /// <c>Tools/MusicBake --tracks</c> for what that costs. With the music's headroom (#919), the drums layers
-        /// too: <see cref="DrumLayer.Mix"/> subtracts a stem from its recording, which is the recording scaled by that
-        /// factor only if the stem is.
+        /// <c>Tools/MusicBake --tracks</c> for what that costs. With the music's headroom (#919).
         /// </summary>
         private static Task<byte[]> Load(string path) => Task.Run(() =>
         {

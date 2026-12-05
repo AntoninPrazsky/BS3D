@@ -318,7 +318,6 @@
   <ItemGroup>
     <AndroidAsset Include="..\Game\Levels\**\*.json" Exclude="..\Game\Levels\Prototypes\**" Link="Assets\Levels\%(RecursiveDir)%(Filename)%(Extension)" />
     <AndroidAsset Include="..\Game\Music\*.ogg" Link="Assets\Music\%(Filename)%(Extension)" />
-    <AndroidAsset Include="..\Game\Music\Drums\*.ogg" Link="Assets\Music\Drums\%(Filename)%(Extension)" />
     <AndroidAsset Include="..\Game\Sfx\*.ogg" Link="Assets\Sfx\%(Filename)%(Extension)" />
     <!--The Game's third-party notices (#1081), at the asset root: the APK carries OpenAL Soft (LGPL) as libopenal.so.-->
     <AndroidAsset Include="..\Game\THIRD-PARTY-NOTICES.txt" Link="Assets\THIRD-PARTY-NOTICES.txt" />

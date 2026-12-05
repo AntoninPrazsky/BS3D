@@ -16,7 +16,7 @@ namespace BS3D.Audio
     /// the stop says "no", pressing into it says "uh-uh".
     /// </para>
     /// <para>
-    /// Pure arithmetic in a file of its own, as <see cref="DrumLayer"/> is, so the tests compile the very lines the game
+    /// Pure arithmetic in a file of its own, so the tests compile the very lines the game
     /// plays and can measure what the sound promises: its identity in the 300 Hz - 4 kHz the owner's monitor speakers
     /// reproduce (a bass-only sound is inaudible to him), no hiss (there is no noise in it at all), two beats and not one,
     /// the second lower - and it is not the refusal, whose energy lies under 300 Hz.

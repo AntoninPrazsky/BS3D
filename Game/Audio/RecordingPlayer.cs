@@ -19,8 +19,8 @@ namespace BS3D.Audio
     /// recording is the one that is still stepped past (<see cref="Open"/>).
     /// </para>
     /// <para>
-    /// <b>Not <see cref="GameMusic"/>.</b> That one is level-shaped: a family that rotates per level, a drums layer
-    /// riding the cluster's danger, loops chained for ever and no pause in place. This is the About page's player's
+    /// <b>Not <see cref="GameMusic"/>.</b> That one is level-shaped: a family that rotates per level, loops chained for
+    /// ever and no pause in place. This is the About page's player's
     /// pattern (<see cref="ProceduralJukebox"/>): its own <see cref="DynamicSoundEffectInstance"/>, its own PCM fed in
     /// half-second chunks, its own position clock for the analyser, and the game's music steps aside while it holds a
     /// recording (<see cref="GameMusic.Yielding"/>, asked by the audio director every frame).
