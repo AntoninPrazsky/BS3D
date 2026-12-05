@@ -20,6 +20,21 @@ Pravidla:
 
 ---
 
+## 2026-12-05 — #1304 #1305 #1306 #1307 #1308 #1309 #1310 obrazovka výsledků: poznámky majitele — desktop RDT-PC, Claude Code
+
+- #1289 uzavřený: majitel nové skladby Aurory slyšel ve hře a schválil je („zní to dobře“).
+- Z poznámek majitele k obrazovce CLEARED je sedm issues:
+  - #1304 tlačítko z boxu s vypnutými online žebříčky rovnou k jejich zapnutí;
+  - #1305 desky a tlačítka;
+  - #1306 hvězdy;
+  - #1307 NEW BEST;
+  - #1308 celkové skóre, progress bar k další hvězdě, velikost písmen;
+  - #1309 velikost a náklon poháru;
+  - #1310 světlo poháru podle scény.
+- Poznámky jdou proti dřívějším rozhodnutím. Issues je citují: #226 (velký „hlasitý“ pohár), #640 (tmavý obrys), #926 (duhové NEW BEST) a pravidla z `menu-look.md` (šedá škála, žádné rámečky).
+- ⚠ Pohár světlo scény dostává, ale barva scény se cestou ztratí. Pozadí sedmi scén v1.0 pokrývá odstíny 21–313°, mísa jen 36–48°. Příčiny a návrh jsou na #1310.
+- Otevřené: všechno jsou změny vzhledu. Fronta verdiktů je na 16, tedy nad limitem 15.
+
 ## 2026-12-05 — #1289 nová hudba Aurory: pět výběrů místo pěti nahrávek — desktop RDT-PC, Claude Code
 
 - Majitel ze stránky vybral pět z deseti kandidátů pro Guitar. Rozhodl, že Guitar vybere agent a zbylé čtyři nahradí nejslabší nahrávky rodiny summit. Seznam schválil slovy „OK, nahraď je“.
