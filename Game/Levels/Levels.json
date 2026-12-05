@@ -420,10 +420,10 @@
       "file": "Rocket.json",
       "name": "Rocket",
       "block": "The Silhouettes",
-      "shots": 28,
+      "shots": 40,
       "minStars": 67,
-      "ceilingStep": 6,
-      "par": 35
+      "ceilingStep": 8,
+      "par": 65
     },
     {
       "file": "Coronet.json",

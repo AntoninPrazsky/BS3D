@@ -91,7 +91,8 @@ namespace BS3D.Tools.LevelGen
         //  (Since #1278: Cat 479 / 38 / 44, 26 %, the cat, 2026-12-01; Fish 484 / 40 / 46, 39 %, the fish, 2026-12-02;
         //  Umbrella 424 / 33 / 54, 11 %, the handle, 40 glass, 2026-12-02; Bell 442 / 39 / 54, 31 %, lip, ribs and
         //  panes, 2026-12-02; Teapot 496 / 25 / 40, 7 %, a cake, 48 glass, 2026-12-02; Key 399 / 29 / 40, 27 %, the
-        //  black bow, 16 glass, 2026-12-03. The totals under this table are the ten of 10-12.)
+        //  black bow, 16 glass, 2026-12-03; Rocket 376 / 22 / 40, 19 %, the hull, 31 glass, 2026-12-05. The totals under
+        //  this table are the ten of 10-12.)
         //  Teapot    344 / 17 / 40    9 %                          Key       223 / 13 / 32   48 %, the black bow
         //  Rocket    242 / 12 / 28   29 %, 11 glass                Coronet   367 / 21 / 42   24 %, the cap; 19 glass
         //  Guitar    269 / 16 / 34   37 %, 28 glass                Anchor    252 / 14 / 28   13 %
@@ -1177,10 +1178,17 @@ namespace BS3D.Tools.LevelGen
         /// cross (down, towards the gun and away from it; the glass takes the fourth), an orange flame streaming behind,
         /// and two glass portholes in the side facing the gun with the magenta core sealed behind them on its own cord (a
         /// reveal), hung in the cabin's far half so that no pane touches it. Seen nose-on from the walk, the fins make
-        /// the cross.
+        /// the cross. Round it hang five balances (<see cref="BalancePart"/>).
+        /// <para>
+        /// 40 shots and the glass every 8 since #1278 (28 and 6 before it, when it was the rocket alone): the play probe
+        /// clears it in 21 shots (16 to 24 over eight deals) where the rocket alone took 11 (7 to 20), and it hung 0
+        /// times in 5 with the line never nearer than 4.0 and eighteen shots to spare in the dearest deal.
+        /// </para>
         /// </summary>
-        private static Design Rocket() => SilhouetteSolid("Rocket", ROCKET_DEPTH, shots: 28, ceilingStep: 6,
-            (x, z, i) => RocketPart(x, z, i), RocketColour, RocketKind, payoff: (x, z, i) => RocketPart(x, z, i) == 6);
+        private static Design Rocket() => SilhouetteSolid("Rocket", ROCKET_DEPTH, shots: 40, ceilingStep: 8,
+            BalancePart, BalanceColour,
+            (x, z, i) => BalancePart(x, z, i) is 5 or 9 ? BallKind.Transparent : BallKind.Normal,
+            payoff: (x, z, i) => RocketPart(x, z, i) == 6);
 
         /// <summary>0 air, 1 the hull, 2 the nose, 3 a fin, 4 the flame, 5 a porthole, 6 the core and its cord.</summary>
         private static int RocketPart(int x, int z, int i)
@@ -1257,9 +1265,10 @@ namespace BS3D.Tools.LevelGen
         private static BallKind RocketKind(int x, int z, int i) =>
             RocketPart(x, z, i) == 5 ? BallKind.Transparent : BallKind.Normal;
 
-        //THE ROCKET OVER ITS BALANCES (#1278), A PROTOTYPE IN NO SET: the seventh level drawn to the length target, by
-        //the template of the six before it: the figure stays cell for cell and what the level gains hangs ROUND it, a
-        //kind of piece of its own.
+        //THE ROCKET OVER ITS BALANCES (#1278): the seventh level drawn to the length target, by the template of the six
+        //before it: the figure stays cell for cell and what the level gains hangs ROUND it, a kind of piece of its own.
+        //⚠ The owner played it, found it fun and did not know it for a rocket, from the stand or from the walk, and
+        //ruled on it (2026-12-05): a level is a form, not a likeness. Nothing here may rest on the figure being read.
         //
         //Here it is a BALANCE, a picture one ball thick (PuppetCell) along the rocket: a beam hung by its middle, a
         //weight under each end, one of them glass. Take a weight and the beam tips towards the other and swings: the
@@ -1356,17 +1365,6 @@ namespace BS3D.Tools.LevelGen
             new(1, 15, 14, true, true), new(9, 15, 14, true, false),
             new(1, 1, 2, false, true), new(9, 1, 2, false, false), new(5, 3, 4, true, true),
         };
-
-        /// <summary>
-        /// The rocket over its balances. 40 shots and the glass every 8, which is Key's budget, the set entry it is
-        /// played under until it takes Rocket's place (<c>level=Key levelfile=</c>): the play probe clears it in 22
-        /// shots (17 to 27 over eight deals) where the rocket alone takes 11 (7 to 20), and at this budget it hung 0
-        /// times in 5 with the line never nearer than 4.0 and fourteen shots to spare in the dearest deal.
-        /// </summary>
-        private static Design RocketOverBalances() => SilhouetteSolid("RocketScales", ROCKET_DEPTH, shots: 40, ceilingStep: 8,
-            BalancePart, BalanceColour,
-            (x, z, i) => BalancePart(x, z, i) is 5 or 9 ? BallKind.Transparent : BallKind.Normal,
-            payoff: (x, z, i) => RocketPart(x, z, i) == 6);
 
         /// <summary><see cref="RocketPart"/>'s 0 to 6, and round it 7 a balance's hanger and beam, 8 its weight and 9 its
         /// weight of glass.</summary>

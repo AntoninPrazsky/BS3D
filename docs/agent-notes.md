@@ -20,6 +20,15 @@ Pravidla:
 
 ---
 
+## 2026-12-05 — #1278 Rocket je na svém místě; level je tvar, ne podoba — desktop RDT-PC, Claude Code
+
+Hotovo: majitel si prototyp zahrál („ano, level je zábavný“; 24, 21 a 20 střel ze 40) a `RocketScales` nahradil Rocket (level 47): 40 střel, sklo po 8 (dřív 28/6). Sonda 21 střel (16–24), zavěšení 0 z 5. Sedm z deseti levelů Aurory je překresleno.
+
+Rozhodnutí majitele (pravidlo pro všechny další levely): raketu v levelu nepoznal a nevadí to. Level nikdy nemusí vypadat jako věc z reálného světa; má být co nejabstraktnější, nejumělečtější a nejpříjemnější na pohled, něco neviděného („co to je? vypadá to hezky!“), a posuzuje se ze všech stran, protože hra je 3D. Zapsáno v `CLAUDE.md` a `docs/game-session/levels-and-campaign.md`.
+
+Poučení: moje zavěšené kusy jsou ploché obrázky čelem ke stanovišti; z boku jsou to sloupce. Další se kreslí prostorově.
+
+Otevřené: prototyp Coronet podle nového pravidla. Launcher `C:\Users\panrd\AI\output\level-length\rocket.cmd`.
 ## 2026-12-05 — #1304 #1305 #1306 #1307 #1308 #1309 #1310 obrazovka výsledků: poznámky majitele — desktop RDT-PC, Claude Code
 
 - #1289 uzavřený: majitel nové skladby Aurory slyšel ve hře a schválil je („zní to dobře“).
