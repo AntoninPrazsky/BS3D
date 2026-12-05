@@ -20,6 +20,16 @@ Pravidla:
 
 ---
 
+## 2026-12-05 — #1289 nová hudba Aurory: pět výběrů místo pěti nahrávek — desktop RDT-PC, Claude Code
+
+- Majitel ze stránky vybral pět z deseti kandidátů pro Guitar. Rozhodl, že Guitar vybere agent a zbylé čtyři nahradí nejslabší nahrávky rodiny summit. Seznam schválil slovy „OK, nahraď je“.
+- Hotovo:
+  - Guitar (49): `postrock-c3` jako `summit-postrock`.
+  - `nightdrive` nahradil hlavní `summit`, `guitarhouse` `glacier`, `liquid` `idm` a `dubtechno` `marimba`.
+  - `MusicOrder.STATED["summit"]` drží každému levelu jeho místo. Dub techno má trim −2 dB, ostatní žádný.
+- ⚠ Čistý master dub techna po zakódování do Ogg cvakal na švu, protože šev ležel v tichu (Ogg 8,0×, povoleno 5×). Pomohlo otočit smyčku o 16 taktů (`music-bake.md`).
+- Měření a slova majitele k nahrazeným nahrávkám jsou na #1289. Mastery a `apply_picks.py` jsou v `masters-1289`.
+
 ## 2026-12-05 — #1303 pryč s vrstvou bicích: hudba hraje vždy celá — desktop RDT-PC, Claude Code
 
 - Majitel (5. 12.) u stránky #1289 zjistil, co znamená přepínač „V klidu / U čáry“: „To naprosto vysvětluje, proč mi tolik skladeb přišlo ‚low-res‘ a ‚bez basů‘. Jednoznačně toto chci odstranit, vždycky má hrát ‚u čáry‘.“
