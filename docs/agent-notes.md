@@ -25,7 +25,7 @@ Pravidla:
 - Hotovo, sloučeno. Majitel: „Odlesky vypadajá dobře! Teď vyrenderuj 4K 60FPS verzi, která se bude hodit pro trailer.“
 - `--fps 60`: časová osa zůstává ve snímcích po 1/30 s, obrazy mezi nimi se renderují mezi klíči. Celý snímek při 60 je snímek při 30 (rozdíl nejvýš 1 z 255), mezisnímek leží v půli cesty. 388 obrazů 3840×2160 trvalo 6,1 h.
 - ⚠ Film, který stříhá Blender 4.2, má matici BT.601 a žádné značky; přehrávač ho čte jako BT.709 a barvy posune (zelená písmena G 204 → 185, zeď 4 → 12). Takové byly všechny dosavadní náhledy mp4; PNG jsou správně. Film k uchování stříhá `Tools/web-capture-encode.py --pattern "logo-*.png" --master`.
-- Zbývá: zapojit animované logo do `trailer-cut.py`, až o to majitel řekne.
+- Majitel (5. 12.): master „vypadá dobře“, „to mi zatím stačí“, trailer se bude řešit, až bude vycházet verze 1.0. #1293 zavřeno; co pro trailer existuje a co by střih potřeboval, je na #1271.
 
 ## 2026-12-03 — #1278 Rocket nad vahami, prototyp — desktop RDT-PC, Claude Code
 
