@@ -64,33 +64,20 @@ namespace BS3D.Effects
         public const int TIERS = 4;
 
         //WHERE IT SITS IN THE FRAME, in normalised device coordinates: -1 is the left edge and the bottom, +1
-        //the right and the top. Left of centre, because the heading, the stars, the breakdown panel and the
-        //three buttons are all centred, and since #226 the cup is TALL ENOUGH TO REACH INTO THEM — a reward
-        //does not apologise for its size, and the one that runs right up to the page it sits on reads as
-        //handed over rather than exhibited in a case beside it.
+        //the right and the top. This is the cup's CENTRE (the world matrix below pre-translates by half its own
+        //height so it turns on the spot), so 0 is "vertically centred in the frame".
         //
-        //RAISED IN #233, and that reverses #226's own deliberate move: it went -0.22 to -0.30 there, low on
-        //purpose. The owner played it and asked for it higher and centred on the left, so the ruling stands over
-        //the reasoning. Note what this anchor MEANS before changing it: the world matrix below pre-translates by
-        //half the cup's own height so it turns on the spot, so this is the cup's CENTRE, and 0 would be literally
-        //"vertically centred in the frame".
-        //
-        //IT IS NOT 0, AND THAT IS MEASURED RATHER THAN TASTE. At 0 the bowl is cut by the top edge at the
-        //dolly's NEAR end — photographed, against a dark sky so the cup could not be confused with the
-        //backdrop. The cup is simply too tall to be centred at that end: SIZE 2.0 against the frame's half
-        //height at DISTANCE - DOLLY_DEPTH leaves nothing over, and the LEAN_ANGLE swings the rim higher still.
-        //So the old -0.30 was not arbitrary, it was protecting the bowl by cutting the PLINTH instead — and a
-        //cut bowl is worse, the bowl being what makes a cup a cup.
-        //
-        //-0.15 is the highest that survives the whole dolly period: verified over six captures across its
-        //7.85 s, in space (a dark sky) so a clipped rim could not hide in a bright one. Half the way to true
-        //centre, and as centred as the cup's own size allows without shrinking it or shortening the dolly —
-        //which are the two things full centring would cost, and the owner's to spend, not mine.
+        //CENTRED IN THE ROOM LEFT OF THE SCORE CARD (#1309). The owner's note of 2026-12-05: the cup was very large and
+        //leaned hard, and the left side should balance the centre card. It had been tall enough to reach into the page
+        //(#226) and raised as high as that size allowed (#233, -0.15: at 0 the bowl was cut at the dolly's near end). At
+        //SIZE 1.35 the whole dolly fits with the cup about level with the card's middle, and -0.64 stands it in the middle
+        //of the room between the frame's left edge and the card at 16:9, clear of the card's edge at the near end.
+        //Measured over a whole dolly period in space (a dark sky, so a cut rim could not hide) at 1920x1080 and at
+        //1440x1080 with a block's milestone.
         //
         //Vertically this is aspect-independent by construction: the anchor is scaled by the frame's half
-        //HEIGHT, so an ultrawide adds width and cannot re-open the question above. The bowl running off the
-        //LEFT edge at the near end is #226's own choice and predates this.
-        private const float NDC_X = -0.60f, NDC_Y = -0.15f;
+        //HEIGHT, so an ultrawide adds width and cannot re-open the question above.
+        private const float NDC_X = -0.64f, NDC_Y = -0.04f;
 
         //How far in front of the lens the dolly is CENTRED. The old clearance reason (the gun still in frame
         //on the first seconds) died with #225's own layer: the cup is composited over everything, so there
@@ -107,10 +94,11 @@ namespace BS3D.Effects
         //doing two things rather than a camera shake.
         private const float DOLLY_RATE = 0.8f, DOLLY_DEPTH = 0.75f;
 
-        //World height of the cup at rest. Read against DISTANCE and the NDC placement rather than on its own:
-        //at the result page's released field of view this stands about half the frame's height at the
-        //dolly's centre, and the dolly carries it from nearly half to three quarters and back.
-        private const float SIZE = 2.0f;
+        //World height of the cup at rest. Read against DISTANCE and the NDC placement rather than on its own: at the
+        //result page's released field of view this stands about a third of the frame's height at the dolly's centre,
+        //and the dolly carries it from about a quarter to a half and back. It was 2.0 (#226, "much taller, into the
+        //UI"), about 60 % of the frame; the owner's later note asked for it smaller (#1309).
+        private const float SIZE = 1.35f;
 
         //The reveal. Shorter than the camera's release (ORBIT_EASE_SECONDS, 2.5) so the cup has arrived by the
         //time the lens stops moving, and far shorter than the defocus delay, so it is fully formed and holding
@@ -121,12 +109,12 @@ namespace BS3D.Effects
         //a lean that PRECESSES rather than swinging in one plane — the lean is applied about the cup's own Z and
         //the turn about its Y afterwards, so the tilt travels around the axis instead of rocking like a
         //metronome. A cup that merely spins reads as a menu prop; the wobble is what makes it look held up.
-        //#226 turned all of it up: this is a game's reward moment, not a catalogue, and the lean that was
-        //5 degrees is 17, the turn is half again as fast, and the dolly above is the fourth motion. Extreme
-        //is the brief.
+        //#226 turned all of it up: the lean that was 5 degrees went to 17, the turn half again as fast, and the
+        //dolly above is the fourth motion. The owner's later note calmed the lean to 7 degrees (#1309): at 17 the
+        //cup read as tipping over, and a smaller cup leaning that far looked unsteady rather than held up.
         private const float SPIN_RATE = 1.3f;          //radians a second
         private const float BOB_RATE = 1.7f, BOB_DEPTH = 0.11f;
-        private const float LEAN_RATE = 0.9f, LEAN_ANGLE = 0.30f;
+        private const float LEAN_RATE = 0.9f, LEAN_ANGLE = 0.12f;
 
         //How hard the cup lands. The scale overshoots and settles rather than easing flatly to one: an object
         //presented to a player is thrown up rather than faded in, and over a third extra is the difference
