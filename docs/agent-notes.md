@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-06 — #1278 Anchor mezi obručemi, prototyp — desktop RDT-PC, Claude Code
+
+Hotovo: prototyp `AnchorHoops` (`Levels/Prototypes`, v žádné sadě), poslední level kapitoly. Kotva je kříž u skla s dříkem a čtyřmi závěsy (úvaz tlustý dvě kuličky, červený hrot), všechno jen visí. V úhlopříčkách čtyři obruče na jediném spoji, které se po zásahu otáčejí; dole sklo. Sonda 29 střel (24–47), dohráno 8 z 8, k čáře nejblíž 5,4; zavěšení 0 z 5.
+
+Poučení: původní kotva prohrává na čáře sama (2 z 8). Konzola (rameno nesoucí hrot) v mřížce neudrží, každá druhá nosná cesta po přeseknutí nechá těžký kus houpat pod čáru. V tahu je všechno pevné. Obrázek pro `PuppetCell` začíná na lichých sloupcích, jinak se nevykreslí nic a žádná brána to neřekne.
+
+Otevřené: majitel si prototyp zahraje (`C:\Users\panrd\AI\output\level-length\anchor.cmd`, pod záznamem Fish).
+
 ## 2026-12-06 — #1278 Guitar je na svém místě — desktop RDT-PC, Claude Code
 
 Hotovo: majitel si prototyp zahrál dvakrát („level mě bavil“; jednou pomalu, jednou na čas; 18 a 21 střel) a `GuitarCradles` nahradil Guitar (level 49): 40 střel, sklo po 8 (dřív 34/7, kde jeden průchod celou sadou nechal nejdražšímu rozdání nula střel navíc). Sonda 25 střel (21–28), zavěšení 0 z 5. Devět z deseti levelů Aurory je překresleno.
