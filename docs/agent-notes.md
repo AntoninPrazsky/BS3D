@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-06 — #1321 #1261 erupce necuká, verdikty z 2. 12. — desktop RDT-PC, Claude Code (bs3d-cf)
+
+Hotovo: majitel schválil celou stránku z 2.–3. 12. kromě klipu sopky (14 issues zavřeno, #1292 i s pohledem do hlavně). Trhání erupce byla skutečná chyba hry z #1260: vzorky erupce se posouvaly s časem, takže kapce v letu se každou čtvrtsekundu měnila rychlost. Teď stojí na pevných okamžicích s předstihem `EruptionPastLead` a krok se odvozuje z nejdelšího letu (merge 557566f9). Klip v článku je natočený znovu. #1261 má novou stránku 7Dj19rJiht4UuwLCyuFf5Q, mlčení platí od 13. 12.
+
+Poučení ⚠: periodické cuknutí v klipu ukáže pohyb mezi snímky (block matching) složený podle fáze. Měření přes celý obraz ho utopí, horní část fontány ho ukázala.
+
+Otevřené: verdikt #1261; #1304 zatím na žádné stránce není.
+
 ## 2026-12-06 — #1301 náraz se předává dál — desktop RDT-PC, Claude Code
 
 Hotovo: rozhodnutí majitele (2026-12-06, doporučení A + B). Hybnost, kterou strop rychlosti (`MAX_KICK`) dřív zahodil, jde dál: po spojích od místa, kde sestřelená skupina visela, a co zbude, přes sklo do všeho, co visí do 6 polí od zásahu (0,8 na pole). Každá kulička nejvýš strop krát svou váhu; celkem nejvýš 30 kuliček na stropu.
