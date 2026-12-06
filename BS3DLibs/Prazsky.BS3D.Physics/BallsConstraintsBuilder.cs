@@ -11,7 +11,7 @@ using System.Runtime.CompilerServices;
 
 namespace Prazsky.BS3D.Physics
 {
-    public static class BallsConstraintsBuilder
+    public static partial class BallsConstraintsBuilder
     {
         public static readonly float BALL_RADIUS = Constants.HALF;
         public static readonly float BALL_MASS = Constants.ONE;
