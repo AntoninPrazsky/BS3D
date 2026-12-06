@@ -57,9 +57,14 @@ namespace Prazsky.Core.Render
         //the turn), and where it blends in full: nothing below about 11 degrees, everything above about 46.
         private const float BLEND_FROM = 0.02f, BLEND_AT = 0.30f;
 
-        //Points along an arc for the grid's extent, and Newton's steps from the seed to an arc's nearest point (Segment.Nearest)
+        //Points along an arc, for the grid's extent and for the start Segment.Nearest falls back on, and Newton's steps at
+        //most from a start to an arc's nearest point (most points arrive in two or three)
         private const int ARC_SAMPLES = 32;
-        private const int ARC_NEWTON_STEPS = 4;
+        private const int ARC_NEWTON_STEPS = 6;
+
+        //A Newton step on an arc's parameter shorter than this has arrived: 1e-4 radian moves a point of the widest bowl
+        //(the D's, its radius half a cap height) by 0.00005, a five-hundredth of the finest cell the logo is built at
+        private const float ARC_SETTLED = 1e-4f;
 
         //The step of the finite differences the gradient is taken with, as a share of a cell
         private const float GRADIENT_STEP = 0.1f;
@@ -91,6 +96,7 @@ namespace Prazsky.Core.Render
         /// <summary>
         /// Builds one letter's skin.
         /// </summary>
+        /// <param name="character">The letter, either case; one <see cref="LetterShapes"/> has strokes for.</param>
         /// <param name="radius">The tube's radius: half the stroke weight for the letter, more for a rim round it.</param>
         /// <param name="flatness">The tube's depth over its width: 1 is round, less is squashed towards the letter's plane.</param>
         /// <param name="cell">The grid's spacing in cap heights. The facets' size; the shading follows the gradient whatever it is.</param>
@@ -427,11 +433,12 @@ namespace Prazsky.Core.Render
         }
 
         /// <summary>One stroke, ready for nearest-point queries: a segment's two ends, or an arc's ellipse, its parameter range and samples.</summary>
-        private readonly struct Segment
+        internal readonly struct Segment
         {
             private readonly bool _arc, _full;
             private readonly Vector2 _a, _b;          //a segment's ends; an arc's centre and radii
             private readonly float _low, _high;       //an arc's parameter range, ordered
+            private readonly float _evolute;          //an arc's |rx² - ry²|: the half-extents of its evolute times each radius
             private readonly Vector2[] _samples;            //an arc's points, for the field's extent
 
             public Segment(LetterStroke stroke)
@@ -442,6 +449,7 @@ namespace Prazsky.Core.Render
                 _low = MathF.Min(stroke.From, stroke.To);
                 _high = MathF.Max(stroke.From, stroke.To);
                 _full = _arc && _high - _low >= MathHelper.TwoPi - 1e-4f;
+                _evolute = MathF.Abs(_b.X * _b.X - _b.Y * _b.Y);
                 _samples = null;
 
                 if (!_arc) return;
@@ -483,7 +491,8 @@ namespace Prazsky.Core.Render
                 }
 
                 //The point's own angle in the ellipse's frame scaled to a circle, held inside the arc (outside it, at the
-                //nearer end round the circle), then Newton's method on the parameter: the derivative of (e(t) - p) . e'(t),
+                //nearer end, by distance: the nearer end round the circle is not the nearer one off the circle's centre, and
+                //picked the S's far end, #400), then Newton's method on the parameter: the derivative of (e(t) - p) . e'(t),
                 //whose zero is the nearest point. The seed is where a circle's nearest point is, and this alphabet's
                 //ellipses are nearly circles (their radii differ by 1.4 at most), so two or three steps land on it; it
                 //replaced a search over 33 samples, which was most of a lit letter's build.
@@ -492,11 +501,45 @@ namespace Prazsky.Core.Render
                 {
                     float into = _low + Wrap(angle - _low);
                     angle = into <= _high ? into
-                        : into - _high < _low + MathHelper.TwoPi - into ? _high : _low;
+                        : Vector2.DistanceSquared(p, At(_high)) < Vector2.DistanceSquared(p, At(_low)) ? _high : _low;
                 }
 
-                Vector2 seed = At(angle);
-                float best = Vector2.DistanceSquared(p, seed);
+                float best = Descend(p, ref angle, out bool settled);
+                Vector2 d = p - _a;
+                if (!settled || (MathF.Abs(d.X) * _b.X <= _evolute && MathF.Abs(d.Y) * _b.Y <= _evolute))
+                {
+                    //Near an ellipse's centre (inside its evolute's bounds, the one place a point has more than one
+                    //nearest-looking point on it) the projected angle can be the FARTHEST point, where the distance bends
+                    //the wrong way for Newton, a point on a stretch so flat that the steps run out before they arrive, or
+                    //the far one of two minima: a shell fatter than the bowl's half-width then had a notch inside it, the
+                    //U's mouth, the D's bowl and the O's at the contour's reach (#400, AnArcsNearestPointIsTheNearest).
+                    //There alone, start again from the nearest of the samples
+                    int closest = 0;
+                    float closestDistance = float.MaxValue;
+                    for (int n = 0; n <= ARC_SAMPLES; n++)
+                    {
+                        float distance = Vector2.DistanceSquared(p, _samples[n]);
+                        if (distance < closestDistance) { closestDistance = distance; closest = n; }
+                    }
+
+                    float again = _low + (_high - _low) * closest / ARC_SAMPLES;
+                    float second = Descend(p, ref again, out _);
+                    if (second < best) { best = second; angle = again; }
+                }
+
+                nearest = At(angle);
+                return best;
+            }
+
+            //Newton's steps from angle towards the nearest point, angle left where the distance is least of the start and
+            //the steps; settled is false unless a step came to rest (moved less than ARC_SETTLED, or pressed against an
+            //end of the arc), so a start on a maximum's side or on a stretch too flat to cross in the steps given says so
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            private float Descend(Vector2 p, ref float angle, out bool settled)
+            {
+                float start = angle;
+                float best = Vector2.DistanceSquared(p, At(angle));
+                settled = false;
                 for (int step = 0; step < ARC_NEWTON_STEPS; step++)
                 {
                     (float s, float c) = MathF.SinCos(angle);
@@ -508,15 +551,21 @@ namespace Prazsky.Core.Render
                     float slope = Vector2.Dot(tangent, tangent) - Vector2.Dot(from, offset);
                     if (slope <= 1e-6f) break;
 
-                    angle -= f / slope;
-                    if (!_full) angle = MathHelper.Clamp(angle, _low, _high);
+                    float next = angle - f / slope;
+                    if (!_full) next = MathHelper.Clamp(next, _low, _high);
+                    bool rested = MathF.Abs(next - angle) < ARC_SETTLED;
+                    angle = next;
+                    if (rested)
+                    {
+                        settled = true;
+                        break;
+                    }
                 }
 
-                nearest = At(angle);
-                float refined = Vector2.DistanceSquared(p, nearest);
+                float refined = Vector2.DistanceSquared(p, At(angle));
                 if (refined <= best) return refined;
 
-                nearest = seed;
+                angle = start;
                 return best;
             }
 

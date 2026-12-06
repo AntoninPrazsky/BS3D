@@ -154,5 +154,56 @@ namespace BS3D.Tests
 
             Assert.Equal(LetterShapes.MIN_BEND_RADIUS, tightest, 3);
         }
+
+        /// <summary>
+        /// An arc's nearest point is the nearest one, everywhere a shell reaches (#400): against a search over 4096 points
+        /// of the arc, on a grid round every arc of the alphabet out to the glow's reach. Newton's method from the
+        /// projected angle used to stop on the far side of a bowl whose centre lies inside the shell, where that angle is
+        /// the farthest point rather than the nearest (the U's mouth at the contour's reach), and the skin had a notch there.
+        /// </summary>
+        [Fact]
+        public void AnArcsNearestPointIsTheNearest()
+        {
+            const int SEARCH = 4096;
+            const float REACH = 0.45f, STEP = 0.005f, TOLERANCE = 1e-4f;
+            float worst = 0f;
+            int wrong = 0;
+            string where = null;
+
+            foreach (char c in ALPHABET)
+                foreach (LetterStroke stroke in LetterShapes.Strokes(c))
+                {
+                    if (!stroke.IsArc) continue;
+
+                    BalloonSkin.Segment segment = new(stroke);
+                    float low = MathF.Min(stroke.From, stroke.To), high = MathF.Max(stroke.From, stroke.To);
+                    Vector2 centre = stroke.First, radii = stroke.Second;
+                    Vector2[] search = new Vector2[SEARCH + 1];
+                    for (int n = 0; n <= SEARCH; n++)
+                    {
+                        float t = low + (high - low) * n / SEARCH;
+                        search[n] = centre + new Vector2(radii.X * MathF.Cos(t), radii.Y * MathF.Sin(t));
+                    }
+
+                    for (float x = centre.X - radii.X - REACH; x <= centre.X + radii.X + REACH; x += STEP)
+                        for (float y = centre.Y - radii.Y - REACH; y <= centre.Y + radii.Y + REACH; y += STEP)
+                        {
+                            Vector2 p = new(x, y);
+                            float truth = float.MaxValue;
+                            foreach (Vector2 point in search) truth = MathF.Min(truth, Vector2.DistanceSquared(p, point));
+                            truth = MathF.Sqrt(truth);
+                            if (truth > REACH) continue;
+
+                            float error = MathF.Sqrt(segment.Nearest(p, out _)) - truth;
+                            if (error <= TOLERANCE) continue;
+
+                            wrong++;
+                            if (error > worst) { worst = error; where = $"'{c}' at ({x:F3}, {y:F3}): {truth + error:F4} for {truth:F4}"; }
+                        }
+                }
+
+            _output.WriteLine($"{wrong} points farther than the nearest, the worst {where ?? "none"}");
+            Assert.True(wrong == 0, $"{wrong} points; the worst {where}");
+        }
     }
 }

@@ -1801,8 +1801,8 @@ namespace BS3D
             //declares the same names, and takes the ones it uses.
             _clouds.ApplyStaticParameters(_skyEffect);
 
-            //The game's name as 3D lettering over the front end (#248). Its twenty-two meshes are built here,
-            //once — eleven letters at the stroke weight and eleven again fatter, for the keyline behind them.
+            //The game's name as 3D lettering over the front end (#248). Its meshes are built here, once: the
+            //rainbow's tubes for a title that is not the logo, and the logo's balloon skins (TitleWordmark.BuildLogoGlyphs).
             //
             //BEFORE THE SetScene BELOW, AND THAT IS NOT TIDINESS: SetScene ends in ApplySkyLighting, which is
             //what first hands the dome's light rig to every enrolled renderer, and the wordmark's are enrolled
