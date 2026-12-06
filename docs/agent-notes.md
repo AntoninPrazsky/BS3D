@@ -20,6 +20,13 @@ Pravidla:
 
 ---
 
+## 2026-12-06 — #1278 Crown mezi rampouchy, prototyp — desktop RDT-PC, Claude Code
+
+Hotovo: prototyp `CrownIcicles` (v žádné sadě): koruna beze změny tvaru (není vysoká a je pevná), kolem ní osm rampouchů ze skla (střídavě 9 a 7 pater, bílá, azurová, bílá). Fialové špičky koruny mají barvu svého pruhu. Sonda 26 střel (24–29) proti 14, kola bez možnosti střelby 0 % proti 12 %; zavěšení 0 z 5. Pole 19.
+
+Poučení: barva, kterou dělo podá a není kam s ní, je ztracené kolo (fialové špičky u skla). Kus v barvě figury s ní ze stanoviště splyne.
+
+Otevřené: majitel si prototyp zahraje (`C:\Users\panrd\AI\output\level-length\crown.cmd`, pod vlastním záznamem Crown, hudba nebula-berlin).
 ## 2026-12-06 — #1323 logo v menu jako balónky z Blenderu — desktop RDT-PC, Claude Code
 
 Hotovo (merge 979ab9eb): písmena loga jsou jeden balónkový potah na písmeno (`BalloonSkin`: distance field, surface nets), abeceda je jeden soubor `LetterGlyphs.json`, který čte i `build_logo.py`. Povrch `Wordmark.fx` je fit na still z Blenderu (rms ~18/255), kontura kolem slov přes stencil a fialová záře. Low, Medium i Potato kreslí stejná písmena. Cena +0,00 až +0,09 ms ze 7,1 ms na Ultra, v šumu.
