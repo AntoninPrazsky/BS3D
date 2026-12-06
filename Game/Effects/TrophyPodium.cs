@@ -67,17 +67,25 @@ namespace BS3D.Effects
         //the right and the top. This is the cup's CENTRE (the world matrix below pre-translates by half its own
         //height so it turns on the spot), so 0 is "vertically centred in the frame".
         //
-        //CENTRED IN THE ROOM LEFT OF THE SCORE CARD (#1309). The owner's note of 2026-12-05: the cup was very large and
-        //leaned hard, and the left side should balance the centre card. It had been tall enough to reach into the page
-        //(#226) and raised as high as that size allowed (#233, -0.15: at 0 the bowl was cut at the dolly's near end). At
-        //SIZE 1.35 the whole dolly fits with the cup about level with the card's middle, and -0.64 stands it in the middle
-        //of the room between the frame's left edge and the card at 16:9, clear of the card's edge at the near end.
-        //Measured over a whole dolly period in space (a dark sky, so a cut rim could not hide) at 1920x1080 and at
-        //1440x1080 with a block's milestone.
+        //IN THE ROOM LEFT OF THE SCORE CARD, CROSSING ITS EDGE NOW AND THEN (#1309). The owner's note of 2026-12-05 asked
+        //for a smaller cup that balances the centre card; his verdict on that of 2026-12-06 asked for it somewhat bigger
+        //again: he liked it overlapping the page now and then as it moves, only a little, so everything stays readable,
+        //and the cups' detail deserves the size. At SIZE 1.6 and 16:9, -0.57 keeps a handle turned outward inside the
+        //frame's left edge at the dolly's near end, where the other handle crosses the card's top-left corner and stops
+        //short of its first column of labels; -0.03 keeps the bowl and the foot whole across the dolly. Measured over a
+        //whole dolly period in space (a dark sky, so a cut rim could not hide) at 1920x1080.
         //
         //Vertically this is aspect-independent by construction: the anchor is scaled by the frame's half
-        //HEIGHT, so an ultrawide adds width and cannot re-open the question above.
-        private const float NDC_X = -0.64f, NDC_Y = -0.04f;
+        //HEIGHT, so an ultrawide adds width and cannot re-open the question above. Horizontally a frame narrower
+        //than WIDE_ASPECT draws the cup smaller about the same anchor (below).
+        private const float NDC_X = -0.57f, NDC_Y = -0.03f;
+
+        //The aspect SIZE is set at. Narrower than it, the room left of the score card shrinks faster than the frame,
+        //and at 4:3 the cup at full size ran off the left edge at the dolly's near end. So below it the cup's size is
+        //scaled by the aspect's share of this one (three quarters at 4:3) and NDC_X stays: at 4:3 and at 16:10 a handle
+        //turned outward stays clear of the left edge and the other of the card's labels. Moving the anchor towards the
+        //edge with the size cut the handle again. A wider frame changes nothing; the cup keeps its size.
+        private const float WIDE_ASPECT = 16f / 9f;
 
         //How far in front of the lens the dolly is CENTRED. The old clearance reason (the gun still in frame
         //on the first seconds) died with #225's own layer: the cup is composited over everything, so there
@@ -87,18 +95,18 @@ namespace BS3D.Effects
         //THE DOLLY (#226): the cup genuinely approaches and recedes — the DISTANCE moves, the world matrix
         //is not scaled to fake it — and because the NDC anchor below is worked out from the live distance,
         //the cup holds its place in the composition while its perspective changes, which is exactly what a
-        //real dolly-in does. Three quarters of a unit either way: at the near end the cup is most of the
-        //frame's height and its handles swing wide of the score panel's edge, at the far end it is still
-        //nearly half of it, and the swing between them is the "here it is" of the presentation repeating
-        //for as long as the page is up. Slow against the dance, so the two motions read as one object
-        //doing two things rather than a camera shake.
+        //real dolly-in does. Three quarters of a unit either way: at SIZE 1.6 and 16:9 the cup stands about
+        //two thirds of the frame's height at the near end, where a handle swings over the score card's edge,
+        //and about two fifths at the far end, and the swing between them is the "here it is" of the
+        //presentation repeating for as long as the page is up. Slow against the dance, so the two motions
+        //read as one object doing two things rather than a camera shake.
         private const float DOLLY_RATE = 0.8f, DOLLY_DEPTH = 0.75f;
 
-        //World height of the cup at rest. Read against DISTANCE and the NDC placement rather than on its own: at the
-        //result page's released field of view this stands about a third of the frame's height at the dolly's centre,
-        //and the dolly carries it from about a quarter to a half and back. It was 2.0 (#226, "much taller, into the
-        //UI"), about 60 % of the frame; the owner's later note asked for it smaller (#1309).
-        private const float SIZE = 1.35f;
+        //World height of the cup at rest, at WIDE_ASPECT or wider. Read against DISTANCE and the NDC placement rather than
+        //on its own. Its history is the owner's (#1309): 2.0 from #226 ("much taller, into the UI"), 1.35 on his note of
+        //2026-12-05, which he then found too small, and 1.6 between the two: a fifth smaller than the first, a fifth
+        //bigger than the second.
+        private const float SIZE = 1.6f;
 
         //The reveal. Shorter than the camera's release (ORBIT_EASE_SECONDS, 2.5) so the cup has arrived by the
         //time the lens stops moving, and far shorter than the defocus delay, so it is fully formed and holding
@@ -668,12 +676,15 @@ namespace BS3D.Effects
 
             Matrix projection = camera.Projection;
 
+            //Narrower than WIDE_ASPECT the room left of the card narrows with the frame, and the cup with it (WIDE_ASPECT)
+            float fit = MathF.Min(1f, projection.M22 / projection.M11 / WIDE_ASPECT);
+
             //Smoothstep on the reveal, then the overshoot: the scale passes one and comes back, which is what
             //makes it land rather than arrive. Sin(pi*t) is zero at both ends, so nothing has to be clamped
-            //and the cup is exactly SIZE once the reveal is done. Computed first because the dolly below is
-            //eased in with it.
+            //and the cup is exactly SIZE (times the fit) once the reveal is done. Computed first because the
+            //dolly below is eased in with it.
             float eased = MathHelper.SmoothStep(0f, 1f, _reveal);
-            float scale = SIZE * eased * (1f + OVERSHOOT * MathF.Sin(MathF.PI * eased));
+            float scale = SIZE * fit * eased * (1f + OVERSHOOT * MathF.Sin(MathF.PI * eased));
 
             //The dolly (#226), and everything below is derived from where it has got to: a real approach
             //and recede along the lens's own forward axis, eased in with the reveal so the cup ARRIVES at
