@@ -1,7 +1,6 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Prazsky.BS3D.GameStructure;
-using Prazsky.BS3D.GameStructure.DataBags;
 using Prazsky.Core.Camera;
 using Prazsky.Core.Render;
 using Prazsky.Core.Tools;
@@ -60,6 +59,12 @@ namespace Prazsky.BS3D
     /// executable's own list with its own reasons. And <i>where in the frame</i> the balls are drawn, which is
     /// load-bearing in all three (over the opaque scene, under the trails and the glass) and is why
     /// <see cref="Draw"/> is a separate call from the collection rather than folded into it.
+    /// </para>
+    /// <para>
+    /// <b>Where the look stands (#1313).</b> This file holds the frame's machinery and the look every ball shares.
+    /// The styles' figures, with <see cref="ShadingOf"/> and the method that hands them to the shader, are in
+    /// <c>BallRenderSet.Styles.cs</c>; each special kind's figures, draw and store are in
+    /// <c>BallRenderSet.&lt;Kind&gt;.cs</c>, named as the shader's parts in <c>Shaders/InstancedModel</c> are.
     /// </para>
     /// </summary>
     public sealed partial class BallRenderSet : IDisposable
@@ -271,10 +276,6 @@ namespace Prazsky.BS3D
         /// </para>
         /// </summary>
         private const float RIPPLE_STRENGTH = 0.85f;
-
-        #endregion
-
-        #region The glass bubble (issue #258)
 
         #endregion
 

@@ -5,6 +5,9 @@ using Prazsky.Core.Render;
 
 namespace Prazsky.BS3D
 {
+    //The clear glass ball (BallKind.Transparent) in the renderer (#1313): its figures, its draw and its store. Its shader is
+    //Shaders/InstancedModel/BallHollow.fxh; its bucket region, the draw walk and the special kinds' shared draw are in
+    //BallRenderSet.cs, and its routing in BallDrawFrame.Route.
     public sealed partial class BallRenderSet
     {
         /// <summary>

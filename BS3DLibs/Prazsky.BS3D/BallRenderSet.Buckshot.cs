@@ -7,6 +7,9 @@ using System.Collections.Generic;
 
 namespace Prazsky.BS3D
 {
+    //The buckshot (a clump of pellets) in the renderer (#1313): its figures, its draw and its store. It draws with the
+    //metal style's shader (Shaders/InstancedModel/BallMetal.fxh); its bucket region, the draw walk and the special kinds'
+    //shared draw are in BallRenderSet.cs, and its routing in BallDrawFrame.Route.
     public sealed partial class BallRenderSet
     {
         /// <summary>

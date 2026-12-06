@@ -4,6 +4,9 @@ using System;
 
 namespace Prazsky.BS3D
 {
+    //The ball styles in the renderer (#1313): every style's figures, ApplyStyle, which hands them to the shader, and
+    //ShadingOf. Each style's shader is Shaders/InstancedModel/Ball<Style>.fxh; the look every ball shares is in
+    //BallRenderSet.cs.
     public sealed partial class BallRenderSet
     {
         /// <summary>

@@ -4,6 +4,9 @@ using Prazsky.Core.Tools;
 
 namespace Prazsky.BS3D
 {
+    //The heavy ball in the renderer (#1313): its figures, its draw and its store. Its shader is
+    //Shaders/InstancedModel/BallHeavy.fxh; its bucket region, the draw walk and the special kinds' shared draw are in
+    //BallRenderSet.cs, and its routing in BallDrawFrame.Route.
     public sealed partial class BallRenderSet
     {
         /// <summary>

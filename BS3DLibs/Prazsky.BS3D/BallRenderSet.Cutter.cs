@@ -6,6 +6,9 @@ using System;
 
 namespace Prazsky.BS3D
 {
+    //The Cutter (the Cut's round) in the renderer (#1313): its figures, its draw and its store. Its shader is
+    //Shaders/InstancedModel/BallCutter.fxh; its bucket region, the draw walk and the special kinds' shared draw are in
+    //BallRenderSet.cs, and its routing in BallDrawFrame.Route.
     public sealed partial class BallRenderSet
     {
         /// <summary>

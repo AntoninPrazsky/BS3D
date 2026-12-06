@@ -2,7 +2,7 @@
 
 Part of [Rendering](../rendering.md).
 
-Balls are procedural `SphereMesh`es drawn with GPU instancing. The meshes, LOD ladder, buckets and every figure of the balls' look are `Prazsky.BS3D.BallRenderSet`'s, one copy for all three executables; the walk that fills a frame is `ClusterCollector.Collect` (simulated cluster) or `BallDrawFrame.AddMap` (static map) ("The rest of the hardware, in one copy" in `docs/testbed.md`). Materials: [Ball shading styles](ball-styles.md), [Special ball kinds](ball-kinds.md); colours: [The palette](ball-palette.md).
+Balls are procedural `SphereMesh`es drawn with GPU instancing. The meshes, LOD ladder, buckets and every figure of the balls' look are `Prazsky.BS3D.BallRenderSet`'s, one copy for all three executables (a partial class: the frame's machinery in `BallRenderSet.cs`, the styles in `BallRenderSet.Styles.cs`, each special kind in `BallRenderSet.<Kind>.cs`, #1313); the walk that fills a frame is `ClusterCollector.Collect` (simulated cluster) or `BallDrawFrame.AddMap` (static map) ("The rest of the hardware, in one copy" in `docs/testbed.md`). Materials: [Ball shading styles](ball-styles.md), [Special ball kinds](ball-kinds.md); colours: [The palette](ball-palette.md).
 
 ## Buckets and per-instance data
 
