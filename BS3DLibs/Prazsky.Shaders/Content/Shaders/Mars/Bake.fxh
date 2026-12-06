@@ -1,3 +1,6 @@
+//Mars.fx's bake (#1100, #1317): the passes that work the ground out once into textures, and the ground that reads
+//them back, with their techniques. DirectX only.
+
 //=====================================================================================================
 //THE BAKE (#1100): the ground does not change, so on Medium, High and Ultra what it is at a point - its albedo, its normal, the
 //big craters' light, its masks - is worked out once into textures (MarsBakePS, MarsBackdrop.BeforeShadowMaps) and the

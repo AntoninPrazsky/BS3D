@@ -1,3 +1,6 @@
+//Mars.fx's moons (#1317): Phobos and Deimos, their bodies and craters, and the pass that draws them over the dome.
+//The MarsMoons technique stays at the end of Mars.fx.
+
 //=====================================================================================================
 //The moons: Phobos and Deimos, drawn over the dome (see the header for why this is a separate full-screen
 //pass rather than part of the terrain shader above - they stand against the SKY, which MarsTerrainPS never

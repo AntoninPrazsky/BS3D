@@ -1,3 +1,6 @@
+//Volcano.fx's rivers (#1317): the lava fronts' lobes, the rivers sampled at a point, their glow and the field's
+//cracks.
+
 //--- Rivers ------------------------------------------------------------------------------------------------
 
 //The reduced program's flow front (#540): lobes from two sines of the world position in place of the gradient noise

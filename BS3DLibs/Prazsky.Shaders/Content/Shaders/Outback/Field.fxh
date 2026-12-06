@@ -1,3 +1,6 @@
+//Outback.fx's land (#1317): which kind of formation stands where, each formation's roll, outline and shape (FormOf,
+//RockAt), the plain (PlainHeight) and OutbackHeight over both. TerrainMirror computes it again on the CPU.
+
 //--- The land ------------------------------------------------------------------------------------------
 
 //How far past its base line a formation's talus reaches, as a multiple of its own radius. It is also the figure a

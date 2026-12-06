@@ -2,7 +2,7 @@
 
 Part of [The scenes](../scenes.md).
 
-The sixteenth `SceneKind` (#277): rust-red cratered ground scattered with dark stone, under a dusty butterscotch sky with two small moons. Made of `MarsBackdrop`, `Mars.fx` and `MarsSceneConfig` (groups Terrain, Surface, Air, Moons). Launch: `scene=mars` (the front end: `scene=mars preview=One`).
+The sixteenth `SceneKind` (#277): rust-red cratered ground scattered with dark stone, under a dusty butterscotch sky with two small moons. Made of `MarsBackdrop`, `Mars.fx` and `MarsSceneConfig` (groups Terrain, Surface, Air, Moons). `Mars.fx` keeps its uniforms, its entry points and its techniques, and four parts in `Shaders/Mars/` (#1317): `Field.fxh` (the crater octaves, the rocks, the mesas, the big craters and `MarsHeight` over them), `Surface.fxh` (the ground as it is lit, `MarsGroundFields` and `MarsLight`), `Moons.fxh` (Phobos and Deimos and their pass) and `Bake.fxh` (the bake below). Launch: `scene=mars` (the front end: `scene=mars preview=One`).
 
 ## Family and reuse
 

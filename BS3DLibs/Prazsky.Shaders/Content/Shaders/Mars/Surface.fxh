@@ -1,3 +1,6 @@
+//Mars.fx's ground as it is lit (#1317): the mesas' strata, the bake's relief, the slabs and their cracks, every field
+//the ground is made of (MarsGroundFields) and the light over them (MarsLight).
+
 // * The MESAS' strata: layers of pale and dark sediment banded by height, the band wobbling a little so it does not read
 //   as ruled lines, blended in with how far up the landform a point stands - the plain at their feet stays rust, their
 //   dusty tops lighten.

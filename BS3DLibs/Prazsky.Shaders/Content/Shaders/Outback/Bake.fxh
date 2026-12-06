@@ -1,3 +1,6 @@
+//Outback.fx's bakes (#1317): the formations' shapes and slopes (#1227), and the heights and the sun (#967), each with
+//its technique.
+
 //--- The bake of the shapes (#1227) ----------------------------------------------------------------------
 //One quad a footprint into its tile of the atlas, the instance its mesh is drawn by: see RockShapes.
 struct ShapeBakeOutput

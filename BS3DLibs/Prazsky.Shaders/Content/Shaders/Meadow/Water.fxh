@@ -1,3 +1,6 @@
+//Meadow.fx's water pass (#892, #1317): the surface at the water's level in the brook's groove and the pond's crater.
+//The MeadowWater technique stays in Meadow.fx.
+
 //--- The water in the cut (#892) ---------------------------------------------------------------------------------
 //A surface of its own at the water's level, inside the groove and the crater, drawn after everything opaque that stands
 //on the ground (the reeds' feet in it) with the translucent things (Backdrop.DrawGrounded): blended over the cut's bed

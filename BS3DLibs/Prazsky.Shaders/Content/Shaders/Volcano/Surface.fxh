@@ -1,3 +1,6 @@
+//Volcano.fx's ground as it is lit (#1317): the lava's radiance and its rivulets, the field's crust, the woods and the
+//country past them, the fade to the sky, and Shaded over them.
+
 //--- Pixel -------------------------------------------------------------------------------------------------
 
 //The flow's own surface at one point, as radiance: the chilled crust rafts it carries, the open core down its

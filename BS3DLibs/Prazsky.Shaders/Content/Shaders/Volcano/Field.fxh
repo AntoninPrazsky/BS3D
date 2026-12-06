@@ -1,3 +1,6 @@
+//Volcano.fx's height field (#1317): the cone's massing, the rivers' courses, the ridges and the dormant rise, the
+//country past the field, and TerrainHeight over them. VolcanoCountry and VolcanoLava compute it again on the CPU.
+
 //--- Height field ------------------------------------------------------------------------------------------
 
 //The cone's analytic massing at a world XZ, relative to VolcanoLevelY and BEFORE the clearing ramp: the

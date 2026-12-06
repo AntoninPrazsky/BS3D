@@ -25,3 +25,8 @@ cd133c9acc10455d76089525b0239262ba0fe557
 # alone, 203 renames at 100% similarity and no content. Blame follows a rename by itself, so
 # this entry is #1311's rule for every move commit rather than a need.
 2dfe94113aeef464c2e4fec7e3d5c5ba6a1b7f78
+# Cut Mars, Meadow, Outback and Volcano into parts under Shaders/<Scene> (#1317), 2026-12-06:
+# runs of lines moved whole into new files, no content. Ignoring it gives the include lines in
+# each .fx back to the lines they replace; a part needs git blame -C, which follows a line back into the
+# effect it was cut out of (without -C every line of a part is this commit's).
+8c208a3a50d2c7b3f7a4c9458c6fd1b1367a4eaf

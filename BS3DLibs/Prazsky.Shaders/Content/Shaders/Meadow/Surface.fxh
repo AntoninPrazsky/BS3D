@@ -1,3 +1,6 @@
+//Meadow.fx's field as it is lit (#1317): the grass and the flowers, the water's surface, the lily pads, the brook's
+//pebbles and the cuts, all in MeadowField, the one body every ground program of the meadow shades with.
+
 //How far the grass is stretched ALONG the wind, and the gain that carries fBm to the amplitude the two
 //crossed sines here used to have. Its own values rather than the savanna's, though both start at the same
 //figures: this is a lush lawn where that is dry veld, and the two scenes are meant to differ. See the

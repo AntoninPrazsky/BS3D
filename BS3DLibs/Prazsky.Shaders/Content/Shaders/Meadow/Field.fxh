@@ -1,3 +1,7 @@
+//Meadow.fx's ground (#1317): the hills, the brook's and the path's courses, the brook's swale and the pond's crater
+//cut into the field, the coarse grid's height, and the mouth where the brook meets the pond. MeadowCarve, MeadowPath,
+//MeadowPatch and TerrainMirror compute it again on the CPU.
+
 float BrookLateral(float2 p)
 {
     float d = length(p);

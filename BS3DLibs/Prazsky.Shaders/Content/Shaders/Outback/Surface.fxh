@@ -1,3 +1,6 @@
+//Outback.fx's plain and formations as they are lit (#1317): the formations' baked shape read back (RockLook), the
+//beds' colour and ShadeOutback, the one body the plain's, the bank's and the formations' programs shade with.
+
 //--- The formations' shape, baked (#1227) ---------------------------------------------------------------
 //THE PIXEL NEVER EVALUATES THE LAND. A pixel of rock took three taps of the whole height field for its normal and dressed
 //itself by what the last of them knew, and with six kinds of formation that was some three thousand instructions: the
