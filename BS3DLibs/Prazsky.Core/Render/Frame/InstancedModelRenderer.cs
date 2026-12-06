@@ -12,7 +12,7 @@ namespace Prazsky.Core.Render
     /// Lighting mirrors <see cref="BasicEffect"/> with default lighting enabled and per-pixel shading,
     /// so instanced models look the same as those rendered through <see cref="ModelRenderer"/>.
     /// </summary>
-    public class InstancedModelRenderer : IDisposable
+    public partial class InstancedModelRenderer : IDisposable
     {
         private static readonly Vector3 DEFAULT_SPECULAR_COLOR = Vector3.One;
         private const float DEFAULT_SPECULAR_POWER = 16f;
