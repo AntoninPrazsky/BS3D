@@ -20,6 +20,12 @@ Pravidla:
 
 ---
 
+## 2026-12-06 — #1304 nabídka online skóre na stránce výsledku — desktop RDT-PC, Claude Code (bs3d-c2)
+
+Hotovo: deska s vypnutým online skóre má tlačítko **Online Settings** (otevře Nastavení na záložce ONLINE). Když tam hráč skóre zapne, Zpět pošle právě dohraný level dodatečně (`SubmitEndingLate`, jednou za stránku, s čísly uloženými při konci). Deska s textem místo žebříčků stojí vedle skóre ve stejné výšce (`SeatPlate`). Pohár se nekreslí přes stránku otevřenou nad výsledkem (`TrophyShown`) a rozostření pozadí drží. Nové testovací páky `actions=`: `onlinesettings` a `row:<řádek>`. Celý tok ověřen na skutečném dohraném levelu s `localhost:5000`; kurzor ovladače zůstává na prvním tlačítku.
+⚠ Myra počítá `MinHeight` včetně okraje (`Measure`): deska umístěná horním okrajem potřebuje `MinHeight` = okraj + výška (`docs/game-session/online-boards-ui.md`).
+Otevřené: verdikt oka (umístění desky).
+
 ## 2026-12-06 — #1278 Guitar mezi kolébkami, prototyp — desktop RDT-PC, Claude Code
 
 Hotovo: prototyp `GuitarCradles` (`Levels/Prototypes`, v žádné sadě): kytara se stěnou beze změny (je zdravá: sonda 15 střel, k čáře se neblíží), kolem ní čtyři „kolébky“, skleněný osmistěn na čtyřech řetízcích ve tvaru obrácené pyramidy. Řetízky jsou dvě dvojice; po sestřelení jedné se kapka přehoupne pod druhou. Barvy jsou kytary (hnědá krku, oranžová hlavy). Sonda 25 střel (20–30) proti 15; zavěšení 0 z 5.

@@ -417,12 +417,18 @@ namespace BS3D.Screens
         /// 1 so that opening a panel <i>during</i> that third of a second does not skip it.
         /// </para>
         /// <para>
+        /// <b>And the result page's, if one is underneath</b> (#1304): its offer to turn online scores on opens Settings over it,
+        /// and the arena it had let go soft came back sharp behind the panel. Its ramp is frozen while covered, since a page over
+        /// a session stops the page updating, so it holds where the page left it.
+        /// </para>
+        /// <para>
         /// Asked of the <b>active</b> screen only, at resolve time. That is why the two ramps that exist are
         /// clocked the way they are: the result screen is the only screen still updating while it is up, and
         /// the pause is stamped against the wall clock precisely because a panel over it stops it updating.
         /// </para>
         /// </summary>
-        internal virtual float FrameBlur => Manager?.Find<PausePage>()?.FrameBlur ?? 0f;
+        internal virtual float FrameBlur =>
+            Manager?.Find<PausePage>()?.FrameBlur ?? Manager?.Find<ResultPage>()?.FrameBlur ?? 0f;
 
         //The IFrameBlurSource surface: a page's blur is the virtual above, and a page always blurs the
         //whole frame alike — the periphery-only shape is the session's (see GameplayScreen's own answer)

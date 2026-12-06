@@ -295,7 +295,7 @@ namespace BS3D
             }
 
             //- or a page's own foreground (#856), which the desktop composites from a layer and Potato draws straight on
-            _potatoPresenting = (_trophy != null && _trophy.Active) || (_confetti != null && _confetti.Active)
+            _potatoPresenting = TrophyShown || (_confetti != null && _confetti.Active)
                 || _screens.Active is Screens.MenuPage { PresentsForeground: true };
         }
 
@@ -384,7 +384,7 @@ namespace BS3D
             GraphicsDevice.Clear(ClearOptions.DepthBuffer, Vector4.Zero, 1f, 0);
 
             if (_confetti != null && _confetti.Active) _confetti.Draw(_camera);
-            if (_trophy != null && _trophy.Active) _trophy.Draw(_camera);
+            if (TrophyShown) _trophy.Draw(_camera);
 
             if (_screens.Active is Screens.MenuPage { PresentsForeground: true } page)
             {

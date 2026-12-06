@@ -277,6 +277,14 @@ namespace BS3D
         internal TrophyPodium Trophy => _trophy;
 
         /// <summary>
+        /// Whether the cup is drawn this frame: presented, and its result page the page on top, or a note being written about
+        /// what it shows. It is a layer composited over the desktop, so a page opened over the result page (its Online Settings,
+        /// #1304) had the cup standing in front of its own rows. Held, not taken away: it is where it was when the page comes back.
+        /// </summary>
+        private bool TrophyShown => _trophy != null && _trophy.Active
+            && _screens.Active is not Screens.MenuPage or Screens.ResultPage or Screens.NotePage;
+
+        /// <summary>
         /// The Top Players page's winners' podium (#827): the stepped podium with the result screen's gold, silver and bronze
         /// cups on it, drawn into the sharp foreground layer by the page. On the host for the cup's reasons: built with the
         /// scene's effect and lit by the rig (<c>ApplySkyLighting</c>).

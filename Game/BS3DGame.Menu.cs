@@ -1600,7 +1600,9 @@ namespace BS3D
         /// pause), <c>skip</c>, <c>next</c>, <c>menu</c> (the result page's with one up, else the pause page's, which keeps the
         /// session) and <c>level&lt;n&gt;</c> (the picker's tile); and the pause itself (#1281): <c>pause</c> (Escape in play),
         /// <c>settings</c> (the pause page's), <c>tab:&lt;name&gt;</c> (a tab of the settings page) and <c>back</c> (Escape on a
-        /// page, which over the pause resumes). A verb whose button is not up does nothing and says so. Testing only.
+        /// page, which over the pause resumes); and the result page's offer (#1304): <c>onlinesettings</c> (its Online Settings)
+        /// and <c>row:&lt;row&gt;</c> (a settings row, as <c>settings=</c> names it: <c>row:online</c>, <c>row:type:&lt;name&gt;</c>,
+        /// <c>row:enter</c>). A verb whose button is not up does nothing and says so. Testing only.
         /// </summary>
         internal void ActForTesting(string verb)
         {
@@ -1628,6 +1630,16 @@ namespace BS3D
 
                 case var tab when tab.StartsWith("tab:", StringComparison.Ordinal) && IsSettingsPageReady:
                     ActivateSettingsRowsForTesting(tab);
+                    break;
+
+                //A row of the settings page, as settings= presses it (#1304): row:online, row:type:<name>, row:enter
+                case var row when row.StartsWith("row:", StringComparison.Ordinal) && IsSettingsPageReady:
+                    ActivateSettingsRowsForTesting(row[4..]);
+                    break;
+
+                //The result page's way to the switch when online scores are off (#1304)
+                case "onlinesettings" when _screens.Active is ResultPage { OffersOnline: true }:
+                    OpenSettings();
                     break;
 
                 case "back" when _screens.Active is MenuPage { CanGoBack: true }:
@@ -1896,6 +1908,12 @@ namespace BS3D
             _gameplayScreen.TearDown();
             ReturnToMainMenu();
         }
+
+        /// <summary>
+        /// The result page's clear, sent once the player has turned online scores on from it (#1304,
+        /// <see cref="GameplayScreen.SubmitEndingLate"/>). False with no session under the page: the staged <c>result</c> page.
+        /// </summary>
+        internal bool SubmitEndingLate() => HasSession && _gameplayScreen.SubmitEndingLate();
 
         /// <summary>
         /// Puts a page's tree into the shared Myra desktop and brings it up to date. Called by the page itself

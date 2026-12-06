@@ -150,6 +150,11 @@ namespace BS3D.Screens
         {
             _result = result;
 
+            //Whether this ending is with the boards: the result's word, until the player turns online scores on from this page (#1304)
+            _submitted = result.Submitted;
+            _lateAsked = false;
+            _offerOnlineHint = false;
+
             CacheBreakdownText();
 
             Refresh();
@@ -343,6 +348,15 @@ namespace BS3D.Screens
                 _signal.Advance(elapsed);
             }
             ApplyBoards();
+
+            //The offer's button stands only once the reveal has settled, long after the page was put up and its entries read, so
+            //the pad and the arrow keys are told when it comes and goes (#1304), the cursor kept where it stood
+            bool turnOnUp = _boardsPlate != null && _boardsPlate.Visible && _turnOnButton.Visible;
+            if (turnOnUp != _turnOnUp)
+            {
+                _turnOnUp = turnOnUp;
+                if (IsActive) Game.RefreshNavEntries(_focused);
+            }
 
             //The wide turn only (#1300): the flight's passes at the cluster and the gun are the menu's, moves on a timetable, and
             //under the blur the wandering is the whole of what the lens does
@@ -1500,6 +1514,25 @@ namespace BS3D.Screens
         private OnlineSignal _signal;
         private BoardView _month, _allTime;
         private bool _offerOnlineHint;
+
+        //The offer's way to the switch (#1304), whether it was up when the pad's entries were last read, and the entry the cursor
+        //stands on, kept across that re-read
+        private Button _turnOnButton;
+        private bool _turnOnUp;
+        private Button _focused;
+
+        //Whether this ending is with the boards (LevelResult.Submitted, and true once a late send went, #1304), and whether the
+        //late send has been asked: once a page
+        private bool _submitted;
+        private bool _lateAsked;
+
+        //The plate's place when it holds the boards, and whether it stands seated beside the score instead (#1304, SeatPlate)
+        private int _boardsMargin;
+        private VerticalAlignment _boardsAlignment;
+        private bool _seated;
+
+        //Between the offer's line and its button, in design units
+        private const int TURN_ON_GAP = 28;
         private float _boardsClock;
         private int _boardsShownGeneration = -1;
 
@@ -1574,13 +1607,78 @@ namespace BS3D.Screens
             _statusRow.Widgets.Add(_boardsStatus);
             stack.Widgets.Add(_statusRow);
 
+            //The offer's way to the switch (#1304, the owner's note: the box only told the player to go to Settings, and the level
+            //is done, so nothing is lost by going there now). Settings opens on its ONLINE tab, the pad's cursor on the Online
+            //scores row (SettingsPage.Enter), and its Back comes back here, where the clear goes to the boards if the player turned
+            //them on. A button the player may press and never the default: Next keeps the cursor, and it is no dialog (#763)
+            _turnOnButton = MenuButton("Online Settings", Game.OpenSettings);
+            _turnOnButton.Width = _boardWidth;
+            _turnOnButton.Margin = ScaledThickness(0, TURN_ON_GAP - 10, 0, 0);
+            _turnOnButton.Visible = false;
+            if (Split) PhoneTarget(_turnOnButton);
+            stack.Widgets.Add(_turnOnButton);
+            _turnOnUp = false;
+
+            //Centred in the plate, which is as tall as the score's while it holds a line instead of the boards (SeatPlate)
+            stack.VerticalAlignment = VerticalAlignment.Center;
+
             Panel plate = Plate(stack);
             plate.HorizontalAlignment = HorizontalAlignment.Right;
             plate.Padding = ScaledThickness(BOARD_PADDING, BOARD_PADDING);
             plate.Margin = new Myra.Graphics2D.Thickness(0, 0, margin, 0);
             plate.Visible = false;
+            _boardsMargin = margin;
+            _boardsAlignment = plate.VerticalAlignment;
+            _seated = false;
             return plate;
         }
+
+        /// <summary>
+        /// Stands the plate beside the score while it holds a line and not the boards (#1304, the owner's "so it does not just float
+        /// off to the side"): its top on the score plate's top and at least its height, the line and the offer's button centred in
+        /// it. With the boards in it, it is centred on the frame as it always was. Read off the score plate where the desktop last
+        /// laid it out, so a frame with the tree not yet laid leaves the plate where it stands; written only when a figure changed,
+        /// since a widget's setter invalidates the layout.
+        /// </summary>
+        private void SeatPlate(bool seat)
+        {
+            if (seat && _breakdown.Visible && _boardsPlate.Parent is Widget parent)
+            {
+                Rectangle content = _breakdown.ActualBounds;
+                if (content.Height <= 0) return;
+
+                Point corner = _breakdown.ToGlobal(new Point(content.X, content.Y));
+                Rectangle room = parent.ActualBounds;
+                Point origin = parent.ToGlobal(new Point(room.X, room.Y));
+
+                int above = _breakdown.Padding.Top + _breakdown.BorderThickness.Top;
+                int top = corner.Y - above - origin.Y;
+                int height = content.Height + above + _breakdown.Padding.Bottom + _breakdown.BorderThickness.Bottom;
+
+                if (_boardsPlate.VerticalAlignment != VerticalAlignment.Top) _boardsPlate.VerticalAlignment = VerticalAlignment.Top;
+                if (_boardsPlate.Margin.Top != top) _boardsPlate.Margin = new Myra.Graphics2D.Thickness(0, top, _boardsMargin, 0);
+                //⚠ Myra holds MinHeight against the measured size WITH the margin in (Widget.Measure adds margin, border and
+                //padding before it clamps), so a plate set down by its top margin needs that margin in its minimum too: at the
+                //score's height alone it was no taller than its line
+                if (_boardsPlate.MinHeight != top + height) _boardsPlate.MinHeight = top + height;
+                _seated = true;
+                return;
+            }
+
+            if (!seat && _seated)
+            {
+                _boardsPlate.VerticalAlignment = _boardsAlignment;
+                _boardsPlate.Margin = new Myra.Graphics2D.Thickness(0, 0, _boardsMargin, 0);
+                _boardsPlate.MinHeight = null;
+                _seated = false;
+            }
+        }
+
+        /// <summary>Whether the offer's Online Settings is up to press (#1304): the <c>onlinesettings</c> testing verb's gate.</summary>
+        internal bool OffersOnline => _turnOnUp;
+
+        /// <summary>Where the pad's cursor stands, so the offer's button coming up does not move it (#1304).</summary>
+        internal override void NavFocusChanged(Button focused) => _focused = focused;
 
         /// <summary>
         /// Writes the plate from what the game has heard (#547) — only when that changed or the plate is coming into
@@ -1596,7 +1694,15 @@ namespace BS3D.Screens
             //answer to an EARLIER ending, which is how a loss came to stand under the last clear's "Sending your
             //score...". And written against the widget's own Visible, every frame: a flag kept beside it could disagree
             //with it (a rebuilt tree's new plate, a page entered again), and the plate then outlived its result.
-            bool online = _result.Submitted && Game.Online.Enabled;
+            //Turned on from this page's offer (#1304): the clear goes to the boards now, once, with the figures the save kept. Here
+            //and not in Update, so the frame the page comes back from Settings already says "Sending" rather than "on" for one
+            if (!_submitted && !_lateAsked && _offerOnlineHint && Game.Online.Enabled)
+            {
+                _lateAsked = true;
+                _submitted = Game.SubmitEndingLate();
+            }
+
+            bool online = _submitted && Game.Online.Enabled;
 
             //⚠ The plate of an ending that went to the service STANDS FROM THE PAGE'S FIRST FRAME (#734). It waited for the
             //reveal to settle, so "Sending your score…" came up two to three seconds after the page - the one moment it
@@ -1604,6 +1710,9 @@ namespace BS3D.Screens
             //for the reveal is the boards' rows and the offer to opt in, which are things to read and would compete with
             //the stars for the eye; the status row is a small plate beside the column and does not
             bool wanted = online || (_revealSettled && _result.Cleared && _offerOnlineHint);
+
+            //Seated before it is shown, so it never stands a frame in the middle first
+            SeatPlate(wanted && !online);
 
             if (wanted != _boardsPlate.Visible)
             {
@@ -1634,15 +1743,22 @@ namespace BS3D.Screens
             {
                 ShowSections(false);
 
-                //The switch ON and nothing sent is a build with no score server (a local build: only a release names one,
-                //see OnlineScores.DefaultServer), which is by design and exactly what "I no longer see the plate" looks
-                //like to a player who switched from a release to one built by hand (#734). "Off" would tell them to turn
-                //on what is already on
-                SetStatus(Game.Online.IsOn
-                    ? "Online scores are on, but this build has no score server to send to."
-                    : "Online leaderboards are off. Turn on Online scores in Settings to see where your clears rank.", signal: null);
+                //Off, the offer and its way to the switch (#1304). The switch ON and nothing sent is a build with no score server
+                //(a local build: only a release names one, see OnlineScores.DefaultServer), which is by design and exactly what
+                //"I no longer see the plate" looks like to a player who switched from a release to one built by hand (#734): "Off"
+                //would tell them to turn on what is already on, and there is nothing to press. On with a server and still nothing
+                //sent is a clear the boards take nothing of (the debug row, shotsleft=, a level on no board): the next one goes
+                bool offer = !Game.Online.IsOn;
+                _turnOnButton.Visible = offer;
+                SetStatus(offer
+                    ? "Online leaderboards are off. Turn them on to see where this clear ranks."
+                    : Game.Online.Enabled
+                        ? "Online scores are on. Your next clear goes to the boards."
+                        : "Online scores are on, but this build has no score server to send to.", signal: null);
                 return;
             }
+
+            _turnOnButton.Visible = false;
 
             //What this ending is to the boards: a clear, or an unfinished attempt (#716)
             string what = _result.Cleared ? "clear" : "attempt";
