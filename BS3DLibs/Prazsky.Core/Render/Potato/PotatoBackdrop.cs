@@ -16,7 +16,7 @@ namespace Prazsky.Core.Render
     /// (#804), so a scatter is the desktop's Low tier (the detail buckets left out) and the ground a coarse grid.
     /// <see cref="For"/> says which scenes have one; the rest keep the dome's gradient.
     /// </summary>
-    public sealed class PotatoBackdrop : IDisposable
+    public sealed partial class PotatoBackdrop : IDisposable
     {
         private readonly List<InstancedModelRenderer> _renderers = new();
         //One draw: its renderer, its instances (a city's are the visible set, prepared per frame), its cull and its glow
