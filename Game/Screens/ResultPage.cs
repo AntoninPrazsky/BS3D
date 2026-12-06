@@ -76,7 +76,7 @@ namespace BS3D.Screens
 
         //One widget per slot rather than one string of glyphs: a Label's glyphs cannot be scaled, coloured or
         //timed apart from each other, and the reveal needs all three per star (#139).
-        private readonly Label[] _starSlots = new Label[StarRating.MAX];
+        private readonly StarSlot[] _starSlots = new StarSlot[StarRating.MAX];
         private HorizontalStackPanel _starRow;
         private Label _matchedDetail, _matchedValue;
         private Label _orphanedDetail, _orphanedValue;
@@ -493,10 +493,17 @@ namespace BS3D.Screens
         //it is timed from the page opening and restarts on every one. The session under it neither knows nor
         //cares that a rating is being struck over it.
 
-        //A slot holds one glyph, so the shared chars are wanted as strings here. Built once rather than per
-        //frame: ApplyStars runs every frame the page is up, and Label.Text takes a string.
-        private static readonly string HOLLOW = STAR_HOLLOW.ToString();
-        private static readonly string FILLED = STAR_FILLED.ToString();
+        /// <summary>
+        /// The stars' size, in design units of Inter (#1306): half as large again as <c>MENU_FONT_STARS</c>, which the picker's
+        /// and the boards' stars keep. Drawn in a slot of the old row's height (<see cref="StarSlot"/>), so the page is no taller.
+        /// </summary>
+        private const int RESULT_STAR_FONT = 210;
+
+        /// <summary>The gap between the stars, in design units: opened with the glyphs, as #199 found it must be.</summary>
+        private const int RESULT_STAR_SPACING = 50;
+
+        /// <summary>How much brighter than at rest a star's glow flares as it is struck, fading out with the punch (#1306).</summary>
+        private const float STAR_GLOW_FLARE = 1.2f;
 
         /// <summary>A beat before the first star, so the verdict above it is read first rather than competing.</summary>
         private const float REVEAL_DELAY_SECONDS = 0.45f;
@@ -613,20 +620,22 @@ namespace BS3D.Screens
 
             for (int i = 0; i < _starSlots.Length; i++)
             {
-                Label slot = _starSlots[i];
+                StarSlot slot = _starSlots[i];
                 bool landed = i < _result.Stars && _revealClock >= RevealTimeOf(i);
 
+                slot.Earned = landed;
                 if (!landed)
                 {
-                    slot.Text = HOLLOW;
-                    slot.TextColor = BS3DGame.STAR_EMPTY;
+                    slot.Glow = 0f;
                     slot.Scale = Vector2.One;
                     continue;
                 }
 
-                slot.Text = FILLED;
-                slot.TextColor = tier;
-                slot.Scale = new Vector2(PunchScale(MathF.Min(1f, (_revealClock - RevealTimeOf(i)) / REVEAL_PUNCH_SECONDS)));
+                //The glow flares with the strike and settles with the punch, to the soft glow the star keeps (#1306)
+                float punch = MathF.Min(1f, (_revealClock - RevealTimeOf(i)) / REVEAL_PUNCH_SECONDS);
+                slot.Tint = tier;
+                slot.Glow = 1f + STAR_GLOW_FLARE * (1f - punch) * (1f - punch);
+                slot.Scale = new Vector2(PunchScale(punch));
             }
         }
 
@@ -1062,23 +1071,18 @@ namespace BS3D.Screens
             {
                 //Opened with the glyphs (#199): at 140 px each, the same 26 of spacing read as a word again —
                 //the gaps have to grow with the type for four stars to read as a rating.
-                Spacing = Scaled(34),
+                Spacing = Scaled(RESULT_STAR_SPACING),
                 HorizontalAlignment = HorizontalAlignment.Center,
                 Margin = ScaledThickness(0, 0, 0, 12),
             };
 
+            //Half as large again (#1306), each in a slot of the row's old height, so nothing under it moves: the face's line box
+            //at MENU_FONT_STARS had held the row for a star of about half of it
+            SpriteFontBase starFace = Game.ReadingFontAt(Scaled(RESULT_STAR_FONT));
+            int starRowHeight = (int)MathF.Ceiling(FontStars.LineHeight);
             for (int i = 0; i < _starSlots.Length; i++)
             {
-                _starSlots[i] = new Label
-                {
-                    Text = HOLLOW,
-                    Font = FontStars,
-                    TextColor = BS3DGame.STAR_EMPTY,
-
-                    //About its own centre, or a star punching in from 2.4× would swing in from its top-left
-                    //corner and shoulder the row along instead of growing in place.
-                    TransformOrigin = new Vector2(0.5f, 0.5f),
-                };
+                _starSlots[i] = new StarSlot(starFace, STAR_FILLED, STAR_HOLLOW, starRowHeight);
                 _starRow.Widgets.Add(_starSlots[i]);
             }
 
