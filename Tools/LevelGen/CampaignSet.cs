@@ -170,11 +170,12 @@ namespace BS3D.Tools.LevelGen
         internal const BallStyle BALLS_GALLERY = BallStyle.Wool;
 
         /// <summary>
-        /// <b>The Coil — polished marble</b> (#305). The desert's block hangs everything on slender links, and
-        /// marble is the material that reads as <i>mass</i>: a coiled column of polished stone standing in
-        /// sand is a monument, and the weight is what makes the slenderness alarming rather than merely thin.
+        /// <b>The Coil — vinyl</b>, the owner's choice for v1.0 (#1322, 2026-12-06), made on a page that showed all ten
+        /// styles on one level of the scene from the stand (Web). Until then polished marble (#305), chosen for
+        /// <i>mass</i>: the block hangs everything on slender links, and stone made the slenderness alarming rather
+        /// than merely thin.
         /// </summary>
-        internal const BallStyle BALLS_COIL = BallStyle.Marble;
+        internal const BallStyle BALLS_COIL = BallStyle.Beach;
 
         /// <summary>
         /// <b>The Tower — frosted ice</b> (#307). Mountains, violet dusk, and a block whose layouts are deeper
@@ -185,33 +186,13 @@ namespace BS3D.Tools.LevelGen
         internal const BallStyle BALLS_TOWER = BallStyle.Ice;
 
         /// <summary>
-        /// <b>The Reveal — polished marble</b> (#419). It was the vinyl beach ball from #295 to here, and the
-        /// owner played it and reported that a beach ball and a cave do not go together. He is right, and the
-        /// two arguments that put the vinyl here are worth answering rather than deleting, because one of
-        /// them was never about the vinyl at all.
-        /// <para>
-        /// <b>"The plainest style does not compete with the payoff"</b> still holds and still points here.
-        /// The block's statement is the <i>payoff</i> — a thing hidden inside another thing — so the material
-        /// must stay quiet, which rules out the gem and the plasma. Marble is quiet: one solid colour with a
-        /// vein through it. Photographed against the vinyl on Grotto, it is the VINYL that is the busier
-        /// figure of the two, because its five white gores cut every ball into bands before the level's own
-        /// colours are read at all.
-        /// </para>
-        /// <para>
-        /// <b>"The vinyl's emissive heartbeat was designed against dark backdrops"</b> was the weaker half and
-        /// it does not survive being checked: the heartbeat is not the vinyl's. Every ball technique carries
-        /// <c>BallEmission</c> by contract — it is point 2 of the list in <c>InstancedModel.fx</c>'s own note
-        /// on what a ball technique must do — and <c>MarblePS</c> carries it like the rest. The dark chapter
-        /// keeps its breathing cluster whichever of the two it is drawn in.
-        /// </para>
-        /// <para>
-        /// What marble adds is the thing the report is actually about: <b>mass</b>. It is the heavy style, a
-        /// piece of cut stone, and this is the campaign's chapter under rock. The desert carries it too and
-        /// that is fine — ice and porcelain each already serve two chapters, and a sunlit sandstone canyon
-        /// and a dark cave light the same material into two different looks.
-        /// </para>
+        /// <b>The Reveal — cut gems</b>, the owner's choice for v1.0 (#1322, 2026-12-06), made on a page that showed
+        /// all ten styles on one level of the scene from the stand (Spring). Until then polished marble (#419), after
+        /// the owner found that a beach ball and a cave do not go together, and on the argument that the block's
+        /// statement is its payoff (a thing hidden inside another thing), so the material should stay quiet, which
+        /// ruled the gem out. Seeing the ten side by side, he chose the gem.
         /// </summary>
-        internal const BallStyle BALLS_REVEAL = BallStyle.Marble;
+        internal const BallStyle BALLS_REVEAL = BallStyle.Gem;
 
         /// <summary>
         /// <b>The Quarry — anodised metal</b> (#306). A quarry on the moon is a chapter about extracted ore,
@@ -246,13 +227,13 @@ namespace BS3D.Tools.LevelGen
         internal const BallStyle BALLS_VOLCANO = BallStyle.Lava;
 
         /// <summary>
-        /// <b>The Arcade — cut gems</b> (#308). The neon city is the one scene that carries its own point
-        /// lights, and a faceted stone is the material with most to do with them: every facet catches a
-        /// different sign, so a cluster glitters in the colours of the street rather than of the sky. An
-        /// arcade full of jewels is also the block's own register — five hollow pixel-art solids, played for
-        /// spectacle.
+        /// <b>The Arcade — anodised metal</b>, the owner's choice for v1.0 (#1322, 2026-12-06), made on a page that
+        /// showed all ten styles on one level of the scene from the stand (Cabinet). The neon city is the one scene
+        /// that carries its own point lights, which gives a mirror finish signs to reflect (the Nebula's entry says
+        /// what metal does with nothing to reflect). Until then cut gems (#308), for facets that catch the street's
+        /// colours.
         /// </summary>
-        internal const BallStyle BALLS_ARCADE = BallStyle.Gem;
+        internal const BallStyle BALLS_ARCADE = BallStyle.Metal;
 
         /// <summary>
         /// <b>The Spectrum — crackled porcelain</b> (#312). This block sweeps one hue family through a whole
@@ -298,17 +279,18 @@ namespace BS3D.Tools.LevelGen
 
         internal const BallStyle BALLS_MIRAGE = BallStyle.Porcelain;
 
-        //VINYL FOR THE BIG TOP (#690): the moulded beach ball with its gores and polar discs is the circus's own ball
-        //- the one a seal balances and a clown juggles - and under the tent's warm spots its gloss reads as a toy
-        //rather than as a gem.
-        internal const BallStyle BALLS_BIGTOP = BallStyle.Beach;
+        //WOOL FOR THE BIG TOP, the owner's choice for v1.0 (#1322, 2026-12-06), made on a page that showed all ten
+        //styles on one level of the scene from the stand (Chandelier). Until then vinyl (#690), the circus's own ball,
+        //the one a seal balances, a toy under the tent's warm spots.
+        internal const BallStyle BALLS_BIGTOP = BallStyle.Wool;
 
-        //WOOL FOR THE SILHOUETTES (#491), the Gallery's material a second time, and chosen by photograph: the
-        //Fish hung on the aurora in wool, porcelain, gem and vinyl, and only the wool made the black shape one
-        //solid silhouette - the glazed, faceted and gored styles each put a highlight on every black ball, so the
-        //cut-out read as a heap of shiny balls. The figures became solids in #736 and kept it: black wool is still
-        //the one finish that reads as a cut-out rather than as a heap, and the Gallery's argument (BALLS_GALLERY) holds.
-        internal const BallStyle BALLS_SILHOUETTES = BallStyle.Wool;
+        //MARBLE FOR THE SILHOUETTES, the owner's choice for v1.0 (#1322, 2026-12-06), made on a page that showed all
+        //ten styles on one level of the scene from the stand (Key). Until then wool (#491), chosen by photograph when
+        //the levels were black figures to be read as cut-outs: on the Fish, wool alone made the black shape one
+        //silhouette, where the glazed, faceted and gored styles put a highlight on every black ball. The chapter's
+        //levels are forms now, not likenesses (the owner's rule of 2026-12-05), and he chose the marble seeing the ten
+        //side by side.
+        internal const BallStyle BALLS_SILHOUETTES = BallStyle.Marble;
 
         /// <summary>
         /// Rewrites the set that orders the levels — since #194 as the <b>blocks of the <see cref="BLOCKS"/>
