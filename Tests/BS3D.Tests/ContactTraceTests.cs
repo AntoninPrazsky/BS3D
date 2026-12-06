@@ -34,7 +34,9 @@ namespace BS3D.Tests
     /// the kinds a landing arms (rock, glass, bomb, zap, buckshot) and one with acid and ice laid into it, since no
     /// shipped level carries those. The rounds are ordinary balls, wildcards and cutters, fired as the Game fires them
     /// (the ghost's promise stamped on the shot, the lead on a moving cluster); every third is aimed at a special
-    /// ball, and every seventh at the ceiling's glass with no ghost at all.
+    /// ball, and every seventh at the ceiling's glass with no ghost at all. Last, a small field filled to its walls,
+    /// where every ring is full and each shot is refused (the handler's <c>Refuse</c>: the line, the push it still
+    /// gives, and the bounce).
     /// </para>
     /// <para>
     /// The handler prints through <see cref="Console"/>, so the class runs alone (<see cref="ContactTraceCollection"/>)
@@ -74,6 +76,10 @@ namespace BS3D.Tests
         //Every odd site fires a colour no level uses, so the glass it colours completes nothing and is left for the blast
         private const string ARRANGED_LEVEL = "Amphora.json";
         private const int ARRANGED_SITES = 8;
+        //The refusals: a FULL_SIDE-cube field filled to its walls, and REFUSED_SHOTS fired at it with no ghost to promise
+        private const int FULL_SIDE = 4;
+        private const int REFUSED_SHOTS = 4;
+
         private static readonly BallKind[] ARRANGED_KINDS = { BallKind.Bomb, BallKind.Transparent, BallKind.Zap, BallKind.Acid, BallKind.Frozen };
 
         /// <summary>The instrument's premise: one scenario played twice, in two worlds, traces the same.</summary>
@@ -102,9 +108,10 @@ namespace BS3D.Tests
             foreach (var scenario in SCENARIOS)
                 trace.Append(Trace(scenario, SHOTS));
             trace.Append(TraceArranged(ARRANGED_LEVEL, ARRANGED_SITES));
+            trace.Append(TraceRefused(REFUSED_SHOTS));
 
             File.WriteAllText(path, trace.ToString().Replace("\r\n", "\n"));
-            output.WriteLine($"{SCENARIOS.Length} scenarios of {SHOTS} shots and {ARRANGED_SITES} arranged landings, written to {path}");
+            output.WriteLine($"{SCENARIOS.Length} scenarios of {SHOTS} shots, {ARRANGED_SITES} arranged landings and {REFUSED_SHOTS} refusals, written to {path}");
         }
 
         private static string Trace((string Level, string Kinds) scenario, int shots) => WithConsole(printed =>
@@ -181,6 +188,32 @@ namespace BS3D.Tests
                 using ShotRig rig = Rig(map);
                 ShotResult result = rig.Fire(muzzle, target, 0f, colour);
                 AppendShot(trace, $"#{i} round {Cell(cell)} [{arranged}] Normal {colour}", result, rig, printed);
+            }
+
+            return trace.ToString();
+        });
+
+        //Shots at a field with no free cell anywhere: every one is refused where it first meets a ball, pushes it once, and
+        //bounces off to fly on until the rig gives up on it
+        private static string TraceRefused(int shots) => WithConsole(printed =>
+        {
+            StringBuilder trace = new();
+            trace.Append($"== a {FULL_SIDE}-cube field filled to its walls (every shot refused)\n");
+
+            BallsMap map = new(FULL_SIDE, FULL_SIDE, FULL_SIDE);
+            for (byte x = 0; x < FULL_SIDE; x++)
+                for (byte z = 0; z < FULL_SIDE; z++)
+                    for (byte level = 0; level < FULL_SIDE; level++)
+                        map.PutBallAt(x, z, level, BallType.Type1);
+
+            using ShotRig rig = Rig(map);
+
+            for (int i = 0; i < shots; i++)
+            {
+                if (!Aim(rig.Hung, i, special: false, out XVector3 muzzle, out XVector3 target, out _)) break;
+
+                ShotResult result = rig.Fire(muzzle, target, 0f, BallType.Type13, withoutGhost: true);
+                AppendShot(trace, $"#{i} Normal {BallType.Type13}", result, rig, printed);
             }
 
             return trace.ToString();
