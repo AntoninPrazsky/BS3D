@@ -497,6 +497,100 @@ namespace BS3D.Tests
             return false;
         }
 
+        /// <summary>
+        /// #1301, the owner's note on the Key: "a cluster the shot knocks out flies off, but the shape it hung on does not even
+        /// move". A padlock taken whole by its shackle leaves nothing the walk can reach (it hangs on the glass alone), so the
+        /// push gave what stays nothing at all and the cap threw most of the shot away. Twin Keys at rest, the same shot into a
+        /// shackle of the front row in both: with the hand-on, what the cap refused goes through the glass to what hangs
+        /// beside the lock and moves it; without it, nothing of the shot reaches what stays (it moves only where the lock
+        /// flying off strikes it). It measured: 77 of the 138 the cap refused handed to 33 balls, the ball moved most a whole
+        /// ball's width from its twin. The hand-on never gives one ball more than the cap.
+        /// </summary>
+        [Fact]
+        public void AKnockOutThatLeavesNothingInReachStillMovesWhatHangsBesideIt()
+        {
+            using ShotRig handing = new("Key.json", settleSeconds: 6f, workerThreads: 1);
+            using ShotRig keeping = new("Key.json", settleSeconds: 6f, workerThreads: 1);
+            keeping.Handler.PushHandsOn = false;
+
+            //The lowest ball of a front-row shackle (silver, plan row 14): a landing under it takes the shackle, and the lock
+            //with it
+            PhysicsBall leg = null;
+            foreach (PhysicsBall ball in handing.Hung.Balls)
+                if (ball != null && ball.Type == BallType.Type11 && ball.ArrayPosition.Z == 14
+                    && (leg == null || ball.ArrayPosition.Level < leg.ArrayPosition.Level)) leg = ball;
+            Assert.NotNull(leg);
+
+            XVector3 centre = leg.BallReference.Pose.Position.ToXna();
+            XVector3 muzzle = new(centre.X, centre.Y - 12f, centre.Z + 14f);
+
+            Dictionary<PhysicsBall, System.Numerics.Vector3> velocities = Velocities(handing.Hung.Balls);
+            handing.Fire(muzzle, centre, 0f, type: BallType.Type11);
+            keeping.Fire(muzzle, centre, 0f, type: BallType.Type11);
+
+            Assert.True(handing.LastLanding is BallLanding, "the shot at the shackle did not land");
+            BallLanding landing = handing.LastLanding.Value;
+            ShotPush.Result push = landing.Push;
+            output.WriteLine(string.Create(CultureInfo.InvariantCulture,
+                $"released {landing.Released.Total}: walk {push.Balls} hanging ({push.Impulse:0.0}), {push.Released} let go ({push.ReleasedImpulse:0.0}); "
+                + $"handed on through the sockets {push.ThroughSockets} ({push.ThroughSocketsImpulse:0.0}), through the glass {push.ThroughGlass} ({push.ThroughGlassImpulse:0.0})"));
+
+            Assert.True(landing.Released.Total > 0, "the shot took nothing, so there was nothing to knock out");
+            Assert.Equal(0, push.Balls);
+            Assert.True(push.ThroughGlass > 0 && push.ThroughGlassImpulse > 0f, "nothing was handed on through the glass");
+            Assert.Equal(0, keeping.LastLanding.Value.Push.ThroughGlass);
+
+            //No ball past the cap, however many steps handed it something
+            foreach ((PhysicsBall ball, System.Numerics.Vector3 velocity) in velocities)
+            {
+                XZLevel at = ball.ArrayPosition;
+                if (!ReferenceEquals(handing.Hung.Balls[at.X, at.Z, at.Level], ball)) continue;
+                float kick = (ball.BallReference.Velocity.Linear - velocity).Length();
+                Assert.True(kick <= ShotPush.Feel.Default.MaxKick + 0.5f, $"a ball that stays changed speed by {kick:0.00}");
+            }
+
+            //What stays, half a second on: how far it moved from where it stood at the landing, in each twin
+            Dictionary<PhysicsBall, System.Numerics.Vector3> handingAt = Positions(handing.Hung.Balls);
+            Dictionary<PhysicsBall, System.Numerics.Vector3> keepingAt = Positions(keeping.Hung.Balls);
+            float handingMoved = 0f, keepingMoved = 0f, apartMost = 0f, apartMean = 0f;
+
+            for (int i = 0; i < (int)MathF.Round(0.5f / HungLevel.TIMESTEP); i++)
+            {
+                handing.Hung.Run(HungLevel.TIMESTEP);
+                keeping.Hung.Run(HungLevel.TIMESTEP);
+                handingMoved = MathF.Max(handingMoved, MeanMoved(handingAt));
+                keepingMoved = MathF.Max(keepingMoved, MeanMoved(keepingAt));
+                Compare(handing.Hung.Balls, keeping.Hung.Balls, out float max, out float mean, out _, out _, out _);
+                apartMost = MathF.Max(apartMost, max);
+                apartMean = MathF.Max(apartMean, mean);
+            }
+
+            output.WriteLine(string.Create(CultureInfo.InvariantCulture,
+                $"what stays moved {handingMoved:0.000} on average with the hand-on, {keepingMoved:0.000} without; the twins stood "
+                + $"{apartMost:0.000} apart at most and {apartMean:0.000} on average"));
+            //The twins differ by the hand-on alone. It is local (a third of the map stands within the glass's reach of a
+            //front lock), so it reads in the ball it moved most: a whole ball's width where it measured, held at a third
+            Assert.True(apartMost >= 0.3f && handingMoved > keepingMoved,
+                $"the hand-on moved no ball more than {apartMost:0.000} from its twin (what stays moved {handingMoved:0.000} "
+                + $"with it and {keepingMoved:0.000} without)");
+
+            static Dictionary<PhysicsBall, System.Numerics.Vector3> Positions(PhysicsBall[,,] balls)
+            {
+                Dictionary<PhysicsBall, System.Numerics.Vector3> at = new();
+                foreach (PhysicsBall ball in balls)
+                    if (ball != null) at[ball] = ball.BallReference.Pose.Position;
+                return at;
+            }
+
+            static float MeanMoved(Dictionary<PhysicsBall, System.Numerics.Vector3> at)
+            {
+                float sum = 0f;
+                foreach ((PhysicsBall ball, System.Numerics.Vector3 was) in at)
+                    sum += (ball.BallReference.Pose.Position - was).Length();
+                return at.Count > 0 ? sum / at.Count : 0f;
+            }
+        }
+
         /// <summary>How far each ball of one world stands from the same ball of its twin.</summary>
         private static void Compare(PhysicsBall[,,] a, PhysicsBall[,,] b, out float max, out float mean, out int count,
             out float lowestA, out float lowestB)

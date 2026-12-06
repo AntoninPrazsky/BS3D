@@ -20,6 +20,13 @@ Pravidla:
 
 ---
 
+## 2026-12-06 — #1301 náraz se předává dál — desktop RDT-PC, Claude Code
+
+Hotovo: rozhodnutí majitele (2026-12-06, doporučení A + B). Hybnost, kterou strop rychlosti (`MAX_KICK`) dřív zahodil, jde dál: po spojích od místa, kde sestřelená skupina visela, a co zbude, přes sklo do všeho, co visí do 6 polí od zásahu (0,8 na pole). Každá kulička nejvýš strop krát svou váhu; celkem nejvýš 30 kuliček na stropu.
+
+Poučení: bez zúžení k okraji a bez horní meze natáhl čtyřnásobný náraz spoj na řetězu Pendant o 0,07 průměru (mez 0,05). Zámek sundaný celý dřív pohnul zbytkem jen tím, že do něj narazil, když odlétal.
+
+Otevřené: majitel posoudí, jestli je to v hraní vidět a jestli to není moc.
 ## 2026-12-06 — #1316 #1320 builder po druzích, IlDiff v repu — desktop RDT-PC, Claude Code (bs3d-c2)
 
 Hotovo: pravidla zvláštních druhů mají v `BallsConstraintsBuilder.<Kind>.cs` (Bomb, Zap, Acid, Frozen, Infectious, Cutter) každé vlastní soubor. Stavba, vazby a uvolňování zůstaly v hlavním souboru (merge 56b86331). `ResolveDisconnected` zůstal vcelku, i když v sobě nese procházení výbuchu. Porovnávač IL je teď nástroj `Tools/IlDiff` (merge 30799173). `--rev <revize> <projekt>` sestaví projekt v dané revizi i v pracovním stromu a porovná je. Navíc oproti verzi ze scratchpadu kontroluje parametry, atributy a obsah dat polí. Všechny přesuny z #1313–#1316 v něm vycházejí SAME.

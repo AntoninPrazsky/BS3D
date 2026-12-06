@@ -58,6 +58,28 @@ namespace Prazsky.BS3D.Physics
     /// anyway, so there it is the swing's end and not the sleep the drag is for.
     /// </para>
     /// <para>
+    /// <b>And what the struck balls cannot take is handed on, not thrown away</b> (#1301, the owner's decision of 2026-12-06:
+    /// "a cluster the shot knocks out flies off, which is good, but the shape it hung on does not even move"). The cap
+    /// (<see cref="MAX_KICK"/>) keeps one ball from taking more than it can show, and until then whatever it refused was
+    /// simply lost: a padlock taken whole by its shackle carried off 192 of the 350 a shot hands over and the other 158
+    /// went nowhere. And a piece hung on the glass alone leaves nothing behind it for the walk to reach. Measured on the Key
+    /// over five deals, 38 % of the landings that released anything left the rest of the map still (it moved 0.12 of a
+    /// ball in the half second after, against 0.27 where something the group hung from stayed). So the remainder goes on
+    /// in two steps:
+    /// <list type="number">
+    /// <item><b>Through the sockets</b> (<see cref="HandOnThroughSockets"/>): to what the struck balls hang from, which is
+    /// the balls still hanging that the walk reached and the ones beside the cells the released balls left, and on from
+    /// them for <see cref="REACH"/> hops, each ball up to the cap scaled by its hop's weight, less what it took
+    /// already.</item>
+    /// <item><b>Through the glass</b> (<see cref="HandOnThroughGlass"/>): what is still left goes to everything that hangs
+    /// within <see cref="PLATE_REACH"/> cells of the place the shot struck, in plan, weaker by <see cref="PLATE_FALLOFF"/>
+    /// a cell (and so does what one ball may take), and the glass keeps the part the distance takes. The plate does not move, so this is the game's own
+    /// physics and not the solver's; it is the momentum the cap refused, never new momentum, and it is the one way a
+    /// piece hung beside a padlock on the glass alone can answer the padlock's going.</item>
+    /// </list>
+    /// What the walk itself handed out is unchanged, so a push no ball's cap cut short is exactly what it was.
+    /// </para>
+    /// <para>
     /// <b>One copy, called wherever a shot strikes the structure</b>: the contact handler's landing, its first refusal of
     /// a shot and a cutter's strike, and <c>Tools/LevelGen/SagProbe</c>'s landing and refusal, which repeat the handler step
     /// for step so the sag gate measures the game played. Its walk's scratch is held per instance, as
@@ -84,6 +106,30 @@ namespace Prazsky.BS3D.Physics
         /// the walk found to share it.
         /// </summary>
         public const float MAX_KICK = 8f;
+
+        /// <summary>
+        /// How far from the place the shot struck, in plan cells, the glass hands on what the sockets could not
+        /// (<see cref="HandOnThroughGlass"/>, #1301): about a piece and its neighbours, not the level.
+        /// </summary>
+        public const float PLATE_REACH = 6f;
+
+        /// <summary>
+        /// What each plan cell of distance keeps of the momentum the glass hands on (#1301): the nearest piece hanging
+        /// two cells off takes 0.64 of the remainder and the glass the rest, one six cells off 0.26.
+        /// </summary>
+        public const float PLATE_FALLOFF = 0.8f;
+
+        /// <summary>
+        /// The most the hand-on gives, as balls at the cap (#1301): thirty, which is just over the whole of what the shipped
+        /// shot carries (its mass times 200 units a second times <see cref="Feel.Stronger"/>'s 1.75, 350 against 360 at a
+        /// kick of 12), so a shipped shot is never cut by it, and a hit built harder hands on no more than a shipped one
+        /// could. Without it, four times the shot (<c>shotpush=4</c>) stretched a socket of Pendant's strand 0.058 of a
+        /// diameter past the landing's own, over the bound the push is held to.
+        /// </summary>
+        public const int HAND_ON_BALLS = 30;
+
+        /// <summary>The least remainder worth handing on, in units of momentum: below it the cap refused nothing to speak of.</summary>
+        private const float HAND_ON_LEAST = 1e-3f;
 
         /// <summary>
         /// How long after a push the structure swings free before it is settled, in seconds of the simulation: the hit's
@@ -163,10 +209,13 @@ namespace Prazsky.BS3D.Physics
             velocity * (mass * ShareFor(kind) * scale);
 
         /// <summary>
-        /// What one push did: how many balls still hanging it reached and how much momentum it handed them, and the same
-        /// for the balls it found that had been released by then (#1249), which carry their share away with them.
+        /// What one push did: how many balls still hanging it reached and how much momentum it handed them, the same for the
+        /// balls it found that had been released by then (#1249), which carry their share away with them, and what the cap
+        /// refused and was handed on (#1301): through the sockets to what the struck balls hung from, and through the glass
+        /// to what hangs beside them.
         /// </summary>
-        public readonly record struct Result(int Balls, float Impulse, int Released = 0, float ReleasedImpulse = 0f)
+        public readonly record struct Result(int Balls, float Impulse, int Released = 0, float ReleasedImpulse = 0f,
+            int ThroughSockets = 0, float ThroughSocketsImpulse = 0f, int ThroughGlass = 0, float ThroughGlassImpulse = 0f)
         {
             /// <summary>No push: nothing was hit, or nothing was left standing to take it.</summary>
             public static Result None => default;
@@ -178,6 +227,21 @@ namespace Prazsky.BS3D.Physics
         private readonly Queue<XZLevel> _queue = new();
         private readonly List<PhysicsBall> _reached = new(64);
         private readonly List<int> _reachedHops = new(64);
+
+        //The hand-on's scratch (#1301), sized with _hops: the speed this push has given the ball in each cell, so no ball
+        //passes the cap however many steps hand it something, and a visited mark that needs no clear between its walks
+        private float[,,] _given;
+        private int[,,] _mark;
+        private int _stamp;
+        private XZLevel _origin;
+        private readonly List<PhysicsBall> _handed = new(128);
+        private readonly List<float> _handedWeights = new(128);
+
+        /// <summary>
+        /// Whether the momentum the cap refuses is handed on (#1301): true as shipped. False is the push as it was before,
+        /// for a test or a measurement that sets the two side by side.
+        /// </summary>
+        public bool HandsOn { get; set; } = true;
 
         //The settle: the simulation whose step it is hooked on (null when none is), the structure it drags and how long ago
         //the last push was given. The step's handler is built once, so hooking it allocates nothing.
@@ -219,6 +283,7 @@ namespace Prazsky.BS3D.Physics
         {
             _reached.Clear();
             _reachedHops.Clear();
+            _origin = origin;
             if (balls != null) Walk(balls, origin, reach);
         }
 
@@ -273,6 +338,7 @@ namespace Prazsky.BS3D.Physics
                 {
                     delivered += kick / inverseMass;
                     pushed++;
+                    _given[at.X, at.Z, at.Level] += kick.Length();
                 }
                 else
                 {
@@ -281,14 +347,188 @@ namespace Prazsky.BS3D.Physics
                 }
             }
 
+            //What the cap refused, handed on (#1301): every kick above is along the impulse, so this is too. No more than
+            //HAND_ON_BALLS at the cap carry
+            Vector3 remainder = impulse - delivered - carried;
+            float most = HAND_ON_BALLS * maxKick * BallsConstraintsBuilder.BALL_MASS;
+            if (remainder.Length() > most) remainder *= most / remainder.Length();
+            HandOn sockets = default, glass = default;
+
+            if (HandsOn && remainder.Length() > HAND_ON_LEAST)
+            {
+                sockets = HandOnThroughSockets(simulation, balls, remainder, maxKick, hopFalloff);
+                remainder -= sockets.Momentum;
+
+                if (remainder.Length() > HAND_ON_LEAST)
+                    glass = HandOnThroughGlass(simulation, balls, remainder, maxKick);
+            }
+
             _reached.Clear();
             _reachedHops.Clear();
 
-            if (pushed == 0 && released == 0) return Result.None;
+            if (pushed == 0 && released == 0 && sockets.Balls == 0 && glass.Balls == 0) return Result.None;
 
             //Only what still hangs swings; a released ball is the drain's
-            if (pushed > 0) BeginSettle(simulation, balls);
-            return new Result(pushed, delivered.Length(), released, carried.Length());
+            if (pushed > 0 || sockets.Balls > 0 || glass.Balls > 0) BeginSettle(simulation, balls);
+            return new Result(pushed, delivered.Length(), released, carried.Length(),
+                sockets.Balls, sockets.Momentum.Length(), glass.Balls, glass.Momentum.Length());
+        }
+
+        /// <summary>What one step of the hand-on gave: how many balls and how much momentum.</summary>
+        private readonly record struct HandOn(int Balls, Vector3 Momentum);
+
+        /// <summary>
+        /// The first step of the hand-on (#1301): <paramref name="remainder"/> to what the struck balls hang from. The
+        /// seeds are the balls still hanging that the walk reached and every hanging ball beside a cell a released one
+        /// left, the place a knocked-out group was attached; from them a walk of <see cref="REACH"/> hops through balls
+        /// that touch, each hop weighing <paramref name="hopFalloff"/> of the one before, and each ball takes its share up
+        /// to what the cap leaves it.
+        /// </summary>
+        private HandOn HandOnThroughSockets(Simulation simulation, PhysicsBall[,,] balls, Vector3 remainder, float maxKick,
+            float hopFalloff)
+        {
+            XZLevel size = XZLevel.FromArray(balls);
+            int stamp = NextStamp();
+            _queue.Clear();
+
+            for (int i = 0; i < _reached.Count; i++)
+            {
+                PhysicsBall ball = _reached[i];
+                XZLevel at = ball.ArrayPosition;
+
+                if (ReferenceEquals(balls[at.X, at.Z, at.Level], ball))
+                {
+                    Seed(at);
+                    continue;
+                }
+
+                //Released: what stood beside the cell it left is what it hung from
+                foreach (XZLevel next in BallsMap.GetNeighboringCells(at, size))
+                    if (balls[next.X, next.Z, next.Level] != null) Seed(next);
+            }
+
+            _handed.Clear();
+            _handedWeights.Clear();
+
+            while (_queue.Count > 0)
+            {
+                XZLevel cell = _queue.Dequeue();
+                int hops = _hops[cell.X, cell.Z, cell.Level];
+                _handed.Add(balls[cell.X, cell.Z, cell.Level]);
+                _handedWeights.Add(MathF.Pow(hopFalloff, hops));
+
+                if (hops >= REACH) continue;
+
+                foreach (XZLevel next in BallsMap.GetNeighboringCells(cell, size))
+                {
+                    if (_mark[next.X, next.Z, next.Level] == stamp || balls[next.X, next.Z, next.Level] == null) continue;
+                    _mark[next.X, next.Z, next.Level] = stamp;
+                    _hops[next.X, next.Z, next.Level] = hops + 1;
+                    _queue.Enqueue(next);
+                }
+            }
+
+            return Hand(simulation, remainder, maxKick);
+
+            void Seed(XZLevel at)
+            {
+                if (_mark[at.X, at.Z, at.Level] == stamp) return;
+                _mark[at.X, at.Z, at.Level] = stamp;
+                _hops[at.X, at.Z, at.Level] = 0;
+                _queue.Enqueue(at);
+            }
+        }
+
+        /// <summary>
+        /// The second step of the hand-on (#1301): what the sockets could not take, through the glass to everything that
+        /// hangs within <see cref="PLATE_REACH"/> plan cells of the place the shot struck, a ball weighted by
+        /// <see cref="PLATE_FALLOFF"/> to the power of its distance. The nearest of them sets how much the glass passes on
+        /// (<see cref="PLATE_FALLOFF"/> to the power of its distance) and the glass keeps the rest.
+        /// </summary>
+        private HandOn HandOnThroughGlass(Simulation simulation, PhysicsBall[,,] balls, Vector3 remainder, float maxKick)
+        {
+            float ox = _origin.X + (_origin.Level % 2) * 0.5f, oz = _origin.Z + (_origin.Level % 2) * 0.5f;
+            float nearest = float.MaxValue;
+
+            _handed.Clear();
+            _handedWeights.Clear();
+
+            for (int x = 0; x < balls.GetLength(0); x++)
+                for (int z = 0; z < balls.GetLength(1); z++)
+                    for (int level = 0; level < balls.GetLength(2); level++)
+                    {
+                        PhysicsBall ball = balls[x, z, level];
+                        if (ball == null) continue;
+
+                        float shift = (level % 2) * 0.5f;
+                        float dx = x + shift - ox, dz = z + shift - oz;
+                        float distance = MathF.Sqrt(dx * dx + dz * dz);
+                        if (distance > PLATE_REACH) continue;
+
+                        nearest = MathF.Min(nearest, distance);
+                        _handed.Add(ball);
+                        _handedWeights.Add(MathF.Pow(PLATE_FALLOFF, distance));
+                    }
+
+            if (_handed.Count == 0) return default;
+            return Hand(simulation, remainder * MathF.Pow(PLATE_FALLOFF, nearest), maxKick);
+        }
+
+        /// <summary>
+        /// Hands <paramref name="momentum"/> to <see cref="_handed"/> by <see cref="_handedWeights"/>, and wakes each one it
+        /// moves. Returns what it gave.
+        /// <para>
+        /// <b>Each ball up to the cap times its own weight</b>, less what this push gave it already (<see cref="_given"/>):
+        /// so the speeds it hands out fall off to the edge of its reach as the walk's own do, and a big remainder does not
+        /// set a whole region moving at the cap against a ball at rest beside its edge. Up to the cap alone, four times the
+        /// shot (<c>shotpush=4</c>) stretched a socket of Pendant's strand 0.07 of a diameter past the landing's own.
+        /// </para>
+        /// </summary>
+        private HandOn Hand(Simulation simulation, Vector3 momentum, float maxKick)
+        {
+            float weights = 0f;
+            for (int i = 0; i < _handedWeights.Count; i++) weights += _handedWeights[i];
+            if (weights <= 0f) return default;
+
+            Vector3 gave = Vector3.Zero;
+            int moved = 0;
+
+            for (int i = 0; i < _handed.Count; i++)
+            {
+                PhysicsBall ball = _handed[i];
+                XZLevel at = ball.ArrayPosition;
+
+                BodyReference body = simulation.Bodies[ball.BallReference.Handle];
+                float inverseMass = body.LocalInertia.InverseMass;
+                if (inverseMass <= 0f) continue;
+
+                float room = maxKick * _handedWeights[i] - _given[at.X, at.Z, at.Level];
+                if (room <= 0f) continue;
+
+                Vector3 kick = momentum * (_handedWeights[i] / weights * inverseMass);
+                float speed = kick.Length();
+                if (speed > room) kick *= room / speed;
+
+                simulation.Awakener.AwakenBody(body.Handle);
+                body.Velocity.Linear += kick;
+                _given[at.X, at.Z, at.Level] += kick.Length();
+
+                gave += kick / inverseMass;
+                moved++;
+            }
+
+            return new HandOn(moved, gave);
+        }
+
+        private int NextStamp()
+        {
+            if (++_stamp == int.MaxValue)
+            {
+                Array.Clear(_mark);
+                _stamp = 1;
+            }
+
+            return _stamp;
         }
 
         /// <summary>
@@ -300,8 +540,17 @@ namespace Prazsky.BS3D.Physics
             XZLevel size = XZLevel.FromArray(balls);
 
             if (_hops == null || _hops.GetLength(0) != size.X || _hops.GetLength(1) != size.Z || _hops.GetLength(2) != size.Level)
+            {
                 _hops = new int[size.X, size.Z, size.Level];
-            else Array.Clear(_hops);
+                _given = new float[size.X, size.Z, size.Level];
+                _mark = new int[size.X, size.Z, size.Level];
+                _stamp = 0;
+            }
+            else
+            {
+                Array.Clear(_hops);
+                Array.Clear(_given);
+            }
 
             _queue.Clear();
 
