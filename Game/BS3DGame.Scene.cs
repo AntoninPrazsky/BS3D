@@ -987,7 +987,7 @@ namespace BS3D
             //No copy of this frame for the ceiling's glass yet (#541) - see _ceilingGlassBehind
             _ceilingGlassBehind = null;
 
-            bool trophyUp = _trophy != null && _trophy.Active;
+            bool trophyUp = TrophyShown;
             bool confettiUp = _confetti != null && _confetti.Active;
 
             //The third presenter (#856): a page drawing into the layer from the backdrop's frame (DrawPageForeground)
@@ -1663,7 +1663,7 @@ namespace BS3D
             //layer filled and not composited is a celebration drawn into a target nobody reads, and one
             //composited without being filled is last frame's contents blended over this one.
             //- or by DrawPageForeground, a page's own draw into it from the backdrop's frame (#856), spent here with it
-            RenderTarget2D foreground = (_trophy != null && _trophy.Active) || (_confetti != null && _confetti.Active) || _pageForegroundDrawn
+            RenderTarget2D foreground = TrophyShown || (_confetti != null && _confetti.Active) || _pageForegroundDrawn
                 ? _pipeline.ForegroundTarget
                 : null;
             _pageForegroundDrawn = false;

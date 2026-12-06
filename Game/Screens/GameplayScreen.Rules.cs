@@ -1473,7 +1473,10 @@ namespace BS3D.Screens
         //own celebration. Null until the level ends
         private EndingRecord? _endingRecord;
 
-        private readonly record struct EndingRecord(bool Cleared, int Stars, bool NewBest, bool Submitted);
+        //The score, shots and seconds are the ones the save kept and the boards were sent, kept so a clear sent after the player opts
+        //in on the result page (#1304) is the very one the page shows
+        private readonly record struct EndingRecord(bool Cleared, int Stars, bool NewBest, bool Submitted, int Score = 0, int Shots = 0,
+            float Seconds = 0f);
 
         private EndingRecord RecordEnding()
         {
@@ -1520,8 +1523,30 @@ namespace BS3D.Screens
             bool submitted = !_run.KeptOffline && Game.Online.SubmitEnding(_run.Identity, _run.Score.Score, stars, _run.EndShots, _run.EndSeconds,
                 savedClear: Game.LevelStars(_run.Index) > 0);
 
-            _endingRecord = new EndingRecord(cleared, stars, newBest, submitted);
+            _endingRecord = new EndingRecord(cleared, stars, newBest, submitted, _run.Score.Score, _run.EndShots, _run.EndSeconds);
             return _endingRecord.Value;
+        }
+
+        /// <summary>
+        /// Sends a clear that ended with online scores off, once the player has turned them on from its result page (#1304): the
+        /// page offered the boards "to see where this clear ranks", and turning them on is the consent (#763). Only a clear, only
+        /// once, only one that went nowhere, and never a run the boards refuse anyway (the debug row, <c>shotsleft=</c>, #876, #1292),
+        /// with the figures <see cref="RecordEnding"/> kept. The play counts are not sent again: those went to this machine alone.
+        /// </summary>
+        /// <returns>Whether the clear was handed to the client: what the result page's boards stand on from then.</returns>
+        internal bool SubmitEndingLate()
+        {
+            if (_endingRecord is not EndingRecord record || !record.Cleared || record.Submitted || record.Stars <= 0
+                || _run.KeptOffline || _run.Benchmark)
+                return false;
+
+            bool submitted = Game.Online.SubmitEnding(_run.Identity, record.Score, record.Stars, record.Shots, record.Seconds,
+                savedClear: true);
+            if (!submitted) return false;
+
+            _endingRecord = record with { Submitted = true };
+            Console.WriteLine($"[online] The clear of {LevelName(_run.Index)} is sent after the player turned online scores on (#1304)");
+            return true;
         }
 
         /// <summary>
