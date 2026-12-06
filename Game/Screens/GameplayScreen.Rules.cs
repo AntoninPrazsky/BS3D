@@ -72,7 +72,7 @@ namespace BS3D.Screens
             _repeatMiss.Break();
 
             if (_test.LogShots) LogResolution(FormattableString.Invariant(
-                $"landed at ({landing.Cell.X},{landing.Cell.Z},{landing.Cell.Level}), pushing {landing.Push.Balls} ball(s) with {landing.Push.Impulse:0.#} of momentum and {landing.Push.Released} released one(s) with {landing.Push.ReleasedImpulse:0.#}"));
+                $"landed at ({landing.Cell.X},{landing.Cell.Z},{landing.Cell.Level}), pushing {landing.Push.Balls} ball(s) with {landing.Push.Impulse:0.#} of momentum and {landing.Push.Released} released one(s) with {landing.Push.ReleasedImpulse:0.#}, handing on {landing.Push.ThroughSocketsImpulse:0.#} through the sockets to {landing.Push.ThroughSockets} and {landing.Push.ThroughGlassImpulse:0.#} through the glass to {landing.Push.ThroughGlass}"));
 
             //A cutter does not land: it severs (#767). Its strike has a sound and a knock of its own in place of the
             //landing's note and tap below; the slash and the faces' glow are staged once the cinematic

@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-06 — #1301 náraz se předává dál — desktop RDT-PC, Claude Code
+
+Hotovo: rozhodnutí majitele (2026-12-06, doporučení A + B). Hybnost, kterou strop rychlosti (`MAX_KICK`) dřív zahodil, jde dál: po spojích od místa, kde sestřelená skupina visela, a co zbude, přes sklo do všeho, co visí do 6 polí od zásahu (0,8 na pole). Každá kulička nejvýš strop krát svou váhu; celkem nejvýš 30 kuliček na stropu.
+
+Poučení: bez zúžení k okraji a bez horní meze natáhl čtyřnásobný náraz spoj na řetězu Pendant o 0,07 průměru (mez 0,05). Zámek sundaný celý dřív pohnul zbytkem jen tím, že do něj narazil, když odlétal.
+
+Otevřené: majitel posoudí, jestli je to v hraní vidět a jestli to není moc.
+
 ## 2026-12-06 — #1302 sklo se platí jako padající kulička (pravidla v3) — desktop RDT-PC, Claude Code
 
 Hotovo: rozhodnutí majitele (2026-12-06, „pro oba souhlasím s tvým doporučením“). Sklo obarvené střelou, které odejde se skupinou, je za 20 (`GlassBallPoints` = `OrphanedBallPoints`), ne za 10. Landing nově hlásí `ColouredReleased`, počítané z buněk hned po shodě. `RulesVersion` 3. Nápověda má řádek „Glass · 20 points each“, stránka výsledku ho počítá v řádku detached.

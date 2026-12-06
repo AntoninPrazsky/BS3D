@@ -134,6 +134,16 @@ namespace Prazsky.BS3D.Physics
 
         private ShotPush.Feel _pushFeel = ShotPush.Feel.Default;
 
+        /// <summary>
+        /// Whether the push hands on what the cap refuses (#1301, <see cref="ShotPush.HandsOn"/>): true as shipped. Set only by
+        /// the tests that set a push that hands on beside one that does not.
+        /// </summary>
+        public bool PushHandsOn
+        {
+            get => _push.HandsOn;
+            set => _push.HandsOn = value;
+        }
+
         //What multiplies a shot's momentum into its push: the testing scale and the feel's share
         private float PushFactor => PushScale * _pushFeel.Share;
 
