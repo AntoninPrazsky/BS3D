@@ -15,7 +15,14 @@ namespace BS3D.Screens
     /// happens to them. Three shots in a row from the same pose that all fly clean out past the island
     /// (<see cref="RepeatedMiss"/>) open a hole in front of the last one, and every shot still in the air out there
     /// is swallowed. Nothing about play changes: a swallowed shot is a miss retired through the door every other miss
-    /// goes through, a little earlier than the kill plane would have retired it.
+    /// goes through.
+    /// <para>
+    /// <b>And an escape is where every miss is decided</b> (#1325): a shot out past the island and flying outward can hit
+    /// nothing any more, so <see cref="WatchForEscapes"/> scores it as the miss it is there and then
+    /// (<see cref="PhysicsWorld.DecideMiss"/>), and it flies on out of sight. Until then a miss was decided only at the kill
+    /// plane, 14 to 40 seconds after it was fired at the gun's 200 units a second: the streak broke then, after the player
+    /// had fired and scored again since, and "STREAK LOST" came at a moment they had done nothing (the owner, 2026-12-06).
+    /// </para>
     /// </summary>
     internal sealed partial class GameplayScreen
     {
@@ -38,9 +45,9 @@ namespace BS3D.Screens
 
         /// <summary>
         /// Watches the shots in the air for one leaving the arena undecided — an escape, reported with the pose it
-        /// was fired from — and for one resolving any other way, which breaks the run. Called once a frame after the
-        /// step. A landing leaves <see cref="_shotBalls"/> before this sees it, so <see cref="OnBallLanded"/> breaks
-        /// the run itself.
+        /// was fired from and decided as a miss on the spot (#1325) — and for one resolving any other way, which breaks
+        /// the run. Called once a frame after the step. A landing leaves <see cref="_shotBalls"/> before this sees it, so
+        /// <see cref="OnBallLanded"/> breaks the run itself.
         /// </summary>
         private void WatchForEscapes()
         {
@@ -66,10 +73,18 @@ namespace BS3D.Screens
                 if (at.X * velocity.X + at.Z * velocity.Z <= 0f) continue;
 
                 _firedPoses.Remove(key);
-                if (!_repeatMiss.Escaped(fired.Muzzle, fired.Direction) || _wormhole.Active) continue;
 
-                OpenWormhole(at.ToXna(), velocity.ToXna());
-                return;
+                //The third of a run opens the hole, which swallows it and scores it as a miss itself
+                if (_repeatMiss.Escaped(fired.Muzzle, fired.Direction) && !_wormhole.Active)
+                {
+                    OpenWormhole(at.ToXna(), velocity.ToXna());
+                    return;
+                }
+
+                //Any other escape is a miss now and not at the kill plane (#1325): the streak breaks while the player can
+                //still tell which shot broke it. The ball flies on, no longer listening, and is culled as before
+                if (_world.DecideMiss(body)) OnShotSpent();
+                if (LevelOver) return;
             }
         }
 
