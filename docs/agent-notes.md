@@ -20,6 +20,16 @@ Pravidla:
 
 ---
 
+## 2026-12-06 — #1278 Anchor je na svém místě; kapitola Aurora je celá — desktop RDT-PC, Claude Code
+
+Hotovo: majitel si prototyp zahrál několikrát („působí dobře“) a `AnchorHoops` nahradil Anchor (level 50): kříž v tahu se čtyřmi závěsy a dříkem, čtyři obruče. Rozpočet 46/9 (dřív 28/6). Sonda 26 střel (23–34), k čáře nejblíž 4,9, zavěšení 0 z 5. Kód původní kotvy (ramena v jedné rovině) je pryč. Všech deset levelů Aurory je překresleno.
+
+Rozhodnutí majitele: ve stejné zprávě nahlásil chybu se streakem, opravenou v #1325.
+
+Poučení: obruč na jediném spoji se po zásahu točila, ale náraz ten spoj natáhl o 0,24 průměru (test `ClusterInvariantTests`). Teď visí na pantu ze dvou spojů (0,10) a jen se kývá.
+
+Otevřené: majitelova volba stylů kuliček (#1322, stránka), délky dalších kapitol podle #1263. Launcher `C:\Users\panrd\AI\output\level-length\anchor.cmd`.
+
 ## 2026-12-06 — #1325 minutí se rozhodne na okraji ostrova — desktop RDT-PC, Claude Code
 
 Hotovo: majitel si všiml, že střela mimo mapu streak hned nezruší a že se „STREAK LOST“ objeví náhodně, když nestřílel. Příčina: střela, která mine všechno, se rozhodla až na kill plane (Y −42), 14 až 40 s po výstřelu; streak se pak zrušil uprostřed nové série. Teď se minutí rozhodne, jakmile střela opustí arénu (za okrajem ostrova a letí ven), v `WatchForEscapes` přes `PhysicsWorld.DecideMiss`, do 0,2 až 0,6 s. Kulička letí dál.

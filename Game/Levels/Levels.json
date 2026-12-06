@@ -447,10 +447,10 @@
       "file": "Anchor.json",
       "name": "Anchor",
       "block": "The Silhouettes",
-      "shots": 28,
+      "shots": 46,
       "minStars": 72,
-      "ceilingStep": 6,
-      "par": 30
+      "ceilingStep": 9,
+      "par": 70
     },
     {
       "file": "Eleven.json",
