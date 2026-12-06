@@ -45,3 +45,8 @@ f8e40711d0d447bf9faf7c129b7a1531bce57c72
 # ArenaMembers moved from ArenaIsland.cs into Setting/ArenaMembers.cs (#1315), 2026-12-06: one whole
 # type, verbatim; its lines need git blame -C.
 37163c66ed35377a4b5efa3ed0063bd1c5cb9498
+# BallDrawFrame moved from BallRenderSet.cs into a file of its own, then the styles and the special
+# kinds into partial files BallRenderSet.<Part>.cs (#1313), 2026-12-06: whole members moved verbatim,
+# in their order. The moved lines need git blame -C.
+9eda60ccb3918db4cf698b1cbf5baebb2313eac8
+3fae002fb311a19183dd7d37fd4c90eed6b32331
