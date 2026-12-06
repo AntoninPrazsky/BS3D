@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-06 — #1278 Column mezi sloupky, prototyp; začínají Hory — desktop RDT-PC, Claude Code
+
+Hotovo: rozhodnutí majitele (2026-12-06, varianta A): vysoké levely Hor si nechávají princip výšky a dostanou kusy, které se se sklem spouštějí do záběru. Prototyp `ColumnPosts`: sloup z cihel (pruhy po třech patrech, dvě poloviny pootočené o čtvrt otáčky, čtyři barvy) a čtyři zkroucené sloupky ze skla v úhlopříčkách (bílá a modrá). Sonda 30 střel (29–33) proti 11; zavěšení 0 z 5. Pole 13 místo 11.
+
+Poučení: kusy před úzkou figurou potřebují místo vedle ní, jinak ze stanoviště splynou s ní. V Horách není sklo (hráč ho potká až u Umbrelly).
+
+Otevřené: majitel si prototyp zahraje (`C:\Users\panrd\AI\output\level-length\column.cmd`, pod záznamem Totem, hudba nebula-piano).
+
 ## 2026-12-06 — #1305 #1324 skleněné menu; let nad sklem chodí — desktop RDT-PC, Claude Code (bs3d-c2)
 
 Hotovo: #1305 (699aabc7) mění desky a tlačítka menu na zaoblené sklo s tenkou hranou v barvě scény. Primární akce je světlá a dominantní a cesty na stránce výsledku stojí vedle sebe. #1324 (d560083a): výlety kamery menu se rozdávají z balíčku (`ExcursionBag`), sklo, zbraň a shluk po třetinách. Sklo je první po otevření menu a nejdéle za 138 s přijde znovu. Nad mapou, pod jejímž středem skoro nic nevisí (`GlassPass.Cover` < 0,2), letí místo skla shluk. Žádný dnešní level pod tu hranici nespadá.
