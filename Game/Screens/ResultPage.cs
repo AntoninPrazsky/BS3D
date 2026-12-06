@@ -27,8 +27,8 @@ namespace BS3D.Screens
     {
         private Label _heading, _milestone, _levelLine, _reason, _bareScore, _skipNote;
 
-        //The place NEW BEST stands in (#926): an empty widget of the word's exact size, so the layout is the finished one from the first
-        //frame, with the word itself drawn over the page by _newBestBanner (DrawOverUi) because a label draws one colour and cannot bounce over its neighbours
+        //The place NEW BEST stands in (#926, a gold badge since #1307): an empty widget of the badge's exact size, so the layout is the finished
+        //one from the first frame, with the badge itself drawn over the page by _newBestBanner (DrawOverUi), because its bounce overshoots its neighbours
         private Widget _newBest;
         private NewBestBanner _newBestBanner;
 
@@ -660,8 +660,8 @@ namespace BS3D.Screens
 
         #region NEW BEST strikes (#926)
 
-        //Since the page opened and never stopped: the reveal's own clock latches when its last row has landed, and the rainbow keeps flowing and
-        //the glints keep twinkling for as long as the page is up. The defocus has its own for its own reason (_blurClock); this one is the word's.
+        //Since the page opened and never stopped: the reveal's own clock latches when its last row has landed, and the sheen keeps crossing and
+        //the glints keep catching the light for as long as the page is up. The defocus has its own for its own reason (_blurClock); this one is the badge's.
         private float _bannerClock;
         private bool _newBestAnnounced;
 
@@ -687,7 +687,7 @@ namespace BS3D.Screens
             Console.WriteLine($"[result] NEW BEST struck at {_bannerClock:F2} s (due {NewBestArrival:F2} s, {_result.Stars} star(s))");
         }
 
-        /// <summary>The word, over the page, about the place the tree reserved for it. Nothing before it strikes.</summary>
+        /// <summary>The badge, over the page, about the place the tree reserved for it. Nothing before it strikes.</summary>
         internal override void DrawOverUi()
         {
             if (!CelebratesNewBest || _newBestBanner == null || !_newBest.Visible) return;
@@ -1090,21 +1090,19 @@ namespace BS3D.Screens
 
             //Under the stars, and only when a best actually moved: a line that is always there says nothing (#199).
             //
-            //A CELEBRATION AT THE LOUD END (#926), no longer a line of the breakdown's own type. It was body-size white under the stars and
-            //the owner's playtest said it should be celebrated: bigger, animated, a pastel rainbow in the letters. He added that he need not
-            //say "discreetly", because he keeps having to write "it looks amazing, but enlarge it, multiply it, emphasise it" under a verdict.
-            //So it ships big and he scales it down: twice the height of the lines around it, struck onto the page with a bounce after the last
-            //earned star, filled with a slowly flowing pastel rainbow, throwing sparkles (NewBestBanner, NewBestCelebration).
+            //A GOLD BADGE STRUCK ONTO THE PAGE (#1307, in place of #926's rainbow word). #926 made it a celebration at the loud end: struck
+            //after the last earned star with a bounce and a sound. The owner's later note keeps the moment and calms the look: the pastel
+            //rainbow in a black outline fought the rest of the page, and its sparkles were tiny and blinked. So the word is engraved on a pill
+            //of polished gold, the stars' own colour of success, at the heading's size, with a few large sparkles that rise and fall softly
+            //(NewBestBanner, NewBestCelebration).
             //
-            //Only the place is in the tree. A Myra label draws a string in one colour and its bounce has to overshoot the star row above and the
-            //plate below, so the word is drawn over the page (DrawOverUi) about this widget's centre. The widget is the word's exact size, so
-            //nothing under it moves when the word lands, and it is hidden on any run that earned no best, as the old label was.
-            //
-            //It stands on the live arena like the heading, so it carries the dark outline the stack's backing is (at the word's size) and
-            //not a brightness (#313). Its pastel fill is a deliberate exception to the chrome's "brightness, never hue": a rare celebration and
-            //not chrome, argued in "The deliberate colours" (docs/game-shell/menu-look.md).
+            //Only the place is in the tree. Its bounce has to overshoot the star row above and the plate below, so the badge is drawn over
+            //the page (DrawOverUi) about this widget's centre. The widget is the badge's exact size, so nothing under it moves when it lands,
+            //and it is hidden on any run that earned no best. It stands on the live arena like the heading, and its dark rim is what keeps
+            //its edge over a bright sky.
             _newBestBanner = new NewBestBanner(Game, LevelResult.NEW_BEST, Game.DisplayFontAt(Scaled(NewBestBanner.FONT_DESIGN)),
-                Scaled(NewBestBanner.STROKE_DESIGN), Scaled(NewBestBanner.PAD_DESIGN));
+                Scaled(NewBestBanner.PAD_X_DESIGN), Scaled(NewBestBanner.PAD_Y_DESIGN), Scaled(NewBestBanner.RIM_DESIGN),
+                Scaled(NewBestBanner.EMBOSS_DESIGN));
             _newBest = new Widget
             {
                 Width = _newBestBanner.SlotWidth,

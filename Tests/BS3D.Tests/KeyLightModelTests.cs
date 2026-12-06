@@ -9,7 +9,7 @@ namespace BS3D.Tests
     /// <summary>
     /// #987: what the backlit keyboard shows, held as colours a lamp without a device. Whether it looks good is the owner's eye on his
     /// own keyboard; what a test can refuse is a fire key that is not the loaded ball, a queue in the wrong keys or order, a card's key
-    /// that does not blink, a clear that is not a rainbow and then its cup, a clear's rainbow that is not NEW BEST's pastel (#1201),
+    /// that does not blink, a clear that is not a rainbow and then its cup, a clear's rainbow that is not the pastel decoded to light (#1201),
     /// and a loss that is not red.
     /// </summary>
     public class KeyLightModelTests
@@ -158,7 +158,7 @@ namespace BS3D.Tests
         }
 
         //#1201: the band the clear's rainbow keeps, as HSV saturation. Above it is the pure spectrum the owner asked to soften (1); below
-        //it a lit key reads near white: NEW BEST's own sRGB values sent to the keys raw reach only 0.36 to 0.43
+        //it a lit key reads near white: the pastel's own sRGB values sent to the keys raw reach only 0.36 to 0.43
         private const float PASTEL_LOWEST = 0.55f, PASTEL_HIGHEST = 0.8f;
 
         private static float Saturation(Vector3 c)
@@ -205,18 +205,19 @@ namespace BS3D.Tests
         }
 
         [Fact]
-        public void A_clears_rainbow_gives_the_light_the_new_best_banner_does()
+        public void A_clears_rainbow_gives_the_light_a_screen_gives_its_pastel()
         {
-            //The banner's sRGB fill as a screen lights it (the sRGB standard's decode, written out here rather than taken from the
-            //renderer's helper), scaled to full: the keys are sent that light, channel for channel
+            //The pastel's sRGB values as a screen lights them (the sRGB standard's decode, written out here rather than taken from the
+            //renderer's helper), scaled to full: the keys are sent that light, channel for channel. The pastel was NEW BEST's fill until
+            //#1307 made the word a gold badge; the keyboard's clear keeps it
             static float Light(float srgb) => srgb <= 0.04045f ? srgb / 12.92f : MathF.Pow((srgb + 0.055f) / 1.055f, 2.4f);
 
             for (int i = 0; i < 360; i++)
             {
                 float turn = i / 360f;
-                Vector3 fill = NewBestCelebration.Pastel(turn);
-                Vector3 banner = new(Light(fill.X), Light(fill.Y), Light(fill.Z));
-                Near(banner / MathF.Max(banner.X, MathF.Max(banner.Y, banner.Z)), KeyLightModel.WonRainbow(turn));
+                Vector3 fill = KeyLightModel.Pastel(turn);
+                Vector3 light = new(Light(fill.X), Light(fill.Y), Light(fill.Z));
+                Near(light / MathF.Max(light.X, MathF.Max(light.Y, light.Z)), KeyLightModel.WonRainbow(turn));
             }
         }
 
