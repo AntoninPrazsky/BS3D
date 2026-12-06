@@ -128,6 +128,93 @@ namespace BS3D.Tools.LevelGen
             return frac >= 0.5f - halfFrac && frac <= 0.5f + halfFrac;
         }
 
+        //THE CROWN AMONG ITS ICICLES (#1278), A PROTOTYPE IN NO SET: the Tower's second level drawn to the length target,
+        //under the owner's rule of 2026-12-05 (a level is a form, not a likeness, judged from every side). The crown is
+        //not a tall level (see Column's doc) and stays as it stands, cell for cell: it is sound (the sag probe never
+        //brought it nearer the line than 8.2), and its length is what is short (12 groups, 14 shots in the play probe).
+        //
+        //AN ICICLE hangs in each of eight directions round it, on the axes and the diagonals, a ring of them seven cells
+        //out: four balls on one course and one on the next by turns, the one in the middle of the four over and under
+        //it, so every ball hangs by four links and nothing stretches, ending on a single ball at its point; in thirds,
+        //white, cyan and white (three groups: a shot on the top third takes the icicle whole). Long and short by turns, nine courses
+        //on the axes and seven on the diagonals, so the ring has a rhythm and the stand sees the short ones between the
+        //long. ⚠ Its middle stands on a whole cell (Centred's odd levels): at a free point of the ring, as the first
+        //draft had them, the narrowing courses lost their footing and four points hung in the air. ⚠ In blue below,
+        //the crown's own blue, they read from the stand as one mass with its blue bars. The crown's own ice style is the
+        //chapter's (BALLS_TOWER), and ice is what an icicle is.
+        //
+        //THE CROWN'S TIPS TAKE THEIR BAR'S COLOUR here, not the magenta accent: five colours in the level and not six,
+        //and three magenta balls a tooth against the glass were a colour the gun dealt with almost nowhere to send it.
+        //
+        //⚠ THE FIELD IS NINETEEN WIDE where the crown's is fifteen: an icicle needs a cell of air from the band's outer
+        //radius (5.3) and two cells of the field's margin, and on fifteen the two overlapped.
+
+        private const byte CROWN_ICICLES_GRID = 19;
+        private const int CROWN_ICICLES_DEPTH = 10;      //the crown's eight courses and room under them for the long icicles
+        private const int ICICLE_LONG = 9, ICICLE_SHORT = 7;   //odd, so the point is a single ball
+
+        //The icicles' middles: on the axes seven cells out, on the diagonals five and five
+        private static readonly (int X, int Z)[] ICICLES = { (7, 0), (5, 5), (0, 7), (-5, 5), (-7, 0), (-5, -5), (0, -7), (5, -5) };
+
+        /// <summary>
+        /// The crown among its icicles. Crown's own budget (44 shots, the glass every 9), the entry it is played under
+        /// (<c>level=Crown levelfile=</c>): the play probe clears it in 26 shots (24 to 29 over eight deals) where the
+        /// crown alone takes 14 (12 to 16), with no round that has nowhere to go where the crown had 12 % of them, and it
+        /// hung 0 times in 5 with the line never nearer than 7.1 and seventeen shots to spare in the dearest deal.
+        /// </summary>
+        private static Design CrownAmongIcicles() => new()
+        {
+            File = "CrownIcicles.json",
+            Name = "CrownIcicles",
+            Grid = CROWN_ICICLES_GRID,
+            Depth = CROWN_ICICLES_DEPTH,
+            Scene = SceneKind.Mountain,
+            Sky = 8,
+            Music = MUSIC_TOWER,
+            Balls = BALLS_TOWER,
+            Shots = 44,
+            CeilingStep = 9,
+            OccupiedBlock = (x, z, i, d) => CrownIciclesPart(x, z, i) != 0,
+            BlockColour = CrownIciclesColour,
+        };
+
+        /// <summary>0 air, 1 the crown, 2 an icicle's white, 3 its cyan.</summary>
+        private static int CrownIciclesPart(int x, int z, int i)
+        {
+            Centred(x, z, i, CROWN_ICICLES_GRID, out float dx, out float dz);
+
+            //The crown keeps its own eight courses at the top of the layout
+            int lift = CROWN_ICICLES_DEPTH - 8;
+            if (i >= lift && CrownOccupied(MathF.Sqrt(dx * dx + dz * dz), MathF.Atan2(dz, dx), i - lift, 8)) return 1;
+
+            int k = CROWN_ICICLES_DEPTH - 1 - i;      //courses down from the glass
+            for (int n = 0; n < ICICLES.Length; n++)
+            {
+                int length = n % 2 == 0 ? ICICLE_LONG : ICICLE_SHORT;
+                if (k >= length) continue;
+
+                //Four on an even level about the middle, the middle itself on an odd one
+                //In three by turns, white, cyan, white: the middle third is the cyan
+                if (MathF.Abs(dx - ICICLES[n].X) <= 0.5f && MathF.Abs(dz - ICICLES[n].Z) <= 0.5f)
+                    return k * 3 / length == 1 ? 3 : 2;
+            }
+
+            return 0;
+        }
+
+        private static BallType CrownIciclesColour(int x, int z, int i)
+        {
+            switch (CrownIciclesPart(x, z, i))
+            {
+                case 2: return BallType.Type4;      //white
+                case 3: return BallType.Type5;      //cyan
+            }
+
+            //The crown's bars, its tips in their bar's colour (see the block comment above)
+            Centred(x, z, i, CROWN_ICICLES_GRID, out float dx, out float dz);
+            return Sector(MathF.Atan2(dz, dx), 0f, CROWN_SECTORS, CROWN_BARS);
+        }
+
         /// <summary>
         /// The first <b>tall</b> level: a column reaching up out of shot, played from the bottom as the glass
         /// brings it down. The camera frames only the lowest <c>FRAMED_LEVELS</c> of a field this deep (see

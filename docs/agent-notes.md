@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-06 — #1278 Crown mezi rampouchy, prototyp — desktop RDT-PC, Claude Code
+
+Hotovo: prototyp `CrownIcicles` (v žádné sadě): koruna beze změny tvaru (není vysoká a je pevná), kolem ní osm rampouchů ze skla (střídavě 9 a 7 pater, bílá, azurová, bílá). Fialové špičky koruny mají barvu svého pruhu. Sonda 26 střel (24–29) proti 14, kola bez možnosti střelby 0 % proti 12 %; zavěšení 0 z 5. Pole 19.
+
+Poučení: barva, kterou dělo podá a není kam s ní, je ztracené kolo (fialové špičky u skla). Kus v barvě figury s ní ze stanoviště splyne.
+
+Otevřené: majitel si prototyp zahraje (`C:\Users\panrd\AI\output\level-length\crown.cmd`, pod vlastním záznamem Crown, hudba nebula-berlin).
+
 ## 2026-12-06 — #1322 styly kuliček sedmi scén v1.0 — desktop RDT-PC, Claude Code
 
 Hotovo: majitel na stránce (https://claude.ai/artifact/N3Tid8uzHTy6VhpDQz7a46) vybral ke každé scéně styl a jednou výběr změnil. Platí poslední: Louka bublina a Hory led beze změny; Poušť vinyl (byl mramor), Polární záře mramor (vlna), Jeskyně drahokam (mramor), Cirkus vlna (vinyl), Neonové město kov (drahokam). `CampaignSet` `BALLS_*`, 50 levelů přegenerováno, jejich online žebříčky začnou znovu.
