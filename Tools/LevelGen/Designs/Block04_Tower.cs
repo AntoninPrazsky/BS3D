@@ -165,7 +165,9 @@ namespace BS3D.Tools.LevelGen
         {
             File = "Ten.json",
             Name = "Column",
-            Grid = 11,
+            //Thirteen wide since #1278, where it was eleven: the column is still five cells across, and the two cells more
+            //on each side are the room its posts hang in (see ColumnPostsPart)
+            Grid = COLUMN_POSTS_GRID,
             //The whole point. FIELD_LEVELS is 16 everywhere else; this field is 34 deep, of which 24 carry
             //balls — a layout half again as tall as an ordinary level's entire field, and the camera frames
             //18 of it (GameplayScreen.FRAMED_LEVELS). The ten empty levels under it are the usual growth room.
@@ -177,19 +179,13 @@ namespace BS3D.Tools.LevelGen
             Sky = 8,
             Music = MUSIC_TOWER,
                 Balls = BALLS_TOWER,
-            Shots = 90,
+            //50 and the glass every 5 since #1278 (90 and 5 before, when the probe cleared it in 11): the play probe
+            //clears it in 30 shots (29 to 33 over eight deals), and it hung 0 times in 5 with the line never nearer
+            //than 7.0. The glass every 5 is kept: on a tall level the descent is how the level is fed
+            Shots = 50,
             CeilingStep = 5,
-            //Five cells across, against the pack's eleven. Twenty-four levels of a thirteen-wide disc would
-            //be well over a thousand constrained bodies; this is ~500, in Colossus's family, and a tall level is
-            //meant to last through its height rather than its mass.
-            Occupied = (r, ang, i, depth) => r <= 2.6f,
-            //Bands two levels thick around four colours: reading the column is reading what is coming, and a
-            //band is a group of ~50, so the descent keeps handing the player something worth hitting. Both of
-            //those still hold - the band is still two courses and its shell is still 45 balls - but the band
-            //is now cut into a SHELL and a CORE, one palette step apart, and that is not decoration. See
-            //COLUMN_CORE.
-            Colour = (r, ang, i, depth) => Band(i / 2 + (r > COLUMN_CORE ? 1 : 0),
-                new[] { BallType.Type1, BallType.Type5, BallType.Type7, BallType.Type3 }),
+            OccupiedBlock = (x, z, i, d) => ColumnPostsPart(x, z, i) != 0,
+            BlockColour = ColumnPostsColour,
         };
 
         /// <summary>
@@ -202,6 +198,10 @@ namespace BS3D.Tools.LevelGen
         /// 83 %, 91 % and 100 %. It is exactly the fault <see cref="One"/> records against banding a pyramid
         /// a course a colour, arriving in a shape where it is worse: a pyramid at least widens towards the
         /// glass, where a column is the same 21 cells all the way up.
+        /// </para>
+        /// <para>
+        /// ⚠ Since #1278 the shell is bricked (<see cref="ColumnPostsColour"/>) and a band's core takes its first brick's colour,
+        /// so the core is no longer a group of its own; the paragraphs below are why a band is not one colour round.
         /// </para>
         /// <para>
         /// Splitting each band into two concentric regions fixes it <b>without touching the bands</b>, which is
@@ -221,7 +221,8 @@ namespace BS3D.Tools.LevelGen
         /// </summary>
         private const float COLUMN_CORE = 1.2f;
 
-        //THE COLUMN AMONG ITS POSTS (#1278), A PROTOTYPE IN NO SET: the Tower's first level drawn to the length target,
+        //THE COLUMN AMONG ITS POSTS (#1278): the Tower's first level drawn to the length target (the owner played it on
+        //2026-12-06: "the level looks good, it is fun and just long enough"),
         //under the owner's rule of 2026-12-05 (a level is a form, not a likeness, judged from every side) and his choice of
         //2026-12-06 for this chapter: the tall levels keep their premise, a layout deeper than the camera frames that the
         //glass brings down, and gain pieces that come down into view with it.
@@ -252,29 +253,6 @@ namespace BS3D.Tools.LevelGen
         private const byte COLUMN_POSTS_GRID = 13;
 
         private static readonly BallType[] COLUMN_BRICKS = { BallType.Type1, BallType.Type5, BallType.Type7, BallType.Type3 };
-
-        /// <summary>
-        /// The column among its posts. 50 shots and the glass every 5, Totem's budget, the entry it is played under
-        /// (<c>level=Totem levelfile=</c>; the glass every 5 is Column's own, which feeds a tall level): the play probe
-        /// clears it in 30 shots (29 to 33 over eight deals) where the column as it stands takes 11 (9 to 12) of its 90,
-        /// and it hung 0 times in 5 with the line never nearer than 7.0 and eighteen shots to spare in the dearest deal.
-        /// </summary>
-        private static Design ColumnAmongPosts() => new()
-        {
-            File = "ColumnPosts.json",
-            Name = "ColumnPosts",
-            Grid = COLUMN_POSTS_GRID,
-            Depth = 24,
-            FieldLevels = 34,
-            Scene = SceneKind.Mountain,
-            Sky = 8,
-            Music = MUSIC_TOWER,
-            Balls = BALLS_TOWER,
-            Shots = 50,
-            CeilingStep = 5,
-            OccupiedBlock = (x, z, i, d) => ColumnPostsPart(x, z, i) != 0,
-            BlockColour = ColumnPostsColour,
-        };
 
         /// <summary>0 air, 1 the column, 2 a post.</summary>
         private static int ColumnPostsPart(int x, int z, int i)
