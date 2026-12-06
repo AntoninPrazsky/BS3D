@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-06 — #1313 #1314 BallRenderSet a InstancedModelRenderer po částech shaderu — desktop RDT-PC, Claude Code (bs3d-c2)
+
+Hotovo: `BallRenderSet` má partial soubor pro styly (`.Styles.cs`) a po jednom pro každý zvláštní druh (`.Rock.cs` … `.Buckshot.cs`). Pojmenování odpovídá částem `Shaders/InstancedModel`. `BallDrawFrame` má vlastní soubor (merge 98672707). `InstancedModelRenderer` má cestu Potato v `.Potato.cs`. Vlastnosti zůstaly v jednom souboru, protože každý uniform žije na třech místech: ve vlastnosti, v `InitializeEffect` a v `SelectTechniqueAndParameters`. Rozdělení po materiálech by proto každou změnu roztrhalo do více souborů. Souhrn třídy přiřazuje skupiny vlastností k `.fxh` (merge 2cfd098c).
+
+Poučení ⚠: v partial souborech se mění pořadí i u inicializací instančních polí, protože ty stojí v prologu konstruktoru. Před rozdělením ověř, že žádná z nich nečte jiné pole. `ildiff.cs` porovnává prolog jako multimnožinu; změněná výchozí hodnota se ukázala jako rozdíl. IL obou knihoven vyšlo SAME.
+
+Otevřené: z #1311 zbývá #1316, který čeká na #1301.
+
 ## 2026-12-06 — #1315 hotovo: PotatoBackdrop po scénách, ArenaIsland a savana vcelku — desktop RDT-PC, Claude Code (bs3d-c2)
 
 Hotovo: čtyři meshe z `PotatoBackdrop.cs` mají vlastní soubory a třída je partial. Každá scéna má `Potato/PotatoBackdrop.<Scene>.cs` (13 souborů) a hlavní soubor (605 řádků místo 2471) drží jen sdílené části. `ArenaMembers` má vlastní soubor. `ArenaIsland` zůstal vcelku: konstruktor staví readonly renderery všech částí najednou a tabulky podle scén jsou jeden návrh po rodinách. Savana taky vcelku (jeden konstruktor nad jedním rng).
