@@ -20,6 +20,12 @@ Pravidla:
 
 ---
 
+## 2026-12-06 — #1270 hudba pro v1.0 uzavřena — desktop RDT-PC, Claude Code
+
+majitel: `ember-punk-01` (Basket) a `ember-stoner` (Bridge) zůstávají („Obě nech“). Byla to poslední otevřená položka #1270: rodiny přiřazené scénám, jeho výběry zapečené, `summit-postrock` přegenerovaný v #1289. Issue zavřené.
+
+---
+
 ## 2026-12-06 — #1323 #1309 #1326 verdikty OK — desktop RDT-PC, Claude Code
 
 majitel: OK na všech třech (stránka WEATWE6BjLJphWXNsRCrTY, db `odpovedi`, 22:14; v chatu „Všude jsem odpověděl OK“). Balónkové logo, větší pohár a silnější okraj desek zůstávají; issues zavřené s odpovědí. Verdiktů mimo newcomer ve frontě: 0.
