@@ -142,8 +142,10 @@ float ValueNoise3(float3 p)
 }
 
 //Four octaves, normalized to 0..1. Everything that has to READ as structure on screen goes through this;
-//two-octave work is spelled out at the call site where it is cheap enough to matter.
-float Fbm3(float3 p)
+//two-octave work is spelled out at the call site where it is cheap enough to matter. Value noise, so not Noise.fxh's
+//Fbm3 (gradient noise turned between octaves): the two shared one name until #1318, and HLSL would have taken them
+//for overloads had this file ever included Noise.fxh.
+float ValueFbm3(float3 p)
 {
     float sum = ValueNoise3(p);
     sum += 0.5 * ValueNoise3(p * 2.03 + 17.1);
@@ -200,14 +202,14 @@ float3 MilkyWayGlow(float3 dir, float band, out float dustExtinction)
     float3 galactic = float3(dot(dir, right), dot(dir, GalacticPole) * 1.6, dot(dir, forward));
 
     //Two scales of star cloud: patches, and a finer grain inside them
-    float clouds = Fbm3(galactic * 13.0);
+    float clouds = ValueFbm3(galactic * 13.0);
     float grain = Fbm3Cheap(galactic * 38.0 + 5.7);
     float structure = saturate((clouds - 0.44) * 2.8 + 0.5) * (0.55 + 0.72 * grain);
 
     //The dust. Its own squash again, and much finer than the clouds it cuts across - a lane has to be
     //narrow against the glow to read as something standing in front of it. Smoothstepped so it is lanes and
     //not a haze, and never taken all the way to zero or the band would be cut into detached islands.
-    float dust = Fbm3(galactic * float3(1.0, 1.5, 1.0) * 16.0 + 61.0);
+    float dust = ValueFbm3(galactic * float3(1.0, 1.5, 1.0) * 16.0 + 61.0);
     float lanes = smoothstep(0.44, 0.70, dust);
 
     //Faded out with the band, which the glow is but the extinction was not. The dust noise is full strength
@@ -262,7 +264,7 @@ float3 Nebulae(float3 dir, out float transmittance)
                 Fbm3Cheap(sample * 1.13 + 27.9),
                 Fbm3Cheap(sample * 0.91 + 53.1)) - 0.5;
 
-            float body = Fbm3(sample * 1.6 + warp * shape.w);
+            float body = ValueFbm3(sample * 1.6 + warp * shape.w);
 
             //Spread hard about its own mean before it is used. A timid mottle is exactly what the ACES
             //curve flattens into one tone, and a nebula that is one tone is a smudge.
@@ -634,7 +636,7 @@ float3 Planet(float3 dir, float pixelAngle, out float coverage)
     //shear along longitude gives them the drawn-out swirl a gas giant has at every band boundary
     float shear = Fbm3Cheap(local * 2.2 + 9.4) - 0.5;
     float3 banded = float3(local.x, latitude * PlanetBandScale + shear * 1.7, local.z);
-    float bands = Fbm3(banded * float3(0.9, 1.0, 0.9) + 3.0);
+    float bands = ValueFbm3(banded * float3(0.9, 1.0, 0.9) + 3.0);
     bands = saturate((bands - 0.45) * 2.3 + 0.5);
 
     float3 albedo = lerp(PlanetColorDark, PlanetColorLight, bands);

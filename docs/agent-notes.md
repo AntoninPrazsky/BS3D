@@ -20,6 +20,13 @@ Pravidla:
 
 ---
 
+## 2026-12-06 — #1318 dohody mezi shadery a C# — desktop RDT-PC, Claude Code (bs3d-c2)
+
+Hotovo: jméno pomocné funkce patří jednomu efektu (`ShaderHelperNamesTests`). Výjimkou jsou vstupní body průchodů a `TerrainHeight`/`TerrainHeightAt`/`PlainHeight`. Rozdílné funkce dostaly jméno svého efektu (`MarsCraterLayer`, `AuroraSastrugi`, `SaucerBulbs`, `ValueFbm3` a další) a `Blast.fx` bere `Hash21` z `Noise.fxh`. Všech 61 `.xnb` vyšlo pro DX bajt po bajtu stejně, změněných devět i pro GL. `ShaderConstantAgreementTests` porovnává 191 konstant shader/C# podle jména, šest pod jiným jménem a pět funkcí přepsaných člen po členu podle jejich čísel. Tabulka dohod je v `docs/rendering/noise-and-shared-headers.md`.
+⚠ Čistá kompilace shaderů trvá pro DX 111 s a pro GL 581 s (Dream sám asi 100 s).
+⚠ `perl 's/x/\\bY/'` i Python v heredocu zapíší místo `\b` backspace. Regex v testu pak tiše nic nenajde, proto `grep -c $'\x08'`.
+Otevřené: funkce v `OffworldGround` (Mars, Měsíc) jsou záměrně bez stráže.
+
 ## 2026-12-06 — #1312 Render/ roztříděný do složek — desktop RDT-PC, Claude Code (bs3d-c2)
 
 Hotovo: 203 souborů `Prazsky.Core/Render` je v `Frame/`, `Meshes/`, `Gameplay/`, `Setting/`, `Potato/`, `Planting/`, `Scenes/` a `Scenes/<Scéna>/` (scéna se třemi a více vlastními soubory). Kořen je prázdný a jmenné prostory se nezměnily. Tabulka „Where things are in `Render/`“ a pravidlo, kam patří nový soubor, jsou v `docs/libraries.md`. Testy čtou zdroják podle jména (`Repository.CoreSource`), takže další přesun je nerozbije. Dekompilace `Prazsky.Core.dll` před přesunem a po něm: 419 typů shodných.

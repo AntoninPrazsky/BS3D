@@ -27,7 +27,7 @@ namespace BS3D.Tests
 
         //Where Saucer.fx paints and lights things, written out here rather than read off the builder, so where the builder puts
         //a part is checked against the shader and not against the builder's own formula: RIM_LIGHTS and TOP_LIGHTS, whose
-        //Bulbs and BulbHalo centre bulb i in the middle of its slot, and CREW, whose figure k stands where
+        //SaucerBulbs and BulbHalo centre bulb i in the middle of its slot, and CREW, whose figure k stands where
         //frac(angle / 2pi * CREW + 0.25) is a half
         private const int RIM_LIGHTS = 24, TOP_LIGHTS = 16, CREW = 3;
         private static float PaintedBulb(int i, int count) => MathHelper.TwoPi * (i + 0.5f) / count;

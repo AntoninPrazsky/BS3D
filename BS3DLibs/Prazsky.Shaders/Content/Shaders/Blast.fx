@@ -42,6 +42,7 @@
 //flash is meant to bloom, and a blast that does not bloom is an orange blob. SM 5.0.
 
 #include "ShaderTarget.fxh"
+#include "Noise.fxh"
 
 #define MAX_BLASTS 8
 
@@ -470,24 +471,18 @@ BlastVertexOutput BlastVS(BlastVertexInput input)
 }
 
 //Cheap value noise for the fireball's outline and body. No gradient ops anywhere in it, so it is safe inside the
-//branch below; the quad is a few dozen pixels across at play distance, so its cost is a rounding error.
-float Hash(float2 p)
-{
-    p = frac(p * float2(123.34, 456.21));
-    p += dot(p, p + 45.32);
-    return frac(p.x * p.y);
-}
-
+//branch below; the quad is a few dozen pixels across at play distance, so its cost is a rounding error. Its hash is
+//Noise.fxh's Hash21, of which this file kept a copy under a name of its own until #1318.
 float ValueNoise(float2 p)
 {
     float2 cell = floor(p);
     float2 f = frac(p);
     f = f * f * (3.0 - 2.0 * f);
 
-    float a = Hash(cell);
-    float b = Hash(cell + float2(1.0, 0.0));
-    float c = Hash(cell + float2(0.0, 1.0));
-    float d = Hash(cell + float2(1.0, 1.0));
+    float a = Hash21(cell);
+    float b = Hash21(cell + float2(1.0, 0.0));
+    float c = Hash21(cell + float2(0.0, 1.0));
+    float d = Hash21(cell + float2(1.0, 1.0));
 
     return lerp(lerp(a, b, f.x), lerp(c, d, f.x), f.y);
 }

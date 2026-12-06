@@ -363,7 +363,7 @@ namespace Prazsky.Core.Render
         }
 
         /// <summary>Bulb <paramref name="i"/>'s bearing round a ring of <paramref name="count"/>: the middle of its slot, where
-        /// <c>Saucer.fx</c>'s <c>Bulbs</c> and <c>BulbHalo</c> centre it.</summary>
+        /// <c>Saucer.fx</c>'s <c>SaucerBulbs</c> and <c>BulbHalo</c> centre it.</summary>
         internal static float BulbBearing(int i, int count) => MathHelper.TwoPi * (i + 0.5f) / count;
 
         //A point of the top's slope at radius r on bearing 0 (+X), and its normal

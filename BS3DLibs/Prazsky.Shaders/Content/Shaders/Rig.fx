@@ -91,7 +91,7 @@ RigVertexOutput RigVS(RigVertexInput input)
 }
 
 //How far inside the band from a to b x stands, softened over aa either side of each edge
-float Band(float x, float a, float b, float aa)
+float RigBand(float x, float a, float b, float aa)
 {
     return smoothstep(a - aa, a + aa, x) * (1.0 - smoothstep(b - aa, b + aa, x));
 }
@@ -108,11 +108,11 @@ float3 HelipadAlbedo(float2 p, float aa, float netWidth)
     float edge = max(max(abs(p.x), abs(p.y)), max(abs(p.x + p.y), abs(p.x - p.y)) * 0.70710678) / 0.92387953;
 
     float3 albedo = HELIDECK_GREEN;
-    albedo = lerp(albedo, MARKING_YELLOW, Band(r, 0.50, 0.60, aa));
-    float upright = Band(abs(p.x), 0.12, 0.20, aa) * (1.0 - smoothstep(0.28 - aa, 0.28 + aa, abs(p.y)));
+    albedo = lerp(albedo, MARKING_YELLOW, RigBand(r, 0.50, 0.60, aa));
+    float upright = RigBand(abs(p.x), 0.12, 0.20, aa) * (1.0 - smoothstep(0.28 - aa, 0.28 + aa, abs(p.y)));
     float bar = (1.0 - smoothstep(0.16 - aa, 0.16 + aa, abs(p.x))) * (1.0 - smoothstep(0.035 - aa, 0.035 + aa, abs(p.y)));
     albedo = lerp(albedo, MARKING_WHITE, max(upright, bar));
-    albedo = lerp(albedo, MARKING_WHITE, Band(edge, 0.90, 0.96, aa));
+    albedo = lerp(albedo, MARKING_WHITE, RigBand(edge, 0.90, 0.96, aa));
 
     float2 cells = float2(p.x + p.y, p.x - p.y) * NET_CELLS;
     float2 f = abs(frac(cells) - 0.5);

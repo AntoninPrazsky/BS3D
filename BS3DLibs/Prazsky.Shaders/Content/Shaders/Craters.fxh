@@ -1,7 +1,8 @@
 //Crater helpers the moon and Mars share (#581), byte-identical in both until they moved here - Mars's craters
 //are the moon's construction, and the two copies were one edit away from drifting the way #579 found the
-//aurora's floor had. The crater LAYERS themselves (CraterLayer, CraterField) stay in each scene: the moon's
-//carries its own shadow terms and they have genuinely diverged. Needs Noise.fxh included first.
+//aurora's floor had. The crater LAYERS themselves stay in each scene, under names of their own (#1318): the moon's
+//CraterLayer and CraterField carry its shadow terms, Mars's MarsCraterLayer and MarsCraterField do not, and the two
+//have genuinely diverged. Needs Noise.fxh included first.
 
 //Each octave is TURNED TO ITS OWN BEARING before it is cut into cells, and the fourth (the pixel shader's
 //5-unit detail layer) with them. A separate seed makes two lattices share no crater; it does not stop them

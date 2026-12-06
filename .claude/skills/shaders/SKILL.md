@@ -43,6 +43,11 @@ description: How to add and wire custom HLSL effects (.fx) in BS3D — content p
    load (#1134); any other hash copied to C# has no such probe, and on a GPU that rounds a multiply-add otherwise
    it is quanta off. Do not make it `precise` to fix that: it spreads through the whole noise and cost the
    reference APU up to 1.2 ms ("The terrain mirrors" in `docs/scenes/terrain-grids-and-mirrors.md`).
+   **A helper's name belongs to one effect** (`ShaderHelperNamesTests`): a second, different function under the same
+   name in another effect is named for whose it is (`MarsCraterLayer`), a same one moves into a header. **A constant
+   or a function C# copies from a shader keeps the shader's name and is entered in `ShaderConstantAgreementTests`**
+   (its `Mirrors`, `Renamed` or `Transcriptions`) in the same change ("One name, one function" and "Agreements
+   between a shader and C#" in `docs/rendering/noise-and-shared-headers.md`, #1318).
 5. **Guard a `pow`, a `sqrt` and a `normalize`, and know which guards the compiler keeps** (#1252, "A pixel that is not
    a number" in `docs/rendering/strict-drivers.md`). It takes `isfinite()` away always, and `saturate()` and `max(.., 0)`
    round anything made of a sine or a cosine: write `max(0.5 + 0.5 * sin(x), 1e-6)`. `python Tools/shader-sine-guards.py
