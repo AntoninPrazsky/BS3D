@@ -415,6 +415,36 @@ namespace Prazsky.Core.Render
         private const float PRESENTED_MIN_GROUND_LUMINANCE = 0.05f;
 
         /// <summary>
+        /// Below this luminance a colour is too dark for its hue to be trusted (#1310): <see cref="LiftInHue"/> blends
+        /// from the colour's own hue at and above it to a flat grey at zero, so a near-black rig's stray impurity is not
+        /// scaled into a tint (the Moon's sky is about 0.001).
+        /// </summary>
+        private const float PRESENTED_HUE_TRUSTED_LUMINANCE = 0.03f;
+
+        /// <summary>
+        /// <b>How strongly the scene reaches the presented metal</b> (#1310), one figure for every scene, as the owner's
+        /// note asked: 0 is the cup before #1310 less its dark edge (the dark-scene floor a flat grey, no rim light), 1
+        /// lifts the floor wholly in the scene's own hue (<see cref="LiftInHue"/>) and draws the rim light at
+        /// <see cref="PRESENTED_RIM_GAIN"/>. The Fresnel band mirrors the scene in its own colour at any value (the
+        /// shader's split of Schlick, InstancedModel/PolishedMetal.fxh), and the alloy's own part keeps half its hue.
+        /// </summary>
+        public const float PRESENTED_SCENE_INFLUENCE = 1f;
+
+        /// <summary>
+        /// How bright the polished cup's rim light is at full <see cref="PRESENTED_SCENE_INFLUENCE"/>
+        /// (<see cref="InstancedModelRenderer.PolishedRimColor"/>, #1310), in linear radiance on the accent's brightest
+        /// channel. At 0.45 the aurora's green rim was a pixel nobody would see at 1920x1080.
+        /// </summary>
+        private const float PRESENTED_RIM_GAIN = 0.7f;
+
+        /// <summary>
+        /// How much more saturated the rim's accent is than the rig's back light (#1310), the saturation measured against
+        /// its brightest channel and capped at a pure hue. A dome's back light is white lerped half-way to its zenith
+        /// (<see cref="SKY_TINT_STRENGTH"/>), pale by construction, and the rim is meant to read as the scene's colour.
+        /// </summary>
+        private const float PRESENTED_ACCENT_SATURATION = 2f;
+
+        /// <summary>
         /// Pushes the rig onto a renderer that must stay legible whatever dome it is read against — the
         /// trophy cup (#232's second half). <see cref="ApplyTo(InstancedModelRenderer)"/>'s ordinary push is exactly right for most of
         /// every scene: the cup reflects the level's own dome, which is the whole point of enrolling
@@ -423,14 +453,14 @@ namespace Prazsky.Core.Render
         /// on being <i>read</i> against a scene the player is looking at needs a floor the scene itself does
         /// not have to keep.
         /// <para>
-        /// <b>The floor LIFTS rather than SCALES, and that is deliberate.</b> Scaling a near-black colour up to
-        /// the floor's luminance divides by whatever tiny value it started at, so a sky ambient of
-        /// <c>(0.001, 0.001, 0.002)</c> would come out through a ~350× multiplier — any small colour impurity
-        /// in it amplified into a stray tint, and undefined outright at exactly zero. Adding a flat grey lift
-        /// instead — just enough to bring the luminance up to the floor, nothing more — is well-defined at
-        /// every input, costs nothing when a dome already clears the floor on its own (every clear-day scene:
-        /// the lift is zero and the push is untouched), and reads as what it is: moonlight added under a scene
-        /// too dark to read a reward against, not the scene's own colour turned up.
+        /// <b>The polished metal is lifted in the scene's own hue</b> (#1310): its sky and ground are scaled up to the
+        /// floor's luminance (<see cref="LiftInHue"/>), so the light added under a dark scene is that scene's colour and
+        /// the cup's Fresnel band mirrors the aurora's blue-green and the big top's red, and it gets a rim light in the
+        /// rig's back light (<see cref="PresentedAccent"/>). Every other presented part (the gems, the crystal) and the
+        /// Potato path, which has no polished technique, keep the flat grey lift below: it is well-defined at every input,
+        /// costs nothing when a dome already clears the floor, and reads as moonlight added under a scene too dark to
+        /// read a reward against. Before #1310 the metal took the grey lift too, and the seven v1.0 scenes all sit
+        /// under the sky's floor, so a grey of 0.12 to 0.31 outweighed every scene's own sky in the cup.
         /// </para>
         /// </summary>
         public void ApplyToPresented(InstancedModelRenderer renderer)
@@ -439,8 +469,58 @@ namespace Prazsky.Core.Render
 
             ApplyTo(renderer);
 
+            if (renderer.PolishedMetal && !renderer.Potato)
+            {
+                renderer.SkyColor = LiftInHue(renderer.SkyColor, PRESENTED_MIN_SKY_LUMINANCE, PRESENTED_SCENE_INFLUENCE);
+                renderer.GroundColor = LiftInHue(renderer.GroundColor, PRESENTED_MIN_GROUND_LUMINANCE, PRESENTED_SCENE_INFLUENCE);
+                renderer.PolishedRimColor = PresentedAccent(BackTint) * (PRESENTED_RIM_GAIN * PRESENTED_SCENE_INFLUENCE);
+                return;
+            }
+
             renderer.SkyColor = FloorLuminance(renderer.SkyColor, PRESENTED_MIN_SKY_LUMINANCE);
             renderer.GroundColor = FloorLuminance(renderer.GroundColor, PRESENTED_MIN_GROUND_LUMINANCE);
+        }
+
+        /// <summary>
+        /// A colour raised to <paramref name="minLuminance"/> in its own hue when it is darker (#1310): the shortfall is
+        /// added as <paramref name="hueShare"/> of the colour's chromaticity at unit luminance and the rest as a flat grey,
+        /// and below <see cref="PRESENTED_HUE_TRUSTED_LUMINANCE"/> the share fades to grey. The result's luminance is
+        /// exactly the floor either way, as both the chromaticity and the grey have a luminance of one.
+        /// </summary>
+        public static Vector3 LiftInHue(Vector3 color, float minLuminance, float hueShare)
+        {
+            float luminance = ColorSpace.Luminance(color);
+            float shortfall = minLuminance - luminance;
+
+            if (shortfall <= 0f) return color;
+
+            float share = hueShare * MathHelper.Clamp(luminance / PRESENTED_HUE_TRUSTED_LUMINANCE, 0f, 1f);
+            Vector3 hue = share > 0f ? Vector3.Lerp(Vector3.One, color / luminance, share) : Vector3.One;
+
+            return color + hue * shortfall;
+        }
+
+        /// <summary>
+        /// The scene's accent for the presented metal's rim light (#1310), at unit brightness on its brightest channel:
+        /// the rig's back light, the light that grazes a silhouette, in its own hue with <see cref="PRESENTED_ACCENT_SATURATION"/>
+        /// times its saturation, capped at a pure hue. For a dome that is its zenith's hue; a scene that states its rig
+        /// states it (the aurora's curtains, the big top's warm spots).
+        /// </summary>
+        public static Vector3 PresentedAccent(Vector3 backTint)
+        {
+            float brightest = MathF.Max(backTint.X, MathF.Max(backTint.Y, backTint.Z));
+
+            if (brightest <= 0f) return Vector3.Zero;
+
+            Vector3 normalised = backTint / brightest;
+            float darkest = MathF.Min(normalised.X, MathF.Min(normalised.Y, normalised.Z));
+            float saturation = 1f - darkest;
+
+            if (saturation <= 0f) return Vector3.One;
+
+            float boost = MathF.Min(PRESENTED_ACCENT_SATURATION, 1f / saturation);
+
+            return Vector3.One - (Vector3.One - normalised) * boost;
         }
 
         private static Vector3 FloorLuminance(Vector3 color, float minLuminance)
