@@ -20,6 +20,16 @@ Pravidla:
 
 ---
 
+## 2026-12-06 — #1278 Coronet je na svém místě — desktop RDT-PC, Claude Code
+
+Hotovo: majitel si prototyp zahrál (tvar vypadá dobře, level baví, patří k delším a netrvá příliš; 12 a 18 střel ze 42) a `CoronetPosts` nahradil Coronet (level 48): čtyři hroty, pod každým oblouk prstence, čtyři sloupky, krystal. Rozpočet zůstal 42/8. Sonda 23 střel (20–28), zavěšení 0 z 5. Osm z deseti levelů Aurory je překresleno.
+
+Rozhodnutí majitele: „možná až moc barev“. Oranžová, kterou jsem přidal, je pryč; co visí, nosí barvy koruny (modrá nahoře, červená dole).
+
+Poučení: přídavek si bere barvu, kterou figura už má, tam, kde vedle té barvy nestojí. S cestou jedním výstřelem (hrot shodí oblouk) hraje majitel na polovinu střel sondy.
+
+Otevřené: prototyp Guitar. Launcher `C:\Users\panrd\AI\output\level-length\coronet.cmd`.
+
 ## 2026-12-05 — #1278 Coronet mezi sloupky, prototyp — desktop RDT-PC, Claude Code
 
 Hotovo: prototyp `CoronetPosts` (`Levels/Prototypes`, v žádné sadě), první podle pravidla „level je tvar, ne podoba“: čtyři hroty a pod každým oblouk prstence, v rozích čtyři zkroucené sloupky, uprostřed krystal se skleněným pásem. Sonda 22 střel (21–26) proti 19; zavěšení 0 z 5.
