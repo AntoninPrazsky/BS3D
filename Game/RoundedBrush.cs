@@ -41,15 +41,21 @@ namespace BS3D
         /// </summary>
         internal static Color EdgeTint = Color.White;
 
-        /// <summary>The edge's width, in design units: 3, a pixel and a half at 1080 lines rounded to two, three at 2160.</summary>
-        internal const int EDGE_UNITS = 3;
+        /// <summary>
+        /// The edge's width, in design units: 6, three pixels at 1080 lines, four and a half at 1600, six at 2160 (#1326, the
+        /// owner's "a little thicker" on #1305's 3; 4.5 measured a quarter of a pixel thicker at 1080 lines, which nobody
+        /// could see). Drawn to a quarter of a pixel, its last pixel antialiased: rounded to whole pixels, 3 had come out 2
+        /// at 1080 lines and at 1600 alike, so one width read thicker at one height than at another.
+        /// </summary>
+        internal const float EDGE_UNITS = 6f;
 
         //How far down a plate the sheen reaches and how far up the shade, as shares of its height
         private const float SHEEN_SHARE = 0.45f;
         private const float SHADE_SHARE = 0.45f;
 
-        //Per (radius, edge): a disc 2r across and a ring of the edge's width round it, white coverage, made on first use. A
-        //texture outlives a device reset; the sizes in use are a handful (each radius at the menu's scale, and a small slab's own).
+        //Per (radius, edge in quarter pixels): a disc 2r across and a ring of the edge's width round it, white coverage,
+        //made on first use. A texture outlives a device reset; the sizes in use are a handful (each radius at the menu's
+        //scale, and a small slab's own).
         private static readonly Dictionary<long, (Texture2D Disc, Texture2D Ring)> _corners = new();
 
         //A vertical ramp of coverage, 1 at its top to 0 at its foot, and its mirror. Long enough that a sub-range of it, cut
@@ -103,8 +109,11 @@ namespace BS3D
                 return;
             }
 
-            int e = Math.Clamp((int)MathF.Round(EDGE_UNITS * Scale), 1, r);
-            (Texture2D disc, Texture2D ring) = Corners(r, e);
+            //The edge to a quarter pixel: e whole pixels and a last one of coverage part, drawn as the same colour scaled
+            int quarters = Math.Clamp((int)MathF.Round(EDGE_UNITS * Scale * 4f), 4, 4 * r - 4);
+            int e = quarters / 4;
+            float part = (quarters % 4) / 4f;
+            (Texture2D disc, Texture2D ring) = Corners(r, quarters);
 
             bool edged = _edgeTop != default || _edgeBottom != default;
             Color top = Tint(EdgeLight(_edgeTop), color), bottom = Tint(EdgeLight(_edgeBottom), color);
@@ -127,6 +136,12 @@ namespace BS3D
             {
                 FlatBrush.Fill(context, new Rectangle(x + r, y, w - 2 * r, e), top);
                 FlatBrush.Fill(context, new Rectangle(x + r, y + h - e, w - 2 * r, e), bottom);
+
+                if (part > 0f)
+                {
+                    FlatBrush.Fill(context, new Rectangle(x + r, y + e, w - 2 * r, 1), Scaled(top, part));
+                    FlatBrush.Fill(context, new Rectangle(x + r, y + h - e - 1, w - 2 * r, 1), Scaled(bottom, part));
+                }
             }
 
             //The disc: the fill's corners, then the sheen's and the shade's at their ramp's value half-way into a corner
@@ -152,11 +167,19 @@ namespace BS3D
 
             var left = new Rectangle(x, y + r, e, h - 2 * r);
             var right = new Rectangle(x + w - e, y + r, e, h - 2 * r);
+            var leftPart = new Rectangle(x + e, y + r, 1, h - 2 * r);
+            var rightPart = new Rectangle(x + w - e - 1, y + r, 1, h - 2 * r);
 
             if (edged)
             {
                 context.Draw(_rampDown, left, top);
                 context.Draw(_rampDown, right, top);
+
+                if (part > 0f)
+                {
+                    context.Draw(_rampDown, leftPart, Scaled(top, part));
+                    context.Draw(_rampDown, rightPart, Scaled(top, part));
+                }
             }
 
             //The ramp up: the shade from the foot, the edge's sides in the foot's tone
@@ -176,6 +199,12 @@ namespace BS3D
 
             context.Draw(_rampUp, left, bottom);
             context.Draw(_rampUp, right, bottom);
+
+            if (part > 0f)
+            {
+                context.Draw(_rampUp, leftPart, Scaled(bottom, part));
+                context.Draw(_rampUp, rightPart, Scaled(bottom, part));
+            }
 
             //The ring: the edge's corners
             Quarters(context, ring, x, y, w, h, r, top, bottom, upper: true, lower: true);
@@ -211,9 +240,11 @@ namespace BS3D
         private static Color Scaled(Color c, float share) =>
             new((int)(c.R * share), (int)(c.G * share), (int)(c.B * share), (int)(c.A * share));
 
-        private static (Texture2D, Texture2D) Corners(int r, int e)
+        //The ring's width is in quarter pixels, as the edge is drawn
+        private static (Texture2D, Texture2D) Corners(int r, int quarters)
         {
-            long key = ((long)r << 16) | (uint)e;
+            long key = ((long)r << 16) | (uint)quarters;
+            float e = quarters / 4f;
 
             if (_corners.TryGetValue(key, out var pair)) return pair;
 
