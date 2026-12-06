@@ -30,6 +30,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!--The logo's alphabet (#1323): LetterShapes reads it, and so does the logo's Blender scene
+        (Tools/logo-blender/build_logo.py), by its path in this folder. One copy of the letters for both.-->
+    <EmbeddedResource Include="Render\Gameplay\LetterGlyphs.json" LogicalName="Prazsky.Core.LetterGlyphs.json" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!--The logic tests reach SceneCatalog.Check to feed it broken tables and see it refuse them (#580,
         BestPractices.md section 10), and what they hold without a graphics device: a lathe's vertices
         (LatheMesh.RingPositions, #960) and the saucer's profiles, flight and pass (#1117), among others.-->

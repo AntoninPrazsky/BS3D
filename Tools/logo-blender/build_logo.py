@@ -19,6 +19,7 @@
 # file's own: the logo is drawn fatter here than the game can afford to.
 
 import itertools
+import json
 import math
 import os
 import sys
@@ -42,15 +43,14 @@ TUBE_RADIUS = 0.17
 # each to keep a contour of its own with clear paper between the two (see CONTOUR_CLOSING).
 DAYLIGHT = 0.04
 LINE_GAP = 0.26
-# KERNING, in cap heights: what is added to the distance between two neighbours of a line (negative draws them
-# together). The layout stands every two letters so that their skeletons' facing edges are a tube and the
-# daylight apart, which leaves DAYLIGHT between their ink where the two face each other at one height. A round O
-# and a T's arm never do: the O is widest at its middle and the T at its top, so their ink stood 0.159 apart at
-# its nearest, four times every other pair's 0.040, and the line read as SHOO TER (the owner, 2026-12-03). With
-# this the end of the T's arm sits over the O's shoulder 0.040 from it, as its other end sits by the E. A line
-# is centred as it is set, so a kern moves every letter of it. There is little further to go: at -0.185 the two
-# letters' ink touches.
-KERNING = {("O", "T"): -0.137}
+# KERNING, in cap heights, is read from the alphabet's file with the glyphs (see THE ALPHABET): what is added to
+# the distance between two neighbours of a line (negative draws them together). The layout stands every two
+# letters so that their skeletons' facing edges are a tube and the daylight apart, which leaves DAYLIGHT between
+# their ink where the two face each other at one height. A round O and a T's arm never do: the O is widest at its
+# middle and the T at its top, so their ink stood 0.159 apart at its nearest, four times every other pair's 0.040,
+# and the line read as SHOO TER (the owner, 2026-12-03). With the O-T kern of -0.137 the end of the T's arm sits
+# over the O's shoulder 0.040 from it, as its other end sits by the E. A line is centred as it is set, so a kern
+# moves every letter of it. There is little further to go: at -0.185 the two letters' ink touches.
 
 # The dark rim hugging every letter, from the letter's surface, and how flat its shell is against the letter's
 # own depth (it is a fatter skin off the same skeleton, squashed towards the letter's middle plane, so from the
@@ -375,6 +375,10 @@ MARGIN = 0.30
 
 # === THE ALPHABET ===
 #
+# ONE COPY, SHARED WITH THE GAME (#1323): BS3DLibs/Prazsky.Core/Render/Gameplay/LetterGlyphs.json holds every glyph's
+# advance and splines, the kerning and the counters, and the game's menu logo reads the same file. Change a letter
+# there and both follow; its "notes" say how a glyph is written.
+#
 # Every glyph on one grid: the baseline at y = 0, the cap height at 1, the left edge of the skeleton at x = 0. A
 # glyph is its advance and its splines; a spline is a chain of segments that leave each other tangentially, so a
 # corner (the L's, the stem meeting a bar) is two splines that share the corner's point.
@@ -390,78 +394,40 @@ MARGIN = 0.30
 # the E, the R and the D read as glued together while their strokes started 0.15 beside the stem's end. (That
 # short stop was for tubes, which cut each other along a mitre when their axes meet. One skin has no mitre: the
 # two strokes leave only a groove in the inner corner, and the smoothing makes a fillet of it, see THE JOINTS.)
+#
+# The S's two bowls flow through the waist (0.29, 0.50) with a common horizontal tangent: one spline, from the
+# upper right terminal to the lower left one. The R's leg leaves the bowl's lower bar from that bar's axis. The
+# 3's waist is a cusp (both bowls open to the left), so its two bowls are two splines.
+#
+# THE COUNTERS, for the contour: it runs round a letter and never inside one, so a letter's counter is shut in the
+# contour's mask by a polygon over it. A polygon's corners lie on the strokes' axes, so its edge is under the ink
+# all the way round and it may cut a bowl's corner. An ellipse there is drawn as an 18-sided polygon.
 
-def L(x0, y0, x1, y1):
-    return ("L", x0, y0, x1, y1)
+ALPHABET_FILE = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "BS3DLibs",
+                                              "Prazsky.Core", "Render", "Gameplay", "LetterGlyphs.json"))
 
 
-def A(cx, cy, rx, ry, a0, a1):
-    return ("A", cx, cy, rx, ry, a0, a1)
+def read_alphabet(path):
+    """The glyphs, the kerning and the counters, out of the alphabet's one file, in the shapes this script uses."""
+    with open(path, encoding="utf-8") as stream:
+        alphabet = json.load(stream)
+    glyphs = {character: (glyph["advance"], [[tuple(segment) for segment in spline] for spline in glyph["splines"]])
+              for character, glyph in alphabet["glyphs"].items()}
+    kerning = {(pair["pair"][0], pair["pair"][1]): pair["by"] for pair in alphabet["kerning"]}
+    counters = {}
+    for character, shapes in alphabet["counters"].items():
+        counters[character] = []
+        for shape in shapes:
+            if "polygon" in shape:
+                counters[character].append([tuple(point) for point in shape["polygon"]])
+            else:
+                cx, cy, rx, ry = shape["ellipse"]
+                counters[character].append([(cx + rx * math.cos(math.radians(a)), cy + ry * math.sin(math.radians(a)))
+                                            for a in range(0, 360, 20)])
+    return glyphs, kerning, counters
 
 
-GLYPHS = {
-    "B": (0.62, [
-        [L(0.00, 0.00, 0.00, 1.00)],
-        [L(0.00, 1.00, 0.30, 1.00), A(0.30, 0.75, 0.26, 0.25, 90, -90), L(0.30, 0.50, 0.00, 0.50)],
-        [A(0.32, 0.25, 0.30, 0.25, 90, -90), L(0.32, 0.00, 0.00, 0.00)],
-    ]),
-    "U": (0.62, [
-        [L(0.00, 1.00, 0.00, 0.25), A(0.31, 0.25, 0.31, 0.25, 180, 360), L(0.62, 0.25, 0.62, 1.00)],
-    ]),
-    "L": (0.50, [
-        [L(0.00, 1.00, 0.00, 0.00)],
-        [L(0.00, 0.00, 0.50, 0.00)],
-    ]),
-    "E": (0.54, [
-        [L(0.00, 0.00, 0.00, 1.00)],
-        [L(0.00, 1.00, 0.54, 1.00)],
-        [L(0.00, 0.50, 0.48, 0.50)],
-        [L(0.00, 0.00, 0.54, 0.00)],
-    ]),
-    # Two bowls flowing through the waist (0.29, 0.50) with a common horizontal tangent: one spline, from the
-    # upper right terminal to the lower left one.
-    "S": (0.58, [
-        [A(0.29, 0.75, 0.29, 0.25, 20, 270), A(0.29, 0.25, 0.29, 0.25, 90, -160)],
-    ]),
-    "H": (0.62, [
-        [L(0.00, 0.00, 0.00, 1.00)],
-        [L(0.62, 0.00, 0.62, 1.00)],
-        [L(0.00, 0.50, 0.62, 0.50)],
-    ]),
-    "O": (0.80, [
-        [A(0.40, 0.50, 0.40, 0.50, 90, 450)],
-    ]),
-    "T": (0.58, [
-        [L(0.00, 1.00, 0.58, 1.00)],
-        [L(0.29, 0.00, 0.29, 1.00)],
-    ]),
-    # The leg leaves the bowl's lower bar from that bar's axis.
-    "R": (0.60, [
-        [L(0.00, 0.00, 0.00, 1.00)],
-        [L(0.00, 1.00, 0.30, 1.00), A(0.30, 0.75, 0.28, 0.25, 90, -90), L(0.30, 0.50, 0.00, 0.50)],
-        [L(0.24, 0.50, 0.60, 0.00)],
-    ]),
-    # The 3's waist is a cusp (both bowls open to the left), so its two bowls are two splines.
-    "3": (0.56, [
-        [A(0.28, 0.75, 0.28, 0.25, 160, -90)],
-        [A(0.28, 0.25, 0.28, 0.25, 90, -160)],
-    ]),
-    "D": (0.64, [
-        [L(0.00, 0.00, 0.00, 1.00)],
-        [L(0.00, 1.00, 0.28, 1.00), A(0.28, 0.50, 0.36, 0.50, 90, -90), L(0.28, 0.00, 0.00, 0.00)],
-    ]),
-}
-
-# The glyphs' counters, for the contour: it runs round a letter and never inside one, so a letter's counter is
-# shut in the contour's mask by a polygon over it. A polygon's corners lie on the strokes' axes, so its edge is
-# under the ink all the way round and it may cut a bowl's corner.
-COUNTERS = {
-    "B": [[(0.00, 0.50), (0.30, 0.50), (0.56, 0.75), (0.30, 1.00), (0.00, 1.00)],
-          [(0.00, 0.00), (0.32, 0.00), (0.62, 0.25), (0.32, 0.50), (0.00, 0.50)]],
-    "O": [[(0.40 + 0.40 * math.cos(math.radians(a)), 0.50 + 0.50 * math.sin(math.radians(a)))
-           for a in range(0, 360, 20)]],
-    "R": [[(0.00, 0.50), (0.30, 0.50), (0.58, 0.75), (0.30, 1.00), (0.00, 1.00)]],
-}
+GLYPHS, KERNING, COUNTERS = read_alphabet(ALPHABET_FILE)
 
 CAP_HEIGHT = 1.0
 

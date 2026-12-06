@@ -88,27 +88,6 @@ namespace Prazsky.Core.Render
         /// </param>
         /// <param name="sides">Facets around the tube; the outline pass asks for fewer, being one flat tone.</param>
         public LetterMesh(GraphicsDevice device, char character, float tubeRadius, int sides = DEFAULT_SIDES)
-            : this(device, character, tubeRadius, sides, CAP_RINGS, ARC_TOLERANCE, tangentCoordinates: false)
-        {
-        }
-
-        /// <summary>
-        /// The same letter at a resolution of the caller's choosing (#929): the wordmark's High and Ultra build asks
-        /// for more facets, rounder domes and finer arcs than <see cref="DEFAULT_SIDES"/>, <see cref="CAP_RINGS"/> and
-        /// <see cref="ARC_TOLERANCE"/>, since its letters are lit by a studio streak that shows every facet the old
-        /// gradient hid.
-        /// </summary>
-        /// <param name="capRings">Rings in each domed end, equator to pole.</param>
-        /// <param name="arcTolerance">How far an arc may depart from its chords, in cap heights.</param>
-        /// <param name="tangentCoordinates">
-        /// Writes the stroke's own direction in the letter's plane into every vertex's texture coordinate, which is
-        /// what a shader needs to lay a highlight ALONG a tube rather than round a sphere: the streak a round stroke
-        /// carries is the line where its normal faces the light's half vector with the tube's axis taken out of it,
-        /// and the axis is not recoverable from the normal alone. Zero (the default) leaves the coordinate empty, as
-        /// every letter was built until then.
-        /// </param>
-        public LetterMesh(GraphicsDevice device, char character, float tubeRadius, int sides, int capRings,
-            float arcTolerance, bool tangentCoordinates)
         {
             Character = char.ToUpperInvariant(character);
             TubeRadius = tubeRadius;
@@ -128,12 +107,9 @@ namespace Prazsky.Core.Render
 
             Advance = LetterShapes.Advance(Character);
 
-            if (capRings < 1) throw new ArgumentOutOfRangeException(nameof(capRings));
-            if (arcTolerance <= 0f) throw new ArgumentOutOfRangeException(nameof(arcTolerance));
-
             MeshBuilder builder = new();
             foreach (LetterStroke stroke in strokes)
-                SweepStroke(builder, stroke, tubeRadius, sides, capRings, arcTolerance, tangentCoordinates);
+                SweepStroke(builder, stroke, tubeRadius, sides);
 
             (VertexBuffer, IndexBuffer, PrimitiveCount) = builder.Build(device);
 
@@ -167,18 +143,18 @@ namespace Prazsky.Core.Render
         /// eight domes and eight overlapping hemispheres, at <see cref="CAP_RINGS"/> rings apiece.
         /// </para>
         /// </summary>
-        private static void SweepStroke(MeshBuilder builder, LetterStroke stroke, float radius, int sides,
-            int capRings, float arcTolerance, bool tangentCoordinates)
+        private static void SweepStroke(MeshBuilder builder, LetterStroke stroke, float radius, int sides)
         {
+            const int capRings = CAP_RINGS;
+
             //The skeleton, then the domes on either end of it. Sampled into a list rather than an array
             //because an arc's step count is solved from its own curvature, so the length is not known until
             //it has been walked; this runs once, at load, so the allocation is not on any frame's path.
-            List<(Vector3 Centre, Vector3 Tangent)> path = stroke.Sample(arcTolerance);
+            List<(Vector3 Centre, Vector3 Tangent)> path = stroke.Sample(ARC_TOLERANCE);
 
             int ringCount = path.Count + 2 * capRings;
             Vector3[,] ring = new Vector3[ringCount, sides];
             Vector3[,] ringNormal = new Vector3[ringCount, sides];
-            Vector2[] ringAxis = new Vector2[ringCount];
             bool[] degenerate = new bool[ringCount];
 
             for (int r = 0; r < ringCount; r++)
@@ -209,9 +185,6 @@ namespace Prazsky.Core.Render
                 }
 
                 (Vector3 centre, Vector3 tangent) = path[sample];
-
-                //The stroke's direction for the shader's streak, the dome taking its stroke's: zero unless asked for
-                if (tangentCoordinates) ringAxis[r] = new Vector2(tangent.X, tangent.Y);
 
                 float ringRadius = radius * MathF.Cos(theta);
                 Vector3 ringCentre = centre + tangent * (radius * alongTangent);
@@ -253,7 +226,7 @@ namespace Prazsky.Core.Render
                     Vector3 face = Vector3.Normalize(
                         ringNormal[r, i] + ringNormal[r, j] + ringNormal[r + 1, i] + ringNormal[r + 1, j]);
 
-                    Vector2 low = ringAxis[r], high = ringAxis[r + 1];
+                    Vector2 low = Vector2.Zero, high = Vector2.Zero;
 
                     if (highPole)
                         builder.AddTriangle(
@@ -306,6 +279,21 @@ namespace Prazsky.Core.Render
             _from = from;
             _to = to;
         }
+
+        /// <summary>True for an elliptical arc, false for a straight segment.</summary>
+        public bool IsArc => _isArc;
+
+        /// <summary>A segment's start; an arc's centre.</summary>
+        public Vector2 First => _a;
+
+        /// <summary>A segment's end; an arc's two radii (x, y).</summary>
+        public Vector2 Second => _b;
+
+        /// <summary>An arc's start and end angles in radians, signed as the pen travels; zero on a segment.</summary>
+        public float From => _from;
+
+        /// <inheritdoc cref="From"/>
+        public float To => _to;
 
         /// <summary>A straight segment from (<paramref name="x0"/>, <paramref name="y0"/>) to (<paramref name="x1"/>, <paramref name="y1"/>).</summary>
         public static LetterStroke Line(float x0, float y0, float x1, float y1) =>
@@ -367,219 +355,5 @@ namespace Prazsky.Core.Render
 
             return samples;
         }
-    }
-
-    /// <summary>
-    /// The mono-line capital alphabet the 3D wordmark is set in (#248): eleven letters and a space, which is
-    /// what "Bubble Shooter 3D" needs. Authored here rather than read out of a font — see
-    /// <see cref="LetterMesh"/>'s remarks for why a tube alphabet cannot be a text face's outlines.
-    /// <para>
-    /// Every glyph is drawn on one grid: the baseline at <c>y = 0</c>, the cap height at
-    /// <see cref="CAP_HEIGHT"/> = 1, the left sidebearing at <c>x = 0</c>, and the advance the letter's own
-    /// <b>skeleton</b> width — the tube's radius stands <i>outside</i> that on both sides, which is why a
-    /// caller's tracking has to clear two radii before any of it is read as letter spacing (see
-    /// <see cref="WordWidth"/>).
-    /// </para>
-    /// <para>
-    /// The bowls are <b>circles and half-circles, not curves fitted to a drawing</b>, so the family is
-    /// geometric — the Futura/DIN corner of the type world rather than the poster faces the 2D title is set
-    /// in. That is deliberate on two counts: a constant stroke weight is what a single tube radius can be at
-    /// all, and a round terminal wants a round letterform to sit in.
-    /// </para>
-    /// <para>
-    /// <b>S and 3 are the two that had to be constructed rather than sketched</b>, and they are worth reading
-    /// before either is touched. Both are two arcs meeting at the waist <i>with a common horizontal
-    /// tangent</i>: each bowl's centre sits one bowl-radius above or below the waist, so the waist is the
-    /// bottom of the upper circle and the top of the lower one, and the two curves flow through it instead of
-    /// meeting at a corner. What then separates an S from a 3 is only which way each bowl is travelled — the
-    /// S opens its upper bowl to the left and its lower to the right, the 3 opens both to the left. A sweep
-    /// written in the wrong direction does not make a wrong-looking letter, it makes a spiral, and that is
-    /// what the first pass of both of them was.
-    /// </para>
-    /// </summary>
-    public static class LetterShapes
-    {
-        /// <summary>The height of a capital in mesh units. Every figure in this class is a fraction of it.</summary>
-        public const float CAP_HEIGHT = 1f;
-
-        /// <summary>
-        /// The tightest bend any glyph in this alphabet makes: the smallest <b>radius of curvature</b> anywhere
-        /// on any stroke, in cap heights. A tube swept along a path curves as the path does, so a tube whose
-        /// radius reaches this <b>folds through itself</b> on the inside of that bend — the surface turns
-        /// inside out over a patch, and what shows there is a flat wrong-facing sheet where the hole should be.
-        /// <para>
-        /// <b>It is a measured figure and it is enforced</b>: <see cref="LetterMesh"/>'s constructor refuses a
-        /// tube this fat rather than building one that folds, in the manner of <c>MeshBuilder</c> refusing to
-        /// wrap its 16-bit indices. It cost a real defect to learn — the wordmark's glow shell was swept at
-        /// 0.215 and the fold filled the counters of B, O, D and 3 with flat coloured patches, which the owner
-        /// reported as looking like a hole or a gap.
-        /// </para>
-        /// <para>
-        /// The bend that sets it is <b>U's bowl</b> (an ellipse 0.31 by 0.25, whose radius of curvature at the
-        /// end of its major axis is <c>0.25² / 0.31</c>). Anything swept along this alphabet — the letter, an
-        /// outline, a glow — has to stay under it, so a caller wanting the fattest safe tube should take a
-        /// fraction of this rather than a figure of its own. Re-derive it if any arc in the table below is
-        /// re-drawn: for an ellipse of semi-axes <c>a</c> and <c>b</c> the minimum is <c>min(a², b²) /
-        /// max(a, b)</c>, and a straight segment never bends at all.
-        /// </para>
-        /// </summary>
-        public const float MIN_BEND_RADIUS = 0.2016f;
-
-        //A space is an advance and nothing else. Narrow for a wordmark whose words are stacked on their own
-        //lines anyway: it only ever separates words inside one line, which this title never has.
-        private const float SPACE_ADVANCE = 0.30f;
-
-        //THE ALPHABET. Read the class remarks on S and 3 before touching either.
-        private static readonly Dictionary<char, (float Advance, LetterStroke[] Strokes)> GLYPHS = new()
-        {
-            //Stem, then the two bowls with their bars. The lower bowl is wider than the upper one, which is
-            //what stops a B reading as an 8 — and both are half-circles travelled downwards, so they are
-            //written with the larger angle first.
-            ['B'] = (0.62f, new[]
-            {
-                LetterStroke.Line(0.00f, 0.00f, 0.00f, 1.00f),
-                LetterStroke.Line(0.00f, 1.00f, 0.30f, 1.00f),
-                LetterStroke.Arc(0.30f, 0.75f, 0.26f, 0.25f, 90f, -90f),
-                LetterStroke.Line(0.30f, 0.50f, 0.00f, 0.50f),
-                LetterStroke.Arc(0.32f, 0.25f, 0.30f, 0.25f, 90f, -90f),
-                LetterStroke.Line(0.32f, 0.00f, 0.00f, 0.00f),
-            }),
-
-            //Two stems and the half-circle bottom that joins them, swept left to right through the bottom.
-            ['U'] = (0.62f, new[]
-            {
-                LetterStroke.Line(0.00f, 1.00f, 0.00f, 0.25f),
-                LetterStroke.Arc(0.31f, 0.25f, 0.31f, 0.25f, 180f, 360f),
-                LetterStroke.Line(0.62f, 0.25f, 0.62f, 1.00f),
-            }),
-
-            ['L'] = (0.50f, new[]
-            {
-                LetterStroke.Line(0.00f, 1.00f, 0.00f, 0.00f),
-                LetterStroke.Line(0.00f, 0.00f, 0.50f, 0.00f),
-            }),
-
-            //The middle bar is short of the other two, which is the one thing that keeps an E from reading as
-            //a comb: three bars of one length have no hierarchy in them.
-            ['E'] = (0.54f, new[]
-            {
-                LetterStroke.Line(0.00f, 0.00f, 0.00f, 1.00f),
-                LetterStroke.Line(0.00f, 1.00f, 0.54f, 1.00f),
-                LetterStroke.Line(0.00f, 0.50f, 0.48f, 0.50f),
-                LetterStroke.Line(0.00f, 0.00f, 0.54f, 0.00f),
-            }),
-
-            //Both bowls start at the waist (0.29, 0.50) and are swept 250 degrees outwards: the upper one
-            //anticlockwise from the bottom of its circle round to the top right, the lower one clockwise from
-            //the top of its circle round to the bottom left. See the class remarks.
-            ['S'] = (0.58f, new[]
-            {
-                LetterStroke.Arc(0.29f, 0.75f, 0.29f, 0.25f, -90f, -340f),
-                LetterStroke.Arc(0.29f, 0.25f, 0.29f, 0.25f, 90f, -160f),
-            }),
-
-            ['H'] = (0.62f, new[]
-            {
-                LetterStroke.Line(0.00f, 0.00f, 0.00f, 1.00f),
-                LetterStroke.Line(0.62f, 0.00f, 0.62f, 1.00f),
-                LetterStroke.Line(0.00f, 0.50f, 0.62f, 0.50f),
-            }),
-
-            //One closed ellipse, and the only glyph here with no terminal at all — so the only one whose
-            //domes are both spent on the same spot, where the sweep comes back to where it started.
-            ['O'] = (0.66f, new[]
-            {
-                LetterStroke.Arc(0.33f, 0.50f, 0.33f, 0.50f, 0f, 360f),
-            }),
-
-            ['T'] = (0.58f, new[]
-            {
-                LetterStroke.Line(0.00f, 1.00f, 0.58f, 1.00f),
-                LetterStroke.Line(0.29f, 0.00f, 0.29f, 1.00f),
-            }),
-
-            //B's upper half with a leg. The leg starts INSIDE the bar rather than at its end, so the joint is
-            //a fork rather than a hinge — at a round nib's weight a leg hung off the bowl's tip reads as a
-            //broken letter.
-            ['R'] = (0.60f, new[]
-            {
-                LetterStroke.Line(0.00f, 0.00f, 0.00f, 1.00f),
-                LetterStroke.Line(0.00f, 1.00f, 0.30f, 1.00f),
-                LetterStroke.Arc(0.30f, 0.75f, 0.28f, 0.25f, 90f, -90f),
-                LetterStroke.Line(0.30f, 0.50f, 0.00f, 0.50f),
-                LetterStroke.Line(0.24f, 0.50f, 0.60f, 0.00f),
-            }),
-
-            //B's two bowls with the stem taken away and both openings turned to the left.
-            ['3'] = (0.56f, new[]
-            {
-                LetterStroke.Arc(0.28f, 0.75f, 0.28f, 0.25f, -90f, 160f),
-                LetterStroke.Arc(0.28f, 0.25f, 0.28f, 0.25f, 90f, -160f),
-            }),
-
-            //One bowl over the full cap height, so it is the widest glyph here and the reason the wordmark's
-            //badge line is measured rather than assumed.
-            ['D'] = (0.64f, new[]
-            {
-                LetterStroke.Line(0.00f, 0.00f, 0.00f, 1.00f),
-                LetterStroke.Line(0.00f, 1.00f, 0.28f, 1.00f),
-                LetterStroke.Arc(0.28f, 0.50f, 0.36f, 0.50f, 90f, -90f),
-                LetterStroke.Line(0.28f, 0.00f, 0.00f, 0.00f),
-            }),
-        };
-
-        /// <summary>
-        /// True when this alphabet can set <paramref name="character"/> — case-insensitively, since the
-        /// wordmark is set in capitals whatever case the title string is written in. A space is supported and
-        /// has no strokes.
-        /// </summary>
-        public static bool Supports(char character)
-        {
-            char upper = char.ToUpperInvariant(character);
-            return upper == ' ' || GLYPHS.ContainsKey(upper);
-        }
-
-        /// <summary>
-        /// How far the pen moves after <paramref name="character"/>, in cap heights, before the caller's tracking
-        /// (see <see cref="WordWidth"/>). Zero for anything this alphabet cannot set, so a caller that has already
-        /// checked <see cref="Supports"/> lays out nothing for it.
-        /// </summary>
-        public static float Advance(char character)
-        {
-            char upper = char.ToUpperInvariant(character);
-            if (upper == ' ') return SPACE_ADVANCE;
-
-            return GLYPHS.TryGetValue(upper, out var glyph) ? glyph.Advance : 0f;
-        }
-
-        /// <summary>
-        /// The width one word occupies from the left edge of its first letter's skeleton to the right edge of
-        /// its last, in cap heights — <b>the skeleton's width, not the ink's</b>: the tube stands a radius
-        /// outside it at each end, which the caller adds because only the caller knows the stroke weight.
-        /// Trailing tracking is not counted, so two words of one letter each measure their letters.
-        /// <para>
-        /// <paramref name="tracking"/> is the caller's and not this class's on purpose. The advances above are
-        /// the skeletons' widths, so the gap between two letters' <i>ink</i> is the tracking less <b>two tube
-        /// radii</b> — one off each neighbour — and only the caller knows the stroke weight it is sweeping at.
-        /// A tracking figure baked in here would be daylight at one weight and an overlap at another.
-        /// </para>
-        /// </summary>
-        public static float WordWidth(string word, float tracking)
-        {
-            if (string.IsNullOrEmpty(word)) return 0f;
-
-            float width = 0f;
-            for (int i = 0; i < word.Length; i++)
-            {
-                width += Advance(word[i]);
-                if (i < word.Length - 1) width += tracking;
-            }
-
-            return width;
-        }
-
-        /// <summary>The strokes of one glyph, or null for a space and for anything unsupported.</summary>
-        internal static IReadOnlyList<LetterStroke> Strokes(char character) =>
-            GLYPHS.TryGetValue(char.ToUpperInvariant(character), out var glyph) ? glyph.Strokes : null;
     }
 }
