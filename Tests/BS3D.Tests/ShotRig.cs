@@ -95,8 +95,15 @@ namespace BS3D.Tests
         /// time a player fires, and a cluster still sagging is a moving target no ghost can promise.</param>
         /// <param name="workerThreads">The world's worker threads (<see cref="HungLevel"/>): 1 for a rig compared with its twin.</param>
         public ShotRig(string levelFile, float settleSeconds = 1.5f, int workerThreads = 0)
+            : this(HungLevel.FromLevelFile(LevelPath(levelFile), workerThreads: workerThreads), settleSeconds)
         {
-            _hung = HungLevel.FromLevelFile(LevelPath(levelFile), workerThreads: workerThreads);
+        }
+
+        /// <summary>A rig on a level already hung, for a map a test has changed before hanging it (#1316: kinds no shipped
+        /// level carries). The rig owns it from here and disposes it.</summary>
+        public ShotRig(HungLevel hung, float settleSeconds = 1.5f)
+        {
+            _hung = hung;
             _hung.Run(settleSeconds);
 
             KinematicBody ceiling = new(_hung.Ceiling, _hung.Ceiling.Handle);
@@ -128,8 +135,10 @@ namespace BS3D.Tests
         /// <param name="type">The ball's colour. One no level uses by default, so a landing completes no group and the structure
         /// stays as it was.</param>
         /// <param name="kind">What the round is: a <see cref="BallKind.Cutter"/> severs the storey it strikes instead of sticking.</param>
+        /// <param name="withoutGhost">Fire even when the preview finds no ball to land against, as a player may (#1316: a
+        /// shot at the ceiling's glass). Such a shot that lands comes back <see cref="ShotOutcome.OtherCell"/>.</param>
         public ShotResult Fire(XVector3 muzzle, XVector3 target, float glance, BallType type = BallType.Type13,
-            BallKind kind = BallKind.Normal)
+            BallKind kind = BallKind.Normal, bool withoutGhost = false)
         {
             XVector3 aim = XVector3.Normalize(target - muzzle);
             XVector3 velocity = aim * SHOOT_SPEED;
@@ -144,7 +153,7 @@ namespace BS3D.Tests
                 promisedAgainst = hit;
             }
 
-            if (promised == null) return new ShotResult(ShotOutcome.NoGhost, null, null, glance, 0, 0f);
+            if (promised == null && !withoutGhost) return new ShotResult(ShotOutcome.NoGhost, null, null, glance, 0, 0f);
 
             _landed = null;
             _landing = null;
@@ -153,7 +162,7 @@ namespace BS3D.Tests
             PhysicsBall shot = new() { Type = type, Kind = kind, BallReference = _hung.World.AddShotBall(muzzle.ToNumerics(), velocity.ToNumerics(), _handler) };
 
             //And the promise, as the Game stamps it on every shot that leaves with a ghost (#1192)
-            if (StampsPromise && kind != BallKind.Cutter)
+            if (StampsPromise && kind != BallKind.Cutter && promised != null)
             {
                 shot.PromisedCell = promised;
                 shot.PromisedAgainst = promisedAgainst;
@@ -195,7 +204,7 @@ namespace BS3D.Tests
                 return new ShotResult(ShotOutcome.Missed, promised, null, glance, steps, deviation);
             }
 
-            return new ShotResult(_landed.Value.Equals(promised.Value) ? ShotOutcome.SameCell : ShotOutcome.OtherCell, promised, _landed,
+            return new ShotResult(promised != null && _landed.Value.Equals(promised.Value) ? ShotOutcome.SameCell : ShotOutcome.OtherCell, promised, _landed,
                 glance, steps, deviation);
         }
 
