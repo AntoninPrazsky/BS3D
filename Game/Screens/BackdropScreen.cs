@@ -645,12 +645,10 @@ namespace BS3D.Screens
         //
         //Now and then an excursion goes to the gun instead of the cluster: the lens leaves the wide turn, comes in over the island to
         //stand a few units behind and above the gun, turns round it (GunPass says how) so the loading window and the round in it are
-        //seen from both flanks and from over the breech, and goes back out. One cycle in three, rolled with the others, and never
+        //seen from both flanks and from over the breech, and goes back out. One cycle in three, dealt with the others (ExcursionBag), and never
         //under the picker: the same clock, the same Closeness and the same hold (HoldWideLeg) as the cluster's pass, so the wide leg
         //the quality probe measures (above) is untouched and the held wide leg is held. It stays out of the cluster by the same sphere
         //the cluster's pass keeps off (#408) and inside a city's clearing (#1039).
-        private const float GUN_PASS_SHARE = 1f / 3f;
-
         //Longer in the approach and the retreat than the cluster's, because the lens swings round the island to reach the gun's side
         //and a quarter of a turn in three seconds is a sweep and not a flight; the close leg is the time to turn round the gun.
         private const float GUN_APPROACH_SECONDS = 5f, GUN_APPROACH_JITTER_SECONDS = 2f;
@@ -694,10 +692,12 @@ namespace BS3D.Screens
         //straight down at the map from a height, comes down to a few units over the glass while it turns a quarter of the way round,
         //lingers there with the cut and what it bends filling the frame, and climbs back out (GlassPass says how). The one leg of
         //the flight that looks down: #599's "never looks down" holds for the cluster's pass, and this leg is the owner's own ask of
-        //2026-11-20. Rolled with the gun's from one draw, so the gun keeps its one cycle in three; never under the picker, by the
+        //2026-11-20. Dealt from the excursions' bag with the gun's and the cluster's (ExcursionBag, #1324), so it comes every third
+        //excursion and first on a fresh front end, not when a draw happens to fall its way; never under the picker, by the
         //same clock, Closeness and hold as the other two; and only where the tier bends what is behind the pane
         //(BS3DGame.RefractsCeiling): over a plain pane the pass would show a flat plate from above and nothing it was flown for.
-        private const float GLASS_PASS_SHARE = 1f / 4f;
+        //And only where the middle of the close frame has the cluster under it (GlassPass.Cover, #1324): a map with too little
+        //there would show the cut over the floor, and flies the cluster's pass instead.
 
         //The approach is long because the lens climbs from beside the island to high over the plate; the close leg is the
         //descent (GlassPass.DESCENT_SHARE of it) and the time at the glass; the retreat climbs as it pulls out
@@ -730,6 +730,12 @@ namespace BS3D.Screens
         private float _glassSwing;
         private bool _glassSwingSet;
         private float _glassPlateTop, _glassCableReach, _glassCeilingY, _glassRoofY = NO_ROOF_Y;
+
+        //How much of the middle of the close frame has the hung map's balls under it (GlassPass.Cover, #1324), solved once a map
+        private float _glassCover;
+
+        //Which excursion each cycle flies (#1324): one of each kind a round, the glass first on a fresh front end
+        private readonly ExcursionBag _excursions = new();
 
         //The excursion's legs are the cluster's, or the gun's (#1040) or the glass's (#1214) once the cycle has turned to one: one
         //scalar, Closeness, answers for all three, so the wordmark and the camera read the same shape off whichever pass is flying
@@ -778,14 +784,14 @@ namespace BS3D.Screens
             _retreatSeconds = RETREAT_SECONDS + (float)RANDOM.NextDouble() * RETREAT_JITTER_SECONDS;
             _closeClearance = CLOSE_CLEARANCE * (1f + (2f * (float)RANDOM.NextDouble() - 1f) * CLOSE_CLEARANCE_JITTER);
 
-            //And whether this cycle's excursion goes over the glass (#1214) or to the gun (#1040): one draw for both, so each
-            //keeps its own share whatever the other's argument says, and the cluster has the rest. Rolled here, decided when
-            //the excursion begins (the gun may not stand yet - a fresh roll of the preview rolls the cycle first - and the tier
-            //may not bend the pane), so the wide leg is the cluster's whichever it turns out to be. A forced pass wins over the
-            //other's roll, the glass's over the gun's.
-            double kind = RANDOM.NextDouble();
+            //And whether this cycle's excursion goes over the glass (#1214), to the gun (#1040) or into the cluster: dealt from the
+            //bag (#1324), one of each a round, so each keeps its third whatever the other's argument says and the glass is never
+            //more than ExcursionBag.MAX_GLASS_GAP excursions away. Dealt here, decided when the excursion begins (the gun may not
+            //stand yet - a fresh roll of the preview rolls the cycle first - and the tier may not bend the pane), so the wide leg
+            //is the cluster's whichever it turns out to be. A forced pass wins over the other's deal, the glass's over the gun's.
+            Excursion kind = _excursions.Draw(RANDOM);
             _glassIntent = Game.MenuGlassMode == MenuGlassMode.Pass
-                || (Game.MenuGlassMode == MenuGlassMode.Normal && Game.MenuGunMode != MenuGunMode.Pass && kind < GLASS_PASS_SHARE);
+                || (Game.MenuGlassMode == MenuGlassMode.Normal && Game.MenuGunMode != MenuGunMode.Pass && kind == Excursion.Glass);
             _glassPass = false;
             float glassRoll = scheduled ? 0f : 1f;
             _glassApproachSeconds = GLASS_APPROACH_SECONDS + glassRoll * (float)RANDOM.NextDouble() * GLASS_APPROACH_JITTER_SECONDS;
@@ -794,7 +800,7 @@ namespace BS3D.Screens
             _glassNearHeight = GLASS_NEAR_HEIGHT + glassRoll * (float)RANDOM.NextDouble() * GLASS_NEAR_JITTER;
 
             _gunIntent = !_glassIntent && (Game.MenuGunMode == MenuGunMode.Pass
-                || (Game.MenuGunMode == MenuGunMode.Normal && kind >= GLASS_PASS_SHARE && kind < GLASS_PASS_SHARE + GUN_PASS_SHARE));
+                || (Game.MenuGunMode == MenuGunMode.Normal && kind == Excursion.Gun));
             _gunPass = false;
             _gunApproachSeconds = GUN_APPROACH_SECONDS + (float)RANDOM.NextDouble() * GUN_APPROACH_JITTER_SECONDS;
             _gunCloseSeconds = GUN_CLOSE_SECONDS + (float)RANDOM.NextDouble() * GUN_CLOSE_JITTER_SECONDS;
@@ -1108,7 +1114,13 @@ namespace BS3D.Screens
         {
             _glassIntent = false;
 
-            if (!frontEnd || _previewMap == null || Game.MenuCeilingRenderer == null) return;
+            if (!frontEnd || _previewMap == null || Game.MenuCeilingRenderer == null)
+            {
+                Console.WriteLine("[orbit] glass pass: "
+                    + (!frontEnd ? "not over the front end's own plate" : _previewMap == null ? "no map hangs" : "no glass hangs")
+                    + ", the cluster's pass instead");
+                return;
+            }
 
             if (!Game.RefractsCeiling && Game.MenuGlassMode != MenuGlassMode.Pass)
             {
@@ -1120,6 +1132,13 @@ namespace BS3D.Screens
             if (_glassRoofY - GlassPass.ROOF_AIR - _hungFraming.PlateTopY < GLASS_NEAR_HEIGHT + GLASS_NEAR_JITTER)
             {
                 Console.WriteLine("[orbit] glass pass: no room under the roof, the cluster's pass instead");
+                return;
+            }
+
+            //Too little under the glass for the cut to bend (#1324): the middle of the close frame would be the cut over the floor
+            if (_glassCover < GlassPass.COVER_LEAST && Game.MenuGlassMode != MenuGlassMode.Pass)
+            {
+                Console.WriteLine($"[orbit] glass pass: {_glassCover:P0} of the middle over balls, the cluster's pass instead");
                 return;
             }
 
@@ -1137,6 +1156,7 @@ namespace BS3D.Screens
             Console.WriteLine($"[orbit] glass pass: plate top y {_glassPlateTop:F1}"
                 + $", height {GlassFarHeight():F1} to {MathF.Min(_glassNearHeight, GlassFarHeight()):F1}"
                 + $", over side {MathHelper.ToDegrees(MathHelper.WrapAngle(_glassBearing)):F0} deg turning {MathHelper.ToDegrees(GlassPass.TURN):F0}"
+                + $", {_glassCover:P0} of the middle over balls"
                 + $", legs {_glassApproachSeconds:F1} / {_glassCloseSeconds:F1} / {_glassRetreatSeconds:F1} s"
                 + (Game.RefractsCeiling ? "" : ", the pane not bending"));
         }
@@ -1328,11 +1348,14 @@ namespace BS3D.Screens
             _previewStyle = BallStyle.Beach;
             _previewOffset = Vector3.Zero;
             _menuCeilingWorld = Matrix.Identity;
+            _glassCover = 0f;
 
             //A fresh map gets the establishing shot before anything flies at it — and this is also what keeps
             //the adaptive probe on wide frames after a level, since building one reopens it (#121) and a
-            //return to the front end is where it is measured again. A fresh cycle with it.
+            //return to the front end is where it is measured again. A fresh cycle with it, and the pass over the glass the
+            //first excursion (#1324): whoever has just opened the menu sees it after the establishing shot.
             _flightClock = 0f;
+            _excursions.LeadWithGlass();
             RollCycle();
 
             LevelSet set = Game.LevelSet;
@@ -1654,6 +1677,9 @@ namespace BS3D.Screens
             //lattice they would have hung on. Applied rather than solved again: a map that waited was
             //already measured, and what hangs and what the flight frames must be one reading.
             ApplyFraming(SolveFraming(map, topLevelY), map);
+
+            //Whether the pass over the glass has the cluster's colour under the middle of its close frame (#1324)
+            _glassCover = GlassPass.Cover(GlassPass.Columns(map, offset));
 
             Console.WriteLine($"[menu] preview map {name} — {map.GetBallsCount()} balls, {BallStyles.ToName(_previewStyle)}"
                 + $", {Game.Scene}");

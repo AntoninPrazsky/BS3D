@@ -255,6 +255,59 @@ namespace BS3D.Tests
         }
 
         /// <summary>
+        /// Every shipped level has enough of the cluster under the close frame (#1324) that the pass flies over all of them:
+        /// at least <see cref="GlassPass.COVER_LEAST"/> of the disc about the axis has a ball under it at some level. The thinnest,
+        /// Trapeze at 0.26 and the flat pictures at 0.28, are what the guard's figure is set under.
+        /// </summary>
+        [Fact]
+        public void EveryShippedLevelHasTheClusterUnderTheCloseFrame()
+        {
+            List<string> covers = new(), failures = new();
+            float least = 1f;
+            string leastName = "";
+
+            foreach (string file in Shipped.LevelFiles())
+            {
+                BallsMap map = new(Level.Load(file).Map);
+                map.Center();
+                Vector3 offset = ClusterHang.FitWorldOffset(map, out _);
+
+                float cover = GlassPass.Cover(GlassPass.Columns(map, offset));
+                string name = Path.GetFileNameWithoutExtension(file);
+                covers.Add($"{name} {cover:F2}");
+                if (cover < least) (least, leastName) = (cover, name);
+                if (cover < GlassPass.COVER_LEAST) failures.Add($"{name}: {cover:P0}");
+            }
+
+            Assert.True(failures.Count == 0, $"{failures.Count} levels with too little under the glass: {string.Join(", ", failures)}");
+            Assert.True(least < 0.3f, $"the thinnest level ({leastName}) covers {least:P0}: the figures the guard is set under are stale");
+        }
+
+        /// <summary>
+        /// The cover is what a straight-down look meets: a full layer covers about pi/4 of the disc, a single row of balls across
+        /// the middle falls short of <see cref="GlassPass.COVER_LEAST"/> (the refusal, seen to fire), and nothing covers nothing.
+        /// </summary>
+        [Fact]
+        public void TheCoverIsWhatAStraightDownLookMeets()
+        {
+            List<Vector2> full = new(), row = new();
+            for (int x = -8; x <= 8; x++)
+            {
+                row.Add(new Vector2(x, 0f));
+                for (int z = -8; z <= 8; z++) full.Add(new Vector2(x, z));
+            }
+
+            //A square lattice of unit balls touching covers pi/4 of the plane between their centres
+            float fullCover = GlassPass.Cover(full);
+            Assert.InRange(fullCover, 0.7f, 0.82f);
+
+            float rowCover = GlassPass.Cover(row);
+            Assert.True(rowCover < GlassPass.COVER_LEAST, $"a single row across the middle covers {rowCover:P0}");
+
+            Assert.Equal(0f, GlassPass.Cover(new List<Vector2>()));
+        }
+
+        /// <summary>
         /// The plate's top face is a plate's thickness over the top level's crowns, which is how <c>BackdropScreen.SolveFraming</c>
         /// finds it from the framing's figures: the ceiling socket hangs the top level with its crowns at the underside
         /// (<see cref="BallsConstraintsBuilder.CeilingRestY"/>).
