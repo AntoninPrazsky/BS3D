@@ -221,6 +221,99 @@ namespace BS3D.Tools.LevelGen
         /// </summary>
         private const float COLUMN_CORE = 1.2f;
 
+        //THE COLUMN AMONG ITS POSTS (#1278), A PROTOTYPE IN NO SET: the Tower's first level drawn to the length target,
+        //under the owner's rule of 2026-12-05 (a level is a form, not a likeness, judged from every side) and his choice of
+        //2026-12-06 for this chapter: the tall levels keep their premise, a layout deeper than the camera frames that the
+        //glass brings down, and gain pieces that come down into view with it.
+        //
+        //  - THE COLUMN IS BRICKED: each band three courses deep and cut into two halves, the halves of one band a quarter
+        //    turn round from the band's above and below, so a band touches four bricks over it and under it and none of its
+        //    own colour. Four colours, two to a band, the next band the other two. The core of a band takes its first
+        //    half's colour and goes with it: with four colours a core of its own would touch every one of them. Read from
+        //    the stand or walked round, the column is the same twisting masonry. ⚠ As shipped, a band of one colour a
+        //    course round made 13 groups of 540 balls, cleared in 11 shots of 90 in the play probe.
+        //  - FOUR POSTS hang from the glass in the diagonals, twenty courses long: each the lattice's chain of tetrahedra
+        //    (two balls a course, a bar along x on one course and along z on the next, every ball touching both balls of
+        //    the bars over and under it, the Coronet's posts), so nothing in it stretches, in segments four courses long
+        //    of two colours by turns. At the start only their feet hang in the frame; each step of the glass brings the
+        //    next segments down into it. A shot on a segment takes it and everything under it. White and blue by turns:
+        //    in the bricks' yellow and red they read as one heap with the column from the stand.
+        //  - NO GLASS: the player meets it first on the Umbrella (42), and this chapter comes before it.
+
+        private const int COLUMN_BRICK = 3;              //courses to a band of bricks
+        private const int COLUMN_POST_COURSES = 20;      //how far down from the glass the posts reach
+        private const int COLUMN_POST_SEGMENT = 4;       //courses to a post's segment of one colour
+
+        //The four posts, each by the plan cell its bars cross over: in the diagonals, four cells out along x and four and a
+        //half along z (the lattice's own half-cell shift on the second axis), on a field two cells wider than the column's
+        //eleven. ⚠ On the column's own field they hung three cells out, and from the stand the two in front stood across
+        //the column's edges and read as one heap with its bricks
+        private static readonly (int X, int Z)[] COLUMN_POSTS = { (2, 2), (10, 2), (2, 11), (10, 11) };
+        private const byte COLUMN_POSTS_GRID = 13;
+
+        private static readonly BallType[] COLUMN_BRICKS = { BallType.Type1, BallType.Type5, BallType.Type7, BallType.Type3 };
+
+        /// <summary>
+        /// The column among its posts. 50 shots and the glass every 5, Totem's budget, the entry it is played under
+        /// (<c>level=Totem levelfile=</c>; the glass every 5 is Column's own, which feeds a tall level): the play probe
+        /// clears it in 30 shots (29 to 33 over eight deals) where the column as it stands takes 11 (9 to 12) of its 90,
+        /// and it hung 0 times in 5 with the line never nearer than 7.0 and eighteen shots to spare in the dearest deal.
+        /// </summary>
+        private static Design ColumnAmongPosts() => new()
+        {
+            File = "ColumnPosts.json",
+            Name = "ColumnPosts",
+            Grid = COLUMN_POSTS_GRID,
+            Depth = 24,
+            FieldLevels = 34,
+            Scene = SceneKind.Mountain,
+            Sky = 8,
+            Music = MUSIC_TOWER,
+            Balls = BALLS_TOWER,
+            Shots = 50,
+            CeilingStep = 5,
+            OccupiedBlock = (x, z, i, d) => ColumnPostsPart(x, z, i) != 0,
+            BlockColour = ColumnPostsColour,
+        };
+
+        /// <summary>0 air, 1 the column, 2 a post.</summary>
+        private static int ColumnPostsPart(int x, int z, int i)
+        {
+            int k = 24 - 1 - i;      //courses down from the glass
+            Centred(x, z, i, COLUMN_POSTS_GRID, out float dx, out float dz);
+            if (MathF.Sqrt(dx * dx + dz * dz) <= 2.6f) return 1;
+
+            if (k < COLUMN_POST_COURSES)
+            {
+                bool shifted = i % 2 != 0;      //an odd level stands half a cell on in x and z
+
+                foreach ((int px, int pz) in COLUMN_POSTS)
+                {
+                    //A bar along z on a shifted course and along x on the next, both about the same plan point
+                    bool bar = shifted ? x == px && (z == pz - 1 || z == pz) : z == pz && (x == px || x == px + 1);
+                    if (bar) return 2;
+                }
+            }
+
+            return 0;
+        }
+
+        private static BallType ColumnPostsColour(int x, int z, int i)
+        {
+            int k = 24 - 1 - i;
+            if (ColumnPostsPart(x, z, i) == 2)
+                return (k / COLUMN_POST_SEGMENT) % 2 == 0 ? BallType.Type4 : BallType.Type3;   //white and blue by turns
+
+            Centred(x, z, i, COLUMN_POSTS_GRID, out float dx, out float dz);
+            int band = k / COLUMN_BRICK;
+            if (MathF.Sqrt(dx * dx + dz * dz) <= COLUMN_CORE) return COLUMN_BRICKS[(2 * band) % 4];
+
+            //Which half of its band, the halves of every other band a quarter turn round
+            float turns = MathF.Atan2(dz, dx) / MathF.Tau + 0.5f + (band % 2) * 0.25f;
+            int half = (int)MathF.Floor((turns - MathF.Floor(turns)) * 2f) % 2;
+            return COLUMN_BRICKS[(2 * band + half) % 4];
+        }
+
         #region The tall levels (#160)
 
         //Column was the only tall level in the pack, and #160's complaint about adding more was specific: "not
