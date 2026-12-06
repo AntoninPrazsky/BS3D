@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-06 — #1323 #1309 #1326 verdikty OK — desktop RDT-PC, Claude Code
+
+majitel: OK na všech třech (stránka WEATWE6BjLJphWXNsRCrTY, db `odpovedi`, 22:14; v chatu „Všude jsem odpověděl OK“). Balónkové logo, větší pohár a silnější okraj desek zůstávají; issues zavřené s odpovědí. Verdiktů mimo newcomer ve frontě: 0.
+
+Otevřené: #1270 čeká na jeho poslech `ember-punk-01` (`level=Basket`) a `ember-stoner` (`level=Bridge`).
+
+---
+
 ## 2026-12-06 — #400 průchod 22 — desktop RDT-PC, Claude Code
 
 Hotovo: pět čtenářů přes merge od průchodu 21. Opraveno: `BalloonSkin` hledal nejbližší bod oblouku Newtonem z vlastního úhlu bodu a u středu misky (uvnitř evoluty) skončil na nejvzdálenějším bodě nebo v horším minimu; tlusté obrysy loga měly zub v U a D (d0538c07, test proti 4096 vzorkům, 6141 → 0). IlDiff hlásil SAME u prohozených polí structu, u změny DllImport, u InternalsVisibleTo a u `--only` bez shody (810da113). Zastaralé texty o domovech stylů míčků po #1322 (3c5ddb8d).
