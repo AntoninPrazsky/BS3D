@@ -7,11 +7,11 @@ using Xunit.Abstractions;
 namespace BS3D.Tests
 {
     /// <summary>
-    /// #926: the result page's new best is celebrated at the loud end, and what that means is held as numbers the tests can read: the word
-    /// strikes with a bounce that overshoots well past its size and comes to rest at it, its fill is a pastel rainbow that flows slowly
-    /// and is never dark or loud, and its sparkles burst and then glint for as long as the page is up. Whether it is a good celebration is
-    /// the owner's eye (and he has said which way to err); what a test can refuse is a bounce that does not bounce, a fill that is not
-    /// pastel, and sparkles that are not there.
+    /// The result page's new best, held as numbers the tests can read: it strikes with a bounce that overshoots well past its size and
+    /// comes to rest at it (#926); it is a gold badge, light at the top and deep at the foot, with a sheen that crosses it now and then; its
+    /// sparkles burst off its rim and then glint on it, rising and falling smoothly, for as long as the page is up (#1307). Whether it is a
+    /// good celebration is the owner's eye; what a test can refuse is a bounce that does not bounce, a badge that is not gold, a sheen that
+    /// never rests and a glint that blinks.
     /// </summary>
     public class NewBestCelebrationTests
     {
@@ -31,7 +31,7 @@ namespace BS3D.Tests
 
         /// <summary>
         /// The bounce: it grows past its size by well over a fifth, comes back under it, and rests at it - and the first peak is quick, so
-        /// the word is struck and not eased in.
+        /// the badge is struck and not eased in.
         /// </summary>
         [Fact]
         public void It_overshoots_and_rings_and_comes_to_rest_at_its_size()
@@ -68,7 +68,7 @@ namespace BS3D.Tests
         {
             float previous = NewBestCelebration.Scale(0f);
 
-            //A 240 Hz step: nothing moves further than a tenth of the word's size between two frames
+            //A 240 Hz step: nothing moves further than a tenth of the badge's size between two frames
             for (float age = 1f / 240f; age <= 2f; age += 1f / 240f)
             {
                 float scale = NewBestCelebration.Scale(age);
@@ -87,101 +87,130 @@ namespace BS3D.Tests
             Assert.True(arrival < 1.65f + 0.34f + 0.25f, $"strikes at {arrival:F2} s, a long wait after the star");
         }
 
+        //A colour's hue in turns (0 red, a sixth yellow) and its lightness as the eye weighs it
+        private static float Hue(Vector3 c)
+        {
+            float max = MathF.Max(c.X, MathF.Max(c.Y, c.Z)), min = MathF.Min(c.X, MathF.Min(c.Y, c.Z));
+            if (max - min < 1e-4f) return 0f;
+            float h = max == c.X ? (c.Y - c.Z) / (max - min) : max == c.Y ? 2f + (c.Z - c.X) / (max - min) : 4f + (c.X - c.Y) / (max - min);
+            return (h / 6f + 1f) % 1f;
+        }
+
+        private static float Luma(Vector3 c) => 0.2126f * c.X + 0.7152f * c.Y + 0.0722f * c.Z;
+
         /// <summary>
-        /// Pastel by construction, held across the whole word, its height and time: no channel darker than the lift and none over one, and when the
-        /// gloss is not on it the three channels always add to the same lightness, so the hue goes round without the fill swinging dark and light.
+        /// #1307: the badge is gold, all the way down it: every row a warm yellow-orange between 30 and 50 degrees of hue, from a light top
+        /// to a deep foot, so it reads as polished metal and not as a flat sticker.
         /// </summary>
         [Fact]
-        public void The_fill_is_pastel_everywhere_and_always()
+        public void The_badge_is_gold_from_a_light_top_to_a_deep_foot()
         {
-            float lightness = 3f * NewBestCelebration.LIFT + (1f - NewBestCelebration.LIFT) * 1.5f;
-            float least = float.MaxValue, most = float.MinValue;
-
-            for (float clock = 0f; clock < 40f; clock += 0.37f)
-                for (float across = -0.2f; across <= 1.2f; across += 0.05f)
-                    for (float down = 0f; down <= 1f; down += 0.5f)
-                    {
-                        Vector3 colour = NewBestCelebration.Fill(across, down, clock);
-
-                        Assert.InRange(colour.X, NewBestCelebration.LIFT - 1e-3f, 1f + 1e-3f);
-                        Assert.InRange(colour.Y, NewBestCelebration.LIFT - 1e-3f, 1f + 1e-3f);
-                        Assert.InRange(colour.Z, NewBestCelebration.LIFT - 1e-3f, 1f + 1e-3f);
-
-                        least = MathF.Min(least, MathF.Min(colour.X, MathF.Min(colour.Y, colour.Z)));
-                        most = MathF.Max(most, MathF.Max(colour.X, MathF.Max(colour.Y, colour.Z)));
-                    }
-
-            //Outside a sweep of the gloss (the period's last two thirds) the three channels sum to the constant
-            float quiet = NewBestCelebration.GLOSS_SWEEP + 0.4f;
-            for (float across = 0f; across <= 1f; across += 0.1f)
+            for (float down = 0f; down <= 1f; down += 0.01f)
             {
-                Vector3 colour = NewBestCelebration.Fill(across, 0.5f, quiet);
-                Assert.Equal(lightness, colour.X + colour.Y + colour.Z, 2);
+                Vector3 gold = NewBestCelebration.Gold(down);
+                Assert.InRange(gold.X, 0f, 1f);
+                Assert.InRange(gold.Y, 0f, 1f);
+                Assert.InRange(gold.Z, 0f, 1f);
+                Assert.InRange(Hue(gold) * 360f, 30f, 50f);
             }
 
-            _output.WriteLine($"channels run from {least:F2} to {most:F2}");
-            Assert.InRange(least, NewBestCelebration.LIFT - 1e-3f, NewBestCelebration.LIFT + 0.02f);
+            float top = Luma(NewBestCelebration.Gold(0f)), middle = Luma(NewBestCelebration.Gold(0.5f)), foot = Luma(NewBestCelebration.Gold(1f));
+            _output.WriteLine($"lightness top {top:F2}, middle {middle:F2}, foot {foot:F2}");
+            Assert.True(top > middle && middle > foot + 0.15f, "the gold does not darken down the badge");
         }
 
-        /// <summary>It is a rainbow and not one pastel: across the word the strongest channel goes round red, green and blue.</summary>
+        /// <summary>The bright line on the metal is where the top edge turns, not in the middle of the word.</summary>
         [Fact]
-        public void The_fill_runs_through_the_whole_rainbow_across_the_word()
+        public void The_rim_light_is_where_the_top_edge_turns()
         {
-            bool red = false, green = false, blue = false;
-            float quiet = NewBestCelebration.GLOSS_SWEEP + 0.4f;
-
-            for (float across = 0f; across <= 1f; across += 0.02f)
+            float brightestAt = 0f, brightest = 0f;
+            for (float down = 0f; down <= 1f; down += 0.005f)
             {
-                Vector3 colour = NewBestCelebration.Fill(across, 0.5f, quiet);
-                if (colour.X > colour.Y + 0.15f && colour.X > colour.Z + 0.15f) red = true;
-                if (colour.Y > colour.X + 0.15f && colour.Y > colour.Z + 0.15f) green = true;
-                if (colour.Z > colour.X + 0.15f && colour.Z > colour.Y + 0.15f) blue = true;
+                float luma = Luma(NewBestCelebration.Gold(down));
+                if (luma > brightest) (brightest, brightestAt) = (luma, down);
             }
 
-            Assert.True(red && green && blue, $"the word's fill misses a primary: red {red}, green {green}, blue {blue}");
+            Assert.InRange(brightestAt, 0.08f, 0.22f);
         }
 
-        /// <summary>It flows slowly: a letter takes ten seconds to go once round the rainbow, so over a second the fill has moved a tenth of a turn.</summary>
+        /// <summary>
+        /// The sheen crosses the whole badge, entering off its left end and leaving off its right, and then leaves it alone until its period
+        /// comes round: a calm "now and then", not a constant shimmer.
+        /// </summary>
         [Fact]
-        public void The_rainbow_flows_slowly()
+        public void The_sheen_crosses_the_badge_and_then_rests()
         {
-            //Two moments out of the gloss's sweep, a second apart
-            float t0 = NewBestCelebration.GLOSS_SWEEP + 0.3f;
-            Vector3 now = NewBestCelebration.Fill(0.4f, 0.5f, t0);
-            Vector3 later = NewBestCelebration.Fill(0.4f, 0.5f, t0 + 1f);
-
-            Vector3 expected = NewBestCelebration.Pastel(0.4f * NewBestCelebration.SPAN + 0.5f * NewBestCelebration.TILT
-                - (t0 + 1f) * NewBestCelebration.FLOW_CYCLES_PER_SECOND);
-
-            Assert.True((later - expected).Length() < 1e-3f);
-            Assert.True((later - now).Length() > 0.02f, "the rainbow does not move");
-            Assert.True((later - now).Length() < 0.5f, "the rainbow moves too fast to be slow");
-            Assert.InRange(NewBestCelebration.FLOW_CYCLES_PER_SECOND, 0.05f, 0.2f);
-        }
-
-        /// <summary>The gloss sweeps across the word, taking it a good way to white, and then leaves it alone until its period comes round.</summary>
-        [Fact]
-        public void The_gloss_crosses_the_word_and_then_rests()
-        {
-            float whitest = 0f;
-            for (float t = 0f; t <= NewBestCelebration.GLOSS_SWEEP; t += 0.02f)
-                for (float across = 0f; across <= 1f; across += 0.02f)
-                {
-                    Vector3 colour = NewBestCelebration.Fill(across, 0.5f, t);
-                    whitest = MathF.Max(whitest, MathF.Min(colour.X, MathF.Min(colour.Y, colour.Z)));
-                }
-
-            _output.WriteLine($"in a sweep the palest channel reaches {whitest:F2}");
-            Assert.True(whitest > 0.85f, "the gloss never gets near white");
-
-            //Out of its sweep the fill is the bare rainbow, to the last digit
-            float rest = NewBestCelebration.GLOSS_SWEEP + 0.5f;
             for (float across = 0f; across <= 1f; across += 0.05f)
             {
-                Vector3 bare = NewBestCelebration.Pastel(across * NewBestCelebration.SPAN + 0.5f * NewBestCelebration.TILT
-                    - rest * NewBestCelebration.FLOW_CYCLES_PER_SECOND);
-                Assert.True((NewBestCelebration.Fill(across, 0.5f, rest) - bare).Length() < 1e-4f);
+                float most = 0f;
+                for (float t = 0f; t <= NewBestCelebration.SHEEN_SWEEP; t += 0.005f)
+                    most = MathF.Max(most, NewBestCelebration.Sheen(across, t));
+                Assert.True(most > NewBestCelebration.SHEEN_STRENGTH * 0.95f, $"the sheen never reaches {across:F2} of the badge");
             }
+
+            //It enters and leaves off the ends, so it does not pop on or off over the metal
+            Assert.True(NewBestCelebration.Sheen(0f, 0f) < 0.05f * NewBestCelebration.SHEEN_STRENGTH);
+            Assert.True(NewBestCelebration.Sheen(1f, NewBestCelebration.SHEEN_SWEEP) < 0.05f * NewBestCelebration.SHEEN_STRENGTH);
+
+            for (float t = NewBestCelebration.SHEEN_SWEEP + 0.01f; t < NewBestCelebration.SHEEN_PERIOD; t += 0.1f)
+                for (float across = 0f; across <= 1f; across += 0.1f)
+                    Assert.Equal(0f, NewBestCelebration.Sheen(across, t));
+
+            Assert.InRange(NewBestCelebration.SHEEN_PERIOD, 3f, 8f);
+        }
+
+        /// <summary>
+        /// #1307: the old glints blinked, on and off in 0.6 s with a hard rise. A glint now rises and falls without a jump: between two frames at
+        /// 60 Hz its brightness and its size move by a few hundredths at most, and it stays where it lit up for its whole life.
+        /// </summary>
+        [Fact]
+        public void A_glint_rises_and_falls_without_a_jump()
+        {
+            const float FRAME = 1f / 60f;
+            float steepest = 0f;
+
+            for (int i = 0; i < NewBestCelebration.GLINT_COUNT; i++)
+            {
+                NewBestCelebration.Sparkle previous = NewBestCelebration.Glint(i, NewBestCelebration.GLINT_FROM, ASPECT);
+                for (float age = NewBestCelebration.GLINT_FROM + FRAME; age < 40f; age += FRAME)
+                {
+                    NewBestCelebration.Sparkle glint = NewBestCelebration.Glint(i, age, ASPECT);
+                    float step = MathF.Abs(glint.Strength - previous.Strength);
+                    steepest = MathF.Max(steepest, step);
+                    Assert.True(step < 0.05f, $"glint {i} jumps by {step:F3} at {age:F2} s");
+
+                    if (glint.Strength > 0.01f && previous.Strength > 0.01f)
+                    {
+                        Assert.Equal(previous.X, glint.X, 4);
+                        Assert.Equal(previous.Y, glint.Y, 4);
+                        Assert.True(MathF.Abs(glint.Size - previous.Size) < 0.05f);
+                    }
+
+                    previous = glint;
+                }
+            }
+
+            _output.WriteLine($"the steepest step between two frames is {steepest:F3}");
+            Assert.True(NewBestCelebration.GLINT_LIFE >= 1.2f, "a glint shorter than this reads as a blink");
+        }
+
+        /// <summary>#1307: a glint catches the light on the badge's upper rim, its outline, not anywhere over the word, and it is large.</summary>
+        [Fact]
+        public void A_glint_is_on_the_upper_rim_and_large()
+        {
+            float straight = ASPECT - 1f;
+            for (float age = 1.5f; age <= 40f; age += 0.05f)
+                for (int i = 0; i < NewBestCelebration.GLINT_COUNT; i++)
+                {
+                    NewBestCelebration.Sparkle glint = NewBestCelebration.Glint(i, age, ASPECT);
+                    if (glint.Strength <= 0.01f) continue;
+
+                    //On the outline: half a height from the straight middle line, and on its upper half
+                    float dx = glint.X - Math.Clamp(glint.X, -straight * 0.5f, straight * 0.5f);
+                    Assert.Equal(0.5f, MathF.Sqrt(dx * dx + glint.Y * glint.Y), 3);
+                    Assert.True(glint.Y <= 1e-3f, $"a glint at {glint.Y:F2} is on the lower rim");
+                    Assert.True(glint.Size >= 0.8f, $"a glint of {glint.Size:F2} heights is a speck");
+                }
         }
 
         private const float ASPECT = 3.6f;
@@ -212,7 +241,7 @@ namespace BS3D.Tests
             Assert.True(mostAlive >= NewBestCelebration.BURST_COUNT / 2, $"only {mostAlive} sparkles are ever there at once");
         }
 
-        /// <summary>It is a burst: the sparkles are thrown outward from the word's middle, so a sparkle ends further from it than it began.</summary>
+        /// <summary>It is a burst: the sparkles leave the badge's rim outward, so a sparkle ends further from its middle than it began.</summary>
         [Fact]
         public void The_burst_flies_outward()
         {
@@ -253,9 +282,9 @@ namespace BS3D.Tests
             Assert.NotEqual(NewBestCelebration.Burst(3, 0.5f, ASPECT), NewBestCelebration.Burst(4, 0.5f, ASPECT));
         }
 
-        /// <summary>After the burst the word keeps glinting for as long as the page is up: some glint is on at nearly every moment, and a few at once on average.</summary>
+        /// <summary>After the burst the badge keeps glinting for as long as the page is up: some glint is on at nearly every moment, and a couple at once on average.</summary>
         [Fact]
-        public void Glints_keep_twinkling_on_the_word_after_the_burst()
+        public void Glints_keep_catching_the_light_after_the_burst()
         {
             Assert.Equal(0f, NewBestCelebration.Glint(0, NewBestCelebration.GLINT_FROM - 0.1f, ASPECT).Strength);
 
@@ -283,7 +312,7 @@ namespace BS3D.Tests
             float average = total / (float)moments;
             _output.WriteLine($"{average:F1} glints at a time on average, none at {empty} of {moments} moments");
             Assert.True(average >= 1.5f, $"only {average:F1} glints at a time");
-            Assert.True(empty < moments * 0.1f, $"the word is bare at {empty} of {moments} moments");
+            Assert.True(empty < moments * 0.1f, $"the badge is bare at {empty} of {moments} moments");
         }
 
         [Fact]

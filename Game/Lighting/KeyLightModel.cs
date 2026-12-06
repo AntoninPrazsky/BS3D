@@ -95,8 +95,8 @@ namespace BS3D.Lighting
     /// <item><description><b>The last three shots</b> (#1292): the whole board flashes <see cref="LOSS_RED"/> three times, dark between,
     /// on the strikes of the warning's sound, and is the queue again. Dark between and not the loaded ball, so a red round's board
     /// flashes as plainly as a blue one's. Not while a card blinks its keys: the card is asking the player for something.</description></item>
-    /// <item><description><b>Won</b>, from the moment the field empties (#1258): a full-brightness pastel rainbow, the NEW BEST banner's
-    /// colours (<see cref="WonRainbow"/>), sweeps across the board through the clear's beat and the spare volley, and
+    /// <item><description><b>Won</b>, from the moment the field empties (#1258): a full-brightness pastel rainbow
+    /// (<see cref="WonRainbow"/>), sweeps across the board through the clear's beat and the spare volley, and
     /// <see cref="RAINBOW_SECONDS"/> more once the stars are known, then the board settles into the cup's colour
     /// (<see cref="CupColour"/>), breathing, with a Diamond's keys twinkling white. At the loud end on purpose: the owner's standing
     /// ruling on celebrations.</description></item>
@@ -259,23 +259,39 @@ namespace BS3D.Lighting
 
         /// <summary>
         /// The clear's rainbow at <paramref name="turn"/> (any value, one rainbow a turn, red at 0 and then yellow, green, cyan, blue
-        /// and violet, as <see cref="Hsv"/> runs): <b>the NEW BEST banner's pastel</b> (<see cref="NewBestCelebration.Pastel"/>, #1201),
-        /// sent as the light the screen gives off for it, with its brightest channel at full.
+        /// and violet, as <see cref="Hsv"/> runs): the <see cref="Pastel"/> (#1201, once NEW BEST's fill, which is a gold badge since #1307),
+        /// sent as the light a screen gives off for it, with its brightest channel at full.
         /// <para>
-        /// The banner's colours are sRGB values, which a screen decodes before it lights a pixel. The keyboard is sent its values as they
-        /// are (<c>KeyboardLights.ToColour</c>, no gamma), and a key's LED is taken to give light in proportion to them, so the banner's
-        /// values sent raw would light every channel of every key at no less than <see cref="NewBestCelebration.LIFT"/> of full: near
-        /// white, which the owner ruled out. Decoded first, the values keep HSV saturation 0.63 to 0.72 round the wheel against the pure
-        /// spectrum's 1: on an LED that lights in proportion, the keys give the light the banner gives, a soft colour and never white.
-        /// A keyboard that applies a gamma of its own would show them deeper than the banner, never paler (at 2.2, saturation 0.89 to
-        /// 0.94, close to the spectrum).
+        /// The pastel's colours are sRGB values, which a screen decodes before it lights a pixel. The keyboard is sent its values as they
+        /// are (<c>KeyboardLights.ToColour</c>, no gamma), and a key's LED is taken to give light in proportion to them, so the pastel's
+        /// values sent raw would light every channel of every key at no less than <see cref="PASTEL_LIFT"/> of full: near white, which
+        /// the owner ruled out. Decoded first, the values keep HSV saturation 0.63 to 0.72 round the wheel against the pure spectrum's 1:
+        /// on an LED that lights in proportion, the keys give the light a screen gives for the pastel, a soft colour and never white.
+        /// A keyboard that applies a gamma of its own would show them deeper, never paler (at 2.2, saturation 0.89 to 0.94, close to the
+        /// spectrum).
         /// </para>
         /// </summary>
         public static Vector3 WonRainbow(float turn)
         {
-            Vector3 light = ColorSpace.SrgbToLinear(NewBestCelebration.Pastel(turn));
+            Vector3 light = ColorSpace.SrgbToLinear(Pastel(turn));
             return light / MathF.Max(light.X, MathF.Max(light.Y, light.Z));
         }
+
+        /// <summary>The darkest any channel of <see cref="Pastel"/> gets: the rainbow lifted this far towards white, which makes it pastel.</summary>
+        public const float PASTEL_LIFT = 0.52f;
+
+        /// <summary>
+        /// One whole pastel rainbow in the turn from 0 to 1 and round again, as sRGB in 0 to 1: red at 0, then yellow, green, cyan, blue and
+        /// violet. Three raised cosines a third of a turn apart, which sum to a constant, so the lightness never swings as the hue goes
+        /// round, each channel from <see cref="PASTEL_LIFT"/> to 1.
+        /// </summary>
+        public static Vector3 Pastel(float turn) => new(
+            PastelChannel(turn, 0f),
+            PastelChannel(turn, 1f / 3f),
+            PastelChannel(turn, 2f / 3f));
+
+        private static float PastelChannel(float turn, float shift) =>
+            PASTEL_LIFT + (1f - PASTEL_LIFT) * (0.5f + 0.5f * MathF.Cos(MathF.Tau * (turn - shift)));
 
         /// <summary>
         /// The loss's board at <paramref name="x"/> across it, <paramref name="seconds"/> into the loss (#1291): the slow red pulse, and

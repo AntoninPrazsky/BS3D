@@ -4,33 +4,31 @@ using System;
 namespace BS3D.Screens
 {
     /// <summary>
-    /// <b>How the result page celebrates a new best</b> (#926), as pure functions of the page's clock so the tests hold them without a
-    /// window (<c>NewBestCelebrationTests</c>) and <see cref="NewBestBanner"/> only draws them. The owner's playtest of 2026-10-18:
-    /// the "New best" line was set like every other line of the breakdown, and "should be celebrated somehow, e.g. by enlarging or
-    /// animating the type; a pastel-rainbow gradient could show as the fill". His standing complaint, written under the verdict of
-    /// the neighbouring feature, is that celebrations are built discreetly and he has to write "enlarge it, multiply, emphasise". So
-    /// this ships at the loud end and he scales it down.
+    /// <b>How the result page celebrates a new best</b>, as pure functions of the page's clock so the tests hold them without a window
+    /// (<c>NewBestCelebrationTests</c>) and <see cref="NewBestBanner"/> only draws them.
     /// <list type="bullet">
-    /// <item><description><b>It grows in with a bounce</b> (<see cref="Scale"/>): an under-damped spring from <see cref="BIRTH_FROM"/> of
-    /// its size through a <b>1.4 times overshoot</b> to rest, in about 0.6 s, so the word is struck onto the page and not faded in. At
-    /// rest it is <see cref="NewBestBanner.FONT_DESIGN"/>, nearly twice the breakdown's type, and it stays that size.</description></item>
-    /// <item><description><b>Its letters are filled with a pastel rainbow</b> (<see cref="Fill"/>) that flows slowly through the word
-    /// (<see cref="FLOW_CYCLES_PER_SECOND"/>) with a pale gloss sweeping across it every <see cref="GLOSS_PERIOD"/> seconds: a gradient
-    /// of the whole word rather than a colour a letter, so each letter is itself shaded across its width.</description></item>
-    /// <item><description><b>It throws sparkles</b> (<see cref="Burst"/>) the moment it lands, and keeps glinting
-    /// (<see cref="Glint"/>) for as long as the page is up.</description></item>
+    /// <item><description><b>It strikes with a bounce</b> (<see cref="Scale"/>, #926): an under-damped spring from <see cref="BIRTH_FROM"/>
+    /// of its size through about a <b>1.4 times overshoot</b> to rest, in about 0.6 s, so the badge is struck onto the page and not faded
+    /// in.</description></item>
+    /// <item><description><b>It is a gold badge</b> (#1307, the owner, 2026-12-05: the rainbow word with its black outline fought the rest of
+    /// the page; calm it into a cleaner style, a badge in gold). Its metal is <see cref="Gold"/>, light at the top and deep at the foot with
+    /// a bright line where the top edge turns, and a soft <see cref="Sheen"/> crosses it now and then. Gold is the stars' own colour of
+    /// success, which the badge stands right under.</description></item>
+    /// <item><description><b>Its sparkles are few, large and smooth</b> (#1307: the old ones were tiny, blinked, and read as least effort).
+    /// A handful are thrown off the badge's rim as it lands (<see cref="Burst"/>), and then a glint at a time catches the light on its upper
+    /// rim (<see cref="Glint"/>), rising and falling over <see cref="GLINT_LIFE"/> seconds, for as long as the page is up.</description></item>
     /// </list>
-    /// Sparkles are placed in units of the word's own height, so they follow it at any resolution.
+    /// Sparkles are placed in units of the badge's own height, from its centre, so they follow it at any resolution.
     /// </summary>
     internal static class NewBestCelebration
     {
         /// <summary>
-        /// The gap, in seconds, between the last earned star settling and the word striking. Short enough to read as the rating's
-        /// last beat and long enough that the star's chime has rung before the word's own begins.
+        /// The gap, in seconds, between the last earned star settling and the badge striking. Short enough to read as the rating's
+        /// last beat and long enough that the star's chime has rung before the badge's own begins.
         /// </summary>
         public const float STAR_GAP = 0.1f;
 
-        /// <summary>Where the word starts from, as a share of its size: near nothing, so it bursts in.</summary>
+        /// <summary>Where the badge starts from, as a share of its size: near nothing, so it bursts in.</summary>
         public const float BIRTH_FROM = 0.1f;
 
         /// <summary>The spring's damping ratio: 0.28 overshoots a little over 40 % of the way travelled and rings once more, softly.</summary>
@@ -39,47 +37,49 @@ namespace BS3D.Screens
         /// <summary>The spring's natural frequency, in hertz: the first peak lands about 0.2 s in.</summary>
         public const float SPRING_HERTZ = 2.6f;
 
-        /// <summary>How long the word takes to fade in at the start of the spring, so its first frame is not a hard-edged speck.</summary>
+        /// <summary>How long the badge takes to fade in at the start of the spring, so its first frame is not a hard-edged speck.</summary>
         public const float FADE_IN = 0.07f;
 
-        /// <summary>How fast the rainbow flows through the word, in whole rainbows a second: one every ten seconds, slow.</summary>
-        public const float FLOW_CYCLES_PER_SECOND = 0.1f;
+        /// <summary>The gold at the badge's top, its middle and its foot, as sRGB in 0 to 1 (not premultiplied).</summary>
+        public static readonly Vector3 GOLD_TOP = new(1.00f, 0.90f, 0.60f);
+        public static readonly Vector3 GOLD_MIDDLE = new(0.96f, 0.76f, 0.30f);
+        public static readonly Vector3 GOLD_FOOT = new(0.76f, 0.52f, 0.14f);
 
-        /// <summary>How much of the rainbow the word spans, left to right: one whole turn of the hue.</summary>
-        public const float SPAN = 1f;
+        /// <summary>Where down the badge the gold is at its middle tone, as a share of its height.</summary>
+        public const float GOLD_MIDDLE_AT = 0.48f;
 
-        /// <summary>How far the rainbow tilts down the word's height, in turns: a fifth of one, so the letters are shaded top to bottom too.</summary>
-        public const float TILT = 0.2f;
+        /// <summary>The bright line where the top edge turns: how far down it runs, how wide it is and how far towards white it goes.</summary>
+        public const float RIM_LIGHT_AT = 0.15f, RIM_LIGHT_WIDTH = 0.06f, RIM_LIGHT_STRENGTH = 0.55f;
 
-        /// <summary>The darkest any channel of the fill gets: the rainbow is lifted this far towards white, which is what makes it pastel.</summary>
-        public const float LIFT = 0.52f;
+        /// <summary>The time between two crossings of the sheen, in seconds: now and then, calm.</summary>
+        public const float SHEEN_PERIOD = 4.5f;
 
-        /// <summary>The time between two sweeps of the gloss, in seconds.</summary>
-        public const float GLOSS_PERIOD = 3.2f;
+        /// <summary>How long one crossing takes.</summary>
+        public const float SHEEN_SWEEP = 1.3f;
 
-        /// <summary>How long a sweep of the gloss takes to cross the word.</summary>
-        public const float GLOSS_SWEEP = 1.1f;
+        /// <summary>The sheen's half width, as a share of the badge's width.</summary>
+        public const float SHEEN_WIDTH = 0.12f;
 
-        /// <summary>How much of the way to white the gloss takes the fill at its brightest.</summary>
-        public const float GLOSS_STRENGTH = 0.6f;
+        /// <summary>How bright the sheen is at its middle, as a share of the warm white it adds.</summary>
+        public const float SHEEN_STRENGTH = 0.45f;
 
-        /// <summary>How many sparkles the arrival throws.</summary>
-        public const int BURST_COUNT = 24;
+        /// <summary>How many sparkles the arrival throws: a handful, each large enough to be seen as what it is.</summary>
+        public const int BURST_COUNT = 10;
 
         /// <summary>The longest any of the burst's sparkles lives, in seconds, delay included: the page may stop thinking about them after it.</summary>
-        public const float BURST_END = 2.0f;
+        public const float BURST_END = 1.6f;
 
-        /// <summary>How many glints twinkle on the word once the burst is over.</summary>
-        public const int GLINT_COUNT = 8;
+        /// <summary>How many glints take turns on the badge once the burst is over.</summary>
+        public const int GLINT_COUNT = 4;
 
-        /// <summary>How long one glint lasts, in seconds.</summary>
-        public const float GLINT_LIFE = 0.6f;
+        /// <summary>How long one glint lasts, in seconds: long enough to rise and fall softly rather than blink.</summary>
+        public const float GLINT_LIFE = 1.8f;
 
-        /// <summary>When the glints begin, after the arrival: the burst has the word to itself first.</summary>
-        public const float GLINT_FROM = 0.9f;
+        /// <summary>When the glints begin, after the arrival: the burst has the badge to itself first.</summary>
+        public const float GLINT_FROM = 1.0f;
 
         /// <summary>
-        /// When the word strikes, in seconds since the page opened: right after the last <i>earned</i> star settles, so the rating
+        /// When the badge strikes, in seconds since the page opened: right after the last <i>earned</i> star settles, so the rating
         /// is read first and the new best is its last beat. <paramref name="lastStarLandsAt"/> is when that star lands and
         /// <paramref name="punchSeconds"/> how long it takes to seat.
         /// </summary>
@@ -87,7 +87,7 @@ namespace BS3D.Screens
             lastStarLandsAt + punchSeconds * 0.55f + STAR_GAP;
 
         /// <summary>
-        /// The word's size at <paramref name="age"/> seconds after it struck, as a multiple of its resting size: zero before it strikes
+        /// The badge's size at <paramref name="age"/> seconds after it struck, as a multiple of its resting size: zero before it strikes
         /// and one a little after the spring has rung out.
         /// </summary>
         public static float Scale(float age)
@@ -103,99 +103,125 @@ namespace BS3D.Screens
             return BIRTH_FROM + (1f - BIRTH_FROM) * response;
         }
 
-        /// <summary>The word's opacity at <paramref name="age"/> (<see cref="Scale"/>'s own clock): a quick fade-in, then solid.</summary>
+        /// <summary>The badge's opacity at <paramref name="age"/> (<see cref="Scale"/>'s own clock): a quick fade-in, then solid.</summary>
         public static float Alpha(float age) => age <= 0f ? 0f : MathF.Min(1f, age / FADE_IN);
 
         /// <summary>
-        /// The pastel rainbow at a point of the word: <paramref name="across"/> is how far along its width (0 at the left of the first letter, 1
-        /// at the right of the last), <paramref name="down"/> how far down its height, <paramref name="clock"/> the page's seconds. Returns the
-        /// colour as red, green and blue in 0 to 1, <b>not</b> premultiplied.
-        /// <para>
-        /// Three raised cosines a third of a turn apart, which sum to a constant, so the lightness never swings as the hue goes round:
-        /// each channel runs from <see cref="LIFT"/> to 1, and a colour is therefore always at least that far towards white. The gloss
-        /// is a bright band tilted across the word, lerping the colour towards white.
-        /// </para>
+        /// The badge's metal at <paramref name="down"/> of its height (0 at the top, 1 at the foot), as sRGB in 0 to 1, not premultiplied:
+        /// <see cref="GOLD_TOP"/> through <see cref="GOLD_MIDDLE"/> to <see cref="GOLD_FOOT"/>, with the bright line where the top edge
+        /// turns. A polished band reads as metal where one flat gold reads as a sticker.
         /// </summary>
-        public static Vector3 Fill(float across, float down, float clock)
+        public static Vector3 Gold(float down)
         {
-            float turn = across * SPAN + down * TILT - clock * FLOW_CYCLES_PER_SECOND;
+            down = Math.Clamp(down, 0f, 1f);
+            Vector3 metal = down < GOLD_MIDDLE_AT
+                ? Vector3.Lerp(GOLD_TOP, GOLD_MIDDLE, MathHelper.SmoothStep(0f, 1f, down / GOLD_MIDDLE_AT))
+                : Vector3.Lerp(GOLD_MIDDLE, GOLD_FOOT, MathHelper.SmoothStep(0f, 1f, (down - GOLD_MIDDLE_AT) / (1f - GOLD_MIDDLE_AT)));
 
-            Vector3 rainbow = Pastel(turn);
-
-            //The gloss: a soft band, tilted by the height, that crosses the word and then rests until its period comes round
-            float into = clock % GLOSS_PERIOD / GLOSS_SWEEP;
-            float centre = -0.35f + into * 1.7f;
-            float distance = (across + down * 0.35f - centre) / 0.11f;
-            float gloss = into <= 1f ? MathF.Exp(-distance * distance) * GLOSS_STRENGTH : 0f;
-
-            return Vector3.Lerp(rainbow, Vector3.One, gloss);
+            float line = (down - RIM_LIGHT_AT) / RIM_LIGHT_WIDTH;
+            return Vector3.Lerp(metal, Vector3.One, RIM_LIGHT_STRENGTH * MathF.Exp(-line * line));
         }
 
-        /// <summary>One whole rainbow in the turn from 0 to 1 and round again: red at 0, then yellow, green, cyan, blue and violet, all lifted.</summary>
-        public static Vector3 Pastel(float turn) => new(
-            Channel(turn, 0f),
-            Channel(turn, 1f / 3f),
-            Channel(turn, 2f / 3f));
+        /// <summary>
+        /// How much warm white the sheen adds at <paramref name="across"/> of the badge's width (0 at its left end, 1 at its right) at the
+        /// page's <paramref name="clock"/>: a soft band that crosses the badge in <see cref="SHEEN_SWEEP"/> seconds once every
+        /// <see cref="SHEEN_PERIOD"/>, and nothing between.
+        /// </summary>
+        public static float Sheen(float across, float clock)
+        {
+            float into = clock % SHEEN_PERIOD / SHEEN_SWEEP;
+            if (into > 1f) return 0f;
 
-        private static float Channel(float turn, float shift) =>
-            LIFT + (1f - LIFT) * (0.5f + 0.5f * MathF.Cos(MathF.Tau * (turn - shift)));
+            //From a band's width off the left end to as far off the right, so it enters and leaves rather than appears
+            float centre = -2f * SHEEN_WIDTH + into * (1f + 4f * SHEEN_WIDTH);
+            float distance = (across - centre) / SHEEN_WIDTH;
+            return SHEEN_STRENGTH * MathF.Exp(-distance * distance);
+        }
 
-        /// <summary>One sparkle: where it is, how big, how bright and how turned, all in units of the word's height.</summary>
-        /// <param name="X">Across, from the word's centre, in heights.</param>
-        /// <param name="Y">Down, from the word's centre, in heights.</param>
+        /// <summary>One sparkle: where it is, how big, how bright and how turned, all in units of the badge's height.</summary>
+        /// <param name="X">Across, from the badge's centre, in heights.</param>
+        /// <param name="Y">Down, from the badge's centre, in heights.</param>
         /// <param name="Size">How wide it is, in heights.</param>
         /// <param name="Spin">How far turned, in radians.</param>
         /// <param name="Strength">How bright, 0 for not there and up to 1.</param>
         internal readonly record struct Sparkle(float X, float Y, float Size, float Spin, float Strength);
 
         /// <summary>
-        /// The <paramref name="index"/>th sparkle of the arrival's burst, <paramref name="age"/> seconds after the word struck (a
-        /// <see cref="Sparkle.Strength"/> of zero when it is not there). It starts somewhere on the word, flies <b>out</b> from its middle with
-        /// the speed it was thrown at, easing as it goes and sagging a little, and brightens at once and dies away. Each is drawn from its own
-        /// index, so a frame holds no state. <paramref name="aspect"/> is the word's width over its height as it is laid out, which spreads
-        /// the sparkles along it.
+        /// A point of the badge's outline and the way out of it there, in heights from its centre: <paramref name="along"/> 0 to 1 goes once
+        /// round it, from the left end of the top edge to the right, down the right end, back along the foot and up the left end.
+        /// <paramref name="aspect"/> is the badge's width over its height; its ends are half circles of half its height.
+        /// </summary>
+        internal static (Vector2 At, Vector2 Out) Rim(float along, float aspect)
+        {
+            float straight = MathF.Max(0f, aspect - 1f);
+            float perimeter = 2f * straight + MathF.PI;
+            float s = (along - MathF.Floor(along)) * perimeter;
+
+            if (s < straight) return (new Vector2(-straight * 0.5f + s, -0.5f), -Vector2.UnitY);
+            s -= straight;
+
+            if (s < MathF.PI * 0.5f)
+            {
+                float angle = -MathHelper.PiOver2 + s * 2f;
+                Vector2 way = new(MathF.Cos(angle), MathF.Sin(angle));
+                return (new Vector2(straight * 0.5f, 0f) + way * 0.5f, way);
+            }
+            s -= MathF.PI * 0.5f;
+
+            if (s < straight) return (new Vector2(straight * 0.5f - s, 0.5f), Vector2.UnitY);
+            s -= straight;
+
+            float back = MathHelper.PiOver2 + s * 2f;
+            Vector2 left = new(MathF.Cos(back), MathF.Sin(back));
+            return (new Vector2(-straight * 0.5f, 0f) + left * 0.5f, left);
+        }
+
+        /// <summary>
+        /// The <paramref name="index"/>th sparkle of the arrival's burst, <paramref name="age"/> seconds after the badge struck (a
+        /// <see cref="Sparkle.Strength"/> of zero when it is not there). It leaves the badge's rim straight outward, easing as it goes and
+        /// sagging a little, comes up softly in its first tenth of a second and dies away smoothly. Each is drawn from its own index, so a
+        /// frame holds no state. <paramref name="aspect"/> is the badge's width over its height.
         /// </summary>
         public static Sparkle Burst(int index, float age, float aspect)
         {
             uint seed = 0x9E3779B1u * (uint)(index + 1);
-            float delay = Unit(seed) * 0.2f;
-            float life = 0.7f + Unit(seed + 1) * 0.75f;
+            float delay = Unit(seed) * 0.15f;
+            float life = 0.9f + Unit(seed + 1) * 0.5f;
             float local = age - delay;
 
             if (local < 0f || local > life) return default;
 
-            float x = (Unit(seed + 2) - 0.5f) * aspect * 0.95f;
-            float y = (Unit(seed + 3) - 0.5f) * 0.7f;
+            //Spread round the rim evenly, each a little off its share, so the burst rings the badge rather than clumping
+            (Vector2 at, Vector2 way) = Rim((index + 0.2f + 0.6f * Unit(seed + 2)) / BURST_COUNT, aspect);
 
-            //Out from the word's middle along the way it already points from it, the height stretched so a sparkle near the middle goes up
-            //or down and one near an end goes sideways
-            float length = MathF.Sqrt(x * x + 9f * y * y) + 1e-3f;
-            float speed = 1.2f + Unit(seed + 4) * 2.6f;
-            float travelled = speed * (1f - MathF.Exp(-local * 2.4f)) / 2.4f;
+            float speed = 0.9f + Unit(seed + 3) * 1.1f;
+            float travelled = speed * (1f - MathF.Exp(-local * 3f)) / 3f;
 
             float share = local / life;
-            float pop = MathF.Min(1f, local / 0.06f) * MathF.Pow(1f - share, 1.2f);
-            float size = (0.6f + Unit(seed + 5) * 0.75f) * (0.55f + 0.45f * (1f - share));
+            float rise = MathHelper.SmoothStep(0f, 1f, local / 0.1f);
+            float fall = (1f - share) * (1f - share);
+            float size = (0.75f + Unit(seed + 4) * 0.5f) * (0.7f + 0.3f * (1f - share));
 
             return new Sparkle(
-                x + x / length * travelled,
-                y + 3f * y / length * travelled + 0.4f * local * local,
+                at.X + way.X * travelled,
+                at.Y + way.Y * travelled + 0.08f * local * local,
                 size,
-                Unit(seed + 6) * MathF.Tau + local * (Unit(seed + 7) - 0.5f) * 5f,
-                pop);
+                Unit(seed + 5) * MathHelper.PiOver4 + local * (Unit(seed + 6) - 0.5f) * 1.2f,
+                rise * fall);
         }
 
         /// <summary>
-        /// The <paramref name="index"/>th of the glints that twinkle on the word after the burst (<see cref="GLINT_FROM"/>), <paramref name="age"/>
-        /// seconds after it struck: each in its own rhythm, a new place on the word every time round, up and back down in
-        /// <see cref="GLINT_LIFE"/>. Nothing about one depends on the others or on a frame before it. <paramref name="aspect"/> as for <see cref="Burst"/>.
+        /// The <paramref name="index"/>th of the glints that take turns on the badge after the burst (<see cref="GLINT_FROM"/>),
+        /// <paramref name="age"/> seconds after it struck: each in its own rhythm, at a new place on the badge's upper rim every time round,
+        /// where light off a polished edge would catch. It rises and falls as <c>sin²</c> over <see cref="GLINT_LIFE"/>, so it has no edge in
+        /// time, swells a little as it brightens and turns slowly. Nothing about one depends on the others or on a frame before it.
         /// </summary>
         public static Sparkle Glint(int index, float age, float aspect)
         {
             float t = age - GLINT_FROM;
             if (t < 0f) return default;
 
-            float period = 1.05f + 0.19f * index;
+            float period = 2.2f + 0.47f * index;
             float cycle = t / period + Unit(0xA511E9B3u * (uint)(index + 1)) * 7f;
             float whole = MathF.Floor(cycle);
             float local = (cycle - whole) * period;
@@ -204,13 +230,23 @@ namespace BS3D.Screens
 
             uint seed = 0x68E31DA4u * (uint)(index + 1) + (uint)whole * 0x1B873593u;
             float share = local / GLINT_LIFE;
+            float swell = MathF.Sin(MathF.PI * share);
+            float strength = swell * swell;
+
+            //The upper rim: from part way down the left end, over the top edge, to part way down the right end
+            float straight = MathF.Max(0f, aspect - 1f);
+            float perimeter = 2f * straight + MathF.PI;
+            float upper = straight + MathF.PI * 0.5f;
+            float from = -MathF.PI * 0.25f;
+            float along = (from + Unit(seed) * upper) / perimeter;
+            (Vector2 at, _) = Rim(along, aspect);
 
             return new Sparkle(
-                (Unit(seed) - 0.5f) * aspect * 0.9f,
-                (Unit(seed + 1) - 0.5f) * 0.62f,
-                0.5f + Unit(seed + 2) * 0.45f,
-                Unit(seed + 3) * MathF.Tau * 0.25f,
-                MathF.Pow(MathF.Sin(MathF.PI * share), 1.5f));
+                at.X,
+                at.Y,
+                (1.2f + Unit(seed + 1) * 0.5f) * (0.75f + 0.25f * strength),
+                Unit(seed + 2) * MathHelper.PiOver4 + share * 0.35f,
+                strength);
         }
 
         /// <summary>A hash of <paramref name="seed"/> to the unit interval: the sparkles are a function of their index and the clock, and have no random state.</summary>

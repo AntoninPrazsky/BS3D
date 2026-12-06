@@ -6,111 +6,101 @@ using System;
 namespace BS3D.Screens
 {
     /// <summary>
-    /// <b>The "NEW BEST" of the result page, drawn as the moment it is</b> (#926): the word struck onto the page with a bounce, filled with a
-    /// slowly flowing pastel rainbow, ringed by a dark outline, with sparkles thrown off it as it lands and glinting on it after. What it
-    /// does and when is <see cref="NewBestCelebration"/>'s, pure and tested; this draws it.
+    /// <b>The "NEW BEST" of the result page: a gold badge struck onto the page</b> (#926's moment, #1307's look). The word is engraved in a
+    /// dark tone on a pill of polished gold with a thin dark rim; a soft sheen crosses the metal now and then; a handful of large sparkles
+    /// leave its rim as it lands, and one glint at a time catches the light on it after. What it does and when is
+    /// <see cref="NewBestCelebration"/>'s, pure and tested; this draws it.
     /// <para>
-    /// <b>It stands where a widget reserves its place and is drawn over the page</b> (<see cref="MenuPage.DrawOverUi"/>), not by Myra: a Myra
-    /// label draws a string in one colour, and the bounce overshoots a neighbouring line on purpose. The tree holds an empty widget of exactly the
-    /// word's size (<see cref="SlotWidth"/>, <see cref="SlotHeight"/>), so the layout under it is the finished one from the first frame and
-    /// nothing shuffles when the word lands; the banner is drawn about that widget's centre.
+    /// <b>It stands where a widget reserves its place and is drawn over the page</b> (<see cref="MenuPage.DrawOverUi"/>), not by Myra: the
+    /// bounce overshoots a neighbouring line on purpose. The tree holds an empty widget of exactly the badge's size (<see cref="SlotWidth"/>,
+    /// <see cref="SlotHeight"/>), so the layout under it is the finished one from the first frame and nothing shuffles when it lands.
     /// </para>
     /// <para>
-    /// <b>The fill is per-vertex colour</b> (<see cref="GradientTextRenderer"/>): the text goes through FontStashSharp's own renderer
-    /// interface and each glyph is a quad whose corners take the rainbow where they are. No shader, so Potato and GamePi draw it as they draw the
-    /// rest of the page. <b>The outline is the word itself drawn round a ring</b> under the fill (<c>OUTLINE_RING</c>, #986), the page's
-    /// own dark backing in kind (<c>ShadowedLabel</c>, #521) at the banner's size, because pastel type over a bright sky needs it as white type does.
-    /// </para>
-    /// <para>
-    /// A frame allocates nothing: the renderer and the sparkle textures are built once, the sparkles are functions of their index and the clock,
-    /// and the text is a string held since the tree was built.
+    /// <b>The metal is a texture baked once for the badge's size</b>: the pill's edge antialiased from its exact distance, the gold of
+    /// <see cref="NewBestCelebration.Gold"/> down it and the rim. A frame draws it, the sheen as narrow slices of the pill's own mask (so the
+    /// band stops at the pill's edge with no stencil), the word twice and the sparkles, all through <c>SpriteBatch</c>: no shader, so Potato and
+    /// GamePi draw it as they draw the rest of the page, and no allocation.
     /// </para>
     /// </summary>
     internal sealed class NewBestBanner
     {
         /// <summary>
-        /// The word's size at rest, in design units (the menu's 2160 scale): 200 against the breakdown's body 80, so it stands two and a half
-        /// times the height of the lines around it, and over the page's own title (170), because the owner's standing note is that
-        /// celebrations are built too discreetly. The overshoot of the bounce takes it to about 1.4 times that, over the lines above and below
-        /// it, for a moment.
+        /// The word's size, in design units (the menu's 2160 scale): the heading role, 124, where #926's rainbow word was 200. A badge says
+        /// it in its metal and its place, not in its size (#1307: calmer).
         /// </summary>
-        public const int FONT_DESIGN = 200;
+        public const int FONT_DESIGN = 124;
 
-        /// <summary>The outline's width, in design units: twice the page's own backing (3), for a word this size.</summary>
-        public const int STROKE_DESIGN = 7;
+        /// <summary>The metal round the word, across and down, in design units.</summary>
+        public const int PAD_X_DESIGN = 46, PAD_Y_DESIGN = 22;
 
-        /// <summary>Air above and below the capitals in the slot, in design units: a stroke's worth and a little.</summary>
-        public const int PAD_DESIGN = 16;
+        /// <summary>The dark rim's width, in design units: what keeps the gold's edge over a bright sky.</summary>
+        public const int RIM_DESIGN = 3;
 
-        //The sparkle textures' edge in pixels: drawn at most about the word's height, so this is only ever shrunk on a normal window
-        private const int SPARK_SIZE = 64;
+        /// <summary>How far the engraving's light lip sits under the word, in design units.</summary>
+        public const int EMBOSS_DESIGN = 2;
 
-        //The dark outline, premultiplied: nearly black and nearly opaque, because the fill is light and a bright sky is what it stands on
-        private static readonly Color OUTLINE = new(0, 0, 0, 225);
+        //The word, engraved: a deep brown, and a pale lip under it where the cut catches the light (premultiplied)
+        private static readonly Color INK = new(62, 38, 6, 255);
+        private static readonly Color EMBOSS = new(118, 110, 84, 120);
 
-        //The directions the outline's copies are drawn in (#986), unit vectors round the circle: twelve, so the outline's outer edge between
-        //two of them falls short of the circle by under a twelfth of the stroke (1 - cos 15 degrees), a fraction of a pixel at any size
-        private const int OUTLINE_SAMPLES = 12;
-        private static readonly Vector2[] OUTLINE_RING = BuildRing(OUTLINE_SAMPLES);
+        //The rim, a darker gold than the foot
+        private static readonly Vector3 RIM = new(0.36f, 0.22f, 0.04f);
 
-        private static Vector2[] BuildRing(int samples)
-        {
-            Vector2[] ring = new Vector2[samples];
-            for (int i = 0; i < samples; i++)
-            {
-                float angle = MathHelper.TwoPi * i / samples;
-                ring[i] = new Vector2(MathF.Cos(angle), MathF.Sin(angle));
-            }
+        //The sheen's and the sparkles' warm white, premultiplied with alpha under the colour so they lighten what they cross more than
+        //they cover it
+        private static readonly Color SHEEN = new(255, 250, 232, 120);
+        private static readonly Color SPARK = new(255, 248, 226, 190);
 
-            return ring;
-        }
+        //The sheen is drawn as this many slices of the pill's mask, each at the band's strength at its middle
+        private const int SHEEN_SLICES = 32;
 
-        //Under each sparkle, so a white sparkle is not lost on a white cloud: premultiplied black
-        private static readonly Color HALO = new(0, 0, 0, 255);
+        //The sparkle texture's edge in pixels: drawn up to about one and three quarter badge heights, a little over its size at 2160 rows
+        private const int SPARK_SIZE = 160;
 
-        private static GradientTextRenderer _renderer;
-        private static Texture2D _spark, _glow;
+        private static Texture2D _spark, _badge, _mask;
+        private static int _bakedWidth, _bakedHeight, _bakedRim;
 
         private readonly BS3DGame _game;
         private readonly SpriteFontBase _font;
         private readonly string _text;
-        private readonly int _stroke;
+        private readonly int _rim, _emboss;
         private readonly Vector2 _inkCentre;
-        private readonly float _inkWidth, _inkHeight;
 
         /// <param name="game">The host, for its device.</param>
         /// <param name="text">The word.</param>
-        /// <param name="font">The face at the word's resting size.</param>
-        /// <param name="stroke">The outline's width in pixels.</param>
-        /// <param name="pad">Air above and below the capitals in the slot, in pixels.</param>
-        public NewBestBanner(BS3DGame game, string text, SpriteFontBase font, int stroke, int pad)
+        /// <param name="font">The face at the word's size.</param>
+        /// <param name="padX">The metal either side of the word, in pixels.</param>
+        /// <param name="padY">The metal above and below the capitals, in pixels.</param>
+        /// <param name="rim">The dark rim's width, in pixels.</param>
+        /// <param name="emboss">How far the engraving's lip sits under the word, in pixels.</param>
+        public NewBestBanner(BS3DGame game, string text, SpriteFontBase font, int padX, int padY, int rim, int emboss)
         {
             _game = game;
             _font = font;
             _text = text;
-            _stroke = stroke;
+            _rim = Math.Max(1, rim);
+            _emboss = Math.Max(1, emboss);
 
-            //The ink of the word itself, the capitals: the slot and the bounce are about its middle and not the line box's
+            //The ink of the word itself, the capitals: the badge and the bounce are about its middle and not the line box's. Whole pixels,
+            //so the word at rest stands on the pixel grid
             Bounds ink = font.TextBounds(text, Vector2.Zero);
-            _inkWidth = ink.X2 - ink.X;
-            _inkHeight = ink.Y2 - ink.Y;
-
-            //Whole pixels, so the word at rest stands on the pixel grid and is as crisp as its face
             _inkCentre = new Vector2(MathF.Round((ink.X + ink.X2) * 0.5f), MathF.Round((ink.Y + ink.Y2) * 0.5f));
 
-            SlotWidth = (int)MathF.Ceiling(_inkWidth) + 2 * stroke;
-            SlotHeight = (int)MathF.Ceiling(_inkHeight) + 2 * pad;
+            SlotHeight = (int)MathF.Ceiling(ink.Y2 - ink.Y) + 2 * padY;
+
+            //At least a circle, so the ends are always half circles of the badge's height
+            SlotWidth = Math.Max(SlotHeight, (int)MathF.Ceiling(ink.X2 - ink.X) + 2 * padX);
         }
 
-        /// <summary>The width of the place the word reserves in the page's layout, in pixels.</summary>
+        /// <summary>The badge's width, and the place it reserves in the page's layout, in pixels.</summary>
         public int SlotWidth { get; }
 
-        /// <summary>The height of the place the word reserves in the page's layout, in pixels.</summary>
+        /// <summary>The badge's height, and the place it reserves in the page's layout, in pixels.</summary>
         public int SlotHeight { get; }
 
         /// <summary>
-        /// Draws the word, and its sparkles, about the middle of <paramref name="slot"/> (in the frame's pixels), <paramref name="age"/> seconds
-        /// after it struck; nothing before. <paramref name="clock"/> is the page's own seconds, which moves the rainbow and the gloss.
+        /// Draws the badge, and its sparkles, about the middle of <paramref name="slot"/> (in the frame's pixels), <paramref name="age"/>
+        /// seconds after it struck; nothing before. <paramref name="clock"/> is the page's own seconds, which moves the sheen.
         /// </summary>
         public void Draw(SpriteBatch batch, Rectangle slot, float age, float clock)
         {
@@ -120,94 +110,133 @@ namespace BS3D.Screens
 
             EnsureResources();
 
-            //Rounded, so the word at rest (a scale of one) lands on whole pixels
+            //Rounded, so the badge at rest (a scale of one) lands on whole pixels
             Vector2 centre = new(MathF.Round(slot.X + slot.Width * 0.5f), MathF.Round(slot.Y + slot.Height * 0.5f));
             Vector2 size = new(scale, scale);
-            Color opacity = Color.White * alpha;
+            int width = _bakedWidth, height = _bakedHeight;
 
-            _renderer.Begin();
+            batch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.LinearClamp);
 
-            //The outline under the fill, then the fill. The outline is the plain word drawn OUTLINE_SAMPLES times round a circle of the
-            //stroke's radius - a round stroke, every corner whole. FontStashSharp's own Stroked effect, which drew it until #986, left a
-            //stroke-sized square empty at every outer corner of every letter (photographed at 1600x900: the owner's "squares cut out of
-            //the black corners"). The copies overlap, so the outline comes out nearer opaque than OUTLINE's own alpha, which only shows
-            //in the fade-in's few frames
-            _renderer.Flat(OUTLINE);
-            for (int i = 0; i < OUTLINE_RING.Length; i++)
-                _font.DrawText(_renderer, _text, centre + OUTLINE_RING[i] * (_stroke * scale), opacity, 0f, _inkCentre, size, 0f, 0f, 0f,
-                    TextStyle.None);
+            batch.Draw(_badge, centre, null, Color.White * alpha, 0f, new Vector2(width * 0.5f, height * 0.5f), size, SpriteEffects.None, 0f);
 
-            _renderer.Rainbow(centre.X - _inkWidth * scale * 0.5f, centre.Y - _inkHeight * scale * 0.5f,
-                _inkWidth * scale, _inkHeight * scale, clock);
-            _font.DrawText(_renderer, _text, centre, opacity, 0f, _inkCentre, size, 0f, 0f, 0f, TextStyle.None);
+            //The sheen: a slice of the pill's own mask at a time, each at the band's strength there, so the band ends at the edge exactly
+            for (int i = 0; i < SHEEN_SLICES; i++)
+            {
+                int left = i * width / SHEEN_SLICES, right = (i + 1) * width / SHEEN_SLICES;
+                float sheen = NewBestCelebration.Sheen((left + right) * 0.5f / width, clock);
+                if (sheen < 0.004f || right <= left) continue;
 
-            _renderer.End();
+                batch.Draw(_mask, centre, new Rectangle(left, 0, right - left, height), SHEEN * (sheen * alpha), 0f,
+                    new Vector2(width * 0.5f - left, height * 0.5f), size, SpriteEffects.None, 0f);
+            }
 
-            DrawSparkles(batch, centre, age, clock);
+            //The word, engraved: the lip that catches the light under the cut, then the cut
+            _font.DrawText(batch, _text, centre + new Vector2(0f, _emboss * scale), EMBOSS * alpha, 0f, _inkCentre, size);
+            _font.DrawText(batch, _text, centre, INK * alpha, 0f, _inkCentre, size);
+
+            DrawSparkles(batch, centre, age, (float)width / height, height * scale);
+
+            batch.End();
         }
 
-        private void DrawSparkles(SpriteBatch batch, Vector2 centre, float age, float clock)
+        private void DrawSparkles(SpriteBatch batch, Vector2 centre, float age, float aspect, float badgeHeight)
         {
-            float aspect = _inkWidth / _inkHeight;
-            bool open = false;
-
-            for (int i = 0; i < NewBestCelebration.BURST_COUNT; i++)
-                open = DrawSparkle(batch, centre, NewBestCelebration.Burst(i, age, aspect), aspect, clock, open);
+            if (age <= NewBestCelebration.BURST_END)
+                for (int i = 0; i < NewBestCelebration.BURST_COUNT; i++)
+                    DrawSparkle(batch, centre, NewBestCelebration.Burst(i, age, aspect), badgeHeight);
 
             for (int i = 0; i < NewBestCelebration.GLINT_COUNT; i++)
-                open = DrawSparkle(batch, centre, NewBestCelebration.Glint(i, age, aspect), aspect, clock, open);
-
-            if (open) batch.End();
+                DrawSparkle(batch, centre, NewBestCelebration.Glint(i, age, aspect), badgeHeight);
         }
 
-        //One sparkle: a dark halo, a four-point star in the rainbow's colour at that place on the word, a smaller one turned half a quarter
-        //behind it, and a white core. The batch is begun on the first sparkle there is, so a frame with none draws nothing
-        private bool DrawSparkle(SpriteBatch batch, Vector2 centre, NewBestCelebration.Sparkle sparkle, float aspect, float clock, bool open)
+        //One sparkle: a four-point star of long soft arms and a bright core, and a smaller one turned half a quarter inside it
+        private static void DrawSparkle(SpriteBatch batch, Vector2 centre, NewBestCelebration.Sparkle sparkle, float badgeHeight)
         {
             float strength = sparkle.Strength;
-            if (strength < 0.01f) return open;
+            if (strength < 0.01f) return;
 
-            if (!open) batch.Begin();
-
-            Vector2 at = new(centre.X + sparkle.X * _inkHeight, centre.Y + sparkle.Y * _inkHeight);
+            Vector2 at = new(centre.X + sparkle.X * badgeHeight, centre.Y + sparkle.Y * badgeHeight);
             Vector2 origin = new(SPARK_SIZE * 0.5f, SPARK_SIZE * 0.5f);
-            float fit = sparkle.Size * _inkHeight / SPARK_SIZE;
+            float fit = sparkle.Size * badgeHeight / SPARK_SIZE;
 
-            //Where along the word it is, so a sparkle is the colour of the letters it is over
-            Vector3 hue = Vector3.Lerp(NewBestCelebration.Fill(0.5f + sparkle.X / aspect, 0.5f + sparkle.Y, clock), Vector3.One, 0.4f);
-            Color tint = new Color(hue.X, hue.Y, hue.Z) * strength;
-
-            batch.Draw(_glow, at, null, HALO * (0.2f * strength), 0f, origin, fit * 1.5f, SpriteEffects.None, 0f);
-            batch.Draw(_spark, at, null, tint, sparkle.Spin, origin, fit, SpriteEffects.None, 0f);
-            batch.Draw(_spark, at, null, tint, sparkle.Spin + MathHelper.PiOver4, origin, fit * 0.6f, SpriteEffects.None, 0f);
-            batch.Draw(_spark, at, null, Color.White * strength, sparkle.Spin, origin, fit * 0.55f, SpriteEffects.None, 0f);
-
-            return true;
+            batch.Draw(_spark, at, null, SPARK * strength, sparkle.Spin, origin, fit, SpriteEffects.None, 0f);
+            batch.Draw(_spark, at, null, SPARK * (strength * 0.6f), sparkle.Spin + MathHelper.PiOver4, origin, fit * 0.55f,
+                SpriteEffects.None, 0f);
         }
 
-        //The renderer and the two textures, built on the first frame the word is drawn and kept: a device-bound resource is not made per page
+        //The sparkle and the badge's two textures, built on the first frame the badge is drawn and kept until its size changes (a resize
+        //rebuilds the page and this banner with it): a device-bound resource is not made per page
         private void EnsureResources()
         {
             GraphicsDevice device = _game.GraphicsDevice;
 
-            if (_renderer == null || !_renderer.IsUsable || !ReferenceEquals(_renderer.GraphicsDevice, device))
-                _renderer = new GradientTextRenderer(device);
-
-            if (_spark == null || _spark.IsDisposed || _glow == null || _glow.IsDisposed)
+            if (_spark == null || _spark.IsDisposed || !ReferenceEquals(_spark.GraphicsDevice, device))
             {
                 _spark?.Dispose();
-                _glow?.Dispose();
-                _spark = Bake(device, star: true);
-                _glow = Bake(device, star: false);
+                _spark = BakeSpark(device);
+            }
+
+            if (_badge == null || _badge.IsDisposed || !ReferenceEquals(_badge.GraphicsDevice, device)
+                || _bakedWidth != SlotWidth || _bakedHeight != SlotHeight || _bakedRim != _rim)
+            {
+                _badge?.Dispose();
+                _mask?.Dispose();
+                (_badge, _mask) = BakeBadge(device, SlotWidth, SlotHeight, _rim);
+                _bakedWidth = SlotWidth;
+                _bakedHeight = SlotHeight;
+                _bakedRim = _rim;
             }
         }
 
         /// <summary>
-        /// A square of premultiplied white (the coverage in all four channels, so a tint multiplies it into a premultiplied colour). The star is
-        /// four thin arms and a bright core, each falling off from the middle: no hard edge anywhere, and exactly nothing at the border. The glow
-        /// is a plain soft disc.
+        /// The badge and its mask at <paramref name="width"/> by <paramref name="height"/> pixels, premultiplied. A pixel's coverage is how far
+        /// inside the pill its centre is, from the pill's exact distance (a segment's, less the radius), so the round ends are as smooth as
+        /// the straight edges at any size. The badge is <see cref="NewBestCelebration.Gold"/> down its height, turning to <see cref="RIM"/>
+        /// over the last <paramref name="rim"/> pixels in; the mask is the metal inside the rim in white, for the sheen.
         /// </summary>
-        private static Texture2D Bake(GraphicsDevice device, bool star)
+        private static (Texture2D Badge, Texture2D Mask) BakeBadge(GraphicsDevice device, int width, int height, int rim)
+        {
+            Color[] badge = new Color[width * height];
+            Color[] mask = new Color[width * height];
+
+            float radius = height * 0.5f;
+            float from = radius, to = width - radius;
+
+            for (int y = 0; y < height; y++)
+            {
+                float down = (y + 0.5f) / height;
+                Vector3 gold = NewBestCelebration.Gold(down);
+
+                for (int x = 0; x < width; x++)
+                {
+                    float px = x + 0.5f, py = y + 0.5f;
+                    float dx = px - Math.Clamp(px, from, to), dy = py - radius;
+                    float inside = radius - MathF.Sqrt(dx * dx + dy * dy);
+
+                    float coverage = Math.Clamp(inside + 0.5f, 0f, 1f);
+                    float rimShare = 1f - Math.Clamp(inside - rim + 0.5f, 0f, 1f);
+                    Vector3 colour = Vector3.Lerp(gold, RIM, rimShare);
+
+                    badge[y * width + x] = new Color(colour.X * coverage, colour.Y * coverage, colour.Z * coverage, coverage);
+
+                    float metal = Math.Clamp(inside - rim + 0.5f, 0f, 1f);
+                    mask[y * width + x] = new Color(metal, metal, metal, metal);
+                }
+            }
+
+            Texture2D badgeTexture = new(device, width, height);
+            badgeTexture.SetData(badge);
+            Texture2D maskTexture = new(device, width, height);
+            maskTexture.SetData(mask);
+            return (badgeTexture, maskTexture);
+        }
+
+        /// <summary>
+        /// A square of premultiplied white (the coverage in all four channels, so a tint multiplies it into a premultiplied colour): four long,
+        /// thin arms falling off softly from the middle, a bright core and a faint round bloom. Nothing at the border and no hard edge
+        /// anywhere, so it can be drawn large: a glint off polished metal, not a speck.
+        /// </summary>
+        private static Texture2D BakeSpark(GraphicsDevice device)
         {
             Texture2D texture = new(device, SPARK_SIZE, SPARK_SIZE);
             Color[] pixels = new Color[SPARK_SIZE * SPARK_SIZE];
@@ -217,19 +246,12 @@ namespace BS3D.Screens
                 {
                     float u = Math.Abs((x + 0.5f) / SPARK_SIZE * 2f - 1f);
                     float v = Math.Abs((y + 0.5f) / SPARK_SIZE * 2f - 1f);
+                    float radius2 = u * u + v * v;
 
-                    float coverage;
-                    if (star)
-                    {
-                        float arms = MathF.Exp(-u * 3.4f) * MathF.Exp(-v * v * 75f) + MathF.Exp(-v * 3.4f) * MathF.Exp(-u * u * 75f);
-                        float core = MathF.Exp(-(u * u + v * v) * 38f);
-                        coverage = MathHelper.Clamp(arms + core, 0f, 1f) * MathHelper.SmoothStep(1f, 0.8f, MathF.Max(u, v));
-                    }
-                    else
-                    {
-                        float radius = MathF.Sqrt(u * u + v * v);
-                        coverage = MathF.Exp(-radius * radius * 5f) * MathHelper.SmoothStep(1f, 0.6f, radius);
-                    }
+                    float arms = MathF.Exp(-u * 2.6f) * MathF.Exp(-v * v * 260f) + MathF.Exp(-v * 2.6f) * MathF.Exp(-u * u * 260f);
+                    float core = MathF.Exp(-radius2 * 40f);
+                    float bloom = 0.3f * MathF.Exp(-radius2 * 8f);
+                    float coverage = Math.Clamp(arms + core + bloom, 0f, 1f) * MathHelper.SmoothStep(1f, 0.82f, MathF.Max(u, v));
 
                     byte c = (byte)MathF.Round(coverage * 255f);
                     pixels[y * SPARK_SIZE + x] = new Color(c, c, c, c);
