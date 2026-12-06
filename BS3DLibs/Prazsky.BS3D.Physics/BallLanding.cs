@@ -50,19 +50,24 @@ namespace Prazsky.BS3D.Physics
         /// diagnosed from screenshots.
         /// </para>
         /// <para>
-        /// <b>⚠ THE SCORE DELIBERATELY DOES NOT READ IT, and that is a ruling rather than an omission</b> (the
-        /// owner's, 2026-09-01). A colouring is worth points exactly when it <i>releases</i> something: the
-        /// glass balls this landing coloured are ordinary balls of that colour by the time the group check runs,
-        /// so a group they complete arrives in <c>Released.Matched</c> and scores like any other — more, in
-        /// fact, since the group is bigger for having them in it. A colouring that completes nothing scores
-        /// <b>nothing</b>: one glass ball turned red beside no red is a shot that stuck, and
-        /// <c>ScoreKeeper.Landed</c> reads it as one through the <c>matched &lt;= 0</c> door — no award, and the
-        /// streak multiplier goes with it, exactly as for any other shot that sticks without completing a
-        /// group. So the rule is carried entirely by <b>where the colouring sits</b> (before the group check)
-        /// and needs no term of its own; adding one would pay a player twice for the same shot.
+        /// <b>The score reads <see cref="ColouredReleased"/>, not this</b>. A colouring is worth points exactly when it
+        /// <i>releases</i> something (the owner's ruling of 2026-09-01, which stands): the glass balls this landing coloured
+        /// are ordinary balls of that colour by the time the group check runs, so a group they complete arrives in
+        /// <c>Released.Matched</c> with them in it. A colouring that completes nothing scores <b>nothing</b>: one glass ball
+        /// turned red beside no red is a shot that stuck, and <c>ScoreKeeper.Landed</c> reads it as one through the
+        /// <c>matched &lt;= 0</c> door. What changed with #1302 is the price of the glass that does leave.
         /// </para>
         /// </summary>
         public readonly int Coloured;
+
+        /// <summary>
+        /// How many of the <see cref="Coloured"/> left with the group the shot completed (#1302): they are counted in
+        /// <c>Released.Matched</c> and paid at <c>ScoreKeeper.GlassBallPoints</c>, the falling rate, instead of the
+        /// matched one, so a shot through glass never pays less than the shot beside it. Zero when the colouring completed
+        /// nothing. Counted off the cells as the match left them, before the zap, the acid or a blast could take
+        /// anything, so it is the match's glass and nothing else's.
+        /// </summary>
+        public readonly int ColouredReleased;
 
         /// <summary>
         /// How many <see cref="BallKind.Frozen"/> balls this landing thawed (#329) — the ice its released
@@ -125,8 +130,9 @@ namespace Prazsky.BS3D.Physics
 
         public BallLanding(BallsReleased released, Vector3 world, BallType type, XZLevel cell, int coloured = 0,
             int thawed = 0, IReadOnlyList<Detonation> detonations = null, BallKind kind = BallKind.Normal,
-            Vector3 shotDirection = default, ShotPush.Result push = default)
+            Vector3 shotDirection = default, ShotPush.Result push = default, int colouredReleased = 0)
         {
+            ColouredReleased = colouredReleased;
             Push = push;
             Released = released;
             World = world;

@@ -905,6 +905,15 @@ namespace Prazsky.BS3D.Physics
             BallsReleased released = BallsConstraintsBuilder.ReleaseSameTypeCluster(physicsBall, _physicsBalls,
                 _map, _simulation, _fallingBalls, _thawedCells, _detonations);
 
+            //How much of the glass this landing coloured the match took with it (#1302: paid at the falling rate). Read off
+            //the cells now, before the zap, the acid or a blast can empty any of them, so it is the match's glass alone
+            int colouredReleased = 0;
+            for (int i = 0; i < coloured; i++)
+            {
+                XZLevel at = _colouredCells[i];
+                if (_physicsBalls[at.X, at.Z, at.Level] == null) colouredReleased++;
+            }
+
             //Then the zap, over whatever the match left standing (#327). ⚠ BEFORE the blast, and the order is
             //a ruling: a blast that ate the zap ball first would silently swallow one of the two effects the
             //player armed with one landing, while a zap can never take a bomb (it only takes MATCHABLE balls,
@@ -958,7 +967,7 @@ namespace Prazsky.BS3D.Physics
             //screenshots, and printing the release beside the count is what says whether the colouring
             //COMPLETED anything — which is the shot the kind exists to make worth aiming.
             if (coloured > 0) Console.WriteLine($"[shot] coloured {coloured} transparent ball(s) {physicsBall.Type}"
-                + $"; released {released.Matched} matched, {released.Orphaned} orphaned");
+                + $"; released {released.Matched} matched ({colouredReleased} of them glass), {released.Orphaned} orphaned");
 
             //The blast's own line, on the same terms and for the same reason (#326): a level whose bombs are
             //not going off says so here rather than being diagnosed from a screenshot. How many WENT OFF beside
@@ -987,7 +996,7 @@ namespace Prazsky.BS3D.Physics
             //What it was fired as goes with it (#1273): a rainbow ball's landing is answered with a burst of its own, and by
             //here the ball itself is an ordinary one of the colour it took
             BallLanded?.Invoke(new BallLanding(released, restPosition, physicsBall.Type, cell, coloured,
-                _thawedCells.Count, _detonations, kind: shotKind, push: LastPush));
+                _thawedCells.Count, _detonations, kind: shotKind, push: LastPush, colouredReleased: colouredReleased));
 
             return true;
         }

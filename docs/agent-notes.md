@@ -20,6 +20,13 @@ Pravidla:
 
 ---
 
+## 2026-12-06 — #1302 sklo se platí jako padající kulička (pravidla v3) — desktop RDT-PC, Claude Code
+
+Hotovo: rozhodnutí majitele (2026-12-06, „pro oba souhlasím s tvým doporučením“). Sklo obarvené střelou, které odejde se skupinou, je za 20 (`GlassBallPoints` = `OrphanedBallPoints`), ne za 10. Landing nově hlásí `ColouredReleased`, počítané z buněk hned po shodě. `RulesVersion` 3. Nápověda má řádek „Glass · 20 points each“, stránka výsledku ho počítá v řádku detached.
+
+Poučení: střela přes klíčovou dírku zámku dávala 110, střela vedle 130; teď obě 130. Skleněná kulička, která nic nedokončí, je dál promarněná střela (pravidlo z 2026-09-01 platí).
+
+Otevřené: celkové skóre hráče se po změně verze vynuluje, dokud levely znovu nedohraje; online skóre dev buildu čekají do vydání. Dál #1301.
 ## 2026-12-06 — #1317 Mars, Meadow, Outback a Volcano rozřezané do částí — desktop RDT-PC, Claude Code (bs3d-c2)
 
 Hotovo: každý ze čtyř efektů má složku `Shaders/<Scéna>/` s `Field.fxh` (výškové pole, které počítá i CPU zrcadlo) a `Surface.fxh` (osvětlená země). Podle scény k tomu `Moons`, `Water`, `Rivers` nebo `Bake`. V `.fx` zůstaly uniformy, vertex programy, vstupní body a techniky. Části jsou celé úseky řádků. Efekt složený z částí je znak po znaku původní soubor a `.xnb` vyšly bajt po bajtu stejné pro DX i GL. Testy čtou efekt celý přes `Repository.ShaderText`.
