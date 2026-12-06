@@ -6,9 +6,10 @@ using System.Collections.Generic;
 namespace Prazsky.Core.Render
 {
     /// <summary>
-    /// One instanced draw of the savanna scatter: a mesh, a static buffer of its instances, and the per-draw
-    /// material <c>Acacia.fx</c> shades them with. The instances are uploaded <b>once</b>, at build — the
-    /// scatter never moves, so the one shared dynamic buffer the acacias used to re-upload on every draw
+    /// One instanced draw of a scene's planting, which <see cref="PlantPass"/> draws: a mesh, a static buffer of its
+    /// instances, and the per-draw material <c>Acacia.fx</c> shades them with. Built for the savanna's scatter, and since
+    /// then what every scene that plants through <c>Acacia.fx</c> is made of. The instances are uploaded <b>once</b>, at
+    /// build — a planting never moves, so the one shared dynamic buffer the acacias used to re-upload on every draw
     /// (#202) was a per-frame copy of data that never changed, thirty times a frame once the plain had
     /// thirty kinds of thing on it.
     /// </summary>
