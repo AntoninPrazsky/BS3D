@@ -1,5 +1,5 @@
-//Birds circling over the savanna, the dunes and the outback: a small flock of soaring raptors, the only
-//living things in this project's world. They were camera-facing billboards whose pixel shader drew the whole
+//Birds circling over the savanna, the desert, the outback and the tropical beach: one small flock of soaring
+//raptors, shared by the four scenes (BirdFlock). They were camera-facing billboards whose pixel shader drew the whole
 //bird - a dark silhouette with a sin() flap - until #235, and both halves of that read wrong: a flat quad
 //shows one silhouette however the camera moves, so a bird could never bank into the turn it was flying, and
 //its wings could only ever be the straight V two line segments make. They are REAL 3D GEOMETRY now
