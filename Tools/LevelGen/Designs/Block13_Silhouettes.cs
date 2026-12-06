@@ -36,7 +36,7 @@ namespace BS3D.Tools.LevelGen
         //  Key       a key hung by its bow under a board, and the bow is the only black
         //  Rocket    flying level with its back against the glass: crossed fins, glass portholes, a sealed core
         //  Coronet   four gold points, an arc of the band under each, a velvet cap, four posts and a crystal
-        //  Guitar    a guitar four cells deep set into its screen, a hollow sound box, its two strings of glass
+        //  Guitar    a guitar four cells deep set into its screen, its two strings of glass, four cradles round it
         //  Anchor    hung by its stock against the glass, arms and flukes in the stock's own plane, lashed up to it
         //
         //THE CHAPTER'S LOOK IS STILL ONE IDEA, a shadow play under the northern lights: black figures, and where a
@@ -92,7 +92,8 @@ namespace BS3D.Tools.LevelGen
         //  Umbrella 424 / 33 / 54, 11 %, the handle, 40 glass, 2026-12-02; Bell 442 / 39 / 54, 31 %, lip, ribs and
         //  panes, 2026-12-02; Teapot 496 / 25 / 40, 7 %, a cake, 48 glass, 2026-12-02; Key 399 / 29 / 40, 27 %, the
         //  black bow, 16 glass, 2026-12-03; Rocket 376 / 22 / 40, 19 %, the hull, 31 glass, 2026-12-05; Coronet 400 / 24 /
-        //  42, 28 %, the cap, 32 glass, 2026-12-06. The totals under this table are the ten of 10-12.)
+        //  42, 28 %, the cap, 32 glass, 2026-12-06; Guitar 357 / 24 / 40, 37 %, 52 glass, 2026-12-06. The totals under
+        //  this table are the ten of 10-12.)
         //  Teapot    344 / 17 / 40    9 %                          Key       223 / 13 / 32   48 %, the black bow
         //  Rocket    242 / 12 / 28   29 %, 11 glass                Coronet   367 / 21 / 42   24 %, the cap; 19 glass
         //  Guitar    269 / 16 / 34   37 %, 28 glass                Anchor    252 / 14 / 28   13 %
@@ -1591,10 +1592,17 @@ namespace BS3D.Tools.LevelGen
         /// A guitar lying on its back, four cells deep and set into a pale screen: a hollow sound box with the hole in its
         /// face, a brown neck, an orange headstock, a body striped black and red, and two strings of glass from the bridge
         /// to the headstock that touch each other, so one landing colours both, and in the colour of what they lie on it
-        /// takes that too. The screen round it holds it at many places, so no handful of cuts drops the guitar.
+        /// takes that too. The screen round it holds it at many places, so no handful of cuts drops the guitar. Round it
+        /// hang four cradles (<see cref="CradlePart"/>).
+        /// <para>
+        /// 40 shots and the glass every 8 since #1278 (34 and 7 before it, when it was the guitar alone): the play probe
+        /// clears it in 25 shots (21 to 28 over eight deals) where the guitar alone took 15 (12 to 18), and it hung 0
+        /// times in 5 with the line never nearer than 6.9 and fourteen shots to spare in the dearest deal. At 34 the
+        /// dearest deal of one whole-set pass had none to spare.
+        /// </para>
         /// </summary>
-        private static Design Guitar() => SilhouetteSolid("Guitar", GUITAR_DEPTH, shots: 34, ceilingStep: 7,
-            (x, z, i) => GuitarPart(x, z, i), GuitarColour, GuitarKind);
+        private static Design Guitar() => SilhouetteSolid("Guitar", GUITAR_DEPTH, shots: 40, ceilingStep: 8,
+            CradlePart, CradleColour, (x, z, i) => CradlePart(x, z, i) is 5 or 8 ? BallKind.Transparent : BallKind.Normal);
 
         /// <summary>Whether the guitar's outline, seen from the stand, covers a point of the picture plane.</summary>
         private static int GuitarOutline(float dx, float below)
@@ -1658,8 +1666,8 @@ namespace BS3D.Tools.LevelGen
         private static BallKind GuitarKind(int x, int z, int i) =>
             GuitarPart(x, z, i) == 5 ? BallKind.Transparent : BallKind.Normal;
 
-        //THE GUITAR AMONG ITS CRADLES (#1278), A PROTOTYPE IN NO SET: the ninth level drawn to the length target. The
-        //guitar and its screen stay cell for cell (the level as it stands is sound: the play probe clears it in 15
+        //THE GUITAR AMONG ITS CRADLES (#1278): the ninth level drawn to the length target (the owner played it on
+        //2026-12-06: "the level was fun", once to look round and once for time). The guitar and its screen stay cell for cell (the level as it stands is sound: the play probe clears it in 15
         //shots, 12 to 18, and it never came near the line), and what it gains is drawn in the round, by the owner's rule
         //of 2026-12-05.
         //
@@ -1684,15 +1692,6 @@ namespace BS3D.Tools.LevelGen
         //the screen they stand a cell nearer the middle: at five cells out the left one's inner chain touched the
         //lower bout's back on its second course and was part of the guitar (read off the file: one piece of 291)
         private static readonly (int X, int Z)[] CRADLES = { (-5, 5), (5, 5), (-4, -5), (4, -5) };
-
-        /// <summary>
-        /// The guitar among its cradles. 34 shots and the glass every 7, which is Guitar's own budget: it is played
-        /// under Guitar's entry (<c>level=Guitar levelfile=</c>). The play probe clears it in 25 shots (20 to 30 over
-        /// eight deals) where the guitar alone takes 15 (12 to 18), and it hung 0 times in 5 with the line never
-        /// nearer than 7.3 and seven shots to spare in the dearest deal.
-        /// </summary>
-        private static Design GuitarAmongCradles() => SilhouetteSolid("GuitarCradles", GUITAR_DEPTH, shots: 34, ceilingStep: 7,
-            CradlePart, CradleColour, (x, z, i) => CradlePart(x, z, i) is 5 or 8 ? BallKind.Transparent : BallKind.Normal);
 
         /// <summary><see cref="GuitarPart"/>'s 0 to 5, and round it 6 a cradle's outer pair of chains, 7 its inner pair
         /// and 8 its drop of glass.</summary>

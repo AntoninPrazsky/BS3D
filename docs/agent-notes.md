@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-06 — #1278 Guitar je na svém místě — desktop RDT-PC, Claude Code
+
+Hotovo: majitel si prototyp zahrál dvakrát („level mě bavil“; jednou pomalu, jednou na čas; 18 a 21 střel) a `GuitarCradles` nahradil Guitar (level 49): 40 střel, sklo po 8 (dřív 34/7, kde jeden průchod celou sadou nechal nejdražšímu rozdání nula střel navíc). Sonda 25 střel (21–28), zavěšení 0 z 5. Devět z deseti levelů Aurory je překresleno.
+
+Rozhodnutí majitele: přenos nárazu (#1301) „působí dobře“, zavřeno. Nové issue #1322: pro v1.0 vybere ke každé ze sedmi scén nejlepší styl kuliček na stránce, kde styl přiřadí scéně.
+
+Otevřené: prototyp Anchor, poslední level kapitoly. Launcher `C:\Users\panrd\AI\output\level-length\guitar.cmd`.
+
 ## 2026-12-06 — #1321 #1261 erupce necuká, verdikty z 2. 12. — desktop RDT-PC, Claude Code (bs3d-cf)
 
 Hotovo: majitel schválil celou stránku z 2.–3. 12. kromě klipu sopky (14 issues zavřeno, #1292 i s pohledem do hlavně). Trhání erupce byla skutečná chyba hry z #1260: vzorky erupce se posouvaly s časem, takže kapce v letu se každou čtvrtsekundu měnila rychlost. Teď stojí na pevných okamžicích s předstihem `EruptionPastLead` a krok se odvozuje z nejdelšího letu (merge 557566f9). Klip v článku je natočený znovu. #1261 má novou stránku 7Dj19rJiht4UuwLCyuFf5Q, mlčení platí od 13. 12.
