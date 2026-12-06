@@ -10,8 +10,8 @@
 //so the hashes are free to be quality-first. Costs are stated per function because callers budget in noise
 //evaluations per pixel; everything here is branchless and derivative-safe (usable where ddx/ddy live).
 //
-//Included by the scene shaders and - since #337, for the ice ball's fracture - by InstancedModel.fx;
-//.fxh edits trigger a rebuild of every .fx that includes them (the Clouds.fxh precedent, verified there).
+//Included by the scene shaders, since #337 by InstancedModel.fx (for the ice ball's fracture) and since #1318 by
+//Blast.fx (for the fireball's Hash21, of which it kept a copy); .fxh edits trigger a rebuild of every .fx that includes them (the Clouds.fxh precedent, verified there).
 
 //--- Hashes (Dave Hoskins' "hash without sine") ------------------------------------------------------
 //Sine-based hashes degrade as their argument grows and their period shows in large domains; these stay

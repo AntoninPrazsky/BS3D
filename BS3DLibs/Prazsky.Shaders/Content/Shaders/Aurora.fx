@@ -233,7 +233,7 @@ SnowVertexOutput SnowCoarseVS(float4 position : POSITION0) { return SnowVS(posit
 
 //Wind-cut relief finer than a cell: sharp-crested ridges across the wind (sastrugi), a second set half their size, and
 //the grain of the crust. Each octave fades out as the pixel stops resolving it.
-float Sastrugi(float2 p, float footprint, uniform bool detail)
+float AuroraSastrugi(float2 p, float footprint, uniform bool detail)
 {
     float2 across = float2(-DriftWind.y, DriftWind.x);
     float2 q = float2(dot(p, DriftWind) * 0.9, dot(p, across) * 0.22) * SastrugiScale;
@@ -255,7 +255,7 @@ float Sastrugi(float2 p, float footprint, uniform bool detail)
 //surface's normal tilted its own way, so a glint lights only from where the eye is - it twinkles as the camera
 //moves, which is what tells snow from white paint. A glint is a dot about a pixel and a half across at any distance
 //and fades where a cell gets smaller than the pixel.
-float SnowSparkle(float3 worldPosition, float3 normal, float3 toEye, float footprint)
+float AuroraSnowSparkle(float3 worldPosition, float3 normal, float3 toEye, float footprint)
 {
     const float SCALE = 5.0;
 
@@ -285,7 +285,7 @@ float4 SnowShade(SnowVertexOutput input, uniform bool detail)
     float3 baseNormal = normalize(input.Normal);
     float baseY = max(baseNormal.y, 0.2);
     float3 normal = normalize(float3(baseNormal.x / baseY - mound.y, 1.0, baseNormal.z / baseY - mound.z));
-    normal = PerturbNormalFromHeight(normal, worldPosition, Sastrugi(worldPosition.xz, footprint, detail));
+    normal = PerturbNormalFromHeight(normal, worldPosition, AuroraSastrugi(worldPosition.xz, footprint, detail));
 
     float3 toEye = normalize(CameraPosition - worldPosition);
     float openSky = mound.w;
@@ -311,7 +311,7 @@ float4 SnowShade(SnowVertexOutput input, uniform bool detail)
     color += SnowDeepTint * (1.0 - moonlit) * openSky;
 
     if (detail)
-        color += MoonLight * (SparkleStrength * moonShadow) * SnowSparkle(worldPosition, normal, toEye, footprint);
+        color += MoonLight * (SparkleStrength * moonShadow) * AuroraSnowSparkle(worldPosition, normal, toEye, footprint);
 
     //Down the drain's throat the hole's cone is black, as the pit shaft round it is
     color *= smoothstep(ForestLevelY - 10.0, ForestLevelY - 6.0, worldPosition.y);

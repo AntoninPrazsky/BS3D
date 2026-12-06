@@ -10,7 +10,7 @@ namespace Prazsky.Core.Render
     /// atmosphere at all, which is the only reason that scene replaces the sky and closes its horizon with
     /// curvature. Mars keeps a (thin) atmosphere, so it is an ordinary <see cref="SceneRenderer.IsSolidTerrainScene"/>
     /// backdrop — ground drawn through the same terrain machinery every atmospheric sibling uses, under an
-    /// ordinary dome — and only its crater field (<c>Mars.fx</c>'s <c>CraterLayer</c>/<c>CraterField</c>) is
+    /// ordinary dome — and only its crater field (<c>Mars.fx</c>'s <c>MarsCraterLayer</c>/<c>MarsCraterField</c>) is
     /// derived from the Moon's, because that part of it is generic height-field math with nothing Moon-specific
     /// in it; how many craters it cuts is Mars's own ("How many craters" in <c>docs/scenes/mars.md</c>). The
     /// sixteenth scene.
@@ -68,7 +68,7 @@ namespace Prazsky.Core.Render
 
     /// <summary>
     /// The cratered plain: flat in a clearing at the island's foot, rising into layered craters with
-    /// distance — derived from the Moon's field (<c>CraterLayer</c>/<c>CraterField</c> in <c>Mars.fx</c>,
+    /// distance — derived from the Moon's field (<c>MarsCraterLayer</c>/<c>MarsCraterField</c> in <c>Mars.fx</c>,
     /// <c>MareBase</c> shared through <c>Craters.fxh</c>), with Mars's own chance of a crater per octave ("How many
     /// craters" in <c>docs/scenes/mars.md</c>), retextured and re-tuned rather than reshaped. Unlike the Moon there
     /// is no highland belt and no planetary curvature: Mars keeps its air, so <c>Mars.fx</c> closes the

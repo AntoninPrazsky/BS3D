@@ -71,7 +71,7 @@ PyramidVertexOutput PyramidVS(PyramidVertexInput input)
     return output;
 }
 
-float Hash(float2 p)
+float PyramidHash(float2 p)
 {
     return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453);
 }
@@ -80,7 +80,7 @@ float Noise2(float2 p)
 {
     float2 i = floor(p), f = frac(p);
     float2 u = f * f * (3.0 - 2.0 * f);
-    return lerp(lerp(Hash(i), Hash(i + float2(1, 0)), u.x), lerp(Hash(i + float2(0, 1)), Hash(i + float2(1, 1)), u.x), u.y);
+    return lerp(lerp(PyramidHash(i), PyramidHash(i + float2(1, 0)), u.x), lerp(PyramidHash(i + float2(0, 1)), PyramidHash(i + float2(1, 1)), u.x), u.y);
 }
 
 float4 PyramidPS(PyramidVertexOutput input) : COLOR
@@ -94,7 +94,7 @@ float4 PyramidPS(PyramidVertexOutput input) : COLOR
     float course = (p.y - baseY) / COURSE;
     float footprint = max(fwidth(course), 1e-4);
     float courseSeen = saturate(1.0 - footprint * 2.5);
-    float tone = Hash(float2(floor(course), seed)) - 0.5;
+    float tone = PyramidHash(float2(floor(course), seed)) - 0.5;
     float under = 1.0 - smoothstep(0.0, max(0.18, footprint * 1.5), frac(course));
     float3 albedo = STONE * (1.0 + 0.3 * tone * courseSeen) * (1.0 - 0.45 * under * courseSeen);
 
@@ -106,8 +106,8 @@ float4 PyramidPS(PyramidVertexOutput input) : COLOR
     float weather = Noise2(across) * 0.5 + Noise2(across * 3.1) * 0.3 + Noise2(across * 9.7) * 0.2;
     //Blocks a course high and a few long, every course staggered against the one under it as masonry is laid
     float row = floor((p.y - baseY) / COURSE);
-    float2 blockAt = float2(u / 4.5 + Hash(float2(row, seed + 3.0)), row);
-    float broken = step(0.9, Hash(floor(blockAt) + seed)) * saturate(1.0 - footprint * 1.2);
+    float2 blockAt = float2(u / 4.5 + PyramidHash(float2(row, seed + 3.0)), row);
+    float broken = step(0.9, PyramidHash(floor(blockAt) + seed)) * saturate(1.0 - footprint * 1.2);
     albedo *= (0.62 + 0.55 * weather) * (1.0 - 0.3 * broken);
 
     //The casing near the top (Khafre's), and the sand drifted up the foot

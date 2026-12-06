@@ -13,7 +13,7 @@ namespace BS3D.Tests
     /// Mars's craters are a plain's, not a highland's (#1167). The field kept the Moon's chances of a crater per cell, under
     /// which every octave covers about the same share of the ground: bowls lay over 22 % of the plain and rims over 56 %, the
     /// owner's "craters cover absolutely everything". These read the octaves out of <c>Mars.fx</c> itself (every
-    /// <c>CraterLayer</c> call and every <c>BigCraterLayer</c> call, with the constants they name) and measure each one's share
+    /// <c>MarsCraterLayer</c> call and every <c>BigCraterLayer</c> call, with the constants they name) and measure each one's share
     /// of the plain on its own rolls: <see cref="ShaderMath.Hash22(float, float)"/> is <c>NoiseHash22</c> line for line, so a
     /// walk over a square of cells rolls exactly the craters the shader cuts there. A crater stands inside its own cell, so an
     /// octave's share is the sum of its bowls' areas over the cells walked.
@@ -26,7 +26,7 @@ namespace BS3D.Tests
         private sealed record Octave(string Turn, float Period, float Seed, float Chance, bool Big);
 
         /// <summary>
-        /// The field's bowls (all four <c>CraterLayer</c> octaves: the three of <c>CraterField</c> and the pixel's own) cover
+        /// The field's bowls (all four <c>MarsCraterLayer</c> octaves: the three of <c>MarsCraterField</c> and the pixel's own) cover
         /// under a tenth of the plain, the issue's own measure: the shares summed, as if no two bowls overlapped.
         /// </summary>
         [Fact]
@@ -59,7 +59,7 @@ namespace BS3D.Tests
         }
 
         /// <summary>
-        /// The figure <c>Mars.fx</c> states an octave's share by - its chance times pi times <c>CraterLayer</c>'s mean squared
+        /// The figure <c>Mars.fx</c> states an octave's share by - its chance times pi times <c>MarsCraterLayer</c>'s mean squared
         /// radius, 0.0232 of a cell - is what the rolls give, octave by octave, to within a twentieth.
         /// </summary>
         [Fact]
@@ -83,7 +83,7 @@ namespace BS3D.Tests
 
         /// <summary>
         /// A crater the clearing flattens keeps no pale rim either: <c>MarsHeight</c> multiplies the field's ejecta by the same
-        /// ramp as its height, after <c>CraterField</c> has written it, so no flat ring of the field's octaves is painted on the
+        /// ramp as its height, after <c>MarsCraterField</c> has written it, so no flat ring of the field's octaves is painted on the
         /// clearing round the island. (The pixel's own octave, <c>SmallCraterLayer</c>, is not the field's: its relief is not
         /// flattened there, and its rims stay with it.)
         /// </summary>
@@ -95,11 +95,11 @@ namespace BS3D.Tests
             Assert.True(body.Success, "Mars.fx has no MarsHeight");
 
             string text = body.Groups["body"].Value;
-            Match field = Regex.Match(text, @"CraterField\(\s*p\s*,\s*ejecta\s*\)");
+            Match field = Regex.Match(text, @"MarsCraterField\(\s*p\s*,\s*ejecta\s*\)");
             Match ramped = Regex.Match(text, @"ejecta\s*\*=\s*ramp\s*;");
-            Assert.True(field.Success, "MarsHeight takes no ejecta from CraterField");
+            Assert.True(field.Success, "MarsHeight takes no ejecta from MarsCraterField");
             Assert.True(ramped.Success, "MarsHeight does not ramp the field's ejecta");
-            Assert.True(ramped.Index > field.Index, "MarsHeight ramps the ejecta before CraterField overwrites it");
+            Assert.True(ramped.Index > field.Index, "MarsHeight ramps the ejecta before MarsCraterField overwrites it");
             Assert.Matches(@"CraterAmplitude\s*\*\s*ramp\s*\*\s*field", text);
         }
 
@@ -155,7 +155,7 @@ namespace BS3D.Tests
             return t * t * (3f - 2f * t);
         }
 
-        //Every CraterLayer call of Mars.fx: four octaves, one to each of Craters.fxh's four turns, the pixel octave among them
+        //Every MarsCraterLayer call of Mars.fx: four octaves, one to each of Craters.fxh's four turns, the pixel octave among them
         //(SmallCraterLayer), so a second call site with figures of its own cannot drift from the first
         private static Octave[] FieldOctaves(out float minRadius, out float maxRadius)
         {
@@ -165,7 +165,7 @@ namespace BS3D.Tests
             maxRadius = constants["CRATER_MAX_RADIUS"];
 
             Octave[] octaves = Regex.Matches(code,
-                    @"(?<!Big)CraterLayer\(\s*TurnCrater\(\s*[^,]+,\s*(CRATER_TURN_\d)\s*\)\s*\*\s*\(\s*1\.0\s*/\s*([A-Za-z_0-9.]+)\s*\)\s*,\s*([A-Za-z_0-9.]+)\s*,\s*([A-Za-z_0-9.]+)\s*,")
+                    @"\bMarsCraterLayer\(\s*TurnCrater\(\s*[^,]+,\s*(CRATER_TURN_\d)\s*\)\s*\*\s*\(\s*1\.0\s*/\s*([A-Za-z_0-9.]+)\s*\)\s*,\s*([A-Za-z_0-9.]+)\s*,\s*([A-Za-z_0-9.]+)\s*,")
                 .Select(m => new Octave(m.Groups[1].Value, Value(m.Groups[2].Value, constants), Value(m.Groups[3].Value, constants),
                     Value(m.Groups[4].Value, constants), Big: false))
                 .ToArray();
@@ -194,7 +194,7 @@ namespace BS3D.Tests
         }
 
         //The share of the plain an octave's bowls cover (inside the rim, d < 1), walked over CELLS x CELLS cells of its lattice:
-        //the existence roll and the radius roll exactly as CraterLayer and BigCraterLayer make them, the cell a unit square
+        //the existence roll and the radius roll exactly as MarsCraterLayer and BigCraterLayer make them, the cell a unit square
         private static double BowlShare(Octave octave, float minRadius, float maxRadius)
         {
             double area = 0.0;

@@ -76,7 +76,7 @@ RayVertexOutput MuzzleRaysVS(RayVertexInput input)
     return output;
 }
 
-float Hash(float n)
+float RayHash(float n)
 {
     return frac(sin(n * 12.9898 + 4.1414) * 43758.5453);
 }
@@ -90,7 +90,7 @@ float RaySet(float angle, float count, float sharpness, float salt, float along)
     float id = index - count * floor(index / count);
 
     float lobe = pow(saturate(cos(TAU * (phase - index))), sharpness);
-    float rayLength = 1.0 - LENGTH_JITTER * Hash(id + salt);
+    float rayLength = 1.0 - LENGTH_JITTER * RayHash(id + salt);
     float fade = saturate(1.0 - along / rayLength);
 
     return lobe * fade * fade;

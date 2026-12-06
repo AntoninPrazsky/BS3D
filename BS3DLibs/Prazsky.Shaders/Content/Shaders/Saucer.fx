@@ -99,7 +99,7 @@ float3 Mirror(float3 r)
 
 //A ring of round bulbs at `radius` and `y` in the craft's frame, `count` round it: how much of one is under the point, and
 //its index
-float Bulbs(float3 local, float radius, float y, float count, out float index)
+float SaucerBulbs(float3 local, float radius, float y, float count, out float index)
 {
     float angle = atan2(local.z, local.x);
     float slot = angle / TWO_PI * count;
@@ -131,8 +131,8 @@ float4 HullPS(SaucerVertexOutput input) : COLOR
 
     //The bulbs round the rim and round the top, warm, a slow wave of brightness running round each ring
     float rimIndex, topIndex;
-    float rim = Bulbs(input.Local, RimRadius, 0.5 * (RimBand.x + RimBand.y), RIM_LIGHTS, rimIndex);
-    float top = Bulbs(input.Local, TopRing.x, TopRing.y, TOP_LIGHTS, topIndex);
+    float rim = SaucerBulbs(input.Local, RimRadius, 0.5 * (RimBand.x + RimBand.y), RIM_LIGHTS, rimIndex);
+    float top = SaucerBulbs(input.Local, TopRing.x, TopRing.y, TOP_LIGHTS, topIndex);
     float rimWave = 0.65 + 0.35 * sin(rimIndex * (TWO_PI / RIM_LIGHTS) * 2.0 - Time * 1.6);
     float topWave = 0.65 + 0.35 * sin(topIndex * (TWO_PI / TOP_LIGHTS) * 2.0 + Time * 1.3);
     color = lerp(color, BULB_COLOR * RIM_LIGHT_RADIANCE * rimWave, rim);

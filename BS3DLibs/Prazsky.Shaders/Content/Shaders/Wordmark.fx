@@ -66,7 +66,7 @@ VertexOutput MainVS(VertexInput input)
 
 //One crisp-edged band: on from a cosine threshold, its edge ramped over one pixel's change so it is antialiased at any
 //size rather than over a fixed fraction of a stroke
-float Band(float s, float at)
+float WordmarkBand(float s, float at)
 {
     float w = max(fwidth(s), 1e-3);
     return smoothstep(at - w, at + w, s);
@@ -108,8 +108,8 @@ float3 StudioShade(float3 albedo, float3 normal, float3 axis, float streakAt)
 
     //A soft sheen round the streak, then the fill's faint second streak, then the key's own, white and crisp
     colour += lerp(albedo, 1.0, 0.6) * pow(saturate(s), 16.0) * 0.30;
-    colour = lerp(colour, lerp(albedo, 1.0, 0.75), Band(sf, FILL_STREAK_AT) * 0.5);
-    colour = lerp(colour, 1.0, Band(s, streakAt) * 0.92);
+    colour = lerp(colour, lerp(albedo, 1.0, 0.75), WordmarkBand(sf, FILL_STREAK_AT) * 0.5);
+    colour = lerp(colour, 1.0, WordmarkBand(s, streakAt) * 0.92);
 
     return colour;
 }

@@ -6,7 +6,7 @@
 //
 //Two draws of one frame (the ground's techniques beside MarsTerrain: its reduced program, the bank's two, their depth
 //twins, and on DirectX the bake and the ground that reads it, THE BAKE below):
-//  - MarsTerrain: the crater field derived from Moon.fx's (CraterLayer and CraterField here, TurnCrater and MareBase
+//  - MarsTerrain: the crater field derived from Moon.fx's (MarsCraterLayer and MarsCraterField here, TurnCrater and MareBase
 //    shared with it through Craters.fxh since #581), generic height-field math with nothing Moon-specific in it, but
 //    with Mars's own chance of a crater per octave (a plain's, not the Moon's highland: HOW MANY CRATERS below, #1167)
 //    and none of the Moon's shadow terms (#579), retextured rust/ochre instead of
@@ -165,11 +165,11 @@ float3 MarsshineColor;       //linear: the planet's own sunlit ground lighting t
 //so retexturing it rust rather than grey needed no change at the time. No longer identical - the Moon's later
 //shadow terms (#508) never came here (#579), so the two have been separate copies since. See Moon.fx for the derivation
 //of every constant below - CRATER_MIN_RADIUS/CRATER_MAX_RADIUS, the per-octave amplitudes and periods in
-//CraterField, and the margin arithmetic that keeps a crater inside its own cell (#240 there).
+//MarsCraterField, and the margin arithmetic that keeps a crater inside its own cell (#240 there).
 static const float CRATER_MIN_RADIUS = 0.12;
 static const float CRATER_MAX_RADIUS = 0.21;
 
-float CraterLayer(float2 p, float seedOffset, float chance, out float ejecta)
+float MarsCraterLayer(float2 p, float seedOffset, float chance, out float ejecta)
 {
     float2 cellId = floor(p);
     float2 f = p - cellId;
@@ -220,7 +220,7 @@ static const float TRACK_DARKEN = 0.25;
 //everything, Mars does not have so many". A Martian plain is a few big craters on open regolith, the small ones scattered.
 //So the big octave keeps the Moon's chance (#638 asked for MORE big craters, and BigCraters stands on top of it) and the
 //smaller three are thinned to about a fifth: the bowls cover 9.5 % of the plain, rims to 1.6 radii 24 %, and the three
-//smaller octaves 3.2 % of it where they covered 15.8 (each octave's share is its chance x pi x CraterLayer's mean squared
+//smaller octaves 3.2 % of it where they covered 15.8 (each octave's share is its chance x pi x MarsCraterLayer's mean squared
 //radius, 0.0232 of a cell; MarsCraterCoverageTests measures it on the rolls themselves).
 static const float CRATER_CHANCE_0 = 0.86;   //129-unit cells: a rim radius of 15-27 units, one crater in 140 x 140 units
 static const float CRATER_CHANCE_1 = 0.20;   //49-unit cells: 6-10, one in 110 x 110
@@ -228,13 +228,13 @@ static const float CRATER_CHANCE_2 = 0.14;   //18.6-unit cells: 2.2-3.9, one in 
 static const float SMALL_CRATER_CHANCE = 0.10;   //the pixel octave's 7.2-unit cells (SmallCraterLayer): 0.9-1.5, one in 23 x 23
 static const float SMALL_CRATER_PERIOD = 7.2;
 
-float CraterField(float2 p, out float ejecta)
+float MarsCraterField(float2 p, out float ejecta)
 {
     float e0, e1, e2;
 
-    float height = CraterLayer(TurnCrater(p, CRATER_TURN_0) * (1.0 / 129.0), 11.3, CRATER_CHANCE_0, e0) * 0.58
-        + CraterLayer(TurnCrater(p, CRATER_TURN_1) * (1.0 / 49.0), 37.7, CRATER_CHANCE_1, e1) * 0.29
-        + CraterLayer(TurnCrater(p, CRATER_TURN_2) * (1.0 / 18.6), 71.1, CRATER_CHANCE_2, e2) * 0.13;
+    float height = MarsCraterLayer(TurnCrater(p, CRATER_TURN_0) * (1.0 / 129.0), 11.3, CRATER_CHANCE_0, e0) * 0.58
+        + MarsCraterLayer(TurnCrater(p, CRATER_TURN_1) * (1.0 / 49.0), 37.7, CRATER_CHANCE_1, e1) * 0.29
+        + MarsCraterLayer(TurnCrater(p, CRATER_TURN_2) * (1.0 / 18.6), 71.1, CRATER_CHANCE_2, e2) * 0.13;
 
     ejecta = max(e0 * 0.9, max(e1, e2 * 0.8));
 
@@ -246,7 +246,7 @@ float CraterField(float2 p, out float ejecta)
 //shaded as one, so its pale rim (MarsGroundFields' smallEjecta) stays with it
 float SmallCraterLayer(float2 p, out float ejecta)
 {
-    return CraterLayer(TurnCrater(p, CRATER_TURN_3) * (1.0 / SMALL_CRATER_PERIOD), 133.7, SMALL_CRATER_CHANCE, ejecta);
+    return MarsCraterLayer(TurnCrater(p, CRATER_TURN_3) * (1.0 / SMALL_CRATER_PERIOD), 133.7, SMALL_CRATER_CHANCE, ejecta);
 }
 
 //The stone field: two lattices of boulders and pebbles, derived from Outback.fx's RockLayer (which has since
@@ -492,7 +492,7 @@ float MarsHeight(float2 p, out float ejecta, out float rockShape)
     float ramp = smoothstep(ClearingRadius, ClearingRadius + ClearingTransition, dist);
 
     float mare = MareBase(p);
-    float field = CraterField(p, ejecta) + mare * 0.18;
+    float field = MarsCraterField(p, ejecta) + mare * 0.18;
 
     //A crater the clearing flattens keeps no rim of fresh ejecta either (#1167): un-ramped, every crater of the field drew
     //its pale ring flat on the clearing's level, a crater painted on the ground rather than cut into it
