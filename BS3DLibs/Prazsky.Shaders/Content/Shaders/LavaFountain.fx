@@ -70,26 +70,45 @@ float StreakTime;
 float Eruption;
 float EruptionBoost;
 
-//The eruption as it was over the last seconds (#1260), sixteen samples ERUPTION_PAST_STEP apart, the newest (now)
-//first: EruptionPast0.x is now, .y a step ago, and so on to EruptionPast3.w. A jet's blob is thrown at the speed of
-//the eruption of the moment it LEFT THE VENT and flies its own parabola to the end. Read off the eruption of now, as
-//it was, every blob in the air took the new speed every frame: the whole fountain swelled at once as a burst rose and
-//shrank back into the crater as one object as it decayed, its blobs slowing in mid-air (the owner: "like an amateur
-//PowerPoint animation"). Four vectors and no array, because a GLES program may index one uniform array and the
-//vents' already take it (#1057). The host's figures are the same pure function of the clock as Eruption.
+//The eruption over the jets' longest flight (#1260), sixteen samples one step apart, the newest first: EruptionPast0.x,
+//then .y a step before it, and so on to EruptionPast3.w. A jet's blob is thrown at the speed of the eruption of the
+//moment it LEFT THE VENT and flies its own parabola to the end. Read off the eruption of now, as it was, every blob in
+//the air took the new speed every frame: the whole fountain swelled at once as a burst rose and shrank back into the
+//crater as one object as it decayed, its blobs slowing in mid-air (the owner: "like an amateur PowerPoint animation").
+//Four vectors and no array, because a GLES program may index one uniform array and the vents' already take it (#1057).
+//The host's figures are the same pure function of the clock as Eruption.
+//
+//The samples stand at FIXED instants of the clock, whole steps, and the newest is up to one step AHEAD of now
+//(EruptionPastLead; the clock's function is as defined there as behind). ⚠ Taken at now, a step back and so on, they slid
+//with the clock (#1321): a blob in flight keeps its launch moment, but the two samples it was read between moved every
+//frame, so its launch speed swung once a step wherever the envelope bends, at a burst's onset and at its peak. The
+//tallest blobs of a burst dropped back a few units together four times a second and caught up (the owner: "as if the
+//eruption ran backwards at moments").
 float4 EruptionPast0;
 float4 EruptionPast1;
 float4 EruptionPast2;
 float4 EruptionPast3;
 
-//Seconds between two of those samples (VolcanoBackdrop.ERUPTION_PAST_STEP): 15 steps cover the longest blob's life,
-//BlobLife x 1.45
-static const float ERUPTION_PAST_STEP = 0.25;
+//Seconds from now to the newest sample, more than 0 and at most one step, set every frame
+float EruptionPastLead;
 
-//The eruption ago seconds ago, linear between the samples (a hat weight on each), held at the oldest past them
+//Samples a second, one over the step, which the host sets once: the longest flight over
+//(ERUPTION_PAST_LAST - 1) steps, so even with a whole step of lead the oldest blob is read inside the samples
+float EruptionPastRate;
+
+//The last sample's index
+static const float ERUPTION_PAST_LAST = 15.0;
+
+//A blob's life is BlobLife times LIFE_SHORTEST plus up to LIFE_SPREAD (FountainVS), which is what the host sizes the
+//step by (VolcanoBackdrop's _eruptionPastStep)
+static const float LIFE_SHORTEST = 0.55;
+static const float LIFE_SPREAD = 0.9;
+
+//The eruption of the moment ago seconds before now, linear between the samples (a hat weight on each), held at the
+//oldest past them
 float EruptionAgo(float ago)
 {
-    float x = min(ago / ERUPTION_PAST_STEP, 15.0);
+    float x = min((ago + EruptionPastLead) * EruptionPastRate, ERUPTION_PAST_LAST);
 
     return dot(EruptionPast0, saturate(1.0 - abs(x - float4(0.0, 1.0, 2.0, 3.0))))
         + dot(EruptionPast1, saturate(1.0 - abs(x - float4(4.0, 5.0, 6.0, 7.0))))
@@ -144,7 +163,7 @@ FountainVertexOutput FountainVS(FountainVertexInput input)
     //Each blob lives its own span and starts at its own moment, so a jet is a continuous spray rather than
     //a pulse of particles leaving together. The offset is scaled well past the life so neighbouring
     //particles in the buffer are nowhere near each other in time.
-    float life = BlobLife * (0.55 + 0.9 * shape.x);
+    float life = BlobLife * (LIFE_SHORTEST + LIFE_SPREAD * shape.x);
     float t = frac((FountainTime + rand * 137.0) / life) * life;
     float age = t / life;
 
