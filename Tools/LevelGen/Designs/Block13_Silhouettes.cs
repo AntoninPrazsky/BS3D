@@ -1658,6 +1658,84 @@ namespace BS3D.Tools.LevelGen
         private static BallKind GuitarKind(int x, int z, int i) =>
             GuitarPart(x, z, i) == 5 ? BallKind.Transparent : BallKind.Normal;
 
+        //THE GUITAR AMONG ITS CRADLES (#1278), A PROTOTYPE IN NO SET: the ninth level drawn to the length target. The
+        //guitar and its screen stay cell for cell (the level as it stands is sound: the play probe clears it in 15
+        //shots, 12 to 18, and it never came near the line), and what it gains is drawn in the round, by the owner's rule
+        //of 2026-12-05.
+        //
+        //A CRADLE is a drop of glass hung on four chains: the lattice's octahedron (1, 4, 1) under an upside-down
+        //pyramid of four chains, each a line of the lattice's own cross-level links from an anchor at the glass down and
+        //in to the drop, so the four are taut and the piece is the same from four sides.
+        //  - The chains are two PAIRS, the two on the field's side of the drop and the two on the middle's side, each
+        //    pair one colour and one group (its two chains touch at the foot). Take a pair and the drop swings out
+        //    under the other, which hangs it as a V from two anchors: the piece answers a shot by taking a new pose.
+        //    Take the second pair and it falls.
+        //  - The drop is glass, so a ball that suits nothing takes it, and in a pair's colour takes that pair with it.
+        //
+        //THE COLOURS ARE THE FIGURE'S (the owner on the Coronet, 2026-12-06: "maybe too many colours"): the neck's brown
+        //and the headstock's orange, of which the guitar holds twelve balls and ten, a long way from both.
+        //
+        //WHAT HANGS ON A LINK: a pair is eight balls and the drop six, so one chain alone carries no more than ten.
+
+        private const int CRADLE_CHAIN = 4;              //courses of chain, and half the pyramid's width at the glass in half cells
+
+        //The four cradles by the plan point their drops hang at, in cells from the axis: before the screen and behind
+        //it, at the field's two sides. Whole numbers, which is where a ball stands on the drop's top course. Behind
+        //the screen they stand a cell nearer the middle: at five cells out the left one's inner chain touched the
+        //lower bout's back on its second course and was part of the guitar (read off the file: one piece of 291)
+        private static readonly (int X, int Z)[] CRADLES = { (-5, 5), (5, 5), (-4, -5), (4, -5) };
+
+        /// <summary>
+        /// The guitar among its cradles. 34 shots and the glass every 7, which is Guitar's own budget: it is played
+        /// under Guitar's entry (<c>level=Guitar levelfile=</c>). The play probe clears it in 25 shots (20 to 30 over
+        /// eight deals) where the guitar alone takes 15 (12 to 18), and it hung 0 times in 5 with the line never
+        /// nearer than 7.3 and seven shots to spare in the dearest deal.
+        /// </summary>
+        private static Design GuitarAmongCradles() => SilhouetteSolid("GuitarCradles", GUITAR_DEPTH, shots: 34, ceilingStep: 7,
+            CradlePart, CradleColour, (x, z, i) => CradlePart(x, z, i) is 5 or 8 ? BallKind.Transparent : BallKind.Normal);
+
+        /// <summary><see cref="GuitarPart"/>'s 0 to 5, and round it 6 a cradle's outer pair of chains, 7 its inner pair
+        /// and 8 its drop of glass.</summary>
+        private static int CradlePart(int x, int z, int i)
+        {
+            int figure = GuitarPart(x, z, i);
+            if (figure != 0) return figure;
+
+            int k = SilCourse(i, GUITAR_DEPTH);
+            if (k > CRADLE_CHAIN + 2) return 0;
+
+            SilPlan(x, z, i, out float dx, out float dz);
+
+            foreach ((int cx, int cz) in CRADLES)
+            {
+                float ax = MathF.Abs(dx - cx), az = MathF.Abs(dz - cz);
+
+                if (k < CRADLE_CHAIN)
+                {
+                    //A chain stands half a cell further out in x and in z on every course up from the drop
+                    float reach = 0.5f * (CRADLE_CHAIN - k);
+                    if (MathF.Abs(ax - reach) > 0.01f || MathF.Abs(az - reach) > 0.01f) continue;
+
+                    //The pair on the field's side of the drop, or the pair on the middle's
+                    return (dx - cx) * cx > 0f ? 6 : 7;
+                }
+
+                //The drop: a ball, the four under it, a ball
+                float span = k == CRADLE_CHAIN + 1 ? 0.5f : 0f;
+                if (MathF.Abs(ax - span) <= 0.01f && MathF.Abs(az - span) <= 0.01f) return 8;
+            }
+
+            return 0;
+        }
+
+        private static BallType CradleColour(int x, int z, int i) => CradlePart(x, z, i) switch
+        {
+            6 => BallType.Type9,      //the outer pair, the headstock's orange
+            7 => BallType.Type10,     //the inner pair, the neck's brown
+            8 => BallType.Type5,      //glass: unread
+            _ => GuitarColour(x, z, i),
+        };
+
         //=== 10. ANCHOR: hung by its stock against the glass, its arms and flukes below it ================
 
         private const byte ANCHOR_DEPTH = 14;

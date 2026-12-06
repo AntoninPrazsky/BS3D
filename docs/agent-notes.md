@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-06 — #1278 Guitar mezi kolébkami, prototyp — desktop RDT-PC, Claude Code
+
+Hotovo: prototyp `GuitarCradles` (`Levels/Prototypes`, v žádné sadě): kytara se stěnou beze změny (je zdravá: sonda 15 střel, k čáře se neblíží), kolem ní čtyři „kolébky“, skleněný osmistěn na čtyřech řetízcích ve tvaru obrácené pyramidy. Řetízky jsou dvě dvojice; po sestřelení jedné se kapka přehoupne pod druhou. Barvy jsou kytary (hnědá krku, oranžová hlavy). Sonda 25 střel (20–30) proti 15; zavěšení 0 z 5.
+
+Poučení: řetízek vedle figury je třeba zkontrolovat patro po patru. Zadní kolébka pět polí od osy se ve druhém patře dotkla zad kytary a byla s ní jeden kus (291 kuliček místo 269).
+
+Otevřené: majitel si prototyp zahraje (`C:\Users\panrd\AI\output\level-length\guitar.cmd`, pod vlastním záznamem Guitar). Zbývá Anchor.
+
 ## 2026-12-06 — #1278 Coronet je na svém místě — desktop RDT-PC, Claude Code
 
 Hotovo: majitel si prototyp zahrál (tvar vypadá dobře, level baví, patří k delším a netrvá příliš; 12 a 18 střel ze 42) a `CoronetPosts` nahradil Coronet (level 48): čtyři hroty, pod každým oblouk prstence, čtyři sloupky, krystal. Rozpočet zůstal 42/8. Sonda 23 střel (20–28), zavěšení 0 z 5. Osm z deseti levelů Aurory je překresleno.
