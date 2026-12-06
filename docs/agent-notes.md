@@ -20,6 +20,19 @@ Pravidla:
 
 ---
 
+## 2026-12-06 — #1316 #1311 #1308 #1306 #1307 ProcessContact, stránka výsledku — desktop RDT-PC, Claude Code (bs3d-c2)
+
+Hotovo: #1316 rozdělil `ProcessContact` na seznam rozhodnutí (merge fa2a6a7b). Důkazem je stopa `ContactTraceTests`, před i po bajt po bajtu stejná. Tím jsou hotové všechny potomky #1311, takže i #1311 je zavřené. Na stránce výsledku jsou tři změny, každá s `verdict-eye`:
+- #1308: popisek „Total score“, linka nad součtem, pruh k další hvězdě, popisky velkým počátečním písmenem, světlejší poznámky (50942db7);
+- #1306: větší hvězdy se září a čitelný prázdný slot (dbd26a2c);
+- #1307: NEW BEST jako zlatý odznak (dc30e088).
+
+Majitel (12-05): pozdější rozhodnutí nahrazuje dřívější, takže #1307 ruší duhu z #926. Duhovou paletu si nechává klávesnice (`KeyLightModel.Pastel`).
+
+Poučení ⚠: výška stránky výsledku je rozpočet. Nová linka i pruh proto leží v řádku součtu a hvězdy jsou v řádku staré výšky. Myra kreslí pozadí jen widgetu s obsahem, takže čáru musí widget nakreslit sám přes `FlatBrush.Fill`.
+
+Otevřené: #1305, #1309, #1310 a jedna stránka před/po pro všechny.
+
 ## 2026-12-06 — #1278 Guitar je na svém místě — desktop RDT-PC, Claude Code
 
 Hotovo: majitel si prototyp zahrál dvakrát („level mě bavil“; jednou pomalu, jednou na čas; 18 a 21 střel) a `GuitarCradles` nahradil Guitar (level 49): 40 střel, sklo po 8 (dřív 34/7, kde jeden průchod celou sadou nechal nejdražšímu rozdání nula střel navíc). Sonda 25 střel (21–28), zavěšení 0 z 5. Devět z deseti levelů Aurory je překresleno.
