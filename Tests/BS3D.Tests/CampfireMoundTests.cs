@@ -110,9 +110,10 @@ namespace BS3D.Tests
         [Fact]
         public void ThePotatoPathPlantsThePlainWithoutTheMounds()
         {
-            //PotatoBackdrop.Savanna needs a graphics device to run, so what can be pinned is that it switches the mounds off before it builds its ground and
-            //its scatter from the one height function. Dropping the line plants eight bumps on a path that draws no fire.
-            Assert.Matches(@"config\.Campfire\.MoundFootScale\s*=\s*0f\s*;\s*float Height\(float x, float z\)\s*=>\s*TerrainMirror\.Savanna\(x, z, config\)", Code("PotatoBackdrop.cs"));
+            //PotatoBackdrop.Savanna (PotatoBackdrop.Savanna.cs since #1315) needs a graphics device to run, so what can be pinned is
+            //that it switches the mounds off before it builds its ground and its scatter from the one height function. Dropping the
+            //line plants eight bumps on a path that draws no fire.
+            Assert.Matches(@"config\.Campfire\.MoundFootScale\s*=\s*0f\s*;\s*float Height\(float x, float z\)\s*=>\s*TerrainMirror\.Savanna\(x, z, config\)", Code("PotatoBackdrop.Savanna.cs"));
         }
 
         [Fact]
