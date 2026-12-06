@@ -5,6 +5,10 @@ using System;
 
 namespace Prazsky.Core.Render
 {
+    //The Potato path in the renderer (#1314): GamePi's PotatoModel.fx, which the Windows build draws with potato too
+    //(docs/rendering/potato-path.md). Its techniques and cached uniforms, the balls' rims and the outlines' fins, and
+    //InitializePotatoEffect and DrawPotato with all they call. The class, InstancedModel.fx's path and SetLightTint,
+    //which serves both, are in InstancedModelRenderer.cs.
     public partial class InstancedModelRenderer
     {
         //The lava on the Potato path (#795): BallLava.fxh's LavaCrustTint and LavaCrustDark, the near-black basalt its seams

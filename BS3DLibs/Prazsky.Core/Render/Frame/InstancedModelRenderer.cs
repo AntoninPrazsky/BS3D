@@ -11,6 +11,27 @@ namespace Prazsky.Core.Render
     /// one draw call per model mesh part, no matter how many instances there are.
     /// Lighting mirrors <see cref="BasicEffect"/> with default lighting enabled and per-pixel shading,
     /// so instanced models look the same as those rendered through <see cref="ModelRenderer"/>.
+    /// <para>
+    /// <b>The map to <c>InstancedModel.fx</c> (#1314).</b> The properties stand in the order of the shader's parts in
+    /// <c>Shaders/InstancedModel</c>, and a property's name carries its part:
+    /// <list type="bullet">
+    /// <item>the city's (<c>City.fxh</c>, <c>CityReflection.fxh</c>);</item>
+    /// <item>the setting's surfaces (<c>Triplanar.fxh</c>, <c>SceneRelief.fxh</c>, <c>IslandDream.fxh</c>,
+    /// <c>IslandStation.fxh</c>, <c>Needles.fxh</c>, and the island's slabs, joints, dust and bands in
+    /// <c>SceneRelief.fxh</c>);</item>
+    /// <item>lighting and the material techniques (<c>Lighting.fxh</c>, <c>PolishedMetal.fxh</c>, <c>WornMetal.fxh</c>,
+    /// <c>InlaidGold.fxh</c>, and the crystal's and the drain's in <c>Glass.fxh</c>);</item>
+    /// <item>the refracting slab (<c>Glass.fxh</c>);</item>
+    /// <item>the balls (<c>BallCommon.fxh</c>, and one <c>Ball&lt;Name&gt;.fxh</c> per style or kind, as in
+    /// <see cref="BubbleFilmThickness"/> and <c>BallBubble.fxh</c>);</item>
+    /// <item>then what every surface takes (<c>Lighting.fxh</c>, <c>Common.fxh</c>).</item>
+    /// </list>
+    /// A uniform is three places in this file, each in one method: its property, its parameter cached by
+    /// <see cref="InitializeEffect"/> under the uniform's own name, and its <c>SetValue</c> in
+    /// <see cref="SelectTechniqueAndParameters"/>. That is why the properties are not split by material: a file
+    /// per material would hold one of the three and send every change to the other two. The Potato path,
+    /// GamePi's own effect from its own cache and draw, is <c>InstancedModelRenderer.Potato.cs</c>.
+    /// </para>
     /// </summary>
     public partial class InstancedModelRenderer : IDisposable
     {

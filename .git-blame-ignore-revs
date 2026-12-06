@@ -50,3 +50,6 @@ f8e40711d0d447bf9faf7c129b7a1531bce57c72
 # in their order. The moved lines need git blame -C.
 9eda60ccb3918db4cf698b1cbf5baebb2313eac8
 3fae002fb311a19183dd7d37fd4c90eed6b32331
+# InstancedModelRenderer's Potato path moved into InstancedModelRenderer.Potato.cs (#1314), 2026-12-06:
+# whole members moved verbatim, in their order. The moved lines need git blame -C.
+83e48839d576e7776c448bff82ac6a4c424521c3
