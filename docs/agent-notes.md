@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-06 — #1302 sklo se platí jako padající kulička (pravidla v3) — desktop RDT-PC, Claude Code
+
+Hotovo: rozhodnutí majitele (2026-12-06, „pro oba souhlasím s tvým doporučením“). Sklo obarvené střelou, které odejde se skupinou, je za 20 (`GlassBallPoints` = `OrphanedBallPoints`), ne za 10. Landing nově hlásí `ColouredReleased`, počítané z buněk hned po shodě. `RulesVersion` 3. Nápověda má řádek „Glass · 20 points each“, stránka výsledku ho počítá v řádku detached.
+
+Poučení: střela přes klíčovou dírku zámku dávala 110, střela vedle 130; teď obě 130. Skleněná kulička, která nic nedokončí, je dál promarněná střela (pravidlo z 2026-09-01 platí).
+
+Otevřené: celkové skóre hráče se po změně verze vynuluje, dokud levely znovu nedohraje; online skóre dev buildu čekají do vydání. Dál #1301.
+
 ## 2026-12-06 — #1318 dohody mezi shadery a C# — desktop RDT-PC, Claude Code (bs3d-c2)
 
 Hotovo: jméno pomocné funkce patří jednomu efektu (`ShaderHelperNamesTests`). Výjimkou jsou vstupní body průchodů a `TerrainHeight`/`TerrainHeightAt`/`PlainHeight`. Rozdílné funkce dostaly jméno svého efektu (`MarsCraterLayer`, `AuroraSastrugi`, `SaucerBulbs`, `ValueFbm3` a další) a `Blast.fx` bere `Hash21` z `Noise.fxh`. Všech 61 `.xnb` vyšlo pro DX bajt po bajtu stejně, změněných devět i pro GL. `ShaderConstantAgreementTests` porovnává 191 konstant shader/C# podle jména, šest pod jiným jménem a pět funkcí přepsaných člen po členu podle jejich čísel. Tabulka dohod je v `docs/rendering/noise-and-shared-headers.md`.

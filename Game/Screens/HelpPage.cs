@@ -723,7 +723,7 @@ namespace BS3D.Screens
 
         private void BuildScoring(VerticalStackPanel column)
         {
-            //Five values and a tip (#998, #1045): what scores, with the figure in the heading so the headings down the tab are the price
+            //Six values and a tip (#998, #1045, #1302): what scores, with the figure in the heading so the headings down the tab are the price
             //list, and nothing of the arithmetic behind it. Every figure is ScoreKeeper's own, written through string
             //interpolation rather than typed out, so a tuned constant cannot leave a stale number standing on this page.
             //What the game shows in play as it scores (the caption over the middle of the screen, the shattering multiplier,
@@ -734,6 +734,11 @@ namespace BS3D.Screens
             column.Widgets.Add(Headed($"Detached balls · {ScoreKeeper.OrphanedBallPoints} points each",
                 "The balls that fall because the group was the last thing holding them up. Twice a matched one: bringing a "
                 + "mass down is the better shot, and the score says so."));
+            //Glass (#1302) is said where it is paid, beside the detached balls whose rate it shares and whose row on the result
+            //page counts it: a player who aims through glass is told here that it is worth the aim
+            column.Widgets.Add(Headed($"Glass · {ScoreKeeper.GlassBallPoints} points each",
+                "Glass your shot colours, when it falls with the group: as much as a detached ball, and the result counts it "
+                + "among them."));
             column.Widgets.Add(Headed($"Streak · multiplier up to {ScoreKeeper.MaxMultiplier}",
                 $"Every shot that scores raises the multiplier by\u00A0{ScoreKeeper.MultiplierStep} for the shots "
                 + "after it. A shot that matches nothing puts it back to ×1."));

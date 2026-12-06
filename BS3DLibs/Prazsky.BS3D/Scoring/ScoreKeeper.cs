@@ -55,6 +55,26 @@ namespace Prazsky.BS3D.Scoring
         public const int DestroyedBallPoints = 10;
 
         /// <summary>
+        /// What one ball of glass the shot coloured is worth when it leaves with the group the shot completed (#1302, the
+        /// owner's decision of 2026-12-06): <b>the falling rate, the same as <see cref="OrphanedBallPoints"/></b>, where it
+        /// was paid as matched until then.
+        /// <para>
+        /// <b>Why</b>: a landing beside glass colours the whole body and the group takes it, so a shot through the glass of a
+        /// padlock's keyhole released eleven matched balls (110) where the shot beside it, on the body alone, released nine
+        /// matched and let the two of glass fall (90 + 40 = 130). The shot the glass exists to make worth aiming paid less.
+        /// At the falling rate the two pay the same, and a ball that suits nothing thrown into two of glass pays 50, not 30.
+        /// Not more than the falling rate: which of the two landings a shot gets is the lattice's doing as much as the aim's,
+        /// and glass already takes any colour and keeps the streak, so a premium would make it the best shot whatever is in
+        /// the gun.
+        /// </para>
+        /// <para>
+        /// ⚠ <b>The result page shows these in the detached row</b> (<see cref="FallingRateBalls"/>), whose figure is a count
+        /// times <see cref="OrphanedBallPoints"/>: so the two rates are one constant, and a test holds them equal.
+        /// </para>
+        /// </summary>
+        public const int GlassBallPoints = OrphanedBallPoints;
+
+        /// <summary>
         /// Each ball still unfired when a level is cleared, when the level's own size is not known. Efficiency
         /// has to be worth something — see <see cref="UnusedShotValue"/> for what replaced this flat figure
         /// wherever the size <i>is</i> known, and why it had to.
@@ -123,11 +143,12 @@ namespace Prazsky.BS3D.Scoring
         /// </para>
         /// <para>
         /// <b>2 since #1045</b>: the time bonus (<see cref="TimeBonusAt"/>) and <see cref="UnusedShotWorthInShots"/> four to
-        /// one. A save's best carries the version it was made under (<c>LevelBest.Rules</c>), so a version-1 best is never
+        /// one. <b>3 since #1302</b>: glass a shot colours is paid at the falling rate (<see cref="GlassBallPoints"/>). A
+        /// save's best carries the version it was made under (<c>LevelBest.Rules</c>), so a best of an older version is never
         /// compared with a score of this one.
         /// </para>
         /// </summary>
-        public const int RulesVersion = 2;
+        public const int RulesVersion = 3;
 
         /// <summary>
         /// A bound <b>above</b> every score a clear of a level can reach (#549) — what the online service refuses a
@@ -141,8 +162,8 @@ namespace Prazsky.BS3D.Scoring
         /// handler's attach is the one door, and the power-ups there are — the Prism (#1273), which turns a round the
         /// budget already counts into a rainbow ball, and the Cut (#213, a storey since #692), which turns a round into one
         /// that destroys a ball instead of adding one — add no ball and spend no shot beyond the one fired).</item>
-        /// <item>Each at the richest rate there is (<see cref="OrphanedBallPoints"/> today; the larger of the
-        /// three, so a retuned rate cannot slip under it) and at <see cref="MaxMultiplier"/> throughout, ignoring
+        /// <item>Each at the richest rate there is (<see cref="OrphanedBallPoints"/> and <see cref="GlassBallPoints"/> today;
+        /// the largest of the four, so a retuned rate cannot slip under it) and at <see cref="MaxMultiplier"/> throughout, ignoring
         /// the ramp from ×1.</item>
         /// <item>The completion bonus with the whole budget unused but the one shot a clear needs, at this level's
         /// <see cref="UnusedShotValue"/> — although those unused shots are the very ones the first term counted
@@ -177,7 +198,7 @@ namespace Prazsky.BS3D.Scoring
 
             ScoreKeeper level = new(shotBudget, null, levelBalls, parSeconds);
 
-            int richestBall = Math.Max(OrphanedBallPoints, Math.Max(MatchedBallPoints, DestroyedBallPoints));
+            int richestBall = Math.Max(Math.Max(OrphanedBallPoints, GlassBallPoints), Math.Max(MatchedBallPoints, DestroyedBallPoints));
             long landings = (long)(levelBalls + shotBudget) * richestBall * MaxMultiplier;
             long bonus = (long)(shotBudget - 1) * level.UnusedShotValue;
 
@@ -314,8 +335,19 @@ namespace Prazsky.BS3D.Scoring
         /// </summary>
         public bool OutOfShots => ShotsRemaining is <= 0;
 
-        /// <summary>Balls of the group the player completed, over the whole level.</summary>
+        /// <summary>Balls of the group the player completed, over the whole level, less the glass among them
+        /// (<see cref="GlassBalls"/>).</summary>
         public int MatchedBalls { get; private set; }
+
+        /// <summary>Balls of glass the player's shots coloured that left with the group they completed, over the whole
+        /// level (#1302): paid at <see cref="GlassBallPoints"/>.</summary>
+        public int GlassBalls { get; private set; }
+
+        /// <summary>
+        /// The balls paid at the falling rate, over the whole level: those that fell when their support was cut and the glass
+        /// the shots coloured (#1302). What the result page's detached row counts, at <see cref="OrphanedBallPoints"/> a ball.
+        /// </summary>
+        public int FallingRateBalls => OrphanedBalls + GlassBalls;
 
         /// <summary>Balls that fell because their support was cut, over the whole level.</summary>
         public int OrphanedBalls { get; private set; }
@@ -347,7 +379,9 @@ namespace Prazsky.BS3D.Scoring
         /// A shot has landed in the lattice. <paramref name="matched"/> is the group it completed,
         /// <paramref name="orphaned"/> everything that fell with it, and <paramref name="destroyed"/> what a
         /// blast took out by geometry (#326); all three zero means it stuck without doing anything, which is a
-        /// spent shot and breaks the streak exactly as a miss does.
+        /// spent shot and breaks the streak exactly as a miss does. <paramref name="glass"/> is how many of the
+        /// <paramref name="matched"/> were glass this landing coloured (#1302), paid at <see cref="GlassBallPoints"/>; a
+        /// colouring that completes no group is still a spent shot, since it is not in <paramref name="matched"/>.
         /// <para>
         /// <b>⚠ The spent-shot door reads matched OR destroyed, and getting that wrong would have been silent.</b>
         /// A shot that sets off a bomb and completes no group at all is a shot that did exactly what the player
@@ -357,7 +391,7 @@ namespace Prazsky.BS3D.Scoring
         /// </summary>
         /// <returns>What was awarded, and the multiplier it was awarded at — which is what a floating score
         /// popup needs, and is not the same as <see cref="Multiplier"/> once this returns.</returns>
-        public ScoreAward Landed(int matched, int orphaned, int destroyed = 0)
+        public ScoreAward Landed(int matched, int orphaned, int destroyed = 0, int glass = 0)
         {
             if (matched <= 0 && destroyed <= 0)
             {
@@ -365,13 +399,17 @@ namespace Prazsky.BS3D.Scoring
                 return default;
             }
 
-            MatchedBalls += matched;
+            //Glass is counted among the group it left with, so it can never be more than the group
+            glass = Math.Clamp(glass, 0, Math.Max(0, matched));
+
+            MatchedBalls += matched - glass;
+            GlassBalls += glass;
             OrphanedBalls += orphaned;
             DestroyedBalls += destroyed;
 
             int applied = Multiplier;
-            int basePoints = matched * MatchedBallPoints + orphaned * OrphanedBallPoints
-                             + destroyed * DestroyedBallPoints;
+            int basePoints = (matched - glass) * MatchedBallPoints + glass * GlassBallPoints
+                             + orphaned * OrphanedBallPoints + destroyed * DestroyedBallPoints;
 
             BaseScore += basePoints;
             Score += basePoints * applied;

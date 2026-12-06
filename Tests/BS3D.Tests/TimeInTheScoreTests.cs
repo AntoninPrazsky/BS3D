@@ -90,11 +90,12 @@ namespace BS3D.Tests
             Assert.Equal(streak, level.StreakBonus);
         }
 
-        /// <summary>The unused balls pay one average shot each since rules v2, and the version says the rules changed.</summary>
+        /// <summary>The unused balls pay one average shot each since rules v2, and the version says the rules changed (it has
+        /// moved on since, to 3 with #1302's glass, and the unused balls kept their price).</summary>
         [Fact]
         public void An_unused_ball_is_worth_one_average_shot_under_rules_two()
         {
-            Assert.Equal(2, ScoreKeeper.RulesVersion);
+            Assert.True(ScoreKeeper.RulesVersion >= 2, $"rules v{ScoreKeeper.RulesVersion} came before the unused balls' price");
             Assert.Equal(1, ScoreKeeper.UnusedShotWorthInShots);
             Assert.Equal(ScoreKeeper.MatchedBallPoints * BALLS / BUDGET, Level().UnusedShotValue);
         }
@@ -247,7 +248,7 @@ namespace BS3D.Tests
 
             Assert.False(progress.Record("One.json", 1100, 3, rulesVersion: 2));
             Assert.True(progress.Record("One.json", 1300, 3, rulesVersion: 2));
-            Assert.Equal(1300, progress.ScoreFor("One.json"));
+            Assert.Equal(1300, progress.ScoreFor("One.json", 2));
         }
 
         /// <summary>A save written before the rules were recorded loads as it did, every best version 1, and a best written now

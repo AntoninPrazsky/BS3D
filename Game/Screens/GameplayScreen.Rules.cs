@@ -134,8 +134,9 @@ namespace BS3D.Screens
             //The streak as the readout shows it, before the keeper is told: a landing that scores nothing breaks it (#845)
             int streakBefore = _hud.StreakShown(_run.Score);
 
+            //The glass the shot coloured and the group took is paid at the falling rate (#1302)
             ScoreAward award = _run.Score.Landed(landing.Released.Matched, landing.Released.Orphaned,
-                landing.Released.Destroyed);
+                landing.Released.Destroyed, landing.ColouredReleased);
 
             //What the shot was worth, born on the cell it landed in and flown into the corner from there. The
             //type is the colour of the group it completed — a match is by definition three of one colour
@@ -1647,7 +1648,8 @@ namespace BS3D.Screens
 
                 score: _run.Score.Score,
                 matchedBalls: _run.Score.MatchedBalls,
-                orphanedBalls: _run.Score.OrphanedBalls,
+                //The detached row counts every ball paid at the falling rate, the glass the shots coloured among them (#1302)
+                orphanedBalls: _run.Score.FallingRateBalls,
                 streakBonus: _run.Score.StreakBonus,
                 hadBudget: _run.Score.ShotsRemaining.HasValue,
                 unusedShotsAwarded: _run.Score.UnusedShotsAwarded,
