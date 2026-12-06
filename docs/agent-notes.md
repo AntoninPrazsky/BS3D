@@ -20,6 +20,13 @@ Pravidla:
 
 ---
 
+## 2026-12-06 — #1278 Anchor mezi obručemi, prototyp — desktop RDT-PC, Claude Code
+
+Hotovo: prototyp `AnchorHoops` (`Levels/Prototypes`, v žádné sadě), poslední level kapitoly. Kotva je kříž u skla s dříkem a čtyřmi závěsy (úvaz tlustý dvě kuličky, červený hrot), všechno jen visí. V úhlopříčkách čtyři obruče na jediném spoji, které se po zásahu otáčejí; dole sklo. Sonda 29 střel (24–47), dohráno 8 z 8, k čáře nejblíž 5,4; zavěšení 0 z 5.
+
+Poučení: původní kotva prohrává na čáře sama (2 z 8). Konzola (rameno nesoucí hrot) v mřížce neudrží, každá druhá nosná cesta po přeseknutí nechá těžký kus houpat pod čáru. V tahu je všechno pevné. Obrázek pro `PuppetCell` začíná na lichých sloupcích, jinak se nevykreslí nic a žádná brána to neřekne.
+
+Otevřené: majitel si prototyp zahraje (`C:\Users\panrd\AI\output\level-length\anchor.cmd`, pod záznamem Fish).
 ## 2026-12-06 — #1316 #1311 #1308 #1306 #1307 ProcessContact, stránka výsledku — desktop RDT-PC, Claude Code (bs3d-c2)
 
 Hotovo: #1316 rozdělil `ProcessContact` na seznam rozhodnutí (merge fa2a6a7b). Důkazem je stopa `ContactTraceTests`, před i po bajt po bajtu stejná. Tím jsou hotové všechny potomky #1311, takže i #1311 je zavřené. Na stránce výsledku jsou tři změny, každá s `verdict-eye`:

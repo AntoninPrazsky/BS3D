@@ -1800,6 +1800,147 @@ namespace BS3D.Tools.LevelGen
             };
         }
 
+        //THE ANCHOR AMONG ITS HOOPS (#1278), A PROTOTYPE IN NO SET: the tenth and last level of the chapter drawn to the
+        //length target, under the owner's rule of 2026-12-05 (a level is a form, not a likeness, judged from every side).
+        //
+        //THE ANCHOR IS A CROSS IN TENSION. ⚠ As it stood it lost to the line by itself: the play probe lost 2 deals of 8 and
+        //found nowhere to shoot in a quarter of its rounds (2026-12-06, before anything was added). Its arms are
+        //cantilevers carrying the flukes, held up by lashings to the stock's ends, and every second load path left a heavy
+        //part hanging by one point once the other was cut, swinging down through the line: four-fold with single-link
+        //lashings the sag probe lost 2 deals of 5 and the play probe 4 of 8; with lashings two balls thick an arm cut from
+        //the shank swung on its fluke (2 of 5); with no lashings the arms drooped under their flukes into a heap. So
+        //nothing here stands out from what holds it: the stock is a cross against the glass, the shank hangs from its
+        //middle, and under each of its four ends hangs a pendant, a lashing two balls thick with a red fluke point down.
+        //A cut drops what hangs under it whole. It reads the same from four sides, the lattice being four-fold about the
+        //axis (the Coronet's lesson).
+        //
+        //A HOOP hangs in each diagonal: a ring one ball thick on a single link under a small bracket of two at the glass,
+        //so it turns on that link when a shot strikes it and is seen from a new side every time, where the pieces of
+        //the seven levels before the Coronet were pictures that kept facing the stand. Its left arc and right arc are
+        //one colour each, its foot is three balls of glass, and its hanger is one group: a shot on the hanger takes the
+        //hoop whole, the one-shot way down. Thirteen balls hang on the single link, under the twenty a link carries
+        //before it opens (the Concertina's lesson, #1290).
+        //
+        //THE COLOURS ARE THE ANCHOR'S (the owner on the Coronet, 2026-12-06: "maybe too many colours"): the hoops' hangers
+        //take the lashings' yellow, and the arcs the stock's white and the iron's blue.
+
+        //A hoop, a picture one ball thick (PuppetCell): S its hanger, L and R its arcs, G its foot of glass. ⚠ Its first row
+        //stands on odd columns, as the padlock's does: drawn on even ones, no row met the lattice and nothing was drawn
+        private static readonly string[] HOOP =
+        {
+            ".....S.S...",
+            "......S....",
+            ".......S...",
+            "......L.R..",
+            ".....L...R.",
+            "....L.....R",
+            ".....L...R.",
+            "......G.G..",
+            ".......G...",
+        };
+
+        private const float PENDANT_FLUKE = 6.4f;   //how far below the glass a pendant's fluke is centred
+        private const float SHANK_FOOT = 8.0f;      //how far below the glass the shank reaches
+
+        //The four hoops, by the plan cell their picture's first column stands in: one in each diagonal, its middle four
+        //and a half cells out along x and along z
+        private static readonly (int X, int Z)[] ANCHOR_HOOPS = { (1, 4), (10, 4), (1, 13), (10, 13) };
+
+        /// <summary>
+        /// The anchor among its hoops. 46 shots and the glass every 9, Fish's budget, the entry it is played under
+        /// (<c>level=Fish levelfile=</c>): the play probe clears it in 29 shots (24 to 47 over eight deals, all eight) where
+        /// the anchor as it stands takes 13 and loses two deals of eight to the line; the lowest ball never came nearer the
+        /// line than 5.4, and the sag probe hung it 0 times in 5 with eleven shots to spare in the dearest deal. At 40 the
+        /// dearest deal had five.
+        /// </summary>
+        private static Design AnchorAmongHoops() => SilhouetteSolid("AnchorHoops", ANCHOR_DEPTH, shots: 46, ceilingStep: 9,
+            HoopPart, HoopColour, (x, z, i) => HoopPart(x, z, i) == 9 ? BallKind.Transparent : BallKind.Normal);
+
+        /// <summary>
+        /// The cross: 0 air, 2 a lashing, 3 the stock, 4 the shank, 6 a fluke, in both planes; and round it 7 a hoop's hanger,
+        /// 8 an arc and 9 its foot of glass.
+        /// </summary>
+        private static int HoopPart(int x, int z, int i)
+        {
+            int k = SilCourse(i, ANCHOR_DEPTH);
+            float below = k * INV_SQRT_TWO;
+            SilPlan(x, z, i, out float dx, out float dz);
+
+            //The stock: a cross against the glass, rounded at its four ends
+            if (k < 2)
+            {
+                float reach = ANCHOR_STOCK - (k == 1 ? 0.6f : 0f);
+                if ((MathF.Abs(dz) <= 1.6f && MathF.Abs(dx) <= reach) || (MathF.Abs(dx) <= 1.6f && MathF.Abs(dz) <= reach)) return 3;
+            }
+            else
+            {
+                //The shank, three cells square, down the middle
+                if (x >= ANCHOR_SHANK_LO && x <= ANCHOR_SHANK_HI && z >= ANCHOR_SHANK_LO && z <= ANCHOR_SHANK_HI
+                    && below <= SHANK_FOOT) return 4;
+
+                //The pendants under the stock's four ends, in the plane along x, then in the plane along z
+                int plane = GrapnelPlane(dx, dz, below);
+                if (plane == 0) plane = GrapnelPlane(dz, dx, below);
+                if (plane != 0) return plane;
+            }
+
+            foreach ((int hx, int hz) in ANCHOR_HOOPS)
+            {
+                if (z != hz) continue;
+
+                switch (PuppetCell(new Puppet(hx, hz, 0), HOOP, x, i, k, ANCHOR_DEPTH))
+                {
+                    case 'S': return 7;
+                    case 'L' or 'R': return 8;
+                    case 'G': return 9;
+                }
+            }
+
+            return 0;
+        }
+
+        /// <summary>
+        /// One plane of the cross, <paramref name="u"/> along it and <paramref name="w"/> across it: the pendant under each end
+        /// of the stock, 6 its fluke and 2 its lashing, 0 none.
+        /// </summary>
+        private static int GrapnelPlane(float u, float w, float below)
+        {
+            float along = MathF.Abs(MathF.Abs(u) - ANCHOR_FLUKE_X);
+
+            //The fluke: a spade hung point down under the lashing
+            float spade = along + MathF.Abs(below - PENDANT_FLUKE) * 0.8f;
+            if (MathF.Abs(w) <= 1.1f && spade <= 1.5f) return 6;
+
+            //The lashing, two balls thick each way, a truss: one ball thick a chain stretches under what hangs on it
+            if (along <= 0.9f && MathF.Abs(w) <= 1.0f && below < PENDANT_FLUKE) return 2;
+            return 0;
+        }
+
+        private static BallType HoopColour(int x, int z, int i)
+        {
+            int part = HoopPart(x, z, i);
+            int k = SilCourse(i, ANCHOR_DEPTH);
+            SilPlan(x, z, i, out float dx, out float dz);
+
+            //A hoop's left arc is white and its right arc blue, read off the picture's own halves. ⚠ Red arcs, the flukes'
+            //colour, stood in front of the side flukes from the stand and read as one red lump with them
+            if (part == 8)
+            {
+                foreach ((int hx, int hz) in ANCHOR_HOOPS)
+                    if (z == hz && PuppetCell(new Puppet(hx, hz, 0), HOOP, x, i, k, ANCHOR_DEPTH) == 'L') return BallType.Type4;
+                return BallType.Type3;
+            }
+
+            return part switch
+            {
+                3 => ANCHOR_STOCK_WOOD[((int)MathF.Max(MathF.Abs(dx), MathF.Abs(dz)) + 1) / 3 % 2],
+                2 or 7 => BallType.Type7,                                //yellow lashings, and the hoops' hangers
+                6 => BallType.Type1,                                     //red flukes
+                9 => BallType.Type5,                                     //glass: unread
+                _ => ANCHOR_IRON[(k / 2) % 2],                           //the shank in bands of black and blue
+            };
+        }
+
         #endregion
     }
 }
