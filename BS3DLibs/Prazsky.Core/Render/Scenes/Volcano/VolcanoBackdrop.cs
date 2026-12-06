@@ -63,11 +63,20 @@ namespace Prazsky.Core.Render
         //three of them every frame (BestPractices.md §1).
         private readonly EffectTechnique _plumeTechnique, _plumeReducedTechnique, _jetTechnique, _glowTechnique;
 
-        //The eruption over the jets' longest flight (#1260): sixteen samples ERUPTION_PAST_STEP apart, now first, four to a
-        //vector, so each blob flies at the eruption of the moment it was thrown (LavaFountain.fx's EruptionPast0 says why).
-        //Cached at load like the techniques; set every frame.
-        private const float ERUPTION_PAST_STEP = 0.25f;
-        private readonly EffectParameter _eruptionPast0, _eruptionPast1, _eruptionPast2, _eruptionPast3;
+        //The eruption over the jets' longest flight (#1260): sixteen samples _eruptionPastStep apart on fixed instants of
+        //the clock, the newest first, four to a vector, so each blob flies at the eruption of the moment it was thrown
+        //(LavaFountain.fx's EruptionPast0 says why, and why the instants are fixed, #1321). Cached at load like the
+        //techniques; set every frame.
+        private readonly EffectParameter _eruptionPast0, _eruptionPast1, _eruptionPast2, _eruptionPast3, _eruptionPastLead;
+
+        //LavaFountain.fx's: the last sample's index, and a blob's life as BlobLife times LIFE_SHORTEST plus up to LIFE_SPREAD
+        private const int ERUPTION_PAST_LAST = 15;
+        private const float LIFE_SHORTEST = 0.55f;
+        private const float LIFE_SPREAD = 0.9f;
+
+        //Seconds between two samples: the longest flight over ERUPTION_PAST_LAST - 1 steps, so the oldest blob is read
+        //inside the samples even when the newest stands a whole step ahead of now. Set with the config.
+        private float _eruptionPastStep = 0.25f;
 
         //The steam of the fumaroles on the lava field (#679): its own billboard buffer through LavaFountain.fx's
         //Steam technique, and the vents it rises from
@@ -138,6 +147,7 @@ namespace Prazsky.Core.Render
             _eruptionPast1 = _fountainEffect.Parameters["EruptionPast1"];
             _eruptionPast2 = _fountainEffect.Parameters["EruptionPast2"];
             _eruptionPast3 = _fountainEffect.Parameters["EruptionPast3"];
+            _eruptionPastLead = _fountainEffect.Parameters["EruptionPastLead"];
             _ashEffect = content.Load<Effect>("Shaders/Ash");
             _plants = new PlantPass(services, content);
 
@@ -237,7 +247,10 @@ namespace Prazsky.Core.Render
             _fountainEffect.Parameters["LaunchSpeed"].SetValue(fountains.Speed);
             _fountainEffect.Parameters["LaunchSpread"].SetValue(fountains.Spread);
             _fountainEffect.Parameters["BlobGravity"].SetValue(MathF.Max(fountains.Gravity, 0.1f));
-            _fountainEffect.Parameters["BlobLife"].SetValue(MathF.Max(fountains.Life, 0.1f));
+            float blobLife = MathF.Max(fountains.Life, 0.1f);
+            _fountainEffect.Parameters["BlobLife"].SetValue(blobLife);
+            _eruptionPastStep = blobLife * (LIFE_SHORTEST + LIFE_SPREAD) / (ERUPTION_PAST_LAST - 1);
+            _fountainEffect.Parameters["EruptionPastRate"].SetValue(1f / _eruptionPastStep);
             _fountainEffect.Parameters["BlobSize"].SetValue(fountains.BlobSize);
             _fountainEffect.Parameters["WindDirection"].SetValue(volcano.Wind.ToVector2());
             _fountainEffect.Parameters["WindDrag"].SetValue(fountains.WindDrag);
@@ -680,24 +693,32 @@ namespace Prazsky.Core.Render
         }
 
         /// <summary>
-        /// The eruption at sixteen moments <see cref="ERUPTION_PAST_STEP"/> apart back from <paramref name="time"/>, now first,
-        /// four to a vector (#1260): a pure function of the clock, so each is what the jets were thrown at then, a cued burst
+        /// The eruption at sixteen instants <see cref="_eruptionPastStep"/> apart, the newest first, four to a vector (#1260),
+        /// and how far ahead of <paramref name="time"/> the newest stands. The instants are whole steps of the clock, the
+        /// newest the first one after <paramref name="time"/>, so a sample keeps its instant, and its value, from frame to
+        /// frame until it is dropped off the end (#1321). Each is a pure function of the clock, a cued burst
         /// (<see cref="VolcanoLava.CueBurst"/>) included. Sixteen evaluations of a hash and a power a frame, and no allocation.
         /// </summary>
         private void SetEruptionPast(float time)
         {
-            _eruptionPast0.SetValue(EruptionPast(time, 0));
-            _eruptionPast1.SetValue(EruptionPast(time, 4));
-            _eruptionPast2.SetValue(EruptionPast(time, 8));
-            _eruptionPast3.SetValue(EruptionPast(time, 12));
+            float step = _eruptionPastStep;
+
+            //In double, so the instants stay whole steps and the lead stays exact however long the clock has run
+            double newest = (Math.Floor(time / (double)step) + 1.0) * step;
+            _eruptionPastLead.SetValue((float)(newest - time));
+
+            _eruptionPast0.SetValue(EruptionPast(newest, step, 0));
+            _eruptionPast1.SetValue(EruptionPast(newest, step, 4));
+            _eruptionPast2.SetValue(EruptionPast(newest, step, 8));
+            _eruptionPast3.SetValue(EruptionPast(newest, step, 12));
         }
 
-        //Four samples from the first'th step back
-        private Vector4 EruptionPast(float time, int first) => new(
-            Eruption(time - first * ERUPTION_PAST_STEP),
-            Eruption(time - (first + 1) * ERUPTION_PAST_STEP),
-            Eruption(time - (first + 2) * ERUPTION_PAST_STEP),
-            Eruption(time - (first + 3) * ERUPTION_PAST_STEP));
+        //Four samples from the first'th step before the newest
+        private Vector4 EruptionPast(double newest, float step, int first) => new(
+            Eruption((float)(newest - first * step)),
+            Eruption((float)(newest - (first + 1) * step)),
+            Eruption((float)(newest - (first + 2) * step)),
+            Eruption((float)(newest - (first + 3) * step)));
 
         /// <summary>
         /// Draws the lava fountains and the smoke plume standing over the crater — two index ranges over the
