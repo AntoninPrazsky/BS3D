@@ -408,11 +408,102 @@ namespace BS3D.Tools.LevelGen
             Sky = 8,
             Music = MUSIC_TOWER,
                 Balls = BALLS_TOWER,
-            Shots = 80,
+            //44 since #1279 (80 before): the budget its prototype among tassels takes by "A level's budget" (the play
+            //probe's 41 and three), set on this entry so the owner plays the prototype at it; the horn alone takes 10. The
+            //glass every 6 is kept: on a tall level the descent is how the level is fed
+            Shots = 44,
             CeilingStep = 6,
             Occupied = (r, ang, i, depth) => r <= HornRim(i),
             Colour = (r, ang, i, depth) => HornShell(r, ang, i),
         };
+
+        //THE HORN AMONG ITS TASSELS (#1278), A PROTOTYPE IN NO SET: the Tower's third level drawn to the length target,
+        //under the owner's rule of 2026-12-05 (a level is a form, not a likeness, judged from every side) and his choice
+        //of 2026-12-06 for the tall levels (a tall level keeps its premise; the pieces round it come down into view with
+        //the glass). The horn stays as it stands, cell for cell: it opens upwards, its mouth the last thing to arrive,
+        //and it is six groups (the core, the flesh and four staves), cleared in 10 shots in the play probe.
+        //
+        //A TASSEL hangs round it in twelve directions, seven cells out: a cord of one ball a course from the glass, and
+        //under it a little cone that opens DOWNWARDS (a ball, the four it rests on, the nine under those), the horn's own
+        //shape turned over. Red cord, white cap, blue skirt: three groups, and a shot on the cord takes the tassel whole.
+        //⚠ In red below, the horn's own red flesh, the skirts of the tassels in front read from the stand as one mass
+        //with the horn; in blue they stand apart, and a red cord is too thin to join it.
+        //Three lengths in a pinwheel: on the axes the middle one, on the off-axis ring's two orbits the long and the
+        //short, so going round the horn the cones step down, up and down again, and from any side some hang low enough
+        //to shoot at the start while the rest come down with the glass.
+        private const byte HORN_TASSELS_GRID = 19;
+        private const int TASSEL_CONE = 3;     //the cone's courses: 1, 4 and 9 balls
+
+        //Each tassel's top ball of the cone, on a whole cell of the odd levels (Centred), and the course it hangs on: an
+        //even course, so that ball is on an odd level of the twenty
+        private static readonly (int X, int Z, int Top)[] TASSELS =
+        {
+            (7, 0, 8), (0, 7, 8), (-7, 0, 8), (0, -7, 8),
+            (6, 4, 12), (-4, 6, 12), (-6, -4, 12), (4, -6, 12),
+            (4, 6, 4), (-6, 4, 4), (-4, -6, 4), (6, -4, 4),
+        };
+
+        /// <summary>
+        /// The horn among its tassels, played under Horn's own entry (<c>level=Horn levelfile=</c>, 44 shots and the glass
+        /// every 6): 770 balls, 46 groups and five colours where the horn alone has 506, 10 and four. The play probe clears
+        /// it in 41 shots (32 to 44 over sixteen deals, all of them) where the horn alone takes 10, and the sag probe hung
+        /// it 0 times in 5 with the line never nearer than 7.1. The best single shot is the horn's red flesh, 24 %.
+        /// </summary>
+        private static Design HornAmongTassels() => new()
+        {
+            File = "HornTassels.json",
+            Name = "HornTassels",
+            Grid = HORN_TASSELS_GRID,
+            Depth = 20,
+            FieldLevels = 30,
+            Scene = SceneKind.Mountain,
+            Sky = 8,
+            Music = MUSIC_TOWER,
+            Balls = BALLS_TOWER,
+            Shots = 44,
+            CeilingStep = 6,
+            OccupiedBlock = (x, z, i, d) => HornTasselsPart(x, z, i) != 0,
+            BlockColour = HornTasselsColour,
+        };
+
+        /// <summary>0 air, 1 the horn, 2 a cord, 3 a cap, 4 a skirt.</summary>
+        private static int HornTasselsPart(int x, int z, int i)
+        {
+            Centred(x, z, i, HORN_TASSELS_GRID, out float dx, out float dz);
+            if (MathF.Sqrt(dx * dx + dz * dz) <= HornRim(i)) return 1;
+
+            int k = 20 - 1 - i;     //courses down from the glass
+            float axis = HORN_TASSELS_GRID * 0.5f;
+            foreach ((int tx, int tz, int top) in TASSELS)
+            {
+                //The cord: the top ball's own grid cell on every course above it, so it zigzags by the lattice's half cell
+                if (k < top)
+                {
+                    if (x == tx + (int)(axis - 0.5f) && z == tz + (int)(axis - 0.5f)) return 2;
+                    continue;
+                }
+
+                //The cone, a course wider each course down, centred under the top ball
+                int n = k - top;
+                if (n < TASSEL_CONE && MathF.Abs(dx - tx) <= n * 0.5f + 0.01f && MathF.Abs(dz - tz) <= n * 0.5f + 0.01f)
+                    return n == 2 ? 4 : 3;
+            }
+
+            return 0;
+        }
+
+        private static BallType HornTasselsColour(int x, int z, int i)
+        {
+            switch (HornTasselsPart(x, z, i))
+            {
+                case 2: return BallType.Type1;      //red cord
+                case 3: return BallType.Type4;      //white cap
+                case 4: return BallType.Type3;      //blue skirt
+            }
+
+            Centred(x, z, i, HORN_TASSELS_GRID, out float dx, out float dz);
+            return HornShell(MathF.Sqrt(dx * dx + dz * dz), MathF.Atan2(dz, dx), i);
+        }
 
         /// <summary>
         /// Two strands winding around a common axis, tied by a rung every <see cref="HELIX_RUNG_EVERY"/>th

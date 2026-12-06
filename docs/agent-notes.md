@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-07 — #1278 Horn mezi střapci, prototyp — desktop RDT-PC, Claude Code
+
+Hotovo: prototyp `HornTassels` (v žádné sadě): roh beze změny (vysoký, otevírá se nahoru), kolem něj 12 střapců do větrníku ve třech délkách: červená šňůra, bílá čepička, modrá sukýnka (kužel otevřený dolů, roh obrácený). Pole 19. Sonda 41 střel (32–44) proti 10, zavěšení 0 z 5. Záznam Horn má rozpočet 44 (pravidlo #1279), krok skla 6.
+
+Poučení: červené sukýnky před rohem s ním splývaly (jeho červená dužina); modré stojí zvlášť.
+
+Otevřené: majitel si prototyp zahraje (`C:\Users\panrd\AI\output\level-length\horn.cmd`).
+
 ## 2026-12-07 — #1279 přísnější rozpočty dvanácti překreslených levelů — desktop RDT-PC, Claude Code
 
 Hotovo: rozpočet = víc z (medián sondy + 3, typické dohrání majitele + 6), sklo pětkrát za rozpočet (Column drží 5). Z 40–54 na 26–43 (tabulka v `levels-and-campaign.md`, „A level's budget“). Sonda dojde na kuličky nejvýš ve 3 rozdáních ze 16 (Bell), zavěšení 0 z 5 u všech; Fish se nejblíž dostal k čáře na 0,9.
