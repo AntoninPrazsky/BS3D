@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-06 — #1316 #1320 builder po druzích, IlDiff v repu — desktop RDT-PC, Claude Code (bs3d-c2)
+
+Hotovo: pravidla zvláštních druhů mají v `BallsConstraintsBuilder.<Kind>.cs` (Bomb, Zap, Acid, Frozen, Infectious, Cutter) každé vlastní soubor. Stavba, vazby a uvolňování zůstaly v hlavním souboru (merge 56b86331). `ResolveDisconnected` zůstal vcelku, i když v sobě nese procházení výbuchu. Porovnávač IL je teď nástroj `Tools/IlDiff` (merge 30799173). `--rev <revize> <projekt>` sestaví projekt v dané revizi i v pracovním stromu a porovná je. Navíc oproti verzi ze scratchpadu kontroluje parametry, atributy a obsah dat polí. Všechny přesuny z #1313–#1316 v něm vycházejí SAME.
+
+Poučení ⚠: v Git Bash tady `grep -c $'\r'` počítá každý řádek. CR proto ověřuj počtem bajtů (Python).
+
+Otevřené: `ProcessContact` z #1316 čeká na #1301 (bs3d-d9 se ozve). Ověří se skriptovaným během, protože extrakce metod IL změní.
+
 ## 2026-12-06 — #1313 #1314 BallRenderSet a InstancedModelRenderer po částech shaderu — desktop RDT-PC, Claude Code (bs3d-c2)
 
 Hotovo: `BallRenderSet` má partial soubor pro styly (`.Styles.cs`) a po jednom pro každý zvláštní druh (`.Rock.cs` … `.Buckshot.cs`). Pojmenování odpovídá částem `Shaders/InstancedModel`. `BallDrawFrame` má vlastní soubor (merge 98672707). `InstancedModelRenderer` má cestu Potato v `.Potato.cs`. Vlastnosti zůstaly v jednom souboru, protože každý uniform žije na třech místech: ve vlastnosti, v `InitializeEffect` a v `SelectTechniqueAndParameters`. Rozdělení po materiálech by proto každou změnu roztrhalo do více souborů. Souhrn třídy přiřazuje skupiny vlastností k `.fxh` (merge 2cfd098c).
