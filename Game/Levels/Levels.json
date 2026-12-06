@@ -276,7 +276,7 @@
       "file": "Ten.json",
       "name": "Column",
       "block": "The Tower",
-      "shots": 50,
+      "shots": 33,
       "minStars": 43,
       "ceilingStep": 5,
       "par": 55
@@ -285,9 +285,9 @@
       "file": "Six.json",
       "name": "Crown",
       "block": "The Tower",
-      "shots": 44,
+      "shots": 29,
       "minStars": 45,
-      "ceilingStep": 9,
+      "ceilingStep": 6,
       "par": 65
     },
     {
@@ -366,90 +366,90 @@
       "file": "Fish.json",
       "name": "Fish",
       "block": "The Silhouettes",
-      "shots": 46,
+      "shots": 34,
       "minStars": 58,
-      "ceilingStep": 9,
+      "ceilingStep": 7,
       "par": 60
     },
     {
       "file": "Umbrella.json",
       "name": "Umbrella",
       "block": "The Silhouettes",
-      "shots": 54,
+      "shots": 40,
       "minStars": 60,
-      "ceilingStep": 10,
+      "ceilingStep": 8,
       "par": 85
     },
     {
       "file": "Bell.json",
       "name": "Bell",
       "block": "The Silhouettes",
-      "shots": 54,
+      "shots": 43,
       "minStars": 61,
-      "ceilingStep": 10,
+      "ceilingStep": 9,
       "par": 85
     },
     {
       "file": "Cat.json",
       "name": "Cat",
       "block": "The Silhouettes",
-      "shots": 44,
+      "shots": 34,
       "minStars": 63,
-      "ceilingStep": 9,
+      "ceilingStep": 7,
       "par": 70
     },
     {
       "file": "Teapot.json",
       "name": "Teapot",
       "block": "The Silhouettes",
-      "shots": 40,
+      "shots": 33,
       "minStars": 64,
-      "ceilingStep": 8,
+      "ceilingStep": 7,
       "par": 65
     },
     {
       "file": "Key.json",
       "name": "Key",
       "block": "The Silhouettes",
-      "shots": 40,
+      "shots": 31,
       "minStars": 66,
-      "ceilingStep": 8,
+      "ceilingStep": 6,
       "par": 75
     },
     {
       "file": "Rocket.json",
       "name": "Rocket",
       "block": "The Silhouettes",
-      "shots": 40,
+      "shots": 27,
       "minStars": 67,
-      "ceilingStep": 8,
+      "ceilingStep": 5,
       "par": 65
     },
     {
       "file": "Coronet.json",
       "name": "Coronet",
       "block": "The Silhouettes",
-      "shots": 42,
+      "shots": 26,
       "minStars": 69,
-      "ceilingStep": 8,
+      "ceilingStep": 5,
       "par": 70
     },
     {
       "file": "Guitar.json",
       "name": "Guitar",
       "block": "The Silhouettes",
-      "shots": 40,
+      "shots": 28,
       "minStars": 70,
-      "ceilingStep": 8,
+      "ceilingStep": 6,
       "par": 70
     },
     {
       "file": "Anchor.json",
       "name": "Anchor",
       "block": "The Silhouettes",
-      "shots": 46,
+      "shots": 33,
       "minStars": 72,
-      "ceilingStep": 9,
+      "ceilingStep": 7,
       "par": 70
     },
     {

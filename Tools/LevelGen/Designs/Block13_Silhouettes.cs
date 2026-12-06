@@ -247,12 +247,13 @@ namespace BS3D.Tools.LevelGen
         /// with a back. One ink: the whole fish is one group, the attractive shot, and the screen's check (white and
         /// cyan, nothing under the fish, #556) and the eight little fish on gold threads round it are the work.
         /// <para>
-        /// 46 shots and the glass every 9, as it had: the play probe clears it in 33 shots (25 to 40 over eight deals)
-        /// where the fish alone took 12, in 40 groups where that had 18, and at this budget it hung 0 times in 5 with
-        /// the line never nearer than 2.9.
+        /// 34 shots and the glass every 7 since #1279 (46 and 9 before; the rule is in "A level's budget"): the play probe
+        /// clears it in 29 shots (27 to 32 over sixteen deals, out of balls in one) where the fish alone took 12, in 40
+        /// groups where that had 18, and the sag probe hung it 0 times in 5. The glass presses here: the lowest ball came
+        /// within 0.9 of the line in the play probe's closest deal.
         /// </para>
         /// </summary>
-        private static Design Fish() => SilhouetteSolid("Fish", FISH_DEPTH, shots: 46, ceilingStep: 9, FishPart, FishColour);
+        private static Design Fish() => SilhouetteSolid("Fish", FISH_DEPTH, shots: 34, ceilingStep: 7, FishPart, FishColour);
 
         private static readonly string[] FISH =
         {
@@ -479,12 +480,12 @@ namespace BS3D.Tools.LevelGen
         /// walk. Round it, along the field's edges, eight strings of rain (<see cref="RAIN"/>), which carry the
         /// campaign's FIRST GLASS.
         /// <para>
-        /// 54 shots and the glass every 10: the play probe clears it in 39 shots (36 to 41 over eight deals), and at
-        /// this budget it hung 0 times in 5 with the line never nearer than 2.6 and thirteen shots to spare in the
-        /// dearest deal. The owner cleared the prototype, which still had its icicles, in about 27 and about 22 (#1279).
+        /// 40 shots and the glass every 8 since #1279 (54 and 10 before; the probe's median and three, or the owner's own clears and six): the play probe clears it in 37 shots
+        /// (33 to 39 over sixteen deals, all of them), and the sag probe hung it 0 times in 5 with the line never nearer
+        /// than 2.9. The owner cleared the prototype, which still had its icicles, in about 27 and about 22.
         /// </para>
         /// </summary>
-        private static Design Umbrella() => SilhouetteSolid("Umbrella", UMBRELLA_DEPTH, shots: 54, ceilingStep: 10,
+        private static Design Umbrella() => SilhouetteSolid("Umbrella", UMBRELLA_DEPTH, shots: 40, ceilingStep: 8,
             UmbrellaPart, UmbrellaColour, UmbrellaKind);
 
         /// <summary>
@@ -560,12 +561,13 @@ namespace BS3D.Tools.LevelGen
         /// owner's: a red one, while the clapper cannot be reached). Round the bell hang six swags
         /// (<see cref="BELL_SWAGS"/>, #1278).
         /// <para>
-        /// 54 shots and the glass every 10: the play probe clears it in 43 shots (36 to 46 over eight deals), and in
-        /// the sag probe it hung 0 times in 5 with the line never nearer than 4.9 and eleven shots to spare in the
-        /// dearest deal. The owner cleared the prototype in about 25, a shot a swag on its top bar (#1279).
+        /// 43 shots and the glass every 9 since #1279 (54 and 10 before; the probe's median and three): the play probe
+        /// clears it in 37 shots (35 to 42 over sixteen deals, out of balls in three), and the sag probe hung it 0 times
+        /// in 5 with the line never nearer than 5.2. The owner cleared the prototype in about 25, a shot a swag on its top
+        /// bar: the probe never looks for that way down, so a player who finds it has a dozen balls to spare.
         /// </para>
         /// </summary>
-        private static Design Bell() => SilhouetteSolid("Bell", BELL_DEPTH, shots: 54, ceilingStep: 10,
+        private static Design Bell() => SilhouetteSolid("Bell", BELL_DEPTH, shots: 43, ceilingStep: 9,
             SwagPart, SwagColour, BellKind, payoff: (x, z, i) => BellPart(x, z, i) == 5);
 
         /// <summary>0 air, 1 a stave, 2 the crown ring, 3 the lip band and the floor's ribs, 4 the floor's glass, 5 the clapper and its cord.</summary>
@@ -732,12 +734,12 @@ namespace BS3D.Tools.LevelGen
         /// of red lanterns on gold threads hang round the two. The cat is one group, the attractive shot; the strings
         /// and the curtain are the work.
         /// <para>
-        /// 44 shots and the glass every 9: the play probe clears it in 31 shots, 29 to 34 over eight deals, so a careful
-        /// player ends with about ten left where the levels of #1279 leave dozens, and the four steps a whole budget
-        /// brings leave the lowest lantern 1.56 over the line, clear of a swing.
+        /// 34 shots and the glass every 7 since #1279 (44 and 9 before; the probe's median and three): the play probe
+        /// clears it in 30 shots (25 to 34 over sixteen deals, all of them), and the four steps a whole budget brings
+        /// leave the lowest lantern 1.56 over the line, clear of a swing; the sag probe hung it 0 times in 5.
         /// </para>
         /// </summary>
-        private static Design Cat() => SilhouetteSolid("Cat", CAT_DEPTH, shots: 44, ceilingStep: 9, CatPart, CatColour, CatKind);
+        private static Design Cat() => SilhouetteSolid("Cat", CAT_DEPTH, shots: 34, ceilingStep: 7, CatPart, CatColour, CatKind);
 
         /// <summary>The cat and its curtain: 0 air, 1 the curtain, 2 the cat, 3 an eye (glass).</summary>
         private static int CatFigure(int x, int z, int i)
@@ -879,12 +881,13 @@ namespace BS3D.Tools.LevelGen
         /// middle is worked, not triggered. In the field's four corners hang four cakes (<see cref="CAKES"/>, #1278),
         /// which carry the level's glass.
         /// <para>
-        /// 40 shots and the glass every 8, as before the cakes: the play probe clears it in 26 shots (21 to 38 over eight deals), and in the sag
-        /// probe it hung 0 times in 5 with the line never nearer than 4.8 and six shots to spare in the dearest deal. The owner cleared the prototype in about
-        /// 27 (#1279).
+        /// 33 shots and the glass every 7 since #1279 (40 and 8 before; the owner's clear and six): the play probe clears
+        /// it in 25 shots (21 to 32 over sixteen deals, all of them), and the sag probe hung it 0 times in 5 with the line
+        /// never nearer than 4.7. The owner cleared the prototype in about 27: the figure has no shortcut, so here he
+        /// takes the probe's shots and the budget is set from his.
         /// </para>
         /// </summary>
-        private static Design Teapot() => SilhouetteSolid("Teapot", TEAPOT_DEPTH, shots: 40, ceilingStep: 8,
+        private static Design Teapot() => SilhouetteSolid("Teapot", TEAPOT_DEPTH, shots: 33, ceilingStep: 7,
             CakePart, CakeColour, (x, z, i) => CakePart(x, z, i) == 7 ? BallKind.Transparent : BallKind.Normal,
             payoff: (x, z, i) => TeapotPart(x, z, i) == 5);
 
@@ -1027,13 +1030,12 @@ namespace BS3D.Tools.LevelGen
         /// covers the warded bit and the lower shank, the parts that make it a key, so it reads as a black loop over a
         /// red and yellow knot (and ninety degrees round it is edge-on).
         /// <para>
-        /// 40 shots and the glass every 8 since #1278 (32 and 7 before it, when it was the key alone): the play probe
-        /// clears it in 28 shots (26 to 31 over eight deals) where the key alone took 12 (11 to 19), and it hung 0 times
-        /// in 5 with the line never nearer than 3.5 and eight shots to spare in the dearest deal. At 32 shots the
-        /// dearest deal had none to spare.
+        /// 31 shots and the glass every 6 since #1279 (40 and 8 before; the probe's median and three, or the owner's own clears and six): the play probe clears it in 28 shots (24 to
+        /// 31 over sixteen deals, all of them) where the key alone took 12 (11 to 19), and the sag probe hung it 0 times in
+        /// 5 with the line never nearer than 3.5. The owner cleared the prototype in 24 and 25.
         /// </para>
         /// </summary>
-        private static Design Key() => SilhouetteSolid("Key", KEY_DEPTH, shots: 40, ceilingStep: 8,
+        private static Design Key() => SilhouetteSolid("Key", KEY_DEPTH, shots: 31, ceilingStep: 6,
             PadlockPart, PadlockColour, (x, z, i) => PadlockPart(x, z, i) == 7 ? BallKind.Transparent : BallKind.Normal);
 
         /// <summary>0 air, 1 the board, 2 the bow, 3 the shank, 4 the bit.</summary>
@@ -1182,12 +1184,12 @@ namespace BS3D.Tools.LevelGen
         /// reveal), hung in the cabin's far half so that no pane touches it. Seen nose-on from the walk, the fins make
         /// the cross. Round it hang five balances (<see cref="BalancePart"/>).
         /// <para>
-        /// 40 shots and the glass every 8 since #1278 (28 and 6 before it, when it was the rocket alone): the play probe
-        /// clears it in 21 shots (16 to 24 over eight deals) where the rocket alone took 11 (7 to 20), and it hung 0
-        /// times in 5 with the line never nearer than 4.0 and eighteen shots to spare in the dearest deal.
+        /// 27 shots and the glass every 5 since #1279 (40 and 8 before; the owner's clears and six): the play probe clears
+        /// it in 23 shots (15 to 27 over sixteen deals, all of them) where the rocket alone took 11 (7 to 20), and the sag
+        /// probe hung it 0 times in 5 with the line never nearer than 3.4. The owner cleared the prototype in 20, 21 and 24.
         /// </para>
         /// </summary>
-        private static Design Rocket() => SilhouetteSolid("Rocket", ROCKET_DEPTH, shots: 40, ceilingStep: 8,
+        private static Design Rocket() => SilhouetteSolid("Rocket", ROCKET_DEPTH, shots: 27, ceilingStep: 5,
             BalancePart, BalanceColour,
             (x, z, i) => BalancePart(x, z, i) is 5 or 9 ? BallKind.Transparent : BallKind.Normal,
             payoff: (x, z, i) => RocketPart(x, z, i) == 6);
@@ -1468,12 +1470,13 @@ namespace BS3D.Tools.LevelGen
         /// <summary>
         /// Four gold points from the glass, an arc of the band under each (black and blue by turns, a ruby under the
         /// point, a diamond of glass at each end), a magenta velvet cap in the middle, four twisted posts at the corners
-        /// and a crystal under the cap. The same from four sides. 42 shots and the glass every 8, as it had: the play
-        /// probe clears it in 23 shots (20 to 28 over eight deals, all eight) where the ring on five points took 19 (18
-        /// to 21) and cleared six, and it hung 0 times in 5 with the line never nearer than 4.6 and fourteen shots to
-        /// spare in the dearest deal.
+        /// and a crystal under the cap. The same from four sides. 26 shots and the glass every 5 since
+        /// #1279 (42 and 8 before; the probe's median and three): the play probe clears it in 21 shots (18 to 25 over
+        /// sixteen deals, out of balls in one) where the ring on five points took 19 (18 to 21) and cleared six of eight,
+        /// and the sag probe hung it 0 times in 5 with the line never nearer than 3.9. The owner cleared the prototype in
+        /// 12 and 18: every arc falls to one shot on its point.
         /// </summary>
-        private static Design Coronet() => SilhouetteSolid("Coronet", CORONET_DEPTH, shots: 42, ceilingStep: 8,
+        private static Design Coronet() => SilhouetteSolid("Coronet", CORONET_DEPTH, shots: 26, ceilingStep: 5,
             CoronetPart, CoronetColour, (x, z, i) => CoronetPart(x, z, i) is 4 or 7 or 10 ? BallKind.Transparent : BallKind.Normal);
 
         /// <summary>
@@ -1596,13 +1599,13 @@ namespace BS3D.Tools.LevelGen
         /// takes that too. The screen round it holds it at many places, so no handful of cuts drops the guitar. Round it
         /// hang four cradles (<see cref="CradlePart"/>).
         /// <para>
-        /// 40 shots and the glass every 8 since #1278 (34 and 7 before it, when it was the guitar alone): the play probe
-        /// clears it in 25 shots (21 to 28 over eight deals) where the guitar alone took 15 (12 to 18), and it hung 0
-        /// times in 5 with the line never nearer than 6.9 and fourteen shots to spare in the dearest deal. At 34 the
-        /// dearest deal of one whole-set pass had none to spare.
+        /// 28 shots and the glass every 6 since #1279 (40 and 8 before; the probe's median and three): the play probe
+        /// clears it in 24 shots (21 to 26 over sixteen deals, out of balls in one) where the guitar alone took 15 (12 to
+        /// 18), and the sag probe hung it 0 times in 5 with the line never nearer than 6.3. The owner cleared the prototype
+        /// in 18 and 21.
         /// </para>
         /// </summary>
-        private static Design Guitar() => SilhouetteSolid("Guitar", GUITAR_DEPTH, shots: 40, ceilingStep: 8,
+        private static Design Guitar() => SilhouetteSolid("Guitar", GUITAR_DEPTH, shots: 28, ceilingStep: 6,
             CradlePart, CradleColour, (x, z, i) => CradlePart(x, z, i) is 5 or 8 ? BallKind.Transparent : BallKind.Normal);
 
         /// <summary>Whether the guitar's outline, seen from the stand, covers a point of the picture plane.</summary>
@@ -1797,12 +1800,12 @@ namespace BS3D.Tools.LevelGen
 
         /// <summary>
         /// The anchor among its hoops: a cross against the glass, a shank down its middle, a pendant under each of its four
-        /// ends and a hoop in each diagonal. 46 shots and the glass every 9 since #1278 (28 and 6 before it): the play probe
-        /// clears it in 26 shots (23 to 34 over eight deals, all eight) where the anchor it replaced took 13 and lost two
-        /// deals of eight to the line; the lowest ball never came nearer the line than 4.9, and the sag probe hung it 0 times
-        /// in 5 with twelve shots to spare in the dearest deal.
+        /// ends and a hoop in each diagonal. 33 shots and the glass every 7 since #1279 (46 and 9
+        /// before; the owner's clears and six): the play probe clears it in 29 shots (24 to 33 over sixteen deals, out of
+        /// balls in two) where the anchor it replaced took 13 and lost two deals of eight to the line, and the sag probe hung
+        /// it 0 times in 5 with the line never nearer than 4.9. The owner cleared the prototype in 25 to 29.
         /// </summary>
-        private static Design Anchor() => SilhouetteSolid("Anchor", ANCHOR_DEPTH, shots: 46, ceilingStep: 9,
+        private static Design Anchor() => SilhouetteSolid("Anchor", ANCHOR_DEPTH, shots: 33, ceilingStep: 7,
             HoopPart, HoopColour, (x, z, i) => HoopPart(x, z, i) == 9 ? BallKind.Transparent : BallKind.Normal);
 
         /// <summary>

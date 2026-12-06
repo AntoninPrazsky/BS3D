@@ -51,8 +51,11 @@ namespace BS3D.Tools.LevelGen
             Sky = 8,
             Music = MUSIC_TOWER,
                 Balls = BALLS_TOWER,
-            Shots = 44,
-            CeilingStep = 9,
+            //29 and the glass every 6 since #1279 (44 and 9 before; the probe's median and three): the play probe clears
+            //it in 25 shots (24 to 28 over sixteen deals, all of them), and the sag probe hung it 0 times in 5 with the
+            //line never nearer than 7.1. The owner cleared the prototype in 16, 20 and 23
+            Shots = 29,
+            CeilingStep = 6,
             OccupiedBlock = (x, z, i, d) => CrownIciclesPart(x, z, i) != 0,
             BlockColour = CrownIciclesColour,
         };
@@ -196,14 +199,14 @@ namespace BS3D.Tools.LevelGen
         /// <para>
         /// The descent is the ordinary <c>ceilingStep</c> and no new mechanic — but it is doing a second job
         /// here. On every other level it is the pressure; on this one it is also how the level is <i>fed</i>,
-        /// so it is set fast (every 5, against the 8 to 10 the gentle levels take) alongside the largest budget
-        /// in the game. That coupling is the thing to watch when this is tuned: a step too slow leaves the
+        /// so it is set fast: every 5 whatever the budget, where a level that is not tall steps five times over its
+        /// whole budget. That coupling is the thing to watch when this is tuned: a step too slow leaves the
         /// player with nothing in reach, and too fast is a level that arrives at the death line with most of
         /// its column still overhead.
         /// </para>
         /// <para>
         /// Since #194 it belongs to the Tower block rather than standing as a lone tall level in a flat ramp,
-        /// and it is that block's <b>endurance</b> beat: the largest budget, the plainest silhouette, and a
+        /// and it is that block's <b>endurance</b> beat: the plainest silhouette, the most glass steps, and a
         /// colour rule that is nothing but reading what is coming. <see cref="Crown"/>, <see cref="Horn"/>,
         /// <see cref="Helix"/> and <see cref="Lean"/> are each tall — or, in Crown's case, deliberately not —
         /// in a way this one is not.
@@ -211,8 +214,8 @@ namespace BS3D.Tools.LevelGen
         /// <para>
         /// It <b>opens</b> the block since #206, where it was its middle level. Being the plainest of them is
         /// what qualifies it: the chapter's premise is a layout deeper than the camera frames, and this states
-        /// that premise with no second idea in it. What the move costs is that the chapter now opens on the
-        /// longest level in the game, which is the thing to weigh if the block is ever paced again (#98).
+        /// that premise with no second idea in it. What the move cost, a chapter opening on the game's largest
+        /// budget, went with #1278 and #1279 (90 shots then, 33 now).
         /// </para>
         /// </summary>
         private static Design Column() => new()
@@ -233,10 +236,12 @@ namespace BS3D.Tools.LevelGen
             Sky = 8,
             Music = MUSIC_TOWER,
                 Balls = BALLS_TOWER,
-            //50 and the glass every 5 since #1278 (90 and 5 before, when the probe cleared it in 11): the play probe
-            //clears it in 30 shots (29 to 33 over eight deals), and it hung 0 times in 5 with the line never nearer
-            //than 7.0. The glass every 5 is kept: on a tall level the descent is how the level is fed
-            Shots = 50,
+            //33 and the glass every 5 since #1279 (50 before, and 90 before #1278 when the probe cleared it in 11; the
+            //probe's median and three): the play probe clears it in 29 shots (25 to 33 over sixteen deals, out of balls in
+            //two), and the sag probe hung it 0 times in 5 with the line never nearer than 7.0. The owner cleared the
+            //prototype in 15, 20, 22 and, carelessly, 40. The glass every 5 is kept: on a tall level the descent is how
+            //the level is fed
+            Shots = 33,
             CeilingStep = 5,
             OccupiedBlock = (x, z, i, d) => ColumnPostsPart(x, z, i) != 0,
             BlockColour = ColumnPostsColour,

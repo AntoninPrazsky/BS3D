@@ -41,3 +41,29 @@ The `block` field gives the order: the Meadow, Gallery, Coil, Tower, Silhouettes
 - **How the groups hang sets the slope**, so the count sets the scale and the probe confirms the level. Groups that fall as passengers of a few read under the line (Caldera 73 groups and 28 shots, Fume 41 and 21); groups that must be dug to read over it (Ship 22 and 30, Causeway 60 and 51). A shipped design can sit a third over its own brick line (Teapot: 17 groups and 18 shots as shipped, 18 groups and 12 shots in bricks).
 - ⚠ **Blocks in all three directions do not multiply the groups with three or four colours**: a ball touches the level above across X and Z at once, so same-coloured blocks run together in staircases (Fish in 3-cell blocks of its three colours: 18 groups became 20). Bricks that run the shape's whole depth, slabs along one axis cut into bands of levels, need four colours for no two touching bricks to share one; blocks in three directions would need eight.
 - The rules above still hold for every group: a one-colour anchor layer is one group however long the level, and a ball that stands alone is a group no single shot completes.
+
+## A level's budget (#1279)
+
+**A level's budget is the play probe's median and three shots, or the owner's own typical clear and six, whichever is more, and the glass steps five times over it** (`ceilingStep` the budget over five, rounded; a tall level keeps its 5, since there the descent is what feeds the reach). The owner's ruling of 2026-12-06, having played every level drawn to its length: he had a great many balls left on all of them, "even when I did not aim much", and the game is to be somewhat stricter, so that the balls are worth sparing and the power-ups worth using.
+
+- **The probe is a greedy player that never looks for a way down**: the owner takes its shots where a level has none (Teapot, Rocket, Anchor) and a half to four fifths of them where a piece falls to one shot on its top (Umbrella, Bell, Coronet). The probe's median and three leaves a careful player a handful, and runs the probe out of balls in its dearest deals, at most three of sixteen.
+- **The owner's own clears are the floor where there are any** (from the run's log): his typical clear and six keeps a level he takes more shots on than the probe from going tighter for him than for it (Teapot: 27 against 25).
+- ⚠ **A budget set to the probe's dearest deal is generous for everyone**: that rule, tried first, left him twenty balls on Umbrella and Bell.
+- **A smaller step is more pressure, so the sag probe is run at every new budget**: none of the twelve levels below hung in five orders; the closest the play probe's lowest ball came to the line was Fish's 0.9.
+
+| Level | Budget, glass step | Before | Probe's clear (16 deals) | Probe out of balls | Owner's clears |
+|---|---|---|---|---|---|
+| 31 Column | 33, 5 | 50, 5 | 29 (25 to 33) | 2 | 15, 20, 22, 40 |
+| 32 Crown | 29, 6 | 44, 9 | 25 (24 to 28) | 0 | 16, 20, 23 |
+| 41 Fish | 34, 7 | 46, 9 | 29 (27 to 32) | 1 | |
+| 42 Umbrella | 40, 8 | 54, 10 | 37 (33 to 39) | 0 | about 22 and 27 |
+| 43 Bell | 43, 9 | 54, 10 | 37 (35 to 42) | 3 | about 25 |
+| 44 Cat | 34, 7 | 44, 9 | 30 (25 to 34) | 0 | |
+| 45 Teapot | 33, 7 | 40, 8 | 25 (21 to 32) | 0 | about 27 |
+| 46 Key | 31, 6 | 40, 8 | 28 (24 to 31) | 0 | 24, 25 |
+| 47 Rocket | 27, 5 | 40, 8 | 23 (15 to 27) | 0 | 20, 21, 24 |
+| 48 Coronet | 26, 5 | 42, 8 | 21 (18 to 25) | 1 | 12, 18 |
+| 49 Guitar | 28, 6 | 40, 8 | 24 (21 to 26) | 1 | 18, 21 |
+| 50 Anchor | 33, 7 | 46, 9 | 29 (24 to 33) | 2 | 25 to 29 |
+
+A level redrawn under #1278 takes its budget by this rule when it is promoted. The rest of the set keeps the budgets it was generated with (2.8 times the probe's shots in the median) until it is redrawn.
