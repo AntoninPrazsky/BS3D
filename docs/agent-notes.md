@@ -20,6 +20,18 @@ Pravidla:
 
 ---
 
+## 2026-12-06 — #1309 #1326 pohár větší, okraj desek výraznější — desktop RDT-PC, Claude Code
+
+Hotovo: #1309 (merge b3bf4555) podle majitelova „Vrať“: pohár `SIZE` 1,6 (mezi 1,35 a 2,0), `NDC_X` −0,57, v nejbližším bodě houpání přejede ucho přes roh karty a nezakryje popisky. Užší obraz než 16:9 pohár zmenší poměrem stran (`WIDE_ASPECT`), kotva zůstává. #1326 (merge a34ab902): okraj desek 6 jednotek, kreslený na čtvrt pixelu, 80 % barvy scény.
+
+⚠ Pohár na 4:3: posunout kotvu k okraji spolu se zmenšením ucho zase usekne; zmenšit jen velikost.
+
+⚠ Celé pixely: okraj 3 jednotky vycházel 2 px na 1080 i na 1600 řádcích a 4,5 jednotky na 1080 přidaly čtvrt pixelu, které nikdo neuvidí. Změnu vzhledu změř v pixelech, než ji ukážeš.
+
+Otevřené: verdikty #1323, #1309, #1326 na jedné stránce (https://claude.ai/artifact/WEATWE6BjLJphWXNsRCrTY, db `odpovedi`).
+
+---
+
 ## 2026-12-06 — #1278 Crown mezi rampouchy, prototyp — desktop RDT-PC, Claude Code
 
 Hotovo: prototyp `CrownIcicles` (v žádné sadě): koruna beze změny tvaru (není vysoká a je pevná), kolem ní osm rampouchů ze skla (střídavě 9 a 7 pater, bílá, azurová, bílá). Fialové špičky koruny mají barvu svého pruhu. Sonda 26 střel (24–29) proti 14, kola bez možnosti střelby 0 % proti 12 %; zavěšení 0 z 5. Pole 19.
