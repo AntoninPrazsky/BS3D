@@ -397,6 +397,13 @@ namespace BS3D.Screens
         internal virtual IBrush EntryRestBrushFor(Button entry) => EntryRestBrush;
 
         /// <summary>
+        /// Whether <paramref name="entry"/> is the page's primary action (#1305), the one that rests on the light primary slab
+        /// under dark type: <c>ApplyNavHighlight</c> rests and lifts it in the primary brushes instead of the page's, and the
+        /// focus prompt is drawn on it in the dark type's colour. The result page's leading way on; false everywhere else.
+        /// </summary>
+        internal virtual bool IsPrimaryEntry(Button entry) => false;
+
+        /// <summary>
         /// Whether this page dims the frame behind it. A pause dims hard, because what is behind it is a
         /// stopped game; the front end does not dim at all, because the rotating scene is the point of that
         /// screen. A page shared between the two — settings, scene, about — asks the <b>stack</b> whether a
@@ -1110,7 +1117,7 @@ namespace BS3D.Screens
         //type. Still the greyscale rule (BS3DGame's palette) — brightness, not hue — and the opposite of a row's focus
         //highlight, which lifts a grey slab a step and so can never be taken for it. The tab that is up (TabRow) and the
         //period High Scores shows (#1003) wear it, so a choice looks the same wherever the player makes one
-        protected static readonly IBrush SELECTED_BRUSH = new FlatBrush(BS3DGame.MENU_TEXT);
+        protected static readonly IBrush SELECTED_BRUSH = new RoundedBrush(BS3DGame.MENU_TEXT, BS3DGame.MENU_CONTROL_RADIUS);
         protected static readonly Color SELECTED_TEXT = new(30, 30, 30);
 
         /// <summary>

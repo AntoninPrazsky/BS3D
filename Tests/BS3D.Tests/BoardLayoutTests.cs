@@ -280,10 +280,11 @@ namespace BS3D.Tests
 
             //#977: the unfinished mark is no column of the row and no word in it - the row says it with the hollow star where a cup
             //would stand and with the recessed slab High Scores' unfinished rows rest in, and the one rule for which row wears the
-            //star is BoardLayout's, so the page and the test cannot disagree about it
+            //star is BoardLayout's, so the page and the test cannot disagree about it. The slab is the same recess, MENU_ROW_UNFINISHED,
+            //square across a board's row where High Scores' rows are rounded entries (#1305)
             Assert.DoesNotContain("_mark", source);
             Assert.Contains("BoardLayout.SignOf(", source);
-            Assert.Contains("MENU_ROW_UNFINISHED_BRUSH", source);
+            Assert.Contains("MENU_ROW_UNFINISHED_BAND_BRUSH", source);
 
             string[] writes = source.Split("_name[i].Text =");
             Assert.Equal(2, writes.Length);

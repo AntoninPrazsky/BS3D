@@ -1,4 +1,4 @@
-# The menu's look: greyscale, brushes, type and the pointer
+# The menu's look: greyscale, glass, brushes, type and the pointer
 
 Part of [The game: shell](../game-shell.md).
 
@@ -11,7 +11,8 @@ Any accent that reads as the game's own over one backdrop (neon city, ochre dese
 - mid-grey slabs for entries (bar the front end's, below);
 - a step up the grey ramp for hover;
 - white for the active item, grey for the inactive;
-- **no drawn frames**: a border is one more shape competing with every backdrop, and the tone step at a slab's edge already reads as a control. Myra's stylesheet supplies a framed grey tool button, so `Border` must be explicitly cleared.
+- **one light slab under dark type for a page's primary action** (#1305), so it dominates at a glance ([The primary action](#the-primary-action-1305));
+- **every slab is glass** (#1305): rounded corners and a thin edge, lighter along the top, whose light leans into the scene's hue ([The glass](#the-glass-rounded-slabs-and-a-thin-edge-1305)). The owner's note on the CLEARED page (2026-12-05) replaced the rule this list used to end with, "no drawn frames": the square, borderless panels read "a bit like a debug overlay". The edge is the brush's own: Myra's stylesheet still supplies a framed grey tool button, so `Border` must be explicitly cleared.
 
 Each state brush **replaces** the one before it; a state cannot be a wash laid over the previous one.
 
@@ -24,6 +25,7 @@ A new accent has to argue for itself on the terms the existing ones did, or it g
 - **NEW BEST is a gold badge (#1307)**, under the stars and in their colour of success, so it adds no hue of its own. It was a pastel rainbow (#926) until the owner ruled it fought the rest of the page (2026-12-05).
 - **"This is you" on the online boards is magenta (#739)**, `BS3DGame.BoardYouColor`, the one writer: the player's row, the "You #n of N" line under each board, the High Scores page's own column, and the online signal once the service has their score. On a board's plate gold then means a cup and nothing else (a first-place row in the stars' gold read as a trophy's name). It is drawn only on the boards' own plates, and is the one hue the menu does not already mean something by: not a cup's metal, not the diamond tier's cyan, not the alert red. Violet read a step darker than the grey rows and blue sat next to the silver cup, so both were rejected on the real boards.
 - **Alert red (#687)**, `BS3DGame.MENU_TEXT_ALERT`: what is left to do on the ONLINE page ([The ONLINE page and the nickname](online-and-nickname.md#what-is-left-to-do-is-red)).
+- **The glass edges lean into the scene's hue (#1305)**: not an accent of the game's own but the backdrop's, so it cannot fight the backdrop it is taken from. Only the edges: a slab's fill, which the type is read against, stays grey.
 - **MonoGame's and BepuPhysics' logos on About's Built on page (#951)**: not the game's colours but the two projects' own marks, credited where they are named, and only there. MonoGame's is its version for a dark background (light letters), which is what reads on the plate.
 
 ## Brushes are premultiplied
@@ -49,11 +51,31 @@ The one place "mid-grey slabs for entries" does not hold. The front end has neit
 - ⚠ Issue #247's body cites grey 73 at 75 % and `Menu.cs:185`, which is `MENU_BUTTON`, the brush every *other* page uses. Do not follow it: editing that would change Settings, both pickers and the pause, which #216 rules out. The front end has its own rest brush.
 - At 7 % the **edge** reads, not the tone: over the moon's regolith or the island's stone the rectangle is a faint step, over grass nearly gone. That is the ask ("a hint that a control is there"), and the place the next complaint would come from. Myra 1.6.3 has no gradient brush; a soft-edged slab would need a generated texture.
 
+## The glass: rounded slabs and a thin edge (#1305)
+
+Every plate, entry and tag is a `RoundedBrush` (`Game/RoundedBrush.cs`): the shared tones above in a rounded shape, with an edge. The tones did not move, so every legibility argument made for them stands.
+
+- **The corners** are design units, `MENU_CONTROL_RADIUS` (22) on an entry or a tag and `MENU_PLATE_RADIUS` (36) on a plate, so they grow with the type: about a sixth of an entry's height, and the larger plate takes the larger radius. A slab smaller than two radii takes the largest it holds.
+- **The edge** is `RoundedBrush.EDGE_UNITS` (3) wide, lighter along the top than along the foot, the sides ramping between: a pane's rim catching light from above rather than a drawn outline. It is mostly light ADDED over the slab (`MENU_EDGE_TOP` (60, 60, 60, 20), `MENU_PLATE_EDGE_TOP` (70, 70, 70, 24)), so it stays a light line over the desert's sand and the cavern's black alike.
+- **Its light is laid in the scene's hue**: `RoundedBrush.EdgeTint`, set by `ApplySkyLighting` from the dome's back light made vivid (`SkyLightRig.PresentedAccent`, the accent the result page's cup takes its rim in, #1310), `MENU_EDGE_SCENE_SHARE` (0.5) of the way from white in display terms. The tone carries the line; the hue only leans.
+- **A plate is deeper**: a sheen of added light down from its top and a shade of blocked light up from its foot (`MENU_PLATE_SHEEN`, `MENU_PLATE_SHADE`, each over 0.45 of its height). Premultiplied, the sheen adds without blocking and the shade blocks without adding, so the small print at a plate's foot holds better than before, never worse.
+- **Shared state, read as the slab is drawn**: `RoundedBrush.Scale` (set with the menu's scale in `ApplyMenuLayout`) and `EdgeTint`. A brush stays one built-once recipe, which the focus highlight needs (it swaps brushes by identity) and the per-frame rules want (no brush per entry per frame). The corner discs and rings are textures made once per radius and edge, and a slab is drawn texture by texture (the texel, the disc, the two ramps, the ring), at most five draw calls, since `SpriteBatch` starts a call on every change of texture.
+- ⚠ **A brush is declared after the colours it is made of.** A static field is initialized in the order it is written, so a `RoundedBrush` built above its edge colours is built with them still transparent and draws no edge at all; the glass's colours stand above every brush in `BS3DGame.Menu.cs` for that reason.
+- **What stays square**: an online board's band of a row not finished (`MENU_ROW_UNFINISHED_BAND_BRUSH`; the bands are a table's rows inside a plate, and rounded ones read as a column of pills), the bars and rules a widget draws itself (`FlatBrush.Fill`), the Benchmark page's own panel and the HUD.
+
+### The primary action (#1305)
+
+The owner: "the primary action should dominate at a glance, while the secondary ones need not be equally wide grey bars one under another". A page's primary action rests on `MENU_PRIMARY_BRUSH`, grey 204 at 93 %, under dark type (`MENU_PRIMARY_TEXT`, the inverted reading's dark grey), with a light lip along its top and a dark one along its foot; hover and the focus cursor lift it to grey 240 and a press takes it to 172, about 30 of tone apart, as the grey ramp's states are.
+
+- **`MenuPage.IsPrimaryEntry`** names it, so `ApplyNavHighlight` rests and lifts it in the primary brushes rather than the page's, and the focus prompt is drawn on it in the dark type, since the near-white glyph every other entry wears would not read on the light slab.
+- It is not the inverted slab a choice wears (`SELECTED_BRUSH`, near-white, the tab that is up): that one is opaque and does not lift, where the primary lifts like any control.
+- **The result page's leading way on is the one primary action** ([The result page](level-picker-and-result.md#the-result-page)).
+
 ## Flat fills use `FlatBrush` (#712)
 
 ⚠ **Never Myra's `SolidBrush` or `RenderContext.FillRectangle` for a flat fill.** Both stretch `Stylesheet.Current.WhiteRegion`, one texel of Myra's default skin atlas whose right-hand neighbour is blue (27, 161, 226). The last columns of a stretched quad sample into it, so every plate, button and tag carried a dark teal stripe down its right edge (2 px on a plate, 1 px on a button): it is that blue times the slab's own tone, which is why it read as a different hue and clearing `Border` changed nothing.
 
-`FlatBrush` draws from a 1×1 texture of its own and copies `SolidBrush.Draw`'s colour arithmetic, so the slab ends where its layout bounds do. **A new widget that fills a rectangle** uses `new FlatBrush(color)` as a `Background`, or `FlatBrush.Fill(context, rect, color)` inside an `InternalRender`.
+`FlatBrush` draws from a 1×1 texture of its own and copies `SolidBrush.Draw`'s colour arithmetic, so the slab ends where its layout bounds do. `RoundedBrush` fills its straight parts through `FlatBrush.Fill` for the same reason. **A new slab** (a plate, an entry, a tag) is a `RoundedBrush` in the menu's radius; **a flat fill inside a widget** (a bar, a rule, a table's band) uses `new FlatBrush(color)` as a `Background`, or `FlatBrush.Fill(context, rect, color)` inside an `InternalRender`.
 
 ## Sizes are authored for 2160p and resolved at build time
 

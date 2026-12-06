@@ -195,7 +195,7 @@ namespace BS3D.Screens
 
                 //Greyscale and the player's magenta only: the recess and the dimmer type carry the tint, and gold stays a cup's
                 Color colour = you ? BS3DGame.BoardYouColor : didNotFinish ? BS3DGame.MENU_TEXT_DIM : BS3DGame.MENU_TEXT_BODY;
-                _band[i].Background = didNotFinish ? BS3DGame.MENU_ROW_UNFINISHED_BRUSH : null;
+                _band[i].Background = didNotFinish ? BS3DGame.MENU_ROW_UNFINISHED_BAND_BRUSH : null;
 
                 switch (sign)
                 {
