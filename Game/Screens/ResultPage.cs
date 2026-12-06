@@ -105,13 +105,21 @@ namespace BS3D.Screens
         private string _matchedDetailSet, _matchedValueSet, _orphanedDetailSet, _orphanedValueSet;
         private string _streakValueSet, _unusedDetailSet, _unusedValueSet, _timeDetailSet, _timeValueSet, _totalValueSet;
 
-        private Button _retryButton, _nextLevelButton, _skipButton;
+        private Button _retryButton, _nextLevelButton, _skipButton, _mainMenuButton;
 
-        //The Next button's own caption, so Refresh can put the level's name on it (#313). Held rather than
-        //walked to off the Button, for the reason every other label on this page is held: the tree is built
-        //once and written to many times, and a page that searched its own widgets for a label would be doing
-        //that work on every ending.
-        private Label _nextLevelLabel, _skipLabel;
+        //The buttons' own captions, so Refresh can put the level's name on Next and Skip (#313) and dress whichever way leads
+        //(#1305). Held rather than walked to off the Button, for the reason every other label on this page is held: the tree
+        //is built once and written to many times, and a page that searched its own widgets for a label would be doing that
+        //work on every ending.
+        private Label _nextLevelLabel, _skipLabel, _retryLabel, _mainMenuLabel;
+
+        //Where the ways on stand (#1305, ArrangeWays): the one that leads, with the skip under it on a failure that offers
+        //one, and the quieter ways side by side in a row under those. The way that leads, and whether the skip stood, as last
+        //arranged, so a Refresh on the same outcome moves nothing.
+        private VerticalStackPanel _leadWays;
+        private HorizontalStackPanel _sideWays;
+        private Button _leadWay;
+        private bool _skipArranged;
 
         //Frozen at the end of the level. Held rather than read from the session on every showing - see
         //LevelResult for why that arithmetic has to be a snapshot.
@@ -1186,31 +1194,47 @@ namespace BS3D.Screens
 
             actions.Widgets.Add(_breakdown);
 
-            //Built in this order — Retry, Next Level, Main Menu — which is also FAILED's own order and so
-            //needs no runtime rearranging on a loss. A CLEAR reorders the two in Refresh (#263): Retry stays
-            //a field for exactly that, not for anything read off it here.
-            actions.Widgets.Add(_retryButton = MenuButton("Retry", Game.RetryLevel));
+            //The ways on (#1305). The owner: "the primary action should dominate at a glance, while the secondary ones
+            //(Retry / Main Menu) need not be equally wide grey bars one under another; they can sit side by side in one
+            //row." So the way the player most likely wants LEADS, on the primary slab at the column's width, and the quieter
+            //ones stand under it side by side at half of it each. Which way leads is the result's, so ArrangeWays places the
+            //four in Refresh; they are only built here, with the two containers they are placed in.
+            _leadWays = MenuColumn();
+            _sideWays = new HorizontalStackPanel
+            {
+                Spacing = Scaled(BS3DGame.MENU_COLUMN_SPACING),
+                HorizontalAlignment = HorizontalAlignment.Center,
+            };
+            actions.Widgets.Add(_leadWays);
+            actions.Widgets.Add(_sideWays);
 
-            //Absent rather than disabled when there is no next level to go to or the score did not clear the
-            //gate. Retry stays: it is the one thing that always makes sense at a level's end.
+            //Retry: the one thing that always makes sense at a level's end, so it is always offered, and it leads wherever
+            //Next Level is not on offer
+            _retryButton = MenuButton("Retry", Game.RetryLevel, out _retryLabel);
+
+            //Absent rather than disabled when there is no next level to go to or the score did not clear the gate.
             //
-            //Its caption is written in Refresh (#313), because it NAMES the level it leads to: the player used
-            //to commit to starting one with no idea what it was called until it was already loading. The text
-            //here is only what the button reads as before any result has been presented.
-            actions.Widgets.Add(_nextLevelButton = MenuButton("Next Level", Game.AdvanceLevel, out _nextLevelLabel));
+            //Its caption is written in Refresh (#313), because it NAMES the level it leads to: the player used to commit to
+            //starting one with no idea what it was called until it was already loading. The text here is only what the button
+            //reads as before any result has been presented.
+            _nextLevelButton = MenuButton("Next Level", Game.AdvanceLevel, out _nextLevelLabel);
 
-            //The campaign's relief valve, under Retry on a failure and absent everywhere else (#347). Under
-            //rather than over: retrying is what the player should try first, and a skip that sat above it
-            //would be offering to spend their chapter's only skip before they had lost twice. It names the
-            //level it leads to for #313's reason, and what it COSTS is said by the note above the buttons —
-            //a button cannot carry a sentence.
-            actions.Widgets.Add(_skipButton = MenuButton("Skip Level", Game.SkipLevel, out _skipLabel));
+            //The campaign's relief valve, under Retry on a failure and absent everywhere else (#347). Under rather than over:
+            //retrying is what the player should try first, and a skip that sat above it would be offering to spend their
+            //chapter's only skip before they had lost twice. It names the level it leads to for #313's reason, and what it
+            //COSTS is said by the note above the buttons - a button cannot carry a sentence. At the column's width, not in
+            //the row: "Skip to: Phyllotaxis" is wider than half of it.
+            _skipButton = MenuButton("Skip Level", Game.SkipLevel, out _skipLabel);
 
-            actions.Widgets.Add(MenuButton("Main Menu", Game.EndSessionAndReturnToMainMenu));
+            _mainMenuButton = MenuButton("Main Menu", Game.EndSessionAndReturnToMainMenu, out _mainMenuLabel);
 
             //On the phone's split page each a touch target tall (#1181): the column beside the verdict has the height for them
-            foreach (Widget widget in actions.Widgets)
-                if (widget is Button way) PhoneTarget(way);
+            PhoneTarget(_retryButton);
+            PhoneTarget(_nextLevelButton);
+            PhoneTarget(_skipButton);
+            PhoneTarget(_mainMenuButton);
+
+            _leadWay = null;
 
             //The online boards (#547), BESIDE the column rather than in it: the column is the ending's own and stands
             //close to its height budget, while the width either side of it is empty at every landscape aspect — at 4:3
@@ -1540,11 +1564,9 @@ namespace BS3D.Screens
             _skipButton.Visible = _result.CanSkip;
             _skipLabel.Text = _result.SkipLabel;
 
-            //And PRIMARY on a clear (#263): the player's obvious next step after winning is the next level,
-            //not replaying the one they just beat, so the most likely action belongs in the most prominent
-            //slot rather than the least. A fail leaves the two exactly where they were built — Retry first,
-            //Next Level absent — so this only ever has to swap them, never a third arrangement.
-            ReorderPrimaryAction();
+            //And PRIMARY on a clear (#263): the player's obvious next step after winning is the next level, not replaying
+            //the one they just beat, so the most likely action leads (#1305 gave it the slab that says so)
+            ArrangeWays();
 
             _boardsShownGeneration = -1;
             ApplyBoards();
@@ -1906,31 +1928,68 @@ namespace BS3D.Screens
         #endregion
 
         /// <summary>
-        /// Swaps Retry and Next Level so the button the player actually wants next leads the column — see the
-        /// call site. Reads <see cref="_nextLevelButton"/>'s own <see cref="Widget.Visible"/>, so it can never
-        /// disagree with what is actually offered: a clear with the gate still shut leaves Next Level absent
-        /// and Retry stays primary, exactly as a fail does. Idempotent — a Refresh that runs again on the same
-        /// outcome (a re-entered page, a retried star reveal) finds the pair already in the wanted order and
-        /// does nothing.
+        /// Places the ways on for the result just written (#1305): the way that leads on the primary slab at the column's
+        /// width - Next Level when it is offered (#263), Retry otherwise - then the skip at the column's width where a
+        /// failure offers one, then the quieter ways side by side at half the width each: Retry and Main Menu after a clear
+        /// that opens the next level, Main Menu alone otherwise. The pad and the arrow keys walk them in that order on up and
+        /// down, and across the row on left and right (the host's row rule, #805). Reads the buttons' own
+        /// <see cref="Widget.Visible"/>, so it can never disagree with what Refresh offered. A Refresh on the same outcome
+        /// finds them where they stand and moves nothing.
         /// </summary>
-        private void ReorderPrimaryAction()
+        private void ArrangeWays()
         {
-            if (_retryButton.Parent is not Container buttons) return;
+            Button lead = _nextLevelButton.Visible ? _nextLevelButton : _retryButton;
+            bool skip = _skipButton.Visible;
 
-            var widgets = buttons.Widgets;
-            int retryIndex = widgets.IndexOf(_retryButton);
-            int nextIndex = widgets.IndexOf(_nextLevelButton);
+            if (lead == _leadWay && skip == _skipArranged) return;
 
-            if (_nextLevelButton.Visible && nextIndex > retryIndex)
-            {
-                widgets.Remove(_nextLevelButton);
-                widgets.Insert(retryIndex, _nextLevelButton);
-            }
-            else if (!_nextLevelButton.Visible && retryIndex > nextIndex)
-            {
-                widgets.Remove(_retryButton);
-                widgets.Insert(nextIndex, _retryButton);
-            }
+            _leadWay = lead;
+            _skipArranged = skip;
+
+            _leadWays.Widgets.Clear();
+            _sideWays.Widgets.Clear();
+
+            int half = (ColumnWidth - Scaled(BS3DGame.MENU_COLUMN_SPACING)) / 2;
+
+            _leadWays.Widgets.Add(Dress(lead, LabelOf(lead), lead: true, ColumnWidth, WAY_PADDING_X));
+            if (skip) _leadWays.Widgets.Add(Dress(_skipButton, _skipLabel, lead: false, ColumnWidth, WAY_PADDING_X));
+            if (lead != _retryButton) _sideWays.Widgets.Add(Dress(_retryButton, _retryLabel, lead: false, half, ROW_PADDING_X));
+            _sideWays.Widgets.Add(Dress(_mainMenuButton, _mainMenuLabel, lead: false, half, ROW_PADDING_X));
+
+            if (IsActive) Game.RefreshNavEntries(_focused);
         }
+
+        private Label LabelOf(Button way) => way == _nextLevelButton ? _nextLevelLabel : way == _skipButton ? _skipLabel
+            : way == _retryButton ? _retryLabel : _mainMenuLabel;
+
+        /// <summary>
+        /// A way on in its part (#1305): the lead on the primary slab under dark type, a size up from the entries' type on a
+        /// monitor (the phone's entries are at the front end's size already) and a little taller; any other on the shared
+        /// grey slabs. The host repaints rest and hover on every pass of the focus highlight and asks
+        /// <see cref="IsPrimaryEntry"/> which slab the lead rests on; what is written here is the state before that first pass.
+        /// </summary>
+        private Button Dress(Button way, Label label, bool lead, int width, int paddingX)
+        {
+            way.Width = width;
+            way.Padding = ScaledThickness(paddingX, lead ? LEAD_PADDING_Y : WAY_PADDING_Y);
+            way.Background = lead ? BS3DGame.MENU_PRIMARY_BRUSH : BS3DGame.MENU_BUTTON_BRUSH;
+            way.OverBackground = lead ? BS3DGame.MENU_PRIMARY_OVER_BRUSH : BS3DGame.MENU_BUTTON_OVER_BRUSH;
+            way.PressedBackground = lead ? BS3DGame.MENU_PRIMARY_PRESSED_BRUSH : BS3DGame.MENU_BUTTON_PRESSED_BRUSH;
+
+            label.TextColor = lead ? BS3DGame.MENU_PRIMARY_TEXT : BS3DGame.MENU_TEXT;
+            label.Font = lead && !Split ? FontSection : FontBody;
+
+            return way;
+        }
+
+        //A way's padding, in design units: the menu's entries' own (BS3DGame.MenuButton), and the lead's a little taller. A way in
+        //the row keeps less at its sides: the focus prompt stands at its right inner edge, and at the entries' own padding the A
+        //all but touched "Main Menu" on a half-width slab
+        private const int WAY_PADDING_X = 43;
+        private const int ROW_PADDING_X = 20;
+        private const int WAY_PADDING_Y = 18;
+        private const int LEAD_PADDING_Y = 26;
+
+        internal override bool IsPrimaryEntry(Button entry) => entry != null && entry == _leadWay;
     }
 }

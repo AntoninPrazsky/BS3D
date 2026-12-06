@@ -574,6 +574,10 @@ namespace BS3D
         {
             _rig.SetSky(_sky, _scene);
 
+            //The menu's glass edges lean into the scene's hue (#1305): the dome's back light made vivid, the accent the
+            //result page's cup takes its rim in (#1310), laid lightly over the edges' white
+            RoundedBrush.EdgeTint = RoundedBrush.SceneEdgeTint(SkyLightRig.PresentedAccent(_rig.BackTint), MENU_EDGE_SCENE_SHARE);
+
             foreach (InstancedModelRenderer renderer in SkyLitRenderers()) _rig.ApplyTo(renderer);
 
             //The glass push (SkyLightRig.ApplyToGlass holds the why — the plate stands against the sky,

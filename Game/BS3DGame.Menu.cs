@@ -363,20 +363,75 @@ namespace BS3D
         //issue was filed, so this is a second pass on this constant rather than the first on that one.
         private static readonly Color MENU_FRONT_BUTTON = new(0, 0, 0, 18);         //black, ~7 % — a hint, not a plate
 
+        //THE GLASS (#1305). ⚠ Declared before every brush made of it: a static field is initialized in the order it is
+        //written, so a brush built above its colours is built with them still transparent, and draws no edge at all.
+        //
+        //The owner, on the CLEARED page (2026-12-05): the dark grey square panels without edges read "a bit like a debug
+        //overlay"; softly rounded corners, a thin translucent frame "lightly in the colours of the current
+        //scene" and a glassier, deeper character would help. That note replaced two of this palette's rules, "greyscale" and
+        //"no drawn frames" (menu-look.md says what holds now). Every slab of the menu is a RoundedBrush since: the tones
+        //above and below did not move, so every legibility argument made for them stands; what is added is the shape and
+        //the edge.
+        //
+        //  · The corners: MENU_CONTROL_RADIUS on every entry and tag, MENU_PLATE_RADIUS on the larger plate. Gentle, about a
+        //    sixth of an entry's height.
+        //  · The edge: RoundedBrush.EDGE_UNITS wide, lighter along the top than the foot, so it reads as a pane's rim catching
+        //    light from above rather than as a drawn outline. Light ADDED over the slab and little blocked, so it stays a
+        //    light line over the desert's bright sand and the cavern's black alike. Its light is laid in the scene's hue
+        //    (RoundedBrush.EdgeTint, from ApplySkyLighting): the tone carries the line, the hue only leans.
+        //  · A plate's depth: a sheen of added light down from its top and a shade of blocked light up from its foot. The
+        //    shade only blocks, so the small print at a plate's foot holds better than before, never worse.
+        internal const int MENU_CONTROL_RADIUS = 22;
+        internal const int MENU_PLATE_RADIUS = 36;
+
+        private static readonly Color MENU_EDGE_TOP = new(60, 60, 60, 20);
+        private static readonly Color MENU_EDGE_BOTTOM = new(18, 18, 18, 8);
+        private static readonly Color MENU_PLATE_EDGE_TOP = new(70, 70, 70, 24);
+        private static readonly Color MENU_PLATE_EDGE_BOTTOM = new(22, 22, 22, 10);
+        private static readonly Color MENU_PLATE_SHEEN = new(12, 12, 12, 0);
+        private static readonly Color MENU_PLATE_SHADE = new(0, 0, 0, 40);
+
+        //How far the edges lean into the scene's accent (RoundedBrush.SceneEdgeTint): "lightly", as asked
+        private const float MENU_EDGE_SCENE_SHARE = 0.5f;
+
+        //THE PRIMARY ACTION (#1305): "the primary action should dominate at a glance". A light slab under dark type, the one
+        //control of a page that is not a grey step off the plate: the result page's Next Level (or Retry, where it leads),
+        //where the secondary ways on stand side by side under it. Its lip is a light top edge and a dark foot, the glass
+        //edge's own reading turned up. Rest, hover and pressed stay about 30 of tone apart, as the grey ramp's do.
+        private static readonly Color MENU_PRIMARY = new(204, 204, 204, 236);          //grey 204, 93 %
+        private static readonly Color MENU_PRIMARY_OVER = new(240, 240, 240, 250);
+        private static readonly Color MENU_PRIMARY_PRESSED = new(172, 172, 172, 250);
+        private static readonly Color MENU_PRIMARY_EDGE_TOP = new(60, 60, 60, 0);
+        private static readonly Color MENU_PRIMARY_EDGE_BOTTOM = new(0, 0, 0, 70);
+
+        internal static readonly IBrush MENU_PRIMARY_BRUSH =
+            new RoundedBrush(MENU_PRIMARY, MENU_CONTROL_RADIUS, MENU_PRIMARY_EDGE_TOP, MENU_PRIMARY_EDGE_BOTTOM);
+        internal static readonly IBrush MENU_PRIMARY_OVER_BRUSH =
+            new RoundedBrush(MENU_PRIMARY_OVER, MENU_CONTROL_RADIUS, MENU_PRIMARY_EDGE_TOP, MENU_PRIMARY_EDGE_BOTTOM);
+        internal static readonly IBrush MENU_PRIMARY_PRESSED_BRUSH =
+            new RoundedBrush(MENU_PRIMARY_PRESSED, MENU_CONTROL_RADIUS, MENU_PRIMARY_EDGE_TOP, MENU_PRIMARY_EDGE_BOTTOM);
+
+        //The type on the primary slab: the inverted reading's dark grey (MenuPage.SELECTED_TEXT's)
+        internal static readonly Color MENU_PRIMARY_TEXT = new(30, 30, 30);
+
         //Built once and shared by every entry. A brush holds no per-widget state, and the focus highlight
         //swaps an entry between the first two of these rather than minting a brush per frame. MENU_BUTTON_BRUSH
         //is internal because the pages name it: it is a page's default EntryRestBrush, the tone the pad-focus
         //highlight rests every unfocused entry to.
-        internal static readonly IBrush MENU_BUTTON_BRUSH = new FlatBrush(MENU_BUTTON);
-        private static readonly IBrush MENU_BUTTON_PRESSED_BRUSH = new FlatBrush(MENU_BUTTON_PRESSED);
+        internal static readonly IBrush MENU_BUTTON_BRUSH = new RoundedBrush(MENU_BUTTON, MENU_CONTROL_RADIUS, MENU_EDGE_TOP, MENU_EDGE_BOTTOM);
+        internal static readonly IBrush MENU_BUTTON_PRESSED_BRUSH =
+            new RoundedBrush(MENU_BUTTON_PRESSED, MENU_CONTROL_RADIUS, MENU_EDGE_TOP, MENU_EDGE_BOTTOM);
 
         //The front end's own rest brush, named by MainMenuPage as its EntryRestBrush so the focus highlight
         //rests each unfocused entry to a whisper instead of the shared grey. See MENU_FRONT_BUTTON.
-        internal static readonly IBrush MENU_FRONT_BUTTON_BRUSH = new FlatBrush(MENU_FRONT_BUTTON);
+        //No edge (#1305): a rim would draw the outline the whisper exists not to draw; the corners are the shared ones, so the
+        //hover lifts a slab of the same shape out of it.
+        internal static readonly IBrush MENU_FRONT_BUTTON_BRUSH = new RoundedBrush(MENU_FRONT_BUTTON, MENU_CONTROL_RADIUS);
 
         //The one of the three that is not a button's alone: the focus cursor rests the entry it stands on in this same
         //wash (ApplyNavHighlight), so the pointer's hover and the pad's focus read as one gesture rather than two inventions.
-        internal static readonly IBrush MENU_BUTTON_OVER_BRUSH = new FlatBrush(MENU_BUTTON_OVER);
+        internal static readonly IBrush MENU_BUTTON_OVER_BRUSH =
+            new RoundedBrush(MENU_BUTTON_OVER, MENU_CONTROL_RADIUS, MENU_EDGE_TOP, MENU_EDGE_BOTTOM);
 
         //The High Scores page's rows of levels the player has NOT finished rest in this slab (#898), and the rows they have
         //cleared in MENU_BUTTON's own. Greyscale like everything here: brightness and opacity carry it, and the deliberate
@@ -393,7 +448,11 @@ namespace BS3D
         //space, mountain; the slab against the plate beside it): 18 to 40 grey levels under the plate and 28 to 42 under
         //MENU_BUTTON's slab. The row's type is MENU_TEXT_BODY on it, a step under the cleared rows' MENU_TEXT.
         private static readonly Color MENU_ROW_UNFINISHED = new(0, 0, 0, 100);
-        internal static readonly IBrush MENU_ROW_UNFINISHED_BRUSH = new FlatBrush(MENU_ROW_UNFINISHED);
+        internal static readonly IBrush MENU_ROW_UNFINISHED_BRUSH = new RoundedBrush(MENU_ROW_UNFINISHED, MENU_CONTROL_RADIUS);
+
+        //The same recess as a band across an online board's row (#977), square: the bands are a table's rows inside a plate,
+        //not controls, and a row of rounded bands reads as a column of pills
+        internal static readonly IBrush MENU_ROW_UNFINISHED_BAND_BRUSH = new FlatBrush(MENU_ROW_UNFINISHED);
 
         //A pause dims the whole frame, because what is behind it is a stopped game and the menu is the thing
         //to look at. The front end does NOT: there the rotating scene is the point of the screen, and a
@@ -437,6 +496,14 @@ namespace BS3D
         //result page and the pause keep MENU_PLATE: what is read on them is short and set large
         internal static readonly Color MENU_PROSE_PLATE = new(42, 42, 42, 240);
 
+        internal static readonly IBrush MENU_PLATE_BRUSH = new RoundedBrush(MENU_PLATE, MENU_PLATE_RADIUS,
+            MENU_PLATE_EDGE_TOP, MENU_PLATE_EDGE_BOTTOM, MENU_PLATE_SHEEN, MENU_PLATE_SHADE);
+        private static readonly IBrush MENU_PROSE_PLATE_BRUSH = new RoundedBrush(MENU_PROSE_PLATE, MENU_PLATE_RADIUS,
+            MENU_PLATE_EDGE_TOP, MENU_PLATE_EDGE_BOTTOM, MENU_PLATE_SHEEN, MENU_PLATE_SHADE);
+
+        //A line of small print on its own backing (the version tag, the front end's quality notice): the plate's tone in a
+        //control's shape, since it is the size of one
+        internal static readonly IBrush MENU_TAG_BRUSH = new RoundedBrush(MENU_PLATE, MENU_CONTROL_RADIUS, MENU_EDGE_TOP, MENU_EDGE_BOTTOM);
 
         /// <summary>
         /// The height the menu is laid out for, in the same spirit as <see cref="InfoRenderer"/>'s overlay:
@@ -628,7 +695,7 @@ namespace BS3D
         internal const string GAME_TITLE = "Bubble Shooter 3D";
 
         private const int MENU_BUTTON_WIDTH = 1000;
-        private const int MENU_COLUMN_SPACING = 26;
+        internal const int MENU_COLUMN_SPACING = 26;
 
         /// <summary>
         /// The width of a menu column in <b>pixels at the layout in force</b> — the figure every entry is cut
@@ -859,6 +926,9 @@ namespace BS3D
 
             _menuBuiltForHeight = quantized;
             _menuScale = height / (float)MENU_DESIGN_HEIGHT;
+
+            //The slabs' corners and edges are design units too (#1305), resolved as they are drawn
+            RoundedBrush.Scale = _menuScale;
 
             //Each size is its own rasterized atlas, so they are asked for once per rebuild and not per label.
             //Quantizing the rebuild is what keeps a drag from asking for a hundred slightly different sizes.
@@ -2147,13 +2217,19 @@ namespace BS3D
 
             for (int i = 0; i < _navEntries.Count; i++)
             {
+                //A page's primary action rests and lifts on the primary slab (#1305), so the cursor on it is a step up the
+                //same light slab rather than the grey one every other entry lifts to
+                bool primary = activePage != null && activePage.IsPrimaryEntry(_navEntries[i]);
+                IBrush over = primary ? MENU_PRIMARY_OVER_BRUSH : MENU_BUTTON_OVER_BRUSH;
+
                 //Per entry (#898): a page may rest its entries in different tones (High Scores tints the rows of levels the
                 //player has not finished), and this pass would otherwise overwrite that with one page-wide brush
-                IBrush rest = i == _navIndex ? MENU_BUTTON_OVER_BRUSH
+                IBrush rest = i == _navIndex ? over
+                    : primary ? MENU_PRIMARY_BRUSH
                     : activePage?.EntryRestBrushFor(_navEntries[i]) ?? MENU_BUTTON_BRUSH;
 
                 _navEntries[i].Background = rest;
-                _navEntries[i].OverBackground = cursorUp ? rest : MENU_BUTTON_OVER_BRUSH;
+                _navEntries[i].OverBackground = cursorUp ? rest : over;
             }
 
             //A page may present the focused entry somewhere other than on the entry itself — the level
@@ -2193,9 +2269,12 @@ namespace BS3D
             string glyph = pad ? PromptGlyph.PAD_A : PromptGlyph.KEY_ENTER;
             float width = pad ? _focusPromptPadWidth : _focusPromptKeysWidth;
 
+            //In the dark type on a primary action's light slab (#1305), where the near-white glyph would be lost
+            Color ink = _screens.Active is MenuPage page && page.IsPrimaryEntry(entry) ? MENU_PRIMARY_TEXT : MENU_TEXT;
+
             OverlayBatch.Begin();
             OverlayBatch.DrawString(_menuFontPrompt, glyph,
-                new Vector2(MathF.Round(right.X - width), MathF.Round(right.Y - _focusPromptInkCentre)), MENU_TEXT);
+                new Vector2(MathF.Round(right.X - width), MathF.Round(right.Y - _focusPromptInkCentre)), ink);
             OverlayBatch.End();
         }
 
@@ -2828,7 +2907,7 @@ namespace BS3D
         {
             Panel plate = new()
             {
-                Background = new FlatBrush(prose ? MENU_PROSE_PLATE : MENU_PLATE),
+                Background = prose ? MENU_PROSE_PLATE_BRUSH : MENU_PLATE_BRUSH,
                 Padding = ScaledThickness(MENU_PLATE_PADDING_X, MENU_PLATE_PADDING_Y),
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
@@ -2986,7 +3065,7 @@ namespace BS3D
             Text = BuildVersion.DisplayName,
             Font = _menuFontSmall,
             TextColor = MENU_TEXT_DIM,
-            Background = new FlatBrush(MENU_PLATE),
+            Background = MENU_TAG_BRUSH,
             Padding = ScaledThickness(24, 10),
             HorizontalAlignment = HorizontalAlignment.Right,
             VerticalAlignment = VerticalAlignment.Bottom,
