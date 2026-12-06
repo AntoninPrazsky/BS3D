@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-06 — #1309 #1310 pohár menší a ve světle scény — desktop RDT-PC, Claude Code (bs3d-c2)
+
+Hotovo: #1309 zmenšil pohár na třetinu obrazu, náklon na 7° a postavil ho doprostřed volného místa vlevo od karty (5b9a6c8a). #1310 (20f714f2): pohár ukazuje scénu na hranách. Schlick je rozdělený, takže slitina má půl sytosti scény a bílé zrcadlo k obrysu ji má celou. Na obrysu svítí okraj v barvě scény místo tmavé linky z #640. V tmavých scénách se podlaha zvedá v odstínu scény. Sílu nastavuje jedno číslo `PRESENTED_SCENE_INFLUENCE`. Stránka před/po pro #1306–#1310: https://claude.ai/artifact/8XCPX19ciXCtQzJJxN3bxK.
+
+Poučení ⚠: tónovat stíny zlata do odstínu okolí nejde. Pod modrozelenou vznikne khaki a přičtený ambient udělal z bronzu stříbro. Staged `result` bere výchozí oblohu, ne oblohu levelu, takže snímky scén je potřeba pořizovat se `sky=` z levelů (louka 1, poušť 6, hory 8, neon 16, ostatní 13).
+
+Otevřené: #1305.
+
 ## 2026-12-06 — #1278 Anchor je na svém místě; kapitola Aurora je celá — desktop RDT-PC, Claude Code
 
 Hotovo: majitel si prototyp zahrál několikrát („působí dobře“) a `AnchorHoops` nahradil Anchor (level 50): kříž v tahu se čtyřmi závěsy a dříkem, čtyři obruče. Rozpočet 46/9 (dřív 28/6). Sonda 26 střel (23–34), k čáře nejblíž 4,9, zavěšení 0 z 5. Kód původní kotvy (ramena v jedné rovině) je pryč. Všech deset levelů Aurory je překresleno.
