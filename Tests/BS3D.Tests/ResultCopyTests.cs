@@ -161,5 +161,26 @@ namespace BS3D.Tests
             Assert.Equal(-1, Result(stars: 1, score: 1300, seconds: 2f, timeBonus: 11700).NextStarSecondsFaster);
             Assert.Equal(-1, Result(stars: 4, score: 14000).NextStarSecondsFaster);
         }
+
+        /// <summary>
+        /// The bar under the total (#1308) measures the way from this clear's own star to the next, on the rating's own
+        /// boundaries: the staged three-star clear (120 balls: three stars from 7 800, four from 13 200) stands 1 460 of 5 400
+        /// along it. Under the second star the way starts at 0. Four stars fill it; a failure has none.
+        /// </summary>
+        [Fact]
+        public void The_star_bar_runs_from_this_star_to_the_next()
+        {
+            int three = StarRating.LeastScoreFor(3, 120), four = StarRating.LeastScoreFor(4, 120);
+            Assert.Equal(7800, three);
+            Assert.Equal(four, Result(stars: 3, score: 9260).NextStarScore);
+
+            Assert.Equal(1460f / 5400f, Result(stars: 3, score: 9260).NextStarProgress, 5);
+            Assert.Equal(0f, Result(stars: 3, score: three).NextStarProgress);
+            Assert.True(Result(stars: 3, score: four - 1).NextStarProgress < 1f);
+            Assert.Equal(0.5f, Result(stars: 1, score: StarRating.LeastScoreFor(2, 120) / 2).NextStarProgress, 2);
+
+            Assert.Equal(1f, Result(stars: 4, score: 14000).NextStarProgress);
+            Assert.Equal(-1f, Result(cleared: false).NextStarProgress);
+        }
     }
 }

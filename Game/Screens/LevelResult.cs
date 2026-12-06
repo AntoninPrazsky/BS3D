@@ -360,6 +360,27 @@ namespace BS3D.Screens
         public int NextStarGap => NextStarScore < 0 ? -1 : NextStarScore - Score;
 
         /// <summary>
+        /// How far the score stands from its own star's floor towards the next star's (#1308), 0 to 1: what the bar under the
+        /// score card's total shows. 1 on a four-star clear, the bar full with nothing above it. -1 where there is no bar: a
+        /// failure, or a level with no floor to measure (<see cref="StarRating.Rate"/>'s <c>levelBalls &lt;= 0</c> case). The
+        /// floor is <see cref="StarRating.LeastScoreFor"/>, the rating's own boundary, and 0 under the second star.
+        /// </summary>
+        public float NextStarProgress
+        {
+            get
+            {
+                if (!Cleared || LevelBalls <= 0) return -1f;
+                if (Stars >= StarRating.MAX) return 1f;
+
+                int next = NextStarScore;
+                if (next < 0) return -1f;
+
+                int floor = Stars >= 2 ? StarRating.LeastScoreFor(Stars, LevelBalls) : 0;
+                return next <= floor ? 1f : Math.Clamp((Score - floor) / (float)(next - floor), 0f, 1f);
+            }
+        }
+
+        /// <summary>
         /// What the button offering the next level says (#313). It named no level at all — the player committed
         /// to starting one with nothing to want about it — and the name is the whole of the fix: "Next: Ghost"
         /// is a reason to press, where "Next Level" is a direction.

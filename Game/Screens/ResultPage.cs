@@ -82,8 +82,13 @@ namespace BS3D.Screens
         private Label _orphanedDetail, _orphanedValue;
         private Label _streakValue;
         private Label _unusedDetail, _unusedValue, _timeDetail, _timeValue;
-        private Label _totalValue, _nextStarNote, _unlockNote;
+        private Label _totalValue, _totalCaption, _nextStarNote, _unlockNote;
         private Widget _breakdown;
+
+        //The rule over the total and the bar under it, towards the next star (#1308), and how far the bar goes
+        private HairlineRule _totalRule;
+        private StarProgressBar _starBar;
+        private float _starProgress;
 
         //The grid inside the breakdown's plate, held so its columns can be pinned to the final figures (#665)
         private Grid _breakdownGrid;
@@ -550,7 +555,7 @@ namespace BS3D.Screens
         /// pyramid's bare-score fallback, there is no breakdown to wait for and the star row's own total stands.
         /// </summary>
         private float RevealTotalSeconds => _result.ShowsBreakdown
-            ? BreakdownTotalRevealTime + BREAKDOWN_PUNCH_SECONDS
+            ? BreakdownTotalRevealTime + MathF.Max(BREAKDOWN_PUNCH_SECONDS, STAR_BAR_FILL_SECONDS)
             : StarRevealTotalSeconds;
 
         private float _revealClock;
@@ -720,10 +725,27 @@ namespace BS3D.Screens
 
         /// <summary>
         /// The breakdown's captions in row order (#1045 added the time bonus's): what each row of <see cref="BuildBreakdown"/> is
-        /// called, and what the caption column is measured over. "time bonus" is the readout's own words under the score in play
-        /// (<c>TimeBonusReadout.LABEL</c>), so the figure the player watched drain is found here beside the same noun.
+        /// called, and what the caption column is measured over. In sentence case, as every other row caption of the menu is
+        /// (Settings' "Aim sensitivity", "Film grain"; #1308, the owner: one letter case for the rows, to fit the rest of the UI).
+        /// "Time bonus" is the readout's own noun under the score in play (<c>TimeBonusReadout.LABEL</c>), so the figure the
+        /// player watched drain is found here beside the same words; the HUD keeps its own lower-case captions.
         /// </summary>
-        private static readonly string[] BREAKDOWN_CAPTIONS = { "matched", "detached", "streak bonus", "balls unused", TimeBonusReadout.LABEL };
+        private static readonly string[] BREAKDOWN_CAPTIONS =
+            { "Matched", "Detached", "Streak bonus", "Balls unused", SentenceCase(TimeBonusReadout.LABEL) };
+
+        /// <summary>What the total is called, left of it in the caption column (#1308): the number had stood alone at the right.</summary>
+        private const string TOTAL_CAPTION = "Total score";
+
+        private static string SentenceCase(string words) => char.ToUpperInvariant(words[0]) + words[1..];
+
+        /// <summary>The bar towards the next star fills over this once the total has landed (#1308).</summary>
+        private const float STAR_BAR_FILL_SECONDS = 0.6f;
+
+        /// <summary>The bar's thickness, in design units (<see cref="MenuPage.Scaled"/>).</summary>
+        private const int STAR_BAR_THICKNESS = 8;
+
+        /// <summary>The air over the total, in design units: the rule over it is drawn at its middle (#479, #1308).</summary>
+        private const int TOTAL_AIR = 24;
 
         /// <summary>When row <paramref name="row"/> (0-based, in <see cref="BuildBreakdown"/>'s own order) lands.</summary>
         private float BreakdownRowRevealTime(int row) =>
@@ -765,7 +787,8 @@ namespace BS3D.Screens
         /// specifically because it sits on the breakdown's own plate, the one place on this page the
         /// greyscale-chrome rule already carries a licensed exception for a rating's own readout (see
         /// <c>STAR_EMPTY</c>'s remarks in <c>BS3DGame</c>). It is not a second accent; it is the same one,
-        /// tying the number that earned the rating to the rating it earned.
+        /// tying the number that earned the rating to the rating it earned. The bar under it towards the next star
+        /// (#1308) fills in the same colour, for the same reason, once the total has landed.
         /// </para>
         /// </summary>
         private void ApplyBreakdownReveal()
@@ -791,6 +814,12 @@ namespace BS3D.Screens
                 _totalValue.Text = _totalValueSet;
                 _totalValue.Scale = new Vector2(PunchScale(totalProgress));
             }
+
+            //The bar fills from its left end as the total lands, eased out, to how far the score went towards the next star
+            float fill = Math.Clamp((_revealClock - BreakdownTotalRevealTime) / STAR_BAR_FILL_SECONDS, 0f, 1f);
+            _starBar.Visible = _starProgress >= 0f;
+            _starBar.FillTint = BS3DGame.StarTierColor(_result.Stars);
+            _starBar.Fill = (1f - (1f - fill) * (1f - fill) * (1f - fill)) * MathF.Max(0f, _starProgress);
         }
 
         /// <summary>
@@ -816,6 +845,7 @@ namespace BS3D.Screens
             _timeValueText = ScoreText.Of(_result.TimeBonusAwarded);
 
             _totalValueText = ScoreText.Of(_result.Score);
+            _starProgress = _result.NextStarProgress;
         }
 
         /// <summary>
@@ -900,12 +930,13 @@ namespace BS3D.Screens
             _figuresBody = FaceAt(body, fit.Scale);
             _figuresHeading = FaceAt(heading, fit.Scale);
 
-            //Rows 0 to 4 are the captions, details and values, row 5 the total; the notes below keep their own faces
+            //Rows 0 to 4 are the captions, details and values, row 5 the total with its caption in the rows' face; the bar and
+            //the notes below keep their own
             foreach (Widget widget in _breakdownGrid.Widgets)
             {
                 if (widget is not Label label) continue;
                 int row = Grid.GetRow(label);
-                if (row < BREAKDOWN_ROW_COUNT) label.Font = _figuresBody;
+                if (row < BREAKDOWN_ROW_COUNT || label == _totalCaption) label.Font = _figuresBody;
                 else if (row == BREAKDOWN_ROW_COUNT) label.Font = _figuresHeading;
             }
 
@@ -935,7 +966,7 @@ namespace BS3D.Screens
 
         /// <summary>The three pinned columns' widths with the rows in <paramref name="body"/> and the total in <paramref name="heading"/>.</summary>
         private BreakdownLayout.Columns BreakdownColumns(SpriteFontBase body, SpriteFontBase heading) => new(
-            Widest(body, BREAKDOWN_CAPTIONS),
+            MathF.Max(Widest(body, BREAKDOWN_CAPTIONS), Widest(body, TOTAL_CAPTION)),
             WidestFigures(body, _matchedDetailText, _orphanedDetailText, _unusedDetailText, _timeDetailText),
             MathF.Max(
                 WidestFigures(body, PENDING_MARK, _matchedValueText, _orphanedValueText, _streakValueText, _unusedValueText, _timeValueText),
@@ -1236,19 +1267,17 @@ namespace BS3D.Screens
             AddRow(grid, 3, BREAKDOWN_CAPTIONS[3], out _unusedDetail, out _unusedValue);
             AddRow(grid, 4, BREAKDOWN_CAPTIONS[4], out _timeDetail, out _timeValue);
 
-            //A hairline rule was tried here (#479) — under the four rows, over the total — and dropped. Three
-            //shapes of it (an empty Panel, a Pixels-sized row under it, an empty-then-space-text Label with
-            //the same background and row) all measured, laid out and positioned correctly by every other
-            //signal on the page — the total shifted down to make room for each attempt exactly as asked — and
-            //not one of them painted a single pixel. Whatever Myra (1.6.3) needs of a Background-only line
-            //that carries no visible content, this was not it, and the extra top margin below is what is left
-            //of the rule's own spacing rather than a stray number: the total still wants a beat of air before
-            //it, rule or no rule.
-            //
             //The total sits on its own line under the rows — in the value column, so it lines up under the row
             //totals — in the heading weight, so it reads as the answer rather than as another line of the sum.
             //TransformOrigin centres its own punch (#479, see ApplyBreakdownReveal): it lands like a star does,
-            //oversized and settling, rather than simply appearing.
+            //oversized and settling, rather than simply appearing. The top margin is the beat of air before the
+            //answer, and the rule over it stands in that air.
+            //
+            //⚠ EVERYTHING #1308 ADDED IS IN THIS ROW, AND COSTS NO HEIGHT. A block's milestone already takes the page to
+            //the frame's bottom edge at 1440x1080 ("Why not larger faces or a second line on a monitor" in
+            //level-picker-and-result.md), so a row more would push Main Menu off it. The rule is drawn inside the top
+            //margin, the caption is a body line beside a heading one, and the bar sits at the row's foot, in the
+            //heading face's descent: figures have no descenders, and neither has "Total score".
             grid.RowsProportions.Add(new Proportion(ProportionType.Auto));
             _totalValue = new Label
             {
@@ -1258,14 +1287,55 @@ namespace BS3D.Screens
                 HorizontalAlignment = HorizontalAlignment.Right,
                 VerticalAlignment = VerticalAlignment.Center,
                 TransformOrigin = new Vector2(0.5f, 0.5f),
-                Margin = ScaledThickness(0, 24, 0, 0),
+                Margin = ScaledThickness(0, TOTAL_AIR, 0, 0),
             };
             Grid.SetColumn(_totalValue, 2);
             Grid.SetRow(_totalValue, BREAKDOWN_ROW_COUNT);
             grid.Widgets.Add(_totalValue);
 
-            //What the NEXT star of THIS level would cost (#385), an aside directly under the total — this
-            //clear's own rating first, the campaign's gate (below) second. Absent rather than zero at four
+            //What the total is (#1308, the owner: the number "hangs in the air" alone at the right). In the rows' own
+            //face and colour, so it reads as the last caption of the column; centred on the total's line by the same margin
+            _totalCaption = new Label
+            {
+                Text = TOTAL_CAPTION,
+                Font = FontBody,
+                TextColor = BS3DGame.MENU_TEXT,
+                VerticalAlignment = VerticalAlignment.Center,
+                Margin = ScaledThickness(0, TOTAL_AIR, 0, 0),
+            };
+            Grid.SetColumn(_totalCaption, 0);
+            Grid.SetRow(_totalCaption, BREAKDOWN_ROW_COUNT);
+            grid.Widgets.Add(_totalCaption);
+
+            //The fine rule that closes the sum (#1308), across the grid, in the middle of the air over the total. #479 tried a
+            //rule here three ways and none painted (an empty Panel, a sized row, an empty Label: Myra 1.6.3 draws no background
+            //for a widget with no content of its own); HairlineRule draws its own rectangle through FlatBrush
+            _totalRule = new HairlineRule(Math.Max(1, Scaled(2)))
+            {
+                VerticalAlignment = VerticalAlignment.Top,
+                Margin = ScaledThickness(0, TOTAL_AIR / 2 - 1, 0, 0),
+                Tint = BS3DGame.MENU_TEXT_DIM,
+            };
+            Grid.SetColumn(_totalRule, 0);
+            Grid.SetColumnSpan(_totalRule, 3);
+            Grid.SetRow(_totalRule, BREAKDOWN_ROW_COUNT);
+            grid.Widgets.Add(_totalRule);
+
+            //The thin bar towards the next star (#1308): the note under it says by how much in numbers, the bar says it at a
+            //glance. Across the grid at the row's foot; full on a four-star clear, absent on a failure (the grid is hidden
+            //there anyway, ShowsBreakdown)
+            _starBar = new StarProgressBar(Scaled(STAR_BAR_THICKNESS))
+            {
+                VerticalAlignment = VerticalAlignment.Bottom,
+            };
+            Grid.SetColumn(_starBar, 0);
+            Grid.SetColumnSpan(_starBar, 3);
+            Grid.SetRow(_starBar, BREAKDOWN_ROW_COUNT);
+            grid.Widgets.Add(_starBar);
+
+            //What the NEXT star of THIS level would cost (#385), directly under the total's bar, which shows the same way at a
+            //glance — this clear's own rating first, the campaign's gate (below) second. In MENU_TEXT_BODY with the unlock note
+            //(#1308): it says what to do next, and the aside's grey measured under 4.5 : 1 on this plate. Absent rather than zero at four
             //stars: there is nothing above the top to project towards, and a row reading "+0" would look like
             //an error rather than a ceiling.
             //
@@ -1280,7 +1350,7 @@ namespace BS3D.Screens
             {
                 Text = string.Empty,
                 Font = FontSmall,
-                TextColor = BS3DGame.MENU_TEXT_DIM,
+                TextColor = BS3DGame.MENU_TEXT_BODY,
                 VerticalSpacing = ProseLeading,
                 TextAlign = TextHorizontalAlignment.Center,
                 HorizontalAlignment = HorizontalAlignment.Center,
@@ -1305,7 +1375,7 @@ namespace BS3D.Screens
             {
                 Text = string.Empty,
                 Font = FontSmall,
-                TextColor = BS3DGame.MENU_TEXT_DIM,
+                TextColor = BS3DGame.MENU_TEXT_BODY,
                 Wrap = true,
                 //Two lines of prose, so at the prose leading (#806)
                 VerticalSpacing = ProseLeading,

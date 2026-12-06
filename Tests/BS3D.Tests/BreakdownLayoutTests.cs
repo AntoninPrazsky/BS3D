@@ -38,8 +38,8 @@ namespace BS3D.Tests
         private const int GRID_SPACING = 48, BOARD_WIDTH = 780, BOARD_MIN_WIDTH = 520, BOARD_MIN_EDGE_MARGIN = 24,
             BOARD_COLUMN_GAP = 24, BOARD_PADDING = 56;
 
-        //ResultPage's captions and the pending dash
-        private static readonly string[] CAPTIONS = { "matched", "detached", "streak bonus", "balls unused", "time bonus" };
+        //ResultPage's captions, the total's among them (#1308), and the pending dash
+        private static readonly string[] CAPTIONS = { "Matched", "Detached", "Streak bonus", "Balls unused", "Time bonus", "Total score" };
         private const string PENDING = "—";
 
         //The display face (Anton, condensed), in ems: its letters and tabular figures alike, a word space, the middle dot
