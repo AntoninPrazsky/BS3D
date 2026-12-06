@@ -145,13 +145,13 @@ A level lasts 45 to 90 seconds from the second chapter on, about 36 to 80 same-c
 - **No glass before the Umbrella**: the chapter comes before the level where the player first meets it.
 - **Measured** (`LevelGen --play=Column`, 8 deals, beside the column it replaced): 700 balls, 36 groups and five colours against 540, 13 and four; cleared in 29 shots (27 to 32) against 11 (9 to 12) of the 90 it had; the shortest clear 4 shots where it was 2. At 50 shots and the glass every 5 it hung 0 times in 5, the line never nearer than 7.0, eighteen shots to spare.
 
-**The Tower's second is the prototype `CrownIcicles`** (`CrownAmongIcicles`, `Block04_Tower.cs`, in no set until the owner has played it): the crown cell for cell (not a tall level, and sound), among icicles.
+**The Tower's second is Crown** (`Block04_Tower.cs`; the owner played its prototype on 2026-12-06: "it looks good", averagely fun, the length right, 16 to 23 shots of 44): the crown cell for cell (not a tall level, and sound), among icicles.
 
 - **An icicle is the twisted post's lattice made round**: four balls on one course and one in their middle on the next, by turns, so every ball hangs by four links, ending on a single ball. ⚠ Its middle must stand on a whole cell of the odd levels (`Centred`): at a free point, the narrowing courses lost their footing and four points hung in the air.
 - **Eight in a ring, long and short by turns** (nine courses on the axes, seven on the diagonals), white, cyan and white in thirds: three groups each, the top third the one-shot way down.
 - ⚠ **A piece in the figure's colour reads as the figure**: icicles in the crown's blue were one mass with its blue bars from the stand.
 - **A colour the gun deals with nowhere to send it is a round lost**: the crown's three magenta balls a tooth against the glass were 12 % of its rounds with nowhere to go; in their bar's colour, none. They were also six groups, so the icicles' thirds put the length back.
-- **Measured** (`LevelGen --playfile=`, 8 deals, beside the shipped Crown): 518 balls, 30 groups and five colours against 370, 12 and four; cleared in 26 shots (24 to 29) against 14 (12 to 16). At 44 shots and the glass every 9 it hung 0 times in 5, the line never nearer than 7.1. The field is nineteen wide where the crown's was fifteen.
+- **Measured** (`LevelGen --play=Crown`, 8 deals, beside the crown alone): 518 balls, 30 groups and five colours against 370, 12 and four; cleared in 26 shots (25 to 29) against 14 (12 to 16). At 44 shots and the glass every 9 it hung 0 times in 5, the line never nearer than 7.1. The field is nineteen wide where the crown's was fifteen.
 
 ## A core of glass that lets a body out (#1290)
 

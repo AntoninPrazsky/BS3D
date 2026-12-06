@@ -20,6 +20,12 @@ Pravidla:
 
 ---
 
+## 2026-12-06 — #1278 Crown je na svém místě — desktop RDT-PC, Claude Code
+
+Hotovo: majitel si prototyp zahrál („vypadá dobře“, průměrně zábavný, délka sedí; 16, 20 a 23 střel ze 44) a `CrownIcicles` nahradil Crown (level 32, `Six.json`): koruna s osmi rampouchy, špičky v barvě pruhu, pole 19. Sonda 26 střel (25–29), zavěšení 0 z 5.
+
+Rozhodnutí majitele: rozpočty kuliček jsou u všech testovaných levelů moc štědré, hra má být přísnější (#1279), řeší se zvlášť.
+
 ## 2026-12-06 — #1270 hudba pro v1.0 uzavřena — desktop RDT-PC, Claude Code
 
 majitel: `ember-punk-01` (Basket) a `ember-stoner` (Bridge) zůstávají („Obě nech“). Byla to poslední otevřená položka #1270: rodiny přiřazené scénám, jeho výběry zapečené, `summit-postrock` přegenerovaný v #1289. Issue zavřené.
