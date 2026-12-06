@@ -88,8 +88,8 @@ namespace BS3D.Effects
     /// own colour on each letter, its violet rims, its badge on a violet disc, a studio light of its own, and colours
     /// written as the picture rather than as light - see the constants under "HIGH AND ULTRA: THE LOGO" and
     /// <see cref="DrawFine"/>. Low and Medium draw it without the halo (<see cref="Lean"/>). The Potato path, which has no
-    /// such effect, draws the logo's composition through the instanced effect instead: the tubes above in the picture's
-    /// colours, the logo's violet line for the keyline, and the disc lit as the scene is.
+    /// such effect, draws the logo's composition through the instanced effect instead: the balloon letters (coarser) in the
+    /// picture's colours, the dark keyline round each, the violet line hugging it, and the disc lit as the scene is.
     /// </para>
     /// </summary>
     public sealed class TitleWordmark : IDisposable
@@ -401,7 +401,7 @@ namespace BS3D.Effects
         //The owner on the wordmark at High and Ultra: "not detailed and sharp enough, and it does not match the PNG
         //logo"; and later, of the rainbow left below them, "so that we do not have two different logos". So on every
         //tier the title is the logo of Images/logo in three dimensions: the logo's own colour on each letter (PNG_LETTERS), a dark
-        //violet keyline and a violet line round every letter (FINE_KEYLINE_*, FINE_OUTLINE_*), the last word sitting
+        //violet keyline round every letter and a violet contour round the words (FINE_KEYLINE_WIDTH, CONTOUR_*), the last word sitting
         //on a violet disc (the DISC_* figures), the lines centred over one another as the logo stacks them, and the
         //letters shaded by a studio light of their own (Wordmark.fx) - a crisp white streak along every stroke and the
         //colour running deep into the shade - instead of the scene's rig. Its colours are written as the picture
