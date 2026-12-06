@@ -5,6 +5,8 @@ using System.Collections.Generic;
 
 namespace Prazsky.Core.Render
 {
+    //The aurora on the Potato path (#1315): the factory For calls (Aurora) and what only it uses.
+    //The class, its draw and what two scenes share are in PotatoBackdrop.cs.
     public sealed partial class PotatoBackdrop
     {
         //The aurora's stand (#829, the owner's "the trees are missing"): the desktop's is a second planting of

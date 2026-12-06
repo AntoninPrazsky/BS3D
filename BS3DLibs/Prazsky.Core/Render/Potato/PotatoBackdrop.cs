@@ -14,7 +14,9 @@ namespace Prazsky.Core.Render
     /// frame's pixels) by the host's sky rig like the island (the host enrols <see cref="Renderers"/>).
     /// Nothing per pixel: a scene's cost here is its vertices, which V3D's binning pays for every vertex handed over
     /// (#804), so a scatter is the desktop's Low tier (the detail buckets left out) and the ground a coarse grid.
-    /// <see cref="For"/> says which scenes have one; the rest keep the dome's gradient.
+    /// <see cref="For"/> says which scenes have one; the rest keep the dome's gradient. Each scene's factory and what only
+    /// it uses stand in <c>PotatoBackdrop.&lt;Scene&gt;.cs</c> (#1315); this file holds the class, its draw and what two
+    /// scenes or the draw share.
     /// </summary>
     public sealed partial class PotatoBackdrop : IDisposable
     {

@@ -4,6 +4,8 @@ using System;
 
 namespace Prazsky.Core.Render
 {
+    //The Moon on the Potato path (#1315): the factory For calls (Moon) and what only it uses.
+    //The class, its draw and what two scenes share are in PotatoBackdrop.cs.
     public sealed partial class PotatoBackdrop
     {
         //MoonBackdrop's PLANTING_SEED: the same boulders in the same places as the desktop's for a launch

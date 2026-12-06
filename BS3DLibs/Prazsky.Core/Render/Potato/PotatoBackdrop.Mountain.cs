@@ -4,6 +4,8 @@ using System;
 
 namespace Prazsky.Core.Render
 {
+    //The mountains on the Potato path (#1315): the factory For calls (Mountain) and what only it uses.
+    //The class, its draw and what two scenes share are in PotatoBackdrop.cs.
     public sealed partial class PotatoBackdrop
     {
         //The mountains' own: finer than the other reliefs, for ridges that read as ridges and not as teeth (#1044); one

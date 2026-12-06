@@ -4,6 +4,8 @@ using System;
 
 namespace Prazsky.Core.Render
 {
+    //The cavern on the Potato path (#1315): the factory For calls (Cavern) and what only it uses.
+    //The class, its draw and what two scenes share are in PotatoBackdrop.cs.
     public sealed partial class PotatoBackdrop
     {
         /// <summary>

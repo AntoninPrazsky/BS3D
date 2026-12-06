@@ -5,6 +5,8 @@ using System.Collections.Generic;
 
 namespace Prazsky.Core.Render
 {
+    //The savanna on the Potato path (#1315): the factory For calls (Savanna) and what only it uses.
+    //The class, its draw and what two scenes share are in PotatoBackdrop.cs.
     public sealed partial class PotatoBackdrop
     {
         private static PotatoBackdrop Savanna(GraphicsDevice graphicsDevice, Effect potatoEffect, float holeRadius)

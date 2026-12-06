@@ -5,6 +5,8 @@ using System.Collections.Generic;
 
 namespace Prazsky.Core.Render
 {
+    //The desert on the Potato path (#1315): the factory For calls (Desert) and what only it uses.
+    //The class, its draw and what two scenes share are in PotatoBackdrop.cs.
     public sealed partial class PotatoBackdrop
     {
         //The desert's own (#1044): the sand's two tones in patches of this size; the ring of far dunes past the near grid, its

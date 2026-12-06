@@ -4,6 +4,8 @@ using System;
 
 namespace Prazsky.Core.Render
 {
+    //Space on the Potato path (#1315): the factory For calls (Space) and what only it uses.
+    //The class, its draw and what two scenes share are in PotatoBackdrop.cs.
     public sealed partial class PotatoBackdrop
     {
         //The planet stands this far out: beyond anything the arena has, inside the far plane, its radius from its angular size

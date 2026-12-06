@@ -5,6 +5,8 @@ using System;
 
 namespace Prazsky.Core.Render
 {
+    //The dream on the Potato path (#1315): the factory For calls (Dream) and what only it uses.
+    //The class, its draw and what two scenes share are in PotatoBackdrop.cs.
     public sealed partial class PotatoBackdrop
     {
         /// <summary>

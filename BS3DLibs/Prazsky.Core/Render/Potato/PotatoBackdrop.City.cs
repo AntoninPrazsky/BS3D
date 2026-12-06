@@ -7,6 +7,8 @@ using System.Collections.Generic;
 
 namespace Prazsky.Core.Render
 {
+    //The two cities on the Potato path (#1315): the factory For calls (CityOf) and what only it uses.
+    //The class, its draw and what two scenes share are in PotatoBackdrop.cs.
     public sealed partial class PotatoBackdrop
     {
         private const float CITY_REACH = 250f;

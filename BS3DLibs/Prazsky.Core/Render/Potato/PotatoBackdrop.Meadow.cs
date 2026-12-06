@@ -4,6 +4,8 @@ using System;
 
 namespace Prazsky.Core.Render
 {
+    //The meadow on the Potato path (#1315): the factory For calls (Meadow) and what only it uses.
+    //The class, its draw and what two scenes share are in PotatoBackdrop.cs.
     public sealed partial class PotatoBackdrop
     {
         //The meadow's grass tones (#1044): the size of a patch of one tone, in world units, and a soft crossing
