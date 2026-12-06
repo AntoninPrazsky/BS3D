@@ -6,6 +6,9 @@ using System.Collections.Generic;
 
 namespace Prazsky.BS3D.Physics
 {
+    //The cutter's rule (#213, #692): the storey cut, the one-ball cut for a flight that strayed, and the gun's
+    //guard (IsCutProtected). The contact handler's LandCutter chooses between the two cuts; the disconnection
+    //pass they end in is in BallsConstraintsBuilder.cs; the round's look is BallRenderSet.Cutter.cs.
     public static partial class BallsConstraintsBuilder
     {
         /// <summary>

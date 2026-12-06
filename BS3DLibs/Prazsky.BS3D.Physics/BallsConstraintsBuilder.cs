@@ -11,6 +11,18 @@ using System.Runtime.CompilerServices;
 
 namespace Prazsky.BS3D.Physics
 {
+    /// <summary>
+    /// The cluster in Bepu: builds the constrained ball structure from a map, attaches a shot to it, and releases what a
+    /// landing takes: the match rule, and <see cref="ResolveDisconnected"/>, the pass every removal ends in.
+    /// <para>
+    /// <b>Where the special kinds stand (#1316).</b> Each kind's rule is a partial file of its own,
+    /// <c>BallsConstraintsBuilder.&lt;Kind&gt;.cs</c>: Bomb, Zap, Acid, Frozen, Infectious and Cutter, named as
+    /// <see cref="BallKind"/> is and as the kind's look in <c>BallRenderSet.&lt;Kind&gt;.cs</c>. This file keeps what has to
+    /// stay in one place. That is the building and connecting, which are the only writers of the handle bookkeeping
+    /// <see cref="ClusterInvariants"/> checks, and the release. A new kind that removes balls adds its file, ends in
+    /// <see cref="ResolveDisconnected"/>, and is called from where the contact handler resolves a landing.
+    /// </para>
+    /// </summary>
     public static partial class BallsConstraintsBuilder
     {
         public static readonly float BALL_RADIUS = Constants.HALF;
@@ -317,7 +329,7 @@ namespace Prazsky.BS3D.Physics
             return new BallsReleased(cluster.Count, fell.Orphaned, fell.Destroyed);
         }
 
-        //Three more of the same idea (#513), for the same reason _thawScratch is one: a match's release, a
+        //More of the same idea (#513), for the same reason _thawScratch is one: a match's release, a
         //blast, a zap and a shaft all used to allocate their own working lists fresh, on the one call sequence
         //in this class that has otherwise gone out of its way to be allocation-free per event. Not per frame —
         //ReleaseBall.CollectConstraintHandles runs on a landing that actually completed something, a handful
@@ -325,6 +337,7 @@ namespace Prazsky.BS3D.Physics
         //still worth doing. Cleared at the top of every method that uses one, exactly where the old `new()`
         //sat, so nothing here depends on a callee's own clearing as an implicit contract. Per thread, like
         //_thawScratch, and created on a thread's first use: a [ThreadStatic] initialiser runs on one thread only.
+        //The handle list is shared by every removal; the zap's and the shaft's lists are in their parts.
         private static List<ConstraintHandle> _handleScratch => t_handleScratch ??= new();
 
         [ThreadStatic] private static List<ConstraintHandle> t_handleScratch;

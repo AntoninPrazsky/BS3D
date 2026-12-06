@@ -7,8 +7,11 @@ using System.Numerics;
 
 namespace Prazsky.BS3D.Physics
 {
+    //The acid's rule (#328): DissolveAcids. Which cells a shaft takes is BallsMap.CollectAcidShaft's; the
+    //disconnection pass it ends in is in BallsConstraintsBuilder.cs; its look is BallRenderSet.Acid.cs.
     public static partial class BallsConstraintsBuilder
     {
+        //DissolveAcids' working list, per thread: see the comment on _handleScratch (#513, #585).
         private static List<XZLevel> _shaftScratch => t_shaftScratch ??= new();
 
         [ThreadStatic] private static List<XZLevel> t_shaftScratch;

@@ -7,8 +7,11 @@ using System.Numerics;
 
 namespace Prazsky.BS3D.Physics
 {
+    //The zap's rule (#327): ZapColour, and Loosen, its nudge off the lattice, which the cutter's balls take too.
+    //The disconnection pass it ends in is in BallsConstraintsBuilder.cs; its look is BallRenderSet.Zap.cs.
     public static partial class BallsConstraintsBuilder
     {
+        //ZapColour's working list, per thread: see the comment on _handleScratch (#513, #585).
         private static List<XZLevel> _victimsScratch => t_victimsScratch ??= new();
 
         [ThreadStatic] private static List<XZLevel> t_victimsScratch;

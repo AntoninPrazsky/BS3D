@@ -7,6 +7,10 @@ using System.Numerics;
 
 namespace Prazsky.BS3D.Physics
 {
+    //The bomb's rule (#326, #389, #396): its figures, DetonateBombs, and how a blast throws what it takes and what
+    //it orphans. The blast's walk itself (the radius, the chain, the counting) is ResolveDisconnected's, in
+    //BallsConstraintsBuilder.cs: every removal ends in it, and a bomb found hanging on nothing goes off there. Its
+    //look is BallRenderSet.Bomb.cs.
     public static partial class BallsConstraintsBuilder
     {
         /// <summary>

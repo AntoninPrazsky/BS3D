@@ -5,6 +5,9 @@ using System.Collections.Generic;
 
 namespace Prazsky.BS3D.Physics
 {
+    //The infection's rule (#331): one tick, mirrored from the map onto the physics balls. The map decides who
+    //(BallsMap.SpreadInfection) and the caller owns the clock (the Game's GameplayScreen.Rules). The rest of the
+    //builder is in BallsConstraintsBuilder.cs; its look is BallRenderSet.Infectious.cs.
     public static partial class BallsConstraintsBuilder
     {
         /// <summary>

@@ -5,6 +5,9 @@ using System.Collections.Generic;
 
 namespace Prazsky.BS3D.Physics
 {
+    //The frozen ball's rule (#329): the ring of ice round a matched group thaws. ReleaseSameTypeCluster calls it;
+    //that, the building, the handle bookkeeping and ResolveDisconnected, the pass every removal ends in, are in
+    //BallsConstraintsBuilder.cs. Its look is BallRenderSet.Frozen.cs.
     public static partial class BallsConstraintsBuilder
     {
         /// <summary>
