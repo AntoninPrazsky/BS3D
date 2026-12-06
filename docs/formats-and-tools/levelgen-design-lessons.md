@@ -119,6 +119,14 @@ A level lasts 45 to 90 seconds from the second chapter on, about 36 to 80 same-c
 - **Length by draft** (`--playfile=`, 8 deals): posts in two bands round the unbroken ring 34 shots; five arcs in two wedges each 32; five arcs of one colour 22; four arcs and one-band posts 20; this one 22.
 - **Measured** (`LevelGen --play=Coronet`, 8 deals, beside the ring on five points it replaced): 400 balls, 24 groups, 32 glass and five colours against 367, 21, 19 and five; cleared in 23 shots (20 to 28), all eight deals, against 19 (18 to 21) and six. At 42 shots and the glass every 8 it hung 0 times in 5, the line never nearer than 4.6, fourteen shots to spare in the dearest deal.
 
+**The ninth is the prototype `GuitarCradles`** (`GuitarAmongCradles`, `Game/Levels/Prototypes/GuitarCradles.json`, in no set until the owner has played it): the guitar and its screen cell for cell (sound as they stand: 15 shots in the probe's hands, never near the line), among four cradles.
+
+- **A cradle is a drop of glass on four chains**: the octahedron (1, 4, 1) under an upside-down pyramid of four chains, each a straight line of cross-level links from an anchor at the glass down and in to the drop. The four are taut and the piece is the same from four sides.
+- **The chains are two pairs, and a pair is one group** (its two chains touch at the foot): take a pair and the drop swings out under the other, which hangs it as a V from two anchors. A piece that answers a shot by taking a new pose, as the balance does by tipping.
+- **Its colours are the figure's least-held ones**: the neck's brown and the headstock's orange, twelve balls and ten in the guitar, which gives the gun somewhere to send those two colours.
+- **A chain beside a figure is checked against it course by course**: a rear cradle five cells out touched the lower bout's back on its second course and was one piece with the guitar (291 balls where 269 were drawn; a cell nearer the middle it clears).
+- **Measured** (`LevelGen --playfile=`, 8 deals, beside the shipped Guitar): 357 balls, 24 groups and 52 glass against 269, 16 and 28; cleared in 25 shots (20 to 30) against 15 (12 to 18). At 34 shots and the glass every 7 it hung 0 times in 5, the line never nearer than 7.3, seven shots to spare in the dearest deal.
+
 ## A core of glass that lets a body out (#1290)
 
 The owner's idea: in a dense level an inner part is glass, each shot into it empties a part of the inside, and the body then caves in and its skin stretches under gravity; it must not fall to one shot. The prototype `Concertina` (`Tools/LevelGen/Designs/Prototype_Concertina.cs`, `Game/Levels/Prototypes/Concertina.json`, in no set) is that idea drawn so it can be played. The owner played its third form: "it is good ... a kind of cake, a pastry: it has many dense tiers that differ" (8 to 11 shots where the probe takes 14).
