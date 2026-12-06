@@ -20,6 +20,15 @@ Pravidla:
 
 ---
 
+## 2026-12-06 — #1278 Coronet je na svém místě — desktop RDT-PC, Claude Code
+
+Hotovo: majitel si prototyp zahrál (tvar vypadá dobře, level baví, patří k delším a netrvá příliš; 12 a 18 střel ze 42) a `CoronetPosts` nahradil Coronet (level 48): čtyři hroty, pod každým oblouk prstence, čtyři sloupky, krystal. Rozpočet zůstal 42/8. Sonda 23 střel (20–28), zavěšení 0 z 5. Osm z deseti levelů Aurory je překresleno.
+
+Rozhodnutí majitele: „možná až moc barev“. Oranžová, kterou jsem přidal, je pryč; co visí, nosí barvy koruny (modrá nahoře, červená dole).
+
+Poučení: přídavek si bere barvu, kterou figura už má, tam, kde vedle té barvy nestojí. S cestou jedním výstřelem (hrot shodí oblouk) hraje majitel na polovinu střel sondy.
+
+Otevřené: prototyp Guitar. Launcher `C:\Users\panrd\AI\output\level-length\coronet.cmd`.
 ## 2026-12-06 — #400 průchod 20 (úzký) — desktop RDT-PC, Claude Code (bs3d-c2)
 
 Hotovo: přečteny merge od průchodu 19 s kódem: #1300 (bloudící kamera), #1303 (pryč vrstva bicích), #1289 (pořadí hudby Aurory). Chyba v nich není. Opraveno:
