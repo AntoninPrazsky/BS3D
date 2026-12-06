@@ -1,0 +1,9 @@
+﻿namespace Prazsky.Core.Render
+{
+    /// <summary>
+    /// The meadow's separately drawn layers, for <see cref="SceneRenderer.MeadowLayers"/> (#1028): the field (the camera grid
+    /// and its far ring), the brook's and the pond's cut (the patch and the bed), the planting and the water.
+    /// </summary>
+    [System.Flags]
+    public enum MeadowLayer { None = 0, Field = 1, Cut = 2, Plants = 4, Water = 8, FarRing = 16, All = Field | Cut | Plants | Water | FarRing }
+}

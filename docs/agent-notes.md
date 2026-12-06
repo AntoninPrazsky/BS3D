@@ -20,6 +20,11 @@ Pravidla:
 
 ---
 
+## 2026-12-06 — #1315 krok 1: SceneRenderer.cs drží jen renderer — desktop RDT-PC, Claude Code (bs3d-c2)
+
+Hotovo: osm výčtů vrstev (`MarsLayer` a další) je u svých scén. `LayerDial` a struktury snímku (`SceneFrame.cs`: `SceneFrame`, `SceneLightRig`, `SceneViewpoint`, `SceneEvent`) mají vlastní soubory. Přesun je doslovný a skript to ověřil. Mars tím má tři soubory, a proto podle pravidla z #1312 dostal složku `Scenes/Mars/`.
+Otevřené: `SavannaScatter`, `PotatoBackdrop` a `ArenaIsland`, každý ve vlastní větvi.
+
 ## 2026-12-06 — #1317 Mars, Meadow, Outback a Volcano rozřezané do částí — desktop RDT-PC, Claude Code (bs3d-c2)
 
 Hotovo: každý ze čtyř efektů má složku `Shaders/<Scéna>/` s `Field.fxh` (výškové pole, které počítá i CPU zrcadlo) a `Surface.fxh` (osvětlená země). Podle scény k tomu `Moons`, `Water`, `Rivers` nebo `Bake`. V `.fx` zůstaly uniformy, vertex programy, vstupní body a techniky. Části jsou celé úseky řádků. Efekt složený z částí je znak po znaku původní soubor a `.xnb` vyšly bajt po bajtu stejné pro DX i GL. Testy čtou efekt celý přes `Repository.ShaderText`.
