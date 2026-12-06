@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-06 — #1305 #1324 skleněné menu; let nad sklem chodí — desktop RDT-PC, Claude Code (bs3d-c2)
+
+Hotovo: #1305 (699aabc7) mění desky a tlačítka menu na zaoblené sklo s tenkou hranou v barvě scény. Primární akce je světlá a dominantní a cesty na stránce výsledku stojí vedle sebe. #1324 (d560083a): výlety kamery menu se rozdávají z balíčku (`ExcursionBag`), sklo, zbraň a shluk po třetinách. Sklo je první po otevření menu a nejdéle za 138 s přijde znovu. Nad mapou, pod jejímž středem skoro nic nevisí (`GlassPass.Cover` < 0,2), letí místo skla shluk. Žádný dnešní level pod tu hranici nespadá.
+
+Poučení ⚠: posun sestupu nad kuličky horních pater záběr zhoršil, protože osa hledí šachtou na spodní patra. Statická pole v C# se inicializují v pořadí textu, takže štětec postavený nad barvami, které jsou deklarované až pod ním, dostal průhlednou.
+
+Otevřené: verdikty #1305–#1310 a #1324 na jedné stránce (ticho je uzavře 13. 12.).
+
 ## 2026-12-06 — #1309 #1310 pohár menší a ve světle scény — desktop RDT-PC, Claude Code (bs3d-c2)
 
 Hotovo: #1309 zmenšil pohár na třetinu obrazu, náklon na 7° a postavil ho doprostřed volného místa vlevo od karty (5b9a6c8a). #1310 (20f714f2): pohár ukazuje scénu na hranách. Schlick je rozdělený, takže slitina má půl sytosti scény a bílé zrcadlo k obrysu ji má celou. Na obrysu svítí okraj v barvě scény místo tmavé linky z #640. V tmavých scénách se podlaha zvedá v odstínu scény. Sílu nastavuje jedno číslo `PRESENTED_SCENE_INFLUENCE`. Stránka před/po pro #1306–#1310: https://claude.ai/artifact/8XCPX19ciXCtQzJJxN3bxK.
