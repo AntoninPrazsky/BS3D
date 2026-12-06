@@ -306,7 +306,7 @@ namespace BS3D.Tests
             Assert.Matches(@"float SceneLampHighlight = 1;", lighting);
             Assert.Matches(@"\[branch\] if \(SceneLightRange\[i\] > 0\.0 \|\| SceneLampHighlight > 0\.0\)\s*\{\s*float dotH", lighting);
 
-            string renderer = Source("BS3DLibs", "Prazsky.Core", "Render", "InstancedModelRenderer.cs");
+            string renderer = Repository.Text(Repository.CoreSource("InstancedModelRenderer.cs"));
             Assert.Matches(@"public float SceneLampHighlight \{ get; set; \} = 1f;", renderer);
             Assert.Matches(@"_sceneLampHighlightParam\.SetValue\(SceneLampHighlight\);", renderer);
 

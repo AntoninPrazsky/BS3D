@@ -105,7 +105,7 @@ namespace BS3D.Tests
             Assert.Equal(1f, Grazing(2.4f));
             Assert.Equal(1f, Grazing(6.1f));
 
-            string shimmer = CodeOf(Path.Combine("BS3DLibs", "Prazsky.Core", "Render", "Scenes", "HorizonShimmer.cs"));
+            string shimmer = CodeOf(Repository.CoreSource("HorizonShimmer.cs"));
             string draw = shimmer.Substring(shimmer.IndexOf("public void Draw(", StringComparison.Ordinal));
             Assert.Matches(@"float\s+grazing\s*=\s*Grazing\(\s*band\s*\)\s*;", draw);
             Assert.Matches(@"_amplitude\.SetValue\(\s*AMPLITUDE\s*\*\s*grazing\s*\)\s*;", draw);
@@ -131,7 +131,7 @@ namespace BS3D.Tests
         [Fact]
         public void TheOutbackDrawsItAtTheLastFadeAfterTheSky()
         {
-            string backdrop = CodeOf(Path.Combine("BS3DLibs", "Prazsky.Core", "Render", "Scenes", "OutbackBackdrop.cs"));
+            string backdrop = CodeOf(Repository.CoreSource("OutbackBackdrop.cs"));
             Assert.Matches(@"_shimmer\?\.Draw\(\s*frame\s*,\s*pipeline\s*,\s*_outbackConfig\.Terrain\.LevelY\s*,\s*_outbackConfig\.Air\.HorizonHazeDistance\s*\)", backdrop);
 
             foreach (string host in new[] { Path.Combine("Game", "BS3DGame.Scene.cs"), Path.Combine("Testbed", "Testbed.Draw.cs") })
@@ -203,7 +203,7 @@ namespace BS3D.Tests
         [Fact]
         public void TheClockIsTheScenes()
         {
-            string shimmer = CodeOf(Path.Combine("BS3DLibs", "Prazsky.Core", "Render", "Scenes", "HorizonShimmer.cs"));
+            string shimmer = CodeOf(Repository.CoreSource("HorizonShimmer.cs"));
             Assert.Matches(@"_time\.SetValue\(\s*frame\.Time\s*%\s*CLOCK_WRAP\s*\)", shimmer);
             Assert.DoesNotMatch(@"\+\+|\+=|-=", shimmer.Substring(shimmer.IndexOf("public void Draw(", StringComparison.Ordinal)));
 
@@ -359,7 +359,7 @@ namespace BS3D.Tests
             string initializer = game.Substring(built, game.IndexOf("};", built, StringComparison.Ordinal) - built);
             Assert.Matches(@"\bHorizonShimmer\s*=\s*QualityPreset\.Presets\[\(int\)_quality\]\.HorizonShimmer\b", initializer);
 
-            string renderer = CodeOf(Path.Combine("BS3DLibs", "Prazsky.Core", "Render", "SceneRenderer.cs"));
+            string renderer = CodeOf(Repository.CoreSource("SceneRenderer.cs"));
             int draw = renderer.IndexOf("public void DrawHorizonRefraction(", StringComparison.Ordinal);
             Assert.True(draw >= 0, "SceneRenderer has no DrawHorizonRefraction");
             int asked = renderer.IndexOf("DrawRefraction(frame, pipeline)", draw, StringComparison.Ordinal);
@@ -368,13 +368,13 @@ namespace BS3D.Tests
             Assert.Matches(@"if\s*\(\s*!HorizonShimmer\s*\|\|\s*!GraphicsSupport\.HorizonShimmer\s*\|\|[^)]*MultiSampleCount\s*>\s*1\s*\)\s*return\s*;", guard);
 
             Assert.Matches(@"public\s+static\s+bool\s+HorizonShimmer\s*=>\s*!OperatingSystem\.IsAndroid\(\)\s*;",
-                CodeOf(Path.Combine("BS3DLibs", "Prazsky.Core", "Render", "GraphicsSupport.cs")));
+                CodeOf(Repository.CoreSource("GraphicsSupport.cs")));
 
             //This host is a desktop, where the shimmer may be drawn and so the copy's target is preserved
             Assert.True(GraphicsSupport.HorizonShimmer);
             Assert.Equal(RenderTargetUsage.PreserveContents, PostProcessPipeline.GrabUsage);
             Assert.Matches(@"GrabUsage\s*=>\s*GraphicsSupport\.HorizonShimmer\s*\?\s*RenderTargetUsage\.PreserveContents\s*:\s*RenderTargetUsage\.DiscardContents\s*;",
-                CodeOf(Path.Combine("BS3DLibs", "Prazsky.Core", "Render", "PostProcessPipeline.cs")));
+                CodeOf(Repository.CoreSource("PostProcessPipeline.cs")));
         }
     }
 }

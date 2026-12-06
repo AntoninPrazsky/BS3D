@@ -195,9 +195,9 @@ namespace BS3D.Tests
             //accessor each one reads. Swapping them back is the whole regression: the plate goes dark again, or the
             //ground glow lifts off the grass.
             Assert.Matches(@"_lightPosition\[fire\]\s*=\s*sceneRenderer\.SavannaCampfireLightPosition\(fire\)", Code("SceneLights.cs"));
-            Assert.Matches(@"_savannaLightPos\[fire\]\s*=\s*CampfirePosition\(fire\)", Code(Path.Combine("Scenes", "SavannaBackdrop.cs")));
+            Assert.Matches(@"_savannaLightPos\[fire\]\s*=\s*CampfirePosition\(fire\)", Code("SavannaBackdrop.cs"));
         }
 
-        private static string Code(string fileInRender) => Repository.Code("BS3DLibs", "Prazsky.Core", "Render", fileInRender);
+        private static string Code(string file) => Repository.Code(Repository.CoreSource(file));
     }
 }

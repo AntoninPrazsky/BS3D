@@ -83,7 +83,7 @@ namespace BS3D.Tests
             Assert.Matches(@"value\.WearAge\s*=\s*_wearAge\s*;", handedIn);
 
             Assert.Matches(@"public\s+static\s+bool\s+MetalWear\s*=>\s*!OperatingSystem\.IsAndroid\(\)\s*;",
-                CodeOf(Path.Combine("BS3DLibs", "Prazsky.Core", "Render", "GraphicsSupport.cs")));
+                CodeOf(Repository.CoreSource("GraphicsSupport.cs")));
         }
 
         [Fact]

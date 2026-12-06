@@ -25,9 +25,7 @@ namespace BS3D.Tests
         private static string Code() => CodeOf(Source);
 
         //Prazsky.Core's folder, for the C# side of the lift
-        private static string CoreDirectory() =>
-            Path.GetDirectoryName(Path.GetDirectoryName(Path.GetDirectoryName(
-                Repository.Find("BS3DLibs", "Prazsky.Core", "Render", "Scenes", "TerrainPass.cs"))));
+        private static string CoreDirectory() => Repository.Find("BS3DLibs", "Prazsky.Core");
 
         /// <summary>
         /// Nothing in the outback's ground moves with the clock: a uniform named for time is what the shimmer slid on, and
@@ -103,13 +101,12 @@ namespace BS3D.Tests
         public void TheOutbackPassAloneLiftsTheCap()
         {
             string core = CoreDirectory();
-            string scenes = Path.Combine(core, "Render", "Scenes");
 
-            string pass = CodeOf(Path.Combine(scenes, "TerrainPass.cs"));
+            string pass = CodeOf(Repository.CoreSource("TerrainPass.cs"));
             Assert.Matches(@"public\s+float\s+FarFadeStartLatest\s*\{\s*get\s*;\s*set\s*;\s*\}\s*=\s*FarField\.FAR_FADE_START_LATEST\s*;", pass);
             Assert.Matches(@"_farField\.Begin\(\s*Effect\s*,\s*frame\s*,\s*_extent\s*,\s*FarFadeStartLatest\s*,\s*RingAtEveryTier\s*\)", pass);
 
-            Assert.Matches(@"_outbackPass\.FarFadeStartLatest\s*=\s*air\.HorizonHazeDistance\s*;", CodeOf(Path.Combine(scenes, "OutbackBackdrop.cs")));
+            Assert.Matches(@"_outbackPass\.FarFadeStartLatest\s*=\s*air\.HorizonHazeDistance\s*;", CodeOf(Repository.CoreSource("OutbackBackdrop.cs")));
 
             foreach (string file in Directory.GetFiles(core, "*.cs", SearchOption.AllDirectories))
             {

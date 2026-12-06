@@ -20,3 +20,8 @@
 # what --ignore-revs-file cannot rescue, being indistinguishable from every other
 # blank line. Kept for the next reformatting commit, which may not be so lucky.
 cd133c9acc10455d76089525b0239262ba0fe557
+
+# Sorted Prazsky.Core/Render into folders by what each file is (#1312), 2026-12-06: git mv
+# alone, 203 renames at 100% similarity and no content. Blame follows a rename by itself, so
+# this entry is #1311's rule for every move commit rather than a need.
+2dfe94113aeef464c2e4fec7e3d5c5ba6a1b7f78

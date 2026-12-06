@@ -51,7 +51,7 @@ description: How to add and wire custom HLSL effects (.fx) in BS3D — content p
 
 ## Existing shader
 
-`BS3DLibs/Prazsky.Shaders/Content/Shaders/InstancedModel.fx` + `BS3DLibs/Prazsky.Core/Render/InstancedModelRenderer.cs`
+`BS3DLibs/Prazsky.Shaders/Content/Shaders/InstancedModel.fx` + `BS3DLibs/Prazsky.Core/Render/Frame/InstancedModelRenderer.cs`
 draw all balls (see the "Ball rendering" section in `docs/rendering.md`). Since #581 the `.fx` is a thin list
 of includes — `Shaders/InstancedModel/*.fxh`, one file per concern (`Common`, `Lighting`, `SceneRelief`,
 `BallCommon`, one `Ball<Style>` per shading, `Triplanar`, `City`, `Depth`, `Glass`); still ONE Effect. **The

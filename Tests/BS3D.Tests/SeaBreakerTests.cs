@@ -308,7 +308,7 @@ namespace BS3D.Tests
         [Fact]
         public void The_lagoon_has_no_wall()
         {
-            string lagoon = Repository.Code("BS3DLibs", "Prazsky.Core", "Render", "Scenes", "TropicalBackdrop.cs");
+            string lagoon = Repository.Code(Repository.CoreSource("TropicalBackdrop.cs"));
             Assert.DoesNotContain("WallRunUp", lagoon);
             Assert.DoesNotContain("WallFoam", lagoon);
             string sea = Repository.Shader("Sea.fx");
