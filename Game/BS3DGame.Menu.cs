@@ -384,15 +384,17 @@ namespace BS3D
         internal const int MENU_CONTROL_RADIUS = 22;
         internal const int MENU_PLATE_RADIUS = 36;
 
-        private static readonly Color MENU_EDGE_TOP = new(60, 60, 60, 20);
+        private static readonly Color MENU_EDGE_TOP = new(72, 72, 72, 20);
         private static readonly Color MENU_EDGE_BOTTOM = new(18, 18, 18, 8);
-        private static readonly Color MENU_PLATE_EDGE_TOP = new(70, 70, 70, 24);
+        private static readonly Color MENU_PLATE_EDGE_TOP = new(84, 84, 84, 24);
         private static readonly Color MENU_PLATE_EDGE_BOTTOM = new(22, 22, 22, 10);
         private static readonly Color MENU_PLATE_SHEEN = new(12, 12, 12, 0);
         private static readonly Color MENU_PLATE_SHADE = new(0, 0, 0, 40);
 
-        //How far the edges lean into the scene's accent (RoundedBrush.SceneEdgeTint): "lightly", as asked
-        private const float MENU_EDGE_SCENE_SHARE = 0.5f;
+        //How far the edges lean into the scene's accent (RoundedBrush.SceneEdgeTint). #1305 asked for it lightly and
+        //laid it half way; the owner liked the idea and asked for a little more of the colour (#1326, 2026-12-06): four
+        //fifths, with the edges' light (MENU_EDGE_TOP, MENU_PLATE_EDGE_TOP) a fifth up so the hue has light to lean
+        private const float MENU_EDGE_SCENE_SHARE = 0.8f;
 
         //THE PRIMARY ACTION (#1305): "the primary action should dominate at a glance". A light slab under dark type, the one
         //control of a page that is not a grey step off the plate: the result page's Next Level (or Retry, where it leads),
