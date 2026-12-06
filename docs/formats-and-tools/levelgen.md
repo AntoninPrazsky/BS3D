@@ -26,17 +26,17 @@ One `partial class Program`: `Program.cs`, `Cli.cs` (`Main`, flag refusal, the *
 
 1. **The Meadow**: meadow (1), `bloom`, bubble balls; three flat sheets, then solids of revolution.
 2. **The Gallery**: savanna (14), `mural`, wool balls; flat drawn walls from a bitmap.
-3. **The Coil**: desert (6), `ember`, marble balls; slender links: the cluster springs.
+3. **The Coil**: desert (6), `ember`, beach balls; slender links: the cluster springs.
 4. **The Tower**: mountains (8), `nebula`, ice balls; deeper than the camera frames.
-5. **The Silhouettes**: aurora (13, inert), `summit`, wool balls; black figures as solids, each hung its own way, and the campaign's first glass (#736).
-6. **The Reveal**: cavern, `nocturne`, marble balls; a body with a payoff inside.
+5. **The Silhouettes**: aurora (13, inert), `summit`, marble balls; black figures as solids, each hung its own way, and the campaign's first glass (#736).
+6. **The Reveal**: cavern, `nocturne`, gem balls; a body with a payoff inside.
 7. **The Quarry**: Moon, `lunar`, metal balls; chunky blocks, then one idea a level the gun can see (#742); Colossus, a giant holding the glass up with a crystal buried in its chest, closes it (#849).
 8. **The Grid**: grid (13, inert), `pulse`, ice balls; named mathematical constructions.
 9. **The Nebula**: space, `nebula`, plasma balls; tall open levels.
-10. **The Big Top**: big top (13, inert), `bigtop`, beach balls; softer springs (7–13 Hz).
+10. **The Big Top**: big top (13, inert), `bigtop`, wool balls; softer springs (7–13 Hz).
 11. **The Eruption**: volcano (9), `magma`, lava balls; the glow is the load.
 12. **The Spectrum**: city (11), `skyline`, porcelain balls; one hue family a level.
-13. **The Arcade**: neon city (16), `neon`, gem balls; pixel art on hollow solids.
+13. **The Arcade**: neon city (16), `neon`, metal balls; pixel art on hollow solids.
 14. **The Mirage**: dream (10, inert), `mirage`, porcelain balls; glass and rock kinds. The rock five are kept light (328-433 balls, 14-32 standing groups; Seam's and Cairn's walls stop `SEAM_ROOF`/`CAIRN_ROOF` courses short of the glass), and **bombs stand from Seam on** (the third rock level; the Bomb's card is the Eruption's Vent): on the ends of the wall in Seam and Cairn, on the vein's rim in Obsidian (#879).
 
 - **Order**: after the Quarry it is the owner's (2026-10-05): a hard chapter (by LevelGen's own figures the Quarry, Arcade and Eruption) is followed by a lighter or different one. The Mirage stays last and keeps the campaign's last word, which rides the set's last entry. The Prism and the Cut are granted from `LevelSet.PRISM_FROM_BLOCK` and `CUT_FROM_BLOCK` (both 4, the Tower).

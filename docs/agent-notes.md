@@ -20,6 +20,12 @@ Pravidla:
 
 ---
 
+## 2026-12-06 — #1322 styly kuliček sedmi scén v1.0 — desktop RDT-PC, Claude Code
+
+Hotovo: majitel na stránce (https://claude.ai/artifact/N3Tid8uzHTy6VhpDQz7a46) vybral ke každé scéně styl a jednou výběr změnil. Platí poslední: Louka bublina a Hory led beze změny; Poušť vinyl (byl mramor), Polární záře mramor (vlna), Jeskyně drahokam (mramor), Cirkus vlna (vinyl), Neonové město kov (drahokam). `CampaignSet` `BALLS_*`, 50 levelů přegenerováno, jejich online žebříčky začnou znovu.
+
+Poučení: volby čti ze stránky až těsně před zapracováním (`ArtifactData` `list`, kolekce `volby`); majitel je mezi prvním čtením a zapracováním změnil.
+
 ## 2026-12-06 — #1278 Column je na svém místě — desktop RDT-PC, Claude Code
 
 Hotovo: majitel si prototyp zahrál („level vypadá dobře, je to zábavné i akorát dlouhé“) a `ColumnPosts` nahradil Column (level 31, soubor `Ten.json`): cihlový sloup, čtyři zkroucené sloupky ze skla, pole 13. Rozpočet 50/5 (dřív 90/5). Sonda 29 střel (27–32), zavěšení 0 z 5.
