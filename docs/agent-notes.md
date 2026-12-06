@@ -20,6 +20,20 @@ Pravidla:
 
 ---
 
+## 2026-12-06 — #1323 logo v menu jako balónky z Blenderu — desktop RDT-PC, Claude Code
+
+Hotovo (merge 979ab9eb): písmena loga jsou jeden balónkový potah na písmeno (`BalloonSkin`: distance field, surface nets), abeceda je jeden soubor `LetterGlyphs.json`, který čte i `build_logo.py`. Povrch `Wordmark.fx` je fit na still z Blenderu (rms ~18/255), kontura kolem slov přes stencil a fialová záře. Low, Medium i Potato kreslí stejná písmena. Cena +0,00 až +0,09 ms ze 7,1 ms na Ultra, v šumu.
+
+⚠ `BlendState.Additive` násobí zdroj alfou: záře loga s alfou 0 se od #929 vůbec nekreslila, teď má vlastní `GLOW_BLEND`. ⚠ Kód, který běží jednou při načtení, potřebuje `AggressiveOptimization`, jinak zůstane v nultém tieru (potahy 100 ms místo 22).
+
+Majitel na stránce výsledků: #1305–#1308, #1310, #1324 OK a zavřené, #1309 Vrať (pohár o něco větší, smí občas překrýt UI).
+
+⚠ Stránka s verdikty ukládá do databáze artefaktu, ne jen do localStorage: odpovědi jsem přečetl až po dodatečném přidání db.
+
+Otevřené: verdikt #1323 (eye, https://claude.ai/artifact/WEATWE6BjLJphWXNsRCrTY); #1309 přepracovat; okraj desek #1326.
+
+---
+
 ## 2026-12-06 — #1322 styly kuliček sedmi scén v1.0 — desktop RDT-PC, Claude Code
 
 Hotovo: majitel na stránce (https://claude.ai/artifact/N3Tid8uzHTy6VhpDQz7a46) vybral ke každé scéně styl a jednou výběr změnil. Platí poslední: Louka bublina a Hory led beze změny; Poušť vinyl (byl mramor), Polární záře mramor (vlna), Jeskyně drahokam (mramor), Cirkus vlna (vinyl), Neonové město kov (drahokam). `CampaignSet` `BALLS_*`, 50 levelů přegenerováno, jejich online žebříčky začnou znovu.
