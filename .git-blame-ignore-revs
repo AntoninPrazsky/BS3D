@@ -34,3 +34,6 @@ cd133c9acc10455d76089525b0239262ba0fe557
 # two files into Scenes/Mars (#1315), 2026-12-06: whole types moved verbatim and two git mv renames.
 # The moved types need git blame -C, as a cut's lines do (see the #1317 entry above).
 e518f545040b1fed94524a23c75282bfa8b938f5
+# ScatterBucket moved from SavannaScatter.cs into Planting/ (#1315), 2026-12-06: one whole type,
+# verbatim; its lines need git blame -C.
+2bd4b764974fea6c99869d6652336c3903b75564
