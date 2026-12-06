@@ -37,3 +37,8 @@ e518f545040b1fed94524a23c75282bfa8b938f5
 # ScatterBucket moved from SavannaScatter.cs into Planting/ (#1315), 2026-12-06: one whole type,
 # verbatim; its lines need git blame -C.
 2bd4b764974fea6c99869d6652336c3903b75564
+# PotatoBackdrop.cs's four meshes to files of their own, then its scenes into partial files
+# PotatoBackdrop.<Scene>.cs (#1315), 2026-12-06: whole members moved verbatim, in their order. The
+# moved lines need git blame -C.
+f8e40711d0d447bf9faf7c129b7a1531bce57c72
+7b9e12fb3eaa005d9da5d993a26aec3589ce5010

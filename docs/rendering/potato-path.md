@@ -2,7 +2,7 @@
 
 Part of [Rendering](../rendering.md).
 
-GamePi (Raspberry Pi 5, `docs/build-and-release.md`) draws through its own path: none of this area's effects exists there (DesktopGL's MojoShader stops at Shader Model 3.0) and the V3D could not afford them. The host half is `Game/BS3DGame.Potato.cs`, branched into from `BeginSceneDraw`, `FinishSceneDraw`, `DrawTranslucentsBehindGlass`, `CompositeForegroundLast` and `BeginOverlayLayer`; the nine effects are in `GamePi/Shaders`.
+GamePi (Raspberry Pi 5, `docs/build-and-release.md`) draws through its own path: none of this area's effects exists there (DesktopGL's MojoShader stops at Shader Model 3.0) and the V3D could not afford them. The host half is `Game/BS3DGame.Potato.cs`, branched into from `BeginSceneDraw`, `FinishSceneDraw`, `DrawTranslucentsBehindGlass`, `CompositeForegroundLast` and `BeginOverlayLayer`; the nine effects are in `GamePi/Shaders`. The scenes' half is `Prazsky.Core/Render/Potato`: `PotatoBackdrop.cs` with one partial `PotatoBackdrop.<Scene>.cs` per scene it dresses (#1315), and the Potato meshes, sky and cloud deck beside it.
 
 ## Shape
 
