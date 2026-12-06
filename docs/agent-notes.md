@@ -20,6 +20,12 @@ Pravidla:
 
 ---
 
+## 2026-12-06 — #1325 minutí se rozhodne na okraji ostrova — desktop RDT-PC, Claude Code
+
+Hotovo: majitel si všiml, že střela mimo mapu streak hned nezruší a že se „STREAK LOST“ objeví náhodně, když nestřílel. Příčina: střela, která mine všechno, se rozhodla až na kill plane (Y −42), 14 až 40 s po výstřelu; streak se pak zrušil uprostřed nové série. Teď se minutí rozhodne, jakmile střela opustí arénu (za okrajem ostrova a letí ven), v `WatchForEscapes` přes `PhysicsWorld.DecideMiss`, do 0,2 až 0,6 s. Kulička letí dál.
+
+Poučení: pravidlo, že minutí ruší streak, zůstává (majitelovo sklo z 2026-12-02 na něm stojí). Hranici úniku má hra jen jednu, tu z #230 (`ESCAPE_RADIUS` ve `WatchForEscapes`), a ta počítá i se směrem letu: dělo může stát za okrajem ostrova.
+
 ## 2026-12-06 — #1278 Anchor mezi obručemi, prototyp — desktop RDT-PC, Claude Code
 
 Hotovo: prototyp `AnchorHoops` (`Levels/Prototypes`, v žádné sadě), poslední level kapitoly. Kotva je kříž u skla s dříkem a čtyřmi závěsy (úvaz tlustý dvě kuličky, červený hrot), všechno jen visí. V úhlopříčkách čtyři obruče na jediném spoji, které se po zásahu otáčejí; dole sklo. Sonda 29 střel (24–47), dohráno 8 z 8, k čáře nejblíž 5,4; zavěšení 0 z 5.

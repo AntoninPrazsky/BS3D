@@ -496,6 +496,26 @@ namespace Prazsky.BS3D.Physics
         }
 
         /// <summary>
+        /// Decides a shot as a miss while it flies on (#1325): drops its contact listener if it still has one and answers
+        /// whether it had, leaving the body in the simulation. <see cref="RetireBall"/> then finds it no longer listening
+        /// at the kill plane and nothing is scored a second time.
+        /// <para>
+        /// <b>Why it is needed</b>: a shot that missed the cluster and the island was decided only at the kill plane, 42
+        /// units under the island, which at the gun's 200 units a second it reached 14 to 40 seconds after it was fired;
+        /// the streak broke then, after the player had fired and scored again, at a moment they did nothing. The caller
+        /// decides it as soon as it knows the shot can hit nothing any more (the Game: out past the island and flying
+        /// outward), and the ball goes on out of sight as before.
+        /// </para>
+        /// </summary>
+        public bool DecideMiss(BodyReference ball)
+        {
+            if (!Events.IsListener(ball.CollidableReference)) return false;
+
+            Events.Unregister(ball.CollidableReference);
+            return true;
+        }
+
+        /// <summary>
         /// Takes a ball's body out of the simulation, unregistering its contact listener first if it still has
         /// one. The single primitive under every removal path in both executables — the Testbed's
         /// <c>RemoveDynamicBalls</c> and <c>RemoveFallenBalls</c> and the Game's <c>RemoveFallenBalls</c> — all
