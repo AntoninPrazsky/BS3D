@@ -2,7 +2,7 @@
 
 Part of [The scenes](../scenes.md).
 
-A flock circles overhead, the only moving creature in the world and still no sprite sheet. **One flock is shared by the savanna, the desert, the outback and the tropical beach**: `BirdFlock` (a `BackdropServices` service since #580; one rest-pose `BirdMesh`, each bird's orbit, bank and cycle seeded once, one draw per bird), the shader `Birds.fx` and the orbits live once in `BirdFlock` (`SceneRenderer` only builds it, sized to the largest of the four configs). Which scene's `BirdsConfig` it draws with is the caller's, every frame. The savanna's ground is in [The savanna](savanna.md).
+A flock circles overhead, real geometry and still no sprite sheet (the birds are not the only creatures: the sea has its [fish](sea.md), the desert its [beetles and scorpions](desert.md#the-beetles-and-scorpions-966), the forest its [fireflies](forest.md#the-sky-and-the-fireflies-961)). **One flock is shared by the savanna, the desert, the outback and the tropical beach**: `BirdFlock` (a `BackdropServices` service since #580; one rest-pose `BirdMesh`, each bird's orbit, bank and cycle seeded once, one draw per bird), the shader `Birds.fx` and the orbits live once in `BirdFlock` (`SceneRenderer` only builds it, sized to the largest of the four configs). Which scene's `BirdsConfig` it draws with is the caller's, every frame. The savanna's ground is in [The savanna](savanna.md).
 
 ## Real geometry, not billboards (#235)
 
