@@ -1,5 +1,9 @@
 using Microsoft.Xna.Framework;
+using Prazsky.BS3D;
+using Prazsky.BS3D.GameStructure;
+using Prazsky.BS3D.GameStructure.DataBags;
 using System;
+using System.Collections.Generic;
 
 namespace BS3D.Screens
 {
@@ -165,6 +169,90 @@ namespace BS3D.Screens
 
             lens = outward * offset + Vector3.Up * (plateTopY + height);
             target = -outward * (reach - offset) + Vector3.Up * plateTopY;
+        }
+
+        /// <summary>
+        /// How far about the axis <see cref="Cover"/> looks (#1324): what the close frame takes in. A lens at the near heights
+        /// sees 2.6 to 4 units either way of the frame's middle at the top level's crowns, wider down the cluster and wider
+        /// across a landscape frame than up it, and the frame turns a quarter round. At 5 the cover put seven captured close
+        /// frames (Harlequin, Six, Juggler, Elephant, Sierpinski, Ship, Trellis over the meadow) in the order of how much of each
+        /// was balls; at 3 it ranked Harlequin, whose middle is an open shaft with balls all round it, last.
+        /// </summary>
+        public const float COVER_REACH = 5f;
+
+        /// <summary>
+        /// The least <see cref="Cover"/> for the pass to be flown: under it the close frame is the cut over the floor with next to
+        /// nothing of the cluster's colour behind it, and the cluster's pass flies instead. A guard below every shipped level: the
+        /// thinnest are the flat pictures of the first chapters at 0.28 (Elephant, Heart, Star), whose close frame is a band of
+        /// balls across the floor, and Trapeze at 0.26; a level a ball thick in a single row covers about a tenth.
+        /// </summary>
+        public const float COVER_LEAST = 0.2f;
+
+        //The disc is sampled on a grid this fine: a quarter of a ball's radius
+        private const float COVER_STEP = 0.125f;
+
+        /// <summary>
+        /// Where a map has a ball under the plate (#1324): the horizontal centre of every ball at any level, hung at
+        /// <paramref name="offset"/> (a centred map's positions plus its hang are where the front end draws them,
+        /// <c>BallDrawFrame.AddMap</c>), the balls of one column given once.
+        /// </summary>
+        public static List<Vector2> Columns(BallsMap map, Vector3 offset)
+        {
+            List<Vector2> columns = new();
+            StaticBall[,,] balls = map?.GetStaticBallsArray();
+            if (balls == null) return columns;
+
+            XZLevel size = map.GetStaticBallsArraySize();
+            HashSet<(int, int)> seen = new();
+            for (int level = 0; level < size.Level; level++)
+                for (int x = 0; x < size.X; x++)
+                    for (int z = 0; z < size.Z; z++)
+                    {
+                        StaticBall ball = balls[x, z, level];
+                        if (ball == null) continue;
+
+                        Vector2 at = new(ball.Position.X + offset.X, ball.Position.Z + offset.Z);
+                        if (seen.Add(((int)MathF.Round(at.X * 2f), (int)MathF.Round(at.Y * 2f)))) columns.Add(at);
+                    }
+
+            return columns;
+        }
+
+        /// <summary>
+        /// The share of the disc <see cref="COVER_REACH"/> about the axis under which a straight-down ray meets a ball of
+        /// <paramref name="columns"/> (<see cref="Columns"/>) at some level: how much of what the close frame looks down at
+        /// through the cut is the cluster's colour and how much the floor. Every level counts, not the top ones alone: down a
+        /// nearly vertical look the lens sees the lower levels through an open middle, and a descent moved over the top three
+        /// levels' balls instead put the plate's edge and the floor into the frames of Breach, Trophy, Solitaire and Web, which
+        /// the axis had filled with balls. Once per hung map, not per frame.
+        /// </summary>
+        public static float Cover(IReadOnlyList<Vector2> columns)
+        {
+            List<Vector2> near = new();
+            float within = COVER_REACH + BallRenderSet.BALL_RADIUS;
+            for (int i = 0; i < columns.Count; i++)
+                if (columns[i].LengthSquared() <= within * within) near.Add(columns[i]);
+
+            int samples = 0, covered = 0;
+            int steps = (int)MathF.Ceiling(COVER_REACH / COVER_STEP);
+            float radius2 = BallRenderSet.BALL_RADIUS * BallRenderSet.BALL_RADIUS;
+
+            for (int i = -steps; i <= steps; i++)
+                for (int j = -steps; j <= steps; j++)
+                {
+                    Vector2 at = new(i * COVER_STEP, j * COVER_STEP);
+                    if (at.LengthSquared() > COVER_REACH * COVER_REACH) continue;
+
+                    samples++;
+                    for (int k = 0; k < near.Count; k++)
+                        if (Vector2.DistanceSquared(near[k], at) <= radius2)
+                        {
+                            covered++;
+                            break;
+                        }
+                }
+
+            return samples == 0 ? 0f : covered / (float)samples;
         }
 
         /// <summary>
