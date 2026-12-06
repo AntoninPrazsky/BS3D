@@ -30,7 +30,7 @@ dotnet run --project Tools\IlDiff -c Release -- before.dll after.dll
   - **The order of field initialisers.** A partial class's files run in an order C# leaves unspecified. The static constructor is therefore compared as a multiset of segments ending at a `stsfld`. An instance constructor's prologue, the initialisers before its base constructor call, is compared as a multiset of segments ending at a `stfld`.
 - **⚠ Only initialisers that depend on nothing may change places.** SAME says the same initialisers exist, not that their new order is harmless. `--inits` lists every initialiser segment that reads a field or calls something, so that question is answered by reading the list. A constant getter, `new()` of a type with no static state, and `Array.Empty` are safe; a read of another static of the same class is not.
 - **Left out: assembly- and module-level attributes.** They carry the build's identity (the version, the commit SourceLink stamps), so two revisions always differ in them.
-- **What it cannot answer**: anything that is not compiled C#. A shader is answered by its compiled bytes, and content by its `.xnb`.
+- **What it cannot answer**: anything that is not compiled C#, and a change that alters IL on purpose. A shader is answered by its compiled bytes and content by its `.xnb`. A method extracted from the contact handler is answered by the handler's trace ("Frames and the hanging cluster" in [Physics in the game](../game-session/physics-in-the-game.md)).
 - **A DIFFERENT is a list to read, not a verdict.** A change made on purpose shows as exactly the entries it touched. A changed parameter default, for example, shows the method and every call in the assembly that relied on the default.
 - **Seen to fire**:
   - on a changed `const` figure;
