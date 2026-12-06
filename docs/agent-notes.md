@@ -26,7 +26,7 @@ Hotovo: majitel schválil celou stránku z 2.–3. 12. kromě klipu sopky (14 is
 
 Poučení ⚠: periodické cuknutí v klipu ukáže pohyb mezi snímky (block matching) složený podle fáze. Měření přes celý obraz ho utopí, horní část fontány ho ukázala.
 
-Otevřené: verdikt #1261; #1304 zatím na žádné stránce není.
+Majitel: sopka i tlačítko Online Settings OK (#1261, #1304 zavřené). Otevřené: článek o sopce čeká na publish-web.cmd.
 
 ## 2026-12-06 — #1301 náraz se předává dál — desktop RDT-PC, Claude Code
 
