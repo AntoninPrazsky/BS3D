@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-06 — #1315 hotovo: PotatoBackdrop po scénách, ArenaIsland a savana vcelku — desktop RDT-PC, Claude Code (bs3d-c2)
+
+Hotovo: čtyři meshe z `PotatoBackdrop.cs` mají vlastní soubory a třída je partial. Každá scéna má `Potato/PotatoBackdrop.<Scene>.cs` (13 souborů) a hlavní soubor (605 řádků místo 2471) drží jen sdílené části. `ArenaMembers` má vlastní soubor. `ArenaIsland` zůstal vcelku: konstruktor staví readonly renderery všech částí najednou a tabulky podle scén jsou jeden návrh po rodinách. Savana taky vcelku (jeden konstruktor nad jedním rng).
+
+Poučení: C# nedefinuje pořadí statických inicializací napříč partial soubory. Před rozdělením zkontroluj, že žádný `static readonly` nečte jiný. Důkaz „beze změny“: IL `Prazsky.Core` s tokeny přeloženými na jména (`ildiff.cs` ve scratchpadu). Všechny čtyři merge vyšly SAME a změněná konstanta se ukázala jako rozdíl.
+
+Otevřené: #1313, #1314.
+
 ## 2026-12-06 — #1302 sklo se platí jako padající kulička (pravidla v3) — desktop RDT-PC, Claude Code
 
 Hotovo: rozhodnutí majitele (2026-12-06, „pro oba souhlasím s tvým doporučením“). Sklo obarvené střelou, které odejde se skupinou, je za 20 (`GlassBallPoints` = `OrphanedBallPoints`), ne za 10. Landing nově hlásí `ColouredReleased`, počítané z buněk hned po shodě. `RulesVersion` 3. Nápověda má řádek „Glass · 20 points each“, stránka výsledku ho počítá v řádku detached.
