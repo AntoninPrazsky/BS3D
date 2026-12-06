@@ -37,7 +37,7 @@ namespace BS3D.Tools.LevelGen
         //  Rocket    flying level with its back against the glass: crossed fins, glass portholes, a sealed core
         //  Coronet   four gold points, an arc of the band under each, a velvet cap, four posts and a crystal
         //  Guitar    a guitar four cells deep set into its screen, its two strings of glass, four cradles round it
-        //  Anchor    hung by its stock against the glass, arms and flukes in the stock's own plane, lashed up to it
+        //  Anchor    a cross in tension under the glass, four pendants and a shank, four hoops on hinges
         //
         //THE CHAPTER'S LOOK IS STILL ONE IDEA, a shadow play under the northern lights: black figures, and where a
         //figure needs a ground to read against, the lit screen behind or round it in pale colours (Fish, Cat, Guitar).
@@ -92,8 +92,9 @@ namespace BS3D.Tools.LevelGen
         //  Umbrella 424 / 33 / 54, 11 %, the handle, 40 glass, 2026-12-02; Bell 442 / 39 / 54, 31 %, lip, ribs and
         //  panes, 2026-12-02; Teapot 496 / 25 / 40, 7 %, a cake, 48 glass, 2026-12-02; Key 399 / 29 / 40, 27 %, the
         //  black bow, 16 glass, 2026-12-03; Rocket 376 / 22 / 40, 19 %, the hull, 31 glass, 2026-12-05; Coronet 400 / 24 /
-        //  42, 28 %, the cap, 32 glass, 2026-12-06; Guitar 357 / 24 / 40, 37 %, 52 glass, 2026-12-06. The totals under
-        //  this table are the ten of 10-12.)
+        //  42, 28 %, the cap, 32 glass, 2026-12-06; Guitar 357 / 24 / 40, 37 %, 52 glass, 2026-12-06; Anchor 475 / 34 / 46,
+        //  24 %, the cross's middle, 12 glass, 2026-12-06: all ten redrawn. The totals under this table are the ten of
+        //  10-12.)
         //  Teapot    344 / 17 / 40    9 %                          Key       223 / 13 / 32   48 %, the black bow
         //  Rocket    242 / 12 / 28   29 %, 11 glass                Coronet   367 / 21 / 42   24 %, the cap; 19 glass
         //  Guitar    269 / 16 / 34   37 %, 28 glass                Anchor    252 / 14 / 28   13 %
@@ -1735,75 +1736,23 @@ namespace BS3D.Tools.LevelGen
             _ => GuitarColour(x, z, i),
         };
 
-        //=== 10. ANCHOR: hung by its stock against the glass, its arms and flukes below it ================
+        //=== 10. ANCHOR: a cross in tension under the glass, its pendants, and four hoops ===================
 
         private const byte ANCHOR_DEPTH = 14;
 
-        private const float ANCHOR_STOCK = 5.6f;          //the stock's half length, along x against the glass
+        private const float ANCHOR_STOCK = 5.6f;          //the cross's half length, along x and along z against the glass
         private const int ANCHOR_SHANK_LO = 7, ANCHOR_SHANK_HI = 9;   //the shank's raw x and z: three cells square on every course
-        private const float ANCHOR_CROWN = 4.6f;          //how far below the glass the arms' circle is centred
-        private const float ANCHOR_ARM_IN = 3.4f, ANCHOR_ARM_OUT = 4.6f;
-        private const float ANCHOR_FLUKE_X = 4.7f, ANCHOR_FLUKE_Y = -0.4f;   //each fluke's middle, from the arms' centre
-
-        /// <summary>
-        /// An anchor, the chapter's closer, hung by its stock against the glass, the arms and flukes under it in the
-        /// stock's own plane: a shank three cells square in bands of black and blue, arms of blue and black, red flukes,
-        /// and each fluke lashed up to the stock's end with a yellow rope. Two load paths, so no single cut drops the
-        /// arms, and the tightest budget in the chapter, two shots a group.
-        /// </summary>
-        private static Design Anchor() => SilhouetteSolid("Anchor", ANCHOR_DEPTH, shots: 28, ceilingStep: 6,
-            (x, z, i) => AnchorPart(x, z, i), AnchorColour);
-
-        /// <summary>0 air, 2 a lashing, 3 the stock, 4 the shank, 5 the arms, 6 a fluke.</summary>
-        private static int AnchorPart(int x, int z, int i)
-        {
-            int k = SilCourse(i, ANCHOR_DEPTH);
-            float below = k * INV_SQRT_TWO;
-            SilPlan(x, z, i, out float dx, out float dz);
-
-            //The stock: a bar across the top, against the glass, rounded at its ends
-            if (k < 2) return MathF.Abs(dz) <= 1.6f && MathF.Abs(dx) <= ANCHOR_STOCK - (k == 1 ? 0.6f : 0f) ? 3 : 0;
-
-            //The arms and flukes, in the picture plane, and the lashings that tie each fluke up to the stock's end
-            float ay = below - ANCHOR_CROWN;
-            if (MathF.Abs(dz) <= 1.1f)
-            {
-                float arm = MathF.Sqrt(dx * dx + ay * ay);
-                float spade = MathF.Abs(MathF.Abs(dx) - ANCHOR_FLUKE_X) + MathF.Abs(ay - ANCHOR_FLUKE_Y) * 0.8f;
-                if (spade <= 1.5f) return 6;
-                if (ay > 0.4f && arm >= ANCHOR_ARM_IN && arm <= ANCHOR_ARM_OUT) return 5;
-            }
-            if (MathF.Abs(MathF.Abs(dx) - ANCHOR_FLUKE_X) <= 0.6f && MathF.Abs(dz) <= 0.6f && ay < ANCHOR_FLUKE_Y) return 2;
-
-            //The shank, three cells square on every course
-            if (x >= ANCHOR_SHANK_LO && x <= ANCHOR_SHANK_HI && z >= ANCHOR_SHANK_LO && z <= ANCHOR_SHANK_HI
-                && below <= ANCHOR_CROWN + ANCHOR_ARM_IN + 0.2f) return 4;
-            return 0;
-        }
+        private const float ANCHOR_FLUKE_X = 4.7f;        //how far out along the cross each pendant hangs
 
         private static readonly BallType[] ANCHOR_STOCK_WOOD = { BallType.Type10, BallType.Type4 };              //brown, white
         private static readonly BallType[] ANCHOR_IRON = { SILHOUETTE_INK, BallType.Type3 };   //black, blue
 
-        private static BallType AnchorColour(int x, int z, int i)
-        {
-            int part = AnchorPart(x, z, i);
-            int k = SilCourse(i, ANCHOR_DEPTH);
-            SilPlan(x, z, i, out float dx, out _);
-
-            return part switch
-            {
-                3 => ANCHOR_STOCK_WOOD[((x + 1) / 3) % 2],
-                2 => BallType.Type7,                                     //yellow lashings
-                6 => BallType.Type1,                                     //red flukes
-                5 => dx < 0f ? BallType.Type3 : SILHOUETTE_INK,
-                _ => ANCHOR_IRON[(k / 2) % 2],
-            };
-        }
-
-        //THE ANCHOR AMONG ITS HOOPS (#1278), A PROTOTYPE IN NO SET: the tenth and last level of the chapter drawn to the
-        //length target, under the owner's rule of 2026-12-05 (a level is a form, not a likeness, judged from every side).
+        //THE ANCHOR AMONG ITS HOOPS (#1278): the tenth and last level of the chapter drawn to the length target, under the
+        //owner's rule of 2026-12-05 (a level is a form, not a likeness, judged from every side). He played it as a
+        //prototype on 2026-12-06: "it looks good".
         //
-        //THE ANCHOR IS A CROSS IN TENSION. ⚠ As it stood it lost to the line by itself: the play probe lost 2 deals of 8 and
+        //THE ANCHOR IS A CROSS IN TENSION. ⚠ The anchor it replaced (until 2026-12-06: a stock along x, a shank, arms and
+        //flukes in the stock's plane, each fluke lashed up to a stock end) lost to the line by itself: the play probe lost 2 deals of 8 and
         //found nowhere to shoot in a quarter of its rounds (2026-12-06, before anything was added). Its arms are
         //cantilevers carrying the flukes, held up by lashings to the stock's ends, and every second load path left a heavy
         //part hanging by one point once the other was cut, swinging down through the line: four-fold with single-link
@@ -1814,12 +1763,12 @@ namespace BS3D.Tools.LevelGen
         //A cut drops what hangs under it whole. It reads the same from four sides, the lattice being four-fold about the
         //axis (the Coronet's lesson).
         //
-        //A HOOP hangs in each diagonal: a ring one ball thick on a single link under a small bracket of two at the glass,
-        //so it turns on that link when a shot strikes it and is seen from a new side every time, where the pieces of
-        //the seven levels before the Coronet were pictures that kept facing the stand. Its left arc and right arc are
-        //one colour each, its foot is three balls of glass, and its hanger is one group: a shot on the hanger takes the
-        //hoop whole, the one-shot way down. Thirteen balls hang on the single link, under the twenty a link carries
-        //before it opens (the Concertina's lesson, #1290).
+        //A HOOP hangs in each diagonal: a ring one ball thick under a small bracket at the glass, its top ball hung from
+        //two side by side (a hinge), so it swings to and fro when a shot strikes it. Its left arc and right arc are one
+        //colour each, its foot is three balls of glass, and its hanger is one group: a shot on the hanger takes the hoop
+        //whole, the one-shot way down. ⚠ On a single link it turned freely, but a push swung its thirteen balls on that
+        //one socket and stretched it 0.24 of a diameter (ClusterInvariantTests' pushed landings, where the anchor before
+        //it read 0.05): a joint seen to open, which the owner's ruling of 2026-12-02 forbids. On two links, 0.10.
         //
         //THE COLOURS ARE THE ANCHOR'S (the owner on the Coronet, 2026-12-06: "maybe too many colours"): the hoops' hangers
         //take the lashings' yellow, and the arcs the stock's white and the iron's blue.
@@ -1829,7 +1778,7 @@ namespace BS3D.Tools.LevelGen
         private static readonly string[] HOOP =
         {
             ".....S.S...",
-            "......S....",
+            "......S.S..",
             ".......S...",
             "......L.R..",
             ".....L...R.",
@@ -1847,13 +1796,13 @@ namespace BS3D.Tools.LevelGen
         private static readonly (int X, int Z)[] ANCHOR_HOOPS = { (1, 4), (10, 4), (1, 13), (10, 13) };
 
         /// <summary>
-        /// The anchor among its hoops. 46 shots and the glass every 9, Fish's budget, the entry it is played under
-        /// (<c>level=Fish levelfile=</c>): the play probe clears it in 29 shots (24 to 47 over eight deals, all eight) where
-        /// the anchor as it stands takes 13 and loses two deals of eight to the line; the lowest ball never came nearer the
-        /// line than 5.4, and the sag probe hung it 0 times in 5 with eleven shots to spare in the dearest deal. At 40 the
-        /// dearest deal had five.
+        /// The anchor among its hoops: a cross against the glass, a shank down its middle, a pendant under each of its four
+        /// ends and a hoop in each diagonal. 46 shots and the glass every 9 since #1278 (28 and 6 before it): the play probe
+        /// clears it in 26 shots (23 to 34 over eight deals, all eight) where the anchor it replaced took 13 and lost two
+        /// deals of eight to the line; the lowest ball never came nearer the line than 4.9, and the sag probe hung it 0 times
+        /// in 5 with twelve shots to spare in the dearest deal.
         /// </summary>
-        private static Design AnchorAmongHoops() => SilhouetteSolid("AnchorHoops", ANCHOR_DEPTH, shots: 46, ceilingStep: 9,
+        private static Design Anchor() => SilhouetteSolid("Anchor", ANCHOR_DEPTH, shots: 46, ceilingStep: 9,
             HoopPart, HoopColour, (x, z, i) => HoopPart(x, z, i) == 9 ? BallKind.Transparent : BallKind.Normal);
 
         /// <summary>
