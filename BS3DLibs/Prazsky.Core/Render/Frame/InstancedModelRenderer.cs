@@ -302,8 +302,10 @@ namespace Prazsky.Core.Render
         private EffectParameter _glassBehindParam, _glassHalfExtentsParam, _glassCutPeriodParam, _glassCutSlopeParam,
             _glassCornerParam, _glassCrownInsetParam, _glassCrownDropParam, _glassRimParam;
 
-        //The result page's polished metal (#602): reads only uniforms every plain draw already sets
+        //The result page's polished metal (#602): reads the uniforms every plain draw already sets, and the scene's rim
+        //colour (#1310). Looked up null-safe, as a uniform no program reads is dropped.
         private EffectTechnique _polishedMetalTechnique;
+        private EffectParameter _polishedRimColorParam;
         private EffectTechnique _crystalTechnique;
         private EffectTechnique _drainGlassTechnique;
 
@@ -637,6 +639,13 @@ namespace Prazsky.Core.Render
         /// it. See <c>InstancedModel/PolishedMetal.fxh</c> for the measurements behind each figure.
         /// </summary>
         public bool PolishedMetal { get; set; }
+
+        /// <summary>
+        /// The rim light <see cref="PolishedMetal"/> adds over the last stretch before the silhouette, in <b>linear</b>
+        /// radiance (#1310): the scene's accent, set by <see cref="SkyLightRig.ApplyToPresented"/>. Added rather than
+        /// multiplied by the alloy, so a green or a blue reaches gold. Zero draws no rim.
+        /// </summary>
+        public Vector3 PolishedRimColor { get; set; }
 
         /// <summary>
         /// Draws the plain material with <b>natural inclusions</b> laid into it (#640): the <c>InstancedCrystal</c>
@@ -1507,6 +1516,7 @@ namespace Prazsky.Core.Render
             _refractionDepthParam = _effect.Parameters["RefractionDepth"];
             _glassTechnique = _effect.Techniques["InstancedGlass"];
             _polishedMetalTechnique = _effect.Techniques["InstancedPolishedMetal"];
+            _polishedRimColorParam = _effect.Parameters["PolishedRimColor"];
             _crystalTechnique = _effect.Techniques["InstancedCrystal"];
             _drainGlassTechnique = _effect.Techniques["InstancedDrainGlass"];
             _wornMetalTechnique = _effect.Techniques["InstancedWornMetal"];
@@ -2211,6 +2221,8 @@ namespace Prazsky.Core.Render
                 _effect.CurrentTechnique = Crystal ? _crystalTechnique : DrainGlass ? _drainGlassTechnique
                     : PolishedMetal ? _polishedMetalTechnique : InlaidGold ? _inlaidGoldTechnique : InlaidGoldSeat ? _inlaidGoldSeatTechnique
                     : Enclosed ? _enclosedTechnique : _mainTechnique;
+
+                if (PolishedMetal && !Crystal && !DrainGlass) _polishedRimColorParam?.SetValue(PolishedRimColor);
             }
         }
 

@@ -34,8 +34,8 @@
 //It is a TECHNIQUE, not a uniform in ShadePixel, for two reasons: every surface in the game ends in ShadePixel and
 //sharpening SkyRadiance there would draw a horizon across the ground, the island and the gun (BallMetal.fxh's own
 //argument for keeping MetalSky local); and a branch would cost every one of those passes the union of both
-//register allocations. No uniform is declared here, so the $Globals layout every other program compiles against
-//is unchanged (the rule in InstancedModel.fx's include note).
+//register allocations. One uniform is declared here, the scene's rim colour (#1310), and it moves the $Globals layout
+//of everything included after this file (the rule in InstancedModel.fx's include note).
 
 //How sharp the horizon is in the reflection, in the direction's y. Tighter than MetalSky's 0.075: a cup is a far
 //bigger mirror on the screen than a ball, and the line sweeping across it as it turns is the whole show.
@@ -71,13 +71,19 @@ static const float PolishedGroundLit = 1.4;
 static const float PolishedGroundLitAt = 0.35;
 static const float PolishedGroundNadir = 0.45;
 
-//How much of the dome's HUE the reflection keeps. A metal multiplies what it mirrors by its own colour, and gold's
-//F0 has almost no blue in it: mirroring the meadow's cyan sky whole, the gold cup came out olive green, and under the
-//sea's violet one a pinkish copper - and the ground's bounce colour, the meadow's grass, put a green foot under it
-//as well, when what is really under a cup presented over the arena is the island's grey stone. Real gold reads as
-//gold because it is seen under warm or neutral light; half the dome's saturation keeps each scene's cast in the cup
-//(a dusk dome still warms it) and leaves the alloy's hue the one that is read. The sun is added after and keeps its
-//own colour whole.
+//How much of the dome's HUE the mirrored surroundings keep where the ALLOY's colour is read. A metal multiplies what it
+//mirrors by its own colour, and gold's F0 has almost no blue in it: mirroring the meadow's cyan sky whole, the gold cup
+//came out olive green, and under the sea's violet one a pinkish copper. Real gold reads as gold because it is seen under
+//warm or neutral light, so the part of the reflection the alloy tints keeps half the scene's colour. The drain's inlaid
+//gold reads it too (PolishedSurroundings).
+//
+//THE SCENE IN THE CUP (#1310, the owner's note of 2026-12-05: in every biome the cup looked foreign, its metal answering
+//the same warm studio light instead of the scene). Schlick is F0 + (1 - F0)(1 - cos)^5, and the two halves are not the
+//same light: the F0 part is the alloy's colour times the surroundings, the rest is the white mirror every metal turns into
+//towards edge-on, which shows the surroundings in their OWN colour. So only the alloy's part is desaturated, and gold
+//stays gold (the note's last point), while the Fresnel band towards the silhouette mirrors the scene whole - the
+//aurora's cold blue-green, the neon's pink. Measured before this, the backdrops of the seven v1.0 scenes spanned the
+//whole hue circle and the bowl stayed within 38-48 degrees.
 static const float PolishedEnvironmentSaturation = 0.5;
 
 //The sun in the reflection, against the key light's own specular colour so a dusk dome reflects a dusk sun: a
@@ -92,27 +98,25 @@ static const float PolishedSunGain = 12.0;
 //0.6 - because the rig's key IS the cup's studio light on a result page that stands the cup against the lens.
 static const float PolishedHighlight = 1.0;
 
-//THE DRAWN EDGE (#640). Schlick takes any metal to a white mirror as the surface turns edge-on, which is the Fresnel
-//every metal has and is kept - but at the very rim of a cup that mirror shows the SKY, and the sky is what stands
-//behind the cup, so the silhouette dissolved into it: pale wedges along the bowl under the jewelled band, read as
-//holes. Measured before any of this was written: the band stands only 0.016-0.024 proud of the bowl and hides just
-//3-8 % of the upper sky from it, so an ambient-occlusion term for it changed nothing; the wedges are the honest
-//grazing mirror and a LOOK decision. The owner picked a thin dark silhouette over keeping the alloy's hue at
-//grazing (nothing for silver) and over a dark ground in the mirror (changes what the whole cup shows).
+//THE RIM IN THE SCENE'S ACCENT (#1310), in place of #640's drawn dark edge. Schlick's white mirror at the silhouette
+//shows the sky, which is what stands behind the cup, and #640 faded the last stretch to a dark shade of the alloy so the
+//outline did not dissolve into it. The owner's later note replaced that with a soft Fresnel rim light in the scene's own
+//dominant colour: PolishedRimColor (set per renderer by SkyLightRig.ApplyToPresented from the rig's back light, the light
+//that grazes a silhouette) is ADDED over the last stretch before edge-on, not multiplied by the alloy's F0, because only
+//added light can put a green or a blue on gold. PolishedRimWidth is the dot(N, V) below which it begins: at a sphere's
+//rim 0.22 is the outer 2.4 % of the radius, a few pixels, wider where a lathe narrows and the surface stays tangent over
+//a band.
 //
-//So over the last stretch before edge-on the whole result fades to a dark shade of the alloy: PolishedRimWidth is the
-//dot(N, V) below which it begins, PolishedRimBody how much of the alloy's F0 is left at the very edge - dark, not
-//black, so gold's edge is a dark gold and the line reads as the metal's own edge rather than as ink. Width 0.1 was
-//the first figure and was too thin to see: at a sphere's rim dot(N, V) < 0.1 is the outer 0.5 % of the radius, one
-//pixel of a 200-pixel bowl, and the wedges stayed sky-coloured to the edge (1600x900 captures of all three tiers,
-//before/after at the same pose). 0.22 is the outer 2.4 % - a few pixels, still an outline and not a shadow - and
-//wider where a lathe narrows and the surface stays tangent over a band.
+//The note also asked for the shadows toned with the scene's ambient. Moving a dark face's colour towards the ambient's hue
+//was tried and refused: dark gold mixed with the aurora's blue-green, or the cavern's, is khaki, and ADDING the ambient
+//turned the bronze cup's dark bowl silver grey on the meadow. The shadows take the scene through what they mirror, the
+//ground and the sky lifted in the scene's hue (SkyLightRig.LiftInHue).
+float3 PolishedRimColor;
 static const float PolishedRimWidth = 0.22;
-static const float PolishedRimBody = 0.12;
 
-//The sharp environment a polished surface mirrors along a direction, without the sun in it (the drain's brushed gold
-//spreads the sun itself, InlaidGold.fxh). See the constants above.
-float3 PolishedSurroundings(float3 direction)
+//The sharp environment a polished surface mirrors along a direction, in the scene's own colour and without the sun in
+//it. See the constants above.
+float3 PolishedSurroundingsWhole(float3 direction)
 {
     float up = saturate(direction.y);
     float3 sky = SkyColor * lerp(PolishedZenithGain, PolishedHorizonGain, exp(-up / PolishedHorizonFalloff));
@@ -121,21 +125,26 @@ float3 PolishedSurroundings(float3 direction)
     float groundShape = lerp(PolishedGroundBelowHorizon, PolishedGroundLit, smoothstep(0.0, PolishedGroundLitAt, down));
     groundShape = lerp(groundShape, PolishedGroundNadir, smoothstep(PolishedGroundLitAt, 1.0, down));
     float3 ground = (GroundColor * PolishedGroundBounce + SkyColor * PolishedGroundSkyLight) * groundShape;
-    float3 environment = lerp(ground, sky,
-        smoothstep(-PolishedHorizonEdge, PolishedHorizonEdge, direction.y));
+
+    return lerp(ground, sky, smoothstep(-PolishedHorizonEdge, PolishedHorizonEdge, direction.y));
+}
+
+//The same with PolishedEnvironmentSaturation of its hue, as the alloy's tint reads it (the drain's brushed gold spreads
+//the sun itself, InlaidGold.fxh)
+float3 PolishedSurroundings(float3 direction)
+{
+    float3 environment = PolishedSurroundingsWhole(direction);
 
     return lerp(dot(environment, float3(0.2126, 0.7152, 0.0722)), environment, PolishedEnvironmentSaturation);
 }
 
-//And with it
-float3 PolishedSky(float3 direction)
+//The sun mirrored along a direction, in the key light's own specular colour
+float3 PolishedSun(float3 direction)
 {
-    float3 environment = PolishedSurroundings(direction);
-
     float towards = saturate(dot(direction, SunDirection));
     float disc = pow(towards, PolishedSunSharpness) + PolishedSunHaloWeight * pow(towards, PolishedSunHaloSharpness);
 
-    return environment + DirLight0SpecularColor * disc * PolishedSunGain;
+    return DirLight0SpecularColor * disc * PolishedSunGain;
 }
 
 float4 PolishedMetalPS(VertexShaderOutput input) : COLOR
@@ -161,17 +170,22 @@ float4 PolishedMetalPS(VertexShaderOutput input) : COLOR
 
     AddSceneLights(input.WorldPosition, worldNormal, eyeVector, diffuse, specular);
 
-    //The environment along the mirror direction, through Schlick with the alloy as F0 - so the body mirrors in the
-    //metal's colour and the surface turns to an honest white mirror towards edge-on, which is the Fresnel every metal
-    //has - up to the last stretch, which the drawn edge below takes (#640)
-    float3 fresnel = FresnelSchlick(f0, dot(worldNormal, eyeVector), 1.0);
-    float3 reflection = PolishedSky(reflect(-eyeVector, worldNormal)) * fresnel * SpecularAmbientStrength;
+    //The environment along the mirror direction, through Schlick with the alloy as F0, split in its two halves (see
+    //PolishedEnvironmentSaturation): the alloy's part mirrors the scene in the metal's colour, the rest - the white mirror
+    //towards edge-on, which is the Fresnel every metal has - mirrors it in its own
+    float facing = saturate(dot(worldNormal, eyeVector));
+    float3 direction = reflect(-eyeVector, worldNormal);
+    float3 whole = PolishedSurroundingsWhole(direction);
+    float3 body = lerp(dot(whole, float3(0.2126, 0.7152, 0.0722)), whole, PolishedEnvironmentSaturation);
+    float3 sun = PolishedSun(direction);
+    float3 fresnel = FresnelSchlick(f0, facing, 1.0);
+    float3 reflection = ((body + sun) * f0 + (whole + sun) * (fresnel - f0)) * SpecularAmbientStrength;
 
-    //The drawn edge: 1 at the silhouette, 0 from PolishedRimWidth of facing on. The interpolated normal can tip past
-    //edge-on at the very rim, and the saturate holds that at fully faded rather than reading it as facing away.
-    float rim = 1.0 - smoothstep(0.0, PolishedRimWidth, saturate(dot(worldNormal, eyeVector)));
+    //The rim light in the scene's accent: 1 at the silhouette, 0 from PolishedRimWidth of facing on. The interpolated
+    //normal can tip past edge-on at the very rim, and the saturate above holds that at the full rim.
+    float rim = 1.0 - smoothstep(0.0, PolishedRimWidth, facing);
 
-    return float4(lerp(reflection + specular * f0 * PolishedHighlight, f0 * PolishedRimBody, rim), 1.0);
+    return float4(reflection + specular * f0 * PolishedHighlight + PolishedRimColor * rim, 1.0);
 }
 
 technique InstancedPolishedMetal
