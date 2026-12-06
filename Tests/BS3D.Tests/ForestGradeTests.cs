@@ -153,7 +153,7 @@ namespace BS3D.Tests
 
         private static readonly string Source = Repository.Find("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "Forest.fx");
         private static readonly string SkySource = Repository.Find("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "Sky.fx");
-        private static readonly string BackdropSource = Repository.Find("BS3DLibs", "Prazsky.Core", "Render", "Scenes", "ForestBackdrop.cs");
+        private static readonly string BackdropSource = Repository.CoreSource("ForestBackdrop.cs");
 
         //The text of a source without its line comments, so a word in a note is not taken for code
         private static string Code(string path) => Repository.Code(path);

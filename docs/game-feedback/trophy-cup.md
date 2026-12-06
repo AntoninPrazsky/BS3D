@@ -5,7 +5,7 @@ Part of [The game: feedback](../game-feedback.md).
 The result screen presents a trophy close to the lens, turning. It says *how well* the player did, as an object, where the fanfare says *that* they won and the fireworks answer it. Bronze and Silver are plain; Gold has handles (#232); the top tier, Diamond, is **crystal** rather than a fourth metal (#228). Since #429 every tier is a tall, jewelled chalice (stepped plinth with a drum of stones, fluted stem between two collars, gadrooned knop, a bowl with a band of stones under its lip) and the jewellery climbs with the tier.
 
 - `Game/Effects/TrophyPodium.cs` owns the presentation and the ornament's layout.
-- `Prazsky.Core/Render/TrophyMesh.cs` builds the cup's geometry and names the surfaces the ornament sits on; `TrophyOrnaments.cs` builds the stone, its setting and the bead.
+- `Prazsky.Core/Render/Gameplay/TrophyMesh.cs` builds the cup's geometry and names the surfaces the ornament sits on; `TrophyOrnaments.cs` builds the stone, its setting and the bead.
 
 ## Placement and motion
 

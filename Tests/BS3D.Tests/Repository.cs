@@ -40,6 +40,39 @@ namespace BS3D.Tests
         /// <summary>The text of a source without its line comments, so a word in a note is not taken for code.</summary>
         public static string Code(params string[] relative) => WithoutComments(Text(relative));
 
+        /// <summary>
+        /// The full path of a source of <c>Prazsky.Core</c> named by its file name alone, wherever in the library it stands (#1312):
+        /// <c>Render/</c> is sorted into folders by what each file is, and a test that spelled the folder out broke at every move.
+        /// Throws where no source or more than one has the name, so a second file of the same name is told, not guessed between.
+        /// </summary>
+        public static string CoreSource(string fileName)
+        {
+            if (!CoreSources.Value.TryGetValue(fileName, out List<string> paths))
+                throw new FileNotFoundException($"Prazsky.Core has no source named {fileName}.");
+            if (paths.Count > 1)
+                throw new InvalidOperationException($"Prazsky.Core has {paths.Count} sources named {fileName}: {string.Join(", ", paths)}.");
+            return paths[0];
+        }
+
+        //Every source of Prazsky.Core by its file name, the build's output left out (obj holds generated sources)
+        private static readonly Lazy<Dictionary<string, List<string>>> CoreSources = new(() =>
+        {
+            string core = Find("BS3DLibs", "Prazsky.Core");
+            Dictionary<string, List<string>> byName = new(StringComparer.Ordinal);
+
+            foreach (string path in Directory.EnumerateFiles(core, "*.cs", SearchOption.AllDirectories))
+            {
+                string first = Path.GetRelativePath(core, path).Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)[0];
+                if (first is "bin" or "obj") continue;
+
+                string name = Path.GetFileName(path);
+                if (!byName.TryGetValue(name, out List<string> paths)) byName[name] = paths = new List<string>();
+                paths.Add(path);
+            }
+
+            return byName;
+        });
+
         /// <summary><see cref="Code"/> of a shared effect's source, named from <c>Content/Shaders</c>.</summary>
         public static string Shader(params string[] relative) =>
             Code("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", Path.Combine(relative));

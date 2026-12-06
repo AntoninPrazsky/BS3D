@@ -137,6 +137,6 @@ namespace BS3D.Tests
             }
         }
 
-        private static string Code(string fileInRender) => Repository.Code("BS3DLibs", "Prazsky.Core", "Render", fileInRender);
+        private static string Code(string file) => Repository.Code(Repository.CoreSource(file));
     }
 }

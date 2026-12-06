@@ -6,7 +6,7 @@ The game's name is a 3D object standing in the front end's scene, not a label ov
 
 ## The letters
 
-- `Prazsky.Core/Render/LetterMesh` sweeps a hand-authored mono-line alphabet (`LetterShapes`) as tubes, with `TrophyMesh.BuildHandle`'s fixed frame. Not the real Anton outlines extruded: counters need a polygon triangulator with no precedent here, and an extruded face is one flat plane, while a round section carries the gradient, streak and Fresnel rim that make balls read as spheres.
+- `Prazsky.Core/Render/Gameplay/LetterMesh` sweeps a hand-authored mono-line alphabet (`LetterShapes`) as tubes, with `TrophyMesh.BuildHandle`'s fixed frame. Not the real Anton outlines extruded: counters need a polygon triangulator with no precedent here, and an extruded face is one flat plane, while a round section carries the gradient, streak and Fresnel rim that make balls read as spheres.
 - `TUBE_RADIUS`: heavier closes B's, O's, D's and 3's counters.
 - ⚠ S and 3 are two arcs meeting at the waist with a common horizontal tangent, differing only in which way each bowl is travelled; swept wrong they make a spiral.
 

@@ -121,7 +121,7 @@ namespace BS3D.Tests
         [Fact]
         public void TheOutbacksUncutDepthIsLaidForTheMonolithsAlone()
         {
-            string discs = Repository.Text("BS3DLibs", "Prazsky.Core", "Render", "Scenes", "OutbackRockDiscs.cs");
+            string discs = Repository.Text(Repository.CoreSource("OutbackRockDiscs.cs"));
             discs = Regex.Replace(Regex.Replace(discs, @"//[^\n]*", string.Empty), @"\s+", " ");
             EffectSource outback = Read(Path.Combine(Shaders, "Outback.fx"));
             var failures = new List<string>();

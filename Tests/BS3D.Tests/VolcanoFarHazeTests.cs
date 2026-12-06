@@ -140,7 +140,7 @@ namespace BS3D.Tests
             Assert.Matches(@"if\s*\(\s*FarFade\.y\s*>\s*FarFade\.x\s*\)", fade);
             Assert.Matches(@"smoothstep\(\s*FarFade\.x\s*,\s*FarFade\.y\s*,\s*dist\s*\)", fade);
 
-            string backdrop = CodeOf(Repository.Find("BS3DLibs", "Prazsky.Core", "Render", "Scenes", "VolcanoBackdrop.cs"));
+            string backdrop = CodeOf(Repository.CoreSource("VolcanoBackdrop.cs"));
             Assert.Matches(@"Services\.FarField\.Begin\(\s*_volcanoEffect\s*,\s*frame\s*,\s*VOLCANO_EXTENT\s*,\s*FarFadeStartLatest\(\s*_volcanoConfig\s*\)\s*\)", backdrop);
         }
 
@@ -160,7 +160,7 @@ namespace BS3D.Tests
             Assert.Matches(@"smoothstep\(\s*0\.0\s*,\s*CloudHorizonFade\s*,\s*directionY\s*\)", fade);
 
             //The deck's closing figure is the sky shader's own, stated where the volcano's other figures are
-            string backdrop = CodeOf(Repository.Find("BS3DLibs", "Prazsky.Core", "Render", "Scenes", "VolcanoBackdrop.cs"));
+            string backdrop = CodeOf(Repository.CoreSource("VolcanoBackdrop.cs"));
             Assert.Matches(@"_volcanoEffect\.Parameters\[""CloudHorizonFade""\]\.SetValue\(\s*CloudField\.HORIZON_FADE\s*\)", backdrop);
             Assert.Matches(@"smoothstep\(\s*0\.0\s*,\s*CloudHorizonFade\s*,\s*direction\.y\s*\)",
                 CodeOf(Repository.Find("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "Sky.fx")));
@@ -176,7 +176,7 @@ namespace BS3D.Tests
         public void OnlyTheOutbackAndTheVolcanoLiftTheCap()
         {
             string core = Path.GetDirectoryName(Path.GetDirectoryName(Path.GetDirectoryName(
-                Repository.Find("BS3DLibs", "Prazsky.Core", "Render", "Scenes", "TerrainPass.cs"))));
+                Repository.CoreSource("TerrainPass.cs"))));
 
             int lifts = 0;
             foreach (string file in Directory.GetFiles(core, "*.cs", SearchOption.AllDirectories))

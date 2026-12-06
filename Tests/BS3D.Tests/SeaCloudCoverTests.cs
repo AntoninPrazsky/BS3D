@@ -138,9 +138,9 @@ namespace BS3D.Tests
             //at 0, where the lerp is bit-exactly `sunlight`). Seen to fail with the lagoon's line left out
             Assert.Equal(1f, new SeaSceneConfig().SunBeamGate);
             Assert.Contains("_seaEffect.Parameters[\"SunBeamGate\"].SetValue(_seaConfig.SunBeamGate);",
-                Code("BS3DLibs", "Prazsky.Core", "Render", "Scenes", "SeaBackdrop.cs"));
+                Code(Repository.CoreSource("SeaBackdrop.cs")));
             Assert.Contains("_lagoonEffect.Parameters[\"SunBeamGate\"].SetValue(0f);",
-                Code("BS3DLibs", "Prazsky.Core", "Render", "Scenes", "TropicalBackdrop.cs"));
+                Code(Repository.CoreSource("TropicalBackdrop.cs")));
         }
 
         [Fact]

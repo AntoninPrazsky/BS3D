@@ -20,6 +20,11 @@ Pravidla:
 
 ---
 
+## 2026-12-06 — #1312 Render/ roztříděný do složek — desktop RDT-PC, Claude Code (bs3d-c2)
+
+Hotovo: 203 souborů `Prazsky.Core/Render` je v `Frame/`, `Meshes/`, `Gameplay/`, `Setting/`, `Potato/`, `Planting/`, `Scenes/` a `Scenes/<Scéna>/` (scéna se třemi a více vlastními soubory). Kořen je prázdný a jmenné prostory se nezměnily. Tabulka „Where things are in `Render/`“ a pravidlo, kam patří nový soubor, jsou v `docs/libraries.md`. Testy čtou zdroják podle jména (`Repository.CoreSource`), takže další přesun je nerozbije. Dekompilace `Prazsky.Core.dll` před přesunem a po něm: 419 typů shodných.
+Otevřené: #1313–#1318 na tom staví; #1315 rozhodne, jestli potato část scény půjde ke scéně.
+
 ## 2026-12-06 — #1304 nabídka online skóre na stránce výsledku — desktop RDT-PC, Claude Code (bs3d-c2)
 
 Hotovo: deska s vypnutým online skóre má tlačítko **Online Settings** (otevře Nastavení na záložce ONLINE). Když tam hráč skóre zapne, Zpět pošle právě dohraný level dodatečně (`SubmitEndingLate`, jednou za stránku, s čísly uloženými při konci). Deska s textem místo žebříčků stojí vedle skóre ve stejné výšce (`SeatPlate`). Pohár se nekreslí přes stránku otevřenou nad výsledkem (`TrophyShown`) a rozostření pozadí drží. Nové testovací páky `actions=`: `onlinesettings` a `row:<řádek>`. Celý tok ověřen na skutečném dohraném levelu s `localhost:5000`; kurzor ovladače zůstává na prvním tlačítku.

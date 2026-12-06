@@ -56,7 +56,7 @@ namespace BS3D.Tests
 
         private static string Shader() => Repository.Text("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "Critter.fx");
 
-        private static string Critters() => Repository.Text("BS3DLibs", "Prazsky.Core", "Render", "Scenes", "DesertCritters.cs");
+        private static string Critters() => Repository.Text(Repository.CoreSource("DesertCritters.cs"));
 
         private static string Squash(string s) => Regex.Replace(s, @"\s+", " ");
 

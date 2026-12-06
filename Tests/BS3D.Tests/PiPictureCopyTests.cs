@@ -128,7 +128,7 @@ namespace BS3D.Tests
         [Fact]
         public void EveryChapterKeepsItsSceneryOnThePotatoPath()
         {
-            string source = Text("BS3DLibs", "Prazsky.Core", "Render", "PotatoBackdrop.cs");
+            string source = Repository.Text(Repository.CoreSource("PotatoBackdrop.cs"));
             List<SceneKind> shipped = Shipped.LevelFiles().Select(path => Level.Load(path).Scene).Where(scene => scene.HasValue).Select(scene => scene.Value).Distinct().ToList();
             Assert.True(shipped.Count >= 14, $"only {shipped.Count} scenes found in the shipped levels");
 
@@ -143,7 +143,7 @@ namespace BS3D.Tests
         [Fact]
         public void TheScenerySentenceCheckNamesASceneWhoseArmIsRemoved()
         {
-            string source = Text("BS3DLibs", "Prazsky.Core", "Render", "PotatoBackdrop.cs");
+            string source = Repository.Text(Repository.CoreSource("PotatoBackdrop.cs"));
             Assert.Contains("SceneKind.Savanna =>", source);
             string without = source.Replace("SceneKind.Savanna =>", "SceneKind.Sea =>");
 

@@ -24,7 +24,7 @@ namespace BS3D.Tests
             return Regex.Replace(text, @"\s+", " ");
         }
 
-        private static string Scenes(string file) => Code("BS3DLibs", "Prazsky.Core", "Render", "Scenes", file);
+        private static string Scenes(string file) => Code(Repository.CoreSource(file));
 
         [Fact]
         public void TheShaderSinksByTheSquaredExcessBeforeItProjectsAndCuts()
