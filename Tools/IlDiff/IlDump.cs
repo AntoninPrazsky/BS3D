@@ -26,26 +26,29 @@ namespace BS3D.Tools.IlDiff
     /// behaviour does not (#1320). Read through <see cref="System.Reflection.Metadata"/>: nothing is loaded or run.
     /// <para>
     /// <b>What is in it</b>: every type with its base, interfaces and attributes; every field with its type, constant,
-    /// initial data (by content) and attributes; every method with its signature, parameters (names, defaults,
-    /// attributes), attributes, locals, exception regions and IL; every property and event; every embedded resource by
-    /// content. Tokens are resolved to names, because a move renumbers the metadata tables.
+    /// initial data (by content) and attributes, and the instance fields' order where it is the layout (a struct's); every
+    /// method with its signature, parameters (names, defaults, marshalling, attributes), attributes, a DllImport's import,
+    /// locals, exception regions and IL; every property and event; the assembly's and module's own attributes but the
+    /// version stamp; every embedded resource by content. Tokens are resolved to names, because a move renumbers the
+    /// metadata tables.
     /// </para>
     /// <para>
     /// <b>What a move changes and this therefore ignores</b>:
     /// <list type="bullet">
-    /// <item>The order of everything. The lists are compared as multisets.</item>
+    /// <item>The order of everything but a sequential type's instance fields. The lists are compared as multisets.</item>
     /// <item>The ordinal in a compiler-generated name, which is the declaring method's index in its type
     /// (<c>&lt;&gt;c__DisplayClass12_0</c>, <c>&lt;M&gt;b__12_0</c>, <c>&lt;&gt;9__12_0</c>, <c>&lt;M&gt;g__F|12_0</c>,
     /// <c>&lt;M&gt;d__12</c>, a method group's cache <c>&lt;0&gt;__M</c>, <c>&lt;&gt;f__AnonymousType0</c>). It is
     /// blanked to <c>#</c>.</item>
     /// <item>The order of field initialisers. A static constructor is the static initialisers in file order, and a
     /// partial class's files run in an order C# leaves unspecified, so it is compared as a multiset of its segments,
-    /// each ending at a <c>stsfld</c>. An instance constructor opens with the instance initialisers, before it calls
+    /// each ending at a <c>stsfld</c>. An explicit <c>static</c> constructor's own statements follow the initialisers in
+    /// the same method and IL cannot tell them apart, so its stores are compared as a set too. An instance constructor opens with the instance initialisers, before it calls
     /// the base constructor, and that prologue is compared the same way, each segment ending at a <c>stfld</c>. Only
     /// initialisers that depend on nothing may change places, which is why <see cref="Read"/> lists the segments that
     /// read a field or call something.</item>
-    /// <item>Assembly- and module-level attributes. They carry the build's identity (the version, the commit SourceLink
-    /// stamps), not code, and two revisions always differ in them.</item>
+    /// <item>The informational version, which carries the commit SourceLink stamps: two revisions always differ in
+    /// it.</item>
     /// </list>
     /// </para>
     /// </summary>
@@ -84,6 +87,17 @@ namespace BS3D.Tools.IlDiff
                 foreach (FieldDefinitionHandle fh in type.GetFields())
                     result.Add(new Entry(owner, Field(pe, md, names, owner, fh)));
 
+                //Where the order of the instance fields IS the layout (a struct's, laid out in sequence unless it says
+                //otherwise, or a class marked so), the order counts: a field moved between a partial struct's files moves
+                //in memory, and a vertex declaration's offsets with it (#400)
+                if ((type.Attributes & TypeAttributes.LayoutMask) == TypeAttributes.SequentialLayout)
+                {
+                    List<string> order = type.GetFields().Select(md.GetFieldDefinition)
+                        .Where(f => (f.Attributes & FieldAttributes.Static) == 0)
+                        .Select(f => Names.Blank(md.GetString(f.Name))).ToList();
+                    if (order.Count > 1) result.Add(new Entry(owner, $"FIELD-ORDER {owner}: {string.Join(", ", order)}"));
+                }
+
                 foreach (PropertyDefinitionHandle ph in type.GetProperties())
                 {
                     PropertyDefinition property = md.GetPropertyDefinition(ph);
@@ -111,6 +125,9 @@ namespace BS3D.Tools.IlDiff
                     Method(pe, md, names, owner, mh, result, initialisersThatReadOrCall);
             }
 
+            foreach (string attribute in AssemblyAttributes(md, names))
+                result.Add(new Entry("", "ASSEMBLY-ATTRIBUTE " + attribute));
+
             foreach (ManifestResourceHandle rh in md.ManifestResources)
             {
                 ManifestResource resource = md.GetManifestResource(rh);
@@ -119,6 +136,27 @@ namespace BS3D.Tools.IlDiff
             }
 
             return result;
+        }
+
+        //The attributes that name the build rather than say what it does: two revisions always differ in them
+        private static readonly string[] Identity =
+        {
+            "System.Reflection.AssemblyInformationalVersionAttribute::",
+        };
+
+        //The assembly's and the module's own attributes but the build's identity: an InternalsVisibleTo, a
+        //SupportedOSPlatform or a TargetFramework says what the code may do, and was left out with the version (#400)
+        private static IEnumerable<string> AssemblyAttributes(MetadataReader md, Names names)
+        {
+            IEnumerable<CustomAttributeHandle> all = md.GetAssemblyDefinition().GetCustomAttributes()
+                .Concat(md.GetModuleDefinition().GetCustomAttributes());
+            foreach (CustomAttributeHandle h in all)
+            {
+                CustomAttribute attribute = md.GetCustomAttribute(h);
+                string constructor = names.Any(attribute.Constructor);
+                if (Identity.Any(name => constructor.Contains(name, StringComparison.Ordinal))) continue;
+                yield return constructor + " " + Convert.ToHexString(md.GetBlobBytes(attribute.Value));
+            }
         }
 
         private static string Field(PEReader pe, MetadataReader md, Names names, string owner, FieldDefinitionHandle fh)
@@ -173,6 +211,15 @@ namespace BS3D.Tools.IlDiff
             string name = names.Method(mh);
             string signature = $"{name} {method.Attributes} {method.ImplAttributes}{Parameters(md, names, method)}"
                 + Attributes(md, names, method.GetCustomAttributes());
+
+            //A DllImport's library, entry point and calling flags (CharSet, SetLastError, ExactSpelling) are not an
+            //attribute in metadata but the method's import row (#400)
+            if ((method.Attributes & MethodAttributes.PinvokeImpl) != 0)
+            {
+                MethodImport import = method.GetImport();
+                string module = import.Module.IsNil ? "" : md.GetString(md.GetModuleReference(import.Module).Name);
+                signature += $" import {module}!{md.GetString(import.Name)} {import.Attributes}";
+            }
 
             if (method.RelativeVirtualAddress == 0)
             {
@@ -242,6 +289,8 @@ namespace BS3D.Tools.IlDiff
                 Parameter parameter = md.GetParameter(ph);
                 text.Append($" param{parameter.SequenceNumber} {md.GetString(parameter.Name)} {parameter.Attributes}");
                 text.Append(Constant(md, parameter.GetDefaultValue()));
+                if (!parameter.GetMarshallingDescriptor().IsNil)
+                    text.Append(" marshal " + Convert.ToHexString(md.GetBlobBytes(parameter.GetMarshallingDescriptor())));
                 text.Append(Attributes(md, names, parameter.GetCustomAttributes()));
             }
 
