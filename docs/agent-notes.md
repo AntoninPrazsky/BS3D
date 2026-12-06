@@ -20,6 +20,16 @@ Pravidla:
 
 ---
 
+## 2026-12-07 — #1279 přísnější rozpočty dvanácti překreslených levelů — desktop RDT-PC, Claude Code
+
+Hotovo: rozpočet = víc z (medián sondy + 3, typické dohrání majitele + 6), sklo pětkrát za rozpočet (Column drží 5). Z 40–54 na 26–43 (tabulka v `levels-and-campaign.md`, „A level's budget“). Sonda dojde na kuličky nejvýš ve 3 rozdáních ze 16 (Bell), zavěšení 0 z 5 u všech; Fish se nejblíž dostal k čáře na 0,9.
+
+Rozhodnutí majitele (2026-12-06): u všech testovaných levelů zbylo moc kuliček i bez míření; hra má být o něco přísnější.
+
+Poučení: rozpočet podle nejdražšího rozdání sondy (první pokus) mu u Umbrelly a Bell nechal 20 kuliček; sonda nehledá zkratky.
+
+Otevřené: majitel zahraje tři levely s novým rozpočtem.
+
 ## 2026-12-06 — #1278 Crown je na svém místě — desktop RDT-PC, Claude Code
 
 Hotovo: majitel si prototyp zahrál („vypadá dobře“, průměrně zábavný, délka sedí; 16, 20 a 23 střel ze 44) a `CrownIcicles` nahradil Crown (level 32, `Six.json`): koruna s osmi rampouchy, špičky v barvě pruhu, pole 19. Sonda 26 střel (25–29), zavěšení 0 z 5.
