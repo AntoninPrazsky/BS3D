@@ -42,3 +42,6 @@ e518f545040b1fed94524a23c75282bfa8b938f5
 # moved lines need git blame -C.
 f8e40711d0d447bf9faf7c129b7a1531bce57c72
 7b9e12fb3eaa005d9da5d993a26aec3589ce5010
+# ArenaMembers moved from ArenaIsland.cs into Setting/ArenaMembers.cs (#1315), 2026-12-06: one whole
+# type, verbatim; its lines need git blame -C.
+37163c66ed35377a4b5efa3ed0063bd1c5cb9498
