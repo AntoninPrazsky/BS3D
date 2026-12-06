@@ -98,16 +98,21 @@ the other. In a valley 0.03 wide (35 steps) it does that in a few pixels and tur
 At 70 steps it goes round the corner in a bow. So judge a change of the joints or of a band in the
 corners' mirrorings, not in the outline.
 
+**The letters are the game's own** (#1323): the skeletons, the kerning and the counters are read
+from `BS3DLibs/Prazsky.Core/Render/Gameplay/LetterGlyphs.json`, the one copy the game's 3D title is
+built from too, so a letter changed there changes in both. The file's own `notes` say how a glyph
+is written.
+
 **A stroke that meets another runs to its axis, and a corner is two strokes that share an end**
 (the owner, the same day: a letter is to look like a balloon cut in its shape, with its top and its
-bottom running through). When drawing or moving a stroke, put its end **on** the other stroke's
-curve, not beside it. A stroke that stops short is a sausage laid against the other: the outline dips
+bottom running through). When drawing or moving a stroke in the alphabet's file, put its end **on**
+the other stroke's curve, not beside it. A stroke that stops short is a sausage laid against the other: the outline dips
 between the two round ends and a valley crosses the ridge, and the letter reads as glued together.
 The B, L, E, R and D did while their bars started 0.15 beside the stem's end.
 
-**Two letters stand `DAYLIGHT` apart, and one pair is kerned** (`KERNING`, a figure of the script:
-the layout is built from it, so change it there and build again; the owner, 2026-12-03: the line
-read as SHOO TER). The layout stands two neighbours with their skeletons' facing edges a tube and
+**Two letters stand `DAYLIGHT` apart, and one pair is kerned** (`kerning` in the alphabet's file:
+the layout here and the game's are built from it, so change it there and build again; the owner,
+2026-12-03: the line read as SHOO TER). The layout stands two neighbours with their skeletons' facing edges a tube and
 the daylight apart, which leaves 0.040 between their ink where the two face each other at one
 height. A round O and a T's arm never do: the O is widest at its middle and the T at its top, so
 their ink stood 0.159 apart at its nearest, four times every other pair's. The kern of -0.137

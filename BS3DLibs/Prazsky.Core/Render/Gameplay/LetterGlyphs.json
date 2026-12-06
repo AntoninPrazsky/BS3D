@@ -1,0 +1,81 @@
+{
+  "notes": [
+    "THE LOGO'S ALPHABET, ONE COPY (#1323). The game reads it (Prazsky.Core's LetterShapes, an embedded resource) and so does",
+    "the Blender scene (Tools/logo-blender/build_logo.py), so a change to a letter lands in both. Change it here and nowhere else.",
+    "A glyph is drawn on one grid: the baseline at y = 0, the cap height at 1, the left edge of the skeleton at x = 0, and its",
+    "advance is the skeleton's width (the stroke's radius stands outside it). A spline is a chain of segments that leave each",
+    "other tangentially; a corner is two splines that share the corner's point. A segment is",
+    "  [\"L\", x0, y0, x1, y1]               a straight line, or",
+    "  [\"A\", cx, cy, rx, ry, from, to]     an elliptical arc in degrees (0 towards +x, 90 towards +y), travelled in the",
+    "                                     direction the two angles imply.",
+    "A STROKE THAT MEETS ANOTHER RUNS TO ITS AXIS (the owner, 2026-12-03): its end lies ON the other stroke's curve, never",
+    "beside it, or the letter reads as two sausages glued together.",
+    "kerning: what is added to the distance between two neighbours of a line, in cap heights (negative draws them together).",
+    "counters: polygons (or ellipses, [cx, cy, rx, ry]) over a letter's closed counters, corners on the strokes' axes, which",
+    "the contour round the words fills so it never runs inside a letter."
+  ],
+  "capHeight": 1.0,
+  "glyphs": {
+    "B": { "advance": 0.62, "splines": [
+      [["L", 0.00, 0.00, 0.00, 1.00]],
+      [["L", 0.00, 1.00, 0.30, 1.00], ["A", 0.30, 0.75, 0.26, 0.25, 90, -90], ["L", 0.30, 0.50, 0.00, 0.50]],
+      [["A", 0.32, 0.25, 0.30, 0.25, 90, -90], ["L", 0.32, 0.00, 0.00, 0.00]]
+    ] },
+    "U": { "advance": 0.62, "splines": [
+      [["L", 0.00, 1.00, 0.00, 0.25], ["A", 0.31, 0.25, 0.31, 0.25, 180, 360], ["L", 0.62, 0.25, 0.62, 1.00]]
+    ] },
+    "L": { "advance": 0.50, "splines": [
+      [["L", 0.00, 1.00, 0.00, 0.00]],
+      [["L", 0.00, 0.00, 0.50, 0.00]]
+    ] },
+    "E": { "advance": 0.54, "splines": [
+      [["L", 0.00, 0.00, 0.00, 1.00]],
+      [["L", 0.00, 1.00, 0.54, 1.00]],
+      [["L", 0.00, 0.50, 0.48, 0.50]],
+      [["L", 0.00, 0.00, 0.54, 0.00]]
+    ] },
+    "S": { "advance": 0.58, "splines": [
+      [["A", 0.29, 0.75, 0.29, 0.25, 20, 270], ["A", 0.29, 0.25, 0.29, 0.25, 90, -160]]
+    ] },
+    "H": { "advance": 0.62, "splines": [
+      [["L", 0.00, 0.00, 0.00, 1.00]],
+      [["L", 0.62, 0.00, 0.62, 1.00]],
+      [["L", 0.00, 0.50, 0.62, 0.50]]
+    ] },
+    "O": { "advance": 0.80, "splines": [
+      [["A", 0.40, 0.50, 0.40, 0.50, 90, 450]]
+    ] },
+    "T": { "advance": 0.58, "splines": [
+      [["L", 0.00, 1.00, 0.58, 1.00]],
+      [["L", 0.29, 0.00, 0.29, 1.00]]
+    ] },
+    "R": { "advance": 0.60, "splines": [
+      [["L", 0.00, 0.00, 0.00, 1.00]],
+      [["L", 0.00, 1.00, 0.30, 1.00], ["A", 0.30, 0.75, 0.28, 0.25, 90, -90], ["L", 0.30, 0.50, 0.00, 0.50]],
+      [["L", 0.24, 0.50, 0.60, 0.00]]
+    ] },
+    "3": { "advance": 0.56, "splines": [
+      [["A", 0.28, 0.75, 0.28, 0.25, 160, -90]],
+      [["A", 0.28, 0.25, 0.28, 0.25, 90, -160]]
+    ] },
+    "D": { "advance": 0.64, "splines": [
+      [["L", 0.00, 0.00, 0.00, 1.00]],
+      [["L", 0.00, 1.00, 0.28, 1.00], ["A", 0.28, 0.50, 0.36, 0.50, 90, -90], ["L", 0.28, 0.00, 0.00, 0.00]]
+    ] }
+  },
+  "kerning": [
+    { "pair": "OT", "by": -0.137 }
+  ],
+  "counters": {
+    "B": [
+      { "polygon": [[0.00, 0.50], [0.30, 0.50], [0.56, 0.75], [0.30, 1.00], [0.00, 1.00]] },
+      { "polygon": [[0.00, 0.00], [0.32, 0.00], [0.62, 0.25], [0.32, 0.50], [0.00, 0.50]] }
+    ],
+    "O": [
+      { "ellipse": [0.40, 0.50, 0.40, 0.50] }
+    ],
+    "R": [
+      { "polygon": [[0.00, 0.50], [0.30, 0.50], [0.58, 0.75], [0.30, 1.00], [0.00, 1.00]] }
+    ]
+  }
+}

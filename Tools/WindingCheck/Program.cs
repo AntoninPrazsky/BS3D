@@ -332,8 +332,11 @@ namespace BS3D.Tools.WindingCheck
                 char ch = c;
                 yield return ($"LetterMesh['{ch}']", () => new LetterMesh(d, ch, 0.12f));
 
-                //#929: the wordmark's High and Ultra build, finer and carrying each stroke's direction
-                yield return ($"LetterMesh['{ch}'] fine", () => new LetterMesh(d, ch, 0.13f, 32, 8, 0.0005f, tangentCoordinates: true));
+                //#1323: the logo's balloon skins - a lit body, a shell, a mask with its counters filled, a flat badge letter
+                yield return ($"BalloonLetterMesh['{ch}'] body", () => new BalloonLetterMesh(d, BalloonSkin.Build(ch, 0.17f, 1f, 0.025f)));
+                yield return ($"BalloonLetterMesh['{ch}'] shell", () => new BalloonLetterMesh(d, BalloonSkin.Build(ch, 0.275f, 1f, 0.04f, refine: false)));
+                yield return ($"BalloonLetterMesh['{ch}'] mask", () => new BalloonLetterMesh(d, BalloonSkin.Build(ch, 0.255f, 1f, 0.04f, fillCounters: true, refine: false)));
+                yield return ($"BalloonLetterMesh['{ch}'] badge", () => new BalloonLetterMesh(d, BalloonSkin.Build(ch, 0.17f, 0.7f, 0.025f)));
             }
 
             //#929: the wordmark's badge disc at High and Ultra (a closed lathe with a half-round rim)
