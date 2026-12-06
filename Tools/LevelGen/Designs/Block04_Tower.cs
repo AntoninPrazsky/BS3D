@@ -15,22 +15,24 @@ namespace BS3D.Tools.LevelGen
 
         /// <summary>
         /// A crown: a hollow ring in vertical bars of colour, tapering gently wider toward the top, with six
-        /// pointed teeth rising a pair of levels above the band — one per bar — each tipped with a magenta
-        /// accent. The drain is still visible straight up the middle (the inner radius never closes), so a shot
+        /// pointed teeth rising a pair of levels above the band — one per bar — and since #1278 a ring of eight icicles
+        /// round it (<see cref="CrownIciclesPart"/>), the tips in their bar's colour where they were a magenta accent. The drain is still visible straight up the middle (the inner radius never closes), so a shot
         /// fired up the axis still goes clean through and the player still has to work the ring rather than
         /// spray at the centre. The teeth are the silhouette read: a plain constant-radius ring read as a
         /// napkin ring, plainer than its neighbours despite carrying more balls (#174), so the band now tapers
         /// the way <see cref="Prism"/> does (and the Meadow's stepped Bullseye did, until #649) and the teeth extend it upward, narrowing
-        /// to the accent — the same shape a crown is, in the same occupancy arithmetic the other solids of
-        /// revolution already use. See <see cref="CrownOccupied"/> and <see cref="CrownColour"/> for the band,
-        /// the teeth and the tip.
+        /// to the tip — the same shape a crown is, in the same occupancy arithmetic the other solids of
+        /// revolution already use. See <see cref="CrownOccupied"/> for the band, the teeth and the tip, and
+        /// <see cref="CrownIciclesColour"/> for their colours.
         /// </summary>
         private static Design Crown() => new()
         {
             File = "Six.json",
             Name = "Crown",
-            Grid = 15,
-            Depth = 8,
+            //Nineteen wide and ten deep since #1278, where it was fifteen and eight: the crown keeps its eight courses at the
+            //top, and its ring of icicles needs the room round it and the courses under it (see CrownIciclesPart)
+            Grid = CROWN_ICICLES_GRID,
+            Depth = CROWN_ICICLES_DEPTH,
             Scene = SceneKind.Mountain,
             //Dome 8, a deep violet dusk, and not the 10 this shipped with. Under 10 the peaks came out pale
             //sand against a candy-pink sky and the whole frame read as kitsch; under 8 they read as snow and
@@ -51,8 +53,8 @@ namespace BS3D.Tools.LevelGen
                 Balls = BALLS_TOWER,
             Shots = 44,
             CeilingStep = 9,
-            Occupied = CrownOccupied,
-            Colour = CrownColour,
+            OccupiedBlock = (x, z, i, d) => CrownIciclesPart(x, z, i) != 0,
+            BlockColour = CrownIciclesColour,
         };
 
         //Crown's shape, in layout levels (i = 0 at the bottom, depth-1 at the anchor bonded to the glass).
@@ -69,7 +71,6 @@ namespace BS3D.Tools.LevelGen
         private const float CROWN_TIP_INNER = 3.3f;
         private const float CROWN_TIP_OUTER = 4.8f;
         private const float CROWN_TIP_HALFFRAC = 0.25f;    //30° — narrower than the body, reads as the point
-        private static readonly BallType CROWN_ACCENT = BallType.Type6;   //magenta — not in the bar palette
         private static readonly BallType[] CROWN_BARS =
         {
             BallType.Type7, BallType.Type3, BallType.Type1,
@@ -89,9 +90,9 @@ namespace BS3D.Tools.LevelGen
             if (i <= CROWN_BAND_TOP)
                 return r >= CROWN_INNER && r <= CROWN_BAND_OUTER - (CROWN_BAND_TOP - i) * CROWN_BAND_TAPER;
 
-            //The tooth tip on the anchor level: the narrowest, outermost point of each tooth, drawn in the
-            //accent colour by CrownColour. Kept to >=2 cells by CROWN_TIP_HALFFRAC/OUTER so it is its own
-            //connected group and not a lonely ball the repair pass would recolour back into the bar.
+            //The tooth tip on the anchor level: the narrowest, outermost point of each tooth. Kept to >=2 cells by
+            //CROWN_TIP_HALFFRAC/OUTER so it is never a lonely ball; it was a group of its own while it wore a magenta
+            //accent, and since #1278 it wears its bar's colour (CrownIciclesColour).
             if (i == depth - 1)
                 return r >= CROWN_TIP_INNER && r <= CROWN_TIP_OUTER && InCrownToothWedge(ang, CROWN_TIP_HALFFRAC);
 
@@ -99,19 +100,6 @@ namespace BS3D.Tools.LevelGen
             //upward into the tooth and the tooth reads as the bar growing into a point rather than as a
             //separate stud sat on top of the ring.
             return r >= CROWN_TOOTH_INNER && r <= CROWN_TOOTH_OUTER && InCrownToothWedge(ang, CROWN_TOOTH_HALFFRAC);
-        }
-
-        /// <summary>
-        /// Crown's colour: the bar palette everywhere except the tooth tips, which take the accent — a set
-        /// jewel at each point, distinct from the bar it grows out of, so the points read as deliberate
-        /// marks rather than as the bar colour trailing off into the tooth.
-        /// </summary>
-        private static BallType CrownColour(float r, float ang, int i, int depth)
-        {
-            if (i == depth - 1 && InCrownToothWedge(ang, CROWN_TIP_HALFFRAC))
-                return CROWN_ACCENT;
-
-            return Sector(ang, 0f, CROWN_SECTORS, CROWN_BARS);
         }
 
         /// <summary>
@@ -128,7 +116,8 @@ namespace BS3D.Tools.LevelGen
             return frac >= 0.5f - halfFrac && frac <= 0.5f + halfFrac;
         }
 
-        //THE CROWN AMONG ITS ICICLES (#1278), A PROTOTYPE IN NO SET: the Tower's second level drawn to the length target,
+        //THE CROWN AMONG ITS ICICLES (#1278): the Tower's second level drawn to the length target (the owner played it on
+        //2026-12-06: "it looks good", averagely fun, the length right),
         //under the owner's rule of 2026-12-05 (a level is a form, not a likeness, judged from every side). The crown is
         //not a tall level (see Column's doc) and stays as it stands, cell for cell: it is sound (the sag probe never
         //brought it nearer the line than 8.2), and its length is what is short (12 groups, 14 shots in the play probe).
@@ -155,28 +144,6 @@ namespace BS3D.Tools.LevelGen
 
         //The icicles' middles: on the axes seven cells out, on the diagonals five and five
         private static readonly (int X, int Z)[] ICICLES = { (7, 0), (5, 5), (0, 7), (-5, 5), (-7, 0), (-5, -5), (0, -7), (5, -5) };
-
-        /// <summary>
-        /// The crown among its icicles. Crown's own budget (44 shots, the glass every 9), the entry it is played under
-        /// (<c>level=Crown levelfile=</c>): the play probe clears it in 26 shots (24 to 29 over eight deals) where the
-        /// crown alone takes 14 (12 to 16), with no round that has nowhere to go where the crown had 12 % of them, and it
-        /// hung 0 times in 5 with the line never nearer than 7.1 and seventeen shots to spare in the dearest deal.
-        /// </summary>
-        private static Design CrownAmongIcicles() => new()
-        {
-            File = "CrownIcicles.json",
-            Name = "CrownIcicles",
-            Grid = CROWN_ICICLES_GRID,
-            Depth = CROWN_ICICLES_DEPTH,
-            Scene = SceneKind.Mountain,
-            Sky = 8,
-            Music = MUSIC_TOWER,
-            Balls = BALLS_TOWER,
-            Shots = 44,
-            CeilingStep = 9,
-            OccupiedBlock = (x, z, i, d) => CrownIciclesPart(x, z, i) != 0,
-            BlockColour = CrownIciclesColour,
-        };
 
         /// <summary>0 air, 1 the crown, 2 an icicle's white, 3 its cyan.</summary>
         private static int CrownIciclesPart(int x, int z, int i)
