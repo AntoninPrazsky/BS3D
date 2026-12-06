@@ -30,3 +30,7 @@ cd133c9acc10455d76089525b0239262ba0fe557
 # each .fx back to the lines they replace; a part needs git blame -C, which follows a line back into the
 # effect it was cut out of (without -C every line of a part is this commit's).
 8c208a3a50d2c7b3f7a4c9458c6fd1b1367a4eaf
+# SceneRenderer.cs's layer dials, LayerDial and frame structs moved to files of their own, and Mars's
+# two files into Scenes/Mars (#1315), 2026-12-06: whole types moved verbatim and two git mv renames.
+# The moved types need git blame -C, as a cut's lines do (see the #1317 entry above).
+e518f545040b1fed94524a23c75282bfa8b938f5
