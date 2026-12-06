@@ -20,6 +20,18 @@ Pravidla:
 
 ---
 
+## 2026-12-06 — #400 průchod 20 (úzký) — desktop RDT-PC, Claude Code (bs3d-c2)
+
+Hotovo: přečteny merge od průchodu 19 s kódem: #1300 (bloudící kamera), #1303 (pryč vrstva bicích), #1289 (pořadí hudby Aurory). Chyba v nich není. Opraveno:
+- `ShippedFilesTests.cs` měl v řetězci doslova bajt NUL, takže ho git bral jako binární a žádný jeho diff nebylo vidět. Teď je tam escape `\0`.
+- `result-page-glance.md` uváděl rytmus os 9 až 16 s; s rozptylem ±15 % na konec je to 8 až 18 s.
+
+`DocDrift`: 69 kandidátů, z nich 10 v dokumentech změněných od průchodu 19, a všechny jsou falešné. `--citations`: 429, nevyřešená žádná.
+
+⚠ Zdrojový soubor s řídicím znakem se ani v `git diff --numstat` neukáže jako text (vypíše `-`). Najdeš je takhle: `grep -rlaP '\x00' --include=*.cs`.
+
+Otevřené: levely #1278 jsou živá práce druhé session; Blenderové skripty loga (#1293, uzavřené) jsem nečetl.
+
 ## 2026-12-05 — #1278 Coronet mezi sloupky, prototyp — desktop RDT-PC, Claude Code
 
 Hotovo: prototyp `CoronetPosts` (`Levels/Prototypes`, v žádné sadě), první podle pravidla „level je tvar, ne podoba“: čtyři hroty a pod každým oblouk prstence, v rozích čtyři zkroucené sloupky, uprostřed krystal se skleněným pásem. Sonda 22 střel (21–26) proti 19; zavěšení 0 z 5.
