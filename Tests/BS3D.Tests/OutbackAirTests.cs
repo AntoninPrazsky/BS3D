@@ -17,12 +17,11 @@ namespace BS3D.Tests
     /// </summary>
     public class OutbackAirTests
     {
-        private static readonly string Source = Repository.Find("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "Outback.fx");
-
         //The text of a source file without its comments, so a word in a note is not taken for code
         private static string CodeOf(string path) => Repository.Code(path);
 
-        private static string Code() => CodeOf(Source);
+        //Outback.fx the same way, its parts in Shaders/Outback written in where they stand
+        private static string Code() => Repository.Shader("Outback.fx");
 
         //Prazsky.Core's folder, for the C# side of the lift
         private static string CoreDirectory() => Repository.Find("BS3DLibs", "Prazsky.Core");

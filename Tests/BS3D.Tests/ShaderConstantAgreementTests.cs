@@ -138,7 +138,7 @@ namespace BS3D.Tests
                 string path = SourcePath(source);
                 Assert.True(path != null, $"No single source is named {source}");
 
-                float[] drawn = Figures(Repository.Body(Uncommented(ShaderPath(shader)), shaderSignature));
+                float[] drawn = Figures(Repository.Body(UncommentedText(ShaderText(shader)), shaderSignature));
                 float[] copied = Figures(Repository.Body(Uncommented(path), sourceSignature));
                 Assert.True(drawn.Length > 0, $"{shader}'s {shaderSignature}) has no figure to hold its copy to");
 
@@ -208,11 +208,12 @@ namespace BS3D.Tests
                 disagreements.Add($"{shader} {shaderName} = {a.Value.ToString(CultureInfo.InvariantCulture)}, {source} {sourceName} = {b.Value.ToString(CultureInfo.InvariantCulture)}");
         }
 
-        private static Constants ShaderConstants(string shader) => Read(Uncommented(ShaderPath(shader)), ShaderDefine, ShaderConstant, _ => null);
+        private static Constants ShaderConstants(string shader) => Read(UncommentedText(ShaderText(shader)), ShaderDefine, ShaderConstant, _ => null);
 
-        private static string ShaderPath(string shader) => shader.StartsWith("GamePi/", StringComparison.Ordinal)
-            ? Repository.Find(shader.Split('/'))
-            : Repository.Find(new[] { "BS3DLibs", "Prazsky.Shaders", "Content", "Shaders" }.Concat(shader.Split('/')).ToArray());
+        //A shared effect with its own parts written in (Mars.fx's in Shaders/Mars, #1317), Potato's from GamePi as it stands
+        private static string ShaderText(string shader) => shader.StartsWith("GamePi/", StringComparison.Ordinal)
+            ? Repository.Text(shader.Split('/'))
+            : Repository.ShaderText(shader.Split('/'));
 
         private static Constants SourceConstants(string source)
         {
@@ -259,8 +260,10 @@ namespace BS3D.Tests
             return found.Length == 1 ? found[0] : null;
         }
 
-        private static string Uncommented(string path) =>
-            Repository.WithoutComments(Regex.Replace(File.ReadAllText(path).Replace("\r\n", "\n"), @"/\*.*?\*/", string.Empty, RegexOptions.Singleline));
+        private static string Uncommented(string path) => UncommentedText(File.ReadAllText(path));
+
+        private static string UncommentedText(string text) =>
+            Repository.WithoutComments(Regex.Replace(text.Replace("\r\n", "\n"), @"/\*.*?\*/", string.Empty, RegexOptions.Singleline));
 
         /// <summary>Every constant a text declares, each worked out on demand (a constant may name another in the text, or one
         /// of another type, which <paramref name="ofType"/> reads).</summary>

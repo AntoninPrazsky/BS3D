@@ -25,10 +25,11 @@ namespace BS3D.Tests
     /// </summary>
     public class VolcanoFarHazeTests
     {
-        private static readonly string Source = Repository.Find("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "Volcano.fx");
-
         //The text of a source file without its comments, so a word in a note is not taken for code
         private static string CodeOf(string path) => Repository.Code(path);
+
+        //Volcano.fx the same way, its parts in Shaders/Volcano written in where they stand
+        private static string VolcanoCode() => Repository.Shader("Volcano.fx");
 
         //The near ranges: the ranges stand 250-650 past the field's edge (VolcanoCountry's RIDGES_FROM and RIDGES_TO), and the
         //edge stands 270-300 out on the arena's far side and 330-550 on its flanks, so from a lens at the arena the near ranges
@@ -127,7 +128,7 @@ namespace BS3D.Tests
         [Fact]
         public void TheModelIsTheShadersArithmetic()
         {
-            string code = CodeOf(Source);
+            string code = VolcanoCode();
             Assert.Matches(@"hazeColor\s*=\s*lerp\(\s*hazeColor\s*,\s*LandHazeColor\s*,", code);
             Assert.Matches(@"float\s+haze\s*=\s*saturate\(\s*length\(\s*CameraPosition\s*-\s*worldPosition\s*\)\s*/\s*HorizonHazeDistance\s*\)\s*;", code);
 
@@ -154,7 +155,7 @@ namespace BS3D.Tests
         [Fact]
         public void TheLastFadeIsToTheSkyAsDrawn()
         {
-            string code = CodeOf(Source);
+            string code = VolcanoCode();
             string fade = Repository.Body(code, "float3 VolcanoFadeToSky(");
 
             Assert.Matches(@"smoothstep\(\s*0\.0\s*,\s*CloudHorizonFade\s*,\s*directionY\s*\)", fade);

@@ -62,7 +62,8 @@ namespace BS3D.Tests
 
             Assert.True(definitions.Length > 800, $"The sweep found only {definitions.Length} functions in the shared effects");
             Assert.Contains(definitions, d => d.Name == "Fbm3" && d.File == "Noise.fxh");
-            Assert.Contains(definitions, d => d.Name == "MarsCraterLayer" && d.File == "Mars.fx");
+            //In Mars.fx's own part since #1317: the sweep reads the folders an effect keeps its parts in
+            Assert.Contains(definitions, d => d.Name == "MarsCraterLayer" && d.File.StartsWith("Mars", StringComparison.Ordinal));
             Assert.Contains(definitions, d => d.Name == "CraterLayer" && d.File == "Moon.fx");
             //Moon.fx's CraterLayer declares its parameters over two lines
             Assert.Contains("float2 sunDir, float shadowSlope, float pixelCells,\n", Repository.Text("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "Moon.fx").Replace("\r\n", "\n"));

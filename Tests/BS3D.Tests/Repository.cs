@@ -73,9 +73,33 @@ namespace BS3D.Tests
             return byName;
         });
 
-        /// <summary><see cref="Code"/> of a shared effect's source, named from <c>Content/Shaders</c>.</summary>
-        public static string Shader(params string[] relative) =>
-            Code("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", Path.Combine(relative));
+        /// <summary><see cref="Code"/> of a shared effect's source, named from <c>Content/Shaders</c>, with its own parts written in
+        /// (<see cref="ShaderText"/>).</summary>
+        public static string Shader(params string[] relative) => WithoutComments(ShaderText(relative));
+
+        /// <summary>
+        /// The text of a shared effect's source, named from <c>Content/Shaders</c>, with the parts it keeps in a folder of its own
+        /// written in where their includes stand (<c>#include "Mars/Field.fxh"</c>, #1317), so a test reads the effect whole
+        /// whichever file now holds the line it checks. A header shared between effects (<c>"Noise.fxh"</c>, a part's
+        /// <c>"../Rocks.fxh"</c>) stays an include line, as it always was.
+        /// </summary>
+        public static string ShaderText(params string[] relative)
+        {
+            string[] path = new string[relative.Length + 4];
+            new[] { "BS3DLibs", "Prazsky.Shaders", "Content", "Shaders" }.CopyTo(path, 0);
+            relative.CopyTo(path, 4);
+            return WithOwnParts(Text(path));
+        }
+
+        //An include that names a folder of Content/Shaders is a part of the effect, not a header other effects share. The part
+        //ends with the line break its include line already has, so the text is the one the effect held before it was cut.
+        private static readonly Regex OwnPart = new(@"^[ \t]*#include\s+""(?<part>[A-Za-z_]\w*/[^""]+)""[^\r\n]*", RegexOptions.Multiline);
+
+        private static string WithOwnParts(string source) => OwnPart.Replace(source, include =>
+        {
+            string part = ShaderText(include.Groups["part"].Value.Split('/'));
+            return part.EndsWith('\n') ? part[..^1] : part;
+        });
 
         public static string WithoutComments(string source) => Regex.Replace(source, @"//[^\r\n]*", string.Empty);
 
