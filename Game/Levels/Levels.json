@@ -276,10 +276,10 @@
       "file": "Ten.json",
       "name": "Column",
       "block": "The Tower",
-      "shots": 90,
+      "shots": 50,
       "minStars": 43,
       "ceilingStep": 5,
-      "par": 30
+      "par": 55
     },
     {
       "file": "Six.json",

@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-06 — #1278 Column je na svém místě — desktop RDT-PC, Claude Code
+
+Hotovo: majitel si prototyp zahrál („level vypadá dobře, je to zábavné i akorát dlouhé“) a `ColumnPosts` nahradil Column (level 31, soubor `Ten.json`): cihlový sloup, čtyři zkroucené sloupky ze skla, pole 13. Rozpočet 50/5 (dřív 90/5). Sonda 29 střel (27–32), zavěšení 0 z 5.
+
+Rozhodnutí majitele: na stránce stylů vybral styl ke každé scéně (#1322), zapracuje se zvlášť.
+
+Otevřené: prototyp Crown (32).
+
 ## 2026-12-06 — #1278 Column mezi sloupky, prototyp; začínají Hory — desktop RDT-PC, Claude Code
 
 Hotovo: rozhodnutí majitele (2026-12-06, varianta A): vysoké levely Hor si nechávají princip výšky a dostanou kusy, které se se sklem spouštějí do záběru. Prototyp `ColumnPosts`: sloup z cihel (pruhy po třech patrech, dvě poloviny pootočené o čtvrt otáčky, čtyři barvy) a čtyři zkroucené sloupky ze skla v úhlopříčkách (bílá a modrá). Sonda 30 střel (29–33) proti 11; zavěšení 0 z 5. Pole 13 místo 11.
