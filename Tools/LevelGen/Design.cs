@@ -89,17 +89,17 @@ namespace BS3D.Tools.LevelGen
         /// not when the level does. <see cref="CampaignSet.DescribeBlock"/> reports it and says so when a block's ten
         /// disagree.
         /// <para>
-        /// <b>Every block states one now</b>, and each states a different one — see the table of
-        /// <c>BALLS_*</c> constants in <see cref="CampaignSet"/> for which chapter hangs what and why. It was
-        /// the opening block alone until #272's eight styles landed, and the campaign is where they are
-        /// spent: nine chapters, nine materials.
+        /// <b>Every block states one</b> — see the table of <c>BALLS_*</c> constants in
+        /// <see cref="CampaignSet"/> for which chapter hangs what and why. It was the opening block alone until
+        /// #272's eight styles landed, and the campaign is where they are spent: every one of the ten has a
+        /// chapter, and four of them a second.
         /// </para>
         /// <para>
         /// Left null the level says nothing about its balls and every consumer draws the moulded vinyl
-        /// beach ball — which no shipped level does any more, though it is still what the map editor, the
-        /// Testbed and any unauthored map get. Absent and "beach" mean the same thing to a reader, so the
-        /// writer omits the field rather than stating the default (<c>Level.Balls</c> is nullable and
-        /// <c>WhenWritingNull</c> drops it).
+        /// beach ball, which is what the map editor, the Testbed and any unauthored map get, and the writer
+        /// omits the field (<c>Level.Balls</c> is nullable and <c>WhenWritingNull</c> drops it). A block that
+        /// chooses the vinyl states it all the same, so the Coil's levels say <c>"beach"</c> (#1322): absent
+        /// and "beach" mean the same thing to a reader.
         /// </para>
         /// </summary>
         public BallStyle? Balls;

@@ -127,13 +127,15 @@ namespace BS3D.Tools.LevelGen
         //so a block's ten designs cannot drift apart.
         //
         //Since #272's eight styles landed there are ten materials, and since #295 made the Eruption the
-        //tenth chapter every chapter hangs a different one and every material has a home — the
+        //tenth chapter every material has a home; the four chapters after it wear four of them a second time
+        //(ice, wool, metal, porcelain) — the
         //material is as strong a chapter marker as the scene and the piece of music. Each is placed where
         //it works rather than where it sounds good: two of the eight are scene-bound for reasons measured
         //in their own issues, and both are placed accordingly.
         //
         //The vinyl beach ball is back in the campaign since #295 — the Eruption took the lava its
-        //entry always said the volcano had the better claim on — and the Big Top wears the vinyl (#690). It is
+        //entry always said the volcano had the better claim on — and the Coil wears the vinyl (#1322; the Big
+        //Top did from #690). It is
         //still also what everything unauthored draws — the map editor, the Testbed, the front end's own
         //preview, and any level that says nothing.
         //

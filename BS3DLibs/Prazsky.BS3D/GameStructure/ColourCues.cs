@@ -329,12 +329,13 @@ namespace Prazsky.BS3D.GameStructure
         /// <item><b>Plasma - figures (1)</b>: the Nebula hangs all thirteen colours at once and the plasma is
         /// hue-strong and value-weak (black, white and silver all burn pale arcs), so it takes the set whose
         /// colours differ most in kind.</item>
-        /// <item><b>Vinyl - emblems (2)</b>: the Big Top's ball printed like a deck of cards - the four suits, stars
-        /// and moons - and, as what every unauthored map draws, the set that moved the colours least.</item>
+        /// <item><b>Vinyl - emblems (2)</b>: a beach ball printed like a deck of cards - the four suits, stars and
+        /// moons - and, as what every unauthored map draws, the set that moved the colours least. The Coil wears it
+        /// (#1322; the Big Top did when the set was chosen).</item>
         /// <item><b>Metal - emblems (2)</b>: die-struck insignia, as on a coin; the Quarry's own pairs (blue/cyan)
         /// differ in outline, and a band would run along the brush, the metal's rolling cue.</item>
-        /// <item><b>Marble - lines (3)</b>: banded stone, and the calmest set for the quiet material the Reveal
-        /// needs.</item>
+        /// <item><b>Marble - lines (3)</b>: banded stone, and the calmest set for a quiet material. The Silhouettes
+        /// wear it (#1322; the Reveal did when the set was chosen).</item>
         /// <item><b>Ice - lines (3)</b>: strata frozen in glacier ice. Not an emblem set: an emblem on each of six
         /// cube faces is the frozen ball's six faces again. The Tower's orange/yellow, on ten of its levels, is one
         /// wavy line against four broad bands.</item>

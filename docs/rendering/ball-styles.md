@@ -90,9 +90,9 @@ A second channel beside the hue: every colour carries a painted **figure** of it
   | Wool | 1 figures | the reported style: its tight pairs (black/brown/silver, white/yellow, red/orange) differ in the KIND of figure only in this set, which is what survives at 1920x1080; knitted colourwork |
   | Porcelain | 1 figures | painted china carries every kind of motif; the Spectrum's hue families get different kinds; not the lines, whose navy seam is the clear glass's (the Mirage hangs it) |
   | Plasma | 1 figures | the Nebula hangs all thirteen colours and the plasma is value-weak (black, white and silver all burn pale arcs) |
-  | Vinyl | 2 emblems | the Big Top's ball printed like a deck of cards; what unauthored maps draw, and the set that moved the colours least |
+  | Vinyl | 2 emblems | a beach ball printed like a deck of cards (the Coil's); what unauthored maps draw, and the set that moved the colours least |
   | Metal | 2 emblems | die-struck insignia; a band would run along the brush, the metal's rolling cue |
-  | Marble | 3 lines | banded stone, the calmest set for the Reveal's quiet material |
+  | Marble | 3 lines | banded stone, the calmest set for a quiet material (the Silhouettes') |
   | Ice | 3 lines | strata in glacier ice; an emblem on six cube faces is the frozen ball |
   | Gem | 3 lines | banded agate across the facets; the emblems' hexagons, diamonds and triangles read as more facets |
   | Bubble | 4 spots | polka-dot balloons, for the first chapter |
