@@ -62,7 +62,7 @@ namespace Prazsky.BS3D
     /// <see cref="Draw"/> is a separate call from the collection rather than folded into it.
     /// </para>
     /// </summary>
-    public sealed class BallRenderSet : IDisposable
+    public sealed partial class BallRenderSet : IDisposable
     {
         #region The ball types and the LOD ladder
 
