@@ -558,6 +558,13 @@ namespace Prazsky.BS3D.Physics
         }
 
 
+        /// <summary>
+        /// What a shot did when it touched something, as the list of decisions it is, in the order that is the behaviour
+        /// (#1316): the glass decides nothing; anything else static or kinematic ends the listening; a shot already
+        /// attached or culled is done; the stone and the drain spend it; a ball the structure does not hold bounces it; the
+        /// sweep decides which ball and where; a cutter strikes instead of landing; no free cell refuses it (<see cref="Refuse"/>);
+        /// and otherwise it lands (<see cref="Land"/>). True when it took a cell, or a cutter struck.
+        /// </summary>
         private bool ProcessContact(in QueuedContact contact)
         {
             CollidablePair pair = contact.Pair;
@@ -653,74 +660,90 @@ namespace Prazsky.BS3D.Physics
             //answered it from the plate's, for a shot attaching to the glass itself — gone with #432, above.)
             Vector3 clusterDrift;
 
-            if (other.Mobility == CollidableMobility.Dynamic && TryFindStructureBall(other.BodyHandle, out PhysicsBall hitBall))
+            //Another loose shot ball, or a released one on its way to the drain: neither is in the
+            //structure, so neither has a cell to offer and the shot bounces off it. A rare-event line in
+            //the manner of [cinematic] — a refusal happens a handful of times a level at worst, and when
+            //one is reported from play this is the only thing that says which of the two kinds it was.
+            if (other.Mobility != CollidableMobility.Dynamic || !TryFindStructureBall(other.BodyHandle, out PhysicsBall hitBall))
             {
-                //THE PREVIEW'S OWN ANSWER DECIDES WHICH BALL AND WHERE (#696): not the ball Bepu paired this contact with and
-                //the point it put it at, which are wherever the shot happened to be when the step ended, but the first
-                //surface the shot's straight flight met over the step - the very sweep the aim preview runs from the barrel.
-                //A contact the sweep does not explain keeps Bepu's answer only when it is a real touch.
-                if (!SweepDecides(contact, ref hitBall, ref worldContact, out swept, out touchCentre)) return false;
-
-                //THE ANCHOR CUT (#213) does not place a ball at all: what it strikes is destroyed, and it takes its
-                //turn before any of the placement below, none of which applies to a round that leaves no ball behind
-                if (physicsBall.Kind == BallKind.Cutter) return LandCutter(physicsBall, hitBall, contact);
-
-                solved = ShotPlacement.TrySolveAgainstBall(_map, hitBall, worldContact, _worldOffset, out cell,
-                    out clusterDrift);
-
-                //THE GHOST'S CELL, WHEN THE SHOT STRUCK THE BALL IT WAS SOLVED AGAINST (#1192): a cluster the last shot pushed
-                //moves in the few steps this one flies, and a touch near the line between two free cells then picks the
-                //other. The drift stays the one measured above: it is the hit ball's, and both cells are placed off it
-                if (solved && ShotPlacement.KeepsPromise(_map, hitBall, worldContact, _worldOffset, clusterDrift, cell,
-                        physicsBall.PromisedCell, physicsBall.PromisedAgainst))
-                    cell = physicsBall.PromisedCell.Value;
-            }
-            else
-            {
-                //Another loose shot ball, or a released one on its way to the drain: neither is in the
-                //structure, so neither has a cell to offer and the shot bounces off it. A rare-event line in
-                //the manner of [cinematic] — a refusal happens a handful of times a level at worst, and when
-                //one is reported from play this is the only thing that says which of the two kinds it was.
                 Console.WriteLine($"[shot] bounced off a loose ball (mobility {other.Mobility})");
                 return false;
             }
 
+            //THE PREVIEW'S OWN ANSWER DECIDES WHICH BALL AND WHERE (#696): not the ball Bepu paired this contact with and
+            //the point it put it at, which are wherever the shot happened to be when the step ended, but the first
+            //surface the shot's straight flight met over the step - the very sweep the aim preview runs from the barrel.
+            //A contact the sweep does not explain keeps Bepu's answer only when it is a real touch.
+            if (!SweepDecides(contact, ref hitBall, ref worldContact, out swept, out touchCentre)) return false;
+
+            //THE ANCHOR CUT (#213) does not place a ball at all: what it strikes is destroyed, and it takes its
+            //turn before any of the placement below, none of which applies to a round that leaves no ball behind
+            if (physicsBall.Kind == BallKind.Cutter) return LandCutter(physicsBall, hitBall, contact);
+
+            solved = ShotPlacement.TrySolveAgainstBall(_map, hitBall, worldContact, _worldOffset, out cell,
+                out clusterDrift);
+
+            //THE GHOST'S CELL, WHEN THE SHOT STRUCK THE BALL IT WAS SOLVED AGAINST (#1192): a cluster the last shot pushed
+            //moves in the few steps this one flies, and a touch near the line between two free cells then picks the
+            //other. The drift stays the one measured above: it is the hit ball's, and both cells are placed off it
+            if (solved && ShotPlacement.KeepsPromise(_map, hitBall, worldContact, _worldOffset, clusterDrift, cell,
+                    physicsBall.PromisedCell, physicsBall.PromisedAgainst))
+                cell = physicsBall.PromisedCell.Value;
+
             //Nothing free in either ring around what it hit. The shot does not stick, and that is an answer rather than a fault — see TryFindEmptyCellInSecondRing
             //on why the search is not simply widened until it succeeds.
-            if (!solved)
+            if (!solved) return Refuse(physicsBall, hitBall, contact, swept, touchCentre);
+
+            return Land(physicsBall, cell, clusterDrift, contact);
+        }
+
+        /// <summary>
+        /// No free cell in either ring round the ball the shot met (<see cref="ProcessContact"/>): the shot does not stick, strikes
+        /// once all the same (<see cref="PushRefused"/>), and is put back where it first touched to bounce as an ordinary body.
+        /// Always false: nothing landed.
+        /// </summary>
+        private bool Refuse(PhysicsBall physicsBall, PhysicsBall hitBall, in QueuedContact contact, bool swept, Vector3 touchCentre)
+        {
+            //The "both rings full" refusal, and on a level with empty growth room under the cluster it
+            //should be all but impossible — so when it fires it is nearly always saying that the layout
+            //reaches the field's WALL, where a flank ball has no lateral neighbour to offer. That is
+            //exactly what it said the first time it was switched on: one refusal in 34 varied-angle shots
+            //on Pinwheel, whose disc was drawn to the edge of its field. LevelGen refuses that shape now
+            //(LateralMargin), and this line is what would catch the next one.
+            //Once per shot: a refused shot goes on touching the structure for several steps, and a line a step buried the
+            //one that mattered (a Testbed run logged 184 of them for one shot). Marked on the shot itself and not by its
+            //body's handle, which Bepu hands to a later shot once this one is culled
+            if (!physicsBall.Refused)
             {
-                //The "both rings full" refusal, and on a level with empty growth room under the cluster it
-                //should be all but impossible — so when it fires it is nearly always saying that the layout
-                //reaches the field's WALL, where a flank ball has no lateral neighbour to offer. That is
-                //exactly what it said the first time it was switched on: one refusal in 34 varied-angle shots
-                //on Pinwheel, whose disc was drawn to the edge of its field. LevelGen refuses that shape now
-                //(LateralMargin), and this line is what would catch the next one.
-                //Once per shot: a refused shot goes on touching the structure for several steps, and a line a step buried the
-                //one that mattered (a Testbed run logged 184 of them for one shot). Marked on the shot itself and not by its
-                //body's handle, which Bepu hands to a later shot once this one is culled
-                if (!physicsBall.Refused)
-                {
-                    physicsBall.Refused = true;
-                    Console.WriteLine("[shot] bounced: no free cell in either ring");
+                physicsBall.Refused = true;
+                Console.WriteLine("[shot] bounced: no free cell in either ring");
 
-                    //A REFUSED SHOT STILL STRIKES (#1192, the owner: "even when the ball does not attach, the map should be
-                    //affected by the impact"), once a shot, as the line above is printed once (PushRefused). Before the
-                    //bounce below puts the shot back
-                    LastPush = PushRefused(hitBall, physicsBall, swept ? touchCentre : physicsBall.BallReference.Pose.Position.ToXna());
-                }
-
-                //A REFUSED SHOT BOUNCES (#696): it is put back where its surfaces first met the ball - the sweep let it fly the
-                //whole step, and it stands overlapping the structure by up to half a ball, which the solver would then push
-                //out slowly and badly - and from here it is an ordinary body again, turned by every contact it meets
-                //(ContactEvents.MarkBounced). It stays a listener, so a free cell it slides to is still a landing.
-                //(Applied at the end of the step's contacts, and marked only while it still listens: a shot that has already
-                //touched the stone this step is no longer a listener, and a mark on one would outlive its body.)
-                if (swept) _teleports.Add((physicsBall, touchCentre));
-                if (_contactEvents.IsListener(contact.EventSource)) _contactEvents.MarkBounced(physicsBall.BallReference.Handle);
-
-                return false;
+                //A REFUSED SHOT STILL STRIKES (#1192, the owner: "even when the ball does not attach, the map should be
+                //affected by the impact"), once a shot, as the line above is printed once (PushRefused). Before the
+                //bounce below puts the shot back
+                LastPush = PushRefused(hitBall, physicsBall, swept ? touchCentre : physicsBall.BallReference.Pose.Position.ToXna());
             }
 
+            //A REFUSED SHOT BOUNCES (#696): it is put back where its surfaces first met the ball - the sweep let it fly the
+            //whole step, and it stands overlapping the structure by up to half a ball, which the solver would then push
+            //out slowly and badly - and from here it is an ordinary body again, turned by every contact it meets
+            //(ContactEvents.MarkBounced). It stays a listener, so a free cell it slides to is still a landing.
+            //(Applied at the end of the step's contacts, and marked only while it still listens: a shot that has already
+            //touched the stone this step is no longer a listener, and a mark on one would outlive its body.)
+            if (swept) _teleports.Add((physicsBall, touchCentre));
+            if (_contactEvents.IsListener(contact.EventSource)) _contactEvents.MarkBounced(physicsBall.BallReference.Handle);
+
+            return false;
+        }
+
+        /// <summary>
+        /// The shot lands in <paramref name="cell"/> (<see cref="ProcessContact"/>), each step a method called in the order that
+        /// is the rule (#1316): the wildcard takes its colour, the ball is written into the cell and joined to the structure, the
+        /// glass takes the colour, the specials beside the cell are armed, the match and then the zap, the acid and the blast
+        /// take what they take, the shot pushes what it hit, what fell is marked loose, and the landing is printed and reported.
+        /// </summary>
+        private bool Land(PhysicsBall physicsBall, XZLevel cell, Vector3 clusterDrift, in QueuedContact contact)
+        {
             //What it was FIRED as, for the push's share (ShotPush.ShareFor), before the line below makes a wildcard Normal
             BallKind shotKind = physicsBall.Kind;
 
@@ -734,39 +757,142 @@ namespace Prazsky.BS3D.Physics
             //the honest answer: the ball's Type IS what the cycle was showing (GameplayScreen keeps it there
             //every frame it is in the air), so a wildcard that completes nothing lands as the colour the player
             //was looking at when it arrived.
-            if (physicsBall.Kind == BallKind.Wildcard)
+            if (physicsBall.Kind == BallKind.Wildcard) ResolveWildcard(physicsBall, cell);
+
+            //Only now is anything written, and the ball is then put in the cell and joined to the structure (PutInCell)
+            Vector3 restPosition = PutInCell(physicsBall, cell, clusterDrift, contact, out System.Numerics.Vector3 struckWith,
+                out float shotMass);
+
+            //The glass takes the colour that just arrived (#325), BEFORE the group is counted and after the
+            //attach above — which is the whole of where this may go. Before, and the ball is not in the lattice
+            //yet so there is nothing to be a neighbour of; after the release, and a shot that completes a group
+            //THROUGH a transparent ball would have been counted without it, which is precisely the shot the
+            //kind exists to make worth aiming. So the colouring is a step of the landing rather than a
+            //consequence of it, and the group check that follows sees a cluster the colouring has already
+            //finished changing.
+            //
+            //⚠ AND IT IS THE WHOLE CONNECTED BODY OF GLASS, not the panes touching the landing (#344). That
+            //makes this one step of the landing rather more than it was — a pane of a dozen can become a
+            //dozen-strong group of one colour here, which the release below then takes in full — but it does
+            //not move it: the colouring still finishes before anything is counted, so the census and the group
+            //check never see a half-coloured pane.
+            int coloured = ColourGlass(physicsBall, cell);
+
+            //WHICH BOMBS THIS LANDING ARMED (#326), read here and set off further down. It is the transparent
+            //ball's rule with a different effect on the end of it: a landing is a PLACE, and what goes off is
+            //what stands next to that place - which is the only version of "when it is hit" the player can
+            //watch happen and aim at, since they aim at the gap beside a ball and never at a ball itself.
+            //EVERY bomb beside the cell goes, not a chosen one, for ColourTransparentNeighbours' own reason:
+            //choosing among several would be invisible dice, two identical-looking landings doing different
+            //things.
+            //
+            //⚠ Collected BEFORE the release below and detonated AFTER it, and both halves are deliberate. The
+            //shot's own match runs FIRST: a player who lands beside a bomb while completing a group has earned
+            //that group, and a blast that ate it before it was counted would read as the game refusing a good
+            //shot. So the two compose, in the order the player did them. Reading the list afterwards is what
+            //lets the detonation re-check each cell, since the release may have taken it.
+            //The zaps beside it come off the same walk (#327): same trigger, same "collect before, fire after".
+            //
+            //⚠ THIS USED TO SAY "a bomb the release ORPHANS has already fallen and must not go off in mid-air",
+            //and #396 REVERSED that: a bomb that loses its last path to the glass now goes off where it hangs,
+            //because "it is separated, so it goes off" is the rule the kind always meant and a shot landing
+            //beside it was only the case that happened to be implemented. The rule is not stated here — the
+            //release itself carries it, in BallsConstraintsBuilder.ResolveDisconnected, so none of the four
+            //removals below (nor Tools/LevelGen/SagProbe, which repeats this whole sequence) needed a line.
+            CollectArmedSpecials(cell);
+
+            //And the game rule: three or more of a colour touching each other let go, and so does anything
+            //that was only held up by them
+            //THE ICE BREAKS INSIDE THIS CALL (#329), not around it like the three destroyers below. A frozen
+            //ball's trigger is the GROUP leaving rather than the landing, and this is the only place in the
+            //game where a group leaves — so the rule sits there and this list is only how the count gets back
+            //out. Nothing else on this path had to be added, and nothing in the Testbed or the sag probe did
+            //either, which is the whole argument for putting it there; see that method's remarks.
+            //Where the list of loose balls stood before this landing, so what it releases can be marked below (#410)
+            int fallingBefore = _fallingBalls.Count;
+
+            //The push's walk (#1192), on the structure as the shot found it and before anything leaves: a shot that
+            //completes a group made of all its cell's neighbours would otherwise find nothing round the emptied cell, and
+            //what that group hung from would not answer the blow (ShotPush.Prepare; given after the removals, below)
+            _push.Prepare(_physicsBalls, cell);
+
+            //The match, then the zap, the acid and the blast, in that order and over what each before it left (Release)
+            BallsReleased released = Release(physicsBall, coloured, out int colouredReleased);
+
+            //THE SHOT PUSHES WHAT IT HIT (#1192), and LAST: the cell was decided before anything moved, the body stands in
+            //it and its sockets were built with no error, and the four removals above have taken what they take. The balls
+            //the walk found take their shares whether they still hang or were just let go of: a group the shot knocked out
+            //leaves along its flight with its share, and does not drop as if nothing had hit it (#1249)
+            LastPush = _push.Deliver(_simulation, _physicsBalls, ShotPush.ImpulseOf(shotMass, struckWith, shotKind, PushFactor),
+                _pushFeel.MaxKick);
+
+            //Everything the four removals just let go of is LOOSE from here on, and a shot still in the air passes
+            //through it (#410; the filter is NarrowPhaseCallbacks'). Marked here because this is the one place a
+            //player's shot releases anything; PhysicsWorld.RetireBall clears the mark when the ball is culled.
+            for (int i = fallingBefore; i < _fallingBalls.Count; i++)
+                _contactEvents.MarkLoose(_fallingBalls[i].BallReference.Handle);
+
+            ReportLanding(physicsBall, coloured, colouredReleased, released);
+
+            //Reported whether or not anything fell: a shot that stuck without completing a group is still a
+            //resolved shot, and the streak rule has to hear about it. Taken before the release above could
+            //have moved anything, and in world frame — where the cell the ball landed in actually is, since
+            //everything downstream of this position is heard or seen at it (the thunk's panning, the award's
+            //flight) and none of it may be placed where the cluster merely used to hang.
+            //What it was fired as goes with it (#1273): a rainbow ball's landing is answered with a burst of its own, and by
+            //here the ball itself is an ordinary one of the colour it took
+            BallLanded?.Invoke(new BallLanding(released, restPosition, physicsBall.Type, cell, coloured,
+                _thawedCells.Count, _detonations, kind: shotKind, push: LastPush, colouredReleased: colouredReleased));
+
+            return true;
+        }
+
+        /// <summary>
+        /// A wildcard stops being one (#330, <see cref="Land"/>): it takes the colour that completes the most beside
+        /// <paramref name="cell"/>, or keeps the one it was showing beside nothing matchable, crossing into it over
+        /// <c>ClusterCollector.LOCK_FADE_SECONDS</c> (#437).
+        /// </summary>
+        private void ResolveWildcard(PhysicsBall physicsBall, XZLevel cell)
+        {
+            bool joined = _map.TryChooseWildcardColour(cell, out BallType wildcardColour, out int wildcardGroup);
+
+            //THE MOMENT IT STOPS BEING ONE IS THE MOMENT WORTH SEEING (#437). Until here the ball has been
+            //visibly, continuously dissolving between colours and never settling, which is the whole of how
+            //a wildcard says what it is; the instant it resolves, that motion simply stopped wherever the
+            //shared cycle happened to be, and an onlooker could not tell it from any other ball landing.
+            //So the ball crosses into its new colour the way every other change of look in this game does
+            //— two draws of it partitioning one ball's pixels, the colour it was wearing going out while
+            //the colour it has become comes in — over ClusterCollector.LOCK_FADE_SECONDS.
+            //
+            //The outgoing colour is the Type it arrives with, which the comment above already explains is
+            //what the cycle was showing, so this asks WildcardCycle nothing and #330's one clock stays the
+            //one clock. Only when the colour actually changes: a wildcard that completes nothing keeps
+            //what it had, and crossing a colour with itself draws two identical halves of one ball.
+            if (joined && wildcardColour != physicsBall.Type)
             {
-                bool joined = _map.TryChooseWildcardColour(cell, out BallType wildcardColour, out int wildcardGroup);
-
-                //THE MOMENT IT STOPS BEING ONE IS THE MOMENT WORTH SEEING (#437). Until here the ball has been
-                //visibly, continuously dissolving between colours and never settling, which is the whole of how
-                //a wildcard says what it is; the instant it resolves, that motion simply stopped wherever the
-                //shared cycle happened to be, and an onlooker could not tell it from any other ball landing.
-                //So the ball crosses into its new colour the way every other change of look in this game does
-                //— two draws of it partitioning one ball's pixels, the colour it was wearing going out while
-                //the colour it has become comes in — over ClusterCollector.LOCK_FADE_SECONDS.
-                //
-                //The outgoing colour is the Type it arrives with, which the comment above already explains is
-                //what the cycle was showing, so this asks WildcardCycle nothing and #330's one clock stays the
-                //one clock. Only when the colour actually changes: a wildcard that completes nothing keeps
-                //what it had, and crossing a colour with itself draws two identical halves of one ball.
-                if (joined && wildcardColour != physicsBall.Type)
-                {
-                    physicsBall.LockFromType = physicsBall.Type;
-                    physicsBall.LockFadeRemaining = ClusterCollector.LOCK_FADE_SECONDS;
-                }
-
-                if (joined) physicsBall.Type = wildcardColour;
-
-                physicsBall.Kind = BallKind.Normal;
-
-                //A rare-event line in the manner of the two below it: a handful a level at most, and it is what
-                //says whether the wildcards a level hands out are landing on anything worth completing
-                Console.WriteLine(joined
-                    ? $"[shot] wildcard landed as {physicsBall.Type} (was showing {physicsBall.LockFromType}), group of {wildcardGroup}"
-                    : $"[shot] wildcard landed beside nothing matchable, kept {physicsBall.Type}");
+                physicsBall.LockFromType = physicsBall.Type;
+                physicsBall.LockFadeRemaining = ClusterCollector.LOCK_FADE_SECONDS;
             }
 
+            if (joined) physicsBall.Type = wildcardColour;
+
+            physicsBall.Kind = BallKind.Normal;
+
+            //A rare-event line in the manner of the two below it: a handful a level at most, and it is what
+            //says whether the wildcards a level hands out are landing on anything worth completing
+            Console.WriteLine(joined
+                ? $"[shot] wildcard landed as {physicsBall.Type} (was showing {physicsBall.LockFromType}), group of {wildcardGroup}"
+                : $"[shot] wildcard landed beside nothing matchable, kept {physicsBall.Type}");
+        }
+
+        /// <summary>
+        /// Writes the shot into <paramref name="cell"/> (<see cref="Land"/>): the map, the structure array, the glide and the
+        /// body put in the cell (#265), its sockets, and the listening ended. Hands back where the ball comes to rest, and what it
+        /// struck with and weighs, read before its velocity is zeroed (#1192).
+        /// </summary>
+        private Vector3 PutInCell(PhysicsBall physicsBall, XZLevel cell, Vector3 clusterDrift, in QueuedContact contact,
+            out System.Numerics.Vector3 struckWith, out float shotMass)
+        {
             //Only now is anything written. The cell came back valid, so this cannot land out of bounds or on a
             //live ball — which used to be possible: the old ceiling path filled its out-cell in from the rounded
             //contact BEFORE testing bounds and occupancy, so a refused placement handed back a plausible-looking
@@ -791,8 +917,8 @@ namespace Prazsky.BS3D.Physics
 
             //What the shot carried into the cluster (#1192), read before the velocity is zeroed below and while the shot
             //still listens: it is handed to the balls round the cell once the landing is done (Push, further down)
-            System.Numerics.Vector3 struckWith = StrikeVelocity(contact.EventSource, physicsBall);
-            float shotMass = ShotMass(physicsBall);
+            struckWith = StrikeVelocity(contact.EventSource, physicsBall);
+            shotMass = ShotMass(physicsBall);
 
             //Both velocities, not just the linear one: residual spin would drag the constraint anchors that
             //are about to be created around with it
@@ -844,19 +970,15 @@ namespace Prazsky.BS3D.Physics
 
             if (_contactEvents.IsListener(contact.EventSource)) _contactEvents.Unregister(contact.EventSource);
 
-            //The glass takes the colour that just arrived (#325), BEFORE the group is counted and after the
-            //attach above — which is the whole of where this may go. Before, and the ball is not in the lattice
-            //yet so there is nothing to be a neighbour of; after the release, and a shot that completes a group
-            //THROUGH a transparent ball would have been counted without it, which is precisely the shot the
-            //kind exists to make worth aiming. So the colouring is a step of the landing rather than a
-            //consequence of it, and the group check that follows sees a cluster the colouring has already
-            //finished changing.
-            //
-            //⚠ AND IT IS THE WHOLE CONNECTED BODY OF GLASS, not the panes touching the landing (#344). That
-            //makes this one step of the landing rather more than it was — a pane of a dozen can become a
-            //dozen-strong group of one colour here, which the release below then takes in full — but it does
-            //not move it: the colouring still finishes before anything is counted, so the census and the group
-            //check never see a half-coloured pane.
+            return restPosition;
+        }
+
+        /// <summary>
+        /// The connected glass beside <paramref name="cell"/> takes the shot's colour (#325, #344, <see cref="Land"/>), in the map
+        /// and on its bodies. Hands back how many balls it coloured, listed in <c>_colouredCells</c>.
+        /// </summary>
+        private int ColourGlass(PhysicsBall physicsBall, XZLevel cell)
+        {
             int coloured = _map.ColourTransparentGroup(cell, physicsBall.Type, _colouredCells);
 
             for (int i = 0; i < coloured; i++)
@@ -874,50 +996,22 @@ namespace Prazsky.BS3D.Physics
                 glass.ColourFadeRemaining = ClusterCollector.COLOUR_FADE_SECONDS;
             }
 
-            //WHICH BOMBS THIS LANDING ARMED (#326), read here and set off further down. It is the transparent
-            //ball's rule with a different effect on the end of it: a landing is a PLACE, and what goes off is
-            //what stands next to that place - which is the only version of "when it is hit" the player can
-            //watch happen and aim at, since they aim at the gap beside a ball and never at a ball itself.
-            //EVERY bomb beside the cell goes, not a chosen one, for ColourTransparentNeighbours' own reason:
-            //choosing among several would be invisible dice, two identical-looking landings doing different
-            //things.
-            //
-            //⚠ Collected BEFORE the release below and detonated AFTER it, and both halves are deliberate. The
-            //shot's own match runs FIRST: a player who lands beside a bomb while completing a group has earned
-            //that group, and a blast that ate it before it was counted would read as the game refusing a good
-            //shot. So the two compose, in the order the player did them. Reading the list afterwards is what
-            //lets the detonation re-check each cell, since the release may have taken it.
-            //The zaps beside it come off the same walk (#327): same trigger, same "collect before, fire after".
-            //
-            //⚠ THIS USED TO SAY "a bomb the release ORPHANS has already fallen and must not go off in mid-air",
-            //and #396 REVERSED that: a bomb that loses its last path to the glass now goes off where it hangs,
-            //because "it is separated, so it goes off" is the rule the kind always meant and a shot landing
-            //beside it was only the case that happened to be implemented. The rule is not stated here — the
-            //release itself carries it, in BallsConstraintsBuilder.ResolveDisconnected, so none of the four
-            //removals below (nor Tools/LevelGen/SagProbe, which repeats this whole sequence) needed a line.
-            CollectArmedSpecials(cell);
+            return coloured;
+        }
 
-            //And the game rule: three or more of a colour touching each other let go, and so does anything
-            //that was only held up by them
-            //THE ICE BREAKS INSIDE THIS CALL (#329), not around it like the three destroyers below. A frozen
-            //ball's trigger is the GROUP leaving rather than the landing, and this is the only place in the
-            //game where a group leaves — so the rule sits there and this list is only how the count gets back
-            //out. Nothing else on this path had to be added, and nothing in the Testbed or the sag probe did
-            //either, which is the whole argument for putting it there; see that method's remarks.
-            //Where the list of loose balls stood before this landing, so what it releases can be marked below (#410)
-            int fallingBefore = _fallingBalls.Count;
-
-            //The push's walk (#1192), on the structure as the shot found it and before anything leaves: a shot that
-            //completes a group made of all its cell's neighbours would otherwise find nothing round the emptied cell, and
-            //what that group hung from would not answer the blow (ShotPush.Prepare; given after the removals, below)
-            _push.Prepare(_physicsBalls, cell);
-
+        /// <summary>
+        /// What the landing takes (<see cref="Land"/>): the match first (the ice thawing inside it, #329), then the zap (#327),
+        /// the acid (#328) and the blast (#326), each over what the one before it left, and the order is a ruling. Hands back how
+        /// much of the glass the landing coloured the match took (#1302).
+        /// </summary>
+        private BallsReleased Release(PhysicsBall physicsBall, int coloured, out int colouredReleased)
+        {
             BallsReleased released = BallsConstraintsBuilder.ReleaseSameTypeCluster(physicsBall, _physicsBalls,
                 _map, _simulation, _fallingBalls, _thawedCells, _detonations);
 
             //How much of the glass this landing coloured the match took with it (#1302: paid at the falling rate). Read off
             //the cells now, before the zap, the acid or a blast can empty any of them, so it is the match's glass alone
-            int colouredReleased = 0;
+            colouredReleased = 0;
             for (int i = 0; i < coloured; i++)
             {
                 XZLevel at = _colouredCells[i];
@@ -954,24 +1048,15 @@ namespace Prazsky.BS3D.Physics
                 released = released.Plus(BallsConstraintsBuilder.DetonateBombs(
                     _armedBombs, _physicsBalls, _map, _simulation, _fallingBalls, _detonations));
 
-            //THE SHOT PUSHES WHAT IT HIT (#1192), and LAST: the cell was decided before anything moved, the body stands in
-            //it and its sockets were built with no error, and the four removals above have taken what they take. The balls
-            //the walk found take their shares whether they still hang or were just let go of: a group the shot knocked out
-            //leaves along its flight with its share, and does not drop as if nothing had hit it (#1249)
-            LastPush = _push.Deliver(_simulation, _physicsBalls, ShotPush.ImpulseOf(shotMass, struckWith, shotKind, PushFactor),
-                _pushFeel.MaxKick);
+            return released;
+        }
 
-            //Everything the four removals just let go of is LOOSE from here on, and a shot still in the air passes
-            //through it (#410; the filter is NarrowPhaseCallbacks'). Marked here because this is the one place a
-            //player's shot releases anything; PhysicsWorld.RetireBall clears the mark when the ball is culled.
-            for (int i = fallingBefore; i < _fallingBalls.Count; i++)
-                _contactEvents.MarkLoose(_fallingBalls[i].BallReference.Handle);
-
-            //Reported whether or not anything fell: a shot that stuck without completing a group is still a
-            //resolved shot, and the streak rule has to hear about it. Taken before the release above could
-            //have moved anything, and in world frame — where the cell the ball landed in actually is, since
-            //everything downstream of this position is heard or seen at it (the thunk's panning, the award's
-            //flight) and none of it may be placed where the cluster merely used to hang.
+        /// <summary>
+        /// The landing's rare-event lines (<see cref="Land"/>): the glass it coloured (#325), the bombs, zaps and acids it set
+        /// off (#326, #396), and the ice it thawed (#329), each only when there was any.
+        /// </summary>
+        private void ReportLanding(PhysicsBall physicsBall, int coloured, int colouredReleased, BallsReleased released)
+        {
             //One line for the whole landing, and only when there was glass in it (#325): a level whose
             //transparent balls are not being coloured says so here instead of being diagnosed from
             //screenshots, and printing the release beside the count is what says whether the colouring
@@ -1002,13 +1087,6 @@ namespace Prazsky.BS3D.Physics
             //completed at all" — the two ways a level of ice fails to open, which look identical on screen.
             if (_thawedCells.Count > 0) Console.WriteLine($"[shot] thawed {_thawedCells.Count} frozen ball(s)"
                 + $" beside a group of {released.Matched}");
-
-            //What it was fired as goes with it (#1273): a rainbow ball's landing is answered with a burst of its own, and by
-            //here the ball itself is an ordinary one of the colour it took
-            BallLanded?.Invoke(new BallLanding(released, restPosition, physicsBall.Type, cell, coloured,
-                _thawedCells.Count, _detonations, kind: shotKind, push: LastPush, colouredReleased: colouredReleased));
-
-            return true;
         }
 
         /// <summary>
