@@ -20,6 +20,16 @@ Pravidla:
 
 ---
 
+## 2026-12-06 — #400 průchod 22 — desktop RDT-PC, Claude Code
+
+Hotovo: pět čtenářů přes merge od průchodu 21. Opraveno: `BalloonSkin` hledal nejbližší bod oblouku Newtonem z vlastního úhlu bodu a u středu misky (uvnitř evoluty) skončil na nejvzdálenějším bodě nebo v horším minimu; tlusté obrysy loga měly zub v U a D (d0538c07, test proti 4096 vzorkům, 6141 → 0). IlDiff hlásil SAME u prohozených polí structu, u změny DllImport, u InternalsVisibleTo a u `--only` bez shody (810da113). Zastaralé texty o domovech stylů míčků po #1322 (3c5ddb8d).
+
+⚠ Nález čtenáře z výpočtu (čára nad součtem prý příliš vysoko) se v záběru nepotvrdil: čára je uprostřed. Nález o vzhledu ověř pixely, než ho opravíš.
+
+Otevřené: verdikty #1323, #1309, #1326 na https://claude.ai/artifact/WEATWE6BjLJphWXNsRCrTY.
+
+---
+
 ## 2026-12-06 — #1309 #1326 pohár větší, okraj desek výraznější — desktop RDT-PC, Claude Code
 
 Hotovo: #1309 (merge b3bf4555) podle majitelova „Vrať“: pohár `SIZE` 1,6 (mezi 1,35 a 2,0), `NDC_X` −0,57, v nejbližším bodě houpání přejede ucho přes roh karty a nezakryje popisky. Užší obraz než 16:9 pohár zmenší poměrem stran (`WIDE_ASPECT`), kotva zůstává. #1326 (merge a34ab902): okraj desek 6 jednotek, kreslený na čtvrt pixelu, 80 % barvy scény.
