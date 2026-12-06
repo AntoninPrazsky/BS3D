@@ -20,6 +20,13 @@ Pravidla:
 
 ---
 
+## 2026-12-06 — #1317 Mars, Meadow, Outback a Volcano rozřezané do částí — desktop RDT-PC, Claude Code (bs3d-c2)
+
+Hotovo: každý ze čtyř efektů má složku `Shaders/<Scéna>/` s `Field.fxh` (výškové pole, které počítá i CPU zrcadlo) a `Surface.fxh` (osvětlená země). Podle scény k tomu `Moons`, `Water`, `Rivers` nebo `Bake`. V `.fx` zůstaly uniformy, vertex programy, vstupní body a techniky. Části jsou celé úseky řádků. Efekt složený z částí je znak po znaku původní soubor a `.xnb` vyšly bajt po bajtu stejné pro DX i GL. Testy čtou efekt celý přes `Repository.ShaderText`.
+⚠ `#include "../Rocks.fxh"` z podsložky funguje: překladač ho hledá od složky části.
+⚠ `git blame` na části potřebuje `-C`.
+Otevřené: Mountain, Circus, Moon, Acacia a Space zůstaly celé. Rozřezat je, až v nich bude práce.
+
 ## 2026-12-06 — #1318 dohody mezi shadery a C# — desktop RDT-PC, Claude Code (bs3d-c2)
 
 Hotovo: jméno pomocné funkce patří jednomu efektu (`ShaderHelperNamesTests`). Výjimkou jsou vstupní body průchodů a `TerrainHeight`/`TerrainHeightAt`/`PlainHeight`. Rozdílné funkce dostaly jméno svého efektu (`MarsCraterLayer`, `AuroraSastrugi`, `SaucerBulbs`, `ValueFbm3` a další) a `Blast.fx` bere `Hash21` z `Noise.fxh`. Všech 61 `.xnb` vyšlo pro DX bajt po bajtu stejně, změněných devět i pro GL. `ShaderConstantAgreementTests` porovnává 191 konstant shader/C# podle jména, šest pod jiným jménem a pět funkcí přepsaných člen po členu podle jejich čísel. Tabulka dohod je v `docs/rendering/noise-and-shared-headers.md`.

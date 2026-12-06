@@ -399,13 +399,7 @@ namespace BS3D.Tests
             //The grid's hole and the cut are made by the shader's own copies of MeadowCarve's numbers, which mirrorcheck (heights
             //only) and the coverage test (the C# numbers) cannot see: a copy that drifted would leave the sky showing through
             //the meadow in the gap, with everything else green. Every constant the shader names as the mirror's is compared
-            string source = null;
-            for (DirectoryInfo directory = new(AppContext.BaseDirectory); directory != null && source == null; directory = directory.Parent)
-            {
-                string candidate = Path.Combine(directory.FullName, "BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "Meadow.fx");
-                if (File.Exists(candidate)) source = File.ReadAllText(candidate);
-            }
-            Assert.NotNull(source);
+            string source = Repository.ShaderText("Meadow.fx");
 
             var mirror = new Dictionary<string, float>();
             foreach (FieldInfo field in typeof(MeadowCarve).GetFields(BindingFlags.Public | BindingFlags.Static))

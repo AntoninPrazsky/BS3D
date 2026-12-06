@@ -20,11 +20,8 @@ namespace BS3D.Tests
     /// </summary>
     public class MeadowStrokesSourceTests
     {
-        private static readonly string ShaderDirectory = Path.Combine("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders");
-
-        //The text of an effect file without its comments, so a word in a note is not taken for code
-        internal static string Code(string file) =>
-            Repository.Code(ShaderDirectory, file);
+        //The text of an effect without its comments, so a word in a note is not taken for code, its own parts written in
+        internal static string Code(string file) => Repository.Shader(file);
 
         [Fact]
         public void TheMeadowCombsNoNoiseAlongTheBearingToTheLens()
