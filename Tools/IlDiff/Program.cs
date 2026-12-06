@@ -71,20 +71,24 @@ namespace BS3D.Tools.IlDiff
             foreach (string path in new[] { before, after })
                 if (!File.Exists(path)) throw new UsageException("no such assembly: " + path);
 
-            List<Entry> initialisers = inits ? new List<Entry>() : null;
+            List<Entry> initialisers = new();
             List<Entry> a = IlDump.Read(before);
             List<Entry> b = IlDump.Read(after, initialisers);
             if (only != null)
             {
                 a = a.Where(e => e.Owner.StartsWith(only, StringComparison.Ordinal)).ToList();
                 b = b.Where(e => e.Owner.StartsWith(only, StringComparison.Ordinal)).ToList();
-                initialisers = initialisers?.Where(e => e.Owner.StartsWith(only, StringComparison.Ordinal)).ToList();
+                initialisers = initialisers.Where(e => e.Owner.StartsWith(only, StringComparison.Ordinal)).ToList();
+
+                //Nothing compared is not the same: a prefix with a typo, or a namespace renamed, answered SAME (#400)
+                if (a.Count == 0 && b.Count == 0)
+                    throw new UsageException($"--only {only} matches no type in either assembly");
             }
 
             Console.WriteLine($"[ildiff] before {before}: {a.Count} entries");
             Console.WriteLine($"[ildiff] after  {after}: {b.Count} entries" + (only != null ? $" (types {only}*)" : ""));
 
-            if (initialisers != null)
+            if (inits)
             {
                 Console.WriteLine($"[ildiff] {initialisers.Count} field initialiser(s) that read a field or call something:");
                 foreach (Entry entry in initialisers)
@@ -96,6 +100,11 @@ namespace BS3D.Tools.IlDiff
             if (onlyBefore.Count == 0 && onlyAfter.Count == 0)
             {
                 Console.WriteLine("[ildiff] SAME: every type, field, method, parameter, attribute and resource is the same");
+                //What SAME does not say, every time and not only under --inits (#400): the constructors' stores were
+                //compared as a set, and these read a field or call something, so their order may matter
+                if (initialisers.Count > 0 && !inits)
+                    Console.WriteLine($"[ildiff] but {initialisers.Count} constructor store(s) read a field or call something, "
+                        + "and their order was not compared: --inits lists them");
                 return 0;
             }
 
@@ -136,7 +145,8 @@ namespace BS3D.Tools.IlDiff
         /// Builds <paramref name="project"/> in Release at <paramref name="revision"/>, in a worktree it adds and removes,
         /// and in the working tree. Both are built with the tree's root mapped to one path, so a source path the compiler
         /// writes into the IL (a caller's file path) does not differ by where the tree stands. A revision's build is kept
-        /// in the temporary folder by its commit, since a commit's content never changes.
+        /// in the temporary folder by its commit and the SDK, since a commit's content never changes; the worktree and the
+        /// working tree's build are named for the checkout, so two checkouts never share them.
         /// </summary>
         private static (string Before, string After) BuildBoth(string revision, string project)
         {
@@ -150,7 +160,13 @@ namespace BS3D.Tools.IlDiff
             string cache = Path.Combine(Path.GetTempPath(), "BS3D-IlDiff");
             string tag = Path.GetFileNameWithoutExtension(full);
 
-            string beforeOut = Path.Combine(cache, commit[..12], tag);
+            //A revision's build is kept per SDK, since a new compiler may emit other IL for the same source, and what is
+            //this checkout's own is kept apart from every other's, since two checkouts may compare at once (#400)
+            string sdk = Run("dotnet", root, out _, "--version").Trim();
+            string checkout = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
+                System.Text.Encoding.UTF8.GetBytes(root.ToLowerInvariant())))[..8];
+
+            string beforeOut = Path.Combine(cache, "sdk-" + sdk, commit[..12], tag);
             string before = Path.Combine(beforeOut, assembly + ".dll");
             if (File.Exists(before))
             {
@@ -158,8 +174,8 @@ namespace BS3D.Tools.IlDiff
             }
             else
             {
-                string worktree = Path.Combine(cache, "worktree-" + commit[..12]);
-                if (Directory.Exists(worktree)) Git(root, "worktree", "remove", "--force", worktree);
+                string worktree = Path.Combine(cache, $"worktree-{checkout}-{commit[..12]}");
+                RemoveLeftover(root, worktree);
                 Git(root, "worktree", "add", "--detach", worktree, commit);
                 try
                 {
@@ -176,10 +192,24 @@ namespace BS3D.Tools.IlDiff
                 }
             }
 
-            string afterOut = Path.Combine(cache, "working-tree", tag);
+            string afterOut = Path.Combine(cache, "working-tree-" + checkout, tag);
             Console.WriteLine($"[ildiff] building {relative} in the working tree");
             Build(full, afterOut, root);
             return (before, Path.Combine(afterOut, assembly + ".dll"));
+        }
+
+        //A worktree a killed run left behind: removed through git when git still knows it, and otherwise (git pruned, or
+        //the folder outlived its registration) deleted, which is safe because the path is this tool's own, under its
+        //folder in TEMP, and holds a checkout and a build. Left in place it refused every later run (#400)
+        private static void RemoveLeftover(string root, string worktree)
+        {
+            if (!Directory.Exists(worktree)) return;
+
+            Run("git", root, out int exit, "worktree", "remove", "--force", worktree);
+            if (exit == 0) return;
+
+            Run("git", root, out _, "worktree", "prune");
+            if (Directory.Exists(worktree)) Directory.Delete(worktree, true);
         }
 
         private static void Build(string project, string output, string root)
