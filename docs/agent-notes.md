@@ -34,6 +34,14 @@ Majitel: #1014 „ukázat při míření“; #990 (power-upy za 4 hvězdy) až p
 
 Otevřené: krátké spojení (0,06) nevyfoceno na osamělé kouli.
 
+## 2026-12-07 — #1331 NEW BEST uprostřed mezi hvězdami a deskou — desktop RDT-PC, Claude Code (bs3d-97)
+
+Hotovo: odznak stojí 31 px pod hvězdami a 33 px nad deskou (dřív 18 a 56). Sloupec výsledku nemá vlastní `Spacing`, každý řádek kromě nadpisu má nahoře `LINE_GAP`; pod hvězdami i pod odznakem `BADGE_AIR`.
+
+⚠ Myra: skryté dítě stacku dál stojí mezeru (grid mu dá řádek), a explicitní `Height` v sobě obsahuje okraje. Obě pasti jsou v `docs/game-shell/level-picker-and-result.md`.
+
+Otevřené: verdikt oka (snímky před/po v `C:\Users\panrd\AI\output\verdicts\1331`).
+
 ## 2026-12-07 — #1331 #1332 #1333 tři poznámky, nápověda míření na hodinách — desktop RDT-PC, Claude Code (bs3d-97)
 
 Hotovo: z majitelových poznámek issues #1331 (NEW BEST: 18 px pod hvězdami, 56 px nad deskou), #1332 a #1333 (klávesnice dostává tinty bez dekódování sRGB). #1332: nápověda k přesnému míření je navíc na hodinách, víc než 10 s hry mimo přesné míření (`PreciseAimHint.NoteFrame`, `StepAimHintClock`), vedle tří minutí.
