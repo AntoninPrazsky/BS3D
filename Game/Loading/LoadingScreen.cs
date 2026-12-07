@@ -202,7 +202,9 @@ namespace BS3D.Loading
 
         /// <summary>
         /// The same on the Potato path (<c>potato</c>, the desktop, 2026-12-07), which builds no backdrop, city or scatter. A
-        /// Pi or a phone is several times slower; the rescale takes care of that from its first line on.
+        /// Pi or a phone is several times slower, and the rescale follows it from the fourth line on, "Inflating the bubbles":
+        /// the three before it finish sooner than <see cref="MIN_RESCALE_SECONDS"/>, so until then the bar runs at the desktop's
+        /// pace, and a machine far slower than the desktop sees it stand still once its pace is known, on its first start only.
         /// </summary>
         internal static readonly (string Line, float Seconds)[] PotatoReferenceTimeline =
         {
