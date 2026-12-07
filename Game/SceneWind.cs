@@ -14,7 +14,7 @@ namespace BS3D
     /// are accelerations at the top of a gust (see <see cref="WindField"/>) in units per second squared, gravity being
     /// 9.8, and they are <b>small on purpose</b>: how far a cluster sways depends far more on the level than on the wind —
     /// at the mountains' 0.16 the most compliant level shipped (Helix) sways its lowest balls about a unit, a tall stiff
-    /// one (Belfry, Pagoda) half of that, the 975-ball Spyglass a tenth, and a flat picture (Pennant, Heart) not at all —
+    /// one (Pagoda) half of that, the 975-ball Spyglass a tenth, and a flat picture (Pennant, Heart) not at all —
     /// and at three times that the compliant ones swung five units and resonated with the gust. The mountains and the
     /// storm are the windy ones (the mountains' snow is combed at four times the speed of the meadow's grass); the
     /// desert, the sea and the ice have steady air; the ground scenes and the beach a light one; and the scenes with no

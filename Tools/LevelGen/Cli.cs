@@ -327,7 +327,7 @@ namespace BS3D.Tools.LevelGen
                 //comment called itself the finale for its physics thesis — it keeps the thesis and gives up
                 //the slot. The unlock ramp is a function of position (MinStarsAt), so the swap costs it
                 //nothing; the gates and ScoreSim ran over the regenerated set.
-                Column(), Crown(), Horn(), Helix(), Spyglass(), Belfry(), Organ(), Pylon(), Lean(), Pagoda(),
+                Column(), Crown(), Horn(), Helix(), Spyglass(), Organ(), Pylon(), Lean(), Pagoda(), Belfry(),
 
                 //5. THE AURORA - "The Silhouettes" (#491, rebuilt in #736). Black figures again, but as SOLIDS
                 //since #736, each hung from the glass its own way (a screen, its own crown, a shoulder, a lid, a
@@ -561,7 +561,7 @@ namespace BS3D.Tools.LevelGen
             //never into the set - played with the Game's `levelfile=`, hung with `--sagfile=`, walked with
             //`--arrivalfile=` - so nothing the campaign counts (unlocks, blocks, ScoreSim's ceilings) moves.
             //The Concertina (#1290) is the owner's glass core, drawn so that it can be played: Prototype_Concertina.cs.
-            Design[] prototypes = { Butterfly(), Concertina(), BelfryInBands() };
+            Design[] prototypes = { Butterfly(), Concertina() };
 
             string campaignDir = LevelEmitter.OutDir;
             LevelEmitter.OutDir = Path.Combine(campaignDir, PROTOTYPES_DIR);

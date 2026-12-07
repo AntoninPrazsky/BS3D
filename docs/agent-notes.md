@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-07 — #1278 Belfry povýšen, šéf Věže — desktop RDT-PC, Claude Code
+
+Hotovo: pásy a prstence z prototypu `BelfryBands` jsou teď `Belfry` (35 střel, sklo po 5, par 60 s); prototyp smazán. Belfry se přesunul na konec Věže (40.), Organ, Pylon, Lean a Pagoda o místo výš. Hudba se vybírá podle místa v kapitole, proto `MusicOrder` nově řadí rodinu nebula: Belfry si nese orchestral, ostatní ve Věži mají svou dosavadní (Nebula, blok 9, se o místo posunula).
+
+Majitelův verdikt: jeden z nejlepších levelů, ne-li nejlepší; hudba atmosférická a napínavá; na čáře prohrál 5 ze 7 a chce to; kusy nepotřebuje. Pravidlo: poslední level kapitoly je nejtěžší, „boss level“.
+
+Otevřené: Organ (37 → 36).
+
 ## 2026-12-07 — #1278 Belfry v pásech, prototyp — desktop RDT-PC, Claude Code
 
 Hotovo: prototyp `BelfryBands` (v žádné sadě). Belfry, jak je ve hře, prohrává sám: spodní prstenec visí 0,5 nad čárou (mřížka ho dává 6,7), sonda prohrála 9 z 16. Prototyp: bez spodního prstence, pas jen jedna vrstva, pilíře v pásech po 3 vrstvách, zvon v hnědožlutých prstencích (krk nahoře jedna skupina s lanem). 46 skupin, 5 barev; na záznamu Belfry (35 střel, sklo po 5) sonda 31 (28–35), 2 z 16 bez kuliček, 1 na čáře.

@@ -42,6 +42,15 @@ namespace BS3D.Audio
                 "neon", "neon-breaks", "neon-frenchhouse-01", "neon-cyber", "neon-italo", "neon-darksynth", "neon-nudisco",
                 "neon-electro", "neon-frenchhouse-02", "neon-fm",
             },
+
+            //Belfry moved from the Tower's sixth place to its last, the chapter's boss level (the owner, 2026-12-07), and
+            //took Orchestral with it, which he praised on it; every other Tower level keeps the recording it had. The
+            //Nebula chapter (block 9, outside v1.0) plays the same family, so its sixth to tenth levels moved one along
+            ["nebula"] = new[]
+            {
+                "nebula", "nebula-berlin", "nebula-chillwave", "nebula-deephouse", "nebula-disco", "nebula-piano",
+                "nebula-shoegaze", "nebula-trance", "nebula-vapor", "nebula-orchestral",
+            },
         };
 
         /// <summary>

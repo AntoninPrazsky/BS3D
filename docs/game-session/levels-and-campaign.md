@@ -13,6 +13,7 @@ Part of [The game: a session](../game-session.md).
 
 The `block` field gives the order: the Meadow, Gallery, Coil, Tower, Silhouettes, Reveal, Quarry, Grid, Nebula, Big Top, Eruption, Spectrum, Arcade, Mirage (the owner's ordering: gentle to epic, with a lighter breather after a hard chapter). A block is one scene, dome, music theme, ball material and statable style. `Tools/LevelGen` writes the set (`CampaignSet.BLOCKS` is a table of sizes, not a constant, because a size that can differ is the thing that was learned); see "The campaign is fourteen blocks" in `docs/formats-and-tools.md`.
 
+- **A chapter ends on its hardest level, a boss level** (the owner, 2026-12-07, #1278): the Tower ends on Belfry, which he called one of the best levels he has played and lost at the line five times of seven ("you have to think and watch the level's structure"). Moving a level moves its music, which is picked by its place in the chapter, so the family's order (`MusicOrder.STATED`) moves with it: Belfry kept the recording he praised on it.
 - **Colossus** closes the Quarry and is its hardest level (#849): a giant holding the glass up on both arms, the arch between its legs and a crystal buried in its chest on a cord up through its head, in six colours with the glass every four shots.
 - **One** (Cannonball), the fourth level of the Meadow and the first pyramid after the three flat sheets (Pennant, Rainbow, Zigzag), is generated, its colours on its four walls (the two facing walls share one: the gun starts on +Z).
 - **The Coil swings** (slender links; deliberately not tall): its 12-14-deep layouts sit in **17-18-level** fields (eight of the ten at 18), the empty levels being the swing's clearance.
@@ -50,7 +51,7 @@ The `block` field gives the order: the Meadow, Gallery, Coil, Tower, Silhouettes
 - **The owner's own clears are the floor where there are any** (from the run's log): his typical clear and six keeps a level he takes more shots on than the probe from going tighter for him than for it (Teapot: 27 against 25).
 - ⚠ **A budget set to the probe's dearest deal is generous for everyone**: that rule, tried first, left him twenty balls on Umbrella and Bell.
 - ⚠ **Where the deals spread wide, the median and three runs the probe out of balls in more than three of sixteen**, and the budget is then the least that runs it out in at most three: Helix clears in 41 (38 to 48), and 45 ran six deals out where 48 runs three. Measure at the level's own entry, glass and all (`--play=`): a level file played on its own (`--playfile=`) plays without the glass moving, and there Helix took 50.
-- **A smaller step is more pressure, so the sag probe is run at every new budget**: none of the levels below hung in five orders; the closest the play probe's lowest ball came to the line was Fish's 0.9.
+- **A smaller step is more pressure, so the sag probe is run at every new budget**: none of the levels below hung in five orders but Belfry, the Tower's boss, once after 24 shots; the closest the play probe's lowest ball came to the line was Fish's 0.9.
 
 | Level | Budget, glass step | Before | Probe's clear (16 deals) | Probe out of balls | Owner's clears |
 |---|---|---|---|---|---|
@@ -59,6 +60,7 @@ The `block` field gives the order: the Meadow, Gallery, Coil, Tower, Silhouettes
 | 33 Horn | 44, 6 | 80, 6 | 41 (35 to 44) | 2 | 27, 31, 36, 37, 41 |
 | 34 Helix | 48, 5 | 66, 5 | 41 (38 to 48) | 3 | 28, 28, 30, 30, 34 |
 | 35 Spyglass | 35, 6 | 72, 6 | 31 (26 to 34) | 3 | 18, 20, 20, 21 |
+| 40 Belfry | 35, 5 | 84, 5 | 31 (28 to 35) | 2 | 20, 24; lost five at the line |
 | 41 Fish | 34, 7 | 46, 9 | 29 (27 to 32) | 1 | |
 | 42 Umbrella | 40, 8 | 54, 10 | 37 (33 to 39) | 0 | about 22 and 27 |
 | 43 Bell | 43, 9 | 54, 10 | 37 (35 to 42) | 3 | about 25 |
