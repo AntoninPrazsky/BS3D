@@ -11,7 +11,12 @@ namespace BS3D.Screens
     /// so the hint is also due once the player has spent more than <see cref="OUTSIDE_SECONDS"/> of play outside it
     /// (<see cref="NoteFrame"/>). The overview stays the player's to take, to see the island, the cluster and the gun; the card
     /// only says, every <see cref="OUTSIDE_SECONDS"/>, that the lean is there. This replaces #1012's "counted in shots, never in
-    /// seconds".</description></item>
+    /// seconds".
+    /// <para>
+    /// <b>The clock starts with the level's first shot.</b> Before it the player is reading the level, the one look from afar the
+    /// owner's note names as valid, and a scripted run that fires nothing (every <c>shot=</c> capture an agent takes past ten
+    /// seconds) would otherwise carry the card across the top of its frame.
+    /// </para></description></item>
     /// </list>
     /// Showing the hint starts both counts again, so the next showing needs a fresh run of misses or a fresh
     /// <see cref="OUTSIDE_SECONDS"/> outside the lean. Pure, a handful of fields, no allocation.
@@ -32,6 +37,7 @@ namespace BS3D.Screens
 
         private int _misses;
         private float _outside;
+        private bool _fired;
 
         //Whether each shot still in the air left from the lean, oldest first: shots resolve in the order they were fired,
         //so two in the air at once are each judged by their own lean. A ring of a fixed size, so nothing is allocated; a
@@ -46,6 +52,7 @@ namespace BS3D.Screens
         /// <summary>A shot has left the barrel; <paramref name="leaned"/> says it was fired from precise aim.</summary>
         public void NoteShotFired(bool leaned)
         {
+            _fired = true;
             if (_inFlight == IN_FLIGHT) return;
 
             _leaned[(_oldest + _inFlight) % IN_FLIGHT] = leaned;
@@ -86,6 +93,7 @@ namespace BS3D.Screens
         /// is doing what the hint says. Unless <paramref name="counting"/>, the clock holds where it is: something else has the
         /// player's attention or the lean cannot be taken (a card, a camera takeover, a decided level), and none of that is time
         /// the player chose the overview. Held, not started again, so a card arriving at the ninth second does not buy ten more.
+        /// Before the level's first shot (<see cref="NoteShotFired"/>) it does not run at all (the class remarks).
         /// </para>
         /// </summary>
         public bool NoteFrame(float elapsed, bool leaned, bool counting)
@@ -96,7 +104,7 @@ namespace BS3D.Screens
                 return false;
             }
 
-            if (!counting) return false;
+            if (!counting || !_fired) return false;
 
             _outside += elapsed;
             return _outside > OUTSIDE_SECONDS;
@@ -114,6 +122,7 @@ namespace BS3D.Screens
         {
             _misses = 0;
             _outside = 0f;
+            _fired = false;
             _oldest = _inFlight = 0;
         }
     }

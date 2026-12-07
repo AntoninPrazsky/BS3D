@@ -129,20 +129,47 @@ namespace BS3D.Tests
             return -1f;
         }
 
+        //A hint on a level whose first shot has been fired (and scored, so the misses' door stays shut): the clock runs from it
+        private static PreciseAimHint Playing()
+        {
+            var hint = new PreciseAimHint();
+            hint.NoteShotFired(leaned: false);
+            hint.NoteShotResolved(scored: true);
+            return hint;
+        }
+
+        [Fact]
+        public void TheClockWaitsForTheLevelsFirstShot()
+        {
+            //Reading the level from afar before the first shot is the player's: a minute of it shows nothing
+            var hint = new PreciseAimHint();
+            Assert.Equal(-1f, SecondsUntilDue(hint, 60f));
+            Assert.Equal(0f, hint.SecondsOutside);
+
+            //The first shot starts it, from the lean or not
+            hint.NoteShotFired(leaned: true);
+            hint.NoteShotResolved(scored: false);
+            Assert.InRange(SecondsUntilDue(hint, 60f), PreciseAimHint.OUTSIDE_SECONDS, PreciseAimHint.OUTSIDE_SECONDS + 1f / 30f);
+
+            //And a new level waits for its own first shot again
+            hint.BeginLevel();
+            Assert.Equal(-1f, SecondsUntilDue(hint, 60f));
+        }
+
         [Fact]
         public void TenSecondsOutsideTheLeanShowIt()
         {
             //"More than 10 seconds": due on the first frame past them, not one before
             Assert.Equal(10f, PreciseAimHint.OUTSIDE_SECONDS);
 
-            float seconds = SecondsUntilDue(new PreciseAimHint(), 60f);
+            float seconds = SecondsUntilDue(Playing(), 60f);
             Assert.InRange(seconds, PreciseAimHint.OUTSIDE_SECONDS, PreciseAimHint.OUTSIDE_SECONDS + 1f / 30f);
         }
 
         [Fact]
         public void ItComesBackEveryTenSecondsWhileThePlayerStaysOutside()
         {
-            var hint = new PreciseAimHint();
+            var hint = Playing();
 
             for (int showing = 0; showing < 5; showing++)
                 Assert.InRange(SecondsUntilDue(hint, 60f), PreciseAimHint.OUTSIDE_SECONDS, PreciseAimHint.OUTSIDE_SECONDS + 1f / 30f);
@@ -151,7 +178,7 @@ namespace BS3D.Tests
         [Fact]
         public void ThePlayerInTheLeanIsNeverShownItByTheClock()
         {
-            var hint = new PreciseAimHint();
+            var hint = Playing();
             Assert.Equal(-1f, SecondsUntilDue(hint, 120f, leaned: true));
             Assert.Equal(0f, hint.SecondsOutside);
         }
@@ -159,7 +186,7 @@ namespace BS3D.Tests
         [Fact]
         public void TheLeanStartsTheClockAgain()
         {
-            var hint = new PreciseAimHint();
+            var hint = Playing();
 
             //Nine seconds out, a moment in the lean, nine more out: never ten in one spell
             for (int round = 0; round < 10; round++)
@@ -175,7 +202,7 @@ namespace BS3D.Tests
         [Fact]
         public void TheClockHoldsWhilePlayIsNotRunningAndGoesOnAfter()
         {
-            var hint = new PreciseAimHint();
+            var hint = Playing();
 
             for (int frame = 0; frame < 6 * 60; frame++) hint.NoteFrame(1f / 60f, leaned: false, counting: true);
             float before = hint.SecondsOutside;
@@ -208,6 +235,7 @@ namespace BS3D.Tests
 
             //And a new level starts the clock again as it starts the misses
             for (int frame = 0; frame < 9 * 60; frame++) hint.NoteFrame(1f / 60f, leaned: false, counting: true);
+            Assert.True(hint.SecondsOutside > 8f);
             hint.BeginLevel();
             Assert.Equal(0f, hint.SecondsOutside);
         }

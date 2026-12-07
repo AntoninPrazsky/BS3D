@@ -619,17 +619,18 @@ namespace BS3D.Screens
 
         /// <summary>
         /// One frame of the precise-aim hint's clock (#1332, <see cref="PreciseAimHint.NoteFrame"/>): once the player has spent more
-        /// than <see cref="PreciseAimHint.OUTSIDE_SECONDS"/> of play outside the lean, the hint's card is put up, as the misses' door
-        /// puts it up. The clock counts only while the card could come and the lean could be taken: the Tutorial row on, the hint
-        /// armed on this level (so never before the lean's own card, and never in the benchmark's play), no card up or queued, no
-        /// camera takeover or tour holding the release, the level undecided. A pause and the result page cover this screen, so it
-        /// is not updated under them. On the frame's own seconds, real time (#1046).
+        /// than <see cref="PreciseAimHint.OUTSIDE_SECONDS"/> of play outside the lean, from the level's first shot, the hint's card is put
+        /// up, as the misses' door puts it up. The clock counts only while the card could come and the lean could be taken: the
+        /// Tutorial row on, the hint armed on this level (so never before the lean's own card, and never in the benchmark's play), no
+        /// card up or queued, the "fire" chip down (#925: one nudge at a time, and firing is the more basic one), no camera takeover
+        /// or tour holding the release, the level undecided. A pause and the result page cover this screen, so it is not updated
+        /// under them. On the frame's own seconds, real time (#1046).
         /// </summary>
         private void StepAimHintClock(float elapsed)
         {
             bool leaned = _preciseAim.Blend >= PreciseAimHint.LEANED_BLEND;
             bool counting = Game.IsTutorialEnabled && _tutorial.IsArmed(Tutorial.Lesson.AimHint) && !_tutorial.CardStands
-                && !CameraTakeoverEngaged && !_releasePending && !LevelDecided;
+                && !_fireHint.Showing && !CameraTakeoverEngaged && !_releasePending && !LevelDecided;
 
             if (!_aimHint.NoteFrame(elapsed, leaned, counting) || !_tutorial.Trigger(Tutorial.Lesson.AimHint)) return;
 
