@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-07 — #1278 Helix bere perly — desktop RDT-PC, Claude Code
+
+Hotovo: prototyp `HelixPearls` povýšen na Helix (level 34, `Helix.json`), pole 19, šroubovice 0,035 otáčky na vrstvu, rozpočet 48 a sklo po 5 (sonda 41, majitel 28–34). Na vlastním záznamu: sonda 41 (38–48, 3 z 16 bez kuliček), zavěšení 0 z 5, čára 4,1. Par 95 s místo 30.
+
+Rozhodnutí majitele (2026-12-07): level se mu líbí, je zábavný, délka sedí. Jednou prohrál na čáře (po 4 střelách, sklo ještě nesjelo, pata šroubovice o 8,6 níž): „přidává hře napětí a chceme to“. Nechávám to tak.
+
+Otevřené: Spyglass (35) jako další prototyp.
+
 ## 2026-12-07 — #1278 Helix mezi perlami, prototyp — desktop RDT-PC, Claude Code
 
 Hotovo: prototyp `HelixPearls` (v žádné sadě): šroubovice se otáčí pomaleji (0,035 otáčky na vrstvu místo 0,05), kolem ní 12 šňůr perel (zlatá šňůra, bílá perla-osmistěn, dvě kuličky šňůry, druhá perla), každá o vrstvu delší, konce se vinou proti šroubovici. Pole 19. Na záznamu Helix (48 střel, sklo po 5): sonda 41 (38–48), 3 z 16 bez kuliček, žádná ztráta na čáře.

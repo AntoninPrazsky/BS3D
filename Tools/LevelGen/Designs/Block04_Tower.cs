@@ -359,8 +359,8 @@ namespace BS3D.Tools.LevelGen
         //
         //  Horn  - the level gets BIGGER as it descends. The mass is back-loaded, so the budget is spent on a
         //          stalk and then the bell arrives.
-        //  Helix - the level is OPEN and turns, so its width is a function of height and the player can read a
-        //          whole turn of what is coming.
+        //  Helix - the level is OPEN and turns, so its width is a function of height and the player can read
+        //          most of a turn of what is coming.
         //  Lean  - the level WALKS SIDEWAYS out of the middle of the frame, so the gun has to follow it.
         //
         //All three are 24 or 20 levels deep in a field of 34 or 30 against the 18 the camera frames
@@ -494,9 +494,9 @@ namespace BS3D.Tools.LevelGen
         /// Two strands winding around a common axis, tied by a rung every <see cref="HELIX_RUNG_EVERY"/>th
         /// level — a double helix, and the one shape in the pack whose <b>width</b> is a function of height:
         /// nine cells across where the strands stand side by side, three where one is directly behind the
-        /// other, and a little over one whole turn from the glass to the floor. What that buys is the thing a
-        /// tall level is for — the player can see a full turn of what is descending and knows which strand will
-        /// be facing them when it arrives.
+        /// other, and most of a turn from the glass to the floor. What that buys is the thing a tall level is
+        /// for — the player can see what is descending turn towards them and knows which strand will be facing
+        /// them when it arrives.
         /// <para>
         /// <b>The rungs are why this is a level and not a pair of falling ribbons.</b> A strand is bonded to the
         /// glass at its own top cell and nowhere else, so a colour cut anywhere along it would drop everything
@@ -522,56 +522,50 @@ namespace BS3D.Tools.LevelGen
         /// or across the axis and both are crossings between blocks of dozens. Colour counts 105/107/112/114,
         /// best single shots 6 %, 6 %, 7 % and 12 %. Thinning <see cref="HELIX_STRAND"/> is what would end that:
         /// at 1.5 a strand drops to four cells on the unshifted levels against nine on the shifted ones, which
-        /// pinches every other level and starts stranding rim cells. It is also the lightest tall level here, so
-        /// the figure to watch in play is the opposite one — whether 66 shots is a loose budget for 438 balls.
+        /// pinches every other level and starts stranding rim cells.
+        /// </para>
+        /// <para>
+        /// Since #1278 it hangs among twelve strings of pearls (<see cref="HelixPearlsPart"/>) and turns slower
+        /// (<see cref="HELIX_TURNS_PER_LEVEL"/>): 724 balls, 64 groups and five colours where the helix alone had 438,
+        /// 16 and four. The play probe clears it in 41 shots (38 to 48 over sixteen deals, out of balls in three, none
+        /// lost to the line, its lowest ball never under 3.2 over it) where the helix alone took 10, and the sag probe
+        /// hung it 0 times in 5 with the line never nearer than 4.1.
         /// </para>
         /// </summary>
         private static Design Helix() => new()
         {
             File = "Helix.json",
             Name = "Helix",
-            Grid = 13,
+            //Nineteen wide since #1278, where it was thirteen for a pair of strands reaching 4.3 from the axis: the six
+            //cells more are the room its strings of pearls hang in
+            Grid = HELIX_PEARLS_GRID,
             Depth = 24,
             FieldLevels = 34,
             Scene = SceneKind.Mountain,
             Sky = 8,
             Music = MUSIC_TOWER,
                 Balls = BALLS_TOWER,
-            //48 since #1279 (66 before): the budget its prototype among pearls takes by "A level's budget", set on this
-            //entry so the owner plays the prototype at it; the helix alone takes 10. At this entry the play probe clears the
-            //prototype in 41 shots (38 to 48) and runs out of balls in three deals of sixteen; the probe's median and
-            //three, 45, ran it out in six, as its deals spread wide. The glass every 5 is kept: on a tall level the
-            //descent is how the level is fed
+            //48 and the glass every 5 since #1279 (66 before; "A level's budget"): the play probe clears it in 41 shots
+            //(38 to 48 over sixteen deals) and runs out of balls in three, where the median and three, 45, ran it out in
+            //six, as its deals spread wide; the owner cleared the prototype in 28, 28, 30, 30 and 34. The glass every 5 is
+            //kept: on a tall level the descent is how the level is fed
             Shots = 48,
             CeilingStep = 5,
-            Occupied = (r, ang, i, depth) => HelixStrand(r, ang, i) != 0 || HelixRung(r, ang, i, depth),
-            Colour = (r, ang, i, depth) =>
-            {
-                int strand = HelixStrand(r, ang, i);
-
-                //A rung cell outside both strands: it takes the colour of the strand it reaches from, so the
-                //two halves meet at the axis in different colours and neither is a group of its own
-                if (strand == 0)
-                {
-                    Untwist(r, ang, i * HELIX_TURNS_PER_LEVEL, out float along, out _);
-                    strand = along >= 0f ? 1 : -1;
-                }
-
-                return Band(i / HELIX_SEGMENT + (strand > 0 ? 0 : 2),
-                    new[] { BallType.Type1, BallType.Type7, BallType.Type3, BallType.Type5 });
-            },
+            OccupiedBlock = (x, z, i, d) => HelixPearlsPart(x, z, i) != 0,
+            BlockColour = HelixPearlsColour,
         };
 
-        //THE HELIX AMONG ITS PEARLS (#1278), A PROTOTYPE IN NO SET: the Tower's fourth level drawn to the length target,
-        //under the owner's rule of 2026-12-05 (a level is a form, not a likeness, judged from every side) and his choice
+        //THE HELIX AMONG ITS PEARLS (#1278): the Tower's fourth level drawn to the length target (the owner played it on
+        //2026-12-07: "this level I like and it is fun", the length right), under the owner's rule of 2026-12-05 (a level is a form, not a likeness, judged from every side) and his choice
         //of 2026-12-06 for the tall levels (a tall level keeps its premise; the pieces round it come down into view with
-        //the glass). The helix keeps its strands, rungs, segments and colours, and turns slower (PEARL_TWIST).
+        //the glass). The helix keeps its strands, rungs, segments and colours, and turns slower (HELIX_TURNS_PER_LEVEL).
         //
         //⚠ As shipped (0.05 turns a course) the helix is a soft spring: it hangs three units lower than a column of the
         //same depth, and a shot on a bottom segment set it bouncing under the line: the sag probe lost 1 order of 5
         //after two shots with the glass at rest, the play probe 1 deal of 16. At 0.035 a course a strand's disc stands
         //0.57 of a cell off the one above it where it stood 0.82, and the first shot leaves it 5.5 over the line where
-        //it left 4. A spine through the axis (1 and 4 balls a course by turns) stiffened it as much and more, but closed
+        //it left 4, and no probe loses it; the owner still lost it once at the line, after four shots with the glass at
+        //rest, and counts that tension the game wants (2026-12-07), so it stays. A spine through the axis (1 and 4 balls a course by turns) stiffened it as much and more, but closed
         //the gap between the strands that makes it a helix and not a twisted ribbon; rungs every third course did not
         //help reliably.
         //
@@ -583,7 +577,6 @@ namespace BS3D.Tools.LevelGen
         //⚠ Two strings a quarter turn apart in the off-axis ring at (6,4) and (4,6) stand 2.8 cells apart, and their
         //pearls on neighbouring courses touched through the lattice's half-cell shift: (6,3) and (3,6) stand 4.2 apart.
         private const byte HELIX_PEARLS_GRID = 19;
-        private const float PEARL_TWIST = 0.035f;  //turns a course: 0.84 over the layout, where the shipped 0.05 made 1.2
         private const int PEARL_MID_CORD = 2;      //cord balls between a string's two pearls
 
         //Each string by the plan cell its cord hangs from (a whole cell of the odd levels, Centred) and its length in
@@ -594,42 +587,13 @@ namespace BS3D.Tools.LevelGen
             (-7, 0, 16), (-6, -3, 17), (-3, -6, 18), (0, -7, 19), (3, -6, 20), (6, -3, 21),
         };
 
-        /// <summary>
-        /// The helix among its pearls, played under Helix's own entry (<c>level=Helix levelfile=</c>, 48 shots and the
-        /// glass every 5): 724 balls, 64 groups and five colours where the helix alone has 438, 16 and four. At that entry
-        /// the play probe clears it in 41 shots (38 to 48, out of balls in three deals of sixteen, none lost to the line,
-        /// its lowest ball never under 3.2 over it) where the helix alone takes 10; the sag probe, on the file with the
-        /// glass at rest, hung it 0 times in 5 with the line never nearer than 4.9.
-        /// </summary>
-        private static Design HelixAmongPearls() => new()
-        {
-            File = "HelixPearls.json",
-            Name = "HelixPearls",
-            Grid = HELIX_PEARLS_GRID,
-            Depth = 24,
-            FieldLevels = 34,
-            Scene = SceneKind.Mountain,
-            Sky = 8,
-            Music = MUSIC_TOWER,
-            Balls = BALLS_TOWER,
-            Shots = 48,
-            CeilingStep = 5,
-            OccupiedBlock = (x, z, i, d) => HelixPearlsPart(x, z, i) != 0,
-            BlockColour = HelixPearlsColour,
-        };
-
         /// <summary>0 air, 1 the helix, 2 a cord, 3 a pearl.</summary>
         private static int HelixPearlsPart(int x, int z, int i)
         {
             Centred(x, z, i, HELIX_PEARLS_GRID, out float dx, out float dz);
             float r = MathF.Sqrt(dx * dx + dz * dz), ang = MathF.Atan2(dz, dx);
             int k = 24 - 1 - i;     //courses down from the glass
-            if (HelixStrand(r, ang, i, PEARL_TWIST) != 0) return 1;
-            if (k % HELIX_RUNG_EVERY == 0)
-            {
-                Untwist(r, ang, i * PEARL_TWIST, out float along, out float across);
-                if (MathF.Abs(across) <= HELIX_RUNG_HALF && MathF.Abs(along) <= HELIX_RADIUS) return 1;
-            }
+            if (HelixStrand(r, ang, i) != 0 || HelixRung(r, ang, i, 24)) return 1;
 
             int axis = HELIX_PEARLS_GRID / 2;
             foreach ((int sx, int sz, int length) in PEARL_STRINGS)
@@ -666,10 +630,13 @@ namespace BS3D.Tools.LevelGen
 
             Centred(x, z, i, HELIX_PEARLS_GRID, out float dx, out float dz);
             float r = MathF.Sqrt(dx * dx + dz * dz), ang = MathF.Atan2(dz, dx);
-            int strand = HelixStrand(r, ang, i, PEARL_TWIST);
+            int strand = HelixStrand(r, ang, i);
+
+            //A rung cell outside both strands: it takes the colour of the strand it reaches from, so the two halves
+            //meet at the axis in different colours and neither is a group of its own
             if (strand == 0)
             {
-                Untwist(r, ang, i * PEARL_TWIST, out float along, out _);
+                Untwist(r, ang, i * HELIX_TURNS_PER_LEVEL, out float along, out _);
                 strand = along >= 0f ? 1 : -1;
             }
 
@@ -1573,18 +1540,21 @@ namespace BS3D.Tools.LevelGen
 
         //Each strand's centre runs at HELIX_RADIUS from the axis and the strand itself is a disc of
         //HELIX_STRAND. 2.6 and 1.7 leaves a 1.8-cell gap between the two strands - enough that they read as two,
-        //and not so much that either is thin enough to go lonely. The pair reaches 4.3 from the axis, inside the
-        //4.5 a 13-wide field allows.
+        //and not so much that either is thin enough to go lonely. The pair reaches 4.3 from the axis, and the strings
+        //of pearls hang seven out (PEARL_STRINGS).
         private const float HELIX_RADIUS = 2.6f;
         private const float HELIX_STRAND = 1.7f;
 
-        //18 degrees a level: 1.2 turns over the layout, and a little under a full turn across the eighteen
-        //levels the camera frames, so what the player can see IS one turn of the helix
-        private const float HELIX_TURNS_PER_LEVEL = 0.05f;
+        //12.6 degrees a level: 0.84 turns over the layout, and most of a turn across the eighteen levels the camera
+        //frames. 0.035 since #1278, where it was 0.05 (1.2 turns): a helix is a spring, and the faster turn stood each
+        //strand's disc 0.82 of a cell off the one above, so it hung three units lower than a column of the same depth
+        //and a shot on its foot bounced it past the line (see THE HELIX AMONG ITS PEARLS). 0.04 and 0.042 measured no
+        //reliable margin
+        private const float HELIX_TURNS_PER_LEVEL = 0.035f;
 
-        //1.1 and not 1. At 0.05 turns a level the strand frame comes back onto the lattice axes every fifth
-        //level, where a rung's half-width is compared against whole-number cell offsets: a threshold of exactly
-        //1 is then a coin toss on float dust out of the polar round-trip.
+        //1.1 and not 1. Where the strand frame lies on the lattice axes (at 0.035 turns a level, the foot; at 0.05,
+        //every fifth level), a rung's half-width is compared against whole-number cell offsets, and a threshold of
+        //exactly 1 is then a coin toss on float dust out of the polar round-trip.
         private const float HELIX_RUNG_HALF = 1.1f;
         private const int HELIX_RUNG_EVERY = 4;
         private const int HELIX_SEGMENT = 3;
@@ -1595,9 +1565,9 @@ namespace BS3D.Tools.LevelGen
         /// <c>(±HELIX_RADIUS, 0)</c> in the frame <see cref="Untwist"/> hands back — so there is one rotation to
         /// get wrong rather than two.
         /// </summary>
-        private static int HelixStrand(float r, float ang, int i, float turnsPerLevel = HELIX_TURNS_PER_LEVEL)
+        private static int HelixStrand(float r, float ang, int i)
         {
-            Untwist(r, ang, i * turnsPerLevel, out float along, out float across);
+            Untwist(r, ang, i * HELIX_TURNS_PER_LEVEL, out float along, out float across);
 
             float near = (along - HELIX_RADIUS) * (along - HELIX_RADIUS) + across * across;
             if (near <= HELIX_STRAND * HELIX_STRAND) return 1;
