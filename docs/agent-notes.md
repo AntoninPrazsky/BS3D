@@ -20,6 +20,20 @@ Pravidla:
 
 ---
 
+## 2026-12-07 — #1007 fyzický přílet, #1010 kinds v rotaci, #1327 kamera vs. shluk — desktop RDT-PC, Claude Code (bs3d-87)
+
+Hotovo #1007 (merge 9b38f8a1): přistálá koule se zploští do shluku, odrazí a usadí, sousedi uhnou (`BallArrival`, jen kreslení). `verdict-eye`, video v `C:\Users\panrd\AI\output\shot-arrival-1007`.
+
+Majitel 12-07: rychlost střely zůstává 200; duch zůstává vždy; fyzický přílet ano.
+
+#1010 zavřeno: obecné pravidlo „druh jednou zavedený zůstává v rotaci“ je v `levelgen-design-lessons.md` (merge 77e4ede8).
+
+#1327: kamera pádu se k visícím koulím 70 levelů v1.0 nepřiblíží pod 1,2 (11 016 letů), kód beze změny.
+
+⚠ Zploštění podél letu je z kamery hráče neviditelné (míří do hloubky obrazu). Osa musí jít do shluku.
+
+⚠ Na levelu 3 se seedem 3 střela hned spojí a odletí; přílet ukazuje seed 5.
+
 ## 2026-12-07 — #400 průchod 23 — desktop RDT-PC, Claude Code (bs3d-97)
 
 Hotovo: revize merge bez vlastní revize od průchodu 22 (#1327, #1328, #1329, #1331, #1332, #1333). Čisté jsou #1328, #1332 a #1333.
