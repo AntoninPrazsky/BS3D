@@ -38,6 +38,14 @@ namespace BS3D.Effects
     /// first stretch and the balls re-materialised mid-air as the schedule caught up. The pull reads exactly
     /// the same "is the subject under the water" question the fade answers with, off the sea's own level.
     /// </para>
+    /// <para>
+    /// <b>The whole shot stands under the glass ceiling</b> (#1327, the owner: with the plate low, the camera began over it
+    /// and then went through it, hit it or dodged it clumsily; "the camera should be under it, low, and the balls can be seen
+    /// from an angle"). <see cref="Begin"/> is handed the plate's underside and <see cref="Frame"/> keeps the lens
+    /// <see cref="GLASS_CLEARANCE"/> under it from the first frame, by lowering the elevation it looks from rather than by
+    /// pushing the lens: the orbit keeps its distance, the shot looks from the side where it would have looked from above,
+    /// and nothing moves at the moment the lens would have met the glass, because it never meets it.
+    /// </para>
     /// </summary>
     internal sealed class DropCinematic
     {
@@ -164,6 +172,22 @@ namespace BS3D.Effects
         //deep the WATER reads as opaque.
         private const float SUBMERGE_PULL_DEPTH = 8f;
 
+        //THE GLASS CEILING (#1327). How far under the plate's underside the lens is held, and how round the corner is where
+        //the arc's own height comes down under that line (a smooth minimum, so the lens's climb bends into the level rather
+        //than stopping on it). The plate is the only thing over the shot: the subject hangs from it or falls from under it,
+        //so a lens under the underside has a sight line to the balls that is under it too, and the glass is never between.
+        private const float GLASS_CLEARANCE = 1.5f;
+        private const float GLASS_SOFTNESS = 3f;
+
+        //How round the solid scenes' two other limits are (#1327): the floor over the stone and the mouth's cone, each a
+        //smooth bound instead of a clamp (KeepBallsInSight). Measured over DropCinematicPathTests' rolls, the worst
+        //acceleration of a solid scene's lens came down from about 3800 units/s^2 to under 800. The floor's is the smaller
+        //because its rounding lifts a lens near it, and under a low plate that lift is towards the glass: with the underside
+        //at y 0.3, a unit over a group released straight under it, the lens stays at least 1.4 under it (GLASS_CLEARANCE less
+        //the lift), and at y -3, a plate with hardly a cluster's room over the death line, 1.2.
+        private const float FLOOR_SOFTNESS = 2f;
+        private const float CONE_SOFTNESS = 4f;
+
         #endregion
 
         private bool _running;
@@ -182,11 +206,11 @@ namespace BS3D.Effects
         //way to the drain's axis rather than 60 % of it (#616).
         private float _funnelShare;
 
-        //The legs' progress, and the two elevation pulls, held at their furthest this shot (#616). They are
-        //functions of the pivot's height, and a subject whose lowest balls leave first can rise: fed straight
-        //through, the arc stepped back and the lens was asked to un-dive — the "cannot decide where to look".
-        //A pivot that climbs may slow the arc; it cannot reverse it.
-        private float _fall, _drain, _below, _dive, _submerge, _depth;
+        //The arc's depth, the drain leg's progress (the look-at's drift to the axis) and the two elevation pulls, held at their
+        //furthest this shot (#616). They are functions of the pivot's height, and a subject whose lowest balls leave first can
+        //rise: fed straight through, the arc stepped back and the lens was asked to un-dive — the "cannot decide where to
+        //look". A pivot that climbs may slow the arc; it cannot reverse it.
+        private float _drain, _dive, _submerge, _depth;
 
         //When the subject first went under the island's top face (the shot's own seconds), or -1 while it has not.
         private float _crossedAt;
@@ -206,6 +230,11 @@ namespace BS3D.Effects
         private bool _isSea;
         private float _seaLevelY;
 
+        //The highest the lens may stand this shot: GLASS_CLEARANCE under the plate's underside (#1327). Read once at Begin:
+        //the plate does not move under a takeover (CeilingDescent holds its steps), and one a step had already begun to
+        //slide is handed over where the slide ends. Infinite for a caller with no glass (the tests' plain flights).
+        private float _glassCap;
+
         /// <summary>
         /// Takes the camera. <paramref name="centre"/> is where the released group is at the moment it is
         /// cut loose, and <paramref name="playerEye"/> where the player is watching from — the shot is set
@@ -213,9 +242,11 @@ namespace BS3D.Effects
         /// side of it, which is the difference between a camera move and losing the player entirely.
         /// <paramref name="seaLevelY"/> is <see cref="SceneRenderer.SeaLevelY"/> — meaningless off the sea,
         /// so the caller may pass anything there; <see cref="_isSea"/> is what actually gates its use.
+        /// <paramref name="glassUnderside"/> is the ceiling plate's lower face, the lowest it will be this shot (#1327);
+        /// <see cref="float.PositiveInfinity"/> means no glass.
         /// </summary>
         public void Begin(SceneKind scene, Vector3 centre, Vector3 playerEye, int balls, Random random,
-            float seaLevelY)
+            float seaLevelY, float glassUnderside)
         {
             _running = true;
             EndedBy = "";
@@ -223,7 +254,7 @@ namespace BS3D.Effects
             _startY = centre.Y;
             _pivot = centre;
             _funnelShare = 0f;
-            _fall = _drain = _below = _dive = _submerge = _depth = 0f;
+            _drain = _dive = _submerge = _depth = 0f;
             _crossedAt = -1f;
             _subjectSeen = true;
             _stallY = centre.Y;
@@ -231,6 +262,7 @@ namespace BS3D.Effects
 
             _isSea = scene == SceneKind.Sea;
             _seaLevelY = seaLevelY;
+            _glassCap = glassUnderside - GLASS_CLEARANCE;
 
             //Where the player already is, so the swing is measured from their own view of the field
             Vector3 toEye = playerEye - centre;
@@ -370,10 +402,10 @@ namespace BS3D.Effects
         //a degree sign both came back as "r" on a Czech console, which made the figures unreadable), and the
         //machine's locale must not decide what a decimal point is in a log two machines get compared from.
         public string Describe() => string.Format(CultureInfo.InvariantCulture,
-            "radius {0:F0}->{1:F0}, elevation {2:F0}deg->{3:F0}deg, tilt {4:F1}deg, {5}",
+            "radius {0:F0}->{1:F0}, elevation {2:F0}deg->{3:F0}deg, tilt {4:F1}deg, {5}, under y {6:F1}",
             _radiusFall, _radiusOut,
             MathHelper.ToDegrees(_elevationFall), MathHelper.ToDegrees(_elevationOut),
-            MathHelper.ToDegrees(_rollAmplitude), _openBelow ? "under the island" : "over the mouth");
+            MathHelper.ToDegrees(_rollAmplitude), _openBelow ? "under the island" : "over the mouth", _glassCap);
 
         /// <summary>Drops everything, for a session being torn down under it.</summary>
         public void Reset()
@@ -397,21 +429,18 @@ namespace BS3D.Effects
         /// </summary>
         private void Frame()
         {
-            //Progress through each leg of the drop. Guarded divisors: a group released from below the island
-            //top (a late collapse into an already-drained field) would otherwise divide by nothing.
-            //Each held at its furthest this shot (#616 — see _fall), so the arc never runs backwards.
-            float fall = _fall = MathF.Max(_fall, Saturate((_startY - _pivot.Y) / MathF.Max(_startY - ISLAND_Y, 1f)));
+            //How far into the drain the subject is, for the look-at's drift to the axis below. Held at its furthest this shot
+            //(#616 — see _drain), so the arc never runs backwards.
             float drain = _drain = MathF.Max(_drain, Saturate((ISLAND_Y - _pivot.Y) / (ISLAND_Y - FUNNEL_BOTTOM_Y)));
-            float below = _below = MathF.Max(_below, Saturate((FUNNEL_BOTTOM_Y - _pivot.Y) / BELOW_LEG));
 
-            //The three legs are sequential by construction — each only starts once the one before it has
-            //finished — so averaging them gives one monotonic run from the release to the last of the drop,
-            //and every framing parameter is a three-key curve over it rather than a set of states.
-            //In an open scene the three are one curve through the same three anchors with no corner at the island's top or
-            //the throat's foot (#878): summed, the progress ran at a different rate on each side of the anchor, and the
-            //lens's climb or dive changed speed in one frame exactly as it passed the rim.
+            //The arc's progress over three legs - the fall to the island's top, the drain's throat, BELOW_LEG under it - is one
+            //curve through those anchors with no corner at any of them (SmoothProgress), and every framing parameter is a
+            //three-key curve over it rather than a set of states. Summed leg by leg, the progress ran at a different rate on
+            //each side of an anchor and the lens changed speed in one frame as it passed it: the open scenes lost that corner
+            //at the rim in #878, the solid scenes at the island's top and the throat's foot in #1327 (with the floor and the
+            //mouth's cone rounded, their worst acceleration went from about 3800 units/s^2 to under 800).
             float depth = _depth = MathF.Max(_depth, _startY - _pivot.Y);
-            float progress = _openBelow ? SmoothProgress(depth) : (fall + drain + below) / 3f;
+            float progress = SmoothProgress(depth);
 
             float radius = Key3(_radiusFall, _radiusDrain, _radiusOut, progress);
             float elevation = Key3(_elevationFall, _elevationDrain, _elevationOut, progress);
@@ -442,6 +471,16 @@ namespace BS3D.Effects
             {
                 float pivotOffAxis = MathF.Sqrt(_pivot.X * _pivot.X + _pivot.Z * _pivot.Z);
                 radius = SoftMax(radius, (RIM_REACH + pivotOffAxis) / MathF.Max(MathF.Cos(elevation), 0.3f), RIM_SOFTNESS);
+            }
+
+            //Under the glass (#1327): the lens's height over the subject is brought down under the plate's line by a smooth
+            //minimum, and the elevation is the angle that height makes at the orbit's own distance, so the shot looks from
+            //lower at the same range rather than standing lower nearer in. Applied before KeepBallsInSight, whose mouth cone
+            //then fits the reach to the height the lens actually has; its floor over the stone stays the last word.
+            if (float.IsFinite(_glassCap))
+            {
+                float rise = SoftMin(MathF.Sin(elevation) * radius, _glassCap - _pivot.Y, GLASS_SOFTNESS);
+                elevation = MathF.Asin(MathHelper.Clamp(rise / radius, -1f, 1f));
             }
 
             float azimuth = _azimuth + _orbitRate * _elapsed;
@@ -549,8 +588,10 @@ namespace BS3D.Effects
             //mouth out to its rim, and from below it a shot looks at the underside of the platform with the drop
             //hidden behind it. An open scene's goes round the rim instead and has no such floor to be lifted by
             //(#878): a floor that applied only while the subject was above the top, and the rim's push only after it,
-            //was a switch the lens crossed with its position jumping 9 units out of the way.
-            if (!_openBelow) lens.Y = MathF.Max(lens.Y, ISLAND_Y + STONE_CLEARANCE);
+            //was a switch the lens crossed with its position jumping 9 units out of the way. The floor is a smooth maximum
+            //(#1327): never under it, and with its corner rounded over FLOOR_SOFTNESS, because a lens held under the glass
+            //comes down onto it more often and a hard floor stopped its descent dead in one frame.
+            if (!_openBelow) lens.Y = SoftMax(lens.Y, ISLAND_Y + STONE_CLEARANCE, FLOOR_SOFTNESS);
             else lens = PushOutOfIsland(KeepOutsideRim(lens));
 
             //The mouth is the only hole in the stone, so a lens above it can see a ball below it only by
@@ -579,9 +620,13 @@ namespace BS3D.Effects
                 Vector2 flat = new(lens.X, lens.Z);
                 float reach = flat.Length();
 
-                if (reach > maxReach && reach > 1e-3f)
+                //A smooth minimum (#1327): never outside the cone, and with no corner where the reach meets it. Clamped hard,
+                //the reach turned in towards the axis in one frame (the solid scenes' worst kink, about 3800 units/s^2 at the
+                //roll DropCinematicPathTests found it at), and a lens held under the glass meets the cone lower, sooner and
+                //harder (4000).
+                if (reach > 1e-3f)
                 {
-                    flat *= maxReach / reach;
+                    flat *= SoftMin(reach, maxReach, CONE_SOFTNESS) / reach;
                     lens.X = flat.X;
                     lens.Z = flat.Y;
                 }
@@ -675,6 +720,10 @@ namespace BS3D.Effects
         //far apart, and with a slope that changes over a stretch instead of in one frame.
         private static float SoftMax(float a, float b, float softness) =>
             0.5f * (a + b + MathF.Sqrt((a - b) * (a - b) + softness * softness));
+
+        //And the smaller of two the same way: never above either, so a height it caps is under the cap on every frame.
+        private static float SoftMin(float a, float b, float softness) =>
+            0.5f * (a + b - MathF.Sqrt((a - b) * (a - b) + softness * softness));
 
         private static float Smoother(float t) => t * t * t * (t * (t * 6f - 15f) + 10f);
     }

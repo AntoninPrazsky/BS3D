@@ -72,7 +72,7 @@ namespace BS3D.Tests
         /// frame, the player watching from in front of the field, rolled by <paramref name="seed"/>.
         /// </summary>
         public static List<Frame> Fly(SceneKind scene, int seed, int balls, float frameSeconds = 1f / 60f, float seconds = 6.5f,
-            Func<float, Vector3> subjectAt = null)
+            Func<float, Vector3> subjectAt = null, float glassUnderside = float.PositiveInfinity)
         {
             subjectAt ??= Subject;
 
@@ -80,7 +80,7 @@ namespace BS3D.Tests
             Vector3 start = subjectAt(0f);
             Vector3 playerEye = new(0f, 6f, 38f);
 
-            cinematic.Begin(scene, start, playerEye, balls, new Random(seed), SEA_LEVEL_Y);
+            cinematic.Begin(scene, start, playerEye, balls, new Random(seed), SEA_LEVEL_Y, glassUnderside);
 
             List<Frame> frames = new();
 
