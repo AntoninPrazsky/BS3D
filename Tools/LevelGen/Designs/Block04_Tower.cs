@@ -914,11 +914,11 @@ namespace BS3D.Tools.LevelGen
         /// reads mushy.
         /// </para>
         /// <para>
-        /// Coloured per sleeve in alternating quadrant arcs on the diagonals
-        /// (<see cref="SPYGLASS_QUADRANT_TWIST"/>), the core in two halves, the bulb all cyan. Opposite
-        /// same-colour quadrants never touch, so every group is one arc and releasing any of them orphans
-        /// nothing. The top level carries all six sleeve colours; only cyan lives below, on the
-        /// always-shootable tip.
+        /// Since #1278 every course of every tube is a ring of its own (<see cref="SpyglassColour"/>), two colours by
+        /// turns, the bulb all cyan: 975 balls, 41 groups and five colours where arcs running each tube's height made
+        /// 11 groups in seven. The play probe clears it in 31 shots (26 to 34 over sixteen deals, out of balls in
+        /// three, none lost to the line) where the arcs took 10, and the sag probe hung it 0 times in 5 with the line
+        /// never nearer than 6.1.
         /// </para>
         /// </summary>
         private static Design Spyglass() => new()
@@ -931,15 +931,15 @@ namespace BS3D.Tools.LevelGen
             Scene = SceneKind.Mountain,
             Sky = 8,
             Music = MUSIC_TOWER,
-                Balls = BALLS_TOWER,
-            //35 since #1279 (72 before): the budget its prototype in rings takes by "A level's budget", set on this entry
-            //so the owner plays the prototype at it; the spyglass in arcs takes 10. At this entry the play probe clears
-            //the prototype in 31 shots (26 to 34) and runs out of balls in three deals of sixteen. The glass every 6 is
-            //kept: on a tall level the descent is how the level is fed
+            Balls = BALLS_TOWER,
+            //35 since #1279 (72 before), by "A level's budget": the play probe clears it in 31 shots (26 to 34) and runs
+            //out of balls in three deals of sixteen at 35, the least that runs it out in at most three; the owner
+            //cleared it in 18, 20, 20 and 21. The glass every 6 is kept: on a tall level the descent is how the level
+            //is fed
             Shots = 35,
             CeilingStep = 6,
             Occupied = (r, ang, i, depth) => SpyglassOccupied(r, i),
-            Colour = (r, ang, i, depth) => SpyglassColour(r, ang, i),
+            Colour = (r, ang, i, depth) => SpyglassColour(r, i),
         };
 
         //The three tubes' radii. Each facing pair (3.5/3.6 and 1.7/1.8) is deliberately one lattice step
@@ -958,15 +958,9 @@ namespace BS3D.Tools.LevelGen
         private const int SPYGLASS_MID_FLOOR = 8;
         private const int SPYGLASS_OUTER_FLOOR = 15;
 
-        //0.125 of a turn shears SectorIndex's boundaries onto the diagonals (45/135/225/315 degrees), so
-        //each quadrant is centred on a lattice axis and its arc is rounded off symmetrically
-        private const float SPYGLASS_QUADRANT_TWIST = 0.125f;
-
-        private static readonly BallType[] SPYGLASS_OUTER_PAIR = { BallType.Type12, BallType.Type4 };  //navy, white
-        private static readonly BallType[] SPYGLASS_MID_PAIR = { BallType.Type1, BallType.Type2 };     //red, green
-        private static readonly BallType[] SPYGLASS_CORE_HALVES = { BallType.Type6, BallType.Type7 };  //magenta, yellow
-
-        //THE SPYGLASS IN RINGS (#1278), A PROTOTYPE IN NO SET: the Tower's fifth level drawn to the length target, under
+        //THE SPYGLASS IN RINGS (#1278): the Tower's fifth level drawn to the length target (the owner played it on
+        //2026-12-07: he likes it and it is fun, simple at first sight and in the end dense, a while to clear; it needs no
+        //pieces round it, and it is a level where he reached for the special balls), under
         //the owner's rule of 2026-12-05 (a level is a form, not a likeness, judged from every side). The tubes stand as
         //they are, cell for cell; what changes is the colour. As shipped every tube was cut into arcs running its whole
         //height (seven colours, eleven groups, cleared in 10 shots). Here every course of every tube is a RING of its own,
@@ -984,37 +978,6 @@ namespace BS3D.Tools.LevelGen
         //the outer tube's top ring emptied the field, which the gate refuses).
         private const int SPYGLASS_RING = 1;     //courses to a ring
 
-        /// <summary>
-        /// The spyglass in rings, played under Spyglass's own entry (<c>level=Spyglass levelfile=</c>, 35 shots and the
-        /// glass every 6): 975 balls, 41 groups and five colours where the spyglass in arcs has 975, 11 and seven. At that
-        /// entry the play probe clears it in 31 shots (26 to 34, out of balls in three deals of sixteen, none lost to the
-        /// line) where the arcs take 10; the sag probe, on the file with the glass at rest, hung it 0 times in 5 with the
-        /// line never nearer than 6.1.
-        /// </summary>
-        private static Design SpyglassInRings() => new()
-        {
-            File = "SpyglassRings.json",
-            Name = "SpyglassRings",
-            Grid = 13,
-            Depth = 22,
-            FieldLevels = 30,
-            Scene = SceneKind.Mountain,
-            Sky = 8,
-            Music = MUSIC_TOWER,
-            Balls = BALLS_TOWER,
-            Shots = 35,
-            CeilingStep = 6,
-            Occupied = (r, ang, i, depth) => SpyglassOccupied(r, i),
-            Colour = (r, ang, i, depth) =>
-            {
-                if (i <= SPYGLASS_BULB_TOP) return BallType.Type5;          //cyan bulb
-                bool even = (i / SPYGLASS_RING) % 2 == 0;
-                if (r <= SPYGLASS_CORE || r > SPYGLASS_MID_OUT)
-                    return even ? BallType.Type12 : BallType.Type4;         //navy and white, the rod and the outer tube
-                return even ? BallType.Type1 : BallType.Type7;              //red and yellow, the middle tube
-            },
-        };
-
         /// <summary>The three tubes and the bulb - the constants above are the whole of it.</summary>
         private static bool SpyglassOccupied(float r, int i)
         {
@@ -1028,19 +991,19 @@ namespace BS3D.Tools.LevelGen
         }
 
         /// <summary>
-        /// Cyan bulb, halved core, quadrant-arced sleeves. The radius picks the section exactly as
-        /// <see cref="SpyglassOccupied"/> does, so occupancy and colour cannot disagree about which tube
-        /// a cell is in.
+        /// Cyan bulb, then a ring a course in each tube, two colours by turns. The radius picks the section exactly
+        /// as <see cref="SpyglassOccupied"/> does, so occupancy and colour cannot disagree about which tube a cell
+        /// is in.
         /// </summary>
-        private static BallType SpyglassColour(float r, float ang, int i)
+        private static BallType SpyglassColour(float r, int i)
         {
-            if (i <= SPYGLASS_BULB_TOP) return BallType.Type5;        //cyan - the bulb, one 63-ball group
+            if (i <= SPYGLASS_BULB_TOP) return BallType.Type5;                 //cyan - the bulb, one 63-ball group
 
-            if (r <= SPYGLASS_CORE) return Sector(ang, 0f, 2, SPYGLASS_CORE_HALVES);
+            bool even = (i / SPYGLASS_RING) % 2 == 0;
+            if (r <= SPYGLASS_CORE || r > SPYGLASS_MID_OUT)
+                return even ? BallType.Type12 : BallType.Type4;               //navy and white, the rod and the outer tube
 
-            return r <= SPYGLASS_MID_OUT
-                ? Sector(ang, SPYGLASS_QUADRANT_TWIST, 4, SPYGLASS_MID_PAIR)
-                : Sector(ang, SPYGLASS_QUADRANT_TWIST, 4, SPYGLASS_OUTER_PAIR);
+            return even ? BallType.Type1 : BallType.Type7;                    //red and yellow, the middle tube
         }
 
         /// <summary>

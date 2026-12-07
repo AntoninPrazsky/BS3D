@@ -58,6 +58,7 @@ The `block` field gives the order: the Meadow, Gallery, Coil, Tower, Silhouettes
 | 32 Crown | 29, 6 | 44, 9 | 25 (24 to 28) | 0 | 16, 20, 23 |
 | 33 Horn | 44, 6 | 80, 6 | 41 (35 to 44) | 2 | 27, 31, 36, 37, 41 |
 | 34 Helix | 48, 5 | 66, 5 | 41 (38 to 48) | 3 | 28, 28, 30, 30, 34 |
+| 35 Spyglass | 35, 6 | 72, 6 | 31 (26 to 34) | 3 | 18, 20, 20, 21 |
 | 41 Fish | 34, 7 | 46, 9 | 29 (27 to 32) | 1 | |
 | 42 Umbrella | 40, 8 | 54, 10 | 37 (33 to 39) | 0 | about 22 and 27 |
 | 43 Bell | 43, 9 | 54, 10 | 37 (35 to 42) | 3 | about 25 |

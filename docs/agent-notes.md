@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-07 — #1278 Spyglass povýšen — desktop RDT-PC, Claude Code
+
+Hotovo: prstence z prototypu `SpyglassRings` jsou teď `Spyglass` (35 střel, sklo po 6, par 50 s); prototyp smazán. Majitel ho dohrál za 18, 20, 20 a 21; sonda 31 (26–34), 3 z 16 bez kuliček, sag 0 z 5 (čára 6,1).
+
+Majitelův verdikt: líbí se a baví, na první pohled jednoduchý a nakonec hutný („jako seřezávat šunku z kýty“, vrstvy zůstávají viset jako sukně); kusy kolem nepotřebuje. Poprvé chtěl speciální kuličky: prisma, když nabitá barva ležela pod vrstvami a nechtěl ztratit strike.
+
+Otevřené: další prototyp Věže, Belfry (36).
+
 ## 2026-12-07 — #1278 Spyglass v prstencích, prototyp — desktop RDT-PC, Claude Code
 
 Hotovo: prototyp `SpyglassRings` (v žádné sadě): dalekohled beze změny tvaru, každá vrstva každého tubusu je prstenec svou barvou (námořnická/bílá, červená/žlutá, azurový okulár). 5 barev a 41 skupin místo 7 a 11. Na záznamu Spyglass (35 střel, sklo po 6): sonda 31 (26–34), 3 z 16 bez kuliček. Bez přidaných kusů (975 kuliček, nejtěžší ve Věži).
