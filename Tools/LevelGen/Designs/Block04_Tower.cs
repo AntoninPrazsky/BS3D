@@ -1254,32 +1254,29 @@ namespace BS3D.Tools.LevelGen
         }
 
         /// <summary>
-        /// A four-legged mountain pylon felled leg by leg - the block's physics thesis (and its finale until #501 put Pagoda last)
-        /// stated loudest. A solid 5x5 cap bonds to the glass; four 2x2 legs splay outward from under it,
-        /// stepping one cell out in x AND z every <see cref="PYLON_LEG_BAND"/>-level band with a
-        /// one-column overlap at every step, so a leg is bonded vertically through every step and never
-        /// hangs on diagonals alone - which is the gate's SECOND check, in the measured contact graph,
-        /// because a step landed on the wrong parity fails silently. Three closed girdle rings and a cap
-        /// collar tie all four legs: cut a leg band and the leg's lower run re-hangs from the ring below
-        /// the cut, off the other three legs - the structure argues back, and every felled leg makes the
-        /// survivor stance springier. 580 balls drawn.
+        /// A four-legged mountain pylon felled leg by leg, the Tower's ninth level, before its boss (the owner, 2026-12-07:
+        /// "strong, dramatic, dense, hard"). A solid 5x5 cap bonds to the glass; four 2x2 legs splay outward from under it,
+        /// stepping one cell out in x AND z every <see cref="PYLON_LEG_BAND"/>-level band with a one-column overlap at every
+        /// step, so a leg is bonded vertically through every step and never hangs on diagonals alone - which is the gate's
+        /// SECOND check, in the measured contact graph, because a step landed on the wrong parity fails silently. Three
+        /// closed girdle rings and a cap collar tie all four legs: cut a leg band and the leg's lower run re-hangs from the
+        /// ring below the cut, off the other three legs - the structure argues back, and every felled leg makes the
+        /// survivor stance springier. 580 balls, 43 groups, five colours.
         /// <para>
-        /// <b>⚠ This is the level #301 was reported on, and its present figures are the sag probe's</b> -
-        /// the shipped truss (24 deep, feet at anchor 12, two-level rings) lost all five probe orders, three
-        /// of them on the FIRST shot, the glass at rest. What ships now reads <b>1 of 5, four orders
-        /// clearing the level outright</b> - see Depth and PYLON_RINGS for what moved and what was measured
-        /// out on the way (the twin-loop graft among the casualties).
+        /// <b>It loses at the line, and that is the level</b>: an asymmetric cut near the feet (an opened ring corner, a
+        /// severed band's foot cantilevered on a ring, a swinging bare leg) dips the truss 6 to 7 units. #301 raised its
+        /// feet four levels to keep them off the line; the play probe loses the same 3 deals of 16 at either height, so
+        /// since #1278 it hangs where the Tower's levels hang, its feet on level 8. The owner lost it many times and called
+        /// it strong, and reached for the Cut on it.
         /// </para>
         /// <para>
         /// Third check: the opening frame must show spread feet plus two rings, so it reads as a truss and
         /// not as Carousel's rails-and-decks - the splay is the distinctness argument, protect it.
         /// </para>
         /// <para>
-        /// Legs alternate their primary with white down four four-level bands, primary at the FEET - the
-        /// end the opening frame reads - and white at the top, where the cap's quadrant columns carry all
-        /// four primaries against the glass instead; the rings are brown closed loops of their own. Worst
-        /// single shot is the widest ring whole, 96 balls (16 %) - a designed release, the "re-hangs off
-        /// its own girdle rings" premise - and the difficulty is sequencing, not any one group.
+        /// Since #1278: the play probe clears it in 29 shots (26 to 31 over sixteen deals, out of balls in three, three
+        /// lost to the line) where it took 21 in four bands and six colours; at its budget the sag probe hung it once in 5, after 14 shots,
+        /// and never with the glass at rest.
         /// </para>
         /// </summary>
         private static Design Pylon() => new()
@@ -1287,36 +1284,24 @@ namespace BS3D.Tools.LevelGen
             File = "Pylon.json",
             Name = "Pylon",
             Grid = 15,
-            //24 until #301, and the four levels came off the BOTTOM - the probe's finding, after both of the
-            //recorded ring levers were measured and neither closed it, is that the fault was never one
-            //member: the shipped truss started its feet 5.78 over the line and every asymmetric cut near
-            //them - an opened ring corner, a severed band's foot cantilevered on a ring, a swinging bare
-            //leg - dipped 6 to 7 units, three distinct mechanisms against one 1-unit margin. No bracing
-            //scheme closed that gap (the readings are on the issue); height did. Shedding the lowest leg
-            //band starts the feet 8.90 over the line (measured at settle) and shortens every pendulum, and
-            //with the gentler splay (PYLON_FOOT_ANCHOR 11) and the taller rings it is what took the probe
-            //from 5 of 5 losing on the first shot to 1 of 5 (four orders clearing the level whole; the one
-            //loss lands near shot ten, its exact number wobbling with the solver's thread order). Ball
-            //count 612 -> 580: one band traded for the rings' third levels.
+            //24 until #301, and the four levels came off the BOTTOM: the shipped truss lost all five sag orders, three on the
+            //first shot. Shedding the lowest leg band shortened every pendulum, and with the gentler splay (PYLON_FOOT_ANCHOR
+            //11), the taller rings and the cap collar it took the sag probe from 5 of 5 to 1 of 5. Ball count 612 -> 580:
+            //one band traded for the rings' third levels
             Depth = 20,
-            FieldLevels = 32,
+            //28 since #1278 (32 before, which #301 added to keep it off the line): the feet on level 8, where the Tower's
+            //levels hang theirs. The play probe loses 3 deals of 16 at either height
+            FieldLevels = 28,
             Scene = SceneKind.Mountain,
             Sky = 8,
             Music = MUSIC_TOWER,
             Balls = BALLS_TOWER,
-            //32 since #1279 (74 before): the budget its prototype in bands takes by "A level's budget", set on this entry
-            //so the owner plays the prototype at it
+            //32 since #1279 (74 before), by "A level's budget": the play probe clears it in 29 shots (26 to 31) and runs out
+            //of balls in three deals of sixteen at the median and three; the owner cleared it in 16, 16 and 24
             Shots = 32,
-            //#288: 6 until the owner reported nearly every shot ending in "The cluster reached the line", and
-            //this one is not a tight margin - the two clocks disagreed outright, the fault LevelGen's own
-            //header records for the pictures. At the shipped depth of 24 the lowest ball started 6.16 over
-            //the line and six bought TWELVE descents at 0.60, i.e. 7.20 - an UNTOUCHED Pylon was past the
-            //line on its eleventh descent, at shot 66 of 74, the last eight shots unusable however well
-            //aimed. That is what the owner was working around by throwing shots away: a miss does not grow
-            //the cluster downwards. Nine buys eight descents, 4.80, against the 8.90 the depth-20 truss now
-            //starts with (#301) - about 4.1 left at budget's end, clear of any measured swing. Nine is kept
-            //rather than re-tightened: this level's swings are the deepest in the pack, and the headroom is
-            //what they land in.
+            //Nine, the pack's slowest glass, and kept: this level's swings are the deepest in the pack and the headroom is
+            //what they land in. With the glass every 6 the play probe lost six deals of 16 to the line, at 9 three. (#288:
+            //at 6 and the old 74 shots an untouched Pylon was past the line on its eleventh descent)
             CeilingStep = 9,
             OccupiedBlock = (x, z, i, depth) =>
                 PylonLeg(x, z, i) != 0 || PylonCap(x, z, i) || PylonRing(x, z, i),
@@ -1357,58 +1342,39 @@ namespace BS3D.Tools.LevelGen
         //ring a heavier one-ink target. What answered the sag instead was height off the line, the gentler
         //splay, the taller rings and the cap collar - see Depth and PYLON_RINGS.
 
-        //THE PALETTE IS A PYLON'S OWN, AND IT IS FOUR INKS RATHER THAN SIX (#417). It was red, blue, green
-        //and magenta on the legs and the cap, white between them and brown on the girdles, and the owner
-        //played it and said: cut the number of colours down, they do not go together. Six was never a
-        //decision either - the four primaries are one per leg, which the geometry wanted so the four legs
-        //could be told apart, and nothing ever chose the SET.
+        //THE PYLON IN BANDS (#1278): the Tower's eighth level drawn to the length target (the owner played it on 2026-12-07:
+        //strong, dramatic, dense and hard, lost at the line many times, the Cut makes sense on it; it moved to the
+        //chapter's ninth place, before Belfry), under the owner's rule of 2026-12-05 (a level is a form, not a likeness,
+        //judged from every side). The truss stands cell for cell; what changed is its height (see FieldLevels) and colour.
         //
-        //This is a transmission pylon, standing on a snow mountain, drawn in ice. So it takes the palette a
-        //pylon actually has: galvanised steel, and the red-and-white warning bands a tall mast carries.
-        //Silver girdles, legs banded red and white from the feet up, and a cap of steel and shadow.
+        //  - FIVE INKS: the cap's four quadrants are four (the cap is the anchor course, and four inks there is the
+        //    shortest clear: at two, two shots empty the field), the girdles brown, and a leg wears its own quadrant's ink
+        //    and the opposite one's by turns, the opposite one in the band under the cap, so no band meets its own
+        //    quadrant. It had six (#417): four primaries, white between the leg courses and brown, because the leg tops'
+        //    white could not be a cap ink; the opposite quadrant's ink can.
+        //  - THE LEGS IN BANDS OF TWO COURSES (PYLON_BAND) where they were four: 8-ball groups a player fells a leg by, 43
+        //    groups where it had 27.
         //
-        //⚠ SIX INKS IS FORCED, AND MEASURING THAT IS MOST OF WHAT THIS ISSUE COST. The obvious reading of
-        //"cut the number of colours down" is to give the cap two inks diagonally and let the four legs share
-        //- the legs never touch each other, so nothing merges. It was tried and the generator refused it in
-        //one line: **the cap is the ANCHOR COURSE**, so the number of colours standing on it is the level's
-        //floor on shots. Four inks up there is why the probe reads "no fewer than 4"; at two, TWO shots empty
-        //the whole field (the cap goes, and everything under it orphans). Cutting the cap is a difficulty
-        //change wearing a palette's clothes.
-        //
-        //What the cap may NOT take is equally measured. Not the girdles' ink: the cap collar (PYLON_RINGS'
-        //first entry) runs i = 14..16 and the cap owns 16, so a collar cell at 15 sits directly under a cap
-        //cell, and sharing joins them into a 108-ball group. Not the legs' upper band either: that band is
-        //white all the way to 15 and meets the cap at 16. So the floor is four cap inks + one for the rings
-        //+ one for the leg tops = SIX, and six is what this level has. The legs' lower band is free to reuse
-        //a cap ink, because it never reaches the cap.
-        //
-        //So the count stays, the structure stays, and only the SET changes - which is the half of the report
-        //that was actually about colour. It was red, blue, green and magenta: four saturated primaries, one
-        //per leg, picked so the four legs could be told apart and never picked as a set. This is a
-        //transmission pylon standing on a snow mountain and drawn in ice, so it takes a pylon's own palette -
-        //galvanised steel, shadowed steel, warning red and rust - with rusted iron on the girdles and the
-        //white warning band between the leg courses. Nothing blue, green or magenta is left in it.
-        //
-        //⚠ Each ink still serves ONE LEG AND ONE CAP QUADRANT, which is worth keeping for a reason that is
-        //not the look: it is what keeps the four roughly even (48-68 balls each). Banding all four legs in
-        //one colour was measured too and passes every gate identically, but it leaves three of the cap inks
-        //on 16, 24 and 24 balls - colours the magazine would deal a handful of times in a 580-ball level.
-        private static readonly BallType[] PYLON_PRIMARIES =
+        //No pieces hang round it: the girdles already stand out to the field's margin.
+        private const int PYLON_BAND = 2;      //courses to a leg's colour band
+
+        //The cap's quadrants, NE, SE, SW and NW: a transmission pylon's palette, galvanised and shadowed steel and the
+        //red-and-white warning bands; each ink serves one cap quadrant and two legs, which keeps them roughly even
+        private static readonly BallType[] PYLON_INKS =
         {
             BallType.Type11,  //galvanised steel - NE
             BallType.Type8,   //shadowed steel - SE
             BallType.Type1,   //warning red - SW
-            BallType.Type9,   //rust - NW
+            BallType.Type4,   //white - NW
         };
 
-        private const BallType PYLON_WHITE = BallType.Type4;     //the white warning band between the courses
         private const BallType PYLON_STEEL = BallType.Type10;    //rusted iron, the girdle rings
 
         /// <summary>The NE leg's low corner index at one layout level - the splay schedule in one line.</summary>
         private static int PylonLegAnchor(int i) => PYLON_FOOT_ANCHOR - i / PYLON_LEG_BAND;
 
         /// <summary>
-        /// Which leg a cell is on: 0 none, then 1 NE, 2 SE, 3 SW, 4 NW - <see cref="PYLON_PRIMARIES"/>'s
+        /// Which leg a cell is on: 0 none, then 1 NE, 2 SE, 3 SW, 4 NW - <see cref="PYLON_INKS"/>'s
         /// order plus one. The other three legs are the NE leg mirrored about the centre in x, z or both,
         /// so there is one splay schedule to get wrong rather than four.
         /// </summary>
@@ -1453,23 +1419,20 @@ namespace BS3D.Tools.LevelGen
         }
 
         /// <summary>
-        /// Legs first - ring corners belong to them, so the test order IS that rule - then the cap's
-        /// quadrant columns, then the rings. A leg's four bands alternate primary/white from the FEET up
-        /// (primary at the feet, white at the top, the cap carrying the primaries against the glass); the
-        /// cap's centre row and column (index 7) fall to the low side, so the quadrant columns are
-        /// 36/24/24/16 over its four levels, the smallest still far above <see cref="LevelGates.MIN_GROUP"/>.
+        /// Legs first (ring corners belong to them, so the test order IS that rule), a band of <see cref="PYLON_BAND"/>
+        /// courses at a time from the cap down: the opposite quadrant's ink under the cap, then the leg's own, by turns.
+        /// Then the cap's quadrant columns (its centre row and column fall to the low side), then the girdles.
         /// </summary>
         private static BallType PylonColour(int x, int z, int i)
         {
             int leg = PylonLeg(x, z, i);
             if (leg != 0)
-                return (i / PYLON_LEG_BAND) % 2 == 0 ? PYLON_PRIMARIES[leg - 1] : PYLON_WHITE;
-
-            if (PylonCap(x, z, i))
             {
-                int quadrant = x >= 8 ? (z >= 8 ? 0 : 1) : (z >= 8 ? 3 : 2);   //NE, SE, SW, NW
-                return PYLON_PRIMARIES[quadrant];
+                int band = (PYLON_CAP_FLOOR - 1 - i) / PYLON_BAND;     //0 the band under the cap
+                return band % 2 == 0 ? PYLON_INKS[(leg + 1) % 4] : PYLON_INKS[leg - 1];
             }
+
+            if (PylonCap(x, z, i)) return PYLON_INKS[x >= 8 ? (z >= 8 ? 0 : 1) : (z >= 8 ? 3 : 2)];   //NE, SE, SW, NW
 
             //Whole brown loops, deliberately, and it is a measured choice (#301): cut into two inks so that
             //no shot could take a whole ring, the probe read 5 of 5 in every such configuration - an OPENED
@@ -1477,78 +1440,6 @@ namespace BS3D.Tools.LevelGen
             //lengthen, and a released loop at least goes symmetrically. The loop being a one-shot 25-121 ball
             //release is the design's own "re-hanging itself off its own girdle rings" premise.
             return PYLON_STEEL;
-        }
-
-        //THE PYLON IN BANDS (#1278), A PROTOTYPE IN NO SET: the Tower's eighth level drawn to the length target, under the
-        //owner's rule of 2026-12-05 (a level is a form, not a likeness, judged from every side). The truss stands as it
-        //stands (the cap, the four splayed legs, the collar and the three girdles, cell for cell); what changes is its
-        //height and its colour.
-        //
-        //  - IT HANGS WHERE THE TOWER'S LEVELS HANG: its feet on the field's level 8 (a field of 28) where #301 had raised
-        //    them to 12 (a field of 32) to keep it off the line. The owner's rule of 2026-12-02 is that a level is not made
-        //    safe by height, and the play probe loses the same 3 deals of 16 at either height: its losses are the truss's
-        //    swings (6 to 7 units), which four more levels of air did not buy off.
-        //  - FIVE COLOURS WHERE IT HAD SIX: the cap's four quadrants stay four inks (steel, shadow, red and white; the cap
-        //    is the anchor course, and four is the shortest clear), the girdles brown, and a leg wears its own quadrant's
-        //    ink and the opposite one's by turns, so the band under the cap never meets its own quadrant. The white the
-        //    leg tops needed is now one of the four.
-        //  - THE LEGS IN BANDS OF TWO COURSES (PYLON_BANDS_BAND) where they were four: 8-ball groups a player fells a leg
-        //    by, 43 groups where it had 27.
-        //
-        //No pieces hang round it: the girdles already stand out to the field's margin.
-        private const int PYLON_BANDS_FIELD = 28;    //the feet on level 8, as the Tower's levels hang
-        private const int PYLON_BANDS_BAND = 2;      //courses to a leg's colour band
-
-        //The cap's quadrants, NE, SE, SW and NW; a leg wears its own and its opposite's by turns
-        private static readonly BallType[] PYLON_BANDS_INKS =
-        {
-            BallType.Type11,  //galvanised steel - NE
-            BallType.Type8,   //shadowed steel - SE
-            BallType.Type1,   //warning red - SW
-            BallType.Type4,   //white - NW
-        };
-
-        /// <summary>
-        /// The pylon in bands, played under Pylon's own entry (<c>level=Pylon levelfile=</c>, 32 shots and the glass every
-        /// 9): 580 balls, 43 groups and five colours where the shipped pylon has 580, 27 and six. At that entry the play
-        /// probe clears it in 29 shots (26 to 31, out of balls in three deals of sixteen, three lost to the line) where the
-        /// shipped one takes 21 and loses three; the sag probe, on the file with the glass at rest, hung it 0 times in 5
-        /// with the line never nearer than 0.1.
-        /// </summary>
-        private static Design PylonInBands() => new()
-        {
-            File = "PylonBands.json",
-            Name = "PylonBands",
-            Grid = 15,
-            Depth = 20,
-            FieldLevels = PYLON_BANDS_FIELD,
-            Scene = SceneKind.Mountain,
-            Sky = 8,
-            Music = MUSIC_TOWER,
-            Balls = BALLS_TOWER,
-            Shots = 32,
-            CeilingStep = 9,
-            OccupiedBlock = (x, z, i, depth) => PylonLeg(x, z, i) != 0 || PylonCap(x, z, i) || PylonRing(x, z, i),
-            BlockColour = PylonBandsColour,
-        };
-
-        /// <summary>
-        /// Legs first (ring corners belong to them), a band of <see cref="PYLON_BANDS_BAND"/> courses at a time from the cap
-        /// down: the opposite quadrant's ink under the cap, then the leg's own, by turns. Then the cap's quadrants, then the
-        /// girdles brown, whole loops (#301: an opened loop swings further than a missing one).
-        /// </summary>
-        private static BallType PylonBandsColour(int x, int z, int i)
-        {
-            int leg = PylonLeg(x, z, i);
-            if (leg != 0)
-            {
-                int band = (PYLON_CAP_FLOOR - 1 - i) / PYLON_BANDS_BAND;     //0 the band under the cap
-                return band % 2 == 0 ? PYLON_BANDS_INKS[(leg + 1) % 4] : PYLON_BANDS_INKS[leg - 1];
-            }
-
-            if (PylonCap(x, z, i)) return PYLON_BANDS_INKS[x >= 8 ? (z >= 8 ? 0 : 1) : (z >= 8 ? 3 : 2)];
-
-            return PYLON_STEEL;   //rusted iron, the girdles
         }
 
         #endregion

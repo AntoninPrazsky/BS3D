@@ -327,20 +327,11 @@
       "par": 55
     },
     {
-      "file": "Pylon.json",
-      "name": "Pylon",
-      "block": "The Tower",
-      "shots": 32,
-      "minStars": 52,
-      "ceilingStep": 9,
-      "par": 45
-    },
-    {
       "file": "Lean.json",
       "name": "Lean",
       "block": "The Tower",
       "shots": 78,
-      "minStars": 54,
+      "minStars": 52,
       "ceilingStep": 6,
       "par": 45
     },
@@ -349,9 +340,18 @@
       "name": "Pagoda",
       "block": "The Tower",
       "shots": 78,
-      "minStars": 55,
+      "minStars": 54,
       "ceilingStep": 5,
       "par": 55
+    },
+    {
+      "file": "Pylon.json",
+      "name": "Pylon",
+      "block": "The Tower",
+      "shots": 32,
+      "minStars": 55,
+      "ceilingStep": 9,
+      "par": 60
     },
     {
       "file": "Belfry.json",
