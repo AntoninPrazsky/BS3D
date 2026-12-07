@@ -17,21 +17,42 @@ namespace BS3D.Effects
     /// <b>Why the ending waits.</b> Until #434 a line loss went straight from the frame a ball crossed to the
     /// result page — the owner's report is that there was no way to see what had happened or why. The hold is
     /// the whole point of the feature and not a delay bolted to it: the net is flaring, the camera is arriving,
-    /// and a player who has just lost gets a second to watch it rather than a page of numbers.
+    /// and a player who has just lost gets a moment to watch it rather than a page of numbers.
     /// </para>
     /// <para>
-    /// <b>It is not skippable, and that is deliberate</b> where the drop cinematic is. That one runs on a win
-    /// and a player who wants the next level should not have to sit through it; this one is under two seconds
-    /// and is the explanation of a loss. A skip here would be a player dismissing the only answer the game
-    /// gives them to <i>why</i>.
+    /// <b>And the world slows while it waits</b> (#1330, the owner: a car crash seen through adrenaline, "time for a
+    /// short moment of sadness, a breath, and then Retry"). The one exception to the game's real time (#1046): the drop
+    /// cinematic and the Cut still run at 1. This class owns the loss's clock — the world's pace eases from 1 down to
+    /// <see cref="SLOW_PACE"/> over <see cref="EASE_DOWN"/>, holds there for <see cref="HoldSeconds"/> and eases back up
+    /// over <see cref="EASE_UP"/>, the page going up as it reaches 1 — and the session feeds everything the loss shows
+    /// <see cref="Slowed"/> seconds: the simulation, the net, the sparks, a blast in flight, the lens's own move. The
+    /// pace is a function of the wall seconds since the crossing and <see cref="WorldAt"/> its integral in closed form,
+    /// so how much of the world a frame lives does not depend on how the beat was cut into frames.
+    /// </para>
+    /// <para>
+    /// <b>Skippable after <see cref="SKIP_AFTER"/></b> (the owner, 2026-12-07): the crash itself is never cut short, and a
+    /// player on their tenth retry of a hard level need not sit through the rest. A skip puts the page up at once and the
+    /// world back to 1. No hint says so, as over a cleared level's drop: the moment is for the loss, not for a prompt.
     /// </para>
     /// </summary>
     internal sealed class LineLossCinematic
     {
-        //How the beat is spent: the fly-in, then the hold at the crossing point with the net at full flare.
-        //The result page takes the camera from here, so nothing is spent flying back out.
+        //The world's pace through the beat, in wall seconds: down quickly, so the crash is felt at full speed and time then
+        //stretches; held; and back up as the page arrives, so the world under the page runs at 1 and does not jump to it
+        private const float EASE_DOWN = 0.4f;
+        private const float SLOW_HOLD = 2.3f;
+        private const float EASE_UP = 0.5f;
+
+        /// <summary>The world's pace at its slowest: a little under a third, slow enough to read as time stretching and
+        /// fast enough that the swing into the net is still seen to move.</summary>
+        internal const float SLOW_PACE = 0.3f;
+
+        /// <summary>Wall seconds into the beat before a press may skip it.</summary>
+        internal const float SKIP_AFTER = 1.0f;
+
+        //The lens's fly-in, in the WORLD's seconds: it crawls in with everything else. Then it holds at the crossing point
+        //with the net at full flare until the page takes the camera from there, so nothing is spent flying back out.
         private const float MOVE_IN = 0.55f;
-        private const float HOLD = 1.15f;
 
         //How close the lens comes to the crossing point, and how far round the arena it stands to get there.
         //Near enough that the beam and the ball that crossed it are both large in frame; not so near that the
@@ -43,7 +64,8 @@ namespace BS3D.Effects
         private const float RISE = 3.2f;
 
         //The blend in and out of the player's own pose, both eased. The out is longer than the in: arriving has
-        //to be quick to feel immediate, and leaving is the result page's own arrival, which must not snatch.
+        //to be quick to feel immediate, and leaving is the result page's own arrival, which must not snatch. The in
+        //is in the world's seconds like the move, the out in the wall's (the world is back at 1 by then).
         private const float BLEND_IN = 0.30f;
         private const float BLEND_OUT = 0.45f;
 
@@ -52,9 +74,9 @@ namespace BS3D.Effects
         private const float FIELD_OF_VIEW_SCALE = 0.86f;
 
         private bool _running;
-        private float _elapsed;
+        private bool _skipped;
+        private float _age;
         private float _playerFov;
-
         private Vector3 _from;
         private Vector3 _crossing;
         private Vector3 _to;
@@ -64,24 +86,33 @@ namespace BS3D.Effects
 
         /// <summary>How much of this pose is mixed into the player's, 0…1.</summary>
         public float Blend => _blend;
-
         private float _blend;
 
         public Vector3 Position { get; private set; }
-
         public Vector3 Target { get; private set; }
-
         public float FieldOfView { get; private set; }
 
         /// <summary>
-        /// How long the lens holds at the crossing before the ending may be shown: <see cref="HOLD"/>, unless a run that films
-        /// asked for longer with <c>linelosshold=</c> (#1178). The result page comes up when the hold ends, so a clip that wants
-        /// the cut's detail a little longer has nothing but the page to film without it.
+        /// How long the world holds at its slowest before it eases back and the page goes up: <see cref="SLOW_HOLD"/>,
+        /// unless a run that films asked for longer with <c>linelosshold=</c> (#1178). The result page comes up when the beat
+        /// ends, so a clip that wants the cut's detail a little longer has nothing but the page to film without it.
         /// </summary>
-        public float HoldSeconds { get; set; } = HOLD;
+        public float HoldSeconds { get; set; } = SLOW_HOLD;
 
-        /// <summary>Whether the ending it is holding back may now be shown.</summary>
-        public bool HoldExpired => _elapsed >= MOVE_IN + HoldSeconds;
+        /// <summary>The beat's whole length in wall seconds, from the crossing to the page.</summary>
+        public float BeatSeconds => EASE_DOWN + HoldSeconds + EASE_UP;
+
+        /// <summary>Whether the ending it is holding back may now be shown: the beat is over, or was skipped.</summary>
+        public bool HoldExpired => _skipped || _age >= BeatSeconds;
+
+        /// <summary>Wall seconds since the crossing.</summary>
+        public float Age => _age;
+
+        /// <summary>
+        /// How deep into the slow the world is, 0 (real time) to 1 (<see cref="SLOW_PACE"/>): what the sound's drop follows,
+        /// so the cut and the theme are dragged down exactly as far as the world is. 0 once the beat is over or skipped.
+        /// </summary>
+        public float Depth => _running && !_skipped ? (1f - PaceAt(_age)) / (1f - SLOW_PACE) : 0f;
 
         /// <summary>
         /// Takes the camera towards <paramref name="crossing"/> — where the lowest ball met the line.
@@ -95,7 +126,8 @@ namespace BS3D.Effects
         public void Begin(Vector3 crossing, Vector3 playerEye, Vector3 arenaCentre, float playerFov)
         {
             _running = true;
-            _elapsed = 0f;
+            _skipped = false;
+            _age = 0f;
             _blend = 0f;
             _playerFov = playerFov;
             _from = playerEye;
@@ -114,31 +146,47 @@ namespace BS3D.Effects
             }
 
             outward.Normalize();
-
             _to = crossing + outward * STAND_OFF + Vector3.Up * RISE;
         }
 
+        /// <summary>Steps the beat by a frame's <b>wall</b> seconds; the lens moves by the world's share of them.</summary>
         public void Update(float elapsed)
         {
             if (_running)
             {
-                _elapsed += elapsed;
+                float lived = WorldAt(_age + elapsed) - WorldAt(_age);
+                _age += elapsed;
 
                 //Eased all the way in, so the arrival has no corner in it: the lens leaves the player at rest
                 //and settles at the crossing point at rest, and everything between is one move.
-                float t = MathHelper.Clamp(_elapsed / MOVE_IN, 0f, 1f);
+                float t = MathHelper.Clamp(WorldAt(_age) / MOVE_IN, 0f, 1f);
                 float eased = MathHelper.SmoothStep(0f, 1f, t);
 
                 Position = Vector3.Lerp(_from, _to, eased);
                 Target = _crossing;
                 FieldOfView = MathHelper.Lerp(_playerFov, _playerFov * FIELD_OF_VIEW_SCALE, eased);
 
-                _blend = MathF.Min(1f, _blend + elapsed / BLEND_IN);
+                _blend = MathF.Min(1f, _blend + lived / BLEND_IN);
             }
             else if (_blend > 0f)
             {
                 _blend = MathF.Max(0f, _blend - elapsed / BLEND_OUT);
             }
+        }
+
+        /// <summary>
+        /// The world's seconds in this frame's <paramref name="elapsed"/> wall seconds, asked after <see cref="Update"/> has
+        /// stepped the beat: the frame's own seconds when no beat is slowing it, and on the frame it begins (the crossing is
+        /// found after the step).
+        /// </summary>
+        public float Slowed(float elapsed) => _running && !_skipped ? WorldAt(_age) - WorldAt(_age - elapsed) : elapsed;
+
+        /// <summary>Lets a press end the beat, once it is <see cref="SKIP_AFTER"/> old. True when it did.</summary>
+        public bool TrySkip()
+        {
+            if (!_running || _skipped || _age < SKIP_AFTER) return false;
+            _skipped = true;
+            return true;
         }
 
         /// <summary>Lets the camera go, which starts the blend back. Called when the ending is shown.</summary>
@@ -148,12 +196,50 @@ namespace BS3D.Effects
         public void Reset()
         {
             _running = false;
+            _skipped = false;
             _blend = 0f;
-            _elapsed = 0f;
+            _age = 0f;
         }
 
-        public string Describe() =>
-            $"crossing at ({_crossing.X:F1}, {_crossing.Y:F1}, {_crossing.Z:F1}), "
-            + $"in {MOVE_IN:F2}s + hold {HoldSeconds:F2}s";
+        /// <summary>The world's pace at wall second <paramref name="t"/> of the beat.</summary>
+        internal float PaceAt(float t)
+        {
+            if (t <= 0f) return 1f;
+            if (t < EASE_DOWN) return 1f - (1f - SLOW_PACE) * Smooth(t / EASE_DOWN);
+
+            float up = EASE_DOWN + HoldSeconds;
+            if (t < up) return SLOW_PACE;
+            if (t < up + EASE_UP) return SLOW_PACE + (1f - SLOW_PACE) * Smooth((t - up) / EASE_UP);
+            return 1f;
+        }
+
+        /// <summary>
+        /// The world's seconds lived by wall second <paramref name="t"/> of the beat: <see cref="PaceAt"/>'s integral in closed
+        /// form, and <paramref name="t"/> itself before the beat (the world ran at 1 until the crossing).
+        /// </summary>
+        internal float WorldAt(float t)
+        {
+            if (t <= 0f) return t;
+
+            float gap = 1f - SLOW_PACE;
+            if (t < EASE_DOWN) return t - gap * EASE_DOWN * SmoothIntegral(t / EASE_DOWN);
+
+            float atDown = EASE_DOWN - gap * EASE_DOWN * 0.5f;
+            float up = EASE_DOWN + HoldSeconds;
+            if (t < up) return atDown + SLOW_PACE * (t - EASE_DOWN);
+
+            float atUp = atDown + SLOW_PACE * HoldSeconds;
+            if (t < up + EASE_UP) return atUp + SLOW_PACE * (t - up) + gap * EASE_UP * SmoothIntegral((t - up) / EASE_UP);
+
+            float atEnd = atUp + SLOW_PACE * EASE_UP + gap * EASE_UP * 0.5f;
+            return atEnd + (t - up - EASE_UP);
+        }
+
+        //The smoothstep 3x² − 2x³ and its integral from 0, x³ − x⁴/2 (a half at 1)
+        private static float Smooth(float x) => x * x * (3f - 2f * x);
+        private static float SmoothIntegral(float x) => x * x * x * (1f - 0.5f * x);
+
+        public string Describe() => FormattableString.Invariant(
+            $"crossing at ({_crossing.X:F1}, {_crossing.Y:F1}, {_crossing.Z:F1}), the world at {SLOW_PACE:F2} over {EASE_DOWN:F2} + {HoldSeconds:F2} + {EASE_UP:F2} s, the lens in over {MOVE_IN:F2} s of the world's");
     }
 }

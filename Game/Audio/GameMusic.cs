@@ -497,6 +497,31 @@ namespace BS3D.Audio
             RetireVoice(THEME_FADE_SECONDS);
         }
 
+        /// <summary>
+        /// Lets the theme die away over <paramref name="seconds"/> (#1330): a line loss's slowed beat, under which the owner
+        /// chose to hear the music slow like a tape and fade rather than stop dead (2026-12-07). The tape's drag is
+        /// <see cref="SetTapeDrop"/>, asked every frame of the beat; <see cref="Stop"/> and the defeat piece follow as the
+        /// page goes up.
+        /// </summary>
+        public void WindDown(float seconds)
+        {
+            _wanted = false;
+            bool sounding = _voice != null && _voice.State == SoundState.Playing;
+            RetireVoice(seconds);
+            Console.WriteLine(sounding
+                ? FormattableString.Invariant($"[music] the theme winds down over {seconds:F2} s")
+                : "[music] no theme sounding to wind down");
+        }
+
+        /// <summary>
+        /// How far under its pitch the theme dying away plays, in octaves (0 or less): the tape dragged down with the world
+        /// (#1330). Only the chain fading out hears it; a fresh chain is built at 0 (see <see cref="Advance"/>).
+        /// </summary>
+        public void SetTapeDrop(float octaves)
+        {
+            if (_retiring != null && !_retiring.IsDisposed) _retiring.Pitch = Math.Clamp(octaves, -1f, 0f);
+        }
+
         /// <summary>Starts the front end's loop, or marks it wanted until its file has loaded.</summary>
         public void PlayMenu()
         {

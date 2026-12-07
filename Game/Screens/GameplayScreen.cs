@@ -84,6 +84,14 @@ namespace BS3D.Screens
         //alive runs off, and the device.
         private RecoilCamera Camera => Game.Camera;
         private float WallClock => Game.WallClock;
+
+        /// <summary>
+        /// The world's clock (#1330): the wall clock less every second a line loss's slowed beat took out of the world, so the
+        /// net, which runs off a clock rather than being stepped, slows with the cluster it is cutting. The same as the wall
+        /// clock's pace everywhere else, and an offset from it that only grows.
+        /// </summary>
+        private float WorldClock => WallClock - _slowedAway;
+        private float _slowedAway;
         private GraphicsDevice GraphicsDevice => Game.GraphicsDevice;
 
         /// <summary>
@@ -690,6 +698,13 @@ namespace BS3D.Screens
         private const float LINE_LOSS_RUMBLE_RIGHT = 0.7f;
         private const float LINE_LOSS_RUMBLE_RIGHT_SECONDS = 0.45f;
 
+        //How far the loss's slowed beat drags the sound down at its slowest, in octaves (#1330): the cut a little further than
+        //the theme, which the owner chose to hear slow "like a tape" and die away under it (2026-12-07). Pitched down three
+        //quarters of an octave, the cut keeps its energy between 300 Hz and 4 kHz within 0.3 dB (its sizzle moves down
+        //inside the band the owner's monitor speakers play), so it needs no voicing of its own.
+        private const float LINE_LOSS_CUT_DROP = 0.75f;
+        private const float LINE_LOSS_THEME_DROP = 0.5f;
+
         //And to the barrel arriving at its stop (#378, the other ask): a short knock, buzz-led so it is not mistaken for
         //a shot's thump, once per push into the clamp — Cannon.ElevationStrain going full is the arrival, and it re-arms
         //only once the strain has let go (the push stopped for ELEVATION_STRAIN_HOLD), so a hand holding the stick
@@ -1138,9 +1153,11 @@ namespace BS3D.Screens
             || _barrelGlance.Engaged;
 
         /// <summary>Skips whichever takeover is currently running — see <see cref="CameraTakeoverEngaged"/>
-        /// for why asking them all is safe. The line loss has no skip of its own.</summary>
+        /// for why asking them all is safe. The line loss lets itself be skipped only after its first second.</summary>
         private void SkipCameraTakeover()
         {
+            //The page at once, and the world back to 1 (#1330): StepLineLoss puts it up on this frame
+            if (_lineLoss.TrySkip()) Console.WriteLine(FormattableString.Invariant($"[skip] line loss at {_lineLoss.Age:F2} s"));
             //Said in the run log, one line a skip, so a report that a button did not skip can be checked against what did
             if (_cinematic.TrySkip()) Console.WriteLine("[skip] drop cinematic");
             //Every opening, asked of the intro alone (#1106, the owner: always): a new chapter's, a Continue's and the player's
@@ -1680,6 +1697,12 @@ namespace BS3D.Screens
             //And the line's own (#434), which also decides when the ending it is holding back goes up.
             StepLineLoss(elapsed);
 
+            //The world's seconds this frame (#1330): the frame's own, except through a line loss's beat, whose clock slows
+            //everything the loss shows - the step, the cut's glows, the blasts, the wormhole, the smears and the sparks, and
+            //the net through WorldClock. The gun, the HUD and the play clock stay on the frame's seconds.
+            float worldElapsed = _lineLoss.Slowed(elapsed);
+            _slowedAway += elapsed - worldElapsed;
+
             if (!_cinematic.Engaged) _cinematicSubject.Clear();
 
             //The glance at the barrel (#1292), which nothing keeps from a level decided under it
@@ -1733,22 +1756,23 @@ namespace BS3D.Screens
             //springs, the cluster snapped up into its seat unseen, and the swing let go after the tour was only a dip from
             //rest. Held exactly as built, it is let go by ReleaseCluster from the pose every other start begins at.
             //
-            //AND ALWAYS AT REAL TIME (#1046, the owner's ruling: "the game always runs in real time; the slowing makes no sense
-            //and players do not like it"). Nothing scales the time fed to the world: the drop cinematic has not since #877,
-            //and the Cut's hit-stop and slow fall are gone.
+            //AT REAL TIME (#1046, the owner's ruling: "the game always runs in real time; the slowing makes no sense and
+            //players do not like it") EXCEPT THROUGH A LINE LOSS (#1330, his later ruling: the loss is a moment of sadness and
+            //a breath, slowed like a crash seen through adrenaline). Nothing else scales the time fed to the world: the drop
+            //cinematic has not since #877, the Cut's hit-stop and slow fall are gone, and RealTimeSourceTests holds both.
             if (!_releasePending)
             {
-                StepPhysics(elapsed);
+                StepPhysics(worldElapsed);
                 NoteSimulated();
             }
 
             //And a cut's glowing faces, on the world's time like the debris they belong to (#767)
-            _cutStaging.StepWorld(elapsed);
-            StepCutShots(elapsed);
+            _cutStaging.StepWorld(worldElapsed);
+            StepCutShots(worldElapsed);
 
             //The blasts a landing inside that step set off (#389), on the world's time like the debris they threw. The rumble
             //goes to the camera as each blast goes off.
-            float blastJolt = _blasts.Update(elapsed, Game.Audio);
+            float blastJolt = _blasts.Update(worldElapsed, Game.Audio);
             if (blastJolt > 0f)
             {
                 Camera.Shake.Rumble(BLAST_RUMBLE * blastJolt);
@@ -1760,7 +1784,7 @@ namespace BS3D.Screens
             //The impossible shot (#230): the shots in the air watched for three escapes in a row from one pose, and a
             //hole that is open stepped on the same time as the blasts, being a thing in the world like them
             WatchForEscapes();
-            _wormhole.Update(elapsed, Game.Audio);
+            _wormhole.Update(worldElapsed, Game.Audio);
 
             //And the frame this level actually costs, judged where it is paid. The probe used to run under the
             //front end alone, so the tier was settled against a scene with no cluster in it and kept for one
@@ -1793,11 +1817,11 @@ namespace BS3D.Screens
             //looking at rather than the ones from before this frame's physics.
             UpdateShotPreview();
 
-            _smears.Update(elapsed);
+            _smears.Update(worldElapsed);
 
-            //The frame's own elapsed, exactly as the smears above take it: the shower answers a moment rather than running
-            //inside the simulation.
-            _lineSparks.Update(elapsed);
+            //The world's seconds, exactly as the smears above take them: the shower answers a moment rather than running
+            //inside the simulation, but it is the moment the world slows for (#1330)
+            _lineSparks.Update(worldElapsed);
 
             //The Prism's hint (#845, #1273) is asked here, once a frame, and costs a field walk only when the field or a
             //round's colour has changed since it was last asked (ColourCanScore)
@@ -2272,7 +2296,7 @@ namespace BS3D.Screens
             //drawn over the glass and not behind it - and glowing with the very brightness the beams are drawn at
             _emitters?.DrawLens(GraphicsDevice, Camera, Game.SceneEffectParams, LensLight());
 
-            _laserGrid.Draw(Camera, WallClock);
+            _laserGrid.Draw(Camera, WorldClock);
 
             //The glass the cluster hangs from, last of the session's objects when the camera is level with the plate or
             //above it (from under it, it went in before the additive layers: paneBeforeLayers)

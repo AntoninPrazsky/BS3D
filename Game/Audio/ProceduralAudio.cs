@@ -257,6 +257,10 @@ namespace BS3D.Audio
         private readonly VoiceRing _ceilingRing;
         private readonly VoiceRing _ceilingFeedRing;
         private readonly VoiceRing _lineLossRing;
+
+        //The cut that is sounding and the pitch it was struck at, for the slowed beat's drag (#1330, SlowLineLoss)
+        private SoundEffectInstance _lineLossVoice;
+        private float _lineLossPitch;
         private readonly VoiceRing _lineTouchRing;
 
         /// <inheritdoc cref="_blast"/>
@@ -1126,9 +1130,9 @@ namespace BS3D.Audio
         /// <i>previous</i> event's position.
         /// </para>
         /// </summary>
-        private void Speak(VoiceRing ring, Vector3 world, float widen, float volume, float pitch)
+        private SoundEffectInstance Speak(VoiceRing ring, Vector3 world, float widen, float volume, float pitch)
         {
-            if (ring.HeldOff) return;
+            if (ring.HeldOff) return null;
 
             SoundEffectInstance voice = ring.Take();
 
@@ -1144,7 +1148,7 @@ namespace BS3D.Audio
                 voice.Volume = MathHelper.Clamp(volume * NON_SPATIAL_TRIM, 0f, 1f);
                 voice.Pitch = MathHelper.Clamp(pitch, -1f, 1f);
                 ring.Play(voice);
-                return;
+                return voice;
             }
 
             //A coincident emitter is safe (it comes back as an even spread); a non-finite one is not — see the
@@ -1169,7 +1173,7 @@ namespace BS3D.Audio
                 voice.Pitch = MathHelper.Clamp(pitch, -1f, 1f);
                 ring.Play(voice);
                 voice.Apply3D(_listener, _emitter);
-                return;
+                return voice;
             }
 
             voice.Apply3D(_listener, _emitter);
@@ -1179,6 +1183,7 @@ namespace BS3D.Audio
             //the entire game an octave sharp, and the guard rail that caught it is gone.
             voice.Pitch = MathHelper.Clamp(pitch, -1f, 1f);
             ring.Play(voice);
+            return voice;
         }
 
         /// <summary>
@@ -2912,7 +2917,19 @@ namespace BS3D.Audio
             //held loss comes a whole grace after its touch, which has ended by then.
             _lineTouchRing.StopAll();
 
-            Speak(_lineLossRing, crossing, NEAR_WIDEN, MathHelper.Clamp(LINE_LOSS_LEVEL * Level, 0f, 1f), NextPitch(0.03f));
+            _lineLossPitch = NextPitch(0.03f);
+            _lineLossVoice = Speak(_lineLossRing, crossing, NEAR_WIDEN, MathHelper.Clamp(LINE_LOSS_LEVEL * Level, 0f, 1f), _lineLossPitch);
+        }
+
+        /// <summary>
+        /// The cut dragged down with the slowed world (#1330): <paramref name="octaves"/> (0 or less) under the pitch it was
+        /// struck at, asked every frame of the loss's beat, so it lowers and lengthens as the world slows and comes back up
+        /// as the page arrives. Nothing once the voice has ended or gone to another sound.
+        /// </summary>
+        internal void SlowLineLoss(float octaves)
+        {
+            if (_lineLossVoice == null || _lineLossVoice.IsDisposed || _lineLossVoice.State != SoundState.Playing) return;
+            _lineLossVoice.Pitch = MathHelper.Clamp(_lineLossPitch + octaves, -1f, 1f);
         }
 
         /// <summary>
