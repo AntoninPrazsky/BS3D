@@ -479,8 +479,8 @@ namespace BS3D.Tools.LevelGen
         /// the last anchor for, which is what makes a design with cascades cheaper than this count says).
         /// <para>
         /// It is printed as a ratio for that reason. The pack runs from <see cref="Program.Caldera"/>'s <b>0.71 shots a
-        /// group</b> to <see cref="Program.Horn"/>'s 8, where four shells mean the budget is not the thing being fought at
-        /// all (LevelGen, 2026-10-12). A design landing near 1 with no
+        /// group</b> to <see cref="Program.Pennant"/>'s 7.5, where four groups on 30 shots mean the budget is not the thing
+        /// being fought at all (LevelGen, 2026-12-07). A design landing near 1 with no
         /// cascade in it is a level that has to be played perfectly; the Arcade's five are priced off this
         /// line, from 1.65 down to 1.37, and every one of them was over-tight before it was measured.
         /// </para>

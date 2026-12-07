@@ -154,12 +154,12 @@ A level lasts 45 to 90 seconds from the second chapter on, about 36 to 80 same-c
 - **A colour the gun deals with nowhere to send it is a round lost**: the crown's three magenta balls a tooth against the glass were 12 % of its rounds with nowhere to go; in their bar's colour, none. They were also six groups, so the icicles' thirds put the length back.
 - **Measured** (`LevelGen --play=Crown`, 8 deals, beside the crown alone): 518 balls, 30 groups and five colours against 370, 12 and four; cleared in 26 shots (25 to 29) against 14 (12 to 16). At 44 shots and the glass every 9 it hung 0 times in 5, the line never nearer than 7.1. The field is nineteen wide where the crown's was fifteen.
 
-**The Tower's third is the prototype `HornTassels`** (`HornAmongTassels`, `Block04_Tower.cs`, in no set until the owner has played it): the horn cell for cell (a tall level, opening upwards), among tassels.
+**The Tower's third, Horn, hangs among tassels** (`HornTasselsPart`, `Block04_Tower.cs`; the owner played it on 2026-12-07 and liked it): the horn cell for cell (a tall level, opening upwards), among tassels.
 
 - **A tassel is the horn's shape turned over**: a cord of one ball a course from the glass, then a cone that opens downwards (a ball, the four it rests on, the nine under those), the lattice's own pyramid. Red cord, white cap, blue skirt: three groups, the cord the one-shot way down.
 - **Twelve, in a pinwheel of three lengths** seven cells out: the middle length on the axes, the long and the short on the off-axis ring's two orbits ((6,4) and (4,6) are not one orbit of the lattice's quarter turns), so the cones step down and up going round, and some hang in reach at the start while the rest come down with the glass.
 - ⚠ **Skirts in the horn's red read as the horn** from the stand, where the front tassels hang before it; in blue they stand apart, and a red cord is too thin to join it.
-- **Measured** (`LevelGen --playfile=`, 16 deals): 770 balls, 46 groups and five colours against the horn's 506, 10 and four; cleared in 41 shots (32 to 44) against 10, every deal; at 44 shots and the glass every 6 it hung 0 times in 5, the line never nearer than 7.1. The field is nineteen wide where the horn's was thirteen.
+- **Measured** (`LevelGen --play=Horn`, 16 deals): 770 balls, 46 groups and five colours against the horn's 506, 10 and four; cleared in 41 shots (35 to 44) against 10, out of balls in two deals; at 44 shots and the glass every 6 it hung 0 times in 5, the line never nearer than 6.6. The field is nineteen wide where the horn's was thirteen.
 
 ## A core of glass that lets a body out (#1290)
 

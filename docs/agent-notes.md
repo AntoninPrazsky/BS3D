@@ -20,6 +20,16 @@ Pravidla:
 
 ---
 
+## 2026-12-07 — #1278 Horn bere střapce; #1279 rozpočty schválené — desktop RDT-PC, Claude Code
+
+Hotovo: prototyp `HornTassels` povýšen na Horn (level 33, `Horn.json`), pole 19, rozpočet 44 a sklo po 6 (pravidlo #1279: sonda 41, majitel 27–41). Na vlastním záznamu: sonda 41 (35–44, 2 z 16 bez kuliček), zavěšení 0 z 5, čára 6,6. Par 95 s místo 30. #1279 zavřené.
+
+Rozhodnutí majitele (2026-12-07): Horn i přísnější rozpočty se mu líbí; zbývá mnohem méně kuliček, nejvyšší hodnocení a křišťálový pohár už nejsou samozřejmost, level opakuje, aby byl rychlejší nebo lepší: „napínavější a vyzývavější – tak to chceme“.
+
+Otevřené: Helix (34) jako další prototyp.
+
+---
+
 ## 2026-12-07 — #1278 Horn mezi střapci, prototyp — desktop RDT-PC, Claude Code
 
 Hotovo: prototyp `HornTassels` (v žádné sadě): roh beze změny (vysoký, otevírá se nahoru), kolem něj 12 střapců do větrníku ve třech délkách: červená šňůra, bílá čepička, modrá sukýnka (kužel otevřený dolů, roh obrácený). Pole 19. Sonda 41 střel (32–44) proti 10, zavěšení 0 z 5. Záznam Horn má rozpočet 44 (pravidlo #1279), krok skla 6.
