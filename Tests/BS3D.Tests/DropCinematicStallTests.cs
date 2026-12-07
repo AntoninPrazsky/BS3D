@@ -34,7 +34,7 @@ namespace BS3D.Tests
             DropCinematic cinematic = new();
             Vector3 subject = new(0f, DropCinematicFlight.RELEASE_Y, 0f);
 
-            cinematic.Begin(SceneKind.Sea, subject, new Vector3(0f, 6f, 38f), 12, new Random(1), DropCinematicFlight.SEA_LEVEL_Y);
+            cinematic.Begin(SceneKind.Sea, subject, new Vector3(0f, 6f, 38f), 12, new Random(1), DropCinematicFlight.SEA_LEVEL_Y, float.PositiveInfinity);
 
             float world = 0f;
             for (int i = 0; i < 4000 && cinematic.Running; i++)

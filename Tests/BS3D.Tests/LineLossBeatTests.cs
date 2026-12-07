@@ -17,7 +17,7 @@ namespace BS3D.Tests
         private static LineLossCinematic Begun()
         {
             LineLossCinematic beat = new();
-            beat.Begin(new Vector3(3f, 0.3f, -2f), new Vector3(0f, 6f, 30f), Vector3.Zero, MathHelper.ToRadians(50f));
+            beat.Begin(new Vector3(3f, 0.3f, -2f), new Vector3(0f, 6f, 30f), Vector3.Zero, MathHelper.ToRadians(50f), float.PositiveInfinity);
             return beat;
         }
 
@@ -97,6 +97,25 @@ namespace BS3D.Tests
             Assert.Equal(0f, beat.Depth);
             Assert.Equal(1f / 75f, beat.Slowed(1f / 75f));
             Assert.False(beat.TrySkip());
+        }
+
+        [Theory]
+        [InlineData(float.PositiveInfinity, 3.2f)]   //no glass to speak of: RISE over the net
+        [InlineData(-4f, 2f)]                        //a plate pressed low: GLASS_CLEARANCE under its underside
+        [InlineData(-5.6f, 0.8f)]                    //lower still: never under MIN_RISE over the crossing
+        public void The_lens_stands_under_the_glass(float underside, float rise)
+        {
+            //#1327: the crossing at the line, the lens come to rest at the stand-off
+            Vector3 crossing = new(3f, -7.5f, -2f);
+            LineLossCinematic beat = new();
+            beat.Begin(crossing, new Vector3(0f, -4f, 27f), new Vector3(0f, crossing.Y, 0f), MathHelper.ToRadians(50f), underside);
+            for (int i = 0; i < 60; i++) beat.Update(0.05f);
+
+            Assert.Equal(crossing.Y + rise, beat.Position.Y, 3);
+            if (float.IsFinite(underside)) Assert.True(beat.Position.Y < underside - 1f, $"the lens at {beat.Position.Y:F2} under a plate at {underside}");
+
+            //And the check seen to fire: the same stand under no glass is over the low plate
+            if (rise < 3f) Assert.True(crossing.Y + 3.2f > underside - 1f);
         }
 
         [Fact]

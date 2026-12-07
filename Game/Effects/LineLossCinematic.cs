@@ -63,6 +63,12 @@ namespace BS3D.Effects
         //the line would frame the crossing against the drain's dark throat, where a red beam reads as nothing.
         private const float RISE = 3.2f;
 
+        //Under the glass ceiling (#1327), as the drop cinematic is: a plate pressed down onto a flat cluster can hang lower
+        //than RISE over the line, and the lens then stands GLASS_CLEARANCE under its underside, though never less than
+        //MIN_RISE over the crossing, which still looks down across the beam.
+        private const float GLASS_CLEARANCE = 1.5f;
+        private const float MIN_RISE = 0.8f;
+
         //The blend in and out of the player's own pose, both eased. The out is longer than the in: arriving has
         //to be quick to feel immediate, and leaving is the result page's own arrival, which must not snatch. The in
         //is in the world's seconds like the move, the out in the wall's (the world is back at 1 by then).
@@ -123,7 +129,8 @@ namespace BS3D.Effects
         /// <b>outside</b> the crossing point rather than between it and the middle, so the shot looks inward
         /// across the beam and the island's rim is behind it instead of the open sky.</param>
         /// <param name="playerFov">The field of view being used now, so the tightening is relative.</param>
-        public void Begin(Vector3 crossing, Vector3 playerEye, Vector3 arenaCentre, float playerFov)
+        /// <param name="glassUnderside">The ceiling plate's lower face (#1327); <see cref="float.PositiveInfinity"/> for none.</param>
+        public void Begin(Vector3 crossing, Vector3 playerEye, Vector3 arenaCentre, float playerFov, float glassUnderside)
         {
             _running = true;
             _skipped = false;
@@ -146,7 +153,8 @@ namespace BS3D.Effects
             }
 
             outward.Normalize();
-            _to = crossing + outward * STAND_OFF + Vector3.Up * RISE;
+            _to = crossing + outward * STAND_OFF;
+            _to.Y = crossing.Y + MathF.Max(MIN_RISE, MathF.Min(RISE, glassUnderside - GLASS_CLEARANCE - crossing.Y));
         }
 
         /// <summary>Steps the beat by a frame's <b>wall</b> seconds; the lens moves by the world's share of them.</summary>
@@ -240,6 +248,6 @@ namespace BS3D.Effects
         private static float SmoothIntegral(float x) => x * x * x * (1f - 0.5f * x);
 
         public string Describe() => FormattableString.Invariant(
-            $"crossing at ({_crossing.X:F1}, {_crossing.Y:F1}, {_crossing.Z:F1}), the world at {SLOW_PACE:F2} over {EASE_DOWN:F2} + {HoldSeconds:F2} + {EASE_UP:F2} s, the lens in over {MOVE_IN:F2} s of the world's");
+            $"crossing at ({_crossing.X:F1}, {_crossing.Y:F1}, {_crossing.Z:F1}), the lens {_to.Y - _crossing.Y:F1} over it, the world at {SLOW_PACE:F2} over {EASE_DOWN:F2} + {HoldSeconds:F2} + {EASE_UP:F2} s, the lens in over {MOVE_IN:F2} s of the world's");
     }
 }

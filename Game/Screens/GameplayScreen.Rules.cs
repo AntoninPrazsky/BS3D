@@ -443,7 +443,8 @@ namespace BS3D.Screens
             if (!_dropFocus.TryResolve(out Vector3 centre)) return;
 
             _barrelGlance.Release();
-            _cinematic.Begin(Game.Scene, centre, Camera.Position, total, _random, Game.SeaLevelY);
+            //The shot stands under the glass from its first frame (#1327)
+            _cinematic.Begin(Game.Scene, centre, Camera.Position, total, _random, Game.SeaLevelY, GlassUnderside());
 
             //One line per cinematic, in the manner of the [level] and [score] lines: it is a rare event, not a
             //per-frame one, and the shot is rolled — so when one frames badly this is the only record of what
@@ -1235,6 +1236,12 @@ namespace BS3D.Screens
             _hud.SetLastShots(_lastShots.Presence, _lastShots.Age, _lastShots.Caption);
         }
 
+        /// <summary>
+        /// The ceiling plate's underside, where a step already sliding will leave it (no step begins under a takeover): what the
+        /// drop cinematic and the line loss keep their lens under (#1327).
+        /// </summary>
+        private float GlassUnderside() => MathF.Min(_ceilingDescent.Y, _ceilingDescent.TargetY) - CeilingPlate.THICKNESS * Constants.HALF;
+
         /// <summary>The cluster's lowest live ball, for <see cref="StepLineLoss"/>'s staged loss. False on an empty field.</summary>
         private bool TryGetLowestBall(out Vector3 lowest)
         {
@@ -1275,7 +1282,7 @@ namespace BS3D.Screens
             if (Game.LineLossHold > 0f) _lineLoss.HoldSeconds = Game.LineLossHold;
 
             _lineLoss.Begin(crossing, Camera.Position,
-                new Vector3(_cannon.OrbitCenter.X, crossing.Y, _cannon.OrbitCenter.Z), GAME_FOV);
+                new Vector3(_cannon.OrbitCenter.X, crossing.Y, _cannon.OrbitCenter.Z), GAME_FOV, GlassUnderside());
 
             //The net stops warning and starts cutting. Its own clock is the world's (WorldClock), like everything else
             //it does, so the flare slows with the beat (#1330).
