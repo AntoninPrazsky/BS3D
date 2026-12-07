@@ -167,6 +167,14 @@ namespace Prazsky.BS3D.Physics
         public float CutPreviewGlow;
 
         /// <summary>
+        /// How brightly this ball is lit as one the round in the bore would join where its ghost stands (#1014: the match
+        /// counts lattice neighbours, not balls that touch on screen, so the game shows its own answer), 0 for every other
+        /// ball. Set and zeroed by the gun's preview each frame as <see cref="CutPreviewGlow"/> is, and read through the same
+        /// channel, the brighter of the two: they meet only while a fired cutter's preview is held and the next round aims.
+        /// </summary>
+        public float JoinPreviewGlow;
+
+        /// <summary>
         /// Seconds left of this ball's clear-to-colour crossing (#325), counting down to zero — nonzero only
         /// on a <see cref="BallKind.Transparent"/> ball that a landing has just coloured, and only for
         /// <c>ClusterCollector.COLOUR_FADE_SECONDS</c>.

@@ -581,6 +581,85 @@ namespace Prazsky.BS3D.GameStructure
         }
 
         /// <summary>
+        /// The balls a ball of <paramref name="type"/> landing in the empty <paramref name="cell"/> would be matched with
+        /// (#1014): the group <c>ReleaseSameTypeCluster</c> walks from the landed ball, less the ball itself, written into
+        /// <paramref name="joined"/> (cleared first). The group is a match when it holds two or more, the landed ball making
+        /// the third. The map is not changed.
+        /// <para>
+        /// <b>It is the landing's order, not only its walk.</b> The landing writes the ball, then colours the whole connected
+        /// glass touching it (<see cref="ColourTransparentGroup"/>), and only then counts the group. So the glass that
+        /// colouring would reach counts here as a ball of <paramref name="type"/>, and glass met only through a coloured ball is
+        /// not part of the group, as it is not coloured. <see cref="CountGroupIfPlaced"/> walks without the glass, for
+        /// <see cref="MatchReach"/> and the wildcard's choice. The test that holds the two answers together plays the
+        /// landing on a copy of the map (<c>JoinPreviewTests</c>).
+        /// </para>
+        /// <para>
+        /// Asked by the aim's preview, so nothing is allocated after the first call on a map: the stamp buffer and the queue
+        /// are kept, and every call takes two fresh marks.
+        /// </para>
+        /// </summary>
+        public int CollectJoinedIfPlaced(XZLevel cell, BallType type, List<XZLevel> joined)
+        {
+            joined.Clear();
+
+            if (_joinStamp == null || _joinStamp.GetLength(0) != StageSizeX || _joinStamp.GetLength(1) != StageSizeZ
+                || _joinStamp.GetLength(2) != Levels)
+            {
+                _joinStamp = new int[StageSizeX, StageSizeZ, Levels];
+                _joinMark = 0;
+            }
+
+            XZLevel size = new(StageSizeX, StageSizeZ, Levels);
+            int glass = ++_joinMark;
+            int walked = ++_joinMark;
+            Queue<XZLevel> toVisit = _joinQueue;
+
+            //First the glass the landing would colour: every transparent ball reached from the cell through transparent ones
+            toVisit.Clear();
+            toVisit.Enqueue(cell);
+            while (toVisit.Count > 0)
+            {
+                foreach (XZLevel neighbour in GetNeighboringCells(toVisit.Dequeue(), size))
+                {
+                    if (_joinStamp[neighbour.X, neighbour.Z, neighbour.Level] == glass) continue;
+
+                    StaticBall ball = _balls[neighbour.X, neighbour.Z, neighbour.Level];
+                    if (ball == null || ball.Kind != BallKind.Transparent) continue;
+
+                    _joinStamp[neighbour.X, neighbour.Z, neighbour.Level] = glass;
+                    toVisit.Enqueue(neighbour);
+                }
+            }
+
+            //Then the match's walk from the cell, through the balls of the colour and that glass
+            _joinStamp[cell.X, cell.Z, cell.Level] = walked;
+            toVisit.Enqueue(cell);
+            while (toVisit.Count > 0)
+            {
+                foreach (XZLevel neighbour in GetNeighboringCells(toVisit.Dequeue(), size))
+                {
+                    int stamp = _joinStamp[neighbour.X, neighbour.Z, neighbour.Level];
+                    if (stamp == walked) continue;
+
+                    StaticBall ball = _balls[neighbour.X, neighbour.Z, neighbour.Level];
+                    bool joins = stamp == glass || (ball != null && ball.Type == type && BallKinds.Matchable(ball.Kind));
+                    if (!joins) continue;
+
+                    _joinStamp[neighbour.X, neighbour.Z, neighbour.Level] = walked;
+                    joined.Add(neighbour);
+                    toVisit.Enqueue(neighbour);
+                }
+            }
+
+            return joined.Count;
+        }
+
+        //CollectJoinedIfPlaced's buffers, made on its first call and remade only if the map is resized
+        private int[,,] _joinStamp;
+        private int _joinMark;
+        private readonly Queue<XZLevel> _joinQueue = new();
+
+        /// <summary>
         /// How far off an acid's own vertical axis a shaft cell may sit, in world units (#328). Just over the
         /// <b>0.707</b> that every cell on the level below a ball sits at in this packing, so the shaft may take
         /// the half-cell step the lattice forces on it and nothing wider.
