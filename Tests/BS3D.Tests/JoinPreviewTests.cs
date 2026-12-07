@@ -156,7 +156,13 @@ namespace BS3D.Tests
             List<XZLevel> joined = new(256);
             XZLevel cell = EmptyCellsTouchingABall(map).First();
 
-            map.CollectJoinedIfPlaced(cell, BallType.Type1, joined);
+            //Every colour once first, so the stamp, the queue and the list have grown to what any of these walks needs
+            for (int c = 1; c <= COLOURS; c++) map.CollectJoinedIfPlaced(cell, (BallType)c, joined);
+
+            //Then this thread's allocation buffer emptied by a gen0 collection. ⚠ A background GC set off by the tests running
+            //beside this one retires a thread's partly used buffer, and GetAllocatedBytesForCurrentThread counts its unused
+            //remainder as allocated (#1136, GridRideTests): 7,048 bytes here on the windows runner, with nothing allocated
+            GC.Collect(0, GCCollectionMode.Forced, blocking: true);
             long before = GC.GetAllocatedBytesForCurrentThread();
             for (int i = 0; i < 1000; i++) map.CollectJoinedIfPlaced(cell, (BallType)(1 + i % COLOURS), joined);
             Assert.Equal(before, GC.GetAllocatedBytesForCurrentThread());
