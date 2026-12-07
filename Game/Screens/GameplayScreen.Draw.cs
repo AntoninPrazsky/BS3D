@@ -342,7 +342,9 @@ namespace BS3D.Screens
         private BallType GhostColour => _magazine.Slot(0).Kind == BallKind.Wildcard ? WildcardGhostColour() : LoadedColour(0);
 
         //What a wildcard landing in the previewed cell becomes (#1254), asked of the map only when the cell or the map has
-        //changed since (BallsMap.Revision): the walk is a flood of each touching colour, cheap but not a per-frame cost
+        //changed since (BallsMap.Revision): the walk is a flood of each touching colour, cheap but not a per-frame cost. The
+        //map object is part of it, as for the join's preview below: a new level's map starts its Revision afresh
+        private BallsMap _wildcardGhostMap;
         private XZLevel _wildcardGhostCell;
         private int _wildcardGhostRevision = -1;
         private bool _wildcardGhostJoins;
@@ -355,8 +357,10 @@ namespace BS3D.Screens
         /// </summary>
         private BallType WildcardGhostColour()
         {
-            if (_wildcardGhostRevision != _map.Revision || !_wildcardGhostCell.Equals(_previewCell))
+            if (_wildcardGhostMap != _map || _wildcardGhostRevision != _map.Revision || _wildcardGhostCell.X != _previewCell.X
+                || _wildcardGhostCell.Z != _previewCell.Z || _wildcardGhostCell.Level != _previewCell.Level)
             {
+                _wildcardGhostMap = _map;
                 _wildcardGhostCell = _previewCell;
                 _wildcardGhostRevision = _map.Revision;
                 _wildcardGhostJoins = _map.TryChooseWildcardColour(_previewCell, out _wildcardGhostType, out _);

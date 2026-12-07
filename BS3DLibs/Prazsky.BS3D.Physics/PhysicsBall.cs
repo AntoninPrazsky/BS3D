@@ -170,7 +170,8 @@ namespace Prazsky.BS3D.Physics
         /// How brightly this ball is lit as one the round in the bore would join where its ghost stands (#1014: the match
         /// counts lattice neighbours, not balls that touch on screen, so the game shows its own answer), 0 for every other
         /// ball. Set and zeroed by the gun's preview each frame as <see cref="CutPreviewGlow"/> is, and read through the same
-        /// channel, the brighter of the two: they meet only while a fired cutter's preview is held and the next round aims.
+        /// channel, the brighter of the two: the next round can aim over balls a fired cutter's held preview or its cut's heat
+        /// still lights.
         /// </summary>
         public float JoinPreviewGlow;
 
