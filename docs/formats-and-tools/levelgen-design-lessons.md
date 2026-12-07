@@ -168,11 +168,12 @@ A level lasts 45 to 90 seconds from the second chapter on, about 36 to 80 same-c
 - ⚠ **Two strings 2.8 cells apart touch** where their pearls hang on neighbouring courses, through the half-cell shift between levels: the off-axis ring at (6,4) and (4,6) became (6,3) and (3,6), 4.2 apart.
 - **Measured** (`LevelGen --play=Helix`, 16 deals): 724 balls, 64 groups and five colours against the helix's 438, 16 and four; cleared in 41 shots (38 to 48) against 10, out of balls in three deals at 48, none lost to the line, the lowest ball never under 3.2 over it; at 48 shots and the glass every 5 it hung 0 times in 5, the line never nearer than 4.1. The field is nineteen wide where the helix's was thirteen.
 
-**The Tower's fifth is the prototype `SpyglassRings`** (`SpyglassInRings`, `Block04_Tower.cs`, in no set until the owner has played it): the spyglass cell for cell, every course of every tube a ring of its own.
+**The Tower's fifth, Spyglass, is cut into rings** (`SpyglassColour`, `Block04_Tower.cs`; the owner played it on 2026-12-07: he likes it, it is fun, simple at first sight and dense in the end, and it needs no pieces round it): the spyglass cell for cell, every course of every tube a ring of its own.
 
 - **Length from the figure's own courses**: rings two colours by turns (navy and white on the rod and the outer tube, red and yellow on the middle one, the bulb cyan) make 41 groups in five colours where arcs running each tube's height made 11 in seven; a player shuts the telescope ring by ring. No pieces hang round it: the outer tube comes down into view with the glass, and at 975 balls it is the Tower's heaviest. Rings two courses deep made 22 groups and 19 shots.
 - ⚠ **A ring inside another tube is behind it**: in 12 % of the play probe's rounds a match stood in reach only behind other balls, where the full-height arcs had none. In the middle tube's colour the rod's rings made discs (18 shots, still 8 %, one shot dropping 36 %); each tube hung only from the one above it emptied the field on one shot at the outer tube's top ring, which the gate refuses.
-- **Measured** at Spyglass's entry (the prototype in Spyglass's place, `--play=`, 16 deals): cleared in 31 shots (26 to 34) against 10, out of balls in three deals at 35, none lost to the line; the sag probe on the file, the glass at rest, 0 of 5, the line never nearer than 6.1.
+- **Layers reach for the special balls**: a player peels the tubes ring by ring and the inner ones hang on as skirts, so the colour a strike is charged with is often under a layer; the owner reached for the prism there to keep his strike.
+- **Measured** (`LevelGen --play=Spyglass`, 16 deals): cleared in 31 shots (26 to 34) against 10, out of balls in three deals at 35, none lost to the line; at 35 shots and the glass every 6 it hung 0 times in 5, the line never nearer than 6.1.
 
 ## A core of glass that lets a body out (#1290)
 
