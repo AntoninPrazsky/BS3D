@@ -321,7 +321,7 @@
       "file": "Belfry.json",
       "name": "Belfry",
       "block": "The Tower",
-      "shots": 84,
+      "shots": 35,
       "minStars": 51,
       "ceilingStep": 5,
       "par": 50

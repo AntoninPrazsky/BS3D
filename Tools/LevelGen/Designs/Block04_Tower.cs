@@ -1046,8 +1046,11 @@ namespace BS3D.Tools.LevelGen
             Scene = SceneKind.Mountain,
             Sky = 8,
             Music = MUSIC_TOWER,
-                Balls = BALLS_TOWER,
-            Shots = 84,
+            Balls = BALLS_TOWER,
+            //35 since #1279 (84 before): the budget its prototype in bands takes by "A level's budget", set on this entry
+            //so the owner plays the prototype at it. The belfry as shipped loses at the line by itself (see THE BELFRY IN
+            //BANDS)
+            Shots = 35,
             CeilingStep = 5,
             OccupiedBlock = (x, z, i, depth) =>
                 BelfryPier(x, z)
@@ -1126,6 +1129,79 @@ namespace BS3D.Tools.LevelGen
             if (BelfryRingLevel(i) && BelfryRingCell(x, z)) return BallType.Type2;     //green ring beams
 
             return BallType.Type10;   //brown - rope and bell, ONE group, the level's whole payoff
+        }
+
+        //THE BELFRY IN BANDS (#1278), A PROTOTYPE IN NO SET: the Tower's sixth level drawn to the length target, under the
+        //owner's rule of 2026-12-05 (a level is a form, not a likeness, judged from every side). The frame and the bell stand
+        //where they stood; what changes is what ties the piers, and the colour.
+        //
+        //⚠ AS SHIPPED THE BELFRY LOSES BY ITSELF: its ring of feet, two courses at the piers' foot, hangs 0.5 over the line
+        //where its lattice puts it 6.7 over, and a pier band cut beside it drops the corner through the line (the play probe
+        //lost 9 deals of 16, the sag probe 3 orders of 5 after two shots with the glass at rest). Twenty-two courses of
+        //2x2 pier are a spring, and the feet ring is the weight at its end. Here there is no feet ring: a pier cut anywhere
+        //under the waist drops what is under the cut, and the feet stand 6.7 over the line. The waist is one course, not
+        //two: two let a lower pier, cut free above the waist, swing on it past the line (5 deals of 16 with bands of
+        //three); one course is lighter and lost 1. Without a waist no deal is lost, but four bare piers are Organ's pipes.
+        //
+        //  - THE PIERS IN BANDS OF THREE COURSES (BELFRY_BANDS_PIER_BAND), red and white by turns, the two diagonal pairs a
+        //    band apart, where they were four: 8-ball groups a player cuts a pier down by.
+        //  - THE BELL IN RINGS, a course a ring, brown and yellow by turns from the neck down; the neck's top course is brown
+        //    and so one group with the rope, which stays the one-shot way down for the whole bell.
+        //
+        //No pieces hang round it, as on Spyglass: the length is in the frame and the bell.
+        private const int BELFRY_BANDS_WAIST = 14;      //the waist ring's one course
+        private const int BELFRY_BANDS_PIER_BAND = 3;   //courses to a pier band
+
+        /// <summary>The two ring courses that stand: the waist, and the two courses bonded to the glass.</summary>
+        private static bool BelfryBandsRingLevel(int i) => i == BELFRY_BANDS_WAIST || i >= 20;
+
+        /// <summary>
+        /// The belfry in bands, played under Belfry's own entry (<c>level=Belfry levelfile=</c>, 35 shots and the glass
+        /// every 5): 708 balls, 46 groups and five colours where the shipped belfry has 876, 31 and four. At that entry the
+        /// play probe clears it in 31 shots (28 to 35, out of balls in two deals of sixteen, one lost to the line) where the
+        /// shipped one takes 27 and loses 9 deals of 16 at the line; the sag
+        /// probe, on the file with the glass at rest, hung it 0 times in 5 with the line never nearer than 6.0.
+        /// </summary>
+        private static Design BelfryInBands() => new()
+        {
+            File = "BelfryBands.json",
+            Name = "BelfryBands",
+            Grid = 15,
+            Depth = 22,
+            FieldLevels = 30,
+            Scene = SceneKind.Mountain,
+            Sky = 8,
+            Music = MUSIC_TOWER,
+            Balls = BALLS_TOWER,
+            Shots = 35,
+            CeilingStep = 5,
+            OccupiedBlock = (x, z, i, depth) =>
+                BelfryPier(x, z)
+                || (BelfryBandsRingLevel(i) && BelfryRingCell(x, z))
+                || BelfryRope(x, z, i)
+                || BelfryBell(x, z, i),
+            BlockColour = BelfryBandsColour,
+        };
+
+        /// <summary>
+        /// Pier cells first, as in <see cref="BelfryColour"/>, in bands of <see cref="BELFRY_BANDS_PIER_BAND"/> courses;
+        /// then the green rings; then the bell a ring a course, brown and yellow by turns from the neck down; the rope brown.
+        /// </summary>
+        private static BallType BelfryBandsColour(int x, int z, int i)
+        {
+            if (BelfryPier(x, z))
+            {
+                int band = i / BELFRY_BANDS_PIER_BAND;
+                int diagonal = ((x >= 11 ? 1 : 0) + (z >= 11 ? 1 : 0)) % 2;  //0 the NE/SW pair, 1 NW/SE
+                return (band + diagonal) % 2 == 0 ? BallType.Type1 : BallType.Type4;   //red / white
+            }
+
+            if (BelfryBandsRingLevel(i) && BelfryRingCell(x, z)) return BallType.Type2;   //green rings
+
+            if (BelfryBell(x, z, i))
+                return (BELFRY_ROPE_FLOOR - 1 - i) % 2 == 0 ? BallType.Type10 : BallType.Type7;   //brown, yellow
+
+            return BallType.Type10;   //brown - the rope, one group with the neck's top course
         }
 
         /// <summary>

@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-07 — #1278 Belfry v pásech, prototyp — desktop RDT-PC, Claude Code
+
+Hotovo: prototyp `BelfryBands` (v žádné sadě). Belfry, jak je ve hře, prohrává sám: spodní prstenec visí 0,5 nad čárou (mřížka ho dává 6,7), sonda prohrála 9 z 16. Prototyp: bez spodního prstence, pas jen jedna vrstva, pilíře v pásech po 3 vrstvách, zvon v hnědožlutých prstencích (krk nahoře jedna skupina s lanem). 46 skupin, 5 barev; na záznamu Belfry (35 střel, sklo po 5) sonda 31 (28–35), 2 z 16 bez kuliček, 1 na čáře.
+
+Poučení: prstenec u paty vysoké konstrukce je závaží na konci pružiny; pas o dvou vrstvách nechá uvolněný dolní pilíř houpat přes čáru.
+
+Otevřené: majitel si prototyp zahraje (`C:\Users\panrd\AI\output\level-length\belfry.cmd`).
+
 ## 2026-12-07 — #1278 Spyglass povýšen — desktop RDT-PC, Claude Code
 
 Hotovo: prstence z prototypu `SpyglassRings` jsou teď `Spyglass` (35 střel, sklo po 6, par 50 s); prototyp smazán. Majitel ho dohrál za 18, 20, 20 a 21; sonda 31 (26–34), 3 z 16 bez kuliček, sag 0 z 5 (čára 6,1).
