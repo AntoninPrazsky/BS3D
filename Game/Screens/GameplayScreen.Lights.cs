@@ -1,6 +1,7 @@
 using BS3D.Lighting;
 using Microsoft.Xna.Framework;
 using Prazsky.BS3D;
+using Prazsky.BS3D.GameStructure;
 using Prazsky.BS3D.Levels;
 using System;
 
@@ -10,8 +11,8 @@ namespace BS3D.Screens
     {
         /// <summary>
         /// What the backlit keyboard shows while this level is played (#987): the round in the bore, the magazine's next balls in
-        /// <paramref name="queue"/> (next first), and the keys the tutorial's card is asking for. The tints are the ones the muzzle
-        /// collar and the aim beam take (<see cref="LoadedTint"/>), so a wildcard's keys cycle with it and a cutter's are the Cut's,
+        /// <paramref name="queue"/> (next first), and the keys the tutorial's card is asking for. The colours are the keyboard's own for
+        /// the colour each slot shows (<see cref="KeyLed"/>, #1333), so a wildcard's keys cycle with it and a cutter's are the Cut's,
         /// and the queue stops where the strip on screen stops, at the shots the budget has left.
         /// </summary>
         internal void FillKeyLights(ref KeyLightInput input, Vector3[] queue)
@@ -19,10 +20,10 @@ namespace BS3D.Screens
             int shown = MagazineBallsShown;
 
             input.HasLoaded = shown > 0;
-            input.Loaded = shown > 0 ? LoadedTint(0) : Vector3.Zero;
+            input.Loaded = shown > 0 ? KeyLed(0) : Vector3.Zero;
 
             int next = Math.Clamp(shown - 1, 0, queue.Length);
-            for (int i = 0; i < next; i++) queue[i] = LoadedTint(i + 1);
+            for (int i = 0; i < next; i++) queue[i] = KeyLed(i + 1);
             input.QueueCount = next;
 
             input.TutorialKeys = KeyLightModel.KeysFor(_tutorial.AskingLesson, _tutorial.Step);
@@ -31,6 +32,15 @@ namespace BS3D.Screens
             input.Warning = _lastShots.Striking;
             input.WarningSeconds = _lastShots.Age;
         }
+
+        /// <summary>
+        /// The keys' colour for one loaded slot (#1333): the keyboard's own for the colour the slot shows (<see cref="LoadedColour"/>, a
+        /// wildcard's as it cycles), or the Cutter's accent for a cutter, whose dealt colour is never seen - the choice
+        /// <see cref="LoadedTint"/> makes for the gun, in the keyboard's palette rather than the ball's tint.
+        /// </summary>
+        private Vector3 KeyLed(int slot) => _magazine.Slot(slot).Kind == BallKind.Cutter
+            ? KeyLightModel.CUTTER_LED
+            : KeyLightModel.BallLed(LoadedColour(slot));
 
         /// <summary>
         /// How the level ended, for the keyboard's ending (#987): cleared and its stars, or false while it is still being played.

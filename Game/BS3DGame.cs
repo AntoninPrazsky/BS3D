@@ -1034,6 +1034,7 @@ namespace BS3D
             _tenBitWanted = launch.TenBit ?? _settings.TenBitColour;
             _tenBitForced = launch.TenBit == true;
             _ramp = launch.Ramp;
+            _keyTest = launch.KeyTest;
 
             //The strict-driver check (#1252): which device is made is decided before it is
             AskForStrictDevice(launch.Warp, launch.D3DDebug);
@@ -2587,6 +2588,9 @@ namespace BS3D
             //The grey ramp that shows the back buffer's depth to the eye (#859, the "ramp" argument), over everything
             //and before the screenshot writer - though a shot cannot show it, a PNG being 8-bit
             if (_ramp) DrawRamp();
+
+            //The keyboard's calibration board names the colour it is showing (#1333, the "keytest" argument), over everything
+            if (_keyTest) DrawKeyTest();
 
             //Last, so it counts a frame that has actually been drawn end to end
             if (_logFrameRate) LogFrameRate((float)gameTime.ElapsedGameTime.TotalSeconds);

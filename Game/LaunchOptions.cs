@@ -62,6 +62,9 @@ namespace BS3D
         //way to see with the eye whether a 10-bit back buffer reaches the glass; a screenshot cannot show it (PNG is 8-bit).
         internal bool Ramp { get; private set; }
 
+        //Testing only (#1333): the keyboard's calibration board, every ball colour in turn as play shows it, named on the screen
+        internal bool KeyTest { get; private set; }
+
         //Testing only: "fpscap=N" is "nocap" with a ceiling — it presents immediately, so nothing
         //quantizes the reading, and idles out the rest of each frame's period, so a cheap frame does not
         //leave the card flat out. The Testbed has had it since #250; the Game needed it for #270, where a
@@ -687,6 +690,9 @@ namespace BS3D
             Row.Text("tenbit", (o, v) => o.TenBit = !string.Equals(v, "off", StringComparison.OrdinalIgnoreCase)),
             //"ramp" draws the grey ramp that shows a back buffer's depth to the eye (#859)
             Row.Flag("ramp", o => o.Ramp = true),
+            //"keytest" turns the backlit keyboard into its calibration board (#1333): each ball colour in turn, laid out as play lays
+            //out a loaded round of it, with its number and name on the screen, so the palette is judged on the keys themselves
+            Row.Flag("keytest", o => o.KeyTest = true),
             //"fpscap=N" is that same ceiling set by hand, and it wins over "nocap" outright rather than
             //being reconciled with it (BS3DGame.FrameLimitHz), so the two cannot be given inconsistently.
             Row.Int("fpscap", (o, v) => o.FpsCap = v, v => v > 0),

@@ -4093,7 +4093,7 @@ namespace BS3D.Screens
         /// peak-normalize-and-lerp-to-white kept the hue but discarded every colour's relative darkness, and
         /// the 8-ball's (0.045, 0.045, 0.05) near-black came out an almost-white (0.93, 0.93, 1).
         /// </summary>
-        private static Color TypeColor(BallType type)
+        internal static Color TypeColor(BallType type)
         {
             int index = (int)type;
             return index < TYPE_COLORS.Length ? TYPE_COLORS[index] : Color.White;

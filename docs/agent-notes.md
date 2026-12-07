@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-07 — #1333 barvy klávesnice — desktop RDT-PC, Claude Code
+
+Hotovo #1333: klávesy už nedostávají tint koule (sRGB násobič shaderu, na LED vybledlý: modrá sytost 0,55 proti 0,83 na obrazovce), ale vlastní paletu `KeyLightModel.BallLed` (tint dekódovaný do světla a doplněný na plný jas, béžová/stříbrná/černá jako bílé a tlumená záře, hnědá/navy/olivová tmavší sousedé). Argument `keytest` dělá z klávesnice kalibrační desku: barvy po 3 s jako ve hře a na obrazovce číslo, jméno a řada třinácti. `verdict-eye`.
+
+⚠ Na desce G513 jen první odhad: zelená LED přesvítí červenou a modrou, ladí se okem majitele, ne testem.
+
+Otevřené: majitel řekne čísla barev, které nesedí (`keytest`).
+
 ## 2026-12-07 — #1328 čočka projektorů, #1014 náhled spojení, #990 odloženo — desktop RDT-PC, Claude Code (bs3d-87)
 
 Hotovo #1328 (merge b7716ed3): čočka laserových projektorů je tmavé červené sklo s malým ostrým odleskem (`LaserEmitters.LENS_COLOR`). Při rozsvícené síti pořád zčervená. `verdict-eye`, snímky v `C:\Users\panrd\AI\output\laser-lens-1328`.
