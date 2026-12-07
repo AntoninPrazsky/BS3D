@@ -12,9 +12,9 @@ namespace BS3D.Effects
     /// <summary>
     /// The four laser emitters mounted inside the drain's funnel (#874): where the floor net is projected from. Four of one
     /// mesh, in five parts (<see cref="LaserEmitterMesh"/>), each part one instanced draw of four: the seat in the gold of the
-    /// drain's ring (<see cref="ArenaIsland.DrawGold"/>, #1296), the rest in the gun's own metal
-    /// and glass (<see cref="CannonRig.STEEL_COLOR"/>, <see cref="CannonRig.FRAME_COLOR"/>,
-    /// <see cref="CannonRig.GLASS_COLOR"/>) so they read as made by the same hand. Placed by
+    /// drain's ring (<see cref="ArenaIsland.DrawGold"/>, #1296), the body in the gun's own metal
+    /// (<see cref="CannonRig.STEEL_COLOR"/>, <see cref="CannonRig.FRAME_COLOR"/>) so they read as made by the same hand, and the
+    /// lens in a dark red glass of its own (<see cref="LENS_COLOR"/>, #1328). Placed by
     /// <see cref="LaserEmitterRing"/> on the ring just under the rim at the corners' bearings, and aimed per level at the
     /// net's corners - turned there from a rest pose over the opening of a level that reveals the net (<see cref="SetTurn"/>, #933).
     /// <para>
@@ -34,11 +34,24 @@ namespace BS3D.Effects
     /// </summary>
     internal sealed class LaserEmitters : IDisposable
     {
-        //The ember in a lens that has no net to make: dim enough to sit under the glare threshold in any sky, there to say
-        //"this is a lamp, and it is off" rather than to light anything. The armed glow is the net's own intensity times
-        //ARMED_GLOW, which at the pulse's crest puts the glass far over the threshold, as the beams are
-        private const float STANDBY_GLOW = 0.03f;
+        //The ember in a lens that has no net to make: a red tinge deep in dark glass, there to say "this is a lamp, and it is
+        //off" rather than to light anything. At 0.03 it filled the whole face with an even red, and with a broad highlight over it
+        //the lens read as a matte pink disc (#1328). The armed glow is the net's own intensity times ARMED_GLOW, which at the
+        //pulse's crest puts the glass far over the glare threshold, as the beams are: the dark glass lights up red with them.
+        private const float STANDBY_GLOW = 0.005f;
         private const float ARMED_GLOW = 0.5f;
+
+        //THE LENS'S GLASS (#1328). The owner: the red lens read as matte and opaque, not as a lens; "much darker, still with a
+        //red, sinister tinge, more like a laser's aiming lens". It was the gun's window glass (CannonRig.GLASS_COLOR, a dark
+        //blue at alpha 0.84) under the old ember and the default broad highlight (exponent 16): the ember filled the face
+        //with an even red and the highlight spread a white haze over half the dome, a matte pink disc. Now near-black red
+        //glass (sRGB, as every material colour), all but opaque, with a small hard glint (LENS_SPECULAR_POWER) and the sky's
+        //reflection on the dome. More sky than LENS_SKY_REFLECTION turned the red plum under a blue sky (1.0 against 2.5 on
+        //the same glass). Chosen from ten variants photographed at level 29's lens, at rest and with the net lit.
+        private static readonly Vector3 LENS_COLOR = new(0.09f, 0.008f, 0.01f);
+        private const float LENS_ALPHA = 0.96f;
+        private const float LENS_SPECULAR_POWER = 300f;
+        private const float LENS_SKY_REFLECTION = 0.7f;
 
         private readonly LaserEmitterMesh[] _meshes = new LaserEmitterMesh[5];
         private readonly InstancedModelRenderer _seat, _pedestal, _yoke, _housing, _lens;
@@ -75,7 +88,7 @@ namespace BS3D.Effects
                 InlaidGoldSeat = true
             };
 
-            //The pedestal and the yoke are the carriage's iron, the housing the barrel's steel, the lens the window's glass
+            //The pedestal and the yoke are the carriage's iron, the housing the barrel's steel; the lens is its own dark glass
             _pedestal = new InstancedModelRenderer(device, _meshes[0], CannonRig.FRAME_COLOR, instancingEffect)
             {
                 SpecularAmbientStrength = CannonRig.FRAME_SPECULAR_AMBIENT
@@ -88,10 +101,11 @@ namespace BS3D.Effects
             {
                 SpecularAmbientStrength = CannonRig.SPECULAR_AMBIENT_STRENGTH
             };
-            _lens = new InstancedModelRenderer(device, _meshes[3], CannonRig.GLASS_COLOR, instancingEffect, CannonRig.GLASS_ALPHA)
+            _lens = new InstancedModelRenderer(device, _meshes[3], LENS_COLOR, instancingEffect, LENS_ALPHA)
             {
-                SpecularAmbientStrength = CannonRig.GLASS_SPECULAR_AMBIENT
+                SpecularAmbientStrength = LENS_SKY_REFLECTION
             };
+            _lens.SetMaterialSpecular(Vector3.One, LENS_SPECULAR_POWER);
 
             _renderers = new[] { _seat, _pedestal, _yoke, _housing, _lens };
 
