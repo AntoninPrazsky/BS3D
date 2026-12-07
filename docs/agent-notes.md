@@ -20,6 +20,18 @@ Pravidla:
 
 ---
 
+## 2026-12-07 — #400 průchod 23 — desktop RDT-PC, Claude Code (bs3d-97)
+
+Hotovo: revize merge bez vlastní revize od průchodu 22 (#1327, #1328, #1329, #1331, #1332, #1333). Čisté jsou #1328, #1332 a #1333.
+
+- #1329: komentář a dokument k přepočtu tempa načítání opraveny (60f23ed3). Na Potato začíná přepočet až čtvrtým řádkem.
+- #1327: v dokumentu oprava zastaralé věty „each leg… held“. Mez zrychlení 800 platí pro skupinu 2,8 jednotky od osy. Skupina 5 až 8 jednotek od osy pod deskou 0,3 dosáhne až 1110 (8 z 1920 letů); dokument to teď říká.
+- #1331: agent tvrdil, že deska rozpisu je o 2 px užší než tlačítka. Ve hře se to nepotvrdilo: hrany jsou před i po na x 710–1209.
+
+⚠ Měření Myry v izolované konzoli neodpovídá stránce ve hře. Nález o rozvržení je potvrzený až snímkem.
+
+Otevřené: kamera pádu v rohu pole (možné škrtnutí rohové koule) neověřena.
+
 ## 2026-12-07 — #1333 barvy klávesnice — desktop RDT-PC, Claude Code
 
 Hotovo #1333: klávesy už nedostávají tint koule (sRGB násobič shaderu, na LED vybledlý: modrá sytost 0,55 proti 0,83 na obrazovce), ale vlastní paletu `KeyLightModel.BallLed` (tint dekódovaný do světla a doplněný na plný jas, béžová/stříbrná/černá jako bílé a tlumená záře, hnědá/navy/olivová tmavší sousedé). Argument `keytest` dělá z klávesnice kalibrační desku: barvy po 3 s jako ve hře a na obrazovce číslo, jméno a řada třinácti. `verdict-eye`.
