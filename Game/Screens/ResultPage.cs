@@ -510,6 +510,22 @@ namespace BS3D.Screens
         /// <summary>The gap between the stars, in design units: opened with the glyphs, as #199 found it must be.</summary>
         private const int RESULT_STAR_SPACING = 50;
 
+        /// <summary>
+        /// The air over every line of the verdict column but the first, in design units (#1331): the menu column's spacing, given as
+        /// each line's own top margin because the column itself has none. ⚠ A Myra stack keeps its spacing for a hidden child (its
+        /// grid gives every child a row, and spaces the rows whether or not they are measured), and this column hides up to four
+        /// lines on any page: three under NEW BEST on every clear put 39 px at 1080 rows between the badge and the plate. A hidden
+        /// line is not measured, so its margin costs nothing.
+        /// </summary>
+        private const int LINE_GAP = BS3DGame.MENU_COLUMN_SPACING;
+
+        /// <summary>
+        /// The air under the stars and under NEW BEST, in design units, over <see cref="LINE_GAP"/> (#1331, the owner: "an airy
+        /// feel, but a sure, centred place"). The same under both, so the badge stands in the middle of the space between the stars
+        /// and the score plate, and a clear without a new best keeps the same air between the stars and the plate.
+        /// </summary>
+        private const int BADGE_AIR = 30;
+
         /// <summary>How much brighter than at rest a star's glow flares as it is struck, fading out with the punch (#1306).</summary>
         private const float STAR_GLOW_FLARE = 1.2f;
 
@@ -1013,15 +1029,29 @@ namespace BS3D.Screens
 
         #endregion
 
+        /// <summary>
+        /// Gives <paramref name="widget"/> <paramref name="gap"/> design units of air over it (<see cref="LINE_GAP"/>, #1331), or leaves its
+        /// margin alone at 0: <c>ScaledThickness</c> makes a zero a pixel, and the split page's actions are spaced by their own stack.
+        /// </summary>
+        private void OpenWithGap(Widget widget, int gap)
+        {
+            if (gap > 0) widget.Margin = ScaledThickness(0, gap, 0, 0);
+        }
+
         protected override Widget BuildTree()
         {
             ShadowedLabel.Style shadow = ShadowStyle();
 
+            //Spaced by its lines' own margins, not by the stack (LINE_GAP says why): every line but the heading opens with LINE_GAP
             VerticalStackPanel column = MenuColumn();
+            column.Spacing = 0;
 
             //On an enlarged interface (#1052) the score and the ways on stand in a column of their own beside the verdict,
             //so the page is half as tall and can be drawn larger: a phone held landscape has the width and not the height
             VerticalStackPanel actions = Split ? MenuColumn() : column;
+
+            //The air over each of the actions: their own stack's spacing when they stand apart, LINE_GAP when they are the column's
+            int actionGap = Split ? 0 : LINE_GAP;
 
             //CLEARED / FAILED / CAMPAIGN COMPLETE — a title's size, like the main menu's name, because this is
             //the line the screen exists to state.
@@ -1045,7 +1075,7 @@ namespace BS3D.Screens
                 Font = FontBody,
                 TextColor = BS3DGame.MENU_TEXT_BODY,
                 HorizontalAlignment = HorizontalAlignment.Center,
-                Margin = ScaledThickness(0, 0, 0, 26),
+                Margin = ScaledThickness(0, LINE_GAP, 0, 26),
             };
             column.Widgets.Add(_milestone);
 
@@ -1067,7 +1097,7 @@ namespace BS3D.Screens
                 Font = FontBody,
                 TextColor = BS3DGame.MENU_TEXT_BODY,
                 HorizontalAlignment = HorizontalAlignment.Center,
-                Margin = ScaledThickness(0, 0, 0, 26),
+                Margin = ScaledThickness(0, LINE_GAP, 0, 26),
             };
             column.Widgets.Add(_levelLine);
 
@@ -1081,7 +1111,7 @@ namespace BS3D.Screens
                 //the gaps have to grow with the type for four stars to read as a rating.
                 Spacing = Scaled(RESULT_STAR_SPACING),
                 HorizontalAlignment = HorizontalAlignment.Center,
-                Margin = ScaledThickness(0, 0, 0, 12),
+                Margin = ScaledThickness(0, LINE_GAP, 0, BADGE_AIR),
             };
 
             //Half as large again (#1306), each in a slot of the row's old height, so nothing under it moves: the face's line box
@@ -1108,15 +1138,21 @@ namespace BS3D.Screens
             //the page (DrawOverUi) about this widget's centre. The widget is the badge's exact size, so nothing under it moves when it lands,
             //and it is hidden on any run that earned no best. It stands on the live arena like the heading, and its dark rim is what keeps
             //its edge over a bright sky.
+            //
+            //⚠ IN THE MIDDLE OF THE AIR BETWEEN THE STARS AND THE PLATE (#1331): BADGE_AIR under it as under the stars. A Myra widget's
+            //explicit Width and Height INCLUDE its margins (Widget.Measure adds them, then sets the size to the explicit one), so the
+            //slot's height is the badge's plus its margins, and ActualBounds, which the badge is drawn about, is the badge's own. Given
+            //the badge's height alone, the margins were taken out of the slot and added no air at all.
             _newBestBanner = new NewBestBanner(Game, LevelResult.NEW_BEST, Game.DisplayFontAt(Scaled(NewBestBanner.FONT_DESIGN)),
                 Scaled(NewBestBanner.PAD_X_DESIGN), Scaled(NewBestBanner.PAD_Y_DESIGN), Scaled(NewBestBanner.RIM_DESIGN),
                 Scaled(NewBestBanner.EMBOSS_DESIGN));
+            Myra.Graphics2D.Thickness badgeMargin = ScaledThickness(0, LINE_GAP, 0, BADGE_AIR);
             _newBest = new Widget
             {
-                Width = _newBestBanner.SlotWidth,
-                Height = _newBestBanner.SlotHeight,
+                Width = _newBestBanner.SlotWidth + badgeMargin.Left + badgeMargin.Right,
+                Height = _newBestBanner.SlotHeight + badgeMargin.Top + badgeMargin.Bottom,
                 HorizontalAlignment = HorizontalAlignment.Center,
-                Margin = ScaledThickness(0, 0, 0, 12),
+                Margin = badgeMargin,
             };
             column.Widgets.Add(_newBest);
 
@@ -1135,7 +1171,7 @@ namespace BS3D.Screens
                 Font = FontHeading,
                 TextColor = BS3DGame.MENU_TEXT,
                 HorizontalAlignment = HorizontalAlignment.Center,
-                Margin = ScaledThickness(0, 0, 0, 12),
+                Margin = ScaledThickness(0, LINE_GAP, 0, 12),
             };
             column.Widgets.Add(_reason);
 
@@ -1148,7 +1184,7 @@ namespace BS3D.Screens
                 Font = FontBody,
                 TextColor = BS3DGame.MENU_TEXT,
                 HorizontalAlignment = HorizontalAlignment.Center,
-                Margin = ScaledThickness(0, 0, 0, 30),
+                Margin = ScaledThickness(0, LINE_GAP, 0, 30),
             };
             column.Widgets.Add(_bareScore);
 
@@ -1169,7 +1205,7 @@ namespace BS3D.Screens
                 Font = FontSmall,
                 TextColor = BS3DGame.MENU_TEXT,
                 HorizontalAlignment = HorizontalAlignment.Center,
-                Margin = ScaledThickness(0, 0, 0, 20),
+                Margin = ScaledThickness(0, LINE_GAP, 0, 20),
             };
             column.Widgets.Add(_skipNote);
 
@@ -1193,6 +1229,7 @@ namespace BS3D.Screens
             _breakdown.MinWidth = ColumnWidth;
 
             actions.Widgets.Add(_breakdown);
+            OpenWithGap(_breakdown, actionGap);
 
             //The ways on (#1305). The owner: "the primary action should dominate at a glance, while the secondary ones
             //(Retry / Main Menu) need not be equally wide grey bars one under another; they can sit side by side in one
@@ -1205,6 +1242,8 @@ namespace BS3D.Screens
                 Spacing = Scaled(BS3DGame.MENU_COLUMN_SPACING),
                 HorizontalAlignment = HorizontalAlignment.Center,
             };
+            OpenWithGap(_leadWays, actionGap);
+            OpenWithGap(_sideWays, actionGap);
             actions.Widgets.Add(_leadWays);
             actions.Widgets.Add(_sideWays);
 
