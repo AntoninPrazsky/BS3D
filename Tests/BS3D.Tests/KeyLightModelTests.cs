@@ -397,5 +397,85 @@ namespace BS3D.Tests
                 new[] { GREEN, GREEN, GREEN, GREEN }, board, lamps);
             Near(RED, lamps[(int)LitKey.Space]);
         }
+
+        //The colours a ball's tint names on the keys (#1333): every one but the three a key cannot show (white drawn beige, black, silver)
+        private static readonly Prazsky.BS3D.GameStructure.BallType[] CHROMATIC =
+        {
+            Prazsky.BS3D.GameStructure.BallType.Type1, Prazsky.BS3D.GameStructure.BallType.Type2, Prazsky.BS3D.GameStructure.BallType.Type3,
+            Prazsky.BS3D.GameStructure.BallType.Type5, Prazsky.BS3D.GameStructure.BallType.Type6, Prazsky.BS3D.GameStructure.BallType.Type7,
+            Prazsky.BS3D.GameStructure.BallType.Type9, Prazsky.BS3D.GameStructure.BallType.Type10, Prazsky.BS3D.GameStructure.BallType.Type12,
+            Prazsky.BS3D.GameStructure.BallType.Type13,
+        };
+
+        //The sRGB standard's decode, written out here rather than taken from the renderer's helper
+        private static Vector3 Light(Vector3 srgb)
+        {
+            static float Channel(float c) => c <= 0.04045f ? c / 12.92f : MathF.Pow((c + 0.055f) / 1.055f, 2.4f);
+            return new Vector3(Channel(srgb.X), Channel(srgb.Y), Channel(srgb.Z));
+        }
+
+        [Fact]
+        public void Every_ball_colour_has_a_key_colour_of_its_own_and_none_is_the_raw_tint()
+        {
+            Assert.Equal(13, KeyLightModel.BallLedCount);
+
+            //Far enough apart on the keys to tell: orange and red are the nearest pair, by the green an LED shows plainly
+            for (int a = 1; a <= KeyLightModel.BallLedCount; a++)
+                for (int b = a + 1; b <= KeyLightModel.BallLedCount; b++)
+                {
+                    Vector3 one = KeyLightModel.BallLed((Prazsky.BS3D.GameStructure.BallType)a);
+                    Vector3 other = KeyLightModel.BallLed((Prazsky.BS3D.GameStructure.BallType)b);
+                    Assert.True(Vector3.Distance(one, other) > 0.15f, $"colours {a} and {b}: {one} and {other}");
+                }
+
+            //And the tint as it is is never what the keys are sent: that was #1333's fault, every colour paler than its ball
+            foreach (Prazsky.BS3D.GameStructure.BallType type in CHROMATIC)
+                Assert.True(Vector3.Distance(KeyLightModel.BallLed(type), Prazsky.BS3D.GameStructure.BasicEffectParamsProvider.GetDiffuseTintByType(type)) > 0.05f,
+                    $"{type} is sent its raw tint");
+        }
+
+        [Fact]
+        public void A_chromatic_balls_keys_are_its_hue_as_a_screen_lights_it_and_deep()
+        {
+            //The hue within 15 degrees of the light a screen gives the ball's tint, and deep: the tint sent raw had blue at 0.55
+            foreach (Prazsky.BS3D.GameStructure.BallType type in CHROMATIC)
+            {
+                Vector3 led = KeyLightModel.BallLed(type);
+                Vector3 screen = Light(Prazsky.BS3D.GameStructure.BasicEffectParamsProvider.GetDiffuseTintByType(type));
+
+                float off = MathF.Abs((Hue(led) - Hue(screen) + 1.5f) % 1f - 0.5f);
+                Assert.True(off < 1f / 24f, $"{type}: hue {Hue(led) * 360f:F0} against the screen's {Hue(screen) * 360f:F0}");
+                Assert.True(Saturation(led) >= 0.89f, $"{type}: saturation {Saturation(led):F2}");
+            }
+        }
+
+        [Fact]
+        public void The_key_test_shows_every_colour_in_turn_as_play_lays_out_a_round_of_it()
+        {
+            KeyLightLayout board = Board();
+            var lamps = new Vector3[board.LampCount];
+            var seen = new bool[KeyLightModel.BallLedCount + 1];
+
+            for (int step = 0; step < 2 * KeyLightModel.BallLedCount; step++)
+            {
+                float seconds = (step + 0.5f) * KeyLightModel.TEST_STEP_SECONDS;
+                Prazsky.BS3D.GameStructure.BallType showing = KeyLightModel.TestColour(seconds);
+                Assert.Equal(1 + step % KeyLightModel.BallLedCount, (int)showing);
+                seen[(int)showing] = true;
+
+                KeyLightModel.ComposeTest(seconds, board, lamps);
+                Vector3 led = KeyLightModel.BallLed(showing);
+                Near(led, lamps[(int)LitKey.Space]);
+                Near(led * KeyLightModel.PLAY_BASE, lamps[(int)LitKey.W]);
+                Near(led * KeyLightModel.PLAY_BASE, lamps[20]);
+
+                //The next four on F1 to F4, round from the last colour to the first
+                for (int i = 0; i < 4; i++)
+                    Near(KeyLightModel.BallLed((Prazsky.BS3D.GameStructure.BallType)(1 + ((int)showing + i) % KeyLightModel.BallLedCount)),
+                        lamps[(int)LitKey.F1 + i]);
+            }
+
+            for (int i = 1; i < seen.Length; i++) Assert.True(seen[i], $"colour {i} never shown");
+        }
     }
 }

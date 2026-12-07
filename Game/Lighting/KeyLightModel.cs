@@ -1,5 +1,6 @@
 using BS3D.Screens;
 using Microsoft.Xna.Framework;
+using Prazsky.BS3D.GameStructure;
 using Prazsky.Core.Tools;
 using System;
 
@@ -12,8 +13,8 @@ namespace BS3D.Lighting
     internal enum KeyLightMode { Idle, Playing, Won, Lost }
 
     /// <summary>
-    /// What one frame asks the keyboard to show (#987), read off the game by <c>BS3DGame.UpdateKeyboardLights</c>. Colours are authored
-    /// sRGB, 0 to 1, as the game's own tints are (<c>GameplayScreen.LoadedTint</c>).
+    /// What one frame asks the keyboard to show (#987), read off the game by <c>BS3DGame.UpdateKeyboardLights</c>. Colours are what the
+    /// LEDs are sent, 0 to 1: the rounds are the keyboard's own palette (<see cref="KeyLightModel.BallLed"/>, #1333), not the balls' tints.
     /// </summary>
     internal struct KeyLightInput
     {
@@ -171,6 +172,73 @@ namespace BS3D.Lighting
         public static Vector3 CupColour(int stars) => CUP_COLOURS[Math.Clamp(stars, 1, CUPS) - 1];
 
         /// <summary>
+        /// <b>The keyboard's own colour for each ball colour</b> (#1333), indexed by the <see cref="BallType"/>'s byte (0 unused), as the
+        /// LED is sent it. Not the ball's tint (<c>BasicEffectParamsProvider.GetDiffuseTintByType</c>), which until #1333 was sent as it
+        /// is: an sRGB multiplier for the ball's shader, and an LED gives light in proportion to its value, so every colour came out
+        /// far paler than the ball (blue at HSV saturation 0.55 against the 0.83 a screen gives its tint, the beige ball 0.27).
+        /// <para>
+        /// Each is the tint decoded to light and its brightest channel raised to full, as the clear's rainbow is (<see cref="WonRainbow"/>),
+        /// then moved where an LED cannot show the colour: a key has no beige, silver or black, and brown, olive and navy are their
+        /// neighbours' hues darker, so those stand in at a lower brightness. Yellow and cyan carry a little less green than decoded:
+        /// a keyboard's green LED outshines its red and blue. A first cut, to be tuned on the owner's G513 (<c>keytest</c>, #1333).
+        /// </para>
+        /// </summary>
+        private static readonly Vector3[] BALL_LEDS =
+        {
+            Vector3.Zero,                  //0: no colour
+            new(1f, 0.03f, 0.03f),         //red
+            new(0.05f, 1f, 0.05f),         //green
+            new(0.1f, 0.25f, 1f),          //blue: the tint's sky-leaning blue, decoded
+            new(1f, 0.75f, 0.4f),          //white, drawn beige: a warm white, not the board's bluish white
+            new(0.02f, 0.85f, 1f),         //cyan
+            new(1f, 0.02f, 0.8f),          //magenta
+            new(1f, 0.55f, 0f),            //yellow
+            new(0.07f, 0.07f, 0.09f),      //black: a key cannot be black, so a dim cool glow, still a key that is lit
+            new(1f, 0.2f, 0f),             //orange
+            new(0.45f, 0.12f, 0.02f),      //brown: orange's hue, darker
+            new(0.45f, 0.5f, 0.6f),        //silver: a cool white, darker than the white ball's
+            new(0.08f, 0.04f, 0.7f),       //navy: a deeper, more violet blue than blue's, darker
+            new(0.4f, 0.6f, 0f),           //olive: a yellow-green, darker than green
+        };
+
+        /// <summary>The Cutter's accent on the keys (#766's <c>CutterAccent</c>, a warm white, decoded): a cutter's colour is never seen.</summary>
+        public static readonly Vector3 CUTTER_LED = new(1f, 0.9f, 0.72f);
+
+        /// <summary>The keyboard's colour for <paramref name="type"/> (<see cref="BALL_LEDS"/>); none for a type past the table.</summary>
+        public static Vector3 BallLed(BallType type) => (byte)type < BALL_LEDS.Length ? BALL_LEDS[(byte)type] : Vector3.Zero;
+
+        /// <summary>How many ball colours the keyboard knows: <see cref="BALL_LEDS"/> but its empty first entry.</summary>
+        public static int BallLedCount => BALL_LEDS.Length - 1;
+
+        /// <summary>
+        /// How long the <c>keytest</c> board (#1333, <see cref="ComposeTest"/>) shows each ball colour, in seconds: long enough to look
+        /// from the keys to the screen and back.
+        /// </summary>
+        public const float TEST_STEP_SECONDS = 3f;
+
+        /// <summary>The ball colour the <c>keytest</c> board is showing <paramref name="seconds"/> into its run, 1 to <see cref="BallLedCount"/>.</summary>
+        public static BallType TestColour(float seconds) =>
+            (BallType)(1 + (int)MathF.Floor(Math.Max(0f, seconds) / TEST_STEP_SECONDS) % BallLedCount);
+
+        /// <summary>
+        /// <b>The keyboard's calibration board</b> (#1333, the <c>keytest</c> argument): each ball colour in turn for
+        /// <see cref="TEST_STEP_SECONDS"/>, laid out exactly as play lays out a loaded round of it (the board at <see cref="PLAY_BASE"/>,
+        /// Space at full) with the next four colours on F1 to F4, so what the owner judges on his keyboard is what play shows him.
+        /// The screen names the colour (<c>BS3DGame.DrawKeyTest</c>). Allocates nothing.
+        /// </summary>
+        public static void ComposeTest(float seconds, KeyLightLayout layout, Vector3[] lamps)
+        {
+            int count = Math.Min(layout.LampCount, lamps.Length);
+            BallType showing = TestColour(seconds);
+            Vector3 loaded = BallLed(showing);
+
+            Fill(lamps, count, loaded * PLAY_BASE);
+            Paint(layout, LitKey.Space, loaded, lamps);
+            for (int i = 0; i < 4; i++)
+                Paint(layout, LitKey.F1 + i, BallLed((BallType)(1 + ((byte)showing + i) % BallLedCount)), lamps);
+        }
+
+        /// <summary>
         /// The keys a tutorial card asks for on a keyboard, as <see cref="KeyLightInput.TutorialKeys"/>' bits: what the card's own
         /// glyph and words name for the keyboard and mouse (<c>Tutorial</c>'s definitions), at its <paramref name="step"/> - the
         /// lean-and-walk card asks for the right button first and A and D second. Fire's card shows the mouse and says "Space fires
@@ -193,9 +261,9 @@ namespace BS3D.Lighting
         /// Fills <paramref name="lamps"/> (one colour a lamp of <paramref name="layout"/>, 0 to 1 a channel) with what
         /// <paramref name="input"/> asks for. <paramref name="queue"/> holds the magazine's next balls, next first. Allocates nothing.
         /// <para>
-        /// A lamp holds the value its LED is sent, as it is (<c>KeyboardLights.ToColour</c>: 8 bits a channel, no gamma). Every colour
-        /// but one is authored sRGB handed over unchanged: the loaded round and the queue, the cups, the loss's red, the idle drift and a
-        /// card's white. The clear's rainbow (<see cref="WonRainbow"/>) is the one decoded to light first.
+        /// A lamp holds the value its LED is sent, as it is (<c>KeyboardLights.ToColour</c>: 8 bits a channel, no gamma). The loaded round
+        /// and the queue are the keyboard's own palette (<see cref="BallLed"/>, #1333), and the clear's rainbow (<see cref="WonRainbow"/>) is
+        /// decoded to light; the cups, the loss's red, the idle drift and a card's white are authored for the keys as they are.
         /// </para>
         /// </summary>
         public static void Compose(in KeyLightInput input, Vector3[] queue, KeyLightLayout layout, Vector3[] lamps)
