@@ -393,13 +393,20 @@ namespace BS3D.Tools.LevelGen
         /// past about twenty the tip has gone too narrow for three shells and <see cref="HORN_TIP"/> is the
         /// number to raise, not the boundaries.
         /// </para>
+        /// <para>
+        /// Since #1278 it hangs among twelve tassels (<see cref="HornTasselsPart"/>): 770 balls, 46 groups and five colours
+        /// where the horn alone has 506, 10 and four. The play probe clears it in 41 shots (35 to 44 over sixteen deals,
+        /// out of balls in two) where the horn alone takes 10, and the sag probe hung it 0 times in 5 with the line never
+        /// nearer than 6.6. The best single shot is the horn's red flesh, 24 %.
+        /// </para>
         /// </summary>
         private static Design Horn() => new()
         {
             File = "Horn.json",
             Name = "Horn",
-            //Thirteen for a rim reaching 4.67 at the mouth, which leaves the free column LateralMargin asks for
-            Grid = 13,
+            //Nineteen wide since #1278, where it was thirteen for a rim reaching 4.67 at the mouth: the horn is the same,
+            //and the six cells more are the room its tassels hang in (see HornTasselsPart)
+            Grid = HORN_TASSELS_GRID,
             Depth = 20,
             //Ten levels of growth room under the layout, as Column has. Eight layout levels sit inside the
             //camera's window at the start, and those eight are the stalk - the bell is the part nobody has seen.
@@ -408,17 +415,18 @@ namespace BS3D.Tools.LevelGen
             Sky = 8,
             Music = MUSIC_TOWER,
                 Balls = BALLS_TOWER,
-            //44 since #1279 (80 before): the budget its prototype among tassels takes by "A level's budget" (the play
-            //probe's 41 and three), set on this entry so the owner plays the prototype at it; the horn alone takes 10. The
-            //glass every 6 is kept: on a tall level the descent is how the level is fed
+            //44 and the glass every 6 since #1279 (80 before; "A level's budget"): the play probe clears it in 41 shots (35
+            //to 44 over sixteen deals, out of balls in two), the probe's median and three; the owner cleared the prototype in
+            //27, 31, 36, 37 and 41. The glass every 6 is kept: on a tall level the descent is how the level is fed
             Shots = 44,
             CeilingStep = 6,
-            Occupied = (r, ang, i, depth) => r <= HornRim(i),
-            Colour = (r, ang, i, depth) => HornShell(r, ang, i),
+            OccupiedBlock = (x, z, i, d) => HornTasselsPart(x, z, i) != 0,
+            BlockColour = HornTasselsColour,
         };
 
-        //THE HORN AMONG ITS TASSELS (#1278), A PROTOTYPE IN NO SET: the Tower's third level drawn to the length target,
-        //under the owner's rule of 2026-12-05 (a level is a form, not a likeness, judged from every side) and his choice
+        //THE HORN AMONG ITS TASSELS (#1278): the Tower's third level drawn to the length target (the owner played it on
+        //2026-12-07 and liked it, the stricter budget of #1279 with it: "more tense and more challenging"), under the
+        //owner's rule of 2026-12-05 (a level is a form, not a likeness, judged from every side) and his choice
         //of 2026-12-06 for the tall levels (a tall level keeps its premise; the pieces round it come down into view with
         //the glass). The horn stays as it stands, cell for cell: it opens upwards, its mouth the last thing to arrive,
         //and it is six groups (the core, the flesh and four staves), cleared in 10 shots in the play probe.
@@ -441,29 +449,6 @@ namespace BS3D.Tools.LevelGen
             (7, 0, 8), (0, 7, 8), (-7, 0, 8), (0, -7, 8),
             (6, 4, 12), (-4, 6, 12), (-6, -4, 12), (4, -6, 12),
             (4, 6, 4), (-6, 4, 4), (-4, -6, 4), (6, -4, 4),
-        };
-
-        /// <summary>
-        /// The horn among its tassels, played under Horn's own entry (<c>level=Horn levelfile=</c>, 44 shots and the glass
-        /// every 6): 770 balls, 46 groups and five colours where the horn alone has 506, 10 and four. The play probe clears
-        /// it in 41 shots (32 to 44 over sixteen deals, all of them) where the horn alone takes 10, and the sag probe hung
-        /// it 0 times in 5 with the line never nearer than 7.1. The best single shot is the horn's red flesh, 24 %.
-        /// </summary>
-        private static Design HornAmongTassels() => new()
-        {
-            File = "HornTassels.json",
-            Name = "HornTassels",
-            Grid = HORN_TASSELS_GRID,
-            Depth = 20,
-            FieldLevels = 30,
-            Scene = SceneKind.Mountain,
-            Sky = 8,
-            Music = MUSIC_TOWER,
-            Balls = BALLS_TOWER,
-            Shots = 44,
-            CeilingStep = 6,
-            OccupiedBlock = (x, z, i, d) => HornTasselsPart(x, z, i) != 0,
-            BlockColour = HornTasselsColour,
         };
 
         /// <summary>0 air, 1 the horn, 2 a cord, 3 a cap, 4 a skirt.</summary>
