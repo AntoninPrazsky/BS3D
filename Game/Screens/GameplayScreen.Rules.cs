@@ -618,6 +618,30 @@ namespace BS3D.Screens
         }
 
         /// <summary>
+        /// One frame of the precise-aim hint's clock (#1332, <see cref="PreciseAimHint.NoteFrame"/>): once the player has spent more
+        /// than <see cref="PreciseAimHint.OUTSIDE_SECONDS"/> of play outside the lean, the hint's card is put up, as the misses' door
+        /// puts it up. The clock counts only while the card could come and the lean could be taken: the Tutorial row on, the hint
+        /// armed on this level (so never before the lean's own card, and never in the benchmark's play), no card up or queued, no
+        /// camera takeover or tour holding the release, the level undecided. A pause and the result page cover this screen, so it
+        /// is not updated under them. On the frame's own seconds, real time (#1046).
+        /// </summary>
+        private void StepAimHintClock(float elapsed)
+        {
+            bool leaned = _preciseAim.Blend >= PreciseAimHint.LEANED_BLEND;
+            bool counting = Game.IsTutorialEnabled && _tutorial.IsArmed(Tutorial.Lesson.AimHint) && !_tutorial.CardStands
+                && !CameraTakeoverEngaged && !_releasePending && !LevelDecided;
+
+            if (!_aimHint.NoteFrame(elapsed, leaned, counting) || !_tutorial.Trigger(Tutorial.Lesson.AimHint)) return;
+
+            float outside = _aimHint.SecondsOutside;
+            _aimHint.NoteShown();
+
+            //A rare event, one in ten seconds at the very most
+            Console.WriteLine(FormattableString.Invariant(
+                $"[aimhint] shown at {WallClock:F2} s: {outside:F1} s of play outside precise aim"));
+        }
+
+        /// <summary>
         /// Fires the dead weight's card (#1023) on the first released ball that wears the mark in full: an ordinary ball whose
         /// <c>DeadWeight</c> has eased up to 1, so it has stood still above the field's floor for the mark's hold and its
         /// fade (<c>ClusterCollector</c>, on the draw clock), and the map shows it as the card will. Only an ordinary ball:

@@ -114,6 +114,104 @@ namespace BS3D.Tests
             Assert.Equal(PreciseAimHint.MISSES_IN_A_ROW, MissesUntilDue(hint, 100));
         }
 
+        //Frames of the clock (#1332) at sixty a second, until the hint is due; the session shows it when it is. The seconds it took
+        private static float SecondsUntilDue(PreciseAimHint hint, float most, bool leaned = false, bool counting = true)
+        {
+            const float FRAME = 1f / 60f;
+
+            for (int frame = 1; frame <= (int)(most * 60f); frame++)
+                if (hint.NoteFrame(FRAME, leaned, counting))
+                {
+                    hint.NoteShown();
+                    return frame * FRAME;
+                }
+
+            return -1f;
+        }
+
+        [Fact]
+        public void TenSecondsOutsideTheLeanShowIt()
+        {
+            //"More than 10 seconds": due on the first frame past them, not one before
+            Assert.Equal(10f, PreciseAimHint.OUTSIDE_SECONDS);
+
+            float seconds = SecondsUntilDue(new PreciseAimHint(), 60f);
+            Assert.InRange(seconds, PreciseAimHint.OUTSIDE_SECONDS, PreciseAimHint.OUTSIDE_SECONDS + 1f / 30f);
+        }
+
+        [Fact]
+        public void ItComesBackEveryTenSecondsWhileThePlayerStaysOutside()
+        {
+            var hint = new PreciseAimHint();
+
+            for (int showing = 0; showing < 5; showing++)
+                Assert.InRange(SecondsUntilDue(hint, 60f), PreciseAimHint.OUTSIDE_SECONDS, PreciseAimHint.OUTSIDE_SECONDS + 1f / 30f);
+        }
+
+        [Fact]
+        public void ThePlayerInTheLeanIsNeverShownItByTheClock()
+        {
+            var hint = new PreciseAimHint();
+            Assert.Equal(-1f, SecondsUntilDue(hint, 120f, leaned: true));
+            Assert.Equal(0f, hint.SecondsOutside);
+        }
+
+        [Fact]
+        public void TheLeanStartsTheClockAgain()
+        {
+            var hint = new PreciseAimHint();
+
+            //Nine seconds out, a moment in the lean, nine more out: never ten in one spell
+            for (int round = 0; round < 10; round++)
+            {
+                for (int frame = 0; frame < 9 * 60; frame++)
+                    Assert.False(hint.NoteFrame(1f / 60f, leaned: false, counting: true));
+
+                Assert.False(hint.NoteFrame(1f / 60f, leaned: true, counting: true));
+                Assert.Equal(0f, hint.SecondsOutside);
+            }
+        }
+
+        [Fact]
+        public void TheClockHoldsWhilePlayIsNotRunningAndGoesOnAfter()
+        {
+            var hint = new PreciseAimHint();
+
+            for (int frame = 0; frame < 6 * 60; frame++) hint.NoteFrame(1f / 60f, leaned: false, counting: true);
+            float before = hint.SecondsOutside;
+
+            //A card up or a camera takeover: a minute of it adds nothing, and takes nothing away
+            Assert.Equal(-1f, SecondsUntilDue(hint, 60f, counting: false));
+            Assert.Equal(before, hint.SecondsOutside);
+
+            //Play again: the four seconds left, not ten
+            Assert.InRange(SecondsUntilDue(hint, 60f), PreciseAimHint.OUTSIDE_SECONDS - before,
+                PreciseAimHint.OUTSIDE_SECONDS - before + 1f / 30f);
+        }
+
+        [Fact]
+        public void EitherDoorShowingItStartsBothCountsAgain()
+        {
+            var hint = new PreciseAimHint();
+
+            //Two misses and nine seconds outside, then a showing: the next miss is the first of a new run, the clock at zero
+            for (int shot = 0; shot < 2; shot++)
+            {
+                hint.NoteShotFired(leaned: false);
+                hint.NoteShotResolved(scored: false);
+            }
+            for (int frame = 0; frame < 9 * 60; frame++) hint.NoteFrame(1f / 60f, leaned: false, counting: true);
+
+            hint.NoteShown();
+            Assert.Equal(0, hint.MissesInARow);
+            Assert.Equal(0f, hint.SecondsOutside);
+
+            //And a new level starts the clock again as it starts the misses
+            for (int frame = 0; frame < 9 * 60; frame++) hint.NoteFrame(1f / 60f, leaned: false, counting: true);
+            hint.BeginLevel();
+            Assert.Equal(0f, hint.SecondsOutside);
+        }
+
         //A save as a set of keys, and a tutorial over it that counts what it writes
         private static Tutorial Over(HashSet<string> save, List<string> written) =>
             new(key => save.Contains(key), key => { written.Add(key); save.Add(key); }, Tutorial.Mode.Normal);
