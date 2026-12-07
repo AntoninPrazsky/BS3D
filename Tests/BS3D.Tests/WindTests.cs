@@ -158,28 +158,31 @@ namespace BS3D.Tests
             still.World.KeepClusterAwake(still.Balls);
             windy.World.KeepClusterAwake(windy.Balls);
 
-            //The lowest ball hangs furthest from the sockets' anchor and so leans furthest
-            float LowestBallX(HungLevel hung)
-            {
-                float lowestY = float.MaxValue, x = 0f;
+            //The ball lowest as hung hangs furthest from the sockets' anchor and so leans furthest. It is picked once and
+            //followed in both worlds: the foot of a level is a course of several balls, and "the lowest ball" after five
+            //seconds can be a different one in each, which is what failed this when Helix was stiffened (#1278)
+            (int X, int Z, int L) foot = default;
+            float lowestY = float.MaxValue;
 
-                foreach (PhysicsBall ball in hung.Balls)
-                {
-                    if (ball == null || ball.BallReference.Pose.Position.Y >= lowestY) continue;
-                    lowestY = ball.BallReference.Pose.Position.Y;
-                    x = ball.BallReference.Pose.Position.X;
-                }
+            for (int x = 0; x < still.Balls.GetLength(0); x++)
+                for (int z = 0; z < still.Balls.GetLength(1); z++)
+                    for (int l = 0; l < still.Balls.GetLength(2); l++)
+                    {
+                        PhysicsBall ball = still.Balls[x, z, l];
+                        if (ball == null || ball.BallReference.Pose.Position.Y >= lowestY) continue;
+                        lowestY = ball.BallReference.Pose.Position.Y;
+                        foot = (x, z, l);
+                    }
 
-                return x;
-            }
+            float FootX(HungLevel hung) => hung.Balls[foot.X, foot.Z, foot.L].BallReference.Pose.Position.X;
 
             still.Run(5f);
             windy.Run(5f);
 
             //Both clusters settle from the way they were hung, so what is compared is the two against each other: the
             //pushed one has leaned along +X further than the one in still air
-            Assert.True(LowestBallX(windy) - LowestBallX(still) > 0.2f,
-                $"a 3 u/s2 wind moved the lowest ball only {LowestBallX(windy) - LowestBallX(still)} beyond still air");
+            Assert.True(FootX(windy) - FootX(still) > 0.2f,
+                $"a 3 u/s2 wind moved the lowest ball only {FootX(windy) - FootX(still)} beyond still air");
         }
     }
 }
