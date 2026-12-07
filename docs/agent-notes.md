@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-07 — #1278 Lean v prstencích, prototyp — desktop RDT-PC, Claude Code
+
+Hotovo: prototyp `LeanRings` (v žádné sadě): šikmá věž beze změny tvaru, každá vrstva prstenec (červená, bílá, modrá, stříbrná dokola) a uvnitř jádro o dvě barvy dál; pata na úrovni 8 (pole 32 místo 34). 55 skupin ve 4 barvách místo 28; na záznamu Lean (35 střel, sklo po 6) sonda 32 (26–35), 3 z 16 bez kuliček, nic na čáře.
+
+Poučení: jeden prstenec na vrstvu bez jádra nechá na kotevní vrstvě jednu barvu a brána ho odmítne (jedna rána vyprázdní pole).
+
+Otevřené: majitel si prototyp zahraje (`C:\Users\panrd\AI\output\level-length\lean.cmd`).
+
 ## 2026-12-07 — #1278 Pylon povýšen, předposlední ve Věži — desktop RDT-PC, Claude Code
 
 Hotovo: pásy z prototypu `PylonBands` jsou teď `Pylon` (32 střel, sklo po 9, par 60 s, pole 28); prototyp smazán. Pylon se přesunul na 39. místo před Belfry, Lean (37) a Pagoda (38) o místo výš; `MusicOrder` mu nechal shoegaze, ostatním jejich nahrávku. Majitel dohrál 16, 16 a 24 a několikrát prohrál na čáře; sag 1 z 5 po 14 střelách.

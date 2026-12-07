@@ -692,8 +692,10 @@ namespace BS3D.Tools.LevelGen
             Scene = SceneKind.Mountain,
             Sky = 8,
             Music = MUSIC_TOWER,
-                Balls = BALLS_TOWER,
-            Shots = 78,
+            Balls = BALLS_TOWER,
+            //35 since #1279 (78 before): the budget its prototype in rings takes by "A level's budget", set on this entry
+            //so the owner plays the prototype at it
+            Shots = 35,
             CeilingStep = 6,
             OccupiedBlock = (x, z, i, depth) => LeanRadius(x, z, i, depth) <= LEAN_RADIUS,
             //FOUR COLOURS AND THREE STRIDES SINCE #474, where this was three colours summed plainly. A
@@ -1584,5 +1586,50 @@ namespace BS3D.Tools.LevelGen
         }
 
         #endregion
+
+        //THE LEAN IN RINGS (#1278), A PROTOTYPE IN NO SET: the Tower's ninth level drawn to the length target, under the
+        //owner's rule of 2026-12-05 (a level is a form, not a likeness, judged from every side) and Spyglass's lesson that
+        //a form peeled course by course is a form he enjoys. The leaning tower stands cell for cell; what changes is its
+        //height and its colour.
+        //
+        //  - EVERY COURSE IS A RING, and inside it a core (LEAN_RINGS_CORE) of its own: the rings run red, white, blue and
+        //    silver by turns up the tower, and a course's core takes the colour two along, so no ring and no core touches
+        //    its like above, below or beside it. 55 groups in four colours where the 3x3x3 masonry made 28.
+        //  - IT HANGS WHERE THE TOWER'S LEVELS HANG, its foot on level 8 (a field of 32 where it had 34).
+        //
+        //No pieces hang round it: the tower already walks across the frame, and its rings are the length.
+        private const int LEAN_RINGS_FIELD = 32;      //the foot on level 8
+        private const float LEAN_RINGS_CORE = 1.3f;   //the core's radius inside a course's ring
+
+        //The rings' colours, first to last up the tower: red, white, blue, silver
+        private static readonly BallType[] LEAN_RINGS_INKS = { BallType.Type1, BallType.Type4, BallType.Type3, BallType.Type11 };
+
+        /// <summary>
+        /// The leaning tower in rings, played under Lean's own entry (<c>level=Lean levelfile=</c>, 35 shots and the glass
+        /// every 6): 515 balls, 55 groups and four colours where the masonry tower has 515, 28 and four. At that entry the
+        /// play probe clears it in 32 shots (26 to 35, out of balls in three deals of sixteen, none lost to the line)
+        /// where the masonry takes 16; the sag probe, on the file with the glass at rest,
+        /// hung it 0 times in 5 with the line never nearer than 4.2.
+        /// </summary>
+        private static Design LeanInRings() => new()
+        {
+            File = "LeanRings.json",
+            Name = "LeanRings",
+            Grid = LEAN_GRID,
+            Depth = 24,
+            FieldLevels = LEAN_RINGS_FIELD,
+            Scene = SceneKind.Mountain,
+            Sky = 8,
+            Music = MUSIC_TOWER,
+            Balls = BALLS_TOWER,
+            Shots = 35,
+            CeilingStep = 6,
+            OccupiedBlock = (x, z, i, depth) => LeanRadius(x, z, i, depth) <= LEAN_RADIUS,
+            BlockColour = (x, z, i) =>
+            {
+                bool core = LeanRadius(x, z, i, 24) <= LEAN_RINGS_CORE;
+                return LEAN_RINGS_INKS[(i + (core ? 2 : 0)) % LEAN_RINGS_INKS.Length];
+            },
+        };
     }
 }

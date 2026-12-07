@@ -198,6 +198,12 @@ A level lasts 45 to 90 seconds from the second chapter on, about 36 to 80 same-c
 - **A truss that threatens the line is where the Cut earns its place**: the owner cut through it several times ("here it makes sense"); his four cuts destroyed 7 to 48 balls each, and two of them orphaned about 225 under them.
 - **Measured** (`LevelGen --play=Pylon`, 16 deals): cleared in 29 shots (26 to 31) against 21, out of balls in three deals at 32, three lost to the line (six with the glass every 6, so it keeps its 9); at 32 shots and the glass every 9 the sag probe lost 1 order of 5, after 14 shots, and none with the glass at rest (the line never nearer than 0.1).
 
+**The Tower's ninth is the prototype `LeanRings`** (`LeanInRings`, `Block04_Tower.cs`, in no set until the owner has played it): the leaning tower cell for cell, every course a ring with a core of its own.
+
+- **Length from the tower's own courses**, Spyglass's lesson: the rings run red, white, blue and silver by turns up the tower, and a course's core takes the colour two along, so no ring or core touches its like: 55 groups in four colours where the 3x3x3 masonry made 28. One ring a course with no core leaves one colour on the anchor course, which the gate refuses (one shot would empty the field); rings of two courses made 24 groups and 18 shots.
+- **It hangs where the Tower's levels hang**, its foot on level 8 (a field of 32 where it had 34).
+- **Measured** at Lean's entry (the prototype in Lean's place, `--play=`, 16 deals): cleared in 32 shots (26 to 35) against 16, out of balls in three deals at 35 (two at 36), none lost to the line, 4 % of rounds with the match hidden; the sag probe on the file, the glass at rest, 0 of 5, the line never nearer than 4.2.
+
 ## A core of glass that lets a body out (#1290)
 
 The owner's idea: in a dense level an inner part is glass, each shot into it empties a part of the inside, and the body then caves in and its skin stretches under gravity; it must not fall to one shot. The prototype `Concertina` (`Tools/LevelGen/Designs/Prototype_Concertina.cs`, `Game/Levels/Prototypes/Concertina.json`, in no set) is that idea drawn so it can be played. The owner played its third form: "it is good ... a kind of cake, a pastry: it has many dense tiers that differ" (8 to 11 shots where the probe takes 14).
