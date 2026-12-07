@@ -147,6 +147,14 @@ namespace Prazsky.BS3D.Physics
         //What multiplies a shot's momentum into its push: the testing scale and the feel's share
         private float PushFactor => PushScale * _pushFeel.Share;
 
+        /// <summary>
+        /// How strongly a shot's arrival is drawn (#1007, <see cref="BallArrival"/>): the squash, rebound and settle of the ball
+        /// that lands and the give of the balls round its cell. 1 is the shipped arrival and 0 none, the glide alone, as every
+        /// landing was before; capped at <see cref="BallArrival.MAX_SCALE"/>. Set only by the Game's <c>arrival=</c> testing
+        /// argument and by the tests. A look: nothing this handler decides reads it.
+        /// </summary>
+        public float ArrivalScale { get; set; } = 1f;
+
         /// <summary>What the last push did (#1192): how many balls it reached and the momentum it handed them.</summary>
         public ShotPush.Result LastPush { get; private set; }
 
@@ -811,6 +819,10 @@ namespace Prazsky.BS3D.Physics
             //Where the list of loose balls stood before this landing, so what it releases can be marked below (#410)
             int fallingBefore = _fallingBalls.Count;
 
+            //The shot arrives (#1007), squashing against the balls it joined while they give, before anything leaves: a ball
+            //the landing lets go of carries its give down with it
+            ArmArrival(physicsBall, cell, restPosition, struckWith);
+
             //The push's walk (#1192), on the structure as the shot found it and before anything leaves: a shot that
             //completes a group made of all its cell's neighbours would otherwise find nothing round the emptied cell, and
             //what that group hung from would not answer the blow (ShotPush.Prepare; given after the removals, below)
@@ -845,6 +857,53 @@ namespace Prazsky.BS3D.Physics
                 _thawedCells.Count, _detonations, kind: shotKind, push: LastPush, colouredReleased: colouredReleased));
 
             return true;
+        }
+
+        /// <summary>
+        /// The shot's arrival in <paramref name="cell"/> (#1007, <see cref="BallArrival"/>): it is drawn squashing against the
+        /// balls it joined, rebounding off them and settling, and each of them is drawn giving away from the cell and back, the
+        /// one straight ahead of its flight by <see cref="BallArrival.GIVE"/> and those beside or behind it by
+        /// <see cref="BallArrival.GIVE_BESIDE"/> of that. A look only, on the drawn balls.
+        /// <para>
+        /// <b>The squash is along the way into the cluster, not along the flight</b> (<see cref="BallArrival.IntoCluster"/>): a
+        /// ball is flattened against what it strikes, and the player watches a shot fly away from the lens, so a squash along the
+        /// flight was one along the line of sight and measured as a ball a few pixels wider, while the way into a hanging cluster
+        /// is mostly up, across the screen.
+        /// </para>
+        /// </summary>
+        private void ArmArrival(PhysicsBall shot, XZLevel cell, Vector3 restPosition, System.Numerics.Vector3 flight)
+        {
+            float scale = MathF.Min(ArrivalScale, BallArrival.MAX_SCALE);
+            float speed = flight.Length();
+            if (scale <= 0f || !(speed > 1e-4f)) return;
+
+            System.Numerics.Vector3 along = flight / speed;
+            System.Numerics.Vector3 rest = restPosition.ToNumerics();
+            XZLevel size = XZLevel.FromArray(_physicsBalls);
+
+            //The glass is what a ball on the top level struck too: up, by the socket's own direction
+            System.Numerics.Vector3 into = cell.Level == size.Level - 1
+                ? BallArrival.IntoClusterWeight(System.Numerics.Vector3.UnitY, along) * System.Numerics.Vector3.UnitY
+                : System.Numerics.Vector3.Zero;
+
+            Span<XZLevel> neighbours = stackalloc XZLevel[BallsMap.MAX_NEIGHBORS];
+            int count = BallsMap.FillNeighboringCells(cell, size, neighbours);
+
+            for (int i = 0; i < count; i++)
+            {
+                PhysicsBall ball = _physicsBalls[neighbours[i].X, neighbours[i].Z, neighbours[i].Level];
+                if (ball == null) continue;
+
+                System.Numerics.Vector3 away = ball.BallReference.Pose.Position - rest;
+                float distance = away.Length();
+                if (!(distance > 1e-4f)) continue;
+
+                away /= distance;
+                into += BallArrival.IntoClusterWeight(away, along) * away;
+                ball.StartGive(away * (BallArrival.GIVE * scale * BallArrival.GiveShare(System.Numerics.Vector3.Dot(away, along))));
+            }
+
+            shot.StartArrival(BallArrival.IntoCluster(into, along), scale);
         }
 
         /// <summary>

@@ -710,6 +710,8 @@ namespace BS3D.Screens
                 PushScale = _run.Benchmark ? (Game.Capturing ? 1f : 0f) : _test.ShotPush ?? 1f,
                 //And how hard a hit reads (#1248): the shipped feel unless pushfeel= chooses another to compare
                 PushFeel = _test.PushFeel is int feel ? ShotPush.Feel.ByNumber(feel) : ShotPush.Feel.Default,
+                //And how a shot arrives in its cell (#1007): the shipped squash and give unless arrival= asks to try another
+                ArrivalScale = _test.Arrival ?? 1f,
             };
 
             //The handler reports what a shot did; what it is worth is the scorer's business. Subscribed on the

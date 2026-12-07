@@ -88,6 +88,8 @@ namespace BS3D.Screens
     /// for, or null for the shipped <c>SHOOT_SPEED</c>.</param>
     /// <param name="ShotPush">The <c>shotpush=</c> argument (#1192): what multiplies the push a shot gives the balls it strikes
     /// (<c>BallContactEventHandler.PushScale</c>), 0 for none, or null for the shipped push.</param>
+    /// <param name="Arrival">The <c>arrival=</c> argument (#1007): what multiplies a shot's drawn arrival, its squash and the
+    /// give round its cell (<c>BallContactEventHandler.ArrivalScale</c>), 0 for the glide alone, or null for the shipped one.</param>
     /// <param name="PushFeel">The <c>pushfeel=</c> argument (#1248): which <c>ShotPush.Feel</c> a hit reads with, 1 to 3, or null
     /// for the shipped one.</param>
     /// <param name="ShotsLeft">The <c>shotsleft=</c> argument (#1292): how many balls a level with a bigger budget is started with,
@@ -115,6 +117,7 @@ namespace BS3D.Screens
         IReadOnlyList<float> IntroShotSeconds = null,
         float? ShotSpeed = null,
         float? ShotPush = null,
+        float? Arrival = null,
         int? PushFeel = null,
         int? ShotsLeft = null,
         bool NoBarrelGlance = false)
@@ -147,6 +150,7 @@ namespace BS3D.Screens
             IntroShotSeconds: launch.IntroShotSeconds ?? Array.Empty<float>(),
             ShotSpeed: launch.ShotSpeed,
             ShotPush: launch.ShotPush,
+            Arrival: launch.Arrival,
             PushFeel: launch.PushFeel,
             ShotsLeft: launch.ShotsLeft,
             NoBarrelGlance: launch.NoBarrelGlance);

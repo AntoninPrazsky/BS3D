@@ -84,6 +84,64 @@ namespace Prazsky.BS3D.Physics
         }
 
         /// <summary>
+        /// Seconds since this ball struck as a shot and was put in its cell, while its arrival is drawn (#1007,
+        /// <see cref="BallArrival"/>): it squashes along <see cref="ArrivalAxis"/>, rebounds and settles. Negative for every
+        /// ball not arriving, which is nearly every ball nearly every frame. Cosmetic on <see cref="RenderOffset"/>'s terms:
+        /// advanced by <c>ClusterCollector</c> alone, and nothing that decides play reads it.
+        /// </summary>
+        public float ArrivalAge = -1f;
+
+        /// <summary>The way into the cluster from the shot's cell, a unit vector (<see cref="BallArrival.IntoCluster"/>): what its
+        /// arrival squashes along.</summary>
+        public System.Numerics.Vector3 ArrivalAxis;
+
+        /// <summary>How strongly the arrival is drawn, the handler's <c>ArrivalScale</c> when it was armed.</summary>
+        public float ArrivalScale;
+
+        /// <summary>
+        /// Seconds since a shot landed beside this ball, while its give is drawn (#1007, <see cref="BallArrival.Give"/>):
+        /// it is drawn <see cref="GiveOffset"/> times the give's shape away from its body. Negative when no give runs.
+        /// </summary>
+        public float GiveAge = -1f;
+
+        /// <summary>The give at its most: the way from the shot's cell to this ball, scaled by how far it gives.</summary>
+        public System.Numerics.Vector3 GiveOffset;
+
+        /// <summary>Where a give still running was drawn when a newer one replaced it, dying away under the new one
+        /// (<see cref="BallArrival.Carry"/>) so the ball does not jump back to its body.</summary>
+        public System.Numerics.Vector3 GiveCarry;
+
+        /// <summary>
+        /// Starts this ball's arrival: it is drawn squashing along <paramref name="axis"/> (any length; nothing is armed for a
+        /// zero one), rebounding and settling over <see cref="BallArrival.SECONDS"/>, at <paramref name="scale"/> of the shipped
+        /// strength (0 arms nothing).
+        /// </summary>
+        public void StartArrival(System.Numerics.Vector3 axis, float scale)
+        {
+            float length = axis.Length();
+            if (scale <= 0f || !(length > 1e-4f)) return;
+
+            ArrivalAxis = axis / length;
+            ArrivalScale = System.MathF.Min(scale, BallArrival.MAX_SCALE);
+            ArrivalAge = 0f;
+        }
+
+        /// <summary>
+        /// Starts this ball giving <paramref name="offset"/> at the most, away from a shot that landed beside it. A give
+        /// already running is carried from where it is drawn (<see cref="GiveCarry"/>).
+        /// </summary>
+        public void StartGive(System.Numerics.Vector3 offset)
+        {
+            GiveCarry = DrawnGive();
+            GiveOffset = offset;
+            GiveAge = 0f;
+        }
+
+        /// <summary>Where the give draws this ball from its body now: nothing when no give runs.</summary>
+        public System.Numerics.Vector3 DrawnGive() => GiveAge < 0f ? default
+            : GiveOffset * BallArrival.Give(GiveAge) + GiveCarry * BallArrival.Carry(GiveAge);
+
+        /// <summary>
         /// The body's pose as it stood before the most recent physics step — the other end of the render
         /// interpolation (#293). The simulation advances in whole fixed steps, so under a slow motion
         /// (a cut's, since #877) a step lands only every few rendered frames and a ball drawn straight off its body
