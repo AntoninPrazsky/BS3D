@@ -413,7 +413,11 @@ namespace BS3D.Audio
 
         #endregion
 
-        public ProceduralAudio()
+        /// <param name="working">
+        /// Called now and then while the sounds are made, for the startup's loading screen to draw a frame (#1329): the whole
+        /// is half a second on the desktop, one call long. Null for none.
+        /// </param>
+        public ProceduralAudio(Action working = null)
         {
             //THE PLATEAU, SET ONCE. X3DAudio's own attenuation is a 1/d curve past the emitter's curve scaler,
             //and at the default scaler of 1 a landing 28 units out would come back 29 dB down — which is
@@ -441,6 +445,7 @@ namespace BS3D.Audio
             _landedRings = new VoiceRing[BallStyleCount][];
             _landedSfx = TryLoadSfx("landed");
             PrepareLanded(BallStyle.Beach);
+            working?.Invoke();
 
             _release = FromSfxOrBake("release", BakeRelease);
             _iceBreak = BakeIceBreak();
@@ -457,6 +462,7 @@ namespace BS3D.Audio
             _lineTouch = ToSoundEffect(LineTouchFrom(lineLoss));
             _lineHumA = ToSoundEffect(LineHumFrom(lineLoss, LINE_HUM_A_FROM_SECONDS, LINE_HUM_A_SECONDS, LINE_HUM_A_CROSSFADE_SECONDS));
             _lineHumB = ToSoundEffect(LineHumFrom(lineLoss, LINE_HUM_B_FROM_SECONDS, LINE_HUM_B_SECONDS, LINE_HUM_B_CROSSFADE_SECONDS));
+            working?.Invoke();
             _blast = BakeBlast();
             _fireworkLaunch = BakeFireworkLaunch();
             _fireworkBurst = FromSfxOrBake("firework-burst", BakeFireworkBurst, targetRms: BURST_TARGET_RMS, ceiling: 0.99f,
@@ -469,11 +475,13 @@ namespace BS3D.Audio
             _shotRefused = BakeShotRefused();
             _aimStop = ToSoundEffect(AimStopSynth.Render(SAMPLE_RATE));
             _lastShots = ToSoundEffect(LastShotsSynth.Render(SAMPLE_RATE));
+            working?.Invoke();
 
             //The Cut's charge and slice (#767), each a recording when one is in Sfx and its bake otherwise
             _cutCharge = FromSfxOrBake("cut-charge", () => ToSoundEffect(CutSynth.RenderCharge(SAMPLE_RATE)));
             _toolDisarm = ToSoundEffect(CutSynth.RenderDisarm(SAMPLE_RATE));
             _cutSlice = FromSfxOrBake("cut-slice", () => ToSoundEffect(CutSynth.RenderSlice(SAMPLE_RATE)));
+            working?.Invoke();
 
             //One per multiplier a streak can lose: a handful of short buffers, baked here with the rest so a break never
             //waits on its synthesis

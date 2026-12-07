@@ -1,5 +1,6 @@
 ﻿using BS3D.Audio;
 using BS3D.Effects;
+using BS3D.Loading;
 using BS3D.Online;
 using BS3D.Platform;
 using BS3D.Screens;
@@ -369,6 +370,12 @@ namespace BS3D
         /// <see cref="SplashPage"/>'s own clock at which it holds its age for one frame and saves it. Empty when absent.
         /// </summary>
         internal IReadOnlyList<float> SplashShotSeconds { get; }
+
+        /// <summary>
+        /// Testing only: the <c>loadingshot=</c> argument's moments of the startup's load (#1329), seconds into it at which
+        /// <see cref="LoadingScreen"/> saves the frame it draws. Empty when absent.
+        /// </summary>
+        internal IReadOnlyList<float> LoadingShotSeconds { get; }
 
         /// <summary>
         /// Whether Myra may be fed mouse input this frame. Cleared whenever the top screen changes and set again
@@ -838,6 +845,7 @@ namespace BS3D
             //not the shot that was asked for.
             PauseOnFocusLoss = !launch.NoFocusPause && launch.ShotSeconds == null;
             SplashShotSeconds = launch.SplashShotSeconds ?? Array.Empty<float>();
+            LoadingShotSeconds = launch.LoadingShotSeconds ?? Array.Empty<float>();
 
             //An UNFOCUSED window keeps its full frame rate, on the owner's ruling (2026-09-23, on #518). MonoGame
             //sleeps InactiveSleepTime before every tick while IsActive is false, and its default of 20 ms held
@@ -1591,23 +1599,22 @@ namespace BS3D
 
         protected override void LoadContent()
         {
-            //"Loading..." first (#637): the rest of this method is over four seconds of an empty window on the desktop
-            //and several times that on the laptop. The menu's Inter is loaded here rather than in BuildMenu so the
-            //indicator can use it; BuildMenu keeps what is already there. ShowLoading is called between the steps below.
-            _menuFontSystem = LoadEmbeddedFont("BS3D.Content.Fonts.Inter-Regular.ttf");
-            _loading = new LoadingIndicator(GraphicsDevice, _menuFontSystem);
+            //The loading screen first (#637, #1329): the rest of this method is four and a half seconds on the desktop and
+            //several times that on the laptop. LoadingDone prints a line as each part below is finished, and the screen's
+            //bar runs on the clock against the last start's length; see LoadingScreen.
+            //The writer first, which needs nothing but the device, so loadingshot= can photograph the screen from its first frame
+            CreateScreenshotWriter();
+            _loading = new LoadingScreen(GraphicsDevice, UserData.PathTo(LoadingScreen.TIMELINE_FILE), BuildVersion.DisplayName,
+                LoadingShotSeconds, _shots.SaveNow);
             ShowLoading();
 
-            //The HUD's two faces here too, and its fonts for this window, so the chips' pictograms for this size are read
-            //from the cache or baked on a worker while the rest of the load runs (#1146): a launch straight into play
-            //builds its level on its first frame, and the build takes them from there. BuildMenu keeps these as well.
+            //The menu's faces here rather than in BuildMenu, which keeps what is already there, and the HUD's fonts for this
+            //window, so the chips' pictograms for this size are read from the cache or baked on a worker while the rest of the
+            //load runs (#1146): a launch straight into play builds its level on its first frame, and the build takes them from there.
+            _menuFontSystem = LoadEmbeddedFont("BS3D.Content.Fonts.Inter-Regular.ttf");
             _menuFontSystemDisplay = LoadEmbeddedFont("BS3D.Content.Fonts.Anton-Regular.ttf");
             _menuFontSystemPrompt = LoadEmbeddedFont("BS3D.Content.Fonts.PromptFont.ttf");
             EnsureHudFonts();
-
-            //The first moment there is a device to read a back buffer out of, which is all the writer needs
-            //from this class; the schedule it runs was parsed by the command line (see BS3DGame.Screenshot.cs)
-            CreateScreenshotWriter();
 
             //GamePi's own on the Potato path (#789), which every InstancedModelRenderer recognises: see BS3DGame.Potato.cs
             _instancingEffect = Content.Load<Effect>(PotatoPath ? "Shaders/PotatoModel" : "Shaders/InstancedModel");
@@ -1634,6 +1641,7 @@ namespace BS3D
                 //nothing on a frame whose session opens no velocity pass — the menus, a paused level, a tier without it.
                 _pipeline.EnableMotionBlur(Content.Load<Effect>("Shaders/MotionBlur")).DebugView = _motionView;
             }
+            LoadingDone("Waking up the pixels");
 
             //Off the shared instanced effect, because one push of the scene's lights has to reach the balls, the
             //island, the gun and the city alike. It caches its four parameter references here, for the same
@@ -1654,6 +1662,7 @@ namespace BS3D
             //And what each hangs from (#896), fitted with its plate
             _ceilingRigging = new CeilingRigging(GraphicsDevice, _instancingEffect);
             _menuCeilingRigging = new CeilingRigging(GraphicsDevice, _instancingEffect);
+            LoadingDone("Hanging the glass ceiling");
 
             //The overlay's own batch, shared by the HUD and the crosshair the session draws into it
             _spriteBatch = new SpriteBatch(GraphicsDevice);
@@ -1674,6 +1683,7 @@ namespace BS3D
             //The two engines' logos on About's Built on page (#951), the owner's files, mipmapped (Content.mgcb)
             _monoGameLogo = Content.Load<Texture2D>("Images/MonoGameLogo");
             _bepuLogo = Content.Load<Texture2D>("Images/BepuLogo");
+            LoadingDone("Unrolling the logo");
 
             #region Balls
 
@@ -1683,7 +1693,6 @@ namespace BS3D
             //shader's ripple term on and picks the shallower resting breath that keeps the wave visible over
             //it. The ground the balls' bellies darken against is the island's own top, which is the set's
             //default and the one thing every ball in this game hangs over.
-            ShowLoading();
             _balls = new BallRenderSet(GraphicsDevice, _instancingEffect, ripples: true)
             {
                 //Coarser meshes on the Potato path (#789), where a ball's vertices were a sixth of a heavy level's frame
@@ -1706,6 +1715,7 @@ namespace BS3D
                 InstancedModelRenderer.PotatoFlatBalls = _launchBallFlat;
             }
             ApplyRenderResolution();
+            LoadingDone("Inflating the bubbles");
 
             #endregion
 
@@ -1719,16 +1729,18 @@ namespace BS3D
 
             //Its metal worn on High and Ultra off a phone (#1199, MetalWorn); ApplyQuality keeps it from here on
             _cannonRig.Worn = MetalWorn;
+            LoadingDone("Polishing the cannon");
 
             #endregion
 
             //The self-lit backdrops, shared with the Testbed and the map editor — one copy of every
             //scene shader, compiled once in Prazsky.Shaders (#618). The hole radius is fixed (the island
-            //never moves or resizes here), so it is set once rather than per frame.
-            ShowLoading();
+            //never moves or resizes here), so it is set once rather than per frame. Its constructor builds the nineteen
+            //backdrops, two and a half seconds on the desktop, so it prints a line on the loading screen after each (#1329).
             //None on the Potato path (#789): every backdrop is an SM 5.0 effect, and the rig, the wind and the audio
             //take a null renderer as "no scene of its own to consult"
-            if (!PotatoPath) _sceneRenderer = new SceneRenderer(GraphicsDevice, Content, _sceneSeedOffset)
+            if (!PotatoPath) _sceneRenderer = new SceneRenderer(GraphicsDevice, Content, _sceneSeedOffset,
+                kind => LoadingDone(LoadingLines.Scene(kind)))
             {
                 TerrainHoleRadius = ArenaIsland.TERRAIN_HOLE_RADIUS,
                 SupersampleFactor = _supersampleFactor,
@@ -1773,7 +1785,6 @@ namespace BS3D
                 SceneSun = PotatoPath ? PotatoSceneRig.TryGetSunDirection : null
             };
 
-            ShowLoading();
             BuildScene();
 
             //Note the simulation, the ceiling body and the cluster are NOT built here: they are the expensive
@@ -1794,6 +1805,7 @@ namespace BS3D
                 Effect = _skyEffect
             };
             if (!PotatoPath) _skyPass = new SkyPass(GraphicsDevice, _sky);
+            LoadingDone("Painting the sky");
 
             //Everything about the clouds that does not change frame to frame, pushed once. The per-frame half —
             //the clock and the camera — goes out in BeginSceneDraw, before the scene target is bound; the colours and the
@@ -1810,13 +1822,13 @@ namespace BS3D
             //the next scene or dome change — the very fault the ceiling glass had, and the island's own comment
             //records the same ordering for the same reason. The inset is the front end's own figure converted
             //to a fraction of the frame's height; MainMenuPage.FRONT_INSET is the one copy of it.
-            ShowLoading();
             //The PNG logo in 3D (#929), on every tier since #981: through an effect of its own, which the Potato path does not
             //have, so there the logo's composition goes through the instanced effect
             _titleWordmark = new TitleWordmark(GraphicsDevice, _instancingEffect, GAME_TITLE,
                 SCENE_AMBIENT_INTENSITY, Screens.MainMenuPage.FRONT_INSET / (float)MENU_DESIGN_HEIGHT,
                 PotatoPath ? null : Content.Load<Effect>("Shaders/Wordmark"));
             _titleWordmark.Lean = !QualityPreset.Presets[(int)_quality].FineMeshes;
+            LoadingDone("Lettering the title");
 
             //The trophy cups (#183), for the identical reason and at the identical point: since #232's second
             //half they reflect the dome the way the cannon does (TrophyPodium.Renderers, enrolled below), so
@@ -1828,12 +1840,14 @@ namespace BS3D
 
             //And the winners' podium (#827), which stands the cups above on its steps: before the SetScene for the same reason
             _winners = new WinnersPodium(GraphicsDevice, _instancingEffect, SCENE_AMBIENT_INTENSITY, _trophy);
+            LoadingDone("Polishing the trophies");
 
             //The order the levels are played in, read once here: a broken set is reported at startup rather
             //than at the moment the player presses Play, and the maps themselves are only parsed per level.
             //BEFORE THE SetScene BELOW: it loads the player's progress too, and the launch roll draws only from the
             //scenes of the chapters that progress has unlocked (#1202).
             LoadLevelSet();
+            LoadingDone("Lining up the levels");
 
             //A different scene every launch, so the front end is not the same picture twice — unless the command
             //line pinned one. It also sets the dome and the city's lighting, and ends in ApplySkyLighting, which is
@@ -1843,6 +1857,7 @@ namespace BS3D
             //After SetScene and never before: the sea and the savanna each replace the dome with one of their
             //own, so an explicit sky= would be silently overridden the other way round. The Testbed's rule.
             if (_startupSkyDome.HasValue) SetSkyDome(_startupSkyDome.Value);
+            LoadingDone("Picking a scene");
 
             //The rest of the tier, now that the city it also sizes exists. The constructor could only take the
             //supersample factor, since the target and the city are both built here. At the default High this
@@ -1850,6 +1865,7 @@ namespace BS3D
             ApplyQuality(_quality);
 
             _pipeline?.EnsureTarget();
+            LoadingDone("Tuning the picture");
 
             //The building count only belongs on this line for the scenes that actually draw the city; for the
             //other nine it is just how many sit in memory, and printing it beside an unrelated scene name reads
@@ -1864,14 +1880,14 @@ namespace BS3D
             //it is made here with the device up; the backdrop is the scene-only frame the menus stand over.
             _backdrop = new BackdropScreen(this);
             _gameplayScreen = new GameplayScreen(this, TestOptions);
+            LoadingDone("Setting the stage");
 
             //The audio (#583): the SFX synthesized from raw PCM, the pad's mixer, the music starting to read its
             //tracks off disk while the splash is up, the About page's player, and the scene beds handed the
             //scene that was picked before any of it existed (SetScene runs early in LoadContent, and its hook
             //is null-conditional for exactly that). The player's gains are applied as it is built, so a muted
             //start reaches the fresh parts. See AudioDirector.
-            ShowLoading();
-            _audioDirector = new AudioDirector(_scene, _effective);
+            _audioDirector = new AudioDirector(_scene, _effective, LoadingDone, ShowLoading);
 
             //The victory display. Its one static buffer is built here too, so a cleared level costs nothing
             //but a handful of uniforms.
@@ -1890,10 +1906,13 @@ namespace BS3D
 
             //Both display levers ("celebrate" and "confetti") are FIRED FROM Update, not from here — see
             //StartupScript.StartCelebrations, which also says why. The two displays are only built here.
+            LoadingDone("Packing the fireworks");
 
-            ShowLoading();
             BuildMenu();
+            LoadingDone("Printing the menus");
 
+            //The full bar and the last line, then the splash's black (#1329)
+            _loading.Finish();
             _loading.Dispose();
             _loading = null;
 
@@ -1901,11 +1920,17 @@ namespace BS3D
             PhysicsWarmup.Start();
         }
 
-        //The startup's "Loading..." (#637), alive only while LoadContent runs
-        private LoadingIndicator _loading;
+        //The startup's loading screen (#637, #1329), alive only while LoadContent runs
+        private LoadingScreen _loading;
 
-        /// <summary>Redraws the startup's "Loading..." between two steps of the load; a no-op once the game is up.</summary>
+        /// <summary>Redraws the startup's loading screen between two steps of the load; a no-op once the game is up.</summary>
         private void ShowLoading() => _loading?.Show();
+
+        /// <summary>
+        /// Prints <paramref name="line"/> on the loading screen as a part of the game finished, and redraws it; a no-op once
+        /// the game is up. Every line is held to <see cref="LoadingScreen.ReferenceTimeline"/> by LoadingScreenTests.
+        /// </summary>
+        private void LoadingDone(string line) => _loading?.Done(line);
 
         private static readonly Random RANDOM = new();
 

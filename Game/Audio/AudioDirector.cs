@@ -83,11 +83,17 @@ namespace BS3D.Audio
         /// <see cref="SetScene"/> like everything else scenic.
         /// </param>
         /// <param name="settings">The player's rows, applied at once — a muted start has to reach the freshly made parts.</param>
-        internal AudioDirector(SceneKind scene, EffectiveSettings settings)
+        /// <param name="loaded">
+        /// Told a line for the startup's loading screen as each part is made (#1329): the whole is over half a second on the
+        /// desktop, too long a wait between two frames of a bar that should move evenly. Null for none.
+        /// </param>
+        /// <param name="working">Called while one part is still being made, for the same screen to draw a frame. Null for none.</param>
+        internal AudioDirector(SceneKind scene, EffectiveSettings settings, Action<string> loaded = null, Action working = null)
         {
             _settings = settings;
 
-            _audio = new ProceduralAudio();
+            _audio = new ProceduralAudio(working);
+            loaded?.Invoke("Tuning the instruments");
 
             //The pad's own mixer (#378) — no device or content dependency, built here purely to sit beside the
             //audio it answers alongside
@@ -96,10 +102,12 @@ namespace BS3D.Audio
             _music = new GameMusic();
             _jukebox = new ProceduralJukebox();
             _recordings = new RecordingPlayer();
+            loaded?.Invoke("Cueing the music");
 
             _ambience = new ProceduralAmbience();
             _sceneEvents = new SceneEventSounds(_audio);
             _ambience.SetScene(scene);
+            loaded?.Invoke("Whistling up the wind");
 
             //A muted start (the mute argument) has to reach the freshly made subsystems; every later change
             //comes through the settings rows

@@ -444,6 +444,9 @@ namespace BS3D
         //Testing only: seconds of the intro's own clock at which the frame is saved (#1105). See BS3DGame.SplashShotSeconds.
         internal float[] SplashShotSeconds { get; private set; }
 
+        //Testing only: seconds into the startup's load at which the loading screen is saved (#1329). See BS3DGame.LoadingShotSeconds.
+        internal float[] LoadingShotSeconds { get; private set; }
+
         //Testing only: the wall-clock second, on ShotSeconds's clock, at which the run goes to the main menu with
         //its session KEPT (#650) — what the pause page's Main Menu does. Null when absent. See StartupScript.
         internal float? ToMenuAt { get; private set; }
@@ -911,6 +914,10 @@ namespace BS3D
             //before it took. shot= cannot frame it: a capture's stall moves the wall clock on by a tenth of a second or more,
             //past the next moment of a dissolve that is itself under a second long.
             Row.List("splashshot", (o, v) => o.SplashShotSeconds = v),
+            //"loadingshot=<s1,s2,…>" saves the startup's loading screen at the first frame it draws at or after each of those
+            //seconds into the load (#1329), and a moment past the load's end at its last frame, the full bar. shot= cannot reach
+            //it: the wall clock it counts is the game's, which starts after the load.
+            Row.List("loadingshot", (o, v) => o.LoadingShotSeconds = v),
             //"tomenu=<s>" leaves the level being played for the main menu at that wall-clock second, the session
             //kept for Continue (#650): the front end with a live session behind it is the one state a script could
             //not reach (the pause page needs a focused window and three presses), and it is where the gun's shadow

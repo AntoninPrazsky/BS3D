@@ -349,7 +349,6 @@ namespace BS3D
 
                 //The neon flags are what SetScene switches between the two city lightings; these are only the
                 //values they start at, and are overwritten before the first frame is drawn.
-                ShowLoading();
                 _cityRenderer = new InstancedModelRenderer(GraphicsDevice, _unitBox, Vector3.One, _instancingEffect)
                 {
                     CityConfig = _cityConfig,
@@ -365,16 +364,17 @@ namespace BS3D
                 //The towers from above, for the windows' reflections (#1065); taken by the draw at High and Ultra
                 RebuildCityReflection();
                 _cityRenderer.CityReflectionStrength = QualityPreset.Presets[(int)_quality].CityReflections ? 1f : 0f;
+                LoadingDone("Switching on the city");
 
                 //The equipment on the roofs (#436), placed on the buildings the city above just made
-                ShowLoading();
                 _rooftops = new CityRooftops(GraphicsDevice, _instancingEffect, _city, _cityConfig, SCENE_AMBIENT_INTENSITY,
                     CityRooftops.DEFAULT_SEED + _sceneSeedOffset);
+                LoadingDone("Bolting dishes to the roofs");
 
                 //The street level under them (#399), on the same grid
-                ShowLoading();
                 Effect streetEffect = Content.Load<Effect>("Shaders/CityStreets");
                 _streets = new CityStreets(GraphicsDevice, streetEffect, _city);
+                LoadingDone("Paving the streets");
             }
 
             //The city's sun shadows (#471). It is the one backdrop SceneRenderer does not own — this config
@@ -396,6 +396,7 @@ namespace BS3D
                 //Ultra above High.
                 SurfaceDetail = _quality.DropsSceneDetail() ? 0f : 1f
             };
+            LoadingDone("Raising the island");
 
             //No Potato backdrop here (#829): the startup's SetScene follows this build and makes the first one. Built here
             //too, it was the backdrop of _scene's initial value - the neon city's 3,950 towers - built and dropped on every
@@ -417,21 +418,26 @@ namespace BS3D
                 _forestScatter = new ForestScatterRenderer(GraphicsDevice, _instancingEffect,
                     (ForestSceneConfig)_sceneRenderer.GetSceneConfig(SceneKind.Forest), SCENE_AMBIENT_INTENSITY,
                     planting: _sceneRenderer.ForestPlanting, woodDressed: true);
+                LoadingDone("Scattering stones and stumps");
 
                 //The aurora's own wood, a second planting from its own config - see AuroraSceneConfig's class doc. The planting
                 //is the backdrop's (#963), which drifts the snow round it, so this draws the trees the drifts were made for.
                 _auroraScatter = new ForestScatterRenderer(GraphicsDevice, _instancingEffect,
                     ((AuroraSceneConfig)_sceneRenderer.GetSceneConfig(SceneKind.Aurora)).Terrain, SCENE_AMBIENT_INTENSITY,
                     planting: _sceneRenderer.AuroraPlanting);
+                LoadingDone("Planting the spruces");
 
                 _forestFireflies = new ForestFireflies(GraphicsDevice, _instancingEffect,
                     (ForestSceneConfig)_sceneRenderer.GetSceneConfig(SceneKind.Forest), SCENE_AMBIENT_INTENSITY,
                     seed: ForestScatterRenderer.DEFAULT_SEED + _sceneSeedOffset);
+                LoadingDone("Catching fireflies");
 
                 _forestLamps = new ForestLamps(GraphicsDevice, _instancingEffect, _sceneRenderer.ForestLamps, SCENE_AMBIENT_INTENSITY);
+                LoadingDone("Lighting the lanterns");
 
                 //Not where the device has no 3D textures (#1059, the phone): the sky keeps its deck, as below the tier that shows them
                 if (GraphicsSupport.VolumeTextures(GraphicsDevice)) _cloudVolumes = new CloudVolumes(GraphicsDevice, Content);
+                LoadingDone("Fluffing up the clouds");
             }
 
             //Note the glass the cluster hangs from is NOT built here: its footprint is the loaded level's

@@ -103,6 +103,13 @@ namespace Prazsky.Core.Render
         public void Request() => _requested = true;
 
         /// <summary>
+        /// Saves the back buffer as it stands, now, under <paramref name="label"/>: for a host that draws and presents outside
+        /// its own <c>Draw</c>, where <see cref="Service"/> is never reached (the Game's loading screen, #1329). Call it after
+        /// the frame is drawn and before it is presented.
+        /// </summary>
+        public void SaveNow(string label) => SaveBackBuffer(label);
+
+        /// <summary>
         /// Writes the finished frame if one was asked for. Call it at the very END of the host's <c>Draw</c> —
         /// after everything that draws, so what lands in the file is the frame as presented, the overlay and
         /// whatever page is up included, and after any frame-rate reading the host takes, so the readback's own
