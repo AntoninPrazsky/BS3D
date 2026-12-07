@@ -318,20 +318,11 @@
       "par": 50
     },
     {
-      "file": "Belfry.json",
-      "name": "Belfry",
-      "block": "The Tower",
-      "shots": 35,
-      "minStars": 51,
-      "ceilingStep": 5,
-      "par": 50
-    },
-    {
       "file": "Organ.json",
       "name": "Organ",
       "block": "The Tower",
       "shots": 86,
-      "minStars": 52,
+      "minStars": 51,
       "ceilingStep": 5,
       "par": 45
     },
@@ -340,7 +331,7 @@
       "name": "Pylon",
       "block": "The Tower",
       "shots": 74,
-      "minStars": 54,
+      "minStars": 52,
       "ceilingStep": 9,
       "par": 45
     },
@@ -349,7 +340,7 @@
       "name": "Lean",
       "block": "The Tower",
       "shots": 78,
-      "minStars": 55,
+      "minStars": 54,
       "ceilingStep": 6,
       "par": 45
     },
@@ -358,9 +349,18 @@
       "name": "Pagoda",
       "block": "The Tower",
       "shots": 78,
-      "minStars": 57,
+      "minStars": 55,
       "ceilingStep": 5,
       "par": 55
+    },
+    {
+      "file": "Belfry.json",
+      "name": "Belfry",
+      "block": "The Tower",
+      "shots": 35,
+      "minStars": 57,
+      "ceilingStep": 5,
+      "par": 60
     },
     {
       "file": "Fish.json",
