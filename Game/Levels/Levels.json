@@ -303,7 +303,7 @@
       "file": "Helix.json",
       "name": "Helix",
       "block": "The Tower",
-      "shots": 66,
+      "shots": 48,
       "minStars": 48,
       "ceilingStep": 5,
       "par": 30
