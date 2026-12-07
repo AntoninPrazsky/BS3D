@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-07 — #1278 Lean v prstencích, prototyp — desktop RDT-PC, Claude Code
+
+Hotovo: prototyp `LeanRings` (v žádné sadě): šikmá věž beze změny tvaru, každá vrstva prstenec (červená, bílá, modrá, stříbrná dokola) a uvnitř jádro o dvě barvy dál; pata na úrovni 8 (pole 32 místo 34). 55 skupin ve 4 barvách místo 28; na záznamu Lean (35 střel, sklo po 6) sonda 32 (26–35), 3 z 16 bez kuliček, nic na čáře.
+
+Poučení: jeden prstenec na vrstvu bez jádra nechá na kotevní vrstvě jednu barvu a brána ho odmítne (jedna rána vyprázdní pole).
+
+Otevřené: majitel si prototyp zahraje (`C:\Users\panrd\AI\output\level-length\lean.cmd`).
+
 ## 2026-12-07 — #1327 kamera pádu pod sklem, #1330 revize — desktop RDT-PC, Claude Code (bs3d-87)
 
 Hotovo #1327 (merge 7dfc2024): kamera pádu (`DropCinematic`) i prohry na čáře stojí pod spodní plochou skla (`GlassUnderside`); oblouk se snižuje přes elevaci, ne posunem. Pevné scény dostaly hladký postup oblouku a měkkou podlahu i kužel ústí: nejhorší zrychlení kleslo z ~3800 na ~500 units/s². Štítky `shipped-awaiting-verdict` + `verdict-eye`, klipy před/po v `C:\Users\panrd\AI\output\drop-under-glass-1327`.
