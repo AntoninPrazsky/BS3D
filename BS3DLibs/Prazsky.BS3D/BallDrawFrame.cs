@@ -299,11 +299,16 @@ namespace Prazsky.BS3D
         /// wearing the dead weight's mark carries it on from the mark (see <see cref="Route"/>). The crossings above it
         /// write their own signed dissolve and would hide it, but they run on a ball in the lattice or just landed and
         /// last under half a second, and a ball starts to go seconds after its release.</param>
+        /// <param name="squashAxis">The way into the cluster from a landed shot's cell, a unit vector, read only while
+        /// <paramref name="squash"/> is not zero (#1007).</param>
+        /// <param name="squash">How much longer than round a landed shot is drawn along <paramref name="squashAxis"/> as it
+        /// arrives, as a fraction of its diameter: below zero squashed, above it stretched on the rebound, 0 for every other
+        /// ball (<c>BallArrival.Squash</c>). Its width across follows from it, <see cref="AcrossFor"/>.</param>
         public void AddOriented(BallType type, Vector3 position, in Quaternion orientation, Vector4 occlusion,
             float ripple = 0f, BallKind kind = BallKind.Normal, float colourFade = 0f, float deadWeight = 0f,
             float thawFade = 0f, float infectFade = 0f, bool still = false, float lockFade = 0f,
             BallType lockFrom = default, Vector3 stretch = default, Vector3 shutterTravel = default,
-            Vector3 shutterTurn = default, float vanish = 0f)
+            Vector3 shutterTurn = default, float vanish = 0f, Vector3 squashAxis = default, float squash = 0f)
         {
             int typeIndex = (int)type - 1;
             if (typeIndex < 0 || typeIndex >= BallRenderSet.TYPE_COUNT) return;
@@ -324,6 +329,15 @@ namespace Prazsky.BS3D
             {
                 Vector3 n = stretch / extra;
                 StretchAlong(ref world, n, extra);
+            }
+
+            //THE ARRIVAL'S SQUASH (#1007): a shot that has just landed is drawn shorter into the cluster it joined and
+            //wider across it, then longer and thinner on the rebound, its volume kept. In world space after the turn, for
+            //the stretch's reason above, and never on the same ball as the stretch: that one is a shot still in flight.
+            if (squash != 0f)
+            {
+                float along = 1f + squash;
+                SquashAlong(ref world, squashAxis, along, AcrossFor(along));
             }
 
             world.M41 = position.X;
@@ -390,6 +404,31 @@ namespace Prazsky.BS3D
             world.M11 += k * d1 * n.X; world.M12 += k * d1 * n.Y; world.M13 += k * d1 * n.Z;
             world.M21 += k * d2 * n.X; world.M22 += k * d2 * n.Y; world.M23 += k * d2 * n.Z;
             world.M31 += k * d3 * n.X; world.M32 += k * d3 * n.Y; world.M33 += k * d3 * n.Z;
+        }
+
+        /// <summary>
+        /// A squashed ball's width across its axis for a length <paramref name="along"/> along it, both as factors of its
+        /// diameter (#1007): what keeps the drawn ball's volume, <c>along × across² = 1</c>, so a ball squashed against what
+        /// it struck bulges and one lengthened on the rebound thins, instead of the ball shrinking and growing.
+        /// </summary>
+        public static float AcrossFor(float along) => 1f / System.MathF.Sqrt(along);
+
+        /// <summary>
+        /// Post-multiplies <paramref name="world"/>'s rotation by the world-space squash <c>across·I + (along − across) n nᵀ</c>
+        /// (#1007): <paramref name="along"/> times as long along <paramref name="n"/> and <paramref name="across"/> times as
+        /// wide across it. <see cref="StretchAlong"/> written out the same way, with the width scaled too.
+        /// </summary>
+        private static void SquashAlong(ref Matrix world, in Vector3 n, float along, float across)
+        {
+            //Row r of (S * R) is row r of R scaled by `across`, plus n scaled by (along - across) times (row r of R . n)
+            float k = along - across;
+            float d1 = world.M11 * n.X + world.M12 * n.Y + world.M13 * n.Z;
+            float d2 = world.M21 * n.X + world.M22 * n.Y + world.M23 * n.Z;
+            float d3 = world.M31 * n.X + world.M32 * n.Y + world.M33 * n.Z;
+
+            world.M11 = across * world.M11 + k * d1 * n.X; world.M12 = across * world.M12 + k * d1 * n.Y; world.M13 = across * world.M13 + k * d1 * n.Z;
+            world.M21 = across * world.M21 + k * d2 * n.X; world.M22 = across * world.M22 + k * d2 * n.Y; world.M23 = across * world.M23 + k * d2 * n.Z;
+            world.M31 = across * world.M31 + k * d3 * n.X; world.M32 = across * world.M32 + k * d3 * n.Y; world.M33 = across * world.M33 + k * d3 * n.Z;
         }
 
         /// <summary>

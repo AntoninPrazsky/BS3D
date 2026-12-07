@@ -212,6 +212,10 @@ namespace BS3D
         //for the shipped one
         internal int? PushFeel { get; private set; }
 
+        //Trying a shot's arrival (#1007): what multiplies its squash, rebound and the give of the balls round its cell, 0 for
+        //the glide alone, or null for the shipped one (BallArrival)
+        internal float? Arrival { get; private set; }
+
         //Testing only (#1292): how many balls every level is started with, the rest of its budget counted as fired, or null for
         //the whole budget
         internal int? ShotsLeft { get; private set; }
@@ -832,6 +836,10 @@ namespace BS3D
             //of the momentum, a kick of 12, half a second longer free; the owner's pick and the default since 2026-11-26), 3
             //strongest (2.5, 12, a faster settle). The benchmark's measured run has no push whatever this says.
             Row.Int("pushfeel", (o, v) => o.PushFeel = v, v => v >= 1 && v <= 3),
+            //"arrival=<scale>" multiplies a shot's drawn arrival (#1007, BallArrival): the squash, rebound and settle of the
+            //ball that lands and the give of the balls round its cell. 0 is none, the glide alone as before, 1 the shipped one,
+            //up to 1.5 (BallArrival.MAX_SCALE). A look only; for before-and-after captures and the owner's eye.
+            Row.Float("arrival", (o, v) => o.Arrival = v, v => v >= 0f && v <= 1.5f),
             //"shotsleft=<n>" starts every level with that many balls, the rest of its budget counted as fired (#1292): the warning at
             //the last three is one shot away at 4, where a level gives it after sixteen at the soonest. It changes play, and a
             //level with no budget, or with no more than that, is left alone.

@@ -11,13 +11,13 @@ namespace Prazsky.BS3D.Physics
     /// <summary>
     /// The one walk over a simulated cluster that turns it into ball instances: every hanging ball, every shot
     /// in flight and every released ball on its way down, each read off its own body's pose, shaded by what is
-    /// packed around it, and offset by whatever is left of its arrival glide. It stood in both playing
+    /// packed around it, and offset by whatever is left of its arrival glide and its arrival (#1007). It stood in both playing
     /// executables — the Testbed's <c>CollectBallInstances</c> and the Game's — until #76.
     /// <para>
     /// <b>Its whole reason for existing is that each ball must be visited exactly once per frame.</b> This walk
-    /// does not only read state, it <i>advances</i> three pieces of it on the ball itself: the occlusion ease,
-    /// the attach glide and (through the injected hook) the ripple. Visit a ball twice and all three run at
-    /// double speed while the drawn frame looks perfectly correct; miss it and all three freeze. Neither fails
+    /// does not only read state, it <i>advances</i> pieces of it on the ball itself: the occlusion ease, the arrival,
+    /// the attach glide and (through the injected hook) the ripple. Visit a ball twice and all of them run at
+    /// double speed while the drawn frame looks perfectly correct; miss it and all of them freeze. Neither fails
     /// loudly, so the loops are in here rather than in each caller's <c>Draw</c>, and
     /// <see cref="BallRenderSet.BeginFrame"/> refuses to open a second frame before the first has been drawn.
     /// See the remarks there.
@@ -277,6 +277,9 @@ namespace Prazsky.BS3D.Physics
 
             System.Numerics.Vector3 drawnAt = GlidePosition(ball, position, glideRetained);
 
+            //And the arrival over the glide (#1007): the landed shot's squash and rebound, its neighbours' give
+            float squash = AdvanceArrival(ball, elapsedSeconds, ref drawnAt);
+
             //Both crossings out of Bepu's vector types are the shared named ones (Prazsky.Core.Tools), which
             //this walk used to write out component by component
             Quaternion turned = orientation.ToXna();
@@ -305,7 +308,43 @@ namespace Prazsky.BS3D.Physics
                 //drawing.
                 _shutterSeconds > 0f ? (ball.BallReference.Velocity.Linear * _shutterSeconds).ToXna() : Vector3.Zero,
                 _shutterSeconds > 0f ? (ball.BallReference.Velocity.Angular * _shutterSeconds).ToXna() : Vector3.Zero,
-                vanish);
+                vanish, squash != 0f ? ball.ArrivalAxis.ToXna() : Vector3.Zero, squash);
+        }
+
+        /// <summary>
+        /// Advances a ball's arrival and its give (#1007, <see cref="BallArrival"/>) and draws them: the shot's rebound and
+        /// a neighbour's give move <paramref name="drawnAt"/>, and what comes back is how much longer than round the shot is
+        /// drawn along its <see cref="PhysicsBall.ArrivalAxis"/>, 0 for every ball not arriving. The sixth piece of per-ball
+        /// state this walk owns, for the reason the others are here: visited once per frame, exactly. Read at the age it has
+        /// and then aged, so a landing is drawn at its deepest squash on the frame it happens.
+        /// </summary>
+        private static float AdvanceArrival(PhysicsBall ball, float elapsedSeconds, ref System.Numerics.Vector3 drawnAt)
+        {
+            float squash = 0f;
+
+            //The resting case, which is nearly every ball nearly every frame: two compares
+            if (ball.ArrivalAge >= 0f)
+            {
+                squash = BallArrival.Squash(ball.ArrivalAge, ball.ArrivalScale);
+                drawnAt -= ball.ArrivalAxis * BallArrival.Recoil(ball.ArrivalAge, ball.ArrivalScale);
+
+                ball.ArrivalAge += elapsedSeconds;
+                if (ball.ArrivalAge >= BallArrival.SECONDS) ball.ArrivalAge = -1f;
+            }
+
+            if (ball.GiveAge >= 0f)
+            {
+                drawnAt += ball.DrawnGive();
+
+                ball.GiveAge += elapsedSeconds;
+                if (ball.GiveAge >= BallArrival.SECONDS)
+                {
+                    ball.GiveAge = -1f;
+                    ball.GiveCarry = System.Numerics.Vector3.Zero;
+                }
+            }
+
+            return squash;
         }
 
         /// <summary>
