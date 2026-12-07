@@ -30,7 +30,7 @@ Hotovo: revize merge bez vlastní revize od průchodu 22 (#1327, #1328, #1329, #
 
 ⚠ Měření Myry v izolované konzoli neodpovídá stránce ve hře. Nález o rozvržení je potvrzený až snímkem.
 
-Otevřené: kamera pádu v rohu pole (možné škrtnutí rohové koule) neověřena.
+Kamera pádu v rohu pole: bs3d-87 proletěl všech 70 levelů v1.0, nejblíž 1,20 od středu koule (Rocket). Kouli zasáhne jen umělý blok přes celé pole 19 pod deskou 0,3. Kód beze změny, mez je zapsaná v #1327.
 
 ## 2026-12-07 — #1333 barvy klávesnice — desktop RDT-PC, Claude Code
 
