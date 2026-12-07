@@ -20,6 +20,16 @@ Pravidla:
 
 ---
 
+## 2026-12-07 — #1327 kamera pádu pod sklem, #1330 revize — desktop RDT-PC, Claude Code (bs3d-87)
+
+Hotovo #1327 (merge 7dfc2024): kamera pádu (`DropCinematic`) i prohry na čáře stojí pod spodní plochou skla (`GlassUnderside`); oblouk se snižuje přes elevaci, ne posunem. Pevné scény dostaly hladký postup oblouku a měkkou podlahu i kužel ústí: nejhorší zrychlení kleslo z ~3800 na ~500 units/s². Štítky `shipped-awaiting-verdict` + `verdict-eye`, klipy před/po v `C:\Users\panrd\AI\output\drop-under-glass-1327`.
+
+Hotovo #1330 revize (merge ad2f1370): Retry nebo menu uprostřed zpomalení dožene doznívající motiv na 0,9 s; Continue uprostřed ho znovu nerozehraje (`ThemeWanted`); `actions=` umí `continue`; `RealTimeSourceTests` jsou přísnější (WorldClock sítě, složená přiřazení).
+
+⚠ Level přebíjí `scene=`: `scene=aurora level=1` hraje Louku.
+
+Otevřené: kamera pádu se nevyhýbá shluku, který při středním pádu ještě visí (širší pole nezměřena).
+
 ## 2026-12-07 — #1278 Pylon povýšen, předposlední ve Věži — desktop RDT-PC, Claude Code
 
 Hotovo: pásy z prototypu `PylonBands` jsou teď `Pylon` (32 střel, sklo po 9, par 60 s, pole 28); prototyp smazán. Pylon se přesunul na 39. místo před Belfry, Lean (37) a Pagoda (38) o místo výš; `MusicOrder` mu nechal shoegaze, ostatním jejich nahrávku. Majitel dohrál 16, 16 a 24 a několikrát prohrál na čáře; sag 1 z 5 po 14 střelách.
