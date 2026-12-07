@@ -85,6 +85,9 @@ namespace BS3D.Screens
             //flight (#767): what it will cut off stays lit until the strike hands the glow on to the cut faces (OnBallLanded)
             if (!CutterInFlight) ClearCutPreview();
 
+            //The join's is never held (#1014): it is this frame's ghost's, or nothing
+            ClearJoinPreview();
+
             //No preview for the benchmark's play either (#1018): its gun aims itself, and a beam would be a pointer nobody holds
             if (CameraTakeoverEngaged || _run.Score.OutOfShots || LevelDecided || _physicsBalls == null || _map == null || _run.Benchmark) return;
 
@@ -143,6 +146,10 @@ namespace BS3D.Screens
             _previewHasCell = ShotPlacement.TrySolveAgainstBall(_map, hit, contact, _clusterWorldOffset,
                 out _previewCell, out _previewDrift);
             if (_previewHasCell) _previewAgainst = hit;
+
+            //And the balls the round would join there, lit (#1014), wherever the ghost is drawn: not under a cutter (whose
+            //branch below takes the cell away again), and not in a capture that leaves the aim out (Game.HidesAimPreview)
+            if (_previewHasCell && !CutterLoaded && !Game.HidesAimPreview) LightJoinPreview(GhostColour);
 
             //And none for a cutter (#213): it does not land in a cell, so the ghost would show a ball that will not be there.
             //The beam ends at the ball it will strike, which is the promise a cutter can keep - and when that ball stands in
@@ -327,14 +334,17 @@ namespace BS3D.Screens
             //above and leave a whole ball standing still in the cell, which reads as a ball already there. Its colour is
             //THE ONE IT WILL BECOME THERE (#1254, the owner: "it should take the cluster's colour, so the ball's function
             //is seen at once"), and the cycle's only beside nothing matchable, where the landing keeps that too.
-            BallType colour = _magazine.Slot(0).Kind == BallKind.Wildcard ? WildcardGhostColour() : LoadedColour(0);
-
-            frame.Add(colour, position, Matrix.CreateTranslation(position),
+            frame.Add(GhostColour, position, Matrix.CreateTranslation(position),
                 BallRenderSet.UNOCCLUDED, ModelInstance.GhostDissolve(scale));
         }
 
+        /// <summary>The colour the ghost wears and the round lands as: the loaded colour, or what a wildcard becomes in the cell (#1254).</summary>
+        private BallType GhostColour => _magazine.Slot(0).Kind == BallKind.Wildcard ? WildcardGhostColour() : LoadedColour(0);
+
         //What a wildcard landing in the previewed cell becomes (#1254), asked of the map only when the cell or the map has
-        //changed since (BallsMap.Revision): the walk is a flood of each touching colour, cheap but not a per-frame cost
+        //changed since (BallsMap.Revision): the walk is a flood of each touching colour, cheap but not a per-frame cost. The
+        //map object is part of it, as for the join's preview below: a new level's map starts its Revision afresh
+        private BallsMap _wildcardGhostMap;
         private XZLevel _wildcardGhostCell;
         private int _wildcardGhostRevision = -1;
         private bool _wildcardGhostJoins;
@@ -347,14 +357,84 @@ namespace BS3D.Screens
         /// </summary>
         private BallType WildcardGhostColour()
         {
-            if (_wildcardGhostRevision != _map.Revision || !_wildcardGhostCell.Equals(_previewCell))
+            if (_wildcardGhostMap != _map || _wildcardGhostRevision != _map.Revision || _wildcardGhostCell.X != _previewCell.X
+                || _wildcardGhostCell.Z != _previewCell.Z || _wildcardGhostCell.Level != _previewCell.Level)
             {
+                _wildcardGhostMap = _map;
                 _wildcardGhostCell = _previewCell;
                 _wildcardGhostRevision = _map.Revision;
                 _wildcardGhostJoins = _map.TryChooseWildcardColour(_previewCell, out _wildcardGhostType, out _);
             }
 
             return _wildcardGhostJoins ? _wildcardGhostType : LoadedColour(0);
+        }
+
+        #endregion
+
+        #region The join's preview (#1014)
+
+        //How brightly the balls the round would join are lit, through the ripple's channel as the cut's preview is
+        //(PhysicsBall.JoinPreviewGlow). A join that makes a match (MINIMUM_CLUSTER_SIZE with the round) is lit clearly, since
+        //those balls go with the shot; a join too small to match dimly: "these are the ones it would touch, and it is not
+        //enough". Both well under the Cut's CUT_PREVIEW_GLOW: this shows nearly every time the player aims, and at the Cut's
+        //figure the channel's white washed a green group to mint on the meadow (0.12 to 0.14 kept the colour)
+        private const float JOIN_MATCH_GLOW = 0.14f;
+        private const float JOIN_SHORT_GLOW = 0.06f;
+
+        //And it beats with the ghost (GhostBeat), dipping by this share as the ghost shrinks, so the lit balls and the ghost
+        //read as one thing and not as a colour the balls have; the cut's preview breathes on its own slower period
+        private const float JOIN_BEAT_DEPTH = 0.4f;
+
+        private readonly List<XZLevel> _joinCells = new(64);
+        private readonly List<PhysicsBall> _joinLit = new(64);
+
+        //What _joinCells was walked for: asked of the map again only when the cell, the colour or the map has changed. The
+        //map itself is part of it: a new level's map starts its Revision afresh and could meet the old one's figure
+        private BallsMap _joinMap;
+        private XZLevel _joinCell;
+        private BallType _joinType;
+        private int _joinRevision = -1;
+        private bool _joinMatches;
+
+        /// <summary>Puts out the last frame's join preview: every ball it lit back to 0.</summary>
+        private void ClearJoinPreview()
+        {
+            for (int i = 0; i < _joinLit.Count; i++) _joinLit[i].JoinPreviewGlow = 0f;
+            _joinLit.Clear();
+        }
+
+        /// <summary>
+        /// Lights the balls a round of <paramref name="type"/> landing in the ghost's cell would be matched with (#1014, the
+        /// owner's choice of 2026-12-07): the match counts lattice neighbours from the landing, not balls pressed together on
+        /// screen, so the game shows its own answer before the shot. The group is the landing's own
+        /// (<see cref="BallsMap.CollectJoinedIfPlaced"/>, the glass it would colour included), walked when the cell, the colour
+        /// or the map changes and only lit on the frames between, so nothing is allocated.
+        /// </summary>
+        private void LightJoinPreview(BallType type)
+        {
+            if (_joinMap != _map || _joinRevision != _map.Revision || _joinType != type || _joinCell.X != _previewCell.X
+                || _joinCell.Z != _previewCell.Z || _joinCell.Level != _previewCell.Level)
+            {
+                _joinMap = _map;
+                _joinCell = _previewCell;
+                _joinType = type;
+                _joinRevision = _map.Revision;
+                _joinMatches = _map.CollectJoinedIfPlaced(_previewCell, type, _joinCells) + 1
+                    >= BallsConstraintsBuilder.MINIMUM_CLUSTER_SIZE;
+            }
+
+            float beat = (GhostBeat.Scale(WallClock) - GhostBeat.LOW) / (1f - GhostBeat.LOW);
+            float glow = (_joinMatches ? JOIN_MATCH_GLOW : JOIN_SHORT_GLOW) * (1f - JOIN_BEAT_DEPTH * (1f - beat));
+
+            for (int i = 0; i < _joinCells.Count; i++)
+            {
+                XZLevel cell = _joinCells[i];
+                PhysicsBall ball = _physicsBalls[cell.X, cell.Z, cell.Level];
+                if (ball == null) continue;
+
+                ball.JoinPreviewGlow = glow;
+                _joinLit.Add(ball);
+            }
         }
 
         #endregion

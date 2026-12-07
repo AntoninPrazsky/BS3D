@@ -704,7 +704,9 @@ namespace BS3D.Screens
             column.Widgets.Add(Headed("Match & drop",
                 "A shot sticks where it lands. Land it so that three or more of the same colour touch, and the whole "
                 + "group falls — and everything that was hanging from it falls with it. The group you match is usually "
-                + "the smaller half of what you bring down."));
+                + "the smaller half of what you bring down. While you aim, a pulsing ball shows where the shot will land, "
+                + "and the balls it would join light up with it: brightly when they would fall, faintly when there are "
+                + "not enough yet."));
             column.Widgets.Add(Headed("Find the anchor",
                 "So the shot to look for is rarely the biggest clump of your colour. It is the one ball that is holding "
                 + "a lot of other balls up."));
