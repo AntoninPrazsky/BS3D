@@ -9,7 +9,7 @@ Part of [The game: feedback](../game-feedback.md).
 - `Game/Audio/GameMusic.cs` plays the loops in `Music/*.ogg` beside the executable. `ProceduralMusic.cs` keeps the scores and fanfares (owned by `GameMusic`, which forwards to it); `ProceduralJukebox.cs` renders a composition for About.
 - **Families** are grouped by the name before the first dash (`ember.ogg` and `ember-punk-03.ogg` are `ember`'s); the front end's `menu` is its own.
 - **The machinery (#211, #212):** the chain queues the same buffer again before the sounding pass ends, so the join costs nothing; a switch retires the chain into a fading slot (`_retiring`); the lobby loop is a framework-looped instance. Tracks are **48 kHz** stereo; fanfares and procedural pieces stay 44.1 kHz. A loop has no prelude: a level opens on it at its top.
-- **The stack question:** the host plays the lobby loop exactly while no `GameplayScreen` is on the stack. Leaving to the main menu keeps the session but must not keep its music, so the host fades the theme out and re-wants it on Continue (a fresh build's `Play` is the "already sounding" no-op, so the writers cannot fight).
+- **The stack question:** the host plays the lobby loop exactly while no `GameplayScreen` is on the stack. Leaving to the main menu keeps the session but must not keep its music, so the host fades the theme out and re-wants it on Continue (a fresh build's `Play` is the "already sounding" no-op, so the writers cannot fight), except under a line loss's beat, where the theme was dying away (`GameplayScreen.ThemeWanted`, [Losing on the line](line-loss.md)).
 
 ## Fades: a switch fades, only an ending stops dead
 

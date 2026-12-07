@@ -43,10 +43,11 @@ namespace BS3D.Effects
         private const int COUNT = 40;
 
         /// <summary>
-        /// How long a spark lives, and how long the whole shower goes on being struck. Both are read against
-        /// the cinematic's own clock: it flies in over <c>MOVE_IN</c> (0.55 s) and holds for <c>HOLD</c>
-        /// (1.15 s), so a shower that is over inside the first second is finished while the camera is still
-        /// there to have seen it — and cannot still be burning when the result page arrives.
+        /// How long a spark lives, and how long the whole shower goes on being struck, in the WORLD's seconds: the sparks
+        /// are stepped on the line loss's slowed seconds (#1330), as the lens's fly-in (<c>MOVE_IN</c>, 0.55 s of the
+        /// world's) is. A shower struck over a fifth of a lifetime and lived for one is 0.74 s of the world's, which the
+        /// beat stretches to about 2 s of wall time from the crossing: finished while the camera is still there to have
+        /// seen it, and not still burning when the result page arrives at 3.2 s.
         /// </summary>
         private const float LIFETIME = 0.62f;
 

@@ -2407,7 +2407,7 @@ namespace BS3D
             //With the scenery off too (#808): the storm's flashes and the eruption's surge still light the island, so the
             //thunder and the rumble that answer them stay. (The Potato path has no renderer and stages none.)
             _audioDirector?.Update(elapsed, _scene, _sceneRenderer, _wallClock,
-                !_screens.Contains<GameplayScreen>(), _gameplayScreen != null && _gameplayScreen.IsBuilt, PauseMusicWanted,
+                !_screens.Contains<GameplayScreen>(), _gameplayScreen != null && _gameplayScreen.ThemeWanted, PauseMusicWanted,
                 _screens.Contains<JukeboxPage>());
 
             //The very click that refocuses a windowed game would otherwise read as a fresh press against a

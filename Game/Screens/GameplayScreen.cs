@@ -102,6 +102,13 @@ namespace BS3D.Screens
         /// </summary>
         internal bool IsBuilt { get; private set; }
 
+        /// <summary>
+        /// Whether coming back to this session from the main menu should bring its theme back: a level is standing, and it
+        /// is not the line loss's beat (#1330), under which the theme was winding down and the defeat piece is what comes
+        /// next. A Continue in the middle of the beat restarted the theme at full speed under the slowed world.
+        /// </summary>
+        internal bool ThemeWanted => IsBuilt && _phase != LevelPhase.LossHold;
+
         /// <summary>Which entry of the level set the current session is playing.</summary>
         internal int LevelIndex => _run.Index;
 
@@ -918,7 +925,7 @@ namespace BS3D.Screens
         /// <summary>
         /// The level's arithmetic is <b>read-only</b>: the result page is up (its figures snapshotted into
         /// <see cref="LevelResult"/>, its record written) — <b>or</b> the line loss is holding it back
-        /// (<see cref="LevelPhase.LossHold"/>), the 1.7 s or so between the crossing and the page, in which the
+        /// (<see cref="LevelPhase.LossHold"/>), the slowed beat (3.2 s of wall time, #1330) between the crossing and the page, in which the
         /// level is already lost and the page does not exist yet. Not true during the cleared beat, which
         /// <see cref="LevelDecided"/> covers: there a shot still in the air may land and score, because the page
         /// has not taken the figures yet.

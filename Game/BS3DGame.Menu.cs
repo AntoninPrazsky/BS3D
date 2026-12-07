@@ -1735,6 +1735,11 @@ namespace BS3D
                     ReturnToMainMenu();
                     break;
 
+                //The main menu's first entry over a session that stands: its Continue, back into the level (#1330's review)
+                case "continue" when HasSession && _screens.Active is MainMenuPage:
+                    NewGameOrContinue();
+                    break;
+
                 case var tile when tile.StartsWith("level", StringComparison.Ordinal)
                     && int.TryParse(tile.AsSpan(5), NumberStyles.Integer, CultureInfo.InvariantCulture, out int place)
                     && place >= 1 && place <= LevelCount:
