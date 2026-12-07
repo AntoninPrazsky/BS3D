@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-07 — #1278 Pylon povýšen, předposlední ve Věži — desktop RDT-PC, Claude Code
+
+Hotovo: pásy z prototypu `PylonBands` jsou teď `Pylon` (32 střel, sklo po 9, par 60 s, pole 28); prototyp smazán. Pylon se přesunul na 39. místo před Belfry, Lean (37) a Pagoda (38) o místo výš; `MusicOrder` mu nechal shoegaze, ostatním jejich nahrávku. Majitel dohrál 16, 16 a 24 a několikrát prohrál na čáře; sag 1 z 5 po 14 střelách.
+
+Majitelův verdikt: silný, dramatický, hutný, těžký level; Cut tu dává smysl; předposlední v kapitole.
+
+Otevřené: Lean (37).
+
 ## 2026-12-07 — #1330 zpomalená prohra na čáře — desktop RDT-PC, Claude Code (bs3d-87)
 
 Hotovo: při prohře na čáře svět zpomalí na 0,3 (0,4 s dolů, 2,3 s drží, 0,5 s nahoru); FAILED přijde po 3,2 s místo 1,7 s. Na jednom hodinovém čase (`LineLossCinematic.Slowed`, `worldElapsed`) běží fyzika, kamera, jiskry, výbuchy, řez a síť (`WorldClock`). Řez klesne o 3/4 oktávy (pásmo 300 Hz–4 kHz drží −31,3 dB proti −31,6 dB), hudba se zpomalí o půl oktávy a dozní, znělka až s FAILED. Přeskočit jde po 1 s. `RealTimeSourceTests` pouští jen tenhle čas, `LineLossBeatTests` drží nezávislost na snímkové frekvenci.
