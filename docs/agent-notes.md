@@ -20,6 +20,20 @@ Pravidla:
 
 ---
 
+## 2026-12-07 — #1328 čočka projektorů, #1014 náhled spojení, #990 odloženo — desktop RDT-PC, Claude Code (bs3d-87)
+
+Hotovo #1328 (merge b7716ed3): čočka laserových projektorů je tmavé červené sklo s malým ostrým odleskem (`LaserEmitters.LENS_COLOR`). Při rozsvícené síti pořád zčervená. `verdict-eye`, snímky v `C:\Users\panrd\AI\output\laser-lens-1328`.
+
+Hotovo #1014 (merge c4acd9a2): při míření se rozsvítí koule, ke kterým by se nabitá koule připojila (`BallsMap.CollectJoinedIfPlaced`, včetně skla). `JoinPreviewTests` ho drží shodné se skutečným dopadem. `verdict-eye`, snímky v `C:\Users\panrd\AI\output\join-preview-1014`.
+
+Majitel: #1014 „ukázat při míření“; #990 (power-upy za 4 hvězdy) až po v1.0, `parked`.
+
+⚠ Kanál vlnky na 0,32 (záře náhledu Cutu) vybělí zelenou skupinu do mátové; náhled spojení svítí jen 0,14.
+
+⚠ `aim=` v Game snadno mine shluk; výchozí póza míří na střed. Kam míří duch, ukáže dočasný výpis z `LightJoinPreview`.
+
+Otevřené: krátké spojení (0,06) nevyfoceno na osamělé kouli.
+
 ## 2026-12-07 — #1331 #1332 #1333 tři poznámky, nápověda míření na hodinách — desktop RDT-PC, Claude Code (bs3d-97)
 
 Hotovo: z majitelových poznámek issues #1331 (NEW BEST: 18 px pod hvězdami, 56 px nad deskou), #1332 a #1333 (klávesnice dostává tinty bez dekódování sRGB). #1332: nápověda k přesnému míření je navíc na hodinách, víc než 10 s hry mimo přesné míření (`PreciseAimHint.NoteFrame`, `StepAimHintClock`), vedle tří minutí.
