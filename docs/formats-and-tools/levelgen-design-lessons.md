@@ -175,6 +175,13 @@ A level lasts 45 to 90 seconds from the second chapter on, about 36 to 80 same-c
 - **Layers reach for the special balls**: a player peels the tubes ring by ring and the inner ones hang on as skirts, so the colour a strike is charged with is often under a layer; the owner reached for the prism there to keep his strike.
 - **Measured** (`LevelGen --play=Spyglass`, 16 deals): cleared in 31 shots (26 to 34) against 10, out of balls in three deals at 35, none lost to the line; at 35 shots and the glass every 6 it hung 0 times in 5, the line never nearer than 6.1.
 
+**The Tower's sixth is the prototype `BelfryBands`** (`BelfryInBands`, `Block04_Tower.cs`, in no set until the owner has played it): the frame and the bell where they stood, tied differently and coloured in bands.
+
+- ⚠ **A ring tying the feet of a tall frame is the weight at the end of a spring**: twenty-two courses of 2x2 pier stretch, and the shipped belfry's feet ring hung 0.5 over the line where its lattice puts it 6.7 over; a pier band cut beside it dropped the corner through (the play probe lost 9 deals of 16, the sag probe 3 orders of 5 after two shots). Without it the feet stand 6.7 over.
+- **A waist ring of one course, not two**: a lower pier cut free above the waist hangs on it and swings; two courses lost 5 deals of 16, one course loses 1. With no waist nothing is lost, but four free piers are Organ's pipes.
+- **Length from bands and rings**: the piers in bands of three courses (8-ball groups), the bell a ring a course in brown and yellow with the neck's top course one group with the rope, the one-shot way down: 46 groups in five colours where the shipped belfry had 31 in four. No pieces hang round it.
+- **Measured** at Belfry's entry (the prototype in Belfry's place, `--play=`, 16 deals): cleared in 31 shots (28 to 35) against 27, out of balls in two deals at 35 (four at 34), one lost to the line; the sag probe on the file, the glass at rest, 0 of 5, the line never nearer than 6.0.
+
 ## A core of glass that lets a body out (#1290)
 
 The owner's idea: in a dense level an inner part is glass, each shot into it empties a part of the inside, and the body then caves in and its skin stretches under gravity; it must not fall to one shot. The prototype `Concertina` (`Tools/LevelGen/Designs/Prototype_Concertina.cs`, `Game/Levels/Prototypes/Concertina.json`, in no set) is that idea drawn so it can be played. The owner played its third form: "it is good ... a kind of cake, a pastry: it has many dense tiers that differ" (8 to 11 shots where the probe takes 14).
