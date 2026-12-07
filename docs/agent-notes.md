@@ -20,6 +20,16 @@ Pravidla:
 
 ---
 
+## 2026-12-07 — #1331 #1332 #1333 tři poznámky, nápověda míření na hodinách — desktop RDT-PC, Claude Code (bs3d-97)
+
+Hotovo: z majitelových poznámek issues #1331 (NEW BEST: 18 px pod hvězdami, 56 px nad deskou), #1332 a #1333 (klávesnice dostává tinty bez dekódování sRGB). #1332: nápověda k přesnému míření je navíc na hodinách, víc než 10 s hry mimo přesné míření (`PreciseAimHint.NoteFrame`, `StepAimHintClock`), vedle tří minutí.
+
+Majitel: hra je zábavnější z přesného míření; pohled z dálky je validní, ale připomínat každých 10 s. Nahrazuje „nikdy v sekundách“ z #1012.
+
+⚠ Hodiny běží až od prvního výstřelu levelu: jinak měl každý skriptovaný `shot=` snímek po 10 s kartu přes horní okraj.
+
+Otevřené: verdikt rukou (#1332).
+
 ## 2026-12-07 — #1278 Lean v prstencích, prototyp — desktop RDT-PC, Claude Code
 
 Hotovo: prototyp `LeanRings` (v žádné sadě): šikmá věž beze změny tvaru, každá vrstva prstenec (červená, bílá, modrá, stříbrná dokola) a uvnitř jádro o dvě barvy dál; pata na úrovni 8 (pole 32 místo 34). 55 skupin ve 4 barvách místo 28; na záznamu Lean (35 střel, sklo po 6) sonda 32 (26–35), 3 z 16 bez kuliček, nic na čáře.
