@@ -932,7 +932,11 @@ namespace BS3D.Tools.LevelGen
             Sky = 8,
             Music = MUSIC_TOWER,
                 Balls = BALLS_TOWER,
-            Shots = 72,
+            //35 since #1279 (72 before): the budget its prototype in rings takes by "A level's budget", set on this entry
+            //so the owner plays the prototype at it; the spyglass in arcs takes 10. At this entry the play probe clears
+            //the prototype in 31 shots (26 to 34) and runs out of balls in three deals of sixteen. The glass every 6 is
+            //kept: on a tall level the descent is how the level is fed
+            Shots = 35,
             CeilingStep = 6,
             Occupied = (r, ang, i, depth) => SpyglassOccupied(r, i),
             Colour = (r, ang, i, depth) => SpyglassColour(r, ang, i),
@@ -961,6 +965,55 @@ namespace BS3D.Tools.LevelGen
         private static readonly BallType[] SPYGLASS_OUTER_PAIR = { BallType.Type12, BallType.Type4 };  //navy, white
         private static readonly BallType[] SPYGLASS_MID_PAIR = { BallType.Type1, BallType.Type2 };     //red, green
         private static readonly BallType[] SPYGLASS_CORE_HALVES = { BallType.Type6, BallType.Type7 };  //magenta, yellow
+
+        //THE SPYGLASS IN RINGS (#1278), A PROTOTYPE IN NO SET: the Tower's fifth level drawn to the length target, under
+        //the owner's rule of 2026-12-05 (a level is a form, not a likeness, judged from every side). The tubes stand as
+        //they are, cell for cell; what changes is the colour. As shipped every tube was cut into arcs running its whole
+        //height (seven colours, eleven groups, cleared in 10 shots). Here every course of every tube is a RING of its own,
+        //two colours by turns: navy and white on the rod and the outer tube, red and yellow on the middle one, the bulb
+        //cyan. Five colours and 41 groups, and a player shuts the telescope ring by ring from the eyepiece up.
+        //
+        //No pieces hang round it, where the Tower's other levels gained them: the outer tube is out of frame at the start
+        //and comes down into view with the glass, the length is there without them, and at 975 balls this is already the
+        //Tower's heaviest level.
+        //
+        //⚠ A ring inside another tube is behind it: in 12 % of the play probe's rounds a match stood in reach only behind
+        //other balls, where the arcs, each running up the outside, had none. Two ways out were measured and dropped:
+        //the rod's rings inside the middle tube in the middle tube's colour (each course one disc: 18 shots, still 8 %,
+        //one shot dropping 36 %), and each tube hanging only from the one above it, a telescope drawn out (one shot on
+        //the outer tube's top ring emptied the field, which the gate refuses).
+        private const int SPYGLASS_RING = 1;     //courses to a ring
+
+        /// <summary>
+        /// The spyglass in rings, played under Spyglass's own entry (<c>level=Spyglass levelfile=</c>, 35 shots and the
+        /// glass every 6): 975 balls, 41 groups and five colours where the spyglass in arcs has 975, 11 and seven. At that
+        /// entry the play probe clears it in 31 shots (26 to 34, out of balls in three deals of sixteen, none lost to the
+        /// line) where the arcs take 10; the sag probe, on the file with the glass at rest, hung it 0 times in 5 with the
+        /// line never nearer than 6.1.
+        /// </summary>
+        private static Design SpyglassInRings() => new()
+        {
+            File = "SpyglassRings.json",
+            Name = "SpyglassRings",
+            Grid = 13,
+            Depth = 22,
+            FieldLevels = 30,
+            Scene = SceneKind.Mountain,
+            Sky = 8,
+            Music = MUSIC_TOWER,
+            Balls = BALLS_TOWER,
+            Shots = 35,
+            CeilingStep = 6,
+            Occupied = (r, ang, i, depth) => SpyglassOccupied(r, i),
+            Colour = (r, ang, i, depth) =>
+            {
+                if (i <= SPYGLASS_BULB_TOP) return BallType.Type5;          //cyan bulb
+                bool even = (i / SPYGLASS_RING) % 2 == 0;
+                if (r <= SPYGLASS_CORE || r > SPYGLASS_MID_OUT)
+                    return even ? BallType.Type12 : BallType.Type4;         //navy and white, the rod and the outer tube
+                return even ? BallType.Type1 : BallType.Type7;              //red and yellow, the middle tube
+            },
+        };
 
         /// <summary>The three tubes and the bulb - the constants above are the whole of it.</summary>
         private static bool SpyglassOccupied(float r, int i)

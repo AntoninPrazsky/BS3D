@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-07 — #1278 Spyglass v prstencích, prototyp — desktop RDT-PC, Claude Code
+
+Hotovo: prototyp `SpyglassRings` (v žádné sadě): dalekohled beze změny tvaru, každá vrstva každého tubusu je prstenec svou barvou (námořnická/bílá, červená/žlutá, azurový okulár). 5 barev a 41 skupin místo 7 a 11. Na záznamu Spyglass (35 střel, sklo po 6): sonda 31 (26–34), 3 z 16 bez kuliček. Bez přidaných kusů (975 kuliček, nejtěžší ve Věži).
+
+Poučení: prstenec uvnitř jiného tubusu je schovaný (12 % kol sondy bez viditelného cíle). Disky ani vysunutý dalekohled to nespravily (kratší, nebo jedna střela vyprázdní pole).
+
+Otevřené: majitel si prototyp zahraje (`C:\Users\panrd\AI\output\level-length\spyglass.cmd`).
+
 ## 2026-12-07 — #1278 Helix bere perly — desktop RDT-PC, Claude Code
 
 Hotovo: prototyp `HelixPearls` povýšen na Helix (level 34, `Helix.json`), pole 19, šroubovice 0,035 otáčky na vrstvu, rozpočet 48 a sklo po 5 (sonda 41, majitel 28–34). Na vlastním záznamu: sonda 41 (38–48, 3 z 16 bez kuliček), zavěšení 0 z 5, čára 4,1. Par 95 s místo 30.
