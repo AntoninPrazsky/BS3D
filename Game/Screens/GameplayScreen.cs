@@ -1894,6 +1894,9 @@ namespace BS3D.Screens
                 Console.WriteLine(FormattableString.Invariant(
                     $"[firehint] {(_fireHint.Showing ? "up" : "down")} at {WallClock:F2} s ({_run.Seconds:F2} s of play, next pause {_fireHint.Threshold:F0} s)"));
 
+            //The precise-aim hint's clock (#1332), after the card above so it reads the card's state of this frame
+            StepAimHintClock(elapsed);
+
             //The warning at the last three shots (#1292), after everything it waits for has had its frame
             StepLastShots(elapsed);
 

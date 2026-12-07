@@ -136,7 +136,7 @@ namespace BS3D.Screens
                     cutOffered: _run.CutOffered, aimHintArmed: _tutorial.HasBeenTaught(Tutorial.Lesson.LeanIn) || !tutorialLevel,
                     deadWeightArmed: true);
 
-            //And the aim hint's run of misses starts on this level's first shot (#1012)
+            //And the aim hint's run of misses and its clock start again with this level (#1012, #1332)
             _aimHint.BeginLevel();
 
             //The first five levels carry the "fire" chip for a player who stops (#925), on the level's own count from zero
