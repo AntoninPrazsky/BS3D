@@ -537,7 +537,12 @@ namespace BS3D.Tools.LevelGen
             Sky = 8,
             Music = MUSIC_TOWER,
                 Balls = BALLS_TOWER,
-            Shots = 66,
+            //48 since #1279 (66 before): the budget its prototype among pearls takes by "A level's budget", set on this
+            //entry so the owner plays the prototype at it; the helix alone takes 10. At this entry the play probe clears the
+            //prototype in 41 shots (38 to 48) and runs out of balls in three deals of sixteen; the probe's median and
+            //three, 45, ran it out in six, as its deals spread wide. The glass every 5 is kept: on a tall level the
+            //descent is how the level is fed
+            Shots = 48,
             CeilingStep = 5,
             Occupied = (r, ang, i, depth) => HelixStrand(r, ang, i) != 0 || HelixRung(r, ang, i, depth),
             Colour = (r, ang, i, depth) =>
@@ -556,6 +561,121 @@ namespace BS3D.Tools.LevelGen
                     new[] { BallType.Type1, BallType.Type7, BallType.Type3, BallType.Type5 });
             },
         };
+
+        //THE HELIX AMONG ITS PEARLS (#1278), A PROTOTYPE IN NO SET: the Tower's fourth level drawn to the length target,
+        //under the owner's rule of 2026-12-05 (a level is a form, not a likeness, judged from every side) and his choice
+        //of 2026-12-06 for the tall levels (a tall level keeps its premise; the pieces round it come down into view with
+        //the glass). The helix keeps its strands, rungs, segments and colours, and turns slower (PEARL_TWIST).
+        //
+        //⚠ As shipped (0.05 turns a course) the helix is a soft spring: it hangs three units lower than a column of the
+        //same depth, and a shot on a bottom segment set it bouncing under the line: the sag probe lost 1 order of 5
+        //after two shots with the glass at rest, the play probe 1 deal of 16. At 0.035 a course a strand's disc stands
+        //0.57 of a cell off the one above it where it stood 0.82, and the first shot leaves it 5.5 over the line where
+        //it left 4. A spine through the axis (1 and 4 balls a course by turns) stiffened it as much and more, but closed
+        //the gap between the strands that makes it a helix and not a twisted ribbon; rungs every third course did not
+        //help reliably.
+        //
+        //A STRING OF PEARLS hangs round it in twelve directions, seven cells out: a gold cord of one ball a course from
+        //the glass, a pearl (a ball, the four under it, a ball under those: the lattice's octahedron), two balls of cord,
+        //and a second pearl at the end. Four groups; a shot on the top of the cord takes the string whole, one on the
+        //cord between the pearls takes the lower pearl. Each string is a course longer than the last going round, so
+        //the strings' ends wind down round the helix against its turn, and the longest are in reach at the start.
+        //⚠ Two strings a quarter turn apart in the off-axis ring at (6,4) and (4,6) stand 2.8 cells apart, and their
+        //pearls on neighbouring courses touched through the lattice's half-cell shift: (6,3) and (3,6) stand 4.2 apart.
+        private const byte HELIX_PEARLS_GRID = 19;
+        private const float PEARL_TWIST = 0.035f;  //turns a course: 0.84 over the layout, where the shipped 0.05 made 1.2
+        private const int PEARL_MID_CORD = 2;      //cord balls between a string's two pearls
+
+        //Each string by the plan cell its cord hangs from (a whole cell of the odd levels, Centred) and its length in
+        //courses, in order round the axis, each a course longer than the last
+        private static readonly (int X, int Z, int Length)[] PEARL_STRINGS =
+        {
+            (7, 0, 10), (6, 3, 11), (3, 6, 12), (0, 7, 13), (-3, 6, 14), (-6, 3, 15),
+            (-7, 0, 16), (-6, -3, 17), (-3, -6, 18), (0, -7, 19), (3, -6, 20), (6, -3, 21),
+        };
+
+        /// <summary>
+        /// The helix among its pearls, played under Helix's own entry (<c>level=Helix levelfile=</c>, 48 shots and the
+        /// glass every 5): 724 balls, 64 groups and five colours where the helix alone has 438, 16 and four. At that entry
+        /// the play probe clears it in 41 shots (38 to 48, out of balls in three deals of sixteen, none lost to the line,
+        /// its lowest ball never under 3.2 over it) where the helix alone takes 10; the sag probe, on the file with the
+        /// glass at rest, hung it 0 times in 5 with the line never nearer than 4.9.
+        /// </summary>
+        private static Design HelixAmongPearls() => new()
+        {
+            File = "HelixPearls.json",
+            Name = "HelixPearls",
+            Grid = HELIX_PEARLS_GRID,
+            Depth = 24,
+            FieldLevels = 34,
+            Scene = SceneKind.Mountain,
+            Sky = 8,
+            Music = MUSIC_TOWER,
+            Balls = BALLS_TOWER,
+            Shots = 48,
+            CeilingStep = 5,
+            OccupiedBlock = (x, z, i, d) => HelixPearlsPart(x, z, i) != 0,
+            BlockColour = HelixPearlsColour,
+        };
+
+        /// <summary>0 air, 1 the helix, 2 a cord, 3 a pearl.</summary>
+        private static int HelixPearlsPart(int x, int z, int i)
+        {
+            Centred(x, z, i, HELIX_PEARLS_GRID, out float dx, out float dz);
+            float r = MathF.Sqrt(dx * dx + dz * dz), ang = MathF.Atan2(dz, dx);
+            int k = 24 - 1 - i;     //courses down from the glass
+            if (HelixStrand(r, ang, i, PEARL_TWIST) != 0) return 1;
+            if (k % HELIX_RUNG_EVERY == 0)
+            {
+                Untwist(r, ang, i * PEARL_TWIST, out float along, out float across);
+                if (MathF.Abs(across) <= HELIX_RUNG_HALF && MathF.Abs(along) <= HELIX_RADIUS) return 1;
+            }
+
+            int axis = HELIX_PEARLS_GRID / 2;
+            foreach ((int sx, int sz, int length) in PEARL_STRINGS)
+            {
+                if (k >= length) continue;
+                int gx = sx + axis, gz = sz + axis;      //the cord's grid cell, the same on every course
+                int first = length - 6 - PEARL_MID_CORD;       //the first pearl's top course
+                int second = first + 3 + PEARL_MID_CORD;       //the second's
+                foreach (int top in new[] { first, second })
+                {
+                    if (k == top || k == top + 2) { if (x == gx && z == gz) return 3; }
+                    else if (k == top + 1)
+                    {
+                        //The four under the pearl's top ball, about its plan point
+                        Centred(gx, gz, i + 1, HELIX_PEARLS_GRID, out float px, out float pz);
+                        if (MathF.Abs(dx - px) <= 0.51f && MathF.Abs(dz - pz) <= 0.51f) return 3;
+                    }
+                }
+
+                bool inPearl = (k >= first && k <= first + 2) || (k >= second && k <= second + 2);
+                if (!inPearl && x == gx && z == gz) return 2;
+            }
+
+            return 0;
+        }
+
+        private static BallType HelixPearlsColour(int x, int z, int i)
+        {
+            switch (HelixPearlsPart(x, z, i))
+            {
+                case 2: return BallType.Type7;      //gold cord
+                case 3: return BallType.Type4;      //white pearl
+            }
+
+            Centred(x, z, i, HELIX_PEARLS_GRID, out float dx, out float dz);
+            float r = MathF.Sqrt(dx * dx + dz * dz), ang = MathF.Atan2(dz, dx);
+            int strand = HelixStrand(r, ang, i, PEARL_TWIST);
+            if (strand == 0)
+            {
+                Untwist(r, ang, i * PEARL_TWIST, out float along, out _);
+                strand = along >= 0f ? 1 : -1;
+            }
+
+            return Band(i / HELIX_SEGMENT + (strand > 0 ? 0 : 2),
+                new[] { BallType.Type1, BallType.Type7, BallType.Type3, BallType.Type5 });
+        }
 
         /// <summary>
         /// A round tower that <b>leans</b>: its axis walks <see cref="LEAN_PER_LEVEL"/> of a cell along X for
@@ -1475,9 +1595,9 @@ namespace BS3D.Tools.LevelGen
         /// <c>(±HELIX_RADIUS, 0)</c> in the frame <see cref="Untwist"/> hands back — so there is one rotation to
         /// get wrong rather than two.
         /// </summary>
-        private static int HelixStrand(float r, float ang, int i)
+        private static int HelixStrand(float r, float ang, int i, float turnsPerLevel = HELIX_TURNS_PER_LEVEL)
         {
-            Untwist(r, ang, i * HELIX_TURNS_PER_LEVEL, out float along, out float across);
+            Untwist(r, ang, i * turnsPerLevel, out float along, out float across);
 
             float near = (along - HELIX_RADIUS) * (along - HELIX_RADIUS) + across * across;
             if (near <= HELIX_STRAND * HELIX_STRAND) return 1;
