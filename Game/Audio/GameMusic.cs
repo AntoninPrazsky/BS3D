@@ -490,11 +490,25 @@ namespace BS3D.Audio
             _retiring = null;
         }
 
-        /// <summary>Stops the theme by fading it (#211) — leaving to the main menu, or a retry from the pause.</summary>
+        /// <summary>
+        /// Stops the theme by fading it (#211) — leaving to the main menu, or a retry from the pause. A theme already
+        /// winding down under a line loss's beat (#1330) is hurried to the same fade: left on its own 3.2 s it went on
+        /// dragged under the next level's theme or the menu loop for the rest of the beat it no longer belonged to.
+        /// </summary>
         public void FadeOut()
         {
             _wanted = false;
+            bool handedOver = _voice != null && _voice.State == SoundState.Playing;
             RetireVoice(THEME_FADE_SECONDS);
+
+            //RetireVoice handed nothing over (the theme had already been retired), so the chain fading is the wind-down's.
+            //A full-scale time, so what is left of it goes in at most THEME_FADE_SECONDS; a fade already that short is unchanged.
+            if (_retiring != null && !_retiringFade.Silent && _retiringFade.Level > 0f && !handedOver)
+            {
+                _retiringFade.To(0f, THEME_FADE_SECONDS);
+                Console.WriteLine(FormattableString.Invariant(
+                    $"[music] the theme already fading goes in {_retiringFade.Level * THEME_FADE_SECONDS:F2} s"));
+            }
         }
 
         /// <summary>

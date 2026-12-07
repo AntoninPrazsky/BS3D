@@ -154,7 +154,8 @@ namespace BS3D.Audio
         /// Potato path, which has none, and then nothing is staged.</param>
         /// <param name="wallClock">The clock the scene draws from.</param>
         /// <param name="onFrontEnd">True while no gameplay screen is on the stack.</param>
-        /// <param name="sessionBuilt">Whether a level is standing, which is when returning to it re-wants its theme.</param>
+        /// <param name="sessionBuilt">Whether a level is standing whose theme returning to it re-wants (<c>GameplayScreen.ThemeWanted</c>:
+        /// not under a line loss's beat, #1330).</param>
         /// <param name="paused">Whether the pause's own loop is wanted (#668): the pause is up over a level. The scene's
         /// own sound steps aside for it too (#1243): nobody is playing there, and the owner wants only the pause's loop
         /// heard. Not while the settings page over the pause shows its AUDIO tab (#1281), where the theme comes back so its

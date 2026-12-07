@@ -15,7 +15,9 @@ namespace BS3D.Tests
     /// moves the world is handed the frame's own <c>elapsed</c> or the loss's <c>worldElapsed</c> and nothing else, whatever a
     /// new factor would be called; and <c>worldElapsed</c> is made in one place, from the line loss's beat
     /// (<c>LineLossCinematic.Slowed</c>, whose own arithmetic <c>LineLossBeatTests</c> holds), so the drop cinematic and the Cut
-    /// cannot slow the world through it. A check is evidence only once its failing branch has been seen to fire (BestPractices
+    /// cannot slow the world through it. And in the frame itself, the frame's own seconds are never written to, every world call
+    /// after the making is handed the loss's seconds, and the floor's net, which draws on the world's clock, is stamped on it
+    /// (the review of #1330). A check is evidence only once its failing branch has been seen to fire (BestPractices
     /// section 10), so each rule is also run over the text the changes removed and over a factor under a new name.
     /// </summary>
     public class RealTimeSourceTests
@@ -33,11 +35,20 @@ namespace BS3D.Tests
         //declaration (`void StepPhysics(float elapsed)`), and only in the gameplay screen's files: the benchmark page steps a
         //world of its own
         private static readonly Regex WorldFedOtherThanElapsed = new(
-            @"(?<![\w.])(?<!void )" + WORLD_CALLS + @"\((?!(?:elapsed|worldElapsed)[,)])", RegexOptions.Compiled);
+            @"(?<![\w.])(?<!void )(?:this\.)?" + WORLD_CALLS + @"\((?!(?:elapsed|worldElapsed)[,)])", RegexOptions.Compiled);
 
-        //The loss's seconds made anywhere, and the one way they may be made
-        private static readonly Regex WorldElapsedMade = new(@"\bworldElapsed\s*=(?!=)", RegexOptions.Compiled);
+        //The loss's seconds made anywhere, a compound assignment included, and the one way they may be made
+        private static readonly Regex WorldElapsedMade = new(@"\bworldElapsed\s*(?:[-+*/%]|\?\?)?=(?!=)", RegexOptions.Compiled);
         private const string THE_ONE_MAKING = "float worldElapsed = _lineLoss.Slowed(elapsed);";
+
+        //The frame's own seconds written to after they are read off the clock: a scale applied to `elapsed` itself would pass
+        //every call rule above, the calls being handed `elapsed` by name
+        private static readonly Regex ElapsedWritten = new(@"\belapsed\s*(?:[-+*/%]|\?\?)?=(?!=)", RegexOptions.Compiled);
+        private const string THE_FRAMES_READING = "float elapsed = (float)gameTime.ElapsedGameTime.TotalSeconds;";
+
+        //The floor's net stamped on the wall's clock: its flare and its ending are read back against the clock it draws on,
+        //which is the world's (#1330), so a wall stamp put the net's flare about two seconds out of place after a slowed beat
+        private static readonly Regex NetOnTheWallClock = new(@"_laserGrid\.\w+\([^;]*\bWallClock\b", RegexOptions.Compiled);
 
         /// <summary>Lines the name rule must refuse: the text #877 and #1046 removed.</summary>
         private static readonly string[] RemovedNames =
@@ -68,6 +79,7 @@ namespace BS3D.Tests
             //#1330's own name, scaled again or fed to the wrong call
             "StepPhysics(worldElapsed * 0.5f);",
             "_lineSparks.Update(_lineLoss.Slowed(elapsed));",
+            "this.StepPhysics(elapsed * 0.5f);",
         };
 
         /// <summary>Lines the making rule must refuse: the loss's seconds made from anything but the loss's beat.</summary>
@@ -76,6 +88,8 @@ namespace BS3D.Tests
             "float worldElapsed = _cinematic.Slowed(elapsed);",
             "worldElapsed = elapsed * _cutStaging.Speed;",
             "float worldElapsed = elapsed;",
+            "worldElapsed *= _cutStaging.Speed;",
+            "worldElapsed += 0.01f;",
         };
 
         [Fact]
@@ -124,6 +138,54 @@ namespace BS3D.Tests
         }
 
         [Fact]
+        public void The_frame_slows_only_through_the_loss_and_slows_everything_it_moves()
+        {
+            //The frame's own method (Update): from the frame's reading of the clock to the next member at the class's indent
+            string screen = GameSources().Single(path => Path.GetFileName(path) == "GameplayScreen.cs");
+            string[] lines = File.ReadAllLines(screen).Select(CodeOf).ToArray();
+            int making = Array.FindIndex(lines, line => line.Trim() == THE_ONE_MAKING);
+            Assert.True(making > 0, "the loss's seconds are not made in GameplayScreen.cs");
+            int start = Array.FindLastIndex(lines, making, line => line.Trim() == THE_FRAMES_READING);
+            Assert.True(start > 0, "the frame's reading of the clock is not above the loss's seconds");
+            int end = Array.FindIndex(lines, making, line => Regex.IsMatch(line, @"^        (?:private|internal|public|protected)\b"));
+            Assert.True(end > making, "the frame's method has no end");
+
+            //The beat is stepped before its seconds are asked for, or every frame of it lags a frame behind
+            int stepped = Array.FindIndex(lines, start, line => line.Trim() == "StepLineLoss(elapsed);");
+            Assert.True(stepped > start && stepped < making, "StepLineLoss(elapsed) does not come before the loss's seconds are made");
+
+            int fed = 0;
+            for (int i = start + 1; i < end; i++)
+            {
+                Assert.False(ElapsedWritten.IsMatch(lines[i]), $"GameplayScreen.cs:{i + 1} writes the frame's own seconds: '{lines[i].Trim()}'");
+
+                //After the making, every call that moves the world is handed the loss's seconds, not one call site of each
+                if (i <= making) continue;
+                foreach (Match call in Regex.Matches(lines[i], @"(?<![\w.])(?<!void )" + WORLD_CALLS + @"\((?<arg>\w+)"))
+                {
+                    Assert.True(call.Groups["arg"].Value == "worldElapsed", $"GameplayScreen.cs:{i + 1} moves the world on the frame's seconds: '{lines[i].Trim()}'");
+                    fed++;
+                }
+            }
+
+            Assert.True(fed >= 7, $"only {fed} calls that move the world were found in the frame after the loss's seconds are made");
+        }
+
+        [Fact]
+        public void The_floors_net_is_stamped_on_the_worlds_clock()
+        {
+            int stamped = 0;
+            foreach ((string path, int line, string code) in CodeLines(GameSources()))
+            {
+                Assert.False(NetOnTheWallClock.IsMatch(code), $"{Path.GetFileName(path)}:{line} stamps the net on the wall's clock: '{code.Trim()}'");
+                if (Regex.IsMatch(code, @"_laserGrid\.\w+\([^;]*\bWorldClock\b")) stamped++;
+            }
+
+            //SetVisible, SetPreview, IntensityAt, Flare, NoticeLevelEnded and Draw: a sweep that found none would pass by reading nothing
+            Assert.True(stamped >= 6, $"only {stamped} of the net's clocked calls were found");
+        }
+
+        [Fact]
         public void The_checks_fire_on_the_text_they_replaced()
         {
             foreach (string line in RemovedNames)
@@ -136,12 +198,20 @@ namespace BS3D.Tests
                 Assert.True(WorldElapsedMade.IsMatch(line) && line.Trim() != THE_ONE_MAKING,
                     $"the making rule passes a line it exists to refuse: '{line}'");
 
+            foreach (string line in new[] { "elapsed *= _cutStaging.Speed;", "elapsed = elapsed * 0.3f;", "elapsed -= _hitStop;" })
+                Assert.True(ElapsedWritten.IsMatch(line), $"the frame's-seconds rule passes a line it exists to refuse: '{line}'");
+
+            foreach (string line in new[] { "_laserGrid.NoticeLevelEnded(WallClock);", "_laserGrid.Flare(WallClock);", "_laserGrid.SetVisible(warn, WallClock);" })
+                Assert.True(NetOnTheWallClock.IsMatch(line), $"the net's clock rule passes a line it exists to refuse: '{line}'");
+
             //And what they must let through: the feeds as they stand, the declaration, a comment naming the old scale
             Assert.DoesNotMatch(WorldFedOtherThanElapsed, "StepPhysics(elapsed);");
             Assert.DoesNotMatch(WorldFedOtherThanElapsed, "float blastJolt = _blasts.Update(elapsed, Game.Audio);");
             Assert.DoesNotMatch(WorldFedOtherThanElapsed, "private void StepPhysics(float elapsed)");
             Assert.DoesNotMatch(WorldFedOtherThanElapsed, "StepPhysics(worldElapsed);");
             Assert.DoesNotMatch(WorldElapsedMade, "if (worldElapsed == elapsed) return;");
+            Assert.DoesNotMatch(ElapsedWritten, "if (elapsed == 0f) return;");
+            Assert.DoesNotMatch(NetOnTheWallClock, "_laserGrid.Flare(WorldClock);");
             Assert.DoesNotMatch(ScaleByName, CodeOf("//the Cut's TimeScale went in #1046"));
         }
 
