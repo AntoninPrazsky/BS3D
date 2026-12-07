@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-07 — #1278 Pylon v pásech, prototyp — desktop RDT-PC, Claude Code
+
+Hotovo: prototyp `PylonBands` (v žádné sadě): příhradový stožár beze změny tvaru, ale visí níž (paty na úrovni 8 jako ostatní ve Věži, dřív 12) a v 5 barvách místo 6; nohy v pásech po dvou vrstvách (vlastní barva kvadrantu a protější), 43 skupin místo 27. Na záznamu Pylon (32 střel, sklo po 9) sonda 29 (26–31), 3 z 16 bez kuliček, 3 na čáře.
+
+Poučení: výška Pylonu nekoupila nic, sonda prohrává 3 z 16 v obou výškách; ztráty dělá houpání příhradoviny.
+
+Otevřené: majitel si prototyp zahraje (`C:\Users\panrd\AI\output\level-length\pylon.cmd`).
+
 ## 2026-12-07 — #1278 Organ povýšen — desktop RDT-PC, Claude Code
 
 Hotovo: kříž z prototypu `OrganCross` je teď `Organ` (36.; 35 střel, sklo po 5, par 55 s); fasáda i prototyp smazány. Majitel ho dohrál za 22, 24, 26 a 31; sonda 32 (23–33), nikdy bez kuliček, sag 0 z 5 (čára 6,0).

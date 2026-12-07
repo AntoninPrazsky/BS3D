@@ -330,7 +330,7 @@
       "file": "Pylon.json",
       "name": "Pylon",
       "block": "The Tower",
-      "shots": 74,
+      "shots": 32,
       "minStars": 52,
       "ceilingStep": 9,
       "par": 45

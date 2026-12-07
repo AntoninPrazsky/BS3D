@@ -1303,8 +1303,10 @@ namespace BS3D.Tools.LevelGen
             Scene = SceneKind.Mountain,
             Sky = 8,
             Music = MUSIC_TOWER,
-                Balls = BALLS_TOWER,
-            Shots = 74,
+            Balls = BALLS_TOWER,
+            //32 since #1279 (74 before): the budget its prototype in bands takes by "A level's budget", set on this entry
+            //so the owner plays the prototype at it
+            Shots = 32,
             //#288: 6 until the owner reported nearly every shot ending in "The cluster reached the line", and
             //this one is not a tight margin - the two clocks disagreed outright, the fault LevelGen's own
             //header records for the pictures. At the shipped depth of 24 the lowest ball started 6.16 over
@@ -1475,6 +1477,78 @@ namespace BS3D.Tools.LevelGen
             //lengthen, and a released loop at least goes symmetrically. The loop being a one-shot 25-121 ball
             //release is the design's own "re-hanging itself off its own girdle rings" premise.
             return PYLON_STEEL;
+        }
+
+        //THE PYLON IN BANDS (#1278), A PROTOTYPE IN NO SET: the Tower's eighth level drawn to the length target, under the
+        //owner's rule of 2026-12-05 (a level is a form, not a likeness, judged from every side). The truss stands as it
+        //stands (the cap, the four splayed legs, the collar and the three girdles, cell for cell); what changes is its
+        //height and its colour.
+        //
+        //  - IT HANGS WHERE THE TOWER'S LEVELS HANG: its feet on the field's level 8 (a field of 28) where #301 had raised
+        //    them to 12 (a field of 32) to keep it off the line. The owner's rule of 2026-12-02 is that a level is not made
+        //    safe by height, and the play probe loses the same 3 deals of 16 at either height: its losses are the truss's
+        //    swings (6 to 7 units), which four more levels of air did not buy off.
+        //  - FIVE COLOURS WHERE IT HAD SIX: the cap's four quadrants stay four inks (steel, shadow, red and white; the cap
+        //    is the anchor course, and four is the shortest clear), the girdles brown, and a leg wears its own quadrant's
+        //    ink and the opposite one's by turns, so the band under the cap never meets its own quadrant. The white the
+        //    leg tops needed is now one of the four.
+        //  - THE LEGS IN BANDS OF TWO COURSES (PYLON_BANDS_BAND) where they were four: 8-ball groups a player fells a leg
+        //    by, 43 groups where it had 27.
+        //
+        //No pieces hang round it: the girdles already stand out to the field's margin.
+        private const int PYLON_BANDS_FIELD = 28;    //the feet on level 8, as the Tower's levels hang
+        private const int PYLON_BANDS_BAND = 2;      //courses to a leg's colour band
+
+        //The cap's quadrants, NE, SE, SW and NW; a leg wears its own and its opposite's by turns
+        private static readonly BallType[] PYLON_BANDS_INKS =
+        {
+            BallType.Type11,  //galvanised steel - NE
+            BallType.Type8,   //shadowed steel - SE
+            BallType.Type1,   //warning red - SW
+            BallType.Type4,   //white - NW
+        };
+
+        /// <summary>
+        /// The pylon in bands, played under Pylon's own entry (<c>level=Pylon levelfile=</c>, 32 shots and the glass every
+        /// 9): 580 balls, 43 groups and five colours where the shipped pylon has 580, 27 and six. At that entry the play
+        /// probe clears it in 29 shots (26 to 31, out of balls in three deals of sixteen, three lost to the line) where the
+        /// shipped one takes 21 and loses three; the sag probe, on the file with the glass at rest, hung it 0 times in 5
+        /// with the line never nearer than 0.1.
+        /// </summary>
+        private static Design PylonInBands() => new()
+        {
+            File = "PylonBands.json",
+            Name = "PylonBands",
+            Grid = 15,
+            Depth = 20,
+            FieldLevels = PYLON_BANDS_FIELD,
+            Scene = SceneKind.Mountain,
+            Sky = 8,
+            Music = MUSIC_TOWER,
+            Balls = BALLS_TOWER,
+            Shots = 32,
+            CeilingStep = 9,
+            OccupiedBlock = (x, z, i, depth) => PylonLeg(x, z, i) != 0 || PylonCap(x, z, i) || PylonRing(x, z, i),
+            BlockColour = PylonBandsColour,
+        };
+
+        /// <summary>
+        /// Legs first (ring corners belong to them), a band of <see cref="PYLON_BANDS_BAND"/> courses at a time from the cap
+        /// down: the opposite quadrant's ink under the cap, then the leg's own, by turns. Then the cap's quadrants, then the
+        /// girdles brown, whole loops (#301: an opened loop swings further than a missing one).
+        /// </summary>
+        private static BallType PylonBandsColour(int x, int z, int i)
+        {
+            int leg = PylonLeg(x, z, i);
+            if (leg != 0)
+            {
+                int band = (PYLON_CAP_FLOOR - 1 - i) / PYLON_BANDS_BAND;     //0 the band under the cap
+                return band % 2 == 0 ? PYLON_BANDS_INKS[(leg + 1) % 4] : PYLON_BANDS_INKS[leg - 1];
+            }
+
+            if (PylonCap(x, z, i)) return PYLON_BANDS_INKS[x >= 8 ? (z >= 8 ? 0 : 1) : (z >= 8 ? 3 : 2)];
+
+            return PYLON_STEEL;   //rusted iron, the girdles
         }
 
         #endregion
