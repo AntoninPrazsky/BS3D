@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-07 — #1278 Organ povýšen — desktop RDT-PC, Claude Code
+
+Hotovo: kříž z prototypu `OrganCross` je teď `Organ` (36.; 35 střel, sklo po 5, par 55 s); fasáda i prototyp smazány. Majitel ho dohrál za 22, 24, 26 a 31; sonda 32 (23–33), nikdy bez kuliček, sag 0 z 5 (čára 6,0).
+
+Majitelův verdikt: „velmi dobrý level“, baví, líbí se, délka sedí.
+
+Otevřené: Pylon (37).
+
 ## 2026-12-07 — #1329 načítací obrazovka jako DOS — desktop RDT-PC, Claude Code (bs3d-87)
 
 Hotovo: místo „Loading...“ textová obrazovka 80×25 (písmo Unscii 8×16, volné dílo, `Tools/console-font.py`): logo BS3D z bloků se stínem, bubliny, řádek „... OK“ za každou hotovou část, kurzor, „Please wait...“ a pruh. Pruh běží podle času proti minulému startu (`LoadTimeline.txt`), přeškálovaný podle tempa řádků; první start měří proti tabulce z desktopu (`LoadingScreenTests` ji drží k řádkům). Start trvá 4,55 s jako dřív, 42 snímků, nejdelší čekání 0,54 s (sopka). `loadingshot=` fotí obrazovku.

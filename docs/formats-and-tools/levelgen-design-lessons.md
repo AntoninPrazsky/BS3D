@@ -183,12 +183,12 @@ A level lasts 45 to 90 seconds from the second chapter on, about 36 to 80 same-c
 - **A level a player loses at the line can be the best one**: the owner lost it five times of seven where the play probe loses one deal of sixteen, and liked it for that: "you have to think and watch the level's structure". The probe's line count understates the danger to a player; it does not decide whether the danger is good.
 - **Measured** (`LevelGen --play=Belfry`, 16 deals): cleared in 31 shots (28 to 35) against 27, out of balls in two deals at 35 (four at 34), one lost to the line; at 35 shots and the glass every 5 the sag probe lost 1 order of 5, after 24 shots, and none with the glass at rest (the line never nearer than 6.0).
 
-**The Tower's seventh is the prototype `OrganCross`** (`OrganInCross`, `Block04_Tower.cs`, in no set until the owner has played it): the organ's pipes in a cross where they stood in a facade.
+**Organ stands in a cross** (`OrganPipe`, `Block04_Tower.cs`; the owner played it on 2026-12-07: a very good level, fun, he likes it, the length right): the organ's pipes in a cross where they stood in a facade.
 
 - ⚠ **A facade is a board from the side**: two ranks of pipes along one axis read from the stand and from nowhere else a player walks. Crossed by a second facade (nine pipes under a cross-shaped chest, the x arm a V, the z arm a shallower one) it reads from every side, and the lattice's four-fold symmetry is kept.
 - **Five colours where it wore seven**: silver bodies, a brown and silver chest, and one voice per arm (gold on the centre pipe, blue on the x arm, magenta on the z arm). Every pipe is three groups (collar, body, mouth) and its collar the one-shot way down: 36 groups where the facade had 32.
 - **The pipes reach the layout's foot** (the centre pipe's mouth on course 0) where the facade's stopped two courses over it, as the Tower's other levels hang theirs.
-- **Measured** at Organ's entry (the prototype in Organ's place, `--play=`, 16 deals): cleared in 32 shots (23 to 33) against 28, never out of balls at 35, none lost to the line, the lowest ball never under 6.0 over it; the sag probe on the file, the glass at rest, 0 of 5.
+- **Measured** (`LevelGen --play=Organ`, 16 deals): cleared in 32 shots (23 to 33) against 28, never out of balls at 35, none lost to the line, the lowest ball never under 6.0 over it; at 35 shots and the glass every 5 the sag probe hung it 0 times in 5.
 
 ## A core of glass that lets a body out (#1290)
 
