@@ -31,6 +31,7 @@ info.lundin.math                                1.2.6           Ms-PL           
 Anton (typeface)                                2.116           SIL OFL 1.1                  W P A
 Inter (typeface)                                4.001           SIL OFL 1.1                  W P A
 PromptFont (typeface)                           1.0             SIL OFL 1.1                  W P A
+Unscii 8x16 (unscii-16 glyphs, loading screen)  2.1             public domain                W P A
 
 The NuGet packages they come from: MonoGame.Framework.WindowsDX, MonoGame.Framework.DesktopGL and
 MonoGame.Framework.Android 3.8.5; MonoGame.Library.SDL 2.32.10.2; MonoGame.Library.OpenAL 1.24.3.4 (Pi) and
@@ -63,6 +64,7 @@ Where each comes from:
   Anton                       https://github.com/googlefonts/AntonFont
   Inter                       https://github.com/rsms/inter
   PromptFont                  https://shinmera.com/promptfont
+  Unscii                      http://viznut.fi/unscii (Viznut); the glyphs are copied into the game's source
 
 OpenAL Soft is a library under the GNU Library General Public License, version 2. BS3D uses it unmodified,
 as the shared library MonoGame publishes for each platform (libopenal.so), and links to it dynamically: in

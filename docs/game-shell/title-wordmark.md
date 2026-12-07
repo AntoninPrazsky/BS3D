@@ -17,7 +17,6 @@ The game's name is a 3D object standing in the front end's scene, not a label ov
 - **Nothing may cut into it.** `BackdropScreen` hands its draw to `BS3DGame.FinishSceneDraw` as the `drawOnTop` slot, run after the weather and fireworks, straight after **clearing the depth buffer**: a clear, not a depth state that ignores the scene, because the letters need depth among themselves (the shells below).
 - **The gate is one active-page test in `BackdropScreen`.** `Screen.Enter`/`Leave` fire on push and pop only, and Settings, Scene, About and the picker are pushed over the main menu without popping it, so `Present`/`Hide` on `MainMenuPage` would leave the title behind them.
 - It grows in as the splash's logo leaves ([The splash](help-about-splash.md)).
-- **"Loading" on black (#637)**: `Game/Platform/LoadingIndicator.cs`, drawn from `LoadContent` between its steps (`ShowLoading`), peeking the message queue so Windows does not call the window hung.
 
 ## One composition, and its framing
 

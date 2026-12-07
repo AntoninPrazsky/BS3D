@@ -757,7 +757,13 @@ namespace Prazsky.Core.Render
         /// correlate arrangements that have nothing to do with each other.
         /// </para>
         /// </param>
-        public SceneRenderer(GraphicsDevice graphicsDevice, ContentManager content, int seedOffset = 0)
+        /// <param name="backdropBuilt">
+        /// Told each scene's kind the moment its backdrop is built (#1329): the nineteen builds are two and a half seconds
+        /// of one call on the desktop, and the Game's loading screen can only draw between two calls of its own. It may
+        /// draw on the device, so nothing a backdrop's build leaves bound may be relied on by the next one.
+        /// </param>
+        public SceneRenderer(GraphicsDevice graphicsDevice, ContentManager content, int seedOffset = 0,
+            Action<SceneKind> backdropBuilt = null)
         {
             _graphicsDevice = graphicsDevice;
             _gridCache = new TerrainGridCache(graphicsDevice);
@@ -786,44 +792,53 @@ namespace Prazsky.Core.Render
             //stood (the spray, built after the snow until then, is built with it)
             _sea = new SeaBackdrop(_services, content);
             _backdrops[(int)SceneKind.Sea] = _sea;
+            backdropBuilt?.Invoke(SceneKind.Sea);
 
             //--- Desert: its own Backdrop since #580 (Render/Scenes), built here where
             //its code stood
             _desert = new DesertBackdrop(_services, content);
             _backdrops[(int)SceneKind.Desert] = _desert;
+            backdropBuilt?.Invoke(SceneKind.Desert);
 
             //--- Polar (#222): its own Backdrop since #580 (Render/Scenes), built here where
             //its code stood
             _polar = new PolarBackdrop(_services, content);
             _backdrops[(int)SceneKind.Polar] = _polar;
+            backdropBuilt?.Invoke(SceneKind.Polar);
 
             //--- Outback (#112): its own Backdrop since #580 (Render/Scenes), built here where
             //its code stood
             _outback = new OutbackBackdrop(_services, content, _sceneDetail);
             _backdrops[(int)SceneKind.Outback] = _outback;
+            backdropBuilt?.Invoke(SceneKind.Outback);
 
             //--- Tropical (#244): its own Backdrop since #580 (Render/Scenes), built here where its code stood
             _tropical = new TropicalBackdrop(_services, content);
             _backdrops[(int)SceneKind.Tropical] = _tropical;
+            backdropBuilt?.Invoke(SceneKind.Tropical);
 
             //--- Volcano (#223, #509): its own Backdrop since #580 (Render/Scenes), built here where its code stood
             _volcano = new VolcanoBackdrop(_services, content);
             _backdrops[(int)SceneKind.Volcano] = _volcano;
+            backdropBuilt?.Invoke(SceneKind.Volcano);
 
             //--- Mars (#277): its own Backdrop since #580 (Render/Scenes), built here where its code stood;
             //it picks its ground's program at load, so it is handed the tier the renderer starts at
             _mars = new MarsBackdrop(_services, content, _sceneDetail);
             _backdrops[(int)SceneKind.Mars] = _mars;
+            backdropBuilt?.Invoke(SceneKind.Mars);
 
             //--- Storm (#219): the seventeenth scene, its own Backdrop since #580 (Render/Scenes), built here
             //where its code stood
             _storm = new StormBackdrop(_services, content);
             _backdrops[(int)SceneKind.Storm] = _storm;
+            backdropBuilt?.Invoke(SceneKind.Storm);
 
             //--- Savanna: its own Backdrop since #580 (Render/Scenes), built here where its code stood; it picks
             //its grass's program at load, so it is handed the tier the renderer starts at
             _savanna = new SavannaBackdrop(_services, content, _sceneDetail);
             _backdrops[(int)SceneKind.Savanna] = _savanna;
+            backdropBuilt?.Invoke(SceneKind.Savanna);
 
             //--- Birds: one shared rest-pose mesh, each bird's orbit and flap cycle seeded once, and a
             //service since #580 (BirdFlock). Sized to the largest flock any of the four scenes asks for:
@@ -836,6 +851,7 @@ namespace Prazsky.Core.Render
             //--- Mountain: its own Backdrop since #580 (Render/Scenes), built here where its code stood
             _mountain = new MountainBackdrop(_services, content);
             _backdrops[(int)SceneKind.Mountain] = _mountain;
+            backdropBuilt?.Invoke(SceneKind.Mountain);
 
             //--- Snow: a static flake buffer, one quad per flake at a fixed point in the unit cube, animated
             //entirely in the shader (built once, never per frame) — shared by the mountain and the aurora
@@ -851,40 +867,49 @@ namespace Prazsky.Core.Render
             //its program at load, so it is handed the tier the renderer starts at
             _meadow = new MeadowBackdrop(_services, content, _sceneDetail);
             _backdrops[(int)SceneKind.Meadow] = _meadow;
+            backdropBuilt?.Invoke(SceneKind.Meadow);
 
             //--- Forest: its own Backdrop since #580 (Render/Scenes), built here where its code stood; it picks
             //its program at load, so it is handed the tier the renderer starts at
             _forest = new ForestBackdrop(_services, content, _sceneDetail);
             _backdrops[(int)SceneKind.Forest] = _forest;
+            backdropBuilt?.Invoke(SceneKind.Forest);
 
             //--- Space, the dream and the cavern: the ninth, tenth and eleventh scenes, the three sky-replacing
             //full-screen passes. Each is its own Backdrop since #580 (Render/Scenes), built here where its code
             //stood, so nothing loads or pushes in another order than it did.
             _space = new SpaceBackdrop(_services, content);
-            _dream = new DreamBackdrop(_services, content);
-            _cavern = new CavernBackdrop(_services, content);
             _backdrops[(int)SceneKind.Space] = _space;
+            backdropBuilt?.Invoke(SceneKind.Space);
+            _dream = new DreamBackdrop(_services, content);
             _backdrops[(int)SceneKind.Dream] = _dream;
+            backdropBuilt?.Invoke(SceneKind.Dream);
+            _cavern = new CavernBackdrop(_services, content);
             _backdrops[(int)SceneKind.Cavern] = _cavern;
+            backdropBuilt?.Invoke(SceneKind.Cavern);
 
             //--- Moon: the twelfth scene (#125), its own Backdrop since #580 (Render/Scenes), built here where its
             //code stood
             _moon = new MoonBackdrop(_services, content);
             _backdrops[(int)SceneKind.Moon] = _moon;
+            backdropBuilt?.Invoke(SceneKind.Moon);
 
             //--- Aurora (#205): the eighteenth scene, its own Backdrop since #580 (Render/Scenes), built here
             //where its code stood
             _aurora = new AuroraBackdrop(_services, content);
             _backdrops[(int)SceneKind.Aurora] = _aurora;
+            backdropBuilt?.Invoke(SceneKind.Aurora);
 
             //--- Grid (#393): the twentieth scene, its own Backdrop since #580 (Render/Scenes), built here where
             //its code stood
             _grid = new GridBackdrop(_services, content);
             _backdrops[(int)SceneKind.Grid] = _grid;
+            backdropBuilt?.Invoke(SceneKind.Grid);
 
             //--- The big top (#690): the twenty-first scene, the seventh that replaces the sky
             _circus = new CircusBackdrop(_services, content);
             _backdrops[(int)SceneKind.Circus] = _circus;
+            backdropBuilt?.Invoke(SceneKind.Circus);
 
             //Last, because it needs every effect above to exist: the one list of everything that reads the
             //sun's shadow map (#471).

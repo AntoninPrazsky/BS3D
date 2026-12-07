@@ -11,6 +11,7 @@ Everything around play: the Myra front end and its pages, the screen stack that 
 - [What the frame costs: the quality tier's measurements](game-shell/quality-measurements.md) — how to measure without lying, what each lever costs on the reference APU and desktop, and the dated per-level table future tier changes compare against
 - [The resolution](game-shell/resolution.md) — the player's Resolution row, how the 3D is drawn small and scaled up, `render=` and `renderHeight`, and the Raspberry Pi's one automatic step
 - [The screen stack and the host's frame](game-shell/screen-stack.md) — `ScreenManager`'s rules (two flags, deferred and applied-time-decided operations), `FrameBlur`, why the frame is not "draw the screens back to front", and how the host and the session are split
+- [The loading screen](game-shell/loading-screen.md) — the DOS console the window shows while the game loads (#1329): a line per finished part, the bar that runs on the clock against the last start's length, the hooks that cut the load into steps, the face, `loadingshot=`
 - [Help, About, the splash and the build tag](game-shell/help-about-splash.md) — the six-subject Help page (on the phone in two columns beside a rail), the four-page About page (the original score's player last, a small easter egg) and its visualizer, the corner version tag, and the intro splash (legs, skip, `nosplash`)
 - [The level picker and the result page](game-shell/level-picker-and-result.md) — the chaptered tile picker (locks, preview, online boards, pager, camera lift, and on a phone the selected level's side panel with a first tap that selects), the sideways/row/scroller navigation rules it exposed, and the result page (camera release, snapshot, stars, breakdown)
 - [Write to the Author (Send a Note)](game-shell/send-a-note.md) — the note page: entry, picture, context, typing, outbox and `note=`
@@ -87,7 +88,7 @@ Code comments cite sections of this document by title; this table resolves them.
 | The letters take the dome's light like everything else in the frame | [The 3D title](game-shell/title-wordmark.md#colour-spaces-beat-and-dome-light) |
 | There is ONE composition, and the title stands in it from the first frame it is drawn (#601) | [The 3D title](game-shell/title-wordmark.md#one-composition-and-its-framing) |
 | The caller states where the flight is, never the size | [The 3D title](game-shell/title-wordmark.md#one-composition-and-its-framing) |
-| Before any of it, "Loading" with one to three dots on black (#637) | [The 3D title](game-shell/title-wordmark.md#where-and-when-it-is-drawn) |
+| Before any of it, "Loading" with one to three dots on black (#637) | [The loading screen](game-shell/loading-screen.md) |
 | The splash's tree is still empty, and what it draws is the 2D logo over black that lifts away | [The 3D title](game-shell/title-wordmark.md#where-and-when-it-is-drawn) and [The splash](game-shell/help-about-splash.md) |
 | The size and the anchor are solved from the camera's own projection, at the sway's EXTREME rather than flat | [The 3D title](game-shell/title-wordmark.md#one-composition-and-its-framing) |
 | The yaw is biased towards the frame's centre and never crosses back | [The 3D title](game-shell/title-wordmark.md#one-composition-and-its-framing) |
