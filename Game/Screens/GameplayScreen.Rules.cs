@@ -1033,7 +1033,7 @@ namespace BS3D.Screens
                 _tutorial.Trigger(Tutorial.Lesson.ThrowAway);
             }
 
-            _laserGrid.SetVisible(warn, WallClock);
+            _laserGrid.SetVisible(warn, WorldClock);
         }
 
         //Where the net's opening reveal stands, for the one line a level's run log says of it: 0 not begun, 1 under way, 2 done
@@ -1091,7 +1091,7 @@ namespace BS3D.Screens
             //nears 1: it is drawn at the level the alarm's pulse spends most of its time at, which is still red
             float net = _netReveal.Net;
             if (BS3DGame.PotatoPath) net = MathF.Min(net, POTATO_NET_CAP);
-            _laserGrid.SetPreview(net, WallClock);
+            _laserGrid.SetPreview(net, WorldClock);
 
             //The run log's lines: when the reveal began and ended, and when the card's blink did, on the clock shot= counts
             if (_netRevealStage == 0 && _netReveal.Running && _netReveal.Elapsed > 0f)
@@ -1118,7 +1118,7 @@ namespace BS3D.Screens
         /// to it, whichever is more (#933) - so the glass and the light leaving it are one light, and the glass is lit before
         /// the light is.
         /// </summary>
-        private float LensLight() => MathF.Max(_laserGrid.IntensityAt(WallClock), _netReveal.Lamp);
+        private float LensLight() => MathF.Max(_laserGrid.IntensityAt(WorldClock), _netReveal.Lamp);
 
         /// <summary>
         /// Sounds the net's touch (#669) on the frame the cluster's lowest ball reaches the line — the net hovers where
@@ -1277,9 +1277,9 @@ namespace BS3D.Screens
             _lineLoss.Begin(crossing, Camera.Position,
                 new Vector3(_cannon.OrbitCenter.X, crossing.Y, _cannon.OrbitCenter.Z), GAME_FOV);
 
-            //The net stops warning and starts cutting. Its own clock is the wall clock, like everything else
-            //it does.
-            _laserGrid.Flare(WallClock);
+            //The net stops warning and starts cutting. Its own clock is the world's (WorldClock), like everything else
+            //it does, so the flare slows with the beat (#1330).
+            _laserGrid.Flare(WorldClock);
 
             //And it throws sparks where it cut (#434). The crossing point is handed over rather than
             //recomputed, so the shower and the lens the cinematic just flew there cannot disagree about
@@ -1319,9 +1319,17 @@ namespace BS3D.Screens
 
             _lineLoss.Update(elapsed);
 
+            //The sound dragged down with the world (#1330): the cut under its own pitch and the dying theme under its tape's,
+            //exactly as deep as the world is slowed, and back to 0 as the beat ends or is skipped
+            float depth = _lineLoss.Depth;
+            Game.Audio.SlowLineLoss(-LINE_LOSS_CUT_DROP * depth);
+            Game.Music?.SetTapeDrop(-LINE_LOSS_THEME_DROP * depth);
+
             //Once: the phase leaves LossHold here, and the flight's release is that exit's work (EnterPhase)
             if (!_lineLoss.HoldExpired || _phase != LevelPhase.LossHold) return;
 
+            Console.WriteLine(FormattableString.Invariant(
+                $"[lineloss] the page after {_lineLoss.Age:F2} s, the world having lived {_lineLoss.WorldAt(_lineLoss.Age):F2} s of it"));
             EnterPhase(LevelPhase.Over);
         }
 
@@ -1411,9 +1419,15 @@ namespace BS3D.Screens
                     break;
 
                 case LevelPhase.LossHold:
+                    //The line's loss (#1330, the owner's choice 2026-12-07): the theme is not cut but dies away over the slowed
+                    //beat, its tape dragged down with the world (StepLineLoss), and the defeat piece waits for the page
+                    Game.Music?.WindDown(_lineLoss.BeatSeconds);
+                    break;
+
                 case LevelPhase.Over when previous == LevelPhase.Playing:
-                    //Leaving play for a loss, held or not. The music goes with the level, win or lose: a dance
-                    //track carrying on cheerfully over a result screen that says the player ran out of balls is
+                case LevelPhase.Over when previous == LevelPhase.LossHold:
+                    //Leaving play for a loss, or the line's slowed beat for its page. The music goes with the level, win or lose:
+                    //a dance track carrying on cheerfully over a result screen that says the player ran out of balls is
                     //the wrong feeling entirely. And the fanfare's scaling from the other end: a good score that
                     //still lost gets a fuller, more dignified piece and a poor one gets three thin notes that do
                     //not resolve. Losing narrowly and losing badly should not sound the same.
@@ -1571,7 +1585,7 @@ namespace BS3D.Screens
             //running (the countdown freezes for it), and a linger stamped at the clear was spent before anyone
             //saw it. Wall-clock stamped, because nothing steps the net once the page is up: the frame that
             //runs under it is the world's, and the alarm is a rule of the level (see LaserGrid).
-            _laserGrid.NoticeLevelEnded(WallClock);
+            _laserGrid.NoticeLevelEnded(WorldClock);
 
             //Smears age in Update and draw in Draw, and the frame under the page ages neither — so one still
             //mid-fade would hang at a fixed alpha for as long as the result page is up, while the page's own

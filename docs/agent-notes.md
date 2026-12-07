@@ -20,6 +20,16 @@ Pravidla:
 
 ---
 
+## 2026-12-07 — #1330 zpomalená prohra na čáře — desktop RDT-PC, Claude Code (bs3d-87)
+
+Hotovo: při prohře na čáře svět zpomalí na 0,3 (0,4 s dolů, 2,3 s drží, 0,5 s nahoru); FAILED přijde po 3,2 s místo 1,7 s. Na jednom hodinovém čase (`LineLossCinematic.Slowed`, `worldElapsed`) běží fyzika, kamera, jiskry, výbuchy, řez a síť (`WorldClock`). Řez klesne o 3/4 oktávy (pásmo 300 Hz–4 kHz drží −31,3 dB proti −31,6 dB), hudba se zpomalí o půl oktávy a dozní, znělka až s FAILED. Přeskočit jde po 1 s. `RealTimeSourceTests` pouští jen tenhle čas, `LineLossBeatTests` drží nezávislost na snímkové frekvenci.
+
+majitel: hudba „zpomalí se a dozní“, přeskočení „po první vteřině“ (2026-12-07).
+
+⚠ Recept na Amphoru z #1178 už neprohrává (ani před změnou); páka je `lineloss=` po výstřelu.
+
+Otevřené: verdikt (oko + ucho), skutečná prohra v ruce.
+
 ## 2026-12-07 — #1278 Pylon v pásech, prototyp — desktop RDT-PC, Claude Code
 
 Hotovo: prototyp `PylonBands` (v žádné sadě): příhradový stožár beze změny tvaru, ale visí níž (paty na úrovni 8 jako ostatní ve Věži, dřív 12) a v 5 barvách místo 6; nohy v pásech po dvou vrstvách (vlastní barva kvadrantu a protější), 43 skupin místo 27. Na záznamu Pylon (32 střel, sklo po 9) sonda 29 (26–31), 3 z 16 bez kuliček, 3 na čáře.

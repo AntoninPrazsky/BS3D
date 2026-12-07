@@ -7,14 +7,16 @@ using Xunit;
 namespace BS3D.Tests
 {
     /// <summary>
-    /// <b>The game always runs in real time</b> (#1046, the owner's ruling: "the slowing makes no sense and players do not like
-    /// it"). The drop cinematic gave up its slow motion in #877, and the Cut's hit-stop and slow fall went in #1046, so nothing
-    /// scales the time fed to the world. <c>GameplayScreen</c> and <c>DropCinematic</c> need the graphics device and cannot be
-    /// compiled into this project, so what is held is the source, two ways: no file of the Game names a world time scale by any
-    /// name it has had, and every call in the gameplay screen that moves the world (the step, the blasts, the cut's glows, the
-    /// wormhole) is handed the frame's own <c>elapsed</c> and nothing else, whatever a new factor would be called. A check is
-    /// evidence only once its failing branch has been seen to fire (BestPractices section 10), so each rule is also run over
-    /// the text the two changes removed and over a factor under a new name.
+    /// <b>The game runs in real time</b> (#1046, the owner's ruling: "the slowing makes no sense and players do not like it")
+    /// <b>except through a line loss</b> (#1330, his later ruling: the loss is a breath, slowed like a crash seen through
+    /// adrenaline). The drop cinematic gave up its slow motion in #877, and the Cut's hit-stop and slow fall went in #1046.
+    /// <c>GameplayScreen</c> needs the graphics device and cannot be compiled into this project, so what is held is the source,
+    /// three ways: no file of the Game names a world time scale by any name it has had; every call in the gameplay screen that
+    /// moves the world is handed the frame's own <c>elapsed</c> or the loss's <c>worldElapsed</c> and nothing else, whatever a
+    /// new factor would be called; and <c>worldElapsed</c> is made in one place, from the line loss's beat
+    /// (<c>LineLossCinematic.Slowed</c>, whose own arithmetic <c>LineLossBeatTests</c> holds), so the drop cinematic and the Cut
+    /// cannot slow the world through it. A check is evidence only once its failing branch has been seen to fire (BestPractices
+    /// section 10), so each rule is also run over the text the changes removed and over a factor under a new name.
     /// </summary>
     public class RealTimeSourceTests
     {
@@ -24,11 +26,18 @@ namespace BS3D.Tests
             @"\bWorldTimeScale\b|\bTimeScale\b|\bworldScale\b|HIT_STOP|SlowSeconds|_slowAge|SLOWMO|_slowMotion|slow-mo\b",
             RegexOptions.Compiled);
 
-        //A call that moves the world handed anything but the frame's own seconds as its first argument. Not a declaration
-        //(`void StepPhysics(float elapsed)`), and only in the gameplay screen's files: the benchmark page steps a world of its own
+        //What moves the world: the step, the cut's glows and its shots, the blasts, the wormhole, the smears and the loss's sparks
+        private const string WORLD_CALLS = @"(?:StepPhysics|StepCutShots|_blasts\.Update|_cutStaging\.StepWorld|_wormhole\.Update|_smears\.Update|_lineSparks\.Update)";
+
+        //A call that moves the world handed anything but the frame's own seconds or the loss's as its first argument. Not a
+        //declaration (`void StepPhysics(float elapsed)`), and only in the gameplay screen's files: the benchmark page steps a
+        //world of its own
         private static readonly Regex WorldFedOtherThanElapsed = new(
-            @"(?<![\w.])(?<!void )(?:StepPhysics|_blasts\.Update|_cutStaging\.StepWorld|_wormhole\.Update)\((?!elapsed[,)])",
-            RegexOptions.Compiled);
+            @"(?<![\w.])(?<!void )" + WORLD_CALLS + @"\((?!(?:elapsed|worldElapsed)[,)])", RegexOptions.Compiled);
+
+        //The loss's seconds made anywhere, and the one way they may be made
+        private static readonly Regex WorldElapsedMade = new(@"\bworldElapsed\s*=(?!=)", RegexOptions.Compiled);
+        private const string THE_ONE_MAKING = "float worldElapsed = _lineLoss.Slowed(elapsed);";
 
         /// <summary>Lines the name rule must refuse: the text #877 and #1046 removed.</summary>
         private static readonly string[] RemovedNames =
@@ -56,6 +65,17 @@ namespace BS3D.Tests
             "StepPhysics(elapsed * _cutStaging.Speed);",
             "float blastJolt = _blasts.Update(dt * slow, Game.Audio);",
             "StepPhysics(Slowed(elapsed));",
+            //#1330's own name, scaled again or fed to the wrong call
+            "StepPhysics(worldElapsed * 0.5f);",
+            "_lineSparks.Update(_lineLoss.Slowed(elapsed));",
+        };
+
+        /// <summary>Lines the making rule must refuse: the loss's seconds made from anything but the loss's beat.</summary>
+        private static readonly string[] OtherMakings =
+        {
+            "float worldElapsed = _cinematic.Slowed(elapsed);",
+            "worldElapsed = elapsed * _cutStaging.Speed;",
+            "float worldElapsed = elapsed;",
         };
 
         [Fact]
@@ -74,15 +94,33 @@ namespace BS3D.Tests
             string[] screen = GameSources().Where(path => Path.GetFileName(path).StartsWith("GameplayScreen", StringComparison.Ordinal)).ToArray();
 
             int calls = 0;
+            System.Collections.Generic.HashSet<string> slowed = new();
             foreach ((string path, int line, string code) in CodeLines(screen))
             {
                 Match match = WorldFedOtherThanElapsed.Match(code);
                 Assert.False(match.Success, $"{Path.GetFileName(path)}:{line} feeds the world something else than elapsed: '{code.Trim()}'");
-                calls += Regex.Matches(code, @"(?<![\w.])(?<!void )(?:StepPhysics|_blasts\.Update|_cutStaging\.StepWorld|_wormhole\.Update)\(elapsed[,)]").Count;
+                calls += Regex.Matches(code, @"(?<![\w.])(?<!void )" + WORLD_CALLS + @"\((?:elapsed|worldElapsed)[,)]").Count;
+                foreach (Match fed in Regex.Matches(code, @"(?<![\w.])(?<!void )(?<call>" + WORLD_CALLS + @")\(worldElapsed[,)]"))
+                    slowed.Add(fed.Groups["call"].Value);
             }
 
-            //The frame's four feeds and the result page's four: a sweep that found none would pass by reading nothing
-            Assert.True(calls >= 8, $"only {calls} calls that move the world were found in the gameplay screen");
+            //The frame's seven feeds and the result page's four: a sweep that found none would pass by reading nothing
+            Assert.True(calls >= 11, $"only {calls} calls that move the world were found in the gameplay screen");
+
+            //And everything the loss shows slows with it (#1330): a part left on the frame's seconds runs at full speed through
+            //a slowed world and gives the trick away
+            string[] missing = new[] { "StepPhysics", "StepCutShots", "_blasts.Update", "_cutStaging.StepWorld", "_wormhole.Update",
+                "_smears.Update", "_lineSparks.Update" }.Where(call => !slowed.Contains(call)).ToArray();
+            Assert.True(missing.Length == 0, "Not fed the loss's seconds anywhere: " + string.Join(", ", missing));
+        }
+
+        [Fact]
+        public void The_losss_seconds_are_made_once_and_from_the_loss_alone()
+        {
+            var made = CodeLines(GameSources()).Where(entry => WorldElapsedMade.IsMatch(entry.Code)).ToArray();
+            Assert.True(made.Length == 1, $"worldElapsed is made {made.Length} times: "
+                + string.Join("; ", made.Select(entry => $"{Path.GetFileName(entry.Path)}:{entry.Line} '{entry.Code.Trim()}'")));
+            Assert.Equal(THE_ONE_MAKING, made[0].Code.Trim());
         }
 
         [Fact]
@@ -94,10 +132,16 @@ namespace BS3D.Tests
             foreach (string line in ScaledFeeds)
                 Assert.True(WorldFedOtherThanElapsed.IsMatch(CodeOf(line)), $"the call rule passes a line it exists to refuse: '{line}'");
 
+            foreach (string line in OtherMakings)
+                Assert.True(WorldElapsedMade.IsMatch(line) && line.Trim() != THE_ONE_MAKING,
+                    $"the making rule passes a line it exists to refuse: '{line}'");
+
             //And what they must let through: the feeds as they stand, the declaration, a comment naming the old scale
             Assert.DoesNotMatch(WorldFedOtherThanElapsed, "StepPhysics(elapsed);");
             Assert.DoesNotMatch(WorldFedOtherThanElapsed, "float blastJolt = _blasts.Update(elapsed, Game.Audio);");
             Assert.DoesNotMatch(WorldFedOtherThanElapsed, "private void StepPhysics(float elapsed)");
+            Assert.DoesNotMatch(WorldFedOtherThanElapsed, "StepPhysics(worldElapsed);");
+            Assert.DoesNotMatch(WorldElapsedMade, "if (worldElapsed == elapsed) return;");
             Assert.DoesNotMatch(ScaleByName, CodeOf("//the Cut's TimeScale went in #1046"));
         }
 

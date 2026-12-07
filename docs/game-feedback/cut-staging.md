@@ -2,7 +2,7 @@
 
 Part of [The game: feedback](../game-feedback.md).
 
-Using the Cut is staged as an event (#767): the press, the flight, the severing and the fall, each seen, heard and felt, and every beat saying what the cut did. A cut through a storey with nothing hanging on it is still an event (the severing alone); a bigger result adds beats on top. ⚠ **Nothing of it slows the world** (#1046, the owner's ruling: "the game always runs in real time; the slowing makes no sense and players do not like it"): there is no hit-stop and no slow fall, and none may come back. The rules of the Cut itself (the storey, the lower half, the preview) are in [Power-ups](../game-session/powerups.md#cut-the-cutter-round).
+Using the Cut is staged as an event (#767): the press, the flight, the severing and the fall, each seen, heard and felt, and every beat saying what the cut did. A cut through a storey with nothing hanging on it is still an event (the severing alone); a bigger result adds beats on top. ⚠ **Nothing of it slows the world** (#1046, the owner's ruling: "the game always runs in real time; the slowing makes no sense and players do not like it"): there is no hit-stop and no slow fall, and none may come back. The only slowed moment in the game is a line loss (#1330), which the Cut has no part in. The rules of the Cut itself (the storey, the lower half, the preview) are in [Power-ups](../game-session/powerups.md#cut-the-cutter-round).
 
 The pieces: `Game/Effects/CutStaging.cs` holds the session's state of the beats, `CutBeats` the curves as pure functions of each beat's age, `CutRumble` what the pad is asked, `Blasts`' second style the strike's picture (its slots' ages and light in `BlastSlots`, which has no device), `CutSynth` the two sounds. The design came from references drawn with both models (`C:\Users\panrd\AI\sd\out\767-zimage`, `767-klein`, prompts in `prompts-767-cut-staging.json`): a long white-hot blade line through the cluster, a grinder's fan of sparks, the line cooling into amber fragments, and the falling part's cut face glowing white-hot.
 
@@ -16,7 +16,7 @@ The pieces: `Game/Effects/CutStaging.cs` holds the session's state of the beats,
 | **Fall** | world | The freed part falls at the world's full speed; its cut face glows white-hot and cools as it falls (`FALL_GLOW` × `HeatAtDepth`, the storey cut at full, a storey down under half); the storey left above the cut glows too (`FACE_GLOW`) | The release's pops for the count | The release's roll-off along its own curve under its ceiling (#810), for every ball the cut let go, the storey included |
 
 - **One size for every beat**: `CutBeats.Size` is the release rumble's logarithm (`LandingRumble.Size`), so the pad and the effect grow along one curve and cannot drift apart: the effect, the sound and the hand grow with everything freed.
-- **A cut that engages the drop cinematic** is followed down by it at full speed, as every release is (#877). The world and the wall clock run together; the beats keep the two names because the strike's picture and glows belong to what the simulation moves, and `RealTimeSourceTests` refuses any world time scale anywhere in the Game's sources.
+- **A cut that engages the drop cinematic** is followed down by it at full speed, as every release is (#877). The world and the wall clock run together; the beats keep the two names because the strike's picture and glows belong to what the simulation moves, and `RealTimeSourceTests` refuses any world time scale anywhere in the Game's sources but the line loss's beat.
 
 ## The slash
 

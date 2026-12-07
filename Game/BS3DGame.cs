@@ -178,8 +178,8 @@ namespace BS3D
         //"wearage=": the gun's metal pinned at this age (#1253), or null for the campaign's (UpdateWearAge)
         private readonly float? _launchWearAge;
 
-        /// <summary>"linelosshold=": how long the line-loss camera holds at the crossing in this run, 0 for its own
-        /// (LaunchOptions.LineLossHold, #1178).</summary>
+        /// <summary>"linelosshold=": how long the line loss's slowed beat holds at its slowest in this run, 0 for its own
+        /// (LaunchOptions.LineLossHold, #1178, #1330).</summary>
         internal float LineLossHold { get; }
 
         //"colourcue=" (#737): the colour cue's switch, ColourCues.DEFAULT (each style its own figure set) unless the command
