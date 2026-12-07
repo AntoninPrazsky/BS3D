@@ -1604,8 +1604,8 @@ namespace BS3D
             //bar runs on the clock against the last start's length; see LoadingScreen.
             //The writer first, which needs nothing but the device, so loadingshot= can photograph the screen from its first frame
             CreateScreenshotWriter();
-            _loading = new LoadingScreen(GraphicsDevice, UserData.PathTo(LoadingScreen.TIMELINE_FILE), BuildVersion.DisplayName,
-                LoadingShotSeconds, _shots.SaveNow);
+            _loading = new LoadingScreen(GraphicsDevice, UserData.PathTo(LoadingScreen.TimelineFile(PotatoPath)), PotatoPath,
+                BuildVersion.DisplayName, LoadingShotSeconds, _shots.SaveNow);
             ShowLoading();
 
             //The menu's faces here rather than in BuildMenu, which keeps what is already there, and the HUD's fonts for this

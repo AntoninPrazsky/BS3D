@@ -34,11 +34,17 @@ namespace BS3D.Loading
     /// <b>The bar is time, not steps, and it may be a little fake</b> (the owner: the aim is how it feels, not technical
     /// accuracy). Steps are uneven (a scene is a tenth of a second, the audio a whole one), so a bar that counted them would
     /// lurch; a bar that runs on the clock against the expected length moves evenly. The expected length is the last
-    /// start's, kept in <see cref="TIMELINE_FILE"/> line by line, and it is rescaled as this start's lines come in: a line
+    /// start's, kept in <see cref="TimelineFile"/> line by line, and it is rescaled as this start's lines come in: a line
     /// finished at twice the time it took last time says this machine (or this cold start) is twice as slow, and the bar
-    /// slows to match. The first start ever, with no file, is measured against <see cref="ReferenceTimeline"/>, a start
-    /// measured on the desktop, so even a slow laptop's first start is not a bar stuck at the end. Past the expected end the
-    /// bar creeps towards <see cref="CAP"/> and never stops; the last frame is the full bar.
+    /// slows to match. The first start ever, with no file, is measured against <see cref="ReferenceTimeline"/> (or
+    /// <see cref="PotatoReferenceTimeline"/>), a start measured on the desktop, so even a slow laptop's first start is not a
+    /// bar stuck at the end. Past 90 % of the expected end the bar creeps towards <see cref="CAP"/>, slower and slower; the
+    /// last frame is the full bar.
+    /// <para>
+    /// ⚠ <b>The Potato path keeps a timeline of its own</b>: it skips the scenes, the city and the scatter, so its lines and
+    /// its length are another load's, and a desktop start measured against a Potato start's file sat at 98 % for half its
+    /// load (the review of #1329).
+    /// </para>
     /// </para>
     /// <para>
     /// <b>It peeks the message queue, it does not pump it.</b> Windows marks a window hung when its thread has not looked
@@ -130,9 +136,10 @@ namespace BS3D.Loading
 
         /// <summary>
         /// The last start's lines and when each was finished, beside the player's other files: read at the start, written at
-        /// the end. Not the player's data; a missing or broken file is the reference start's numbers.
+        /// the end, one file for each render path (the Potato path's load is another load). Not the player's data; a missing
+        /// or broken file is the reference start's numbers.
         /// </summary>
-        public const string TIMELINE_FILE = "LoadTimeline.txt";
+        public static string TimelineFile(bool potato) => potato ? "LoadTimeline.Potato.txt" : "LoadTimeline.txt";
 
         /// <summary>The key the timeline file keeps the whole length under.</summary>
         private const string TOTAL_KEY = "*";
@@ -193,6 +200,33 @@ namespace BS3D.Loading
             (TOTAL_KEY, 4.55f),
         };
 
+        /// <summary>
+        /// The same on the Potato path (<c>potato</c>, the desktop, 2026-12-07), which builds no backdrop, city or scatter. A
+        /// Pi or a phone is several times slower; the rescale takes care of that from its first line on.
+        /// </summary>
+        internal static readonly (string Line, float Seconds)[] PotatoReferenceTimeline =
+        {
+            ("Waking up the pixels", 0.06f),
+            ("Hanging the glass ceiling", 0.08f),
+            ("Unrolling the logo", 0.08f),
+            ("Inflating the bubbles", 0.10f),
+            ("Polishing the cannon", 0.28f),
+            ("Raising the island", 0.62f),
+            ("Painting the sky", 0.64f),
+            ("Lettering the title", 0.71f),
+            ("Polishing the trophies", 0.79f),
+            ("Lining up the levels", 0.82f),
+            ("Picking a scene", 1.07f),
+            ("Tuning the picture", 1.07f),
+            ("Setting the stage", 1.12f),
+            ("Tuning the instruments", 1.66f),
+            ("Cueing the music", 1.71f),
+            ("Whistling up the wind", 1.72f),
+            ("Packing the fireworks", 1.80f),
+            ("Printing the menus", 1.89f),
+            (TOTAL_KEY, 1.89f),
+        };
+
         #endregion
 
         /// <summary>A frame drawn sooner than this after the last one is skipped: two steps a millisecond apart need one.</summary>
@@ -233,11 +267,13 @@ namespace BS3D.Loading
         private readonly Action<string> _save;
         private int _nextShot;
 
-        /// <param name="timelinePath">The timeline file (<see cref="TIMELINE_FILE"/>) to read the last start from and write this one to.</param>
+        /// <param name="timelinePath">The timeline file (<see cref="TimelineFile"/>) to read the last start from and write this one to.</param>
+        /// <param name="potato">Whether this is the Potato path's load, which the first start of all is measured against.</param>
         /// <param name="version">What the build calls itself, for the title bar.</param>
-        /// <param name="shots">Testing only: <c>loadingshot=</c>'s seconds into the load, empty for none.</param>
+        /// <param name="shots">Testing only: <c>loadingshot=</c>'s seconds into the load, empty for none. A start that is
+        /// photographed is slowed by its own saves, so it keeps no timeline.</param>
         /// <param name="save">Saves the back buffer under a label (<c>ScreenshotWriter.SaveNow</c>).</param>
-        public LoadingScreen(GraphicsDevice device, string timelinePath, string version, IReadOnlyList<float> shots,
+        public LoadingScreen(GraphicsDevice device, string timelinePath, bool potato, string version, IReadOnlyList<float> shots,
             Action<string> save)
         {
             _shots = shots;
@@ -250,7 +286,7 @@ namespace BS3D.Loading
             _texel = new Texture2D(device, 1, 1);
             _texel.SetData(new[] { Color.White });
 
-            _referenceTotal = ReadReference(_timelinePath, _reference);
+            _referenceTotal = ReadReference(_timelinePath, potato ? PotatoReferenceTimeline : ReferenceTimeline, _reference);
         }
 
         /// <summary>Prints <paramref name="line"/> as finished, with its dots and its OK, and draws.</summary>
@@ -319,9 +355,10 @@ namespace BS3D.Loading
             float share = seconds / expected;
             if (share <= KNEE) return share;
 
-            //Joined at the knee with the clock's own slope, so the bar does not visibly slow at a point
-            float reach = CAP - KNEE;
-            return KNEE + reach * (1f - MathF.Exp(-(share - KNEE) / reach));
+            //Joined at the knee with the clock's own slope, so the bar does not visibly slow at a point, and tending to the cap
+            //slowly rather than at once: an exponential stood at 98 % by 1.13 times the expected length
+            float reach = CAP - KNEE, past = share - KNEE;
+            return KNEE + reach * past / (past + reach);
         }
 
         #region Composing the text screen
@@ -512,9 +549,9 @@ namespace BS3D.Loading
 
         /// <summary>
         /// Fills <paramref name="reference"/> with the last start's lines from <paramref name="path"/>, or with
-        /// <see cref="ReferenceTimeline"/> when there is no readable file, and returns the whole length.
+        /// <paramref name="table"/> when there is no readable file, and returns the whole length.
         /// </summary>
-        private static float ReadReference(string path, Dictionary<string, float> reference)
+        private static float ReadReference(string path, (string Line, float Seconds)[] table, Dictionary<string, float> reference)
         {
             try
             {
@@ -538,13 +575,13 @@ namespace BS3D.Loading
                 reference.Clear();
             }
 
-            foreach ((string line, float seconds) in ReferenceTimeline) reference[line] = seconds;
+            foreach ((string line, float seconds) in table) reference[line] = seconds;
             return reference[TOTAL_KEY];
         }
 
         private void WriteTimeline()
         {
-            if (_timelinePath == null) return;
+            if (_timelinePath == null || _shots.Count > 0) return;
             try
             {
                 StringBuilder text = new();

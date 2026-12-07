@@ -42,6 +42,8 @@ Hotovo: místo „Loading...“ textová obrazovka 80×25 (písmo Unscii 8×16, 
 
 ⚠ Buňka 8×16 je dvakrát vyšší než široká: jednobuňkové kolečko („O“, „○“) vypadá jako nula, bublina je „()“.
 
+Revize po merge: Potato start zapsal svou osu a další běžný start stál na 98 % půl načítání; Potato má teď vlastní soubor i tabulku.
+
 Otevřené: verdikt majitele (vzhled), notebook neměřen.
 
 ## 2026-12-07 — #1278 Organ v kříži, prototyp — desktop RDT-PC, Claude Code
