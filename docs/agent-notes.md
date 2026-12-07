@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-07 — #1278 Organ v kříži, prototyp — desktop RDT-PC, Claude Code
+
+Hotovo: prototyp `OrganCross` (v žádné sadě). Organ jako ve hře je fasáda (z boku deska) v 7 barvách. Prototyp: devět píšťal 2x2 do kříže pod křížovou vzdušnicí, středová nejdelší, ramena do V; 5 barev (stříbrná těla, hnědostříbrná vzdušnice, zlatý střed, modré rameno x, purpurové rameno z). Límec je pořád jedna rána na celou píšťalu. 36 skupin; na záznamu Organ (35 střel, sklo po 5) sonda 32 (23–33), nikdy bez kuliček, nic na čáře.
+
+Poučení: fasáda se čte jen zepředu; kříž dvou fasád drží princip a čte se ze všech stran.
+
+Otevřené: majitel si prototyp zahraje (`C:\Users\panrd\AI\output\level-length\organ.cmd`).
+
 ## 2026-12-07 — #1278 Belfry povýšen, šéf Věže — desktop RDT-PC, Claude Code
 
 Hotovo: pásy a prstence z prototypu `BelfryBands` jsou teď `Belfry` (35 střel, sklo po 5, par 60 s); prototyp smazán. Belfry se přesunul na konec Věže (40.), Organ, Pylon, Lean a Pagoda o místo výš. Hudba se vybírá podle místa v kapitole, proto `MusicOrder` nově řadí rodinu nebula: Belfry si nese orchestral, ostatní ve Věži mají svou dosavadní (Nebula, blok 9, se o místo posunula).

@@ -1182,8 +1182,10 @@ namespace BS3D.Tools.LevelGen
             Scene = SceneKind.Mountain,
             Sky = 8,
             Music = MUSIC_TOWER,
-                Balls = BALLS_TOWER,
-            Shots = 86,
+            Balls = BALLS_TOWER,
+            //35 since #1279 (86 before): the budget its prototype in a cross takes by "A level's budget", set on this entry
+            //so the owner plays the prototype at it
+            Shots = 35,
             CeilingStep = 5,
             OccupiedBlock = (x, z, i, depth) => OrganChest(x, z, i) || OrganPipe(x, z, i, out _, out _),
             BlockColour = OrganColour,
@@ -1280,6 +1282,112 @@ namespace BS3D.Tools.LevelGen
             if (i > ORGAN_PIPE_TOP - 3 || i < bottom + 3) return voice;   //collar / mouth
 
             return BallType.Type11;                   //silver body - one orphanable group per pipe
+        }
+
+        //THE ORGAN IN A CROSS (#1278), A PROTOTYPE IN NO SET: the Tower's seventh level drawn to the length target, under the
+        //owner's rule of 2026-12-05 (a level is a form, not a likeness, judged from every side). As shipped the organ is a
+        //facade: two ranks of pipes along x under a slab, which from the side is a board two pipes thick, and it wears
+        //seven colours. Here the premise stays (independent 2x2 pipes under one chest; cut a pipe's collar and the whole
+        //pipe falls) and the facade is crossed by a second one: nine pipes in a cross under a chest of the same plan, the
+        //centre pipe the longest, the x arm stepping up in a V, the z arm in a shallower one. From the stand the x arm is
+        //the facade face-on; a quarter of the way round the z arm is.
+        //
+        //  - FIVE COLOURS: silver bodies, a brown and silver chest in slabs of three cells, and the voices on the collars
+        //    and mouths - gold on the centre pipe, blue on the x arm, magenta on the z arm. Every pipe is three groups.
+        //  - THE PIPES REACH THE LAYOUT'S FOOT (the centre pipe's mouth on course 0) where the facade's stopped two courses
+        //    over it: the Tower's levels hang their lowest ball there, and a level is not made safe by height.
+        //
+        //No pieces hang round it: a pipe is already a piece, and nine of them come down into view with the glass.
+        private const int ORGAN_CROSS_CENTRE = 7;            //the centre pipe's first column and row; the arms run along it
+        private const int ORGAN_CROSS_CHEST_FLOOR = 19;      //the chest's three courses under the glass
+        private const int ORGAN_CROSS_VOICE = 3;             //courses of collar and of mouth
+        private static readonly int[] ORGAN_CROSS_LEFTS = { 1, 4, 10, 13 };        //the arm pipes' first column (row)
+        private static readonly int[] ORGAN_CROSS_X_BOTTOMS = { 6, 3, 3, 6 };      //the x arm's mouths: a V
+        private static readonly int[] ORGAN_CROSS_Z_BOTTOMS = { 9, 6, 6, 9 };      //the z arm's: a shallower V
+
+        /// <summary>The chest: the cross the pipes hang from, two cells wide over both arms, bonded to the glass.</summary>
+        private static bool OrganCrossChest(int x, int z, int i)
+        {
+            bool alongX = z >= ORGAN_CROSS_CENTRE && z <= ORGAN_CROSS_CENTRE + 1 && x >= 1 && x <= 14;
+            bool alongZ = x >= ORGAN_CROSS_CENTRE && x <= ORGAN_CROSS_CENTRE + 1 && z >= 1 && z <= 14;
+            return i >= ORGAN_CROSS_CHEST_FLOOR && (alongX || alongZ);
+        }
+
+        /// <summary>
+        /// Which pipe a cell is in: 0 the centre, 1 the x arm, 2 the z arm, -1 none; with the pipe's bottom course. The one
+        /// walk of the plan, shared by occupancy and colour so the two cannot disagree. Pipes stand a column apart, which
+        /// with the half-cell shift between courses keeps every pipe out of its neighbours' reach.
+        /// </summary>
+        private static int OrganCrossPipe(int x, int z, int i, out int bottom)
+        {
+            bottom = 0;
+            if (i >= ORGAN_CROSS_CHEST_FLOOR) return -1;
+
+            bool onX = x >= ORGAN_CROSS_CENTRE && x <= ORGAN_CROSS_CENTRE + 1;
+            bool onZ = z >= ORGAN_CROSS_CENTRE && z <= ORGAN_CROSS_CENTRE + 1;
+            if (onX && onZ) return 0;   //the centre pipe, its mouth on course 0
+
+            for (int p = 0; p < ORGAN_CROSS_LEFTS.Length; p++)
+            {
+                if (onZ && x >= ORGAN_CROSS_LEFTS[p] && x <= ORGAN_CROSS_LEFTS[p] + 1)
+                {
+                    bottom = ORGAN_CROSS_X_BOTTOMS[p];
+                    return i >= bottom ? 1 : -1;
+                }
+
+                if (onX && z >= ORGAN_CROSS_LEFTS[p] && z <= ORGAN_CROSS_LEFTS[p] + 1)
+                {
+                    bottom = ORGAN_CROSS_Z_BOTTOMS[p];
+                    return i >= bottom ? 2 : -1;
+                }
+            }
+
+            return -1;
+        }
+
+        /// <summary>
+        /// The organ in a cross, played under Organ's own entry (<c>level=Organ levelfile=</c>, 35 shots and the glass every
+        /// 5): 648 balls, 36 groups and five colours where the facade has 646, 32 and seven. At that entry the play probe
+        /// clears it in 32 shots (23 to 33, never out of balls, none lost to the line) where the
+        /// facade takes 28; the sag probe, on the file with the glass at rest, hung it 0
+        /// times in 5 with the line never nearer than 6.0.
+        /// </summary>
+        private static Design OrganInCross() => new()
+        {
+            File = "OrganCross.json",
+            Name = "OrganCross",
+            Grid = 17,
+            Depth = 22,
+            FieldLevels = 30,
+            Scene = SceneKind.Mountain,
+            Sky = 8,
+            Music = MUSIC_TOWER,
+            Balls = BALLS_TOWER,
+            Shots = 35,
+            CeilingStep = 5,
+            OccupiedBlock = (x, z, i, depth) => OrganCrossChest(x, z, i) || OrganCrossPipe(x, z, i, out _) >= 0,
+            BlockColour = OrganCrossColour,
+        };
+
+        /// <summary>
+        /// The chest in slabs of three cells out along each arm, brown and silver by turns; a pipe's collar and mouth in its
+        /// voice and its body silver. The collars stand between the chest's silver and a body's, so every body is a group of
+        /// its own and falls whole when its collar goes.
+        /// </summary>
+        private static BallType OrganCrossColour(int x, int z, int i)
+        {
+            if (OrganCrossChest(x, z, i))
+            {
+                int along = z >= ORGAN_CROSS_CENTRE && z <= ORGAN_CROSS_CENTRE + 1 ? x : z;
+                return (along / 3) % 2 == 0 ? BallType.Type10 : BallType.Type11;     //brown, silver
+            }
+
+            int pipe = OrganCrossPipe(x, z, i, out int bottom);
+            BallType voice = pipe == 0 ? BallType.Type7 : pipe == 1 ? BallType.Type3 : BallType.Type6;   //gold, blue, magenta
+
+            if (i >= ORGAN_CROSS_CHEST_FLOOR - ORGAN_CROSS_VOICE || i < bottom + ORGAN_CROSS_VOICE) return voice;   //collar, mouth
+
+            return BallType.Type11;   //silver body
         }
 
         /// <summary>
