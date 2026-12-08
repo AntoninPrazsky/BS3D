@@ -57,6 +57,7 @@ The `block` field gives the order: the Meadow, Gallery, Coil, Tower, Silhouettes
 |---|---|---|---|---|---|
 | 22 Minaret | 19, 8 | 44, 8 | 16 (12 to 19) | 0 | 6, 6, 6, 9, 9; lost once at the line |
 | 23 Basket | 24, 7 | 48, 7 | 21 (18 to 24) | 1 | 17, 18; lost three at the line |
+| 24 Pendulum | 24, 7 | 52, 7 | 19 (16 to 23) | 1 | 14, 17, 18, 19 |
 | 31 Column | 33, 5 | 50, 5 | 29 (25 to 33) | 2 | 15, 20, 22, 40 |
 | 32 Crown | 29, 6 | 44, 9 | 25 (24 to 28) | 0 | 16, 20, 23 |
 | 33 Lean | 35, 6 | 78, 6 | 32 (26 to 35) | 3 | 17, 22, 23, 28 |

@@ -299,11 +299,12 @@ namespace BS3D.Tools.LevelGen
         /// whose swing the player can start on purpose, because a shot into the bulb shoves a mass that is held
         /// by almost nothing.
         /// <para>
-        /// <b>Two inks over four ropes, opposite ropes alike.</b> One ink per rope would be four colours spent
-        /// on the thinnest thing in the level; one ink over all four would hand a single shot the whole weight.
-        /// Paired diagonally, a colour taken cuts two ropes and leaves the other two — the bulb keeps hanging,
-        /// on half the suspension it had, from two corners instead of four. Nothing is orphaned and the level
-        /// visibly gets worse to aim at, which is the best thing a shot can do.
+        /// <b>The ropes are a cage</b> (#1278): white rings tie them to each other every
+        /// <see cref="PENDULUM_CAGE_EVERY"/> levels down from the glass, so a rope cut in one span still hangs from the next
+        /// ring, and the weight drops only when all four are cut inside one span. The diagonal pairs are red and gold and
+        /// swap from span to span, so a colour taken cuts two ropes in one span and not all the way up. Without the rings
+        /// the two pairs were one group each and two shots dropped the whole weight: 13 groups, cleared in 5 to 15 shots, a
+        /// lottery.
         /// </para>
         /// <para>
         /// The bulb is coloured in <see cref="Mosaic"/>'s 3×3×3 masonry rather than in gores. Gores were tried
@@ -317,11 +318,12 @@ namespace BS3D.Tools.LevelGen
         /// The offset stays even, which is what <see cref="LevelEmitter.Emit"/> requires.
         /// </para>
         /// <para>
-        /// Measured: 384 balls — the heaviest of the block — margin 2, nothing standing alone, <b>2 in pairs
-        /// and 1 recoloured</b>, all three at the same cell on the bulb's crown, where a 3×3×3 block is clipped
-        /// by the ellipsoid down to a sliver. That is the repair pass's own remit and the count is at the low
-        /// end of what the pack ships (Prism 4 in pairs; Static, a Quarry level until #742, shipped 14). Best single shots 10 %, 11 %, 15 %, 20 %
-        /// and 10 %; the 20 % is a rope pair, which is the shot this level is designed around.
+        /// Measured: 416 balls in 29 groups, five colours, 1 recoloured by the repair pass; cleared by the play probe in 19
+        /// shots (16 to 23, one deal of sixteen out of balls), none lost at the line, and the sag probe at rest hangs it 0 times in 5.
+        /// </para>
+        /// <para>
+        /// The owner (2026-12-08): very fun and a pretty level; it looks like nothing much at first sight, but in play it
+        /// sags nicely now and then and is fun to shoot away; not very long or hard, but interesting (his clears 14 to 19).
         /// </para>
         /// </summary>
         private static Design Pendulum() => new()
@@ -329,24 +331,30 @@ namespace BS3D.Tools.LevelGen
             File = "Pendulum.json",
             Name = "Pendulum",
             Grid = PENDULUM_GRID,
-            Depth = 14,
+            Depth = PENDULUM_DEPTH,
             FieldLevels = DUNES_FIELD_LEVELS,
             Scene = SceneKind.Desert,
             Sky = DUNES_SKY,
             Music = MUSIC_COIL,
             Balls = BALLS_COIL,
-            //23 since #1278 (52 before): the budget its prototype in a cage takes by "A level's budget", set on this entry
-            //so the owner plays the prototype at it
-            Shots = 23,
+            //24 since #1278 (52 before), by "A level's budget": the owner's typical clear (17.5 of 14 to 19) and six, a
+            //shot over the probe's 20 and three
+            Shots = 24,
             CeilingStep = 7,
-            OccupiedBlock = (x, z, i, depth) => PendulumRope(x, z, i) != 0 || PendulumBulb(x, z, i),
+            OccupiedBlock = (x, z, i, depth) => PendulumRope(x, z, i) != 0 || PendulumBulb(x, z, i) || PendulumRing(x, z, i),
             BlockColour = (x, z, i) =>
             {
                 int rope = PendulumRope(x, z, i);
 
                 //The rope wins in the shoulder, where rope and bulb overlap, so a rope reads as entering the
-                //weight rather than as stopping on top of it
-                if (rope != 0) return rope is 1 or 4 ? BallType.Type1 : BallType.Type7;
+                //weight rather than as stopping on top of it; its diagonal pair's ink swaps span to span
+                if (rope != 0)
+                {
+                    int span = (PENDULUM_DEPTH - 1 - i) / PENDULUM_CAGE_EVERY;
+                    return (rope is 1 or 4) ^ (span % 2 == 1) ? BallType.Type1 : BallType.Type7;
+                }
+
+                if (PendulumRing(x, z, i)) return BallType.Type4;
 
                 return Band(x / 3 + z / 3 + i / 3,
                     new[] { BallType.Type3, BallType.Type4, BallType.Type5 });
@@ -1683,6 +1691,28 @@ namespace BS3D.Tools.LevelGen
             return (dx * dx + dz * dz) / (PENDULUM_BULB * PENDULUM_BULB) + rise * rise <= 1f;
         }
 
+        //The cage (#1278): rings tie the four ropes to each other every PENDULUM_CAGE_EVERY levels down from the glass, a
+        //square of half-width PENDULUM_CAGE_RING through the four rope seats, never lower than PENDULUM_CAGE_LOWEST, which
+        //keeps them off the weight. A rope cut in one span still hangs from the next ring, so the weight drops only when
+        //all four are cut inside one span.
+        private const int PENDULUM_CAGE_EVERY = 3;
+        private const float PENDULUM_CAGE_RING = 0.6f;
+        private const int PENDULUM_CAGE_LOWEST = 8;
+        private const int PENDULUM_DEPTH = 14;
+
+        /// <summary>Whether a cell is on a ring: the square through the four rope seats, at a ring level.</summary>
+        private static bool PendulumRing(int x, int z, int i)
+        {
+            if (i < PENDULUM_CAGE_LOWEST || (PENDULUM_DEPTH - 1 - i) % PENDULUM_CAGE_EVERY != 0) return false;
+
+            PendulumOffsets(x, z, i, out float dx, out float dz);
+            float ax = MathF.Abs(dx), az = MathF.Abs(dz);
+            float edge = MathF.Max(ax, az);
+
+            return MathF.Abs(edge - PENDULUM_ROPE_SEAT) <= PENDULUM_CAGE_RING
+                && MathF.Min(ax, az) <= PENDULUM_ROPE_SEAT + PENDULUM_CAGE_RING;
+        }
+
         //The knot's own geometry: the (2, 3) torus knot, which winds twice round the major circle while it goes
         //three times round the minor one. KNOT_RISE is the minor circle's VERTICAL half-axis and is much larger
         //than KNOT_MINOR, its radial one - the torus the knot is drawn on is a tall ellipse in cross-section,
@@ -1797,69 +1827,5 @@ namespace BS3D.Tools.LevelGen
         }
 
         #endregion
-
-        //THE PENDULUM IN A CAGE (#1278), A PROTOTYPE IN NO SET: the Desert's fourth level under the owner's choice of
-        //2026-12-08 (springy, about 15 to 20 shots) and his rule of 2026-12-05 (a form, judged from every side). The weight
-        //and its four ropes stand; rings tie the ropes to each other every PENDULUM_CAGE_EVERY levels down from the glass
-        //(white, a square through the four rope seats, never lower than PENDULUM_CAGE_LOWEST, which keeps them off the
-        //weight), so a rope cut in one span still hangs from the next ring, and the weight drops only when all four are
-        //cut inside one span. The ropes' diagonal pairs swap red and gold from span to span (PENDULUM_CAGE_SWAP), so a
-        //colour taken cuts two ropes in one span and not all the way up.
-        private const int PENDULUM_CAGE_EVERY = 3;
-        private const float PENDULUM_CAGE_RING = 0.6f;
-        private const int PENDULUM_CAGE_LOWEST = 8;
-        private const int PENDULUM_CAGE_SWAP = 1;
-
-        /// <summary>Whether a cell is on a ring: the square through the four rope seats, at a ring level.</summary>
-        private static bool PendulumRing(int x, int z, int i)
-        {
-            if (i < PENDULUM_CAGE_LOWEST || (14 - 1 - i) % PENDULUM_CAGE_EVERY != 0) return false;
-
-            PendulumOffsets(x, z, i, out float dx, out float dz);
-            float ax = MathF.Abs(dx), az = MathF.Abs(dz);
-            float edge = MathF.Max(ax, az);
-
-            return MathF.Abs(edge - PENDULUM_ROPE_SEAT) <= PENDULUM_CAGE_RING
-                && MathF.Min(ax, az) <= PENDULUM_ROPE_SEAT + PENDULUM_CAGE_RING;
-        }
-
-        /// <summary>
-        /// The pendulum in a cage, played under Pendulum's own entry (<c>level=Pendulum levelfile=</c>, 23 shots and the
-        /// glass every 7): 416 balls, 29 groups and five colours where the pendulum as it ships has 384, 13 and five. At
-        /// that entry the play probe clears it in 19 shots (16 to 23, one deal of sixteen out of balls, none lost to the
-        /// line) and no longer flags it a lottery (its spread 1.4 where the shipped one's 3.0: two shots into the rope pairs
-        /// dropped the whole weight, in 5 to 15); the sag probe, on the file with the glass at rest, hung it 0 times in 5.
-        /// Rings every second level took it to 41 groups and 30 shots.
-        /// </summary>
-        private static Design PendulumInCage() => new()
-        {
-            File = "PendulumCage.json",
-            Name = "PendulumCage",
-            Grid = PENDULUM_GRID,
-            Depth = 14,
-            FieldLevels = DUNES_FIELD_LEVELS,
-            Scene = SceneKind.Desert,
-            Sky = DUNES_SKY,
-            Music = MUSIC_COIL,
-            Balls = BALLS_COIL,
-            Shots = 23,
-            CeilingStep = 7,
-            OccupiedBlock = (x, z, i, depth) => PendulumRope(x, z, i) != 0 || PendulumBulb(x, z, i) || PendulumRing(x, z, i),
-            BlockColour = (x, z, i) =>
-            {
-                int rope = PendulumRope(x, z, i);
-
-                if (rope != 0)
-                {
-                    int span = (14 - 1 - i) / PENDULUM_CAGE_EVERY;
-                    bool pair = (rope is 1 or 4) ^ (PENDULUM_CAGE_SWAP != 0 && span % 2 == 1);
-                    return pair ? BallType.Type1 : BallType.Type7;
-                }
-
-                if (PendulumRing(x, z, i)) return BallType.Type4;
-
-                return Band(x / 3 + z / 3 + i / 3, new[] { BallType.Type3, BallType.Type4, BallType.Type5 });
-            },
-        };
     }
 }
