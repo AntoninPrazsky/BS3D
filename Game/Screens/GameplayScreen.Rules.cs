@@ -985,27 +985,53 @@ namespace BS3D.Screens
             //poses, and both losses will be re-asked the moment the cinematic lets go.
             if (!mayLose) return;
 
-            //The line's verdict, and the message is built only inside the branch that lost - the walk above
-            //runs every frame and formatting one there would allocate on the gameplay path.
-            switch (_run.LineWatch.Update(lowestBallY, elapsed))
+            //The line's verdict (#239, #710, #1334): every crossing, deep or shallow, has the rescue window to be cut free
+            //in, and the messages are built only on the frames a window opens, closes or loses - the walk above runs every
+            //frame and formatting there would allocate on the gameplay path.
+            if (_run.LineWatch.Update(lowestBallY, elapsed) == ClusterLineVerdict.HeldTooLong)
             {
-                //Deeper than any swing measured on the heaviest cluster in the pack reaches, so there is
-                //nothing to wait for: the descent has genuinely put a ball under, and holding the verdict for
-                //a second would only be a second of watching a lost level.
-                case ClusterLineVerdict.PastAllowance:
-                    BeginLineLoss(lowestBallAt);
-                    LoseLevel(LevelFailure.ClusterReachedLine,
-                        $"a ball at {lowestBallY:F2} <= {CEILING_DEATH_Y - CLUSTER_SWING_ALLOWANCE:F2}"
-                        + $" ({CLUSTER_SWING_ALLOWANCE:F2} past the line, deeper than a swing goes)");
-                    return;
+                //The window is out and the gun is locked (Shoot asks WindowSpent), but a shot that left inside it is still
+                //the player's: the verdict waits for it to land, as the spent budget's does, and the level goes on if it cut
+                //the low part away. So no shot ever lands after the loss, which is what the owner met on Basket (#1334): a
+                //shot in the air at the verdict landed under the loss's slowed beat and dropped what had lost. Waited for
+                //LINE_SHOT_WAIT_SECONDS at most: a shot at the gun's speed lands or escapes the island (where it is decided
+                //a miss, #1325) well inside it.
+                if (AnyShotUndecided() && _run.LineWatch.BelowLineSeconds < CLUSTER_BELOW_LINE_GRACE + LINE_SHOT_WAIT_SECONDS)
+                {
+                    if (!_run.LineWaitTold)
+                    {
+                        _run.LineWaitTold = true;
+                        Console.WriteLine(FormattableString.Invariant($"[line] the window is out at {WallClock:F2} s with a shot in the air: the gun is locked and the verdict waits for it"));
+                    }
 
-                //Otherwise the line had to be HELD rather than merely touched.
-                case ClusterLineVerdict.HeldTooLong:
-                    BeginLineLoss(lowestBallAt);
-                    LoseLevel(LevelFailure.ClusterReachedLine,
-                        $"a ball at {lowestBallY:F2} <= {CEILING_DEATH_Y:F2} held for"
-                        + $" {_run.LineWatch.BelowLineSeconds:F2} s (grace {CLUSTER_BELOW_LINE_GRACE:F2} s)");
                     return;
+                }
+
+                BeginLineLoss(lowestBallAt);
+                LoseLevel(LevelFailure.ClusterReachedLine,
+                    $"a ball at {lowestBallY:F2} <= {CEILING_DEATH_Y:F2} held for"
+                    + $" {_run.LineWatch.BelowLineSeconds:F2} s (window {CLUSTER_BELOW_LINE_GRACE:F2} s)");
+                return;
+            }
+
+            //The window running: the net is heard cutting into the cluster, higher as the window runs out, and stops the
+            //moment it is cut free (ProceduralAudio.HoldLineCutting, a dead man's switch asked every frame)
+            if (_run.LineWatch.Cutting)
+            {
+                Game.Audio.HoldLineCutting(_run.LineWatch.BelowLineSeconds / CLUSTER_BELOW_LINE_GRACE);
+
+                if (!_run.LineWindowTold)
+                {
+                    _run.LineWindowTold = true;
+                    Console.WriteLine(FormattableString.Invariant(
+                        $"[line] under the line at {WallClock:F2} s, at ({lowestBallAt.X:F1}, {lowestBallY:F2}, {lowestBallAt.Z:F1}): {CLUSTER_BELOW_LINE_GRACE:F1} s to cut it free"));
+                }
+            }
+            else if (_run.LineWindowTold)
+            {
+                _run.LineWindowTold = false;
+                _run.LineWaitTold = false;
+                Console.WriteLine(FormattableString.Invariant($"[line] cut free at {WallClock:F2} s: the cluster is back above the line"));
             }
 
             //The budget spent with the field uncleared — but only once every shot has RESOLVED, so the last ball
@@ -1151,12 +1177,8 @@ namespace BS3D.Screens
         /// a ball's surface meets it at exactly that centre height, so this is the frame the lasers start cutting into
         /// the ball — and re-arms it once the cluster's lowest ball is back above the line by <see cref="LINE_TOUCH_REARM"/>. The line forgives such
         /// a swing (#239), and until this it was silent: the only sound the lasers had was the loss's cut, so the owner
-        /// heard them cut into the balls the first time — the loss — and never on the swings the line let go.
-        /// <para>
-        /// Not on a frame that is already past the allowance: that frame belongs to the loss — at once, or when a drop
-        /// cinematic lets go — and the cut is its sound. A touch still sounding when a cut begins is stopped by it
-        /// (<c>ProceduralAudio.PlayLineLoss</c>).
-        /// </para>
+        /// heard them cut into the balls the first time — the loss — and never on the swings the line let go. A crossing
+        /// that stays is then heard cutting for its whole rescue window (#1334, <c>ProceduralAudio.HoldLineCutting</c>).
         /// </summary>
         private void UpdateLineTouch(float lowestBallY, Vector3 lowestBallAt)
         {
@@ -1166,8 +1188,7 @@ namespace BS3D.Screens
                 return;
             }
 
-            if (!_run.LineTouchArmed || lowestBallY > CEILING_DEATH_Y
-                || lowestBallY <= CEILING_DEATH_Y - CLUSTER_SWING_ALLOWANCE) return;
+            if (!_run.LineTouchArmed || lowestBallY > CEILING_DEATH_Y) return;
 
             _run.LineTouchArmed = false;
             Game.Audio.PlayLineTouch(lowestBallAt);

@@ -41,7 +41,7 @@ Code comments cite sections by title; this table resolves them. Quoted titles ar
 | "The command line's testing levers..." (`SessionTestOptions`), "The session's generator is seeded per level" | [Session and host](game-session/session-and-host.md) |
 | "The landing preview", "A shot the ghost promised a cell to", "The landing is the preview's own sweep", "Both marks blink red (#431)", the swept-sphere, snap, glass (#432) and beam bullets | [Landing](game-session/landing-and-preview.md) |
 | The pattern-pack and campaign-block paragraphs, "The order lives in the set", "Nothing about a missing or broken level is fatal" | [Levels](game-session/levels-and-campaign.md) |
-| "A cluster that merely swings has not lost", "Soft lattices", LevelPhase, clearing and the implied-limit sum | [Level flow](game-session/level-flow.md) |
+| "A cluster that merely swings has not lost" (now "Every crossing has three seconds to be cut free"), "Soft lattices", LevelPhase, clearing and the implied-limit sum | [Level flow](game-session/level-flow.md) |
 | "The camera and the gun are solved to the field", the field-fit bullets, the Tall levels bullets | [Field and camera](game-session/field-and-camera.md) |
 | "a destroyed ball is a third scoring category", "Every shot resolves exactly once", the star, progress and skip paragraphs | [Scoring](game-session/scoring-and-stars.md) |
 | "Neither may the barrel show more loaded rounds than there are shots left", "A ball already in the barrel...", the colour-census and dither bullets | [Magazine](game-session/magazine-and-transmute.md) |

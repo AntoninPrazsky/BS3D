@@ -676,6 +676,11 @@ namespace BS3D.Screens
         private const float CLUSTER_SWING_ALLOWANCE = ClusterHang.SWING_ALLOWANCE;
         private const float CLUSTER_BELOW_LINE_GRACE = ClusterHang.BELOW_LINE_GRACE;
 
+        //How long a rescue window that has run out waits for a shot already in the air before the line is asked without it
+        //(#1334). A shot crosses the island in a fraction of this at the gun's 200 units a second, and one flying out past it
+        //is decided a miss there (#1325), so this only bounds a shot that neither lands nor escapes.
+        private const float LINE_SHOT_WAIT_SECONDS = 1f;
+
         //How far above the line the cluster's lowest ball has to be before the next touch is heard (#669): a tenth
         //of the deepest a swing is forgiven, so a real swing re-arms it and a ball merely trembling on the line
         //does not sizzle every frame.

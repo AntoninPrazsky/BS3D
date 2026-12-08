@@ -27,6 +27,19 @@ Pravidla:
 - Ověřeno na X300 Ultra, Medium, 60 Hz: všech sedm scén v1.0 startuje a střílí. Poušť, Jeskyně, Šapitó a Neon drží 60 FPS, Hory, Polární záře a Louka (Amphora, telefon už teplý) po ~9 s klesnou na ~50; Auto se zavře dřív, v okně, které ještě drží 60.
 - ⚠ CI APK sestaví, ale nespustí: pád na telefonu je vidět jen na telefonu.
 
+## 2026-12-08 — #1278 Pendulum v kleci, prototyp — desktop RDT-PC, Claude Code
+
+- Dodaný Pendulum: 384 koulí, 13 skupin, 10 ran (5–15), LOTTERY: dvě rány do párů lan shodí celé závaží.
+- **Hotovo:** prototyp `PendulumCage`: čtyři lana svázaná bílými obručemi každou třetí úroveň od skla, páry lan střídají červenou a zlatou po úsecích; závaží spadne, až když jsou všechna čtyři lana přeseknutá v jednom úseku. 416 koulí, 29 skupin, 5 barev, 19 ran (16–23), 0 z 16 na čáře, 1 z 16 bez koulí, bez LOTTERY, sag 0/5. Vstup Pendulumu 23 ran (dřív 52), sklo po 7.
+- Otevřené: verdikt (`pendulum.cmd`), pak povýšení.
+
+## 2026-12-08 — #1334 čára: tři sekundy na záchranu, žádná střela po prohře — desktop RDT-PC, Claude Code
+
+- **majitel (2026-12-08, Basket):** před prohrou na čáře má hráč mít pár vteřin (asi 3) na záchranu, kdy slyší řezání laseru; nikdy nesmí vystřelit, když hra skončila. Nahrazuje #710 (1,5 s) a okamžitou prohru hlubšího překročení.
+- **Hotovo:** `ClusterLineWatch` bez hloubkové klauzule, okno `BELOW_LINE_GRACE` 3 s pro každé překročení; po vypršení se zamkne zbraň (`WindowSpent`) a verdikt počká na střelu ve vzduchu (max 1 s). Řezání po celé okno: smyčky bzučení na 0,25, výš s ubývajícím časem (`HoldLineCutting`). Help a karta čáry říkají tři sekundy.
+- ⚠ Příčina: rána vystřelená těsně před verdiktem dopadla ve zpomaleném záběru prohry a shodila, co prohrálo. Ověřeno zkušebním levelem (těžký blok na krku): okno 3,01 s, čekání na minutí, druhá rána odmítnuta.
+- Sondy LevelGenu jedou stejné pravidlo (Minaret 0 z 16 na čáře, dřív 1).
+
 ## 2026-12-08 — #1278 Basket povýšen, třetí v Poušti — desktop RDT-PC, Claude Code
 
 - **majitel (2026-12-08):** vypadá dobře, délka sedí, baví; když střílí od začátku vysoko a nesoustředí se, často prohraje na čáře, „což je dobře“.

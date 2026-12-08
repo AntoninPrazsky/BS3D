@@ -1094,9 +1094,9 @@ namespace BS3D.Screens
                 + $"cluster comes with it. The {Strong("panel on the left")} of the screen shows the field, the glass at the top "
                 + "of it and how far down it has come."));
             column.Widgets.Add(Headed("The red line",
-                $"At the bottom of that panel is a {Strong("red line")}. If the cluster reaches it, the level is lost. A red "
-                + "net of light over the island says it is a few steps away, and once the cluster is over the line you have "
-                + "about a second to knock balls off its bottom."));
+                $"At the bottom of that panel is a {Strong("red line")}. A red net of light over the island says the cluster is "
+                + "a few steps away from it. Once the cluster is under the line you hear the net cutting into it, and you have "
+                + $"{Strong("three seconds")} to knock balls off its bottom; if it is still under the line then, the level is lost."));
             column.Widgets.Add(Headed("Your shots are the clock",
                 "Every shot brings the glass nearer, whether it matched anything or not, which is the other reason a miss is "
                 + "expensive. Clearing from the bottom buys height; clearing from the top does not."));

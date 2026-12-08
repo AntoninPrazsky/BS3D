@@ -26,7 +26,7 @@ The glass stepping down is the pressure the `ceilingStep` rule exists to apply, 
 
 ## The floor alarm: the laser grid
 
-When the cluster's lowest ball is within `LASER_WARN_STEPS` (3) more ceiling steps of the death line, a grid of pulsing red beams appears across the field's footprint, on the plane a ball's surface would touch at the moment the level is lost (`CEILING_DEATH_Y - BALL_RADIUS`; the loss compares ball centres, and only once they have held the line, "A cluster that merely swings has not lost" in `docs/game-session.md`, so the net can be touched for a moment without the level ending). It stands down when the danger passes, and after the level ends either way it keeps pulsing for `LINGER_SECONDS` (2.5 s) after the result page goes up, then goes out.
+When the cluster's lowest ball is within `LASER_WARN_STEPS` (3) more ceiling steps of the death line, a grid of pulsing red beams appears across the field's footprint, on the plane a ball's surface would touch at the moment the level is lost (`CEILING_DEATH_Y - BALL_RADIUS`; the loss compares ball centres, and only once they have held the line for three seconds, "Every crossing has three seconds to be cut free" in `docs/game-session/level-flow.md`, so the net can be touched and cut into without the level ending). It stands down when the danger passes, and after the level ends either way it keeps pulsing for `LINGER_SECONDS` (2.5 s) after the result page goes up, then goes out.
 
 `Game/Effects/LaserGrid.cs` owns the net, `LaserGrid.fx` (in `Prazsky.Shaders`, loaded only by the Game) draws it, and `GameplayScreen.UpdateLaserWarning` owns the trigger.
 

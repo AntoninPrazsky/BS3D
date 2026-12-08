@@ -186,13 +186,19 @@ namespace BS3D.Screens
         internal bool Benchmark { get; set; }
 
         /// <summary>
-        /// The line's grace — <see cref="ClusterLineWatch"/>'s since #301/#302, so the level generator's sag gate
+        /// The line's rescue window (#1334) — <see cref="ClusterLineWatch"/>'s since #301/#302, so the level generator's sag gate
         /// decides a simulated run by running <i>this</i> rule rather than a second copy of it that could drift
         /// lenient. A field and not a property because it is a mutable struct the screen updates in place. It
         /// needed no reset even as the screen's field — every level begins with its cluster far above the line,
         /// so the first frame zeroes it — and now it has none to need.
         /// </summary>
         internal ClusterLineWatch LineWatch;
+
+        /// <summary>Whether the run log has said the rescue window opened, so it says it once a crossing and says the end (#1334).</summary>
+        internal bool LineWindowTold { get; set; }
+
+        /// <summary>Whether the run log has said the spent window is waiting for a shot in the air, once a crossing (#1334).</summary>
+        internal bool LineWaitTold { get; set; }
 
         /// <summary>Seconds this level has been running, for the staged loss the <c>lineloss=</c> argument asks
         /// for — advanced by <c>StepLineLoss</c>, on its own rather than read off <see cref="Seconds"/>, as it
