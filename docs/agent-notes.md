@@ -20,6 +20,13 @@ Pravidla:
 
 ---
 
+## 2026-12-08 — #1335 Android padal při startu — desktop RDT-PC, Claude Code
+
+- **majitel (2026-12-08):** uložená hra na telefonu se klidně může ztratit (lokální build má `versionCode=1`, instalace přes 0.6.0-dev appku přeinstalovala načisto).
+- **Hotovo:** od #1218 (3. 12.) telefon padal při startu na `Parameters["HorizonHazeDistance"]` (GL uniformu zahodí). `?.SetValue` a tropický terén si fade start říká sám; telefon i PC mizí od 480.
+- Ověřeno na X300 Ultra, Medium, 60 Hz: všech sedm scén v1.0 startuje a střílí. Poušť, Jeskyně, Šapitó a Neon drží 60 FPS, Hory, Polární záře a Louka (Amphora, telefon už teplý) po ~9 s klesnou na ~50; Auto se zavře dřív, v okně, které ještě drží 60.
+- ⚠ CI APK sestaví, ale nespustí: pád na telefonu je vidět jen na telefonu.
+
 ## 2026-12-08 — #1278 Pendulum v kleci, prototyp — desktop RDT-PC, Claude Code
 
 - Dodaný Pendulum: 384 koulí, 13 skupin, 10 ran (5–15), LOTTERY: dvě rány do párů lan shodí celé závaží.

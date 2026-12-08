@@ -339,7 +339,11 @@ namespace Prazsky.Core.Render
             _tropicalEffect.Parameters["AmbientStrength"].SetValue(terrain.AmbientStrength);
             _tropicalEffect.Parameters["WindDirection"].SetValue(terrain.Wind.ToVector2());
             _tropicalEffect.Parameters["AirDistance"].SetValue(MathF.Max(terrain.AirDistance, 1f));
-            _tropicalEffect.Parameters["HorizonHazeDistance"].SetValue(terrain.HorizonHazeDistance);
+            //No program of Tropical.fx reads it since #1218: it is declared for FarField to read back, and the OpenGL ES
+            //compile drops it, so the parameter is null on a phone (#1335; a plain SetValue there stopped the game at load).
+            //The pass states the same distance as its latest fade start, so the land fades into the sky from it on both.
+            _tropicalEffect.Parameters["HorizonHazeDistance"]?.SetValue(terrain.HorizonHazeDistance);
+            _tropicalPass.FarFadeStartLatest = MathF.Min(terrain.HorizonHazeDistance, FarField.FAR_FADE_START_LATEST);
 
             //Stored rather than pushed: the palms' and rocks' colours are the per-draw DiffuseColor now,
             //set as each mesh part draws in DrawPalms and DrawTropicalRocks.
