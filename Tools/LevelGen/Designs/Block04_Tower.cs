@@ -770,8 +770,10 @@ namespace BS3D.Tools.LevelGen
             Scene = SceneKind.Mountain,
             Sky = 8,
             Music = MUSIC_TOWER,
-                Balls = BALLS_TOWER,
-            Shots = 78,
+            Balls = BALLS_TOWER,
+            //33 since #1279 (78 before): the budget its prototype in tiers takes by "A level's budget", set on this entry
+            //so the owner plays the prototype at it
+            Shots = 33,
             CeilingStep = 5,
             //A course is a centred square, so the one span test serves both indices
             OccupiedBlock = (x, z, i, depth) => InPagodaCourse(x, i) && InPagodaCourse(z, i),
@@ -1587,5 +1589,69 @@ namespace BS3D.Tools.LevelGen
         }
 
         #endregion
+
+        //THE PAGODA IN TIERS (#1278), A PROTOTYPE IN NO SET: the Tower's eighth level drawn to the length target and to five
+        //colours (it ships with eight), under the owner's rule of 2026-12-05 (a level is a form, not a likeness, judged from
+        //every side). The pagoda stands cell for cell (PAGODA_WIDTHS); what changes is its colour, and the colour now says
+        //which part is a roof and which a storey:
+        //
+        //  - EVERY COURSE IS TWO GROUPS, an outside and an inside, and the courses take two pairs of inks by turns
+        //    (PAGODA_TIERS_EVEN on even courses, PAGODA_TIERS_ODD on odd), so no group touches its like above, below or
+        //    beside it: Lean's rule, with the pairs split by what they are.
+        //  - A ROOF IS LACQUER OUTSIDE AND BODY INSIDE: the eave a roof course holds out past the storeys' footprint
+        //    (PAGODA_TIERS_FOOTPRINT) is red or gold, and the part over the storey under it white or brown.
+        //  - A STOREY IS BODY OUTSIDE AND LACQUER INSIDE: its wall white or brown, its heart (PAGODA_TIERS_HEART) red or gold.
+        //    From any side the roofs read as red and gold steps and the storeys as white and brown between them.
+        //  - THE FINIAL is one group of the fifth ink, under the widest roof.
+        private const float PAGODA_TIERS_FOOTPRINT = 2f;   //the storeys' half-width, both parities (5 wide even, 4 odd)
+        private const float PAGODA_TIERS_HEART = 1f;       //a storey's heart: 3x3 on an even course, 2x2 on an odd one
+
+        //Each course's pair, lacquer first and body second
+        private static readonly BallType[] PAGODA_TIERS_EVEN = { BallType.Type1, BallType.Type4 };    //red, white
+        private static readonly BallType[] PAGODA_TIERS_ODD = { BallType.Type7, BallType.Type10 };    //gold, brown
+        private const BallType PAGODA_TIERS_FINIAL = BallType.Type3;                                  //blue
+
+        /// <summary>
+        /// The pagoda in tiers, played under Pagoda's own entry (<c>level=Pagoda levelfile=</c>, 33 shots and the glass
+        /// every 5): 724 balls, 41 groups and five colours where the pagoda as it ships has 724, 33 and eight. At that entry
+        /// the play probe clears it in 28 shots (22 to 33, out of balls in three deals of sixteen, none lost to the line;
+        /// 30, 22 to 36, with balls to spare) where the shipped pagoda takes 26; the sag probe, on the file with the glass
+        /// at rest, hung it 0 times in 5 with the line never nearer than 6.1.
+        /// </summary>
+        private static Design PagodaInTiers() => new()
+        {
+            File = "PagodaTiers.json",
+            Name = "PagodaTiers",
+            Grid = 13,
+            Depth = 24,
+            FieldLevels = 32,
+            Scene = SceneKind.Mountain,
+            Sky = 8,
+            Music = MUSIC_TOWER,
+            Balls = BALLS_TOWER,
+            Shots = 78,
+            CeilingStep = 5,
+            OccupiedBlock = (x, z, i, depth) => InPagodaCourse(x, i) && InPagodaCourse(z, i),
+            BlockColour = PagodaTiersColour,
+        };
+
+        /// <summary>
+        /// A course's outside or inside, in its pair: a roof course (one wider than the footprint) is lacquer past the
+        /// footprint and body within it; a storey course is body in its wall and lacquer in its heart.
+        /// </summary>
+        private static BallType PagodaTiersColour(int x, int z, int i)
+        {
+            if (i <= PAGODA_FINIAL_TOP) return PAGODA_TIERS_FINIAL;
+
+            float dx = MathF.Abs(x + (i % 2) * HALF - PAGODA_CENTRE);
+            float dz = MathF.Abs(z + (i % 2) * HALF - PAGODA_CENTRE);
+            float d = MathF.Max(dx, dz);
+
+            BallType[] pair = i % 2 == 0 ? PAGODA_TIERS_EVEN : PAGODA_TIERS_ODD;
+            bool roof = PAGODA_WIDTHS[i] / 2f > PAGODA_TIERS_FOOTPRINT + HALF;
+            bool lacquer = roof ? d > PAGODA_TIERS_FOOTPRINT : d <= PAGODA_TIERS_HEART;
+
+            return lacquer ? pair[0] : pair[1];
+        }
     }
 }

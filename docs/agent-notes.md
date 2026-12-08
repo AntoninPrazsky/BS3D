@@ -20,6 +20,12 @@ Pravidla:
 
 ---
 
+## 2026-12-08 — #1278 Pagoda v patrech, prototyp — desktop RDT-PC, Claude Code
+
+- **Hotovo:** prototyp `PagodaTiers` (`PagodaInTiers`, žádná sada), pagoda buňka po buňce; každý kurz je vnějšek a vnitřek, páry červená/bílá a zlatá/hnědá se střídají po kurzech. Střecha je lak venku a tělo uvnitř, patro je tělo venku a lak v srdci, špice modrá. Pět barev místo osmi, 41 skupin místo 33.
+- Změřeno na vstupu Pagody: 30 ran (22–36), při 33 ranách 3 z 16 bez koulí, žádná ztráta na čáře, sag 0/5; vstup Pagody má 33 ran (dřív 78), aby ho hrál na rozpočtu.
+- Otevřené: majitelův verdikt (`pagoda.cmd`), pak povýšení; Věž pak hotová (10 z 10).
+
 ## 2026-12-08 — #1278 Lean povýšen, třetí ve Věži — desktop RDT-PC, Claude Code
 
 - **Hotovo:** `Lean()` má prstence s jádrem z prototypu (55 skupin, pata na úrovni 8, pole 32), `LeanRings.json` smazán, Lean je 33. místo (po Column a nízké Crown), rozpočet 35 / sklo po 6 zůstává (sonda 32, 26–35, 3 z 16 bez koulí; jeho dohrání 17, 22, 23, 28 a šest chce méně).
