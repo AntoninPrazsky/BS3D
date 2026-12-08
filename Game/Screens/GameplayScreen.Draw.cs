@@ -377,16 +377,24 @@ namespace BS3D.Screens
         //(PhysicsBall.JoinPreviewGlow). A join that makes a match (MINIMUM_CLUSTER_SIZE with the round) is lit clearly, since
         //those balls go with the shot; a join too small to match dimly: "these are the ones it would touch, and it is not
         //enough". Both well under the Cut's CUT_PREVIEW_GLOW: this shows nearly every time the player aims, and at the Cut's
-        //figure the channel's white washed a green group to mint on the meadow (0.12 to 0.14 kept the colour)
+        //figure the channel's white washed a green group to mint on the meadow (0.12 to 0.14 kept the colour). They are the
+        //crest: each ball pulses from its own colour up to it and back, and a ball newly lit eases in from its own colour
+        //(JoinPulse, the owner's note of 2026-12-08, when it had lit at once and only dipped with the ghost)
         private const float JOIN_MATCH_GLOW = 0.14f;
         private const float JOIN_SHORT_GLOW = 0.06f;
 
-        //And it beats with the ghost (GhostBeat), dipping by this share as the ghost shrinks, so the lit balls and the ghost
-        //read as one thing and not as a colour the balls have; the cut's preview breathes on its own slower period
-        private const float JOIN_BEAT_DEPTH = 0.4f;
-
         private readonly List<XZLevel> _joinCells = new(64);
-        private readonly List<PhysicsBall> _joinLit = new(64);
+
+        //The balls the last pass lit and the wall clock at which each was first lit (JoinPulse.Onset), and the lists the next
+        //pass is built in, swapped: a ball still in the group keeps its moment, so sweeping the aim over one group does not
+        //restart it, and a ball new to the group starts from its own colour
+        private List<PhysicsBall> _joinLit = new(64), _joinLitNext = new(64);
+        private List<float> _joinLitAt = new(64), _joinLitAtNext = new(64);
+
+        //UpdateShotPreview's passes, counted, and the one _joinLit was last lit in: a ball keeps its moment only through passes
+        //that light it one after another, so a preview that went out (no cell, a cutter loaded) comes back from nothing
+        private int _joinPass;
+        private int _joinLitPass = -1;
 
         //What _joinCells was walked for: asked of the map again only when the cell, the colour or the map has changed. The
         //map itself is part of it: a new level's map starts its Revision afresh and could meet the old one's figure
@@ -396,11 +404,21 @@ namespace BS3D.Screens
         private int _joinRevision = -1;
         private bool _joinMatches;
 
-        /// <summary>Puts out the last frame's join preview: every ball it lit back to 0.</summary>
+        /// <summary>
+        /// Puts out the last pass's join preview, every ball it lit back to 0, and starts this pass. The balls are remembered
+        /// for one pass, so those this pass lights again keep the moment they were first lit; after a pass that lit nothing
+        /// they are forgotten.
+        /// </summary>
         private void ClearJoinPreview()
         {
+            _joinPass++;
             for (int i = 0; i < _joinLit.Count; i++) _joinLit[i].JoinPreviewGlow = 0f;
-            _joinLit.Clear();
+
+            if (_joinLitPass != _joinPass - 1)
+            {
+                _joinLit.Clear();
+                _joinLitAt.Clear();
+            }
         }
 
         /// <summary>
@@ -408,7 +426,8 @@ namespace BS3D.Screens
         /// owner's choice of 2026-12-07): the match counts lattice neighbours from the landing, not balls pressed together on
         /// screen, so the game shows its own answer before the shot. The group is the landing's own
         /// (<see cref="BallsMap.CollectJoinedIfPlaced"/>, the glass it would colour included), walked when the cell, the colour
-        /// or the map changes and only lit on the frames between, so nothing is allocated.
+        /// or the map changes and only lit on the frames between, so nothing is allocated. Each ball pulses up from its own
+        /// colour (<see cref="JoinPulse"/>), from the moment it joined the group.
         /// </summary>
         private void LightJoinPreview(BallType type)
         {
@@ -423,18 +442,31 @@ namespace BS3D.Screens
                     >= BallsConstraintsBuilder.MINIMUM_CLUSTER_SIZE;
             }
 
-            float beat = (GhostBeat.Scale(WallClock) - GhostBeat.LOW) / (1f - GhostBeat.LOW);
-            float glow = (_joinMatches ? JOIN_MATCH_GLOW : JOIN_SHORT_GLOW) * (1f - JOIN_BEAT_DEPTH * (1f - beat));
+            float peak = _joinMatches ? JOIN_MATCH_GLOW : JOIN_SHORT_GLOW;
+            float now = WallClock;
 
+            _joinLitNext.Clear();
+            _joinLitAtNext.Clear();
             for (int i = 0; i < _joinCells.Count; i++)
             {
                 XZLevel cell = _joinCells[i];
                 PhysicsBall ball = _physicsBalls[cell.X, cell.Z, cell.Level];
                 if (ball == null) continue;
 
-                ball.JoinPreviewGlow = glow;
-                _joinLit.Add(ball);
+                //Where the last pass had it: at the same place in the list while the group stands, so the search is walked
+                //only on a pass whose group has changed
+                int k = _joinLitNext.Count;
+                int was = k < _joinLit.Count && _joinLit[k] == ball ? k : _joinLit.IndexOf(ball);
+                float litAt = was >= 0 ? _joinLitAt[was] : now;
+
+                ball.JoinPreviewGlow = JoinPulse.Glow(peak, now, litAt);
+                _joinLitNext.Add(ball);
+                _joinLitAtNext.Add(litAt);
             }
+
+            (_joinLit, _joinLitNext) = (_joinLitNext, _joinLit);
+            (_joinLitAt, _joinLitAtNext) = (_joinLitAtNext, _joinLitAt);
+            _joinLitPass = _joinPass;
         }
 
         #endregion
