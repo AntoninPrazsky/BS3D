@@ -42,6 +42,37 @@ namespace BS3D.Tests
             Assert.Equal(expected, PhoneTiers.FloorRefresh(refreshHz, phone));
 
         [Theory]
+        //A phone's first seconds are boosted clocks (#1336): the X300 Ultra's frame stepped down 10-11 s after the run began
+        [InlineData(0.0, true, true)]
+        [InlineData(11.0, true, true)]
+        [InlineData(12.9, true, true)]
+        [InlineData(13.0, true, false)]
+        [InlineData(600.0, true, false)]
+        //The desktop and the Pi judge from their first window, as they always did
+        [InlineData(0.0, false, false)]
+        [InlineData(11.0, false, false)]
+        public void APhoneJudgesNothingInsideItsLaunchBoost(double secondsSinceLaunch, bool phone, bool inBoost) =>
+            Assert.Equal(inBoost, PhoneTiers.InLaunchBoost(secondsSinceLaunch, phone));
+
+        /// <summary>
+        /// The wait reaches the probe (#1336): <c>TuneQualityToFrameRate</c> asks it before the warm-up and the window, so not
+        /// one boosted frame is averaged, and <c>Program.Start</c> marks the run's start before anything else it does, which is
+        /// the moment the step was measured from (the run's first log line). Read off the source: no test can build the game.
+        /// </summary>
+        [Fact]
+        public void TheProbeWaitsOutTheBoostFromTheRunsFirstMoment()
+        {
+            string probe = Repository.Body(Repository.Code("Game", "BS3DGame.Quality.cs"), "internal void TuneQualityToFrameRate(");
+            int wait = probe.IndexOf("if (PhoneTiers.InLaunchBoost()) return;", StringComparison.Ordinal);
+            Assert.True(wait >= 0, "TuneQualityToFrameRate never asks PhoneTiers.InLaunchBoost()");
+            Assert.True(wait < probe.IndexOf("_qualityWarmupLeft -= elapsed", StringComparison.Ordinal), "the boost is asked after the warm-up counts down");
+            Assert.True(wait < probe.IndexOf("_qualityWindowFrames++", StringComparison.Ordinal), "the boost is asked after the window counts a frame");
+
+            string start = Repository.Body(Repository.Code("Game", "Program.cs"), "internal static LaunchOptions Start(");
+            Assert.StartsWith("PhoneTiers.MarkLaunch();", start.TrimStart('{').TrimStart());
+        }
+
+        [Theory]
         //A monitor's cap is never a number (#124), whatever the monitor says
         [InlineData(false, false, 75, 0, "Monitor")]
         [InlineData(false, false, 144, 144, "Monitor")]

@@ -20,6 +20,12 @@ Pravidla:
 
 ---
 
+## 2026-12-08 — #1336 Auto kvalita na telefonu čeká na konec boostu — desktop RDT-PC, Claude Code
+
+- **Hotovo:** Android drží prvních 10–11 s procesu zvednuté takty; sonda tam viděla 60, zavřela se na Medium a level pak běžel na 50. `PhoneTiers.LAUNCH_BOOST_SECONDS` (13 s od `Program.Start`): sonda do té doby nesoudí.
+- Ověřeno na X300 Ultra (120 Hz, studený, čerstvé profily): Belfry 52 → Low v 17,5 s (Low 79 FPS), Anchor 48 → Low (67), Knot drží Medium na 71 bez zásahu.
+- ⚠ Snímek telefonu z prvních ~15 s běhu je zvednutý, ne herní. Po běhu `am force-stop`, jinak hra telefon dál hřeje (stav 2 za ~15 min).
+
 ## 2026-12-08 — #1335 Android padal při startu — desktop RDT-PC, Claude Code
 
 - **majitel (2026-12-08):** uložená hra na telefonu se klidně může ztratit (lokální build má `versionCode=1`, instalace přes 0.6.0-dev appku přeinstalovala načisto).
