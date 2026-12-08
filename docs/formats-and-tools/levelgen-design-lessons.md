@@ -200,11 +200,12 @@ A level lasts 45 to 90 seconds from the second chapter on, about 36 to 80 same-c
 - **A truss that threatens the line is where the Cut earns its place**: the owner cut through it several times ("here it makes sense"); his four cuts destroyed 7 to 48 balls each, and two of them orphaned about 225 under them.
 - **Measured** (`LevelGen --play=Pylon`, 16 deals): cleared in 29 shots (26 to 31) against 21, out of balls in three deals at 32, three lost to the line (six with the glass every 6, so it keeps its 9); at 32 shots and the glass every 9 the sag probe lost 1 order of 5, after 14 shots, and none with the glass at rest (the line never nearer than 0.1).
 
-**The Tower's ninth is the prototype `LeanRings`** (`LeanInRings`, `Block04_Tower.cs`, in no set until the owner has played it): the leaning tower cell for cell, every course a ring with a core of its own.
+**Lean is drawn in rings** (`Lean`, `Block04_Tower.cs`; the owner played it on 2026-12-07: balanced colours, fun, the right length, played by halving the column and then cutting it away from the top; it moved to the chapter's third place, while height is still new): the leaning tower cell for cell, every course a ring with a core of its own.
 
 - **Length from the tower's own courses**, Spyglass's lesson: the rings run red, white, blue and silver by turns up the tower, and a course's core takes the colour two along, so no ring or core touches its like: 55 groups in four colours where the 3x3x3 masonry made 28. One ring a course with no core leaves one colour on the anchor course, which the gate refuses (one shot would empty the field); rings of two courses made 24 groups and 18 shots.
 - **It hangs where the Tower's levels hang**, its foot on level 8 (a field of 32 where it had 34).
-- **Measured** at Lean's entry (the prototype in Lean's place, `--play=`, 16 deals): cleared in 32 shots (26 to 35) against 16, out of balls in three deals at 35 (two at 36), none lost to the line, 4 % of rounds with the match hidden; the sag probe on the file, the glass at rest, 0 of 5, the line never nearer than 4.2.
+- **A level whose interest is one idea goes where that idea is new**: Lean's is its height, so it plays third in the Tower, after the tall Column and the short Crown, and not seventh, where every level round it is tall too.
+- **Measured** (`LevelGen --play=Lean`, 16 deals): cleared in 32 shots (26 to 35) against 16, out of balls in three deals at 35 (two at 36), none lost to the line, 4 % of rounds with the match hidden; the sag probe on the file, the glass at rest, 0 of 5, the line never nearer than 4.2.
 
 ## A core of glass that lets a body out (#1290)
 

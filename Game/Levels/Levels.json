@@ -291,11 +291,20 @@
       "par": 65
     },
     {
+      "file": "Lean.json",
+      "name": "Lean",
+      "block": "The Tower",
+      "shots": 35,
+      "minStars": 46,
+      "ceilingStep": 6,
+      "par": 55
+    },
+    {
       "file": "Horn.json",
       "name": "Horn",
       "block": "The Tower",
       "shots": 44,
-      "minStars": 46,
+      "minStars": 48,
       "ceilingStep": 6,
       "par": 95
     },
@@ -304,7 +313,7 @@
       "name": "Helix",
       "block": "The Tower",
       "shots": 48,
-      "minStars": 48,
+      "minStars": 49,
       "ceilingStep": 5,
       "par": 95
     },
@@ -313,7 +322,7 @@
       "name": "Spyglass",
       "block": "The Tower",
       "shots": 35,
-      "minStars": 49,
+      "minStars": 51,
       "ceilingStep": 6,
       "par": 50
     },
@@ -322,18 +331,9 @@
       "name": "Organ",
       "block": "The Tower",
       "shots": 35,
-      "minStars": 51,
+      "minStars": 52,
       "ceilingStep": 5,
       "par": 55
-    },
-    {
-      "file": "Lean.json",
-      "name": "Lean",
-      "block": "The Tower",
-      "shots": 35,
-      "minStars": 52,
-      "ceilingStep": 6,
-      "par": 45
     },
     {
       "file": "Pagoda.json",

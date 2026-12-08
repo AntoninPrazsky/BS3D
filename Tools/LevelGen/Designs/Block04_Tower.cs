@@ -660,17 +660,20 @@ namespace BS3D.Tools.LevelGen
         /// always agree in parity.
         /// </para>
         /// <para>
-        /// Coloured in 3×3×3 blocks of masonry — <see cref="Mosaic"/>'s rule, and the only colouring already in
-        /// the pack that reads as a <b>built</b> thing rather than a turned one, which is what a leaning tower
-        /// wants. Blocks put all three colours on the anchor layer, the rule every design here answers, and 27
-        /// cells is the size that keeps a group worth shooting at over twenty-four levels: the same blocks two
-        /// levels tall rather than three make a tower this long a grind.
+        /// <b>Every course is a ring, with a core of its own</b> (#1278, Spyglass's lesson that a form peeled course
+        /// by course is one the owner enjoys): the rings run red, white, blue and silver by turns up the tower
+        /// (<see cref="LEAN_INKS"/>), and a course's core (<see cref="LEAN_CORE"/>) takes the colour two along, so
+        /// no ring and no core touches its like above, below or beside it: 55 groups in four colours where the 3×3×3
+        /// masonry it had until then made 28 and cleared in 16 shots. One ring a course with no core leaves one
+        /// colour on the anchor course, which the gate refuses (one shot would empty the field). The owner played it
+        /// on 2026-12-07: balanced colours, fun, the right length, a tall level played by halving the column and
+        /// then cutting it away from the top, and one that belongs early in the chapter, while it is still new to a
+        /// player that some of its levels are tall, so it is third, after Column and the short Crown.
         /// </para>
         /// <para>
-        /// Measured: 515 balls, best single shots 9 %, 20 % and 27 %, 4 balls standing in pairs and 7 recoloured
-        /// — blocks clipped by the drifting rim, which is the repair pass's own remit (Prism ships with 4 in
-        /// pairs, and Static, a Quarry level until #742, shipped with 14). A couple of dozen recoloured would mean the block size and the drift are
-        /// fighting each other, and the fix then is a block size that divides the drift rather than a bigger pass.
+        /// It hangs where the Tower's levels hang, its foot on level 8 (a field of 32 where it had 34). Measured
+        /// (<c>LevelGen --play=Lean</c>, 16 deals): cleared in 32 shots (26 to 35), out of balls in three deals at
+        /// 35, none lost to the line; the sag probe, the glass at rest, 0 of 5, the line never nearer than 4.2.
         /// </para>
         /// <para>
         /// <b>Margin 1 — the tightest in the pack, and the lean is the reason.</b> The tower's envelope is ten
@@ -688,27 +691,21 @@ namespace BS3D.Tools.LevelGen
             Name = "Lean",
             Grid = LEAN_GRID,
             Depth = 24,
-            FieldLevels = 34,
+            FieldLevels = 32,   //the foot on level 8, where the Tower's levels hang
             Scene = SceneKind.Mountain,
             Sky = 8,
             Music = MUSIC_TOWER,
             Balls = BALLS_TOWER,
-            //35 since #1279 (78 before): the budget its prototype in rings takes by "A level's budget", set on this entry
-            //so the owner plays the prototype at it
+            //35 since #1279 (78 before) by "A level's budget": the probe's 32 and three, which runs it out of balls in
+            //three deals of sixteen; the owner's clears (17 to 28) and six ask for less
             Shots = 35,
             CeilingStep = 6,
             OccupiedBlock = (x, z, i, depth) => LeanRadius(x, z, i, depth) <= LEAN_RADIUS,
-            //FOUR COLOURS AND THREE STRIDES SINCE #474, where this was three colours summed plainly. A
-            //plain sum gives two blocks a step apart in opposite axes the SAME index - (+1, -1, 0) adds
-            //nothing - and a cross-level neighbour is a diagonal in (x, z), so those blocks welded through
-            //the half-shift into diagonal sheets of masonry running the height of the tower: the blue read
-            //164 balls in one group and three matched shots took 258 of 515, half the level. Strides of 1,
-            //2 and 3 against a palette of four leave no face or edge step at zero modulo four, so no two
-            //touching blocks can agree and a group is a block again. Silver joins the three: it is the
-            //fourth masonry colour and it also puts a fourth on the anchor course, which is what the
-            //shortest-clear floor reads.
-            BlockColour = (x, z, i) => Band((x / 3) + 2 * (z / 3) + 3 * (i / 3),
-                new[] { BallType.Type1, BallType.Type4, BallType.Type3, BallType.Type11 }),
+            BlockColour = (x, z, i) =>
+            {
+                bool core = LeanRadius(x, z, i, 24) <= LEAN_CORE;
+                return LEAN_INKS[(i + (core ? 2 : 0)) % LEAN_INKS.Length];
+            },
         };
 
         #endregion
@@ -1560,6 +1557,10 @@ namespace BS3D.Tools.LevelGen
         private const byte LEAN_GRID = 13;
         private const float LEAN_RADIUS = 2.6f;
         private const float LEAN_PER_LEVEL = 0.22f;
+        private const float LEAN_CORE = 1.3f;   //the core's radius inside a course's ring
+
+        //The rings' colours, first to last up the tower: red, white, blue, silver
+        private static readonly BallType[] LEAN_INKS = { BallType.Type1, BallType.Type4, BallType.Type3, BallType.Type11 };
 
         /// <summary>
         /// How far one layout level's centre has walked from the layout's own middle, in cells. Measured from
@@ -1586,50 +1587,5 @@ namespace BS3D.Tools.LevelGen
         }
 
         #endregion
-
-        //THE LEAN IN RINGS (#1278), A PROTOTYPE IN NO SET: the Tower's ninth level drawn to the length target, under the
-        //owner's rule of 2026-12-05 (a level is a form, not a likeness, judged from every side) and Spyglass's lesson that
-        //a form peeled course by course is a form he enjoys. The leaning tower stands cell for cell; what changes is its
-        //height and its colour.
-        //
-        //  - EVERY COURSE IS A RING, and inside it a core (LEAN_RINGS_CORE) of its own: the rings run red, white, blue and
-        //    silver by turns up the tower, and a course's core takes the colour two along, so no ring and no core touches
-        //    its like above, below or beside it. 55 groups in four colours where the 3x3x3 masonry made 28.
-        //  - IT HANGS WHERE THE TOWER'S LEVELS HANG, its foot on level 8 (a field of 32 where it had 34).
-        //
-        //No pieces hang round it: the tower already walks across the frame, and its rings are the length.
-        private const int LEAN_RINGS_FIELD = 32;      //the foot on level 8
-        private const float LEAN_RINGS_CORE = 1.3f;   //the core's radius inside a course's ring
-
-        //The rings' colours, first to last up the tower: red, white, blue, silver
-        private static readonly BallType[] LEAN_RINGS_INKS = { BallType.Type1, BallType.Type4, BallType.Type3, BallType.Type11 };
-
-        /// <summary>
-        /// The leaning tower in rings, played under Lean's own entry (<c>level=Lean levelfile=</c>, 35 shots and the glass
-        /// every 6): 515 balls, 55 groups and four colours where the masonry tower has 515, 28 and four. At that entry the
-        /// play probe clears it in 32 shots (26 to 35, out of balls in three deals of sixteen, none lost to the line)
-        /// where the masonry takes 16; the sag probe, on the file with the glass at rest,
-        /// hung it 0 times in 5 with the line never nearer than 4.2.
-        /// </summary>
-        private static Design LeanInRings() => new()
-        {
-            File = "LeanRings.json",
-            Name = "LeanRings",
-            Grid = LEAN_GRID,
-            Depth = 24,
-            FieldLevels = LEAN_RINGS_FIELD,
-            Scene = SceneKind.Mountain,
-            Sky = 8,
-            Music = MUSIC_TOWER,
-            Balls = BALLS_TOWER,
-            Shots = 35,
-            CeilingStep = 6,
-            OccupiedBlock = (x, z, i, depth) => LeanRadius(x, z, i, depth) <= LEAN_RADIUS,
-            BlockColour = (x, z, i) =>
-            {
-                bool core = LeanRadius(x, z, i, 24) <= LEAN_RINGS_CORE;
-                return LEAN_RINGS_INKS[(i + (core ? 2 : 0)) % LEAN_RINGS_INKS.Length];
-            },
-        };
     }
 }

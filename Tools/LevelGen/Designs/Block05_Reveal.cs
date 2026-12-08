@@ -190,7 +190,7 @@ namespace BS3D.Tools.LevelGen
         /// 29 cells in four colours (9 dark, 9 sandstone, 5 blue, 6 fern).
         /// </para>
         /// <para>
-        /// Stone in 3×3×3 blocks — <see cref="Lean"/>'s rule, the one colouring in the pack that reads as a
+        /// Stone in 3×3×3 blocks — <see cref="Mosaic"/>'s rule, the one colouring in the pack that reads as a
         /// <b>built</b> thing rather than a turned one, which is what rubble wants. A hashed <see cref="Scatter"/>
         /// was the first try and it is the wrong tool here: three colours over 3×3 blocks percolate, and one of
         /// them came out as a single connected group of 190 — a <b>33 %</b> single shot, measured.
