@@ -207,6 +207,12 @@ A level lasts 45 to 90 seconds from the second chapter on, about 36 to 80 same-c
 - **A level whose interest is one idea goes where that idea is new**: Lean's is its height, so it plays third in the Tower, after the tall Column and the short Crown, and not seventh, where every level round it is tall too.
 - **Measured** (`LevelGen --play=Lean`, 16 deals): cleared in 32 shots (26 to 35) against 16, out of balls in three deals at 35 (two at 36), none lost to the line, 4 % of rounds with the match hidden; the sag probe on the file, the glass at rest, 0 of 5, the line never nearer than 4.2.
 
+**The Tower's eighth is the prototype `PagodaTiers`** (`PagodaInTiers`, `Block04_Tower.cs`, in no set until the owner has played it): the pagoda cell for cell, every course an outside and an inside, and the colour saying which part is a roof.
+
+- **Five colours where it shipped with eight**: the courses take two pairs by turns, red and white on even courses, gold and brown on odd, so no group touches its like (Lean's rule). A roof course is lacquer (red or gold) where it reaches past the storeys' footprint and body (white or brown) over it; a storey course is body in its wall and lacquer in its heart. From every side the roofs read as red and gold steps and the storeys as white and brown between them; the finial is blue. 41 groups where it had 33.
+- **The quadrant cut is not needed once a course is two groups**: the shipped pagoda cut its roofs into quadrants because a roof course of one colour was a plate the whole tower below hung on (88 % in one ball); an outside and an inside do the same work.
+- **Measured** at Pagoda's entry (the prototype in Pagoda's place, `--play=`, 16 deals): cleared in 30 shots (22 to 36) against 26 with balls to spare, and at 33 shots out of balls in three deals, none lost to the line, the line never nearer than 3.3; 11 % of rounds with the match hidden (a storey's heart is inside it); the sag probe on the file, the glass at rest, 0 of 5.
+
 ## A core of glass that lets a body out (#1290)
 
 The owner's idea: in a dense level an inner part is glass, each shot into it empties a part of the inside, and the body then caves in and its skin stretches under gravity; it must not fall to one shot. The prototype `Concertina` (`Tools/LevelGen/Designs/Prototype_Concertina.cs`, `Game/Levels/Prototypes/Concertina.json`, in no set) is that idea drawn so it can be played. The owner played its third form: "it is good ... a kind of cake, a pastry: it has many dense tiers that differ" (8 to 11 shots where the probe takes 14).
