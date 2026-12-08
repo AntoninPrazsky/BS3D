@@ -20,6 +20,12 @@ Pravidla:
 
 ---
 
+## 2026-12-08 — #1278 Pendulum povýšen, čtvrtý v Poušti — desktop RDT-PC, Claude Code
+
+- **majitel (2026-12-08):** velmi zábavný a hezký; na první pohled nijak zajímavý, ale ve hře se občas pěkně prověsí a je zábavné ho odstřelovat; není dlouhý ani těžký, ale je zajímavý. Zůstává čtvrtý.
+- **Hotovo:** `Pendulum()` má klec (`PendulumRing`, `PENDULUM_CAGE_*`, páry lan střídají inkoust po úsecích), prototyp pryč. Rozpočet 24 (jeho výhry 14, 17, 18, 19 → 17,5+6; probe 19 (16–23), 1 z 16 bez koulí), sklo po 7.
+- V jeho logu první skutečné okno čáry (#1334): pod čarou v 60,12 s, vysvobozen v 60,63 s (houpnutí).
+
 ## 2026-12-08 — #1336 Auto kvalita na telefonu čeká na konec boostu — desktop RDT-PC, Claude Code
 
 - **Hotovo:** Android drží prvních 10–11 s procesu zvednuté takty; sonda tam viděla 60, zavřela se na Medium a level pak běžel na 50. `PhoneTiers.LAUNCH_BOOST_SECONDS` (13 s od `Program.Start`): sonda do té doby nesoudí.

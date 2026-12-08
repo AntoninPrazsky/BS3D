@@ -213,10 +213,10 @@
       "file": "Pendulum.json",
       "name": "Pendulum",
       "block": "The Coil",
-      "shots": 23,
+      "shots": 24,
       "minStars": 33,
       "ceilingStep": 7,
-      "par": 35
+      "par": 55
     },
     {
       "file": "Pendant.json",
