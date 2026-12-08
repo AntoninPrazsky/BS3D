@@ -213,7 +213,7 @@
       "file": "Pendulum.json",
       "name": "Pendulum",
       "block": "The Coil",
-      "shots": 52,
+      "shots": 23,
       "minStars": 33,
       "ceilingStep": 7,
       "par": 35
