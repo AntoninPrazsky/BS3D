@@ -222,7 +222,7 @@
       "file": "Pendant.json",
       "name": "Pendant",
       "block": "The Coil",
-      "shots": 42,
+      "shots": 22,
       "minStars": 34,
       "ceilingStep": 8,
       "par": 25
