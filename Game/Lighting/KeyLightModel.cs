@@ -180,10 +180,12 @@ namespace BS3D.Lighting
         /// Each began as the tint decoded to light with its brightest channel raised to full, as the clear's rainbow is (<see cref="WonRainbow"/>),
         /// moved where a key cannot show the colour (a key has no beige, silver or black, and brown, olive and navy are their neighbours'
         /// hues darker, so those stand in at a lower brightness), and was then judged by the owner's eye on his G513 against the screen
-        /// (<c>keytest</c>, 2026-12-08). Eight were right. The other five showed that <b>a second channel shows less on the keys than its
-        /// share</b>: orange at 0.2 of green read red, brown at 0.27 of red dark red, the warm white at 0.4 of blue a light yellow, and the
-        /// silver's 0.6 of blue over 0.45 of red a light blue, the blue ball's. So those carry more of the weaker channel, silver no cast,
-        /// and olive a little less green. Another keyboard may want a table of its own; <c>keytest</c> is how to find it.
+        /// (<c>keytest</c>, 2026-12-08, twice). Eight were right as decoded. The other five showed two things. <b>A second channel well
+        /// under the first shows less on the keys than its share</b>, and the more so the dimmer the key: orange at 0.2 of green read red,
+        /// brown at 0.27 and still at 0.4 of its red read red, the warm white at 0.4 of blue a light yellow. <b>And near-equal channels read
+        /// green</b>: the silver at (0.44, 0.45, 0.42) read green-cyan, the warm white at (1, 0.84, 0.62) a little green, and at 0.6 of
+        /// blue over 0.45 of red the silver was the blue ball's light blue. So a white here is red over green over blue. Another keyboard may
+        /// want a table of its own; <c>keytest</c> is how to find it.
         /// </para>
         /// </summary>
         private static readonly Vector3[] BALL_LEDS =
@@ -192,14 +194,14 @@ namespace BS3D.Lighting
             new(1f, 0.03f, 0.03f),         //red
             new(0.05f, 1f, 0.05f),         //green
             new(0.1f, 0.25f, 1f),          //blue: the tint's sky-leaning blue, decoded
-            new(1f, 0.84f, 0.62f),         //white, drawn beige: a warm white, with blue enough not to read yellow
+            new(1f, 0.78f, 0.64f),         //white, drawn beige: a warm white, blue enough not to read yellow, green low enough not to read green
             new(0.02f, 0.85f, 1f),         //cyan
             new(1f, 0.02f, 0.8f),          //magenta
             new(1f, 0.55f, 0f),            //yellow
             new(0.07f, 0.07f, 0.09f),      //black: a key cannot be black, so a dim cool glow, still a key that is lit
             new(1f, 0.36f, 0f),            //orange: green enough to leave red, short of yellow's
-            new(0.5f, 0.2f, 0.02f),        //brown: orange's hue, darker
-            new(0.44f, 0.45f, 0.42f),      //silver: a dim white with no cast; any blue read as the blue ball
+            new(0.5f, 0.25f, 0.03f),       //brown: orange's hue, darker, and with more of its green, which a dim key shows less
+            new(0.46f, 0.4f, 0.36f),       //silver: a dim white, red over green over blue; equal channels read green-cyan
             new(0.08f, 0.04f, 0.7f),       //navy: a deeper, more violet blue than blue's, darker
             new(0.45f, 0.56f, 0f),         //olive: a yellow-green, darker than green
         };
