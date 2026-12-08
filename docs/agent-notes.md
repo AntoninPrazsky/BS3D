@@ -20,6 +20,13 @@ Pravidla:
 
 ---
 
+## 2026-12-08 — #1278 Poušť: zůstává pružná a krátká; Minaret v patrech, prototyp — desktop RDT-PC, Claude Code
+
+- **majitel (2026-12-08):** pole se může v kapitole lišit level od levelu, počet koulí se držet nemusí; Poušť zůstává pružná a kratší než cíl (volba 1), zhruba 15–20 ran.
+- ⚠ Dlouhý Rope prohrál na čáře 7–15 rozdání z 16 ve všech variantách: delší, podélně dělené prameny, tlustší, s jádrem, bez skla, pata na 10. Prohrává délka hry, ne výška. Rope zůstává, jak je (9 ran, 1 z 16). Pokus leží v lokální větvi `1278-rope`.
+- **Hotovo:** prototyp `MinaretCourses`: jádro a rampa po jednom kurzu, 24 skupin místo 7, 16 ran (12–19), 1 z 16 na čáře, sag 0/5 (dodaný Minaret 2/5 po 1. ráně). Vstup Minaretu má 19 ran (dřív 44).
+- Otevřené: verdikt (`minaret.cmd`), pak povýšení.
+
 ## 2026-12-08 — #1278 Pagoda povýšena, čtvrtá ve Věži; Věž hotová — desktop RDT-PC, Claude Code
 
 - **Hotovo:** `PagodaColour` má patra z prototypu (5 barev, 41 skupin), kvadranty a jejich palety pryč, `PagodaTiers.json` smazán; Pagoda je 34. místo (po Leanovi), rozpočet 33 / sklo po 5 (sonda 30, 22–36; při 33 3 z 16 bez koulí; sag 0/5). Věž je překreslená celá, 10 z 10.
