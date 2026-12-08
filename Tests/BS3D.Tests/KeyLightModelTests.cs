@@ -419,7 +419,7 @@ namespace BS3D.Tests
         {
             Assert.Equal(13, KeyLightModel.BallLedCount);
 
-            //Far enough apart on the keys to tell: orange and red are the nearest pair, by the green an LED shows plainly
+            //Far enough apart on the keys to tell: yellow and orange are the nearest pair, 0.19 apart in green
             for (int a = 1; a <= KeyLightModel.BallLedCount; a++)
                 for (int b = a + 1; b <= KeyLightModel.BallLedCount; b++)
                 {
@@ -428,7 +428,7 @@ namespace BS3D.Tests
                     Assert.True(Vector3.Distance(one, other) > 0.15f, $"colours {a} and {b}: {one} and {other}");
                 }
 
-            //And the tint as it is is never what the keys are sent: that was #1333's fault, every colour paler than its ball
+            //And the tint as it is is never what the keys are sent: that was #1333's fault, the keys far off their balls
             foreach (Prazsky.BS3D.GameStructure.BallType type in CHROMATIC)
                 Assert.True(Vector3.Distance(KeyLightModel.BallLed(type), Prazsky.BS3D.GameStructure.BasicEffectParamsProvider.GetDiffuseTintByType(type)) > 0.05f,
                     $"{type} is sent its raw tint");

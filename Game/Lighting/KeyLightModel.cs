@@ -174,13 +174,16 @@ namespace BS3D.Lighting
         /// <summary>
         /// <b>The keyboard's own colour for each ball colour</b> (#1333), indexed by the <see cref="BallType"/>'s byte (0 unused), as the
         /// LED is sent it. Not the ball's tint (<c>BasicEffectParamsProvider.GetDiffuseTintByType</c>), which until #1333 was sent as it
-        /// is: an sRGB multiplier for the ball's shader, and an LED gives light in proportion to its value, so every colour came out
-        /// far paler than the ball (blue at HSV saturation 0.55 against the 0.83 a screen gives its tint, the beige ball 0.27).
+        /// is: an sRGB multiplier for the ball's shader, paler than the light a screen gives it (blue at HSV saturation 0.55 against 0.83,
+        /// the beige ball 0.27), and the keys were "far off" their balls (the owner).
         /// <para>
-        /// Each is the tint decoded to light and its brightest channel raised to full, as the clear's rainbow is (<see cref="WonRainbow"/>),
-        /// then moved where an LED cannot show the colour: a key has no beige, silver or black, and brown, olive and navy are their
-        /// neighbours' hues darker, so those stand in at a lower brightness. Yellow and cyan carry a little less green than decoded:
-        /// a keyboard's green LED outshines its red and blue. A first cut, to be tuned on the owner's G513 (<c>keytest</c>, #1333).
+        /// Each began as the tint decoded to light with its brightest channel raised to full, as the clear's rainbow is (<see cref="WonRainbow"/>),
+        /// moved where a key cannot show the colour (a key has no beige, silver or black, and brown, olive and navy are their neighbours'
+        /// hues darker, so those stand in at a lower brightness), and was then judged by the owner's eye on his G513 against the screen
+        /// (<c>keytest</c>, 2026-12-08). Eight were right. The other five showed that <b>a second channel shows less on the keys than its
+        /// share</b>: orange at 0.2 of green read red, brown at 0.27 of red dark red, the warm white at 0.4 of blue a light yellow, and the
+        /// silver's 0.6 of blue over 0.45 of red a light blue, the blue ball's. So those carry more of the weaker channel, silver no cast,
+        /// and olive a little less green. Another keyboard may want a table of its own; <c>keytest</c> is how to find it.
         /// </para>
         /// </summary>
         private static readonly Vector3[] BALL_LEDS =
@@ -189,16 +192,16 @@ namespace BS3D.Lighting
             new(1f, 0.03f, 0.03f),         //red
             new(0.05f, 1f, 0.05f),         //green
             new(0.1f, 0.25f, 1f),          //blue: the tint's sky-leaning blue, decoded
-            new(1f, 0.75f, 0.4f),          //white, drawn beige: a warm white, not the board's bluish white
+            new(1f, 0.84f, 0.62f),         //white, drawn beige: a warm white, with blue enough not to read yellow
             new(0.02f, 0.85f, 1f),         //cyan
             new(1f, 0.02f, 0.8f),          //magenta
             new(1f, 0.55f, 0f),            //yellow
             new(0.07f, 0.07f, 0.09f),      //black: a key cannot be black, so a dim cool glow, still a key that is lit
-            new(1f, 0.2f, 0f),             //orange
-            new(0.45f, 0.12f, 0.02f),      //brown: orange's hue, darker
-            new(0.45f, 0.5f, 0.6f),        //silver: a cool white, darker than the white ball's
+            new(1f, 0.36f, 0f),            //orange: green enough to leave red, short of yellow's
+            new(0.5f, 0.2f, 0.02f),        //brown: orange's hue, darker
+            new(0.44f, 0.45f, 0.42f),      //silver: a dim white with no cast; any blue read as the blue ball
             new(0.08f, 0.04f, 0.7f),       //navy: a deeper, more violet blue than blue's, darker
-            new(0.4f, 0.6f, 0f),           //olive: a yellow-green, darker than green
+            new(0.45f, 0.56f, 0f),         //olive: a yellow-green, darker than green
         };
 
         /// <summary>The Cutter's accent on the keys (#766's <c>CutterAccent</c>, a warm white, decoded): a cutter's colour is never seen.</summary>
