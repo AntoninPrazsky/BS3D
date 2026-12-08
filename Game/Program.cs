@@ -45,6 +45,9 @@ namespace BS3D
         /// <returns>The run's options, or null when the run ends here (the exit code says why).</returns>
         internal static LaunchOptions Start(string[] args)
         {
+            //The run's first moment, which a phone's launch boost is counted from (#1336)
+            PhoneTiers.MarkLaunch();
+
             //The run's log and its last-chance handlers (#570), before the first line is printed - see RunLog
             RunLog.Install();
 

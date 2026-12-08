@@ -281,6 +281,10 @@ namespace BS3D
             //Nor under a running benchmark (#988), which measures the tier the player has and lets the frame run free
             if (_qualitySettled || _benchmarking) return;
 
+            //Nor inside a phone's launch boost (#1336), the warm-up included: a window closed there judged clocks the level
+            //would not keep, and settled at Medium a frame that ran at 50 a few seconds later
+            if (PhoneTiers.InLaunchBoost()) return;
+
             if (_qualityWarmupLeft > 0f)
             {
                 _qualityWarmupLeft -= elapsed;

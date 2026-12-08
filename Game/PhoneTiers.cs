@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 
 namespace BS3D
 {
@@ -15,6 +16,8 @@ namespace BS3D
     /// from Low to Potato, from the next start. A weak phone is never left on High, which only the row reaches.</item>
     /// <item>Auto quality holds <see cref="TARGET_FPS"/> whatever the display refreshes at (#1070): a 120 Hz display
     /// raises the frame rate where a frame has the time, and never costs a tier or rows.</item>
+    /// <item>Auto quality judges nothing inside the phone's launch boost (<see cref="LAUNCH_BOOST_SECONDS"/>, #1336): a
+    /// window closed there held 60 at Medium and settled the probe, and the level then ran at 50.</item>
     /// </list>
     /// </summary>
     internal static class PhoneTiers
@@ -48,6 +51,26 @@ namespace BS3D
 
         /// <inheritdoc cref="FloorRefresh(float)"/>
         internal static float FloorRefresh(float refreshHz, bool phone) => phone ? Math.Min(refreshHz, TARGET_FPS) : refreshHz;
+
+        /// <summary>
+        /// How long after the run starts a phone's frame is not yet the frame it will keep (#1336): Android holds the clocks
+        /// up for the first seconds of a new process. On the X300 Ultra the step came 10-11 s after the run's first log line
+        /// in four runs of three scenes, cool and hot alike (Belfry at Medium: 60 FPS, then 50; hot, 60 then 34), so Auto
+        /// quality judges nothing before this, a margin past it. Counted from <see cref="MarkLaunch"/>.
+        /// </summary>
+        internal const float LAUNCH_BOOST_SECONDS = 13f;
+
+        //When the run started, on the Stopwatch's clock; 0 until MarkLaunch, which reads as long ago
+        private static long s_launchTimestamp;
+
+        /// <summary>Marks the run's start for <see cref="InLaunchBoost()"/>: the first thing <c>Program.Start</c> does.</summary>
+        internal static void MarkLaunch() => s_launchTimestamp = Stopwatch.GetTimestamp();
+
+        /// <summary>Whether this build's frame is still inside a phone's launch boost (<see cref="LAUNCH_BOOST_SECONDS"/>).</summary>
+        internal static bool InLaunchBoost() => InLaunchBoost(Stopwatch.GetElapsedTime(s_launchTimestamp).TotalSeconds, Phone);
+
+        /// <inheritdoc cref="InLaunchBoost()"/>
+        internal static bool InLaunchBoost(double secondsSinceLaunch, bool phone) => phone && secondsSinceLaunch < LAUNCH_BOOST_SECONDS;
 
         /// <summary>The slowest refresh that counts as a high one: a display offering it and running at 60 is being held.</summary>
         internal const int HIGH_REFRESH_HZ = 90;
