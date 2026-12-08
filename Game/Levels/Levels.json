@@ -204,7 +204,7 @@
       "file": "Basket.json",
       "name": "Basket",
       "block": "The Coil",
-      "shots": 48,
+      "shots": 24,
       "minStars": 31,
       "ceilingStep": 7,
       "par": 40
