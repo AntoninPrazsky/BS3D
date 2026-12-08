@@ -20,6 +20,12 @@ Pravidla:
 
 ---
 
+## 2026-12-08 — #1278 Minaret povýšen, druhý v Poušti — desktop RDT-PC, Claude Code
+
+- **majitel (2026-12-08):** vypadá dobře, baví, ale mířením vysoko a se štěstím na nabité koule jde dohrát za pár ran → patří mezi první levely kapitoly, je rychlý a jednoduchý. Zůstává druhý, po Rope (hudba se nehýbe).
+- **Hotovo:** `Minaret()` barví jádro i rampu po jednom kurzu (`Band(i, …)`), prototyp a `MINARET_COURSE_*` pryč. Rozpočet 19 a sklo po 8 zůstávají: probe 16+3; jeho výhry 6, 6, 6, 9, 9 (+6 = 15), jednou prohra na čáře. Řádek v tabulce rozpočtů, lekce „rychlý level patří dopředu“.
+- Dál: Basket (23), napřed změřit dodaný.
+
 ## 2026-12-08 — #1278 Poušť: zůstává pružná a krátká; Minaret v patrech, prototyp — desktop RDT-PC, Claude Code
 
 - **majitel (2026-12-08):** pole se může v kapitole lišit level od levelu, počet koulí se držet nemusí; Poušť zůstává pružná a kratší než cíl (volba 1), zhruba 15–20 ran.

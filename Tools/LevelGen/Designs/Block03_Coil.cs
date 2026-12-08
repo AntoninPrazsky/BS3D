@@ -192,10 +192,18 @@ namespace BS3D.Tools.LevelGen
         /// anything under 5.5 at margin 2.
         /// </para>
         /// <para>
-        /// Measured: 293 balls, margin 2, nothing alone, nothing in a pair, nothing recoloured, and the
-        /// <b>flattest colour spread in the whole pack</b> — best single shots 15 %, 14 %, 14 %, 13 %, 14 %.
-        /// That evenness is the two-palette rule paying out rather than luck: five inks over a shape whose two
-        /// parts are coloured independently cannot pile up on one of them.
+        /// <b>Every course is its own colour</b> (#1278): the core changes ink at every level, white and blue by
+        /// turns, and the ramp at every level too, red, gold and magenta by turns, so the ramp reads as a ribbon of
+        /// steps winding up and is cut in many places, not four. It was banded four courses on the core and three on
+        /// the ramp, 7 groups cleared in 5 shots and three deals of sixteen lost at the line; a band of four left the
+        /// ramp four courses to bridge when a core band went, one course leaves it one. Now 293 balls in 24 groups,
+        /// five colours, cleared by the play probe in 16 shots (12 to 19), one deal of sixteen lost at the line, and
+        /// the sag probe at rest hangs it 0 times in 5 where the banded one hung 2.
+        /// </para>
+        /// <para>
+        /// The owner (2026-12-08): it looks good and is fun, but aimed high with lucky balls it clears in a few
+        /// shots (his clears 6 to 9), so it belongs among the chapter's first levels, quick and simple: it is the
+        /// Desert's second, after <see cref="Rope"/>.
         /// </para>
         /// </summary>
         private static Design Minaret() => new()
@@ -208,15 +216,15 @@ namespace BS3D.Tools.LevelGen
             Scene = SceneKind.Desert,
             Sky = DUNES_SKY,
             Music = MUSIC_COIL,
-                Balls = BALLS_COIL,
-            //19 since #1278 (44 before): the budget its prototype in courses takes by "A level's budget", set on this
-            //entry so the owner plays the prototype at it
+            Balls = BALLS_COIL,
+            //19 since #1278 (44 before), by "A level's budget": the probe's 16 and three; the owner's clears (6 to 9)
+            //and six ask for less
             Shots = 19,
             CeilingStep = 8,
             Occupied = (r, ang, i, depth) => r <= MINARET_CORE || MinaretRamp(r, ang, i),
             Colour = (r, ang, i, depth) => r <= MINARET_CORE
-                ? Band(i / MINARET_COURSE_CORE, new[] { BallType.Type4, BallType.Type3 })
-                : Band(i / MINARET_COURSE_RAMP, new[] { BallType.Type1, BallType.Type7, BallType.Type6 }),
+                ? Band(i, new[] { BallType.Type4, BallType.Type3 })
+                : Band(i, new[] { BallType.Type1, BallType.Type7, BallType.Type6 }),
         };
 
         /// <summary>
@@ -1534,11 +1542,6 @@ namespace BS3D.Tools.LevelGen
         //went out to 5.3 in the same change - and the ribbon appears.
         private const float MINARET_WEDGE = 0.55f;
 
-        //How many levels one ink runs for, in the core and on the ramp. They differ so the two never change
-        //colour on the same level, which would put a seam straight through the join they are tied at.
-        private const int MINARET_COURSE_CORE = 4;
-        private const int MINARET_COURSE_RAMP = 3;
-
         /// <summary>Whether a cell is on the ramp: outside the core, inside the rim, and inside the turning wedge.</summary>
         private static bool MinaretRamp(float r, float ang, int i)
         {
@@ -1775,44 +1778,5 @@ namespace BS3D.Tools.LevelGen
         }
 
         #endregion
-
-        //THE MINARET IN COURSES (#1278), A PROTOTYPE IN NO SET: the Desert's second level drawn under the owner's choice of
-        //2026-12-08 (the Desert keeps its springy, slender levels and stays shorter than the length target, about 15 to 20
-        //shots) and his rule of 2026-12-05 (a level is a form, not a likeness, judged from every side). The core and the
-        //ramp winding round it stand cell for cell; what changes is how often their colour changes going up:
-        //
-        //  - THE RAMP CHANGES INK EVERY MINARET_BANDS_RAMP COURSES (MINARET_COURSE_RAMP before), red, gold and magenta by
-        //    turns, so it reads as a ribbon of steps winding up and is cut in many places, not four.
-        //  - THE CORE CHANGES EVERY MINARET_BANDS_CORE (MINARET_COURSE_CORE before), white and blue by turns. The core and
-        //    the ramp keep their own inks, so a shot never takes both, and each still holds what the other loses.
-        private const int MINARET_BANDS_CORE = 1;
-        private const int MINARET_BANDS_RAMP = 1;
-
-        /// <summary>
-        /// The minaret in courses, played under Minaret's own entry (<c>level=Minaret levelfile=</c>, 19 shots and the glass
-        /// every 8): 293 balls, 24 groups and five colours where the minaret as it ships has 293, 7 and five. At that entry
-        /// the play probe clears it in 16 shots (12 to 19, never out of balls, one deal of sixteen lost to the line) where
-        /// the shipped minaret takes 5 and loses three; the sag probe, on the file with the glass at rest, hung it 0 times
-        /// in 5 (the shipped minaret 2, after its first shot). Shorter bands made it sturdier: a core course cut leaves the
-        /// ramp a span of one course to bridge, where a band of four left it four.
-        /// </summary>
-        private static Design MinaretInCourses() => new()
-        {
-            File = "MinaretCourses.json",
-            Name = "MinaretCourses",
-            Grid = 15,
-            Depth = DUNES_DEPTH,
-            FieldLevels = DUNES_FIELD_LEVELS,
-            Scene = SceneKind.Desert,
-            Sky = DUNES_SKY,
-            Music = MUSIC_COIL,
-            Balls = BALLS_COIL,
-            Shots = 19,
-            CeilingStep = 8,
-            Occupied = (r, ang, i, depth) => r <= MINARET_CORE || MinaretRamp(r, ang, i),
-            Colour = (r, ang, i, depth) => r <= MINARET_CORE
-                ? Band(i / MINARET_BANDS_CORE, new[] { BallType.Type4, BallType.Type3 })
-                : Band(i / MINARET_BANDS_RAMP, new[] { BallType.Type1, BallType.Type7, BallType.Type6 }),
-        };
     }
 }
