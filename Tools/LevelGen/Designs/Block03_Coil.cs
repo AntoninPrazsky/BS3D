@@ -559,8 +559,10 @@ namespace BS3D.Tools.LevelGen
             Scene = SceneKind.Desert,
             Sky = DUNES_SKY,
             Music = MUSIC_COIL,
-                Balls = BALLS_COIL,
-            Shots = 42,
+            Balls = BALLS_COIL,
+            //22 since #1278 (42 before): the budget its prototype in a harness takes by "A level's budget", set on this
+            //entry so the owner plays the prototype at it
+            Shots = 22,
             CeilingStep = 8,
             OccupiedBlock = (x, z, i, depth) =>
             {
@@ -1827,5 +1829,107 @@ namespace BS3D.Tools.LevelGen
         }
 
         #endregion
+
+        //THE PENDANT IN A HARNESS (#1278), A PROTOTYPE IN NO SET: the Desert's fifth level under the owner's choice of
+        //2026-12-08 (springy, about 15 to 20 shots) and his rule of 2026-12-05 (a form, judged from every side). Four chains
+        //run in from the glass to a square ring, four hangers out from the ring to the corners of a stone, a point-down
+        //pyramid of PENDANT_H_COURSES courses: an hourglass over a point, the same from every side. The ring ties the four
+        //paths to each other, so the stone drops only when all four are cut above it or all four under it (Pendulum's cage).
+        //The chains and hangers are gold and white, a diagonal pair alike and the ink changing every PENDANT_H_BAND levels,
+        //so they read as links; the stone is masonry of PENDANT_H_BLOCK in three gem inks (blue, cyan, magenta).
+        private const int PENDANT_H_STONE_TOP = 6;
+        private const int PENDANT_H_COURSES = 7;
+        private const int PENDANT_H_RING = 9;
+        private const float PENDANT_H_RING_CORNER = 1.5f;
+        private const float PENDANT_H_GLASS_CORNER = 3f;
+        private const float PENDANT_H_STRAND = 1.15f;
+        private const int PENDANT_H_BAND = 2;
+        private const int PENDANT_H_BLOCK = 3;
+
+        private static void PendantHOffsets(int x, int z, int i, out float dx, out float dz)
+        {
+            float shift = (i % 2) * HALF;
+            dx = x + shift - (PENDANT_GRID - 1) * HALF;
+            dz = z + shift - (PENDANT_GRID - 1) * HALF;
+        }
+
+        /// <summary>How far out along the diagonal the chains (over the ring) and the hangers (under it) stand at a level.</summary>
+        private static float PendantHCorner(int i)
+        {
+            if (i > PENDANT_H_RING)
+                return PENDANT_H_RING_CORNER + (PENDANT_H_GLASS_CORNER - PENDANT_H_RING_CORNER)
+                    * (i - PENDANT_H_RING) / (PENDANT_DEPTH - 1 - PENDANT_H_RING);
+
+            float stoneCorner = (PENDANT_H_COURSES - 1) * HALF;
+            return stoneCorner - (stoneCorner - PENDANT_H_RING_CORNER) * (i - PENDANT_H_STONE_TOP) / (PENDANT_H_RING - PENDANT_H_STONE_TOP);
+        }
+
+        private static bool PendantHStrand(int x, int z, int i)
+        {
+            if (i <= PENDANT_H_STONE_TOP || i == PENDANT_H_RING) return false;
+
+            PendantHOffsets(x, z, i, out float dx, out float dz);
+            float o = PendantHCorner(i);
+            float ex = MathF.Abs(dx) - o, ez = MathF.Abs(dz) - o;
+
+            return ex * ex + ez * ez <= PENDANT_H_STRAND * PENDANT_H_STRAND;
+        }
+
+        private static bool PendantHRing(int x, int z, int i)
+        {
+            if (i != PENDANT_H_RING) return false;
+
+            PendantHOffsets(x, z, i, out float dx, out float dz);
+            float ax = MathF.Abs(dx), az = MathF.Abs(dz);
+
+            return MathF.Abs(MathF.Max(ax, az) - PENDANT_H_RING_CORNER) <= 0.6f && MathF.Min(ax, az) <= PENDANT_H_RING_CORNER + 0.6f;
+        }
+
+        private static bool PendantHStone(int x, int z, int i)
+        {
+            int course = PENDANT_H_STONE_TOP - i;
+            if (course < 0 || course >= PENDANT_H_COURSES) return false;
+
+            int cx = x - (PENDANT_GRID - 1) / 2, cz = z - (PENDANT_GRID - 1) / 2;
+            int low = -(PENDANT_H_COURSES / 2) + course / 2;
+            int high = low + PENDANT_H_COURSES - course - 1;
+
+            return RigWithin(cx, low, high) && RigWithin(cz, low, high);
+        }
+
+        /// <summary>
+        /// The pendant in a harness, played under Pendant's own entry (<c>level=Pendant levelfile=</c>, 22 shots and the
+        /// glass every 8): 260 balls, 25 groups and five colours where the pendant as it ships has 147, 11 and seven, flat
+        /// as a V. At that entry the play probe clears it in 19 shots (13 to 22, two deals of sixteen out of balls, none lost
+        /// to the line) and flags nothing, where the shipped one took 6 (4 to 15) and was flagged a lottery and a one-shot
+        /// level (its brown ring dropped 63 %); the sag probe, on the file with the glass at rest, hung it 0 times in 5.
+        /// Blocks of two in the stone took it to 34 groups and 25 shots.
+        /// </summary>
+        private static Design PendantInHarness() => new()
+        {
+            File = "PendantHarness.json",
+            Name = "PendantHarness",
+            Grid = PENDANT_GRID,
+            Depth = PENDANT_DEPTH,
+            FieldLevels = DUNES_FIELD_LEVELS,
+            Scene = SceneKind.Desert,
+            Sky = DUNES_SKY,
+            Music = MUSIC_COIL,
+            Balls = BALLS_COIL,
+            Shots = 22,
+            CeilingStep = 8,
+            OccupiedBlock = (x, z, i, depth) => PendantHStone(x, z, i) || PendantHStrand(x, z, i) || PendantHRing(x, z, i),
+            BlockColour = (x, z, i) =>
+            {
+                if (PendantHStone(x, z, i))
+                    return Band(x / PENDANT_H_BLOCK + z / PENDANT_H_BLOCK + i / PENDANT_H_BLOCK,
+                        new[] { BallType.Type3, BallType.Type5, BallType.Type6 });
+
+                PendantHOffsets(x, z, i, out float dx, out float dz);
+                int pair = (dx > 0f) == (dz > 0f) ? 0 : 1;
+
+                return (pair + i / PENDANT_H_BAND) % 2 == 0 ? BallType.Type7 : BallType.Type4;
+            },
+        };
     }
 }

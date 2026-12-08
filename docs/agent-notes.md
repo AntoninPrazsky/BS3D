@@ -20,6 +20,12 @@ Pravidla:
 
 ---
 
+## 2026-12-08 — #1278 Pendant v postroji, prototyp — desktop RDT-PC, Claude Code
+
+- Dodaný Pendant: 147 koulí, 7 barev, 11 skupin, 6 ran (4–15), LOTTERY + ONE-SHOT (hnědý kroužek shodí 63 %), plochý tvar V.
+- **Hotovo:** prototyp `PendantHarness`: čtyři zlato-bílé řetězy od skla ke čtvercovému kroužku a čtyři závěsy z něj k rohům kamene (pyramida špičkou dolů, 7 vrstev, zdivo po 3 ve třech drahokamových barvách); přesýpací hodiny nad špičkou, ze všech stran stejné. 260 koulí, 25 skupin, 5 barev, 19 ran (13–22), 0 z 16 na čáře, 2 z 16 bez koulí, bez příznaků, sag 0/5. Vstup Pendantu 22 ran (dřív 42), sklo po 8.
+- Otevřené: verdikt (`pendant.cmd`), pak povýšení.
+
 ## 2026-12-08 — #1341 načítací obrazovka na telefonu — desktop RDT-PC, Claude Code
 
 - **majitel (2026-12-08):** konzoli na telefonu nevidí; delší načítání nevadí.
