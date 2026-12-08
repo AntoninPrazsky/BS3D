@@ -13,7 +13,7 @@ Part of [The game: a session](../game-session.md).
 
 The `block` field gives the order: the Meadow, Gallery, Coil, Tower, Silhouettes, Reveal, Quarry, Grid, Nebula, Big Top, Eruption, Spectrum, Arcade, Mirage (the owner's ordering: gentle to epic, with a lighter breather after a hard chapter). A block is one scene, dome, music theme, ball material and statable style. `Tools/LevelGen` writes the set (`CampaignSet.BLOCKS` is a table of sizes, not a constant, because a size that can differ is the thing that was learned); see "The campaign is fourteen blocks" in `docs/formats-and-tools.md`.
 
-- **A chapter ends on its hardest level, a boss level** (the owner, 2026-12-07, #1278): the Tower ends on Belfry, which he called one of the best levels he has played and lost at the line five times of seven ("you have to think and watch the level's structure"), with Pylon before it ("strong, dramatic, dense, hard"). Moving a level moves its music, which is picked by its place in the chapter, so the family's order (`MusicOrder.STATED`) moves with it: Belfry kept the recording he praised on it.
+- **A chapter ends on its hardest level, a boss level** (the owner, 2026-12-07, #1278): the Tower ends on Belfry, which he called one of the best levels he has played and lost at the line five times of seven ("you have to think and watch the level's structure"), with Pylon before it ("strong, dramatic, dense, hard"). A level whose idea is new to the chapter goes early, while it is still new: Lean, a tall level whose interest is its height, is the Tower's third, after Column and the short Crown, so a player meets it while some of the chapter's levels being tall is still news (the owner, 2026-12-08). Moving a level moves its music, which is picked by its place in the chapter, so the family's order (`MusicOrder.STATED`) moves with it: Belfry kept the recording he praised on it.
 - **Colossus** closes the Quarry and is its hardest level (#849): a giant holding the glass up on both arms, the arch between its legs and a crystal buried in its chest on a cord up through its head, in six colours with the glass every four shots.
 - **One** (Cannonball), the fourth level of the Meadow and the first pyramid after the three flat sheets (Pennant, Rainbow, Zigzag), is generated, its colours on its four walls (the two facing walls share one: the gun starts on +Z).
 - **The Coil swings** (slender links; deliberately not tall): its 12-14-deep layouts sit in **17-18-level** fields (eight of the ten at 18), the empty levels being the swing's clearance.
@@ -57,10 +57,11 @@ The `block` field gives the order: the Meadow, Gallery, Coil, Tower, Silhouettes
 |---|---|---|---|---|---|
 | 31 Column | 33, 5 | 50, 5 | 29 (25 to 33) | 2 | 15, 20, 22, 40 |
 | 32 Crown | 29, 6 | 44, 9 | 25 (24 to 28) | 0 | 16, 20, 23 |
-| 33 Horn | 44, 6 | 80, 6 | 41 (35 to 44) | 2 | 27, 31, 36, 37, 41 |
-| 34 Helix | 48, 5 | 66, 5 | 41 (38 to 48) | 3 | 28, 28, 30, 30, 34 |
-| 35 Spyglass | 35, 6 | 72, 6 | 31 (26 to 34) | 3 | 18, 20, 20, 21 |
-| 36 Organ | 35, 5 | 86, 5 | 32 (23 to 33) | 0 | 22, 24, 26, 31 |
+| 33 Lean | 35, 6 | 78, 6 | 32 (26 to 35) | 3 | 17, 22, 23, 28 |
+| 34 Horn | 44, 6 | 80, 6 | 41 (35 to 44) | 2 | 27, 31, 36, 37, 41 |
+| 35 Helix | 48, 5 | 66, 5 | 41 (38 to 48) | 3 | 28, 28, 30, 30, 34 |
+| 36 Spyglass | 35, 6 | 72, 6 | 31 (26 to 34) | 3 | 18, 20, 20, 21 |
+| 37 Organ | 35, 5 | 86, 5 | 32 (23 to 33) | 0 | 22, 24, 26, 31 |
 | 39 Pylon | 32, 9 | 74, 9 | 29 (26 to 31) | 3 | 16, 16, 24; lost at the line many times |
 | 40 Belfry | 35, 5 | 84, 5 | 31 (28 to 35) | 2 | 20, 24; lost five at the line |
 | 41 Fish | 34, 7 | 46, 9 | 29 (27 to 32) | 1 | |

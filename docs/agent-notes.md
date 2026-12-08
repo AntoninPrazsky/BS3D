@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-08 — #1278 Lean povýšen, třetí ve Věži — desktop RDT-PC, Claude Code
+
+- **Hotovo:** `Lean()` má prstence s jádrem z prototypu (55 skupin, pata na úrovni 8, pole 32), `LeanRings.json` smazán, Lean je 33. místo (po Column a nízké Crown), rozpočet 35 / sklo po 6 zůstává (sonda 32, 26–35, 3 z 16 bez koulí; jeho dohrání 17, 22, 23, 28 a šest chce méně).
+- **majitel (2026-12-08):** barvy vyvážené, baví, délka sedí; zajímavý hlavně tím, že je vysoký, takže patří k začátku kapitoly, dokud je výška nová.
+- Hudba jde s ním: `MusicOrder.STATED` nebula přerovnán, ověřeno během: Crown berlin, Lean trance, Horn chillwave, Organ piano.
+- ⚠ Komentář u Reveal (`Block05_Reveal.cs`) odkazoval na Leanovy kvádry; teď na `Mosaic`.
+- Otevřené: Pagoda (38) jako další prototyp.
+
 ## 2026-12-08 — #1333 paleta klávesnice, druhé kolo — desktop RDT-PC, Claude Code (bs3d-97)
 
 Majitel v chatu na 39ae9533: 4 lepší, ale trochu do zelena; 10 moc do červena; 11 do zelena/azurova; zbytek dobře (9 a 13 sedí).

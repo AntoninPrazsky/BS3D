@@ -44,13 +44,14 @@ namespace BS3D.Audio
             },
 
             //Belfry moved from the Tower's sixth place to its last, the chapter's boss level, and Pylon from its seventh to its
-            //ninth (the owner, 2026-12-07); each took its recording with it (Orchestral, which he praised on Belfry, and
-            //Shoegaze), and every other Tower level keeps the one it had. The Nebula chapter (block 9, outside v1.0) plays
-            //the same family, so its levels' recordings moved with these places
+            //ninth (the owner, 2026-12-07), and Lean from its seventh to its third, early while height is new (the owner,
+            //2026-12-08); each took its recording with it (Orchestral, which he praised on Belfry, Shoegaze and Trance),
+            //and every other Tower level keeps the one it had. The Nebula chapter (block 9, outside v1.0) plays the same
+            //family, so its levels' recordings moved with these places
             ["nebula"] = new[]
             {
-                "nebula", "nebula-berlin", "nebula-chillwave", "nebula-deephouse", "nebula-disco", "nebula-piano",
-                "nebula-trance", "nebula-vapor", "nebula-shoegaze", "nebula-orchestral",
+                "nebula", "nebula-berlin", "nebula-trance", "nebula-chillwave", "nebula-deephouse", "nebula-disco",
+                "nebula-piano", "nebula-vapor", "nebula-shoegaze", "nebula-orchestral",
             },
         };
 
