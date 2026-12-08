@@ -20,6 +20,12 @@ Pravidla:
 
 ---
 
+## 2026-12-08 — #1341 načítací obrazovka na telefonu — desktop RDT-PC, Claude Code
+
+- **majitel (2026-12-08):** konzoli na telefonu nevidí; delší načítání nevadí.
+- **Hotovo:** `GraphicsDevice.Present` na Androidu nic neprohodí (MonoGame swapuje až po `Draw`) a načítání běží v `LoadContent`, takže telefon byl 1,5 s černý. `LoadingScreen.Swap` = `SwapBuffers` herního view z `MainActivity`; na Windows a Pi null. Nahrávka studeného startu: konzole od prvního snímku, 1,54 s jako dřív.
+- ⚠ Cokoli kreslené na Androidu mimo herní `Draw` potřebuje vlastní swap.
+
 ## 2026-12-08 — #1278 Pendulum povýšen, čtvrtý v Poušti — desktop RDT-PC, Claude Code
 
 - **majitel (2026-12-08):** velmi zábavný a hezký; na první pohled nijak zajímavý, ale ve hře se občas pěkně prověsí a je zábavné ho odstřelovat; není dlouhý ani těžký, ale je zajímavý. Zůstává čtvrtý.

@@ -72,7 +72,12 @@ namespace BS3D
             _game = new BS3DGame(options);
             //A refresh the phone switches under the game (60 Hz until its player allows more, #1070), handed to the game's thread
             _game.Components.Add(new Platform.DisplayWatch(_game));
-            SetContentView((View)_game.Services.GetService(typeof(View)));
+            //The game's view: MonoGame registers it as the View service (AndroidGameWindow.GameView is internal)
+            MonoGameAndroidGameView view = (MonoGameAndroidGameView)_game.Services.GetService(typeof(View));
+            //The loading screen draws inside the first frame's LoadContent, where GraphicsDevice.Present swaps nothing on
+            //Android: the view's own swap puts each of its frames up, or the phone is black for the whole load (#1341)
+            Loading.LoadingScreen.Swap = view.SwapBuffers;
+            SetContentView(view);
             HideSystemBars();
             _game.Run();
         }

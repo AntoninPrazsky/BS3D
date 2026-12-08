@@ -53,12 +53,24 @@ namespace BS3D.Loading
     /// phone have no such queue.
     /// </para>
     /// <para>
+    /// <b>On a phone a frame needs <see cref="Swap"/> as well as <c>Present</c></b> (#1341): MonoGame's Android
+    /// <c>GraphicsDevice.Present</c> swaps nothing (the game loop swaps after a whole <c>Draw</c>), and the load runs inside
+    /// the first frame's <c>LoadContent</c>, before any. Without it the phone was black for the whole load.
+    /// </para>
+    /// <para>
     /// <b>Blinking is kept to small things</b>, the cursor and one word: a whole frame flashing between black and white is a
     /// photosensitivity hazard.
     /// </para>
     /// </remarks>
     internal sealed class LoadingScreen : IDisposable
     {
+        /// <summary>
+        /// What puts a presented frame on the display where <c>GraphicsDevice.Present</c> does not (#1341): the game view's
+        /// <c>SwapBuffers</c>, set by the Android activity before the game runs. Null on Windows and the Pi, whose
+        /// <c>Present</c> swaps.
+        /// </summary>
+        internal static Action Swap;
+
         #region The screen
 
         private const int COLUMNS = 80;
@@ -545,6 +557,8 @@ namespace BS3D.Loading
             }
 
             _device.Present();
+            //A phone's swap (#1341): its Present leaves the frame in the back buffer
+            Swap?.Invoke();
         }
 
         #region The timeline file

@@ -106,6 +106,24 @@ namespace BS3D.Tests
             }
         }
 
+        /// <summary>
+        /// Every frame reaches a phone's display (#1341): MonoGame's Android <c>GraphicsDevice.Present</c> swaps nothing and the
+        /// load runs before the first <c>Draw</c>, so <c>Render</c> calls the <c>Swap</c> hook right after <c>Present</c>, and the
+        /// Android activity hands it the game view's <c>SwapBuffers</c> before the game runs. Without either the phone was
+        /// black for the whole load. Read off the source: no test can start a phone.
+        /// </summary>
+        [Fact]
+        public void A_phone_swaps_every_frame_the_screen_presents()
+        {
+            string render = Repository.Body(Repository.Code("Game", "Loading", "LoadingScreen.cs"), "private void Render(");
+            Assert.Matches(@"_device\.Present\(\);\s*Swap\?\.Invoke\(\);\s*\}$", render);
+
+            string activity = Repository.Body(Repository.Code("GameAndroid", "MainActivity.cs"), "protected override void OnCreate(");
+            int hook = activity.IndexOf("Loading.LoadingScreen.Swap = view.SwapBuffers;", StringComparison.Ordinal);
+            Assert.True(hook >= 0, "MainActivity never hands the loading screen the view's SwapBuffers");
+            Assert.True(hook < activity.IndexOf("_game.Run();", StringComparison.Ordinal), "the hook is set after the game runs, and the load is in its first frame");
+        }
+
         /// <summary>The rule's failing branches, seen to fire (BestPractices section 10): a line missing from the table and a non-literal.</summary>
         [Fact]
         public void The_checks_fire_on_a_line_the_table_lacks_and_on_a_non_literal()
