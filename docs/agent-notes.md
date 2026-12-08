@@ -20,6 +20,16 @@ Pravidla:
 
 ---
 
+## 2026-12-08 — #1333 paleta klávesnice podle majitelova oka, #1331 a #1332 přijaté — desktop RDT-PC, Claude Code (bs3d-97)
+
+Verdikty ze stránky 32aj63nd4DYGLcWUMQ7bBd: #1331 OK, #1332 OK (zavřeno). #1333 „Vrať“, ale s pokynem kód i `keytest` ponechat a přeladit pět barev.
+
+Hotovo: `BALL_LEDS` 4 (1, .84, .62), 9 (1, .36, 0), 10 (.5, .2, .02), 11 (.44, .45, .42), 13 (.45, .56, 0); osm ostatních majitel uznal.
+
+Poučení: na jeho G513 druhý kanál svítí méně než svým podílem (oranžová s 0,2 zelené = červená, béžová s 0,4 modré = žlutá, stříbrná s 0,6 modré nad 0,45 červené = modrá). Předpoklad „zelená LED přezáří“ se nepotvrdil, z dokumentace pryč.
+
+Zbývá: pět nových barev znovu na jeho oko (`BS3D.exe keytest`), `verdict-eye`.
+
 ## 2026-12-07 — #1007 fyzický přílet, #1010 kinds v rotaci, #1327 kamera vs. shluk — desktop RDT-PC, Claude Code (bs3d-87)
 
 Hotovo #1007 (merge 9b38f8a1): přistálá koule se zploští do shluku, odrazí a usadí, sousedi uhnou (`BallArrival`, jen kreslení). `verdict-eye`, video v `C:\Users\panrd\AI\output\shot-arrival-1007`.
