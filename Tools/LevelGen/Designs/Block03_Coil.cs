@@ -334,8 +334,10 @@ namespace BS3D.Tools.LevelGen
             Scene = SceneKind.Desert,
             Sky = DUNES_SKY,
             Music = MUSIC_COIL,
-                Balls = BALLS_COIL,
-            Shots = 52,
+            Balls = BALLS_COIL,
+            //23 since #1278 (52 before): the budget its prototype in a cage takes by "A level's budget", set on this entry
+            //so the owner plays the prototype at it
+            Shots = 23,
             CeilingStep = 7,
             OccupiedBlock = (x, z, i, depth) => PendulumRope(x, z, i) != 0 || PendulumBulb(x, z, i),
             BlockColour = (x, z, i) =>
@@ -1795,5 +1797,69 @@ namespace BS3D.Tools.LevelGen
         }
 
         #endregion
+
+        //THE PENDULUM IN A CAGE (#1278), A PROTOTYPE IN NO SET: the Desert's fourth level under the owner's choice of
+        //2026-12-08 (springy, about 15 to 20 shots) and his rule of 2026-12-05 (a form, judged from every side). The weight
+        //and its four ropes stand; rings tie the ropes to each other every PENDULUM_CAGE_EVERY levels down from the glass
+        //(white, a square through the four rope seats, never lower than PENDULUM_CAGE_LOWEST, which keeps them off the
+        //weight), so a rope cut in one span still hangs from the next ring, and the weight drops only when all four are
+        //cut inside one span. The ropes' diagonal pairs swap red and gold from span to span (PENDULUM_CAGE_SWAP), so a
+        //colour taken cuts two ropes in one span and not all the way up.
+        private const int PENDULUM_CAGE_EVERY = 3;
+        private const float PENDULUM_CAGE_RING = 0.6f;
+        private const int PENDULUM_CAGE_LOWEST = 8;
+        private const int PENDULUM_CAGE_SWAP = 1;
+
+        /// <summary>Whether a cell is on a ring: the square through the four rope seats, at a ring level.</summary>
+        private static bool PendulumRing(int x, int z, int i)
+        {
+            if (i < PENDULUM_CAGE_LOWEST || (14 - 1 - i) % PENDULUM_CAGE_EVERY != 0) return false;
+
+            PendulumOffsets(x, z, i, out float dx, out float dz);
+            float ax = MathF.Abs(dx), az = MathF.Abs(dz);
+            float edge = MathF.Max(ax, az);
+
+            return MathF.Abs(edge - PENDULUM_ROPE_SEAT) <= PENDULUM_CAGE_RING
+                && MathF.Min(ax, az) <= PENDULUM_ROPE_SEAT + PENDULUM_CAGE_RING;
+        }
+
+        /// <summary>
+        /// The pendulum in a cage, played under Pendulum's own entry (<c>level=Pendulum levelfile=</c>, 23 shots and the
+        /// glass every 7): 416 balls, 29 groups and five colours where the pendulum as it ships has 384, 13 and five. At
+        /// that entry the play probe clears it in 19 shots (16 to 23, one deal of sixteen out of balls, none lost to the
+        /// line) and no longer flags it a lottery (its spread 1.4 where the shipped one's 3.0: two shots into the rope pairs
+        /// dropped the whole weight, in 5 to 15); the sag probe, on the file with the glass at rest, hung it 0 times in 5.
+        /// Rings every second level took it to 41 groups and 30 shots.
+        /// </summary>
+        private static Design PendulumInCage() => new()
+        {
+            File = "PendulumCage.json",
+            Name = "PendulumCage",
+            Grid = PENDULUM_GRID,
+            Depth = 14,
+            FieldLevels = DUNES_FIELD_LEVELS,
+            Scene = SceneKind.Desert,
+            Sky = DUNES_SKY,
+            Music = MUSIC_COIL,
+            Balls = BALLS_COIL,
+            Shots = 23,
+            CeilingStep = 7,
+            OccupiedBlock = (x, z, i, depth) => PendulumRope(x, z, i) != 0 || PendulumBulb(x, z, i) || PendulumRing(x, z, i),
+            BlockColour = (x, z, i) =>
+            {
+                int rope = PendulumRope(x, z, i);
+
+                if (rope != 0)
+                {
+                    int span = (14 - 1 - i) / PENDULUM_CAGE_EVERY;
+                    bool pair = (rope is 1 or 4) ^ (PENDULUM_CAGE_SWAP != 0 && span % 2 == 1);
+                    return pair ? BallType.Type1 : BallType.Type7;
+                }
+
+                if (PendulumRing(x, z, i)) return BallType.Type4;
+
+                return Band(x / 3 + z / 3 + i / 3, new[] { BallType.Type3, BallType.Type4, BallType.Type5 });
+            },
+        };
     }
 }
