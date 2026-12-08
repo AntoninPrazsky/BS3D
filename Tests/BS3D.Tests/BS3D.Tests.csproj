@@ -167,6 +167,8 @@
     <Compile Include="..\..\Game\Screens\CheckTick.cs" />
     <!--The aim ghost's beat (#831): its size as a pure function of the wall clock, no device.-->
     <Compile Include="..\..\Game\Screens\GhostBeat.cs" />
+    <!--The join preview's pulse (#1014): each lit ball's glow as a pure function of the wall clock and the moment it was lit.-->
+    <Compile Include="..\..\Game\Screens\JoinPulse.cs" />
     <!--The intro's dissolve (#1105): the black's, the picture's and the wordmark's strengths as pure functions of the splash's
         age, and its skip, no device.-->
     <Compile Include="..\..\Game\Screens\SplashTimeline.cs" />
