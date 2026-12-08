@@ -45,7 +45,7 @@ The `block` field gives the order: the Meadow, Gallery, Coil, Tower, Silhouettes
 
 ## A level's budget (#1279)
 
-**A level's budget is the play probe's median and three shots, or the owner's own typical clear and six, whichever is more, and the glass steps five times over it** (`ceilingStep` the budget over five, rounded; a tall level keeps its own faster step, Column's 5 and Horn's 6, since there the descent is what feeds the reach). The owner's ruling of 2026-12-06, having played every level drawn to its length: he had a great many balls left on all of them, "even when I did not aim much", and the game is to be somewhat stricter, so that the balls are worth sparing and the power-ups worth using. His verdict of 2026-12-07, having played them: far fewer balls are left, the top rating and the crystal cup are no longer a given, so he replays a level to clear it faster or better and minds whether he aims or hurries: "more tense and more challenging, that is what we want".
+**A level's budget is the play probe's median and three shots, or the owner's own typical clear and six, whichever is more, and the glass steps five times over it** (`ceilingStep` the budget over five, rounded; a tall level keeps its own faster step, Column's 5 and Horn's 6, since there the descent is what feeds the reach, and a springy Desert level its slower one, Minaret's 8, since there the line is what loses it). The owner's ruling of 2026-12-06, having played every level drawn to its length: he had a great many balls left on all of them, "even when I did not aim much", and the game is to be somewhat stricter, so that the balls are worth sparing and the power-ups worth using. His verdict of 2026-12-07, having played them: far fewer balls are left, the top rating and the crystal cup are no longer a given, so he replays a level to clear it faster or better and minds whether he aims or hurries: "more tense and more challenging, that is what we want".
 
 - **The probe is a greedy player that never looks for a way down**: the owner takes its shots where a level has none (Teapot, Rocket, Anchor) and a half to four fifths of them where a piece falls to one shot on its top (Umbrella, Bell, Coronet). The probe's median and three leaves a careful player a handful, and runs the probe out of balls in its dearest deals, at most three of sixteen.
 - **The owner's own clears are the floor where there are any** (from the run's log): his typical clear and six keeps a level he takes more shots on than the probe from going tighter for him than for it (Teapot: 27 against 25).
@@ -55,6 +55,7 @@ The `block` field gives the order: the Meadow, Gallery, Coil, Tower, Silhouettes
 
 | Level | Budget, glass step | Before | Probe's clear (16 deals) | Probe out of balls | Owner's clears |
 |---|---|---|---|---|---|
+| 22 Minaret | 19, 8 | 44, 8 | 16 (12 to 19) | 0 | 6, 6, 6, 9, 9; lost once at the line |
 | 31 Column | 33, 5 | 50, 5 | 29 (25 to 33) | 2 | 15, 20, 22, 40 |
 | 32 Crown | 29, 6 | 44, 9 | 25 (24 to 28) | 0 | 16, 20, 23 |
 | 33 Lean | 35, 6 | 78, 6 | 32 (26 to 35) | 3 | 17, 22, 23, 28 |
