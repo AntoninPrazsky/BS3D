@@ -140,11 +140,10 @@ namespace BS3D.Tools.LevelGen
         private const float SETTLE_SECONDS = 4f;
 
         /// <summary>
-        /// How long the world runs after each shot lands, i.e. how fast this player shoots. It has to be past
-        /// <see cref="ClusterHang.BELOW_LINE_GRACE"/> or a held crossing could never be seen at all — the
-        /// probe would step past the very verdict it exists to collect — and past the fall itself, so the
-        /// remainder has re-hung rather than merely started to. The grace is 1.5 s since #710, which leaves
-        /// 0.1 s here: a grace of 1.6 s or more has to raise this with it.
+        /// How long the world runs after each shot lands, i.e. how fast this player shoots: past the fall itself, so
+        /// the remainder has re-hung rather than merely started to. The line's watch runs on across shots, so a crossing
+        /// held through <see cref="ClusterHang.BELOW_LINE_GRACE"/> (3 s since #1334) is seen over two of them, and a shot
+        /// in between that lifts the cluster saves it, as a player's shot in the rescue window does.
         /// </summary>
         private const float SHOT_SECONDS = 1.6f;
 

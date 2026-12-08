@@ -20,6 +20,13 @@ Pravidla:
 
 ---
 
+## 2026-12-08 — #1334 čára: tři sekundy na záchranu, žádná střela po prohře — desktop RDT-PC, Claude Code
+
+- **majitel (2026-12-08, Basket):** před prohrou na čáře má hráč mít pár vteřin (asi 3) na záchranu, kdy slyší řezání laseru; nikdy nesmí vystřelit, když hra skončila. Nahrazuje #710 (1,5 s) a okamžitou prohru hlubšího překročení.
+- **Hotovo:** `ClusterLineWatch` bez hloubkové klauzule, okno `BELOW_LINE_GRACE` 3 s pro každé překročení; po vypršení se zamkne zbraň (`WindowSpent`) a verdikt počká na střelu ve vzduchu (max 1 s). Řezání po celé okno: smyčky bzučení na 0,25, výš s ubývajícím časem (`HoldLineCutting`). Help a karta čáry říkají tři sekundy.
+- ⚠ Příčina: rána vystřelená těsně před verdiktem dopadla ve zpomaleném záběru prohry a shodila, co prohrálo. Ověřeno zkušebním levelem (těžký blok na krku): okno 3,01 s, čekání na minutí, druhá rána odmítnuta.
+- Sondy LevelGenu jedou stejné pravidlo (Minaret 0 z 16 na čáře, dřív 1).
+
 ## 2026-12-08 — #1278 Basket povýšen, třetí v Poušti — desktop RDT-PC, Claude Code
 
 - **majitel (2026-12-08):** vypadá dobře, délka sedí, baví; když střílí od začátku vysoko a nesoustředí se, často prohraje na čáře, „což je dobře“.

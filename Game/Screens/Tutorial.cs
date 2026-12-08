@@ -395,7 +395,7 @@ namespace BS3D.Screens
                 //this read 6 from #459 to #649, which the three sheets inserted in front had quietly turned into
                 //Pinwheel.
                 Lesson = Lesson.LineRule, Key = "linerule", FromLevel = LINE_RULE_FROM_LEVEL,
-                Caption = "Keep the cluster above the red line", Detail = "Reaching it loses the level",
+                Caption = "Keep the cluster above the red line", Detail = "Three seconds under it loses the level",
             },
             new()
             {

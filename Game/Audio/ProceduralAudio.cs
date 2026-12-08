@@ -227,6 +227,10 @@ namespace BS3D.Audio
         private float _lineHumPresence;
         private bool _lineHumHeld;
 
+        //The rescue window's hold on the same loops, and how much of the window is gone (#1334, HoldLineCutting)
+        private bool _lineCuttingHeld;
+        private float _lineCuttingSpent;
+
         /// <summary>A bomb going off (#389) — until then it sounded exactly like a big release.</summary>
         private readonly SoundEffect _blast;
         private readonly SoundEffect _fireworkLaunch;
@@ -359,6 +363,14 @@ namespace BS3D.Audio
         private const float LINE_HUM_LEVEL = 0.04f;
         private const float LINE_HUM_FADE_IN_SECONDS = 1.0f;
         private const float LINE_HUM_FADE_OUT_SECONDS = 0.25f;
+
+        //The net cutting through the rescue window (#1334): the same loops, held while the cluster is under the line and
+        //the player has seconds to cut it free - an alarm, so above the music (the hum stood level with it at 0.12) and
+        //under the touch that opened it and the cut that ends a loss. In within a moment, and higher as the window runs
+        //out, by LINE_CUTTING_RISE octaves at its end, so the time left is heard without a number on the screen.
+        private const float LINE_CUTTING_LEVEL = 0.25f;
+        private const float LINE_CUTTING_FADE_IN_SECONDS = 0.15f;
+        private const float LINE_CUTTING_RISE = 0.4f;
 
         //A blast's report is 1.8 s, and a chain sets one off per link a CHAIN_STAGGER apart (Blasts) — so one
         //landing wants as many voices at once as its chain is long. Five is the longest chain one landing sets
@@ -2912,9 +2924,9 @@ namespace BS3D.Audio
         /// </summary>
         public void PlayLineLoss(Vector3 crossing)
         {
-            //The cut takes over from a touch still sounding, so the one moment of the loss is not the same laser
-            //heard twice at once. Only a cut past the allowance can meet one - within the touch's own length of it; a
-            //held loss comes a whole grace after its touch, which has ended by then.
+            //The cut takes over from a touch still sounding, so the one moment of the loss is not the same laser heard
+            //twice at once. A loss comes a whole rescue window after its touch (#1334), which has ended by then, so this
+            //is only for a staged loss (lineloss=) or a crossing re-touched at the window's end.
             _lineTouchRing.StopAll();
 
             _lineLossPitch = NextPitch(0.03f);
@@ -2953,6 +2965,18 @@ namespace BS3D.Audio
         internal void HoldLineHum() => _lineHumHeld = true;
 
         /// <summary>
+        /// The cluster is under the line and the player has the rescue window to cut it free (#1334): the net is heard
+        /// cutting, the hum's loops at <see cref="LINE_CUTTING_LEVEL"/>, rising by <see cref="LINE_CUTTING_RISE"/> octaves as
+        /// <paramref name="spent"/> (the share of the window gone, 0 to 1) runs out. Said every frame the window runs, the
+        /// dead man's switch <see cref="HoldLineHum"/> is: a cluster cut free silences it by not asking any more.
+        /// </summary>
+        internal void HoldLineCutting(float spent)
+        {
+            _lineCuttingHeld = true;
+            _lineCuttingSpent = MathHelper.Clamp(spent, 0f, 1f);
+        }
+
+        /// <summary>
         /// The hum, once a frame from the audio director: up over <see cref="LINE_HUM_FADE_IN_SECONDS"/> while it was
         /// held this frame (and the game is not paused), down over <see cref="LINE_HUM_FADE_OUT_SECONDS"/> when not, and
         /// the one looped voice stopped once silent. One voice whatever happens, so three losses in a row cannot stack
@@ -2960,10 +2984,13 @@ namespace BS3D.Audio
         /// </summary>
         internal void UpdateLineHum(bool paused, float elapsed)
         {
-            bool wanted = _lineHumHeld && !paused;
+            bool cutting = _lineCuttingHeld && !paused;
+            bool wanted = (_lineHumHeld || _lineCuttingHeld) && !paused;
             _lineHumHeld = false;
+            _lineCuttingHeld = false;
 
-            float step = elapsed / (wanted ? LINE_HUM_FADE_IN_SECONDS : LINE_HUM_FADE_OUT_SECONDS);
+            float fadeIn = cutting ? LINE_CUTTING_FADE_IN_SECONDS : LINE_HUM_FADE_IN_SECONDS;
+            float step = elapsed / (wanted ? fadeIn : LINE_HUM_FADE_OUT_SECONDS);
             _lineHumPresence = wanted ? MathF.Min(1f, _lineHumPresence + step) : MathF.Max(0f, _lineHumPresence - step);
 
             if (_lineHumPresence <= 0f)
@@ -2979,9 +3006,13 @@ namespace BS3D.Audio
             //Smoothstepped, so it neither starts nor stops on a corner; the two loops at equal power, being two takes
             //of a noise and not one signal twice
             float shaped = _lineHumPresence * _lineHumPresence * (3f - 2f * _lineHumPresence);
-            float volume = MathHelper.Clamp(LINE_HUM_LEVEL * Level * shaped * 0.7071f, 0f, 1f);
+            float level = cutting ? LINE_CUTTING_LEVEL : LINE_HUM_LEVEL;
+            float volume = MathHelper.Clamp(level * Level * shaped * 0.7071f, 0f, 1f);
+            float pitch = cutting ? LINE_CUTTING_RISE * _lineCuttingSpent : 0f;
             _lineHumVoiceA.Volume = volume;
             _lineHumVoiceB.Volume = volume;
+            _lineHumVoiceA.Pitch = pitch;
+            _lineHumVoiceB.Pitch = pitch;
             if (_lineHumVoiceA.State != SoundState.Playing) VoiceBudget.TryPlay(_lineHumVoiceA, VoiceClass.Event, "line-hum");
             if (_lineHumVoiceB.State != SoundState.Playing) VoiceBudget.TryPlay(_lineHumVoiceB, VoiceClass.Event, "line-hum");
         }

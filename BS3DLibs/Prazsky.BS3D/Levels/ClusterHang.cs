@@ -67,17 +67,18 @@ namespace Prazsky.BS3D.Levels
         public const float DEATH_Y = ArenaIsland.TOP_Y + 1f;
 
         /// <summary>
-        /// <b>A cluster that merely swings has not lost</b> (#239) — how far past <see cref="DEATH_Y"/> a
-        /// swing is allowed to reach, and for how long it may stay there.
+        /// <b>How far past <see cref="DEATH_Y"/> a swing reaches</b> (#239): no longer a clause of the loss (#1334: every
+        /// crossing, deep or shallow, has <see cref="BELOW_LINE_GRACE"/> to be rescued in), but the measured depth the net's
+        /// touch re-arms against (<c>GameplayScreen.LINE_TOUCH_REARM</c>) and the margin the level generator reads a
+        /// clearance against.
         /// <para>
         /// Both are measured, on Chest — the level it was reported on, and the second-heaviest cluster in the
         /// pack — by a probe that fired a shot every 0.7 s and stepped the ceiling every 2 s, then detrended
         /// the lowest ball against a centred moving average (the baseline descends all level, so a raw minimum
         /// reads the whole descent as one dip). 35 swings over 67 s: deepest 0.82 units below the trend,
         /// longest 0.76 s, median 0.40 s, 90th percentile 0.71 s. A dip shallower than a unit AND shorter than
-        /// a second is therefore forgiven; anything deeper or longer is the cluster genuinely arriving. (The
-        /// time has been 1.5 s since #710, see <see cref="BELOW_LINE_GRACE"/>: the measurement is of swings and
-        /// stands, the figure is now also the player's last-chance window.)
+        /// a second is a swing; anything deeper or longer is the cluster genuinely arriving. Until #1334 a ball more
+        /// than this past the line lost on the frame it got there, with no window at all.
         /// </para>
         /// <para>
         /// <b>The shot's push (#1192) was measured against the unit and fits under it</b>: a pushed cluster's lowest ball
@@ -86,39 +87,29 @@ namespace Prazsky.BS3D.Levels
         /// (<c>ShotPushTests</c>' report). The push swings the cluster sideways far more than down, and its swing is settled
         /// (<c>ShotPush.SETTLE_RATE</c>). A larger push, or one without the settle, is measured again against this.
         /// </para>
-        /// <para>
-        /// <b>⚠ What this pair cannot forgive, and #301 is the report of it:</b> shooting a group off removes
-        /// structure from one side, so the remainder rotates into a <i>new rest pose and stays there</i> — a
-        /// lower equilibrium rather than a passing dip. The grace then expires and the level ends, correctly.
-        /// The lever on that is the layout, not these two numbers.
-        /// </para>
         /// </summary>
         public const float SWING_ALLOWANCE = 1f;
 
         /// <summary>
-        /// <b>How long a crossing may be held under the line before the level is lost</b> (#239, #710) — the other
-        /// half of the pair above, and since #710 no longer the same figure as its measurement.
-        /// <para>
-        /// It was one second because that sat just above the longest swing measured on Chest (0.76 s, 90th percentile
-        /// 0.71 s): a bound for <i>forgiving a swing</i>. It is also the player's <b>last chance</b> — the time to
-        /// notice the cluster is on the line, aim and fire the saving shot — and for that a second is brisk: the shot's
-        /// flight is not what limits it (the sag probe models shots at 200 u/s), the player's reaction is. The owner
-        /// likes the grace and asked for it a bit longer, so it is <b>1.5 s</b>, a starting figure to be felt in play
-        /// rather than a measured one; the swing measurement above stays what it was, and a swing is still forgiven
+        /// <b>The rescue window: how long a crossing may be held under the line before the level is lost</b> (#239, #710,
+        /// #1334), however deep it is. It is the player's <b>last chance</b>, the time to notice the cluster is under, aim and
+        /// fire the shot that cuts the low part off, while the net is heard cutting (<c>ProceduralAudio.HoldLineCutting</c>);
+        /// a frame back above the line closes it, and a swing (<see cref="SWING_ALLOWANCE"/>, at most 0.76 s) is forgiven
         /// with room to spare.
+        /// <para>
+        /// <b>Three seconds, the owner's figure</b> (2026-12-08, #1334): a part of the basket stretched under the line and
+        /// he cut it loose with his next shot, which had left before the verdict and landed after it. It was a second
+        /// (the longest swing on Chest and a little), 1.5 s from #710, and until #1334 a ball more than a unit under lost
+        /// on that frame with no window at all, which is how he lost it.
         /// </para>
         /// <para>
-        /// <b>The depth clause did not move</b> (<see cref="SWING_ALLOWANCE"/>, one unit): a cluster that is more than a
-        /// unit under the line has arrived, whatever the time says, so a deep crossing is lost as fast as before and
-        /// only a shallow one gets the longer window. Whether that feels patchy is the owner's to say.
-        /// </para>
-        /// <para>
-        /// The level generator's sag gate runs this very figure (<c>SagProbe</c>), and its <c>SHOT_SECONDS</c> has to
-        /// stay past it or a held crossing could never be seen at all: 1.6 s against this 1.5 leaves 0.1 s, so a figure
-        /// of 1.6 or more needs that one raised with it.
+        /// When it runs out the game locks the gun and waits for a shot already in the air before it asks the line
+        /// again (<c>GameplayScreen.CheckLevelLost</c>), so no shot lands after a loss. The level generator's probes run
+        /// this very rule (<c>SagProbe</c>), their player shooting every <c>SHOT_SECONDS</c> (1.6 s) through the window
+        /// as a player does.
         /// </para>
         /// </summary>
-        public const float BELOW_LINE_GRACE = 1.5f;
+        public const float BELOW_LINE_GRACE = 3f;
 
         /// <summary>
         /// <b>The field's floor where the glass has taken it</b>, in world Y: the height above which a released ball that
@@ -186,20 +177,14 @@ namespace Prazsky.BS3D.Levels
 
     /// <summary>
     /// What the death line has to say about one frame's lowest ball. See
-    /// <see cref="ClusterHang.SWING_ALLOWANCE"/> for why a crossing is not immediately a loss.
+    /// <see cref="ClusterHang.BELOW_LINE_GRACE"/> for why a crossing is not immediately a loss.
     /// </summary>
     public enum ClusterLineVerdict
     {
-        /// <summary>Above the line, or under it for less than the grace — the level goes on.</summary>
+        /// <summary>Above the line, or under it for less than the rescue window — the level goes on.</summary>
         Alive,
 
-        /// <summary>
-        /// Deeper past the line than any measured swing reaches, so there is nothing to wait for: the cluster
-        /// has genuinely arrived and holding the verdict would only be a second of watching a lost level.
-        /// </summary>
-        PastAllowance,
-
-        /// <summary>Under the line, held there for the whole grace without once coming back up.</summary>
+        /// <summary>Under the line, held there for the whole rescue window without once coming back up.</summary>
         HeldTooLong,
     }
 
@@ -222,8 +207,14 @@ namespace Prazsky.BS3D.Levels
         /// </summary>
         public float BelowLineSeconds { get; private set; }
 
+        /// <summary>Whether the cluster is under the line now, its rescue window running: what the net's cut is heard for.</summary>
+        public readonly bool Cutting => BelowLineSeconds > 0f;
+
+        /// <summary>Whether the rescue window has run out: the game's gun is locked from here until the line is asked again.</summary>
+        public readonly bool WindowSpent => BelowLineSeconds >= ClusterHang.BELOW_LINE_GRACE;
+
         /// <summary>
-        /// Reads this frame's lowest ball against the line and advances the grace.
+        /// Reads this frame's lowest ball against the line and advances the rescue window.
         /// </summary>
         /// <param name="lowestBallY">World Y of the lowest ball still in the structure.</param>
         /// <param name="elapsed">
@@ -232,15 +223,11 @@ namespace Prazsky.BS3D.Levels
         /// </param>
         public ClusterLineVerdict Update(float lowestBallY, float elapsed)
         {
-            if (lowestBallY <= ClusterHang.DEATH_Y - ClusterHang.SWING_ALLOWANCE) return ClusterLineVerdict.PastAllowance;
-
-            //Otherwise the line has to be HELD rather than merely touched. No reset is needed when a level
+            //The line has to be HELD rather than merely touched, however deep (#1334). No reset is needed when a level
             //starts: every level begins with its cluster far above the line, so the first frame zeroes this.
             BelowLineSeconds = lowestBallY <= ClusterHang.DEATH_Y ? BelowLineSeconds + elapsed : 0f;
 
-            return BelowLineSeconds >= ClusterHang.BELOW_LINE_GRACE
-                ? ClusterLineVerdict.HeldTooLong
-                : ClusterLineVerdict.Alive;
+            return WindowSpent ? ClusterLineVerdict.HeldTooLong : ClusterLineVerdict.Alive;
         }
     }
 }
