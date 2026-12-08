@@ -245,10 +245,21 @@ namespace BS3D.Tools.LevelGen
         /// purest form. Six sectors over four inks leaves no two neighbours alike, wrap included.
         /// </para>
         /// <para>
-        /// Measured: 280 balls, margin 2, nothing alone, nothing in a pair, nothing recoloured, best single
-        /// shots <b>7 %, 9 %, 10 % and 11 %</b> — the tightest level of the block by a distance and near the
-        /// bottom of the pack's whole band, which is the mesh doing exactly what it is for. It is also the
-        /// lightest here, so the figure to watch in play is the budget rather than the groups.
+        /// <b>Each family its own pair of inks</b> (#1278): the ribs winding one way are red and yellow, the ribs
+        /// winding the other green and cyan, two ribs side by side never alike, so the weave reads from every side as
+        /// two families crossing. Every rib changes ink once, <see cref="BASKET_COURSE"/> courses from the bottom.
+        /// </para>
+        /// <para>
+        /// <b>Four ribs a family, and not three</b> (#1278): with three the shell is a looser mesh that a cut leaves
+        /// stretching, and it lost five deals of sixteen at the line in 13 shots; banded shorter it only played longer
+        /// and lost five to ten. Four make the diamonds smaller and the mesh tighter: 332 balls in 29 groups, four
+        /// colours, cleared by the play probe in 21 shots (18 to 24), none lost at the line, one deal of sixteen out of
+        /// balls, and the sag probe at rest hangs it 0 times in 5.
+        /// </para>
+        /// <para>
+        /// The owner (2026-12-08): it looks good, the length is right and it is fun, and aimed high from the start
+        /// without care it often reaches the line, "which is good" (his clears 17 and 18 shots, three losses at the
+        /// line).
         /// </para>
         /// <para>
         /// <b>Thirteen wide and not fifteen.</b> The shell reaches 4.4, which leaves three free columns in a
@@ -267,19 +278,19 @@ namespace BS3D.Tools.LevelGen
             Sky = DUNES_SKY,
             Music = MUSIC_COIL,
                 Balls = BALLS_COIL,
-            //24 since #1278 (48 before): the budget its prototype in two families takes by "A level's budget", set on
-            //this entry so the owner plays the prototype at it
+            //24 since #1278 (48 before), by "A level's budget": the probe's 21 and three, as the owner's clears (17
+            //and 18) and six
             Shots = 24,
             CeilingStep = 7,
             Occupied = (r, ang, i, depth) =>
                 BasketWall(r) && (BasketIsRim(i, depth) || BasketRib(ang, i) != 0),
             Colour = (r, ang, i, depth) =>
             {
-                BallType[] palette = { BallType.Type1, BallType.Type7, BallType.Type2, BallType.Type5 };
+                if (BasketIsRim(i, depth))
+                    return Band(BasketSector(ang), new[] { BallType.Type1, BallType.Type7, BallType.Type2, BallType.Type5 });
 
-                return BasketIsRim(i, depth)
-                    ? Band(BasketSector(ang), palette)
-                    : Band(BasketRib(ang, i) + i / BASKET_COURSE, palette);
+                int rib = BasketRib(ang, i);
+                return Band(rib + i / BASKET_COURSE, rib <= BASKET_RIBS ? BASKET_WARM : BASKET_COOL);
             },
         };
 
@@ -1557,10 +1568,10 @@ namespace BS3D.Tools.LevelGen
         private const float BASKET_RADIUS = 3.4f;
         private const float BASKET_WALL = 1.0f;
 
-        //Three ribs in each family, 120 degrees apart, winding 0.045 turns a level in opposite directions. The
-        //two families close on each other at 32 degrees a level, so a rib crosses one of the other family every
-        //fourth level - the diamond of the weave is about four levels tall and a quarter of the shell wide.
-        private const int BASKET_RIBS = 3;
+        //Four ribs in each family, 90 degrees apart, winding 0.045 turns a level in opposite directions. The
+        //two families close on each other at 32 degrees a level, so a rib crosses one of the other family about
+        //every third level. Three ribs a family crossed every fourth and lost at the line (see Basket).
+        private const int BASKET_RIBS = 4;
         private const float BASKET_TURN = 0.045f;
 
         /// <summary>Half a rib's angular width, in radians — 2.0 cells at <see cref="BASKET_RADIUS"/>.</summary>
@@ -1569,8 +1580,12 @@ namespace BS3D.Tools.LevelGen
         /// <summary>How many levels at the glass are a solid course all round. See <see cref="Basket"/>.</summary>
         private const int BASKET_RIM = 2;
 
-        /// <summary>How many levels one ink of a rib runs for.</summary>
-        private const int BASKET_COURSE = 4;
+        /// <summary>How many levels one ink of a rib runs for: a rib changes once, six courses from the bottom.</summary>
+        private const int BASKET_COURSE = 6;
+
+        /// <summary>The inks of the family winding one way (red, yellow) and of the one winding the other (green, cyan).</summary>
+        private static readonly BallType[] BASKET_WARM = { BallType.Type1, BallType.Type7 };
+        private static readonly BallType[] BASKET_COOL = { BallType.Type2, BallType.Type5 };
 
         /// <summary>How many sectors the rim is coloured in — six over four inks leaves no two neighbours alike.</summary>
         private const int BASKET_SECTORS = 6;
@@ -1586,18 +1601,17 @@ namespace BS3D.Tools.LevelGen
         /// Which rib owns a cell: 1…<see cref="BASKET_RIBS"/> for the family winding one way,
         /// <see cref="BASKET_RIBS"/>+1… for the family winding the other, 0 for the holes between them. A cell
         /// at a crossing belongs to the first family, which is what draws one rib passing over the other.
-        /// <paramref name="ribs"/> is how many ribs a family has.
         /// </summary>
-        private static int BasketRib(float ang, int i, int ribs = BASKET_RIBS)
+        private static int BasketRib(float ang, int i)
         {
             float twist = MathF.Tau * BASKET_TURN * i;
 
-            for (int k = 0; k < ribs; k++)
+            for (int k = 0; k < BASKET_RIBS; k++)
             {
-                float seat = MathF.Tau * k / ribs;
+                float seat = MathF.Tau * k / BASKET_RIBS;
 
                 if (MathF.Abs(WrapAngle(ang - seat - twist)) <= BASKET_RIB) return k + 1;
-                if (MathF.Abs(WrapAngle(ang - seat + twist)) <= BASKET_RIB) return ribs + k + 1;
+                if (MathF.Abs(WrapAngle(ang - seat + twist)) <= BASKET_RIB) return BASKET_RIBS + k + 1;
             }
 
             return 0;
@@ -1781,53 +1795,5 @@ namespace BS3D.Tools.LevelGen
         }
 
         #endregion
-
-        //THE BASKET IN TWO FAMILIES (#1278), A PROTOTYPE IN NO SET: the Desert's third level drawn under the owner's choice
-        //of 2026-12-08 (the Desert keeps its springy, slender levels and stays about 15 to 20 shots) and his rule of
-        //2026-12-05 (a level is a form, not a likeness, judged from every side). The shell, its rim and its turn stand;
-        //what changes is how many ribs weave it and how they are inked:
-        //
-        //  - FOUR RIBS A FAMILY (BASKET_WEAVE_RIBS, three before): the diamonds of the weave are smaller and every rib
-        //    crosses more of the others, so a cut leaves a tighter mesh to hang by. Three ribs a family lost five deals
-        //    of sixteen at the line; however the three were inked (bands of 1 to 4 courses), they lost five to ten.
-        //  - EACH FAMILY ITS OWN PAIR OF INKS: the ribs winding one way red and yellow, the ribs winding the other green
-        //    and cyan, two ribs side by side never alike, so the weave reads as two families crossing from every side.
-        //    Every rib changes ink once, BASKET_WEAVE_COURSE courses from the bottom. The rim keeps its six sectors.
-        private const int BASKET_WEAVE_RIBS = 4;
-        private const int BASKET_WEAVE_COURSE = 6;
-        private static readonly BallType[] BASKET_WARM = { BallType.Type1, BallType.Type7 };    //red, yellow
-        private static readonly BallType[] BASKET_COOL = { BallType.Type2, BallType.Type5 };    //green, cyan
-
-        /// <summary>
-        /// The basket in two families, played under Basket's own entry (<c>level=Basket levelfile=</c>, 24 shots and the
-        /// glass every 7): 332 balls, 29 groups and four colours where the basket as it ships has 280, 16 and four. At
-        /// that entry the play probe clears it in 21 shots (18 to 24, one deal of sixteen out of balls, none lost to the
-        /// line) where the shipped basket takes 13 and loses five; the sag probe, on the file with the glass at rest, hung
-        /// it 0 times in 5 (the shipped basket once, after its second shot).
-        /// </summary>
-        private static Design BasketInFamilies() => new()
-        {
-            File = "BasketFamilies.json",
-            Name = "BasketFamilies",
-            Grid = 13,
-            Depth = DUNES_DEPTH,
-            FieldLevels = DUNES_FIELD_LEVELS,
-            Scene = SceneKind.Desert,
-            Sky = DUNES_SKY,
-            Music = MUSIC_COIL,
-            Balls = BALLS_COIL,
-            Shots = 24,
-            CeilingStep = 7,
-            Occupied = (r, ang, i, depth) =>
-                BasketWall(r) && (BasketIsRim(i, depth) || BasketRib(ang, i, BASKET_WEAVE_RIBS) != 0),
-            Colour = (r, ang, i, depth) =>
-            {
-                if (BasketIsRim(i, depth))
-                    return Band(BasketSector(ang), new[] { BallType.Type1, BallType.Type7, BallType.Type2, BallType.Type5 });
-
-                int rib = BasketRib(ang, i, BASKET_WEAVE_RIBS);
-                return Band(rib + i / BASKET_WEAVE_COURSE, rib <= BASKET_WEAVE_RIBS ? BASKET_WARM : BASKET_COOL);
-            },
-        };
     }
 }

@@ -20,6 +20,12 @@ Pravidla:
 
 ---
 
+## 2026-12-08 — #1278 Basket povýšen, třetí v Poušti — desktop RDT-PC, Claude Code
+
+- **majitel (2026-12-08):** vypadá dobře, délka sedí, baví; když střílí od začátku vysoko a nesoustředí se, často prohraje na čáře, „což je dobře“.
+- **Hotovo:** `Basket()` má 4 žebra na rodinu (`BASKET_RIBS`), teplou a studenou dvojici inkoustů, `BASKET_COURSE` 6; prototyp pryč. Rozpočet 24 a sklo po 7 zůstávají: probe 21+3, jeho výhry 17 a 18 (+6). Řádek v tabulce rozpočtů.
+- Jeho hlášení z hraní (střela po prohře, krátká lhůta na čáře) jde do vlastního issue.
+
 ## 2026-12-08 — #1278 Basket ve dvou rodinách, prototyp — desktop RDT-PC, Claude Code
 
 - Dodaný Basket: 280 koulí, 16 skupin, 13 ran, **5 z 16 na čáře**, sag 1/5 po 2. ráně.

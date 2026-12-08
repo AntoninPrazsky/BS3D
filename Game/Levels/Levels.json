@@ -207,7 +207,7 @@
       "shots": 24,
       "minStars": 31,
       "ceilingStep": 7,
-      "par": 40
+      "par": 55
     },
     {
       "file": "Pendulum.json",
