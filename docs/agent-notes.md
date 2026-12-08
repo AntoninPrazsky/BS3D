@@ -20,6 +20,13 @@ Pravidla:
 
 ---
 
+## 2026-12-08 — #1278 Basket ve dvou rodinách, prototyp — desktop RDT-PC, Claude Code
+
+- Dodaný Basket: 280 koulí, 16 skupin, 13 ran, **5 z 16 na čáře**, sag 1/5 po 2. ráně.
+- ⚠ Kratší pásy dutou síť nezpevní: 3 žebra s pásy 1–4 kurzy prohrávala 5–10 z 16, jen se prodloužila. Pomohla až 4 žebra na rodinu (menší kosočtverce, hustší síť).
+- **Hotovo:** prototyp `BasketFamilies`: 4 žebra na rodinu, rodina vinutá jedním směrem červená/žlutá, druhá zelená/tyrkysová, každé žebro mění barvu jednou (6 kurzů od spodu), okraj po sektorech. 332 koulí, 29 skupin, 21 ran (18–24), 0 z 16 na čáře, 1 z 16 bez koulí, sag 0/5. Vstup Basketu 24 ran (dřív 48), sklo po 7.
+- Otevřené: verdikt (`basket.cmd`), pak povýšení.
+
 ## 2026-12-08 — #1278 Minaret povýšen, druhý v Poušti — desktop RDT-PC, Claude Code
 
 - **majitel (2026-12-08):** vypadá dobře, baví, ale mířením vysoko a se štěstím na nabité koule jde dohrát za pár ran → patří mezi první levely kapitoly, je rychlý a jednoduchý. Zůstává druhý, po Rope (hudba se nehýbe).
