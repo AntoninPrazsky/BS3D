@@ -209,7 +209,9 @@ namespace BS3D.Tools.LevelGen
             Sky = DUNES_SKY,
             Music = MUSIC_COIL,
                 Balls = BALLS_COIL,
-            Shots = 44,
+            //19 since #1278 (44 before): the budget its prototype in courses takes by "A level's budget", set on this
+            //entry so the owner plays the prototype at it
+            Shots = 19,
             CeilingStep = 8,
             Occupied = (r, ang, i, depth) => r <= MINARET_CORE || MinaretRamp(r, ang, i),
             Colour = (r, ang, i, depth) => r <= MINARET_CORE
@@ -1773,5 +1775,44 @@ namespace BS3D.Tools.LevelGen
         }
 
         #endregion
+
+        //THE MINARET IN COURSES (#1278), A PROTOTYPE IN NO SET: the Desert's second level drawn under the owner's choice of
+        //2026-12-08 (the Desert keeps its springy, slender levels and stays shorter than the length target, about 15 to 20
+        //shots) and his rule of 2026-12-05 (a level is a form, not a likeness, judged from every side). The core and the
+        //ramp winding round it stand cell for cell; what changes is how often their colour changes going up:
+        //
+        //  - THE RAMP CHANGES INK EVERY MINARET_BANDS_RAMP COURSES (MINARET_COURSE_RAMP before), red, gold and magenta by
+        //    turns, so it reads as a ribbon of steps winding up and is cut in many places, not four.
+        //  - THE CORE CHANGES EVERY MINARET_BANDS_CORE (MINARET_COURSE_CORE before), white and blue by turns. The core and
+        //    the ramp keep their own inks, so a shot never takes both, and each still holds what the other loses.
+        private const int MINARET_BANDS_CORE = 1;
+        private const int MINARET_BANDS_RAMP = 1;
+
+        /// <summary>
+        /// The minaret in courses, played under Minaret's own entry (<c>level=Minaret levelfile=</c>, 19 shots and the glass
+        /// every 8): 293 balls, 24 groups and five colours where the minaret as it ships has 293, 7 and five. At that entry
+        /// the play probe clears it in 16 shots (12 to 19, never out of balls, one deal of sixteen lost to the line) where
+        /// the shipped minaret takes 5 and loses three; the sag probe, on the file with the glass at rest, hung it 0 times
+        /// in 5 (the shipped minaret 2, after its first shot). Shorter bands made it sturdier: a core course cut leaves the
+        /// ramp a span of one course to bridge, where a band of four left it four.
+        /// </summary>
+        private static Design MinaretInCourses() => new()
+        {
+            File = "MinaretCourses.json",
+            Name = "MinaretCourses",
+            Grid = 15,
+            Depth = DUNES_DEPTH,
+            FieldLevels = DUNES_FIELD_LEVELS,
+            Scene = SceneKind.Desert,
+            Sky = DUNES_SKY,
+            Music = MUSIC_COIL,
+            Balls = BALLS_COIL,
+            Shots = 19,
+            CeilingStep = 8,
+            Occupied = (r, ang, i, depth) => r <= MINARET_CORE || MinaretRamp(r, ang, i),
+            Colour = (r, ang, i, depth) => r <= MINARET_CORE
+                ? Band(i / MINARET_BANDS_CORE, new[] { BallType.Type4, BallType.Type3 })
+                : Band(i / MINARET_BANDS_RAMP, new[] { BallType.Type1, BallType.Type7, BallType.Type6 }),
+        };
     }
 }
