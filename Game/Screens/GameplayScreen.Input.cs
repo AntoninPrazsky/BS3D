@@ -544,6 +544,15 @@ namespace BS3D.Screens
             //in CheckLevelLost, against the state of the field then.
             if (_run.Score.OutOfShots) return;
 
+            //The line's rescue window has run out (#1334): the verdict waits only for a shot already in the air, and one
+            //fired now would land after it - the owner's "a shot must never be fired once the game is over". Refused out
+            //loud, as a cutter aimed too high is, since a click that does nothing and says nothing reads as a dropped input
+            if (_run.LineWatch.WindowSpent)
+            {
+                Game.Audio.PlayShotRefused();
+                return;
+            }
+
             //Never refused for the elevation clamp (#1008): a shot pushed against it leaves along it (Cannon.FireDirection),
             //the stretch past it being only drawn, which keeps a tall level's unframed band closed (#431).
             //Refused only for a cutter aimed into the storeys the Cut may not strike (#692), on the owner's word "the effect as if

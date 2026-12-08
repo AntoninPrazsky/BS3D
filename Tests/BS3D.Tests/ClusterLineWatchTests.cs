@@ -4,17 +4,18 @@ using Xunit;
 namespace BS3D.Tests
 {
     /// <summary>
-    /// The death line as a rule over time (#239, #710): a crossing has to be HELD for the grace before the level is
-    /// lost, a frame back above the line starts the count again, and a ball further under than any swing goes is lost
-    /// at once. These are the promises the player's last-chance window rests on, stated without a window - and in
-    /// seconds, so the same crossing is the same window at 30 Hz and at 240.
+    /// The death line as a rule over time (#239, #710, #1334): a crossing has to be HELD for the rescue window before the
+    /// level is lost, however deep, and a frame back above the line starts the count again. These are the promises the
+    /// player's last-chance window rests on, stated without a window - and in seconds, so the same crossing is the same
+    /// window at 30 Hz and at 240.
     /// </summary>
     public class ClusterLineWatchTests
     {
-        //Under the line but inside the swing allowance: the case the grace is for
+        //Under the line but inside the swing allowance, and further under than any swing goes
         private const float SHALLOW = ClusterHang.DEATH_Y - 0.5f * ClusterHang.SWING_ALLOWANCE;
+        private const float DEEP = ClusterHang.DEATH_Y - 2f * ClusterHang.SWING_ALLOWANCE;
 
-        private static float HeldFor(float seconds, float framesPerSecond, out ClusterLineVerdict verdict)
+        private static float HeldFor(float seconds, float framesPerSecond, out ClusterLineVerdict verdict, float at = SHALLOW)
         {
             ClusterLineWatch watch = default;
             float dt = 1f / framesPerSecond;
@@ -23,7 +24,7 @@ namespace BS3D.Tests
 
             while (t < seconds - 1e-4f && verdict == ClusterLineVerdict.Alive)
             {
-                verdict = watch.Update(SHALLOW, dt);
+                verdict = watch.Update(at, dt);
                 t += dt;
             }
 
@@ -43,24 +44,29 @@ namespace BS3D.Tests
         [InlineData(30f)]
         [InlineData(60f)]
         [InlineData(240f)]
-        public void ACrossingHeldShorterThanTheGraceIsForgiven(float framesPerSecond)
+        public void ACrossingHeldShorterThanTheWindowIsForgiven(float framesPerSecond)
         {
-            //A second and a quarter: the owner's last-chance window is longer than the one second it used to be
-            HeldFor(1.25f, framesPerSecond, out ClusterLineVerdict verdict);
+            //Two and three quarter seconds, shallow and deep: the owner's three seconds to rescue it (#1334)
+            HeldFor(2.75f, framesPerSecond, out ClusterLineVerdict shallow);
+            HeldFor(2.75f, framesPerSecond, out ClusterLineVerdict deep, DEEP);
 
-            Assert.Equal(ClusterLineVerdict.Alive, verdict);
+            Assert.Equal(ClusterLineVerdict.Alive, shallow);
+            Assert.Equal(ClusterLineVerdict.Alive, deep);
         }
 
         [Theory]
         [InlineData(30f)]
         [InlineData(60f)]
         [InlineData(240f)]
-        public void ACrossingHeldForTheWholeGraceIsLostWithinAFrame(float framesPerSecond)
+        public void ACrossingHeldForTheWholeWindowIsLostWithinAFrame(float framesPerSecond)
         {
-            float held = HeldFor(ClusterHang.BELOW_LINE_GRACE + 1f, framesPerSecond, out ClusterLineVerdict verdict);
+            foreach (float at in new[] { SHALLOW, DEEP })
+            {
+                float held = HeldFor(ClusterHang.BELOW_LINE_GRACE + 1f, framesPerSecond, out ClusterLineVerdict verdict, at);
 
-            Assert.Equal(ClusterLineVerdict.HeldTooLong, verdict);
-            Assert.InRange(held, ClusterHang.BELOW_LINE_GRACE - 1e-3f, ClusterHang.BELOW_LINE_GRACE + 2f / framesPerSecond);
+                Assert.Equal(ClusterLineVerdict.HeldTooLong, verdict);
+                Assert.InRange(held, ClusterHang.BELOW_LINE_GRACE - 1e-3f, ClusterHang.BELOW_LINE_GRACE + 2f / framesPerSecond);
+            }
         }
 
         [Fact]
@@ -76,20 +82,29 @@ namespace BS3D.Tests
         }
 
         [Fact]
-        public void ABallFurtherUnderThanAnySwingGoesIsLostAtOnce()
+        public void TheCutIsHeardWhileTheWindowRunsAndTheGunLocksWhenItIsSpent()
         {
             ClusterLineWatch watch = default;
 
-            Assert.Equal(ClusterLineVerdict.PastAllowance,
-                watch.Update(ClusterHang.DEATH_Y - ClusterHang.SWING_ALLOWANCE - 0.01f, 1f / 60f));
+            watch.Update(DEEP, 1f / 60f);
+            Assert.True(watch.Cutting);
+            Assert.False(watch.WindowSpent);
+
+            watch.Update(DEEP, ClusterHang.BELOW_LINE_GRACE);
+            Assert.True(watch.WindowSpent);
+
+            //Saved: back above the line, nothing cuts and nothing is locked
+            watch.Update(ClusterHang.DEATH_Y + 0.1f, 1f / 60f);
+            Assert.False(watch.Cutting);
+            Assert.False(watch.WindowSpent);
         }
 
         [Fact]
-        public void TheGraceIsLongerThanTheLongestSwingEverMeasured()
+        public void TheWindowIsTheOwnersThreeSecondsAndLongerThanAnySwing()
         {
-            //Chest, #239: 35 swings, the longest 0.76 s. The grace is also the player's window now, so it only grows
+            //Chest, #239: 35 swings, the longest 0.76 s; the owner's three seconds to rescue it, #1334
             Assert.True(ClusterHang.BELOW_LINE_GRACE > 0.76f);
-            Assert.True(ClusterHang.BELOW_LINE_GRACE >= 1f);
+            Assert.Equal(3f, ClusterHang.BELOW_LINE_GRACE);
         }
     }
 }
