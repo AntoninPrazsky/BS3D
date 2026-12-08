@@ -20,6 +20,16 @@ Pravidla:
 
 ---
 
+## 2026-12-08 — #1014 pulz náhledu spojení, #1007 #1327 #1328 #1329 #1330 přijaté — desktop RDT-PC, Claude Code (bs3d-87)
+
+Verdikty ze stránky 32aj63nd4DYGLcWUMQ7bBd: #1007, #1327, #1328, #1329 a #1330 OK (zavřeno; u #1330 majitel chválí zpomalení zvuku). #1014 „Vrať“, ale funkce zůstává: koule se nemají rozsvítit hned, mají pulzovat z původní barvy do světlejší.
+
+Hotovo (merge f79cfff2): `JoinPulse`, kosinus od 0 do původních sil (0,14 / 0,06) na polovině frekvence ducha, vrchol na jeho držení. Nově přidaná koule najíždí půl pulzu od chvíle, kdy do skupiny přibyla. `JoinPulseTests`, video v `C:\Users\panrd\AI\output\join-pulse-1014`.
+
+⚠ Houpající se shluk přehazuje ducha mezi buňkami po desetinách sekundy; každá návštěva teď začíná z původní barvy, takže taková skupina svítí jen slabě. Zapsáno do „Not verified“ na #1014.
+
+Otevřené: #1014 čeká na nový verdikt (`verdict-eye`).
+
 ## 2026-12-08 — #1333 paleta klávesnice podle majitelova oka, #1331 a #1332 přijaté — desktop RDT-PC, Claude Code (bs3d-97)
 
 Verdikty ze stránky 32aj63nd4DYGLcWUMQ7bBd: #1331 OK, #1332 OK (zavřeno). #1333 „Vrať“, ale s pokynem kód i `keytest` ponechat a přeladit pět barev.
