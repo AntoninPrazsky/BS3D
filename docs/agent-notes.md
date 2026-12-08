@@ -20,6 +20,13 @@ Pravidla:
 
 ---
 
+## 2026-12-08 — #1278 Pagoda povýšena, čtvrtá ve Věži; Věž hotová — desktop RDT-PC, Claude Code
+
+- **Hotovo:** `PagodaColour` má patra z prototypu (5 barev, 41 skupin), kvadranty a jejich palety pryč, `PagodaTiers.json` smazán; Pagoda je 34. místo (po Leanovi), rozpočet 33 / sklo po 5 (sonda 30, 22–36; při 33 3 z 16 bez koulí; sag 0/5). Věž je překreslená celá, 10 z 10.
+- **majitel (2026-12-08):** dobrý jasný tvar, barvy vyvážené, baví; míří-li vysoko a má štěstí na nabité, dohraje ji za 8 ran se 70 navíc. Takový level smí být, ale v první polovině kapitoly.
+- Hudba jde s ní (`MusicOrder.STATED`, vapor).
+- ⚠ Po merge prototypu jsem nepřestavěl Game, takže `pagoda.cmd` hrál z binu starý rozpočet 78. Launcher bere rozpočet z `Levels.json` v binu: před předáním vždy `dotnet build Game`.
+
 ## 2026-12-08 — #1278 Pagoda v patrech, prototyp — desktop RDT-PC, Claude Code
 
 - **Hotovo:** prototyp `PagodaTiers` (`PagodaInTiers`, žádná sada), pagoda buňka po buňce; každý kurz je vnějšek a vnitřek, páry červená/bílá a zlatá/hnědá se střídají po kurzech. Střecha je lak venku a tělo uvnitř, patro je tělo venku a lak v srdci, špice modrá. Pět barev místo osmi, 41 skupin místo 33.

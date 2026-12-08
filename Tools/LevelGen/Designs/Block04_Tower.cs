@@ -733,8 +733,7 @@ namespace BS3D.Tools.LevelGen
 
         /// <summary>
         /// A pagoda whose every storey, eave and finial nests into the pockets of the course above - the
-        /// lattice's close packing built as architecture, and the block's opener because solid slabs
-        /// everywhere make it the safest build of the five. Twenty-four centred square courses whose width
+        /// lattice's close packing built as architecture. Twenty-four centred square courses whose width
         /// parity follows the level parity (odd widths on even layout levels, even on odd -
         /// <see cref="PAGODA_WIDTHS"/>), so a course's balls sit in the pockets of its neighbours and the
         /// three eave canopies cantilever outward one ball at a time. Read from below: a point-down finial
@@ -747,17 +746,21 @@ namespace BS3D.Tools.LevelGen
         /// spacing is never the thing to tune.
         /// </para>
         /// <para>
-        /// <b>The top level carries only the four core colours</b>, with brown, red and cyan living below
-        /// on always-shootable eaves and the tip - so the gate's FIRST check is the drop test, and the
-        /// agreed fallback if the endgame hangs off a single colour is recolouring the i=22..23 core band
-        /// into brown/red halves, never touching the schedule. The other measured worry is Roof C's brown
-        /// orphaning the red eave edge and the finial under it (~36 % on paper): if fusion across roof
-        /// courses pushes that up, its brown splits in two at the z-midline.
+        /// <b>Every course is two groups, and the colour says which part is a roof</b> (#1278): the courses take two pairs
+        /// of inks by turns (<see cref="PAGODA_EVEN"/>, <see cref="PAGODA_ODD"/>), so no group touches its like above,
+        /// below or beside it. A roof course is lacquer, red or gold, where it reaches past the storeys' footprint
+        /// (<see cref="PAGODA_FOOTPRINT"/>) and body, white or brown, over it; a storey course is body in its wall and
+        /// lacquer in its heart (<see cref="PAGODA_HEART"/>). From every side the roofs read as red and gold steps and the
+        /// storeys as white and brown between them, and the finial is blue: five colours and 41 groups, where the roofs
+        /// and storeys cut into quadrants made eight and 33. An outside and an inside do the quadrant cut's work, which
+        /// was to keep a course from being a plate the whole tower below hangs on.
         /// </para>
         /// <para>
-        /// Cores cannot chokepoint by construction: each storey stands on four independent quadrant
-        /// columns (<see cref="PAGODA_CORE_COLOURS"/>, rotated a step per storey), so releasing one colour
-        /// leaves three columns carrying the storey.
+        /// <b>Two groups a course make every storey a neck</b>: the owner played it on 2026-12-08 (a good clear shape,
+        /// balanced colours, fun) and, aiming high with the right balls loaded, cut it through and cleared it in 8 shots
+        /// with 70 to spare. Such a level may stay, and plays in the first half of the chapter, fourth, after Lean.
+        /// Measured (<c>LevelGen --play=Pagoda</c>, 16 deals): the probe, which never looks for the cut, clears it in 30
+        /// shots (22 to 36), at 33 out of balls in three deals, none lost to the line.
         /// </para>
         /// </summary>
         private static Design Pagoda() => new()
@@ -771,8 +774,8 @@ namespace BS3D.Tools.LevelGen
             Sky = 8,
             Music = MUSIC_TOWER,
             Balls = BALLS_TOWER,
-            //33 since #1279 (78 before): the budget its prototype in tiers takes by "A level's budget", set on this entry
-            //so the owner plays the prototype at it
+            //33 since #1279 (78 before) by "A level's budget": the probe's 30 and three, which runs it out of balls in
+            //three deals of sixteen; the owner's clears (8 to 27, cutting it through) and six ask for less
             Shots = 33,
             CeilingStep = 5,
             //A course is a centred square, so the one span test serves both indices
@@ -796,45 +799,16 @@ namespace BS3D.Tools.LevelGen
             5, 4, 5, 4,      //the top core storey, i=20..23, bonded to the glass
         };
 
-        //Where the roofs and core storeys sit, in layout levels (Bottom..Top inclusive), top storey first.
-        //A roof's Bottom course is its widest - the painted eave edge PagodaColour turns red. The index
-        //into PAGODA_CORES is also the rotation PagodaColour applies to the quadrant palette.
-        private static readonly (int Bottom, int Top)[] PAGODA_ROOFS = { (18, 19), (11, 13), (4, 7) };
-        private static readonly (int Bottom, int Top)[] PAGODA_CORES = { (20, 23), (14, 17), (8, 10) };
+        //The finial's top course: i = 0..3 are the point-down tip under the widest roof
         private const int PAGODA_FINIAL_TOP = 3;
 
-        //The core quadrants' palette, clockwise from NE, rotated one step per storey going down
-        //#285: {green, blue, yellow, magenta} until the owner reported this tower reading as randomly
-        //coloured. The storeys are the QUIET half of a pagoda - plastered wall and timber post, with two
-        //painted panels - and they have to stay out of the roofs, which carry the level's colour: the eaves
-        //are lacquer and gilt and the tiles are slate. None of these four is a roof ink, so no storey can
-        //merge into the roof above or below it, which is what the quadrant cut exists to prevent.
-        private static readonly BallType[] PAGODA_CORE_COLOURS =
-        {
-            BallType.Type4,   //white - plastered wall
-            BallType.Type3,   //blue - a painted panel
-            BallType.Type10,  //brown - timber post
-            BallType.Type2,   //green - a painted panel
-        };
+        private const float PAGODA_FOOTPRINT = 2f;   //the storeys' half-width, both parities (5 wide even, 4 odd)
+        private const float PAGODA_HEART = 1f;       //a storey's heart: 3x3 on an even course, 2x2 on an odd one
 
-        //The roofs' own two palettes, cut by quadrant and rotated a step per roof - see PagodaColour for
-        //the measurement that put them there. Two entries against four quadrants means a colour is two
-        //OPPOSITE sheets, which touch nowhere: the arrangement that cannot make a plate out of a course.
-        private static readonly BallType[] PAGODA_EAVE_COLOURS = { BallType.Type1, BallType.Type7 };   //lacquered eaves: red and gold. Red/orange measures 14.1 dE, the palette's TIGHTEST pair (#285); red/gold is 44.8
-        private static readonly BallType[] PAGODA_TILE_COLOURS = { BallType.Type11, BallType.Type12 }; //slate tiles: silver and navy. Brown/black measures 19.2 dE, the palette's fourth tightest (#285); silver/navy is 24.9
-
-        /// <summary>
-        /// Which quadrant of the tower a cell is in, 0..3 clockwise from NE - measured against the course's
-        /// own centre with the level's half-cell shift applied, so the cut lands in the same place at
-        /// either parity. Shared by the cores and the roofs since #255.
-        /// </summary>
-        private static int PagodaQuadrant(int x, int z, int i)
-        {
-            float dx = x + (i % 2) * HALF - PAGODA_CENTRE;
-            float dz = z + (i % 2) * HALF - PAGODA_CENTRE;
-
-            return dx >= 0f ? (dz >= 0f ? 0 : 1) : (dz >= 0f ? 3 : 2);
-        }
+        //Each course's pair, lacquer first and body second
+        private static readonly BallType[] PAGODA_EVEN = { BallType.Type1, BallType.Type4 };    //red, white
+        private static readonly BallType[] PAGODA_ODD = { BallType.Type7, BallType.Type10 };    //gold, brown
+        private const BallType PAGODA_FINIAL = BallType.Type3;                                  //blue
 
         /// <summary>
         /// Whether one index sits inside its level's course span. A course of width w starts at
@@ -849,46 +823,25 @@ namespace BS3D.Tools.LevelGen
         }
 
         /// <summary>
-        /// Brown roofs with a red eave edge on each roof's widest course, quadrant-columned core storeys,
-        /// and a cyan finial. The quadrant is read off the WORLD offset from the course centre - taking
-        /// the shift off the layout index is safe because <see cref="LevelEmitter.Emit"/> refuses an odd layout offset,
-        /// the same argument <see cref="LeanRadius"/> records - and the centre row and column of an
-        /// odd-width course fall to the >= side, so the quadrants are near-quarters, never below
-        /// <see cref="LevelGates.MIN_GROUP"/>.
+        /// A course's outside or inside, in its pair: a roof course (one wider than the footprint) is lacquer past the
+        /// footprint and body within it; a storey course is body in its wall and lacquer in its heart. Measured off the
+        /// world offset from the course centre, the level's half-cell shift taken off the layout index, which is safe
+        /// because <see cref="LevelEmitter.Emit"/> refuses an odd layout offset (the argument <see cref="LeanRadius"/>
+        /// records).
         /// </summary>
         private static BallType PagodaColour(int x, int z, int i)
         {
-            if (i <= PAGODA_FINIAL_TOP) return BallType.Type7;                       //gold - the gilded finial, one 30-ball group
+            if (i <= PAGODA_FINIAL_TOP) return PAGODA_FINIAL;
 
-            //THE ROOFS ARE CUT BY QUADRANT, and that is measured rather than drawn. A pagoda is a vertical
-            //CHAIN - core storey, roof, core storey, roof - so every roof is the sole link between what is
-            //above it and everything below, and painted one colour a course it was a plate: the top roof's
-            //brown course took 642 balls of 724 in one ball (88 %) and its red eave 606 (83 %), against a
-            //pack whose worst was 52. Cut into quadrants the same way the cores are, a colour is two
-            //opposite sheets that meet nowhere, so taking one leaves the other half of the roof holding the
-            //storey below - Bullseye's own fix, arriving on a tower.
-            for (int roof = 0; roof < PAGODA_ROOFS.Length; roof++)
-            {
-                (int bottom, int top) = PAGODA_ROOFS[roof];
-                if (i < bottom || i > top) continue;
+            float dx = MathF.Abs(x + (i % 2) * HALF - PAGODA_CENTRE);
+            float dz = MathF.Abs(z + (i % 2) * HALF - PAGODA_CENTRE);
+            float d = MathF.Max(dx, dz);
 
-                int quadrant = PagodaQuadrant(x, z, i);
+            BallType[] pair = i % 2 == 0 ? PAGODA_EVEN : PAGODA_ODD;
+            bool roof = PAGODA_WIDTHS[i] / 2f > PAGODA_FOOTPRINT + HALF;
+            bool lacquer = roof ? d > PAGODA_FOOTPRINT : d <= PAGODA_HEART;
 
-                return i == bottom
-                    ? Band(quadrant + roof, PAGODA_EAVE_COLOURS)
-                    : Band(quadrant + roof, PAGODA_TILE_COLOURS);
-            }
-
-            for (int storey = 0; storey < PAGODA_CORES.Length; storey++)
-            {
-                (int bottom, int top) = PAGODA_CORES[storey];
-                if (i < bottom || i > top) continue;
-
-                return PAGODA_CORE_COLOURS[(PagodaQuadrant(x, z, i) + storey) % PAGODA_CORE_COLOURS.Length];
-            }
-
-            //Unreachable: every course above the finial is a roof or a core by the schedule
-            return BallType.Type10;
+            return lacquer ? pair[0] : pair[1];
         }
 
         /// <summary>
@@ -1589,69 +1542,5 @@ namespace BS3D.Tools.LevelGen
         }
 
         #endregion
-
-        //THE PAGODA IN TIERS (#1278), A PROTOTYPE IN NO SET: the Tower's eighth level drawn to the length target and to five
-        //colours (it ships with eight), under the owner's rule of 2026-12-05 (a level is a form, not a likeness, judged from
-        //every side). The pagoda stands cell for cell (PAGODA_WIDTHS); what changes is its colour, and the colour now says
-        //which part is a roof and which a storey:
-        //
-        //  - EVERY COURSE IS TWO GROUPS, an outside and an inside, and the courses take two pairs of inks by turns
-        //    (PAGODA_TIERS_EVEN on even courses, PAGODA_TIERS_ODD on odd), so no group touches its like above, below or
-        //    beside it: Lean's rule, with the pairs split by what they are.
-        //  - A ROOF IS LACQUER OUTSIDE AND BODY INSIDE: the eave a roof course holds out past the storeys' footprint
-        //    (PAGODA_TIERS_FOOTPRINT) is red or gold, and the part over the storey under it white or brown.
-        //  - A STOREY IS BODY OUTSIDE AND LACQUER INSIDE: its wall white or brown, its heart (PAGODA_TIERS_HEART) red or gold.
-        //    From any side the roofs read as red and gold steps and the storeys as white and brown between them.
-        //  - THE FINIAL is one group of the fifth ink, under the widest roof.
-        private const float PAGODA_TIERS_FOOTPRINT = 2f;   //the storeys' half-width, both parities (5 wide even, 4 odd)
-        private const float PAGODA_TIERS_HEART = 1f;       //a storey's heart: 3x3 on an even course, 2x2 on an odd one
-
-        //Each course's pair, lacquer first and body second
-        private static readonly BallType[] PAGODA_TIERS_EVEN = { BallType.Type1, BallType.Type4 };    //red, white
-        private static readonly BallType[] PAGODA_TIERS_ODD = { BallType.Type7, BallType.Type10 };    //gold, brown
-        private const BallType PAGODA_TIERS_FINIAL = BallType.Type3;                                  //blue
-
-        /// <summary>
-        /// The pagoda in tiers, played under Pagoda's own entry (<c>level=Pagoda levelfile=</c>, 33 shots and the glass
-        /// every 5): 724 balls, 41 groups and five colours where the pagoda as it ships has 724, 33 and eight. At that entry
-        /// the play probe clears it in 28 shots (22 to 33, out of balls in three deals of sixteen, none lost to the line;
-        /// 30, 22 to 36, with balls to spare) where the shipped pagoda takes 26; the sag probe, on the file with the glass
-        /// at rest, hung it 0 times in 5 with the line never nearer than 6.1.
-        /// </summary>
-        private static Design PagodaInTiers() => new()
-        {
-            File = "PagodaTiers.json",
-            Name = "PagodaTiers",
-            Grid = 13,
-            Depth = 24,
-            FieldLevels = 32,
-            Scene = SceneKind.Mountain,
-            Sky = 8,
-            Music = MUSIC_TOWER,
-            Balls = BALLS_TOWER,
-            Shots = 78,
-            CeilingStep = 5,
-            OccupiedBlock = (x, z, i, depth) => InPagodaCourse(x, i) && InPagodaCourse(z, i),
-            BlockColour = PagodaTiersColour,
-        };
-
-        /// <summary>
-        /// A course's outside or inside, in its pair: a roof course (one wider than the footprint) is lacquer past the
-        /// footprint and body within it; a storey course is body in its wall and lacquer in its heart.
-        /// </summary>
-        private static BallType PagodaTiersColour(int x, int z, int i)
-        {
-            if (i <= PAGODA_FINIAL_TOP) return PAGODA_TIERS_FINIAL;
-
-            float dx = MathF.Abs(x + (i % 2) * HALF - PAGODA_CENTRE);
-            float dz = MathF.Abs(z + (i % 2) * HALF - PAGODA_CENTRE);
-            float d = MathF.Max(dx, dz);
-
-            BallType[] pair = i % 2 == 0 ? PAGODA_TIERS_EVEN : PAGODA_TIERS_ODD;
-            bool roof = PAGODA_WIDTHS[i] / 2f > PAGODA_TIERS_FOOTPRINT + HALF;
-            bool lacquer = roof ? d > PAGODA_TIERS_FOOTPRINT : d <= PAGODA_TIERS_HEART;
-
-            return lacquer ? pair[0] : pair[1];
-        }
     }
 }
