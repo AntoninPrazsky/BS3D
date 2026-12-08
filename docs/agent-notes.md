@@ -20,6 +20,16 @@ Pravidla:
 
 ---
 
+## 2026-12-08 — #1333 paleta klávesnice, druhé kolo — desktop RDT-PC, Claude Code (bs3d-97)
+
+Majitel v chatu na 39ae9533: 4 lepší, ale trochu do zelena; 10 moc do červena; 11 do zelena/azurova; zbytek dobře (9 a 13 sedí).
+
+Hotovo: 4 (1, .78, .64), 10 (.5, .25, .03), 11 (.46, .4, .36).
+
+Poučení: na G513 skoro stejné kanály svítí do zelena, takže bílá je tu červená > zelená > modrá. Slabý druhý kanál ztrácí tím víc, čím tmavší klávesa (hnědá s 0,4 zelené pořád červená).
+
+Zbývá: tři barvy znovu na jeho oko (`keytest`).
+
 ## 2026-12-08 — #1014 pulz náhledu spojení, #1007 #1327 #1328 #1329 #1330 přijaté — desktop RDT-PC, Claude Code (bs3d-87)
 
 Verdikty ze stránky 32aj63nd4DYGLcWUMQ7bBd: #1007, #1327, #1328, #1329 a #1330 OK (zavřeno; u #1330 majitel chválí zpomalení zvuku). #1014 „Vrať“, ale funkce zůstává: koule se nemají rozsvítit hned, mají pulzovat z původní barvy do světlejší.
