@@ -93,8 +93,10 @@ namespace BS3D.Tests
         /// <summary>
         /// The lift reaches the far field, and only from the outback: a <c>TerrainPass</c>'s cap is the far field's own unless
         /// a backdrop states another, the pass hands it to <c>FarField.Begin</c>, the outback's backdrop sets it to its config's
-        /// figure, and nothing else in Prazsky.Core sets it. No test can build a pass (it needs a graphics device), so these are
-        /// read off the source with its comments taken out.
+        /// figure, and nothing else in Prazsky.Core lifts it. The one other setter is the tropical's, which states its own
+        /// haze UNDER the cap (#1335: OpenGL ES drops the uniform FarField would read it back from), so it can only bring the
+        /// fade nearer, never the late start that drew the icesheet's line. No test can build a pass (it needs a graphics
+        /// device), so these are read off the source with its comments taken out.
         /// </summary>
         [Fact]
         public void TheOutbackPassAloneLiftsTheCap()
@@ -107,14 +109,21 @@ namespace BS3D.Tests
 
             Assert.Matches(@"_outbackPass\.FarFadeStartLatest\s*=\s*air\.HorizonHazeDistance\s*;", CodeOf(Repository.CoreSource("OutbackBackdrop.cs")));
 
+            //The tropical's statement is its haze held under the far field's own cap, the only form it may take
+            const string underTheCap = @"\.FarFadeStartLatest\s*=\s*MathF\.Min\(\s*[^;]*,\s*FarField\.FAR_FADE_START_LATEST\s*\)\s*;";
+            Assert.Matches(@"_tropicalPass" + underTheCap, CodeOf(Repository.CoreSource("TropicalBackdrop.cs")));
+
             foreach (string file in Directory.GetFiles(core, "*.cs", SearchOption.AllDirectories))
             {
                 string relative = Path.GetRelativePath(core, file);
                 if (relative.StartsWith("bin", StringComparison.Ordinal) || relative.StartsWith("obj", StringComparison.Ordinal)) continue;
 
-                bool sets = Regex.IsMatch(CodeOf(file), @"\.FarFadeStartLatest\s*=[^=]");
+                string code = CodeOf(file);
+                int sets = Regex.Matches(code, @"\.FarFadeStartLatest\s*=[^=]").Count;
+                int capped = Regex.Matches(code, underTheCap).Count;
                 bool outback = Path.GetFileName(file) == "OutbackBackdrop.cs";
-                Assert.True(sets == outback, $"{relative} {(sets ? "sets" : "does not set")} a pass's FarFadeStartLatest");
+                Assert.True((sets - capped > 0) == outback, $"{relative} {(sets - capped > 0 ? "lifts" : "does not lift")} a pass's FarFadeStartLatest");
+                Assert.True(capped == 0 || Path.GetFileName(file) == "TropicalBackdrop.cs", $"{relative} states a pass's FarFadeStartLatest under the cap");
             }
         }
 
