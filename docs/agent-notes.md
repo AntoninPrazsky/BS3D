@@ -20,6 +20,12 @@ Pravidla:
 
 ---
 
+## 2026-12-09 — #1278 Web povýšen, šestý v Poušti — desktop RDT-PC, Claude Code
+
+- Vlastník: tvar moderní, barvy vyvážené a k sobě se hodí; baví, nedá se useknout od stropu, odstřeluje se postupně, občas hezky zhoupne; patří kolem poloviny kapitoly (zůstává 6.).
+- **Hotovo:** `Web()` má čtyři vlákna modrá/zlatá střídavě (`WEB_SPOKES` 4, `WEB_THREADS` a `WebInFours` pryč). Rozpočet **25**, sklo po 7 (jeho čisté 16, 18, 19, 21 → 18,5 + 6; probe 19 + 3). Probe při 25: 19 (17–23), 0 z 16 bez koulí, 0 na čáře.
+- Otevřené: další Pouštní level (Crane) jako prototyp.
+
 ## 2026-12-09 — #1278 Web ve čtyřech, prototyp — desktop RDT-PC, Claude Code
 
 - Dodaný Web: 338 koulí, **8 barev**, 23 skupin, 19 ran (16–22) při 46, 0 na čáře; pět vláken v pěti barvách (pětičetné na čtyřčetné mřížce).

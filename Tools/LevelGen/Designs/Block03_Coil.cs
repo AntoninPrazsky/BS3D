@@ -430,7 +430,7 @@ namespace BS3D.Tools.LevelGen
         //THE ORDER IS A RAMP OF HOW MANY LOAD PATHS THE PLAYER HAS TO HOLD AT ONCE:
         //  Pendant - four chains to a ring, four hangers to a stone: it drops when all four are cut on one
         //            side of the ring (it plays third since #1278, before Basket: a lucky deal cuts it short).
-        //  Web     - one body on five threads: the same earned swing staged five times over, 5-4-3-2-1.
+        //  Web     - one body on four threads: the same earned swing staged four times over, 4-3-2-1.
         //  Crane   - two independent glass anchors: cut either and the machine still stands on the other.
         //  Mobile  - beams on ropes on beams: three swings at three depths, and shot ORDER decides them.
         //  Bridge  - two whole systems, cable-and-hanger above and beam-on-bearings below.
@@ -638,40 +638,45 @@ namespace BS3D.Tools.LevelGen
         }
 
         /// <summary>
-        /// A spider's orb web hanging point-down from the glass - a closed rim against the plate, five
-        /// spokes winding down to a hub, a spiral tie ring threading all five, and the spider itself hanging
-        /// in the middle of it. It is the one radial-planar layout in the campaign: the lattice plays a NET
-        /// here rather than a solid, which is geometry every player recognises on sight.
+        /// A spider's orb web hanging point-down from the glass - a closed rim against the plate, four
+        /// threads winding down to a hub, a tie ring threading all four, and the spider itself hanging
+        /// in the middle of it: a cone of threads over a red body, the same from every side.
         /// <para>
-        /// <b>It stages the longest earned-swing ramp in the pack.</b> One ink per spoke means one landed
-        /// ball takes exactly one whole thread, so the spider's support goes 5-4-3-2-1 and its idle sway
-        /// grows into a true pendulum on the last one. Nothing is orphaned on the way: a spoke cut anywhere
-        /// leaves its lower half slung through the tie ring off the other four, and the rim closes the top
-        /// so no shot at the rim can isolate a spoke root.
+        /// <b>It stages the longest earned-swing ramp in the pack.</b> One ink per thread, end to end, means
+        /// one landed ball takes exactly one whole thread, so the spider's support goes 4-3-2-1 and its idle
+        /// sway grows into a true pendulum on the last one. Nothing is orphaned on the way: a thread cut
+        /// anywhere leaves its lower half slung through the tie ring off the other three, and the rim closes
+        /// the top so no shot at the rim can isolate a thread's root.
         /// </para>
         /// <para>
-        /// <b>The rim is the anchor and is therefore never one ink.</b> It alternates white and black over
-        /// <see cref="WEB_RIM_SECTORS"/> sectors - an EVEN count, so the alternation survives the wrap - and
-        /// the spokes recolour the rim cells they land in, which is what puts all five thread colours on the
-        /// glass level as well. The tie ring is banded the same way over <see cref="WEB_TIE_SECTORS"/>.
+        /// <b>Five inks.</b> The threads are blue and gold by turns, the rim and the tie white and black over
+        /// <see cref="WEB_RIM_SECTORS"/> and <see cref="WEB_TIE_SECTORS"/> sectors - EVEN counts, so the
+        /// alternation survives the wrap - and the spider red. A thread keeps its own ink where it lands on
+        /// the rim. ⚠ Until #1278 it was five threads in five inks, eight colours with the rim and the spider,
+        /// and five-fold on a lattice that is four-fold about the axis, so the threads came out different
+        /// lumps from the walk. Threads banded in their two inks, so as to read as links, took 35 groups and
+        /// 29 shots at a band of 2 levels and 27 and 24 at 4: links lengthen a level as surely as colours do.
         /// </para>
         /// <para>
-        /// <b>The hub is meant to merge and the threads are not.</b> Five tubes of <see cref="WEB_THREAD"/>
+        /// <b>The hub is meant to merge and the threads are not.</b> Four tubes of <see cref="WEB_THREAD"/>
         /// converge, and below about rho 2 their discs overlap - that is the spider's thorax and it is
-        /// wanted. At the tie ring the spoke centres stand 3.5 cells apart against two tube radii of 2.6,
-        /// which is a cell of daylight, and that cell is the whole reason the web reads as five threads
-        /// rather than as Rope's shapeless column.
+        /// wanted. At the tie ring the thread centres stand about 4 cells apart (rho 2.9 times the square root
+        /// of two) against two tube radii of 2.6, which is daylight, and that daylight is the whole reason the
+        /// web reads as threads rather than as Rope's shapeless column.
         /// </para>
         /// <para>
-        /// Gate watch (#255), in the spec's order. FIRST spoke separateness on the BUILT lattice at levels
-        /// 5-8: if two threads fuse mid-height, raise <see cref="WEB_HUB"/> from 0.6 to 1.0 or drop
-        /// <see cref="WEB_THREAD"/> to 1.2 - never above the hub, where the merge is the thorax. SECOND the
-        /// rim and tie arcs off the MEASURED contact graph rather than off the angle: closed loops touch
-        /// themselves and the spokes cut the arcs where they land, so the sector counts are what get
-        /// re-solved if a colour reads as one giant group. THIRD the unshot spider's sag on five slender
-        /// threads against the death line - tune it up one level (<see cref="WEB_SPIDER_BOTTOM"/> to 2) if
-        /// it hangs low. The winding is 0.02 turns a level, safely under the block's 0.05 cap: do not
-        /// increase it for looks.
+        /// The winding is 0.02 turns a level, safely under the block's 0.05 cap: do not increase it for looks.
+        /// </para>
+        /// <para>
+        /// Measured: 314 balls in 23 groups, five colours; cleared by the play probe in 19 shots (17 to 23,
+        /// no deal of sixteen out of balls), none lost at the line, no flags, and the sag probe at rest hangs
+        /// it 0 times in 5.
+        /// </para>
+        /// <para>
+        /// The owner (2026-12-09): a modern shape with balanced colours, not overdone, that go well together;
+        /// fun, since it cannot be cleared at once by cutting it off the glass but has to be shot away bit by
+        /// bit, with a nice swing now and then; about the middle of the chapter, where it stays (his clears 16
+        /// to 21).
         /// </para>
         /// </summary>
         private static Design Web() => new()
@@ -685,9 +690,9 @@ namespace BS3D.Tools.LevelGen
             Sky = DUNES_SKY,
             Music = MUSIC_COIL,
             Balls = BALLS_COIL,
-            //22 since #1278 (46 before): the budget its prototype in fours takes by "A level's budget", set on this entry
-            //so the owner plays the prototype at it
-            Shots = 22,
+            //25 since #1278 (46 before), by "A level's budget": the owner's typical clear (18.5 of 16 to 21) and six, over
+            //the probe's 19 and three
+            Shots = 25,
             CeilingStep = 7,
             Occupied = (r, ang, i, depth) =>
                 WebRim(r, i, depth) || WebTie(r, i) || WebSpider(r, i)
@@ -695,14 +700,13 @@ namespace BS3D.Tools.LevelGen
             Colour = (r, ang, i, depth) =>
             {
                 //The spider first: the blob is ONE black body and the threads converge into it, so the cells
-                //inside WEB_SPIDER are its thorax rather than five thread ends meeting in the open
+                //inside WEB_SPIDER are its thorax rather than four thread ends meeting in the open
                 if (WebSpider(r, i)) return BallType.Type1;   //red - the one warm thing in the level
 
                 int spoke = WebSpoke(r, ang, i);
 
-                //A thread keeps its own ink where it lands on the rim, which is what stands all five spoke
-                //colours on the glass level beside the rim's own two
-                if (spoke != 0) return WEB_THREADS[spoke - 1];
+                //A thread keeps its own ink where it lands on the rim, blue and gold by turns round the four
+                if (spoke != 0) return spoke % 2 == 0 ? BallType.Type3 : BallType.Type7;   //blue, gold
 
                 return Band(SectorIndex(ang, 0f, WebRim(r, i, depth) ? WEB_RIM_SECTORS : WEB_TIE_SECTORS),
                     new[] { BallType.Type4, BallType.Type8 });   //white, black
@@ -723,11 +727,11 @@ namespace BS3D.Tools.LevelGen
         private const int WEB_TIE_BOTTOM = 6;
         private const int WEB_TIE_LEVELS = 2;
 
-        //The threads. Five of them, a tube of WEB_THREAD about a centre that walks out from WEB_HUB to
+        //The threads. Four of them, a tube of WEB_THREAD about a centre that walks out from WEB_HUB to
         //WEB_HUB + WEB_SPAN as it climbs - a radial step of 0.66 a level, so consecutive levels of one
         //thread always overlap, which is the only thing making a thread a thread rather than a stack of
         //discs. The winding is the Helix register at a fifth of its rate: visible, and nowhere near the cap.
-        private const int WEB_SPOKES = 5;
+        private const int WEB_SPOKES = 4;
         private const float WEB_THREAD = 1.3f;
         private const float WEB_HUB = 0.6f;
         private const float WEB_SPAN = 4.6f;
@@ -745,19 +749,6 @@ namespace BS3D.Tools.LevelGen
         //wrap; twelve is about a 3-cell arc at the rim and six about a 3-cell arc at the tie.
         private const int WEB_RIM_SECTORS = 12;
         private const int WEB_TIE_SECTORS = 6;
-
-        /// <summary>
-        /// One ink per thread, so a landed ball takes exactly one whole spoke and the spider's suspension
-        /// counts down 5-4-3-2-1. None of the five is the rim's white or black, and none is repeated.
-        /// </summary>
-        private static readonly BallType[] WEB_THREADS =
-        {
-            BallType.Type3,    //blue
-            BallType.Type5,    //cyan
-            BallType.Type6,    //magenta
-            BallType.Type2,    //green
-            BallType.Type10,   //brown
-        };
 
         private static bool WebRim(float r, int i, int depth) =>
             i >= depth - WEB_RIM_LEVELS && MathF.Abs(r - WEB_RIM) <= WEB_HOOP_HALF;
@@ -1759,73 +1750,5 @@ namespace BS3D.Tools.LevelGen
         }
 
         #endregion
-
-        //THE WEB IN FOURS (#1278), A PROTOTYPE IN NO SET: the Desert's sixth level under the owner's choice of 2026-12-08
-        //(springy, about 15 to 20 shots) and his rule of 2026-12-05 (a form, judged from every side). The web as it ships
-        //has five threads in five inks beside the rim's white and black and a red spider, eight colours; the lattice is
-        //four-fold about the axis, so five threads come out five different lumps from the walk. Here WEB_F_SPOKES threads
-        //wind down from the rim to the spider, blue and gold by turns, each one ink from the rim to the hub, so a landed ball
-        //still takes one whole thread and the spider's support counts down 4-3-2-1: five colours, the rim's two, the
-        //threads' two and the spider's red. Threads banded in their two inks every 2 levels read as links but took 35
-        //groups and 29 shots, every 4 levels 27 and 24.
-        private const int WEB_F_SPOKES = 4;
-
-        private static float WebFSpokeAngle(int k, int i) =>
-            MathF.Tau * ((float)k / WEB_F_SPOKES + WEB_TURNS_PER_LEVEL * (WEB_SPOKE_TOP - i));
-
-        /// <summary>Which thread owns a cell, 1..<see cref="WEB_F_SPOKES"/>, or 0: <see cref="WebSpoke"/> for a count of threads.</summary>
-        private static int WebFSpoke(float r, float ang, int i)
-        {
-            if (i < WEB_SPOKE_BOTTOM) return 0;
-
-            float rho = WebSpokeRadius(i);
-            float best = WEB_THREAD * WEB_THREAD;
-            int nearest = 0;
-
-            for (int k = 0; k < WEB_F_SPOKES; k++)
-            {
-                float squared = LateralDistanceSquared(r, ang, rho, WebFSpokeAngle(k, i));
-                if (squared > best) continue;
-
-                best = squared;
-                nearest = k + 1;
-            }
-
-            return nearest;
-        }
-
-        /// <summary>
-        /// The web in fours, played under Web's own entry (<c>level=Web levelfile=</c>, 22 shots and the glass every 7): 314
-        /// balls, 23 groups and five colours where the web as it ships has 338, 23 and eight. At that entry the play probe
-        /// clears it in 19 shots (17 to 22, one deal of sixteen out of balls, none lost to the line) and flags nothing, where
-        /// the shipped one took 19 (16 to 22) at 46; the sag probe, on the file with the glass at rest, hung it 0 times in 5.
-        /// </summary>
-        private static Design WebInFours() => new()
-        {
-            File = "WebFours.json",
-            Name = "WebFours",
-            Grid = 15,
-            Depth = WEB_DEPTH,
-            FieldLevels = DUNES_FIELD_LEVELS,
-            Scene = SceneKind.Desert,
-            Sky = DUNES_SKY,
-            Music = MUSIC_COIL,
-            Balls = BALLS_COIL,
-            Shots = 22,
-            CeilingStep = 7,
-            Occupied = (r, ang, i, depth) =>
-                WebRim(r, i, depth) || WebTie(r, i) || WebSpider(r, i)
-                || (i <= WEB_SPOKE_TOP && WebFSpoke(r, ang, i) != 0),
-            Colour = (r, ang, i, depth) =>
-            {
-                if (WebSpider(r, i)) return BallType.Type1;   //red
-
-                int spoke = WebFSpoke(r, ang, i);
-                if (spoke != 0) return spoke % 2 == 0 ? BallType.Type3 : BallType.Type7;   //blue, gold
-
-                return Band(SectorIndex(ang, 0f, WebRim(r, i, depth) ? WEB_RIM_SECTORS : WEB_TIE_SECTORS),
-                    new[] { BallType.Type4, BallType.Type8 });   //white, black
-            },
-        };
     }
 }

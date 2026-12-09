@@ -301,7 +301,7 @@ namespace BS3D.Tools.LevelGen
 
                 //3. THE DESERT - "The Coil" (#207). Every layout here hangs on SLENDER LINKS, so the cluster
                 //springs and swings instead of sitting there: strands twisted round each other, a ledge winding
-                //round a thin core, a woven shell, a weight on four ropes, a closed loop. The one block whose
+                //round a thin core, a woven shell, a weight on four ropes, a web of four threads, a closed loop. The one block whose
                 //style is a statement about the PHYSICS rather than about the silhouette — and the block that
                 //finally plays in the desert, which no level did.
                 //
@@ -564,7 +564,7 @@ namespace BS3D.Tools.LevelGen
             //never into the set - played with the Game's `levelfile=`, hung with `--sagfile=`, walked with
             //`--arrivalfile=` - so nothing the campaign counts (unlocks, blocks, ScoreSim's ceilings) moves.
             //The Concertina (#1290) is the owner's glass core, drawn so that it can be played: Prototype_Concertina.cs.
-            Design[] prototypes = { Butterfly(), Concertina(), WebInFours() };
+            Design[] prototypes = { Butterfly(), Concertina() };
 
             string campaignDir = LevelEmitter.OutDir;
             LevelEmitter.OutDir = Path.Combine(campaignDir, PROTOTYPES_DIR);
