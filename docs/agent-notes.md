@@ -20,6 +20,12 @@ Pravidla:
 
 ---
 
+## 2026-12-09 — #1278 Mobile ve čtyřech, prototyp — desktop RDT-PC, Claude Code
+
+- Dodaný Mobile: 148 koulí, **7 barev**, 19 skupin, 13 ran (6–20), LOTTERY (17 % kol „nikam“); plochý.
+- **Hotovo:** prototyp `MobileFours`: kříž po úhlopříčkách leží na skle (rameno + lanko zlaté jedním směrem, červené druhým), z konců lanka k příčkám (bílé/modré) se závažím na každém konci (fialové/zlaté), ze středu šachovnicový hřídel k fialové kapce. 330 koulí, 22 skupin, **5 barev**, 16 ran (14–19) při 19, 0 z 16 bez koulí, 0 na čáře, bez příznaků, sag 0/5. ⚠ Kříž na jediném hřídeli brána odmítla (jedna barva shodí vše). Vstup Mobile 19 (dřív 46).
+- Otevřené: verdikt (`mobile.cmd`), pak povýšení.
+
 ## 2026-12-09 — #1278 Crane povýšen, sedmý v Poušti — desktop RDT-PC, Claude Code
 
 - Vlastník: nesrovnatelně lepší než původní; napínavý (cluster jde pod čáru), několikrát zachránil ve třívteřinovém okně — „dobře, level pro zkušenější hráče“. Zůstává 7.
