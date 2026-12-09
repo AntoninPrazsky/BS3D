@@ -23,6 +23,10 @@ namespace BS3D.Audio
         /// <summary>The families whose order is stated, each by its recordings' file stems, first to last.</summary>
         internal static readonly IReadOnlyDictionary<string, string[]> STATED = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase)
         {
+            //Pendant moved from the Desert's fifth place to its third, short and so early (the owner, 2026-12-09), and took
+            //its recording with it (Punk 03); Basket and Pendulum, a place later each, kept theirs
+            ["ember"] = new[] { "ember", "ember-garage", "ember-punk-03", "ember-punk-01", "ember-punk-02" },
+
             //The Meadow opens on Pastoral (the owner, 2026-11-28); the main theme follows it, then the rest by name
             ["bloom"] = new[] { "bloom-pastoral" },
 

@@ -20,6 +20,13 @@ Pravidla:
 
 ---
 
+## 2026-12-09 — #1278 Pendant povýšen, třetí v Poušti — desktop RDT-PC, Claude Code
+
+- Vlastník: tvar hezký, baví; při štěstí na rozdání se dá dohrát na pár ran (useknout od skla), je kratší → patří na začátek kapitoly.
+- **Hotovo:** `Pendant()` má geometrii a barvy prototypu (`PendantInHarness` a staré pomocníky V pryč), hraje se **třetí** (Rope, Minaret, Pendant, Basket, Pendulum…); jeho nahrávka Punk 03 se stěhuje s ním přes `MusicOrder.STATED["ember"]` (`MusicOrderTests` bere rodinu bez pořadí z `magma`). Rozpočet 22, sklo po 8 (probe 19 + 3; jeho čisté 6, 10, 12, 14). Probe po povýšení: 19 (13–22), 2 z 16 bez koulí, 0 na čáře.
+- `ShotPushTests` měl Pendant jako „strand“: nový kámen na řetězech natáhne spoj o +0,065 (hranice 0,05) → vzorek je Crane, měření v #1342.
+- Otevřené: #1342; další Pouštní level (Web) jako prototyp.
+
 ## 2026-12-08 — #1278 Pendant v postroji, prototyp — desktop RDT-PC, Claude Code
 
 - Dodaný Pendant: 147 koulí, 7 barev, 11 skupin, 6 ran (4–15), LOTTERY + ONE-SHOT (hnědý kroužek shodí 63 %), plochý tvar V.

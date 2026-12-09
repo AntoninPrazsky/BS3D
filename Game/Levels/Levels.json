@@ -201,11 +201,20 @@
       "par": 35
     },
     {
+      "file": "Pendant.json",
+      "name": "Pendant",
+      "block": "The Coil",
+      "shots": 22,
+      "minStars": 31,
+      "ceilingStep": 8,
+      "par": 45
+    },
+    {
       "file": "Basket.json",
       "name": "Basket",
       "block": "The Coil",
       "shots": 24,
-      "minStars": 31,
+      "minStars": 33,
       "ceilingStep": 7,
       "par": 55
     },
@@ -214,18 +223,9 @@
       "name": "Pendulum",
       "block": "The Coil",
       "shots": 24,
-      "minStars": 33,
+      "minStars": 34,
       "ceilingStep": 7,
       "par": 55
-    },
-    {
-      "file": "Pendant.json",
-      "name": "Pendant",
-      "block": "The Coil",
-      "shots": 22,
-      "minStars": 34,
-      "ceilingStep": 8,
-      "par": 25
     },
     {
       "file": "Web.json",

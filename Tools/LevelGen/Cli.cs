@@ -304,7 +304,10 @@ namespace BS3D.Tools.LevelGen
                 //round a thin core, a woven shell, a weight on four ropes, a closed loop. The one block whose
                 //style is a statement about the PHYSICS rather than about the silhouette — and the block that
                 //finally plays in the desert, which no level did.
-                Rope(), Minaret(), Basket(), Pendulum(), Pendant(), Web(), Crane(), Mobile(), Bridge(), Knot(),
+                //
+                //PENDANT PLAYS THIRD since #1278, where it was fifth (the owner, 2026-12-09): a lucky deal cuts it off the
+                //glass in a few shots, and a short level goes early. Its recording moved with it (MusicOrder).
+                Rope(), Minaret(), Pendant(), Basket(), Pendulum(), Web(), Crane(), Mobile(), Bridge(), Knot(),
 
                 //4. THE MOUNTAINS - "The Tower". The layout is deeper than the camera frames, so a level's
                 //length is its height and it is worked from the underside up as the glass hands it down.
@@ -561,7 +564,7 @@ namespace BS3D.Tools.LevelGen
             //never into the set - played with the Game's `levelfile=`, hung with `--sagfile=`, walked with
             //`--arrivalfile=` - so nothing the campaign counts (unlocks, blocks, ScoreSim's ceilings) moves.
             //The Concertina (#1290) is the owner's glass core, drawn so that it can be played: Prototype_Concertina.cs.
-            Design[] prototypes = { Butterfly(), Concertina(), PendantInHarness() };
+            Design[] prototypes = { Butterfly(), Concertina() };
 
             string campaignDir = LevelEmitter.OutDir;
             LevelEmitter.OutDir = Path.Combine(campaignDir, PROTOTYPES_DIR);
