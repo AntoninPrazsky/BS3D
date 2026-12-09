@@ -20,6 +20,12 @@ Pravidla:
 
 ---
 
+## 2026-12-09 — #1278 Crane ve čtyřech, prototyp — desktop RDT-PC, Claude Code
+
+- Dodaný Crane: 152 koulí, **8 barev**, 12 skupin, 8 ran (5–12), 2 z 16 na čáře, LOTTERY, sag 1/5; plochý v jedné rovině.
+- **Hotovo:** prototyp `CraneFours`: stožár z prostředku skla (modro-bílé kurzy), čtyři zlatá ramena, čtyři lana od hlavy stožáru ke koncům ramen (červeno-bílé pásy po 3), červená lanka a břemena modré/bílé. 408 koulí, 22 skupin, **4 barvy**, 15 ran (12–18) při 18, 3 z 16 bez koulí, 0 na čáře, bez příznaků, sag 0/5. Každý člen vlastní barvou = LOTTERY (11–31, 14 % kol „nikam“). Vstup Crane 18 (dřív 46).
+- Otevřené: verdikt (`crane.cmd`), pak povýšení.
+
 ## 2026-12-09 — #1278 Web povýšen, šestý v Poušti — desktop RDT-PC, Claude Code
 
 - Vlastník: tvar moderní, barvy vyvážené a k sobě se hodí; baví, nedá se useknout od stropu, odstřeluje se postupně, občas hezky zhoupne; patří kolem poloviny kapitoly (zůstává 6.).
