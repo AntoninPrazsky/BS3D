@@ -431,7 +431,7 @@ namespace BS3D.Tools.LevelGen
         //  Pendant - four chains to a ring, four hangers to a stone: it drops when all four are cut on one
         //            side of the ring (it plays third since #1278, before Basket: a lucky deal cuts it short).
         //  Web     - one body on four threads: the same earned swing staged four times over, 4-3-2-1.
-        //  Crane   - two independent glass anchors: cut either and the machine still stands on the other.
+        //  Crane   - a mast and four stays from the glass: cut either and the arms still hang on the other.
         //  Mobile  - beams on ropes on beams: three swings at three depths, and shot ORDER decides them.
         //  Bridge  - two whole systems, cable-and-hanger above and beam-on-bearings below.
         //
@@ -482,7 +482,7 @@ namespace BS3D.Tools.LevelGen
 
         /// <summary>
         /// Which diagonal of a 2x2 member a cell is on, 0 or 1 - <see cref="Pendulum"/>'s trick, stated once
-        /// for the three machines that hang something on a four-cell link. A colour taken cuts one diagonal
+        /// for the machines that hang something on a four-cell link. A colour taken cuts one diagonal
         /// and leaves the other, so no single ink ever severs a rope, a hanger or a hook.
         /// <para>
         /// A diagonal is a group rather than two lonely balls only because the member is more than one level
@@ -808,56 +808,32 @@ namespace BS3D.Tools.LevelGen
         }
 
         /// <summary>
-        /// A tower crane with a load on the hook - the region's first level that is a MACHINE rather than a
-        /// shape, and the first anywhere whose statics the player dismantles in an order they choose, with a
-        /// different collapse each way. Cut the yellow stay and the jib tip drops a hand-span and springs
-        /// on the mast joint, the rope and load whipping under it while the counterweight see-saws; cut the
-        /// orange mast instead and the whole crane pendulums from the stay.
+        /// A tower crane turned four times (#1278): a mast hangs from the middle of the glass, four arms stand out from
+        /// its foot along the axes, four stays run from the mast's head down and out to the arms' tips, and a load hangs
+        /// on a rope under each tip. The same from every side, since the player walks round it (the owner's rule of
+        /// 2026-12-05).
         /// <para>
-        /// <b>⚠ #360 rebuilt its PROPORTIONS after a playtest read it as "I don't understand this one at
-        /// all".</b> Every member a tower crane has was already here and none of them read, because on a
-        /// grid of 13 the arm and the tower were the same size and the stay climbed as steeply as the mast
-        /// stood: the eye got an arch with lumps on it. The grid is 15 now, the jib twelve columns against a
-        /// six-course mast, and the stay falls a column a level instead of one every two - see the figures
-        /// below, each of which carries what it cost. The statics did not move: two independent ceiling
-        /// anchors, a counterweight on the short arm, a load on the long one.
+        /// <b>Two glass anchors is the second load path.</b> Cut a stay and its arm droops on the mast; cut the mast and the
+        /// arms hang on the stays alone, and the whole machine swings. ⚠ Until #1278 it was one crane drawn in one plane, two
+        /// cells deep: eight colours, 12 groups, and the probes cleared it in 8 shots (5 to 12), lost 2 of 16 at the line
+        /// and flagged it a lottery.
         /// </para>
         /// <para>
-        /// <b>Two independent glass anchors is the second load path, executed structurally.</b> The mast
-        /// stands a third of the way along the arm and the stepped stay comes down on its tip, so any single
-        /// member - or any single colour - leaves a working triangle. The stay steps one column inward per
-        /// level and each row shares a column with the one below, which is the region's parity rule and what
-        /// makes its cross-level contacts exist on both parities. Both spread into a four-column plate on the
-        /// top course, with one free column between them: sixteen anchor cells rather than eight, which is
-        /// what the longer arm cost and what the sag probe made them pay.
+        /// <b>Four colours, each on more than one kind of member.</b> The mast is blue and white courses of
+        /// <see cref="CRANE_BAND"/>, the arms gold, the stays red and white in bands of <see cref="CRANE_STAY_BAND"/> levels
+        /// (one pair of arms' stays out of step with the other's), the ropes red, the loads blue on one pair and white on the
+        /// other. ⚠ Each member in its own ink was a lottery (11 to 31 shots): once the stays were shot away the deal still
+        /// sent their red with nowhere to go (14 % of the rounds). Banded red and magenta it took 24 groups and 20 shots with
+        /// the same 14 %; red and white, 7 %.
         /// </para>
         /// <para>
-        /// <b>The mast is orange only ABOVE the jib.</b> Painting its two jib courses orange as well would put
-        /// the jib's own root into the mast's group, and cutting orange would then sever the jib and orphan
-        /// the counter-jib arm with its counterweight - which is the opposite of what the level is for. Left
-        /// as it is, the mast's ink drops nothing at all and hands the player the biggest swing in the
-        /// level. A jib segment is the shot that drops the arm: a readable payoff of about a third of the
-        /// cluster, priced by the drop test.
+        /// Measured: 408 balls in 22 groups; cleared by the play probe in 15 shots (12 to 18, three deals of sixteen out of
+        /// balls), none lost at the line, no flags, and the sag probe at rest hangs it 0 times in 5.
         /// </para>
         /// <para>
-        /// <b>Nothing here is a single-colour member except the two anchors.</b> The jib alternates silver
-        /// and blue in 2-cell segments so a jib shot strands nothing (root and tip are both anchored); the
-        /// counterweight is banded in 2-level brown and white courses (the Harp graft), so shooting a band
-        /// unbalances the see-saw the OTHER way and springs the tip up - a third staged swing at no
-        /// structural cost; and the hook rope is two diagonal inks, cyan holding the empty rope after red
-        /// has taken the load it is deliberately fused with. Brown sits against the jib's silver rather than
-        /// white against it, which is the one confusable pair this palette could have made.
-        /// </para>
-        /// <para>
-        /// Gate watch (#255), in the spec's order. FIRST every level-to-level contact of the stepped stay,
-        /// with the tool and not by eye; if a step loses contact, hold its x-pair a third level rather than
-        /// widening the row to three. SECOND unshot equilibrium: the 12-long jib torques the 2x2 mast and
-        /// the stay has to be measurably load-bearing, with the tip above the death line - the constants to
-        /// tune are the counterweight's depth (<see cref="CRANE_COUNTER_Z_HIGH"/>, spent down to 0 by #360)
-        /// and the height the hook hangs at, and never the jib length. It reads 2 of 5 on the sag probe
-        /// where the short-armed build read 1, both of them under the threshold that reports and inside the
-        /// probe's own run-to-run spread. THIRD the two joints the drawing depends on: the counterweight
-        /// hanging under the counter-jib, and the stay's foot meeting the jib at its outer end.
+        /// The owner (2026-12-09): incomparably better than the crane it replaced; tense, since the cluster can get under the
+        /// red line, and he rescued it in the three-second window a few times, which is good: a level for experienced
+        /// players that lets them show they can play (his clears 9 to 16, one lost at the line).
         /// </para>
         /// </summary>
         private static Design Crane() => new()
@@ -866,185 +842,102 @@ namespace BS3D.Tools.LevelGen
             Name = "Crane",
             Grid = CRANE_GRID,
             Depth = CRANE_DEPTH,
-            //Seventeen and not eighteen: the layout is thirteen deep and Emit refuses an odd offset, so the
-            //field gives up one level to keep the parity. It is still over sixteen, so the cluster hangs
-            //raised off the death line, and still under FRAMED_LEVELS, so the machine is framed whole
-            FieldLevels = 17,
+            FieldLevels = DUNES_FIELD_LEVELS,
             Scene = SceneKind.Desert,
             Sky = DUNES_SKY,
             Music = MUSIC_COIL,
-                Balls = BALLS_COIL,
-            //18 since #1278 (46 before): the budget its prototype in fours takes by "A level's budget", set on this entry
-            //so the owner plays the prototype at it
+            Balls = BALLS_COIL,
+            //18 since #1278 (46 before), by "A level's budget": the probe's 15 and three, and the owner's typical clear (12
+            //of 9 to 16) and six alike
             Shots = 18,
             CeilingStep = 7,
-            OccupiedBlock = (x, z, i, depth) =>
-            {
-                RigCentre(x, z, CRANE_GRID, out int cx, out int cz);
-
-                return CraneSteel(cx, cz, i);
-            },
-            BlockColour = (x, z, i) =>
-            {
-                RigCentre(x, z, CRANE_GRID, out int cx, out int cz);
-
-                return CraneColour(cx, cz, i);
-            },
+            OccupiedBlock = (x, z, i, depth) => CraneMember(x, z, i) != 0,
+            BlockColour = CraneColour,
         };
 
-        //THE CRANE'S OWN FIGURES. The machine lives between centred x -5 and 6 in a grid of 15 and between
-        //z -2 and 1, so one free column stands all round.
-        //
-        //⚠ THE PROPORTIONS ARE THE LEVEL'S SUBJECT AND NOT ITS DRESSING (#360). The first build drew every
-        //member of a real tower crane and a playtest still read it as "I don't understand this one at all":
-        //on a grid of 13 the jib spanned ten columns while the mast stood eight courses tall, so the arm and
-        //the tower carried the SAME weight in the silhouette and the pair read as an arch with lumps on it.
-        //A crane is recognised by one thing before any other - a horizontal far longer than the vertical it
-        //crosses - so the grid went to 15, the jib to twelve columns and the mast down to six courses, which
-        //is a arm-to-tower ratio of 2:1 where it was 1.2:1. Nothing about the statics moved: two independent
-        //ceiling anchors, a counterweight on the short arm and a load on the long one.
+        //THE CRANE'S OWN FIGURES, in a grid of 15 with a free column all round the loads
         private const byte CRANE_GRID = 15;
-        private const byte CRANE_DEPTH = 13;
+        private const int CRANE_DEPTH = 14;
 
-        //The mast: a 2x2 column from the jib's own courses up to the glass, standing a THIRD of the way
-        //along the arm rather than in its middle - which is what makes the short end read as a counter-jib
-        //and the long one as the jib. CRANE_MAST_ORANGE is where its INK starts, one level above the jib:
-        //see Crane() for what painting the jib's root in the mast's colour would do.
-        private const int CRANE_MAST_LOW = -3;
-        private const int CRANE_MAST_FOOT = 5;
-        private const int CRANE_MAST_ORANGE = 7;
+        /// <summary>The mast's half-width, from the arms' level up to the glass.</summary>
+        private const float CRANE_MAST = 1.5f;
 
-        //Where the mast spreads into its head — two courses, four columns, widening away from the stay so
-        //the two anchors never touch and stay two independent load paths.
-        private const int CRANE_MAST_HEAD = 11;
+        /// <summary>The arms: their lower level (they are two levels thick), half-width and reach along their axis.</summary>
+        private const int CRANE_ARM = 6;
+        private const float CRANE_ARM_HALF = 1.0f;
+        private const float CRANE_ARM_LENGTH = 5.5f;
 
-        //The jib: two courses across the whole span, the mast's own cells included - a short counter-jib to
-        //-5 and a long jib out to 6.
-        private const int CRANE_JIB_LOW = -5;
-        private const int CRANE_JIB_HIGH = 6;
-        private const int CRANE_JIB_BOTTOM = 5;
+        /// <summary>Where along an arm the stay lands and the rope hangs.</summary>
+        private const float CRANE_TIP = 5.0f;
 
-        //The counterweight under the counter-jib, and the hook rope under the jib tip: both hang from the
-        //jib's lower course across levels 4 and 5, and both are three courses tall.
-        //
-        //⚠ THE COUNTERWEIGHT'S DEPTH IS THE EQUILIBRIUM DIAL AND THE JIB'S LENGTH IS NOT, which this design's
-        //own gate watch said before #360 lengthened the jib and had to use it: three cells deep rather than
-        //four takes six balls off the far end of the short arm and the probe reads it. The hook hangs one
-        //level higher for the same reason - the load is the lowest thing in the level and the line is what
-        //it was measured against.
-        private const int CRANE_HUNG_BOTTOM = 2;
-        private const int CRANE_HUNG_TOP = 4;
-        private const int CRANE_COUNTER_LOW = -5;
-        private const int CRANE_COUNTER_Z_LOW = -2;
-        private const int CRANE_COUNTER_Z_HIGH = 0;
-        private const int CRANE_ROPE_LOW = 5;
+        /// <summary>How far out the stays leave the mast's head at the glass, and their radius round their line.</summary>
+        private const float CRANE_STAY_TOP = 2.5f;
+        private const float CRANE_STAY = 1.15f;
 
-        //The load on the hook: two courses at the bottom of the layout, wider than the rope in both axes so
-        //it reads as a slung block rather than as more rope.
+        /// <summary>A rope's radius round its line under a tip.</summary>
+        private const float CRANE_ROPE = 1.0f;
+
+        /// <summary>The loads: their top level, how many levels they are and their half-width.</summary>
         private const int CRANE_LOAD_TOP = 2;
-        private const int CRANE_LOAD_X_LOW = 4;
-        private const int CRANE_LOAD_X_HIGH = 6;
-        private const int CRANE_LOAD_Z_LOW = -2;
-        private const int CRANE_LOAD_Z_HIGH = 0;
+        private const int CRANE_LOAD_LEVELS = 2;
+        private const float CRANE_LOAD_HALF = 1.2f;
 
-        //The stay, the crane's SECOND glass anchor: 2-wide rows from the jib TIP up to the plate, stepping
-        //one column inward per level, foot first. Consecutive rows always share a column, which the region's
-        //parity rule makes a contact on both parities.
-        //
-        //⚠ ONE COLUMN A LEVEL AND NOT ONE EVERY TWO (#360). Stepped at half that rate it climbed as steeply
-        //as the mast stood, and two near-vertical members of the same width read as the two legs of an arch
-        //instead of as a tower and the cable that holds its arm out. At 45 degrees it is unmistakably a
-        //diagonal, and it lands where a stay belongs - on the jib's outer end, directly over the hook.
-        private const int CRANE_STAY_FOOT = 7;
-        //⚠ The last entry repeats rather than stepping on: one more column inward would put the stay's anchor
-        //plate against the mast's head at the plate, and the free column between them is what draws the two
-        //as two members. Holding an x-pair for an extra level is this region's own stated remedy.
-        private static readonly int[] CRANE_STAY_X = { 5, 4, 3, 2, 1, 0 };
+        /// <summary>How many levels one ink of the mast and of a stay runs for.</summary>
+        private const int CRANE_BAND = 2;
+        private const int CRANE_STAY_BAND = 3;
 
-        /// <summary>Whether a cell is part of the machine. Every member is stated in the centred frame.</summary>
-        private static bool CraneSteel(int cx, int cz, int i)
+        /// <summary>A cell's distances from the axis along x and z, in the world frame, so one rule draws all four arms.</summary>
+        private static void CraneOffsets(int x, int z, int i, out float u, out float v)
         {
-            if (RigRow(cz))
-            {
-                //The mast, from the jib's own courses up to the glass, spreading into a HEAD on its top two
-                //courses. ⚠ The head is structural before it is a drawing (#360): the longer jib doubled the
-                //torque on this level's two anchors and the sag probe answered at once - 4 of 5, and one of
-                //them under the line with the glass still at rest, which is the reading that means the
-                //layout and not the play. Sixteen anchor cells where there were eight halve the load, and a
-                //cat head is what a tower crane has up there anyway.
-                if (i >= CRANE_MAST_HEAD && RigWithin(cx, CRANE_MAST_LOW - 2, CRANE_MAST_LOW)) return true;
-
-                if (i >= CRANE_MAST_FOOT && RigWithin(cx, CRANE_MAST_LOW, CRANE_MAST_LOW + 1)) return true;
-
-                //The jib: two courses across the whole span.
-                //
-                //⚠ ONE COURSE WAS TRIED AND THE PHOTOGRAPH REFUSED IT (#360). Halving the arm's weight cost
-                //the sag probe nothing - 2 of 5 either way, the anchors having already been doubled - but a
-                //single course of twelve balls hanging off a mast at one third of its length DROOPS, and a
-                //jib that sags in the middle is the one thing that stops a crane reading as a crane. The
-                //second course is what makes the arm stiff enough to stay a horizontal line in play; the
-                //elevation this level is drawn in cannot show that and the running game can.
-                if (RigWithin(i, CRANE_JIB_BOTTOM, CRANE_JIB_BOTTOM + 1)
-                    && RigWithin(cx, CRANE_JIB_LOW, CRANE_JIB_HIGH)) return true;
-
-                //The stay, one row per level from its own table, spreading outward into its own anchor plate
-                //on the top course for the mast head's reason
-                if (i >= CRANE_STAY_FOOT)
-                {
-                    int low = CRANE_STAY_X[i - CRANE_STAY_FOOT];
-                    int high = low + (i == CRANE_DEPTH - 1 ? 3 : 1);
-
-                    if (RigWithin(cx, low, high)) return true;
-                }
-
-                //The hook rope
-                if (RigWithin(i, CRANE_HUNG_BOTTOM, CRANE_HUNG_TOP)
-                    && RigWithin(cx, CRANE_ROPE_LOW, CRANE_ROPE_LOW + 1)) return true;
-            }
-
-            //The counterweight, four cells deep in z rather than two: it is a mass and not a member
-            if (RigWithin(i, CRANE_HUNG_BOTTOM, CRANE_HUNG_TOP)
-                && RigWithin(cx, CRANE_COUNTER_LOW, CRANE_COUNTER_LOW + 1)
-                && RigWithin(cz, CRANE_COUNTER_Z_LOW, CRANE_COUNTER_Z_HIGH)) return true;
-
-            //The load on the end of the rope: two courses, and stated as a RANGE rather than as everything
-            //below its top, so raising the hook leaves the layout's bottom course empty instead of stretching
-            //the block down into it (#360)
-            return RigWithin(i, CRANE_LOAD_TOP - 1, CRANE_LOAD_TOP)
-                && RigWithin(cx, CRANE_LOAD_X_LOW, CRANE_LOAD_X_HIGH)
-                && RigWithin(cz, CRANE_LOAD_Z_LOW, CRANE_LOAD_Z_HIGH);
+            float shift = (i % 2) * HALF;
+            u = MathF.Abs(x + shift - (CRANE_GRID - 1) * HALF);
+            v = MathF.Abs(z + shift - (CRANE_GRID - 1) * HALF);
         }
 
-        private static BallType CraneColour(int cx, int cz, int i)
+        /// <summary>Which member owns a cell: 0 none, 1 the mast, 2 an arm, 3 a stay, 4 a rope, 5 a load.</summary>
+        private static int CraneMember(int x, int z, int i)
         {
-            //The mast above the jib, and the stay: the level's two glass anchors, one ink each, and the only
-            //two colours standing on the plate
-            //The head's two extra columns are the mast's and have to be asked for here as well, or they fall
-            //through to the stay's rule below and the tower comes out painted half in the cable's ink
-            if (i >= CRANE_MAST_ORANGE && RigWithin(cx, CRANE_MAST_LOW - 2, CRANE_MAST_LOW + 1))
-                return BallType.Type9;    //orange - the tower, in crane paint
+            CraneOffsets(x, z, i, out float u, out float v);
 
-            if (i >= CRANE_STAY_FOOT) return BallType.Type7;   //yellow - the stay, the same paint a shade off
+            if (i >= CRANE_ARM && u <= CRANE_MAST && v <= CRANE_MAST) return 1;
 
-            //The jib in 2-cell segments, the mast's own two columns included: the segments alternate so a
-            //jib shot strands nothing, and the middle one is the jib ROOT the counter-jib arm hangs on
-            if (RigWithin(i, CRANE_JIB_BOTTOM, CRANE_JIB_BOTTOM + 1))
-                //⚠ Silver and BLUE, where #285 left silver and black: a black segment reads as a hole in the
-                //arm at playing distance, and half the jib in holes is half a jib (#360). Blue is the mid
-                //value this palette has spare, and it keeps the two groups the alternation is for.
-                return Band((cx - CRANE_JIB_LOW) / 2, new[] { BallType.Type11, BallType.Type3 });   //the steel lattice: silver, blue
+            //Along whichever axis the cell is nearer
+            float along = MathF.Max(u, v), across = MathF.Min(u, v);
 
-            //The counterweight in 2-level courses (the Harp graft), brown against the jib's silver rather
-            //than white against it - the one confusable pair this palette could have made
-            if (RigWithin(cx, CRANE_COUNTER_LOW, CRANE_COUNTER_LOW + 1))
-                return Band((CRANE_HUNG_TOP - i) / 2, new[] { BallType.Type10, BallType.Type4 });   //brown, white
+            if (i == CRANE_ARM || i == CRANE_ARM + 1)
+                return along <= CRANE_ARM_LENGTH && across <= CRANE_ARM_HALF ? 2 : 0;
 
-            //The rope's two diagonals: cyan keeps the empty rope hanging after red has gone
+            if (i > CRANE_ARM + 1)
+            {
+                float t = (float)(CRANE_DEPTH - 1 - i) / (CRANE_DEPTH - 1 - (CRANE_ARM + 2));
+                float c = CRANE_STAY_TOP + (CRANE_TIP - CRANE_STAY_TOP) * t;
+
+                return (along - c) * (along - c) + across * across <= CRANE_STAY * CRANE_STAY ? 3 : 0;
+            }
+
             if (i > CRANE_LOAD_TOP)
-                return RigDiagonal(cx, cz) == 0 ? BallType.Type5 : BallType.Type1;   //cyan, red
+                return (along - CRANE_TIP) * (along - CRANE_TIP) + across * across <= CRANE_ROPE * CRANE_ROPE ? 4 : 0;
 
-            //The load, fused with the rope's red diagonal on purpose: shoot red, drop the load
-            return BallType.Type1;   //red
+            if (i > CRANE_LOAD_TOP - CRANE_LOAD_LEVELS)
+                return MathF.Abs(along - CRANE_TIP) <= CRANE_LOAD_HALF && across <= CRANE_LOAD_HALF ? 5 : 0;
+
+            return 0;
+        }
+
+        private static BallType CraneColour(int x, int z, int i)
+        {
+            CraneOffsets(x, z, i, out float u, out float v);
+            int pair = u >= v ? 0 : 1;
+
+            return CraneMember(x, z, i) switch
+            {
+                1 => (i / CRANE_BAND) % 2 == 0 ? BallType.Type3 : BallType.Type4,   //the mast: blue and white courses
+                2 => BallType.Type7,                                                  //the arms: gold
+                3 => ((CRANE_DEPTH - 1 - i) / CRANE_STAY_BAND + pair) % 2 == 0
+                    ? BallType.Type1 : BallType.Type4,                                //the stays: red and white
+                5 => pair == 0 ? BallType.Type3 : BallType.Type4,                     //the loads: blue, white
+                _ => BallType.Type1,                                                  //the ropes: red
+            };
         }
 
         /// <summary>
@@ -1752,101 +1645,5 @@ namespace BS3D.Tools.LevelGen
         }
 
         #endregion
-
-        //THE CRANE IN FOURS (#1278), A PROTOTYPE IN NO SET: the Desert's seventh level under the owner's choice of
-        //2026-12-08 (springy, about 15 to 20 shots) and his rule of 2026-12-05 (a form, judged from every side). The crane
-        //as it ships is drawn in one plane, eight colours, and a lottery the probe clears in 8 shots. Here a mast hangs
-        //from the middle of the glass, four arms stand out from its foot along the axes, four stays run from the mast's
-        //head down and out to the arms' tips, and a load hangs on a rope from each tip: a tower crane turned four times.
-        //Cut a stay and its arm droops on the mast; cut the mast and the arms hang on the stays alone. Four colours: the mast
-        //in blue and white courses of CRANE_F_BAND, the arms gold, the stays red and white in bands of CRANE_F_STAY_BAND
-        //levels (an arm's pair out of step with the other's), the ropes red, the loads blue on one pair and white on the other.
-        private const int CRANE_F_DEPTH = 14;
-        private const float CRANE_F_MAST = 1.5f;
-        private const int CRANE_F_ARM = 6;
-        private const float CRANE_F_ARM_HALF = 1.0f;
-        private const float CRANE_F_ARM_LENGTH = 5.5f;
-        private const float CRANE_F_TIP = 5.0f;
-        private const float CRANE_F_STAY_TOP = 2.5f;
-        private const float CRANE_F_STAY = 1.15f;
-        private const float CRANE_F_ROPE = 1.0f;
-        private const int CRANE_F_LOAD_TOP = 2;
-        private const int CRANE_F_LOAD_LEVELS = 2;
-        private const float CRANE_F_LOAD_HALF = 1.2f;
-        private const int CRANE_F_BAND = 2;
-        private const int CRANE_F_STAY_BAND = 3;
-
-        /// <summary>Which member owns a cell: 0 none, 1 the mast, 2 an arm, 3 a stay, 4 a rope, 5 a load.</summary>
-        private static int CraneFMember(int x, int z, int i)
-        {
-            float shift = (i % 2) * HALF;
-            float u = MathF.Abs(x + shift - (CRANE_GRID - 1) * HALF);
-            float v = MathF.Abs(z + shift - (CRANE_GRID - 1) * HALF);
-
-            if (i >= CRANE_F_ARM && u <= CRANE_F_MAST && v <= CRANE_F_MAST) return 1;
-
-            //Along whichever axis the cell is nearer, so one rule draws all four
-            float along = MathF.Max(u, v), across = MathF.Min(u, v);
-
-            if (i == CRANE_F_ARM || i == CRANE_F_ARM + 1)
-                return along <= CRANE_F_ARM_LENGTH && across <= CRANE_F_ARM_HALF ? 2 : 0;
-
-            if (i > CRANE_F_ARM + 1)
-            {
-                float t = (float)(CRANE_F_DEPTH - 1 - i) / (CRANE_F_DEPTH - 1 - (CRANE_F_ARM + 2));
-                float c = CRANE_F_STAY_TOP + (CRANE_F_TIP - CRANE_F_STAY_TOP) * t;
-
-                return (along - c) * (along - c) + across * across <= CRANE_F_STAY * CRANE_F_STAY ? 3 : 0;
-            }
-
-            if (i > CRANE_F_LOAD_TOP)
-                return (along - CRANE_F_TIP) * (along - CRANE_F_TIP) + across * across <= CRANE_F_ROPE * CRANE_F_ROPE ? 4 : 0;
-
-            if (i > CRANE_F_LOAD_TOP - CRANE_F_LOAD_LEVELS)
-                return MathF.Abs(along - CRANE_F_TIP) <= CRANE_F_LOAD_HALF && across <= CRANE_F_LOAD_HALF ? 5 : 0;
-
-            return 0;
-        }
-
-        /// <summary>
-        /// The crane in fours, played under Crane's own entry (<c>level=Crane levelfile=</c>, 18 shots and the glass every
-        /// 7): 408 balls, 22 groups and four colours where the crane as it ships has 152, 12 and eight. At that entry the
-        /// play probe clears it in 15 shots (12 to 18, three deals of sixteen out of balls, none lost to the line) and flags
-        /// nothing, where the shipped one took 8 (5 to 12), lost 2 of 16 at the line and was flagged a lottery; the sag
-        /// probe, on the file with the glass at rest, hung it 0 times in 5. Stays and ropes all red cleared in 17 (11 to 31),
-        /// a lottery: once a member's colour was shot away the deal had nowhere to send it (14 % of the rounds). Stays banded
-        /// red and magenta took 24 groups and 20 shots with the same 14 %; banded red and white, 7 %.
-        /// </summary>
-        private static Design CraneInFours() => new()
-        {
-            File = "CraneFours.json",
-            Name = "CraneFours",
-            Grid = CRANE_GRID,
-            Depth = CRANE_F_DEPTH,
-            FieldLevels = DUNES_FIELD_LEVELS,
-            Scene = SceneKind.Desert,
-            Sky = DUNES_SKY,
-            Music = MUSIC_COIL,
-            Balls = BALLS_COIL,
-            Shots = 18,
-            CeilingStep = 7,
-            OccupiedBlock = (x, z, i, depth) => CraneFMember(x, z, i) != 0,
-            BlockColour = (x, z, i) =>
-            {
-                float shift = (i % 2) * HALF;
-                float u = MathF.Abs(x + shift - (CRANE_GRID - 1) * HALF);
-                float v = MathF.Abs(z + shift - (CRANE_GRID - 1) * HALF);
-                int pair = u >= v ? 0 : 1;
-
-                return CraneFMember(x, z, i) switch
-                {
-                    1 => (i / CRANE_F_BAND) % 2 == 0 ? BallType.Type3 : BallType.Type4,   //the mast: blue and white courses
-                    2 => BallType.Type7,                                                      //the arms: gold
-                    3 => ((CRANE_F_DEPTH - 1 - i) / CRANE_F_STAY_BAND + pair) % 2 == 0 ? BallType.Type1 : BallType.Type4,
-                    5 => pair == 0 ? BallType.Type3 : BallType.Type4,                         //the loads: blue, white
-                    _ => BallType.Type1,                                                      //the ropes: red
-                };
-            },
-        };
     }
 }
