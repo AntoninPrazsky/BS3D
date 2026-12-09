@@ -258,10 +258,10 @@
       "file": "Bridge.json",
       "name": "Bridge",
       "block": "The Coil",
-      "shots": 22,
+      "shots": 24,
       "minStars": 40,
       "ceilingStep": 7,
-      "par": 35
+      "par": 55
     },
     {
       "file": "Knot.json",

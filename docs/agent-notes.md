@@ -20,6 +20,13 @@ Pravidla:
 
 ---
 
+## 2026-12-09 — #1278 Bridge povýšen, devátý v Poušti — desktop RDT-PC, Claude Code
+
+- Vlastník: vypadá dobře, baví, délka sedí; může se prověsit, což se mu líbí. Zůstává 9.
+- **Hotovo:** `Bridge()` má geometrii a barvy prototypu (plochý most, `BridgeSteel` a `BridgeInFours` pryč). Rozpočet **24**, sklo po 7 (jeho čisté 17, 19 → 18 + 6; probe 19 + 3). Probe při 24: 19 (13–22), 0 z 16 bez koulí, 2 na čáře.
+- ⚠ `Program` je partial přes všechny bloky: `BRIDGE_DECK` už měl Big Top → konstanta se jmenuje `BRIDGE_DECK_LEVEL`.
+- Otevřené: Knot (boss kapitoly) jako prototyp.
+
 ## 2026-12-09 — #1278 Bridge ve čtyřech, prototyp — desktop RDT-PC, Claude Code
 
 - Dodaný Bridge: 304 koulí, **8 barev**, 25 skupin, 15 ran (9–19), 1 z 16 na čáře, LOTTERY; plochý.

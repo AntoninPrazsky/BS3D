@@ -433,7 +433,7 @@ namespace BS3D.Tools.LevelGen
         //  Web     - one body on four threads: the same earned swing staged four times over, 4-3-2-1.
         //  Crane   - a mast and four stays from the glass: cut either and the arms still hang on the other.
         //  Mobile  - a cross on the glass, bars on its ropes, weights on the bars: shot ORDER decides the tips.
-        //  Bridge  - two whole systems, cable-and-hanger above and beam-on-bearings below.
+        //  Bridge  - two whole systems round a square, cable-and-hanger and deck-on-bearings.
         //
         //EVERY MEMBER IS TWO CELLS DEEP IN Z (RIG_ROW_LOW) unless its own doc says otherwise (Pendant, drawn
         //round its axis since #1278, is not), and every
@@ -1071,43 +1071,33 @@ namespace BS3D.Tools.LevelGen
         }
 
         /// <summary>
-        /// A suspension bridge hanging under the glass - and the level that breaks the block's deepest
-        /// assumption, because every other slender layout in the game hangs DOWN a chain of members and this
-        /// one SPANS SIDEWAYS. The player chooses whether it dies as a bridge or as a swing: take a cable
-        /// first and the span lists to one side and shivers on the survivor, take the bearings first and the
-        /// whole roadway pendulums on four slender hangers.
+        /// A suspension bridge closed into a square (#1278): four pylons hang from the glass at the corners, a cable sags
+        /// between each two of them, a hanger comes down from each cable's middle, and a deck runs round the square on the
+        /// pylons' feet. From every side it is a suspension bridge, since the player walks round it (the owner's rule of
+        /// 2026-12-05).
         /// <para>
-        /// <b>Two fully independent structural systems</b> are the block's second-load-path rule built as
-        /// the level's entire dramaturgy: cable-and-hanger above, beam-on-bearings below. Each pylon is a
-        /// closed portal (two legs under one cap), each cable is one of a pair in its own z plane, and the
-        /// deck is a beam seated on both pylons - so no single release anywhere takes a structural system
-        /// with it, and the drop test reads the whole level in single figures.
+        /// <b>Two whole systems</b> are the block's second-load-path rule built as the level's dramaturgy: take the bearings
+        /// (the deck's corners, inside the pylons' feet) and the deck hangs on the hangers; take the cables and it rests on
+        /// the bearings; take a pylon and its two sides lean on the other three. ⚠ Until #1278 it was one bridge drawn in one
+        /// plane: eight colours, and a lottery the probe cleared in 15 shots (9 to 19).
         /// </para>
         /// <para>
-        /// <b>The catenary is drawn as 2-level columns that overlap by one level at every step</b>, which is
-        /// the Trellis-class trap answered by construction rather than by luck: consecutive columns share a
-        /// level, so their contact is a plain same-level neighbour and no parity diagonal has to be right
-        /// for the cable to hold. The outermost column stands beside the leg at the same two levels, which
-        /// is how each cable reaches its anchorage.
+        /// <b>Four colours, each on two kinds of member.</b> Blue and white are the pylons' bands of
+        /// <see cref="BRIDGE_PYLON_BAND"/> levels (a diagonal pair out of step with the other, so no colour cuts all four)
+        /// and the deck's segments of <see cref="BRIDGE_SEGMENT"/>; red and gold are the cables and the hangers, a cable red
+        /// on one pair of sides with a gold hanger and gold on the other with a red one.
         /// </para>
         /// <para>
-        /// <b>The bearings are DECK and not leg.</b> The deck's end cells sit inside the legs' own
-        /// footprint, and colouring them with the deck is what makes "unseat the span" a shot rather than a
-        /// demolition: the deck alternates white and blue in 2-cell segments, so taking a bearing segment
-        /// frees one end and strands no island. The hangers are magenta and olive in
-        /// <see cref="RigDiagonal"/>'s pairs (the Harp graft) so no ink ever drops all four posts and the
-        /// unseated deck's swing deepens post by post, 4-3-2-1, before the last one lets go - olive is in
-        /// nothing else in the level.
+        /// <b>The deck is the weight that loses it.</b> Two cells wide it took 528 balls and lost 4 of 16 deals at the line;
+        /// the narrow deck hung a level higher, on longer hangers, lost 7.
         /// </para>
         /// <para>
-        /// Gate watch (#255), in the spec's order. FIRST the cable connectivity gate, before any colouring:
-        /// every column must reach the next one and both ends must reach their legs; if a step ever loses
-        /// contact, flatten the catenary by repeating a level pair across two columns rather than thickening
-        /// the cable. SECOND the full per-colour drop test - only the green caps stand at the glass, so
-        /// every other colour's survival is argued through the legs and the deck; shorten the deck's
-        /// segments to an irregular run if a release strands an island. THIRD the hangers' contacts both
-        /// ways, to the cable above through the shared column and to the deck below through the shared row.
-        /// The margin is two columns at grid 15 and the pylons must not be widened to spend it.
+        /// Measured: 456 balls in 28 groups; cleared by the play probe in 19 shots (13 to 22, no deal of sixteen out of
+        /// balls), two of sixteen lost at the line, no flags, and the sag probe at rest hangs it 0 times in 5.
+        /// </para>
+        /// <para>
+        /// The owner (2026-12-09): it looks good, is fun and the length is right; it can sag, and he likes that (his clears
+        /// 17 and 19).
         /// </para>
         /// </summary>
         private static Design Bridge() => new()
@@ -1120,136 +1110,82 @@ namespace BS3D.Tools.LevelGen
             Scene = SceneKind.Desert,
             Sky = DUNES_SKY,
             Music = MUSIC_COIL,
-                Balls = BALLS_COIL,
-            //22 since #1278 (48 before): the budget its prototype in fours takes by "A level's budget", set on this entry
-            //so the owner plays the prototype at it
-            Shots = 22,
+            Balls = BALLS_COIL,
+            //24 since #1278 (48 before), by "A level's budget": the owner's typical clear (18 of 17 and 19) and six, over
+            //the probe's 19 and three
+            Shots = 24,
             CeilingStep = 7,
-            OccupiedBlock = (x, z, i, depth) =>
+            OccupiedBlock = (x, z, i, depth) => BridgeMember(x, z, i, out _, out _, out _) != 0,
+            BlockColour = (x, z, i) => BridgeMember(x, z, i, out int side, out float along, out int pair) switch
             {
-                RigCentre(x, z, BRIDGE_GRID, out int cx, out int cz);
-
-                return BridgeSteel(cx, cz, i);
-            },
-            BlockColour = (x, z, i) =>
-            {
-                RigCentre(x, z, BRIDGE_GRID, out int cx, out int cz);
-
-                return BridgeColour(cx, cz, i);
+                //The pylons in bands, a diagonal pair out of step with the other, so no colour cuts all four
+                1 => (pair + (BRIDGE_DEPTH - 1 - i) / BRIDGE_PYLON_BAND) % 2 == 0 ? BallType.Type3 : BallType.Type4,
+                //The deck in segments along its side, the bearings at the corners its own
+                2 => ((int)MathF.Floor((along + BRIDGE_CORNER + BRIDGE_DECK_HALF) / BRIDGE_SEGMENT) + side) % 2 == 0
+                    ? BallType.Type4 : BallType.Type3,
+                3 => side == 0 ? BallType.Type1 : BallType.Type7,   //the cables: red across x, gold across z
+                _ => side == 0 ? BallType.Type7 : BallType.Type1,   //the hangers: the other ink
             },
         };
 
-        //THE BRIDGE'S OWN FIGURES. The span reaches centred x -5 to 5 and z -3 to 2 in a grid of 15, so two
-        //free columns stand all round - the widest margin in the region, and it is not to be spent.
+        //THE BRIDGE'S OWN FIGURES, in a grid of 15 with a free column all round the deck
         private const byte BRIDGE_GRID = 15;
-        private const byte BRIDGE_DEPTH = 12;
+        private const int BRIDGE_DEPTH = 14;
 
-        //The four legs: two lines in x, folded together by Math.Abs, and two planes in z, folded together by
-        //BridgePlane. A leg is 2x2 in plan and runs from the deck's own courses to the glass.
-        private const int BRIDGE_LEG_X = 4;
-        private const int BRIDGE_LEG_BOTTOM = 3;
+        /// <summary>How far out along each axis the pylons stand, and their half-width.</summary>
+        private const float BRIDGE_CORNER = 4.5f;
+        private const float BRIDGE_PYLON = 1.0f;
 
-        //Which fold index the cable planes are: 1 and 2 are the two rows either side of the deck's middle,
-        //and everything structural except the deck and the caps stands in them.
-        private const int BRIDGE_PLANE_LOW = 1;
-
-        //The portal caps: two courses joining each pylon's legs across the middle rows, and the only thing
-        //in the level that stands ON the glass.
-        private const int BRIDGE_CAP_BOTTOM = 10;
-
-        //The deck: two courses seated on the pylons, four rows deep, its end cells shared with the legs.
-        //
-        //⚠ #360 WIDENED IT BY A COLUMN EACH SIDE AND THE PROBE TOOK IT BACK. The intent was a roadway that
-        //reads as a span rather than as a panel between two towers - but the two free columns all round are
-        //this region's widest margin and are not to be spent, so the extra column landed INSIDE the legs'
-        //own footprint instead of past it: sixteen more balls at the ends of the span, no overhang to show
-        //for them, and the sag probe went from 2 of 5 to 3 of 5 and stayed there over three runs. A change
-        //that costs a level a step of sag and gives the eye nothing is not a change.
-        private const int BRIDGE_DECK_BOTTOM = 3;
-        private const int BRIDGE_DECK_X = 4;
-
-        //The four hangers, two columns out from the middle on either side.
-        private const int BRIDGE_HANGER_BOTTOM = 5;
-        private const int BRIDGE_HANGER_X = 1;
+        /// <summary>The deck's lower level (it is two levels thick) and its half-width.</summary>
+        private const int BRIDGE_DECK_LEVEL = 3;
+        private const float BRIDGE_DECK_HALF = 0.6f;
 
         /// <summary>
-        /// The catenary's lower level at each column out from the middle - the cable is a 2-level column at
-        /// every step, so consecutive steps OVERLAP by one level and their contact is a same-level
-        /// neighbour rather than a parity diagonal. See <see cref="Bridge"/> for why that matters.
+        /// The cables: their half-width, the level they leave the pylons at and how far they sag to a side's middle. Each is
+        /// a column two levels tall that follows the curve, so the steps overlap.
         /// </summary>
-        //
-        //⚠ A DEEPER SAG WAS TRIED AND THE PHOTOGRAPH REFUSED IT (#360). Lifting the ends a level each -
-        //{ 6, 7, 8, 9 } - does open daylight under mid-span in elevation, and in the running game it packs
-        //the cable's ends against the pylons instead, so the top of the level reads as one orange band from
-        //edge to edge where it used to read as two towers with sky between them. The daylight that mattered
-        //was bought by the deck's overhang above, which costs the silhouette nothing.
-        private static readonly int[] BRIDGE_CABLE_LEVEL = { 6, 6, 7, 8 };
+        private const float BRIDGE_CABLE_HALF = 0.8f;
+        private const float BRIDGE_CABLE_TOP = 12.5f;
+        private const float BRIDGE_SAG = 4.0f;
+
+        /// <summary>A hanger's half-width at a side's middle.</summary>
+        private const float BRIDGE_HANGER = 0.8f;
+
+        /// <summary>How many levels one ink of a pylon runs for, and how many cells one of the deck's.</summary>
+        private const int BRIDGE_PYLON_BAND = 3;
+        private const int BRIDGE_SEGMENT = 3;
 
         /// <summary>
-        /// Which plane out from the deck's centre a cell is in: 0 is the deck's own middle rows, 1 and 2 are
-        /// the rows the legs, cables and hangers stand in. The fold is about z = -0.5 and not about 0
-        /// because every member in the region is two cells deep and seated on <see cref="RIG_ROW_LOW"/>, so
-        /// the axis falls on the seam between the two middle rows.
+        /// Which member owns a cell: 0 none, 1 a pylon, 2 the deck, 3 a cable, 4 a hanger; which side of the square it is on
+        /// (0 the two sides across x, 1 the two across z), how far along its side, and which diagonal pair of pylons.
         /// </summary>
-        private static int BridgePlane(int cz) => cz < RIG_ROW_LOW + 1 ? -cz - 1 : cz;
-
-        /// <summary>Whether a cell is part of the span, in the centred frame every table uses.</summary>
-        private static bool BridgeSteel(int cx, int cz, int i)
+        private static int BridgeMember(int x, int z, int i, out int side, out float along, out int pair)
         {
-            int across = Math.Abs(cx);
-            int plane = BridgePlane(cz);
+            float shift = (i % 2) * HALF;
+            float dx = x + shift - (BRIDGE_GRID - 1) * HALF;
+            float dz = z + shift - (BRIDGE_GRID - 1) * HALF;
+            float u = MathF.Abs(dx), v = MathF.Abs(dz);
 
-            //The four legs, from the deck's courses up to the glass
-            if (i >= BRIDGE_LEG_BOTTOM && RigWithin(across, BRIDGE_LEG_X, BRIDGE_LEG_X + 1)
-                && RigWithin(plane, BRIDGE_PLANE_LOW, BRIDGE_PLANE_LOW + 1)) return true;
+            pair = (dx > 0f) == (dz > 0f) ? 0 : 1;
+            side = MathF.Abs(u - BRIDGE_CORNER) <= MathF.Abs(v - BRIDGE_CORNER) ? 0 : 1;
+            along = side == 0 ? dz : dx;
+            float across = side == 0 ? u - BRIDGE_CORNER : v - BRIDGE_CORNER;
+            float a = MathF.Abs(along);
 
-            //The portal caps, closing each pylon across its own middle rows
-            if (i >= BRIDGE_CAP_BOTTOM && RigWithin(across, BRIDGE_LEG_X, BRIDGE_LEG_X + 1)
-                && plane <= BRIDGE_PLANE_LOW + 1) return true;
+            bool pylon = MathF.Abs(u - BRIDGE_CORNER) <= BRIDGE_PYLON && MathF.Abs(v - BRIDGE_CORNER) <= BRIDGE_PYLON;
 
-            //The four hangers. They win where a post and a cable column want the same cell, so a post stays
-            //a whole 2x2x2 and its two diagonal inks are groups of four rather than balls standing alone
-            if (RigWithin(i, BRIDGE_HANGER_BOTTOM, BRIDGE_HANGER_BOTTOM + 1)
-                && RigWithin(across, BRIDGE_HANGER_X, BRIDGE_HANGER_X + 1)
-                && RigWithin(plane, BRIDGE_PLANE_LOW, BRIDGE_PLANE_LOW + 1)) return true;
+            if (i == BRIDGE_DECK_LEVEL || i == BRIDGE_DECK_LEVEL + 1)
+                return MathF.Abs(across) <= BRIDGE_DECK_HALF && a <= BRIDGE_CORNER + BRIDGE_DECK_HALF ? 2 : 0;
 
-            //The two cables, one per z plane
-            if (across < BRIDGE_CABLE_LEVEL.Length
-                && RigWithin(plane, BRIDGE_PLANE_LOW, BRIDGE_PLANE_LOW + 1)
-                && RigWithin(i, BRIDGE_CABLE_LEVEL[across], BRIDGE_CABLE_LEVEL[across] + 1)) return true;
+            if (i < BRIDGE_DECK_LEVEL) return 0;
+            if (pylon) return 1;
+            if (MathF.Abs(across) > BRIDGE_CABLE_HALF || a > BRIDGE_CORNER) return 0;
 
-            //The deck, its ends inside the legs' own footprint
-            return RigWithin(i, BRIDGE_DECK_BOTTOM, BRIDGE_DECK_BOTTOM + 1)
-                && across <= BRIDGE_DECK_X && plane <= BRIDGE_PLANE_LOW;
-        }
+            float t = a / BRIDGE_CORNER;
+            float h = BRIDGE_CABLE_TOP - BRIDGE_SAG * (1f - t * t);
+            if (MathF.Abs(i - h) <= 0.75f) return 3;
 
-        private static BallType BridgeColour(int cx, int cz, int i)
-        {
-            int across = Math.Abs(cx);
-            int plane = BridgePlane(cz);
-
-            //The caps take the glass and the course under it, so a leg's whole route up is an ink it does
-            //not share: release a leg and its cap stands on the twin leg
-            if (i >= BRIDGE_CAP_BOTTOM) return BallType.Type10;   //brown - the tower tops, dark over the orange
-
-            //The deck in 2-cell segments, the bearings included - taking a bearing segment unseats one end
-            if (RigWithin(i, BRIDGE_DECK_BOTTOM, BRIDGE_DECK_BOTTOM + 1)
-                && across <= BRIDGE_DECK_X && plane <= BRIDGE_PLANE_LOW)
-                return Band((cx + BRIDGE_DECK_X) / 2, new[] { BallType.Type4, BallType.Type11 });   //the roadway: white, silver
-
-            //The hangers in diagonal pairs (the Harp graft), olive standing nowhere else in the level
-            if (RigWithin(i, BRIDGE_HANGER_BOTTOM, BRIDGE_HANGER_BOTTOM + 1)
-                && RigWithin(across, BRIDGE_HANGER_X, BRIDGE_HANGER_X + 1))
-                return RigDiagonal(cx, cz) == 0 ? BallType.Type12 : BallType.Type5;   //the cold hanger wire: navy, cyan
-
-            //One ink per cable, so no single colour lists the span both ways
-            if (across < BRIDGE_CABLE_LEVEL.Length && plane >= BRIDGE_PLANE_LOW
-                && RigWithin(i, BRIDGE_CABLE_LEVEL[across], BRIDGE_CABLE_LEVEL[across] + 1))
-                return cz < RIG_ROW_LOW + 1 ? BallType.Type1 : BallType.Type7;   //the main cables, lit: red, gold
-
-            //The legs, four of them and four separate groups: the deck's own cells stand between the two
-            //legs of a pylon, so no pair of them is ever one brown group
-            return BallType.Type9;   //orange - the towers, International Orange
+            return a <= BRIDGE_HANGER && i < h ? 4 : 0;
         }
 
         #endregion
@@ -1587,98 +1523,5 @@ namespace BS3D.Tools.LevelGen
         }
 
         #endregion
-
-        //THE BRIDGE IN FOURS (#1278), A PROTOTYPE IN NO SET: the Desert's ninth level under the owner's choice of
-        //2026-12-08 (springy, about 15 to 20 shots) and his rule of 2026-12-05 (a form, judged from every side). The bridge
-        //as it ships is drawn in one plane, eight colours, and a lottery the probe clears in 15 shots (9 to 19). Here a
-        //suspension bridge is closed into a square: four pylons hang from the glass at the corners, a cable sags between
-        //each two of them, hangers come down from each cable's middle to a deck that runs round the square on the pylons'
-        //feet. From every side it is a suspension bridge. Take the bearings and the deck hangs on the hangers; take the
-        //cables and it rests on the bearings.
-        private const byte BRIDGE_F_GRID = 15;
-        private const int BRIDGE_F_DEPTH = 14;
-        private const float BRIDGE_F_CORNER = 4.5f;
-        private const float BRIDGE_F_PYLON = 1.0f;
-        private const int BRIDGE_F_DECK = 3;
-        private const float BRIDGE_F_DECK_HALF = 0.6f;
-        private const float BRIDGE_F_CABLE_HALF = 0.8f;
-        private const float BRIDGE_F_CABLE_TOP = 12.5f;
-        private const float BRIDGE_F_SAG = 4.0f;
-        private const float BRIDGE_F_HANGER = 0.8f;
-        private const int BRIDGE_F_PYLON_BAND = 3;
-        private const int BRIDGE_F_SEGMENT = 3;
-
-        /// <summary>
-        /// Which member owns a cell: 0 none, 1 a pylon, 2 the deck, 3 a cable, 4 a hanger; which side of the square it is on
-        /// (0 the two sides across x, 1 the two across z) and, for the deck, how far along its side.
-        /// </summary>
-        private static int BridgeFMember(int x, int z, int i, out int side, out float along, out int pair)
-        {
-            float shift = (i % 2) * HALF;
-            float dx = x + shift - (BRIDGE_F_GRID - 1) * HALF;
-            float dz = z + shift - (BRIDGE_F_GRID - 1) * HALF;
-            float u = MathF.Abs(dx), v = MathF.Abs(dz);
-
-            pair = (dx > 0f) == (dz > 0f) ? 0 : 1;
-            side = MathF.Abs(u - BRIDGE_F_CORNER) <= MathF.Abs(v - BRIDGE_F_CORNER) ? 0 : 1;
-            along = side == 0 ? dz : dx;
-            float across = side == 0 ? u - BRIDGE_F_CORNER : v - BRIDGE_F_CORNER;
-            float a = MathF.Abs(along);
-
-            bool pylon = MathF.Abs(u - BRIDGE_F_CORNER) <= BRIDGE_F_PYLON && MathF.Abs(v - BRIDGE_F_CORNER) <= BRIDGE_F_PYLON;
-
-            if (i == BRIDGE_F_DECK || i == BRIDGE_F_DECK + 1)
-                return MathF.Abs(across) <= BRIDGE_F_DECK_HALF && a <= BRIDGE_F_CORNER + BRIDGE_F_DECK_HALF ? 2 : 0;
-
-            if (i < BRIDGE_F_DECK) return 0;
-            if (pylon) return 1;
-            if (MathF.Abs(across) > BRIDGE_F_CABLE_HALF || a > BRIDGE_F_CORNER) return 0;
-
-            float t = a / BRIDGE_F_CORNER;
-            float h = BRIDGE_F_CABLE_TOP - BRIDGE_F_SAG * (1f - t * t);
-            if (MathF.Abs(i - h) <= 0.75f) return 3;
-
-            return a <= BRIDGE_F_HANGER && i < h ? 4 : 0;
-        }
-
-        /// <summary>
-        /// The bridge in fours, played under Bridge's own entry (<c>level=Bridge levelfile=</c>, 22 shots and the glass every
-        /// 7): 456 balls, 28 groups and four colours where the bridge as it ships has 304, 25 and eight. At that entry the
-        /// play probe clears it in 19 shots (13 to 22, no deal of sixteen out of balls, two lost to the line) and flags
-        /// nothing, where the shipped one took 15 (9 to 19), lost one at the line and was flagged a lottery; the sag probe, on
-        /// the file with the glass at rest, hung it 0 times in 5. Blue and white are the pylons' bands and the deck's
-        /// segments, red and gold the cables and the hangers, each on one pair of sides. A deck two cells wide took 528 balls
-        /// and lost 4 of 16 at the line; hung a level higher, the narrow one lost 7.
-        /// </summary>
-        private static Design BridgeInFours() => new()
-        {
-            File = "BridgeFours.json",
-            Name = "BridgeFours",
-            Grid = BRIDGE_F_GRID,
-            Depth = BRIDGE_F_DEPTH,
-            FieldLevels = DUNES_FIELD_LEVELS,
-            Scene = SceneKind.Desert,
-            Sky = DUNES_SKY,
-            Music = MUSIC_COIL,
-            Balls = BALLS_COIL,
-            Shots = 22,
-            CeilingStep = 7,
-            OccupiedBlock = (x, z, i, depth) => BridgeFMember(x, z, i, out _, out _, out _) != 0,
-            BlockColour = (x, z, i) =>
-            {
-                int member = BridgeFMember(x, z, i, out int side, out float along, out int pair);
-
-                return member switch
-                {
-                    //The pylons in bands, a diagonal pair out of step with the other, so no colour cuts all four
-                    1 => (pair + (BRIDGE_F_DEPTH - 1 - i) / BRIDGE_F_PYLON_BAND) % 2 == 0 ? BallType.Type3 : BallType.Type4,
-                    //The deck in segments along its side, the bearings at the corners its own
-                    2 => ((int)MathF.Floor((along + BRIDGE_F_CORNER + BRIDGE_F_DECK_HALF) / BRIDGE_F_SEGMENT) + side) % 2 == 0
-                        ? BallType.Type4 : BallType.Type3,
-                    3 => side == 0 ? BallType.Type1 : BallType.Type7,   //the cables: red across x, gold across z
-                    _ => side == 0 ? BallType.Type7 : BallType.Type1,   //the hangers: the other ink
-                };
-            },
-        };
     }
 }
