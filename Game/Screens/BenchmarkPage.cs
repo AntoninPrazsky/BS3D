@@ -698,7 +698,9 @@ namespace BS3D.Screens
             try
             {
                 Level level = Level.Load(path);
-                _physics = new PhysicsBench(new BallsMap(level.Map), SceneWind.For(level.Scene ?? SceneKind.City, null));
+                SceneKind scene = level.Scene ?? SceneKind.City;
+                Game.TryGetSceneSolids(scene, out SceneSolids solids);
+                _physics = new PhysicsBench(new BallsMap(level.Map), SceneWind.For(scene, null), solids: solids);
                 _physicsBalls = _physics.Balls;
                 _phase = Phase.Physics;
                 BeginPart("PHYSICS", SEGMENTS.Length + 2, "real time", PhysicsBench.STEP_BUDGET_MILLISECONDS);

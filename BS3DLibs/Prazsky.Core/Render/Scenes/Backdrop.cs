@@ -248,6 +248,17 @@ namespace Prazsky.Core.Render
         }
 
         /// <summary>
+        /// What of the scene a ball comes down on (<see cref="SceneRenderer.TryGetSolids"/>, #1343): its ground as drawn
+        /// round the island, for the host's physics world. False by default, and a scene answers only once its collider
+        /// has been checked against its picture (see <see cref="SceneSolids"/>). Asked once a level, never in a frame.
+        /// </summary>
+        public virtual bool TryGetSolids(out SceneSolids solids)
+        {
+            solids = null;
+            return false;
+        }
+
+        /// <summary>
         /// The quality tier crossed <see cref="SceneRenderer.SceneDetail"/>'s line: pick the reduced or the
         /// authored program. Called only on a change, never from the constructor — which is the old
         /// <c>SelectDetailTechniques</c>' own timing, and the reason a scene draws with its effect's default

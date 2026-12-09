@@ -103,6 +103,16 @@ namespace Testbed
                 //Not gated on a map: the whole point is to install one on top of whatever is running
                 _switchMapDriver?.Update((float)gameTime.ElapsedGameTime.TotalSeconds);
 
+                //Nor is this: the scenery's colliders stand round the island whatever hangs over it
+                if (_options.ColliderCheck && !_colliderCheckBegun)
+                {
+                    _colliderCheckBegun = true;
+                    _colliderCheck = Diagnostics.ColliderCheck.Begin(_world, _sceneRenderer, _scene, _shotBalls, _fallingBalls);
+                    InvalidateOverlay();
+                }
+
+                _colliderCheck?.Update(_slowSimulation ? timeStep * Constants.HUNDREDTH : timeStep);
+
                 #endregion
             }
 

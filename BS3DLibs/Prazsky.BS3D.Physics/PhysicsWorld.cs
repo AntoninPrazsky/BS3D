@@ -497,8 +497,9 @@ namespace Prazsky.BS3D.Physics
 
         /// <summary>
         /// Decides a shot as a miss while it flies on (#1325): drops its contact listener if it still has one and answers
-        /// whether it had, leaving the body in the simulation. <see cref="RetireBall"/> then finds it no longer listening
-        /// at the kill plane and nothing is scored a second time.
+        /// whether it had, leaving the body in the simulation. <see cref="RetireBall"/> then finds it no longer listening,
+        /// at the kill plane or when the scenery's litter sweeps it (<see cref="SceneryLitter"/>), and nothing is scored
+        /// a second time.
         /// <para>
         /// <b>Why it is needed</b>: a shot that missed the cluster and the island was decided only at the kill plane, 42
         /// units under the island, which at the gun's 200 units a second it reached 14 to 40 seconds after it was fired;

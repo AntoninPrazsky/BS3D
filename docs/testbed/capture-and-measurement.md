@@ -96,6 +96,21 @@ Compares the current scene's terrain height on the GPU with `TerrainMirror`, the
 - **The run's `[hash]` line says which rounding the mirrors used** (#1134: `HashRoundingProbe` asks the GPU at load, fused on the desktop, unfused on the laptop). A fail on a machine whose line says `no rounding agrees` is that machine's rounding, not the mirror's arithmetic ("The terrain mirrors" in `docs/scenes/terrain-grids-and-mirrors.md`).
 - **Run it on every mirrored scene after touching a terrain shader's height or its mirror.** Figures and current failures: "The terrain mirrors, in one copy and checked against the GPU" in `docs/scenes.md`.
 
+## Checking the scene's colliders: `collidercheck`
+
+Builds the current scene's colliders in the running world (`SceneColliders`, #1343), lets 96 balls go in six rings round the island, from the drum's foot to 60 units out, and six simulated seconds on prints how far each ring lies off the scene's ground and one verdict:
+
+```
+[collidercheck] Meadow: 43008 triangles in 32 statics, built in 119.8 ms
+[collidercheck]   dropped at 27.0: 16 of 16 there, +0.01 to +0.08 off the ground
+[collidercheck] Meadow n=96 off the ground 0 (allowance 0.3), still moving 0 PASS
+```
+
+- **The run goes on**, and the balls stay where they lie (the Testbed's sleep cull is off in such a run), so `shot=` with a pinned camera photographs them on the ground that is drawn: `scene=desert sceneseed=0 collidercheck campos=38,-9.5,14 camtarget=26,-13.2,0 fov=50 at=2:F12 shot=12`. The figures compare the collider with the scene's CPU ground (`SceneSolids.Ground`), `mirrorcheck` compares that ground with the drawn one, and the frame is the half neither gives.
+- **Exit code 0 pass, 1 fail** (a ball more than `ColliderCheck.ALLOWANCE` off the ground, or through it to the kill plane), **2 no collider in this scene**. A run ended from outside loses the code; the verdict line says the same.
+- It runs on the scene as this run built it (its live config, its seed offset, the hash rounding of this GPU), where the logic tests stand on the defaults. Measured on the desktop at `sceneseed=0`: meadow, desert, mountain and aurora all pass, no ball more than 0.08 off the ground.
+- The build's figure is the whole ground at once and cold. What a level pays is in "The scenery's colliders" in `docs/game-session/physics-in-the-game.md`.
+
 ## Hanging a map as rope or cloth: `softness=`
 
 `softness=<Hz>[:<damping>]` (#690, a prototype) re-springs every ball-to-ball socket (damping 0.3 if omitted, so it swings), over the level's own `Softness`; otherwise sockets keep `BallsConstraintsBuilder.SPRING_SETTINGS`.

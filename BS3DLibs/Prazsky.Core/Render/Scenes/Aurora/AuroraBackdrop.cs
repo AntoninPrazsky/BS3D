@@ -616,6 +616,13 @@ namespace Prazsky.Core.Render
             return true;
         }
 
+        /// <inheritdoc/>
+        public override bool TryGetSolids(out SceneSolids solids)
+        {
+            solids = SceneSolids.Aurora(GroundHeight);
+            return true;
+        }
+
         /// <summary>Frees the snow's clone, the mound map and the far stand. The grids are the cache's and the effect the content manager's.</summary>
         public override void Dispose()
         {

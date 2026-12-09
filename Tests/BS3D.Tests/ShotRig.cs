@@ -70,6 +70,9 @@ namespace BS3D.Tests
 
         public HungLevel Hung => _hung;
 
+        /// <summary>The shots in the world, the very list the handler holds: what a test hands the scenery's hold (#1343).</summary>
+        public List<PhysicsBall> Shots => _shots;
+
         /// <summary>The Game's own contact handler on this level: what a test sets its push on (#1192).</summary>
         public BallContactEventHandler Handler => _handler;
 

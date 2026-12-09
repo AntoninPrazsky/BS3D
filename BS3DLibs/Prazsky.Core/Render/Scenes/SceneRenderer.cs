@@ -1384,6 +1384,20 @@ namespace Prazsky.Core.Render
         }
 
         /// <summary>
+        /// What of a scene a ball that leaves the island comes down on (#1343): its ground as drawn, on the live config
+        /// and this launch's seed, for the host's physics world (<c>SceneColliders.Build</c>). False for a scene that
+        /// has no collider: one with no ground, the two cities (the hosts'), and every scene not yet checked against its
+        /// picture (<see cref="Backdrop.TryGetSolids"/>). Asked once a level, never in a frame.
+        /// </summary>
+        public bool TryGetSolids(SceneKind scene, out SceneSolids solids)
+        {
+            if (BackdropFor(scene) is { } backdrop) return backdrop.TryGetSolids(out solids);
+
+            solids = null;
+            return false;
+        }
+
+        /// <summary>
         /// The Grid's solids as boxes on the floor, in the order they were placed, for a host framing a camera
         /// on one (the chapter intro's prologue, #559). Empty until the Grid's config has been applied.
         /// </summary>

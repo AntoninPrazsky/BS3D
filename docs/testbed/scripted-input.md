@@ -34,7 +34,7 @@ Use it instead of sending input from another process, which fails silently: wron
 
 - **The timeline ticks outside both gates**: the simulation gate (so it runs against a world its own F5 paused) and `IsActive` (a run nobody sits at is the whole case).
 - ⚠ **The scripted lean is ORed in outside the `IsActive` gate, which stays on the devices**, because XInput reports a held trigger to an unfocused window. Inside the gate it compiles and does nothing on exactly the run it exists for.
-- **An unattended run** (`at=`, `hold=`, `aim=`, `rmb=`, `shot=`, `shotframe=`, `mirrorcheck`) sets `InactiveSleepTime` to zero, because MonoGame idles an unfocused window at ~50 FPS and `shotframe=` indices and `hold=` ramps come out of the frame rate.
+- **An unattended run** (`at=`, `hold=`, `aim=`, `rmb=`, `shot=`, `shotframe=`, `mirrorcheck`, `collidercheck`) sets `InactiveSleepTime` to zero, because MonoGame idles an unfocused window at ~50 FPS and `shotframe=` indices and `hold=` ramps come out of the frame rate.
 
 ## The Game's timeline
 

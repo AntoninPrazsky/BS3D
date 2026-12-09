@@ -15,7 +15,8 @@ namespace BS3D.Screens
     /// tours' only cluster is the front end's preview, drawn without the game's simulation, so this hangs a shipped level's
     /// cluster in a <see cref="PhysicsWorld"/> the way <c>GameplayScreen</c> builds one - the kinematic glass sized off
     /// <see cref="CeilingPlate"/>, the island's funnel
-    /// floor, <see cref="BallsConstraintsBuilder.BuildBallsStructure"/> at <see cref="ClusterHang.FitWorldOffset"/>, the
+    /// floor, the scene's colliders where its scene has them (<see cref="SceneColliders"/>, #1343),
+    /// <see cref="BallsConstraintsBuilder.BuildBallsStructure"/> at <see cref="ClusterHang.FitWorldOffset"/>, the
     /// spring from the glass (<see cref="PhysicsWorld.BeginStartSwing"/>), the scene's air keeping it awake - and times every
     /// <see cref="PhysicsWorld.FIXED_TIMESTEP"/> step on the stopwatch. Nothing is drawn: the world exists only here.
     /// <para>
@@ -55,7 +56,10 @@ namespace BS3D.Screens
         /// <param name="wind">The air over it, which also keeps it awake (an empty one lets it settle and sleep, as a tier without wind does).</param>
         /// <param name="steps">How many steps are measured after the warm-up; <see cref="STEPS"/> but for a test.</param>
         /// <param name="workerThreads">The world's worker threads, 0 for one a processor as the game's world has.</param>
-        internal PhysicsBench(BallsMap map, WindField wind, int steps = STEPS, int workerThreads = 0)
+        /// <param name="solids">The scene's ground, for the colliders a level's world has round the island (#1343), or null
+        /// for a scene with none. They cost the cluster's step nothing (no static's bounds reach the field), which is what
+        /// building them here lets a run show.</param>
+        internal PhysicsBench(BallsMap map, WindField wind, int steps = STEPS, int workerThreads = 0, SceneSolids solids = null)
         {
             _wind = wind;
             _steps = steps;
@@ -67,7 +71,7 @@ namespace BS3D.Screens
             _world = new PhysicsWorld(workerThreads: workerThreads);
             try
             {
-                Balls = Hang(map, offset, fieldTopY);
+                Balls = Hang(map, offset, fieldTopY, solids);
             }
             catch
             {
@@ -78,7 +82,7 @@ namespace BS3D.Screens
         }
 
         //The glass, the floor and the cluster, as GameplayScreen builds them; how many balls it hung
-        private int Hang(BallsMap map, Microsoft.Xna.Framework.Vector3 offset, float fieldTopY)
+        private int Hang(BallsMap map, Microsoft.Xna.Framework.Vector3 offset, float fieldTopY, SceneSolids solids)
         {
             float ceilingY = CeilingPlate.CentreYAbove(fieldTopY);
             Box glass = new(CeilingPlate.FootprintFor(map.StageSizeX), CeilingPlate.THICKNESS, CeilingPlate.FootprintFor(map.StageSizeZ));
@@ -91,6 +95,9 @@ namespace BS3D.Screens
             FunnelPhysics.Build(_world.Simulation, _world.BufferPool, ArenaIsland.TOP_Y, ArenaIsland.FUNNEL_BOTTOM_Y,
                 ArenaIsland.FUNNEL_TOP_RADIUS, ArenaIsland.FUNNEL_HOLE_RADIUS, ArenaIsland.FLOOR_RADIUS,
                 ArenaIsland.DISH_DEPTH, ArenaIsland.FUNNEL_SEGMENTS);
+
+            //All of them at once: a level's far ground follows over its first frames, and a measurement wants it there
+            if (solids != null) SceneColliders.Build(_world.Simulation, _world.BufferPool, solids).BuildRest();
 
             PhysicsBall[,,] balls = BallsConstraintsBuilder.BuildBallsStructure(map.GetStaticBallsArray(), _world.Simulation, ceiling,
                 offset.ToNumerics());

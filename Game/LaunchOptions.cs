@@ -91,6 +91,10 @@ namespace BS3D
         //one half of.
         internal float? WindScale { get; private set; }
 
+        //Testing only (#1343): the scene gets no collider, so a ball that leaves the island falls through the scenery to
+        //the kill plane as every ball did. The other half of a capture or a measurement of what the colliders changed.
+        internal bool NoColliders { get; private set; }
+
         //Zero when "exposure=" is absent: the game then takes the settings file's, and then its own default
         internal float Exposure { get; private set; }
 
@@ -725,6 +729,10 @@ namespace BS3D
             //"wind=<scale>" multiplies the cluster's wind in every scene (#95): 0 is still air, 1 the table as shipped,
             //2 twice as hard. A dial for looking at the sway and for measuring what it costs, not a setting.
             Row.Float("wind", (o, v) => o.WindScale = v, v => v >= 0f),
+
+            //"nocolliders" builds no collider for the scene (#1343): the balls pass through the scenery again, for the
+            //before half of a capture or a step timing. Not a setting.
+            Row.Flag("nocolliders", o => o.NoColliders = true),
 
             //"width=N"/"height=N" pin the WINDOWED back buffer, as the Testbed's own pair does. Until they
             //were added here the Game ignored them silently, so a capture asked for at the owner's panel

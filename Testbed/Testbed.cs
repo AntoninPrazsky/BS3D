@@ -539,6 +539,11 @@ namespace Testbed
         private AimShootDriver _aimShootDriver;
         private SwitchMapDriver _switchMapDriver;
 
+        //"collidercheck" (#1343): begun on the first simulated frame rather than with the harnesses above, since it
+        //builds the colliders of the scene the run settled on, and a startup level sets its scene after they are built
+        private ColliderCheck _colliderCheck;
+        private bool _colliderCheckBegun;
+
         //The windowed default is 16:9, the narrowest aspect the game targets (desktop and Xbox, 3840x2160 to
         //3840x1600), so what is framed in a window is the tightest case and a wider display only adds width
         public Testbed(TestOptions options)
@@ -635,7 +640,13 @@ namespace Testbed
             //evaluated and this is evaluated several times a frame. ⚠ HERE and not in the constructor beside
             //_processContacts, which is where it was first put and where `_world` is still null — the Testbed
             //builds its world in Initialize, and the null reference took the whole program down on startup.
-            _world.PerStepForces = dt => _gravityWells.ApplyTo(_shotBalls, dt);
+            //And, in a collidercheck run, the scenery's hold on the loose balls (#1343): null in every other run, where no
+            //scene has a collider and a ball that leaves the island falls to the kill plane
+            _world.PerStepForces = dt =>
+            {
+                _gravityWells.ApplyTo(_shotBalls, dt);
+                _colliderCheck?.Hold(dt);
+            };
 
             #region Controls
 

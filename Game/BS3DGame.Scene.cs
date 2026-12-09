@@ -1397,6 +1397,22 @@ namespace BS3D
         internal Prazsky.BS3D.Physics.WindField SceneWindNow(float scale = 1f) => SceneWind.For(_scene, _sceneRenderer, scale);
 
         /// <summary>
+        /// What of the scene being drawn a ball comes down on (#1343, <see cref="SceneRenderer.TryGetSolids"/>), for the
+        /// session's physics world: read once, when it builds a level's physics, after the level has applied its scene.
+        /// False for a scene with no collider, and <b>false with the scenery off</b> (<see cref="SceneryShown"/>: the
+        /// Scenery row, and the Potato path, which draws another ground): a ball must not come to rest on what is not
+        /// drawn.
+        /// </summary>
+        internal bool TryGetSceneSolids(out SceneSolids solids) => TryGetSceneSolids(_scene, out solids);
+
+        /// <summary>The same of any scene: the benchmark's physics segment hangs a level whose scene is not the one on screen.</summary>
+        internal bool TryGetSceneSolids(SceneKind scene, out SceneSolids solids)
+        {
+            solids = null;
+            return SceneryShown && _sceneRenderer != null && _sceneRenderer.TryGetSolids(scene, out solids);
+        }
+
+        /// <summary>
         /// Whether this tier lets the air move the cluster (<see cref="QualityPreset.ClusterWind"/>, #95): read once, when
         /// a level's physics is built, so a tier changed from the pause page takes effect from the next level start — off,
         /// the cluster settles and sleeps; on, it waits for the next level to be kept awake.

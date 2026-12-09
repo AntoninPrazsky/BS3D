@@ -417,6 +417,14 @@ namespace Prazsky.Core.Render
         private const float DRIFT_REACH = 6.5f;
         private const float DRIFT_HALF_ARC = 1.9f;
 
+        /// <summary>
+        /// The desert's drift as a height (#1343): the world Y of its surface over a world point, or negative infinity
+        /// off it, for the scene's collider to stand a ball on the sand that is drawn. <paramref name="wind"/> is the
+        /// desert's (<c>DesertSceneConfig.Wind</c>), which the mesh is built off.
+        /// </summary>
+        public static float SandDriftSurfaceY(Vector2 wind, float x, float z) =>
+            TOP_Y + SandDriftMesh.SurfaceY(wind, DRIFT_INNER_RADIUS, -EDGE_HEIGHT, DRIFT_HEIGHT, DRIFT_REACH, DRIFT_HALF_ARC, x, z);
+
         /// <summary>The scene's island as it is authored: the cap's and the drum's colour (sRGB). For the tests.</summary>
         internal static Vector3[] StoneOf(SceneKind scene)
         {

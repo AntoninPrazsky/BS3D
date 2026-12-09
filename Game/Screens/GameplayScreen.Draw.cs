@@ -181,13 +181,16 @@ namespace BS3D.Screens
             ? Math.Min(Magazine.SIZE, Math.Max(0, shotsLeft - _spareVolley.Launched))
             : Magazine.SIZE;
 
-        /// <summary>Whether a fired cutter is still in the air (#767): the preview it was fired on stays lit until it strikes.</summary>
+        /// <summary>
+        /// Whether a fired cutter is still in the air (#767): the preview it was fired on stays lit until it strikes. One that
+        /// missed and lies on the scenery (#1343) is not: it stays among the shots for as long as it lies there.
+        /// </summary>
         private bool CutterInFlight
         {
             get
             {
                 for (int i = 0; i < _shotBalls.Count; i++)
-                    if (_shotBalls[i].Kind == BallKind.Cutter) return true;
+                    if (_shotBalls[i].Kind == BallKind.Cutter && _shotBalls[i].GroundSeconds <= 0f) return true;
 
                 return false;
             }
@@ -891,6 +894,10 @@ namespace BS3D.Screens
             {
                 PhysicsBall ball = balls[i];
                 if (ball == null) continue;
+
+                //A ball down on the scenery is out of the panel for good (#1343): it lies far under its floor, where the
+                //panel culls it anyway, and up to SceneryLitter.CAP of them would take the headroom the falling ones need
+                if (ball.GroundSeconds > 0f) continue;
 
                 //Interpolated for the same reason as the cluster walk above (#293)
                 ball.InterpolatedPose(_renderAlpha, out System.Numerics.Vector3 interpolated, out _);

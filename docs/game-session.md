@@ -20,7 +20,7 @@ What a level is while it is played: the simulation, the cluster, the gun, the le
 - [Boards, High Scores and Top Players](game-session/online-boards-ui.md): the result plate, level boards, the High Scores page, the players' ranking and its podium.
 - [Play statistics](game-session/play-statistics.md): starts, retries, clears, losses, quits and skips per level in `Stats.json`, the report, and the batches, naming no player, sent with online scores on.
 - [Crates](game-session/crates.md): the reflecting wall and its level field.
-- [Physics in the game](game-session/physics-in-the-game.md): fixed step and frame, lattice versus world frame, the contact handler, the push a shot gives the cluster, how a shot arrives in its cell, culling, wind.
+- [Physics in the game](game-session/physics-in-the-game.md): fixed step and frame, lattice versus world frame, the contact handler, the push a shot gives the cluster, how a shot arrives in its cell, culling, the scenery's colliders, wind.
 
 ## Where the old sections went
 

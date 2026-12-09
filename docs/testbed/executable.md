@@ -15,7 +15,7 @@ Part of [The Testbed](../testbed.md).
 | `Testbed.Shooting.cs` | `InitializeShooting`, `ShootBall`, the cull (`RemoveFallenBalls`, `KILL_PLANE_Y`), teardown (`RemoveCurrentBallsStructure`, `RemoveAllConstraints`, `ReleaseAllBalls`) |
 | `Program.cs` | The `[build]` lines, then `new Testbed(TestOptions.Parse(args))` |
 | `Diagnostics/TestOptions.cs` | Every switch, parsed once |
-| `Diagnostics/InputScript.cs`, `TerrainMirrorCheck.cs` | The input timeline; `mirrorcheck` |
+| `Diagnostics/InputScript.cs`, `TerrainMirrorCheck.cs`, `ColliderCheck.cs` | The input timeline; `mirrorcheck`; `collidercheck` (#1343) |
 | `Diagnostics/AutoShootDriver.cs`, `AimShootDriver.cs`, `SwitchMapDriver.cs` | The harnesses, each **null unless its switch was given** and ticked from one line |
 
 - **Fields stay in `Testbed.cs`**, not in the partial that uses them, because several are initialised from each other and a split between them starts a fight over initialisation order.

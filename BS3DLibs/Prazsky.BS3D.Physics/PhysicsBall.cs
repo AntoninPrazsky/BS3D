@@ -375,6 +375,14 @@ namespace Prazsky.BS3D.Physics
         public bool Untimed;
 
         /// <summary>
+        /// How long this ball has been down on the scenery, in seconds of the world's clock (#1343): zero for as long as
+        /// it has not come down past the island's edge onto the scene's ground, and counting from then on, whatever it
+        /// does next. Advanced by <see cref="SceneryLitter.Visit"/>, which sweeps the longest down first when more lie out
+        /// there than <see cref="SceneryLitter.CAP"/>. Zero on every ball of a scene with no collider.
+        /// </summary>
+        public float GroundSeconds;
+
+        /// <summary>
         /// Whether this ball, as a shot, has been above the death line: set by the game on the step it is seen there,
         /// and never cleared (#822). A shot under the line that has been above it has crossed it on its way down —
         /// it missed, or came off the glass — where one that has not is still climbing from the gun, which stands
