@@ -874,7 +874,9 @@ namespace BS3D.Tools.LevelGen
             Sky = DUNES_SKY,
             Music = MUSIC_COIL,
                 Balls = BALLS_COIL,
-            Shots = 46,
+            //18 since #1278 (46 before): the budget its prototype in fours takes by "A level's budget", set on this entry
+            //so the owner plays the prototype at it
+            Shots = 18,
             CeilingStep = 7,
             OccupiedBlock = (x, z, i, depth) =>
             {
@@ -1750,5 +1752,101 @@ namespace BS3D.Tools.LevelGen
         }
 
         #endregion
+
+        //THE CRANE IN FOURS (#1278), A PROTOTYPE IN NO SET: the Desert's seventh level under the owner's choice of
+        //2026-12-08 (springy, about 15 to 20 shots) and his rule of 2026-12-05 (a form, judged from every side). The crane
+        //as it ships is drawn in one plane, eight colours, and a lottery the probe clears in 8 shots. Here a mast hangs
+        //from the middle of the glass, four arms stand out from its foot along the axes, four stays run from the mast's
+        //head down and out to the arms' tips, and a load hangs on a rope from each tip: a tower crane turned four times.
+        //Cut a stay and its arm droops on the mast; cut the mast and the arms hang on the stays alone. Four colours: the mast
+        //in blue and white courses of CRANE_F_BAND, the arms gold, the stays red and white in bands of CRANE_F_STAY_BAND
+        //levels (an arm's pair out of step with the other's), the ropes red, the loads blue on one pair and white on the other.
+        private const int CRANE_F_DEPTH = 14;
+        private const float CRANE_F_MAST = 1.5f;
+        private const int CRANE_F_ARM = 6;
+        private const float CRANE_F_ARM_HALF = 1.0f;
+        private const float CRANE_F_ARM_LENGTH = 5.5f;
+        private const float CRANE_F_TIP = 5.0f;
+        private const float CRANE_F_STAY_TOP = 2.5f;
+        private const float CRANE_F_STAY = 1.15f;
+        private const float CRANE_F_ROPE = 1.0f;
+        private const int CRANE_F_LOAD_TOP = 2;
+        private const int CRANE_F_LOAD_LEVELS = 2;
+        private const float CRANE_F_LOAD_HALF = 1.2f;
+        private const int CRANE_F_BAND = 2;
+        private const int CRANE_F_STAY_BAND = 3;
+
+        /// <summary>Which member owns a cell: 0 none, 1 the mast, 2 an arm, 3 a stay, 4 a rope, 5 a load.</summary>
+        private static int CraneFMember(int x, int z, int i)
+        {
+            float shift = (i % 2) * HALF;
+            float u = MathF.Abs(x + shift - (CRANE_GRID - 1) * HALF);
+            float v = MathF.Abs(z + shift - (CRANE_GRID - 1) * HALF);
+
+            if (i >= CRANE_F_ARM && u <= CRANE_F_MAST && v <= CRANE_F_MAST) return 1;
+
+            //Along whichever axis the cell is nearer, so one rule draws all four
+            float along = MathF.Max(u, v), across = MathF.Min(u, v);
+
+            if (i == CRANE_F_ARM || i == CRANE_F_ARM + 1)
+                return along <= CRANE_F_ARM_LENGTH && across <= CRANE_F_ARM_HALF ? 2 : 0;
+
+            if (i > CRANE_F_ARM + 1)
+            {
+                float t = (float)(CRANE_F_DEPTH - 1 - i) / (CRANE_F_DEPTH - 1 - (CRANE_F_ARM + 2));
+                float c = CRANE_F_STAY_TOP + (CRANE_F_TIP - CRANE_F_STAY_TOP) * t;
+
+                return (along - c) * (along - c) + across * across <= CRANE_F_STAY * CRANE_F_STAY ? 3 : 0;
+            }
+
+            if (i > CRANE_F_LOAD_TOP)
+                return (along - CRANE_F_TIP) * (along - CRANE_F_TIP) + across * across <= CRANE_F_ROPE * CRANE_F_ROPE ? 4 : 0;
+
+            if (i > CRANE_F_LOAD_TOP - CRANE_F_LOAD_LEVELS)
+                return MathF.Abs(along - CRANE_F_TIP) <= CRANE_F_LOAD_HALF && across <= CRANE_F_LOAD_HALF ? 5 : 0;
+
+            return 0;
+        }
+
+        /// <summary>
+        /// The crane in fours, played under Crane's own entry (<c>level=Crane levelfile=</c>, 18 shots and the glass every
+        /// 7): 408 balls, 22 groups and four colours where the crane as it ships has 152, 12 and eight. At that entry the
+        /// play probe clears it in 15 shots (12 to 18, three deals of sixteen out of balls, none lost to the line) and flags
+        /// nothing, where the shipped one took 8 (5 to 12), lost 2 of 16 at the line and was flagged a lottery; the sag
+        /// probe, on the file with the glass at rest, hung it 0 times in 5. Stays and ropes all red cleared in 17 (11 to 31),
+        /// a lottery: once a member's colour was shot away the deal had nowhere to send it (14 % of the rounds). Stays banded
+        /// red and magenta took 24 groups and 20 shots with the same 14 %; banded red and white, 7 %.
+        /// </summary>
+        private static Design CraneInFours() => new()
+        {
+            File = "CraneFours.json",
+            Name = "CraneFours",
+            Grid = CRANE_GRID,
+            Depth = CRANE_F_DEPTH,
+            FieldLevels = DUNES_FIELD_LEVELS,
+            Scene = SceneKind.Desert,
+            Sky = DUNES_SKY,
+            Music = MUSIC_COIL,
+            Balls = BALLS_COIL,
+            Shots = 18,
+            CeilingStep = 7,
+            OccupiedBlock = (x, z, i, depth) => CraneFMember(x, z, i) != 0,
+            BlockColour = (x, z, i) =>
+            {
+                float shift = (i % 2) * HALF;
+                float u = MathF.Abs(x + shift - (CRANE_GRID - 1) * HALF);
+                float v = MathF.Abs(z + shift - (CRANE_GRID - 1) * HALF);
+                int pair = u >= v ? 0 : 1;
+
+                return CraneFMember(x, z, i) switch
+                {
+                    1 => (i / CRANE_F_BAND) % 2 == 0 ? BallType.Type3 : BallType.Type4,   //the mast: blue and white courses
+                    2 => BallType.Type7,                                                      //the arms: gold
+                    3 => ((CRANE_F_DEPTH - 1 - i) / CRANE_F_STAY_BAND + pair) % 2 == 0 ? BallType.Type1 : BallType.Type4,
+                    5 => pair == 0 ? BallType.Type3 : BallType.Type4,                         //the loads: blue, white
+                    _ => BallType.Type1,                                                      //the ropes: red
+                };
+            },
+        };
     }
 }

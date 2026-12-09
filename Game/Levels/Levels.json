@@ -240,7 +240,7 @@
       "file": "Crane.json",
       "name": "Crane",
       "block": "The Coil",
-      "shots": 46,
+      "shots": 18,
       "minStars": 37,
       "ceilingStep": 7,
       "par": 25
