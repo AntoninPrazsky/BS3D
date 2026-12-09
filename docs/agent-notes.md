@@ -20,6 +20,12 @@ Pravidla:
 
 ---
 
+## 2026-12-09 — #1278 Web ve čtyřech, prototyp — desktop RDT-PC, Claude Code
+
+- Dodaný Web: 338 koulí, **8 barev**, 23 skupin, 19 ran (16–22) při 46, 0 na čáře; pět vláken v pěti barvách (pětičetné na čtyřčetné mřížce).
+- **Hotovo:** prototyp `WebFours`: čtyři vlákna modrá a zlatá střídavě, každé jednou barvou od okraje k pavoukovi (podpora 4-3-2-1), okraj a vazba bílo-černé, pavouk červený. 314 koulí, 23 skupin, **5 barev**, 19 ran (17–22) při 22, 1 z 16 bez koulí, 0 na čáře, bez příznaků, sag 0/5. Pásovaná vlákna (po 2/4 úrovních) dala 29/24 ran. Vstup Webu 22 (dřív 46).
+- Otevřené: verdikt (`web.cmd`), pak povýšení.
+
 ## 2026-12-09 — #1278 Pendant povýšen, třetí v Poušti — desktop RDT-PC, Claude Code
 
 - Vlastník: tvar hezký, baví; při štěstí na rozdání se dá dohrát na pár ran (useknout od skla), je kratší → patří na začátek kapitoly.
