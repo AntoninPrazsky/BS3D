@@ -20,6 +20,12 @@ Pravidla:
 
 ---
 
+## 2026-12-09 — #1278 Mobile povýšen, osmý v Poušti — desktop RDT-PC, Claude Code
+
+- Vlastník: zajímavý, baví; méně napínavý než Crane (nikdy se nezhoupne pod čáru); hráč volí, jestli nejdřív střed, nebo boky; frustrace je ztráta streaku při minutí, ne čára. Zůstává 8.
+- **Hotovo:** `Mobile()` má geometrii a barvy prototypu (plochý Calder, `MobileSculpture` a `MobileInFours` pryč). Rozpočet 19, sklo po 7 (probe 16 + 3 = jeho 13 + 6; čisté 11, 12, 13, 14, 19).
+- Otevřené: další Pouštní level (Bridge) jako prototyp.
+
 ## 2026-12-09 — #1278 Mobile ve čtyřech, prototyp — desktop RDT-PC, Claude Code
 
 - Dodaný Mobile: 148 koulí, **7 barev**, 19 skupin, 13 ran (6–20), LOTTERY (17 % kol „nikam“); plochý.

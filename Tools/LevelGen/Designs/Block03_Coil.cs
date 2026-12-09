@@ -432,7 +432,7 @@ namespace BS3D.Tools.LevelGen
         //            side of the ring (it plays third since #1278, before Basket: a lucky deal cuts it short).
         //  Web     - one body on four threads: the same earned swing staged four times over, 4-3-2-1.
         //  Crane   - a mast and four stays from the glass: cut either and the arms still hang on the other.
-        //  Mobile  - beams on ropes on beams: three swings at three depths, and shot ORDER decides them.
+        //  Mobile  - a cross on the glass, bars on its ropes, weights on the bars: shot ORDER decides the tips.
         //  Bridge  - two whole systems, cable-and-hanger above and beam-on-bearings below.
         //
         //EVERY MEMBER IS TWO CELLS DEEP IN Z (RIG_ROW_LOW) unless its own doc says otherwise (Pendant, drawn
@@ -941,54 +941,35 @@ namespace BS3D.Tools.LevelGen
         }
 
         /// <summary>
-        /// A Calder mobile - beams on ropes on beams - and the first level in the game that visibly rocks,
-        /// dips and REBALANCES itself after every payoff shot. It is the owner's earned-swing ask made
-        /// recursive: three staged swings at three depths, each one caused and none of them scripted.
+        /// A mobile turned four times (#1278): a cross on the diagonals lies against the glass, a rope from each of its tips
+        /// holds a bar across the diagonal, a weight hangs under each end of each bar, and a shaft from the cross's middle
+        /// holds a round weight lower than all of them. Beams on ropes on beams, the same from every side, since the player
+        /// walks round it (the owner's rule of 2026-12-05).
         /// <para>
-        /// <b>Shot order matters here more than anywhere below it.</b> Take the red leg and the entire
-        /// sculpture pendulums from the cyan one; take the blue big bob and the unbalanced long arm dips and
-        /// bounces the whole secondary assembly under it; take magenta and bob B drops while the small beam
-        /// see-saws on its rope. Doing them in a different order gives a different sculpture to aim at each
-        /// time, which is what a two-tier dependency buys.
+        /// <b>Shot order decides the tips.</b> Take one weight of a bar and the bar tips on its rope; take the rope and the
+        /// bar drops with both weights; take the round weight's shaft in both its inks and the middle falls. ⚠ Until #1278 it
+        /// was one Calder mobile drawn in one plane: seven colours, and a lottery the probe cleared in 13 shots (6 to 20),
+        /// 17 % of its rounds with nowhere to go.
         /// </para>
         /// <para>
-        /// <b>Both beams are split LENGTHWISE and not across.</b> One row white, one row silver: releasing
-        /// either ink thins a beam to a single full-length row that visibly sags and springs, and severs
-        /// nothing, because every leg, rope and hanger meets the beam through BOTH rows. Split across
-        /// instead, one shot would cut an arm off and orphan everything hanging under it.
+        /// <b>The cross lies on the glass, and that is the whole reason it may.</b> Hung from the glass on one shaft, as a
+        /// Calder mobile hangs from one point, one colour of the shaft dropped the whole level and the gate refused it.
+        /// Against the glass it is anchored along all four arms, and every rope below it hangs one bar.
         /// </para>
         /// <para>
-        /// <b>⚠ A BEAM IS ONE COURSE AND THE WIRES ARE COOL SINCE #360</b>, both of them for the same
-        /// complaint: a playtest read this level as primitive, and what it was looking at was two 2-course
-        /// white slabs with speckled posts hanging off them. A beam drawn one course deep is a ROD, which is
-        /// what a Calder mobile is made of, and it halves the weight the two anchors carry; the wires kept
-        /// their diagonal safety - no ink severs a link - but navy against cyan reads as one wire where navy
-        /// against yellow read as a chequer. The tiers were also pulled apart vertically, so there is sky
-        /// between the primary beam, the secondary one and the bobs instead of one crowded block.
+        /// <b>Five colours, a diagonal one hanger.</b> Each arm and its rope are one ink, gold one way and red the other, so
+        /// a diagonal reads as one hanger (the ropes in the other diagonal's ink took 26 groups and 19 shots); the bars are
+        /// white on one diagonal and blue on the other, the bars' weights magenta at one end and gold at the other, the shaft
+        /// a blue-and-white checker, so a colour taken leaves the other half holding the round magenta weight.
         /// </para>
         /// <para>
-        /// <b>The glass hang is a closed triangle</b> of two sloped legs, one red and one black, so no single
-        /// colour drops the sculpture; every rope link is a 2x2 in <see cref="RigDiagonal"/>'s two inks, so
-        /// no colour severs a link either. Bob B is the one deliberate exception - it is cyan and fused
-        /// with its own rope's cyan diagonal, so one shot drops the bob while every rope's navy diagonal
-        /// goes on holding. Bob A shares red with the leg it stands nowhere near, which is the same ink in
-        /// two groups and the reason the drop test is run per group and not per colour.
+        /// Measured: 330 balls in 22 groups; cleared by the play probe in 16 shots (14 to 19, no deal of sixteen out of
+        /// balls), none lost at the line, no flags, and the sag probe at rest hangs it 0 times in 5.
         /// </para>
         /// <para>
-        /// <b>The big bob has its four vertical corner columns taken out</b>, which is 36 balls instead of 48
-        /// and a mass that reads as a Calder plate rather than as a brick - and it is also the tuning
-        /// constant if the sculpture leans.
-        /// </para>
-        /// <para>
-        /// Gate watch (#255), in the spec's order. FIRST unshot equilibrium: asymmetric torque is the point
-        /// AND the danger, so verify every bob stays above the death line at rest and trim the big bob to
-        /// two courses (<see cref="MOBILE_BOB_TOP"/> down to 4) if it sags. SECOND both sloped legs'
-        /// cross-level contacts, and that the leg feet really land in the primary beam's top row - they are
-        /// drawn as beam cells here, which is what makes that union structural rather than hopeful. THIRD
-        /// the drop test on red, whose two groups are the leg and bob A: confirm the larger one orphans
-        /// nothing and that bob A's own release path is its own rope. If the delayed whip down through the
-        /// secondary beam is dead in play (the Chain graft), lengthen the secondary rope by one level
-        /// (<see cref="MOBILE_ARM_ROPE_BOTTOM"/> to 6) to give it phase room.
+        /// The owner (2026-12-09): interesting and fun; less tense than Crane, since it never swings under the line. The
+        /// player chooses whether to work the middle first or the sides, and the frustration here is a lost streak on a miss,
+        /// not the line (his clears 11 to 19).
         /// </para>
         /// </summary>
         private static Design Mobile() => new()
@@ -997,137 +978,96 @@ namespace BS3D.Tools.LevelGen
             Name = "Mobile",
             Grid = MOBILE_GRID,
             Depth = MOBILE_DEPTH,
-            //Seventeen for Crane's reason: a thirteen-deep layout, an even offset, raised off the death line
-            //and still framed whole
-            FieldLevels = 17,
+            FieldLevels = DUNES_FIELD_LEVELS,
             Scene = SceneKind.Desert,
             Sky = DUNES_SKY,
             Music = MUSIC_COIL,
-                Balls = BALLS_COIL,
-            //19 since #1278 (46 before): the budget its prototype in fours takes by "A level's budget", set on this entry
-            //so the owner plays the prototype at it
+            Balls = BALLS_COIL,
+            //19 since #1278 (46 before), by "A level's budget": the probe's 16 and three, and the owner's typical clear (13
+            //of 11 to 19) and six alike
             Shots = 19,
             CeilingStep = 7,
-            OccupiedBlock = (x, z, i, depth) =>
+            OccupiedBlock = (x, z, i, depth) => MobileMember(x, z, i, out _, out _) != 0,
+            BlockColour = (x, z, i) => MobileMember(x, z, i, out int pair, out int end) switch
             {
-                RigCentre(x, z, MOBILE_GRID, out int cx, out int cz);
-
-                return MobileSculpture(cx, cz, i);
-            },
-            BlockColour = (x, z, i) =>
-            {
-                RigCentre(x, z, MOBILE_GRID, out int cx, out int cz);
-
-                return MobileColour(cx, cz, i);
+                //The hub and the shaft in a checker, so a colour taken leaves the other half holding the round weight
+                1 => (x + z) % 2 == 0 ? BallType.Type3 : BallType.Type4,   //blue, white
+                2 or 3 => pair == 0 ? BallType.Type7 : BallType.Type1,     //the cross and its ropes: gold one way, red the other
+                4 => pair == 0 ? BallType.Type4 : BallType.Type3,          //the bars: white, blue
+                5 => end == 0 ? BallType.Type6 : BallType.Type7,           //the bars' weights: magenta and gold
+                _ => BallType.Type6,                                       //the round weight: magenta
             },
         };
 
-        //THE MOBILE'S OWN FIGURES. The sculpture reaches centred x -6 and 6 in a grid of 15, so one free
-        //column stands either side, and z -2 to 1 at its deepest.
+        //THE MOBILE'S OWN FIGURES, in a grid of 15 with a free column all round the bars' weights
         private const byte MOBILE_GRID = 15;
-        private const byte MOBILE_DEPTH = 13;
+        private const int MOBILE_DEPTH = 14;
 
-        //The hanger triangle: the LEFT leg's low column at each level above the beam, foot first. The right
-        //leg is this table mirrored about x = 0 (low column -low - 1), which lands both feet on the primary
-        //beam's top row - they are drawn as beam cells, so the union is structural.
-        private const int MOBILE_LEG_FOOT = 11;
-        private static readonly int[] MOBILE_LEG_X = { -2, -3 };
+        /// <summary>The cross's lower level (it is two levels thick, against the glass), its hub's half-width and its arms'.</summary>
+        private const int MOBILE_CROSS = 12;
+        private const float MOBILE_HUB = 1.5f;
+        private const float MOBILE_CROSS_HALF = 1.0f;
 
-        //The primary beam and the secondary one under the long arm. The hang point is x = -0.5, so the beam
-        //carries a short arm to -5 and a long one to 4 with the big bob's rope out on the short side.
-        private const int MOBILE_BEAM_LOW = -5;
-        private const int MOBILE_BEAM_HIGH = 4;
-        private const int MOBILE_BEAM_BOTTOM = 10;
-        private const int MOBILE_ARM_LOW = 1;
-        private const int MOBILE_ARM_HIGH = 6;
-        private const int MOBILE_ARM_BOTTOM = 5;
+        /// <summary>How far out along a diagonal the rope hangs, and its radius round its line.</summary>
+        private const float MOBILE_TIP = 4.5f;
+        private const float MOBILE_ROPE = 1.0f;
 
-        //The three suspensions. The big bob's rope is three levels, the secondary beam's two, and the two
-        //small bobs' two - MOBILE_ARM_ROPE_BOTTOM is the constant the Chain graft names if the delayed whip
-        //through the secondary beam reads dead in play.
-        private const int MOBILE_BIG_ROPE_LOW = -5;
-        private const int MOBILE_BIG_ROPE_BOTTOM = 6;
-        private const int MOBILE_BIG_ROPE_TOP = 9;
-        private const int MOBILE_ARM_ROPE_LOW = 3;
-        private const int MOBILE_ARM_ROPE_BOTTOM = 6;
+        /// <summary>The bars: their lower level (they are two levels thick), half their thickness and half their length.</summary>
+        private const int MOBILE_BAR = 6;
+        private const float MOBILE_BAR_HALF = 0.8f;
+        private const float MOBILE_BAR_LENGTH = 2.2f;
 
-        //The big bob: a 4x4 plan three courses tall with its four vertical CORNER columns taken out, which
-        //is 36 balls rather than 48. Trim MOBILE_BOB_TOP to 4 if the long arm leans past the death line.
-        private const int MOBILE_BOB_X_LOW = -6;
-        private const int MOBILE_BOB_Z_LOW = -2;
-        private const int MOBILE_BOB_BOTTOM = 3;
-        private const int MOBILE_BOB_TOP = 5;
+        /// <summary>A bar's weight's radius round the bar's end, two levels under the bar.</summary>
+        private const float MOBILE_WEIGHT = 1.1f;
 
-        //The two small bobs and the ropes over them share one footprint each, so a bob and its rope read as
-        //one slender column that changes colour where the weight begins.
-        private const int MOBILE_BOB_A_LOW = 1;
-        private const int MOBILE_BOB_B_LOW = 5;
-        private const int MOBILE_SMALL_BOTTOM = 1;
-        private const int MOBILE_SMALL_TOP = 4;
+        /// <summary>The shaft's half-width, and the round weight: its top level, how many levels and its radius.</summary>
+        private const float MOBILE_SHAFT = 1.0f;
+        private const int MOBILE_DROP_TOP = 5;
+        private const int MOBILE_DROP_LEVELS = 4;
+        private const float MOBILE_DROP = 1.6f;
 
-        /// <summary>Whether a cell is part of the sculpture, in the centred frame every table uses.</summary>
-        private static bool MobileSculpture(int cx, int cz, int i)
+        /// <summary>
+        /// Which member owns a cell: 0 none, 1 the hub and the shaft, 2 an arm of the cross, 3 a rope, 4 a bar, 5 a bar's
+        /// weight, 6 the round weight; and which pair of arms it hangs from (the cross's two diagonals) and which end of its bar.
+        /// </summary>
+        private static int MobileMember(int x, int z, int i, out int pair, out int end)
         {
-            if (RigRow(cz))
+            float shift = (i % 2) * HALF;
+            float dx = x + shift - (MOBILE_GRID - 1) * HALF;
+            float dz = z + shift - (MOBILE_GRID - 1) * HALF;
+
+            //The diagonals as axes: a cell measured along the nearer of them and across it
+            float a = (dx + dz) * 0.70710678f, b = (dx - dz) * 0.70710678f;
+            bool onA = MathF.Abs(a) >= MathF.Abs(b);
+            float along = onA ? MathF.Abs(a) : MathF.Abs(b), across = onA ? b : a;
+            float off = along - MOBILE_TIP;
+
+            pair = onA ? 0 : 1;
+            end = across > 0f ? 1 : 0;
+
+            if (i >= MOBILE_CROSS)
             {
-                //The two sloped legs, above the beam their feet are drawn into
-                if (i >= MOBILE_LEG_FOOT)
-                {
-                    int low = MOBILE_LEG_X[i - MOBILE_LEG_FOOT];
-
-                    if (RigWithin(cx, low, low + 1) || RigWithin(cx, -low - 1, -low)) return true;
-                }
-
-                //The two beams
-                if (i == MOBILE_BEAM_BOTTOM && RigWithin(cx, MOBILE_BEAM_LOW, MOBILE_BEAM_HIGH)) return true;
-
-                if (i == MOBILE_ARM_BOTTOM && RigWithin(cx, MOBILE_ARM_LOW, MOBILE_ARM_HIGH)) return true;
-
-                //The big bob's rope, and the secondary beam's
-                if (RigWithin(i, MOBILE_BIG_ROPE_BOTTOM, MOBILE_BIG_ROPE_TOP)
-                    && RigWithin(cx, MOBILE_BIG_ROPE_LOW, MOBILE_BIG_ROPE_LOW + 1)) return true;
-
-                if (RigWithin(i, MOBILE_ARM_ROPE_BOTTOM, MOBILE_BIG_ROPE_TOP)
-                    && RigWithin(cx, MOBILE_ARM_ROPE_LOW, MOBILE_ARM_ROPE_LOW + 1)) return true;
-
-                //The two small bobs and the ropes over them, one footprint each
-                if (RigWithin(i, MOBILE_SMALL_BOTTOM, MOBILE_SMALL_TOP)
-                    && (RigWithin(cx, MOBILE_BOB_A_LOW, MOBILE_BOB_A_LOW + 1)
-                        || RigWithin(cx, MOBILE_BOB_B_LOW, MOBILE_BOB_B_LOW + 1))) return true;
+                if (MathF.Abs(dx) <= MOBILE_HUB && MathF.Abs(dz) <= MOBILE_HUB) return 1;
+                return along <= MOBILE_TIP + MOBILE_CROSS_HALF && MathF.Abs(across) <= MOBILE_CROSS_HALF ? 2 : 0;
             }
 
-            //The big bob: the 4x4 plan minus its four vertical corner columns
-            return RigWithin(i, MOBILE_BOB_BOTTOM, MOBILE_BOB_TOP)
-                && RigWithin(cx, MOBILE_BOB_X_LOW, MOBILE_BOB_X_LOW + 3)
-                && RigWithin(cz, MOBILE_BOB_Z_LOW, MOBILE_BOB_Z_LOW + 3)
-                && !((cx == MOBILE_BOB_X_LOW || cx == MOBILE_BOB_X_LOW + 3)
-                     && (cz == MOBILE_BOB_Z_LOW || cz == MOBILE_BOB_Z_LOW + 3));
-        }
+            if (i > MOBILE_DROP_TOP && MathF.Abs(dx) <= MOBILE_SHAFT && MathF.Abs(dz) <= MOBILE_SHAFT) return 1;
+            if (i <= MOBILE_DROP_TOP && i > MOBILE_DROP_TOP - MOBILE_DROP_LEVELS && dx * dx + dz * dz <= MOBILE_DROP * MOBILE_DROP)
+                return 6;
 
-        private static BallType MobileColour(int cx, int cz, int i)
-        {
-            //The two legs, above the beam they stand on: one ink each, and the only two on the glass level
-            if (i >= MOBILE_LEG_FOOT) return cx < 0 ? BallType.Type1 : BallType.Type8;   //Calder red, black wire
+            if (i > MOBILE_BAR + 1)
+                return off * off + across * across <= MOBILE_ROPE * MOBILE_ROPE ? 3 : 0;
 
-            //The big bob, the one mass in the sculpture and the only thing this far out on the short arm
-            if (RigWithin(i, MOBILE_BOB_BOTTOM, MOBILE_BOB_TOP) && cx <= MOBILE_BOB_X_LOW + 3)
-                return BallType.Type3;   //blue
+            if (i >= MOBILE_BAR)
+                return MathF.Abs(off) <= MOBILE_BAR_HALF && MathF.Abs(across) <= MOBILE_BAR_LENGTH ? 4 : 0;
 
-            //Both beams split LENGTHWISE, so a released ink thins a beam and never severs an arm. The x
-            //bound is what keeps the big bob's rope, which shares the secondary beam's levels, out of it
-            if (i == MOBILE_BEAM_BOTTOM
-                || (i == MOBILE_ARM_BOTTOM && RigWithin(cx, MOBILE_ARM_LOW, MOBILE_ARM_HIGH)))
-                return cz == RIG_ROW_LOW ? BallType.Type4 : BallType.Type11;   //the wire beams: white, silver
+            if (i >= MOBILE_BAR - 2)
+            {
+                float side = MathF.Abs(across) - MOBILE_BAR_LENGTH;
+                return off * off + side * side <= MOBILE_WEIGHT * MOBILE_WEIGHT ? 5 : 0;
+            }
 
-            //The two small bobs: bob A is red in its own group, half a sculpture away from the leg that
-            //shares the ink; bob B is cyan and fused with its own rope's cyan diagonal on purpose.
-            //⚠ It followed the wires when #360 cooled them from navy-and-yellow to navy-and-cyan: the fusion
-            //is the mechanic, so the bob's ink is whichever ink its own rope carries, not a colour of its own.
-            if (i <= MOBILE_SMALL_BOTTOM + 1)
-                return cx <= MOBILE_BOB_A_LOW + 1 ? BallType.Type1 : BallType.Type5;   //Calder red, Calder cyan
-
-            //Every rope link in two diagonal inks, so no colour severs any single one
-            return RigDiagonal(cx, cz) == 0 ? BallType.Type12 : BallType.Type5;   //the hanging wires: navy, cyan
+            return 0;
         }
 
         /// <summary>
@@ -1647,108 +1587,5 @@ namespace BS3D.Tools.LevelGen
         }
 
         #endregion
-
-        //THE MOBILE IN FOURS (#1278), A PROTOTYPE IN NO SET: the Desert's eighth level under the owner's choice of
-        //2026-12-08 (springy, about 15 to 20 shots) and his rule of 2026-12-05 (a form, judged from every side). The mobile
-        //as it ships is drawn in one plane, seven colours, and a lottery the probe clears in 13 shots (6 to 20). Here a
-        //cross on the diagonals lies against the glass, a rope from each of its tips holds a bar across the diagonal, a
-        //weight hangs under each end of each bar, and a shaft from the cross's middle holds a round weight lower than all
-        //of them: beams on ropes on beams, turned four times. Take one weight of a bar and the bar tips; take a rope and its
-        //bar drops with both weights.
-        private const byte MOBILE_F_GRID = 15;
-        private const int MOBILE_F_DEPTH = 14;
-        private const int MOBILE_F_CROSS = 12;
-        private const float MOBILE_F_HUB = 1.5f;
-        private const float MOBILE_F_CROSS_HALF = 1.0f;
-        private const float MOBILE_F_TIP = 4.5f;
-        private const float MOBILE_F_ROPE = 1.0f;
-        private const int MOBILE_F_BAR = 6;
-        private const float MOBILE_F_BAR_HALF = 0.8f;
-        private const float MOBILE_F_BAR_LENGTH = 2.2f;
-        private const float MOBILE_F_WEIGHT = 1.1f;
-        private const float MOBILE_F_SHAFT = 1.0f;
-        private const int MOBILE_F_DROP_TOP = 5;
-        private const int MOBILE_F_DROP_LEVELS = 4;
-        private const float MOBILE_F_DROP = 1.6f;
-
-        /// <summary>
-        /// Which member owns a cell: 0 none, 1 the hub and the shaft, 2 an arm of the cross, 3 a rope, 4 a bar, 5 a bar's
-        /// weight, 6 the round weight; and which pair of arms it hangs from (the cross's two diagonals) and which end of its bar.
-        /// </summary>
-        private static int MobileFMember(int x, int z, int i, out int pair, out int end)
-        {
-            float shift = (i % 2) * HALF;
-            float dx = x + shift - (MOBILE_F_GRID - 1) * HALF;
-            float dz = z + shift - (MOBILE_F_GRID - 1) * HALF;
-
-            //The diagonals as axes: a cell measured along the nearer of them and across it
-            float a = (dx + dz) * 0.70710678f, b = (dx - dz) * 0.70710678f;
-            bool onA = MathF.Abs(a) >= MathF.Abs(b);
-            float along = onA ? MathF.Abs(a) : MathF.Abs(b), across = onA ? b : a;
-            float off = along - MOBILE_F_TIP;
-
-            pair = onA ? 0 : 1;
-            end = across > 0f ? 1 : 0;
-
-            if (i >= MOBILE_F_CROSS)
-            {
-                if (MathF.Abs(dx) <= MOBILE_F_HUB && MathF.Abs(dz) <= MOBILE_F_HUB) return 1;
-                return along <= MOBILE_F_TIP + MOBILE_F_CROSS_HALF && MathF.Abs(across) <= MOBILE_F_CROSS_HALF ? 2 : 0;
-            }
-
-            if (i > MOBILE_F_DROP_TOP && MathF.Abs(dx) <= MOBILE_F_SHAFT && MathF.Abs(dz) <= MOBILE_F_SHAFT) return 1;
-            if (i <= MOBILE_F_DROP_TOP && i > MOBILE_F_DROP_TOP - MOBILE_F_DROP_LEVELS && dx * dx + dz * dz <= MOBILE_F_DROP * MOBILE_F_DROP)
-                return 6;
-
-            if (i > MOBILE_F_BAR + 1)
-                return off * off + across * across <= MOBILE_F_ROPE * MOBILE_F_ROPE ? 3 : 0;
-
-            if (i >= MOBILE_F_BAR)
-                return MathF.Abs(off) <= MOBILE_F_BAR_HALF && MathF.Abs(across) <= MOBILE_F_BAR_LENGTH ? 4 : 0;
-
-            if (i >= MOBILE_F_BAR - 2)
-            {
-                float side = MathF.Abs(across) - MOBILE_F_BAR_LENGTH;
-                return off * off + side * side <= MOBILE_F_WEIGHT * MOBILE_F_WEIGHT ? 5 : 0;
-            }
-
-            return 0;
-        }
-
-        /// <summary>
-        /// The mobile in fours, played under Mobile's own entry (<c>level=Mobile levelfile=</c>, 19 shots and the glass every
-        /// 7): 330 balls, 22 groups and five colours where the mobile as it ships has 148, 19 and seven. At that entry the play
-        /// probe clears it in 16 shots (14 to 19, no deal of sixteen out of balls, none lost to the line) and flags nothing,
-        /// where the shipped one took 13 (6 to 20) and was flagged a lottery (17 % of its rounds had nowhere to go); the sag
-        /// probe, on the file with the glass at rest, hung it 0 times in 5. Each arm and its rope are one ink, gold one way and
-        /// red the other, so a diagonal reads as one hanger; the ropes in the other diagonal's ink took 26 groups and 19 shots.
-        /// ⚠ The first draft hung the cross from the glass on one shaft, and the gate refused it: one colour of the shaft
-        /// dropped the whole level. Lying against the glass, the cross is anchored along all four arms.
-        /// </summary>
-        private static Design MobileInFours() => new()
-        {
-            File = "MobileFours.json",
-            Name = "MobileFours",
-            Grid = MOBILE_F_GRID,
-            Depth = MOBILE_F_DEPTH,
-            FieldLevels = DUNES_FIELD_LEVELS,
-            Scene = SceneKind.Desert,
-            Sky = DUNES_SKY,
-            Music = MUSIC_COIL,
-            Balls = BALLS_COIL,
-            Shots = 19,
-            CeilingStep = 7,
-            OccupiedBlock = (x, z, i, depth) => MobileFMember(x, z, i, out _, out _) != 0,
-            BlockColour = (x, z, i) => MobileFMember(x, z, i, out int pair, out int end) switch
-            {
-                //The hub and the shaft in a checker, so a colour taken leaves the other half holding the round weight
-                1 => (x + z) % 2 == 0 ? BallType.Type3 : BallType.Type4,               //blue, white
-                2 => pair == 0 ? BallType.Type7 : BallType.Type1,                       //the cross: gold one way, red the other
-                3 => pair == 0 ? BallType.Type7 : BallType.Type1,                       //the ropes: their arm's ink
-                4 => pair == 0 ? BallType.Type4 : BallType.Type3,                       //the bars: white, blue
-                5 => end == 0 ? BallType.Type6 : BallType.Type7,                        //the bars' weights: magenta and gold
-                _ => BallType.Type6,                                                    //the round weight: magenta
-            },
-        };
     }
 }
