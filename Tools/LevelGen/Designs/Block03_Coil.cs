@@ -684,8 +684,10 @@ namespace BS3D.Tools.LevelGen
             Scene = SceneKind.Desert,
             Sky = DUNES_SKY,
             Music = MUSIC_COIL,
-                Balls = BALLS_COIL,
-            Shots = 46,
+            Balls = BALLS_COIL,
+            //22 since #1278 (46 before): the budget its prototype in fours takes by "A level's budget", set on this entry
+            //so the owner plays the prototype at it
+            Shots = 22,
             CeilingStep = 7,
             Occupied = (r, ang, i, depth) =>
                 WebRim(r, i, depth) || WebTie(r, i) || WebSpider(r, i)
@@ -1757,5 +1759,73 @@ namespace BS3D.Tools.LevelGen
         }
 
         #endregion
+
+        //THE WEB IN FOURS (#1278), A PROTOTYPE IN NO SET: the Desert's sixth level under the owner's choice of 2026-12-08
+        //(springy, about 15 to 20 shots) and his rule of 2026-12-05 (a form, judged from every side). The web as it ships
+        //has five threads in five inks beside the rim's white and black and a red spider, eight colours; the lattice is
+        //four-fold about the axis, so five threads come out five different lumps from the walk. Here WEB_F_SPOKES threads
+        //wind down from the rim to the spider, blue and gold by turns, each one ink from the rim to the hub, so a landed ball
+        //still takes one whole thread and the spider's support counts down 4-3-2-1: five colours, the rim's two, the
+        //threads' two and the spider's red. Threads banded in their two inks every 2 levels read as links but took 35
+        //groups and 29 shots, every 4 levels 27 and 24.
+        private const int WEB_F_SPOKES = 4;
+
+        private static float WebFSpokeAngle(int k, int i) =>
+            MathF.Tau * ((float)k / WEB_F_SPOKES + WEB_TURNS_PER_LEVEL * (WEB_SPOKE_TOP - i));
+
+        /// <summary>Which thread owns a cell, 1..<see cref="WEB_F_SPOKES"/>, or 0: <see cref="WebSpoke"/> for a count of threads.</summary>
+        private static int WebFSpoke(float r, float ang, int i)
+        {
+            if (i < WEB_SPOKE_BOTTOM) return 0;
+
+            float rho = WebSpokeRadius(i);
+            float best = WEB_THREAD * WEB_THREAD;
+            int nearest = 0;
+
+            for (int k = 0; k < WEB_F_SPOKES; k++)
+            {
+                float squared = LateralDistanceSquared(r, ang, rho, WebFSpokeAngle(k, i));
+                if (squared > best) continue;
+
+                best = squared;
+                nearest = k + 1;
+            }
+
+            return nearest;
+        }
+
+        /// <summary>
+        /// The web in fours, played under Web's own entry (<c>level=Web levelfile=</c>, 22 shots and the glass every 7): 314
+        /// balls, 23 groups and five colours where the web as it ships has 338, 23 and eight. At that entry the play probe
+        /// clears it in 19 shots (17 to 22, one deal of sixteen out of balls, none lost to the line) and flags nothing, where
+        /// the shipped one took 19 (16 to 22) at 46; the sag probe, on the file with the glass at rest, hung it 0 times in 5.
+        /// </summary>
+        private static Design WebInFours() => new()
+        {
+            File = "WebFours.json",
+            Name = "WebFours",
+            Grid = 15,
+            Depth = WEB_DEPTH,
+            FieldLevels = DUNES_FIELD_LEVELS,
+            Scene = SceneKind.Desert,
+            Sky = DUNES_SKY,
+            Music = MUSIC_COIL,
+            Balls = BALLS_COIL,
+            Shots = 22,
+            CeilingStep = 7,
+            Occupied = (r, ang, i, depth) =>
+                WebRim(r, i, depth) || WebTie(r, i) || WebSpider(r, i)
+                || (i <= WEB_SPOKE_TOP && WebFSpoke(r, ang, i) != 0),
+            Colour = (r, ang, i, depth) =>
+            {
+                if (WebSpider(r, i)) return BallType.Type1;   //red
+
+                int spoke = WebFSpoke(r, ang, i);
+                if (spoke != 0) return spoke % 2 == 0 ? BallType.Type3 : BallType.Type7;   //blue, gold
+
+                return Band(SectorIndex(ang, 0f, WebRim(r, i, depth) ? WEB_RIM_SECTORS : WEB_TIE_SECTORS),
+                    new[] { BallType.Type4, BallType.Type8 });   //white, black
+            },
+        };
     }
 }
