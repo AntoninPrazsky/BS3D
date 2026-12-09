@@ -1121,9 +1121,9 @@ namespace BS3D.Tools.LevelGen
             Sky = DUNES_SKY,
             Music = MUSIC_COIL,
                 Balls = BALLS_COIL,
-            //The block's ceiling: the biggest grid, the most members and seven colours, so the budget is the
-            //loosest here and still the one that has to be spent in the right order
-            Shots = 48,
+            //22 since #1278 (48 before): the budget its prototype in fours takes by "A level's budget", set on this entry
+            //so the owner plays the prototype at it
+            Shots = 22,
             CeilingStep = 7,
             OccupiedBlock = (x, z, i, depth) =>
             {
@@ -1587,5 +1587,98 @@ namespace BS3D.Tools.LevelGen
         }
 
         #endregion
+
+        //THE BRIDGE IN FOURS (#1278), A PROTOTYPE IN NO SET: the Desert's ninth level under the owner's choice of
+        //2026-12-08 (springy, about 15 to 20 shots) and his rule of 2026-12-05 (a form, judged from every side). The bridge
+        //as it ships is drawn in one plane, eight colours, and a lottery the probe clears in 15 shots (9 to 19). Here a
+        //suspension bridge is closed into a square: four pylons hang from the glass at the corners, a cable sags between
+        //each two of them, hangers come down from each cable's middle to a deck that runs round the square on the pylons'
+        //feet. From every side it is a suspension bridge. Take the bearings and the deck hangs on the hangers; take the
+        //cables and it rests on the bearings.
+        private const byte BRIDGE_F_GRID = 15;
+        private const int BRIDGE_F_DEPTH = 14;
+        private const float BRIDGE_F_CORNER = 4.5f;
+        private const float BRIDGE_F_PYLON = 1.0f;
+        private const int BRIDGE_F_DECK = 3;
+        private const float BRIDGE_F_DECK_HALF = 0.6f;
+        private const float BRIDGE_F_CABLE_HALF = 0.8f;
+        private const float BRIDGE_F_CABLE_TOP = 12.5f;
+        private const float BRIDGE_F_SAG = 4.0f;
+        private const float BRIDGE_F_HANGER = 0.8f;
+        private const int BRIDGE_F_PYLON_BAND = 3;
+        private const int BRIDGE_F_SEGMENT = 3;
+
+        /// <summary>
+        /// Which member owns a cell: 0 none, 1 a pylon, 2 the deck, 3 a cable, 4 a hanger; which side of the square it is on
+        /// (0 the two sides across x, 1 the two across z) and, for the deck, how far along its side.
+        /// </summary>
+        private static int BridgeFMember(int x, int z, int i, out int side, out float along, out int pair)
+        {
+            float shift = (i % 2) * HALF;
+            float dx = x + shift - (BRIDGE_F_GRID - 1) * HALF;
+            float dz = z + shift - (BRIDGE_F_GRID - 1) * HALF;
+            float u = MathF.Abs(dx), v = MathF.Abs(dz);
+
+            pair = (dx > 0f) == (dz > 0f) ? 0 : 1;
+            side = MathF.Abs(u - BRIDGE_F_CORNER) <= MathF.Abs(v - BRIDGE_F_CORNER) ? 0 : 1;
+            along = side == 0 ? dz : dx;
+            float across = side == 0 ? u - BRIDGE_F_CORNER : v - BRIDGE_F_CORNER;
+            float a = MathF.Abs(along);
+
+            bool pylon = MathF.Abs(u - BRIDGE_F_CORNER) <= BRIDGE_F_PYLON && MathF.Abs(v - BRIDGE_F_CORNER) <= BRIDGE_F_PYLON;
+
+            if (i == BRIDGE_F_DECK || i == BRIDGE_F_DECK + 1)
+                return MathF.Abs(across) <= BRIDGE_F_DECK_HALF && a <= BRIDGE_F_CORNER + BRIDGE_F_DECK_HALF ? 2 : 0;
+
+            if (i < BRIDGE_F_DECK) return 0;
+            if (pylon) return 1;
+            if (MathF.Abs(across) > BRIDGE_F_CABLE_HALF || a > BRIDGE_F_CORNER) return 0;
+
+            float t = a / BRIDGE_F_CORNER;
+            float h = BRIDGE_F_CABLE_TOP - BRIDGE_F_SAG * (1f - t * t);
+            if (MathF.Abs(i - h) <= 0.75f) return 3;
+
+            return a <= BRIDGE_F_HANGER && i < h ? 4 : 0;
+        }
+
+        /// <summary>
+        /// The bridge in fours, played under Bridge's own entry (<c>level=Bridge levelfile=</c>, 22 shots and the glass every
+        /// 7): 456 balls, 28 groups and four colours where the bridge as it ships has 304, 25 and eight. At that entry the
+        /// play probe clears it in 19 shots (13 to 22, no deal of sixteen out of balls, two lost to the line) and flags
+        /// nothing, where the shipped one took 15 (9 to 19), lost one at the line and was flagged a lottery; the sag probe, on
+        /// the file with the glass at rest, hung it 0 times in 5. Blue and white are the pylons' bands and the deck's
+        /// segments, red and gold the cables and the hangers, each on one pair of sides. A deck two cells wide took 528 balls
+        /// and lost 4 of 16 at the line; hung a level higher, the narrow one lost 7.
+        /// </summary>
+        private static Design BridgeInFours() => new()
+        {
+            File = "BridgeFours.json",
+            Name = "BridgeFours",
+            Grid = BRIDGE_F_GRID,
+            Depth = BRIDGE_F_DEPTH,
+            FieldLevels = DUNES_FIELD_LEVELS,
+            Scene = SceneKind.Desert,
+            Sky = DUNES_SKY,
+            Music = MUSIC_COIL,
+            Balls = BALLS_COIL,
+            Shots = 22,
+            CeilingStep = 7,
+            OccupiedBlock = (x, z, i, depth) => BridgeFMember(x, z, i, out _, out _, out _) != 0,
+            BlockColour = (x, z, i) =>
+            {
+                int member = BridgeFMember(x, z, i, out int side, out float along, out int pair);
+
+                return member switch
+                {
+                    //The pylons in bands, a diagonal pair out of step with the other, so no colour cuts all four
+                    1 => (pair + (BRIDGE_F_DEPTH - 1 - i) / BRIDGE_F_PYLON_BAND) % 2 == 0 ? BallType.Type3 : BallType.Type4,
+                    //The deck in segments along its side, the bearings at the corners its own
+                    2 => ((int)MathF.Floor((along + BRIDGE_F_CORNER + BRIDGE_F_DECK_HALF) / BRIDGE_F_SEGMENT) + side) % 2 == 0
+                        ? BallType.Type4 : BallType.Type3,
+                    3 => side == 0 ? BallType.Type1 : BallType.Type7,   //the cables: red across x, gold across z
+                    _ => side == 0 ? BallType.Type7 : BallType.Type1,   //the hangers: the other ink
+                };
+            },
+        };
     }
 }

@@ -20,6 +20,12 @@ Pravidla:
 
 ---
 
+## 2026-12-09 — #1278 Bridge ve čtyřech, prototyp — desktop RDT-PC, Claude Code
+
+- Dodaný Bridge: 304 koulí, **8 barev**, 25 skupin, 15 ran (9–19), 1 z 16 na čáře, LOTTERY; plochý.
+- **Hotovo:** prototyp `BridgeFours`: visutý most uzavřený do čtverce — čtyři pylony v rozích (modro-bílé pásy), mezi každými dvěma prověšené lano (červené / zlaté podle dvojice stran), ze středu lana závěs v druhé barvě k mostovce kolem čtverce (modro-bílé segmenty, ložiska v rozích). 456 koulí, 28 skupin, **4 barvy**, 19 ran (13–22) při 22, 0 z 16 bez koulí, **2 z 16 na čáře**, bez příznaků, sag 0/5. Mostovka široká 2 ztratila 4/16, o úroveň výš 7/16. Vstup Bridge 22 (dřív 48).
+- Otevřené: verdikt (`bridge.cmd`), pak povýšení; pak Knot (boss).
+
 ## 2026-12-09 — #1278 Mobile povýšen, osmý v Poušti — desktop RDT-PC, Claude Code
 
 - Vlastník: zajímavý, baví; méně napínavý než Crane (nikdy se nezhoupne pod čáru); hráč volí, jestli nejdřív střed, nebo boky; frustrace je ztráta streaku při minutí, ne čára. Zůstává 8.
