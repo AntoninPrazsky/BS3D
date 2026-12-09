@@ -1,4 +1,5 @@
 using BS3D.Screens;
+using Prazsky.BS3D.Physics;
 using Xunit;
 
 namespace BS3D.Tests
@@ -50,7 +51,10 @@ namespace BS3D.Tests
         [Fact]
         public void ItBuildsTheSceneryCollidersWhole()
         {
-            Assert.True(PhysicsWarmup.BuildColliders() > 0.0);
+            PhysicsWarmup.BuildColliders(out int statics);
+            Assert.Equal(SceneColliders.NEAR_SECTORS + SceneColliders.FAR_SECTORS, statics);
+
+            //And its last build comes due before it ends
             Assert.True(PhysicsWarmup.COLLIDER_BUILDS * PhysicsWarmup.COLLIDER_EVERY_SLICES * (PhysicsWarmup.SLICE_MILLISECONDS + PhysicsWarmup.REST_MILLISECONDS)
                 < PhysicsWarmup.SECONDS * 1000.0, "the warm-up ends before its last build of the colliders comes due");
         }

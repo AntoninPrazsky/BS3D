@@ -38,7 +38,7 @@ Pravidla:
 - Majitel: otázka, proč kulička proletí scénou; plán schválil.
 - **Hotovo:** kulička, která opustí ostrov, dosedne na zem scény v Louce, Poušti, Horách a Polární záři (`SceneSolids` → `SceneColliders`, vnějšek ostrova, nejvýš 60 ležících přes `SceneryLitter`). Pravidla se nemění. `nocolliders`, Testbed `collidercheck`. Popis: „The scenery's colliders“ v `docs/game-session/physics-in-the-game.md`.
 - Měřeno: krok Girandole 1,088 ms s collidery i bez; stavba 13 ms při vstupu z menu, vzdálená zem po výseči za snímek.
-- ⚠ Bepu CCD nedrží kouli proti síti (tunel od 150 j/s) a nemá valivý odpor: obojí dělá `SceneColliders.Hold`.
+- ⚠ Bepu CCD nedrží kouli proti síti (tunel od 150 j/s) a nemá valivý odpor: obojí dělá `SceneColliders.Hold`. Paprsek přesně po hraně dvou trojúhelníků netrefí žádný: `Hold` se dívá ještě o vlas vedle.
 - ⚠ Runtime nepočítá volání během startu: rozcvička staví collidery třikrát, rozloženě.
 - ⚠ V těchto scénách dopadá minutá střela 130–200 j. daleko (pár pixelů) a při shozu přes okraj nepadá nic: viditelný zisk přinese až #1344.
 - Otevřené: verdikt oka (#1343); #1344 (Neon City, Big Top, Cavern, rekvizity); #1345 (ostatní scény, Potato).

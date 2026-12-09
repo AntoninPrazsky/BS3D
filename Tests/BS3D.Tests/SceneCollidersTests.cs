@@ -64,13 +64,14 @@ namespace BS3D.Tests
 
             /// <param name="floor">Whether the island's own floor is built too (<see cref="FunnelPhysics"/>), as a level's is.</param>
             /// <param name="drag">Whether the ground slows what rolls on it, as a host's per-step forces do.</param>
-            public Scenery(SceneSolids solids, bool floor = false, bool drag = true)
+            /// <param name="whole">Whether the far ground is built at once. A host builds its sectors a frame apart, and only
+            /// the test of that waits for them.</param>
+            public Scenery(SceneSolids solids, bool floor = false, bool drag = true, bool whole = true)
             {
                 Solids = solids;
                 Colliders = SceneColliders.Build(World.Simulation, World.BufferPool, solids);
 
-                //The whole ground at once: a host builds the far sectors a frame apart, and no test here waits for them
-                Colliders.BuildRest();
+                if (whole) Colliders.BuildRest();
 
                 if (floor)
                     FunnelPhysics.Build(World.Simulation, World.BufferPool, ArenaIsland.TOP_Y, ArenaIsland.FUNNEL_BOTTOM_Y,
@@ -209,6 +210,40 @@ namespace BS3D.Tests
         }
 
         /// <summary>
+        /// A shot that comes straight down exactly on an edge two of the ground's triangles share stops on the ground like
+        /// any other. The ray test is strict: a ray along a shared edge is in neither triangle, and the look ahead that
+        /// found nothing let the ball through. The ground's radial edges are where a shot fired in the plane of the
+        /// island's axis comes down, so <see cref="SceneColliders.Hold"/> looks again a hair to each side. Seen to fail with
+        /// the one ray (6 of 1152 through).
+        /// </summary>
+        [Fact]
+        public void AShotStraightDownOnASeamStopsOnTheGround()
+        {
+            using Scenery scenery = new(Solids("meadow"));
+
+            //On the grid's own radial lines, as the collider computes them
+            for (int s = 0; s < SceneColliders.SEGMENTS; s++)
+            {
+                float angle = s / (float)SceneColliders.SEGMENTS * MathF.Tau;
+                float cos = MathF.Cos(angle), sin = MathF.Sin(angle);
+
+                foreach (float radius in new[] { 33f, 37f, 52f, 95f, 140f, 300f })
+                {
+                    float x = radius * cos, z = radius * sin;
+                    scenery.Loose(new Vec3(x, scenery.Solids.Ground(x, z) + 20f, z), new Vec3(0f, -200f, 0f));
+                }
+            }
+
+            scenery.Run(1.5f);
+
+            int through = 0;
+            foreach (PhysicsBall ball in scenery.Balls)
+                if (scenery.Clearance(ball) < -FAR_ALLOWANCE) through++;
+
+            Assert.True(through == 0, $"{through} of {scenery.Balls.Count} shots straight down on a seam went through the ground");
+        }
+
+        /// <summary>
         /// A shot that comes down on the bank inside the Game's escape radius (the island's radius and three units) is
         /// spent by the ground, through the Game's own contact handler: nothing else would ever decide it, since the
         /// escape watch takes only a shot flying outward past that radius. The risk is the hold's own: it lands a fast
@@ -246,6 +281,46 @@ namespace BS3D.Tests
                         Assert.True(result.Steps < 60, $"the ground took {result.Steps} steps to spend a shot");
                     }
                 }
+        }
+
+        /// <summary>
+        /// The far ground comes a sector at a time, as a host builds it: <see cref="SceneColliders.Build"/> leaves it pending
+        /// with the near statics alone, each <see cref="SceneColliders.BuildMore"/> adds one static, and after
+        /// <see cref="SceneColliders.FAR_SECTORS"/> of them nothing is pending and one more adds nothing. A ball over the
+        /// middle of every far sector then lies on the ground. Seen to fail with a sector counted and not built.
+        /// </summary>
+        [Fact]
+        public void TheFarGroundComesASectorAtATime()
+        {
+            using Scenery scenery = new(Solids("meadow"), whole: false);
+            SceneColliders colliders = scenery.Colliders;
+
+            Assert.True(colliders.Pending);
+            Assert.Equal(SceneColliders.NEAR_SECTORS, colliders.Statics);
+
+            for (int sector = 1; sector <= SceneColliders.FAR_SECTORS; sector++)
+            {
+                Assert.True(colliders.Pending, $"nothing pending before sector {sector}");
+                colliders.BuildMore();
+                Assert.Equal(SceneColliders.NEAR_SECTORS + sector, colliders.Statics);
+            }
+
+            Assert.False(colliders.Pending);
+            colliders.BuildMore();
+            Assert.Equal(SceneColliders.NEAR_SECTORS + SceneColliders.FAR_SECTORS, colliders.Statics);
+
+            for (int sector = 0; sector < SceneColliders.FAR_SECTORS; sector++)
+            {
+                float angle = (sector + 0.5f) / SceneColliders.FAR_SECTORS * MathF.Tau;
+                float x = 200f * MathF.Cos(angle), z = 200f * MathF.Sin(angle);
+                scenery.Loose(new Vec3(x, scenery.Solids.Ground(x, z) + 3f, z));
+            }
+
+            scenery.Run(6f);
+
+            foreach (PhysicsBall ball in scenery.Balls)
+                Assert.True(MathF.Abs(scenery.Clearance(ball)) < FAR_ALLOWANCE, FormattableString.Invariant(
+                    $"a ball over the far ground ended {scenery.Clearance(ball):0.00} off it, {Distance(ball):0.0} from the axis"));
         }
 
         /// <summary>

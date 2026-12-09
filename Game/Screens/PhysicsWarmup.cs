@@ -136,11 +136,19 @@ namespace BS3D.Screens
         }
 
         /// <summary>Builds the scenery's colliders whole in a throwaway world; how long it took, in milliseconds.</summary>
-        internal static double BuildColliders()
+        internal static double BuildColliders() => BuildColliders(out _);
+
+        /// <inheritdoc cref="BuildColliders()"/>
+        /// <param name="statics">How many statics the set came to, for the test that it is the whole of a level's.</param>
+        internal static double BuildColliders(out int statics)
         {
             long started = Stopwatch.GetTimestamp();
             using PhysicsWorld world = new(workerThreads: 1);
-            SceneColliders.Build(world.Simulation, world.BufferPool, LEVEL_GROUND).BuildRest();
+
+            SceneColliders colliders = SceneColliders.Build(world.Simulation, world.BufferPool, LEVEL_GROUND);
+            colliders.BuildRest();
+            statics = colliders.Statics;
+
             return Stopwatch.GetElapsedTime(started).TotalMilliseconds;
         }
 
