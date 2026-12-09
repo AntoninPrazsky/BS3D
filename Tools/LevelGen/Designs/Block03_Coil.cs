@@ -1004,7 +1004,9 @@ namespace BS3D.Tools.LevelGen
             Sky = DUNES_SKY,
             Music = MUSIC_COIL,
                 Balls = BALLS_COIL,
-            Shots = 46,
+            //19 since #1278 (46 before): the budget its prototype in fours takes by "A level's budget", set on this entry
+            //so the owner plays the prototype at it
+            Shots = 19,
             CeilingStep = 7,
             OccupiedBlock = (x, z, i, depth) =>
             {
@@ -1645,5 +1647,108 @@ namespace BS3D.Tools.LevelGen
         }
 
         #endregion
+
+        //THE MOBILE IN FOURS (#1278), A PROTOTYPE IN NO SET: the Desert's eighth level under the owner's choice of
+        //2026-12-08 (springy, about 15 to 20 shots) and his rule of 2026-12-05 (a form, judged from every side). The mobile
+        //as it ships is drawn in one plane, seven colours, and a lottery the probe clears in 13 shots (6 to 20). Here a
+        //cross on the diagonals lies against the glass, a rope from each of its tips holds a bar across the diagonal, a
+        //weight hangs under each end of each bar, and a shaft from the cross's middle holds a round weight lower than all
+        //of them: beams on ropes on beams, turned four times. Take one weight of a bar and the bar tips; take a rope and its
+        //bar drops with both weights.
+        private const byte MOBILE_F_GRID = 15;
+        private const int MOBILE_F_DEPTH = 14;
+        private const int MOBILE_F_CROSS = 12;
+        private const float MOBILE_F_HUB = 1.5f;
+        private const float MOBILE_F_CROSS_HALF = 1.0f;
+        private const float MOBILE_F_TIP = 4.5f;
+        private const float MOBILE_F_ROPE = 1.0f;
+        private const int MOBILE_F_BAR = 6;
+        private const float MOBILE_F_BAR_HALF = 0.8f;
+        private const float MOBILE_F_BAR_LENGTH = 2.2f;
+        private const float MOBILE_F_WEIGHT = 1.1f;
+        private const float MOBILE_F_SHAFT = 1.0f;
+        private const int MOBILE_F_DROP_TOP = 5;
+        private const int MOBILE_F_DROP_LEVELS = 4;
+        private const float MOBILE_F_DROP = 1.6f;
+
+        /// <summary>
+        /// Which member owns a cell: 0 none, 1 the hub and the shaft, 2 an arm of the cross, 3 a rope, 4 a bar, 5 a bar's
+        /// weight, 6 the round weight; and which pair of arms it hangs from (the cross's two diagonals) and which end of its bar.
+        /// </summary>
+        private static int MobileFMember(int x, int z, int i, out int pair, out int end)
+        {
+            float shift = (i % 2) * HALF;
+            float dx = x + shift - (MOBILE_F_GRID - 1) * HALF;
+            float dz = z + shift - (MOBILE_F_GRID - 1) * HALF;
+
+            //The diagonals as axes: a cell measured along the nearer of them and across it
+            float a = (dx + dz) * 0.70710678f, b = (dx - dz) * 0.70710678f;
+            bool onA = MathF.Abs(a) >= MathF.Abs(b);
+            float along = onA ? MathF.Abs(a) : MathF.Abs(b), across = onA ? b : a;
+            float off = along - MOBILE_F_TIP;
+
+            pair = onA ? 0 : 1;
+            end = across > 0f ? 1 : 0;
+
+            if (i >= MOBILE_F_CROSS)
+            {
+                if (MathF.Abs(dx) <= MOBILE_F_HUB && MathF.Abs(dz) <= MOBILE_F_HUB) return 1;
+                return along <= MOBILE_F_TIP + MOBILE_F_CROSS_HALF && MathF.Abs(across) <= MOBILE_F_CROSS_HALF ? 2 : 0;
+            }
+
+            if (i > MOBILE_F_DROP_TOP && MathF.Abs(dx) <= MOBILE_F_SHAFT && MathF.Abs(dz) <= MOBILE_F_SHAFT) return 1;
+            if (i <= MOBILE_F_DROP_TOP && i > MOBILE_F_DROP_TOP - MOBILE_F_DROP_LEVELS && dx * dx + dz * dz <= MOBILE_F_DROP * MOBILE_F_DROP)
+                return 6;
+
+            if (i > MOBILE_F_BAR + 1)
+                return off * off + across * across <= MOBILE_F_ROPE * MOBILE_F_ROPE ? 3 : 0;
+
+            if (i >= MOBILE_F_BAR)
+                return MathF.Abs(off) <= MOBILE_F_BAR_HALF && MathF.Abs(across) <= MOBILE_F_BAR_LENGTH ? 4 : 0;
+
+            if (i >= MOBILE_F_BAR - 2)
+            {
+                float side = MathF.Abs(across) - MOBILE_F_BAR_LENGTH;
+                return off * off + side * side <= MOBILE_F_WEIGHT * MOBILE_F_WEIGHT ? 5 : 0;
+            }
+
+            return 0;
+        }
+
+        /// <summary>
+        /// The mobile in fours, played under Mobile's own entry (<c>level=Mobile levelfile=</c>, 19 shots and the glass every
+        /// 7): 330 balls, 22 groups and five colours where the mobile as it ships has 148, 19 and seven. At that entry the play
+        /// probe clears it in 16 shots (14 to 19, no deal of sixteen out of balls, none lost to the line) and flags nothing,
+        /// where the shipped one took 13 (6 to 20) and was flagged a lottery (17 % of its rounds had nowhere to go); the sag
+        /// probe, on the file with the glass at rest, hung it 0 times in 5. Each arm and its rope are one ink, gold one way and
+        /// red the other, so a diagonal reads as one hanger; the ropes in the other diagonal's ink took 26 groups and 19 shots.
+        /// ⚠ The first draft hung the cross from the glass on one shaft, and the gate refused it: one colour of the shaft
+        /// dropped the whole level. Lying against the glass, the cross is anchored along all four arms.
+        /// </summary>
+        private static Design MobileInFours() => new()
+        {
+            File = "MobileFours.json",
+            Name = "MobileFours",
+            Grid = MOBILE_F_GRID,
+            Depth = MOBILE_F_DEPTH,
+            FieldLevels = DUNES_FIELD_LEVELS,
+            Scene = SceneKind.Desert,
+            Sky = DUNES_SKY,
+            Music = MUSIC_COIL,
+            Balls = BALLS_COIL,
+            Shots = 19,
+            CeilingStep = 7,
+            OccupiedBlock = (x, z, i, depth) => MobileFMember(x, z, i, out _, out _) != 0,
+            BlockColour = (x, z, i) => MobileFMember(x, z, i, out int pair, out int end) switch
+            {
+                //The hub and the shaft in a checker, so a colour taken leaves the other half holding the round weight
+                1 => (x + z) % 2 == 0 ? BallType.Type3 : BallType.Type4,               //blue, white
+                2 => pair == 0 ? BallType.Type7 : BallType.Type1,                       //the cross: gold one way, red the other
+                3 => pair == 0 ? BallType.Type7 : BallType.Type1,                       //the ropes: their arm's ink
+                4 => pair == 0 ? BallType.Type4 : BallType.Type3,                       //the bars: white, blue
+                5 => end == 0 ? BallType.Type6 : BallType.Type7,                        //the bars' weights: magenta and gold
+                _ => BallType.Type6,                                                    //the round weight: magenta
+            },
+        };
     }
 }
