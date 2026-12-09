@@ -122,7 +122,8 @@ namespace Testbed
         /// <summary>
         /// Removes balls that can no longer affect gameplay from the simulation and from the given list:
         /// balls that fell below <see cref="KILL_PLANE_Y"/> and balls that came to rest on the ground
-        /// (their body fell asleep - flying or rolling bodies never sleep).
+        /// (their body fell asleep - flying or rolling bodies never sleep). A <c>collidercheck</c> run (#1343) keeps
+        /// the ones at rest: where they lie is what it reports and photographs.
         /// </summary>
         /// <returns>Number of removed balls.</returns>
         private int RemoveFallenBalls(List<PhysicsBall> balls)
@@ -136,7 +137,7 @@ namespace Testbed
                 //The sleep cull is deliberately the Testbed's alone: the Game culls on the kill plane only,
                 //because a ball that settles on the island's stone winking out in front of the player reads as a
                 //bug whatever it saves (docs/game-session.md). What the two share to the line is the retire below.
-                if (body.Pose.Position.Y >= KILL_PLANE_Y && body.Awake) continue;
+                if (body.Pose.Position.Y >= KILL_PLANE_Y && (body.Awake || _colliderCheck != null)) continue;
 
                 //Unregisters the ball's listener if it still has one, then removes the body — that order being
                 //PhysicsWorld.RetireBall's whole point, a listener being keyed on a collidable reference Bepu is

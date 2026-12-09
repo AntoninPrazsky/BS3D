@@ -144,6 +144,14 @@ namespace Testbed.Diagnostics
         public bool MirrorCheck { get; private set; }
 
         /// <summary>
+        /// <c>collidercheck</c>: build the current scene's colliders (#1343), drop rings of balls round the island and,
+        /// six simulated seconds on, print how far each lies off the scene's ground and one <c>[collidercheck]</c>
+        /// verdict; exit code 0 pass, 1 fail, 2 no collider in this scene. The run goes on, so <c>shot=</c> photographs
+        /// the balls where they lie. See <see cref="ColliderCheck"/>.
+        /// </summary>
+        public bool ColliderCheck { get; private set; }
+
+        /// <summary>
         /// <c>alt=&lt;pins&gt;;&lt;pins&gt;;…</c>: cycles the listed variants, one per <c>[fps]</c> window, so a
         /// sweep's variants are measured <b>inside one process under one clock</b> rather than as separate runs.
         /// <b>Each variant is a little command line</b> — a comma-separated list of the same
@@ -535,7 +543,7 @@ namespace Testbed.Diagnostics
 
         /// <summary>Whether this run is driven by anything but a person: a script, a shot schedule, or the mirror check.</summary>
         public bool Unattended => ScriptTaps.Count > 0 || ScriptHolds.Count > 0 || ScriptAims.Count > 0
-            || ScriptAdsHolds.Count > 0 || ShotSeconds != null || ShotFrames != null || MirrorCheck;
+            || ScriptAdsHolds.Count > 0 || ShotSeconds != null || ShotFrames != null || MirrorCheck || ColliderCheck;
 
         /// <summary>
         /// <c>shot=&lt;t1,t2,…&gt;</c>: wall-clock seconds after start, one PNG each, written by the program
@@ -604,6 +612,7 @@ namespace Testbed.Diagnostics
                 else if (arg.StartsWith("arena=", StringComparison.OrdinalIgnoreCase)) options.Arena = ParseArenaMembers(arg.Substring("arena=".Length));
                 else if (arg.StartsWith("capprobe=", StringComparison.OrdinalIgnoreCase) && int.TryParse(arg.Substring("capprobe=".Length), out int parsedCapProbe) && parsedCapProbe >= 0 && parsedCapProbe <= 6) options.CapProbe = parsedCapProbe;
                 else if (string.Equals(arg, "mirrorcheck", StringComparison.OrdinalIgnoreCase)) options.MirrorCheck = true;
+                else if (string.Equals(arg, "collidercheck", StringComparison.OrdinalIgnoreCase)) options.ColliderCheck = true;
                 else if (arg.StartsWith("alt=", StringComparison.OrdinalIgnoreCase)) options.Alternation = ParseAlternation(arg.Substring("alt=".Length));
                 else if (arg.StartsWith("switchmap=", StringComparison.OrdinalIgnoreCase)) options.SwitchMapPath = arg.Substring("switchmap=".Length);
                 else if (arg.StartsWith("sky=", StringComparison.OrdinalIgnoreCase) && byte.TryParse(arg.Substring("sky=".Length), out byte parsedSky)) options.SkyNumber = parsedSky;

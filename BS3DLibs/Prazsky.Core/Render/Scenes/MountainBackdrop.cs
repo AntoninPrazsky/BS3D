@@ -228,6 +228,13 @@ namespace Prazsky.Core.Render
             return true;
         }
 
+        /// <inheritdoc/>
+        public override bool TryGetSolids(out SceneSolids solids)
+        {
+            solids = SceneSolids.Mountain(_mountainConfig, BERM_SEED + Services.SeedOffset);
+            return true;
+        }
+
         /// <summary>Frees the snow clone and the bank; the effects themselves are the content manager's.</summary>
         public override void Dispose()
         {

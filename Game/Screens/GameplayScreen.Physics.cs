@@ -50,11 +50,17 @@ namespace BS3D.Screens
             //constructor. Anything hung on `_world` belongs next to `_world`.
             //And the crates (#257) after the wells, in the order the landing preview takes them: the step's forces, then
             //the step's flight bounced off any crate in it
+            //And the scenery's hold on what has left the island (#1343), last: a shot it catches is one the wells and the
+            //crates have finished with. Nothing on a level whose scene has no collider.
             _world.PerStepForces = dt =>
             {
                 _gravityWells.ApplyTo(_shotBalls, dt);
                 _crates.BounceShots(_shotBalls, _world.Events, dt, Prazsky.Core.Tools.Constants.EARTH_GRAVITY,
                     _physicsBalls, _crateSpent);
+
+                if (_scenery == null) return;
+                _scenery.Hold(_shotBalls, dt);
+                _scenery.Hold(_fallingBalls, dt);
             };
             _crates.AddStatics(_world.Simulation, _world.Events);
 
@@ -78,6 +84,54 @@ namespace BS3D.Screens
             FunnelPhysics.Build(_world.Simulation, _world.BufferPool, ArenaIsland.TOP_Y, ArenaIsland.FUNNEL_BOTTOM_Y,
                 ArenaIsland.FUNNEL_TOP_RADIUS, ArenaIsland.FUNNEL_HOLE_RADIUS, ArenaIsland.FLOOR_RADIUS,
                 ArenaIsland.DISH_DEPTH, ArenaIsland.FUNNEL_SEGMENTS);
+
+            BuildSceneColliders();
+        }
+
+        /// <summary>
+        /// The scene's own outline in this level's world (#1343): its ground round the island and the island's outside, so
+        /// a ball that leaves the island comes down on what is drawn, and the count of how many may lie there. Neither
+        /// on a scene with no collider, with the scenery off (<c>BS3DGame.TryGetSceneSolids</c>) or under
+        /// <c>nocolliders</c>: the level then plays as every level did, the kill plane taking what leaves.
+        /// <para>
+        /// Here the island's outside and the ground near it; the far ground follows a sector a frame
+        /// (<see cref="StepPhysics"/>, <see cref="SceneColliders.BuildMore"/>), and the second <c>[colliders]</c> line
+        /// says when it is whole.
+        /// </para>
+        /// </summary>
+        private void BuildSceneColliders()
+        {
+            _scenery = null;
+            _litter = null;
+
+            if (_test.NoSceneColliders || !Game.TryGetSceneSolids(out SceneSolids solids)) return;
+
+            long started = System.Diagnostics.Stopwatch.GetTimestamp();
+            _scenery = SceneColliders.Build(_world.Simulation, _world.BufferPool, solids);
+            _litter = new SceneryLitter();
+            _sceneryFarMilliseconds = 0.0;
+            _sceneryFarLongest = 0.0;
+
+            Console.WriteLine(FormattableString.Invariant(
+                $"[colliders] the island and the ground near it: {_scenery.Statics} statics built in {System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds:0.0} ms, the far ground to follow"));
+        }
+
+        //What the far ground's sectors took to build, in all and the longest of them, for the line that closes the build
+        private double _sceneryFarMilliseconds, _sceneryFarLongest;
+
+        //One more sector of the far ground, on a frame that still owes one (#1343)
+        private void BuildMoreScenery()
+        {
+            long started = System.Diagnostics.Stopwatch.GetTimestamp();
+            _scenery.BuildMore();
+
+            double took = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+            _sceneryFarMilliseconds += took;
+            _sceneryFarLongest = Math.Max(_sceneryFarLongest, took);
+
+            if (!_scenery.Pending)
+                Console.WriteLine(FormattableString.Invariant(
+                    $"[colliders] whole: {_scenery.Triangles} triangles in {_scenery.Statics} statics, the far ground built over its frames in {_sceneryFarMilliseconds:0.0} ms, the longest {_sceneryFarLongest:0.0} ms"));
         }
 
         #region The simulation's frame
@@ -96,6 +150,9 @@ namespace BS3D.Screens
             //and the attach read the wells at different instants, which is the one thing ShotPlacement is
             //written to prevent. See GravityWells.
             _gravityWells.Refresh(_physicsBalls);
+
+            //The scenery's far ground, a sector a frame until it is whole (#1343): before the steps, since it adds a static
+            if (_scenery is { Pending: true }) BuildMoreScenery();
 
             _physicsAccumulator += elapsed;
 
@@ -157,8 +214,12 @@ namespace BS3D.Screens
             //Misses stop being scored once the level is over, for the reason OnShotSpent gives: this step runs
             //under the result page too (#241), and the figures on it were taken off the keeper when the level
             //ended. The culling itself carries on — that is exactly what empties the drain behind the numbers.
+            //Between the litter's two calls (#1343): the cull is what tells it which balls lie on the scenery, and its end is
+            //where one too many of them begins to go
+            _litter?.Begin();
             RemoveFallenBalls(_shotBalls, scoreMisses: !LevelOver);
             RemoveFallenBalls(_fallingBalls, scoreMisses: false, released: true);
+            _litter?.End();
 
             //A shot a crate spent for being too slow to bounce (#257's review): already unregistered inside the step,
             //resolved here as the miss it is, through the one door every miss goes through
@@ -206,6 +267,12 @@ namespace BS3D.Screens
         /// fall asleep, and a sleeping body leaves Bepu's active set, so they are drawn but barely simulated.
         /// </para>
         /// <para>
+        /// <b>And on a scene with a collider (#1343) a ball that leaves the island lies on the scenery</b> instead of
+        /// reaching the kill plane: the same rule, a ball at rest stays in sight, with the one bound a long level needs.
+        /// Past <see cref="SceneryLitter.CAP"/> of them the one down the longest dissolves as a released ball does, never
+        /// in one frame.
+        /// </para>
+        /// <para>
         /// <b>A released ball that outstays its time in the field is dissolved, then retired (#1191)</b>: one still above
         /// the field's floor where the glass has taken it (<see cref="FieldFloorY"/>, the one the dead weight is marked
         /// above) <see cref="LooseBallTimeout.FIELD_SECONDS"/> after
@@ -247,10 +314,13 @@ namespace BS3D.Screens
                 //dissolved the whole way (#1191) - see the remarks above. The decision is the library's, so the tests run
                 //this very one: the timeout is asked last, so every ball that stays is aged exactly once a frame and one
                 //that is leaving anyway is not
-                BallExit exit = LooseBallTimeout.Cull(balls[i], released, KILL_PLANE_Y, _simulatedThisFrame, floorY);
+                bool wasDown = balls[i].GroundSeconds > 0f;
+                BallExit exit = LooseBallTimeout.Cull(balls[i], released, KILL_PLANE_Y, _simulatedThisFrame, floorY, _litter);
+
+                if (_test.LogShots && !wasDown && balls[i].GroundSeconds > 0f) LogBallDown(balls[i], released);
                 if (exit == BallExit.Stays) continue;
 
-                if (released && _test.LogShots) LogLooseBallGone(balls[i], exit, floorY);
+                if ((released || exit == BallExit.Swept) && _test.LogShots) LogLooseBallGone(balls[i], exit, floorY);
 
                 //Unregisters the listener if there still is one and then removes the body, in that one order
                 //that is safe (PhysicsWorld.RetireBall owns it), and answers whether the ball was STILL
@@ -279,6 +349,18 @@ namespace BS3D.Screens
         /// natural fall takes to the kill plane, how many balls are still loose when the timeout comes). Opt-in, as every
         /// diagnostic on the gameplay path is (BestPractices.md §4): a big drop is a hundred lines.
         /// </summary>
+        //"logshots": a ball's first frame down on the scenery (#1343), where and how fast, so a scripted run says where its
+        //misses came down without a frame of it
+        private void LogBallDown(PhysicsBall ball, bool released)
+        {
+            System.Numerics.Vector3 at = ball.BallReference.Pose.Position;
+
+            Console.WriteLine(FormattableString.Invariant(
+                $"[ground] {ball.Type} {ball.Kind} ({(released ? "released" : "a shot")}) down on the scenery at {WallClock:F2} s: ")
+                + FormattableString.Invariant($"({at.X:F1}, {at.Y:F1}, {at.Z:F1}), {MathF.Sqrt(at.X * at.X + at.Z * at.Z):F1} from the axis, ")
+                + FormattableString.Invariant($"{ball.BallReference.Velocity.Linear.Length():F1} u/s, {_litter.Lying} lying before it"));
+        }
+
         private void LogLooseBallGone(PhysicsBall ball, BallExit exit, float floorY)
         {
             float y = ball.BallReference.Pose.Position.Y;
@@ -287,6 +369,7 @@ namespace BS3D.Screens
             {
                 BallExit.KillPlane => "the kill plane",
                 BallExit.SpentCutter => "spent cutter",
+                BallExit.Swept => "swept off the scenery",
                 _ => "dissolved",
             };
 

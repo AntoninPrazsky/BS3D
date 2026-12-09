@@ -127,6 +127,25 @@ namespace Prazsky.Core.Render
         /// </summary>
         public static float FloorRadius(float outerRadius) => outerRadius - COPING_WIDTH;
 
+        /// <summary>
+        /// The platform's outside as a ball meets it (#1343), from the floor's arris over the coping and down the drum to
+        /// the foot: each point's radius and its height under the top, in the order a lathe turns it. <b>One outline for every
+        /// shape</b>, the authored stone's with its drum drawn straight at the foot's radius: every shape's widest point
+        /// is the outer radius, and what they do under the coping (the floe's hollow is 1.4 in, the stone's wall 0.78) is
+        /// where the scene's bank lies against the drum. A ball that rolls off the top meets the wash and the nose that
+        /// are drawn; one that comes to the foot along the ground stops at the plinth. A shape whose rim parts from the
+        /// stone's by more than a ball's radius wants an outline of its own here.
+        /// </summary>
+        public static (float Radius, float Y)[] SolidOutline(float outerRadius, float height) => new[]
+        {
+            (outerRadius - COPING_WIDTH, 0f),      //the floor's arris, where the physics floor ends
+            (outerRadius - 0.34f, -0.22f),         //the coping's wash
+            (outerRadius, -0.66f),                 //the nose: the platform's widest point
+            (outerRadius, -1.55f),                 //the coping's face
+            (outerRadius - 0.2f, -1.82f),          //the drip, in to the foot's radius
+            (outerRadius - 0.2f, -height)          //the foot
+        };
+
         //How far the concrete is set back from the coping's outer face. The overhang is the point: it is
         //what casts the dark line the rim reads by, and what keeps the coping a distinct member rather
         //than the top of one flush wall.

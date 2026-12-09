@@ -291,5 +291,12 @@ namespace Prazsky.Core.Render
             mirror = (x, z) => TerrainMirror.Meadow(x, z, _meadowConfig);
             return true;
         }
+
+        /// <inheritdoc/>
+        public override bool TryGetSolids(out SceneSolids solids)
+        {
+            solids = SceneSolids.Meadow(_meadowConfig, MeadowScatter.DEFAULT_SEED + Services.SeedOffset);
+            return true;
+        }
     }
 }

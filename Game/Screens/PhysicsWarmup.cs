@@ -1,5 +1,6 @@
 using Prazsky.BS3D.GameStructure;
 using Prazsky.BS3D.Physics;
+using Prazsky.Core.Render;
 using System;
 using System.Diagnostics;
 using System.Globalization;
@@ -24,6 +25,11 @@ namespace BS3D.Screens
     /// <b>It also puts its cluster to sleep and wakes it</b> (#1241), every <see cref="SLEEP_EVERY_SLICES"/>th slice: a
     /// level's cluster falls asleep a few seconds after it settles and a shot wakes it, and those passes are compiled code of
     /// their own that stepping never reaches.
+    /// </para>
+    /// <para>
+    /// <b>And it builds the scenery's colliders first</b> (#1343, <see cref="COLLIDER_BUILDS"/> times in throwaway
+    /// worlds): they are a level's build, which no step reaches, and built cold they were the larger half of the first
+    /// level build of a launch.
     /// </para>
     /// <para>
     /// It steps in slices of <see cref="SLICE_MILLISECONDS"/> with <see cref="REST_MILLISECONDS"/> between them, on one
@@ -52,6 +58,28 @@ namespace BS3D.Screens
         /// runtime optimises them, at a quarter of the slices so that the steps' own tier-up is not pushed back.
         /// </summary>
         internal const int SLEEP_EVERY_SLICES = 4;
+
+        /// <summary>
+        /// How many times the scenery's colliders are built (#1343, <see cref="SceneColliders"/>): once before the stepping
+        /// and then every <see cref="COLLIDER_EVERY_SLICES"/>th slice. Bepu's mesh and tree builders are compiled at a
+        /// level's build, and a set is 32 meshes: the first build compiles them, and the runtime optimises a method only
+        /// once it has counted thirty calls of it, so one build leaves the level's own on the unoptimised code. In the
+        /// Game on a Ryzen 9 5900X the near ground of a launch's first level took 48-68 ms to build with no warm-up and
+        /// 13 ms after this one, beside the 11-22 ms of a later level's.
+        /// </summary>
+        internal const int COLLIDER_BUILDS = 3;
+
+        /// <summary>
+        /// Every this many slices one more build, after the first: spread over the warm-up's seconds and not run back to
+        /// back, because the runtime counts a method's calls only once a launch's burst of first compilations has gone
+        /// quiet, and three builds in the first third of a second were not counted (the level's own build still ran the
+        /// unoptimised builders, 32 ms).
+        /// </summary>
+        internal const int COLLIDER_EVERY_SLICES = 100;
+
+        //A level ground at the drum's foot: what is compiled here is the builders, and a scene's own field is compiled
+        //by the scene, which plants on it as it loads
+        private static readonly SceneSolids LEVEL_GROUND = new((x, z) => ArenaIsland.TOP_Y - ArenaIsland.EDGE_HEIGHT);
 
         /// <summary>Enough steps for <see cref="SECONDS"/> at any machine's pace: the bench's figures are not read.</summary>
         private const int STEPS = 4000;
@@ -107,11 +135,24 @@ namespace BS3D.Screens
             return map;
         }
 
+        /// <summary>Builds the scenery's colliders whole in a throwaway world; how long it took, in milliseconds.</summary>
+        internal static double BuildColliders()
+        {
+            long started = Stopwatch.GetTimestamp();
+            using PhysicsWorld world = new(workerThreads: 1);
+            SceneColliders.Build(world.Simulation, world.BufferPool, LEVEL_GROUND).BuildRest();
+            return Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+        }
+
         private static void Run()
         {
             long start = Stopwatch.GetTimestamp();
             try
             {
+                //Once before the stepping, which compiles the builders, and the rest between slices (COLLIDER_EVERY_SLICES)
+                double firstColliders = BuildColliders(), lastColliders = firstColliders;
+                int colliderBuilds = 1;
+
                 using PhysicsBench bench = Build();
 
                 double firstSlice = 0;
@@ -122,13 +163,20 @@ namespace BS3D.Screens
                     bench.Run(SLICE_MILLISECONDS);
                     if (firstSlice == 0) firstSlice = Stopwatch.GetElapsedTime(slice).TotalMilliseconds;
                     if (slices++ % SLEEP_EVERY_SLICES == 0 && !_stop) bench.SleepAndWake();
+
+                    if (slices % COLLIDER_EVERY_SLICES == 0 && colliderBuilds < COLLIDER_BUILDS && !_stop)
+                    {
+                        lastColliders = BuildColliders();
+                        colliderBuilds++;
+                    }
+
                     Thread.Sleep(REST_MILLISECONDS);
                 }
 
                 Console.WriteLine(string.Format(CultureInfo.InvariantCulture,
-                    "[warmup] physics solver compiled on a {0}-ball world: {1} steps and {2} sleeps in {3:F1} s, the first slice {4:F0} ms, the last slice's steps {5:F2} ms{6}",
+                    "[warmup] physics solver compiled on a {0}-ball world: {1} steps and {2} sleeps in {3:F1} s, the first slice {4:F0} ms, the last slice's steps {5:F2} ms, the scenery's colliders built {7} time(s), the first in {8:F0} ms and the last in {9:F0} ms{6}",
                     bench.Balls, bench.Taken, bench.SleepCycles, Stopwatch.GetElapsedTime(start).TotalSeconds, firstSlice,
-                    bench.SliceMean, _stop ? ", stopped early" : ""));
+                    bench.SliceMean, _stop ? ", stopped early" : "", colliderBuilds, firstColliders, lastColliders));
             }
             catch (Exception e)
             {

@@ -68,17 +68,29 @@ namespace Prazsky.BS3D.Physics
         /// (#823), and every other is aged by <see cref="Advance"/> and goes once its dissolve has run. A shot is never aged:
         /// it is no released ball, and a cutter among the shots is still flying. Asked in that order, so every released ball
         /// that stays is aged exactly once a frame and one that is leaving anyway is not.
+        /// <para>
+        /// <b>A ball down on the scenery is the litter's</b> (#1343, <see cref="SceneryLitter"/>), shot or released: it
+        /// stays where it lies until more lie there than the cap, and the field's timeout never ages it, so its dissolve
+        /// has one clock. Null on a world with no scene collider, where no ball can be down and the cull is what it was.
+        /// </para>
         /// </summary>
         /// <param name="ball">A ball the Game holds, a shot or a released one.</param>
         /// <param name="released">Whether it is among the released balls rather than the shots.</param>
         /// <param name="killPlaneY">The world Y under which every ball has left the game.</param>
         /// <param name="seconds">What the world lived through this frame, as <see cref="Advance"/> takes it.</param>
         /// <param name="fieldFloorY">The field's floor in world Y, as <see cref="Advance"/> takes it.</param>
-        public static BallExit Cull(PhysicsBall ball, bool released, float killPlaneY, float seconds, float fieldFloorY)
+        /// <param name="litter">The balls lying on the scenery this frame, between its <see cref="SceneryLitter.Begin"/> and
+        /// its <see cref="SceneryLitter.End"/>; null where the scene has no collider.</param>
+        public static BallExit Cull(PhysicsBall ball, bool released, float killPlaneY, float seconds, float fieldFloorY,
+            SceneryLitter litter = null)
         {
             if (ball.BallReference.Pose.Position.Y < killPlaneY) return BallExit.KillPlane;
+            if (released && ball.Kind == BallKind.Cutter) return BallExit.SpentCutter;
+
+            if (litter != null && litter.Visit(ball, seconds, out bool swept))
+                return swept ? BallExit.Swept : BallExit.Stays;
+
             if (!released) return BallExit.Stays;
-            if (ball.Kind == BallKind.Cutter) return BallExit.SpentCutter;
 
             return Advance(ball, seconds, fieldFloorY) ? BallExit.Dissolved : BallExit.Stays;
         }
@@ -130,5 +142,8 @@ namespace Prazsky.BS3D.Physics
 
         /// <summary>A released ball that outstayed its time in the field and has dissolved the whole way (#1191).</summary>
         Dissolved,
+
+        /// <summary>A ball lying on the scenery, one too many of them, that has dissolved the whole way (#1343).</summary>
+        Swept,
     }
 }

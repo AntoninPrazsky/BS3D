@@ -59,30 +59,15 @@ namespace Prazsky.Core.Render
                 float angle = centreAngle + u * halfArc;
                 float cos = MathF.Cos(angle), sin = MathF.Sin(angle);
 
-                //How much of the drift is here: full on the face the wind hits, gone at the ends. Squared
-                //cosine, so it leaves the ends flat rather than at a kink.
-                float presence = MathF.Cos(u * MathHelper.PiOver2);
-                presence *= presence;
-
-                float bankHeight = height * presence;
-                float bankReach = reach * (0.3f + 0.7f * presence);
+                float presence = Presence(u);
+                float bankReach = Reach(reach, presence);
 
                 for (int t = 0; t <= OUT_STEPS; t++)
                 {
                     float s = (float)t / OUT_STEPS;                     //0 at the drum, 1 at the drift's toe
 
-                    //The slip face: meets the drum at the bank's height, falls concave and flattens out onto
-                    //the ground, then sinks a little under it so the toe never floats over a grain of relief
-                    float slope = (1f - s) * (1f - s) * (1f + s);
-                    float y = footDepth + bankHeight * slope - 0.35f * s;
-
-                    //Wind ripples across the drift, at right angles to the wind, faint, wandering a little along
-                    //the arc and fading at the toe - a first cut at twice this amplitude and dead straight read as
-                    //stripes on the shaded slope
-                    y += 0.012f * presence * (1f - s) * MathF.Sin(s * 38f + 2.5f * MathF.Sin(u * 4f));
-
                     float radius = innerRadius + bankReach * s;
-                    positions[a, t] = new Vector3(radius * cos, y, radius * sin);
+                    positions[a, t] = new Vector3(radius * cos, SheetY(u, s, presence, footDepth, height), radius * sin);
                 }
             }
 
@@ -120,6 +105,55 @@ namespace Prazsky.Core.Render
             float outer = innerRadius + reach;
             BoundingSphere = new BoundingSphere(new Vector3(0f, footDepth + height * 0.5f, 0f),
                 new Vector2(outer, height).Length());
+        }
+
+        //How much of the drift is at u (-1 .. 1 across the arc): full on the face the wind hits, gone at the ends.
+        //Squared cosine, so it leaves the ends flat rather than at a kink.
+        private static float Presence(float u)
+        {
+            float presence = MathF.Cos(u * MathHelper.PiOver2);
+            return presence * presence;
+        }
+
+        //How far out from the drum the drift runs where this much of it is present
+        private static float Reach(float reach, float presence) => reach * (0.3f + 0.7f * presence);
+
+        //The sheet's height at u across the arc and s out from the drum (0 at the drum, 1 at the toe), in the island's
+        //frame. The one copy the mesh and SurfaceY both take.
+        private static float SheetY(float u, float s, float presence, float footDepth, float height)
+        {
+            //The slip face: meets the drum at the bank's height, falls concave and flattens out onto
+            //the ground, then sinks a little under it so the toe never floats over a grain of relief
+            float slope = (1f - s) * (1f - s) * (1f + s);
+            float y = footDepth + height * presence * slope - 0.35f * s;
+
+            //Wind ripples across the drift, at right angles to the wind, faint, wandering a little along
+            //the arc and fading at the toe - a first cut at twice this amplitude and dead straight read as
+            //stripes on the shaded slope
+            y += 0.012f * presence * (1f - s) * MathF.Sin(s * 38f + 2.5f * MathF.Sin(u * 4f));
+
+            return y;
+        }
+
+        /// <summary>
+        /// The drift's surface over a point of the island's frame, or negative infinity off it (#1343): what a ball that
+        /// comes down at the island's foot lands on, so the scene's collider stands under the sand that is drawn and
+        /// not under the flat ground the drift covers. The arguments are the constructor's; the height is the sheet's
+        /// own (<see cref="SheetY"/>), without the straight facets the mesh draws between its vertices.
+        /// </summary>
+        public static float SurfaceY(Vector2 wind, float innerRadius, float footDepth, float height, float reach,
+            float halfArc, float x, float z)
+        {
+            Vector2 facing = wind.LengthSquared() > 1e-8f ? -Vector2.Normalize(wind) : -Vector2.UnitX;
+
+            float u = MathHelper.WrapAngle(MathF.Atan2(z, x) - MathF.Atan2(facing.Y, facing.X)) / halfArc;
+            if (u < -1f || u > 1f) return float.NegativeInfinity;
+
+            float presence = Presence(u);
+            float s = (MathF.Sqrt(x * x + z * z) - innerRadius) / Reach(reach, presence);
+            if (s < 0f || s > 1f) return float.NegativeInfinity;
+
+            return SheetY(u, s, presence, footDepth, height);
         }
 
         public void Dispose()

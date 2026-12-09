@@ -20,6 +20,16 @@ Pravidla:
 
 ---
 
+## 2026-12-09 — #1343 fyzikální obrysy scén, etapa 1 — desktop RDT-PC, Claude Code
+
+- Majitel: otázka, proč kulička proletí scénou; plán schválil.
+- **Hotovo:** kulička, která opustí ostrov, dosedne na zem scény v Louce, Poušti, Horách a Polární záři (`SceneSolids` → `SceneColliders`, vnějšek ostrova, nejvýš 60 ležících přes `SceneryLitter`). Pravidla se nemění. `nocolliders`, Testbed `collidercheck`. Popis: „The scenery's colliders“ v `docs/game-session/physics-in-the-game.md`.
+- Měřeno: krok Girandole 1,088 ms s collidery i bez; stavba 13 ms při vstupu z menu, vzdálená zem po výseči za snímek.
+- ⚠ Bepu CCD nedrží kouli proti síti (tunel od 150 j/s) a nemá valivý odpor: obojí dělá `SceneColliders.Hold`.
+- ⚠ Runtime nepočítá volání během startu: rozcvička staví collidery třikrát, rozloženě.
+- ⚠ V těchto scénách dopadá minutá střela 130–200 j. daleko (pár pixelů) a při shozu přes okraj nepadá nic: viditelný zisk přinese až #1344.
+- Otevřené: verdikt oka (#1343); #1344 (Neon City, Big Top, Cavern, rekvizity); #1345 (ostatní scény, Potato).
+
 ## 2026-12-09 — #1278 Crane ve čtyřech, prototyp — desktop RDT-PC, Claude Code
 
 - Dodaný Crane: 152 koulí, **8 barev**, 12 skupin, 8 ran (5–12), 2 z 16 na čáře, LOTTERY, sag 1/5; plochý v jedné rovině.

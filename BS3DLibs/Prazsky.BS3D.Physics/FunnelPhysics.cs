@@ -13,8 +13,9 @@ namespace Prazsky.BS3D.Physics
     /// <c>dishDepth</c> to the rim — so a ball that lands on it rolls to the glass (Bepu spheres carry no
     /// rolling resistance; friction resists sliding, not rolling), runs down the cone at its ~55° and drops
     /// through the hole; past the ring it falls off the island's edge into whatever the scene has below it.
-    /// Either way the caller's kill plane takes it. Nothing else about the island collides — the drawn stone,
-    /// the coping and the drum are visual only.
+    /// Down the hole the caller's kill plane takes it, and off the edge too unless the scene has a collider
+    /// (<see cref="SceneColliders"/>, #1343), which is also what makes the coping and the drum solid from outside:
+    /// built here, the island is this floor and nothing else, and the drawn stone is visual only.
     /// <para>
     /// It existed line-for-line in the Testbed and in the Game's session until #75, down to the same eight
     /// triangles a segment, and the two had drifted only in the arithmetic used for the segment angle (one in

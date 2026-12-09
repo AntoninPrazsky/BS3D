@@ -45,6 +45,8 @@ namespace BS3D.Screens
     /// and the Game takes no synthetic input, so without this the moment is unphotographable.</param>
     /// <param name="WindScale">The <c>wind=</c> argument (#95): a multiplier on every scene's wind, or null for the table as
     /// shipped. 0 is still air.</param>
+    /// <param name="NoSceneColliders">The <c>nocolliders</c> argument (#1343): the level's world gets no collider for its
+    /// scene, and a ball that leaves the island falls through the scenery as it did before there were any.</param>
     /// <param name="DetonateSeconds">The <c>detonate=</c> argument (#389): wall-clock seconds — <c>shot=</c>'s
     /// clock, so the two can be written against each other — at which the session sets off one of the level's
     /// bombs, in order; empty for none. A blast needs a shot landed beside a bomb, which no script can aim. It
@@ -120,7 +122,8 @@ namespace BS3D.Screens
         float? Arrival = null,
         int? PushFeel = null,
         int? ShotsLeft = null,
-        bool NoBarrelGlance = false)
+        bool NoBarrelGlance = false,
+        bool NoSceneColliders = false)
     {
         /// <summary>
         /// Reads the levers out of what the command line said. The one place their interpretation lives: any
@@ -153,6 +156,7 @@ namespace BS3D.Screens
             Arrival: launch.Arrival,
             PushFeel: launch.PushFeel,
             ShotsLeft: launch.ShotsLeft,
-            NoBarrelGlance: launch.NoBarrelGlance);
+            NoBarrelGlance: launch.NoBarrelGlance,
+            NoSceneColliders: launch.NoColliders);
     }
 }

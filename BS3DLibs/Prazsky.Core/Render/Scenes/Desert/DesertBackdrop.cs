@@ -142,5 +142,12 @@ namespace Prazsky.Core.Render
             mirror = (x, z) => TerrainMirror.Desert(x, z, _desertConfig);
             return true;
         }
+
+        /// <inheritdoc/>
+        public override bool TryGetSolids(out SceneSolids solids)
+        {
+            solids = SceneSolids.Desert(_desertConfig);
+            return true;
+        }
     }
 }

@@ -19,7 +19,8 @@ namespace BS3D.Screens
     /// <para>
     /// <b>And an escape is where every miss is decided</b> (#1325): a shot out past the island and flying outward can hit
     /// nothing any more, so <see cref="WatchForEscapes"/> scores it as the miss it is there and then
-    /// (<see cref="PhysicsWorld.DecideMiss"/>), and it flies on out of sight. Until then a miss was decided only at the kill
+    /// (<see cref="PhysicsWorld.DecideMiss"/>), and it flies on, to come down on the scenery where the scene has a
+    /// collider (#1343) and out of sight to the kill plane where it has none. Until then a miss was decided only at the kill
     /// plane, 14 to 40 seconds after it was fired at the gun's 200 units a second: the streak broke then, after the player
     /// had fired and scored again since, and "STREAK LOST" came at a moment they had done nothing (the owner, 2026-12-06).
     /// </para>
@@ -82,7 +83,8 @@ namespace BS3D.Screens
                 }
 
                 //Any other escape is a miss now and not at the kill plane (#1325): the streak breaks while the player can
-                //still tell which shot broke it. The ball flies on, no longer listening, and is culled as before
+                //still tell which shot broke it. The ball flies on, no longer listening: it is culled at the kill plane as
+                //before, or lies on the scenery where the scene has a collider (#1343)
                 if (_world.DecideMiss(body)) OnShotSpent();
                 if (LevelOver) return;
             }

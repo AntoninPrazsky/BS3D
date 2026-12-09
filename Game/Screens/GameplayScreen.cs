@@ -1102,6 +1102,12 @@ namespace BS3D.Screens
         private readonly List<PhysicsBall> _shotBalls = new();
         private readonly List<PhysicsBall> _fallingBalls = new();
 
+        //The scene's own outline in this level's world, and the count of the balls lying on it (#1343): both null on a level
+        //whose scene has no collider, where a ball that leaves the island falls to the kill plane. Built with the world
+        //(BuildSceneColliders) and gone with it.
+        private SceneColliders _scenery;
+        private SceneryLitter _litter;
+
         //The reward shot for a big collapse: the camera lets go of the gun and follows the wreckage down the
         //drain, at ordinary game time (#877). It owns the pose and the blend; this screen owns the trigger, the subject and
         //the fact that the gun does not answer while it is engaged.

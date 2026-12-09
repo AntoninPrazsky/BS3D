@@ -42,5 +42,17 @@ namespace BS3D.Tests
             }
             Assert.Equal(3, bench.SleepCycles);
         }
+
+        /// <summary>
+        /// The scenery's colliders it builds ahead of the first level (#1343) are the whole set a level's world gets, in a
+        /// world of their own that is gone when the build returns.
+        /// </summary>
+        [Fact]
+        public void ItBuildsTheSceneryCollidersWhole()
+        {
+            Assert.True(PhysicsWarmup.BuildColliders() > 0.0);
+            Assert.True(PhysicsWarmup.COLLIDER_BUILDS * PhysicsWarmup.COLLIDER_EVERY_SLICES * (PhysicsWarmup.SLICE_MILLISECONDS + PhysicsWarmup.REST_MILLISECONDS)
+                < PhysicsWarmup.SECONDS * 1000.0, "the warm-up ends before its last build of the colliders comes due");
+        }
     }
 }

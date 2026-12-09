@@ -238,6 +238,8 @@ namespace BS3D.Screens
             _world?.Dispose();
 
             _world = null;
+            _scenery = null;
+            _litter = null;
             _eventHandler = null;
             _ceiling = null;
             _releasePending = false;

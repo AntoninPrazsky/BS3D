@@ -232,11 +232,13 @@ namespace Prazsky.BS3D.Physics
             }
 
             //Indexed rather than foreach: these are List<T> on a per-frame path
+            //A shot's vanish is zero until it lies on the scenery, one too many there (#1343, SceneryLitter): read here
+            //and not advanced, for the reason the released balls' is below
             if (shot != null)
                 for (int i = 0; i < shot.Count; i++)
                 {
                     Collect(frame, shot[i], BallRenderSet.UNOCCLUDED, ease, glideRetained, elapsedSeconds,
-                        interpolationAlpha, stretched: true);
+                        interpolationAlpha, stretched: true, vanish: shot[i].Vanish);
                     visited++;
                 }
 
@@ -250,9 +252,10 @@ namespace Prazsky.BS3D.Physics
                     //blinking effect" on the way down, which reads as the cluster still owning what it has just
                     //let go of. It is #252's rule one place over: the rounds in the magazine do not breathe
                     //either, for the same reason and by the same mechanism (the still plane).
-                    //And the ONLY POPULATION THAT GOES (#1191): its last dissolve is read here and not advanced, since
-                    //it ends a body and so runs on the world's clock in the caller's cull (LooseBallTimeout.Advance);
-                    //zero for every ball of a caller with no timeout, the Testbed's.
+                    //And the population that GOES (#1191; a shot only once it lies on the scenery, above): its last
+                    //dissolve is read here and not advanced, since it ends a body and so runs on the world's clock in
+                    //the caller's cull (LooseBallTimeout.Advance); zero for every ball of a caller with no timeout, the
+                    //Testbed's.
                     Collect(frame, falling[i], BallRenderSet.UNOCCLUDED, ease, glideRetained, elapsedSeconds,
                         interpolationAlpha, AdvanceDeadWeight(falling[i], elapsedSeconds, deadWeightAboveY),
                         released: true, vanish: falling[i].Vanish);
