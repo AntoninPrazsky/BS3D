@@ -428,13 +428,15 @@ namespace BS3D.Tools.LevelGen
         //each order.
         //
         //THE ORDER IS A RAMP OF HOW MANY LOAD PATHS THE PLAYER HAS TO HOLD AT ONCE:
-        //  Pendant - two strands and a tie: one triangle, one hanging weight, one all-or-nothing jackpot.
+        //  Pendant - four chains to a ring, four hangers to a stone: it drops when all four are cut on one
+        //            side of the ring (it plays third since #1278, before Basket: a lucky deal cuts it short).
         //  Web     - one body on five threads: the same earned swing staged five times over, 5-4-3-2-1.
         //  Crane   - two independent glass anchors: cut either and the machine still stands on the other.
         //  Mobile  - beams on ropes on beams: three swings at three depths, and shot ORDER decides them.
         //  Bridge  - two whole systems, cable-and-hanger above and beam-on-bearings below.
         //
-        //EVERY MEMBER IS TWO CELLS DEEP IN Z (RIG_ROW_LOW) unless its own doc says otherwise, and every
+        //EVERY MEMBER IS TWO CELLS DEEP IN Z (RIG_ROW_LOW) unless its own doc says otherwise (Pendant, drawn
+        //round its axis since #1278, is not), and every
         //table in the region is written in the CENTRED index frame RigCentre hands back. Two cells is the
         //narrowest member the lattice keeps solid whatever the level parity, and seating them all on one
         //row is what makes these machines read as drawings from the opening +Z view.
@@ -496,55 +498,28 @@ namespace BS3D.Tools.LevelGen
         private static int RigDiagonal(int cx, int cz) => ((cx + cz) % 2 + 2) % 2;
 
         /// <summary>
-        /// A jewel on a necklace: a nested point-down pyramid hanging from a V of two slender chains, closed
-        /// into a triangle by a tie beam and hung off a jump ring. It opens the second hang because it is the
-        /// smallest machine here and the only one that welds both of the owner's asks into ONE object - the
-        /// packing pyramid is not the level, it is the WEIGHT the physics swings.
+        /// A jewel in a harness (#1278): four chains run in from the glass to a square ring, four hangers run out from the
+        /// ring to the corners of a stone, a point-down pyramid of <see cref="PENDANT_COURSES"/> nested courses. An
+        /// hourglass over a point, the same from every side, since the player walks round it (the owner's rule of 2026-12-05).
         /// <para>
-        /// <b>The stone is the packing made jewellery.</b> Six courses, 6-5-4-3-2-1, each sitting exactly in
-        /// the pockets of the one above: the layout offset is even so a course's parity is its layout index's,
-        /// and the arithmetic that follows is <c>dx = cx + shift - 0.5</c> — an even course's cells land on
-        /// halves and an odd course's on the midpoints between them, which is One's trick miniaturised and
-        /// HUNG, so the facets catch every swing.
+        /// <b>The ring is the second load path.</b> It ties the four paths to each other, so the stone drops only when all
+        /// four chains are cut above it or all four hangers under it (Pendulum's cage). ⚠ Until #1278 it was a V of two
+        /// chains in one plane hung off a brown jump ring: flat from the side, seven colours, and the ring's one shot dropped
+        /// 63 % of the level, so the probes flagged it a lottery and a one-shot level and cleared it in 6 shots.
         /// </para>
         /// <para>
-        /// <b>⚠ IT WAS FOUR COURSES AND THAT IS WHY NOBODY COULD SEE WHAT THIS LEVEL WAS (#360).</b> At four
-        /// the stone was exactly as wide as the jump ring above it and a third of the drawing's height, so
-        /// the eye read a lump on a string; the chains, five levels long and stepping every second one, were
-        /// the biggest thing in the picture. A pendant is read by its stone. Six courses and four levels of
-        /// chain put two thirds of the height into the jewel and make it half again as wide as its ring —
-        /// the same object, drawn at the proportions it actually has.
+        /// <b>Five inks in two families.</b> The chains and hangers are gold and white, a diagonal pair alike and the ink
+        /// changing every <see cref="PENDANT_BAND"/> levels, so they read as links and no one colour cuts all four; the
+        /// stone is masonry of <see cref="PENDANT_BLOCK"/> in three gem inks (blue, cyan, magenta). Blocks of two took it to
+        /// 34 groups and 25 shots.
         /// </para>
         /// <para>
-        /// <b>The knot is a jump ring and not a block</b> (the graft off the rejected Chain): a closed loop
-        /// two cells thick with a 2x2 eye, its top bar being exactly the two strand feet and its bottom bar
-        /// the neck the stone hangs from. Either side of the ring carries the stone if the other is bitten,
-        /// so the loop is a structural second load path at the very point the whole weight passes through.
+        /// Measured: 260 balls in 25 groups, five colours; cleared by the play probe in 19 shots (13 to 22, two deals of
+        /// sixteen out of balls), none lost at the line, no flags, and the sag probe at rest hangs it 0 times in 5.
         /// </para>
         /// <para>
-        /// <b>The four inks across two strands are the safety.</b> No single colour severs both chains, and
-        /// each chain's own 2-level runs mean one release removes at most a 2-level bite; cut a strand
-        /// between the tie and the ring and the pendant hangs through the ring off the other one, with the
-        /// cut strand's stub still held by the tie. Brown is the jackpot and is deliberately the only
-        /// all-or-nothing shot in the level: the ring's 24 balls drop the 91-ball stone with them, 72 % of the
-        /// 147 the tables above count - the designed payoff, and still under <see cref="LevelGates.ONE_SHOT_PERCENT"/>.
-        /// It was 44 % of 104 while the stone was four courses; a jewel that is most of its own level is a
-        /// jackpot that is most of its own level, and that is the trade #360 made deliberately. The stone's
-        /// own courses are banded alternately so the SECOND big shot - cutting the neck course and dropping
-        /// everything under it - stays at 61 % rather than taking the stone in one ink. The tie is brown too
-        /// and stands clear of the ring, so the two never fuse into one group.
-        /// </para>
-        /// <para>
-        /// Gate watch (#255), in the order the spec asked for it. FIRST the sloped strands' cross-level
-        /// contacts: both tables step by at most one column per level, which the region's parity rule makes
-        /// safe on both parities, but the tool is what says so - if a pair ever loses contact, hold that
-        /// x-pair for one extra level rather than widening the row. SECOND the unshot sag of the stone on
-        /// two 2-wide strands against the death line; if it stretches, shorten the chains by one level
-        /// (raise <c>PENDANT_RING_TOP</c> and drop an entry from the strand table with it) and never touch
-        /// the stone. It reads 0 of 5 on the sag probe with the six-course stone and clears in 20 of its 42
-        /// shots, which is the same 0 the four-course build read. THIRD that the nested
-        /// courses really land in the pockets - the window is the LOW one on both axes, and the even field
-        /// offset is what preserves it.
+        /// The owner (2026-12-09): a good-looking shape and fun; with a lucky deal it falls in a few shots, cut off the
+        /// glass, so it is short and goes early in the chapter (his clears 6 to 14). It plays third, before Basket.
         /// </para>
         /// </summary>
         private static Design Pendant() => new()
@@ -553,160 +528,113 @@ namespace BS3D.Tools.LevelGen
             Name = "Pendant",
             Grid = PENDANT_GRID,
             Depth = PENDANT_DEPTH,
-            //Eighteen against a layout of fourteen: an even offset, and the four empty field levels plus the
-            //empty layout level under the tip are the room a hanging stone needs to swing into
+            //Eighteen against a layout of fourteen: an even offset, and the four empty field levels under the point are
+            //the room a hanging stone needs to swing into
             FieldLevels = DUNES_FIELD_LEVELS,
             Scene = SceneKind.Desert,
             Sky = DUNES_SKY,
             Music = MUSIC_COIL,
             Balls = BALLS_COIL,
-            //22 since #1278 (42 before): the budget its prototype in a harness takes by "A level's budget", set on this
-            //entry so the owner plays the prototype at it
+            //22 since #1278 (42 before), by "A level's budget": the probe's 19 and three; the owner's typical clear (11 of
+            //6 to 14) and six ask for less
             Shots = 22,
             CeilingStep = 8,
-            OccupiedBlock = (x, z, i, depth) =>
-            {
-                RigCentre(x, z, PENDANT_GRID, out int cx, out int cz);
-
-                return PendantStrand(cx, cz, i) != 0 || PendantRing(cx, cz, i)
-                    || PendantTie(cx, cz, i) || PendantStone(cx, cz, i);
-            },
+            OccupiedBlock = (x, z, i, depth) => PendantStone(x, z, i) || PendantStrand(x, z, i) || PendantRing(x, z, i),
             BlockColour = PendantColour,
         };
 
-        //THE PENDANT'S OWN FIGURES. Everything lives between centred x -5 and 4 in a grid of 13, so one free
-        //column stands all round (LateralMargin's rule) with two on the +X side.
+        //THE PENDANT'S OWN FIGURES: a grid of 13 with the stone's widest course of seven in the middle of it
         private const byte PENDANT_GRID = 13;
         private const byte PENDANT_DEPTH = 14;
 
-        //The chains: the left strand's LOW x column at each level it exists on, its foot first. The right
-        //strand is this table mirrored about x = -0.5 (low column -low - 2), which is the mirror the lattice
-        //itself has, since a member two cells deep is seated on the same seam.
-        //
-        //⚠ FOUR LEVELS AND NOT FIVE, STEPPING EVERY LEVEL (#360). The chains used to run five levels and
-        //step every second one, which made them the longest thing in the drawing - and a pendant is read by
-        //its STONE, with the chain as the line that points at it. A playtest read this level as "small,
-        //unclear what it is meant to be". Shorter chains over a stone half again as tall put two thirds of
-        //the height into the jewel, which is the proportion a pendant actually has.
-        private const int PENDANT_STRAND_FOOT = 10;
-        private static readonly int[] PENDANT_STRAND_X = { -2, -3, -4, -5 };
-
-        /// <summary>How many levels one ink of a strand runs for. Four inks over two strands, two each.</summary>
-        private const int PENDANT_RUN = 2;
-
-        //The jump ring: a closed loop from the neck bar up to the shoulder bar, four columns wide, with only
-        //its sides standing between them - which is what leaves the 2x2 eye. The shoulder bar IS the two
-        //strand feet (their tables land on exactly these four columns), so it is coloured as the strands are
-        //and the brown loop starts one level below it.
-        private const int PENDANT_RING_LOW = -2;
-        private const int PENDANT_RING_BOTTOM = 7;
-        private const int PENDANT_RING_TOP = 10;
-
-        //The tie beam that closes the triangle: ONE level, spanning the gap the two strands leave at that
-        //height, so it touches both of them along its own course.
-        //
-        //⚠ It was two levels and it cannot be any more (#360): the strands step outward every level now, so
-        //a bar wide enough to reach them on its lower course falls a column short on the upper one. One
-        //course is also the whole of what it has to be - a tie is a line, and drawn two deep between two
-        //chains it was the lumpy crossbar that made the top of this level unreadable.
-        private const int PENDANT_TIE_BOTTOM = 12;
-        private const int PENDANT_TIE_HIGH = 1;
-
-        //The stone: six nested courses, the 6x6 against the neck and the tip at the bottom.
-        //
-        //⚠ SIX AND NOT FOUR (#360). At four courses the stone was exactly as wide as the ring hanging it and
-        //barely a third of its height, so ring and stone read as one lump on a string rather than as a jewel
-        //on a chain. Six courses make it half again as tall as the ring and half again as wide, which is the
-        //first thing the eye lands on - and it is the level's own subject, so it should be.
+        /// <summary>The stone's top course; the stone has <see cref="PENDANT_COURSES"/> of them, its point at the bottom.</summary>
         private const int PENDANT_STONE_TOP = 6;
-        private const int PENDANT_STONE_COURSES = 6;
-        private const int PENDANT_STONE_LOW = -3;
+        private const int PENDANT_COURSES = 7;
 
-        /// <summary>
-        /// Which strand owns a cell - 1 for the left chain, 2 for the right one, 0 for neither. Both are
-        /// 2-wide rows one level thick, stepping at most one column a level, which is the region's parity
-        /// rule and what makes the cross-level contact exist on both parities.
-        /// </summary>
-        private static int PendantStrand(int cx, int cz, int i)
+        /// <summary>The level the square ring is on, and how far out along each diagonal its corners stand.</summary>
+        private const int PENDANT_RING = 9;
+        private const float PENDANT_RING_CORNER = 1.5f;
+
+        /// <summary>How far out along each diagonal the chains stand against the glass.</summary>
+        private const float PENDANT_GLASS_CORNER = 3f;
+
+        /// <summary>A chain's or a hanger's radius round its line, in balls.</summary>
+        private const float PENDANT_STRAND = 1.15f;
+
+        /// <summary>How many levels one ink of a chain or a hanger runs for.</summary>
+        private const int PENDANT_BAND = 2;
+
+        /// <summary>The stone's masonry block, in cells a side.</summary>
+        private const int PENDANT_BLOCK = 3;
+
+        private static void PendantOffsets(int x, int z, int i, out float dx, out float dz)
         {
-            if (!RigRow(cz) || i < PENDANT_STRAND_FOOT || i >= PENDANT_STRAND_FOOT + PENDANT_STRAND_X.Length)
-                return 0;
-
-            int low = PENDANT_STRAND_X[i - PENDANT_STRAND_FOOT];
-
-            if (RigWithin(cx, low, low + 1)) return 1;
-
-            int mirrored = -low - 2;
-
-            return RigWithin(cx, mirrored, mirrored + 1) ? 2 : 0;
+            float shift = (i % 2) * HALF;
+            dx = x + shift - (PENDANT_GRID - 1) * HALF;
+            dz = z + shift - (PENDANT_GRID - 1) * HALF;
         }
 
-        /// <summary>The jump ring: two solid bars with only the two side columns between them.</summary>
-        private static bool PendantRing(int cx, int cz, int i)
+        /// <summary>How far out along the diagonal the chains (over the ring) and the hangers (under it) stand at a level.</summary>
+        private static float PendantCorner(int i)
         {
-            if (!RigRow(cz) || !RigWithin(i, PENDANT_RING_BOTTOM, PENDANT_RING_TOP)) return false;
-            if (!RigWithin(cx, PENDANT_RING_LOW, PENDANT_RING_LOW + 3)) return false;
+            if (i > PENDANT_RING)
+                return PENDANT_RING_CORNER + (PENDANT_GLASS_CORNER - PENDANT_RING_CORNER)
+                    * (i - PENDANT_RING) / (PENDANT_DEPTH - 1 - PENDANT_RING);
 
-            return i == PENDANT_RING_BOTTOM || i == PENDANT_RING_TOP
-                || cx == PENDANT_RING_LOW || cx == PENDANT_RING_LOW + 3;
+            float stoneCorner = (PENDANT_COURSES - 1) * HALF;
+            return stoneCorner - (stoneCorner - PENDANT_RING_CORNER) * (i - PENDANT_STONE_TOP) / (PENDANT_RING - PENDANT_STONE_TOP);
         }
 
-        private static bool PendantTie(int cx, int cz, int i) =>
-            RigRow(cz) && i == PENDANT_TIE_BOTTOM
-            && RigWithin(cx, PENDANT_RING_LOW, PENDANT_TIE_HIGH);
+        /// <summary>The four chains over the ring and the four hangers under it, each a disc round its diagonal line.</summary>
+        private static bool PendantStrand(int x, int z, int i)
+        {
+            if (i <= PENDANT_STONE_TOP || i == PENDANT_RING) return false;
+
+            PendantOffsets(x, z, i, out float dx, out float dz);
+            float o = PendantCorner(i);
+            float ex = MathF.Abs(dx) - o, ez = MathF.Abs(dz) - o;
+
+            return ex * ex + ez * ez <= PENDANT_STRAND * PENDANT_STRAND;
+        }
+
+        /// <summary>The square ring through the chains' feet and the hangers' heads.</summary>
+        private static bool PendantRing(int x, int z, int i)
+        {
+            if (i != PENDANT_RING) return false;
+
+            PendantOffsets(x, z, i, out float dx, out float dz);
+            float ax = MathF.Abs(dx), az = MathF.Abs(dz);
+
+            return MathF.Abs(MathF.Max(ax, az) - PENDANT_RING_CORNER) <= 0.6f && MathF.Min(ax, az) <= PENDANT_RING_CORNER + 0.6f;
+        }
 
         /// <summary>
-        /// The nested stone. Each course is one cell narrower than the one above and starts half a course
-        /// in every second level, which is what drops it into the pockets rather than onto the shoulders -
-        /// see <see cref="Pendant"/> for the four positions the arithmetic produces.
+        /// The nested stone. Each course is one cell narrower than the one above and starts half a course in every second
+        /// level, which drops it into the pockets of the one above rather than onto its shoulders.
         /// </summary>
-        private static bool PendantStone(int cx, int cz, int i)
+        private static bool PendantStone(int x, int z, int i)
         {
             int course = PENDANT_STONE_TOP - i;
+            if (course < 0 || course >= PENDANT_COURSES) return false;
 
-            if (course < 0 || course >= PENDANT_STONE_COURSES) return false;
-
-            int low = PENDANT_STONE_LOW + course / 2;
-            int high = low + PENDANT_STONE_COURSES - course - 1;
+            RigCentre(x, z, PENDANT_GRID, out int cx, out int cz);
+            int low = -(PENDANT_COURSES / 2) + course / 2;
+            int high = low + PENDANT_COURSES - course - 1;
 
             return RigWithin(cx, low, high) && RigWithin(cz, low, high);
         }
 
         private static BallType PendantColour(int x, int z, int i)
         {
-            RigCentre(x, z, PENDANT_GRID, out int cx, out int cz);
+            if (PendantStone(x, z, i))
+                return Band(x / PENDANT_BLOCK + z / PENDANT_BLOCK + i / PENDANT_BLOCK,
+                    new[] { BallType.Type3, BallType.Type5, BallType.Type6 });   //blue, cyan, magenta
 
-            //The shoulder bar is both strand feet, so it wears their inks: the left half finishes strand A's
-            //run and the right half strand B's, and every ball of the ring's brown loop stands below it
-            int strand = i == PENDANT_RING_TOP
-                ? (cx <= PENDANT_RING_LOW + 1 ? 1 : 2)
-                : PendantStrand(cx, cz, i);
+            //A diagonal pair alike, so a colour taken cuts two of the four paths and never all of them
+            PendantOffsets(x, z, i, out float dx, out float dz);
+            int pair = (dx > 0f) == (dz > 0f) ? 0 : 1;
 
-            if (strand != 0)
-            {
-                //Runs counted DOWN from the glass, so the top level carries the first ink of both chains
-                int run = (PENDANT_DEPTH - 1 - i) / PENDANT_RUN;
-
-                return strand == 1
-                    ? Band(run, new[] { BallType.Type7, BallType.Type9 })    //the gold chain: gold, shadowed gold
-                    : Band(run, new[] { BallType.Type5, BallType.Type3 });   //the steel chain: cyan, blue
-            }
-
-            //The ring and the tie are one ink in two groups four levels apart: the tie is a redundant member
-            //and drops nothing, the ring is the jackpot and drops the stone
-            if (PendantRing(cx, cz, i) || PendantTie(cx, cz, i)) return BallType.Type10;   //brown
-
-            //The stone, banded course by course. ⚠ ALTERNATING AND NOT ONE WHITE FACET (#360): a stone of six
-            //courses in a single ink is a 66-ball group and the biggest shot in the level twice over, once
-            //through the ring that hangs it and once through the stone itself. Nested courses touch only
-            //their immediate neighbours, so alternating cuts it into six groups of one course each - the
-            //widest of them 36 - without a line of it drawn differently. The tip takes the course above it,
-            //because a single ball at the point would otherwise be a group of one.
-            int facet = PENDANT_STONE_TOP - i;
-
-            return (facet == PENDANT_STONE_COURSES - 1 ? facet - 1 : facet) % 2 == 1
-                ? BallType.Type4    //white
-                : BallType.Type6;   //magenta
+            return (pair + i / PENDANT_BAND) % 2 == 0 ? BallType.Type7 : BallType.Type4;   //gold, white
         }
 
         /// <summary>
@@ -1829,107 +1757,5 @@ namespace BS3D.Tools.LevelGen
         }
 
         #endregion
-
-        //THE PENDANT IN A HARNESS (#1278), A PROTOTYPE IN NO SET: the Desert's fifth level under the owner's choice of
-        //2026-12-08 (springy, about 15 to 20 shots) and his rule of 2026-12-05 (a form, judged from every side). Four chains
-        //run in from the glass to a square ring, four hangers out from the ring to the corners of a stone, a point-down
-        //pyramid of PENDANT_H_COURSES courses: an hourglass over a point, the same from every side. The ring ties the four
-        //paths to each other, so the stone drops only when all four are cut above it or all four under it (Pendulum's cage).
-        //The chains and hangers are gold and white, a diagonal pair alike and the ink changing every PENDANT_H_BAND levels,
-        //so they read as links; the stone is masonry of PENDANT_H_BLOCK in three gem inks (blue, cyan, magenta).
-        private const int PENDANT_H_STONE_TOP = 6;
-        private const int PENDANT_H_COURSES = 7;
-        private const int PENDANT_H_RING = 9;
-        private const float PENDANT_H_RING_CORNER = 1.5f;
-        private const float PENDANT_H_GLASS_CORNER = 3f;
-        private const float PENDANT_H_STRAND = 1.15f;
-        private const int PENDANT_H_BAND = 2;
-        private const int PENDANT_H_BLOCK = 3;
-
-        private static void PendantHOffsets(int x, int z, int i, out float dx, out float dz)
-        {
-            float shift = (i % 2) * HALF;
-            dx = x + shift - (PENDANT_GRID - 1) * HALF;
-            dz = z + shift - (PENDANT_GRID - 1) * HALF;
-        }
-
-        /// <summary>How far out along the diagonal the chains (over the ring) and the hangers (under it) stand at a level.</summary>
-        private static float PendantHCorner(int i)
-        {
-            if (i > PENDANT_H_RING)
-                return PENDANT_H_RING_CORNER + (PENDANT_H_GLASS_CORNER - PENDANT_H_RING_CORNER)
-                    * (i - PENDANT_H_RING) / (PENDANT_DEPTH - 1 - PENDANT_H_RING);
-
-            float stoneCorner = (PENDANT_H_COURSES - 1) * HALF;
-            return stoneCorner - (stoneCorner - PENDANT_H_RING_CORNER) * (i - PENDANT_H_STONE_TOP) / (PENDANT_H_RING - PENDANT_H_STONE_TOP);
-        }
-
-        private static bool PendantHStrand(int x, int z, int i)
-        {
-            if (i <= PENDANT_H_STONE_TOP || i == PENDANT_H_RING) return false;
-
-            PendantHOffsets(x, z, i, out float dx, out float dz);
-            float o = PendantHCorner(i);
-            float ex = MathF.Abs(dx) - o, ez = MathF.Abs(dz) - o;
-
-            return ex * ex + ez * ez <= PENDANT_H_STRAND * PENDANT_H_STRAND;
-        }
-
-        private static bool PendantHRing(int x, int z, int i)
-        {
-            if (i != PENDANT_H_RING) return false;
-
-            PendantHOffsets(x, z, i, out float dx, out float dz);
-            float ax = MathF.Abs(dx), az = MathF.Abs(dz);
-
-            return MathF.Abs(MathF.Max(ax, az) - PENDANT_H_RING_CORNER) <= 0.6f && MathF.Min(ax, az) <= PENDANT_H_RING_CORNER + 0.6f;
-        }
-
-        private static bool PendantHStone(int x, int z, int i)
-        {
-            int course = PENDANT_H_STONE_TOP - i;
-            if (course < 0 || course >= PENDANT_H_COURSES) return false;
-
-            int cx = x - (PENDANT_GRID - 1) / 2, cz = z - (PENDANT_GRID - 1) / 2;
-            int low = -(PENDANT_H_COURSES / 2) + course / 2;
-            int high = low + PENDANT_H_COURSES - course - 1;
-
-            return RigWithin(cx, low, high) && RigWithin(cz, low, high);
-        }
-
-        /// <summary>
-        /// The pendant in a harness, played under Pendant's own entry (<c>level=Pendant levelfile=</c>, 22 shots and the
-        /// glass every 8): 260 balls, 25 groups and five colours where the pendant as it ships has 147, 11 and seven, flat
-        /// as a V. At that entry the play probe clears it in 19 shots (13 to 22, two deals of sixteen out of balls, none lost
-        /// to the line) and flags nothing, where the shipped one took 6 (4 to 15) and was flagged a lottery and a one-shot
-        /// level (its brown ring dropped 63 %); the sag probe, on the file with the glass at rest, hung it 0 times in 5.
-        /// Blocks of two in the stone took it to 34 groups and 25 shots.
-        /// </summary>
-        private static Design PendantInHarness() => new()
-        {
-            File = "PendantHarness.json",
-            Name = "PendantHarness",
-            Grid = PENDANT_GRID,
-            Depth = PENDANT_DEPTH,
-            FieldLevels = DUNES_FIELD_LEVELS,
-            Scene = SceneKind.Desert,
-            Sky = DUNES_SKY,
-            Music = MUSIC_COIL,
-            Balls = BALLS_COIL,
-            Shots = 22,
-            CeilingStep = 8,
-            OccupiedBlock = (x, z, i, depth) => PendantHStone(x, z, i) || PendantHStrand(x, z, i) || PendantHRing(x, z, i),
-            BlockColour = (x, z, i) =>
-            {
-                if (PendantHStone(x, z, i))
-                    return Band(x / PENDANT_H_BLOCK + z / PENDANT_H_BLOCK + i / PENDANT_H_BLOCK,
-                        new[] { BallType.Type3, BallType.Type5, BallType.Type6 });
-
-                PendantHOffsets(x, z, i, out float dx, out float dz);
-                int pair = (dx > 0f) == (dz > 0f) ? 0 : 1;
-
-                return (pair + i / PENDANT_H_BAND) % 2 == 0 ? BallType.Type7 : BallType.Type4;
-            },
-        };
     }
 }

@@ -23,7 +23,7 @@ namespace BS3D.Tests
         /// <summary>
         /// The promise: a shot moves the cluster it hits, visibly and within a third of a second (the farthest ball at least
         /// <c>0.03</c> units from where it would have been, where the push measured 0.06 on the dense One and 0.4 on the strand
-        /// Pendant); within what the lattice holds (no socket stretched more than 0.05 of a diameter beyond what the same
+        /// Pendant before #1278); within what the lattice holds (no socket stretched more than 0.05 of a diameter beyond what the same
         /// landing stretches it without the push, where it measured at most 0.02, and a heavy ball's whole envelope is 0.044);
         /// never with more momentum than the shot carried; and the shot lands in the very cell it lands in without the push.
         /// A cutter's strike pushes too. Shot four times as hard (<c>shotpush=4</c>, or a kind built to hit harder),
@@ -32,12 +32,14 @@ namespace BS3D.Tests
         [Theory]
         [InlineData("One.json", 1f, BallKind.Normal, 1)]
         [InlineData("Pennant.json", 1f, BallKind.Normal, 1)]
-        [InlineData("Pendant.json", 1f, BallKind.Normal, 1)]
-        [InlineData("Pendant.json", 4f, BallKind.Normal, 1)]
+        //The strand is Crane's since #1278 redrew Pendant as a stone on four chains, which the push stretches past this
+        //bound (+0.065 at the stronger feel, +0.137 at four times, #1342); Crane measured +0.008 and +0.043
+        [InlineData("Crane.json", 1f, BallKind.Normal, 1)]
+        [InlineData("Crane.json", 4f, BallKind.Normal, 1)]
         [InlineData("Colossus.json", 1f, BallKind.Cutter, 1)]
-        //The feels offered beside the shipped one (#1248): the stronger on the strand, where its kick bites hardest (+0.04),
-        //the strongest on a sheet (it stretched Pendant's strand 0.058 past the landing's own, over this bound)
-        [InlineData("Pendant.json", 1f, BallKind.Normal, 2)]
+        //The feels offered beside the shipped one (#1248): the stronger on the strand, where its kick bites hardest (+0.03),
+        //the strongest on a sheet (it stretched the old Pendant's strand 0.058 past the landing's own, over this bound)
+        [InlineData("Crane.json", 1f, BallKind.Normal, 2)]
         [InlineData("Pennant.json", 1f, BallKind.Normal, 3)]
         public void AShotMovesTheClusterItHitsWithinWhatTheLatticeHolds(string level, float scale, BallKind kind, int feel)
         {

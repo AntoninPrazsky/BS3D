@@ -9,7 +9,7 @@ namespace BS3D.Tests
 {
     /// <summary>
     /// The order a family's recordings play in (#1270). A level plays the recording at its place in its chapter, so the
-    /// order is which level hears what: these hold the standing order (the bare file, then by name), the two orders the
+    /// order is which level hears what: these hold the standing order (the bare file, then by name), the orders the
     /// game states, and that a stated order names only recordings that are shipped.
     /// </summary>
     public class MusicOrderTests
@@ -35,13 +35,13 @@ namespace BS3D.Tests
         [Fact]
         public void AFamilyThatStatesNoOrderOpensOnItsBareFileAndFollowsByName()
         {
-            Assert.False(MusicOrder.STATED.ContainsKey("ember"), "this test needs a family without a stated order");
+            Assert.False(MusicOrder.STATED.ContainsKey("magma"), "this test needs a family without a stated order");
 
             //As the folder lists them: an ordinal sort puts the dashed names before the bare one
-            List<string> files = new() { "ember-surf.ogg", "ember-punk-02.ogg", "ember.ogg", "ember-garage.ogg", "ember-punk-01.ogg" };
-            MusicOrder.Sort("ember", files);
+            List<string> files = new() { "magma-surf.ogg", "magma-punk-02.ogg", "magma.ogg", "magma-garage.ogg", "magma-punk-01.ogg" };
+            MusicOrder.Sort("magma", files);
 
-            Assert.Equal(new[] { "ember.ogg", "ember-garage.ogg", "ember-punk-01.ogg", "ember-punk-02.ogg", "ember-surf.ogg" }, files);
+            Assert.Equal(new[] { "magma.ogg", "magma-garage.ogg", "magma-punk-01.ogg", "magma-punk-02.ogg", "magma-surf.ogg" }, files);
         }
 
         [Fact]
