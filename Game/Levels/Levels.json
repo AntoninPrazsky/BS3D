@@ -258,7 +258,7 @@
       "file": "Bridge.json",
       "name": "Bridge",
       "block": "The Coil",
-      "shots": 48,
+      "shots": 22,
       "minStars": 40,
       "ceilingStep": 7,
       "par": 35
