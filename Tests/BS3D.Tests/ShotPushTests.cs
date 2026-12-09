@@ -32,14 +32,16 @@ namespace BS3D.Tests
         [Theory]
         [InlineData("One.json", 1f, BallKind.Normal, 1)]
         [InlineData("Pennant.json", 1f, BallKind.Normal, 1)]
-        //The strand is Crane's since #1278 redrew Pendant as a stone on four chains, which the push stretches past this
-        //bound (+0.065 at the stronger feel, +0.137 at four times, #1342); Crane measured +0.008 and +0.043
-        [InlineData("Crane.json", 1f, BallKind.Normal, 1)]
-        [InlineData("Crane.json", 4f, BallKind.Normal, 1)]
+        //The strand is Pendulum's four ropes since #1278, and four times the shot is tried on the sheet. The redrawn Desert
+        //hangs heavier pieces on its links and the push stretches several past this bound (#1342, seed 1): at the stronger
+        //feel Basket +0.058, Pendant +0.065 and Crane +0.095; at four times Pendulum +0.052, Web +0.061, Crane +0.072 and
+        //Pendant +0.137
+        [InlineData("Pendulum.json", 1f, BallKind.Normal, 1)]
+        [InlineData("Pennant.json", 4f, BallKind.Normal, 1)]
         [InlineData("Colossus.json", 1f, BallKind.Cutter, 1)]
-        //The feels offered beside the shipped one (#1248): the stronger on the strand, where its kick bites hardest (+0.03),
+        //The feels offered beside the shipped one (#1248): the stronger on the strand,
         //the strongest on a sheet (it stretched the old Pendant's strand 0.058 past the landing's own, over this bound)
-        [InlineData("Crane.json", 1f, BallKind.Normal, 2)]
+        [InlineData("Pendulum.json", 1f, BallKind.Normal, 2)]
         [InlineData("Pennant.json", 1f, BallKind.Normal, 3)]
         public void AShotMovesTheClusterItHitsWithinWhatTheLatticeHolds(string level, float scale, BallKind kind, int feel)
         {

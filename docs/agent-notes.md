@@ -20,6 +20,13 @@ Pravidla:
 
 ---
 
+## 2026-12-09 — #1278 Crane povýšen, sedmý v Poušti — desktop RDT-PC, Claude Code
+
+- Vlastník: nesrovnatelně lepší než původní; napínavý (cluster jde pod čáru), několikrát zachránil ve třívteřinovém okně — „dobře, level pro zkušenější hráče“. Zůstává 7.
+- **Hotovo:** `Crane()` má geometrii a barvy prototypu (stará plochá verze, `CraneSteel` a `CraneInFours` pryč). Rozpočet 18, sklo po 7 (probe 15 + 3 = jeho 12 + 6; čisté 9, 9, 12, 13, 16, jednou čára).
+- `ShotPushTests`: i nový Crane natáhne spoj nad 0,05 (+0,095 při silnější síle) → strand = lana Pendula, čtyřnásobek na Pennantu; tabulka všech pouštních levelů v #1342 (rozhodnout 0,05 vs 0,1 z `ClusterInvariantTests`).
+- Otevřené: #1342; další Pouštní level (Mobile) jako prototyp.
+
 ## 2026-12-09 — #1278 Crane ve čtyřech, prototyp — desktop RDT-PC, Claude Code
 
 - Dodaný Crane: 152 koulí, **8 barev**, 12 skupin, 8 ran (5–12), 2 z 16 na čáře, LOTTERY, sag 1/5; plochý v jedné rovině.
