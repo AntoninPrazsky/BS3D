@@ -149,6 +149,19 @@ namespace Prazsky.BS3D.Physics
         public const float IMPACT_FRICTION = 1f;
 
         /// <summary>
+        /// How far to each side the look ahead looks again when it found nothing, in world units. The ray test is strict:
+        /// a ray that runs exactly along the edge two triangles share is in neither, and the ground's radial edges are
+        /// where a shot fired in the plane of the island's axis comes down (6 of 1152 shots straight down on a grid line
+        /// passed through the ground). A fiftieth of a radius moves the ray off any edge and the hit by nothing a ball
+        /// could show.
+        /// </summary>
+        public const float SEAM_STEP = 0.01f;
+
+        //The two sides: level, at right angles to each other, so no edge runs along both, and along no grid line
+        private static readonly Vector3 SEAM_ASIDE = new Vector3(0.8507f, 0f, 0.5257f) * SEAM_STEP;
+        private static readonly Vector3 SEAM_ACROSS = new Vector3(-0.5257f, 0f, 0.8507f) * SEAM_STEP;
+
+        /// <summary>
         /// How far under a ball's centre the scenery may be for the ball to be on it, in world units: two and a half
         /// radii, which is a ball on a slope of up to 66° (its centre stands off the slope along the normal, so further
         /// straight down the steeper it is). <see cref="Hold"/> slows nothing further off the ground than this.
@@ -447,8 +460,12 @@ namespace Prazsky.BS3D.Physics
         {
             NearestScenery nearest = new() { Statics = _statics };
             Vector3 direction = velocity.Linear / speed;
+            float reach = speed * dt + CATCH_REACH;
 
-            _simulation.RayCast(at, direction, speed * dt + CATCH_REACH, _bufferPool, ref nearest);
+            //And again a hair to each side when nothing was found: a ray along a shared edge is in neither triangle (SEAM_STEP)
+            _simulation.RayCast(at, direction, reach, _bufferPool, ref nearest);
+            if (!nearest.Hit) _simulation.RayCast(at + SEAM_ASIDE, direction, reach, _bufferPool, ref nearest);
+            if (!nearest.Hit) _simulation.RayCast(at + SEAM_ACROSS, direction, reach, _bufferPool, ref nearest);
             if (!nearest.Hit) return;
 
             //The face's own normal, on the side the ray came from, whatever length the ray test left it at
