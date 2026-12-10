@@ -135,9 +135,8 @@ namespace BS3D.Screens
             LiftTallAimOnceFramed();
 
             //The tutorial's glass lesson fires on the step the shot count forced, on the frame the plate lights
-            //(#189) — never on a feed step, which is a tall level's reward and would teach the pressure in the
-            //wrong colour
-            if (!feeding) _tutorial.Trigger(Tutorial.Lesson.Ceiling);
+            //(#189) — never on a feed step, nor with the Tutorial row off (Tutorial.GlassCardIsDue says why)
+            if (Tutorial.GlassCardIsDue(feeding, Game.IsTutorialEnabled)) _tutorial.Trigger(Tutorial.Lesson.Ceiling);
         }
 
         /// <summary>

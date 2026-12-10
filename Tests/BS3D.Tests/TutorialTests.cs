@@ -22,7 +22,7 @@ namespace BS3D.Tests
         private const string LINE_RULE = "Keep the cluster above the red line";
         private const string SEND_OFF = "Fire a ball into empty space when stuck";
 
-        //The glass's card as Play builds it, whose levels all step every six shots
+        //The glass's card as Play begins a level: with a step every six shots, whatever the shipped level's own cadence
         private const string GLASS = "The glass steps down every 6 shots";
         private const string PRISM = "Turn the next ball into a rainbow ball";
         private const string CUT = "Turn the next ball into a cutter";
@@ -423,6 +423,102 @@ namespace BS3D.Tests
             HashSet<string> save = new();
             Assert.DoesNotContain(GLASS, Play(Fresh(save), ShippedSet(), 0, glassStepsAt: 60));
             Assert.DoesNotContain("ceiling", save);
+        }
+
+        /// <summary>
+        /// A level whose glass holds still (no step interval: the benchmark's play, a level with no descent) arms no glass
+        /// card, on the ladder or past it: there is no step to explain and no cadence to name, and a card armed with nothing
+        /// to say would come up empty. The same level with a glass that steps arms it, so the first half measures something.
+        /// </summary>
+        [Theory]
+        [InlineData(12)]
+        [InlineData(45)]
+        public void ALevelWhoseGlassHoldsStillArmsNoGlassCard(int index)
+        {
+            LevelSet set = ShippedSet();
+            bool placed = Tutorial.TryPlace(set, index, out int chapter, out int level, out int length);
+
+            HashSet<string> save = new(EVERY_LESSON);
+            save.Remove("ceiling");
+
+            Tutorial still = Fresh(save);
+            still.BeginLevel(placed ? chapter : -1, level, length, ceilingStep: null);
+            Assert.False(still.IsArmed(Tutorial.Lesson.Ceiling));
+            Assert.False(still.Trigger(Tutorial.Lesson.Ceiling));
+
+            Tutorial stepping = Fresh(save);
+            stepping.BeginLevel(placed ? chapter : -1, level, length, ceilingStep: 6);
+            Assert.True(stepping.IsArmed(Tutorial.Lesson.Ceiling));
+        }
+
+        /// <summary>The glass's card names the level's own cadence, on the ladder and past it, not the six Play begins with.</summary>
+        [Theory]
+        [InlineData(12, 7)]
+        [InlineData(45, 10)]
+        public void TheGlasssCardNamesTheLevelsOwnCadence(int index, int every)
+        {
+            LevelSet set = ShippedSet();
+            bool placed = Tutorial.TryPlace(set, index, out int chapter, out int level, out int length);
+
+            HashSet<string> save = new(EVERY_LESSON);
+            save.Remove("ceiling");
+
+            Tutorial tutorial = Fresh(save);
+            tutorial.BeginLevel(placed ? chapter : -1, level, length, ceilingStep: every);
+            Assert.True(tutorial.Trigger(Tutorial.Lesson.Ceiling));
+
+            string caption = null;
+            for (int frame = 0; frame < 400 && caption == null; frame++)
+            {
+                tutorial.Update(0.1f, enabled: true, takeoverEngaged: false, levelDecided: false);
+                caption = tutorial.Caption;
+            }
+
+            Assert.Equal($"The glass steps down every {every} shots", caption);
+        }
+
+        /// <summary>
+        /// A step that comes down with the Tutorial row off does not fire the glass's card (#1337's review): fired, the card
+        /// is queued whatever the row says and comes up when the row is switched back on, over a glass at rest. Left
+        /// unfired it stays armed, and the next step with the row on fires it. And a feed step never fires it.
+        /// </summary>
+        [Fact]
+        public void AStepWithTheTutorialOffLeavesTheGlasssCardForTheNextStep()
+        {
+            Assert.True(Tutorial.GlassCardIsDue(feeding: false, tutorialEnabled: true));
+            Assert.False(Tutorial.GlassCardIsDue(feeding: false, tutorialEnabled: false));
+            Assert.False(Tutorial.GlassCardIsDue(feeding: true, tutorialEnabled: true));
+
+            HashSet<string> save = new(EVERY_LESSON);
+            save.Remove("ceiling");
+
+            //What the rule keeps from happening: fired with the row off, the card waits in the queue and comes up with no
+            //step when the row comes back
+            Tutorial fired = Fresh(save);
+            fired.BeginLevel(-1, 0, 10, ceilingStep: 6);
+            Assert.True(fired.Trigger(Tutorial.Lesson.Ceiling));
+            for (int frame = 0; frame < 100; frame++) fired.Update(0.1f, enabled: false, takeoverEngaged: false, levelDecided: false);
+            Assert.Null(fired.Caption);
+            Assert.False(fired.IsArmed(Tutorial.Lesson.Ceiling));
+            for (int frame = 0; frame < 100 && fired.Caption == null; frame++) fired.Update(0.1f, enabled: true, takeoverEngaged: false, levelDecided: false);
+            Assert.Equal(GLASS, fired.Caption);
+
+            //Unfired, it is still armed however long the row stays off, and nothing comes up when the row comes back
+            Tutorial held = Fresh(save);
+            held.BeginLevel(-1, 0, 10, ceilingStep: 6);
+            for (int frame = 0; frame < 100; frame++) held.Update(0.1f, enabled: false, takeoverEngaged: false, levelDecided: false);
+            for (int frame = 0; frame < 100; frame++) held.Update(0.1f, enabled: true, takeoverEngaged: false, levelDecided: false);
+            Assert.Null(held.Caption);
+            Assert.True(held.IsArmed(Tutorial.Lesson.Ceiling));
+            Assert.True(held.Trigger(Tutorial.Lesson.Ceiling));
+
+            //And the session asks the rule at the one place the glass's card is fired (the screen itself needs a device)
+            string session = File.ReadAllText(Path.Combine(Repository.Root, "Game", "Screens", "GameplayScreen.Ceiling.cs"));
+            Assert.Contains("if (Tutorial.GlassCardIsDue(feeding, Game.IsTutorialEnabled)) _tutorial.Trigger(Tutorial.Lesson.Ceiling);", session);
+
+            foreach (string file in Directory.GetFiles(Path.Combine(Repository.Root, "Game", "Screens"), "GameplayScreen*.cs"))
+                Assert.True(Path.GetFileName(file) == "GameplayScreen.Ceiling.cs" || !File.ReadAllText(file).Contains("Trigger(Tutorial.Lesson.Ceiling)"),
+                    $"{Path.GetFileName(file)} fires the glass's card past the rule");
         }
 
         [Fact]
