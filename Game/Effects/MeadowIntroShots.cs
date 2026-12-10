@@ -107,9 +107,10 @@ namespace BS3D.Effects
         //top edge a little past straight up. At 62 degrees on a point 0.8 of the way the trunk filled the middle of the
         //frame's lower half and a lime's narrow crown left sky in both its lower corners.
         //Its height is the ground's under it point by point, and no stand is refused for how the hillside tilts the view: the
-        //lens travels 2.5 to 3.6 units, and over 1000 layouts it jumps at 26 u/s³ and tilts the view at 1.2 degrees a second
-        //at the most, the drone's limits 150 and 20 (IntroShotSmoothnessTests; the low orbit round the hay bales this shot
-        //stands for went four times as far round its subject, and needed both).
+        //lens travels 2.5 to 3.6 units, and over 1000 layouts with the old trees as far out on the hills as the planting
+        //stands them it jumps at 71 u/s³ and tilts the view at 1.1 degrees a second at the most, the drone's limits 150
+        //and 20 (IntroShotSmoothnessTests; the low orbit round the hay bales this shot stands for went four times as far
+        //round its subject, and needed both).
         //(internal: MeadowIntroShotsTests holds the length, the turn and the angle)
         internal const float CROWN_SECONDS = 2f;
         internal const float CROWN_DEGREES_PER_SECOND = 16f;
@@ -126,8 +127,8 @@ namespace BS3D.Effects
         //The nearest the lens comes: the subject's sphere and this much air (the sphere is the mesh's bounding figure, loose
         //round a bench's flat shape, so it stands farther off than it reads). The radius grows from there in steps until the
         //whole subject is in frame, and no farther than this multiple of the nearest: a lens farther out is not close, and
-        //round a wide group it is not slow. 3.3 since #945 (the owner: "a little farther from the hay bales and from the
-        //bench"), the bench's nearest stand 7.5 out where it was 4.8.
+        //round a wide group it is not slow. It was 2.2 before #945 (the owner: "a little farther from the hay bales and from
+        //the bench"), the bench's nearest stand 7.5 out where it was 4.8.
         private const float ORBIT_AIR = 4.9f;
         private const float RADIUS_STEP = 0.75f;
         private const float RADIUS_LIMIT = 1.75f;
@@ -285,8 +286,11 @@ namespace BS3D.Effects
         /// <see cref="CROWN_LOOK"/> of the way up the tree's figure, where the limbs spread over the fork, from as far off the
         /// trunk as shows it <see cref="CROWN_PITCH"/> over the horizon, and goes <see cref="CROWN_TURN"/> round the trunk
         /// while it does. The middle of that arc is the far side of the trunk from the sun, so the lens looks through the
-        /// leaves towards it; where that stand is not good (a shrub or a fence in it, the water, a bank too steep for the
-        /// lens) the next bearing round the trunk is tried, either way in turn, and where none is good, the next tree. A tree
+        /// leaves towards it; where that stand is not good (a shrub, a stone or a fence in it, or the water) the next bearing
+        /// round the trunk is tried, either way in turn, and where none is good, the next tree. No stand is refused for the
+        /// hillside's tilt: the lens follows the ground point by point. Under the meadow's own dome, whose sun stands 48
+        /// degrees up, the disc itself is in the frame, low at its foot, and comes out from behind the trunk as the lens goes
+        /// round (<c>MeadowIntroShotsTests</c> holds it in the frame). A tree
         /// too short for its trunk's girth, under which the lens cannot stand that steeply and keep off the stem, is passed
         /// over that way: the willows are, half an oak's height on a trunk as thick, and the brook home flies between them.
         /// Null when the planting has no tree it can stand under.
@@ -296,7 +300,8 @@ namespace BS3D.Effects
         {
             if (planted?.Trees == null || planted.Trees.Count == 0) return null;
 
-            //Both rolled whatever the planting is, so what the reel rolls after this shot does not depend on what was tried here
+            //Both rolled before any tree is tried, so what the reel rolls after this shot does not depend on what was tried
+            //here (a planting with no old tree at all rolls neither; MeadowScatter always plants the knoll's oak)
             float sign = random.Next(2) == 0 ? 1f : -1f;
             float away = (float)random.NextDouble() * MathHelper.TwoPi;
             if (sunDirection is Vector3 sun && new Vector2(sun.X, sun.Z).LengthSquared() > 1e-6f)

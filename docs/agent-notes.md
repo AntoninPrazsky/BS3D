@@ -20,6 +20,17 @@ Pravidla:
 
 ---
 
+## 2026-12-10 — #1339 intro Louky: opravy po kontrolním čtení — desktop RDT-PC, Claude Code
+
+Kontrolní čtení sloučeného `a8603db7` (Sonnet, jen čtení). Kód záběru se nemění, opravují se tvrzení a testy.
+
+- **Slunce je v záběru**: kopule Louky ho má 48° vysoko, dolní hrana záběru míří asi 46° nahoru, takže kotouč stojí u paty obrazu za kmenem a po stranách vykoukne. Testy dřív stavěly slunce na 40°, mimo záběr; teď berou slunce kopule (`MeadowSun`).
+- **Stromy jako ve hře**: testovací výsadba končila na 250, skutečná na 460, kde jsou kopce plné. Nové testy na 400 a 1000 rozloženích: sklon 64,6–72,7°, trhnutí 71 u/s³ (limit 150), pohled až 21,3 od objektivu.
+- Předání slunce z `IntroPrologues` drží test nad zdrojem.
+- ⚠ Dokument sliboval odmítnutí stanoviště pro strmý břeh, které kód neumí; opraveno. Benchmark: čísla Louky před #1339 nejsou srovnatelná.
+
+Šest mutací, každá viděna selhat.
+
 ## 2026-12-10 — #1337 karta skla: opravy po kontrolním čtení — desktop RDT-PC, Claude Code
 
 - Kontrolní čtení sloučení `1f699485` nenašlo chybu v jádru pravidla, čtyři drobnosti jsou opravené.
