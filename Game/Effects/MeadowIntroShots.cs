@@ -157,6 +157,13 @@ namespace BS3D.Effects
 
         private const int TRIES = 24;
 
+        //Across a cut the lens changes where it stands or where it looks (the city's rule, CityIntroShots): a cut that turns
+        //the view by less than NUDGE_TURN degrees and moves the lens by less than NUDGE_TRAVEL lands on the same picture
+        //nudged. (The savanna's landing holds its own cut to film's thirty degrees, SavannaLanding.CUT_TURN.)
+        //The bales' arc is the one shot of this reel free to stand anywhere, so it is the one asked (#1338): where a group
+        //stood by the path's start or under the valley's last stretch, 2 to 4 layouts of 400 cut onto a nudge.
+        private const float NUDGE_TURN = 22f, NUDGE_TRAVEL = 40f;
+
         /// <summary>The prologue for the meadow, or null when there is no meadow config.</summary>
         /// <param name="planted">The planting's figures (<see cref="SceneRenderer.MeadowFigures"/>): the old trees, up to 36
         /// tall since #609's third round and kept out of the valley shot's flight, which rides 18 to 26 over the highest
@@ -180,16 +187,32 @@ namespace BS3D.Effects
                 score: bearing => ground.Height(MathF.Cos(bearing) * VALLEY_FROM, MathF.Sin(bearing) * VALLEY_FROM));
 
             //The order alternates what the lens does: the valley, a slow orbit, the walk along the path, the orbit it arrives
-            //at — the bench stands under the tree the path leads to — and the flight home (#1107)
-            IntroShot bales = Bales(meadow, planted, fieldOfView, random);
+            //at — the bench stands under the tree the path leads to — and the flight home (#1107). The path and the brook are
+            //laid first (neither rolls anything): the bales' arc is held off both, whichever of them the reel cuts to
             IntroShot path = Path(meadow, fieldOfView);
+            IntroShot brook = Brook(meadow, fieldOfView);
+            IntroShot bales = Bales(meadow, planted, fieldOfView, random, valley, path, brook);
             IntroShot bench = Bench(meadow, planted, fieldOfView, random);
             IntroShot home = MeadowLanding.Build(meadow, planted, endPosition, endTarget, fieldOfView, random);
             if (home != null) return IntroGround.Cut(valley, bales, path, bench, home);
 
             //No flight home is clear: the reel as it was, the brook a run to the pond between the bales and the path, and the
             //tour's last leg after the bench
-            return IntroGround.Cut(valley, bales, Brook(meadow, fieldOfView), path, bench);
+            return IntroGround.Cut(valley, bales, brook, path, bench);
+        }
+
+        /// <summary>Whether a cut from <paramref name="from"/>'s last pose to <paramref name="to"/>'s first lands on the same
+        /// picture nudged (<see cref="NUDGE_TURN"/>, <see cref="NUDGE_TRAVEL"/>). A shot that was not built cuts to nothing.</summary>
+        internal static bool SamePictureNudged(IntroShot from, IntroShot to)
+        {
+            if (from == null || to == null) return false;
+
+            from.Pose(1f, out Vector3 fromPosition, out Vector3 fromTarget);
+            to.Pose(0f, out Vector3 toPosition, out Vector3 toTarget);
+
+            float turn = MathHelper.ToDegrees(MathF.Acos(MathHelper.Clamp(
+                Vector3.Dot(Vector3.Normalize(fromTarget - fromPosition), Vector3.Normalize(toTarget - toPosition)), -1f, 1f)));
+            return turn < NUDGE_TURN && Vector3.Distance(fromPosition, toPosition) < NUDGE_TRAVEL;
         }
 
         /// <summary>Down the brook a little over the water, the reeds passing either side, to the pond it runs into: the reel's
@@ -268,9 +291,14 @@ namespace BS3D.Effects
         /// <summary>
         /// An arc round a group of hay bales (#893): the group is the bales that stand within a touch of one another,
         /// a pair before a lone bale before a row of three, nearest the arena first. A group is passed over where no arc of
-        /// its own radius clears what stands round it.
+        /// its own radius clears what stands round it. An arc that would cut in from <paramref name="last"/> or out to one of
+        /// <paramref name="next"/> on the same picture nudged (<see cref="SamePictureNudged"/>) is refused like one that is
+        /// not clear, and another bearing is rolled.
         /// </summary>
-        internal static IntroShot Bales(MeadowSceneConfig meadow, MeadowFigures planted, float fieldOfView, Random random)
+        /// <param name="last">The shot the reel cuts to the bales from; null asks nothing.</param>
+        /// <param name="next">The shots the reel may cut to from the bales.</param>
+        internal static IntroShot Bales(MeadowSceneConfig meadow, MeadowFigures planted, float fieldOfView, Random random,
+            IntroShot last = null, params IntroShot[] next)
         {
             if (planted == null || planted.Bales == null || planted.Bales.Count == 0) return null;
 
@@ -289,7 +317,11 @@ namespace BS3D.Effects
                         float from = (float)random.NextDouble() * MathHelper.TwoPi;
                         float sign = random.Next(2) == 0 ? 1f : -1f;
                         IntroShot shot = Orbit("the bales", low, meadow, group.Look, members, group.Reach, radius, from, sign, fieldOfView);
-                        if (shot != null) return shot;
+                        if (shot == null || SamePictureNudged(last, shot)) continue;
+
+                        bool nudged = false;
+                        foreach (IntroShot after in next) nudged |= SamePictureNudged(shot, after);
+                        if (!nudged) return shot;
                     }
             }
 

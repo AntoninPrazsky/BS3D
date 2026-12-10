@@ -20,6 +20,13 @@ Pravidla:
 
 ---
 
+## 2026-12-10 — #1338 balíky sena leží na zemi — desktop RDT-PC, Claude Code
+
+- **Hotovo:** balík na louce leží podél země pod svou délkou (`MeadowScatter.BaleWorld`): nakloněný jako zem, na svahu otočený po spádnici, na strmém (`BALE_SLOPE`) se nesází. Dřív stál vodorovně ve výšce země pod středem a 35 % balíků mělo kus délky ve vzduchu (až 0,66). Kolidér i figura pro kameru jdou z téže instance. Popis: „A bale lies along the ground“ v `docs/scenes/meadow.md`.
+- ⚠ Zem pro ležící věc je ta **kreslená**: na cestě Potato jen mřížka, jejíž buňky po 15 j. stojí až 0,6 od pole.
+- ⚠ Úvod louky: střih údolí → balíky → cesta skočil ve 2 až 4 rozloženích ze 400 na skoro stejný záběr a 24 rozložení testu to neukázalo. Oblouk kolem balíků takový střih odmítá (`SamePictureNudged`), test jich hází 400.
+- ⚠ Testovací výsadba (`MeadowIntroShotsTests.Plant`) hází balíky dál na jakýkoli svah: filtr by posunul keře a s nimi čísla v dokumentech.
+
 ## 2026-12-10 — #1344 fyzikální obrysy scén, etapa 2 — desktop RDT-PC, Claude Code
 
 - Majitel (12-09): etapa 1 „funguje dobře“, pokračovat.
