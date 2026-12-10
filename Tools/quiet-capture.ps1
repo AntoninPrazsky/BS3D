@@ -17,8 +17,10 @@
     BS3D.exe is given `mute` and `windowed` unless its arguments name them (or `fullscreen`), or -Sound is passed: a
     Game run without them played its sound to the owner's speakers and opened over the whole panel.
 
-    The game's shot= saves frames into Screenshots\ beside the exe. This waits until -Shots new non-empty PNGs are
-    there, or -Timeout seconds pass, then ends the process. A shot lands 12 to 16 seconds into a Game run on the
+    The game's shot= saves frames into Screenshots\ beside the exe. This waits until -Shots new PNGs are there whole,
+    or -Timeout seconds pass, then ends the process. Whole is a file that opens and ends in the IEND chunk: the
+    ScreenshotWriter encodes straight into the file, so a frame half written has a length and no trailer. The process
+    is ended in a finally, so a run stopped by Ctrl+C or an error leaves no program behind. A shot lands 12 to 16 seconds into a Game run on the
     desktop (the scene's load varies), so a fixed sleep either wastes time or misses the frame. The frames are copied
     to -OutDir as <Tag>-1.png, <Tag>-2.png and so on, in the order they were written.
 
@@ -93,14 +95,14 @@ if ($StdOut) { Assert-SanePath -Name StdOut -Value $StdOut -Full }
 if (-not (Test-Path $Exe)) { throw "-Exe '$Exe' does not exist; build it first." }
 New-Item -ItemType Directory -Force $OutDir | Out-Null
 
-if (-not ('QuietCapture.Launcher3' -as [type])) {
+if (-not ('QuietCapture.Launcher4' -as [type])) {
     Add-Type -TypeDefinition @"
 using System;
 using System.IO;
 using System.Runtime.InteropServices;
 namespace QuietCapture
 {
-    public static class Launcher3
+    public static class Launcher4
     {
         [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
         private struct StartupInfo
@@ -154,7 +156,7 @@ namespace QuietCapture
                 if (_desktop == IntPtr.Zero) return -Marshal.GetLastWin32Error();
                 info.desktop = "winsta0\\" + HIDDEN_DESKTOP;
             }
-            info.flags = STARTF_USESHOWWINDOW | STARTF_USESTDHANDLES;
+            info.flags = STARTF_USESHOWWINDOW;
             info.showWindow = SW_SHOWNOACTIVATE;
 
             bool inherit = !string.IsNullOrEmpty(stdOut);
@@ -163,6 +165,7 @@ namespace QuietCapture
                 _output = new FileStream(stdOut, FileMode.Create, FileAccess.Write, FileShare.ReadWrite);
                 IntPtr handle = _output.SafeFileHandle.DangerousGetHandle();
                 SetHandleInformation(handle, HANDLE_FLAG_INHERIT, HANDLE_FLAG_INHERIT);
+                info.flags |= STARTF_USESTDHANDLES;
                 info.stdOutput = handle;
                 info.stdError = handle;
             }
@@ -170,7 +173,11 @@ namespace QuietCapture
             ProcessInfo process;
             if (!CreateProcess(exe, "\"" + exe + "\" " + arguments, IntPtr.Zero, IntPtr.Zero, inherit, CREATE_NO_WINDOW,
                 IntPtr.Zero, directory, ref info, out process))
-                return -Marshal.GetLastWin32Error();
+            {
+                int error = Marshal.GetLastWin32Error();
+                CloseOutput();
+                return -error;
+            }
 
             return process.processId;
         }
@@ -185,6 +192,16 @@ namespace QuietCapture
 "@
 }
 
+#Whether a PNG is written to its end: it opens (the writer holds it shut while it encodes) and its last 12 bytes are
+#the IEND chunk, a zero length, the type and its fixed CRC
+function Test-PngReady([string]$Path) {
+    try {
+        $bytes = [System.IO.File]::ReadAllBytes($Path)
+        return $bytes.Length -ge 12 -and
+            ([BitConverter]::ToString($bytes, $bytes.Length - 12, 12) -eq '00-00-00-00-49-45-4E-44-AE-42-60-82')
+    } catch { return $false }
+}
+
 $directory = Split-Path $Exe
 $screenshots = Join-Path $directory 'Screenshots'
 $started = Get-Date
@@ -195,24 +212,27 @@ if ((Split-Path $Exe -Leaf) -ieq 'BS3D.exe') {
     if (-not $Sound -and $named -notmatch '\s(mute|captureaudio)\s') { $Arguments += ' mute' }
     if ($named -notmatch '\s(windowed|fullscreen)\s') { $Arguments += ' windowed' }
 }
-$id = [QuietCapture.Launcher3]::Start($Exe, $Arguments, $startedFrom, $StdOut, -not $Visible)
+$id = [QuietCapture.Launcher4]::Start($Exe, $Arguments, $startedFrom, $StdOut, -not $Visible)
 if ($id -le 0) { throw "CreateProcess failed with Win32 error $(-$id)." }
 
 $frames = @()
 $endedByItself = $false
-while (((Get-Date) - $started).TotalSeconds -lt $Timeout) {
-    Start-Sleep -Milliseconds 500
-    if (Test-Path $screenshots) {
-        $frames = @(Get-ChildItem $screenshots -Filter *.png |
-            Where-Object { $_.LastWriteTime -gt $started -and $_.Length -gt 0 } | Sort-Object LastWriteTime)
+try {
+    while (((Get-Date) - $started).TotalSeconds -lt $Timeout) {
+        Start-Sleep -Milliseconds 500
+        if (Test-Path $screenshots) {
+            $frames = @(Get-ChildItem $screenshots -Filter *.png |
+                Where-Object { $_.LastWriteTime -gt $started -and (Test-PngReady $_.FullName) } | Sort-Object LastWriteTime)
+        }
+        if ($frames.Count -ge $Shots) { break }
+        if (-not (Get-Process -Id $id -ErrorAction SilentlyContinue)) { $endedByItself = $true; break }
     }
-    if ($frames.Count -ge $Shots) { Start-Sleep -Milliseconds 800; break }
-    if (-not (Get-Process -Id $id -ErrorAction SilentlyContinue)) { $endedByItself = $true; break }
 }
-
-#Waited for, so a capture taken right after this one does not start beside a dying window
-try { Stop-Process -Id $id -Force -ErrorAction Stop; Wait-Process -Id $id -Timeout 15 -ErrorAction Stop } catch { }
-[QuietCapture.Launcher3]::CloseOutput()
+finally {
+    #Waited for, so a capture taken right after this one does not start beside a dying window
+    try { Stop-Process -Id $id -Force -ErrorAction Stop; Wait-Process -Id $id -Timeout 15 -ErrorAction Stop } catch { }
+    [QuietCapture.Launcher4]::CloseOutput()
+}
 
 $n = 0
 foreach ($frame in $frames) {
