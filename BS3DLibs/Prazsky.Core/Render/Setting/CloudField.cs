@@ -122,6 +122,9 @@ namespace Prazsky.Core.Render
 
         public float ShadowGain => _look.ShadowGain;
 
+        /// <summary>The cover the shadow begins at (<see cref="WeatherLook.ShadowStart"/>).</summary>
+        public float ShadowStart => _look.ShadowStart;
+
         /// <summary>
         /// Puts a sky up. Called with the preset already up it does nothing at all — which is what lets a
         /// caller state its scene's weather on every scene change without having to remember whether it
@@ -245,7 +248,7 @@ namespace Prazsky.Core.Render
         /// </summary>
         private sealed class EffectSlots
         {
-            public EffectParameter PlaneY, Scale, Time, CoverageBias, CoverageGain, ShadowFloor, ShadowGain, Wind;
+            public EffectParameter PlaneY, Scale, Time, CoverageBias, CoverageGain, ShadowFloor, ShadowGain, ShadowStart, Wind;
 
             public EffectParameter SunColor, ShadowColor, DetailStrength, Opacity, HorizonFade, SunStep,
                 SelfAbsorption, SunAbsorption, SilverStrength, SilverPower, SunDirection,
@@ -297,6 +300,7 @@ namespace Prazsky.Core.Render
             slots.CoverageGain?.SetValue(_look.CoverageGain);
             slots.ShadowFloor?.SetValue(_look.ShadowFloor);
             slots.ShadowGain?.SetValue(_look.ShadowGain);
+            slots.ShadowStart?.SetValue(_look.ShadowStart);
             slots.Wind?.SetValue(_look.Wind);
 
             //THE CHARACTER GOES OUT HERE TOO SINCE #221, where it was pushed once at load. It has to: these
@@ -489,6 +493,7 @@ namespace Prazsky.Core.Render
                 CoverageGain = effect.Parameters["CloudCoverageGain"],
                 ShadowFloor = effect.Parameters["CloudShadowFloor"],
                 ShadowGain = effect.Parameters["CloudShadowGain"],
+                ShadowStart = effect.Parameters["CloudShadowStart"],
                 Wind = effect.Parameters["CloudWind"],
 
                 SunColor = effect.Parameters["CloudSunColor"],
@@ -576,7 +581,7 @@ namespace Prazsky.Core.Render
                 worldPosition.X + sunDirection.X * distanceToPlane,
                 worldPosition.Z + sunDirection.Z * distanceToPlane);
 
-            return MathHelper.Lerp(1f, ShadowFloor, MathHelper.Clamp(Cover(hit) * ShadowGain, 0f, 1f));
+            return MathHelper.Lerp(1f, ShadowFloor, MathHelper.Clamp((Cover(hit) - ShadowStart) * ShadowGain, 0f, 1f));
         }
 
         //The gradient noise this field is built out of moved to ShaderMath when the savanna's trails

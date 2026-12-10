@@ -40,6 +40,11 @@ float CloudDetailStrength;
 float CloudShadowFloor;
 float CloudShadowGain;
 
+//The cover the shadow begins at (#1340): under it the ground is in full sun. 0 (a weather that states none) starts the
+//shadow at the first wisp, which spreads it thin over half the land with no edge anywhere; a weather of separate heaps
+//starts it where the heaps stand thick, so its shadows are patches with an edge the eye can find on a hillside.
+float CloudShadowStart;
+
 //Hash and gradient noise. Built out of frac/dot/multiply only - no sin - because the weather layer has
 //to come out bit-for-bit the same in C#, and a sine-based hash is exactly where the two would part ways.
 float2 CloudHash22(float2 p)
@@ -225,7 +230,7 @@ float2 CloudSunHit(float3 worldPosition, float3 sunDirection)
 //cloud scatters most of the light it takes out of the sun's beam down round its shadow.
 float CloudSunlightUnder(float cover)
 {
-    return lerp(1.0, CloudShadowFloor, saturate(cover * CloudShadowGain));
+    return lerp(1.0, CloudShadowFloor, saturate((cover - CloudShadowStart) * CloudShadowGain));
 }
 
 //How much of the sun still reaches a point in the world. Branchless on purpose past the early-out: the
@@ -236,9 +241,10 @@ float CloudSunlightUnder(float cover)
 //potentially uninitialized variable", once per shader that includes this - 45 of the ~480 lines a build printed.
 float CloudSunlightLit(float3 worldPosition, float3 sunDirection)
 {
-    //The weather layer alone, deliberately. A cloud shadow thrown from that height has a penumbra
-    //hundreds of units wide, so the fine detail would not survive the trip anyway - and leaving it out
-    //is also what keeps the shadow in step with the coarse field the CPU dims the light rig by.
+    //The weather layer alone, deliberately. The fine detail is the frayed edge of a heap, which its shadow
+    //loses on the way down - and leaving it out is also what keeps the shadow in step with the coarse field
+    //the CPU dims the light rig by. How wide the shadow's edge is on the ground is the weather's own
+    //(CloudShadowStart and CloudShadowGain against the field's slope).
     return CloudSunlightUnder(CloudCover(CloudSunHit(worldPosition, sunDirection)));
 }
 

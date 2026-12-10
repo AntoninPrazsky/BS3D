@@ -20,6 +20,17 @@ Pravidla:
 
 ---
 
+## 2026-12-10 — #1340 Louka: stín u paty, pod korunami a hrana stínů mraků — desktop RDT-PC, Claude Code
+
+První řez #1340 (majitel: „scéna mi přijde, že postrádá stíny“).
+
+- `MeadowShadeMap`: mapa 1024² (1 j. na texel, ±512) pečená na CPU z postav výsadby. R je kolik oblohy vidí tráva (tůň u paty kmene, keře, balíku, kamene, lavičky, pás podél plotu), G stín koruny vržený sluncem kopule, i za dosahem mapy stínů slunce. Jen High a Ultra; cena +0,02 až 0,03 ms při 3840×1500 ssaa 2.
+- Stíny mraků Scattered (Louka, Savana, Outback, Tropy) začínají až při pokrytí 0,3: hrana medián 46 j. místo 188, 75 % země na plném slunci, 10 % v plném stínu, průměr světla do 0,05 stejný.
+- ⚠ Tůň slábnoucí od středu byla u paty keře skoro pryč (0,88): musí být celá až k okraji věci.
+- ⚠ Snímky úvodního průletu ve hře nejsou párové: kamera se hýbe a start se liší o zlomky sekundy.
+
+Otevřené: verdikt vzhledu; nižší slunce kopule jako otázka na stránce.
+
 ## 2026-12-10 — #1344 kolize následují scénu změněnou v pauze — desktop RDT-PC, Claude Code
 
 - Hotovo: `GameplayScreen.FollowSceneChange` porovná v každém kroku scénu a řádek Scenery s tím, pro co se kolize stavěly; při změně je `SceneColliders.Remove` vyndá (tvary zpět do poolu, Bepu probudí, co na nich spalo) a postaví se obrys nové scény. Testy: odebrání + pád ležící kuličky + nová scéna ve stejném světě, a napojení v `StepPhysics` (čteno ze zdroje); tři mutace viděny selhat.

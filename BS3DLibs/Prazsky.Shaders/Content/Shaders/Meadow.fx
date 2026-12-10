@@ -64,6 +64,27 @@ float GrassReliefFrequency;
 //read off real meadows (references rendered for #281): clumps of slightly different greens in soft patches (no
 //dark seams between them since #944), light dry tips over dark hollows, broad drier patches, a velvety sheen where the field is seen
 //edge-on, and blades that glow when the sun is behind them.
+//The shade map (#1340, MeadowShadeMap): x how much of the sky the ground sees past what is planted round it (a pool at
+//the foot of every trunk, shrub, bale, boulder and fence, a wider one under an old tree's crown), y how much of the sun
+//the old trees' crowns let through, their shadows as ellipses where the dome's sun throws them. High and Ultra only:
+//ShadeFrame is all zero below them and the field's programs skip the tap behind a branch on it.
+Texture2D ShadeMap;
+sampler ShadeLinear = sampler_state
+{
+    Texture = <ShadeMap>;
+    MinFilter = LINEAR;
+    MagFilter = LINEAR;
+    MipFilter = LINEAR;
+    AddressU = CLAMP;
+    AddressV = CLAMP;
+};
+float4 ShadeFrame;           //xy the world XZ of the map's corner, z one over its width in world units (0: no map), w a texel's
+
+//How much of a pool's share of the sky also comes off the sun. A thing standing on the grass hides the low sky all round
+//its foot, and in full sun the dome's light is the lesser part of what the grass shows: taken off the dome alone, the
+//pool was there in a cloud's shadow and all but gone in the sun.
+static const float SHADE_POOL_SUN = 0.45;
+
 float3 GrassTipColor;        //the light, drier colour a blade's tip takes, linear
 float GrassTipStrength;      //how far tips lighten and hollows darken, 0..1
 float GrassClumpSize;        //world units across one clump

@@ -86,6 +86,12 @@ namespace Prazsky.Core.Render
 
         public readonly float ShadowGain;
 
+        /// <summary>
+        /// The cover the shadow begins at (#1340): the ground under less cloud than this is in full sun, and from here the
+        /// shadow deepens by <see cref="ShadowGain"/> to <see cref="ShadowFloor"/>. 0 starts it at the first wisp.
+        /// </summary>
+        public readonly float ShadowStart;
+
         /// <summary>How hard the fine octaves chew at the shape the weather layer drew.</summary>
         public readonly float DetailStrength;
 
@@ -106,7 +112,7 @@ namespace Prazsky.Core.Render
 
         public WeatherLook(float planeY, float scale, Vector2 wind, float coverageBias, float coverageGain,
             float shadowFloor, float shadowGain, float detailStrength, float opacity, float formStrength,
-            float shapeStrength, float characterStrength, Vector3 shadowColor)
+            float shapeStrength, float characterStrength, Vector3 shadowColor, float shadowStart = 0f)
         {
             PlaneY = planeY;
             Scale = scale;
@@ -115,6 +121,7 @@ namespace Prazsky.Core.Render
             CoverageGain = coverageGain;
             ShadowFloor = shadowFloor;
             ShadowGain = shadowGain;
+            ShadowStart = shadowStart;
             DetailStrength = detailStrength;
             Opacity = opacity;
             FormStrength = formStrength;
@@ -141,7 +148,8 @@ namespace Prazsky.Core.Render
             MathHelper.Lerp(from.FormStrength, to.FormStrength, amount),
             MathHelper.Lerp(from.ShapeStrength, to.ShapeStrength, amount),
             MathHelper.Lerp(from.CharacterStrength, to.CharacterStrength, amount),
-            Vector3.Lerp(from.ShadowColor, to.ShadowColor, amount));
+            Vector3.Lerp(from.ShadowColor, to.ShadowColor, amount),
+            MathHelper.Lerp(from.ShadowStart, to.ShadowStart, amount));
     }
 
     /// <summary>
@@ -163,13 +171,22 @@ namespace Prazsky.Core.Render
         /// </para> Every other preset is stated as a departure from it, and the departures are the things a sky can do:
         /// go away, close in (half way, Mixed, or most of the way, Broken), close over, and turn ugly.
         /// </summary>
+        //SCATTERED'S SHADOWS ARE PATCHES WITH AN EDGE (#1340; the owner, of the meadow: "the scene seems to me to lack
+        //shadows"). The shadow begins where the heaps stand thick (a heap stands from CloudVolumes' COVER_MIN, 0.12) and is
+        //whole a quarter of a cover later: three quarters of the land in full sun, a tenth in whole shadow, from one to the
+        //other across a median 46 units, and the sunlight on the land overall within a twentieth of a shadow begun at the
+        //first wisp (WeatherShadowTests). Begun there and deepened slowly (a gain of 1.3 to a floor of 0.38), a thin shadow
+        //lay over more than half the land with an edge of 188 units, and a sky full of cumulus left no shadow the eye could
+        //find on a hillside; cumulus over green hills throws its shadows as dark bands across the slopes.
+        internal const float SCATTERED_SHADOW_START = 0.3f, SCATTERED_SHADOW_GAIN = 4.0f, SCATTERED_SHADOW_FLOOR = 0.3f;
+
         private static readonly WeatherLook Scattered = new(
             planeY: 190f, scale: 1f / 450f, wind: new Vector2(2.25f, 1f),
             coverageBias: 0.02f, coverageGain: 2.8f,
-            shadowFloor: 0.38f, shadowGain: 1.3f,
+            shadowFloor: SCATTERED_SHADOW_FLOOR, shadowGain: SCATTERED_SHADOW_GAIN,
             detailStrength: 2.3f, opacity: 2.4f,
             formStrength: 60f, shapeStrength: 1.4f, characterStrength: 0.7f,
-            shadowColor: new Vector3(0.18f, 0.21f, 0.28f));
+            shadowColor: new Vector3(0.18f, 0.21f, 0.28f), shadowStart: SCATTERED_SHADOW_START);
 
         //CLEAR is Scattered with the threshold driven under the field's own floor. The two octaves are
         //weighted 0.62/0.38 about zero, so the weather layer cannot reach below -1: a bias of -1.2 leaves
@@ -180,10 +197,10 @@ namespace Prazsky.Core.Render
         private static readonly WeatherLook Clear = new(
             planeY: 190f, scale: 1f / 450f, wind: new Vector2(2.25f, 1f),
             coverageBias: -1.2f, coverageGain: 2.8f,
-            shadowFloor: 0.38f, shadowGain: 1.3f,
+            shadowFloor: SCATTERED_SHADOW_FLOOR, shadowGain: SCATTERED_SHADOW_GAIN,
             detailStrength: 2.3f, opacity: 2.4f,
             formStrength: 60f, shapeStrength: 1.4f, characterStrength: 0.7f,
-            shadowColor: new Vector3(0.18f, 0.21f, 0.28f));
+            shadowColor: new Vector3(0.18f, 0.21f, 0.28f), shadowStart: SCATTERED_SHADOW_START);
 
         //BROKEN: more cloud than sky, and still holes. The bias carries it past half cover and the gain
         //comes DOWN, which is the half of it that matters - a lower gain is a softer crossing, so the holes

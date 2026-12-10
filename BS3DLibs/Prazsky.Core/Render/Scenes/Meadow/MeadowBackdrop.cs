@@ -70,6 +70,51 @@ namespace Prazsky.Core.Render
             _plants = new PlantPass(services, content);
 
             _scatter = new MeadowScatter(_graphicsDevice, _meadowConfig, MeadowScatter.DEFAULT_SEED + Services.SeedOffset);
+
+            _shadeMapParam = _meadowEffect.Parameters["ShadeMap"];
+            _shadeFrameParam = _meadowEffect.Parameters["ShadeFrame"];
+            _noShade = new Texture2D(_graphicsDevice, 1, 1, false, SurfaceFormat.Color);
+            _noShade.SetData(new[] { Color.White });
+            _shadeMapParam.SetValue(_noShade);
+            _shadeFrameParam.SetValue(Vector4.Zero);
+        }
+
+        //The shade map (#1340, MeadowShadeMap): baked the first time High or Ultra draws the field and again when the
+        //dome's sun has moved (a level's own sky, the editor's B), never per frame; below High the field's programs are
+        //told there is none (ShadeFrame zero) and a one-texel white stands in the sampler.
+        private readonly EffectParameter _shadeMapParam, _shadeFrameParam;
+        private readonly Texture2D _noShade;
+        private Texture2D _shadeTexture;
+        private Vector3 _shadeSun;
+        private bool _shadeBound;
+
+        //A sun that has turned less than this (about half a degree) keeps its map
+        private const float SHADE_SUN_MOVED = 1e-4f;
+
+        private void BindShade(Vector3 sunDirection)
+        {
+            bool shaded = Services.FineMeshes && (Layers & MeadowLayer.Shade) != 0 && _scatter?.Figures != null;
+            if (shaded && (_shadeTexture == null || Vector3.DistanceSquared(sunDirection, _shadeSun) > SHADE_SUN_MOVED))
+            {
+                MeadowShadeMap map = MeadowShadeMap.Bake(_scatter.Figures, sunDirection);
+                _shadeTexture ??= new Texture2D(_graphicsDevice, MeadowShadeMap.SIZE, MeadowShadeMap.SIZE, true, SurfaceFormat.Color);
+                for (int level = 0; level < map.LevelCount; level++)
+                {
+                    Color[] texels = map.Level(level);
+                    _shadeTexture.SetData(level, null, texels, 0, texels.Length);
+                }
+
+                _shadeSun = sunDirection;
+                _shadeBound = false;
+            }
+
+            if (shaded == _shadeBound) return;
+
+            _shadeBound = shaded;
+            _shadeMapParam.SetValue(shaded ? _shadeTexture : _noShade);
+            _shadeFrameParam.SetValue(shaded
+                ? new Vector4(MeadowShadeMap.ORIGIN, 1f / (MeadowShadeMap.SIZE * MeadowShadeMap.TEXEL), MeadowShadeMap.TEXEL)
+                : Vector4.Zero);
         }
 
         /// <inheritdoc/>
@@ -151,6 +196,7 @@ namespace Prazsky.Core.Render
         /// </summary>
         public override void Draw(in SceneFrame frame)
         {
+            BindShade(frame.SunDirection);
             _meadowPass.DrawsGrid = (Layers & MeadowLayer.Field) != 0;
             _meadowPass.DrawsFarRing = (Layers & MeadowLayer.FarRing) != 0;
             if ((Layers & (MeadowLayer.Field | MeadowLayer.FarRing)) != 0) _meadowPass.Draw(frame, Services.TerrainHoleRadius);
@@ -237,6 +283,9 @@ namespace Prazsky.Core.Render
             _scatter = null;
             _patch?.Dispose();
             _patch = null;
+            _shadeTexture?.Dispose();
+            _shadeTexture = null;
+            _noShade?.Dispose();
         }
 
         /// <inheritdoc/>
