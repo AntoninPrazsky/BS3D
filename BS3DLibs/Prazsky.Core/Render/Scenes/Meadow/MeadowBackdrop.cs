@@ -55,7 +55,8 @@ namespace Prazsky.Core.Render
         private MeadowButterflies _butterflies;
         private MeadowDragonflies _dragonflies;
 
-        //The pollen in the air (#1340): the snow's specks through the meadow's own clone of Snow.fx, its look pushed once
+        //The pollen in the air (#1340): the snow's specks through the meadow's own clone of Snow.fx, its look pushed once;
+        //null on a phone, whose Snow.fx is the snow's alone (Snowfall.Look.Scatters), as the blades are
         private readonly Effect _pollenEffect;
         private readonly Snowfall.Look _pollenLook;
 
@@ -102,6 +103,12 @@ namespace Prazsky.Core.Render
             if (dragonfliesTechnique != null) _dragonflies = new MeadowDragonflies(_graphicsDevice, dragonfliesTechnique);
             _pollenEffect = content.Load<Effect>("Shaders/Snow").Clone();
             _pollenLook = Snowfall.Prepare(_pollenEffect, _meadowConfig.Pollen);
+            if (!_pollenLook.Scatters)
+            {
+                _pollenEffect.Dispose();
+                _pollenEffect = null;
+                _pollenLook = null;
+            }
 
             _bladeSwardParam = _meadowEffect.Parameters["BladeSward"];
             _flowerStandParam = _meadowEffect.Parameters["FlowerStand"];
@@ -292,10 +299,11 @@ namespace Prazsky.Core.Render
         private bool DrawsDragonflies =>
             _dragonflies != null && Services.FineMeshes && _sceneDetail > 0.5f && (Layers & MeadowLayer.Dragonflies) != 0;
         private bool DrawsPollen =>
-            Services.Snowfall != null && Services.FineMeshes && _sceneDetail > 0.5f && (Layers & MeadowLayer.Pollen) != 0;
+            _pollenLook != null && Services.Snowfall != null && Services.FineMeshes && _sceneDetail > 0.5f && (Layers & MeadowLayer.Pollen) != 0;
 
-        /// <summary>The pollen in the air on High and Ultra (#1340), after the cluster as the snow is: the shared flake buffer
-        /// through the meadow's own clone of <c>Snow.fx</c>, held in the world and lit up against the sun.</summary>
+        /// <summary>The pollen in the air on a desktop's High and Ultra (#1340), after the cluster as the snow is: the shared
+        /// flake buffer through the meadow's own clone of <c>Snow.fx</c>, held in the world and lit up against the sun where the
+        /// cloud deck lets it through. None on a phone, as none of the meadow's life is.</summary>
         public override void DrawOverlays(in SceneFrame frame)
         {
             if (DrawsPollen) Services.Snowfall.Draw(frame, _pollenLook, _meadowConfig.Pollen);

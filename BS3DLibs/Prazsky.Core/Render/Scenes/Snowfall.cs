@@ -19,7 +19,9 @@ namespace Prazsky.Core.Render
     /// </para>
     /// <para>
     /// <b>The meadow's pollen is a third look</b> (#1340): a few motes held in the world (<see cref="SnowConfig.Anchored"/>)
-    /// that light up against the sun (<see cref="SnowConfig.Scatter"/>), from the same buffer.
+    /// that light up against the sun (<see cref="SnowConfig.Scatter"/>) where the cloud deck lets it through, from the same
+    /// buffer. DirectX only: the phone's <c>Snow.fx</c> is the snow's alone, and a clone of it has no
+    /// <see cref="Look.Scatters"/>.
     /// </para>
     /// </summary>
     internal sealed class Snowfall : IDisposable
@@ -37,9 +39,9 @@ namespace Prazsky.Core.Render
         private readonly int _snowFlakeCapacity;
 
         //Snowfall parameters (flake count/size/colour/opacity, the lens, box, fall speed, wind, sway) live in
-        //each caller's own SnowConfig (MountainSceneConfig.Snow, AuroraSceneConfig.Snow) and are pushed into
-        //that caller's own clone once at load by Prepare (#580); Draw pushes only the camera, the clock, the
-        //pixel's size and each layer's scale.
+        //each caller's own SnowConfig (MountainSceneConfig.Snow, AuroraSceneConfig.Snow, MeadowSceneConfig.Pollen) and
+        //are pushed into that caller's own clone once at load by Prepare (#580); Draw pushes only the camera, the clock,
+        //the pixel's size, each layer's scale, and to a look that scatters the sun and the cloud deck.
 
         /// <summary>
         /// Takes the flake buffer the renderer built through its billboard builder, and the count it was built
@@ -74,6 +76,10 @@ namespace Prazsky.Core.Render
                 Sun = effect.Parameters["SnowSun"];
                 SunColor = effect.Parameters["SnowSunColor"];
             }
+
+            /// <summary>Whether this clone can draw the pollen's look, held in the world and lit against the sun: the
+            /// DirectX <c>Snow.fx</c> can, the phone's cannot (its program is the snow's alone, #1340).</summary>
+            internal bool Scatters => Sun != null;
         }
 
         /// <summary>
@@ -93,8 +99,8 @@ namespace Prazsky.Core.Render
             effect.Parameters["SnowShutter"].SetValue(config.Shutter);
             effect.Parameters["SnowColor"].SetValue(config.FlakeColor.ToVector3());
             effect.Parameters["SnowOpacity"].SetValue(config.Opacity);
-            effect.Parameters["SnowAnchor"].SetValue(config.Anchored ? 1f : 0f);
-            effect.Parameters["SnowScatter"].SetValue(config.Scatter);
+            effect.Parameters["SnowAnchor"]?.SetValue(config.Anchored ? 1f : 0f);
+            effect.Parameters["SnowScatter"]?.SetValue(config.Scatter);
 
             return new Look(effect);
         }
@@ -104,13 +110,13 @@ namespace Prazsky.Core.Render
         /// camera. Alpha-blended and depth-read (so the terrain and the cluster occlude the flakes behind
         /// them) but writing no depth.
         /// <para>
-        /// Shared by the mountain and the aurora (#205), each with its own <see cref="SnowConfig"/> — the
+        /// Shared by the mountain, the aurora (#205) and the meadow's pollen (#1340), each with its own <see cref="SnowConfig"/> — the
         /// buffer is one for both (built at the mountain's own <see cref="SnowConfig.FlakeCount"/>, since
         /// that is where the dial has always lived), so <paramref name="config"/>'s own count is clamped to
         /// <see cref="_snowFlakeCapacity"/> rather than trusted outright. The look uniforms are already in
         /// <paramref name="look"/>, the scene's own clone, pushed once by <see cref="Prepare"/> (#580); only the
-        /// camera, the clock, a pixel's size, each layer's scale and the sun (which only a look that scatters reads) are
-        /// pushed here.
+        /// camera, the clock, a pixel's size and each layer's scale are pushed here, and to a look that scatters
+        /// (<see cref="SnowConfig.Scatter"/>) the sun and the cloud deck (<see cref="SceneFrame.ApplyClouds"/>), which only it reads.
         /// </para>
         /// </summary>
         public void Draw(in SceneFrame frame, Look look, SnowConfig config)
@@ -124,8 +130,12 @@ namespace Prazsky.Core.Render
             look.CameraRight.SetValue(inverseView.Right);
             look.CameraUp.SetValue(inverseView.Up);
             look.Time.SetValue(frame.Time);
-            look.Sun.SetValue(frame.SunDirection);
-            look.SunColor.SetValue(frame.SunColor);
+            if (config.Scatter > 0f && look.Scatters)
+            {
+                look.Sun.SetValue(frame.SunDirection);
+                look.SunColor.SetValue(frame.SunColor);
+                frame.ApplyClouds?.Invoke(look.Effect);
+            }
 
             //One pixel's world size at unit distance: the projection's vertical scale spans the viewport's
             //height over two units of clip space, so a unit at depth z covers M22 * height / 2 / z pixels

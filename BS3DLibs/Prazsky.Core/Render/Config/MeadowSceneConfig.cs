@@ -103,7 +103,7 @@ namespace Prazsky.Core.Render
         public FlowersConfig Flowers { get; set; } = new();
 
         /// <summary>
-        /// The pollen and the seeds drifting in the air round the lens on High and Ultra (#1340): the snow's specks
+        /// The pollen and the seeds drifting in the air round the lens on a desktop's High and Ultra (#1340): the snow's specks
         /// (<see cref="Snowfall"/>, <c>Snow.fx</c>) held in the world, hardly falling, on the meadow's breeze, dim in a side
         /// light and lit up looking towards the sun. Most are a pixel's speck; those near the lens blur into soft discs.
         /// </summary>
