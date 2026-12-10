@@ -73,11 +73,12 @@ namespace Prazsky.Core.Render
         /// <param name="ground">What everything stands on: null for the ground the desktop draws, the brook's swale and the
         /// pond's crater cut into it (<see cref="TerrainMirror.Meadow"/>, #892), so a reed in the shallows stands on the
         /// pond's bed; the Potato path, whose grid has no cut, passes the field uncut (<see cref="TerrainMirror.MeadowGround"/>).
-        /// Nothing is placed differently for it, only stood at another height.</param>
+        /// Nothing is placed differently for it, only stood at another height (and a bale laid along another ground: where
+        /// one may lie is asked of the field itself, <see cref="BaleCanLie"/>, so both paths plant the same sites).</param>
         /// <param name="drawn">The surface the ground is DRAWN as, between its vertices (<see cref="TerrainMirror.OnGrid"/>): a
         /// grid draws a plane through three of them where the field is curved, so a foot seated on the exact field can stand in
         /// the air over a hollow cell. Null for the desktop's camera grid; the Potato path passes its own, 15 units a cell.
-        /// Only the bench's feet are seated on it (#1022).</param>
+        /// The bench's feet (#1022) and the bales (#1338) are seated on it.</param>
         public MeadowScatter(GraphicsDevice device, MeadowSceneConfig config, int seed, Func<float, float, float> ground = null,
             Func<float, float, float> drawn = null)
         {
@@ -341,7 +342,7 @@ namespace Prazsky.Core.Render
                 var at = new Vector2(x, z);
                 foreach ((Vector2 from, Vector2 to) in fenceSpans)
                     if (DistanceToSpan(at, from, to) < BALE_REACH + FENCE_POST_RADIUS + BALE_FENCE_GAP) return false;
-                return BaleCanLie(rest, x, z);
+                return BaleCanLie(config, x, z);
             }
 
             for (int i = 0, tries = 0; i < BALES && tries < 600; tries++)
@@ -938,11 +939,14 @@ namespace Prazsky.Core.Render
         //The sphere round a bale's mesh, in its own frame: centred on its axis, which lies a radius over the ground
         internal static readonly BoundingSphere BaleBounds = new(new Vector3(0f, BALE_RADIUS, 0f), 1.2f * BALE_SCALE);
 
-        //How far a bale reaches over the ground from where it stands, whichever way it lies: the corner of its footprint
-        //at the largest instance scale (1.05). What every bale keeps clear of the path, the fences and the others by.
+        //How far a bale reaches over the ground from where it stands, whichever way it is turned: the corner of its
+        //footprint at the largest instance scale (1.05). What every bale keeps clear of the path, the fences and the others
+        //by. A pitched bale's downhill end leans out past it, by 0.3 on the steepest ground a bale lies on (BALE_SLOPE):
+        //inside the gap of a group (0.6) and a fence's (BALE_FENCE_GAP and the post).
         internal static readonly float BALE_REACH = 1.05f * MathF.Sqrt(BALE_RADIUS * BALE_RADIUS + BALE_HALF_LENGTH * BALE_HALF_LENGTH);
 
-        //Centre to centre in a group: two reaches and a gap, so a loose group never touches whichever way its bales lie
+        //Centre to centre in a group: two reaches and a gap, so a loose group never touches whichever way its bales are
+        //turned (and pitched: the gap is twice what one leans, above)
         internal static readonly float BALE_GROUP_SPACING = 2f * BALE_REACH + 0.6f;
 
         //How far a bale stays off a fence, past the post's own radius
@@ -978,8 +982,14 @@ namespace Prazsky.Core.Render
         internal static float Rest(Func<float, float, float> stand, Func<float, float, float> drawn, bool cut, float x, float z) =>
             cut ? MathF.Min(stand(x, z), drawn(x, z)) : drawn(x, z);
 
-        /// <summary>Whether the ground at a site is one a bale could lie on: no steeper than <see cref="BALE_SLOPE"/>.</summary>
-        internal static bool BaleCanLie(Func<float, float, float> rest, float x, float z) => BaleSlope(rest, x, z).Length() <= BALE_SLOPE;
+        /// <summary>
+        /// Whether the ground at a site is one a bale could lie on: no steeper than <see cref="BALE_SLOPE"/>. <b>Asked of the
+        /// field itself</b> (<see cref="TerrainMirror.Meadow"/>) and not of the surface a path draws: a site refused on one
+        /// path's grid and taken on the other's moves every bale rolled after it, and the camera's figures and the balls'
+        /// colliders are taken from one planting whichever path draws the meadow.
+        /// </summary>
+        internal static bool BaleCanLie(MeadowSceneConfig config, float x, float z) =>
+            BaleSlope((px, pz) => TerrainMirror.Meadow(px, pz, config), x, z).Length() <= BALE_SLOPE;
 
         /// <summary>How the ground under a bale slopes (#1338): its rise a unit along x and along z, taken across the
         /// bale's own width.</summary>
