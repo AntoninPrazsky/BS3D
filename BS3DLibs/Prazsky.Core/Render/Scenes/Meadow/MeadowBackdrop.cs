@@ -51,6 +51,9 @@ namespace Prazsky.Core.Render
         private readonly EffectParameter _flowerStandParam;
         private bool? _standBound;
 
+        //The butterflies over them (#1340), null as the blades are
+        private MeadowButterflies _butterflies;
+
         //The camera grid's vertices a side and its extent: internal because the planting seats a bench's feet on the ground it draws
         internal const int MEADOW_GRID_N = 220;
         internal const float MEADOW_EXTENT = 1200f;
@@ -88,6 +91,8 @@ namespace Prazsky.Core.Render
             EffectTechnique flowersTechnique = _meadowEffect.Techniques["MeadowFlowers"];
             if (flowersTechnique != null)
                 _flowers = new MeadowFlowers(_graphicsDevice, _meadowEffect, flowersTechnique, _meadowConfig.Flowers.Spacing);
+            EffectTechnique butterfliesTechnique = _meadowEffect.Techniques["MeadowButterflies"];
+            if (butterfliesTechnique != null) _butterflies = new MeadowButterflies(_graphicsDevice, _meadowEffect, butterfliesTechnique);
 
             _bladeSwardParam = _meadowEffect.Parameters["BladeSward"];
             _flowerStandParam = _meadowEffect.Parameters["FlowerStand"];
@@ -233,7 +238,8 @@ namespace Prazsky.Core.Render
             _meadowPass.DrawsFarRing = (Layers & MeadowLayer.FarRing) != 0;
             if ((Layers & (MeadowLayer.Field | MeadowLayer.FarRing)) != 0) _meadowPass.Draw(frame, Services.TerrainHoleRadius);
             if ((Layers & MeadowLayer.Cut) != 0) DrawCut(frame.Camera);
-            if (blades || flowers) DrawStanding(frame.Camera, blades, flowers);
+            bool butterflies = DrawsButterflies;
+            if (blades || flowers || butterflies) DrawStanding(frame.Camera, blades, flowers, butterflies);
             if ((Layers & MeadowLayer.Plants) != 0) DrawPlanting(frame);
         }
 
@@ -266,20 +272,23 @@ namespace Prazsky.Core.Render
             _graphicsDevice.RasterizerState = RasterizerState.CullCounterClockwise;
         }
 
-        //Whether the blades and the flowers are drawn this frame: High and Ultra's finer meshes, the field's full program, and
-        //their layer
+        //Whether the blades, the flowers and the butterflies are drawn this frame: High and Ultra's finer meshes, the field's full
+        //program, and their layer
         private bool DrawsBlades =>
             _blades != null && Services.FineMeshes && _sceneDetail > 0.5f && (Layers & MeadowLayer.Blades) != 0;
         private bool DrawsFlowers =>
             _flowers != null && Services.FineMeshes && _sceneDetail > 0.5f && (Layers & MeadowLayer.Flowers) != 0;
+        private bool DrawsButterflies =>
+            _butterflies != null && Services.FineMeshes && _sceneDetail > 0.5f && (Layers & MeadowLayer.Butterflies) != 0;
 
         /// <summary>
-        /// The grass and the flowers standing up (#1340, <see cref="MeadowBlades"/>, <see cref="MeadowFlowers"/>): on High and
-        /// Ultra (<see cref="BackdropServices.FineMeshes"/>) with the field's full program, after the ground and the cut so the
-        /// early depth test throws away what a rise hides, and before the planting. Opaque and not culled: a blade and a petal
+        /// The grass and the flowers standing up and the butterflies over them (#1340, <see cref="MeadowBlades"/>,
+        /// <see cref="MeadowFlowers"/>, <see cref="MeadowButterflies"/>): on High and Ultra
+        /// (<see cref="BackdropServices.FineMeshes"/>) with the field's full program, after the ground and the cut so the early
+        /// depth test throws away what a rise hides, and before the planting. Opaque and not culled: a blade, a petal and a wing
         /// have two faces. The effect holds the camera and the field the field's pass set this frame.
         /// </summary>
-        private void DrawStanding(Prazsky.Core.Camera.ICamera camera, bool blades, bool flowers)
+        private void DrawStanding(Prazsky.Core.Camera.ICamera camera, bool blades, bool flowers, bool butterflies)
         {
             Vector3 lens = camera.Position;
             float ground = TerrainMirror.MeadowGround(lens.X, lens.Z, _meadowConfig);
@@ -288,6 +297,7 @@ namespace Prazsky.Core.Render
             _graphicsDevice.RasterizerState = RasterizerState.CullNone;
             if (blades) _blades.Draw(_graphicsDevice, lens, camera.Projection, ground);
             if (flowers) _flowers.Draw(_graphicsDevice, lens, camera.Projection, ground);
+            if (butterflies) _butterflies.Draw(_graphicsDevice, lens);
             _graphicsDevice.BlendState = BlendState.AlphaBlend;
             _graphicsDevice.RasterizerState = RasterizerState.CullCounterClockwise;
         }
@@ -346,6 +356,8 @@ namespace Prazsky.Core.Render
             _blades = null;
             _flowers?.Dispose();
             _flowers = null;
+            _butterflies?.Dispose();
+            _butterflies = null;
             _shadeTexture?.Dispose();
             _shadeTexture = null;
             _noShade?.Dispose();

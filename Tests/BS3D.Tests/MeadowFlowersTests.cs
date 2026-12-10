@@ -45,7 +45,7 @@ namespace BS3D.Tests
             Assert.Contains("albedo = MeadowFlowerColor(flower, flower.centre + delta,", Flowers);
 
             string roll = Repository.Body(Surface, "MeadowFlower MeadowFlowerIn(float2 cell)");
-            Assert.Contains("float drift = saturate(CloudNoise(middle * 0.045 + 3.7) * 0.5 + 0.5);", roll);
+            Assert.Contains("float drift = MeadowFlowerDrift(middle);", roll);
             Assert.Contains("HashCell(floor(middle / FLOWER_PATCH))", roll);
             Assert.DoesNotContain("worldPosition", roll);
             int rolls = MeadowShaders().Sum(text => Regex.Matches(text, @"HashBits\(flower\.seed, 0u, 12u\)").Count);

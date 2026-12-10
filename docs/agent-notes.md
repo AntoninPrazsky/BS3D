@@ -20,6 +20,15 @@ Pravidla:
 
 ---
 
+## 2026-12-10 — #1340 motýli nad loukou — desktop RDT-PC, Claude Code
+
+Čtvrtý řez #1340, větev `1340-butterflies`: nad loukou poletují motýli, High a Ultra (`MeadowButterflies`, `Meadow/Butterflies.fxh`).
+
+- Buňky 6 j. kolem kamery do 80 j., aby byli vidět i z herní kamery. Víc motýlů je tam, kde je víc květin: `MeadowFlowerDrift` je vytažený z `MeadowFlowerIn` a efekt se přeložil na stejné bajty. Druhy bělásek, žluťásek a oranžový; let i mávání jsou funkce času, nic se nepamatuje.
+- ⚠ Oranžová (0,90; 0,42; 0,07) po tónování na slunci zežloutla. Teď je mezi mákem a pryskyřníkem louky.
+- Cena: Testbed 0,00 ms u tří kamer, ve hře stejné mediány ve třech párech.
+- Otevřené: verdikt `odpovedi/1340-motyli`; motýl proletí keřem nebo balíkem, který mu stojí v cestě.
+
 ## 2026-12-10 — #1340 květiny ve 3D — desktop RDT-PC, Claude Code
 
 Třetí řez #1340, větev `1340-flowers`: velké květiny louky stojí do 20 jednotek od kamery na stoncích nad stébly, High a Ultra (`MeadowFlowers`, `Meadow/Flowers.fxh`).

@@ -1,0 +1,201 @@
+//THE BUTTERFLIES (#1340): life over the meadow on High and Ultra. Each of the cells round the lens may keep a butterfly, more
+//of them where the flowers stand thick (MeadowFlowerDrift), that flutters low over the grass round a home of its own: a white,
+//a yellow or an orange one, beating its wings in bursts and gliding between them. MeadowButterflies.cs lays the cells; this is
+//what one butterfly is. Nothing is tracked between frames: where it is and how its wings stand are functions of the scene's
+//clock, as the birds' are. DirectX only, as the blades (Meadow.fx includes it under !OPENGL).
+
+float2 ButterflyOrigin;   //the butterflies' cell under the lens, in BUTTERFLY_CELL cells
+
+static const float BUTTERFLY_CELL = 6.0;     //world units a side of a cell that may keep one (MeadowButterflies)
+static const float BUTTERFLY_FAR = 80.0;     //past this from the lens none is drawn; each shrinks away over the last fifth.
+                                             //Far enough for the play camera, behind the gun, to see them over the field
+                                             //beyond the island (from about 50 units out)
+static const float BUTTERFLY_SHARE = 0.16;   //the share of cells that keep one, where the flowers stand as thick as they do on
+                                             //average: half of it where they are thinnest, twice it where they are thickest
+static const float BUTTERFLY_SPAN = 0.2;     //a wing's reach from the body, world units, before its own roll (0.8 to 1.25)
+static const float BUTTERFLY_LOOP = 1.6;     //the radius of its wide loop round its home, and of the tight one against it
+static const float BUTTERFLY_TWIRL = 0.7;
+static const float BUTTERFLY_UP = 1.25;      //the wings' angle over the level at the top of a beat, radians, and at its foot
+static const float BUTTERFLY_DOWN = -0.35;
+static const float BUTTERFLY_GLIDE = 0.2;    //and held in a glide
+static const float BUTTERFLY_PITCH = 0.35;   //its body's tilt nose-up as it flies, radians
+
+struct ButterflyVertexInput
+{
+    float4 Part : POSITION0;  //x the side (-1, 1) of a wing, 0 the body; y along the body (-1 the tail, 1 the head); z on a wing
+                              //how far out (0 the body, 1 the forewing's tip, the quad a little past it) and on the body
+                              //across it (-1, 1); w 1 on the body's upright strip
+    float2 Cell : TEXCOORD1;  //the instance: its cell, in cells from ButterflyOrigin
+};
+
+struct ButterflyVertexOutput
+{
+    float4 Position : SV_POSITION;
+    float3 WorldPosition : TEXCOORD0;
+    float4 Local : TEXCOORD1;   //x along the body, y how far out on a wing, z 1 on a wing, w which kind of butterfly
+    float3 Normal : TEXCOORD2;  //a wing's upper face, or the body's
+    float2 Light : TEXCOORD3;   //x the clouds' sun where it flies
+};
+
+//Its wings' outline (x along the body, y how far out): a forewing swept forwards to its tip and a rounder hindwing behind it;
+//over 1 outside them. Also how near the outline a point lies, for the margin the orange one darkens
+float ButterflyWing(float2 at, out float margin)
+{
+    float2 fore = float2((at.x - 0.3 - 0.25 * at.y) / 0.42, (at.y - 0.4) / 0.62);
+    float2 hind = float2((at.x + 0.35 + 0.1 * at.y) / 0.48, (at.y - 0.3) / 0.45);
+    float inside = min(dot(fore, fore), dot(hind, hind));
+    margin = smoothstep(0.8, 0.95, inside);
+    return inside;
+}
+
+//Its wings' colour, upper side: 0 a white with dark tips and a spot, 1 a yellow with an orange spot on each wing, 2 an orange with
+//black bars along the forewing's front edge, a pale spot by its tip, a dark root and a dark margin. Between the flowers' poppy
+//and buttercup: an orange any lighter turns yellow in the sun once the tonemap has it
+float3 ButterflyColor(float kind, float2 at, float margin)
+{
+    float root = smoothstep(0.0, 0.15, at.y);
+    if (kind < 0.5)
+    {
+        float tip = smoothstep(0.62, 0.72, at.y) * smoothstep(0.3, 0.42, at.x);
+        float spot = 1.0 - smoothstep(0.06, 0.08, distance(at, float2(0.22, 0.55)));
+        return lerp(float3(0.94, 0.94, 0.90) * lerp(0.7, 1.0, root), float3(0.12, 0.12, 0.12), max(tip, spot));
+    }
+    if (kind < 1.5)
+    {
+        float spot = 1.0 - smoothstep(0.04, 0.06, min(distance(at, float2(0.32, 0.5)), distance(at, float2(-0.38, 0.34))));
+        return lerp(float3(0.96, 0.88, 0.30) * lerp(0.8, 1.0, root), float3(0.92, 0.30, 0.03), spot);
+    }
+    float bars = step(0.45, at.x) * step(frac(at.y * 3.0), 0.45) * step(at.y, 0.8);
+    float pale = 1.0 - smoothstep(0.05, 0.07, distance(at, float2(0.52, 0.86)));
+    float3 color = float3(0.88, 0.24, 0.03);
+    color = lerp(color, float3(0.20, 0.12, 0.06), max(1.0 - root, margin));
+    color = lerp(color, float3(0.06, 0.05, 0.05), bars);
+    return lerp(color, float3(0.95, 0.93, 0.85), pale);
+}
+
+ButterflyVertexOutput MeadowButterfliesVS(ButterflyVertexInput input)
+{
+    ButterflyVertexOutput output = (ButterflyVertexOutput)0;
+    output.Position = BLADE_NONE;
+
+    //Whether this cell keeps one: more where the flowers stand thick. The roll is asked against the most any cell keeps
+    //first, so most cells are done before the drift's noise is read
+    float2 cell = ButterflyOrigin + input.Cell;
+    HASH seed = HashSalt(HashCell(cell), 1340u);
+    float roll = HashBits(seed, 0u, 10u);
+    [branch]
+    if (roll > 2.0 * BUTTERFLY_SHARE) return output;
+    [branch]
+    if (roll > BUTTERFLY_SHARE * (0.5 + 1.5 * MeadowFlowerDrift((cell + 0.5) * BUTTERFLY_CELL))) return output;
+
+    //Its home, off the island, and how much of it is drawn: whole to four fifths of BUTTERFLY_FAR, then shrinking away
+    float2 home = (cell + float2(HashBits(seed, 10u, 8u), HashBits(seed, 18u, 8u))) * BUTTERFLY_CELL;
+    [branch]
+    if (length(home) < IslandHoleRadius + BUTTERFLY_LOOP + BUTTERFLY_TWIRL + 1.0) return output;
+    float range = distance(CameraPosition, float3(home.x, CoarseGridHeight(home), home.y));
+    float size = (1.0 - smoothstep(0.8 * BUTTERFLY_FAR, BUTTERFLY_FAR, range)) * (0.8 + 0.45 * HashBits(seed, 26u, 6u));
+    [branch]
+    if (size <= 0.0) return output;
+
+    //ITS FLIGHT: a wide loop round its home and a tighter one against it, so it wanders and doubles back, and a slow rise and
+    //fall over the grass; its nose where it is going
+    HASH seed2 = HashSalt(seed, 2u);
+    float t = MeadowTime;
+    float w1 = 0.5 + 0.4 * HashBits(seed2, 0u, 6u);
+    float w2 = -(1.6 + 1.2 * HashBits(seed2, 6u, 6u));
+    float a1 = w1 * t + 6.2831853 * HashBits(seed2, 12u, 6u);
+    float a2 = w2 * t + 6.2831853 * HashBits(seed2, 18u, 6u);
+    float2 at = home + BUTTERFLY_LOOP * float2(cos(a1), sin(a1)) + BUTTERFLY_TWIRL * float2(cos(a2), sin(a2));
+    float2 heading = BUTTERFLY_LOOP * w1 * float2(-sin(a1), cos(a1)) + BUTTERFLY_TWIRL * w2 * float2(-sin(a2), cos(a2));
+    heading /= max(length(heading), 1e-4);
+    float over = 0.45 + 0.9 * HashBits(seed2, 24u, 6u) + 0.35 * sin(0.9 * t + 6.2831853 * HashBits(seed2, 30u, 2u));
+
+    //ITS WINGS beat in bursts, five to eight beats a second, and glide between them held a little up; the body lifts on each
+    //downstroke
+    HASH seed3 = HashSalt(seed, 3u);
+    float beat = t * 6.2831853 * (5.0 + 3.0 * HashBits(seed3, 0u, 6u)) + 6.2831853 * HashBits(seed3, 6u, 6u);
+    float cycle = frac(t * (0.35 + 0.25 * HashBits(seed3, 12u, 6u)) + HashBits(seed3, 18u, 6u));
+    float flapping = smoothstep(0.0, 0.08, cycle) * (1.0 - smoothstep(0.7, 0.8, cycle));
+    float stroke = 0.5 + 0.5 * sin(beat);
+    float angle = lerp(BUTTERFLY_GLIDE, lerp(BUTTERFLY_DOWN, BUTTERFLY_UP, stroke), flapping);
+    float span = BUTTERFLY_SPAN * size;
+    float3 centre = float3(at.x, CoarseGridHeight(at) + over + 0.25 * span * cos(beat) * flapping, at.y);
+
+    float3 forward = float3(heading.x, 0.0, heading.y);
+    float3 side = float3(heading.y, 0.0, -heading.x);
+    float3 axis = forward * cos(BUTTERFLY_PITCH) + float3(0.0, sin(BUTTERFLY_PITCH), 0.0);
+    float3 back = cross(axis, side);   //the body's own up
+
+    float3 worldPosition;
+    float3 normal;
+    float which = input.Part.x;
+    [branch]
+    if (which != 0.0)
+    {
+        //A wing: hinged along the body, out to its side at `angle` over the level
+        float3 outward = side * (which * cos(angle)) + back * sin(angle);
+        worldPosition = centre + axis * (input.Part.y * 0.6 * span) + outward * (input.Part.z * span);
+        normal = cross(axis, outward) * which;
+        output.Local = float4(input.Part.y, input.Part.z, 1.0, 0.0);
+    }
+    else
+    {
+        //The body: a slim dark strip each way along it
+        float3 across = input.Part.w > 0.5 ? back : side;
+        worldPosition = centre + axis * (input.Part.y * 0.38 * span) + across * (input.Part.z * 0.035 * span);
+        normal = input.Part.w > 0.5 ? side : back;
+        output.Local = float4(input.Part.y, 0.0, 0.0, 0.0);
+    }
+    output.Local.w = floor(HashBits(seed3, 24u, 8u) * 2.999);
+
+    output.Position = mul(mul(float4(worldPosition, 1.0), View), Projection);
+    output.WorldPosition = worldPosition;
+    output.Normal = normal;
+    output.Light = float2(CloudSunlight(centre, SunDirection), 0.0);
+    return output;
+}
+
+float4 MeadowButterfliesPS(ButterflyVertexOutput input) : COLOR
+{
+    float3 worldPosition = input.WorldPosition;
+    float3 toCamera = normalize(CameraPosition - worldPosition);
+    float3 normal = normalize(input.Normal);
+    float underside = dot(normal, toCamera) < 0.0 ? 1.0 : 0.0;
+    normal = underside > 0.5 ? -normal : normal;
+
+    float3 albedo = float3(0.07, 0.06, 0.05);
+    float translucent = 0.15;
+    [branch]
+    if (input.Local.z > 0.5)
+    {
+        float margin;
+        clip(1.0 - ButterflyWing(input.Local.xy, margin));
+        albedo = ButterflyColor(input.Local.w, input.Local.xy, margin);
+        //The underside is the same wing paler and duller, as a butterfly's is
+        albedo = lerp(albedo, dot(albedo, float3(0.3, 0.5, 0.2)) * float3(0.95, 0.93, 0.85), 0.35 * underside);
+        translucent = 0.45;
+    }
+
+    float sunlight = input.Light.x;
+    [branch]
+    if (ShadowStrength > 0.0)
+        sunlight *= SunShadow(worldPosition, float3(0.0, 1.0, 0.0), SunDirection);
+
+    float facing = dot(normal, SunDirection);
+    float lit = saturate(facing) + translucent * saturate(-facing);
+    float3 skyAmbient = lerp(HorizonColor, ZenithColor, saturate(normal.y * 0.5 + 0.5));
+    float3 color = albedo * (skyAmbient * AmbientStrength + SunColor * lit * sunlight);
+
+    float haze = saturate(distance(CameraPosition, worldPosition) / HorizonHazeDistance);
+    color = lerp(color, HorizonColor, haze * haze);
+    return float4(FarFadeToSky(color, worldPosition), 1.0);
+}
+
+technique MeadowButterflies
+{
+    pass P0
+    {
+        VertexShader = compile VS_SHADERMODEL MeadowButterfliesVS();
+        PixelShader = compile PS_SHADERMODEL MeadowButterfliesPS();
+    }
+};

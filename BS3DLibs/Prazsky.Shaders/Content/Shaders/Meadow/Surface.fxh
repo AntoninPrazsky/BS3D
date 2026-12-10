@@ -55,6 +55,13 @@ struct MeadowFlower
     float shade;       //its petals' own shade
 };
 
+//How thick the flowers stand here (#609): drifts that swell and thin over tens of metres, 0..1. Read at a big flower's cell
+//middle, the small flowers' pixel and the butterflies' cell, so all three thicken together
+float MeadowFlowerDrift(float2 at)
+{
+    return saturate(CloudNoise(at * 0.045 + 3.7) * 0.5 + 0.5);
+}
+
 MeadowFlower MeadowFlowerIn(float2 cell)
 {
     MeadowFlower flower;
@@ -64,7 +71,7 @@ MeadowFlower MeadowFlowerIn(float2 cell)
     //evenly sown. A meadow's flowers come in patches, and a patch is mostly one kind. So the density swells and
     //thins over tens of metres (a drift field), and every FLOWER_PATCH-wide patch has its own species, which
     //two flowers in five ignore for a neighbour's - the edges of patches mix, as a real meadow's do.
-    float drift = saturate(CloudNoise(middle * 0.045 + 3.7) * 0.5 + 0.5);
+    float drift = MeadowFlowerDrift(middle);
     float density = FlowerDensity * (0.35 + 2.4 * drift * drift);
     //Every roll of a flower comes off two words of its cell's integer seed (#674): Hash21, which this rolled on, repeats
     //exactly every 50 x 100 cells on whole-number cells, so the flowers' layout came back in the same arrangement.
@@ -361,7 +368,7 @@ float4 MeadowField(float3 worldPosition, float3 worldNormal, float4 carve, bool 
     MeadowFlower flower = MeadowFlowerIn(cell);
     float present = flower.present;
     float species = flower.species;
-    float driftField = saturate(CloudNoise(worldPosition.xz * 0.045 + 3.7) * 0.5 + 0.5);
+    float driftField = MeadowFlowerDrift(worldPosition.xz);
     float patchSpecies = floor(HashUnit(HashSalt(HashCell(floor(worldPosition.xz / FLOWER_PATCH)), 41u)) * FLOWER_SPECIES);
 
     //The footpath (#609): trodden dirt down the middle, a verge of worn short grass either side, both with a
