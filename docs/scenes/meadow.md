@@ -122,6 +122,21 @@ The owner's playtest note: the shrubs were "green loaves - on High and Ultra the
 - **Below High nothing moves.** The Testbed at `finemeshes=0` (Release, 1920x1080, `ssaa=2 nopost nooverc`, `sceneseed=0`, at `campos=0,-4,30 camtarget=0,6,-60` and beside a shrub) differs from origin/main below the horizon by at most 2 codes, and with `detail=0` (Low) by at most 3, which is what two runs of origin/main differ by; above the horizon the clouds drift between any two runs. The Potato path's census line for the meadow is origin/main's to the vertex (463 752 vertices in 21 draws).
 - `MeadowShrubTests` hold it device-free: every shrub is drawn once at either setting and the fine shrub only behind `FineMeshes`; the shrub inside its loaf's reach, top and sphere, in 16-bit indices and under 9 000 triangles; every stem's foot under the pivot and near the axis, every stem out of the ground near the axis at either end of the planting's scale, every stem's top a clump's spray base, and every branch out of a stem's centreline.
 
+## The light (#1348)
+
+The owner, on the shade's captures: the meadow was "very light, even overexposed", its shadows could be darker for contrast, and the back of the scene looked as if there were fog on it. Measured in the Testbed (`sceneseed=0`, 1600x900, post on, dome 1, the one the meadow brings):
+
+- **The sun lit it so, not the sky.** The grass's albedo is two thirds of what it was (`GrassColor`, `GrassColorDark`) and `AmbientStrength` is 0.4 (it was 0.7).
+  - Together they took the near grass from L 165 to 138 (`campos=0,-6,24 camtarget=0,-10,90`). They took the shade under the old tree at `campos=40,-9,-10 camtarget=60,-13,-40` from 0.42 of the sunlit grass beside it to 0.29 (L 71 to 42).
+  - ⚠ **The ambient alone does little.** Halved, it moved the near grass 4 levels of 255. At 0.25 it took that shade only to 0.25: a crown's shade is lit mostly by the sun through the leaves (the sun's map) and through the crown's ellipse (`CROWN_SUN_SHADE`).
+- **The haze is `HorizonHazeDistance` 1100 (it was 580)**, the quadratic one every pass of the meadow and its planting read.
+  - At 580 the hills 300 units out were a quarter the dome's warm horizon colour, and everything past 580 was that colour outright: the far hills read cream, as fog.
+  - At 1100 the far hills in the high wide view (`campos=30,12,70 camtarget=-10,-12,-40`) went from saturation 0.36 to 0.48.
+  - The last fade into the drawn sky still begins at 600 (`FarField.FAR_FADE_START_LATEST`, [the far field](shadows-and-far-field.md)). Begun at 1000, it changed nothing the wide view or a low lens over the field showed.
+- **The Pi keeps its haze at 580** (`PotatoBackdrop.MEADOW_HAZE_REACH`): its ground ends 480 units out with no ring and no last fade. At 1100 the ground there would be a fifth haze and would stop against the sky; at 580 it is two thirds (`PotatoBackdropTests`). It takes the darker grass: its ground at Amphora's opening went from (93, 139, 49) to (85, 125, 46), photographed through the Windows Game's `potato`.
+- **Not taken:** the cast shadows' `ShadowStrength` 0.97 (0.9) with the crown's `CROWN_SUN_SHADE` 0.75 (0.55) takes that shade to 0.22. The pipeline's exposure, lowered, darkens the sky and the island with the grass.
+- The figures cost nothing: no program changed.
+
 ## The shade the planting lays (#1340)
 
 The owner: "the scene seems to me to lack shadows". The sun's map gives each thing its cast shadow on the side away from the sun, and nothing else: a shrub, a bale or a hedgerow stood on the grass with no darkening at its foot, a crown's dappled shadow let through about 0.59 of the sun, and past the map's reach (about 208 units ahead of the lens) the old trees threw no shadow at all.

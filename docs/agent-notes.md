@@ -20,6 +20,18 @@ Pravidla:
 
 ---
 
+## 2026-12-10 — #1348 louka tmavší, stíny výraznější, bez mlhy — desktop RDT-PC, Claude Code
+
+Poznámka majitele ke stínům #1340: louka přesvícená, stíny by mohly být tmavší, vzadu jakoby mlha.
+
+- **Tráva** má dvě třetiny albeda. `AmbientStrength` 0,4 (bylo 0,7). Stín pod stromem klesl z 0,42 na 0,29 osluněné trávy.
+- **Ambient sám dělá málo**: korunu osvětluje slunce skrz listí.
+- **Opar** `HorizonHazeDistance` 1100 (bylo 580). Vzdálené kopce byly krémové, teď jsou zelené (sytost 0,36 → 0,48).
+- **Pi** si nechává 580 (`MEADOW_HAZE_REACH`): jeho zem končí na 480. Test to drží a byl viděn selhat. Tmavší trávu Pi bere taky.
+- **Nevzato, čeká na majitele**: silnější stíny (0,97 / koruna 0,75) by daly 0,22.
+
+Poučení: záběry beru na skryté ploše (`CreateDesktop`, `STARTUPINFO.lpDesktop`). Jsou pixel po pixelu stejné a okno majiteli nevyskočí.
+
 ## 2026-12-10 — #1340 čmeláci po kontrole — desktop RDT-PC, Claude Code
 
 Nezávislá kontrola merge `6524bd1e` (Sonnet) nenašla pád, NaN ani skok mezi pobytem a letem. Našla tři menší věci a ty jsou opravené:

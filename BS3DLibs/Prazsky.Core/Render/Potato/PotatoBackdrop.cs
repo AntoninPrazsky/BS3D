@@ -132,7 +132,7 @@ namespace Prazsky.Core.Render
         {
             SceneKind.Savanna => new SavannaSceneConfig().HorizonHazeDistance,
             SceneKind.Desert => new DesertSceneConfig().HorizonHazeDistance,
-            SceneKind.Meadow => new MeadowSceneConfig().HorizonHazeDistance,
+            SceneKind.Meadow => MEADOW_HAZE_REACH,
             SceneKind.Mountain => new MountainSceneConfig().HorizonHazeDistance,
             SceneKind.Volcano => new VolcanoSceneConfig().HorizonHazeDistance,
             SceneKind.City => CITY_HAZE_REACH,
@@ -166,6 +166,13 @@ namespace Prazsky.Core.Render
 
         /// <summary>The day city's and the neon city's haze, by eye (<see cref="HazeReachOf"/>).</summary>
         public const float CITY_HAZE_REACH = 600f, NEON_HAZE_REACH = 450f;
+
+        /// <summary>
+        /// The meadow's haze here: the desktop's figure before #1348. The desktop pushed its own out to 1100, where its far
+        /// ring and its last fade still hide where the land ends; the Pi's meadow ends at <see cref="SAVANNA_EXTENT"/> with
+        /// neither, and at 1100 the ground there would be a fifth haze and stop against the sky (at 580 it is two thirds).
+        /// </summary>
+        internal const float MEADOW_HAZE_REACH = 580f;
 
         /// <summary>How far the ground melts into the skyline (<see cref="HazeReachOf"/>), 0 for none.</summary>
         public float HazeReach { get; private set; }
@@ -299,7 +306,7 @@ namespace Prazsky.Core.Render
         //The grid over an open ground: the savanna's HorizonHazeDistance (520) is where the desktop's ground fades into
         //the haze, and the other open scenes reach about as far
         private const int SAVANNA_CELLS = 64;
-        private const float SAVANNA_EXTENT = 480f;
+        internal const float SAVANNA_EXTENT = 480f;
 
         private static readonly Vector2 SOFT_EDGE = new(0f, 1f);
 

@@ -16,6 +16,22 @@ namespace BS3D.Tests
         private static float Bowl(float x, float z) => 0.001f * (x * x + z * z);
 
         /// <summary>
+        /// The Pi's meadow ends at its grid's edge with no far ring and no last fade, so its haze is what hides where the
+        /// land stops against the sky: at least half the horizon there (two thirds since #1348). The desktop's meadow
+        /// pushed its own haze out to 1100 (#1348), which would leave the Pi's edge a fifth hazed, so the Pi keeps its own
+        /// figure. Seen to fail with the Pi reading the desktop's figure again.
+        /// </summary>
+        [Fact]
+        public void ThePisMeadowIsHazedWhereItsGroundEnds()
+        {
+            float reach = PotatoBackdrop.HazeReachOf(SceneKind.Meadow);
+            float atEdge = MathF.Pow(MathF.Min(PotatoBackdrop.SAVANNA_EXTENT / reach, 1f), 2f);
+            Assert.True(atEdge >= 0.5f, $"the Pi's meadow is {atEdge:F2} haze where its ground ends {PotatoBackdrop.SAVANNA_EXTENT} out");
+            Assert.True(new MeadowSceneConfig().HorizonHazeDistance > reach,
+                "the desktop's meadow hazes no farther than the Pi's: the Pi's own figure has no reason left");
+        }
+
+        /// <summary>
         /// The aurora's stand on the Potato path (#829): a spruce is a stem and a cone in its variant's proportions, the
         /// cone's skirt on the stem's top and its tip at the trunk's and crown's height, through the planted world; the
         /// spire stands on the stand's long bare stem. Seen to fail: the stem's foot read at the unit column's full width
