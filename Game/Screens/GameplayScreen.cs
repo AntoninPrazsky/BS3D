@@ -1882,6 +1882,14 @@ namespace BS3D.Screens
             _tutorial.SetToolReadiness(ToolCanBeArmed(PowerupKind.Prism), ToolCanBeArmed(PowerupKind.Cut));
             _tutorial.Update(elapsed, Game.IsTutorialEnabled, CameraTakeoverEngaged, LevelDecided);
 
+            //Testing only (#1337): the card that is up, said once as it comes up, so a "logshots" run's log places a card
+            //among the level's events (the glass's after the "[ceiling] Step" line that fires it)
+            if (_test.LogShots && _tutorial.Caption != _loggedCard)
+            {
+                _loggedCard = _tutorial.Caption;
+                if (_loggedCard != null) Console.WriteLine($"[tutorial] card '{_loggedCard}'");
+            }
+
             UpdateNetReveal(elapsed);
 
             if (_tutorial.TakePraiseCue())
@@ -1934,6 +1942,9 @@ namespace BS3D.Screens
                 if (_clearedCountdown <= 0f) FinishLevel();
             }
         }
+
+        //The card a "logshots" run last named (#1337)
+        private string _loggedCard;
 
         /// <summary>
         /// The sleeping gun's frame (#230): whether anything was touched since the last one, and the gun's sag,

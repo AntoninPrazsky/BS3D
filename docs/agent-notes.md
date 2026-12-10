@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-10 — #1337 karta o skle až po skutečném poklesu — desktop RDT-PC, Claude Code
+
+- Hotovo: `ceiling` se nikdy neřadí jako karta na začátku levelu (`Tutorial.WaitsForItsStep`). Není předsunutá před rozlučku, přečtená rozlučka ji neškrtne a je připravená i za žebříkem dvou kapitol (`ArmGlassPastTheLadder`).
+- majitel (2026-12-08): kartu ukázat, až sklo opravdu klesne, jako vysvětlení toho, co se stalo. Nahrazuje pořadí z #605 pro tuhle kartu.
+- Důkaz: běh `logshots` teď píše `[tutorial] card '…'`. Na Amphoře i na Heart (čisté profily, `fire=`) přišla karta hned za řádkem `[ceiling] Step … pressure`.
+- ⚠ První level (Pennant) kartu dál nemá: žebřík mu nechává tři karty. Pokles po šesté ráně tam zůstává bez vysvětlení; napsáno v issue.
+- Otevřené: jestli to nováček čte jako vysvětlení, řeknou hráči zvenku (#768).
+
 ## 2026-12-10 — #692 Cut přichází na výukovém levelu (Pagoda) — desktop RDT-PC, Claude Code
 
 - Hotovo: Cut už nepřichází s kapitolou (`CUT_FROM_BLOCK` zrušen), ale na levelu, který má v sadě `"teaches": "cut"` (`LevelSet.CutLessonIndex`, `CampaignSet.CUT_LESSON`). Column, Crown a Lean ho tedy nemají; Prism dál od prvního levelu Věže.
