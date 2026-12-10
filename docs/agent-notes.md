@@ -27,6 +27,7 @@ Pátý řez #1340, větev `1340-dragonflies`: nad rybníkem a potokem loví vá�
 - 22 vážek, každá podle svého indexu: 8 kolem rybníka, zbytek podél potoka. Visí, za 0,35 s přeletí k dalšímu bodu a zase visí. Body se losují z indexu a čísla kroku, takže se nic nesleduje mezi snímky. Každý bod je nad vodou, testy hlídají meze.
 - ⚠ Membrána křídla ze třetiny pixelů v bledé šedi vypadala zblízka jako papír. Pětina pixelů v šedi už je skleněná, voda prosvítá.
 - Cena: Testbed 0,00 ms u čtyř kamer (i nad rybníkem, kde je jich pět v záběru), ve hře stejné časy jako main.
+- Kontrola po sloučení: nos se na začátku přeletu otočil v jednom snímku. Teď se na další přelet natočí v posledních 0,25 s visení. Testy čtou výšky nad vodou a nejširší břeh ze zdroje (8 mutací z 8).
 - Otevřené: verdikt `odpovedi/1340-vazky` (stránka v8); zblízka je hlava plochý kotouček ze dvou pásů.
 
 ## 2026-12-10 — #1340 kontrola květin a motýlů — desktop RDT-PC, Claude Code

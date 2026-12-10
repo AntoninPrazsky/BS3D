@@ -12,7 +12,9 @@ static const float DRAGONFLY_WING = 0.17;    //a wing's reach from the body
 static const float DRAGONFLY_PATROL = 2.5;   //how far from its post a hover point lies, along the water
 static const float DRAGONFLY_DART = 0.35;    //seconds a dart takes; the rest of a step it hovers
 static const float DRAGONFLY_STEP = 1.3;     //the shortest step, seconds; each its own, to DRAGONFLY_STEP + 1.1
-static const float DRAGONFLY_BEAT = 27.0;    //wing beats a second: a blur at any frame rate, the fore and hind pairs in turn
+static const float DRAGONFLY_TURN = 0.25;    //seconds it turns onto its next dart's line, at the end of a hover
+static const float DRAGONFLY_BEAT = 27.0;    //wing beats a second, the fore and hind pairs in turn: faster than a frame can
+                                             //follow, so each frame catches the wings somewhere else in their swing
 static const float DRAGONFLY_SWING = 0.3;    //the beat's swing either side of the wings' rest, radians
 static const float DRAGONFLY_REST = 0.06;    //the wings' rest, a little over the level
 
@@ -110,12 +112,16 @@ DragonflyVertexOutput MeadowDragonfliesVS(DragonflyVertexInput input)
     [branch]
     if (size <= 0.0) return output;
 
-    //Its nose along the dart that brought it here, turning a little as it hovers, and dipped while it darts
-    float2 heading = to.xz - from.xz;
-    float run = length(heading);
-    heading = run > 1e-3 ? heading / run : float2(1.0, 0.0);
-    float yaw = 0.12 * sin(0.8 * t + phase);
-    heading = float2(heading.x * cos(yaw) - heading.y * sin(yaw), heading.x * sin(yaw) + heading.y * cos(yaw));
+    //Its nose along this step's dart, wandering a little as it hovers, and dipped while it darts. In the last DRAGONFLY_TURN of
+    //a hover it turns onto the next step's dart, the shorter way round, so it ends the step facing where the next starts and
+    //the nose never turns about in a frame
+    float3 next = DragonflyPoint(input.Index, seed, k + 2.0);
+    float2 now = to.xz - from.xz, onward = next.xz - to.xz;
+    float facing = atan2(now.y, now.x + 1e-6);
+    float turnBy = atan2(onward.y, onward.x + 1e-6) - facing;
+    turnBy -= 6.2831853 * round(turnBy / 6.2831853);
+    float yaw = facing + turnBy * smoothstep(stride - DRAGONFLY_TURN, stride, into) + 0.12 * sin(0.8 * t + phase);
+    float2 heading = float2(cos(yaw), sin(yaw));
     float pitch = -0.6 * dart * (1.0 - dart);
     float3 forward = float3(heading.x, 0.0, heading.y);
     float3 side = float3(heading.y, 0.0, -heading.x);
