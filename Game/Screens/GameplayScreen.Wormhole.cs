@@ -47,8 +47,10 @@ namespace BS3D.Screens
         /// <summary>
         /// Watches the shots in the air for one leaving the arena undecided — an escape, reported with the pose it
         /// was fired from and decided as a miss on the spot (#1325) — and for one resolving any other way, which breaks
-        /// the run. Called once a frame after the step. A landing leaves <see cref="_shotBalls"/> before this sees it, so
-        /// <see cref="OnBallLanded"/> breaks the run itself.
+        /// the run. Called after every step of the world (<see cref="StepPhysics"/>), so what it sees does not depend on
+        /// the frame: with the scenery solid (#1344) a shot is spent on a tower a few steps after it has escaped, and a
+        /// watch by the frame counted it as the one or the other by how long the frame was. A landing leaves
+        /// <see cref="_shotBalls"/> before this sees it, so <see cref="OnBallLanded"/> breaks the run itself.
         /// </summary>
         private void WatchForEscapes()
         {
@@ -60,7 +62,8 @@ namespace BS3D.Screens
                 int key = body.Handle.Value;
                 if (!_firedPoses.TryGetValue(key, out var fired)) continue;
 
-                //It struck the stone: spent, and not out past the island - the run is over
+                //It struck the stone, or the scenery before it was out past the island (a roof, a rock that leans in):
+                //spent, and not an escape - the run is over
                 if (!_world.Events.IsListener(body.CollidableReference))
                 {
                     _firedPoses.Remove(key);

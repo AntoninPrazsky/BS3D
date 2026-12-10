@@ -55,7 +55,7 @@ namespace BS3D.Tests
         };
 
         /// <summary>A world with a scene's colliders in it, the ground's hold on the balls it is handed, and no cluster.</summary>
-        private sealed class Scenery : IDisposable
+        internal sealed class Scenery : IDisposable
         {
             public PhysicsWorld World { get; } = new(workerThreads: 1);
             public List<PhysicsBall> Balls { get; } = new();

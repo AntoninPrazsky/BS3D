@@ -98,18 +98,24 @@ Compares the current scene's terrain height on the GPU with `TerrainMirror`, the
 
 ## Checking the scene's colliders: `collidercheck`
 
-Builds the current scene's colliders in the running world (`SceneColliders`, #1343), lets 96 balls go in six rings round the island, from the drum's foot to 60 units out, and six simulated seconds on prints how far each ring lies off the scene's ground and one verdict:
+Builds the current scene's colliders in the running world (`SceneColliders`, #1343, #1344) and lets three lots of balls go at them: 96 in six rings round the island, from the drum's foot to 60 units out (a scene with a ground); one over each of the 16 nearest boxes and the 16 nearest cylinders (a roof, a bench, a fence, a boulder, a stump); and 64 shots from the rim, all round at four elevations, at the gun's speed. Six simulated seconds on it prints where each lot lies and one verdict:
 
 ```
-[collidercheck] Meadow: 43008 triangles in 32 statics, built in 119.8 ms
+[collidercheck] Meadow: 43008 triangles in 229 statics (118 boxes, 79 cylinders, 0 triangles of surface), what is near built in 61.5 ms and all of it in 122.1 ms
+[collidercheck]   the nearest boxes' tops: (23.3,-10.5,-58.9) (35.9,-10.3,-71.2) ...
 [collidercheck]   dropped at 27.0: 16 of 16 there, +0.01 to +0.08 off the ground
-[collidercheck] Meadow n=96 off the ground 0 (allowance 0.3), still moving 0 PASS
+[collidercheck]   let go over 16 boxes: 16 lie against theirs, 0 on the ground clear of it, 0 elsewhere, 0 sunk in theirs, 0 gone
+[collidercheck]   fired 64 from the rim at 200: 7 stopped on the scenery (the furthest 364 out), 57 still on their way, 0 came back to the island, 0 gone
+[collidercheck]   the nearest stopped shots: (-171.4,15.0,-69.2) (-78.7,14.8,-196.9) ...
+[collidercheck] Meadow n=192 rings 96 off the ground 0 (allowance 0.3), lost over a prop 0, sunk in a prop 0, out of a closed scene 0, still moving 59 PASS
 ```
 
-- **The run goes on**, and the balls stay where they lie (the Testbed's sleep cull is off in such a run), so `shot=` with a pinned camera photographs them on the ground that is drawn: `scene=desert sceneseed=0 collidercheck campos=38,-9.5,14 camtarget=26,-13.2,0 fov=50 at=2:F12 shot=12`. The figures compare the collider with the scene's CPU ground (`SceneSolids.Ground`), `mirrorcheck` compares that ground with the drawn one, and the frame is the half neither gives.
-- **Exit code 0 pass, 1 fail** (a ball more than `ColliderCheck.ALLOWANCE` off the ground, or through it to the kill plane), **2 no collider in this scene**. A run ended from outside loses the code; the verdict line says the same.
-- It runs on the scene as this run built it (its live config, its seed offset, the hash rounding of this GPU), where the logic tests stand on the defaults. Measured on the desktop at `sceneseed=0`: meadow, desert, mountain and aurora all pass, no ball more than 0.08 off the ground.
-- The build's figure is the whole ground at once and cold. What a level pays is in "The scenery's colliders" in `docs/game-session/physics-in-the-game.md`.
+- **The run goes on**, and the balls stay where they lie (the Testbed's sleep cull is off in such a run), so `shot=` with a pinned camera photographs them on what is drawn; the lines that name the nearest props' tops and the nearest stopped shots are there to pin it by: `scene=meadow sceneseed=0 collidercheck campos=20,-8,-50.5 camtarget=23.3,-11.5,-58.9 at=2:F12 shot=26` is the bench. The rings' figures compare the collider with the scene's CPU ground (`SceneSolids.Ground`) and `mirrorcheck` compares that ground with the drawn one; **a box, a cylinder and a surface are compared with nothing but the frame**, and the meadow's planting is checked nowhere else (it is built on a device, out of the logic tests' reach).
+- **Exit code 0 pass, 1 fail, 2 no collider in this scene.** What fails: a ring's ball more than `ColliderCheck.ALLOWANCE` off the ground, or through it to the kill plane; **a ball let go over a prop gone** (it was let go over the middle of a roof) **or sunk in its own prop** (its centre inside the box or cylinder: where it lies when the prop has no collider and a ground under it); and, in the two scenes that close over the island (the big top, the cavern), **a shot seen further from the island's middle than anything solid stands**, or gone where a ground lies under the whole scene (the big top). A shot that comes down in the cavern's lake is the kill plane's, and is only counted; in an open scene most shots are still in the air six seconds on (one fired at 75° is up for forty). A run ended from outside loses the code; the verdict line says the same.
+- ⚠ **The verdict could not fail in a scene with no ground until it asked these three**: with the props' and the surfaces' colliders left unbuilt, both cities and the cavern printed PASS. With them and the same colliders unbuilt, both cities lose all sixteen balls through their roofs, the meadow's lie sunk in their props (23 of 32), and all 64 shots leave the big top and the cavern: five FAILs.
+- **A city's outline is the Testbed's own to hand over** (`SceneSolids.City` from the `City` it draws), every other scene's its backdrop's.
+- It runs on the scene as this run built it (its live config, its seed offset, the hash rounding of this GPU), where the logic tests stand on the defaults. Measured on the desktop at `sceneseed=0`: meadow, desert, mountain, aurora, city, neon, circus and cavern all pass; no ring's ball more than 0.08 off the ground, and no ball let go over a prop lost.
+- The build's figures are cold. What a level pays is in "The scenery's colliders" in `docs/game-session/physics-in-the-game.md`.
 
 ## Hanging a map as rope or cloth: `softness=`
 

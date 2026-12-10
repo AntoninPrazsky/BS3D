@@ -11,15 +11,27 @@ using System.Numerics;
 namespace Prazsky.BS3D.Physics
 {
     /// <summary>
-    /// The scene's physical outline (#1343): the ground round the island and the island's own outside, as Bepu statics,
-    /// so a ball that leaves the island comes down on what is drawn instead of passing through it to the kill plane.
-    /// Built from <see cref="SceneSolids"/>, which says where the ground is and knows no physics; one per world, for as
-    /// long as the world lives.
+    /// The scene's physical outline (#1343, #1344): the ground round the island and the island's own outside, and what
+    /// stands on that ground or closes it in (a city's towers, a tent's canvas, a hall's rock, trunks and bales), as Bepu
+    /// statics, so a ball that leaves the island comes down on what is drawn, or stops against it, instead of passing
+    /// through it to the kill plane. Built from <see cref="SceneSolids"/>, which says where things are and knows no
+    /// physics; one per world, for as long as the world lives.
     /// <para>
     /// <b>It changes no rule.</b> A static is the island's stone to <see cref="BallContactEventHandler"/>: a shot that
-    /// touches one is spent, as it is on the dish. And a shot that flies out past the island has been decided as a miss
-    /// before it can touch the ground (the Game's escape watch), so what these statics add is where the ball is seen to
-    /// end.
+    /// touches one is spent, as it is on the dish. A shot that flies out past the island has been decided as a miss
+    /// before it can touch anything out there (the Game's escape watch), so what these statics add is where the ball is
+    /// seen to end. <b>A roof is the one thing a shot can meet undecided</b> (the big top's canvas and the cavern's vault
+    /// stand over the island), and there the stone's rule is kept by hand: a shot <see cref="Catch"/> stops is named
+    /// (<see cref="DecideStruck"/>), since a ball brought exactly into touch under a roof, with gravity taking it away
+    /// again, may never make the contact the handler waits for.
+    /// </para>
+    /// <para>
+    /// <b>Three kinds of static.</b> The ground is a ring of meshes on a polar grid (below). A box or a cylinder of the
+    /// scene is a Bepu box or cylinder, one static each. A scene's triangles are sorted into meshes by where they lie:
+    /// <see cref="SURFACE_SECTORS"/> wedges round the axis, the bands of <see cref="SURFACE_BANDS"/> out from it, and
+    /// over or under <see cref="CLEAR_HEIGHT"/>, so that no mesh's bounds take in the field (the sectors' reason, below).
+    /// What lies within <see cref="BAND_RADIUS"/> is built with the world; the rest waits its turn, nearest first
+    /// (<see cref="BuildMore"/>).
     /// </para>
     /// <para>
     /// <b>The ground is a ring of triangle meshes on a polar grid</b>, <see cref="SEGMENTS"/> round, from the drum's
@@ -33,17 +45,18 @@ namespace Prazsky.BS3D.Physics
     /// <b>⚠ Cut into sectors, and that is the performance of it.</b> A static costs nothing until an awake body's bounds
     /// overlap its own, and one mesh round the island would have bounds that hold the whole field: every ball of the
     /// hanging cluster would be tested against it on every step. In <see cref="NEAR_SECTORS"/> and
-    /// <see cref="FAR_SECTORS"/> wedges no static's bounds come within <see cref="CLEAR_RADIUS"/> of the axis, which the
-    /// logic tests hold (<c>SceneCollidersTests</c>), so a level with nothing lying on the scenery steps exactly as it
-    /// did.
+    /// <see cref="FAR_SECTORS"/> wedges no static's bounds come within <see cref="CLEAR_RADIUS"/> of the axis under
+    /// <see cref="CLEAR_HEIGHT"/> (a roof's do, over the field, where no ball of the cluster is), which the logic tests
+    /// hold (<c>SceneCollidersTests</c>), so a level with nothing lying on the scenery steps exactly as it did.
     /// </para>
     /// <para>
-    /// <b>The far ground is built a sector a frame.</b> Four fifths of the triangles lie past <see cref="BAND_RADIUS"/>,
-    /// where a ball is a speck, and building them with the rest doubled the first level build of a launch (measured in
-    /// the Game on the desktop, the level Pinwheel: 110 ms without the colliders, 226 with). So <see cref="Build"/>
-    /// adds the island's outside and the ground out to the band, and the host calls <see cref="BuildMore"/> once a
-    /// frame while <see cref="Pending"/>: <see cref="FAR_SECTORS"/> frames. A shot takes longer than that to come
-    /// down out there, and one that did not would fall through as every ball used to.
+    /// <b>What is far is built over the frames that follow.</b> Four fifths of the ground's triangles lie past
+    /// <see cref="BAND_RADIUS"/>, where a ball is a speck, and building them with the rest doubled the first level build
+    /// of a launch (measured in the Game on the desktop, the level Pinwheel: 110 ms without the colliders, 226 with). So
+    /// <see cref="Build"/> adds the island's outside and whatever lies inside the band, and the host calls
+    /// <see cref="BuildMore"/> while <see cref="Pending"/>: a sector of far ground, a mesh of far surface or a batch of
+    /// far boxes a call, the nearest first. A shot takes longer than that to reach what is out there, and one that did
+    /// not would pass through as every ball used to.
     /// </para>
     /// <para>
     /// <b>One-sided, facing up and out.</b> A Bepu triangle collides on the face that sees it wound clockwise; the
@@ -108,6 +121,27 @@ namespace Prazsky.BS3D.Physics
         /// </summary>
         public const float CLEAR_RADIUS = 19f;
 
+        /// <summary>
+        /// The height the field rule ends at, in world Y: what stands higher is over the cluster, the glass and its
+        /// winches whatever the level (the deepest shipped field hangs its plate under +20), so a roof's static may
+        /// reach in over the axis up there, and a ball up there is looked at like any other. The big top's canvas is
+        /// 63 over the field and the cavern's vault about 70.
+        /// </summary>
+        public const float CLEAR_HEIGHT = 40f;
+
+        /// <summary>Wedges round the axis a scene's triangles are sorted into: 22.5 degrees each, as the near ground's.</summary>
+        public const int SURFACE_SECTORS = 16;
+
+        /// <summary>
+        /// Where a scene's triangles are cut into bands, by their middle's distance from the axis: the first is what
+        /// stands over the island's own air, the second ends where the far work begins (<see cref="BAND_RADIUS"/>), and
+        /// the rest keep a far mesh small enough to build inside a frame.
+        /// </summary>
+        public static readonly float[] SURFACE_BANDS = { 30f, BAND_RADIUS, 160f, 320f };
+
+        /// <summary>How many far boxes or cylinders one <see cref="BuildMore"/> adds.</summary>
+        public const int PRIMITIVE_BATCH = 256;
+
         /// <summary>How far under its foot, and under the lowest ground that meets it, the drum's collider is carried.</summary>
         private const float DRUM_SKIRT = 1f;
 
@@ -168,14 +202,21 @@ namespace Prazsky.BS3D.Physics
         /// </summary>
         public const float GROUND_REACH = 1.25f;
 
-        /// <summary>Triangles in all the meshes together, the far ground's included whether or not it is built yet.</summary>
-        public int Triangles { get; }
+        /// <summary>Triangles in all the meshes together, the far ones included whether or not they are built yet.</summary>
+        public int Triangles { get; private set; }
 
         /// <summary>Statics added to the simulation so far.</summary>
         public int Statics => _statics.Count;
 
-        /// <summary>Whether some of the far ground is still to be built (<see cref="BuildMore"/>).</summary>
-        public bool Pending => _farBuilt < _farSectors;
+        /// <summary>Whether something far is still to be built (<see cref="BuildMore"/>).</summary>
+        public bool Pending => _nextJob < _jobs.Count;
+
+        /// <summary>
+        /// How many of the scene's boxes, cylinders and triangles were left out as unusable: a size or a point that is not
+        /// a number, a box with no thickness, a triangle with no area. Zero for every scene as shipped; a host says so in
+        /// its log when it is not, since a level must still start on bad scene data.
+        /// </summary>
+        public int Refused { get; private set; }
 
         private readonly Simulation _simulation;
         private readonly BufferPool _bufferPool;
@@ -186,7 +227,25 @@ namespace Prazsky.BS3D.Physics
         //height at each vertex, sampled when a sector first asks for it and NaN until then
         private readonly float[] _radii, _cos, _sin, _heights;
         private readonly int _bandRing, _farSectors;
-        private int _farBuilt;
+
+        //What is still to be built, nearest first, and how far down the list the building has come
+        private readonly List<Job> _jobs = new();
+        private int _nextJob;
+
+        //The scene's triangles sorted by the mesh each belongs to: the triangles' indices in mesh order, and where each
+        //mesh's run of them starts (one more entry than there are meshes)
+        private int[] _surfaceOrder, _surfaceStart;
+
+        //The scene's boxes and cylinders, nearest the axis first
+        private int[] _boxOrder, _cylinderOrder;
+
+        //The balls Catch stopped since DecideStruck last asked
+        private readonly List<PhysicsBall> _struck = new(8);
+
+        private enum JobKind { FarGround, Surface, Boxes, Cylinders }
+
+        //One BuildMore's work: a far sector of ground, one mesh of surface, or a run of boxes or cylinders
+        private readonly record struct Job(JobKind Kind, int From, int Count, float Radius);
 
         //The handles of the scene's own statics, which Catch looks ahead at and no other: the island's floor holds what
         //reaches it as it always has, and a crate bounces its shots itself (Crates.BounceShots)
@@ -198,14 +257,14 @@ namespace Prazsky.BS3D.Physics
             _simulation = simulation;
             _bufferPool = bufferPool;
             _solids = solids;
-            _farSectors = farSectors;
-            _radii = RingRadii(footRadius);
+            _radii = RingRadii(footRadius, solids.GroundReach);
 
             _bandRing = _radii.Length - 1;
             for (int ring = 0; ring < _radii.Length; ring++)
                 if (_radii[ring] >= BAND_RADIUS) { _bandRing = ring; break; }
 
-            if (_bandRing == _radii.Length - 1) _farBuilt = farSectors;
+            //No far sectors where the ground ends inside the band
+            _farSectors = _bandRing == _radii.Length - 1 ? 0 : farSectors;
 
             Triangles = SEGMENTS * 2 * (outlineSpans + _radii.Length - 1);
 
@@ -223,8 +282,8 @@ namespace Prazsky.BS3D.Physics
         }
 
         /// <summary>
-        /// Builds the island's outside and the scene's ground out to <see cref="BAND_RADIUS"/> and adds them to
-        /// <paramref name="simulation"/> as statics; the ground past it follows through <see cref="BuildMore"/> or
+        /// Builds the island's outside and what of the scene lies within <see cref="BAND_RADIUS"/> and adds them to
+        /// <paramref name="simulation"/> as statics; what lies past it follows through <see cref="BuildMore"/> or
         /// <see cref="BuildRest"/>. They live for the simulation's lifetime, as <see cref="FunnelPhysics"/>' floor does:
         /// a new level gets a new simulation, and disposing it and clearing the pool releases the shapes and their
         /// triangle buffers.
@@ -232,13 +291,52 @@ namespace Prazsky.BS3D.Physics
         /// <param name="simulation">The simulation the statics are added to.</param>
         /// <param name="bufferPool">The pool the triangle buffers are taken from, and the one <see cref="Hold"/>'s ray casts
         /// use, so the pool of the thread that steps the world; the caller keeps ownership.</param>
-        /// <param name="solids">Where the scene's ground is (<c>SceneRenderer.TryGetSolids</c>).</param>
+        /// <param name="solids">What of the scene is solid (<c>SceneRenderer.TryGetSolids</c>, or a host's own for a
+        /// scene it draws itself).</param>
         public static SceneColliders Build(Simulation simulation, BufferPool bufferPool, SceneSolids solids) =>
             BuildSectors(simulation, bufferPool, solids, NEAR_SECTORS, FAR_SECTORS);
 
         //The sector counts are arguments for the tests alone, which build the ground in one piece to see their own
         //check on the statics' bounds fail
         internal static SceneColliders BuildSectors(Simulation simulation, BufferPool bufferPool, SceneSolids solids,
+            int nearSectors, int farSectors)
+        {
+            ArgumentNullException.ThrowIfNull(solids);
+
+            SceneColliders colliders = solids.Ground != null
+                ? BuildGround(simulation, bufferPool, solids, nearSectors, farSectors)
+                : new SceneColliders(simulation, bufferPool, solids);
+
+            colliders.SortSurfaces();
+            colliders.SortPrimitives();
+
+            //Nearest first, and what stands inside the band now. An insertion sort: stable, so the far ground's sectors
+            //and a kind's batches keep their order, and the list is a few dozen long
+            List<Job> jobs = colliders._jobs;
+            for (int i = 1; i < jobs.Count; i++)
+            {
+                Job job = jobs[i];
+                int at = i;
+                for (; at > 0 && jobs[at - 1].Radius > job.Radius; at--) jobs[at] = jobs[at - 1];
+                jobs[at] = job;
+            }
+
+            while (colliders.Pending && jobs[colliders._nextJob].Radius < BAND_RADIUS) colliders.BuildMore();
+
+            return colliders;
+        }
+
+        //A scene with no ground: nothing of the polar grid, and no island's outside, which a ground alone could bring a
+        //ball back to
+        private SceneColliders(Simulation simulation, BufferPool bufferPool, SceneSolids solids)
+        {
+            _simulation = simulation;
+            _bufferPool = bufferPool;
+            _solids = solids;
+            _radii = _cos = _sin = _heights = Array.Empty<float>();
+        }
+
+        private static SceneColliders BuildGround(Simulation simulation, BufferPool bufferPool, SceneSolids solids,
             int nearSectors, int farSectors)
         {
             (float Radius, float Y)[] outline = IslandMesh.SolidOutline(ArenaIsland.RADIUS, ArenaIsland.EDGE_HEIGHT);
@@ -281,18 +379,40 @@ namespace Prazsky.BS3D.Physics
                 colliders.Add(buffer, written, count);
             }
 
+            for (int sector = 0; sector < colliders._farSectors; sector++)
+                colliders._jobs.Add(new Job(JobKind.FarGround, sector, 1, BAND_RADIUS));
+
             return colliders;
         }
 
         /// <summary>
-        /// Builds one more sector of the ground past <see cref="BAND_RADIUS"/>, if any is left: the host calls it once a
-        /// frame while <see cref="Pending"/>, between steps (it adds a static).
+        /// Builds one more piece of what is past <see cref="BAND_RADIUS"/>, if any is left, the nearest first: a sector
+        /// of ground, a mesh of the scene's surfaces, or <see cref="PRIMITIVE_BATCH"/> of its boxes or cylinders. The
+        /// host calls it while <see cref="Pending"/>, between steps (it adds statics): once a frame at the least, and
+        /// again inside the same frame for as long as it has the time to give.
         /// </summary>
         public void BuildMore()
         {
             if (!Pending) return;
 
-            int sector = _farBuilt++;
+            Job job = _jobs[_nextJob++];
+            switch (job.Kind)
+            {
+                case JobKind.FarGround: BuildFarGround(job.From); break;
+                case JobKind.Surface: BuildSurface(job.From); break;
+                case JobKind.Boxes: BuildBoxes(job.From, job.Count); break;
+                default: BuildCylinders(job.From, job.Count); break;
+            }
+        }
+
+        /// <summary>Builds all that is left at once: a check or a measurement that wants the whole of it now.</summary>
+        public void BuildRest()
+        {
+            while (Pending) BuildMore();
+        }
+
+        private void BuildFarGround(int sector)
+        {
             int from = sector * SEGMENTS / _farSectors, to = (sector + 1) * SEGMENTS / _farSectors;
             int count = (to - from) * 2 * (_radii.Length - 1 - _bandRing);
 
@@ -304,10 +424,197 @@ namespace Prazsky.BS3D.Physics
             Add(buffer, written, count);
         }
 
-        /// <summary>Builds all that is left of the far ground at once: a check or a measurement that wants the whole of it now.</summary>
-        public void BuildRest()
+        /// <summary>
+        /// Sorts the scene's triangles into the meshes they will be built as (see the class remarks) and queues one job
+        /// a mesh. A triangle goes where its middle lies; one with a point that is not a number, or with no area, is
+        /// refused (<see cref="Refused"/>), since either would poison its mesh's bounds.
+        /// </summary>
+        private void SortSurfaces()
         {
-            while (Pending) BuildMore();
+            ReadOnlySpan<Microsoft.Xna.Framework.Vector3> points = _solids.Triangles;
+            int triangles = points.Length / 3;
+            if (triangles == 0) return;
+
+            int bands = SURFACE_BANDS.Length + 1;
+            int meshes = SURFACE_SECTORS * bands * 2;
+            int[] meshOf = new int[triangles];
+            int[] counts = new int[meshes + 1];
+
+            for (int t = 0; t < triangles; t++)
+            {
+                Vector3 a = points[t * 3].ToNumerics(), b = points[t * 3 + 1].ToNumerics(), c = points[t * 3 + 2].ToNumerics();
+                Vector3 middle = (a + b + c) / 3f;
+                float area = Vector3.Cross(b - a, c - a).LengthSquared();
+
+                //A NaN fails every comparison, so both tests are written to pass only a number
+                if (!(area > 1e-12f) || !float.IsFinite(middle.X + middle.Y + middle.Z))
+                {
+                    meshOf[t] = -1;
+                    Refused++;
+                    continue;
+                }
+
+                float radius = MathF.Sqrt(middle.X * middle.X + middle.Z * middle.Z);
+                int band = 0;
+                while (band < SURFACE_BANDS.Length && radius >= SURFACE_BANDS[band]) band++;
+
+                float turn = MathF.Atan2(middle.Z, middle.X) / MathF.Tau;
+                int sector = (int)((turn - MathF.Floor(turn)) * SURFACE_SECTORS) % SURFACE_SECTORS;
+                int over = middle.Y >= CLEAR_HEIGHT ? 1 : 0;
+
+                meshOf[t] = (band * 2 + over) * SURFACE_SECTORS + sector;
+                counts[meshOf[t] + 1]++;
+            }
+
+            //Counts into starts, then each triangle into its mesh's run
+            for (int m = 0; m < meshes; m++) counts[m + 1] += counts[m];
+
+            _surfaceStart = counts;
+            _surfaceOrder = new int[counts[meshes]];
+            int[] next = new int[meshes];
+
+            for (int t = 0; t < triangles; t++)
+            {
+                int mesh = meshOf[t];
+                if (mesh >= 0) _surfaceOrder[counts[mesh] + next[mesh]++] = t;
+            }
+
+            Triangles += _surfaceOrder.Length;
+
+            for (int m = 0; m < meshes; m++)
+            {
+                if (counts[m + 1] == counts[m]) continue;
+
+                int band = m / SURFACE_SECTORS / 2;
+                _jobs.Add(new Job(JobKind.Surface, m, 1, band == 0 ? 0f : SURFACE_BANDS[band - 1]));
+            }
+        }
+
+        private void BuildSurface(int mesh)
+        {
+            ReadOnlySpan<Microsoft.Xna.Framework.Vector3> points = _solids.Triangles;
+            int from = _surfaceStart[mesh], count = _surfaceStart[mesh + 1] - from;
+
+            _bufferPool.Take<Triangle>(count, out Buffer<Triangle> buffer);
+
+            for (int i = 0; i < count; i++)
+            {
+                int t = _surfaceOrder[from + i] * 3;
+                buffer[i] = new Triangle(points[t].ToNumerics(), points[t + 1].ToNumerics(), points[t + 2].ToNumerics());
+            }
+
+            Add(buffer, count, count);
+        }
+
+        /// <summary>
+        /// Orders the scene's boxes and cylinders by how near the axis each can reach and queues them in runs of
+        /// <see cref="PRIMITIVE_BATCH"/>; what can reach inside <see cref="BAND_RADIUS"/> is a run of its own, built
+        /// with the world. One with a size that is not a number, or none, is refused.
+        /// </summary>
+        private void SortPrimitives()
+        {
+            ReadOnlySpan<SolidBox> boxes = _solids.Boxes;
+            float[] reach = new float[boxes.Length];
+            _boxOrder = new int[boxes.Length];
+            int kept = 0;
+
+            for (int b = 0; b < boxes.Length; b++)
+            {
+                Microsoft.Xna.Framework.Vector3 size = boxes[b].Size, centre = boxes[b].Centre;
+                if (!(MathF.Min(size.X, MathF.Min(size.Y, size.Z)) > 1e-4f) || !float.IsFinite(size.X + size.Y + size.Z)
+                    || !float.IsFinite(centre.X + centre.Y + centre.Z))
+                {
+                    Refused++;
+                    continue;
+                }
+
+                //However it is turned, it reaches no nearer than its middle less half its diagonal
+                reach[kept] = MathF.Sqrt(centre.X * centre.X + centre.Z * centre.Z) - size.Length() * 0.5f;
+                _boxOrder[kept++] = b;
+            }
+
+            Queue(JobKind.Boxes, reach, ref _boxOrder, kept);
+
+            ReadOnlySpan<SolidCylinder> cylinders = _solids.Cylinders;
+            reach = new float[cylinders.Length];
+            _cylinderOrder = new int[cylinders.Length];
+            kept = 0;
+
+            for (int c = 0; c < cylinders.Length; c++)
+            {
+                SolidCylinder cylinder = cylinders[c];
+                Microsoft.Xna.Framework.Vector3 centre = cylinder.Centre, axis = cylinder.Axis;
+                if (!(cylinder.Radius > 1e-4f) || !(cylinder.Length > 1e-4f) || !float.IsFinite(cylinder.Radius + cylinder.Length)
+                    || !float.IsFinite(centre.X + centre.Y + centre.Z) || !(MathF.Abs(axis.LengthSquared() - 1f) < 1e-3f))
+                {
+                    Refused++;
+                    continue;
+                }
+
+                reach[kept] = MathF.Sqrt(centre.X * centre.X + centre.Z * centre.Z) - cylinder.Radius - cylinder.Length * 0.5f;
+                _cylinderOrder[kept++] = c;
+            }
+
+            Queue(JobKind.Cylinders, reach, ref _cylinderOrder, kept);
+        }
+
+        //Sorts a kind's primitives by reach and queues them: those inside the band as one run, the rest in batches
+        private void Queue(JobKind kind, float[] reach, ref int[] order, int kept)
+        {
+            Array.Resize(ref order, kept);
+            if (kept == 0) return;
+
+            Array.Sort(reach, order, 0, kept);
+
+            int near = 0;
+            while (near < kept && reach[near] < BAND_RADIUS) near++;
+            if (near > 0) _jobs.Add(new Job(kind, 0, near, 0f));
+
+            for (int from = near; from < kept; from += PRIMITIVE_BATCH)
+                _jobs.Add(new Job(kind, from, Math.Min(PRIMITIVE_BATCH, kept - from), reach[from]));
+        }
+
+        private void BuildBoxes(int from, int count)
+        {
+            ReadOnlySpan<SolidBox> boxes = _solids.Boxes;
+            for (int i = from; i < from + count; i++)
+            {
+                SolidBox box = boxes[_boxOrder[i]];
+                Microsoft.Xna.Framework.Quaternion turned = box.Orientation;
+                Add(box.Centre.ToNumerics(), new Quaternion(turned.X, turned.Y, turned.Z, turned.W),
+                    _simulation.Shapes.Add(new Box(box.Size.X, box.Size.Y, box.Size.Z)));
+            }
+        }
+
+        private void BuildCylinders(int from, int count)
+        {
+            ReadOnlySpan<SolidCylinder> cylinders = _solids.Cylinders;
+            for (int i = from; i < from + count; i++)
+            {
+                SolidCylinder cylinder = cylinders[_cylinderOrder[i]];
+                Add(cylinder.Centre.ToNumerics(), FromUp(cylinder.Axis.ToNumerics()),
+                    _simulation.Shapes.Add(new Cylinder(cylinder.Radius, cylinder.Length)));
+            }
+        }
+
+        //The turn that carries a Bepu cylinder's own axis, Y, onto a unit direction
+        private static Quaternion FromUp(Vector3 axis)
+        {
+            float dot = axis.Y;
+            if (dot > 0.99999f) return Quaternion.Identity;
+            if (dot < -0.99999f) return new Quaternion(1f, 0f, 0f, 0f);
+
+            Vector3 about = Vector3.Cross(Vector3.UnitY, axis);
+            return Quaternion.Normalize(new Quaternion(about.X, about.Y, about.Z, 1f + dot));
+        }
+
+        private void Add(Vector3 centre, Quaternion orientation, TypedIndex shape)
+        {
+            Quaternion unit = Quaternion.Normalize(orientation);
+            if (!float.IsFinite(unit.X + unit.Y + unit.Z + unit.W)) unit = Quaternion.Identity;
+
+            StaticHandle handle = _simulation.Statics.Add(new StaticDescription(centre, unit, shape));
+            _statics.Add(handle.Value);
         }
 
         //The ground's height at a vertex of the grid, sampled once: the scenes' fields are the dear part of the build
@@ -329,17 +636,19 @@ namespace Prazsky.BS3D.Physics
         /// <summary>
         /// The radii of the ground's rings, from the drum's foot out: <see cref="NEAR_STEP"/> apart for
         /// <see cref="NEAR_REACH"/> past the island's radius, then each a facet's width past the last, so the ground's
-        /// quads stay about square all the way to <see cref="FAR_RADIUS"/>.
+        /// quads stay about square all the way to <see cref="FAR_RADIUS"/>, or to <paramref name="reach"/> where the
+        /// scene's ground ends sooner (a tent's wall), the last ring then standing exactly on it.
         /// </summary>
-        internal static float[] RingRadii(float footRadius)
+        internal static float[] RingRadii(float footRadius, float reach = float.PositiveInfinity)
         {
             List<float> radii = new();
             float radius = footRadius;
+            float far = MathF.Min(FAR_RADIUS, reach);
 
-            for (; radius < ArenaIsland.RADIUS + NEAR_REACH; radius += NEAR_STEP) radii.Add(radius);
-            for (float grow = 1f + MathF.Tau / SEGMENTS; radius < FAR_RADIUS; radius *= grow) radii.Add(radius);
+            for (; radius < ArenaIsland.RADIUS + NEAR_REACH && radius < far; radius += NEAR_STEP) radii.Add(radius);
+            for (float grow = 1f + MathF.Tau / SEGMENTS; radius < far; radius *= grow) radii.Add(radius);
 
-            radii.Add(radius);
+            radii.Add(reach < FAR_RADIUS ? reach : radius);
             return radii.ToArray();
         }
 
@@ -401,7 +710,8 @@ namespace Prazsky.BS3D.Physics
         /// scenery is given its contact (<see cref="Catch"/>); a ball down on it is slowed (<see cref="DRAG_SECONDS"/>,
         /// <see cref="ROLLING_RESISTANCE"/>), its spin by the same share as its speed, so a rolling ball goes on rolling
         /// rather than being left to skid. A sleeping ball is skipped, and a ball brought to a stop here is what lets its
-        /// body sleep. A ball within <see cref="CLEAR_RADIUS"/> of the axis costs one compare.
+        /// body sleep. A ball within <see cref="CLEAR_RADIUS"/> of the axis and under <see cref="CLEAR_HEIGHT"/>, where no
+        /// scene static reaches, costs two compares.
         /// <para>
         /// <b>Slowed only with the ground under it</b> (<see cref="GROUND_REACH"/>, one ray straight down, cast for a
         /// ball that touches something and no other): a ball in the air is not held, whatever it knocks against on the
@@ -423,12 +733,12 @@ namespace Prazsky.BS3D.Physics
                 if (!body.Exists || !body.Awake) continue;
 
                 Vector3 at = body.Pose.Position;
-                if (at.X * at.X + at.Z * at.Z < CLEAR_RADIUS * CLEAR_RADIUS) continue;
+                if (at.Y < CLEAR_HEIGHT && at.X * at.X + at.Z * at.Z < CLEAR_RADIUS * CLEAR_RADIUS) continue;
 
                 ref BodyVelocity velocity = ref body.Velocity;
                 float speed = velocity.Linear.Length();
 
-                if (speed * dt >= CATCH_TRAVEL) Catch(at, ref velocity, speed, dt);
+                if (speed * dt >= CATCH_TRAVEL && Catch(at, ref velocity, speed, dt)) _struck.Add(balls[i]);
 
                 if (!IsDown(body) || !GroundUnder(at)) continue;
 
@@ -456,7 +766,8 @@ namespace Prazsky.BS3D.Physics
         /// <see cref="IMPACT_FRICTION"/> of what was taken off across it. The step then lands the ball on the surface
         /// and the solver has it from there; nothing is moved by hand.
         /// </summary>
-        private void Catch(Vector3 at, ref BodyVelocity velocity, float speed, float dt)
+        /// <returns>Whether the ball was stopped: it is against the scenery when this step ends.</returns>
+        private bool Catch(Vector3 at, ref BodyVelocity velocity, float speed, float dt)
         {
             NearestScenery nearest = new() { Statics = _statics };
             Vector3 direction = velocity.Linear / speed;
@@ -466,20 +777,20 @@ namespace Prazsky.BS3D.Physics
             _simulation.RayCast(at, direction, reach, _bufferPool, ref nearest);
             if (!nearest.Hit) _simulation.RayCast(at + SEAM_ASIDE, direction, reach, _bufferPool, ref nearest);
             if (!nearest.Hit) _simulation.RayCast(at + SEAM_ACROSS, direction, reach, _bufferPool, ref nearest);
-            if (!nearest.Hit) return;
+            if (!nearest.Hit) return false;
 
             //The face's own normal, on the side the ray came from, whatever length the ray test left it at
             float length = nearest.Normal.Length();
-            if (length < 1e-8f) return;
+            if (length < 1e-8f) return false;
 
             Vector3 normal = nearest.Normal / length;
             float nearing = -Vector3.Dot(velocity.Linear, normal);
-            if (nearing <= 0f) return;
+            if (nearing <= 0f) return false;
 
             //How far the ball's surface stands off the plane it is nearing, zero or under for one already in touch
             float clearance = nearest.T * -Vector3.Dot(direction, normal) - BallsConstraintsBuilder.BALL_RADIUS;
             float allowed = MathF.Max(clearance, 0f) / dt;
-            if (nearing <= allowed) return;
+            if (nearing <= allowed) return false;
 
             float taken = nearing - allowed;
             Vector3 along = velocity.Linear + normal * nearing;
@@ -488,6 +799,28 @@ namespace Prazsky.BS3D.Physics
             if (alongSpeed > 1e-5f) along *= MathF.Max(0f, 1f - IMPACT_FRICTION * taken / alongSpeed);
 
             velocity.Linear = along - normal * allowed;
+            return true;
+        }
+
+        /// <summary>
+        /// Decides as misses the shots <see cref="Hold"/> has stopped against the scenery since this was last asked, and
+        /// answers how many of them were still undecided: the host scores each as the miss a shot on the stone is. Called
+        /// after the step, when its contacts have been handled, so a shot that landed on the cluster in that step is the
+        /// cluster's. See the class remarks for why the handler's own contact cannot be waited for; a ball that is no
+        /// shot, or a shot decided already, counts for nothing here.
+        /// </summary>
+        public int DecideStruck(PhysicsWorld world)
+        {
+            int decided = 0;
+
+            for (int i = 0; i < _struck.Count; i++)
+            {
+                BodyReference body = _struck[i].BallReference;
+                if (body.Exists && world.DecideMiss(body)) decided++;
+            }
+
+            _struck.Clear();
+            return decided;
         }
 
         //Whether the scenery itself is within GROUND_REACH under a point

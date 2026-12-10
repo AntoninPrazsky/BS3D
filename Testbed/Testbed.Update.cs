@@ -1,5 +1,6 @@
 using Microsoft.Xna.Framework;
 using Prazsky.BS3D.Physics;
+using Prazsky.Core.Render;
 using Prazsky.Core.Tools;
 using System;
 using System.Globalization;
@@ -103,11 +104,20 @@ namespace Testbed
                 //Not gated on a map: the whole point is to install one on top of whatever is running
                 _switchMapDriver?.Update((float)gameTime.ElapsedGameTime.TotalSeconds);
 
-                //Nor is this: the scenery's colliders stand round the island whatever hangs over it
+                //Nor is this: the scenery's colliders stand round the island whatever hangs over it. A city's towers are
+                //this host's own to hand out (#1344: no backdrop holds a city), every other scene's outline its backdrop's
                 if (_options.ColliderCheck && !_colliderCheckBegun)
                 {
                     _colliderCheckBegun = true;
-                    _colliderCheck = Diagnostics.ColliderCheck.Begin(_world, _sceneRenderer, _scene, _shotBalls, _fallingBalls);
+
+                    SceneSolids solids = null;
+                    if (_scene is SceneKind.City or SceneKind.NeonCity)
+                    {
+                        if (_city != null) solids = SceneSolids.City(_city, KILL_PLANE_Y);
+                    }
+                    else if (!_sceneRenderer.TryGetSolids(_scene, out solids)) solids = null;
+
+                    _colliderCheck = Diagnostics.ColliderCheck.Begin(_world, solids, _scene, _shotBalls, _fallingBalls, KILL_PLANE_Y);
                     InvalidateOverlay();
                 }
 

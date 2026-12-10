@@ -71,7 +71,7 @@ namespace Prazsky.Core.Render
 
         //The cube's faces as (out, right, up), the bottom left out: straight down from the centre the shell stands sixty units
         //under the bed, which covers it from every lens inside the hall
-        private static readonly (Vector3 Out, Vector3 Right, Vector3 Up)[] FACES =
+        internal static readonly (Vector3 Out, Vector3 Right, Vector3 Up)[] FACES =
         {
             (Vector3.UnitX, -Vector3.UnitZ, Vector3.UnitY),
             (-Vector3.UnitX, Vector3.UnitZ, Vector3.UnitY),
@@ -153,6 +153,22 @@ namespace Prazsky.Core.Render
                 Vector2.Lerp(a.TextureCoordinate, b.TextureCoordinate, t));
 
         /// <summary>
+        /// Half the side of the square the bed's grid covers: the hall's widest wall at the waterline and thirty units past
+        /// it. The one copy: the collider's bed is gridded over the same square (<see cref="CavernSolids"/>), so its points
+        /// fall on the drawn grid's.
+        /// </summary>
+        internal static float BedExtent(CavernChamber chamber)
+        {
+            float extent = 0f;
+            for (int b = 0; b < 360; b++)
+            {
+                float bearing = b * MathHelper.TwoPi / 360f;
+                extent = MathF.Max(extent, chamber.WallAtWater(MathF.Cos(bearing), MathF.Sin(bearing)));
+            }
+            return MathF.Min(extent + 30f, 700f);
+        }
+
+        /// <summary>
         /// The lake's bed as a grid, and round every rock island its cells subdivided <see cref="Detail.IslandSubdivision"/>
         /// times each way: an island eight to seventeen units across on a grid three units a cell came out a faceted pyramid.
         /// Where a subdivided cell meets a plain one, its points along the shared edge lie on that edge's straight line, so the
@@ -161,13 +177,7 @@ namespace Prazsky.Core.Render
         private static void AddFloor(CavernChamber chamber, Detail detail, List<VertexPositionNormalTexture> vertices, List<int> indices)
         {
             int n = detail.FloorCells;
-            float extent = 0f;
-            for (int b = 0; b < 360; b++)
-            {
-                float bearing = b * MathHelper.TwoPi / 360f;
-                extent = MathF.Max(extent, chamber.WallAtWater(MathF.Cos(bearing), MathF.Sin(bearing)));
-            }
-            extent = MathF.Min(extent + 30f, 700f);
+            float extent = BedExtent(chamber);
 
             int side = n + 1;
             float cell = 2f * extent / n;

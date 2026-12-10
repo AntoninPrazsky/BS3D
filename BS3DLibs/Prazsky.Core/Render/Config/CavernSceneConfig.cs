@@ -76,8 +76,9 @@ namespace Prazsky.Core.Render
     /// <summary>The lake: a still black mirror over a rocky bed.</summary>
     public sealed class CavernWaterConfig
     {
-        /// <summary>The lake's surface. Below the drain's kill plane, so a ball that falls through the funnel is culled
-        /// before it would visibly reach water it can never splash.</summary>
+        /// <summary>The lake's surface. It stands over the hosts' kill plane and nothing is solid about it: a ball that
+        /// falls through the funnel, or comes down in the lake, goes into the black water with no splash and is culled
+        /// under it.</summary>
         public float LevelY { get; set; } = -34f;
 
         /// <summary>What the water scatters back out of its depths (linear, very dark teal).</summary>

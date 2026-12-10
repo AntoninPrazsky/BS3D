@@ -1,3 +1,4 @@
+using Microsoft.Xna.Framework;
 using Prazsky.BS3D.GameStructure;
 using Prazsky.BS3D.Physics;
 using Prazsky.Core.Render;
@@ -77,9 +78,36 @@ namespace BS3D.Screens
         /// </summary>
         internal const int COLLIDER_EVERY_SLICES = 100;
 
-        //A level ground at the drum's foot: what is compiled here is the builders, and a scene's own field is compiled
-        //by the scene, which plants on it as it loads
-        private static readonly SceneSolids LEVEL_GROUND = new((x, z) => ArenaIsland.TOP_Y - ArenaIsland.EDGE_HEIGHT);
+        /// <summary>How many statics <see cref="LEVEL_GROUND"/> makes besides its ground's (#1344): a box near the island
+        /// and a batch and one of them far, so the far boxes come in two pieces; a cylinder near and one far; a facet near
+        /// and one far, each a mesh.</summary>
+        internal const int PROP_STATICS = (1 + SceneColliders.PRIMITIVE_BATCH + 1) + 2 + 2;
+
+        //A level ground at the drum's foot with a box, a cylinder and a facet near it and far from it (#1344): what is
+        //compiled here is the builders, every kind of them, and a scene's own field and outline are compiled by the scene
+        private static readonly SceneSolids LEVEL_GROUND = WarmScene();
+
+        private static SceneSolids WarmScene()
+        {
+            float ground = ArenaIsland.TOP_Y - ArenaIsland.EDGE_HEIGHT;
+
+            var boxes = new System.Collections.Generic.List<SolidBox> { new(new Vector3(50f, ground + 1f, 0f), new Vector3(2f)) };
+            for (int far = 0; far <= SceneColliders.PRIMITIVE_BATCH; far++)
+                boxes.Add(new SolidBox(new Vector3(0f, ground + 1f, 120f + far), new Vector3(1f)));
+
+            SolidCylinder[] cylinders =
+            {
+                SolidCylinder.Upright(0f, -50f, ground, ground + 4f, 1f),
+                SolidCylinder.Between(new Vector3(-200f, ground + 1f, 0f), new Vector3(-204f, ground + 1f, 2f), 1f),
+            };
+
+            SolidSurface surface = new();
+            foreach (float radius in new[] { 50f, 200f })
+                surface.Facing(new Vector3(radius, ground + 2f, 40f), new Vector3(radius + 4f, ground + 2f, 40f),
+                    new Vector3(radius, ground + 2f, 44f), new Vector3(radius, ground + 9f, 41f));
+
+            return new SceneSolids((x, z) => ground).With(boxes, cylinders, surface.Points);
+        }
 
         /// <summary>Enough steps for <see cref="SECONDS"/> at any machine's pace: the bench's figures are not read.</summary>
         private const int STEPS = 4000;

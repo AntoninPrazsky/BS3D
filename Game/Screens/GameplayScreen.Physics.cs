@@ -51,7 +51,8 @@ namespace BS3D.Screens
             //And the crates (#257) after the wells, in the order the landing preview takes them: the step's forces, then
             //the step's flight bounced off any crate in it
             //And the scenery's hold on what has left the island (#1343), last: a shot it catches is one the wells and the
-            //crates have finished with. Nothing on a level whose scene has no collider.
+            //crates have finished with, and is named after the step (StepPhysics, DecideStruck). Nothing on a level whose
+            //scene has no collider.
             _world.PerStepForces = dt =>
             {
                 _gravityWells.ApplyTo(_shotBalls, dt);
@@ -89,14 +90,14 @@ namespace BS3D.Screens
         }
 
         /// <summary>
-        /// The scene's own outline in this level's world (#1343): its ground round the island and the island's outside, so
-        /// a ball that leaves the island comes down on what is drawn, and the count of how many may lie there. Neither
-        /// on a scene with no collider, with the scenery off (<c>BS3DGame.TryGetSceneSolids</c>) or under
+        /// The scene's own outline in this level's world (#1343, #1344): its ground round the island and the island's
+        /// outside, and what stands on that ground or closes it in (towers, a tent, a hall's rock, trunks), so a ball
+        /// that leaves the island comes down on what is drawn or stops against it, and the count of how many may lie
+        /// there. Neither on a scene with no collider, with the scenery off (<c>BS3DGame.TryGetSceneSolids</c>) or under
         /// <c>nocolliders</c>: the level then plays as every level did, the kill plane taking what leaves.
         /// <para>
-        /// Here the island's outside and the ground near it; the far ground follows a sector a frame
-        /// (<see cref="StepPhysics"/>, <see cref="SceneColliders.BuildMore"/>), and the second <c>[colliders]</c> line
-        /// says when it is whole.
+        /// Here what stands within <see cref="SceneColliders.BAND_RADIUS"/>; what is further out follows over the next
+        /// frames (<see cref="BuildMoreScenery"/>), and the second <c>[colliders]</c> line says when it is whole.
         /// </para>
         /// </summary>
         private void BuildSceneColliders()
@@ -104,34 +105,67 @@ namespace BS3D.Screens
             _scenery = null;
             _litter = null;
 
-            if (_test.NoSceneColliders || !Game.TryGetSceneSolids(out SceneSolids solids)) return;
+            if (_test.NoSceneColliders) return;
+
+            //A scene that builds its outline off the frame (the cavern's hall and rock) is waited for here when the level
+            //starts before it is done: a level entered within half a second of its scene being chosen, which a script does
+            //and a player all but cannot (the picker has had the scene up since the pointer came to rest on the tile, and
+            //a chapter's intro has waited for the hall already). The line below says when it happened
+            long asked = System.Diagnostics.Stopwatch.GetTimestamp();
+            if (!Game.TryGetSceneSolids(out SceneSolids solids)) return;
+            double waited = System.Diagnostics.Stopwatch.GetElapsedTime(asked).TotalMilliseconds;
 
             long started = System.Diagnostics.Stopwatch.GetTimestamp();
             _scenery = SceneColliders.Build(_world.Simulation, _world.BufferPool, solids);
             _litter = new SceneryLitter();
             _sceneryFarMilliseconds = 0.0;
             _sceneryFarLongest = 0.0;
+            _sceneryFarFrames = 0;
 
+            //Scene data a collider could not be made of is left out and the level starts; the line says how much
+            string refused = _scenery.Refused == 0 ? "" : $", {_scenery.Refused} boxes, cylinders or triangles of the scene refused";
             Console.WriteLine(FormattableString.Invariant(
-                $"[colliders] the island and the ground near it: {_scenery.Statics} statics built in {System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds:0.0} ms, the far ground to follow"));
+                $"[colliders] near the island: {_scenery.Statics} statics built in {System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds:0.0} ms, ")
+                + (_scenery.Pending ? "what is far to follow" : FormattableString.Invariant($"and nothing is far: {_scenery.Triangles} triangles")) + refused
+                + (waited < 1.0 ? "" : FormattableString.Invariant($", after {waited:0} ms waiting for the scene's outline")));
         }
 
-        //What the far ground's sectors took to build, in all and the longest of them, for the line that closes the build
-        private double _sceneryFarMilliseconds, _sceneryFarLongest;
+        /// <summary>
+        /// What a frame gives the scenery's far work beyond the one piece it always builds, in milliseconds
+        /// (<see cref="BuildMoreScenery"/>): a far piece is a few tenths of one once the builders are warm, so the
+        /// cavern's fifty-odd and the aurora's ninety are whole in a quarter of a second and not in one and a half,
+        /// and a frame on a slow machine, where one piece is already over this, builds that one and no more.
+        /// </summary>
+        private const double SCENERY_BUILD_MILLISECONDS = 1.0;
 
-        //One more sector of the far ground, on a frame that still owes one (#1343)
+        //What the far work took to build, in all and the longest piece of it, and over how many frames, for the line
+        //that closes the build
+        private double _sceneryFarMilliseconds, _sceneryFarLongest;
+        private int _sceneryFarFrames;
+
+        //More of what is far (#1343, #1344), on a frame that still owes some: one piece, and further pieces while the
+        //frame has spent under SCENERY_BUILD_MILLISECONDS on them
         private void BuildMoreScenery()
         {
-            long started = System.Diagnostics.Stopwatch.GetTimestamp();
-            _scenery.BuildMore();
+            double spent = 0.0;
+            _sceneryFarFrames++;
 
-            double took = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
-            _sceneryFarMilliseconds += took;
-            _sceneryFarLongest = Math.Max(_sceneryFarLongest, took);
+            do
+            {
+                long started = System.Diagnostics.Stopwatch.GetTimestamp();
+                _scenery.BuildMore();
+
+                double took = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+                spent += took;
+                _sceneryFarLongest = Math.Max(_sceneryFarLongest, took);
+            }
+            while (_scenery.Pending && spent < SCENERY_BUILD_MILLISECONDS);
+
+            _sceneryFarMilliseconds += spent;
 
             if (!_scenery.Pending)
                 Console.WriteLine(FormattableString.Invariant(
-                    $"[colliders] whole: {_scenery.Triangles} triangles in {_scenery.Statics} statics, the far ground built over its frames in {_sceneryFarMilliseconds:0.0} ms, the longest {_sceneryFarLongest:0.0} ms"));
+                    $"[colliders] whole: {_scenery.Triangles} triangles in {_scenery.Statics} statics, what is far built over {_sceneryFarFrames} frames in {_sceneryFarMilliseconds:0.0} ms, the longest piece {_sceneryFarLongest:0.0} ms"));
         }
 
         #region The simulation's frame
@@ -151,7 +185,8 @@ namespace BS3D.Screens
             //written to prevent. See GravityWells.
             _gravityWells.Refresh(_physicsBalls);
 
-            //The scenery's far ground, a sector a frame until it is whole (#1343): before the steps, since it adds a static
+            //What of the scenery is far, a little a frame until it is whole (#1343, #1344): before the steps, since it adds
+            //statics
             if (_scenery is { Pending: true }) BuildMoreScenery();
 
             _physicsAccumulator += elapsed;
@@ -183,6 +218,19 @@ namespace BS3D.Screens
                 _windClock += PHYSICS_TIMESTEP;
 
                 _world.Step(PHYSICS_TIMESTEP, _processContacts);
+
+                //The shots the scenery stopped in that step (#1344), each the miss a shot on the stone is. A roof stands over
+                //the island (the big top's canvas, the cavern's vault), where no escape has decided the shot yet, and a ball
+                //brought exactly into touch under it may never make the contact the handler waits for: measured, three
+                //shots in five fired up at the canvas were still undecided three seconds on. After the step, so a shot that
+                //landed on the cluster in it is the cluster's; OnShotSpent's own rule holds it once the level is over
+                if (_scenery != null)
+                    for (int struck = _scenery.DecideStruck(_world); struck > 0; struck--) OnShotSpent();
+
+                //And the shots that left the island in it (#230, #1325). By the step and not by the frame (#1344): a tower
+                //stands fifteen units past where an escape is decided, a long frame's flight, and which of the two a frame
+                //saw first (the shot out past the island, or already spent on the tower) must not be what counts it
+                WatchForEscapes();
 
                 //A shot seen above the death line has crossed it for real when it comes back under (#822): what the
                 //side cut's cull asks, rather than which way the ball is moving. Per step, like the poses above

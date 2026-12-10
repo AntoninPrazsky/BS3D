@@ -1799,9 +1799,8 @@ namespace BS3D.Screens
                 Game.Rumble.Kick(BLAST_PAD_LEFT * blastJolt, BLAST_PAD_RIGHT * blastJolt, BLAST_PAD_SECONDS);
             }
 
-            //The impossible shot (#230): the shots in the air watched for three escapes in a row from one pose, and a
-            //hole that is open stepped on the same time as the blasts, being a thing in the world like them
-            WatchForEscapes();
+            //The impossible shot (#230): a hole that is open, stepped on the same time as the blasts, being a thing in the
+            //world like them. The shots in the air are watched for an escape after each step (StepPhysics)
             _wormhole.Update(worldElapsed, Game.Audio);
 
             //And the frame this level actually costs, judged where it is paid. The probe used to run under the

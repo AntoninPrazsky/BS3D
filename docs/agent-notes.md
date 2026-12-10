@@ -20,6 +20,15 @@ Pravidla:
 
 ---
 
+## 2026-12-10 — #1344 fyzikální obrysy scén, etapa 2 — desktop RDT-PC, Claude Code
+
+- Majitel (12-09): etapa 1 „funguje dobře“, pokračovat.
+- **Hotovo:** minutá střela se zastaví o věže obou měst, o stan a hlediště šapitó, o skálu a dno jeskyně, o rekvizity louky a o smrky, pahýly a kameny polární záře. Co je daleko, staví se po snímcích (1 ms). Popis: „The scenery's colliders“ v `docs/game-session/physics-in-the-game.md`.
+- ⚠ Pod střechou (plachta, klenba) střela zastavená rukou nemusí dostat kontakt: rozhoduje ji `DecideStruck` po kroku. `WatchForEscapes` běží po každém kroku.
+- ⚠ Test, který měří kolidér proti kolidéru, mutaci nevidí (římsa věže, sukně smrku): měřit proti kreslené scéně. `collidercheck` ve scéně bez země neuměl selhat, dokud nepočítal kuličky ztracené a utopené v rekvizitě.
+- Měřeno: krok Girandole +0,006 ms (město), +0,011 (neon).
+- Otevřené: verdikt oka (#1344); #1345 (ostatní scény, Potato).
+
 ## 2026-12-09 — #1278 Bridge povýšen, devátý v Poušti — desktop RDT-PC, Claude Code
 
 - Vlastník: vypadá dobře, baví, délka sedí; může se prověsit, což se mu líbí. Zůstává 9.

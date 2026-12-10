@@ -91,6 +91,8 @@ namespace Prazsky.Core.Render
             var occupied = new List<(float X, float Z, float R)>();
             var buckets = new List<ScatterBucket>();
             var treeFigures = new List<PlantFigure>();
+            var solidBoxes = new List<SolidBox>();
+            var solidCylinders = new List<SolidCylinder>();
 
             //How steep the ground is at a point: the cut one, which is what decides where a thing may stand on both paths, and
             //the one this planting stands on, which decides how far a foot is sunk into it so its downhill side is not in the air
@@ -170,6 +172,11 @@ namespace Prazsky.Core.Render
                 treeInstances[m].Add(planted);
                 treeFigures.Add(PlantFigure.Of(tree.Crown.BoundingSphere, planted.World, tree.BaseRadius));
                 occupied.Add((x, z, tree.CrownReach * scale * 0.75f));
+
+                //The bole, from under the ground to the fork: one column, a little over the bole's own radius (it is 1.08 of it
+                //over most of its height and flares below). The limbs and the crown are leaves and air to a ball
+                solidCylinders.Add(SolidCylinder.Between(Vector3.Transform(new Vector3(0f, -TRUNK_FOOT, 0f), planted.World),
+                    Vector3.Transform(tree.Fork, planted.World), tree.TrunkRadius * TRUNK_SOLID * scale));
             }
 
             //Where the footpath arrives: the biggest oak on the knoll's top, a bench under it looking back over the
@@ -184,6 +191,8 @@ namespace Prazsky.Core.Render
                 //(BENCH_SCALE), so the instance's own scale stays 1 and BENCH_OUT is in world units.
                 (float bx, float bz, float yaw) = BenchStand(knollX, knollZ);
                 benchInstances.Add(At(bx, bz, 1f, yaw, BENCH_SINK, 0f, 0f));
+                AddBox(solidBoxes, benchInstances[0].World, BENCH_SEAT_CENTRE, BENCH_SEAT_SIZE);
+                AddBox(solidBoxes, benchInstances[0].World, BENCH_BACK_CENTRE, BENCH_BACK_SIZE);
                 benchFigure = BenchFigure(knollX, knollZ, stand(bx, bz));
                 benchFeet = BenchFeet(knollX, knollZ, stand, drawnOn);
             }
@@ -348,6 +357,16 @@ namespace Prazsky.Core.Render
                     i++;
                 }
             }
+
+            //A bale is exactly its cylinder, lying along its own X a radius over its pivot
+            foreach (ModelInstance planted in baleInstances)
+                solidCylinders.Add(SolidCylinder.Between(
+                    Vector3.Transform(new Vector3(-BALE_HALF_LENGTH, BALE_RADIUS, 0f), planted.World),
+                    Vector3.Transform(new Vector3(BALE_HALF_LENGTH, BALE_RADIUS, 0f), planted.World),
+                    BALE_RADIUS * new Vector3(planted.World.M11, planted.World.M12, planted.World.M13).Length()));
+
+            //A fence span is a board to a ball: it passes neither between the rails nor under the lower one
+            foreach (ModelInstance planted in fenceInstances) AddBox(solidBoxes, planted.World, FENCE_SOLID_CENTRE, FENCE_SOLID_SIZE);
 
             var baleFigures = new List<PlantFigure>(baleInstances.Count);
             foreach (ModelInstance planted in baleInstances) baleFigures.Add(PlantFigure.Of(BaleBounds, planted.World, 0f));
@@ -544,7 +563,50 @@ namespace Prazsky.Core.Render
             solids.Add(benchFigure);
 
             Figures = new MeadowFigures(treeFigures, benchFigure, baleFigures, solids);
+
+            //The boulders: a worn dome, flat on top, as the cylinder that stands inside it
+            for (int m = 0; m < rockMeshes.Length; m++)
+                foreach (ModelInstance planted in rockInstances[m])
+                    solidCylinders.Add(SolidCylinder.Standing(planted.World, -ROCK_FOOT, rockMeshes[m].Height * ROCK_SOLID_HEIGHT,
+                        rockMeshes[m].Radius * ROCK_SOLID_RADIUS));
+
+            SolidBoxes = solidBoxes;
+            SolidCylinders = solidCylinders;
         }
+
+        /// <summary>
+        /// What of the planting a ball meets (#1344, <see cref="SceneSolids"/>): the old trees' boles up to the fork, the
+        /// hay bales, the boulders, the bench and the fences' spans. Left out: the crowns and the limbs, the shrubs and the
+        /// hedgerows (leaves), the stones on the bank and by the water (under a ball's size), the grass and the reeds.
+        /// </summary>
+        public IReadOnlyCollection<SolidBox> SolidBoxes { get; }
+
+        /// <inheritdoc cref="SolidBoxes"/>
+        public IReadOnlyCollection<SolidCylinder> SolidCylinders { get; }
+
+        //How far under its pivot a bole's and a boulder's collider is carried (the meshes start 0.6 under theirs, and a
+        //boulder is sunk a quarter of its size), and how much of its bole's radius and of its own dome a collider takes
+        private const float TRUNK_FOOT = 1f, TRUNK_SOLID = 1.1f;
+        private const float ROCK_FOOT = 1f, ROCK_SOLID_RADIUS = 0.75f, ROCK_SOLID_HEIGHT = 0.85f;
+
+        //The bench as two boards in its own frame (BenchWorld), in the mesh's own units times BENCH_SCALE
+        //(MeadowBenchGeometry): the seat from its front edge's top (0.47) down to the ground, as deep as from the rear feet
+        //to the front ones, and the back over it up to the uprights' tops (0.92), an upright board as thick as the back's
+        //rake carries its slats (from z -0.22 at the seat to -0.36 at the top), on the side away from the arena (-Z)
+        private static readonly Vector3 BENCH_SEAT_CENTRE = new(0f, 0.235f * BENCH_SCALE, 0f);
+        private static readonly Vector3 BENCH_SEAT_SIZE = new(MeadowBenchGeometry.LENGTH * BENCH_SCALE, 0.47f * BENCH_SCALE, 0.6f * BENCH_SCALE);
+        private static readonly Vector3 BENCH_BACK_CENTRE = new(0f, 0.695f * BENCH_SCALE, -0.29f * BENCH_SCALE);
+        private static readonly Vector3 BENCH_BACK_SIZE = new(MeadowBenchGeometry.LENGTH * BENCH_SCALE, 0.45f * BENCH_SCALE, 0.14f * BENCH_SCALE);
+
+        //A fence's span as a board: from its post to the next along its own X, from the ground to over the upper rail, the
+        //rails' own offset to one side (FenceMesh)
+        private static readonly Vector3 FENCE_SOLID_CENTRE = new(FENCE_SPAN * 0.5f, 0.575f * FENCE_SCALE, 0.06f * FENCE_SCALE);
+        private static readonly Vector3 FENCE_SOLID_SIZE = new(FENCE_SPAN + 0.1f * FENCE_SCALE, 1.15f * FENCE_SCALE, 0.175f * FENCE_SCALE);
+
+        //A box in an instance's own frame, carried into the world: the instances here are turned and moved, never scaled.
+        //Internal for the logic tests, which cannot build the planting and hold this on a frame of the same making
+        internal static void AddBox(List<SolidBox> boxes, in Matrix world, Vector3 centre, Vector3 size) =>
+            boxes.Add(new SolidBox(Vector3.Transform(centre, world), size, Quaternion.CreateFromRotationMatrix(world)));
 
         //How far past the brook's water a bank stone lies at least (#892): on its margin, just over the water; and where a reed
         //stands from, past the water's edge (in the shallows), to the top of the earth step, and its base's radius at scale 1

@@ -170,6 +170,13 @@ namespace Prazsky.Core.Render
             return (r - roofA) / roofB;
         }
 
+        /// <summary>The tent as a ball meets it (#1344): the pass's own solids off the same config (<see cref="SceneSolids.Circus"/>).</summary>
+        public override bool TryGetSolids(out SceneSolids solids)
+        {
+            solids = SceneSolids.Circus(_config);
+            return true;
+        }
+
         /// <inheritdoc/>
         public override void OnDetailChanged(float sceneDetail)
         {
