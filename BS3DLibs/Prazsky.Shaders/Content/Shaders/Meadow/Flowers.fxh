@@ -69,6 +69,39 @@ float FlowerProfile(float species, float reach, float rho, out float slope)
     return cup * reach * rho * sqrt(rho);
 }
 
+//ITS STEM, in world units: the species' height, its own roll and the blades' patches of taller grass, and never shorter than
+//its head is wide, so a big head clears the grass it stands in
+float FlowerStemLength(MeadowFlower flower, float2 root, float reach)
+{
+    HASH seed3 = HashSalt(flower.seed, 3u);
+    float tall = 0.5 + saturate(GradientNoise2(root * 0.22 + 3.3) * 0.6 + 0.5);
+    return max(FLOWER_STEM * FlowerStemShare(flower.species) * (0.85 + 0.45 * HashBits(seed3, 0u, 8u)) * tall,
+        1.2 * reach * step(flower.species, 3.5));
+}
+
+//HOW FAR ITS TOP IS LAID OVER, standing whole: the wind lays it over as it lays the grass (WindGust), and it nods on its own;
+//and its own lean and the sun's way, both level, which turn its head (FlowerFace)
+float3 FlowerBend(MeadowFlower flower, float2 root, float stem, float range, out float3 lean, out float3 sunward)
+{
+    HASH seed3 = HashSalt(flower.seed, 3u);
+    float gust = WindGust(root, WindDirection, MeadowTime, WindRippleFrequency,
+        WindRippleSpeed / max(WindRippleFrequency, 1e-4), BladePixel * range);
+    float nod = sin(MeadowTime * (1.1 + 0.7 * HashBits(seed3, 8u, 6u)) + 6.2831853 * HashBits(seed3, 14u, 6u));
+    float yaw = HashBits(seed3, 20u, 6u) * 6.2831853;
+    lean = float3(cos(yaw), 0.0, sin(yaw));
+    float3 downwind = float3(WindDirection.x, 0.0, WindDirection.y);
+    sunward = float3(SunDirection.x, 0.0, SunDirection.z);
+    sunward /= max(length(sunward), 1e-4);
+    float3 bend = stem * (lean * (0.12 * HashBits(seed3, 26u, 6u)) + downwind * (0.06 + 0.1 * (gust * 0.5 + 0.5) + 0.025 * nod));
+    return bend;
+}
+
+//The way its head faces standing whole: up its bent stem, a little to the sun and to its own lean
+float3 FlowerFace(float3 bend, float stem, float3 sunward, float3 lean)
+{
+    return normalize(float3(0.0, 1.0, 0.0) + 2.0 * bend / max(stem, 1e-3) + 0.35 * sunward + 0.2 * lean);
+}
+
 FlowerVertexOutput MeadowFlowersVS(FlowerVertexInput input)
 {
     FlowerVertexOutput output = (FlowerVertexOutput)0;
@@ -95,12 +128,8 @@ FlowerVertexOutput MeadowFlowersVS(FlowerVertexInput input)
     if (kept <= 0.0) return output;
     float stand = 1.0 - smoothstep(FlowerStand.y, FlowerStand.z, range);
 
-    //ITS STEM: the species' height, its own roll and the blades' patches of taller grass, and never shorter than its head is
-    //wide, so a big head clears the grass it stands in
-    HASH seed3 = HashSalt(flower.seed, 3u);
-    float tall = 0.5 + saturate(GradientNoise2(root * 0.22 + 3.3) * 0.6 + 0.5);
-    float stem = max(FLOWER_STEM * FlowerStemShare(flower.species) * (0.85 + 0.45 * HashBits(seed3, 0u, 8u)) * tall,
-        1.2 * reach * step(flower.species, 3.5));
+    //ITS STEM (FlowerStemLength)
+    float stem = FlowerStemLength(flower, root, reach);
 
     //Off the lens' frustum, as the blades: the point half up its stem further past a side than the flower reaches from it, or
     //behind the lens. From there the head's middle is at most 0.59 of the stem away (half of it up, and its bend, at most 0.31
@@ -112,16 +141,9 @@ FlowerVertexOutput MeadowFlowersVS(FlowerVertexInput input)
         || abs(rough.y) > rough.w + (Projection[1][1] + 1.0) * extent)
         return output;
 
-    //The wind lays it over as it lays the grass (WindGust), and it nods on its own; its own lean, and its head turned to the sun
-    float gust = WindGust(root, WindDirection, MeadowTime, WindRippleFrequency,
-        WindRippleSpeed / max(WindRippleFrequency, 1e-4), BladePixel * range);
-    float nod = sin(MeadowTime * (1.1 + 0.7 * HashBits(seed3, 8u, 6u)) + 6.2831853 * HashBits(seed3, 14u, 6u));
-    float yaw = HashBits(seed3, 20u, 6u) * 6.2831853;
-    float3 lean = float3(cos(yaw), 0.0, sin(yaw));
-    float3 downwind = float3(WindDirection.x, 0.0, WindDirection.y);
-    float3 sunward = float3(SunDirection.x, 0.0, SunDirection.z);
-    sunward /= max(length(sunward), 1e-4);
-    float3 bend = stem * (lean * (0.12 * HashBits(seed3, 26u, 6u)) + downwind * (0.06 + 0.1 * (gust * 0.5 + 0.5) + 0.025 * nod));
+    //The wind lays it over, it nods, it leans its own way and turns its head to the sun (FlowerBend)
+    float3 lean, sunward;
+    float3 bend = FlowerBend(flower, root, stem, range, lean, sunward);
 
     float3 base = float3(root.x, ground - BLADE_SINK, root.y);
     float height = (stem + BLADE_SINK) * stand;
@@ -147,7 +169,7 @@ FlowerVertexOutput MeadowFlowersVS(FlowerVertexInput input)
         float profileSlope;
         float rise = FlowerProfile(flower.species, reach, rho, profileSlope);
 
-        float3 up = normalize(float3(0.0, 1.0, 0.0) + 2.0 * bend / max(stem, 1e-3) + 0.35 * sunward + 0.2 * lean);
+        float3 up = FlowerFace(bend, stem, sunward, lean);
         float3 bz = normalize(cross(float3(1.0, 0.0, 0.0), up));
         float3 bx = cross(up, bz);
         float3 standing = top + bx * offset.x + up * rise + bz * offset.y;
