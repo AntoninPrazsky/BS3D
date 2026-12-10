@@ -146,18 +146,35 @@ namespace Prazsky.BS3D.Physics
         private const float DRUM_SKIRT = 1f;
 
         /// <summary>
-        /// The time a ball rolling on the scenery loses 63 % of its speed in, in seconds. Bepu's spheres carry no rolling
-        /// resistance (friction resists sliding, not rolling) and the integrator no damping, which is right for the dish,
-        /// where a ball has to reach the drain, and wrong for a meadow: a ball there rolled until it ran out of ground.
+        /// How hard the grass, the sand or the snow brakes a ball rolling on the scenery, per unit of its speed: a drag
+        /// that grows with the square of the speed, so a shot that skids in at a grazing angle is braked hard and a ball
+        /// rolling down a slope hardly. Bepu's spheres carry no rolling resistance (friction resists sliding, not rolling)
+        /// and the integrator no damping, which is right for the dish, where a ball has to reach the drain, and wrong for a
+        /// meadow: a ball there rolled until it ran out of ground. A drag in proportion to the speed brakes a slow roll as
+        /// hard as a fast one, so whatever stops a skid in time holds the roll down a hillside to a crawl.
+        /// <para>
+        /// Measured with <see cref="ROLLING_RESISTANCE"/> (#1347): a ball let go on a long slope rolls at 0.8 units a second
+        /// after eight seconds down 6°, 2.0 down 10°, 3.5 down 20° and 4.4 down 30°; pushed along level ground it stops
+        /// 1.5 units on from 2 units a second, 9.3 from 10 and 37 from a skid at 190, every one within 5.3 seconds.
+        /// </para>
         /// </summary>
-        public const float DRAG_SECONDS = 0.5f;
+        public const float ROLLING_DRAG = 0.15f;
 
         /// <summary>
         /// What the ground takes off a rolling ball's speed besides, as a share of gravity: a constant pull, so a slow
-        /// ball stops in a finite time rather than creeping for ever, and stays where it stopped on any slope whose sine
-        /// is under this (about 24°). On a steeper one it rolls on down, slowly.
+        /// ball stops in a finite time rather than creeping for ever. A ball rolling without slipping is pulled down a
+        /// slope at 5/7 of gravity's share along it, so one that has stopped stays only where the slope's sine is under
+        /// 7/5 of this, about 4.8°: on anything a player sees as a slope it rolls on down (#1347, where at 0.4 a ball that
+        /// rolled up a hillside of up to 34° stayed where it stopped).
         /// </summary>
-        public const float ROLLING_RESISTANCE = 0.4f;
+        public const float ROLLING_RESISTANCE = 0.06f;
+
+        /// <summary>
+        /// <see cref="ROLLING_RESISTANCE"/> on steps the scene draws as a smooth slope (<see cref="SceneSolids.Steps"/>,
+        /// the big top's seats): a ball that stops there stays, as it would on a step, on a slope of up to 34° (the seats'
+        /// rake is 25.5°).
+        /// </summary>
+        public const float STEP_RESISTANCE = 0.4f;
 
         /// <summary>
         /// How far a ball has to travel in one step for <see cref="Catch"/> to look ahead of it, in world units: half its
@@ -730,9 +747,9 @@ namespace Prazsky.BS3D.Physics
         /// <summary>
         /// The scenery's hold on the loose balls, for one step: the host's <c>PhysicsWorld.PerStepForces</c> calls it with
         /// its shots and with its released balls, before the step integrates them. A fast ball about to reach the
-        /// scenery is given its contact (<see cref="Catch"/>); a ball down on it is slowed (<see cref="DRAG_SECONDS"/>,
-        /// <see cref="ROLLING_RESISTANCE"/>), its spin by the same share as its speed, so a rolling ball goes on rolling
-        /// rather than being left to skid. A sleeping ball is skipped, and a ball brought to a stop here is what lets its
+        /// scenery is given its contact (<see cref="Catch"/>); a ball down on it is slowed (<see cref="ROLLING_DRAG"/>,
+        /// <see cref="ROLLING_RESISTANCE"/>, <see cref="STEP_RESISTANCE"/> on steps), its spin by the same share as its
+        /// speed, so a rolling ball goes on rolling rather than being left to skid. A sleeping ball is skipped, and a ball brought to a stop here is what lets its
         /// body sleep. A ball within <see cref="CLEAR_RADIUS"/> of the axis and under <see cref="CLEAR_HEIGHT"/>, where no
         /// scene static reaches, costs two compares.
         /// <para>
@@ -746,8 +763,10 @@ namespace Prazsky.BS3D.Physics
         /// <param name="gravityY">The world's gravity, negative.</param>
         public void Hold(List<PhysicsBall> balls, float dt, float gravityY = Constants.EARTH_GRAVITY)
         {
-            float keep = MathF.Exp(-dt / DRAG_SECONDS);
+            float drag = ROLLING_DRAG * dt;
             float shed = ROLLING_RESISTANCE * -gravityY * dt;
+            float shedOnSteps = STEP_RESISTANCE * -gravityY * dt;
+            Func<float, float, bool> steps = _solids.Steps;
 
             //Indexed: a List<T> on a per-step path
             for (int i = 0; i < balls.Count; i++)
@@ -765,8 +784,10 @@ namespace Prazsky.BS3D.Physics
 
                 if (!IsDown(body) || !GroundUnder(at)) continue;
 
+                //The drag's exact step, v / (1 + k v dt), which no speed can overshoot past zero
                 speed = velocity.Linear.Length();
-                float kept = speed * keep - shed;
+                float lost = steps != null && steps(at.X, at.Z) ? shedOnSteps : shed;
+                float kept = speed / (1f + drag * speed) - lost;
 
                 if (kept <= 0f)
                 {

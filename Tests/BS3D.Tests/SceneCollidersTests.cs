@@ -387,6 +387,96 @@ namespace BS3D.Tests
             Assert.True(MathF.Abs(held.Clearance(stopped)) <= NEAR_ALLOWANCE);
         }
 
+        //A ground level round the island that rises beyond HILLSIDE_FOOT along +X at a slope: a hillside facing the island
+        private static SceneSolids Hillside(float degrees)
+        {
+            float rise = MathF.Tan(degrees * MathF.PI / 180f);
+            return new SceneSolids((x, z) => HILLSIDE_FOOT_Y + MathF.Max(0f, x - HILLSIDE_FOOT) * rise);
+        }
+
+        private const float HILLSIDE_FOOT = 40f, HILLSIDE_FOOT_Y = -13.5f;
+
+        //Off the ground's radial seams (SceneColliders.SEGMENTS round), where the ray down would meet no facet
+        private const float HILLSIDE_Z = 3.7f;
+
+        /// <summary>
+        /// The owner's note on #1344's verdict (#1347): a ball shot up a hillside rolled up it and stayed where it stopped.
+        /// One sent up a 12° slope at 8 units a second climbs, stops and rolls back down past where it set off. Seen to
+        /// fail with <see cref="SceneColliders.ROLLING_RESISTANCE"/> at 0.4, its value before: the ball stayed at the top
+        /// of its climb.
+        /// </summary>
+        [Fact]
+        public void ABallThatRollsUpAHillsideRollsBackDown()
+        {
+            const float degrees = 12f;
+            using Scenery scenery = new(Hillside(degrees));
+
+            PhysicsBall ball = scenery.SetDown(60f, HILLSIDE_Z);
+            float up = degrees * MathF.PI / 180f;
+            ball.BallReference.Velocity.Linear = new Vec3(MathF.Cos(up), MathF.Sin(up), 0f) * 8f;
+
+            float highest = 60f;
+            scenery.Run(8f, () => highest = MathF.Max(highest, ball.BallReference.Pose.Position.X));
+
+            float x = ball.BallReference.Pose.Position.X;
+            Assert.True(highest > 62f, FormattableString.Invariant($"the ball climbed only to {highest:0.00}: the test shows nothing"));
+            Assert.True(x < 58f, FormattableString.Invariant($"a ball that climbed from 60 to {highest:0.00} came back only to {x:0.00}"));
+        }
+
+        /// <summary>
+        /// A ball let go at rest rolls down a slope a player sees as one and stays on ground that is all but level, where
+        /// its body sleeps (#1347): 8° and 3°, either side of the 4.8° <see cref="SceneColliders.ROLLING_RESISTANCE"/>
+        /// holds a ball on. Seen to fail with it at 0.4 (the ball on 8° stayed) and at 0.02 (the one on 3° rolled on).
+        /// </summary>
+        [Fact]
+        public void ABallLetGoOnASlopeRollsDownItAndOneOnLevelGroundStays()
+        {
+            using Scenery steep = new(Hillside(8f)), gentle = new(Hillside(3f));
+            PhysicsBall rolls = steep.SetDown(60f, HILLSIDE_Z), stays = gentle.SetDown(60f, HILLSIDE_Z);
+
+            steep.Run(4f);
+            gentle.Run(4f);
+
+            float rolled = 60f - rolls.BallReference.Pose.Position.X, crept = 60f - stays.BallReference.Pose.Position.X;
+            Assert.True(rolled > 2f, FormattableString.Invariant($"a ball let go on an 8° slope rolled {rolled:0.00} down it in four seconds"));
+            Assert.True(MathF.Abs(crept) < 0.05f, FormattableString.Invariant($"a ball let go on a 3° slope moved {crept:0.000}"));
+            Assert.False(stays.BallReference.Awake, "a ball at rest on all but level ground did not go to sleep");
+        }
+
+        /// <summary>
+        /// The big top's seats are steps the pass draws as a smooth 25.5° rake (<see cref="SceneSolids.Steps"/>): a ball
+        /// let go on them stays, as on a step, where on a hillside as steep it rolls down (#1347). The same rake without its
+        /// steps is the failing branch, built here every run: the same ball rolls down it. An outline with more standing
+        /// on it (<see cref="SceneSolids.With"/>) keeps its steps.
+        /// </summary>
+        [Fact]
+        public void ABallOnTheBigTopsSeatsStaysWhereItIs()
+        {
+            CircusSceneConfig config = new();
+            SceneSolids tent = SceneSolids.Circus(config);
+            SceneSolids smooth = new(tent.Ground, tent.GroundReach, null, null, tent.Triangles.ToArray());
+            Assert.NotNull(tent.Steps);
+            Assert.NotNull(tent.With(null, null, null).Steps);
+
+            //Halfway up the rake, across the tent from the entrance, the ball's centre a radius off the cone
+            CircusSeatingConfig seats = config.Seating;
+            float slope = seats.RowRise / seats.RowDepth, radius = 70f;
+            float bearing = (seats.EntranceBearingDegrees + 180f) * MathF.PI / 180f;
+            float rakeY = config.Ring.FloorY + seats.RowRise + (radius - seats.InnerRadius) * slope;
+            Vec3 at = new(MathF.Cos(bearing) * radius, rakeY + RADIUS * MathF.Sqrt(1f + slope * slope) + 0.01f, MathF.Sin(bearing) * radius);
+
+            using Scenery onSteps = new(tent), onRamp = new(smooth);
+            PhysicsBall stays = onSteps.Loose(at), rolls = onRamp.Loose(at);
+
+            onSteps.Run(4f);
+            onRamp.Run(4f);
+
+            float down = radius - Distance(rolls), moved = Vec3.Distance(at, stays.BallReference.Pose.Position);
+            Assert.True(down > 2f, FormattableString.Invariant($"on the rake without its steps the ball came only {down:0.00} down: the test shows nothing"));
+            Assert.True(moved < 0.1f, FormattableString.Invariant($"a ball let go on the seats moved {moved:0.000}"));
+            Assert.False(stays.BallReference.Awake, "a ball at rest on the seats did not go to sleep");
+        }
+
         /// <summary>
         /// The ground holds what is on it and nothing in the air: two balls that go over the edge touching each other fall
         /// as fast as one alone. A drop spills over the rim in bunches, and two balls knocked together carry a constraint

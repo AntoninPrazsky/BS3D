@@ -62,6 +62,13 @@ namespace Prazsky.Core.Render
         /// </summary>
         public float GroundReach { get; }
 
+        /// <summary>
+        /// Where the scene draws steps as a smooth slope, over a world point: the big top's seats, whose rows the pass
+        /// paints on the cone it traces. A ball at rest there stays, as it would on a step, where on the ground it would
+        /// roll down a slope as steep (<c>SceneColliders.STEP_RESISTANCE</c>, #1347). Null for a scene with none.
+        /// </summary>
+        public Func<float, float, bool> Steps { get; init; }
+
         /// <summary>The scene's boxes: a city's towers.</summary>
         public ReadOnlySpan<SolidBox> Boxes => _boxes;
 
@@ -128,7 +135,7 @@ namespace Prazsky.Core.Render
             }
 
             return new SceneSolids(Ground, GroundReach, Joined(_boxes, boxes), Joined(_cylinders, cylinders),
-                Joined(_triangles, triangles));
+                Joined(_triangles, triangles)) { Steps = Steps };
         }
 
         /// <summary>The meadow: its carved field under the bank its scatter builds (<see cref="MeadowScatter"/>).</summary>
@@ -206,7 +213,8 @@ namespace Prazsky.Core.Render
         /// crown's band and the disc that caps it; and the king poles as cylinders up to the canvas.
         /// <para>
         /// Left out: the truss ring and its lamps (the lamps turn), the bulb strings and the footlights (glows), and the
-        /// arch painted on the wall. The rake is the smooth cone the pass traces, not steps.
+        /// arch painted on the wall. The rake is the smooth cone the pass traces, not steps, and it is the outline's
+        /// <see cref="Steps"/>, so a ball holds on it as on a step.
         /// </para>
         /// </summary>
         internal static SceneSolids Circus(CircusSceneConfig config)
@@ -277,7 +285,12 @@ namespace Prazsky.Core.Render
                     floorY, CanvasY(tent.KingPoleRadius), tent.KingPoleThickness));
             }
 
-            return new SceneSolids((_, _) => floorY, tent.WallRadius, null, cylinders, surface.Points);
+            //The rake is steps, so a ball that stops on it stays: everything between the seats' front and back edges
+            float inner = seats.InnerRadius * seats.InnerRadius, outerEdge = seats.OuterRadius * seats.OuterRadius;
+            return new SceneSolids((_, _) => floorY, tent.WallRadius, null, cylinders, surface.Points)
+            {
+                Steps = (x, z) => x * x + z * z >= inner && x * x + z * z <= outerEdge,
+            };
         }
 
         //The field with the island's bank over it, as everything planted on the bank stands (IslandBerm.SurfaceY)

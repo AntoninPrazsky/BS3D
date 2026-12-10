@@ -267,6 +267,22 @@ namespace Testbed.Diagnostics
         }
 
         //How far a point stands off a box: nothing inside it
+        /// <summary>
+        /// A slope a ball should not stop on, in degrees: the ground lets a ball that has stopped go on any slope over
+        /// about 4.8° (<see cref="SceneColliders.ROLLING_RESISTANCE"/>), so one at rest on ground steeper than this is held
+        /// by something else, a prop or another ball, or by the hold itself if it has gone wrong (#1347).
+        /// </summary>
+        private const float STEEP_DEGREES = 6f;
+
+        //How steep the scene's ground is under a point, in degrees, from its heights a quarter of a unit either side
+        private float Steepness(float x, float z)
+        {
+            const float h = 0.25f;
+            float dx = (_solids.Ground(x + h, z) - _solids.Ground(x - h, z)) / (2f * h);
+            float dz = (_solids.Ground(x, z + h) - _solids.Ground(x, z - h)) / (2f * h);
+            return MathHelper.ToDegrees(MathF.Atan(MathF.Sqrt(dx * dx + dz * dz)));
+        }
+
         private static float Off(in SolidBox box, Vector3 point)
         {
             Vector3 local = Vector3.Transform(point - box.Centre, Quaternion.Conjugate(box.Orientation));
@@ -332,6 +348,11 @@ namespace Testbed.Diagnostics
             float worst = 0f;
             System.Numerics.Vector3 worstAt = default;
 
+            //The ring balls at rest, how many on ground steeper than STEEP_DEGREES, and the steepest (#1347)
+            int resting = 0, restingSteep = 0;
+            float steepest = 0f;
+            System.Numerics.Vector3 steepestAt = default;
+
             //The props, boxes then cylinders: against its own, on the ground, somewhere else, gone, sunk in its own
             int[,] props = new int[2, 5];
             SolidBox[] boxes = _solids.Boxes.ToArray();
@@ -371,6 +392,18 @@ namespace Testbed.Diagnostics
                         lying[let.Index]++;
                         lowest[let.Index] = MathF.Min(lowest[let.Index], clearance);
                         highest[let.Index] = MathF.Max(highest[let.Index], clearance);
+
+                        if (ground && !body.Awake)
+                        {
+                            resting++;
+                            float steep = Steepness(at.X, at.Z);
+                            if (steep > STEEP_DEGREES) restingSteep++;
+                            if (steep > steepest)
+                            {
+                                steepest = steep;
+                                steepestAt = at;
+                            }
+                        }
                         if (MathF.Abs(clearance) <= ALLOWANCE) break;
 
                         off++;
@@ -423,6 +456,10 @@ namespace Testbed.Diagnostics
                     : FormattableString.Invariant(
                         $"[collidercheck]   dropped at {RADII[ring]:0.0}: {lying[ring]} of {dropped[ring]} there, {lowest[ring]:+0.00;-0.00;0.00} to {highest[ring]:+0.00;-0.00;0.00} off the ground"));
             }
+
+            if (resting > 0)
+                Console.WriteLine(FormattableString.Invariant(
+                    $"[collidercheck]   at rest: {resting} of the rings' balls, {restingSteep} on ground steeper than {STEEP_DEGREES:0}°, the steepest {steepest:0.0}° at ({steepestAt.X:0.0}, {steepestAt.Z:0.0})"));
 
             string[] names = { "boxes", "cylinders" };
             int lost = 0, sunk = 0;
