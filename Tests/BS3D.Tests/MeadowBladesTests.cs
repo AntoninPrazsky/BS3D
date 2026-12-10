@@ -255,7 +255,7 @@ namespace BS3D.Tests
                 Assert.Contains(term, gate.Groups[1].Value);
 
             Assert.Contains("blades ? MeadowBlades.SWARD : 0f", backdrop);
-            Assert.Matches(@"#if\s+!OPENGL\s*\n\s*#include\s+""Meadow/Blades\.fxh""\s*\n\s*#include\s+""Meadow/Flowers\.fxh""\s*\n\s*#include\s+""Meadow/Butterflies\.fxh""\s*\n\s*#endif",
+            Assert.Matches(@"#if\s+!OPENGL\s*\n\s*#include\s+""Meadow/Blades\.fxh""\s*\n\s*#include\s+""Meadow/Flowers\.fxh""\s*\n\s*#include\s+""Meadow/Butterflies\.fxh""\s*\n\s*#include\s+""Meadow/Dragonflies\.fxh""\s*\n\s*#endif",
                 Repository.Text("BS3DLibs", "Prazsky.Shaders", "Content", "Shaders", "Meadow.fx").Replace("\r", ""));
         }
     }
