@@ -41,7 +41,7 @@ namespace Prazsky.BS3D.Physics
     /// the one before. The stiff lattice spreads momentum to the whole cluster within a few steps anyway, so where it
     /// starts decides only how hard the first sockets are stretched: handed to one ball, the whole share stretched its
     /// sockets past what a heavy ball does (<see cref="BallsConstraintsBuilder.HEAVY_MASS_RATIO"/>'s envelope). And no
-    /// ball's velocity changes by more than <see cref="MAX_KICK"/>, which bounds a shot into the tip of a strand, where
+    /// ball's velocity changes by more than the feel's kick (<see cref="Feel.MaxKick"/>, 12 as shipped), which bounds a shot into the tip of a strand, where
     /// the walk finds three balls to share what a block shares among thirty, and every shot a kind may one day carry much
     /// more momentum in (#1033's Fire Ball). ⚠ It bounds a ball's speed, not what a piece then does to the links it hangs
     /// by: on a thinly linked level a hit piece swings on them and opens them, by up to 0.12 of a diameter at the shipped
@@ -105,7 +105,8 @@ namespace Prazsky.BS3D.Physics
 
         /// <summary>
         /// The most one ball's velocity is changed by, in units a second, whatever the shot carried and however few balls
-        /// the walk found to share it.
+        /// the walk found to share it: <see cref="Feel.Original"/>'s, and what <see cref="Apply"/> and <see cref="Deliver"/>
+        /// take when no feel's is passed. The game passes its feel's (<see cref="Feel.Stronger"/>'s 12 as shipped).
         /// </summary>
         public const float MAX_KICK = 8f;
 
@@ -196,7 +197,7 @@ namespace Prazsky.BS3D.Physics
         /// <summary>
         /// The share of its momentum a shot of <paramref name="kind"/> hands the cluster. Every kind the gun fires today
         /// takes <see cref="MOMENTUM_SHARE"/>; a kind built to hit harder (#1033's Fire Ball, which tunnels through the
-        /// map) states its own here, and <see cref="MAX_KICK"/> still bounds what any one ball takes.
+        /// map) states its own here, and the feel's kick (<see cref="Feel.MaxKick"/>) still bounds what any one ball takes.
         /// </summary>
         public static float ShareFor(BallKind kind) => kind switch
         {
@@ -267,7 +268,7 @@ namespace Prazsky.BS3D.Physics
         /// <param name="origin">The cell the shot struck: the one it landed in, or the ball it was refused at.</param>
         /// <param name="impulse">World space, see <see cref="ImpulseOf"/>.</param>
         /// <param name="reach">Hops through the sockets; <see cref="REACH"/> as shipped.</param>
-        /// <param name="maxKick">The most one ball's velocity changes by; <see cref="MAX_KICK"/> as shipped.</param>
+        /// <param name="maxKick">The most one ball's velocity changes by: the feel's (<see cref="Feel.MaxKick"/>, 12 as shipped).</param>
         /// <param name="hopFalloff">What each hop weighs against the one before; <see cref="HOP_FALLOFF"/> as shipped.</param>
         public Result Apply(Simulation simulation, PhysicsBall[,,] balls, XZLevel origin, Vector3 impulse,
             int reach = REACH, float maxKick = MAX_KICK, float hopFalloff = HOP_FALLOFF)
@@ -297,7 +298,7 @@ namespace Prazsky.BS3D.Physics
         /// since a sleeping island is not integrated, and the structure is then settled (<see cref="SETTLE_SECONDS"/>) if
         /// any of it still hangs. The walk is spent by it.
         /// </summary>
-        /// <param name="maxKick">The most one ball's velocity changes by; <see cref="MAX_KICK"/> as shipped.</param>
+        /// <param name="maxKick">The most one ball's velocity changes by: the feel's (<see cref="Feel.MaxKick"/>, 12 as shipped).</param>
         /// <param name="hopFalloff">What each hop weighs against the one before; <see cref="HOP_FALLOFF"/> as shipped.</param>
         public Result Deliver(Simulation simulation, PhysicsBall[,,] balls, Vector3 impulse, float maxKick = MAX_KICK,
             float hopFalloff = HOP_FALLOFF)

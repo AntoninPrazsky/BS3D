@@ -69,11 +69,11 @@ namespace BS3D.Tests
 
         /// <summary>
         /// How much further than the landing alone the push may open a socket the level hung by, as a share of a diameter
-        /// (#1342). <b>A line drawn over what ships, not what the eye takes</b>: at the shipped feel, over the 140 shipped
+        /// (#1342). <b>A line drawn over the rows tested here and all of v1.0's seventy, not what the eye takes</b>: at the shipped feel, over the 140 shipped
         /// levels and five aims each (<see cref="TheReportSaysHowFarAPushOpensTheSockets"/>), the median level's worst aim
         /// adds 0.025, 28 levels add more than 0.05 and 8 more than 0.1, the thinly linked ones (3.6 sockets a ball at their
         /// median, 4.1 at the others'): of v1.0's seventy Tightrope 0.120, Juggler, Sandbags, Bunting and Chandelier 0.10 to
-        /// 0.11 and Crane 0.095, and outside them Volley 0.153. The socket then stands more than a twentieth of a ball past
+        /// 0.11 and Crane 0.095, and outside them Volley 0.153, over the line and not a row. The socket then stands more than a twentieth of a ball past
         /// its rest for about a second, while the piece swings. Held under what the push did handed to the struck ball alone (0.2 to 0.8; a lattice visibly torn stands at
         /// 0.4, <see cref="BallsConstraintsBuilder.HEAVY_MASS_RATIO"/>'s sweep). It was 0.05 while the push was the original
         /// feel on blocks, sheets and two-wide strands, which measured 0.02. The owner picked this feel in play (2026-11-26)

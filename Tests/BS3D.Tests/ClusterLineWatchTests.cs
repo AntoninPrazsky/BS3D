@@ -1,4 +1,5 @@
 using Prazsky.BS3D.Levels;
+using System;
 using Xunit;
 
 namespace BS3D.Tests
@@ -97,6 +98,28 @@ namespace BS3D.Tests
             watch.Update(ClusterHang.DEATH_Y + 0.1f, 1f / 60f);
             Assert.False(watch.Cutting);
             Assert.False(watch.WindowSpent);
+        }
+
+        /// <summary>
+        /// What the game does with the two flags (#1334), read off the source: no game frame runs here. <c>Shoot</c> refuses a
+        /// shot out loud once the window is spent, before anything leaves the barrel; the verdict waits for a shot already
+        /// in the air, at most <c>LINE_SHOT_WAIT_SECONDS</c>, with the net still heard cutting; and the window running holds
+        /// the cut's sound.
+        /// </summary>
+        [Fact]
+        public void TheGameLocksTheGunAndWaitsForTheShotInTheAir()
+        {
+            string shoot = Repository.Body(Repository.Code("Game", "Screens", "GameplayScreen.Input.cs"), "private void Shoot(");
+            int gate = shoot.IndexOf("if (_run.LineWatch.WindowSpent)", StringComparison.Ordinal);
+            Assert.True(gate >= 0, "Shoot never asks whether the line's window is spent");
+            Assert.Matches(@"^if \(_run\.LineWatch\.WindowSpent\)\s*\{\s*Game\.Audio\.PlayShotRefused\(\);\s*return;", shoot[gate..]);
+            Assert.True(gate < shoot.IndexOf("_shotBalls.Add(", StringComparison.Ordinal), "a shot leaves the barrel before the line's gate is asked");
+
+            string lost = Repository.Body(Repository.Code("Game", "Screens", "GameplayScreen.Rules.cs"), "private void CheckLevelLost(");
+            Assert.Matches(@"if \(AnyShotUndecided\(\) && _run\.LineWatch\.BelowLineSeconds < CLUSTER_BELOW_LINE_GRACE \+ LINE_SHOT_WAIT_SECONDS\)\s*\{[^}]*Game\.Audio\.HoldLineCutting\(1f\);", lost);
+            int wait = lost.IndexOf("if (AnyShotUndecided()", StringComparison.Ordinal);
+            Assert.True(wait < lost.IndexOf("BeginLineLoss(", StringComparison.Ordinal), "the loss is begun before the wait for a shot in the air");
+            Assert.Matches(@"if \(_run\.LineWatch\.Cutting\)\s*\{\s*Game\.Audio\.HoldLineCutting\(_run\.LineWatch\.BelowLineSeconds / CLUSTER_BELOW_LINE_GRACE\);", lost);
         }
 
         [Fact]
