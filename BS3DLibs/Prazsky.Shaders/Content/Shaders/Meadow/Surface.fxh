@@ -11,15 +11,16 @@ static const float GRASS_FBM_GAIN = 5.0;
 //grass feature of the relief (GrassReliefFrequency): at its 2, 96 to the unit
 static const float GRASS_STROKE_FREQUENCY = 48.0;
 
-//The rosettes' form (#127), as fractions of a flower's own world size: how high a petal domes, how much
-//the golden eye rises over the petals, and how hard the grass darkens in the contact ring just outside
-//the rim. The flowers' fabric rather than a mood — the mood dials (density, spacing, size) stay on the
-//config — and the heights are fractions so a big rosette is proportionally domed rather than uniformly.
 //The blades' silhouettes to a unit of ground by the lens (#1340, Blades.fxh), what the sward under them hides per unit of the
 //view's run over the ground, off the blades' own rolls: 128 blades to the unit, BLADE_WIDTH x 0.926 at the root tapering
 //to a point (0.556 of it on the mean), BLADE_HEIGHT x 0.799 x 1.056 tall, both shrunk by their presence (0.869 of it
 //squared), and seen at any yaw across 2/pi of their width: 128 x 0.0370 x 0.556 x 0.519 x 1.056 x 0.869 x 0.637
 static const float SWARD_COVER = 0.8;
+
+//The rosettes' form (#127), as fractions of a flower's own world size: how high a petal domes, how much
+//the golden eye rises over the petals, and how hard the grass darkens in the contact ring just outside
+//the rim. The flowers' fabric rather than a mood — the mood dials (density, spacing, size) stay on the
+//config — and the heights are fractions so a big rosette is proportionally domed rather than uniformly.
 static const float FLOWER_PETAL_RELIEF = 0.20;
 static const float FLOWER_EYE_RELIEF = 0.16;
 static const float FLOWER_CONTACT_SHADOW = 0.22;
@@ -35,6 +36,115 @@ static const float FLOWER_LARGEST = 1.3;
 static const float SMALL_FLOWER_SPACING = 0.8;
 static const float SMALL_FLOWER_RADIUS = 0.075;
 static const float SMALL_FLOWER_DENSITY = 2.0;
+
+//A BIG FLOWER (#1340): one to each FlowerSpacing cell that carries one, every roll of it off the cell's integer seed and read
+//at the cell's middle, so the rosette the field paints (MeadowField) and the flower standing over it near the lens on High
+//and Ultra (Flowers.fxh) are one flower. Read at the middle and not at the pixel, so no rosette is cut by a drift's edge or
+//split between two patches' kinds, as one read pixel by pixel was where an edge crossed it.
+struct MeadowFlower
+{
+    HASH seed;         //the cell's own (a clover's florets roll on it)
+    float present;     //1 where the cell carries one, before the path and the cut take it away
+    float species;     //0 oxeye daisy, 1 buttercup, 2 poppy, 3 cornflower, 4 clover
+    float petalCount;
+    float petalShape;  //the power that rounds a petal's lobe; 0, the clover, a round head of florets
+    float eyeShare;    //the eye's radius, a share of the flower's
+    float rotation;
+    float size;        //its radius, a share of the cell
+    float2 centre;     //where it stands in the cell, a share of it
+    float shade;       //its petals' own shade
+};
+
+MeadowFlower MeadowFlowerIn(float2 cell)
+{
+    MeadowFlower flower;
+    float2 middle = (cell + 0.5) * FlowerSpacing;
+
+    //IN DRIFTS AND BY SPECIES (#609). The owner: the flowers are boring and they repeat - one rosette formula,
+    //evenly sown. A meadow's flowers come in patches, and a patch is mostly one kind. So the density swells and
+    //thins over tens of metres (a drift field), and every FLOWER_PATCH-wide patch has its own species, which
+    //two flowers in five ignore for a neighbour's - the edges of patches mix, as a real meadow's do.
+    float drift = saturate(CloudNoise(middle * 0.045 + 3.7) * 0.5 + 0.5);
+    float density = FlowerDensity * (0.35 + 2.4 * drift * drift);
+    //Every roll of a flower comes off two words of its cell's integer seed (#674): Hash21, which this rolled on, repeats
+    //exactly every 50 x 100 cells on whole-number cells, so the flowers' layout came back in the same arrangement.
+    flower.seed = HashCell(cell);
+    HASH seed2 = HashSalt(flower.seed, 1u);
+    flower.present = step(1.0 - density, HashBits(flower.seed, 0u, 12u));
+
+    float patchSpecies = floor(HashUnit(HashSalt(HashCell(floor(middle / FLOWER_PATCH)), 41u)) * FLOWER_SPECIES);
+    float ownSpecies = floor(HashBits(flower.seed, 12u, 8u) * FLOWER_SPECIES);
+    float species = HashBits(flower.seed, 20u, 6u) < 0.4 ? ownSpecies : patchSpecies;
+    flower.species = species;
+
+    //Per-flower character: the species' petal count, petal shape and size, then the cell hash's own variation.
+    //0 oxeye daisy: many thin white rays round a big yellow eye. 1 buttercup: five round glossy yellow petals.
+    //2 poppy: four broad red petals round a black eye, the biggest. 3 cornflower: ragged blue rays. 4 clover: a
+    //round pink-purple head of florets and no petals at all.
+    flower.petalCount = species < 0.5 ? 13.0 : (species < 1.5 ? 5.0 : (species < 2.5 ? 4.0 : (species < 3.5 ? 9.0 : 1.0)));
+    flower.petalShape = species < 0.5 ? 2.2 : (species < 1.5 ? 0.6 : (species < 2.5 ? 0.35 : (species < 3.5 ? 3.0 : 0.0)));
+    float speciesSize = species < 0.5 ? 1.0 : (species < 1.5 ? 0.75 : (species < 2.5 ? 1.35 : (species < 3.5 ? 0.85 : 0.6)));
+    flower.eyeShare = species < 0.5 ? 0.38 : (species < 1.5 ? 0.22 : (species < 2.5 ? 0.26 : (species < 3.5 ? 0.24 : 0.0)));
+    flower.rotation = HashBits(flower.seed, 26u, 6u) * 6.2831853;
+
+    //MOSTLY SMALL, A FEW BIG (#609's third round). The owner: the flowers are too big for what stands round them;
+    //the big ones can stay, but most should be smaller, or small. The roll is cubed, so half the flowers are under a
+    //quarter of the old middle size's worth above FLOWER_SMALLEST and one in ten reaches past three quarters of the
+    //range; the largest are the largest they ever were (0.7 to 1.3 of the species' size, evenly, until then).
+    float sizeRoll = HashBits(seed2, 0u, 10u);
+    flower.size = min(FlowerSize * speciesSize
+        * (FLOWER_SMALLEST + (FLOWER_LARGEST - FLOWER_SMALLEST) * sizeRoll * sizeRoll * sizeRoll), 0.45);
+
+    //The centre may only wander in [size, 1-size], so the whole flower stays inside its cell and no petal
+    //is cut off by the cell edge (the flower is only evaluated within its own cell's fraction).
+    flower.centre = flower.size + float2(HashBits(seed2, 10u, 8u), HashBits(seed2, 18u, 8u)) * (1.0 - 2.0 * flower.size);
+    flower.shade = 0.9 + 0.2 * HashBits(seed2, 26u, 6u);
+    return flower;
+}
+
+//Its petals' colour at a point of its cell (`within`, a share of the cell): the species', its own shade, and a clover's
+//florets each their own
+float3 MeadowFlowerPetal(MeadowFlower flower, float2 within)
+{
+    float species = flower.species;
+    float3 petal = species < 0.5 ? float3(0.96, 0.96, 0.92)
+        : (species < 1.5 ? float3(0.98, 0.82, 0.10)
+        : (species < 2.5 ? float3(0.86, 0.09, 0.05)
+        : (species < 3.5 ? float3(0.22, 0.34, 0.92)
+        : float3(0.78, 0.36, 0.62) * (0.8 + 0.4 * HashUnit(HashSalt(flower.seed, 2u + HASH_SALT(dot(floor(within * 40.0), float2(1.0, 40.0)))))))));
+    return petal * flower.shade;
+}
+
+//And its eye's
+float3 MeadowFlowerEye(MeadowFlower flower)
+{
+    float species = flower.species;
+    return species < 0.5 ? float3(0.98, 0.74, 0.12)
+        : (species < 1.5 ? float3(0.80, 0.78, 0.20)
+        : (species < 2.5 ? float3(0.05, 0.04, 0.05)
+        : float3(0.14, 0.12, 0.45)));
+}
+
+//Its outline (#127): how far its petals reach from its middle in the direction of `delta` (a share of the cell), and its
+//petalCount rounded lobes there. |cos(N*angle/2)| makes N lobes and, being even in the angle, stays continuous across the
+//atan2 seam; the power rounds the petals out. A clover head has no petals: petalShape 0 makes the lobes a flat 1, a round
+//head, and its floret texture is MeadowFlowerPetal's
+float MeadowFlowerEdge(MeadowFlower flower, float2 delta, out float lobes)
+{
+    float angle = atan2(delta.y, delta.x);
+    lobes = flower.petalShape > 0.0 ? pow(abs(cos(flower.petalCount * (angle + flower.rotation) * 0.5)), flower.petalShape) : 1.0;
+    return flower.size * (flower.petalShape > 0.0 ? 0.34 + 0.66 * lobes : 0.8);
+}
+
+//Its colour at a point of its cell (`within`): the face of a petal against its rim (#127), a cheap occlusion gradient - the
+//face keeps its colour, the scalloped rim falls into shade (petalProfile, 1 at the middle to 0 at the rim) - and the eye
+//brightening at its very centre (eyeDome) where it owns the point (centreMask), so a rosette reads as a form even where the
+//light is flat
+float3 MeadowFlowerColor(MeadowFlower flower, float2 within, float petalProfile, float eyeDome, float centreMask)
+{
+    float3 color = MeadowFlowerPetal(flower, within) * (0.80 + 0.28 * petalProfile);
+    return lerp(color, MeadowFlowerEye(flower) * (0.9 + 0.35 * eyeDome), centreMask * step(0.001, flower.eyeShare));
+}
 
 #include "../Grass.fxh"
 
@@ -246,21 +356,13 @@ float4 MeadowField(float3 worldPosition, float3 worldNormal, float4 carve, bool 
     float2 cell = floor(worldPosition.xz / FlowerSpacing);
     float2 within = frac(worldPosition.xz / FlowerSpacing);
 
-    //IN DRIFTS AND BY SPECIES (#609). The owner: the flowers are boring and they repeat - one rosette formula,
-    //evenly sown. A meadow's flowers come in patches, and a patch is mostly one kind. So the density swells and
-    //thins over tens of metres (a drift field), and every FLOWER_PATCH-wide patch has its own species, which
-    //two flowers in five ignore for a neighbour's - the edges of patches mix, as a real meadow's do.
+    //This cell's big flower (MeadowFlowerIn), and the drift and the patch at this pixel, which the small flowers under it
+    //and the tint they leave far off are read by
+    MeadowFlower flower = MeadowFlowerIn(cell);
+    float present = flower.present;
+    float species = flower.species;
     float driftField = saturate(CloudNoise(worldPosition.xz * 0.045 + 3.7) * 0.5 + 0.5);
-    float density = FlowerDensity * (0.35 + 2.4 * driftField * driftField);
-    //Every roll of a flower comes off two words of its cell's integer seed (#674): Hash21, which this rolled on, repeats
-    //exactly every 50 x 100 cells on whole-number cells, so the flowers' layout came back in the same arrangement.
-    HASH flowerSeed = HashCell(cell);
-    HASH flowerSeed2 = HashSalt(flowerSeed, 1u);
-    float present = step(1.0 - density, HashBits(flowerSeed, 0u, 12u));
-
     float patchSpecies = floor(HashUnit(HashSalt(HashCell(floor(worldPosition.xz / FLOWER_PATCH)), 41u)) * FLOWER_SPECIES);
-    float ownSpecies = floor(HashBits(flowerSeed, 12u, 8u) * FLOWER_SPECIES);
-    float species = HashBits(flowerSeed, 20u, 6u) < 0.4 ? ownSpecies : patchSpecies;
 
     //The footpath (#609): trodden dirt down the middle, a verge of worn short grass either side, both with a
     //ragged edge. No flower grows on it.
@@ -298,38 +400,21 @@ float4 MeadowField(float3 worldPosition, float3 worldNormal, float4 carve, bool 
     //the horizon - over the hills, uphill.
     present *= 1.0 - flowerless;
 
-    //Per-flower character: the species' petal count, petal shape and size, then the cell hash's own variation.
-    //0 oxeye daisy: many thin white rays round a big yellow eye. 1 buttercup: five round glossy yellow petals.
-    //2 poppy: four broad red petals round a black eye, the biggest. 3 cornflower: ragged blue rays. 4 clover: a
-    //round pink-purple head of florets and no petals at all.
-    float petalCount = species < 0.5 ? 13.0 : (species < 1.5 ? 5.0 : (species < 2.5 ? 4.0 : (species < 3.5 ? 9.0 : 1.0)));
-    float petalShape = species < 0.5 ? 2.2 : (species < 1.5 ? 0.6 : (species < 2.5 ? 0.35 : (species < 3.5 ? 3.0 : 0.0)));
-    float speciesSize = species < 0.5 ? 1.0 : (species < 1.5 ? 0.75 : (species < 2.5 ? 1.35 : (species < 3.5 ? 0.85 : 0.6)));
-    float eyeShare = species < 0.5 ? 0.38 : (species < 1.5 ? 0.22 : (species < 2.5 ? 0.26 : (species < 3.5 ? 0.24 : 0.0)));
-    float rotation = HashBits(flowerSeed, 26u, 6u) * 6.2831853;
+    //Where the flower stands up near the lens on High and Ultra (Flowers.fxh) its paint is not drawn under it, until its head
+    //lies down on it (FlowerStand.z), where the two are one. Read at the flower's middle, as the one standing reads it
+    [branch]
+    if (FlowerStand.x > 0.0)
+        present *= step(FlowerStand.z, distance(CameraPosition,
+            float3((cell.x + flower.centre.x) * FlowerSpacing, worldPosition.y, (cell.y + flower.centre.y) * FlowerSpacing)));
 
-    //MOSTLY SMALL, A FEW BIG (#609's third round). The owner: the flowers are too big for what stands round them;
-    //the big ones can stay, but most should be smaller, or small. The roll is cubed, so half the flowers are under a
-    //quarter of the old middle size's worth above FLOWER_SMALLEST and one in ten reaches past three quarters of the
-    //range; the largest are the largest they ever were (0.7 to 1.3 of the species' size, evenly, until then).
-    float sizeRoll = HashBits(flowerSeed2, 0u, 10u);
-    float size = min(FlowerSize * speciesSize
-        * (FLOWER_SMALLEST + (FLOWER_LARGEST - FLOWER_SMALLEST) * sizeRoll * sizeRoll * sizeRoll), 0.45);
-
-    //The centre may only wander in [size, 1-size], so the whole flower stays inside its cell and no petal
-    //is cut off by the cell edge (the flower is only evaluated within its own cell's fraction).
-    float2 flowerCentre = size + float2(HashBits(flowerSeed2, 10u, 8u), HashBits(flowerSeed2, 18u, 8u)) * (1.0 - 2.0 * size);
-    float2 delta = within - flowerCentre;
+    float size = flower.size;
+    float2 delta = within - flower.centre;
     float radius = length(delta);
-    float angle = atan2(delta.y, delta.x);
 
-    //The scalloped outer edge: petalCount rounded lobes around the centre. |cos(N*angle/2)| makes N lobes
-    //and, being even in the angle, stays continuous across the atan2 seam; the power rounds the petals out.
-    //A clover head has no petals: petalShape 0 makes the lobes a flat 1, a round head, and its floret texture
-    //is the cell hash below
-    float lobes = petalShape > 0.0 ? pow(abs(cos(petalCount * (angle + rotation) * 0.5)), petalShape) : 1.0;
-    float petalEdge = size * (petalShape > 0.0 ? 0.34 + 0.66 * lobes : 0.8);
-    float centreEdge = size * eyeShare;
+    //Its outline (MeadowFlowerEdge)
+    float lobes;
+    float petalEdge = MeadowFlowerEdge(flower, delta, lobes);
+    float centreEdge = size * flower.eyeShare;
 
     //A small flower is lost to the pixel sooner than a big one, and fades sooner: the old size's flowers (a
     //quarter of the cell and up) keep the old fade, a cell wide in the footprint
@@ -447,25 +532,8 @@ float4 MeadowField(float3 worldPosition, float3 worldNormal, float4 carve, bool 
     //travelling downwind rather than an infinite plane wave (#276 — see WindGust in Noise.fxh).
     grass *= 1.0 + gust * WindRippleStrength;
 
-    //The species' colours, a little varied flower to flower
-    float shade = 0.9 + 0.2 * HashBits(flowerSeed2, 26u, 6u);
-    float3 petalColor = species < 0.5 ? float3(0.96, 0.96, 0.92)
-        : (species < 1.5 ? float3(0.98, 0.82, 0.10)
-        : (species < 2.5 ? float3(0.86, 0.09, 0.05)
-        : (species < 3.5 ? float3(0.22, 0.34, 0.92)
-        : float3(0.78, 0.36, 0.62) * (0.8 + 0.4 * HashUnit(HashSalt(flowerSeed, 2u + HASH_SALT(dot(floor(within * 40.0), float2(1.0, 40.0)))))))));
-    petalColor *= shade;
-    float3 eyeColor = species < 0.5 ? float3(0.98, 0.74, 0.12)
-        : (species < 1.5 ? float3(0.80, 0.78, 0.20)
-        : (species < 2.5 ? float3(0.05, 0.04, 0.05)
-        : float3(0.14, 0.12, 0.45)));
-
-    //The face of a petal against its rim (#127): a cheap occlusion gradient — the face keeps its colour,
-    //the scalloped rim falls into shade, the eye brightens at its very centre — so a rosette reads as a
-    //form even where the light is flat. The normal above carries the real shape; this carries the ambient
-    //half the hemisphere term is too broad to give.
-    float3 flowerColor = petalColor * (0.80 + 0.28 * petalProfile);
-    flowerColor = lerp(flowerColor, eyeColor * (0.9 + 0.35 * eyeDome), centreMask * step(0.001, eyeShare));
+    //The species' colours, a little varied flower to flower, its face and its eye (MeadowFlowerColor)
+    float3 flowerColor = MeadowFlowerColor(flower, within, petalProfile, eyeDome, centreMask);
 
     //And a hint of the flower standing OVER the grass: a narrow contact shadow just outside the petals.
     //Inside the rosette it darkens grass the petals then replace, which leaves exactly the AA fringe of

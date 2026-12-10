@@ -79,6 +79,10 @@ float4 ShadeFrame;           //xy the world XZ of the map's corner, z one over i
 //where none is drawn: below High, and on OpenGL ES, which has no blades), y how far from the lens they end, z how far the
 //first ring keeps all its blades
 float4 BladeSward;
+//The flowers standing up (#1340, MeadowFlowers): x 1 while they are drawn (High and Ultra; on OpenGL ES never), y how far
+//from the lens one stands whole, z where its head lies down on its paint, which the field draws only from there out, and w
+//where it is gone
+float4 FlowerStand;
 
 //How much of a pool's share of the sky also comes off the sun. A thing standing on the grass hides the low sky all round
 //its foot, and in full sun the dome's light is the lesser part of what the grass shows: taken off the dome alone, the
@@ -350,6 +354,7 @@ float4 MeadowBedPS(CarvedVertexOutput input) : COLOR
 //The grass standing up (#1340): blades near the lens on High and Ultra, which the phone's tiers never draw
 #if !OPENGL
 #include "Meadow/Blades.fxh"
+#include "Meadow/Flowers.fxh"
 #endif
 
 technique Meadow
