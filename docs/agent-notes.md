@@ -20,6 +20,18 @@ Pravidla:
 
 ---
 
+## 2026-12-10 — #1340 tráva ve 3D — desktop RDT-PC, Claude Code
+
+Druhý řez #1340: stébla trávy u kamery na High a Ultra (`MeadowBlades`, `Meadow/Blades.fxh`), tři pásma buněk pevných ve světě, hustota jedna lomeno vzdálenost do 48 jednotek. Na OpenGL ES se nekompilují.
+
+- Cena na Ultra (Pennant, 3840×1581): hra +0,08 ms, nejdražší vteřina úvodu 10,7 → 11,2 ms. V Testbedu nízko nad loukou +0,70 ms.
+- ⚠ Stébla musí stát na vykreslené zemi (`CoarseGridHeight` + `PatchWeight`), ne na funkci pole: jinak visí nebo jsou zabořená o desetiny.
+- ⚠ Ve stínu četla stébla jako černé strniště proti sametu trávy mezi nimi. Pomohlo světlo oblohy u kořene a ztmavení drnu pod stébly (`BladeSward`).
+- ⚠ Pevná rezerva ořezu nestačila nízké kameře, stébla u spodního okraje mizela. Rezerva je teď měřítko projekce krát `BLADE_REACH`.
+- Na stránce s verdikty (`odpovedi/1340-stebla`).
+
+Otevřené: 3D květiny (malované stébla u kamery zakryjí).
+
 ## 2026-12-10 — #400 průchod 24 — desktop RDT-PC, Claude Code
 
 Úzký průchod: sloučení od průchodu 23 bez vlastního čtení (#1334, #1338, #1342, androidí #1335, #1336, #1341), tři čtenáři Sonnet, každý nález ověřený v kódu.
