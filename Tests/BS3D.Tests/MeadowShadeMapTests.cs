@@ -24,6 +24,14 @@ namespace BS3D.Tests
             return (Vector2.Normalize(new Vector2(sun.X, sun.Z)), height, MathF.Sqrt(1f - height * height) / height);
         }
 
+        //How far a point lies from a fence's span, which the figure states as its two ends
+        private static float SpanDistance(Vector2 at, PlantFigure span)
+        {
+            Vector2 a = new(span.Root.X, span.Root.Z), b = new(span.Crown.X, span.Crown.Z), ab = b - a;
+            float t = ab.LengthSquared() > 0f ? MathHelper.Clamp(Vector2.Dot(at - a, ab) / ab.LengthSquared(), 0f, 1f) : 0f;
+            return Vector2.Distance(at, a + ab * t);
+        }
+
         private static Vector2 ShadowOf(PlantFigure tree, Vector3 sun)
         {
             (Vector2 along, _, float run) = Throw(sun);
@@ -74,7 +82,9 @@ namespace BS3D.Tests
                     bool near = false;
 
                     foreach (PlantFigure solid in Planting.Figures.Solids)
-                        near |= Vector2.Distance(at, new Vector2(solid.Crown.X, solid.Crown.Z)) < 2f * MathF.Max(solid.Reach, 1.5f) + 30f;
+                        near |= solid.Reach <= 0f
+                            ? SpanDistance(at, solid) < 30f
+                            : Vector2.Distance(at, new Vector2(solid.Crown.X, solid.Crown.Z)) < 2f * solid.Reach + 30f;
                     foreach (PlantFigure tree in Planting.Figures.Trees)
                     {
                         near |= Vector2.Distance(at, new Vector2(tree.Crown.X, tree.Crown.Z)) < 2f * tree.Reach + 30f;
@@ -130,8 +140,9 @@ namespace BS3D.Tests
 
         /// <summary>
         /// The coarser levels are the finer's average down to one texel, as the sampler's own chain would be, so a distant
-        /// pixel reads the shade of all the ground it covers; and the outer ring of the finest is open, so the ground past the
-        /// map (the sampler clamps) reads none.
+        /// pixel reads the shade of all the ground it covers: every texel of every level, both channels, within half a step
+        /// of the four under it. And the outer ring of the finest is open, so the ground past the map (the sampler clamps)
+        /// reads none. Seen to fail with a level taken from one of the four.
         /// </summary>
         [Fact]
         public void TheCoarserLevelsAreTheFinersAverage()
@@ -142,8 +153,29 @@ namespace BS3D.Tests
             foreach (Color texel in Map.Level(0)) mean += texel.R;
             mean /= MeadowShadeMap.SIZE * MeadowShadeMap.SIZE;
 
+            double worst = 0.0, sunMean = 0.0;
+            foreach (Color texel in Map.Level(0)) sunMean += texel.G;
+            sunMean /= MeadowShadeMap.SIZE * MeadowShadeMap.SIZE;
+
             for (int level = 1; level < Map.LevelCount; level++)
-                Assert.Equal((MeadowShadeMap.SIZE >> level) * (MeadowShadeMap.SIZE >> level), Map.Level(level).Length);
+            {
+                int size = MeadowShadeMap.SIZE >> level;
+                Color[] coarser = Map.Level(level), finer = Map.Level(level - 1);
+                Assert.Equal(size * size, coarser.Length);
+
+                for (int z = 0; z < size; z++)
+                    for (int x = 0; x < size; x++)
+                    {
+                        Color a = finer[2 * z * 2 * size + 2 * x], b = finer[2 * z * 2 * size + 2 * x + 1];
+                        Color c = finer[(2 * z + 1) * 2 * size + 2 * x], d = finer[(2 * z + 1) * 2 * size + 2 * x + 1];
+                        Color texel = coarser[z * size + x];
+                        worst = Math.Max(worst, Math.Abs(texel.R - (a.R + b.R + c.R + d.R) / 4.0));
+                        worst = Math.Max(worst, Math.Abs(texel.G - (a.G + b.G + c.G + d.G) / 4.0));
+                    }
+            }
+
+            Assert.True(worst <= 0.5, FormattableString.Invariant($"a coarser texel lies {worst:0.00} from the average of the four under it"));
+            Assert.True(sunMean < 254.5, FormattableString.Invariant($"the finest level's sun averages {sunMean:0.0}: no crown threw a shadow, the check sees nothing of it"));
 
             Assert.True(Math.Abs(Map.Level(Map.LevelCount - 1)[0].R - mean) <= 2.0,
                 FormattableString.Invariant($"the last level reads {Map.Level(Map.LevelCount - 1)[0].R} where the finest averages {mean:0.0}"));

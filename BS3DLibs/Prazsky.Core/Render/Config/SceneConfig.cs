@@ -49,8 +49,8 @@ namespace Prazsky.Core.Render
         /// scene states in the same place.
         /// <para>
         /// <b>Scattered is the default and that is load-bearing</b>: it is the weather the game had before
-        /// #221, to the last digit, so a scene that never states one renders exactly what it rendered
-        /// before there was anything to state. A scene overrides it in its own initializer, where the
+        /// #221, so a scene that never states one keeps the sky every scene had before there was anything to
+        /// state, and what has changed in it since changed for all of them (<c>WeatherLooks</c>). A scene overrides it in its own initializer, where the
         /// argument for the choice belongs beside the rest of that scene's look.
         /// </para>
         /// <para>

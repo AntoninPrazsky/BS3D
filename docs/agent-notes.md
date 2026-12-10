@@ -20,6 +20,16 @@ Pravidla:
 
 ---
 
+## 2026-12-10 — #1340 stíny Louky: opravy po kontrolním čtení — desktop RDT-PC, Claude Code
+
+Kontrolní čtení sloučeného `b3b9c29c` (Sonnet, jen čtení) nenašlo chybu v mapě stínů ani v jejím předání shaderu. Opraveno:
+
+- ⚠ Tvrzení „Scattered je původní počasí do poslední číslice“ stálo na čtyřech místech (`Weather.cs`, `SceneConfig.cs`, `StormSceneConfig.cs`, `weather.md`) a od #1340 neplatí; komentář konstant se vložil mezi souhrn a pole `Scattered`.
+- Komentář trávy v `Meadow.fx` zase stojí nad jejími parametry.
+- Test mip úrovní kontroluje každý texel obou kanálů (selhal na dvou mutacích), otevřená louka měří vzdálenost od celého pole plotu.
+- `CloudField.SunlightAt` nečte žádný snímek; komentář tvrdil opak.
+- Dokumenty: mapu nečte dno ani voda potoka a rybníka; `finemeshes=` ji přepíná také.
+
 ## 2026-12-10 — #1340 Louka: stín u paty, pod korunami a hrana stínů mraků — desktop RDT-PC, Claude Code
 
 První řez #1340 (majitel: „scéna mi přijde, že postrádá stíny“).
