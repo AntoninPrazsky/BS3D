@@ -8,14 +8,18 @@ using Xunit;
 namespace BS3D.Tests
 {
     /// <summary>
-    /// The meadow's chapter-intro prologue with its two close, slow orbits (#893): the owner's playtest asked for "a detailed
-    /// low-angle shot of the bench under the tree and of the cylindrical hay bales — the camera moves in a half circle very
-    /// slowly and is close to the objects". What is checked here is what a number can say: each is an arc of
-    /// <c>MeadowIntroShots.ORBIT_TURN</c> (64 degrees since #1188, 108 since #1107, a half circle before) round its subject, at the pace #945 set,
-    /// over the ground by the shot's own band, keeping off the old trees' stems and every low solid and out of the water, with the
-    /// whole subject in frame — and above the skip hint at the bottom of it — from the first pose to the last at three window
-    /// shapes; and the reel ends on the brook home, which lands (<see cref="MeadowLandingTests"/>). How it reads, and how slow it
-    /// feels, is the eye's.
+    /// The meadow's chapter-intro prologue with its two low shots: the slow orbit round the bench (#893, the owner's playtest
+    /// asked for "a detailed low-angle shot of the bench under the tree … the camera moves in a half circle very slowly and
+    /// is close to the objects") and the look up into a tree's crown from the ground (#1339: "watch a tree's crown, but from a
+    /// steep angle from the ground", in the place of the orbit round the hay bales, which the same note dropped). What is
+    /// checked here is what a number can say. The bench's is an arc of <c>MeadowIntroShots.ORBIT_TURN</c> (64 degrees since
+    /// #1188, 108 since #1107, a half circle before) round its subject, at the pace #945 set, with the whole bench in frame —
+    /// and above the skip hint at the bottom of it — from the first pose to the last at three window shapes. The crown's is
+    /// an arc of <c>MeadowIntroShots.CROWN_TURN</c> round a trunk at half that pace, the lens held
+    /// <c>MeadowIntroShots.CROWN_PITCH</c> over the horizon on a tree that is neither the knoll's oak nor a willow, towards the
+    /// sun where the dome has one. Both stand over the ground by their own band, keep off the old trees' stems and every low
+    /// solid and out of the water; and the reel ends on the brook home, which lands (<see cref="MeadowLandingTests"/>). How
+    /// either reads, and how slow it feels, is the eye's.
     /// <para>
     /// <b>Two bands over the ground, and they are not one.</b> The owner's is the issue's, <see cref="OWNERS_BAND_FROM"/> to
     /// <see cref="OWNERS_BAND_TO"/> (0.6 to 1.5): a low angle, looking up at the subject, which no shot may leave. The shot's own is
@@ -52,10 +56,6 @@ namespace BS3D.Tests
         //How finely a shot is walked, poses per shot
         private const int POSES = 120;
 
-        //The least the lens's mean distance from the bales may be over the layouts (#945's "a little farther"): 11.6 since it,
-        //10.2 before it
-        private const float BALES_MEAN_RADIUS = 11f;
-
         //The owner's band for the lens over the ground (#893's issue), and the slack allowed on the shot's own band: the arc is
         //built at the ground's height under its points and the lens runs between them
         private const float OWNERS_BAND_FROM = 0.6f;
@@ -81,8 +81,8 @@ namespace BS3D.Tests
             public MeadowSceneConfig Config;
             public MeadowFigures Figures;
             public List<Vector3> BenchPoints;
-            public List<List<Vector3>> BalePoints;
             public PlantFigure Oak;
+            public List<PlantFigure> Willows;
         }
 
         //An old tree as MeadowTreeMesh grows an Oak and MeadowScatter plants it, at the middle of its draws and sunk 0.35 into the
@@ -134,7 +134,6 @@ namespace BS3D.Tests
             //half of these sites (BaleCanLie), and a roll that refused them here would move every shrub rolled after it, and
             //with them every figure measured over these layouts. So the builder is asked of steeper ground than it is given.
             var bales = new List<PlantFigure>();
-            var balePoints = new List<List<Vector3>>();
 
             bool BaleFree(float x, float z)
             {
@@ -175,17 +174,6 @@ namespace BS3D.Tests
                     float scale = 0.95f + 0.1f * (float)rng.NextDouble(), yaw = (float)rng.NextDouble() * MathHelper.TwoPi;
                     Matrix world = MeadowScatter.BaleWorld(Height, gx, gz, scale, yaw);
                     bales.Add(PlantFigure.Of(MeadowScatter.BaleBounds, world, 0f));
-
-                    //The bale's two rims: where its silhouette is, which its bounding sphere is much taller than
-                    var rim = new List<Vector3>();
-                    foreach (float end in new[] { -1f, 1f })
-                        for (int k = 0; k < 8; k++)
-                        {
-                            float turn = k * MathHelper.PiOver4;
-                            rim.Add(Vector3.Transform(new Vector3(end * MeadowScatter.BALE_HALF_LENGTH,
-                                MeadowScatter.BALE_RADIUS * (1f + MathF.Cos(turn)), MeadowScatter.BALE_RADIUS * MathF.Sin(turn)), world));
-                        }
-                    balePoints.Add(rim);
                     i++;
                 }
 
@@ -224,17 +212,18 @@ namespace BS3D.Tests
 
             //The two willows by the pond and the four old trees nearest the clearing, where MeadowScatter plants them, at their
             //own figures. Off a roll of their own, so the layout every other test here was written against stays as it was.
-            trees.AddRange(TreesNearTheWater(config, seed, Height));
+            List<PlantFigure> nearTheWater = TreesNearTheWater(config, seed, Height);
+            trees.AddRange(nearTheWater);
 
             return new Planting
             {
-                Config = config, Oak = oak, BenchPoints = benchPoints, BalePoints = balePoints,
-                Figures = new MeadowFigures(trees, bench, bales, solids),
+                Config = config, Oak = oak, BenchPoints = benchPoints, Willows = nearTheWater.GetRange(0, 2),
+                Figures = new MeadowFigures(trees, bench, solids),
             };
         }
 
         /// <summary>
-        /// The willows on the pond's far side from the arena, where the brook comes in, and four oaks and limes 95 to 150 out
+        /// The willows on the pond's far side from the arena, where the brook comes in (the first two), and four oaks and limes 95 to 150 out
         /// kept off the path, the brook and the pond by their crown's room, as <c>MeadowScatter</c> plants them (its
         /// <c>WILLOW_FROM_SHORE</c> 3.5, <c>PATH_CLEARANCE</c> 2.2 and <c>POND_CLEARANCE</c> 4), each the figure its mesh gives
         /// (<see cref="MeadowTreeMesh.Build"/>, the meshes' own seeds).
@@ -291,6 +280,30 @@ namespace BS3D.Tests
         private static IntroShot[] Shots(Planting planting, int seed) =>
             MeadowIntroShots.Build(planting.Config, planting.Figures, GamePosition, GameTarget, INTRO_FIELD_OF_VIEW, new Random(seed * 7 + 1));
 
+        //Towards a sun 40 degrees up on a bearing rolled off the seed
+        private static Vector3 Sun(int seed)
+        {
+            float bearing = (float)new Random(seed * 13 + 5).NextDouble() * MathHelper.TwoPi, elevation = MathHelper.ToRadians(40f);
+            return new Vector3(MathF.Cos(bearing) * MathF.Cos(elevation), MathF.Sin(elevation), MathF.Sin(bearing) * MathF.Cos(elevation));
+        }
+
+        //The tree a crown shot looks up into: the one whose line from root to figure the look stands on
+        private static PlantFigure TreeOf(Planting planting, IntroShot crown) => TreeOf(planting.Figures, crown);
+
+        private static PlantFigure TreeOf(MeadowFigures figures, IntroShot crown)
+        {
+            Vector3 look = LookOf(crown);
+            foreach (PlantFigure tree in figures.Trees)
+                if (Vector3.Distance(Vector3.Lerp(tree.Root, tree.Crown, MeadowIntroShots.CROWN_LOOK), look) < 0.01f) return tree;
+
+            throw new InvalidOperationException($"the crown's shot looks at {look}, which is on no tree");
+        }
+
+        private static float Tall(PlantFigure tree) => tree.Crown.Y - tree.Root.Y;
+
+        //One and the same tree: a figure is a struct, and no two trees stand on one root
+        private static bool Same(PlantFigure a, PlantFigure b) => a.Root == b.Root && a.Crown == b.Crown;
+
         private static IntroShot Named(IntroShot[] shots, string name) => Array.Find(shots, s => s.Name == name);
 
         private static Vector2 Plan(Vector3 p) => new(p.X, p.Z);
@@ -303,16 +316,18 @@ namespace BS3D.Tests
         }
 
         [Fact]
-        public void TheBenchIsInEveryPrologueAndTheBalesInAlmostEvery()
+        public void TheBenchAndTheCrownAreInEveryPrologueAndTheBalesInNone()
         {
-            int withBales = 0;
             for (int seed = 1; seed <= ROLLS; seed++)
             {
                 IntroShot[] shots = Shots(Plant(seed), seed);
 
                 Assert.Equal("the valley", shots[0].Name);
                 Assert.NotNull(Named(shots, "the bench"));
-                if (Named(shots, "the bales") != null) withBales++;
+                Assert.NotNull(Named(shots, "the crown"));
+
+                //#1339: the hay bales have no shot of their own
+                Assert.Null(Named(shots, "the bales"));
 
                 //The reel ends on the brook home, which lands, the bench before it; or, where no flight home is clear, on the
                 //bench, the brook a run to the pond earlier
@@ -322,37 +337,35 @@ namespace BS3D.Tests
                 for (int i = 0; i + 1 < shots.Length; i++)
                     Assert.NotEqual(shots[i].Name, shots[i + 1].Name);
             }
-
-            Assert.True(withBales >= ROLLS * 9 / 10, $"the bales' shot was built in only {withBales} of {ROLLS} layouts");
         }
 
         [Fact]
-        public void TheOrbitsRunTheOrderThatAlternatesWhatTheLensDoes()
+        public void TheReelRunsTheOrderThatAlternatesWhatTheLensDoes()
         {
             IntroShot[] shots = Shots(Plant(1), 1);
             string[] names = Array.ConvertAll(shots, s => s.Name);
-            Assert.Equal(new[] { "the valley", "the bales", "the path", "the bench", MeadowLanding.NAME }, names);
+            Assert.Equal(new[] { "the valley", "the crown", "the path", "the bench", MeadowLanding.NAME }, names);
             Assert.True(shots[^1].Lands);
 
             //Where no flight home is clear (a pose inside the island's own radius, which none reaches), the reel as it was,
             //ending on the bench for the tour's last leg
             IntroShot[] fallback = MeadowIntroShots.Build(Plant(1).Config, Plant(1).Figures, new Vector3(0f, -2f, 15f), GameTarget,
                 INTRO_FIELD_OF_VIEW, new Random(8));
-            Assert.Equal(new[] { "the valley", "the bales", "the brook", "the path", "the bench" }, Array.ConvertAll(fallback, s => s.Name));
+            Assert.Equal(new[] { "the valley", "the crown", "the brook", "the path", "the bench" }, Array.ConvertAll(fallback, s => s.Name));
             Assert.False(fallback[^1].Lands);
         }
 
         [Fact]
-        public void EachOrbitIsAnArcRoundItsSubjectAtThePaceTheOwnerAskedFor()
+        public void TheOrbitIsAnArcRoundTheBenchAtThePaceTheOwnerAskedFor()
         {
             for (int seed = 1; seed <= ROLLS; seed++)
             {
                 IntroShot[] shots = Shots(Plant(seed), seed);
 
-                foreach (string name in new[] { "the bench", "the bales" })
+                foreach (string name in new[] { "the bench" })
                 {
                     IntroShot shot = Named(shots, name);
-                    if (shot == null) continue;
+                    Assert.NotNull(shot);
 
                     //A glance of about 2 s (#1188: "shorten the shots on the hay rolls and on the bench further", which
                     //reverses #1107's 108 degrees and 3.4 s, a half circle before that) at the 30-34 degrees a second #945
@@ -391,50 +404,77 @@ namespace BS3D.Tests
         [Fact]
         public void TheRadiusIsTheSubjectsOwnFigureAndNotAConstant()
         {
-            //The bench was resized once (#891) and the bales before it (#864): double the bench's figure and the lens stands
-            //farther, by the bench's own growth, with no number in the builder to edit
+            //The bench was resized once (#891): double its figure and the lens stands farther, by the bench's own growth, with
+            //no number in the builder to edit
             Planting planting = Plant(3);
             PlantFigure bench = planting.Figures.Bench;
             var bigger = new PlantFigure(bench.Root, bench.Crown, bench.Reach * 2f, bench.Stem);
             var solids = new List<PlantFigure>(planting.Figures.Solids);
             solids.Remove(bench);
-            var resized = new MeadowFigures(planting.Figures.Trees, bigger, planting.Figures.Bales, solids);
+            var resized = new MeadowFigures(planting.Figures.Trees, bigger, solids);
 
             IntroShot small = MeadowIntroShots.Bench(planting.Config, planting.Figures, INTRO_FIELD_OF_VIEW, new Random(1));
             IntroShot large = MeadowIntroShots.Bench(planting.Config, resized, INTRO_FIELD_OF_VIEW, new Random(1));
             Assert.NotNull(small);
             Assert.NotNull(large);
 
-            float Radius(IntroShot shot)
-            {
-                shot.Pose(0f, out Vector3 start, out _);
-                return Vector2.Distance(Plan(start), Plan(LookOf(shot)));
-            }
-
             Assert.True(Radius(large) >= Radius(small) + bench.Reach * 0.9f,
                 $"the lens stands {Radius(small):F2} from a bench of reach {bench.Reach:F2} and {Radius(large):F2} from one of {bench.Reach * 2f:F2}");
         }
 
-        [Fact]
-        public void TheBalesStandAsFarOffAsTheOwnerAskedThoughLessOfTheCircleIsFlown()
+        //How far the lens stands from what it looks at, in plan
+        private static float Radius(IntroShot shot)
         {
-            //#945: "a little farther from the hay bales". The radius is asked of the whole half circle and only its middle is
-            //flown (#1107): asked of the flown arc alone, a shorter arc passes nearer and the bales' mean over these layouts fell
-            //from 11.5 to 10.1
-            float sum = 0f;
-            int count = 0;
-            for (int seed = 1; seed <= ROLLS; seed++)
-            {
-                IntroShot bales = Named(Shots(Plant(seed), seed), "the bales");
-                if (bales == null) continue;
+            shot.Pose(0f, out Vector3 start, out _);
+            return Vector2.Distance(Plan(start), Plan(LookOf(shot)));
+        }
 
-                bales.Pose(0f, out Vector3 start, out _);
-                sum += Vector2.Distance(Plan(start), Plan(LookOf(bales)));
-                count++;
+        [Fact]
+        public void TheLensBacksOffUntilTheWholeSubjectIsInFrameOverTheSkipHint()
+        {
+            //A subject two and a half times as tall on the bench's own sphere: from the nearest stand, which the bench itself is
+            //filmed from, its foot is under the skip hint, so the lens stands farther though the sphere the search starts
+            //from has not grown
+            Planting planting = Plant(3);
+            PlantFigure bench = planting.Figures.Bench;
+            var taller = new PlantFigure(bench.Root, bench.Crown + Vector3.Up * 1.5f, bench.Reach, bench.Stem);
+            var raised = new MeadowFigures(planting.Figures.Trees, taller, planting.Figures.Solids);
+
+            IntroShot low = MeadowIntroShots.Bench(planting.Config, planting.Figures, INTRO_FIELD_OF_VIEW, new Random(1));
+            IntroShot tall = MeadowIntroShots.Bench(planting.Config, raised, INTRO_FIELD_OF_VIEW, new Random(1));
+            Assert.NotNull(low);
+            Assert.NotNull(tall);
+
+            Assert.True(Radius(tall) >= Radius(low) + 0.7f,
+                $"the lens stands {Radius(low):F2} from the bench and {Radius(tall):F2} from a subject two and a half times as tall");
+        }
+
+        [Fact]
+        public void AStoneWhereTheLensWouldPassIsKeptOffThoughItHidesNothing()
+        {
+            //A stone on the arc the lens flies, between two of the stands the view is asked from: it hides nothing of the bench
+            //from any of them, so only the lens's own clearance stands the lens off it
+            Planting planting = Plant(11);
+            IntroShot free = MeadowIntroShots.Bench(planting.Config, planting.Figures, INTRO_FIELD_OF_VIEW, new Random(1));
+            Assert.NotNull(free);
+
+            free.Pose(0.25f, out Vector3 on, out _);
+            var stone = new PlantFigure(new Vector3(on.X, TerrainMirror.Meadow(on.X, on.Z, planting.Config), on.Z), on, 0.3f, 0f);
+            var solids = new List<PlantFigure>(planting.Figures.Solids) { stone };
+            var stony = new MeadowFigures(planting.Figures.Trees, planting.Figures.Bench, solids);
+
+            IntroShot shot = MeadowIntroShots.Bench(planting.Config, stony, INTRO_FIELD_OF_VIEW, new Random(1));
+            Assert.NotNull(shot);
+
+            float nearest = float.MaxValue;
+            for (int step = 0; step <= POSES; step++)
+            {
+                shot.Pose(step / (float)POSES, out Vector3 p, out _);
+                nearest = MathF.Min(nearest, Vector3.Distance(p, on));
             }
 
-            Assert.True(count >= ROLLS * 9 / 10, $"the bales' shot was built in only {count} of {ROLLS} layouts");
-            Assert.True(sum / count >= BALES_MEAN_RADIUS, $"the lens stands {sum / count:F2} from the bales on average over {count} layouts");
+            Assert.True(nearest >= 1.2f, $"the lens passes {nearest:F2} from a stone on its arc");
+            Assert.True(Radius(shot) > Radius(free) + 0.7f, $"the lens stands {Radius(shot):F2} off the bench, {Radius(free):F2} with no stone");
         }
 
         [Fact]
@@ -450,10 +490,10 @@ namespace BS3D.Tests
                 IntroShot[] shots = Shots(planting, seed);
                 MeadowSceneConfig config = planting.Config;
 
-                foreach (string name in new[] { "the bench", "the bales" })
+                foreach (string name in new[] { "the bench", "the crown" })
                 {
                     IntroShot shot = Named(shots, name);
-                    if (shot == null) continue;
+                    Assert.NotNull(shot);
 
                     for (int step = 0; step <= POSES; step++)
                     {
@@ -496,7 +536,7 @@ namespace BS3D.Tests
             Assert.NotNull(byStem);
 
             var withCrown = new List<PlantFigure>(figures.Solids) { planting.Oak };
-            var whole = new MeadowFigures(figures.Trees, figures.Bench, figures.Bales, withCrown);
+            var whole = new MeadowFigures(figures.Trees, figures.Bench, withCrown);
             Assert.Null(MeadowIntroShots.Bench(planting.Config, whole, INTRO_FIELD_OF_VIEW, new Random(1)));
         }
 
@@ -516,7 +556,7 @@ namespace BS3D.Tests
                 solids.Add(Shrub(at.X, at.Y, TerrainMirror.Meadow(at.X, at.Y, planting.Config), 3f));
             }
 
-            var walled = new MeadowFigures(planting.Figures.Trees, bench, planting.Figures.Bales, solids);
+            var walled = new MeadowFigures(planting.Figures.Trees, bench, solids);
             Assert.Null(MeadowIntroShots.Bench(planting.Config, walled, INTRO_FIELD_OF_VIEW, new Random(1)));
 
             //And the prologue goes on without it
@@ -538,34 +578,168 @@ namespace BS3D.Tests
 
             Vector2 at = Plan(bench.Crown) + Vector2.Normalize(-Plan(bench.Crown)) * (bench.Reach + 0.7f);
             var solids = new List<PlantFigure>(planting.Figures.Solids) { Shrub(at.X, at.Y, TerrainMirror.Meadow(at.X, at.Y, planting.Config), 1f) };
-            var blocked = new MeadowFigures(planting.Figures.Trees, bench, planting.Figures.Bales, solids);
+            var blocked = new MeadowFigures(planting.Figures.Trees, bench, solids);
 
             Assert.Null(MeadowIntroShots.Bench(planting.Config, blocked, INTRO_FIELD_OF_VIEW, new Random(1)));
         }
 
         [Fact]
-        public void TheBalesByThePondAreNeverFilmedFromOverItsWater()
+        public void TheCrownIsTheTallestTreeTheLensCanStandUnderAndNeverTheKnollsOakNorAWillow()
         {
-            //A lone bale six and a half units outside the pond's shore, on the arena's side: a lens at its radius reaches over
-            //the water on the half of the circle that faces the pond, and that half is refused. Thirty rolls of the start,
-            //so a builder that did not look would put the lens over the water in most of them.
+            //The premise the look and the willows' refusal stand on: every kind forks about half way up to its figure's middle
+            //(so a look held CROWN_LOOK of the way is over the fork, among the limbs), and a willow is half an oak's height on
+            //a trunk as thick
+            foreach (MeadowTreeGeometry tree in TreeMeshes.Value)
+                Assert.InRange(tree.Fork.Y / tree.Bounds.Center.Y, 0.4f, 0.6f);
+
+            int tallest = 0;
+            for (int seed = 1; seed <= 400; seed++)
+            {
+                Planting planting = Plant(seed);
+                IntroShot crown = MeadowIntroShots.Crown(planting.Config, planting.Figures, null, INTRO_FIELD_OF_VIEW, new Random(seed));
+                Assert.True(crown != null, $"seed {seed}: no tree to look up into");
+
+                PlantFigure tree = TreeOf(planting, crown);
+                Assert.False(Same(tree, planting.Oak), $"seed {seed}: the crown is the knoll's oak, which the path and the bench show");
+                Assert.False(planting.Willows.Exists(willow => Same(willow, tree)), $"seed {seed}: the crown is a willow's, which the brook home flies between");
+
+                bool taller = false;
+                foreach (PlantFigure other in planting.Figures.Trees)
+                    taller |= !Same(other, planting.Oak) && Tall(other) > Tall(tree);
+                if (!taller) tallest++;
+            }
+
+            //400 of 400 as the layouts stand: a tree hedged in is the next one's turn (ATreeHedgedInIsPassedOverForTheNext)
+            Assert.True(tallest >= 390, $"the crown was the tallest tree's in only {tallest} of 400 layouts");
+        }
+
+        [Fact]
+        public void TheWillowsAloneGiveNoCrownToLookUpInto()
+        {
+            //Too short for their trunk's girth: under one the lens cannot stand CROWN_PITCH steep and keep off the stem
+            for (int seed = 1; seed <= ROLLS; seed++)
+            {
+                Planting planting = Plant(seed);
+                var trees = new List<PlantFigure> { planting.Oak };
+                trees.AddRange(planting.Willows);
+                var willows = new MeadowFigures(trees, planting.Figures.Bench, planting.Figures.Solids);
+
+                Assert.Null(MeadowIntroShots.Crown(planting.Config, willows, null, INTRO_FIELD_OF_VIEW, new Random(seed)));
+
+                //And the reel goes on without the shot
+                IntroShot[] shots = MeadowIntroShots.Build(planting.Config, willows, GamePosition, GameTarget, INTRO_FIELD_OF_VIEW, new Random(seed));
+                Assert.Null(Named(shots, "the crown"));
+                Assert.Equal(new[] { "the valley", "the path" }, new[] { shots[0].Name, shots[1].Name });
+            }
+        }
+
+        [Fact]
+        public void TheCrownIsLookedUpIntoAtASteepAngleFromALensThatTurnsSlowlyRoundTheTrunk()
+        {
+            //The bales' two seconds and no more (#1339): the owner has asked for a shorter intro, never a longer one
+            Assert.True(MeadowIntroShots.CROWN_SECONDS <= 2f);
+            Assert.InRange(MathHelper.ToDegrees(MeadowIntroShots.CROWN_PITCH), 60f, 80f);
+
+            //Half the bench's pace or less: looking up, the lens's turn round the trunk is the whole picture turning
+            Assert.True(MeadowIntroShots.CROWN_DEGREES_PER_SECOND <= MeadowIntroShots.ORBIT_DEGREES_PER_SECOND * 0.5f);
+
+            float flattest = 90f, steepest = 0f;
+            for (int seed = 1; seed <= ROLLS; seed++)
+            {
+                Planting planting = Plant(seed);
+                IntroShot shot = Named(Shots(planting, seed), "the crown");
+                Assert.NotNull(shot);
+                Assert.Equal(MeadowIntroShots.CROWN_SECONDS, shot.Seconds);
+
+                Vector3 look = LookOf(shot);
+                PlantFigure tree = TreeOf(planting, shot);
+                shot.Pose(0f, out Vector3 start, out _);
+                Vector2 before = Plan(start) - Plan(look);
+                float radius = before.Length(), swept = 0f;
+
+                //Under the crown, and no farther from the trunk than the tree is tall to its figure's middle
+                Assert.InRange(radius, tree.Stem + 1.5f, Tall(tree));
+
+                for (int step = 0; step <= POSES; step++)
+                {
+                    shot.Pose(step / (float)POSES, out Vector3 position, out Vector3 target);
+                    Assert.True(Vector3.Distance(target, look) < 0.01f, $"seed {seed} at {step}/{POSES}: the lens leaves the crown");
+
+                    Vector3 to = target - position;
+                    float pitch = MathHelper.ToDegrees(MathF.Atan2(to.Y, Plan(to).Length()));
+                    flattest = MathF.Min(flattest, pitch);
+                    steepest = MathF.Max(steepest, pitch);
+
+                    Vector2 now = Plan(position) - Plan(look);
+                    Assert.InRange(now.Length(), radius - 0.05f, radius + 0.05f);
+                    swept += MathF.Atan2(before.X * now.Y - before.Y * now.X, Vector2.Dot(before, now));
+                    before = now;
+                }
+
+                Assert.Equal(MeadowIntroShots.CROWN_TURN, MathF.Abs(swept), 1);
+            }
+
+            //Steep on every layout's slope, and never so near straight up that the view's heading is lost: 66.5 to 72.5 over
+            //these layouts, the lens standing higher or lower on a hillside than under the trunk
+            float asked = MathHelper.ToDegrees(MeadowIntroShots.CROWN_PITCH);
+            Assert.True(flattest >= asked - 6f && steepest <= asked + 6f,
+                $"the lens looks up at {flattest:F1} to {steepest:F1} degrees over these layouts, {asked:F0} asked");
+        }
+
+        [Fact]
+        public void WithASunTheLensLooksThroughTheLeavesTowardsIt()
+        {
+            int towards = 0;
+            for (int seed = 1; seed <= ROLLS; seed++)
+            {
+                Planting planting = Plant(seed);
+                Vector3 sun = Sun(seed);
+                IntroShot shot = MeadowIntroShots.Crown(planting.Config, planting.Figures, sun, INTRO_FIELD_OF_VIEW, new Random(seed));
+                Assert.NotNull(shot);
+
+                //The middle of the arc is the far side of the trunk from the sun, so the view's heading there is the sun's
+                shot.Pose(0.5f, out Vector3 position, out Vector3 target);
+                float off = MathHelper.ToDegrees(MathF.Acos(MathHelper.Clamp(
+                    Vector2.Dot(Vector2.Normalize(Plan(target - position)), Vector2.Normalize(Plan(sun))), -1f, 1f)));
+                if (off < 1f) towards++;
+
+                //And a dome with no sun, or one straight overhead, rolls the side
+                Assert.NotNull(MeadowIntroShots.Crown(planting.Config, planting.Figures, Vector3.Up, INTRO_FIELD_OF_VIEW, new Random(seed)));
+            }
+
+            //22 of 24 as the layouts stand; in the others that stand is not clear, and the lens is a step or more round the trunk
+            Assert.True(towards >= ROLLS * 3 / 4, $"the lens looked towards the sun in only {towards} of {ROLLS} layouts");
+        }
+
+        [Fact]
+        public void ATreeByThePondIsNeverLookedUpIntoFromOverItsWater()
+        {
+            //A lone lime four units outside the pond's shore on the arena's side, the sun over the arena: the far side of the
+            //trunk from the sun is the pond, so the first stand is over the water and the lens has to go round
             Planting planting = Plant(9);
             MeadowSceneConfig config = planting.Config;
             (float pondX, float pondZ) = MeadowPath.PondCentre(config);
             float toArena = MathF.Atan2(-pondZ, -pondX);
             float shore = config.PondRadius * MeadowPath.PondOutline(toArena);
-            float x = pondX + MathF.Cos(toArena) * (shore + 6.5f), z = pondZ + MathF.Sin(toArena) * (shore + 6.5f);
-            PlantFigure bale = PlantFigure.Of(MeadowScatter.BaleBounds,
-                Matrix.CreateTranslation(x, TerrainMirror.Meadow(x, z, config) - MeadowScatter.BALE_SINK, z), 0f);
-            var lone = new MeadowFigures(planting.Figures.Trees, planting.Figures.Bench, new[] { bale }, new[] { bale });
+            float x = pondX + MathF.Cos(toArena) * (shore + 4f), z = pondZ + MathF.Sin(toArena) * (shore + 4f);
+            MeadowTreeGeometry lime = TreeMeshes.Value[2];
+            PlantFigure tree = PlantFigure.Of(lime.Bounds, Matrix.CreateTranslation(x, TerrainMirror.Meadow(x, z, config) - 0.35f, z), lime.BaseRadius);
+            var lone = new MeadowFigures(new[] { planting.Oak, tree }, planting.Figures.Bench, Array.Empty<PlantFigure>());
+            Vector3 sun = new(MathF.Cos(toArena) * 0.8f, 0.6f, MathF.Sin(toArena) * 0.8f);
 
             int built = 0;
             for (int roll = 1; roll <= 30; roll++)
             {
-                IntroShot shot = MeadowIntroShots.Bales(config, lone, INTRO_FIELD_OF_VIEW, new Random(roll));
+                IntroShot shot = MeadowIntroShots.Crown(config, lone, sun, INTRO_FIELD_OF_VIEW, new Random(roll));
                 if (shot == null) continue;
 
                 built++;
+                shot.Pose(0f, out Vector3 start, out _);
+                Vector2 look = Plan(LookOf(shot));
+                Vector2 first = look - Vector2.Normalize(Plan(sun)) * Vector2.Distance(Plan(start), look);
+                Assert.True(MeadowPath.PondShore(first.X, first.Y, config) < 2.5f,
+                    $"the far side of the trunk from the sun is {MeadowPath.PondShore(first.X, first.Y, config):F1} from the shore, which is the premise");
+
                 for (int step = 0; step <= POSES; step++)
                 {
                     shot.Pose(step / (float)POSES, out Vector3 p, out _);
@@ -573,33 +747,42 @@ namespace BS3D.Tests
                 }
             }
 
-            Assert.True(built > 0, "no half circle was found on the side away from the pond");
+            Assert.True(built == 30, $"a stand off the water was found on only {built} of 30 rolls");
         }
 
         [Fact]
-        public void BalesAreTriedAPairBeforeALoneBaleBeforeARowOfThreeAndTheNearestFirstWithinAShape()
+        public void ATreeHedgedInIsPassedOverForTheNext()
         {
-            //A row of three nearest the arena's middle, then a lone bale, a pair, and another lone bale farther out: standing
-            //nearest the arena must not put the row first, and a lone bale must not tie with the row (both are one from two)
-            PlantFigure[] Row(float x, float z, int count)
+            //Shrubs all round the tree the lens would stand under, where it would stand: no bearing clears them, and the
+            //shot is the next tree's
+            int passed = 0;
+            for (int seed = 1; seed <= ROLLS; seed++)
             {
-                var row = new PlantFigure[count];
-                for (int i = 0; i < count; i++)
-                    row[i] = PlantFigure.Of(MeadowScatter.BaleBounds,
-                        Matrix.CreateTranslation(x + i * MeadowScatter.BALE_GROUP_SPACING, 0f, z), 0f);
-                return row;
+                Planting planting = Plant(seed);
+                IntroShot free = MeadowIntroShots.Crown(planting.Config, planting.Figures, null, INTRO_FIELD_OF_VIEW, new Random(seed));
+                Assert.NotNull(free);
+
+                PlantFigure first = TreeOf(planting, free);
+                free.Pose(0f, out Vector3 start, out _);
+                Vector2 look = Plan(LookOf(free));
+                float radius = Vector2.Distance(Plan(start), look);
+
+                var solids = new List<PlantFigure>(planting.Figures.Solids);
+                for (int k = 0; k < 12; k++)
+                {
+                    Vector2 at = look + IntroGround.Heading(k * MathHelper.TwoPi / 12f) * radius;
+                    solids.Add(Shrub(at.X, at.Y, TerrainMirror.Meadow(at.X, at.Y, planting.Config), 1.2f));
+                }
+
+                var hedged = new MeadowFigures(planting.Figures.Trees, planting.Figures.Bench, solids);
+                IntroShot next = MeadowIntroShots.Crown(planting.Config, hedged, null, INTRO_FIELD_OF_VIEW, new Random(seed));
+                if (next == null) continue;
+
+                Assert.False(Same(TreeOf(hedged, next), first), $"seed {seed}: the lens stands among the shrubs round the tree");
+                passed++;
             }
 
-            var bales = new List<PlantFigure>();
-            bales.AddRange(Row(30f, 0f, 3));
-            bales.AddRange(Row(0f, 60f, 1));
-            bales.AddRange(Row(0f, -100f, 2));
-            bales.AddRange(Row(150f, 0f, 1));
-
-            List<MeadowIntroShots.BaleGroup> ordered = MeadowIntroShots.Ordered(bales);
-
-            Assert.Equal(new[] { 2, 1, 1, 3 }, ordered.ConvertAll(g => g.Count).ToArray());
-            Assert.True(ordered[1].Centre.LengthSquared() < ordered[2].Centre.LengthSquared(), "the nearer lone bale is not first");
+            Assert.True(passed >= ROLLS * 3 / 4, $"another tree was found in only {passed} of {ROLLS} layouts");
         }
 
         [Fact]
@@ -617,8 +800,9 @@ namespace BS3D.Tests
             //(#945); since #1107 the orbits are shorter and the brook home lands, so no tour leg follows it: this holds the whole
             //intro under the meadow's own ceiling, the tour's last leg (4.5 s) counted where the reel has no landing. Since #1188
             //moved the time the orbits gave up into the brook home's glide down the brook and past the willows, the intro runs
-            //20.4 to 21.0 s over these rolls, where it ran 21.0 to 21.7 before: the ceiling stands under the old longest, so the
-            //intro cannot grow back to it unnoticed (the owner has asked for a shorter intro, never a longer one)
+            //20.2 to 21.0 s over these rolls (the crown's shot, #1339, as long as the bales' it stands for), where it ran 21.0
+            //to 21.7 before: the ceiling stands under the old longest, so the intro cannot grow back to it unnoticed (the owner
+            //has asked for a shorter intro, never a longer one)
             for (int seed = 1; seed <= ROLLS; seed++)
             {
                 IntroShot[] shots = Shots(Plant(seed), seed);
@@ -629,45 +813,13 @@ namespace BS3D.Tests
             }
         }
 
-        /// <summary>
-        /// The bales' arc is held off a nudged cut on either side (#1338), asked directly: the arc the builder lays freely is
-        /// flown backwards as a shot of its own, which ends exactly where the arc opens and opens exactly where it ends. Handed
-        /// that as the shot before, and then as a shot after, the builder lays another arc, off it.
-        /// </summary>
-        [Fact]
-        public void TheBalesArcIsHeldOffANudgedCutOnEitherSide()
-        {
-            int asked = 0;
-            for (int seed = 1; seed <= ROLLS; seed++)
-            {
-                Planting planting = Plant(seed);
-                IntroShot free = MeadowIntroShots.Bales(planting.Config, planting.Figures, INTRO_FIELD_OF_VIEW, new Random(seed));
-                if (free == null) continue;
-
-                var back = new Vector3[IntroPaths.FINE_POINTS];
-                for (int i = 0; i < back.Length; i++) free.Pose(1f - i / (back.Length - 1f), out back[i], out _);
-                var mirror = new IntroShot("the arc backwards", back, free.Seconds, free.FieldOfView, lookAt: LookOf(free));
-                Assert.True(MeadowIntroShots.SamePictureNudged(mirror, free) && MeadowIntroShots.SamePictureNudged(free, mirror),
-                    $"seed {seed}: the arc flown backwards does not cut onto the arc");
-
-                IntroShot after = MeadowIntroShots.Bales(planting.Config, planting.Figures, INTRO_FIELD_OF_VIEW, new Random(seed), mirror);
-                IntroShot before = MeadowIntroShots.Bales(planting.Config, planting.Figures, INTRO_FIELD_OF_VIEW, new Random(seed), null, mirror);
-                Assert.True(after != null && before != null, $"seed {seed}: no other arc was laid");
-                Assert.False(MeadowIntroShots.SamePictureNudged(mirror, after), $"seed {seed}: the arc cuts in on the same picture nudged");
-                Assert.False(MeadowIntroShots.SamePictureNudged(before, mirror), $"seed {seed}: the arc cuts out on the same picture nudged");
-                asked++;
-            }
-
-            Assert.True(asked >= ROLLS * 3 / 4, $"only {asked} of {ROLLS} layouts had bales to circle");
-        }
-
         [Fact]
         public void NoCutLandsOnTheSamePictureNudged()
         {
             //The city's rule (CityIntroShotsTests): across a cut the lens changes where it stands or where it looks. Over 400
-            //layouts and not the 24 the other tests roll: the bales stand anywhere, and a group under the valley's last
-            //stretch or by the path's start cut onto a nudge in 2 to 4 layouts of 400 until the bales' arc was held off it
-            //(MeadowIntroShots.SamePictureNudged, #1338; without that refusal seeds 232 and 361 fail here, from the valley)
+            //layouts and not the 24 the other tests roll: the one shot free to stand anywhere is the crown's, under any tree
+            //on any side of its trunk, and it is held off a nudge by where it looks (up, where every other shot looks along
+            //the ground), which this asks of every layout
             for (int seed = 1; seed <= 400; seed++)
             {
                 IntroShot[] shots = Shots(Plant(seed), seed);
@@ -689,8 +841,8 @@ namespace BS3D.Tests
         }
 
         /// <summary>
-        /// The frame (#893, step 4): the bench's every vertex and the bales' rims stay inside every edge of the frame, with room
-        /// to read, from the first pose of the half circle to the last — and over the skip hint, which stands centred on the
+        /// The frame (#893, step 4): the bench's every vertex stays inside every edge of the frame, with room
+        /// to read, from the first pose of the arc to the last — and over the skip hint, which stands centred on the
         /// bottom edge for the whole intro, up to 12.2 % of the frame's height — at 3840x1600, 1920x1080 and 1600x900.
         /// </summary>
         [Fact]
@@ -706,23 +858,13 @@ namespace BS3D.Tests
                 Planting planting = Plant(seed);
                 IntroShot[] shots = Shots(planting, seed);
 
-                foreach (string name in new[] { "the bench", "the bales" })
+                foreach (string name in new[] { "the bench" })
                 {
                     IntroShot shot = Named(shots, name);
-                    if (shot == null) continue;
+                    Assert.NotNull(shot);
 
-                    //What the shot is about: the bench's mesh, or the rims of the bales of the group the builder took (the one it
-                    //looks at the middle of)
-                    var points = new List<Vector3>();
-                    if (name == "the bench") points.AddRange(planting.BenchPoints);
-                    else
-                    {
-                        Vector3 look = LookOf(shot);
-                        MeadowIntroShots.BaleGroup group = MeadowIntroShots.Groups(planting.Figures.Bales)
-                            .Find(g => Vector3.Distance(g.Look, look) < 0.01f);
-                        Assert.NotNull(group.Members);
-                        foreach (int member in group.Members) points.AddRange(planting.BalePoints[member]);
-                    }
+                    //What the shot is about: the bench's mesh
+                    List<Vector3> points = planting.BenchPoints;
                     Assert.NotEmpty(points);
                     walked++;
 

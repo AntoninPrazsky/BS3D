@@ -6,9 +6,9 @@ using System.Collections.Generic;
 namespace BS3D.Effects
 {
     /// <summary>
-    /// The meadow's own shots for a chapter intro's prologue (#559, #609, #893, #1107): the valley from a hilltop, then a
-    /// slow arc round a group of hay bales, then along the footpath beside its fence to the old oak on its knoll, then a
-    /// slow arc round the bench under that oak, and last <b>the brook home</b> (<see cref="MeadowLanding"/>): down the brook
+    /// The meadow's own shots for a chapter intro's prologue (#559, #609, #893, #1107, #1339): the valley from a hilltop, then
+    /// up into the crown of an old tree from the ground by its trunk, then along the footpath beside its fence to the old oak
+    /// on its knoll, then a slow arc round the bench under that oak, and last <b>the brook home</b> (<see cref="MeadowLanding"/>): down the brook
     /// at the height of its reeds, between the willows at its mouth, across the pond it runs into and round the island onto
     /// the gameplay pose itself, so no
     /// tour leg and no cut follow. Where no flight home is clear, the brook is the old run to the pond, third, and the reel
@@ -20,11 +20,11 @@ namespace BS3D.Effects
     /// to (#559) is "each shot about one object", and the owner praised the intros that follow concrete things. The brook
     /// and the path are analytic lines on the field (<see cref="MeadowPath"/>), the very ones <c>Meadow.fx</c> draws, so a
     /// shot can follow one without asking the planting; and the planting keeps off both, so a lens on either centreline has
-    /// nothing to run into. Every lens but the two low orbits' is lifted off the field before the brook's groove and the pond's
-    /// crater are cut into it (<see cref="TerrainMirror.MeadowGround"/>, #892), so it rides over the swale as over the uncut
-    /// field, and the brook's shot looks at the pond's water down in its crater; the orbits stand on
-    /// the cut ground (<see cref="TerrainMirror.Meadow"/>) and keep off the water and its banks (<c>Dry</c>). Built once
-    /// when the intro begins.
+    /// nothing to run into. Every lens but the two low shots' (the crown's and the bench's) is lifted off the field before the
+    /// brook's groove and the pond's crater are cut into it (<see cref="TerrainMirror.MeadowGround"/>, #892), so it rides over
+    /// the swale as over the uncut field, and the brook's shot looks at the pond's water down in its crater; the low shots
+    /// stand on the cut ground (<see cref="TerrainMirror.Meadow"/>) and keep off the water and its banks (<c>Dry</c>). Built
+    /// once when the intro begins.
     /// </para>
     /// <para>
     /// <b>The brook and the path walk TOWARDS what their line arrives at since #609's third round</b>, and keep the lens
@@ -34,19 +34,24 @@ namespace BS3D.Effects
     /// path is walked the way a walker walks it, to the tree.
     /// </para>
     /// <para>
-    /// <b>The bales and the bench are looked at close and low, from a lens that goes a part of the way round them</b> (#893,
-    /// the owner's playtest: "a detailed low-angle shot of the bench under the tree and of the cylindrical hay bales — the
-    /// camera moves in a half circle very slowly and is close to the objects"). Each is <see cref="IntroGround.Arc"/> of
-    /// <see cref="ORBIT_TURN"/> round the subject, 0.7 rising to 1.1 over the ground (the owner's note says 0.6 to 1.5),
-    /// <see cref="ORBIT_SECONDS"/> long, the lens held on the subject's middle. A half circle each until #1107 and 108 degrees
-    /// until #1188, where the owner twice found both close-ups too long and asked for the time to go to the flight down the
-    /// brook and past the trees: the arc is shorter, the pace round it the same. The radius is the subject's own figure and
-    /// nothing written here — the bench and the bales were resized once each (#891, #864) and will be again — searched out
-    /// from the figure's sphere until the whole subject is in frame, so it follows them. ⚠ <b>The lens keeps off the
-    /// old trees by their STEM, not their crown</b> (<see cref="MeadowFigures.Trees"/>): the oak's crown sphere is its
+    /// <b>The bench is looked at close and low, from a lens that goes a part of the way round it</b> (#893, the owner's
+    /// playtest: "a detailed low-angle shot of the bench under the tree … the camera moves in a half circle very slowly and
+    /// is close to the objects"). It is <see cref="IntroGround.Arc"/> of <see cref="ORBIT_TURN"/> round the bench, 0.7 rising
+    /// to 1.1 over the ground (the owner's note says 0.6 to 1.5), <see cref="ORBIT_SECONDS"/> long, the lens held on the
+    /// bench's middle. A half circle until #1107 and 108 degrees until #1188, where the owner twice found the close-ups too
+    /// long and asked for the time to go to the flight down the brook and past the trees: the arc is shorter, the pace round
+    /// it the same. The radius is the bench's own figure and nothing written here — it was resized once (#891) and will be
+    /// again — searched out from the figure's sphere until the whole bench is in frame, so it follows it. ⚠ <b>The lens keeps
+    /// off the old trees by their STEM, not their crown</b> (<see cref="MeadowFigures.Trees"/>): the oak's crown sphere is its
     /// mesh's bounding sphere, which reaches below the ground, so a lens anywhere under the tree is inside it and every
     /// arc round the bench would be refused. What else stands low (<see cref="MeadowFigures.Solids"/>) is kept out of by
     /// its own sphere or capsule, and a lens never crosses the brook or the pond, whose bed is under water.
+    /// </para>
+    /// <para>
+    /// <b>A tree's crown is looked up into from the ground, and the hay bales have no shot</b> (#1339, the owner: the bales
+    /// "are not interesting enough to deserve a shot of their own; it would be better to watch a tree's crown, but from a
+    /// steep angle from the ground"). <see cref="Crown"/> stands where the bales' orbit stood in the reel and runs as long,
+    /// so the intro is no longer for it. It is another tree than the knoll's oak, which the path and the bench show.
     /// </para>
     /// </summary>
     internal static class MeadowIntroShots
@@ -76,16 +81,14 @@ namespace BS3D.Effects
         private const float PATH_TREE_LOOK_UP = 7f;         //the point on the tree the lens holds: the trunk under the crown
         private const float PATH_SECONDS = 3.2f;
 
-        //The two orbits (#893): this long, at this pace round the subject, so this far round it. The pace is the owner's "very
+        //The bench's orbit (#893): this long, at this pace round the subject, so this far round it. The pace is the owner's "very
         //slowly", and since #945 "a little more slowly" still: 32 degrees a second (39 before #945). The length is what the
         //owner has cut twice: a half circle until #1107 ("the close-ups of the hay bales and the bench are too long; I would
         //rather spend the time on animated fly-throughs"), 108 degrees until #1188 ("shorten the shots on the hay rolls and
         //on the bench, and lengthen the fly-by round the trees and over the brook"), a glance of 2 s since, the time gone to
         //the brook home's run down the brook and between the willows (MeadowLanding). The lens stands this high over the
-        //ground under it, rising a little: a low angle, looking up at the subject. Over 48 layouts the bales' mean radius was
-        //10.2 with the lens at 0.7 to 1.1 and 10.3 at 0.9 to 1.3: it is the subject's height (3.2 for a bale) against the
-        //lens's 47 degrees that sets the radius, not the lens's.
-        //(internal: MeadowIntroShotsTests holds the arc, the length, the pace and the bales' distance)
+        //ground under it, rising a little: a low angle, looking up at the subject.
+        //(internal: MeadowIntroShotsTests holds the arc, the length and the pace)
         internal const float ORBIT_SECONDS = 2f;
         internal const float ORBIT_DEGREES_PER_SECOND = 32f;
         internal const float ORBIT_TURN = MathF.PI / 180f * ORBIT_DEGREES_PER_SECOND * ORBIT_SECONDS;
@@ -93,20 +96,29 @@ namespace BS3D.Effects
         internal const float ORBIT_ABOVE_FROM = 0.7f;
         internal const float ORBIT_ABOVE_TO = 1.1f;
 
-        //The lens's height is rounded over this much of the shot, seconds at its peak pace (#1187): held over the cut ground
-        //point by point, it took every crease of the field (where the brook's banks and the pond's level ground ease into it)
-        //as a jump, 328 u/s³ in one of 400 layouts against the drone's 150 (IntroShotSmoothnessTests). Rounded over the 0.7 s
-        //the terrain shots are (AridIntroPaths.ROUNDING_SECONDS), a third of this shot, it stood up to 1.67 over the ground,
-        //out of the owner's band.
-        private const float ORBIT_ROUNDING_SECONDS = 0.15f;
+        //The crown (#1339): the two seconds the bales' orbit had, the lens in the orbit's band over the ground, going round the
+        //trunk at half the orbit's pace. Looking up, a turn of the lens round the trunk turns the whole picture about its
+        //middle, and the shot is asked to be calm.
+        //The lens holds a point CROWN_LOOK of the way from the tree's root to its figure's middle, and stands as far off the
+        //trunk as shows that point CROWN_PITCH over the horizon: so the distance is the tree's own height and nothing written
+        //here (4.5 to 6.5 from the trunk's axis over 400 layouts). Every kind forks half way up to its figure's middle
+        //(MeadowIntroShotsTests reads it off the meshes), and held a tenth past that middle at 70 degrees the trunk comes up
+        //from the frame's foot, where it forks, the limbs fan out through the frame's middle and the leaves fill the rest, its
+        //top edge a little past straight up. At 62 degrees on a point 0.8 of the way the trunk filled the middle of the
+        //frame's lower half and a lime's narrow crown left sky in both its lower corners.
+        //Its height is the ground's under it point by point, and no stand is refused for how the hillside tilts the view: the
+        //lens travels 2.5 to 3.6 units, and over 1000 layouts it jumps at 26 u/s³ and tilts the view at 1.2 degrees a second
+        //at the most, the drone's limits 150 and 20 (IntroShotSmoothnessTests; the low orbit round the hay bales this shot
+        //stands for went four times as far round its subject, and needed both).
+        //(internal: MeadowIntroShotsTests holds the length, the turn and the angle)
+        internal const float CROWN_SECONDS = 2f;
+        internal const float CROWN_DEGREES_PER_SECOND = 16f;
+        internal const float CROWN_TURN = MathF.PI / 180f * CROWN_DEGREES_PER_SECOND * CROWN_SECONDS;
+        internal const float CROWN_PITCH = MathF.PI / 180f * 70f;
+        internal const float CROWN_LOOK = 1.1f;
 
-        //And no faster than this does the view pitch round the subject, degrees a second (#1187): a lens this low follows the
-        //ground, so on a hillside it climbs and drops as it goes round and the view tilts with it, and a drone's gimbal tilts
-        //at 20 at the most (IntroShotSmoothnessTests). An arc that would tilt it faster is refused, as one that loses the
-        //subject is, and another bearing round it is tried: four layouts of 2000 tilted it at 20.0 to 21.0, each on a slope
-        //running down across the arc, which no rounding of the height takes off. A degree under the limit, for the spline
-        //between the points it is read at.
-        private const float ORBIT_PITCH_RATE = 19f;
+        //How many bearings round the trunk the lens is tried at, the far side from the sun first
+        private const int CROWN_BEARINGS = 12;
 
         //The lens is never nearer the ground than this, whatever the ground does between the points the path is built at
         private const float LOWEST_LENS = 0.5f;
@@ -132,14 +144,11 @@ namespace BS3D.Effects
         private const float HINT_HALF_WIDTH = 0.35f;
         private const int FRAME_STANDS = 13;
 
-        //A subject's footprint, as the figure gives it: a bench or a bale stands inside a circle of this share of its sphere's
-        //radius (the bale's 2.15 of 2.52, the bench's 1.94 of 2.6), and as high as twice its sphere's centre is over its root.
-        //Held as a cylinder, which a bench's flat shape and a bale on its side both fit inside.
+        //A subject's footprint, as the figure gives it: the bench stands inside a circle of this share of its sphere's radius
+        //(1.94 of 2.6), and as high as twice its sphere's centre is over its root. Held as a cylinder, which its flat shape
+        //fits inside.
         private const float FOOTPRINT_SHARE = 0.85f;
         private const int RIM_POINTS = 8;
-
-        //Two bales are one group when their spheres stand within this much of touching
-        private const float BALE_LINK_GAP = 0.8f;
 
         //Every lens point keeps this much air off every solid (the savanna's 1.2, a little more where the lens is lower than
         //anything it passes), and is never closer than this to the water's edge, past which the reeds stand (the pond's clumps
@@ -157,23 +166,18 @@ namespace BS3D.Effects
 
         private const int TRIES = 24;
 
-        //Across a cut the lens changes where it stands or where it looks (the city's rule, CityIntroShots): a cut that turns
-        //the view by less than NUDGE_TURN degrees and moves the lens by less than NUDGE_TRAVEL lands on the same picture
-        //nudged. (The savanna's landing holds its own cut to film's thirty degrees, SavannaLanding.CUT_TURN.)
-        //The bales' arc is the one shot of this reel free to stand anywhere, so it is the one asked (#1338): where a group
-        //stood by the path's start or under the valley's last stretch, 2 to 4 layouts of 400 cut onto a nudge.
-        private const float NUDGE_TURN = 22f, NUDGE_TRAVEL = 40f;
-
         /// <summary>The prologue for the meadow, or null when there is no meadow config.</summary>
         /// <param name="planted">The planting's figures (<see cref="SceneRenderer.MeadowFigures"/>): the old trees, up to 36
         /// tall since #609's third round and kept out of the valley shot's flight, which rides 18 to 26 over the highest
-        /// ground under it; the bench and the bales the two orbits are about; and what else stands low. Null keeps nothing
-        /// out and has no bench and bales to show.</param>
+        /// ground under it, and one of them looked up into; the bench the orbit is about; and what else stands low. Null
+        /// keeps nothing out and has no bench and no tree to show.</param>
         /// <param name="endPosition">The pose the intro hands the camera back at (<see cref="IntroContext.GamePosition"/>),
         /// which the brook home lands on.</param>
         /// <param name="endTarget">What that pose looks at.</param>
+        /// <param name="sunDirection">Towards the dome's sun (<see cref="IntroContext.SunDirection"/>), which the crown is looked
+        /// up into against; null where there is none, and the lens stands on a rolled side of the trunk.</param>
         public static IntroShot[] Build(MeadowSceneConfig meadow, MeadowFigures planted, Vector3 endPosition, Vector3 endTarget,
-            float fieldOfView, Random random)
+            float fieldOfView, Random random, Vector3? sunDirection = null)
         {
             if (meadow == null) return null;
 
@@ -186,33 +190,19 @@ namespace BS3D.Effects
                 VALLEY_SECONDS, fieldOfView * 1.1f, random, TRIES, margin: 2f,
                 score: bearing => ground.Height(MathF.Cos(bearing) * VALLEY_FROM, MathF.Sin(bearing) * VALLEY_FROM));
 
-            //The order alternates what the lens does: the valley, a slow orbit, the walk along the path, the orbit it arrives
-            //at — the bench stands under the tree the path leads to — and the flight home (#1107). The path and the brook are
-            //laid first (neither rolls anything): the bales' arc is held off both, whichever of them the reel cuts to
+            //The order alternates what the lens does: the valley, the slow turn under a crown, the walk along the path, the
+            //orbit it arrives at — the bench stands under the tree the path leads to — and the flight home (#1107). Every cut
+            //changes where the lens looks: the crown's shot is the one free to stand anywhere, and it looks up where every
+            //other looks along the ground
+            IntroShot crown = Crown(meadow, planted, sunDirection, fieldOfView, random);
             IntroShot path = Path(meadow, fieldOfView);
-            IntroShot brook = Brook(meadow, fieldOfView);
-            IntroShot bales = Bales(meadow, planted, fieldOfView, random, valley, path, brook);
             IntroShot bench = Bench(meadow, planted, fieldOfView, random);
             IntroShot home = MeadowLanding.Build(meadow, planted, endPosition, endTarget, fieldOfView, random);
-            if (home != null) return IntroGround.Cut(valley, bales, path, bench, home);
+            if (home != null) return IntroGround.Cut(valley, crown, path, bench, home);
 
-            //No flight home is clear: the reel as it was, the brook a run to the pond between the bales and the path, and the
+            //No flight home is clear: the reel as it was, the brook a run to the pond between the crown and the path, and the
             //tour's last leg after the bench
-            return IntroGround.Cut(valley, bales, brook, path, bench);
-        }
-
-        /// <summary>Whether a cut from <paramref name="from"/>'s last pose to <paramref name="to"/>'s first lands on the same
-        /// picture nudged (<see cref="NUDGE_TURN"/>, <see cref="NUDGE_TRAVEL"/>). A shot that was not built cuts to nothing.</summary>
-        internal static bool SamePictureNudged(IntroShot from, IntroShot to)
-        {
-            if (from == null || to == null) return false;
-
-            from.Pose(1f, out Vector3 fromPosition, out Vector3 fromTarget);
-            to.Pose(0f, out Vector3 toPosition, out Vector3 toTarget);
-
-            float turn = MathHelper.ToDegrees(MathF.Acos(MathHelper.Clamp(
-                Vector3.Dot(Vector3.Normalize(fromTarget - fromPosition), Vector3.Normalize(toTarget - toPosition)), -1f, 1f)));
-            return turn < NUDGE_TURN && Vector3.Distance(fromPosition, toPosition) < NUDGE_TRAVEL;
+            return IntroGround.Cut(valley, crown, Brook(meadow, fieldOfView), path, bench);
         }
 
         /// <summary>Down the brook a little over the water, the reeds passing either side, to the pond it runs into: the reel's
@@ -289,43 +279,69 @@ namespace BS3D.Effects
         }
 
         /// <summary>
-        /// An arc round a group of hay bales (#893): the group is the bales that stand within a touch of one another,
-        /// a pair before a lone bale before a row of three, nearest the arena first. A group is passed over where no arc of
-        /// its own radius clears what stands round it. An arc that would cut in from <paramref name="last"/> or out to one of
-        /// <paramref name="next"/> on the same picture nudged (<see cref="SamePictureNudged"/>) is refused like one that is
-        /// not clear, and another bearing is rolled.
+        /// Up into the crown of an old tree from the ground by its trunk (#1339, the owner: "watch a tree's crown, but from a
+        /// steep angle from the ground"): the tallest of the old trees first, and never the knoll's oak, which the path and
+        /// the bench show. The lens stands low, in the orbit's band over the cut ground, holds a point
+        /// <see cref="CROWN_LOOK"/> of the way up the tree's figure, where the limbs spread over the fork, from as far off the
+        /// trunk as shows it <see cref="CROWN_PITCH"/> over the horizon, and goes <see cref="CROWN_TURN"/> round the trunk
+        /// while it does. The middle of that arc is the far side of the trunk from the sun, so the lens looks through the
+        /// leaves towards it; where that stand is not good (a shrub or a fence in it, the water, a bank too steep for the
+        /// lens) the next bearing round the trunk is tried, either way in turn, and where none is good, the next tree. A tree
+        /// too short for its trunk's girth, under which the lens cannot stand that steeply and keep off the stem, is passed
+        /// over that way: the willows are, half an oak's height on a trunk as thick, and the brook home flies between them.
+        /// Null when the planting has no tree it can stand under.
         /// </summary>
-        /// <param name="last">The shot the reel cuts to the bales from; null asks nothing.</param>
-        /// <param name="next">The shots the reel may cut to from the bales.</param>
-        internal static IntroShot Bales(MeadowSceneConfig meadow, MeadowFigures planted, float fieldOfView, Random random,
-            IntroShot last = null, params IntroShot[] next)
+        /// <param name="sunDirection">Towards the sun; null, or a sun straight overhead, has the first bearing rolled.</param>
+        internal static IntroShot Crown(MeadowSceneConfig meadow, MeadowFigures planted, Vector3? sunDirection, float fieldOfView, Random random)
         {
-            if (planted == null || planted.Bales == null || planted.Bales.Count == 0) return null;
+            if (planted?.Trees == null || planted.Trees.Count == 0) return null;
 
-            foreach (BaleGroup group in Ordered(planted.Bales))
+            //Both rolled whatever the planting is, so what the reel rolls after this shot does not depend on what was tried here
+            float sign = random.Next(2) == 0 ? 1f : -1f;
+            float away = (float)random.NextDouble() * MathHelper.TwoPi;
+            if (sunDirection is Vector3 sun && new Vector2(sun.X, sun.Z).LengthSquared() > 1e-6f)
+                away = IntroGround.Bearing(new Vector2(-sun.X, -sun.Z));
+
+            (float knollX, float knollZ) = MeadowPath.PathEnd(meadow);
+            var trees = new List<PlantFigure>(planted.Trees.Count);
+            foreach (PlantFigure tree in planted.Trees)
+                if (Vector2.Distance(new Vector2(tree.Root.X, tree.Root.Z), new Vector2(knollX, knollZ)) > tree.Stem) trees.Add(tree);
+            trees.Sort((a, b) => (b.Crown.Y - b.Root.Y).CompareTo(a.Crown.Y - a.Root.Y));
+
+            foreach (PlantFigure tree in trees)
             {
-                float nearest = group.Reach + ORBIT_AIR;
-                Vector2 centre = new(group.Look.X, group.Look.Z);
-                IntroGround low = LowGround(meadow, planted, centre, nearest * RADIUS_LIMIT);
+                Vector3 look = Vector3.Lerp(tree.Root, tree.Crown, CROWN_LOOK);
+                Vector2 centre = new(look.X, look.Z);
+                float lens = TerrainMirror.Meadow(centre.X, centre.Y, meadow) + (ORBIT_ABOVE_FROM + ORBIT_ABOVE_TO) * 0.5f;
+                float radius = (look.Y - lens) / MathF.Tan(CROWN_PITCH);
 
-                var members = new PlantFigure[group.Count];
-                for (int m = 0; m < members.Length; m++) members[m] = planted.Bales[group.Members[m]];
-
-                for (float radius = nearest; radius <= nearest * RADIUS_LIMIT; radius += RADIUS_STEP)
-                    for (int attempt = 0; attempt < TRIES; attempt++)
-                    {
-                        float from = (float)random.NextDouble() * MathHelper.TwoPi;
-                        float sign = random.Next(2) == 0 ? 1f : -1f;
-                        IntroShot shot = Orbit("the bales", low, meadow, group.Look, members, group.Reach, radius, from, sign, fieldOfView);
-                        if (shot == null || SamePictureNudged(last, shot)) continue;
-
-                        bool nudged = false;
-                        foreach (IntroShot after in next) nudged |= SamePictureNudged(shot, after);
-                        if (!nudged) return shot;
-                    }
+                IntroGround low = LowGround(meadow, planted, centre, radius);
+                for (int step = 0; step < CROWN_BEARINGS; step++)
+                {
+                    //The first bearing, then one step either side of it, then two, round to its opposite
+                    float off = (step + 1) / 2 * (step % 2 == 1 ? 1f : -1f) * MathHelper.TwoPi / CROWN_BEARINGS;
+                    IntroShot shot = Under(low, meadow, look, radius, away + off, sign, fieldOfView);
+                    if (shot != null) return shot;
+                }
             }
 
             return null;
+        }
+
+        /// <summary>
+        /// The arc of <see cref="CROWN_TURN"/> round <paramref name="look"/>'s foot whose middle is the bearing
+        /// <paramref name="middle"/>, flown in the direction <paramref name="sign"/> with the lens held on
+        /// <paramref name="look"/> overhead, or null when it is not good: the lens is never over the water and keeps
+        /// <see cref="MARGIN"/> off every stem, the tree's own among them, and every low solid.
+        /// </summary>
+        private static IntroShot Under(IntroGround low, MeadowSceneConfig meadow, Vector3 look, float radius, float middle, float sign, float fieldOfView)
+        {
+            float half = sign * CROWN_TURN * 0.5f;
+            Vector3[] path = low.Arc(new Vector2(look.X, look.Z), radius, middle - half, middle + half, ORBIT_ABOVE_FROM, ORBIT_ABOVE_TO,
+                IntroGround.PATH_POINTS);
+            if (!Dry(meadow, path) || !low.Clear(path, MARGIN, LOWEST_LENS)) return null;
+
+            return new IntroShot("the crown", path, CROWN_SECONDS, fieldOfView * 1.1f, lookAt: look);
         }
 
         /// <summary>
@@ -335,10 +351,10 @@ namespace BS3D.Effects
         /// point keeps <see cref="MARGIN"/> off every solid, and the subject is seen from every stand.
         /// <para>
         /// ⚠ <b>The half circle is what is asked, and its middle is flown</b> (#1107). The radius is searched out from the
-        /// nearest until an arc passes, and a shorter arc passes nearer: asked of 108 degrees alone, the bales' mean radius fell
-        /// from 11.5 over 24 layouts (#945's figure) to 10.1, against the owner's "a little farther from the hay bales". Asked
-        /// of the half circle, the subject stands where #945 put it however little of it is flown (<c>MeadowIntroShotsTests</c>
-        /// holds the bales' mean).
+        /// nearest until an arc passes, and a shorter arc passes nearer, against the owner's "a little farther from the hay
+        /// bales and from the bench" (#945): asked of the half circle, the subject stands where #945 put it however little of
+        /// it is flown. Round the bench the nearest stand passes either way (7.5 off in each of 400 layouts); round the hay
+        /// bales, which this arc was flown round too until #1339, the flown arc alone brought the lens from 11.5 to 10.1.
         /// </para>
         /// </summary>
         private static IntroShot Orbit(string name, IntroGround low, MeadowSceneConfig meadow, Vector3 look,
@@ -353,36 +369,13 @@ namespace BS3D.Effects
             if (!low.Clear(half, MARGIN, LOWEST_LENS)) return null;
             if (!low.SightClear(half, look, reach + SIGHT_SLACK)) return null;
 
-            //Its middle, the lens at the heights the half circle has there, rounded over ORBIT_ROUNDING_SECONDS
+            //Its middle, the lens at the heights the half circle has there
             float skip = (MathF.PI - ORBIT_TURN) * 0.5f / MathF.PI;
             Vector3[] path = low.Arc(centre, radius, from + sign * MathF.PI * skip, from + sign * MathF.PI * (1f - skip),
                 MathHelper.Lerp(ORBIT_ABOVE_FROM, ORBIT_ABOVE_TO, skip), MathHelper.Lerp(ORBIT_ABOVE_FROM, ORBIT_ABOVE_TO, 1f - skip),
                 IntroGround.PATH_POINTS);
-            var heights = new float[path.Length];
-            for (int i = 0; i < path.Length; i++) heights[i] = path[i].Y;
-            heights = AridIntroPaths.Rounded(heights, ORBIT_ROUNDING_SECONDS * IntroShot.PEAK_PACE * (path.Length - 1) / ORBIT_SECONDS, turnOver: true);
-            for (int i = 0; i < path.Length; i++) path[i].Y = heights[i];
 
-            if (PitchRate(path, look) > ORBIT_PITCH_RATE) return null;
             return new IntroShot(name, path, ORBIT_SECONDS, lens, lookAt: look);
-        }
-
-        /// <summary>
-        /// The fastest the view pitches, degrees a second, on a path of <see cref="ORBIT_SECONDS"/> held on
-        /// <paramref name="look"/>, its points read at the shot's peak pace (<see cref="IntroShot.PEAK_PACE"/>).
-        /// </summary>
-        internal static float PitchRate(Vector3[] path, Vector3 look)
-        {
-            float perPoint = IntroShot.PEAK_PACE * (path.Length - 1) / ORBIT_SECONDS, fastest = 0f, last = 0f;
-            for (int i = 0; i < path.Length; i++)
-            {
-                Vector3 to = look - path[i];
-                float pitch = MathF.Atan2(to.Y, new Vector2(to.X, to.Z).Length());
-                if (i > 0) fastest = MathF.Max(fastest, MathF.Abs(pitch - last) * perPoint);
-                last = pitch;
-            }
-
-            return MathHelper.ToDegrees(fastest);
         }
 
         /// <summary>
@@ -461,81 +454,6 @@ namespace BS3D.Effects
                 }
 
             return low;
-        }
-
-        /// <summary>One group of bales: where to look (the middle of their spheres), how far their spheres reach from there, and which of the bales they are.</summary>
-        internal readonly record struct BaleGroup(Vector3 Look, float Reach, int[] Members)
-        {
-            /// <summary>How many bales.</summary>
-            public int Count => Members.Length;
-
-            /// <summary>Where it stands in plan.</summary>
-            public Vector2 Centre => new(Look.X, Look.Z);
-        }
-
-        /// <summary>
-        /// The order a group is tried in: a pair, then a lone bale, then a row of three (then anything longer, shortest first).
-        /// The lone bale ranks before the row of three, which "the distance from two" would not say: both are one away from it.
-        /// </summary>
-        internal static int ShapeRank(int count) => count == 2 ? 0 : count == 1 ? 1 : count;
-
-        /// <summary>
-        /// The groups of <paramref name="bales"/> (<see cref="Groups"/>) in the order <see cref="Bales"/> tries them: by
-        /// <see cref="ShapeRank"/>, and within a shape the nearest the arena's middle first.
-        /// </summary>
-        internal static List<BaleGroup> Ordered(IReadOnlyList<PlantFigure> bales)
-        {
-            List<BaleGroup> groups = Groups(bales);
-            groups.Sort((a, b) =>
-            {
-                int byShape = ShapeRank(a.Count).CompareTo(ShapeRank(b.Count));
-                return byShape != 0 ? byShape : a.Centre.LengthSquared().CompareTo(b.Centre.LengthSquared());
-            });
-            return groups;
-        }
-
-        /// <summary>The bales gathered into groups: any two within <see cref="BALE_LINK_GAP"/> of touching are one.</summary>
-        internal static List<BaleGroup> Groups(IReadOnlyList<PlantFigure> bales)
-        {
-            //Each bale's group by a representative, found by walking links; a handful of bales, so no cleverness
-            var leader = new int[bales.Count];
-            for (int i = 0; i < leader.Length; i++) leader[i] = i;
-
-            int Find(int i)
-            {
-                while (leader[i] != i) i = leader[i] = leader[leader[i]];
-                return i;
-            }
-
-            for (int i = 0; i < bales.Count; i++)
-                for (int j = i + 1; j < bales.Count; j++)
-                {
-                    float apart = Vector3.Distance(bales[i].Crown, bales[j].Crown);
-                    if (apart <= bales[i].Reach + bales[j].Reach + BALE_LINK_GAP) leader[Find(j)] = Find(i);
-                }
-
-            var groups = new List<BaleGroup>();
-            for (int i = 0; i < bales.Count; i++)
-            {
-                if (Find(i) != i) continue;
-
-                var members = new List<int>();
-                for (int j = 0; j < bales.Count; j++)
-                    if (Find(j) == i) members.Add(j);
-
-                Vector3 look = Vector3.Zero;
-                foreach (int member in members) look += bales[member].Crown;
-                look /= members.Count;
-
-                float reach = 0f;
-                foreach (int member in members)
-                    reach = MathF.Max(reach, Vector2.Distance(new Vector2(look.X, look.Z), new Vector2(bales[member].Crown.X, bales[member].Crown.Z))
-                        + bales[member].Reach);
-
-                groups.Add(new BaleGroup(look, reach, members.ToArray()));
-            }
-
-            return groups;
         }
     }
 }

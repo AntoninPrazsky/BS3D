@@ -566,7 +566,7 @@ namespace Prazsky.Core.Render
             solids.AddRange(baleFigures);
             solids.Add(benchFigure);
 
-            Figures = new MeadowFigures(treeFigures, benchFigure, baleFigures, solids);
+            Figures = new MeadowFigures(treeFigures, benchFigure, solids);
 
             //The boulders: a worn dome, flat on top, as the cylinder that stands inside it
             for (int m = 0; m < rockMeshes.Length; m++)

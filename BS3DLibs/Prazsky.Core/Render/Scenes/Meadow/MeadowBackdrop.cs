@@ -227,7 +227,7 @@ namespace Prazsky.Core.Render
             _plants.DrawShadowCasters(shadowViewProjection, _scatter.Buckets, Services.FineMeshes);
         }
 
-        /// <summary>The old trees, the bench, the bales and the low solids, for a camera to point at and keep out of (#609, #893).</summary>
+        /// <summary>The old trees, the bench and the low solids, for a camera to point at and keep out of (#609, #893).</summary>
         public MeadowFigures Figures => _scatter?.Figures;
 
         /// <inheritdoc/>
