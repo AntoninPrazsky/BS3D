@@ -67,10 +67,10 @@ float GrassRelief(float2 xz, float footprint, float gust)
 //ground by up to about the spacing over the distance to the lens: the parallax of a blade whose stroke on the ground is
 //a stroke long (a blade of height H seen from a height h lies H/h of the distance along the ground). A closer grid would
 //drift less and chop the strokes shorter than they are. Counted in stroke widths the drift is the same at any frequency
-//(a spacing is GRASS_STROKE_STRETCH widths), so a scene's wider strokes drift no more for being longer. It is largest in
-//the meadow intro's bales orbit, the lens low and going round fast, where the four anchors' layers turn about four
-//points: docs/scenes/meadow.md has what it measured there, frame to frame, and docs/scenes/savanna.md what the
-//savanna's grass home keeps.
+//(a spacing is GRASS_STROKE_STRETCH widths), so a scene's wider strokes drift no more for being longer. It is largest
+//under a lens low over the grass and going round fast (the meadow intro's orbit round the hay bales, until #1339 took
+//that shot out), where the four anchors' layers turn about four points: docs/scenes/meadow.md has what it measured
+//there, frame to frame, and docs/scenes/savanna.md what the savanna's grass home keeps.
 static const float GRASS_STROKE_STRETCH = 40.0;    //a stroke is this many times longer towards the lens than across
 static const float GRASS_STROKE_SCATTER = 61.0;    //how far into the noise each anchor's offset reaches, in noise cells
 

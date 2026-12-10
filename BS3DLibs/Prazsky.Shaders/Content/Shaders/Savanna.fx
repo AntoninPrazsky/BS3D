@@ -258,7 +258,7 @@ static const float GRASS_FBM_GAIN = 5.0;
 //grass feature of the relief, so that times GrassReliefFrequency is the strokes a unit, and a stroke is as long as the
 //anchors are apart (GRASS_STROKE_STRETCH over that frequency). Wider than the meadow's (GRASS_STROKE_FREQUENCY there),
 //the savanna's grass being tall, and because its lens flies higher over it: the intro's grass home runs
-//SavannaLanding.ABOVE_MIN to ABOVE_MAX over the grass, several times the meadow's bales orbit
+//SavannaLanding.ABOVE_MIN to ABOVE_MAX over the grass, several times the meadow's low orbit
 //(MeadowIntroShots.ORBIT_ABOVE_FROM to ORBIT_ABOVE_TO), so the nearest ground in its frame is that height over the
 //tangent of half the field of view out, and there a stroke the meadow's width is all but under the band limit.
 //SavannaStrokesSourceTests holds the nearest strokes there to half their strength on a frame supersampled as High and

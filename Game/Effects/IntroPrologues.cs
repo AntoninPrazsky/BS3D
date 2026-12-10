@@ -7,7 +7,7 @@ namespace BS3D.Effects
     /// <summary>
     /// What a chapter-intro prologue may be built from (#596): the live scene and the things the game planted or
     /// placed for it. The builders take different parts of it — the cities their city, the wood its planting, the
-    /// sea the dome's sun, the dream and the storm the wall clock their moving subjects will be at — so it is
+    /// sea and the meadow the dome's sun, the dream and the storm the wall clock their moving subjects will be at — so it is
     /// handed over whole rather than as one argument list per scene.
     /// </summary>
     /// <param name="Renderer">The live scene renderer; null before there is one.</param>
@@ -15,7 +15,8 @@ namespace BS3D.Effects
     /// <param name="Rooftops">The city's roof equipment, for the showcase of one dressed roof (#780); null without a city.</param>
     /// <param name="ForestScatter">The forest's planting.</param>
     /// <param name="AuroraScatter">The aurora's wood.</param>
-    /// <param name="SunDirection">The dome's sun, when there is a rig.</param>
+    /// <param name="SunDirection">The dome's sun, when there is a rig: the sea's glitter path and the side of the trunk the
+    /// meadow's crown is looked up into from (#1339).</param>
     /// <param name="WallClock">The game's wall clock now, which the moving subjects are laid out on.</param>
     /// <param name="Clock">The game's wall clock to read later (#975): a shot timed to a scene event re-reads it as it
     /// comes on screen, and a shot posed by it (<see cref="IntroShot.OnTheWallClock"/>, the Grid's ride beside a light cycle,

@@ -66,7 +66,8 @@ namespace BS3D.Tests
         //stands under any old tree on any side of its trunk, on a different hillside every layout. What takes a low lens past
         //the limits is the ground under one layout in a hundred or more, which a dozen rolls never meet: the orbit round the
         //hay bales the reel had until #1339 jumped at 260 u/s³ over a crease of the cut field on roll 52 and tilted the view
-        //at 20.6 and 21.0 degrees a second on a hillside on rolls 498 and 938. The crown's worst over these are 26 u/s³ and 1.2.
+        //at 20.6 and 21.0 degrees a second on a hillside on rolls 498 and 938. The crown's worst over these are 26 u/s³ and 1.2,
+        //and 71 and 1.1 with the old trees out on the hills, where the real planting stands most of them.
         private const int ORBIT_ROLLS = 1000;
 
         //What drone footage is, in world units and degrees per second (see the class remarks). (internal: MeadowLandingTests
@@ -170,6 +171,7 @@ namespace BS3D.Tests
                 //up to 42 u/s (MeadowLanding), not a low run
                 ["meadow: the valley"] = new(Meadow("the valley"), field, MeadowIntroShots.VALLEY_ABOVE_TO, true, false),
                 ["meadow: the crown"] = new(Low(crown: true), meadowCut, MeadowIntroShots.ORBIT_ABOVE_FROM, true, true, ORBIT_ROLLS),
+                ["meadow: the crown, out on the hills"] = new(Low(crown: true, hills: true), meadowCut, MeadowIntroShots.ORBIT_ABOVE_FROM, true, true, ORBIT_ROLLS),
                 ["meadow: the path"] = new(Meadow("the path"), field, MeadowIntroShots.PATH_ABOVE, true, true),
                 ["meadow: the bench"] = new(Low(crown: false), meadowCut, MeadowIntroShots.ORBIT_ABOVE_FROM, true, true, ORBIT_ROLLS),
                 ["meadow: the brook"] = new(Meadow("the brook", landing: false), field, MeadowLanding.BROOK_ABOVE, true, true),
@@ -201,15 +203,20 @@ namespace BS3D.Tests
         /// One of the meadow's two low shots (#1187, #1339) straight off its builder (<see cref="MeadowIntroShots.Crown"/>, with
         /// no sun, so on a rolled side of the trunk; <see cref="MeadowIntroShots.Bench"/>), which the prologue calls with its
         /// own roll, on a layout off each roll: the whole prologue lays the brook home too, which is too dear to build
-        /// <see cref="ORBIT_ROLLS"/> times.
+        /// <see cref="ORBIT_ROLLS"/> times. With <paramref name="hills"/> the crown is the one the game flies: under the
+        /// meadow's own sun, so on the side of the trunk the dome names, and with the old trees planted as far out as the
+        /// real planting stands them (<see cref="MeadowIntroShotsTests.OutToTheHills"/>), where the hills are at their
+        /// full height.
         /// </summary>
-        private static Func<Random, IntroShot> Low(bool crown) => r =>
+        private static Func<Random, IntroShot> Low(bool crown, bool hills = false) => r =>
         {
             for (int layout = 0; layout < 8; layout++)
             {
-                MeadowIntroShotsTests.Planting planting = MeadowIntroShotsTests.Plant(r.Next(1, 10000));
+                int seed = r.Next(1, 10000);
+                MeadowIntroShotsTests.Planting planting = MeadowIntroShotsTests.Plant(seed);
                 IntroShot shot = crown
-                    ? MeadowIntroShots.Crown(planting.Config, planting.Figures, null, MeadowIntroShotsTests.INTRO_FIELD_OF_VIEW, r)
+                    ? MeadowIntroShots.Crown(planting.Config, hills ? MeadowIntroShotsTests.OutToTheHills(planting, seed) : planting.Figures,
+                        hills ? MeadowIntroShotsTests.MeadowSun() : null, MeadowIntroShotsTests.INTRO_FIELD_OF_VIEW, r)
                     : MeadowIntroShots.Bench(planting.Config, planting.Figures, MeadowIntroShotsTests.INTRO_FIELD_OF_VIEW, r);
                 if (shot != null) return shot;
             }
