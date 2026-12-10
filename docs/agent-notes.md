@@ -20,6 +20,15 @@ Pravidla:
 
 ---
 
+## 2026-12-10 — tiché focení na skryté ploše — desktop RDT-PC, Claude Code
+
+Majitel: Testbed nebo hra mu občas vezmou ovládání a vykreslí se navrch. Proto `Tools/quiet-capture.ps1` teď spouští program na vlastní ploše, která se nikdy neukáže (`CreateDesktop`, `lpDesktop`). Okno se neobjeví a klávesy ani klik ho nezasáhnou.
+
+- Snímek Testbedu odtud je bajt po bajtu stejný jako z viditelného okna.
+- `BS3D.exe` dostane `mute` a `windowed`, pokud je argumenty samy nejmenují. Bez nich hrála hra do reproduktorů přes celý panel.
+- `-Visible` vrací staré chování.
+- Neměřeno: cena snímku na skryté ploše. Skripty `benchmark.ps1` a `tier-matrix.ps1` dál klikají do titulku: jen když je majitel pryč.
+
 ## 2026-12-10 — #1348 louka tmavší, stíny výraznější, bez mlhy — desktop RDT-PC, Claude Code
 
 Poznámka majitele ke stínům #1340: louka přesvícená, stíny by mohly být tmavší, vzadu jakoby mlha.

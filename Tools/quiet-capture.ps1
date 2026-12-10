@@ -6,8 +6,16 @@
 .DESCRIPTION
     A capture an agent takes while the owner works at the desktop. A normal launch, or PowerShell's -WindowStyle
     Minimized, activates the new window, and whatever the owner types goes into the game. A minimized window wrote
-    0-byte PNGs. So the program is started through CreateProcess with SW_SHOWNOACTIVATE: it is visible and draws, but
-    it does not take the focus. Its console is not shown, and its output goes to its run log, not here.
+    0-byte PNGs. So the program is started through CreateProcess with SW_SHOWNOACTIVATE, and on a desktop of its own
+    that is never shown (CreateDesktop, the startup info's lpDesktop): it draws and saves its frames, but no window
+    appears over the owner's work and nothing he types or clicks can reach it. Shown with SW_SHOWNOACTIVATE alone, a
+    window came up on top of his, and a click that landed on it took his keyboard and mouse (the owner, 2026-12-10).
+    A Testbed frame taken there was byte for byte the one taken in a shown window (1600x900, the meadow, post on).
+    -Visible starts it on the owner's desktop as before. Its console is not shown, and its output goes to its run log,
+    not here.
+
+    BS3D.exe is given `mute` and `windowed` unless its arguments name them (or `fullscreen`), or -Sound is passed: a
+    Game run without them played its sound to the owner's speakers and opened over the whole panel.
 
     The game's shot= saves frames into Screenshots\ beside the exe. This waits until -Shots new non-empty PNGs are
     there, or -Timeout seconds pass, then ends the process. A shot lands 12 to 16 seconds into a Game run on the
@@ -48,6 +56,13 @@
     `logfps` run, where every [fps] line is a reading. Without it the output is dropped. With -Shots 1, a shot=
     late in the run and an at=...:Escape after it (the Testbed), the run measures, photographs and ends itself.
 
+.PARAMETER Visible
+    Start the program on the owner's desktop, shown but not activated, as this did before 2026-12-10. For a run
+    somebody wants to watch.
+
+.PARAMETER Sound
+    Do not add `mute` to a BS3D.exe run.
+
 .PARAMETER WorkingDirectory
     The folder the program is started from. The program's own folder when not given, which is where play-latest starts
     the Game; name another to start it as a shortcut or a script elsewhere would (a relative levelfile= is read against
@@ -65,7 +80,9 @@ param(
     [Parameter(Mandatory)][string]$OutDir,
     [string]$Tag = 'shot',
     [string]$StdOut = '',
-    [string]$WorkingDirectory = ''
+    [string]$WorkingDirectory = '',
+    [switch]$Visible,
+    [switch]$Sound
 )
 
 . "$PSScriptRoot\PathGuard.ps1"
@@ -76,14 +93,14 @@ if ($StdOut) { Assert-SanePath -Name StdOut -Value $StdOut -Full }
 if (-not (Test-Path $Exe)) { throw "-Exe '$Exe' does not exist; build it first." }
 New-Item -ItemType Directory -Force $OutDir | Out-Null
 
-if (-not ('QuietCapture.Launcher2' -as [type])) {
+if (-not ('QuietCapture.Launcher3' -as [type])) {
     Add-Type -TypeDefinition @"
 using System;
 using System.IO;
 using System.Runtime.InteropServices;
 namespace QuietCapture
 {
-    public static class Launcher2
+    public static class Launcher3
     {
         [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
         private struct StartupInfo
@@ -112,14 +129,31 @@ namespace QuietCapture
         private const short SW_SHOWNOACTIVATE = 4;
         private const int CREATE_NO_WINDOW = 0x08000000;
 
+        [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        private static extern IntPtr CreateDesktop(string name, IntPtr device, IntPtr devMode, int flags, uint access,
+            IntPtr attributes);
+
+        //The desktop the program draws on, never switched to: opened once and held until this process ends, so it
+        //outlives the program it was made for
+        private const string HIDDEN_DESKTOP = "bs3d-quiet";
+        private const uint GENERIC_ALL = 0x10000000;
+        private static IntPtr _desktop;
+
         //The process id, or minus the Win32 error. The application name is passed explicitly: without it
         //CreateProcess searches for the program and fails with error 3 on a path it would find this way
         //With stdOut, the file is the program's output and error, its handle made inheritable and handed over in the
         //startup info; kept open until CloseOutput, after the program has ended
-        public static int Start(string exe, string arguments, string directory, string stdOut)
+        public static int Start(string exe, string arguments, string directory, string stdOut, bool hidden)
         {
             StartupInfo info = new StartupInfo();
             info.cb = Marshal.SizeOf(typeof(StartupInfo));
+            if (hidden)
+            {
+                if (_desktop == IntPtr.Zero)
+                    _desktop = CreateDesktop(HIDDEN_DESKTOP, IntPtr.Zero, IntPtr.Zero, 0, GENERIC_ALL, IntPtr.Zero);
+                if (_desktop == IntPtr.Zero) return -Marshal.GetLastWin32Error();
+                info.desktop = "winsta0\\" + HIDDEN_DESKTOP;
+            }
             info.flags = STARTF_USESHOWWINDOW | STARTF_USESTDHANDLES;
             info.showWindow = SW_SHOWNOACTIVATE;
 
@@ -155,7 +189,13 @@ $directory = Split-Path $Exe
 $screenshots = Join-Path $directory 'Screenshots'
 $started = Get-Date
 $startedFrom = if ($WorkingDirectory) { $WorkingDirectory } else { $directory }
-$id = [QuietCapture.Launcher2]::Start($Exe, $Arguments, $startedFrom, $StdOut)
+#The Game's own switches for a run nobody watches, where its command line does not already say
+if ((Split-Path $Exe -Leaf) -ieq 'BS3D.exe') {
+    $named = " $Arguments "
+    if (-not $Sound -and $named -notmatch '\s(mute|captureaudio)\s') { $Arguments += ' mute' }
+    if ($named -notmatch '\s(windowed|fullscreen)\s') { $Arguments += ' windowed' }
+}
+$id = [QuietCapture.Launcher3]::Start($Exe, $Arguments, $startedFrom, $StdOut, -not $Visible)
 if ($id -le 0) { throw "CreateProcess failed with Win32 error $(-$id)." }
 
 $frames = @()
@@ -172,7 +212,7 @@ while (((Get-Date) - $started).TotalSeconds -lt $Timeout) {
 
 #Waited for, so a capture taken right after this one does not start beside a dying window
 try { Stop-Process -Id $id -Force -ErrorAction Stop; Wait-Process -Id $id -Timeout 15 -ErrorAction Stop } catch { }
-[QuietCapture.Launcher2]::CloseOutput()
+[QuietCapture.Launcher3]::CloseOutput()
 
 $n = 0
 foreach ($frame in $frames) {
