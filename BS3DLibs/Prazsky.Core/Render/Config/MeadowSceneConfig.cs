@@ -42,17 +42,33 @@ namespace Prazsky.Core.Render
         /// <summary>Gentle basin relief within the clearing.</summary>
         public float ClearingRelief { get; set; } = 1.5f;
 
-        /// <summary>Lush green (linear).</summary>
-        public Rgb GrassColor { get; set; } = new(0.14f, 0.46f, 0.05f);
+        /// <summary>
+        /// Lush green (linear). Two thirds of what it was before #1348: the owner found the meadow "very light, even
+        /// overexposed", and the sun is what lit it so - the ambient below halved alone moved the near grass 4 levels of
+        /// 255, this and the ambient together 27, and the shade under an old tree went from 0.42 of the sunlit grass beside
+        /// it to 0.29 ("The light" in docs/scenes/meadow.md). The Pi's meadow takes it too (<c>PotatoBackdrop.Meadow</c>).
+        /// </summary>
+        public Rgb GrassColor { get; set; } = new(0.091f, 0.30f, 0.033f);
 
-        /// <summary>Darker green the grass varies towards in patches (linear).</summary>
-        public Rgb GrassColorDark { get; set; } = new(0.08f, 0.27f, 0.04f);
+        /// <summary>Darker green the grass varies towards in patches (linear), two thirds of its old self with <see cref="GrassColor"/>.</summary>
+        public Rgb GrassColorDark { get; set; } = new(0.052f, 0.175f, 0.026f);
 
-        /// <summary>How much sky fills the flats (ambient strength).</summary>
-        public float AmbientStrength { get; set; } = 0.7f;
+        /// <summary>
+        /// How much of the dome's light fills what the sun does not reach, in every pass of the meadow's own effect: the
+        /// field, the blades, the flowers, the insects and the water. 0.7 before the owner asked for darker shadows (#1348).
+        /// It is not what lights a crown's shade most: that is the sun through the leaves, and 0.25 took the shade under an
+        /// old tree only from 0.29 to 0.25 of the sunlit grass.
+        /// </summary>
+        public float AmbientStrength { get; set; } = 0.4f;
 
-        /// <summary>Distance over which the field melts into the skyline.</summary>
-        public float HorizonHazeDistance { get; set; } = 580f;
+        /// <summary>
+        /// The distance at which the meadow is wholly the dome's horizon (quadratic to it), its every pass and its planting
+        /// (to 1.5 times it). At 580 the hills 300 units out were a quarter the horizon's warm cream, everything past 580
+        /// was the horizon outright, and the back of the scene read as fog to the owner (#1348). The last fade into the
+        /// drawn sky still begins at <c>FarField.FAR_FADE_START_LATEST</c>. The Pi's meadow keeps its own
+        /// (<c>PotatoBackdrop.MEADOW_HAZE_REACH</c>): its ground ends nearer.
+        /// </summary>
+        public float HorizonHazeDistance { get; set; } = 1100f;
 
         /// <summary>Wind direction combing the grass and drifting the fine relief.</summary>
         public Vec2 Wind { get; set; } = new(0.82f, 0.57f);
