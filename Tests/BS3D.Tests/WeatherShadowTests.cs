@@ -69,11 +69,12 @@ namespace BS3D.Tests
         }
 
         /// <summary>
-        /// The CPU's sunlight, which dims the light rig's key, starts the shadow where the field's pixels do: a sun straight up
-        /// reads the cover over the point itself, and the answer is the preset's numbers applied to it.
+        /// The field's sunlight written in C# (<see cref="CloudField.SunlightAt"/>, which no frame reads) starts the shadow
+        /// where the pixels do: a sun straight up reads the cover over the point itself, and the answer is the preset's
+        /// numbers applied to it, the formula <c>Clouds.fxh</c> states.
         /// </summary>
         [Fact]
-        public void TheRigsSunlightStartsTheShadowAsThePixelsDo()
+        public void TheCpuSunlightStartsTheShadowAsThePixelsDo()
         {
             var clouds = new CloudField();
             clouds.SetWeatherImmediately(WeatherPreset.Scattered);

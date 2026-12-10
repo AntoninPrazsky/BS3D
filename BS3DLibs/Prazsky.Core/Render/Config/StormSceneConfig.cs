@@ -33,8 +33,8 @@ namespace Prazsky.Core.Render
 
         /// <summary>
         /// <b>Clear, and it is the one setting here that would be actively wrong left alone.</b> The base
-        /// class defaults to <see cref="WeatherPreset.Scattered"/> because that reproduces the pre-#221 look
-        /// byte for byte — but the shared cloud deck lives <i>overhead</i> at a plane of 140–215, so a scene
+        /// class defaults to <see cref="WeatherPreset.Scattered"/> because that is the sky every scene had
+        /// before #221 — but the shared cloud deck lives <i>overhead</i> at a plane of 140–215, so a scene
         /// whose whole subject is cloud around the arena would draw a second, unrelated layer of Earth
         /// cumulus over the top of it. Mars overrides this for the same class of reason.
         /// </summary>

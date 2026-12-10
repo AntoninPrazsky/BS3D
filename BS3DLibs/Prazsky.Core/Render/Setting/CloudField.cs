@@ -569,8 +569,9 @@ namespace Prazsky.Core.Render
         }
 
         /// <summary>
-        /// How much of the sun reaches a point in the world, mirroring <c>CloudSunlight</c>. This is what
-        /// the light rig is dimmed by, and the scene shader computes the very same number per pixel.
+        /// How much of the sun reaches a point in the world, mirroring <c>CloudSunlight</c>. No frame reads it: the key is
+        /// dimmed per pixel by the shader and the ambient by <see cref="CoverAround"/>. It is the field's sunlight in C#,
+        /// which the tests hold to the shader's formula (<c>WeatherShadowTests</c>).
         /// </summary>
         public float SunlightAt(Vector3 worldPosition, Vector3 sunDirection)
         {

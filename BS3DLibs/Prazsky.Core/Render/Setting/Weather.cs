@@ -157,10 +157,19 @@ namespace Prazsky.Core.Render
     /// </summary>
     public static class WeatherLooks
     {
+        //SCATTERED'S SHADOWS ARE PATCHES WITH AN EDGE (#1340; the owner, of the meadow: "the scene seems to me to lack
+        //shadows"). The shadow begins where the heaps stand thick (a heap stands from CloudVolumes' COVER_MIN, 0.12) and is
+        //whole a quarter of a cover later: three quarters of the land in full sun, a tenth in whole shadow, from one to the
+        //other across a median 46 units, and the sunlight on the land overall within a twentieth of a shadow begun at the
+        //first wisp (WeatherShadowTests). Begun there and deepened slowly (a gain of 1.3 to a floor of 0.38), a thin shadow
+        //lay over more than half the land with an edge of 188 units, and a sky full of cumulus left no shadow the eye could
+        //find on a hillside; cumulus over green hills throws its shadows as dark bands across the slopes.
+        internal const float SCATTERED_SHADOW_START = 0.3f, SCATTERED_SHADOW_GAIN = 4.0f, SCATTERED_SHADOW_FLOOR = 0.3f;
+
         /// <summary>
-        /// <b>Scattered is the weather the game had</b>, and its numbers are the pre-#221 defaults to the
-        /// last digit — so a scene that says nothing about its sky renders exactly what it rendered before
-        /// there was anything to say — except the wind (#809).
+        /// <b>Scattered is the weather the game had</b>, and its numbers are the pre-#221 defaults, so a scene that says
+        /// nothing about its sky keeps the sky every scene had before there was anything to say; what has changed in it
+        /// since changed for all of them at once: the wind (#809) and where its cloud shadow begins (#1340, above).
         /// <para>
         /// <b>Every wind is slower since #809</b>, the owner's playtest: "the clouds fly as if racing, and no real wind is
         /// like that - we want the animation, but not so fast". Halved for the four calm skies (a form overhead crossed
@@ -171,15 +180,6 @@ namespace Prazsky.Core.Render
         /// </para> Every other preset is stated as a departure from it, and the departures are the things a sky can do:
         /// go away, close in (half way, Mixed, or most of the way, Broken), close over, and turn ugly.
         /// </summary>
-        //SCATTERED'S SHADOWS ARE PATCHES WITH AN EDGE (#1340; the owner, of the meadow: "the scene seems to me to lack
-        //shadows"). The shadow begins where the heaps stand thick (a heap stands from CloudVolumes' COVER_MIN, 0.12) and is
-        //whole a quarter of a cover later: three quarters of the land in full sun, a tenth in whole shadow, from one to the
-        //other across a median 46 units, and the sunlight on the land overall within a twentieth of a shadow begun at the
-        //first wisp (WeatherShadowTests). Begun there and deepened slowly (a gain of 1.3 to a floor of 0.38), a thin shadow
-        //lay over more than half the land with an edge of 188 units, and a sky full of cumulus left no shadow the eye could
-        //find on a hillside; cumulus over green hills throws its shadows as dark bands across the slopes.
-        internal const float SCATTERED_SHADOW_START = 0.3f, SCATTERED_SHADOW_GAIN = 4.0f, SCATTERED_SHADOW_FLOOR = 0.3f;
-
         private static readonly WeatherLook Scattered = new(
             planeY: 190f, scale: 1f / 450f, wind: new Vector2(2.25f, 1f),
             coverageBias: 0.02f, coverageGain: 2.8f,
