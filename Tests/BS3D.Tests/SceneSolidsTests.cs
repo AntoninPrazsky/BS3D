@@ -580,8 +580,10 @@ namespace BS3D.Tests
 
         /// <summary>
         /// A ball let go over the cavern's dry bed (its beaches and its islands) lies on it or rolls down it into the
-        /// lake: at no step is it under bed that stands dry, and most of them are still lying on it at the end. Seen to
-        /// fail with the bed's triangles wound to be met from below (every ball went through).
+        /// lake: at no step is it under bed that stands dry, and some still lie on it at the end. Most of the bed is
+        /// steeper than the ground holds a ball on (52 of the 56 places over 15°, <see cref="SceneColliders.ROLLING_RESISTANCE"/>),
+        /// so most roll on down into the water, as they should (#1347): 20 of 56 lay on the rock after three seconds, in
+        /// its own hollows. Seen to fail with the bed's triangles wound to be met from below (every ball went through).
         /// </summary>
         [Fact]
         public void ABallLetGoOverTheCavernsDryBedLiesOnIt()
@@ -627,7 +629,7 @@ namespace BS3D.Tests
             int lying = 0;
             foreach (PhysicsBall ball in scenery.Balls)
                 if (ball.BallReference.Pose.Position.Y > hall.WaterY) lying++;
-            Assert.True(lying >= scenery.Balls.Count / 2, $"only {lying} of {scenery.Balls.Count} balls stayed out of the lake");
+            Assert.True(lying >= scenery.Balls.Count / 5, $"only {lying} of {scenery.Balls.Count} balls stayed out of the lake");
         }
 
         //A drawn spruce's lowest skirt: its edge's radius and height, off the whorl plan the boughs and the lathe are both

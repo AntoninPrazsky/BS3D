@@ -20,6 +20,15 @@ Pravidla:
 
 ---
 
+## 2026-12-10 — #1347 kulička na svahu se kutálí dolů — desktop RDT-PC, Claude Code
+
+Poznámka majitele k verdiktu #1344: kulička vystřelená do svahu se vykutálí nahoru a zůstane stát.
+
+- **Příčina:** `SceneColliders.Hold` bral stálý odpor 0,4 g z celé rychlosti, takže zastavená kulička držela na svahu do 34°.
+- **Hotovo:** odpor 0,06 (drží do 4,8°) a kvadratický odpor `ROLLING_DRAG` místo exponenciálního. Smyk se tak brzdí silně a kutálení dolů slabě. Sedadla šapitó (`SceneSolids.Steps`) drží dál s 0,4.
+- **Testy:** tři nové v `SceneCollidersTests`, mutace 5 z 5. `collidercheck` má řádek `at rest`: na svahu přes 6° dřív leželo 47, 25 a 42 z 96 kuliček, teď 1, 1 a 0 (ta na louce leží na kameni).
+- ⚠ Kuličky se teď kutálejí dlouho: polovina usne za 4 až 19 s, poslední až za minutu. Jeskyně: většina pláže je strmá, kuličky sjedou do jezera, test na to upraven.
+
 ## 2026-12-10 — #1340 čmeláci na květinách — desktop RDT-PC, Claude Code
 
 Sedmý řez #1340, větev `1340-bees`: na velkých stojících květinách blízko objektivu sedí čmeláci, High a Ultra (`MeadowBees`, `Meadow/Bees.fxh`).
