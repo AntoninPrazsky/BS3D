@@ -36,24 +36,36 @@ namespace BS3D.Tools.LevelGen
         /// <summary>And a cut that frees this many is a real collapse, the tool doing what its name promises.</summary>
         private const int COLLAPSE = 10;
 
-        /// <summary>The report over the shipped set: every entry from the block that first grants a Cut on.</summary>
+        /// <summary>
+        /// The first level the report measures: the first of the chapter the Cut's lesson level stands in, so the levels
+        /// the lesson was chosen over are in the table beside it; the set's end where no level teaches the Cut.
+        /// </summary>
+        private static int MeasuredFrom(LevelSet set)
+        {
+            int lesson = set.CutLessonIndex;
+            if (lesson < 0) return set.Count;
+
+            set.BlockRange(lesson, out int first, out _);
+            return first;
+        }
+
+        /// <summary>The report over the shipped set: every entry from the chapter of the Cut's lesson level on.</summary>
         public static bool Run(string levelsDirectory)
         {
             string setPath = Path.Combine(levelsDirectory, "Levels.json");
             LevelSet set = LevelSet.Load(setPath);
+            int from = MeasuredFrom(set);
 
             Console.WriteLine("=== the cut (#692): balls one cut lets go (struck + orphaned), on each level's starting cluster ===");
-            Console.WriteLine($"    from block {LevelSet.CUT_FROM_BLOCK} on; 'exposed' = an empty cell beside it in the field, or on a side wall");
+            Console.WriteLine("    from the chapter of the Cut's lesson level on; 'exposed' = an empty cell beside it in the field, or on a side wall");
             Console.WriteLine("    'ring' = the alternative #692 names: the struck ball AND every ball touching it go, then what hung by them");
             Console.WriteLine($"    {"#",3}  {"level",-14} {"block",-14} {"balls",5}  {"best",4}  {"best exp",8}  {">=" + PAYS,5}  {">=" + PAYS + " exp",7}  {">=" + COLLAPSE,5}  {"ring exp",8}  {"ring med",8}");
 
             int levelsMeasured = 0, payNowhere = 0, payNowhereExposed = 0, collapseSomewhere = 0;
             List<int> bestExposed = new(), ringBest = new(), ringMedians = new();
 
-            for (int index = 0; index < set.Count; index++)
+            for (int index = from; index < set.Count; index++)
             {
-                if (set.CutChargesAt(index) <= 0) continue;
-
                 LevelSetEntry entry = set.Levels[index];
                 Level level = Level.Load(Path.Combine(levelsDirectory, entry.File));
                 BallsMap map = new(level.Map);
@@ -108,9 +120,10 @@ namespace BS3D.Tools.LevelGen
         {
             Console.WriteLine();
             Console.WriteLine("=== the storey cut (#692): the struck ball's whole connected storey goes, then what hung by it; exposed strikes only ===");
+            Console.WriteLine("    '*' = the Cut's lesson level, where it arrives; 'half low' = the weak strike under the shipped rule: nine in ten free at least as many");
             Console.Write($"    {"#",3}  {"level",-14} {"balls",5}");
             foreach (int n in TOP_EXCLUDED) Console.Write($"  {(n == HALF_RULE ? "half" : "top" + n) + " best",9} {"med",4} {"clears",6}");
-            Console.WriteLine();
+            Console.WriteLine($"  {"half low",8}");
 
             int[] levelsClearable = new int[TOP_EXCLUDED.Length];
             List<int>[] bests = new List<int>[TOP_EXCLUDED.Length];
@@ -118,24 +131,24 @@ namespace BS3D.Tools.LevelGen
             for (int i = 0; i < TOP_EXCLUDED.Length; i++) { bests[i] = new List<int>(); medians[i] = new List<int>(); }
             int levels = 0;
 
-            for (int index = 0; index < set.Count; index++)
+            for (int index = MeasuredFrom(set); index < set.Count; index++)
             {
-                if (set.CutChargesAt(index) <= 0) continue;
-
                 Level level = Level.Load(Path.Combine(levelsDirectory, set.Levels[index].File));
                 BallsMap map = new(level.Map);
                 levels++;
 
-                Console.Write($"    {index + 1,3}  {Trim(set.DisplayName(index), 14),-14} {map.GetBallsCount(),5}");
+                Console.Write($"   {(index == set.CutLessonIndex ? '*' : ' ')}{index + 1,3}  {Trim(set.DisplayName(index), 14),-14} {map.GetBallsCount(),5}");
+                int halfLow = 0;
                 for (int i = 0; i < TOP_EXCLUDED.Length; i++)
                 {
-                    MeasureStorey(map, TOP_EXCLUDED[i], out int best, out int median, out int clears);
+                    MeasureStorey(map, TOP_EXCLUDED[i], out int best, out int median, out int low, out int clears);
                     bests[i].Add(best);
                     medians[i].Add(median);
                     if (clears > 0) levelsClearable[i]++;
+                    if (TOP_EXCLUDED[i] == HALF_RULE) halfLow = low;
                     Console.Write($"  {best,9} {median,4} {clears,6}");
                 }
-                Console.WriteLine();
+                Console.WriteLine($"  {halfLow,8}");
             }
 
             Console.WriteLine();
@@ -150,10 +163,11 @@ namespace BS3D.Tools.LevelGen
 
         /// <summary>
         /// Every exposed ball of the cluster struck in turn under the storey rule, the top <paramref name="topExcluded"/>
-        /// storeys of the cluster left alone: the most one strike frees, the median strike, and how many strikes leave no
-        /// removable ball. The map is put back after each.
+        /// storeys of the cluster left alone: the most one strike frees, the median strike, the weak one
+        /// (<paramref name="low"/>: nine strikes in ten free at least as many), and how many strikes leave no removable
+        /// ball. The map is put back after each.
         /// </summary>
-        private static void MeasureStorey(BallsMap map, int topExcluded, out int best, out int median, out int clears)
+        internal static void MeasureStorey(BallsMap map, int topExcluded, out int best, out int median, out int low, out int clears)
         {
             StaticBall[,,] cells = map.GetStaticBallsArray();
             XZLevel size = map.GetStaticBallsArraySize();
@@ -217,6 +231,7 @@ namespace BS3D.Tools.LevelGen
             freedAll.Sort();
             best = freedAll.Count > 0 ? freedAll[^1] : 0;
             median = Median(freedAll);
+            low = freedAll.Count > 0 ? freedAll[(freedAll.Count - 1) / 10] : 0;
         }
 
         /// <summary>

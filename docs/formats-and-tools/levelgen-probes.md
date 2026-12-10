@@ -50,7 +50,10 @@ A report, not a gate. `AimReachability` (can the barrel *point* there) and an op
 
 ## What one cut lets go: `--cuts` (`CutProbe`, #692)
 
-For every level granting a Cut (from `LevelSet.CUT_FROM_BLOCK`): how many balls one strike lets go on the starting cluster, by the game's own rule (the struck cell leaves the `BallsMap`; `GetCellsDisconnectedFromCeiling` says what no longer reaches the top; a bomb is left out), and how many strikes **clear the level outright**. The shipped rule is `CutReach.IsProtected` (at most the lower half of the cluster's height may be cut): no strike clears a level ("The anchor cut" in `docs/game-session.md`).
+For every level from the chapter of the Cut's lesson level on (`LevelSet.CutLessonIndex`, marked `*`): how many balls one strike lets go on the starting cluster (a bomb is left out), and how many strikes **clear the level outright**. Its second table is the game's rule, the struck ball's whole connected storey and what hung by it, and its `half` columns the shipped guard, `CutReach.IsProtected` (at most the lower half of the cluster's height may be cut): no strike clears a level. The first table is the one-ball cut the game had before, kept for comparison.
+
+- **`half low` is what a lesson level is chosen by**: the weak strike, which nine strikes in ten beat. A level's best strike can free half of it while one strike in ten frees a handful, and "the Cut does nothing" is what a player who lands on that tenth says. Over the Tower: Pagoda 111 of 724 (typical 224, best 390), Spyglass 24 of 975, Lean 22 of 515, Horn 9, Belfry 8, Column 6, Crown 5, Helix 5, Organ 4, Pylon 4 of 580 (typical 176, best 312). The next level that holds up is the Aurora's Bell, 96 of 442.
+- The lesson level is `CampaignSet.CUT_LESSON`, and `AnchorCutTests.ACutPaysWhereverItLandsOnItsLessonLevel` refuses one whose weak strike frees under a tenth of the cluster or whose typical strike under a quarter, over every ball a cutter may strike (the same figures on the Pagoda).
 
 ## How often the drop cinematic fires: `--drops[=levels]` (`DropProbe`, #719)
 

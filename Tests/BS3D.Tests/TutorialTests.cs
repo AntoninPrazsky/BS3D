@@ -406,11 +406,19 @@ namespace BS3D.Tests
             Assert.Contains(CUT, Play(Fresh(new HashSet<string>()), set, 40, cutOffered: true));
             Assert.DoesNotContain(CUT, Play(Fresh(new HashSet<string>()), set, 40, cutOffered: false));
 
-            //The Tower's first level grants both: the Prism's card, then the Cut's
-            Assert.True(set.PrismChargesAt(30) > 0 && set.CutChargesAt(30) > 0);
-            List<string> both = Play(Fresh(new HashSet<string>()), set, 30, prismOffered: true, cutOffered: true);
+            //The Tower's first level grants the Prism alone (#692), and so shows no card for the Cut
+            Assert.True(set.PrismChargesAt(30) > 0 && set.CutChargesAt(30) == 0);
+            Assert.DoesNotContain(CUT, Play(Fresh(new HashSet<string>()), set, 30, prismOffered: true, cutOffered: set.CutChargesAt(30) > 0));
+
+            //The Cut's lesson level grants both. A player who came through the chapter has seen the Prism's card and meets
+            //the Cut's alone; one who starts there meets the Prism's, then the Cut's
+            int lesson = set.CutLessonIndex;
+            Assert.True(lesson > 30 && set.PrismChargesAt(lesson) > 0 && set.CutChargesAt(lesson) > 0);
+            List<string> came = Play(Fresh(new HashSet<string> { "prism" }), set, lesson, prismOffered: true, cutOffered: true);
+            Assert.True(came.Contains(CUT) && !came.Contains(PRISM), $"the Cut's lesson level showed: {string.Join(" | ", came)}");
+            List<string> both = Play(Fresh(new HashSet<string>()), set, lesson, prismOffered: true, cutOffered: true);
             Assert.True(both.IndexOf(PRISM) >= 0 && both.IndexOf(CUT) > both.IndexOf(PRISM),
-                $"the Tower's first level showed: {string.Join(" | ", both)}");
+                $"the Cut's lesson level showed: {string.Join(" | ", both)}");
         }
 
         /// <summary>The Prism's card says its price in the campaign's own figure (<see cref="LevelSet.PRISM_CHARGES"/>).</summary>

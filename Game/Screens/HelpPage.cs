@@ -1109,7 +1109,8 @@ namespace BS3D.Screens
         //trigger fires, the left holds the precise aim, the left stick walks and steps, X and the right bumper are the
         //two power-ups, and the Menu button pauses. Each line is the action's name and what the key does, and nothing
         //more (#997): the mechanics behind a power-up are the Cutter's entry on ODD BALLS, and the
-        //chapter it arrives in is LevelSet's own constant, so a moved power-up cannot leave a stale chapter here
+        //chapter the Prism arrives in is LevelSet's own constant and the level the Cut arrives on the set's own lesson
+        //level, so a moved power-up cannot leave a stale place here
         //Precise aim's line as Settings has it (#1054): the table's words are the hold's, and a toggle's replace them
         private const string PRECISE_AIM = "Precise aim";
 
@@ -1159,7 +1160,11 @@ namespace BS3D.Screens
 
             //Under the table, one line each: when the power-ups arrive and their price, said once for both, and the
             //keys that are not play. The tab fits its frame with both (#997), as it did not with the price on every line
-            column.Widgets.Add(Paragraph("Power-ups", $"Prism from chapter\u00A0{LevelSet.PRISM_FROM_BLOCK}, {LevelSet.PRISM_CHARGES} a level. Cut from chapter\u00A0{LevelSet.CUT_FROM_BLOCK}, once a level. The same key takes one back until you fire it."));
+            //The Cut by the NAME of the level it arrives on (#692): the picker shows names, and a set that teaches no Cut
+            //has none to speak of
+            int cutLesson = Game.LevelSet?.CutLessonIndex ?? -1;
+            string cut = cutLesson >= 0 ? $" Cut from {Game.LevelSet.DisplayName(cutLesson)}, once a level." : "";
+            column.Widgets.Add(Paragraph("Power-ups", $"Prism from chapter\u00A0{LevelSet.PRISM_FROM_BLOCK}, {LevelSet.PRISM_CHARGES} a level.{cut} The same key takes one back until you fire it."));
             //Not on a phone (#1052), which has no such keys and no window, nor in the phone layout the desktop emulates one in
             //(#1151, inches=), so the emulation shows the phone's tab
             if (!BS3DGame.OnPhone && !_phone)

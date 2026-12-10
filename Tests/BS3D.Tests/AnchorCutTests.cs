@@ -384,17 +384,19 @@ namespace BS3D.Tests
         }
 
         [Fact]
-        public void TheShippedFourthChapterOnwardHasACutAndNothingBeforeIt()
+        public void TheCutArrivesOnItsLessonLevelAndNoLevelBeforeItHasOne()
         {
             LevelSet set = ShippedSet();
 
-            //The Tower opens the fourth chapter at index 30 (the first three are ten each): the first tall chapter, where the
-            //owner wants the Cut first shown (#1269)
-            set.BlockRange(30, out int firstOfFourth, out _);
-            Assert.Equal(30, firstOfFourth);
+            int lesson = set.CutLessonIndex;
+            Assert.True(lesson >= 0, "the shipped set teaches no Cut, so the campaign has none");
+            Assert.Equal(LevelSet.TEACHES_CUT, set.Levels[lesson].Teaches);
 
-            for (int index = 0; index < 30; index++) Assert.Equal(0, set.CutChargesAt(index));
-            for (int index = 30; index < set.Count; index++) Assert.Equal(1, set.CutChargesAt(index));
+            //In the Tower, the first chapter whose levels are tall, where the owner wants the Cut first shown (#1269)
+            Assert.Equal("The Tower", set.BlockName(lesson));
+
+            for (int index = 0; index < lesson; index++) Assert.Equal(0, set.CutChargesAt(index));
+            for (int index = lesson; index < set.Count; index++) Assert.Equal(1, set.CutChargesAt(index));
 
             Assert.Equal(0, set.CutChargesAt(-1));
             Assert.Equal(0, set.CutChargesAt(set.Count));
@@ -402,12 +404,106 @@ namespace BS3D.Tests
         }
 
         [Fact]
-        public void ASetWithNoChaptersGrantsNoCut()
+        public void ASetThatTeachesNoCutGrantsNoneAndOneThatDoesGrantsItFromThere()
         {
             LevelSet set = new();
-            for (int i = 0; i < 45; i++) set.Levels.Add(new LevelSetEntry { File = $"l{i}.json", Name = $"L{i}" });
+            for (int i = 0; i < 45; i++) set.Levels.Add(new LevelSetEntry { File = $"l{i}.json", Name = $"L{i}", Block = $"B{i / 10}" });
 
+            Assert.Equal(-1, set.CutLessonIndex);
             for (int index = 0; index < set.Count; index++) Assert.Equal(0, set.CutChargesAt(index));
+
+            //In the middle of a chapter, and in a set that names no chapters: the lesson level is an entry's own, not the
+            //campaign's shape
+            set.Levels[13].Teaches = LevelSet.TEACHES_CUT;
+            Assert.Equal(13, set.CutLessonIndex);
+            for (int index = 0; index < set.Count; index++) Assert.Equal(index >= 13 ? 1 : 0, set.CutChargesAt(index));
+
+            foreach (LevelSetEntry entry in set.Levels) entry.Block = null;
+            for (int index = 0; index < set.Count; index++) Assert.Equal(index >= 13 ? 1 : 0, set.CutChargesAt(index));
+        }
+
+        /// <summary>
+        /// The lesson is written into the set and read back, and a set is refused for one that means nothing: a second
+        /// lesson level, or a tool this build does not know (a misspelt one would take the Cut out of the whole campaign).
+        /// </summary>
+        [Fact]
+        public void ASetIsRefusedForALessonThatMeansNothing()
+        {
+            string path = Path.Combine(Path.GetTempPath(), $"bs3d-lesson-{System.Guid.NewGuid():N}.json");
+            try
+            {
+                LevelSet set = new();
+                set.Levels.Add(new LevelSetEntry { File = "a.json" });
+                set.Levels.Add(new LevelSetEntry { File = "b.json", Teaches = LevelSet.TEACHES_CUT });
+                set.Levels.Add(new LevelSetEntry { File = "c.json" });
+                set.Save(path);
+
+                LevelSet loaded = LevelSet.Load(path);
+                Assert.Equal(1, loaded.CutLessonIndex);
+                Assert.Null(loaded.Levels[0].Teaches);
+                Assert.DoesNotContain("null", File.ReadAllText(path));
+
+                set.Levels[2].Teaches = LevelSet.TEACHES_CUT;
+                set.Save(path);
+                Assert.Contains("one lesson level", Assert.Throws<InvalidDataException>(() => LevelSet.Load(path)).Message);
+
+                set.Levels[2].Teaches = "Cut";
+                set.Save(path);
+                Assert.Contains("is no tool", Assert.Throws<InvalidDataException>(() => LevelSet.Load(path)).Message);
+            }
+            finally
+            {
+                File.Delete(path);
+            }
+        }
+
+        /// <summary>
+        /// <b>On its lesson level a cut pays wherever it lands</b> (#692): of every ball a cutter may strike there, nine in
+        /// ten free at least a tenth of the cluster and the typical one a quarter. The complaint the lesson level answers
+        /// is "the Cut does nothing", twice from outside players, and it was true of the levels the Cut used to arrive on:
+        /// a level's best strike can free half of it while one strike in ten frees a handful. Asked of the game's own
+        /// preview (<see cref="CutReach"/>) over the level as shipped, so a redrawn lesson level that stopped paying is
+        /// refused here.
+        /// </summary>
+        [Fact]
+        public void ACutPaysWhereverItLandsOnItsLessonLevel()
+        {
+            LevelSet set = ShippedSet();
+            int lesson = set.CutLessonIndex;
+            (int balls, int weak, int typical) = CutPay(set, lesson);
+
+            Assert.True(weak * 10 >= balls,
+                $"on {set.DisplayName(lesson)}, the Cut's lesson level, one strike in ten frees no more than {weak} of {balls} balls (a tenth is {balls / 10})");
+            Assert.True(typical * 4 >= balls,
+                $"on {set.DisplayName(lesson)}, the Cut's lesson level, the typical strike frees {typical} of {balls} balls (a quarter is {balls / 4})");
+        }
+
+        /// <summary>
+        /// What a cut frees on a shipped level, over every ball a cutter may strike on the starting cluster: the weak strike
+        /// (nine in ten free at least as many) and the typical one (the median). A bomb is left out, as a cutter that meets
+        /// one sets it off.
+        /// </summary>
+        private static (int Balls, int Weak, int Typical) CutPay(LevelSet set, int index)
+        {
+            BallsMap map = new(Level.Load(Path.Combine(Shipped.LevelsDirectory, set.Levels[index].File)).Map);
+            StaticBall[,,] cells = map.GetStaticBallsArray();
+            XZLevel size = map.GetStaticBallsArraySize();
+            var reach = new CutReach();
+            var freed = new List<int>();
+
+            for (int l = 0; l < size.Level; l++)
+                for (int x = 0; x < size.X; x++)
+                    for (int z = 0; z < size.Z; z++)
+                    {
+                        XZLevel at = new(x, z, l);
+                        if (cells[x, z, l] == null || cells[x, z, l].Kind == BallKind.Bomb || CutReach.IsProtected(at, map)) continue;
+
+                        reach.Measure(map, at);
+                        freed.Add(reach.Cells.Count);
+                    }
+
+            freed.Sort();
+            return (map.GetBallsCount(), freed[(freed.Count - 1) / 10], freed[freed.Count / 2]);
         }
     }
 }

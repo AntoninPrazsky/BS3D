@@ -52,7 +52,7 @@ namespace BS3D.Tools.LevelGen
         //one plane and go edge-on there like any picture.
         //
         //THE CAMPAIGN'S FIRST GLASS IS THE UMBRELLA'S, the second level: the Fish was where the Cut's card came up
-        //until #1269 took the Cut to the Tower (LevelSet.CUT_FROM_BLOCK), and one new thing a level still holds. It
+        //until #1269 took the Cut to the Tower (its lesson level since #692, CampaignSet.CUT_LESSON), and one new thing a level still holds. It
         //is the drops of the rain that falls round the umbrella (#1278; until then an icicle under every gore), and
         //each drop is two balls long, so a
         //landing beside one colours both and makes three with itself: the rule states itself on the first shot
