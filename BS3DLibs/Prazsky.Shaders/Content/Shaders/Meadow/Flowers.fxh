@@ -13,6 +13,7 @@ float2 FlowerOrigin;   //the flowers' cell under the lens, in FlowerSpacing cell
 static const float FLOWER_STEM = 0.6;          //world units, before the species, the roll and the patches of taller grass
 static const float FLOWER_STEM_WIDTH = 0.022;  //at the root, tapering to two thirds under the head
 static const float FLOWER_LIFT = 0.02;         //how far over its paint a head lies down, so the paint never shows through it
+static const float CLOVER_INTO = 0.3;          //how far a clover's stem runs on up into its head, a share of its reach
 static const float FLOWER_SEGMENTS = 16.0;     //the head's fan (MeadowFlowers): its rim circumscribes the petals' reach,
                                                //1/cos(pi/16) of it
 static const float3 FLOWER_STEM_COLOR = float3(0.20, 0.36, 0.08);
@@ -82,19 +83,10 @@ FlowerVertexOutput MeadowFlowersVS(FlowerVertexInput input)
     float2 root = (cell + flower.centre) * FlowerSpacing;
     float reach = flower.size * FlowerSpacing;
 
-    //Where the field paints none (MeadowField's own edges, read at the root): the island's bank, the path and its verge, the
-    //tree's worn patch, the cut, the water and a bank too steep
-    float lateral = abs(PathLateral(root));
-    float treeDistance = distance(root, KnollCentre);
-    float ragged = PATH_RAGGED * GradientNoise2(root * 0.9);
+    //Not where the field's paint fades or is none (MeadowFlowerStands, the field's own test of whose paint it takes away)
+    float ground;
     [branch]
-    if (length(root) < IslandHoleRadius + 0.6 + reach || lateral + ragged < PathWidth * 1.45
-        || treeDistance + 2.0 * ragged < 0.5 * (TREE_BARE + TREE_WORN))
-        return output;
-    float bare, sunk;
-    float ground = StandingGround(root, bare, sunk);
-    [branch]
-    if (bare > 0.0 || sunk > 0.05) return output;
+    if (!MeadowFlowerStands(root, reach, ground)) return output;
 
     //How far it is, how much of it stands and how much of it is kept (FlowerStand: see the top)
     float range = distance(CameraPosition, float3(root.x, ground, root.y));
@@ -174,7 +166,10 @@ FlowerVertexOutput MeadowFlowersVS(FlowerVertexInput input)
         float t = input.Part.y;
         float3 across = float3(-lean.z, 0.0, lean.x);
         float width = max(FLOWER_STEM_WIDTH * (1.0 - 0.33 * t) * stand, BladePixel * range);
-        worldPosition = base + float3(0.0, height * t, 0.0) + bend * stand * (t * t) + across * (0.5 * width * input.Part.z);
+        //A clover's runs on up into its head (CLOVER_INTO): its outline, cut at 0.8 of the fan (MeadowFlowerEdge), leaves its
+        //dome's rim 0.24 of its reach over the head's middle, and the stem ended under it in the air
+        float run = height + CLOVER_INTO * reach * stand * step(3.5, flower.species);
+        worldPosition = base + float3(0.0, run * t, 0.0) + bend * stand * (t * t) + across * (0.5 * width * input.Part.z);
         normal = lean;
         output.Local = float4(0.0, 0.0, 0.0, t);
     }

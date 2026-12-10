@@ -323,6 +323,49 @@ void MeadowCuts(float2 xz, float brookLateral)
         || (brookLateral < BROOK_HOLE_HALF && length(xz) < BROOK_HOLE_END) ? -1.0 : 1.0);
 }
 
+//THE GROUND A PLANT STANDS ON near the lens (#1340): the camera grid's triangle, and where the cut is drawn the cut eased
+//onto it as the patch's vertices are. `bare` is 1 where nothing stands, by the water, on its gravel or on a bank too steep
+//for turf (MeadowField's shore and earth), and `sunk` how far the cut lies under the field there (0 off the patch)
+float StandingGround(float2 root, out float bare, out float sunk)
+{
+    bare = 0.0;
+    sunk = 0.0;
+    float weight = PatchWeight(root);
+    float ground = CoarseGridHeight(root);
+    [branch]
+    if (weight > 0.0)
+    {
+        float uncut, water, brook;
+        float carved = CarvedHeight(root, uncut, water, brook);
+        float e = 0.15;
+        float hx = TerrainHeight(root + float2(e, 0.0)) - TerrainHeight(root - float2(e, 0.0));
+        float hz = TerrainHeight(root + float2(0.0, e)) - TerrainHeight(root - float2(0.0, e));
+        bare = carved - water < 0.45 || (hx * hx + hz * hz) / (4.0 * e * e) > 1.0 ? 1.0 : 0.0;
+        sunk = uncut - carved;
+        ground = lerp(ground, carved, weight);
+    }
+    return ground;
+}
+
+//WHERE A BIG FLOWER STANDS UP near the lens on High and Ultra (#1340, Flowers.fxh), and the ground it stands on: not on the
+//island's bank, the path and its verge, the tree's worn patch, the cut, the water or a bank too steep, each read at its root.
+//ONE TEST FOR THE TWO: the field takes away near the lens the paint of exactly the flowers that stand and keeps the rest's,
+//where a flower refused by one test and its paint taken by another went missing to the hand-over's end and came back there
+bool MeadowFlowerStands(float2 root, float reach, out float ground)
+{
+    ground = 0.0;
+    float lateral = abs(PathLateral(root));
+    float treeDistance = distance(root, KnollCentre);
+    float ragged = PATH_RAGGED * GradientNoise2(root * 0.9);
+    [branch]
+    if (length(root) < IslandHoleRadius + 0.6 + reach || lateral + ragged < PathWidth * 1.45
+        || treeDistance + 2.0 * ragged < 0.5 * (TREE_BARE + TREE_WORN))
+        return false;
+    float bare, sunk;
+    ground = StandingGround(root, bare, sunk);
+    return bare <= 0.0 && sunk <= 0.05;
+}
+
 float4 MeadowField(float3 worldPosition, float3 worldNormal, float4 carve, bool detail, bool grid)
 {
     //Cut the island's footprint out of the terrain (see IslandHoleRadius; 0, no island drawn, keeps it all), and the far
@@ -408,15 +451,27 @@ float4 MeadowField(float3 worldPosition, float3 worldNormal, float4 carve, bool 
     present *= 1.0 - flowerless;
 
     //Where the flower stands up near the lens on High and Ultra (Flowers.fxh) its paint is not drawn under it, until its head
-    //lies down on it (FlowerStand.z), where the two are one. Read at the flower's middle, as the one standing reads it
-    [branch]
-    if (FlowerStand.x > 0.0)
-        present *= step(FlowerStand.z, distance(CameraPosition,
-            float3((cell.x + flower.centre.x) * FlowerSpacing, worldPosition.y, (cell.y + flower.centre.y) * FlowerSpacing)));
-
+    //lies down on it (FlowerStand.z), where the two are one: by the same test of where it stands (MeadowFlowerStands), so no
+    //flower is both or neither. Its distance is to its root at this pixel's height, not its ground's as the one standing
+    //measures it: the two differ by a sliver at FlowerStand.z, where it lies flat on its paint either way, and the ground
+    //unread (the compiler drops it) is three of the field's heights a pixel saved. Only where its paint reaches, its contact
+    //ring (1.45 of its size) the farthest, so a rosette's pixels ask and not its whole cell's. DirectX only, as they are
     float size = flower.size;
     float2 delta = within - flower.centre;
     float radius = length(delta);
+    float aa = fwidth(radius) * 1.5 + 1e-4;
+#if !OPENGL
+    float2 flowerRoot = (cell + flower.centre) * FlowerSpacing;
+    [branch]
+    if (FlowerStand.x > 0.0 && present > 0.0 && radius < 1.45 * size + aa
+        && distance(CameraPosition.xz, flowerRoot) < FlowerStand.z)
+    {
+        float unread;
+        [branch]
+        if (MeadowFlowerStands(flowerRoot, flower.size * FlowerSpacing, unread))
+            present *= step(FlowerStand.z, distance(CameraPosition, float3(flowerRoot.x, worldPosition.y, flowerRoot.y)));
+    }
+#endif
 
     //Its outline (MeadowFlowerEdge)
     float lobes;
@@ -426,7 +481,6 @@ float4 MeadowField(float3 worldPosition, float3 worldNormal, float4 carve, bool 
     //A small flower is lost to the pixel sooner than a big one, and fades sooner: the old size's flowers (a
     //quarter of the cell and up) keep the old fade, a cell wide in the footprint
     float resolvable = saturate(1.0 - footprint / (FlowerSpacing * saturate(0.35 + 2.5 * size)));
-    float aa = fwidth(radius) * 1.5 + 1e-4;
 
     float flowerMask = present * (1.0 - smoothstep(petalEdge - aa, petalEdge + aa, radius)) * resolvable;
     float centreMask = 1.0 - smoothstep(centreEdge - aa, centreEdge + aa, radius);
