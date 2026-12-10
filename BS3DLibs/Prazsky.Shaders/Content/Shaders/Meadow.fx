@@ -357,6 +357,7 @@ float4 MeadowBedPS(CarvedVertexOutput input) : COLOR
 #include "Meadow/Flowers.fxh"
 #include "Meadow/Butterflies.fxh"
 #include "Meadow/Dragonflies.fxh"
+#include "Meadow/Bees.fxh"
 #endif
 
 technique Meadow
