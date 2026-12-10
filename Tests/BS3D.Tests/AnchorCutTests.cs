@@ -395,6 +395,9 @@ namespace BS3D.Tests
             //In the Tower, the first chapter whose levels are tall, where the owner wants the Cut first shown (#1269)
             Assert.Equal("The Tower", set.BlockName(lesson));
 
+            //And the rules line says nothing of it: the picker's panel and the level card show that line a clause a row
+            Assert.DoesNotContain("Cut", set.DescribeRules(lesson));
+
             for (int index = 0; index < lesson; index++) Assert.Equal(0, set.CutChargesAt(index));
             for (int index = lesson; index < set.Count; index++) Assert.Equal(1, set.CutChargesAt(index));
 
@@ -458,8 +461,9 @@ namespace BS3D.Tests
         }
 
         /// <summary>
-        /// <b>On its lesson level a cut pays wherever it lands</b> (#692): of every ball a cutter may strike there, nine in
-        /// ten free at least a tenth of the cluster and the typical one a quarter. The complaint the lesson level answers
+        /// <b>On its lesson level a cut pays wherever it lands</b> (#692): of every exposed ball a cutter may strike there,
+        /// nine in ten free at least a tenth of the cluster and the typical one a quarter (<c>LevelGen --cuts</c>' own
+        /// population and figures, its "half low" and "med"). The complaint the lesson level answers
         /// is "the Cut does nothing", twice from outside players, and it was true of the levels the Cut used to arrive on:
         /// a level's best strike can free half of it while one strike in ten frees a handful. Asked of the game's own
         /// preview (<see cref="CutReach"/>) over the level as shipped, so a redrawn lesson level that stopped paying is
@@ -479,9 +483,11 @@ namespace BS3D.Tests
         }
 
         /// <summary>
-        /// What a cut frees on a shipped level, over every ball a cutter may strike on the starting cluster: the weak strike
-        /// (nine in ten free at least as many) and the typical one (the median). A bomb is left out, as a cutter that meets
-        /// one sets it off.
+        /// What a cut frees on a shipped level, over every exposed ball a cutter may strike on the starting cluster: the
+        /// weak strike (nine in ten free at least as many) and the typical one (the median). Exposed as the probe has it, an
+        /// empty cell beside the ball or the ball on one of the field's side walls: a shot does not reach a ball inside a
+        /// solid storey, and counting those made a level look kinder than it plays (Lean's weak strike 43 where the
+        /// exposed one is 22). A bomb is left out, as a cutter that meets one sets it off.
         /// </summary>
         private static (int Balls, int Weak, int Typical) CutPay(LevelSet set, int index)
         {
@@ -497,6 +503,11 @@ namespace BS3D.Tests
                     {
                         XZLevel at = new(x, z, l);
                         if (cells[x, z, l] == null || cells[x, z, l].Kind == BallKind.Bomb || CutReach.IsProtected(at, map)) continue;
+
+                        bool exposed = x == 0 || z == 0 || x == size.X - 1 || z == size.Z - 1;
+                        foreach (XZLevel neighbour in BallsMap.GetNeighboringCells(at, size))
+                            exposed |= cells[neighbour.X, neighbour.Z, neighbour.Level] == null;
+                        if (!exposed) continue;
 
                         reach.Measure(map, at);
                         freed.Add(reach.Cells.Count);

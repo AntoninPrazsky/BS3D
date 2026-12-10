@@ -34,6 +34,7 @@ Pravidla:
 - Výběr měřením: `LevelGen --cuts` má nový sloupec `half low` (slabý zásah, 10. percentil). Pagoda 111 z 724 (typický 224), Pylon jen 4, Lean 22. Test `ACutPaysWhereverItLandsOnItsLessonLevel` odmítne výukový level, kde slabý zásah uvolní méně než desetinu.
 - Karta Cutu: druhý řádek „Aim low to destroy a whole storey“ místo „One cut a level“. ⚠ `TutorialCopyTests` nepustí dvojtečku ani víc než 8 slov.
 - ⚠ LevelGen přepíše `Game/Levels` s CRLF; skutečná změna byla jen v `Levels.json`.
+- ⚠ `LevelSet.DescribeRules` vidí hráč ve výběru levelů (řádek na klauzuli): nic navíc do něj (našla kontrola po merge).
 - Otevřené: majitel si Pagodu zahraje (`C:\Users\panrd\AI\output\level-length\cut-pagoda.cmd`); pak `verdict-newcomer` (#768). #990 musí výukovému levelu nechat aspoň jeden Cut.
 
 ## 2026-12-10 — #1338 balíky sena leží na zemi — desktop RDT-PC, Claude Code

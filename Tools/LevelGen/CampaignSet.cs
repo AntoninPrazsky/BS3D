@@ -381,7 +381,8 @@ namespace BS3D.Tools.LevelGen
 
                 int gate = loaded.Levels[i].MinStars.GetValueOrDefault();
 
-                Console.WriteLine($"  {i + 1,2}. {loaded.DisplayName(i),-12} {loaded.DescribeRules(i)} ({parSources[i]})"
+                string teaches = loaded.Levels[i].Teaches == LevelSet.TEACHES_CUT ? ", teaches the Cut" : "";
+                Console.WriteLine($"  {i + 1,2}. {loaded.DisplayName(i),-12} {loaded.DescribeRules(i)}{teaches} ({parSources[i]})"
                     + (gate > 0 ? $", unlocks at {gate} star(s)" : ", open from the start"));
             }
 
