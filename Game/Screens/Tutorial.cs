@@ -1032,18 +1032,22 @@ namespace BS3D.Screens
             //And the dead weight's card (#1023), likewise on any level, for the first ball that comes to rest wearing the mark
             ArmDeadWeight(deadWeightArmed);
 
-            if (!_hasLevel)
-            {
-                _hasLevel = _queue.Count > 0 || _armed.Count > 0;
-                _gap = FIRST_CARD_DELAY;
-                return;
-            }
-
             //The one string built per level. A level whose glass holds still cannot fire the lesson anyway,
             //and it must not be armed with nothing to say.
             _ceilingCaption = ceilingStep is int step
                 ? string.Format(CultureInfo.InvariantCulture, CEILING_CAPTION, step)
                 : null;
+
+            if (!_hasLevel)
+            {
+                //The glass's card past the ladder's chapters too (#1337): the first step a player meets can come down on
+                //any level
+                ArmGlassPastTheLadder();
+
+                _hasLevel = _queue.Count > 0 || _armed.Count > 0;
+                _gap = FIRST_CARD_DELAY;
+                return;
+            }
 
             foreach (Definition lesson in DEFINITIONS)
             {
@@ -1206,15 +1210,14 @@ namespace BS3D.Screens
                 : Math.Max(0, chapterLength + lesson.FromLevel);
 
         /// <summary>
-        /// Keeps the send-off (<see cref="Lesson.ThrowAway"/>) the last card of its chapter's ladder (#605). The
-        /// owner was told "That's everything — you know the game" on Amphora and then "The glass steps down every 7
-        /// shots": a contextual lesson still armed fired when its event came, after the send-off. So on the level
-        /// that sends the player off, the contextual lessons still untaught are queued as plain cards <b>ahead</b> of
-        /// it — the glass's cadence reads as well at a level's start as mid-shot — except the line's,
-        /// which is a warning about this moment ("The cluster is near the line!") and would be false at the start;
-        /// the rule it serves is the <see cref="Lesson.LineRule"/> card queued just before. And once the player has
-        /// been sent off, nothing of that chapter is taught again. <b>Only that chapter's lessons (#666):</b> the
-        /// score's, in the second chapter, come after the send-off by design and are left exactly as they are.
+        /// Keeps the send-off (<see cref="Lesson.ThrowAway"/>) the last card of its chapter's ladder (#605): on the level
+        /// that sends the player off, a contextual lesson of that chapter still untaught is queued as a plain card
+        /// <b>ahead</b> of it, and once the player has been sent off, nothing of that chapter is taught again.
+        /// <b>Two cards are not pulled ahead</b>: the line's, which is a warning about this moment ("The cluster is near
+        /// the line!") and would be false at the start (the rule it serves is the <see cref="Lesson.LineRule"/> card
+        /// queued just before), and <b>the glass's</b> (<see cref="WaitsForItsStep"/>, #1337), which waits for a step that
+        /// has really come down, after the send-off too. <b>Only that chapter's lessons (#666):</b> the score's, in the
+        /// second chapter, come after the send-off by design and are left exactly as they are.
         /// </summary>
         private void NothingAfterTheSendOff()
         {
@@ -1237,7 +1240,7 @@ namespace BS3D.Screens
                 for (int i = _queue.Count - 1; i >= 0; i--)
                     if (OnLadder(_queue[i], closes) && !_replaying.Contains(_queue[i].Key)) _queue.RemoveAt(i);
                 for (int i = _armed.Count - 1; i >= 0; i--)
-                    if (OnLadder(_armed[i], closes) && !_replaying.Contains(_armed[i].Key)) _armed.RemoveAt(i);
+                    if (OnLadder(_armed[i], closes) && !_replaying.Contains(_armed[i].Key) && !WaitsForItsStep(_armed[i])) _armed.RemoveAt(i);
                 return;
             }
 
@@ -1261,11 +1264,33 @@ namespace BS3D.Screens
             for (int i = 0; i < _armed.Count; i++)
             {
                 Definition armed = _armed[i];
-                if (!OnLadder(armed, closes)) continue;
+                if (!OnLadder(armed, closes) || WaitsForItsStep(armed)) continue;
 
                 if (armed.Lesson != Lesson.Line) _queue.Insert(sendOff++, armed);
                 _armed.RemoveAt(i--);
             }
+        }
+
+        /// <summary>
+        /// Whether <paramref name="lesson"/> is the glass's card (#1337), which is <b>never shown as a card at a level's
+        /// start</b>: it stays armed until a pressure step really comes down, on whichever level that is, the send-off's
+        /// level and every level after it included. The owner's ruling of 2026-12-08: told at a level's start, with the
+        /// glass at rest, a player has nothing to picture under it and ignores it; told when the glass has just stepped, it
+        /// explains what happened. It replaces #605's order for this one card, which had it pulled ahead of the send-off.
+        /// </summary>
+        private static bool WaitsForItsStep(Definition lesson) => lesson.Lesson == Lesson.Ceiling;
+
+        /// <summary>
+        /// Arms the glass's card on a level past the ladder's chapters (#1337), where nothing of the ladder is offered: a
+        /// player whose glass never stepped under pressure in the first chapters still owes the card to the first step
+        /// that does. Not on a level whose glass holds still, which has no step to explain and no cadence to name.
+        /// </summary>
+        private void ArmGlassPastTheLadder()
+        {
+            if (_demo || _ceilingCaption == null) return;
+
+            foreach (Definition lesson in DEFINITIONS)
+                if (WaitsForItsStep(lesson) && !Taught(lesson)) _armed.Add(lesson);
         }
 
         /// <summary>

@@ -21,6 +21,9 @@ namespace BS3D.Tests
         private const string BUDGET = "Clear fast for a bigger bonus";
         private const string LINE_RULE = "Keep the cluster above the red line";
         private const string SEND_OFF = "Fire a ball into empty space when stuck";
+
+        //The glass's card as Play builds it, whose levels all step every six shots
+        private const string GLASS = "The glass steps down every 6 shots";
         private const string PRISM = "Turn the next ball into a rainbow ball";
         private const string CUT = "Turn the next ball into a cutter";
 
@@ -348,13 +351,78 @@ namespace BS3D.Tests
             LevelSet set = ShippedSet();
             Tutorial tutorial = Fresh(new HashSet<string>());
 
-            //Straight to Amphora with nothing taught: everything the chapter owes is caught up there — the glass's
-            //cadence queued ahead of the send-off (#605) — and the line's rule and the send-off close it
+            //Straight to Amphora with nothing taught: everything the chapter owes is caught up there, and the line's rule
+            //and the send-off close it. The glass's card is not among them (#1337): this glass has not stepped
             List<string> shown = Play(tutorial, set, 9);
 
-            Assert.Equal(new[] { LINE_RULE, "The glass steps down every 6 shots", SEND_OFF }, shown.GetRange(shown.Count - 3, 3));
+            Assert.Equal(new[] { LINE_RULE, SEND_OFF }, shown.GetRange(shown.Count - 2, 2));
+            Assert.DoesNotContain(GLASS, shown);
             Assert.DoesNotContain(STREAK, shown);
             Assert.DoesNotContain(BUDGET, shown);
+        }
+
+        /// <summary>
+        /// <b>The glass's card explains a step that has just come down</b> (#1337, the owner's ruling of 2026-12-08) and is
+        /// never a card at a level's start. On the send-off's level (where #605 had it pulled ahead of the send-off), on a
+        /// later chapter's first level with the send-off still owed, and past the ladder's chapters, a fresh profile is
+        /// shown none while the glass is at rest and the lesson stays owed; when the glass steps the card comes up, once,
+        /// and is taught.
+        /// </summary>
+        [Theory]
+        [InlineData(9, true)]
+        [InlineData(10, true)]
+        [InlineData(20, false)]
+        [InlineData(33, false)]
+        public void TheGlasssCardWaitsForAStepThatHasComeDown(int index, bool sendsOff)
+        {
+            LevelSet set = ShippedSet();
+
+            HashSet<string> atRest = new();
+            List<string> still = Play(Fresh(atRest), set, index);
+            Assert.DoesNotContain(GLASS, still);
+            Assert.DoesNotContain("ceiling", atRest);
+            Assert.Equal(sendsOff, still.Contains(SEND_OFF));
+
+            HashSet<string> save = new();
+            List<string> stepped = Play(Fresh(save), set, index, glassStepsAt: 60, everyShowing: true);
+            Assert.Single(stepped.FindAll(caption => caption == GLASS));
+            Assert.Contains("ceiling", save);
+            Assert.Equal(sendsOff, stepped.Contains(SEND_OFF));
+
+            //Taught, it does not come up at the next step
+            Assert.DoesNotContain(GLASS, Play(Fresh(save), set, index, glassStepsAt: 60));
+        }
+
+        /// <summary>
+        /// And it is still owed after the send-off (#1337): a player sent off before any glass stepped under pressure,
+        /// whose levels were cleared too quickly for one, meets the card at the first step that does come down, on a
+        /// first-chapter level entered again, in the second chapter and past the ladder. Until #1337 a send-off already
+        /// read cut the card with the rest of the chapter's ladder, and past the ladder it was never armed.
+        /// </summary>
+        [Theory]
+        [InlineData(4)]
+        [InlineData(12)]
+        [InlineData(45)]
+        public void TheGlasssCardIsStillOwedAfterTheSendOff(int index)
+        {
+            LevelSet set = ShippedSet();
+            HashSet<string> save = new(EVERY_LESSON);
+            save.Remove("ceiling");
+
+            Assert.DoesNotContain(GLASS, Play(Fresh(save), set, index));
+            Assert.DoesNotContain("ceiling", save);
+
+            Assert.Contains(GLASS, Play(Fresh(save), set, index, glassStepsAt: 60));
+            Assert.Contains("ceiling", save);
+        }
+
+        /// <summary>The opener still carries its three cards and no more: a step on the first level arms nothing.</summary>
+        [Fact]
+        public void TheOpenerDoesNotTeachTheGlass()
+        {
+            HashSet<string> save = new();
+            Assert.DoesNotContain(GLASS, Play(Fresh(save), ShippedSet(), 0, glassStepsAt: 60));
+            Assert.DoesNotContain("ceiling", save);
         }
 
         [Fact]
