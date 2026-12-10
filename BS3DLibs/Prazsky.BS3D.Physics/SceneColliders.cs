@@ -386,6 +386,29 @@ namespace Prazsky.BS3D.Physics
         }
 
         /// <summary>
+        /// Takes the scenery out of its simulation (#1344; the owner: a scene changed from the pause kept the old scene's
+        /// shape): every static this added, each shape's memory back to the pool, and nothing more of what was still to be
+        /// built. For a host whose scene changes under a running level, which then builds the new scene's own. Bepu wakes
+        /// every sleeping body whose bounds the removed statics' bounds overlap, so a ball that lay on the old ground falls
+        /// onto the new one, or to the kill plane where there is none; the cluster's bounds touch no scenery's
+        /// (<c>NoStaticsBoundsReachTheField</c>), so it is not woken. This instance is spent afterwards.
+        /// </summary>
+        public void Remove()
+        {
+            foreach (int value in _statics)
+            {
+                StaticHandle handle = new(value);
+                TypedIndex shape = _simulation.Statics[handle].Shape;
+                _simulation.Statics.Remove(handle);
+                _simulation.Shapes.RemoveAndDispose(shape, _bufferPool);
+            }
+
+            _statics.Clear();
+            _struck.Clear();
+            _nextJob = _jobs.Count;
+        }
+
+        /// <summary>
         /// Builds one more piece of what is past <see cref="BAND_RADIUS"/>, if any is left, the nearest first: a sector
         /// of ground, a mesh of the scene's surfaces, or <see cref="PRIMITIVE_BATCH"/> of its boxes or cylinders. The
         /// host calls it while <see cref="Pending"/>, between steps (it adds statics): once a frame at the least, and

@@ -104,6 +104,8 @@ namespace BS3D.Screens
         {
             _scenery = null;
             _litter = null;
+            _sceneryScene = Game.Scene;
+            _sceneryShown = Game.SceneryShown;
 
             if (_test.NoSceneColliders) return;
 
@@ -128,6 +130,29 @@ namespace BS3D.Screens
                 $"[colliders] near the island: {_scenery.Statics} statics built in {System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds:0.0} ms, ")
                 + (_scenery.Pending ? "what is far to follow" : FormattableString.Invariant($"and nothing is far: {_scenery.Triangles} triangles")) + refused
                 + (waited < 1.0 ? "" : FormattableString.Invariant($", after {waited:0} ms waiting for the scene's outline")));
+        }
+
+        //The scene and the Scenery row the scenery's colliders were built for (FollowSceneChange)
+        private SceneKind _sceneryScene;
+        private bool _sceneryShown;
+
+        /// <summary>
+        /// The colliders follow the scene that is drawn (#1344; the owner: "when I pause, change the scene with Scene and
+        /// shoot into it, the collision shape does not seem to change"). The pause's Scene row and the Settings' Scenery row
+        /// change what is drawn under a running level, and the outline read when the level was built stayed the old
+        /// scene's: a ball stopped against a tower that was no longer there and fell through the hill that was. Asked on
+        /// the first frame that steps the world after the change, so a pause that walks through several scenes builds
+        /// only the one it leaves on. What lay on the old scenery falls (<see cref="SceneColliders.Remove"/>).
+        /// </summary>
+        private void FollowSceneChange()
+        {
+            if (Game.Scene == _sceneryScene && Game.SceneryShown == _sceneryShown) return;
+
+            Console.WriteLine($"[colliders] the scene is {Game.Scene} now{(Game.SceneryShown ? "" : ", the scenery off")}: "
+                + $"{_scenery?.Statics ?? 0} statics of {_sceneryScene}'s outline taken out");
+
+            _scenery?.Remove();
+            BuildSceneColliders();
         }
 
         /// <summary>
@@ -185,8 +210,9 @@ namespace BS3D.Screens
             //written to prevent. See GravityWells.
             _gravityWells.Refresh(_physicsBalls);
 
-            //What of the scenery is far, a little a frame until it is whole (#1343, #1344): before the steps, since it adds
-            //statics
+            //The scene's own outline if the scene has changed since (#1344), and what of it is far, a little a frame until it
+            //is whole (#1343): before the steps, since both add statics
+            if (_world != null) FollowSceneChange();
             if (_scenery is { Pending: true }) BuildMoreScenery();
 
             _physicsAccumulator += elapsed;

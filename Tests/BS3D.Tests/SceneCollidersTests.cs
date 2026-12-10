@@ -465,6 +465,65 @@ namespace BS3D.Tests
             Assert.True(NearestToTheAxis(whole.Simulation) < 1f, "the ground in one piece did not hold the axis: the check above sees nothing");
         }
 
+        /// <summary>
+        /// A scene changed under a running level takes its outline with it (#1344; the owner changed the scene from the pause
+        /// and shot into the old scene's shape): <see cref="SceneColliders.Remove"/> leaves the world without one of its
+        /// statics, a ball asleep on the old ground falls (Bepu wakes it), and the next scene's outline built into the same
+        /// world holds a ball as a level's own does. Seen to fail with <c>Remove</c> emptied: the ball stays where it slept.
+        /// </summary>
+        [Fact]
+        public void TheOutlineGoesWithTheSceneAndWhatLayOnItFalls()
+        {
+            using Scenery desert = new(Solids("desert"));
+
+            PhysicsBall lying = desert.SetDown(40f, 0f);
+            desert.Run(4f);
+            Assert.False(lying.BallReference.Awake, "the ball set down on the desert never went to sleep: the wake below shows nothing");
+            float slept = lying.BallReference.Pose.Position.Y;
+
+            desert.Colliders.Remove();
+
+            Assert.Equal(0, desert.Colliders.Statics);
+            Assert.Equal(0, desert.World.Simulation.Statics.Count);
+            Assert.False(desert.Colliders.Pending);
+
+            desert.World.PerStepForces = null;
+            desert.Run(1f);
+            Assert.True(lying.BallReference.Pose.Position.Y < slept - 3f, FormattableString.Invariant(
+                $"the ball that slept on the desert at {slept:0.00} is at {lying.BallReference.Pose.Position.Y:0.00} a second after the desert went"));
+
+            //The meadow's outline into the same world, as the level's next frame builds it
+            SceneSolids meadow = Solids("meadow");
+            SceneColliders next = SceneColliders.Build(desert.World.Simulation, desert.World.BufferPool, meadow);
+            next.BuildRest();
+            Assert.Equal(next.Statics, desert.World.Simulation.Statics.Count);
+
+            PhysicsBall landed = desert.Loose(new Vec3(-30f, meadow.Ground(-30f, 25f) + 6f, 25f));
+            desert.World.PerStepForces = dt => next.Hold(desert.Balls, dt);
+            desert.Run(3f);
+
+            Vec3 at = landed.BallReference.Pose.Position;
+            float clearance = at.Y - RADIUS - meadow.Ground(at.X, at.Z);
+            Assert.True(MathF.Abs(clearance) <= NEAR_ALLOWANCE, FormattableString.Invariant(
+                $"a ball dropped on the meadow's outline after the desert's went lies {clearance:0.000} off its ground"));
+        }
+
+        /// <summary>
+        /// The level's world asks after the scene on every frame it steps (#1344): no test steps a <c>GameplayScreen</c> (it
+        /// needs the live game), so the hand-over is read off the source. The outline is rebuilt when the scene drawn or the
+        /// Scenery row is no longer what it was built for, before the steps and before the far work, and the build records
+        /// both. Without the call, or with either half of the comparison gone, the pause's Scene row is the owner's bug again.
+        /// </summary>
+        [Fact]
+        public void TheLevelsWorldFollowsTheSceneDrawn()
+        {
+            string physics = System.IO.File.ReadAllText(System.IO.Path.Combine(Repository.Root, "Game", "Screens", "GameplayScreen.Physics.cs"));
+
+            Assert.Matches(@"private void StepPhysics\(float elapsed\)[\s\S]*?FollowSceneChange\(\);\s*\n\s*if \(_scenery is \{ Pending: true \}\) BuildMoreScenery\(\);[\s\S]*?while \(_physicsAccumulator", physics);
+            Assert.Matches(@"if \(Game\.Scene == _sceneryScene && Game\.SceneryShown == _sceneryShown\) return;\s*\n[\s\S]*?_scenery\?\.Remove\(\);\s*\n\s*BuildSceneColliders\(\);", physics);
+            Assert.Matches(@"private void BuildSceneColliders\(\)\s*\{[^}]*?_sceneryScene = Game\.Scene;\s*\n\s*_sceneryShown = Game\.SceneryShown;[^}]*?if \(_test\.NoSceneColliders\) return;", physics);
+        }
+
         /// <summary>One frame of the Game's cull over a list, with the litter: what <c>GameplayScreen.RemoveFallenBalls</c> does.</summary>
         private static int Cull(Scenery scenery, SceneryLitter litter, float seconds)
         {
