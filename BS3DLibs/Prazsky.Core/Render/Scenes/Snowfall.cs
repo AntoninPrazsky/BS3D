@@ -17,6 +17,10 @@ namespace Prazsky.Core.Render
     /// <see cref="SnowConfig.FarLayerScale"/> times larger, which perspective alone turns into the distant veil a
     /// real snowfall lays over a range. The flakes are the ones the references drew — see <c>Snow.fx</c>'s header.
     /// </para>
+    /// <para>
+    /// <b>The meadow's pollen is a third look</b> (#1340): a few motes held in the world (<see cref="SnowConfig.Anchored"/>)
+    /// that light up against the sun (<see cref="SnowConfig.Scatter"/>), from the same buffer.
+    /// </para>
     /// </summary>
     internal sealed class Snowfall : IDisposable
     {
@@ -53,7 +57,8 @@ namespace Prazsky.Core.Render
         public sealed class Look
         {
             internal readonly Effect Effect;
-            internal readonly EffectParameter View, Projection, CameraPosition, CameraRight, CameraUp, Time, Pixel, LayerScale;
+            internal readonly EffectParameter View, Projection, CameraPosition, CameraRight, CameraUp, Time, Pixel, LayerScale, Sun,
+                SunColor;
 
             internal Look(Effect effect)
             {
@@ -66,6 +71,8 @@ namespace Prazsky.Core.Render
                 Time = effect.Parameters["SnowTime"];
                 Pixel = effect.Parameters["SnowPixel"];
                 LayerScale = effect.Parameters["SnowLayerScale"];
+                Sun = effect.Parameters["SnowSun"];
+                SunColor = effect.Parameters["SnowSunColor"];
             }
         }
 
@@ -86,6 +93,8 @@ namespace Prazsky.Core.Render
             effect.Parameters["SnowShutter"].SetValue(config.Shutter);
             effect.Parameters["SnowColor"].SetValue(config.FlakeColor.ToVector3());
             effect.Parameters["SnowOpacity"].SetValue(config.Opacity);
+            effect.Parameters["SnowAnchor"].SetValue(config.Anchored ? 1f : 0f);
+            effect.Parameters["SnowScatter"].SetValue(config.Scatter);
 
             return new Look(effect);
         }
@@ -100,7 +109,8 @@ namespace Prazsky.Core.Render
         /// that is where the dial has always lived), so <paramref name="config"/>'s own count is clamped to
         /// <see cref="_snowFlakeCapacity"/> rather than trusted outright. The look uniforms are already in
         /// <paramref name="look"/>, the scene's own clone, pushed once by <see cref="Prepare"/> (#580); only the
-        /// camera, the clock, a pixel's size and each layer's scale are pushed here.
+        /// camera, the clock, a pixel's size, each layer's scale and the sun (which only a look that scatters reads) are
+        /// pushed here.
         /// </para>
         /// </summary>
         public void Draw(in SceneFrame frame, Look look, SnowConfig config)
@@ -114,6 +124,8 @@ namespace Prazsky.Core.Render
             look.CameraRight.SetValue(inverseView.Right);
             look.CameraUp.SetValue(inverseView.Up);
             look.Time.SetValue(frame.Time);
+            look.Sun.SetValue(frame.SunDirection);
+            look.SunColor.SetValue(frame.SunColor);
 
             //One pixel's world size at unit distance: the projection's vertical scale spans the viewport's
             //height over two units of clip space, so a unit at depth z covers M22 * height / 2 / z pixels

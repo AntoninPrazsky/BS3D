@@ -55,6 +55,10 @@ namespace Prazsky.Core.Render
         private MeadowButterflies _butterflies;
         private MeadowDragonflies _dragonflies;
 
+        //The pollen in the air (#1340): the snow's specks through the meadow's own clone of Snow.fx, its look pushed once
+        private readonly Effect _pollenEffect;
+        private readonly Snowfall.Look _pollenLook;
+
         //The camera grid's vertices a side and its extent: internal because the planting seats a bench's feet on the ground it draws
         internal const int MEADOW_GRID_N = 220;
         internal const float MEADOW_EXTENT = 1200f;
@@ -96,6 +100,8 @@ namespace Prazsky.Core.Render
             if (butterfliesTechnique != null) _butterflies = new MeadowButterflies(_graphicsDevice, _meadowEffect, butterfliesTechnique);
             EffectTechnique dragonfliesTechnique = _meadowEffect.Techniques["MeadowDragonflies"];
             if (dragonfliesTechnique != null) _dragonflies = new MeadowDragonflies(_graphicsDevice, dragonfliesTechnique);
+            _pollenEffect = content.Load<Effect>("Shaders/Snow").Clone();
+            _pollenLook = Snowfall.Prepare(_pollenEffect, _meadowConfig.Pollen);
 
             _bladeSwardParam = _meadowEffect.Parameters["BladeSward"];
             _flowerStandParam = _meadowEffect.Parameters["FlowerStand"];
@@ -285,6 +291,15 @@ namespace Prazsky.Core.Render
             _butterflies != null && Services.FineMeshes && _sceneDetail > 0.5f && (Layers & MeadowLayer.Butterflies) != 0;
         private bool DrawsDragonflies =>
             _dragonflies != null && Services.FineMeshes && _sceneDetail > 0.5f && (Layers & MeadowLayer.Dragonflies) != 0;
+        private bool DrawsPollen =>
+            Services.Snowfall != null && Services.FineMeshes && _sceneDetail > 0.5f && (Layers & MeadowLayer.Pollen) != 0;
+
+        /// <summary>The pollen in the air on High and Ultra (#1340), after the cluster as the snow is: the shared flake buffer
+        /// through the meadow's own clone of <c>Snow.fx</c>, held in the world and lit up against the sun.</summary>
+        public override void DrawOverlays(in SceneFrame frame)
+        {
+            if (DrawsPollen) Services.Snowfall.Draw(frame, _pollenLook, _meadowConfig.Pollen);
+        }
 
         /// <summary>
         /// The grass and the flowers standing up, the butterflies over them and the dragonflies over the water (#1340,
@@ -366,6 +381,7 @@ namespace Prazsky.Core.Render
             _butterflies = null;
             _dragonflies?.Dispose();
             _dragonflies = null;
+            _pollenEffect?.Dispose();
             _shadeTexture?.Dispose();
             _shadeTexture = null;
             _noShade?.Dispose();

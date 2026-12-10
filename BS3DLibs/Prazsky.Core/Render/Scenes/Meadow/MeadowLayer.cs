@@ -5,10 +5,11 @@
     /// and its far ring), the brook's and the pond's cut (the patch and the bed), the planting and the water, and the shade
     /// the planting lays on the grass on High and Ultra (#1340, <see cref="MeadowShadeMap"/>), and the grass and the flowers
     /// standing up near the lens on the same tiers (<see cref="MeadowBlades"/>, <see cref="MeadowFlowers"/>), the butterflies
-    /// over them (<see cref="MeadowButterflies"/>) and the dragonflies over the water (<see cref="MeadowDragonflies"/>).
+    /// over them (<see cref="MeadowButterflies"/>), the dragonflies over the water (<see cref="MeadowDragonflies"/>) and the
+    /// pollen in the air (<see cref="MeadowSceneConfig.Pollen"/>, drawn after the cluster).
     /// </summary>
     [System.Flags]
     public enum MeadowLayer { None = 0, Field = 1, Cut = 2, Plants = 4, Water = 8, FarRing = 16, Shade = 32, Blades = 64,
-        Flowers = 128, Butterflies = 256, Dragonflies = 512,
-        All = Field | Cut | Plants | Water | FarRing | Shade | Blades | Flowers | Butterflies | Dragonflies }
+        Flowers = 128, Butterflies = 256, Dragonflies = 512, Pollen = 1024,
+        All = Field | Cut | Plants | Water | FarRing | Shade | Blades | Flowers | Butterflies | Dragonflies | Pollen }
 }

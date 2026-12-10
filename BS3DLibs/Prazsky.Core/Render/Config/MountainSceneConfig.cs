@@ -212,5 +212,14 @@ namespace Prazsky.Core.Render
         /// that a flake was a solid white coin, and the feathered rim that was meant to soften it gets crushed
         /// back to white by the tonemap wherever the flake crosses something dark (#85).</summary>
         public float Opacity { get; set; } = 1f;
+
+        /// <summary>Whether each flake is held at its place in the world, the box only wrapping round the lens, so a lens moving
+        /// through them passes them (the meadow's pollen, #1340). Off for the snow: its box moves with the lens, which a
+        /// falling flake hides and a still mote would not.</summary>
+        public bool Anchored { get; set; }
+
+        /// <summary>How much of the sun's colour a flake adds seen towards the sun, as dust in a backlight (the meadow's
+        /// pollen, #1340); 0 for the snow.</summary>
+        public float Scatter { get; set; }
     }
 }

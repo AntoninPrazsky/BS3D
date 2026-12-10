@@ -24,6 +24,9 @@
 //alpha takes the difference, so a far flake is a faint dot rather than one that shimmers in and out as it
 //crosses pixel centres. One pixel and not less, because the mask is read at pixel centres only: at 0.6 a flake
 //centred on a pixel's corner reached no centre at all, and its coverage swung from nothing to full as it fell.
+//
+//THE MEADOW'S POLLEN is the same speck (#1340): a few motes drifting in the air round the lens, held in the world
+//(SnowAnchor) and bright against the sun (SnowScatter). Both are 0 for the snow, which draws as it always has.
 
 #include "ShaderTarget.fxh"
 
@@ -58,6 +61,15 @@ float SnowPixel;
 float3 SnowColor;
 float SnowOpacity;
 
+//Motes rather than snow (the meadow's pollen, #1340). SnowAnchor 1 holds each speck at its place in the world and only
+//wraps the box round the lens, so a lens moving through them passes them; 0 carries the box with the lens, as the snow
+//does. SnowScatter adds the sun's colour (SnowSunColor) times that much to a speck seen towards the sun (SnowSun), as dust
+//lights up in a backlight, in the speck's own hue (SnowColor over its brightest channel: warm for pollen); 0 for the snow.
+float SnowAnchor;
+float SnowScatter;
+float3 SnowSun;
+float3 SnowSunColor;
+
 struct SnowVertexInput
 {
     float4 Position : POSITION0; //Base position of the flake, a fixed random point in the unit cube
@@ -69,6 +81,7 @@ struct SnowVertexOutput
     float4 Position : SV_POSITION;
     float3 Corner : TEXCOORD0; //(along the streak, across it, in units of the flake's drawn radius; stretch)
     float2 Look : TEXCOORD1;   //(alpha, how defocused 0..1)
+    float3 Glow : TEXCOORD2;   //the sun's light it scatters to the lens (SnowScatter), added to SnowColor
 };
 
 SnowVertexOutput SnowVS(SnowVertexInput input)
@@ -79,14 +92,16 @@ SnowVertexOutput SnowVS(SnowVertexInput input)
     float rand = input.Data.z;
     float3 box = SnowBoxSize * SnowLayerScale;
 
-    //Animate the base point within [0,1): it falls (y decreases) and drifts on the wind, wrapping with frac
+    //Animate the base point within [0,1): it falls (y decreases) and drifts on the wind, wrapping with frac. Held in the
+    //world (SnowAnchor), the lens's own place in boxes is taken off, so the box wraps round the lens over specks that stay
     float fall = SnowTime * SnowFallSpeed / box.y;
     float2 drift = SnowTime * SnowWind / box.xz;
+    float3 anchor = SnowAnchor * CameraPosition / box;
 
     float3 o;
-    o.x = frac(b.x + drift.x);
-    o.y = frac(b.y - fall);
-    o.z = frac(b.z + drift.y);
+    o.x = frac(b.x + drift.x - anchor.x);
+    o.y = frac(b.y - fall - anchor.y);
+    o.z = frac(b.z + drift.y - anchor.z);
 
     //Into a box centred on the camera, with a gentle per-flake sway
     float swayPhase = SnowTime * 1.3 + rand * 40.0;
@@ -137,6 +152,16 @@ SnowVertexOutput SnowVS(SnowVertexInput input)
     output.Corner = float3(input.Data.x * halfLength / drawn, input.Data.y, halfLength / drawn);
     output.Look = float2(alpha, 1.0 - size / radius);
 
+    //Seen towards the sun it lights up, as dust does in a backlight: a narrow lobe round the sun's direction
+    output.Glow = float3(0.0, 0.0, 0.0);
+    [branch]
+    if (SnowScatter > 0.0)
+    {
+        float toward = saturate(dot(boxPosition / max(distance, 1e-3), SnowSun));
+        float3 hue = SnowColor / max(max(SnowColor.r, SnowColor.g), max(SnowColor.b, 1e-4));
+        output.Glow = SnowScatter * pow(max(toward, 1e-4), 6.0) * SnowSunColor * hue;
+    }
+
     return output;
 }
 
@@ -160,7 +185,7 @@ float4 SnowPS(SnowVertexOutput input) : COLOR
     //it: every flake was a solid white shape with a hard edge at the clip, whatever its opacity or feather said
     //- the "white coin" #85 blamed on the tonemap crushing the rim, and the crisp crystal icons after it. The
     //sea's spray and the storm's clouds share the fault (#675).
-    return float4(SnowColor * alpha, alpha);
+    return float4((SnowColor + input.Glow) * alpha, alpha);
 }
 
 technique Snow
