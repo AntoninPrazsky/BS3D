@@ -547,9 +547,21 @@ float4 MeadowField(float3 worldPosition, float3 worldNormal, float4 carve, bool 
     grass = lerp(grass, lerp(grass, PATH_VERGE, 0.55), verge * (1.0 - trodden));
     grass = lerp(grass, PATH_DIRT * dirt, trodden);
 
+    //The shade the planting lays on the grass that the sun's map does not (#1340, ShadeMap): one tap, at the level the
+    //pixel's footprint asks for (the footprint is taken above, before any branch: a tap that worked out its own level
+    //inside one has no derivative to work it out from). Off the map the field is open.
+    float2 planted = float2(1.0, 1.0);
+    [branch]
+    if (ShadeFrame.z > 0.0)
+    {
+        float2 shadeUv = (worldPosition.xz - ShadeFrame.xy) * ShadeFrame.z;
+        float2 inside = step(abs(shadeUv - 0.5), 0.5);
+        planted = lerp(planted, tex2Dlod(ShadeLinear, float4(shadeUv, 0.0, log2(max(footprint / ShadeFrame.w, 1.0)))).xy, inside.x * inside.y);
+    }
+
     //Matte grass: the sun and the sky hemisphere, dimmed by the shared cloud shadow so the same clouds that
-    //drift across the sky sweep their shadows over the field
-    float sunlight = CloudSunlight(worldPosition, SunDirection) * carve.z;
+    //drift across the sky sweep their shadows over the field, by the crowns' own shadows and by a share of the pools
+    float sunlight = CloudSunlight(worldPosition, SunDirection) * carve.z * planted.y * lerp(1.0, planted.x, SHADE_POOL_SUN);
 
     //The sun's cast shadows (#471), into the same sunlight factor the clouds dim, so everything read off it
     //is shadowed at once. What casts here: the island and the gun, and since #609 everything MeadowScatter plants -
@@ -563,7 +575,7 @@ float4 MeadowField(float3 worldPosition, float3 worldNormal, float4 carve, bool 
     float3 skyAmbient = lerp(HorizonColor, ZenithColor, saturate(normal.y * 0.5 + 0.5));
 
     //Down in the cut less of the sky reaches (#892): the open bowl and the open swale alike
-    float occlusion = 1.0 - saturate(carve.x / 1.6) * lerp(0.25, BROOK_OCCLUSION, carve.w);
+    float occlusion = (1.0 - saturate(carve.x / 1.6) * lerp(0.25, BROOK_OCCLUSION, carve.w)) * planted.x;
     float3 color = grass * (skyAmbient * AmbientStrength * occlusion + SunColor * ndotl * sunlight);
 
     //THE VELVET AND THE GLOW (#281), the two things no matte surface does and grass always does. Both off the

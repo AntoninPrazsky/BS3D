@@ -30,7 +30,7 @@ namespace Prazsky.Core.Render
         //hills rise over the next 140 (MeadowSceneConfig), so the play camera sees the rise and the tops.
         private const float INNER = 70f;             //nothing nearer than this (the island is 26 across the radius), but the
                                                      //island's own bank and what the brook and the path arrive at (#609)
-        private const float OUTER = 460f;
+        internal const float OUTER = 460f;           //and nothing further (MeadowShadeMap holds the shade out to here)
         private const int TREES = 12, SHRUBS = 55, BALES = 14, BOULDERS = 18, TUFTS = 700;
         private const int HEDGEROWS = 5, FENCES = 2;
         private const int BERM_STONES = 16, BERM_TUFTS = 120;
