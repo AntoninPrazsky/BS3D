@@ -140,8 +140,8 @@ namespace Prazsky.Core.Render
         public SnowConfig Snow { get; set; } = new();
     }
 
-    /// <summary>The mountain's falling snow (and the aurora's, with its own figures): a static buffer of billboard
-    /// flakes animated in the vertex shader, drawn as a lens sees snow since #654 — see <c>Snow.fx</c>.</summary>
+    /// <summary>The mountain's falling snow (and the aurora's, with its own figures, and the meadow's pollen, #1340): a static
+    /// buffer of billboard flakes animated in the vertex shader, drawn as a lens sees snow since #654 — see <c>Snow.fx</c>.</summary>
     public sealed class SnowConfig
     {
         /// <summary>Number of falling snow flakes in the buffer, drawn once in each layer. Was 1400, then 2800
@@ -218,8 +218,9 @@ namespace Prazsky.Core.Render
         /// falling flake hides and a still mote would not.</summary>
         public bool Anchored { get; set; }
 
-        /// <summary>How much of the sun's colour a flake adds seen towards the sun, as dust in a backlight (the meadow's
-        /// pollen, #1340); 0 for the snow.</summary>
+        /// <summary>How much of the sun's colour a flake adds seen towards the sun, as dust in a backlight, as far as the cloud
+        /// deck lets the sun through (the meadow's pollen, #1340; DirectX only); 0 for the snow. Unlike the snow's colour
+        /// (<see cref="FlakeColor"/>) it passes GLARE_THRESHOLD on purpose: a mote in a backlight glints.</summary>
         public float Scatter { get; set; }
     }
 }

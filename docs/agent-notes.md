@@ -26,8 +26,9 @@ Pravidla:
 
 - Je to částice sněhu: sdílený buffer a vlastní klon `Snow.fx`, kreslený po shluku. `Snow.fx` umí dvě nové věci: částice ukotvené ve světě (`SnowConfig.Anchored`) a záři v protisvětle v jejich odstínu (`Scatter`). Pro sníh jsou obě vypnuté; snímky hor a polární záře před změnou a po ní se shodují do pixelu.
 - ⚠ Jantarová jiskra proti azurové obloze se smíchá do bílé, nad trávou a ostrovem zůstává zlatá.
-- Cena: Testbed +0,01 ms u dvou kamer, ve hře stejné časy jako main. Mutace 6 z 6.
-- Otevřené: verdikt `odpovedi/1340-pyl` (stránka v9). Pyl září i ve stínu, protože `Snow.fx` nečte stínovou mapu.
+- Cena: Testbed +0,01 ms u dvou kamer, ve hře stejné časy jako main.
+- Po revizi (`1340-pollen-review`): na telefonu se pyl nekreslí, stejně jako zbytek #1340. GL program `Snow.fx` je bajt po bajtu ten před pylem. Záře se řídí mraky (`CloudSunlight`), pod zataženou oblohou má 0,55 jako slunce na zemi. Mutace 12 z 12.
+- Otevřené: verdikt `odpovedi/1340-pyl` (stránka v9). Ve stínu stromu a ostrova pyl září dál, protože nečte stínovou mapu.
 
 ## 2026-12-10 — #1340 vážky nad vodou — desktop RDT-PC, Claude Code
 
