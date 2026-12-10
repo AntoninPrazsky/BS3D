@@ -20,6 +20,16 @@ Pravidla:
 
 ---
 
+## 2026-12-10 — #1340 čmeláci na květinách — desktop RDT-PC, Claude Code
+
+Sedmý řez #1340, větev `1340-bees`: na velkých stojících květinách blízko objektivu sedí čmeláci, High a Ultra (`MeadowBees`, `Meadow/Bees.fxh`).
+
+- Žijí v buňkách velkých květin (do 20 j.). Na květu se vznášejí, sednou, lezou po kruhu a za 0,8 s přeletí na sousední, který stojí. Hlavu květu počítají funkcemi květin (`FlowerStemLength`, `FlowerBend`, `FlowerFace`), proto ty tři funkce. Tělo je elipsoid na čtverci natočeném ke kameře, křídla ditherovaná.
+- Podíl 0,5: při 0,3 byl v nízkém záběru jeden nebo dva.
+- Cena v Testbedu +0,01 až +0,03 ms. Mutace 12 z 12.
+- majitel (stránka 12-10): #1344 OK, poznámka o kuličce zastavené na svahu jde do vlastní issue; #1340 stíny OK, chce tmavší stíny a méně přesvícenou, zamlženou louku; `1340-slunce` bez odpovědi.
+- Otevřené: verdikt `odpovedi/1340-vcely` (stránka v10); dva čmeláci občas sedí na jednom květu.
+
 ## 2026-12-10 — #1340 pyl ve slunci — desktop RDT-PC, Claude Code
 
 Šestý řez #1340, větev `1340-pollen`: pyl a semínka ve vzduchu kolem objektivu, High a Ultra (`MeadowSceneConfig.Pollen`).
