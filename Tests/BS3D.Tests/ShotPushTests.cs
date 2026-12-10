@@ -1,10 +1,12 @@
 using Prazsky.BS3D.GameStructure;
 using Prazsky.BS3D.GameStructure.DataBags;
+using Prazsky.BS3D.Levels;
 using Prazsky.BS3D.Physics;
 using Prazsky.Core.Tools;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using Xunit;
 using Xunit.Abstractions;
@@ -22,27 +24,31 @@ namespace BS3D.Tests
     {
         /// <summary>
         /// The promise: a shot moves the cluster it hits, visibly and within a third of a second (the farthest ball at least
-        /// <c>0.03</c> units from where it would have been, where the push measured 0.06 on the dense One and 0.4 on the strand
-        /// Pendant before #1278); within what the lattice holds (no socket stretched more than 0.05 of a diameter beyond what the same
-        /// landing stretches it without the push, where it measured at most 0.02, and a heavy ball's whole envelope is 0.044);
+        /// <c>0.03</c> units from where it would have been: 0.1 on the dense One, 0.7 on the sheet Pennant, 2 and more on a
+        /// piece hung by thin links); within what the lattice holds (no socket the level hung by opened more than
+        /// <see cref="PUSH_STRETCH"/> of a diameter beyond what the same landing opens it without the push);
         /// never with more momentum than the shot carried; and the shot lands in the very cell it lands in without the push.
-        /// A cutter's strike pushes too. Shot four times as hard (<c>shotpush=4</c>, or a kind built to hit harder),
-        /// <see cref="ShotPush.MAX_KICK"/> keeps the sockets inside the same bound.
+        /// A cutter's strike pushes too. Every row at the shipped feel (<see cref="ShotPush.Feel.Default"/>, 2) but the two
+        /// that say otherwise. ⚠ <b>Shot four times as hard</b> (<c>shotpush=4</c>, or a kind built to hit harder),
+        /// <see cref="ShotPush.MAX_KICK"/> and the hand-on's ceiling keep a sheet inside the same line and a thinly linked
+        /// level they do not: Pendant's chains and Trophy open 0.22 past the landing's own, Tightrope and Juggler 0.15. No kind hits harder today; the one that does has that to answer first (#1033).
         /// </summary>
         [Theory]
-        [InlineData("One.json", 1f, BallKind.Normal, 1)]
-        [InlineData("Pennant.json", 1f, BallKind.Normal, 1)]
-        //The strand is Pendulum's four ropes since #1278, and four times the shot is tried on the sheet. The redrawn Desert
-        //hangs heavier pieces on its links and the push stretches several past this bound (#1342, seed 1): at the stronger
-        //feel Basket +0.058, Pendant +0.065 and Crane +0.095; at four times Pendulum +0.052, Web +0.061, Crane +0.072 and
-        //Pendant +0.137
-        [InlineData("Pendulum.json", 1f, BallKind.Normal, 1)]
-        [InlineData("Pennant.json", 4f, BallKind.Normal, 1)]
-        [InlineData("Colossus.json", 1f, BallKind.Cutter, 1)]
-        //The feels offered beside the shipped one (#1248): the stronger on the strand,
-        //the strongest on a sheet (it stretched the old Pendant's strand 0.058 past the landing's own, over this bound)
+        //A block, a sheet and a strand (Pendulum's four ropes)
+        [InlineData("One.json", 1f, BallKind.Normal, 2)]
+        [InlineData("Pennant.json", 1f, BallKind.Normal, 2)]
         [InlineData("Pendulum.json", 1f, BallKind.Normal, 2)]
-        [InlineData("Pennant.json", 1f, BallKind.Normal, 3)]
+        //Where the push opens a socket most, of v1.0's seventy levels (#1342, the report below): the Big Top's Tightrope
+        //+0.120, the Desert's Crane +0.096 and Pendant, a stone on four chains, +0.065 at this aim
+        [InlineData("Tightrope.json", 1f, BallKind.Normal, 2)]
+        [InlineData("Crane.json", 1f, BallKind.Normal, 2)]
+        [InlineData("Pendant.json", 1f, BallKind.Normal, 2)]
+        [InlineData("Colossus.json", 1f, BallKind.Cutter, 2)]
+        //The feels offered beside the shipped one (#1248), on the stone on its chains: +0.037 and +0.093
+        [InlineData("Pendant.json", 1f, BallKind.Normal, 1)]
+        [InlineData("Pendant.json", 1f, BallKind.Normal, 3)]
+        //Four times the shot, on the sheet (+0.048)
+        [InlineData("Pennant.json", 4f, BallKind.Normal, 2)]
         public void AShotMovesTheClusterItHitsWithinWhatTheLatticeHolds(string level, float scale, BallKind kind, int feel)
         {
             Response r = Fire(level, 1, 1f, scale, kind: kind, feel: feel);
@@ -55,11 +61,26 @@ namespace BS3D.Tests
             for (int step = 0; step <= (int)MathF.Round(0.3f / HungLevel.TIMESTEP); step++) early = MathF.Max(early, r.MaxDisplacement[step]);
             Assert.True(early >= 0.03f, $"the push moved no ball more than {early:0.000} in the first 0.3 s");
 
-            Assert.True(r.PeakStretch - r.PeakStretchWithout < 0.05f,
-                $"the push stretched a socket {r.PeakStretch - r.PeakStretchWithout:0.000} of a diameter beyond the landing's own");
+            Assert.True(r.PeakStretch - r.PeakStretchWithout < PUSH_STRETCH,
+                $"the push opened a socket {r.PeakStretch - r.PeakStretchWithout:0.000} of a diameter beyond the landing's own");
             Assert.True(r.Push.Impulse <= scale * ShotPush.Feel.ByNumber(feel).Share * ShotRig.SHOOT_SPEED * BallsConstraintsBuilder.BALL_MASS * 1.01f,
                 $"the push handed out {r.Push.Impulse:0.0}, more than the shot carried");
         }
+
+        /// <summary>
+        /// How much further than the landing alone the push may open a socket the level hung by, as a share of a diameter
+        /// (#1342). <b>A line drawn over what ships, not what the eye takes</b>: at the shipped feel, over the 140 shipped
+        /// levels and five aims each (<see cref="TheReportSaysHowFarAPushOpensTheSockets"/>), the median level's worst aim
+        /// adds 0.025, 28 levels add more than 0.05 and 8 more than 0.1, the thinly linked ones (3.6 sockets a ball at their
+        /// median, 4.1 at the others'): of v1.0's seventy Tightrope 0.120, Juggler, Sandbags, Bunting and Chandelier 0.10 to
+        /// 0.11 and Crane 0.095, and outside them Volley 0.153. The socket then stands more than a twentieth of a ball past
+        /// its rest for about a second, while the piece swings. Held under what the push did handed to the struck ball alone (0.2 to 0.8; a lattice visibly torn stands at
+        /// 0.4, <see cref="BallsConstraintsBuilder.HEAVY_MASS_RATIO"/>'s sweep). It was 0.05 while the push was the original
+        /// feel on blocks, sheets and two-wide strands, which measured 0.02. The owner picked this feel in play (2026-11-26)
+        /// and wants the swing seen (2026-12-01), so a row over the line says look at what changed in the push or at the
+        /// level's links, never damp the swing.
+        /// </summary>
+        private const float PUSH_STRETCH = 0.15f;
 
         /// <summary>
         /// The push itself, on a cluster at rest: the momentum it hands out is the impulse it was given when no ball reaches
@@ -405,7 +426,9 @@ namespace BS3D.Tests
             return int.MaxValue;
         }
 
-        /// <summary>One shot into a level and its twin: the push's own effect, step by step.</summary>
+        /// <summary>One shot into a level and its twin: the push's own effect, step by step. The stretch is over the sockets
+        /// the level hung by: the landed ball's own are made at whatever distance it met the cluster (Rope's reads 0.9), and
+        /// counted, they hid whatever the push added (#1342).</summary>
         internal sealed record Response(
             XZLevel? Landed, XZLevel? LandedWithout, ShotPush.Result Push,
             float[] MaxDisplacement, float[] MeanDisplacement, float PeakStretch, float PeakStretchWithout,
@@ -482,8 +505,8 @@ namespace BS3D.Tests
                 if (float.IsNaN(awakeWithout) && !AnyAwake(still.Hung.Balls)) awakeWithout = step * HungLevel.TIMESTEP;
 
                 Compare(pushed.Hung.Balls, still.Hung.Balls, out max[step], out mean[step], out balls, out float lowestA, out float lowestB);
-                stretch = MathF.Max(stretch, PeakStretch(pushed.Hung.Balls));
-                stretchWithout = MathF.Max(stretchWithout, PeakStretch(still.Hung.Balls));
+                stretch = MathF.Max(stretch, PeakStretch(pushed.Hung.Balls, a.Landed));
+                stretchWithout = MathF.Max(stretchWithout, PeakStretch(still.Hung.Balls, b.Landed));
                 lowestDrop = MathF.Max(lowestDrop, lowestB - lowestA);
                 deepestA = MathF.Min(deepestA, lowestA);
                 deepestB = MathF.Min(deepestB, lowestB);
@@ -627,7 +650,10 @@ namespace BS3D.Tests
         /// The most any socket between two balls stands stretched past its length: every pair of lattice neighbours sits one
         /// diameter apart at rest, whatever the level (same level a unit apart, across levels half a unit each way and 1/√2 up).
         /// </summary>
-        internal static float PeakStretch(PhysicsBall[,,] balls)
+        /// <param name="balls">The hung structure.</param>
+        /// <param name="except">A cell whose ball's own sockets are left out: a landed shot's, made at whatever distance it
+        /// met the cluster.</param>
+        internal static float PeakStretch(PhysicsBall[,,] balls, XZLevel? except = null)
         {
             XZLevel size = XZLevel.FromArray(balls);
             float peak = 0f;
@@ -637,12 +663,12 @@ namespace BS3D.Tests
                     for (int l = 0; l < size.Level; l++)
                     {
                         PhysicsBall ball = balls[x, z, l];
-                        if (ball == null) continue;
+                        if (ball == null || (except is XZLevel left && left.Equals(new XZLevel(x, z, l)))) continue;
 
                         foreach (XZLevel n in BallsMap.GetNeighboringCells(new XZLevel(x, z, l), size))
                         {
                             PhysicsBall other = balls[n.X, n.Z, n.Level];
-                            if (other == null) continue;
+                            if (other == null || (except is XZLevel skipped && skipped.Equals(n))) continue;
 
                             float d = (ball.BallReference.Pose.Position - other.BallReference.Pose.Position).Length();
                             peak = MathF.Max(peak, d - 2f * BallsConstraintsBuilder.BALL_RADIUS);
@@ -685,7 +711,7 @@ namespace BS3D.Tests
 
             List<(string Label, float Scale, Manual? Manual, int Feel)> configurations = new()
             {
-                ("shipped", 1f, null, 1),
+                ("original", 1f, null, 1),
             };
 
             //The feels offered beside the shipped one (#1248), by their pushfeel= numbers (BS3D_SHOT_PUSH_FEELS, e.g. "2,3")
@@ -714,6 +740,189 @@ namespace BS3D.Tests
                         if (r.Landed == null) { output.WriteLine($"{level} seed {seed}: no landing"); break; }
                         output.WriteLine(Row(level, seed, label, r));
                     }
+        }
+
+        /// <summary>
+        /// One shot into a level and its twin, read for what it does to the sockets (#1342): how far the level's own weight
+        /// holds one open before the shot (<see cref="Rest"/>), the most the landing alone opens one and the most the landing
+        /// with the push does, and how long a socket stood opened by more than a twentieth and a tenth of a ball past the
+        /// rest. All of it over the sockets the level hung by before the shot: the landed ball's own are left out, since they
+        /// are made at whatever distance the ball met the cluster and say nothing about the push.
+        /// </summary>
+        internal readonly record struct Stretch(bool Landed, int Balls, float Rest, float Still, float Pushed,
+            float SecondsOverTwentieth, float SecondsOverTenth, float StillSecondsOverTwentieth);
+
+        /// <summary>
+        /// <see cref="Stretch"/> for one aim (<see cref="ShotAgreementTests.RandomAim"/> under <paramref name="seed"/>), the
+        /// two worlds followed for <paramref name="seconds"/> after the landing.
+        /// </summary>
+        internal static Stretch MeasureStretch(string level, int seed, float seconds, float scale, int feel)
+        {
+            using ShotRig pushed = new(level, workerThreads: 1);
+            using ShotRig still = new(level, workerThreads: 1);
+
+            pushed.Handler.PushScale = scale;
+            pushed.Handler.PushFeel = ShotPush.Feel.ByNumber(feel);
+            still.Handler.PushScale = 0f;
+
+            float rest = PeakStretch(pushed.Hung.Balls);
+            int balls = 0;
+            foreach (PhysicsBall ball in pushed.Hung.Balls)
+                if (ball != null) balls++;
+
+            Random rngA = new(seed), rngB = new(seed);
+            (XVector3 muzzle, XVector3 target, float glance) = ShotAgreementTests.RandomAim(pushed.Hung.Balls, rngA);
+            ShotAgreementTests.RandomAim(still.Hung.Balls, rngB);
+
+            ShotResult a = pushed.Fire(muzzle, target, glance);
+            ShotResult b = still.Fire(muzzle, target, glance);
+            if (a.Landed == null || !a.Landed.Equals(b.Landed)) return new Stretch(false, balls, rest, 0f, 0f, 0f, 0f, 0f);
+
+            XZLevel landed = a.Landed.Value;
+            int steps = (int)MathF.Round(seconds / HungLevel.TIMESTEP);
+            float peakPushed = 0f, peakStill = 0f;
+            int overTwentieth = 0, overTenth = 0, stillOverTwentieth = 0;
+
+            for (int step = 0; step <= steps; step++)
+            {
+                if (step > 0)
+                {
+                    pushed.Hung.Run(HungLevel.TIMESTEP);
+                    still.Hung.Run(HungLevel.TIMESTEP);
+                }
+
+                float nowPushed = PeakStretch(pushed.Hung.Balls, landed), nowStill = PeakStretch(still.Hung.Balls, landed);
+                peakPushed = MathF.Max(peakPushed, nowPushed);
+                peakStill = MathF.Max(peakStill, nowStill);
+                if (nowPushed > rest + 0.05f) overTwentieth++;
+                if (nowPushed > rest + 0.1f) overTenth++;
+                if (nowStill > rest + 0.05f) stillOverTwentieth++;
+            }
+
+            return new Stretch(true, balls, rest, peakStill, peakPushed, overTwentieth * HungLevel.TIMESTEP, overTenth * HungLevel.TIMESTEP,
+                stillOverTwentieth * HungLevel.TIMESTEP);
+        }
+
+        /// <summary>
+        /// The measurement <see cref="PUSH_STRETCH"/> was set from (#1342), off unless <c>BS3D_SHOT_PUSH_STRETCH=&lt;aims per
+        /// level&gt;</c> is set (it takes minutes): every level of the shipped set, or <c>BS3D_SHOT_PUSH_LEVELS</c>' files, shot
+        /// at with the shipped push (<see cref="ShotPush.Feel.Default"/>; <c>BS3D_SHOT_PUSH_FEELS</c> names another, and
+        /// <c>BS3D_SHOT_PUSH_SCALE</c> a harder shot). A row a level: the worst of its aims, each column on its own.
+        /// </summary>
+        [Fact]
+        public void TheReportSaysHowFarAPushOpensTheSockets()
+        {
+            if (!int.TryParse(Environment.GetEnvironmentVariable("BS3D_SHOT_PUSH_STRETCH"), out int aims) || aims <= 0)
+            {
+                output.WriteLine("BS3D_SHOT_PUSH_STRETCH is not set: the measurement is skipped.");
+                return;
+            }
+
+            LevelSet set = LevelSet.Load(Path.Combine(Shipped.LevelsDirectory, LevelSet.DefaultFileName));
+            List<(string File, string Block)> levels = new();
+            if (Environment.GetEnvironmentVariable("BS3D_SHOT_PUSH_LEVELS") is string named && named.Length > 0)
+                foreach (string file in named.Split(',')) levels.Add((file, ""));
+            else
+                for (int i = 0; i < set.Count; i++) levels.Add((set.Levels[i].File, set.BlockName(i)));
+
+            int feel = int.TryParse((Environment.GetEnvironmentVariable("BS3D_SHOT_PUSH_FEELS") ?? "").Split(',')[0], out int asked) ? asked : 2;
+            float scale = float.TryParse(Environment.GetEnvironmentVariable("BS3D_SHOT_PUSH_SCALE"), NumberStyles.Float,
+                CultureInfo.InvariantCulture, out float harder) && harder > 0f ? harder : 1f;
+
+            output.WriteLine(string.Create(CultureInfo.InvariantCulture, $"feel {ShotPush.Feel.ByNumber(feel).Name}, x{scale}, {aims} aim(s) a level; shares of a ball's diameter, the landed ball's own sockets left out"));
+            output.WriteLine($"{"level",-16} {"chapter",-16} {"balls",5} {"rest",6} {"landing",8} {"pushed",7} {"push adds",9} {"past rest",9} {">1/20 s",8} {">1/10 s",8} {"landing >1/20 s",15}");
+
+            foreach ((string file, string block) in levels)
+            {
+                float rest = 0f, stillPeak = 0f, pushedPeak = 0f, adds = 0f, twentieth = 0f, tenth = 0f, stillTwentieth = 0f;
+                int balls = 0, landed = 0;
+
+                for (int seed = 1; seed <= aims; seed++)
+                {
+                    Stretch m = MeasureStretch(file, seed, 2f, scale, feel);
+                    balls = m.Balls;
+                    rest = MathF.Max(rest, m.Rest);
+                    if (!m.Landed) continue;
+
+                    landed++;
+                    stillPeak = MathF.Max(stillPeak, m.Still);
+                    pushedPeak = MathF.Max(pushedPeak, m.Pushed);
+                    adds = MathF.Max(adds, m.Pushed - m.Still);
+                    twentieth = MathF.Max(twentieth, m.SecondsOverTwentieth);
+                    tenth = MathF.Max(tenth, m.SecondsOverTenth);
+                    stillTwentieth = MathF.Max(stillTwentieth, m.StillSecondsOverTwentieth);
+                }
+
+                output.WriteLine(string.Format(CultureInfo.InvariantCulture,
+                    "{0,-16} {1,-16} {2,5} {3,6:0.000} {4,8:0.000} {5,7:0.000} {6,9:+0.000;-0.000} {7,9:+0.000;-0.000} {8,8:0.000} {9,8:0.000} {10,15:0.000}{11}",
+                    Path.GetFileNameWithoutExtension(file), block, balls, rest, stillPeak, pushedPeak, adds, pushedPeak - rest, twentieth, tenth,
+                    stillTwentieth, landed < aims ? $"  ({landed} of {aims} landed alike)" : ""));
+            }
+        }
+
+        /// <summary>
+        /// Which sockets a level holds open by its own weight (#1342), off unless <c>BS3D_REST_STRETCH=1</c> is set: every
+        /// level of the shipped set, or <c>BS3D_SHOT_PUSH_LEVELS</c>' files, hung for six seconds with nothing fired. A row a
+        /// level: how many sockets stand open by more than a twentieth and a tenth of a ball, and the widest with its two
+        /// cells (x, z, level; level 0 is the lowest). No gate reads this: the owner's eye faulted links held open a tenth to
+        /// a fifth of a ball (2026-12-02, <c>docs/formats-and-tools/levelgen-design-lessons.md</c>), and a socket opens by
+        /// about 0.0022 of a ball for every ball hanging on it.
+        /// </summary>
+        [Fact]
+        public void TheReportSaysWhichSocketsHangOpenAtRest()
+        {
+            if (Environment.GetEnvironmentVariable("BS3D_REST_STRETCH") != "1")
+            {
+                output.WriteLine("BS3D_REST_STRETCH is not set: the measurement is skipped.");
+                return;
+            }
+
+            LevelSet set = LevelSet.Load(Path.Combine(Shipped.LevelsDirectory, LevelSet.DefaultFileName));
+            List<(string File, string Block)> levels = new();
+            if (Environment.GetEnvironmentVariable("BS3D_SHOT_PUSH_LEVELS") is string named && named.Length > 0)
+                foreach (string file in named.Split(',')) levels.Add((file, ""));
+            else
+                for (int i = 0; i < set.Count; i++) levels.Add((set.Levels[i].File, set.BlockName(i)));
+
+            output.WriteLine($"{"level",-16} {"chapter",-16} {"balls",5} {"sockets",7} {">1/20",6} {">1/10",6} {"widest",7}  between");
+
+            foreach ((string file, string block) in levels)
+            {
+                using HungLevel hung = HungLevel.FromLevelFile(ShotRig.LevelPath(file), workerThreads: 1);
+                hung.Run(6f);
+
+                XZLevel size = XZLevel.FromArray(hung.Balls);
+                int balls = 0, sockets = 0, overTwentieth = 0, overTenth = 0;
+                float widest = 0f;
+                XZLevel from = default, to = default;
+
+                for (int x = 0; x < size.X; x++)
+                    for (int z = 0; z < size.Z; z++)
+                        for (int l = 0; l < size.Level; l++)
+                        {
+                            PhysicsBall ball = hung.Balls[x, z, l];
+                            if (ball == null) continue;
+
+                            balls++;
+                            XZLevel at = new(x, z, l);
+                            foreach (XZLevel n in BallsMap.GetNeighboringCells(at, size))
+                            {
+                                //Each pair once: from the lower cell, or along the level from the cell that sorts first
+                                PhysicsBall other = hung.Balls[n.X, n.Z, n.Level];
+                                if (other == null || n.Level < l || (n.Level == l && (n.X < x || (n.X == x && n.Z < z)))) continue;
+
+                                sockets++;
+                                float open = (ball.BallReference.Pose.Position - other.BallReference.Pose.Position).Length()
+                                    - 2f * BallsConstraintsBuilder.BALL_RADIUS;
+                                if (open > 0.05f) overTwentieth++;
+                                if (open > 0.1f) overTenth++;
+                                if (open > widest) (widest, from, to) = (open, at, n);
+                            }
+                        }
+
+                output.WriteLine(string.Format(CultureInfo.InvariantCulture, "{0,-16} {1,-16} {2,5} {3,7} {4,6} {5,6} {6,7:0.000}  {7} and {8} of {9} levels",
+                    Path.GetFileNameWithoutExtension(file), block, balls, sockets, overTwentieth, overTenth, widest, Cell(from), Cell(to), size.Level));
+            }
         }
 
         /// <summary>

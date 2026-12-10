@@ -20,6 +20,15 @@ Pravidla:
 
 ---
 
+## 2026-12-10 — #1342 tlak střely a natažení spojů: změřeno, test měří dodávanou sílu — desktop RDT-PC, Claude Code
+
+- Změřeno (`BS3D_SHOT_PUSH_STRETCH=5`, 140 levelů): dodávaná síla (`Feel.Default`) otevře spoj o víc než 0,05 na 28 levelech, nejvíc Tightrope +0,12 (v1.0) a Volley +0,15. Není to jen předělaná Poušť.
+- Tlak se nemění (sílu vybral majitel hraním, houpání chce). `ShotPushTests` má řádky v dodávané síle na nejhorších levelech a čáru `PUSH_STRETCH` 0,15; `ClusterInvariantTests` tlačí dodávanou silou, pojistka 0,35.
+- ⚠ Oba testy dřív měřily původní sílu (1), ne dodávanou (2). Při čtyřnásobku se Pendant a Trophy otevřou o 0,22: strop na kuličku to neudrží (#1033).
+- ⚠ Sekvence na Anchoru dává 0,10 nebo 0,21–0,23 podle běhu (vlákna).
+- Nový nález: čtyři levely v1.0 visí v klidu se spojem nad 0,1 (#1346, výpis `BS3D_REST_STRETCH=1`).
+- Neověřeno: jestli vteřinová mezera 0,15 kuličky čte oko jako rozbitou.
+
 ## 2026-12-10 — #1337 karta o skle až po skutečném poklesu — desktop RDT-PC, Claude Code
 
 - Hotovo: `ceiling` se nikdy neřadí jako karta na začátku levelu (`Tutorial.WaitsForItsStep`). Není předsunutá před rozlučku, přečtená rozlučka ji neškrtne a je připravená i za žebříkem dvou kapitol (`ArmGlassPastTheLadder`).

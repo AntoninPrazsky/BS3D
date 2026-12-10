@@ -87,7 +87,7 @@ namespace BS3D.Tests
         /// The sequence with every landing pushing the cluster as a shot does (#1192), at a fast player's pace
         /// (<see cref="PUSHED_STEPS_BETWEEN"/>, four shots a second), beside its twin without the push: the bookkeeping holds after
         /// every operation, and the push never stretches a socket more than <see cref="PUSHED_STRETCH_MARGIN"/> of a diameter past
-        /// the most the twin stretches one. The landings and releases are the same in both, since the push moves bodies and
+        /// the most the twin stretches one. The push is the shipped one (<see cref="ShotPush.Feel.Default"/>'s share and kick). The landings and releases are the same in both, since the push moves bodies and
         /// never the map. Each ball is landed where the cluster hangs round its cell, as the contact handler lands a shot; the
         /// stretch is still compared with the twin's and not bounded outright, because a ball landed in a free cell on the
         /// top level beside nothing, which this sequence allows and a shot never does, hangs off the glass alone.
@@ -121,8 +121,14 @@ namespace BS3D.Tests
         /// <summary>Steps between two pushed landings: a quarter of a second, four shots a second, faster than a player aims.</summary>
         private const int PUSHED_STEPS_BETWEEN = 30;
 
-        /// <summary>How much further than its twin's the pushed sequence may stretch a socket, as a share of a diameter.</summary>
-        private const float PUSHED_STRETCH_MARGIN = 0.1f;
+        /// <summary>
+        /// How much further than its twin's the pushed sequence may stretch a socket, as a share of a diameter: a tripwire
+        /// for a push that tears the lattice (visibly torn at 0.4, <see cref="BallsConstraintsBuilder.HEAVY_MASS_RATIO"/>'s
+        /// sweep), not a measure of what is seen. At the shipped feel (#1342) Kiln reads up to 0.05 past its twin, Vent under
+        /// its twin, and Anchor 0.10 or 0.21 to 0.23, run by run: four pushes a second swing its hoops on their two-link
+        /// hinges, and the threaded solve is not repeatable. It was 0.1 while the sequence pushed with the original feel.
+        /// </summary>
+        private const float PUSHED_STRETCH_MARGIN = 0.35f;
 
         internal static HungLevel Hang(string level)
         {
@@ -227,7 +233,8 @@ namespace BS3D.Tests
                     double bearing = flights.NextDouble() * 2.0 * Math.PI;
                     System.Numerics.Vector3 flight = System.Numerics.Vector3.Normalize(
                         new System.Numerics.Vector3((float)Math.Cos(bearing), 0.4f + (float)flights.NextDouble(), (float)Math.Sin(bearing)));
-                    push.Deliver(simulation, hung.Balls, ShotPush.ImpulseOf(BallsConstraintsBuilder.BALL_MASS, flight * 200f, BallKind.Normal));
+                    push.Deliver(simulation, hung.Balls, ShotPush.ImpulseOf(BallsConstraintsBuilder.BALL_MASS, flight * 200f, BallKind.Normal,
+                        ShotPush.Feel.Default.Share), ShotPush.Feel.Default.MaxKick);
                 }
 
                 hung.Run(stepsBetween * HungLevel.TIMESTEP);
