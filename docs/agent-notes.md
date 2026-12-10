@@ -20,6 +20,15 @@ Pravidla:
 
 ---
 
+## 2026-12-10 — #1340 pyl ve slunci — desktop RDT-PC, Claude Code
+
+Šestý řez #1340, větev `1340-pollen`: pyl a semínka ve vzduchu kolem objektivu, High a Ultra (`MeadowSceneConfig.Pollen`).
+
+- Je to částice sněhu: sdílený buffer a vlastní klon `Snow.fx`, kreslený po shluku. `Snow.fx` umí dvě nové věci: částice ukotvené ve světě (`SnowConfig.Anchored`) a záři v protisvětle v jejich odstínu (`Scatter`). Pro sníh jsou obě vypnuté; snímky hor a polární záře před změnou a po ní se shodují do pixelu.
+- ⚠ Jantarová jiskra proti azurové obloze se smíchá do bílé, nad trávou a ostrovem zůstává zlatá.
+- Cena: Testbed +0,01 ms u dvou kamer, ve hře stejné časy jako main. Mutace 6 z 6.
+- Otevřené: verdikt `odpovedi/1340-pyl` (stránka v9). Pyl září i ve stínu, protože `Snow.fx` nečte stínovou mapu.
+
 ## 2026-12-10 — #1340 vážky nad vodou — desktop RDT-PC, Claude Code
 
 Pátý řez #1340, větev `1340-dragonflies`: nad rybníkem a potokem loví vážky, High a Ultra (`MeadowDragonflies`, `Meadow/Dragonflies.fxh`).

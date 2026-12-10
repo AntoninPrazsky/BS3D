@@ -103,6 +103,30 @@ namespace Prazsky.Core.Render
         public FlowersConfig Flowers { get; set; } = new();
 
         /// <summary>
+        /// The pollen and the seeds drifting in the air round the lens on High and Ultra (#1340): the snow's specks
+        /// (<see cref="Snowfall"/>, <c>Snow.fx</c>) held in the world, hardly falling, on the meadow's breeze, dim in a side
+        /// light and lit up looking towards the sun. Most are a pixel's speck; those near the lens blur into soft discs.
+        /// </summary>
+        public SnowConfig Pollen { get; set; } = new()
+        {
+            FlakeCount = 2500,
+            BoxSize = new(36f, 14f, 36f),
+            FallSpeed = 0.12f,
+            Wind = new(0.45f, 0.31f),
+            Sway = 0.25f,
+            FlakeSize = 0.018f,
+            NearFade = 0.6f,
+            Focus = 12f,
+            Aperture = 0.12f,
+            Shutter = 1f / 90f,
+            FarLayerScale = 1f,
+            FlakeColor = new(0.20f, 0.13f, 0.03f),
+            Opacity = 0.8f,
+            Anchored = true,
+            Scatter = 2.5f,
+        };
+
+        /// <summary>
         /// The footpath's bearing out of the clearing, in radians round the arena (atan2 of z and x) (#609). Behind
         /// the cluster from the play camera, which stands on +Z looking at the arena, so the path is what the
         /// player looks past.
