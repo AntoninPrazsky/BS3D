@@ -28,7 +28,8 @@ namespace BS3D.Tests
         /// A standing flower is the field's own: both roll it with <c>MeadowFlowerIn</c> off its cell, stand it at one point of
         /// it (its middle, where the field also stops painting it), outline it with <c>MeadowFlowerEdge</c> and colour it with
         /// <c>MeadowFlowerColor</c>, and the roll is written once in the meadow's shaders, read at the cell's middle and not
-        /// at a pixel. Seen to fail with a copy of the presence roll in the flowers' file, and with the drift read at the pixel.
+        /// at a pixel. Seen to fail with a copy of the presence roll in the flowers' file, under another seed's name too, and with
+        /// the drift read at the pixel.
         /// </summary>
         [Fact]
         public void AStandingFlowerIsTheFieldsOwn()
@@ -36,7 +37,7 @@ namespace BS3D.Tests
             Assert.Contains("MeadowFlower flower = MeadowFlowerIn(cell);", Surface);
             Assert.Contains("float petalEdge = MeadowFlowerEdge(flower, delta, lobes);", Surface);
             Assert.Contains("float3 flowerColor = MeadowFlowerColor(flower, within, petalProfile, eyeDome, centreMask);", Surface);
-            Assert.Contains("(cell.x + flower.centre.x) * FlowerSpacing", Surface);
+            Assert.Contains("float2 flowerRoot = (cell + flower.centre) * FlowerSpacing;", Surface);
 
             Assert.Contains("MeadowFlower flower = MeadowFlowerIn(cell);", Flowers);
             Assert.Contains("MeadowFlower flower = MeadowFlowerIn(input.Cell);", Flowers);
@@ -48,8 +49,9 @@ namespace BS3D.Tests
             Assert.Contains("float drift = MeadowFlowerDrift(middle);", roll);
             Assert.Contains("HashCell(floor(middle / FLOWER_PATCH))", roll);
             Assert.DoesNotContain("worldPosition", roll);
-            int rolls = MeadowShaders().Sum(text => Regex.Matches(text, @"HashBits\(flower\.seed, 0u, 12u\)").Count);
+            int rolls = MeadowShaders().Sum(text => Regex.Matches(text, @"step\(1\.0 - density, HashBits\(").Count);
             Assert.Equal(1, rolls);
+            Assert.Contains("flower.present = step(1.0 - density, HashBits(flower.seed, 0u, 12u));", roll);
         }
 
         private static float Saturate(float x) => Math.Clamp(x, 0f, 1f);
@@ -75,7 +77,8 @@ namespace BS3D.Tests
             Assert.Contains("worldPosition = lerp(lying, standing, stand);", Flowers);
             Assert.Contains("float3 lying = float3(root.x + offset.x, ground + dot(slope, offset) + FLOWER_LIFT, root.y + offset.y);", Flowers);
             Assert.Contains("output.Local = float4(offset / FlowerSpacing, 1.0, 1.0);", Flowers);
-            Assert.Contains("present *= step(FlowerStand.z, distance(CameraPosition,", Surface);
+            Assert.Contains("float range = distance(CameraPosition, float3(root.x, ground, root.y));", Flowers);
+            Assert.Contains("present *= step(FlowerStand.z, distance(CameraPosition, float3(flowerRoot.x, worldPosition.y, flowerRoot.y)));", Surface);
             Assert.Contains("new Vector4(flowers ? 1f : 0f, MeadowFlowers.FULL, MeadowFlowers.DOWN, MeadowFlowers.FAR)",
                 Repository.Code(Repository.CoreSource("MeadowBackdrop.cs")));
 
@@ -89,6 +92,48 @@ namespace BS3D.Tests
                 Assert.False(painted && standsOver, FormattableString.Invariant($"at {range:0.00} a flower is painted and stands {stand:0.000} over its paint"));
                 Assert.False(!painted && kept < 1f, FormattableString.Invariant($"at {range:0.00} a flower is not painted and only {kept:0.00} of it kept"));
             }
+        }
+
+        /// <summary>
+        /// One test says where a flower stands, for the flowers and the field: the flower stands up only where
+        /// <c>MeadowFlowerStands</c> says so and the field takes its paint away near the lens only then, so a flower refused
+        /// keeps its paint. Seen to fail with the field taking every flower's paint away near the lens, as it did, and with a
+        /// test of the flowers' own beside it.
+        /// </summary>
+        [Fact]
+        public void ARefusedFlowerKeepsItsPaint()
+        {
+            Assert.Contains("if (!MeadowFlowerStands(root, reach, ground)) return output;", Flowers);
+            Assert.DoesNotContain("PathLateral", Flowers);
+            Assert.DoesNotContain("StandingGround", Flowers);
+            Match field = Regex.Match(Surface,
+                @"if \(MeadowFlowerStands\(flowerRoot, flower\.size \* FlowerSpacing, unread\)\)\s*present \*= step\(FlowerStand\.z,");
+            Assert.True(field.Success, "the field takes a flower's paint away near the lens other than only where it stands");
+            Assert.Equal(1, Regex.Matches(Surface, @"present \*= step\(FlowerStand\.z").Count);
+        }
+
+        /// <summary>
+        /// A clover's stem meets its head: the head's outline is cut at 0.8 of the fan's radius, where its dome, drawn between
+        /// the fan's middle ring and its rim, has come down to a share of its reach over the head's middle; the stem runs on
+        /// into the head past that and under the middle ring's rise, so it ends inside the dome. Seen to fail with the stem
+        /// ending under the cut rim.
+        /// </summary>
+        [Fact]
+        public void ACloversStemRunsIntoItsHead()
+        {
+            Assert.Contains("return flower.size * (flower.petalShape > 0.0 ? 0.34 + 0.66 * lobes : 0.8);", Surface);
+            Assert.Contains("return 0.6 * reach * sqrt(max(1.0 - rho * rho, 0.0));", Flowers);
+            Assert.Contains("float run = height + CLOVER_INTO * reach * stand * step(3.5, flower.species);", Flowers);
+            Assert.Contains("worldPosition = base + float3(0.0, run * t, 0.0)", Flowers);
+
+            double mid = MeadowFlowers.MID_RING;
+            double cut = 0.8 * Math.Cos(Math.PI / MeadowFlowers.FLOWER_SEGMENTS);
+            double midRise = 0.6 * Math.Sqrt(1.0 - mid * mid);
+            double rimRise = midRise * (1.0 - cut) / (1.0 - mid);
+            double into = Repository.Constant(Flowers, "CLOVER_INTO");
+            Assert.True(cut > mid, "the clover's outline is cut inside the fan's middle ring");
+            Assert.True(into > rimRise && into < midRise,
+                FormattableString.Invariant($"a clover's stem runs {into} of its reach into a head whose cut rim is {rimRise:0.000} over its middle and whose middle ring is {midRise:0.000}"));
         }
 
         /// <summary>
@@ -174,7 +219,8 @@ namespace BS3D.Tests
             Assert.True(gate.Success, "MeadowBackdrop has no DrawsFlowers");
             foreach (string term in new[] { "_flowers != null", "Services.FineMeshes", "_sceneDetail > 0.5f", "MeadowLayer.Flowers" })
                 Assert.Contains(term, gate.Groups[1].Value);
-            Assert.Contains("if (FlowerStand.x > 0.0)", Surface);
+            Assert.Contains("if (FlowerStand.x > 0.0 && present > 0.0 && radius < 1.45 * size + aa", Surface);
+            Assert.Contains("float contact = present * resolvable * (1.0 - smoothstep(petalEdge, petalEdge * 1.45, radius));", Surface);
         }
     }
 }

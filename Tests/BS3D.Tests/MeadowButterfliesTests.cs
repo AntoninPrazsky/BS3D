@@ -1,6 +1,9 @@
+using Microsoft.Xna.Framework;
 using Prazsky.Core.Render;
 using System;
+using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Text.RegularExpressions;
 using Xunit;
 
@@ -8,9 +11,9 @@ namespace BS3D.Tests
 {
     /// <summary>
     /// The butterflies over the meadow (#1340, <see cref="MeadowButterflies"/> and <c>Meadow/Butterflies.fxh</c>), with no
-    /// device: that the cells hold every one that could show, that none flies over the island, that a wing never folds through
-    /// the body and the beat meets the glide without a jump, and which tiers draw them. How they look and fly is the captures'
-    /// and the owner's.
+    /// device: that the cells hold every one that could show, that none flies over the island, that its nose never turns about
+    /// in a frame, that a wing never folds through the body and the beat meets the glide without a jump, and which tiers draw
+    /// them. How they look and fly is the captures' and the owner's.
     /// </summary>
     public class MeadowButterfliesTests
     {
@@ -29,8 +32,8 @@ namespace BS3D.Tests
         /// <summary>
         /// The cells hold every butterfly that could show: one is drawn only while its home, somewhere in its own cell, is
         /// nearer the lens than <see cref="MeadowButterflies.BUTTERFLY_FAR"/> (its size is gone there), so its cell lies within
-        /// that of the lens, and the cells laid are every one within it (<c>MeadowBladesTests</c> hold the laying for any lens).
-        /// Seen to fail with the shrink ending past the cells laid.
+        /// that of the lens, and the cells laid are every one within it, for any lens. Seen to fail with the shrink ending past
+        /// the cells laid and with the cells laid to three quarters of the reach.
         /// </summary>
         [Fact]
         public void TheCellsHoldEveryButterflyThatCouldShow()
@@ -46,21 +49,58 @@ namespace BS3D.Tests
             string host = Repository.Code(Repository.CoreSource("MeadowButterflies.cs"));
             Assert.Contains("MeadowBlades.Offsets(BUTTERFLY_CELL, BUTTERFLY_FAR)", host);
             Assert.Contains("new Vector2(MathF.Floor(lens.X / BUTTERFLY_CELL), MathF.Floor(lens.Z / BUTTERFLY_CELL))", host);
+
+            //Every cell with a point within the reach of a lens anywhere is laid (a home's distance counts its height too, so
+            //its ground distance is never more)
+            float cell = MeadowButterflies.BUTTERFLY_CELL, reach = MeadowButterflies.BUTTERFLY_FAR;
+            HashSet<(int, int)> laid = new(MeadowBlades.Offsets(cell, reach).Select(o => ((int)o.X, (int)o.Y)));
+            int r = (int)MathF.Ceiling(reach / cell) + 3;
+            Random random = new(1340);
+            for (int k = 0; k < 24; k++)
+            {
+                Vector2 lens = new((float)random.NextDouble() * 200f - 100f, (float)random.NextDouble() * 200f - 100f);
+                int ox = (int)MathF.Floor(lens.X / cell), oz = (int)MathF.Floor(lens.Y / cell);
+                for (int j = -r; j <= r; j++)
+                    for (int i = -r; i <= r; i++)
+                    {
+                        float x0 = (ox + i) * cell, z0 = (oz + j) * cell;
+                        Vector2 nearest = new(Math.Clamp(lens.X, x0, x0 + cell), Math.Clamp(lens.Y, z0, z0 + cell));
+                        if (Vector2.Distance(lens, nearest) <= reach && !laid.Contains((i, j)))
+                            Assert.Fail(FormattableString.Invariant(
+                                $"the cell ({i}, {j}) off the lens' at ({lens.X:0.00}, {lens.Y:0.00}) is within {reach} and not laid"));
+                    }
+            }
         }
 
         /// <summary>
         /// None flies over the island: its home is kept off it by its two loops and a unit more, and it flies only those two
-        /// loops round its home. Seen to fail with the tight loop left out of the margin.
+        /// loops round its home. Seen to fail with the tight loop left out of the margin and with it taken off it.
         /// </summary>
         [Fact]
         public void NoButterflyFliesOverTheIsland()
         {
             Assert.Contains("float2 at = home + BUTTERFLY_LOOP * float2(cos(a1), sin(a1)) + BUTTERFLY_TWIRL * float2(cos(a2), sin(a2));", Butterflies);
-            Match keep = Regex.Match(Butterflies, @"if \(length\(home\) < IslandHoleRadius \+ ([^)]+)\) return output;");
-            Assert.True(keep.Success, "the butterflies' homes are kept off the island in no way this test reads");
-            string margin = keep.Groups[1].Value;
-            Assert.Contains("BUTTERFLY_LOOP", margin);
-            Assert.Contains("BUTTERFLY_TWIRL", margin);
+            Match keep = Regex.Match(Butterflies, @"if \(length\(home\) < IslandHoleRadius \+ BUTTERFLY_LOOP \+ BUTTERFLY_TWIRL \+ ([\d.]+)\) return output;");
+            Assert.True(keep.Success, "the butterflies' homes are kept off the island by their two loops in no way this test reads");
+            Assert.True(double.Parse(keep.Groups[1].Value, CultureInfo.InvariantCulture) >= 0.5, "a butterfly's wings reach past its course");
+        }
+
+        /// <summary>
+        /// Its nose never turns about in a frame: the nose follows the course's velocity, the sum of the wide loop's and the
+        /// tight one's, and the wide loop is always faster than the tight one by 0.3 units a second or more, so the
+        /// course never stops at a cusp, where the nose turned half round in a frame. Seen to fail with the tight loop as fast.
+        /// </summary>
+        [Fact]
+        public void TheNoseNeverTurnsAboutInAFrame()
+        {
+            Assert.Contains("float2 heading = BUTTERFLY_LOOP * w1 * float2(-sin(a1), cos(a1)) + BUTTERFLY_TWIRL * w2 * float2(-sin(a2), cos(a2));", Butterflies);
+            Match w1 = Regex.Match(Butterflies, @"float w1 = ([\d.]+) \+ ([\d.]+) \* HashBits\(");
+            Match w2 = Regex.Match(Butterflies, @"float w2 = -\(([\d.]+) \+ ([\d.]+) \* HashBits\(");
+            Assert.True(w1.Success && w2.Success, "the loops' speeds are not the shape this test reads");
+            double Value(Match m, int g) => double.Parse(m.Groups[g].Value, CultureInfo.InvariantCulture);
+            double wide = Constant("BUTTERFLY_LOOP") * Value(w1, 1);
+            double tight = Constant("BUTTERFLY_TWIRL") * (Value(w2, 1) + Value(w2, 2));
+            Assert.True(wide - tight >= 0.3 - 1e-9, FormattableString.Invariant($"the wide loop runs at {wide} at its slowest, the tight one at {tight} at its fastest"));
         }
 
         /// <summary>
@@ -92,6 +132,8 @@ namespace BS3D.Tests
             float[] edges = new float[4];
             for (int i = 0; i < 4; i++) edges[i] = float.Parse(envelope.Groups[i + 1].Value, CultureInfo.InvariantCulture);
             Assert.Contains("float cycle = frac(", Butterflies);
+            //The body's lift on the downstroke goes with the beat, so it is held still in the glide as the wings are
+            Assert.Contains("+ over - 0.25 * span * cos(beat) * flapping", Butterflies);
 
             float Flapping(float cycle) => SmoothStep(edges[0], edges[1], cycle) * (1f - SmoothStep(edges[2], edges[3], cycle));
             Assert.True(Flapping(0f) < 1e-4f, FormattableString.Invariant($"the envelope is {Flapping(0f)} as the cycle starts"));

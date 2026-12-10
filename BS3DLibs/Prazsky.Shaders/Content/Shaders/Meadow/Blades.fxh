@@ -47,30 +47,6 @@ struct BladeVertexOutput
 //whole before any pixel
 static const float4 BLADE_NONE = float4(0.0, 0.0, -1.0, 1.0);
 
-//THE GROUND A PLANT STANDS ON near the lens (#1340): the camera grid's triangle, and where the cut is drawn the cut eased
-//onto it as the patch's vertices are. `bare` is 1 where nothing stands, by the water, on its gravel or on a bank too steep
-//for turf (MeadowField's shore and earth), and `sunk` how far the cut lies under the field there (0 off the patch)
-float StandingGround(float2 root, out float bare, out float sunk)
-{
-    bare = 0.0;
-    sunk = 0.0;
-    float weight = PatchWeight(root);
-    float ground = CoarseGridHeight(root);
-    [branch]
-    if (weight > 0.0)
-    {
-        float uncut, water, brook;
-        float carved = CarvedHeight(root, uncut, water, brook);
-        float e = 0.15;
-        float hx = TerrainHeight(root + float2(e, 0.0)) - TerrainHeight(root - float2(e, 0.0));
-        float hz = TerrainHeight(root + float2(0.0, e)) - TerrainHeight(root - float2(0.0, e));
-        bare = carved - water < 0.45 || (hx * hx + hz * hz) / (4.0 * e * e) > 1.0 ? 1.0 : 0.0;
-        sunk = uncut - carved;
-        ground = lerp(ground, carved, weight);
-    }
-    return ground;
-}
-
 BladeVertexOutput MeadowBladesVS(BladeVertexInput input)
 {
     BladeVertexOutput output = (BladeVertexOutput)0;

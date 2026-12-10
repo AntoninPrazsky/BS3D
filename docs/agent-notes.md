@@ -20,6 +20,16 @@ Pravidla:
 
 ---
 
+## 2026-12-10 — #1340 kontrola květin a motýlů — desktop RDT-PC, Claude Code
+
+Větev `1340-meadow-review`: opravy podle dvou kontrol (agenti Sonnet) po sloučení květin a motýlů.
+
+- Motýli: nos se už neotočí o půl kola za snímek (široká smyčka je vždy o 0,3 j/s rychlejší než malá), výška nad kreslenou zemí nebo vodou (`ButterflyGround`), mapa stínu výsadby, znaménko zdvihu těla.
+- Květiny: pole a 3D květiny se ptají jedním testem `MeadowFlowerStands`, kde květina stojí. Odmítnutá si nechá barvu, takže v blednoucích pásech u cesty, u dubu a na březích potoka už nemizí. Jetel má stonek až do hlavičky.
+- ⚠ Test v poli na každém pixelu buňky stál +0,30 ms nejdražší vteřiny intra. Omezený na pixely růžice je zadarmo.
+- ⚠ Kontrola tvrdila, že `FLOWER_LIFT` z-fightuje. Nemá pravdu: hloubka mezi rovinami je h/sin θ, ne h·sin θ.
+- Otevřené: dvojí čtení driftu stojí 0,08 až 0,18 ms na všech stupních; nechané, změřené v `docs/scenes/meadow.md`.
+
 ## 2026-12-10 — #1340 motýli nad loukou — desktop RDT-PC, Claude Code
 
 Čtvrtý řez #1340, větev `1340-butterflies`: nad loukou poletují motýli, High a Ultra (`MeadowButterflies`, `Meadow/Butterflies.fxh`).
