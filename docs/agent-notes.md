@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-10 — #1339 intro Louky: koruna stromu místo balíků — desktop RDT-PC, Claude Code
+
+- Majitel: balíky si vlastní záběr nezaslouží, lepší je koruna stromu ze země pod strmým úhlem. Záběr balíků je pryč z obou střihů, na jeho místě a v jeho dvou vteřinách je `MeadowIntroShots.Crown`: nejvyšší strom mimo dub na pahorku a vrby, 70° vzhůru, 16°/s kolem kmene, objektiv proti slunci (listy prosvícené).
+- `MeadowFigures.Bales` zrušeno (balíky zůstaly v `Solids`). Oblouk kolem lavičky už nezaobluje výšku ani neodmítá stanoviště kvůli náklonu: potřebovaly to jen balíky.
+- ⚠ První rámování (62°, bod 0,8) vypadalo na papíře dobře a na snímku ukázalo kmen přes půl obrazu a nebe v rozích. Úhel a bod se ladí na snímku, ne výpočtem.
+- ⚠ Dvě kontroly lavičky (`Framed`, `Clear`) neshodil žádný test; přibyly dva, oba viděné selhat.
+- Otevřené: verdikt oka (jak koruna vypadá v pohybu a pod jinými oblohami).
+
 ## 2026-12-10 — #1342 tlak střely a natažení spojů: změřeno, test měří dodávanou sílu — desktop RDT-PC, Claude Code
 
 - Změřeno (`BS3D_SHOT_PUSH_STRETCH=5`, 140 levelů): dodávaná síla (`Feel.Default`) otevře spoj o víc než 0,05 na 28 levelech, nejvíc Tightrope +0,12 (v1.0) a Volley +0,15. Není to jen předělaná Poušť.

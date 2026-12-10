@@ -65,8 +65,8 @@ namespace Prazsky.Core.Camera
         /// <summary>
         /// While the lens stands within this of its target it keeps <see cref="NearPlane"/> however far it is from the drain, and
         /// past it the plane grows no faster than the square of the target's distance (#1193). A lens that looks at something
-        /// this close is a close, low shot, which a farther plane would cut into: the orbit round the meadow's hay bales, 11 to
-        /// 15 from them about a unit over the grass, the bench at 8, the beetle at 4, and a run that looks along its own travel at
+        /// this close is a close, low shot, which a farther plane would cut into: the orbit round the meadow's bench, 8 from it
+        /// about a unit over the grass, the look up into a crown from the foot of its tree, the beetle at 4, and a run that looks along its own travel at
         /// a point a little ahead (<c>IntroShot.NEAR_LOOK</c>); a run that keeps clear of everything looks far ahead instead
         /// (<c>IntroShot.FAR_LOOK</c>) and takes the plane the drain's distance gives it.
         /// </summary>
@@ -181,11 +181,11 @@ namespace Prazsky.Core.Camera
         /// <b>Why the drain's distance, and the target only as a guard.</b> The drain is what fights, so its distance decides:
         /// a lens far from the drain looking at something nearer (the volcano's village, 150 from the lens and 600 from the
         /// drain) still sees the drain coarse. The near plane clips whatever stands nearer the lens than it, though, and a lens
-        /// that looks at something close is a close shot that flies low among things (the orbit round the hay bales about a
+        /// that looks at something close is a close shot that flies low among things (the orbit round the meadow's bench about a
         /// unit over the grass, a beetle on the sand, a run between spruces looking a little ahead), so the target's distance
-        /// holds it down. ⚠ Such a shot keeps <paramref name="near"/> wherever the drain is: the meadow's orbit round its hay
-        /// bales and the savanna's round its acacia see the far side of the drain's mouth over the island's rim from up to some
-        /// 215 off in a few per cent of their frames, and the flicker can still show there. Nothing else reads the plane: no
+        /// holds it down. ⚠ Such a shot keeps <paramref name="near"/> wherever the drain is, so where the drain's mouth shows
+        /// from far off in one the flicker can still show: over <c>NearPlaneTests</c>' rolls that is the meadow's brook home
+        /// alone, in 20 of its frames, the drain up to 162 off. Nothing else reads the plane: no
         /// pass of the game samples the depth buffer, and the passes that work out a depth of their own take the planes from
         /// this projection (the clouds' far layer, the motion blur's background).
         /// </para>

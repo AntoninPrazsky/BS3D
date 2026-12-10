@@ -220,7 +220,7 @@ namespace BS3D.Tests
         /// The other side of a farther near plane: it clips what stands nearer the lens than it. Over every shot of every intro and
         /// every roll, wherever the plane is farther than <see cref="RecoilCamera.NearPlane"/>, each corner of it at the widest window
         /// (with the shot's lens and its bank) stands at least <see cref="CORNER_AIR"/> over the ground under it, off the cavern's
-        /// rock or off the city's boxes and over its street. Seen to fail with the target's hold at 5 (the orbit round the hay bales)
+        /// rock or off the city's boxes and over its street. Seen to fail with the target's hold at 5 (a low orbit of the meadow's)
         /// and with the ceiling at 3 (the desert's crest).
         /// </summary>
         [Fact]

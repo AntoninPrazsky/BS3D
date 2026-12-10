@@ -594,8 +594,9 @@ namespace Prazsky.Core.Render
         public IReadOnlyList<PlantFigure> TropicalRocks => _tropical.Rocks;
 
         /// <summary>
-        /// The meadow's old trees (#609's third round), its bench, bales and low solids as figures, for the same host: the
-        /// valley shot flies over the trees, and the bench and bale shots circle at a walker's height (#893).
+        /// The meadow's old trees (#609's third round), its bench and its low solids as figures, for the same host: the
+        /// valley shot flies over the trees, one shot looks up into a crown from the foot of its tree (#1339) and the bench's
+        /// circles at a walker's height (#893).
         /// </summary>
         public MeadowFigures MeadowFigures => _meadow.Figures;
 
