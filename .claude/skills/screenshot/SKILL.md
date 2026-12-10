@@ -235,9 +235,15 @@ drawn from.**
 
 **Launch such a run with `Tools/quiet-capture.ps1`** while the owner is at the desktop. A plain launch, or
 `-WindowStyle Minimized`, activates the window and his keystrokes go into the game. The script starts the exe
-through `CreateProcess` with `SW_SHOWNOACTIVATE`, waits for the PNGs (a Game shot lands 12-16 s in, the scene's
+through `CreateProcess` with `SW_SHOWNOACTIVATE` **on a desktop of its own that is never shown** (`CreateDesktop`,
+since 2026-12-10): the window never comes up over his work, so neither his keys nor a stray click can reach it, and
+a Testbed frame taken there is byte for byte the one a shown window takes. `-Visible` shows it on his desktop as
+before. A `BS3D.exe` run gets `mute` and `windowed` unless its arguments name them, `fullscreen` or `captureaudio`
+(`-Sound` keeps the sound): without them a Game run played to his speakers and opened over the whole panel. The
+script waits for the PNGs (a Game shot lands 12-16 s in, the scene's
 load varies), ends the run and copies the frames out as `<Tag>-1.png`… It exits 1 when fewer arrived than `-Shots`.
-`-StdOut <file>` keeps the program's output, which makes it a quiet `logfps` run too (the `[fps]` lines):
+`-StdOut <file>` keeps the program's output, which makes it a quiet `logfps` run too (the `[fps]` lines; whether a
+frame on the hidden desktop costs what a shown one does is not measured yet):
 
 ```powershell
 .\Tools\quiet-capture.ps1 -Exe C:/src/BS3D/Game/bin/net10.0-windows/BS3D.exe -OutDir C:/tmp/caps -Tag help1 `
