@@ -1388,7 +1388,8 @@ namespace Prazsky.Core.Render
         /// What of a scene a ball that leaves the island comes down on (#1343): its ground as drawn, on the live config
         /// and this launch's seed, for the host's physics world (<c>SceneColliders.Build</c>). False for a scene that
         /// has no collider: one with no ground, the two cities (the hosts'), and every scene not yet checked against its
-        /// picture (<see cref="Backdrop.TryGetSolids"/>). Asked once a level, never in a frame.
+        /// picture (<see cref="Backdrop.TryGetSolids"/>). Asked when a level is built and again when the scene changes
+        /// under one, never in a frame.
         /// </summary>
         public bool TryGetSolids(SceneKind scene, out SceneSolids solids)
         {

@@ -1398,8 +1398,9 @@ namespace BS3D
 
         /// <summary>
         /// What of the scene being drawn a ball comes down on or stops against (#1343, #1344,
-        /// <see cref="SceneRenderer.TryGetSolids"/>), for the session's physics world: read once, when it builds a level's
-        /// physics, after the level has applied its scene. False for a scene with no collider, and <b>false with the
+        /// <see cref="SceneRenderer.TryGetSolids"/>), for the session's physics world: read when it builds a level's
+        /// physics, after the level has applied its scene, and again when the scene or the Scenery row changes under the
+        /// level (<c>GameplayScreen.FollowSceneChange</c>). False for a scene with no collider, and <b>false with the
         /// scenery off</b> (<see cref="SceneryShown"/>: the Scenery row, and the Potato path, which draws another
         /// ground): a ball must not come to rest on what is not drawn.
         /// </summary>

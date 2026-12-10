@@ -20,6 +20,12 @@ Pravidla:
 
 ---
 
+## 2026-12-10 — #1344 kolize následují scénu změněnou v pauze — desktop RDT-PC, Claude Code
+
+- Hotovo: `GameplayScreen.FollowSceneChange` porovná v každém kroku scénu a řádek Scenery s tím, pro co se kolize stavěly; při změně je `SceneColliders.Remove` vyndá (tvary zpět do poolu, Bepu probudí, co na nich spalo) a postaví se obrys nové scény. Testy: odebrání + pád ležící kuličky + nová scéna ve stejném světě, a napojení v `StepPhysics` (čteno ze zdroje); tři mutace viděny selhat.
+- majitel (stránka verdiktů 12-10): #1339 OK; #1344 „Vrať“ s poznámkou, že po změně scény v pauze kolize nesedí. Chyba byla v mechanismu z #1343 (obrys se četl jen při stavbě levelu), takže vrácení #1344 by ji neopravilo: opraveno a verdikt se ptá znovu.
+- ⚠ Hra nemá časovou osu kláves; změnu scény v pauze ověří majitel hraním.
+
 ## 2026-12-10 — #1339 intro Louky: opravy po kontrolním čtení — desktop RDT-PC, Claude Code
 
 Kontrolní čtení sloučeného `a8603db7` (Sonnet, jen čtení). Kód záběru se nemění, opravují se tvrzení a testy.
