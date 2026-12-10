@@ -985,8 +985,9 @@ namespace Prazsky.Core.Render
         /// <summary>
         /// Whether the ground at a site is one a bale could lie on: no steeper than <see cref="BALE_SLOPE"/>. <b>Asked of the
         /// field itself</b> (<see cref="TerrainMirror.Meadow"/>) and not of the surface a path draws: a site refused on one
-        /// path's grid and taken on the other's moves every bale rolled after it, and the camera's figures and the balls'
-        /// colliders are taken from one planting whichever path draws the meadow.
+        /// path's grid and taken on the other's moves every bale rolled after it, so the two paths would plant two meadows
+        /// from one seed. (The balls' colliders and the intro's figures are the desktop planting's: the Potato path builds
+        /// neither.)
         /// </summary>
         internal static bool BaleCanLie(MeadowSceneConfig config, float x, float z) =>
             BaleSlope((px, pz) => TerrainMirror.Meadow(px, pz, config), x, z).Length() <= BALE_SLOPE;

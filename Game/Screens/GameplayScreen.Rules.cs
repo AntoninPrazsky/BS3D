@@ -926,9 +926,9 @@ namespace BS3D.Screens
         /// budget may be the one that empties the field, and a loss called before <see cref="OnBallLanded"/> had
         /// its say would steal that win. So the budget only loses when nothing is in flight and the field is still
         /// standing. The ceiling, by contrast, does not wait on a landing at all — a descent can push a ball past
-        /// the line between landings — but it is no longer decided on a single frame's pose either: see
-        /// <c>CLUSTER_SWING_ALLOWANCE</c> and <c>CLUSTER_BELOW_LINE_GRACE</c> (#239), which is what stops a
-        /// cluster that merely swings from ending a level it is nowhere near losing.
+        /// the line between landings — but it is no longer decided on a single frame's pose either: every crossing has
+        /// <c>CLUSTER_BELOW_LINE_GRACE</c> to be cut free in (#239, #1334), which is what stops a cluster that merely
+        /// swings from ending a level it is nowhere near losing.
         /// </remarks>
         /// <param name="elapsed">
         /// REAL seconds this frame, the same figure the quality probe is fed — not the simulation's scaled step.
@@ -998,6 +998,10 @@ namespace BS3D.Screens
                 //a miss, #1325) well inside it.
                 if (AnyShotUndecided() && _run.LineWatch.BelowLineSeconds < CLUSTER_BELOW_LINE_GRACE + LINE_SHOT_WAIT_SECONDS)
                 {
+                    //Still heard cutting, at the window's end: the dead man's switch let go here would drop the net to silence
+                    //for the wait and bring the loss's cut in after it
+                    Game.Audio.HoldLineCutting(1f);
+
                     if (!_run.LineWaitTold)
                     {
                         _run.LineWaitTold = true;

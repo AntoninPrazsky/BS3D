@@ -20,6 +20,17 @@ Pravidla:
 
 ---
 
+## 2026-12-10 — #400 průchod 24 — desktop RDT-PC, Claude Code
+
+Úzký průchod: sloučení od průchodu 23 bez vlastního čtení (#1334, #1338, #1342, androidí #1335, #1336, #1341), tři čtenáři Sonnet, každý nález ověřený v kódu.
+
+- Čisté: #1335, #1336, #1341; #1338 až na zdůvodnění, které na cestě Potato neplatí (tam kolize ani postavy balíků nejsou).
+- #1334: při záchraně u čáry zvuk skočil o 16 dB a výšku najednou místo dohasnutí, při čekání na střelu ve vzduchu síť ztichla. Nový test čte zámek zbraně a čekání (selhal na třech mutacích).
+- #1342: dokumenty tvrdily kop 8 jednotek za sekundu „jako ve hře“; hra posílá 12 (`Stronger`).
+- ⚠ Vyvráceno: „zbraň zamčená po záchraně během dropu“. Během převzetí kamery se nestřílí vůbec.
+
+Otevřené: testy roztažení #1342 vynechávají sokety přistálé koule (zapsáno na #400).
+
 ## 2026-12-10 — #1340 stíny Louky: opravy po kontrolním čtení — desktop RDT-PC, Claude Code
 
 Kontrolní čtení sloučeného `b3b9c29c` (Sonnet, jen čtení) nenašlo chybu v mapě stínů ani v jejím předání shaderu. Opraveno:

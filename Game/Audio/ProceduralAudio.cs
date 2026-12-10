@@ -230,6 +230,9 @@ namespace BS3D.Audio
         //The rescue window's hold on the same loops, and how much of the window is gone (#1334, HoldLineCutting)
         private bool _lineCuttingHeld;
         private float _lineCuttingSpent;
+        //What the hum last sounded at while it was wanted: a hum let go fades from there, so a cluster cut free is heard
+        //letting go over LINE_HUM_FADE_OUT_SECONDS rather than dropping at once to the page's quieter hum and its pitch
+        private float _lineHumLevel = LINE_HUM_LEVEL, _lineHumPitch;
 
         /// <summary>A bomb going off (#389) — until then it sounded exactly like a big release.</summary>
         private readonly SoundEffect _blast;
@@ -3006,9 +3009,14 @@ namespace BS3D.Audio
             //Smoothstepped, so it neither starts nor stops on a corner; the two loops at equal power, being two takes
             //of a noise and not one signal twice
             float shaped = _lineHumPresence * _lineHumPresence * (3f - 2f * _lineHumPresence);
-            float level = cutting ? LINE_CUTTING_LEVEL : LINE_HUM_LEVEL;
-            float volume = MathHelper.Clamp(level * Level * shaped * 0.7071f, 0f, 1f);
-            float pitch = cutting ? LINE_CUTTING_RISE * _lineCuttingSpent : 0f;
+            if (wanted)
+            {
+                _lineHumLevel = cutting ? LINE_CUTTING_LEVEL : LINE_HUM_LEVEL;
+                _lineHumPitch = cutting ? LINE_CUTTING_RISE * _lineCuttingSpent : 0f;
+            }
+
+            float volume = MathHelper.Clamp(_lineHumLevel * Level * shaped * 0.7071f, 0f, 1f);
+            float pitch = _lineHumPitch;
             _lineHumVoiceA.Volume = volume;
             _lineHumVoiceB.Volume = volume;
             _lineHumVoiceA.Pitch = pitch;
