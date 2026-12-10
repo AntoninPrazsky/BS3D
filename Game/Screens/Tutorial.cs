@@ -27,7 +27,8 @@ namespace BS3D.Screens
     /// is explained (<see cref="Definition.Chapter"/>), and past the second chapter the ladder offers nothing —
     /// the first two chapters <i>are</i> the tutorial, which is what the owner asked for. What reaches past them are the
     /// chapterless cards, of a kind (#735) or a tool (#705) met for the first time, the first ball left stuck as dead
-    /// weight (#1023), and the precise-aim hint (#1012).
+    /// weight (#1023), the precise-aim hint (#1012), and the one card of the ladder still owed there: the glass's, which
+    /// waits for a pressure step wherever the first one comes down (#1337, <see cref="ArmGlassPastTheLadder"/>).
     /// </para>
     /// <para>
     /// <b>Two kinds of lesson, told apart by how they end.</b> An <see cref="Definition.Action"/> lesson stays
@@ -960,7 +961,8 @@ namespace BS3D.Screens
         /// Where entry <paramref name="index"/> of <paramref name="set"/> sits in the tutorial: which chapter, from
         /// 0, and how far into it. A chaptered set's chapters are its blocks; a set that names none is taught in
         /// runs of <see cref="UNCHAPTERED_LEVELS"/>. False past the first <see cref="TUTORIAL_CHAPTERS"/> chapters —
-        /// nothing is taught there — and for no set at all, since the fallback pyramid is not a campaign.
+        /// the ladder offers nothing there; <see cref="BeginLevel"/> arms the cards that belong to no chapter and the glass's,
+        /// if it is still owed (#1337) — and for no set at all, since the fallback pyramid is not a campaign.
         /// </summary>
         internal static bool TryPlace(LevelSet set, int index, out int chapter, out int levelInChapter, out int chapterLength)
         {
@@ -1720,6 +1722,16 @@ namespace BS3D.Screens
         /// or a cutter always counts as able). Pure, over the two facts the session reads, so the tests hold it without one.
         /// </summary>
         internal static bool ThrowAwayIsDue(bool netOn, bool boreCanScore) => netOn && !boreCanScore;
+
+        /// <summary>
+        /// Whether a step of the glass fires the glass's card (#189, #1337): a pressure step, never a feed step (a tall
+        /// level's reward, which would teach the pressure in the wrong colour), and only with the Tutorial row on.
+        /// <see cref="Trigger"/> takes a card off the armed list and queues it whatever the row says, and the row switched
+        /// back on shows what is queued: so a step that came down with the row off would put the card up minutes later
+        /// over a glass at rest, which is what #1337 took out. Not fired, the card stays armed for the next step.
+        /// Pure, so the tests hold it without a session.
+        /// </summary>
+        internal static bool GlassCardIsDue(bool feeding, bool tutorialEnabled) => !feeding && tutorialEnabled;
 
         /// <summary>
         /// A contextual lesson's event has happened. Ignored unless the lesson is armed for this level (so it

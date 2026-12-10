@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-10 — #1337 karta skla: opravy po kontrolním čtení — desktop RDT-PC, Claude Code
+
+- Kontrolní čtení sloučení `1f699485` nenašlo chybu v jádru pravidla, čtyři drobnosti jsou opravené.
+- Krok skla při vypnutém řádku Tutorial už kartu neodpálí (`Tutorial.GlassCardIsDue`): odpálená čekala ve frontě a po zapnutí řádku vyskočila nad sklem v klidu, tedy přesně to, co #1337 odstranil. Neodpálená zůstane připravená na další krok.
+- Nové testy: level bez kroku skla kartu nepřipraví (na žebříčku i za ním), karta říká vlastní interval levelu (7, 10), a pravidlo výše včetně místa, kde se ho hra ptá. Šest mutací, každá shodí test.
+- ⚠ Komentář v testu tvrdil, že všechny levely krokují po šesti střelách; pomocník `Play` to jen tak zakládá.
+- Opravené věty: doc třídy `Tutorial`, `TryPlace`, `docs/game-feedback/tutorial.md` (za žebříčkem se sklo učí dál).
+
 ## 2026-12-10 — #1339 intro Louky: koruna stromu místo balíků — desktop RDT-PC, Claude Code
 
 - Majitel: balíky si vlastní záběr nezaslouží, lepší je koruna stromu ze země pod strmým úhlem. Záběr balíků je pryč z obou střihů, na jeho místě a v jeho dvou vteřinách je `MeadowIntroShots.Crown`: nejvyšší strom mimo dub na pahorku a vrby, 70° vzhůru, 16°/s kolem kmene, objektiv proti slunci (listy prosvícené).
