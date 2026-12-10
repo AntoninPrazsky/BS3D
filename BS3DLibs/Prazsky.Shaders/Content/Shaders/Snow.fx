@@ -2,8 +2,8 @@
 //The whole flake set lives in a static vertex buffer - one quad per flake, its base position a fixed
 //random point in a unit cube - and the vertex shader animates it: the flake falls and drifts, wrapping
 //within a box that follows the camera, so the snowfall is endless and always around you. Drawn in the
-//mountain and the aurora scenes, alpha-blended into the HDR scene target (before glare and tonemap — which is
-//why the flake colour has to mind GLARE_THRESHOLD), depth-read.
+//mountain and the aurora scenes (and as the meadow's pollen, below), alpha-blended into the HDR scene target
+//(before glare and tonemap — which is why the flake colour has to mind GLARE_THRESHOLD), depth-read.
 //
 //The box follows the camera rather than being pinned to the world, which trades a little translational
 //parallax for never popping as the camera crosses a box boundary - the right trade for a uniform veil of
@@ -26,7 +26,10 @@
 //centred on a pixel's corner reached no centre at all, and its coverage swung from nothing to full as it fell.
 //
 //THE MEADOW'S POLLEN is the same speck (#1340): a few motes drifting in the air round the lens, held in the world
-//(SnowAnchor) and bright against the sun (SnowScatter). Both are 0 for the snow, which draws as it always has.
+//(SnowAnchor) and bright against the sun (SnowScatter) where the clouds let it through (CloudSunlight). Both are 0 for the
+//snow, which draws as it always has. Its brightest specks pass GLARE_THRESHOLD on purpose: a mote in a backlight glints.
+//DirectX only, as all of #1340's life is: the phone's program is the snow's as it was before the pollen, and the meadow
+//draws no pollen there (MeadowBackdrop, which asks for SnowScatter).
 
 #include "ShaderTarget.fxh"
 
@@ -64,11 +67,16 @@ float SnowOpacity;
 //Motes rather than snow (the meadow's pollen, #1340). SnowAnchor 1 holds each speck at its place in the world and only
 //wraps the box round the lens, so a lens moving through them passes them; 0 carries the box with the lens, as the snow
 //does. SnowScatter adds the sun's colour (SnowSunColor) times that much to a speck seen towards the sun (SnowSun), as dust
-//lights up in a backlight, in the speck's own hue (SnowColor over its brightest channel: warm for pollen); 0 for the snow.
+//lights up in a backlight, in the speck's own hue (SnowColor over its brightest channel: warm for pollen), as much as the
+//cloud deck (Clouds.fxh, pushed only to a look that scatters) lets the sun through to it; 0 for the snow.
+#if !OPENGL
 float SnowAnchor;
 float SnowScatter;
 float3 SnowSun;
 float3 SnowSunColor;
+
+#include "Clouds.fxh"
+#endif
 
 struct SnowVertexInput
 {
@@ -81,7 +89,9 @@ struct SnowVertexOutput
     float4 Position : SV_POSITION;
     float3 Corner : TEXCOORD0; //(along the streak, across it, in units of the flake's drawn radius; stretch)
     float2 Look : TEXCOORD1;   //(alpha, how defocused 0..1)
+#if !OPENGL
     float3 Glow : TEXCOORD2;   //the sun's light it scatters to the lens (SnowScatter), added to SnowColor
+#endif
 };
 
 SnowVertexOutput SnowVS(SnowVertexInput input)
@@ -96,12 +106,18 @@ SnowVertexOutput SnowVS(SnowVertexInput input)
     //world (SnowAnchor), the lens's own place in boxes is taken off, so the box wraps round the lens over specks that stay
     float fall = SnowTime * SnowFallSpeed / box.y;
     float2 drift = SnowTime * SnowWind / box.xz;
-    float3 anchor = SnowAnchor * CameraPosition / box;
 
     float3 o;
+#if OPENGL
+    o.x = frac(b.x + drift.x);
+    o.y = frac(b.y - fall);
+    o.z = frac(b.z + drift.y);
+#else
+    float3 anchor = SnowAnchor * CameraPosition / box;
     o.x = frac(b.x + drift.x - anchor.x);
     o.y = frac(b.y - fall - anchor.y);
     o.z = frac(b.z + drift.y - anchor.z);
+#endif
 
     //Into a box centred on the camera, with a gentle per-flake sway
     float swayPhase = SnowTime * 1.3 + rand * 40.0;
@@ -152,15 +168,18 @@ SnowVertexOutput SnowVS(SnowVertexInput input)
     output.Corner = float3(input.Data.x * halfLength / drawn, input.Data.y, halfLength / drawn);
     output.Look = float2(alpha, 1.0 - size / radius);
 
-    //Seen towards the sun it lights up, as dust does in a backlight: a narrow lobe round the sun's direction
+#if !OPENGL
+    //Seen towards the sun it lights up, as dust does in a backlight: a narrow lobe round the sun's direction, and only as
+    //much as the cloud deck lets the sun through to it, so a speck in a cloud's shadow or under an overcast does not glint
     output.Glow = float3(0.0, 0.0, 0.0);
     [branch]
     if (SnowScatter > 0.0)
     {
         float toward = saturate(dot(boxPosition / max(distance, 1e-3), SnowSun));
         float3 hue = SnowColor / max(max(SnowColor.r, SnowColor.g), max(SnowColor.b, 1e-4));
-        output.Glow = SnowScatter * pow(max(toward, 1e-4), 6.0) * SnowSunColor * hue;
+        output.Glow = SnowScatter * pow(max(toward, 1e-4), 6.0) * CloudSunlight(center, SnowSun) * SnowSunColor * hue;
     }
+#endif
 
     return output;
 }
@@ -185,7 +204,11 @@ float4 SnowPS(SnowVertexOutput input) : COLOR
     //it: every flake was a solid white shape with a hard edge at the clip, whatever its opacity or feather said
     //- the "white coin" #85 blamed on the tonemap crushing the rim, and the crisp crystal icons after it. The
     //sea's spray and the storm's clouds share the fault (#675).
+#if OPENGL
+    return float4(SnowColor * alpha, alpha);
+#else
     return float4((SnowColor + input.Glow) * alpha, alpha);
+#endif
 }
 
 technique Snow
