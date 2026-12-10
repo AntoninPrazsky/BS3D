@@ -123,9 +123,7 @@ namespace Prazsky.Core.Render
 
             bool Free(float x, float z, float r)
             {
-                if (MathF.Abs(pathLateral(x, z)) < r + PATH_CLEARANCE) return false;
-                if (MathF.Abs(MeadowPath.BrookLateral(x, z, config)) < r + config.BrookWidth) return false;
-                if (MeadowPath.PondShore(x, z, config) < r + POND_CLEARANCE) return false;
+                if (!OffPathAndWater(config, x, z, r)) return false;
                 foreach ((float ox, float oz, float or) in occupied)
                     if ((ox - x) * (ox - x) + (oz - z) * (oz - z) < (or + r) * (or + r)) return false;
                 return true;
@@ -141,6 +139,9 @@ namespace Prazsky.Core.Render
 
             //Whatever is planted near the island stands ON its bank (#608), not inside it
             float stand(float x, float z) => MathF.Max(height(x, z), IslandBerm.SurfaceY(height, seed, x, z));
+
+            //What a thing that lies on the ground rests on (#1338): the ground as it is drawn, whose cut the Potato path has not
+            float rest(float x, float z) => Rest(stand, drawnOn, cut: ground == null, x, z);
 
             ModelInstance At(float x, float z, float scale, float yaw, float sink, float dryness, float jitter, float pitch = 0f) =>
                 new(Matrix.CreateScale(scale) * Matrix.CreateRotationZ(pitch) * Matrix.CreateRotationY(yaw)
@@ -327,7 +328,8 @@ namespace Prazsky.Core.Render
             //--- The hay bales: round, lying on their side, in loose groups on the lower slopes, sized to the fence's
             //metre (BALE_SCALE, #864). Planted after the fences and clear of every span of them, and off a generator of
             //their own, so their clearances can be tuned without moving the boulders and the grass the shared one
-            //plants after them.
+            //plants after them. Each lies along the ground under it, and none on ground too steep to lie on (BaleWorld,
+            //BALE_SLOPE, #1338).
             IProceduralMesh bale = Own(BaleMesh(device));
             var baleInstances = new List<ModelInstance>();
             Random baleRng = new(seed + BALE_SEED);
@@ -339,7 +341,7 @@ namespace Prazsky.Core.Render
                 var at = new Vector2(x, z);
                 foreach ((Vector2 from, Vector2 to) in fenceSpans)
                     if (DistanceToSpan(at, from, to) < BALE_REACH + FENCE_POST_RADIUS + BALE_FENCE_GAP) return false;
-                return true;
+                return BaleCanLie(rest, x, z);
             }
 
             for (int i = 0, tries = 0; i < BALES && tries < 600; tries++)
@@ -352,8 +354,9 @@ namespace Prazsky.Core.Render
                     float gx = x + g * BALE_GROUP_SPACING * MathF.Cos(i), gz = z + g * BALE_GROUP_SPACING * MathF.Sin(i);
                     if (!BaleFree(gx, gz)) continue;
                     occupied.Add((gx, gz, BALE_REACH));
-                    baleInstances.Add(At(gx, gz, 0.95f + 0.1f * (float)baleRng.NextDouble(), (float)baleRng.NextDouble() * MathHelper.TwoPi,
-                        BALE_SINK, (float)baleRng.NextDouble(), (float)(baleRng.NextDouble() - 0.5) * 0.2f));
+                    baleInstances.Add(new ModelInstance(
+                        BaleWorld(rest, gx, gz, 0.95f + 0.1f * (float)baleRng.NextDouble(), (float)baleRng.NextDouble() * MathHelper.TwoPi),
+                        new Vector4((float)baleRng.NextDouble(), (float)(baleRng.NextDouble() - 0.5) * 0.2f, 0f, 0f)));
                     i++;
                 }
             }
@@ -945,8 +948,75 @@ namespace Prazsky.Core.Render
         //How far a bale stays off a fence, past the post's own radius
         private const float BALE_FENCE_GAP = 0.4f;
 
-        //How deep a bale settles into the ground, so its downhill edge does not float on a slope
-        internal const float BALE_SINK = 0.12f * BALE_SCALE;
+        //How deep a bale settles into the ground it lies along: a roll of a few hundred kilos flattens where it rests, and
+        //a hair of depth hides a hollow it bridges. (It was 0.12 of the scale while a bale stood level on its centre's
+        //ground whatever the slope, which buried the uphill end and still left the downhill one in the air, #1338.)
+        internal const float BALE_SINK = 0.05f * BALE_SCALE;
+
+        /// <summary>The steepest ground a bale is planted on (#1338), as rise over run across its own width: past it a
+        /// round bale does not read as something that would stay where it is.</summary>
+        internal const float BALE_SLOPE = 0.25f;
+
+        //From what slope a bale is turned to lie down the fall line, and from what slope wholly: across a slope a round
+        //bale rolls, so one seen at rest on a hillside points up and down it
+        internal const float BALE_TURN_FROM = 0.08f, BALE_TURN_WHOLE = 0.2f;
+
+        /// <summary>Whether a thing <paramref name="r"/> across stands off the footpath, the brook and the pond: the part
+        /// of the planting's own clearance that is the ground's, which a test can ask without a planting.</summary>
+        internal static bool OffPathAndWater(MeadowSceneConfig config, float x, float z, float r) =>
+            MathF.Abs(MeadowPath.Lateral(x, z, config)) >= r + PATH_CLEARANCE
+            && MathF.Abs(MeadowPath.BrookLateral(x, z, config)) >= r + config.BrookWidth
+            && MeadowPath.PondShore(x, z, config) >= r + POND_CLEARANCE;
+
+        /// <summary>
+        /// The surface a thing that lies on the ground rests on (#1338): <b>the ground as it is drawn</b>. The grid's
+        /// surface between its vertices and, where the swale and the crater are <paramref name="cut"/> into the grid (the
+        /// desktop, where a patch of their own draws them), the field too wherever it is lower. The Potato path's ground
+        /// has no cut and is its grid alone: there the field stands up to 0.6 off the 15-unit cells' planes, and a bale
+        /// laid on the lower of the two was sunk by as much.
+        /// </summary>
+        internal static float Rest(Func<float, float, float> stand, Func<float, float, float> drawn, bool cut, float x, float z) =>
+            cut ? MathF.Min(stand(x, z), drawn(x, z)) : drawn(x, z);
+
+        /// <summary>Whether the ground at a site is one a bale could lie on: no steeper than <see cref="BALE_SLOPE"/>.</summary>
+        internal static bool BaleCanLie(Func<float, float, float> rest, float x, float z) => BaleSlope(rest, x, z).Length() <= BALE_SLOPE;
+
+        /// <summary>How the ground under a bale slopes (#1338): its rise a unit along x and along z, taken across the
+        /// bale's own width.</summary>
+        /// <param name="rest">The surface a bale lies on.</param>
+        internal static Vector2 BaleSlope(Func<float, float, float> rest, float x, float z) =>
+            new Vector2(rest(x + BALE_RADIUS, z) - rest(x - BALE_RADIUS, z), rest(x, z + BALE_RADIUS) - rest(x, z - BALE_RADIUS)) / (2f * BALE_RADIUS);
+
+        /// <summary>
+        /// A bale as it lies (#1338): <b>along the ground under its length</b>. Its lowest line, end to end, is laid
+        /// through the ground under its two ends and settled <see cref="BALE_SINK"/> into it, so neither end is in the
+        /// air and neither is buried; across its length a round thing touches a slope wherever it stands. On a slope it
+        /// is turned towards the fall line (<see cref="BALE_TURN_FROM"/>). A bale used to stand level at the height of
+        /// the ground under its centre, and on a slope its downhill end hung in the air.
+        /// </summary>
+        /// <param name="rest">The surface it lies on: the ground as it is drawn.</param>
+        /// <param name="yaw">The way it was rolled to lie, which level ground keeps.</param>
+        internal static Matrix BaleWorld(Func<float, float, float> rest, float x, float z, float scale, float yaw)
+        {
+            Vector2 slope = BaleSlope(rest, x, z);
+            float turn = MathHelper.SmoothStep(0f, 1f, (slope.Length() - BALE_TURN_FROM) / (BALE_TURN_WHOLE - BALE_TURN_FROM));
+            if (turn > 0f)
+            {
+                //The nearer of the fall line's two ways: an axis has no head
+                float off = MathHelper.WrapAngle(-MathF.Atan2(slope.Y, slope.X) - yaw);
+                if (off > MathHelper.PiOver2) off -= MathHelper.Pi;
+                else if (off < -MathHelper.PiOver2) off += MathHelper.Pi;
+                yaw += off * turn;
+            }
+
+            //The mesh lies along its own X with its lowest line through its origin: pitched about Z, that line rises towards +X
+            float half = BALE_HALF_LENGTH * scale;
+            float alongX = MathF.Cos(yaw) * half, alongZ = -MathF.Sin(yaw) * half;
+            float back = rest(x - alongX, z - alongZ), front = rest(x + alongX, z + alongZ);
+
+            return Matrix.CreateScale(scale) * Matrix.CreateRotationZ(MathF.Atan2(front - back, 2f * half)) * Matrix.CreateRotationY(yaw)
+                * Matrix.CreateTranslation(x, (back + front) * 0.5f - BALE_SINK, z);
+        }
 
         //The bales' own generator's offset from the planting seed
         private const int BALE_SEED = 864;

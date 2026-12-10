@@ -52,7 +52,7 @@ namespace BS3D.Tests
         //How finely a shot is walked, poses per shot
         private const int POSES = 120;
 
-        //The least the lens's mean distance from the bales may be over the layouts (#945's "a little farther"): 11.5 since it,
+        //The least the lens's mean distance from the bales may be over the layouts (#945's "a little farther"): 11.6 since it,
         //10.2 before it
         private const float BALES_MEAN_RADIUS = 11f;
 
@@ -129,7 +129,10 @@ namespace BS3D.Tests
 
             var solids = new List<PlantFigure>();
 
-            //The bales, in groups of one to three as the planting lays them, off the path, the brook and the pond
+            //The bales, in groups of one to three as the planting lays them, off the path, the brook and the pond, each lying
+            //along the ground under it (MeadowScatter.BaleWorld, #1338). On any slope, though: the planting refuses the steeper
+            //half of these sites (BaleCanLie), and a roll that refused them here would move every shrub rolled after it, and
+            //with them every figure measured over these layouts. So the builder is asked of steeper ground than it is given.
             var bales = new List<PlantFigure>();
             var balePoints = new List<List<Vector3>>();
 
@@ -170,8 +173,7 @@ namespace BS3D.Tests
                     if (!BaleFree(gx, gz)) continue;
 
                     float scale = 0.95f + 0.1f * (float)rng.NextDouble(), yaw = (float)rng.NextDouble() * MathHelper.TwoPi;
-                    Matrix world = Matrix.CreateScale(scale) * Matrix.CreateRotationY(yaw)
-                        * Matrix.CreateTranslation(gx, Height(gx, gz) - MeadowScatter.BALE_SINK, gz);
+                    Matrix world = MeadowScatter.BaleWorld(Height, gx, gz, scale, yaw);
                     bales.Add(PlantFigure.Of(MeadowScatter.BaleBounds, world, 0f));
 
                     //The bale's two rims: where its silhouette is, which its bounding sphere is much taller than
@@ -615,7 +617,7 @@ namespace BS3D.Tests
             //(#945); since #1107 the orbits are shorter and the brook home lands, so no tour leg follows it: this holds the whole
             //intro under the meadow's own ceiling, the tour's last leg (4.5 s) counted where the reel has no landing. Since #1188
             //moved the time the orbits gave up into the brook home's glide down the brook and past the willows, the intro runs
-            //20.4 to 21.1 s over these rolls, where it ran 21.0 to 21.7 before: the ceiling stands under the old longest, so the
+            //20.4 to 21.0 s over these rolls, where it ran 21.0 to 21.7 before: the ceiling stands under the old longest, so the
             //intro cannot grow back to it unnoticed (the owner has asked for a shorter intro, never a longer one)
             for (int seed = 1; seed <= ROLLS; seed++)
             {
@@ -627,11 +629,46 @@ namespace BS3D.Tests
             }
         }
 
+        /// <summary>
+        /// The bales' arc is held off a nudged cut on either side (#1338), asked directly: the arc the builder lays freely is
+        /// flown backwards as a shot of its own, which ends exactly where the arc opens and opens exactly where it ends. Handed
+        /// that as the shot before, and then as a shot after, the builder lays another arc, off it.
+        /// </summary>
+        [Fact]
+        public void TheBalesArcIsHeldOffANudgedCutOnEitherSide()
+        {
+            int asked = 0;
+            for (int seed = 1; seed <= ROLLS; seed++)
+            {
+                Planting planting = Plant(seed);
+                IntroShot free = MeadowIntroShots.Bales(planting.Config, planting.Figures, INTRO_FIELD_OF_VIEW, new Random(seed));
+                if (free == null) continue;
+
+                var back = new Vector3[IntroPaths.FINE_POINTS];
+                for (int i = 0; i < back.Length; i++) free.Pose(1f - i / (back.Length - 1f), out back[i], out _);
+                var mirror = new IntroShot("the arc backwards", back, free.Seconds, free.FieldOfView, lookAt: LookOf(free));
+                Assert.True(MeadowIntroShots.SamePictureNudged(mirror, free) && MeadowIntroShots.SamePictureNudged(free, mirror),
+                    $"seed {seed}: the arc flown backwards does not cut onto the arc");
+
+                IntroShot after = MeadowIntroShots.Bales(planting.Config, planting.Figures, INTRO_FIELD_OF_VIEW, new Random(seed), mirror);
+                IntroShot before = MeadowIntroShots.Bales(planting.Config, planting.Figures, INTRO_FIELD_OF_VIEW, new Random(seed), null, mirror);
+                Assert.True(after != null && before != null, $"seed {seed}: no other arc was laid");
+                Assert.False(MeadowIntroShots.SamePictureNudged(mirror, after), $"seed {seed}: the arc cuts in on the same picture nudged");
+                Assert.False(MeadowIntroShots.SamePictureNudged(before, mirror), $"seed {seed}: the arc cuts out on the same picture nudged");
+                asked++;
+            }
+
+            Assert.True(asked >= ROLLS * 3 / 4, $"only {asked} of {ROLLS} layouts had bales to circle");
+        }
+
         [Fact]
         public void NoCutLandsOnTheSamePictureNudged()
         {
-            //The city's rule (CityIntroShotsTests): across a cut the lens changes where it stands or where it looks
-            for (int seed = 1; seed <= ROLLS; seed++)
+            //The city's rule (CityIntroShotsTests): across a cut the lens changes where it stands or where it looks. Over 400
+            //layouts and not the 24 the other tests roll: the bales stand anywhere, and a group under the valley's last
+            //stretch or by the path's start cut onto a nudge in 2 to 4 layouts of 400 until the bales' arc was held off it
+            //(MeadowIntroShots.SamePictureNudged, #1338; without that refusal seeds 232 and 361 fail here, from the valley)
+            for (int seed = 1; seed <= 400; seed++)
             {
                 IntroShot[] shots = Shots(Plant(seed), seed);
 
