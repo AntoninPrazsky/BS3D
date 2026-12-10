@@ -20,6 +20,15 @@ Pravidla:
 
 ---
 
+## 2026-12-10 — #1340 kontrola stébel — desktop RDT-PC, Claude Code
+
+Kontrola po sloučení stébel našla vadu a tři nepřesnosti, vše opraveno na větvi `1340-blades-review`.
+
+- ⚠ Na konci pásma stébla mizela celá: náběh pásma byl ve „kolik se drží“, takže pás zmenšování se zúžil na milimetry. Náběh teď škáluje velikost každého stébla. Test počítá vzorec shaderu pro všech 256 hodů.
+- Ořez má rezervu (měřítko + 1) × dosah, pásmo se vynechá až nad dosahem plus nejvyšším převýšením louky v něm (`Rise`).
+- Ztmavení drnu podle toho, kolik stébla z pohledu kamery skutečně zakrývají; herní pohled je jako bez stébel.
+- Cena: herní kamera v Testbedu +0,15 ms (dřív +0,11), ve hře nejdražší vteřina úvodu 11,3 ms.
+
 ## 2026-12-10 — #1340 tráva ve 3D — desktop RDT-PC, Claude Code
 
 Druhý řez #1340: stébla trávy u kamery na High a Ultra (`MeadowBlades`, `Meadow/Blades.fxh`), tři pásma buněk pevných ve světě, hustota jedna lomeno vzdálenost do 48 jednotek. Na OpenGL ES se nekompilují.

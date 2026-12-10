@@ -59,27 +59,30 @@ BladeVertexOutput MeadowBladesVS(BladeVertexInput input)
     HASH seed3 = HashSalt(seed, 2u);
     float2 root = (worldCell + float2(HashBits(seed, 0u, 10u), HashBits(seed, 10u, 10u))) * cell;
 
-    //How far it is, off the field's own height (the drawn ground is a few hundredths off it here), and whether its ring keeps
-    //it at that distance: each ring eases in over the fifth before it begins and out over the fifth before it ends, and past
-    //KeepAll a blade survives for KeepAll over the distance, by its own roll. MeadowBlades says why that is continuous. A blade
-    //shrinks away over the last fifth of the distance it stands to, the band a fraction of what is kept and not a fixed width:
-    //so the grass the kept blades make, their sizes summed, stays in proportion to their count, and is as continuous
+    //How far it is, off the field's own height (the drawn ground is a few hundredths off it here), and how much of it stands
+    //there. Past KeepAll a blade survives for KeepAll over the distance, by its own roll, and shrinks away over the last
+    //fifth of the distance it stands to: a band that is a fraction of what is kept, not a fixed width, so the grass the kept
+    //blades make, their sizes summed, stays in proportion to their count. Across the fifth before a ring begins and before it
+    //ends EVERY blade of it grows in or shrinks away together (the ease scales the size, never the count): an ease folded
+    //into what is kept narrowed a blade's band there to millimetres, and whole blades came and went. MeadowBlades says why the
+    //rings' sum is continuous.
     float field = GroundHeight(root);
     float range = distance(CameraPosition, float3(root.x, field, root.y));
     float ease = saturate((range - 0.8 * BladeRing.y) / max(0.2 * BladeRing.y, 1e-3))
         * (1.0 - saturate((range - 0.8 * BladeRing.z) / (0.2 * BladeRing.z)));
-    float keep = saturate(BladeRing.w / max(range, 1e-3)) * ease;
-    float presence = saturate((keep - HashBits(seed, 20u, 8u)) * BLADE_FADE / max(keep, 1e-3));
+    float keep = saturate(BladeRing.w / max(range, 1e-3));
+    float presence = saturate((keep - HashBits(seed, 20u, 8u)) * BLADE_FADE / max(keep, 1e-3)) * ease;
     [branch]
     if (presence <= 0.0) return output;
 
-    //Off the lens' frustum: the root further past a side than a blade reaches, or behind the lens. A world offset is the
-    //projection's scale times itself in clip units at any distance, so the margin is that, and it holds for a narrowed
-    //lens (aiming) as for the wide one; a fixed margin let the blades by a low lens vanish off the frame's bottom
+    //Off the lens' frustum: the root further past a side than a blade reaches, or behind the lens. A world offset h moves a
+    //point's clip x by up to the projection's scale times h and its w by up to h, at any distance, so the margin is the
+    //scale plus one, times the reach: that holds for a narrowed lens (aiming) and a wide ultrawide one alike. A fixed margin
+    //let the blades by a low lens vanish off the frame's bottom, and the scale alone is short where it is under one
     float4 rough = mul(mul(float4(root.x, field + 0.4, root.y, 1.0), View), Projection);
     [branch]
-    if (rough.w < -BLADE_REACH || abs(rough.x) > rough.w + Projection[0][0] * BLADE_REACH
-        || abs(rough.y) > rough.w + Projection[1][1] * BLADE_REACH)
+    if (rough.w < -BLADE_REACH || abs(rough.x) > rough.w + (Projection[0][0] + 1.0) * BLADE_REACH
+        || abs(rough.y) > rough.w + (Projection[1][1] + 1.0) * BLADE_REACH)
         return output;
 
     //Not on the island or its bank, the trodden path, or the bare ground round the knoll's tree, and shorter on the worn

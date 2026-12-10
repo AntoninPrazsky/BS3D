@@ -211,7 +211,7 @@ namespace Prazsky.Core.Render
             if (blades != _swardBound)
             {
                 _swardBound = blades;
-                _bladeSwardParam?.SetValue(new Vector2(blades ? MeadowBlades.SWARD : 0f, MeadowBlades.FAR));
+                _bladeSwardParam?.SetValue(new Vector4(blades ? MeadowBlades.SWARD : 0f, MeadowBlades.FAR, MeadowBlades.KeepAll(0), 0f));
             }
             _meadowPass.DrawsGrid = (Layers & MeadowLayer.Field) != 0;
             _meadowPass.DrawsFarRing = (Layers & MeadowLayer.FarRing) != 0;

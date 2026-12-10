@@ -19,9 +19,10 @@ namespace Prazsky.Core.Render
     /// quarter of the last's blades to the unit of ground; past <see cref="KeepAll"/> its blades survive for <c>KeepAll /
     /// distance</c>, which falls to a quarter at <see cref="Reach"/>, where the next ring, whose <see cref="KeepAll"/> that is,
     /// begins with every blade. So the blades to the unit of ground fall as one over the distance all the way out, which over
-    /// level ground keeps about as many blades on every pixel of it, and no ring's edge is a step in them; the two rings are
-    /// eased across the last fifth before it so that no circle of blades swaps at once. A blade let go shrinks away by its own
-    /// roll as the lens recedes, never pops.
+    /// level ground keeps about as many blades on every pixel of it, and no ring's edge is a step in them. Across the last fifth
+    /// before it every blade of the one ring shrinks away as every blade of the next grows in, so no circle of blades swaps at
+    /// once; elsewhere a blade let go shrinks away by its own roll over the last fifth of its distance as the lens recedes. No
+    /// blade appears or vanishes whole.
     /// </para>
     /// </summary>
     internal sealed class MeadowBlades : IDisposable
@@ -46,11 +47,12 @@ namespace Prazsky.Core.Render
         internal const float FAR = 48f;
 
         /// <summary>
-        /// How much darker the field's ground is between the blades by the lens (<c>BladeSward</c> in <c>Meadow.fx</c>), easing to
-        /// none by <see cref="FAR"/>: what is seen between blades is their own shaded lower halves, and on open grass with its
+        /// How much darker the field's ground is between the blades by the lens at the most (<c>BladeSward</c> in <c>Meadow.fx</c>):
+        /// as much of it as the blades hide from where the lens looks (<c>SWARD_COVER</c> in <c>Meadow/Surface.fxh</c>), easing to
+        /// none by <see cref="FAR"/>. What is seen between blades is their own shaded lower halves, and on open grass with its
         /// velvet the blades read as black stubble in a shadow.
         /// </summary>
-        internal const float SWARD = 0.3f;
+        internal const float SWARD = 0.5f;
 
         /// <summary>Ring <paramref name="ring"/>'s cell, world units: twice the one before.</summary>
         internal static float Cell(int ring) => CELL * (1 << ring);
@@ -63,6 +65,15 @@ namespace Prazsky.Core.Render
 
         /// <summary>Where ring <paramref name="ring"/> begins: where the one before ends, and the lens for the first.</summary>
         internal static float Begins(int ring) => ring == 0 ? 0f : Reach(ring - 1);
+
+        /// <summary>
+        /// The most the ground a blade can stand on rises within <see cref="Reach"/> of ring <paramref name="ring"/> of any
+        /// point of the meadow, world units: a lens higher than its reach plus this over the ground under it is out of reach of
+        /// every blade of the ring, and the ring is skipped. The ground under the lens alone was not enough: over a hollow or
+        /// on a hillside a rise within reach stands higher. <c>MeadowBladesTests</c> measure the most it rises (4.9, 18.4 and
+        /// 25.6), and the drawn grid stands up to 0.22 over the field.
+        /// </summary>
+        internal static float Rise(int ring) => ring switch { 0 => 5.5f, 1 => 19f, _ => 26.5f };
 
         /// <summary>
         /// The cells of a ring's disc, in cells from the one under the lens: every cell that could hold a blade within
@@ -146,8 +157,9 @@ namespace Prazsky.Core.Render
 
         /// <summary>
         /// Draws every ring the lens is near enough to: the effect already holds this frame's camera, sky, clouds and field (the
-        /// field's pass set them), and a ring whose nearest blade could not be within its reach, the lens standing higher over
-        /// the ground under it than that, is skipped whole. <paramref name="ground"/> is the field's height under the lens.
+        /// field's pass set them), and a ring none of whose blades could be within its reach, the lens standing higher over the
+        /// ground under it than the reach and the <see cref="Rise"/> within it, is skipped whole. <paramref name="ground"/> is
+        /// the field's height under the lens.
         /// </summary>
         public void Draw(GraphicsDevice device, Vector3 lens, Matrix projection, float ground)
         {
@@ -155,7 +167,7 @@ namespace Prazsky.Core.Render
             device.Indices = _indices;
             for (int ring = 0; ring < RINGS; ring++)
             {
-                if (lens.Y - ground > Reach(ring)) continue;
+                if (lens.Y - ground > Reach(ring) + Rise(ring)) continue;
 
                 float cell = Cell(ring);
                 _ring.SetValue(new Vector4(cell, Begins(ring), Reach(ring), KeepAll(ring)));

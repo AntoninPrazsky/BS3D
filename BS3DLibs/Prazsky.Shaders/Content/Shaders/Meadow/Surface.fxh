@@ -15,6 +15,11 @@ static const float GRASS_STROKE_FREQUENCY = 48.0;
 //the golden eye rises over the petals, and how hard the grass darkens in the contact ring just outside
 //the rim. The flowers' fabric rather than a mood — the mood dials (density, spacing, size) stay on the
 //config — and the heights are fractions so a big rosette is proportionally domed rather than uniformly.
+//The blades' silhouettes to a unit of ground by the lens (#1340, Blades.fxh), what the sward under them hides per unit of the
+//view's run over the ground, off the blades' own rolls: 128 blades to the unit, BLADE_WIDTH x 0.926 at the root tapering
+//to a point (0.556 of it on the mean), BLADE_HEIGHT x 0.799 x 1.056 tall, both shrunk by their presence (0.869 of it
+//squared), and seen at any yaw across 2/pi of their width: 128 x 0.0370 x 0.556 x 0.519 x 1.056 x 0.869 x 0.637
+static const float SWARD_COVER = 0.8;
 static const float FLOWER_PETAL_RELIEF = 0.20;
 static const float FLOWER_EYE_RELIEF = 0.16;
 static const float FLOWER_CONTACT_SHADOW = 0.22;
@@ -605,10 +610,18 @@ float4 MeadowField(float3 worldPosition, float3 worldNormal, float4 carve, bool 
 
     //THE SWARD (#1340): where the blades stand near the lens (Blades.fxh) what is seen between them is their own lower halves,
     //shaded by the others, and not open grass in the sun with its velvet: the blades were the darker and read as black stubble
-    //on it in a shadow. Darkest by the lens and none by where they end, so no circle marks where they stop.
+    //on it in a shadow. As much as the blades hide the ground from where the lens looks: their silhouettes to a unit of ground
+    //(one over the distance past the first ring's KeepAll) times how flat the view runs over it, so a view down from the play
+    //camera, where the blades are a pixel or two, keeps the field's own grass. None where no blade stands (a bank steeper
+    //than they keep to, the path, the bare ground, the shore), and none by where they end, so no circle marks it.
     [branch]
     if (BladeSward.x > 0.0)
-        color *= 1.0 - BladeSward.x * bladeCover * (1.0 - 0.6 * verge) * (1.0 - smoothstep(0.25 * BladeSward.y, BladeSward.y, dist));
+    {
+        float over = clamp(dot(baseNormal, toCamera), 0.05, 1.0);
+        float hidden = 1.0 - exp(-SWARD_COVER * min(1.0, BladeSward.z / max(dist, 1e-3)) * sqrt(1.0 - over * over) / over);
+        color *= 1.0 - BladeSward.x * hidden * bladeCover * (1.0 - 0.6 * verge) * smoothstep(0.68, 0.73, baseNormal.y)
+            * (1.0 - smoothstep(0.25 * BladeSward.y, BladeSward.y, dist));
+    }
 
     //Horizon haze: the distant hills soften into the skyline
     float haze = saturate(dist / HorizonHazeDistance);
