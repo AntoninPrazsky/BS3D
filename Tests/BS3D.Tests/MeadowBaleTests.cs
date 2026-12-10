@@ -37,8 +37,10 @@ namespace BS3D.Tests
         /// Sites as the planting rolls them (<c>Site(110, 280)</c>), off the path, the brook and the pond by a bale's
         /// reach, with the scale and the yaw it rolls, and on ground a bale can lie on
         /// (<see cref="MeadowScatter.BaleCanLie"/>) unless <paramref name="anySlope"/>, which is the planting as it was.
+        /// <b>One list for both paths</b>: where a bale may lie is asked of the field and takes no ground, so the desktop
+        /// and the Potato path plant the same sites and only lay their bales along different ground.
         /// </summary>
-        private static List<(float X, float Z, float Scale, float Yaw)> Sites(Func<float, float, float> rest, bool anySlope = false)
+        private static List<(float X, float Z, float Scale, float Yaw)> Sites(bool anySlope = false)
         {
             Random rng = new(1338);
             var sites = new List<(float, float, float, float)>();
@@ -50,7 +52,7 @@ namespace BS3D.Tests
                 float scale = 0.95f + 0.1f * (float)rng.NextDouble(), yaw = (float)rng.NextDouble() * MathHelper.TwoPi;
 
                 if (!MeadowScatter.OffPathAndWater(Config, x, z, MeadowScatter.BALE_REACH)) continue;
-                if (!anySlope && !MeadowScatter.BaleCanLie(rest, x, z)) continue;
+                if (!anySlope && !MeadowScatter.BaleCanLie(Config, x, z)) continue;
                 sites.Add((x, z, scale, yaw));
             }
 
@@ -105,7 +107,7 @@ namespace BS3D.Tests
         [Fact]
         public void EveryBaleLiesAlongTheGroundUnderIt()
         {
-            var sites = Sites(RestOnDesktop);
+            var sites = Sites();
             Assert.True(sites.Count > 2000, $"only {sites.Count} sites: the roll is not the planting's");
 
             foreach ((float x, float z, float scale, float yaw) in sites)
@@ -130,7 +132,7 @@ namespace BS3D.Tests
         [Fact]
         public void EveryBaleLiesAlongThePotatoPathsGround()
         {
-            var sites = Sites(RestOnPotato);
+            var sites = Sites();
             Assert.True(sites.Count > 2000, $"only {sites.Count} sites: the roll is not the planting's");
 
             foreach ((float x, float z, float scale, float yaw) in sites)
@@ -150,7 +152,7 @@ namespace BS3D.Tests
         [Fact]
         public void ABaleAsItWasPlantedHungInTheAirOnASlope()
         {
-            var sites = Sites(RestOnDesktop, anySlope: true);
+            var sites = Sites(anySlope: true);
 
             int floating = 0;
             float worst = 0f, deepest = 0f;
@@ -186,8 +188,11 @@ namespace BS3D.Tests
             const float yaw = 0.9f;
             Vector2 rolled = new(MathF.Cos(yaw), -MathF.Sin(yaw));
 
-            Assert.True(MeadowScatter.BaleCanLie((x, z) => MeadowScatter.BALE_SLOPE * 0.98f * x, 150f, 40f));
-            Assert.False(MeadowScatter.BaleCanLie((x, z) => MeadowScatter.BALE_SLOPE * 1.02f * z, 150f, 40f));
+            //The steepest site of the roll a bale lies on is at the limit, and the roll refuses some
+            float steepest = 0f;
+            foreach ((float x, float z, _, _) in Sites()) steepest = MathF.Max(steepest, MeadowScatter.BaleSlope(Exact, x, z).Length());
+            Assert.InRange(steepest, MeadowScatter.BALE_SLOPE * 0.98f, MeadowScatter.BALE_SLOPE);
+            Assert.True(Sites().Count < Sites(anySlope: true).Count * 3 / 4, "the slope limit refuses next to nothing");
 
             (Vector2 level, float levelRise) = Axis(MeadowScatter.BaleWorld((x, z) => -12f, 150f, 40f, 1f, yaw));
             Assert.True(MathF.Abs(Vector2.Dot(level, rolled)) > 0.9999f && MathF.Abs(levelRise) < 1e-4f, "a bale on level ground was turned or pitched");
@@ -212,6 +217,16 @@ namespace BS3D.Tests
                     (float air, float buried) = Lies(world, (x, z) => steep * z);
                     Assert.True(air <= 0f && buried <= MeadowScatter.BALE_SINK + 0.01f, FormattableString.Invariant(
                         $"on a plane sloping {steep} a bale has {air:0.000} of air and is sunk {buried:0.000}"));
+
+                    //And on ground rising across both axes, either way round: up and down a slope towards +z alone the two
+                    //senses of the turn are one line, and a turn of the wrong sense passed
+                    foreach (float across in new[] { 0.7f, -1.3f })
+                    {
+                        Vector2 fall = Vector2.Normalize(new Vector2(across, 1f));
+                        (Vector2 lies, _) = Axis(MeadowScatter.BaleWorld((x, z) => steep * (fall.X * x + fall.Y * z), 150f, 40f, 1.03f, way));
+                        Assert.True(MathF.Abs(Vector2.Dot(lies, fall)) > 0.9999f, FormattableString.Invariant(
+                            $"a bale rolled to {way} on a slope of {steep} falling along ({fall.X:0.00}, {fall.Y:0.00}) lies ({lies.X:0.00}, {lies.Y:0.00})"));
+                    }
                 }
         }
     }
