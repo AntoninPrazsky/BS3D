@@ -43,7 +43,9 @@ namespace Prazsky.BS3D.Physics
     /// sockets past what a heavy ball does (<see cref="BallsConstraintsBuilder.HEAVY_MASS_RATIO"/>'s envelope). And no
     /// ball's velocity changes by more than <see cref="MAX_KICK"/>, which bounds a shot into the tip of a strand, where
     /// the walk finds three balls to share what a block shares among thirty, and every shot a kind may one day carry much
-    /// more momentum in (#1033's Fire Ball).
+    /// more momentum in (#1033's Fire Ball). ⚠ It bounds a ball's speed, not what a piece then does to the links it hangs
+    /// by: on a thinly linked level a hit piece swings on them and opens them, by up to 0.12 of a diameter at the shipped
+    /// feel on v1.0's levels and 0.22 at four times the shot (<c>ShotPushTests</c>' <c>PUSH_STRETCH</c>, #1342).
     /// </para>
     /// <para>
     /// <b>And the swing it starts is settled</b>: nothing in the lattice damps a hanging cluster's swing (the sockets damp
@@ -123,8 +125,9 @@ namespace Prazsky.BS3D.Physics
         /// The most the hand-on gives, as balls at the cap (#1301): thirty, which is just over the whole of what the shipped
         /// shot carries (its mass times 200 units a second times <see cref="Feel.Stronger"/>'s 1.75, 350 against 360 at a
         /// kick of 12), so a shipped shot is never cut by it, and a hit built harder hands on no more than a shipped one
-        /// could. Without it, four times the shot (<c>shotpush=4</c>) stretched a socket of Pendant's strand 0.058 of a
-        /// diameter past the landing's own, over the bound the push is held to.
+        /// could. ⚠ It buys little on the levels as they are (#1342): at four times the shot (<c>shotpush=4</c>) it takes
+        /// Crane's worst socket from 0.14 of a diameter past the landing's own to 0.13 and the others measured by under 0.01,
+        /// and Pendant's chains and Trophy still open 0.22, with it or without.
         /// </summary>
         public const int HAND_ON_BALLS = 30;
 
