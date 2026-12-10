@@ -39,6 +39,12 @@ namespace Prazsky.Core.Render
         private readonly BoundingFrustum _patchFrustum = new(Matrix.Identity);
         private readonly EffectTechnique _carvedTechnique, _carvedReducedTechnique, _carvedDepthTechnique, _bedTechnique, _waterTechnique;
 
+        //The grass standing up (#1340): null where the effect has no blades (OpenGL ES, whose tiers never draw them); and the
+        //sward the field darkens under them, told to the field's programs when whether they are drawn changes
+        private MeadowBlades _blades;
+        private readonly EffectParameter _bladeSwardParam;
+        private bool? _swardBound;
+
         //The camera grid's vertices a side and its extent: internal because the planting seats a bench's feet on the ground it draws
         internal const int MEADOW_GRID_N = 220;
         internal const float MEADOW_EXTENT = 1200f;
@@ -71,6 +77,10 @@ namespace Prazsky.Core.Render
 
             _scatter = new MeadowScatter(_graphicsDevice, _meadowConfig, MeadowScatter.DEFAULT_SEED + Services.SeedOffset);
 
+            EffectTechnique bladesTechnique = _meadowEffect.Techniques["MeadowBlades"];
+            if (bladesTechnique != null) _blades = new MeadowBlades(_graphicsDevice, _meadowEffect, bladesTechnique);
+
+            _bladeSwardParam = _meadowEffect.Parameters["BladeSward"];
             _shadeMapParam = _meadowEffect.Parameters["ShadeMap"];
             _shadeFrameParam = _meadowEffect.Parameters["ShadeFrame"];
             _noShade = new Texture2D(_graphicsDevice, 1, 1, false, SurfaceFormat.Color);
@@ -197,10 +207,17 @@ namespace Prazsky.Core.Render
         public override void Draw(in SceneFrame frame)
         {
             BindShade(frame.SunDirection);
+            bool blades = DrawsBlades;
+            if (blades != _swardBound)
+            {
+                _swardBound = blades;
+                _bladeSwardParam?.SetValue(new Vector2(blades ? MeadowBlades.SWARD : 0f, MeadowBlades.FAR));
+            }
             _meadowPass.DrawsGrid = (Layers & MeadowLayer.Field) != 0;
             _meadowPass.DrawsFarRing = (Layers & MeadowLayer.FarRing) != 0;
             if ((Layers & (MeadowLayer.Field | MeadowLayer.FarRing)) != 0) _meadowPass.Draw(frame, Services.TerrainHoleRadius);
             if ((Layers & MeadowLayer.Cut) != 0) DrawCut(frame.Camera);
+            if (blades) DrawBlades(frame.Camera);
             if ((Layers & MeadowLayer.Plants) != 0) DrawPlanting(frame);
         }
 
@@ -229,6 +246,27 @@ namespace Prazsky.Core.Render
             _graphicsDevice.RasterizerState = RasterizerState.CullNone;
             _patch.DrawGround(_graphicsDevice, _carvedDepthTechnique.Passes[0], (_sceneDetail > 0.5f ? _carvedTechnique : _carvedReducedTechnique).Passes[0],
                 _bedTechnique.Passes[0], camera.Position, _patchFrustum, Services.LaysTerrainDepth);
+            _graphicsDevice.BlendState = BlendState.AlphaBlend;
+            _graphicsDevice.RasterizerState = RasterizerState.CullCounterClockwise;
+        }
+
+        //Whether the blades are drawn this frame: High and Ultra's finer meshes, the field's full program, and their layer
+        private bool DrawsBlades =>
+            _blades != null && Services.FineMeshes && _sceneDetail > 0.5f && (Layers & MeadowLayer.Blades) != 0;
+
+        /// <summary>
+        /// The grass standing up (#1340, <see cref="MeadowBlades"/>): on High and Ultra (<see cref="BackdropServices.FineMeshes"/>)
+        /// with the field's full program, after the ground and the cut so the early depth test throws away what a rise hides, and
+        /// before the planting. Opaque and not culled: a blade has two faces. The effect holds the camera and the field the field's
+        /// pass set this frame.
+        /// </summary>
+        private void DrawBlades(Prazsky.Core.Camera.ICamera camera)
+        {
+            Vector3 lens = camera.Position;
+            _graphicsDevice.BlendState = BlendState.Opaque;
+            _graphicsDevice.DepthStencilState = DepthStencilState.Default;
+            _graphicsDevice.RasterizerState = RasterizerState.CullNone;
+            _blades.Draw(_graphicsDevice, lens, camera.Projection, TerrainMirror.MeadowGround(lens.X, lens.Z, _meadowConfig));
             _graphicsDevice.BlendState = BlendState.AlphaBlend;
             _graphicsDevice.RasterizerState = RasterizerState.CullCounterClockwise;
         }
@@ -283,6 +321,8 @@ namespace Prazsky.Core.Render
             _scatter = null;
             _patch?.Dispose();
             _patch = null;
+            _blades?.Dispose();
+            _blades = null;
             _shadeTexture?.Dispose();
             _shadeTexture = null;
             _noShade?.Dispose();

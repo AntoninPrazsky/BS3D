@@ -75,6 +75,10 @@ sampler ShadeLinear = sampler_state
 };
 float4 ShadeFrame;           //xy the world XZ of the map's corner, z one over its width in world units (0: no map), w a texel's
 
+//The sward (#1340, MeadowBlades): x how much darker the ground is between the blades standing near the lens (0 where none is
+//drawn: below High, and on OpenGL ES, which has no blades), y how far from the lens they end
+float2 BladeSward;
+
 //How much of a pool's share of the sky also comes off the sun. A thing standing on the grass hides the low sky all round
 //its foot, and in full sun the dome's light is the lesser part of what the grass shows: taken off the dome alone, the
 //pool was there in a cloud's shadow and all but gone in the sun.
@@ -341,6 +345,11 @@ float4 MeadowBedPS(CarvedVertexOutput input) : COLOR
 }
 
 #include "Meadow/Water.fxh"
+
+//The grass standing up (#1340): blades near the lens on High and Ultra, which the phone's tiers never draw
+#if !OPENGL
+#include "Meadow/Blades.fxh"
+#endif
 
 technique Meadow
 {

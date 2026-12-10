@@ -601,8 +601,16 @@ float4 MeadowField(float3 worldPosition, float3 worldNormal, float4 carve, bool 
     color += bladeCover * GrassTranslucency * backlit * sunlight * (0.35 + 0.65 * pow(grazing, 0.33))
         * SunColor * lerp(grass, GrassTipColor, 0.6);
 
-    //Horizon haze: the distant hills soften into the skyline
     float dist = distance(CameraPosition, worldPosition);
+
+    //THE SWARD (#1340): where the blades stand near the lens (Blades.fxh) what is seen between them is their own lower halves,
+    //shaded by the others, and not open grass in the sun with its velvet: the blades were the darker and read as black stubble
+    //on it in a shadow. Darkest by the lens and none by where they end, so no circle marks where they stop.
+    [branch]
+    if (BladeSward.x > 0.0)
+        color *= 1.0 - BladeSward.x * bladeCover * (1.0 - 0.6 * verge) * (1.0 - smoothstep(0.25 * BladeSward.y, BladeSward.y, dist));
+
+    //Horizon haze: the distant hills soften into the skyline
     float haze = saturate(dist / HorizonHazeDistance);
     color = lerp(color, HorizonColor, haze * haze);
 
