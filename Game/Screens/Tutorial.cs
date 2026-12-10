@@ -272,6 +272,13 @@ namespace BS3D.Screens
         private const string PAD_X = "⇐";
         private const string KEY_R = "Ｒ";
 
+        /// <summary>
+        /// The small line of the Cut's card (#692): what a cutter does and where it may be aimed, in the one clause a card's
+        /// line may be (<c>TutorialCopyTests</c>). A cutter may strike no higher than the lower half of the cluster
+        /// (<c>CutReach.IsProtected</c>), and an aim above it is refused.
+        /// </summary>
+        internal const string CUT_DETAIL = "Aim low to destroy a whole storey";
+
         //U+2199 is PromptFont's RB (PlayHud's Cut chip draws the same)
         private const string PAD_RIGHT_BUMPER = "↙";
 
@@ -453,13 +460,16 @@ namespace BS3D.Screens
             },
             new()
             {
-                //THE CUT (#213, #692, #705): the fourth chapter's tool since #1269, the Tower's, on the rule the owner settled on #692 - the whole storey
-                //the cutter strikes, never more than the cluster's lower half, previewed lit as it is aimed. Done when the key
-                //is pressed, which arms the round in the bore.
+                //THE CUT (#213, #692, #705): the tool of its lesson level (LevelSet.CutLessonIndex, a tall level of the Tower where
+                //a cut pays wherever it lands), on the rule the owner settled on #692 - the whole storey the cutter strikes,
+                //never more than the cluster's lower half, previewed lit as it is aimed. Done when the key is pressed, which
+                //arms the round in the bore. THE SMALL LINE SAYS WHAT A CUTTER DOES AND WHERE, not its limit, which the chip
+                //shows: it read "One cut a level", two outside players who met the tool with that card called it useless,
+                //and an aim into the protected upper half is refused with nothing on screen that says why.
                 Lesson = Lesson.Cut, Key = "cut", Tool = true, Action = true,
-                Glyph = KEY_R, Caption = "Turn the next ball into a cutter", Detail = "One cut a level",
+                Glyph = KEY_R, Caption = "Turn the next ball into a cutter", Detail = CUT_DETAIL,
                 PadGlyph = PAD_RIGHT_BUMPER,
-                TouchGlyph = TOUCH_TAP, TouchCaption = "Tap Cut to make the next ball a cutter", TouchDetail = "One cut a level",
+                TouchGlyph = TOUCH_TAP, TouchCaption = "Tap Cut to make the next ball a cutter", TouchDetail = CUT_DETAIL,
                 Praise = "Armed!",
             },
 

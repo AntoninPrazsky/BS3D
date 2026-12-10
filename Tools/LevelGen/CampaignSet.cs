@@ -47,7 +47,7 @@ namespace BS3D.Tools.LevelGen
             //Grid's machine, the Nebula's void, the circus tent's lights between the void and the volcano, the
             //Eruption, and then the old ending untouched - the Spectrum's dawn, the Arcade's night, the Mirage's dream
             //(which keeps the campaign's last word, #420). The first seven blocks do not move: the fourth
-            //is where the Prism and the Cut arrive (LevelSet.PRISM_FROM_BLOCK, CUT_FROM_BLOCK),
+            //is where the Prism arrives (LevelSet.PRISM_FROM_BLOCK) and holds the Cut's lesson level (CUT_LESSON),
             //and the Quarry ends on Colossus. Every block from the sixth on carries all
             //three, so no grant moved; the gates are a function of position (MinStarsAt) and a save survives by file.
             //(The Grid had been inserted eleventh by #420 and the Big Top twelfth by #690; both rulings' one fixed
@@ -55,6 +55,17 @@ namespace BS3D.Tools.LevelGen
             ("The Grid", 10), ("The Nebula", 10), ("The Big Top", 10), ("The Eruption", 10),
             ("The Spectrum", 10), ("The Arcade", 10), ("The Mirage", 10),
         };
+
+        /// <summary>
+        /// The Cut's <b>lesson level</b> (#692, the owner's ruling of 2026-12-09), by its design's name: the Cut arrives on
+        /// it (<c>LevelSet.CutChargesAt</c>), so its card comes up there. <b>Chosen by <c>--cuts</c></b>, for the level
+        /// where a cut pays wherever it lands: on the Pagoda nine strikes in ten free at least 111 of its 724 balls and
+        /// the typical one 224, where the Tower's other tall levels have strikes that free a handful (Pylon's weak strike
+        /// 4, Lean's 22, Column's 6). Named and not placed: a level moved in the order takes its lesson with it. The
+        /// logic tests refuse a lesson level whose weak strike frees under a tenth of the cluster, so a redrawn Pagoda
+        /// cannot quietly stop paying.
+        /// </summary>
+        internal const string CUT_LESSON = "Pagoda";
 
         //THE BLOCKS' THEMES (#194). A block's music is named on every level of it, so the music changes
         //when the chapter does and not when the level does - see Design.Music for what naming it buys and what
@@ -319,6 +330,7 @@ namespace BS3D.Tools.LevelGen
         internal static LevelSet WriteLevelSet(params Design[][] blocks)
         {
             LevelSet set = new() { Name = "Bubble Shooter 3D" };
+            bool cutTaught = false;
 
             //Positions run on from one array to the next, so the block name and the unlock gate fall out of the
             //same two position functions for every entry
@@ -344,8 +356,13 @@ namespace BS3D.Tools.LevelGen
                         WildcardEvery = d.WildcardEvery,
                         MinStars = MinStarsAt(index),
                         Par = par,
+                        Teaches = d.Name == CUT_LESSON ? LevelSet.TEACHES_CUT : null,
                     });
+                    cutTaught |= d.Name == CUT_LESSON;
                 }
+
+            //A renamed or dropped lesson level would take the Cut out of the whole campaign without a word
+            if (!cutTaught) throw new InvalidOperationException($"No design is named '{CUT_LESSON}', the Cut's lesson level (CUT_LESSON)");
 
             string path = Path.Combine(LevelEmitter.OutDir, LevelSet.DefaultFileName);
             set.Save(path);

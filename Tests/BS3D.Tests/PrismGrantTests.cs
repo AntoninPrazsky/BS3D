@@ -32,15 +32,22 @@ namespace BS3D.Tests
                 Assert.Equal(LevelSet.PRISM_CHARGES, set.PrismChargesAt(index));
         }
 
-        /// <summary>The Prism arrives where the Cut does (#1269, #1273): the chapter of tall levels.</summary>
+        /// <summary>
+        /// The Cut arrives in the Prism's chapter (#1269, #1273), the chapter of tall levels, and after that chapter's first
+        /// level (#692): the Prism's card comes up there, and one level brings one new tool.
+        /// </summary>
         [Fact]
-        public void ThePrismArrivesWithTheCut()
+        public void TheCutArrivesInThePrismsChapterAfterItsFirstLevel()
         {
-            Assert.Equal(LevelSet.CUT_FROM_BLOCK, LevelSet.PRISM_FROM_BLOCK);
-
             LevelSet set = ShippedSet();
+            int lesson = set.CutLessonIndex;
+
+            Assert.Equal(LevelSet.PRISM_FROM_BLOCK, set.BlockNumber(lesson));
+            set.BlockRange(lesson, out int first, out _);
+            Assert.True(lesson > first, "the Cut arrives on the level the Prism does: two cards for two tools on one level");
+
             for (int index = 0; index < set.Count; index++)
-                Assert.Equal(set.CutChargesAt(index) > 0, set.PrismChargesAt(index) > 0);
+                if (set.CutChargesAt(index) > 0) Assert.True(set.PrismChargesAt(index) > 0);
         }
 
         /// <summary>

@@ -115,6 +115,22 @@ namespace Prazsky.BS3D.Levels
                         throw new InvalidDataException(
                             $"'{path}': level {i + 1} ('{entry.File}') has a par of {entry.Par} seconds; omit \"par\" for no time bonus");
 
+                    //What a level teaches is a name this build knows (#692): a misspelt one would take the tool out of
+                    //the whole campaign without a word, since the tool arrives on its lesson level. And one level
+                    //teaches it: a second would be a card that explains a tool the player already has.
+                    if (entry.Teaches != null)
+                    {
+                        if (entry.Teaches != TEACHES_CUT)
+                            throw new InvalidDataException(
+                                $"'{path}': level {i + 1} ('{entry.File}') teaches '{entry.Teaches}', which is no tool; omit \"teaches\" or name \"{TEACHES_CUT}\"");
+
+                        for (int earlier = 0; earlier < i; earlier++)
+                            if (set.Levels[earlier].Teaches == entry.Teaches)
+                                throw new InvalidDataException(
+                                    $"'{path}': level {i + 1} ('{entry.File}') teaches '{entry.Teaches}', "
+                                    + $"which level {earlier + 1} already does; a tool has one lesson level");
+                    }
+
                     //A block is a STRETCH of the campaign, so the same name may not open a second run later on:
                     //that is either a typo or a milestone that fires twice, and both are better refused at the
                     //file than explained in play. Checked against the entry two back and beyond rather than by
@@ -297,21 +313,42 @@ namespace Prazsky.BS3D.Levels
         public int PrismChargesAt(int index) =>
             index >= 0 && index < Count && HasBlocks && BlockNumber(index) >= PRISM_FROM_BLOCK ? PRISM_CHARGES : 0;
 
-        /// <summary>
-        /// The first block (counted from 1) whose levels come with an anchor cut (#213's third step): <b>the fourth chapter
-        /// since #1269</b>, the Tower, the first whose levels are tall. The owner's wish (2026-11-28): the Cut is first
-        /// shown on a tall level, where a storey taken out of the working band drops the most. It arrives beside the
-        /// Prism (<see cref="PRISM_FROM_BLOCK"/>). One a level, never carried over.
-        /// </summary>
-        public const int CUT_FROM_BLOCK = 4;
+        /// <summary>What an entry's <see cref="LevelSetEntry.Teaches"/> says on the Cut's lesson level (#692).</summary>
+        public const string TEACHES_CUT = "cut";
 
         /// <summary>
-        /// How many Cut charges the level at <paramref name="index"/> starts with (#213): one from
-        /// <see cref="CUT_FROM_BLOCK"/> on, none before it, and none outside the set or in a set naming no blocks. A rule of
-        /// the campaign's shape, so no level file changed.
+        /// The Cut's <b>lesson level</b> (#692): the entry whose <see cref="LevelSetEntry.Teaches"/> is
+        /// <see cref="TEACHES_CUT"/>, or -1 in a set that names none. The owner's ruling of 2026-12-09: the Cut is explained
+        /// on one tall, dense level where a cut plainly pays, and <b>it arrives there</b>, its chip and its card together, so
+        /// no level shows a Cut before the one that explains it. Until then it arrived with a chapter (the Tower's first
+        /// level, #1269), which did not ask whether a cut pays on that level: two players called the tool useless.
         /// </summary>
-        public int CutChargesAt(int index) =>
-            index >= 0 && index < Count && HasBlocks && BlockNumber(index) >= CUT_FROM_BLOCK ? 1 : 0;
+        [JsonIgnore]
+        public int CutLessonIndex
+        {
+            get
+            {
+                for (int i = 0; i < Count; i++)
+                    if (Levels[i].Teaches == TEACHES_CUT) return i;
+                return -1;
+            }
+        }
+
+        /// <summary>
+        /// How many Cut charges the level at <paramref name="index"/> starts with (#213): one from the Cut's lesson level
+        /// on (<see cref="CutLessonIndex"/>), none before it, and none outside the set or in a set that names no lesson
+        /// level. Never carried over to the next level.
+        /// <para>
+        /// ⚠ <b>The lesson level's own Cut is that level's, not the campaign's</b>: whatever later decides how many Cuts a
+        /// player holds (a stock chosen before a level, #990) may change every level after it and must leave the lesson
+        /// level at least this one, or the card there explains a tool the player does not have.
+        /// </para>
+        /// </summary>
+        public int CutChargesAt(int index)
+        {
+            int lesson = CutLessonIndex;
+            return lesson >= 0 && index >= lesson && index < Count ? 1 : 0;
+        }
 
         #endregion
 
@@ -331,10 +368,11 @@ namespace Prazsky.BS3D.Levels
             string shots = entry.Shots.HasValue ? $"{entry.Shots.Value} shots" : "unlimited shots";
             string ceiling = entry.CeilingStep.HasValue ? $"ceiling every {entry.CeilingStep.Value}" : "ceiling holds";
             string par = entry.Par.HasValue ? $"par {entry.Par.Value} s" : "no par";
+            string teaches = entry.Teaches == TEACHES_CUT ? ", teaches the Cut" : "";
 
             //The unlock gate is deliberately not in this line: these are the rules a level is PLAYED under,
             //and the gate is over by the time one is — the picker presents it on the locked entry itself
-            return $"{shots}, {ceiling}, {par}";
+            return $"{shots}, {ceiling}, {par}{teaches}";
         }
 
         /// <summary>
@@ -487,5 +525,15 @@ namespace Prazsky.BS3D.Levels
         /// </summary>
         [JsonPropertyName("par")]
         public int? Par { get; set; }
+
+        /// <summary>
+        /// The tool this level <b>teaches</b> (#692): <see cref="LevelSet.TEACHES_CUT"/> on the Cut's lesson level, null on
+        /// every other. The tool arrives on this level (<see cref="LevelSet.CutChargesAt"/>), so its card comes up here and
+        /// no earlier level shows its chip, and this level always grants it. A property of the entry and not of the
+        /// campaign's shape, because the level is chosen for what a cut does on it (<c>LevelGen --cuts</c>), not for where
+        /// it stands. Not in the <c>LevelIdentity</c>, as no tool's grant is: a board does not ask which tools were held.
+        /// </summary>
+        [JsonPropertyName("teaches")]
+        public string Teaches { get; set; }
     }
 }
