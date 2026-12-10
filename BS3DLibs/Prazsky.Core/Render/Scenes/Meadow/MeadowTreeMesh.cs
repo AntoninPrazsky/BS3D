@@ -92,6 +92,10 @@ namespace Prazsky.Core.Render
         /// <summary>The bole's own radius, over the flare at its foot: what a <see cref="RootFoot"/> round it is measured in (#1224).</summary>
         public float TrunkRadius { get; }
 
+        /// <summary>Where the bole ends and the limbs leave it, at scale 1 off the mesh's origin: off the axis by the tree's
+        /// lean. Up to here the tree is one column, which is what a ball meets of it (#1344).</summary>
+        public Vector3 Fork { get; }
+
         //The clumps' tessellation, coarser than a lone bush's (FoliageMesh's own 16 by 11): fifty-odd of them a tree
         private const int LUMP_SLICES = 10, LUMP_STACKS = 7;
 
@@ -195,6 +199,7 @@ namespace Prazsky.Core.Render
             Height = g.Height;
             BaseRadius = g.BaseRadius;
             TrunkRadius = g.Trunk;
+            Fork = g.Fork;
             Wood = new UploadedMesh(device, g.WoodVertices, g.WoodIndices, g.Bounds);
             Crown = new UploadedMesh(device, g.CrownVertices, g.CrownIndices, g.Bounds);
             if (g.HasFineWood) FineWood = new UploadedMesh(device, g.FineWoodVertices, g.FineWoodIndices, g.Bounds);
@@ -408,6 +413,7 @@ namespace Prazsky.Core.Render
             g.Height = crownCentre.Y + crownHalf;
             g.BaseRadius = trunk * 1.55f;
             g.Trunk = trunk;
+            g.Fork = fork;
             g.Bounds = new(crownCentre - new Vector3(0f, crownHalf * 0.3f, 0f), MathF.Max(reach, crownY) * 1.15f);
             return g;
         }
@@ -1159,6 +1165,7 @@ namespace Prazsky.Core.Render
         public readonly List<int> LeafIndices = new();
         public BoundingSphere Bounds;
         public float CrownReach, Height, BaseRadius, Trunk;
+        public Vector3 Fork;
 
         /// <summary>Every point the coarse wood forks again at, with the radius the wood ends in there: each limb's knee, each
         /// bough's, and the leader's top. Where the coarse wood's open ends were (#889).</summary>

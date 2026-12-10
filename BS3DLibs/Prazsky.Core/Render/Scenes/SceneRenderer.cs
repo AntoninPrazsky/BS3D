@@ -1333,8 +1333,8 @@ namespace Prazsky.Core.Render
 
         /// <summary>
         /// The cavern's hall (#958): its shell, its lake's bed and where every formation, crystal and shaft stands, built on
-        /// the CPU when this renderer was made (waited for, if a caller asks before the build is done). The chapter intro
-        /// places its lenses against it and asks it how far a point stands from rock.
+        /// the CPU off the frame once a host selects the cavern (<see cref="Prepare"/>), and started and waited for here if
+        /// a caller asks first. The chapter intro places its lenses against it and asks it how far a point stands from rock.
         /// </summary>
         public CavernChamber CavernChamber => _cavern.Chamber;
 

@@ -77,6 +77,13 @@ namespace BS3D.Tests
         public BallContactEventHandler Handler => _handler;
 
         /// <summary>
+        /// The scene's colliders in this world, when a test has built them and wants the roof's rule kept (#1344): asked
+        /// after every step which shots they stopped, as the Game asks (<see cref="SceneColliders.DecideStruck"/>), and a
+        /// shot they name is spent. Null by default: the shot is then the handler's alone.
+        /// </summary>
+        public SceneColliders Scenery { get; set; }
+
+        /// <summary>
         /// Whether each shot carries its ghost's promise (<see cref="PhysicsBall.PromisedCell"/>), as the Game's do (#1192).
         /// False by default: the landing is then the shared solve's alone, which is what <see cref="ShotAgreementTests"/>
         /// guard (#696), and a promise that overrode a broken solve would hide it there.
@@ -183,6 +190,7 @@ namespace BS3D.Tests
             for (; steps < MAX_STEPS; steps++)
             {
                 _hung.World.Step(HungLevel.TIMESTEP, () => _handler.ProcessQueuedContacts());
+                if (Scenery != null && Scenery.DecideStruck(_hung.World) > 0) _spent = true;
                 if (_landed != null || _spent) { steps++; break; }
 
                 if (_crates != null) continue;   //a banked flight is not a single Euler line

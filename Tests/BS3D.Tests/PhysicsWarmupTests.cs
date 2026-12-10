@@ -46,13 +46,14 @@ namespace BS3D.Tests
 
         /// <summary>
         /// The scenery's colliders it builds ahead of the first level (#1343) are the whole set a level's world gets, in a
-        /// world of their own that is gone when the build returns.
+        /// world of their own that is gone when the build returns: the ground's sectors, and a box, a cylinder and a
+        /// surface near and far (#1344), so every builder a scene can ask for is compiled before a level asks.
         /// </summary>
         [Fact]
         public void ItBuildsTheSceneryCollidersWhole()
         {
             PhysicsWarmup.BuildColliders(out int statics);
-            Assert.Equal(SceneColliders.NEAR_SECTORS + SceneColliders.FAR_SECTORS, statics);
+            Assert.Equal(SceneColliders.NEAR_SECTORS + SceneColliders.FAR_SECTORS + PhysicsWarmup.PROP_STATICS, statics);
 
             //And its last build comes due before it ends
             Assert.True(PhysicsWarmup.COLLIDER_BUILDS * PhysicsWarmup.COLLIDER_EVERY_SLICES * (PhysicsWarmup.SLICE_MILLISECONDS + PhysicsWarmup.REST_MILLISECONDS)

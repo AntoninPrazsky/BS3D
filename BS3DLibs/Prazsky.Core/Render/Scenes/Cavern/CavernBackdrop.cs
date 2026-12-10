@@ -21,6 +21,9 @@ namespace Prazsky.Core.Render
         private readonly CavernSceneConfig _config = new();
         private readonly int _seed;
         private Task<CavernChamber> _chamberBuild;
+
+        //The hall's outline for a host's physics (#1344, CavernSolids), built off the frame behind the hall itself
+        private Task<SceneSolids> _solidsBuild;
         private CavernChamber _chamber;
         private Task<CavernMeshes.Arrays> _fineBuild, _coarseBuild;
         private CavernMeshes _fine, _coarse;
@@ -132,9 +135,30 @@ namespace Prazsky.Core.Render
                         $"{chamber.Glowworms.Count} glowworms");
                     return chamber;
                 });
+
+                _solidsBuild = _chamberBuild.ContinueWith(placed =>
+                {
+                    var clock = System.Diagnostics.Stopwatch.StartNew();
+                    SceneSolids solids = CavernSolids.Build(placed.Result);
+                    Console.WriteLine($"[cavern] outline built off the frame in {clock.ElapsedMilliseconds} ms: {solids.Triangles.Length / 3} triangles");
+                    return solids;
+                }, TaskScheduler.Default);
             }
 
             StartDetail(Services.FineMeshes);
+        }
+
+        /// <summary>
+        /// The hall's rock as a ball meets it (#1344, <see cref="CavernSolids"/>): built off the frame with the hall, so a
+        /// level that starts once the scene has been on screen a moment finds it made. <b>One that starts before then
+        /// waits for it here</b> (a scripted launch straight into a level; about half a second on the desktop), as
+        /// <see cref="Chamber"/> does.
+        /// </summary>
+        public override bool TryGetSolids(out SceneSolids solids)
+        {
+            Prepare();
+            solids = _solidsBuild.GetAwaiter().GetResult();
+            return true;
         }
 
         //The arrays of one detail, built off the frame once the hall is placed; null once their buffers are made. Asked every

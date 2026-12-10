@@ -26,7 +26,7 @@ Code comments cite sections of this document by title; this table resolves them.
 | The overlay's key help, which cannot age (#376) | [The executable](testbed/executable.md) |
 | Reading the camera back: `C` (#375) | [Capturing and measuring](testbed/capture-and-measurement.md) |
 | Checking the terrain mirrors against the GPU: `mirrorcheck` (#590) | [Capturing and measuring](testbed/capture-and-measurement.md) |
-| Checking a scene's colliders against its ground: `collidercheck` (#1343) | [Capturing and measuring](testbed/capture-and-measurement.md) |
+| Checking a scene's colliders against its ground and its props: `collidercheck` (#1343, #1344) | [Capturing and measuring](testbed/capture-and-measurement.md) |
 | Hanging a map as rope or cloth: `softness=` (#690, a prototype) | [Capturing and measuring](testbed/capture-and-measurement.md) |
 | Sweeping variants inside one process: `alt=` (#151, generalized in #374) | [Capturing and measuring](testbed/capture-and-measurement.md) |
 | Driving a run without a keyboard (#373) | [Driving a run without a keyboard](testbed/scripted-input.md) |

@@ -144,10 +144,11 @@ namespace Testbed.Diagnostics
         public bool MirrorCheck { get; private set; }
 
         /// <summary>
-        /// <c>collidercheck</c>: build the current scene's colliders (#1343), drop rings of balls round the island and,
-        /// six simulated seconds on, print how far each lies off the scene's ground and one <c>[collidercheck]</c>
-        /// verdict; exit code 0 pass, 1 fail, 2 no collider in this scene. The run goes on, so <c>shot=</c> photographs
-        /// the balls where they lie. See <see cref="ColliderCheck"/>.
+        /// <c>collidercheck</c>: build the current scene's colliders (#1343, #1344), drop rings of balls round the island,
+        /// let one go over each of the nearest boxes and cylinders, fire shots from the rim all round and, six simulated
+        /// seconds on, print where each lot lies and one <c>[collidercheck]</c> verdict; exit code 0 pass, 1 fail, 2 no
+        /// collider in this scene. The run goes on, so <c>shot=</c> photographs the balls where they lie. See
+        /// <see cref="ColliderCheck"/>.
         /// </summary>
         public bool ColliderCheck { get; private set; }
 

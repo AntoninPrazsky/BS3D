@@ -296,6 +296,9 @@ namespace Prazsky.Core.Render
         public override bool TryGetSolids(out SceneSolids solids)
         {
             solids = SceneSolids.Meadow(_meadowConfig, MeadowScatter.DEFAULT_SEED + Services.SeedOffset);
+
+            //And what is planted on it (#1344), once it is planted: the boles, the bales, the boulders, the bench, the fences
+            if (_scatter != null) solids = solids.With(_scatter.SolidBoxes, _scatter.SolidCylinders, null);
             return true;
         }
     }

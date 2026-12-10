@@ -2,7 +2,7 @@
 
 Part of [The scenes](../scenes.md). The layout, towers, rooftops and streets are in [The city](city.md); this is the relight.
 
-`SceneKind.NeonCity`, `scene=neon`. The same procedural city relit: `CityNeon` on `InstancedModelRenderer` switches `InstancedModel.fx`'s city technique to a neon night (`CitySceneConfig.Neon`; the look in `NeonLook`, the layout in `NeonLayout`). The map editor draws it too (V).
+`SceneKind.NeonCity`, `scene=neon`. The same procedural city generator on a layout of its own, relit: `CityNeon` on `InstancedModelRenderer` switches `InstancedModel.fx`'s city technique to a neon night (`CitySceneConfig.Neon`; the look in `NeonLook`, the layout in `NeonLayout`). The map editor draws it too (V).
 
 - **Near-black facades, glowing windows**: one dominant hue per tower (magenta, cyan) with the odd accent, about one window in six the opposite hue, sign bands in the contrast colour, some buzzing. Window brightness is driven well over `GLARE_THRESHOLD` so every lit pane blooms into a sign.
 - The facades stay dark under any dome, so a bright dome only fights the neon. **The Arcade chapter plays here under dome 16**, the darkest of the domes.

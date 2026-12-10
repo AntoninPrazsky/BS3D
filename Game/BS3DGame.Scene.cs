@@ -1397,19 +1397,39 @@ namespace BS3D
         internal Prazsky.BS3D.Physics.WindField SceneWindNow(float scale = 1f) => SceneWind.For(_scene, _sceneRenderer, scale);
 
         /// <summary>
-        /// What of the scene being drawn a ball comes down on (#1343, <see cref="SceneRenderer.TryGetSolids"/>), for the
-        /// session's physics world: read once, when it builds a level's physics, after the level has applied its scene.
-        /// False for a scene with no collider, and <b>false with the scenery off</b> (<see cref="SceneryShown"/>: the
-        /// Scenery row, and the Potato path, which draws another ground): a ball must not come to rest on what is not
-        /// drawn.
+        /// What of the scene being drawn a ball comes down on or stops against (#1343, #1344,
+        /// <see cref="SceneRenderer.TryGetSolids"/>), for the session's physics world: read once, when it builds a level's
+        /// physics, after the level has applied its scene. False for a scene with no collider, and <b>false with the
+        /// scenery off</b> (<see cref="SceneryShown"/>: the Scenery row, and the Potato path, which draws another
+        /// ground): a ball must not come to rest on what is not drawn.
         /// </summary>
         internal bool TryGetSceneSolids(out SceneSolids solids) => TryGetSceneSolids(_scene, out solids);
 
-        /// <summary>The same of any scene: the benchmark's physics segment hangs a level whose scene is not the one on screen.</summary>
+        /// <summary>
+        /// The same of any scene: the benchmark's physics segment hangs a level whose scene is not the one on screen.
+        /// <para>
+        /// <b>A city's towers are this class's own to hand out</b> (#1344): no backdrop holds a city, the Game does
+        /// (<see cref="_city"/>), so its outline is taken from the city itself, the towers whose roofs stand over the kill
+        /// plane (the streets lie under it). The city on screen where it is the one asked; the other city is laid out
+        /// for the asking, which only the benchmark does. None on the Potato path, which has no city.
+        /// </para>
+        /// </summary>
         internal bool TryGetSceneSolids(SceneKind scene, out SceneSolids solids)
         {
             solids = null;
-            return SceneryShown && _sceneRenderer != null && _sceneRenderer.TryGetSolids(scene, out solids);
+            if (!SceneryShown || _sceneRenderer == null) return false;
+
+            if (scene is SceneKind.City or SceneKind.NeonCity)
+            {
+                if (_city == null) return false;
+
+                bool neon = scene == SceneKind.NeonCity;
+                City city = neon == _cityIsNeon ? _city : new City(_cityConfig, neon, ArenaIsland.RADIUS);
+                solids = SceneSolids.City(city, Screens.GameplayScreen.KILL_PLANE_Y);
+                return solids != null;
+            }
+
+            return _sceneRenderer.TryGetSolids(scene, out solids);
         }
 
         /// <summary>
