@@ -20,6 +20,15 @@ Pravidla:
 
 ---
 
+## 2026-12-10 — #1340 květiny ve 3D — desktop RDT-PC, Claude Code
+
+Třetí řez #1340, větev `1340-flowers`: velké květiny louky stojí do 20 jednotek od kamery na stoncích nad stébly, High a Ultra (`MeadowFlowers`, `Meadow/Flowers.fxh`).
+
+- Je to tatáž květina jako malba: jeden hod `MeadowFlowerIn` pro pole i pro 3D, obrys `MeadowFlowerEdge`, barva `MeadowFlowerColor`. Do 11 stojí, do 16 si lehne na malbu, do 20 se rozplyne; pole maluje velkou květinu až od 16.
+- ⚠ Hod četl drift a skvrnu druhu po pixelech, takže květ na okraji skvrny byl napůl jiný druh. Teď se čte ve středu buňky (pár květin změnilo druh).
+- Cena: Testbed +0,03 až +0,04 ms, ve hře hraní +0,12 ms, nejdražší vteřina úvodu 12,50 ms.
+- Otevřené: verdikt `odpovedi/1340-kvetiny`, otázka velikosti (největší mák 1,7 j.).
+
 ## 2026-12-10 — #1340 kontrola stébel — desktop RDT-PC, Claude Code
 
 Kontrola po sloučení stébel našla vadu a tři nepřesnosti, vše opraveno na větvi `1340-blades-review`.

@@ -45,6 +45,12 @@ namespace Prazsky.Core.Render
         private readonly EffectParameter _bladeSwardParam;
         private bool? _swardBound;
 
+        //The flowers standing up (#1340), null as the blades are; and whether the field is told they are drawn, so it paints no
+        //flower under one standing over it (FlowerStand)
+        private MeadowFlowers _flowers;
+        private readonly EffectParameter _flowerStandParam;
+        private bool? _standBound;
+
         //The camera grid's vertices a side and its extent: internal because the planting seats a bench's feet on the ground it draws
         internal const int MEADOW_GRID_N = 220;
         internal const float MEADOW_EXTENT = 1200f;
@@ -79,8 +85,12 @@ namespace Prazsky.Core.Render
 
             EffectTechnique bladesTechnique = _meadowEffect.Techniques["MeadowBlades"];
             if (bladesTechnique != null) _blades = new MeadowBlades(_graphicsDevice, _meadowEffect, bladesTechnique);
+            EffectTechnique flowersTechnique = _meadowEffect.Techniques["MeadowFlowers"];
+            if (flowersTechnique != null)
+                _flowers = new MeadowFlowers(_graphicsDevice, _meadowEffect, flowersTechnique, _meadowConfig.Flowers.Spacing);
 
             _bladeSwardParam = _meadowEffect.Parameters["BladeSward"];
+            _flowerStandParam = _meadowEffect.Parameters["FlowerStand"];
             _shadeMapParam = _meadowEffect.Parameters["ShadeMap"];
             _shadeFrameParam = _meadowEffect.Parameters["ShadeFrame"];
             _noShade = new Texture2D(_graphicsDevice, 1, 1, false, SurfaceFormat.Color);
@@ -213,11 +223,17 @@ namespace Prazsky.Core.Render
                 _swardBound = blades;
                 _bladeSwardParam?.SetValue(new Vector4(blades ? MeadowBlades.SWARD : 0f, MeadowBlades.FAR, MeadowBlades.KeepAll(0), 0f));
             }
+            bool flowers = DrawsFlowers;
+            if (flowers != _standBound)
+            {
+                _standBound = flowers;
+                _flowerStandParam?.SetValue(new Vector4(flowers ? 1f : 0f, MeadowFlowers.FULL, MeadowFlowers.DOWN, MeadowFlowers.FAR));
+            }
             _meadowPass.DrawsGrid = (Layers & MeadowLayer.Field) != 0;
             _meadowPass.DrawsFarRing = (Layers & MeadowLayer.FarRing) != 0;
             if ((Layers & (MeadowLayer.Field | MeadowLayer.FarRing)) != 0) _meadowPass.Draw(frame, Services.TerrainHoleRadius);
             if ((Layers & MeadowLayer.Cut) != 0) DrawCut(frame.Camera);
-            if (blades) DrawBlades(frame.Camera);
+            if (blades || flowers) DrawStanding(frame.Camera, blades, flowers);
             if ((Layers & MeadowLayer.Plants) != 0) DrawPlanting(frame);
         }
 
@@ -250,23 +266,28 @@ namespace Prazsky.Core.Render
             _graphicsDevice.RasterizerState = RasterizerState.CullCounterClockwise;
         }
 
-        //Whether the blades are drawn this frame: High and Ultra's finer meshes, the field's full program, and their layer
+        //Whether the blades and the flowers are drawn this frame: High and Ultra's finer meshes, the field's full program, and
+        //their layer
         private bool DrawsBlades =>
             _blades != null && Services.FineMeshes && _sceneDetail > 0.5f && (Layers & MeadowLayer.Blades) != 0;
+        private bool DrawsFlowers =>
+            _flowers != null && Services.FineMeshes && _sceneDetail > 0.5f && (Layers & MeadowLayer.Flowers) != 0;
 
         /// <summary>
-        /// The grass standing up (#1340, <see cref="MeadowBlades"/>): on High and Ultra (<see cref="BackdropServices.FineMeshes"/>)
-        /// with the field's full program, after the ground and the cut so the early depth test throws away what a rise hides, and
-        /// before the planting. Opaque and not culled: a blade has two faces. The effect holds the camera and the field the field's
-        /// pass set this frame.
+        /// The grass and the flowers standing up (#1340, <see cref="MeadowBlades"/>, <see cref="MeadowFlowers"/>): on High and
+        /// Ultra (<see cref="BackdropServices.FineMeshes"/>) with the field's full program, after the ground and the cut so the
+        /// early depth test throws away what a rise hides, and before the planting. Opaque and not culled: a blade and a petal
+        /// have two faces. The effect holds the camera and the field the field's pass set this frame.
         /// </summary>
-        private void DrawBlades(Prazsky.Core.Camera.ICamera camera)
+        private void DrawStanding(Prazsky.Core.Camera.ICamera camera, bool blades, bool flowers)
         {
             Vector3 lens = camera.Position;
+            float ground = TerrainMirror.MeadowGround(lens.X, lens.Z, _meadowConfig);
             _graphicsDevice.BlendState = BlendState.Opaque;
             _graphicsDevice.DepthStencilState = DepthStencilState.Default;
             _graphicsDevice.RasterizerState = RasterizerState.CullNone;
-            _blades.Draw(_graphicsDevice, lens, camera.Projection, TerrainMirror.MeadowGround(lens.X, lens.Z, _meadowConfig));
+            if (blades) _blades.Draw(_graphicsDevice, lens, camera.Projection, ground);
+            if (flowers) _flowers.Draw(_graphicsDevice, lens, camera.Projection, ground);
             _graphicsDevice.BlendState = BlendState.AlphaBlend;
             _graphicsDevice.RasterizerState = RasterizerState.CullCounterClockwise;
         }
@@ -323,6 +344,8 @@ namespace Prazsky.Core.Render
             _patch = null;
             _blades?.Dispose();
             _blades = null;
+            _flowers?.Dispose();
+            _flowers = null;
             _shadeTexture?.Dispose();
             _shadeTexture = null;
             _noShade?.Dispose();
