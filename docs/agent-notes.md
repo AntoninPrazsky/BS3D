@@ -20,6 +20,16 @@ Pravidla:
 
 ---
 
+## 2026-12-10 — #1340 čmeláci po kontrole — desktop RDT-PC, Claude Code
+
+Nezávislá kontrola merge `6524bd1e` (Sonnet) nenašla pád, NaN ani skok mezi pobytem a letem. Našla tři menší věci a ty jsou opravené:
+
+- **Ležící hlava:** čmelák u ležící květiny teď sleduje sklon země (`FlowerGroundSlope`, vytažené z `MeadowFlowersVS`; `Meadow.xnb` se tím nezměnil, md5 před i po stejné).
+- **Kolize soli:** návštěva 1 četla `seed2`. Sůl je teď `visit + 8.0`.
+- **Volba buňky:** 4 bity dávaly krok −1 v poměru 6:5:5, teď je to 5 bitů.
+
+Dva testy jen připínají zdrojový text a teď to o sobě říkají. Mutace 15 z 15.
+
 ## 2026-12-10 — #1347 kulička na svahu se kutálí dolů — desktop RDT-PC, Claude Code
 
 Poznámka majitele k verdiktu #1344: kulička vystřelená do svahu se vykutálí nahoru a zůstane stát.

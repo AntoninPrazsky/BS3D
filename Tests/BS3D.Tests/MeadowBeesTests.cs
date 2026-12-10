@@ -58,14 +58,27 @@ namespace BS3D.Tests
         /// <summary>
         /// A bee lives at a flower that stands and visits only flowers that stand: its own cell's flower is asked whether it is
         /// there and stands before anything is drawn, and each call tries three cells a step round its own and takes the first
-        /// whose flower is there and stands, or its own. Seen to fail with a call taking a flower that is not there.
+        /// whose flower is there and stands, or its own, a step either way and none each a third of the time to within 2.5
+        /// points. Seen to fail with a call taking a flower that is not there, and with four bits a step (6:5:5).
         /// </summary>
         [Fact]
         public void ABeeVisitsOnlyAFlowerThatStands()
         {
             Assert.Contains("if (own.present < 0.5) return output;", Bees);
             Assert.Contains("if (!MeadowFlowerStands(ownRoot, own.size * FlowerSpacing, ownGround)) return output;", Bees);
-            Assert.Contains("float2 cell = home + floor(float2(HashBits(call, 8u * k, 4u), HashBits(call, 8u * k + 4u, 4u)) * 3.0) - 1.0;", Bees);
+            Assert.Contains("float2 cell = home + floor(float2(HashBits(call, 10u * k, 5u), HashBits(call, 10u * k + 5u, 5u)) * 3.0) - 1.0;", Bees);
+
+            //A step either way and none a third each, near enough: four bits leaned 6:5:5 towards -1, one call in eight
+            //more (the review of 6524bd1e); and the three tries' bits within the hash's 32
+            Match pick = Regex.Match(Bees, @"HashBits\(call, (\d+)u \* k, (\d+)u\)");
+            Assert.True(pick.Success, "the call's cell pick was not found");
+            int stride = int.Parse(pick.Groups[1].Value), bits = int.Parse(pick.Groups[2].Value);
+            int[] steps = new int[3];
+            for (int i = 0; i < 1 << bits; i++) steps[(int)Math.Floor(i / (double)(1 << bits) * 3.0)]++;
+            foreach (int step in steps)
+                Assert.True(Math.Abs(step / (double)(1 << bits) - 1.0 / 3.0) < 0.025,
+                    $"a cell pick of {bits} bits takes the steps {steps[0]}:{steps[1]}:{steps[2]}");
+            Assert.True(2 * stride + 2 * bits <= 32 && stride >= 2 * bits, $"three tries of {bits} bits a step at {stride} apart do not fit the hash's 32");
             Assert.Contains("bool stands = MeadowFlowerStands(root, reach, ground);", Bees);
             Assert.Contains("if (flower.present > 0.5 && stands) return flower;", Bees);
             Assert.Contains("root = (home + own.centre) * FlowerSpacing;", Bees);
@@ -74,8 +87,8 @@ namespace BS3D.Tests
         /// <summary>
         /// It sits on the head where the flowers draw it: the stem, the bend and the face are the flowers' own functions,
         /// stood as far and topped as the flowers' vertex shader tops a stem, and lying on the paint while the flowers are not
-        /// drawn standing (<c>FlowerStand.x</c> 0, when the field paints them all). Seen to fail with the stand's first term
-        /// left out, and with the top a stem higher.
+        /// drawn standing (<c>FlowerStand.x</c> 0, when the field paints them all), facing off the paint's slope as a lying head
+        /// does. Seen to fail with the stand's first term left out, with the top a stem higher, and with the lying face level.
         /// </summary>
         [Fact]
         public void ItSitsOnTheHeadTheFlowersDraw()
@@ -89,7 +102,9 @@ namespace BS3D.Tests
             Assert.Contains("float height = (stem + BLADE_SINK) * stand;", Flowers);
             Assert.Contains("float3 top = base + float3(0.0, height, 0.0) + bend * stand;", Flowers);
             Assert.Contains("float3 up = FlowerFace(bend, stem, sunward, lean);", Flowers);
+            Assert.Contains("float2 slope = FlowerGroundSlope(root);", Flowers);
             Assert.Contains("float3 lying = float3(root.x + offset.x, ground + dot(slope, offset) + FLOWER_LIFT, root.y + offset.y);", Flowers);
+            Assert.Contains("float3 lyingNormal = normalize(float3(-slope.x, 1.0, -slope.y));", Flowers);
 
             //The bee's, the same
             Assert.Contains("float range = distance(CameraPosition, float3(root.x, ground, root.y));", Bees);
@@ -98,7 +113,10 @@ namespace BS3D.Tests
             Assert.Contains("float3 bend = FlowerBend(flower, root, stem, range, lean, sunward);", Bees);
             Assert.Contains("float3 top = float3(root.x, ground - BLADE_SINK + (stem + BLADE_SINK) * stand, root.y) + bend * stand;", Bees);
             Assert.Contains("float3 lying = float3(root.x, ground + FLOWER_LIFT, root.y);", Bees);
-            Assert.Contains("face = normalize(lerp(float3(0.0, 1.0, 0.0), FlowerFace(bend, stem, sunward, lean), stand));", Bees);
+            //Lying, it faces off the paint's slope, so its crawl round the middle stays on the paint (the review of 6524bd1e:
+            //level, it sank in on one side of its circle and stood off on the other)
+            Assert.Contains("float2 slope = FlowerGroundSlope(root);", Bees);
+            Assert.Contains("face = normalize(lerp(normalize(float3(-slope.x, 1.0, -slope.y)), FlowerFace(bend, stem, sunward, lean), stand));", Bees);
             Assert.Contains("return lerp(lying, top, stand);", Bees);
             //It crawls on the head's own cupped face, as far out as BEE_CRAWL of its reach
             Assert.Contains("float rise = FlowerProfile(flower.species, reach, BEE_CRAWL, unused) * stand;", Bees);
@@ -110,8 +128,9 @@ namespace BS3D.Tests
         /// A flight starts where its stay ends and ends where the next starts: a stay hovers BEE_OVER over its head at both
         /// ends (the lift is whole there and nothing in the middle, which the shortest stay leaves room for), the flight leaves
         /// from over this call's flower at the stay's end and comes to over the next call's at its start, and its arc and weave
-        /// are nothing at both ends. Seen to fail with a hover longer than half the shortest stay, and with the flight's end
-        /// not lifted over its head.
+        /// are nothing at both ends. No call's salt is one of the bee's own rolls. Held by the source lines that build the path
+        /// and by the lift worked out at a stay's ends and middle: no position is evaluated. Seen to fail with a hover longer
+        /// than half the shortest stay, with the flight's end not lifted over its head, and with the call salted at visit + 1.
         /// </summary>
         [Fact]
         public void AFlightStartsAndEndsWhereTheStaysAre()
@@ -142,8 +161,16 @@ namespace BS3D.Tests
             Assert.Contains("float s = (into - stay) / BEE_FLIGHT;", Bees);
             Assert.Contains("centre = lerp(from, to, smoothstep(0.0, 1.0, s)) + float3(0.0, BEE_ARC * span * sin(3.14159265 * s), 0.0)", Bees);
             Assert.Contains("+ aside * (BEE_WEAVE * span * sin(6.2831853 * s));", Bees);
-            //A call's roll is the call's alone, so the stay that follows a flight crawls from where the flight came down
-            Assert.Contains("call = HashSalt(seed, HASH_SALT(visit + 1.0));", Bees);
+            //A call's roll is the call's alone, so the stay that follows a flight crawls from where the flight came down; and no
+            //call's salt is one of the bee's own rolls on its seed, the call before the first (visit -1) included (the review
+            //of 6524bd1e: visit 1 read seed2, its stay and its clock)
+            Match salt = Regex.Match(Bees, @"call = HashSalt\(seed, HASH_SALT\(visit \+ (\d+)\.0\)\);");
+            Assert.True(salt.Success, "the call's salt was not found");
+            int lowestCall = int.Parse(salt.Groups[1].Value) - 1;
+            foreach (Match own in Regex.Matches(Bees, @"HashSalt\(seed, (\d+)u\)"))
+                Assert.True(int.Parse(own.Groups[1].Value) < lowestCall,
+                    $"the bee's own roll {own.Value} is the salt of a call (from {lowestCall} up)");
+            Assert.NotEmpty(Regex.Matches(Bees, @"HashSalt\(seed, (\d+)u\)"));
         }
 
         /// <summary>
@@ -151,7 +178,8 @@ namespace BS3D.Tests
         /// its crawl, going out from its crawl to the way it will fly (to the next call's flower), each the shorter way round
         /// and over the hover, and in flight it points along the way. Between the hovers it follows its crawl, so the switch
         /// from coming in to going out at the stay's middle is not seen. Its body stands up from its head's face to the level
-        /// as it lifts. Seen to fail with the turn in by the way out, and with the turn not the shorter way round.
+        /// as it lifts. Held by the source lines that turn it: no yaw is evaluated. Seen to fail with the turn in by the way out,
+        /// and with the turn not the shorter way round.
         /// </summary>
         [Fact]
         public void TheNoseTurnsOnlyInItsHovers()

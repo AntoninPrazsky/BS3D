@@ -102,6 +102,15 @@ float3 FlowerFace(float3 bend, float stem, float3 sunward, float3 lean)
     return normalize(float3(0.0, 1.0, 0.0) + 2.0 * bend / max(stem, 1e-3) + 0.35 * sunward + 0.2 * lean);
 }
 
+//The ground's slope under a flower's root, the drawn grid's (CoarseGridHeight): what a head lying down lies on, as its paint
+//does, and what a bee on it crawls on (BeeHead)
+float2 FlowerGroundSlope(float2 root)
+{
+    float e = 0.3;
+    return float2(CoarseGridHeight(root + float2(e, 0.0)) - CoarseGridHeight(root - float2(e, 0.0)),
+        CoarseGridHeight(root + float2(0.0, e)) - CoarseGridHeight(root - float2(0.0, e))) / (2.0 * e);
+}
+
 FlowerVertexOutput MeadowFlowersVS(FlowerVertexInput input)
 {
     FlowerVertexOutput output = (FlowerVertexOutput)0;
@@ -149,10 +158,8 @@ FlowerVertexOutput MeadowFlowersVS(FlowerVertexInput input)
     float height = (stem + BLADE_SINK) * stand;
     float3 top = base + float3(0.0, height, 0.0) + bend * stand;
 
-    //The ground's slope under it (the drawn grid's), which a head lying down lies on as its paint does
-    float e = 0.3;
-    float2 slope = float2(CoarseGridHeight(root + float2(e, 0.0)) - CoarseGridHeight(root - float2(e, 0.0)),
-        CoarseGridHeight(root + float2(0.0, e)) - CoarseGridHeight(root - float2(0.0, e))) / (2.0 * e);
+    //The ground's slope under it, which a head lying down lies on as its paint does
+    float2 slope = FlowerGroundSlope(root);
 
     float3 worldPosition;
     float3 normal;

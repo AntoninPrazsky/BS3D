@@ -61,12 +61,15 @@ float BeeTurn(float from, float to, float amount)
 //that stands, or its own. Its root, its reach, the ground under it and the call's own roll (its crawl there)
 MeadowFlower BeeVisit(float2 home, HASH seed, float visit, out float2 root, out float reach, out float ground, out HASH call)
 {
-    call = HashSalt(seed, HASH_SALT(visit + 1.0));
+    //Salted past the bee's own rolls on its seed (seed2 is 2u), so no call reads its stay or its clock: the call before the
+    //first (visit -1) is salt 7
+    call = HashSalt(seed, HASH_SALT(visit + 8.0));
     ground = 0.0;
     [unroll]
     for (uint k = 0u; k < 3u; k++)
     {
-        float2 cell = home + floor(float2(HashBits(call, 8u * k, 4u), HashBits(call, 8u * k + 4u, 4u)) * 3.0) - 1.0;
+        //Five bits a step, so a step either way and none are a third each to a thirty-second (four bits leaned 6:5:5)
+        float2 cell = home + floor(float2(HashBits(call, 10u * k, 5u), HashBits(call, 10u * k + 5u, 5u)) * 3.0) - 1.0;
         MeadowFlower flower = MeadowFlowerIn(cell);
         root = (cell + flower.centre) * FlowerSpacing;
         reach = flower.size * FlowerSpacing;
@@ -83,7 +86,8 @@ MeadowFlower BeeVisit(float2 home, HASH seed, float visit, out float2 root, out 
 
 //Where a flower's head is drawn this frame, its middle and the way it faces, and how much of it stands: MeadowFlowersVS's own
 //stem, bend and face, standing whole near the lens and lying on its paint past FlowerStand.z (and everywhere while the
-//flowers are not drawn standing, FlowerStand.x 0, when the field paints them all)
+//flowers are not drawn standing, FlowerStand.x 0, when the field paints them all), facing off the ground's slope as the
+//paint lies on it (FlowerGroundSlope), so a bee crawling round a lying head stays on the paint
 float3 BeeHead(MeadowFlower flower, float2 root, float reach, float ground, out float3 face, out float stand)
 {
     float range = distance(CameraPosition, float3(root.x, ground, root.y));
@@ -93,7 +97,8 @@ float3 BeeHead(MeadowFlower flower, float2 root, float reach, float ground, out 
     float3 bend = FlowerBend(flower, root, stem, range, lean, sunward);
     float3 top = float3(root.x, ground - BLADE_SINK + (stem + BLADE_SINK) * stand, root.y) + bend * stand;
     float3 lying = float3(root.x, ground + FLOWER_LIFT, root.y);
-    face = normalize(lerp(float3(0.0, 1.0, 0.0), FlowerFace(bend, stem, sunward, lean), stand));
+    float2 slope = FlowerGroundSlope(root);
+    face = normalize(lerp(normalize(float3(-slope.x, 1.0, -slope.y)), FlowerFace(bend, stem, sunward, lean), stand));
     return lerp(lying, top, stand);
 }
 
