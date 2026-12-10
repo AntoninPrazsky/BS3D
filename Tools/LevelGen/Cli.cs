@@ -146,7 +146,7 @@ namespace BS3D.Tools.LevelGen
 
             if (arrivalFiles.Length > 0) return RunArrivalFiles(arrivalFiles) ? 0 : 1;
 
-            //WHAT ONE CUT LETS GO (#692): a report over the shipped set, from the block that grants the Cut on - how many
+            //WHAT ONE CUT LETS GO (#692): a report over the shipped set, from the chapter of the Cut's lesson level on - how many
             //balls the best single cut frees on each level's starting cluster. Read-only, like --arrival; see CutProbe.
             if (args.Any(a => a == "--cuts"))
             {

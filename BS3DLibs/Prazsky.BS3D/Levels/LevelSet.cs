@@ -368,11 +368,11 @@ namespace Prazsky.BS3D.Levels
             string shots = entry.Shots.HasValue ? $"{entry.Shots.Value} shots" : "unlimited shots";
             string ceiling = entry.CeilingStep.HasValue ? $"ceiling every {entry.CeilingStep.Value}" : "ceiling holds";
             string par = entry.Par.HasValue ? $"par {entry.Par.Value} s" : "no par";
-            string teaches = entry.Teaches == TEACHES_CUT ? ", teaches the Cut" : "";
 
             //The unlock gate is deliberately not in this line: these are the rules a level is PLAYED under,
-            //and the gate is over by the time one is — the picker presents it on the locked entry itself
-            return $"{shots}, {ceiling}, {par}{teaches}";
+            //and the gate is over by the time one is — the picker presents it on the locked entry itself. Nor what the
+            //level teaches (#692): the picker's panel and the level card show this line a clause a row
+            return $"{shots}, {ceiling}, {par}";
         }
 
         /// <summary>

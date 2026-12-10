@@ -9,7 +9,8 @@ using System.Linq;
 namespace BS3D.Tools.LevelGen
 {
     /// <summary>
-    /// <b>What one cut lets go</b> (#692), on the starting cluster of every shipped level that grants a Cut. A read-only
+    /// <b>What one cut lets go</b> (#692), on the starting cluster of every shipped level from the chapter of the Cut's
+    /// lesson level on (the levels that lesson was chosen over, the ones before it that grant no Cut included). A read-only
     /// report and not a gate: the owner's playtest was that a cutter "seems to do nothing, or at most disconnects a
     /// single ball", and <c>docs/game-session.md</c> had predicted exactly that and left the measurement undone.
     /// <para>
@@ -59,6 +60,7 @@ namespace BS3D.Tools.LevelGen
             Console.WriteLine("=== the cut (#692): balls one cut lets go (struck + orphaned), on each level's starting cluster ===");
             Console.WriteLine("    from the chapter of the Cut's lesson level on; 'exposed' = an empty cell beside it in the field, or on a side wall");
             Console.WriteLine("    'ring' = the alternative #692 names: the struck ball AND every ball touching it go, then what hung by them");
+            Console.WriteLine("    '*' = the Cut's lesson level, where it arrives: the levels above it in its chapter grant none");
             Console.WriteLine($"    {"#",3}  {"level",-14} {"block",-14} {"balls",5}  {"best",4}  {"best exp",8}  {">=" + PAYS,5}  {">=" + PAYS + " exp",7}  {">=" + COLLAPSE,5}  {"ring exp",8}  {"ring med",8}");
 
             int levelsMeasured = 0, payNowhere = 0, payNowhereExposed = 0, collapseSomewhere = 0;
@@ -81,7 +83,7 @@ namespace BS3D.Tools.LevelGen
                 if (best >= COLLAPSE) collapseSomewhere++;
                 bestExposed.Add(bestOfExposed);
 
-                Console.WriteLine($"    {index + 1,3}  {Trim(set.DisplayName(index), 14),-14} {Trim(set.BlockName(index), 14),-14} {balls,5}  {best,4}  {bestOfExposed,8}"
+                Console.WriteLine($"   {(index == set.CutLessonIndex ? '*' : ' ')}{index + 1,3}  {Trim(set.DisplayName(index), 14),-14} {Trim(set.BlockName(index), 14),-14} {balls,5}  {best,4}  {bestOfExposed,8}"
                     + $"  {pays,5}  {paysExposed,7}  {collapses,5}  {ringBestExposed,8}  {ringMedianExposed,8}");
             }
 
@@ -90,7 +92,7 @@ namespace BS3D.Tools.LevelGen
             ringBest.Sort();
             ringMedians.Sort();
 
-            Console.WriteLine($"  {levelsMeasured} level(s) grant a Cut. On {payNowhere} no cut anywhere frees {PAYS} or more;"
+            Console.WriteLine($"  {levelsMeasured} level(s) measured. On {payNowhere} no cut anywhere frees {PAYS} or more;"
                 + $" on {payNowhereExposed} no EXPOSED cut does. {collapseSomewhere} have a cut freeing {COLLAPSE} or more."
                 + $" The median level's best exposed cut frees {median}.");
             Console.WriteLine($"  A ring cut instead: the median level's best exposed ring frees {Median(ringBest)}, and its typical"
@@ -110,8 +112,8 @@ namespace BS3D.Tools.LevelGen
         /// <b>The owner's rule for the Cut (#692, 2026-10-03): the whole storey at the struck ball</b> — every ball of the
         /// struck ball's level connected to it through that level (a flood over same-level neighbours, so a separate clump
         /// on the same level stays), then whatever no longer reaches the ceiling. The storey's balls count as destroyed (his
-        /// answer of 2026-10-04); here only how many go matters. Measured over the exposed balls of every level that grants a
-        /// Cut, because the issue's hazard is that a storey cut can pay too much: one strike under the anchor rows frees
+        /// answer of 2026-10-04); here only how many go matters. Measured over the exposed balls of every level the report
+        /// covers, because the issue's hazard is that a storey cut can pay too much: one strike under the anchor rows frees
         /// nearly everything under it. So per level the best strike, the median one, and how many strikes CLEAR the level
         /// outright (no removable ball left) - and the same with the top one, two or three storeys of the cluster struck
         /// off the list, the guard the issue names first.
