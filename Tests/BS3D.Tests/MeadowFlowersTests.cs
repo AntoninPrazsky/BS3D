@@ -109,7 +109,7 @@ namespace BS3D.Tests
             Match field = Regex.Match(Surface,
                 @"if \(MeadowFlowerStands\(flowerRoot, flower\.size \* FlowerSpacing, unread\)\)\s*present \*= step\(FlowerStand\.z,");
             Assert.True(field.Success, "the field takes a flower's paint away near the lens other than only where it stands");
-            Assert.Equal(1, Regex.Matches(Surface, @"present \*= step\(FlowerStand\.z").Count);
+            Assert.Single(Regex.Matches(Surface, @"present \*= step\(FlowerStand\.z"));
         }
 
         /// <summary>
