@@ -267,7 +267,7 @@
       "file": "Knot.json",
       "name": "Knot",
       "block": "The Coil",
-      "shots": 50,
+      "shots": 22,
       "minStars": 42,
       "ceilingStep": 6,
       "par": 30
