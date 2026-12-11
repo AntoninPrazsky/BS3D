@@ -6,9 +6,9 @@ solved against the contacts the cells actually have. This reproduces LevelEmitte
 level shifted half a cell), KnotDistance's nearest-sample arcs and BallsMap's neighbour rule, then backtracks.
 
 Usage: python Tools/LevelGen/knot-inks.py P Q MAJOR MINOR RISE TUBE ARCS DEPTH FIELD INKS
-  The prototype's table:  python Tools/LevelGen/knot-inks.py 3 4 3.4 1.6 3.6 1.15 24 14 18 4
+  Knot's KNOT_INKS:        python Tools/LevelGen/knot-inks.py 3 4 3.4 1.6 3.6 1.15 24 14 18 4
   (solved at a tube of 1.15 and kept at 1.0: a thinner tube only drops touches, so the table still holds)
-  The shipped trefoil:    python Tools/LevelGen/knot-inks.py 2 3 2.6 1.6 3.6 1.15 12 12 18 3
+  The trefoil before #1278: python Tools/LevelGen/knot-inks.py 2 3 2.6 1.6 3.6 1.15 12 12 18 3
 Check the result on the generated level: its standing groups must equal ARCS (one group an arc)."""
 import sys, math
 import numpy as np

@@ -267,10 +267,10 @@
       "file": "Knot.json",
       "name": "Knot",
       "block": "The Coil",
-      "shots": 22,
+      "shots": 25,
       "minStars": 42,
       "ceilingStep": 6,
-      "par": 30
+      "par": 55
     },
     {
       "file": "Ten.json",
