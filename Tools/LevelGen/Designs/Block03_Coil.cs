@@ -406,7 +406,9 @@ namespace BS3D.Tools.LevelGen
             Sky = DUNES_SKY,
             Music = MUSIC_COIL,
                 Balls = BALLS_COIL,
-            Shots = 50,
+            //22 since #1278 (50 before): the budget its prototype in fours takes by "A level's budget", set on this entry
+            //so the owner plays the prototype at it
+            Shots = 22,
             CeilingStep = 6,
             Occupied = (r, ang, i, depth) => KnotDistance(r, ang, i, depth, out _) <= KNOT_TUBE,
             Colour = (r, ang, i, depth) =>
@@ -1523,5 +1525,100 @@ namespace BS3D.Tools.LevelGen
         }
 
         #endregion
+
+        //THE KNOT IN FOURS (#1278), A PROTOTYPE IN NO SET: the Desert's boss, its tenth and last level, under the owner's
+        //choice of 2026-12-08 (springy) and his rules of 2026-12-05 (a form, judged from every side) and 2026-12-07 (a
+        //chapter ends on its hardest level). The knot as it ships is the (2, 3) torus knot, three-fold on a four-fold
+        //lattice, three colours and 12 groups the probe clears in 11 shots, never at the line. Here the (3, 4) torus knot:
+        //it winds three times round the axis while it goes four times round the minor circle, so it hangs from four high
+        //points, the same from every side, a loop twice as long woven through itself.
+        private const int KNOT_F_P = 3;
+        private const int KNOT_F_Q = 4;
+        private const float KNOT_F_MAJOR = 3.4f;
+        private const float KNOT_F_MINOR = 1.6f;
+        private const float KNOT_F_RISE = 3.6f;
+        private const float KNOT_F_TUBE = 1.0f;
+        private const int KNOT_F_DEPTH = 14;
+        private const int KNOT_F_ARCS = 24;
+
+        /// <summary>Which ink each arc takes, solved against the arcs this knot touches itself at (see <see cref="KNOT_INKS"/>).</summary>
+        private static readonly int[] KNOT_F_INKS = { 0, 1, 2, 3, 2, 1, 3, 0, 3, 2, 1, 0, 1, 3, 2, 1, 2, 3, 0, 1, 2, 0, 2, 3 };
+
+        private static readonly Vector3[] KNOT_F_CURVE = BuildKnotFCurve();
+
+        private static Vector3[] BuildKnotFCurve()
+        {
+            Vector3[] curve = new Vector3[KNOT_SAMPLES];
+
+            for (int s = 0; s < KNOT_SAMPLES; s++)
+            {
+                float t = MathF.Tau * s / KNOT_SAMPLES;
+                float radius = KNOT_F_MAJOR + KNOT_F_MINOR * MathF.Cos(KNOT_F_Q * t);
+
+                curve[s] = new Vector3(
+                    radius * MathF.Cos(KNOT_F_P * t),
+                    KNOT_F_RISE * MathF.Sin(KNOT_F_Q * t),
+                    radius * MathF.Sin(KNOT_F_P * t));
+            }
+
+            return curve;
+        }
+
+        /// <summary><see cref="KnotDistance"/> for the knot in fours.</summary>
+        private static float KnotFDistance(float r, float ang, int i, int depth, out int arc)
+        {
+            float x = r * MathF.Cos(ang);
+            float z = r * MathF.Sin(ang);
+            float y = (i - (depth - 1)) / Constants.SQRT_TWO + KNOT_F_RISE;
+
+            float best = float.MaxValue;
+            int nearest = 0;
+
+            for (int s = 0; s < KNOT_SAMPLES; s++)
+            {
+                Vector3 point = KNOT_F_CURVE[s];
+                float dx = x - point.X, dy = y - point.Y, dz = z - point.Z;
+                float squared = dx * dx + dy * dy + dz * dz;
+
+                if (squared >= best) continue;
+
+                best = squared;
+                nearest = s;
+            }
+
+            arc = (int)MathF.Round((float)nearest * KNOT_F_ARCS / KNOT_SAMPLES) % KNOT_F_ARCS;
+            return MathF.Sqrt(best);
+        }
+
+        /// <summary>
+        /// The knot in fours, played under Knot's own entry (<c>level=Knot levelfile=</c>, 22 shots and the glass every 6):
+        /// 408 balls, 24 groups (one an arc: none of the knot's 36 self-touches fuses two) and four colours where the knot as
+        /// it ships has 325, 12 and three. At that entry the play probe clears it in 19 shots (14 to 22, no deal of sixteen
+        /// out of balls, none lost to the line) and flags nothing, where the shipped one took 11 (9 to 17); the sag probe, on
+        /// the file with the glass at rest, hung it 0 times in 5, its lowest ball dipping 0.45 under the line and cut free.
+        /// The ink table was solved over the arcs' measured contact graph by <c>Tools/LevelGen/knot-inks.py</c>. A tube of 1.15 makes 564 balls and 22
+        /// shots (19 to 27) but swings a fifth as far (0.7 against 3.4) and never nears the line; the field's height moves
+        /// neither figure, since the line is measured from the cluster.
+        /// </summary>
+        private static Design KnotInFours() => new()
+        {
+            File = "KnotFours.json",
+            Name = "KnotFours",
+            Grid = 15,
+            Depth = KNOT_F_DEPTH,
+            FieldLevels = DUNES_FIELD_LEVELS,
+            Scene = SceneKind.Desert,
+            Sky = DUNES_SKY,
+            Music = MUSIC_COIL,
+            Balls = BALLS_COIL,
+            Shots = 22,
+            CeilingStep = 6,
+            Occupied = (r, ang, i, depth) => KnotFDistance(r, ang, i, depth, out _) <= KNOT_F_TUBE,
+            Colour = (r, ang, i, depth) =>
+            {
+                KnotFDistance(r, ang, i, depth, out int arc);
+                return Band(KNOT_F_INKS[arc], new[] { BallType.Type1, BallType.Type7, BallType.Type3, BallType.Type4 });
+            },
+        };
     }
 }

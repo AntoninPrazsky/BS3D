@@ -20,6 +20,12 @@ Pravidla:
 
 ---
 
+## 2026-12-11 — #1278 Knot ve čtyřech, prototyp (boss Pouště) — desktop RDT-PC, Claude Code
+
+- Dodaný Knot: trojlístek (2,3), 325 koulí, 3 barvy, 12 skupin, 11 ran (9–17), 0 na čáře — na bosse krátký a bez napětí.
+- **Hotovo:** prototyp `KnotFours`: torusový uzel (3,4), visí ze čtyř vrcholů, 24 oblouků ve 4 barvách (červená, zlatá, modrá, bílá); tabulku barev řeší `Tools/LevelGen/knot-inks.py` nad změřeným grafem dotyků (36 dotyků, žádné srůstání: 24 skupin). Trubka 1,0: 408 koulí, 19 ran (14–22) při 22, 0 z 16 bez koulí, 0 na čáře, swing 3,4, sag 0/5 (dipne 0,45 pod čáru a vyprostí se). Trubka 1,15: 564 koulí, 22 ran, ale swing 0,7. Výška pole na vzdálenost od čáry nemá vliv. Vstup Knot 22 (dřív 50), sklo po 6.
+- Otevřené: verdikt (`knot.cmd`), pak povýšení — Poušť tím hotová.
+
 ## 2026-12-10 — tiché focení na skryté ploše — desktop RDT-PC, Claude Code
 
 Majitel: Testbed nebo hra mu občas vezmou ovládání a vykreslí se navrch. Proto `Tools/quiet-capture.ps1` teď spouští program na vlastní ploše, která se nikdy neukáže (`CreateDesktop`, `lpDesktop`). Okno se neobjeví a klávesy ani klik ho nezasáhnou.
