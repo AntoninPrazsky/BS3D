@@ -20,6 +20,12 @@ Pravidla:
 
 ---
 
+## 2026-12-11 — #1278 Knot povýšen, Poušť hotová — desktop RDT-PC, Claude Code
+
+- Vlastník: zábavný, tvar dobrý („propletené párky“), komplexní a přitom nevelký; nožička se prohoupne skrz čáru a on zbytek odstřelí do 3 s; jasný tvar dává orientaci. „Hra o čase a prostoru, o pohybu kanonem, ne jen o míření“ — zapsáno v `levels-and-campaign.md` („What the game is“).
+- **Hotovo:** `Knot()` je torusový uzel (3,4) z prototypu (`KNOT_P`/`KNOT_Q`, tabulka `KNOT_INKS` z `knot-inks.py`, `KnotInFours` pryč). Rozpočet **25**, sklo po 6 (jeho 17, 21 → 19 + 6; probe 19 + 3). Probe při 25: 19 (14–22), 0 bez koulí, 0 na čáře.
+- **Poušť je celá překreslená** (Rope zůstal). Otevřené: #1342; další kapitola podle vlastníka.
+
 ## 2026-12-11 — #1278 Knot ve čtyřech, prototyp (boss Pouště) — desktop RDT-PC, Claude Code
 
 - Dodaný Knot: trojlístek (2,3), 325 koulí, 3 barvy, 12 skupin, 11 ran (9–17), 0 na čáře — na bosse krátký a bez napětí.

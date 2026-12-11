@@ -362,37 +362,38 @@ namespace BS3D.Tools.LevelGen
         };
 
         /// <summary>
-        /// A <b>trefoil</b> — the (2, 3) torus knot — hanging from the three points where it touches the glass.
-        /// It closes the block and it is the only <i>closed loop</i> in the game: every other layout in the pack
-        /// has ends, and a loop is the one topology on which a single cut cannot drop anything at all. Take an
-        /// arc out anywhere and what is left is still an arc hanging off the other two anchors.
+        /// The (3, 4) torus knot (#1278), hanging from the four points where it touches the glass: a loop that winds three
+        /// times round the axis while it goes four times round its minor circle, woven through itself, the same from every
+        /// side. It closes the block, its boss, and it is the only <i>closed loop</i> in the game: a loop is the one topology
+        /// on which a single cut cannot drop anything at all, so take an arc out anywhere and what is left still hangs off
+        /// the other anchors.
         /// <para>
-        /// That is what buys the level its difficulty. Six arcs over three inks means no ink holds more than a
-        /// sixth of the knot and the three anchors are three different colours by construction (the loop's
-        /// three high points fall in arcs 0, 2 and 4), so <b>nothing here cascades</b>: it is worked round the
-        /// loop a group at a time, which is why it carries the block's loosest shot budget against its smallest
-        /// groups.
+        /// <b>What makes it the boss is the line.</b> The tube is thin enough (<see cref="KNOT_TUBE"/>) that an arc shot
+        /// loose swings its leg down through the line, and the player has the line's three seconds to shoot the rest of the
+        /// leg away. ⚠ Until #1278 it was the (2, 3) torus knot, three-fold on a four-fold lattice: three colours, 12 groups,
+        /// and the probe cleared it in 11 shots (9 to 17), never near the line. A tube of 1.15 makes 564 balls and 22 shots
+        /// but swings a fifth as far (0.7 against 3.4) and never nears it; the field's height moves neither figure, since
+        /// the line is measured from the cluster.
         /// </para>
         /// <para>
-        /// <b>The knot is hung by its top and not by its middle.</b> The layout's top level is the one bonded to
-        /// the glass, so the vertical mapping puts <see cref="KNOT_RISE"/> — the curve's own highest point —
-        /// exactly on it. Centred instead, the top level would be empty and the whole level would hang off
-        /// nothing; the loader would build it and it would fall on the first frame.
+        /// <b>The knot is hung by its top and not by its middle.</b> The layout's top level is the one bonded to the glass,
+        /// so the vertical mapping puts <see cref="KNOT_RISE"/>, the curve's own highest point, exactly on it. Centred
+        /// instead, the top level would be empty and the whole level would hang off nothing.
         /// </para>
         /// <para>
-        /// It is drawn as the set of cells within <see cref="KNOT_TUBE"/> of a curve sampled
-        /// <see cref="KNOT_SAMPLES"/> times, which is the one shape here that cannot be solved from a radius.
-        /// <see cref="KNOT_MINOR"/> must stay clear of <see cref="KNOT_TUBE"/>: the loop passes its own far side
-        /// at twice the minor radius, so a tube fatter than that welds the crossings shut and the pretzel
-        /// becomes a lump.
+        /// It is drawn as the set of cells within <see cref="KNOT_TUBE"/> of a curve sampled <see cref="KNOT_SAMPLES"/>
+        /// times, in <see cref="KNOT_ARCS"/> arcs on four inks (red, gold, blue, white) by <see cref="KNOT_INKS"/>.
         /// </para>
         /// <para>
-        /// Measured: 325 balls, margin 2, nothing alone, nothing in a pair, nothing recoloured, best single
-        /// shots 11 %, 8 % and 10 % on three inks carrying 122, 106 and 97 balls. <b>A fatter tube was tried
-        /// and refused</b>: at 1.3 the same knot is 400 balls, which is the weight this level would rather
-        /// have, but the extra quarter cell welds enough crossings that twelve arcs no longer colour on three
-        /// inks at all — see <see cref="KNOT_INKS"/> for the contact graph both figures come off. A fourth ink
-        /// on the block's last level costs more than seventy-five balls are worth.
+        /// Measured: 408 balls in 24 groups, one an arc; cleared by the play probe in 19 shots (14 to 22), none lost at the
+        /// line, no flags, and the sag probe at rest hangs it 0 times in 5, its lowest ball dipping 0.45 under the line and
+        /// cut free.
+        /// </para>
+        /// <para>
+        /// The owner (2026-12-11): fun and a good shape, intertwined sausages, complex-looking yet not big; shooting a leg
+        /// so it swings through the line and taking the rest of it within the three seconds is fun, and the clear shape lets
+        /// the player find his way. It asks for focus on time and space, moving the gun quickly, not only aiming: what the
+        /// game is meant to be (his clears 17 and 21).
         /// </para>
         /// </summary>
         private static Design Knot() => new()
@@ -400,21 +401,21 @@ namespace BS3D.Tools.LevelGen
             File = "Knot.json",
             Name = "Knot",
             Grid = 15,
-            Depth = DUNES_DEPTH,
+            Depth = KNOT_DEPTH,
             FieldLevels = DUNES_FIELD_LEVELS,
             Scene = SceneKind.Desert,
             Sky = DUNES_SKY,
             Music = MUSIC_COIL,
-                Balls = BALLS_COIL,
-            //22 since #1278 (50 before): the budget its prototype in fours takes by "A level's budget", set on this entry
-            //so the owner plays the prototype at it
-            Shots = 22,
+            Balls = BALLS_COIL,
+            //25 since #1278 (50 before), by "A level's budget": the owner's typical clear (19 of 17 and 21) and six, over
+            //the probe's 19 and three
+            Shots = 25,
             CeilingStep = 6,
             Occupied = (r, ang, i, depth) => KnotDistance(r, ang, i, depth, out _) <= KNOT_TUBE,
             Colour = (r, ang, i, depth) =>
             {
                 KnotDistance(r, ang, i, depth, out int arc);
-                return Band(KNOT_INKS[arc], new[] { BallType.Type1, BallType.Type7, BallType.Type3 });
+                return Band(KNOT_INKS[arc], new[] { BallType.Type1, BallType.Type7, BallType.Type3, BallType.Type4 });
             },
         };
 
@@ -1411,57 +1412,45 @@ namespace BS3D.Tools.LevelGen
                 && MathF.Min(ax, az) <= PENDULUM_ROPE_SEAT + PENDULUM_CAGE_RING;
         }
 
-        //The knot's own geometry: the (2, 3) torus knot, which winds twice round the major circle while it goes
-        //three times round the minor one. KNOT_RISE is the minor circle's VERTICAL half-axis and is much larger
-        //than KNOT_MINOR, its radial one - the torus the knot is drawn on is a tall ellipse in cross-section,
-        //because a round one at this major radius would be a flat pretzel lying on its side.
-        private const float KNOT_MAJOR = 2.6f;
+        //The knot's own geometry: the (KNOT_P, KNOT_Q) torus knot, which winds KNOT_P times round the axis while it goes
+        //KNOT_Q times round the minor circle, so it has KNOT_Q high points to hang from. KNOT_RISE is the minor circle's
+        //VERTICAL half-axis and is much larger than KNOT_MINOR, its radial one: the torus the knot is drawn on is a tall
+        //ellipse in cross-section, because a round one would be a flat pretzel lying on its side.
+        private const int KNOT_P = 3;
+        private const int KNOT_Q = 4;
+        private const float KNOT_MAJOR = 3.4f;
         private const float KNOT_MINOR = 1.6f;
         private const float KNOT_RISE = 3.6f;
+        private const byte KNOT_DEPTH = 14;
 
         /// <summary>
-        /// How far from the curve a cell may sit and still be part of the knot. Must stay under
-        /// <see cref="KNOT_MINOR"/> — see <see cref="Knot"/> for what a fatter tube welds shut.
+        /// How far from the curve a cell may sit and still be part of the knot. Must stay under <see cref="KNOT_MINOR"/>:
+        /// the loop passes its own far side at about twice the minor radius, so a fatter tube welds the crossings shut. See
+        /// <see cref="Knot"/> for what 1.15 cost the swing.
         /// </summary>
-        private const float KNOT_TUBE = 1.15f;
+        private const float KNOT_TUBE = 1.0f;
 
-        /// <summary>How finely the curve is sampled. At 1440 the samples are 0.02 apart, well under a cell.</summary>
+        /// <summary>How finely the curve is sampled. At 1440 the samples are a few hundredths apart, well under a cell.</summary>
         private const int KNOT_SAMPLES = 1440;
 
-        /// <summary>How many arcs the loop is coloured in. See <see cref="KNOT_INKS"/> for why twelve.</summary>
-        private const int KNOT_ARCS = 12;
+        /// <summary>How many arcs the loop is coloured in. See <see cref="KNOT_INKS"/> for why twenty-four.</summary>
+        private const int KNOT_ARCS = 24;
 
         /// <summary>
-        /// Which ink each arc takes — <b>a table and not a modulo</b>, because of the one thing about a knot
-        /// that no formula on the parameter can express: <b>it touches itself</b>. Arcs half a loop apart are
-        /// neighbours in the field, so every such touch has to fall on a colour boundary or the two arcs are
-        /// one group, and which arcs touch is a property of the curve rather than of the arithmetic.
+        /// Which ink each arc takes, <b>a table and not a modulo</b>, because of the one thing about a knot no formula on the
+        /// parameter can express: <b>it touches itself</b>. Arcs far apart along the loop are neighbours in the field, so
+        /// every such touch has to fall on a colour boundary or the two arcs are one group, and which arcs touch is a property
+        /// of the curve rather than of the arithmetic.
         /// <para>
-        /// The first cut coloured six arcs by <c>arc % 3</c> and measured <b>33 %</b> best shots against an
-        /// expected 12 %, every ink reading as a single group: the loop had welded itself into three pieces.
-        /// The two families of touch that do it are the far side (<c>t</c> and <c>t + π</c> share an angle
-        /// about the axis and pass <c>2 × KNOT_MINOR</c> apart) and the axis itself (three times a lap the
-        /// curve swings in to <c>KNOT_MAJOR − KNOT_MINOR</c>, all three passes at the same height and 120°
-        /// apart, so they are <i>mutually</i> in reach — a triangle no <c>% 3</c> can satisfy).
-        /// </para>
-        /// <para>
-        /// <b>The table was solved against the touches this knot actually has, not against those two rules</b>,
-        /// and that mattered: measured on the emitted cells there are ten touching arc pairs, nine of them
-        /// between arcs that are not loop neighbours at all — half again as many as the two families predict.
-        /// Twelve arcs are what let it be solved on three inks, because the rounding in
-        /// <see cref="KnotDistance"/> puts every touch at an arc's <b>centre</b> rather than astride a
-        /// boundary. It also lands the knot's three <b>anchors</b> — the high points at arcs 1, 5 and 9, the
-        /// only cells touching the glass — on three different inks, so no shot can take two of them.
-        /// </para>
-        /// <para>
-        /// <b>It is tied to the four numbers above.</b> Change <see cref="KNOT_MAJOR"/>, <see cref="KNOT_MINOR"/>,
-        /// <see cref="KNOT_RISE"/> or <see cref="KNOT_TUBE"/> and the contact graph changes with them; the
-        /// figure that says so is the tool's own <b>largest standing group</b>, which is 36 here — about a
-        /// twelfth of the level, i.e. one arc. Anything appreciably larger means two arcs have fused and the
-        /// table needs re-solving rather than nudging.
+        /// <b>The table is solved, not designed</b>: <c>Tools/LevelGen/knot-inks.py</c> builds the cells as the emitter
+        /// does, finds the 36 pairs of arcs that touch (at a tube of 1.15, which this table was solved at; a thinner tube
+        /// only drops touches, so it holds at <see cref="KNOT_TUBE"/>) and backtracks a colouring on four inks. The figure
+        /// that says it holds is the tool's own count of standing groups, 24, one an arc: fewer means two arcs have fused,
+        /// and any change to <see cref="KNOT_MAJOR"/>, <see cref="KNOT_MINOR"/>, <see cref="KNOT_RISE"/> or a fatter
+        /// <see cref="KNOT_TUBE"/> needs the table solved again.
         /// </para>
         /// </summary>
-        private static readonly int[] KNOT_INKS = { 0, 1, 0, 2, 1, 0, 2, 1, 0, 2, 1, 2 };
+        private static readonly int[] KNOT_INKS = { 0, 1, 2, 3, 2, 1, 3, 0, 3, 2, 1, 0, 1, 3, 2, 1, 2, 3, 0, 1, 2, 0, 2, 3 };
 
         private static readonly Vector3[] KNOT_CURVE = BuildKnotCurve();
 
@@ -1472,12 +1461,12 @@ namespace BS3D.Tools.LevelGen
             for (int s = 0; s < KNOT_SAMPLES; s++)
             {
                 float t = MathF.Tau * s / KNOT_SAMPLES;
-                float radius = KNOT_MAJOR + KNOT_MINOR * MathF.Cos(3f * t);
+                float radius = KNOT_MAJOR + KNOT_MINOR * MathF.Cos(KNOT_Q * t);
 
                 curve[s] = new Vector3(
-                    radius * MathF.Cos(2f * t),
-                    KNOT_RISE * MathF.Sin(3f * t),
-                    radius * MathF.Sin(2f * t));
+                    radius * MathF.Cos(KNOT_P * t),
+                    KNOT_RISE * MathF.Sin(KNOT_Q * t),
+                    radius * MathF.Sin(KNOT_P * t));
             }
 
             return curve;
@@ -1517,108 +1506,12 @@ namespace BS3D.Tools.LevelGen
             }
 
             //Rounded to the NEAREST arc rather than floored into one, so an arc is centred on its own share of
-            //the loop. That is what puts the curve's six self-touches at arc centres instead of astride
-            //boundaries, which is the whole premise KNOT_INKS is solved under
+            //the loop; knot-inks.py rounds the same way, which is what its table is solved under
             arc = (int)MathF.Round((float)nearest * KNOT_ARCS / KNOT_SAMPLES) % KNOT_ARCS;
 
             return MathF.Sqrt(best);
         }
 
         #endregion
-
-        //THE KNOT IN FOURS (#1278), A PROTOTYPE IN NO SET: the Desert's boss, its tenth and last level, under the owner's
-        //choice of 2026-12-08 (springy) and his rules of 2026-12-05 (a form, judged from every side) and 2026-12-07 (a
-        //chapter ends on its hardest level). The knot as it ships is the (2, 3) torus knot, three-fold on a four-fold
-        //lattice, three colours and 12 groups the probe clears in 11 shots, never at the line. Here the (3, 4) torus knot:
-        //it winds three times round the axis while it goes four times round the minor circle, so it hangs from four high
-        //points, the same from every side, a loop twice as long woven through itself.
-        private const int KNOT_F_P = 3;
-        private const int KNOT_F_Q = 4;
-        private const float KNOT_F_MAJOR = 3.4f;
-        private const float KNOT_F_MINOR = 1.6f;
-        private const float KNOT_F_RISE = 3.6f;
-        private const float KNOT_F_TUBE = 1.0f;
-        private const int KNOT_F_DEPTH = 14;
-        private const int KNOT_F_ARCS = 24;
-
-        /// <summary>Which ink each arc takes, solved against the arcs this knot touches itself at (see <see cref="KNOT_INKS"/>).</summary>
-        private static readonly int[] KNOT_F_INKS = { 0, 1, 2, 3, 2, 1, 3, 0, 3, 2, 1, 0, 1, 3, 2, 1, 2, 3, 0, 1, 2, 0, 2, 3 };
-
-        private static readonly Vector3[] KNOT_F_CURVE = BuildKnotFCurve();
-
-        private static Vector3[] BuildKnotFCurve()
-        {
-            Vector3[] curve = new Vector3[KNOT_SAMPLES];
-
-            for (int s = 0; s < KNOT_SAMPLES; s++)
-            {
-                float t = MathF.Tau * s / KNOT_SAMPLES;
-                float radius = KNOT_F_MAJOR + KNOT_F_MINOR * MathF.Cos(KNOT_F_Q * t);
-
-                curve[s] = new Vector3(
-                    radius * MathF.Cos(KNOT_F_P * t),
-                    KNOT_F_RISE * MathF.Sin(KNOT_F_Q * t),
-                    radius * MathF.Sin(KNOT_F_P * t));
-            }
-
-            return curve;
-        }
-
-        /// <summary><see cref="KnotDistance"/> for the knot in fours.</summary>
-        private static float KnotFDistance(float r, float ang, int i, int depth, out int arc)
-        {
-            float x = r * MathF.Cos(ang);
-            float z = r * MathF.Sin(ang);
-            float y = (i - (depth - 1)) / Constants.SQRT_TWO + KNOT_F_RISE;
-
-            float best = float.MaxValue;
-            int nearest = 0;
-
-            for (int s = 0; s < KNOT_SAMPLES; s++)
-            {
-                Vector3 point = KNOT_F_CURVE[s];
-                float dx = x - point.X, dy = y - point.Y, dz = z - point.Z;
-                float squared = dx * dx + dy * dy + dz * dz;
-
-                if (squared >= best) continue;
-
-                best = squared;
-                nearest = s;
-            }
-
-            arc = (int)MathF.Round((float)nearest * KNOT_F_ARCS / KNOT_SAMPLES) % KNOT_F_ARCS;
-            return MathF.Sqrt(best);
-        }
-
-        /// <summary>
-        /// The knot in fours, played under Knot's own entry (<c>level=Knot levelfile=</c>, 22 shots and the glass every 6):
-        /// 408 balls, 24 groups (one an arc: none of the knot's 36 self-touches fuses two) and four colours where the knot as
-        /// it ships has 325, 12 and three. At that entry the play probe clears it in 19 shots (14 to 22, no deal of sixteen
-        /// out of balls, none lost to the line) and flags nothing, where the shipped one took 11 (9 to 17); the sag probe, on
-        /// the file with the glass at rest, hung it 0 times in 5, its lowest ball dipping 0.45 under the line and cut free.
-        /// The ink table was solved over the arcs' measured contact graph by <c>Tools/LevelGen/knot-inks.py</c>. A tube of 1.15 makes 564 balls and 22
-        /// shots (19 to 27) but swings a fifth as far (0.7 against 3.4) and never nears the line; the field's height moves
-        /// neither figure, since the line is measured from the cluster.
-        /// </summary>
-        private static Design KnotInFours() => new()
-        {
-            File = "KnotFours.json",
-            Name = "KnotFours",
-            Grid = 15,
-            Depth = KNOT_F_DEPTH,
-            FieldLevels = DUNES_FIELD_LEVELS,
-            Scene = SceneKind.Desert,
-            Sky = DUNES_SKY,
-            Music = MUSIC_COIL,
-            Balls = BALLS_COIL,
-            Shots = 22,
-            CeilingStep = 6,
-            Occupied = (r, ang, i, depth) => KnotFDistance(r, ang, i, depth, out _) <= KNOT_F_TUBE,
-            Colour = (r, ang, i, depth) =>
-            {
-                KnotFDistance(r, ang, i, depth, out int arc);
-                return Band(KNOT_F_INKS[arc], new[] { BallType.Type1, BallType.Type7, BallType.Type3, BallType.Type4 });
-            },
-        };
     }
 }
