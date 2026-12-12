@@ -57,7 +57,7 @@ Each chapter's heaviest level that is not its block's first (by balls; the city 
 | Orrery (space) | 10.64 | 10.64 | 0.00 | 12.05 | 12.06 | +0.01 |
 | Turbine (city) | 11.36 | 11.36 | 0.00 | **17.97** over | **17.82** over | −0.15 |
 
-- **`Low` holds the 16.1 ms budget on all fifteen.** The tightest are the mountain (Spyglass, 0.20 ms to spare), the dream (0.72) and the meadow, the first chapter (0.96). **`Medium` fits only space**; the Grid misses by 0.73. `High` is not in the table; on 2026-09-23 it missed the panel by 1.2–3.7×.
+- **`Low` held the 16.1 ms budget on all fifteen on 2026-11-26, and no longer holds it on the mountain** (Spyglass 16.14 on 2026-12-12, "v1.0's seven scenes" below, #1359). The tightest then were the mountain (Spyglass, 0.20 ms to spare), the dream (0.72) and the meadow, the first chapter (0.96). **`Medium` fits only space**; the Grid misses by 0.73. `High` is not in the table; on 2026-09-23 it missed the panel by 1.2–3.7×.
 - **The dream is the one chapter more than a quarter of a millisecond dearer than on v0.6.1**: Diadem +0.45 at `Low` and +1.36 at `Medium`. Not narrowed to a merge; its glass solids changed twice in the span (#1126, #1219). Where each chapter's cost goes is in its scene's document.
 - **A build's two runs agree to 0.1 ms or better on all but three rows**: Orrery at `Low` on `main` (11.61 against 10.64), and at `Medium` Spyglass on `main` (27.09 against 24.42) and Caldera on v0.6.1 (29.69 against 29.14). Even so a figure above is that afternoon's floor; **the steps are the comparison**.
 - ⚠ **Amphora can read 1.5 ms apart between sessions** of one day, build, tier and view: 15.14–15.23 in the table's session, then 15.59–15.73 in some later runs and 16.63–16.84, over the budget, in others (its vinyl runs split the same way, 13.26–13.27 and 13.97–14.07). Unexplained: the session seed, the camera and other processes' CPU are ruled out. Spyglass read 15.85–15.90 in the later session, as in the table. An Amphora step across sessions therefore says nothing under 1.5 ms.
@@ -65,6 +65,23 @@ Each chapter's heaviest level that is not its block's first (by balls; the city 
 - **The owner's rulings on `Low`**: it gave up the grass's relief and the banks' texture (#1028), and it keeps the far plane #551 asked for (2026-09-29), which the mountain, the tightest row, carries. **Do not shorten it to win time back.**
 - `colourcue=none` (the pre-#737 gores) is not the cheaper path on the APU: +2.5 ms on Girandole, +0.0 on Pendulum (2026-10-17).
 - **Front end at `Low`** (2026-09-29, 55 s per scene, orbit spreads of 4–6 ms): five of twenty scenes miss 16.1 ms (Mars 17.88, savanna 17.57, tropical 16.83, outback 16.82, polar 16.18); **left by the owner's ruling: the menu is not worked on for `Low`.**
+
+### v1.0's seven scenes on 2026-12-12 (#1359)
+
+The table's seven levels of v1.0's scenes, at `Low` under the same conditions: e80baa3a (the `main` above) beside `main` at a1f97edf, `history-sweep.ps1 -ByLevel`, the minimum of each build's two runs, on AC with the battery not charging. ms:
+
+| level (scene) | e80baa3a | a1f97edf | step |
+|---|---|---|---|
+| Umbrella (aurora) | 14.36 | 14.33 | −0.03 |
+| Spring (cavern) | 15.48 | 15.70 | +0.22 |
+| Amphora (meadow) | 15.68 | 16.01 | +0.33 |
+| Spyglass (mountain) | 15.83 | **16.14** over | +0.31 |
+| SafetyNet (big top) | 13.96 | 14.38 | +0.41 |
+| Ghost (neon city) | 14.40 | 14.36 | −0.04 |
+| Pendulum (desert) | 13.92 | 14.29 | +0.37 |
+
+- **Five scenes are 0.22–0.41 ms dearer, and the mountain is over the budget.** A build's two runs agree to 0.02 ms on all but Umbrella (14.33 and 15.40), so the steps are real; a step of one size in five unrelated scenes points at a cost they share, not narrowed to a merge yet (#1359). Ghost's level was redrawn in the span (#1278), so its row compares two levels.
+- e80baa3a reads up to 0.5 ms above its own figure in the table on some rows (Spring 15.48 against 15.01, Amphora 15.68 against 15.14): another session, trap 14. Compare the steps.
 
 ## The mid desktop: GTX 1060 6 GB, Ryzen 5 3600 (#1031)
 
