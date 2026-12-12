@@ -29,12 +29,13 @@ Pravidla:
 
 ## 2026-12-12 — #1278 Neon City: změřeno, Ghost povýšen, Tetra ze čtyř kostek — desktop RDT-PC, Claude Code
 
-- Neon City změřena (tabulka v #1278): Cabinet, Cube a Globe víc prohrají, Giza je loterie.
+- Měření kapitoly v #1278; Giza je loterie.
 - majitel: v1.0 levely dohratelné **bez power-upů**; sklo zůstává (#1263).
 - **Ghost povýšen** (kotva z bloků, bez červené; dřív šel shodit dvěma ranami shora): „dobrý“, 11 pokusů, ke konci kapitoly. Rozpočet 41.
-- **Tetra povýšena** (čtyři stejné kostky: rám, světlá linka, fialové pole, sklo vlevo nahoře vpředu a vzadu; bez červené): „vypadá dobře“, delší, ale rychlá, barva se dá připojit z každého úhlu; středně těžká, do půlky kapitoly. Jeho 23 a 22 ran, rozpočet 32 (sonda 29 + 3).
-- ⚠ Barva jen v malé kresbě se rozdává jako barva těla (Ghost bez černé: 14 % kol bez cíle). Skupiny u kotvy: `Research/Level-Length/anchor-groups.py`.
-- Otevřené: Cabinet, Cube, Globe; pořadí kapitoly (Ghost ke konci, Tetra do půlky) až po celé kapitole.
+- **Tetra povýšena** (čtyři stejné kostky: rám, světlá linka, fialové pole, sklo vlevo nahoře vpředu a vzadu; bez červené): „vypadá dobře“, delší, ale rychlá, barva se dá připojit z každého úhlu; středně těžká, do půlky kapitoly. Rozpočet 32.
+- ⚠ Barva jen v malé kresbě se rozdává jako barva těla. Skupiny u kotvy: `Research/Level-Length/anchor-groups.py`.
+- Cabinet („bedna s náhodnými neladícími barvami“) → prototyp **`Twist`**: stuha v kruhu se třemi půlzákruty, neonový okraj (azurová, zelená), tmavé tělo; visí za celý horní okraj (za tři sloupky prohrála 7 ze 16). Sonda 35, vstup Cabinet 38.
+- Otevřené: `twist.cmd`; Cube, Globe; pořadí kapitoly až po celé kapitole.
 
 ## 2026-12-11 — #1278 Knot povýšen, Poušť hotová — desktop RDT-PC, Claude Code
 

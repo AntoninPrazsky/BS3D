@@ -1126,7 +1126,7 @@
       "file": "Cabinet.json",
       "name": "Cabinet",
       "block": "The Arcade",
-      "shots": 60,
+      "shots": 38,
       "minStars": 184,
       "ceilingStep": 16,
       "par": 65
