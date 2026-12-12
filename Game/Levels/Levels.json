@@ -1144,7 +1144,7 @@
       "file": "Tetra.json",
       "name": "Tetra",
       "block": "The Arcade",
-      "shots": 58,
+      "shots": 22,
       "minStars": 187,
       "ceilingStep": 10,
       "par": 40

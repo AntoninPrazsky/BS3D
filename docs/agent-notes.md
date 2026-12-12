@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-12 — #1278 Neon City: změřeno, Tetra se sklem (prototyp) — desktop RDT-PC, Claude Code
+
+- Vlastník vybral Neon City (Arcade) jako další kapitolu. Změřeno v dodané podobě (16 rozdání): délka sedí, slabiny jsou jinde (Cabinet, Cube a Globe víc prohrají než dohrají, Giza loterie, 8–10 barev). Tabulka je v #1278.
+- Majitel hrál Tetru a Ghost. **Tetra** zábavná, napětí u čáry; tmavě modrá uvnitř bez cesty, proto chce sklo. **Ghost** jde shodit dvěma ranami do kotvy (prstence fialová/červená). Červená k duchovi nesedí (#1349).
+- majitel: v1.0 cílí na levely zábavně dohratelné **bez power-upů**, ladit power-upy až po prvních hráčích. Sklo zůstává.
+- **Hotovo:** prototyp `TetraGlass` (8 párů skla, jeden na každé stěně), vstup Tetra 22 ran (dřív 58). Probe: 17 (10–22).
+- Otevřené: jeho hra `tetra-glass.cmd`, pak Ghost; Cabinet, Cube a Globe hraje.
+
 ## 2026-12-11 — #1278 Knot povýšen, Poušť hotová — desktop RDT-PC, Claude Code
 
 - Vlastník: zábavný, tvar dobrý („propletené párky“), komplexní a přitom nevelký; nožička se prohoupne skrz čáru a on zbytek odstřelí do 3 s; jasný tvar dává orientaci. „Hra o čase a prostoru, o pohybu kanonem, ne jen o míření“ — zapsáno v `levels-and-campaign.md` („What the game is“).
