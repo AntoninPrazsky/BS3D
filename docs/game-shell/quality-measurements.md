@@ -82,7 +82,7 @@ The table's seven levels of v1.0's scenes, at `Low` under the same conditions: e
 
 - ⚠ **The later rows of this table are inflated by the sweep's own drift**, though each build's two runs agree to 0.02 ms: Pendulum, measured last, about 35 minutes in, read +0.37, and **+0.14 (12.66 → 12.80) measured alone in a fresh session**; Amphora, measured third, reproduced (+0.30, 15.24 → 15.54). Back to back is not enough for a step on the APU: re-measure a late row alone before it decides anything (trap 14).
 - **The mountain is over the budget mostly through its level**: Spyglass's rings (b0286bf9). Today's build on the 2026-11-26 file reads 15.97–16.09 and on its own 16.16–16.40 (`levelfile=`, alternated). The other levels' files move them by −0.05 (Spring) to +0.10 (SafetyNet, its wool).
-- **The meadow lost 0.30 ms at `Low` to code, in its work of 2026-12-10** (between 979678f1 and a1f97edf; Amphora's file did not change; the five points before it are flat within ±0.09). Not narrowed further yet (#1359).
+- **The meadow lost 0.30 ms at `Low` to code, in its work of 2026-12-10, nearly all of it to the flowers' drift read twice** (f67fada3: Amphora +0.23, Pennant +0.24, every other merge within ±0.05; Amphora's file did not change). It stays, inside the budget: "On the reference APU at `Low`" in [the meadow](../scenes/meadow.md).
 - The code of the whole window costs Pendulum, its level pinned, +0.07 ms, with no step.
 - e80baa3a reads up to 0.5 ms above its own figure in the table on some rows (Spring 15.48 against 15.01, Amphora 15.68 against 15.14): another session, trap 14. Compare the steps.
 

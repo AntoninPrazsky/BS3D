@@ -270,6 +270,7 @@ The desktop's `Low` figures above move by hundredths; the reference APU's move b
 - **+0.66, the bark's relief in the same program** (#980, with the merges of 25 October morning; Pendulum +0.15).
 - **+0.94 in the window of 25 October evening** that holds the park bench (#1022) and the overview focus (#1006), while Pendulum got 0.49 cheaper; not taken apart.
 - **−0.61, the brook from its spring** (#979: the patch a fifth as long).
+- **+0.23, the flowers' drift read twice** (#1340's flowers, f67fada3; #1359): Amphora 15.18 → 15.42 ms and Pennant 12.51 → 12.76, every other merge of 2026-12-10 within ±0.05. It is the field's roll of a big flower at its cell's middle (`MeadowFlowerIn`, above), about 100 more of `MeadowReducedPS`'s 1 368 instruction slots. It stays: Amphora reads 15.5 ms, inside the budget, and read by the cell the small flowers and the far tint would step. The standing flowers' test the field carries behind `FlowerStand.x` is never taken at `Low` and more than doubles that program (3 580 slots, 19 temps where it had 17), and it costs nothing there (−0.02 and +0.03 ms).
 
 The stone's, the relief's and the straw's (#971) share went with the plant programs (#1028): Amphora's `Low` reads 16.22 ms beside v0.4.0's 15.18 in one session.
 
