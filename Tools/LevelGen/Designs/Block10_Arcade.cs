@@ -537,7 +537,10 @@ namespace BS3D.Tools.LevelGen
             Sky = ARCADE_SKY,
             Music = MUSIC_ARCADE,
                 Balls = BALLS_ARCADE,
-            Shots = 56,
+            //38 since #1278 (2026-12-12; it shipped at 56): the play probe's 35 shots on GhostNeon plus three, the
+            //stricter rule of #1279, so the owner plays the prototype at the budget it would keep. His clears of
+            //the shipped Ghost (19, 9, 6, 5) were its two-shot anchor, not its length.
+            Shots = 38,
             //#288: 9 until the owner reported this level losing to the line rather than to the budget. Ghost
             //has the block's SMALLEST clearance - GHOST_DEPTH 14 in ARCADE_FIELD 18 leaves four empty levels,
             //measured 3.96 units over the line - and at 9 the budget bought six descents, 3.60 of that 3.96.
@@ -605,6 +608,62 @@ namespace BS3D.Tools.LevelGen
             return Band(SectorIndex(ang, 0f, GHOST_SECTORS) / GHOST_BLOCK_ARC
                         + (depth - 1 - i) / GHOST_BLOCK_LEVELS, GHOST_BODY);
         }
+
+        //THE GHOST'S PROTOTYPE (#1278; the owner on playing Ghost as shipped, 2026-12-12). Two things he found.
+        //(1) "Back the gun off as far as it goes and shoot straight into the course nearest the ceiling": the
+        //cap and the course under it are concentric Rings, one group a colour, so a magenta and a red cut all
+        //661 balls down (ClearProbe: 2 shots; his clears 19, 9, 6 and 5). Here those two courses are cut into
+        //blocks of GHOST_CAP_BLOCK cells on a side in the body's three colours, the sum of the block indices
+        //choosing the colour, so no block meets its own colour across a level step (blocks one apart differ by
+        //one, blocks one apart on the diagonal by two): eight groups hold the anchor course where two did, and
+        //ClearProbe finds no clear under four (its beam line takes ten).
+        //(2) "Magenta suits the neon city, but red does not suit a ghost": the red's place goes to the city's
+        //cyan, and the black stays, in the shipped order (so one black body block still meets the right eye's
+        //pupils). ⚠ Black has to stay in the body: with a silver in its place the white and the black stood in
+        //the eyes alone, the deal sent them evenly with the body's colours, and the play probe found nowhere to
+        //send them in 14 % of its rounds where this palette leaves 5 % (and under the city's light the silver
+        //read nearly as dark as the black).
+        private static readonly BallType[] GHOST_NEON_BODY = { BallType.Type6, BallType.Type5, BallType.Type8 };   //magenta, cyan, black
+
+        //A block's side in cells. The quarter cell added before the floor keeps every boundary off a row of cells
+        //of either parity (a shifted level's offsets are whole, an unshifted one's halves), PolarBlock's rule.
+        private const float GHOST_CAP_BLOCK = 2f;
+        private const float GHOST_CAP_BLOCK_OFFSET = 0.25f;
+
+        /// <summary>
+        /// <see cref="Ghost"/> with an anchor of blocks and a ghost's colours (<see cref="GHOST_NEON_BODY"/>), a
+        /// prototype in no set (#1278), played under Ghost's own entry.
+        /// </summary>
+        private static Design GhostNeon()
+        {
+            Design design = Ghost();
+            design.File = "GhostNeon.json";
+            design.Name = "GhostNeon";
+            design.Colour = GhostNeonColour;
+            return design;
+        }
+
+        private static BallType GhostNeonColour(float r, float ang, int i, int depth)
+        {
+            //The eyes are the shipped ones, white and black (every cell of an eye's window is one or the other)
+            if (GhostEyeAt(r, ang, i)) return GhostColour(r, ang, i, depth);
+
+            if (i >= GHOST_RING_FROM)
+            {
+                int bx = (int)MathF.Floor((r * MathF.Cos(ang) + GHOST_CAP_BLOCK_OFFSET) / GHOST_CAP_BLOCK);
+                int bz = (int)MathF.Floor((r * MathF.Sin(ang) + GHOST_CAP_BLOCK_OFFSET) / GHOST_CAP_BLOCK);
+
+                return Band(bx + bz, GHOST_NEON_BODY);
+            }
+
+            return Band(SectorIndex(ang, 0f, GHOST_SECTORS) / GHOST_BLOCK_ARC
+                        + (depth - 1 - i) / GHOST_BLOCK_LEVELS, GHOST_NEON_BODY);
+        }
+
+        /// <summary>Whether a cell is inside one of the two eyes' windows, the test <see cref="GhostColour"/> opens with.</summary>
+        private static bool GhostEyeAt(float r, float ang, int i) =>
+            i >= GHOST_EYE_BOTTOM && i <= GHOST_EYE_TOP && r * MathF.Sin(ang) > 0f
+            && GhostEyeColumn(r * MathF.Cos(ang)) >= 0;
 
         /// <summary>
         /// Which of an eye's three columns a cell is in, or -1 for neither eye. Both eyes read their bitmap

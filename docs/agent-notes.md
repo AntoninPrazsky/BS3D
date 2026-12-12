@@ -20,13 +20,13 @@ Pravidla:
 
 ---
 
-## 2026-12-12 — #1278 Neon City: změřeno, Tetra se sklem (prototyp) — desktop RDT-PC, Claude Code
+## 2026-12-12 — #1278 Neon City: změřeno, prototypy Tetra se sklem a Ghost — desktop RDT-PC, Claude Code
 
-- Vlastník vybral Neon City (Arcade) jako další kapitolu. Změřeno v dodané podobě (16 rozdání): délka sedí, slabiny jsou jinde (Cabinet, Cube a Globe víc prohrají než dohrají, Giza loterie, 8–10 barev). Tabulka je v #1278.
-- Majitel hrál Tetru a Ghost. **Tetra** zábavná, napětí u čáry; tmavě modrá uvnitř bez cesty, proto chce sklo. **Ghost** jde shodit dvěma ranami do kotvy (prstence fialová/červená). Červená k duchovi nesedí (#1349).
-- majitel: v1.0 cílí na levely zábavně dohratelné **bez power-upů**, ladit power-upy až po prvních hráčích. Sklo zůstává.
-- **Hotovo:** prototyp `TetraGlass` (8 párů skla, jeden na každé stěně), vstup Tetra 22 ran (dřív 58). Probe: 17 (10–22).
-- Otevřené: jeho hra `tetra-glass.cmd`, pak Ghost; Cabinet, Cube a Globe hraje.
+- Neon City změřena (tabulka v #1278): délka sedí; Cabinet, Cube a Globe víc prohrají, Giza je loterie.
+- majitel: v1.0 cílí na levely dohratelné **bez power-upů**, power-upy až po prvních hráčích; sklo zůstává (#1263).
+- **Hotovo:** `TetraGlass` (8 párů skla; navy uvnitř nemělo kam), Tetra 22 ran. `GhostNeon`: kotva z bloků 2×2 ve třech barvách (8 skupin místo 2: šel shodit dvěma ranami), červená → azurová, Ghost 38 ran.
+- ⚠ Barva jen v malé kresbě se rozdává stejně často jako barva těla: bez černé v těle 14 % kol bez cíle. Skupiny u kotvy: `Research/Level-Length/anchor-groups.py` (Globe 2, Giza 2, Cube 4).
+- Otevřené: jeho hra `tetra-glass.cmd`, `ghost-neon.cmd`; Cabinet, Cube, Globe.
 
 ## 2026-12-11 — #1278 Knot povýšen, Poušť hotová — desktop RDT-PC, Claude Code
 

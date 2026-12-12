@@ -1117,7 +1117,7 @@
       "file": "Ghost.json",
       "name": "Ghost",
       "block": "The Arcade",
-      "shots": 56,
+      "shots": 38,
       "minStars": 183,
       "ceilingStep": 14,
       "par": 50
