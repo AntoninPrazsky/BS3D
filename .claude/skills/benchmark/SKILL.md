@@ -43,7 +43,7 @@ and a quit in `Stats.json`, which online scores send to the server (#709).
 build's two runs sit minutes apart. Pass-ordered (the default), a 15-level sweep put each build's two runs 25
 minutes apart, and half an hour in the laptop slowed by up to 50 % and stayed slow (cheap levels compressed towards
 12–13 ms, trap 14): the steps it read between v0.4.0 and v0.5.0 were up to 2 ms off, three of them with the wrong
-sign. By level, the same builds' two runs agreed to 0.1–0.3 ms on most levels. **`-Paths`** (one comma string of pathspecs, `':(glob)**/*Meadow*'`) picks the
+sign. By level, the same builds' two runs agreed to 0.1–0.3 ms on most levels. ⚠ **By level still lets a late level's STEP grow** (#1359): in a seven-level sweep the last level, Pendulum, read +0.37 ms with both builds' runs agreeing to 0.02, and +0.14 measured alone in a fresh session, while the third level reproduced. Re-measure a level alone before its step decides anything, and keep a sweep to the levels that question needs. **`-Paths`** (one comma string of pathspecs, `':(glob)**/*Meadow*'`) picks the
 `-Points` among only the merges that touched those files, which is how one scene's step is narrowed.
 
 **A Testbed figure standing in for a lower tier** passes that tier's switches itself: the Testbed draws the authored (`High`) look by default, `finemeshes`, the city's window reflections (`cityreflect=1`, #1065) and the gun's worn metal (`wear=1`, #1199; `wear=0` is the lower tiers' plain material) included, so `ssaa=1` alone is not `Medium`.

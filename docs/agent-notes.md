@@ -20,6 +20,13 @@ Pravidla:
 
 ---
 
+## 2026-12-12 — #1359 #1323 referenční APU: Low na sedmi scénách v1.0, logo na Medium — notebook ThinkPad, Claude Code
+
+- Hotovo: Low od 26. 11. (e80baa3a) proti a1f97edf. **Hory přes rozpočet** (Spyglass 16,2–16,4 ms), hlavně kvůli novým kruhům v levelu. **Louka zdražila o 0,30 ms v kódu z 10. 12.** (mezi 979678f1 a a1f97edf). Zbytek kódu za dva týdny dělá +0,07. Logo z #1323 na Medium nestojí nic (+0,12/−0,01). Tabulky jsou v #1359, #1323 a `quality-measurements.md`.
+- ⚠ Úroveň měřená pozdě ve sweepu ukáže nafouknutý krok i s `-ByLevel` (Pendulum +0,37, sám +0,14). Zapsáno ve skillu `benchmark`.
+- ⚠ `levelfile=` se starým souborem levelu oddělí cenu levelu od ceny kódu bez nových buildů.
+- Otevřené: #1359 další kolo na Amphoře (příkaz je v issue, ~45 min notebooku), pak co vrátit.
+
 ## 2026-12-12 — #1360 hudební model ACE Music V1 Flash proti 2B turbo — desktop RDT-PC, Claude Code
 
 - Hotovo: model od autorů ACE-Step (z 11. 12.) běží na 6900 XT přes jejich binárky s Vulkanem, asi 2 min na 2 min hudby, ~12 GB karty. Instalace je mimo repo v `AI\acemusic`. Pět zadání z #1087, slepá stránka a měření jsou v #1360.
