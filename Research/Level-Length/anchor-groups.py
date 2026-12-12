@@ -52,11 +52,12 @@ def groups(cells, offset):
     return seen, gid
 
 
-for path in sys.argv[1:]:
-    cells, depth, offset = load(path)
-    seen, n = groups(cells, offset)
-    top = [p for p in cells if p[2] == depth - 1]
-    anchor = {seen[p] for p in top if p in seen}
-    colours = {cells[p][0] for p in top}
-    print(f"{path.split('/')[-1]:28s} balls {len(cells):4d}  groups {n:3d}  anchor cells {len(top):3d}  "
-          f"anchor groups {len(anchor):3d}  anchor colours {len(colours)}")
+if __name__ == "__main__":
+  for path in sys.argv[1:]:
+      cells, depth, offset = load(path)
+      seen, n = groups(cells, offset)
+      top = [p for p in cells if p[2] == depth - 1]
+      anchor = {seen[p] for p in top if p in seen}
+      colours = {cells[p][0] for p in top}
+      print(f"{path.split('/')[-1]:28s} balls {len(cells):4d}  groups {n:3d}  anchor cells {len(top):3d}  "
+            f"anchor groups {len(anchor):3d}  anchor colours {len(colours)}")

@@ -27,14 +27,14 @@ Pravidla:
 - ⚠ Zvuk ověříš bez reproduktorů: ztlum výstup a čti měřič relace procesu (Core Audio, `IAudioMeterInformation`).
 - Otevřené: desktop s touto změnou neměřen; Pi a telefon beze změny.
 
-## 2026-12-12 — #1278 Neon City: změřeno, prototypy Tetra se sklem a Ghost — desktop RDT-PC, Claude Code
+## 2026-12-12 — #1278 Neon City: změřeno, Ghost povýšen, Tetra ze čtyř kostek — desktop RDT-PC, Claude Code
 
-- Neon City změřena (tabulka v #1278): délka sedí; Cabinet, Cube a Globe víc prohrají, Giza je loterie.
-- majitel: v1.0 cílí na levely dohratelné **bez power-upů**, power-upy až po prvních hráčích; sklo zůstává (#1263).
-- **Hotovo:** `TetraGlass` (8 párů skla; navy uvnitř nemělo kam), Tetra 22 ran. `GhostNeon`: kotva z bloků 2×2 ve třech barvách (8 skupin místo 2: šel shodit dvěma ranami), červená → azurová, Ghost 38 ran.
-- ⚠ Barva jen v malé kresbě se rozdává stejně často jako barva těla: bez černé v těle 14 % kol bez cíle. Skupiny u kotvy: `Research/Level-Length/anchor-groups.py` (Globe 2, Giza 2, Cube 4).
-- **Ghost povýšen**: majitel „dobrý“, shora se už odříznout nedá, jde se postupně; 11 pokusů, „občas frustrující“, patří ke konci kapitoly (pořadí až po celé kapitole). Rozpočet 41 (jeho 35 + 6).
-- Otevřené: Tetra znovu (barvy a vzor: magenta k červené nesedí, sklo působí náhodně); Cabinet, Cube, Globe.
+- Neon City změřena (tabulka v #1278): Cabinet, Cube a Globe víc prohrají, Giza je loterie.
+- majitel: v1.0 levely dohratelné **bez power-upů**; sklo zůstává (#1263).
+- **Ghost povýšen** (kotva z bloků, bez červené; dřív šel shodit dvěma ranami shora): „dobrý“, 11 pokusů, ke konci kapitoly. Rozpočet 41.
+- **`TetraMinos`**: čtyři stejné kostky (rám, světlá linka, fialové pole, sklo vlevo nahoře vpředu a vzadu), bez červené. ⚠ Sonda 29 ran proti 14: nic nepadá, rány = skupiny. Vstup Tetra 32.
+- ⚠ Barva jen v malé kresbě se rozdává jako barva těla (Ghost bez černé: 14 % kol bez cíle). Skupiny u kotvy: `Research/Level-Length/anchor-groups.py`.
+- Otevřené: `tetra-minos.cmd`; Cabinet, Cube, Globe.
 
 ## 2026-12-11 — #1278 Knot povýšen, Poušť hotová — desktop RDT-PC, Claude Code
 

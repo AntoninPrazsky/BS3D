@@ -958,9 +958,9 @@ namespace BS3D.Tools.LevelGen
         /// it orphans face interiors only, everything else being held by a perimeter.
         /// </para>
         /// <para>
-        /// Budget 22 (#1278, 2026-12-12; it shipped at 58): the owner's clears of 17 and 14 shots plus six, the
-        /// stricter rule of #1279, where the play probe clears in 14 (10 to 17). Drawn first at 58 shots against a
-        /// target near 40 standing groups (1.45 a group); it stands at 22. <b>Check first</b>:
+        /// Budget 32 while <see cref="TetraMinos"/> is played under this entry (#1278, 2026-12-12): its play probe
+        /// at 29 (25 to 37) plus three. This design alone stood at 22, the owner's clears of 17 and 14 shots plus
+        /// six where the probe clears in 14 (10 to 17); it shipped at 58. <b>Check first</b>:
         /// magenta/red percolation over the one continuous exterior shell - bar and stem are a single surface
         /// - whose tuned fallback is the spec's own, promoting every third field block to yellow(7) AND
         /// swapping <see cref="TETRA_HIGHLIGHT"/> to cyan(5) in the same edit, white and yellow being a
@@ -979,50 +979,112 @@ namespace BS3D.Tools.LevelGen
             Sky = ARCADE_SKY,
             Music = MUSIC_ARCADE,
                 Balls = BALLS_ARCADE,
-            Shots = 22,
+            Shots = 32,
             CeilingStep = 10,
             OccupiedBlock = (x, z, i, depth) => TetraShell(x, z, i),
             BlockColour = TetraColour,
         };
 
-        //THE TETROMINO'S GLASS (#1278, the owner on playing Tetra as shipped, 2026-12-12): "a bad deal can leave a
-        //dark blue loaded while the dark blue is inside the map", the navy of the two partitions once the outside's
-        //is gone. A pair of glass is where a ball that suits nothing goes without breaking the streak: a landing
-        //beside one makes three in any colour. Eight pairs, each in the middle of a face so no bevel line runs
-        //through it, and every face the gun walks past carries one: the stem's four walls in a pinwheel at its
-        //middle course, the bar's two long walls in opposite outer bays and its two ends, all on the bar's second
-        //wall course, so a pair is in reach low and high from every bearing. None on the top plate (the anchor) and
-        //none on the stem's top ring (the rim weld, the level's swing).
-        private const int TETRA_GLASS_STEM_LEVEL = 3;
-        private const int TETRA_GLASS_BAR_LEVEL = TETRA_BAR_FLOOR + 2;
+        //THE TETROMINO IN FOUR MINOS (#1278; the owner on playing it with glass, 2026-12-12): "magenta does not
+        //suit red here", the glass "looks randomly placed", and "the pattern of the T's front and back walls makes
+        //no sense to me". A T is four cubes, and this one is built as four already, TETRA_MINO cells a side: the
+        //bar's three bays and the stem under the middle one. So every side of every cube is drawn the same, as a
+        //Tetris mino: a dark frame down both sides and along the bottom, a light bevel inside it along the top
+        //and down the left, a field of the T's own purple, and on the T's front and back, where a Tetris
+        //sprite's picture is, a glint of two glass panes in the field's top left corner. The red goes. Where two
+        //minos meet on the flat of the bar, their two dark sides stand together as the groove between two
+        //blocks, and the middle bay's sides line up with the stem's under it. Each face's left is taken along one
+        //circulation round the cube, so every face reads the same from outside, and every corner is dark from
+        //both of its faces.
+        //Why it holds: a mino's light L never touches another's (two dark columns stand between them), its dark
+        //L is broken at the bottom left where the light column runs down, and the wall's first course under the
+        //anchor (the one the walls hang from, Tetra's remarks) is dark, light, glass and purple on every face,
+        //never one colour round the bar.
+        //⚠ It is twice as long as the bands it replaces: the play probe at 29 shots (25 to 37) against 14. A
+        //framed tile is three groups, and nothing falls when one goes, every face hanging from its own top
+        //course, so the shots follow the 30 groups; the bands were quick by large lucky releases (LOTTERY).
+        private const int TETRA_MINO = 5;
+        private const int TETRA_MINO_ROWS = 7;                      //a side face, the plates' own borders included
+        private const BallType TETRA_MINO_FIELD = BallType.Type6;   //magenta, the T's purple
+        private const int TETRA_GLINT_COLUMN = 2;
+        private const int TETRA_GLINT_FIRST_ROW = 1;
+        private const int TETRA_GLINT_ROWS = 2;
 
-        private static readonly (int X, int Z, int I)[] TETRA_GLASS =
-        {
-            (7, TETRA_Z0, TETRA_GLASS_STEM_LEVEL), (8, TETRA_Z0, TETRA_GLASS_STEM_LEVEL),
-            (TETRA_STEM_X1, 7, TETRA_GLASS_STEM_LEVEL), (TETRA_STEM_X1, 8, TETRA_GLASS_STEM_LEVEL),
-            (8, TETRA_Z1, TETRA_GLASS_STEM_LEVEL), (9, TETRA_Z1, TETRA_GLASS_STEM_LEVEL),
-            (TETRA_STEM_X0, 8, TETRA_GLASS_STEM_LEVEL), (TETRA_STEM_X0, 9, TETRA_GLASS_STEM_LEVEL),
-            (2, TETRA_Z0, TETRA_GLASS_BAR_LEVEL), (3, TETRA_Z0, TETRA_GLASS_BAR_LEVEL),
-            (13, TETRA_Z1, TETRA_GLASS_BAR_LEVEL), (14, TETRA_Z1, TETRA_GLASS_BAR_LEVEL),
-            (TETRA_BAR_X0, 7, TETRA_GLASS_BAR_LEVEL), (TETRA_BAR_X0, 8, TETRA_GLASS_BAR_LEVEL),
-            (TETRA_BAR_X1, 8, TETRA_GLASS_BAR_LEVEL), (TETRA_BAR_X1, 9, TETRA_GLASS_BAR_LEVEL),
-        };
+        //The top plate is the one face the gun never sees (it lies against the glass), and in one colour it joined
+        //the walls' top courses into one network; so it is blocks of TETRA_ANCHOR_BLOCK cells in purple and navy,
+        //which holds the anchor with many groups. The bar's floor shows from below as the outer minos' undersides,
+        //a purple field with a light line where each meets the middle bay, and the stem's bottom as a purple field.
+        //The partitions are purple: navy there joined the grooves on both faces into one network.
+        private const int TETRA_ANCHOR_BLOCK = 2;
+        private static readonly BallType[] TETRA_ANCHOR = { TETRA_MINO_FIELD, TETRA_SHADOW };
 
         /// <summary>
-        /// <see cref="Tetra"/> with eight pairs of glass on its skin (<see cref="TETRA_GLASS"/>), a prototype in no
-        /// set (#1278), played under Tetra's own entry.
+        /// <see cref="Tetra"/> drawn as four minos (<see cref="TetraMinoColour"/>) with a glint of glass on each
+        /// one's front and back, a prototype in no set (#1278), played under Tetra's own entry.
         /// </summary>
-        private static Design TetraGlass()
+        private static Design TetraMinos()
         {
             Design design = Tetra();
-            design.File = "TetraGlass.json";
-            design.Name = "TetraGlass";
-            design.Shots = 22;
-            design.BlockKind = (x, z, i, depth) => Array.IndexOf(TETRA_GLASS, (x, z, i)) >= 0
-                ? BallKind.Transparent
-                : BallKind.Normal;
+            design.File = "TetraMinos.json";
+            design.Name = "TetraMinos";
+            design.BlockColour = TetraMinoColour;
+            design.BlockKind = (x, z, i, depth) => TetraGlint(x, z, i) ? BallKind.Transparent : BallKind.Normal;
             return design;
         }
+
+        /// <summary>
+        /// Whether a shell cell is on a side face, the plates' borders included, and where: <paramref name="p"/>
+        /// along one circulation round the cube (front -x, left end +z, back +x, right end -z), so a face's left
+        /// is its left seen from outside on all four (from the stand the light line stands on the left; the
+        /// other way round it stood on the right), and <paramref name="r"/> the row from the face's top.
+        /// False for the plates' insides and the partitions.
+        /// </summary>
+        private static bool TetraSide(int x, int z, int i, out int p, out int r)
+        {
+            bool bar = i >= TETRA_BAR_FLOOR;
+            int x0 = bar ? TETRA_BAR_X0 : TETRA_STEM_X0;
+            int x1 = bar ? TETRA_BAR_X1 : TETRA_STEM_X1;
+            r = (bar ? TETRA_TOP : TETRA_BAR_FLOOR - 1) - i;
+
+            if (TetraPartition(x, z, i)) p = -1;
+            else if (z == TETRA_Z0) p = x1 - x;
+            else if (x == x0) p = z - TETRA_Z0;
+            else if (z == TETRA_Z1) p = x - x0;
+            else if (x == x1) p = TETRA_Z1 - z;
+            else p = -1;
+
+            return p >= 0;
+        }
+
+        private static BallType TetraMinoColour(int x, int z, int i)
+        {
+            if (!TetraSide(x, z, i, out int p, out int r))
+            {
+                if (TetraPartition(x, z, i)) return TETRA_MINO_FIELD;
+                if (i == TETRA_TOP)
+                    return Band((x - TETRA_BAR_X0) / TETRA_ANCHOR_BLOCK + (z - TETRA_Z0) / TETRA_ANCHOR_BLOCK,
+                                TETRA_ANCHOR);
+                if (i == TETRA_BAR_FLOOR && (x == TETRA_PARTITION_LEFT || x == TETRA_PARTITION_RIGHT))
+                    return TETRA_HIGHLIGHT;
+                return TETRA_MINO_FIELD;
+            }
+
+            int m = p % TETRA_MINO;
+            if (m == 0 || m == TETRA_MINO - 1) return TETRA_SHADOW;
+            if (r == 0 || m == 1) return TETRA_HIGHLIGHT;
+            if (r == TETRA_MINO_ROWS - 1) return TETRA_SHADOW;
+            return TETRA_MINO_FIELD;
+        }
+
+        /// <summary>
+        /// Whether a cell is a mino's glint: two panes down the field's top left corner, on the T's front and
+        /// back, the faces its picture is drawn on.
+        /// </summary>
+        private static bool TetraGlint(int x, int z, int i) =>
+            (z == TETRA_Z0 || z == TETRA_Z1)
+            && TetraSide(x, z, i, out int p, out int r)
+            && p % TETRA_MINO == TETRA_GLINT_COLUMN
+            && r >= TETRA_GLINT_FIRST_ROW && r < TETRA_GLINT_FIRST_ROW + TETRA_GLINT_ROWS;
 
         private static bool TetraShell(int x, int z, int i)
         {
