@@ -20,6 +20,13 @@ Pravidla:
 
 ---
 
+## 2026-12-12 — #1359 #1299 #1282 #1324 #592 referenční APU, druhé kolo — notebook ThinkPad, Claude Code
+
+- Hotovo: **louka +0,30 ms na Low = kytky čtené ve středu buňky** (f67fada3, #1340): noise driftu podruhé, +100 ze 1 368 slotů `MeadowReducedPS`. Zůstává, je v rozpočtu. Mrtvý test stojících kytek na Low program zdvojí (3 580 slotů), ale nestojí nic.
+- APU: dělení listových programů (#1299) −0,2 až −0,3 ms na Medium i Low. Prolínání stromů v Auroře (#1282) +0,22 na Low a +0,12 na Medium. Skleněný průlet menu na Medium (#1324) 28,4 ms proti 24. Ambience (#592) na hlavním vlákně 0,5–1,8 ms.
+- ⚠ Velikost shaderu bez buildu: `D3DCompileFromFile` z `d3dcompiler_47.dll` s příznaky `(1<<15)|(1<<12)`, spouštět ze složky `Meadow/` kvůli `../` include.
+- Otevřené: #1359 hory, `owner-decision` (Spyglass, sníh na Low, nebo přijmout).
+
 ## 2026-12-12 — #1359 #1323 referenční APU: Low na sedmi scénách v1.0, logo na Medium — notebook ThinkPad, Claude Code
 
 - Hotovo: Low od 26. 11. (e80baa3a) proti a1f97edf. **Hory přes rozpočet** (Spyglass 16,2–16,4 ms), hlavně kvůli novým kruhům v levelu. **Louka zdražila o 0,30 ms v kódu z 10. 12.** (mezi 979678f1 a a1f97edf). Zbytek kódu za dva týdny dělá +0,07. Logo z #1323 na Medium nestojí nic (+0,12/−0,01). Tabulky jsou v #1359, #1323 a `quality-measurements.md`.
