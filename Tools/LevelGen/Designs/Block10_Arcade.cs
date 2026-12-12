@@ -952,6 +952,124 @@ namespace BS3D.Tools.LevelGen
             return Band((int)(round * TWIST_BODY_BRICKS + HALF * side) + side, TWIST_BODY_INKS);
         }
 
+        //THE WEAVE (#1278, 2026-12-12), in Giza's place. Giza as shipped is a lottery: about six hundred balls
+        //hang from a 3x3 capstone of nine glass bonds in two colours, so the play probe empties it in 8 shots
+        //(5 to 18), two shots on the gold cap orphan the rest, and it is a picture of a pyramid with an eye and
+        //a door where a level is a form (the owner, 2026-12-05). So a form, and one that hangs from a whole
+        //circle of the glass: a hyperboloid woven from straight threads, string art. Two families of seven
+        //threads run from a circle at the glass to a circle as wide underneath, one turned eighty degrees
+        //one way round the axis and the other the other way, so every thread of one family crosses every thread
+        //of the other and the body pinches to a waist between: an hourglass of straight lines, a diamond mesh
+        //whose moire changes with every step the gun takes round it, and air through it everywhere.
+        //The families are the palette, warm threads leaning one way and cool ones the other, and the height is
+        //the shade: three bands down the body, light at the glass and at the foot (yellow, cyan) and dark round
+        //the waist (orange, blue), so warm meets cool at every crossing and no group runs on across one.
+        //⚠ Drawn first with eight threads a family and the dashes alternating thread to thread, it read from the
+        //stand as a column of confetti: the front threads over the back ones, and no thread a line. A mesh carries every thread from both ends of every crossing, so a cut dash drops nothing
+        //and each group is a shot of its own; the threads' free ends below the last crossing are what swings.
+        private const byte WEAVE_GRID = 17;
+        private const byte WEAVE_DEPTH = 14;
+        private const float WEAVE_RADIUS = 6f;          //the circle at the glass and the circle underneath
+        private const int WEAVE_THREADS = 7;            //a family; the two families start from the same points
+        private const float WEAVE_TURN = 80f * MathF.PI / 180f;    //each thread's turn round the axis, top to foot
+        private const float WEAVE_THREAD = 0.85f;       //a thread's radius: thinner and a slanted thread breaks
+                                                        //up between levels, thicker and the waist fills in
+        private const float WEAVE_TOP_GAP = 0.3f;       //how far a thread would rise past the top course, so its
+                                                        //top is cut flat there: a few anchor cells, not one
+        private const int WEAVE_FOOT = 1;               //the layout level the threads end on
+        private const int WEAVE_BANDS = 3;              //down the body: this design's group-count dial
+        private static readonly BallType[] WEAVE_WARM = { BallType.Type7, BallType.Type9 };    //yellow, orange
+        private static readonly BallType[] WEAVE_COOL = { BallType.Type5, BallType.Type3 };    //cyan, blue
+
+        /// <summary>
+        /// Two families of straight threads woven into a hyperboloid (<see cref="WeaveThread"/>), the warm
+        /// family in yellow and orange and the cool one in cyan and blue, banded by height (<see cref="WeaveColour"/>): a
+        /// prototype in no set (#1278), played under Giza's entry.
+        /// <para>
+        /// Measured (2026-12-12): 430 balls in 45 standing groups, 14 at the anchor of 27 anchor cells; no single
+        /// shot drops more than 4 %; the play probe with no budget 40 shots (37 to 57), 3 deals of 16 lost at
+        /// the line and 2.1 close calls a deal, sag 1 of 5. Seven threads where eight were tried: eight at a
+        /// hundred degrees read as confetti, and seven at a hundred stretched (9 deals of 16 lost at the line,
+        /// sag 3 of 5) until eighty degrees stood the threads steeper.
+        /// </para>
+        /// </summary>
+        private static Design Weave() => new()
+        {
+            File = "Weave.json",
+            Name = "Weave",
+            Grid = WEAVE_GRID,
+            Depth = WEAVE_DEPTH,
+            FieldLevels = ARCADE_FIELD,
+            Scene = SceneKind.NeonCity,
+            Sky = ARCADE_SKY,
+            Music = MUSIC_ARCADE,
+            Balls = BALLS_ARCADE,
+            //The probe's 40 and three; at 43 it clears in 39 (36 to 43), one deal of 16 out of balls
+            Shots = 43,
+            //Not the budget over five (9): the line is what loses this level, and at 9 it took five deals of
+            //16 where at 11 it takes four
+            CeilingStep = 11,
+            OccupiedBlock = (x, z, i, depth) => WeaveThread(x, z, i, out _, out _, out _),
+            BlockColour = WeaveColour,
+        };
+
+        /// <summary>
+        /// Whether a cell lies within <see cref="WEAVE_THREAD"/> of a thread, and of which: the nearest
+        /// thread's <paramref name="family"/> (0 warm, turning one way, 1 cool, the other), its
+        /// <paramref name="thread"/> round the circle and how far <paramref name="along"/> it the cell stands,
+        /// 0 at the glass and 1 at its foot. Each thread is a straight segment from a point of the circle at the
+        /// glass to a point of the circle underneath turned <see cref="WEAVE_TURN"/> round the axis.
+        /// </summary>
+        private static bool WeaveThread(int x, int z, int i, out int family, out int thread, out float along)
+        {
+            float axis = (WEAVE_GRID - 1) * HALF + HALF * HALF;
+            float shift = (i % 2) * HALF;
+            float px = x + shift, py = i * INV_SQRT_TWO, pz = z + shift;
+            float top = (WEAVE_DEPTH - 1) * INV_SQRT_TWO + WEAVE_TOP_GAP;
+            float foot = WEAVE_FOOT * INV_SQRT_TWO;
+
+            float nearest = float.MaxValue;
+            family = 0;
+            thread = 0;
+            along = 0f;
+            for (int f = 0; f < 2; f++)
+            {
+                float turn = f == 0 ? WEAVE_TURN : -WEAVE_TURN;
+                for (int k = 0; k < WEAVE_THREADS; k++)
+                {
+                    float start = 2f * MathF.PI * k / WEAVE_THREADS;
+                    float ax = axis + WEAVE_RADIUS * MathF.Cos(start), az = axis + WEAVE_RADIUS * MathF.Sin(start);
+                    float bx = axis + WEAVE_RADIUS * MathF.Cos(start + turn), bz = axis + WEAVE_RADIUS * MathF.Sin(start + turn);
+                    float ux = bx - ax, uy = foot - top, uz = bz - az;
+                    float vx = px - ax, vy = py - top, vz = pz - az;
+                    float t = Math.Clamp((ux * vx + uy * vy + uz * vz) / (ux * ux + uy * uy + uz * uz), 0f, 1f);
+                    float dx = vx - t * ux, dy = vy - t * uy, dz = vz - t * uz;
+                    float d = MathF.Sqrt(dx * dx + dy * dy + dz * dz);
+                    if (d < nearest)
+                    {
+                        nearest = d;
+                        family = f;
+                        thread = k;
+                        along = t;
+                    }
+                }
+            }
+
+            return nearest <= WEAVE_THREAD;
+        }
+
+        /// <summary>
+        /// A cell's colour: its family's two inks in <see cref="WEAVE_BANDS"/> bands down the body, the light
+        /// ink at the glass. A thread runs straight, so how far along it a cell stands is its height, and every
+        /// thread changes ink at the same two levels.
+        /// </summary>
+        private static BallType WeaveColour(int x, int z, int i)
+        {
+            WeaveThread(x, z, i, out int family, out _, out float along);
+            int band = Math.Min(WEAVE_BANDS - 1, (int)(along * WEAVE_BANDS));
+            return Band(band, family == 0 ? WEAVE_WARM : WEAVE_COOL);
+        }
+
         //THE PYRAMID. Eleven courses, each a square one cell smaller on a side than the one below it: side
         //13 - i, trimmed from alternating sides (GizaLow steps on even i, GizaHigh on odd) so the course's
         //PHYSICAL centre stays at 7.0 on every level once the shifted levels' half cell is counted. That is
@@ -1066,8 +1184,10 @@ namespace BS3D.Tools.LevelGen
             Sky = ARCADE_SKY,
             Music = MUSIC_ARCADE,
                 Balls = BALLS_ARCADE,
-            Shots = 56,
-            CeilingStep = 8,
+            //43 and 11 while Weave is played under this entry (#1278, 2026-12-12); this design alone stood at 56
+            //and 8
+            Shots = 43,
+            CeilingStep = 11,
             OccupiedBlock = (x, z, i, depth) => GizaCourse(x, z, i),
             BlockColour = GizaColour,
         };
