@@ -32,9 +32,9 @@ Pravidla:
 - Neon City změřena (tabulka v #1278): Cabinet, Cube a Globe víc prohrají, Giza je loterie.
 - majitel: v1.0 levely dohratelné **bez power-upů**; sklo zůstává (#1263).
 - **Ghost povýšen** (kotva z bloků, bez červené; dřív šel shodit dvěma ranami shora): „dobrý“, 11 pokusů, ke konci kapitoly. Rozpočet 41.
-- **`TetraMinos`**: čtyři stejné kostky (rám, světlá linka, fialové pole, sklo vlevo nahoře vpředu a vzadu), bez červené. ⚠ Sonda 29 ran proti 14: nic nepadá, rány = skupiny. Vstup Tetra 32.
+- **Tetra povýšena** (čtyři stejné kostky: rám, světlá linka, fialové pole, sklo vlevo nahoře vpředu a vzadu; bez červené): „vypadá dobře“, delší, ale rychlá, barva se dá připojit z každého úhlu; středně těžká, do půlky kapitoly. Jeho 23 a 22 ran, rozpočet 32 (sonda 29 + 3).
 - ⚠ Barva jen v malé kresbě se rozdává jako barva těla (Ghost bez černé: 14 % kol bez cíle). Skupiny u kotvy: `Research/Level-Length/anchor-groups.py`.
-- Otevřené: `tetra-minos.cmd`; Cabinet, Cube, Globe.
+- Otevřené: Cabinet, Cube, Globe; pořadí kapitoly (Ghost ke konci, Tetra do půlky) až po celé kapitole.
 
 ## 2026-12-11 — #1278 Knot povýšen, Poušť hotová — desktop RDT-PC, Claude Code
 

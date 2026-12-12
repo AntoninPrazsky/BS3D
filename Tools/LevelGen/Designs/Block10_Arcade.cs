@@ -382,14 +382,14 @@ namespace BS3D.Tools.LevelGen
         //(1.65 -> 1.58 -> 1.50 -> 1.44 -> 1.37 as the first five shipped; the sag fixes have since bent
         //that ramp - see the first hang's own comment) rather than restarting it, so the chapter reads as one clock:
         //Ghost is the gentlest of the second hang and Trophy the tightest. Every ratio below is a TARGET, and
-        //the group-count dial for each is named in its own doc - GHOST_BLOCK_ARC, CABINET_BLOCK, TETRA_BLOCK,
+        //the group-count dial for each is named in its own doc - GHOST_BLOCK_ARC, CABINET_BLOCK,
         //GIZA_COLUMNS, TROPHY_BLOCK_ARC. The first run of the tool settles them; a design that lands outside
         //1.3-1.7 gets its dial moved, not its budget, for CUBE_GROUND_BLOCK's reason.
         //
         //THE COLOURS, and what each level puts the #152 thirteen next to:
-        //  Ghost    red and magenta  - the body check, with white eye rings and black pupils embedded in it.
+        //  Ghost    magenta, cyan, black - the body check, with white eye rings and black pupils embedded in it.
         //  Cabinet  navy, brown, olive - woodgrain, under a magenta/cyan marquee and a five-ink screen.
-        //  Tetra    magenta and red  - a hot purple field between white and navy bevel lines.
+        //  Tetra    magenta          - a purple field in every mino, framed in navy with a white bevel.
         //  Giza     white and brown  - sandstone under a yellow/orange gold cap.
         //  Trophy   yellow and orange- gold, over a navy/silver marble foot on one brown stem.
 
@@ -923,49 +923,38 @@ namespace BS3D.Tools.LevelGen
         private const int TETRA_PARTITION_LEFT = 5;
         private const int TETRA_PARTITION_RIGHT = 11;
 
-        //How coarse the field check is, in face cells, and this design's group-count dial. Two, as specced,
-        //puts about eighty standing groups against a budget of fifty-eight - CUBE_GROUND_BLOCK's arithmetic
-        //again, and worse here because every face is fenced in by its own bevel lines and so cannot merge
-        //with its neighbours. At four the field comes out near forty blocks. Move THIS if the ratio misses.
-        private const int TETRA_BLOCK = 4;
-
-        private static readonly BallType[] TETRA_FIELD = { BallType.Type6, BallType.Type1 };   //magenta, red
         private const BallType TETRA_HIGHLIGHT = BallType.Type4;                               //white
         private const BallType TETRA_SHADOW = BallType.Type12;                                 //navy
 
         /// <summary>
-        /// One giant hollow T-tetromino in classic bevel-shaded pixel purple: a Tetris piece that fell into
-        /// the wrong game and has to be cleared by Puzzle-Bobble rules. Genre collision as a level, and the
-        /// 90s bevel every kid knows painted in balls.
+        /// One giant hollow T-tetromino drawn as the four Tetris blocks it is built of: a piece that fell into
+        /// the wrong game and has to be cleared by Puzzle-Bobble rules. Every side of every block is the same
+        /// mino (<see cref="TetraColour"/>), a navy frame, a white bevel along its top and down its left and a
+        /// purple field, and each block's front and back carries a glint of two glass panes.
         /// <para>
-        /// <b>The bevel does not run across a wall, and that is not a drawing decision.</b> Drawn the way a
-        /// sprite is - a highlight along each face's top border - the top ROW of every wall came out one
-        /// colour, and a wall's top row is the only thing the run below it hangs from: the drop test made it
-        /// a one-shot level outright. So the highlight lives on the faces' vertical borders and on the
-        /// plates' own edges, where a line can be cleared without severing anything, and the walls' top rows
-        /// stay field check. It still reads as a bevel because the plates carry theirs.
+        /// <b>Long, and quick in the hands</b> (the owner, 2026-12-12, #1278): "longer, but from almost any angle
+        /// a colour can be joined to the cluster, there is no need to walk round the map to shoot another colour
+        /// from behind, so it clears quite fast"; of middling difficulty, for the middle of the chapter. Every
+        /// block shows all three colours on every face, so the gun finds a match wherever it stands.
+        /// </para>
+        /// <para>
+        /// <b>The bevel does not run round a wall's first course under the anchor.</b> Drawn the way the first
+        /// sprite was, a highlight along each face's top border, the course the walls hang from came out one
+        /// colour, and the drop test made it a one-shot level outright. Here that course is dark, light, glass
+        /// and purple on every face.
         /// </para>
         /// <para>
         /// <b>The rim weld is the earned swing.</b> The stem hangs from the ring of its own top level, welded
-        /// all the way round to the bar's floor plate - sixteen cells. Chew that ring away along the front and
-        /// one side and the remaining L carries the whole cube: it heels over and springs on every subsequent
-        /// hit until the last of the rim goes and the cube drops as one piece.
+        /// all the way round to the bar's floor plate - sixteen cells, seven groups. Chew that ring away and the
+        /// rest of it carries the whole cube: it heels over and springs on every subsequent hit until the last
+        /// of the rim goes and the cube drops as one piece.
         /// </para>
         /// <para>
-        /// <b>Four colours stand at the glass.</b> The bar's top plate carries the magenta/red field, the
-        /// white of its two upper borders and the navy of its two lower ones, so no single colour is the
-        /// anchor. Navy is the level's biggest network - both bevels plus the two internal partitions - and
-        /// it orphans face interiors only, everything else being held by a perimeter.
-        /// </para>
-        /// <para>
-        /// Budget 32 while <see cref="TetraMinos"/> is played under this entry (#1278, 2026-12-12): its play probe
-        /// at 29 (25 to 37) plus three. This design alone stood at 22, the owner's clears of 17 and 14 shots plus
-        /// six where the probe clears in 14 (10 to 17); it shipped at 58. <b>Check first</b>:
-        /// magenta/red percolation over the one continuous exterior shell - bar and stem are a single surface
-        /// - whose tuned fallback is the spec's own, promoting every third field block to yellow(7) AND
-        /// swapping <see cref="TETRA_HIGHLIGHT"/> to cyan(5) in the same edit, white and yellow being a
-        /// confusable pair that must not end up adjacent. <b>Then</b>: the navy drop test, and the stem's rim
-        /// weld measured after discretisation rather than off the formula.
+        /// Measured (#1278, 2026-12-12): 472 balls in 30 standing groups, 21 at the anchor; no single shot drops
+        /// more than 12 %; the play probe 29 shots (25 to 37), sag 0 of 5, ClearProbe none under four. Budget 32:
+        /// the probe plus three, above the owner's clears in 23 and 22 shots plus six. It shipped at 58 as a
+        /// banded field of magenta and red, then stood at 22 (the probe at 14 by large lucky releases, the
+        /// owner's clears in 17 and 14).
         /// </para>
         /// </summary>
         private static Design Tetra() => new()
@@ -983,12 +972,13 @@ namespace BS3D.Tools.LevelGen
             CeilingStep = 10,
             OccupiedBlock = (x, z, i, depth) => TetraShell(x, z, i),
             BlockColour = TetraColour,
+            BlockKind = (x, z, i, depth) => TetraGlint(x, z, i) ? BallKind.Transparent : BallKind.Normal,
         };
 
-        //THE TETROMINO IN FOUR MINOS (#1278; the owner on playing it with glass, 2026-12-12): "magenta does not
-        //suit red here", the glass "looks randomly placed", and "the pattern of the T's front and back walls makes
-        //no sense to me". A T is four cubes, and this one is built as four already, TETRA_MINO cells a side: the
-        //bar's three bays and the stem under the middle one. So every side of every cube is drawn the same, as a
+        //THE TETROMINO IN FOUR MINOS (#1278, 2026-12-12; the owner on the banded field with glass: "magenta does
+        //not suit red here", the glass "looks randomly placed", and "the pattern of the T's front and back walls
+        //makes no sense to me"; on the minos: "looks good"). A T is four cubes, and this one is built as four
+        //already, TETRA_MINO cells a side: the bar's three bays and the stem under the middle one. So every side of every cube is drawn the same, as a
         //Tetris mino: a dark frame down both sides and along the bottom, a light bevel inside it along the top
         //and down the left, a field of the T's own purple, and on the T's front and back, where a Tetris
         //sprite's picture is, a glint of two glass panes in the field's top left corner. The red goes. Where two
@@ -1000,9 +990,10 @@ namespace BS3D.Tools.LevelGen
         //L is broken at the bottom left where the light column runs down, and the wall's first course under the
         //anchor (the one the walls hang from, Tetra's remarks) is dark, light, glass and purple on every face,
         //never one colour round the bar.
-        //⚠ It is twice as long as the bands it replaces: the play probe at 29 shots (25 to 37) against 14. A
+        //⚠ It is twice as long as the bands it replaced: the play probe at 29 shots (25 to 37) against 14. A
         //framed tile is three groups, and nothing falls when one goes, every face hanging from its own top
         //course, so the shots follow the 30 groups; the bands were quick by large lucky releases (LOTTERY).
+        //The owner's clears took 23 and 22: a match stands on every face, so the gun never walks for one.
         private const int TETRA_MINO = 5;
         private const int TETRA_MINO_ROWS = 7;                      //a side face, the plates' own borders included
         private const BallType TETRA_MINO_FIELD = BallType.Type6;   //magenta, the T's purple
@@ -1019,24 +1010,10 @@ namespace BS3D.Tools.LevelGen
         private static readonly BallType[] TETRA_ANCHOR = { TETRA_MINO_FIELD, TETRA_SHADOW };
 
         /// <summary>
-        /// <see cref="Tetra"/> drawn as four minos (<see cref="TetraMinoColour"/>) with a glint of glass on each
-        /// one's front and back, a prototype in no set (#1278), played under Tetra's own entry.
-        /// </summary>
-        private static Design TetraMinos()
-        {
-            Design design = Tetra();
-            design.File = "TetraMinos.json";
-            design.Name = "TetraMinos";
-            design.BlockColour = TetraMinoColour;
-            design.BlockKind = (x, z, i, depth) => TetraGlint(x, z, i) ? BallKind.Transparent : BallKind.Normal;
-            return design;
-        }
-
-        /// <summary>
         /// Whether a shell cell is on a side face, the plates' borders included, and where: <paramref name="p"/>
         /// along one circulation round the cube (front -x, left end +z, back +x, right end -z), so a face's left
-        /// is its left seen from outside on all four (from the stand the light line stands on the left; the
-        /// other way round it stood on the right), and <paramref name="r"/> the row from the face's top.
+        /// is its left seen from outside on all four (from the stand the light line stands on the left), and
+        /// <paramref name="r"/> the row from the face's top.
         /// False for the plates' insides and the partitions.
         /// </summary>
         private static bool TetraSide(int x, int z, int i, out int p, out int r)
@@ -1056,7 +1033,7 @@ namespace BS3D.Tools.LevelGen
             return p >= 0;
         }
 
-        private static BallType TetraMinoColour(int x, int z, int i)
+        private static BallType TetraColour(int x, int z, int i)
         {
             if (!TetraSide(x, z, i, out int p, out int r))
             {
@@ -1116,63 +1093,6 @@ namespace BS3D.Tools.LevelGen
             (x == TETRA_PARTITION_LEFT || x == TETRA_PARTITION_RIGHT)
             && z > TETRA_Z0 && z < TETRA_Z1
             && i > TETRA_BAR_FLOOR && i < TETRA_TOP;
-
-        private static BallType TetraColour(int x, int z, int i)
-        {
-            if (TetraPartition(x, z, i)) return TETRA_SHADOW;
-
-            bool plate = TetraFace(x, z, i, out int u, out int v, out int uLast, out int vLast);
-
-            //A plate is bevelled on all four of its edges, a wall only on its two vertical ones - see the
-            //design's own remarks for the row that took the level in one shot
-            if (u == 0 || (plate && v == 0)) return TETRA_HIGHLIGHT;
-            if (u == uLast || (plate && v == vLast)) return TETRA_SHADOW;
-
-            return Band(u / TETRA_BLOCK + v / TETRA_BLOCK, TETRA_FIELD);
-        }
-
-        /// <summary>
-        /// Which face a cell is on, as the face's own <c>(u, v)</c> and their last indices: <c>u</c> reads
-        /// left to right and <c>v</c> reads TOP DOWN on every one of them, which is what lets a single bevel
-        /// rule serve all eleven. Returns whether the face is a horizontal plate, the two being bevelled
-        /// differently.
-        /// </summary>
-        private static bool TetraFace(int x, int z, int i, out int u, out int v, out int uLast, out int vLast)
-        {
-            //The three plates first, so a plate's own border wins over the wall it meets there
-            if (i == TETRA_TOP || i == TETRA_BAR_FLOOR)
-            {
-                u = x - TETRA_BAR_X0; uLast = TETRA_BAR_X1 - TETRA_BAR_X0;
-                v = z - TETRA_Z0; vLast = TETRA_Z1 - TETRA_Z0;
-                return true;
-            }
-
-            if (i == 0)
-            {
-                u = x - TETRA_STEM_X0; uLast = TETRA_STEM_X1 - TETRA_STEM_X0;
-                v = z - TETRA_Z0; vLast = TETRA_Z1 - TETRA_Z0;
-                return true;
-            }
-
-            bool bar = i > TETRA_BAR_FLOOR;
-            int x0 = bar ? TETRA_BAR_X0 : TETRA_STEM_X0;
-            int x1 = bar ? TETRA_BAR_X1 : TETRA_STEM_X1;
-            int top = bar ? TETRA_TOP - 1 : TETRA_BAR_FLOOR - 1;
-            int bottom = bar ? TETRA_BAR_FLOOR + 1 : 1;
-
-            v = top - i; vLast = top - bottom;
-
-            //The two X walls claim the corner columns, so the Z walls run between them and every bevel line
-            //belongs to exactly one face
-            if (x == x0 || x == x1)
-            {
-                u = z - TETRA_Z0; uLast = TETRA_Z1 - TETRA_Z0;
-                return false;
-            }
-
-            u = x - x0; uLast = x1 - x0;
-            return false;
-        }
 
         //THE PYRAMID. Eleven courses, each a square one cell smaller on a side than the one below it: side
         //13 - i, trimmed from alternating sides (GizaLow steps on even i, GizaHigh on odd) so the course's
