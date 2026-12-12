@@ -29,7 +29,7 @@ namespace BS3D.Tools.LevelGen
         //opens a window into an empty room, which is what makes a level read as an object rather than as a
         //mass. The sentence said "nothing stands inside it" until the sag probe amended it twice over: a
         //one-cell wall is a chain that yields under sustained load, and two of the five now carry a measured
-        //interior brace — Cabinet's CRT shelf (#301) and Cube's corner posts (#317) — each diegetic, each a
+        //interior brace — the old Cabinet's CRT shelf (#301; Twist took its place, #1278) and Cube's corner posts (#317) — each diegetic, each a
         //few dozen balls, each there because the probe read the bare shell losing. The hollowness that
         //matters (the window into the room, the shell's ball price) survives both.
         //
@@ -109,7 +109,7 @@ namespace BS3D.Tools.LevelGen
         /// included.
         /// </para>
         /// <para>
-        /// Measured (#317): 600 balls in 42 groups (1.33 shots a group, Cabinet's own ratio), margin 1,
+        /// Measured (#317): 600 balls in 42 groups (1.33 shots a group, the old Cabinet's ratio), margin 1,
         /// nothing alone, 8 in pairs, 2 recoloured; colour counts 20–120 and every colour's best single
         /// shot at most 6 % (the black of all five glyphs). Sag probe: <b>2 of 5, twice independently</b>,
         /// neither loss with the glass at rest — Saturn's band, from the shipped shape's 4 of 5 with two
@@ -129,7 +129,7 @@ namespace BS3D.Tools.LevelGen
                 Balls = BALLS_ARCADE,
             Shots = 56,
             //#288: 8 until the owner reported this level among the four that lose to the line (eight left
-            //1.18 of headroom; nine bought 1.78). #317 then moved it again, and in Cabinet's exact shape:
+            //1.18 of headroom; nine bought 1.78). #317 then moved it again, and in the old Cabinet's exact shape:
             //with the corner posts in, the box's at-rest fault is cured structurally (settled line 5.45,
             //was 4.94) and every remaining probe loss was a stepped hairline -1.02..-1.06 - within one
             //step's 0.60 of surviving, all four of them. Sixteen is that step handed back: 56 shots buy
@@ -365,8 +365,9 @@ namespace BS3D.Tools.LevelGen
 
         #region The arcade levels' second hang (#255)
 
-        //THE ARCADE'S SECOND FIVE. Same statement as the first - a hollow solid with pixel art wrapped onto
-        //it, hanging over the neon city - and the same three rules, which are the ones that cost the block
+        //THE ARCADE'S SECOND FIVE. Twist (#1278) stands in Cabinet's place and is the one level here that is
+        //not a hollow solid: a ribbon, drawn as a form after the owner turned the cabinet down. For the rest the
+        //statement is the first five's - a hollow solid with pixel art wrapped onto it, hanging over the neon city - and the same three rules, which are the ones that cost the block
         //its first round: EVERY SOLID IS HOLLOW (the layout is its surface), EVERY CAP CARRIES AT LEAST TWO
         //COLOURS INTERLEAVED (only the field's topmost level is bonded to the glass, so a one-colour anchor
         //is a level that ends on the first lucky ball of it) and THE PIXELS ARE BLOCKS OF CELLS, NEVER SINGLE
@@ -382,13 +383,13 @@ namespace BS3D.Tools.LevelGen
         //(1.65 -> 1.58 -> 1.50 -> 1.44 -> 1.37 as the first five shipped; the sag fixes have since bent
         //that ramp - see the first hang's own comment) rather than restarting it, so the chapter reads as one clock:
         //Ghost is the gentlest of the second hang and Trophy the tightest. Every ratio below is a TARGET, and
-        //the group-count dial for each is named in its own doc - GHOST_BLOCK_ARC, CABINET_BLOCK,
+        //the group-count dial for each is named in its own doc - GHOST_BLOCK_ARC,
         //GIZA_COLUMNS, TROPHY_BLOCK_ARC. The first run of the tool settles them; a design that lands outside
         //1.3-1.7 gets its dial moved, not its budget, for CUBE_GROUND_BLOCK's reason.
         //
         //THE COLOURS, and what each level puts the #152 thirteen next to:
         //  Ghost    magenta, cyan, black - the body check, with white eye rings and black pupils embedded in it.
-        //  Cabinet  navy, brown, olive - woodgrain, under a magenta/cyan marquee and a five-ink screen.
+        //  Twist    cyan, green, navy, black - a neon edge of dashes round a dark body.
         //  Tetra    magenta          - a purple field in every mino, framed in navy with a white bevel.
         //  Giza     white and brown  - sandstone under a yellow/orange gold cap.
         //  Trophy   yellow and orange- gold, over a navy/silver marble foot on one brown stem.
@@ -650,253 +651,6 @@ namespace BS3D.Tools.LevelGen
             return -1;
         }
 
-        //THE CABINET. A closed box nine cells across, seven deep and twelve levels tall, with a slab of
-        //control panel hanging off its front. The shell is one cell thick everywhere EXCEPT the front
-        //wall, which is two: the front carries the picture, and PICTURE_THICKNESS's rule is the same here as
-        //it is on the Gallery's flat walls - a wall one cell thick in the picture's own depth has half its
-        //cross-level neighbours reaching to a cell that is not there.
-        //
-        //⚠ TWELVE LEVELS, NOT FOURTEEN, and it is #301's structural finding: the block's two reported-
-        //unfinishable members were exactly its two fourteen-deep layouts (this and Ghost), while Cube at ten
-        //and Giza at eleven read clean in the sag probe. A one-cell wall is a chain of BallSocket links from
-        //the glass to the plate, every link yields a little under sustained load, and fourteen links starting
-        //3.96 over the death line drooped past it mid-game once releases had opened the walls up - the probe's
-        //traces bottom out at the lower walls and plate. Two levels shorter is two links less yield, ~56
-        //balls less wall mass on the chains, and 5.37 of clearance instead of 3.96.
-        private const byte CABINET_GRID = 13;
-        private const byte CABINET_DEPTH = 12;
-        private const int CABINET_X0 = 2;
-        private const int CABINET_X1 = 10;
-        private const int CABINET_BACK = 3;
-        private const int CABINET_FRONT_INNER = 8;
-        private const int CABINET_FRONT = 9;
-        private const int CABINET_TOP = CABINET_DEPTH - 1;
-
-        //The control panel: a slab protruding TOWARD the gun, hanging off the front wall. It is the one thing
-        //in the level that overhangs, so it is the one thing to put through AimReachability - if cells behind
-        //it shadow, the fix is z of CABINET_PANEL_Z0 alone (one cell deep) before the slab is moved anywhere.
-        //It also sets the level's lateral margin: z reaches CABINET_PANEL_Z1 in a grid of 13, which leaves
-        //exactly the one free column the field's edge needs.
-        private const int CABINET_PANEL_X0 = 3;
-        private const int CABINET_PANEL_X1 = 9;
-        private const int CABINET_PANEL_Z0 = 10;
-        private const int CABINET_PANEL_Z1 = 11;
-        private const int CABINET_PANEL_LOW = 3;
-        private const int CABINET_PANEL_HIGH = 4;
-
-        //The lit marquee band: the top two levels of all four walls AND the whole top face. The top face is
-        //the anchor, so this palette is the one that has to carry two colours interleaved. Stated off the
-        //top so the #301 depth change could not strand it.
-        private const int CABINET_MARQUEE_FROM = CABINET_TOP - 1;
-
-        //The CRT shelf (#301): an internal plate on the screen's own bottom course, tying all four walls at
-        //mid-height. The level sits where the bitmap puts the screen's bottom row (CABINET_SCREEN_TOP minus
-        //the bitmap's four lower rows), so the shelf reads as the thing the monitor stands on when a broken
-        //wall opens a window onto it. (A mid-bay spine partition - Tetra's bay-seam answer - was tried on
-        //top of it for the back wall's nine-cell span and measured NO gain on the probe for 36 balls of
-        //cost, so the shelf stands alone.)
-        private const int CABINET_SHELF_LEVEL = CABINET_SCREEN_TOP - 4;
-
-        //How coarse the woodgrain and the marquee dither is, in cells, and the design's group-count dial.
-        //Four rather than the spec's two, and the reason is CUBE_GROUND_BLOCK's finding measured on a
-        //one-cell shell: a 2x2x2 block on a wall one cell thick is FOUR balls, not eight, and four-ball
-        //blocks over four hundred body cells is a hundred standing groups against a budget of sixty - a
-        //level that cannot be finished at all. At four the same body is blocks of sixteen. This is the knob
-        //to turn if the first run's ratio lands outside the block's 1.3-1.7 band, in either direction.
-        private const int CABINET_BLOCK = 4;
-
-        //The cabinet body: navy, brown and olive woodgrain, and BOTH figures of that are #301's findings.
-        //⚠ NO WOOD ENTRY MAY BE BLACK (Type8) - a structural rule rather than a palette one: black is the
-        //bitmaps' ink (the screen bezel, the cherry art's outline), and a black wood block welds them and every
-        //other black block into ONE network. Shipped that way, black measured 239 balls in a single standing
-        //group - 46% of the level, the sag probe's own 240-ball release - and the 307-ball remainder
-        //stretched past the death line with the glass at rest. The set piece needs the bezel's ink to itself.
-        //⚠ AND THE BAND NEEDS THREE ENTRIES, NOT TWO: cross-level neighbours are diagonal in (x, z), so at a
-        //block corner the band index steps by 0 or ±2 - both the same colour out of a two-entry band - and
-        //the two-ink body welded itself into per-colour networks of 120-240 balls this way (a two-colour
-        //check's diagonal, CUBE's "no ground colour meets its own kind" finding arriving through the walls).
-        //Three entries leave only the rare Δ=0 corner, and the largest wood group measures 32.
-        private static readonly BallType[] CABINET_WOOD = { BallType.Type12, BallType.Type10, BallType.Type13 };
-        private static readonly BallType[] CABINET_MARQUEE = { BallType.Type6, BallType.Type5 };   //the marquee, in neon: magenta and cyan
-        private static readonly BallType[] CABINET_PANEL = { BallType.Type11, BallType.Type1 };     //the control panel: brushed silver with a red button run
-
-        /// <summary>
-        /// The screen, seven wide by five tall, top row first, drawn on BOTH cells of the front wall's
-        /// thickness. <c>k</c> is the black bezel, <c>M</c> and <c>C</c> the two brick rows, <c>W</c> the
-        /// ball and <c>G</c> the paddle. Every ink is at least two cells across in its own row and is
-        /// therefore at least four balls through the wall; no sprite reaches the bezel's side columns, so the
-        /// bezel is one connected piece and the sprites inside it are islands hanging off it.
-        /// </summary>
-        private static readonly string[] CABINET_SCREEN =
-        {
-            "kMMMMMk",
-            "kCCCCCk",
-            "kkWWkkk",
-            "kkkkkkk",
-            "kkGGGkk",
-        };
-
-        private const int CABINET_SCREEN_COLUMN = 3;
-        private const int CABINET_SCREEN_TOP = 9;
-
-        /// <summary>
-        /// Classic cabinet art, two cherries on a stem: seven columns of x by six levels, top row first, on
-        /// the BACK wall. <b>The black outline is load-bearing twice.</b> It keeps the cherries' red fenced
-        /// off the woodgrain so the drawing stays its own groups, the wall here being one cell thick with no
-        /// second layer to double anything; and black is the bezel's ink, so the outline must never reach the
-        /// screen - see below.
-        /// <para>
-        /// <b>The back wall, not the flank, and #301's depth change is why.</b> At fourteen levels the art
-        /// sat on the -X wall one level below the screen and their blacks stayed apart; at twelve the screen
-        /// came two levels down and the art's stem fence at (2, 7) reached the bezel's bottom corner at
-        /// (3, 8) through the odd field level's cross-level diagonal (<c>x..x+1, z..z+1</c>) - the two welded
-        /// into one 47-ball network, and a flank shot could smash the screen. Dropping the art to top out at
-        /// 5 dodges the weld by parity but lands its lone top pixel where the repair pass rewrites it
-        /// (measured: 1 recoloured - the drawing quietly rewritten, the exact thing the block's bitmap rule
-        /// exists to forbid). The back wall is nine cells wide, so the bitmap fits with a spare column each
-        /// side and sits a full box away from the bezel, 0 recoloured; the gun orbits the level, so the back
-        /// reads as well as the flank ever did. Black measures as two separate networks, the bezel and this.
-        /// </para>
-        /// </summary>
-        private static readonly string[] CABINET_CHERRY =
-        {
-            "...k...",
-            "..kGk..",
-            "..kGk..",
-            "kkkGkkk",
-            "kRRkRRk",
-            "kRRkRRk",
-        };
-
-        private const int CABINET_ART_COLUMN = 3;
-        private const int CABINET_ART_TOP = 6;
-
-        /// <summary>
-        /// An arcade cabinet inside the arcade: a closed woodgrain box under a lit marquee, with a Breakout
-        /// game on its screen, a control panel hanging off its front and cherry art on its back panel. The
-        /// block's register made literal - the cabinet is the level, and the one game you can play on it is
-        /// the shot that destroys it.
-        /// <para>
-        /// <b>Structurally it believed itself the dullest thing in the five, and #301 is the bill for
-        /// that.</b> Six faces of a closed box do mutually brace - as a rigid body. What the sentence missed
-        /// is that a one-cell wall is not rigid: it is a sheet of BallSocket chains, every link yields a
-        /// little under sustained load, and fourteen levels of it starting 3.96 over the death line drooped
-        /// past the line mid-game once releases had opened the walls up. The box is twelve levels now (see
-        /// <see cref="CABINET_DEPTH"/>), braced by the CRT shelf (see <see cref="CabinetShell"/>), and paced
-        /// a step slower (see the CeilingStep note below) - the same shape, read honestly.
-        /// </para>
-        /// <para>
-        /// <b>Smashing the screen is the set piece.</b> The bezel is one connected black loop round the
-        /// sprites, and every sprite inside it hangs off that loop alone: one landed black ball releases the
-        /// lot and the whole Breakout scene rains out of the cabinet in one shower, which is how a CRT dies.
-        /// Measured, it is the level's biggest single shot - 40 bezel balls plus the sprites they orphan,
-        /// about an eighth of the cluster - priced and deliberate, and far under the drop test's line. ⚠ It
-        /// was 46% when the woodgrain carried black too, which is #301's whole story: see
-        /// <see cref="CABINET_WOOD"/> before touching any ink here.
-        /// </para>
-        /// <para>
-        /// <b>The marquee is the anchor and it carries two colours by construction.</b> The top face is the
-        /// only level bonded to the glass; magenta and cyan alternate across it in blocks of
-        /// <see cref="CABINET_BLOCK"/>, so clearing either leaves the other still holding four full walls.
-        /// </para>
-        /// <para>
-        /// Measured: 532 balls in 45 standing groups (1.33 shots a group, inside the block's 1.3-1.7 band),
-        /// anchor load 12.0, margin 1, nothing alone, 0 recoloured; every colour's best single shot 7% or
-        /// less, the bezel's the biggest. Sag probe: 3 losing orders of 5 - Amphora's own reading, and the
-        /// three traces are late-game wall-flap dips of 1.0-1.1 at the back wall's lower courses, the same
-        /// kind the known-finishable levels show. <b>Check first</b>: the sag probe on any layout or ink
-        /// change (no wood entry may be black, and the wood band needs its three entries - both findings
-        /// carry their arithmetic on <see cref="CABINET_WOOD"/>). <b>Then</b>: AimReachability on the panel
-        /// slab, and the black network's own drop test with the art's border counted in.
-        /// </para>
-        /// </summary>
-        private static Design Cabinet() => new()
-        {
-            File = "Cabinet.json",
-            Name = "Cabinet",
-            Grid = CABINET_GRID,
-            Depth = CABINET_DEPTH,
-            FieldLevels = ARCADE_FIELD,
-            Scene = SceneKind.NeonCity,
-            Sky = ARCADE_SKY,
-            Music = MUSIC_ARCADE,
-                Balls = BALLS_ARCADE,
-            //38 while Twist is played under this entry (#1278, 2026-12-12): its play probe at 35 (33 to 38) plus
-            //three. This design alone stood at 60.
-            Shots = 38,
-            //#301: 12 until the sag probe's traces showed the remainder under the line late-game with the
-            //glass stepped - and 12 was under the block's own #288 arithmetic all along: clearance 3.96 less
-            //five descents (60/12) of 0.60 is 0.96 of final headroom, under the 1.00 swing allowance the
-            //header says every level must clear. Sixteen, not fourteen: at fourteen the probe's remaining
-            //losing orders all dipped -1.00 to -1.07 late-game with the glass two or three steps down -
-            //within one step's 0.60 of surviving, every one of them - and sixteen is that step handed back
-            //(three descents, 1.80 consumed, 3.57 of headroom against the 12-deep box's 5.37 clearance).
-            //It also keeps this the block's slowest clock, which its own summary promises.
-            CeilingStep = 16,
-            OccupiedBlock = (x, z, i, depth) => CabinetShell(x, z, i),
-            BlockColour = CabinetColour,
-        };
-
-        private static bool CabinetShell(int x, int z, int i)
-        {
-            if (InCabinetPanel(x, z, i)) return true;
-
-            if (x < CABINET_X0 || x > CABINET_X1 || z < CABINET_BACK || z > CABINET_FRONT) return false;
-
-            //Closed box: both plates, both sides, the back - and the front twice over, because the front is
-            //where the picture is. Plus the CRT shelf, #301's one addition: a run of one-cell wall was the
-            //tallest unbraced span in the block, and the probe's traces showed the lower walls, the bottom
-            //plate and the panel slab drooping past the death line mid-game once releases had opened the
-            //walls up. The shelf ties all four walls at the screen's own bottom course - where a cabinet
-            //really keeps its monitor shelf - and is the same answer Tetra's bay partitions already gave:
-            //a long thin span is braced by a plate on its seam, not by hoping. (A two-course pedestal base
-            //was tried for the same traces and measured COUNTERPRODUCTIVE - 28 balls added at the bottom of
-            //the longest chains moved one losing order eight shots earlier - so the plate stays one course.)
-            return i == 0 || i == CABINET_TOP || i == CABINET_SHELF_LEVEL
-                   || x == CABINET_X0 || x == CABINET_X1
-                   || z == CABINET_BACK || z >= CABINET_FRONT_INNER;
-        }
-
-        private static bool InCabinetPanel(int x, int z, int i) =>
-            x >= CABINET_PANEL_X0 && x <= CABINET_PANEL_X1
-            && z >= CABINET_PANEL_Z0 && z <= CABINET_PANEL_Z1
-            && i >= CABINET_PANEL_LOW && i <= CABINET_PANEL_HIGH;
-
-        private static BallType CabinetColour(int x, int z, int i)
-        {
-            //The panel is banded on x and on the LEVEL rather than on a block of both, so its two levels
-            //cannot come out the same colour: a 28-ball ledge in one piece is a ledge that drops whole
-            if (InCabinetPanel(x, z, i)) return Band(x / CABINET_BLOCK + i, CABINET_PANEL);
-
-            if (i >= CABINET_MARQUEE_FROM) return Band(x / CABINET_BLOCK + z / CABINET_BLOCK, CABINET_MARQUEE);
-
-            if (z >= CABINET_FRONT_INNER)
-            {
-                char ink = PixelAt(CABINET_SCREEN, x - CABINET_SCREEN_COLUMN, CABINET_SCREEN_TOP - i);
-                if (ink != '.') return CabinetInk(ink);
-            }
-
-            if (z == CABINET_BACK)
-            {
-                char ink = PixelAt(CABINET_CHERRY, x - CABINET_ART_COLUMN, CABINET_ART_TOP - i);
-                if (ink != '.') return CabinetInk(ink);
-            }
-
-            return Band(x / CABINET_BLOCK + z / CABINET_BLOCK + i / CABINET_BLOCK, CABINET_WOOD);
-        }
-
-        /// <summary>What each character of the two bitmaps is painted in. One table for both, so the side
-        /// art's outline and the screen's bezel cannot drift apart into two blacks.</summary>
-        private static BallType CabinetInk(char ink) => ink switch
-        {
-            'M' => BallType.Type6,   //magenta, the upper brick row
-            'C' => BallType.Type5,   //cyan, the lower brick row
-            'W' => BallType.Type4,   //white, the ball
-            'G' => BallType.Type2,   //green, the paddle and the cherry stem
-            'R' => BallType.Type1,   //red, the cherries
-            _ => BallType.Type8,     //black, the bezel and the back art's outline
-        };
-
         //THE TETROMINO. Two hollow boxes welded into one T: a bar fifteen cells across, five deep and seven
         //levels tall - three five-cell bays, and seven levels of 1/sqrt(2) is 4.95 units, so a bay reads as a
         //true cube - and a stem of the same cube hanging under its middle. Both shells are one cell thick and
@@ -953,8 +707,9 @@ namespace BS3D.Tools.LevelGen
         /// </para>
         /// <para>
         /// Measured (#1278, 2026-12-12): 472 balls in 30 standing groups, 21 at the anchor; no single shot drops
-        /// more than 12 %; the play probe 29 shots (25 to 37), sag 0 of 5, ClearProbe none under four. Budget 32:
-        /// the probe plus three, above the owner's clears in 23 and 22 shots plus six. It shipped at 58 as a
+        /// more than 12 %; the play probe 29 shots (25 to 37), sag 0 of 5, ClearProbe none under four. Budget 33:
+        /// the probe plus three ran it out of balls in 4 deals of 16 at 32 and 2 at 33, the least that keeps it to
+        /// three; above the owner's clears in 23 and 22 shots plus six. It shipped at 58 as a
         /// banded field of magenta and red, then stood at 22 (the probe at 14 by large lucky releases, the
         /// owner's clears in 17 and 14).
         /// </para>
@@ -970,7 +725,7 @@ namespace BS3D.Tools.LevelGen
             Sky = ARCADE_SKY,
             Music = MUSIC_ARCADE,
                 Balls = BALLS_ARCADE,
-            Shots = 32,
+            Shots = 33,
             CeilingStep = 10,
             OccupiedBlock = (x, z, i, depth) => TetraShell(x, z, i),
             BlockColour = TetraColour,
@@ -1126,12 +881,17 @@ namespace BS3D.Tools.LevelGen
 
         /// <summary>
         /// A ribbon closed into a ring with three half-twists (<see cref="TwistBand"/>), its edge a neon tube of
-        /// dashes and its body dark bricks (<see cref="TwistColour"/>): a prototype in no set (#1278), played
-        /// under Cabinet's entry.
+        /// dashes and its body dark bricks (<see cref="TwistColour"/>), in the place Cabinet held (#1278).
+        /// <para>
+        /// <b>The owner on it (2026-12-12):</b> "looks very good, plays well; the main risk is the cluster swinging
+        /// into the net; the colours look good and the shape is very original and interesting". The swing is the
+        /// level: a span cut through hangs off the rest of the ring and swings toward the line, to be rescued.
+        /// </para>
         /// <para>
         /// Measured (2026-12-12): 562 balls in 38 standing groups, 19 at the anchor of 47 anchor cells; no single
         /// shot drops more than 11 %; the play probe 35 shots (33 to 38) with 4 deals of 16 lost at the line and
-        /// 2.4 close calls a deal, sag 1 of 5.
+        /// 2.4 close calls a deal, sag 1 of 5. Budget 38: the probe plus three, and the owner's clear in 32 plus
+        /// six (his first try went to the line after 7 shots).
         /// </para>
         /// </summary>
         private static Design Twist() => new()
@@ -1145,7 +905,10 @@ namespace BS3D.Tools.LevelGen
             Sky = ARCADE_SKY,
             Music = MUSIC_ARCADE,
             Balls = BALLS_ARCADE,
+            //The probe at 38: 36 (32 to 38), none of 16 deals out of balls, 4 lost at the line
             Shots = 38,
+            //Not the budget over five (8): the line is what loses this level, as on the Desert's springy ones,
+            //and the owner played it at 16
             CeilingStep = 16,
             OccupiedBlock = (x, z, i, depth) => TwistBand(x, z, i, out _, out _),
             BlockColour = TwistColour,
@@ -1764,15 +1527,15 @@ namespace BS3D.Tools.LevelGen
         //wall block take the line from +3.93 to -1.06 IN ONE SHOT with nothing orphaned, the bottom corner
         //diving five units on the lateral chains that were left — and three more orders lost to the same
         //stretch arriving cumulatively (4 of 5, twice on a resting glass). ⚠ The obvious remedy was
-        //Cabinet's mezzanine shelf and IT MEASURED WORSE (5 of 5): sixty-four interior balls at mid-height
+        //the old Cabinet's mezzanine shelf and IT MEASURED WORSE (5 of 5): sixty-four interior balls at mid-height
         //cured the one-shot dive but hung a third more dead weight off the very chains that were yielding —
         //the line reached +1.5 by shot 5 where the shipped box still held +3.9. What the trace wanted was
         //stiffness without load: a SECOND CELL inside each corner, top plate to bottom plate, cross-braced
         //to both adjacent walls on every level — Pylon's 2x2 leg section standing at the box's own corners,
         //forty balls, four direct load paths to the anchor that no wall-block release can cut (the dither
         //never spans a corner and the glyphs are inset two columns). Diegetically it is the box's corner
-        //framing, seen edge-on once a face is opened — the hollow rule bends the way Cabinet's already
-        //did, by the smallest amount that carries.
+        //framing, seen edge-on once a face is opened — the hollow rule bends the way the old
+        //Cabinet's did, by the smallest amount that carries.
         //
         //THE POSTS WEAR THEIR OWN PAIR (yellow and green, in runs of five, the top run alternating per
         //corner), and the pair is forced rather than chosen: every ink already in the level fuses with a
@@ -2192,7 +1955,7 @@ namespace BS3D.Tools.LevelGen
         //Two cells of wall at either parity - GHOST_OUTER minus GHOST_INNER, the figure the ghost's tube
         //already stands on - and not the 1.5 it shipped with, which read ONE cell at the mid-latitudes.
         //A curved shell one cell thick has half its cross-level neighbours reaching to a cell that is not
-        //there (CABINET's PICTURE_THICKNESS rule; the flat-walled Cube gets away with one cell because a
+        //there (the rule the old Cabinet's picture was thickened by; the flat-walled Cube gets away with one cell because a
         //vertical plane keeps its column in diagonal reach at both parities, and a sphere does not), so
         //every colour match tore a gash whose flanks hung on sparse links: the #301 probe watched strips
         //of the picture peel and swing 3 units under their authored seat with the anchors intact. At two
@@ -2213,7 +1976,7 @@ namespace BS3D.Tools.LevelGen
         //The water between the polar floes, and it is a DIFFERENT water from the ocean on purpose - black,
         //the dark arctic sea between pack ice, an ink the rest of the level never uses. See GLOBE_WORLD's
         //fourth rule for what it prevents; white-on-black is the block's own proven pairing (Ghost's eyes,
-        //Cabinet's bezel), where silver next to the floes' white is a listed confusable pair.
+        //the old Cabinet's bezel), where silver next to the floes' white is a listed confusable pair.
         private static readonly BallType[] GLOBE_POLAR = { BallType.Type8 };
 
         /// <summary>
