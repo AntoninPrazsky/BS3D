@@ -927,7 +927,9 @@ namespace BS3D.Tools.LevelGen
         /// it orphans face interiors only, everything else being held by a perimeter.
         /// </para>
         /// <para>
-        /// Priced at 58 shots against a target near 40 standing groups (1.45 a group). <b>Check first</b>:
+        /// Budget 22 (#1278, 2026-12-12; it shipped at 58): the owner's clears of 17 and 14 shots plus six, the
+        /// stricter rule of #1279, where the play probe clears in 14 (10 to 17). Drawn first at 58 shots against a
+        /// target near 40 standing groups (1.45 a group); it stands at 22. <b>Check first</b>:
         /// magenta/red percolation over the one continuous exterior shell - bar and stem are a single surface
         /// - whose tuned fallback is the spec's own, promoting every third field block to yellow(7) AND
         /// swapping <see cref="TETRA_HIGHLIGHT"/> to cyan(5) in the same edit, white and yellow being a
@@ -946,11 +948,50 @@ namespace BS3D.Tools.LevelGen
             Sky = ARCADE_SKY,
             Music = MUSIC_ARCADE,
                 Balls = BALLS_ARCADE,
-            Shots = 58,
+            Shots = 22,
             CeilingStep = 10,
             OccupiedBlock = (x, z, i, depth) => TetraShell(x, z, i),
             BlockColour = TetraColour,
         };
+
+        //THE TETROMINO'S GLASS (#1278, the owner on playing Tetra as shipped, 2026-12-12): "a bad deal can leave a
+        //dark blue loaded while the dark blue is inside the map", the navy of the two partitions once the outside's
+        //is gone. A pair of glass is where a ball that suits nothing goes without breaking the streak: a landing
+        //beside one makes three in any colour. Eight pairs, each in the middle of a face so no bevel line runs
+        //through it, and every face the gun walks past carries one: the stem's four walls in a pinwheel at its
+        //middle course, the bar's two long walls in opposite outer bays and its two ends, all on the bar's second
+        //wall course, so a pair is in reach low and high from every bearing. None on the top plate (the anchor) and
+        //none on the stem's top ring (the rim weld, the level's swing).
+        private const int TETRA_GLASS_STEM_LEVEL = 3;
+        private const int TETRA_GLASS_BAR_LEVEL = TETRA_BAR_FLOOR + 2;
+
+        private static readonly (int X, int Z, int I)[] TETRA_GLASS =
+        {
+            (7, TETRA_Z0, TETRA_GLASS_STEM_LEVEL), (8, TETRA_Z0, TETRA_GLASS_STEM_LEVEL),
+            (TETRA_STEM_X1, 7, TETRA_GLASS_STEM_LEVEL), (TETRA_STEM_X1, 8, TETRA_GLASS_STEM_LEVEL),
+            (8, TETRA_Z1, TETRA_GLASS_STEM_LEVEL), (9, TETRA_Z1, TETRA_GLASS_STEM_LEVEL),
+            (TETRA_STEM_X0, 8, TETRA_GLASS_STEM_LEVEL), (TETRA_STEM_X0, 9, TETRA_GLASS_STEM_LEVEL),
+            (2, TETRA_Z0, TETRA_GLASS_BAR_LEVEL), (3, TETRA_Z0, TETRA_GLASS_BAR_LEVEL),
+            (13, TETRA_Z1, TETRA_GLASS_BAR_LEVEL), (14, TETRA_Z1, TETRA_GLASS_BAR_LEVEL),
+            (TETRA_BAR_X0, 7, TETRA_GLASS_BAR_LEVEL), (TETRA_BAR_X0, 8, TETRA_GLASS_BAR_LEVEL),
+            (TETRA_BAR_X1, 8, TETRA_GLASS_BAR_LEVEL), (TETRA_BAR_X1, 9, TETRA_GLASS_BAR_LEVEL),
+        };
+
+        /// <summary>
+        /// <see cref="Tetra"/> with eight pairs of glass on its skin (<see cref="TETRA_GLASS"/>), a prototype in no
+        /// set (#1278), played under Tetra's own entry.
+        /// </summary>
+        private static Design TetraGlass()
+        {
+            Design design = Tetra();
+            design.File = "TetraGlass.json";
+            design.Name = "TetraGlass";
+            design.Shots = 22;
+            design.BlockKind = (x, z, i, depth) => Array.IndexOf(TETRA_GLASS, (x, z, i)) >= 0
+                ? BallKind.Transparent
+                : BallKind.Normal;
+            return design;
+        }
 
         private static bool TetraShell(int x, int z, int i)
         {

@@ -20,6 +20,7 @@ The `block` field gives the order: the Meadow, Gallery, Coil, Tower, Silhouettes
 - **The Coil swings** (slender links; deliberately not tall): its 12-14-deep layouts sit in **17-18-level** fields (eight of the ten at 18), the empty levels being the swing's clearance.
 - **The Mirage is the first block whose subject is a rule**: five levels of glass (met first in the Silhouettes, #736), five of rock, one kind a level (the bomb joins from the third rock level, `Seam`, #879); the campaign-complete moment is a clear of its last entry, `Cairn`.
 - The Prism and the Cut arrive in block 4, the Tower, the first chapter of tall levels: the Prism on its first level, the Cut on its lesson level, the fourth ([Power-ups](powerups.md)).
+- **v1.0's levels clear, with fun, without a power-up** (the owner, 2026-12-12, #1263): the Prism and the Cut stay as they are and are tuned only after outside players have played. A colour a level also wears where the gun cannot reach it gets glass to go to, which stays in use (Tetra's eight pairs, #1278), not a tool. The play probe never uses either tool, so its figures measure this target.
 
 ## Authoring rules (`Tools/LevelGen` gates the first three)
 
