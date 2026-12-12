@@ -43,7 +43,8 @@ Otevřené: majitelův poslech (`owner-decision`); žádná rodina se bez něj n
 - **Tetra** (čtyři kostky, fialové pole, skleněný odlesk): „vypadá dobře“, středně těžká, do půlky kapitoly. Rozpočet 33 (při 32 sondě docházely koule 4× ze 16).
 - ⚠ Barva jen v malé kresbě se rozdává jako barva těla. Skupiny u kotvy: `Research/Level-Length/anchor-groups.py`.
 - Cabinet („bedna s náhodnými barvami“) → **`Twist`**: stuha v kruhu se třemi půlzákruty, neonový okraj, tmavé tělo; visí za celý horní okraj (za tři sloupky prohrála 7 ze 16). „Velmi dobrý, riziko zhoupnutí do sítě.“ Rozpočet 38, sklo 16.
-- Otevřené: Cube, Globe; Giza; pořadí kapitoly až po celé kapitole.
+- Giza (loterie: 600 koulí na hlavici 3×3, sonda 8 ran) → prototyp **`Weave`**: hyperboloid ze dvou rodin rovných nití (teplé žlutá/oranžová, studené azurová/modrá), pruhy podle výšky. Vstup Giza 43, sklo 11.
+- Otevřené: `weave.cmd`; Cube, Globe; pořadí kapitoly.
 
 ## 2026-12-11 — #1278 Knot povýšen, Poušť hotová — desktop RDT-PC, Claude Code
 

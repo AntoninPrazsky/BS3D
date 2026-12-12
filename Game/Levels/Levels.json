@@ -1153,9 +1153,9 @@
       "file": "Giza.json",
       "name": "Giza",
       "block": "The Arcade",
-      "shots": 56,
+      "shots": 43,
       "minStars": 189,
-      "ceilingStep": 8,
+      "ceilingStep": 11,
       "par": 25
     },
     {
