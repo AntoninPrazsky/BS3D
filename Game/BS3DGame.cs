@@ -1601,13 +1601,18 @@ namespace BS3D
         protected override void LoadContent()
         {
             //The loading screen first (#637, #1329): the rest of this method is four and a half seconds on the desktop and
-            //several times that on the laptop. LoadingDone prints a line as each part below is finished, and the screen's
+            //nearly five on the reference APU. LoadingDone prints a line as each part below is finished, and the screen's
             //bar runs on the clock against the last start's length; see LoadingScreen.
             //The writer first, which needs nothing but the device, so loadingshot= can photograph the screen from its first frame
             CreateScreenshotWriter();
             _loading = new LoadingScreen(GraphicsDevice, UserData.PathTo(LoadingScreen.TimelineFile(PotatoPath)), PotatoPath,
                 BuildVersion.DisplayName, LoadingShotSeconds, _shots.SaveNow);
             ShowLoading();
+
+            //The sound engine beside the scenes' builds (#1329): waking the output device is a second on the reference APU,
+            //and it held the screen still when the first sound made it. Joined before the AudioDirector below; see
+            //AudioBackend.StartEngine
+            _soundEngine = AudioBackend.StartEngine();
 
             //The menu's faces here rather than in BuildMenu, which keeps what is already there, and the HUD's fonts for this
             //window, so the chips' pictograms for this size are read from the cache or baked on a worker while the rest of the
@@ -1883,6 +1888,14 @@ namespace BS3D
             _gameplayScreen = new GameplayScreen(this, TestOptions);
             LoadingDone("Setting the stage");
 
+            //The sound engine's thread first: MonoGame makes the engine unguarded, so no sound is made here while that thread
+            //may still be making it. It has finished by now on every machine measured; a slower one keeps the screen drawing
+            if (_soundEngine != null)
+            {
+                while (!_soundEngine.Join(SOUND_ENGINE_WAIT_SLICE_MS)) ShowLoading();
+                _soundEngine = null;
+            }
+
             //The audio (#583): the SFX synthesized from raw PCM, the pad's mixer, the music starting to read its
             //tracks off disk while the splash is up, the About page's player, and the scene beds handed the
             //scene that was picked before any of it existed (SetScene runs early in LoadContent, and its hook
@@ -1923,6 +1936,13 @@ namespace BS3D
 
         //The startup's loading screen (#637, #1329), alive only while LoadContent runs
         private LoadingScreen _loading;
+
+        //The thread making the sound engine during the load (#1329, AudioBackend.StartEngine), null once joined and on the
+        //builds that make it at the first sound
+        private System.Threading.Thread _soundEngine;
+
+        //How long LoadContent waits on that thread between two frames of the loading screen, should it still be running
+        private const int SOUND_ENGINE_WAIT_SLICE_MS = 15;
 
         /// <summary>Redraws the startup's loading screen between two steps of the load; a no-op once the game is up.</summary>
         private void ShowLoading() => _loading?.Show();

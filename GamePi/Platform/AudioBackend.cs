@@ -18,5 +18,12 @@ namespace BS3D.Platform
         /// 3.8.5 assembly. Far above what the game asks, so <c>VoiceBudget</c> never takes a voice on the Pi.
         /// </summary>
         internal static int VoiceLimit => 256;
+
+        /// <summary>
+        /// The Windows build makes its sound engine on a thread of its own during the load (#1329: waking XAudio2's output
+        /// device held the loading screen still for a second on the reference APU). None here: OpenAL's engine is made at
+        /// the first sound, on the load's thread, as it always was; its cost on the Pi is not measured.
+        /// </summary>
+        internal static System.Threading.Thread StartEngine() => null;
     }
 }

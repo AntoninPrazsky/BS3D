@@ -51,5 +51,11 @@ namespace BS3D.Platform
         /// reaches it, so <c>VoiceBudget</c> shares the voices out and takes one for a sound that outranks it.
         /// </summary>
         internal static int VoiceLimit => 32;
+
+        /// <summary>
+        /// None (#1329, GamePi's namesake): OpenAL's engine is made at the first sound, on the load's thread; the phone's
+        /// whole load is about 1.5 s.
+        /// </summary>
+        internal static System.Threading.Thread StartEngine() => null;
     }
 }
