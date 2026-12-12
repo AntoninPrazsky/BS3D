@@ -22,7 +22,7 @@ Every backdrop sounds like itself (#46): one looping bed per scene, synthesized 
 
 ## Baking and the crossfade
 
-- **A bed is baked when its scene is first named, not at startup (#592).** Baking all at launch cost a 148-153 ms main-thread hitch and ~56 MB held for a session that hears one or two (desktop; the laptop is unmeasured). `SetScene` starts a bake of that scene alone on the thread pool, and only the `SoundEffect` is made on the main thread, the frame the bytes land (0.5-0.65 ms).
+- **A bed is baked when its scene is first named, not at startup (#592).** Baking all at launch cost a 148-153 ms main-thread hitch and ~56 MB held for a session that hears one or two (desktop). `SetScene` starts a bake of that scene alone on the thread pool, and only the `SoundEffect` is made on the main thread, the frame the bytes land: 0.5-0.65 ms on the desktop, 0.47-1.84 ms (median 0.92) on the reference APU, where the bake itself takes 43-101 ms off the frame (215 bakes of the seven v1.0 scenes, Release).
 - One bake at a time (a scene page clicked through bakes the scene it ends on). Beds sit in a cache of `CACHED_BEDS` (sounding, fading out, just left), evicting the least recently used that is not sounding. **Until the new bed lands the old one plays on.** Each bake logs `[audio] ambience bed <Scene> baked ...`.
 - **The crossfade is 1.5 s, equal-power, with only two instances ever live**, one made per arrival and disposed once faded. Volumes are written only on frames the fade or settings moved them.
 
