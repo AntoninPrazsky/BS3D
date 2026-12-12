@@ -20,6 +20,11 @@ Pravidla:
 
 ---
 
+## 2026-12-13 — #1359 Spyglass přes rozpočet Low přijat — notebook ThinkPad, Claude Code
+
+- majitel: „Nevadí, že je trochu přes budget“ — Spyglass na referenčním APU na `Low` 16.14–16.40 ms proti 16.1 zůstává; prstence ani sněžení se kvůli němu neztenčují.
+- Zapsáno do `quality-measurements.md`, `mountains.md`, `ball-styles.md` (tam stálo „0.2 ms uvnitř“ z doby před prstenci) a do lekcí Spyglass v `levelgen-design-lessons.md`. #1359 zavřeno: louka ponechána, hora přijata.
+
 ## 2026-12-12 — #1359 #1299 #1282 #1324 #592 referenční APU, druhé kolo — notebook ThinkPad, Claude Code
 
 - Hotovo: **louka +0,30 ms na Low = kytky čtené ve středu buňky** (f67fada3, #1340): noise driftu podruhé, +100 ze 1 368 slotů `MeadowReducedPS`. Zůstává, je v rozpočtu. Mrtvý test stojících kytek na Low program zdvojí (3 580 slotů), ale nestojí nic.
