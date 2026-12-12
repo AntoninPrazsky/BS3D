@@ -20,6 +20,15 @@ Pravidla:
 
 ---
 
+## 2026-12-12 — #1360 hudební model ACE Music V1 Flash proti 2B turbo — desktop RDT-PC, Claude Code
+
+- Hotovo: model od autorů ACE-Step (z 11. 12.) běží na 6900 XT přes jejich binárky s Vulkanem, asi 2 min na 2 min hudby, ~12 GB karty. Instalace je mimo repo v `AI\acemusic`. Pět zadání z #1087, slepá stránka a měření jsou v #1360.
+- ⚠ Tempo a tóninu psané jen do textu zadání nedodrží (0 z 15). Musí jít jako volby `bpm`/`keyscale`, které `generate.py` neumí předat (obal `scripts\gen.py`).
+- ⚠ `measure-music.py` bere všechno, co začíná na `ember`, jako referenci.
+- ⚠ YuE2 byl v revizi z 11. 11. odmítnut neprávem: jednotlivcům povoluje prodej výstupů (opraveno v #1087).
+
+Otevřené: majitelův poslech (`owner-decision`); žádná rodina se bez něj nepředělává.
+
 ## 2026-12-12 — #1329 načítání na notebooku: zvukový engine na vlastním vlákně — notebook ThinkPad, Claude Code
 
 - Hotovo (bcb15320): na referenčním APU trvalo načítání 5,9–6,1 s a konzole na 1,05 s zamrzla u tří čtvrtin pruhu. Nebyly to scény, ale první zvuk: MonoGame při něm zakládá XAudio2 a budí výstupní zařízení. Po pár sekundách ticha to trvá 0,93 s, tedy při každém startu. `AudioBackend.StartEngine` ho teď zakládá vedle scén a `LoadContent` vlákno připojí před `AudioDirector`. Výsledek: 4,70–4,74 s, nejdelší čekání je sopka 0,45 s jako na desktopu. Čísla jsou v #1329 a `loading-screen.md`.
