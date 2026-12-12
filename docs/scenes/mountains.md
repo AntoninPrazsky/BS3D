@@ -31,6 +31,8 @@ Both together, in the Game beside the build before them: Spyglass **17.32 → 15
 
 What `Low` draws today, taken apart with the Testbed's `mountain=` dial at `Low`'s settings (one process, `skyorder=first`, `campos=0,-4,30 camtarget=0,6,-60`, 109 cycles): of a 12.28 ms frame the range is **4.61 ms** and the snowfall 0.34; the far ring and the bank's planting read 0.01 and 0.05, nothing measurable (their signs held in 60 and 82 % of cycles).
 
+**Spyglass is over the budget again, through its rings, and the owner accepted it** (2026-12-13, #1359): 16.14–16.40 ms on 2026-12-12, where the same build on the level's file before the rings (b0286bf9) reads 15.97–16.09. One level of seventy, 0.04–0.3 ms over: neither the rings nor the snowfall is cut for it.
+
 ## High and Ultra's range (#781)
 
 **`SceneRenderer.FineMeshes` (High, Ultra) draws a third program, `MountainFine`, on a grid twice as fine** (`FINE_GRID_N` 720, 1.67 units a cell, 518 400 vertices; its own `TerrainPass`, built on the first fine draw and kept, so switching tiers rebuilds nothing). Low and Medium draw `Mountain` and `MountainReduced` on the 360 grid exactly as before: `finemeshes=0` matches the previous build at four pinned cameras but for the falling snow.
