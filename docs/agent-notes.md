@@ -26,7 +26,8 @@ Pravidla:
 - majitel: v1.0 cílí na levely dohratelné **bez power-upů**, power-upy až po prvních hráčích; sklo zůstává (#1263).
 - **Hotovo:** `TetraGlass` (8 párů skla; navy uvnitř nemělo kam), Tetra 22 ran. `GhostNeon`: kotva z bloků 2×2 ve třech barvách (8 skupin místo 2: šel shodit dvěma ranami), červená → azurová, Ghost 38 ran.
 - ⚠ Barva jen v malé kresbě se rozdává stejně často jako barva těla: bez černé v těle 14 % kol bez cíle. Skupiny u kotvy: `Research/Level-Length/anchor-groups.py` (Globe 2, Giza 2, Cube 4).
-- Otevřené: jeho hra `tetra-glass.cmd`, `ghost-neon.cmd`; Cabinet, Cube, Globe.
+- **Ghost povýšen**: majitel „dobrý“, shora se už odříznout nedá, jde se postupně; 11 pokusů, „občas frustrující“, patří ke konci kapitoly (pořadí až po celé kapitole). Rozpočet 41 (jeho 35 + 6).
+- Otevřené: Tetra znovu (barvy a vzor: magenta k červené nesedí, sklo působí náhodně); Cabinet, Cube, Globe.
 
 ## 2026-12-11 — #1278 Knot povýšen, Poušť hotová — desktop RDT-PC, Claude Code
 

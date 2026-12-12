@@ -1117,10 +1117,10 @@
       "file": "Ghost.json",
       "name": "Ghost",
       "block": "The Arcade",
-      "shots": 38,
+      "shots": 41,
       "minStars": 183,
       "ceilingStep": 14,
-      "par": 50
+      "par": 70
     },
     {
       "file": "Cabinet.json",

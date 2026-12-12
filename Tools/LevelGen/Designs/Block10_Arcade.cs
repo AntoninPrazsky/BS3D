@@ -428,9 +428,22 @@ namespace BS3D.Tools.LevelGen
 
         //Where the colour rule changes KIND. The cap and the level under it are discs, so the sector frame's
         //wedges converge on the axis there and a sector block would end in single cells - the reel's heads
-        //and the globe's poles found the same wall from two directions. Those two levels take concentric
-        //Rings instead, which is two colours interleaved at the glass and one group each.
+        //and the globe's poles found the same wall from two directions. Those two levels take square blocks
+        //of GHOST_CAP_BLOCK cells instead, coloured by the sum of the block indices, so no block meets its own
+        //colour across a level step (blocks one apart differ by one, one apart on the diagonal by two).
+        //⚠ They were concentric Rings until #1278 (2026-12-12), one group a colour, so two colours stood at
+        //the glass: the owner backed the gun off as far as it walks, aimed at the course under the glass and
+        //cut all 661 balls down with a magenta and a red (clears of 9, 6 and 5 shots; ClearProbe: 2). Blocks
+        //put eight groups on the anchor course (Research/Level-Length/anchor-groups.py) and ClearProbe finds
+        //no clear under four; a cut from the top now needs a lucky run of colours while what has been cut
+        //swings under the line, so a player takes the ghost down piece by piece.
         private const int GHOST_RING_FROM = 12;
+
+        //A cap block's side in cells. The quarter cell added before the floor keeps every boundary off a row
+        //of cells of either parity (a shifted level's offsets are whole, an unshifted one's halves),
+        //PolarBlock's rule.
+        private const float GHOST_CAP_BLOCK = 2f;
+        private const float GHOST_CAP_BLOCK_OFFSET = 0.25f;
 
         //The body check. Twenty-four sectors round a wall whose mid radius is about 4.5, i.e. a sector is
         //about 1.2 cells wide. GHOST_BLOCK_ARC was 4 - the spec's "four consecutive cells along the ring" -
@@ -447,7 +460,7 @@ namespace BS3D.Tools.LevelGen
         private const int GHOST_BLOCK_ARC = 2;
         private const int GHOST_BLOCK_LEVELS = 2;
 
-        //Red, magenta AND black - the spec's three-colour cycle, taken because the two-colour check's risk
+        //Magenta, cyan AND black - the spec's three-colour cycle, taken because the two-colour check's risk
         //note on this very line came true and the sag probe is what caught it (#301): a strict two-colour
         //check has its same-colour blocks on the DIAGONAL, and a cross-level neighbour IS a diagonal in
         //(x, z), so the two networks FUSED - single releases of 291 and 299 balls, 45 % of the level, and
@@ -456,13 +469,19 @@ namespace BS3D.Tools.LevelGen
         //diagonally (differences 1 and 2, never 0 mod 3), so a release is one block (GHOST_BLOCK_ARC sets
         //its size) - plus at most its one seam partner, the single same-colour diagonal pair per band the
         //wrap leaves whatever the block count is. Black needs no new colour in the level.
+        //The red was the first colour until #1278 (the owner, 2026-12-12: "magenta suits the neon city, but red
+        //does not suit a ghost"); its place went to the city's cyan. ⚠ The black has to stay in the body: with a
+        //silver in its place the white and the black stood in the eyes alone, the deal (even among every colour
+        //hanging on a level the gun reaches whole) sent them as often as the body's colours, and the play probe
+        //had nowhere to send 14 % of its rounds where this palette leaves 5 %; under the city's light the
+        //silver also read nearly as dark as the black.
         //⚠ One honest cost, measured on the bitmap rather than assumed away: the pupils are NOT fully ringed
         //by white - each eye's pupil pair sits on its bitmap's +X edge - so one black body block borders the
         //right eye's pupils at their i=8 course whatever the palette order does (every (block+band) residue
         //occurs next to a pupil somewhere; this order makes it exactly one contact). That black block's
         //release takes the pupils with it, which softens the eyes-orphaned-whole joke on that one side and
         //changes nothing structural.
-        private static readonly BallType[] GHOST_BODY = { BallType.Type1, BallType.Type6, BallType.Type8 };   //red, magenta, black
+        private static readonly BallType[] GHOST_BODY = { BallType.Type6, BallType.Type5, BallType.Type8 };   //magenta, cyan, black
         private const BallType GHOST_EYE_WHITE = BallType.Type4;                              //white
         private const BallType GHOST_EYE_PUPIL = BallType.Type8;                              //black
 
@@ -515,15 +534,19 @@ namespace BS3D.Tools.LevelGen
         /// eye's pupils, so that one release takes the pupils along - see <see cref="GHOST_BODY"/>.)
         /// </para>
         /// <para>
-        /// Measured (#301, after the three-colour body, the 50-degree hem and the two-sector check):
-        /// 661 balls in 34 standing groups, 1.65 shots a group against the budget of 56 - in the block's
-        /// 1.3-1.7 band - margin 2, nothing alone, 4 in pairs, 3 recoloured; best single shots 3-12 %.
-        /// Both of the checks this doc used to ask for have been made and both came back guilty: the
-        /// red/magenta percolation was real (single releases of 45 % of the level; the sag probe read
-        /// 4 of 5 orders lost, two on their first shot) and the hem's weight was the margin the late-game
-        /// re-hangs were missing. The probe reads the shipped shape 1 of 5 across repeated sweeps (the dip
-        /// depth wobbles run to run, the count does not) - better than Saturn's 2 of 5, a level the owner
-        /// finishes comfortably.
+        /// <b>Taken down piece by piece, never cut from the top</b> (#1278, the owner, 2026-12-12): with the cap
+        /// in blocks (<see cref="GHOST_RING_FROM"/>) a cut from the top risks a lump of several colours swinging
+        /// under the line, where it can hardly be saved in the line's three seconds, "so the player thinks out a
+        /// strategy: there is no point trying to cut the whole map off the ceiling, he has to go step by step".
+        /// He took eleven tries to clear it (eight lost at the line, one out of balls) and called it good and at
+        /// times frustrating, a level for the chapter's end.
+        /// </para>
+        /// <para>
+        /// Measured (#1278): 661 balls in 41 standing groups, eight on the anchor course; the play probe at 41
+        /// shots, 16 deals, clears in 34 (31 to 38) and loses four to the line; the sag probe on the file 0 of 5.
+        /// Before that (#301): the red/magenta percolation of a two-colour check was real (single releases of
+        /// 45 % of the level; the sag probe read 4 of 5 orders lost, two on their first shot) and the hem's
+        /// weight was the margin the late-game re-hangs were missing.
         /// </para>
         /// </summary>
         private static Design Ghost() => new()
@@ -537,10 +560,9 @@ namespace BS3D.Tools.LevelGen
             Sky = ARCADE_SKY,
             Music = MUSIC_ARCADE,
                 Balls = BALLS_ARCADE,
-            //38 since #1278 (2026-12-12; it shipped at 56): the play probe's 35 shots on GhostNeon plus three, the
-            //stricter rule of #1279, so the owner plays the prototype at the budget it would keep. His clears of
-            //the shipped Ghost (19, 9, 6, 5) were its two-shot anchor, not its length.
-            Shots = 38,
+            //41 since #1278 (2026-12-12; it shipped at 56): the owner's clear in 35 shots plus six, the stricter
+            //rule of #1279 (the play probe's 34 plus three is less). At 38 he ran out of balls once.
+            Shots = 41,
             //#288: 9 until the owner reported this level losing to the line rather than to the budget. Ghost
             //has the block's SMALLEST clearance - GHOST_DEPTH 14 in ARCADE_FIELD 18 leaves four empty levels,
             //measured 3.96 units over the line - and at 9 the budget bought six descents, 3.60 of that 3.96.
@@ -603,67 +625,17 @@ namespace BS3D.Tools.LevelGen
             }
 
             //The cap and the level under it are discs - see GHOST_RING_FROM
-            if (i >= GHOST_RING_FROM) return Ring(r, GHOST_BODY);
-
-            return Band(SectorIndex(ang, 0f, GHOST_SECTORS) / GHOST_BLOCK_ARC
-                        + (depth - 1 - i) / GHOST_BLOCK_LEVELS, GHOST_BODY);
-        }
-
-        //THE GHOST'S PROTOTYPE (#1278; the owner on playing Ghost as shipped, 2026-12-12). Two things he found.
-        //(1) "Back the gun off as far as it goes and shoot straight into the course nearest the ceiling": the
-        //cap and the course under it are concentric Rings, one group a colour, so a magenta and a red cut all
-        //661 balls down (ClearProbe: 2 shots; his clears 19, 9, 6 and 5). Here those two courses are cut into
-        //blocks of GHOST_CAP_BLOCK cells on a side in the body's three colours, the sum of the block indices
-        //choosing the colour, so no block meets its own colour across a level step (blocks one apart differ by
-        //one, blocks one apart on the diagonal by two): eight groups hold the anchor course where two did, and
-        //ClearProbe finds no clear under four (its beam line takes ten).
-        //(2) "Magenta suits the neon city, but red does not suit a ghost": the red's place goes to the city's
-        //cyan, and the black stays, in the shipped order (so one black body block still meets the right eye's
-        //pupils). ⚠ Black has to stay in the body: with a silver in its place the white and the black stood in
-        //the eyes alone, the deal sent them evenly with the body's colours, and the play probe found nowhere to
-        //send them in 14 % of its rounds where this palette leaves 5 % (and under the city's light the silver
-        //read nearly as dark as the black).
-        private static readonly BallType[] GHOST_NEON_BODY = { BallType.Type6, BallType.Type5, BallType.Type8 };   //magenta, cyan, black
-
-        //A block's side in cells. The quarter cell added before the floor keeps every boundary off a row of cells
-        //of either parity (a shifted level's offsets are whole, an unshifted one's halves), PolarBlock's rule.
-        private const float GHOST_CAP_BLOCK = 2f;
-        private const float GHOST_CAP_BLOCK_OFFSET = 0.25f;
-
-        /// <summary>
-        /// <see cref="Ghost"/> with an anchor of blocks and a ghost's colours (<see cref="GHOST_NEON_BODY"/>), a
-        /// prototype in no set (#1278), played under Ghost's own entry.
-        /// </summary>
-        private static Design GhostNeon()
-        {
-            Design design = Ghost();
-            design.File = "GhostNeon.json";
-            design.Name = "GhostNeon";
-            design.Colour = GhostNeonColour;
-            return design;
-        }
-
-        private static BallType GhostNeonColour(float r, float ang, int i, int depth)
-        {
-            //The eyes are the shipped ones, white and black (every cell of an eye's window is one or the other)
-            if (GhostEyeAt(r, ang, i)) return GhostColour(r, ang, i, depth);
-
             if (i >= GHOST_RING_FROM)
             {
                 int bx = (int)MathF.Floor((r * MathF.Cos(ang) + GHOST_CAP_BLOCK_OFFSET) / GHOST_CAP_BLOCK);
                 int bz = (int)MathF.Floor((r * MathF.Sin(ang) + GHOST_CAP_BLOCK_OFFSET) / GHOST_CAP_BLOCK);
 
-                return Band(bx + bz, GHOST_NEON_BODY);
+                return Band(bx + bz, GHOST_BODY);
             }
 
             return Band(SectorIndex(ang, 0f, GHOST_SECTORS) / GHOST_BLOCK_ARC
-                        + (depth - 1 - i) / GHOST_BLOCK_LEVELS, GHOST_NEON_BODY);
+                        + (depth - 1 - i) / GHOST_BLOCK_LEVELS, GHOST_BODY);
         }
-
-        /// <summary>Whether a cell is inside one of the two eyes' windows, the test <see cref="GhostColour"/> opens with.</summary>
-        private static bool GhostEyeAt(float r, float ang, int i) =>
-            i >= GHOST_EYE_BOTTOM && i <= GHOST_EYE_TOP && r * MathF.Sin(ang) > 0f
-            && GhostEyeColumn(r * MathF.Cos(ang)) >= 0;
 
         /// <summary>
         /// Which of an eye's three columns a cell is in, or -1 for neither eye. Both eyes read their bitmap
