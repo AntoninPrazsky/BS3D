@@ -20,6 +20,13 @@ Pravidla:
 
 ---
 
+## 2026-12-12 — #1329 načítání na notebooku: zvukový engine na vlastním vlákně — notebook ThinkPad, Claude Code
+
+- Hotovo (bcb15320): na referenčním APU trvalo načítání 5,9–6,1 s a konzole na 1,05 s zamrzla u tří čtvrtin pruhu. Nebyly to scény, ale první zvuk: MonoGame při něm zakládá XAudio2 a budí výstupní zařízení. Po pár sekundách ticha to trvá 0,93 s, tedy při každém startu. `AudioBackend.StartEngine` ho teď zakládá vedle scén a `LoadContent` vlákno připojí před `AudioDirector`. Výsledek: 4,70–4,74 s, nejdelší čekání je sopka 0,45 s jako na desktopu. Čísla jsou v #1329 a `loading-screen.md`.
+- ⚠ Engine MonoGame vzniká bez zámku: žádný zvuk před připojením vlákna.
+- ⚠ Zvuk ověříš bez reproduktorů: ztlum výstup a čti měřič relace procesu (Core Audio, `IAudioMeterInformation`).
+- Otevřené: desktop s touto změnou neměřen; Pi a telefon beze změny.
+
 ## 2026-12-12 — #1278 Neon City: změřeno, prototypy Tetra se sklem a Ghost — desktop RDT-PC, Claude Code
 
 - Neon City změřena (tabulka v #1278): délka sedí; Cabinet, Cube a Globe víc prohrají, Giza je loterie.
