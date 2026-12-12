@@ -57,7 +57,7 @@ Each chapter's heaviest level that is not its block's first (by balls; the city 
 | Orrery (space) | 10.64 | 10.64 | 0.00 | 12.05 | 12.06 | +0.01 |
 | Turbine (city) | 11.36 | 11.36 | 0.00 | **17.97** over | **17.82** over | −0.15 |
 
-- **`Low` held the 16.1 ms budget on all fifteen on 2026-11-26, and no longer holds it on the mountain** (Spyglass 16.14 on 2026-12-12, "v1.0's seven scenes" below, #1359). The tightest then were the mountain (Spyglass, 0.20 ms to spare), the dream (0.72) and the meadow, the first chapter (0.96). **`Medium` fits only space**; the Grid misses by 0.73. `High` is not in the table; on 2026-09-23 it missed the panel by 1.2–3.7×.
+- **`Low` held the 16.1 ms budget on all fifteen on 2026-11-26, and no longer holds it on the mountain** (Spyglass 16.14–16.40 on 2026-12-12, mostly its redrawn level; "v1.0's seven scenes" below, #1359). The tightest then were the mountain (Spyglass, 0.20 ms to spare), the dream (0.72) and the meadow, the first chapter (0.96). **`Medium` fits only space**; the Grid misses by 0.73. `High` is not in the table; on 2026-09-23 it missed the panel by 1.2–3.7×.
 - **The dream is the one chapter more than a quarter of a millisecond dearer than on v0.6.1**: Diadem +0.45 at `Low` and +1.36 at `Medium`. Not narrowed to a merge; its glass solids changed twice in the span (#1126, #1219). Where each chapter's cost goes is in its scene's document.
 - **A build's two runs agree to 0.1 ms or better on all but three rows**: Orrery at `Low` on `main` (11.61 against 10.64), and at `Medium` Spyglass on `main` (27.09 against 24.42) and Caldera on v0.6.1 (29.69 against 29.14). Even so a figure above is that afternoon's floor; **the steps are the comparison**.
 - ⚠ **Amphora can read 1.5 ms apart between sessions** of one day, build, tier and view: 15.14–15.23 in the table's session, then 15.59–15.73 in some later runs and 16.63–16.84, over the budget, in others (its vinyl runs split the same way, 13.26–13.27 and 13.97–14.07). Unexplained: the session seed, the camera and other processes' CPU are ruled out. Spyglass read 15.85–15.90 in the later session, as in the table. An Amphora step across sessions therefore says nothing under 1.5 ms.
@@ -80,7 +80,10 @@ The table's seven levels of v1.0's scenes, at `Low` under the same conditions: e
 | Ghost (neon city) | 14.40 | 14.36 | −0.04 |
 | Pendulum (desert) | 13.92 | 14.29 | +0.37 |
 
-- **Five scenes are 0.22–0.41 ms dearer, and the mountain is over the budget.** A build's two runs agree to 0.02 ms on all but Umbrella (14.33 and 15.40), so the steps are real; a step of one size in five unrelated scenes points at a cost they share, not narrowed to a merge yet (#1359). Ghost's level was redrawn in the span (#1278), so its row compares two levels.
+- ⚠ **The later rows of this table are inflated by the sweep's own drift**, though each build's two runs agree to 0.02 ms: Pendulum, measured last, about 35 minutes in, read +0.37, and **+0.14 (12.66 → 12.80) measured alone in a fresh session**; Amphora, measured third, reproduced (+0.30, 15.24 → 15.54). Back to back is not enough for a step on the APU: re-measure a late row alone before it decides anything (trap 14).
+- **The mountain is over the budget mostly through its level**: Spyglass's rings (b0286bf9). Today's build on the 2026-11-26 file reads 15.97–16.09 and on its own 16.16–16.40 (`levelfile=`, alternated). The other levels' files move them by −0.05 (Spring) to +0.10 (SafetyNet, its wool).
+- **The meadow lost 0.30 ms at `Low` to code, in its work of 2026-12-10** (between 979678f1 and a1f97edf; Amphora's file did not change; the five points before it are flat within ±0.09). Not narrowed further yet (#1359).
+- The code of the whole window costs Pendulum, its level pinned, +0.07 ms, with no step.
 - e80baa3a reads up to 0.5 ms above its own figure in the table on some rows (Spring 15.48 against 15.01, Amphora 15.68 against 15.14): another session, trap 14. Compare the steps.
 
 ## The mid desktop: GTX 1060 6 GB, Ryzen 5 3600 (#1031)
