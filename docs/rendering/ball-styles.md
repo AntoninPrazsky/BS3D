@@ -150,14 +150,14 @@ ms on the RX 6900 XT, every ball one style: the vinyl's row is the frame with th
 
 ### On the reference APU at `Low` (#1233)
 
-**Neither the bubble nor the ice is cut: both levels stay inside the 16.1 ms budget in their faster runs.** ms, rounds 1 / 2 / 3, one process a figure:
+**Neither the bubble nor the ice is cut: both levels stayed inside the 16.1 ms budget in their faster runs** (2026-11-26). ms, rounds 1 / 2 / 3, one process a figure:
 
 | Level | Vinyl | Its own style, forced | As the level ships | Forced style − vinyl |
 |---|---|---|---|---|
 | Spyglass (ice, 975 balls) | 14.89 / 14.90 / 14.89 | 15.88 / 15.88 / 15.85 | 15.90 / 15.87 / 15.87 | +0.99 / +0.98 / +0.96 |
 | Amphora (bubble, 502 balls) | 14.07 / 13.97 / 13.26 | 16.84 / 15.59 / 15.69 | 16.74 / 16.63 / 15.73 | +2.77 / +1.62 / +2.43 |
 
-- **The ice costs +0.98 ms (+7 %)** and leaves Spyglass about 0.2 ms inside the budget.
+- **The ice costs +0.98 ms (+7 %)**, and left Spyglass about 0.2 ms inside the budget. Its rings since (b0286bf9) put it 0.04–0.3 ms over, which the owner accepted ("v1.0's seven scenes on 2026-12-12" in `docs/game-shell/quality-measurements.md`).
 - **The bubble costs +2.4 to +2.8 ms (+18–20 %)** wherever the two runs compared were in the same state. ⚠ Amphora's runs fall into two states about 1 ms apart that the build, view, tier and session seed do not explain ("The reference APU against shipped levels" in `docs/game-shell/quality-measurements.md`); round 2's +1.62 pairs a slower vinyl with a faster bubble. In the faster state Amphora reads 15.59–15.73 with its bubble (15.14–15.23 in the tier table's session), inside the budget; in the slower one 16.6–16.8, over it.
 - The desktop's +1.22 on the same level at `Ultra` is under half of this: price a style on the machine in question.
 - **Method**: `level=<Amphora|Spyglass> quality=low balls=<beach|bubble|ice> colourcue=motif logfps nocap windowed width=1600 height=900 mute nofocuspause nofps sceneseed=0 shot=32 userdata=<scratch>`, and the same without `balls=` and `colourcue=`; 45 s a run, the first six readings dropped, the median of the rest; the order of the three rotated between rounds. `main` at e80baa3a (libraries `15128500`, shaders `1aec6e3a`), 2026-11-26. Not timed there: the other styles, `Medium` and `High`.

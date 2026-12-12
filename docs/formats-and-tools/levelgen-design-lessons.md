@@ -176,6 +176,7 @@ A level lasts 45 to 90 seconds from the second chapter on, about 36 to 80 same-c
 - ⚠ **A ring inside another tube is behind it**: in 12 % of the play probe's rounds a match stood in reach only behind other balls, where the full-height arcs had none. In the middle tube's colour the rod's rings made discs (18 shots, still 8 %, one shot dropping 36 %); each tube hung only from the one above it emptied the field on one shot at the outer tube's top ring, which the gate refuses.
 - **Layers reach for the special balls**: a player peels the tubes ring by ring and the inner ones hang on as skirts, so the colour a strike is charged with is often under a layer; the owner reached for the prism there to keep his strike.
 - **Measured** (`LevelGen --play=Spyglass`, 16 deals): cleared in 31 shots (26 to 34) against 10, out of balls in three deals at 35, none lost to the line; at 35 shots and the glass every 6 it hung 0 times in 5, the line never nearer than 6.1.
+- **The rings cost the reference APU about 0.2–0.3 ms at `Low`** and put the level over the 16.1 ms budget, at 16.14–16.40 ms (#1359). The owner kept them (2026-12-13).
 
 **Belfry, the Tower's boss, is tied anew and coloured in bands** (`Belfry`, `Block04_Tower.cs`; the owner played it on 2026-12-07: one of the best levels he has played, the music atmospheric and tense, it needs no pieces, and it closes the chapter): the frame and the bell where they stood.
 
