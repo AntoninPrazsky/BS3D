@@ -1123,13 +1123,13 @@
       "par": 70
     },
     {
-      "file": "Cabinet.json",
-      "name": "Cabinet",
+      "file": "Twist.json",
+      "name": "Twist",
       "block": "The Arcade",
       "shots": 38,
       "minStars": 184,
       "ceilingStep": 16,
-      "par": 65
+      "par": 85
     },
     {
       "file": "Cube.json",
@@ -1144,7 +1144,7 @@
       "file": "Tetra.json",
       "name": "Tetra",
       "block": "The Arcade",
-      "shots": 32,
+      "shots": 33,
       "minStars": 187,
       "ceilingStep": 10,
       "par": 70

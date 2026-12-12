@@ -86,5 +86,8 @@ The `block` field gives the order: the Meadow, Gallery, Coil, Tower, Silhouettes
 | 48 Coronet | 26, 5 | 42, 8 | 21 (18 to 25) | 1 | 12, 18 |
 | 49 Guitar | 28, 6 | 40, 8 | 24 (21 to 26) | 1 | 18, 21 |
 | 50 Anchor | 33, 7 | 46, 9 | 29 (24 to 33) | 2 | 25 to 29 |
+| 124 Ghost | 41, 14 | 56, 14 | 34 (31 to 41) | 1 | 35; out of balls once at 38 |
+| 125 Twist (Cabinet's place) | 38, 16 | 60, 16 | 36 (32 to 38) | 0 | 32; lost once at the line |
+| 127 Tetra | 33, 10 | 58, 10 | 29 (25 to 33) | 2 | 22, 23 |
 
 A level redrawn under #1278 takes its budget by this rule when it is promoted. The rest of the set keeps the budgets it was generated with (2.8 times the probe's shots in the median) until it is redrawn.
