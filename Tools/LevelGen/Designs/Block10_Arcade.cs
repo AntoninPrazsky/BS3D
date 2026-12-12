@@ -821,7 +821,9 @@ namespace BS3D.Tools.LevelGen
             Sky = ARCADE_SKY,
             Music = MUSIC_ARCADE,
                 Balls = BALLS_ARCADE,
-            Shots = 60,
+            //38 while Twist is played under this entry (#1278, 2026-12-12): its play probe at 35 (33 to 38) plus
+            //three. This design alone stood at 60.
+            Shots = 38,
             //#301: 12 until the sag probe's traces showed the remainder under the line late-game with the
             //glass stepped - and 12 was under the block's own #288 arithmetic all along: clearance 3.96 less
             //five descents (60/12) of 0.60 is 0.96 of final headroom, under the 1.00 swing allowance the
@@ -1093,6 +1095,99 @@ namespace BS3D.Tools.LevelGen
             (x == TETRA_PARTITION_LEFT || x == TETRA_PARTITION_RIGHT)
             && z > TETRA_Z0 && z < TETRA_Z1
             && i > TETRA_BAR_FLOOR && i < TETRA_TOP;
+
+        //THE TWIST (#1278, 2026-12-12), in Cabinet's place. The owner on Cabinet: "I don't like the shape at all; it
+        //does not have to look like a cabinet; the colours don't go together; a crate with random clashing colours
+        //and some random protrusion". So no box and no picture: a ribbon closed into a ring with three half-twists.
+        //Its cross-section turns through 270 degrees on the way round, standing upright three times and lying flat
+        //between, and its highest point touches the glass all the way round: where it stands it hangs a fin deep
+        //under the glass, where it lies it is a flat strip just beneath it, and the twist sweeps from one to the
+        //other, so the lower edge rises and falls three times and the ring reads differently from every bearing.
+        //A band with an odd number of half-twists has a single edge, and with three that edge is a trefoil knot.
+        //⚠ Hung from its three upright posts alone (the centre line level), it lost 7 deals of 16 at the line: a
+        //cut span is two arms swinging down off the posts.
+        //The colours are one cool family: the edge is a neon tube of cyan and green dashes, the body between the
+        //edges dark, navy and black bricks. The glass meets the dashes where the band stands and the bricks where
+        //it lies: many groups round the glass, never one ring.
+        private const byte TWIST_GRID = 19;
+        private const byte TWIST_DEPTH = 14;
+        private const float TWIST_RADIUS = 5f;          //the band's centre line, round the axis
+        private const float TWIST_WIDTH = 7.4f;         //edge to edge across the band
+        private const float TWIST_THICKNESS = 1.7f;     //face to face: thinner and the slanted spans open holes
+        private const float TWIST_TOP_GAP = 0.4f;       //how far the band would rise past the top course, so it is
+                                                        //cut flat there: a course of anchors, not a tangent line
+        private const int TWIST_HALF_TWISTS = 3;
+        private const float TWIST_EDGE = 1.2f;          //how deep the edge's neon runs in from either edge
+        private const int TWIST_EDGE_DASHES = 14;       //round the ring; even, so the dashes alternate across the seam
+        private const int TWIST_BODY_BRICKS = 11;       //round the ring; odd, because the halves swap at the seam
+
+        private static readonly BallType[] TWIST_EDGE_INKS = { BallType.Type5, BallType.Type2 };    //cyan, green
+        private static readonly BallType[] TWIST_BODY_INKS = { BallType.Type12, BallType.Type8 };   //navy, black
+
+        /// <summary>
+        /// A ribbon closed into a ring with three half-twists (<see cref="TwistBand"/>), its edge a neon tube of
+        /// dashes and its body dark bricks (<see cref="TwistColour"/>): a prototype in no set (#1278), played
+        /// under Cabinet's entry.
+        /// <para>
+        /// Measured (2026-12-12): 562 balls in 38 standing groups, 19 at the anchor of 47 anchor cells; no single
+        /// shot drops more than 11 %; the play probe 35 shots (33 to 38) with 4 deals of 16 lost at the line and
+        /// 2.4 close calls a deal, sag 1 of 5.
+        /// </para>
+        /// </summary>
+        private static Design Twist() => new()
+        {
+            File = "Twist.json",
+            Name = "Twist",
+            Grid = TWIST_GRID,
+            Depth = TWIST_DEPTH,
+            FieldLevels = ARCADE_FIELD,
+            Scene = SceneKind.NeonCity,
+            Sky = ARCADE_SKY,
+            Music = MUSIC_ARCADE,
+            Balls = BALLS_ARCADE,
+            Shots = 38,
+            CeilingStep = 16,
+            OccupiedBlock = (x, z, i, depth) => TwistBand(x, z, i, out _, out _),
+            BlockColour = TwistColour,
+        };
+
+        /// <summary>
+        /// Whether a cell is in the band, and where: <paramref name="t"/> the angle round the axis and
+        /// <paramref name="h"/> the offset across the band from its centre line (its sign swaps at the seam, the
+        /// band having one side).
+        /// </summary>
+        private static bool TwistBand(int x, int z, int i, out float t, out float h)
+        {
+            float axis = (TWIST_GRID - 1) * HALF + HALF * HALF;
+            float shift = (i % 2) * HALF;
+            float dx = x + shift - axis, dz = z + shift - axis;
+            t = MathF.Atan2(dz, dx);
+            float turn = TWIST_HALF_TWISTS * HALF * t;
+
+            //The centre line sits as far under the top course as the turned cross-section reaches up from it
+            float reach = TWIST_WIDTH * HALF * MathF.Abs(MathF.Cos(turn))
+                          + TWIST_THICKNESS * HALF * MathF.Abs(MathF.Sin(turn));
+            float centre = (TWIST_DEPTH - 1) * INV_SQRT_TWO + TWIST_TOP_GAP - reach;
+            float a = MathF.Sqrt(dx * dx + dz * dz) - TWIST_RADIUS;
+            float b = i * INV_SQRT_TWO - centre;
+            h = a * MathF.Sin(turn) + b * MathF.Cos(turn);
+            float s = a * MathF.Cos(turn) - b * MathF.Sin(turn);
+
+            return MathF.Abs(h) <= TWIST_WIDTH * HALF && MathF.Abs(s) <= TWIST_THICKNESS * HALF;
+        }
+
+        private static BallType TwistColour(int x, int z, int i)
+        {
+            TwistBand(x, z, i, out float t, out float h);
+            float round = (t + MathF.PI) / (2 * MathF.PI);
+
+            if (MathF.Abs(h) >= TWIST_WIDTH * HALF - TWIST_EDGE)
+                return Band((int)(round * TWIST_EDGE_DASHES), TWIST_EDGE_INKS);
+
+            //Two rows of bricks, one each side of the centre line, the second offset by half a brick
+            int side = h >= 0 ? 1 : 0;
+            return Band((int)(round * TWIST_BODY_BRICKS + HALF * side) + side, TWIST_BODY_INKS);
+        }
 
         //THE PYRAMID. Eleven courses, each a square one cell smaller on a side than the one below it: side
         //13 - i, trimmed from alternating sides (GizaLow steps on even i, GizaHigh on odd) so the course's
