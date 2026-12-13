@@ -1,14 +1,87 @@
 {
-  "file": "theme-nebula-berlin.wav",
-  "created": "2026-09-23",
-  "issue": 486,
-  "family": "nebula",
-  "chapter": "The Nebula (space) - new: synthwave and the cosmos",
-  "purpose": "Master of Game/Music/nebula-berlin.ogg, one of the nebula family's recordings (#486): written from this file by Tools/MusicBake --tracks --masters <this folder>, brought to the themes' loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository; this sidecar is committed beside the .ogg.",
-  "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-486.ps1 -> generate-music.ps1 -Loop -NoCotCaption",
-  "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
-  "license": "ACE-Step 1.5: MIT (code and weights)",
-  "request": {
+ "file": "nebula-berlin.ogg",
+ "created": "2026-12-13T15:35:26",
+ "generator": "ACE Music V1 Flash v0.1.1 (C++ Vulkan backend, --bits 16), Tools/Generation/generate-music-flash.py",
+ "license": "ACE Music v1 Flash Community License; the outputs are ours (section 6.2); credit \"ACE Music\" linked to https://acemusic.ai on the About page and the download page (#1364, #1366)",
+ "issue": 1364,
+ "request": {
+  "caption": "Berlin-school electronic instrumental: fast analog step sequencer patterns, slow evolving pads, mellotron strings, minimal drums, hypnotic cosmic journey, warm rolled-off highs, perfectly in tune, staying inside the key, deep full bass and a warm low end, modern polished studio production, the full band playing throughout from the first bar to the last, no vocals",
+  "lyrics": "",
+  "bpm": 112.0,
+  "keyscale": "F# minor",
+  "duration": 240.0,
+  "seed": 13641,
+  "instrumental": true
+ },
+ "plan": {
+  "caption": "An energetic synthwave track driven by layers of cascading arpeggiated synths with prominent delay effects that create a constant sense of motion. The song opens with an extended instrumental buildup before slamming into a powerful four-on-the-floor drum machine beat featuring a punchy kick and crisp snare. A thick, driving sawtooth bassline anchors the rhythm section. The arrangement evolves through dynamic shifts between high-energy sections dominated by soaring lead synth melodies and more atmospheric breakdowns where pads and filtered textures take over. The overall mood is futuristic, propulsive, and cinematic, blending elements of trance and retrowave for a polished, high-octane electronic soundscape.",
+  "lyrics": "",
+  "duration_seconds": 240.0,
+  "bpm": 112,
+  "timesignature": "4",
+  "keyscale": "F# minor",
+  "vocal_language": "unknown",
+  "caption_source": "cot"
+ },
+ "plan_metadata": {
+  "caption": "An energetic synthwave track driven by layers of cascading arpeggiated synths with prominent delay effects that create a constant sense of motion. The song opens with an extended instrumental buildup before slamming into a powerful four-on-the-floor drum machine beat featuring a punchy kick and crisp snare. A thick, driving sawtooth bassline anchors the rhythm section. The arrangement evolves through dynamic shifts between high-energy sections dominated by soaring lead synth melodies and more atmospheric breakdowns where pads and filtered textures take over. The overall mood is futuristic, propulsive, and cinematic, blending elements of trance and retrowave for a polished, high-octane electronic soundscape.",
+  "bpm": 112,
+  "keyscale": "F# minor",
+  "timesignature": "4",
+  "duration": 240,
+  "language": "unknown"
+ },
+ "render_seconds": 209.0,
+ "rendered_seconds": 239.7,
+ "loop_window": [
+  120.0,
+  180.0
+ ],
+ "loop_seconds": 163.9,
+ "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\_nebula-berlin~s13641~try.wav: 163.9s loop = source 6.95s..170.80s (77.01 bars at 112.8 bpm), crossfade 1.06s | context match 0.331 (best 0.371) | crossfade rhythm r=0.58 vs the track a bar later r=0.59: in time | spectrum cos=0.37",
+ "family": "nebula",
+ "chapter": "The Tower",
+ "scene": "Mountains",
+ "place": 2,
+ "candidate_for": "nebula-berlin",
+ "from_brief": {
+  "caption": "Berlin-school electronic instrumental: fast analog step sequencer patterns, slow evolving pads, mellotron strings, minimal drums, hypnotic cosmic journey, no vocals",
+  "negative": "vocals, singing, audience applause, crowd noise, live recording"
+ },
+ "recut": {
+  "from_seconds": [
+   20,
+   239.72
+  ],
+  "window": [
+   120,
+   180
+  ],
+  "first_cut": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\nebula-berlin~s13641.wav: 161.7s loop = source 28.13s..189.85s (76.01 bars at 112.8 bpm), crossfade 1.06s | context match 0.397 (best 0.446) | crossfade rhythm r=0.58 vs the track a bar later r=0.65: BELOW the track's own timekeeping -- listen | spectrum cos=0.34",
+  "why": "the first cut was flagged: BELOW"
+ },
+ "master": "masters-1364/nebula-berlin~s13641.wav (outside the repository; its render nebula-berlin~s13641.raw.wav beside it)",
+ "chosen": {
+  "by": "the owner, on the listening page",
+  "date": "2026-12-13",
+  "answer": "a",
+  "note": "",
+  "page": "https://claude.ai/artifact/GkqjvFdmhVfrJmfnEnjG2U",
+  "flags": []
+ },
+ "replaces": {
+  "why": "the owner preferred this ACE Music V1 Flash candidate to it (#1364)",
+  "sidecar": {
+   "file": "theme-nebula-berlin.wav",
+   "created": "2026-09-23",
+   "issue": 486,
+   "family": "nebula",
+   "chapter": "The Nebula (space) - new: synthwave and the cosmos",
+   "purpose": "Master of Game/Music/nebula-berlin.ogg, one of the nebula family's recordings (#486): written from this file by Tools/MusicBake --tracks --masters <this folder>, brought to the themes' loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository; this sidecar is committed beside the .ogg.",
+   "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-486.ps1 -> generate-music.ps1 -Loop -NoCotCaption",
+   "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
+   "license": "ACE-Step 1.5: MIT (code and weights)",
+   "request": {
     "caption": "Berlin-school electronic instrumental: fast analog step sequencer patterns, slow evolving pads, mellotron strings, minimal drums, hypnotic cosmic journey, no vocals",
     "lm_negative_prompt": "vocals, singing, audience applause, crowd noise, live recording",
     "instrumental": true,
@@ -18,12 +91,24 @@
     "keyscale": "F# minor",
     "inference_steps": 8,
     "output_format": "wav32"
-  },
-  "post_process": "loop_crossfade.py: a whole-bar loop cut out of the render's body (the untouched render kept as .raw.wav beside it)",
-  "loop_log": [
+   },
+   "post_process": "loop_crossfade.py: a whole-bar loop cut out of the render's body (the untouched render kept as .raw.wav beside it)",
+   "loop_log": [
     "Wrote theme-nebula-berlin.wav: 60.3s loop = source 36.98s..97.25s (56.05 bars at 223.2 bpm), crossfade 0.54s | context match 0.422 (best 0.470) | crossfade rhythm r=0.62 vs the track a bar later r=0.68: in time | spectrum cos=0.38"
-  ],
-  "measured": "generate-music.ps1 end to end 63.5 s (ace-lm + ace-synth + loop cut)",
-  "rendered": true,
-  "recut": "the first cut on the requested 112 bpm grid came out BELOW the track's own timekeeping; recut on a 224 bpm grid (the model rendered the piece at another metre than asked), which the cutter rates in time"
+   ],
+   "measured": "generate-music.ps1 end to end 63.5 s (ace-lm + ace-synth + loop cut)",
+   "rendered": true,
+   "recut": "the first cut on the requested 112 bpm grid came out BELOW the track's own timekeeping; recut on a 224 bpm grid (the model rendered the piece at another metre than asked), which the cutter rates in time"
+  }
+ },
+ "alternatives": [
+  {
+   "seed": 13642,
+   "loop": "nebula-berlin~s13642.wav",
+   "loop_seconds": 153.5,
+   "rendered_seconds": 239.8,
+   "flags": [],
+   "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\nebula-berlin~s13642.wav: 153.5s loop = source 43.35s..196.90s (69.97 bars at 109.4 bpm), crossfade 1.10s | context match 0.377 (best 0.426) | crossfade rhythm r=0.66 vs the track a bar later r=0.72: in time | spectrum cos=0.34"
+  }
+ ]
 }

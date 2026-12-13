@@ -1,28 +1,113 @@
 {
-    "file":  "theme-nebula-trance.wav",
-    "created":  "2026-09-23",
-    "issue":  486,
-    "family":  "nebula",
-    "chapter":  "The Nebula (space) - new: synthwave and the cosmos",
-    "purpose":  "Master of Game/Music/nebula-trance.ogg, one of the nebula family\u0027s recordings (#486): written from this file by Tools/MusicBake --tracks --masters \u003cthis folder\u003e, brought to the themes\u0027 loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository; this sidecar is committed beside the .ogg.",
-    "generator":  "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-486.ps1 -\u003e generate-music.ps1 -Loop -NoCotCaption",
-    "format":  "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model\u0027s fixed native rate",
-    "license":  "ACE-Step 1.5: MIT (code and weights)",
-    "request":  {
-                    "caption":  "Uplifting arpeggiated trance instrumental: driving kick, rolling bass, sidechained pads, euphoric synth melody, build and release, no vocals",
-                    "lm_negative_prompt":  "vocals, singing, audience applause, crowd noise, live recording",
-                    "instrumental":  true,
-                    "use_cot_caption":  false,
-                    "duration":  120,
-                    "bpm":  132,
-                    "keyscale":  "F# minor",
-                    "inference_steps":  8,
-                    "output_format":  "wav32"
-                },
-    "post_process":  "loop_crossfade.py: a whole-bar loop cut out of the render\u0027s body (the untouched render kept as .raw.wav beside it)",
-    "loop_log":  [
-                     "Wrote C:\\Users\\panrd\\AI\\output\\masters-486\\theme-nebula-trance.wav: 45.1s loop = source 38.14s..83.25s (25.04 bars at 133.2 bpm), crossfade 0.90s | context match 0.685 (best 0.734) | crossfade rhythm r=0.89 vs the track a bar later r=0.83: in time | spectrum cos=0.67"
-                 ],
-    "measured":  "generate-music.ps1 end to end 58.8 s (ace-lm + ace-synth + loop cut)",
-    "rendered":  true
+ "file": "nebula-trance.ogg",
+ "created": "2026-12-13T15:45:32",
+ "generator": "ACE Music V1 Flash v0.1.1 (C++ Vulkan backend, --bits 16), Tools/Generation/generate-music-flash.py",
+ "license": "ACE Music v1 Flash Community License; the outputs are ours (section 6.2); credit \"ACE Music\" linked to https://acemusic.ai on the About page and the download page (#1364, #1366)",
+ "issue": 1364,
+ "request": {
+  "caption": "Uplifting arpeggiated trance instrumental: driving kick, rolling bass, sidechained pads, euphoric synth melody, build and release, warm rolled-off highs, perfectly in tune, staying inside the key, deep full bass and a warm low end, modern polished studio production, the full band playing throughout from the first bar to the last, no vocals",
+  "lyrics": "",
+  "bpm": 132.0,
+  "keyscale": "F# minor",
+  "duration": 240.0,
+  "seed": 13642,
+  "instrumental": true
+ },
+ "plan": {
+  "caption": "An intense, high-energy uplifting trance track driven by rapid-fire arpeggiated synth lines that build tension from the very beginning with filter sweeps and layered harmonies. The arrangement explodes into a powerful drop featuring a punchy four-on-the-floor kick drum, crisp hi-hats, and an anthemic supersaw lead melody soaring over atmospheric pads drenched in reverb. A brief melodic breakdown offers a moment of respite before launching back into another euphoric climax where all layers converge for maximum impact. The production is clean, polished, and designed for maximum energy on the dancefloor.",
+  "lyrics": "",
+  "duration_seconds": 240.0,
+  "bpm": 132,
+  "timesignature": "4",
+  "keyscale": "F# minor",
+  "vocal_language": "unknown",
+  "caption_source": "cot"
+ },
+ "plan_metadata": {
+  "caption": "An intense, high-energy uplifting trance track driven by rapid-fire arpeggiated synth lines that build tension from the very beginning with filter sweeps and layered harmonies. The arrangement explodes into a powerful drop featuring a punchy four-on-the-floor kick drum, crisp hi-hats, and an anthemic supersaw lead melody soaring over atmospheric pads drenched in reverb. A brief melodic breakdown offers a moment of respite before launching back into another euphoric climax where all layers converge for maximum impact. The production is clean, polished, and designed for maximum energy on the dancefloor.",
+  "bpm": 132,
+  "keyscale": "F# minor",
+  "timesignature": "4",
+  "duration": 240,
+  "language": "unknown"
+ },
+ "render_seconds": 199.4,
+ "rendered_seconds": 240.0,
+ "loop_window": [
+  120.0,
+  180.0
+ ],
+ "loop_seconds": 115.4,
+ "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\_nebula-trance~s13642~try.wav: 115.4s loop = source 53.77s..169.15s (64.03 bars at 133.2 bpm), crossfade 0.90s | context match 0.544 (best 0.592) | crossfade rhythm r=0.84 vs the track a bar later r=0.66: in time | spectrum cos=0.65",
+ "family": "nebula",
+ "chapter": "The Tower",
+ "scene": "Mountains",
+ "place": 3,
+ "candidate_for": "nebula-trance",
+ "from_brief": {
+  "caption": "Uplifting arpeggiated trance instrumental: driving kick, rolling bass, sidechained pads, euphoric synth melody, build and release, no vocals",
+  "negative": "vocals, singing, audience applause, crowd noise, live recording"
+ },
+ "recut": {
+  "from_seconds": [
+   0,
+   239.96
+  ],
+  "window": [
+   100,
+   200
+  ],
+  "first_cut": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\nebula-trance~s13642.wav: 129.8s loop = source 39.19s..169.00s (72.05 bars at 133.2 bpm), crossfade 0.90s | context match 0.383 (best 0.429) | crossfade rhythm r=0.74 vs the track a bar later r=0.66: in time | spectrum cos=0.49",
+  "why": "the first cut was flagged: hole"
+ },
+ "master": "masters-1364/nebula-trance~s13642.wav (outside the repository; its render nebula-trance~s13642.raw.wav beside it)",
+ "chosen": {
+  "by": "the owner, on the listening page",
+  "date": "2026-12-13",
+  "answer": "b",
+  "note": "",
+  "page": "https://claude.ai/artifact/GkqjvFdmhVfrJmfnEnjG2U",
+  "flags": []
+ },
+ "replaces": {
+  "why": "the owner preferred this ACE Music V1 Flash candidate to it (#1364)",
+  "sidecar": {
+   "file": "theme-nebula-trance.wav",
+   "created": "2026-09-23",
+   "issue": 486,
+   "family": "nebula",
+   "chapter": "The Nebula (space) - new: synthwave and the cosmos",
+   "purpose": "Master of Game/Music/nebula-trance.ogg, one of the nebula family's recordings (#486): written from this file by Tools/MusicBake --tracks --masters <this folder>, brought to the themes' loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository; this sidecar is committed beside the .ogg.",
+   "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-486.ps1 -> generate-music.ps1 -Loop -NoCotCaption",
+   "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
+   "license": "ACE-Step 1.5: MIT (code and weights)",
+   "request": {
+    "caption": "Uplifting arpeggiated trance instrumental: driving kick, rolling bass, sidechained pads, euphoric synth melody, build and release, no vocals",
+    "lm_negative_prompt": "vocals, singing, audience applause, crowd noise, live recording",
+    "instrumental": true,
+    "use_cot_caption": false,
+    "duration": 120,
+    "bpm": 132,
+    "keyscale": "F# minor",
+    "inference_steps": 8,
+    "output_format": "wav32"
+   },
+   "post_process": "loop_crossfade.py: a whole-bar loop cut out of the render's body (the untouched render kept as .raw.wav beside it)",
+   "loop_log": [
+    "Wrote C:\\Users\\panrd\\AI\\output\\masters-486\\theme-nebula-trance.wav: 45.1s loop = source 38.14s..83.25s (25.04 bars at 133.2 bpm), crossfade 0.90s | context match 0.685 (best 0.734) | crossfade rhythm r=0.89 vs the track a bar later r=0.83: in time | spectrum cos=0.67"
+   ],
+   "measured": "generate-music.ps1 end to end 58.8 s (ace-lm + ace-synth + loop cut)",
+   "rendered": true
+  }
+ },
+ "alternatives": [
+  {
+   "seed": 13641,
+   "loop": "nebula-trance~s13641.wav",
+   "loop_seconds": 129.4,
+   "rendered_seconds": 239.6,
+   "flags": [],
+   "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\_nebula-trance~s13641~try.wav: 129.4s loop = source 3.99s..133.40s (72.02 bars at 133.6 bpm), crossfade 0.90s | context match 0.123 (best 0.132) | crossfade rhythm r=0.56 vs the track a bar later r=0.40: in time | spectrum cos=-0.20"
+  }
+ ]
 }

@@ -1,28 +1,105 @@
 {
-    "file":  "theme-nebula-vapor.wav",
-    "created":  "2026-09-23",
-    "issue":  486,
-    "family":  "nebula",
-    "chapter":  "The Nebula (space) - new: synthwave and the cosmos",
-    "purpose":  "Master of Game/Music/nebula-vapor.ogg, one of the nebula family\u0027s recordings (#486): written from this file by Tools/MusicBake --tracks --masters \u003cthis folder\u003e, brought to the themes\u0027 loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository; this sidecar is committed beside the .ogg.",
-    "generator":  "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-486.ps1 -\u003e generate-music.ps1 -Loop -NoCotCaption",
-    "format":  "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model\u0027s fixed native rate",
-    "license":  "ACE-Step 1.5: MIT (code and weights)",
-    "request":  {
-                    "caption":  "Vaporwave instrumental: slowed dreamy synth chords, soft drum machine, glossy electric piano, lush reverb, nostalgic and surreal, no vocals",
-                    "lm_negative_prompt":  "vocals, singing, audience applause, crowd noise, live recording",
-                    "instrumental":  true,
-                    "use_cot_caption":  false,
-                    "duration":  120,
-                    "bpm":  86,
-                    "keyscale":  "F# minor",
-                    "inference_steps":  8,
-                    "output_format":  "wav32"
-                },
-    "post_process":  "loop_crossfade.py: a whole-bar loop cut out of the render\u0027s body (the untouched render kept as .raw.wav beside it)",
-    "loop_log":  [
-                     "Wrote C:\\Users\\panrd\\AI\\output\\masters-486\\theme-nebula-vapor.wav: 79.1s loop = source 18.04s..97.10s (27.96 bars at 84.9 bpm), crossfade 1.41s | context match 0.407 (best 0.454) | crossfade rhythm r=0.86 vs the track a bar later r=0.72: in time | spectrum cos=0.64"
-                 ],
-    "measured":  "generate-music.ps1 end to end 59.5 s (ace-lm + ace-synth + loop cut)",
-    "rendered":  true
+ "file": "nebula-vapor.ogg",
+ "created": "2026-12-13T15:52:17",
+ "generator": "ACE Music V1 Flash v0.1.1 (C++ Vulkan backend, --bits 16), Tools/Generation/generate-music-flash.py",
+ "license": "ACE Music v1 Flash Community License; the outputs are ours (section 6.2); credit \"ACE Music\" linked to https://acemusic.ai on the About page and the download page (#1364, #1366)",
+ "issue": 1364,
+ "request": {
+  "caption": "Vaporwave instrumental: slowed dreamy synth chords, soft drum machine, glossy electric piano, lush reverb, nostalgic and surreal, warm rolled-off highs, perfectly in tune, staying inside the key, deep full bass and a warm low end, modern polished studio production, the full band playing throughout from the first bar to the last, no vocals",
+  "lyrics": "",
+  "bpm": 86.0,
+  "keyscale": "F# minor",
+  "duration": 240.0,
+  "seed": 13642,
+  "instrumental": true
+ },
+ "plan": {
+  "caption": "A quintessential 80s synth-pop instrumental built on a foundation of lush, atmospheric synth pads and a classic gated-reverb drum machine beat. A prominent digital piano carries melodic motifs throughout the piece, supported by an active, clean FM synth bassline that drives the harmony forward with arpeggiated figures. The track evolves through distinct sections featuring bell-like lead synths drenched in reverb and more complex chord progressions to build energy. The arrangement is dynamic, moving from dreamy verses into more driving choruses before concluding with a final sustained synth chord that fades out into silence.",
+  "lyrics": "",
+  "duration_seconds": 240.0,
+  "bpm": 86,
+  "timesignature": "4",
+  "keyscale": "F# minor",
+  "vocal_language": "unknown",
+  "caption_source": "cot"
+ },
+ "plan_metadata": {
+  "caption": "A quintessential 80s synth-pop instrumental built on a foundation of lush, atmospheric synth pads and a classic gated-reverb drum machine beat. A prominent digital piano carries melodic motifs throughout the piece, supported by an active, clean FM synth bassline that drives the harmony forward with arpeggiated figures. The track evolves through distinct sections featuring bell-like lead synths drenched in reverb and more complex chord progressions to build energy. The arrangement is dynamic, moving from dreamy verses into more driving choruses before concluding with a final sustained synth chord that fades out into silence.",
+  "bpm": 86,
+  "keyscale": "F# minor",
+  "timesignature": "4",
+  "duration": 240,
+  "language": "unknown"
+ },
+ "render_seconds": 199.0,
+ "rendered_seconds": 239.3,
+ "loop_window": [
+  120.0,
+  180.0
+ ],
+ "loop_seconds": 158.3,
+ "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\nebula-vapor~s13642.wav: 158.3s loop = source 42.90s..201.20s (55.97 bars at 84.9 bpm), crossfade 1.41s | context match 0.424 (best 0.467) | crossfade rhythm r=0.63 vs the track a bar later r=0.70: in time | spectrum cos=0.53",
+ "family": "nebula",
+ "chapter": "The Tower",
+ "scene": "Mountains",
+ "place": 4,
+ "candidate_for": "nebula-vapor",
+ "from_brief": {
+  "caption": "Vaporwave instrumental: slowed dreamy synth chords, soft drum machine, glossy electric piano, lush reverb, nostalgic and surreal, no vocals",
+  "negative": "vocals, singing, audience applause, crowd noise, live recording"
+ },
+ "master": "masters-1364/nebula-vapor~s13642.wav (outside the repository; its render nebula-vapor~s13642.raw.wav beside it)",
+ "chosen": {
+  "by": "the owner, on the listening page",
+  "date": "2026-12-13",
+  "answer": "b",
+  "note": "",
+  "page": "https://claude.ai/artifact/GkqjvFdmhVfrJmfnEnjG2U",
+  "flags": []
+ },
+ "replaces": {
+  "why": "the owner preferred this ACE Music V1 Flash candidate to it (#1364)",
+  "sidecar": {
+   "file": "theme-nebula-vapor.wav",
+   "created": "2026-09-23",
+   "issue": 486,
+   "family": "nebula",
+   "chapter": "The Nebula (space) - new: synthwave and the cosmos",
+   "purpose": "Master of Game/Music/nebula-vapor.ogg, one of the nebula family's recordings (#486): written from this file by Tools/MusicBake --tracks --masters <this folder>, brought to the themes' loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository; this sidecar is committed beside the .ogg.",
+   "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-486.ps1 -> generate-music.ps1 -Loop -NoCotCaption",
+   "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
+   "license": "ACE-Step 1.5: MIT (code and weights)",
+   "request": {
+    "caption": "Vaporwave instrumental: slowed dreamy synth chords, soft drum machine, glossy electric piano, lush reverb, nostalgic and surreal, no vocals",
+    "lm_negative_prompt": "vocals, singing, audience applause, crowd noise, live recording",
+    "instrumental": true,
+    "use_cot_caption": false,
+    "duration": 120,
+    "bpm": 86,
+    "keyscale": "F# minor",
+    "inference_steps": 8,
+    "output_format": "wav32"
+   },
+   "post_process": "loop_crossfade.py: a whole-bar loop cut out of the render's body (the untouched render kept as .raw.wav beside it)",
+   "loop_log": [
+    "Wrote C:\\Users\\panrd\\AI\\output\\masters-486\\theme-nebula-vapor.wav: 79.1s loop = source 18.04s..97.10s (27.96 bars at 84.9 bpm), crossfade 1.41s | context match 0.407 (best 0.454) | crossfade rhythm r=0.86 vs the track a bar later r=0.72: in time | spectrum cos=0.64"
+   ],
+   "measured": "generate-music.ps1 end to end 59.5 s (ace-lm + ace-synth + loop cut)",
+   "rendered": true
+  }
+ },
+ "alternatives": [
+  {
+   "seed": 13641,
+   "loop": "nebula-vapor~s13641.wav",
+   "loop_seconds": 176.1,
+   "rendered_seconds": 239.1,
+   "flags": [],
+   "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\nebula-vapor~s13641.wav: 176.1s loop = source 4.52s..180.65s (63.02 bars at 85.9 bpm), crossfade 1.40s | context match 0.580 (best 0.626) | crossfade rhythm r=0.39 vs the track a bar later r=0.41: in time | spectrum cos=0.57"
+  }
+ ],
+ "bake": {
+  "trim_db": -0.5,
+  "why": "#1364: this Flash loop decoded to a post-codec peak of +1.28 dBFS untrimmed and +0.82 trimmed 0.5 dB; the game's decode headroom absorbs +1.50, and the margin it was chosen for (0.95 of full scale after it, MusicDecodeHeadroomTests) holds up to about +1.05"
+ }
 }

@@ -1,14 +1,75 @@
 {
-  "file": "theme-nebula.wav",
-  "created": "2026-09-23",
-  "issue": 486,
-  "family": "nebula",
-  "chapter": "The Nebula (space) - new: synthwave and the cosmos",
-  "purpose": "Master of Game/Music/nebula.ogg, one of the nebula family's recordings (#486): written from this file by Tools/MusicBake --tracks --masters <this folder>, brought to the themes' loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository; this sidecar is committed beside the .ogg.",
-  "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-486.ps1 -> generate-music.ps1 -Loop -NoCotCaption",
-  "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
-  "license": "ACE-Step 1.5: MIT (code and weights)",
-  "request": {
+ "file": "nebula.ogg",
+ "created": "2026-12-13T15:28:21",
+ "generator": "ACE Music V1 Flash v0.1.1 (C++ Vulkan backend, --bits 16), Tools/Generation/generate-music-flash.py",
+ "license": "ACE Music v1 Flash Community License; the outputs are ours (section 6.2); credit \"ACE Music\" linked to https://acemusic.ai on the About page and the download page (#1364, #1366)",
+ "issue": 1364,
+ "request": {
+  "caption": "Cosmic synthwave instrumental: gated reverb drums, pulsing analog bass, soaring lead synth melody, shimmering arpeggios, wide stereo pads, epic and starlit, minor key, warm rolled-off highs, perfectly in tune, staying inside the key, deep full bass and a warm low end, modern polished studio production, the full band playing throughout from the first bar to the last, no vocals",
+  "lyrics": "",
+  "bpm": 110.0,
+  "keyscale": "F# minor",
+  "duration": 240.0,
+  "seed": 13641,
+  "instrumental": true
+ },
+ "plan": {
+  "caption": "An epic synthwave track driven by an anthemic 80s-style electronic soundscape. It opens with shimmering arpeggiated synths before erupting into a powerful main section featuring punchy drum machine beats saturated with gated reverb on the snare and soaring lead synthesizer melodies drenched in delay. A thick, driving synth bassline anchors layers of atmospheric pads and intricate counter-melodies. The arrangement features dynamic shifts between high-energy melodic sections and more contemplative breakdowns where piano-like keys and ambient textures take over. The latter half introduces heavily distorted power-chord guitars playing alongside blistering guitar solos, blending classic rock energy with retrowave aesthetics, culminating in a grand finale that fades out on its core synth motifs.",
+  "lyrics": "",
+  "duration_seconds": 240.0,
+  "bpm": 110,
+  "timesignature": "4",
+  "keyscale": "F# minor",
+  "vocal_language": "unknown",
+  "caption_source": "cot"
+ },
+ "plan_metadata": {
+  "caption": "An epic synthwave track driven by an anthemic 80s-style electronic soundscape. It opens with shimmering arpeggiated synths before erupting into a powerful main section featuring punchy drum machine beats saturated with gated reverb on the snare and soaring lead synthesizer melodies drenched in delay. A thick, driving synth bassline anchors layers of atmospheric pads and intricate counter-melodies. The arrangement features dynamic shifts between high-energy melodic sections and more contemplative breakdowns where piano-like keys and ambient textures take over. The latter half introduces heavily distorted power-chord guitars playing alongside blistering guitar solos, blending classic rock energy with retrowave aesthetics, culminating in a grand finale that fades out on its core synth motifs.",
+  "bpm": 110,
+  "keyscale": "F# minor",
+  "timesignature": "4",
+  "duration": 240,
+  "language": "unknown"
+ },
+ "render_seconds": 207.3,
+ "rendered_seconds": 239.8,
+ "loop_window": [
+  120.0,
+  180.0
+ ],
+ "loop_seconds": 131.2,
+ "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\nebula~s13641.wav: 131.2s loop = source 64.12s..195.30s (60.04 bars at 109.9 bpm), crossfade 1.09s | context match 0.227 (best 0.259) | crossfade rhythm r=0.48 vs the track a bar later r=0.52: in time | spectrum cos=0.20",
+ "family": "nebula",
+ "chapter": "The Tower",
+ "scene": "Mountains",
+ "place": 1,
+ "candidate_for": "nebula",
+ "from_brief": {
+  "caption": "Cosmic synthwave instrumental: gated reverb drums, pulsing analog bass, soaring lead synth melody, shimmering arpeggios, wide stereo pads, epic and starlit, minor key, no vocals",
+  "negative": "vocals, singing, audience applause, crowd noise, live recording"
+ },
+ "master": "masters-1364/nebula~s13641.wav (outside the repository; its render nebula~s13641.raw.wav beside it)",
+ "chosen": {
+  "by": "the owner, on the listening page",
+  "date": "2026-12-13",
+  "answer": "a",
+  "note": "",
+  "page": "https://claude.ai/artifact/GkqjvFdmhVfrJmfnEnjG2U",
+  "flags": []
+ },
+ "replaces": {
+  "why": "the owner preferred this ACE Music V1 Flash candidate to it (#1364)",
+  "sidecar": {
+   "file": "theme-nebula.wav",
+   "created": "2026-09-23",
+   "issue": 486,
+   "family": "nebula",
+   "chapter": "The Nebula (space) - new: synthwave and the cosmos",
+   "purpose": "Master of Game/Music/nebula.ogg, one of the nebula family's recordings (#486): written from this file by Tools/MusicBake --tracks --masters <this folder>, brought to the themes' loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository; this sidecar is committed beside the .ogg.",
+   "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-486.ps1 -> generate-music.ps1 -Loop -NoCotCaption",
+   "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
+   "license": "ACE-Step 1.5: MIT (code and weights)",
+   "request": {
     "caption": "Cosmic synthwave instrumental: gated reverb drums, pulsing analog bass, soaring lead synth melody, shimmering arpeggios, wide stereo pads, epic and starlit, minor key, no vocals",
     "lm_negative_prompt": "vocals, singing, audience applause, crowd noise, live recording",
     "instrumental": true,
@@ -18,12 +79,24 @@
     "keyscale": "F# minor",
     "inference_steps": 8,
     "output_format": "wav32"
-  },
-  "post_process": "loop_crossfade.py: a whole-bar loop cut out of the render's body (the untouched render kept as .raw.wav beside it)",
-  "loop_log": [
+   },
+   "post_process": "loop_crossfade.py: a whole-bar loop cut out of the render's body (the untouched render kept as .raw.wav beside it)",
+   "loop_log": [
     "Wrote C:\\Users\\panrd\\AI\\output\\masters-486\\theme-nebula.wav: 54.5s loop = source 19.75s..74.30s (24.97 bars at 109.9 bpm), crossfade 1.09s | context match 0.671 (best 0.713) | crossfade rhythm r=0.89 vs the track a bar later r=0.54: in time | spectrum cos=0.72"
-  ],
-  "measured": "generate-music.ps1 end to end 60.2 s (ace-lm + ace-synth + loop cut)",
-  "rendered": true,
-  "retake": "a second take: the first render's loop came out BELOW the track's own timekeeping on every tempo grid tried (the requested one, half, double, two thirds), so the same brief was rendered again with a fresh rolled seed and this take's loop cuts in time"
+   ],
+   "measured": "generate-music.ps1 end to end 60.2 s (ace-lm + ace-synth + loop cut)",
+   "rendered": true,
+   "retake": "a second take: the first render's loop came out BELOW the track's own timekeeping on every tempo grid tried (the requested one, half, double, two thirds), so the same brief was rendered again with a fresh rolled seed and this take's loop cuts in time"
+  }
+ },
+ "alternatives": [
+  {
+   "seed": 13642,
+   "loop": "nebula~s13642.wav",
+   "loop_seconds": 163.6,
+   "rendered_seconds": 239.2,
+   "flags": [],
+   "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\nebula~s13642.wav: 163.6s loop = source 37.28s..200.90s (76.03 bars at 111.5 bpm), crossfade 1.08s | context match 0.283 (best 0.321) | crossfade rhythm r=0.39 vs the track a bar later r=0.31: in time | spectrum cos=0.32"
+  }
+ ]
 }

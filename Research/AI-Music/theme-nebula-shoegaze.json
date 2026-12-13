@@ -1,28 +1,101 @@
 {
-    "file":  "theme-nebula-shoegaze.wav",
-    "created":  "2026-09-23",
-    "issue":  486,
-    "family":  "nebula",
-    "chapter":  "The Nebula (space) - new: synthwave and the cosmos",
-    "purpose":  "Master of Game/Music/nebula-shoegaze.ogg, one of the nebula family\u0027s recordings (#486): written from this file by Tools/MusicBake --tracks --masters \u003cthis folder\u003e, brought to the themes\u0027 loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository; this sidecar is committed beside the .ogg.",
-    "generator":  "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-486.ps1 -\u003e generate-music.ps1 -Loop -NoCotCaption",
-    "format":  "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model\u0027s fixed native rate",
-    "license":  "ACE-Step 1.5: MIT (code and weights)",
-    "request":  {
-                    "caption":  "Dreamy shoegaze-electronic instrumental: layered washed-out synths, soft driving drums, deep bass, slow chord changes, blissful and vast, no vocals",
-                    "lm_negative_prompt":  "vocals, singing, audience applause, crowd noise, live recording",
-                    "instrumental":  true,
-                    "use_cot_caption":  false,
-                    "duration":  120,
-                    "bpm":  104,
-                    "keyscale":  "F# minor",
-                    "inference_steps":  8,
-                    "output_format":  "wav32"
-                },
-    "post_process":  "loop_crossfade.py: a whole-bar loop cut out of the render\u0027s body (the untouched render kept as .raw.wav beside it)",
-    "loop_log":  [
-                     "Wrote C:\\Users\\panrd\\AI\\output\\masters-486\\theme-nebula-shoegaze.wav: 54.9s loop = source 19.54s..74.40s (24.03 bars at 105.1 bpm), crossfade 1.14s | context match 0.807 (best 0.832) | crossfade rhythm r=0.94 vs the track a bar later r=0.41: in time | spectrum cos=0.79"
-                 ],
-    "measured":  "generate-music.ps1 end to end 59.7 s (ace-lm + ace-synth + loop cut)",
-    "rendered":  true
+ "file": "nebula-shoegaze.ogg",
+ "created": "2026-12-13T16:26:03",
+ "generator": "ACE Music V1 Flash v0.1.1 (C++ Vulkan backend, --bits 16), Tools/Generation/generate-music-flash.py",
+ "license": "ACE Music v1 Flash Community License; the outputs are ours (section 6.2); credit \"ACE Music\" linked to https://acemusic.ai on the About page and the download page (#1364, #1366)",
+ "issue": 1364,
+ "request": {
+  "caption": "Dreamy shoegaze-electronic instrumental: layered washed-out synths, soft driving drums, deep bass, slow chord changes, blissful and vast, warm rolled-off highs, perfectly in tune, staying inside the key, deep full bass and a warm low end, modern polished studio production, the full band playing throughout from the first bar to the last, no vocals",
+  "lyrics": "",
+  "bpm": 104.0,
+  "keyscale": "F# minor",
+  "duration": 240.0,
+  "seed": 13642,
+  "instrumental": true
+ },
+ "plan": {
+  "caption": "An instrumental post-rock track that builds from an atmospheric intro into a powerful wall of sound. It opens with clean electric guitars playing shimmering arpeggios drenched in delay and cavernous reverb over a steady rock beat and foundational bassline. The arrangement gradually intensifies before erupting at its midpoint into a massive section driven by heavily distorted power-chord guitars creating a dense, layered texture reminiscent of shoegaze or alternative metal. This high-energy peak eventually recedes back into the initial ambient guitar theme for a reflective outro, fading out on sustained chords.",
+  "lyrics": "",
+  "duration_seconds": 240.0,
+  "bpm": 104,
+  "timesignature": "4",
+  "keyscale": "F# minor",
+  "vocal_language": "unknown",
+  "caption_source": "cot"
+ },
+ "plan_metadata": {
+  "caption": "An instrumental post-rock track that builds from an atmospheric intro into a powerful wall of sound. It opens with clean electric guitars playing shimmering arpeggios drenched in delay and cavernous reverb over a steady rock beat and foundational bassline. The arrangement gradually intensifies before erupting at its midpoint into a massive section driven by heavily distorted power-chord guitars creating a dense, layered texture reminiscent of shoegaze or alternative metal. This high-energy peak eventually recedes back into the initial ambient guitar theme for a reflective outro, fading out on sustained chords.",
+  "bpm": 104,
+  "keyscale": "F# minor",
+  "timesignature": "4",
+  "duration": 240,
+  "language": "unknown"
+ },
+ "render_seconds": 198.0,
+ "rendered_seconds": 239.5,
+ "loop_window": [
+  120.0,
+  180.0
+ ],
+ "loop_seconds": 157.6,
+ "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\nebula-shoegaze~s13642.wav: 157.6s loop = source 5.84s..163.40s (67.98 bars at 103.5 bpm), crossfade 1.16s | context match 0.364 (best 0.376) | crossfade rhythm r=0.59 vs the track a bar later r=0.60: in time | spectrum cos=0.44",
+ "family": "nebula",
+ "chapter": "The Tower",
+ "scene": "Mountains",
+ "place": 9,
+ "candidate_for": "nebula-shoegaze",
+ "from_brief": {
+  "caption": "Dreamy shoegaze-electronic instrumental: layered washed-out synths, soft driving drums, deep bass, slow chord changes, blissful and vast, no vocals",
+  "negative": "vocals, singing, audience applause, crowd noise, live recording"
+ },
+ "master": "masters-1364/nebula-shoegaze~s13642.wav (outside the repository; its render nebula-shoegaze~s13642.raw.wav beside it)",
+ "chosen": {
+  "by": "the owner, on the listening page",
+  "date": "2026-12-13",
+  "answer": "b",
+  "note": "",
+  "page": "https://claude.ai/artifact/GkqjvFdmhVfrJmfnEnjG2U",
+  "flags": []
+ },
+ "replaces": {
+  "why": "the owner preferred this ACE Music V1 Flash candidate to it (#1364)",
+  "sidecar": {
+   "file": "theme-nebula-shoegaze.wav",
+   "created": "2026-09-23",
+   "issue": 486,
+   "family": "nebula",
+   "chapter": "The Nebula (space) - new: synthwave and the cosmos",
+   "purpose": "Master of Game/Music/nebula-shoegaze.ogg, one of the nebula family's recordings (#486): written from this file by Tools/MusicBake --tracks --masters <this folder>, brought to the themes' loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository; this sidecar is committed beside the .ogg.",
+   "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-486.ps1 -> generate-music.ps1 -Loop -NoCotCaption",
+   "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
+   "license": "ACE-Step 1.5: MIT (code and weights)",
+   "request": {
+    "caption": "Dreamy shoegaze-electronic instrumental: layered washed-out synths, soft driving drums, deep bass, slow chord changes, blissful and vast, no vocals",
+    "lm_negative_prompt": "vocals, singing, audience applause, crowd noise, live recording",
+    "instrumental": true,
+    "use_cot_caption": false,
+    "duration": 120,
+    "bpm": 104,
+    "keyscale": "F# minor",
+    "inference_steps": 8,
+    "output_format": "wav32"
+   },
+   "post_process": "loop_crossfade.py: a whole-bar loop cut out of the render's body (the untouched render kept as .raw.wav beside it)",
+   "loop_log": [
+    "Wrote C:\\Users\\panrd\\AI\\output\\masters-486\\theme-nebula-shoegaze.wav: 54.9s loop = source 19.54s..74.40s (24.03 bars at 105.1 bpm), crossfade 1.14s | context match 0.807 (best 0.832) | crossfade rhythm r=0.94 vs the track a bar later r=0.41: in time | spectrum cos=0.79"
+   ],
+   "measured": "generate-music.ps1 end to end 59.7 s (ace-lm + ace-synth + loop cut)",
+   "rendered": true
+  }
+ },
+ "alternatives": [
+  {
+   "seed": 13641,
+   "loop": "nebula-shoegaze~s13641.wav",
+   "loop_seconds": 152.5,
+   "rendered_seconds": 239.2,
+   "flags": [],
+   "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\_nebula-shoegaze~s13641~try.wav: 152.5s loop = source 7.05s..159.50s (65.97 bars at 103.9 bpm), crossfade 1.16s | context match 0.344 (best 0.392) | crossfade rhythm r=0.52 vs the track a bar later r=0.49: in time | spectrum cos=0.03"
+  }
+ ]
 }
