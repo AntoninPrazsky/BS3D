@@ -25,11 +25,17 @@ namespace Prazsky.Core.Render
     /// step) re-dresses the towers it shares with the old one exactly as they were.
     /// </para>
     /// <para>
-    /// <b>The neon city carries more</b>, and not by a second layout: after the day's dressing each roof rolls
-    /// again on the same stream, at <see cref="RooftopConfig.NeonExtra"/> minus one times the chances, into the
-    /// cells the day's dressing left (#850) — so an extra mast stands only on a roof whose middle cell the day's
-    /// left empty. The extras are kept in their own instance lists and drawn only when the scene is the neon
-    /// one, where the dishes also wear a ring of the neon's own magenta or cyan round their rims.
+    /// <b>The neon city carries more plant</b>, and not by a second layout: after the day's dressing each roof rolls
+    /// again on the same stream, at <see cref="RooftopConfig.NeonExtra"/> minus one times the air conditioning's chance,
+    /// into the cells the day's dressing left (#850). The extras are the plant alone since #1370, so they multiply none of
+    /// the rare kinds. They are kept in their own instance lists and drawn only when the scene is the neon one, where the
+    /// dishes also wear a ring of the neon's own magenta or cyan round their rims.
+    /// </para>
+    /// <para>
+    /// <b>Only open roof is dressed, and the tall pieces stand only on a top roof</b> (#1370): a tower is several boxes, and
+    /// the cells of a lower box's roof under the box standing on it are taken before anything is rolled
+    /// (<see cref="RisingOver"/>, <see cref="TakeCellsUnder"/>). The spread follows real roofs: air conditioning on most,
+    /// dishes on some, 5G poles on fewer and mostly on the taller towers, lattice masts on a few of the tallest.
     /// </para>
     /// <para>
     /// <b>The beacons flash in clusters, not together</b> (#902: "such synchronisation across a whole city is improbable"):
@@ -378,7 +384,20 @@ namespace Prazsky.Core.Render
         /// unit — one piece whatever meshes draw it), where its foot stands (the middle of the cell it took), and whether it
         /// is one of the neon city's extras.
         /// </summary>
-        internal readonly record struct RoofPiece(string Kind, Vector3 Foot, bool Neon);
+        internal readonly record struct RoofPiece(string Kind, Vector3 Foot, bool Neon, float Reach = 0f);
+
+        //How far a piece of each kind reaches across its roof from its foot, at its scale (#1370): RooftopMesh's figures
+        private static float ReachOf(Kind kind, Matrix world)
+        {
+            float scale = new Vector3(world.M11, world.M12, world.M13).Length();
+            return scale * kind switch
+            {
+                Kind.MastRed => RooftopMesh.MAST_REACH,
+                Kind.Dish0 or Kind.Dish1 => RooftopMesh.DISH_REACH,
+                Kind.Sector => RooftopMesh.SECTOR_REACH,
+                _ => RooftopMesh.HVAC_REACH,
+            };
+        }
 
         //The kinds that are pieces of their own: a mast's white half and its beacon, and a dish's ring, ride with another
         private static readonly Kind[] PIECE_KINDS = { Kind.MastRed, Kind.Dish0, Kind.Dish1, Kind.Sector, Kind.Hvac };
@@ -395,8 +414,8 @@ namespace Prazsky.Core.Render
             var pieces = new List<RoofPiece>();
             foreach (Kind kind in PIECE_KINDS)
             {
-                foreach (Matrix world in worlds[(int)kind]) pieces.Add(new RoofPiece(kind.ToString(), world.Translation, false));
-                foreach (Matrix world in neon[(int)kind]) pieces.Add(new RoofPiece(kind.ToString(), world.Translation, true));
+                foreach (Matrix world in worlds[(int)kind]) pieces.Add(new RoofPiece(kind.ToString(), world.Translation, false, ReachOf(kind, world)));
+                foreach (Matrix world in neon[(int)kind]) pieces.Add(new RoofPiece(kind.ToString(), world.Translation, true, ReachOf(kind, world)));
             }
 
             return pieces.ToArray();
@@ -433,10 +452,11 @@ namespace Prazsky.Core.Render
             for (int k = 0; k < worlds.Length; k++) { worlds[k] = new List<Matrix>(); neon[k] = new List<Matrix>(); }
 
             RooftopConfig roof = config.Rooftops;
+            List<Vector4>[] over = RisingOver(city);
             var roofs = new RoofShowcase[city.TowerCount];
             var neonScore = new float[city.TowerCount];
             var neonMast = new float[city.TowerCount];
-            var standout = new float[city.TowerCount];
+            float[] standout = Standouts(city);
 
             //The towers alone: the cornices after them are slabs round roofs, not roofs (City.TowerCount)
             for (int b = 0; b < city.TowerCount; b++)
@@ -459,10 +479,21 @@ namespace Prazsky.Core.Render
                 //neon-city piece in seven. Shared, the extras fill only the cells the day's dressing left.
                 bool[,] taken = new bool[CellsAcross(halfX), CellsAcross(halfZ)];
 
+                //⚠ ONLY OPEN ROOF (#1370). A tower is several boxes (setback tiers, a podium and the tower on it, twins, a wing
+                //against the main block), and the cells of a lower box's roof under the box standing on it were dressed as
+                //well: four pieces in ten stood inside a higher part of their tower, the ones the owner saw straddling a wall.
+                //Those cells are taken before anything is rolled, and the tall pieces stand only on a top roof, one nothing
+                //rises over (the equipment of a real tower is on its top; its setbacks carry the plant at most)
+                bool top = over[b] == null;
+                if (!top) TakeCellsUnder(taken, over[b], centre, halfX, halfZ);
+
                 int masts = worlds[(int)Kind.MastRed].Count, dishes = worlds[(int)Kind.Dish0].Count + worlds[(int)Kind.Dish1].Count;
                 int sectors = worlds[(int)Kind.Sector].Count, hvac = worlds[(int)Kind.Hvac].Count;
 
-                Dress(worlds, random, taken, centre, halfX, halfZ, roofY, tall, roof, 1f, seed);
+                //The masts on the tallest (#1370): a roof that stands over every other roof round it, the skyline's own peaks,
+                //and the ones the intro's rooftop shot circles (RoofShowcases.Best takes those alone)
+                bool peak = standout[b] >= SHOW_STANDOUT;
+                Dress(worlds, random, taken, centre, halfX, halfZ, roofY, tall, peak, top, roof, 1f, seed, plantOnly: false);
 
                 //What this roof was given, for the showcase (#780)
                 bool mast = worlds[(int)Kind.MastRed].Count > masts;
@@ -474,14 +505,17 @@ namespace Prazsky.Core.Render
                 int neonMasts = neon[(int)Kind.MastRed].Count;
                 int neonBefore = 0;
                 for (int k = 0; k < neon.Length; k++) neonBefore += neon[k].Count;
-                Dress(neon, random, taken, centre, halfX, halfZ, roofY, tall, roof, MathF.Max(0f, roof.NeonExtra - 1f), seed);
+                //The plant alone (#1370): the extras multiplied the masts, the dishes and the 5G poles too, and the owner found the
+                //neon city's roofs bristling with them
+                Dress(neon, random, taken, centre, halfX, halfZ, roofY, tall, peak, top, roof, MathF.Max(0f, roof.NeonExtra - 1f), seed,
+                    plantOnly: true);
                 int neonAfter = 0;
                 for (int k = 0; k < neon.Length; k++) neonAfter += neon[k].Count;
                 neonScore[b] = SHOW_DISH * 0.5f * (neonAfter - neonBefore);
 
                 //A mast's matrix is a yaw, its height and its foot (Dress), so M22 is the height and the translation the
                 //foot. A roof carries one mast at most, since the mast always takes the middle cell and the grid is shared:
-                //the day's, or where the day's dressing put none, the neon extras'
+                //the day's (the neon extras put up none since #1370, the plant alone, so the second branch finds nothing)
                 Matrix? standing = mast ? worlds[(int)Kind.MastRed][^1] : null;
                 if (neon[(int)Kind.MastRed].Count > neonMasts)
                 {
@@ -493,21 +527,38 @@ namespace Prazsky.Core.Render
                     mast ? standing.Value.M22 : 0f, score, standing?.Translation ?? new Vector3(centre.X, roofY, centre.Z));
             }
 
-            //How far each roof stands over the tallest other roof round it, for the showcase (#780)
+            return new RoofShowcases(roofs, neonScore, neonMast, standout);
+        }
+
+        /// <summary>
+        /// How far each tower box's roof stands over the tallest other roof within <see cref="SHOW_NEIGHBOURHOOD"/> of its
+        /// middle (<see cref="float.MaxValue"/> with none round it): the showcase's test (#780) and, since #1370, where the
+        /// masts go, on the roofs that stand over everything round them. With the layout, never per frame.
+        /// </summary>
+        private static float[] Standouts(City city)
+        {
+            var roofs = new Vector3[city.TowerCount];
+            for (int b = 0; b < roofs.Length; b++)
+            {
+                Matrix box = city.Buildings[b].World;
+                roofs[b] = new Vector3(box.M41, box.M42 + box.M22 * 0.5f + city.RoofRise(b), box.M43);
+            }
+
+            var standout = new float[roofs.Length];
             for (int b = 0; b < roofs.Length; b++)
             {
                 float highest = float.MinValue;
                 for (int o = 0; o < roofs.Length; o++)
                 {
                     if (o == b) continue;
-                    Vector3 other = roofs[o].Centre;
-                    float dx = other.X - roofs[b].Centre.X, dz = other.Z - roofs[b].Centre.Z;
+                    Vector3 other = roofs[o];
+                    float dx = other.X - roofs[b].X, dz = other.Z - roofs[b].Z;
                     if (dx * dx + dz * dz < SHOW_NEIGHBOURHOOD * SHOW_NEIGHBOURHOOD && other.Y > highest) highest = other.Y;
                 }
-                standout[b] = highest == float.MinValue ? float.MaxValue : roofs[b].Centre.Y - highest;
+                standout[b] = highest == float.MinValue ? float.MaxValue : roofs[b].Y - highest;
             }
 
-            return new RoofShowcases(roofs, neonScore, neonMast, standout);
+            return standout;
         }
 
         /// <summary>
@@ -534,20 +585,88 @@ namespace Prazsky.Core.Render
         //A roof's cells along one side, from half its span: a 3×3 grid on a big roof, 2×2 on a small one
         private static int CellsAcross(float half) => half > 5f ? 3 : 2;
 
+        //How far the cells keep from the roof's edge, and what a cell keeps from a box rising over its roof (#1370)
+        private const float CELL_MARGIN = 0.9f, CELL_CLEARANCE = 0.3f;
+
+        /// <summary>
+        /// For every tower box, the footprints (min X, min Z, max X, max Z) of the boxes of its own tower that rise over its
+        /// roof (#1370), or null where nothing does, which is a top roof: the next setback tier, the tower on a podium, the
+        /// twins on theirs, the main block over a wing's join. Read off the plots (<see cref="City.Plots"/>): two towers'
+        /// footprints never overlap, so a tower's own boxes are all that can stand on its roofs. With the layout, never per frame.
+        /// </summary>
+        private static List<Vector4>[] RisingOver(City city)
+        {
+            var over = new List<Vector4>[city.TowerCount];
+
+            foreach (CityPlot plot in city.Plots)
+                for (int i = plot.FirstBox; i < plot.FirstBox + plot.BoxCount; i++)
+                {
+                    Matrix box = city.Buildings[i].World;
+                    float roofTop = box.M42 + box.M22 * 0.5f;
+                    float minX = box.M41 - box.M11 * 0.5f, maxX = box.M41 + box.M11 * 0.5f;
+                    float minZ = box.M43 - box.M33 * 0.5f, maxZ = box.M43 + box.M33 * 0.5f;
+
+                    for (int j = plot.FirstBox; j < plot.FirstBox + plot.BoxCount; j++)
+                    {
+                        if (j == i) continue;
+
+                        Matrix other = city.Buildings[j].World;
+                        float bottom = other.M42 - other.M22 * 0.5f, top = other.M42 + other.M22 * 0.5f;
+                        if (bottom > roofTop + 0.01f || top <= roofTop + 0.01f) continue;
+
+                        var rect = new Vector4(other.M41 - other.M11 * 0.5f, other.M43 - other.M33 * 0.5f,
+                            other.M41 + other.M11 * 0.5f, other.M43 + other.M33 * 0.5f);
+                        if (rect.X >= maxX || rect.Z <= minX || rect.Y >= maxZ || rect.W <= minZ) continue;
+
+                        (over[i] ??= new List<Vector4>()).Add(rect);
+                    }
+                }
+
+            return over;
+        }
+
+        /// <summary>
+        /// Takes every cell of a roof that a box rising over it covers, or comes within <see cref="CELL_CLEARANCE"/> of
+        /// (#1370), so nothing is rolled there: a piece stands inside its cell (<see cref="Dress"/> sizes it so), and so never
+        /// in the box. The cells as <see cref="Dress"/> lays them.
+        /// </summary>
+        private static void TakeCellsUnder(bool[,] taken, List<Vector4> over, Vector3 centre, float halfX, float halfZ)
+        {
+            int cellsX = taken.GetLength(0), cellsZ = taken.GetLength(1);
+            float cellX = (2f * (halfX - CELL_MARGIN)) / cellsX, cellZ = (2f * (halfZ - CELL_MARGIN)) / cellsZ;
+
+            for (int cx = 0; cx < cellsX; cx++)
+                for (int cz = 0; cz < cellsZ; cz++)
+                {
+                    float minX = centre.X - halfX + CELL_MARGIN + cx * cellX - CELL_CLEARANCE, maxX = minX + cellX + 2f * CELL_CLEARANCE;
+                    float minZ = centre.Z - halfZ + CELL_MARGIN + cz * cellZ - CELL_CLEARANCE, maxZ = minZ + cellZ + 2f * CELL_CLEARANCE;
+
+                    foreach (Vector4 rect in over)
+                        if (rect.X < maxX && rect.Z > minX && rect.Y < maxZ && rect.W > minZ)
+                        {
+                            taken[cx, cz] = true;
+                            break;
+                        }
+                }
+        }
+
         /// <summary>
         /// One roof's equipment, at <paramref name="chanceScale"/> times the configured chances. The roof is
         /// split into cells (<see cref="CellsAcross"/>) and each piece takes a cell, so two pieces never stand
         /// in each other: the mast the middle, the dishes an edge, the 5G poles a corner, the air conditioning
         /// whatever is left. <paramref name="taken"/> is the roof's grid and the caller's, so a second call on
-        /// the same roof (the neon extras) fills only the cells the first left (#850).
+        /// the same roof (the neon extras) fills only the cells the first left (#850), and the cells under a box rising over
+        /// the roof come taken (#1370). The mast, the dishes and the 5G poles stand only on a <paramref name="top"/> roof, the
+        /// mast only on a <paramref name="peak"/>, one over every roof round it, and <paramref name="plantOnly"/> rolls the air
+        /// conditioning alone (#1370).
         /// </summary>
         private static void Dress(List<Matrix>[] lists, Random random, bool[,] taken, Vector3 centre, float halfX, float halfZ,
-            float roofY, bool tall, RooftopConfig roof, float chanceScale, int seed)
+            float roofY, bool tall, bool peak, bool top, RooftopConfig roof, float chanceScale, int seed, bool plantOnly)
         {
             if (chanceScale <= 0f) return;
 
             int cellsX = taken.GetLength(0), cellsZ = taken.GetLength(1);
-            float margin = 0.9f;
+            float margin = CELL_MARGIN;
             float cellX = (2f * (halfX - margin)) / cellsX, cellZ = (2f * (halfZ - margin)) / cellsZ;
             float cellSize = MathF.Min(cellX, cellZ);
 
@@ -565,9 +684,13 @@ namespace Prazsky.Core.Render
                 return true;
             }
 
+            //The tall pieces only on a top roof, and none among a neon city's extras (#1370)
+            bool equipment = top && !plantOnly;
+
             //THE MAST: the middle of the roof, and tall enough to stand clear of the tower's own silhouette.
             //A beacon on its top.
-            if (Chance(tall ? roof.TallMastChance : roof.MastChance) && cellSize > 1.2f)
+            //Only on a peak of the skyline, a roof over every roof round it (#1370)
+            if (equipment && Chance(!peak ? 0f : tall ? roof.TallMastChance : roof.MastChance) && cellSize > 1.2f)
             {
                 int cx = cellsX / 2, cz = cellsZ / 2;
                 if (TryTake(cx, cz))
@@ -589,7 +712,7 @@ namespace Prazsky.Core.Render
             }
 
             //THE DISHES: an edge cell each, all facing the same stretch of sky
-            int dishes = Chance(roof.DishChance) ? (Chance(roof.DishChance * 0.5f) ? 2 : 1) : 0;
+            int dishes = equipment && Chance(roof.DishChance) ? (Chance(roof.DishChance * 0.5f) ? 2 : 1) : 0;
             for (int d = 0; d < dishes; d++)
             {
                 for (int attempt = 0; attempt < 4; attempt++)
@@ -616,8 +739,9 @@ namespace Prazsky.Core.Render
                 }
             }
 
-            //THE 5G POLES: a corner each
-            int poles = Chance(roof.SectorPoleChance) ? (Chance(roof.SectorPoleChance * 0.5f) ? 2 : 1) : 0;
+            //THE 5G POLES: a corner each, mostly on the towers that stand out of the roofline (#1370)
+            float poleChance = tall ? roof.TallSectorPoleChance : roof.SectorPoleChance;
+            int poles = equipment && Chance(poleChance) ? (Chance(poleChance * 0.5f) ? 2 : 1) : 0;
             for (int p = 0; p < poles; p++)
             {
                 int cx = random.Next(2) == 0 ? 0 : cellsX - 1, cz = random.Next(2) == 0 ? 0 : cellsZ - 1;
