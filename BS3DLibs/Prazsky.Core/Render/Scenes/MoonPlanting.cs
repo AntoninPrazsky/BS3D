@@ -38,14 +38,11 @@ namespace Prazsky.Core.Render
 
         /// <summary>
         /// What of the planting a ball meets (#1345, <see cref="SceneSolids"/>), recorded as it is laid: every block and
-        /// boulder that stands <see cref="MIN_SOLID_RISE"/> or more out of the dust, as a cylinder in its own frame (tilted
-        /// with it), and the flag's pole. The flag's cloth and bar are not solid, nor a rock a ball would roll over.
+        /// boulder that stands <see cref="SceneSolids.MIN_RISE"/> or more out of the dust, as a cylinder in its own frame (tilted
+        /// with it), and the flag's pole. The flag's cloth and bar are not solid, nor a rock a ball would roll over: two of
+        /// three blocks of the strewn field.
         /// </summary>
         public IReadOnlyCollection<SolidCylinder> SolidCylinders { get; }
-
-        /// <summary>How far a rock must stand out of the dust to be solid to a ball: half a ball's radius. A smaller one a
-        /// ball rolls over in the picture, and two of three blocks of the strewn field are that small.</summary>
-        public const float MIN_SOLID_RISE = 0.25f;
 
         //How far under its origin a rock's collider is carried, in its own units (a landmark's is four units), and what of
         //a lathed boulder's dome a collider takes (MeadowScatter's ROCK_SOLID_*: a dome, not a drum)
@@ -200,14 +197,14 @@ namespace Prazsky.Core.Render
                 if (block)
                 {
                     VolcanoPlanting.BlockSolid shape = blockSolids[variant];
-                    if ((shape.Top - sink) * size >= MIN_SOLID_RISE)
+                    if ((shape.Top - sink) * size >= SceneSolids.MIN_RISE)
                         solids.Add(SolidCylinder.Standing(world, shape.Bottom - ROCK_FOOT, shape.Top, shape.Radius));
                 }
                 else
                 {
                     //RockMesh(1, 0.55 + 0.15 m): a dome of radius one on a flat underside at its origin
                     float rise = (0.55f + 0.15f * variant) * BOULDER_SOLID_HEIGHT;
-                    if ((rise - sink) * size >= MIN_SOLID_RISE)
+                    if ((rise - sink) * size >= SceneSolids.MIN_RISE)
                         solids.Add(SolidCylinder.Standing(world, -ROCK_FOOT, rise, BOULDER_SOLID_RADIUS));
                 }
 

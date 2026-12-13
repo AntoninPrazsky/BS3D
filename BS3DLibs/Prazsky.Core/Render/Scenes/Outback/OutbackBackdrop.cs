@@ -316,7 +316,7 @@ namespace Prazsky.Core.Render
             if (_planting != null) _plants.DrawShadowCasters(shadowViewProjection, _planting.Buckets, Services.FineMeshes);
         }
 
-        private const int BERM_SEED = 9300;
+        internal const int BERM_SEED = 9300;
 
         //The planting's seed, and how far out the formations are listed that it keeps off (past its own reach) and lays fallen
         //blocks under
@@ -505,6 +505,15 @@ namespace Prazsky.Core.Render
         {
             effect = _outbackEffect;
             mirror = (x, z) => TerrainMirror.Outback(x, z, _outbackConfig);
+            return true;
+        }
+
+        /// <inheritdoc/>
+        public override bool TryGetSolids(out SceneSolids solids)
+        {
+            //The land under its bank, the formations in it, and the trunks and the fallen blocks on it (#1345)
+            solids = SceneSolids.Outback(_outbackConfig, BERM_SEED + Services.SeedOffset);
+            if (_planting != null) solids = solids.With(null, _planting.SolidCylinders, null);
             return true;
         }
     }

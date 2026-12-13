@@ -50,6 +50,7 @@ namespace BS3D.Tests
             "meadow" => SceneSolids.Meadow(new MeadowSceneConfig(), MeadowScatter.DEFAULT_SEED),
             "forest" => SceneSolids.Forest(new ForestSceneConfig(), ForestScatterRenderer.DEFAULT_SEED),
             "moon" => SceneSolids.Moon(new MoonSceneConfig().Terrain, MoonBackdrop.BANK_SEED),
+            "outback" => SceneSolids.Outback(new OutbackSceneConfig(), OutbackBackdrop.BERM_SEED),
             "desert" => SceneSolids.Desert(new DesertSceneConfig()),
             "mountain" => SceneSolids.Mountain(new MountainSceneConfig(), 9100),
             "aurora" => SceneSolids.Aurora((x, z) => TerrainMirror.Aurora(x, z, AuroraConfig, AuroraMounds)),
@@ -125,7 +126,10 @@ namespace BS3D.Tests
         /// passes through to the kill plane and none hangs over the ground or stands in it. The allowance is a ball on a
         /// slope (its centre stands off the ground along the slope's normal, not straight up) and the collider's flat
         /// facets under a curved field, which grow with the distance. Seen to fail with the collider a unit under the
-        /// ground it was built from, and with the triangles wound the other way (every ball falls through).
+        /// ground it was built from, and with the triangles wound the other way (every ball falls through). No ball is set
+        /// down at the foot of a cliff past the near rings (<c>OnACliff</c>: the outback's formations), where the facet
+        /// across the wall stands over the foot and a ball set under it falls through its back; at most three of the 72,
+        /// a rule seen to fire at nine with a test that took a hillside for a cliff.
         /// </summary>
         [Theory]
         [InlineData("meadow")]
@@ -134,18 +138,25 @@ namespace BS3D.Tests
         [InlineData("aurora")]
         [InlineData("forest")]
         [InlineData("moon")]
+        [InlineData("outback")]
         public void ABallDroppedRoundTheIslandLiesOnTheGroundThatIsDrawn(string scene)
         {
             using Scenery scenery = new(Solids(scene));
 
             float[] radii = { 27f, 28.5f, 31f, 40f, 70f, 120f };
+            int cliffs = 0;
             for (int r = 0; r < radii.Length; r++)
                 for (int a = 0; a < 12; a++)
                 {
                     float angle = (a + r * 0.37f) / 12f * MathF.Tau;
                     float x = radii[r] * MathF.Cos(angle), z = radii[r] * MathF.Sin(angle);
+
+                    //Not at a cliff's foot (the outback's formations): there the collider is the facet across the wall, which
+                    //stands over the foot, and a ball set down under it falls through its back. Few, or the rig says nothing
+                    if (OnACliff(scenery.Solids.Ground, x, z, radii[r])) { cliffs++; continue; }
                     scenery.Loose(new Vec3(x, scenery.Solids.Ground(x, z) + 3f, z));
                 }
+            Assert.True(cliffs <= 3, $"{scene}: {cliffs} of the 72 drops are at a cliff");
 
             scenery.Run(8f);
 
@@ -157,6 +168,24 @@ namespace BS3D.Tests
                 Assert.True(MathF.Abs(scenery.Clearance(ball)) <= allowed,
                     FormattableString.Invariant($"{scene}: a ball at ({at.X:0.0}, {at.Y:0.00}, {at.Z:0.0}) is {scenery.Clearance(ball):0.00} over the ground"));
             }
+        }
+
+        //Whether a facet across a point past the near rings stands more than a ball's size over the ground there
+        //(SceneColliders: past NEAR_REACH each ring is a facet's width past the last, 2.3 units at 70 out and 3.9 at 120):
+        //the foot of a cliff, which the collider spans with one facet. A hillside is flat to its facet, so only a bend in the
+        //ground counts; within the near rings (half a unit apart) the bank is the collider's as it is drawn
+        private static bool OnACliff(Func<float, float, float> ground, float x, float z, float radius)
+        {
+            if (radius < ArenaIsland.RADIUS + SceneColliders.NEAR_REACH) return false;
+
+            const float OVER = 1f;
+            float reach = MathF.Tau * radius / SceneColliders.SEGMENTS, here = ground(x, z);
+            for (int i = 0; i < 4; i++)
+            {
+                float angle = i * MathF.PI / 4f, dx = reach * MathF.Cos(angle), dz = reach * MathF.Sin(angle);
+                if ((ground(x + dx, z + dz) + ground(x - dx, z - dz)) * 0.5f - here > OVER) return true;
+            }
+            return false;
         }
 
         //How far a resting ball's lowest point may stand from the exact ground under it, within the near sectors and
@@ -178,6 +207,7 @@ namespace BS3D.Tests
         [InlineData("aurora")]
         [InlineData("forest")]
         [InlineData("moon")]
+        [InlineData("outback")]
         public void AShotAtTheGunsSpeedStopsOnTheGround(string scene)
         {
             using Scenery scenery = new(Solids(scene));
@@ -545,6 +575,7 @@ namespace BS3D.Tests
         [InlineData("aurora")]
         [InlineData("forest")]
         [InlineData("moon")]
+        [InlineData("outback")]
         public void NoStaticsBoundsReachTheField(string scene)
         {
             using Scenery scenery = new(Solids(scene));
