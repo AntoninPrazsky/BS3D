@@ -78,6 +78,12 @@ namespace BS3D.Tests
             ("Forest.fx", "MAX_SCENE_LIGHTS", "SceneLights.cs", "MaxLights"),
             ("Savanna.fx", "MAX_SCENE_LIGHTS", "SceneLights.cs", "MaxLights"),
             ("Acacia.fx", "MAX_SCENE_LIGHTS", "SceneLights.cs", "MaxLights"),
+            ("Mars.fx", "CRATER_CHANCE_0", "OffworldGround.cs", "MARS_CRATER_CHANCE_0"),
+            ("Mars.fx", "CRATER_CHANCE_1", "OffworldGround.cs", "MARS_CRATER_CHANCE_1"),
+            ("Mars.fx", "CRATER_CHANCE_2", "OffworldGround.cs", "MARS_CRATER_CHANCE_2"),
+            ("Mars.fx", "CRATER_MIN_RADIUS", "OffworldGround.cs", "MARS_CRATER_MIN_RADIUS"),
+            ("Mars.fx", "CRATER_MAX_RADIUS", "OffworldGround.cs", "MARS_CRATER_MAX_RADIUS"),
+            ("Mars.fx", "TALUS_REACH", "OffworldGround.cs", "MARS_TALUS_REACH"),
         };
 
         //191 when the lists were written (#1318). Well under it means the reading has stopped finding what it compares,

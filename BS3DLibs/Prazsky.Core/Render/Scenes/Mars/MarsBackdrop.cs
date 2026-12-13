@@ -30,11 +30,11 @@ namespace Prazsky.Core.Render
 
         //The crater field is evaluated four times a pixel (the vertex tap plus the normal's three taps),
         //the Moon's own reason for its grid density; Mars keeps it rather than the coarser desert grid.
-        private const int MARS_GRID_N = 360;
+        internal const int MARS_GRID_N = 360;
 
         //The reduced program's grid (#540), the volcano's VOLCANO_GRID_N_REDUCED for the same reason: see SelectMarsTechnique
-        private const int MARS_GRID_N_REDUCED = 256;
-        private const float MARS_EXTENT = 1000f;
+        internal const int MARS_GRID_N_REDUCED = 256;
+        internal const float MARS_EXTENT = 1000f;
 
         //The moons pass shares the sky-replacing scenes' full-screen-quad machinery (Services.FullScreenQuad), so
         //only its two per-frame ray-reconstruction parameters are cached (BestPractices §1) — the terrain pass's
@@ -255,8 +255,8 @@ namespace Prazsky.Core.Render
         //rover frame (775-zimage, 775-klein) litters the plain with dark angular basalt at every size, many pebbles and few
         //boulders; the height field's own stones were low dark mounds the grid could give no silhouette, and from any distance
         //they read as dark ovals, holes in the ground. So the stones are geometry - the volcano's broken block, as the
-        //outback's gibber - in three sizes by a power law, inside the clearing, where the plain is LevelY exactly (Mars has
-        //no CPU copy of its craters to stand them on further out), and off the rover's traverse.
+        //outback's gibber - in three sizes by a power law, inside the clearing, where the plain is LevelY exactly, and off the
+        //rover's traverse. Further out they would stand on OffworldGround.MarsGround (#1362), which came after them.
         private readonly List<IDisposable> _rockOwned = new();
         private readonly ScatterBucket[] _rocks;
         private const int ROCKS_SMALL = 1800, ROCKS_MEDIUM = 360, ROCKS_LARGE = 45;
@@ -424,10 +424,37 @@ namespace Prazsky.Core.Render
         /// <inheritdoc/>
         public override bool HasShadowCasters => true;
 
+        /// <summary>
+        /// The plain as the full program's grid draws it (<see cref="TerrainMirror.OnGrid"/>, <see cref="MARS_GRID_N"/> over
+        /// <see cref="MARS_EXTENT"/>), between its vertices: what a ball stands on (#1362). The reduced program's coarser grid
+        /// (<see cref="MARS_GRID_N_REDUCED"/>) stands 0.07 off it on average out to 600, and up to 1.7 at a boulder neither
+        /// grid resolves (one point in 800 over a unit). It keeps the vertices it has worked out, for the colliders' ground
+        /// asks for each many times over (TropicalBackdrop.DrawnGround's own cache), so it is asked from one thread.
+        /// </summary>
+        internal static Func<float, float, float> DrawnGround(MarsTerrainConfig terrain)
+        {
+            var known = new Dictionary<(float, float), float>();
+            float Vertex(float x, float z)
+            {
+                if (!known.TryGetValue((x, z), out float y)) known[(x, z)] = y = OffworldGround.MarsGround(x, z, terrain);
+                return y;
+            }
+            Func<float, float, float> vertex = Vertex;
+            return (x, z) => TerrainMirror.OnGrid(vertex, MARS_GRID_N, MARS_EXTENT, x, z);
+        }
+
+        /// <inheritdoc/>
+        public override bool TryGetTerrainProbe(out Effect effect, out Func<float, float, float> mirror)
+        {
+            effect = _marsEffect;
+            mirror = (x, z) => OffworldGround.MarsGround(x, z, _marsConfig.Terrain);
+            return true;
+        }
+
         /// <inheritdoc/>
         public override bool TryGetSolids(out SceneSolids solids)
         {
-            //The clearing, where the ground is known on the CPU exactly, and the stones on it (#1345)
+            //The plain as it is drawn (#1362), and the clearing's stones on it (#1345)
             solids = SceneSolids.Mars(_marsConfig.Terrain, BERM_SEED + Services.SeedOffset).With(null, _rockSolids, null);
             return true;
         }
