@@ -48,6 +48,12 @@ namespace BS3D.Effects
     /// light at the corner and the two, with the projector's ray, cover the vertex. Faded at the corner like a T, the two
     /// went dark together and left a notch the owner saw as an open net.
     /// </para>
+    /// <para>
+    /// <b>The net has three colours</b> (#1355): the alarm's red; <b>blue</b> where a released ball falls through it, the
+    /// whole net when the red does not light it and only round each such ball when it does ("this passage is fine"); and
+    /// a <b>hotter shade</b>, orange to yellow-white, round each ball of the cluster it is cutting. Where and how much is
+    /// <see cref="LaserNetSpots"/>'s, handed over each frame (<see cref="SetSpots"/>); the colours are this class's.
+    /// </para>
     /// </summary>
     internal sealed class LaserGrid : IDisposable
     {
@@ -111,7 +117,22 @@ namespace BS3D.Effects
         //(at the floor the beams' luminance sits just under the glare threshold, at the peak far over it,
         //so the pulse visibly breathes the bloom itself).
         private const float PULSE_HZ = 1.6f;
-        private const float PULSE_FLOOR = 0.35f;
+        private const float PULSE_FLOOR = LaserNetSpots.RED_LIT;
+
+        /// <summary>
+        /// The net's blue for a released ball falling through it (#1355), in linear radiance: light blue, mostly green, so its
+        /// luminance (1.7) clears the glare's threshold as the red's (1.4) does. A pure blue carries a third of a red's
+        /// luminance per unit and would not bloom.
+        /// </summary>
+        internal static readonly Vector3 COOL_COLOR = new(0.5f, 1.75f, 4.5f);
+
+        //The hot shade round the cluster's cut (#1355): orange where the tint begins, the sparks' own white-hot over the ball
+        private static readonly Vector3 HOT_EDGE_COLOR = new(6.0f, 1.9f, 0.35f);
+        private static readonly Vector3 HOT_CORE_COLOR = new(6.0f, 4.4f, 2.2f);
+
+        //How brightly a dark net burns blue for the falling ball nearest it, against the alarm's 1 at its peak: the passage
+        //is told, not warned of
+        private const float COOL_LIGHT = 0.7f;
 
         /// <summary>
         /// One edge vertex of one row of a beam's or a cone's ribbon (#941): the point of the path the row stands on, which
@@ -145,6 +166,10 @@ namespace BS3D.Effects
         //Cached parameter handles: the by-name indexer looks the name up on every call, and these are set every frame.
         private readonly EffectParameter _viewParam, _projectionParam, _cameraPositionParam;
         private readonly EffectParameter _intensityParam, _timeParam;
+        private readonly EffectParameter _spotsParam, _coolIntensityParam;
+
+        //The spots and the blue light handed over last (#1355); held, so the page that covers the session keeps them
+        private LaserNetSpots _spots;
 
         //The visibility state, stamped rather than eased: which way the envelope is going, when it turned,
         //and where it stood at that moment — so EnvelopeAt is a pure function of the wall clock and keeps
@@ -205,7 +230,23 @@ namespace BS3D.Effects
             //Set once: the colour is handed in (the ceiling alarm's own red, so the two warnings cannot
             //drift apart). A parameter's value persists on the effect; the widths ride on the vertices.
             effect.Parameters["LaserColor"].SetValue(color);
+
+            //And the net's other two (#1355), set once for the same reason
+            effect.Parameters["CoolColor"].SetValue(COOL_COLOR);
+            effect.Parameters["HotEdgeColor"].SetValue(HOT_EDGE_COLOR);
+            effect.Parameters["HotCoreColor"].SetValue(HOT_CORE_COLOR);
+            _spotsParam = effect.Parameters["Spots"];
+            _coolIntensityParam = effect.Parameters["CoolIntensity"];
         }
+
+        /// <summary>
+        /// Where the net turns blue and hot this frame, and how brightly a dark net burns blue (#1355): the session works them
+        /// out (<see cref="LaserNetSpots"/>) and hands them over each frame it updates; a frame it does not, the last stand.
+        /// </summary>
+        internal void SetSpots(LaserNetSpots spots) => _spots = spots;
+
+        /// <summary>How brightly the whole net burns blue now (#1355): what the emitters' lenses glow blue with.</summary>
+        internal float CoolLight => _vertexBuffer != null && _spots != null ? _spots.Cool * COOL_LIGHT : 0f;
 
         /// <summary>
         /// Rebuilds the net at a level's field footprint (half-extents about the origin the field is
@@ -476,6 +517,7 @@ namespace BS3D.Effects
         /// <summary>Back to dark, instantly — a fresh level starts with no leftover warning. Called from BuildLevel.</summary>
         internal void Reset()
         {
+            _spots = null;
             _preview = 0f;
             _previewAt = float.NegativeInfinity;
             _visible = false;
@@ -513,13 +555,16 @@ namespace BS3D.Effects
             if (_vertexBuffer == null) return;
 
             float intensity = IntensityAt(now);
-            if (intensity <= 0f) return;
+            float cool = CoolLight;
+            if (intensity <= 0f && cool <= 0f) return;
 
             _viewParam.SetValue(camera.View);
             _projectionParam.SetValue(camera.Projection);
             _cameraPositionParam.SetValue(camera.Position);
             _intensityParam.SetValue(intensity);
             _timeParam.SetValue(now);
+            _coolIntensityParam.SetValue(cool);
+            if (_spots != null) _spotsParam.SetValue(_spots.Spots);
 
             BlendState blend = _device.BlendState;
             DepthStencilState depth = _device.DepthStencilState;

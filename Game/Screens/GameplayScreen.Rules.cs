@@ -1330,6 +1330,21 @@ namespace BS3D.Screens
             return new Vector3(under.X, _laserGrid.PlaneY, under.Z);
         }
 
+        /// <summary>
+        /// The net's other colours this frame (#1355): blue round every released ball falling through it (and the whole net,
+        /// when the red does not light it), hotter round every ball of the cluster it cuts (<see cref="_netCrossings"/>, the
+        /// frame's walk). Worked out by <see cref="LaserNetSpots"/> and handed to the net, which draws them; nothing in the
+        /// rules reads them.
+        /// </summary>
+        private void UpdateNetSpots()
+        {
+            _netSpots.Begin(_laserGrid.PlaneY, _laserGrid.CornerX, _laserGrid.CornerZ);
+            for (int i = 0; i < _fallingBalls.Count; i++) _netSpots.AddFalling(_fallingBalls[i].BallReference.Pose.Position.ToXna());
+            _netSpots.End(_netCrossings.AsSpan(0, _netCrossingCount), _laserGrid.IntensityAt(WorldClock));
+
+            _laserGrid.SetSpots(_netSpots);
+        }
+
         /// <summary>The cluster's lowest live ball, for <see cref="StepLineLoss"/>'s staged loss. False on an empty field.</summary>
         private bool TryGetLowestBall(out Vector3 lowest)
         {

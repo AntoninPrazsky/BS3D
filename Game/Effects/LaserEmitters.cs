@@ -208,13 +208,15 @@ namespace BS3D.Effects
 
         /// <summary>
         /// The four lenses, translucent and writing no depth, glowing with <paramref name="netIntensity"/> over the standby
-        /// ember (<see cref="LaserGrid.IntensityAt"/>). Puts back the depth state it found.
+        /// ember (<see cref="LaserGrid.IntensityAt"/>), and in the net's blue with <paramref name="coolLight"/>
+        /// (<see cref="LaserGrid.CoolLight"/>, #1355), so the glass and the light leaving it stay one light. Puts back the depth
+        /// state it found.
         /// </summary>
-        public void DrawLens(GraphicsDevice device, ICamera camera, BasicEffectParams effectParams, float netIntensity)
+        public void DrawLens(GraphicsDevice device, ICamera camera, BasicEffectParams effectParams, float netIntensity, float coolLight = 0f)
         {
             if (!_fitted) return;
 
-            _lens.EmissiveTint = _lensColour * (STANDBY_GLOW + ARMED_GLOW * netIntensity);
+            _lens.EmissiveTint = _lensColour * (STANDBY_GLOW + ARMED_GLOW * netIntensity) + LaserGrid.COOL_COLOR * (ARMED_GLOW * coolLight);
 
             DepthStencilState depth = device.DepthStencilState;
             device.DepthStencilState = DepthStencilState.DepthRead;

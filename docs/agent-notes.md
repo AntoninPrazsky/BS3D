@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-13 — #1355 barvy laserové sítě — notebook ThinkPad, Claude Code
+
+Hotovo (větev `1355-net-colours`): síť má tři barvy. Tmavá se celá rozsvítí světle modře pro nejbližší padající uvolněnou kouli, červená zmodrá jen kolem každé padající koule a kolem řezu clusteru je žhavá (oranžová → žlutobílá). `LaserNetSpots` (bez zařízení) plní jedno pole 12 bodů (8 řez, zbytek padající, obojí rozprostřené farthest-point výběrem), `LaserGrid.fx` i Potato port je čtou per pixel ve světových souřadnicích; čočky emitorů svítí stejnou modrou. Ověřeno snímky v Neon City (tmavá síť modře při průletu bloku, žhavý řez v beatu prohry), 4371 testů, mutace padají.
+
+⚠ Modrý strop skla po velkém uvolnění je na mainu taky, není z téhle změny.
+
+Zbývá: verdict-eye; GL (Pi, Android) neviděno.
+
 ## 2026-12-13 — #1352 skleněná zásuvka horní vrstvy, změřeno — notebook ThinkPad, Claude Code
 
 - Hotovo (měření, bez změny hry): `AttachBallToStructure` vrací, jak daleko od klidové polohy u skla začíná zásuvka nové kuličky v horní vrstvě (`CeilingSocketGap`). Hodnotu vypisuje `logshots` a play probe ji má jako sloupec `haul` s příznakem `HAUL` (od jedné kuličky).
