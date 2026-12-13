@@ -132,7 +132,7 @@ float WindowRoll(HASH seed, float salt)
 
 //One building's own roll in [0,1) for each salt (#674): an integer hash of its cell, the very mixer (Noise.fxh HashMix) City.FacadeRoll
 //runs on the CPU for the facade's kind. Hash21 is a float hash with an exact 50 x 100 period over integer ids - at
-//0.37 cells per world unit, 135 x 270 units - so the tone, the neon pick and hue, and the sign band and its height
+//0.37 cells per world unit, 135 x 270 units - so the tone, the neon pick and hue, and the LED strip and its height
 //each repeated in the same arrangement six times across the ~840-unit city. buildingId is floor()ed, so the cast is exact.
 float BuildingRoll(float2 buildingId, uint salt)
 {
@@ -353,6 +353,36 @@ CityVSOutput CityVS(VertexShaderInput input, InstanceInput instance)
 //is held at every edge and the windows are spread evenly across the interior, so none is jammed into a
 //corner and every tower carries the same border. The count is solved from the building's world size against
 //the target pitch, so a taller tower still gets more floors and a wider one more columns.
+//THE NEON CITY'S LED STRIP (#1369): a thin line of the tower's contrast colour along one floor's slab edge, in the
+//spandrel between two window rows, the way real towers carry a light strip round a floor. It replaced a solid band
+//about a window pitch tall that lay across a row of windows and part of the next, panes and wall alike, which the owner
+//could not read as anything. A third of the towers carry one, near a hashed absolute height (so a tower's tiers carry it
+//at about one height), snapped to the nearest edge between two of this box's window rows and never in its wall margin;
+//a box that has no such edge near the height carries none. NEON_STRIP_HALF world units each side of the edge, held to
+//the middle of the spandrel so it never reaches the glass, and box-filtered across the pixel (the overlap of the
+//pixel's extent with the strip), so a far strip dims to its share of the pixel instead of shimmering.
+static const float NEON_STRIP_HALF = 0.09;
+
+float NeonStrip(float2 buildingId, float gridY, float countY, float cellPitchY, float footprintY, float fillY,
+    float worldY, float posFromCenterY, float interiorY, float vertical)
+{
+    float hasStrip = step(0.67, BuildingRoll(buildingId, 4u));
+    float stripHeight = 5.0 + BuildingRoll(buildingId, 5u) * 34.0;
+
+    //The edge between two rows nearest that height, in this box's grid (row edges are the integers of gridY)
+    float boxCentreY = worldY - posFromCenterY;
+    float edge = floor((stripHeight - boxCentreY + interiorY) / cellPitchY + 0.5);
+    float between = step(1.0, edge) * step(edge, countY - 1.0);
+
+    //Half the strip in cells, kept to 0.8 of the spandrel's half (withinCell's fill is in half cells)
+    float stripHalf = min(NEON_STRIP_HALF / cellPitchY, 0.8 * (1.0 - fillY) * 0.5);
+    float d = abs(gridY - edge);
+    float p = max(footprintY, 1e-4);
+    float cover = saturate((min(d + p * 0.5, stripHalf) - max(d - p * 0.5, -stripHalf)) / p);
+
+    return hasStrip * between * vertical * cover;
+}
+
 //What the window reflections (#1065, CityReflection.fxh) need of a facade pixel CityShade has shaded:
 //the face's own normal, how much of the pixel is glass, the cavity the lighting took, and the pixel's extent across
 //the facade in world units. CityPS throws it away, and the compiler with it.
@@ -562,9 +592,9 @@ float4 CityShade(CityVSOutput input, out CityReflectInputs reflectInputs)
 
     //Neon night city, gated at runtime by CityNeon; both the Testbed and the map editor drive it (V cycles
     //to the neon scene in the editor too). The skyline runs on magenta and cyan, the pink-and-blue of a neon
-    //street, with the odd off-colour tower; about one window in six sparks the opposite hue, big sign bands
-    //wrap some towers in the contrast colour, and a fraction of it all buzzes. Brightness sits over the glare
-    //threshold, so every lit pane blooms.
+    //street, with the odd off-colour tower; about one window in six sparks the opposite hue, a thin LED strip runs
+    //along one floor's slab edge on some towers in the contrast colour (NeonStrip, #1369), and a fraction of it all
+    //buzzes. Brightness sits over the glare threshold, so every lit pane blooms.
     //
     //A uniform branch, deliberately: CityNeon is 0 in the ordinary city — the DEFAULT scene — and this block
     //is ~7 hashes of per-pixel work that the lerps below would throw away entirely at 0. A branch on a
@@ -581,10 +611,9 @@ float4 CityShade(CityVSOutput input, out CityReflectInputs reflectInputs)
         float3 contrast = buildingNeon.r > buildingNeon.b ? neonCyan : neonMagenta;
         float3 neonWindow = lerp(buildingNeon, contrast, step(0.83, HashBits(windowSeed, 3u, 8u)));
 
-        //A bright solid sign band wrapping some towers at a hashed height, in the contrast colour
-        float hasSign = step(0.5, BuildingRoll(buildingId, 4u));
-        float signHeight = 5.0 + BuildingRoll(buildingId, 5u) * 34.0;
-        float signBand = hasSign * vertical * (1.0 - smoothstep(1.1, 1.9, abs(facadeY - signHeight))) * resolvable;
+        //The LED strip along a floor's slab edge on some towers, in the contrast colour (#1369)
+        float strip = NeonStrip(buildingId, grid.y, count.y, cellPitch.y, footprint.y, fill.y, facadeY, posFromCenter.y,
+            interior.y, vertical);
 
         //A fraction of the windows buzz on and off, the way a tired neon tube does
         float flickerId = WindowRoll(windowSeed, WINDOW_BUZZ_SALT);
@@ -594,7 +623,7 @@ float4 CityShade(CityVSOutput input, out CityReflectInputs reflectInputs)
         //as it did when this ran unconditionally
         lampColor = lerp(lamp, neonWindow, CityNeon);
         windowFlicker = lerp(1.0, lerp(1.0, buzz, step(1.0 - WindowBuzzFraction, flickerId)), CityNeon);
-        signEmission = signBand * contrast * (CityWindowBrightness * 1.6) * CityNeon;
+        signEmission = strip * contrast * (CityWindowBrightness * 1.6) * CityNeon;
         facadeColor = lerp(facadeColor, FacadeNeonColor, CityNeon);
     }
 
@@ -786,12 +815,11 @@ float4 CityFarPS(CityVSOutput input) : COLOR
         float3 contrast = buildingNeon.r > buildingNeon.b ? neonCyan : neonMagenta;
         float3 neonWindow = lerp(buildingNeon, contrast, step(0.83, HashBits(windowSeed, 3u, 8u)));
 
-        float hasSign = step(0.5, BuildingRoll(buildingId, 4u));
-        float signHeight = 5.0 + BuildingRoll(buildingId, 5u) * 34.0;
-        float signBand = hasSign * vertical * (1.0 - smoothstep(1.1, 1.9, abs(input.WorldPosition.y - signHeight))) * resolvable;
+        float strip = NeonStrip(buildingId, grid.y, count.y, cellPitch.y, footprint.y, fill.y, input.WorldPosition.y,
+            posFromCenter.y, interior.y, vertical);
 
         lampColor = lerp(lampColor, neonWindow, CityNeon);
-        signEmission = signBand * contrast * (CityWindowBrightness * 1.6) * CityNeon;
+        signEmission = strip * contrast * (CityWindowBrightness * 1.6) * CityNeon;
         facadeColor = lerp(facadeColor, FacadeNeonColor, CityNeon);
     }
 
