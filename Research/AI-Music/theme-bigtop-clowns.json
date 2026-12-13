@@ -1,29 +1,159 @@
 {
-    "file": "theme-bigtop-clowns.wav",
-    "created": "2026-10-02",
-    "issue": 690,
-    "family": "bigtop",
-    "chapter": "The Big Top (circus, #690) - Clowns, third round on the owner's ear: B (spatial) kept, the sweet plucking out, a high moment in",
-    "purpose": "Master of Game/Music/bigtop-clowns.ogg, one of the bigtop family's recordings (#690): written from this file by Tools/MusicBake --tracks --masters <this folder>, brought to the themes' loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository; this sidecar is committed beside the .ogg.",
-    "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-690.ps1 -> generate-music.ps1 -Loop -NoCotCaption",
-    "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
-    "license": "ACE-Step 1.5: MIT (code and weights)",
-    "request": {
-        "caption": "Modern synth-pop instrumental: bouncy synth bass, crisp punchy electronic drums, a bright catchy analog synth lead, a big build-up into a soaring euphoric peak with wide supersaw chords, glossy modern production, wide stereo mix with instruments panned left and right, stereo delays, spacious reverb, no vocals",
-        "lm_negative_prompt": "vocals, singing, audience applause, crowd noise, live recording, polka, oompah brass band, marching band, toy piano, music box, childish, cute, sugary, plucked strings, long drum-only sections, drum solo, boomy sub bass, distorted bass",
-        "instrumental": true,
-        "use_cot_caption": false,
-        "duration": 120,
-        "bpm": 122,
-        "keyscale": "A minor",
-        "inference_steps": 8,
-        "output_format": "wav32"
-    },
-    "post_process": "loop_crossfade.py: a whole-bar loop cut out of the render's body (the untouched render kept as .raw.wav beside it)",
-    "loop_log": [
-        "Wrote C:\\Users\\panrd\\AI\\output\\masters-690c\\theme-bigtop-clowns-c3.wav: 96.0s loop = source 11.81s..107.85s (48.99 bars at 122.4 bpm), crossfade 0.98s | context match 0.855 (best 0.905) | crossfade rhythm r=0.93 vs the track a bar later r=0.91: in time | spectrum cos=0.92"
-    ],
-    "measured": "generate-music.ps1 end to end 61.8 s (ace-lm + ace-synth + loop cut)",
-    "rendered": true,
-    "round": "Third round (2026-10-02) on the owner's ear: the first render \"too exaggerated, warm-sweet, infantile\"; a spatial re-render \"better, wide stereo, a good beat, great sound - but still sweet plucking, and a high moment is missing\". Toy piano and music box out of the brief and into the negative, a build-up into a euphoric peak in; candidate c3 of three, chosen for the contrast in its loop - a breakdown 13 dB down and the return - its seam and its width."
+ "file": "bigtop-clowns.ogg",
+ "created": "2026-12-13T20:19:07",
+ "generator": "ACE Music V1 Flash v0.1.1 (C++ Vulkan backend, --bits 16), Tools/Generation/generate-music-flash.py",
+ "license": "ACE Music v1 Flash Community License; the outputs are ours (section 6.2); credit \"ACE Music\" linked to https://acemusic.ai on the About page and the download page (#1364, #1366)",
+ "issue": 1364,
+ "request": {
+  "caption": "Modern synth-pop instrumental: bouncy synth bass, crisp punchy electronic drums, a bright catchy analog synth lead, a big build-up into a soaring euphoric peak with wide supersaw chords, glossy modern production, wide stereo mix with instruments panned left and right, stereo delays, spacious reverb, a modern club sound, warm rolled-off highs, perfectly in tune, staying inside the key, deep full bass and a warm low end, the full band playing throughout from the first bar to the last, no vocals",
+  "lyrics": "",
+  "bpm": 122.0,
+  "keyscale": "A minor",
+  "duration": 240.0,
+  "seed": 13642,
+  "instrumental": true
+ },
+ "plan": {
+  "caption": "An epic synthwave track driven by powerful, layered synthesizers and an insistent four-on-the-floor drum machine beat with gated reverb on the snare. The song opens with shimmering arpeggiated synths that build into a grand soundscape featuring soaring lead melodies over lush pads and a driving bassline. The arrangement progresses through dynamic builds and releases, introducing new melodic motifs while maintaining its high-energy momentum. A brief breakdown section offers atmospheric respite before launching back into the main propulsive theme for a climactic finish that fades out with lingering synth textures.",
+  "lyrics": "",
+  "duration_seconds": 240.0,
+  "bpm": 122,
+  "timesignature": "4",
+  "keyscale": "A minor",
+  "vocal_language": "unknown",
+  "caption_source": "cot"
+ },
+ "plan_metadata": {
+  "caption": "An epic synthwave track driven by powerful, layered synthesizers and an insistent four-on-the-floor drum machine beat with gated reverb on the snare. The song opens with shimmering arpeggiated synths that build into a grand soundscape featuring soaring lead melodies over lush pads and a driving bassline. The arrangement progresses through dynamic builds and releases, introducing new melodic motifs while maintaining its high-energy momentum. A brief breakdown section offers atmospheric respite before launching back into the main propulsive theme for a climactic finish that fades out with lingering synth textures.",
+  "bpm": 122,
+  "keyscale": "A minor",
+  "timesignature": "4",
+  "duration": 240,
+  "language": "unknown"
+ },
+ "render_seconds": 201.0,
+ "rendered_seconds": 239.8,
+ "loop_window": [
+  120.0,
+  180.0
+ ],
+ "loop_seconds": 149.3,
+ "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\bigtop-clowns~s13642.wav: 149.3s loop = source 54.84s..204.10s (76.04 bars at 122.3 bpm), crossfade 0.98s | context match 0.366 (best 0.413) | crossfade rhythm r=0.66 vs the track a bar later r=0.74: in time | spectrum cos=0.47",
+ "family": "bigtop",
+ "chapter": "The Big Top",
+ "scene": "Big Top",
+ "place": 3,
+ "candidate_for": "bigtop-clowns",
+ "from_brief": {
+  "caption": "Modern synth-pop instrumental: bouncy synth bass, crisp punchy electronic drums, a bright catchy analog synth lead, a big build-up into a soaring euphoric peak with wide supersaw chords, glossy modern production, wide stereo mix with instruments panned left and right, stereo delays, spacious reverb, no vocals",
+  "negative": "vocals, singing, audience applause, crowd noise, live recording, polka, oompah brass band, marching band, toy piano, music box, childish, cute, sugary, plucked strings, long drum-only sections, drum solo, boomy sub bass, distorted bass"
+ },
+ "recut": {
+  "result": "no clean cut in any stretch",
+  "stretches": [
+   [
+    0,
+    240
+   ],
+   [
+    0,
+    200
+   ],
+   [
+    20,
+    240
+   ],
+   [
+    40,
+    240
+   ],
+   [
+    0,
+    170
+   ],
+   [
+    60,
+    240
+   ],
+   [
+    30,
+    210
+   ],
+   [
+    0,
+    140
+   ],
+   [
+    90,
+    240
+   ]
+  ],
+  "windows": [
+   [
+    120,
+    180
+   ],
+   [
+    100,
+    200
+   ]
+  ]
+ },
+ "master": "masters-1364/bigtop-clowns~s13642.wav (outside the repository; its render bigtop-clowns~s13642.raw.wav beside it)",
+ "chosen": {
+  "by": "the owner, on the listening page",
+  "date": "2026-12-13",
+  "answer": "b",
+  "note": "",
+  "page": "https://claude.ai/artifact/8qMyLJgDm8P3SbJmcEzKpG",
+  "flags": [
+   "hole 17%"
+  ]
+ },
+ "replaces": {
+  "why": "the owner preferred this ACE Music V1 Flash candidate to it (#1364)",
+  "sidecar": {
+   "file": "theme-bigtop-clowns.wav",
+   "created": "2026-10-02",
+   "issue": 690,
+   "family": "bigtop",
+   "chapter": "The Big Top (circus, #690) - Clowns, third round on the owner's ear: B (spatial) kept, the sweet plucking out, a high moment in",
+   "purpose": "Master of Game/Music/bigtop-clowns.ogg, one of the bigtop family's recordings (#690): written from this file by Tools/MusicBake --tracks --masters <this folder>, brought to the themes' loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository; this sidecar is committed beside the .ogg.",
+   "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-690.ps1 -> generate-music.ps1 -Loop -NoCotCaption",
+   "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
+   "license": "ACE-Step 1.5: MIT (code and weights)",
+   "request": {
+    "caption": "Modern synth-pop instrumental: bouncy synth bass, crisp punchy electronic drums, a bright catchy analog synth lead, a big build-up into a soaring euphoric peak with wide supersaw chords, glossy modern production, wide stereo mix with instruments panned left and right, stereo delays, spacious reverb, no vocals",
+    "lm_negative_prompt": "vocals, singing, audience applause, crowd noise, live recording, polka, oompah brass band, marching band, toy piano, music box, childish, cute, sugary, plucked strings, long drum-only sections, drum solo, boomy sub bass, distorted bass",
+    "instrumental": true,
+    "use_cot_caption": false,
+    "duration": 120,
+    "bpm": 122,
+    "keyscale": "A minor",
+    "inference_steps": 8,
+    "output_format": "wav32"
+   },
+   "post_process": "loop_crossfade.py: a whole-bar loop cut out of the render's body (the untouched render kept as .raw.wav beside it)",
+   "loop_log": [
+    "Wrote C:\\Users\\panrd\\AI\\output\\masters-690c\\theme-bigtop-clowns-c3.wav: 96.0s loop = source 11.81s..107.85s (48.99 bars at 122.4 bpm), crossfade 0.98s | context match 0.855 (best 0.905) | crossfade rhythm r=0.93 vs the track a bar later r=0.91: in time | spectrum cos=0.92"
+   ],
+   "measured": "generate-music.ps1 end to end 61.8 s (ace-lm + ace-synth + loop cut)",
+   "rendered": true,
+   "round": "Third round (2026-10-02) on the owner's ear: the first render \"too exaggerated, warm-sweet, infantile\"; a spatial re-render \"better, wide stereo, a good beat, great sound - but still sweet plucking, and a high moment is missing\". Toy piano and music box out of the brief and into the negative, a build-up into a euphoric peak in; candidate c3 of three, chosen for the contrast in its loop - a breakdown 13 dB down and the return - its seam and its width."
+  }
+ },
+ "alternatives": [
+  {
+   "seed": 13641,
+   "loop": "bigtop-clowns~s13641.wav",
+   "loop_seconds": 180.0,
+   "rendered_seconds": 239.8,
+   "flags": [],
+   "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\bigtop-clowns~s13641.wav: 180.0s loop = source 17.29s..197.30s (92.04 bars at 122.7 bpm), crossfade 0.98s | context match 0.471 (best 0.492) | crossfade rhythm r=0.46 vs the track a bar later r=0.51: in time | spectrum cos=0.50"
+  }
+ ],
+ "bake": {
+  "trim_db": -2.0,
+  "why": "#1364: this Flash loop decoded to a post-codec peak of +1.14 dBFS untrimmed, +1.15 trimmed 0.5 dB, +1.07 at 1 dB, +1.03 at 1.5 dB, +0.46 at 2 dB, +0.81 at 2.5 dB and +0.18 at 3 dB (not monotonic); the game's decode headroom absorbs +1.50, and the margin it was chosen for (0.95 of full scale after it, MusicDecodeHeadroomTests) holds up to about +1.05"
+ }
 }
