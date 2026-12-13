@@ -1,14 +1,75 @@
 {
-  "file": "theme-neon-darksynth.wav",
-  "created": "2026-09-23",
-  "issue": 486,
-  "family": "neon",
-  "chapter": "The Arcade (neon city) - new: the night lights up",
-  "purpose": "Master of Game/Music/neon-darksynth.ogg, one of the neon family's recordings (#486): written from this file by Tools/MusicBake --tracks --masters <this folder>, brought to the themes' loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository; this sidecar is committed beside the .ogg.",
-  "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-486.ps1 -> generate-music.ps1 -Loop -NoCotCaption",
-  "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
-  "license": "ACE-Step 1.5: MIT (code and weights)",
-  "request": {
+ "file": "neon-darksynth.ogg",
+ "created": "2026-12-13T18:19:33",
+ "generator": "ACE Music V1 Flash v0.1.1 (C++ Vulkan backend, --bits 16), Tools/Generation/generate-music-flash.py",
+ "license": "ACE Music v1 Flash Community License; the outputs are ours (section 6.2); credit \"ACE Music\" linked to https://acemusic.ai on the About page and the download page (#1364, #1366)",
+ "issue": 1364,
+ "request": {
+  "caption": "Darksynth instrumental: slow heavy synth bass, distorted drums, ominous arpeggios, cinematic pads, neon noir tension, warm rolled-off highs, perfectly in tune, staying inside the key, deep full bass and a warm low end, modern polished studio production, the full band playing throughout from the first bar to the last, no vocals",
+  "lyrics": "",
+  "bpm": 110.0,
+  "keyscale": "E minor",
+  "duration": 240.0,
+  "seed": 13641,
+  "instrumental": true
+ },
+ "plan": {
+  "caption": "An intense instrumental track that fuses synthwave aesthetics with heavy metal aggression. It opens with an atmospheric intro featuring layered arpeggiated synths creating a sense of anticipation before erupting into a driving main section powered by chugging, heavily distorted electric guitars and a punchy drum machine beat reminiscent of 80s action scores. The arrangement features several virtuosic guitar solos characterized by rapid-fire shredding, melodic runs, whammy bar dives, and screaming pinch harmonics over powerful double-bass drumming. A brief ambient interlude offers a moment of respite with shimmering synth pads before launching back into another blistering solo section filled with technical licks and powerful riffing, culminating in a final soaring guitar lead and fading out on sustained chords and lingering synth textures.",
+  "lyrics": "",
+  "duration_seconds": 240.0,
+  "bpm": 110,
+  "timesignature": "2",
+  "keyscale": "E minor",
+  "vocal_language": "unknown",
+  "caption_source": "cot"
+ },
+ "plan_metadata": {
+  "caption": "An intense instrumental track that fuses synthwave aesthetics with heavy metal aggression. It opens with an atmospheric intro featuring layered arpeggiated synths creating a sense of anticipation before erupting into a driving main section powered by chugging, heavily distorted electric guitars and a punchy drum machine beat reminiscent of 80s action scores. The arrangement features several virtuosic guitar solos characterized by rapid-fire shredding, melodic runs, whammy bar dives, and screaming pinch harmonics over powerful double-bass drumming. A brief ambient interlude offers a moment of respite with shimmering synth pads before launching back into another blistering solo section filled with technical licks and powerful riffing, culminating in a final soaring guitar lead and fading out on sustained chords and lingering synth textures.",
+  "bpm": 110,
+  "keyscale": "E minor",
+  "timesignature": "2",
+  "duration": 240,
+  "language": "unknown"
+ },
+ "render_seconds": 204.1,
+ "rendered_seconds": 239.4,
+ "loop_window": [
+  120.0,
+  180.0
+ ],
+ "loop_seconds": 160.3,
+ "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\neon-darksynth~s13641.wav: 160.3s loop = source 4.01s..164.30s (73.02 bars at 109.3 bpm), crossfade 1.10s | context match 0.782 (best 0.787) | crossfade rhythm r=0.70 vs the track a bar later r=0.55: in time | spectrum cos=0.75",
+ "family": "neon",
+ "chapter": "The Arcade",
+ "scene": "Neon City",
+ "place": 6,
+ "candidate_for": "neon-darksynth",
+ "from_brief": {
+  "caption": "Darksynth instrumental: slow heavy synth bass, distorted drums, ominous arpeggios, cinematic pads, neon noir tension, no vocals",
+  "negative": "vocals, singing, audience applause, crowd noise, live recording"
+ },
+ "master": "masters-1364/neon-darksynth~s13641.wav (outside the repository; its render neon-darksynth~s13641.raw.wav beside it)",
+ "chosen": {
+  "by": "the owner, on the listening page",
+  "date": "2026-12-13",
+  "answer": "a",
+  "note": "",
+  "page": "https://claude.ai/artifact/JhbizF8Mk3iQVCLbzbYT65",
+  "flags": []
+ },
+ "replaces": {
+  "why": "the owner preferred this ACE Music V1 Flash candidate to it (#1364)",
+  "sidecar": {
+   "file": "theme-neon-darksynth.wav",
+   "created": "2026-09-23",
+   "issue": 486,
+   "family": "neon",
+   "chapter": "The Arcade (neon city) - new: the night lights up",
+   "purpose": "Master of Game/Music/neon-darksynth.ogg, one of the neon family's recordings (#486): written from this file by Tools/MusicBake --tracks --masters <this folder>, brought to the themes' loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository; this sidecar is committed beside the .ogg.",
+   "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-486.ps1 -> generate-music.ps1 -Loop -NoCotCaption",
+   "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
+   "license": "ACE-Step 1.5: MIT (code and weights)",
+   "request": {
     "caption": "Darksynth instrumental: slow heavy synth bass, distorted drums, ominous arpeggios, cinematic pads, neon noir tension, no vocals",
     "lm_negative_prompt": "vocals, singing, audience applause, crowd noise, live recording",
     "instrumental": true,
@@ -18,12 +79,24 @@
     "keyscale": "E minor",
     "inference_steps": 8,
     "output_format": "wav32"
-  },
-  "post_process": "loop_crossfade.py: a whole-bar loop cut out of the render's body (the untouched render kept as .raw.wav beside it)",
-  "loop_log": [
+   },
+   "post_process": "loop_crossfade.py: a whole-bar loop cut out of the render's body (the untouched render kept as .raw.wav beside it)",
+   "loop_log": [
     "Wrote theme-neon-darksynth.wav: 64.1s loop = source 39.05s..103.15s (59.07 bars at 221.2 bpm), crossfade 0.54s | context match 0.492 (best 0.531) | crossfade rhythm r=0.48 vs the track a bar later r=0.47: in time | spectrum cos=0.48"
-  ],
-  "measured": "generate-music.ps1 end to end 64.1 s (ace-lm + ace-synth + loop cut)",
-  "rendered": true,
-  "recut": "the first cut on the requested 110 bpm grid came out BELOW the track's own timekeeping; recut on a 220 bpm grid (the model rendered the piece at another metre than asked), which the cutter rates in time"
+   ],
+   "measured": "generate-music.ps1 end to end 64.1 s (ace-lm + ace-synth + loop cut)",
+   "rendered": true,
+   "recut": "the first cut on the requested 110 bpm grid came out BELOW the track's own timekeeping; recut on a 220 bpm grid (the model rendered the piece at another metre than asked), which the cutter rates in time"
+  }
+ },
+ "alternatives": [
+  {
+   "seed": 13642,
+   "loop": "neon-darksynth~s13642.wav",
+   "loop_seconds": 164.3,
+   "rendered_seconds": 239.9,
+   "flags": [],
+   "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\neon-darksynth~s13642.wav: 164.3s loop = source 7.04s..171.35s (76.03 bars at 111.1 bpm), crossfade 1.08s | context match 0.729 (best 0.735) | crossfade rhythm r=0.67 vs the track a bar later r=0.70: in time | spectrum cos=0.62"
+  }
+ ]
 }
