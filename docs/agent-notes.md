@@ -20,6 +20,13 @@ Pravidla:
 
 ---
 
+## 2026-12-13 — #1352 skleněná zásuvka horní vrstvy, změřeno — notebook ThinkPad, Claude Code
+
+- Hotovo (měření, bez změny hry): `AttachBallToStructure` vrací, jak daleko od klidové polohy u skla začíná zásuvka nové kuličky v horní vrstvě (`CeilingSocketGap`). Hodnotu vypisuje `logshots` a play probe ji má jako sloupec `haul` s příznakem `HAUL` (od jedné kuličky).
+- Změřeno na 70 levelech v1.0 × 8 rozdání: 348 přistání v horní vrstvě, medián pod 0,1. 13 přistání začalo dál než půl kuličky, 7 dál než celou kuličku. Nejhorší je BigTop (9,96), dál Cube a Ghost (3,7), Key (1,6) a Chest (1,04).
+- ⚠ Klidová poloha u skla leží o jednotku výš než místo v mřížce (`CLEARANCE` 2 proti 2R). Test, který položí kuličku na místo v mřížce, proto naměří 1, ne 0.
+- Zbývá: rozhodnutí majitele mezi (a) nenabízet takovou buňku a (b) nechat to být (`owner-decision`).
+
 ## 2026-12-13 — #1354 síť v záběru při prohře, jiskry z každé řezané kuličky — notebook ThinkPad, Claude Code
 
 - Hotovo: `LineLossCinematic.Begin` dostává bod sítě, kde jí shluk prochází, a nejnižší kuličku. Objektiv stojí nad sítí a couvá, dokud se oba body nevejdou do záběru, nejdál `LENS_REACH` (24, tedy nad kamenem ostrova). Když se oba nevejdou, zůstane síť u horního okraje záběru. Jiskry vyrábí `LineSparkField` (pool 96, 26/s z každé kuličky, strop 4×) z každé kuličky shluku v síti, už během okna na záchranu a i pod stránkou FAILED. Seznam kuliček v síti vzniká v tom samém průchodu shlukem (`WalkCluster`).

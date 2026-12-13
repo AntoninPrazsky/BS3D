@@ -283,6 +283,12 @@ namespace BS3D.Tools.LevelGen
             /// <summary>Removable balls the level hung at the start: what <see cref="LargestRelease"/> is a share of.</summary>
             public int InitialBalls;
 
+            /// <summary>
+            /// For every landing in a top-level cell, how far open its glass socket was made (#1352,
+            /// <see cref="BallsConstraintsBuilder.CeilingSocketGap"/>): the haul up to the glass the solver then makes.
+            /// </summary>
+            public readonly List<float> GlassGaps = new();
+
             /// <summary>Shots that released something.</summary>
             public int Scoring;
 
@@ -1273,8 +1279,10 @@ namespace BS3D.Tools.LevelGen
             map.PutBallAt((byte)cell.X, (byte)cell.Z, (byte)cell.Level, loaded.Value);
             balls[cell.X, cell.Z, cell.Level] = landed;
 
-            BallsConstraintsBuilder.AttachBallToStructure(landed, balls, map, world.Simulation, ceiling,
+            float? glassGap = BallsConstraintsBuilder.AttachBallToStructure(landed, balls, map, world.Simulation, ceiling,
                 worldOffset.ToNumerics());
+
+            if (log != null && glassGap is float gap) log.GlassGaps.Add(gap);
 
             if (_spring is BepuPhysics.Constraints.SpringSettings soft)
                 LatticeSoftness.ApplyToBall(landed, balls.GetLength(2) - 1, world.Simulation, soft);

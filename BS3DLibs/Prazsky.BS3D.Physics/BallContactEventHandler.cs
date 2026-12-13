@@ -158,6 +158,9 @@ namespace Prazsky.BS3D.Physics
         /// <summary>What the last push did (#1192): how many balls it reached and the momentum it handed them.</summary>
         public ShotPush.Result LastPush { get; private set; }
 
+        //The landing's glass socket, how far open it was made (#1352): PutInCell's, carried to the landing it reports
+        private float? _glassGap;
+
         //The push's walk and its scratch, one per handler as the handler is one per field
         private readonly ShotPush _push = new();
 
@@ -854,7 +857,7 @@ namespace Prazsky.BS3D.Physics
             //What it was fired as goes with it (#1273): a rainbow ball's landing is answered with a burst of its own, and by
             //here the ball itself is an ordinary one of the colour it took
             BallLanded?.Invoke(new BallLanding(released, restPosition, physicsBall.Type, cell, coloured,
-                _thawedCells.Count, _detonations, kind: shotKind, push: LastPush, colouredReleased: colouredReleased));
+                _thawedCells.Count, _detonations, kind: shotKind, push: LastPush, colouredReleased: colouredReleased, glassGap: _glassGap));
 
             return true;
         }
@@ -1021,7 +1024,7 @@ namespace Prazsky.BS3D.Physics
 
             //Anchors come from the ideal lattice and are rotated into each body's current local frame, so
             //they are right even after the simulation has been running for a while
-            BallsConstraintsBuilder.AttachBallToStructure(physicsBall, _physicsBalls, _map, _simulation, _ceiling.BodyReference,
+            _glassGap = BallsConstraintsBuilder.AttachBallToStructure(physicsBall, _physicsBalls, _map, _simulation, _ceiling.BodyReference,
                 _worldOffset.ToNumerics());
 
             if (LatticeSpring is BepuPhysics.Constraints.SpringSettings lattice)

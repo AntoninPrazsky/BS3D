@@ -42,6 +42,13 @@ namespace BS3D.Tools.LevelGen
         /// <summary>How far down a shot's aftermath has to take the lowest hanging ball to count as a swing: half a ball.</summary>
         internal const float SWING_NOTABLE = 0.5f;
 
+        /// <summary>
+        /// How far a top-level landing has to start from its glass socket's rest for the haul to count (#1352): a ball's
+        /// width. The ceiling's socket is stiff, so the solver drags the new ball, and the group it has just joined, up to the
+        /// glass that far, in plain view.
+        /// </summary>
+        internal const float HAUL_NOTABLE = 1f;
+
         //Where to look first, as the sag table's arrow is: none of these is fitted to play yet (#1264), each is where the
         //shipped set's own figures put the outliers an outside player's report described
         private const float LOTTERY_SPREAD = 2f;
@@ -142,8 +149,9 @@ namespace BS3D.Tools.LevelGen
             Console.WriteLine("    top     = the largest single release as a share of the level, median deal");
             Console.WriteLine($"    line    = the closest the lowest ball came to the line; calls = shots a deal that brought it within {CLOSE_CALL.ToString("0.0", plain)} and went on");
             Console.WriteLine($"    swing   = the furthest one shot's aftermath swung what was left down; swings = such swings of {SWING_NOTABLE.ToString("0.0", plain)} or more a deal");
+            Console.WriteLine("    haul    = the furthest a landing in the field's top level started from its glass socket, which hauls it up that far (#1352)");
             Console.WriteLine("    A model player, the casual one: where to look and what to have played, not a verdict. See PlayProbe.");
-            Console.WriteLine($"  {"#",3} {"level",-12} {"block",-15} {"balls",5} {"col",3} {"grp",3}  {"clr",3} {"sag",3} {"out",3}  {"shots",5} {"[min-max]",9} {"x",4}  {"nowhere",7} {"hidden",6} {"top",4}  {"line",5} {"calls",5} {"swing",5} {"swings",6}  flags");
+            Console.WriteLine($"  {"#",3} {"level",-12} {"block",-15} {"balls",5} {"col",3} {"grp",3}  {"clr",3} {"sag",3} {"out",3}  {"shots",5} {"[min-max]",9} {"x",4}  {"nowhere",7} {"hidden",6} {"top",4}  {"line",5} {"calls",5} {"swing",5} {"swings",6} {"haul",5}  flags");
         }
 
         /// <summary>One level played <paramref name="deals"/> times under the pressures given, and its line of the table.</summary>
@@ -204,13 +212,16 @@ namespace BS3D.Tools.LevelGen
             if (top >= ONE_SHOT_PERCENT) flags.Add("ONE-SHOT");
             if (logs.All(l => l.CloseCalls == 0 && l.Swings == 0)) flags.Add("STILL");
 
+            float haul = logs.SelectMany(l => l.GlassGaps).DefaultIfEmpty(0f).Max();
+            if (haul >= HAUL_NOTABLE) flags.Add("HAUL");
+
             string shots = clears.Length > 0 ? Median(clears.Select(c => (float)c).ToArray()).ToString("0", plain) : "-";
             string range = clears.Length > 0 ? $"[{clears[0]}-{clears[^1]}]" : "-";
 
             Console.WriteLine(string.Create(plain,
                 $"  {number,3} {name.Replace(' ', '_'),-12} {(block ?? "-").Replace(' ', '_'),-15} {logs[0].InitialBalls,5} {colours,3} {groups,3}"
                 + $"  {cleared,3} {sagged,3} {outOfShots,3}  {shots,5} {range,9} {(float.IsNaN(spread) ? "-" : spread.ToString("0.0", plain)),4}"
-                + $"  {nowhere,6}% {hidden,5}% {top,3}%  {(float.IsNaN(line) ? "-" : line.ToString("0.0", plain)),5} {calls,5:0.0} {swing,5:0.0} {swings,6:0.0}"
+                + $"  {nowhere,6}% {hidden,5}% {top,3}%  {(float.IsNaN(line) ? "-" : line.ToString("0.0", plain)),5} {calls,5:0.0} {swing,5:0.0} {swings,6:0.0} {haul,5:0.0}"
                 + $"  {string.Join(' ', flags)}"));
         }
 

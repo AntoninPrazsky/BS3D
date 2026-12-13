@@ -675,19 +675,28 @@ namespace Prazsky.BS3D.Physics
         /// </summary>
         /// <param name="worldOffset">The offset the structure was built with (<see cref="BuildBallsStructure"/>).
         /// Only the ceiling anchor reads it, and it has to: see that method's own parameter.</param>
-        public static void AttachBallToStructure(PhysicsBall physicsBall, PhysicsBall[,,] physicsBalls, BallsMap map, Simulation simulation, BodyReference ceilingReference, Vector3 worldOffset)
+        /// <returns>For a cell on the top level, how far open its glass socket stands as it is made
+        /// (<see cref="CeilingSocketGap"/>, #1352); null for any other cell, which has no glass socket.</returns>
+        public static float? AttachBallToStructure(PhysicsBall physicsBall, PhysicsBall[,,] physicsBalls, BallsMap map, Simulation simulation, BodyReference ceilingReference, Vector3 worldOffset)
         {
             XZLevel size = map.GetStaticBallsArraySize();
+            float? glassGap = null;
 
             //The cell's IDEAL place in the world, not the body's live one: the cluster may be swinging, and
             //an anchor taken off a swung pose would hold the new ball to that swing for the rest of the level
             if (physicsBall.ArrayPosition.Level == size.Level - 1)
-                Store(ref physicsBall.HandlesTop, ConnectBallToCeiling(physicsBall, ceilingReference, simulation,
-                    map.GetRealCenteredPosition(physicsBall.ArrayPosition).ToNumerics() + worldOffset),
+            {
+                Vector3 ideal = map.GetRealCenteredPosition(physicsBall.ArrayPosition).ToNumerics() + worldOffset;
+                Store(ref physicsBall.HandlesTop, ConnectBallToCeiling(physicsBall, ceilingReference, simulation, ideal),
                     physicsBall, nameof(PhysicsBall.HandlesTop));
+
+                glassGap = CeilingSocketGap(physicsBall.BallReference.Pose.Position, ceilingReference.Pose.Position, ideal);
+            }
 
             ConnectToNeighborsOnSameLevel(physicsBall, physicsBalls, simulation, size, map);
             ConnectToNeighborsOnOtherLevels(physicsBall, physicsBalls, simulation, size, map);
+
+            return glassGap;
         }
 
         /// <summary>
@@ -832,6 +841,29 @@ namespace Prazsky.BS3D.Physics
         /// </para>
         /// </summary>
         public static float CeilingRestY(float ceilingCentreY) => ceilingCentreY - 2f * BALL_RADIUS;
+
+        /// <summary>
+        /// How far open the glass socket <see cref="AttachBallToStructure"/> makes for a top-level cell stands at the moment it
+        /// is made, for a ball put at <paramref name="ballPosition"/> (#1352): the distance between its two anchors, the
+        /// ball's north pole and the point <see cref="BALL_RADIUS"/> under the plate's centre over the cell's lattice
+        /// <paramref name="cellIdeal"/> X and Z. Zero for a ball put exactly at its glass rest point.
+        /// <para>
+        /// It is not zero in general. A landing is put where the cluster hangs round the ball it struck
+        /// (<c>ShotPlacement.CellWorldPosition</c>), so a struck ball that sags or is swung aside hands the new ball a glass
+        /// socket already stretched by that much, and the solver then hauls the ball, and the group it has just joined, up to
+        /// the glass. The landing's own sockets to its neighbours start near their length; this one is the odd one out.
+        /// </para>
+        /// </summary>
+        /// <param name="ballPosition">Where the landed ball's body is put, world frame.</param>
+        /// <param name="ceilingPosition">The plate's centre now, world frame (it descends with the glass's steps).</param>
+        /// <param name="cellIdeal">The cell's lattice place in the world, the anchor's X and Z (as the attach is handed it).</param>
+        public static float CeilingSocketGap(Vector3 ballPosition, Vector3 ceilingPosition, Vector3 cellIdeal)
+        {
+            Vector3 north = ballPosition + new Vector3(0f, BALL_RADIUS, 0f);
+            Vector3 anchor = ceilingPosition + new Vector3(cellIdeal.X, -BALL_RADIUS, cellIdeal.Z);
+
+            return (north - anchor).Length();
+        }
 
         public static ConstraintHandle ConnectBallToCeiling(PhysicsBall physicsBall, BodyReference ceilingReference, Simulation simulation, Vector3 ceilingPosition)
         {
