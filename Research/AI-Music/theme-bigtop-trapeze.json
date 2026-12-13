@@ -1,29 +1,114 @@
 {
-    "file": "theme-bigtop-trapeze.wav",
-    "created": "2026-10-02",
-    "issue": 690,
-    "family": "bigtop",
-    "chapter": "The Big Top (circus, #690) - second round on the owner's ear: calliope less whiny, trapeze melodic throughout, tightrope lighter bass; every brief asks for a wide, spacious stereo mix",
-    "purpose": "Master of Game/Music/bigtop-trapeze.ogg, one of the bigtop family's recordings (#690): written from this file by Tools/MusicBake --tracks --masters <this folder>, brought to the themes' loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository; this sidecar is committed beside the .ogg.",
-    "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-690.ps1 -> generate-music.ps1 -Loop -NoCotCaption",
-    "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
-    "license": "ACE-Step 1.5: MIT (code and weights)",
-    "request": {
-        "caption": "Uplifting trance instrumental: driving kick, rolling bass, a soaring supersaw melody that plays all the way through over a whirling music-box arpeggio, short builds, euphoric and airborne, wide stereo mix, stereo delays, spacious reverb, no vocals",
-        "lm_negative_prompt": "vocals, singing, audience applause, crowd noise, live recording, polka, oompah brass band, marching band, shrill whiny lead, pitch-bending lead, long drum-only sections, drum solo, boomy sub bass, distorted bass",
-        "instrumental": true,
-        "use_cot_caption": false,
-        "duration": 120,
-        "bpm": 136,
-        "keyscale": "A minor",
-        "inference_steps": 8,
-        "output_format": "wav32"
-    },
-    "post_process": "loop_crossfade.py: a whole-bar loop cut out of the render's body (the untouched render kept as .raw.wav beside it)",
-    "loop_log": [
-        "Wrote C:\\Users\\panrd\\AI\\output\\masters-690b\\theme-bigtop-trapeze-a.wav: 40.0s loop = source 43.20s..83.20s (23.02 bars at 138.1 bpm), crossfade 0.87s | context match 0.538 (best 0.586) | crossfade rhythm r=0.79 vs the track a bar later r=0.86: in time | spectrum cos=0.68"
-    ],
-    "measured": "generate-music.ps1 end to end 63 s (ace-lm + ace-synth + loop cut)",
-    "rendered": true,
-    "round": "Second round (2026-10-02) on the owner's ear: the first render's verdict was \"after a good start a very long pounding with no melody, like knocking on a door\" (measured: 36 % of the loop drum-only, a 28 s run); candidate a of two chosen by measurement, the brief asking for a wide spacious stereo mix as well."
+ "file": "bigtop-trapeze.ogg",
+ "created": "2026-12-13T21:07:08",
+ "generator": "ACE Music V1 Flash v0.1.1 (C++ Vulkan backend, --bits 16), Tools/Generation/generate-music-flash.py",
+ "license": "ACE Music v1 Flash Community License; the outputs are ours (section 6.2); credit \"ACE Music\" linked to https://acemusic.ai on the About page and the download page (#1364, #1366)",
+ "issue": 1364,
+ "request": {
+  "caption": "Uplifting trance instrumental: driving kick, rolling bass, a soaring supersaw melody that plays all the way through over a whirling music-box arpeggio, short builds, euphoric and airborne, wide stereo mix, stereo delays, spacious reverb, a modern club sound, warm rolled-off highs, perfectly in tune, staying inside the key, deep full bass and a warm low end, modern polished studio production, the full band playing throughout from the first bar to the last, no vocals",
+  "lyrics": "",
+  "bpm": 136.0,
+  "keyscale": "A minor",
+  "duration": 240.0,
+  "seed": 13642,
+  "instrumental": true
+ },
+ "plan": {
+  "caption": "An uplifting progressive trance track built on layers of shimmering arpeggiated synthesizers that create an expansive soundscape from the very beginning. A driving four-on-the-floor kick drum enters with crisp hi-hats and claps, propelling the song forward relentlessly. The arrangement builds dynamically with synth risers and filter sweeps leading into euphoric melodic sections dominated by bright supersaw leads drenched in reverb and delay. A mid-song breakdown strips away the beat to feature atmospheric pads before reintroducing rhythmic elements for a powerful climax. The overall mood is energetic, hypnotic, and cinematic, designed for peak-time dancefloors.",
+  "lyrics": "",
+  "duration_seconds": 240.0,
+  "bpm": 136,
+  "timesignature": "4",
+  "keyscale": "A minor",
+  "vocal_language": "unknown",
+  "caption_source": "cot"
+ },
+ "plan_metadata": {
+  "caption": "An uplifting progressive trance track built on layers of shimmering arpeggiated synthesizers that create an expansive soundscape from the very beginning. A driving four-on-the-floor kick drum enters with crisp hi-hats and claps, propelling the song forward relentlessly. The arrangement builds dynamically with synth risers and filter sweeps leading into euphoric melodic sections dominated by bright supersaw leads drenched in reverb and delay. A mid-song breakdown strips away the beat to feature atmospheric pads before reintroducing rhythmic elements for a powerful climax. The overall mood is energetic, hypnotic, and cinematic, designed for peak-time dancefloors.",
+  "bpm": 136,
+  "keyscale": "A minor",
+  "timesignature": "4",
+  "duration": 240,
+  "language": "unknown"
+ },
+ "render_seconds": 205.1,
+ "rendered_seconds": 239.8,
+ "loop_window": [
+  120.0,
+  180.0
+ ],
+ "loop_seconds": 165.2,
+ "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\_bigtop-trapeze~s13642~try.wav: 165.2s loop = source 21.50s..186.75s (95.97 bars at 139.4 bpm), crossfade 0.86s | context match 0.252 (best 0.301) | crossfade rhythm r=0.59 vs the track a bar later r=0.65: in time | spectrum cos=0.48",
+ "family": "bigtop",
+ "chapter": "The Big Top",
+ "scene": "Big Top",
+ "place": 10,
+ "candidate_for": "bigtop-trapeze",
+ "from_brief": {
+  "caption": "Uplifting trance instrumental: driving kick, rolling bass, a soaring supersaw melody that plays all the way through over a whirling music-box arpeggio, short builds, euphoric and airborne, wide stereo mix, stereo delays, spacious reverb, no vocals",
+  "negative": "vocals, singing, audience applause, crowd noise, live recording, polka, oompah brass band, marching band, shrill whiny lead, pitch-bending lead, long drum-only sections, drum solo, boomy sub bass, distorted bass"
+ },
+ "recut": {
+  "from_seconds": [
+   0,
+   200
+  ],
+  "window": [
+   120,
+   180
+  ],
+  "first_cut": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\bigtop-trapeze~s13642.wav: 165.2s loop = source 23.41s..188.65s (95.98 bars at 139.4 bpm), crossfade 0.86s | context match 0.313 (best 0.357) | crossfade rhythm r=0.61 vs the track a bar later r=0.69: BELOW the track's own timekeeping -- listen | spectrum cos=0.34",
+  "why": "the first cut was flagged: BELOW"
+ },
+ "master": "masters-1364/bigtop-trapeze~s13642.wav (outside the repository; its render bigtop-trapeze~s13642.raw.wav beside it)",
+ "chosen": {
+  "by": "the owner, on the listening page",
+  "date": "2026-12-13",
+  "answer": "b",
+  "note": "",
+  "page": "https://claude.ai/artifact/8qMyLJgDm8P3SbJmcEzKpG",
+  "flags": []
+ },
+ "replaces": {
+  "why": "the owner preferred this ACE Music V1 Flash candidate to it (#1364)",
+  "sidecar": {
+   "file": "theme-bigtop-trapeze.wav",
+   "created": "2026-10-02",
+   "issue": 690,
+   "family": "bigtop",
+   "chapter": "The Big Top (circus, #690) - second round on the owner's ear: calliope less whiny, trapeze melodic throughout, tightrope lighter bass; every brief asks for a wide, spacious stereo mix",
+   "purpose": "Master of Game/Music/bigtop-trapeze.ogg, one of the bigtop family's recordings (#690): written from this file by Tools/MusicBake --tracks --masters <this folder>, brought to the themes' loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository; this sidecar is committed beside the .ogg.",
+   "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-690.ps1 -> generate-music.ps1 -Loop -NoCotCaption",
+   "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
+   "license": "ACE-Step 1.5: MIT (code and weights)",
+   "request": {
+    "caption": "Uplifting trance instrumental: driving kick, rolling bass, a soaring supersaw melody that plays all the way through over a whirling music-box arpeggio, short builds, euphoric and airborne, wide stereo mix, stereo delays, spacious reverb, no vocals",
+    "lm_negative_prompt": "vocals, singing, audience applause, crowd noise, live recording, polka, oompah brass band, marching band, shrill whiny lead, pitch-bending lead, long drum-only sections, drum solo, boomy sub bass, distorted bass",
+    "instrumental": true,
+    "use_cot_caption": false,
+    "duration": 120,
+    "bpm": 136,
+    "keyscale": "A minor",
+    "inference_steps": 8,
+    "output_format": "wav32"
+   },
+   "post_process": "loop_crossfade.py: a whole-bar loop cut out of the render's body (the untouched render kept as .raw.wav beside it)",
+   "loop_log": [
+    "Wrote C:\\Users\\panrd\\AI\\output\\masters-690b\\theme-bigtop-trapeze-a.wav: 40.0s loop = source 43.20s..83.20s (23.02 bars at 138.1 bpm), crossfade 0.87s | context match 0.538 (best 0.586) | crossfade rhythm r=0.79 vs the track a bar later r=0.86: in time | spectrum cos=0.68"
+   ],
+   "measured": "generate-music.ps1 end to end 63 s (ace-lm + ace-synth + loop cut)",
+   "rendered": true,
+   "round": "Second round (2026-10-02) on the owner's ear: the first render's verdict was \"after a good start a very long pounding with no melody, like knocking on a door\" (measured: 36 % of the loop drum-only, a 28 s run); candidate a of two chosen by measurement, the brief asking for a wide spacious stereo mix as well."
+  }
+ },
+ "alternatives": [
+  {
+   "seed": 13641,
+   "loop": "bigtop-trapeze~s13641.wav",
+   "loop_seconds": 129.1,
+   "rendered_seconds": 239.2,
+   "flags": [],
+   "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\bigtop-trapeze~s13641.wav: 129.1s loop = source 59.30s..188.40s (74.99 bars at 139.4 bpm), crossfade 0.86s | context match 0.297 (best 0.340) | crossfade rhythm r=0.64 vs the track a bar later r=0.71: in time | spectrum cos=0.27"
+  }
+ ]
 }

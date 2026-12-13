@@ -1,28 +1,154 @@
 {
-    "file":  "theme-bigtop-swing.wav",
-    "created":  "2026-10-02",
-    "issue":  690,
-    "family":  "bigtop",
-    "chapter":  "The Big Top (circus, #690) - in Colossus\u0027s style (#292: the eurodance Pulse it played then), a carnival colour over a dance groove, A minor",
-    "purpose":  "Master of Game/Music/bigtop-swing.ogg, one of the bigtop family\u0027s recordings (#690): written from this file by Tools/MusicBake --tracks --masters \u003cthis folder\u003e, brought to the themes\u0027 loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository; this sidecar is committed beside the .ogg.",
-    "generator":  "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-690.ps1 -\u003e generate-music.ps1 -Loop -NoCotCaption",
-    "format":  "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model\u0027s fixed native rate",
-    "license":  "ACE-Step 1.5: MIT (code and weights)",
-    "request":  {
-                    "caption":  "Electro swing instrumental: swung house beat, walking upright bass, piano stabs, clarinet and vibraphone riffs, vintage circus charm, smooth and playful, no vocals",
-                    "lm_negative_prompt":  "vocals, singing, audience applause, crowd noise, live recording, polka, oompah brass band, marching band",
-                    "instrumental":  true,
-                    "use_cot_caption":  false,
-                    "duration":  120,
-                    "bpm":  118,
-                    "keyscale":  "A minor",
-                    "inference_steps":  8,
-                    "output_format":  "wav32"
-                },
-    "post_process":  "loop_crossfade.py: a whole-bar loop cut out of the render\u0027s body (the untouched render kept as .raw.wav beside it)",
-    "loop_log":  [
-                     "Wrote C:\\Users\\panrd\\AI\\output\\masters-690\\theme-bigtop-swing.wav: 61.0s loop = source 32.43s..93.45s (29.95 bars at 117.8 bpm), crossfade 1.02s | context match 0.452 (best 0.495) | crossfade rhythm r=0.76 vs the track a bar later r=0.74: in time | spectrum cos=0.64"
-                 ],
-    "measured":  "generate-music.ps1 end to end 61.7 s (ace-lm + ace-synth + loop cut)",
-    "rendered":  true
+ "file": "bigtop-swing.ogg",
+ "created": "2026-12-13T20:49:54",
+ "generator": "ACE Music V1 Flash v0.1.1 (C++ Vulkan backend, --bits 16), Tools/Generation/generate-music-flash.py",
+ "license": "ACE Music v1 Flash Community License; the outputs are ours (section 6.2); credit \"ACE Music\" linked to https://acemusic.ai on the About page and the download page (#1364, #1366)",
+ "issue": 1364,
+ "request": {
+  "caption": "Electro swing instrumental: swung house beat, walking upright bass, piano stabs, clarinet and vibraphone riffs, vintage circus charm, smooth and playful, a modern club sound, warm rolled-off highs, perfectly in tune, staying inside the key, deep full bass and a warm low end, modern polished studio production, the full band playing throughout from the first bar to the last, no vocals",
+  "lyrics": "",
+  "bpm": 118.0,
+  "keyscale": "A minor",
+  "duration": 240.0,
+  "seed": 13641,
+  "instrumental": true
+ },
+ "plan": {
+  "caption": "An upbeat electro-swing track driven by a jaunty upright piano melody and a walking acoustic bassline. The groove is established with crisp drums featuring brushwork on the snare and punctuated by finger snaps. A playful clarinet joins for melodic fills before taking center stage alongside an accordion-like synth lead during a brief breakdown section. The arrangement maintains a consistent swing energy throughout its short instrumental structure, ending abruptly after reprising the main theme.",
+  "lyrics": "",
+  "duration_seconds": 240.0,
+  "bpm": 118,
+  "timesignature": "4",
+  "keyscale": "A minor",
+  "vocal_language": "unknown",
+  "caption_source": "cot"
+ },
+ "plan_metadata": {
+  "caption": "An upbeat electro-swing track driven by a jaunty upright piano melody and a walking acoustic bassline. The groove is established with crisp drums featuring brushwork on the snare and punctuated by finger snaps. A playful clarinet joins for melodic fills before taking center stage alongside an accordion-like synth lead during a brief breakdown section. The arrangement maintains a consistent swing energy throughout its short instrumental structure, ending abruptly after reprising the main theme.",
+  "bpm": 118,
+  "keyscale": "A minor",
+  "timesignature": "4",
+  "duration": 240,
+  "language": "unknown"
+ },
+ "render_seconds": 199.4,
+ "rendered_seconds": 239.2,
+ "loop_window": [
+  120.0,
+  180.0
+ ],
+ "loop_seconds": 179.2,
+ "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\bigtop-swing~s13641.wav: 179.2s loop = source 12.50s..191.75s (88.00 bars at 117.8 bpm), crossfade 1.02s | context match 0.608 (best 0.628) | crossfade rhythm r=0.63 vs the track a bar later r=0.89: BELOW the track's own timekeeping -- listen | spectrum cos=0.73",
+ "family": "bigtop",
+ "chapter": "The Big Top",
+ "scene": "Big Top",
+ "place": 8,
+ "candidate_for": "bigtop-swing",
+ "from_brief": {
+  "caption": "Electro swing instrumental: swung house beat, walking upright bass, piano stabs, clarinet and vibraphone riffs, vintage circus charm, smooth and playful, no vocals",
+  "negative": "vocals, singing, audience applause, crowd noise, live recording, polka, oompah brass band, marching band"
+ },
+ "recut": {
+  "result": "no clean cut in any stretch",
+  "stretches": [
+   [
+    0,
+    240
+   ],
+   [
+    0,
+    200
+   ],
+   [
+    20,
+    240
+   ],
+   [
+    40,
+    240
+   ],
+   [
+    0,
+    170
+   ],
+   [
+    60,
+    240
+   ],
+   [
+    30,
+    210
+   ],
+   [
+    0,
+    140
+   ],
+   [
+    90,
+    240
+   ]
+  ],
+  "windows": [
+   [
+    120,
+    180
+   ],
+   [
+    100,
+    200
+   ]
+  ]
+ },
+ "master": "masters-1364/bigtop-swing~s13641.wav (outside the repository; its render bigtop-swing~s13641.raw.wav beside it)",
+ "chosen": {
+  "by": "the owner, on the listening page",
+  "date": "2026-12-13",
+  "answer": "a",
+  "note": "",
+  "page": "https://claude.ai/artifact/8qMyLJgDm8P3SbJmcEzKpG",
+  "flags": [
+   "cut below the track's own timekeeping"
+  ]
+ },
+ "replaces": {
+  "why": "the owner preferred this ACE Music V1 Flash candidate to it (#1364)",
+  "sidecar": {
+   "file": "theme-bigtop-swing.wav",
+   "created": "2026-10-02",
+   "issue": 690,
+   "family": "bigtop",
+   "chapter": "The Big Top (circus, #690) - in Colossus's style (#292: the eurodance Pulse it played then), a carnival colour over a dance groove, A minor",
+   "purpose": "Master of Game/Music/bigtop-swing.ogg, one of the bigtop family's recordings (#690): written from this file by Tools/MusicBake --tracks --masters <this folder>, brought to the themes' loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository; this sidecar is committed beside the .ogg.",
+   "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-690.ps1 -> generate-music.ps1 -Loop -NoCotCaption",
+   "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
+   "license": "ACE-Step 1.5: MIT (code and weights)",
+   "request": {
+    "caption": "Electro swing instrumental: swung house beat, walking upright bass, piano stabs, clarinet and vibraphone riffs, vintage circus charm, smooth and playful, no vocals",
+    "lm_negative_prompt": "vocals, singing, audience applause, crowd noise, live recording, polka, oompah brass band, marching band",
+    "instrumental": true,
+    "use_cot_caption": false,
+    "duration": 120,
+    "bpm": 118,
+    "keyscale": "A minor",
+    "inference_steps": 8,
+    "output_format": "wav32"
+   },
+   "post_process": "loop_crossfade.py: a whole-bar loop cut out of the render's body (the untouched render kept as .raw.wav beside it)",
+   "loop_log": [
+    "Wrote C:\\Users\\panrd\\AI\\output\\masters-690\\theme-bigtop-swing.wav: 61.0s loop = source 32.43s..93.45s (29.95 bars at 117.8 bpm), crossfade 1.02s | context match 0.452 (best 0.495) | crossfade rhythm r=0.76 vs the track a bar later r=0.74: in time | spectrum cos=0.64"
+   ],
+   "measured": "generate-music.ps1 end to end 61.7 s (ace-lm + ace-synth + loop cut)",
+   "rendered": true
+  }
+ },
+ "alternatives": [
+  {
+   "seed": 13642,
+   "loop": "bigtop-swing~s13642.wav",
+   "loop_seconds": 120.7,
+   "rendered_seconds": 239.7,
+   "flags": [],
+   "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\_bigtop-swing~s13642~try.wav: 120.7s loop = source 14.12s..134.80s (59.98 bars at 119.3 bpm), crossfade 1.01s | context match 0.295 (best 0.295) | crossfade rhythm r=0.62 vs the track a bar later r=0.68: in time | spectrum cos=0.49"
+  }
+ ]
 }

@@ -1,28 +1,156 @@
 {
-    "file":  "theme-bigtop-spotlight.wav",
-    "created":  "2026-10-02",
-    "issue":  690,
-    "family":  "bigtop",
-    "chapter":  "The Big Top (circus, #690) - in Colossus\u0027s style (#292: the eurodance Pulse it played then), a carnival colour over a dance groove, A minor",
-    "purpose":  "Master of Game/Music/bigtop-spotlight.ogg, one of the bigtop family\u0027s recordings (#690): written from this file by Tools/MusicBake --tracks --masters \u003cthis folder\u003e, brought to the themes\u0027 loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository; this sidecar is committed beside the .ogg.",
-    "generator":  "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-690.ps1 -\u003e generate-music.ps1 -Loop -NoCotCaption",
-    "format":  "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model\u0027s fixed native rate",
-    "license":  "ACE-Step 1.5: MIT (code and weights)",
-    "request":  {
-                    "caption":  "Melodic techno instrumental: steady kick, rumbling bass, hypnotic fairground organ sequence, shimmering bells, wide pads, glamorous after-dark carnival, no vocals",
-                    "lm_negative_prompt":  "vocals, singing, audience applause, crowd noise, live recording, polka, oompah brass band, marching band",
-                    "instrumental":  true,
-                    "use_cot_caption":  false,
-                    "duration":  120,
-                    "bpm":  126,
-                    "keyscale":  "A minor",
-                    "inference_steps":  8,
-                    "output_format":  "wav32"
-                },
-    "post_process":  "loop_crossfade.py: a whole-bar loop cut out of the render\u0027s body (the untouched render kept as .raw.wav beside it)",
-    "loop_log":  [
-                     "Wrote C:\\Users\\panrd\\AI\\output\\masters-690\\theme-bigtop-spotlight.wav: 76.8s loop = source 25.50s..102.30s (40.00 bars at 125.0 bpm), crossfade 0.96s | context match 0.778 (best 0.827) | crossfade rhythm r=0.97 vs the track a bar later r=0.92: in time | spectrum cos=0.81"
-                 ],
-    "measured":  "generate-music.ps1 end to end 61.9 s (ace-lm + ace-synth + loop cut)",
-    "rendered":  true
+ "file": "bigtop-spotlight.ogg",
+ "created": "2026-12-13T20:43:06",
+ "generator": "ACE Music V1 Flash v0.1.1 (C++ Vulkan backend, --bits 16), Tools/Generation/generate-music-flash.py",
+ "license": "ACE Music v1 Flash Community License; the outputs are ours (section 6.2); credit \"ACE Music\" linked to https://acemusic.ai on the About page and the download page (#1364, #1366)",
+ "issue": 1364,
+ "request": {
+  "caption": "Melodic techno instrumental: steady kick, rumbling bass, hypnotic fairground organ sequence, shimmering bells, wide pads, glamorous after-dark carnival, a modern club sound, warm rolled-off highs, perfectly in tune, staying inside the key, deep full bass and a warm low end, modern polished studio production, the full band playing throughout from the first bar to the last, no vocals",
+  "lyrics": "",
+  "bpm": 126.0,
+  "keyscale": "A minor",
+  "duration": 240.0,
+  "seed": 13641,
+  "instrumental": true
+ },
+ "plan": {
+  "caption": "An energetic progressive trance track driven by layers of cascading synth arpeggios that build tension from the intro. A powerful four-on-the-floor kick drum enters at 0:34, establishing an insistent groove complemented by crisp hi-hats and percussive elements like claps on the off-beats. The arrangement evolves through dynamic builds using white noise sweeps and filter automation, leading into melodic sections dominated by soaring supersaw lead synths with prominent portamento slides. A brief atmospheric breakdown around 1:50 offers a moment of respite before launching back into another driving section where all the melodic and rhythmic elements converge for a euphoric peak. The track concludes after a final thematic restatement fades out.",
+  "lyrics": "",
+  "duration_seconds": 240.0,
+  "bpm": 126,
+  "timesignature": "4",
+  "keyscale": "A minor",
+  "vocal_language": "unknown",
+  "caption_source": "cot"
+ },
+ "plan_metadata": {
+  "caption": "An energetic progressive trance track driven by layers of cascading synth arpeggios that build tension from the intro. A powerful four-on-the-floor kick drum enters at 0:34, establishing an insistent groove complemented by crisp hi-hats and percussive elements like claps on the off-beats. The arrangement evolves through dynamic builds using white noise sweeps and filter automation, leading into melodic sections dominated by soaring supersaw lead synths with prominent portamento slides. A brief atmospheric breakdown around 1:50 offers a moment of respite before launching back into another driving section where all the melodic and rhythmic elements converge for a euphoric peak. The track concludes after a final thematic restatement fades out.",
+  "bpm": 126,
+  "keyscale": "A minor",
+  "timesignature": "4",
+  "duration": 240,
+  "language": "unknown"
+ },
+ "render_seconds": 205.3,
+ "rendered_seconds": 239.8,
+ "loop_window": [
+  120.0,
+  180.0
+ ],
+ "loop_seconds": 163.3,
+ "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\bigtop-spotlight~s13641.wav: 163.3s loop = source 46.16s..209.45s (87.00 bars at 127.9 bpm), crossfade 0.94s | context match 0.232 (best 0.280) | crossfade rhythm r=0.81 vs the track a bar later r=0.64: in time | spectrum cos=0.29",
+ "family": "bigtop",
+ "chapter": "The Big Top",
+ "scene": "Big Top",
+ "place": 7,
+ "candidate_for": "bigtop-spotlight",
+ "from_brief": {
+  "caption": "Melodic techno instrumental: steady kick, rumbling bass, hypnotic fairground organ sequence, shimmering bells, wide pads, glamorous after-dark carnival, no vocals",
+  "negative": "vocals, singing, audience applause, crowd noise, live recording, polka, oompah brass band, marching band"
+ },
+ "recut": {
+  "result": "no clean cut in any stretch",
+  "stretches": [
+   [
+    0,
+    240
+   ],
+   [
+    0,
+    200
+   ],
+   [
+    20,
+    240
+   ],
+   [
+    40,
+    240
+   ],
+   [
+    0,
+    170
+   ],
+   [
+    60,
+    240
+   ],
+   [
+    30,
+    210
+   ],
+   [
+    0,
+    140
+   ],
+   [
+    90,
+    240
+   ]
+  ],
+  "windows": [
+   [
+    120,
+    180
+   ],
+   [
+    100,
+    200
+   ]
+  ]
+ },
+ "master": "masters-1364/bigtop-spotlight~s13641.wav (outside the repository; its render bigtop-spotlight~s13641.raw.wav beside it)",
+ "chosen": {
+  "by": "the owner, on the listening page",
+  "date": "2026-12-13",
+  "answer": "a",
+  "note": "",
+  "page": "https://claude.ai/artifact/8qMyLJgDm8P3SbJmcEzKpG",
+  "flags": [
+   "hole 30%"
+  ]
+ },
+ "replaces": {
+  "why": "the owner preferred this ACE Music V1 Flash candidate to it (#1364)",
+  "sidecar": {
+   "file": "theme-bigtop-spotlight.wav",
+   "created": "2026-10-02",
+   "issue": 690,
+   "family": "bigtop",
+   "chapter": "The Big Top (circus, #690) - in Colossus's style (#292: the eurodance Pulse it played then), a carnival colour over a dance groove, A minor",
+   "purpose": "Master of Game/Music/bigtop-spotlight.ogg, one of the bigtop family's recordings (#690): written from this file by Tools/MusicBake --tracks --masters <this folder>, brought to the themes' loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository; this sidecar is committed beside the .ogg.",
+   "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-690.ps1 -> generate-music.ps1 -Loop -NoCotCaption",
+   "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
+   "license": "ACE-Step 1.5: MIT (code and weights)",
+   "request": {
+    "caption": "Melodic techno instrumental: steady kick, rumbling bass, hypnotic fairground organ sequence, shimmering bells, wide pads, glamorous after-dark carnival, no vocals",
+    "lm_negative_prompt": "vocals, singing, audience applause, crowd noise, live recording, polka, oompah brass band, marching band",
+    "instrumental": true,
+    "use_cot_caption": false,
+    "duration": 120,
+    "bpm": 126,
+    "keyscale": "A minor",
+    "inference_steps": 8,
+    "output_format": "wav32"
+   },
+   "post_process": "loop_crossfade.py: a whole-bar loop cut out of the render's body (the untouched render kept as .raw.wav beside it)",
+   "loop_log": [
+    "Wrote C:\\Users\\panrd\\AI\\output\\masters-690\\theme-bigtop-spotlight.wav: 76.8s loop = source 25.50s..102.30s (40.00 bars at 125.0 bpm), crossfade 0.96s | context match 0.778 (best 0.827) | crossfade rhythm r=0.97 vs the track a bar later r=0.92: in time | spectrum cos=0.81"
+   ],
+   "measured": "generate-music.ps1 end to end 61.9 s (ace-lm + ace-synth + loop cut)",
+   "rendered": true
+  }
+ },
+ "alternatives": [
+  {
+   "seed": 13642,
+   "loop": "bigtop-spotlight~s13642.wav",
+   "loop_seconds": 153.6,
+   "rendered_seconds": 239.5,
+   "flags": [
+    "hole 20%"
+   ],
+   "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\bigtop-spotlight~s13642.wav: 153.6s loop = source 42.60s..196.20s (80.00 bars at 125.0 bpm), crossfade 0.96s | context match 0.699 (best 0.745) | crossfade rhythm r=0.55 vs the track a bar later r=0.55: in time | spectrum cos=0.70"
+  }
+ ]
 }
