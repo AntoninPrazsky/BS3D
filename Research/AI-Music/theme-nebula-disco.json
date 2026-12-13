@@ -1,28 +1,144 @@
 {
-    "file":  "theme-nebula-disco.wav",
-    "created":  "2026-09-23",
-    "issue":  486,
-    "family":  "nebula",
-    "chapter":  "The Nebula (space) - new: synthwave and the cosmos",
-    "purpose":  "Master of Game/Music/nebula-disco.ogg, one of the nebula family\u0027s recordings (#486): written from this file by Tools/MusicBake --tracks --masters \u003cthis folder\u003e, brought to the themes\u0027 loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository; this sidecar is committed beside the .ogg.",
-    "generator":  "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-486.ps1 -\u003e generate-music.ps1 -Loop -NoCotCaption",
-    "format":  "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model\u0027s fixed native rate",
-    "license":  "ACE-Step 1.5: MIT (code and weights)",
-    "request":  {
-                    "caption":  "Cosmic disco instrumental: four-on-the-floor drums, funky filtered bass, string stabs, spacey synth leads, mirror-ball sparkle, no vocals",
-                    "lm_negative_prompt":  "vocals, singing, audience applause, crowd noise, live recording",
-                    "instrumental":  true,
-                    "use_cot_caption":  false,
-                    "duration":  120,
-                    "bpm":  118,
-                    "keyscale":  "F# minor",
-                    "inference_steps":  8,
-                    "output_format":  "wav32"
-                },
-    "post_process":  "loop_crossfade.py: a whole-bar loop cut out of the render\u0027s body (the untouched render kept as .raw.wav beside it)",
-    "loop_log":  [
-                     "Wrote C:\\Users\\panrd\\AI\\output\\masters-486\\theme-nebula-disco.wav: 48.8s loop = source 34.04s..82.85s (23.96 bars at 117.8 bpm), crossfade 1.02s | context match 0.466 (best 0.513) | crossfade rhythm r=0.92 vs the track a bar later r=0.78: in time | spectrum cos=0.90"
-                 ],
-    "measured":  "generate-music.ps1 end to end 59.2 s (ace-lm + ace-synth + loop cut)",
-    "rendered":  true
+ "file": "nebula-disco.ogg",
+ "created": "2026-12-13T21:44:54",
+ "generator": "ACE Music V1 Flash v0.1.1 (C++ Vulkan backend, --bits 16), Tools/Generation/generate-music-flash.py",
+ "license": "ACE Music v1 Flash Community License; the outputs are ours (section 6.2); credit \"ACE Music\" linked to https://acemusic.ai on the About page and the download page (#1364, #1366)",
+ "issue": 1364,
+ "request": {
+  "caption": "Cosmic disco instrumental: four-on-the-floor drums, round funky bass guitar, string stabs, spacey synth leads, warm rolled-off highs, a clean clear undistorted mix with smooth sustained tones, perfectly in tune, staying inside the key, deep full bass and a warm low end, modern polished studio production, the full band playing throughout from the first bar to the last, no vocals",
+  "lyrics": "",
+  "bpm": 118.0,
+  "keyscale": "F# minor",
+  "duration": 240.0,
+  "seed": 13644,
+  "instrumental": true
+ },
+ "plan": {
+  "caption": "An upbeat nu-disco track driven by a punchy four-on-the-floor drum machine beat and a melodic synth bassline that anchors the groove. Layers of shimmering arpeggiated synths create a constant sense of motion, complemented by atmospheric pads and funky chord stabs. The arrangement builds progressively with filter sweeps and dynamic shifts, leading to an energetic peak before transitioning into a brief breakdown featuring dreamy chimes and pads. The main dance groove returns for a final section before fading out on its core instrumental loops.",
+  "lyrics": "",
+  "duration_seconds": 240.0,
+  "bpm": 118,
+  "timesignature": "4",
+  "keyscale": "F# minor",
+  "vocal_language": "unknown",
+  "caption_source": "cot"
+ },
+ "plan_metadata": {
+  "caption": "An upbeat nu-disco track driven by a punchy four-on-the-floor drum machine beat and a melodic synth bassline that anchors the groove. Layers of shimmering arpeggiated synths create a constant sense of motion, complemented by atmospheric pads and funky chord stabs. The arrangement builds progressively with filter sweeps and dynamic shifts, leading to an energetic peak before transitioning into a brief breakdown featuring dreamy chimes and pads. The main dance groove returns for a final section before fading out on its core instrumental loops.",
+  "bpm": 118,
+  "keyscale": "F# minor",
+  "timesignature": "4",
+  "duration": 240,
+  "language": "unknown"
+ },
+ "render_seconds": 213.2,
+ "rendered_seconds": 239.9,
+ "loop_window": [
+  120.0,
+  180.0
+ ],
+ "loop_seconds": 178.5,
+ "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\nebula-disco~s13644.wav: 178.5s loop = source 19.91s..198.45s (88.03 bars at 118.3 bpm), crossfade 1.01s | context match 0.405 (best 0.409) | crossfade rhythm r=0.58 vs the track a bar later r=0.64: in time | spectrum cos=0.36",
+ "family": "nebula",
+ "chapter": "The Tower",
+ "scene": "Mountains",
+ "place": 7,
+ "candidate_for": "nebula-disco",
+ "from_brief": {
+  "caption": "Cosmic disco instrumental: four-on-the-floor drums, funky filtered bass, string stabs, spacey synth leads, mirror-ball sparkle, no vocals",
+  "negative": "vocals, singing, audience applause, crowd noise, live recording"
+ },
+ "round2": "the owner heard a rough crackle like a mistuned radio in both A and B and kept today's (2026-12-13); the filtered bass and the sparkle left the caption, a clean mix was asked for",
+ "master": "masters-1364/nebula-disco~s13644.wav (outside the repository; its render nebula-disco~s13644.raw.wav beside it)",
+ "chosen": {
+  "by": "the owner, on the listening page",
+  "date": "2026-12-13",
+  "answer": "a",
+  "note": "",
+  "page": "https://claude.ai/artifact/1ue1mqzVP8sPUChhyhPSYK",
+  "flags": [],
+  "round": "second: on the first page the owner kept today's over A (13641) and B (13642), hearing a rough crackle like a mistuned radio in both; the caption lost its filtered bass and sparkle and asked for a clean mix, and of 13644 (this), 13645, 13646 and 13647 against today's he chose this"
+ },
+ "replaces": {
+  "why": "the owner preferred this ACE Music V1 Flash candidate to it (#1364)",
+  "sidecar": {
+   "file": "theme-nebula-disco.wav",
+   "created": "2026-09-23",
+   "issue": 486,
+   "family": "nebula",
+   "chapter": "The Nebula (space) - new: synthwave and the cosmos",
+   "purpose": "Master of Game/Music/nebula-disco.ogg, one of the nebula family's recordings (#486): written from this file by Tools/MusicBake --tracks --masters <this folder>, brought to the themes' loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository; this sidecar is committed beside the .ogg.",
+   "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-486.ps1 -> generate-music.ps1 -Loop -NoCotCaption",
+   "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
+   "license": "ACE-Step 1.5: MIT (code and weights)",
+   "request": {
+    "caption": "Cosmic disco instrumental: four-on-the-floor drums, funky filtered bass, string stabs, spacey synth leads, mirror-ball sparkle, no vocals",
+    "lm_negative_prompt": "vocals, singing, audience applause, crowd noise, live recording",
+    "instrumental": true,
+    "use_cot_caption": false,
+    "duration": 120,
+    "bpm": 118,
+    "keyscale": "F# minor",
+    "inference_steps": 8,
+    "output_format": "wav32"
+   },
+   "post_process": "loop_crossfade.py: a whole-bar loop cut out of the render's body (the untouched render kept as .raw.wav beside it)",
+   "loop_log": [
+    "Wrote C:\\Users\\panrd\\AI\\output\\masters-486\\theme-nebula-disco.wav: 48.8s loop = source 34.04s..82.85s (23.96 bars at 117.8 bpm), crossfade 1.02s | context match 0.466 (best 0.513) | crossfade rhythm r=0.92 vs the track a bar later r=0.78: in time | spectrum cos=0.90"
+   ],
+   "measured": "generate-music.ps1 end to end 59.2 s (ace-lm + ace-synth + loop cut)",
+   "rendered": true
+  }
+ },
+ "alternatives": [
+  {
+   "seed": 13641,
+   "loop": "nebula-disco~s13641.wav",
+   "loop_seconds": 160.9,
+   "rendered_seconds": 239.9,
+   "flags": [
+    "cut below the track's own timekeeping"
+   ],
+   "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\nebula-disco~s13641.wav: 160.9s loop = source 44.76s..205.70s (78.96 bars at 117.7 bpm), crossfade 1.02s | context match 0.290 (best 0.322) | crossfade rhythm r=0.65 vs the track a bar later r=0.81: BELOW the track's own timekeeping -- listen | spectrum cos=0.26"
+  },
+  {
+   "seed": 13642,
+   "loop": "nebula-disco~s13642.wav",
+   "loop_seconds": 179.2,
+   "rendered_seconds": 240.0,
+   "flags": [],
+   "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\nebula-disco~s13642.wav: 179.2s loop = source 53.41s..232.65s (88.02 bars at 117.9 bpm), crossfade 1.02s | context match 0.282 (best 0.331) | crossfade rhythm r=0.76 vs the track a bar later r=0.82: in time | spectrum cos=0.19"
+  },
+  {
+   "seed": 13645,
+   "loop": "nebula-disco~s13645.wav",
+   "loop_seconds": 122.2,
+   "rendered_seconds": 240.0,
+   "flags": [
+    "cut below the track's own timekeeping",
+    "hole 16%"
+   ],
+   "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\nebula-disco~s13645.wav: 122.2s loop = source 39.31s..161.50s (59.98 bars at 117.8 bpm), crossfade 1.02s | context match 0.398 (best 0.430) | crossfade rhythm r=0.35 vs the track a bar later r=0.77: BELOW the track's own timekeeping -- listen | spectrum cos=0.53"
+  },
+  {
+   "seed": 13646,
+   "loop": "nebula-disco~s13646.wav",
+   "loop_seconds": 171.4,
+   "rendered_seconds": 240.0,
+   "flags": [],
+   "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\nebula-disco~s13646.wav: 171.4s loop = source 49.15s..220.55s (84.01 bars at 117.6 bpm), crossfade 1.02s | context match 0.666 (best 0.706) | crossfade rhythm r=0.87 vs the track a bar later r=0.95: in time | spectrum cos=0.56"
+  },
+  {
+   "seed": 13647,
+   "loop": "nebula-disco~s13647.wav",
+   "loop_seconds": 123.0,
+   "rendered_seconds": 239.5,
+   "flags": [],
+   "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\_nebula-disco~s13647~try.wav: 123.0s loop = source 27.14s..150.15s (60.03 bars at 117.1 bpm), crossfade 1.02s | context match 0.104 (best 0.143) | crossfade rhythm r=0.77 vs the track a bar later r=0.84: in time | spectrum cos=0.15"
+  }
+ ],
+ "bake": {
+  "trim_db": -0.5,
+  "why": "#1364: this Flash loop decoded to a post-codec peak of +1.04 dBFS untrimmed, over the largest MusicDecodeHeadroomTests states (+1.01), and +0.37 trimmed 0.5 dB"
+ }
 }
