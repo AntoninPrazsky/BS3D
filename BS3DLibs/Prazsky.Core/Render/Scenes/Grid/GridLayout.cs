@@ -142,5 +142,34 @@ namespace Prazsky.Core.Render
             landmarkLifeSeed = (int)(placement.NextDouble() * int.MaxValue);
             return solids;
         }
+
+        /// <summary>
+        /// The landmark ring as a ball meets it (#1345): one box a facet, <paramref name="segments"/> of them round it as
+        /// <c>GridBackdrop.BuildGridLandmark</c> facets it. Each runs from the facet's inner chord to its outer one, the band's
+        /// width thick and as long as the outer chord: its outer face is the facet's drawn one, corner for corner, and what it
+        /// takes past the facet's trapezoid at the inner side lies inside the next facet.
+        /// </summary>
+        public static IEnumerable<SolidBox> RingBoxes(GridRing ring, int segments)
+        {
+            //The ring's plane: across (side) and up, its axis the plane's normal, as the landmark is built
+            Vector3 side = Vector3.Normalize(Vector3.Cross(Vector3.Up, ring.PlaneNormal));
+            float middle = (ring.InnerRadius + ring.OuterRadius) * 0.5f, thick = ring.OuterRadius - ring.InnerRadius;
+            for (int i = 0; i < segments; i++)
+            {
+                float a0 = MathHelper.TwoPi * i / segments, a1 = MathHelper.TwoPi * (i + 1) / segments;
+                Vector3 d0 = side * MathF.Cos(a0) + Vector3.Up * MathF.Sin(a0);
+                Vector3 d1 = side * MathF.Cos(a1) + Vector3.Up * MathF.Sin(a1);
+                Vector3 radial = Vector3.Normalize(d0 + d1), tangent = Vector3.Normalize(d1 - d0);
+                float chord = (d1 - d0).Length() * ring.OuterRadius, inward = MathF.Cos(MathHelper.Pi / segments);
+
+                //The box's own axes: X along the facet, Y out from the ring's centre, Z along its axis. ⚠ Away from the arena:
+                //tangent x radial is -PlaneNormal, and a turn built on PlaneNormal is a mirror, which no quaternion is
+                Vector3 axis = Vector3.Cross(tangent, radial);
+                Matrix turn = new(tangent.X, tangent.Y, tangent.Z, 0f, radial.X, radial.Y, radial.Z, 0f,
+                    axis.X, axis.Y, axis.Z, 0f, 0f, 0f, 0f, 1f);
+                yield return new SolidBox(ring.Centre + radial * (middle * inward), new Vector3(chord, thick * inward, ring.HalfWidth * 2f),
+                    Quaternion.CreateFromRotationMatrix(turn));
+            }
+        }
     }
 }

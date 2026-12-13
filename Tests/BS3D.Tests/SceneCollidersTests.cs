@@ -56,6 +56,7 @@ namespace BS3D.Tests
             "tropical" => SceneSolids.Tropical(new TropicalSceneConfig(), TropicalBackdrop.BERM_SEED),
             "volcano" => SceneSolids.Volcano(new VolcanoLava(new VolcanoSceneConfig(), 0)),
             "mars" => SceneSolids.Mars(new MarsSceneConfig().Terrain, MarsBackdrop.BERM_SEED),
+            "grid" => SceneSolids.Grid(new GridSceneConfig(), 0),
             "desert" => SceneSolids.Desert(new DesertSceneConfig()),
             "mountain" => SceneSolids.Mountain(new MountainSceneConfig(), 9100),
             "aurora" => SceneSolids.Aurora((x, z) => TerrainMirror.Aurora(x, z, AuroraConfig, AuroraMounds)),
@@ -148,6 +149,7 @@ namespace BS3D.Tests
         [InlineData("polar")]
         [InlineData("tropical")]
         [InlineData("volcano")]
+        [InlineData("grid")]
         [InlineData("mars")]
         public void ABallDroppedRoundTheIslandLiesOnTheGroundThatIsDrawn(string scene)
         {
@@ -226,6 +228,7 @@ namespace BS3D.Tests
         [InlineData("polar")]
         [InlineData("tropical")]
         [InlineData("volcano")]
+        [InlineData("grid")]
         public void AShotAtTheGunsSpeedStopsOnTheGround(string scene)
         {
             using Scenery scenery = new(Solids(scene));
@@ -598,12 +601,15 @@ namespace BS3D.Tests
         [InlineData("polar")]
         [InlineData("tropical")]
         [InlineData("volcano")]
+        [InlineData("grid")]
         [InlineData("mars")]
         public void NoStaticsBoundsReachTheField(string scene)
         {
             using Scenery scenery = new(Solids(scene));
 
-            Assert.Equal(SceneColliders.NEAR_SECTORS + SceneColliders.FAR_SECTORS, scenery.Colliders.Statics);
+            //The ground's sectors, and one static a box or a cylinder (the Grid's solids)
+            Assert.Equal(SceneColliders.NEAR_SECTORS + SceneColliders.FAR_SECTORS + scenery.Solids.Boxes.Length + scenery.Solids.Cylinders.Length,
+                scenery.Colliders.Statics);
             Assert.Equal(scenery.Colliders.Statics, scenery.World.Simulation.Statics.Count);
 
             float nearest = NearestToTheAxis(scenery.World.Simulation);

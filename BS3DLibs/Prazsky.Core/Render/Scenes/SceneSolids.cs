@@ -353,6 +353,20 @@ namespace Prazsky.Core.Render
                 null, null, null);
         }
 
+        /// <summary>
+        /// The Grid: its floor, flat at its level to the horizon, the distant solids where <see cref="GridLayout.PlaceSolids"/>
+        /// stands them for the roll <paramref name="seedOffset"/>, and the landmark ring (<see cref="GridLayout.RingBoxes"/>).
+        /// The light cycles ride the floor and are not solid.
+        /// </summary>
+        internal static SceneSolids Grid(GridSceneConfig config, int seedOffset)
+        {
+            var boxes = new List<SolidBox>();
+            foreach (GridSolid solid in GridLayout.PlaceSolids(config, seedOffset, null, out _)) boxes.Add(new SolidBox(solid.Centre, solid.Size));
+            if (GridLayout.Landmark(config) is GridRing ring) boxes.AddRange(GridLayout.RingBoxes(ring, config.Landmark.Segments));
+            float level = config.Terrain.LevelY;
+            return new SceneSolids((x, z) => level, float.PositiveInfinity, boxes, null, null);
+        }
+
         /// <summary>The savanna: its plain under the bank, whose seed is the planting's (<see cref="SavannaScatter"/>).</summary>
         /// <param name="bankSeed">The seed the bank was built with.</param>
         internal static SceneSolids Savanna(SavannaSceneConfig config, int bankSeed) =>

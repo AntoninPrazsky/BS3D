@@ -159,6 +159,14 @@ namespace Prazsky.Core.Render
         public override SceneKind Kind => SceneKind.Grid;
 
         /// <inheritdoc/>
+        public override bool TryGetSolids(out SceneSolids solids)
+        {
+            //The flat floor, the distant solids and the landmark ring, placed as this run's roll places them (#1345)
+            solids = SceneSolids.Grid(_gridConfig, Services.SeedOffset);
+            return true;
+        }
+
+        /// <inheritdoc/>
         public override SceneConfig Config => _gridConfig;
 
         /// <summary>
