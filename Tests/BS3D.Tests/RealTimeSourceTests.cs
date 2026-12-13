@@ -19,6 +19,10 @@ namespace BS3D.Tests
     /// after the making is handed the loss's seconds, and the floor's net, which draws on the world's clock, is stamped on it
     /// (the review of #1330). A check is evidence only once its failing branch has been seen to fire (BestPractices
     /// section 10), so each rule is also run over the text the changes removed and over a factor under a new name.
+    /// <para>
+    /// <b>And the world stands still under the glance at the barrel</b> (#1358, the owner's later ruling): a hold, gated call by
+    /// call as the held release is, never a time scale, so every rule above still holds; the glance's own test reads the gates.
+    /// </para>
     /// </summary>
     public class RealTimeSourceTests
     {
@@ -169,6 +173,70 @@ namespace BS3D.Tests
             }
 
             Assert.True(fed >= 7, $"only {fed} calls that move the world were found in the frame after the loss's seconds are made");
+        }
+
+        /// <summary>
+        /// <b>The glance at the barrel holds the world still</b> (#1358, the owner's later ruling): a hold, not a scale. In the
+        /// frame, every call that moves the world after the loss's seconds are made stands inside a block gated on
+        /// <c>!worldHeld</c>, <c>worldHeld</c> is the glance's own question asked once, and the net's clock stands with the world
+        /// (<c>_slowedAway</c> takes the world's seconds under it). Run over a frame with one gate taken away, the rule refuses it.
+        /// </summary>
+        [Fact]
+        public void The_glance_at_the_barrel_holds_every_call_that_moves_the_world()
+        {
+            string screen = GameSources().Single(path => Path.GetFileName(path) == "GameplayScreen.cs");
+            string[] lines = File.ReadAllLines(screen).Select(CodeOf).ToArray();
+
+            string[] ungated = UngatedWorldCalls(lines, out int gated);
+            Assert.True(ungated.Length == 0, "Not held under the glance: " + string.Join(", ", ungated));
+            Assert.Equal(7, gated);
+
+            string code = string.Join("\n", lines);
+            Assert.Matches(@"private bool WorldHeldByGlance => _barrelGlance\.Engaged && !_cinematic\.Engaged && !LevelDecided;", code);
+            Assert.Single(Regex.Matches(code, @"\bbool worldHeld = WorldHeldByGlance;"));
+            Assert.Matches(@"if \(worldHeld\) _slowedAway \+= worldElapsed;", code);
+            Assert.Matches(@"CheckLevelLost\(_simulatedThisFrame, mayLose: !CameraTakeoverEngaged, heldStill: worldHeld\);", code);
+
+            //And the line's cutting sound holds with the window under it, so the silence does not read as the cluster cut free
+            string lost = Repository.Body(Repository.Code("Game", "Screens", "GameplayScreen.Rules.cs"), "private void CheckLevelLost(");
+            Assert.Matches(@"if \(!mayLose\)\s*\{\s*if \(heldStill && _run\.LineWatch\.Cutting\)\s*Game\.Audio\.HoldLineCutting\(_run\.LineWatch\.BelowLineSeconds / CLUSTER_BELOW_LINE_GRACE\);\s*return;", lost);
+
+            //Seen to fire: the step's gate taken away, and the sparks' block opened up
+            string[] stepUngated = lines.Select(line => line.Replace("if (!_releasePending && !worldHeld)", "if (!_releasePending)")).ToArray();
+            Assert.Contains("StepPhysics", UngatedWorldCalls(stepUngated, out _));
+
+            int sparks = Array.FindIndex(lines, line => line.Trim() == "_lineSparks.Update(worldElapsed);");
+            string[] sparksLoose = lines.Take(sparks).Append("}").Concat(lines.Skip(sparks)).ToArray();
+            Assert.Contains("_lineSparks.Update", UngatedWorldCalls(sparksLoose, out _));
+        }
+
+        /// <summary>
+        /// The world calls in the frame after the loss's seconds are made that no enclosing <c>if</c> gates on <c>!worldHeld</c>;
+        /// <paramref name="gated"/> counts the ones that are. A block's condition is the <c>if</c> on the line before its brace.
+        /// </summary>
+        private static string[] UngatedWorldCalls(string[] lines, out int gated)
+        {
+            int making = Array.FindIndex(lines, line => line.Trim() == THE_ONE_MAKING);
+            int end = Array.FindIndex(lines, making, line => Regex.IsMatch(line, @"^        (?:private|internal|public|protected)\b"));
+            System.Collections.Generic.List<string> ungated = new();
+            System.Collections.Generic.Stack<bool> holds = new();
+            gated = 0;
+
+            for (int i = making + 1; i < end; i++)
+            {
+                string line = lines[i].Trim();
+                if (line == "{") { holds.Push(i > 0 && lines[i - 1].Contains("!worldHeld", StringComparison.Ordinal)); continue; }
+                if (line.StartsWith('}')) { if (holds.Count > 0) holds.Pop(); continue; }
+
+                foreach (Match call in Regex.Matches(line, @"(?<![\w.])(?<!void )(?<call>" + WORLD_CALLS + @")\("))
+                {
+                    bool held = holds.Contains(true) || Regex.IsMatch(line, @"^if \([^)]*!worldHeld[^)]*\)");
+                    if (held) gated++;
+                    else ungated.Add(call.Groups["call"].Value);
+                }
+            }
+
+            return ungated.ToArray();
         }
 
         [Fact]

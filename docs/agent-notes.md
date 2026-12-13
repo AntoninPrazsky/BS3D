@@ -20,6 +20,12 @@ Pravidla:
 
 ---
 
+## 2026-12-13 — #1358 svět stojí pod pohledem na zásobník — notebook ThinkPad, Claude Code
+
+- Hotovo: `WorldHeldByGlance` hradí všechna volání, která hýbou světem (krok, řez, výbuchy, červí díra, šmouhy, jiskry), jako držené uvolnění, ne časovou škálou; hodiny sítě stojí s ním, zvuk řezání se drží. Ve hře (Diabolo, `shotsleft=4`): střed a nejnižší koule shluku na začátku a konci držení stejné na čtyři místa.
+- majitel (poznámka 12-12): jeho pozdější pravidlo nahrazuje #1292 („pohyb kamery v tempu hry, ne zmrazení“).
+- Otevřené: verdikt rukou; scéna a hudba běží dál (rozhodnuto takhle, v issue).
+
 ## 2026-12-13 — #1351 závěrečná salva v barvách levelu — notebook ThinkPad, Claude Code
 
 - Hotovo: prázdné pole (každé vyčištění) bere barvy ze sčítání při stavbě levelu (`_startingBallsOfType`, `MagazineDeal.Draw`); výchozí čtyři jen u mapy bez jediné hratelné kuličky. Ověřeno skriptem: azurová plachta, jedna rána, 29 koulí salvy, všechny azurové. Čtyři testy, mutace shodí dva.
