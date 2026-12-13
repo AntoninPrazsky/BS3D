@@ -1177,6 +1177,48 @@ namespace BS3D.Screens
         private bool CameraTakeoverEngaged => _cinematic.Engaged || _chapterIntro.Engaged || _lineLoss.Engaged || _spareVolley.Engaged
             || _barrelGlance.Engaged;
 
+        /// <summary>
+        /// Whether the level's world stands still this frame (#1358): while the glance at the barrel has the lens, its way back
+        /// included, the step, the cut's glows and shots, the blasts, the wormhole, the smears, the sparks and the net's clock
+        /// all hold, and go on from the same state when the lens is back. Only the camera moves. The owner: the glance stops
+        /// the gun and the clock, and a world that ran on under it could lose a rescue at the net to the interruption.
+        /// <para>
+        /// <b>The level's world, not the scene's</b>: the sky, the water, the birds and the music go on, as they do under a
+        /// pause's page. And not under a drop that takes the lens from the glance, nor over a decided level: a drop is the
+        /// world moving, and an ending owns the world it shows. Neither can begin under a held world (nothing lands), so
+        /// both are only the safe side of a frame that saw them together.
+        /// </para>
+        /// </summary>
+        private bool WorldHeldByGlance => _barrelGlance.Engaged && !_cinematic.Engaged && !LevelDecided;
+
+        //Whether the world was held last frame (#1358): the hold's two ends are said, with where the cluster stood at each
+        private bool _worldWasHeld;
+
+        /// <summary>
+        /// One line as the glance's hold begins and one as it lets go (#1358), each with the cluster's centre and lowest ball,
+        /// so a run's log shows the world did not move under it. On the two frames it changes, never in between.
+        /// </summary>
+        private void NoteWorldHeld(bool held)
+        {
+            _worldWasHeld = held;
+
+            int count = 0;
+            System.Numerics.Vector3 sum = default;
+            float lowest = float.MaxValue;
+            foreach (PhysicsBall ball in _physicsBalls)
+            {
+                if (ball == null) continue;
+                System.Numerics.Vector3 at = ball.BallReference.Pose.Position;
+                sum += at;
+                lowest = MathF.Min(lowest, at.Y);
+                count++;
+            }
+
+            System.Numerics.Vector3 centre = count > 0 ? sum / count : default;
+            Console.WriteLine(FormattableString.Invariant(
+                $"[glance] the world {(held ? "held" : "let go")} at {WallClock:F2} s: {count} ball(s) centred at ({centre.X:F4}, {centre.Y:F4}, {centre.Z:F4}), the lowest at y {(count > 0 ? lowest : 0f):F4}, {_shotBalls.Count} shot(s) in the air"));
+        }
+
         /// <summary>Skips whichever takeover is currently running — see <see cref="CameraTakeoverEngaged"/>
         /// for why asking them all is safe. The line loss lets itself be skipped only after its first second.</summary>
         private void SkipCameraTakeover()
@@ -1734,6 +1776,12 @@ namespace BS3D.Screens
             if (LevelDecided) _barrelGlance.Release();
             _barrelGlance.Update(elapsed);
 
+            //And while it has the lens the level's world stands still (#1358): only the camera moves. Gated below call by
+            //call as the held release is, never by a time scale; the net's clock is the world's, so it stands too
+            bool worldHeld = WorldHeldByGlance;
+            if (worldHeld) _slowedAway += worldElapsed;
+            if (worldHeld != _worldWasHeld) NoteWorldHeld(worldHeld);
+
             //The chapter intro has no subject to read and no time scale to feed the step below — see the
             //class remarks on why. Just its own pose and blend, exactly like the line above.
             //Testing only (introshot=, #1109): its clock is held at the next stated moment for the one frame that is saved there
@@ -1785,30 +1833,39 @@ namespace BS3D.Screens
             //players do not like it") EXCEPT THROUGH A LINE LOSS (#1330, his later ruling: the loss is a moment of sadness and
             //a breath, slowed like a crash seen through adrenaline). Nothing else scales the time fed to the world: the drop
             //cinematic has not since #877, the Cut's hit-stop and slow fall are gone, and RealTimeSourceTests holds both.
-            if (!_releasePending)
+            //
+            //AND NOT WHILE THE GLANCE AT THE BARREL HAS THE LENS (#1358, the owner's note of 2026-12-12, which replaces #1292's
+            //"a camera move at the game's own pace, not a freeze"): the glance stops the gun and the clock, so a world that ran
+            //on under it could swing a cluster through the net while the player could not answer. Nothing a step would move
+            //moves: the cluster, the shots in the air, the falling balls and the glass's slide, which is stepped inside it.
+            if (!_releasePending && !worldHeld)
             {
                 StepPhysics(worldElapsed);
                 NoteSimulated();
             }
 
-            //And a cut's glowing faces, on the world's time like the debris they belong to (#767)
-            _cutStaging.StepWorld(worldElapsed);
-            StepCutShots(worldElapsed);
-
-            //The blasts a landing inside that step set off (#389), on the world's time like the debris they threw. The rumble
-            //goes to the camera as each blast goes off.
-            float blastJolt = _blasts.Update(worldElapsed, Game.Audio);
-            if (blastJolt > 0f)
+            //The rest of the level's world, held with the step under the glance (#1358)
+            if (!worldHeld)
             {
-                Camera.Shake.Rumble(BLAST_RUMBLE * blastJolt);
+                //And a cut's glowing faces, on the world's time like the debris they belong to (#767)
+                _cutStaging.StepWorld(worldElapsed);
+                StepCutShots(worldElapsed);
 
-                //And the hand (#836): the owner asked whether a bomb is felt, and it was not
-                Game.Rumble.Kick(BLAST_PAD_LEFT * blastJolt, BLAST_PAD_RIGHT * blastJolt, BLAST_PAD_SECONDS);
+                //The blasts a landing inside that step set off (#389), on the world's time like the debris they threw. The
+                //rumble goes to the camera as each blast goes off.
+                float blastJolt = _blasts.Update(worldElapsed, Game.Audio);
+                if (blastJolt > 0f)
+                {
+                    Camera.Shake.Rumble(BLAST_RUMBLE * blastJolt);
+
+                    //And the hand (#836): the owner asked whether a bomb is felt, and it was not
+                    Game.Rumble.Kick(BLAST_PAD_LEFT * blastJolt, BLAST_PAD_RIGHT * blastJolt, BLAST_PAD_SECONDS);
+                }
+
+                //The impossible shot (#230): a hole that is open, stepped on the same time as the blasts, being a thing in the
+                //world like them. The shots in the air are watched for an escape after each step (StepPhysics)
+                _wormhole.Update(worldElapsed, Game.Audio);
             }
-
-            //The impossible shot (#230): a hole that is open, stepped on the same time as the blasts, being a thing in the
-            //world like them. The shots in the air are watched for an escape after each step (StepPhysics)
-            _wormhole.Update(worldElapsed, Game.Audio);
 
             //And the frame this level actually costs, judged where it is paid. The probe used to run under the
             //front end alone, so the tier was settled against a scene with no cluster in it and kept for one
@@ -1835,17 +1892,21 @@ namespace BS3D.Screens
             //below 30 FPS the world lives through less than the frame's wall time. Fed the wall clock, a swing
             //the world spent 0.8 s under took 1.2 s at 20 FPS and lost a level a fast machine survives - and the
             //level generator's sag gate, which runs this very rule, already counted simulated seconds.
-            CheckLevelLost(_simulatedThisFrame, mayLose: !CameraTakeoverEngaged);
+            CheckLevelLost(_simulatedThisFrame, mayLose: !CameraTakeoverEngaged, heldStill: worldHeld);
 
             //Where a shot fired now would land. After the step, so the ghost sits against the poses the player is
             //looking at rather than the ones from before this frame's physics.
             UpdateShotPreview();
 
-            _smears.Update(worldElapsed);
+            //The smears and the sparks stand with the world under the glance (#1358)
+            if (!worldHeld)
+            {
+                _smears.Update(worldElapsed);
 
-            //The world's seconds, exactly as the smears above take them: the shower answers a moment rather than running
-            //inside the simulation, but it is the moment the world slows for (#1330)
-            _lineSparks.Update(worldElapsed);
+                //The world's seconds, exactly as the smears above take them: the shower answers a moment rather than running
+                //inside the simulation, but it is the moment the world slows for (#1330)
+                _lineSparks.Update(worldElapsed);
+            }
 
             //The Prism's hint (#845, #1273) is asked here, once a frame, and costs a field walk only when the field or a
             //round's colour has changed since it was last asked (ColourCanScore)

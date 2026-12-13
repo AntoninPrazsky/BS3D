@@ -940,7 +940,7 @@ namespace BS3D.Screens
         /// poses — the warning is the cluster's own geometry, not part of the spectacle the cinematic holds —
         /// but neither ending may be declared until the collapse the player earned has been seen.
         /// </param>
-        private void CheckLevelLost(float elapsed, bool mayLose)
+        private void CheckLevelLost(float elapsed, bool mayLose, bool heldStill)
         {
             //Already ending — a cleared countdown or a loss in flight. Testing further would re-trigger a loss
             //on top of a clear or a teardown already underway.
@@ -983,7 +983,16 @@ namespace BS3D.Screens
 
             //A cinematic defers the endings, never the warning above: the walk already ran on this frame's
             //poses, and both losses will be re-asked the moment the cinematic lets go.
-            if (!mayLose) return;
+            if (!mayLose)
+            {
+                //Under a world held still (the glance at the barrel, #1358) the window stands where it was, and so does its
+                //sound: silence there would read as the cluster cut free. Not under a takeover the world runs on through,
+                //where the window is not asked and a cut-free cluster would keep its sound
+                if (heldStill && _run.LineWatch.Cutting)
+                    Game.Audio.HoldLineCutting(_run.LineWatch.BelowLineSeconds / CLUSTER_BELOW_LINE_GRACE);
+
+                return;
+            }
 
             //The line's verdict (#239, #710, #1334): every crossing, deep or shallow, has the rescue window to be cut free
             //in, and the messages are built only on the frames a window opens, closes or loses - the walk above runs every
