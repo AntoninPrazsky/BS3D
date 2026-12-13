@@ -1200,6 +1200,9 @@ namespace BS3D.Screens
         private readonly Vector3[] _netCrossings = new Vector3[LineSparkField.MAX_CROSSINGS];
         private int _netCrossingCount;
 
+        //Where the net turns blue and hot (#1355), worked out once a frame from the crossings above and the falling balls
+        private readonly LaserNetSpots _netSpots = new();
+
         //Whether the world was held last frame (#1358): the hold's two ends are said, with where the cluster stood at each
         private bool _worldWasHeld;
 
@@ -1917,6 +1920,9 @@ namespace BS3D.Screens
                 _lineSparks.Update(worldElapsed, _netCrossings.AsSpan(0, _netCrossingCount), _laserGrid.PlaneY);
             }
 
+            //And the net's colours round them, and round every released ball falling through it (#1355)
+            UpdateNetSpots();
+
             //The Prism's hint (#845, #1273) is asked here, once a frame, and costs a field walk only when the field or a
             //round's colour has changed since it was last asked (ColourCanScore)
             //and the play clock, which the time bonus under the score is read off (#1045): frozen at the clear through a won
@@ -2175,6 +2181,9 @@ namespace BS3D.Screens
             if (_laserGrid.HoldsTheLoss && _physicsBalls != null) WalkCluster(out _, out _);
             else _netCrossingCount = 0;
             _lineSparks.Update(elapsed, _netCrossings.AsSpan(0, _netCrossingCount), _laserGrid.PlaneY);
+
+            //And the net's colours: a cleared level's last released balls still fall through it under the page (#1355)
+            UpdateNetSpots();
         }
 
         /// <summary>
@@ -2408,7 +2417,7 @@ namespace BS3D.Screens
             //fade keep running while a result screen covers this screen and only draws still arrive.
             //The four emitters' lenses first (#874), glass writing no depth, so the cones that start at their crests are
             //drawn over the glass and not behind it - and glowing with the very brightness the beams are drawn at
-            _emitters?.DrawLens(GraphicsDevice, Camera, Game.SceneEffectParams, LensLight());
+            _emitters?.DrawLens(GraphicsDevice, Camera, Game.SceneEffectParams, LensLight(), _laserGrid.CoolLight);
 
             _laserGrid.Draw(Camera, WorldClock);
 
@@ -2522,7 +2531,7 @@ namespace BS3D.Screens
         void IStandingGun.DrawGlass()
         {
             //The emitters' lenses under the front end as well (#874), as the metal they are set in is
-            _emitters?.DrawLens(GraphicsDevice, Camera, Game.SceneEffectParams, LensLight());
+            _emitters?.DrawLens(GraphicsDevice, Camera, Game.SceneEffectParams, LensLight(), _laserGrid.CoolLight);
 
             Game.CannonRig.DrawGlass(Camera, _cannon.BarrelWorld(), Game.SceneEffectParams);
         }

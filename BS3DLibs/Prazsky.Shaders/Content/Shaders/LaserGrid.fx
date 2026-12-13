@@ -14,6 +14,12 @@
 //luminance clears 0.55, which is why the colour is the ceiling alarm's own (6, 0.15, 0.1) - so the beams
 //bloom red through the glare; depth-read but writing no depth, so the island, the gun and any ball in front
 //hide them. Loaded only by the Game (nothing else has a descending ceiling). SM 5.0.
+//
+//The net's other colours (#1355, LaserNetSpots.cs): blue where a released ball falls through it ("this passage is fine"),
+//the whole net when the red does not light it (CoolIntensity) and only round each such ball when it does, and a hotter
+//shade, orange to yellow-white, round each ball of the cluster it is cutting. Both come from one array of spots (a GL
+//shader may index only one), each a ball's centre and a weight whose sign says which, and the tint follows the ball in
+//three dimensions: the beams within a reach of its centre take it, so it comes up as the ball nears and goes as it leaves.
 
 #include "ShaderTarget.fxh"
 
@@ -24,6 +30,22 @@ float3 CameraPosition;
 float3 LaserColor;      //linear radiance, already far over the glare threshold (the ceiling alarm's red)
 float LaserIntensity;   //the whole grid's envelope x pulse, 0..1, computed on the CPU per frame
 float Time;             //wall-clock seconds, for the wave below
+
+//The net's other colours (#1355): see the header
+#define MAX_SPOTS 12
+float4 Spots[MAX_SPOTS];  //(a ball's centre, weight): + a cluster ball the net cuts, - a released ball falling through, 0 none
+float CoolIntensity;      //the whole net's blue light, 0..1: a net the red does not light, for a ball falling through
+float3 CoolColor;         //linear radiance; light blue, mostly green, so it clears the glare as the red does
+float3 HotEdgeColor;      //the hot shade at the edge of a cut's tint: orange
+float3 HotCoreColor;      //and over the ball it cuts: yellow-white
+
+//How far from a ball's centre its tint reaches along the beams, in world units: a cut's just past the ball's own surface,
+//a falling ball's a little wider, so the blue gathers round it as it comes
+static const float HOT_REACH = 1.3;
+static const float COOL_REACH = 2.2;
+
+//The whole net's blue is brighter round the falling ball than across the rest: this share everywhere, the rest gathered
+static const float COOL_SPREAD = 0.55;
 
 //The wave: a shallow brightness ripple travelling along every beam, so the grid reads as energized
 //rather than as painted lines. Shallow on purpose - the alarm is the PULSE, which arrives whole in
@@ -53,6 +75,7 @@ struct LaserVertexOutput
     float4 Position : SV_POSITION;
     float4 Beam : TEXCOORD0;        //(side x half-width, along, half-width, gain)
     float3 Extra : TEXCOORD1;       //(distance along the path in world units - the wave's coordinate, fade-in, fade-out)
+    float3 World : TEXCOORD2;       //the point of the path, world frame: what the spots' tints are measured from
 };
 
 LaserVertexOutput LaserVS(LaserVertexInput input)
@@ -81,6 +104,7 @@ LaserVertexOutput LaserVS(LaserVertexInput input)
     //A beam's half-width is the same at all four corners, and the quotient is the side it always was.
     output.Beam = float4(input.Data.x * halfWidth, along, halfWidth, input.Data.w);
     output.Extra = float3(input.Fade.z, input.Fade.xy);
+    output.World = input.Position;
 
     return output;
 }
@@ -102,19 +126,42 @@ float4 LaserPS(LaserVertexOutput input) : COLOR
     //narrower - a pencil as hot as a beam where it leaves the lens, a red haze where it lands.
     float gain = input.Beam.w;
 
+    //The spots (#1355): how hot this point is for the nearest cut, and how blue for the nearest ball falling through
+    float hot = 0.0;
+    float cool = 0.0;
+    [unroll] for (int i = 0; i < MAX_SPOTS; i++)
+    {
+        float4 spot = Spots[i];
+        float d = distance(input.World, spot.xyz);
+        float nearHot = saturate(1.0 - d / HOT_REACH);
+        float nearCool = saturate(1.0 - d / COOL_REACH);
+        hot = max(hot, nearHot * nearHot * saturate(spot.w));
+        cool = max(cool, nearCool * nearCool * saturate(-spot.w));
+    }
+
+    //The red net's colour here: blue round a falling ball, then hotter round a cut, orange at the edge to yellow-white over it
+    float3 tint = lerp(LaserColor, CoolColor, cool);
+    tint = lerp(tint, lerp(HotEdgeColor, HotCoreColor, hot), saturate(hot * 1.5));
+
+    //The whole net's blue on a dark net, gathered round the ball that lights it
+    float coolLight = CoolIntensity * (COOL_SPREAD + (1.0 - COOL_SPREAD) * cool);
+
     //No clip. Additive blending makes a zero-alpha pixel free, and a clip on a value scaled by the
     //pulsing intensity would sweep a hard edge in and out across every beam twice a second - the trap
     //ShotTrail.fx documents, made periodic.
-    float a = profile * endFade * LaserIntensity * wave * gain;
+    float shape = profile * endFade * wave * gain;
+    float a = shape * LaserIntensity;
+    float aCool = shape * coolLight;
 
     //The filament is the profile cubed - narrowed twice more, so the white stays a thread inside a red
     //glow instead of bleaching the whole beam; on a cone it goes with the square of the gain, so it is hot only
     //at the lens.
     float core = profile * profile * profile;
 
-    float3 color = LaserColor * a + CORE_WHITE * (core * endFade * LaserIntensity * wave * gain * gain);
+    float3 color = tint * a + CoolColor * aCool
+        + CORE_WHITE * (core * endFade * (LaserIntensity + coolLight) * wave * gain * gain);
 
-    return float4(color, a);
+    return float4(color, a + aCool);
 }
 
 technique LaserGrid

@@ -65,6 +65,8 @@ namespace BS3D.Tests
             ("GamePi/Shaders/Fireworks.fx", "Game/Effects/Fireworks.cs"),
             ("Wormhole.fx", "Game/Effects/Wormhole.cs"),
             ("GamePi/Shaders/Wormhole.fx", "Game/Effects/Wormhole.cs"),
+            ("LaserGrid.fx", "Game/Effects/LaserNetSpots.cs"),
+            ("GamePi/Shaders/LaserGrid.fx", "Game/Effects/LaserNetSpots.cs"),
         };
 
         /// <summary>One constant under a name of its own on each side.</summary>

@@ -13,7 +13,7 @@ Everything the game says back to the player: the HUD, the tutorial, the sound, t
 - [A bomb goes off](game-feedback/bomb-blast.md) — what makes the blast possible and the effect itself.
 - [A cut is made](game-feedback/cut-staging.md) — the Cut's press, flight, severing and fall: what each beat draws, sounds and asks of the pad, the slash (the blasts' blade style), why nothing of it slows the world (#1046), the clocks, `cutshot=`.
 - [The Prism is a moment](game-feedback/prism-staging.md) — the Prism's press and a rainbow ball's flight and impact: the charge at the muzzle, the burst of rainbow plasma (the blasts' third style), why its radiances are a little over 1, its light, the award's wait, the sounds it borrows from the Cut, how to look at it.
-- [The ceiling and the floor alarms](game-feedback/ceiling-and-floor-alarms.md) — the ceiling announcing its step, and the laser grid on the floor.
+- [The ceiling and the floor alarms](game-feedback/ceiling-and-floor-alarms.md) — the ceiling announcing its step, and the laser grid on the floor: its red, its blue for a released ball falling through and its hotter shade round the cluster's cut (#1355).
 - [Sound: placement, voices and the mix](game-feedback/sound-placement-and-mix.md) — `Apply3D` and the distance split, `VoiceRing`, the voice limit on Android and which sound gives way (`VoiceBudget`), the call order and the NaN trap, the stereo image, the listener, the volume rows.
 - [The sound effects](game-feedback/sound-effects.md) — the rules a sound keeps, how a bake is built, the sounds and the generated recordings.
 - [The easter eggs](game-feedback/easter-eggs.md) — the sleeping gun, the secret shot code, the Konami code, the birthday, the code word and the wormhole.
