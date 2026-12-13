@@ -20,6 +20,12 @@ Pravidla:
 
 ---
 
+## 2026-12-14 — #1369 Neon City: LED pásek místo pruhu přes okna — desktop RDT-PC, Claude Code
+
+- Hotovo: #1369, volba majitele „tenký LED pásek“. `NeonStrip` v `City.fxh` (CityPS i CityFarPS): čára kontrastní barvy na hraně patra v parapetu mezi dvěma řadami oken, ±0,09 j., nejvýš 0,8 poloviny parapetu, takže nikdy nesahá na sklo; třetina věží, výška hashovaná a přichycená k nejbližší hraně řad boxu. Box-filtr přes pixel.
+- Cena: 6,15 → 6,19 ms (Testbed, 7680×3000, tři páry).
+- Otevřené: verdict-eye.
+
 ## 2026-12-14 — #1370 střešní prvky jen na volné střeše — desktop RDT-PC, Claude Code
 
 - Hotovo: #1370. Buňky střechy pod vyšším boxem téže věže se zaberou dřív, než se losuje (`RisingOver` z `City.Plots`); stožár, talíře a 5G jen na nejvyšší střeše věže, stožáry jen na vrcholcích panoramatu (`Standouts`); neonové extra kusy jen klimatizace. Neon City na věž: talíře 1,60 → 0,23, 5G 0,88 → 0,14, stožáry 233 → 48 na město.
