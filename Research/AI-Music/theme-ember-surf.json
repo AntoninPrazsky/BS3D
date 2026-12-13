@@ -1,14 +1,77 @@
 {
-  "file": "theme-ember-surf.wav",
-  "created": "2026-09-23",
-  "issue": 486,
-  "family": "ember",
-  "chapter": "The Coil (desert) - Ember: E minor 134 rock, plus the punk set",
-  "purpose": "Master of Game/Music/ember-surf.ogg, one of the ember family's recordings (#486): written from this file by Tools/MusicBake --tracks --masters <this folder>, brought to the themes' loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository; this sidecar is committed beside the .ogg.",
-  "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-486.ps1 -> generate-music.ps1 -Loop -NoCotCaption",
-  "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
-  "license": "ACE-Step 1.5: MIT (code and weights)",
-  "request": {
+ "file": "ember-surf.ogg",
+ "created": "2026-12-13T21:26:23",
+ "generator": "ACE Music V1 Flash v0.1.1 (C++ Vulkan backend, --bits 16), Tools/Generation/generate-music-flash.py",
+ "license": "ACE Music v1 Flash Community License; the outputs are ours (section 6.2); credit \"ACE Music\" linked to https://acemusic.ai on the About page and the download page (#1364, #1366)",
+ "issue": 1364,
+ "request": {
+  "caption": "Fast surf rock instrumental: reverb-drenched tremolo-picked electric guitar melody, driving tom-heavy drums, walking bass, twangy and urgent, a tight powerful band recorded in the studio, perfectly in tune, staying inside the key, deep full bass and a warm low end, modern polished studio production, the full band playing throughout from the first bar to the last, no vocals",
+  "lyrics": "",
+  "bpm": 150.0,
+  "keyscale": "E minor",
+  "duration": 240.0,
+  "seed": 13643,
+  "instrumental": true
+ },
+ "plan": {
+  "caption": "An energetic instrumental surf-rock track driven by twangy electric guitars drenched in spring reverb and tremolo picking. The song kicks off with an iconic descending guitar riff that sets a driving, upbeat tone. A tight rhythm section provides the foundation, featuring a solid bassline locked into a classic rockabilly-style drum beat full of sharp snare hits and ride cymbal crashes. The lead guitar delivers catchy melodic hooks using double-stops and slides, punctuated by rhythmic chord stabs from a second guitar. The arrangement includes dynamic shifts like brief breakdowns where arpeggiated figures create tension before slamming back into the main theme for powerful, anthemic finish.",
+  "lyrics": "",
+  "duration_seconds": 240.0,
+  "bpm": 150,
+  "timesignature": "4",
+  "keyscale": "E minor",
+  "vocal_language": "unknown",
+  "caption_source": "cot"
+ },
+ "plan_metadata": {
+  "caption": "An energetic instrumental surf-rock track driven by twangy electric guitars drenched in spring reverb and tremolo picking. The song kicks off with an iconic descending guitar riff that sets a driving, upbeat tone. A tight rhythm section provides the foundation, featuring a solid bassline locked into a classic rockabilly-style drum beat full of sharp snare hits and ride cymbal crashes. The lead guitar delivers catchy melodic hooks using double-stops and slides, punctuated by rhythmic chord stabs from a second guitar. The arrangement includes dynamic shifts like brief breakdowns where arpeggiated figures create tension before slamming back into the main theme for powerful, anthemic finish.",
+  "bpm": 150,
+  "keyscale": "E minor",
+  "timesignature": "4",
+  "duration": 240,
+  "language": "unknown"
+ },
+ "render_seconds": 204.6,
+ "rendered_seconds": 239.9,
+ "loop_window": [
+  120.0,
+  180.0
+ ],
+ "loop_seconds": 137.6,
+ "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\ember-surf~s13643.wav: 137.6s loop = source 48.50s..186.10s (86.01 bars at 150.0 bpm), crossfade 0.80s | context match 0.592 (best 0.626) | crossfade rhythm r=0.82 vs the track a bar later r=0.70: in time | spectrum cos=0.55",
+ "family": "ember",
+ "chapter": "The Coil",
+ "scene": "Desert",
+ "place": 10,
+ "candidate_for": "ember-surf",
+ "from_brief": {
+  "caption": "Fast surf rock instrumental: reverb-drenched tremolo-picked electric guitar melody, driving tom-heavy drums, walking bass, twangy and urgent, no vocals",
+  "negative": "vocals, singing, audience applause, crowd noise, live recording"
+ },
+ "reseeded": "seed 13641 ended its song early (rendered 84.6 s / 32.6 s of 240 asked), so candidate A is seed 13643",
+ "master": "masters-1364/ember-surf~s13643.wav (outside the repository; its render ember-surf~s13643.raw.wav beside it)",
+ "chosen": {
+  "by": "the owner, on the listening page",
+  "date": "2026-12-13",
+  "answer": "a",
+  "note": "",
+  "page": "https://claude.ai/artifact/47HNbvxsFvLydcDu3tMWPM",
+  "flags": [],
+  "round": "second: on the first page the owner kept today's over A (seed 13641, a 19 s loop of a song Flash ended at 32.6 s) and B (13642), asking for more versions; on the second he heard 13643 (this), 13644, 13645 and 13646 against today's"
+ },
+ "replaces": {
+  "why": "the owner preferred this ACE Music V1 Flash candidate to it (#1364)",
+  "sidecar": {
+   "file": "theme-ember-surf.wav",
+   "created": "2026-09-23",
+   "issue": 486,
+   "family": "ember",
+   "chapter": "The Coil (desert) - Ember: E minor 134 rock, plus the punk set",
+   "purpose": "Master of Game/Music/ember-surf.ogg, one of the ember family's recordings (#486): written from this file by Tools/MusicBake --tracks --masters <this folder>, brought to the themes' loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository; this sidecar is committed beside the .ogg.",
+   "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-486.ps1 -> generate-music.ps1 -Loop -NoCotCaption",
+   "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
+   "license": "ACE-Step 1.5: MIT (code and weights)",
+   "request": {
     "caption": "Fast surf rock instrumental: reverb-drenched tremolo-picked electric guitar melody, driving tom-heavy drums, walking bass, twangy and urgent, no vocals",
     "lm_negative_prompt": "vocals, singing, audience applause, crowd noise, live recording",
     "instrumental": true,
@@ -18,12 +81,56 @@
     "keyscale": "E minor",
     "inference_steps": 8,
     "output_format": "wav32"
-  },
-  "post_process": "loop_crossfade.py: a whole-bar loop cut out of the render's body (the untouched render kept as .raw.wav beside it)",
-  "loop_log": [
+   },
+   "post_process": "loop_crossfade.py: a whole-bar loop cut out of the render's body (the untouched render kept as .raw.wav beside it)",
+   "loop_log": [
     "Wrote theme-ember-surf.wav: 76.6s loop = source 18.84s..95.45s (32.02 bars at 100.3 bpm), crossfade 1.20s | context match 0.529 (best 0.571) | crossfade rhythm r=0.38 vs the track a bar later r=0.25: in time | spectrum cos=0.62"
-  ],
-  "measured": "generate-music.ps1 end to end 62.3 s (ace-lm + ace-synth + loop cut)",
-  "rendered": true,
-  "recut": "the first cut on the requested 150 bpm grid came out BELOW the track's own timekeeping; recut on a 100 bpm grid (the model rendered the piece at another metre than asked), which the cutter rates in time"
+   ],
+   "measured": "generate-music.ps1 end to end 62.3 s (ace-lm + ace-synth + loop cut)",
+   "rendered": true,
+   "recut": "the first cut on the requested 150 bpm grid came out BELOW the track's own timekeeping; recut on a 100 bpm grid (the model rendered the piece at another metre than asked), which the cutter rates in time"
+  }
+ },
+ "alternatives": [
+  {
+   "seed": 13641,
+   "loop": "ember-surf~s13641.wav",
+   "loop_seconds": 19.4,
+   "rendered_seconds": 32.6,
+   "flags": [],
+   "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\ember-surf~s13641.wav: 19.4s loop = source 4.45s..23.90s (11.97 bars at 147.7 bpm), crossfade 0.81s | context match 0.344 (best 0.389) | crossfade rhythm r=0.69 vs the track a bar later r=0.62: in time | spectrum cos=0.35 | no cut inside 120-180 s, searched them all"
+  },
+  {
+   "seed": 13642,
+   "loop": "ember-surf~s13642.wav",
+   "loop_seconds": 149.8,
+   "rendered_seconds": 239.8,
+   "flags": [],
+   "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\ember-surf~s13642.wav: 149.8s loop = source 36.65s..186.45s (95.96 bars at 153.7 bpm), crossfade 0.78s | context match 0.324 (best 0.371) | crossfade rhythm r=0.68 vs the track a bar later r=0.72: in time | spectrum cos=0.56"
+  },
+  {
+   "seed": 13644,
+   "loop": "ember-surf~s13644.wav",
+   "loop_seconds": 104.7,
+   "rendered_seconds": 239.7,
+   "flags": [],
+   "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\_ember-surf~s13644~try.wav: 104.7s loop = source 55.49s..160.20s (64.02 bars at 146.7 bpm), crossfade 0.82s | context match 0.357 (best 0.357) | crossfade rhythm r=0.65 vs the track a bar later r=0.71: in time | spectrum cos=0.46"
+  },
+  {
+   "seed": 13645,
+   "loop": "ember-surf~s13645.wav",
+   "loop_seconds": 177.4,
+   "rendered_seconds": 240.0,
+   "flags": [],
+   "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\ember-surf~s13645.wav: 177.4s loop = source 6.61s..184.00s (116.99 bars at 158.3 bpm), crossfade 0.76s | context match 0.324 (best 0.370) | crossfade rhythm r=0.57 vs the track a bar later r=0.62: in time | spectrum cos=0.01"
+  },
+  {
+   "seed": 13646,
+   "loop": "ember-surf~s13646.wav",
+   "loop_seconds": 134.0,
+   "rendered_seconds": 239.4,
+   "flags": [],
+   "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\ember-surf~s13646.wav: 134.0s loop = source 39.36s..173.40s (84.03 bars at 150.5 bpm), crossfade 0.80s | context match 0.492 (best 0.531) | crossfade rhythm r=0.35 vs the track a bar later r=0.36: in time | spectrum cos=0.17"
+  }
+ ]
 }
