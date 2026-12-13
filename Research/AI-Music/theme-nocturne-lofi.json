@@ -1,28 +1,117 @@
 {
-    "file":  "theme-nocturne-lofi.wav",
-    "created":  "2026-09-23",
-    "issue":  486,
-    "family":  "nocturne",
-    "chapter":  "The Reveal (cavern) - Nocturne: smooth jazz, swung, 96",
-    "purpose":  "Master of Game/Music/nocturne-lofi.ogg, one of the nocturne family\u0027s recordings (#486): written from this file by Tools/MusicBake --tracks --masters \u003cthis folder\u003e, brought to the themes\u0027 loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository; this sidecar is committed beside the .ogg.",
-    "generator":  "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-486.ps1 -\u003e generate-music.ps1 -Loop -NoCotCaption",
-    "format":  "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model\u0027s fixed native rate",
-    "license":  "ACE-Step 1.5: MIT (code and weights)",
-    "request":  {
-                    "caption":  "Lo-fi jazz hop instrumental: laid-back boom-bap drums, jazzy Rhodes chords, mellow saxophone phrases, tape hiss warmth, cozy and subterranean, no vocals",
-                    "lm_negative_prompt":  "vocals, singing, audience applause, crowd noise, live recording",
-                    "instrumental":  true,
-                    "use_cot_caption":  false,
-                    "duration":  120,
-                    "bpm":  82,
-                    "keyscale":  "F minor",
-                    "inference_steps":  8,
-                    "output_format":  "wav32"
-                },
-    "post_process":  "loop_crossfade.py: a whole-bar loop cut out of the render\u0027s body (the untouched render kept as .raw.wav beside it)",
-    "loop_log":  [
-                     "Wrote C:\\Users\\panrd\\AI\\output\\masters-486\\theme-nocturne-lofi.wav: 82.0s loop = source 12.75s..94.70s (28.02 bars at 82.1 bpm), crossfade 1.46s | context match 0.930 (best 0.977) | crossfade rhythm r=0.95 vs the track a bar later r=0.88: in time | spectrum cos=0.97"
-                 ],
-    "measured":  "generate-music.ps1 end to end 59.6 s (ace-lm + ace-synth + loop cut)",
-    "rendered":  true
+ "file": "nocturne-lofi.ogg",
+ "created": "2026-12-13T19:31:13",
+ "generator": "ACE Music V1 Flash v0.1.1 (C++ Vulkan backend, --bits 16), Tools/Generation/generate-music-flash.py",
+ "license": "ACE Music v1 Flash Community License; the outputs are ours (section 6.2); credit \"ACE Music\" linked to https://acemusic.ai on the About page and the download page (#1364, #1366)",
+ "issue": 1364,
+ "request": {
+  "caption": "Lo-fi jazz hop instrumental: laid-back boom-bap drums, jazzy Rhodes chords, mellow saxophone phrases, tape hiss warmth, cozy and subterranean, fresh and contemporary, warm soft highs, perfectly in tune, staying inside the key, deep full bass and a warm low end, modern polished studio production, the full band playing throughout from the first bar to the last, no vocals",
+  "lyrics": "",
+  "bpm": 82.0,
+  "keyscale": "F minor",
+  "duration": 240.0,
+  "seed": 13642,
+  "instrumental": true
+ },
+ "plan": {
+  "caption": "A quintessential lo-fi hip-hop instrumental with a relaxed, jazzy atmosphere. The track is built upon a foundation of warm electric piano chords and a smooth, round bassline locked into a steady boom-bap drum groove complete with subtle vinyl crackle textures. A soulful alto saxophone takes center stage, delivering an expressive and melodic lead performance that weaves through intricate runs, trills, and emotive phrases. The arrangement flows seamlessly between composed themes and improvisational saxophone solos, maintaining a consistently chill and introspective mood throughout before fading out on the core loop.",
+  "lyrics": "",
+  "duration_seconds": 240.0,
+  "bpm": 82,
+  "timesignature": "4",
+  "keyscale": "F minor",
+  "vocal_language": "unknown",
+  "caption_source": "cot"
+ },
+ "plan_metadata": {
+  "caption": "A quintessential lo-fi hip-hop instrumental with a relaxed, jazzy atmosphere. The track is built upon a foundation of warm electric piano chords and a smooth, round bassline locked into a steady boom-bap drum groove complete with subtle vinyl crackle textures. A soulful alto saxophone takes center stage, delivering an expressive and melodic lead performance that weaves through intricate runs, trills, and emotive phrases. The arrangement flows seamlessly between composed themes and improvisational saxophone solos, maintaining a consistently chill and introspective mood throughout before fading out on the core loop.",
+  "bpm": 82,
+  "keyscale": "F minor",
+  "timesignature": "4",
+  "duration": 240,
+  "language": "unknown"
+ },
+ "render_seconds": 199.8,
+ "rendered_seconds": 239.8,
+ "loop_window": [
+  120.0,
+  180.0
+ ],
+ "loop_seconds": 140.5,
+ "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\_nocturne-lofi~s13642~try.wav: 140.5s loop = source 22.67s..163.15s (48.04 bars at 82.1 bpm), crossfade 1.46s | context match 0.220 (best 0.263) | crossfade rhythm r=0.75 vs the track a bar later r=0.84: in time | spectrum cos=0.59",
+ "family": "nocturne",
+ "chapter": "The Reveal",
+ "scene": "Cavern",
+ "place": 6,
+ "candidate_for": "nocturne-lofi",
+ "from_brief": {
+  "caption": "Lo-fi jazz hop instrumental: laid-back boom-bap drums, jazzy Rhodes chords, mellow saxophone phrases, tape hiss warmth, cozy and subterranean, no vocals",
+  "negative": "vocals, singing, audience applause, crowd noise, live recording"
+ },
+ "recut": {
+  "from_seconds": [
+   0,
+   200
+  ],
+  "window": [
+   120,
+   180
+  ],
+  "first_cut": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\nocturne-lofi~s13642.wav: 163.9s loop = source 65.92s..229.80s (56.05 bars at 82.1 bpm), crossfade 1.46s | context match 0.292 (best 0.340) | crossfade rhythm r=0.63 vs the track a bar later r=0.82: BELOW the track's own timekeeping -- listen | spectrum cos=0.66",
+  "why": "the first cut was flagged: BELOW"
+ },
+ "master": "masters-1364/nocturne-lofi~s13642.wav (outside the repository; its render nocturne-lofi~s13642.raw.wav beside it)",
+ "chosen": {
+  "by": "the owner, on the listening page",
+  "date": "2026-12-13",
+  "answer": "b",
+  "note": "",
+  "page": "https://claude.ai/artifact/B4JsU1BdXrFnecPAtPaT4w",
+  "flags": []
+ },
+ "replaces": {
+  "why": "the owner preferred this ACE Music V1 Flash candidate to it (#1364)",
+  "sidecar": {
+   "file": "theme-nocturne-lofi.wav",
+   "created": "2026-09-23",
+   "issue": 486,
+   "family": "nocturne",
+   "chapter": "The Reveal (cavern) - Nocturne: smooth jazz, swung, 96",
+   "purpose": "Master of Game/Music/nocturne-lofi.ogg, one of the nocturne family's recordings (#486): written from this file by Tools/MusicBake --tracks --masters <this folder>, brought to the themes' loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository; this sidecar is committed beside the .ogg.",
+   "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-486.ps1 -> generate-music.ps1 -Loop -NoCotCaption",
+   "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
+   "license": "ACE-Step 1.5: MIT (code and weights)",
+   "request": {
+    "caption": "Lo-fi jazz hop instrumental: laid-back boom-bap drums, jazzy Rhodes chords, mellow saxophone phrases, tape hiss warmth, cozy and subterranean, no vocals",
+    "lm_negative_prompt": "vocals, singing, audience applause, crowd noise, live recording",
+    "instrumental": true,
+    "use_cot_caption": false,
+    "duration": 120,
+    "bpm": 82,
+    "keyscale": "F minor",
+    "inference_steps": 8,
+    "output_format": "wav32"
+   },
+   "post_process": "loop_crossfade.py: a whole-bar loop cut out of the render's body (the untouched render kept as .raw.wav beside it)",
+   "loop_log": [
+    "Wrote C:\\Users\\panrd\\AI\\output\\masters-486\\theme-nocturne-lofi.wav: 82.0s loop = source 12.75s..94.70s (28.02 bars at 82.1 bpm), crossfade 1.46s | context match 0.930 (best 0.977) | crossfade rhythm r=0.95 vs the track a bar later r=0.88: in time | spectrum cos=0.97"
+   ],
+   "measured": "generate-music.ps1 end to end 59.6 s (ace-lm + ace-synth + loop cut)",
+   "rendered": true
+  }
+ },
+ "alternatives": [
+  {
+   "seed": 13641,
+   "loop": "nocturne-lofi~s13641.wav",
+   "loop_seconds": 125.9,
+   "rendered_seconds": 240.0,
+   "flags": [],
+   "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\nocturne-lofi~s13641.wav: 125.9s loop = source 58.89s..184.75s (43.04 bars at 82.1 bpm), crossfade 1.46s | context match 0.209 (best 0.258) | crossfade rhythm r=0.75 vs the track a bar later r=0.64: in time | spectrum cos=0.54"
+  }
+ ],
+ "bake": {
+  "trim_db": -1.0,
+  "why": "#1364: this Flash loop decoded to a post-codec peak of +1.34 dBFS untrimmed, +1.25 trimmed 0.5 dB, +0.86 at 1 dB and +0.64 at 1.5 dB; the game's decode headroom absorbs +1.50, and the margin it was chosen for (0.95 of full scale after it, MusicDecodeHeadroomTests) holds up to about +1.05"
+ }
 }
