@@ -338,6 +338,21 @@ namespace Prazsky.Core.Render
         /// lava's rivers included (they are drawn on the ground, not over it); the island stands in it with no bank.</summary>
         internal static SceneSolids Volcano(VolcanoLava lava) => new(lava.GroundHeight);
 
+        /// <summary>
+        /// Mars's clearing, out to <see cref="MarsTerrainConfig.ClearingRadius"/>: the plain at its level, the big craters and the
+        /// mesas (<see cref="OffworldGround.MarsBigCraters"/>, <see cref="OffworldGround.MarsMesa"/>, exact copies of the
+        /// shader's), under the bank. The crater field and the stone lattice ramp in past the clearing and have no CPU copy, so
+        /// the ground ends there and a ball past it falls as it did.
+        /// </summary>
+        /// <param name="bankSeed">The seed the bank was built with, on the flat plain.</param>
+        internal static SceneSolids Mars(MarsTerrainConfig terrain, int bankSeed)
+        {
+            float Plain(float x, float z) => terrain.LevelY;
+            float Ground(float x, float z) => terrain.LevelY + OffworldGround.MarsBigCraters(x, z, terrain) + OffworldGround.MarsMesa(x, z, terrain);
+            return new SceneSolids((x, z) => MathF.Max(Ground(x, z), IslandBerm.SurfaceY(Plain, bankSeed, x, z)), terrain.ClearingRadius,
+                null, null, null);
+        }
+
         /// <summary>The savanna: its plain under the bank, whose seed is the planting's (<see cref="SavannaScatter"/>).</summary>
         /// <param name="bankSeed">The seed the bank was built with.</param>
         internal static SceneSolids Savanna(SavannaSceneConfig config, int bankSeed) =>

@@ -20,14 +20,14 @@ Pravidla:
 
 ---
 
-## 2026-12-13 — #1345 kolize: Měsíc, outback, savana, polární led, tropy, sopka — notebook ThinkPad, Claude Code
+## 2026-12-13 — #1345 kolize: Měsíc, outback, savana, polární led, tropy, sopka, Mars — notebook ThinkPad, Claude Code
 
-- Hotovo, `collidercheck` PASS všude: Měsíc (pláň z mřížky, kameny nad `SceneSolids.MIN_RISE`, tyč vlajky), outback (zem s útvary, kmeny, bloky), savana (kmeny, termitiště, balvany i ohniště), polární led (zem z mřížky, tábor jako krabice a válce), tropy (kmeny palem jako pět válců podél ohybu, skály u vody).
-- ⚠ Kopjový balvan na užší kolizi spodního visel nad mezerou: `TryRockSolid` ho protáhne do země; kámen u ostrova se měří i s náspem. Našel to `SavannaSolidsTests`.
+- Hotovo, `collidercheck` PASS všude: Měsíc, outback, savana, polární led, tropy, sopka; Mars jen v mýtině do 90 (dál chybí CPU kopie `MarsHeight`).
+- ⚠ Kopjový balvan na užší kolizi spodního visel nad mezerou: `TryRockSolid` ho protáhne do země; kámen u ostrova se měří i s náspem (`SavannaSolidsTests`).
 - ⚠ Útes outbacku je jedna vzdálená ploška: test země pod ní kuličku nepouští (`OnACliff`).
+- ⚠ Jednostranné trojúhelníky (kužely sopky) `collidercheck` nezkouší; drží je `VolcanoConeSolidsTests`.
 - ⚠ V laguně kulička klesne pod neprůhlednou vodu bez šplouchnutí; voda (i moře) čeká na majitele.
-- Sopka: zem ze zrcadla (mřížka se mění s úrovní), bloky, bomby a struskové kužely jako trojúhelníky (`VolcanoConeSolidsTests`).
-- Zbývá: Mars (nemá zrcadlo), moře, Potato.
+- Zbývá: Mars za mýtinou, moře, Potato.
 
 ## 2026-12-13 — #1345 kolize scenérie, les — notebook ThinkPad, Claude Code
 
