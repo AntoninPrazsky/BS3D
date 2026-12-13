@@ -1,4 +1,6 @@
+using Prazsky.Core.Render;
 using System;
+using System.Collections.Generic;
 
 namespace Prazsky.BS3D.Levels
 {
@@ -293,6 +295,101 @@ namespace Prazsky.BS3D.Levels
 
                 return false;
             }
+        }
+
+        /// <summary>Whether the player has ever started this entry (#1371): see <see cref="PlayerProgress.Started"/>.</summary>
+        public bool LevelStarted(int index) =>
+            progress != null && set != null && index >= 0 && index < set.Count
+            && progress.WasStarted(set.Levels[index].File);
+
+        /// <summary>
+        /// The entry New Game opens on a save with nothing in it (<c>BS3DGame.NewGameOrContinue</c>): the first. What a fresh
+        /// profile's menu hangs (#1371).
+        /// </summary>
+        public const int NEW_GAME_LEVEL = 0;
+
+        /// <summary>
+        /// Whether the save has <b>played</b> anything at all: a level cleared, skipped or only started (#1371). Not
+        /// <see cref="HasProgress"/>, which a start does not turn: a level lost is not progress, but it is a level the player has
+        /// seen.
+        /// </summary>
+        public bool HasPlayed
+        {
+            get
+            {
+                if (set == null) return false;
+
+                for (int i = 0; i < set.Count; i++)
+                    if (LevelFinished(i) || LevelStarted(i)) return true;
+
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Whether the front end's preview may hang this entry (#1371, the owner's ruling of 2026-12-13): a level the player has
+        /// <b>cleared, skipped or at least started</b>, so the menu shows only what the player has seen. On a save that has played
+        /// nothing at all, the level New Game opens (<see cref="NEW_GAME_LEVEL"/>), so a first launch still hangs a map. The
+        /// debug unlock (#349) opens every entry here as it does on the picker. It replaced "any unlocked entry, played or not"
+        /// (#266), under which the menu hung the next level, never seen.
+        /// </summary>
+        public bool IsLevelPreviewable(int index) => PreviewableGiven(index, HasPlayed);
+
+        private bool PreviewableGiven(int index, bool played) =>
+            set != null && index >= 0 && index < set.Count
+            && (unlockAll || LevelFinished(index) || LevelStarted(index) || (!played && index == NEW_GAME_LEVEL));
+
+        /// <summary>
+        /// The entries the front end's random roll may hang over <paramref name="scene"/> (#1371): the previewable ones
+        /// (<see cref="IsLevelPreviewable"/>) of every chapter played in that scene, so the map on screen is the scene's own and
+        /// one the player has seen. A scene no chapter uses, or whose chapters hold nothing played, gives none: the front end then
+        /// stands bare, the island and the glass, rather than hang another chapter's map in it. A set that names no chapter at
+        /// all takes its previewable entries whatever the scene, as the launch roll then draws every scene.
+        /// </summary>
+        /// <param name="chapterScenes">The set's chapters and their scenes, <see cref="LevelSet.ChapterScenes"/>.</param>
+        /// <param name="scene">The scene on screen.</param>
+        /// <param name="pool">Cleared, then filled in set order.</param>
+        public void MenuPreviewPool(IReadOnlyList<(int First, SceneKind Scene)> chapterScenes, SceneKind scene, List<int> pool)
+        {
+            pool.Clear();
+            if (set == null) return;
+
+            bool played = HasPlayed;
+
+            if (chapterScenes.Count == 0)
+            {
+                for (int i = 0; i < set.Count; i++)
+                    if (PreviewableGiven(i, played)) pool.Add(i);
+
+                return;
+            }
+
+            foreach ((int first, SceneKind chapterScene) in chapterScenes)
+            {
+                if (chapterScene != scene) continue;
+
+                set.BlockRange(first, out int start, out int last);
+                for (int i = start; i <= last; i++)
+                    if (PreviewableGiven(i, played)) pool.Add(i);
+            }
+        }
+
+        /// <summary>
+        /// Whether the chapter that opens at <paramref name="first"/> holds an entry the front end may hang
+        /// (<see cref="IsLevelPreviewable"/>): what the launch scene is drawn from (#1371), so a launch does not open on a scene
+        /// whose map would stand bare.
+        /// </summary>
+        public bool ChapterHasPreview(int first)
+        {
+            if (set == null || first < 0 || first >= set.Count) return false;
+
+            bool played = HasPlayed;
+            set.BlockRange(first, out int start, out int last);
+
+            for (int i = start; i <= last; i++)
+                if (PreviewableGiven(i, played)) return true;
+
+            return false;
         }
 
         /// <summary>
