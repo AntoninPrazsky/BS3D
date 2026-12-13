@@ -20,6 +20,15 @@ Pravidla:
 
 ---
 
+## 2026-12-13 — #1367 #1368 #1369 #1370 #1371 #1372 poznámky majitele: kamera pádu, Neon City, menu — desktop RDT-PC, Claude Code
+
+- Hotovo: šest poznámek, šest issues, jen založeno. Kamera pádu se třese (#1367), šedé okraje desek v Neon City (#1368), pruhy přes okna (#1369), střešní prvky v nástavbách a jejich počet (#1370), mapa v menu z kapitoly scény a jen z dohraných nebo zahájených levelů (#1371), šikmý pohled v průletu nad sklem (#1372).
+- #1371 nahrazuje pravidla #249 (scéna nepatří mapě) a #266 (jakýkoli odemčený level); komentáře jsou na obou.
+- ⚠ Okraj desek v Neon City je šedý, protože akcent bere zadní světlo ze zenitu oblohy (hnědá zatažená noc) a scéna nemá vlastní rig. Změřeno (145, 141, 138), louka (136, 148, 160).
+- ⚠ Uložená hra nezná „zahájený“ level, jen dohraný a přeskočený. `Stats.json` se zpět číst nesmí.
+- ⚠ Střechy se zdobí po boxech, ne po věžích. Mřížka neví o patrech, která na střeše stojí.
+- Otevřené: všech šest čeká na převzetí.
+
 ## 2026-12-13 — #1364 hudba Flash, všech 70 míst — desktop, Claude Code
 
 - Hotovo: všech 70 míst sedmi kapitol hraje majitelův výběr z ACE Music V1 Flash (merge c67071db až po juggler). Odkaz „ACE Music“ je na About, v README a v patičce webu. Generátor je `Tools/Generation/generate-music-flash.py`.
