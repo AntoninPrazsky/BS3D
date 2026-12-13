@@ -136,8 +136,8 @@ namespace BS3D.Tests
         /// Balls dropped round the island, from its foot out to 120 units, come to lie on the ground that is drawn: none
         /// passes through to the kill plane and none hangs over the ground or stands in it. The allowance is a ball on a
         /// slope (its centre stands off the ground along the slope's normal, not straight up) and the collider's flat
-        /// facets under a curved field, which grow with the distance. Only within the ground's reach: Mars's ends at its
-        /// clearing. Seen to fail with the collider a unit under the ground it was built from, and with the triangles wound the other way (every ball falls through). No ball is set
+        /// facets under a curved field, which grow with the distance. Seen to fail with the collider a unit under the
+        /// ground it was built from, and with the triangles wound the other way (every ball falls through). No ball is set
         /// down at the foot of a cliff past the near rings (<c>OnACliff</c>: the outback's formations), where the facet
         /// across the wall stands over the foot and a ball set under it falls through its back; at most three of the 72,
         /// a rule seen to fire at nine with a test that took a hillside for a cliff.
@@ -172,9 +172,6 @@ namespace BS3D.Tests
                 {
                     float angle = (a + r * 0.37f) / 12f * MathF.Tau;
                     float x = radii[r] * MathF.Cos(angle), z = radii[r] * MathF.Sin(angle);
-
-                    //Not past the ground's reach (Mars's: its clearing), where nothing is there to lie on
-                    if (radii[r] > scenery.Solids.GroundReach - 2f) continue;
 
                     //Not at a cliff's foot (the outback's formations): there the collider is the facet across the wall, which
                     //stands over the foot, and a ball set down under it falls through its back. Few, or the rig says nothing
@@ -223,8 +220,7 @@ namespace BS3D.Tests
         /// grazing, it is never under it on any step and is on it at the end. What this holds is
         /// <see cref="SceneColliders.Hold"/>'s look ahead: the shot's swept collidable does not hold a ball against a mesh
         /// (see <see cref="SceneColliders"/>' remarks). Seen to fail without it (a shot 485 to 2462 units under the
-        /// ground in three of the scenes), and with the collider a unit low or wound the other way. Not Mars: its ground
-        /// ends at its clearing, and a shot that skips past it falls there, as it did before it had a collider.
+        /// ground in three of the scenes), and with the collider a unit low or wound the other way.
         /// </summary>
         [Theory]
         [InlineData("meadow")]
@@ -244,6 +240,7 @@ namespace BS3D.Tests
         [InlineData("potato-mountain")]
         [InlineData("potato-aurora")]
         [InlineData("potato-grid")]
+        [InlineData("mars")]
         public void AShotAtTheGunsSpeedStopsOnTheGround(string scene)
         {
             using Scenery scenery = new(Solids(scene));

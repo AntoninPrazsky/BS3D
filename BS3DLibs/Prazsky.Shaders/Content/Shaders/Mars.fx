@@ -343,3 +343,16 @@ technique MarsMoons
         PixelShader = compile PS_SHADERMODEL MarsMoonsPS();
     }
 };
+
+//--- The height probe (#590, #1362) ----------------------------------------------------------------------------
+
+//OffworldGround.MarsGround's field for the Testbed's mirrorcheck (see HeightProbe.fxh): the height MarsTerrainVS
+//displaces its grid by, MarsHeight with the mesas and the big craters it adds itself.
+float MarsProbeHeight(float2 p)
+{
+    float ejecta, rockShape, mesa;
+    return MarsHeight(p, ejecta, rockShape) + MesaField(p, mesa) + BigCraters(p, SunDirection).Height;
+}
+
+#define HEIGHT_PROBE_MIRRORED(p) MarsProbeHeight(p)
+#include "HeightProbe.fxh"

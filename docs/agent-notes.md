@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-13 — #1362 zem Marsu za mýtinou — notebook ThinkPad, Claude Code
+
+- CPU kopie `MarsHeight`: `OffworldGround.MarsGround` (krátery, mare, balvany, oblázky, mesy, velké krátery), sonda `HeightProbe` v `Mars.fx`. `mirrorcheck scene=mars` PASS 0,000106; dvě mutace FAIL (0,45 a 0,50).
+- Kolize Marsu stojí na nakreslené mřížce (`MarsBackdrop.DrawnGround`, 360 přes 1000) do `FAR_RADIUS`. `collidercheck` PASS, z 64 střel za mýtinou 1 ztracena (dřív 16).
+- ⚠ Bez cache vrcholů trvala stavba u ostrova 87–110 ms; s ní 57–61. Daleká část 150–160 ms v 17 snímcích, stejně jako u Měsíce.
+- ⚠ Mřížka 256 (Low) se od 360 liší až o 1,7 u balvanu (jeden bod z 800 přes jednotku).
+- Kameny zůstávají jen v mýtině; dál by mohly stát na `MarsGround`.
+
 ## 2026-12-13 — #1345 kolize: Měsíc, outback, savana, polární led, tropy, sopka, Mars, mřížka, Potato — notebook ThinkPad, Claude Code
 
 - `collidercheck` PASS: Měsíc, outback, savana, polární led, tropy, sopka, mřížka; Mars jen mýtina do 90 (chybí CPU kopie `MarsHeight`).

@@ -1,5 +1,6 @@
 //Mars.fx's height field (#1317): the crater octaves, the rocks and pebbles, the skyline's mesas, the big craters and
-//MarsHeight over them. TerrainMirror and OffworldGround compute parts of it again on the CPU.
+//MarsHeight over them. OffworldGround copies the height the vertex shader displaces by on the CPU (MarsGround, #1362: what
+//a ball lands on; mirrorcheck scene=mars holds the two together), and TerrainMirror parts of it.
 
 //One octave of craters: at most one per cell of a jittered lattice, and only the pixel's OWN cell is ever
 //read - the single-cell trick Moon.fx's craters, the space starfield and the meadow's wildflowers all use.

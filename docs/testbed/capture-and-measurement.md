@@ -91,7 +91,7 @@ Compares the current scene's terrain height on the GPU with `TerrainMirror`, the
 [mirrorcheck] forest n=65536 max|dh|=0.000069 mean|dh|=0.0000058 worst at (-510,186) over tolerance 0 of 65536 tol=0.01 PASS
 ```
 
-- **Exit code 0 pass, 1 fail, 2 no mirror in this scene**, so a script runs it per scene (`scene=forest mirrorcheck`). Eleven scenes have one: desert, mountains, outback, polar, savanna, tropical, meadow, forest, aurora, volcano, Moon.
+- **Exit code 0 pass, 1 fail, 2 no mirror in this scene**, so a script runs it per scene (`scene=forest mirrorcheck`). Twelve scenes have one: desert, mountains, outback, polar, savanna, tropical, meadow, forest, aurora, volcano, Moon, Mars.
 - The volcano adds a line for the drawn ground, which includes scoria the mirror leaves out by design; the verdict is on the massing and, since #748, the land past the field.
 - **The run's `[hash]` line says which rounding the mirrors used** (#1134: `HashRoundingProbe` asks the GPU at load, fused on the desktop, unfused on the laptop). A fail on a machine whose line says `no rounding agrees` is that machine's rounding, not the mirror's arithmetic ("The terrain mirrors" in `docs/scenes/terrain-grids-and-mirrors.md`).
 - **Run it on every mirrored scene after touching a terrain shader's height or its mirror.** Figures and current failures: "The terrain mirrors, in one copy and checked against the GPU" in `docs/scenes.md`.

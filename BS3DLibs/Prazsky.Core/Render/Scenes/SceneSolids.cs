@@ -339,18 +339,15 @@ namespace Prazsky.Core.Render
         internal static SceneSolids Volcano(VolcanoLava lava) => new(lava.GroundHeight);
 
         /// <summary>
-        /// Mars's clearing, out to <see cref="MarsTerrainConfig.ClearingRadius"/>: the plain at its level, the big craters and the
-        /// mesas (<see cref="OffworldGround.MarsBigCraters"/>, <see cref="OffworldGround.MarsMesa"/>, exact copies of the
-        /// shader's), under the bank. The crater field and the stone lattice ramp in past the clearing and have no CPU copy, so
-        /// the ground ends there and a ball past it falls as it did.
+        /// Mars: its ground as the grid draws it (<see cref="MarsBackdrop.DrawnGround"/>, on <see cref="OffworldGround.MarsGround"/>,
+        /// #1362), under the bank built on the flat plain.
         /// </summary>
         /// <param name="bankSeed">The seed the bank was built with, on the flat plain.</param>
         internal static SceneSolids Mars(MarsTerrainConfig terrain, int bankSeed)
         {
+            Func<float, float, float> drawn = MarsBackdrop.DrawnGround(terrain);
             float Plain(float x, float z) => terrain.LevelY;
-            float Ground(float x, float z) => terrain.LevelY + OffworldGround.MarsBigCraters(x, z, terrain) + OffworldGround.MarsMesa(x, z, terrain);
-            return new SceneSolids((x, z) => MathF.Max(Ground(x, z), IslandBerm.SurfaceY(Plain, bankSeed, x, z)), terrain.ClearingRadius,
-                null, null, null);
+            return new SceneSolids((x, z) => MathF.Max(drawn(x, z), IslandBerm.SurfaceY(Plain, bankSeed, x, z)));
         }
 
         /// <summary>
