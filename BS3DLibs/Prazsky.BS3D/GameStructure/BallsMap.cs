@@ -265,7 +265,9 @@ namespace Prazsky.BS3D.GameStructure
         /// asks (#70).
         /// </summary>
         /// <param name="cell">The cell, <b>only meaningful when this returns <c>true</c></b>.</param>
-        public bool TryFindEmptyCellNextTo(Vector3 position, XZLevel nextTo, out XZLevel cell)
+        /// <param name="skipLevel">A level no candidate is taken from, or -1 for none: <c>ShotPlacement</c> passes the top
+        /// level when a landing there would be hauled up to the glass (#1352).</param>
+        public bool TryFindEmptyCellNextTo(Vector3 position, XZLevel nextTo, out XZLevel cell, int skipLevel = -1)
         {
             cell = new XZLevel(-1, -1, -1);
 
@@ -273,7 +275,7 @@ namespace Prazsky.BS3D.GameStructure
 
             foreach (XZLevel candidate in GetNeighboringCells(nextTo, new XZLevel(StageSizeX, StageSizeZ, Levels)))
             {
-                if (_balls[candidate.X, candidate.Z, candidate.Level] != null) continue;
+                if (_balls[candidate.X, candidate.Z, candidate.Level] != null || candidate.Level == skipLevel) continue;
 
                 float distanceSquared = Vector3.DistanceSquared(GetRealCenteredPosition(candidate), position);
 
@@ -305,7 +307,8 @@ namespace Prazsky.BS3D.GameStructure
         /// </para>
         /// </summary>
         /// <param name="cell">The cell, <b>only meaningful when this returns <c>true</c></b>.</param>
-        public bool TryFindEmptyCellInSecondRing(Vector3 position, XZLevel nextTo, out XZLevel cell)
+        /// <param name="skipLevel">A level no candidate is taken from, or -1 for none (<see cref="TryFindEmptyCellNextTo"/>).</param>
+        public bool TryFindEmptyCellInSecondRing(Vector3 position, XZLevel nextTo, out XZLevel cell, int skipLevel = -1)
         {
             cell = new XZLevel(-1, -1, -1);
 
@@ -318,7 +321,7 @@ namespace Prazsky.BS3D.GameStructure
 
                 foreach (XZLevel candidate in GetNeighboringCells(neighbour, size))
                 {
-                    if (_balls[candidate.X, candidate.Z, candidate.Level] != null) continue;
+                    if (_balls[candidate.X, candidate.Z, candidate.Level] != null || candidate.Level == skipLevel) continue;
 
                     float distance = Vector3.DistanceSquared(GetRealCenteredPosition(candidate), position);
                     if (distance >= closest) continue;

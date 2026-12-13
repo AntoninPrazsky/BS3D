@@ -851,7 +851,9 @@ namespace Prazsky.BS3D.Physics
         /// It is not zero in general. A landing is put where the cluster hangs round the ball it struck
         /// (<c>ShotPlacement.CellWorldPosition</c>), so a struck ball that sags or is swung aside hands the new ball a glass
         /// socket already stretched by that much, and the solver then hauls the ball, and the group it has just joined, up to
-        /// the glass. The landing's own sockets to its neighbours start near their length; this one is the odd one out.
+        /// the glass. The landing's own sockets to its neighbours start near their length; this one is the odd one out, which is
+        /// why the solve offers no top-level cell it would start more than <c>ShotPlacement.MAX_GLASS_HAUL</c> open
+        /// (<c>ShotPlacement.RefusesTopLevel</c>, which asks this very measure).
         /// </para>
         /// </summary>
         /// <param name="ballPosition">Where the landed ball's body is put, world frame.</param>

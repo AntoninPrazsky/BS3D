@@ -45,7 +45,8 @@ namespace BS3D.Tools.LevelGen
         /// <summary>
         /// How far a top-level landing has to start from its glass socket's rest for the haul to count (#1352): a ball's
         /// width. The ceiling's socket is stiff, so the solver drags the new ball, and the group it has just joined, up to the
-        /// glass that far, in plain view.
+        /// glass that far, in plain view. The solve refuses a haul over <c>ShotPlacement.MAX_GLASS_HAUL</c>, the same width,
+        /// since the owner's ruling of 2026-12-13, so the flag now says that rule has stopped holding.
         /// </summary>
         internal const float HAUL_NOTABLE = 1f;
 

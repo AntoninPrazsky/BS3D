@@ -157,7 +157,8 @@ namespace BS3D.Tests
             PhysicsBall promisedAgainst = null;
             if (ShotPlacement.TryFindFirstHitCurved(_hung.Balls, muzzle, velocity, 2f * BallsConstraintsBuilder.BALL_RADIUS, null,
                     out PhysicsBall hit, out XVector3 contact, null, _crates, worldGravity: true, lead: Leads)
-                && ShotPlacement.TrySolveAgainstBall(_hung.Map, hit, contact, _hung.WorldOffset, out XZLevel cell, out _))
+                && ShotPlacement.TrySolveAgainstBall(_hung.Map, hit, contact, _hung.WorldOffset,
+                    _hung.Ceiling.Pose.Position.ToXna(), out XZLevel cell, out _))
             {
                 promised = cell;
                 promisedAgainst = hit;

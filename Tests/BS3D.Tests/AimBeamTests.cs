@@ -58,7 +58,8 @@ namespace BS3D.Tests
                     if (!ShotPlacement.TryFindFirstHitCurved(hung.Balls, muzzle, velocity, 2f * BallsConstraintsBuilder.BALL_RADIUS,
                             null, out PhysicsBall hit, out XVector3 contact, path, null, worldGravity: true)) continue;
 
-                    if (!ShotPlacement.TrySolveAgainstBall(hung.Map, hit, contact, hung.WorldOffset, out XZLevel cell,
+                    if (!ShotPlacement.TrySolveAgainstBall(hung.Map, hit, contact, hung.WorldOffset,
+                            hung.Ceiling.Pose.Position.ToXna(), out XZLevel cell,
                             out XVector3 drift)) continue;
 
                     XVector3 ghost = ShotPlacement.CellWorldPosition(hung.Map, cell, hung.WorldOffset, drift);

@@ -691,13 +691,14 @@ namespace Prazsky.BS3D.Physics
             //turn before any of the placement below, none of which applies to a round that leaves no ball behind
             if (physicsBall.Kind == BallKind.Cutter) return LandCutter(physicsBall, hitBall, contact);
 
-            solved = ShotPlacement.TrySolveAgainstBall(_map, hitBall, worldContact, _worldOffset, out cell,
+            Vector3 ceilingCentre = _ceiling.BodyReference.Pose.Position.ToXna();
+            solved = ShotPlacement.TrySolveAgainstBall(_map, hitBall, worldContact, _worldOffset, ceilingCentre, out cell,
                 out clusterDrift);
 
             //THE GHOST'S CELL, WHEN THE SHOT STRUCK THE BALL IT WAS SOLVED AGAINST (#1192): a cluster the last shot pushed
             //moves in the few steps this one flies, and a touch near the line between two free cells then picks the
             //other. The drift stays the one measured above: it is the hit ball's, and both cells are placed off it
-            if (solved && ShotPlacement.KeepsPromise(_map, hitBall, worldContact, _worldOffset, clusterDrift, cell,
+            if (solved && ShotPlacement.KeepsPromise(_map, hitBall, worldContact, _worldOffset, clusterDrift, ceilingCentre, cell,
                     physicsBall.PromisedCell, physicsBall.PromisedAgainst))
                 cell = physicsBall.PromisedCell.Value;
 
