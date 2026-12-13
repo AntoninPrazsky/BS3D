@@ -1198,11 +1198,14 @@ namespace BS3D.Screens
         /// <summary>
         /// The cluster's balls the floor's net goes through this frame, their centres (#1354): every ball within a radius of
         /// the net's plane, which is the ball its beams cut, found by the frame's one walk (<see cref="WalkCluster"/>) and at
-        /// most <see cref="LineSparkField.MAX_CROSSINGS"/>. Where the sparks are thrown from, and where the loss's lens keeps the
-        /// net (<see cref="NetCrossingPoint"/>). Only the cluster's: released balls are not in it.
+        /// most <see cref="LineSparkField.MAX_CROSSINGS"/>, an even sample over them all when there are more
+        /// (<see cref="EvenSample"/>), never the first the walk met. Where the sparks are thrown from and the net burns hot. Only
+        /// the cluster's: released balls are not in it. The sum and the count of them all, sampled or not, are where the loss's
+        /// lens keeps the net (<see cref="NetCrossingPoint"/>).
         /// </summary>
         private readonly Vector3[] _netCrossings = new Vector3[LineSparkField.MAX_CROSSINGS];
-        private int _netCrossingCount;
+        private int _netCrossingCount, _netCrossingsSeen;
+        private Vector3 _netCrossingSum;
 
         //Where the net turns blue and hot (#1355), worked out once a frame from the crossings above and the falling balls
         private readonly LaserNetSpots _netSpots = new();
@@ -2188,7 +2191,7 @@ namespace BS3D.Screens
             //And the net that lost the level goes on throwing sparks from every ball it is still cutting (#1354), for as long
             //as it stands; under any other page there is no net to cut with
             if (_laserGrid.HoldsTheLoss && _physicsBalls != null) WalkCluster(out _, out _);
-            else _netCrossingCount = 0;
+            else ForgetNetCrossings();
             _lineSparks.Update(elapsed, _netCrossings.AsSpan(0, _netCrossingCount), _laserGrid.PlaneY);
 
             //And the net's colours: a cleared level's last released balls still fall through it under the page (#1355)
@@ -2539,8 +2542,10 @@ namespace BS3D.Screens
 
         void IStandingGun.DrawGlass()
         {
-            //The emitters' lenses under the front end as well (#874), as the metal they are set in is
-            _emitters?.DrawLens(GraphicsDevice, Camera, Game.SceneEffectParams, LensLight(), _laserGrid.CoolLight);
+            //The emitters' lenses under the front end as well (#874), as the metal they are set in is. Without the net's blue
+            //(#1355): it answers a ball falling through the net, and the front end draws neither, nor steps the session that
+            //would let the blue go, so it stood frozen in the glass (review pass 25, #400)
+            _emitters?.DrawLens(GraphicsDevice, Camera, Game.SceneEffectParams, LensLight());
 
             Game.CannonRig.DrawGlass(Camera, _cannon.BarrelWorld(), Game.SceneEffectParams);
         }

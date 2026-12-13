@@ -286,6 +286,7 @@
     <Compile Include="..\..\Game\Effects\LineLossCinematic.cs" />
     <Compile Include="..\..\Game\Effects\LineSparkField.cs" />
     <Compile Include="..\..\Game\Effects\LaserNetSpots.cs" />
+    <Compile Include="..\..\Game\Effects\EvenSample.cs" />
     <!--#1040: the front end's pass at the gun - where the lens stands round it and the two guards (out of the cluster's sphere,
         inside the scene's open ground); pure geometry over Vector3, held against the shipped levels' own spheres.-->
     <Compile Include="..\..\Game\Screens\GunPass.cs" />

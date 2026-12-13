@@ -58,8 +58,10 @@ namespace BS3D.Tests
             Assert.InRange(live, capped * 0.8f, capped * 1.2f);
             Assert.True(capped < LineSparkField.POOL, "the pool is smaller than the cap burns");
 
-            //Seen to fire: uncapped, the sheet would burn many times as many
-            Assert.True(LineSparkField.MAX_CROSSINGS * LineSparkField.RATE * LineSparkField.LIFETIME > 2f * capped);
+            //The range above can tell a capped field from one that is not: uncapped, the sheet would burn more than the pool holds,
+            //and a full pool is past the range's top (the cap taken out was seen to fail it when this was written, #1354)
+            Assert.True(LineSparkField.MAX_CROSSINGS * LineSparkField.RATE * LineSparkField.LIFETIME > LineSparkField.POOL);
+            Assert.True(LineSparkField.POOL > capped * 1.2f, "a full pool is inside the range the cap is held to");
         }
 
         [Fact]

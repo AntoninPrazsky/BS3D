@@ -20,6 +20,21 @@ Pravidla:
 
 ---
 
+## 2026-12-13 — #400 průchod 25 (úzký) — notebook ThinkPad, Claude Code
+
+Tři čtenáři (Sonnet) dostali kód sloučení od průchodu 24, která neměla vlastní kontrolu: #1354, #1355, #1357, #1358, #1351, #1352, #1347, #1329, quiet-capture. Opraveno (větev `400-pass25`):
+- průchody sítí řezané na prvních 48 v pořadí procházení → `EvenSample` (rovnoměrný vzorek), cíl kamery z těžiště všech;
+- padající koule v pásmu sítě totéž;
+- pod hlavním menu modré čočky zamrzlé → bez modré;
+- jiskry po prohře na míče;
+- rozmazání koulí pod pohledem na hlaveň;
+- quiet-capture přehlédl poslední snímek běhu, který skončil sám;
+- komentář v ColliderCheck.
+
+⚠ Odmítnuté spuštění bez značky bezobslužného běhu čeká na skryté ploše na okno se zprávou: není to visící proces.
+
+Neopraveno: tvrdé zabití quiet-capture nechá hru běžet na skryté ploše (job object by pomohl).
+
 ## 2026-12-13 — #1357 alarm čáry na okrajích obrazovky a klávesnice — notebook ThinkPad, Claude Code
 
 Hotovo (větev `1357-line-siren`): během okna záchrany se okraje obrazovky a levý a pravý okraj klávesnice pomalu nadouvají červeně. Je to analogová „siréna“ 1,4 s mezi 0,35 a plnou silou, s náběhem 0,6 s a doběhem 0,3 s. `LineAlarm` (čistý, testy) drží jeden takt; `HoldLineDanger` drží zvuk řezání i alarm na stejných snímcích, včetně čekání na střelu a pohledu na hlaveň. Na klávesnici zůstávají Space a F1–F4. Ověřeno snímky v Neon City (okraj v okně, po záchraně bombou pryč), 4379 testů, mutace padají.
