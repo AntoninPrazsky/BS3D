@@ -121,5 +121,50 @@ namespace Prazsky.BS3D
 
             return false; //unreachable: pick < loadable, and loadable is the count of the loop's hits
         }
+
+        /// <summary>
+        /// The next colour for a magazine that must always be dealt something: <see cref="TryDraw"/> while any colour
+        /// hangs, and on an emptied field <b>one of the colours the level started with</b> (#1351), evenly, from
+        /// <paramref name="startingCounts"/> (a <see cref="Census"/> taken when the level was built). Only a level that
+        /// started with no matchable ball at all falls back to <paramref name="fallback"/>.
+        /// <para>
+        /// The empty field is not a corner case: it is every clear. The spare volley (#881) fires what the magazine deals
+        /// after the field has gone, so the rounds past the five already loaded are dealt here, and they are seen. A
+        /// fixed set of four (red, green, blue and white) fired colours a level never had.
+        /// </para>
+        /// <para>
+        /// <b>One number off <paramref name="random"/> per call on every branch</b>, so nothing dealt before the field
+        /// empties changes (#582): the hanging draw is <see cref="TryDraw"/>'s, which takes its one number only when it
+        /// draws, and each fallback takes its own.
+        /// </para>
+        /// </summary>
+        public static BallType Draw(ReadOnlySpan<int> counts, ReadOnlySpan<int> lowestLevels, int reachTop,
+            ReadOnlySpan<int> startingCounts, ReadOnlySpan<BallType> fallback, Random random)
+        {
+            if (TryDraw(counts, lowestLevels, reachTop, random, out BallType type)) return type;
+
+            int started = 0;
+            for (int i = 0; i < startingCounts.Length; i++)
+                if (startingCounts[i] > 0) started++;
+
+            if (started == 0)
+            {
+                if (fallback.IsEmpty) throw new ArgumentException("A deal needs a colour to fall back to.", nameof(fallback));
+
+                return fallback[random.Next(fallback.Length)];
+            }
+
+            int pick = random.Next(started);
+
+            for (int i = 0; i < startingCounts.Length; i++)
+            {
+                if (startingCounts[i] <= 0) continue;
+                if (pick == 0) return (BallType)(i + 1);
+
+                pick--;
+            }
+
+            throw new InvalidOperationException("unreachable: pick < started, and started is the count of the loop's hits");
+        }
     }
 }

@@ -432,6 +432,10 @@ namespace BS3D.Screens
 
             RecountBallTypes();
 
+            //The level's palette, taken before any shot can change the census: what the magazine deals from once the
+            //field is empty, which every clear reaches and the spare volley fires (#1351)
+            _ballsOfType.CopyTo(_startingBallsOfType, 0);
+
             //How often this level hands out a wildcard — BEFORE the refill below, which deals a full queue through
             //NextLoadedKind and so is already asking (#330). The count it is measured against is the new run's,
             //at zero by construction (#582).

@@ -1974,16 +1974,14 @@ namespace BS3D.Screens
         /// what a band holding nothing does; the draw is as even as it was and takes one number off the generator, so
         /// a level framed whole deals from its seed exactly what it dealt before.
         /// </para>
+        /// <para>
+        /// <b>On an emptied field, one of the colours the level started with</b> (<see cref="_startingBallsOfType"/>,
+        /// #1351): every clear deals here, and the spare volley fires what it deals, so the default four were seen as
+        /// colours the level never had. Only a level authored with no matchable ball loads the default four.
+        /// </para>
         /// </summary>
-        private BallType RandomBallType()
-        {
-            if (MagazineDeal.TryDraw(_ballsOfType, _lowestLevelOfType, DealReachTop(), _random, out BallType type))
-                return type;
-
-            //An empty cluster — a level authored with no balls, or one the player has just cleared. There is
-            //nothing left to match, so what is loaded cannot matter; the default four keep the barrel full.
-            return DEFAULT_BALL_TYPES[_random.Next(DEFAULT_BALL_TYPES.Length)];
-        }
+        private BallType RandomBallType() =>
+            MagazineDeal.Draw(_ballsOfType, _lowestLevelOfType, DealReachTop(), _startingBallsOfType, DEFAULT_BALL_TYPES, _random);
 
         #endregion
     }
