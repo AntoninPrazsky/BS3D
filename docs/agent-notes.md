@@ -175,12 +175,13 @@ Otevřené: #1364, v dalším sezení.
 ## 2026-12-12 — #1278 Neon City: Ghost, Tetra, Twist a Weave povýšeny — desktop RDT-PC, Claude Code
 
 - majitel: v1.0 levely dohratelné **bez power-upů**; sklo zůstává (#1263).
-- **Ghost** (kotva z bloků, bez červené): „dobrý“, ke konci kapitoly. Rozpočet 41.
-- **Tetra** (čtyři kostky, fialové pole, skleněný odlesk): „vypadá dobře“, středně těžká, do půlky kapitoly. Rozpočet 33 (při 32 sondě docházely koule 4× ze 16).
+- **Ghost**: „dobrý“, ke konci kapitoly. Rozpočet 41.
+- **Tetra** (čtyři kostky): středně těžká, do půlky kapitoly. Rozpočet 33.
 - Skupiny u kotvy: `Research/Level-Length/anchor-groups.py`.
-- Cabinet („bedna s náhodnými barvami“) → **`Twist`**: stuha v kruhu se třemi půlzákruty, neonový okraj, tmavé tělo; visí za celý horní okraj (za tři sloupky prohrála 7 ze 16). „Velmi dobrý, riziko zhoupnutí do sítě.“ Rozpočet 38, sklo 16.
-- Giza (loterie: 600 koulí na hlavici 3×3, sonda 8 ran) → **`Weave`** (13. 12. povýšen): hyperboloid ze dvou rodin rovných nití (teplé žlutá/oranžová, studené azurová/modrá), pruhy podle výšky. „Velmi zábavný, hodně záchran, spíše náročnější.“ Rozpočet 43, sklo 11.
-- Otevřené: Cube, Globe; pořadí kapitoly.
+- Cabinet → **`Twist`**: stuha v kruhu se třemi půlzákruty, visí za celý horní okraj. „Velmi dobrý, riziko zhoupnutí do sítě.“ Rozpočet 38, sklo 16.
+- Giza (loterie) → **`Weave`** (13. 12.): hyperboloid z rovných nití, teplé a studené. „Velmi zábavný, spíše náročnější.“ Rozpočet 43, sklo 11.
+- Globe (prohrává 11 ze 16 u čáry, 8 barev, obrázek Země) → prototyp **`Orb`**: otevřená klec ze sedmi poledníků (červená, bílá) a dvou rovnoběžek (námořnická, azurová). Vstup Globe 35, sklo 7.
+- Otevřené: `orb.cmd`; Cube (prohrává 10 ze 16, 9 barev); pořadí kapitoly.
 
 ## 2026-12-11 — #1278 Knot povýšen, Poušť hotová — desktop RDT-PC, Claude Code
 

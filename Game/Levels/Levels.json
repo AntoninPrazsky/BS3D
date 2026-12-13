@@ -1171,9 +1171,9 @@
       "file": "Globe.json",
       "name": "Globe",
       "block": "The Arcade",
-      "shots": 42,
+      "shots": 35,
       "minStars": 192,
-      "ceilingStep": 14,
+      "ceilingStep": 7,
       "par": 45
     },
     {
