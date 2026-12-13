@@ -20,6 +20,12 @@ Pravidla:
 
 ---
 
+## 2026-12-13 — #1354 síť v záběru při prohře, jiskry z každé řezané kuličky — notebook ThinkPad, Claude Code
+
+- Hotovo: `LineLossCinematic.Begin` dostává bod sítě, kde jí shluk prochází, a nejnižší kuličku. Objektiv stojí nad sítí a couvá, dokud se oba body nevejdou do záběru, nejdál `LENS_REACH` (24, tedy nad kamenem ostrova). Když se oba nevejdou, zůstane síť u horního okraje záběru. Jiskry vyrábí `LineSparkField` (pool 96, 26/s z každé kuličky, strop 4×) z každé kuličky shluku v síti, už během okna na záchranu a i pod stránkou FAILED. Seznam kuliček v síti vzniká v tom samém průchodu shlukem (`WalkCluster`).
+- Ověřeno: `LineLossFramingTests` a `LineSparkFieldTests` (obojí s mutacemi), 4361 testů prošlo. Záběry z Neon City a Meadow na mělkém i hlubokém přetečení (až 16 jednotek pod sítí). Jiskry stojí 0,06 ms za snímek na APU.
+- ⚠ Kulička na krčku z jedné kuličky se pod velkou zátěží natáhne tak, že síť protne mezeru mezi kuličkami a nevzniknou žádné jiskry. To je fyzikálně správně.
+
 ## 2026-12-13 — #1358 svět stojí pod pohledem na zásobník — notebook ThinkPad, Claude Code
 
 - Hotovo: `WorldHeldByGlance` hradí všechna volání, která hýbou světem (krok, řez, výbuchy, červí díra, šmouhy, jiskry), jako držené uvolnění, ne časovou škálou; hodiny sítě stojí s ním, zvuk řezání se drží. Ve hře (Diabolo, `shotsleft=4`): střed a nejnižší koule shluku na začátku a konci držení stejné na čtyři místa.

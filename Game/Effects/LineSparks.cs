@@ -6,10 +6,16 @@ using System;
 namespace BS3D.Effects
 {
     /// <summary>
-    /// The shower the net throws off where the cluster crosses it (#434): the loss read as something being
-    /// <b>cut</b> rather than merely announced. The camera's half of that moment is
-    /// <see cref="LineLossCinematic"/>, the net's own flare is <c>LaserGrid.Flare</c>, and this is the third —
-    /// sparks struck off the crossing point, thrown out and down, dying before the result page arrives.
+    /// The sparks the net throws off where it cuts the cluster (#434, #1354): <b>from every ball of the cluster the net goes
+    /// through, each at its own crossing, for as long as it is being cut</b> — through the rescue window (#1334), the wait
+    /// for a shot in the air, the loss's slowed beat (#1330) and under the FAILED page while the net that lost the level still
+    /// stands. A ball cut free, or swung back up, throws no more. The cut read as something being <b>cut</b> rather than
+    /// merely announced, whether or not the player is looking at the net or hearing it.
+    /// <para>
+    /// <b>The cluster's balls only</b> (the owner, 2026-12-12): released balls falling through the net are not cut and throw
+    /// nothing (#1355 gives them a colour of their own). Where the sparks come from, how many and where they fly is
+    /// <see cref="LineSparkField"/>'s; this draws them.
+    /// </para>
     /// <para>
     /// <b>Built on <c>LaunchSmears</c>'s mechanism rather than on <c>Blasts</c>'s</b>, which was worked out on
     /// the issue before a line of it was written. A blast is bomb-specific — chains, staggered links, reports,
@@ -34,59 +40,6 @@ namespace BS3D.Effects
     /// </summary>
     internal sealed class LineSparks : IDisposable
     {
-        /// <summary>
-        /// How many sparks one crossing throws. Enough to read as a shower at the cinematic's stand-off
-        /// (<c>LineLossCinematic.STAND_OFF</c>, 13 units) without becoming a solid sheet — each is an
-        /// additive billboard, so the cost is the draw count and nothing else, and forty is two frames' worth
-        /// of the cluster's own ball draws.
-        /// </summary>
-        private const int COUNT = 40;
-
-        /// <summary>
-        /// How long a spark lives, and how long the whole shower goes on being struck, in the WORLD's seconds: the sparks
-        /// are stepped on the line loss's slowed seconds (#1330), as the lens's fly-in (<c>MOVE_IN</c>, 0.55 s of the
-        /// world's) is. A shower struck over a fifth of a lifetime and lived for one is 0.74 s of the world's, which the
-        /// beat stretches to about 2 s of wall time from the crossing: finished while the camera is still there to have
-        /// seen it, and not still burning when the result page arrives at 3.2 s.
-        /// </summary>
-        private const float LIFETIME = 0.62f;
-
-        /// <summary>
-        /// How fast a spark leaves, in world units a second, and how much of that is scattered. A range
-        /// rather than a figure: sparks that all leave at one speed land on a circle, which reads as an
-        /// explosion's shell rather than as metal being cut.
-        /// </summary>
-        private const float SPEED_MIN = 9f;
-        private const float SPEED_MAX = 26f;
-
-        /// <summary>
-        /// The bias in the throw, which is what says <b>cut</b> rather than <b>burst</b>: the net is a
-        /// horizontal plane, so what it strikes off flies <b>outward along itself</b> and is then arced down
-        /// by gravity. The horizontal spread is full and the vertical one is slightly upward.
-        /// <para>
-        /// ⚠ It was the other way round in the first cut — biased <i>downward</i>, on the reasoning that a cut
-        /// sprays and falls — and that was wrong twice over. The crossing point is the cluster's lowest ball,
-        /// which by construction is a fraction of a unit above the island's stone (measured on a staged loss:
-        /// <c>y = 0.26</c>), so a downward throw put most of the shower <i>inside the floor</i> within a
-        /// tenth of a second, where the opaque scene occludes it. Gravity is what should make a spark fall,
-        /// not the throw.
-        /// </para>
-        /// </summary>
-        private const float RISE = 0.55f;
-        private const float FALL = 0.2f;
-
-        /// <summary>Gravity on a spark, which is heavier than the world's: a spark is a hot chip of nothing and
-        /// its arc has to finish inside <see cref="LIFETIME"/>. Not heavier still — at 42 the drop over a
-        /// lifetime is eight units, which buries the shower in the stone it was struck off.</summary>
-        private const float GRAVITY = 26f;
-
-        /// <summary>
-        /// Drag, per second, as the fraction of speed a spark keeps. It is what makes the streaks shorten as
-        /// they go, which is most of what reads as "thrown" rather than "fired": without it every spark keeps
-        /// its launch length until it vanishes and the shower looks like a firework's rays.
-        /// </summary>
-        private const float DRAG = 0.22f;
-
         /// <summary>
         /// How long a spark's streak is drawn, as seconds of its own travel. A streak is therefore its
         /// velocity times this — the faster it is going the longer it is drawn, which is what a real spark's
@@ -122,23 +75,10 @@ namespace BS3D.Effects
         private static readonly Vector3 HOT = new(6.0f, 4.4f, 2.2f);
         private static readonly Vector3 COOL = new(4.2f, 0.5f, 0.15f);
 
-        private struct Spark
-        {
-            public Vector3 Position;
-            public Vector3 Velocity;
-            public float Age;
-        }
-
         private readonly GraphicsDevice _device;
 
-        //Fixed and reused: the shower is struck once and the array never grows, so a loss costs no allocation
-        //on a frame the game is already busy ending a level on
-        private readonly Spark[] _sparks = new Spark[COUNT];
-        private int _live;
-
-        //Its own stream, seeded per shower from the crossing point, so a loss at the same place looks the same
-        //twice - and so nothing here can disturb a Random the simulation is drawing from
-        private readonly Random _random = new(434);
+        //What is drawn: the pool, the throw and the flight (#1354)
+        private readonly LineSparkField _field = new();
 
         private readonly EffectParameter _viewParam, _projectionParam, _cameraPositionParam;
         private readonly EffectParameter _headParam, _tailParam, _colorParam, _alphaParam;
@@ -168,74 +108,15 @@ namespace BS3D.Effects
         }
 
         /// <summary>Whether anything is burning — the gate a caller can skip the whole component on.</summary>
-        public bool Active => _live > 0;
+        public bool Active => _field.Active;
 
-        /// <summary>
-        /// Strikes the shower at <paramref name="crossing"/>, the point the cluster reached the line at —
-        /// the same point <c>LineLossCinematic</c> flies the lens to, handed over rather than recomputed so
-        /// the sparks and the camera cannot disagree about where the moment happened.
-        /// </summary>
-        public void Strike(Vector3 crossing)
-        {
-            _live = COUNT;
+        /// <inheritdoc cref="LineSparkField.Update"/>
+        public void Update(float elapsedSeconds, ReadOnlySpan<Vector3> crossings, float netY) =>
+            _field.Update(elapsedSeconds, crossings, netY);
 
-            for (int i = 0; i < COUNT; i++)
-            {
-                //Full circle horizontally; vertically biased downward - see RISE and FALL for why a cut is
-                //not a burst
-                float angle = (float)_random.NextDouble() * MathHelper.TwoPi;
-                float vertical = (float)_random.NextDouble() * (RISE + FALL) - FALL;
+        /// <inheritdoc cref="LineSparkField.Clear"/>
+        public void Clear() => _field.Clear();
 
-                Vector3 direction = Vector3.Normalize(new Vector3(
-                    MathF.Cos(angle), vertical, MathF.Sin(angle)));
-
-                float speed = MathHelper.Lerp(SPEED_MIN, SPEED_MAX, (float)_random.NextDouble());
-
-                _sparks[i] = new Spark
-                {
-                    Position = crossing,
-                    Velocity = direction * speed,
-
-                    //Staggered into the first fifth of the lifetime, so the shower is struck over a few frames
-                    //rather than appearing whole: a cut throws sparks for as long as it is cutting
-                    Age = -(float)_random.NextDouble() * LIFETIME * 0.2f,
-                };
-            }
-        }
-
-        /// <summary>
-        /// Advances every live spark. On the wall clock like everything else that answers a moment rather than
-        /// running the simulation — a paused frame holds the shower where it was, the way the ball heartbeat
-        /// and the net's own pulse do.
-        /// </summary>
-        public void Update(float elapsedSeconds)
-        {
-            if (_live == 0) return;
-
-            int live = 0;
-
-            for (int i = 0; i < COUNT; i++)
-            {
-                ref Spark spark = ref _sparks[i];
-                if (spark.Age >= LIFETIME) continue;
-
-                spark.Age += elapsedSeconds;
-                if (spark.Age <= 0f) { live++; continue; }   //still waiting its turn to be struck
-
-                //Drag as a per-second fraction kept, so the decay is the same on a fast machine and a slow one
-                spark.Velocity *= MathF.Pow(DRAG, elapsedSeconds);
-                spark.Velocity.Y -= GRAVITY * elapsedSeconds;
-                spark.Position += spark.Velocity * elapsedSeconds;
-
-                if (spark.Age < LIFETIME) live++;
-            }
-
-            _live = live;
-        }
-
-        /// <summary>Puts the shower out — a level torn down mid-cinematic must not leave sparks burning into
-        /// the next one, which is the ghost every effect that outlives its session becomes.</summary>
-        public void Clear() => _live = 0;
 
         /// <summary>
         /// Every live spark, one additive billboard each, streaked back along its own velocity.
@@ -249,7 +130,7 @@ namespace BS3D.Effects
         /// </summary>
         public void Draw(ICamera camera)
         {
-            if (_live == 0) return;
+            if (!_field.Active) return;
 
             _viewParam.SetValue(camera.View);
             _projectionParam.SetValue(camera.Projection);
@@ -270,12 +151,11 @@ namespace BS3D.Effects
             _device.SetVertexBuffer(_vertexBuffer);
             _device.Indices = _indexBuffer;
 
-            for (int i = 0; i < COUNT; i++)
+            foreach (LineSparkField.Spark spark in _field.Sparks)
             {
-                Spark spark = _sparks[i];
-                if (spark.Age <= 0f || spark.Age >= LIFETIME) continue;
+                if (spark.Age >= LineSparkField.LIFETIME) continue;
 
-                float t = spark.Age / LIFETIME;
+                float t = spark.Age / LineSparkField.LIFETIME;
 
                 //The head is where it is; the tail is where it was STREAK_SECONDS ago, which is its velocity
                 //backwards. A spark that has been slowed by the drag draws shorter, which is the whole reason

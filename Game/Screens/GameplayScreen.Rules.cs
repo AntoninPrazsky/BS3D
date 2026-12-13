@@ -942,36 +942,13 @@ namespace BS3D.Screens
         /// </param>
         private void CheckLevelLost(float elapsed, bool mayLose, bool heldStill)
         {
+            //The walk first, even over a decided level: the net goes on cutting through a lost cluster for the loss's
+            //beat, and the sparks are thrown where it does (#1354)
+            WalkCluster(out float lowestBallY, out Vector3 lowestBallAt);
+
             //Already ending — a cleared countdown or a loss in flight. Testing further would re-trigger a loss
             //on top of a clear or a teardown already underway.
             if (LevelDecided) return;
-
-            //The ceiling reaching the death line. Live poses are in _physicsBalls (the lattice in _map holds
-            //cells, not bodies); the loop mirrors the draw's own walk over the structure (ClusterCollector),
-            //including the null check for cells a release has emptied. It tracks the minimum rather than
-            //stopping at the first offender, because the floor alarm below wants the cluster's true lowest
-            //point on every frame, not only the losing one — same walk, no second scan.
-            XZLevel size = XZLevel.FromArray(_physicsBalls);
-            float lowestBallY = float.MaxValue;
-
-            //And WHERE it is, not only how low (#434): the loss cinematic flies at the point the cluster
-            //crossed at, and the same walk already has it in hand.
-            Vector3 lowestBallAt = Vector3.Zero;
-
-            for (int level = 0; level < size.Level; level++)
-                for (int x = 0; x < size.X; x++)
-                    for (int z = 0; z < size.Z; z++)
-                    {
-                        PhysicsBall ball = _physicsBalls[x, z, level];
-                        if (ball == null) continue;
-
-                        System.Numerics.Vector3 at = ball.BallReference.Pose.Position;
-                        if (at.Y < lowestBallY)
-                        {
-                            lowestBallY = at.Y;
-                            lowestBallAt = at.ToXna();
-                        }
-                    }
 
             //Before the loss test, so the frame that loses also lights the net the loss was promised on —
             //the result screen then schedules its linger-and-fade.
@@ -1301,6 +1278,57 @@ namespace BS3D.Screens
         /// </summary>
         private float GlassUnderside() => MathF.Min(_ceilingDescent.Y, _ceilingDescent.TargetY) - CeilingPlate.THICKNESS * Constants.HALF;
 
+        /// <summary>
+        /// The cluster's one walk a frame. Live poses are in <c>_physicsBalls</c> (the lattice in <c>_map</c> holds cells, not
+        /// bodies); the loop mirrors the draw's own walk over the structure (ClusterCollector), including the null check for
+        /// cells a release has emptied. It tracks the minimum rather than stopping at the first offender, because the floor
+        /// alarm wants the cluster's true lowest point on every frame, not only the losing one, and <b>where</b> it is
+        /// (#434). And it notes every ball the floor's net goes through (<see cref="_netCrossings"/>, #1354): same walk, no
+        /// second scan.
+        /// </summary>
+        private void WalkCluster(out float lowestBallY, out Vector3 lowestBallAt)
+        {
+            XZLevel size = XZLevel.FromArray(_physicsBalls);
+            lowestBallY = float.MaxValue;
+            lowestBallAt = Vector3.Zero;
+            _netCrossingCount = 0;
+
+            //A ball the net goes through: its centre within a radius of the plane, which is the ball the beams cut
+            float netY = _laserGrid.PlaneY, reach = BallsConstraintsBuilder.BALL_RADIUS;
+
+            for (int level = 0; level < size.Level; level++)
+                for (int x = 0; x < size.X; x++)
+                    for (int z = 0; z < size.Z; z++)
+                    {
+                        PhysicsBall ball = _physicsBalls[x, z, level];
+                        if (ball == null) continue;
+
+                        System.Numerics.Vector3 at = ball.BallReference.Pose.Position;
+                        if (at.Y < lowestBallY)
+                        {
+                            lowestBallY = at.Y;
+                            lowestBallAt = at.ToXna();
+                        }
+
+                        if (MathF.Abs(at.Y - netY) < reach && _netCrossingCount < _netCrossings.Length)
+                            _netCrossings[_netCrossingCount++] = at.ToXna();
+                    }
+        }
+
+        /// <summary>
+        /// Where the cluster goes through the net, on the net's plane (#1354): under the middle of the balls it is cutting, or
+        /// under <paramref name="lowest"/> when it cuts none (a loss staged over a cluster that hangs above the line). What the
+        /// loss's lens keeps in its frame and its sound is placed at.
+        /// </summary>
+        private Vector3 NetCrossingPoint(Vector3 lowest)
+        {
+            Vector3 sum = Vector3.Zero;
+            for (int i = 0; i < _netCrossingCount; i++) sum += _netCrossings[i];
+
+            Vector3 under = _netCrossingCount > 0 ? sum / _netCrossingCount : lowest;
+            return new Vector3(under.X, _laserGrid.PlaneY, under.Z);
+        }
+
         /// <summary>The cluster's lowest live ball, for <see cref="StepLineLoss"/>'s staged loss. False on an empty field.</summary>
         private bool TryGetLowestBall(out Vector3 lowest)
         {
@@ -1332,7 +1360,7 @@ namespace BS3D.Screens
         /// cluster crosses, BEFORE <see cref="LoseLevel"/>, because that method asks whether this is running
         /// to decide whether the ending may go up yet.
         /// </summary>
-        private void BeginLineLoss(Vector3 crossing)
+        private void BeginLineLoss(Vector3 lowest)
         {
             //LoseLevel's own gate, so the flight and the loss it holds back cannot come apart
             if (LevelDecided) return;
@@ -1340,17 +1368,16 @@ namespace BS3D.Screens
             //A filming run's own hold at the crossing (linelosshold=, #1178): the result page then waits that long
             if (Game.LineLossHold > 0f) _lineLoss.HoldSeconds = Game.LineLossHold;
 
-            _lineLoss.Begin(crossing, Camera.Position,
+            //The net where the cluster goes through it, and the lowest ball, however deep it hangs: both in the frame (#1354)
+            Vector3 crossing = NetCrossingPoint(lowest);
+            _lineLoss.Begin(crossing, lowest, Camera.Position,
                 new Vector3(_cannon.OrbitCenter.X, crossing.Y, _cannon.OrbitCenter.Z), GAME_FOV, GlassUnderside());
 
             //The net stops warning and starts cutting. Its own clock is the world's (WorldClock), like everything else
             //it does, so the flare slows with the beat (#1330).
             _laserGrid.Flare(WorldClock);
 
-            //And it throws sparks where it cut (#434). The crossing point is handed over rather than
-            //recomputed, so the shower and the lens the cinematic just flew there cannot disagree about
-            //where the moment happened.
-            _lineSparks.Strike(crossing);
+            //Its sparks are already flying from every ball it is cutting, and go on through the beat (#1354, LineSparks)
 
             //And is heard cutting, from the crossing point the lens is flying to (#434)
             Game.Audio.PlayLineLoss(crossing);
@@ -1658,7 +1685,9 @@ namespace BS3D.Screens
             //camera turns around it. Dropped rather than converted to wall clock: a level that has ended has
             //no shot worth still showing.
             _smears.Clear();
-            _lineSparks.Clear();
+
+            //But not the sparks of the net that lost the level: it goes on cutting the cluster under the page (#1354)
+            if (!_laserGrid.HoldsTheLoss) _lineSparks.Clear();
 
             //The figures are handed over as a SNAPSHOT taken now, not read by the screen when it draws. The
             //level does not stop the instant it is cleared — the collapse is held for a beat and a player who
