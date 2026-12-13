@@ -161,6 +161,28 @@ namespace BS3D.Tests
             Assert.InRange(reached, ForestTurbineLayout.TOWER_HEIGHT - 0.01f, ForestTurbineLayout.TOWER_HEIGHT + 0.01f);
         }
 
+        /// <summary>
+        /// Past the bank a ball is told the floor as its grid draws it (<see cref="ForestBackdrop.DrawnFloor"/>), which parts from
+        /// the field itself on the hills. Seen to fail with the field in its place.
+        /// </summary>
+        [Fact]
+        public void TheFloorABallMeetsIsTheGridThatIsDrawn()
+        {
+            SceneSolids solids = SceneSolids.Forest(Config, ForestScatterRenderer.DEFAULT_SEED);
+            Random rng = new(1224);
+            float parted = 0f;
+            for (int i = 0; i < 20_000; i++)
+            {
+                float r = 50f + (float)rng.NextDouble() * 550f, a = (float)rng.NextDouble() * MathF.Tau;
+                float x = r * MathF.Cos(a), z = r * MathF.Sin(a);
+                float drawn = ForestBackdrop.DrawnFloor(Config, x, z);
+                Assert.True(MathF.Abs(solids.Ground(x, z) - drawn) < 1e-4f,
+                    FormattableString.Invariant($"the floor stands {solids.Ground(x, z) - drawn:0.0000} off the drawn one at ({x:0.0}, {z:0.0})"));
+                parted = MathF.Max(parted, MathF.Abs(drawn - TerrainMirror.Forest(x, z, Config)));
+            }
+            Assert.True(parted > 0.05f, FormattableString.Invariant($"the drawn floor parts from the field by {parted:0.000} at most: the test shows nothing"));
+        }
+
         private static SolidCylinder Nearest(List<SolidCylinder> cylinders, XVec3 to)
         {
             SolidCylinder nearest = cylinders[0];

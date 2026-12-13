@@ -111,6 +111,26 @@ namespace BS3D.Tests
         }
 
         /// <summary>
+        /// Every terrain scene's builder draws its ground through its <see cref="PotatoBackdrop.GroundGrid"/>, so the ground a ball
+        /// is told is the one drawn: <see cref="TheGroundIsTheGridThatIsDrawn"/> reads a grid's mesh off the grid itself, and
+        /// cannot see a builder that drew another. Seen to fail with one builder's mesh built by hand.
+        /// </summary>
+        [Theory]
+        [InlineData("PotatoBackdrop.Savanna.cs")]
+        [InlineData("PotatoBackdrop.Meadow.cs")]
+        [InlineData("PotatoBackdrop.Mountain.cs")]
+        [InlineData("PotatoBackdrop.Moon.cs")]
+        [InlineData("PotatoBackdrop.Volcano.cs")]
+        [InlineData("PotatoBackdrop.Desert.cs")]
+        [InlineData("PotatoBackdrop.Aurora.cs")]
+        public void EveryTerrainBuilderDrawsItsGroundThroughItsGrid(string file)
+        {
+            string code = Repository.Code(Repository.CoreSource(file));
+            Assert.DoesNotContain("new PotatoTerrainMesh(", code);
+            Assert.Contains(".Mesh(", code);
+        }
+
+        /// <summary>
         /// The scenes the Potato path draws nothing solid of answer nothing, and the ones it draws in the desktop's own shapes
         /// answer them: the sea, space and the dream none; the Grid, the big top and a city theirs.
         /// </summary>

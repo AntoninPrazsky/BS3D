@@ -547,6 +547,51 @@ namespace BS3D.Tests
         }
 
         /// <summary>
+        /// On the Potato path the big top's seats are rows of treads and risers (<see cref="PotatoBackdrop.BigTopSeats"/>), and
+        /// a ball let go over one lies on the tread that is drawn, not on the smooth rake the desktop's pass traces, which
+        /// stands up to a row's rise over the back of each tread. Seen to fail with the desktop's tent on the Potato path.
+        /// </summary>
+        [Fact]
+        public void ABallOnThePotatoBigTopsSeatsLiesOnTheTreadThatIsDrawn()
+        {
+            CircusSceneConfig config = new();
+            CircusSeatingConfig seats = config.Seating;
+            var (red, redIndices, wood, woodIndices) = PotatoBackdrop.BigTopSeats(seats, config.Ring.FloorY);
+
+            //Two thirds of the way back over the ninth row's tread, across the tent from the entrance
+            float radius = seats.InnerRadius + seats.RowDepth * 8.66f;
+            float bearing = (seats.EntranceBearingDegrees + 180f) * MathF.PI / 180f;
+            float x = MathF.Cos(bearing) * radius, z = MathF.Sin(bearing) * radius;
+            float drawn = MathF.Max(HighestUnder(red, redIndices, x, z), HighestUnder(wood, woodIndices, x, z));
+            float rake = config.Ring.FloorY + seats.RowRise + (radius - seats.InnerRadius) * seats.RowRise / seats.RowDepth;
+            Assert.True(rake - drawn > 0.4f, FormattableString.Invariant($"the rake stands only {rake - drawn:0.00} over the tread there: the test shows nothing"));
+
+            using Scenery tent = new(PotatoBackdrop.SolidsOf(SceneKind.Circus, 0, null, ArenaIsland.TERRAIN_HOLE_RADIUS, KILL_PLANE_Y));
+            PhysicsBall ball = tent.Loose(new Vec3(x, rake + 2f, z));
+            tent.Run(3f);
+
+            float lies = ball.BallReference.Pose.Position.Y - RADIUS;
+            Assert.True(MathF.Abs(lies - drawn) < 0.05f, FormattableString.Invariant($"the ball lies {lies - drawn:+0.00;-0.00} off the drawn tread"));
+        }
+
+        //The highest of a mesh's triangles over (x, z), or negative infinity
+        private static float HighestUnder(Microsoft.Xna.Framework.Graphics.VertexPositionNormalTexture[] vertices, int[] indices, float x, float z)
+        {
+            float best = float.NegativeInfinity;
+            for (int i = 0; i + 2 < indices.Length; i += 3)
+            {
+                var a = vertices[indices[i]].Position; var b = vertices[indices[i + 1]].Position; var c = vertices[indices[i + 2]].Position;
+                float d = (b.Z - c.Z) * (a.X - c.X) + (c.X - b.X) * (a.Z - c.Z);
+                if (MathF.Abs(d) < 1e-6f) continue;
+                float u = ((b.Z - c.Z) * (x - c.X) + (c.X - b.X) * (z - c.Z)) / d;
+                float v = ((c.Z - a.Z) * (x - c.X) + (a.X - c.X) * (z - c.Z)) / d;
+                if (u < 0f || v < 0f || u + v > 1f) continue;
+                best = MathF.Max(best, u * a.Y + v * b.Y + (1f - u - v) * c.Y);
+            }
+            return best;
+        }
+
+        /// <summary>
         /// The ground holds what is on it and nothing in the air: two balls that go over the edge touching each other fall
         /// as fast as one alone. A drop spills over the rim in bunches, and two balls knocked together carry a constraint
         /// for those steps as a ball on the ground does. Seen to fail (six steps in touch, and the pair 0.195 of a unit

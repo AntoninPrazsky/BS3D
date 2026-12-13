@@ -4,11 +4,11 @@ using System;
 namespace Prazsky.Core.Render
 {
     /// <summary>
-    /// <b>The Moon's and Mars's ground, as far as a camera or a planting needs to know it</b> (#559). Mars has no CPU mirror of
-    /// its height field — its crater lattice, boulders and mesas are hashes all the way down — so a chapter intro
-    /// that flies over it has nothing else to keep its lens out of the ground with. The Moon has one
-    /// (<see cref="TerrainMirror.Moon"/>, #680), which its rocks stand on and its intro's low tracks shot follows
-    /// (#1114); its high and far lenses keep off the ceiling here. This is that, and deliberately no more than that:
+    /// <b>The Moon's and Mars's ground, as far as a camera, a planting or a ball needs to know it</b> (#559). Mars's height field
+    /// is copied whole here (<see cref="MarsGround"/>, #1362: what its stones and a ball stand on, held to the shader by
+    /// <c>mirrorcheck</c>); a chapter intro keeps its lens off the ceiling (<see cref="MarsCeiling"/>), which is cheaper and
+    /// holds wherever the lens goes. The Moon's mirror is <see cref="TerrainMirror.Moon"/> (#680), which its rocks stand on and
+    /// its intro's low tracks shot follows (#1114); its high and far lenses keep off the ceiling here. It holds:
     /// <list type="bullet">
     /// <item>a <b>ceiling</b> (<see cref="MoonCeiling"/>, <see cref="MarsCeiling"/>) — a height the ground at a
     /// point can never stand above, exact where the field is cheap to mirror (the mare undulation, the highland

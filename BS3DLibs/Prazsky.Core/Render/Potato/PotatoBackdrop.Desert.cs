@@ -35,7 +35,8 @@ namespace Prazsky.Core.Render
             backdrop.AddBlendedGround(graphicsDevice, potatoEffect, near.Mesh(graphicsDevice, Tone), sand, pale, SOFT_EDGE);
 
             //The far dunes (#1044): a coarse ring from inside the near grid's reach out past the pyramids, so they stand on
-            //sand as the desktop's do, sunk a little where the two overlap so the near grid wins there. The haze has them all
+            //sand as the desktop's do, sunk a little where the two overlap so the near grid mostly wins there (the coarse dunes
+            //still stand through it at about one point in fifteen, and a ball meets the higher, Drawn). The haze has them all
             backdrop.AddBlendedGround(graphicsDevice, potatoEffect, far.Mesh(graphicsDevice, Tone), sand, pale, SOFT_EDGE);
 
             //The Giza group (#965) where the desktop stands it (Pyramids.Placement): four faces each, the stone lit at the

@@ -156,10 +156,32 @@ namespace Prazsky.Core.Render
                 MathF.Max(TerrainMirror.Desert(x, z, config), ArenaIsland.SandDriftSurfaceY(wind, x, z)));
         }
 
-        /// <summary>The daytime forest: its floor under the bank of litter and mossy boulders (<see cref="IslandBermPlanting"/>).</summary>
+        /// <summary>
+        /// The daytime forest: its floor as its grid draws it (<see cref="ForestBackdrop.DrawnFloor"/>'s grid, whose cells cut
+        /// across the hills by up to 0.37), under the bank of litter and mossy boulders, which is built on the field itself
+        /// (<see cref="IslandBermPlanting"/>).
+        /// </summary>
         /// <param name="bankSeed">The seed the bank was built with.</param>
-        internal static SceneSolids Forest(ForestSceneConfig config, int bankSeed) =>
-            UnderBank((x, z) => TerrainMirror.Forest(x, z, config), bankSeed);
+        internal static SceneSolids Forest(ForestSceneConfig config, int bankSeed)
+        {
+            Func<float, float, float> field = (x, z) => TerrainMirror.Forest(x, z, config);
+            Func<float, float, float> vertex = KeptVertices(field);
+            return new SceneSolids((x, z) => MathF.Max(
+                TerrainGridCache.DrawnHeight(vertex, ForestBackdrop.FOREST_GRID_N, ForestBackdrop.FOREST_EXTENT, x, z),
+                IslandBerm.SurfaceY(field, bankSeed, x, z)));
+        }
+
+        //A field that keeps the heights it has worked out, for a grid's vertices, which the colliders' ground asks for many times
+        //over: asked from one thread, as the colliders are built
+        private static Func<float, float, float> KeptVertices(Func<float, float, float> field)
+        {
+            var known = new Dictionary<(float, float), float>();
+            return (x, z) =>
+            {
+                if (!known.TryGetValue((x, z), out float y)) known[(x, z)] = y = field(x, z);
+                return y;
+            };
+        }
 
         /// <summary>
         /// The Moon: the plain as its grid draws it (<see cref="TerrainMirror.OnGrid"/>: the exact field stands up to 2.3
@@ -232,7 +254,10 @@ namespace Prazsky.Core.Render
         /// <see cref="Steps"/>, so a ball holds on it as on a step.
         /// </para>
         /// </summary>
-        internal static SceneSolids Circus(CircusSceneConfig config)
+        /// <param name="asRows">The Potato path's big top (<c>PotatoBackdrop.CircusSolids</c>): its canvas closes at the crown
+        /// with no band, its curb is one wall, and its seats are rows of treads and risers, which the caller adds as drawn, so
+        /// the smooth rake is left out here.</param>
+        internal static SceneSolids Circus(CircusSceneConfig config, bool asRows = false)
         {
             CircusTentConfig tent = config.Tent;
             CircusRingConfig ring = config.Ring;
@@ -242,10 +267,11 @@ namespace Prazsky.Core.Render
             SolidSurface surface = new();
             const float whole = MathHelper.TwoPi;
 
-            //The curb: its inner face met from the ring, its top from above, its outer face from outside
-            float curbTop = floorY + ring.CurbHeight, curbOut = ring.CurbRadius + ring.CurbThickness;
+            //The curb: its inner face met from the ring, its top from above, its outer face from outside; the Potato path's is
+            //one wall, met from either side
+            float curbTop = floorY + ring.CurbHeight, curbOut = ring.CurbRadius + (asRows ? 0f : ring.CurbThickness);
             surface.Band(0f, whole, TENT_SEGMENTS, (ring.CurbRadius, floorY), (ring.CurbRadius, curbTop), -1f, 0f);
-            surface.Band(0f, whole, TENT_SEGMENTS, (ring.CurbRadius, curbTop), (curbOut, curbTop), 0f, 1f);
+            if (!asRows) surface.Band(0f, whole, TENT_SEGMENTS, (ring.CurbRadius, curbTop), (curbOut, curbTop), 0f, 1f);
             surface.Band(0f, whole, TENT_SEGMENTS, (curbOut, curbTop), (curbOut, floorY), 1f, 0f);
 
             //The seats: the riser under the front row and the rake's cone, from one edge of the entrance round to the other
@@ -254,8 +280,11 @@ namespace Prazsky.Core.Render
             float entrance = MathHelper.ToRadians(seats.EntranceBearingDegrees);
             float halfGap = seats.EntranceWidth * 0.5f / seats.InnerRadius;
             float from = entrance + halfGap, span = whole - 2f * halfGap;
-            surface.Band(from, span, TENT_SEGMENTS, (seats.InnerRadius, floorY), (seats.InnerRadius, frontY), -1f, 0f);
-            surface.Band(from, span, TENT_SEGMENTS, (seats.InnerRadius, frontY), (seats.OuterRadius, topY), -1f, 1f);
+            if (!asRows)
+            {
+                surface.Band(from, span, TENT_SEGMENTS, (seats.InnerRadius, floorY), (seats.InnerRadius, frontY), -1f, 0f);
+                surface.Band(from, span, TENT_SEGMENTS, (seats.InnerRadius, frontY), (seats.OuterRadius, topY), -1f, 1f);
+            }
 
             //The entrance's side walls: the radial planes the seats are cut along, each met from the gap
             for (int side = -1; side <= 1; side += 2)
@@ -285,9 +314,10 @@ namespace Prazsky.Core.Render
             }
             surface.Band(0f, whole, TENT_SEGMENTS, (outer, CanvasY(outer)), (tent.CrownRadius, tent.CrownY), -1f, -1f);
 
-            //The crown: the band round the opening and the disc over it, met from below
-            float capY = tent.CrownY + TENT_CROWN_BAND;
-            surface.Band(0f, whole, TENT_SEGMENTS, (tent.CrownRadius, tent.CrownY), (tent.CrownRadius, capY), -1f, 0f);
+            //The crown: the band round the opening and the disc over it, met from below; the Potato path closes its canvas
+            //with the disc at the crown
+            float capY = tent.CrownY + (asRows ? 0f : TENT_CROWN_BAND);
+            if (!asRows) surface.Band(0f, whole, TENT_SEGMENTS, (tent.CrownRadius, tent.CrownY), (tent.CrownRadius, capY), -1f, 0f);
             surface.Band(0f, whole, TENT_SEGMENTS, (tent.CrownRadius, capY), (0f, capY), 0f, -1f);
 
             //The king poles, on the pass's own bearings, from the floor to where each meets the canvas
@@ -359,8 +389,13 @@ namespace Prazsky.Core.Render
         internal static SceneSolids Grid(GridSceneConfig config, int seedOffset, float floorReach = float.PositiveInfinity)
         {
             var boxes = new List<SolidBox>();
-            foreach (GridSolid solid in GridLayout.PlaceSolids(config, seedOffset, null, out _)) boxes.Add(new SolidBox(solid.Centre, solid.Size));
-            if (GridLayout.Landmark(config) is GridRing ring) boxes.AddRange(GridLayout.RingBoxes(ring, config.Landmark.Segments));
+
+            //None without towers, as GridBackdrop builds none (BuildGridTowers returns before the solids and the ring)
+            if (config.Towers.Count > 0)
+            {
+                foreach (GridSolid solid in GridLayout.PlaceSolids(config, seedOffset, null, out _)) boxes.Add(new SolidBox(solid.Centre, solid.Size));
+                if (GridLayout.Landmark(config) is GridRing ring) boxes.AddRange(GridLayout.RingBoxes(ring, config.Landmark.Segments));
+            }
             float level = config.Terrain.LevelY;
             return new SceneSolids((x, z) => level, floorReach, boxes, null, null);
         }
