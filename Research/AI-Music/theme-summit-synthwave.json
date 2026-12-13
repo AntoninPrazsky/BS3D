@@ -1,28 +1,113 @@
 {
-    "file": "theme-summit-synthwave.wav",
-    "created": "2026-09-29",
-    "issue": 280,
-    "family": "summit",
-    "chapter": "The Tower (mountains) - #280: the snowy range under an alpine evening sky (#661); replaces the bohemia family, which read as brass-band folk (dechovka) on every mountain level",
-    "purpose": "Master of Game/Music/summit-synthwave.ogg, one of the summit family's recordings (#280): written from this file by Tools/MusicBake --tracks --masters <this folder>, brought to the themes' loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository (C:\\Users\\panrd\\AI\\output\\masters-280 on the desktop); this sidecar is committed beside the .ogg.",
-    "generator": "ACE-Step 1.5 (acestep.cpp), local, AMD RX 6900 XT via Vulkan -- batch-280.ps1 -> generate-music.ps1 -Loop -NoCotCaption; the weak loop seams re-rendered on other seeds and the best seam kept",
-    "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
-    "license": "ACE-Step 1.5: MIT (code and weights)",
-    "request": {
-        "caption": "Night synthwave instrumental over a snowy range: pulsing analog bass, gated reverb drums, shimmering arpeggios, soaring lead melody, wide cold pads, starlit, no vocals",
-        "lm_negative_prompt": "vocals, singing, brass band, polka, oompah, march, folk, accordion, fiddle, yodel, alphorn, bagpipe, hurdy-gurdy, crowd noise, live recording, heavy distortion",
-        "instrumental": true,
-        "use_cot_caption": false,
-        "duration": 120,
-        "bpm": 108,
-        "keyscale": "E minor",
-        "seed": 2810,
-        "inference_steps": 8,
-        "output_format": "wav32"
-    },
-    "post_process": "loop_crossfade.py: a whole-bar loop cut out of the render's body (the untouched render kept as .raw.wav beside it)",
-    "loop_log": [
-        "Wrote C:\\Users\\panrd\\AI\\output\\masters-280\\theme-summit-synthwave.wav: 62.8s loop = source 12.55s..75.35s (28.02 bars at 107.1 bpm), crossfade 1.12s | context match 0.779 (best 0.825) | crossfade rhythm r=0.93 vs the track a bar later r=0.79: in time | spectrum cos=0.82"
-    ],
-    "rendered": true
+ "file": "summit-synthwave.ogg",
+ "created": "2026-12-13T17:37:58",
+ "generator": "ACE Music V1 Flash v0.1.1 (C++ Vulkan backend, --bits 16), Tools/Generation/generate-music-flash.py",
+ "license": "ACE Music v1 Flash Community License; the outputs are ours (section 6.2); credit \"ACE Music\" linked to https://acemusic.ai on the About page and the download page (#1364, #1366)",
+ "issue": 1364,
+ "request": {
+  "caption": "Night synthwave instrumental over a snowy range: pulsing analog bass, gated reverb drums, shimmering arpeggios, soaring lead melody, wide cold pads, starlit, a modern electronic sound, warm rolled-off highs, perfectly in tune, staying inside the key, deep full bass and a warm low end, modern polished studio production, the full band playing throughout from the first bar to the last, no vocals",
+  "lyrics": "",
+  "bpm": 108.0,
+  "keyscale": "E minor",
+  "duration": 240.0,
+  "seed": 13641,
+  "instrumental": true
+ },
+ "plan": {
+  "caption": "An epic synthwave track driven by an anthemic 80s-inspired soundscape. It opens with shimmering arpeggiated synths before a powerful drum machine beat kicks in, characterized by its prominent gated reverb snare and driving four-on-the-floor kick pattern. A punchy synth bassline provides a solid foundation for layers of soaring lead melodies drenched in lush chorus effects and bright chord stabs. The arrangement builds dynamically through distinct sections, including high-energy choruses filled with melodic synth leads that function like instrumental solos, creating a triumphant and nostalgic atmosphere reminiscent of classic retrowave soundscapes.",
+  "lyrics": "",
+  "duration_seconds": 240.0,
+  "bpm": 108,
+  "timesignature": "4",
+  "keyscale": "E minor",
+  "vocal_language": "unknown",
+  "caption_source": "cot"
+ },
+ "plan_metadata": {
+  "caption": "An epic synthwave track driven by an anthemic 80s-inspired soundscape. It opens with shimmering arpeggiated synths before a powerful drum machine beat kicks in, characterized by its prominent gated reverb snare and driving four-on-the-floor kick pattern. A punchy synth bassline provides a solid foundation for layers of soaring lead melodies drenched in lush chorus effects and bright chord stabs. The arrangement builds dynamically through distinct sections, including high-energy choruses filled with melodic synth leads that function like instrumental solos, creating a triumphant and nostalgic atmosphere reminiscent of classic retrowave soundscapes.",
+  "bpm": 108,
+  "keyscale": "E minor",
+  "timesignature": "4",
+  "duration": 240,
+  "language": "unknown"
+ },
+ "render_seconds": 203.0,
+ "rendered_seconds": 240.0,
+ "loop_window": [
+  120.0,
+  180.0
+ ],
+ "loop_seconds": 123.3,
+ "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\_summit-synthwave~s13641~try.wav: 123.3s loop = source 19.60s..142.90s (56.03 bars at 109.1 bpm), crossfade 1.10s | context match 0.583 (best 0.632) | crossfade rhythm r=0.81 vs the track a bar later r=0.69: in time | spectrum cos=0.55",
+ "family": "summit",
+ "chapter": "The Silhouettes",
+ "scene": "Aurora",
+ "place": 10,
+ "candidate_for": "summit-synthwave",
+ "from_brief": {
+  "caption": "Night synthwave instrumental over a snowy range: pulsing analog bass, gated reverb drums, shimmering arpeggios, soaring lead melody, wide cold pads, starlit, no vocals",
+  "negative": "vocals, singing, brass band, polka, oompah, march, folk, accordion, fiddle, yodel, alphorn, bagpipe, hurdy-gurdy, crowd noise, live recording, heavy distortion"
+ },
+ "recut": {
+  "from_seconds": [
+   0,
+   200
+  ],
+  "window": [
+   120,
+   180
+  ],
+  "first_cut": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\summit-synthwave~s13641.wav: 123.3s loop = source 59.44s..182.75s (56.03 bars at 109.1 bpm), crossfade 1.10s | context match 0.470 (best 0.501) | crossfade rhythm r=0.49 vs the track a bar later r=0.74: BELOW the track's own timekeeping -- listen | spectrum cos=0.47",
+  "why": "the first cut was flagged: BELOW"
+ },
+ "master": "masters-1364/summit-synthwave~s13641.wav (outside the repository; its render summit-synthwave~s13641.raw.wav beside it)",
+ "chosen": {
+  "by": "the owner, on the listening page",
+  "date": "2026-12-13",
+  "answer": "a",
+  "note": "",
+  "page": "https://claude.ai/artifact/UB4ZE97VjXXCbCeqDLAaHT",
+  "flags": []
+ },
+ "replaces": {
+  "why": "the owner preferred this ACE Music V1 Flash candidate to it (#1364)",
+  "sidecar": {
+   "file": "theme-summit-synthwave.wav",
+   "created": "2026-09-29",
+   "issue": 280,
+   "family": "summit",
+   "chapter": "The Tower (mountains) - #280: the snowy range under an alpine evening sky (#661); replaces the bohemia family, which read as brass-band folk (dechovka) on every mountain level",
+   "purpose": "Master of Game/Music/summit-synthwave.ogg, one of the summit family's recordings (#280): written from this file by Tools/MusicBake --tracks --masters <this folder>, brought to the themes' loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository (C:\\Users\\panrd\\AI\\output\\masters-280 on the desktop); this sidecar is committed beside the .ogg.",
+   "generator": "ACE-Step 1.5 (acestep.cpp), local, AMD RX 6900 XT via Vulkan -- batch-280.ps1 -> generate-music.ps1 -Loop -NoCotCaption; the weak loop seams re-rendered on other seeds and the best seam kept",
+   "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
+   "license": "ACE-Step 1.5: MIT (code and weights)",
+   "request": {
+    "caption": "Night synthwave instrumental over a snowy range: pulsing analog bass, gated reverb drums, shimmering arpeggios, soaring lead melody, wide cold pads, starlit, no vocals",
+    "lm_negative_prompt": "vocals, singing, brass band, polka, oompah, march, folk, accordion, fiddle, yodel, alphorn, bagpipe, hurdy-gurdy, crowd noise, live recording, heavy distortion",
+    "instrumental": true,
+    "use_cot_caption": false,
+    "duration": 120,
+    "bpm": 108,
+    "keyscale": "E minor",
+    "seed": 2810,
+    "inference_steps": 8,
+    "output_format": "wav32"
+   },
+   "post_process": "loop_crossfade.py: a whole-bar loop cut out of the render's body (the untouched render kept as .raw.wav beside it)",
+   "loop_log": [
+    "Wrote C:\\Users\\panrd\\AI\\output\\masters-280\\theme-summit-synthwave.wav: 62.8s loop = source 12.55s..75.35s (28.02 bars at 107.1 bpm), crossfade 1.12s | context match 0.779 (best 0.825) | crossfade rhythm r=0.93 vs the track a bar later r=0.79: in time | spectrum cos=0.82"
+   ],
+   "rendered": true
+  }
+ },
+ "alternatives": [
+  {
+   "seed": 13642,
+   "loop": "summit-synthwave~s13642.wav",
+   "loop_seconds": 107.7,
+   "rendered_seconds": 239.0,
+   "flags": [],
+   "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\_summit-synthwave~s13642~try.wav: 107.7s loop = source 21.84s..129.50s (48.04 bars at 107.1 bpm), crossfade 1.12s | context match 0.446 (best 0.492) | crossfade rhythm r=0.84 vs the track a bar later r=0.77: in time | spectrum cos=0.46"
+  }
+ ]
 }

@@ -1,28 +1,116 @@
 {
-    "file": "theme-summit-deephouse.wav",
-    "created": "2026-09-29",
-    "issue": 280,
-    "family": "summit",
-    "chapter": "The Tower (mountains) - #280: the snowy range under an alpine evening sky (#661); replaces the bohemia family, which read as brass-band folk (dechovka) on every mountain level",
-    "purpose": "Master of Game/Music/summit-deephouse.ogg, one of the summit family's recordings (#280): written from this file by Tools/MusicBake --tracks --masters <this folder>, brought to the themes' loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository (C:\\Users\\panrd\\AI\\output\\masters-280 on the desktop); this sidecar is committed beside the .ogg.",
-    "generator": "ACE-Step 1.5 (acestep.cpp), local, AMD RX 6900 XT via Vulkan -- batch-280.ps1 -> generate-music.ps1 -Loop -NoCotCaption; the weak loop seams re-rendered on other seeds and the best seam kept",
-    "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
-    "license": "ACE-Step 1.5: MIT (code and weights)",
-    "request": {
-        "caption": "Deep house instrumental with a cold alpine mood: warm deep kick, rolling bass, airy chord stabs, crisp hi-hats, shimmering pads, smooth and hypnotic, no vocals",
-        "lm_negative_prompt": "vocals, singing, brass band, polka, oompah, march, folk, accordion, fiddle, yodel, alphorn, bagpipe, hurdy-gurdy, crowd noise, live recording, heavy distortion",
-        "instrumental": true,
-        "use_cot_caption": false,
-        "duration": 120,
-        "bpm": 120,
-        "keyscale": "E minor",
-        "seed": 2807,
-        "inference_steps": 8,
-        "output_format": "wav32"
-    },
-    "post_process": "loop_crossfade.py: a whole-bar loop cut out of the render's body (the untouched render kept as .raw.wav beside it)",
-    "loop_log": [
-        "Wrote C:\\Users\\panrd\\AI\\output\\masters-280\\theme-summit-deephouse.wav: 108.0s loop = source 4.00s..112.00s (54.00 bars at 120.0 bpm), crossfade 1.00s | context match 0.819 (best 0.853) | crossfade rhythm r=0.98 vs the track a bar later r=0.98: in time | spectrum cos=0.81"
-    ],
-    "rendered": true
+ "file": "summit-deephouse.ogg",
+ "created": "2026-12-13T16:53:38",
+ "generator": "ACE Music V1 Flash v0.1.1 (C++ Vulkan backend, --bits 16), Tools/Generation/generate-music-flash.py",
+ "license": "ACE Music v1 Flash Community License; the outputs are ours (section 6.2); credit \"ACE Music\" linked to https://acemusic.ai on the About page and the download page (#1364, #1366)",
+ "issue": 1364,
+ "request": {
+  "caption": "Deep house instrumental with a cold alpine mood: warm deep kick, rolling bass, airy chord stabs, crisp hi-hats, shimmering pads, smooth and hypnotic, a modern electronic sound, warm rolled-off highs, perfectly in tune, staying inside the key, deep full bass and a warm low end, modern polished studio production, the full band playing throughout from the first bar to the last, no vocals",
+  "lyrics": "",
+  "bpm": 120.0,
+  "keyscale": "E minor",
+  "duration": 240.0,
+  "seed": 13642,
+  "instrumental": true
+ },
+ "plan": {
+  "caption": "An uplifting progressive house track driven by a solid four-on-the-floor kick drum and crisp hi-hats. The arrangement builds with layers of atmospheric synth pads drenched in spacious reverb and a deep sub-bassline that anchors the groove. Plucky arpeggiated synths add melodic texture throughout. The main breakdown introduces an emotional piano melody over sustained chords before building back into a more energetic section featuring rhythmic vocal chops used as percussive accents. A brief ambient interlude showcases filtered textures before returning to the core driving beat for the outro.",
+  "lyrics": "",
+  "duration_seconds": 240.0,
+  "bpm": 120,
+  "timesignature": "4",
+  "keyscale": "E minor",
+  "vocal_language": "zxx",
+  "caption_source": "cot"
+ },
+ "plan_metadata": {
+  "caption": "An uplifting progressive house track driven by a solid four-on-the-floor kick drum and crisp hi-hats. The arrangement builds with layers of atmospheric synth pads drenched in spacious reverb and a deep sub-bassline that anchors the groove. Plucky arpeggiated synths add melodic texture throughout. The main breakdown introduces an emotional piano melody over sustained chords before building back into a more energetic section featuring rhythmic vocal chops used as percussive accents. A brief ambient interlude showcases filtered textures before returning to the core driving beat for the outro.",
+  "bpm": 120,
+  "keyscale": "E minor",
+  "timesignature": "4",
+  "duration": 240,
+  "language": "zxx"
+ },
+ "render_seconds": 199.2,
+ "rendered_seconds": 239.5,
+ "loop_window": [
+  120.0,
+  180.0
+ ],
+ "loop_seconds": 197.3,
+ "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\_summit-deephouse~s13642~try.wav: 197.3s loop = source 3.99s..201.25s (97.04 bars at 118.1 bpm), crossfade 1.02s | context match 0.195 (best 0.240) | crossfade rhythm r=0.76 vs the track a bar later r=0.78: in time | spectrum cos=0.27",
+ "family": "summit",
+ "chapter": "The Silhouettes",
+ "scene": "Aurora",
+ "place": 3,
+ "candidate_for": "summit-deephouse",
+ "from_brief": {
+  "caption": "Deep house instrumental with a cold alpine mood: warm deep kick, rolling bass, airy chord stabs, crisp hi-hats, shimmering pads, smooth and hypnotic, no vocals",
+  "negative": "vocals, singing, brass band, polka, oompah, march, folk, accordion, fiddle, yodel, alphorn, bagpipe, hurdy-gurdy, crowd noise, live recording, heavy distortion"
+ },
+ "recut": {
+  "from_seconds": [
+   20,
+   239.48
+  ],
+  "window": [
+   100,
+   200
+  ],
+  "first_cut": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\summit-deephouse~s13642.wav: 142.2s loop = source 62.01s..204.25s (69.96 bars at 118.0 bpm), crossfade 1.02s | context match 0.229 (best 0.279) | crossfade rhythm r=0.41 vs the track a bar later r=0.68: BELOW the track's own timekeeping -- listen | spectrum cos=0.20",
+  "why": "the first cut was flagged: BELOW"
+ },
+ "master": "masters-1364/summit-deephouse~s13642.wav (outside the repository; its render summit-deephouse~s13642.raw.wav beside it)",
+ "chosen": {
+  "by": "the owner, on the listening page",
+  "date": "2026-12-13",
+  "answer": "b",
+  "note": "",
+  "page": "https://claude.ai/artifact/UB4ZE97VjXXCbCeqDLAaHT",
+  "flags": []
+ },
+ "replaces": {
+  "why": "the owner preferred this ACE Music V1 Flash candidate to it (#1364)",
+  "sidecar": {
+   "file": "theme-summit-deephouse.wav",
+   "created": "2026-09-29",
+   "issue": 280,
+   "family": "summit",
+   "chapter": "The Tower (mountains) - #280: the snowy range under an alpine evening sky (#661); replaces the bohemia family, which read as brass-band folk (dechovka) on every mountain level",
+   "purpose": "Master of Game/Music/summit-deephouse.ogg, one of the summit family's recordings (#280): written from this file by Tools/MusicBake --tracks --masters <this folder>, brought to the themes' loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository (C:\\Users\\panrd\\AI\\output\\masters-280 on the desktop); this sidecar is committed beside the .ogg.",
+   "generator": "ACE-Step 1.5 (acestep.cpp), local, AMD RX 6900 XT via Vulkan -- batch-280.ps1 -> generate-music.ps1 -Loop -NoCotCaption; the weak loop seams re-rendered on other seeds and the best seam kept",
+   "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
+   "license": "ACE-Step 1.5: MIT (code and weights)",
+   "request": {
+    "caption": "Deep house instrumental with a cold alpine mood: warm deep kick, rolling bass, airy chord stabs, crisp hi-hats, shimmering pads, smooth and hypnotic, no vocals",
+    "lm_negative_prompt": "vocals, singing, brass band, polka, oompah, march, folk, accordion, fiddle, yodel, alphorn, bagpipe, hurdy-gurdy, crowd noise, live recording, heavy distortion",
+    "instrumental": true,
+    "use_cot_caption": false,
+    "duration": 120,
+    "bpm": 120,
+    "keyscale": "E minor",
+    "seed": 2807,
+    "inference_steps": 8,
+    "output_format": "wav32"
+   },
+   "post_process": "loop_crossfade.py: a whole-bar loop cut out of the render's body (the untouched render kept as .raw.wav beside it)",
+   "loop_log": [
+    "Wrote C:\\Users\\panrd\\AI\\output\\masters-280\\theme-summit-deephouse.wav: 108.0s loop = source 4.00s..112.00s (54.00 bars at 120.0 bpm), crossfade 1.00s | context match 0.819 (best 0.853) | crossfade rhythm r=0.98 vs the track a bar later r=0.98: in time | spectrum cos=0.81"
+   ],
+   "rendered": true
+  }
+ },
+ "alternatives": [
+  {
+   "seed": 13641,
+   "loop": "summit-deephouse~s13641.wav",
+   "loop_seconds": 127.2,
+   "rendered_seconds": 239.9,
+   "flags": [
+    "cut below the track's own timekeeping",
+    "hole 22%"
+   ],
+   "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\summit-deephouse~s13641.wav: 127.2s loop = source 76.86s..204.05s (64.00 bars at 120.8 bpm), crossfade 0.99s | context match 0.427 (best 0.446) | crossfade rhythm r=0.58 vs the track a bar later r=0.68: BELOW the track's own timekeeping -- listen | spectrum cos=0.46"
+  }
+ ]
 }

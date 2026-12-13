@@ -1,28 +1,104 @@
 {
-    "file": "theme-summit-ascent.wav",
-    "created": "2026-09-29",
-    "issue": 280,
-    "family": "summit",
-    "chapter": "The Tower (mountains) - #280: the snowy range under an alpine evening sky (#661); replaces the bohemia family, which read as brass-band folk (dechovka) on every mountain level",
-    "purpose": "Master of Game/Music/summit-ascent.ogg, one of the summit family's recordings (#280): written from this file by Tools/MusicBake --tracks --masters <this folder>, brought to the themes' loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository (C:\\Users\\panrd\\AI\\output\\masters-280 on the desktop); this sidecar is committed beside the .ogg.",
-    "generator": "ACE-Step 1.5 (acestep.cpp), local, AMD RX 6900 XT via Vulkan -- batch-280.ps1 -> generate-music.ps1 -Loop -NoCotCaption; the weak loop seams re-rendered on other seeds and the best seam kept",
-    "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
-    "license": "ACE-Step 1.5: MIT (code and weights)",
-    "request": {
-        "caption": "Uplifting cinematic electronic instrumental: driving soft pulse, rising string ostinato, soaring synth lead, bright bells, the feeling of climbing towards a summit, majestic and forward-moving, no vocals",
-        "lm_negative_prompt": "vocals, singing, brass band, polka, oompah, march, folk, accordion, fiddle, yodel, alphorn, bagpipe, hurdy-gurdy, crowd noise, live recording, heavy distortion",
-        "instrumental": true,
-        "use_cot_caption": false,
-        "duration": 120,
-        "bpm": 110,
-        "keyscale": "E minor",
-        "seed": 2834,
-        "inference_steps": 8,
-        "output_format": "wav32"
-    },
-    "post_process": "loop_crossfade.py: a whole-bar loop cut out of the render's body (the untouched render kept as .raw.wav beside it)",
-    "loop_log": [
-        "Wrote C:\\Users\\panrd\\AI\\output\\masters-280-cand\\theme-summit-ascent--2834.wav: 61.1s loop = source 25.21s..86.30s (27.97 bars at 109.9 bpm), crossfade 1.09s | context match 0.810 (best 0.851) | crossfade rhythm r=0.78 vs the track a bar later r=0.45: in time | spectrum cos=0.83"
-    ],
-    "rendered": true
+ "file": "summit-ascent.ogg",
+ "created": "2026-12-13T16:46:47",
+ "generator": "ACE Music V1 Flash v0.1.1 (C++ Vulkan backend, --bits 16), Tools/Generation/generate-music-flash.py",
+ "license": "ACE Music v1 Flash Community License; the outputs are ours (section 6.2); credit \"ACE Music\" linked to https://acemusic.ai on the About page and the download page (#1364, #1366)",
+ "issue": 1364,
+ "request": {
+  "caption": "Uplifting cinematic electronic instrumental: driving soft pulse, rising string ostinato, soaring synth lead, bright bells, the feeling of climbing towards a summit, majestic and forward-moving, a modern electronic sound, warm rolled-off highs, perfectly in tune, staying inside the key, deep full bass and a warm low end, modern polished studio production, the full band playing throughout from the first bar to the last, no vocals",
+  "lyrics": "",
+  "bpm": 110.0,
+  "keyscale": "E minor",
+  "duration": 240.0,
+  "seed": 13642,
+  "instrumental": true
+ },
+ "plan": {
+  "caption": "An energetic synthwave track driven by powerful electronic drums with gated reverb on the snare and a pulsing arpeggiated synth bassline. The arrangement is built around soaring lead synths playing triumphant melodies over lush pads that provide harmonic depth. Ethereal female vocalizations float above the mix during melodic sections, adding an atmospheric layer. A brief breakdown shifts focus to rhythmic chord stabs before rebuilding into a final climactic section featuring layered vocals and a driving beat, culminating in a gentle fade-out with ambient textures and bell-like chimes.",
+  "lyrics": "",
+  "duration_seconds": 240.0,
+  "bpm": 110,
+  "timesignature": "4",
+  "keyscale": "E minor",
+  "vocal_language": "zxx",
+  "caption_source": "cot"
+ },
+ "plan_metadata": {
+  "caption": "An energetic synthwave track driven by powerful electronic drums with gated reverb on the snare and a pulsing arpeggiated synth bassline. The arrangement is built around soaring lead synths playing triumphant melodies over lush pads that provide harmonic depth. Ethereal female vocalizations float above the mix during melodic sections, adding an atmospheric layer. A brief breakdown shifts focus to rhythmic chord stabs before rebuilding into a final climactic section featuring layered vocals and a driving beat, culminating in a gentle fade-out with ambient textures and bell-like chimes.",
+  "bpm": 110,
+  "keyscale": "E minor",
+  "timesignature": "4",
+  "duration": 240,
+  "language": "zxx"
+ },
+ "render_seconds": 198.9,
+ "rendered_seconds": 239.4,
+ "loop_window": [
+  120.0,
+  180.0
+ ],
+ "loop_seconds": 131.9,
+ "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\summit-ascent~s13642.wav: 131.9s loop = source 73.21s..205.15s (61.05 bars at 111.0 bpm), crossfade 1.08s | context match 0.442 (best 0.483) | crossfade rhythm r=0.80 vs the track a bar later r=0.76: in time | spectrum cos=0.57",
+ "family": "summit",
+ "chapter": "The Silhouettes",
+ "scene": "Aurora",
+ "place": 2,
+ "candidate_for": "summit-ascent",
+ "from_brief": {
+  "caption": "Uplifting cinematic electronic instrumental: driving soft pulse, rising string ostinato, soaring synth lead, bright bells, the feeling of climbing towards a summit, majestic and forward-moving, no vocals",
+  "negative": "vocals, singing, brass band, polka, oompah, march, folk, accordion, fiddle, yodel, alphorn, bagpipe, hurdy-gurdy, crowd noise, live recording, heavy distortion"
+ },
+ "master": "masters-1364/summit-ascent~s13642.wav (outside the repository; its render summit-ascent~s13642.raw.wav beside it)",
+ "chosen": {
+  "by": "the owner, on the listening page",
+  "date": "2026-12-13",
+  "answer": "b",
+  "note": "",
+  "page": "https://claude.ai/artifact/UB4ZE97VjXXCbCeqDLAaHT",
+  "flags": []
+ },
+ "replaces": {
+  "why": "the owner preferred this ACE Music V1 Flash candidate to it (#1364)",
+  "sidecar": {
+   "file": "theme-summit-ascent.wav",
+   "created": "2026-09-29",
+   "issue": 280,
+   "family": "summit",
+   "chapter": "The Tower (mountains) - #280: the snowy range under an alpine evening sky (#661); replaces the bohemia family, which read as brass-band folk (dechovka) on every mountain level",
+   "purpose": "Master of Game/Music/summit-ascent.ogg, one of the summit family's recordings (#280): written from this file by Tools/MusicBake --tracks --masters <this folder>, brought to the themes' loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository (C:\\Users\\panrd\\AI\\output\\masters-280 on the desktop); this sidecar is committed beside the .ogg.",
+   "generator": "ACE-Step 1.5 (acestep.cpp), local, AMD RX 6900 XT via Vulkan -- batch-280.ps1 -> generate-music.ps1 -Loop -NoCotCaption; the weak loop seams re-rendered on other seeds and the best seam kept",
+   "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
+   "license": "ACE-Step 1.5: MIT (code and weights)",
+   "request": {
+    "caption": "Uplifting cinematic electronic instrumental: driving soft pulse, rising string ostinato, soaring synth lead, bright bells, the feeling of climbing towards a summit, majestic and forward-moving, no vocals",
+    "lm_negative_prompt": "vocals, singing, brass band, polka, oompah, march, folk, accordion, fiddle, yodel, alphorn, bagpipe, hurdy-gurdy, crowd noise, live recording, heavy distortion",
+    "instrumental": true,
+    "use_cot_caption": false,
+    "duration": 120,
+    "bpm": 110,
+    "keyscale": "E minor",
+    "seed": 2834,
+    "inference_steps": 8,
+    "output_format": "wav32"
+   },
+   "post_process": "loop_crossfade.py: a whole-bar loop cut out of the render's body (the untouched render kept as .raw.wav beside it)",
+   "loop_log": [
+    "Wrote C:\\Users\\panrd\\AI\\output\\masters-280-cand\\theme-summit-ascent--2834.wav: 61.1s loop = source 25.21s..86.30s (27.97 bars at 109.9 bpm), crossfade 1.09s | context match 0.810 (best 0.851) | crossfade rhythm r=0.78 vs the track a bar later r=0.45: in time | spectrum cos=0.83"
+   ],
+   "rendered": true
+  }
+ },
+ "alternatives": [
+  {
+   "seed": 13641,
+   "loop": "summit-ascent~s13641.wav",
+   "loop_seconds": 122.5,
+   "rendered_seconds": 239.2,
+   "flags": [
+    "dropout 7.0 s",
+    "hole 32%"
+   ],
+   "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\summit-ascent~s13641.wav: 122.5s loop = source 82.94s..205.40s (56.03 bars at 109.8 bpm), crossfade 1.09s | context match 0.522 (best 0.571) | crossfade rhythm r=0.32 vs the track a bar later r=0.31: in time | spectrum cos=0.56"
+  }
+ ]
 }
