@@ -55,6 +55,12 @@ namespace BS3D.Lighting
         /// </summary>
         public bool Warning;
         public float WarningSeconds;
+
+        /// <summary>
+        /// The line's alarm (#1357, <see cref="LineAlarm.Glow"/>), 0 to 1: the board's edges swell red while the cluster is under the
+        /// line. Read while <see cref="KeyLightMode.Playing"/> alone.
+        /// </summary>
+        public float LineAlarm;
     }
 
     /// <summary>
@@ -96,6 +102,9 @@ namespace BS3D.Lighting
     /// <item><description><b>The last three shots</b> (#1292): the whole board flashes <see cref="LOSS_RED"/> three times, dark between,
     /// on the strikes of the warning's sound, and is the queue again. Dark between and not the loaded ball, so a red round's board
     /// flashes as plainly as a blue one's. Not while a card blinks its keys: the card is asking the player for something.</description></item>
+    /// <item><description><b>The line's alarm</b> (#1357): while the cluster is under the line the board's left and right edges swell
+    /// towards <see cref="LOSS_RED"/> (<see cref="LineAlarmEdge"/>), as the frame's edges do, over the playing board, and Space and the
+    /// queue stay as they are. Never the whole board, which is the loss's, and not while a card blinks its keys.</description></item>
     /// <item><description><b>Won</b>, from the moment the field empties (#1258): a full-brightness pastel rainbow
     /// (<see cref="WonRainbow"/>), sweeps across the board through the clear's beat and the spare volley, and
     /// <see cref="RAINBOW_SECONDS"/> more once the stars are known, then the board settles into the cup's colour
@@ -149,6 +158,12 @@ namespace BS3D.Lighting
         /// is already a plainly lighter red, and (1, 0.5, 0.45) shows on the G513 as a salmon pink.
         /// </summary>
         public const float SIREN_HALF_WIDTH = 0.3f, SIREN_WHITE = 0.25f;
+
+        /// <summary>
+        /// How far in from each side of the board the line's alarm reaches (#1357), in boards: full red at the edge, none this far in,
+        /// so the middle fifth of the board, Space's, keeps the playing colours and the board never reads as the loss's.
+        /// </summary>
+        public const float LINE_ALARM_REACH = 0.4f;
 
         /// <summary>How fast the beam crosses, in boards a second: in from one edge and out over the other once a pulse.</summary>
         public const float SIREN_SPEED = (1f + 2f * SIREN_HALF_WIDTH) / LOSS_PULSE_SECONDS;
@@ -280,6 +295,12 @@ namespace BS3D.Lighting
                 case KeyLightMode.Playing:
                     Vector3 loaded = input.HasLoaded ? input.Loaded : Vector3.Zero;
                     Fill(lamps, count, loaded * PLAY_BASE);
+
+                    //The line's alarm (#1357) under Space and the queue, which stay readable over it
+                    if (input.LineAlarm > 0f && input.TutorialKeys == 0)
+                        for (int i = 0; i < count; i++)
+                            lamps[i] = Vector3.Lerp(lamps[i], LOSS_RED, input.LineAlarm * LineAlarmEdge(layout.X[i]));
+
                     Paint(layout, LitKey.Space, loaded, lamps);
                     for (int i = 0; i < 4; i++)
                         Paint(layout, LitKey.F1 + i, i < input.QueueCount && i < queue.Length ? queue[i] : Vector3.Zero, lamps);
@@ -389,6 +410,16 @@ namespace BS3D.Lighting
             float beam = off < 1f ? Wave(off * 0.5f) : 0f;
 
             return Vector3.Lerp(LOSS_RED, Vector3.One, SIREN_WHITE * beam * beam) * MathHelper.Lerp(pulse, 1f, beam);
+        }
+
+        /// <summary>
+        /// How much of the line's alarm a lamp at <paramref name="x"/> across the board takes (#1357): 1 at either edge, down along a
+        /// smoothstep to none at <see cref="LINE_ALARM_REACH"/> in, the keyboard's own frame edges.
+        /// </summary>
+        public static float LineAlarmEdge(float x)
+        {
+            float t = Math.Clamp(MathF.Min(x, 1f - x) / LINE_ALARM_REACH, 0f, 1f);
+            return 1f - t * t * (3f - 2f * t);
         }
 
         private static void Fill(Vector3[] lamps, int count, Vector3 colour)

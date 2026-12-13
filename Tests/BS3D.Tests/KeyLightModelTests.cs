@@ -361,6 +361,52 @@ namespace BS3D.Tests
         }
 
         [Fact]
+        public void The_lines_alarm_swells_the_boards_edges_red_and_leaves_space_the_queue_and_the_middle()
+        {
+            //#1357: lamp 20 stands at the right edge, lamp 16 a fifth in, lamp 12 at 0.6 of the board (past the reach); Space is lamp 0,
+            //at the left edge, and keeps the round's colour over the red
+            var queue = new[] { GREEN, BLUE, RED, GREEN };
+            var input = new KeyLightInput { Mode = KeyLightMode.Playing, HasLoaded = true, Loaded = BLUE, QueueCount = 4, LineAlarm = 1f };
+            Vector3[] lamps = Compose(input, queue);
+
+            Near(KeyLightModel.LOSS_RED, lamps[20]);
+            Near(Vector3.Lerp(BLUE * KeyLightModel.PLAY_BASE, KeyLightModel.LOSS_RED, 0.5f), lamps[16]);
+            Near(BLUE * KeyLightModel.PLAY_BASE, lamps[12]);
+            Near(BLUE, lamps[(int)LitKey.Space]);
+            for (int i = 0; i < 4; i++) Near(queue[i], lamps[(int)LitKey.F1 + i]);
+
+            //And it follows the alarm's glow: half the glow, half the way at the edge; none, the board of play
+            input.LineAlarm = 0.5f;
+            Near(Vector3.Lerp(BLUE * KeyLightModel.PLAY_BASE, KeyLightModel.LOSS_RED, 0.5f), Compose(input, queue)[20]);
+            input.LineAlarm = 0f;
+            Near(BLUE * KeyLightModel.PLAY_BASE, Compose(input, queue)[20]);
+
+            //Symmetric about the middle, and none at or past the reach
+            Assert.Equal(KeyLightModel.LineAlarmEdge(0.1f), KeyLightModel.LineAlarmEdge(0.9f), 5);
+            Assert.Equal(0f, KeyLightModel.LineAlarmEdge(KeyLightModel.LINE_ALARM_REACH));
+            Assert.Equal(1f, KeyLightModel.LineAlarmEdge(0f));
+        }
+
+        [Fact]
+        public void The_lines_alarm_is_playings_alone_and_gives_way_to_a_cards_keys()
+        {
+            foreach (KeyLightMode mode in new[] { KeyLightMode.Won, KeyLightMode.Lost, KeyLightMode.Idle })
+            {
+                var plain = new KeyLightInput { Mode = mode, ModeSeconds = 0.3f, Clock = 0.3f, Stars = 2 };
+                var alarmed = plain;
+                alarmed.LineAlarm = 1f;
+                Assert.Equal(Compose(plain), Compose(alarmed));
+            }
+
+            var card = new KeyLightInput
+            {
+                Mode = KeyLightMode.Playing, HasLoaded = true, Loaded = BLUE, TutorialKeys = KeyLightModel.Bit(LitKey.E), Clock = 0.1f,
+                LineAlarm = 1f,
+            };
+            Near(BLUE * KeyLightModel.PLAY_BASE, Compose(card)[20]);
+        }
+
+        [Fact]
         public void The_flash_is_playings_alone_and_gives_way_to_a_cards_keys()
         {
             //An ending's board and the menus' are what they are with or without it

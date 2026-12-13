@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-13 — #1357 alarm čáry na okrajích obrazovky a klávesnice — notebook ThinkPad, Claude Code
+
+Hotovo (větev `1357-line-siren`): během okna záchrany se okraje obrazovky a levý a pravý okraj klávesnice pomalu nadouvají červeně. Je to analogová „siréna“ 1,4 s mezi 0,35 a plnou silou, s náběhem 0,6 s a doběhem 0,3 s. `LineAlarm` (čistý, testy) drží jeden takt; `HoldLineDanger` drží zvuk řezání i alarm na stejných snímcích, včetně čekání na střelu a pohledu na hlaveň. Na klávesnici zůstávají Space a F1–F4. Ověřeno snímky v Neon City (okraj v okně, po záchraně bombou pryč), 4379 testů, mutace padají.
+
+⚠ Dva starší zdrojové testy (ClusterLineWatch, RealTimeSource) hledaly přímé `Game.Audio.HoldLineCutting`; přesměrované na helper.
+
+Zbývá: verdict-eye (síla červené); klávesnice jen v testech, na G513 neviděna.
+
 ## 2026-12-13 — #1355 barvy laserové sítě — notebook ThinkPad, Claude Code
 
 Hotovo (větev `1355-net-colours`): síť má tři barvy. Tmavá se celá rozsvítí světle modře pro nejbližší padající uvolněnou kouli, červená zmodrá jen kolem každé padající koule a kolem řezu clusteru je žhavá (oranžová → žlutobílá). `LaserNetSpots` (bez zařízení) plní jedno pole 12 bodů (8 řez, zbytek padající, obojí rozprostřené farthest-point výběrem), `LaserGrid.fx` i Potato port je čtou per pixel ve světových souřadnicích; čočky emitorů svítí stejnou modrou. Ověřeno snímky v Neon City (tmavá síť modře při průletu bloku, žhavý řez v beatu prohry), 4371 testů, mutace padají.

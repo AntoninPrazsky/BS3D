@@ -267,6 +267,10 @@ namespace BS3D.Screens
         /// it. <see cref="StepLastShots"/> feeds them and fires the five parts.
         /// </summary>
         private readonly LastShotsWarning _lastShots = new();
+
+        //The line's alarm at the frame's and the keyboard's edges (#1357), and whether this frame held it (HoldLineDanger)
+        private readonly LineAlarm _lineAlarm = new();
+        private bool _lineAlarmHeld;
         private readonly BarrelGlance _barrelGlance = new();
 
         /// <summary>
@@ -1904,7 +1908,12 @@ namespace BS3D.Screens
             //below 30 FPS the world lives through less than the frame's wall time. Fed the wall clock, a swing
             //the world spent 0.8 s under took 1.2 s at 20 FPS and lost a level a fast machine survives - and the
             //level generator's sag gate, which runs this very rule, already counted simulated seconds.
+            _lineAlarmHeld = false;
             CheckLevelLost(_simulatedThisFrame, mayLose: !CameraTakeoverEngaged, heldStill: worldHeld);
+
+            //The line's alarm on the frame's own seconds, as the sound's fade is: it is the player's warning, not the world's
+            _lineAlarm.Update(elapsed, _lineAlarmHeld);
+            _hud.SetLineAlarm(_lineAlarm.Glow, _lineAlarm.Swell);
 
             //Where a shot fired now would land. After the step, so the ghost sits against the poses the player is
             //looking at rather than the ones from before this frame's physics.
