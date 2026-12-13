@@ -20,6 +20,13 @@ Pravidla:
 
 ---
 
+## 2026-12-14 — #1370 střešní prvky jen na volné střeše — desktop RDT-PC, Claude Code
+
+- Hotovo: #1370. Buňky střechy pod vyšším boxem téže věže se zaberou dřív, než se losuje (`RisingOver` z `City.Plots`); stožár, talíře a 5G jen na nejvyšší střeše věže, stožáry jen na vrcholcích panoramatu (`Standouts`); neonové extra kusy jen klimatizace. Neon City na věž: talíře 1,60 → 0,23, 5G 0,88 → 0,14, stožáry 233 → 48 na město.
+- ⚠ 42 % kusů stálo uvnitř vyšší části věže; `CityRoofOpenTests` to drží na nule.
+- ⚠ Jen vzácnější stožáry by intru na střeše vzaly stožár v půlce neonových hodů; na vrcholcích ho má 12 z 12.
+- Otevřené: verdict-eye.
+
 ## 2026-12-14 — #1371 mapa v menu z kapitoly scény — desktop RDT-PC, Claude Code
 
 - Hotovo: #1371. Menu losuje mapu z kapitoly scény na obrazovce, jen z dohraných, přeskočených nebo zahájených levelů (`CampaignRules.MenuPreviewPool`). Zahájení se ukládá do `Progress.json` (`started`, nepovinné). Čerstvý profil: první level. Scéna bez odehraného levelu: jen ostrov a prázdné sklo. Úvodní scéna se losuje z odehraných kapitol; výběr na stránce Scéna přelosuje mapu.

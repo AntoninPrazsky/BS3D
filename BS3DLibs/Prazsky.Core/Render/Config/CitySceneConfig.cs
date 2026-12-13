@@ -406,28 +406,41 @@ namespace Prazsky.Core.Render
     public sealed class RooftopConfig
     {
         /// <summary>
-        /// Chance that a tower standing above the roofline around it carries a lattice mast. The tall towers are
-        /// the skyline, and a mast on a low roof in a canyon is a mast nobody sees.
+        /// Chance that a tower standing above the roofline around it carries a lattice mast on its top roof. The tall towers
+        /// are the skyline, and a mast on a low roof in a canyon is a mast nobody sees. Rare (#1370): a few across the skyline,
+        /// as real lattice masts are, about forty a city.
         /// </summary>
-        public float TallMastChance { get; set; } = 0.17f;
+        public float TallMastChance { get; set; } = 0.25f;
 
-        /// <summary>The same for a tower below the roofline around it.</summary>
-        public float MastChance { get; set; } = 0.025f;
-
-        /// <summary>Chance of one satellite dish on a roof; a second one follows at half this.</summary>
-        public float DishChance { get; set; } = 0.5f;
-
-        /// <summary>Chance of a 5G pole on a roof corner; a second one follows at half this.</summary>
-        public float SectorPoleChance { get; set; } = 0.38f;
-
-        /// <summary>Chance of air-conditioning units on a roof (one to three of them).</summary>
-        public float HvacChance { get; set; } = 0.62f;
+        /// <summary>The same for a tower below the roofline around it: none since #1370, the masts stand on the tallest.</summary>
+        public float MastChance { get; set; } = 0f;
 
         /// <summary>
-        /// How much more equipment the neon city carries, as a multiplier on every chance above: after the day's
-        /// dressing each roof rolls its extras at this minus one times the chances, into the cells the day's left
-        /// (<see cref="CityRooftops"/>, #850), so the neon city ends with fewer than this many times the day's
-        /// pieces — a taken cell drops an extra. The extras are built with the layout and drawn only in that scene.
+        /// Chance of one satellite dish on a top roof; a second one follows at half this. Some roofs, not most (#1370): about
+        /// a quarter of the towers carry one.
+        /// </summary>
+        public float DishChance { get; set; } = 0.2f;
+
+        /// <summary>
+        /// Chance of a 5G pole on a corner of a top roof below the roofline around it; a second one follows at half this. A
+        /// minority, mostly on the taller towers (#1370, <see cref="TallSectorPoleChance"/>).
+        /// </summary>
+        public float SectorPoleChance { get; set; } = 0.05f;
+
+        /// <summary>The same for a tower standing above the roofline around it (#1370).</summary>
+        public float TallSectorPoleChance { get; set; } = 0.22f;
+
+        /// <summary>
+        /// Chance of air-conditioning units on a roof (one to three of them), the plant most real roofs carry (#1370): on any
+        /// open roof, a setback's included, where the tall pieces stand only on a top roof.
+        /// </summary>
+        public float HvacChance { get; set; } = 0.85f;
+
+        /// <summary>
+        /// How much more plant the neon city carries: after the day's dressing each roof rolls extra air-conditioning units
+        /// at this minus one times <see cref="HvacChance"/>, into the cells the day's left (<see cref="CityRooftops"/>, #850).
+        /// The plant alone since #1370: the extras multiplied the masts, the dishes and the 5G poles as well, and the owner
+        /// found the neon roofs bristling with them. Built with the layout and drawn only in that scene.
         /// </summary>
         public float NeonExtra { get; set; } = 1.45f;
 

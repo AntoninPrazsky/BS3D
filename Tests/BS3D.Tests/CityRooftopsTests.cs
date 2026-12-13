@@ -71,8 +71,8 @@ namespace BS3D.Tests
                 }
 
             //Not vacuous: the layout was dressed, and the neon extras were among it
-            Assert.True(pieces >= ROLLS * 2 * 5000, $"only {pieces} pieces were dressed");
-            Assert.True(extras >= ROLLS * 2 * 1000, $"only {extras} of the pieces were the neon city's extras");
+            Assert.True(pieces >= ROLLS * 2 * 4000, $"only {pieces} pieces were dressed");
+            Assert.True(extras >= ROLLS * 2 * 700, $"only {extras} of the pieces were the neon city's extras");
             Assert.True(shared == 0, $"{shared} of {pieces} pieces stand in a cell another piece of their roof took; the first: {example}");
         }
 
@@ -81,11 +81,12 @@ namespace BS3D.Tests
         //What the layout's pieces hash to, four rolls of each city: the kind, the foot's three floats and the neon flag of
         //every piece in order, FNV-1a. First taken on the commit before #902 (origin/main c6d12638): a beacon cluster drawn
         //from the roof's random stream would have shifted every later roll and with them most of these. Taken again for
-        //#1066, whose tower plans give the city other roofs (wings, podiums, twins; 29,056 and 38,003 pieces before); a
-        //later change that means to leave the dressing alone must leave these alone
+        //#1066, whose tower plans give the city other roofs (wings, podiums, twins; 29,056 and 38,003 pieces before), and for
+        //#1370, which dresses only open roof, the tall pieces only on a top roof, at a sparser spread (35,812 and 43,240
+        //before); a later change that means to leave the dressing alone must leave these alone
         private const int FINGERPRINT_ROLLS = 4;
-        private const int DAY_PIECES = 35812, NEON_PIECES = 43240;
-        private const uint DAY_FINGERPRINT = 3295420047u, NEON_FINGERPRINT = 2550363457u;
+        private const int DAY_PIECES = 17685, NEON_PIECES = 21281;
+        private const uint DAY_FINGERPRINT = 3125543245u, NEON_FINGERPRINT = 2403590956u;
 
         [Fact]
         public void SplittingTheBeaconsMovedNoPieceOfTheLayout()
@@ -149,7 +150,7 @@ namespace BS3D.Tests
                     Assert.Equal(mastFeet, beaconFeet);
                 }
 
-            Assert.True(masts >= ROLLS * 2 * 200, $"only {masts} masts were dressed");
+            Assert.True(masts >= ROLLS * 2 * 30, $"only {masts} masts were dressed");
 
             //Every cluster is used, and none holds a quarter of the city's: a hash that sent most masts to one cluster would
             //leave most of the city flashing in step again

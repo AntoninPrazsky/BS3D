@@ -56,6 +56,22 @@ namespace Prazsky.Core.Render
         public const float MAST_TOP = 1f;
 
         /// <summary>
+        /// How far each piece reaches across the roof from its foot at a scale of 1 (#1370): the mast's legs at their foot, the
+        /// dish's rim, the 5G pole's panels and the air-conditioning unit's casing to its corner. What a piece takes of a roof,
+        /// for the tests that hold no piece stands under a higher part of its tower.
+        /// </summary>
+        internal const float MAST_REACH = MAST_BASE_RADIUS + MAST_LEG_HALF;
+
+        /// <inheritdoc cref="MAST_REACH"/>
+        internal const float DISH_REACH = DISH_RADIUS;
+
+        /// <inheritdoc cref="MAST_REACH"/>
+        internal const float SECTOR_REACH = SECTOR_PANEL_RADIUS + 0.02f;
+
+        /// <inheritdoc cref="MAST_REACH"/>
+        internal const float HVAC_REACH = 0.97f;
+
+        /// <summary>
         /// One colour of the lattice mast: the red sections (the bottom one, every other one above it and the
         /// pole) or the white ones (the rest, and the platform).
         /// </summary>
