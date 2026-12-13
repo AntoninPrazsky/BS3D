@@ -1,28 +1,101 @@
 {
-    "file":  "theme-nocturne-waltz.wav",
-    "created":  "2026-09-23",
-    "issue":  486,
-    "family":  "nocturne",
-    "chapter":  "The Reveal (cavern) - Nocturne: smooth jazz, swung, 96",
-    "purpose":  "Master of Game/Music/nocturne-waltz.ogg, one of the nocturne family\u0027s recordings (#486): written from this file by Tools/MusicBake --tracks --masters \u003cthis folder\u003e, brought to the themes\u0027 loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository; this sidecar is committed beside the .ogg.",
-    "generator":  "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-486.ps1 -\u003e generate-music.ps1 -Loop -NoCotCaption",
-    "format":  "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model\u0027s fixed native rate",
-    "license":  "ACE-Step 1.5: MIT (code and weights)",
-    "request":  {
-                    "caption":  "Jazz waltz instrumental in 3/4: piano trio with brushed drums and upright bass, lyrical piano melody, swinging and gentle, no vocals",
-                    "lm_negative_prompt":  "vocals, singing, audience applause, crowd noise, live recording",
-                    "instrumental":  true,
-                    "use_cot_caption":  false,
-                    "duration":  120,
-                    "bpm":  138,
-                    "keyscale":  "F minor",
-                    "inference_steps":  8,
-                    "output_format":  "wav32"
-                },
-    "post_process":  "loop_crossfade.py: a whole-bar loop cut out of the render\u0027s body (the untouched render kept as .raw.wav beside it)",
-    "loop_log":  [
-                     "Wrote C:\\Users\\panrd\\AI\\output\\masters-486\\theme-nocturne-waltz.wav: 84.7s loop = source 14.90s..99.60s (47.98 bars at 136.0 bpm), crossfade 0.88s | context match 0.627 (best 0.674) | crossfade rhythm r=0.64 vs the track a bar later r=0.40: in time | spectrum cos=0.54"
-                 ],
-    "measured":  "generate-music.ps1 end to end 59.8 s (ace-lm + ace-synth + loop cut)",
-    "rendered":  true
+ "file": "nocturne-waltz.ogg",
+ "created": "2026-12-13T19:54:51",
+ "generator": "ACE Music V1 Flash v0.1.1 (C++ Vulkan backend, --bits 16), Tools/Generation/generate-music-flash.py",
+ "license": "ACE Music v1 Flash Community License; the outputs are ours (section 6.2); credit \"ACE Music\" linked to https://acemusic.ai on the About page and the download page (#1364, #1366)",
+ "issue": 1364,
+ "request": {
+  "caption": "Jazz waltz instrumental in 3/4: piano trio with brushed drums and upright bass, lyrical piano melody, swinging and gentle, fresh and contemporary, warm soft highs, perfectly in tune, staying inside the key, deep full bass and a warm low end, modern polished studio production, the full band playing throughout from the first bar to the last, no vocals",
+  "lyrics": "",
+  "bpm": 138.0,
+  "keyscale": "F minor",
+  "duration": 240.0,
+  "seed": 13641,
+  "instrumental": true
+ },
+ "plan": {
+  "caption": "A sophisticated instrumental jazz trio performance featuring an acoustic piano playing lyrical melodies and rich chord voicings over a walking upright bass line and the gentle swing rhythm of brushed drums. The piece has a relaxed, lounge-like atmosphere with a clean production style that highlights the interplay between the instruments. It follows a classic structure typical of jazz forms, beginning with melodic statements before moving into more improvisational sections where the piano explores expressive runs and arpeggios against dynamic shifts from soft passages to more assertive moments. A brief pause leads into a final thematic restatement before concluding on a resolving chordal flourish.",
+  "lyrics": "",
+  "duration_seconds": 240.0,
+  "bpm": 138,
+  "timesignature": "3",
+  "keyscale": "F minor",
+  "vocal_language": "unknown",
+  "caption_source": "cot"
+ },
+ "plan_metadata": {
+  "caption": "A sophisticated instrumental jazz trio performance featuring an acoustic piano playing lyrical melodies and rich chord voicings over a walking upright bass line and the gentle swing rhythm of brushed drums. The piece has a relaxed, lounge-like atmosphere with a clean production style that highlights the interplay between the instruments. It follows a classic structure typical of jazz forms, beginning with melodic statements before moving into more improvisational sections where the piano explores expressive runs and arpeggios against dynamic shifts from soft passages to more assertive moments. A brief pause leads into a final thematic restatement before concluding on a resolving chordal flourish.",
+  "bpm": 138,
+  "keyscale": "F minor",
+  "timesignature": "3",
+  "duration": 240,
+  "language": "unknown"
+ },
+ "render_seconds": 200.7,
+ "rendered_seconds": 239.9,
+ "loop_window": [
+  120.0,
+  180.0
+ ],
+ "loop_seconds": 160.5,
+ "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\nocturne-waltz~s13641.wav: 160.5s loop = source 9.23s..169.70s (92.04 bars at 137.7 bpm), crossfade 0.87s | context match 0.190 (best 0.227) | crossfade rhythm r=0.31 vs the track a bar later r=0.28: in time | spectrum cos=0.26",
+ "family": "nocturne",
+ "chapter": "The Reveal",
+ "scene": "Cavern",
+ "place": 10,
+ "candidate_for": "nocturne-waltz",
+ "from_brief": {
+  "caption": "Jazz waltz instrumental in 3/4: piano trio with brushed drums and upright bass, lyrical piano melody, swinging and gentle, no vocals",
+  "negative": "vocals, singing, audience applause, crowd noise, live recording"
+ },
+ "master": "masters-1364/nocturne-waltz~s13641.wav (outside the repository; its render nocturne-waltz~s13641.raw.wav beside it)",
+ "chosen": {
+  "by": "the owner, on the listening page",
+  "date": "2026-12-13",
+  "answer": "a",
+  "note": "",
+  "page": "https://claude.ai/artifact/B4JsU1BdXrFnecPAtPaT4w",
+  "flags": []
+ },
+ "replaces": {
+  "why": "the owner preferred this ACE Music V1 Flash candidate to it (#1364)",
+  "sidecar": {
+   "file": "theme-nocturne-waltz.wav",
+   "created": "2026-09-23",
+   "issue": 486,
+   "family": "nocturne",
+   "chapter": "The Reveal (cavern) - Nocturne: smooth jazz, swung, 96",
+   "purpose": "Master of Game/Music/nocturne-waltz.ogg, one of the nocturne family's recordings (#486): written from this file by Tools/MusicBake --tracks --masters <this folder>, brought to the themes' loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository; this sidecar is committed beside the .ogg.",
+   "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-486.ps1 -> generate-music.ps1 -Loop -NoCotCaption",
+   "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
+   "license": "ACE-Step 1.5: MIT (code and weights)",
+   "request": {
+    "caption": "Jazz waltz instrumental in 3/4: piano trio with brushed drums and upright bass, lyrical piano melody, swinging and gentle, no vocals",
+    "lm_negative_prompt": "vocals, singing, audience applause, crowd noise, live recording",
+    "instrumental": true,
+    "use_cot_caption": false,
+    "duration": 120,
+    "bpm": 138,
+    "keyscale": "F minor",
+    "inference_steps": 8,
+    "output_format": "wav32"
+   },
+   "post_process": "loop_crossfade.py: a whole-bar loop cut out of the render's body (the untouched render kept as .raw.wav beside it)",
+   "loop_log": [
+    "Wrote C:\\Users\\panrd\\AI\\output\\masters-486\\theme-nocturne-waltz.wav: 84.7s loop = source 14.90s..99.60s (47.98 bars at 136.0 bpm), crossfade 0.88s | context match 0.627 (best 0.674) | crossfade rhythm r=0.64 vs the track a bar later r=0.40: in time | spectrum cos=0.54"
+   ],
+   "measured": "generate-music.ps1 end to end 59.8 s (ace-lm + ace-synth + loop cut)",
+   "rendered": true
+  }
+ },
+ "alternatives": [
+  {
+   "seed": 13642,
+   "loop": "nocturne-waltz~s13642.wav",
+   "loop_seconds": 139.1,
+   "rendered_seconds": 240.0,
+   "flags": [],
+   "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\nocturne-waltz~s13642.wav: 139.1s loop = source 37.69s..176.80s (79.94 bars at 137.9 bpm), crossfade 0.87s | context match 0.232 (best 0.282) | crossfade rhythm r=0.74 vs the track a bar later r=0.57: in time | spectrum cos=0.47"
+  }
+ ]
 }

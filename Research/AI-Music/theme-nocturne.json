@@ -1,22 +1,96 @@
 {
-  "file": "theme-nocturne.wav",
-  "created": "2026-09-16",
-  "counterpart_of": "MusicTheme.Nocturne -- Game/Audio/ProceduralMusic.cs (smooth jazz, sevenths and ninths on a swung grid, walking bass, piano carrying the tune, nine sections, 3:02 at 96)",
-  "purpose": "Master of Game/Music/nocturne.ogg, which the game plays since #443: written from this file by Tools/MusicBake --tracks (brought to the loudness of the procedural piece in its slot, peaks held under full scale, encoded as Ogg Vorbis since #444).",
-  "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- generate-music.ps1 + loop_crossfade.py",
-  "request": {
+ "file": "nocturne.ogg",
+ "created": "2026-12-13T18:53:51",
+ "generator": "ACE Music V1 Flash v0.1.1 (C++ Vulkan backend, --bits 16), Tools/Generation/generate-music-flash.py",
+ "license": "ACE Music v1 Flash Community License; the outputs are ours (section 6.2); credit \"ACE Music\" linked to https://acemusic.ai on the About page and the download page (#1364, #1366)",
+ "issue": 1364,
+ "request": {
+  "caption": "Smooth jazz instrumental, swung rhythm, walking double bass, mellow electric piano (Rhodes) carrying the melody with jazzy seventh and ninth chords, soft brushed drums, relaxed sophisticated late-night lounge mood, fresh and contemporary, warm soft highs, perfectly in tune, staying inside the key, deep full bass and a warm low end, modern polished studio production, the full band playing throughout from the first bar to the last, no vocals",
+  "lyrics": "",
+  "bpm": 96.0,
+  "keyscale": "F minor",
+  "duration": 240.0,
+  "seed": 13641,
+  "instrumental": true
+ },
+ "plan": {
+  "caption": "A smooth, instrumental neo-soul track built on an effortlessly cool groove. A warm electric piano lays down lush chords while a clean-toned electric guitar weaves intricate melodic lines and jazzy fills throughout the mix. The foundation is held by a round, articulate bassline that walks melodically through sophisticated changes and crisp, tight drumming with prominent hi-hat work creating a relaxed yet steady rhythm section perfect for a lounge setting.",
+  "lyrics": "",
+  "duration_seconds": 240.0,
+  "bpm": 96,
+  "timesignature": "4",
+  "keyscale": "F minor",
+  "vocal_language": "unknown",
+  "caption_source": "cot"
+ },
+ "plan_metadata": {
+  "caption": "A smooth, instrumental neo-soul track built on an effortlessly cool groove. A warm electric piano lays down lush chords while a clean-toned electric guitar weaves intricate melodic lines and jazzy fills throughout the mix. The foundation is held by a round, articulate bassline that walks melodically through sophisticated changes and crisp, tight drumming with prominent hi-hat work creating a relaxed yet steady rhythm section perfect for a lounge setting.",
+  "bpm": 96,
+  "keyscale": "F minor",
+  "timesignature": "4",
+  "duration": 240,
+  "language": "unknown"
+ },
+ "render_seconds": 202.5,
+ "rendered_seconds": 240.0,
+ "loop_window": [
+  120.0,
+  180.0
+ ],
+ "loop_seconds": 166.0,
+ "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\nocturne~s13641.wav: 166.0s loop = source 27.05s..193.05s (66.03 bars at 95.5 bpm), crossfade 1.26s | context match 0.350 (best 0.382) | crossfade rhythm r=0.73 vs the track a bar later r=0.81: in time | spectrum cos=0.35",
+ "family": "nocturne",
+ "chapter": "The Reveal",
+ "scene": "Cavern",
+ "place": 1,
+ "candidate_for": "nocturne",
+ "from_brief": {
+  "caption": "Smooth jazz instrumental, swung rhythm, walking double bass, mellow electric piano (Rhodes) carrying the melody with jazzy seventh and ninth chords, soft brushed drums, relaxed sophisticated late-night lounge mood, no vocals",
+  "negative": ""
+ },
+ "master": "masters-1364/nocturne~s13641.wav (outside the repository; its render nocturne~s13641.raw.wav beside it)",
+ "chosen": {
+  "by": "the owner, on the listening page",
+  "date": "2026-12-13",
+  "answer": "a",
+  "note": "",
+  "page": "https://claude.ai/artifact/B4JsU1BdXrFnecPAtPaT4w",
+  "flags": []
+ },
+ "replaces": {
+  "why": "the owner preferred this ACE Music V1 Flash candidate to it (#1364)",
+  "sidecar": {
+   "file": "theme-nocturne.wav",
+   "created": "2026-09-16",
+   "counterpart_of": "MusicTheme.Nocturne -- Game/Audio/ProceduralMusic.cs (smooth jazz, sevenths and ninths on a swung grid, walking bass, piano carrying the tune, nine sections, 3:02 at 96)",
+   "purpose": "Master of Game/Music/nocturne.ogg, which the game plays since #443: written from this file by Tools/MusicBake --tracks (brought to the loudness of the procedural piece in its slot, peaks held under full scale, encoded as Ogg Vorbis since #444).",
+   "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- generate-music.ps1 + loop_crossfade.py",
+   "request": {
     "caption": "Smooth jazz instrumental, swung rhythm, walking double bass, mellow electric piano (Rhodes) carrying the melody with jazzy seventh and ninth chords, soft brushed drums, relaxed sophisticated late-night lounge mood, no vocals",
     "instrumental": true,
     "duration": 120,
     "bpm": 96,
     "inference_steps": 8,
     "output_format": "wav32"
+   },
+   "lm_enriched_caption": "A sophisticated and relaxed instrumental jazz trio performance. A warm acoustic piano leads with flowing melodies and rich chord voicings, supported by a smooth, walking upright bass line and the subtle, swinging rhythm of a brushed drum kit. The atmosphere is mellow and intimate, reminiscent of a classic lounge or late-night jazz club, with a clean production that highlights the interplay between the instruments.",
+   "lm_chose": "keyscale D minor (none was requested -- ProceduralMusic.cs's doc comment names no key for Nocturne)",
+   "post_process": "loop_crossfade.py: a 32-bar loop cut out of the render's body -- source 14.50s..94.50s of the render with its first and last 5s dropped, tempo measured 95.9 bpm, 1.25s equal-power crossfade of the audio past the end into the start -> 80.0s seamless loop",
+   "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
+   "license": "ACE-Step 1.5: MIT (code and weights)",
+   "measured": "ace-lm 40.1s, ace-synth 92.6s; VAE decode 4 tiles in 79.9s.",
+   "loop_check": "rhythm of the two streams under the crossfade r=0.94 against the track's own passages a bar apart r=0.52; spectrum cos=0.73. Verdict: in time"
   },
-  "lm_enriched_caption": "A sophisticated and relaxed instrumental jazz trio performance. A warm acoustic piano leads with flowing melodies and rich chord voicings, supported by a smooth, walking upright bass line and the subtle, swinging rhythm of a brushed drum kit. The atmosphere is mellow and intimate, reminiscent of a classic lounge or late-night jazz club, with a clean production that highlights the interplay between the instruments.",
-  "lm_chose": "keyscale D minor (none was requested -- ProceduralMusic.cs's doc comment names no key for Nocturne)",
-  "post_process": "loop_crossfade.py: a 32-bar loop cut out of the render's body -- source 14.50s..94.50s of the render with its first and last 5s dropped, tempo measured 95.9 bpm, 1.25s equal-power crossfade of the audio past the end into the start -> 80.0s seamless loop",
-  "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
-  "license": "ACE-Step 1.5: MIT (code and weights)",
-  "measured": "ace-lm 40.1s, ace-synth 92.6s; VAE decode 4 tiles in 79.9s.",
-  "loop_check": "rhythm of the two streams under the crossfade r=0.94 against the track's own passages a bar apart r=0.52; spectrum cos=0.73. Verdict: in time"
+  "master": "Research/AI-Music/theme-nocturne.wav, removed (in git history)"
+ },
+ "alternatives": [
+  {
+   "seed": 13642,
+   "loop": "nocturne~s13642.wav",
+   "loop_seconds": 141.3,
+   "rendered_seconds": 239.5,
+   "flags": [],
+   "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\nocturne~s13642.wav: 141.3s loop = source 44.79s..186.05s (56.03 bars at 95.2 bpm), crossfade 1.26s | context match 0.551 (best 0.588) | crossfade rhythm r=0.80 vs the track a bar later r=0.88: in time | spectrum cos=0.58"
+  }
+ ]
 }

@@ -1,28 +1,113 @@
 {
-    "file":  "theme-nocturne-dub.wav",
-    "created":  "2026-09-23",
-    "issue":  486,
-    "family":  "nocturne",
-    "chapter":  "The Reveal (cavern) - Nocturne: smooth jazz, swung, 96",
-    "purpose":  "Master of Game/Music/nocturne-dub.ogg, one of the nocturne family\u0027s recordings (#486): written from this file by Tools/MusicBake --tracks --masters \u003cthis folder\u003e, brought to the themes\u0027 loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository; this sidecar is committed beside the .ogg.",
-    "generator":  "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-486.ps1 -\u003e generate-music.ps1 -Loop -NoCotCaption",
-    "format":  "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model\u0027s fixed native rate",
-    "license":  "ACE-Step 1.5: MIT (code and weights)",
-    "request":  {
-                    "caption":  "Dub jazz instrumental: deep dub bass, echoing skank guitar, muted trumpet with delay, slow drums with rim shots, spacious and cavernous, no vocals",
-                    "lm_negative_prompt":  "vocals, singing, audience applause, crowd noise, live recording",
-                    "instrumental":  true,
-                    "use_cot_caption":  false,
-                    "duration":  120,
-                    "bpm":  92,
-                    "keyscale":  "F minor",
-                    "inference_steps":  8,
-                    "output_format":  "wav32"
-                },
-    "post_process":  "loop_crossfade.py: a whole-bar loop cut out of the render\u0027s body (the untouched render kept as .raw.wav beside it)",
-    "loop_log":  [
-                     "Wrote C:\\Users\\panrd\\AI\\output\\masters-486\\theme-nocturne-dub.wav: 52.2s loop = source 23.33s..75.50s (20.03 bars at 92.1 bpm), crossfade 1.30s | context match 0.563 (best 0.603) | crossfade rhythm r=0.93 vs the track a bar later r=0.76: in time | spectrum cos=0.63"
-                 ],
-    "measured":  "generate-music.ps1 end to end 61.8 s (ace-lm + ace-synth + loop cut)",
-    "rendered":  true
+ "file": "nocturne-dub.ogg",
+ "created": "2026-12-13T19:17:39",
+ "generator": "ACE Music V1 Flash v0.1.1 (C++ Vulkan backend, --bits 16), Tools/Generation/generate-music-flash.py",
+ "license": "ACE Music v1 Flash Community License; the outputs are ours (section 6.2); credit \"ACE Music\" linked to https://acemusic.ai on the About page and the download page (#1364, #1366)",
+ "issue": 1364,
+ "request": {
+  "caption": "Dub jazz instrumental: deep dub bass, echoing skank guitar, muted trumpet with delay, slow drums with rim shots, spacious and cavernous, fresh and contemporary, warm soft highs, perfectly in tune, staying inside the key, deep full bass and a warm low end, modern polished studio production, the full band playing throughout from the first bar to the last, no vocals",
+  "lyrics": "",
+  "bpm": 92.0,
+  "keyscale": "F minor",
+  "duration": 240.0,
+  "seed": 13642,
+  "instrumental": true
+ },
+ "plan": {
+  "caption": "An instrumental funk-reggae track with a laid-back groove driven by a tight acoustic drum kit and a melodic electric bassline that sits deep in the pocket. Clean-toned electric guitar plays classic upstroke 'skank' rhythms alongside sustained organ chords and expressive saxophone fills. The arrangement features several dynamic shifts, including brief breakdowns where the texture thins to highlight an improvisational piano melody before rebuilding into fuller sections led by the lively horn section. A short percussion break featuring bongos adds a touch of world music flair towards the end.",
+  "lyrics": "",
+  "duration_seconds": 240.0,
+  "bpm": 92,
+  "timesignature": "4",
+  "keyscale": "F minor",
+  "vocal_language": "unknown",
+  "caption_source": "cot"
+ },
+ "plan_metadata": {
+  "caption": "An instrumental funk-reggae track with a laid-back groove driven by a tight acoustic drum kit and a melodic electric bassline that sits deep in the pocket. Clean-toned electric guitar plays classic upstroke 'skank' rhythms alongside sustained organ chords and expressive saxophone fills. The arrangement features several dynamic shifts, including brief breakdowns where the texture thins to highlight an improvisational piano melody before rebuilding into fuller sections led by the lively horn section. A short percussion break featuring bongos adds a touch of world music flair towards the end.",
+  "bpm": 92,
+  "keyscale": "F minor",
+  "timesignature": "4",
+  "duration": 240,
+  "language": "unknown"
+ },
+ "render_seconds": 200.0,
+ "rendered_seconds": 239.6,
+ "loop_window": [
+  120.0,
+  180.0
+ ],
+ "loop_seconds": 123.3,
+ "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\_nocturne-dub~s13642~try.wav: 123.3s loop = source 4.32s..127.60s (46.94 bars at 91.4 bpm), crossfade 1.31s | context match 0.074 (best 0.119) | crossfade rhythm r=0.85 vs the track a bar later r=0.82: in time | spectrum cos=0.35",
+ "family": "nocturne",
+ "chapter": "The Reveal",
+ "scene": "Cavern",
+ "place": 4,
+ "candidate_for": "nocturne-dub",
+ "from_brief": {
+  "caption": "Dub jazz instrumental: deep dub bass, echoing skank guitar, muted trumpet with delay, slow drums with rim shots, spacious and cavernous, no vocals",
+  "negative": "vocals, singing, audience applause, crowd noise, live recording"
+ },
+ "recut": {
+  "from_seconds": [
+   60,
+   239.6
+  ],
+  "window": [
+   120,
+   180
+  ],
+  "first_cut": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\nocturne-dub~s13642.wav: 178.7s loop = source 43.86s..222.55s (68.03 bars at 91.4 bpm), crossfade 1.31s | context match 0.181 (best 0.205) | crossfade rhythm r=0.62 vs the track a bar later r=0.81: BELOW the track's own timekeeping -- listen | spectrum cos=0.39",
+  "why": "the first cut was flagged: BELOW"
+ },
+ "master": "masters-1364/nocturne-dub~s13642.wav (outside the repository; its render nocturne-dub~s13642.raw.wav beside it)",
+ "chosen": {
+  "by": "the owner, on the listening page",
+  "date": "2026-12-13",
+  "answer": "b",
+  "note": "",
+  "page": "https://claude.ai/artifact/B4JsU1BdXrFnecPAtPaT4w",
+  "flags": []
+ },
+ "replaces": {
+  "why": "the owner preferred this ACE Music V1 Flash candidate to it (#1364)",
+  "sidecar": {
+   "file": "theme-nocturne-dub.wav",
+   "created": "2026-09-23",
+   "issue": 486,
+   "family": "nocturne",
+   "chapter": "The Reveal (cavern) - Nocturne: smooth jazz, swung, 96",
+   "purpose": "Master of Game/Music/nocturne-dub.ogg, one of the nocturne family's recordings (#486): written from this file by Tools/MusicBake --tracks --masters <this folder>, brought to the themes' loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository; this sidecar is committed beside the .ogg.",
+   "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-486.ps1 -> generate-music.ps1 -Loop -NoCotCaption",
+   "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
+   "license": "ACE-Step 1.5: MIT (code and weights)",
+   "request": {
+    "caption": "Dub jazz instrumental: deep dub bass, echoing skank guitar, muted trumpet with delay, slow drums with rim shots, spacious and cavernous, no vocals",
+    "lm_negative_prompt": "vocals, singing, audience applause, crowd noise, live recording",
+    "instrumental": true,
+    "use_cot_caption": false,
+    "duration": 120,
+    "bpm": 92,
+    "keyscale": "F minor",
+    "inference_steps": 8,
+    "output_format": "wav32"
+   },
+   "post_process": "loop_crossfade.py: a whole-bar loop cut out of the render's body (the untouched render kept as .raw.wav beside it)",
+   "loop_log": [
+    "Wrote C:\\Users\\panrd\\AI\\output\\masters-486\\theme-nocturne-dub.wav: 52.2s loop = source 23.33s..75.50s (20.03 bars at 92.1 bpm), crossfade 1.30s | context match 0.563 (best 0.603) | crossfade rhythm r=0.93 vs the track a bar later r=0.76: in time | spectrum cos=0.63"
+   ],
+   "measured": "generate-music.ps1 end to end 61.8 s (ace-lm + ace-synth + loop cut)",
+   "rendered": true
+  }
+ },
+ "alternatives": [
+  {
+   "seed": 13641,
+   "loop": "nocturne-dub~s13641.wav",
+   "loop_seconds": 179.3,
+   "rendered_seconds": 239.8,
+   "flags": [],
+   "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\nocturne-dub~s13641.wav: 179.3s loop = source 41.93s..221.25s (68.03 bars at 91.1 bpm), crossfade 1.32s | context match 0.249 (best 0.298) | crossfade rhythm r=0.74 vs the track a bar later r=0.83: in time | spectrum cos=0.40"
+  }
+ ]
 }

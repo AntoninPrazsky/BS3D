@@ -1,28 +1,101 @@
 {
-    "file":  "theme-nocturne-organ.wav",
-    "created":  "2026-09-23",
-    "issue":  486,
-    "family":  "nocturne",
-    "chapter":  "The Reveal (cavern) - Nocturne: smooth jazz, swung, 96",
-    "purpose":  "Master of Game/Music/nocturne-organ.ogg, one of the nocturne family\u0027s recordings (#486): written from this file by Tools/MusicBake --tracks --masters \u003cthis folder\u003e, brought to the themes\u0027 loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository; this sidecar is committed beside the .ogg.",
-    "generator":  "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-486.ps1 -\u003e generate-music.ps1 -Loop -NoCotCaption",
-    "format":  "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model\u0027s fixed native rate",
-    "license":  "ACE-Step 1.5: MIT (code and weights)",
-    "request":  {
-                    "caption":  "Soul jazz instrumental: Hammond organ groove, clean guitar comping, tight swinging drums, tenor sax lead, warm and funky, no vocals",
-                    "lm_negative_prompt":  "vocals, singing, audience applause, crowd noise, live recording",
-                    "instrumental":  true,
-                    "use_cot_caption":  false,
-                    "duration":  120,
-                    "bpm":  110,
-                    "keyscale":  "F minor",
-                    "inference_steps":  8,
-                    "output_format":  "wav32"
-                },
-    "post_process":  "loop_crossfade.py: a whole-bar loop cut out of the render\u0027s body (the untouched render kept as .raw.wav beside it)",
-    "loop_log":  [
-                     "Wrote C:\\Users\\panrd\\AI\\output\\masters-486\\theme-nocturne-organ.wav: 77.2s loop = source 20.05s..97.25s (36.99 bars at 115.0 bpm), crossfade 1.04s | context match 0.462 (best 0.504) | crossfade rhythm r=0.11 vs the track a bar later r=0.02: in time | spectrum cos=0.43"
-                 ],
-    "measured":  "generate-music.ps1 end to end 59.4 s (ace-lm + ace-synth + loop cut)",
-    "rendered":  true
+ "file": "nocturne-organ.ogg",
+ "created": "2026-12-13T19:41:18",
+ "generator": "ACE Music V1 Flash v0.1.1 (C++ Vulkan backend, --bits 16), Tools/Generation/generate-music-flash.py",
+ "license": "ACE Music v1 Flash Community License; the outputs are ours (section 6.2); credit \"ACE Music\" linked to https://acemusic.ai on the About page and the download page (#1364, #1366)",
+ "issue": 1364,
+ "request": {
+  "caption": "Soul jazz instrumental: Hammond organ groove, clean guitar comping, tight swinging drums, tenor sax lead, warm and funky, fresh and contemporary, warm soft highs, perfectly in tune, staying inside the key, deep full bass and a warm low end, modern polished studio production, the full band playing throughout from the first bar to the last, no vocals",
+  "lyrics": "",
+  "bpm": 110.0,
+  "keyscale": "F minor",
+  "duration": 240.0,
+  "seed": 13641,
+  "instrumental": true
+ },
+ "plan": {
+  "caption": "An upbeat instrumental funk track driven by a tight rhythm section featuring a crisp acoustic drum kit and a groovy electric bassline. A clean-toned electric guitar lays down funky chord stabs while an expressive saxophone takes center stage with melodic hooks and virtuosic solos filled with fast runs and soulful bends. The arrangement is dynamic interplay between all instruments, creating a lively and engaging jam session feel that builds to several impressive solo sections before concluding on a final sustained chord followed by a brief, bluesy guitar lick for the outro.",
+  "lyrics": "",
+  "duration_seconds": 240.0,
+  "bpm": 110,
+  "timesignature": "4",
+  "keyscale": "F minor",
+  "vocal_language": "unknown",
+  "caption_source": "cot"
+ },
+ "plan_metadata": {
+  "caption": "An upbeat instrumental funk track driven by a tight rhythm section featuring a crisp acoustic drum kit and a groovy electric bassline. A clean-toned electric guitar lays down funky chord stabs while an expressive saxophone takes center stage with melodic hooks and virtuosic solos filled with fast runs and soulful bends. The arrangement is dynamic interplay between all instruments, creating a lively and engaging jam session feel that builds to several impressive solo sections before concluding on a final sustained chord followed by a brief, bluesy guitar lick for the outro.",
+  "bpm": 110,
+  "keyscale": "F minor",
+  "timesignature": "4",
+  "duration": 240,
+  "language": "unknown"
+ },
+ "render_seconds": 199.8,
+ "rendered_seconds": 239.8,
+ "loop_window": [
+  120.0,
+  180.0
+ ],
+ "loop_seconds": 122.1,
+ "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\nocturne-organ~s13641.wav: 122.1s loop = source 37.21s..159.35s (56.96 bars at 111.9 bpm), crossfade 1.07s | context match 0.559 (best 0.609) | crossfade rhythm r=0.86 vs the track a bar later r=0.68: in time | spectrum cos=0.70",
+ "family": "nocturne",
+ "chapter": "The Reveal",
+ "scene": "Cavern",
+ "place": 8,
+ "candidate_for": "nocturne-organ",
+ "from_brief": {
+  "caption": "Soul jazz instrumental: Hammond organ groove, clean guitar comping, tight swinging drums, tenor sax lead, warm and funky, no vocals",
+  "negative": "vocals, singing, audience applause, crowd noise, live recording"
+ },
+ "master": "masters-1364/nocturne-organ~s13641.wav (outside the repository; its render nocturne-organ~s13641.raw.wav beside it)",
+ "chosen": {
+  "by": "the owner, on the listening page",
+  "date": "2026-12-13",
+  "answer": "a",
+  "note": "",
+  "page": "https://claude.ai/artifact/B4JsU1BdXrFnecPAtPaT4w",
+  "flags": []
+ },
+ "replaces": {
+  "why": "the owner preferred this ACE Music V1 Flash candidate to it (#1364)",
+  "sidecar": {
+   "file": "theme-nocturne-organ.wav",
+   "created": "2026-09-23",
+   "issue": 486,
+   "family": "nocturne",
+   "chapter": "The Reveal (cavern) - Nocturne: smooth jazz, swung, 96",
+   "purpose": "Master of Game/Music/nocturne-organ.ogg, one of the nocturne family's recordings (#486): written from this file by Tools/MusicBake --tracks --masters <this folder>, brought to the themes' loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository; this sidecar is committed beside the .ogg.",
+   "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-486.ps1 -> generate-music.ps1 -Loop -NoCotCaption",
+   "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
+   "license": "ACE-Step 1.5: MIT (code and weights)",
+   "request": {
+    "caption": "Soul jazz instrumental: Hammond organ groove, clean guitar comping, tight swinging drums, tenor sax lead, warm and funky, no vocals",
+    "lm_negative_prompt": "vocals, singing, audience applause, crowd noise, live recording",
+    "instrumental": true,
+    "use_cot_caption": false,
+    "duration": 120,
+    "bpm": 110,
+    "keyscale": "F minor",
+    "inference_steps": 8,
+    "output_format": "wav32"
+   },
+   "post_process": "loop_crossfade.py: a whole-bar loop cut out of the render's body (the untouched render kept as .raw.wav beside it)",
+   "loop_log": [
+    "Wrote C:\\Users\\panrd\\AI\\output\\masters-486\\theme-nocturne-organ.wav: 77.2s loop = source 20.05s..97.25s (36.99 bars at 115.0 bpm), crossfade 1.04s | context match 0.462 (best 0.504) | crossfade rhythm r=0.11 vs the track a bar later r=0.02: in time | spectrum cos=0.43"
+   ],
+   "measured": "generate-music.ps1 end to end 59.4 s (ace-lm + ace-synth + loop cut)",
+   "rendered": true
+  }
+ },
+ "alternatives": [
+  {
+   "seed": 13642,
+   "loop": "nocturne-organ~s13642.wav",
+   "loop_seconds": 165.3,
+   "rendered_seconds": 239.4,
+   "flags": [],
+   "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\nocturne-organ~s13642.wav: 165.3s loop = source 57.91s..223.25s (76.01 bars at 110.3 bpm), crossfade 1.09s | context match 0.520 (best 0.563) | crossfade rhythm r=0.67 vs the track a bar later r=0.60: in time | spectrum cos=0.63"
+  }
+ ]
 }
