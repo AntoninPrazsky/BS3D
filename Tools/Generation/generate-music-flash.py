@@ -67,9 +67,12 @@ def plan_of(session):
         return plan, metadata
     for line in path.read_text(encoding="utf-8").splitlines():
         event = json.loads(line)
-        if event.get("event") == "plan" and event.get("text"):
-            plan = event["text"]
-        elif event.get("event") == "metadata_preview":
+        if event.get("event") == "metadata":
+            # The plan the language model settled on: its own caption, tempo, key and length, and the condition the
+            # DiT was given
+            plan = event.get("condition", "")
+            metadata = dict(event.get("metadata", {}))
+        elif event.get("event") == "metadata_preview" and not plan:
             metadata.update(event.get("metadata", {}))
     return plan, metadata
 
