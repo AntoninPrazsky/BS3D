@@ -181,7 +181,8 @@ Otevřené: #1364, v dalším sezení.
 - Cabinet → **`Twist`**: stuha v kruhu se třemi půlzákruty, visí za celý horní okraj. „Velmi dobrý, riziko zhoupnutí do sítě.“ Rozpočet 38, sklo 16.
 - Giza (loterie) → **`Weave`** (13. 12.): hyperboloid z rovných nití, teplé a studené. „Velmi zábavný, spíše náročnější.“ Rozpočet 43, sklo 11.
 - Globe (prohrává 11 ze 16 u čáry, 8 barev, obrázek Země) → prototyp **`Orb`**: otevřená klec ze sedmi poledníků (červená, bílá) a dvou rovnoběžek (námořnická, azurová). Vstup Globe 35, sklo 7.
-- Otevřené: `orb.cmd`; Cube (prohrává 10 ze 16, 9 barev); pořadí kapitoly.
+- Cube (prohrává 10 ze 16, 9 barev) → prototyp **`Spiral`**: čtvercový trychtýř, který se při zužování stáčí; zlaté a půlnoční panely. Vstup Cube 37, sklo 7.
+- Otevřené: `orb.cmd`, `spiral.cmd`; pořadí kapitoly.
 
 ## 2026-12-11 — #1278 Knot povýšen, Poušť hotová — desktop RDT-PC, Claude Code
 

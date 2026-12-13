@@ -127,7 +127,9 @@ namespace BS3D.Tools.LevelGen
             Sky = ARCADE_SKY,
             Music = MUSIC_ARCADE,
                 Balls = BALLS_ARCADE,
-            Shots = 56,
+            //37 and 7 while Spiral is played under this entry (#1278, 2026-12-13); this design alone stood at 56
+            //and 16, for the reasons below.
+            Shots = 37,
             //#288: 8 until the owner reported this level among the four that lose to the line (eight left
             //1.18 of headroom; nine bought 1.78). #317 then moved it again, and in the old Cabinet's exact shape:
             //with the corner posts in, the box's at-rest fault is cured structurally (settled line 5.45,
@@ -135,7 +137,7 @@ namespace BS3D.Tools.LevelGen
             //step's 0.60 of surviving, all four of them. Sixteen is that step handed back: 56 shots buy
             //three descents, 1.80, headroom 3.65 - and the probe reads 2 of 5, twice independently, where
             //nine read 4 of 5 (Saturn's own band, and neither remaining loss is at rest).
-            CeilingStep = 16,
+            CeilingStep = 7,
             OccupiedBlock = (x, z, i, depth) => CubeFace(x, z, i) != 0 || CubePost(x, z, i) != 0,
             BlockColour = CubeColour,
         };
@@ -1318,6 +1320,102 @@ namespace BS3D.Tools.LevelGen
         //(a near-black zenith), which is what the city's own magenta and cyan want behind them - the Coil
         //passed 16 over for being darker than the block that followed it, and nothing follows this one.
         private const byte ARCADE_SKY = 16;
+
+        //THE SPIRAL (#1278, 2026-12-13), in Cube's place. Cube as shipped loses at the line: the play probe
+        //clears it in 6 deals of 16 and loses 10 to the line, the sag probe sees it sag in 3 orders of 5, it
+        //wears nine colours, and it is a picture (a box of arcade glyphs) where a level is a form (the owner,
+        //2026-12-05). So the box keeps its square and loses its picture: a square funnel that turns as it
+        //narrows, eleven cells across at the glass and three at its foot, each level's square turned a little
+        //further than the one above, a quarter turn top to foot, so its four edges spiral down to the point and
+        //every bearing round it shows a different twist. Hollow and open below, the one angular body in a
+        //chapter of round ones, among the towers of the city.
+        //The palette is the panels: each face split down the middle, the panels gold (yellow and orange) and
+        //midnight (navy and black) in turn round the funnel, and each panel's ink changing every three levels,
+        //so the check spirals with the edges and no panel runs on into the next.
+        //⚠ Drawn first as a straight twisted tube, its anchor was the thin square at the top, its groups ten
+        //to sixteen balls and no shot dropped anything: a grind. Narrowing it to the foot spread the anchor
+        //over the wide top course and made the groups bigger at no cost to the hold.
+        private const byte SPIRAL_GRID = 15;
+        private const byte SPIRAL_DEPTH = 14;
+        private const float SPIRAL_TOP = 5.5f;          //half the square's side at the glass
+        private const float SPIRAL_FOOT = 1.6f;         //and at the foot
+        private const float SPIRAL_WALL = 1.7f;         //the wall's thickness: two cells at either parity
+        private const float SPIRAL_TURN = 90f * MathF.PI / 180f;   //top to foot
+        private const int SPIRAL_BAND = 3;              //levels to a panel's ink: this design's group-count dial
+        private static readonly BallType[] SPIRAL_GOLD = { BallType.Type7, BallType.Type9 };       //yellow, orange
+        private static readonly BallType[] SPIRAL_MIDNIGHT = { BallType.Type12, BallType.Type8 };  //navy, black
+
+        /// <summary>
+        /// A square funnel that turns as it narrows (<see cref="SpiralWall"/>), its panels gold and midnight
+        /// in a spiralling check. A prototype in no set (#1278), played under Cube's entry.
+        /// <para>
+        /// Measured (2026-12-13): 506 balls in 40 standing groups, 8 at the anchor of 57 anchor cells; no single
+        /// shot drops more than 5 %; the play probe with no budget 34 shots (30 to 48), none of 16 deals lost at
+        /// the line, sag 0 of 5. At 37 shots and the glass every 7: 34 (31 to 36), one deal lost at the line,
+        /// none out of balls, 2.6 close calls a deal, sag 0 of 5.
+        /// </para>
+        /// </summary>
+        private static Design Spiral() => new()
+        {
+            File = "Spiral.json",
+            Name = "Spiral",
+            Grid = SPIRAL_GRID,
+            Depth = SPIRAL_DEPTH,
+            FieldLevels = ARCADE_FIELD,
+            Scene = SceneKind.NeonCity,
+            Sky = ARCADE_SKY,
+            Music = MUSIC_ARCADE,
+            Balls = BALLS_ARCADE,
+            //The probe's 34 and three, and the glass at the budget over five
+            Shots = 37,
+            CeilingStep = 7,
+            OccupiedBlock = (x, z, i, depth) => SpiralWall(x, z, i, out _),
+            BlockColour = (x, z, i) =>
+            {
+                SpiralWall(x, z, i, out BallType ink);
+                return ink;
+            },
+        };
+
+        /// <summary>
+        /// Whether a cell stands in the funnel's wall, and its <paramref name="ink"/>. The level's square has
+        /// a half side running from <see cref="SPIRAL_TOP"/> at the glass to <see cref="SPIRAL_FOOT"/> at the
+        /// foot and is turned <see cref="SPIRAL_TURN"/> times how far down the level is; a cell is in the wall
+        /// when, in the square's own frame, its larger coordinate lies within <see cref="SPIRAL_WALL"/> inside
+        /// the side. The face is the larger coordinate's axis and sign, and the panel the half of the face.
+        /// </summary>
+        private static bool SpiralWall(int x, int z, int i, out BallType ink)
+        {
+            ink = BallType.Type7;
+            float axis = (SPIRAL_GRID - 1) * HALF + HALF * HALF;
+            float shift = (i % 2) * HALF;
+            float dx = x + shift - axis, dz = z + shift - axis;
+            float down = (SPIRAL_DEPTH - 1 - i) / (float)(SPIRAL_DEPTH - 1);
+            float turn = SPIRAL_TURN * down;
+            float u = dx * MathF.Cos(turn) + dz * MathF.Sin(turn);
+            float v = -dx * MathF.Sin(turn) + dz * MathF.Cos(turn);
+            float side = SPIRAL_FOOT + (SPIRAL_TOP - SPIRAL_FOOT) * (1f - down);
+            float reach = MathF.Max(MathF.Abs(u), MathF.Abs(v));
+            if (reach > side || reach < side - SPIRAL_WALL) return false;
+
+            int face;
+            float along;
+            if (MathF.Abs(u) >= MathF.Abs(v))
+            {
+                face = u > 0 ? 0 : 2;
+                along = u > 0 ? v : -v;
+            }
+            else
+            {
+                face = v > 0 ? 1 : 3;
+                along = v > 0 ? -u : u;
+            }
+
+            int panel = 2 * face + (along < 0f ? 0 : 1);
+            int band = (SPIRAL_DEPTH - 1 - i) / SPIRAL_BAND;
+            ink = Band(band + panel / 2, panel % 2 == 0 ? SPIRAL_GOLD : SPIRAL_MIDNIGHT);
+            return true;
+        }
 
         //THE CUBE. Ten cells on a side and twelve levels deep, which reads as a cube: nine world units across
         //a face against eleven level steps of 1/sqrt(2), i.e. 7.78 tall. Its walls and both its plates are one

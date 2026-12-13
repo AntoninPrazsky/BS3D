@@ -1135,9 +1135,9 @@
       "file": "Cube.json",
       "name": "Cube",
       "block": "The Arcade",
-      "shots": 56,
+      "shots": 37,
       "minStars": 186,
-      "ceilingStep": 16,
+      "ceilingStep": 7,
       "par": 70
     },
     {
