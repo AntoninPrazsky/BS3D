@@ -170,21 +170,26 @@ namespace Prazsky.Core.Render
         }
 
         private const int ROCK_SEED = 7750;
-        //How far a stone is sunk into the plain, a share of its size
-        private const float ROCK_SINK = 0.12f;
+        //How far a stone is sunk into the plain, a share of its size; and how far under it its collider is carried
+        private const float ROCK_SINK = 0.12f, ROCK_FOOT = 0.5f;
+
+        //What of the clearing's stones a ball meets (#1345): the blocks that stand SceneSolids.MIN_RISE out of the plain, as the
+        //Moon's and the volcano's (VolcanoPlanting.BlockSolid)
+        private readonly List<SolidCylinder> _rockSolids = new();
 
         /// <summary>The stones of the clearing (#775): see THE STONES.</summary>
         private ScatterBucket[] PlantRocks(MarsSceneConfig config, int seed)
         {
             var rng = new Random(seed);
             var meshes = new IProceduralMesh[4];
+            var shapes = new VolcanoPlanting.BlockSolid[meshes.Length];
             var at = new List<ModelInstance>[meshes.Length];
             //High and Ultra's rocks off the same instances (#777, the volcano's and the Moon's): by variant and by density, the
             //ground over each pivot in Custom.z for the stone's dust
             var fine = new List<ModelInstance>[meshes.Length, FracturedRockSet.DENSITIES];
             for (int m = 0; m < meshes.Length; m++)
             {
-                var mesh = VolcanoPlanting.BlockMesh(_graphicsDevice, rng);
+                var mesh = VolcanoPlanting.BlockMesh(_graphicsDevice, rng, out shapes[m]);
                 _rockOwned.Add(mesh);
                 meshes[m] = mesh;
                 at[m] = new List<ModelInstance>();
@@ -211,6 +216,9 @@ namespace Prazsky.Core.Render
                     Matrix world = Matrix.CreateScale(size) * Matrix.CreateRotationX(lean) * Matrix.CreateRotationY(yaw)
                         * Matrix.CreateTranslation(x, ground - size * ROCK_SINK, z);
                     at[variant].Add(new ModelInstance(world, tint));
+                    VolcanoPlanting.BlockSolid shape = shapes[variant];
+                    if ((shape.Top - ROCK_SINK) * size >= SceneSolids.MIN_RISE)
+                        _rockSolids.Add(SolidCylinder.Standing(world, shape.Bottom - ROCK_FOOT, shape.Top, shape.Radius));
                     fine[variant, FracturedRockSet.Density(size * FracturedRockSet.BLOCK_REACH)]
                         .Add(new ModelInstance(world, new Vector4(tint.X, tint.Y, size * ROCK_SINK, 0f)));
                     i++;
@@ -416,6 +424,14 @@ namespace Prazsky.Core.Render
         /// <inheritdoc/>
         public override bool HasShadowCasters => true;
 
+        /// <inheritdoc/>
+        public override bool TryGetSolids(out SceneSolids solids)
+        {
+            //The clearing, where the ground is known on the CPU exactly, and the stones on it (#1345)
+            solids = SceneSolids.Mars(_marsConfig.Terrain, BERM_SEED + Services.SeedOffset).With(null, _rockSolids, null);
+            return true;
+        }
+
         /// <summary>The bank round the island (#646) and the clearing's stones (#775) cast into the sun's map.</summary>
         public override void DrawShadowCasters(Matrix shadowViewProjection)
         {
@@ -424,7 +440,7 @@ namespace Prazsky.Core.Render
             _plants.DrawShadowCasters(shadowViewProjection, _rocks, Services.FineMeshes);
         }
 
-        private const int BERM_SEED = 9200;
+        internal const int BERM_SEED = 9200;
 
         /// <inheritdoc/>
         public override void Dispose()
