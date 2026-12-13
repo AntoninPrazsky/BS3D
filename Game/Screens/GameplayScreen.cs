@@ -1191,6 +1191,15 @@ namespace BS3D.Screens
         /// </summary>
         private bool WorldHeldByGlance => _barrelGlance.Engaged && !_cinematic.Engaged && !LevelDecided;
 
+        /// <summary>
+        /// The cluster's balls the floor's net goes through this frame, their centres (#1354): every ball within a radius of
+        /// the net's plane, which is the ball its beams cut, found by the frame's one walk (<see cref="WalkCluster"/>) and at
+        /// most <see cref="LineSparkField.MAX_CROSSINGS"/>. Where the sparks are thrown from, and where the loss's lens keeps the
+        /// net (<see cref="NetCrossingPoint"/>). Only the cluster's: released balls are not in it.
+        /// </summary>
+        private readonly Vector3[] _netCrossings = new Vector3[LineSparkField.MAX_CROSSINGS];
+        private int _netCrossingCount;
+
         //Whether the world was held last frame (#1358): the hold's two ends are said, with where the cluster stood at each
         private bool _worldWasHeld;
 
@@ -1905,7 +1914,7 @@ namespace BS3D.Screens
 
                 //The world's seconds, exactly as the smears above take them: the shower answers a moment rather than running
                 //inside the simulation, but it is the moment the world slows for (#1330)
-                _lineSparks.Update(worldElapsed);
+                _lineSparks.Update(worldElapsed, _netCrossings.AsSpan(0, _netCrossingCount), _laserGrid.PlaneY);
             }
 
             //The Prism's hint (#845, #1273) is asked here, once a frame, and costs a field walk only when the field or a
@@ -2160,6 +2169,12 @@ namespace BS3D.Screens
 
             //And a wormhole still swallowing when the page arrived (#230) shuts in its own time, for the same reason
             _wormhole.Update(elapsed, Game.Audio);
+
+            //And the net that lost the level goes on throwing sparks from every ball it is still cutting (#1354), for as long
+            //as it stands; under any other page there is no net to cut with
+            if (_laserGrid.HoldsTheLoss && _physicsBalls != null) WalkCluster(out _, out _);
+            else _netCrossingCount = 0;
+            _lineSparks.Update(elapsed, _netCrossings.AsSpan(0, _netCrossingCount), _laserGrid.PlaneY);
         }
 
         /// <summary>

@@ -205,7 +205,7 @@ namespace BS3D.Tests
             string[] stepUngated = lines.Select(line => line.Replace("if (!_releasePending && !worldHeld)", "if (!_releasePending)")).ToArray();
             Assert.Contains("StepPhysics", UngatedWorldCalls(stepUngated, out _));
 
-            int sparks = Array.FindIndex(lines, line => line.Trim() == "_lineSparks.Update(worldElapsed);");
+            int sparks = Array.FindIndex(lines, line => line.Trim().StartsWith("_lineSparks.Update(worldElapsed", StringComparison.Ordinal));
             string[] sparksLoose = lines.Take(sparks).Append("}").Concat(lines.Skip(sparks)).ToArray();
             Assert.Contains("_lineSparks.Update", UngatedWorldCalls(sparksLoose, out _));
         }

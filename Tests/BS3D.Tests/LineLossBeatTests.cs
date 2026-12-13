@@ -17,7 +17,8 @@ namespace BS3D.Tests
         private static LineLossCinematic Begun()
         {
             LineLossCinematic beat = new();
-            beat.Begin(new Vector3(3f, 0.3f, -2f), new Vector3(0f, 6f, 30f), Vector3.Zero, MathHelper.ToRadians(50f), float.PositiveInfinity);
+            beat.Begin(new Vector3(3f, 0.3f, -2f), new Vector3(3f, 0.3f, -2f), new Vector3(0f, 6f, 30f), Vector3.Zero, MathHelper.ToRadians(50f),
+                float.PositiveInfinity);
             return beat;
         }
 
@@ -105,10 +106,11 @@ namespace BS3D.Tests
         [InlineData(-5.6f, 0.8f)]                    //lower still: never under MIN_RISE over the crossing
         public void The_lens_stands_under_the_glass(float underside, float rise)
         {
-            //#1327: the crossing at the line, the lens come to rest at the stand-off
+            //#1327: the crossing at the line, the lens come to rest at the stand-off; the net half a unit under it
             Vector3 crossing = new(3f, -7.5f, -2f);
             LineLossCinematic beat = new();
-            beat.Begin(crossing, new Vector3(0f, -4f, 27f), new Vector3(0f, crossing.Y, 0f), MathHelper.ToRadians(50f), underside);
+            beat.Begin(crossing - new Vector3(0f, 0.5f, 0f), crossing, new Vector3(0f, -4f, 27f), new Vector3(0f, crossing.Y, 0f),
+                MathHelper.ToRadians(50f), underside);
             for (int i = 0; i < 60; i++) beat.Update(0.05f);
 
             Assert.Equal(crossing.Y + rise, beat.Position.Y, 3);

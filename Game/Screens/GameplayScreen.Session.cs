@@ -251,6 +251,7 @@ namespace BS3D.Screens
             _fallingBalls.Clear();
             _smears.Clear();
             _lineSparks.Clear();
+            _netCrossingCount = 0;
 
             _physicsAccumulator = 0f;
 

@@ -1,4 +1,5 @@
 using Microsoft.Xna.Framework;
+using Prazsky.Core.Render;
 using System;
 
 namespace BS3D.Effects
@@ -56,12 +57,31 @@ namespace BS3D.Effects
 
         //How close the lens comes to the crossing point, and how far round the arena it stands to get there.
         //Near enough that the beam and the ball that crossed it are both large in frame; not so near that the
-        //cluster above fills it, because what is being explained is the LINE and not the cluster.
+        //cluster above fills it, because what is being explained is the LINE and not the cluster. The nearest it
+        //comes: a cluster hanging deep through the net puts it further back, until both ends fit (FRAME_MARGIN).
         private const float STAND_OFF = 13f;
 
         //And how far above the net the lens rides. Slightly over it, looking very slightly down: a lens under
         //the line would frame the crossing against the drain's dark throat, where a red beam reads as nothing.
+        //Over the net, not over the lowest ball (#1354): since the rescue window (#1334) a loss can be taken with the
+        //cluster hanging many units through the net, and a lens risen over that ball stood under the net, in the
+        //funnel or outside it, with the line that lost the level out of the picture.
         private const float RISE = 3.2f;
+
+        //The angle kept clear between either end of what is framed (the net where the cluster goes through it, and the
+        //lowest ball) and the frame's top or bottom edge, in radians: the lens stands back until both fit with this to
+        //spare (#1354). About four degrees of the tightened lens's twenty-odd either side of its middle.
+        internal const float FRAME_MARGIN = 0.07f;
+
+        //How much further back each try stands when the two ends do not fit yet, and how many tries at most: the
+        //farthest stand (LENS_REACH) is reached well inside them
+        private const float STAND_OFF_GROWTH = 1.08f;
+        private const int STAND_OFF_TRIES = 40;
+
+        //And the farthest from the arena's centre the lens stands back to: over the island's own stone, inside the hole the
+        //scenes cut their ground round it, so no scene's hills or walls stand between the lens and the net (#1354). A
+        //cluster hanging deeper than both ends fit from here keeps the net in the frame and lets the lowest ball go.
+        internal const float LENS_REACH = ArenaIsland.TERRAIN_HOLE_RADIUS;
 
         //Under the glass ceiling (#1327), as the drop cinematic is: a plate pressed down onto a flat cluster can hang lower
         //than RISE over the line, and the lens then stands GLASS_CLEARANCE under its underside, though never less than
@@ -84,7 +104,7 @@ namespace BS3D.Effects
         private float _age;
         private float _playerFov;
         private Vector3 _from;
-        private Vector3 _crossing;
+        private Vector3 _aim;
         private Vector3 _to;
 
         /// <summary>Whether the camera is being taken, or is still on its way back to the player's pose.</summary>
@@ -121,16 +141,28 @@ namespace BS3D.Effects
         public float Depth => _running && !_skipped ? (1f - PaceAt(_age)) / (1f - SLOW_PACE) : 0f;
 
         /// <summary>
-        /// Takes the camera towards <paramref name="crossing"/> — where the lowest ball met the line.
+        /// Takes the camera towards where the cluster went through the line: <b>the net is always in the frame</b>, at
+        /// <paramref name="netCrossing"/>, and so is <paramref name="lowest"/>, the cluster's lowest ball (#1354, the owner:
+        /// it may look at the lowest part, "but the red line must be in the picture: that is why the player lost").
+        /// <para>
+        /// The lens rides <see cref="RISE"/> over the higher of the two, which is the net whenever the cluster hangs through
+        /// it, and stands outward from them at <see cref="STAND_OFF"/>, further back as far as it takes both ends to fit
+        /// the tightened lens with <see cref="FRAME_MARGIN"/> to spare, but never past <see cref="LENS_REACH"/> from the
+        /// arena's centre. It looks along the bisector of the two, so the net and the lowest ball sit evenly about the
+        /// frame's middle; a cluster too deep for both from there keeps the net at the frame's top and the lowest ball goes
+        /// out of its foot. On a shallow crossing the two are one point and this is the pose it always was.
+        /// </para>
         /// </summary>
-        /// <param name="crossing">The world point the cluster crossed at.</param>
+        /// <param name="netCrossing">Where the cluster goes through the net: on the net's plane, under the balls cutting it.</param>
+        /// <param name="lowest">The cluster's lowest ball at the verdict, as deep under the net as it hangs.</param>
         /// <param name="playerEye">Where the lens is now, which is what it flies from and blends out of.</param>
         /// <param name="arenaCentre">The arena's own centre, which decides which side the lens comes in on:
         /// <b>outside</b> the crossing point rather than between it and the middle, so the shot looks inward
         /// across the beam and the island's rim is behind it instead of the open sky.</param>
         /// <param name="playerFov">The field of view being used now, so the tightening is relative.</param>
         /// <param name="glassUnderside">The ceiling plate's lower face (#1327); <see cref="float.PositiveInfinity"/> for none.</param>
-        public void Begin(Vector3 crossing, Vector3 playerEye, Vector3 arenaCentre, float playerFov, float glassUnderside)
+        public void Begin(Vector3 netCrossing, Vector3 lowest, Vector3 playerEye, Vector3 arenaCentre, float playerFov,
+            float glassUnderside)
         {
             _running = true;
             _skipped = false;
@@ -138,11 +170,13 @@ namespace BS3D.Effects
             _blend = 0f;
             _playerFov = playerFov;
             _from = playerEye;
-            _crossing = crossing;
+
+            //The middle of what is framed, in plan: where the stand is measured outward from
+            Vector3 middle = Vector3.Lerp(netCrossing, lowest, 0.5f);
 
             //Outward from the centre, flattened: a stand computed in three dimensions would put the lens under
             //the island whenever the crossing point was low, which is most of the time — the line IS low.
-            Vector3 outward = new(crossing.X - arenaCentre.X, 0f, crossing.Z - arenaCentre.Z);
+            Vector3 outward = new(middle.X - arenaCentre.X, 0f, middle.Z - arenaCentre.Z);
 
             //A crossing dead over the middle has no outward direction of its own; the lens then comes from
             //where the player already was, which keeps the move short and never degenerates.
@@ -153,9 +187,57 @@ namespace BS3D.Effects
             }
 
             outward.Normalize();
-            _to = crossing + outward * STAND_OFF;
-            _to.Y = crossing.Y + MathF.Max(MIN_RISE, MathF.Min(RISE, glassUnderside - GLASS_CLEARANCE - crossing.Y));
+
+            //Over the net while the cluster hangs through it, and under the glass (#1327)
+            float over = MathF.Max(netCrossing.Y, lowest.Y);
+            float height = over + MathF.Max(MIN_RISE, MathF.Min(RISE, glassUnderside - GLASS_CLEARANCE - over));
+
+            //Back until both ends fit the tightened lens (the angle between them, halved, and the margin inside its half),
+            //and never further than over the island's stone
+            float half = playerFov * FIELD_OF_VIEW_SCALE * 0.5f;
+            float limit = MathF.Max(STAND_OFF, LENS_REACH - new Vector2(middle.X - arenaCentre.X, middle.Z - arenaCentre.Z).Length());
+            float standOff = STAND_OFF;
+            bool fits = false;
+            for (int i = 0; i < STAND_OFF_TRIES; i++)
+            {
+                _to = Stand(middle, outward, standOff, height);
+                fits = Spread(_to, netCrossing, lowest) * 0.5f + FRAME_MARGIN <= half;
+                if (fits || standOff >= limit) break;
+                standOff = MathF.Min(standOff * STAND_OFF_GROWTH, limit);
+            }
+
+            //Along the bisector of the two directions, so neither end is nearer its edge than the other; and when the two do
+            //not fit, the net is what stays: the frame's top edge at the margin over it, the lowest ball as far down as it goes
+            Vector3 toNet = SafeNormal(netCrossing - _to), toLowest = SafeNormal(lowest - _to);
+            float spread = Spread(_to, netCrossing, lowest);
+            Vector3 along = fits || spread < 1e-4f
+                ? SafeNormal(toNet + toLowest)
+                : Slerp(toNet, toLowest, (half - FRAME_MARGIN) / spread, spread);
+            _aim = along.LengthSquared() > 1e-6f ? _to + along * (middle - _to).Length() : middle;
         }
+
+        //The unit direction a fraction t of the way round from a to b, which are theta apart
+        private static Vector3 Slerp(Vector3 a, Vector3 b, float t, float theta)
+        {
+            float sine = MathF.Sin(theta);
+            return (MathF.Sin((1f - t) * theta) * a + MathF.Sin(t * theta) * b) / sine;
+        }
+
+        private static Vector3 Stand(Vector3 middle, Vector3 outward, float standOff, float height)
+        {
+            Vector3 stand = middle + outward * standOff;
+            stand.Y = height;
+            return stand;
+        }
+
+        //The angle at the lens between the two ends of what is framed
+        private static float Spread(Vector3 lens, Vector3 a, Vector3 b)
+        {
+            float cosine = Vector3.Dot(SafeNormal(a - lens), SafeNormal(b - lens));
+            return MathF.Acos(Math.Clamp(cosine, -1f, 1f));
+        }
+
+        private static Vector3 SafeNormal(Vector3 v) => v.LengthSquared() > 1e-8f ? Vector3.Normalize(v) : Vector3.Zero;
 
         /// <summary>Steps the beat by a frame's <b>wall</b> seconds; the lens moves by the world's share of them.</summary>
         public void Update(float elapsed)
@@ -171,7 +253,7 @@ namespace BS3D.Effects
                 float eased = MathHelper.SmoothStep(0f, 1f, t);
 
                 Position = Vector3.Lerp(_from, _to, eased);
-                Target = _crossing;
+                Target = _aim;
                 FieldOfView = MathHelper.Lerp(_playerFov, _playerFov * FIELD_OF_VIEW_SCALE, eased);
 
                 _blend = MathF.Min(1f, _blend + lived / BLEND_IN);
@@ -248,6 +330,6 @@ namespace BS3D.Effects
         private static float SmoothIntegral(float x) => x * x * x * (1f - 0.5f * x);
 
         public string Describe() => FormattableString.Invariant(
-            $"crossing at ({_crossing.X:F1}, {_crossing.Y:F1}, {_crossing.Z:F1}), the lens {_to.Y - _crossing.Y:F1} over it, the world at {SLOW_PACE:F2} over {EASE_DOWN:F2} + {HoldSeconds:F2} + {EASE_UP:F2} s, the lens in over {MOVE_IN:F2} s of the world's");
+            $"looking at ({_aim.X:F1}, {_aim.Y:F1}, {_aim.Z:F1}) from ({_to.X:F1}, {_to.Y:F1}, {_to.Z:F1}), {new Vector2(_to.X - _aim.X, _to.Z - _aim.Z).Length():F1} out, the world at {SLOW_PACE:F2} over {EASE_DOWN:F2} + {HoldSeconds:F2} + {EASE_UP:F2} s, the lens in over {MOVE_IN:F2} s of the world's");
     }
 }

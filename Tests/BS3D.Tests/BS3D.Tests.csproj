@@ -283,6 +283,7 @@
     <!--#1330: the line loss's slowed beat - its pace, the world's seconds as its closed-form integral, the skip's lockout;
         pure arithmetic over a camera pose, held to not depending on the frame rate.-->
     <Compile Include="..\..\Game\Effects\LineLossCinematic.cs" />
+    <Compile Include="..\..\Game\Effects\LineSparkField.cs" />
     <!--#1040: the front end's pass at the gun - where the lens stands round it and the two guards (out of the cluster's sphere,
         inside the scene's open ground); pure geometry over Vector3, held against the shipped levels' own spheres.-->
     <Compile Include="..\..\Game\Screens\GunPass.cs" />
