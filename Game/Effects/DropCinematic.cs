@@ -120,6 +120,9 @@ namespace BS3D.Effects
         //hide this by scaling the frame down (#877).
         private const float STALL_FRAME_MAX = 4f / 120f;
 
+        //How fast the look-at's share of the drain's axis follows the funnel's share of the subject (#1367): see _lookShare.
+        private const float LOOK_SHARE_TAU = 0.2f;
+
         //Heights the arc is measured against. The island's stone and the drain's throat are where the three
         //interesting things happen, so they are the anchors rather than a linear run to the kill plane. Both
         //stay const, which is why ArenaIsland states them as constants rather than as properties.
@@ -206,6 +209,14 @@ namespace BS3D.Effects
         //way to the drain's axis rather than 60 % of it (#616).
         private float _funnelShare;
 
+        //The same share as the look-at reads it, following _funnelShare over LOOK_SHARE_TAU (#1367). The raw share stands at 1
+        //while the balls fall out of the drain under the island and then drops in a few tenths of a second as they near the
+        //kill plane (DropFocus.KILL_FADE): fed straight into the look-at, it tore the look off the axis in one frame, the
+        //worst jerk of the whole shot in the open scenes (35 rad/s^2 of the view in the Neon City, 67 in the Meadow, over
+        //real drops of three shipped levels, DropFunnelReport), on the leg the owner saw shake, where the funnel shows from
+        //below. Eased, the look leaves the axis gradually (8 at the worst). The lens is not touched: it orbits the pivot.
+        private float _lookShare;
+
         //The arc's depth, the drain leg's progress (the look-at's drift to the axis) and the two elevation pulls, held at their
         //furthest this shot (#616). They are functions of the pivot's height, and a subject whose lowest balls leave first can
         //rise: fed straight through, the arc stepped back and the lens was asked to un-dive — the "cannot decide where to
@@ -254,6 +265,7 @@ namespace BS3D.Effects
             _startY = centre.Y;
             _pivot = centre;
             _funnelShare = 0f;
+            _lookShare = 0f;
             _drain = _dive = _submerge = _depth = 0f;
             _crossedAt = -1f;
             _subjectSeen = true;
@@ -338,6 +350,9 @@ namespace BS3D.Effects
                 else if (Stalled(elapsed)) End("the drop stalled");
                 else if (_elapsed >= MAX_SECONDS) End("the backstop");
             }
+
+            //The look-at's own share, eased (#1367): what the frame below reads instead of the raw one
+            _lookShare = _funnelShare + (_lookShare - _funnelShare) * MathF.Exp(-elapsed / LOOK_SHARE_TAU);
 
             float target = _running ? 1f : 0f;
             float tau = _running ? BLEND_IN_TAU : BLEND_OUT_TAU;
@@ -499,7 +514,7 @@ namespace BS3D.Effects
             //way while the subject is a scatter, and all of it while the drain holds the subject (#616): the
             //funnel is then what the shot is of, and the balls in it are inside its radius anyway.
             Vector3 axis = new(0f, _pivot.Y, 0f);
-            Target = Vector3.Lerp(_pivot, axis, Smooth(drain) * MathHelper.Lerp(0.6f, 1f, _funnelShare));
+            Target = Vector3.Lerp(_pivot, axis, Smooth(drain) * MathHelper.Lerp(0.6f, 1f, _lookShare));
 
             FieldOfView = _fov;
             Roll = _rollAmplitude * MathF.Sin(MathHelper.Pi * Saturate(_elapsed / ROLL_PERIOD));
