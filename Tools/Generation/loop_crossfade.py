@@ -1,6 +1,10 @@
 """Cut a seamless loop out of a rendered track.
 
-Usage: loop_crossfade.py <in.wav> <out.wav> <bpm>     (bpm 0 = estimate it)
+Usage: loop_crossfade.py <in.wav> <out.wav> <bpm> [<min seconds> <max seconds>]     (bpm 0 = estimate it)
+
+Without a length window the longest pair that keeps time wins, up to the whole body. With one (the long loops of
+#1364, cut from a render of about four minutes) only pairs whose loop falls inside it are walked; if none does, the
+cut falls back to the whole search and says so.
 
 A generated piece has an intro and an ending -- a fade-out, or a final hit into
 silence -- so folding the file's own tail into its head leaves a hole at the
@@ -51,7 +55,14 @@ def read_wav(path):
         return np.frombuffer(raw, dtype=np.float32).reshape(-1, ch).copy(), fmt, "float32"
     if fmt["tag"] == 1 and fmt["bits"] == 16:
         return np.frombuffer(raw, dtype=np.int16).reshape(-1, ch).astype(np.float32) / 32768.0, fmt, "int16"
-    raise SystemExit(f"unsupported WAV format: tag={fmt['tag']} bits={fmt['bits']} (use wav16 or wav32)")
+    if fmt["tag"] in (1, 0xFFFE) and fmt["bits"] == 24:
+        # ACE Music V1 Flash writes 24-bit PCM (WAVE_FORMAT_EXTENSIBLE). Sign-extend each 3-byte sample; the loop
+        # is written as float32, which holds 24 bits exactly.
+        b = np.frombuffer(raw[:len(raw) - len(raw) % (3 * ch)], dtype=np.uint8).reshape(-1, 3).astype(np.int32)
+        v = b[:, 0] | (b[:, 1] << 8) | (b[:, 2] << 16)
+        v = np.where(v >= 1 << 23, v - (1 << 24), v)
+        return (v.astype(np.float32) / float(1 << 23)).reshape(-1, ch), fmt, "float32"
+    raise SystemExit(f"unsupported WAV format: tag={fmt['tag']} bits={fmt['bits']} (use wav16, wav24 or wav32)")
 
 
 def write_wav(path, samples, rate, channels, kind):
@@ -128,6 +139,7 @@ def crossfade_agreement(mono, rate, s0, e0, seconds, mean, std):
 
 def main():
     in_path, out_path, bpm = sys.argv[1], sys.argv[2], float(sys.argv[3])
+    window = (float(sys.argv[4]), float(sys.argv[5])) if len(sys.argv) >= 6 else None
     audio, fmt, kind = read_wav(in_path)
     rate, channels = fmt["rate"], fmt["channels"]
     mono = audio.mean(axis=1)
@@ -163,6 +175,13 @@ def main():
     sim = vectors(e_lo, e_hi) @ vectors(s_lo, s_hi).T
     lag = (np.arange(e_lo, e_hi)[:, None] - np.arange(s_lo, s_hi)[None, :]).astype(np.float64)
     on_grid = np.abs(lag - np.round(lag / bar) * bar) <= 1.5
+    length_note = ""
+    if window is not None:
+        inside = on_grid & (lag >= window[0] * fps) & (lag <= window[1] * fps)
+        if inside.any():
+            on_grid = inside
+        else:
+            length_note = f" | no cut inside {window[0]:g}-{window[1]:g} s, searched them all"
     best = sim[on_grid].max()
     good = np.argwhere(on_grid & (sim >= best - MATCH_SLACK))
 
@@ -207,7 +226,7 @@ def main():
     print(f"Wrote {out_path}: {len(loop) / rate:.1f}s loop = source {s0 / rate:.2f}s..{e0 / rate:.2f}s "
           f"({(e0 - s0) / (4 * beat * rate):.2f} bars at {60 / beat:.1f} bpm), crossfade {xfade_s:.2f}s | "
           f"context match {match:.3f} (best {best:.3f}) | crossfade rhythm r={rhythm:.2f} vs the track "
-          f"a bar later r={own_r:.2f}: {verdict} | spectrum cos={spectrum:.2f}")
+          f"a bar later r={own_r:.2f}: {verdict} | spectrum cos={spectrum:.2f}{length_note}")
 
 
 if __name__ == "__main__":
