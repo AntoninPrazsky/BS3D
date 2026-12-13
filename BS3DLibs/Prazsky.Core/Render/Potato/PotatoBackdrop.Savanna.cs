@@ -11,17 +11,16 @@ namespace Prazsky.Core.Render
     {
         private static PotatoBackdrop Savanna(GraphicsDevice graphicsDevice, Effect potatoEffect, float holeRadius)
         {
-            var config = new SavannaSceneConfig();
-
             //This path draws no fires, so the mounds they stand on (#887) would be eight bumps with nothing on them, on a grid of cells too coarse to
-            //model them. The plain is planted and drawn without them, from one height function.
-            config.Campfire.MoundFootScale = 0f;
-            float Height(float x, float z) => TerrainMirror.Savanna(x, z, config);
+            //model them. The plain is planted and drawn without them, from one height function (PotatoSavannaConfig).
+            SavannaSceneConfig config = PotatoSavannaConfig();
+            GroundGrid grid = SavannaGround(config, holeRadius);
+            float Height(float x, float z) => grid.Height(x, z);
 
             var backdrop = new PotatoBackdrop(graphicsDevice);
 
             Vector3 ground = Vector3.Lerp(config.GrassSavanna.ToVector3(), config.GrassDry.ToVector3(), 0.45f);
-            backdrop.AddGround(graphicsDevice, potatoEffect, new PotatoTerrainMesh(graphicsDevice, SAVANNA_CELLS, SAVANNA_EXTENT, holeRadius, Height), ground);
+            backdrop.AddGround(graphicsDevice, potatoEffect, grid.Mesh(graphicsDevice), ground);
 
             var scatter = new SavannaScatter(graphicsDevice, config, Height, Array.Empty<ScatterSpacing.Footprint>());
             backdrop._owned.Add(scatter);

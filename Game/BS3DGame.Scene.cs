@@ -1401,8 +1401,9 @@ namespace BS3D
         /// <see cref="SceneRenderer.TryGetSolids"/>), for the session's physics world: read when it builds a level's
         /// physics, after the level has applied its scene, and again when the scene or the Scenery row changes under the
         /// level (<c>GameplayScreen.FollowSceneChange</c>). False for a scene with no collider, and <b>false with the
-        /// scenery off</b> (<see cref="SceneryShown"/>: the Scenery row, and the Potato path, which draws another
-        /// ground): a ball must not come to rest on what is not drawn.
+        /// scenery off</b> (<see cref="SceneryShown"/>, the Scenery row): a ball must not come to rest on what is not drawn.
+        /// <b>The Potato path answers with the ground it draws</b> (<see cref="PotatoBackdrop.Solids"/>, #1345), not the
+        /// desktop's.
         /// </summary>
         internal bool TryGetSceneSolids(out SceneSolids solids) => TryGetSceneSolids(_scene, out solids);
 
@@ -1419,12 +1420,27 @@ namespace BS3D
         /// <b>A city's towers are this class's own to hand out</b> (#1344): no backdrop holds a city, the Game does
         /// (<see cref="_city"/>), so its outline is taken from the city itself, the towers whose roofs stand over the kill
         /// plane (the streets lie under it). The city on screen where it is the one asked; the other city is laid out
-        /// for the asking, which only the benchmark does. None on the Potato path, which has no city.
+        /// for the asking, which only the benchmark does. The Potato path lays out a city of its own (<c>PotatoBackdrop.CityOf</c>).
         /// </para>
         /// </summary>
         internal bool TryGetSceneSolids(SceneKind scene, out SceneSolids solids)
         {
             solids = null;
+
+            //The Potato path's own backdrop, which draws another ground (#1345): the one on screen, built now if the scene
+            //has just changed and the frame has not drawn it yet; another scene laid out for the asking (the benchmark)
+            if (PotatoPath)
+            {
+                if (scene == _scene)
+                {
+                    EnsurePotatoBackdrop();
+                    solids = _potatoBackdropScene == scene ? _potatoBackdrop?.Solids(Screens.GameplayScreen.KILL_PLANE_Y) : null;
+                }
+                else solids = PotatoBackdrop.SolidsOf(scene, _sceneSeedOffset, _cityConfig, ArenaIsland.TERRAIN_HOLE_RADIUS,
+                    Screens.GameplayScreen.KILL_PLANE_Y);
+                return solids != null;
+            }
+
             if (!SceneryShown || _sceneRenderer == null) return false;
 
             if (scene is SceneKind.City or SceneKind.NeonCity)

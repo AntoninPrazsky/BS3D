@@ -15,11 +15,12 @@ namespace Prazsky.Core.Render
         private static PotatoBackdrop Volcano(GraphicsDevice graphicsDevice, Effect potatoEffect, float holeRadius, int seedOffset)
         {
             var config = new VolcanoSceneConfig();
-            float Height(float x, float z) => TerrainMirror.VolcanoCone(x, z, config);
+            GroundGrid grid = VolcanoGround(config, holeRadius);
+            float Height(float x, float z) => grid.Height(x, z);
 
             var backdrop = new PotatoBackdrop(graphicsDevice);
             Vector3 basalt = Vector3.Lerp(config.RockColor.ToVector3(), config.RockColorLight.ToVector3(), 0.5f);
-            backdrop.AddGround(graphicsDevice, potatoEffect, new PotatoTerrainMesh(graphicsDevice, RELIEF_CELLS, VOLCANO_EXTENT, holeRadius, Height), basalt);
+            backdrop.AddGround(graphicsDevice, potatoEffect, grid.Mesh(graphicsDevice), basalt);
 
             //The rivers as the lamps' own solver lays them (BS3DGame's SceneLights.Volcano is a VolcanoLava on the same
             //seed): a ribbon from the crater's rim down the flank, a hand's breadth over the ground, radiating the crust's

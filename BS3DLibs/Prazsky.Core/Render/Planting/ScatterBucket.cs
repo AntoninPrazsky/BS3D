@@ -53,7 +53,7 @@ namespace Prazsky.Core.Render
         /// <see cref="MeadowShrubMesh"/>, #890, and the savanna scrub's and treeline's near the lens, #1195, <see cref="Swap"/>), <c>false</c>
         /// for the coarser one Low and Medium draw instead off the same instances (the bush's lobed dome), <c>null</c> for every
         /// tier. The Moon's and the volcano's rocks are the same switch (#777): <see cref="FracturedRockMesh"/>'s blocks and boulders
-        /// for High and Ultra, <see cref="VolcanoPlanting.BlockMesh"/> and <see cref="RockMesh"/> for Low and Medium.
+        /// for High and Ultra, <see cref="VolcanoPlanting.BlockMesh(GraphicsDevice, Random)"/> and <see cref="RockMesh"/> for Low and Medium.
         /// On screen and into the sun's map alike, or a tree would cast two shadows; the Potato path draws the coarse one.
         /// </summary>
         public bool? FineMeshes { get; }

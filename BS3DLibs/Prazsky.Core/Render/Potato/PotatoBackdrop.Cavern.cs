@@ -21,7 +21,7 @@ namespace Prazsky.Core.Render
             var chamber = new CavernChamber(config, seedOffset);
             CavernGeometry.Detail detail = CavernGeometry.Detail.Potato;
 
-            var backdrop = new PotatoBackdrop(graphicsDevice);
+            var backdrop = new PotatoBackdrop(graphicsDevice) { _builtChamber = chamber };
             var one = new[] { new ModelInstance(Matrix.Identity, OPEN) };
 
             //The rock in its tones (#1044): Cavern.fx's RockAlbedo at the vertex as a share along one ramp, from wet stone by

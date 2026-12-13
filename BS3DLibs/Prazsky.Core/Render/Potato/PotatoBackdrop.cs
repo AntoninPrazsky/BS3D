@@ -101,6 +101,10 @@ namespace Prazsky.Core.Render
 
             if (backdrop != null)
             {
+                //What Solids builds the scene's outline for (#1345)
+                (backdrop._builtScene, backdrop._builtSeedOffset, backdrop._builtCityConfig, backdrop._builtHoleRadius) =
+                    (scene, seedOffset, cityConfig, holeRadius);
+
                 backdrop.HazeReach = HazeReachOf(scene);
                 //The aurora stands in its void, so the dome's horizon is not its sky: its hills recede into the desktop's mist
                 if (scene == SceneKind.Aurora) backdrop._hazeOwn = new AuroraSceneConfig().Mist.Color.ToVector3();

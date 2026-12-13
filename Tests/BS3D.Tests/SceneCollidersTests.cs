@@ -57,6 +57,11 @@ namespace BS3D.Tests
             "volcano" => SceneSolids.Volcano(new VolcanoLava(new VolcanoSceneConfig(), 0)),
             "mars" => SceneSolids.Mars(new MarsSceneConfig().Terrain, MarsBackdrop.BERM_SEED),
             "grid" => SceneSolids.Grid(new GridSceneConfig(), 0),
+            "potato-meadow" => PotatoBackdrop.SolidsOf(SceneKind.Meadow, 0, null, ArenaIsland.TERRAIN_HOLE_RADIUS, KILL_PLANE_Y),
+            "potato-desert" => PotatoBackdrop.SolidsOf(SceneKind.Desert, 0, null, ArenaIsland.TERRAIN_HOLE_RADIUS, KILL_PLANE_Y),
+            "potato-mountain" => PotatoBackdrop.SolidsOf(SceneKind.Mountain, 0, null, ArenaIsland.TERRAIN_HOLE_RADIUS, KILL_PLANE_Y),
+            "potato-aurora" => PotatoBackdrop.SolidsOf(SceneKind.Aurora, 0, null, ArenaIsland.TERRAIN_HOLE_RADIUS, KILL_PLANE_Y),
+            "potato-grid" => PotatoBackdrop.SolidsOf(SceneKind.Grid, 0, null, ArenaIsland.TERRAIN_HOLE_RADIUS, KILL_PLANE_Y),
             "desert" => SceneSolids.Desert(new DesertSceneConfig()),
             "mountain" => SceneSolids.Mountain(new MountainSceneConfig(), 9100),
             "aurora" => SceneSolids.Aurora((x, z) => TerrainMirror.Aurora(x, z, AuroraConfig, AuroraMounds)),
@@ -150,6 +155,11 @@ namespace BS3D.Tests
         [InlineData("tropical")]
         [InlineData("volcano")]
         [InlineData("grid")]
+        [InlineData("potato-meadow")]
+        [InlineData("potato-desert")]
+        [InlineData("potato-mountain")]
+        [InlineData("potato-aurora")]
+        [InlineData("potato-grid")]
         [InlineData("mars")]
         public void ABallDroppedRoundTheIslandLiesOnTheGroundThatIsDrawn(string scene)
         {
@@ -229,6 +239,11 @@ namespace BS3D.Tests
         [InlineData("tropical")]
         [InlineData("volcano")]
         [InlineData("grid")]
+        [InlineData("potato-meadow")]
+        [InlineData("potato-desert")]
+        [InlineData("potato-mountain")]
+        [InlineData("potato-aurora")]
+        [InlineData("potato-grid")]
         public void AShotAtTheGunsSpeedStopsOnTheGround(string scene)
         {
             using Scenery scenery = new(Solids(scene));
@@ -602,6 +617,11 @@ namespace BS3D.Tests
         [InlineData("tropical")]
         [InlineData("volcano")]
         [InlineData("grid")]
+        [InlineData("potato-meadow")]
+        [InlineData("potato-desert")]
+        [InlineData("potato-mountain")]
+        [InlineData("potato-aurora")]
+        [InlineData("potato-grid")]
         [InlineData("mars")]
         public void NoStaticsBoundsReachTheField(string scene)
         {

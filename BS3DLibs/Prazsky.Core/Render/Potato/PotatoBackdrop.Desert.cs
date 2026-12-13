@@ -23,7 +23,7 @@ namespace Prazsky.Core.Render
         private static PotatoBackdrop Desert(GraphicsDevice graphicsDevice, Effect potatoEffect, float holeRadius)
         {
             var config = new DesertSceneConfig();
-            float Height(float x, float z) => TerrainMirror.Desert(x, z, config);
+            (GroundGrid near, GroundGrid far) = DesertGround(config, holeRadius);
 
             //The sand in two tones (#1044): the config's sand and its pale, in soft patches by two octaves of noise, as the
             //meadow's grass, where it was one colour to the horizon
@@ -32,14 +32,11 @@ namespace Prazsky.Core.Render
             float Tone(Vector3 position, Vector3 normal) => Math.Clamp(0.4f
                 + 0.55f * ShaderMath.Noise(new Vector2(position.X, position.Z) * (1f / SAND_PATCH))
                 + 0.3f * ShaderMath.Noise(new Vector2(position.X, position.Z) * (2.7f / SAND_PATCH) + new Vector2(41.7f)), 0f, 1f);
-            backdrop.AddBlendedGround(graphicsDevice, potatoEffect,
-                new PotatoTerrainMesh(graphicsDevice, SAVANNA_CELLS, SAVANNA_EXTENT, holeRadius, Height, blend: Tone), sand, pale, SOFT_EDGE);
+            backdrop.AddBlendedGround(graphicsDevice, potatoEffect, near.Mesh(graphicsDevice, Tone), sand, pale, SOFT_EDGE);
 
             //The far dunes (#1044): a coarse ring from inside the near grid's reach out past the pyramids, so they stand on
             //sand as the desktop's do, sunk a little where the two overlap so the near grid wins there. The haze has them all
-            backdrop.AddBlendedGround(graphicsDevice, potatoEffect,
-                new PotatoTerrainMesh(graphicsDevice, DESERT_RING_CELLS, DESERT_RING_EXTENT, DESERT_RING_HOLE, (x, z) => Height(x, z) - DESERT_RING_SINK, blend: Tone),
-                sand, pale, SOFT_EDGE);
+            backdrop.AddBlendedGround(graphicsDevice, potatoEffect, far.Mesh(graphicsDevice, Tone), sand, pale, SOFT_EDGE);
 
             //The Giza group (#965) where the desktop stands it (Pyramids.Placement): four faces each, the stone lit at the
             //vertex, hazed over Pyramids' own reach

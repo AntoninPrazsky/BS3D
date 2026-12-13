@@ -22,7 +22,7 @@ namespace Prazsky.Core.Render
         private static PotatoBackdrop Mountain(GraphicsDevice graphicsDevice, Effect potatoEffect, float holeRadius)
         {
             var config = new MountainSceneConfig();
-            float Height(float x, float z) => TerrainMirror.Mountain(x, z, config);
+            GroundGrid grid = MountainGround(config, holeRadius);
 
             //Mountain.fx's rule at the middle of each of its bands, as the triangles had it: snow where the face is gentler
             //than the middle of RockSlope..SnowSlope and either above the middle of the snowline, on the clearing's floor
@@ -47,7 +47,7 @@ namespace Prazsky.Core.Render
             var backdrop = new PotatoBackdrop(graphicsDevice);
             Vector3 rock = Vector3.Lerp(config.RockColor.ToVector3(), config.RockColorLight.ToVector3(), 0.5f);
             backdrop.AddBlendedGround(graphicsDevice, potatoEffect,
-                new PotatoTerrainMesh(graphicsDevice, MOUNTAIN_CELLS, MOUNTAIN_EXTENT, holeRadius, Height, blend: Snow), rock, config.SnowColor.ToVector3(),
+                grid.Mesh(graphicsDevice, Snow), rock, config.SnowColor.ToVector3(),
                 SNOW_EDGE);
 
             return backdrop;

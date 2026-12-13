@@ -358,13 +358,14 @@ namespace Prazsky.Core.Render
         /// stands them for the roll <paramref name="seedOffset"/>, and the landmark ring (<see cref="GridLayout.RingBoxes"/>).
         /// The light cycles ride the floor and are not solid.
         /// </summary>
-        internal static SceneSolids Grid(GridSceneConfig config, int seedOffset)
+        /// <param name="floorReach">How far the floor runs: to the horizon on the desktop, as far as the Potato path draws it there.</param>
+        internal static SceneSolids Grid(GridSceneConfig config, int seedOffset, float floorReach = float.PositiveInfinity)
         {
             var boxes = new List<SolidBox>();
             foreach (GridSolid solid in GridLayout.PlaceSolids(config, seedOffset, null, out _)) boxes.Add(new SolidBox(solid.Centre, solid.Size));
             if (GridLayout.Landmark(config) is GridRing ring) boxes.AddRange(GridLayout.RingBoxes(ring, config.Landmark.Segments));
             float level = config.Terrain.LevelY;
-            return new SceneSolids((x, z) => level, float.PositiveInfinity, boxes, null, null);
+            return new SceneSolids((x, z) => level, floorReach, boxes, null, null);
         }
 
         /// <summary>The savanna: its plain under the bank, whose seed is the planting's (<see cref="SavannaScatter"/>).</summary>
