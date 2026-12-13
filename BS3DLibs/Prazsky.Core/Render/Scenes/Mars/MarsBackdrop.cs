@@ -196,7 +196,10 @@ namespace Prazsky.Core.Render
                 for (int k = 0; k < FracturedRockSet.DENSITIES; k++) fine[m, k] = new List<ModelInstance>();
             }
 
-            float ground = config.Terrain.LevelY, to = config.Terrain.ClearingRadius;
+            //On the plain as the grid draws it (#400 pass 26): the big craters' blankets reach in to 50, so a stone set on LevelY
+            //hung over a bowl or sank into a rim on about one stone in twenty
+            Func<float, float, float> ground = DrawnGround(config.Terrain);
+            float to = config.Terrain.ClearingRadius;
             void Scatter(int count, float sizeMin, float sizeMax)
             {
                 for (int i = 0, tries = 0; i < count && tries < count * 10; tries++)
@@ -214,7 +217,7 @@ namespace Prazsky.Core.Render
                     if (RoverTracks.Distance(MarsTracks.TRAVERSE_PATH, x, z) < TRACK_CLEAR + size) continue;
 
                     Matrix world = Matrix.CreateScale(size) * Matrix.CreateRotationX(lean) * Matrix.CreateRotationY(yaw)
-                        * Matrix.CreateTranslation(x, ground - size * ROCK_SINK, z);
+                        * Matrix.CreateTranslation(x, ground(x, z) - size * ROCK_SINK, z);
                     at[variant].Add(new ModelInstance(world, tint));
                     VolcanoPlanting.BlockSolid shape = shapes[variant];
                     if ((shape.Top - ROCK_SINK) * size >= SceneSolids.MIN_RISE)
@@ -255,8 +258,8 @@ namespace Prazsky.Core.Render
         //rover frame (775-zimage, 775-klein) litters the plain with dark angular basalt at every size, many pebbles and few
         //boulders; the height field's own stones were low dark mounds the grid could give no silhouette, and from any distance
         //they read as dark ovals, holes in the ground. So the stones are geometry - the volcano's broken block, as the
-        //outback's gibber - in three sizes by a power law, inside the clearing, where the plain is LevelY exactly, and off the
-        //rover's traverse. Further out they would stand on OffworldGround.MarsGround (#1362), which came after them.
+        //outback's gibber - in three sizes by a power law, inside the clearing, on the plain as its grid draws it (DrawnGround,
+        //the big craters' blankets reach in to 50), and off the rover's traverse.
         private readonly List<IDisposable> _rockOwned = new();
         private readonly ScatterBucket[] _rocks;
         private const int ROCKS_SMALL = 1800, ROCKS_MEDIUM = 360, ROCKS_LARGE = 45;

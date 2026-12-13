@@ -20,6 +20,19 @@ Pravidla:
 
 ---
 
+## 2026-12-13 — #400 průchod 26 (kolize #1345, #1362) — notebook ThinkPad, Claude Code
+
+- Tři čtenáři (Sonnet) přečetli kód kolizí, každý nález jsem ověřil v kódu.
+- Opraveno:
+  - kameny Marsu stojí na nakreslené zemi (asi 5 % jich viselo nad krátery nebo vězelo v jejich okrajích);
+  - zem lesa se bere z mřížky (pole se od ní liší až o 0,37);
+  - stan na Potato: koruna, obruba a řady sedadel tak, jak jsou nakreslené;
+  - mřížka bez věží nemá neviditelný prstenec;
+  - stráže v `Drawn` a `TryRockSolid`;
+  - zastaralé dokumenty.
+- Přijato a zapsáno: struska sopky (až 1,35), vzdálený prstenec za 494, přestavba kolizí při změně kvality v každé scéně.
+- ⚠ Zem polární záře je přesné pole; jemná mřížka (0,75) to nepozná, hrubá za 180 ano.
+
 ## 2026-12-13 — #1362 zem Marsu za mýtinou — notebook ThinkPad, Claude Code
 
 - CPU kopie `MarsHeight`: `OffworldGround.MarsGround` (krátery, mare, balvany, oblázky, mesy, velké krátery), sonda `HeightProbe` v `Mars.fx`. `mirrorcheck scene=mars` PASS 0,000106; dvě mutace FAIL (0,45 a 0,50).

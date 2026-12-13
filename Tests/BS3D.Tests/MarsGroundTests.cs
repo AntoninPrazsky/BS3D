@@ -42,8 +42,9 @@ namespace BS3D.Tests
         }
 
         /// <summary>
-        /// Past the island's bank a ball is told the ground the grid draws, as far as the colliders reach: at a vertex of
-        /// the full program's grid, exactly the height the vertex is displaced to. Seen to fail with the ground cut off at
+        /// Past the island's bank a ball is told the ground the near grid draws, out to the colliders' reach (past about 494
+        /// round the camera the far ring draws it, on coarser cells): at a vertex of the full program's grid, exactly the
+        /// height the vertex is displaced to. Seen to fail with the ground cut off at
         /// the clearing as it was, and with the field in place of the grid (off a vertex, where the two part).
         /// </summary>
         [Fact]

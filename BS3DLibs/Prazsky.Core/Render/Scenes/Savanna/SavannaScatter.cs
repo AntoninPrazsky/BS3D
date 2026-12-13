@@ -1422,7 +1422,8 @@ namespace Prazsky.Core.Render
             Vector3 up = Vector3.TransformNormal(Vector3.UnitY, world);
             Vector3 foot = world.Translation + up * bottom;
             float over = foot.Y - ground(foot.X, foot.Z);
-            if (over > -PERCHED_REACH && up.Y > 0.1f) bottom -= (over + PERCHED_REACH) / up.Y;
+            //Upright enough to carry down (the axis within about 84 degrees of up): up carries the rock's scale, so the test is on its direction
+            if (over > -PERCHED_REACH && up.Y > 0.1f * up.Length()) bottom -= (over + PERCHED_REACH) / up.Y;
             solid = SolidCylinder.Standing(world, bottom, top, rock.Radius * ROCK_SOLID_RADIUS);
             return crown.Y - ground(crown.X, crown.Z) >= SceneSolids.MIN_RISE;
         }

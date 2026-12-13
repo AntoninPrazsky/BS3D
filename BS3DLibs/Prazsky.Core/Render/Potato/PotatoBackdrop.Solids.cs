@@ -129,10 +129,10 @@ namespace Prazsky.Core.Render
         /// level the scenery this path shows. Null for a scene with nothing to meet (the sea and the scenes this path does
         /// not draw, space, the dream).
         /// <para>
-        /// <b>The ground is the grid as drawn</b> (<see cref="GroundGrid.At"/>), the near grid over the ring of far ground
-        /// where the two overlap; a ball past the near grid's inscribed circle in a scene with one grid has no ground, as the
+        /// <b>The ground is the grid as drawn</b> (<see cref="GroundGrid.At"/>), the higher of the near grid and the ring of
+        /// far ground where the two overlap, which is the one the depth buffer shows from above; a ball past the near grid's inscribed circle in a scene with one grid has no ground, as the
         /// corners of its square are seen only far off. <b>What stands on it is solid where this path draws the desktop's
-        /// own shapes</b>: the Grid's solids and ring, the big top's tent, seats and poles, a city's blocks within
+        /// own shapes</b>: the Grid's solids and ring, the big top's tent, rows of seats and poles (<see cref="CircusSolids"/>), a city's blocks within
         /// <see cref="CITY_REACH"/>, and the cavern's rock, formations and crystals as its own coarse meshes. The plantings
         /// are not: this path draws a tree as a column and a blob or a cone on a stem (<see cref="AddScatter"/>), so a
         /// ball passes through them, as it passes through the boulders.
@@ -167,7 +167,7 @@ namespace Prazsky.Core.Render
                     var config = new GridSceneConfig();
                     return SceneSolids.Grid(config, seedOffset, config.Terrain.HorizonHazeDistance);
                 }
-                case SceneKind.Circus: return SceneSolids.Circus(new CircusSceneConfig());
+                case SceneKind.Circus: return CircusSolids(new CircusSceneConfig());
                 case SceneKind.City:
                 case SceneKind.NeonCity:
                     if (city == null && cityConfig == null) return null;
@@ -193,7 +193,11 @@ namespace Prazsky.Core.Render
                 for (int g = 0; g < grids.Length; g++)
                     if (grids[g].At(x, z, honourHole: g > 0, caches[g]) is float y && y > best) best = y;
                 if (!float.IsNegativeInfinity(best)) return best;
-                return near.At(Math.Clamp(x, -near.Extent, near.Extent), Math.Clamp(z, -near.Extent, near.Extent), false, caches[0]).Value;
+
+                //The clamped point is on the square's edge, where a cell's float step can still put it a hair past the last
+                //column: the field there, which is the grid's own at its edge
+                float edgeX = Math.Clamp(x, -near.Extent, near.Extent), edgeZ = Math.Clamp(z, -near.Extent, near.Extent);
+                return near.At(edgeX, edgeZ, false, caches[0]) ?? near.Height(edgeX, edgeZ);
             }
 
             float reach = near.Extent;
@@ -203,7 +207,7 @@ namespace Prazsky.Core.Render
 
         /// <summary>
         /// A city's blocks as CityOf draws them: every box of <see cref="City.Buildings"/> within <see cref="CITY_REACH"/> of
-        /// the axis, a unit box scaled and moved (no roof over it: this path draws none), whose top stands over
+        /// the axis, a unit box scaled and moved (the cornices' slabs among them, so a roof is solid as it is drawn), whose top stands over
         /// <paramref name="lowest"/>.
         /// </summary>
         internal static SceneSolids CitySolids(City city, float lowest)
@@ -255,6 +259,20 @@ namespace Prazsky.Core.Render
         //How steep a face of the cavern's rock may be and still be its floor: the share of its normal that is up
         private const float CAVERN_FLOOR_FACING = 0.7f;
 
+        /// <summary>
+        /// The big top as this path draws it: the desktop's tent (<see cref="SceneSolids.Circus"/>) with the canvas closed at
+        /// the crown and a curb of one wall, and the seats as the rows <see cref="BigTopSeats"/> draws, tread for tread, where
+        /// the desktop's are the smooth rake its pass traces (a ball on the cone hung up to a row's rise over a drawn tread).
+        /// </summary>
+        internal static SceneSolids CircusSolids(CircusSceneConfig config)
+        {
+            var (seats, seatIndices, wood, woodIndices) = BigTopSeats(config.Seating, config.Ring.FloorY);
+            SolidSurface rows = new();
+            AddAsDrawn(rows, (seats, seatIndices));
+            AddAsDrawn(rows, (wood, woodIndices));
+            return SceneSolids.Circus(config, asRows: true).With(null, null, rows.Points);
+        }
+
         private static void AddAsDrawn(SolidSurface surface, (VertexPositionNormalTexture[] Vertices, int[] Indices) mesh)
         {
             for (int i = 0; i + 2 < mesh.Indices.Length; i += 3)
@@ -266,12 +284,13 @@ namespace Prazsky.Core.Render
         /// What of this backdrop a ball meets (<see cref="SolidsOf"/>, #1345), built the first time a level asks and kept
         /// while the backdrop is: the scene, the roll and the city it was built for.
         /// </summary>
-        public SceneSolids Solids(float lowest) => _solidsBuilt ? _solids : BuildSolids(lowest);
+        public SceneSolids Solids(float lowest) => _solidsBuilt && _solidsLowest == lowest ? _solids : BuildSolids(lowest);
 
         private SceneSolids BuildSolids(float lowest)
         {
             _solids = SolidsOf(_builtScene, _builtSeedOffset, _builtCityConfig, _builtHoleRadius, lowest, _builtChamber, _builtCity);
             _solidsBuilt = true;
+            _solidsLowest = lowest;
             return _solids;
         }
 
@@ -284,5 +303,6 @@ namespace Prazsky.Core.Render
         private City _builtCity;
         private SceneSolids _solids;
         private bool _solidsBuilt;
+        private float _solidsLowest;
     }
 }

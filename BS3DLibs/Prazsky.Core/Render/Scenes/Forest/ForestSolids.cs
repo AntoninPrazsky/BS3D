@@ -19,7 +19,8 @@ namespace Prazsky.Core.Render
     /// <para>
     /// Triangles and not cones, since Bepu has no cone and a cylinder's flat top is a shelf a ball would stop on in
     /// mid-tree. Left out: the fallen logs (under a ball's size and half buried), the snags' stubs, the snow collars
-    /// (a ball against a trunk lies a few tenths deep in the collar's snow), and a far stand's spires 200 units out.
+    /// (a ball against a trunk lies a few tenths deep in the collar's snow), and a far stand's spires, from its
+    /// <see cref="ForestFarStandConfig.InnerRadius"/> out (270 by default).
     /// </para>
     /// <para>
     /// <b>The wood of the tier that draws it</b> (#1345): High and Ultra plant more of everything than Low and Medium
