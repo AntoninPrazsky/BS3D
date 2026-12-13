@@ -69,7 +69,9 @@ music the game ships with.
 Very little in the game is a hand-made asset — the ball meshes, the cannon, the island, the skies, the
 scenery in every backdrop and every sound effect are generated in code rather than imported from a
 modelling or audio tool. The music is the one thing that is not, any more: the levels play recordings
-now, and the original procedurally-composed score is kept on a small player on the About page.
+now, and the original procedurally-composed score is kept on a small player on the About page. The
+recordings were generated locally, the newer ones with [ACE Music](https://acemusic.ai) (ACE Music V1
+Flash) and the earlier ones with ACE-Step 1.5.
 
 ## Building and running
 

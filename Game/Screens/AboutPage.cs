@@ -81,6 +81,11 @@ namespace BS3D.Screens
 
         private const string REPOSITORY = "https://github.com/AntoninPrazsky/BS3D";
 
+        //The credit the ACE Music V1 Flash licence asks of a product that uses its model (section 3): the text "ACE Music"
+        //linked to its site, the address spelled out where a click cannot open it (#1364, #1366)
+        private const string ACE_MUSIC = "https://acemusic.ai";
+        private const string ACE_MUSIC_LABEL = "ACE Music: acemusic.ai";
+
         //What the pages hold, in the order they turn: the copy's own list, read once (the title is a constant)
         private static readonly AboutCopy.Page[] PAGES = AboutCopy.Pages(BS3DGame.GAME_TITLE);
 
@@ -513,7 +518,8 @@ namespace BS3D.Screens
                 Spacing = Scaled(LINK_GAP),
                 HorizontalAlignment = HorizontalAlignment.Center,
             };
-            links.Widgets.Add(MenuButton("github.com/AntoninPrazsky/BS3D", OpenRepository));
+            links.Widgets.Add(MenuButton("github.com/AntoninPrazsky/BS3D", () => OpenAddress(REPOSITORY)));
+            links.Widgets.Add(MenuButton(ACE_MUSIC_LABEL, () => OpenAddress(ACE_MUSIC)));
             links.Widgets.Add(Game.NoteEntry("about"));
 
             return links;
@@ -564,16 +570,16 @@ namespace BS3D.Screens
         }
 
         /// <summary>
-        /// Hands the repository's address to whatever the desktop registered for it (#463) — the click a real
-        /// menu entry gives for free, which the address written out as a plain label never could.
+        /// Hands an address to whatever the desktop registered for it (#463) — the click a real menu entry gives for
+        /// free, which the address written out as a plain label never could.
         /// </summary>
-        private static void OpenRepository()
+        private static void OpenAddress(string address)
         {
             try
             {
                 //UseShellExecute hands the address to whatever the desktop registered for it; without it .NET
                 //would try to run the URL as an executable and throw every time.
-                Process.Start(new ProcessStartInfo { FileName = REPOSITORY, UseShellExecute = true });
+                Process.Start(new ProcessStartInfo { FileName = address, UseShellExecute = true });
             }
             catch (Exception)
             {

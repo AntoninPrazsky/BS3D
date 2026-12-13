@@ -25,7 +25,7 @@ namespace BS3D.Tests
         {
             ".NET 10", "MonoGame 3.8.5", "DirectX 11", "BepuPhysics 2.5", "Myra", "FontStashSharp", "NVorbis",
             "Anton", "Inter", "PromptFont", "SIL OFL 1.1",
-            "Claude", "Anthropic", "Claude Code", "ACE-Step 1.5", "Stable Audio 3", "Z-Image-Turbo", "RealESRGAN", "Gemma",
+            "Claude", "Anthropic", "Claude Code", "ACE Music V1 Flash", "ACE-Step 1.5", "Stable Audio 3", "Z-Image-Turbo", "RealESRGAN", "Gemma",
             "nomic-embed",
         };
 
@@ -91,7 +91,7 @@ namespace BS3D.Tests
             string api = AboutCopy.GraphicsApi(Parse(build));
             string[] tied =
             {
-                "MonoGame\u00A03.8.5", api, "BepuPhysics\u00A02.5", "SIL\u00A0OFL\u00A01.1", "ACE-Step\u00A01.5",
+                "MonoGame\u00A03.8.5", api, "BepuPhysics\u00A02.5", "SIL\u00A0OFL\u00A01.1", "ACE\u00A0Music\u00A0V1\u00A0Flash", "ACE-Step\u00A01.5",
                 "Stable\u00A0Audio\u00A03", ".NET\u00A010",
             };
             string page = string.Join("\n", AboutCopy.Copy(TITLE, Parse(build)));

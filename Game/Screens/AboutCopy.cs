@@ -165,11 +165,14 @@ namespace BS3D.Screens
         /// <summary>
         /// What was generated locally, and what for. Stable Audio 3 Small-SFX made every recording in <c>Game/Sfx</c> (#482,
         /// the fanfares included) and was missing here until #1256, so this list and the itch.io page's AI disclosure did
-        /// not say the same thing.
+        /// not say the same thing. ACE Music V1 Flash rendered the recordings regenerated since #1364, ACE-Step 1.5 the rest,
+        /// so both stay; the Flash licence's "ACE Music" link is the page's second link (<c>AboutPage.BuildLinks</c>), and
+        /// never on the gameplay screen (the owner, 2026-12-13).
         /// </summary>
         internal static readonly Credit[] GENERATED =
         {
-            new("ACE-Step\u00A01.5", "the music"),
+            new("ACE\u00A0Music\u00A0V1\u00A0Flash", "the newer music recordings"),
+            new("ACE-Step\u00A01.5", "the earlier music recordings"),
             new("Stable\u00A0Audio\u00A03", "the recorded sound effects"),
             new("Z-Image-Turbo", "the intro logo and design references"),
             new("RealESRGAN", "the logo’s upscale"),
