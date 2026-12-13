@@ -88,7 +88,8 @@ namespace Prazsky.Core.Render
             //The field uncut (#892): the brook's swale and the pond's crater are banks a few units wide, and at 15 units
             //a cell a vertex that fell into one would pull a whole cell down into a dent. So no cut here: the brook, the
             //pond and the path lie over the field as ribbons (below), and the planting stands on the same uncut field.
-            float Height(float x, float z) => TerrainMirror.MeadowGround(x, z, config);
+            GroundGrid grid = MeadowGround(config, holeRadius);
+            float Height(float x, float z) => grid.Height(x, z);
 
             //The grass in two tones over the field (#1044): the dark grass and the sunlit tips, blended by Meadow.fx's
             //clumps and dry patches taken as two octaves of noise at every vertex, soft across the whole share. It was
@@ -100,7 +101,7 @@ namespace Prazsky.Core.Render
                 + 0.55f * ShaderMath.Noise(new Vector2(position.X, position.Z) * (1f / GRASS_PATCH))
                 + 0.3f * ShaderMath.Noise(new Vector2(position.X, position.Z) * (2.7f / GRASS_PATCH) + new Vector2(17.3f)), 0f, 1f);
             backdrop.AddBlendedGround(graphicsDevice, potatoEffect,
-                new PotatoTerrainMesh(graphicsDevice, SAVANNA_CELLS, SAVANNA_EXTENT, holeRadius, Height, blend: Tone), dark, light, SOFT_EDGE);
+                grid.Mesh(graphicsDevice, Tone), dark, light, SOFT_EDGE);
 
             //The footpath, the brook and the pond (#1044, MeadowPath's own lines). The desktop cuts them into the field;
             //at 15 units a cell the grid cannot hold a 3-unit brook or a 1-unit path, so they lie over it as ribbons, a

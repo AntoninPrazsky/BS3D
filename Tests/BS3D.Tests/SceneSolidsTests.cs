@@ -450,9 +450,36 @@ namespace BS3D.Tests
         [Fact]
         public void TheCavernHoldsWhatIsFiredInIt()
         {
-            CavernChamber hall = Hall.Value;
+            using (Scenery scenery = new(Solids("cavern"), floor: true))
+                Assert.Equal(0, FireInTheHall(scenery, 12, 3f));
 
-            int Fire(Scenery scenery, int bearings)
+            SolidBox away = new(new XVec3(5000f, 0f, 0f), XVec3.One);
+            using Scenery bare = new(new SceneSolids(null, float.PositiveInfinity, new[] { away }, null, null), floor: true);
+            Assert.True(FireInTheHall(bare, 2, 3f) > 20, "shots in a hall with no rock did not leave: the check above sees nothing");
+        }
+
+        /// <summary>
+        /// The same of the cavern as the Potato path draws it (#1345, <see cref="PotatoBackdrop.CavernSolidsOf"/>): its own
+        /// coarse rock, a shell of 18 cells a face (<see cref="CavernGeometry.Detail.Potato"/>), holds what is fired in it,
+        /// none of it ever further outside the true shell than the coarse one strays from it (one shot in 240 is held between
+        /// 6 and 7 units out, where a facet bridges a hollow of the true rock). Seen to fail with the rock's triangles met
+        /// from behind (217 shots left).
+        /// </summary>
+        [Fact]
+        public void TheCavernOnThePotatoPathHoldsWhatIsFiredInIt()
+        {
+            using Scenery scenery = new(PotatoBackdrop.CavernSolidsOf(Hall.Value), floor: true);
+            Assert.Equal(0, FireInTheHall(scenery, 12, POTATO_SHELL_STRAY));
+        }
+
+        //How far outside the true shell the Potato path's coarse one holds a shot: measured 6 to 7, and a unit over
+        private const float POTATO_SHELL_STRAY = 8f;
+
+        //Shots from the gun's ring, all round and from flat to nearly straight up, in pairs of speeds: how many are ever
+        //outside the hall's shell by more than outside over the kill plane
+        private static int FireInTheHall(Scenery scenery, int bearings, float outside)
+        {
+            CavernChamber hall = Hall.Value;
             {
                 int left = 0;
                 float[] elevations = { -5f, 0f, 5f, 10f, 20f, 30f, 45f, 60f, 70f, 80f };
@@ -466,22 +493,15 @@ namespace BS3D.Tests
                             float heading = bearing + MathF.PI + 0.21f * (b % 3 - 1);
                             Vec3 direction = new(MathF.Cos(heading) * MathF.Cos(e), MathF.Sin(e), MathF.Sin(heading) * MathF.Cos(e));
 
-                            //Outside the shell by three units: past the collider's own facets and a ball's radius
+                            //Outside the shell by more than the collider's own facets and a ball's radius stray from it
                             bool gone = false;
                             Fly(scenery, muzzle, direction * speed, 6f, at =>
-                                (gone = at.Y > KILL_PLANE_Y + 1f && !hall.InsideShell(new XVec3(at.X, at.Y, at.Z), -3f)) || at.Y < KILL_PLANE_Y);
+                                (gone = at.Y > KILL_PLANE_Y + 1f && !hall.InsideShell(new XVec3(at.X, at.Y, at.Z), -outside)) || at.Y < KILL_PLANE_Y);
                             if (gone) left++;
                         }
 
                 return left;
             }
-
-            using (Scenery scenery = new(Solids("cavern"), floor: true))
-                Assert.Equal(0, Fire(scenery, 12));
-
-            SolidBox away = new(new XVec3(5000f, 0f, 0f), XVec3.One);
-            using Scenery bare = new(new SceneSolids(null, float.PositiveInfinity, new[] { away }, null, null), floor: true);
-            Assert.True(Fire(bare, 2) > 20, "shots in a hall with no rock did not leave: the check above sees nothing");
         }
 
         /// <summary>

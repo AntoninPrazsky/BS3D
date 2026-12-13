@@ -7,7 +7,7 @@ namespace Prazsky.Core.Render
 {
     /// <summary>
     /// A broken rock as High and Ultra draw it (#777): a few big fracture faces meeting at worn edges, where Low and Medium
-    /// keep <see cref="VolcanoPlanting.BlockMesh"/>'s twenty flat facets. The owner, of the Moon on High and Ultra: "I still
+    /// keep <see cref="VolcanoPlanting.BlockMesh(GraphicsDevice, Random)"/>'s twenty flat facets. The owner, of the Moon on High and Ultra: "I still
     /// see triangular rocks on the ground. That is a bug" - a squashed icosahedron shaded flat is one tone per face, twenty
     /// faces of one size, and under a low sun it reads as a cut crystal. The klein references
     /// (<c>C:\Users\panrd\AI\sd\out\777-klein</c>) are a block of few big planes, rounded at the edges, chipped, and a
@@ -23,7 +23,7 @@ namespace Prazsky.Core.Render
     /// sphere was: no seam, no open end (<c>WindingCheck --openness</c>).
     /// </para>
     /// <para>
-    /// <b>The two kinds</b>, by the mesh each stands in for: a <i>block</i> fits <see cref="VolcanoPlanting.BlockMesh"/>'s
+    /// <b>The two kinds</b>, by the mesh each stands in for: a <i>block</i> fits <see cref="VolcanoPlanting.BlockMesh(GraphicsDevice, Random)"/>'s
     /// frame (about 0.45 out from a centre 0.18 over the origin, squashed in Y), so it seats where the coarse block did off
     /// the same instance; a <i>boulder</i> fits a <see cref="RockMesh"/> of radius 1 and the given height on the origin,
     /// fewer faces and a wide rounding, the rock the regolith has worn.
@@ -32,7 +32,7 @@ namespace Prazsky.Core.Render
     internal static class FracturedRockMesh
     {
         /// <summary>The block's mean surface radius and its centre's height over the origin: the coarse block's
-        /// (<see cref="VolcanoPlanting.BlockMesh"/>), whose corners stand 0.31 to 0.585 out and whose faces lie inside them.</summary>
+        /// (<see cref="VolcanoPlanting.BlockMesh(GraphicsDevice, Random)"/>), whose corners stand 0.31 to 0.585 out and whose faces lie inside them.</summary>
         private const float BLOCK_RADIUS = 0.42f, BLOCK_CENTRE_Y = 0.18f;
 
         /// <summary>How soft a block's edges are, in units of its radius: a narrow worn arris, about a triangle wide at the

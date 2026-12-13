@@ -14,11 +14,12 @@ namespace Prazsky.Core.Render
         private static PotatoBackdrop Moon(GraphicsDevice graphicsDevice, Effect potatoEffect, float holeRadius, int seedOffset)
         {
             MoonTerrainConfig terrain = new MoonSceneConfig().Terrain;
-            float Height(float x, float z) => TerrainMirror.Moon(x, z, terrain);
+            GroundGrid grid = MoonGround(terrain, holeRadius);
+            float Height(float x, float z) => grid.Height(x, z);
 
             var backdrop = new PotatoBackdrop(graphicsDevice);
             Vector3 regolith = Vector3.Lerp(terrain.RegolithColor.ToVector3(), terrain.RegolithColorPale.ToVector3(), 0.3f);
-            backdrop.AddGround(graphicsDevice, potatoEffect, new PotatoTerrainMesh(graphicsDevice, RELIEF_CELLS, MOON_EXTENT, holeRadius, Height), regolith);
+            backdrop.AddGround(graphicsDevice, potatoEffect, grid.Mesh(graphicsDevice), regolith);
 
             //The boulders stand on the ground as THIS grid draws it (MoonPlanting's height), so a rim block sits on the
             //drawn rim: the grid here is a vertex every 10 units, the desktop's every 3.34

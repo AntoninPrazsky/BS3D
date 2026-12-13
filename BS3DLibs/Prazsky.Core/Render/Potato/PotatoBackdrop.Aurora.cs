@@ -30,15 +30,16 @@ namespace Prazsky.Core.Render
             var auroraConfig = new AuroraSceneConfig();
             ForestSceneConfig terrain = auroraConfig.Terrain;
             ForestTreeConfig trees = terrain.Trees;
-            float Height(float x, float z) => TerrainMirror.Forest(x, z, terrain);
+            (GroundGrid near, GroundGrid farGround) = AuroraGround(auroraConfig, holeRadius);
+            float Height(float x, float z) => near.Height(x, z);
 
             var backdrop = new PotatoBackdrop(graphicsDevice);
 
             //The floor: the config's ForestColor is the cool white of #462, pulled a little towards its dark for the
             //hollows a grid lit at the vertex cannot shade
-            float extent = MathF.Max(trees.MaxRadius, terrain.HorizonHazeDistance) + AURORA_EXTENT_MARGIN;
+            float extent = near.Extent;
             Vector3 snow = Vector3.Lerp(terrain.ForestColor.ToVector3(), terrain.ForestColorDark.ToVector3(), SNOW_DARK_SHARE);
-            backdrop.AddGround(graphicsDevice, potatoEffect, new PotatoTerrainMesh(graphicsDevice, RELIEF_CELLS, extent, holeRadius, Height), snow);
+            backdrop.AddGround(graphicsDevice, potatoEffect, near.Mesh(graphicsDevice), snow);
 
             //Planted where the desktop plants it: the same seed and the same count of spruce variants (the conifers are
             //the planting's first draw on its rng, so the kinds after them, one variant each here, cannot move a spruce),
@@ -74,9 +75,7 @@ namespace Prazsky.Core.Render
             //stand's outer reach, over a coarse ring of the same snow past the near grid. On the desktop thousands of
             //spruces in tiers; here a cone each, the needles' dark with a little snow, a silhouette against the curtains
             AuroraFarStandConfig far = auroraConfig.FarStand;
-            backdrop.AddGround(graphicsDevice, potatoEffect,
-                new PotatoTerrainMesh(graphicsDevice, AURORA_RING_CELLS, far.OuterRadius + AURORA_EXTENT_MARGIN, extent - AURORA_RING_OVERLAP,
-                    (x, z) => Height(x, z) - AURORA_RING_SINK), snow);
+            backdrop.AddGround(graphicsDevice, potatoEffect, farGround.Mesh(graphicsDevice), snow);
             var spires = new List<ModelInstance>(AURORA_FAR_SPIRES);
             var spireRng = new Random(9631 + seedOffset);
             float inner = MathF.Max(far.InnerRadius, trees.MaxRadius * 0.85f);

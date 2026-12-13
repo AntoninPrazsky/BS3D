@@ -20,14 +20,15 @@ Pravidla:
 
 ---
 
-## 2026-12-13 — #1345 kolize: Měsíc, outback, savana, polární led, tropy, sopka, Mars, mřížka — notebook ThinkPad, Claude Code
+## 2026-12-13 — #1345 kolize: Měsíc, outback, savana, polární led, tropy, sopka, Mars, mřížka, Potato — notebook ThinkPad, Claude Code
 
-- Hotovo, `collidercheck` PASS všude: Měsíc, outback, savana, polární led, tropy, sopka, mřížka (podlaha, věže, prstenec); Mars jen v mýtině do 90 (dál chybí CPU kopie `MarsHeight`).
-- ⚠ Kopjový balvan na užší kolizi spodního visel nad mezerou: `TryRockSolid` ho protáhne do země; kámen u ostrova se měří i s náspem (`SavannaSolidsTests`).
-- ⚠ Útes outbacku je jedna vzdálená ploška: test země pod ní kuličku nepouští (`OnACliff`).
-- ⚠ Jednostranné trojúhelníky (kužely sopky) ani prstenec mřížky `collidercheck` nezkouší; drží je `VolcanoConeSolidsTests` a `GridSolidsTests`. Báze krabice z `tangent × radial`: s normálou je to zrcadlo a kuličky se propadaly.
-- ⚠ V laguně kulička klesne pod neprůhlednou vodu bez šplouchnutí; voda (i moře) čeká na majitele.
-- Zbývá: Mars za mýtinou, moře, Potato.
+- `collidercheck` PASS: Měsíc, outback, savana, polární led, tropy, sopka, mřížka; Mars jen mýtina do 90 (chybí CPU kopie `MarsHeight`).
+- Potato: zem z téže `GroundGrid` jako síť; mřížka, stan, města, jeskyně z vlastních sítí; rostliny ne (sloupy a bloby).
+- ⚠ Kopjový balvan visel nad mezerou: `TryRockSolid` ho protáhne do země.
+- ⚠ Útes outbacku je jedna vzdálená ploška: test země pod ní nepouští (`OnACliff`).
+- ⚠ Trojúhelníky (kužely sopky, prstenec mřížky) `collidercheck` nezkouší: `VolcanoConeSolidsTests`, `GridSolidsTests`. Báze z `tangent × radial`, jinak zrcadlo.
+- ⚠ V laguně kulička klesne pod vodu bez šplouchnutí; voda a moře čekají na majitele.
+- Zbývá: Mars za mýtinou, moře.
 
 ## 2026-12-13 — #1345 kolize scenérie, les — notebook ThinkPad, Claude Code
 

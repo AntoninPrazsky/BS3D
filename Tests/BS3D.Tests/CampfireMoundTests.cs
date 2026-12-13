@@ -110,10 +110,22 @@ namespace BS3D.Tests
         [Fact]
         public void ThePotatoPathPlantsThePlainWithoutTheMounds()
         {
-            //PotatoBackdrop.Savanna (PotatoBackdrop.Savanna.cs since #1315) needs a graphics device to run, so what can be pinned is
-            //that it switches the mounds off before it builds its ground and its scatter from the one height function. Dropping the
-            //line plants eight bumps on a path that draws no fire.
-            Assert.Matches(@"config\.Campfire\.MoundFootScale\s*=\s*0f\s*;\s*float Height\(float x, float z\)\s*=>\s*TerrainMirror\.Savanna\(x, z, config\)", Code("PotatoBackdrop.Savanna.cs"));
+            //The path's ground grid, which PotatoBackdrop.Savanna draws and plants on and its colliders read (#1345), stands on the
+            //plain where the mounds would be: PotatoSavannaConfig switches them off. Dropping the line plants eight bumps on a path
+            //that draws no fire
+            var withMounds = new SavannaSceneConfig();
+            PotatoBackdrop.GroundGrid grid = PotatoBackdrop.SavannaGround(PotatoBackdrop.PotatoSavannaConfig(), ArenaIsland.TERRAIN_HOLE_RADIUS);
+            int onMounds = 0;
+            for (int fire = 0; fire < SavannaBackdrop.CampfireRingCount(withMounds); fire++)
+            {
+                Vec2 centre = SavannaBackdrop.CampfireRingXZ(withMounds, fire);
+                if (TerrainMirror.SavannaMound(centre.X, centre.Y, withMounds) > 0.1f) onMounds++;
+                Assert.Equal(TerrainMirror.SavannaPlain(centre.X, centre.Y, withMounds), grid.Height(centre.X, centre.Y));
+            }
+            Assert.True(onMounds > 0, "no fire stands on a mound: the check above sees nothing");
+
+            //And the builder, which needs a graphics device to run, draws and plants from that config and that grid
+            Assert.Matches(@"SavannaSceneConfig config = PotatoSavannaConfig\(\);\s*GroundGrid grid = SavannaGround\(config, holeRadius\);", Code("PotatoBackdrop.Savanna.cs"));
         }
 
         [Fact]
