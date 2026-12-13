@@ -156,6 +156,11 @@ namespace Prazsky.Core.Render
                 MathF.Max(TerrainMirror.Desert(x, z, config), ArenaIsland.SandDriftSurfaceY(wind, x, z)));
         }
 
+        /// <summary>The daytime forest: its floor under the bank of litter and mossy boulders (<see cref="IslandBermPlanting"/>).</summary>
+        /// <param name="bankSeed">The seed the bank was built with.</param>
+        internal static SceneSolids Forest(ForestSceneConfig config, int bankSeed) =>
+            UnderBank((x, z) => TerrainMirror.Forest(x, z, config), bankSeed);
+
         /// <summary>The aurora: its snowfield as drawn, whose bank against the drum is in the field itself.</summary>
         /// <param name="ground">The snow's height, mounds and all (<c>AuroraBackdrop.GroundHeight</c>).</param>
         internal static SceneSolids Aurora(Func<float, float, float> ground) => new(ground);

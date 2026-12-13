@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-13 — #1345 kolize scenérie, les — notebook ThinkPad, Claude Code
+
+- **Hotovo (les):** zem pod náspem a k tomu les jako v Polární záři (koruny smrků, kmeny porostu, souše, balvany, pařezy). Přibyly kmeny listnáčů po rozvětvení (1,1 násobek poloměru), pět sloupů lamp a stožár turbíny.
+- **Les podle kvality:** High/Ultra má o 400 stromů víc. `ForestSolids.Of(…, fine)` bere seznam té kvality a level po změně řádku Quality kolize přestaví (`SceneFineMeshes` ve `FollowSceneChange`).
+- **Ověřeno:** `collidercheck` PASS při `finemeshes=0` i `1`. Hra v lese postaví 646 statických těles na High a 327 na Medium. Pět mutací padlo.
+- ⚠ `scene=` v Game nepřebije scénu levelu; pro jinou scénu použij `levelfile=` s upraveným `"scene"`.
+- **Zbývá:** Měsíc, outback, savana, polární led, tropy, sopka; Mars (nemá CPU zrcadlo); moře; cesta Potato.
+
 ## 2026-12-13 — #400 průchod 25 (úzký) — notebook ThinkPad, Claude Code
 
 Tři čtenáři (Sonnet) dostali kód sloučení od průchodu 24, která neměla vlastní kontrolu: #1354, #1355, #1357, #1358, #1351, #1352, #1347, #1329, quiet-capture. Opraveno (větev `400-pass25`):

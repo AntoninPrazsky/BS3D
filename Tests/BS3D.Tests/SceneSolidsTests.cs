@@ -59,7 +59,7 @@ namespace BS3D.Tests
         private static readonly Lazy<SceneSolids> WoodSolids = new(() =>
         {
             AuroraMoundMap mounds = AuroraMoundMap.Bake(Wood.Value, AuroraConfig);
-            (List<SolidCylinder> cylinders, SolidSurface crowns) = ForestSolids.Of(Wood.Value, AuroraConfig.Terrain);
+            (List<SolidCylinder> cylinders, SolidSurface crowns) = ForestSolids.Of(Wood.Value, AuroraConfig.Terrain, fine: false);
             return SceneSolids.Aurora((x, z) => TerrainMirror.Aurora(x, z, AuroraConfig, mounds)).With(null, cylinders, crowns.Points);
         });
 
@@ -692,7 +692,7 @@ namespace BS3D.Tests
         public void TheWoodsOutlineIsItsPlanting()
         {
             ForestScatter wood = Wood.Value;
-            (List<SolidCylinder> cylinders, SolidSurface crowns) = ForestSolids.Of(wood, AuroraConfig.Terrain);
+            (List<SolidCylinder> cylinders, SolidSurface crowns) = ForestSolids.Of(wood, AuroraConfig.Terrain, fine: false);
 
             int clothed = 0, stand = 0, others = 0, triangles = 0;
             for (int v = 0; v < wood.Conifers.Length; v++)
@@ -741,7 +741,7 @@ namespace BS3D.Tests
         {
             ForestScatter wood = Wood.Value;
             ForestSceneConfig config = AuroraConfig.Terrain;
-            (List<SolidCylinder> cylinders, _) = ForestSolids.Of(wood, config);
+            (List<SolidCylinder> cylinders, _) = ForestSolids.Of(wood, config, fine: false);
 
             //The stems of the stands come first, one a spruce
             int at = 0;

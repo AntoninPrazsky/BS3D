@@ -21,6 +21,11 @@ namespace Prazsky.Core.Render
     /// mid-tree. Left out: the fallen logs (under a ball's size and half buried), the snags' stubs, the snow collars
     /// (a ball against a trunk lies a few tenths deep in the collar's snow), and a far stand's spires 200 units out.
     /// </para>
+    /// <para>
+    /// <b>The wood of the tier that draws it</b> (#1345): High and Ultra plant more of everything than Low and Medium
+    /// (<see cref="ForestScatter.FineConifers"/> and its siblings, the daytime forest's 400 trees more), so a collider
+    /// from the one list stood trees where the other tier draws none or left the drawn ones open to a ball.
+    /// </para>
     /// </summary>
     internal static class ForestSolids
     {
@@ -39,18 +44,22 @@ namespace Prazsky.Core.Render
         private const float SNAG_RADIUS_SHARE = 0.7f, STUMP_RADIUS_SHARE = 0.9f;
 
         /// <summary>The wood's cylinders and its spruces' outlines.</summary>
-        public static (List<SolidCylinder> Cylinders, SolidSurface Crowns) Of(ForestScatter planting, ForestSceneConfig config)
+        /// <param name="planting">The wood as planted.</param>
+        /// <param name="config">The figures it was planted with.</param>
+        /// <param name="fine">Whether the tier draws High and Ultra's wood (<see cref="ForestScatter.ConifersAt"/>).</param>
+        public static (List<SolidCylinder> Cylinders, SolidSurface Crowns) Of(ForestScatter planting, ForestSceneConfig config, bool fine)
         {
             List<SolidCylinder> cylinders = new();
             SolidSurface crowns = new();
 
             ForestScatterRenderer.SpruceVariant[] variants = ForestScatterRenderer.CONIFER_VARIANTS;
-            for (int v = 0; v < planting.Conifers.Length && v < variants.Length; v++)
+            ModelInstance[][] conifers = planting.ConifersAt(fine);
+            for (int v = 0; v < conifers.Length && v < variants.Length; v++)
             {
                 (SpruceWhorlPlan plan, float trunk) = ForestScatterRenderer.PlanOf(config.Trees, variants[v]);
                 (float Radius, float Y)[] outline = Outline(plan);
 
-                foreach (ModelInstance spruce in planting.Conifers[v])
+                foreach (ModelInstance spruce in conifers[v])
                 {
                     AddCrown(crowns, spruce.World, outline, plan.Top, clothed: !variants[v].Stand);
                     if (variants[v].Stand) cylinders.Add(SolidCylinder.Standing(spruce.World, -FOOT, outline[0].Y, trunk));
@@ -58,28 +67,89 @@ namespace Prazsky.Core.Render
             }
 
             ForestDeadwoodConfig snags = config.Snags;
-            for (int v = 0; v < planting.Snags.Length && v < ForestScatterRenderer.SNAG_SHAPES.Length; v++)
+            ModelInstance[][] standing = planting.SnagsAt(fine);
+            for (int v = 0; v < standing.Length && v < ForestScatterRenderer.SNAG_SHAPES.Length; v++)
             {
                 Vector2 shape = ForestScatterRenderer.SNAG_SHAPES[v];
-                foreach (ModelInstance snag in planting.Snags[v])
+                foreach (ModelInstance snag in standing[v])
                     cylinders.Add(SolidCylinder.Standing(snag.World, -FOOT, snags.Length * shape.X, snags.Radius * shape.Y * SNAG_RADIUS_SHARE));
             }
 
-            for (int v = 0; v < planting.Rocks.Length && v < ForestScatterRenderer.ROCK_SHAPES.Length; v++)
+            ModelInstance[][] rocks = planting.RocksAt(fine);
+            for (int v = 0; v < rocks.Length && v < ForestScatterRenderer.ROCK_SHAPES.Length; v++)
             {
                 Vector2 shape = ForestScatterRenderer.ROCK_SHAPES[v];
-                foreach (ModelInstance rock in planting.Rocks[v])
+                foreach (ModelInstance rock in rocks[v])
                     cylinders.Add(SolidCylinder.Standing(rock.World, -FOOT, config.Rocks.Height * shape.Y * ROCK_HEIGHT_SHARE,
                         config.Rocks.Radius * shape.X * ROCK_RADIUS_SHARE));
             }
 
-            for (int v = 0; v < planting.Stumps.Length && v < ForestScatterRenderer.STUMP_SHAPES.Length; v++)
+            ModelInstance[][] stumps = planting.StumpsAt(fine);
+            for (int v = 0; v < stumps.Length && v < ForestScatterRenderer.STUMP_SHAPES.Length; v++)
             {
                 Vector2 shape = ForestScatterRenderer.STUMP_SHAPES[v];
-                foreach (ModelInstance stump in planting.Stumps[v])
+                foreach (ModelInstance stump in stumps[v])
                     cylinders.Add(SolidCylinder.Standing(stump.World, -FOOT, config.Stumps.Height * shape.Y,
                         config.Stumps.Radius * shape.X * STUMP_RADIUS_SHARE));
             }
+
+            return (cylinders, crowns);
+        }
+
+        //How much of its bole's radius a broadleaf's collider takes, as the meadow's old trees' do (MeadowScatter's
+        //TRUNK_SOLID): the bole is a little over its own radius for most of its height and flares below
+        private const float BOLE_SOLID = 1.1f;
+
+        //Where the turbine's tower is waisted, as a share of its height, and its radius there (ForestLampMeshes.TurbineBody)
+        private const float TOWER_WAIST = 0.45f;
+        private const float TOWER_WAIST_RADIUS = (ForestTurbineLayout.TOWER_TOP_RADIUS + ForestTurbineLayout.TOWER_RADIUS) * 0.5f;
+
+        /// <summary>
+        /// <b>The daytime forest's</b> (#1345): the wood of <see cref="Of"/>, every broadleaf's bole from under the ground to
+        /// its fork (the limbs and the crown are leaves and air to a ball, as the meadow's old trees' are), the lamps' poles
+        /// round the island (their arms and shades left out, 18 units over the ground) and the wind turbine's tower, 446
+        /// units out, as two cylinders either side of its waist. The litter heaped round the feet (<see cref="ForestSeats"/>)
+        /// is left out: a ball against a trunk lies a few tenths deep in it.
+        /// </summary>
+        /// <param name="planting">The wood as planted.</param>
+        /// <param name="config">The figures it was planted with.</param>
+        /// <param name="lamps">Where the lamps stand; null for none.</param>
+        /// <param name="fine">Whether the tier draws High and Ultra's wood.</param>
+        public static (List<SolidCylinder> Cylinders, SolidSurface Crowns) OfDaytime(ForestScatter planting, ForestSceneConfig config,
+            ForestLampLayout lamps, bool fine)
+        {
+            (List<SolidCylinder> cylinders, SolidSurface crowns) = Of(planting, config, fine);
+
+            ModelInstance[][] broadleaves = planting.BroadleavesAt(fine);
+            for (int v = 0; v < broadleaves.Length && v < ForestScatterRenderer.BROADLEAF_SHAPES.Length; v++)
+            {
+                ForestScatterRenderer.BroadleafVariant variant = ForestScatterRenderer.BROADLEAF_SHAPES[v];
+                (float trunkRadius, float trunkHeight, float crownRadius, float crownHeight) =
+                    ForestScatterRenderer.BroadleafFigures(config.Trees, variant);
+
+                //The tree every tier draws (MeadowTreeMesh.ForForest, and ForestInLeaf over the same wood), as lists
+                MeadowTreeGeometry tree = MeadowTreeMesh.ForestGeometry(trunkRadius, trunkHeight, crownRadius, crownHeight,
+                    variant.Seed, inLeaf: false);
+
+                foreach (ModelInstance broadleaf in broadleaves[v])
+                {
+                    Matrix world = broadleaf.World;
+                    float scale = new Vector3(world.M11, world.M12, world.M13).Length();
+                    cylinders.Add(SolidCylinder.Between(Vector3.Transform(new Vector3(0f, -FOOT, 0f), world),
+                        Vector3.Transform(tree.Fork, world), tree.Trunk * BOLE_SOLID * scale));
+                }
+            }
+
+            if (lamps != null)
+                foreach (ForestLampLayout.Lamp lamp in lamps.Lamps)
+                    cylinders.Add(SolidCylinder.Standing(lamp.World, 0f, ForestLampLayout.POLE_LENGTH,
+                        (ForestLampLayout.POLE_RADIUS + ForestLampLayout.POLE_TOP_RADIUS) * 0.5f));
+
+            Matrix turbine = ForestTurbineLayout.World(config);
+            const float waist = ForestTurbineLayout.TOWER_HEIGHT * TOWER_WAIST;
+            cylinders.Add(SolidCylinder.Standing(turbine, 0f, waist, (ForestTurbineLayout.TOWER_RADIUS + TOWER_WAIST_RADIUS) * 0.5f));
+            cylinders.Add(SolidCylinder.Standing(turbine, waist, ForestTurbineLayout.TOWER_HEIGHT,
+                (TOWER_WAIST_RADIUS + ForestTurbineLayout.TOWER_TOP_RADIUS) * 0.5f));
 
             return (cylinders, crowns);
         }
