@@ -97,8 +97,7 @@ namespace Prazsky.Core.Render
             //The ground as the grid draws it, and the dust drifted against the drum (#983) built off it, so its outer edge goes
             //under the triangles that are drawn and not under the exact field between them. The rocks stand on whichever is
             //higher: the nearest are planted where the drift still lies half a unit deep in its widest sectors
-            Func<float, float, float> ground = (x, z) =>
-                TerrainMirror.OnGrid((px, pz) => TerrainMirror.Moon(px, pz, terrain), MOON_GRID_N, MOON_EXTENT, x, z);
+            Func<float, float, float> ground = DrawnGround(terrain);
             int bankSeed = BANK_SEED + Services.SeedOffset;
             _planting = new MoonPlanting(_graphicsDevice,
                 (x, z) => MathF.Max(ground(x, z), IslandBerm.SurfaceY(ground, bankSeed, x, z)),
@@ -115,7 +114,7 @@ namespace Prazsky.Core.Render
         //it the drum stood on the plain with a hard line; the drift covers the spoil ring's lower half
         private IslandBerm.BermMesh _bank;
         private readonly EffectTechnique _moonBankTechnique;
-        private const int BANK_SEED = 9831;
+        internal const int BANK_SEED = 9831;
 
         /// <inheritdoc/>
         public override SceneKind Kind => SceneKind.Moon;
@@ -314,6 +313,20 @@ namespace Prazsky.Core.Render
         {
             effect = _moonEffect;
             mirror = (x, z) => TerrainMirror.Moon(x, z, _moonConfig.Terrain);
+            return true;
+        }
+
+        /// <summary>The plain as the grid draws it, between its vertices: what the rocks, the drift and a ball stand on.</summary>
+        /// <param name="terrain">The plain's figures.</param>
+        internal static Func<float, float, float> DrawnGround(MoonTerrainConfig terrain) =>
+            (x, z) => TerrainMirror.OnGrid((px, pz) => TerrainMirror.Moon(px, pz, terrain), MOON_GRID_N, MOON_EXTENT, x, z);
+
+        /// <inheritdoc/>
+        public override bool TryGetSolids(out SceneSolids solids)
+        {
+            //The plain under its drift, and the rocks and the flag's pole on it (#1345)
+            solids = SceneSolids.Moon(_moonConfig.Terrain, BANK_SEED + Services.SeedOffset);
+            if (_planting != null) solids = solids.With(null, _planting.SolidCylinders, null);
             return true;
         }
 
