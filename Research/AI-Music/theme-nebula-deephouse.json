@@ -1,28 +1,113 @@
 {
-    "file":  "theme-nebula-deephouse.wav",
-    "created":  "2026-09-23",
-    "issue":  486,
-    "family":  "nebula",
-    "chapter":  "The Nebula (space) - new: synthwave and the cosmos",
-    "purpose":  "Master of Game/Music/nebula-deephouse.ogg, one of the nebula family\u0027s recordings (#486): written from this file by Tools/MusicBake --tracks --masters \u003cthis folder\u003e, brought to the themes\u0027 loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository; this sidecar is committed beside the .ogg.",
-    "generator":  "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-486.ps1 -\u003e generate-music.ps1 -Loop -NoCotCaption",
-    "format":  "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model\u0027s fixed native rate",
-    "license":  "ACE-Step 1.5: MIT (code and weights)",
-    "request":  {
-                    "caption":  "Deep house instrumental with a cosmic mood: warm deep kick, rolling bass, jazzy chord stabs, airy pads, subtle synth leads, smooth and hypnotic, no vocals",
-                    "lm_negative_prompt":  "vocals, singing, audience applause, crowd noise, live recording",
-                    "instrumental":  true,
-                    "use_cot_caption":  false,
-                    "duration":  120,
-                    "bpm":  122,
-                    "keyscale":  "F# minor",
-                    "inference_steps":  8,
-                    "output_format":  "wav32"
-                },
-    "post_process":  "loop_crossfade.py: a whole-bar loop cut out of the render\u0027s body (the untouched render kept as .raw.wav beside it)",
-    "loop_log":  [
-                     "Wrote C:\\Users\\panrd\\AI\\output\\masters-486\\theme-nebula-deephouse.wav: 49.2s loop = source 32.02s..81.20s (25.05 bars at 122.2 bpm), crossfade 0.98s | context match 0.427 (best 0.463) | crossfade rhythm r=0.96 vs the track a bar later r=0.77: in time | spectrum cos=0.83"
-                 ],
-    "measured":  "generate-music.ps1 end to end 59.5 s (ace-lm + ace-synth + loop cut)",
-    "rendered":  true
+ "file": "nebula-deephouse.ogg",
+ "created": "2026-12-13T16:02:24",
+ "generator": "ACE Music V1 Flash v0.1.1 (C++ Vulkan backend, --bits 16), Tools/Generation/generate-music-flash.py",
+ "license": "ACE Music v1 Flash Community License; the outputs are ours (section 6.2); credit \"ACE Music\" linked to https://acemusic.ai on the About page and the download page (#1364, #1366)",
+ "issue": 1364,
+ "request": {
+  "caption": "Deep house instrumental with a cosmic mood: warm deep kick, rolling bass, jazzy chord stabs, airy pads, subtle synth leads, smooth and hypnotic, warm rolled-off highs, perfectly in tune, staying inside the key, deep full bass and a warm low end, modern polished studio production, the full band playing throughout from the first bar to the last, no vocals",
+  "lyrics": "",
+  "bpm": 122.0,
+  "keyscale": "F# minor",
+  "duration": 240.0,
+  "seed": 13641,
+  "instrumental": true
+ },
+ "plan": {
+  "caption": "A sophisticated deep house track built on an atmospheric foundation. It opens with clean electric piano chords drenched in spacious reverb before a steady four-on-the-floor drum machine beat enters, featuring crisp hi-hats and a smooth sub-bass line that provides a hypnotic groove. The arrangement is layered with evolving synth pads for texture and subtle arpeggiated figures during transitions. A brief breakdown introduces melodic synth leads over ambient textures, leading into a more rhythmically complex section where chopped vocal samples add a playful element to the otherwise chill, introspective mood.",
+  "lyrics": "",
+  "duration_seconds": 240.0,
+  "bpm": 122,
+  "timesignature": "4",
+  "keyscale": "F# minor",
+  "vocal_language": "zxx",
+  "caption_source": "cot"
+ },
+ "plan_metadata": {
+  "caption": "A sophisticated deep house track built on an atmospheric foundation. It opens with clean electric piano chords drenched in spacious reverb before a steady four-on-the-floor drum machine beat enters, featuring crisp hi-hats and a smooth sub-bass line that provides a hypnotic groove. The arrangement is layered with evolving synth pads for texture and subtle arpeggiated figures during transitions. A brief breakdown introduces melodic synth leads over ambient textures, leading into a more rhythmically complex section where chopped vocal samples add a playful element to the otherwise chill, introspective mood.",
+  "bpm": 122,
+  "keyscale": "F# minor",
+  "timesignature": "4",
+  "duration": 240,
+  "language": "zxx"
+ },
+ "render_seconds": 199.0,
+ "rendered_seconds": 239.2,
+ "loop_window": [
+  120.0,
+  180.0
+ ],
+ "loop_seconds": 125.7,
+ "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\_nebula-deephouse~s13641~try.wav: 125.7s loop = source 41.84s..167.50s (64.00 bars at 122.2 bpm), crossfade 0.98s | context match 0.459 (best 0.503) | crossfade rhythm r=0.70 vs the track a bar later r=0.77: in time | spectrum cos=0.35",
+ "family": "nebula",
+ "chapter": "The Tower",
+ "scene": "Mountains",
+ "place": 6,
+ "candidate_for": "nebula-deephouse",
+ "from_brief": {
+  "caption": "Deep house instrumental with a cosmic mood: warm deep kick, rolling bass, jazzy chord stabs, airy pads, subtle synth leads, smooth and hypnotic, no vocals",
+  "negative": "vocals, singing, audience applause, crowd noise, live recording"
+ },
+ "recut": {
+  "from_seconds": [
+   0,
+   200
+  ],
+  "window": [
+   120,
+   180
+  ],
+  "first_cut": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\nebula-deephouse~s13641.wav: 125.7s loop = source 42.59s..168.25s (64.00 bars at 122.2 bpm), crossfade 0.98s | context match 0.454 (best 0.499) | crossfade rhythm r=0.71 vs the track a bar later r=0.79: BELOW the track's own timekeeping -- listen | spectrum cos=0.58",
+  "why": "the first cut was flagged: BELOW"
+ },
+ "master": "masters-1364/nebula-deephouse~s13641.wav (outside the repository; its render nebula-deephouse~s13641.raw.wav beside it)",
+ "chosen": {
+  "by": "the owner, on the listening page",
+  "date": "2026-12-13",
+  "answer": "a",
+  "note": "",
+  "page": "https://claude.ai/artifact/GkqjvFdmhVfrJmfnEnjG2U",
+  "flags": []
+ },
+ "replaces": {
+  "why": "the owner preferred this ACE Music V1 Flash candidate to it (#1364)",
+  "sidecar": {
+   "file": "theme-nebula-deephouse.wav",
+   "created": "2026-09-23",
+   "issue": 486,
+   "family": "nebula",
+   "chapter": "The Nebula (space) - new: synthwave and the cosmos",
+   "purpose": "Master of Game/Music/nebula-deephouse.ogg, one of the nebula family's recordings (#486): written from this file by Tools/MusicBake --tracks --masters <this folder>, brought to the themes' loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository; this sidecar is committed beside the .ogg.",
+   "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-486.ps1 -> generate-music.ps1 -Loop -NoCotCaption",
+   "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
+   "license": "ACE-Step 1.5: MIT (code and weights)",
+   "request": {
+    "caption": "Deep house instrumental with a cosmic mood: warm deep kick, rolling bass, jazzy chord stabs, airy pads, subtle synth leads, smooth and hypnotic, no vocals",
+    "lm_negative_prompt": "vocals, singing, audience applause, crowd noise, live recording",
+    "instrumental": true,
+    "use_cot_caption": false,
+    "duration": 120,
+    "bpm": 122,
+    "keyscale": "F# minor",
+    "inference_steps": 8,
+    "output_format": "wav32"
+   },
+   "post_process": "loop_crossfade.py: a whole-bar loop cut out of the render's body (the untouched render kept as .raw.wav beside it)",
+   "loop_log": [
+    "Wrote C:\\Users\\panrd\\AI\\output\\masters-486\\theme-nebula-deephouse.wav: 49.2s loop = source 32.02s..81.20s (25.05 bars at 122.2 bpm), crossfade 0.98s | context match 0.427 (best 0.463) | crossfade rhythm r=0.96 vs the track a bar later r=0.77: in time | spectrum cos=0.83"
+   ],
+   "measured": "generate-music.ps1 end to end 59.5 s (ace-lm + ace-synth + loop cut)",
+   "rendered": true
+  }
+ },
+ "alternatives": [
+  {
+   "seed": 13642,
+   "loop": "nebula-deephouse~s13642.wav",
+   "loop_seconds": 177.2,
+   "rendered_seconds": 239.9,
+   "flags": [],
+   "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\nebula-deephouse~s13642.wav: 177.2s loop = source 15.92s..193.10s (89.96 bars at 121.9 bpm), crossfade 0.98s | context match 0.403 (best 0.453) | crossfade rhythm r=0.75 vs the track a bar later r=0.79: in time | spectrum cos=0.51"
+  }
+ ]
 }

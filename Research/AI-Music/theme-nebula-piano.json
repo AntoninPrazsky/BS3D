@@ -1,28 +1,113 @@
 {
-    "file":  "theme-nebula-piano.wav",
-    "created":  "2026-09-23",
-    "issue":  486,
-    "family":  "nebula",
-    "chapter":  "The Nebula (space) - new: synthwave and the cosmos",
-    "purpose":  "Master of Game/Music/nebula-piano.ogg, one of the nebula family\u0027s recordings (#486): written from this file by Tools/MusicBake --tracks --masters \u003cthis folder\u003e, brought to the themes\u0027 loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository; this sidecar is committed beside the .ogg.",
-    "generator":  "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-486.ps1 -\u003e generate-music.ps1 -Loop -NoCotCaption",
-    "format":  "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model\u0027s fixed native rate",
-    "license":  "ACE-Step 1.5: MIT (code and weights)",
-    "request":  {
-                    "caption":  "Ambient space instrumental with piano: slow reverberant piano melody, deep synth pads, soft electronic pulse, twinkling high synths like stars, calm and vast, no vocals",
-                    "lm_negative_prompt":  "vocals, singing, audience applause, crowd noise, live recording",
-                    "instrumental":  true,
-                    "use_cot_caption":  false,
-                    "duration":  120,
-                    "bpm":  90,
-                    "keyscale":  "F# minor",
-                    "inference_steps":  8,
-                    "output_format":  "wav32"
-                },
-    "post_process":  "loop_crossfade.py: a whole-bar loop cut out of the render\u0027s body (the untouched render kept as .raw.wav beside it)",
-    "loop_log":  [
-                     "Wrote C:\\Users\\panrd\\AI\\output\\masters-486\\theme-nebula-piano.wav: 47.8s loop = source 45.28s..93.05s (17.99 bars at 90.4 bpm), crossfade 1.33s | context match 0.494 (best 0.540) | crossfade rhythm r=0.31 vs the track a bar later r=0.34: in time | spectrum cos=0.48"
-                 ],
-    "measured":  "generate-music.ps1 end to end 59.3 s (ace-lm + ace-synth + loop cut)",
-    "rendered":  true
+ "file": "nebula-piano.ogg",
+ "created": "2026-12-13T16:15:57",
+ "generator": "ACE Music V1 Flash v0.1.1 (C++ Vulkan backend, --bits 16), Tools/Generation/generate-music-flash.py",
+ "license": "ACE Music v1 Flash Community License; the outputs are ours (section 6.2); credit \"ACE Music\" linked to https://acemusic.ai on the About page and the download page (#1364, #1366)",
+ "issue": 1364,
+ "request": {
+  "caption": "Ambient space instrumental with piano: slow reverberant piano melody, deep synth pads, soft electronic pulse, twinkling high synths like stars, calm and vast, warm rolled-off highs, perfectly in tune, staying inside the key, deep full bass and a warm low end, modern polished studio production, the full band playing throughout from the first bar to the last, no vocals",
+  "lyrics": "",
+  "bpm": 90.0,
+  "keyscale": "F# minor",
+  "duration": 240.0,
+  "seed": 13641,
+  "instrumental": true
+ },
+ "plan": {
+  "caption": "An atmospheric instrumental piece opens with gentle piano arpeggios floating over shimmering synth pads soaked in cavernous reverb. A clean electric guitar enters, weaving melodic lines through the spacious mix. The track gradually builds before erupting into an anthemic post-rock arrangement driven by powerful drums and layered guitars—one playing driving chords while another soars melodically. Following its peak intensity, the song gracefully deconstructs back to its ambient origins for a reflective outro featuring delicate piano melodies that fade into silence.",
+  "lyrics": "",
+  "duration_seconds": 240.0,
+  "bpm": 90,
+  "timesignature": "4",
+  "keyscale": "F# minor",
+  "vocal_language": "zxx",
+  "caption_source": "cot"
+ },
+ "plan_metadata": {
+  "caption": "An atmospheric instrumental piece opens with gentle piano arpeggios floating over shimmering synth pads soaked in cavernous reverb. A clean electric guitar enters, weaving melodic lines through the spacious mix. The track gradually builds before erupting into an anthemic post-rock arrangement driven by powerful drums and layered guitars—one playing driving chords while another soars melodically. Following its peak intensity, the song gracefully deconstructs back to its ambient origins for a reflective outro featuring delicate piano melodies that fade into silence.",
+  "bpm": 90,
+  "keyscale": "F# minor",
+  "timesignature": "4",
+  "duration": 240,
+  "language": "zxx"
+ },
+ "render_seconds": 198.7,
+ "rendered_seconds": 239.4,
+ "loop_window": [
+  120.0,
+  180.0
+ ],
+ "loop_seconds": 106.8,
+ "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\_nebula-piano~s13641~try.wav: 106.8s loop = source 8.73s..115.50s (39.97 bars at 89.8 bpm), crossfade 1.34s | context match -0.195 (best -0.146) | crossfade rhythm r=0.14 vs the track a bar later r=0.15: in time | spectrum cos=-0.31",
+ "family": "nebula",
+ "chapter": "The Tower",
+ "scene": "Mountains",
+ "place": 8,
+ "candidate_for": "nebula-piano",
+ "from_brief": {
+  "caption": "Ambient space instrumental with piano: slow reverberant piano melody, deep synth pads, soft electronic pulse, twinkling high synths like stars, calm and vast, no vocals",
+  "negative": "vocals, singing, audience applause, crowd noise, live recording"
+ },
+ "recut": {
+  "from_seconds": [
+   0,
+   140
+  ],
+  "window": [
+   100,
+   200
+  ],
+  "first_cut": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\nebula-piano~s13641.wav: 138.9s loop = source 8.78s..147.70s (51.99 bars at 89.8 bpm), crossfade 1.34s | context match 0.231 (best 0.252) | crossfade rhythm r=0.31 vs the track a bar later r=0.31: in time | spectrum cos=0.20",
+  "why": "the first cut was flagged: hole"
+ },
+ "master": "masters-1364/nebula-piano~s13641.wav (outside the repository; its render nebula-piano~s13641.raw.wav beside it)",
+ "chosen": {
+  "by": "the owner, on the listening page",
+  "date": "2026-12-13",
+  "answer": "a",
+  "note": "",
+  "page": "https://claude.ai/artifact/GkqjvFdmhVfrJmfnEnjG2U",
+  "flags": []
+ },
+ "replaces": {
+  "why": "the owner preferred this ACE Music V1 Flash candidate to it (#1364)",
+  "sidecar": {
+   "file": "theme-nebula-piano.wav",
+   "created": "2026-09-23",
+   "issue": 486,
+   "family": "nebula",
+   "chapter": "The Nebula (space) - new: synthwave and the cosmos",
+   "purpose": "Master of Game/Music/nebula-piano.ogg, one of the nebula family's recordings (#486): written from this file by Tools/MusicBake --tracks --masters <this folder>, brought to the themes' loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository; this sidecar is committed beside the .ogg.",
+   "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-486.ps1 -> generate-music.ps1 -Loop -NoCotCaption",
+   "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
+   "license": "ACE-Step 1.5: MIT (code and weights)",
+   "request": {
+    "caption": "Ambient space instrumental with piano: slow reverberant piano melody, deep synth pads, soft electronic pulse, twinkling high synths like stars, calm and vast, no vocals",
+    "lm_negative_prompt": "vocals, singing, audience applause, crowd noise, live recording",
+    "instrumental": true,
+    "use_cot_caption": false,
+    "duration": 120,
+    "bpm": 90,
+    "keyscale": "F# minor",
+    "inference_steps": 8,
+    "output_format": "wav32"
+   },
+   "post_process": "loop_crossfade.py: a whole-bar loop cut out of the render's body (the untouched render kept as .raw.wav beside it)",
+   "loop_log": [
+    "Wrote C:\\Users\\panrd\\AI\\output\\masters-486\\theme-nebula-piano.wav: 47.8s loop = source 45.28s..93.05s (17.99 bars at 90.4 bpm), crossfade 1.33s | context match 0.494 (best 0.540) | crossfade rhythm r=0.31 vs the track a bar later r=0.34: in time | spectrum cos=0.48"
+   ],
+   "measured": "generate-music.ps1 end to end 59.3 s (ace-lm + ace-synth + loop cut)",
+   "rendered": true
+  }
+ },
+ "alternatives": [
+  {
+   "seed": 13642,
+   "loop": "nebula-piano~s13642.wav",
+   "loop_seconds": 171.0,
+   "rendered_seconds": 240.0,
+   "flags": [],
+   "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\nebula-piano~s13642.wav: 171.0s loop = source 58.41s..229.40s (63.99 bars at 89.8 bpm), crossfade 1.34s | context match 0.392 (best 0.429) | crossfade rhythm r=0.26 vs the track a bar later r=0.24: in time | spectrum cos=0.40"
+  }
+ ]
 }
