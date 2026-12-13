@@ -51,6 +51,7 @@ namespace BS3D.Tests
             "forest" => SceneSolids.Forest(new ForestSceneConfig(), ForestScatterRenderer.DEFAULT_SEED),
             "moon" => SceneSolids.Moon(new MoonSceneConfig().Terrain, MoonBackdrop.BANK_SEED),
             "outback" => SceneSolids.Outback(new OutbackSceneConfig(), OutbackBackdrop.BERM_SEED),
+            "savanna" => SceneSolids.Savanna(new SavannaSceneConfig(), SavannaScatter.DEFAULT_SEED),
             "desert" => SceneSolids.Desert(new DesertSceneConfig()),
             "mountain" => SceneSolids.Mountain(new MountainSceneConfig(), 9100),
             "aurora" => SceneSolids.Aurora((x, z) => TerrainMirror.Aurora(x, z, AuroraConfig, AuroraMounds)),
@@ -139,6 +140,7 @@ namespace BS3D.Tests
         [InlineData("forest")]
         [InlineData("moon")]
         [InlineData("outback")]
+        [InlineData("savanna")]
         public void ABallDroppedRoundTheIslandLiesOnTheGroundThatIsDrawn(string scene)
         {
             using Scenery scenery = new(Solids(scene));
@@ -208,6 +210,7 @@ namespace BS3D.Tests
         [InlineData("forest")]
         [InlineData("moon")]
         [InlineData("outback")]
+        [InlineData("savanna")]
         public void AShotAtTheGunsSpeedStopsOnTheGround(string scene)
         {
             using Scenery scenery = new(Solids(scene));
@@ -576,6 +579,7 @@ namespace BS3D.Tests
         [InlineData("forest")]
         [InlineData("moon")]
         [InlineData("outback")]
+        [InlineData("savanna")]
         public void NoStaticsBoundsReachTheField(string scene)
         {
             using Scenery scenery = new(Solids(scene));
