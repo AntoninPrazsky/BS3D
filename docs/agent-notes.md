@@ -140,7 +140,9 @@ Zbývá: verdict-eye; GL (Pi, Android) neviděno.
 - ⚠ `measure-music.py` bere všechno, co začíná na `ember`, jako referenci.
 - ⚠ YuE2 byl v revizi z 11. 11. odmítnut neprávem: jednotlivcům povoluje prodej výstupů (opraveno v #1087).
 
-Otevřené: majitelův poslech (`owner-decision`); žádná rodina se bez něj nepředělává.
+- majitel (13. 12., naslepo): Flash lepší ve všech pěti zadáních, „to se nikdy dříve nestalo“; zní profesionálněji a lidštěji, není repetitivní, vyvíjí se. #1360 zavřené, článek na blog je #1363 (`priority-low`).
+
+Otevřené: které rodiny (jestli vůbec) se přegenerují, rozhodne majitel.
 
 ## 2026-12-12 — #1329 načítání na notebooku: zvukový engine na vlastním vlákně — notebook ThinkPad, Claude Code
 
