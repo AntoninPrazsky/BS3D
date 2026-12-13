@@ -1,13 +1,74 @@
 {
-  "file": "theme-ember-punk-02.wav",
-  "created": "2026-09-16",
-  "variation_of": "theme-ember.wav (MusicTheme.Ember counterpart)",
-  "style_target": "the owner's reference: punk rock in the vein of Green Day's 'Boulevard of Broken Dreams'. Deliberately NOT named in the prompt -- the style is described (tempo, guitars, drums, mood) so the model is not steered towards reproducing a specific recording.",
-  "purpose": "Master of Game/Music/ember-punk-02.ogg, which the game plays since #443: written from this file by Tools/MusicBake --tracks (brought to the loudness of the procedural piece in its slot, peaks held under full scale, encoded as Ogg Vorbis since #444).",
-  "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-ember-punk.ps1 -> generate-music.ps1 -Loop",
-  "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
-  "license": "ACE-Step 1.5: MIT (code and weights)",
-  "request": {
+ "file": "ember-punk-02.ogg",
+ "created": "2026-12-13T14:55:41",
+ "generator": "ACE Music V1 Flash v0.1.1 (C++ Vulkan backend, --bits 16), Tools/Generation/generate-music-flash.py",
+ "license": "ACE Music v1 Flash Community License; the outputs are ours (section 6.2); credit \"ACE Music\" linked to https://acemusic.ai on the About page and the download page (#1364, #1366)",
+ "issue": 1364,
+ "request": {
+  "caption": "Fast energetic pop-punk instrumental, down-picked eighth-note power chords on distorted guitars, punchy bass following the root notes, fast driving snare-heavy punk drum beat, catchy melodic lead guitar hooks, rebellious youthful energy, raw and loud, a tight powerful band recorded in the studio, perfectly in tune, staying inside the key, deep full bass and a warm low end, modern polished studio production, the full band playing throughout from the first bar to the last, no vocals",
+  "lyrics": "",
+  "bpm": 168.0,
+  "keyscale": "E minor",
+  "duration": 240.0,
+  "seed": 13642,
+  "instrumental": true
+ },
+ "plan": {
+  "caption": "An explosive instrumental metal track driven by high-gain, heavily distorted electric guitars delivering tight, palm-muted chugging riffs and rapid-fire technical leads. The arrangement kicks off with harmonized guitar lines before slamming into an aggressive verse section powered by relentless double-kick drumming and crashing cymbals. A brief atmospheric interlude around the one-minute mark features clean arpeggiated guitars over ambient pads, providing a momentary dynamic contrast before launching back into intense riffing and another blistering lead melody. The production is modern and polished yet maintains a raw, energetic edge characteristic of djent or progressive metalcore.",
+  "lyrics": "",
+  "duration_seconds": 240.0,
+  "bpm": 168,
+  "timesignature": "4",
+  "keyscale": "E minor",
+  "vocal_language": "unknown",
+  "caption_source": "cot"
+ },
+ "plan_metadata": {
+  "caption": "An explosive instrumental metal track driven by high-gain, heavily distorted electric guitars delivering tight, palm-muted chugging riffs and rapid-fire technical leads. The arrangement kicks off with harmonized guitar lines before slamming into an aggressive verse section powered by relentless double-kick drumming and crashing cymbals. A brief atmospheric interlude around the one-minute mark features clean arpeggiated guitars over ambient pads, providing a momentary dynamic contrast before launching back into intense riffing and another blistering lead melody. The production is modern and polished yet maintains a raw, energetic edge characteristic of djent or progressive metalcore.",
+  "bpm": 168,
+  "keyscale": "E minor",
+  "timesignature": "4",
+  "duration": 240,
+  "language": "unknown"
+ },
+ "render_seconds": 201.7,
+ "rendered_seconds": 239.9,
+ "loop_window": [
+  120.0,
+  180.0
+ ],
+ "loop_seconds": 158.6,
+ "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\ember-punk-02~s13642.wav: 158.6s loop = source 21.71s..180.30s (108.00 bars at 163.4 bpm), crossfade 0.73s | context match 0.617 (best 0.658) | crossfade rhythm r=0.35 vs the track a bar later r=0.23: in time | spectrum cos=0.09",
+ "family": "ember",
+ "chapter": "The Coil",
+ "scene": "Desert",
+ "place": 5,
+ "candidate_for": "ember-punk-02",
+ "from_brief": {
+  "caption": "Fast energetic pop-punk instrumental, down-picked eighth-note power chords on distorted guitars, punchy bass following the root notes, fast driving snare-heavy punk drum beat, catchy melodic lead guitar hooks, rebellious youthful energy, raw and loud, no vocals",
+  "negative": "vocals, singing, audience applause, crowd noise, live recording"
+ },
+ "master": "masters-1364/ember-punk-02~s13642.wav (outside the repository; its render ember-punk-02~s13642.raw.wav beside it)",
+ "chosen": {
+  "by": "the owner, on the listening page",
+  "date": "2026-12-13",
+  "answer": "b",
+  "note": "",
+  "page": "https://claude.ai/artifact/D15Qv7XtebAJbKPVNXREAU",
+  "flags": []
+ },
+ "replaces": {
+  "why": "the owner preferred this ACE Music V1 Flash candidate to it (#1364)",
+  "sidecar": {
+   "file": "theme-ember-punk-02.wav",
+   "created": "2026-09-16",
+   "variation_of": "theme-ember.wav (MusicTheme.Ember counterpart)",
+   "style_target": "the owner's reference: punk rock in the vein of Green Day's 'Boulevard of Broken Dreams'. Deliberately NOT named in the prompt -- the style is described (tempo, guitars, drums, mood) so the model is not steered towards reproducing a specific recording.",
+   "purpose": "Master of Game/Music/ember-punk-02.ogg, which the game plays since #443: written from this file by Tools/MusicBake --tracks (brought to the loudness of the procedural piece in its slot, peaks held under full scale, encoded as Ogg Vorbis since #444).",
+   "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-ember-punk.ps1 -> generate-music.ps1 -Loop",
+   "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
+   "license": "ACE-Step 1.5: MIT (code and weights)",
+   "request": {
     "caption": "Fast energetic pop-punk instrumental, down-picked eighth-note power chords on distorted guitars, punchy bass following the root notes, fast driving snare-heavy punk drum beat, catchy melodic lead guitar hooks, rebellious youthful energy, raw and loud, no vocals",
     "lm_negative_prompt": "vocals, singing, audience applause, crowd noise, live recording",
     "instrumental": true,
@@ -16,10 +77,23 @@
     "keyscale": "E minor",
     "inference_steps": 8,
     "output_format": "wav32"
+   },
+   "lm_enriched_caption": "An explosive instrumental metal track driven by high-gain, heavily distorted dual guitars playing tight, harmonized riffs with aggressive palm-muting. The song kicks off at full intensity with powerful double-kick drumming and crashing cymbals establishing an energetic groove. A melodic lead guitar emerges to play soaring lines over the chugging rhythm section before transitioning into technical arpeggios during brief transitional passages. The arrangement is dynamic yet relentless, characteristic of modern Japanese rock or video game boss music, culminating in an abrupt stop that leaves a trail of ringing feedback.",
+   "brief_drift": "Largest drift: fast pop-punk came back as metal -- double-kick drums, harmonized high-gain riffs, 'video game boss music'. If it is to be punk, the next try is use_cot_caption false (the DiT gets the caption as written) and 'metal, double-kick drums' in the negative prompt.",
+   "post_process": "loop_crossfade.py: a 32-bar loop cut out of the render's body -- source 32.41s..77.85s, tempo measured 169.0 bpm, 0.71s equal-power crossfade -> 45.4s seamless loop",
+   "loop_check": "crossfade rhythm r=0.78 against the track's own passages a bar apart r=0.45; spectrum cos=0.89; context match 0.804 (best 0.852). Verdict: in time",
+   "measured": "ace-lm 16.8s, ace-synth 47.0s; DiT 7.7s; VAE decode 4 tiles in 35.1s"
   },
-  "lm_enriched_caption": "An explosive instrumental metal track driven by high-gain, heavily distorted dual guitars playing tight, harmonized riffs with aggressive palm-muting. The song kicks off at full intensity with powerful double-kick drumming and crashing cymbals establishing an energetic groove. A melodic lead guitar emerges to play soaring lines over the chugging rhythm section before transitioning into technical arpeggios during brief transitional passages. The arrangement is dynamic yet relentless, characteristic of modern Japanese rock or video game boss music, culminating in an abrupt stop that leaves a trail of ringing feedback.",
-  "brief_drift": "Largest drift: fast pop-punk came back as metal -- double-kick drums, harmonized high-gain riffs, 'video game boss music'. If it is to be punk, the next try is use_cot_caption false (the DiT gets the caption as written) and 'metal, double-kick drums' in the negative prompt.",
-  "post_process": "loop_crossfade.py: a 32-bar loop cut out of the render's body -- source 32.41s..77.85s, tempo measured 169.0 bpm, 0.71s equal-power crossfade -> 45.4s seamless loop",
-  "loop_check": "crossfade rhythm r=0.78 against the track's own passages a bar apart r=0.45; spectrum cos=0.89; context match 0.804 (best 0.852). Verdict: in time",
-  "measured": "ace-lm 16.8s, ace-synth 47.0s; DiT 7.7s; VAE decode 4 tiles in 35.1s"
+  "master": "Research/AI-Music/theme-ember-punk-02.wav, removed (in git history)"
+ },
+ "alternatives": [
+  {
+   "seed": 13641,
+   "loop": "ember-punk-02~s13641.wav",
+   "loop_seconds": 178.4,
+   "rendered_seconds": 239.1,
+   "flags": [],
+   "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\ember-punk-02~s13641.wav: 178.4s loop = source 50.11s..228.50s (123.96 bars at 166.8 bpm), crossfade 0.72s | context match 0.467 (best 0.515) | crossfade rhythm r=0.54 vs the track a bar later r=0.46: in time | spectrum cos=0.37"
+  }
+ ]
 }

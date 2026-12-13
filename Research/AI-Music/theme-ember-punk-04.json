@@ -1,14 +1,87 @@
 {
-  "file": "theme-ember-punk-04.wav",
-  "created": "2026-09-16",
-  "variation_of": "theme-ember.wav (MusicTheme.Ember counterpart)",
-  "purpose": "Master of Game/Music/ember-punk-04.ogg, which the game plays since #443: written from this file by Tools/MusicBake --tracks (brought to the loudness of the procedural piece in its slot, peaks held under full scale, encoded as Ogg Vorbis since #444).",
-  "provenance": "Generated first for home listening under the name ember-green-day-0N: at the owner's request this prompt NAMES a real band and a real song/album as the style reference (the punk-01..03 prompts only described the style). The owner listened and judged, 2026-09-16: neither recording is recognisable as Green Day or as a specific song; cleared to rename and use in the game.",
-  "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- generate-music.ps1 -NoCotCaption -Loop",
-  "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
-  "license": "ACE-Step 1.5: MIT (code and weights)",
-  "lm_enriched_caption": "none -- use_cot_caption was false, so the LM passed the caption through verbatim and only filled bpm, key and duration",
-  "request": {
+ "file": "ember-punk-04.ogg",
+ "created": "2026-12-13T15:02:28",
+ "generator": "ACE Music V1 Flash v0.1.1 (C++ Vulkan backend, --bits 16), Tools/Generation/generate-music-flash.py",
+ "license": "ACE Music v1 Flash Community License; the outputs are ours (section 6.2); credit \"ACE Music\" linked to https://acemusic.ai on the About page and the download page (#1364, #1366)",
+ "issue": 1364,
+ "request": {
+  "caption": "Punk rock instrumental: brooding mid-tempo, tremolo-picked distorted guitar melody, palm-muted power chords in the verses opening into big anthemic choruses, steady marching snare, melancholic and defiant, a tight powerful band recorded in the studio, perfectly in tune, staying inside the key, deep full bass and a warm low end, modern polished studio production, the full band playing throughout from the first bar to the last, no vocals",
+  "lyrics": "",
+  "bpm": 84.0,
+  "keyscale": "E minor",
+  "duration": 240.0,
+  "seed": 13642,
+  "instrumental": true
+ },
+ "plan": {
+  "caption": "An aggressive instrumental metal track driven by heavily distorted, chugging electric guitars panned wide for a massive stereo image. The song kicks off with an atmospheric synth pad before launching into its main powerful riff over a tight, punchy drum beat featuring prominent double-bass patterns. A brief mid-song breakdown introduces cleaner guitar tones and arpeggiated figures, creating dynamic contrast before returning to high-gain intensity. The arrangement is punctuated by impactful sound effects like gunshots or explosion sounds, reinforcing its hard rock and alternative metal character.",
+  "lyrics": "",
+  "duration_seconds": 240.0,
+  "bpm": 84,
+  "timesignature": "4",
+  "keyscale": "E minor",
+  "vocal_language": "unknown",
+  "caption_source": "cot"
+ },
+ "plan_metadata": {
+  "caption": "An aggressive instrumental metal track driven by heavily distorted, chugging electric guitars panned wide for a massive stereo image. The song kicks off with an atmospheric synth pad before launching into its main powerful riff over a tight, punchy drum beat featuring prominent double-bass patterns. A brief mid-song breakdown introduces cleaner guitar tones and arpeggiated figures, creating dynamic contrast before returning to high-gain intensity. The arrangement is punctuated by impactful sound effects like gunshots or explosion sounds, reinforcing its hard rock and alternative metal character.",
+  "bpm": 84,
+  "keyscale": "E minor",
+  "timesignature": "4",
+  "duration": 240,
+  "language": "unknown"
+ },
+ "render_seconds": 198.2,
+ "rendered_seconds": 239.7,
+ "loop_window": [
+  120.0,
+  180.0
+ ],
+ "loop_seconds": 112.3,
+ "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\_ember-punk-04~s13642~try.wav: 112.3s loop = source 11.44s..123.75s (39.01 bars at 83.4 bpm), crossfade 1.44s | context match 0.138 (best 0.153) | crossfade rhythm r=0.39 vs the track a bar later r=0.41: in time | spectrum cos=-0.14",
+ "family": "ember",
+ "chapter": "The Coil",
+ "scene": "Desert",
+ "place": 6,
+ "candidate_for": "ember-punk-04",
+ "from_brief": {
+  "caption": "Green Day style punk rock instrumental, like Green Day's Boulevard of Broken Dreams: brooding mid-tempo, tremolo-picked distorted guitar melody, palm-muted power chords in the verses opening into big anthemic choruses, steady marching snare, melancholic and defiant, no vocals",
+  "negative": "vocals, singing, audience applause, crowd noise, live recording"
+ },
+ "recut": {
+  "from_seconds": [
+   0,
+   170
+  ],
+  "window": [
+   100,
+   200
+  ],
+  "first_cut": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\ember-punk-04~s13642.wav: 172.7s loop = source 46.10s..218.80s (60.00 bars at 83.4 bpm), crossfade 1.44s | context match 0.526 (best 0.573) | crossfade rhythm r=0.41 vs the track a bar later r=0.04: in time | spectrum cos=0.58",
+  "why": "the first cut was flagged: dropout, hole"
+ },
+ "master": "masters-1364/ember-punk-04~s13642.wav (outside the repository; its render ember-punk-04~s13642.raw.wav beside it)",
+ "chosen": {
+  "by": "the owner, on the listening page",
+  "date": "2026-12-13",
+  "answer": "b",
+  "note": "",
+  "page": "https://claude.ai/artifact/D15Qv7XtebAJbKPVNXREAU",
+  "flags": []
+ },
+ "replaces": {
+  "why": "the owner preferred this ACE Music V1 Flash candidate to it (#1364)",
+  "sidecar": {
+   "file": "theme-ember-punk-04.wav",
+   "created": "2026-09-16",
+   "variation_of": "theme-ember.wav (MusicTheme.Ember counterpart)",
+   "purpose": "Master of Game/Music/ember-punk-04.ogg, which the game plays since #443: written from this file by Tools/MusicBake --tracks (brought to the loudness of the procedural piece in its slot, peaks held under full scale, encoded as Ogg Vorbis since #444).",
+   "provenance": "Generated first for home listening under the name ember-green-day-0N: at the owner's request this prompt NAMES a real band and a real song/album as the style reference (the punk-01..03 prompts only described the style). The owner listened and judged, 2026-09-16: neither recording is recognisable as Green Day or as a specific song; cleared to rename and use in the game.",
+   "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- generate-music.ps1 -NoCotCaption -Loop",
+   "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
+   "license": "ACE-Step 1.5: MIT (code and weights)",
+   "lm_enriched_caption": "none -- use_cot_caption was false, so the LM passed the caption through verbatim and only filled bpm, key and duration",
+   "request": {
     "caption": "Green Day style punk rock instrumental, like Green Day's Boulevard of Broken Dreams: brooding mid-tempo, tremolo-picked distorted guitar melody, palm-muted power chords in the verses opening into big anthemic choruses, steady marching snare, melancholic and defiant, no vocals",
     "lm_negative_prompt": "vocals, singing, audience applause, crowd noise, live recording",
     "use_cot_caption": false,
@@ -18,8 +91,21 @@
     "keyscale": "E minor",
     "inference_steps": 8,
     "output_format": "wav32"
+   },
+   "post_process": "loop_crossfade.py: a 16-bar loop cut out of the render's body -- source 37.22s..82.40s, tempo measured 84.8 bpm, 1.41s equal-power crossfade -> 45.2s seamless loop",
+   "loop_check": "crossfade rhythm r=0.86 against the track's own passages a bar apart r=0.50; spectrum cos=0.79; context match 0.608 (best 0.657). Verdict: in time",
+   "measured": "ace-lm 14.6s, ace-synth 44.7s; VAE decode 4 tiles in 33.4s"
   },
-  "post_process": "loop_crossfade.py: a 16-bar loop cut out of the render's body -- source 37.22s..82.40s, tempo measured 84.8 bpm, 1.41s equal-power crossfade -> 45.2s seamless loop",
-  "loop_check": "crossfade rhythm r=0.86 against the track's own passages a bar apart r=0.50; spectrum cos=0.79; context match 0.608 (best 0.657). Verdict: in time",
-  "measured": "ace-lm 14.6s, ace-synth 44.7s; VAE decode 4 tiles in 33.4s"
+  "master": "Research/AI-Music/theme-ember-punk-04.wav, removed (in git history)"
+ },
+ "alternatives": [
+  {
+   "seed": 13641,
+   "loop": "ember-punk-04~s13641.wav",
+   "loop_seconds": 170.9,
+   "rendered_seconds": 239.9,
+   "flags": [],
+   "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\ember-punk-04~s13641.wav: 170.9s loop = source 23.98s..194.90s (59.99 bars at 84.2 bpm), crossfade 1.42s | context match 0.495 (best 0.540) | crossfade rhythm r=0.37 vs the track a bar later r=0.37: in time | spectrum cos=0.44"
+  }
+ ]
 }

@@ -1,14 +1,75 @@
 {
-  "file": "theme-bloom-sunny.wav",
-  "created": "2026-10-27",
-  "issue": 917,
-  "family": "bloom",
-  "chapter": "The Meadow (meadow) - regenerated on the desert's ember model (#904): a hummable mid-register guitar lead the ear can follow, a tune that goes through a second section and a build, the sunshine carried by warm guitars and a steady beat rather than by shrill, toy-like highs",
-  "purpose": "Master of Game/Music/bloom-sunny.ogg: written from this file by Tools/MusicBake --tracks --masters <this folder>, brought to the themes' loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository (C:/Users/panrd/AI/output/masters-917-chosen on the desktop, with its .raw.wav; it is masters-909/probe917-sunny-britney-c1 renamed); this sidecar is committed beside the .ogg.",
-  "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-r.ps1 (#909-#917, adapted from the #908 batch) -> Tools/Generation/generate-music.ps1 -Loop -NoCotCaption",
-  "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
-  "license": "ACE-Step 1.5: MIT (code and weights)",
-  "request": {
+ "file": "bloom-sunny.ogg",
+ "created": "2026-12-13T13:57:42",
+ "generator": "ACE Music V1 Flash v0.1.1 (C++ Vulkan backend, --bits 16), Tools/Generation/generate-music-flash.py",
+ "license": "ACE Music v1 Flash Community License; the outputs are ours (section 6.2); credit \"ACE Music\" linked to https://acemusic.ai on the About page and the download page (#1364, #1366)",
+ "issue": 1364,
+ "request": {
+  "caption": "Sunny feel-good pop-rock instrumental with a hummable tune: a warm clean electric guitar playing a simple memorable melody a listener could hum back, strummed acoustic guitar and warm electric piano chords under it, a round warm bass guitar, a steady upbeat pop drum groove on kick, snare and toms with a dark ride cymbal, a gentle first section with the tune over the strumming that lifts into a fuller second section where a second guitar harmonises the tune and the drums drive harder, then a build into the last chorus, optimistic and friendly, warm mid-forward mix, modern production, wide stereo mix with guitars panned left and right, the full band playing throughout, perfectly in tune, staying inside the key, deep full bass and a warm low end, no vocals",
+  "lyrics": "",
+  "bpm": 120.0,
+  "keyscale": "C major",
+  "duration": 240.0,
+  "seed": 13641,
+  "instrumental": true
+ },
+ "plan": {
+  "caption": "An upbeat instrumental pop-rock track driven by clean electric guitars with a shimmering chorus effect and light delay. The arrangement features melodic guitar fills weaving over steady chord progressions supported by an active bassline and crisp acoustic drums that establish a solid groove from the start. A brief breakdown introduces atmospheric piano chords before launching back into more energetic sections highlighted by intricate guitar interplay and short, expressive lead lines. The overall mood is positive, bright, and feel-good throughout its polished production.",
+  "lyrics": "",
+  "duration_seconds": 240.0,
+  "bpm": 120,
+  "timesignature": "4",
+  "keyscale": "C major",
+  "vocal_language": "unknown",
+  "caption_source": "cot"
+ },
+ "plan_metadata": {
+  "caption": "An upbeat instrumental pop-rock track driven by clean electric guitars with a shimmering chorus effect and light delay. The arrangement features melodic guitar fills weaving over steady chord progressions supported by an active bassline and crisp acoustic drums that establish a solid groove from the start. A brief breakdown introduces atmospheric piano chords before launching back into more energetic sections highlighted by intricate guitar interplay and short, expressive lead lines. The overall mood is positive, bright, and feel-good throughout its polished production.",
+  "bpm": 120,
+  "keyscale": "C major",
+  "timesignature": "4",
+  "duration": 240,
+  "language": "unknown"
+ },
+ "render_seconds": 198.4,
+ "rendered_seconds": 240.0,
+ "loop_window": [
+  120.0,
+  180.0
+ ],
+ "loop_seconds": 160.0,
+ "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\bloom-sunny~s13641.wav: 160.0s loop = source 35.99s..196.00s (80.01 bars at 120.0 bpm), crossfade 1.00s | context match 0.769 (best 0.818) | crossfade rhythm r=0.89 vs the track a bar later r=0.65: in time | spectrum cos=0.78",
+ "family": "bloom",
+ "chapter": "The Meadow",
+ "scene": "Meadow",
+ "place": 7,
+ "candidate_for": "bloom-sunny",
+ "from_brief": {
+  "caption": "In the style of Britney Spears: Sunny feel-good pop-rock instrumental with a hummable tune: a warm clean electric guitar playing a simple memorable melody a listener could hum back, strummed acoustic guitar and warm electric piano chords under it, a round warm bass guitar, a steady upbeat pop drum groove on kick, snare and toms with a dark ride cymbal, a gentle first section with the tune over the strumming that lifts into a fuller second section where a second guitar harmonises the tune and the drums drive harder, then a build into the last chorus, optimistic and friendly, warm mid-forward mix, modern production, wide stereo mix with guitars panned left and right, the full band playing throughout, no vocals",
+  "negative": "vocals, singing, choir, audience applause, crowd noise, live recording, bouncy plucked synth, synth arpeggio, arpeggiator, chiptune, toy piano, music box, glockenspiel, bells, childish, cute, sugary, shrill, squeaky, whistle, one-bar loop, boomy sub bass, bright crash cymbals, splashy cymbals, open hi-hats, tambourine, shakers, long drum-only sections, drum solo, quiet breakdown, near silence, fade in"
+ },
+ "master": "masters-1364/bloom-sunny~s13641.wav (outside the repository; its render bloom-sunny~s13641.raw.wav beside it)",
+ "chosen": {
+  "by": "the owner, on the listening page",
+  "date": "2026-12-13",
+  "answer": "a",
+  "note": "",
+  "page": "https://claude.ai/artifact/SeV9BZR1ks85NaBE149fz1",
+  "flags": []
+ },
+ "replaces": {
+  "why": "the owner preferred this ACE Music V1 Flash candidate to it (#1364)",
+  "sidecar": {
+   "file": "theme-bloom-sunny.wav",
+   "created": "2026-10-27",
+   "issue": 917,
+   "family": "bloom",
+   "chapter": "The Meadow (meadow) - regenerated on the desert's ember model (#904): a hummable mid-register guitar lead the ear can follow, a tune that goes through a second section and a build, the sunshine carried by warm guitars and a steady beat rather than by shrill, toy-like highs",
+   "purpose": "Master of Game/Music/bloom-sunny.ogg: written from this file by Tools/MusicBake --tracks --masters <this folder>, brought to the themes' loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository (C:/Users/panrd/AI/output/masters-917-chosen on the desktop, with its .raw.wav; it is masters-909/probe917-sunny-britney-c1 renamed); this sidecar is committed beside the .ogg.",
+   "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-r.ps1 (#909-#917, adapted from the #908 batch) -> Tools/Generation/generate-music.ps1 -Loop -NoCotCaption",
+   "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
+   "license": "ACE-Step 1.5: MIT (code and weights)",
+   "request": {
     "caption": "In the style of Britney Spears: Sunny feel-good pop-rock instrumental with a hummable tune: a warm clean electric guitar playing a simple memorable melody a listener could hum back, strummed acoustic guitar and warm electric piano chords under it, a round warm bass guitar, a steady upbeat pop drum groove on kick, snare and toms with a dark ride cymbal, a gentle first section with the tune over the strumming that lifts into a fuller second section where a second guitar harmonises the tune and the drums drive harder, then a build into the last chorus, optimistic and friendly, warm mid-forward mix, modern production, wide stereo mix with guitars panned left and right, the full band playing throughout, no vocals",
     "lm_negative_prompt": "vocals, singing, choir, audience applause, crowd noise, live recording, bouncy plucked synth, synth arpeggio, arpeggiator, chiptune, toy piano, music box, glockenspiel, bells, childish, cute, sugary, shrill, squeaky, whistle, one-bar loop, boomy sub bass, bright crash cymbals, splashy cymbals, open hi-hats, tambourine, shakers, long drum-only sections, drum solo, quiet breakdown, near silence, fade in",
     "instrumental": true,
@@ -19,12 +80,12 @@
     "seed": 2091663914,
     "inference_steps": 8,
     "output_format": "wav32"
-  },
-  "post_process": "loop_crossfade.py: a whole-bar loop cut out of the render's body (the untouched render kept as .raw.wav beside it)",
-  "loop_log": [
+   },
+   "post_process": "loop_crossfade.py: a whole-bar loop cut out of the render's body (the untouched render kept as .raw.wav beside it)",
+   "loop_log": [
     "Wrote C:\\Users\\panrd\\AI\\output\\masters-909\\probe917-sunny-britney-c1.wav: 47.9s loop = source 37.47s..85.40s (23.97 bars at 120.1 bpm), crossfade 1.00s | context match 0.515 (best 0.563) | crossfade rhythm r=0.84 vs the track a bar later r=0.90: in time | spectrum cos=0.52"
-  ],
-  "lm_check": {
+   ],
+   "lm_check": {
     "request0_captured": true,
     "caption_verbatim": true,
     "seed_in_request0": 2091663914,
@@ -32,38 +93,50 @@
     "keyscale_in_request0": "C major",
     "duration_in_request0": 120.0,
     "lyrics_in_request0": "[Instrumental]"
-  },
-  "measured": "generate-music.ps1 end to end 81,8 s (ace-lm + ace-synth + loop cut), exit 0",
-  "rendered": true,
-  "bake": {
+   },
+   "measured": "generate-music.ps1 end to end 81,8 s (ace-lm + ace-synth + loop cut), exit 0",
+   "rendered": true,
+   "bake": {
     "trim_db": -1.5,
     "why": "Untrimmed the themes' loudness decoded it to 11 samples clipped at unity (post-codec peak +0.32 dBFS); trimmed 0.5 dB to 2, 1.0 dB to 1, 1.5 dB to none (post-codec peak -0.45 dBFS) at -15.1 LUFS, the loudness of the Sunny it replaces. The drums layer re-separated from the baked loop: drums -19.1 dBFS against the recording's -16.5, calm peak 0.64."
-  },
-  "chosen": "The owner's pick in the blind A/B test of #917 (2026-10-28, the verdict page of 2026-10-27): of the shipped Sunny (#904's plain brief) and this render of the same brief with \"In the style of Britney Spears:\" before it, he chose this one, and asked for it in the game. The other three pairs of the test went to the plain brief; this is the one exception.",
-  "alternatives": [
+   },
+   "chosen": "The owner's pick in the blind A/B test of #917 (2026-10-28, the verdict page of 2026-10-27): of the shipped Sunny (#904's plain brief) and this render of the same brief with \"In the style of Britney Spears:\" before it, he chose this one, and asked for it in the game. The other three pairs of the test went to the plain brief; this is the one exception.",
+   "alternatives": [
     {
-      "file": "probe917-sunny-britney-c2.wav",
-      "where": "C:/Users/panrd/AI/output/masters-909"
+     "file": "probe917-sunny-britney-c2.wav",
+     "where": "C:/Users/panrd/AI/output/masters-909"
     },
     {
-      "file": "probe917-sunny-britney-c3.wav",
-      "where": "C:/Users/panrd/AI/output/masters-909"
+     "file": "probe917-sunny-britney-c3.wav",
+     "where": "C:/Users/panrd/AI/output/masters-909"
     }
-  ],
-  "replaces": {
+   ],
+   "replaces": {
     "issue": 917,
     "created": "2026-10-27",
     "caption": "In the style of Britney Spears: Sunny feel-good pop-rock instrumental with a hummable tune: a warm clean electric guitar playing a simple memorable melody a listener could hum back, strummed acoustic guitar and warm electric piano chords under it, a round warm bass guitar, a steady upbeat pop drum groove on kick, snare and toms with a dark ride cymbal, a gentle first section with the tune over the strumming that lifts into a fuller second section where a second guitar harmonises the tune and the drums drive harder, then a build into the last chorus, optimistic and friendly, warm mid-forward mix, modern production, wide stereo mix with guitars panned left and right, the full band playing throughout, no vocals",
     "negative": "vocals, singing, choir, audience applause, crowd noise, live recording, bouncy plucked synth, synth arpeggio, arpeggiator, chiptune, toy piano, music box, glockenspiel, bells, childish, cute, sugary, shrill, squeaky, whistle, one-bar loop, boomy sub bass, bright crash cymbals, splashy cymbals, open hi-hats, tambourine, shakers, long drum-only sections, drum solo, quiet breakdown, near silence, fade in",
     "seed": 2091663914,
     "loop_log": [
-      "Wrote C:\\Users\\panrd\\AI\\output\\masters-909\\probe917-sunny-britney-c1.wav: 47.9s loop = source 37.47s..85.40s (23.97 bars at 120.1 bpm), crossfade 1.00s | context match 0.515 (best 0.563) | crossfade rhythm r=0.84 vs the track a bar later r=0.90: in time | spectrum cos=0.52"
+     "Wrote C:\\Users\\panrd\\AI\\output\\masters-909\\probe917-sunny-britney-c1.wav: 47.9s loop = source 37.47s..85.40s (23.97 bars at 120.1 bpm), crossfade 1.00s | context match 0.515 (best 0.563) | crossfade rhythm r=0.84 vs the track a bar later r=0.90: in time | spectrum cos=0.52"
     ],
     "bake": {
-      "trim_db": -1.0,
-      "why": "set from MusicBake --tracks --no-write's runs at the rail; see the commit"
+     "trim_db": -1.0,
+     "why": "set from MusicBake --tracks --no-write's runs at the rail; see the commit"
     },
     "master": "C:/Users/panrd/AI/output/masters-904-chosen/theme-bloom-sunny.wav",
     "why_replaced": "#917: the owner preferred the artist-named render of the same brief in a blind A/B test (2026-10-28)."
+   }
   }
+ },
+ "alternatives": [
+  {
+   "seed": 13642,
+   "loop": "bloom-sunny~s13642.wav",
+   "loop_seconds": 164.0,
+   "rendered_seconds": 240.0,
+   "flags": [],
+   "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\bloom-sunny~s13642.wav: 164.0s loop = source 55.00s..219.00s (82.03 bars at 120.0 bpm), crossfade 1.00s | context match 0.802 (best 0.852) | crossfade rhythm r=0.91 vs the track a bar later r=0.84: in time | spectrum cos=0.83"
+  }
+ ]
 }

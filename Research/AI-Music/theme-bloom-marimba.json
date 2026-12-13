@@ -1,14 +1,87 @@
 {
-  "file": "theme-bloom-marimba.wav",
-  "created": "2026-09-23",
-  "issue": 486,
-  "family": "bloom",
-  "chapter": "The Meadow (meadow) - #449: positive, melodic, its own",
-  "purpose": "Master of Game/Music/bloom-marimba.ogg, one of the bloom family's recordings (#486): written from this file by Tools/MusicBake --tracks --masters <this folder>, brought to the themes' loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository; this sidecar is committed beside the .ogg.",
-  "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-486.ps1 -> generate-music.ps1 -Loop -NoCotCaption",
-  "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
-  "license": "ACE-Step 1.5: MIT (code and weights)",
-  "request": {
+ "file": "bloom-marimba.ogg",
+ "created": "2026-12-13T13:40:53",
+ "generator": "ACE Music V1 Flash v0.1.1 (C++ Vulkan backend, --bits 16), Tools/Generation/generate-music-flash.py",
+ "license": "ACE Music v1 Flash Community License; the outputs are ours (section 6.2); credit \"ACE Music\" linked to https://acemusic.ai on the About page and the download page (#1364, #1366)",
+ "issue": 1364,
+ "request": {
+  "caption": "Playful instrumental with marimba and flute trading a bright melody, light bongos and shaker, acoustic bass, occasional vibraphone chords, childlike wonder, major key, warm mid-forward mix with soft warm highs, perfectly in tune, staying inside the key, deep full bass and a warm low end, modern polished studio production, the full band playing throughout from the first bar to the last, no vocals",
+  "lyrics": "",
+  "bpm": 114.0,
+  "keyscale": "C major",
+  "duration": 240.0,
+  "seed": 13642,
+  "instrumental": true
+ },
+ "plan": {
+  "caption": "A cheerful and playful instrumental piece driven by a bright vibraphone melody that glitters over light hand percussion like bongos or congas. A smooth acoustic bass provides a steady, groovy foundation alongside rhythmic shakers and woodblock hits. The arrangement features brief melodic interjections from an airy flute and expressive vocalizations used as textural elements rather than lyrical content. The track maintains a consistently upbeat, lighthearted energy throughout its short duration before concluding with a clean fade-out on the main theme followed by an unexpected synth chord flourish at the very end.",
+  "lyrics": "",
+  "duration_seconds": 240.0,
+  "bpm": 114,
+  "timesignature": "4",
+  "keyscale": "C major",
+  "vocal_language": "zxx",
+  "caption_source": "cot"
+ },
+ "plan_metadata": {
+  "caption": "A cheerful and playful instrumental piece driven by a bright vibraphone melody that glitters over light hand percussion like bongos or congas. A smooth acoustic bass provides a steady, groovy foundation alongside rhythmic shakers and woodblock hits. The arrangement features brief melodic interjections from an airy flute and expressive vocalizations used as textural elements rather than lyrical content. The track maintains a consistently upbeat, lighthearted energy throughout its short duration before concluding with a clean fade-out on the main theme followed by an unexpected synth chord flourish at the very end.",
+  "bpm": 114,
+  "keyscale": "C major",
+  "timesignature": "4",
+  "duration": 240,
+  "language": "zxx"
+ },
+ "render_seconds": 198.9,
+ "rendered_seconds": 239.4,
+ "loop_window": [
+  120.0,
+  180.0
+ ],
+ "loop_seconds": 167.6,
+ "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\_bloom-marimba~s13642~try.wav: 167.6s loop = source 14.64s..182.25s (79.97 bars at 114.5 bpm), crossfade 1.05s | context match 0.297 (best 0.346) | crossfade rhythm r=0.67 vs the track a bar later r=0.73: in time | spectrum cos=0.23",
+ "family": "bloom",
+ "chapter": "The Meadow",
+ "scene": "Meadow",
+ "place": 4,
+ "candidate_for": "bloom-marimba",
+ "from_brief": {
+  "caption": "Playful instrumental with marimba and flute trading a bright melody, light bongos and shaker, acoustic bass, occasional vibraphone chords, childlike wonder, major key, no vocals",
+  "negative": "vocals, singing, audience applause, crowd noise, live recording"
+ },
+ "recut": {
+  "from_seconds": [
+   0,
+   200
+  ],
+  "window": [
+   120,
+   180
+  ],
+  "first_cut": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\bloom-marimba~s13642.wav: 146.6s loop = source 60.35s..207.00s (69.97 bars at 114.5 bpm), crossfade 1.05s | context match 0.334 (best 0.371) | crossfade rhythm r=0.43 vs the track a bar later r=0.87: BELOW the track's own timekeeping -- listen | spectrum cos=0.37",
+  "why": "the first cut was flagged: BELOW"
+ },
+ "master": "masters-1364/bloom-marimba~s13642.wav (outside the repository; its render bloom-marimba~s13642.raw.wav beside it)",
+ "chosen": {
+  "by": "the owner, on the listening page",
+  "date": "2026-12-13",
+  "answer": "b",
+  "note": "",
+  "page": "https://claude.ai/artifact/SeV9BZR1ks85NaBE149fz1",
+  "flags": []
+ },
+ "replaces": {
+  "why": "the owner preferred this ACE Music V1 Flash candidate to it (#1364)",
+  "sidecar": {
+   "file": "theme-bloom-marimba.wav",
+   "created": "2026-09-23",
+   "issue": 486,
+   "family": "bloom",
+   "chapter": "The Meadow (meadow) - #449: positive, melodic, its own",
+   "purpose": "Master of Game/Music/bloom-marimba.ogg, one of the bloom family's recordings (#486): written from this file by Tools/MusicBake --tracks --masters <this folder>, brought to the themes' loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository; this sidecar is committed beside the .ogg.",
+   "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-486.ps1 -> generate-music.ps1 -Loop -NoCotCaption",
+   "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
+   "license": "ACE-Step 1.5: MIT (code and weights)",
+   "request": {
     "caption": "Playful instrumental with marimba and flute trading a bright melody, light bongos and shaker, acoustic bass, occasional vibraphone chords, childlike wonder, major key, no vocals",
     "lm_negative_prompt": "vocals, singing, audience applause, crowd noise, live recording",
     "instrumental": true,
@@ -18,13 +91,25 @@
     "keyscale": "C major",
     "inference_steps": 8,
     "output_format": "wav32"
-  },
-  "post_process": "loop_crossfade.py: a whole-bar loop cut out of the render's body (the untouched render kept as .raw.wav beside it)",
-  "loop_log": [
+   },
+   "post_process": "loop_crossfade.py: a whole-bar loop cut out of the render's body (the untouched render kept as .raw.wav beside it)",
+   "loop_log": [
     "Wrote C:\\Users\\panrd\\AI\\output\\masters-486\\theme-bloom-marimba.wav: 54.3s loop = source 32.19s..86.45s (26.04 bars at 115.2 bpm), crossfade 1.04s | context match 0.444 (best 0.493) | crossfade rhythm r=0.58 vs the track a bar later r=0.45: in time | spectrum cos=0.49"
-  ],
-  "measured": "generate-music.ps1 end to end 61.5 s (ace-lm + ace-synth + loop cut)",
-  "rendered": true,
-  "seed_used": 62497524,
-  "seed_note": "the request asked for seed -1 (rolled); this is the seed ace-lm rolled and printed (matched to the render by order in the batch's log), so the render can be repeated. The other families' batch ran detached with only stdout logged and ace-lm prints the seed on stderr, so theirs are not recorded - the master .wav is the artefact either way"
+   ],
+   "measured": "generate-music.ps1 end to end 61.5 s (ace-lm + ace-synth + loop cut)",
+   "rendered": true,
+   "seed_used": 62497524,
+   "seed_note": "the request asked for seed -1 (rolled); this is the seed ace-lm rolled and printed (matched to the render by order in the batch's log), so the render can be repeated. The other families' batch ran detached with only stdout logged and ace-lm prints the seed on stderr, so theirs are not recorded - the master .wav is the artefact either way"
+  }
+ },
+ "alternatives": [
+  {
+   "seed": 13641,
+   "loop": "bloom-marimba~s13641.wav",
+   "loop_seconds": 178.1,
+   "rendered_seconds": 240.0,
+   "flags": [],
+   "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\bloom-marimba~s13641.wav: 178.1s loop = source 14.46s..192.55s (84.01 bars at 113.2 bpm), crossfade 1.06s | context match 0.563 (best 0.613) | crossfade rhythm r=0.80 vs the track a bar later r=0.87: in time | spectrum cos=0.61"
+  }
+ ]
 }

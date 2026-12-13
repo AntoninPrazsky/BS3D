@@ -1,13 +1,86 @@
 {
-  "file": "theme-ember-punk-03.wav",
-  "created": "2026-09-16",
-  "variation_of": "theme-ember.wav (MusicTheme.Ember counterpart)",
-  "style_target": "the owner's reference: punk rock in the vein of Green Day's 'Boulevard of Broken Dreams'. Deliberately NOT named in the prompt -- the style is described (tempo, guitars, drums, mood) so the model is not steered towards reproducing a specific recording.",
-  "purpose": "Master of Game/Music/ember-punk-03.ogg, which the game plays since #443: written from this file by Tools/MusicBake --tracks (brought to the loudness of the procedural piece in its slot, peaks held under full scale, encoded as Ogg Vorbis since #444).",
-  "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-ember-punk.ps1 -> generate-music.ps1 -Loop",
-  "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
-  "license": "ACE-Step 1.5: MIT (code and weights)",
-  "request": {
+ "file": "ember-punk-03.ogg",
+ "created": "2026-12-13T14:42:00",
+ "generator": "ACE Music V1 Flash v0.1.1 (C++ Vulkan backend, --bits 16), Tools/Generation/generate-music-flash.py",
+ "license": "ACE Music v1 Flash Community License; the outputs are ours (section 6.2); credit \"ACE Music\" linked to https://acemusic.ai on the About page and the download page (#1364, #1366)",
+ "issue": 1364,
+ "request": {
+  "caption": "Punk rock ballad instrumental, half-time verses with palm-muted distorted power chords and a lonely melodic lead guitar line, exploding into full-time punk choruses with crashing cymbals and open power chords, emotional and gritty amplifier-driven sound, a tight powerful band recorded in the studio, perfectly in tune, staying inside the key, deep full bass and a warm low end, modern polished studio production, the full band playing throughout from the first bar to the last, no vocals",
+  "lyrics": "",
+  "bpm": 134.0,
+  "keyscale": "E minor",
+  "duration": 240.0,
+  "seed": 13642,
+  "instrumental": true
+ },
+ "plan": {
+  "caption": "An energetic instrumental rock track driven by dual electric guitars with a classic overdriven tone. The song opens with clean, arpeggiated guitar melodies that quickly give way to chunky power chords establishing a solid hard rock groove from the bass and drums. The arrangement is dominated by expressive lead guitar work featuring blues-rock licks, string bends, vibrato, and intricate fills. The structure builds through various sections including melodic solos and heavy riff-based passages before transitioning into an atmospheric outro where layered guitars fade out on sustained notes and delay, concluding with ambient textures and a final chord swell effect.",
+  "lyrics": "",
+  "duration_seconds": 240.0,
+  "bpm": 134,
+  "timesignature": "4",
+  "keyscale": "E minor",
+  "vocal_language": "unknown",
+  "caption_source": "cot"
+ },
+ "plan_metadata": {
+  "caption": "An energetic instrumental rock track driven by dual electric guitars with a classic overdriven tone. The song opens with clean, arpeggiated guitar melodies that quickly give way to chunky power chords establishing a solid hard rock groove from the bass and drums. The arrangement is dominated by expressive lead guitar work featuring blues-rock licks, string bends, vibrato, and intricate fills. The structure builds through various sections including melodic solos and heavy riff-based passages before transitioning into an atmospheric outro where layered guitars fade out on sustained notes and delay, concluding with ambient textures and a final chord swell effect.",
+  "bpm": 134,
+  "keyscale": "E minor",
+  "timesignature": "4",
+  "duration": 240,
+  "language": "unknown"
+ },
+ "render_seconds": 198.8,
+ "rendered_seconds": 239.7,
+ "loop_window": [
+  120.0,
+  180.0
+ ],
+ "loop_seconds": 148.8,
+ "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\_ember-punk-03~s13642~try.wav: 148.8s loop = source 25.91s..174.75s (83.98 bars at 135.4 bpm), crossfade 0.89s | context match 0.282 (best 0.331) | crossfade rhythm r=0.57 vs the track a bar later r=0.54: in time | spectrum cos=0.23",
+ "family": "ember",
+ "chapter": "The Coil",
+ "scene": "Desert",
+ "place": 3,
+ "candidate_for": "ember-punk-03",
+ "from_brief": {
+  "caption": "Punk rock ballad instrumental, half-time verses with palm-muted distorted power chords and a lonely melodic lead guitar line, exploding into full-time punk choruses with crashing cymbals and open power chords, emotional and gritty amplifier-driven sound, no vocals",
+  "negative": "vocals, singing, audience applause, crowd noise, live recording"
+ },
+ "recut": {
+  "from_seconds": [
+   20,
+   239.72
+  ],
+  "window": [
+   120,
+   180
+  ],
+  "first_cut": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\ember-punk-03~s13642.wav: 127.7s loop = source 69.29s..197.00s (72.04 bars at 135.4 bpm), crossfade 0.89s | context match 0.361 (best 0.409) | crossfade rhythm r=0.43 vs the track a bar later r=0.48: BELOW the track's own timekeeping -- listen | spectrum cos=0.40",
+  "why": "the first cut was flagged: BELOW"
+ },
+ "master": "masters-1364/ember-punk-03~s13642.wav (outside the repository; its render ember-punk-03~s13642.raw.wav beside it)",
+ "chosen": {
+  "by": "the owner, on the listening page",
+  "date": "2026-12-13",
+  "answer": "b",
+  "note": "",
+  "page": "https://claude.ai/artifact/D15Qv7XtebAJbKPVNXREAU",
+  "flags": []
+ },
+ "replaces": {
+  "why": "the owner preferred this ACE Music V1 Flash candidate to it (#1364)",
+  "sidecar": {
+   "file": "theme-ember-punk-03.wav",
+   "created": "2026-09-16",
+   "variation_of": "theme-ember.wav (MusicTheme.Ember counterpart)",
+   "style_target": "the owner's reference: punk rock in the vein of Green Day's 'Boulevard of Broken Dreams'. Deliberately NOT named in the prompt -- the style is described (tempo, guitars, drums, mood) so the model is not steered towards reproducing a specific recording.",
+   "purpose": "Master of Game/Music/ember-punk-03.ogg, which the game plays since #443: written from this file by Tools/MusicBake --tracks (brought to the loudness of the procedural piece in its slot, peaks held under full scale, encoded as Ogg Vorbis since #444).",
+   "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-ember-punk.ps1 -> generate-music.ps1 -Loop",
+   "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
+   "license": "ACE-Step 1.5: MIT (code and weights)",
+   "request": {
     "caption": "Punk rock ballad instrumental, half-time verses with palm-muted distorted power chords and a lonely melodic lead guitar line, exploding into full-time punk choruses with crashing cymbals and open power chords, emotional and gritty amplifier-driven sound, no vocals",
     "lm_negative_prompt": "vocals, singing, audience applause, crowd noise, live recording",
     "instrumental": true,
@@ -16,10 +89,25 @@
     "keyscale": "E minor",
     "inference_steps": 8,
     "output_format": "wav32"
+   },
+   "lm_enriched_caption": "An instrumental rock track that opens with clean, arpeggiated electric guitars creating an atmospheric soundscape over a steady drum beat and bassline. The arrangement quickly builds into powerful sections driven by heavily distorted rhythm guitar power chords. The song features multiple expressive lead guitar solos characterized by melodic phrasing, sustained notes, and classic blues-rock techniques like string bends and vibrato. A dynamic bridge section showcases intricate dual-guitar interplay before launching into a high-energy solo filled with rapid-fire licks and soaring melodies. The piece concludes by returning to its core motifs, eventually fading out on layered guitar textures.",
+   "brief_drift": "Drifted the way the original Ember did: a blues-rock lead-guitar showcase with several solos rather than a punk ballad.",
+   "post_process": "loop_crossfade.py: a 26-bar loop cut out of the render's body -- source 43.58s..90.15s, tempo measured 133.7 bpm (the tool printed 25.93 bars: a 0.27% tempo-estimate error over 26 bars), 0.90s equal-power crossfade -> 46.6s seamless loop",
+   "loop_check": "crossfade rhythm r=0.65 against the track's own passages a bar apart r=0.38; spectrum cos=0.73; context match 0.688 (best 0.738). Verdict: in time",
+   "measured": "ace-lm 18.1s, ace-synth 48.6s; DiT 7.7s; VAE decode 4 tiles in 36.5s"
   },
-  "lm_enriched_caption": "An instrumental rock track that opens with clean, arpeggiated electric guitars creating an atmospheric soundscape over a steady drum beat and bassline. The arrangement quickly builds into powerful sections driven by heavily distorted rhythm guitar power chords. The song features multiple expressive lead guitar solos characterized by melodic phrasing, sustained notes, and classic blues-rock techniques like string bends and vibrato. A dynamic bridge section showcases intricate dual-guitar interplay before launching into a high-energy solo filled with rapid-fire licks and soaring melodies. The piece concludes by returning to its core motifs, eventually fading out on layered guitar textures.",
-  "brief_drift": "Drifted the way the original Ember did: a blues-rock lead-guitar showcase with several solos rather than a punk ballad.",
-  "post_process": "loop_crossfade.py: a 26-bar loop cut out of the render's body -- source 43.58s..90.15s, tempo measured 133.7 bpm (the tool printed 25.93 bars: a 0.27% tempo-estimate error over 26 bars), 0.90s equal-power crossfade -> 46.6s seamless loop",
-  "loop_check": "crossfade rhythm r=0.65 against the track's own passages a bar apart r=0.38; spectrum cos=0.73; context match 0.688 (best 0.738). Verdict: in time",
-  "measured": "ace-lm 18.1s, ace-synth 48.6s; DiT 7.7s; VAE decode 4 tiles in 36.5s"
+  "master": "Research/AI-Music/theme-ember-punk-03.wav, removed (in git history)"
+ },
+ "alternatives": [
+  {
+   "seed": 13641,
+   "loop": "ember-punk-03~s13641.wav",
+   "loop_seconds": 137.9,
+   "rendered_seconds": 239.8,
+   "flags": [
+    "cut below the track's own timekeeping"
+   ],
+   "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\ember-punk-03~s13641.wav: 137.9s loop = source 34.65s..172.55s (76.03 bars at 132.3 bpm), crossfade 0.91s | context match 0.454 (best 0.466) | crossfade rhythm r=0.16 vs the track a bar later r=0.65: BELOW the track's own timekeeping -- listen | spectrum cos=0.46"
+  }
+ ]
 }

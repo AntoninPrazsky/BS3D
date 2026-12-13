@@ -1,14 +1,75 @@
 {
-  "file": "theme-bloom-funk.wav",
-  "created": "2026-09-23",
-  "issue": 486,
-  "family": "bloom",
-  "chapter": "The Meadow (meadow) - #449: positive, melodic, its own",
-  "purpose": "Master of Game/Music/bloom-funk.ogg, one of the bloom family's recordings (#486): written from this file by Tools/MusicBake --tracks --masters <this folder>, brought to the themes' loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository; this sidecar is committed beside the .ogg.",
-  "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-486.ps1 -> generate-music.ps1 -Loop -NoCotCaption",
-  "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
-  "license": "ACE-Step 1.5: MIT (code and weights)",
-  "request": {
+ "file": "bloom-funk.ogg",
+ "created": "2026-12-13T13:30:51",
+ "generator": "ACE Music V1 Flash v0.1.1 (C++ Vulkan backend, --bits 16), Tools/Generation/generate-music-flash.py",
+ "license": "ACE Music v1 Flash Community License; the outputs are ours (section 6.2); credit \"ACE Music\" linked to https://acemusic.ai on the About page and the download page (#1364, #1366)",
+ "issue": 1364,
+ "request": {
+  "caption": "Upbeat funk-pop instrumental: clean rhythm guitar chops, slap bass, tight drums, bright brass stabs, clavinet fills, groovy and happy, warm mid-forward mix with soft warm highs, perfectly in tune, staying inside the key, deep full bass and a warm low end, modern polished studio production, the full band playing throughout from the first bar to the last, no vocals",
+  "lyrics": "",
+  "bpm": 110.0,
+  "keyscale": "C major",
+  "duration": 240.0,
+  "seed": 13641,
+  "instrumental": true
+ },
+ "plan": {
+  "caption": "An energetic and tight funk instrumental driven by a prominent slap-and-pop bassline that provides both rhythmic drive and melodic hooks. Clean electric guitar plays classic funky chord stabs and nimble lead fills over a punchy drum machine groove with crisp snares and active hi-hats. The arrangement is peppered with bright synth brass hits and occasional turntable scratch effects for texture. The track maintains an upbeat, danceable energy throughout its short runtime before ending on an abrupt final hit followed by a sustained low synthesizer note.",
+  "lyrics": "",
+  "duration_seconds": 240.0,
+  "bpm": 110,
+  "timesignature": "4",
+  "keyscale": "C major",
+  "vocal_language": "en",
+  "caption_source": "cot"
+ },
+ "plan_metadata": {
+  "caption": "An energetic and tight funk instrumental driven by a prominent slap-and-pop bassline that provides both rhythmic drive and melodic hooks. Clean electric guitar plays classic funky chord stabs and nimble lead fills over a punchy drum machine groove with crisp snares and active hi-hats. The arrangement is peppered with bright synth brass hits and occasional turntable scratch effects for texture. The track maintains an upbeat, danceable energy throughout its short runtime before ending on an abrupt final hit followed by a sustained low synthesizer note.",
+  "bpm": 110,
+  "keyscale": "C major",
+  "timesignature": "4",
+  "duration": 240,
+  "language": "en"
+ },
+ "render_seconds": 198.2,
+ "rendered_seconds": 239.1,
+ "loop_window": [
+  120.0,
+  180.0
+ ],
+ "loop_seconds": 140.0,
+ "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\bloom-funk~s13641.wav: 140.0s loop = source 32.76s..172.80s (64.02 bars at 109.7 bpm), crossfade 1.09s | context match 0.432 (best 0.482) | crossfade rhythm r=0.67 vs the track a bar later r=0.74: in time | spectrum cos=0.57",
+ "family": "bloom",
+ "chapter": "The Meadow",
+ "scene": "Meadow",
+ "place": 3,
+ "candidate_for": "bloom-funk",
+ "from_brief": {
+  "caption": "Upbeat funk-pop instrumental: clean rhythm guitar chops, slap bass, tight drums, bright brass stabs, clavinet fills, groovy and happy, no vocals",
+  "negative": "vocals, singing, audience applause, crowd noise, live recording"
+ },
+ "master": "masters-1364/bloom-funk~s13641.wav (outside the repository; its render bloom-funk~s13641.raw.wav beside it)",
+ "chosen": {
+  "by": "the owner, on the listening page",
+  "date": "2026-12-13",
+  "answer": "a",
+  "note": "",
+  "page": "https://claude.ai/artifact/SeV9BZR1ks85NaBE149fz1",
+  "flags": []
+ },
+ "replaces": {
+  "why": "the owner preferred this ACE Music V1 Flash candidate to it (#1364)",
+  "sidecar": {
+   "file": "theme-bloom-funk.wav",
+   "created": "2026-09-23",
+   "issue": 486,
+   "family": "bloom",
+   "chapter": "The Meadow (meadow) - #449: positive, melodic, its own",
+   "purpose": "Master of Game/Music/bloom-funk.ogg, one of the bloom family's recordings (#486): written from this file by Tools/MusicBake --tracks --masters <this folder>, brought to the themes' loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository; this sidecar is committed beside the .ogg.",
+   "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-486.ps1 -> generate-music.ps1 -Loop -NoCotCaption",
+   "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
+   "license": "ACE-Step 1.5: MIT (code and weights)",
+   "request": {
     "caption": "Upbeat funk-pop instrumental: clean rhythm guitar chops, slap bass, tight drums, bright brass stabs, clavinet fills, groovy and happy, no vocals",
     "lm_negative_prompt": "vocals, singing, audience applause, crowd noise, live recording",
     "instrumental": true,
@@ -18,13 +79,25 @@
     "keyscale": "C major",
     "inference_steps": 8,
     "output_format": "wav32"
-  },
-  "post_process": "loop_crossfade.py: a whole-bar loop cut out of the render's body (the untouched render kept as .raw.wav beside it)",
-  "loop_log": [
+   },
+   "post_process": "loop_crossfade.py: a whole-bar loop cut out of the render's body (the untouched render kept as .raw.wav beside it)",
+   "loop_log": [
     "Wrote C:\\Users\\panrd\\AI\\output\\masters-486\\theme-bloom-funk.wav: 54.5s loop = source 29.10s..83.65s (24.98 bars at 109.9 bpm), crossfade 1.09s | context match 0.817 (best 0.867) | crossfade rhythm r=0.83 vs the track a bar later r=0.79: in time | spectrum cos=0.87"
-  ],
-  "measured": "generate-music.ps1 end to end 80 s (ace-lm + ace-synth + loop cut)",
-  "rendered": true,
-  "seed_used": 3751016370,
-  "seed_note": "the request asked for seed -1 (rolled); this is the seed ace-lm rolled and printed (matched to the render by order in the batch's log), so the render can be repeated. The other families' batch ran detached with only stdout logged and ace-lm prints the seed on stderr, so theirs are not recorded - the master .wav is the artefact either way"
+   ],
+   "measured": "generate-music.ps1 end to end 80 s (ace-lm + ace-synth + loop cut)",
+   "rendered": true,
+   "seed_used": 3751016370,
+   "seed_note": "the request asked for seed -1 (rolled); this is the seed ace-lm rolled and printed (matched to the render by order in the batch's log), so the render can be repeated. The other families' batch ran detached with only stdout logged and ace-lm prints the seed on stderr, so theirs are not recorded - the master .wav is the artefact either way"
+  }
+ },
+ "alternatives": [
+  {
+   "seed": 13642,
+   "loop": "bloom-funk~s13642.wav",
+   "loop_seconds": 160.9,
+   "rendered_seconds": 239.8,
+   "flags": [],
+   "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\bloom-funk~s13642.wav: 160.9s loop = source 45.31s..206.25s (75.96 bars at 113.3 bpm), crossfade 1.06s | context match 0.774 (best 0.822) | crossfade rhythm r=0.90 vs the track a bar later r=0.53: in time | spectrum cos=0.90"
+  }
+ ]
 }

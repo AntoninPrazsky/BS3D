@@ -69,7 +69,7 @@ namespace BS3D.Tools.MusicBake
         /// Where the peak shaper starts, −1 dBFS. Above it a sample is bent into the remaining headroom along a
         /// tanh knee, so nothing in the PCM reaches full scale; below it nothing is touched. It is memoryless — the same
         /// curve on every sample — which is what keeps a loop's seam exactly as seamless as the master's.
-        /// <b>That holds for the PCM only (#919):</b> Ogg Vorbis overshoots what it is given, up to +0.90 dBFS on the shipped
+        /// <b>That holds for the PCM only (#919):</b> Ogg Vorbis overshoots what it is given, up to +1.01 dBFS on the shipped
         /// set, which the game's decode headroom (<see cref="MusicLevels.DECODE_HEADROOM_DB"/>) absorbs and
         /// <see cref="OvershootRefusal"/> holds every encode to.
         /// </summary>
@@ -1164,7 +1164,7 @@ namespace BS3D.Tools.MusicBake
         /// The line a recording is refused with when the codec brings it back over what the game's decode headroom absorbs
         /// (#919), or null when it does not. <paramref name="codecPeak"/> is <see cref="OggTrack.Decode(Stream, int, float, out float)"/>'s:
         /// the largest sample before any gain or clip, as a fraction of full scale. The knee keeps the PCM under full scale
-        /// and Ogg Vorbis overshoots it - the shipped set decodes to +0.90 dBFS at the most - so what is held here is
+        /// and Ogg Vorbis overshoots it - the shipped set decodes to +1.01 dBFS at the most - so what is held here is
         /// the file, which is what plays: over <see cref="MusicLevels.MAX_CODEC_PEAK"/> it would be pressed onto the rail in play. The
         /// cure is a trim in the master's sidecar (<see cref="SidecarTrimDb"/>), as for a master too peaky for the loudness.
         /// </summary>
