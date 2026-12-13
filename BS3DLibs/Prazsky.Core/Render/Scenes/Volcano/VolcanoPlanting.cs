@@ -160,7 +160,21 @@ namespace Prazsky.Core.Render
         /// High and Ultra draw <see cref="FracturedRockMesh"/> off the same instances (#777), since twenty flat facets of one size
         /// read as a cut crystal under a low sun.
         /// </summary>
-        internal static UploadedMesh BlockMesh(GraphicsDevice device, Random rng)
+        internal static UploadedMesh BlockMesh(GraphicsDevice device, Random rng) => BlockMesh(device, rng, out _);
+
+        /// <summary>
+        /// What of a broken block a ball meets (#1345), in the mesh's own units: a cylinder about its axis as wide as its
+        /// corners stand off it on average, from its lowest corner to the middle of its top edge (an icosahedron stands on
+        /// an edge, two corners highest). The flat top is under the peak, so a ball dropped on a block rests on it and not
+        /// in the air over its slopes.
+        /// </summary>
+        internal readonly record struct BlockSolid(float Radius, float Bottom, float Top);
+
+        /// <inheritdoc cref="BlockMesh(GraphicsDevice, Random)"/>
+        /// <param name="device">The device the buffers are created on.</param>
+        /// <param name="rng">The roll its shape is taken from.</param>
+        /// <param name="solid">What of it a ball meets.</param>
+        internal static UploadedMesh BlockMesh(GraphicsDevice device, Random rng, out BlockSolid solid)
         {
             float t = (1f + MathF.Sqrt(5f)) * 0.5f;
             Vector3[] corners =
@@ -180,6 +194,16 @@ namespace Prazsky.Core.Render
                 Vector3 c = Vector3.Normalize(corners[i]) * (0.62f + 0.55f * (float)rng.NextDouble()) * 0.5f;
                 corners[i] = new Vector3(c.X, c.Y * squash + 0.18f, c.Z);
             }
+
+            float reach = 0f, highest = float.MinValue, next = float.MinValue, lowest = float.MaxValue;
+            foreach (Vector3 corner in corners)
+            {
+                reach += MathF.Sqrt(corner.X * corner.X + corner.Z * corner.Z);
+                lowest = MathF.Min(lowest, corner.Y);
+                if (corner.Y > highest) { next = highest; highest = corner.Y; }
+                else if (corner.Y > next) next = corner.Y;
+            }
+            solid = new BlockSolid(reach / corners.Length, lowest, (highest + next) * 0.5f);
 
             var v = new List<VertexPositionNormalTexture>();
             var idx = new List<short>();

@@ -161,6 +161,16 @@ namespace Prazsky.Core.Render
         internal static SceneSolids Forest(ForestSceneConfig config, int bankSeed) =>
             UnderBank((x, z) => TerrainMirror.Forest(x, z, config), bankSeed);
 
+        /// <summary>
+        /// The Moon: the plain as its grid draws it (<see cref="TerrainMirror.OnGrid"/>: the exact field stands up to 2.3
+        /// units off the drawn ground at a crater's rim) under the dust drifted against the drum, which is built off the
+        /// same grid ground.
+        /// </summary>
+        /// <param name="terrain">The plain's figures.</param>
+        /// <param name="bankSeed">The seed the drift was built with.</param>
+        internal static SceneSolids Moon(MoonTerrainConfig terrain, int bankSeed) =>
+            UnderBank(MoonBackdrop.DrawnGround(terrain), bankSeed);
+
         /// <summary>The aurora: its snowfield as drawn, whose bank against the drum is in the field itself.</summary>
         /// <param name="ground">The snow's height, mounds and all (<c>AuroraBackdrop.GroundHeight</c>).</param>
         internal static SceneSolids Aurora(Func<float, float, float> ground) => new(ground);

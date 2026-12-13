@@ -36,6 +36,21 @@ namespace Prazsky.Core.Render
         /// <summary>The blocks (strewn and on the rims, one bucket a shape) and the weathered boulders, in draw order.</summary>
         public ScatterBucket[] Buckets { get; }
 
+        /// <summary>
+        /// What of the planting a ball meets (#1345, <see cref="SceneSolids"/>), recorded as it is laid: every block and
+        /// boulder that stands <see cref="MIN_SOLID_RISE"/> or more out of the dust, as a cylinder in its own frame (tilted
+        /// with it), and the flag's pole. The flag's cloth and bar are not solid, nor a rock a ball would roll over.
+        /// </summary>
+        public IReadOnlyCollection<SolidCylinder> SolidCylinders { get; }
+
+        /// <summary>How far a rock must stand out of the dust to be solid to a ball: half a ball's radius. A smaller one a
+        /// ball rolls over in the picture, and two of three blocks of the strewn field are that small.</summary>
+        public const float MIN_SOLID_RISE = 0.25f;
+
+        //How far under its origin a rock's collider is carried, in its own units (a landmark's is four units), and what of
+        //a lathed boulder's dome a collider takes (MeadowScatter's ROCK_SOLID_*: a dome, not a drum)
+        private const float ROCK_FOOT = 0.5f, BOULDER_SOLID_RADIUS = 0.75f, BOULDER_SOLID_HEIGHT = 0.85f;
+
         //How many strewn, how far from the arena (the pad's edge and a little), how many blocks a rim at most per unit of
         //its radius, and the young craters it takes (a crater's youth is the roll that makes it deep and its rim bright)
         private const int FIELD_BLOCKS = 2000, FIELD_BOULDERS = 800;
@@ -101,6 +116,9 @@ namespace Prazsky.Core.Render
         //colours of the anodised pole and the cloth
         private const float FLAG_POLE = 2.4f, FLAG_BAR_Y = 2.3f, FLAG_WIDTH = 1.2f, FLAG_DROP = 0.78f;
 
+        //The pole's radius halfway up, in the flag's units: it tapers from 0.026 at its foot to 0.022 at its top
+        private const float FLAG_POLE_RADIUS = 0.024f;
+
         /// <summary>The height of the bar the cloth hangs from (<see cref="FlagCloth"/>), at size 1: the polar camp's flag (#747) is
         /// this cloth on a mast of its own.</summary>
         internal const float FlagBarY = FLAG_BAR_Y;
@@ -119,6 +137,7 @@ namespace Prazsky.Core.Render
             bool fineMeshes = true)
         {
             var buckets = new List<ScatterBucket>();
+            var solids = new List<SolidCylinder>();
             Random rng = new(seed);
 
             //Rock the regolith has dusted: the plain's own greys, a shade lighter, since a boulder is fresher than the
@@ -128,10 +147,11 @@ namespace Prazsky.Core.Render
 
             //--- Angular blocks (the volcano's broken icosahedra) and rounder weathered boulders (the lathed rock)
             var blockMeshes = new UploadedMesh[6];
+            var blockSolids = new VolcanoPlanting.BlockSolid[6];
             var blockInstances = new List<ModelInstance>[6];
             for (int m = 0; m < blockMeshes.Length; m++)
             {
-                blockMeshes[m] = Own(VolcanoPlanting.BlockMesh(device, rng));
+                blockMeshes[m] = Own(VolcanoPlanting.BlockMesh(device, rng, out blockSolids[m]));
                 blockInstances[m] = new List<ModelInstance>();
             }
 
@@ -177,6 +197,20 @@ namespace Prazsky.Core.Render
                 into[variant].Add(new ModelInstance(world, new Vector4(dust, jitter, 0f, 0f)));
 
                 bool block = into == blockInstances;
+                if (block)
+                {
+                    VolcanoPlanting.BlockSolid shape = blockSolids[variant];
+                    if ((shape.Top - sink) * size >= MIN_SOLID_RISE)
+                        solids.Add(SolidCylinder.Standing(world, shape.Bottom - ROCK_FOOT, shape.Top, shape.Radius));
+                }
+                else
+                {
+                    //RockMesh(1, 0.55 + 0.15 m): a dome of radius one on a flat underside at its origin
+                    float rise = (0.55f + 0.15f * variant) * BOULDER_SOLID_HEIGHT;
+                    if ((rise - sink) * size >= MIN_SOLID_RISE)
+                        solids.Add(SolidCylinder.Standing(world, -ROCK_FOOT, rise, BOULDER_SOLID_RADIUS));
+                }
+
                 List<ModelInstance>[,] fine = block ? fineBlocks : fineBoulders;
                 int density = FracturedRockSet.Density(size * (block ? FracturedRockSet.BLOCK_REACH : FracturedRockSet.BOULDER_REACH));
                 fine[variant, density].Add(new ModelInstance(world, new Vector4(dust, jitter, size * sink, 0f)));
@@ -269,10 +303,12 @@ namespace Prazsky.Core.Render
                 new(Matrix.CreateScale(FLAG_SIZE) * Matrix.CreateRotationY(flagYaw) * Matrix.CreateTranslation(FLAG.X, height(FLAG.X, FLAG.Y), FLAG.Y),
                     new Vector4(0f, 0f, 0f, 0f)),
             };
+            solids.Add(SolidCylinder.Standing(flags[0].World, -0.4f, FLAG_POLE, FLAG_POLE_RADIUS));
             buckets.Add(Own(new ScatterBucket(device, metal, flags, FLAG_METAL, FLAG_METAL, dapple: 0f, bark: 0f, detailOnly: false)));
             buckets.Add(Own(new ScatterBucket(device, cloth, flags, FLAG_CLOTH, FLAG_CLOTH, dapple: 0f, bark: 0f, detailOnly: false)));
 
             Buckets = buckets.ToArray();
+            SolidCylinders = solids;
         }
 
         /// <summary>
@@ -308,7 +344,7 @@ namespace Prazsky.Core.Render
             var v = new List<VertexPositionNormalTexture>();
             var idx = new List<short>();
             TubeGeometry.AddSweep(v, idx, 8, new[] { new Vector3(0f, -0.4f, 0f), new Vector3(0f, FLAG_POLE, 0f) },
-                new[] { 0.026f, 0.022f }, capStart: true, capEnd: true);
+                new[] { FLAG_POLE_RADIUS + 0.002f, FLAG_POLE_RADIUS - 0.002f }, capStart: true, capEnd: true);
             TubeGeometry.AddSweep(v, idx, 6, new[] { new Vector3(0f, FLAG_BAR_Y, 0f), new Vector3(FLAG_WIDTH + 0.05f, FLAG_BAR_Y, 0f) },
                 new[] { 0.013f, 0.013f }, capStart: true, capEnd: true);
             return new UploadedMesh(device, v, idx, new BoundingSphere(new Vector3(FLAG_WIDTH * 0.5f, FLAG_POLE * 0.5f, 0f), FLAG_POLE * 0.75f));
