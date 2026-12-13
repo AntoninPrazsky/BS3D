@@ -1,28 +1,103 @@
 {
-    "file":  "theme-ember-stoner.wav",
-    "created":  "2026-09-23",
-    "issue":  486,
-    "family":  "ember",
-    "chapter":  "The Coil (desert) - Ember: E minor 134 rock, plus the punk set",
-    "purpose":  "Master of Game/Music/ember-stoner.ogg, one of the ember family\u0027s recordings (#486): written from this file by Tools/MusicBake --tracks --masters \u003cthis folder\u003e, brought to the themes\u0027 loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository; this sidecar is committed beside the .ogg.",
-    "generator":  "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-486.ps1 -\u003e generate-music.ps1 -Loop -NoCotCaption",
-    "format":  "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model\u0027s fixed native rate",
-    "license":  "ACE-Step 1.5: MIT (code and weights)",
-    "request":  {
-                    "caption":  "Desert stoner rock instrumental: fuzzy down-tuned guitar riffs, heavy groove drums, thick bass, wide open reverb, hypnotic and dusty, no vocals",
-                    "lm_negative_prompt":  "vocals, singing, audience applause, crowd noise, live recording",
-                    "instrumental":  true,
-                    "use_cot_caption":  false,
-                    "duration":  120,
-                    "bpm":  112,
-                    "keyscale":  "E minor",
-                    "inference_steps":  8,
-                    "output_format":  "wav32"
-                },
-    "post_process":  "loop_crossfade.py: a whole-bar loop cut out of the render\u0027s body (the untouched render kept as .raw.wav beside it)",
-    "loop_log":  [
-                     "Wrote C:\\Users\\panrd\\AI\\output\\masters-486\\theme-ember-stoner.wav: 96.0s loop = source 4.81s..100.80s (43.99 bars at 110.0 bpm), crossfade 1.09s | context match 0.600 (best 0.645) | crossfade rhythm r=0.66 vs the track a bar later r=0.71: in time | spectrum cos=0.59"
-                 ],
-    "measured":  "generate-music.ps1 end to end 60.4 s (ace-lm + ace-synth + loop cut)",
-    "rendered":  true
+ "file": "ember-stoner.ogg",
+ "created": "2026-12-13T15:17:20",
+ "generator": "ACE Music V1 Flash v0.1.1 (C++ Vulkan backend, --bits 16), Tools/Generation/generate-music-flash.py",
+ "license": "ACE Music v1 Flash Community License; the outputs are ours (section 6.2); credit \"ACE Music\" linked to https://acemusic.ai on the About page and the download page (#1364, #1366)",
+ "issue": 1364,
+ "request": {
+  "caption": "Desert stoner rock instrumental: fuzzy down-tuned guitar riffs, heavy groove drums, thick bass, wide open reverb, hypnotic and dusty, a tight powerful band recorded in the studio, perfectly in tune, staying inside the key, deep full bass and a warm low end, modern polished studio production, the full band playing throughout from the first bar to the last, no vocals",
+  "lyrics": "",
+  "bpm": 112.0,
+  "keyscale": "E minor",
+  "duration": 240.0,
+  "seed": 13641,
+  "instrumental": true
+ },
+ "plan": {
+  "caption": "An instrumental hard rock track driven by powerful, dual overdriven electric guitars with a crunchy, mid-heavy tone reminiscent of classic heavy metal. The song opens with an atmospheric intro featuring bluesy lead guitar licks soaked in delay before erupting into a driving, mid-tempo groove powered by chunky power chords from the rhythm guitar, solid bass lines, and forceful acoustic drums. The arrangement is dominated by expressive lead guitar work, filled with melodic phrases using slides, bends, and vibrato that take on vocal-like quality. A high-energy section showcases intricate riffing followed by virtuosic soloing characterized by rapid-fire runs and aggressive whammy bar dives, culminating in a return to the main theme for a conclusive fade-out.",
+  "lyrics": "",
+  "duration_seconds": 240.0,
+  "bpm": 112,
+  "timesignature": "4",
+  "keyscale": "E minor",
+  "vocal_language": "unknown",
+  "caption_source": "cot"
+ },
+ "plan_metadata": {
+  "caption": "An instrumental hard rock track driven by powerful, dual overdriven electric guitars with a crunchy, mid-heavy tone reminiscent of classic heavy metal. The song opens with an atmospheric intro featuring bluesy lead guitar licks soaked in delay before erupting into a driving, mid-tempo groove powered by chunky power chords from the rhythm guitar, solid bass lines, and forceful acoustic drums. The arrangement is dominated by expressive lead guitar work, filled with melodic phrases using slides, bends, and vibrato that take on vocal-like quality. A high-energy section showcases intricate riffing followed by virtuosic soloing characterized by rapid-fire runs and aggressive whammy bar dives, culminating in a return to the main theme for a conclusive fade-out.",
+  "bpm": 112,
+  "keyscale": "E minor",
+  "timesignature": "4",
+  "duration": 240,
+  "language": "unknown"
+ },
+ "render_seconds": 203.9,
+ "rendered_seconds": 240.0,
+ "loop_window": [
+  120.0,
+  180.0
+ ],
+ "loop_seconds": 141.7,
+ "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\ember-stoner~s13641.wav: 141.7s loop = source 76.01s..217.70s (66.00 bars at 111.8 bpm), crossfade 1.07s | context match 0.299 (best 0.339) | crossfade rhythm r=0.35 vs the track a bar later r=0.38: in time | spectrum cos=0.36",
+ "family": "ember",
+ "chapter": "The Coil",
+ "scene": "Desert",
+ "place": 9,
+ "candidate_for": "ember-stoner",
+ "from_brief": {
+  "caption": "Desert stoner rock instrumental: fuzzy down-tuned guitar riffs, heavy groove drums, thick bass, wide open reverb, hypnotic and dusty, no vocals",
+  "negative": "vocals, singing, audience applause, crowd noise, live recording"
+ },
+ "master": "masters-1364/ember-stoner~s13641.wav (outside the repository; its render ember-stoner~s13641.raw.wav beside it)",
+ "chosen": {
+  "by": "the owner, on the listening page",
+  "date": "2026-12-13",
+  "answer": "a",
+  "note": "",
+  "page": "https://claude.ai/artifact/D15Qv7XtebAJbKPVNXREAU",
+  "flags": []
+ },
+ "replaces": {
+  "why": "the owner preferred this ACE Music V1 Flash candidate to it (#1364)",
+  "sidecar": {
+   "file": "theme-ember-stoner.wav",
+   "created": "2026-09-23",
+   "issue": 486,
+   "family": "ember",
+   "chapter": "The Coil (desert) - Ember: E minor 134 rock, plus the punk set",
+   "purpose": "Master of Game/Music/ember-stoner.ogg, one of the ember family's recordings (#486): written from this file by Tools/MusicBake --tracks --masters <this folder>, brought to the themes' loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository; this sidecar is committed beside the .ogg.",
+   "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-486.ps1 -> generate-music.ps1 -Loop -NoCotCaption",
+   "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
+   "license": "ACE-Step 1.5: MIT (code and weights)",
+   "request": {
+    "caption": "Desert stoner rock instrumental: fuzzy down-tuned guitar riffs, heavy groove drums, thick bass, wide open reverb, hypnotic and dusty, no vocals",
+    "lm_negative_prompt": "vocals, singing, audience applause, crowd noise, live recording",
+    "instrumental": true,
+    "use_cot_caption": false,
+    "duration": 120,
+    "bpm": 112,
+    "keyscale": "E minor",
+    "inference_steps": 8,
+    "output_format": "wav32"
+   },
+   "post_process": "loop_crossfade.py: a whole-bar loop cut out of the render's body (the untouched render kept as .raw.wav beside it)",
+   "loop_log": [
+    "Wrote C:\\Users\\panrd\\AI\\output\\masters-486\\theme-ember-stoner.wav: 96.0s loop = source 4.81s..100.80s (43.99 bars at 110.0 bpm), crossfade 1.09s | context match 0.600 (best 0.645) | crossfade rhythm r=0.66 vs the track a bar later r=0.71: in time | spectrum cos=0.59"
+   ],
+   "measured": "generate-music.ps1 end to end 60.4 s (ace-lm + ace-synth + loop cut)",
+   "rendered": true
+  }
+ },
+ "alternatives": [
+  {
+   "seed": 13642,
+   "loop": "ember-stoner~s13642.wav",
+   "loop_seconds": 135.9,
+   "rendered_seconds": 239.2,
+   "flags": [
+    "cut below the track's own timekeeping"
+   ],
+   "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\ember-stoner~s13642.wav: 135.9s loop = source 23.63s..159.50s (63.93 bars at 112.9 bpm), crossfade 1.06s | context match 0.549 (best 0.599) | crossfade rhythm r=0.11 vs the track a bar later r=0.73: BELOW the track's own timekeeping -- listen | spectrum cos=0.49"
+  }
+ ]
 }

@@ -1,28 +1,154 @@
 {
-    "file":  "theme-ember-garage.wav",
-    "created":  "2026-09-23",
-    "issue":  486,
-    "family":  "ember",
-    "chapter":  "The Coil (desert) - Ember: E minor 134 rock, plus the punk set",
-    "purpose":  "Master of Game/Music/ember-garage.ogg, one of the ember family\u0027s recordings (#486): written from this file by Tools/MusicBake --tracks --masters \u003cthis folder\u003e, brought to the themes\u0027 loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository; this sidecar is committed beside the .ogg.",
-    "generator":  "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-486.ps1 -\u003e generate-music.ps1 -Loop -NoCotCaption",
-    "format":  "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model\u0027s fixed native rate",
-    "license":  "ACE-Step 1.5: MIT (code and weights)",
-    "request":  {
-                    "caption":  "Raw garage rock instrumental: overdriven guitar riffs, organ chords, pounding drums, fuzz bass, loud and reckless, no vocals",
-                    "lm_negative_prompt":  "vocals, singing, audience applause, crowd noise, live recording",
-                    "instrumental":  true,
-                    "use_cot_caption":  false,
-                    "duration":  120,
-                    "bpm":  140,
-                    "keyscale":  "E minor",
-                    "inference_steps":  8,
-                    "output_format":  "wav32"
-                },
-    "post_process":  "loop_crossfade.py: a whole-bar loop cut out of the render\u0027s body (the untouched render kept as .raw.wav beside it)",
-    "loop_log":  [
-                     "Wrote C:\\Users\\panrd\\AI\\output\\masters-486\\theme-ember-garage.wav: 82.3s loop = source 23.91s..106.20s (47.92 bars at 139.8 bpm), crossfade 0.86s | context match 0.409 (best 0.459) | crossfade rhythm r=0.69 vs the track a bar later r=0.76: in time | spectrum cos=0.61"
-                 ],
-    "measured":  "generate-music.ps1 end to end 60.7 s (ace-lm + ace-synth + loop cut)",
-    "rendered":  true
+ "file": "ember-garage.ogg",
+ "created": "2026-12-13T14:31:46",
+ "generator": "ACE Music V1 Flash v0.1.1 (C++ Vulkan backend, --bits 16), Tools/Generation/generate-music-flash.py",
+ "license": "ACE Music v1 Flash Community License; the outputs are ours (section 6.2); credit \"ACE Music\" linked to https://acemusic.ai on the About page and the download page (#1364, #1366)",
+ "issue": 1364,
+ "request": {
+  "caption": "Raw garage rock instrumental: overdriven guitar riffs, organ chords, pounding drums, fuzz bass, loud and reckless, a tight powerful band recorded in the studio, perfectly in tune, staying inside the key, deep full bass and a warm low end, modern polished studio production, the full band playing throughout from the first bar to the last, no vocals",
+  "lyrics": "",
+  "bpm": 140.0,
+  "keyscale": "E minor",
+  "duration": 240.0,
+  "seed": 13641,
+  "instrumental": true
+ },
+ "plan": {
+  "caption": "An explosive instrumental hard rock track driven by dual overdriven electric guitars with a crunchy, mid-heavy tone reminiscent of classic blues-rock. The song kicks off instantly with an energetic guitar riff before settling into verses featuring clean arpeggiated chords underpinned by melodic lead fills. The arrangement builds through powerful, riff-heavy sections that serve as choruses or dynamic peaks, characterized by intense double-stop licks and expressive bends. A fiery, pentatonic-based solo erupts midway through, showcasing rapid runs and aggressive vibrato against a driving rhythm section of bass and drums. The production is raw and direct, capturing a live-band feel without vocals to interrupt the instrumental onslaught.",
+  "lyrics": "",
+  "duration_seconds": 240.0,
+  "bpm": 140,
+  "timesignature": "4",
+  "keyscale": "E minor",
+  "vocal_language": "unknown",
+  "caption_source": "cot"
+ },
+ "plan_metadata": {
+  "caption": "An explosive instrumental hard rock track driven by dual overdriven electric guitars with a crunchy, mid-heavy tone reminiscent of classic blues-rock. The song kicks off instantly with an energetic guitar riff before settling into verses featuring clean arpeggiated chords underpinned by melodic lead fills. The arrangement builds through powerful, riff-heavy sections that serve as choruses or dynamic peaks, characterized by intense double-stop licks and expressive bends. A fiery, pentatonic-based solo erupts midway through, showcasing rapid runs and aggressive vibrato against a driving rhythm section of bass and drums. The production is raw and direct, capturing a live-band feel without vocals to interrupt the instrumental onslaught.",
+  "bpm": 140,
+  "keyscale": "E minor",
+  "timesignature": "4",
+  "duration": 240,
+  "language": "unknown"
+ },
+ "render_seconds": 206.2,
+ "rendered_seconds": 239.1,
+ "loop_window": [
+  120.0,
+  180.0
+ ],
+ "loop_seconds": 163.9,
+ "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\ember-garage~s13641.wav: 163.9s loop = source 19.27s..183.20s (95.97 bars at 140.5 bpm), crossfade 0.85s | context match 0.656 (best 0.698) | crossfade rhythm r=0.33 vs the track a bar later r=0.69: BELOW the track's own timekeeping -- listen | spectrum cos=0.66",
+ "family": "ember",
+ "chapter": "The Coil",
+ "scene": "Desert",
+ "place": 2,
+ "candidate_for": "ember-garage",
+ "from_brief": {
+  "caption": "Raw garage rock instrumental: overdriven guitar riffs, organ chords, pounding drums, fuzz bass, loud and reckless, no vocals",
+  "negative": "vocals, singing, audience applause, crowd noise, live recording"
+ },
+ "recut": {
+  "result": "no clean cut in any stretch",
+  "stretches": [
+   [
+    0,
+    240
+   ],
+   [
+    0,
+    200
+   ],
+   [
+    20,
+    240
+   ],
+   [
+    40,
+    240
+   ],
+   [
+    0,
+    170
+   ],
+   [
+    60,
+    240
+   ],
+   [
+    30,
+    210
+   ],
+   [
+    0,
+    140
+   ],
+   [
+    90,
+    240
+   ]
+  ],
+  "windows": [
+   [
+    120,
+    180
+   ],
+   [
+    100,
+    200
+   ]
+  ]
+ },
+ "master": "masters-1364/ember-garage~s13641.wav (outside the repository; its render ember-garage~s13641.raw.wav beside it)",
+ "chosen": {
+  "by": "the owner, on the listening page",
+  "date": "2026-12-13",
+  "answer": "a",
+  "note": "",
+  "page": "https://claude.ai/artifact/D15Qv7XtebAJbKPVNXREAU",
+  "flags": [
+   "cut below the track's own timekeeping"
+  ]
+ },
+ "replaces": {
+  "why": "the owner preferred this ACE Music V1 Flash candidate to it (#1364)",
+  "sidecar": {
+   "file": "theme-ember-garage.wav",
+   "created": "2026-09-23",
+   "issue": 486,
+   "family": "ember",
+   "chapter": "The Coil (desert) - Ember: E minor 134 rock, plus the punk set",
+   "purpose": "Master of Game/Music/ember-garage.ogg, one of the ember family's recordings (#486): written from this file by Tools/MusicBake --tracks --masters <this folder>, brought to the themes' loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository; this sidecar is committed beside the .ogg.",
+   "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-486.ps1 -> generate-music.ps1 -Loop -NoCotCaption",
+   "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
+   "license": "ACE-Step 1.5: MIT (code and weights)",
+   "request": {
+    "caption": "Raw garage rock instrumental: overdriven guitar riffs, organ chords, pounding drums, fuzz bass, loud and reckless, no vocals",
+    "lm_negative_prompt": "vocals, singing, audience applause, crowd noise, live recording",
+    "instrumental": true,
+    "use_cot_caption": false,
+    "duration": 120,
+    "bpm": 140,
+    "keyscale": "E minor",
+    "inference_steps": 8,
+    "output_format": "wav32"
+   },
+   "post_process": "loop_crossfade.py: a whole-bar loop cut out of the render's body (the untouched render kept as .raw.wav beside it)",
+   "loop_log": [
+    "Wrote C:\\Users\\panrd\\AI\\output\\masters-486\\theme-ember-garage.wav: 82.3s loop = source 23.91s..106.20s (47.92 bars at 139.8 bpm), crossfade 0.86s | context match 0.409 (best 0.459) | crossfade rhythm r=0.69 vs the track a bar later r=0.76: in time | spectrum cos=0.61"
+   ],
+   "measured": "generate-music.ps1 end to end 60.7 s (ace-lm + ace-synth + loop cut)",
+   "rendered": true
+  }
+ },
+ "alternatives": [
+  {
+   "seed": 13642,
+   "loop": "ember-garage~s13642.wav",
+   "loop_seconds": 176.9,
+   "rendered_seconds": 239.8,
+   "flags": [],
+   "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\ember-garage~s13642.wav: 176.9s loop = source 11.05s..187.90s (105.99 bars at 143.8 bpm), crossfade 0.83s | context match 0.199 (best 0.247) | crossfade rhythm r=0.56 vs the track a bar later r=0.51: in time | spectrum cos=0.52"
+  }
+ ]
 }

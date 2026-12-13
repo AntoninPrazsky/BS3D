@@ -1,10 +1,71 @@
 {
-  "file": "theme-ember.wav",
-  "created": "2026-09-16",
-  "counterpart_of": "MusicTheme.Ember -- Game/Audio/ProceduralMusic.cs (rock ballad, power chords through a distorted guitar, half-time verses and full-time choruses, ten sections, 2:25, E minor notated at 134 and felt at 67)",
-  "purpose": "Master of Game/Music/ember.ogg, which the game plays since #443: written from this file by Tools/MusicBake --tracks (brought to the loudness of the procedural piece in its slot, peaks held under full scale, encoded as Ogg Vorbis since #444).",
-  "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- generate-music.ps1 + loop_crossfade.py",
-  "request": {
+ "file": "ember.ogg",
+ "created": "2026-12-13T14:24:48",
+ "generator": "ACE Music V1 Flash v0.1.1 (C++ Vulkan backend, --bits 16), Tools/Generation/generate-music-flash.py",
+ "license": "ACE Music v1 Flash Community License; the outputs are ours (section 6.2); credit \"ACE Music\" linked to https://acemusic.ai on the About page and the download page (#1364, #1366)",
+ "issue": 1364,
+ "request": {
+  "caption": "Rock power-ballad instrumental, distorted electric guitar playing power chords with no third (open fifths), half-time groove under the verses opening into a full-time driving groove in the choruses, the build comes from the amplifier being pushed harder, emotional and anthemic, a tight powerful band recorded in the studio, perfectly in tune, staying inside the key, deep full bass and a warm low end, modern polished studio production, the full band playing throughout from the first bar to the last, no vocals",
+  "lyrics": "",
+  "bpm": 134.0,
+  "keyscale": "E minor",
+  "duration": 240.0,
+  "seed": 13641,
+  "instrumental": true
+ },
+ "plan": {
+  "caption": "An instrumental hard rock track driven by high-gain electric guitars with an aggressive, blues-infused tone. The piece opens with atmospheric guitar swells before launching into a powerful riff section characterized by expressive string bends, fast pentatonic licks, and whammy bar dives over a tight rhythm section of punchy drums and solid bass. The arrangement shifts to a cleaner, more melodic interlude featuring arpeggiated chords that build tension before erupting back into another virtuosic lead guitar solo filled with rapid-fire runs, soaring bends, and technical flair. The production is polished yet maintains a raw energy throughout.",
+  "lyrics": "",
+  "duration_seconds": 240.0,
+  "bpm": 134,
+  "timesignature": "4",
+  "keyscale": "E minor",
+  "vocal_language": "unknown",
+  "caption_source": "cot"
+ },
+ "plan_metadata": {
+  "caption": "An instrumental hard rock track driven by high-gain electric guitars with an aggressive, blues-infused tone. The piece opens with atmospheric guitar swells before launching into a powerful riff section characterized by expressive string bends, fast pentatonic licks, and whammy bar dives over a tight rhythm section of punchy drums and solid bass. The arrangement shifts to a cleaner, more melodic interlude featuring arpeggiated chords that build tension before erupting back into another virtuosic lead guitar solo filled with rapid-fire runs, soaring bends, and technical flair. The production is polished yet maintains a raw energy throughout.",
+  "bpm": 134,
+  "keyscale": "E minor",
+  "timesignature": "4",
+  "duration": 240,
+  "language": "unknown"
+ },
+ "render_seconds": 203.5,
+ "rendered_seconds": 239.9,
+ "loop_window": [
+  120.0,
+  180.0
+ ],
+ "loop_seconds": 158.4,
+ "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\ember~s13641.wav: 158.4s loop = source 45.92s..204.35s (87.99 bars at 133.3 bpm), crossfade 0.90s | context match 0.598 (best 0.646) | crossfade rhythm r=0.72 vs the track a bar later r=0.55: in time | spectrum cos=0.67",
+ "family": "ember",
+ "chapter": "The Coil",
+ "scene": "Desert",
+ "place": 1,
+ "candidate_for": "ember",
+ "from_brief": {
+  "caption": "Rock power-ballad instrumental, distorted electric guitar playing power chords with no third (open fifths), half-time groove under the verses opening into a full-time driving groove in the choruses, the build comes from the amplifier being pushed harder, emotional and anthemic, no vocals",
+  "negative": ""
+ },
+ "master": "masters-1364/ember~s13641.wav (outside the repository; its render ember~s13641.raw.wav beside it)",
+ "chosen": {
+  "by": "the owner, on the listening page",
+  "date": "2026-12-13",
+  "answer": "a",
+  "note": "",
+  "page": "https://claude.ai/artifact/D15Qv7XtebAJbKPVNXREAU",
+  "flags": []
+ },
+ "replaces": {
+  "why": "the owner preferred this ACE Music V1 Flash candidate to it (#1364)",
+  "sidecar": {
+   "file": "theme-ember.wav",
+   "created": "2026-09-16",
+   "counterpart_of": "MusicTheme.Ember -- Game/Audio/ProceduralMusic.cs (rock ballad, power chords through a distorted guitar, half-time verses and full-time choruses, ten sections, 2:25, E minor notated at 134 and felt at 67)",
+   "purpose": "Master of Game/Music/ember.ogg, which the game plays since #443: written from this file by Tools/MusicBake --tracks (brought to the loudness of the procedural piece in its slot, peaks held under full scale, encoded as Ogg Vorbis since #444).",
+   "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- generate-music.ps1 + loop_crossfade.py",
+   "request": {
     "caption": "Rock power-ballad instrumental, distorted electric guitar playing power chords with no third (open fifths), half-time groove under the verses opening into a full-time driving groove in the choruses, the build comes from the amplifier being pushed harder, emotional and anthemic, no vocals",
     "instrumental": true,
     "duration": 120,
@@ -12,12 +73,25 @@
     "keyscale": "E minor",
     "inference_steps": 8,
     "output_format": "wav32"
+   },
+   "lm_enriched_caption": "An instrumental hard rock track driven by an expressive lead electric guitar with a thick, saturated distortion tone rich with sustain and feedback. The piece opens with a soulful, melodic guitar solo featuring prominent string bends and vibrato over atmospheric chords. A full band enters establishing a steady mid-tempo groove with clean bass and crisp drums. The arrangement builds into powerful sections where layered guitars play harmonized riffs that function like vocal lines, punctuated by aggressive staccato phrases. The centerpiece is an extended, virtuosic guitar solo filled with rapid-fire licks, soaring bends, whammy bar dives, and intricate runs across the fretboard, showcasing a strong blues-rock influence before concluding on a sustained chord progression accompanied by the sound of audience applause fading out.",
+   "brief_drift": "The largest of the set: a power ballad came back as a lead-guitar showcase with a virtuoso solo, and the LM asked for audience applause fading out at the end. The loop is cut from 42-100s of the render, so the ending is not in it; a spectral-flatness check of the render found no sustained noise-like (applause) passage either. Whether the rest still reads as Ember is a listening call; lm_negative_prompt \"guitar solo, audience applause, live recording\" is the obvious next try.",
+   "post_process": "loop_crossfade.py: a 32-bar loop cut out of the render's body -- source 42.33s..99.70s of the render with its first and last 5s dropped, tempo measured 133.6 bpm, 0.9s equal-power crossfade of the audio past the end into the start -> 57.4s seamless loop",
+   "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
+   "license": "ACE-Step 1.5: MIT (code and weights)",
+   "measured": "ace-lm 51.8s, ace-synth 79.6s; VAE decode 4 tiles in 67.8s.",
+   "loop_check": "rhythm of the two streams under the crossfade r=0.54 against the track's own passages a bar apart r=0.58; spectrum cos=0.63. Verdict: in time"
   },
-  "lm_enriched_caption": "An instrumental hard rock track driven by an expressive lead electric guitar with a thick, saturated distortion tone rich with sustain and feedback. The piece opens with a soulful, melodic guitar solo featuring prominent string bends and vibrato over atmospheric chords. A full band enters establishing a steady mid-tempo groove with clean bass and crisp drums. The arrangement builds into powerful sections where layered guitars play harmonized riffs that function like vocal lines, punctuated by aggressive staccato phrases. The centerpiece is an extended, virtuosic guitar solo filled with rapid-fire licks, soaring bends, whammy bar dives, and intricate runs across the fretboard, showcasing a strong blues-rock influence before concluding on a sustained chord progression accompanied by the sound of audience applause fading out.",
-  "brief_drift": "The largest of the set: a power ballad came back as a lead-guitar showcase with a virtuoso solo, and the LM asked for audience applause fading out at the end. The loop is cut from 42-100s of the render, so the ending is not in it; a spectral-flatness check of the render found no sustained noise-like (applause) passage either. Whether the rest still reads as Ember is a listening call; lm_negative_prompt \"guitar solo, audience applause, live recording\" is the obvious next try.",
-  "post_process": "loop_crossfade.py: a 32-bar loop cut out of the render's body -- source 42.33s..99.70s of the render with its first and last 5s dropped, tempo measured 133.6 bpm, 0.9s equal-power crossfade of the audio past the end into the start -> 57.4s seamless loop",
-  "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
-  "license": "ACE-Step 1.5: MIT (code and weights)",
-  "measured": "ace-lm 51.8s, ace-synth 79.6s; VAE decode 4 tiles in 67.8s.",
-  "loop_check": "rhythm of the two streams under the crossfade r=0.54 against the track's own passages a bar apart r=0.58; spectrum cos=0.63. Verdict: in time"
+  "master": "Research/AI-Music/theme-ember.wav, removed (in git history)"
+ },
+ "alternatives": [
+  {
+   "seed": 13642,
+   "loop": "ember~s13642.wav",
+   "loop_seconds": 141.3,
+   "rendered_seconds": 238.9,
+   "flags": [],
+   "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\ember~s13642.wav: 141.3s loop = source 63.26s..204.60s (79.98 bars at 135.8 bpm), crossfade 0.88s | context match 0.451 (best 0.497) | crossfade rhythm r=0.48 vs the track a bar later r=0.48: in time | spectrum cos=0.53"
+  }
+ ]
 }

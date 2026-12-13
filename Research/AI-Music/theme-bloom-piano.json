@@ -1,14 +1,87 @@
 {
-  "file": "theme-bloom-piano.wav",
-  "created": "2026-09-23",
-  "issue": 486,
-  "family": "bloom",
-  "chapter": "The Meadow (meadow) - #449: positive, melodic, its own",
-  "purpose": "Master of Game/Music/bloom-piano.ogg, one of the bloom family's recordings (#486): written from this file by Tools/MusicBake --tracks --masters <this folder>, brought to the themes' loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository; this sidecar is committed beside the .ogg.",
-  "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-486.ps1 -> generate-music.ps1 -Loop -NoCotCaption",
-  "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
-  "license": "ACE-Step 1.5: MIT (code and weights)",
-  "request": {
+ "file": "bloom-piano.ogg",
+ "created": "2026-12-13T13:44:17",
+ "generator": "ACE Music V1 Flash v0.1.1 (C++ Vulkan backend, --bits 16), Tools/Generation/generate-music-flash.py",
+ "license": "ACE Music v1 Flash Community License; the outputs are ours (section 6.2); credit \"ACE Music\" linked to https://acemusic.ai on the About page and the download page (#1364, #1366)",
+ "issue": 1364,
+ "request": {
+  "caption": "Bouncy indie pop instrumental led by a bright upright piano riff, jangly electric guitar chords, driving four-on-the-floor pop drums, melodic bass, joyful major-key hooks, warm mid-forward mix with soft warm highs, perfectly in tune, staying inside the key, deep full bass and a warm low end, modern polished studio production, the full band playing throughout from the first bar to the last, no vocals",
+  "lyrics": "",
+  "bpm": 124.0,
+  "keyscale": "C major",
+  "duration": 240.0,
+  "seed": 13641,
+  "instrumental": true
+ },
+ "plan": {
+  "caption": "An upbeat instrumental funk-pop track driven by a tight rhythm section featuring a clean, melodic bassline and crisp live drums with prominent hi-hats. A bright acoustic piano carries the main chord progressions and catchy melodies, complemented by funky electric guitar stabs and arpeggios that add texture throughout the arrangement. The song maintains an energetic, positive mood perfect for background music or content creation, building through various sections including brief breakdowns where the instrumentation thins out before returning to its full, vibrant groove.",
+  "lyrics": "",
+  "duration_seconds": 240.0,
+  "bpm": 124,
+  "timesignature": "4",
+  "keyscale": "C major",
+  "vocal_language": "unknown",
+  "caption_source": "cot"
+ },
+ "plan_metadata": {
+  "caption": "An upbeat instrumental funk-pop track driven by a tight rhythm section featuring a clean, melodic bassline and crisp live drums with prominent hi-hats. A bright acoustic piano carries the main chord progressions and catchy melodies, complemented by funky electric guitar stabs and arpeggios that add texture throughout the arrangement. The song maintains an energetic, positive mood perfect for background music or content creation, building through various sections including brief breakdowns where the instrumentation thins out before returning to its full, vibrant groove.",
+  "bpm": 124,
+  "keyscale": "C major",
+  "timesignature": "4",
+  "duration": 240,
+  "language": "unknown"
+ },
+ "render_seconds": 198.3,
+ "rendered_seconds": 239.6,
+ "loop_window": [
+  120.0,
+  180.0
+ ],
+ "loop_seconds": 171.8,
+ "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\_bloom-piano~s13641~try.wav: 171.8s loop = source 19.40s..191.15s (88.02 bars at 123.0 bpm), crossfade 0.98s | context match 0.336 (best 0.369) | crossfade rhythm r=0.55 vs the track a bar later r=0.60: in time | spectrum cos=0.37",
+ "family": "bloom",
+ "chapter": "The Meadow",
+ "scene": "Meadow",
+ "place": 5,
+ "candidate_for": "bloom-piano",
+ "from_brief": {
+  "caption": "Bouncy indie pop instrumental led by a bright upright piano riff, jangly electric guitar chords, driving four-on-the-floor pop drums, melodic bass, joyful major-key hooks, no vocals",
+  "negative": "vocals, singing, audience applause, crowd noise, live recording"
+ },
+ "recut": {
+  "from_seconds": [
+   20,
+   239.6
+  ],
+  "window": [
+   120,
+   180
+  ],
+  "first_cut": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\bloom-piano~s13641.wav: 163.9s loop = source 4.95s..168.90s (84.03 bars at 123.0 bpm), crossfade 0.98s | context match 0.325 (best 0.371) | crossfade rhythm r=0.57 vs the track a bar later r=0.64: BELOW the track's own timekeeping -- listen | spectrum cos=0.28",
+  "why": "the first cut was flagged: BELOW"
+ },
+ "master": "masters-1364/bloom-piano~s13641.wav (outside the repository; its render bloom-piano~s13641.raw.wav beside it)",
+ "chosen": {
+  "by": "the owner, on the listening page",
+  "date": "2026-12-13",
+  "answer": "a",
+  "note": "",
+  "page": "https://claude.ai/artifact/SeV9BZR1ks85NaBE149fz1",
+  "flags": []
+ },
+ "replaces": {
+  "why": "the owner preferred this ACE Music V1 Flash candidate to it (#1364)",
+  "sidecar": {
+   "file": "theme-bloom-piano.wav",
+   "created": "2026-09-23",
+   "issue": 486,
+   "family": "bloom",
+   "chapter": "The Meadow (meadow) - #449: positive, melodic, its own",
+   "purpose": "Master of Game/Music/bloom-piano.ogg, one of the bloom family's recordings (#486): written from this file by Tools/MusicBake --tracks --masters <this folder>, brought to the themes' loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository; this sidecar is committed beside the .ogg.",
+   "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-486.ps1 -> generate-music.ps1 -Loop -NoCotCaption",
+   "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
+   "license": "ACE-Step 1.5: MIT (code and weights)",
+   "request": {
     "caption": "Bouncy indie pop instrumental led by a bright upright piano riff, jangly electric guitar chords, driving four-on-the-floor pop drums, melodic bass, joyful major-key hooks, no vocals",
     "lm_negative_prompt": "vocals, singing, audience applause, crowd noise, live recording",
     "instrumental": true,
@@ -18,13 +91,25 @@
     "keyscale": "C major",
     "inference_steps": 8,
     "output_format": "wav32"
-  },
-  "post_process": "loop_crossfade.py: a whole-bar loop cut out of the render's body (the untouched render kept as .raw.wav beside it)",
-  "loop_log": [
+   },
+   "post_process": "loop_crossfade.py: a whole-bar loop cut out of the render's body (the untouched render kept as .raw.wav beside it)",
+   "loop_log": [
     "Wrote C:\\Users\\panrd\\AI\\output\\masters-486\\theme-bloom-piano.wav: 54.2s loop = source 34.76s..88.95s (28.05 bars at 124.2 bpm), crossfade 0.97s | context match 0.301 (best 0.351) | crossfade rhythm r=0.77 vs the track a bar later r=0.69: in time | spectrum cos=0.85"
-  ],
-  "measured": "generate-music.ps1 end to end 62.2 s (ace-lm + ace-synth + loop cut)",
-  "rendered": true,
-  "seed_used": 4244789931,
-  "seed_note": "the request asked for seed -1 (rolled); this is the seed ace-lm rolled and printed (matched to the render by order in the batch's log), so the render can be repeated. The other families' batch ran detached with only stdout logged and ace-lm prints the seed on stderr, so theirs are not recorded - the master .wav is the artefact either way"
+   ],
+   "measured": "generate-music.ps1 end to end 62.2 s (ace-lm + ace-synth + loop cut)",
+   "rendered": true,
+   "seed_used": 4244789931,
+   "seed_note": "the request asked for seed -1 (rolled); this is the seed ace-lm rolled and printed (matched to the render by order in the batch's log), so the render can be repeated. The other families' batch ran detached with only stdout logged and ace-lm prints the seed on stderr, so theirs are not recorded - the master .wav is the artefact either way"
+  }
+ },
+ "alternatives": [
+  {
+   "seed": 13642,
+   "loop": "bloom-piano~s13642.wav",
+   "loop_seconds": 153.6,
+   "rendered_seconds": 239.0,
+   "flags": [],
+   "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\bloom-piano~s13642.wav: 153.6s loop = source 49.85s..203.45s (80.01 bars at 125.0 bpm), crossfade 0.96s | context match 0.813 (best 0.863) | crossfade rhythm r=0.92 vs the track a bar later r=0.90: in time | spectrum cos=0.84"
+  }
+ ]
 }

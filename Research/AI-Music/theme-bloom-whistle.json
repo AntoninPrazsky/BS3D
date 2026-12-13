@@ -1,14 +1,87 @@
 {
-  "file": "theme-bloom-whistle.wav",
-  "created": "2026-09-23",
-  "issue": 486,
-  "family": "bloom",
-  "chapter": "The Meadow (meadow) - #449: positive, melodic, its own",
-  "purpose": "Master of Game/Music/bloom-whistle.ogg, one of the bloom family's recordings (#486): written from this file by Tools/MusicBake --tracks --masters <this folder>, brought to the themes' loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository; this sidecar is committed beside the .ogg.",
-  "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-486.ps1 -> generate-music.ps1 -Loop -NoCotCaption",
-  "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
-  "license": "ACE-Step 1.5: MIT (code and weights)",
-  "request": {
+ "file": "bloom-whistle.ogg",
+ "created": "2026-12-13T14:18:01",
+ "generator": "ACE Music V1 Flash v0.1.1 (C++ Vulkan backend, --bits 16), Tools/Generation/generate-music-flash.py",
+ "license": "ACE Music v1 Flash Community License; the outputs are ours (section 6.2); credit \"ACE Music\" linked to https://acemusic.ai on the About page and the download page (#1364, #1366)",
+ "issue": 1364,
+ "request": {
+  "caption": "Feel-good folk-pop instrumental with a whistled melody line, fingerpicked acoustic guitar, brushed drums, upright bass, tambourine on the chorus, breezy and warm, warm mid-forward mix with soft warm highs, perfectly in tune, staying inside the key, deep full bass and a warm low end, modern polished studio production, the full band playing throughout from the first bar to the last, no vocals",
+  "lyrics": "",
+  "bpm": 112.0,
+  "keyscale": "C major",
+  "duration": 240.0,
+  "seed": 13641,
+  "instrumental": true
+ },
+ "plan": {
+  "caption": "A cheerful and breezy instrumental track driven by crisp acoustic guitar strumming and light percussion including shakers and bongos. A clean electric bass provides a steady foundation while melodic phrases from what sounds like a mandolin add texture to the arrangement. The piece is characterized by its lighthearted, feel-good energy and an optimistic mood, creating an acoustic pop or folk-pop soundscape perfect for background music. It follows a simple structure with distinct sections that build upon each other before ending on a gentle ritardando into silence.",
+  "lyrics": "",
+  "duration_seconds": 240.0,
+  "bpm": 112,
+  "timesignature": "4",
+  "keyscale": "C major",
+  "vocal_language": "zxx",
+  "caption_source": "cot"
+ },
+ "plan_metadata": {
+  "caption": "A cheerful and breezy instrumental track driven by crisp acoustic guitar strumming and light percussion including shakers and bongos. A clean electric bass provides a steady foundation while melodic phrases from what sounds like a mandolin add texture to the arrangement. The piece is characterized by its lighthearted, feel-good energy and an optimistic mood, creating an acoustic pop or folk-pop soundscape perfect for background music. It follows a simple structure with distinct sections that build upon each other before ending on a gentle ritardando into silence.",
+  "bpm": 112,
+  "keyscale": "C major",
+  "timesignature": "4",
+  "duration": 240,
+  "language": "zxx"
+ },
+ "render_seconds": 198.7,
+ "rendered_seconds": 239.2,
+ "loop_window": [
+  120.0,
+  180.0
+ ],
+ "loop_seconds": 139.6,
+ "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\_bloom-whistle~s13641~try.wav: 139.6s loop = source 26.91s..166.55s (63.94 bars at 109.9 bpm), crossfade 1.09s | context match 0.378 (best 0.427) | crossfade rhythm r=0.82 vs the track a bar later r=0.75: in time | spectrum cos=0.69",
+ "family": "bloom",
+ "chapter": "The Meadow",
+ "scene": "Meadow",
+ "place": 10,
+ "candidate_for": "bloom-whistle",
+ "from_brief": {
+  "caption": "Feel-good folk-pop instrumental with a whistled melody line, fingerpicked acoustic guitar, brushed drums, upright bass, tambourine on the chorus, breezy and warm, no vocals",
+  "negative": "vocals, singing, audience applause, crowd noise, live recording"
+ },
+ "recut": {
+  "from_seconds": [
+   20,
+   239.24
+  ],
+  "window": [
+   120,
+   180
+  ],
+  "first_cut": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\bloom-whistle~s13641.wav: 139.7s loop = source 59.13s..198.80s (63.95 bars at 109.9 bpm), crossfade 1.09s | context match 0.394 (best 0.444) | crossfade rhythm r=0.49 vs the track a bar later r=0.72: BELOW the track's own timekeeping -- listen | spectrum cos=0.63",
+  "why": "the first cut was flagged: BELOW"
+ },
+ "master": "masters-1364/bloom-whistle~s13641.wav (outside the repository; its render bloom-whistle~s13641.raw.wav beside it)",
+ "chosen": {
+  "by": "the owner, on the listening page",
+  "date": "2026-12-13",
+  "answer": "a",
+  "note": "",
+  "page": "https://claude.ai/artifact/SeV9BZR1ks85NaBE149fz1",
+  "flags": []
+ },
+ "replaces": {
+  "why": "the owner preferred this ACE Music V1 Flash candidate to it (#1364)",
+  "sidecar": {
+   "file": "theme-bloom-whistle.wav",
+   "created": "2026-09-23",
+   "issue": 486,
+   "family": "bloom",
+   "chapter": "The Meadow (meadow) - #449: positive, melodic, its own",
+   "purpose": "Master of Game/Music/bloom-whistle.ogg, one of the bloom family's recordings (#486): written from this file by Tools/MusicBake --tracks --masters <this folder>, brought to the themes' loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository; this sidecar is committed beside the .ogg.",
+   "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-486.ps1 -> generate-music.ps1 -Loop -NoCotCaption",
+   "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
+   "license": "ACE-Step 1.5: MIT (code and weights)",
+   "request": {
     "caption": "Feel-good folk-pop instrumental with a whistled melody line, fingerpicked acoustic guitar, brushed drums, upright bass, tambourine on the chorus, breezy and warm, no vocals",
     "lm_negative_prompt": "vocals, singing, audience applause, crowd noise, live recording",
     "instrumental": true,
@@ -18,13 +91,25 @@
     "keyscale": "C major",
     "inference_steps": 8,
     "output_format": "wav32"
-  },
-  "post_process": "loop_crossfade.py: a whole-bar loop cut out of the render's body (the untouched render kept as .raw.wav beside it)",
-  "loop_log": [
+   },
+   "post_process": "loop_crossfade.py: a whole-bar loop cut out of the render's body (the untouched render kept as .raw.wav beside it)",
+   "loop_log": [
     "Wrote C:\\Users\\panrd\\AI\\output\\masters-486\\theme-bloom-whistle.wav: 64.3s loop = source 27.91s..92.20s (29.96 bars at 111.9 bpm), crossfade 1.07s | context match 0.838 (best 0.886) | crossfade rhythm r=0.86 vs the track a bar later r=0.49: in time | spectrum cos=0.94"
-  ],
-  "measured": "generate-music.ps1 end to end 62 s (ace-lm + ace-synth + loop cut)",
-  "rendered": true,
-  "seed_used": 1092247346,
-  "seed_note": "the request asked for seed -1 (rolled); this is the seed ace-lm rolled and printed (matched to the render by order in the batch's log), so the render can be repeated. The other families' batch ran detached with only stdout logged and ace-lm prints the seed on stderr, so theirs are not recorded - the master .wav is the artefact either way"
+   ],
+   "measured": "generate-music.ps1 end to end 62 s (ace-lm + ace-synth + loop cut)",
+   "rendered": true,
+   "seed_used": 1092247346,
+   "seed_note": "the request asked for seed -1 (rolled); this is the seed ace-lm rolled and printed (matched to the render by order in the batch's log), so the render can be repeated. The other families' batch ran detached with only stdout logged and ace-lm prints the seed on stderr, so theirs are not recorded - the master .wav is the artefact either way"
+  }
+ },
+ "alternatives": [
+  {
+   "seed": 13642,
+   "loop": "bloom-whistle~s13642.wav",
+   "loop_seconds": 172.8,
+   "rendered_seconds": 240.0,
+   "flags": [],
+   "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\bloom-whistle~s13642.wav: 172.8s loop = source 45.66s..218.50s (80.02 bars at 111.1 bpm), crossfade 1.08s | context match 0.685 (best 0.733) | crossfade rhythm r=0.90 vs the track a bar later r=0.86: in time | spectrum cos=0.65"
+  }
+ ]
 }

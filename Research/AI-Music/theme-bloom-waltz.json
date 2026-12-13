@@ -1,14 +1,129 @@
 {
-  "file": "theme-bloom-waltz.wav",
-  "created": "2026-09-23",
-  "issue": 486,
-  "family": "bloom",
-  "chapter": "The Meadow (meadow) - #449: positive, melodic, its own",
-  "purpose": "Master of Game/Music/bloom-waltz.ogg, one of the bloom family's recordings (#486): written from this file by Tools/MusicBake --tracks --masters <this folder>, brought to the themes' loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository; this sidecar is committed beside the .ogg.",
-  "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-486.ps1 -> generate-music.ps1 -Loop -NoCotCaption",
-  "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
-  "license": "ACE-Step 1.5: MIT (code and weights)",
-  "request": {
+ "file": "bloom-waltz.ogg",
+ "created": "2026-12-13T14:11:13",
+ "generator": "ACE Music V1 Flash v0.1.1 (C++ Vulkan backend, --bits 16), Tools/Generation/generate-music-flash.py",
+ "license": "ACE Music v1 Flash Community License; the outputs are ours (section 6.2); credit \"ACE Music\" linked to https://acemusic.ai on the About page and the download page (#1364, #1366)",
+ "issue": 1364,
+ "request": {
+  "caption": "Gentle music-box waltz instrumental in 3/4: celesta and music-box melody, soft strings, light woodwind counter-melody, dreamy but cheerful, major key, warm mid-forward mix with soft warm highs, perfectly in tune, staying inside the key, deep full bass and a warm low end, modern polished studio production, the full band playing throughout from the first bar to the last, no vocals",
+  "lyrics": "",
+  "bpm": 96.0,
+  "keyscale": "C major",
+  "duration": 240.0,
+  "seed": 13641,
+  "instrumental": true
+ },
+ "plan": {
+  "caption": "A whimsical and enchanting instrumental piece opens with delicate glockenspiel arpeggios dancing over gentle piano chords and lush string pads. The arrangement builds into an uplifting main theme led by soaring orchestral strings and expressive woodwinds like flute and oboe, creating a cinematic feel reminiscent of a JRPG soundtrack. A brief, contemplative interlude follows, featuring sparse piano melodies before swelling back into a grand, emotionally resonant climax where all melodic elements converge. The track gracefully deconstructs its layers, fading out on lingering notes from the initial glockenspiel motif and resolving on soft piano chords.",
+  "lyrics": "",
+  "duration_seconds": 240.0,
+  "bpm": 96,
+  "timesignature": "3",
+  "keyscale": "C major",
+  "vocal_language": "unknown",
+  "caption_source": "cot"
+ },
+ "plan_metadata": {
+  "caption": "A whimsical and enchanting instrumental piece opens with delicate glockenspiel arpeggios dancing over gentle piano chords and lush string pads. The arrangement builds into an uplifting main theme led by soaring orchestral strings and expressive woodwinds like flute and oboe, creating a cinematic feel reminiscent of a JRPG soundtrack. A brief, contemplative interlude follows, featuring sparse piano melodies before swelling back into a grand, emotionally resonant climax where all melodic elements converge. The track gracefully deconstructs its layers, fading out on lingering notes from the initial glockenspiel motif and resolving on soft piano chords.",
+  "bpm": 96,
+  "keyscale": "C major",
+  "timesignature": "3",
+  "duration": 240,
+  "language": "unknown"
+ },
+ "render_seconds": 196.5,
+ "rendered_seconds": 240.0,
+ "loop_window": [
+  120.0,
+  180.0
+ ],
+ "loop_seconds": 145.0,
+ "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\bloom-waltz~s13641.wav: 145.0s loop = source 46.76s..191.80s (57.97 bars at 95.9 bpm), crossfade 1.25s | context match 0.820 (best 0.869) | crossfade rhythm r=0.66 vs the track a bar later r=0.39: in time | spectrum cos=0.83",
+ "family": "bloom",
+ "chapter": "The Meadow",
+ "scene": "Meadow",
+ "place": 9,
+ "candidate_for": "bloom-waltz",
+ "from_brief": {
+  "caption": "Gentle music-box waltz instrumental in 3/4: celesta and music-box melody, soft strings, light woodwind counter-melody, dreamy but cheerful, major key, no vocals",
+  "negative": "vocals, singing, audience applause, crowd noise, live recording"
+ },
+ "recut": {
+  "result": "no clean cut in any stretch",
+  "stretches": [
+   [
+    0,
+    240
+   ],
+   [
+    0,
+    200
+   ],
+   [
+    20,
+    240
+   ],
+   [
+    40,
+    240
+   ],
+   [
+    0,
+    170
+   ],
+   [
+    60,
+    240
+   ],
+   [
+    30,
+    210
+   ],
+   [
+    0,
+    140
+   ],
+   [
+    90,
+    240
+   ]
+  ],
+  "windows": [
+   [
+    120,
+    180
+   ],
+   [
+    100,
+    200
+   ]
+  ]
+ },
+ "master": "masters-1364/bloom-waltz~s13641.wav (outside the repository; its render bloom-waltz~s13641.raw.wav beside it)",
+ "chosen": {
+  "by": "the owner, on the listening page",
+  "date": "2026-12-13",
+  "answer": "a",
+  "note": "",
+  "page": "https://claude.ai/artifact/SeV9BZR1ks85NaBE149fz1",
+  "flags": [
+   "dropout 3.5 s",
+   "hole 30%"
+  ]
+ },
+ "replaces": {
+  "why": "the owner preferred this ACE Music V1 Flash candidate to it (#1364)",
+  "sidecar": {
+   "file": "theme-bloom-waltz.wav",
+   "created": "2026-09-23",
+   "issue": 486,
+   "family": "bloom",
+   "chapter": "The Meadow (meadow) - #449: positive, melodic, its own",
+   "purpose": "Master of Game/Music/bloom-waltz.ogg, one of the bloom family's recordings (#486): written from this file by Tools/MusicBake --tracks --masters <this folder>, brought to the themes' loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository; this sidecar is committed beside the .ogg.",
+   "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-486.ps1 -> generate-music.ps1 -Loop -NoCotCaption",
+   "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
+   "license": "ACE-Step 1.5: MIT (code and weights)",
+   "request": {
     "caption": "Gentle music-box waltz instrumental in 3/4: celesta and music-box melody, soft strings, light woodwind counter-melody, dreamy but cheerful, major key, no vocals",
     "lm_negative_prompt": "vocals, singing, audience applause, crowd noise, live recording",
     "instrumental": true,
@@ -18,13 +133,25 @@
     "keyscale": "C major",
     "inference_steps": 8,
     "output_format": "wav32"
-  },
-  "post_process": "loop_crossfade.py: a whole-bar loop cut out of the render's body (the untouched render kept as .raw.wav beside it)",
-  "loop_log": [
+   },
+   "post_process": "loop_crossfade.py: a whole-bar loop cut out of the render's body (the untouched render kept as .raw.wav beside it)",
+   "loop_log": [
     "Wrote C:\\Users\\panrd\\AI\\output\\masters-486\\theme-bloom-waltz.wav: 59.4s loop = source 23.42s..82.80s (23.97 bars at 96.9 bpm), crossfade 1.24s | context match 0.826 (best 0.875) | crossfade rhythm r=0.86 vs the track a bar later r=0.31: in time | spectrum cos=0.86"
-  ],
-  "measured": "generate-music.ps1 end to end 62.3 s (ace-lm + ace-synth + loop cut)",
-  "rendered": true,
-  "seed_used": 1449278423,
-  "seed_note": "the request asked for seed -1 (rolled); this is the seed ace-lm rolled and printed (matched to the render by order in the batch's log), so the render can be repeated. The other families' batch ran detached with only stdout logged and ace-lm prints the seed on stderr, so theirs are not recorded - the master .wav is the artefact either way"
+   ],
+   "measured": "generate-music.ps1 end to end 62.3 s (ace-lm + ace-synth + loop cut)",
+   "rendered": true,
+   "seed_used": 1449278423,
+   "seed_note": "the request asked for seed -1 (rolled); this is the seed ace-lm rolled and printed (matched to the render by order in the batch's log), so the render can be repeated. The other families' batch ran detached with only stdout logged and ace-lm prints the seed on stderr, so theirs are not recorded - the master .wav is the artefact either way"
+  }
+ },
+ "alternatives": [
+  {
+   "seed": 13642,
+   "loop": "bloom-waltz~s13642.wav",
+   "loop_seconds": 167.5,
+   "rendered_seconds": 239.0,
+   "flags": [],
+   "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\_bloom-waltz~s13642~try.wav: 167.5s loop = source 4.01s..171.55s (66.98 bars at 95.9 bpm), crossfade 1.25s | context match 0.452 (best 0.472) | crossfade rhythm r=0.46 vs the track a bar later r=0.23: in time | spectrum cos=0.40"
+  }
+ ]
 }

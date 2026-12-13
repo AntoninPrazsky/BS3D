@@ -9,11 +9,11 @@ namespace BS3D.Tests
     /// <summary>
     /// The music is decoded with headroom and its voices play that much louder (#919). Ogg Vorbis overshoots the PCM it
     /// was given - more than half of the shipped recordings decode with samples over full scale (78 of 140 when this was
-    /// measured; <c>MusicBake --shipped</c> prints today's count), up to +0.90 dBFS - and the decode
+    /// measured; <c>MusicBake --shipped</c> prints today's count), up to +1.01 dBFS - and the decode
     /// pressed every such sample onto the 16-bit rail (it was NVorbis's own clip, on by default, that did it).
     /// <para>
-    /// Held here: a real recording that overshoots (<c>bloom-waltz</c>, a peak of 1.052) reaches the 16-bit limit
-    /// at no sample once it is decoded as the music is, and does at about three thousand of them as it was; the headroom and the voice
+    /// Held here: a real recording that overshoots (<c>ember-punk-01</c>, a peak of 1.095) reaches the 16-bit limit
+    /// at no sample once it is decoded as the music is, and does at about sixteen hundred of them as it was; the headroom and the voice
     /// volumes are each other's inverse, so nothing got quieter, and none is over 1; and, by reading the players'
     /// source as <see cref="RecordingLoopTests"/> reads the Jukebox's, that every voice playing a headroomed decode is given
     /// a compensated volume and every decode that is not the music's keeps its own. Every recording through the game's
@@ -29,10 +29,11 @@ namespace BS3D.Tests
         private const int RAIL = OggTrack.RAIL_SAMPLE;
 
         //⚠ A regenerated recording keeps its name and loses its overshoot: mirage-musicbox was this fixture until #915 made it
-        //a new recording with a peak of 0.959, and puppet-triphop (1.086) until its family left the game (#1270). Of the seven
-        //families v1.0 plays, bloom-waltz is the one with more than a thousand samples on the rail at unity (nocturne-lofi
-        //peaks higher, 1.097, on 166 samples), in a chapter whose recording the owner did not fault
-        private const string OVERSHOOTING_RECORDING = "bloom-waltz";
+        //a new recording with a peak of 0.959, puppet-triphop (1.086) until its family left the game (#1270), and bloom-waltz
+        //(1.052) until #1364 regenerated it at 497 samples on the rail. ember-punk-01 is an ACE Music V1 Flash recording the
+        //owner chose (#1364) with more than a thousand samples on the rail at unity (1 642 when MusicBake measured it) whose
+        //peak the headroom still brings under 0.95 of full scale (bloom-pastoral, 15 845 samples at 1.123, would leave 0.945)
+        private const string OVERSHOOTING_RECORDING = "ember-punk-01";
 
         [Fact]
         public void A_recording_the_codec_overshoots_decodes_with_no_sample_on_the_rail()
@@ -69,8 +70,9 @@ namespace BS3D.Tests
             //What MusicBake holds a recording to: exactly what the headroom takes down to full scale
             Assert.Equal(1.0, MusicLevels.MAX_CODEC_PEAK * (double)MusicLevels.DECODE_HEADROOM, 6);
 
-            //The largest overshoot measured on the shipped set, pulse-synthpop's +0.898 dBFS, is under it with a margin
-            double largest = Math.Pow(10, 0.898 / 20);
+            //The largest overshoot measured on the shipped set, bloom-pastoral's +1.01 dBFS (#1364; a Flash recording over about
+            //+1.05 is trimmed in its sidecar to stay under this margin), is under it with a margin
+            double largest = Math.Pow(10, 1.01 / 20);
             Assert.True(largest * MusicLevels.DECODE_HEADROOM < 0.95, "the headroom leaves the largest overshoot measured too close to full scale");
         }
 

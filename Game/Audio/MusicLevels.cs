@@ -7,11 +7,11 @@ namespace BS3D.Audio
     /// <para>
     /// <b>A recording is decoded 1.5 dB down and its voice is played that much up.</b> <c>MusicBake</c> brings a theme to
     /// −15 dBFS RMS and keeps every sample under full scale in the PCM it encodes, but Ogg Vorbis is lossy and overshoots:
-    /// the shipped set decodes to as much as +0.90 dBFS (<c>pulse-synthpop</c>), with samples over full scale on more than
+    /// the shipped set decodes to as much as +1.01 dBFS (<c>bloom-pastoral</c>), with samples over full scale on more than
     /// half of the recordings (78 of the 140, 41 960 samples in all, when #919 measured it; <c>MusicBake --shipped</c> prints
     /// today's count, and CI runs it), and a sample over full scale has nowhere to go but the rail, which is a run of clipped
     /// samples wherever the music is sparse and peaky (music box, celesta, piano, harp, waltz). Scaling the decoded float
-    /// by <see cref="DECODE_HEADROOM"/> before it becomes 16 bits leaves the largest overshoot measured at −0.6 dBFS, and
+    /// by <see cref="DECODE_HEADROOM"/> before it becomes 16 bits leaves the largest overshoot measured at −0.5 dBFS, and
     /// each voice's volume is its authored level over the same factor (<see cref="THEME_VOICE"/>), so what comes out of the
     /// speakers is what the authored level always meant: <c>decoded × voice = authored</c>, to rounding.
     /// </para>
@@ -25,8 +25,9 @@ namespace BS3D.Audio
     internal static class MusicLevels
     {
         /// <summary>
-        /// The decode's headroom in dB. The largest overshoot measured on the shipped set is +0.90 dBFS, which 1.5 dB brings
-        /// to −0.6 dBFS: under full scale with a margin of 0.6 dB, where −1.0 dB left 0.1 dB. The price is a quarter of a
+        /// The decode's headroom in dB. The largest overshoot measured on the shipped set is +1.01 dBFS, which 1.5 dB brings
+        /// to −0.5 dBFS: under full scale with a margin of half a dB, where −1.0 dB would leave it over. A recording that
+        /// decodes past about +1.05 dBFS eats that margin and is trimmed in its sidecar instead (#1364). The price is a quarter of a
         /// bit of the 16 in the PCM, which the lossy codec's own noise is far above, and it is also how far over full scale a
         /// future bake may overshoot before <c>MusicBake</c> refuses it (<see cref="MAX_CODEC_PEAK"/>).
         /// </summary>
