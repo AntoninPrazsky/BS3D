@@ -37,6 +37,10 @@ The twentieth `SceneKind` (#393): an early-1980s computer-graphics backdrop draw
 
 `GridLandmarkConfig`: a ring on edge, far out, with its own Life round its band: the one silhouette nothing else here has (every other solid is a box). A faceted torus of `Segments` trapezoid segments, facing the arena. **⚠ Segment joins must not glow, or the ring is a barrel of ribs**: the seam shader lights all four borders of a quad, so each quad reports a face-local X pinned mid-way across a wide face and only the long borders draw, as two rails.
 
+## What a ball is told
+
+**The floor, every solid and the ring are solid to a ball** (#1345, `SceneSolids.Grid`): the floor flat at `LevelY` to the horizon, each solid as the upright box `GridLayout.PlaceSolids` stands for this run's roll, and the ring as one turned box a facet (`GridLayout.RingBoxes`), built from the same angles as `BuildGridLandmark`. ⚠ A change to the ring's facets changes both, and `GridSolidsTests` holds the boxes to the drawn corners. The light cycles are not solid. "The scenery's colliders" in `docs/game-session/physics-in-the-game.md`.
+
 ## The light cycles (#956)
 
 The owner, "for fun": a few light cycles as a homage to the film, in its own render style. `LightCycles` (the cycles drawn by `GridBackdrop` after the void's quad, their walls after the island, below) rides three along the floor's lattice (`LATTICE` 16, the trace's stride) in right-angled runs, each trailing a wall of light; references in `C:\Users\panrd\AI\sd\out\956-zimage` and `956-klein`.
