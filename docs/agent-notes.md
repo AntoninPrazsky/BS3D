@@ -20,6 +20,15 @@ Pravidla:
 
 ---
 
+## 2026-12-13 — #1364 hudba Flash, 140 kandidátů — desktop, Claude Code
+
+- Generátor `Tools/Generation/generate-music-flash.py` je na main (merge 7f490a8e). Dávka 140 renderů proběhla bez chyby.
+- Na každé místo sedmi kapitol jsou dva kandidáti, na stránce pro každou kapitolu (odkazy v issue). Odpovědi se ukládají do db kolekce `odpovedi` každé stránky.
+- Odkaz „ACE Music“ čeká ve větvi `1364-flash-credit` a půjde do main s prvními výběry.
+- majitel: smyčky 2–3 min ze 4min renderu, dva kandidáti, žánr, tempo a tónina každého místa zůstávají, výběry jdou hned do main.
+- ⚠ Flash umí skladbu ukončit dřív, než se žádá (2 ze 140). Střih je potřeba zkontrolovat a podruhé střihnout jinde: 67 ze 140 prvních střihů bylo označených, 41 se opravilo (docs/game-feedback/music-generation.md).
+- Otevřené: výběr majitele, převzetí výběrů (mastery, sidecary, `MusicBake`) a test `MusicDecodeHeadroomTests`, pokud se změní `bloom-waltz`. Pracovní soubory jsou v `C:/Users/panrd/AI/output/masters-1364`.
+
 ## 2026-12-13 — #400 průchod 26 (kolize #1345, #1362) — notebook ThinkPad, Claude Code
 
 - Tři čtenáři (Sonnet) přečetli kód kolizí, každý nález jsem ověřil v kódu.
