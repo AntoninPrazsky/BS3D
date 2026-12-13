@@ -44,10 +44,11 @@ namespace BS3D.Tests
             ForestScatterRenderer.Plant(ForestScatterRenderer.DEFAULT_SEED, AuroraConfig.Terrain,
                 (x, z) => TerrainMirror.AuroraBase(x, z, AuroraConfig)), AuroraConfig);
 
-        /// <summary>The four scenes that have a collider, each on the ground its backdrop hands out.</summary>
+        /// <summary>The scenes whose ground is a height, each on the ground its backdrop hands out.</summary>
         private static SceneSolids Solids(string scene) => scene switch
         {
             "meadow" => SceneSolids.Meadow(new MeadowSceneConfig(), MeadowScatter.DEFAULT_SEED),
+            "forest" => SceneSolids.Forest(new ForestSceneConfig(), ForestScatterRenderer.DEFAULT_SEED),
             "desert" => SceneSolids.Desert(new DesertSceneConfig()),
             "mountain" => SceneSolids.Mountain(new MountainSceneConfig(), 9100),
             "aurora" => SceneSolids.Aurora((x, z) => TerrainMirror.Aurora(x, z, AuroraConfig, AuroraMounds)),
@@ -130,6 +131,7 @@ namespace BS3D.Tests
         [InlineData("desert")]
         [InlineData("mountain")]
         [InlineData("aurora")]
+        [InlineData("forest")]
         public void ABallDroppedRoundTheIslandLiesOnTheGroundThatIsDrawn(string scene)
         {
             using Scenery scenery = new(Solids(scene));
@@ -172,6 +174,7 @@ namespace BS3D.Tests
         [InlineData("desert")]
         [InlineData("mountain")]
         [InlineData("aurora")]
+        [InlineData("forest")]
         public void AShotAtTheGunsSpeedStopsOnTheGround(string scene)
         {
             using Scenery scenery = new(Solids(scene));
@@ -537,6 +540,7 @@ namespace BS3D.Tests
         [InlineData("desert")]
         [InlineData("mountain")]
         [InlineData("aurora")]
+        [InlineData("forest")]
         public void NoStaticsBoundsReachTheField(string scene)
         {
             using Scenery scenery = new(Solids(scene));
@@ -600,9 +604,10 @@ namespace BS3D.Tests
 
         /// <summary>
         /// The level's world asks after the scene on every frame it steps (#1344): no test steps a <c>GameplayScreen</c> (it
-        /// needs the live game), so the hand-over is read off the source. The outline is rebuilt when the scene drawn or the
-        /// Scenery row is no longer what it was built for, before the steps and before the far work, and the build records
-        /// both. Without the call, or with either half of the comparison gone, the pause's Scene row is the owner's bug again.
+        /// needs the live game), so the hand-over is read off the source. The outline is rebuilt when the scene drawn, the
+        /// Scenery row or the tier's planting (#1345: the forest's and the aurora's wood is the tier's) is no longer what it
+        /// was built for, before the steps and before the far work, and the build records all three. Without the call, or
+        /// with any part of the comparison gone, the pause's Scene row is the owner's bug again.
         /// </summary>
         [Fact]
         public void TheLevelsWorldFollowsTheSceneDrawn()
@@ -610,8 +615,8 @@ namespace BS3D.Tests
             string physics = System.IO.File.ReadAllText(System.IO.Path.Combine(Repository.Root, "Game", "Screens", "GameplayScreen.Physics.cs"));
 
             Assert.Matches(@"private void StepPhysics\(float elapsed\)[\s\S]*?FollowSceneChange\(\);\s*\n\s*if \(_scenery is \{ Pending: true \}\) BuildMoreScenery\(\);[\s\S]*?while \(_physicsAccumulator", physics);
-            Assert.Matches(@"if \(Game\.Scene == _sceneryScene && Game\.SceneryShown == _sceneryShown\) return;\s*\n[\s\S]*?_scenery\?\.Remove\(\);\s*\n\s*BuildSceneColliders\(\);", physics);
-            Assert.Matches(@"private void BuildSceneColliders\(\)\s*\{[^}]*?_sceneryScene = Game\.Scene;\s*\n\s*_sceneryShown = Game\.SceneryShown;[^}]*?if \(_test\.NoSceneColliders\) return;", physics);
+            Assert.Matches(@"if \(Game\.Scene == _sceneryScene && Game\.SceneryShown == _sceneryShown && Game\.SceneFineMeshes == _sceneryFine\) return;\s*\n[\s\S]*?_scenery\?\.Remove\(\);\s*\n\s*BuildSceneColliders\(\);", physics);
+            Assert.Matches(@"private void BuildSceneColliders\(\)\s*\{[^}]*?_sceneryScene = Game\.Scene;\s*\n\s*_sceneryShown = Game\.SceneryShown;\s*\n\s*_sceneryFine = Game\.SceneFineMeshes;[^}]*?if \(_test\.NoSceneColliders\) return;", physics);
         }
 
         /// <summary>One frame of the Game's cull over a list, with the litter: what <c>GameplayScreen.RemoveFallenBalls</c> does.</summary>

@@ -1407,6 +1407,13 @@ namespace BS3D
         internal bool TryGetSceneSolids(out SceneSolids solids) => TryGetSceneSolids(_scene, out solids);
 
         /// <summary>
+        /// Whether the scene draws High and Ultra's planting (<see cref="SceneRenderer.FineMeshes"/>): the forest's and the
+        /// aurora's wood is the tier's (#1345), more trees on High than on Medium, so a level's colliders follow a tier
+        /// changed under it (<c>GameplayScreen.FollowSceneChange</c>).
+        /// </summary>
+        internal bool SceneFineMeshes => _sceneRenderer?.FineMeshes == true;
+
+        /// <summary>
         /// The same of any scene: the benchmark's physics segment hangs a level whose scene is not the one on screen.
         /// <para>
         /// <b>A city's towers are this class's own to hand out</b> (#1344): no backdrop holds a city, the Game does

@@ -106,6 +106,7 @@ namespace BS3D.Screens
             _litter = null;
             _sceneryScene = Game.Scene;
             _sceneryShown = Game.SceneryShown;
+            _sceneryFine = Game.SceneFineMeshes;
 
             if (_test.NoSceneColliders) return;
 
@@ -132,9 +133,9 @@ namespace BS3D.Screens
                 + (waited < 1.0 ? "" : FormattableString.Invariant($", after {waited:0} ms waiting for the scene's outline")));
         }
 
-        //The scene and the Scenery row the scenery's colliders were built for (FollowSceneChange)
+        //The scene, the Scenery row and the tier's planting the scenery's colliders were built for (FollowSceneChange)
         private SceneKind _sceneryScene;
-        private bool _sceneryShown;
+        private bool _sceneryShown, _sceneryFine;
 
         /// <summary>
         /// The colliders follow the scene that is drawn (#1344; the owner: "when I pause, change the scene with Scene and
@@ -142,13 +143,15 @@ namespace BS3D.Screens
         /// change what is drawn under a running level, and the outline read when the level was built stayed the old
         /// scene's: a ball stopped against a tower that was no longer there and fell through the hill that was. Asked on
         /// the first frame that steps the world after the change, so a pause that walks through several scenes builds
-        /// only the one it leaves on. What lay on the old scenery falls (<see cref="SceneColliders.Remove"/>).
+        /// only the one it leaves on. What lay on the old scenery falls (<see cref="SceneColliders.Remove"/>). A Quality step
+        /// over the line between Medium and High is followed too (#1345): the forest's and the aurora's wood is the tier's.
         /// </summary>
         private void FollowSceneChange()
         {
-            if (Game.Scene == _sceneryScene && Game.SceneryShown == _sceneryShown) return;
+            if (Game.Scene == _sceneryScene && Game.SceneryShown == _sceneryShown && Game.SceneFineMeshes == _sceneryFine) return;
 
-            Console.WriteLine($"[colliders] the scene is {Game.Scene} now{(Game.SceneryShown ? "" : ", the scenery off")}: "
+            Console.WriteLine($"[colliders] the scene is {Game.Scene} now{(Game.SceneryShown ? "" : ", the scenery off")}"
+                + $"{(Game.SceneFineMeshes == _sceneryFine ? "" : Game.SceneFineMeshes ? ", High's planting" : ", Low's planting")}: "
                 + $"{_scenery?.Statics ?? 0} statics of {_sceneryScene}'s outline taken out");
 
             _scenery?.Remove();
