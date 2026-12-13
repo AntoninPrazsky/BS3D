@@ -78,10 +78,13 @@ namespace BS3D.Screens
 
         /// <summary>
         /// How much simulated time the balls' shutter covers this frame: the whole shutter, or nothing when the world did
-        /// not step at all this frame (the pause, a page over a finished level that has stopped it).
+        /// not step at all this frame (the pause, a page over a finished level that has stopped it) or is held still under
+        /// the glance at the barrel (#1358). The smear is each body's velocity over the shutter, and a held body keeps its
+        /// velocity: read off the last step alone, the frozen balls stayed smeared for the glance's first quarter second
+        /// (review pass 25, #400).
         /// </summary>
         private float BallShutterSeconds =>
-            WallClock - _simulatedAt < 0.25f ? MotionBlur.SHUTTER_SECONDS : 0f;
+            !WorldHeldByGlance && WallClock - _simulatedAt < 0.25f ? MotionBlur.SHUTTER_SECONDS : 0f;
 
         /// <summary>
         /// Takes this frame's poses into their records and reads each back a shutter ago. Called before the balls are

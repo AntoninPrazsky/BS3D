@@ -215,17 +215,28 @@ if ((Split-Path $Exe -Leaf) -ieq 'BS3D.exe') {
 $id = [QuietCapture.Launcher4]::Start($Exe, $Arguments, $startedFrom, $StdOut, -not $Visible)
 if ($id -le 0) { throw "CreateProcess failed with Win32 error $(-$id)." }
 
+#The whole PNGs this run has written so far, oldest first
+function Get-Frames {
+    if (-not (Test-Path $screenshots)) { return @() }
+    return @(Get-ChildItem $screenshots -Filter *.png |
+        Where-Object { $_.LastWriteTime -gt $started -and (Test-PngReady $_.FullName) } | Sort-Object LastWriteTime)
+}
+
 $frames = @()
 $endedByItself = $false
 try {
     while (((Get-Date) - $started).TotalSeconds -lt $Timeout) {
         Start-Sleep -Milliseconds 500
-        if (Test-Path $screenshots) {
-            $frames = @(Get-ChildItem $screenshots -Filter *.png |
-                Where-Object { $_.LastWriteTime -gt $started -and (Test-PngReady $_.FullName) } | Sort-Object LastWriteTime)
-        }
+        $frames = @(Get-Frames)
         if ($frames.Count -ge $Shots) { break }
-        if (-not (Get-Process -Id $id -ErrorAction SilentlyContinue)) { $endedByItself = $true; break }
+        if (-not (Get-Process -Id $id -ErrorAction SilentlyContinue)) {
+            #Listed once more: a run that ends itself (a shot, then Escape) can write its last frame and exit between the
+            #listing above and this look at the process, and that frame would be missed and the run called a failure
+            #(review pass 25, #400)
+            $frames = @(Get-Frames)
+            $endedByItself = $frames.Count -lt $Shots
+            break
+        }
     }
 }
 finally {

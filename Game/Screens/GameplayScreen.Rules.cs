@@ -1292,7 +1292,7 @@ namespace BS3D.Screens
             XZLevel size = XZLevel.FromArray(_physicsBalls);
             lowestBallY = float.MaxValue;
             lowestBallAt = Vector3.Zero;
-            _netCrossingCount = 0;
+            ForgetNetCrossings();
 
             //A ball the net goes through: its centre within a radius of the plane, which is the ball the beams cut
             float netY = _laserGrid.PlaneY, reach = BallsConstraintsBuilder.BALL_RADIUS;
@@ -1311,9 +1311,24 @@ namespace BS3D.Screens
                             lowestBallAt = at.ToXna();
                         }
 
-                        if (MathF.Abs(at.Y - netY) < reach && _netCrossingCount < _netCrossings.Length)
-                            _netCrossings[_netCrossingCount++] = at.ToXna();
+                        if (MathF.Abs(at.Y - netY) < reach)
+                        {
+                            //An even sample over a sheet wider than the list, not its first rows (review pass 25, #400)
+                            Vector3 cut = at.ToXna();
+                            _netCrossingSum += cut;
+                            int slot = EvenSample.Slot(++_netCrossingsSeen, _netCrossings.Length);
+                            if (slot >= 0) _netCrossings[slot] = cut;
+                        }
                     }
+
+            _netCrossingCount = Math.Min(_netCrossingsSeen, _netCrossings.Length);
+        }
+
+        /// <summary>No ball in the net: the list, its count and the sum of them all, emptied together.</summary>
+        private void ForgetNetCrossings()
+        {
+            _netCrossingCount = _netCrossingsSeen = 0;
+            _netCrossingSum = Vector3.Zero;
         }
 
         /// <summary>
@@ -1323,10 +1338,8 @@ namespace BS3D.Screens
         /// </summary>
         private Vector3 NetCrossingPoint(Vector3 lowest)
         {
-            Vector3 sum = Vector3.Zero;
-            for (int i = 0; i < _netCrossingCount; i++) sum += _netCrossings[i];
-
-            Vector3 under = _netCrossingCount > 0 ? sum / _netCrossingCount : lowest;
+            //The middle of them all, not of the sample: the sum is taken over every ball the walk found in the net
+            Vector3 under = _netCrossingsSeen > 0 ? _netCrossingSum / _netCrossingsSeen : lowest;
             return new Vector3(under.X, _laserGrid.PlaneY, under.Z);
         }
 
@@ -1714,8 +1727,14 @@ namespace BS3D.Screens
             //no shot worth still showing.
             _smears.Clear();
 
-            //But not the sparks of the net that lost the level: it goes on cutting the cluster under the page (#1354)
-            if (!_laserGrid.HoldsTheLoss) _lineSparks.Clear();
+            //But not the sparks of the net that lost the level: it goes on cutting the cluster under the page (#1354). Under any other
+            //page the crossings go with them, or the rest of this frame's update threw a last burst from them that burned on under
+            //the page (review pass 25, #400)
+            if (!_laserGrid.HoldsTheLoss)
+            {
+                _lineSparks.Clear();
+                ForgetNetCrossings();
+            }
 
             //The figures are handed over as a SNAPSHOT taken now, not read by the screen when it draws. The
             //level does not stop the instant it is cleared — the collapse is held for a beat and a player who

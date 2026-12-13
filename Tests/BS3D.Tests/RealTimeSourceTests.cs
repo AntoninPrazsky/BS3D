@@ -201,6 +201,11 @@ namespace BS3D.Tests
             string lost = Repository.Body(Repository.Code("Game", "Screens", "GameplayScreen.Rules.cs"), "private void CheckLevelLost(");
             Assert.Matches(@"if \(!mayLose\)\s*\{\s*if \(heldStill && _run\.LineWatch\.Cutting\)\s*HoldLineDanger\(_run\.LineWatch\.BelowLineSeconds / CLUSTER_BELOW_LINE_GRACE\);\s*return;", lost);
 
+            //And the balls' motion smear, which is each body's held velocity over the shutter, stands still with them (review pass
+            //25, #400): smeared off the last step alone, the frozen balls stayed blurred for the glance's first quarter second
+            string motion = Repository.Code("Game", "Screens", "GameplayScreen.Motion.cs");
+            Assert.Matches(@"private float BallShutterSeconds =>\s*!WorldHeldByGlance && ", motion);
+
             //Seen to fire: the step's gate taken away, and the sparks' block opened up
             string[] stepUngated = lines.Select(line => line.Replace("if (!_releasePending && !worldHeld)", "if (!_releasePending)")).ToArray();
             Assert.Contains("StepPhysics", UngatedWorldCalls(stepUngated, out _));

@@ -64,6 +64,9 @@ namespace BS3D.Effects
         private readonly Vector3[] _fallingAt = new Vector3[MAX_FALLING_KEPT];
         private readonly float[] _fallingNear = new float[MAX_FALLING_KEPT];
         private int _fallingCount;
+
+        //How many falling balls in the net's own band (all of them equally near, 1) this frame has met
+        private int _inBand;
         private float _nearest;
 
         private float _netY, _cornerX, _cornerZ;
@@ -86,7 +89,7 @@ namespace BS3D.Effects
             _netY = netY;
             _cornerX = cornerX;
             _cornerZ = cornerZ;
-            _fallingCount = 0;
+            _fallingCount = _inBand = 0;
             _nearest = 0f;
             Array.Clear(_spots);
         }
@@ -103,6 +106,20 @@ namespace BS3D.Effects
             if (near <= 0f) return;
 
             _nearest = MathF.Max(_nearest, near);
+
+            //Every ball in the net's own band is as near as can be (1), so once they fill the kept the rest of them are an even
+            //draw over them all, not the first the list met: a layer of a big release falling through is tinted across its width
+            //(review pass 25, #400)
+            if (near >= 1f)
+            {
+                _inBand++;
+                if (_fallingCount == MAX_FALLING_KEPT && _fallingNear[MAX_FALLING_KEPT - 1] >= 1f)
+                {
+                    int pick = EvenSample.Slot(_inBand, MAX_FALLING_KEPT);
+                    if (pick >= 0) _fallingAt[pick] = at;
+                    return;
+                }
+            }
 
             //Insertion into the few kept, nearest first; a ball nearer than none of them, with no room left, is dropped
             int slot = _fallingCount;

@@ -125,6 +125,27 @@ namespace BS3D.Tests
         }
 
         [Fact]
+        public void A_layer_wider_than_the_kept_falling_through_the_band_is_spotted_across_its_whole_width()
+        {
+            //A 9 x 9 layer (81 balls, more than MAX_FALLING_KEPT) in the net's own band, every ball as near as can be, met row by
+            //row: kept as the first 48 it met, the blue spots stood over its first five rows alone (review pass 25, #400)
+            Vector3[] layer = new Vector3[81];
+            for (int i = 0; i < layer.Length; i++) layer[i] = new Vector3(i / 9 - 4f, NET_Y + 0.1f, i % 9 - 4f);
+            Assert.True(layer.Length > LaserNetSpots.MAX_FALLING_KEPT);
+
+            LaserNetSpots spots = Spots(1f, layer);
+            float minX = float.MaxValue, maxX = float.MinValue;
+            foreach (Vector4 spot in spots.Spots)
+            {
+                if (spot.W >= 0f) continue;
+                minX = MathF.Min(minX, spot.X);
+                maxX = MathF.Max(maxX, spot.X);
+            }
+
+            Assert.True(maxX - minX >= 7f, $"the blue spots span {maxX - minX} of the layer's 8 across its rows");
+        }
+
+        [Fact]
         public void The_cut_and_the_falling_balls_share_the_array_and_the_nearest_falling_balls_are_kept()
         {
             Vector3[] cuts = new Vector3[20];

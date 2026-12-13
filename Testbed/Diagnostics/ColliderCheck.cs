@@ -266,7 +266,6 @@ namespace Testbed.Diagnostics
             return false;
         }
 
-        //How far a point stands off a box: nothing inside it
         /// <summary>
         /// A slope a ball should not stop on, in degrees: the ground lets a ball that has stopped go on any slope over
         /// about 4.8° (<see cref="SceneColliders.ROLLING_RESISTANCE"/>), so one at rest on ground steeper than this is held
@@ -283,6 +282,7 @@ namespace Testbed.Diagnostics
             return MathHelper.ToDegrees(MathF.Atan(MathF.Sqrt(dx * dx + dz * dz)));
         }
 
+        //How far a point stands off a box: nothing inside it
         private static float Off(in SolidBox box, Vector3 point)
         {
             Vector3 local = Vector3.Transform(point - box.Centre, Quaternion.Conjugate(box.Orientation));
