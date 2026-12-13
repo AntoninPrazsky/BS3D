@@ -25,6 +25,28 @@ namespace Prazsky.Core.Render
         /// <summary>The blocks, the bombs and the cones, in draw order.</summary>
         public ScatterBucket[] Buckets { get; }
 
+        /// <summary>
+        /// What of the field a ball meets (#1345, <see cref="SceneSolids"/>), recorded as it is planted: every block that stands
+        /// <see cref="SceneSolids.MIN_RISE"/> out of the ground as a cylinder tilted with it (<see cref="BlockSolid"/>, the
+        /// Moon's rule) and every bomb by the boulders' (<see cref="SavannaScatter.TryRockSolid"/>). High and Ultra's fractured
+        /// rocks stand on the same instances, so the outline is the same on every tier.
+        /// </summary>
+        public IReadOnlyCollection<SolidCylinder> SolidCylinders { get; }
+
+        /// <summary>The spatter cones' surfaces as <see cref="SceneSolids.Triangles"/>: each cone's flank and its crater, the
+        /// lathe's profile without its wobble (<see cref="AddConeSurface"/>).</summary>
+        public IReadOnlyCollection<Vector3> SolidTriangles { get; }
+
+        //How far under its origin a block's collider is carried, in its own units
+        private const float BLOCK_FOOT = 0.5f;
+
+        //The spatter cone's profile (radius, height) at a unit's base and height, from its foot to the middle of its crater's
+        //floor: the lathe below draws it, with a wobble of a tenth on top
+        private static readonly (float Radius, float Y)[] CONE_PROFILE = { (1f, 0.02f), (0.62f, 0.45f), (0.30f, 1f), (0.22f, 0.86f), (0f, 0.72f) };
+
+        //Where the profile turns from the flank (air outside and above) to the crater (air inside and above)
+        private const int CONE_RIM = 2;
+
         //Fresh basalt, nearly black, and the grey-brown it weathers and dusts to; the cones are the same rock, scoriated.
         //Dark: at 0.03-0.055 under the night dome's ambient the first cut read paler than the crust it lay on
         private static readonly Vector3 BASALT = new(0.028f, 0.026f, 0.025f);
@@ -46,10 +68,12 @@ namespace Prazsky.Core.Render
             //--- The blocks: six jagged, flat-faced shapes (BlockMesh). ⚠ The first cut used the boulders' RockMesh, a
             //lathe, and every block came out a smooth dome - a field of mushroom caps, where aa rubble is all edges
             var blockMeshes = new UploadedMesh[6];
+            var blockSolids = new BlockSolid[blockMeshes.Length];
             var blockInstances = new List<ModelInstance>[6];
+            var solids = new List<SolidCylinder>();
             for (int m = 0; m < blockMeshes.Length; m++)
             {
-                blockMeshes[m] = Own(BlockMesh(device, rng));
+                blockMeshes[m] = Own(BlockMesh(device, rng, out blockSolids[m]));
                 blockInstances[m] = new List<ModelInstance>();
             }
 
@@ -103,6 +127,14 @@ namespace Prazsky.Core.Render
                     into[variant].Add(new ModelInstance(world, new Vector4(dust, jitter, 0f, 0f)));
 
                     bool block = into == blockInstances;
+                    if (block)
+                    {
+                        BlockSolid shape = blockSolids[variant];
+                        if ((shape.Top - sink) * size >= SceneSolids.MIN_RISE)
+                            solids.Add(SolidCylinder.Standing(world, shape.Bottom - BLOCK_FOOT, shape.Top, shape.Radius));
+                    }
+                    else if (SavannaScatter.TryRockSolid(bombMeshes[variant], world, height, out SolidCylinder bomb)) solids.Add(bomb);
+
                     int density = FracturedRockSet.Density(size * (block ? FracturedRockSet.BLOCK_REACH : FracturedRockSet.BOULDER_REACH));
                     (block ? fineBlocks : fineBombs)[variant, density].Add(new ModelInstance(world, new Vector4(dust, jitter, size * sink, 0f)));
                     i++;
@@ -149,7 +181,39 @@ namespace Prazsky.Core.Render
                     dapple: 0.35f, bark: 0.5f, detailOnly: false)));
             }
 
+            var surface = new SolidSurface();
+            foreach ((Vector3 Foot, float Radius, float Height) cone in cones) AddConeSurface(cone, surface);
+
             Buckets = buckets.ToArray();
+            SolidCylinders = solids;
+            SolidTriangles = surface.Points;
+        }
+
+        /// <summary>
+        /// A spatter cone's surface as a ball meets it (#1345): its flank solid from outside and above, its crater from inside
+        /// and above, so a ball that falls into the crater lies on its floor. Sixteen facets round, as the lathe has.
+        /// </summary>
+        internal static void AddConeSurface((Vector3 Foot, float Radius, float Height) cone, SolidSurface into)
+        {
+            const int SEGMENTS = 16;
+            Vector3 At(float radius, float y, float angle) =>
+                cone.Foot + new Vector3(radius * cone.Radius * MathF.Cos(angle), y * cone.Height, radius * cone.Radius * MathF.Sin(angle));
+
+            for (int ring = 0; ring + 1 < CONE_PROFILE.Length; ring++)
+            {
+                (float r0, float y0) = CONE_PROFILE[ring];
+                (float r1, float y1) = CONE_PROFILE[ring + 1];
+                float outward = ring < CONE_RIM ? 1f : -1f;
+                for (int i = 0; i < SEGMENTS; i++)
+                {
+                    float a0 = MathHelper.TwoPi * i / SEGMENTS, a1 = MathHelper.TwoPi * (i + 1) / SEGMENTS, mid = (a0 + a1) * 0.5f;
+                    //The air: off the band's middle, out of the flank or into the crater, and up
+                    float rMid = (r0 + r1) * 0.5f, yMid = (y0 + y1) * 0.5f;
+                    Vector3 air = At(MathF.Max(rMid + outward * 0.2f, 0f), yMid + 0.3f, mid);
+                    if (r1 > 0f) into.Facing(At(r0, y0, a0), At(r1, y1, a0), At(r1, y1, a1), air);
+                    into.Facing(At(r0, y0, a0), At(r1, y1, a1), At(r0, y0, a1), air);
+                }
+            }
         }
 
         /// <summary>
