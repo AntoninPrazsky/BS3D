@@ -23,7 +23,7 @@ namespace Prazsky.Core.Render
         //The bank the island sits in (#646, #608's in this scene's own sand), through the shared plant material
         private readonly PlantPass _plants;
         private IslandBermPlanting _berm;
-        private const int BERM_SEED = 9500;
+        internal const int BERM_SEED = 9500;
 
         private readonly GraphicsDevice _graphicsDevice;
 
@@ -93,6 +93,10 @@ namespace Prazsky.Core.Render
         //Every palm's and waterline rock's figure, for a host keeping a camera out of the grove (#559).
         private PlantFigure[] _palmFigures = Array.Empty<PlantFigure>();
         private PlantFigure[] _tropicalRockFigures = Array.Empty<PlantFigure>();
+
+        //What of the beach a ball meets (#1345), recorded as it is planted: the palms' trunks and the waterline's rocks that
+        //stand out of the sand (SavannaScatter.TryRockSolid). The scrub, the grass, the driftwood and the root mats are not
+        private readonly List<SolidCylinder> _solidCylinders = new();
 
         //The waterline's rocks: the stone (RockMesh) and its moss cap (a LatheMesh over the same
         //profile family, on its own irregularity phase so the moss edge reads ragged against the
@@ -374,6 +378,7 @@ namespace Prazsky.Core.Render
         private void BuildTropicalBuffers()
         {
             DisposeTropical();
+            _solidCylinders.Clear();
 
             TropicalTerrainConfig terrain = _tropicalConfig.Terrain;
             PalmConfig palms = _tropicalConfig.Palms;
@@ -577,6 +582,7 @@ namespace Prazsky.Core.Render
 
                 standing.Add(new ScatterSpacing.Footprint(x, z, halfWidth));
                 palmBuckets[variant].Add(new ModelInstance(world, Vector4.Zero));
+                mesh.AddTrunkSolids(world, _solidCylinders);
                 AddPalmFoot(footBuckets, x, z, mesh.FootRadius * sizeScale);
                 //The figure's stem is the chord from the root to the crown; the trunk bows off that chord by a
                 //fraction of how far the crown stands off the root, so the stem is widened by that much.
@@ -638,6 +644,9 @@ namespace Prazsky.Core.Render
                 int rockVariant = rng.Next(ROCK_VARIANTS);
                 rockBuckets[rockVariant].Add(new ModelInstance(world, Vector4.Zero));
                 rockFigures.Add(PlantFigure.Of(_tropicalRockMeshes[rockVariant].BoundingSphere, world, 0f));
+                if (SavannaScatter.TryRockSolid(_tropicalRockMeshes[rockVariant], world, (px, pz) => TerrainMirror.Tropical(px, pz, _tropicalConfig),
+                    out SolidCylinder rockSolid))
+                    _solidCylinders.Add(rockSolid);
             }
 
             //--- Planting the dressing (#445) ---------------------------------------------------------
@@ -1266,6 +1275,16 @@ namespace Prazsky.Core.Render
         {
             effect = _tropicalEffect;
             mirror = (x, z) => TerrainMirror.Tropical(x, z, _tropicalConfig);
+            return true;
+        }
+
+        /// <inheritdoc/>
+        public override bool TryGetSolids(out SceneSolids solids)
+        {
+            //The sand as the grid draws it under the drift against the drum, the far shore round the lagoon and its bed under
+            //the water, and the palms' trunks and the waterline's rocks (#1345). A ball in the lagoon sinks to its bed out of
+            //sight under the opaque water, with no splash: the water's own ruling, as the sea's, is the owner's
+            solids = SceneSolids.Tropical(_tropicalConfig, BERM_SEED + Services.SeedOffset).With(null, _solidCylinders, null);
             return true;
         }
 

@@ -20,13 +20,13 @@ Pravidla:
 
 ---
 
-## 2026-12-13 — #1345 kolize: Měsíc, outback, savana, polární led — notebook ThinkPad, Claude Code
+## 2026-12-13 — #1345 kolize: Měsíc, outback, savana, polární led, tropy — notebook ThinkPad, Claude Code
 
-- Hotovo: Měsíc (f4f9e349: pláň podle mřížky, kameny vyčnívající aspoň `SceneSolids.MIN_RISE`, tyč vlajky), outback (6910131f: zem se skalními útvary, kmeny, odpadlé bloky) a savana (kmeny akácií, baobabů a palem, termitiště, balvany včetně kamenů ohnišť). `collidercheck` PASS ve všech třech.
-- ⚠ Kopjový balvan posazený na okraji většího visel nad mezerou (kolize spodního je užší než kámen): `TryRockSolid` ho protáhne do země. Kámen u ostrova zasypaný náspem se měří proti zemi i s náspem (`Stand`). Obojí našel `SavannaSolidsTests`.
-- ⚠ Útes outbacku je jedna vzdálená ploška; test země nepouští kuličku pod ní (`OnACliff`, ohyb terénu, ne sklon).
-- Polární led: zem z mřížky (`PolarBackdrop.DrawnGround`), tábor jako krabice a válce (`PolarPlanting.Solids`), usazený na přesné zrcadlo jako při stavbě.
-- Zbývá: tropy, sopka, Mars (nemá zrcadlo), moře (čeká na pravidlo pro vodu), Potato.
+- Hotovo, `collidercheck` PASS všude: Měsíc (pláň z mřížky, kameny nad `SceneSolids.MIN_RISE`, tyč vlajky), outback (zem s útvary, kmeny, bloky), savana (kmeny, termitiště, balvany i ohniště), polární led (zem z mřížky, tábor jako krabice a válce), tropy (kmeny palem jako pět válců podél ohybu, skály u vody).
+- ⚠ Kopjový balvan na užší kolizi spodního visel nad mezerou: `TryRockSolid` ho protáhne do země; kámen u ostrova se měří i s náspem. Našel to `SavannaSolidsTests`.
+- ⚠ Útes outbacku je jedna vzdálená ploška: test země pod ní kuličku nepouští (`OnACliff`).
+- ⚠ V laguně kulička klesne pod neprůhlednou vodu bez šplouchnutí; voda (i moře) čeká na majitele.
+- Zbývá: sopka, Mars (nemá zrcadlo), moře, Potato.
 
 ## 2026-12-13 — #1345 kolize scenérie, les — notebook ThinkPad, Claude Code
 

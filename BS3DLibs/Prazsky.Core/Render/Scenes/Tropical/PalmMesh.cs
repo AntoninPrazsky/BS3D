@@ -87,11 +87,53 @@ namespace Prazsky.Core.Render
             Random rng = new(seed);
             (Vector3 bowDir, float bow, Vector3 crown) = Bow(height, rng);
             Crown = crown;
+            _trunkRadius = trunkRadius;
+            _height = height;
+            _bowDir = bowDir;
+            _bow = bow;
             FrondReach = frondLength * 1.15f;
             FootRadius = trunkRadius * 1.55f;
 
             Wood = new WoodMesh(device, trunkRadius, height, bowDir, bow, crown, rng);
             Fronds = new FrondMesh(device, crown, frondLength, rng);
+        }
+
+        private readonly float _trunkRadius, _height, _bow;
+        private readonly Vector3 _bowDir;
+
+        //Where along the trunk (0 at its root, 1 at the crown) its solid spans meet: short where the root flares, longer up it
+        private static readonly float[] TRUNK_SPANS = { 0f, 0.1f, 0.3f, 0.55f, 0.8f, 1f };
+
+        /// <summary>
+        /// The trunk as a ball meets it (#1345, <see cref="SceneSolids"/>): straight spans along its bow, from its foot under the
+        /// sand to the crown, each as wide as the trunk at its middle, carried into the world by the palm's
+        /// <paramref name="world"/>. The boot and the fronds are not solid.
+        /// </summary>
+        public void AddTrunkSolids(in Matrix world, List<SolidCylinder> into) => AddTrunkSolids(_trunkRadius, _height, _bowDir, _bow, world, into);
+
+        /// <summary>The trunk's solid spans of the palm the constructor would build with these arguments, in its own space, with
+        /// no device: what a test holds against <see cref="WoodGeometry"/>.</summary>
+        internal static List<SolidCylinder> TrunkSolids(float trunkRadius, float height, int seed)
+        {
+            (Vector3 bowDir, float bow, _) = Bow(height, new Random(seed));
+            var solids = new List<SolidCylinder>();
+            AddTrunkSolids(trunkRadius, height, bowDir, bow, Matrix.Identity, solids);
+            return solids;
+        }
+
+        private static void AddTrunkSolids(float trunkRadius, float height, Vector3 bowDir, float bow, in Matrix world, List<SolidCylinder> into)
+        {
+            //The trunk's path at t, as the wood is swept along it (WoodMesh.Compose)
+            Vector3 Centre(float t) => bowDir * (bow * t * t) + Vector3.Up * (height * t);
+
+            float scale = new Vector3(world.M11, world.M12, world.M13).Length();
+            for (int i = 0; i + 1 < TRUNK_SPANS.Length; i++)
+            {
+                float t0 = TRUNK_SPANS[i], t1 = TRUNK_SPANS[i + 1];
+                Vector3 from = i == 0 ? Vector3.Down * (trunkRadius * WoodMesh.FOOT_SINK) : Centre(t0);
+                float radius = (WoodMesh.RootRadius(trunkRadius, t0) + WoodMesh.RootRadius(trunkRadius, t1)) * 0.5f;
+                into.Add(SolidCylinder.Between(Vector3.Transform(from, world), Vector3.Transform(Centre(t1), world), radius * scale));
+            }
         }
 
         /// <summary>
@@ -236,7 +278,7 @@ namespace Prazsky.Core.Render
             public BoundingSphere BoundingSphere { get; }
 
             /// <summary>How far under the ground the trunk runs on, in trunk radii (the skirt under the foot ring).</summary>
-            private const float FOOT_SINK = 1.2f;
+            internal const float FOOT_SINK = 1.2f;
 
             public WoodMesh(GraphicsDevice device, float trunkRadius, float height, Vector3 bowDir,
                 float bow, Vector3 crown, Random rng)
@@ -390,7 +432,7 @@ namespace Prazsky.Core.Render
             //The ring scars are not in the radius any more (#557): at eight to a trunk they were eight gentle
             //bulges nobody could see, where a real trunk carries a scar every few centimetres. They are
             //Palm.fx's now, band-limited, at the density a trunk actually has.
-            private static float RootRadius(float trunkRadius, float t)
+            internal static float RootRadius(float trunkRadius, float t)
             {
                 float foot = 1f - t;
                 foot *= foot * foot;

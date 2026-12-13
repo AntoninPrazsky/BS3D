@@ -323,6 +323,17 @@ namespace Prazsky.Core.Render
         /// bank.</summary>
         internal static SceneSolids Polar(PolarSceneConfig config) => new(PolarBackdrop.DrawnGround(config));
 
+        /// <summary>The tropical beach as the grid draws it (<see cref="TropicalBackdrop.DrawnGround"/>), its lagoon's bed and far
+        /// shore included, under the sand the wind drifted against the drum (<see cref="IslandBerm"/> off the exact field, as
+        /// the drift is built).</summary>
+        /// <param name="bankSeed">The seed the drift was built with.</param>
+        internal static SceneSolids Tropical(TropicalSceneConfig config, int bankSeed)
+        {
+            Func<float, float, float> drawn = TropicalBackdrop.DrawnGround(config);
+            Func<float, float, float> exact = (x, z) => TerrainMirror.Tropical(x, z, config);
+            return new SceneSolids((x, z) => MathF.Max(drawn(x, z), IslandBerm.SurfaceY(exact, bankSeed, x, z)));
+        }
+
         /// <summary>The savanna: its plain under the bank, whose seed is the planting's (<see cref="SavannaScatter"/>).</summary>
         /// <param name="bankSeed">The seed the bank was built with.</param>
         internal static SceneSolids Savanna(SavannaSceneConfig config, int bankSeed) =>
