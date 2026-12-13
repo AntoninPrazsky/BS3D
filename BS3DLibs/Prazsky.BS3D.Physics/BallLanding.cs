@@ -128,10 +128,18 @@ namespace Prazsky.BS3D.Physics
         /// </summary>
         public readonly ShotPush.Result Push;
 
+        /// <summary>
+        /// For a landing on the field's top level, how far open its glass socket stood as it was made (#1352,
+        /// <see cref="BallsConstraintsBuilder.CeilingSocketGap"/>): the haul the solver then makes, up to the glass, of the
+        /// ball and the group it joined. Null for any other cell. What the shot log prints; nothing plays off it.
+        /// </summary>
+        public readonly float? GlassGap;
+
         public BallLanding(BallsReleased released, Vector3 world, BallType type, XZLevel cell, int coloured = 0,
             int thawed = 0, IReadOnlyList<Detonation> detonations = null, BallKind kind = BallKind.Normal,
-            Vector3 shotDirection = default, ShotPush.Result push = default, int colouredReleased = 0)
+            Vector3 shotDirection = default, ShotPush.Result push = default, int colouredReleased = 0, float? glassGap = null)
         {
+            GlassGap = glassGap;
             ColouredReleased = colouredReleased;
             Push = push;
             Released = released;

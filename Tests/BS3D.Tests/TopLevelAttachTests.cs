@@ -67,6 +67,49 @@ namespace BS3D.Tests
             hung.Run(1f);
 
             Vector3 rest = hung.Map.GetRealCenteredPosition(cell) + hung.WorldOffset;
+            PhysicsBall landed = Land(hung, cell, neighbour, rest, useWorldOffset, out _);
+
+            hung.Run(SETTLE_SECONDS);
+
+            System.Numerics.Vector3 actual = landed.BallReference.Pose.Position
+                - hung.Balls[neighbour.X, neighbour.Z, neighbour.Level].BallReference.Pose.Position;
+            Vector3 lattice = hung.Map.GetRealCenteredPosition(cell) - hung.Map.GetRealCenteredPosition(neighbour);
+
+            return (actual.ToXna() - lattice).Length();
+        }
+
+        /// <summary>
+        /// The glass socket's gap as the attach makes it (#1352): how far a top-level landing is put from its glass rest is
+        /// how far the solver will haul it, and the group it joins, up to the plate. At its cell's rest the socket starts
+        /// shut; put a unit low, as a landing beside a sagging ball is, it starts a unit open, and the attach says so.
+        /// </summary>
+        [Theory]
+        [InlineData(0f)]
+        [InlineData(1f)]
+        [InlineData(2.5f)]
+        public void A_top_level_landing_says_how_far_open_its_glass_socket_starts(float low)
+        {
+            using HungLevel hung = HungLevel.FromLevelFile(Shipped.Level(LEVEL), LATERAL);
+            Assert.True(TryFindFreeTopCell(hung.Map, out XZLevel cell, out XZLevel neighbour));
+            hung.Run(1f);
+
+            //The glass rest, which is not the lattice's place: the plate's CLEARANCE holds the top level a unit over it
+            Vector3 ideal = hung.Map.GetRealCenteredPosition(cell) + hung.WorldOffset;
+            Vector3 at = new(ideal.X, BallsConstraintsBuilder.CeilingRestY(hung.Ceiling.Pose.Position.Y) - low, ideal.Z);
+            Land(hung, cell, neighbour, at, useWorldOffset: true, out float? gap);
+
+            Assert.True(gap.HasValue, "a top-level landing made no glass socket");
+            Assert.InRange(gap.Value, low - 0.02f, low + 0.02f);
+        }
+
+        /// <summary>
+        /// Lands one ball at <paramref name="at"/> in <paramref name="cell"/> exactly as SagProbe lands a shot (a body there,
+        /// placed in the map and the array, then <see cref="BallsConstraintsBuilder.AttachBallToStructure"/>), with the type
+        /// of <paramref name="neighbour"/>. <paramref name="glassGap"/> is what the attach returned.
+        /// </summary>
+        private static PhysicsBall Land(HungLevel hung, XZLevel cell, XZLevel neighbour, Vector3 at, bool useWorldOffset, out float? glassGap)
+        {
+            Vector3 rest = at;
 
             BodyHandle handle = hung.World.Simulation.Bodies.Add(BodyDescription.CreateDynamic(
                 rest.ToNumerics(),
@@ -87,16 +130,10 @@ namespace BS3D.Tests
             hung.Map.PutBallAt((byte)cell.X, (byte)cell.Z, (byte)cell.Level, type);
             hung.Balls[cell.X, cell.Z, cell.Level] = landed;
 
-            BallsConstraintsBuilder.AttachBallToStructure(landed, hung.Balls, hung.Map, hung.World.Simulation,
+            glassGap = BallsConstraintsBuilder.AttachBallToStructure(landed, hung.Balls, hung.Map, hung.World.Simulation,
                 hung.Ceiling, useWorldOffset ? hung.WorldOffset.ToNumerics() : System.Numerics.Vector3.Zero);
 
-            hung.Run(SETTLE_SECONDS);
-
-            System.Numerics.Vector3 actual = landed.BallReference.Pose.Position
-                - hung.Balls[neighbour.X, neighbour.Z, neighbour.Level].BallReference.Pose.Position;
-            Vector3 lattice = hung.Map.GetRealCenteredPosition(cell) - hung.Map.GetRealCenteredPosition(neighbour);
-
-            return (actual.ToXna() - lattice).Length();
+            return landed;
         }
 
         /// <summary>
