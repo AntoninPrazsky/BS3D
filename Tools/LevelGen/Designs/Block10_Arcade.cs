@@ -23,15 +23,15 @@ namespace BS3D.Tools.LevelGen
         //slot reel, a donut, a globe - so the picture is read by walking the gun round the level and no
         //single vantage shows the whole of it. Nothing here is a wall.
         //
-        //EVERY SOLID IS HOLLOW: the layout is its SURFACE, and what stands inside it is FURNITURE, not fill.
-        //Two things follow. A body that fills the frame costs the ball count of an ordinary level rather than
-        //of a quarry (a solid ten-cell cube is 1200 balls; its shell is 560), and the first panel to come away
-        //opens a window into an empty room, which is what makes a level read as an object rather than as a
-        //mass. The sentence said "nothing stands inside it" until the sag probe amended it twice over: a
-        //one-cell wall is a chain that yields under sustained load, and two of the five now carry a measured
-        //interior brace — the old Cabinet's CRT shelf (#301; Twist took its place, #1278) and Cube's corner posts (#317) — each diegetic, each a
-        //few dozen balls, each there because the probe read the bare shell losing. The hollowness that
-        //matters (the window into the room, the shell's ball price) survives both.
+        //EVERY SOLID IS HOLLOW: the layout is its SURFACE, and what stands inside it is FURNITURE, not fill. Two
+        //things follow. A body that fills the frame costs the ball count of an ordinary level rather than of a quarry
+        //(a solid ten-cell cube is 1200 balls; its shell is 560), and the first panel to come away opens a window
+        //into an empty room, which is what makes a level read as an object rather than as a mass. The sentence said
+        //"nothing stands inside it" until the sag probe amended it twice over: a one-cell wall is a chain that yields
+        //under sustained load, and two of the five now carry a measured interior brace — the old Cabinet's CRT shelf
+        //(#301; Twist took its place, #1278) and Cube's corner posts (#317) — each diegetic, each a few dozen balls,
+        //each there because the probe read the bare shell losing. The hollowness that matters (the window into the
+        //room, the shell's ball price) survives both.
         //
         //A HOLLOW BODY'S ANCHOR IS WHATEVER ITS OWN TOP HAPPENS TO BE, and that is the trap this block had to
         //answer five times. Only the field's topmost level is bonded to the glass, so the anchor is a 100-cell
@@ -365,33 +365,35 @@ namespace BS3D.Tools.LevelGen
 
         #region The arcade levels' second hang (#255)
 
-        //THE ARCADE'S SECOND FIVE. Twist (#1278) stands in Cabinet's place and is the one level here that is
-        //not a hollow solid: a ribbon, drawn as a form after the owner turned the cabinet down. For the rest the
-        //statement is the first five's - a hollow solid with pixel art wrapped onto it, hanging over the neon city - and the same three rules, which are the ones that cost the block
-        //its first round: EVERY SOLID IS HOLLOW (the layout is its surface), EVERY CAP CARRIES AT LEAST TWO
-        //COLOURS INTERLEAVED (only the field's topmost level is bonded to the glass, so a one-colour anchor
-        //is a level that ends on the first lucky ball of it) and THE PIXELS ARE BLOCKS OF CELLS, NEVER SINGLE
-        //ONES (a colour region one cell across is a group of one that the repair pass rewrites).
+        //THE ARCADE'S SECOND FIVE. Twist and Weave (#1278) stand in Cabinet's and Giza's places and are the two
+        //levels here that are not hollow solids: a ribbon, drawn as a form after the owner turned the cabinet down,
+        //and a woven hyperboloid after Giza measured a lottery. For the rest the statement is the first five's - a
+        //hollow solid with pixel art wrapped onto it, hanging over the neon city - and the same three rules, which
+        //are the ones that cost the block its first round: EVERY SOLID IS HOLLOW (the layout is its surface), EVERY
+        //CAP CARRIES AT LEAST TWO COLOURS INTERLEAVED (only the field's topmost level is bonded to the glass, so a
+        //one-colour anchor is a level that ends on the first lucky ball of it) and THE PIXELS ARE BLOCKS OF CELLS,
+        //NEVER SINGLE ONES (a colour region one cell across is a group of one that the repair pass rewrites).
         //
-        //WHAT THESE FIVE ADD is a body that is RECOGNISED rather than merely read: a Pac-Man ghost, an arcade
-        //cabinet, a Tetris piece, a pyramid and the high-score cup. Four of the five therefore carry a
-        //DESIGNATED CUT or a designated collapse - the ghost's four feet arcs, the cabinet's bezel loop, the
-        //tetromino's rim weld, the trophy's brown stem - which is the block's own physics-as-character idea
-        //taken past decoration: the shot that changes the silhouette is a shot the player can see coming.
+        //WHAT THESE FIVE ADD is a body with a part the player sees move: a Pac-Man ghost, a ribbon with three
+        //half-twists, a Tetris piece, a woven hourglass and the high-score cup (Twist and Weave are forms in the
+        //places of a cabinet and a pyramid, #1278). So each carries a DESIGNATED CUT or a swing - the ghost's four
+        //feet arcs, the ribbon's spans, the tetromino's rim weld, the weave's free thread ends, the trophy's brown
+        //stem - which is the block's own physics-as-character idea taken past decoration: the shot that changes the
+        //silhouette is a shot the player can see coming.
         //
         //THE BUDGETS ARE PRICED OFF THE RATIO Validate PRINTS and they continue the first five's ramp
         //(1.65 -> 1.58 -> 1.50 -> 1.44 -> 1.37 as the first five shipped; the sag fixes have since bent
         //that ramp - see the first hang's own comment) rather than restarting it, so the chapter reads as one clock:
         //Ghost is the gentlest of the second hang and Trophy the tightest. Every ratio below is a TARGET, and
         //the group-count dial for each is named in its own doc - GHOST_BLOCK_ARC,
-        //GIZA_COLUMNS, TROPHY_BLOCK_ARC. The first run of the tool settles them; a design that lands outside
+        //TROPHY_BLOCK_ARC. The first run of the tool settles them; a design that lands outside
         //1.3-1.7 gets its dial moved, not its budget, for CUBE_GROUND_BLOCK's reason.
         //
         //THE COLOURS, and what each level puts the #152 thirteen next to:
         //  Ghost    magenta, cyan, black - the body check, with white eye rings and black pupils embedded in it.
         //  Twist    cyan, green, navy, black - a neon edge of dashes round a dark body.
         //  Tetra    magenta          - a purple field in every mino, framed in navy with a white bevel.
-        //  Giza     white and brown  - sandstone under a yellow/orange gold cap.
+        //  Weave    yellow, orange, cyan, blue - warm threads one way, cool the other, light at either end.
         //  Trophy   yellow and orange- gold, over a navy/silver marble foot on one brown stem.
 
         //THE GHOST. A hollow tube of outer radius GHOST_OUTER and inner GHOST_INNER - a wall two cells thick
@@ -732,25 +734,23 @@ namespace BS3D.Tools.LevelGen
             BlockKind = (x, z, i, depth) => TetraGlint(x, z, i) ? BallKind.Transparent : BallKind.Normal,
         };
 
-        //THE TETROMINO IN FOUR MINOS (#1278, 2026-12-12; the owner on the banded field with glass: "magenta does
-        //not suit red here", the glass "looks randomly placed", and "the pattern of the T's front and back walls
-        //makes no sense to me"; on the minos: "looks good"). A T is four cubes, and this one is built as four
-        //already, TETRA_MINO cells a side: the bar's three bays and the stem under the middle one. So every side of every cube is drawn the same, as a
-        //Tetris mino: a dark frame down both sides and along the bottom, a light bevel inside it along the top
-        //and down the left, a field of the T's own purple, and on the T's front and back, where a Tetris
-        //sprite's picture is, a glint of two glass panes in the field's top left corner. The red goes. Where two
-        //minos meet on the flat of the bar, their two dark sides stand together as the groove between two
-        //blocks, and the middle bay's sides line up with the stem's under it. Each face's left is taken along one
-        //circulation round the cube, so every face reads the same from outside, and every corner is dark from
-        //both of its faces.
-        //Why it holds: a mino's light L never touches another's (two dark columns stand between them), its dark
-        //L is broken at the bottom left where the light column runs down, and the wall's first course under the
-        //anchor (the one the walls hang from, Tetra's remarks) is dark, light, glass and purple on every face,
-        //never one colour round the bar.
-        //⚠ It is twice as long as the bands it replaced: the play probe at 29 shots (25 to 37) against 14. A
-        //framed tile is three groups, and nothing falls when one goes, every face hanging from its own top
-        //course, so the shots follow the 30 groups; the bands were quick by large lucky releases (LOTTERY).
-        //The owner's clears took 23 and 22: a match stands on every face, so the gun never walks for one.
+        //THE TETROMINO IN FOUR MINOS (#1278, 2026-12-12; the owner on the banded field with glass: "magenta does not
+        //suit red here", the glass "looks randomly placed", and "the pattern of the T's front and back walls makes no
+        //sense to me"; on the minos: "looks good"). A T is four cubes, and this one is built as four already,
+        //TETRA_MINO cells a side: the bar's three bays and the stem under the middle one. So every side of every cube
+        //is drawn the same, as a Tetris mino: a dark frame down both sides and along the bottom, a light bevel inside
+        //it along the top and down the left, a field of the T's own purple, and on the T's front and back, where a
+        //Tetris sprite's picture is, a glint of two glass panes in the field's top left corner. The red goes. Where
+        //two minos meet on the flat of the bar, their two dark sides stand together as the groove between two blocks,
+        //and the middle bay's sides line up with the stem's under it. Each face's left is taken along one circulation
+        //round the cube, so every face reads the same from outside, and every corner is dark from both of its faces.
+        //Why it holds: a mino's light L never touches another's (two dark columns stand between them), its dark L is
+        //broken at the bottom left where the light column runs down, and the wall's first course under the anchor
+        //(the one the walls hang from, Tetra's remarks) is dark, light, glass and purple on every face, never one
+        //colour round the bar. ⚠ It is twice as long as the bands it replaced: the play probe at 29 shots (25 to 37)
+        //against 14. A framed tile is three groups, and nothing falls when one goes, every face hanging from its own
+        //top course, so the shots follow the 30 groups; the bands were quick by large lucky releases (LOTTERY). The
+        //owner's clears took 23 and 22: a match stands on every face, so the gun never walks for one.
         private const int TETRA_MINO = 5;
         private const int TETRA_MINO_ROWS = 7;                      //a side face, the plates' own borders included
         private const BallType TETRA_MINO_FIELD = BallType.Type6;   //magenta, the T's purple
@@ -965,8 +965,9 @@ namespace BS3D.Tools.LevelGen
         //the shade: three bands down the body, light at the glass and at the foot (yellow, cyan) and dark round
         //the waist (orange, blue), so warm meets cool at every crossing and no group runs on across one.
         //⚠ Drawn first with eight threads a family and the dashes alternating thread to thread, it read from the
-        //stand as a column of confetti: the front threads over the back ones, and no thread a line. A mesh carries every thread from both ends of every crossing, so a cut dash drops nothing
-        //and each group is a shot of its own; the threads' free ends below the last crossing are what swings.
+        //stand as a column of confetti: the front threads over the back ones, and no thread a line.
+        //A mesh carries every thread from both ends of every crossing, so a cut dash drops nothing and each
+        //group is a shot of its own; the threads' free ends below the last crossing are what swings.
         private const byte WEAVE_GRID = 17;
         private const byte WEAVE_DEPTH = 14;
         private const float WEAVE_RADIUS = 6f;          //the circle at the glass and the circle underneath
@@ -983,8 +984,13 @@ namespace BS3D.Tools.LevelGen
 
         /// <summary>
         /// Two families of straight threads woven into a hyperboloid (<see cref="WeaveThread"/>), the warm
-        /// family in yellow and orange and the cool one in cyan and blue, banded by height (<see cref="WeaveColour"/>): a
-        /// prototype in no set (#1278), played under Giza's entry.
+        /// family in yellow and orange and the cool one in cyan and blue, banded by height (<see cref="WeaveColour"/>),
+        /// in the place Giza held (#1278).
+        /// <para>
+        /// <b>The owner on it (2026-12-13):</b> "looks good and is great fun to play; the player has to watch the
+        /// swing and think where to shoot, and gets many chances to rescue it; rather a harder level". His
+        /// clears in 29, 34, 35, 36 and 39 shots and one loss at the line.
+        /// </para>
         /// <para>
         /// Measured (2026-12-12): 430 balls in 45 standing groups, 14 at the anchor of 27 anchor cells; no single
         /// shot drops more than 4 %; the play probe with no budget 40 shots (37 to 57), 3 deals of 16 lost at
@@ -1004,7 +1010,8 @@ namespace BS3D.Tools.LevelGen
             Sky = ARCADE_SKY,
             Music = MUSIC_ARCADE,
             Balls = BALLS_ARCADE,
-            //The probe's 40 and three; at 43 it clears in 39 (36 to 43), one deal of 16 out of balls
+            //The probe's 40 and three, over the owner's typical 35 and six; at 43 it clears in 39 (36 to 43),
+            //one deal of 16 out of balls
             Shots = 43,
             //Not the budget over five (9): the line is what loses this level, and at 9 it took five deals of
             //16 where at 11 it takes four
@@ -1039,7 +1046,8 @@ namespace BS3D.Tools.LevelGen
                 {
                     float start = 2f * MathF.PI * k / WEAVE_THREADS;
                     float ax = axis + WEAVE_RADIUS * MathF.Cos(start), az = axis + WEAVE_RADIUS * MathF.Sin(start);
-                    float bx = axis + WEAVE_RADIUS * MathF.Cos(start + turn), bz = axis + WEAVE_RADIUS * MathF.Sin(start + turn);
+                    float bx = axis + WEAVE_RADIUS * MathF.Cos(start + turn);
+                    float bz = axis + WEAVE_RADIUS * MathF.Sin(start + turn);
                     float ux = bx - ax, uy = foot - top, uz = bz - az;
                     float vx = px - ax, vy = py - top, vz = pz - az;
                     float t = Math.Clamp((ux * vx + uy * vy + uz * vz) / (ux * ux + uy * uy + uz * uz), 0f, 1f);
@@ -1070,208 +1078,11 @@ namespace BS3D.Tools.LevelGen
             return Band(band, family == 0 ? WEAVE_WARM : WEAVE_COOL);
         }
 
-        //THE PYRAMID. Eleven courses, each a square one cell smaller on a side than the one below it: side
-        //13 - i, trimmed from alternating sides (GizaLow steps on even i, GizaHigh on odd) so the course's
-        //PHYSICAL centre stays at 7.0 on every level once the shifted levels' half cell is counted. That is
-        //the whole packing showcase - a side that shrinks by exactly one drops every course into the pockets
-        //of the one above at the lattice's own 1/sqrt(2) spacing, so all four faces read as tetrahedral
-        //packing planes when the gun walks round. One is point-down and solid, Ziggurat is terraced; this is
-        //smooth, point-up-truncated and hollow.
-        private const byte GIZA_GRID = 15;
-        private const byte GIZA_DEPTH = 11;
-
-        //Fifteen and NOT ARCADE_FIELD, which is the one place this design steps out of the block, and it is
-        //arithmetic rather than taste: Emit refuses an odd field-less-layout offset, GIZA_DEPTH is odd, so
-        //the field has to be odd too. Fifteen leaves the layout FOUR empty levels of clearance underneath -
-        //exactly what the block's 18-over-14 leaves - and it is well under GameplayScreen.FRAMED_LEVELS, so
-        //the monument is still framed whole. If the capstone ever has to be truncated a level earlier (see
-        //the doc below), this goes to 14 with GIZA_DEPTH at 10 to keep the parity.
-        private const byte GIZA_FIELD = 15;
-
-        private const int GIZA_BASE_LOW = 1;
-        private const int GIZA_BASE_HIGH = 13;
-        private const int GIZA_WALL = 2;
-
-        //Where the hollow courses stop and the gold capstone mass begins. THREE solid levels rather than a
-        //point, and a 3x3 top rather than a 2x2, because about six hundred balls funnel into whatever the
-        //top level is: nine glass bonds is the design's whole structural bet, and the unshot sag test is
-        //what settles it. If it stretches past the line, truncate one level earlier - GIZA_DEPTH 10 and
-        //GIZA_FIELD 14 - which tops it at 4x4 and sixteen bonds.
-        private const int GIZA_SOLID_FROM = 8;
-
-        //The hidden burial shaft: a nested column straight up the middle from the base into the capstone,
-        //3x3 on the levels whose cells sit ON the axis and 2x2 on the levels standing half a cell off it.
-        //It is nine-on-four cannonball nesting, and it is a real second load path - if a whole face of
-        //courses is chewed away the shaft still carries the base. The parity test is the LAYOUT level's
-        //because Emit's offset is even by construction, so layout parity and field parity are the same.
-        private const int GIZA_SHAFT_LOW = 6;
-        private const int GIZA_SHAFT_HIGH_EVEN = 8;
-        private const int GIZA_SHAFT_HIGH_ODD = 7;
-
-        //How many blocks of colour go round a course, as a FRACTION of its perimeter rather than as a cell
-        //count - so a block is the same wedge of the monument on the thirteen-wide base as on the six-wide
-        //course near the top, and the check runs straight down the building instead of shearing round it.
-        //Eight is even, which is what keeps the seam honest: an odd count round a closed ring puts the same
-        //colour on both sides of it. It is also this design's group-count dial.
-        private const int GIZA_COLUMNS = 8;
-
-        //Sandstone and gold. The sand pair carries the flagged percolation risk every two-colour check in
-        //this block carries; the fallback is a third entry of BallType.Type8 (black) and NOT silver, white
-        //and silver being a confusable pair.
-        private static readonly BallType[] GIZA_SAND = { BallType.Type4, BallType.Type10 };   //white, brown
-        private static readonly BallType[] GIZA_GOLD = { BallType.Type7, BallType.Type9 };    //yellow, orange
-        private const BallType GIZA_EYE_RING = BallType.Type5;                                //cyan
-        private const BallType GIZA_PUPIL = BallType.Type12;                                  //navy
-        private const BallType GIZA_DOOR = BallType.Type12;                                   //navy
-
-        /// <summary>
-        /// The eye on the +Z face, five columns by three levels, top row first. It is a CLOSED cyan ring
-        /// where the spec drew an open one, and the lattice is why: a cell's cross-level neighbours run to
-        /// <c>x-1..x</c> from an unshifted level and to <c>x..x+1</c> from a shifted one, never both, so the
-        /// open drawing's right-hand middle cell touched nothing but its own layer partner and stood as a
-        /// pair. Closed, every cell of the ring reaches the row above or below it.
-        /// </summary>
-        private static readonly string[] GIZA_EYE =
-        {
-            "CCCCC",
-            "CBBBC",
-            "CCCCC",
-        };
-
-        private const int GIZA_EYE_COLUMN = 5;
-        private const int GIZA_EYE_TOP = 6;
-        private const int GIZA_DOOR_TOP = 2;
-        private const int GIZA_DOOR_X0 = 6;
-        private const int GIZA_DOOR_X1 = 8;
-
-        /// <summary>
-        /// A smooth-faced golden-capped pyramid with a door, an eye and a hidden shaft, hanging from its own
-        /// capstone. The brief's dare taken literally: the packing rule that built the opener <see cref="One"/>
-        /// resurfaced as a monument you walk around.
-        /// <para>
-        /// <b>Every course nests into the one above it, visibly.</b> The side shrinks by exactly one per
-        /// level and the trim alternates sides, so the physical centre never moves and each course drops into
-        /// the pockets of its neighbour - see the region's own remarks. It is the showcase the block was
-        /// asked for and it is distinct from all three of its rivals in the pack.
-        /// </para>
-        /// <para>
-        /// <b>Six hundred balls hang from nine glass bonds.</b> That is the design's bet and the first thing
-        /// to measure: any big release makes the whole monument sway as one rigid mass on its apex, a
-        /// pendulum the size of the screen, and shooting the door open shows the shaft swinging inside it.
-        /// The apex is truncated at 3x3 and the cap is three solid levels precisely so that bet is payable;
-        /// <see cref="GIZA_SOLID_FROM"/> carries the fallback if it is not.
-        /// </para>
-        /// <para>
-        /// <b>The anchor is gold and only gold, by design.</b> The capstone IS the separation between the two
-        /// palettes: yellow and orange interleave in 2x2x2 blocks right onto the top level, so clearing the
-        /// largest yellow leaves the orange half still bonded, with the shell and the shaft both still
-        /// carried - two independent paths down to the base.
-        /// </para>
-        /// <para>
-        /// Priced at 56 shots against a target near 40 standing groups (1.4 a group). <b>Check first</b>: the
-        /// unshot sag test on the capstone. <b>Then</b>: white/brown percolation on the hollow shell, and the
-        /// gold cap's yellow drop test.
-        /// </para>
-        /// </summary>
-        private static Design Giza() => new()
-        {
-            File = "Giza.json",
-            Name = "Giza",
-            Grid = GIZA_GRID,
-            Depth = GIZA_DEPTH,
-            FieldLevels = GIZA_FIELD,
-            Scene = SceneKind.NeonCity,
-            Sky = ARCADE_SKY,
-            Music = MUSIC_ARCADE,
-                Balls = BALLS_ARCADE,
-            //43 and 11 while Weave is played under this entry (#1278, 2026-12-12); this design alone stood at 56
-            //and 8
-            Shots = 43,
-            CeilingStep = 11,
-            OccupiedBlock = (x, z, i, depth) => GizaCourse(x, z, i),
-            BlockColour = GizaColour,
-        };
-
-        private static int GizaLow(int i) => GIZA_BASE_LOW + i / 2;
-
-        private static int GizaHigh(int i) => GIZA_BASE_HIGH - (i + 1) / 2;
-
-        private static bool GizaShaft(int x, int z, int i)
-        {
-            if (i >= GIZA_SOLID_FROM) return false;   //the shaft runs INTO the capstone, which is solid anyway
-
-            int high = i % 2 == 0 ? GIZA_SHAFT_HIGH_EVEN : GIZA_SHAFT_HIGH_ODD;
-
-            return x >= GIZA_SHAFT_LOW && x <= high && z >= GIZA_SHAFT_LOW && z <= high;
-        }
-
-        private static bool GizaCourse(int x, int z, int i)
-        {
-            if (GizaShaft(x, z, i)) return true;
-
-            int a = GizaLow(i), b = GizaHigh(i);
-            if (x < a || x > b || z < a || z > b) return false;
-
-            //The courses are hollow picture-frame rings two cells wide; only the gold cap is solid, and no
-            //course has a tread - the flat top of a step faces the glass, so nothing under the level sees one
-            return i >= GIZA_SOLID_FROM || GizaInset(x, z, a, b) < GIZA_WALL;
-        }
-
-        /// <summary>How many cells in from its course's own outer edge a cell sits - 0 on the outer ring of
-        /// the two, 1 on the inner one.</summary>
-        private static int GizaInset(int x, int z, int a, int b) =>
-            Math.Min(Math.Min(x - a, b - x), Math.Min(z - a, b - z));
-
-        private static BallType GizaColour(int x, int z, int i)
-        {
-            //The capstone and the shaft are lattice-blocked rather than walked round a perimeter, neither
-            //being a ring: the cap is a solid mass and the shaft is a column four cells across at most
-            if (i >= GIZA_SOLID_FROM) return Band(x / 2 + z / 2 + i / 2, GIZA_GOLD);
-            if (GizaShaft(x, z, i)) return Band(i / 2, GIZA_SAND);
-
-            int a = GizaLow(i), b = GizaHigh(i);
-
-            //The door and the eye are recoloured through BOTH cells of the wall on the +Z face, so each
-            //stroke is twice the group and the drawing survives the outer course coming away
-            if (z >= b - (GIZA_WALL - 1))
-            {
-                char ink = PixelAt(GIZA_EYE, x - GIZA_EYE_COLUMN, GIZA_EYE_TOP - i);
-
-                if (ink == 'C') return GIZA_EYE_RING;
-                if (ink == 'B') return GIZA_PUPIL;
-
-                if (i <= GIZA_DOOR_TOP && x >= GIZA_DOOR_X0 && x <= GIZA_DOOR_X1) return GIZA_DOOR;
-            }
-
-            int inset = GizaInset(x, z, a, b);
-
-            return Band(GizaColumn(x, z, a + inset, b - inset) + i / 2, GIZA_SAND);
-        }
-
-        /// <summary>
-        /// Which of <see cref="GIZA_COLUMNS"/> wedges a ring cell is in, as the fraction of the way round its
-        /// OWN square from the course's near corner. Its own and not the course's outer one, for
-        /// <see cref="ZigguratColumn"/>'s reason: a two-cell course is two nested rings, each walking its own
-        /// perimeter, and that is what keeps a column the same wedge on both of them.
-        /// </summary>
-        private static int GizaColumn(int x, int z, int a, int b)
-        {
-            int side = b - a;
-
-            int around =
-                z == a ? x - a :
-                x == b ? side + (z - a) :
-                z == b ? 2 * side + (b - x) :
-                3 * side + (b - z);
-
-            return around * GIZA_COLUMNS / (4 * side);
-        }
-
-        //THE TROPHY. A bowl hanging by its whole rim circle - the strongest anchor in the batch - over a
-        //nested stem and a marble foot, with two handle loops tying the lower bowl back up to the rim. The
-        //bowl flares 0.3 to 0.5 a level, which steps every ring into the pockets of the one above; the stem
-        //is the same nine-on-four nesting the pyramid's shaft is, and for the same reason - a one-wide strand
-        //would not survive its own load, let alone a 69-ball foot bobbing on it.
+        //THE TROPHY. A bowl hanging by its whole rim circle - the strongest anchor in the batch - over a nested stem
+        //and a marble foot, with two handle loops tying the lower bowl back up to the rim. The bowl flares 0.3 to 0.5
+        //a level, which steps every ring into the pockets of the one above; the stem is nine-on-four nesting (3x3 on
+        //the levels on the axis, 2x2 on those half a cell off it), and for this reason - a one-wide strand would not
+        //survive its own load, let alone a 69-ball foot bobbing on it.
         private const byte TROPHY_GRID = 17;
         private const byte TROPHY_DEPTH = 14;
         private const int TROPHY_RIM = TROPHY_DEPTH - 1;

@@ -468,7 +468,7 @@ namespace BS3D.Tools.LevelGen
             //whole band is 1.33 to 1.65, so the chapter opened on its hardest level. The cube takes sixth.
             //Globe still closes it and still closes the campaign (#300): that end was never in question.
             //Its designs live in their own array for the same reason the Nebula's do - see WriteLevelSet.
-            Design[] arcade = { Ziggurat(), Reel(), Donut(), Ghost(), Twist(), Cube(), Tetra(), Giza(), Trophy(), Globe() };
+            Design[] arcade = { Ziggurat(), Reel(), Donut(), Ghost(), Twist(), Cube(), Tetra(), Weave(), Trophy(), Globe() };
 
             //14. THE DREAM - "The Mirage" (#323/#325), THE CAMPAIGN'S LAST BLOCK, and the first chapter in
             //the game whose subject is a RULE rather than a shape. Ten levels, and they are two fives: the
@@ -564,7 +564,7 @@ namespace BS3D.Tools.LevelGen
             //never into the set - played with the Game's `levelfile=`, hung with `--sagfile=`, walked with
             //`--arrivalfile=` - so nothing the campaign counts (unlocks, blocks, ScoreSim's ceilings) moves.
             //The Concertina (#1290) is the owner's glass core, drawn so that it can be played: Prototype_Concertina.cs.
-            Design[] prototypes = { Butterfly(), Concertina(), Weave() };
+            Design[] prototypes = { Butterfly(), Concertina() };
 
             string campaignDir = LevelEmitter.OutDir;
             LevelEmitter.OutDir = Path.Combine(campaignDir, PROTOTYPES_DIR);
@@ -854,7 +854,7 @@ namespace BS3D.Tools.LevelGen
         /// </para>
         /// <para>
         /// <b>⚠ The second reason is that its threshold is fitted to twelve levels.</b> The owner's playtest
-        /// gives three levels known finishable (<see cref="Amphora"/>, <see cref="Giza"/>,
+        /// gives three levels known finishable (<see cref="Amphora"/>, Giza (since replaced by Weave, #1278),
         /// <see cref="Saturn"/>) against the nine known not to be, and
         /// <see cref="SagProbe.SAG_RUNS_TO_REPORT"/> separates them cleanly on that set — seven of the nine
         /// named, none of the three. That is a real calibration and it is still twelve levels, so a run of

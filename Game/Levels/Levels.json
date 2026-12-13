@@ -1150,13 +1150,13 @@
       "par": 70
     },
     {
-      "file": "Giza.json",
-      "name": "Giza",
+      "file": "Weave.json",
+      "name": "Weave",
       "block": "The Arcade",
       "shots": 43,
       "minStars": 189,
       "ceilingStep": 11,
-      "par": 25
+      "par": 95
     },
     {
       "file": "Trophy.json",
