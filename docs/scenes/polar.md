@@ -18,6 +18,7 @@ The eighteenth `SceneKind` (#222): a flat white expanse carved into sastrugi by 
 - **Judge it in `BS3D.exe`**, not the Testbed's F10 camera, which stands low enough behind the gun that the island hides the plain.
 - **The sparkle** (one hash per fine cell) is faded out well before cells reach pixel size, or it crawls (the desert's grain rule).
 - ⚠ **The sastrugi fade on the share of a noise cell a pixel spans, and are gone by sixteen pixels a cell**, eight times nearer than the noise's own Nyquist (half a cell a pixel). Faded on the standard rule the plain beyond the deck, which the play view sees at a grazing angle, was a comb of horizontal stripes (#1168). See [the band limit](#the-sastrugis-band-limit).
+- **What a ball is told** (#1345, `SceneSolids.Polar`, `PolarPlanting.Solids`): the ice as the grid draws it (`PolarBackdrop.DrawnGround`), its crevasses and ridge included, and the camp as boxes and cylinders seated on the exact field as the camp is: the modules on their stilts, the walkway, the turbine's tower, the mast, the vehicle and its sled with the crates, the drums and the drifts. A part added to the camp is not solid until `Solids` adds it; `PolarCampSolidsTests` holds every landmark solid. "The scenery's colliders" in `docs/game-session/physics-in-the-game.md`.
 
 ## The sastrugi's band limit
 

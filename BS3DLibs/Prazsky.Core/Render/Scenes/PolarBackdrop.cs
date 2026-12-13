@@ -171,5 +171,24 @@ namespace Prazsky.Core.Render
             mirror = (x, z) => TerrainMirror.Polar(x, z, _polarConfig);
             return true;
         }
+
+        /// <inheritdoc/>
+        public override bool TryGetSolids(out SceneSolids solids)
+        {
+            //The ice as the grid draws it, and the camp on it, seated on the exact ice as it is built (#1345)
+            solids = SceneSolids.Polar(_polarConfig);
+            if (_camp != null)
+            {
+                (SolidBox[] boxes, SolidCylinder[] cylinders) = PolarPlanting.Solids(_polarConfig.CampCentre, _polarConfig.CampTurn,
+                    (x, z) => TerrainMirror.Polar(x, z, _polarConfig));
+                solids = solids.With(boxes, cylinders, null);
+            }
+            return true;
+        }
+
+        /// <summary>The ice as the desktop grid draws it (<see cref="TerrainMirror.OnGrid"/>, <see cref="POLAR_GRID_N"/> over
+        /// <see cref="POLAR_EXTENT"/>): what a ball rolls on (#1345). The camp is seated on the exact field.</summary>
+        internal static Func<float, float, float> DrawnGround(PolarSceneConfig config) =>
+            (x, z) => TerrainMirror.OnGrid((px, pz) => TerrainMirror.Polar(px, pz, config), POLAR_GRID_N, POLAR_EXTENT, x, z);
     }
 }

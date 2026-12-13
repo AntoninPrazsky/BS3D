@@ -319,6 +319,10 @@ namespace Prazsky.Core.Render
         internal static SceneSolids Outback(OutbackSceneConfig config, int bankSeed) =>
             UnderBank((x, z) => TerrainMirror.Outback(x, z, config), bankSeed);
 
+        /// <summary>The polar ice as the grid draws it, its crevasses and pressure ridge included; the island stands on it with no
+        /// bank.</summary>
+        internal static SceneSolids Polar(PolarSceneConfig config) => new(PolarBackdrop.DrawnGround(config));
+
         /// <summary>The savanna: its plain under the bank, whose seed is the planting's (<see cref="SavannaScatter"/>).</summary>
         /// <param name="bankSeed">The seed the bank was built with.</param>
         internal static SceneSolids Savanna(SavannaSceneConfig config, int bankSeed) =>
