@@ -142,8 +142,9 @@ namespace BS3D.Screens
             //The first five levels carry the "fire" chip for a player who stops (#925), on the level's own count from zero
             _fireHint.BeginLevel(tutorialLevel && !_run.Benchmark && FireHint.CarriesHint(chapter, levelInChapter));
 
-            //And the warning at the last three shots is every level's own, once (#1292)
+            //And the warning at the last three shots is every level's own, once (#1292), and the line's alarm starts dark (#1357)
             _lastShots.BeginLevel();
+            _lineAlarm.Reset();
 
             //And no floor alarm either: whatever the last level's ending left lingering over the drain is
             //not this level's danger.
@@ -282,6 +283,7 @@ namespace BS3D.Screens
             _tutorial.Reset();
             _fireHint.BeginLevel(false);
             _lastShots.BeginLevel();
+            _lineAlarm.Reset();
 
             //The magazine is not refilled here: its colours belong to a level, and InstallLevel loads the
             //next one's before the queue means anything again

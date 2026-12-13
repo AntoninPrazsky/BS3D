@@ -967,7 +967,7 @@ namespace BS3D.Screens
                 //sound: silence there would read as the cluster cut free. Not under a takeover the world runs on through,
                 //where the window is not asked and a cut-free cluster would keep its sound
                 if (heldStill && _run.LineWatch.Cutting)
-                    Game.Audio.HoldLineCutting(_run.LineWatch.BelowLineSeconds / CLUSTER_BELOW_LINE_GRACE);
+                    HoldLineDanger(_run.LineWatch.BelowLineSeconds / CLUSTER_BELOW_LINE_GRACE);
 
                 return;
             }
@@ -987,7 +987,7 @@ namespace BS3D.Screens
                 {
                     //Still heard cutting, at the window's end: the dead man's switch let go here would drop the net to silence
                     //for the wait and bring the loss's cut in after it
-                    Game.Audio.HoldLineCutting(1f);
+                    HoldLineDanger(1f);
 
                     if (!_run.LineWaitTold)
                     {
@@ -1009,7 +1009,7 @@ namespace BS3D.Screens
             //moment it is cut free (ProceduralAudio.HoldLineCutting, a dead man's switch asked every frame)
             if (_run.LineWatch.Cutting)
             {
-                Game.Audio.HoldLineCutting(_run.LineWatch.BelowLineSeconds / CLUSTER_BELOW_LINE_GRACE);
+                HoldLineDanger(_run.LineWatch.BelowLineSeconds / CLUSTER_BELOW_LINE_GRACE);
 
                 if (!_run.LineWindowTold)
                 {
@@ -1328,6 +1328,18 @@ namespace BS3D.Screens
 
             Vector3 under = _netCrossingCount > 0 ? sum / _netCrossingCount : lowest;
             return new Vector3(under.X, _laserGrid.PlaneY, under.Z);
+        }
+
+        /// <summary>
+        /// The rescue window is running this frame (#1334), <paramref name="spent"/> of it gone: the net is heard cutting
+        /// (<c>ProceduralAudio.HoldLineCutting</c>) and the frame's and the keyboard's edges swell red (<see cref="LineAlarm"/>,
+        /// #1357). Both are dead man's switches asked every frame, so the two stand on exactly the same frames and go together the
+        /// moment the cluster is cut free.
+        /// </summary>
+        private void HoldLineDanger(float spent)
+        {
+            Game.Audio.HoldLineCutting(spent);
+            _lineAlarmHeld = true;
         }
 
         /// <summary>

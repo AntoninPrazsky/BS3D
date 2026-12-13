@@ -116,10 +116,14 @@ namespace BS3D.Tests
             Assert.True(gate < shoot.IndexOf("_shotBalls.Add(", StringComparison.Ordinal), "a shot leaves the barrel before the line's gate is asked");
 
             string lost = Repository.Body(Repository.Code("Game", "Screens", "GameplayScreen.Rules.cs"), "private void CheckLevelLost(");
-            Assert.Matches(@"if \(AnyShotUndecided\(\) && _run\.LineWatch\.BelowLineSeconds < CLUSTER_BELOW_LINE_GRACE \+ LINE_SHOT_WAIT_SECONDS\)\s*\{[^}]*Game\.Audio\.HoldLineCutting\(1f\);", lost);
+            Assert.Matches(@"if \(AnyShotUndecided\(\) && _run\.LineWatch\.BelowLineSeconds < CLUSTER_BELOW_LINE_GRACE \+ LINE_SHOT_WAIT_SECONDS\)\s*\{[^}]*HoldLineDanger\(1f\);", lost);
             int wait = lost.IndexOf("if (AnyShotUndecided()", StringComparison.Ordinal);
             Assert.True(wait < lost.IndexOf("BeginLineLoss(", StringComparison.Ordinal), "the loss is begun before the wait for a shot in the air");
-            Assert.Matches(@"if \(_run\.LineWatch\.Cutting\)\s*\{\s*Game\.Audio\.HoldLineCutting\(_run\.LineWatch\.BelowLineSeconds / CLUSTER_BELOW_LINE_GRACE\);", lost);
+            Assert.Matches(@"if \(_run\.LineWatch\.Cutting\)\s*\{\s*HoldLineDanger\(_run\.LineWatch\.BelowLineSeconds / CLUSTER_BELOW_LINE_GRACE\);", lost);
+
+            //And the helper those go through is the one that holds the cut's sound (and the line's alarm with it, #1357)
+            string danger = Repository.Body(Repository.Code("Game", "Screens", "GameplayScreen.Rules.cs"), "private void HoldLineDanger(");
+            Assert.Matches(@"Game\.Audio\.HoldLineCutting\(spent\);", danger);
         }
 
         [Fact]

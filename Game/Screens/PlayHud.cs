@@ -872,6 +872,7 @@ namespace BS3D.Screens
             _fireHintPresence = 0f;
             _fireHintAge = 0f;
             _lastShotsPresence = 0f;
+            _lineAlarmGlow = 0f;
             _streakCapped = score.Multiplier >= ScoreKeeper.MaxMultiplier;
             _streakCapFlare = 0f;
             _clock = 0f;
@@ -1398,6 +1399,9 @@ namespace BS3D.Screens
 
             SpriteBatch batch = _game.OverlayBatch;
             batch.Begin();
+
+            //The line's alarm at the frame's edges (#1357), under everything: every readout stays legible over it
+            if ((parts & HudParts.Play) != 0) DrawLineAlarm(batch, viewport);
 
             //The sleeping gun's Zs (#230), first of all: they belong to the arena, so every readout passes over them
             if ((parts & HudParts.Play) != 0) DrawSnores(camera, viewport, snores);
@@ -3956,6 +3960,61 @@ namespace BS3D.Screens
             DrawGlow(font, _lastShotsCaption, at, size, scale, (0.45f + 0.55f * strike) * presence, HUD_WARNING, HUD_WARNING_GLOW_PASSES);
             DrawString(font, _lastShotsCaption, at, BS3DGame.MENU_TEXT * presence, scale);
             DrawString(detailFont, LastShotsWarning.DETAIL, detailAt, BS3DGame.MENU_TEXT * presence, 1f);
+        }
+
+        #endregion
+
+        #region The line's alarm at the frame's edges (#1357)
+
+        //A soft red rim on all four sides while the cluster is under the line, swelling with LineAlarm's siren: the warning's own
+        //red, the one red in the HUD that says the level can be lost. How far in it reaches at the swell's crest, as a share of the
+        //frame's height on every side (so the four are one rim whatever the aspect), how much of that it keeps at the trough, and
+        //how opaque its very edge is at full: a tint the scene shows through, never a wall, and aiming is not in its way
+        private const float HUD_LINE_ALARM_DEPTH = 0.15f;
+        private const float HUD_LINE_ALARM_DEPTH_LOW = 0.7f;
+        private const float HUD_LINE_ALARM_ALPHA = 0.55f;
+
+        //The rim's fall-off, one texel row: (1 - u)^2 from the edge in, soft at both ends; stretched along each side
+        private const int HUD_LINE_ALARM_TEXELS = 64;
+
+        private float _lineAlarmGlow, _lineAlarmSwell;
+        private Texture2D _rimAcross, _rimDown;
+
+        /// <summary>What the session's <see cref="LineAlarm"/> says this frame: its glow and where its swell stands. Two floats copied.</summary>
+        internal void SetLineAlarm(float glow, float swell)
+        {
+            _lineAlarmGlow = glow;
+            _lineAlarmSwell = swell;
+        }
+
+        private void DrawLineAlarm(SpriteBatch batch, Viewport viewport)
+        {
+            if (_lineAlarmGlow <= 0.004f) return;
+
+            if (_rimAcross == null)
+            {
+                Color[] fall = new Color[HUD_LINE_ALARM_TEXELS];
+                for (int i = 0; i < fall.Length; i++)
+                {
+                    float u = (i + 0.5f) / fall.Length;
+                    float a = (1f - u) * (1f - u);
+                    fall[i] = new Color(a, a, a, a);
+                }
+
+                _rimAcross = new Texture2D(_game.GraphicsDevice, HUD_LINE_ALARM_TEXELS, 1);
+                _rimAcross.SetData(fall);
+                _rimDown = new Texture2D(_game.GraphicsDevice, 1, HUD_LINE_ALARM_TEXELS);
+                _rimDown.SetData(fall);
+            }
+
+            int width = viewport.Width, height = viewport.Height;
+            int depth = (int)MathF.Ceiling(height * HUD_LINE_ALARM_DEPTH * MathHelper.Lerp(HUD_LINE_ALARM_DEPTH_LOW, 1f, _lineAlarmSwell));
+            Color red = HUD_WARNING * (HUD_LINE_ALARM_ALPHA * _lineAlarmGlow);
+
+            batch.Draw(_rimAcross, new Rectangle(0, 0, depth, height), red);
+            batch.Draw(_rimAcross, new Rectangle(width - depth, 0, depth, height), null, red, 0f, Vector2.Zero, SpriteEffects.FlipHorizontally, 0f);
+            batch.Draw(_rimDown, new Rectangle(0, 0, width, depth), red);
+            batch.Draw(_rimDown, new Rectangle(0, height - depth, width, depth), null, red, 0f, Vector2.Zero, SpriteEffects.FlipVertically, 0f);
         }
 
         #endregion

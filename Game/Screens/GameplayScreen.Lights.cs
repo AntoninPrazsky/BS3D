@@ -31,6 +31,9 @@ namespace BS3D.Screens
             //The warning at the last three shots (#1292), on the clock its sound strikes by
             input.Warning = _lastShots.Striking;
             input.WarningSeconds = _lastShots.Age;
+
+            //The line's alarm (#1357), on the clock the frame's edges swell by
+            input.LineAlarm = _lineAlarm.Glow;
         }
 
         /// <summary>

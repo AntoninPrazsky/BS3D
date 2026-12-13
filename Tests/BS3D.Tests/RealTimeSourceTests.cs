@@ -199,7 +199,7 @@ namespace BS3D.Tests
 
             //And the line's cutting sound holds with the window under it, so the silence does not read as the cluster cut free
             string lost = Repository.Body(Repository.Code("Game", "Screens", "GameplayScreen.Rules.cs"), "private void CheckLevelLost(");
-            Assert.Matches(@"if \(!mayLose\)\s*\{\s*if \(heldStill && _run\.LineWatch\.Cutting\)\s*Game\.Audio\.HoldLineCutting\(_run\.LineWatch\.BelowLineSeconds / CLUSTER_BELOW_LINE_GRACE\);\s*return;", lost);
+            Assert.Matches(@"if \(!mayLose\)\s*\{\s*if \(heldStill && _run\.LineWatch\.Cutting\)\s*HoldLineDanger\(_run\.LineWatch\.BelowLineSeconds / CLUSTER_BELOW_LINE_GRACE\);\s*return;", lost);
 
             //Seen to fire: the step's gate taken away, and the sparks' block opened up
             string[] stepUngated = lines.Select(line => line.Replace("if (!_releasePending && !worldHeld)", "if (!_releasePending)")).ToArray();

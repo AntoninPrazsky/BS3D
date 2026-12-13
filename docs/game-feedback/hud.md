@@ -52,7 +52,7 @@ A scalar resting at 1, **displaced** by a kick and sprung back (a second kick mi
 
 ## Colour: one accent, meaning gain
 
-Amber (`HUD_ACCENT`) survives every scene palette; it goes on the score's arrival flash, the streak and the last two balls. The only red is the halo of the warning at the last three shots (`HUD_WARNING`, [The warning at the last three shots](last-shots.md)): it says the level can be lost. The only other colour is an award's at birth: the balls' colour **as the lit ball shows it** (`TypeColor`, #153), turning amber in flight (the completion bonus is born white).
+Amber (`HUD_ACCENT`) survives every scene palette; it goes on the score's arrival flash, the streak and the last two balls. The only red is `HUD_WARNING`, and it says the level can be lost: the halo of the warning at the last three shots ([The warning at the last three shots](last-shots.md)) and the frame's rim while the cluster is under the line ([the line's alarm](ceiling-and-floor-alarms.md#the-lines-alarm-at-the-frames-and-the-keyboards-edges-1357), #1357). The only other colour is an award's at birth: the balls' colour **as the lit ball shows it** (`TypeColor`, #153), turning amber in flight (the completion bonus is born white).
 
 **Balls left escalates in three steps, only the last a colour:** at `HUD_LOW_BALLS` it grows (`HUD_LOW_EMPHASIS`, a *size*: Anton has one weight) and breathes (motion alarms better than hue); at `HUD_CRITICAL_BALLS` it takes the accent. Breathing, not blinking, off the **play** clock. Nobody who is aiming looks at that corner, so at three the player is told over the aim point as well ([the warning](last-shots.md)).
 
