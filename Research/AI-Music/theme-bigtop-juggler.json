@@ -1,14 +1,77 @@
 {
-  "file": "theme-bigtop-juggler.wav",
-  "created": "2026-10-27",
-  "issue": 912,
-  "family": "bigtop",
-  "chapter": "The Big Top",
-  "purpose": "Master of Game/Music/bigtop-juggler.ogg: written from this file by Tools/MusicBake --tracks --masters <this folder>. The master stays outside the repository (C:/Users/panrd/AI/output/masters-909-chosen on the desktop, with its .raw.wav; this is candidate c9, theme-bigtop-juggler-c9 in masters-909, where every candidate is); this sidecar is committed beside the .ogg.",
-  "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-r.ps1 (#909-#917, adapted from the #908 batch) -> Tools/Generation/generate-music.ps1 -Loop -NoCotCaption",
-  "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
-  "license": "ACE-Step 1.5: MIT (code and weights)",
-  "request": {
+ "file": "bigtop-juggler.ogg",
+ "created": "2026-12-13T22:35:03",
+ "generator": "ACE Music V1 Flash v0.1.1 (C++ Vulkan backend, --bits 16), Tools/Generation/generate-music-flash.py",
+ "license": "ACE Music v1 Flash Community License; the outputs are ours (section 6.2); credit \"ACE Music\" linked to https://acemusic.ai on the About page and the download page (#1364, #1366)",
+ "issue": 1364,
+ "request": {
+  "caption": "Modern funky synth-pop instrumental: a bouncy slap synth bass, crisp punchy electronic drums, a bright catchy analog synth lead with a playful melody in the middle register, a clean funky rhythm guitar, warm sustained electric piano chords and soft pads holding through every bar without a break, a big build-up into a soaring euphoric peak, cheeky and cool, glossy modern production, wide stereo mix with instruments panned left and right, spacious reverb, the full band playing throughout from the first bar, a modern club sound, warm rolled-off highs, a clean clear undistorted mix with smooth sustained tones, perfectly in tune, staying inside the key, deep full bass and a warm low end, no vocals",
+  "lyrics": "",
+  "bpm": 112.0,
+  "keyscale": "A minor",
+  "duration": 240.0,
+  "seed": 13645,
+  "instrumental": true
+ },
+ "plan": {
+  "caption": "An upbeat nu-disco track driven by a punchy four-on-the-floor drum machine beat and a vibrant, funky slap synth bassline that provides both rhythmic drive and melodic fills. Clean electric guitar plays tight chord stabs reminiscent of classic funk, while layers of synthesizers create a rich texture with brassy lead melodies, shimmering pads, and playful arpeggios. The arrangement features dynamic builds using filter sweeps on the drums to heighten energy before dropping into infectious grooves. A brief atmospheric breakdown introduces dreamy piano chords over ambient pads, offering a moment of contrast before returning to the main energetic theme for an abrupt finish.",
+  "lyrics": "",
+  "duration_seconds": 240.0,
+  "bpm": 112,
+  "timesignature": "4",
+  "keyscale": "A minor",
+  "vocal_language": "unknown",
+  "caption_source": "cot"
+ },
+ "plan_metadata": {
+  "caption": "An upbeat nu-disco track driven by a punchy four-on-the-floor drum machine beat and a vibrant, funky slap synth bassline that provides both rhythmic drive and melodic fills. Clean electric guitar plays tight chord stabs reminiscent of classic funk, while layers of synthesizers create a rich texture with brassy lead melodies, shimmering pads, and playful arpeggios. The arrangement features dynamic builds using filter sweeps on the drums to heighten energy before dropping into infectious grooves. A brief atmospheric breakdown introduces dreamy piano chords over ambient pads, offering a moment of contrast before returning to the main energetic theme for an abrupt finish.",
+  "bpm": 112,
+  "keyscale": "A minor",
+  "timesignature": "4",
+  "duration": 240,
+  "language": "unknown"
+ },
+ "render_seconds": 271.3,
+ "rendered_seconds": 239.5,
+ "loop_window": [
+  120.0,
+  180.0
+ ],
+ "loop_seconds": 151.2,
+ "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\bigtop-juggler~s13645.wav: 151.2s loop = source 54.58s..205.80s (72.03 bars at 114.3 bpm), crossfade 1.05s | context match 0.743 (best 0.793) | crossfade rhythm r=0.86 vs the track a bar later r=0.57: in time | spectrum cos=0.86",
+ "family": "bigtop",
+ "chapter": "The Big Top",
+ "scene": "Big Top",
+ "place": 5,
+ "candidate_for": "bigtop-juggler",
+ "from_brief": {
+  "caption": "Modern funky synth-pop instrumental: a bouncy slap synth bass, crisp punchy electronic drums, a bright catchy analog synth lead with a playful melody in the middle register, a clean funky rhythm guitar, lush sustained supersaw chords and warm pads holding through every bar without a break, a big build-up into a soaring euphoric peak, cheeky and cool, glossy modern production, wide stereo mix with instruments panned left and right, stereo delays, spacious reverb, the full band playing throughout from the first bar, no vocals",
+  "negative": "vocals, singing, choir, humming, sampled vocal chops, vocoder, talk box, audience applause, crowd noise, live recording, comedy, cartoon, silly, childish, cute, sugary, toy piano, music box, out of tune, detuned, dissonance, clashing notes, atonal, ambient drone, free tempo, rubato, long quiet intro, long silent passages, quiet breakdown, near silence, long soft passages, fade out, fade in, boomy sub bass, distorted bass, white noise, hiss, bright crash cymbals, splashy cymbals, cymbal wash, open hi-hats, sizzling hi-hats, tambourine, shakers, long drum-only sections, drum solo, one-bar loop, repetitive loop, polka, oompah brass band, marching band, circus music, carnival organ, calliope organ, merry-go-round organ, parody, oriental scale, middle eastern scale, arabic, harmonic minor, exotic scale, plucked strings, pizzicato strings, glockenspiel, xylophone, squeaky, shrill, whistle, sparkling bells, high stabs, shrill high synth shots, pitch bends, trance gate, gated synths, gated pads, chopped pads, sidechain pumping, stutter, stop-start, staccato stabs, rests, pauses, silences, dropouts, breakdown, drum fills"
+ },
+ "round2": "the owner heard the crackling noise again in B and did not like A, and kept today's (2026-12-13); the supersaw chords and the stereo delays left the caption, warm electric piano chords and a clean mix were asked for",
+ "master": "masters-1364/bigtop-juggler~s13645.wav (outside the repository; its render bigtop-juggler~s13645.raw.wav beside it)",
+ "chosen": {
+  "by": "the owner, on the listening page",
+  "date": "2026-12-13",
+  "answer": "b",
+  "note": "",
+  "page": "https://claude.ai/artifact/Nm935ZRD5GZvFR22EQD5eo",
+  "flags": [],
+  "round": "second: on the first page the owner kept today's, hearing the crackling noise again in B (13642) and not liking A (13641); the caption traded the supersaw chords for warm electric piano chords, dropped the stereo delays and asked for a clean mix, and of 13644, 13645 (this), 13646 and 13647 against today's he chose this"
+ },
+ "replaces": {
+  "why": "the owner preferred this ACE Music V1 Flash candidate to it (#1364)",
+  "sidecar": {
+   "file": "theme-bigtop-juggler.wav",
+   "created": "2026-10-27",
+   "issue": 912,
+   "family": "bigtop",
+   "chapter": "The Big Top",
+   "purpose": "Master of Game/Music/bigtop-juggler.ogg: written from this file by Tools/MusicBake --tracks --masters <this folder>. The master stays outside the repository (C:/Users/panrd/AI/output/masters-909-chosen on the desktop, with its .raw.wav; this is candidate c9, theme-bigtop-juggler-c9 in masters-909, where every candidate is); this sidecar is committed beside the .ogg.",
+   "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-r.ps1 (#909-#917, adapted from the #908 batch) -> Tools/Generation/generate-music.ps1 -Loop -NoCotCaption",
+   "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
+   "license": "ACE-Step 1.5: MIT (code and weights)",
+   "request": {
     "caption": "Modern funky synth-pop instrumental: a bouncy slap synth bass, crisp punchy electronic drums, a bright catchy analog synth lead with a playful melody in the middle register, a clean funky rhythm guitar, lush sustained supersaw chords and warm pads holding through every bar without a break, a big build-up into a soaring euphoric peak, cheeky and cool, glossy modern production, wide stereo mix with instruments panned left and right, stereo delays, spacious reverb, the full band playing throughout from the first bar, no vocals",
     "lm_negative_prompt": "vocals, singing, choir, humming, sampled vocal chops, vocoder, talk box, audience applause, crowd noise, live recording, comedy, cartoon, silly, childish, cute, sugary, toy piano, music box, out of tune, detuned, dissonance, clashing notes, atonal, ambient drone, free tempo, rubato, long quiet intro, long silent passages, quiet breakdown, near silence, long soft passages, fade out, fade in, boomy sub bass, distorted bass, white noise, hiss, bright crash cymbals, splashy cymbals, cymbal wash, open hi-hats, sizzling hi-hats, tambourine, shakers, long drum-only sections, drum solo, one-bar loop, repetitive loop, polka, oompah brass band, marching band, circus music, carnival organ, calliope organ, merry-go-round organ, parody, oriental scale, middle eastern scale, arabic, harmonic minor, exotic scale, plucked strings, pizzicato strings, glockenspiel, xylophone, squeaky, shrill, whistle, sparkling bells, high stabs, shrill high synth shots, pitch bends, trance gate, gated synths, gated pads, chopped pads, sidechain pumping, stutter, stop-start, staccato stabs, rests, pauses, silences, dropouts, breakdown, drum fills",
     "instrumental": true,
@@ -19,12 +82,12 @@
     "seed": 478062082,
     "inference_steps": 8,
     "output_format": "wav32"
-  },
-  "post_process": "loop_crossfade.py: a whole-bar loop cut out of the render's body (the untouched render kept as .raw.wav beside it)",
-  "loop_log": [
+   },
+   "post_process": "loop_crossfade.py: a whole-bar loop cut out of the render's body (the untouched render kept as .raw.wav beside it)",
+   "loop_log": [
     "Wrote C:\\Users\\panrd\\AI\\output\\masters-909\\theme-bigtop-juggler-c9.wav: 52.4s loop = source 22.58s..74.95s (23.95 bars at 109.8 bpm), crossfade 1.09s | context match 0.326 (best 0.355) | crossfade rhythm r=0.58 vs the track a bar later r=0.64: in time | spectrum cos=0.83"
-  ],
-  "lm_check": {
+   ],
+   "lm_check": {
     "request0_captured": true,
     "caption_verbatim": true,
     "seed_in_request0": 478062082,
@@ -32,143 +95,143 @@
     "keyscale_in_request0": "A minor",
     "duration_in_request0": 120.0,
     "lyrics_in_request0": "[Instrumental]"
-  },
-  "measured": "generate-music.ps1 end to end 82,7 s (ace-lm + ace-synth + loop cut), exit 0",
-  "rendered": true,
-  "chosen": {
+   },
+   "measured": "generate-music.ps1 end to end 82,7 s (ace-lm + ace-synth + loop cut), exit 0",
+   "rendered": true,
+   "chosen": {
     "candidate": "c9",
     "round": 3,
     "of": [
-      "c9",
-      "c1",
-      "c2",
-      "c3",
-      "c4",
-      "c5",
-      "c6",
-      "c7",
-      "c8"
+     "c9",
+     "c1",
+     "c2",
+     "c3",
+     "c4",
+     "c5",
+     "c6",
+     "c7",
+     "c8"
     ],
     "why": "Chosen by measurement beside the ember family in one measure-music.py run, then the owner's ear: 8.6 % in 200 Hz-2 kHz, 8.1 % in 300 Hz-4 kHz, 4.4 % above 6 kHz, tonal mid 43 %, 3.74 held-note changes a second, tempo wander 0.01 %, wobble 2.9 / detune 2.8 cents, 24.1 short gaps a minute, the opening repeats for 2.2 s, 5.4 % of held notes out of key; a 52.4 s loop at 109.8 bpm, cut context 0.326, crossfade rhythm r 0.58 against 0.64 a bar later, spectrum cosine 0.83, quietest 2 s 4.1 dB under the loud level, 0 % of the loop 10 dB under it. Outside ember's range: b200_2k 8.6, tonal_mid 43, above6k 4.4. Round 3, the Clowns brief itself with a funk bass and held chords: 24.1 short gaps a minute where rounds 1-2 gave 34-77 in six of six; no pizzicato or glockenspiel (the owner's 'squeaky').",
     "how": "Tools/Generation/measure-music.py --reference ember with ember in the same run, the documented gates (docs/game-feedback/music-generation.md, 'Choosing a candidate'), then the owner's listening page (2026-10-27)."
-  },
-  "alternatives": [
+   },
+   "alternatives": [
     {
-      "candidate": "c1",
-      "round": 1,
-      "seed": 1904736257,
-      "bpm": 112,
-      "loop_log": [
-        "Wrote C:\\Users\\panrd\\AI\\output\\masters-909\\theme-bigtop-juggler-c1.wav: 42.9s loop = source 29.64s..72.50s (19.97 bars at 111.8 bpm), crossfade 1.07s | context match 0.811 (best 0.859) | crossfade rhythm r=0.93 vs the track a bar later r=0.69: in time | spectrum cos=0.93"
-      ],
-      "refused_or_not_chosen": "out: short gaps 42.0/min",
-      "caption": "brief_1 (below)"
+     "candidate": "c1",
+     "round": 1,
+     "seed": 1904736257,
+     "bpm": 112,
+     "loop_log": [
+      "Wrote C:\\Users\\panrd\\AI\\output\\masters-909\\theme-bigtop-juggler-c1.wav: 42.9s loop = source 29.64s..72.50s (19.97 bars at 111.8 bpm), crossfade 1.07s | context match 0.811 (best 0.859) | crossfade rhythm r=0.93 vs the track a bar later r=0.69: in time | spectrum cos=0.93"
+     ],
+     "refused_or_not_chosen": "out: short gaps 42.0/min",
+     "caption": "brief_1 (below)"
     },
     {
-      "candidate": "c2",
-      "round": 1,
-      "seed": 265598519,
-      "bpm": 112,
-      "loop_log": [
-        "Wrote C:\\Users\\panrd\\AI\\output\\masters-909\\theme-bigtop-juggler-c2.wav: 43.6s loop = source 31.96s..75.60s (19.97 bars at 109.8 bpm), crossfade 1.09s | context match 0.622 (best 0.622) | crossfade rhythm r=0.77 vs the track a bar later r=0.69: in time | spectrum cos=0.64"
-      ],
-      "refused_or_not_chosen": "out: short gaps 77.0/min",
-      "caption": "brief_1 (below)"
+     "candidate": "c2",
+     "round": 1,
+     "seed": 265598519,
+     "bpm": 112,
+     "loop_log": [
+      "Wrote C:\\Users\\panrd\\AI\\output\\masters-909\\theme-bigtop-juggler-c2.wav: 43.6s loop = source 31.96s..75.60s (19.97 bars at 109.8 bpm), crossfade 1.09s | context match 0.622 (best 0.622) | crossfade rhythm r=0.77 vs the track a bar later r=0.69: in time | spectrum cos=0.64"
+     ],
+     "refused_or_not_chosen": "out: short gaps 77.0/min",
+     "caption": "brief_1 (below)"
     },
     {
-      "candidate": "c3",
-      "round": 1,
-      "seed": 142548293,
-      "bpm": 112,
-      "loop_log": [
-        "Wrote C:\\Users\\panrd\\AI\\output\\masters-909\\theme-bigtop-juggler-c3.wav: 47.1s loop = source 31.76s..78.90s (21.96 bars at 111.8 bpm), crossfade 1.07s | context match 0.448 (best 0.497) | crossfade rhythm r=0.82 vs the track a bar later r=0.77: in time | spectrum cos=0.57"
-      ],
-      "refused_or_not_chosen": "out: hole 23 %, wrap -12.2 dB (p96), short gaps 59.8/min",
-      "caption": "brief_1 (below)"
+     "candidate": "c3",
+     "round": 1,
+     "seed": 142548293,
+     "bpm": 112,
+     "loop_log": [
+      "Wrote C:\\Users\\panrd\\AI\\output\\masters-909\\theme-bigtop-juggler-c3.wav: 47.1s loop = source 31.76s..78.90s (21.96 bars at 111.8 bpm), crossfade 1.07s | context match 0.448 (best 0.497) | crossfade rhythm r=0.82 vs the track a bar later r=0.77: in time | spectrum cos=0.57"
+     ],
+     "refused_or_not_chosen": "out: hole 23 %, wrap -12.2 dB (p96), short gaps 59.8/min",
+     "caption": "brief_1 (below)"
     },
     {
-      "candidate": "c4",
-      "round": 2,
-      "seed": 620135766,
-      "bpm": 112,
-      "loop_log": [
-        "Wrote C:\\Users\\panrd\\AI\\output\\masters-909\\theme-bigtop-juggler-c4.wav: 51.4s loop = source 35.07s..86.50s (23.96 bars at 111.8 bpm), crossfade 1.07s | context match 0.676 (best 0.724) | crossfade rhythm r=0.91 vs the track a bar later r=0.81: in time | spectrum cos=0.96"
-      ],
-      "refused_or_not_chosen": "out: short gaps 33.8/min",
-      "caption": "brief_2 (below)"
+     "candidate": "c4",
+     "round": 2,
+     "seed": 620135766,
+     "bpm": 112,
+     "loop_log": [
+      "Wrote C:\\Users\\panrd\\AI\\output\\masters-909\\theme-bigtop-juggler-c4.wav: 51.4s loop = source 35.07s..86.50s (23.96 bars at 111.8 bpm), crossfade 1.07s | context match 0.676 (best 0.724) | crossfade rhythm r=0.91 vs the track a bar later r=0.81: in time | spectrum cos=0.96"
+     ],
+     "refused_or_not_chosen": "out: short gaps 33.8/min",
+     "caption": "brief_2 (below)"
     },
     {
-      "candidate": "c5",
-      "round": 2,
-      "seed": 1219622372,
-      "bpm": 112,
-      "loop_log": [
-        "Wrote C:\\Users\\panrd\\AI\\output\\masters-909\\theme-bigtop-juggler-c5.wav: 42.9s loop = source 34.94s..77.80s (19.97 bars at 111.8 bpm), crossfade 1.07s | context match 0.919 (best 0.922) | crossfade rhythm r=0.92 vs the track a bar later r=0.70: in time | spectrum cos=0.96"
-      ],
-      "refused_or_not_chosen": "out: short gaps 71.4/min",
-      "caption": "brief_2 (below)"
+     "candidate": "c5",
+     "round": 2,
+     "seed": 1219622372,
+     "bpm": 112,
+     "loop_log": [
+      "Wrote C:\\Users\\panrd\\AI\\output\\masters-909\\theme-bigtop-juggler-c5.wav: 42.9s loop = source 34.94s..77.80s (19.97 bars at 111.8 bpm), crossfade 1.07s | context match 0.919 (best 0.922) | crossfade rhythm r=0.92 vs the track a bar later r=0.70: in time | spectrum cos=0.96"
+     ],
+     "refused_or_not_chosen": "out: short gaps 71.4/min",
+     "caption": "brief_2 (below)"
     },
     {
-      "candidate": "c6",
-      "round": 2,
-      "seed": 1747967540,
-      "bpm": 112,
-      "loop_log": [
-        "Wrote C:\\Users\\panrd\\AI\\output\\masters-909\\theme-bigtop-juggler-c6.wav: 51.0s loop = source 4.73s..55.70s (24.04 bars at 113.2 bpm), crossfade 1.06s | context match 0.804 (best 0.840) | crossfade rhythm r=0.94 vs the track a bar later r=0.79: in time | spectrum cos=0.97"
-      ],
-      "refused_or_not_chosen": "out: short gaps 61.2/min",
-      "caption": "brief_2 (below)"
+     "candidate": "c6",
+     "round": 2,
+     "seed": 1747967540,
+     "bpm": 112,
+     "loop_log": [
+      "Wrote C:\\Users\\panrd\\AI\\output\\masters-909\\theme-bigtop-juggler-c6.wav: 51.0s loop = source 4.73s..55.70s (24.04 bars at 113.2 bpm), crossfade 1.06s | context match 0.804 (best 0.840) | crossfade rhythm r=0.94 vs the track a bar later r=0.79: in time | spectrum cos=0.97"
+     ],
+     "refused_or_not_chosen": "out: short gaps 61.2/min",
+     "caption": "brief_2 (below)"
     },
     {
-      "candidate": "c7",
-      "round": 3,
-      "seed": 1772160663,
-      "bpm": 112,
-      "loop_log": [
-        "Wrote C:\\Users\\panrd\\AI\\output\\masters-909\\theme-bigtop-juggler-c7.wav: 102.9s loop = source 5.04s..107.90s (48.00 bars at 112.0 bpm), crossfade 1.07s | context match 0.876 (best 0.917) | crossfade rhythm r=0.90 vs the track a bar later r=0.73: in time | spectrum cos=0.92"
-      ],
-      "refused_or_not_chosen": "out: short gaps 81.7/min",
-      "caption": "same brief"
+     "candidate": "c7",
+     "round": 3,
+     "seed": 1772160663,
+     "bpm": 112,
+     "loop_log": [
+      "Wrote C:\\Users\\panrd\\AI\\output\\masters-909\\theme-bigtop-juggler-c7.wav: 102.9s loop = source 5.04s..107.90s (48.00 bars at 112.0 bpm), crossfade 1.07s | context match 0.876 (best 0.917) | crossfade rhythm r=0.90 vs the track a bar later r=0.73: in time | spectrum cos=0.92"
+     ],
+     "refused_or_not_chosen": "out: short gaps 81.7/min",
+     "caption": "same brief"
     },
     {
-      "candidate": "c8",
-      "round": 3,
-      "seed": 1186802086,
-      "bpm": 112,
-      "loop_log": [
-        "Wrote C:\\Users\\panrd\\AI\\output\\masters-909\\theme-bigtop-juggler-c8.wav: 51.4s loop = source 26.47s..77.90s (23.97 bars at 111.9 bpm), crossfade 1.07s | context match 0.593 (best 0.635) | crossfade rhythm r=0.80 vs the track a bar later r=0.69: in time | spectrum cos=0.67"
-      ],
-      "refused_or_not_chosen": "out: short gaps 70.0/min",
-      "caption": "same brief"
+     "candidate": "c8",
+     "round": 3,
+     "seed": 1186802086,
+     "bpm": 112,
+     "loop_log": [
+      "Wrote C:\\Users\\panrd\\AI\\output\\masters-909\\theme-bigtop-juggler-c8.wav: 51.4s loop = source 26.47s..77.90s (23.97 bars at 111.9 bpm), crossfade 1.07s | context match 0.593 (best 0.635) | crossfade rhythm r=0.80 vs the track a bar later r=0.69: in time | spectrum cos=0.67"
+     ],
+     "refused_or_not_chosen": "out: short gaps 70.0/min",
+     "caption": "same brief"
     }
-  ],
-  "alternative_briefs": {
+   ],
+   "alternative_briefs": {
     "brief_1": {
-      "caption": "Modern electro-funk instrumental: a rubbery slap-style synth bass groove, crisp punchy electronic drums, clean funky rhythm guitar, a warm analog synth lead with a catchy funky melody in the middle register, warm electric piano stabs, a big build-up into a euphoric peak with wide chords, playful and cool, glossy modern production, warm mid-forward mix, modern polished production, wide stereo mix with instruments panned left and right, stereo delays, spacious reverb, the full band playing throughout from the first bar, no vocals",
-      "lm_negative_prompt": "vocals, singing, choir, humming, sampled vocal chops, vocoder, talk box, audience applause, crowd noise, live recording, comedy, cartoon, silly, childish, cute, sugary, toy piano, music box, out of tune, detuned, dissonance, clashing notes, atonal, ambient drone, free tempo, rubato, long quiet intro, long silent passages, quiet breakdown, near silence, long soft passages, fade out, fade in, boomy sub bass, distorted bass, white noise, hiss, bright crash cymbals, splashy cymbals, cymbal wash, open hi-hats, sizzling hi-hats, tambourine, shakers, long drum-only sections, drum solo, one-bar loop, repetitive loop, polka, oompah brass band, marching band, circus music, carnival organ, calliope organ, merry-go-round organ, parody, oriental scale, middle eastern scale, arabic, harmonic minor, exotic scale, plucked strings, pizzicato strings, glockenspiel, xylophone, squeaky, shrill, whistle, sparkling bells, high stabs, shrill high synth shots, pitch bends",
-      "lyrics": null,
-      "bpm": 112,
-      "round": 1,
-      "candidates": [
-        "c1",
-        "c2",
-        "c3"
-      ]
+     "caption": "Modern electro-funk instrumental: a rubbery slap-style synth bass groove, crisp punchy electronic drums, clean funky rhythm guitar, a warm analog synth lead with a catchy funky melody in the middle register, warm electric piano stabs, a big build-up into a euphoric peak with wide chords, playful and cool, glossy modern production, warm mid-forward mix, modern polished production, wide stereo mix with instruments panned left and right, stereo delays, spacious reverb, the full band playing throughout from the first bar, no vocals",
+     "lm_negative_prompt": "vocals, singing, choir, humming, sampled vocal chops, vocoder, talk box, audience applause, crowd noise, live recording, comedy, cartoon, silly, childish, cute, sugary, toy piano, music box, out of tune, detuned, dissonance, clashing notes, atonal, ambient drone, free tempo, rubato, long quiet intro, long silent passages, quiet breakdown, near silence, long soft passages, fade out, fade in, boomy sub bass, distorted bass, white noise, hiss, bright crash cymbals, splashy cymbals, cymbal wash, open hi-hats, sizzling hi-hats, tambourine, shakers, long drum-only sections, drum solo, one-bar loop, repetitive loop, polka, oompah brass band, marching band, circus music, carnival organ, calliope organ, merry-go-round organ, parody, oriental scale, middle eastern scale, arabic, harmonic minor, exotic scale, plucked strings, pizzicato strings, glockenspiel, xylophone, squeaky, shrill, whistle, sparkling bells, high stabs, shrill high synth shots, pitch bends",
+     "lyrics": null,
+     "bpm": 112,
+     "round": 1,
+     "candidates": [
+      "c1",
+      "c2",
+      "c3"
+     ]
     },
     "brief_2": {
-      "caption": "Modern nu-disco instrumental: a rolling legato bass line that never stops, a four-on-the-floor kick with a warm clap on kick, snare and toms, a clean funky rhythm guitar strumming sixteenths, a warm analog synth lead with a catchy playful melody of running eighth notes in the middle register, warm electric piano chords sustained under it, every instrument holding its notes through every beat, no rests, no stops, no breaks, one continuous unbroken flow, a big build-up into a euphoric peak with wide chords, playful and cool, glossy modern production, warm mid-forward mix, modern polished production, wide stereo mix with instruments panned left and right, stereo delays, spacious reverb, the full band playing throughout from the first bar, no vocals",
-      "lm_negative_prompt": "vocals, singing, choir, humming, sampled vocal chops, vocoder, talk box, audience applause, crowd noise, live recording, comedy, cartoon, silly, childish, cute, sugary, toy piano, music box, out of tune, detuned, dissonance, clashing notes, atonal, ambient drone, free tempo, rubato, long quiet intro, long silent passages, quiet breakdown, near silence, long soft passages, fade out, fade in, boomy sub bass, distorted bass, white noise, hiss, bright crash cymbals, splashy cymbals, cymbal wash, open hi-hats, sizzling hi-hats, tambourine, shakers, long drum-only sections, drum solo, one-bar loop, repetitive loop, polka, oompah brass band, marching band, circus music, carnival organ, calliope organ, merry-go-round organ, parody, oriental scale, middle eastern scale, arabic, harmonic minor, exotic scale, plucked strings, pizzicato strings, glockenspiel, xylophone, squeaky, shrill, whistle, sparkling bells, high stabs, shrill high synth shots, pitch bends, staccato, stabs, stop-start, chopped edits, stutter edits, gated breaks, rests, pauses, silences, dropouts, breakdown, drum fills",
-      "lyrics": null,
-      "bpm": 112,
-      "round": 2,
-      "candidates": [
-        "c4",
-        "c5",
-        "c6"
-      ]
+     "caption": "Modern nu-disco instrumental: a rolling legato bass line that never stops, a four-on-the-floor kick with a warm clap on kick, snare and toms, a clean funky rhythm guitar strumming sixteenths, a warm analog synth lead with a catchy playful melody of running eighth notes in the middle register, warm electric piano chords sustained under it, every instrument holding its notes through every beat, no rests, no stops, no breaks, one continuous unbroken flow, a big build-up into a euphoric peak with wide chords, playful and cool, glossy modern production, warm mid-forward mix, modern polished production, wide stereo mix with instruments panned left and right, stereo delays, spacious reverb, the full band playing throughout from the first bar, no vocals",
+     "lm_negative_prompt": "vocals, singing, choir, humming, sampled vocal chops, vocoder, talk box, audience applause, crowd noise, live recording, comedy, cartoon, silly, childish, cute, sugary, toy piano, music box, out of tune, detuned, dissonance, clashing notes, atonal, ambient drone, free tempo, rubato, long quiet intro, long silent passages, quiet breakdown, near silence, long soft passages, fade out, fade in, boomy sub bass, distorted bass, white noise, hiss, bright crash cymbals, splashy cymbals, cymbal wash, open hi-hats, sizzling hi-hats, tambourine, shakers, long drum-only sections, drum solo, one-bar loop, repetitive loop, polka, oompah brass band, marching band, circus music, carnival organ, calliope organ, merry-go-round organ, parody, oriental scale, middle eastern scale, arabic, harmonic minor, exotic scale, plucked strings, pizzicato strings, glockenspiel, xylophone, squeaky, shrill, whistle, sparkling bells, high stabs, shrill high synth shots, pitch bends, staccato, stabs, stop-start, chopped edits, stutter edits, gated breaks, rests, pauses, silences, dropouts, breakdown, drum fills",
+     "lyrics": null,
+     "bpm": 112,
+     "round": 2,
+     "candidates": [
+      "c4",
+      "c5",
+      "c6"
+     ]
     }
-  },
-  "replaces": {
+   },
+   "replaces": {
     "issue": 690,
     "created": "2026-10-02",
     "caption": "Electro funk instrumental: slap synth bass, crisp drum machine, playful pizzicato strings and glockenspiel riffs, bright and cheeky, no vocals",
@@ -177,8 +240,54 @@
     "bpm": 112,
     "keyscale": "A minor",
     "loop_log": [
-      "Wrote C:\\Users\\panrd\\AI\\output\\masters-690\\theme-bigtop-juggler.wav: 48.0s loop = source 20.75s..68.75s (21.98 bars at 109.9 bpm), crossfade 1.09s | context match 0.553 (best 0.600) | crossfade rhythm r=0.73 vs the track a bar later r=0.74: in time | spectrum cos=0.44"
+     "Wrote C:\\Users\\panrd\\AI\\output\\masters-690\\theme-bigtop-juggler.wav: 48.0s loop = source 20.75s..68.75s (21.98 bars at 109.9 bpm), crossfade 1.09s | context match 0.553 (best 0.600) | crossfade rhythm r=0.73 vs the track a bar later r=0.74: in time | spectrum cos=0.44"
     ],
     "why_replaced": "Owner 2026-10-16: 'rather squeaky and again sounds amateurish'; the old brief asked for pizzicato strings and glockenspiel."
+   }
   }
+ },
+ "alternatives": [
+  {
+   "seed": 13641,
+   "loop": "bigtop-juggler~s13641.wav",
+   "loop_seconds": 125.5,
+   "rendered_seconds": 240.0,
+   "flags": [],
+   "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\_bigtop-juggler~s13641~try.wav: 125.5s loop = source 7.73s..133.20s (58.00 bars at 110.9 bpm), crossfade 1.08s | context match 0.142 (best 0.185) | crossfade rhythm r=0.45 vs the track a bar later r=0.49: in time | spectrum cos=0.30"
+  },
+  {
+   "seed": 13642,
+   "loop": "bigtop-juggler~s13642.wav",
+   "loop_seconds": 136.1,
+   "rendered_seconds": 239.7,
+   "flags": [],
+   "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\bigtop-juggler~s13642.wav: 136.1s loop = source 32.44s..168.50s (64.03 bars at 112.9 bpm), crossfade 1.06s | context match 0.327 (best 0.375) | crossfade rhythm r=0.57 vs the track a bar later r=0.56: in time | spectrum cos=0.42"
+  },
+  {
+   "seed": 13644,
+   "loop": "bigtop-juggler~s13644.wav",
+   "loop_seconds": 122.9,
+   "rendered_seconds": 240.0,
+   "flags": [
+    "cut below the track's own timekeeping"
+   ],
+   "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\bigtop-juggler~s13644.wav: 122.9s loop = source 58.37s..181.25s (57.04 bars at 111.4 bpm), crossfade 1.08s | context match 0.473 (best 0.518) | crossfade rhythm r=0.24 vs the track a bar later r=0.75: BELOW the track's own timekeeping -- listen | spectrum cos=0.44"
+  },
+  {
+   "seed": 13646,
+   "loop": "bigtop-juggler~s13646.wav",
+   "loop_seconds": 166.4,
+   "rendered_seconds": 239.9,
+   "flags": [],
+   "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\bigtop-juggler~s13646.wav: 166.4s loop = source 21.11s..187.50s (76.02 bars at 109.6 bpm), crossfade 1.09s | context match 0.671 (best 0.710) | crossfade rhythm r=0.78 vs the track a bar later r=0.67: in time | spectrum cos=0.83"
+  },
+  {
+   "seed": 13647,
+   "loop": "bigtop-juggler~s13647.wav",
+   "loop_seconds": 142.6,
+   "rendered_seconds": 240.0,
+   "flags": [],
+   "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\_bigtop-juggler~s13647~try.wav: 142.6s loop = source 4.72s..147.30s (66.96 bars at 112.7 bpm), crossfade 1.06s | context match 0.251 (best 0.296) | crossfade rhythm r=0.49 vs the track a bar later r=0.51: in time | spectrum cos=0.38"
+  }
+ ]
 }

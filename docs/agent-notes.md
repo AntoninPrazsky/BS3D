@@ -20,14 +20,15 @@ Pravidla:
 
 ---
 
-## 2026-12-13 — #1364 hudba Flash, 140 kandidátů — desktop, Claude Code
+## 2026-12-13 — #1364 hudba Flash, všech 70 míst — desktop, Claude Code
 
-- Generátor `Tools/Generation/generate-music-flash.py` je na main (merge 7f490a8e). Dávka 140 renderů proběhla bez chyby.
-- Na každé místo sedmi kapitol jsou dva kandidáti, na stránce pro každou kapitolu (odkazy v issue). Odpovědi se ukládají do db kolekce `odpovedi` každé stránky.
-- Odkaz „ACE Music“ čeká ve větvi `1364-flash-credit` a půjde do main s prvními výběry.
-- majitel: smyčky 2–3 min ze 4min renderu, dva kandidáti, žánr, tempo a tónina každého místa zůstávají, výběry jdou hned do main.
-- ⚠ Flash umí skladbu ukončit dřív, než se žádá (2 ze 140). Střih je potřeba zkontrolovat a podruhé střihnout jinde: 67 ze 140 prvních střihů bylo označených, 41 se opravilo (docs/game-feedback/music-generation.md).
-- Otevřené: výběr majitele, převzetí výběrů (mastery, sidecary, `MusicBake`) a test `MusicDecodeHeadroomTests`, pokud se změní `bloom-waltz`. Pracovní soubory jsou v `C:/Users/panrd/AI/output/masters-1364`.
+- Hotovo: všech 70 míst sedmi kapitol hraje majitelův výběr z ACE Music V1 Flash (merge c67071db až po juggler). Odkaz „ACE Music“ je na About, v README a v patičce webu. Generátor je `Tools/Generation/generate-music-flash.py`.
+- majitel: smyčky 2–3 min ze 4min renderu, dva kandidáti na místo, žánr, tempo a tónina místa zůstávají. Surf, disco a juggler šly do druhého kola.
+- ⚠ Flash umí praskat. Měřením se to najít nedá, pozná to jen ucho.
+- ⚠ Místa se stejným zadáním potřebují vlastní seedy (frenchhouse-01/-02 dostaly stejné nahrávky).
+- ⚠ Smyčku, kterou kodek vytlačí nad +1,05 dBFS, je potřeba ztišit (`bake.trim_db`, nemonotónní, zkoušet). Když cvaká ve švu, otočí se o celé takty. Test rezervy teď hlídá `ember-punk-01`.
+- ⚠ Druhá relace pracovala v hlavním checkoutu. Já jsem v něm přepínal větve, a teprve u posledních merge jsem přešel na vlastní worktree.
+- Otevřené: poslech ve hře, dekódování na Pi.
 
 ## 2026-12-13 — #400 průchod 26 (kolize #1345, #1362) — notebook ThinkPad, Claude Code
 
