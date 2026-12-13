@@ -1,28 +1,101 @@
 {
-    "file":  "theme-neon-fm.wav",
-    "created":  "2026-09-23",
-    "issue":  486,
-    "family":  "neon",
-    "chapter":  "The Arcade (neon city) - new: the night lights up",
-    "purpose":  "Master of Game/Music/neon-fm.ogg, one of the neon family\u0027s recordings (#486): written from this file by Tools/MusicBake --tracks --masters \u003cthis folder\u003e, brought to the themes\u0027 loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository; this sidecar is committed beside the .ogg.",
-    "generator":  "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-486.ps1 -\u003e generate-music.ps1 -Loop -NoCotCaption",
-    "format":  "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model\u0027s fixed native rate",
-    "license":  "ACE-Step 1.5: MIT (code and weights)",
-    "request":  {
-                    "caption":  "Retro FM synth instrumental: glassy FM electric piano, slap FM bass, digital bells, 1980s drum machine, sleek and shiny, no vocals",
-                    "lm_negative_prompt":  "vocals, singing, audience applause, crowd noise, live recording",
-                    "instrumental":  true,
-                    "use_cot_caption":  false,
-                    "duration":  120,
-                    "bpm":  124,
-                    "keyscale":  "E minor",
-                    "inference_steps":  8,
-                    "output_format":  "wav32"
-                },
-    "post_process":  "loop_crossfade.py: a whole-bar loop cut out of the render\u0027s body (the untouched render kept as .raw.wav beside it)",
-    "loop_log":  [
-                     "Wrote C:\\Users\\panrd\\AI\\output\\masters-486\\theme-neon-fm.wav: 61.4s loop = source 34.36s..95.80s (32.00 bars at 125.0 bpm), crossfade 0.96s | context match 0.674 (best 0.722) | crossfade rhythm r=0.91 vs the track a bar later r=0.86: in time | spectrum cos=0.69"
-                 ],
-    "measured":  "generate-music.ps1 end to end 60 s (ace-lm + ace-synth + loop cut)",
-    "rendered":  true
+ "file": "neon-fm.ogg",
+ "created": "2026-12-13T18:50:25",
+ "generator": "ACE Music V1 Flash v0.1.1 (C++ Vulkan backend, --bits 16), Tools/Generation/generate-music-flash.py",
+ "license": "ACE Music v1 Flash Community License; the outputs are ours (section 6.2); credit \"ACE Music\" linked to https://acemusic.ai on the About page and the download page (#1364, #1366)",
+ "issue": 1364,
+ "request": {
+  "caption": "Retro FM synth instrumental: glassy FM electric piano, slap FM bass, digital bells, 1980s drum machine, sleek and shiny, warm rolled-off highs, perfectly in tune, staying inside the key, deep full bass and a warm low end, modern polished studio production, the full band playing throughout from the first bar to the last, no vocals",
+  "lyrics": "",
+  "bpm": 124.0,
+  "keyscale": "E minor",
+  "duration": 240.0,
+  "seed": 13642,
+  "instrumental": true
+ },
+ "plan": {
+  "caption": "An upbeat instrumental track rooted in late 80s/early 90s new jack swing and synth-funk. The groove is driven by a punchy drum machine with prominent gated reverb on the snare and a funky, melodic FM synth bassline that carries much of the song's character. Layers of bright digital synthesizers provide brassy stabs, shimmering pads for harmony, and playful arpeggiated melodies reminiscent of classic video game soundtracks. A clean electric guitar adds rhythmic texture with muted chordal chops soaked in chorus effect. The arrangement features dynamic builds, breakdowns highlighting bell-like FM synths, and brief vocal samples used as percussive accents rather than lyrical content.",
+  "lyrics": "",
+  "duration_seconds": 240.0,
+  "bpm": 124,
+  "timesignature": "4",
+  "keyscale": "E minor",
+  "vocal_language": "zxx",
+  "caption_source": "cot"
+ },
+ "plan_metadata": {
+  "caption": "An upbeat instrumental track rooted in late 80s/early 90s new jack swing and synth-funk. The groove is driven by a punchy drum machine with prominent gated reverb on the snare and a funky, melodic FM synth bassline that carries much of the song's character. Layers of bright digital synthesizers provide brassy stabs, shimmering pads for harmony, and playful arpeggiated melodies reminiscent of classic video game soundtracks. A clean electric guitar adds rhythmic texture with muted chordal chops soaked in chorus effect. The arrangement features dynamic builds, breakdowns highlighting bell-like FM synths, and brief vocal samples used as percussive accents rather than lyrical content.",
+  "bpm": 124,
+  "keyscale": "E minor",
+  "timesignature": "4",
+  "duration": 240,
+  "language": "zxx"
+ },
+ "render_seconds": 203.8,
+ "rendered_seconds": 240.0,
+ "loop_window": [
+  120.0,
+  180.0
+ ],
+ "loop_seconds": 169.0,
+ "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\neon-fm~s13642.wav: 169.0s loop = source 19.49s..188.45s (88.00 bars at 125.0 bpm), crossfade 0.96s | context match 0.667 (best 0.713) | crossfade rhythm r=0.75 vs the track a bar later r=0.83: in time | spectrum cos=0.70",
+ "family": "neon",
+ "chapter": "The Arcade",
+ "scene": "Neon City",
+ "place": 10,
+ "candidate_for": "neon-fm",
+ "from_brief": {
+  "caption": "Retro FM synth instrumental: glassy FM electric piano, slap FM bass, digital bells, 1980s drum machine, sleek and shiny, no vocals",
+  "negative": "vocals, singing, audience applause, crowd noise, live recording"
+ },
+ "master": "masters-1364/neon-fm~s13642.wav (outside the repository; its render neon-fm~s13642.raw.wav beside it)",
+ "chosen": {
+  "by": "the owner, on the listening page",
+  "date": "2026-12-13",
+  "answer": "b",
+  "note": "",
+  "page": "https://claude.ai/artifact/JhbizF8Mk3iQVCLbzbYT65",
+  "flags": []
+ },
+ "replaces": {
+  "why": "the owner preferred this ACE Music V1 Flash candidate to it (#1364)",
+  "sidecar": {
+   "file": "theme-neon-fm.wav",
+   "created": "2026-09-23",
+   "issue": 486,
+   "family": "neon",
+   "chapter": "The Arcade (neon city) - new: the night lights up",
+   "purpose": "Master of Game/Music/neon-fm.ogg, one of the neon family's recordings (#486): written from this file by Tools/MusicBake --tracks --masters <this folder>, brought to the themes' loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository; this sidecar is committed beside the .ogg.",
+   "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-486.ps1 -> generate-music.ps1 -Loop -NoCotCaption",
+   "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
+   "license": "ACE-Step 1.5: MIT (code and weights)",
+   "request": {
+    "caption": "Retro FM synth instrumental: glassy FM electric piano, slap FM bass, digital bells, 1980s drum machine, sleek and shiny, no vocals",
+    "lm_negative_prompt": "vocals, singing, audience applause, crowd noise, live recording",
+    "instrumental": true,
+    "use_cot_caption": false,
+    "duration": 120,
+    "bpm": 124,
+    "keyscale": "E minor",
+    "inference_steps": 8,
+    "output_format": "wav32"
+   },
+   "post_process": "loop_crossfade.py: a whole-bar loop cut out of the render's body (the untouched render kept as .raw.wav beside it)",
+   "loop_log": [
+    "Wrote C:\\Users\\panrd\\AI\\output\\masters-486\\theme-neon-fm.wav: 61.4s loop = source 34.36s..95.80s (32.00 bars at 125.0 bpm), crossfade 0.96s | context match 0.674 (best 0.722) | crossfade rhythm r=0.91 vs the track a bar later r=0.86: in time | spectrum cos=0.69"
+   ],
+   "measured": "generate-music.ps1 end to end 60 s (ace-lm + ace-synth + loop cut)",
+   "rendered": true
+  }
+ },
+ "alternatives": [
+  {
+   "seed": 13641,
+   "loop": "neon-fm~s13641.wav",
+   "loop_seconds": 179.3,
+   "rendered_seconds": 240.0,
+   "flags": [],
+   "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\neon-fm~s13641.wav: 179.3s loop = source 5.00s..184.30s (92.03 bars at 123.2 bpm), crossfade 0.97s | context match 0.327 (best 0.375) | crossfade rhythm r=0.54 vs the track a bar later r=0.44: in time | spectrum cos=0.37"
+  }
+ ]
 }

@@ -1,28 +1,113 @@
 {
-    "file":  "theme-neon.wav",
-    "created":  "2026-09-23",
-    "issue":  486,
-    "family":  "neon",
-    "chapter":  "The Arcade (neon city) - new: the night lights up",
-    "purpose":  "Master of Game/Music/neon.ogg, one of the neon family\u0027s recordings (#486): written from this file by Tools/MusicBake --tracks --masters \u003cthis folder\u003e, brought to the themes\u0027 loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository; this sidecar is committed beside the .ogg.",
-    "generator":  "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-486.ps1 -\u003e generate-music.ps1 -Loop -NoCotCaption",
-    "format":  "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model\u0027s fixed native rate",
-    "license":  "ACE-Step 1.5: MIT (code and weights)",
-    "request":  {
-                    "caption":  "Outrun synthwave instrumental for a neon city at night: pulsing analog bass, gated drums, bright lead synth melody, arpeggiated sequences, neon glow, minor key, no vocals",
-                    "lm_negative_prompt":  "vocals, singing, audience applause, crowd noise, live recording",
-                    "instrumental":  true,
-                    "use_cot_caption":  false,
-                    "duration":  120,
-                    "bpm":  128,
-                    "keyscale":  "E minor",
-                    "inference_steps":  8,
-                    "output_format":  "wav32"
-                },
-    "post_process":  "loop_crossfade.py: a whole-bar loop cut out of the render\u0027s body (the untouched render kept as .raw.wav beside it)",
-    "loop_log":  [
-                     "Wrote C:\\Users\\panrd\\AI\\output\\masters-486\\theme-neon.wav: 45.0s loop = source 28.85s..73.85s (23.96 bars at 127.8 bpm), crossfade 0.94s | context match 0.913 (best 0.937) | crossfade rhythm r=0.82 vs the track a bar later r=0.82: in time | spectrum cos=0.88"
-                 ],
-    "measured":  "generate-music.ps1 end to end 61 s (ace-lm + ace-synth + loop cut)",
-    "rendered":  true
+ "file": "neon.ogg",
+ "created": "2026-12-13T17:44:57",
+ "generator": "ACE Music V1 Flash v0.1.1 (C++ Vulkan backend, --bits 16), Tools/Generation/generate-music-flash.py",
+ "license": "ACE Music v1 Flash Community License; the outputs are ours (section 6.2); credit \"ACE Music\" linked to https://acemusic.ai on the About page and the download page (#1364, #1366)",
+ "issue": 1364,
+ "request": {
+  "caption": "Outrun synthwave instrumental for a neon city at night: pulsing analog bass, gated drums, bright lead synth melody, arpeggiated sequences, neon glow, minor key, warm rolled-off highs, perfectly in tune, staying inside the key, deep full bass and a warm low end, modern polished studio production, the full band playing throughout from the first bar to the last, no vocals",
+  "lyrics": "",
+  "bpm": 128.0,
+  "keyscale": "E minor",
+  "duration": 240.0,
+  "seed": 13641,
+  "instrumental": true
+ },
+ "plan": {
+  "caption": "An energetic synthwave track driven by a powerful four-on-the-floor drum machine beat with prominent gated reverb on the snare. The soundscape is built from layers of shimmering arpeggiated synths that form cascading melodies over lush, atmospheric pads drenched in cavernous reverb. A punchy sawtooth bassline provides a solid rhythmic foundation while soaring lead synth lines carry the main melodic themes. The arrangement follows a classic electronic structure, building through an introductory build-up into driving verses and more intense chorus sections where all elements converge for maximum impact before breaking down and fading out on lingering synth textures.",
+  "lyrics": "",
+  "duration_seconds": 240.0,
+  "bpm": 128,
+  "timesignature": "4",
+  "keyscale": "E minor",
+  "vocal_language": "unknown",
+  "caption_source": "cot"
+ },
+ "plan_metadata": {
+  "caption": "An energetic synthwave track driven by a powerful four-on-the-floor drum machine beat with prominent gated reverb on the snare. The soundscape is built from layers of shimmering arpeggiated synths that form cascading melodies over lush, atmospheric pads drenched in cavernous reverb. A punchy sawtooth bassline provides a solid rhythmic foundation while soaring lead synth lines carry the main melodic themes. The arrangement follows a classic electronic structure, building through an introductory build-up into driving verses and more intense chorus sections where all elements converge for maximum impact before breaking down and fading out on lingering synth textures.",
+  "bpm": 128,
+  "keyscale": "E minor",
+  "timesignature": "4",
+  "duration": 240,
+  "language": "unknown"
+ },
+ "render_seconds": 207.3,
+ "rendered_seconds": 239.7,
+ "loop_window": [
+  120.0,
+  180.0
+ ],
+ "loop_seconds": 105.3,
+ "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\_neon~s13641~try.wav: 105.3s loop = source 15.91s..121.25s (55.97 bars at 127.5 bpm), crossfade 0.94s | context match 0.343 (best 0.382) | crossfade rhythm r=0.68 vs the track a bar later r=0.76: in time | spectrum cos=0.38",
+ "family": "neon",
+ "chapter": "The Arcade",
+ "scene": "Neon City",
+ "place": 1,
+ "candidate_for": "neon",
+ "from_brief": {
+  "caption": "Outrun synthwave instrumental for a neon city at night: pulsing analog bass, gated drums, bright lead synth melody, arpeggiated sequences, neon glow, minor key, no vocals",
+  "negative": "vocals, singing, audience applause, crowd noise, live recording"
+ },
+ "recut": {
+  "from_seconds": [
+   0,
+   170
+  ],
+  "window": [
+   100,
+   200
+  ],
+  "first_cut": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\neon~s13641.wav: 139.2s loop = source 71.05s..210.25s (73.97 bars at 127.5 bpm), crossfade 0.94s | context match 0.388 (best 0.409) | crossfade rhythm r=0.62 vs the track a bar later r=0.79: BELOW the track's own timekeeping -- listen | spectrum cos=0.36",
+  "why": "the first cut was flagged: BELOW"
+ },
+ "master": "masters-1364/neon~s13641.wav (outside the repository; its render neon~s13641.raw.wav beside it)",
+ "chosen": {
+  "by": "the owner, on the listening page",
+  "date": "2026-12-13",
+  "answer": "a",
+  "note": "",
+  "page": "https://claude.ai/artifact/JhbizF8Mk3iQVCLbzbYT65",
+  "flags": []
+ },
+ "replaces": {
+  "why": "the owner preferred this ACE Music V1 Flash candidate to it (#1364)",
+  "sidecar": {
+   "file": "theme-neon.wav",
+   "created": "2026-09-23",
+   "issue": 486,
+   "family": "neon",
+   "chapter": "The Arcade (neon city) - new: the night lights up",
+   "purpose": "Master of Game/Music/neon.ogg, one of the neon family's recordings (#486): written from this file by Tools/MusicBake --tracks --masters <this folder>, brought to the themes' loudness, peaks held under full scale, Ogg Vorbis. The master stays outside the repository; this sidecar is committed beside the .ogg.",
+   "generator": "ACE-Step 1.5 (acestep.cpp v0.0.5), local, AMD RX 6900 XT via Vulkan -- batch-486.ps1 -> generate-music.ps1 -Loop -NoCotCaption",
+   "format": "48000 Hz, 32-bit float PCM, stereo -- 48 kHz is the model's fixed native rate",
+   "license": "ACE-Step 1.5: MIT (code and weights)",
+   "request": {
+    "caption": "Outrun synthwave instrumental for a neon city at night: pulsing analog bass, gated drums, bright lead synth melody, arpeggiated sequences, neon glow, minor key, no vocals",
+    "lm_negative_prompt": "vocals, singing, audience applause, crowd noise, live recording",
+    "instrumental": true,
+    "use_cot_caption": false,
+    "duration": 120,
+    "bpm": 128,
+    "keyscale": "E minor",
+    "inference_steps": 8,
+    "output_format": "wav32"
+   },
+   "post_process": "loop_crossfade.py: a whole-bar loop cut out of the render's body (the untouched render kept as .raw.wav beside it)",
+   "loop_log": [
+    "Wrote C:\\Users\\panrd\\AI\\output\\masters-486\\theme-neon.wav: 45.0s loop = source 28.85s..73.85s (23.96 bars at 127.8 bpm), crossfade 0.94s | context match 0.913 (best 0.937) | crossfade rhythm r=0.82 vs the track a bar later r=0.82: in time | spectrum cos=0.88"
+   ],
+   "measured": "generate-music.ps1 end to end 61 s (ace-lm + ace-synth + loop cut)",
+   "rendered": true
+  }
+ },
+ "alternatives": [
+  {
+   "seed": 13642,
+   "loop": "neon~s13642.wav",
+   "loop_seconds": 134.7,
+   "rendered_seconds": 239.9,
+   "flags": [],
+   "loop_log": "Wrote C:\\Users\\panrd\\AI\\output\\masters-1364\\neon~s13642.wav: 134.7s loop = source 42.55s..177.25s (72.00 bars at 128.3 bpm), crossfade 0.94s | context match 0.353 (best 0.402) | crossfade rhythm r=0.61 vs the track a bar later r=0.62: in time | spectrum cos=0.46"
+  }
+ ]
 }
