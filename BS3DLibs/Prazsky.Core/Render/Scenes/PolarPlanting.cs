@@ -88,31 +88,112 @@ namespace Prazsky.Core.Render
 
             //The fuel drums: a cluster by the station's west end, a few toppled
             var drum = new MeshBuilder();
-            drum.AddTube(new Vector3(0f, 0.45f, 0f), Vector3.UnitY, Vector3.UnitX, 0.45f, 0.29f, 12);
-            var drums = new List<Matrix>();
-            Random dice = new(7471);
-            for (int i = 0; i < 11; i++)
-            {
-                float lx = -9.5f + (i % 4) * 0.66f + (float)dice.NextDouble() * 0.1f, lz = -3.2f + (i / 4) * 0.66f;
-                Matrix world = At(lx, lz, (float)dice.NextDouble() * 6f, 0.3f);
-                //The last one lies on its side: turned onto it, its axis then along -X, and lifted by its radius
-                if (i == 10) world = Matrix.CreateRotationZ(MathHelper.PiOver2) * Matrix.CreateTranslation(0.45f, 0.29f, 0f) * At(-11.2f, -1.8f, 0.8f, 0.4f);
-                drums.Add(world);
-            }
-            Add(new Dictionary<Vector3, MeshBuilder> { [RED * 0.85f] = drum }, drums, 1f);
+            drum.AddTube(new Vector3(0f, DRUM_HEIGHT * 0.5f, 0f), Vector3.UnitY, Vector3.UnitX, DRUM_HEIGHT * 0.5f, DRUM_RADIUS, 12);
+            Add(new Dictionary<Vector3, MeshBuilder> { [RED * 0.85f] = drum }, Drums(At), 1f);
 
             //The drifts: low mounds of snow banked against the stilts, the drums, the vehicle's tracks and the mast's foot
-            var drift = Own(new RockMesh(device, 1f, 0.32f, 18, 3.3f));
+            var drift = Own(new RockMesh(device, 1f, DRIFT_HEIGHT, 18, 3.3f));
             var drifts = new List<ModelInstance>();
-            foreach ((float x, float z, float size) in BANKS)
-            {
-                Matrix world = At(x, z, x * 0.37f, size * 0.6f);
-                drifts.Add(new ModelInstance(Matrix.CreateScale(size, size * 1.1f, size * 0.8f) * Matrix.CreateTranslation(0f, -size * 0.06f, 0f) * world,
-                    Vector4.Zero));
-            }
+            foreach ((float x, float z, float size) in BANKS) drifts.Add(new ModelInstance(Drift(At, x, z, size), Vector4.Zero));
             buckets.Add(Own(new ScatterBucket(device, drift, drifts, SNOW, SNOW, dapple: 0f, bark: 0f, detailOnly: false)));
 
             Buckets = buckets.ToArray();
+        }
+
+        //A drum's height and radius, and a drift's height, in the camp's own units
+        private const float DRUM_HEIGHT = 0.9f, DRUM_RADIUS = 0.29f, DRIFT_HEIGHT = 0.32f;
+
+        //The drums, standing and the one toppled, each seated by `at` (Seat in the camp's frame)
+        private static List<Matrix> Drums(Func<float, float, float, float, Matrix> at)
+        {
+            var drums = new List<Matrix>();
+            Random dice = new(7471);
+            for (int i = 0; i < DRUMS; i++)
+            {
+                float lx = -9.5f + (i % 4) * 0.66f + (float)dice.NextDouble() * 0.1f, lz = -3.2f + (i / 4) * 0.66f;
+                Matrix world = at(lx, lz, (float)dice.NextDouble() * 6f, 0.3f);
+                //The last one lies on its side: turned onto it, its axis then along -X, and lifted by its radius
+                if (i == DRUMS - 1)
+                    world = Matrix.CreateRotationZ(MathHelper.PiOver2) * Matrix.CreateTranslation(DRUM_HEIGHT * 0.5f, DRUM_RADIUS, 0f) * at(-11.2f, -1.8f, 0.8f, 0.4f);
+                drums.Add(world);
+            }
+            return drums;
+        }
+
+        private const int DRUMS = 11;
+
+        //A drift at a spot of the camp: the rock mesh squashed across and stretched up a little, sunk by a sliver of its size
+        private static Matrix Drift(Func<float, float, float, float, Matrix> at, float x, float z, float size) =>
+            Matrix.CreateScale(size, size * 1.1f, size * 0.8f) * Matrix.CreateTranslation(0f, -size * 0.06f, 0f) * at(x, z, x * 0.37f, size * 0.6f);
+
+        /// <summary>
+        /// What of the camp a ball meets (#1345, <see cref="SceneSolids"/>), as <see cref="PolarPlanting"/> stands it, without a
+        /// device: each module as a box from its floor frame to the snow on its roof and its four stilts, the walkway's deck and
+        /// the posts under it, the turbine's tower, the mast, the vehicle's hull, cab, rear deck and blade, the sled and its four
+        /// crates, every drum and every drift that stands <see cref="SceneSolids.MIN_RISE"/> out of the ice. Not solid: the
+        /// walkway's rail, the antenna, the turbine's blades and the flag, all thinner than a ball or out of its reach.
+        /// </summary>
+        public static (SolidBox[] Boxes, SolidCylinder[] Cylinders) Solids(Vector2 centre, float turn, Func<float, float, float> height)
+        {
+            float yaw = Yaw(centre, turn);
+            Matrix At(float localX, float localZ, float ownTurn, float reach) => Seat(centre, yaw, height, localX, localZ, ownTurn, reach);
+            var boxes = new List<SolidBox>();
+            var cylinders = new List<SolidCylinder>();
+
+            Matrix station = At(STATION.X, STATION.Z, 0f, STATION_REACH);
+            const float FLOOR = DECK - 0.12f, ROOF = DECK + MODULE_HALF_HEIGHT * 2f + ROOF_SNOW * 2f, STILT_FOOT = -1.6f;
+            foreach ((float x, float half, float z) in MODULES)
+            {
+                boxes.Add(Box(station, new Vector3(x, (FLOOR + ROOF) * 0.5f, z), new Vector3(half + 0.1f, (ROOF - FLOOR) * 0.5f, MODULE_HALF_DEPTH + 0.1f)));
+                for (int sx = -1; sx <= 1; sx += 2)
+                    for (int sz = -1; sz <= 1; sz += 2)
+                        cylinders.Add(SolidCylinder.Standing(station, STILT_FOOT, FLOOR, 0.09f, x + sx * (half - 0.4f), z + sz * (MODULE_HALF_DEPTH - 0.3f)));
+            }
+            boxes.Add(Box(station, new Vector3((WALK_FROM + WALK_TO) * 0.5f, DECK - 0.05f, WALK_Z),
+                new Vector3((WALK_TO - WALK_FROM) * 0.5f, 0.05f, WALK_HALF_WIDTH)));
+            for (float px = WALK_FROM + 0.2f; px <= WALK_TO; px += 1.6f)
+                cylinders.Add(SolidCylinder.Standing(station, STILT_FOOT, DECK - 0.1f, 0.07f, px, WALK_Z));
+
+            cylinders.Add(SolidCylinder.Standing(At(TURBINE.X, TURBINE.Z, TURBINE_TURN, 1f), -1f, TURBINE_TOWER, 0.11f));
+            cylinders.Add(SolidCylinder.Standing(At(MAST.X, MAST.Y, 0f, MAST_REACH), -1.2f, MAST_HEIGHT, 0.07f));
+
+            //The vehicle: its tracks and chassis as one hull from under the snow, then the cab to its snowed roof, the rear deck
+            //and the blade
+            Matrix vehicle = At(VEHICLE.X, VEHICLE.Y, VEHICLE_TURN, VEHICLE_REACH);
+            boxes.Add(Box(vehicle, new Vector3(0f, 0.465f, 0f), new Vector3(2.02f, 0.765f, 1.53f)));
+            boxes.Add(Box(vehicle, new Vector3(CAB_X, (1.23f + CAB_ROOF) * 0.5f, 0f), new Vector3(0.97f, (CAB_ROOF - 1.23f) * 0.5f, 0.9f)));
+            boxes.Add(Box(vehicle, new Vector3(-1.15f, 1.42f, 0f), new Vector3(0.6f, 0.2f, 0.9f)));
+            boxes.Add(Box(vehicle, new Vector3(2.45f, 0.75f, 0f), new Vector3(0.05f, 0.45f, 1.3f)));
+
+            //The sled: its deck and runners as one from under the snow, and each crate as it is lashed on
+            Matrix sled = At(SledSpot.X, SledSpot.Y, VEHICLE_TURN, 2f);
+            boxes.Add(Box(sled, new Vector3(0f, 0.145f, 0f), new Vector3(1.85f, 0.345f, 0.95f)));
+            boxes.Add(Box(sled, new Vector3(-0.85f, 0.95f, -0.3f), new Vector3(0.55f, 0.46f, 0.5f)));
+            boxes.Add(Box(sled, new Vector3(0.2f, 0.82f, 0.35f), new Vector3(0.45f, 0.33f, 0.45f)));
+            boxes.Add(Box(sled, new Vector3(0.25f, 0.95f, -0.4f), new Vector3(0.5f, 0.46f, 0.42f)));
+            boxes.Add(Box(sled, new Vector3(1.15f, 0.8f, 0.05f), new Vector3(0.4f, 0.31f, 0.6f)));
+
+            List<Matrix> drums = Drums(At);
+            for (int i = 0; i < drums.Count; i++)
+                cylinders.Add(SolidCylinder.Standing(drums[i], i == drums.Count - 1 ? 0f : -0.3f, DRUM_HEIGHT, DRUM_RADIUS));
+
+            //A drift as the rock it is drawn with (SavannaScatter's ROCK_SOLID_*), across its mean width: squashed, not round
+            foreach ((float x, float z, float size) in BANKS)
+            {
+                Matrix drift = Drift(At, x, z, size);
+                Vector3 top = Vector3.Transform(new Vector3(0f, DRIFT_HEIGHT * SavannaScatter.ROCK_SOLID_HEIGHT, 0f), drift);
+                if (top.Y - height(top.X, top.Z) < SceneSolids.MIN_RISE) continue;
+                cylinders.Add(SolidCylinder.Between(Vector3.Transform(new Vector3(0f, -0.3f, 0f), drift), top,
+                    SavannaScatter.ROCK_SOLID_RADIUS * size * 0.9f * SCALE));
+            }
+            return (boxes.ToArray(), cylinders.ToArray());
+        }
+
+        //A box of an object, from its middle and half-size in the object's units, carried into the world by its seat
+        private static SolidBox Box(Matrix world, Vector3 centre, Vector3 half)
+        {
+            world.Decompose(out Vector3 scale, out Quaternion rotation, out _);
+            return new SolidBox(Vector3.Transform(centre, world), half * 2f * scale.X, rotation);
         }
 
         /// <summary>
