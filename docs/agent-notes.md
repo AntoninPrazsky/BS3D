@@ -20,6 +20,20 @@ Pravidla:
 
 ---
 
+## 2026-12-13 — #1352 sklo nevytáhne kouli o celou kouli — desktop RDT-PC, Claude Code
+
+- Hotovo: #1352, merge `aca0c9cb`. Řešení nenabídne buňku horní vrstvy, když by ji sklo vytáhlo víc než o dva poloměry (`ShotPlacement.MAX_GLASS_HAUL`); duch i kontakt se ptají stejně, slib ducha se zamítne týmž pravidlem.
+- majitel: varianta (a), takovou buňku nenabízet.
+- Sonda `--play`: haul BigTop 10,0 → 0,2, Ghost 3,7 → 0,1, Cube 3,7 → 0,0; vyčištění, průvěsy a rozsahy beze změny.
+- ⚠ Vytažení je drift zasažené koule vůči desce, pro všechny buňky horní vrstvy stejné; mřížkové členy se odečtou.
+
+## 2026-12-13 — #1367 kamera pádu pod trychtýřem — desktop RDT-PC, Claude Code
+
+- Hotovo: #1367. Pohled čte podíl trychtýře vyhlazený (`LOOK_SHARE_TAU` 0,2 s); syrový `FunnelShare` u spodní hrany (`KILL_FADE`) strhl cíl z osy během jednoho snímku. Neon City 35 → 8 rad/s², louka 67 → 8.
+- `DropFunnelFlight` létá skutečný pád (skupina z dodaného levelu, `DropFocus`, kinematika, 75 Hz akumulátor); `DropFunnelTests` drží < 15, s mutací 35,5 (padá).
+- ⚠ Kamera pádu se měří na skutečném pádu malé skupiny mimo osu; na ose a bez rotace se třes neukázal.
+- Otevřené: verdict-eye.
+
 ## 2026-12-13 — #1367 #1368 #1369 #1370 #1371 #1372 poznámky majitele: kamera pádu, Neon City, menu — desktop RDT-PC, Claude Code
 
 - Hotovo: šest poznámek, šest issues, jen založeno. Kamera pádu se třese (#1367), šedé okraje desek v Neon City (#1368), pruhy přes okna (#1369), střešní prvky v nástavbách a jejich počet (#1370), mapa v menu z kapitoly scény a jen z dohraných nebo zahájených levelů (#1371), šikmý pohled v průletu nad sklem (#1372).
