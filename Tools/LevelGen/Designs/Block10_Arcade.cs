@@ -343,11 +343,13 @@ namespace BS3D.Tools.LevelGen
             Sky = ARCADE_SKY,
             Music = MUSIC_ARCADE,
                 Balls = BALLS_ARCADE,
+            //35 and 7 while Orb is played under this entry (#1278, 2026-12-13); this design alone stood at 42 and
+            //14, for the reasons below.
             //42, re-priced off the measured ratio after the #301 rebuild: the two-cell wall merged the dither
             //blocks through its thickness and the standing groups went 38 to 30, so the shipped 52 read 1.73
             //shots a group — outside the block's 1.3–1.7 band and gentler than the opener. 42 reads 1.40,
             //back beside the finale's priced 1.37 and still tighter than Donut's 1.44.
-            Shots = 42,
+            Shots = 35,
             //14, not the 9 it shipped with (#260): the globe hangs deep, so the fit leaves its lowest ball
             //only ~4 above the death line, and at a step every 9 landings a 52-shot budget spent ~5.8
             //steps = 3.5 units of descent — the endgame cluster sat INSIDE the band a swing reaches (the 1.0
@@ -356,7 +358,7 @@ namespace BS3D.Tools.LevelGen
             //spends 3 steps = 1.8 units and the cluster stays ~2.2 above the line at budget's end — past the
             //swing band, so a competent run is decided by the shots it lands and not by the pendulum, while
             //the pressure itself stays (three descents still come).
-            CeilingStep = 14,
+            CeilingStep = 7,
             Occupied = (r, ang, i, depth) => GlobeShell(r, i, depth),
             Colour = GlobeColour,
         };
@@ -1870,6 +1872,118 @@ namespace BS3D.Tools.LevelGen
             colour = DONUT_SPRINKLES[(h >> 20) % (uint)DONUT_SPRINKLES.Length];
 
             return ((h >> 5) & 3) == 0;
+        }
+
+        //THE ORB (#1278, 2026-12-13), in Globe's place. Globe as shipped loses at the line: the play probe
+        //clears it in 5 deals of 16 and loses 11 to the line, the sag probe sees it sag at rest, two groups
+        //stand at the anchor, it wears eight colours, and it is a picture (an earth with its seas and floes)
+        //where a level is a form (the owner, 2026-12-05). So the sphere stays and the picture goes: an open
+        //cage of bands on a shell, seven meridians and two rings of latitude, cut flat where it meets the
+        //glass and open at both poles, so every window between the bands shows the city through the body and
+        //the far side's bands from inside. It is Weave's opposite in the chapter: a grid of upright and level
+        //bands where Weave is a mesh of slanted threads.
+        //The palette is the bands: the meridians red and white, in turn round the body (seven is odd, so two of
+        //one ink stand side by side once, and the meridians never touch) and in turn from one stretch to the
+        //next across each ring, so no meridian runs on past a ring; the rings navy and cyan, in turn from one
+        //meridian to the next. Each meridian's top stretch reaches the glass by itself, round the open pole,
+        //so the anchor is several groups and not one cap.
+        //⚠ Drawn first on a radius of 5 with eight meridians a band two cells wide, it read from the stand as
+        //a patchwork ball: the windows were narrower than the bands and the back bands filled them. On a
+        //radius of 6, six meridians opened the windows and lost 7 deals of 16 at the line; seven, with the
+        //bands a little wider and the cut at the glass a little deeper, hold.
+        private const byte ORB_GRID = 17;
+        private const byte ORB_DEPTH = 14;
+        private const float ORB_RADIUS = 6f;
+        private const float ORB_SHELL = 1.7f;           //the shell's thickness: two cells at either parity
+        private const float ORB_TOP_GAP = 0.8f;         //how far the sphere would rise past the top course, so
+                                                        //each meridian's top is cut flat there, a short run of anchors
+        private const int ORB_MERIDIANS = 7;            //the windows' dial: eight fill them in, six is too soft
+        private const float ORB_MERIDIAN_HALF = 0.9f;   //a meridian's half width along the shell
+        private static readonly float[] ORB_LATITUDES = { -25f, 30f };    //the rings, degrees
+        private const float ORB_RING_HALF = 0.9f;       //a ring's half width along the shell
+        private const float ORB_EYE = 1.6f;             //the open poles' radius round the axis
+        private static readonly BallType[] ORB_MERIDIAN_INKS = { BallType.Type1, BallType.Type4 };  //red, white
+        private static readonly BallType[] ORB_RING_INKS = { BallType.Type12, BallType.Type5 };     //navy, cyan
+
+        /// <summary>
+        /// An open cage of bands on a sphere (<see cref="OrbBand"/>): red and white meridians, navy and cyan
+        /// rings, open at both poles. A prototype in no set (#1278), played under Globe's entry.
+        /// <para>
+        /// Measured (2026-12-13): 547 balls in 38 standing groups at 37 anchor cells; no single shot drops more
+        /// than 6 %; the play probe with no budget 32 shots (26 to 36), 4 deals of 16 lost at the line and 2.3
+        /// close calls a deal, sag 1 of 5.
+        /// </para>
+        /// </summary>
+        private static Design Orb() => new()
+        {
+            File = "Orb.json",
+            Name = "Orb",
+            Grid = ORB_GRID,
+            Depth = ORB_DEPTH,
+            FieldLevels = ARCADE_FIELD,
+            Scene = SceneKind.NeonCity,
+            Sky = ARCADE_SKY,
+            Music = MUSIC_ARCADE,
+            Balls = BALLS_ARCADE,
+            //The probe's 32 and three; at 35 it clears in 30 (22 to 34), two deals of 16 out of balls
+            Shots = 35,
+            //The budget over five: at 9 and at 14 it lost as many deals at the line (four of 16) as at 7
+            CeilingStep = 7,
+            OccupiedBlock = (x, z, i, depth) => OrbBand(x, z, i, out _),
+            BlockColour = (x, z, i) =>
+            {
+                OrbBand(x, z, i, out BallType ink);
+                return ink;
+            },
+        };
+
+        /// <summary>
+        /// Whether a cell lies on one of the orb's bands, and its <paramref name="ink"/>: on the shell
+        /// (<see cref="ORB_SHELL"/> about <see cref="ORB_RADIUS"/>), outside the open poles, and within a
+        /// band's half width of a meridian or a ring along the shell, the nearer of the two where they cross.
+        /// </summary>
+        private static bool OrbBand(int x, int z, int i, out BallType ink)
+        {
+            ink = BallType.Type1;
+            float axis = (ORB_GRID - 1) * HALF + HALF * HALF;
+            float shift = (i % 2) * HALF;
+            float dx = x + shift - axis, dz = z + shift - axis;
+            float dy = i * INV_SQRT_TWO - ((ORB_DEPTH - 1) * INV_SQRT_TWO + ORB_TOP_GAP - ORB_RADIUS);
+            float r = MathF.Sqrt(dx * dx + dy * dy + dz * dz);
+            if (MathF.Abs(r - ORB_RADIUS) > ORB_SHELL * HALF) return false;
+
+            float rho = MathF.Sqrt(dx * dx + dz * dz);
+            if (rho < ORB_EYE) return false;
+
+            float lon = MathF.Atan2(dz, dx);
+            float lat = MathF.Asin(Math.Clamp(dy / r, -1f, 1f)) * 180f / MathF.PI;
+            float step = 2f * MathF.PI / ORB_MERIDIANS;
+
+            float nearest = float.MaxValue;
+            int meridian = (int)MathF.Round(lon / step);
+            float toMeridian = MathF.Abs(lon - meridian * step) * rho;
+            if (toMeridian <= ORB_MERIDIAN_HALF)
+            {
+                nearest = toMeridian;
+                int stretch = 0;
+                foreach (float ring in ORB_LATITUDES)
+                    if (lat > ring) stretch++;
+                ink = Band(meridian + stretch, ORB_MERIDIAN_INKS);
+            }
+
+            float around = lon < 0f ? lon + 2f * MathF.PI : lon;
+            int sector = (int)((around + step * HALF) / step) % ORB_MERIDIANS;
+            for (int j = 0; j < ORB_LATITUDES.Length; j++)
+            {
+                float toRing = MathF.Abs(lat - ORB_LATITUDES[j]) * MathF.PI / 180f * ORB_RADIUS;
+                if (toRing <= ORB_RING_HALF && toRing < nearest)
+                {
+                    nearest = toRing;
+                    ink = Band(sector + j, ORB_RING_INKS);
+                }
+            }
+
+            return nearest < float.MaxValue;
         }
 
         //THE GLOBE. A shell two cells thick on a radius of 4.6, twelve levels deep - which cuts both poles
