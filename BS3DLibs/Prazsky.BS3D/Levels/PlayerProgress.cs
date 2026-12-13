@@ -112,6 +112,20 @@ namespace Prazsky.BS3D.Levels
         [JsonPropertyName("lessons")]
         public List<string> Lessons { get; set; }
 
+        /// <summary>
+        /// The levels the player has <b>started</b> (#1371), keyed like <see cref="Levels"/> by the set entry's own file: written
+        /// when a level is built for play, so a level lost and never cleared is in it. What the front end's preview map is drawn
+        /// from beside the cleared and the skipped ones (<see cref="CampaignRules.IsLevelPreviewable"/>): the menu hangs only a
+        /// level the player has seen. A start is not progress: it opens nothing, counts towards nothing and does not turn New Game
+        /// into Continue.
+        /// <para>
+        /// <b>Null until the first start</b>, on <see cref="Skipped"/>'s own argument: a save with none in it round-trips exactly
+        /// as it did before this existed, and an older build ignores the key. <see cref="Reset"/> clears it with the stars.
+        /// </para>
+        /// </summary>
+        [JsonPropertyName("started")]
+        public List<string> Started { get; set; }
+
         /// <summary>Where this progress was loaded from and where <see cref="Save"/> writes it back.</summary>
         [JsonIgnore]
         public string Path { get; private set; }
@@ -354,6 +368,25 @@ namespace Prazsky.BS3D.Levels
             return true;
         }
 
+        /// <summary>Whether the player has ever started this level (#1371).</summary>
+        public bool WasStarted(string levelFile) =>
+            levelFile != null && Started != null && Started.Contains(levelFile);
+
+        /// <summary>
+        /// Records a level started (#1371). Idempotent, like <see cref="Skip"/>: which runs count as a start is the session's
+        /// rule (not the benchmark's play, not a run pinned to a file outside the set), and this file's job is to remember.
+        /// </summary>
+        /// <returns>Whether anything changed, so a caller knows whether it needs to save.</returns>
+        public bool RecordStart(string levelFile)
+        {
+            if (string.IsNullOrEmpty(levelFile) || WasStarted(levelFile)) return false;
+
+            Started ??= new List<string>();
+            Started.Add(levelFile);
+
+            return true;
+        }
+
         /// <summary>Whether the player has completed this tutorial lesson (#189).</summary>
         public bool WasTaught(string lesson) =>
             lesson != null && Lessons != null && Lessons.Contains(lesson);
@@ -377,13 +410,15 @@ namespace Prazsky.BS3D.Levels
         /// Back to a fresh start: every best gone, <b>and every skip with them</b> — a skip is progress through
         /// the campaign, so a reset that left them standing would hand the player a campaign whose walls were
         /// already spent — and every tutorial lesson too (#189), because a player starting over may be handing
-        /// the game to somebody else. The settings row that offers this saves after it.
+        /// the game to somebody else, and every start (#1371), so the menu again hangs only what the fresh start has seen.
+        /// The settings row that offers this saves after it.
         /// </summary>
         public void Reset()
         {
             Levels.Clear();
             Skipped = null;
             Lessons = null;
+            Started = null;
         }
     }
 

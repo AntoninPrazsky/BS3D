@@ -20,6 +20,13 @@ Pravidla:
 
 ---
 
+## 2026-12-14 — #1371 mapa v menu z kapitoly scény — desktop RDT-PC, Claude Code
+
+- Hotovo: #1371. Menu losuje mapu z kapitoly scény na obrazovce, jen z dohraných, přeskočených nebo zahájených levelů (`CampaignRules.MenuPreviewPool`). Zahájení se ukládá do `Progress.json` (`started`, nepovinné). Čerstvý profil: první level. Scéna bez odehraného levelu: jen ostrov a prázdné sklo. Úvodní scéna se losuje z odehraných kapitol; výběr na stránce Scéna přelosuje mapu.
+- majitel: čerstvý profil první level, jinak nic.
+- ⚠ Bez mapy zůstával renderer skla z minulé mapy a kreslil by se v identitě, u paty ostrova; teď `_glassHangs`.
+- Návrat z levelu dává přednost jinému levelu kapitoly než právě hranému.
+
 ## 2026-12-13 — #1352 sklo nevytáhne kouli o celou kouli — desktop RDT-PC, Claude Code
 
 - Hotovo: #1352, merge `aca0c9cb`. Řešení nenabídne buňku horní vrstvy, když by ji sklo vytáhlo víc než o dva poloměry (`ShotPlacement.MAX_GLASS_HAUL`); duch i kontakt se ptají stejně, slib ducha se zamítne týmž pravidlem.

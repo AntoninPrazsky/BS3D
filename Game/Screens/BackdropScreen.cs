@@ -10,6 +10,7 @@ using Prazsky.Core.Render;
 using Prazsky.Core.Screens;
 using Prazsky.Core.Tools;
 using System;
+using System.Collections.Generic;
 using System.IO;
 
 namespace BS3D.Screens
@@ -1316,19 +1317,22 @@ namespace BS3D.Screens
         }
 
         /// <summary>
-        /// Draws a level at random and hangs it over the island: any <b>unlocked</b> entry of the set, played
-        /// or not (#266) — the front end may promise what awaits within reach, but not the shape of a part of
-        /// the campaign the player has not gotten to yet. That was the rule until #266: "any entry, played or
-        /// not" was the deliberate original design, and the owner's ruling reverses it rather than fixing a
-        /// bug in it — a menu that can hang a twenty-level cluster over a player who has cleared only the
-        /// first is spoiling the campaign's own shape, not promising it. <see cref="BS3DGame.PinnedPreviewLevel"/>
-        /// is exempt: a scripted `preview=` is asking for that entry specifically, not rolling one, so it is
-        /// answered whatever its unlock state — the same distinction <see cref="LevelSelectPage"/> draws
-        /// between what a player may open and what a test may ask to look at. The scene and its dome are not
-        /// the map's: the backdrop keeps whatever sky it stands under, the note the feature answers being
-        /// explicit that they do not matter (#249). ⚠ That holds for this random roll only — a tile the level
-        /// picker's focus rests on is hung in its own scene, sky, weather and material (#405, see
+        /// Draws a level at random and hangs it over the island: one of <b>the chapter of the scene on screen</b>, and of those
+        /// only a level the player has <b>cleared, skipped or at least started</b> (#1371, the owner's ruling of 2026-12-13,
+        /// <see cref="Prazsky.BS3D.Levels.CampaignRules.MenuPreviewPool"/>). A fresh profile, which has played nothing, hangs
+        /// the level New Game opens. A scene whose chapter holds nothing played, picked in Extras > Scene, or a scene no
+        /// chapter uses hangs <b>no map</b>: the island and the glass stand bare rather than carry another chapter's map. So
+        /// coming back from a level hangs a map of the chapter just played, in the scene it left on screen, and never the
+        /// next level, not yet seen. <see cref="BS3DGame.PinnedPreviewLevel"/> is exempt: a scripted `preview=` is asking for
+        /// that entry specifically, not rolling one, so it is answered whatever the scene and the save. The scene and its dome
+        /// stay as they are: the map is drawn to fit them, never the other way round. ⚠ That holds for this random roll only —
+        /// a tile the level picker's focus rests on is hung in its own scene, sky, weather and material (#405, see
         /// <see cref="RequestPreview"/>).
+        /// <para>
+        /// It replaced two older rulings, named once so nobody restores them: "the scene and its dome are not the map's"
+        /// (#249), under which a Meadow map hung in the neon city, and "any unlocked entry, played or not" (#266), under which
+        /// the menu hung the next level, never seen.
+        /// </para>
         /// <para>
         /// The map is data and nothing more — no physics is built for it, and the gun under it is a prop (<see cref="MenuGun"/>, #1040). It
         /// hangs by the very offset a session derives for the same map
@@ -1337,7 +1341,11 @@ namespace BS3D.Screens
         /// it (<see cref="FrameOrbitFor"/>).
         /// </para>
         /// </summary>
-        internal void RollPreviewMap()
+        /// <param name="avoid">
+        /// The entry just played, on a return from a level (#249): another of the pool is preferred, so the menu does not hang
+        /// the map just played back over the player as if it were the next one, and it hangs only when it is the pool's one.
+        /// </param>
+        internal void RollPreviewMap(int avoid = -1)
         {
             DropPending();
 
@@ -1348,6 +1356,7 @@ namespace BS3D.Screens
             _previewStyle = BallStyle.Beach;
             _previewOffset = Vector3.Zero;
             _menuCeilingWorld = Matrix.Identity;
+            _glassHangs = false;
             _glassCover = 0f;
 
             //A fresh map gets the establishing shot before anything flies at it — and this is also what keeps
@@ -1365,36 +1374,124 @@ namespace BS3D.Screens
                 return;
             }
 
-            //Every entry tried at most once, from a random start — or from the pinned one, which is the only
-            //way a scripted run can photograph the same preview twice (see BS3DGame.PinnedPreviewLevel). One
-            //unreadable file skips that map, not the feature — and if the whole set is unreadable, the front
-            //end falls back to the bare setting it always was.
-            int start = Game.PinnedPreviewLevel ?? RANDOM.Next(set.Count);
-
-            //A pin is a request for THAT entry, unlock state and all — see the class doc — so only the random
-            //roll is filtered.
-            bool pinned = Game.PinnedPreviewLevel.HasValue;
-
-            for (int tried = 0; tried < set.Count; tried++)
+            //A pin is a request for THAT entry, scene and save whatever they are — see the method's doc — and the only way a
+            //scripted run can photograph the same preview twice (see BS3DGame.PinnedPreviewLevel). An unreadable pin falls
+            //through to the bare setting, as an unreadable set always did.
+            if (Game.PinnedPreviewLevel is int pin)
             {
-                int index = (start + tried) % set.Count;
+                if (TryLoadPreview(set, pin, out BallsMap pinned, out string pinnedName, out BallStyle pinnedStyle, out _))
+                {
+                    HangPreview(pinned, pinnedName, pinnedStyle, pin);
+                    return;
+                }
 
-                //Locked entries are skipped before the file is even opened (#266): the menu may promise what
-                //the player can already reach, not the shape of a part of the campaign still ahead of them.
-                //The same test LevelSelectPage locks its own tiles with, so the two screens can never disagree
-                //about what "unlocked" means.
-                if (!pinned && !Game.IsLevelUnlocked(index)) continue;
-
-                //Unreadable or unparseable — the next entry is the whole recovery.
-                if (!TryLoadPreview(set, index, out BallsMap map, out string name, out BallStyle style, out _))
-                    continue;
-
-                HangPreview(map, name, style, index);
+                SetFraming(OrbitFraming.Bare);
+                Console.WriteLine($"[menu] preview map: the pinned entry {pin + 1} cannot be read");
                 return;
             }
 
-            SetFraming(OrbitFraming.Bare);
-            Console.WriteLine("[menu] preview map: no readable level in the set");
+            Game.MenuPreviewPool(_previewPool);
+
+            //Said once per roll, so a run's log tells which chapter the map came from and why a scene stands bare
+            Console.WriteLine($"[menu] preview pool for {SceneRenderer.SceneName(Game.Scene)}: " + (_previewPool.Count == 0
+                ? "empty (no chapter of this scene has a level played)"
+                : $"{_previewPool.Count} played level(s), entries {DescribePool(_previewPool)}"));
+
+            //Every entry of the pool tried at most once, from a random start, the one just played last of all. One unreadable
+            //file skips that map, not the feature; a pool all unreadable stands bare.
+            int start = RANDOM.Next(Math.Max(1, _previewPool.Count));
+            for (int pass = 0; pass < 2; pass++)
+                for (int tried = 0; tried < _previewPool.Count; tried++)
+                {
+                    int index = _previewPool[(start + tried) % _previewPool.Count];
+                    if ((index == avoid) != (pass == 1)) continue;
+
+                    //Unreadable or unparseable — the next entry is the whole recovery.
+                    if (!TryLoadPreview(set, index, out BallsMap map, out string name, out BallStyle style, out _))
+                        continue;
+
+                    HangPreview(map, name, style, index);
+                    return;
+                }
+
+            if (_previewPool.Count > 0) Console.WriteLine("[menu] preview map: no readable level in the pool");
+            HangBareGlass(set);
+        }
+
+        /// <summary>
+        /// The front end with no map (#1371): a scene whose chapter holds nothing the player has played, or a scene no chapter
+        /// uses, stands as the island and <b>the glass</b>, empty, as the owner chose. The pane is the one the scene's first
+        /// chapter opens under (the level New Game opens for a scene no chapter uses), hung and framed as for that level with no
+        /// ball and no gun under it: a field's size says nothing of the form that will hang in it. A field no file of which can
+        /// be read leaves the bare setting with no glass at all, as an unreadable set always did.
+        /// </summary>
+        private void HangBareGlass(LevelSet set)
+        {
+            int field = CampaignRules.NEW_GAME_LEVEL;
+            foreach ((int first, SceneKind scene) in Game.ChapterScenes)
+                if (scene == Game.Scene) { field = first; break; }
+
+            if (!TryLoadPreview(set, field, out BallsMap map, out _, out _, out _))
+            {
+                SetFraming(OrbitFraming.Bare);
+                return;
+            }
+
+            map.Center();
+            float topLevelY = SolveHang(map, out _, out float ceilingCentreY);
+            HangGlass(map, ceilingCentreY);
+            ApplyFraming(SolveFraming(map, topLevelY), map);
+
+            Console.WriteLine($"[menu] preview map: none, the glass of {set.DisplayName(field)}'s field over the island, {Game.Scene}");
+        }
+
+        /// <summary>The menu's glass over <paramref name="map"/>'s field, and the sky palette the fresh renderer starts without.</summary>
+        private void HangGlass(BallsMap map, float ceilingCentreY)
+        {
+            Game.RebuildMenuCeilingRenderer(map.StageSizeX, map.StageSizeZ);
+            Game.ApplySkyLighting();
+            _menuCeilingWorld = Matrix.CreateTranslation(0f, ceilingCentreY, 0f);
+            _glassHangs = true;
+        }
+
+        //Whether the menu's glass hangs (#1371): RollPreviewMap resets its pose to the identity, and a pane left from the last map
+        //would then draw at the island's foot. False until a map or a bare field has hung one.
+        private bool _glassHangs;
+
+        //The pool RollPreviewMap draws from, kept so a roll allocates no list
+        private readonly List<int> _previewPool = new();
+
+        /// <summary>The pool's entries for the log, counted from 1 as the picker counts them: a run of entries as one range.</summary>
+        private static string DescribePool(List<int> pool)
+        {
+            var text = new System.Text.StringBuilder();
+
+            for (int i = 0; i < pool.Count; i++)
+            {
+                int first = pool[i];
+                while (i + 1 < pool.Count && pool[i + 1] == pool[i] + 1) i++;
+
+                if (text.Length > 0) text.Append(", ");
+                text.Append(first + 1);
+                if (pool[i] != first) text.Append('-').Append(pool[i] + 1);
+            }
+
+            return text.ToString();
+        }
+
+        /// <summary>
+        /// The scene picker's choice over the front end (#1371): the map follows the scene since then, so a pick rolls it again
+        /// from the new scene's chapter (<see cref="RollPreviewMap"/>), and the lens is put on the establishing pose the roll
+        /// restarts the flight on, framed for what now hangs at once: the scene has just cut, so there is nothing to drift from.
+        /// A tour started next (<see cref="PlayTour()"/>) is handed that pose, which stands clear of the new map, rather than the
+        /// close pass at the map that hung before (#408: never a map around the lens), and the flight it hands back to stands
+        /// where it ends.
+        /// </summary>
+        internal void RollPreviewForScene()
+        {
+            RollPreviewMap();
+            _framing = _framingTarget;
+            AdvanceOrbit(0f, out _, out _, out _, frontEnd: true);
         }
 
         /// <summary>
@@ -1669,9 +1766,7 @@ namespace BS3D.Screens
 
             //The menu's glass over what was just hung, and the sky palette the fresh renderer starts
             //without — the same re-run the session makes after its own refit.
-            Game.RebuildMenuCeilingRenderer(map.StageSizeX, map.StageSizeZ);
-            Game.ApplySkyLighting();
-            _menuCeilingWorld = Matrix.CreateTranslation(0f, ceilingCentreY, 0f);
+            HangGlass(map, ceilingCentreY);
 
             //And the camera framed for it, off where the balls have just been hung rather than off the
             //lattice they would have hung on. Applied rather than solved again: a map that waited was
@@ -1724,20 +1819,21 @@ namespace BS3D.Screens
 
             gun?.CollectBalls(ballFrame);
 
-            //The preview plate's shadow, on the session's pattern (#553)
-            Game.CastCeilingShadow(Game.MenuCeilingRenderer, _menuCeilingWorld);
+            //The preview plate's shadow, on the session's pattern (#553); none while no glass hangs (#1371)
+            InstancedModelRenderer glass = _glassHangs ? Game.MenuCeilingRenderer : null;
+            Game.CastCeilingShadow(glass, _menuCeilingWorld);
 
             SceneFrame sceneFrame = Game.BeginSceneDraw();
 
             //The preview plate's cables and winches from under it, with the setting (#896, the session's own order); nothing
             //before the backdrop has rolled a map and fitted them
-            Game.DrawCeilingRigging(Game.MenuCeilingRigging, _menuCeilingWorld, overGlass: false);
+            if (_glassHangs) Game.DrawCeilingRigging(Game.MenuCeilingRigging, _menuCeilingWorld, overGlass: false);
 
             //The savanna's fires with the setting, so the ceiling's glass bends them (#641, the session's own call)
             Game.DrawTranslucentsBehindGlass(sceneFrame);
 
             //The setting is what stands behind the preview plate from under it (#541) - see the session's own call
-            Game.GrabCeilingBackground(Game.MenuCeilingRenderer, _menuCeilingWorld);
+            Game.GrabCeilingBackground(glass, _menuCeilingWorld);
 
             //Where the session's gun stands, in the slot it draws in during play — after the grab, so the copy the
             //preview plate's glass bends holds the setting alone, as it does there
@@ -1746,22 +1842,22 @@ namespace BS3D.Screens
             Game.Balls.Draw(Game.WallClock);
 
             //The preview plate, hung from the pose RollPreviewMap wrote, at rest above the preview field's top level, and
-            //drawn through the host, so this plate and the session's are one decision about how glass draws (#299). Null only
-            //through the no-readable-level fallback above. From under it before the drain's glass (CeilingPlate.SeenFromUnder):
+            //drawn through the host, so this plate and the session's are one decision about how glass draws (#299). Null while
+            //no glass hangs: before the first roll, and through the no-readable-level fallback. From under it before the drain's glass (CeilingPlate.SeenFromUnder):
             //a scene's flight replayed from the Scene page looks up through the funnel, and drawn after it the pane was not
             //there and the cluster hung from nothing (#1265)
             bool plateFirst = Game.CameraUnderCeiling(_menuCeilingWorld);
 
-            if (plateFirst && Game.MenuCeilingRenderer != null)
-                Game.DrawCeilingGlass(Game.MenuCeilingRenderer, _menuCeilingWorld);
+            if (plateFirst && glass != null)
+                Game.DrawCeilingGlass(glass, _menuCeilingWorld);
 
             Game.DrawSettingGlass();
 
-            if (!plateFirst && Game.MenuCeilingRenderer != null)
-                Game.DrawCeilingGlass(Game.MenuCeilingRenderer, _menuCeilingWorld);
+            if (!plateFirst && glass != null)
+                Game.DrawCeilingGlass(glass, _menuCeilingWorld);
 
             //And its rigging from level with it or above, in front of the pane (#896)
-            Game.DrawCeilingRigging(Game.MenuCeilingRigging, _menuCeilingWorld, overGlass: true);
+            if (_glassHangs) Game.DrawCeilingRigging(Game.MenuCeilingRigging, _menuCeilingWorld, overGlass: true);
 
             //The gun's own glazing after the plate, as in play: the nearest translucent surface in the frame
             gun?.DrawGlass();

@@ -57,11 +57,11 @@ namespace BS3D.Tests
         }
 
         /// <summary>
-        /// The front end's launch scene is drawn from the scenes of unlocked chapters (#1202, <c>BS3DGame.RollMenuScene</c>),
-        /// through <see cref="LevelSet.ChapterScenes"/>: one entry per chapter, at the chapter's first level, in campaign order.
-        /// A first launch must open on the Meadow, so the first chapter is the Meadow's and costs no stars (the picker's
-        /// unlock test opens only the frontier's level and what the stars pay for, so on a fresh save that is the first
-        /// chapter alone).
+        /// The front end's launch scene is drawn from the scenes of the chapters the player has played (#1202, #1371,
+        /// <c>BS3DGame.RollMenuScene</c>), through <see cref="LevelSet.ChapterScenes"/>: one entry per chapter, at the chapter's
+        /// first level, in campaign order. A first launch must open on the Meadow: a fresh save has played nothing, so the
+        /// level New Game opens is the one that counts (<see cref="CampaignRules.NEW_GAME_LEVEL"/>, <c>MenuPreviewPoolTests</c>),
+        /// and it is the Meadow's and costs no stars.
         /// </summary>
         [Fact]
         public void EveryChapterOffersItsSceneAndAFreshSaveOpensOnTheMeadow()
@@ -77,10 +77,8 @@ namespace BS3D.Tests
                 Assert.Equal(start, first);
             }
 
-            Assert.Equal((0, Prazsky.Core.Render.SceneKind.Meadow), scenes[0]);
-            Assert.Equal(0, set.Levels[0].MinStars.GetValueOrDefault());
-            Assert.All(scenes.Skip(1), s => Assert.True(set.Levels[s.First].MinStars.GetValueOrDefault() > 0,
-                $"chapter '{set.BlockName(s.First)}' costs no stars, so a fresh save's menu could open on {s.Scene}"));
+            Assert.Equal((CampaignRules.NEW_GAME_LEVEL, Prazsky.Core.Render.SceneKind.Meadow), scenes[0]);
+            Assert.Equal(0, set.Levels[CampaignRules.NEW_GAME_LEVEL].MinStars.GetValueOrDefault());
         }
 
         /// <summary>

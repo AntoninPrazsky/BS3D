@@ -2078,27 +2078,55 @@ namespace BS3D
         }
 
         /// <summary>
-        /// The front end's launch scene when the command line pinned none (#1202): one of the scenes of the chapters the
-        /// player has unlocked, at random. A first launch has only the first chapter open, so it is always the Meadow, and
-        /// each chapter opened adds its scene to the draw; Extras > Scene still offers every scene. A chapter is open when
-        /// its first level is (<see cref="IsLevelUnlocked"/>, the picker's own test), so "Unlock all" opens every chapter's
-        /// scene. The scenes no chapter is played in are never drawn: the owner's rule is the scenes of unlocked chapters.
-        /// Every scene, as before, only when the set gives no chapter at all (no set, or one without blocks).
+        /// The front end's launch scene when the command line pinned none (#1202, #1371): one of the scenes of the chapters
+        /// the player has <b>played</b>, at random: a chapter with a level cleared, skipped or at least started
+        /// (<see cref="CampaignRules.ChapterHasPreview"/>), the same test the preview map is drawn with, so the launch never
+        /// opens on a scene whose map would stand bare. A first launch has played nothing, and the level New Game opens counts,
+        /// so it is always the Meadow; each chapter started adds its scene to the draw; Extras > Scene still offers every
+        /// scene. "Unlock all" opens every chapter's scene. The scenes no chapter is played in are never drawn. Every scene,
+        /// as before, only when the set gives no chapter at all (no set, or one without blocks).
+        /// <para>
+        /// It drew from the <i>unlocked</i> chapters until #1371, and a chapter just opened and not yet started then put a
+        /// launch in a scene whose map the owner's ruling now leaves bare.
+        /// </para>
         /// </summary>
         private SceneKind RollMenuScene()
         {
-            var open = new List<SceneKind>();
+            var played = new List<SceneKind>();
 
-            if (_levelSet != null)
-                foreach ((int first, SceneKind scene) in _levelSet.ChapterScenes())
-                    if (IsLevelUnlocked(first) && !open.Contains(scene)) open.Add(scene);
+            foreach ((int first, SceneKind scene) in ChapterScenes)
+                if (Campaign.ChapterHasPreview(first) && !played.Contains(scene)) played.Add(scene);
 
-            Console.WriteLine(open.Count > 0
-                ? $"[menu] launch scene drawn from {open.Count} unlocked chapter scene(s): {string.Join(", ", open)}"
+            Console.WriteLine(played.Count > 0
+                ? $"[menu] launch scene drawn from {played.Count} played chapter scene(s): {string.Join(", ", played)}"
                 : "[menu] launch scene drawn from every scene: the level set names no chapter");
 
-            return open.Count > 0 ? open[RANDOM.Next(open.Count)] : (SceneKind)RANDOM.Next(SceneRenderer.SceneCount);
+            return played.Count > 0 ? played[RANDOM.Next(played.Count)] : (SceneKind)RANDOM.Next(SceneRenderer.SceneCount);
         }
+
+        /// <summary>
+        /// The level set's chapters and their scenes (<see cref="LevelSet.ChapterScenes"/>), read once per set: it opens one
+        /// level file per chapter, and the front end asks on every return to the menu (#1371). Empty with no set.
+        /// </summary>
+        internal IReadOnlyList<(int First, SceneKind Scene)> ChapterScenes
+        {
+            get
+            {
+                if (!ReferenceEquals(_chapterScenesOf, _levelSet))
+                {
+                    _chapterScenesOf = _levelSet;
+                    _chapterScenes = _levelSet?.ChapterScenes() ?? new List<(int First, SceneKind Scene)>();
+                }
+
+                return _chapterScenes;
+            }
+        }
+
+        private LevelSet _chapterScenesOf;
+        private IReadOnlyList<(int First, SceneKind Scene)> _chapterScenes = new List<(int First, SceneKind Scene)>();
+
+        /// <summary>The entries the front end's random roll may hang over the scene on screen (#1371): see <see cref="CampaignRules.MenuPreviewPool"/>.</summary>
+        internal void MenuPreviewPool(List<int> pool) => Campaign.MenuPreviewPool(ChapterScenes, Scene, pool);
 
         /// <summary>
         /// Adopts a save left behind by a build that kept it in the output directory, once (#353). It acts
@@ -2208,6 +2236,18 @@ namespace BS3D
             if (_progress == null) return;
 
             if (_progress.Teach(lesson)) SaveProgress();
+        }
+
+        /// <summary>
+        /// Records the entry a session has just built for play as <b>started</b> and writes the save there and then (#1371): the
+        /// front end's preview map draws only from levels the player has cleared, skipped or started
+        /// (<see cref="CampaignRules.IsLevelPreviewable"/>). Written once per level ever; nothing on a set-less run.
+        /// </summary>
+        internal void RecordLevelStarted(int index)
+        {
+            if (_progress == null || _levelSet == null || index < 0 || index >= _levelSet.Count) return;
+
+            if (_progress.RecordStart(_levelSet.Levels[index].File)) SaveProgress();
         }
 
         /// <summary>
@@ -2374,9 +2414,10 @@ namespace BS3D
             _screens.PopTo<BackdropScreen>();
             _screens.Push(_mainMenuPage);
 
-            //A fresh promise on every return: the backdrop rolls another random map, so the front end never
-            //hangs the map just played back over the player as if it were the next one (#249).
-            _backdrop.RollPreviewMap();
+            //A fresh promise on every return, from the chapter of the scene the level left on screen (#1371): another of its
+            //maps when the chapter has one the player has seen, so the front end does not hang the map just played back
+            //over the player as if it were the next one (#249), and that one when it is the only one.
+            _backdrop.RollPreviewMap(avoid: HasSession ? SessionLevel : -1);
 
             //The title bar stops naming a level, even though the session is kept: it names what the window is
             //SHOWING, and this window is showing the front end. The kept session is offered as Continue, which

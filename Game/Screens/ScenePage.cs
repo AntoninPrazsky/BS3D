@@ -246,7 +246,15 @@ namespace BS3D.Screens
             //advanced, never ended, and the plate below stayed hidden for as long as it was "engaged": the owner was
             //left on the pause's blurred frame with no page and no way back into the level (#636). There the pick
             //only changes the scene, which is what it is for in the middle of a level.
-            if (!InLevel) Manager?.Find<BackdropScreen>()?.PlayTour();
+            //Over the front end the map follows the scene (#1371): rolled again from the new scene's chapter before the tour flies,
+            //and none when that chapter holds no level the player has played. From the pause the session's own map is on screen,
+            //and the return to the menu rolls one anyway.
+            if (!InLevel)
+            {
+                BackdropScreen backdrop = Manager?.Find<BackdropScreen>();
+                backdrop?.RollPreviewForScene();
+                backdrop?.PlayTour();
+            }
         }
 
         /// <summary>

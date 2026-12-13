@@ -70,6 +70,11 @@ namespace BS3D.Screens
             //Not the benchmark's (#1018), which nobody plays
             if (!_run.Benchmark) Game.Stats?.Started(_run.Identity);
 
+            //And the save remembers the level as started (#1371): the front end's preview map draws only from levels the player
+            //has seen. Not the benchmark's play, and not a run pinned to a file outside the set (levelfile=), whose entry is
+            //not the file it plays
+            if (!_run.Benchmark && _test.StartupLevelFile == null) Game.RecordLevelStarted(index);
+
             //And the theme comes up — from the top, since TearDown above has already stopped it — but only
             //now, because InstallLevel is where SetTheme says which of the two pieces this level plays.
             //Started before it, Play would put a pass of the OUTGOING piece on and SetTheme would stop it a
