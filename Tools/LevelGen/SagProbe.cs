@@ -1208,8 +1208,8 @@ namespace BS3D.Tools.LevelGen
                         cannon.AimDirection * SHOT_SPEED, SHOT_RADIUS_SUM, _wells,
                         out PhysicsBall hit, out Vector3 contact, crates: _crates)) continue;
 
-                if (!ShotPlacement.TrySolveAgainstBall(map, hit, contact, worldOffset, out XZLevel solved,
-                        out Vector3 solvedDrift))
+                if (!ShotPlacement.TrySolveAgainstBall(map, hit, contact, worldOffset, ceiling.Pose.Position.ToXna(),
+                        out XZLevel solved, out Vector3 solvedDrift))
                 {
                     //Both rings full: it would bounce
                     if (refusedAt == null)

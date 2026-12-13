@@ -103,6 +103,74 @@ namespace BS3D.Tests
         }
 
         /// <summary>
+        /// The haul refused (#1352, the owner's ruling of 2026-12-13): a touch whose struck ball drifts so far off the glass
+        /// that a top-level landing would start its socket more than <see cref="ShotPlacement.MAX_GLASS_HAUL"/> open is offered
+        /// no top-level cell, nor kept to a top-level ghost, while the same touch with the glass where it hangs is offered one.
+        /// The plate is raised rather than the ball pulled down: the haul is the drift against the plate either way.
+        /// </summary>
+        [Fact]
+        public void A_shot_is_not_offered_a_top_level_cell_the_glass_would_haul_it_up_to()
+        {
+            using HungLevel hung = HungLevel.FromLevelFile(Shipped.Level(LEVEL), LATERAL);
+            Assert.True(TryFindFreeTopCell(hung.Map, out XZLevel cell, out XZLevel neighbour));
+            hung.Run(1f);
+
+            int top = hung.Map.Levels - 1;
+            PhysicsBall hit = hung.Balls[neighbour.X, neighbour.Z, neighbour.Level];
+            Vector3 towards = Vector3.Normalize(hung.Map.GetRealCenteredPosition(cell) - hung.Map.GetRealCenteredPosition(neighbour));
+            Vector3 contact = hit.BallReference.Pose.Position.ToXna() + towards * BallsConstraintsBuilder.BALL_RADIUS;
+            Vector3 glass = hung.Ceiling.Pose.Position.ToXna();
+
+            Assert.True(ShotPlacement.TrySolveAgainstBall(hung.Map, hit, contact, hung.WorldOffset, glass, out XZLevel atRest,
+                out Vector3 drift), "the touch beside a free top-level cell found no cell at all");
+            Assert.Equal(cell, atRest);
+            Assert.True(ShotPlacement.GlassHaul(hung.Map, cell, hung.WorldOffset, drift, glass) < 0.2f,
+                "a top-level ball hanging at its glass rest already reads as a haul");
+
+            Vector3 raised = glass + new Vector3(0f, 3f, 0f);
+            Assert.True(ShotPlacement.RefusesTopLevel(hung.Map, hung.WorldOffset, drift, raised));
+
+            bool landed = ShotPlacement.TrySolveAgainstBall(hung.Map, hit, contact, hung.WorldOffset, raised, out XZLevel elsewhere,
+                out _);
+            Assert.False(landed && elsewhere.Level == top, $"offered top-level cell ({elsewhere.X}, {elsewhere.Z}, {elsewhere.Level}) with the glass 3 units off");
+
+            //And a ghost the shot left with is not kept to the top level once the glass would haul it there
+            if (landed)
+            {
+                Assert.True(ShotPlacement.KeepsPromise(hung.Map, hit, contact, hung.WorldOffset, drift, glass, elsewhere, cell, hit),
+                    "the top-level ghost was not kept even with the glass where it hangs, so the case below proves nothing");
+                Assert.False(ShotPlacement.KeepsPromise(hung.Map, hit, contact, hung.WorldOffset, drift, raised, elsewhere, cell, hit),
+                    "a top-level ghost was kept although the glass would haul the ball 3 units up");
+            }
+        }
+
+        /// <summary>
+        /// The measure the solve refuses by is the attach's own (#1352): a ball put where a landing is put, for a struck ball
+        /// hanging <paramref name="sag"/> under its place, makes exactly the glass socket <see cref="ShotPlacement.GlassHaul"/>
+        /// predicted. A second formula would drift from the first, and the rule would refuse hauls that never happen.
+        /// </summary>
+        [Theory]
+        [InlineData(0f)]
+        [InlineData(1.5f)]
+        public void The_haul_the_solve_refuses_by_is_the_gap_the_attach_makes(float sag)
+        {
+            using HungLevel hung = HungLevel.FromLevelFile(Shipped.Level(LEVEL), LATERAL);
+            Assert.True(TryFindFreeTopCell(hung.Map, out XZLevel cell, out XZLevel neighbour));
+            hung.Run(1f);
+
+            Vector3 drift = hung.Balls[neighbour.X, neighbour.Z, neighbour.Level].BallReference.Pose.Position.ToXna()
+                - (hung.Map.GetRealCenteredPosition(neighbour) + hung.WorldOffset) - new Vector3(0f, sag, 0f);
+            float predicted = ShotPlacement.GlassHaul(hung.Map, cell, hung.WorldOffset, drift, hung.Ceiling.Pose.Position.ToXna());
+
+            Land(hung, cell, neighbour, ShotPlacement.CellWorldPosition(hung.Map, cell, hung.WorldOffset, drift),
+                useWorldOffset: true, out float? gap);
+
+            Assert.True(gap.HasValue, "a top-level landing made no glass socket");
+            Assert.InRange(gap.Value, predicted - 1e-3f, predicted + 1e-3f);
+            Assert.InRange(predicted, sag - 0.2f, sag + 0.2f);
+        }
+
+        /// <summary>
         /// Lands one ball at <paramref name="at"/> in <paramref name="cell"/> exactly as SagProbe lands a shot (a body there,
         /// placed in the map and the array, then <see cref="BallsConstraintsBuilder.AttachBallToStructure"/>), with the type
         /// of <paramref name="neighbour"/>. <paramref name="glassGap"/> is what the attach returned.

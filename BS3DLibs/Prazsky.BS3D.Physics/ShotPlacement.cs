@@ -60,6 +60,8 @@ namespace Prazsky.BS3D.Physics
         /// <param name="hitBall">The structure ball the shot touched, live pose and all.</param>
         /// <param name="worldContact">Where the touch happened, in world space.</param>
         /// <param name="worldOffset">The lattice-to-world offset the cluster was built with.</param>
+        /// <param name="ceilingCentre">The glass plate's centre now, world space (it descends with the glass's steps): what
+        /// decides whether the top level is offered at all (<see cref="RefusesTopLevel"/>, #1352).</param>
         /// <param name="cell">The cell, <b>only meaningful when this returns <c>true</c></b>.</param>
         /// <param name="clusterDrift">
         /// How far the cluster hangs off its lattice <i>here, right now</i> — measured on the ball that was hit
@@ -69,7 +71,7 @@ namespace Prazsky.BS3D.Physics
         /// are all placed by. Zero when this returns <c>false</c>.
         /// </param>
         public static bool TrySolveAgainstBall(BallsMap map, PhysicsBall hitBall, Vector3 worldContact,
-            Vector3 worldOffset, out XZLevel cell, out Vector3 clusterDrift)
+            Vector3 worldOffset, Vector3 ceilingCentre, out XZLevel cell, out Vector3 clusterDrift)
         {
             cell = new XZLevel(-1, -1, -1);
             clusterDrift = Vector3.Zero;
@@ -81,10 +83,14 @@ namespace Prazsky.BS3D.Physics
 
             Vector3 anchoredContact = worldContact - worldOffset - drift;
 
+            //NOT THE TOP LEVEL WHEN THE GLASS WOULD HAUL A BALL THERE UP (#1352, the owner's ruling): the shot then takes the
+            //nearest free cell on any other level, and bounces when both rings hold none
+            int skipLevel = RefusesTopLevel(map, worldOffset, drift, ceilingCentre) ? map.Levels - 1 : -1;
+
             //The first ring, then one ring further out. Both rings full means the shot does not stick, and that
             //is the answer rather than a failure - see TryFindEmptyCellInSecondRing on why it is not three rings.
-            if (!map.TryFindEmptyCellNextTo(anchoredContact, hitBall.ArrayPosition, out cell)
-                && !map.TryFindEmptyCellInSecondRing(anchoredContact, hitBall.ArrayPosition, out cell))
+            if (!map.TryFindEmptyCellNextTo(anchoredContact, hitBall.ArrayPosition, out cell, skipLevel)
+                && !map.TryFindEmptyCellInSecondRing(anchoredContact, hitBall.ArrayPosition, out cell, skipLevel))
                 return false;
 
             //Published only once there is a cell for it to place, so the two out parameters carry the same
@@ -95,6 +101,40 @@ namespace Prazsky.BS3D.Physics
             clusterDrift = drift;
             return true;
         }
+
+        /// <summary>
+        /// The furthest a landing in the field's top level may start from its glass socket's rest point and still be offered, in
+        /// world units: a ball's width (#1352, <see cref="RefusesTopLevel"/>).
+        /// </summary>
+        public static readonly float MAX_GLASS_HAUL = 2f * BallsConstraintsBuilder.BALL_RADIUS;
+
+        /// <summary>
+        /// Whether a shot that struck a ball whose drift off its lattice is <paramref name="clusterDrift"/> is denied the field's
+        /// top level (#1352, the owner's ruling of 2026-12-13): a ball landed there would start its glass socket more than
+        /// <see cref="MAX_GLASS_HAUL"/> open, and the stiff socket would then haul it, and the group it had just joined, up to
+        /// the glass in plain view.
+        /// <para>
+        /// <b>Why one answer serves every top-level cell round the hit.</b> A landing is put at its cell's lattice place plus the
+        /// hit ball's drift (<see cref="CellWorldPosition"/>), and its glass socket is anchored under the plate over that same
+        /// lattice X and Z, at the glass rest (<see cref="BallsConstraintsBuilder.CeilingSocketGap"/>). The lattice terms cancel:
+        /// what is left is the drift against the plate, and that is the same for every top-level cell, so the level is offered
+        /// or refused whole. Most top-level landings start under a tenth of a unit open (the play probe's median over v1.0's
+        /// seventy levels); the refusal falls on a struck ball one level under the top that sags or swings well off its place,
+        /// as on BigTop's soft lattice or a cluster swinging after a push.
+        /// </para>
+        /// </summary>
+        /// <param name="ceilingCentre">The glass plate's centre now, world space.</param>
+        public static bool RefusesTopLevel(BallsMap map, Vector3 worldOffset, Vector3 clusterDrift, Vector3 ceilingCentre)
+            => GlassHaul(map, new XZLevel(0, 0, map.Levels - 1), worldOffset, clusterDrift, ceilingCentre) > MAX_GLASS_HAUL;
+
+        /// <summary>
+        /// How far open the glass socket of a ball landed in top-level <paramref name="cell"/> would start, for a hit whose drift
+        /// is <paramref name="clusterDrift"/>: the attach's own measure (<see cref="BallsConstraintsBuilder.CeilingSocketGap"/>)
+        /// asked of the place the landing is put at (<see cref="CellWorldPosition"/>).
+        /// </summary>
+        public static float GlassHaul(BallsMap map, XZLevel cell, Vector3 worldOffset, Vector3 clusterDrift, Vector3 ceilingCentre)
+            => BallsConstraintsBuilder.CeilingSocketGap(CellWorldPosition(map, cell, worldOffset, clusterDrift).ToNumerics(),
+                ceilingCentre.ToNumerics(), (map.GetRealCenteredPosition(cell) + worldOffset).ToNumerics());
 
         /// <summary>
         /// How much farther from the touch than the cell the solve chose a promised cell may stand and still be kept, in world
@@ -120,8 +160,10 @@ namespace Prazsky.BS3D.Physics
         /// </summary>
         /// <param name="worldContact">Where the touch happened, in world space.</param>
         /// <param name="clusterDrift">What <see cref="TrySolveAgainstBall"/> measured on <paramref name="hitBall"/>.</param>
+        /// <param name="ceilingCentre">The glass plate's centre now: a promised top-level cell the glass would now haul a ball up
+        /// to is not kept (<see cref="RefusesTopLevel"/>, #1352).</param>
         public static bool KeepsPromise(BallsMap map, PhysicsBall hitBall, Vector3 worldContact, Vector3 worldOffset,
-            Vector3 clusterDrift, XZLevel solvedCell, XZLevel? promisedCell, PhysicsBall promisedAgainst)
+            Vector3 clusterDrift, Vector3 ceilingCentre, XZLevel solvedCell, XZLevel? promisedCell, PhysicsBall promisedAgainst)
         {
             if (map == null || hitBall == null || promisedCell is not XZLevel promised || !ReferenceEquals(hitBall, promisedAgainst)
                 || promised.Equals(solvedCell))
@@ -133,6 +175,9 @@ namespace Prazsky.BS3D.Physics
 
             StaticBall[,,] cells = map.GetStaticBallsArray();
             if (cells[promised.X, promised.Z, promised.Level] != null) return false;
+
+            //The ghost was solved against the cluster as it stood when the shot left; the haul is the cluster's as it stands now
+            if (promised.Level == size.Level - 1 && RefusesTopLevel(map, worldOffset, clusterDrift, ceilingCentre)) return false;
 
             //One the solve may answer for this ball: beside it, or - only when the solve itself had to go there, its first ring
             //being full - beside a ball beside it

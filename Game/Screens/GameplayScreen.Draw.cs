@@ -144,7 +144,7 @@ namespace BS3D.Screens
             //is where the level HUNG the field, and the cluster is wherever the glass has since dragged it. See
             //_previewDrift, and ShotPlacement.CellWorldPosition for the two things that separate the two.
             _previewHasCell = ShotPlacement.TrySolveAgainstBall(_map, hit, contact, _clusterWorldOffset,
-                out _previewCell, out _previewDrift);
+                _ceiling.BodyReference.Pose.Position.ToXna(), out _previewCell, out _previewDrift);
             if (_previewHasCell) _previewAgainst = hit;
 
             //And the balls the round would join there, lit (#1014), wherever the ghost is drawn: not under a cutter (whose

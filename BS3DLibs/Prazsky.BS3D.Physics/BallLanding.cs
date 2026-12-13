@@ -131,7 +131,9 @@ namespace Prazsky.BS3D.Physics
         /// <summary>
         /// For a landing on the field's top level, how far open its glass socket stood as it was made (#1352,
         /// <see cref="BallsConstraintsBuilder.CeilingSocketGap"/>): the haul the solver then makes, up to the glass, of the
-        /// ball and the group it joined. Null for any other cell. What the shot log prints; nothing plays off it.
+        /// ball and the group it joined, never more than <see cref="ShotPlacement.MAX_GLASS_HAUL"/> since the solve refuses a
+        /// longer one (<see cref="ShotPlacement.RefusesTopLevel"/>). Null for any other cell. What the shot log prints; nothing
+        /// plays off it.
         /// </summary>
         public readonly float? GlassGap;
 
