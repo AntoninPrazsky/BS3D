@@ -988,6 +988,25 @@ namespace Prazsky.Core.Render
             return true;
         }
 
+        /// <inheritdoc/>
+        public override bool TryGetSolids(out SceneSolids solids)
+        {
+            //The plain under its bank, the trunks, the mounds and the rocks on it, and the hearths' stones, which stand at the
+            //island's foot where a ball that leaves it rolls first (#1345)
+            solids = SceneSolids.Savanna(_savannaConfig, SavannaScatter.DEFAULT_SEED + Services.SeedOffset);
+            var cylinders = new List<SolidCylinder>();
+            if (_savannaScatter != null) cylinders.AddRange(_savannaScatter.SolidCylinders);
+            if (_hearthStoneInstances != null)
+                for (int fire = 0; fire < _hearthStoneInstances.Length; fire++)
+                {
+                    RockMesh stone = _hearthStoneMeshes[fire % _hearthStoneMeshes.Length];
+                    foreach (ModelInstance laid in _hearthStoneInstances[fire])
+                        if (SavannaScatter.TryRockSolid(stone, laid.World, solids.Ground, out SolidCylinder solid)) cylinders.Add(solid);
+                }
+            solids = solids.With(null, cylinders, null);
+            return true;
+        }
+
         /// <summary>
         /// Frees the planting, the hearths, the flame's and the sparks' buffers and the trail-warp field; the grid is the
         /// cache's and the effects the content manager's.

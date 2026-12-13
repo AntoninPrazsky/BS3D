@@ -319,6 +319,11 @@ namespace Prazsky.Core.Render
         internal static SceneSolids Outback(OutbackSceneConfig config, int bankSeed) =>
             UnderBank((x, z) => TerrainMirror.Outback(x, z, config), bankSeed);
 
+        /// <summary>The savanna: its plain under the bank, whose seed is the planting's (<see cref="SavannaScatter"/>).</summary>
+        /// <param name="bankSeed">The seed the bank was built with.</param>
+        internal static SceneSolids Savanna(SavannaSceneConfig config, int bankSeed) =>
+            UnderBank((x, z) => TerrainMirror.Savanna(x, z, config), bankSeed);
+
         //The field with the island's bank over it, as everything planted on the bank stands (IslandBerm.SurfaceY)
         private static SceneSolids UnderBank(Func<float, float, float> field, int bankSeed) =>
             new((x, z) => MathF.Max(field(x, z), IslandBerm.SurfaceY(field, bankSeed, x, z)));

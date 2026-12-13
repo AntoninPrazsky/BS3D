@@ -20,6 +20,13 @@ Pravidla:
 
 ---
 
+## 2026-12-13 — #1345 kolize: Měsíc, outback, savana — notebook ThinkPad, Claude Code
+
+- Hotovo: Měsíc (f4f9e349: pláň podle mřížky, kameny vyčnívající aspoň `SceneSolids.MIN_RISE`, tyč vlajky), outback (6910131f: zem se skalními útvary, kmeny, odpadlé bloky) a savana (kmeny akácií, baobabů a palem, termitiště, balvany včetně kamenů ohnišť). `collidercheck` PASS ve všech třech.
+- ⚠ Kopjový balvan posazený na okraji většího visel nad mezerou (kolize spodního je užší než kámen): `TryRockSolid` ho protáhne do země. Kámen u ostrova zasypaný náspem se měří proti zemi i s náspem (`Stand`). Obojí našel `SavannaSolidsTests`.
+- ⚠ Útes outbacku je jedna vzdálená ploška; test země nepouští kuličku pod ní (`OnACliff`, ohyb terénu, ne sklon).
+- Zbývá: polární led, tropy, sopka, Mars (nemá zrcadlo), moře (čeká na pravidlo pro vodu), Potato.
+
 ## 2026-12-13 — #1345 kolize scenérie, les — notebook ThinkPad, Claude Code
 
 - **Hotovo (les):** zem pod náspem a k tomu les jako v Polární záři (koruny smrků, kmeny porostu, souše, balvany, pařezy). Přibyly kmeny listnáčů po rozvětvení (1,1 násobek poloměru), pět sloupů lamp a stožár turbíny.

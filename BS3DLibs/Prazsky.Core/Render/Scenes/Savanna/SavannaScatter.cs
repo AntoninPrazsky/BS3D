@@ -324,6 +324,21 @@ namespace Prazsky.Core.Render
         /// the grass, the rocks, the mounds, the logs, the far treeline and the bank round the island.</summary>
         public IReadOnlyList<PlantFigure> SolidsBesideTrees { get; private set; }
 
+        /// <summary>
+        /// What of the plain a ball meets (#1345, <see cref="SceneSolids"/>), off the meshes' own slabs (<see cref="Bodies"/>):
+        /// every acacia's and doum palm's trunk to its fork, a baobab's trunk to its neck, every termite mound whole, and every
+        /// rock of a kopje or alone that stands <see cref="SceneSolids.MIN_RISE"/> out of the ground (a dome as the meadow's
+        /// boulders are, <see cref="ROCK_SOLID_RADIUS"/> and <see cref="ROCK_SOLID_HEIGHT"/> of it). Not solid: the crowns, the
+        /// bushes, the scrub, the grass, the fallen logs, the heaps at the feet and the far treeline. The hearths' stones are the
+        /// backdrop's (<see cref="SavannaBackdrop"/>), and it adds them by the same rule (<see cref="TryRockSolid"/>).
+        /// </summary>
+        public IReadOnlyList<SolidCylinder> SolidCylinders { get; private set; }
+
+        //How far under its origin a collider is carried, in the mesh's units, and what of a lathed rock's dome a collider takes
+        //(MeadowScatter's ROCK_SOLID_*: a dome, not a drum)
+        private const float SOLID_FOOT = 0.5f;
+        internal const float ROCK_SOLID_RADIUS = 0.75f, ROCK_SOLID_HEIGHT = 0.85f;
+
         private readonly List<IDisposable> _meshes = new();
 
         /// <summary>
@@ -1367,7 +1382,53 @@ namespace Prazsky.Core.Render
             }
             Solids = solids;
             SolidsBesideTrees = besideTrees;
+
+            //What a ball meets (#1345): a tree's trunk slabs, a mound's every slab, and the rocks that stand out of the ground,
+            //the island's bank included (Stand): a rock at its foot can be buried in it
+            var cylinders = new List<SolidCylinder>();
+            var rockOf = new Dictionary<IProceduralMesh, RockMesh>(ReferenceEqualityComparer.Instance);
+            foreach (RockMesh rock in rocks) rockOf[rock] = rock;
+            foreach (ScatterBucket bucket in Buckets)
+            {
+                if (Bodies.TryGetValue(bucket.Mesh, out (string Kind, Slab[] Body) body))
+                {
+                    int slabs = body.Kind switch { "acacia" or "doum" => 1, "baobab" => 2, "mound" => body.Body.Length, _ => 0 };
+                    foreach (ModelInstance instance in bucket.Placed)
+                        for (int i = 0; i < slabs; i++)
+                        {
+                            Slab slab = body.Body[i];
+                            cylinders.Add(SolidCylinder.Standing(instance.World, i == 0 ? slab.Bottom - SOLID_FOOT : slab.Bottom, slab.Top,
+                                slab.Radius, slab.OffsetX, slab.OffsetZ));
+                        }
+                }
+                else if (rockOf.TryGetValue(bucket.Mesh, out RockMesh rock))
+                    foreach (ModelInstance instance in bucket.Placed)
+                        if (TryRockSolid(rock, instance.World, Stand, out SolidCylinder solid)) cylinders.Add(solid);
+            }
+            SolidCylinders = cylinders;
         }
+
+        /// <summary>
+        /// A lathed rock as a ball meets it (#1345): a cylinder <see cref="ROCK_SOLID_RADIUS"/> of its radius across and up to
+        /// <see cref="ROCK_SOLID_HEIGHT"/> of its height, a dome's and not a drum's, when that stands <see cref="SceneSolids.MIN_RISE"/>
+        /// out of the ground; false for a rock a ball rolls over. The plain's rocks and the hearths' stones alike. A rock perched
+        /// on another (a kopje's shoulders, on the narrower collider of the one at its middle) is carried down to the ground, or
+        /// a ball rolls into the gap under it and through the stone drawn there.
+        /// </summary>
+        internal static bool TryRockSolid(RockMesh rock, Matrix world, Func<float, float, float> ground, out SolidCylinder solid)
+        {
+            float top = rock.Height * ROCK_SOLID_HEIGHT, bottom = -SOLID_FOOT;
+            Vector3 crown = Vector3.Transform(new Vector3(0f, top, 0f), world);
+            Vector3 up = Vector3.TransformNormal(Vector3.UnitY, world);
+            Vector3 foot = world.Translation + up * bottom;
+            float over = foot.Y - ground(foot.X, foot.Z);
+            if (over > -PERCHED_REACH && up.Y > 0.1f) bottom -= (over + PERCHED_REACH) / up.Y;
+            solid = SolidCylinder.Standing(world, bottom, top, rock.Radius * ROCK_SOLID_RADIUS);
+            return crown.Y - ground(crown.X, crown.Z) >= SceneSolids.MIN_RISE;
+        }
+
+        //How far into the ground a perched rock's collider is carried, in world units
+        private const float PERCHED_REACH = 0.25f;
 
         private static void Clear(List<ModelInstance>[] lists)
         {
