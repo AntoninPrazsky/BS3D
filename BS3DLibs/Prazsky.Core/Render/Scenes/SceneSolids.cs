@@ -334,6 +334,10 @@ namespace Prazsky.Core.Render
             return new SceneSolids((x, z) => MathF.Max(drawn(x, z), IslandBerm.SurfaceY(exact, bankSeed, x, z)));
         }
 
+        /// <summary>The volcano's field and the land past it as its mirror has them (<see cref="VolcanoLava.GroundHeight"/>), the
+        /// lava's rivers included (they are drawn on the ground, not over it); the island stands in it with no bank.</summary>
+        internal static SceneSolids Volcano(VolcanoLava lava) => new(lava.GroundHeight);
+
         /// <summary>The savanna: its plain under the bank, whose seed is the planting's (<see cref="SavannaScatter"/>).</summary>
         /// <param name="bankSeed">The seed the bank was built with.</param>
         internal static SceneSolids Savanna(SavannaSceneConfig config, int bankSeed) =>

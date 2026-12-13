@@ -880,6 +880,18 @@ namespace Prazsky.Core.Render
             return true;
         }
 
+        /// <inheritdoc/>
+        public override bool TryGetSolids(out SceneSolids solids)
+        {
+            //The field as its mirror has it (the grid's density is the tier's, and the field is planted on the exact ground),
+            //the blocks and bombs on it and the spatter cones (#1345). The country past the field is not solid
+            solids = null;
+            if (_lava == null) return false;
+            solids = SceneSolids.Volcano(_lava);
+            if (_planting != null) solids = solids.With(null, _planting.SolidCylinders, _planting.SolidTriangles);
+            return true;
+        }
+
         /// <summary>Frees the particle buffers; the grid is the cache's and the effects the content manager's.</summary>
         public override void Dispose()
         {
