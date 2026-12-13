@@ -443,6 +443,13 @@ namespace BS3D.Screens
         private readonly int[] _lowestLevelOfType = new int[BallRenderSet.TYPE_COUNT];
 
         /// <summary>
+        /// <see cref="_ballsOfType"/> as the level was built, before any shot: <b>the level's palette</b>, which is what the
+        /// magazine deals from once the field is empty (<see cref="MagazineDeal.Draw"/>, #1351). Every clear deals there,
+        /// and the spare volley fires those rounds, so they are seen.
+        /// </summary>
+        private readonly int[] _startingBallsOfType = new int[BallRenderSet.TYPE_COUNT];
+
+        /// <summary>
         /// Where the lattice frame meets the world, and the <b>only</b> place it does on the drawing side.
         /// <para>
         /// Y hangs the top of the field at <see cref="FIELD_TOP_Y"/> — or higher, when the field is deep

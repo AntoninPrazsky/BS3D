@@ -156,6 +156,107 @@ namespace BS3D.Tests
             Assert.Equal(untouched.Next(), drawn.Next());
         }
 
+        //The Game's empty-field fallback, the default four: red, green, blue and white
+        private static readonly BallType[] DEFAULT_FOUR = { BallType.Type1, BallType.Type2, BallType.Type3, BallType.Type4 };
+
+        //A level whose palette holds none of the default four: cyan, orange and navy
+        private static readonly BallType[] PALETTE = { BallType.Type5, BallType.Type9, BallType.Type12 };
+
+        private static int[] StartingCensus(params BallType[] palette)
+        {
+            BallsMap map = new(4, 4, 6);
+            for (byte i = 0; i < palette.Length; i++) map.PutBallAt(i, 0, 5, palette[i]);
+
+            Census(map, out int[] counts, out _);
+            return counts;
+        }
+
+        /// <summary>
+        /// The spare volley fires what the magazine deals after the clear (#1351): on an emptied field every colour dealt
+        /// is one the level started with, all of them come up, and none of the default four does.
+        /// </summary>
+        [Fact]
+        public void AnEmptiedFieldDealsOnlyTheLevelsStartingColours()
+        {
+            int[] starting = StartingCensus(PALETTE);
+            Census(new BallsMap(4, 4, 6), out int[] counts, out int[] lowest);
+
+            Random random = new(1351);
+            int[] seen = new int[BallTypes.Count];
+
+            for (int i = 0; i < 600; i++)
+            {
+                BallType type = MagazineDeal.Draw(counts, lowest, MagazineDeal.WHOLE_FIELD, starting, DEFAULT_FOUR, random);
+                Assert.Contains(type, PALETTE);
+                seen[(int)type - 1]++;
+            }
+
+            //Evenly among the three: each near 200 of 600
+            foreach (BallType type in PALETTE) Assert.InRange(seen[(int)type - 1], 150, 250);
+        }
+
+        /// <summary>While anything hangs the deal is <see cref="MagazineDeal.TryDraw"/>'s, number for number (#582).</summary>
+        [Fact]
+        public void WhileAnythingHangsTheDealIsTheHangingDrawNumberForNumber()
+        {
+            int[] starting = StartingCensus(PALETTE);
+            Census(Column(), out int[] counts, out int[] lowest);
+
+            Random drawn = new(7), expected = new(7);
+
+            for (int i = 0; i < 100; i++)
+            {
+                int reachTop = i < 50 ? MagazineDeal.WHOLE_FIELD : 7;
+                Assert.True(MagazineDeal.TryDraw(counts, lowest, reachTop, expected, out BallType hanging));
+                Assert.Equal(hanging, MagazineDeal.Draw(counts, lowest, reachTop, starting, DEFAULT_FOUR, drawn));
+            }
+
+            Assert.Equal(expected.Next(), drawn.Next());
+        }
+
+        /// <summary>
+        /// On an emptied field each deal takes one number, picking in colour order among the starting colours; a level that
+        /// started with no matchable ball takes one number over the fallback.
+        /// </summary>
+        [Fact]
+        public void AnEmptiedFieldsDealTakesOneNumber()
+        {
+            Census(new BallsMap(4, 4, 6), out int[] counts, out int[] lowest);
+            int[] starting = StartingCensus(PALETTE);
+            int[] nothing = new int[BallTypes.Count];
+
+            Random drawn = new(11), expected = new(11);
+
+            for (int i = 0; i < 50; i++)
+            {
+                Assert.Equal(PALETTE[expected.Next(PALETTE.Length)],
+                    MagazineDeal.Draw(counts, lowest, MagazineDeal.WHOLE_FIELD, starting, DEFAULT_FOUR, drawn));
+                Assert.Equal(DEFAULT_FOUR[expected.Next(DEFAULT_FOUR.Length)],
+                    MagazineDeal.Draw(counts, lowest, MagazineDeal.WHOLE_FIELD, nothing, DEFAULT_FOUR, drawn));
+            }
+        }
+
+        /// <summary>
+        /// The Game deals through <see cref="MagazineDeal.Draw"/> with the census it took when it built the level, and
+        /// takes that census after the level's balls are all in the map and before the first deal.
+        /// </summary>
+        [Fact]
+        public void TheGameDealsFromTheCensusTakenWhenTheLevelWasBuilt()
+        {
+            string rules = Repository.Code("Game", "Screens", "GameplayScreen.Rules.cs");
+            Assert.Matches(@"private BallType RandomBallType\(\) =>\s*MagazineDeal\.Draw\(_ballsOfType, _lowestLevelOfType, DealReachTop\(\), _startingBallsOfType, DEFAULT_BALL_TYPES, _random\);", rules);
+
+            string session = Repository.Code("Game", "Screens", "GameplayScreen.Session.cs");
+            int crates = session.IndexOf("InstallCrates(crateSpecs);", StringComparison.Ordinal);
+            int census = session.IndexOf("RecountBallTypes();", crates, StringComparison.Ordinal);
+            int kept = session.IndexOf("_ballsOfType.CopyTo(_startingBallsOfType, 0);", StringComparison.Ordinal);
+            int refill = session.IndexOf("_magazine.Refill(", StringComparison.Ordinal);
+
+            Assert.True(crates >= 0 && census > crates, "the census is taken once the crates are in the map");
+            Assert.True(kept > census, "the palette is kept from that census");
+            Assert.True(refill > kept, "and before the level's first deal");
+        }
+
         /// <summary>
         /// The reach the deal is asked with is the feed's own check asked upwards: <see cref="AimReachability.Check"/>
         /// passes with the level it returns as its top and fails with one more, at every hang a descent can leave.

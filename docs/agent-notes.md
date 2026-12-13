@@ -20,6 +20,11 @@ Pravidla:
 
 ---
 
+## 2026-12-13 — #1351 závěrečná salva v barvách levelu — notebook ThinkPad, Claude Code
+
+- Hotovo: prázdné pole (každé vyčištění) bere barvy ze sčítání při stavbě levelu (`_startingBallsOfType`, `MagazineDeal.Draw`); výchozí čtyři jen u mapy bez jediné hratelné kuličky. Ověřeno skriptem: azurová plachta, jedna rána, 29 koulí salvy, všechny azurové. Čtyři testy, mutace shodí dva.
+- ⚠ GameplayScreen se do testů nepřekládá: logika, kterou má test držet, patří do knihovny.
+
 ## 2026-12-13 — #1359 Spyglass přes rozpočet Low přijat — notebook ThinkPad, Claude Code
 
 - majitel: „Nevadí, že je trochu přes budget“ — Spyglass na referenčním APU na `Low` 16.14–16.40 ms proti 16.1 zůstává; prstence ani sněžení se kvůli němu neztenčují.
