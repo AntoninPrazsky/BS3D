@@ -308,6 +308,17 @@ namespace Prazsky.Core.Render
             };
         }
 
+        /// <summary>
+        /// How far a rock must stand out of the ground to be solid to a ball (#1345): half a ball's radius. A smaller one a
+        /// ball rolls over in the picture, and most of a strewn field is that small.
+        /// </summary>
+        public const float MIN_RISE = 0.25f;
+
+        /// <summary>The outback: the land as drawn, the formations and the boulders on their feet in it, under the bank.</summary>
+        /// <param name="bankSeed">The seed the bank was built with.</param>
+        internal static SceneSolids Outback(OutbackSceneConfig config, int bankSeed) =>
+            UnderBank((x, z) => TerrainMirror.Outback(x, z, config), bankSeed);
+
         //The field with the island's bank over it, as everything planted on the bank stands (IslandBerm.SurfaceY)
         private static SceneSolids UnderBank(Func<float, float, float> field, int bankSeed) =>
             new((x, z) => MathF.Max(field(x, z), IslandBerm.SurfaceY(field, bankSeed, x, z)));

@@ -37,6 +37,19 @@ namespace Prazsky.Core.Render
         /// Filled with the buckets by the one call that adds both, so the two cannot fall out of step.</summary>
         public OutbackLayer[] Kinds { get; }
 
+        /// <summary>
+        /// What of the planting a ball meets (#1345, <see cref="SceneSolids"/>), recorded as it is planted: every tree's
+        /// trunk to its fork (<see cref="AcaciaMesh.Volume"/>'s first slab), and every block off the rock that stands
+        /// <see cref="SceneSolids.MIN_RISE"/> or more out of the ground, as a cylinder laid with it. Not solid: the spinifex
+        /// and the saltbush (a ball runs into grass and leaves), the dead timber (under a ball's size and lying), the gibber
+        /// (a fist across), the trees' boughs and crowns. The formations and the boulders on their feet are the land's own
+        /// (<see cref="TerrainMirror.Outback"/>).
+        /// </summary>
+        public IReadOnlyCollection<SolidCylinder> SolidCylinders { get; }
+
+        //How far under its origin a trunk's and a block's collider is carried, in its own units
+        private const float TRUNK_FOOT = 0.5f, BLOCK_FOOT = 0.5f;
+
         //How far from the arena things grow, and how many of each
         private const float NEAREST = ArenaIsland.RADIUS + 8f, FARTHEST = 320f;
         private const int SALTBUSH_COUNT = 300, DEADWOOD_COUNT = 110, TREES = 40;
@@ -78,6 +91,7 @@ namespace Prazsky.Core.Render
         {
             var buckets = new List<ScatterBucket>();
             var kinds = new List<OutbackLayer>();
+            var solids = new List<SolidCylinder>();
             Random rng = new(seed);
 
             void Add(ScatterBucket bucket, OutbackLayer kind)
@@ -239,6 +253,9 @@ namespace Prazsky.Core.Render
             {
                 if (treeAt[m].Count == 0) continue;
                 AcaciaMesh tree = trees[m];
+                Slab trunk = tree.Volume[0];
+                foreach (ModelInstance planted in treeAt[m])
+                    solids.Add(SolidCylinder.Standing(planted.World, -TRUNK_FOOT, trunk.Top, trunk.Radius));
                 bool dead = tree.Kind == AcaciaKind.Dead;
                 if (tree.Canopy != null)
                 {
@@ -260,8 +277,9 @@ namespace Prazsky.Core.Render
             //earth at any low angle: the volcano's broken block (twenty faces), a hand or a fist across, lit and shadowed by
             //the pass like everything else here
             var gibber = new IProceduralMesh[4];
+            var gibberSolids = new VolcanoPlanting.BlockSolid[gibber.Length];
             var gibberAt = Lists(gibber.Length);
-            for (int m = 0; m < gibber.Length; m++) gibber[m] = Own(VolcanoPlanting.BlockMesh(device, rng));
+            for (int m = 0; m < gibber.Length; m++) gibber[m] = Own(VolcanoPlanting.BlockMesh(device, rng, out gibberSolids[m]));
             Scatter(gibberAt, GIBBER_NEAR, 0.12f, 0.38f, 0.5f, 0.5f, 0.05f, 0.6f, NEAREST, GIBBER_NEAR_TO);
             Scatter(gibberAt, GIBBER_FAR, 0.2f, 0.45f, 0.5f, 0.5f, 0.05f, 0.6f, GIBBER_NEAR_TO, GIBBER_FARTHEST);
             for (int m = 0; m < gibber.Length; m++)
@@ -287,7 +305,12 @@ namespace Prazsky.Core.Render
                     //Not on a cliff: where the ground climbs away faster than a block would lie still
                     float low = Ground(p.X, p.Y, size), here = height(p.X, p.Y);
                     if (here - low > size * 1.1f || p.Length() < NEAREST + 6f) continue;
-                    blocksAt[rng.Next(gibber.Length)].Add(Planted(p.X, p.Y, size, 0.5f, 0.06f, 0f, laid: true));
+                    int variant = rng.Next(gibber.Length);
+                    ModelInstance block = Planted(p.X, p.Y, size, 0.5f, BLOCK_SINK, 0f, laid: true);
+                    blocksAt[variant].Add(block);
+                    VolcanoPlanting.BlockSolid shape = gibberSolids[variant];
+                    if ((shape.Top - BLOCK_SINK) * size >= SceneSolids.MIN_RISE)
+                        solids.Add(SolidCylinder.Standing(block.World, shape.Bottom - BLOCK_FOOT, shape.Top, shape.Radius));
                     i++;
                 }
             }
@@ -298,6 +321,7 @@ namespace Prazsky.Core.Render
 
             Buckets = buckets.ToArray();
             Kinds = kinds.ToArray();
+            SolidCylinders = solids;
         }
 
         //A saltbush's leaf card against its clump (the meadow's shrub is 0.55): small round leaves, a little bigger than a
@@ -314,6 +338,9 @@ namespace Prazsky.Core.Render
 
         //A log's mesh lies an eighth of its own thickness in the ground by itself (DeadwoodMesh), and this much of the size deeper
         private const float TIMBER_SINK = 0.045f;
+
+        //How deep a block off the rock is laid into the ground, as a share of its size
+        private const float BLOCK_SINK = 0.06f;
 
         /// <summary>
         /// The stand of a hummock and of a log (#1225): on the ground under its middle and laid on that ground's slope, which is
