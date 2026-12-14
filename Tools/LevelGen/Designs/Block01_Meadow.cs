@@ -837,8 +837,18 @@ namespace BS3D.Tools.LevelGen
         //the gate note's own fallback pair, taken from the start for the margin reason the design doc
         //carries - where the spec drew 5.3 and 1.3.
         private const int AMPHORA_HANDLE_BASE = 8;
-        private static readonly float[] AMPHORA_HANDLE_ARC = { 4.8f, 5.2f, 5.0f, 4.6f, 2.6f };
+        //
+        //⚠ THE HANDLES CARRIED THE BELLY, AND THEIR TOP LINKS STOOD OPEN (#1346). Hung at rest, sixteen sockets in the
+        //handles' upper courses opened by more than a tenth of a ball (0.148 at the widest), the look the owner faulted as
+        //a simulation coming apart (#1290). Three things share the load out, each measured on the rest report
+        //(ShotPushTests, BS3D_REST_STRETCH): the shoulder's top course is a solid plate under the neck (AmphoraOccupied),
+        //which ties the belly to the neck's whole underside where only the shoulder's inner rim touched it (0.148 to
+        //0.082); the handle lands on the glass at 3.2 where it landed at 2.6, so its top course stands over the course
+        //under it (to 0.065); and over the neck's courses the tube is TUBE_ACROSS wide along the field's z, two links
+        //beside the ones that were open (to 0.048, nothing over a twentieth). The plate is inside the closed vase.
+        private static readonly float[] AMPHORA_HANDLE_ARC = { 4.8f, 5.2f, 5.0f, 4.6f, 3.2f };
         private const float AMPHORA_TUBE = 1.4f;
+        private const float AMPHORA_TUBE_ACROSS = 1.9f;
 
         //Four gores with boundaries at 45 degrees plus 90s (an eighth of a turn), so orange faces the +/-X
         //flanks under the handles and black faces the gun; Band over two entries alternates them.
@@ -847,14 +857,16 @@ namespace BS3D.Tools.LevelGen
 
         /// <summary>
         /// The vase's occupancy: the body of revolution - solid where <see cref="AMPHORA_PROFILE"/> is the
-        /// foot or the neck, a <see cref="AMPHORA_WALL"/>-thick shell each way between - plus the two
-        /// handle tubes on the flanks.
+        /// foot or the neck, a <see cref="AMPHORA_WALL"/>-thick shell each way between, its top course a solid
+        /// plate under the neck (#1346, at <see cref="AMPHORA_HANDLE_ARC"/>) - plus the two handle tubes on the flanks.
         /// </summary>
         private static bool AmphoraOccupied(float r, float ang, int i, int depth)
         {
             bool body = i <= AMPHORA_FOOT_TOP || i >= AMPHORA_NECK_BASE
                 ? r <= AMPHORA_PROFILE[i]
-                : MathF.Abs(r - AMPHORA_PROFILE[i]) <= AMPHORA_WALL;
+                : i == AMPHORA_NECK_BASE - 1
+                    ? r <= AMPHORA_PROFILE[i] + AMPHORA_WALL
+                    : MathF.Abs(r - AMPHORA_PROFILE[i]) <= AMPHORA_WALL;
 
             return body || AmphoraHandle(r, ang, i);
         }
@@ -899,7 +911,9 @@ namespace BS3D.Tools.LevelGen
             //relabelling and nothing else: the same cells, the same groups, the same difficulty.
             int sector = SectorIndex(ang, AMPHORA_GORE_TWIST, AMPHORA_GORES);
 
-            return AMPHORA_PROFILE[i] <= AMPHORA_PINCH
+            //The shoulder's plate under the neck (#1346) takes the ends' palette inside the wall, so it is the neck's
+            //groups a course deeper and the body's gores still never meet across the axis
+            return AMPHORA_PROFILE[i] <= AMPHORA_PINCH || r < AMPHORA_PROFILE[i] - AMPHORA_WALL
                 ? Band(sector, new[] { BallType.Type3, BallType.Type1 })    //blue, red - the painted ends
                 : Band(sector, new[] { BallType.Type9, BallType.Type8 });   //orange, black - the gores
         }
@@ -915,7 +929,7 @@ namespace BS3D.Tools.LevelGen
             if (i < AMPHORA_HANDLE_BASE) return false;
 
             float away = MathF.Abs(r * MathF.Cos(ang)) - AMPHORA_HANDLE_ARC[i - AMPHORA_HANDLE_BASE];
-            float dz = r * MathF.Sin(ang);
+            float dz = r * MathF.Sin(ang) * (i >= AMPHORA_NECK_BASE ? AMPHORA_TUBE / AMPHORA_TUBE_ACROSS : 1f);
 
             return away * away + dz * dz <= AMPHORA_TUBE * AMPHORA_TUBE;
         }
@@ -973,10 +987,9 @@ namespace BS3D.Tools.LevelGen
         /// <see cref="SATURN_RING_INNER"/>..<see cref="SATURN_RING_OUTER"/> at the equator courses, two
         /// deep and two thick; and four spoke rays on the lattice axes bridging the deliberate one-cell air
         /// gap between them. The checks, in the spec's order: the ~130-ball ring on four small spokes is
-        /// the block's boldest hang, so measure the unshot death line FIRST and widen
-        /// <see cref="SATURN_SPOKE_HALF"/> from 0.9 to 1.2 if it droops before touching anything else; each
-        /// spoke must count at least 3 after rounding (the drawing gives 4 - two cells a course on each
-        /// parity - so there is no slack to lose); and the yellow annulus must come out ONE group on the
+        /// the block's boldest hang, so measure the unshot death line FIRST; each spoke must count at least
+        /// 3 after rounding (since #1346 <see cref="SATURN_SPOKE_HALF"/> is 1.2, five cells a radial step where 0.9
+        /// drew four, for the sockets the ring hangs by); and the yellow annulus must come out ONE group on the
         /// measured contact graph, ~35 % in the drop test and orphaning nothing.
         /// </para>
         /// </summary>
@@ -1002,7 +1015,10 @@ namespace BS3D.Tools.LevelGen
         //annulus RING_INNER..RING_OUTER, two cells radially - and 6.3 is what keeps the widest course off
         //the field wall at both parities (the wall column's nearest cell sits at r = 6.52 unshifted). The
         //spokes run SPOKE_INNER..SPOKE_OUTER within SPOKE_HALF of a lattice axis, ~4 balls each after
-        //rounding, bridging the one-cell air gap; 1.2 is the pre-authorised width if the unshot ring sags.
+        //rounding, bridging the one-cell air gap. SPOKE_HALF is 1.2, the width the design held in reserve for a sagging
+        //ring, since #1346: at 0.9 the four spokes' joins to the ring and the globe stood a tenth of a ball open at rest
+        //(0.101 at the widest, ShotPushTests' rest report); at 1.2 an even course's spoke is three cells across where it
+        //was two, and the widest socket in the level is 0.035.
         private const float SATURN_GLOBE = 3.35f;
         private const float SATURN_EQUATOR = 6.5f;
         private const float SATURN_CAP = 1.9f;
@@ -1011,7 +1027,7 @@ namespace BS3D.Tools.LevelGen
         private const float SATURN_RING_OUTER = 6.3f;
         private const float SATURN_SPOKE_INNER = 3.0f;
         private const float SATURN_SPOKE_OUTER = 4.5f;
-        private const float SATURN_SPOKE_HALF = 0.9f;
+        private const float SATURN_SPOKE_HALF = 1.2f;
 
         //THE GORES (#458). Six of them over the design's own four colours, so Band folds gore k and k + 4
         //onto one entry: blue and green are each painted on two gores 120 degrees apart, yellow and red on
