@@ -43,7 +43,8 @@ namespace BS3D.Screens
     /// <b>Then it looks at the glass at an angle</b> (#1372, the owner: once the camera has come close and looks down from above,
     /// it should go back a little and look at the ceiling from an angle as well, so the refraction stands out). After the look
     /// straight down the lens backs off up and out through the middle of that side to look <see cref="SLANT"/> off the plate's
-    /// normal at its centre, and drifts along the side (<see cref="SLANT_DRIFT"/>), so what each facet of the cut bends moves
+    /// normal at its centre, from far enough that the whole plate is in the frame and still most of it (the owner's second
+    /// note, 2026-12-14: go further back, so the ceiling stays most of the shot; <see cref="SLANT_FAR_SHARE"/>), and drifts along the side (<see cref="SLANT_DRIFT"/>), so what each facet of the cut bends moves
     /// across the cluster; the retreat then climbs out of that pose (<see cref="Fly"/>). Straight down the cut is a pattern over
     /// the balls; at an angle the shift of each facet stands out against the island and the cluster below.
     /// </para>
@@ -88,9 +89,20 @@ namespace BS3D.Screens
         public static readonly float SLANT = MathHelper.ToRadians(45f);
 
         /// <summary>
-        /// How far from the plate's centre the slanted lens stands, as a multiple of the near height: "back a little". 6.3 to
-        /// 10.8 units over the rolled near heights, with the cut's diamonds still large in the frame; Medium's higher near
-        /// height (<c>GLASS_NEAR_HEIGHT_MEDIUM</c>) takes it further, where the frame is the cheaper for it.
+        /// How far from the plate's centre the slanted lens stands, as a share of the far height (the height the whole plate
+        /// is framed from, <see cref="FarHeight"/>): the owner, 2026-12-14, on the first slant, which stood 1.8 near heights
+        /// off and filled the frame with a close-up of the cut: the camera should also go further back, so the ceiling is
+        /// still most of the frame. At this the whole plate is in a frame as wide as 16:9 or wider, its four corners and their
+        /// winches in it, and is still most of it, the cut's facets breaking the cluster across it: 15.1 units over a far height
+        /// of 39.8. At 0.35 the near corners fell just under the frame, and at 0.45 the plate was half of it (GlassPassTests,
+        /// #1372).
+        /// </summary>
+        public const float SLANT_FAR_SHARE = 0.38f;
+
+        /// <summary>
+        /// The least distance of the slanted lens from the plate's centre, as a multiple of the near height: the first slant's
+        /// own (#1372), for a low roof whose far height leaves less. Medium's higher near height (<c>GLASS_NEAR_HEIGHT_MEDIUM</c>)
+        /// takes it further, where the frame is the cheaper for it.
         /// </summary>
         public const float SLANT_BACK = 1.8f;
 
@@ -259,12 +271,19 @@ namespace BS3D.Screens
         }
 
         /// <summary>
+        /// How far from the plate's centre the slanted lens stands (#1372): <see cref="SLANT_FAR_SHARE"/> of the far height,
+        /// never nearer than <see cref="SLANT_BACK"/> near heights, and never higher over the face than the far height, which
+        /// is under the roof.
+        /// </summary>
+        public static float SlantDistance(float far, float near) =>
+            MathF.Min(MathF.Max(far * SLANT_FAR_SHARE, near * SLANT_BACK), far / MathF.Cos(SLANT));
+
+        /// <summary>
         /// The lens over the plate and its aim at <paramref name="since"/> into the excursion, and the lens's own bearing about
         /// the axis, which <see cref="Blend"/> steers by: the descent and the quarter turn (<see cref="Pose"/> at
         /// <see cref="Depth"/>'s height between <paramref name="far"/> and <paramref name="near"/>), mixed by
         /// <see cref="Slant"/> with the slanted beat (<see cref="SlantPose"/>) over the side the turn has reached. The slanted
-        /// lens stands <see cref="SLANT_BACK"/> near heights from the centre, never higher over the face than the far height
-        /// (which is under the roof), and in the retreat it climbs with the height. The one composition the front end flies and
+        /// lens stands <see cref="SlantDistance"/> from the centre, and in the retreat it climbs with the height. The one composition the front end flies and
         /// the tests fly.
         /// </summary>
         public static void Fly(float since, float approach, float close, float retreat, float far, float near, float plateTopY,
@@ -277,7 +296,7 @@ namespace BS3D.Screens
             float slant = Slant(since, approach, close, retreat);
             if (slant > 0f)
             {
-                float distance = MathF.Min(near * SLANT_BACK, far / MathF.Cos(SLANT));
+                float distance = SlantDistance(far, near);
                 SlantPose(plateTopY, cableX, cableZ, distance, bearing, Drift(since, approach, close, retreat),
                     out Vector3 slantLens, out Vector3 slantTarget);
 
