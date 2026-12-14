@@ -223,11 +223,10 @@ namespace Prazsky.BS3D.GameStructure
                     //
                     //This is 240 degrees exactly - R and G equal - which is the blue-violet a "navy" already
                     //was, only bright enough to be one. It STAYS a blue on purpose, because the level designs
-                    //use it as one: Globe's ocean is 92 navy against 108 cyan and 57 blue, and Wishbone's
+                    //use it as one: Orb's rings are navy and cyan in turn, 116 balls of each, and Wishbone's
                     //bulb sits next to 83 blue. The palette's one free hue is the violet gap (240-300 is the
                     //only one) and moving it there was tried and MEASURED WORSE on both pairs at once - and
-                    //it would have put a violet band through a pixel Earth, whose "ocean" is written down in
-                    //Tools/LevelGen.
+                    //it would have put a violet band through every level that wears it as a blue.
                     //
                     //Lifting this alone is not the fix, and that is the part worth keeping: it walks navy
                     //straight into Type3. Measured in CIEDE2000 off the same capture, navy at (0.08, 0.22,
@@ -258,8 +257,8 @@ namespace Prazsky.BS3D.GameStructure
                     //under BOTH a bright dome and a dark one: olive rides the dome's own light harder than
                     //its neighbours do, so dome 1 and dome 13 disagree about which pair is the tightest.
                     //
-                    //It stays a GREEN because the level designs use it as one - Globe's land is green and
-                    //olive together, and MOSS is white, green, olive and black.
+                    //It stays a GREEN because the level designs use it as one - MOSS is white, green, olive
+                    //and black.
                     return new Vector3(0.42f, 0.52f, 0.02f); //olive green
 
                 default:

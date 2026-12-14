@@ -19,10 +19,10 @@ namespace BS3D.Tools.LevelGen
         //THE TENTH AND LAST BLOCK in play order (#300): five HOLLOW SOLIDS with pixel art wrapped onto them, hanging
         //over a neon city. It is THE GALLERY GIVEN A THIRD DIMENSION, and that is the whole statement of it. Block 2
         //draws a symbol on a flat wall and the player reads all of it from where the gun starts; these levels draw
-        //the same kind of picture onto a body that HAS sides - a stepped temple, a slot reel, a donut, a globe - so
-        //the picture is read by walking the gun round the level and no single vantage shows the whole of it (Spiral,
-        //a square funnel that turns as it narrows, is a form in the place of a cube of arcade glyphs, #1278). Nothing
-        //here is a wall.
+        //the same kind of picture onto a body that HAS sides - a stepped temple, a slot reel, a donut - so the
+        //picture is read by walking the gun round the level and no single vantage shows the whole of it (Spiral, a
+        //square funnel that turns as it narrows, and Orb, an open cage of bands on a sphere, are forms in the places
+        //of a cube of arcade glyphs and a pixel globe, #1278). Nothing here is a wall.
         //
         //EVERY SOLID IS HOLLOW: the layout is its SURFACE, and what stands inside it is FURNITURE, not fill. Two
         //things follow. A body that fills the frame costs the ball count of an ordinary level rather than of a quarry
@@ -36,12 +36,12 @@ namespace BS3D.Tools.LevelGen
         //
         //A HOLLOW BODY'S ANCHOR IS WHATEVER ITS OWN TOP HAPPENS TO BE, and that is the trap this block had to answer
         //five times. Only the field's topmost level is bonded to the glass, so the anchor is a 57-cell square ring on
-        //the spiral, a 49-cell plate on the temple, a disc on the reel's head, an annulus on the donut and the
-        //globe's arctic plateau - which the sphere's own geometry made NINE cells until #301's probe watched a single
-        //match leave 550 balls on four of them; GLOBE_POLE_CAP flattens the pole into 37 (measured, 16.2 balls each).
-        //Painted in ONE colour, any of them is a level that ends on the first lucky ball of it. Every cap here
-        //therefore carries at least two colours, interleaved - the globe's ice is broken into floes for exactly this
-        //reason and not for geography's - and the drop test is the check: the whole block's best single shot is 11 %.
+        //the spiral, a 49-cell plate on the temple, a disc on the reel's head, an annulus on the donut and the tops
+        //of the orb's seven meridians round its open pole (the old Globe's arctic plateau was NINE cells until #301's
+        //probe watched a single match leave 550 balls on four of them, and was flattened into 37). Painted in ONE
+        //colour, any of them is a level that ends on the first lucky ball of it. Every cap here therefore carries at
+        //least two colours, interleaved - the old globe's ice was broken into floes for exactly this reason and not
+        //for geography's - and the drop test is the check: the whole block's best single shot is 11 %.
         //
         //EVERY LEVEL IS FRAMED WHOLE - field 18, the deepest the camera frames (GameplayScreen.FRAMED_LEVELS)
         //- and that is a deliberate answer to the tall blocks before it (the Tower's, the Nebula's and,
@@ -60,19 +60,18 @@ namespace BS3D.Tools.LevelGen
         //1.37 - and the sag fixes have since bent it rather than retuned it: the CUBE read 1.33 (its corner posts
         //bought eight groups, #317) until Spiral took its place (#1278) - and since #413 that was no longer the
         //OPENER's number, the ziggurat's 1.58 is; the reel and ziggurat otherwise stand where they shipped, the donut
-        //reads 1.49 (#317 restriped its bands, 35 groups on the same 52 shots) and the finale 1.40 (#301's two-cell
-        //wall merged blocks through its thickness and the budget was re-priced - see Globe's own doc). Nothing was
-        //re-slotted on the number: the naive ratio undercounts every level whose fix added designed cascades (the
-        //Spectrum's ramp comment records why the count ranks the wrong quantity), and the play order is the owner's,
-        //not the arithmetic's.
+        //reads 1.49 (#317 restriped its bands, 35 groups on the same 52 shots) and the old Globe's finale 1.40
+        //(#301's two-cell wall merged blocks through its thickness and the budget was re-priced) until Orb took its
+        //place. Nothing was re-slotted on the number: the naive ratio undercounts every level whose fix added
+        //designed cascades (the Spectrum's ramp comment records why the count ranks the wrong quantity), and the play
+        //order is the owner's, not the arithmetic's.
         //
         //THE COLOURS, and what each level puts the #152 five next to:
         //  Spiral   yellow, orange, navy, black - gold and midnight panels in a check that turns with the edges.
         //  Ziggurat brown and olive   - a sandstone temple, both against gold and white.
         //  Reel     silver and navy   - a white reel with red sevens, its heads in cold metal.
         //  Donut    brown and orange  - the dough under a magenta glaze, sprinkles over it.
-        //  Globe    navy, olive, brown - the ocean, the forest and the dry land of a pixel Earth,
-        //           with black for the water between the polar floes (#301 - see GLOBE_POLAR).
+        //  Orb      magenta, white, navy, cyan - meridians in magenta and cream, the rings in the city's blues.
 
         /// <summary>
         /// A stepped temple: four square courses widening as they descend, hollow, hanging from the plate of
@@ -226,75 +225,6 @@ namespace BS3D.Tools.LevelGen
             CeilingStep = 10,
             Occupied = (r, ang, i, depth) => DonutShell(r, i, depth),
             Colour = DonutColour,
-        };
-
-        /// <summary>
-        /// The finale: a pixel Earth. A hollow globe with a world drawn round it in sixteen columns of
-        /// longitude and fourteen rows of latitude, one row per level of the layout — two pole-to-pole
-        /// continents mottled in three land inks, two narrow oceans, broken ice at both poles —
-        /// and the last thing the campaign shows, after a chapter spent in the void, is the planet it left.
-        /// <para>
-        /// Hard by <b>fineness</b> rather than by scarcity, which is <see cref="Garland"/>'s job five levels
-        /// earlier and deliberately not repeated: eight colours over 30 groups, on a budget re-priced to the
-        /// block's second-tightest ratio. There is no big payoff anywhere in it — the best single shot is 6 %,
-        /// where the reel offers 10 (the donut offered 11 until #317 restriped it down to 5 — its staircases
-        /// were the sag fault, not a designed payoff) — and the ceiling arrives on schedule while it is worked.
-        /// </para>
-        /// <para>
-        /// <b>The ice caps are broken, and that is the anchor rule rather than geography.</b> The top level is
-        /// the arctic plateau (<see cref="GLOBE_POLE_CAP"/>, 37 cells measured) — paint it one colour and the
-        /// first lucky ball of it takes everything hanging underneath. Both caps are therefore ice in floes
-        /// with the polar water between them in its own ink (<see cref="GLOBE_POLAR"/>), which reads as pack
-        /// ice and leaves most of the plateau standing whatever is shot: measured, the worst single shot
-        /// leaves 562 balls on 16 anchors.
-        /// </para>
-        /// <para>
-        /// <b>It is the level #301 rebuilt, and the record of why is on its constants</b>: the polar water's
-        /// own ink and the narrow oceans (<see cref="GLOBE_WORLD"/>'s last two rules), the two-cell wall
-        /// (<see cref="GLOBE_SHELL"/>), the flattened anchor (<see cref="GLOBE_POLE_CAP"/>) and the re-priced
-        /// budget. The sag probe read 5 of 5 losing orders on the shipped drawing, dying at shots 5–10 with
-        /// the glass at rest; after the rebuild it reads 2–3 of 5 across repeat runs (the multithreaded
-        /// solver is not bit-deterministic, so borderline orders flip) — the band <see cref="Saturn"/> (2)
-        /// and <see cref="Amphora"/> (3) sit in, and both are finishable from play — with the surviving
-        /// orders clearing the level outright at shot 28 of 42.
-        /// </para>
-        /// <para>
-        /// Measured: 599 balls in 30 groups (1.40 shots a group), margin 1, nothing alone, 0 recoloured;
-        /// counts 52–99, best single shots 3–6 %; 37 ceiling anchors carrying 16.2 balls each. Still the
-        /// shallowest clearance in the block — ~4 above the line, with the 42-shot budget buying three
-        /// descents (1.8) — so the ceiling is on the campaign's last level's shoulder all the way down,
-        /// which is the pressure it is meant to end under, and it no longer arrives first.
-        /// </para>
-        /// </summary>
-        private static Design Globe() => new()
-        {
-            File = "Globe.json",
-            Name = "Globe",
-            Grid = GLOBE_GRID,
-            Depth = GLOBE_DEPTH,
-            FieldLevels = ARCADE_FIELD,
-            Scene = SceneKind.NeonCity,
-            Sky = ARCADE_SKY,
-            Music = MUSIC_ARCADE,
-                Balls = BALLS_ARCADE,
-            //35 and 7 while Orb is played under this entry (#1278, 2026-12-13); this design alone stood at 42 and
-            //14, for the reasons below.
-            //42, re-priced off the measured ratio after the #301 rebuild: the two-cell wall merged the dither
-            //blocks through its thickness and the standing groups went 38 to 30, so the shipped 52 read 1.73
-            //shots a group — outside the block's 1.3–1.7 band and gentler than the opener. 42 reads 1.40,
-            //back beside the finale's priced 1.37 and still tighter than Donut's 1.44.
-            Shots = 35,
-            //14, not the 9 it shipped with (#260): the globe hangs deep, so the fit leaves its lowest ball
-            //only ~4 above the death line, and at a step every 9 landings a 52-shot budget spent ~5.8
-            //steps = 3.5 units of descent — the endgame cluster sat INSIDE the band a swing reaches (the 1.0
-            //allowance and the 1 s grace), which is how every loss in the owner's dozens of attempts ended:
-            //not out of balls, but "the cluster reached the line" off a swing. At 14 the 42-shot budget
-            //spends 3 steps = 1.8 units and the cluster stays ~2.2 above the line at budget's end — past the
-            //swing band, so a competent run is decided by the shots it lands and not by the pendulum, while
-            //the pressure itself stays (three descents still come).
-            CeilingStep = 7,
-            Occupied = (r, ang, i, depth) => GlobeShell(r, i, depth),
-            Colour = GlobeColour,
         };
 
         #endregion
@@ -1659,23 +1589,24 @@ namespace BS3D.Tools.LevelGen
             return ((h >> 5) & 3) == 0;
         }
 
-        //THE ORB (#1278, 2026-12-13), in Globe's place. Globe as shipped loses at the line: the play probe
-        //clears it in 5 deals of 16 and loses 11 to the line, the sag probe sees it sag at rest, two groups
-        //stand at the anchor, it wears eight colours, and it is a picture (an earth with its seas and floes)
-        //where a level is a form (the owner, 2026-12-05). So the sphere stays and the picture goes: an open
-        //cage of bands on a shell, seven meridians and two rings of latitude, cut flat where it meets the
-        //glass and open at both poles, so every window between the bands shows the city through the body and
-        //the far side's bands from inside. It is Weave's opposite in the chapter: a grid of upright and level
-        //bands where Weave is a mesh of slanted threads.
-        //The palette is the bands: the meridians red and white, in turn round the body (seven is odd, so two of
-        //one ink stand side by side once, and the meridians never touch) and in turn from one stretch to the
-        //next across each ring, so no meridian runs on past a ring; the rings navy and cyan, in turn from one
-        //meridian to the next. Each meridian's top stretch reaches the glass by itself, round the open pole,
-        //so the anchor is several groups and not one cap.
-        //⚠ Drawn first on a radius of 5 with eight meridians a band two cells wide, it read from the stand as
-        //a patchwork ball: the windows were narrower than the bands and the back bands filled them. On a
-        //radius of 6, six meridians opened the windows and lost 7 deals of 16 at the line; seven, with the
-        //bands a little wider and the cut at the glass a little deeper, hold.
+        //THE ORB (#1278, 2026-12-13), in Globe's place. Globe as shipped lost at the line: the play probe cleared it
+        //in 5 deals of 16 and lost 11 to the line, the sag probe saw it sag at rest, two groups stood at the anchor,
+        //it wore eight colours, and it was a picture (an earth with its seas and floes) where a level is a form (the
+        //owner, 2026-12-05). So the sphere stays and the picture goes: an open cage of bands on a shell, seven
+        //meridians and two rings of latitude, cut flat where it meets the glass and open at both poles, so every
+        //window between the bands shows the city through the body and the far side's bands from inside. It is Weave's
+        //opposite in the chapter: a grid of upright and level bands where Weave is a mesh of slanted threads.
+        //The palette is the bands: the meridians magenta and white, in turn round the body (seven is odd, so two of
+        //one ink stand side by side once, and the meridians never touch) and in turn from one stretch to the next
+        //across each ring, so no meridian runs on past a ring; the rings navy and cyan, in turn from one meridian to
+        //the next. Each meridian's top stretch reaches the glass by itself, round the open pole, so the anchor is
+        //several groups and not one cap. The meridians were red until the owner asked for a replacement for the red
+        //ball (2026-12-14): red, white and navy are a flag's colours, and magenta is the city's own neon beside the
+        //cyan.
+        //⚠ Drawn first on a radius of 5 with eight meridians a band two cells wide, it read from the stand as a
+        //patchwork ball: the windows were narrower than the bands and the back bands filled them. On a radius of 6,
+        //six meridians opened the windows and lost 7 deals of 16 at the line; seven, with the bands a little wider
+        //and the cut at the glass a little deeper, hold.
         private const byte ORB_GRID = 17;
         private const byte ORB_DEPTH = 14;
         private const float ORB_RADIUS = 6f;
@@ -1687,12 +1618,17 @@ namespace BS3D.Tools.LevelGen
         private static readonly float[] ORB_LATITUDES = { -25f, 30f };    //the rings, degrees
         private const float ORB_RING_HALF = 0.9f;       //a ring's half width along the shell
         private const float ORB_EYE = 1.6f;             //the open poles' radius round the axis
-        private static readonly BallType[] ORB_MERIDIAN_INKS = { BallType.Type1, BallType.Type4 };  //red, white
+        private static readonly BallType[] ORB_MERIDIAN_INKS = { BallType.Type6, BallType.Type4 };  //magenta, white
         private static readonly BallType[] ORB_RING_INKS = { BallType.Type12, BallType.Type5 };     //navy, cyan
 
         /// <summary>
-        /// An open cage of bands on a sphere (<see cref="OrbBand"/>): red and white meridians, navy and cyan
-        /// rings, open at both poles. A prototype in no set (#1278), played under Globe's entry.
+        /// An open cage of bands on a sphere (<see cref="OrbBand"/>): magenta and white meridians, navy and
+        /// cyan rings, open at both poles, in the place Globe held (#1278).
+        /// <para>
+        /// <b>The owner on it (2026-12-14):</b> "the shape looks good; the level is longer, but bearably", and
+        /// he asked for a replacement for the red ball, which the meridians wore until then. His clears in 24,
+        /// 29 and 30 shots, and two losses at the line, each after 7 shots.
+        /// </para>
         /// <para>
         /// Measured (2026-12-13): 547 balls in 38 standing groups at 37 anchor cells; no single shot drops more
         /// than 6 %; the play probe with no budget 32 shots (26 to 36), 4 deals of 16 lost at the line and 2.3
@@ -1710,7 +1646,8 @@ namespace BS3D.Tools.LevelGen
             Sky = ARCADE_SKY,
             Music = MUSIC_ARCADE,
             Balls = BALLS_ARCADE,
-            //The probe's 32 and three; at 35 it clears in 30 (22 to 34), two deals of 16 out of balls
+            //The probe's 32 and three (the owner's 29 and six is 35); at 35 it clears in 30 (22 to 34), two
+            //deals of 16 out of balls
             Shots = 35,
             //The budget over five: at 9 and at 14 it lost as many deals at the line (four of 16) as at 7
             CeilingStep = 7,
@@ -1769,139 +1706,6 @@ namespace BS3D.Tools.LevelGen
             }
 
             return nearest < float.MaxValue;
-        }
-
-        //THE GLOBE. A shell two cells thick on a radius of 4.6, twelve levels deep - which cuts both poles
-        //off a hair (the layout reaches 3.89 above and below its middle against a radius of 4.6), and that
-        //is wanted: it turns the pole from a point into a disc. ⚠ The sphere's own disc measured NINE cells,
-        //not the twenty this comment used to claim, and nine is what #301 was about - the top level is now
-        //the flat arctic plateau of GLOBE_POLE_CAP, 37 cells measured. The map is sixteen columns of
-        //longitude by fourteen rows of latitude - one row per LEVEL of the layout; at the equator a column
-        //is about two cells wide, and the ground dithers on 2x2 blocks of the map, which is the pixel.
-        private const byte GLOBE_GRID = 13;
-        private const byte GLOBE_DEPTH = 14;
-        private const float GLOBE_RADIUS = 5f;
-
-        //Two cells of wall at either parity - GHOST_OUTER minus GHOST_INNER, the figure the ghost's tube already
-        //stands on - and not the 1.5 it shipped with, which read ONE cell at the mid-latitudes. A curved shell one
-        //cell thick has half its cross-level neighbours reaching to a cell that is not there (the rule the old
-        //Cabinet's picture was thickened by; the old flat-walled Cube got away with one cell because a vertical plane
-        //keeps its column in diagonal reach at both parities, and a sphere does not), so every colour match tore a
-        //gash whose flanks hung on sparse links: the #301 probe watched strips of the picture peel and swing 3 units
-        //under their authored seat with the anchors intact. At two cells the wall carries Ghost's own second load
-        //path through its thickness.
-        private const float GLOBE_SHELL = 2f;
-        private const int GLOBE_SECTORS = 16;
-
-        private static readonly BallType[] GLOBE_SEA = { BallType.Type3, BallType.Type12, BallType.Type5 };
-
-        //Three land inks, not two, and the third is the old dry-interior brown promoted into the rotation:
-        //green, olive and brown mottle over the continents the way a satellite photograph reads. Three
-        //matters structurally - see the fifth rule on GLOBE_WORLD: a two-ink dither fuses on BOTH diagonals,
-        //so one release could take half a spine's cells; on three the fuse has one null diagonal only, and
-        //the spines are too narrow for it to run anywhere.
-        private static readonly BallType[] GLOBE_LAND = { BallType.Type2, BallType.Type13, BallType.Type10 };
-        private static readonly BallType[] GLOBE_ICE = { BallType.Type4 };
-
-        //The water between the polar floes, and it is a DIFFERENT water from the ocean on purpose - black,
-        //the dark arctic sea between pack ice, an ink the rest of the level never uses. See GLOBE_WORLD's
-        //fourth rule for what it prevents; white-on-black is the block's own proven pairing (Ghost's eyes,
-        //the old Cabinet's bezel), where silver next to the floes' white is a listed confusable pair.
-        private static readonly BallType[] GLOBE_POLAR = { BallType.Type8 };
-
-        /// <summary>
-        /// The world, sixteen columns of longitude by <b>fourteen</b> rows of latitude — one row per level of
-        /// the layout, which is the first thing to check if the depth is ever changed: drawn twelve rows deep
-        /// against a fourteen-level globe, both polar rows fell off the end of the bitmap and the south cap
-        /// came out as open ocean. North first: <c>#</c> is land, <c>*</c> ice, <c>o</c> the polar water
-        /// between the floes and anything else is sea. Five rules drew it and all five are the lattice's
-        /// rather than geography's.
-        /// <list type="bullet">
-        /// <item><b>Nothing is narrower than two columns or shorter than two rows</b>, because the ground
-        /// dithers on 2×2 blocks of the map: a one-column cape would be half a block, which near the poles is
-        /// a single ball and a job for the repair pass.</item>
-        /// <item><b>Both ice caps are broken into floes with sea between them.</b> The top row IS the anchor —
-        /// a disc of about twenty cells bonded to the glass — and one colour across it is a level that ends
-        /// on the first lucky ball of that colour. Broken, most of the disc stands whatever is shot and the
-        /// shell under it hangs on: measured, the ice's own best shot is 4 % and drops nothing with it. It
-        /// reads as pack ice, which is what the Arctic looks like anyway.</item>
-        /// <item><b>The ice is the one material here drawn in a single colour</b>, and that is the poles
-        /// again rather than a preference. Dithered white and silver like everything else it did not survive
-        /// the repair pass: where the sectors converge a 2×2 block of the map holds one cell, so measured,
-        /// white came out at <i>zero</i> balls and twelve cells were recoloured — the drawing rewritten
-        /// between the source and the file, which is the thing that pass exists to make visible.</item>
-        /// <item><b>The water between the floes (<c>o</c>) is not the ocean (<c>.</c>), and the split is half
-        /// of the #301 sag fix.</b> The sea's three colours band on <c>block = column/2 + row/2</c>, so every
-        /// block on an anti-diagonal wears the same colour — and a cross-level lattice neighbour IS a diagonal
-        /// in (x, z) (the trap <see cref="GHOST_BODY"/> records), so the ocean fuses into diagonal ribbons.
-        /// While the polar water was ocean, those ribbons REACHED THE ANCHOR DISC: one underside ocean match
-        /// released the pole's sea cells remotely — anchors lost with nothing orphaned — and 480 balls slid
-        /// 4+ units through the line in one shot with the glass at rest. Polar water in its own ink means no
-        /// match landed anywhere below can release a cell of the anchor level.</item>
-        /// <item><b>The oceans are narrow and the land is wide, and that is the other half of the #301 fix —
-        /// a colour fuse cannot run far inside a narrow region.</b> The first drawing's south was two thirds
-        /// water, so its ocean ribbons ran 40 balls each; the probe still read 5 of 5 with the anchors held,
-        /// dying at shots 5–9 to gradual unrolling — two ribbon matches left the southern shreds hanging on
-        /// near-single-file chains, 3 units of stretch per shot, glass at rest. Redrawn, the two oceans are
-        /// two column-pairs wide for most of their run, so a same-colour diagonal chain exits into land after
-        /// two or three blocks and the biggest water match is a dozen balls; the two continents run pole to
-        /// pole, four to ten columns wide, so the south hangs on land webs in three inks of which no single
-        /// release can take the load path (the null diagonal of <c>column/2 + row</c> steps out of a narrow
-        /// spine as fast as the sea's does).</item>
-        /// </list>
-        /// </summary>
-        private static readonly string[] GLOBE_WORLD =
-        {
-            "o**oo**oo**oo**o",
-            "o**oo**oo**oo**o",
-            "..####..##..##..",
-            "..####..##..##..",
-            "..######..####..",
-            "..######..####..",
-            "..####....####..",
-            "..####....####..",
-            "..####....####..",
-            "..####....####..",
-            "..####..######..",
-            "..####..######..",
-            "o**oo**oo**oo**o",
-            "o**oo**oo**oo**o",
-        };
-
-        //The arctic plateau: the top level is a flat cap of this radius rather than the sphere's own r 1.97
-        //disc, because THE TOP LEVEL IS THE ANCHOR and the sphere's honest figure is nine cells - the probe
-        //(#301) watched a single match leave 550 balls on four of them. At 3.2 the cap matches the width of
-        //the course under it (the sphere at level 12 reaches 3.14), so the silhouette gains one flat course
-        //at the very top and the glass holds ~2.5x the cells. The south pole is deliberately NOT widened:
-        //cells there are dead weight at the level's lowest point, where clearance is the scarce figure.
-        private const float GLOBE_POLE_CAP = 3.2f;
-
-        private static bool GlobeShell(float r, int i, int depth)
-        {
-            if (i == depth - 1) return r <= GLOBE_POLE_CAP;
-
-            float d = SphereDistance(r, i, depth);
-
-            return d <= GLOBE_RADIUS && d >= GLOBE_RADIUS - GLOBE_SHELL;
-        }
-
-        private static BallType GlobeColour(float r, float ang, int i, int depth)
-        {
-            int column = SectorIndex(ang, 0f, GLOBE_SECTORS);
-            int row = depth - 1 - i;
-            int block = column / 2 + row / 2;
-
-            return PixelAt(GLOBE_WORLD, column, row) switch
-            {
-                //Land rotates on its own stride - block + row/2 is column/2 + row, whose null diagonal
-                //(down-right) exits a spine as fast as the sea's anti-diagonal does; on the shared block
-                //the three inks would fuse down-left instead, no better and no worse, but land and sea
-                //striding DIFFERENTLY keeps their nulls crossed, so no shot can ride both at once
-                '#' => Band(block + row / 2, GLOBE_LAND),
-                '*' => Band(block, GLOBE_ICE),
-                'o' => Band(block, GLOBE_POLAR),
-                _ => Band(block, GLOBE_SEA),
-            };
         }
 
         #endregion

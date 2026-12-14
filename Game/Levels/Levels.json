@@ -1168,13 +1168,13 @@
       "par": 60
     },
     {
-      "file": "Globe.json",
-      "name": "Globe",
+      "file": "Orb.json",
+      "name": "Orb",
       "block": "The Arcade",
       "shots": 35,
       "minStars": 192,
       "ceilingStep": 7,
-      "par": 45
+      "par": 70
     },
     {
       "file": "Trefoil.json",

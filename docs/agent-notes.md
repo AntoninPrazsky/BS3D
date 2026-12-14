@@ -20,11 +20,12 @@ Pravidla:
 
 ---
 
-## 2026-12-14 — #1278 Neon City: Spiral povýšen — desktop RDT-PC, Claude Code
+## 2026-12-14 — #1278 Neon City: Spiral a Orb povýšeny — desktop RDT-PC, Claude Code
 
 - majitel o **Spiral** (místo Cube): „Tvarově i barevně vypadá dobře. Obtížnost i délka je vyvážená.“ Jeho výhra 29 střel po jedné prohře u čáry. Rozpočet 37, sklo 7 (sonda 34 + 3).
-- majitel o **Orb**: tvar dobrý, delší, ale únosně; chce náhradu za červenou.
-- Otevřené: Orb přebarvit a povýšit; pořadí kapitoly.
+- majitel o **Orb** (místo Globe): tvar dobrý, delší, ale únosně; chce náhradu za červenou. Poledníky jsou teď purpurové a bílé (purpur je neon města vedle azurových prstenců); sondy beze změny. Jeho výhry 24, 29, 30. Rozpočet 35, sklo 7.
+- Všech deset levelů Neon City je překresleno nebo změřeno.
+- Otevřené: pořadí kapitoly.
 
 ## 2026-12-14 — #1372 průlet jako jeden pohyb, #1375 zavřeno — desktop RDT-PC, Claude Code
 

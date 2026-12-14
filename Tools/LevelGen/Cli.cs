@@ -467,9 +467,9 @@ namespace BS3D.Tools.LevelGen
             //same thing in its own terms - the cube read 1.33 shots a group, the tightest in a block whose
             //whole band is 1.33 to 1.65, so the chapter opened on its hardest level. The cube took sixth, and
             //Spiral holds that place since it replaced the cube (#1278).
-            //Globe still closes it and still closes the campaign (#300): that end was never in question.
+            //Globe closed it (#300), and Orb holds that place since it replaced the globe (#1278).
             //Its designs live in their own array for the same reason the Nebula's do - see WriteLevelSet.
-            Design[] arcade = { Ziggurat(), Reel(), Donut(), Ghost(), Twist(), Spiral(), Tetra(), Weave(), Trophy(), Globe() };
+            Design[] arcade = { Ziggurat(), Reel(), Donut(), Ghost(), Twist(), Spiral(), Tetra(), Weave(), Trophy(), Orb() };
 
             //14. THE DREAM - "The Mirage" (#323/#325), THE CAMPAIGN'S LAST BLOCK, and the first chapter in
             //the game whose subject is a RULE rather than a shape. Ten levels, and they are two fives: the
@@ -565,7 +565,7 @@ namespace BS3D.Tools.LevelGen
             //never into the set - played with the Game's `levelfile=`, hung with `--sagfile=`, walked with
             //`--arrivalfile=` - so nothing the campaign counts (unlocks, blocks, ScoreSim's ceilings) moves.
             //The Concertina (#1290) is the owner's glass core, drawn so that it can be played: Prototype_Concertina.cs.
-            Design[] prototypes = { Butterfly(), Concertina(), Orb() };
+            Design[] prototypes = { Butterfly(), Concertina() };
 
             string campaignDir = LevelEmitter.OutDir;
             LevelEmitter.OutDir = Path.Combine(campaignDir, PROTOTYPES_DIR);

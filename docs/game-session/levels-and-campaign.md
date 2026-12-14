@@ -91,5 +91,6 @@ The `block` field gives the order: the Meadow, Gallery, Coil, Tower, Silhouettes
 | 126 Spiral (Cube's place) | 37, 7 | 56, 16 | 34 (31 to 36) | 0 | 29; lost once at the line |
 | 127 Tetra | 33, 10 | 58, 10 | 29 (25 to 33) | 2 | 22, 23 |
 | 128 Weave (Giza's place) | 43, 11 | 56, 8 | 39 (36 to 43) | 1 | 29, 34, 35, 36, 39; lost once at the line |
+| 130 Orb (Globe's place) | 35, 7 | 42, 14 | 30 (22 to 34) | 2 | 24, 29, 30; lost twice at the line, each after 7 shots |
 
 A level redrawn under #1278 takes its budget by this rule when it is promoted. The rest of the set keeps the budgets it was generated with (2.8 times the probe's shots in the median) until it is redrawn.
