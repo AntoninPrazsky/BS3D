@@ -1,4 +1,4 @@
-﻿﻿using BS3D.Audio;
+﻿using BS3D.Audio;
 using BS3D.Effects;
 using BS3D.Loading;
 using BS3D.Online;
@@ -1715,7 +1715,9 @@ namespace BS3D
                 ColourCue = _launchColourCue
             };
 
-            //What the scene already up does to the balls (#1353, #1374), which SetScene states from here on
+            //What the default scene does to the balls (#1353, #1374), so they are never drawn without it. The scene renderer
+            //is built further down, so the meadow's and the aurora's figures are not stated here: SetScene, at the end of
+            //LoadContent, states every scene's from then on
             _balls.ApplyScene(_scene, _cityConfig.NeonLook, _sceneRenderer);
 
             if (PotatoPath)
