@@ -12,7 +12,7 @@ namespace Prazsky.Core.Render
     /// Why: an instanced draw sets a vertex attribute's divisor to 1 for each per-instance element. The next draw from a
     /// vertex buffer sets every divisor it uses again, but a draw of user primitives (<c>DrawUserPrimitives</c>,
     /// <c>DrawUserIndexedPrimitives</c>: every SpriteBatch, so Myra and the HUD, and the Potato path's scale-up quad)
-    /// puts it back to 0 only where MonoGame is built for desktop OpenGL or DirectX. MonoGame 3.8.5 and 3.8.6 skip the
+    /// puts it back to 0 only where MonoGame is built for desktop OpenGL or DirectX. MonoGame 3.8.5 to 3.8.6.1 skip the
     /// reset under <c>#if !(GLES || MONOMAC)</c> in <c>VertexDeclaration.OpenGL.cs</c>. So on Android an attribute the
     /// last instanced draw stepped per instance stays so, and every vertex of the following sprite reads the same
     /// position: on the phone not one pixel of the menus, the HUD or a plain SpriteBatch square was drawn while the 3D

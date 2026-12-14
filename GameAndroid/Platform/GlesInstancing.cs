@@ -23,7 +23,7 @@ namespace BS3D.Platform
         [DllImport("libGLESv2.so", EntryPoint = "glGetIntegerv")]
         private static extern void GetIntegerv(int name, out int value);
 
-        //MonoGame's own fields (GraphicsDevice.OpenGL.cs, 3.8.5 and 3.8.6), all STATIC: _attribsDirty, the flag ApplyAttribs
+        //MonoGame's own fields (GraphicsDevice.OpenGL.cs, 3.8.5 to 3.8.6.1), all STATIC: _attribsDirty, the flag ApplyAttribs
         //reads before trusting its cached bindings, and _enabledVertexAttributes, the attribute locations the last draw
         //left enabled - the only ones an instanced draw can have given a divisor. The flag's value is boxed once, so
         //setting it allocates nothing.

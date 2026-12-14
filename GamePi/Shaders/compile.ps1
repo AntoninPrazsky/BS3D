@@ -12,7 +12,7 @@ $ErrorActionPreference = 'Stop'
 $here = $PSScriptRoot
 $gamePi = Split-Path $here -Parent
 
-# The content tool is the one GamePi's manifest pins (the official dotnet-mgcb 3.8.5), restored from GamePi's folder
+# The content tool is the one GamePi's manifest pins (the official dotnet-mgcb 3.8.6.1), restored from GamePi's folder
 # because the manifest search walks up from the working directory
 Push-Location $gamePi
 try {

@@ -169,7 +169,7 @@
         //⚠ A uniform MonoGame copies past the end of its program's uniforms (#1063). MojoShader keeps only the registers a
         //program reads, so a matrix read in part (a bone's .xyz, a projection's _11 and _22) is shorter there than the whole
         //matrix ConstantBuffer.SetParameter copies into it, and the first EffectPass.Apply throws ArgumentException: every
-        //level with a bomb crashed on the phone. Read off each effect as MonoGame 3.8.5's Effect.ReadEffect reads it.
+        //level with a bomb crashed on the phone. Read off each effect as MonoGame's Effect.ReadEffect reads it (3.8.5 and 3.8.6.1).
         (int Registers, int End) Footprint(int cls, int rows, int columns, List<(int Registers, int End)> elements)
         {
             if (elements.Count > 0)

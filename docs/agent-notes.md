@@ -20,6 +20,13 @@ Pravidla:
 
 ---
 
+## 2026-12-14 — #1373 krok 2: MonoGame 3.8.6.1 — desktop RDT-PC, Claude Code
+
+- Hotovo: čtyři balíčky a šest manifestů `dotnet-mgcb` na 3.8.6.1; GL efekty GamePi překompilované. Obsah z 3.8.6.1 je totožný s 3.8.5, liší se jen číslo verze ve jménu readeru (69 desktopových souborů, 9 GL).
+- Reflexí čtená pole (`_d3dContext`, `UseDebugLayers`, `_attribsDirty`, `_enabledVertexAttributes`) jsou ve všech třech platformách; IL metod, o které se opírají komentáře (spouště, vibrace na Androidu, OpenAL, divisory GLES, `Effect.ReadEffect`), je beze změny až na tokeny. Kontrola hlásí změnu tam, kde ji release notes uvádějí (`Matrix.GetHashCode`, `PlatformClear`, `SetRenderTarget`).
+- WindowsDX 3.8.6.1 už netáhne Microsoft.NETCore.App 2.1.30: cíl `DropStaleRuntimePackFiles` (#714) nic neodebíral, smazán; publish má stejných 349 souborů. SharpDX 4.0.1 → 4.2.0 (bez Direct3D9 a Mathematics), v THIRD-PARTY-NOTICES.
+- Neověřeno: telefon, Pi.
+
 ## 2026-12-14 — #1373 krok 1: oficiální dotnet-mgcb místo forku — desktop RDT-PC, Claude Code
 
 - Hotovo: čtyři manifesty (Game, Testbed, MapEditor, Prazsky.Shaders) z `bad-echo-mgcb` 3.8.2.1 na `dotnet-mgcb` 3.8.5 (i editory). Bajtkód (DXBC) všech 61 efektů je totožný bajt po bajtu; jiná je hlavička MGFX 11.

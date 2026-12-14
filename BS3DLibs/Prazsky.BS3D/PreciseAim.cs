@@ -62,7 +62,7 @@ namespace Prazsky.BS3D
         /// <para>
         /// <b>The bottom is a hair above the trigger's own zero</b> (the owner, with a pad in hand: the lean should answer
         /// at once, as soon as the trigger registers anything). It was 0.08, a band for a finger resting on the trigger, and
-        /// most of that band was a dead zone on top of nothing: MonoGame 3.8.5 on WindowsDX hands the trigger's raw byte
+        /// most of that band was a dead zone on top of nothing: MonoGame on WindowsDX (3.8.5 and 3.8.6.1) hands the trigger's raw byte
         /// over divided by 255 with no dead zone of its own (<c>GamePad.XInput.cs</c>), and a released Xbox trigger reads
         /// 0. Three of the 255 steps rather than none, because a lean that never settles at 0 never lets go of what rides
         /// it: a worn trigger resting at a count or two would hold the blend a hair above zero, and the pipeline's

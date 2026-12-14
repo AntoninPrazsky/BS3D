@@ -11,7 +11,7 @@ namespace BS3D.Audio
     /// <para>
     /// ⚠ <b>MonoGame's OpenAL backend on Android plays at most 32 sounds at once</b> (<see cref="Platform.AudioBackend.VoiceLimit"/>),
     /// a constant in both <c>SoundEffectInstancePool.SoundsAvailable</c> and <c>OpenALSoundController.MAX_NUMBER_OF_SOURCES</c>
-    /// (read in MonoGame 3.8.5's Android assembly), so it cannot be raised without a fork. An instance's <c>Play</c> throws
+    /// (read in MonoGame's Android assembly, 3.8.5 and 3.8.6.1), so it cannot be raised without a fork. An instance's <c>Play</c> throws
     /// past it (<see cref="InstancePlayLimitException"/>, which ended the game on every level won until #1048), and
     /// <c>SoundEffect.Play(volume, pitch, pan)</c> answers false. Windows' XAudio2 has no limit and the Pi's is 256, so
     /// there the first try always plays and nothing below it runs.

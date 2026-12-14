@@ -15,7 +15,7 @@ namespace BS3D.Platform
     /// <remarks>
     /// <para>
     /// ⚠ <b>MonoGame's own <c>GamePad.SetVibration</c> must never be called on Android.</b> MonoGame.Framework.Android
-    /// 3.8.5 ignores the four levels it is given: every call, a zero included, starts a 500 ms one-shot at the vibrator's
+    /// (3.8.5 and 3.8.6.1) ignores the four levels it is given: every call, a zero included, starts a 500 ms one-shot at the vibrator's
     /// default amplitude (read in its decompiled <c>GamePad.PlatformSetVibration</c>). The mixer writes once a frame while
     /// anything rings, so a menu step, a shot or a landing came back as half a second or more at that strength, the zero
     /// meant to stop it included (the owner, on an Xbox pad over Bluetooth: "it vibrates so much it almost falls out of

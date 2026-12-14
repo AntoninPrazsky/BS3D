@@ -28,7 +28,7 @@ namespace BS3D.Screens
     /// <para>
     /// <b>Ties</b> — places a line must not break — come from the copy and from two rules of the breaker's: a
     /// <b>no-break space</b> (U+00A0, <see cref="TIE"/>) written into the copy where a name meets its number or a number
-    /// its unit ("MonoGame 3.8.5", "385 balls"); a <b>lone dash or operator</b> (— – + = × ÷ −) stays at the end of the
+    /// its unit ("MonoGame 3.8.6.1", "385 balls"); a <b>lone dash or operator</b> (— – + = × ÷ −) stays at the end of the
     /// line before it, so no line starts with one (TeX's rule for a binary operator); and a <b>one-letter word</b> (a, A,
     /// I) goes over to the next line with the word after it rather than ending a line. A tie is drawn as a plain space:
     /// both faces carry U+00A0, but the line has already been laid out, and the space is the glyph the measure saw. A tie

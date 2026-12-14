@@ -6,7 +6,7 @@ Part of [The game: shell](../game-shell.md).
 
 ## How
 
-MonoGame 3.8.5 sizes the back buffer to the display in borderless fullscreen on both platforms, so a smaller one is not to be had without #157's mode switch. **The 3D is drawn into a target of its own and scaled up; menus, HUD, crosshair, wordmark and cup are drawn over it at the display's size**, and mouse, alt-tab and F11 are untouched.
+MonoGame sizes the back buffer to the display in borderless fullscreen on both platforms (read in 3.8.5; WindowsDX's window and device manager are the same code in 3.8.6.1), so a smaller one is not to be had without #157's mode switch. **The 3D is drawn into a target of its own and scaled up; menus, HUD, crosshair, wordmark and cup are drawn over it at the display's size**, and mouse, alt-tab and F11 are untouched.
 
 - Desktop: `PostProcessPipeline.RenderSize` (the scene target is that size times the tier's factor; the resolve takes one bilinear tap whenever the scene is not the back buffer times the factor). Potato path: an 8-bit target through `PotatoUpscale` ("The Potato path" in `docs/rendering.md`).
 - **Stored** as `renderHeight` in `Settings.json`: absent until chosen, `0` native chosen, a height otherwise (cost follows pixels). **`render=<height>`** pins a run and is never written.
