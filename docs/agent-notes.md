@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-14 — #1278 Neon City: barvy Reel a Donut — desktop RDT-PC, Claude Code
+
+- majitel po hraní: Orb má dobré barvy; v Reelu jsou šedá a černá zaměnitelné; Donut má moc barev, které k sobě nejdou.
+- Reel: zelená místo stříbrné, hra beze změny. Donut: čtyři barvy (purpur, azur, žlutá, námořnická) v deseti pruzích přes tři pásy, 40 skupin, rozpočet 36, sklo 7.
+- ⚠ Tenký spodní pás je řetěz: u dna jedna vrstva → 10 ze 16 u čáry; dvě vrstvy drží.
+- Rozpočty Zigguratu, Trophy a Reelu stojí i po jeho hraní.
+- Otevřené: pořadí kapitoly; další kapitola (Cavern nebo Big Top, obě změřené na #1278).
+
 ## 2026-12-14 — #1051 tlačítko přesného míření; #1373 zavřeno; #1374 výchozí měření — desktop RDT-PC, Claude Code
 
 - **#1051:** s *Aim on the right* stálo tlačítko přesného míření přes profil levelu vlevo. Teď stojí hned za jeho pravým okrajem (`PlayHud.ProfileRight`), ve stejné výšce (5f4bdc13). Ověřeno snímky na Cannonball a Belfry.

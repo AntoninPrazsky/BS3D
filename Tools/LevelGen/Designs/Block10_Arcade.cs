@@ -71,8 +71,8 @@ namespace BS3D.Tools.LevelGen
         //THE COLOURS, and what each level puts the #152 five next to:
         //  Spiral   yellow, orange, navy, black - gold and midnight panels in a check that turns with the edges.
         //  Ziggurat brown and olive   - a sandstone temple, both against gold and white.
-        //  Reel     silver and navy   - a white reel with red sevens, its heads in cold metal.
-        //  Donut    brown and orange  - the dough under a magenta glaze, sprinkles over it.
+        //  Reel     white and green   - a reel with red sevens and black diamonds, its heads navy and cyan.
+        //  Donut    magenta, cyan, yellow, navy - ten stripes that jog at two wavy seams.
         //  Orb      magenta, white, navy, cyan - meridians in magenta and cream, the rings in the city's blues.
 
         /// <summary>
@@ -171,40 +171,35 @@ namespace BS3D.Tools.LevelGen
         };
 
         /// <summary>
-        /// A glazed donut: a hollow ring, dough below and a magenta glaze that has run down its sides, with
-        /// sprinkles scattered over the glaze. The only level in the game with a <b>hole</b> through it — the
-        /// gun can shoot clean through the middle of this one — and the only one whose surface faces inward as
-        /// well as out.
+        /// A ring with a hole through it: a hollow torus in ten stripes of four colours (magenta, cyan, yellow
+        /// and navy), cut by two wavy seams into three bands, the colours turning two stripes along at each seam,
+        /// so the stripes jog where the seams run (<see cref="DonutColour"/>). The only level in the game with a
+        /// <b>hole</b> through it — the gun can shoot clean through the middle of this one — and the only one
+        /// whose surface faces inward as well as out.
         /// <para>
-        /// <b>The glaze line is wavy on purpose and the waves are load-bearing twice.</b> A glaze cut at a
-        /// level boundary would be a horizontal band round the whole ring, which is both the drop-test trap
-        /// and, on a body whose top surface is its anchor, the one colouring that could take the level in a
-        /// single shot. Waved, glaze and dough interlock at eight places round the ring (#317; six until the
-        /// probe asked for shorter free arcs), so each is anchored on
-        /// its own and neither can drop the other — <see cref="OnionShell"/>'s staves, arrived at from a
-        /// different direction.
+        /// <b>The owner on it (2026-12-14):</b> "too many colours that do not go together", of the glazed
+        /// donut it shipped as, nine colours in dough, glaze and sprinkles. Four now, and one form: a ring of
+        /// stripes, where the glazed donut was a likeness.
         /// </para>
         /// <para>
-        /// The sprinkles are hashed rather than drawn, one block of the glaze in four. They are the level's
-        /// scarce colours — 40 balls each against 66 to 100 of the other six — so the shots that spend them
-        /// are the ones worth waiting for.
+        /// <b>The seams are wavy on purpose and the waves are load-bearing.</b> A seam cut at a level boundary
+        /// would be a horizontal band round the whole ring, which is both the drop-test trap and, on a body
+        /// whose top surface is its anchor, the one colouring that could take the level in a single shot.
+        /// Waved, the bands interlock at eight places round the ring (#317), so each is anchored on its own and
+        /// none can drop another — <see cref="OnionShell"/>'s staves, arrived at from a different direction.
         /// </para>
         /// <para>
-        /// <b>⚠ The body is coloured in stripes and three inks a band, and #317 is why</b>: as shipped (two
-        /// inks on 2×2 blocks) each body colour fused into one diagonal staircase winding round the ring —
-        /// 49 to 66 balls a network — and the sag probe read the level 4–5 of 5 losing orders: two such
-        /// releases sever the ring's path to the top annulus across several bearings, the arc between them
-        /// dangles (a body from level 15 measured eight units under its own seat), and the third descent
-        /// finishes it. Stripes make percolation impossible by construction, the eight-drip wave bridges a
-        /// dangling arc every three sectors, and the step went 6 → 10 for the endgame the sum cannot see —
-        /// the three constants carry the measured ladder, including the two block-grid attempts that failed.
+        /// <b>⚠ The body is coloured in stripes, and #317 is why</b>: as shipped (two inks on 2×2 blocks)
+        /// each body colour fused into one diagonal staircase winding round the ring — 49 to 66 balls a
+        /// network — and the sag probe read the level 4–5 of 5 losing orders: two such releases sever the
+        /// ring's path to the top annulus across several bearings, the arc between them dangles (a body from
+        /// level 15 measured eight units under its own seat), and the third descent finishes it. Stripes make
+        /// percolation impossible by construction, and the waves bridge a dangling arc every few sectors.
         /// </para>
         /// <para>
-        /// Measured (#317): 588 balls in 35 groups (1.49 shots a group) — the biggest layout in the block —
-        /// margin 1, nothing alone, 4 in pairs, 1 recoloured (was 9; the stripes suit the inner face);
-        /// counts 39–100, best single shots 2–5 %; anchor load 13.4. Sag probe: a stable 2 of 5 across three
-        /// sweeps, every loss a stepped-glass hairline at −1.0 past shot 18 — Saturn's own reading, where the
-        /// shipped level read 4–5 of 5 with full-weight dangles from shot 12.
+        /// Measured (#1278, 2026-12-14): 588 balls in 40 groups, 135 to 159 balls a colour, nothing
+        /// recoloured, no single shot over 4 %, 10 groups at the anchor of 52 anchor cells. The play probe
+        /// with no budget 33 shots (28 to 37), 2 deals of 16 lost at the line, sag 1 of 5 (none at rest).
         /// </para>
         /// </summary>
         private static Design Donut() => new()
@@ -218,24 +213,24 @@ namespace BS3D.Tools.LevelGen
             Sky = ARCADE_SKY,
             Music = MUSIC_ARCADE,
                 Balls = BALLS_ARCADE,
-            //#1278 (2026-12-14), not redrawn: the stricter rule's first half ahead of the owner's play, the play
-            //probe's 31 and three (it was 52). At 34: 31 (21 to 33), none lost at the line, 3 deals of 16 out of
-            //balls, sag 0 of 5
-            Shots = 34,
+            //#1278 (2026-12-14), recoloured: the play probe's 33 and three, above the owner's clear in 28 (on
+            //the shipped colouring) and six; it was 52 before the stricter rule. At 36: 32 (28 to 35), 2 deals of
+            //16 lost at the line, 1 out of balls, sag 0 of 5
+            Shots = 36,
             //#317: 6 until the sag probe read the level 4-5 of 5 losing orders. The paper #288 sum passes at
             //either step (clearance 9.0 at settle; eight descents of 0.60 consume 4.80), and that is exactly
             //the sum's stated blind spot: a torus eaten to half its mass hangs its surviving arcs four to six
             //units below their lattice seats, so the REAL late-game margin is a fraction of the authored one.
-            //With the stripe recolour in (see DONUT_DOUGH) every remaining loss was an endgame hairline: a
+            //With the stripe recolour in (see DonutColour) every remaining loss was an endgame hairline: a
             //ring eaten to 150-300 balls whips an arc to exactly -1.0 with the glass two or three steps down
             //(-1.8 at six, -1.2 at eight; both read 2-3 of 5, losses at shots 17-19). Ten hands the death
             //window a step back - 52 shots buy five descents, 3.00 of the 9.0 the level settles with - and
             //with the eight-drip wave the probe reads a STABLE 2 of 5 across three sweeps, every loss a
             //stepped-glass hairline at shots 18-23: Saturn's own reading, the calibrated finishable control.
             //A cleared-down torus can always whip its last arcs; what #317 removed is the full-weight dangle.
-            //Seven again since the budget fell to 34 (#1278, 2026-12-14): 34 shots at 7 buy four descents where 52
-            //at 10 bought five, and at 34 the glass every 7 cleared 13 deals of 16 and lost none at the line where
-            //every 10 cleared 11 and lost 2.
+            //Seven again since the budget fell (#1278, 2026-12-14): 36 shots at 7 buy five descents as 52 at 10
+            //did, and on the shipped colouring at 34 shots the glass every 7 cleared 13 deals of 16 and lost none
+            //at the line where every 10 cleared 11 and lost 2.
             CeilingStep = 7,
             Occupied = (r, ang, i, depth) => DonutShell(r, i, depth),
             Colour = DonutColour,
@@ -1404,8 +1399,11 @@ namespace BS3D.Tools.LevelGen
         private const int REEL_PANEL_COLUMNS = 6;
         private const int REEL_SECTORS = REEL_PANELS * REEL_PANEL_COLUMNS;
 
-        //The white reel, its red sevens and black diamonds, and the cold metal of the two heads.
-        private static readonly BallType[] REEL_GROUND = { BallType.Type4, BallType.Type11 };
+        //The reel's ground of white and green, its red sevens and black diamonds, and the cold metal of the two
+        //heads. Green where silver stood until the owner found the silver too like the diamonds' black, the two
+        //to be mistaken for each other (2026-12-14), as Ghost found it before (see GHOST_BODY); silver also
+        //stood beside white, a pair the game's palette confuses as well.
+        private static readonly BallType[] REEL_GROUND = { BallType.Type4, BallType.Type2 };
         private static readonly BallType[] REEL_HEAD = { BallType.Type12, BallType.Type5 };
 
         /// <summary>
@@ -1476,64 +1474,40 @@ namespace BS3D.Tools.LevelGen
         private const float DONUT_MAJOR = 4.4f;
         private const float DONUT_TUBE = 2.6f;
         private const float DONUT_SHELL = 1.2f;
-        private const int DONUT_SECTORS = 24;
 
-        //The glaze line, in world units above the tube's middle, and how far it runs down between its drips.
-        //A straight line here is a horizontal band round the whole ring - the drop test's trap, and on a body
-        //whose top surface is its anchor it is the one colouring that could take the level in a single shot.
-        //Waved, glaze and dough interlock at every drip and each is anchored on its own.
-        private const float DONUT_GLAZE_LINE = -0.2f;
-        private const float DONUT_DRIP = 0.9f;
-        //Eight drips, not the six it shipped with (#317): the drips are the glaze/dough interlocks, i.e. the
-        //bridges a dangling arc re-hangs across, and at six the probe's endgame traces still whipped a free
-        //arc to the instant-loss line by shot 17. Eight puts a bridge every three sectors instead of four:
-        //the deaths moved to shots 18-23 with a whole extra bite of the ring spent first, and — measured, not
-        //expected — the repair pass dropped from 6 rewrites to 1, because the shorter wave segments land on
-        //the stripe boundaries more evenly. Still reads as drips; slightly nicer drips, if anything.
-        private const int DONUT_DRIPS = 8;
+        //The stripes, and they are this design's length dial: thirty sectors three to a stripe make ten stripes
+        //and 40 groups, a clear in 33 shots in the play probe's median. Twenty-four sectors two to a stripe
+        //measured 48 groups and 41 shots, longer than the chapter's boss; twenty-four three to a stripe, 32
+        //groups and 25 shots (#1278, 2026-12-14).
+        private const int DONUT_SECTORS = 30;
+        private const int DONUT_STRIPE = 3;
 
-        //Three inks a band, not the two it shipped with, and the third entries are half of #317's fix: on
-        //two inks the 2x2 blocks fused along the band grid's diagonal into staircases winding round the ring
-        //— orange measured 66 balls in ONE standing group, white 61, brown 55, magenta 49 — and the sag
-        //probe's traces showed what such a release does to a torus: it severs the ring's local path to the
-        //top annulus across several bearings at once, a second one leaves the arc between them DANGLING, and
-        //a mid-run ball from level 15 ended up the cluster's lowest body, eight units under its own lattice
-        //seat, through the death line with the glass two steps down (4-5 of 5 losing orders, shots 12-16).
-        //⚠ Three inks on the BLOCK grid were measured and are not enough on this body: at 2x2 blocks the
-        //count exploded (66 groups, 0.79 a shot, 19 repair rewrites at the inner face) and at 3x2 the null
-        //diagonal refused brown back into a 59-ball net. The grid itself is the fault on a torus, so the
-        //colour is a STRIPE now — see DonutColour. The anchor annulus is glaze, so the level's top
-        //interleaves three colours instead of two.
-        //
-        //WHICH three is #421, and the structure above had nothing to do with it. The first cut was a
-        //chocolate cake with a berry glaze — dough brown/orange/BLACK, glaze magenta/beige/NAVY — and the
-        //owner played it and reported that it does not read as a donut at all. The fault is one sentence:
-        //each band was three inks that do not belong to one material, and in both bands the odd ink out was
-        //the loud one. Black is not a dough shade, it is a burn; navy is not an icing, it is a bruise; and
-        //BEIGE IN THE GLAZE was the worst of the three, because beige is the most dough-coloured ink in the
-        //palette and it was sitting in the band that had to read as icing. A third of each band was arguing
-        //with the other two thirds, so neither band said what it was.
-        //
-        //So the rule is now hue-coherence per band, and the bands are disjoint from each other and from the
-        //sprinkles (nine of the thirteen inks, no ink in two roles): the dough is the three warm ones that
-        //are all shades a baked ring actually goes — light crumb, golden, browned edge — and the glaze is
-        //magenta-led with red under it and silver where the icing has set, so two thirds of it is pink and
-        //the third is a highlight rather than a second colour fighting it.
-        //
-        //⚠ The owner asked for "cyan/magenta/yellow sprinkles" and magenta is not one of them, deliberately:
-        //magenta is the glaze's own lead ink, so a magenta sprinkle would be invisible ON it and would fuse
-        //WITH it — the one thing this level's colouring is not allowed to do (see the staircases above).
-        //Green takes its place, which keeps all three sprinkles cool and bright against a warm pink ground.
-        private static readonly BallType[] DONUT_DOUGH = { BallType.Type4, BallType.Type9, BallType.Type10 };
-        //⚠ The ORDER inside each array is not decoration: the stripe geometry gives the three slots uneven
-        //masses, measured on the built level at 100/80/85 balls for the dough and 66/84/94 for the glaze.
-        //Silver therefore sits in the glaze's SMALLEST slot and the two pinks take the two largest, so the
-        //band comes out 73 % pink rather than the 61 % it read when magenta held the smallest slot — the
-        //difference between an icing with a highlight and an icing arguing with a grey. Beige leads the
-        //dough for the same reason and the opposite one: a ring is mostly its light crumb, browned at the
-        //edges and not through.
-        private static readonly BallType[] DONUT_GLAZE = { BallType.Type11, BallType.Type1, BallType.Type6 };
-        private static readonly BallType[] DONUT_SPRINKLES = { BallType.Type5, BallType.Type7, BallType.Type2 };
+        //The upper seam, in world units above the tube's middle, and how far it waves either side of that; the
+        //lower seam the same, waving the other way. A straight seam is a horizontal band round the whole ring -
+        //the drop test's trap, and on a body whose top surface is its anchor the one colouring that could take
+        //the level in a single shot. Waved, each band interlocks with the next at every wave and is anchored on
+        //its own. The two never come within a level of each other (the upper at its lowest -0.3, the lower at
+        //its highest -1.1), so the bottom band never touches the top one.
+        //⚠ The lower band is two levels deep and the full width of the tube's underside, and it has to be: with
+        //the lower seam at -2.2 it was the bottom level alone, a hoop one cell thick that hung like a chain once
+        //the stripes above it were shot, and the play probe lost 10 deals of 16 at the line with the glass
+        //every 7, 6 at every 10 and 10 at every 17, where with no lower band it lost none. Deep, it is a truss.
+        private const float DONUT_UPPER = 0.3f;
+        private const float DONUT_UPPER_WAVE = 0.6f;
+        private const float DONUT_LOWER = -1.4f;
+        private const float DONUT_LOWER_WAVE = 0.3f;
+        //Eight waves, not the six it shipped with (#317): the waves are the interlocks between the bands, i.e.
+        //the bridges a dangling arc re-hangs across, and at six the probe's endgame traces still whipped a free
+        //arc to the instant-loss line by shot 17. Eight puts a bridge every few sectors: the deaths moved to
+        //shots 18-23 with a whole extra bite of the ring spent first.
+        private const int DONUT_WAVES = 8;
+
+        //Four inks, the city's two neons and yellow with navy: the owner found the nine it shipped with "too many
+        //colours that do not go together" (2026-12-14), a dough of cream, orange and brown under a glaze of
+        //silver, red and magenta with cyan, yellow and green sprinkles. The order is the stripes' order round the
+        //ring; see DonutColour for why four inks serve three bands.
+        private static readonly BallType[] DONUT_INKS =
+            { BallType.Type6, BallType.Type5, BallType.Type7, BallType.Type12 };   //magenta, cyan, yellow, navy
 
         /// <summary>Distance from the tube's own core circle — the ring's radius in its cross-section.</summary>
         private static float DonutTube(float r, int i, int depth)
@@ -1553,57 +1527,26 @@ namespace BS3D.Tools.LevelGen
 
         private static BallType DonutColour(float r, float ang, int i, int depth)
         {
+            //STRIPES, not blocks — the colour is a function of the sector alone, so no colour can percolate
+            //round the ring BY CONSTRUCTION: there is no block grid to carry #301's diagonal fuse (as shipped,
+            //on 2x2 blocks, each colour fused into one staircase winding round the ring; at 3x2 the null
+            //diagonal fused one back into a 59-ball net), and the tube's inner face, where the sectors converge,
+            //inherits its colour from the stripe above it instead of fragmenting into pairs. Same-ink stripes in
+            //a band stand four stripes apart.
+            //FOUR INKS TURNED TWO STRIPES AT EACH SEAM is the one way four inks can serve three bands. A stripe
+            //meets the band above across the seam at three stripes, its own and its two neighbours, so its ink
+            //must be none of those three, and of four inks only the one two along is: the middle band takes the
+            //stripe's ink two along, the bottom band two further, which is the top band's own ink again - and the
+            //bottom band never touches the top one (see DONUT_LOWER). Ten stripes over four inks do not divide
+            //evenly, and that holds across the wrap as well: stripe 9 and stripe 0 differ in every band, and
+            //none meets its own ink over a seam.
             int column = SectorIndex(ang, 0f, DONUT_SECTORS);
-            int row = depth - 1 - i;
+            float upper = DONUT_UPPER - DONUT_UPPER_WAVE * MathF.Cos(DONUT_WAVES * ang);
+            float lower = DONUT_LOWER + DONUT_LOWER_WAVE * MathF.Cos(DONUT_WAVES * ang);
+            float y = OnionVertical(i, depth);
+            int band = y > upper ? 0 : y > lower ? 1 : 2;
 
-            //STRIPES, not blocks — the colour is a function of the sector alone, two sectors a stripe over
-            //three inks. Same-ink stripes stand six sectors apart with two other inks between them, so no
-            //colour can percolate anywhere BY CONSTRUCTION: there is no block grid left to carry #301's
-            //diagonal fuse, and the tube's inner face — where 24 sectors converge and a 2x2 block used to
-            //fragment into the pairs the repair pass rewrote — inherits its colour from the stripe above it
-            //instead of becoming an island. Both measured alternatives are recorded on DONUT_DOUGH's comment.
-            //Twelve stripes over three inks divide evenly, so the wrap seam is a stripe boundary like any
-            //other; the glaze rotation is offset one step so the two bands' inks never pair up per stripe.
-            float line = DONUT_GLAZE_LINE - DONUT_DRIP * MathF.Cos(DONUT_DRIPS * ang);
-            if (OnionVertical(i, depth) <= line) return Band(column / 2, DONUT_DOUGH);
-
-            return DonutSprinkle(column / 2, row / 2, out BallType sprinkle)
-                ? sprinkle
-                : Band(column / 2 + 1, DONUT_GLAZE);
-        }
-
-        /// <summary>
-        /// Whether a block of the glaze carries a sprinkle, and which colour it is — hashed rather than
-        /// drawn, for <see cref="Scatter"/>'s reason (a level has to be the same every time it is played, and
-        /// a <c>Random</c> walked in the emitter's loop order is not). One block of the glaze in four, over
-        /// two colours, which is <b>above</b> the density where a hashed dice percolates: measured, the
-        /// sprinkles come out as 39–40 balls a colour in groups of up to 27 rather than as islands of four.
-        /// They are the level's scarce colours either way — well under half of what a dough or glaze ink
-        /// carries since #317 split the bands three ways.
-        /// </summary>
-        /// <remarks>
-        /// The presence and the colour are read off <b>different</b> bits of the same hash. Taken off the
-        /// same ones they correlate — a test of <c>h % 4</c> only ever admits even hashes, so a colour picked
-        /// with <c>h % 2</c> would be the first entry every time and the second would never be drawn at all.
-        /// <para>
-        /// ⚠ <b>Which is why the colour is taken off the HIGH bits and not off <c>h % n</c></b> (#421). While
-        /// there were two sprinkles, <c>h % 2</c> was bit 0 alone and the presence test's bits 5–6 could not
-        /// reach it. A third colour turns that into <c>h % 3</c>, which is a modulus over the <i>whole</i>
-        /// word — the presence bits included — and the two correlate again at once: measured on the shipped
-        /// level, the three colours came out <b>49, 27 and 4</b> balls, and four balls of a colour is a ball
-        /// type the magazine can barely deal. Shifting past the presence bits first restores the even split.
-        /// </para>
-        /// </remarks>
-        private static bool DonutSprinkle(int blockColumn, int blockRow, out BallType colour)
-        {
-            uint h = (uint)(blockColumn * 73856093 ^ blockRow * 19349663);
-            h ^= h >> 13;
-            h *= 2654435761;
-            h ^= h >> 16;
-
-            colour = DONUT_SPRINKLES[(h >> 20) % (uint)DONUT_SPRINKLES.Length];
-
-            return ((h >> 5) & 3) == 0;
+            return Band(column / DONUT_STRIPE + 2 * band, DONUT_INKS);
         }
 
         //THE ORB (#1278, 2026-12-13), in Globe's place. Globe as shipped lost at the line: the play probe cleared it

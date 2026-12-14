@@ -1135,10 +1135,10 @@
       "file": "Donut.json",
       "name": "Donut",
       "block": "The Arcade",
-      "shots": 34,
+      "shots": 36,
       "minStars": 186,
       "ceilingStep": 7,
-      "par": 80
+      "par": 90
     },
     {
       "file": "Twist.json",
