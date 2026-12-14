@@ -32,7 +32,7 @@ namespace BS3D.Tests
         private static readonly float LensFloorY = ArenaIsland.TOP_Y + 4f;
 
         //The rolls' floors and ceilings (BackdropScreen's GLASS_* figures and their jitters: the first entry and the last), and
-        //between them Medium's higher near height (GLASS_NEAR_HEIGHT_MEDIUM, Low's too), which takes the slanted beat furthest
+        //between them Medium's higher near height (GLASS_NEAR_HEIGHT_MEDIUM, Low's too), which takes the slanted look furthest
         //out (#1372). The last entry's near height is the highest the roll draws, which is what BeginGlassPass asks room under
         //a roof for; Medium's is not asked room for, and under a roof flies capped at the far height as any other
         private static readonly (float Approach, float Close, float Retreat, float Near)[] Rolls =
@@ -97,37 +97,32 @@ namespace BS3D.Tests
         }
 
         [Fact]
-        public void TheHeightRunsFarDownAtTheGlassAndBackUpAheadOfTheRetreat()
+        public void TheHeightComesDownFromBeforeTheApproachEndsAndStaysDownThroughTheRetreat()
         {
-            const float approach = 5f, close = 14f, retreat = 6f;
+            const float approach = 5f, close = 19f;
 
-            //Far through the whole approach, while the lens comes over
-            for (float since = 0f; since <= approach; since += 0.25f)
-                Assert.Equal(0f, GlassPass.Depth(since, approach, close, retreat));
-
-            //Down within the descent's share of the close leg, and at the glass for the rest of it
-            Assert.Equal(1f, GlassPass.Depth(approach + close * GlassPass.DESCENT_SHARE, approach, close, retreat), 4);
-            Assert.Equal(1f, GlassPass.Depth(approach + close * 0.95f, approach, close, retreat), 4);
-
-            //The retreat climbs ahead of the closeness's fall, and is back at the far height within its climb's share
-            for (float t = 0.25f; t < retreat; t += 0.25f)
-                Assert.True(GlassPass.Depth(approach + close + t, approach, close, retreat)
-                    < GlassPass.Closeness(approach + close + t, approach, close, retreat), $"{t} s into the retreat");
-            Assert.Equal(0f, GlassPass.Depth(approach + close + retreat * GlassPass.CLIMB_SHARE, approach, close, retreat), 4);
+            //Far until the lead, still on its way down where the closeness arrives, and down by the descent's share
+            for (float since = 0f; since <= approach * (1f - GlassPass.LEAD); since += 0.25f)
+                Assert.Equal(0f, GlassPass.Depth(since, approach, close));
+            float atArrival = GlassPass.Depth(approach, approach, close);
+            Assert.True(atArrival > 0f && atArrival < 0.2f, $"{atArrival} down where the closeness arrives");
+            Assert.Equal(1f, GlassPass.Depth(approach + close * GlassPass.DESCENT_SHARE, approach, close), 4);
+            Assert.Equal(1f, GlassPass.Depth(approach + close + 6f, approach, close), 4);
 
             //Geometric between the heights: halfway down is the geometric mean
             Assert.Equal(MathF.Sqrt(40f * 4f), GlassPass.HeightAt(40f, 4f, 0.5f), 3);
         }
 
         /// <summary>
-        /// The slanted beat (#1372): after the descent and the look straight down, with the quarter turn over, the lens backs
-        /// off up and out and looks <see cref="GlassPass.SLANT"/> off the plate's normal (the 35 to 55 degrees the issue asked
-        /// for) at its centre, drifts along the side, and climbs out of it in the retreat; and the whole beat lies inside the
-        /// close leg, where the closeness is 1, which is what holds the glass clear (<c>BS3DGame.SetMenuCeilingClarity</c> on
-        /// the closeness). A twelve-wide field's plate and cables, over both rolls' ends.
+        /// The slanted look (#1372): the lens turns out of its lowest point, near straight down over the cut, up and out to look
+        /// <see cref="GlassPass.SLANT"/> off the plate's normal (the 35 to 55 degrees the issue asked for) at its centre, drifts
+        /// along the side and keeps backing off into the retreat, which flies out of the slant with no return to straight down
+        /// (the owner's third note). The move up and out lies inside the close leg, where the closeness is 1, which is what
+        /// holds the glass clear (<c>BS3DGame.SetMenuCeilingClarity</c> on the closeness). A twelve-wide field's plate and
+        /// cables, over the rolls.
         /// </summary>
         [Fact]
-        public void AfterTheLookStraightDownTheLensBacksOffAndLooksAtTheGlassAtAnAngle()
+        public void TheLensTurnsOutOfItsLowestPointIntoTheSlantedLookAndFliesAwayFromIt()
         {
             const float plateTop = 20f, cableX = 6.5f, cableZ = 6.5f, far = 40f;
 
@@ -136,16 +131,16 @@ namespace BS3D.Tests
                 float a = roll.Approach, c = roll.Close, r = roll.Retreat;
                 string at = $"roll {roll.Close} s / near {roll.Near}";
 
-                //Straight down (within the tilt) through the descent and the look, the turn over before the beat begins
-                float look = a + c * (GlassPass.DESCENT_SHARE + GlassPass.SLANT_FROM) * 0.5f;
-                Assert.Equal(GlassPass.TILT, OffNormal(look), 2);
-                Assert.Equal(0f, GlassPass.Slant(look, a, c, r));
-                Assert.Equal(1f, GlassPass.Turn(a + c * GlassPass.SLANT_FROM, a, c), 4);
+                //At the lowest point the look is still near straight down, the slant already begun and the turn not over
+                float lowest = a + c * GlassPass.DESCENT_SHARE;
+                Assert.True(OffNormal(lowest) < MathHelper.ToRadians(25f), $"{at}: {MathHelper.ToDegrees(OffNormal(lowest)):F1} deg off the normal at the lowest point");
+                Assert.InRange(GlassPass.Slant(lowest, a, c), 0.01f, 0.5f);
+                Assert.InRange(GlassPass.Turn(lowest, a, c), 0.5f, 0.99f);
 
-                //The beat at its fullest: the slant off the normal, further from the plate's centre than the near height and
-                //higher over the face, the glass held clear
-                float full = a + c * (GlassPass.SLANT_FROM + GlassPass.SLANT_RISE + 0.02f);
-                Assert.Equal(1f, GlassPass.Slant(full, a, c, r), 4);
+                //The slanted look at its fullest: the slant off the normal, further from the plate's centre than the near height
+                //and higher over the face, the glass held clear
+                float full = a + c * GlassPass.SLANT_TO;
+                Assert.Equal(1f, GlassPass.Slant(full, a, c), 4);
                 float slant = OffNormal(full);
                 Assert.True(slant >= MathHelper.ToRadians(35f) && slant <= MathHelper.ToRadians(55f),
                     $"{at}: {MathHelper.ToDegrees(slant):F1} deg off the normal");
@@ -155,15 +150,17 @@ namespace BS3D.Tests
                 for (float t = a + c * GlassPass.SLANT_FROM; t < a + c; t += 0.25f)
                     Assert.Equal(1f, GlassPass.Closeness(t, a, c, r));
 
-                //It drifts along the side across the beat
-                Fly(a + c * GlassPass.SLANT_FROM, out _, out _, out float bearing);
+                //It drifts along the side, and backs off further, into the retreat
+                Fly(full, out _, out _, out float bearing);
                 Vector3 along = new(-MathF.Sin(bearing), 0f, MathF.Cos(bearing));
                 Fly(a + c, out Vector3 late, out _, out _);
-                Assert.True(Vector3.Dot(late - lens, along) > 1f, $"{at}: no drift along the side");
+                Assert.True(Vector3.Dot(late - lens, along) > 0.5f, $"{at}: no drift along the side");
+                Fly(a + c + r, out Vector3 away, out _, out _);
+                Assert.True(away.Length() > late.Length() + 1f, $"{at}: not backing off in the retreat");
 
-                //Gone by the end of the retreat's climb: straight down again at the far height, as the retreat was
-                Assert.Equal(0f, GlassPass.Slant(a + c + r * GlassPass.CLIMB_SHARE, a, c, r), 4);
-                Assert.Equal(GlassPass.TILT, OffNormal(a + c + r * GlassPass.CLIMB_SHARE), 2);
+                //The retreat keeps the slant: it never returns to the look straight down
+                for (float t = a + c; t <= a + c + r; t += 0.25f)
+                    Assert.True(OffNormal(t) >= MathHelper.ToRadians(35f), $"{at}: {MathHelper.ToDegrees(OffNormal(t)):F1} deg off the normal {t - a - c:F2} s into the retreat");
 
                 float OffNormal(float since)
                 {
@@ -315,12 +312,90 @@ namespace BS3D.Tests
         }
 
         /// <summary>
-        /// The slanted beat at its fullest frames the whole plate (#1372, the owner's second note: back further, so the ceiling
+        /// The pass is one movement (#1372, the owner's third note: the look at the ceiling read as several animations, and it
+        /// should be one smooth one): from half a second into the approach to half a second before the retreat ends, the camera
+        /// is never at rest. Each beat that began and ended at rest (the approach, the descent, the look straight down, the
+        /// slant's rise, the return to straight down) met the next at a standstill; the beats now overlap, so one is still
+        /// moving where the other starts. Flown over every shipped level as the front end flies it, the wide turn included.
+        /// </summary>
+        [Theory]
+        [InlineData(1.7778f)]
+        [InlineData(2.4f)]
+        public void ThePassIsOneMovementWithNoStandstill(float aspect)
+        {
+            const float dt = 1f / 30f, edge = 0.5f;
+            float slowest = 2f * WideRate / 4f;
+
+            float vertical = Fov * Constants.HALF, horizontal = MathF.Atan(MathF.Tan(vertical) * aspect);
+            float least = float.MaxValue;
+            string where = "";
+
+            foreach (string file in Shipped.LevelFiles())
+            {
+                Framing f = FramingFor(file);
+                float wide = MathF.Max(StandOff(ArenaIsland.RADIUS, horizontal, IslandShare),
+                    MathF.Max(StandOff(f.HalfHeight, vertical, WideMapShare), StandOff(f.SpanXZ, horizontal, WideMapShare)));
+                float wideY = MathF.Max(LensFloorY, f.CentreY - WideLensDrop);
+                float far = MathF.Max(GlassPass.FarHeight(f.SpanXZ, MathF.Min(vertical, horizontal)), Rolls[0].Near);
+
+                foreach (var roll in Rolls)
+                {
+                    float angle = 0.13f, swing = 0f, total = roll.Approach + roll.Close + roll.Retreat;
+                    float bearing0 = GlassPass.FirstBearing(angle + WideRate * roll.Approach);
+                    bool swingSet = false;
+                    Vector3 previous = default, previousForward = default, previousRight = default;
+
+                    for (float since = 0f; since <= total; since += dt)
+                    {
+                        float closeness = GlassPass.Closeness(since, roll.Approach, roll.Close, roll.Retreat);
+                        GlassPass.Fly(since, roll.Approach, roll.Close, roll.Retreat, far, MathF.Min(roll.Near, far), f.PlateTopY,
+                            f.CableX, f.CableZ, bearing0, out Vector3 lens, out Vector3 aim, out float bearing);
+
+                        float raw = bearing - angle;
+                        swing = swingSet ? GlassPass.Unwrap(swing, raw) : MathHelper.WrapAngle(raw);
+
+                        Vector3 position = new(MathF.Cos(angle) * wide, wideY, MathF.Sin(angle) * wide);
+                        Vector3 target = new(0f, f.CentreY, 0f);
+                        float fov = Fov;
+                        GlassPass.Blend(closeness, angle, swing, lens, aim, Fov, ref position, ref target, ref fov);
+
+                        Vector3 forward = Vector3.Normalize(target - position);
+                        Vector3 right = Vector3.Normalize(Vector3.Cross(forward, Vector3.Up));
+                        if (swingSet && since > edge && since < total - edge)
+                        {
+                            //What moves on the screen: the lens's travel over its distance to what it looks at, and the frame's
+                            //own turn (its look and its side, so a turn about the look counts)
+                            float flow = Vector3.Distance(previous, position) / Vector3.Distance(position, target) / dt
+                                + MathF.Max(Angle(previousForward, forward), Angle(previousRight, right)) / dt;
+                            if (flow < least)
+                            {
+                                least = flow;
+                                where = $"{Path.GetFileName(file)}, roll near {roll.Near}, {since:F2} s of {total:F0}";
+                            }
+                        }
+
+                        swingSet = true;
+                        previous = position;
+                        previousForward = forward;
+                        previousRight = right;
+                        angle += WideRate * dt;
+                    }
+                }
+            }
+
+            Assert.True(least >= slowest, $"the picture slows to {least:F4} a second ({where}); the wide turn's own is {2f * WideRate:F4}");
+
+            static float Angle(Vector3 a, Vector3 b) => MathF.Acos(MathHelper.Clamp(Vector3.Dot(a, b), -1f, 1f));
+        }
+
+        /// <summary>
+        /// The slanted look at its fullest frames the whole plate (#1372, the owner's second note: back further, so the ceiling
         /// stays most of the shot): over every shipped level under open sky, at every roll and side, the four corners of the
-        /// plate's top face, where its cables stand, are inside a frame as wide as 16:9 or wider. At
-        /// <see cref="GlassPass.SLANT_FAR_SHARE"/> 0.35 the near corners fell to 1.07 of the half-height, just under the frame;
-        /// a 5:4 window cuts the sides by up to 8 %. A low roof caps the distance (<see cref="GlassPass.SlantDistance"/>), so it
-        /// is left out: the lens stands nearer there.
+        /// plate's top face, where its cables stand, are inside a frame as wide as 16:9 or wider where the slant is full
+        /// (<see cref="GlassPass.SLANT_TO"/>), the pull already begun. At <see cref="GlassPass.SLANT_FAR_SHARE"/> 0.31 they reach
+        /// 0.95 of the half-height; at 0.30 one touched the frame's edge, and without the pull at 0.35 the near corners fell to
+        /// 1.07, under it. A 5:4 window cuts the sides. A low roof caps the distance (<see cref="GlassPass.SlantDistance"/>), so
+        /// it is left out: the lens stands nearer there.
         /// </summary>
         [Theory]
         [InlineData(1.7778f)]
@@ -341,7 +416,7 @@ namespace BS3D.Tests
                     for (int side = 0; side < 4; side++)
                     {
                         float a = roll.Approach, c = roll.Close, r = roll.Retreat;
-                        float full = a + c * (GlassPass.SLANT_FROM + GlassPass.SLANT_RISE + 0.02f);
+                        float full = a + c * GlassPass.SLANT_TO;
                         GlassPass.Fly(full, a, c, r, far, MathF.Min(roll.Near, far), f.PlateTopY, f.CableX, f.CableZ,
                             side * MathHelper.PiOver2, out Vector3 lens, out Vector3 aim, out _);
 
