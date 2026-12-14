@@ -20,6 +20,13 @@ Pravidla:
 
 ---
 
+## 2026-12-14 — #1379 písmo načítací obrazovky: Modern DOS 8x16 — desktop RDT-PC, Claude Code
+
+- Konzole má teď písmo **Modern DOS 8x16** (CC0 1.0, verze 20190101.02) místo Unscii. B má rovný pas jako na VGA. `console-font.py` čte pixely přímo z TTF.
+- Změřeno proti Perfect DOS VGA 437 ve stejné mřížce: Modern DOS se liší ve 2,1 % inkoustu řádků, Unscii v 17,1 %. Záložní Px437 (CC BY-SA) proto není potřeba.
+- ⚠ Perfect DOS VGA 437 nemá licenci, slouží jen jako reference (`--reference`).
+- Otevřené: verdikt oka na stránce s verdikty.
+
 ## 2026-12-14 — #1377 „Fire!“ na telefonu nad palebnou polovinou; #1374 louka — desktop RDT-PC, Claude Code
 
 - **#1377:** na dotyku stojí čip uprostřed poloviny, kde ťuknutí střílí: vpravo, nebo vlevo s *Aim on the right*. Je ve výšce 0,66 obrazovky (`FireHint.TouchCentre`). Klávesnice, myš a pad ho mají dál pod zaměřovačem. `FireHintTests` ho drží v palebné polovině; test byl viděn padat na staré poloze. Ověřeno snímky Windows Game s `touch` při obou nastaveních, na telefon se neinstalovalo (instalace shazuje 120 Hz).
