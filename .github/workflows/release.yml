@@ -227,8 +227,8 @@ jobs:
         with:
           dotnet-version: '10.0.2xx'
 
-      # GamePi pins the official dotnet-mgcb 3.8.5: the bad-echo-mgcb the Windows projects pin imports textures
-      # through FreeImage, which has no ARM64 build
+      # GamePi pins its own dotnet-mgcb, as every project with a content build does: the manifest is looked for from the
+      # project's directory up, and a tool that imports textures through FreeImage would fail here (no ARM64 build)
       - name: Restore content tools (GamePi)
         run: dotnet tool restore
         working-directory: GamePi
