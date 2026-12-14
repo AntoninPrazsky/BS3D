@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-14 — #1377 „Fire!“ na telefonu nad palebnou polovinou; #1374 louka — desktop RDT-PC, Claude Code
+
+- **#1377:** na dotyku stojí čip uprostřed poloviny, kde ťuknutí střílí: vpravo, nebo vlevo s *Aim on the right*. Je ve výšce 0,66 obrazovky (`FireHint.TouchCentre`). Klávesnice, myš a pad ho mají dál pod zaměřovačem. `FireHintTests` ho drží v palebné polovině; test byl viděn padat na staré poloze. Ověřeno snímky Windows Game s `touch` při obou nastaveních, na telefon se neinstalovalo (instalace shazuje 120 Hz).
+- ⚠ S *Aim on the right* stojí tlačítko přesného míření přes náhled levelu vlevo nahoře; to je starší, mimo tuhle změnu.
+- **#1374 louka sloučena (7085b426):** bubliny berou od slunce osvícenou a stinnou stranu (podíl světla oblohy, ne přidaný jas: s jasem žlutá zbělela). Je na stránce s verdikty vedle #1372; mlčení zavírá 21. 12.
+- ⚠ U polární záře mramor záři neodráží ani osmkrát zesílený (jen tenká zelená linka na okraji), proto zahozeno.
+- Otevřené: #1374 další scény.
+
 ## 2026-12-14 — #1278 Neon City: Spiral a Orb povýšeny, pořadí kapitoly — desktop RDT-PC, Claude Code
 
 - majitel o **Spiral** (místo Cube): „Tvarově i barevně vypadá dobře. Obtížnost i délka je vyvážená.“ Jeho výhra 29 střel po jedné prohře u čáry. Rozpočet 37, sklo 7 (sonda 34 + 3).
