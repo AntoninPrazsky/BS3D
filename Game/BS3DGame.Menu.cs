@@ -385,10 +385,16 @@ namespace BS3D
         internal const int MENU_CONTROL_RADIUS = 22;
         internal const int MENU_PLATE_RADIUS = 36;
 
-        private static readonly Color MENU_EDGE_TOP = new(72, 72, 72, 20);
-        private static readonly Color MENU_EDGE_BOTTOM = new(18, 18, 18, 8);
-        private static readonly Color MENU_PLATE_EDGE_TOP = new(84, 84, 84, 24);
-        private static readonly Color MENU_PLATE_EDGE_BOTTOM = new(22, 22, 22, 10);
+        //How opaque the edge is, the four colours below scaled by it whole (premultiplied, so its light and what it blocks
+        //go down together): half, the owner's "more transparent, I can imagine even 50 %" (#1375, 2026-12-14), which
+        //leaves the line fainter than before #1326 raised it by a fifth; #1326's width and hue share stay. Declared above
+        //the colours it scales.
+        private const float MENU_EDGE_OPACITY = 0.5f;
+
+        private static readonly Color MENU_EDGE_TOP = new Color(72, 72, 72, 20) * MENU_EDGE_OPACITY;
+        private static readonly Color MENU_EDGE_BOTTOM = new Color(18, 18, 18, 8) * MENU_EDGE_OPACITY;
+        private static readonly Color MENU_PLATE_EDGE_TOP = new Color(84, 84, 84, 24) * MENU_EDGE_OPACITY;
+        private static readonly Color MENU_PLATE_EDGE_BOTTOM = new Color(22, 22, 22, 10) * MENU_EDGE_OPACITY;
         private static readonly Color MENU_PLATE_SHEEN = new(12, 12, 12, 0);
         private static readonly Color MENU_PLATE_SHADE = new(0, 0, 0, 40);
 
