@@ -19,6 +19,9 @@ namespace BS3D.Screens
         /// <summary>Its centre's height down the screen, between the score above and the magazine and chips below.</summary>
         internal const float TOUCH_PRECISE_Y = 0.42f;
 
+        /// <summary>The gap between it and the cluster profile's panel when it stands on the left, in screen heights (#1051).</summary>
+        internal const float TOUCH_PRECISE_PROFILE_GAP = 0.02f;
+
         //The fingers' reading of the frame
         private readonly TouchControls _touch = new();
         private Func<Vector2, TouchControls.Button> _touchButtonAt;
@@ -31,13 +34,21 @@ namespace BS3D.Screens
         //another app - and the next frame then adopts what is down rather than reading it (TouchControls.Adopt)
         private bool _touchLive;
 
-        /// <summary>The precise-aim toggle: on the firing side's outer edge, between the score and the magazine.</summary>
-        internal static Vector2 TouchPreciseCentre(int width, int height, bool aimOnRight)
+        /// <summary>
+        /// The precise-aim toggle: on the firing side's outer edge, between the score and the magazine. On the left (the sides
+        /// swapped) the HUD's cluster profile stands on that edge at the button's height, from a fifth of the screen to four
+        /// fifths on a tall level, so the button stands just past the panel, whose right edge is <paramref name="profileRight"/>
+        /// (<c>PlayHud.ProfileRight</c>): on the edge it covered the panel's glass line and the cluster under it (#1051).
+        /// </summary>
+        internal static Vector2 TouchPreciseCentre(int width, int height, bool aimOnRight, int profileRight)
         {
             //Clear of a camera's cutout on its edge (#1055), which stands near the button's height
             float inset = height * (TOUCH_PRECISE_RADIUS + 0.05f)
                 + (aimOnRight ? Platform.DisplayRefresh.CutoutLeft : Platform.DisplayRefresh.CutoutRight);
-            return new Vector2(aimOnRight ? inset : width - inset, height * TOUCH_PRECISE_Y);
+            if (!aimOnRight) return new Vector2(width - inset, height * TOUCH_PRECISE_Y);
+
+            float pastProfile = profileRight + height * (TOUCH_PRECISE_PROFILE_GAP + TOUCH_PRECISE_RADIUS);
+            return new Vector2(MathF.Max(inset, pastProfile), height * TOUCH_PRECISE_Y);
         }
 
         /// <summary>
@@ -74,7 +85,7 @@ namespace BS3D.Screens
             Viewport viewport = GraphicsDevice.Viewport;
             int height = viewport.Height;
 
-            if (Vector2.Distance(point, TouchPreciseCentre(viewport.Width, height, Game.TouchAimOnRight))
+            if (Vector2.Distance(point, TouchPreciseCentre(viewport.Width, height, Game.TouchAimOnRight, _hud.ProfileRight))
                 <= TOUCH_PRECISE_RADIUS * TouchControls.BUTTON_REACH * height)
                 return TouchControls.Button.PreciseAim;
 
@@ -120,7 +131,7 @@ namespace BS3D.Screens
             Viewport viewport = GraphicsDevice.Viewport;
             bool enlarged = Game.UiScale > 1f;
             _hud.DrawTouchControls(_touch,
-                TouchPreciseCentre(viewport.Width, viewport.Height, Game.TouchAimOnRight), TOUCH_PRECISE_RADIUS * viewport.Height,
+                TouchPreciseCentre(viewport.Width, viewport.Height, Game.TouchAimOnRight, _hud.ProfileRight), TOUCH_PRECISE_RADIUS * viewport.Height,
                 _lean.Toggled,
                 TouchControls.PauseCentre(viewport.Height, enlarged), TouchControls.PauseRadius(enlarged) * viewport.Height);
         }
