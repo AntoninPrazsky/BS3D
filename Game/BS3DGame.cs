@@ -1715,6 +1715,9 @@ namespace BS3D
                 ColourCue = _launchColourCue
             };
 
+            //What the metal mirrors in the scene already up (#1353), which SetScene states from here on
+            _balls.ApplyScene(_scene, _cityConfig.NeonLook);
+
             if (PotatoPath)
             {
                 InstancedModelRenderer.RimRampPixels = _launchRims is float rims && rims > 0f ? rims : Math.Max(POTATO_RIM_PIXELS, 1f);

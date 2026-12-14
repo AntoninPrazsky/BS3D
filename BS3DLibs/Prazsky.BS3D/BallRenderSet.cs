@@ -724,6 +724,29 @@ namespace Prazsky.BS3D
         /// </summary>
         public float CutterGlow { get; set; } = 1f;
 
+        /// <summary>
+        /// Tells the metal balls what the scene puts round them to mirror (#1353): the neon city's lit band of towers
+        /// (<see cref="NeonConfig.MetalSkyline"/>, in its two colours at unit luminance) there, nothing anywhere else. The
+        /// Game calls it where it changes the scene, the Testbed and the editor before every ball draw; the buckshot's
+        /// lead takes it too, being drawn in the same shading on the same renderers.
+        /// </summary>
+        public void ApplyScene(SceneKind scene, NeonConfig neon)
+        {
+            bool city = scene == SceneKind.NeonCity && neon != null;
+            float skyline = city ? neon.MetalSkyline : 0f;
+            Vector3 cyan = city ? AtUnitLuminance(neon.Cyan.ToVector3()) : Vector3.One;
+            Vector3 magenta = city ? AtUnitLuminance(neon.Magenta.ToVector3()) : Vector3.One;
+
+            foreach (InstancedModelRenderer renderer in _renderers)
+            {
+                renderer.MetalSkyline = skyline;
+                renderer.MetalSkylineCyan = cyan;
+                renderer.MetalSkylineMagenta = magenta;
+            }
+        }
+
+        private static Vector3 AtUnitLuminance(Vector3 linear) => linear / MathF.Max(ColorSpace.Luminance(linear), 1e-4f);
+
         //The LOD census as the balls' own walk left it, kept across the rims' walk, which counts the same buckets again
         private int[] _rimLodTotals;
 

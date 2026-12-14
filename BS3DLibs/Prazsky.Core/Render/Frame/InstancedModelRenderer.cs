@@ -175,6 +175,9 @@ namespace Prazsky.Core.Render
         private EffectParameter _metalBrushFrequencyParam;
         private EffectParameter _metalBrushDepthParam;
         private EffectParameter _metalReflectanceParam;
+        private EffectParameter _metalSkylineParam;
+        private EffectParameter _metalSkylineCyanParam;
+        private EffectParameter _metalSkylineMagentaParam;
         private EffectParameter _iceCrackFrequencyParam;
         private EffectParameter _iceCrackWidthParam;
         private EffectParameter _iceRimParam;
@@ -964,6 +967,19 @@ namespace Prazsky.Core.Render
         public float MetalReflectance { get; set; } = 1.6f;
 
         /// <summary>
+        /// The radiance of the lit band of towers a <see cref="BallShading.Metal"/> ball mirrors round its horizon in the
+        /// neon city (#1353), and 0, which skips it, in every other scene. <c>Prazsky.BS3D.BallRenderSet.ApplyScene</c>
+        /// states it from <see cref="NeonConfig.MetalSkyline"/>; <c>BallMetal.fxh</c>'s header holds the why.
+        /// </summary>
+        public float MetalSkyline { get; set; }
+
+        /// <summary>The two neon colours that band swings between, linear and each at unit luminance (#1353).</summary>
+        public Vector3 MetalSkylineCyan { get; set; } = Vector3.One;
+
+        /// <inheritdoc cref="MetalSkylineCyan"/>
+        public Vector3 MetalSkylineMagenta { get; set; } = Vector3.One;
+
+        /// <summary>
         /// How many fracture cells a <see cref="BallShading.Ice"/> ball is broken into — the plate size. The
         /// count goes as the ball's <b>area</b>, about 4·π·f² over the whole of it; far over this a ball reads
         /// as shattered gravel, far under it as two or three continents.
@@ -1441,6 +1457,9 @@ namespace Prazsky.Core.Render
             _metalBrushFrequencyParam = _effect.Parameters["MetalBrushFrequency"];
             _metalBrushDepthParam = _effect.Parameters["MetalBrushDepth"];
             _metalReflectanceParam = _effect.Parameters["MetalReflectance"];
+            _metalSkylineParam = _effect.Parameters["MetalSkyline"];
+            _metalSkylineCyanParam = _effect.Parameters["MetalSkylineCyan"];
+            _metalSkylineMagentaParam = _effect.Parameters["MetalSkylineMagenta"];
             _iceCrackFrequencyParam = _effect.Parameters["IceCrackFrequency"];
             _iceCrackWidthParam = _effect.Parameters["IceCrackWidth"];
             _iceRimParam = _effect.Parameters["IceRim"];
@@ -2107,6 +2126,9 @@ namespace Prazsky.Core.Render
                         _metalBrushFrequencyParam.SetValue(MetalBrushFrequency);
                         _metalBrushDepthParam.SetValue(MetalBrushDepth);
                         _metalReflectanceParam.SetValue(MetalReflectance);
+                        _metalSkylineParam.SetValue(MetalSkyline);
+                        _metalSkylineCyanParam.SetValue(MetalSkylineCyan);
+                        _metalSkylineMagentaParam.SetValue(MetalSkylineMagenta);
                         break;
 
                     case BallShading.Wool:
