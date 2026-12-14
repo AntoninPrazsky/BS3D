@@ -20,6 +20,20 @@ Pravidla:
 
 ---
 
+## 2026-12-14 — #1372 průlet jako jeden pohyb, #1375 zavřeno — desktop RDT-PC, Claude Code
+
+Hotovo:
+- **Verdikty:** #1375 OK, zavřené. U #1372 zase „Vrať“: pohled na strop působil jako tři animace a má být jedna plynulá.
+- **#1372 (1c48ed95):** části pohybu se teď překrývají (LEAD, SLANT_FROM před DESCENT_SHARE, Pull od PULL_FROM). Odlet drží náklon a nevrací se do kolmého pohledu. Nový test hlídá, že obraz nikde nezpomalí pod čtvrtinu běžného kroužení, nejpomaleji 29 %.
+- Ptám se potřetí na stránce s obrázkovými sekvencemi před a po: https://claude.ai/artifact/Y2CkHQUcEaPnErCtHTf4Sm.
+- **Telefon:** majitel slyší lepší prostorový stereo zvuk. Zapsáno u #1373, příčina neověřena.
+
+Poučení:
+- Režim `capture=` natáčí hru, ne menu. Pohyb v menu ukáže série snímků po půl sekundě (`shot=` se seznamem časů).
+- Slabší odsun při odletu (0,35) pod nízkou střechou prořízl desku Helixu.
+
+---
+
 ## 2026-12-14 — Odpovědi z verdiktů, #1372, #1375, #1365, #1373 na telefonu — desktop RDT-PC, Claude Code
 
 Hotovo:
