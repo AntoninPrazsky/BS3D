@@ -147,19 +147,81 @@ float MetalStreakLobe(float along, float across, float power, float spread)
 
 //MetalSky for the brushed ball: the sky with its horizon blurred by `horizonSpread` (a deviation in the
 //reflected direction's y) and the sun as two streak lobes. `along` and `across` are the half vector's
-//slopes off the normal along the brush's gradient and across it, and `spread` the lost slope variance.
-float3 MetalSkyBrushed(float3 direction, float along, float across, float spread, float horizonSpread)
+//slopes off the normal along the brush's gradient and across it, `spread` the lost slope variance, and
+//`horizonEdge` the horizon's own width and `groundDarkening` how far the ground is taken down (MetalHorizonEdge and
+//MetalGroundDarkening; the neon city's, MetalSkylineHorizonEdge and MetalSkylineGroundDarkening).
+float3 MetalSkyBrushed(float3 direction, float along, float across, float spread, float horizonSpread, float horizonEdge,
+    float groundDarkening)
 {
     //A smoothstep from -e to e is close to a Gaussian edge of deviation e / 2.3, so the two widths add
     //in quadrature there
-    float edge = sqrt(MetalHorizonEdge * MetalHorizonEdge + 5.29 * horizonSpread * horizonSpread);
+    float edge = sqrt(horizonEdge * horizonEdge + 5.29 * horizonSpread * horizonSpread);
 
-    float3 sky = lerp(GroundColor * MetalGroundDarkening, SkyColor, smoothstep(-edge, edge, direction.y));
+    float3 sky = lerp(GroundColor * groundDarkening, SkyColor, smoothstep(-edge, edge, direction.y));
 
     float disc = MetalStreakLobe(along, across, MetalSunSharpness, spread)
         + MetalSunHaloWeight * MetalStreakLobe(along, across, MetalSunHaloSharpness, spread);
 
     return sky + DirLight0SpecularColor * disc * MetalSunGain;
+}
+
+//===================================================================================================
+//THE NEON CITY IN THE REFLECTION (#1353). MetalSky is an outdoor scene's two hard things, the horizon and the sun,
+//and under the neon city's dusk dome that left a brushed ball two flat halves: a lit sky over a dark ground, split by
+//the one sharp edge on it. The brush is drawn as what it does to a reflection, and a reflection that is flat on
+//either side of a step has nothing for the lines to tilt but the step itself, so all of the brush gathered into a
+//sawtooth along the horizon and the rest of the ball was one colour (the owner: hard glints, "teeth" in the sharp
+//light, the brushing hidden in solid colour).
+//
+//What surrounds the cluster there is not an outdoor sky but the city: towers on every side whose lit windows fill
+//the view from well below the island to well above it, in the two neon colours. So in the neon city the metal
+//mirrors that instead: a broad glow round its horizon, strongest a little below it and fading smoothly into the
+//night above and the streets below, swinging slowly between the neons and from block to block round the ball, over
+//a dome whose horizon is softened to match. A reflection that changes everywhere and steps nowhere is what makes a
+//brush show over the whole ball: each line tilts it into a slightly other brightness, close up as lines and from
+//afar as the streak, with no edge to break into teeth. Off (0) in every other scene, which keeps MetalSky as it was.
+//===================================================================================================
+
+//The glow's radiance; 0 everywhere but the neon city (NeonConfig.MetalSkyline, through BallRenderSet.ApplyScene).
+float MetalSkyline;
+
+//The two neon colours it swings between (linear, the city's own pair, each scaled to unit luminance on the C# side so
+//the swing is in hue and not in brightness).
+float3 MetalSkylineCyan;
+float3 MetalSkylineMagenta;
+
+//Where the glow is strongest, in the reflected direction's y, and how far it reaches either side (a Gaussian's
+//deviation): the lit faces a little below the island's level, reaching up past the cluster and down to the streets.
+static const float MetalSkylineCentre = -0.25;
+static const float MetalSkylineReach = 0.4;
+
+//How many times round the horizon the colour swings from one neon to the other, and the brightness from block to
+//block, and how far. Few and smooth: a mirror sphere shows the whole ring in its disc, so a ball at the play view's
+//size still shows a handful of lobes, and a sinusoid has no edge to alias.
+static const float MetalSkylineHueLobes = 3.0;
+static const float MetalSkylineBlockLobes = 7.0;
+static const float MetalSkylineBlockSwing = 0.45;
+
+//The dome's own horizon in the neon city: soft, so the step from sky to ground is a slope the brush shows on and not
+//an edge it breaks into teeth (against MetalHorizonEdge's day horizon of a couple of degrees), over a ground taken
+//down less than by day: below the cluster is the lit city and not a sunlit field's shade, and the play view looks up
+//at the balls, so the half of each ball it sees most mirrors what lies below. Halved, as by day, it left the dark
+//colours near black in the shaded lower rows.
+static const float MetalSkylineHorizonEdge = 0.3;
+static const float MetalSkylineGroundDarkening = 0.7;
+
+//The glow in a reflected direction
+float3 MetalSkylineGlow(float3 direction)
+{
+    float height = (direction.y - MetalSkylineCentre) / MetalSkylineReach;
+    float band = exp(-0.5 * height * height);
+
+    //Whole lobes round the circle, so the two ends of atan2 meet and its seam draws nothing
+    float around = atan2(direction.z, direction.x);
+    float hue = 0.5 + 0.5 * sin(around * MetalSkylineHueLobes);
+    float blocks = 1 + MetalSkylineBlockSwing * sin(around * MetalSkylineBlockLobes + 1.3);
+
+    return lerp(MetalSkylineCyan, MetalSkylineMagenta, hue) * (MetalSkyline * band * blocks);
 }
 
 //How bright the direct lights' highlight is on the metal, tinted by the alloy like everything else it
@@ -294,7 +356,15 @@ float4 MetalShade(PatternVertexShaderOutput input, bool motifCue, ColourCuePaint
     //The environment, along the mirror direction. Tinted by LUMINANCE at the body and left honest at the
     //rim, blended on Schlick's own curve - see the header for why that is not a compromise but the whole
     //design.
-    float3 environment = MetalSkyBrushed(reflect(-eyeVector, worldNormal), sunAlong, sunAcross, spread, horizonSpread);
+    //In the neon city (#1353) over a soft horizon and with the city's glow round it, see MetalSkylineGlow's header
+    float3 mirrored = reflect(-eyeVector, worldNormal);
+    bool neonCity = MetalSkyline > 0;
+    float3 environment = MetalSkyBrushed(mirrored, sunAlong, sunAcross, spread, horizonSpread,
+        neonCity ? MetalSkylineHorizonEdge : MetalHorizonEdge, neonCity ? MetalSkylineGroundDarkening : MetalGroundDarkening);
+
+    [branch]
+    if (neonCity)
+        environment += MetalSkylineGlow(mirrored);
     float grazing = pow(1 - saturate(dot(worldNormal, eyeVector)), MetalGrazingPower);
 
     float3 reflection = lerp(f0 * dot(environment, float3(0.2126, 0.7152, 0.0722)), environment, grazing);

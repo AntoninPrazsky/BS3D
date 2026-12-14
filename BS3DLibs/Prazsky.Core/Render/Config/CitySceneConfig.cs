@@ -496,6 +496,13 @@ namespace Prazsky.Core.Render
 
         /// <summary>Cyan neon point-light colour (linear radiance, over 1).</summary>
         public Rgb Cyan { get; set; } = new(0.25f, 2.2f, 2.8f);
+
+        /// <summary>
+        /// Radiance of the lit band of towers a metal ball mirrors round its horizon here (#1353), in the two colours above
+        /// taken at unit luminance: without it the dusk dome left a brushed ball one even colour, with nothing for its
+        /// brush to show on (<c>BallMetal.fxh</c>). Linear, against the dome's own sky radiance it is added to.
+        /// </summary>
+        public float MetalSkyline { get; set; } = 0.3f;
     }
 
     /// <summary>

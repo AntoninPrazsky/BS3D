@@ -20,6 +20,16 @@ Pravidla:
 
 ---
 
+## 2026-12-14 — #1353 Neon City: broušený kov zrcadlí město — desktop RDT-PC, Claude Code
+
+Hotovo: kov v Neon City nezrcadlí venkovní oblohu s ostrým horizontem (jediná hrana na kouli, kde se broušení lámalo do „zoubků“), ale širokou záři obou neonů kolem horizontu nad měkkým horizontem a světlejší zemí (`MetalSkylineGlow`, `NeonConfig.MetalSkyline` 0,3; jinde 0). Hra ji předává v `SetScene`, Testbed a editor před každým kreslením koulí. Výsledky: nejtěsnější pár barev 8,5 → 14,7 dE, kontrola detailu 0,98, cena +0,06 až 0,08 ms, kovový shader o 42 slotů delší, GL překlad prošel.
+
+Poučení: první verze se ve hře vůbec neprojevila, protože jsem ji nastavoval v `DrawSetting`, ale hra kreslí koule z `GameplayScreen`/`BackdropScreen`. Ověřuj výrazně přehnanou hodnotou, než začneš ladit.
+
+Zbývá: verdikt majitele (verdict-eye). Hustotu rýh jsem neměnil, protože je sdílená všemi scénami.
+
+---
+
 ## 2026-12-14 — #1373 krok 2: MonoGame 3.8.6.1 — desktop RDT-PC, Claude Code
 
 - Hotovo: čtyři balíčky a šest manifestů `dotnet-mgcb` na 3.8.6.1; GL efekty GamePi překompilované. Obsah z 3.8.6.1 je totožný s 3.8.5, liší se jen číslo verze ve jménu readeru (69 desktopových souborů, 9 GL).

@@ -668,6 +668,10 @@ namespace BS3D
             //Neither on the Potato path (#897), which builds no city of the host's.
             EnsureCityLayout(neon);
 
+            //And what the metal balls mirror here (#1353): the city's lit towers in the neon city, nothing elsewhere. Null on
+            //the startup pick, which runs before LoadContent builds the balls; that one is handed over there
+            _balls?.ApplyScene(scene, _cityConfig.NeonLook);
+
             if (_cityRenderer != null)
             {
                 _cityRenderer.CityNeon = neon ? 1f : 0f;
