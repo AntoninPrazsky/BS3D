@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-14 — #1365 Hudba menu a pauzy: kandidáti Flash naslepo — desktop RDT-PC, Claude Code
+
+Hotovo: 8 renderů ACE Music V1 Flash (4 klidná zadání × 2 seedy). Stránka naslepo má na sekci 4 smyčky srovnané na −19,5 dBFS RMS, mezi nimi současnou (https://claude.ai/artifact/9tmwTVQB4rso7eCR4A5y5R). Klíč je na issue a v `C:\Users\panrd\AI\acemusic\out\1365`. Issue má `owner-decision`; ve hře se nic nemění, dokud nevybere.
+
+Poučení: u klidných zadání drží šev v rytmu jen asi polovina renderů. Dva neměly čistý šev v žádném okně (45–200 s), dva jiné ho měly jen v kratším okně, takže je potřeba zkoušet okna `loop_crossfade.py`. libsndfile (soundfile) padá s kódem 127 bez výpisu, když zapisuje minuty Vorbisu jedním voláním; zapisuj po blocích.
+
+---
+
 ## 2026-12-14 — #400 průchod 27 (úzký) — desktop RDT-PC, Claude Code
 
 Tři čtenáři (Sonnet) přečetli dnešní kódová sloučení #1352, #1367, #1371, #1370, #1369, #1368, #1372, #1373, #1353 a kód #1364. Chybu v běhu nenašli; každý nález jsem ověřil v kódu.
