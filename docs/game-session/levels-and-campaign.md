@@ -13,7 +13,7 @@ Part of [The game: a session](../game-session.md).
 
 The `block` field gives the order: the Meadow, Gallery, Coil, Tower, Silhouettes, Reveal, Quarry, Grid, Nebula, Big Top, Eruption, Spectrum, Arcade, Mirage (the owner's ordering: gentle to epic, with a lighter breather after a hard chapter). A block is one scene, dome, music theme, ball material and statable style. `Tools/LevelGen` writes the set (`CampaignSet.BLOCKS` is a table of sizes, not a constant, because a size that can differ is the thing that was learned); see "The campaign is fourteen blocks" in `docs/formats-and-tools.md`.
 
-- **A chapter ends on its hardest level, a boss level** (the owner, 2026-12-07, #1278): the Tower ends on Belfry, which he called one of the best levels he has played and lost at the line five times of seven ("you have to think and watch the level's structure"), with Pylon before it ("strong, dramatic, dense, hard"). A level whose idea is new to the chapter goes early, while it is still new: Lean, a tall level whose interest is its height, is the Tower's third, after Column and the short Crown, so a player meets it while some of the chapter's levels being tall is still news, and a level a player can cut through and clear quickly goes in the first half: Pagoda, which the owner cleared in 8 shots with 70 to spare by aiming high, is fourth (both the owner, 2026-12-08). Pagoda is also the Cut's lesson level, where the Cut arrives ("The grants: where each tool arrives" in `docs/game-session/powerups.md`): redraw it and the logic tests ask again whether a cut still pays there. Moving a level moves its music, which is picked by its place in the chapter, so the family's order (`MusicOrder.STATED`) moves with it: Belfry kept the recording he praised on it.
+- **A chapter ends on its hardest level, a boss level** (the owner, 2026-12-07, #1278): the Tower ends on Belfry, which he called one of the best levels he has played and lost at the line five times of seven ("you have to think and watch the level's structure"), with Pylon before it ("strong, dramatic, dense, hard"). A level whose idea is new to the chapter goes early, while it is still new: Lean, a tall level whose interest is its height, is the Tower's third, after Column and the short Crown, so a player meets it while some of the chapter's levels being tall is still news, and a level a player can cut through and clear quickly goes in the first half: Pagoda, which the owner cleared in 8 shots with 70 to spare by aiming high, is fourth (both the owner, 2026-12-08). Pagoda is also the Cut's lesson level, where the Cut arrives ("The grants: where each tool arrives" in `docs/game-session/powerups.md`): redraw it and the logic tests ask again whether a cut still pays there. Neon City (2026-12-14) opens on Ziggurat and its two shortest clears, Trophy and Reel, puts Tetra in the middle, where the owner placed it, and closes on Ghost, which he put "towards the end", and Weave, which he called "rather harder": the longest of the ten and one of the three that lose 4 deals of 16 at the line. Moving a level moves its music, which is picked by its place in the chapter, so the family's order (`MusicOrder.STATED`) moves with it: Belfry kept the recording he praised on it.
 - **What the game is: time and space, not only the aim** (the owner, 2026-12-11, #1278, having played the Desert's boss). On Knot a leg shot loose swings through the red line and he takes the rest of it within the line's three seconds; a clear shape lets the player find his way, and the level asks for focus on time and space, for moving the gun quickly. That, in his words, is what sets BS3D apart from a bubble shooter where the aim decides everything once the ball is fired, and where the game is meant to go: a level that hangs pieces able to swing to the line and be rescued (Crane, Knot) is the kind to draw.
 - **Colossus** closes the Quarry and is its hardest level (#849): a giant holding the glass up on both arms, the arch between its legs and a crystal buried in its chest on a cord up through its head, in six colours with the glass every four shots.
 - **One** (Cannonball), the fourth level of the Meadow and the first pyramid after the three flat sheets (Pennant, Rainbow, Zigzag), is generated, its colours on its four walls (the two facing walls share one: the gun starts on +Z).
@@ -87,14 +87,14 @@ The `block` field gives the order: the Meadow, Gallery, Coil, Tower, Silhouettes
 | 49 Guitar | 28, 6 | 40, 8 | 24 (21 to 26) | 1 | 18, 21 |
 | 50 Anchor | 33, 7 | 46, 9 | 29 (24 to 33) | 2 | 25 to 29 |
 | 121 Ziggurat (kept) | 32, 6 | 52, 7 | 28 (26 to 31) | 0 | |
-| 122 Reel (kept) | 29, 6 | 60, 8 | 25 (20 to 29) | 3 | |
-| 123 Donut (kept) | 34, 7 | 52, 10 | 31 (21 to 33) | 3 | |
-| 124 Ghost | 41, 14 | 56, 14 | 34 (31 to 41) | 1 | 35; out of balls once at 38 |
-| 125 Twist (Cabinet's place) | 38, 16 | 60, 16 | 36 (32 to 38) | 0 | 32; lost once at the line |
-| 126 Spiral (Cube's place) | 37, 7 | 56, 16 | 34 (31 to 36) | 0 | 29; lost once at the line |
-| 127 Tetra | 33, 10 | 58, 10 | 29 (25 to 33) | 2 | 22, 23 |
-| 128 Weave (Giza's place) | 43, 11 | 56, 8 | 39 (36 to 43) | 1 | 29, 34, 35, 36, 39; lost once at the line |
-| 129 Trophy (kept) | 28, 6 | 58, 8 | 24 (18 to 27) | 2 | |
-| 130 Orb (Globe's place) | 35, 7 | 42, 14 | 30 (22 to 34) | 2 | 24, 29, 30; lost twice at the line, each after 7 shots |
+| 122 Trophy (kept) | 28, 6 | 58, 8 | 24 (18 to 27) | 2 | |
+| 123 Reel (kept) | 29, 6 | 60, 8 | 25 (20 to 29) | 3 | |
+| 124 Spiral (Cube's place) | 37, 7 | 56, 16 | 34 (31 to 36) | 0 | 29; lost once at the line |
+| 125 Tetra | 33, 10 | 58, 10 | 29 (25 to 33) | 2 | 22, 23 |
+| 126 Donut (kept) | 34, 7 | 52, 10 | 31 (21 to 33) | 3 | |
+| 127 Twist (Cabinet's place) | 38, 16 | 60, 16 | 36 (32 to 38) | 0 | 32; lost once at the line |
+| 128 Orb (Globe's place) | 35, 7 | 42, 14 | 30 (22 to 34) | 2 | 24, 29, 30; lost twice at the line, each after 7 shots |
+| 129 Ghost | 41, 14 | 56, 14 | 34 (31 to 41) | 1 | 35; out of balls once at 38 |
+| 130 Weave (Giza's place) | 43, 11 | 56, 8 | 39 (36 to 43) | 1 | 29, 34, 35, 36, 39; lost once at the line |
 
 A level redrawn under #1278 takes its budget by this rule when it is promoted. The rest of the set keeps the budgets it was generated with (2.8 times the probe's shots in the median) until it is redrawn. Neon City's four kept levels (Ziggurat, Reel, Donut and Trophy, not redrawn) took the probe's half of the rule on 2026-12-14, and take the owner's half once he has played them.

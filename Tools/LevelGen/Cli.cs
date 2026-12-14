@@ -461,15 +461,19 @@ namespace BS3D.Tools.LevelGen
             //entry, so it moves off Turbine onto Globe - and the block that measures tightest (1.33-1.65 a
             //group against the Spectrum's 1.37-6.67) now sits last, which is #300's other half: the campaign
             //climaxes where it ends.
-            //THE ZIGGURAT OPENS IT SINCE #413, where the Cube did, and the two halves of that came from
-            //opposite directions. The owner's playtest called the ziggurat a "nice, simple level" that
-            //belongs near the chapter's start and reported the CUBE as severe (#359); the tool says the
-            //same thing in its own terms - the cube read 1.33 shots a group, the tightest in a block whose
-            //whole band is 1.33 to 1.65, so the chapter opened on its hardest level. The cube took sixth, and
-            //Spiral holds that place since it replaced the cube (#1278).
-            //Globe closed it (#300), and Orb holds that place since it replaced the globe (#1278).
+            //THE ZIGGURAT OPENS IT SINCE #413, where the Cube did: the owner's playtest called the ziggurat a
+            //"nice, simple level" that belongs near the chapter's start and reported the CUBE as severe (#359).
+            //THE ORDER SINCE #1278 (2026-12-14), once six of the ten were redrawn and all ten priced by the
+            //stricter rule, climbs to a boss (the owner, 2026-12-07: a chapter ends on its hardest level). The
+            //shortest clears open it - Trophy and Reel, 24 and 25 shots in the play probe's median - then the
+            //calmest of the new forms, Spiral (15 deals of 16 cleared), and Tetra in the middle, where the owner
+            //put it ("medium"). Donut's big ring follows, then the three that lose 4 deals of 16 at the line:
+            //Twist, whose cut spans swing toward the net, Orb, the probe's dearest (10 cleared, 2 out of balls),
+            //and Ghost, which the owner placed "towards the end of the chapter". Weave closes it: the owner
+            //called it "rather harder", it is the longest (39 shots, 45 groups) and its threads swing a cut
+            //piece through the line for him to rescue.
             //Its designs live in their own array for the same reason the Nebula's do - see WriteLevelSet.
-            Design[] arcade = { Ziggurat(), Reel(), Donut(), Ghost(), Twist(), Spiral(), Tetra(), Weave(), Trophy(), Orb() };
+            Design[] arcade = { Ziggurat(), Trophy(), Reel(), Spiral(), Tetra(), Donut(), Twist(), Orb(), Ghost(), Weave() };
 
             //14. THE DREAM - "The Mirage" (#323/#325), THE CAMPAIGN'S LAST BLOCK, and the first chapter in
             //the game whose subject is a RULE rather than a shape. Ten levels, and they are two fives: the
