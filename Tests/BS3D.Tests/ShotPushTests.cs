@@ -884,6 +884,9 @@ namespace BS3D.Tests
             else
                 for (int i = 0; i < set.Count; i++) levels.Add((set.Levels[i].File, set.BlockName(i)));
 
+            //BS3D_REST_STRETCH_LIST=1 also lists every socket over a twentieth, before the level's own line, which is
+            //where a tightening starts (#1346)
+            bool listEach = Environment.GetEnvironmentVariable("BS3D_REST_STRETCH_LIST") == "1";
             output.WriteLine($"{"level",-16} {"chapter",-16} {"balls",5} {"sockets",7} {">1/20",6} {">1/10",6} {"widest",7}  between");
 
             foreach ((string file, string block) in levels)
@@ -917,6 +920,8 @@ namespace BS3D.Tests
                                 if (open > 0.05f) overTwentieth++;
                                 if (open > 0.1f) overTenth++;
                                 if (open > widest) (widest, from, to) = (open, at, n);
+                                if (open > 0.05f && listEach)
+                                    output.WriteLine(string.Format(CultureInfo.InvariantCulture, "    {0:0.000}  {1} and {2}", open, Cell(at), Cell(n)));
                             }
                         }
 
