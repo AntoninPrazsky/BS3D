@@ -1090,27 +1090,27 @@
       "file": "Ziggurat.json",
       "name": "Ziggurat",
       "block": "The Arcade",
-      "shots": 52,
+      "shots": 32,
       "minStars": 178,
-      "ceilingStep": 7,
+      "ceilingStep": 6,
       "par": 70
     },
     {
       "file": "Reel.json",
       "name": "Reel",
       "block": "The Arcade",
-      "shots": 60,
+      "shots": 29,
       "minStars": 180,
-      "ceilingStep": 8,
+      "ceilingStep": 6,
       "par": 65
     },
     {
       "file": "Donut.json",
       "name": "Donut",
       "block": "The Arcade",
-      "shots": 52,
+      "shots": 34,
       "minStars": 181,
-      "ceilingStep": 10,
+      "ceilingStep": 7,
       "par": 80
     },
     {
@@ -1162,9 +1162,9 @@
       "file": "Trophy.json",
       "name": "Trophy",
       "block": "The Arcade",
-      "shots": 58,
+      "shots": 28,
       "minStars": 190,
-      "ceilingStep": 8,
+      "ceilingStep": 6,
       "par": 60
     },
     {
