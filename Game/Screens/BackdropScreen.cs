@@ -701,8 +701,8 @@ namespace BS3D.Screens
         //there would show the cut over the floor, and flies the cluster's pass instead.
 
         //The approach is long because the lens climbs from beside the island to high over the plate; the close leg is the
-        //descent (GlassPass.DESCENT_SHARE of it), the look straight down and the slanted beat (GlassPass.SLANT_FROM on, #1372,
-        //which made it five seconds longer); the retreat climbs as it pulls out
+        //descent to the glass (GlassPass.DESCENT_SHARE of it) and the turn up and out into the slanted look (GlassPass.SLANT_FROM
+        //to SLANT_TO, #1372, which made it five seconds longer), one movement; the retreat flies on out of the slant
         private const float GLASS_APPROACH_SECONDS = 5f, GLASS_APPROACH_JITTER_SECONDS = 2f;
         private const float GLASS_CLOSE_SECONDS = 19f, GLASS_CLOSE_JITTER_SECONDS = 6f;
         private const float GLASS_RETREAT_SECONDS = 6f, GLASS_RETREAT_JITTER_SECONDS = 3f;
@@ -1186,7 +1186,7 @@ namespace BS3D.Screens
 
         /// <summary>
         /// Blends the wide pose just solved towards the lens over the glass (#1214), by <paramref name="closeness"/>: the pose is
-        /// <see cref="GlassPass.Fly"/>'s (the descent and the quarter turn, then the slanted beat, #1372), and the blend is
+        /// <see cref="GlassPass.Fly"/>'s (the descent and the quarter turn, turning out into the slanted look as one movement, #1372), and the blend is
         /// <see cref="GlassPass.Blend"/>'s, polar about the axis like the gun's.
         /// <para>
         /// <b>The plate is eased, not read.</b> What the lens looks down at is the higher of the plate that hangs and the one the
