@@ -320,8 +320,7 @@ namespace BS3D
         /// and the volcano's rocks as fractured blocks and worn boulders with a stone surface where Low and Medium keep twenty flat
         /// facets and the lathes (#777), the outback's near formations on a polar disc of 160 by 80 where Low and Medium lay
         /// the far ones' 96 by 40 (#967), the savanna's scrub and treeline masses near the lens as shrubs of stems and broad-leaf
-        /// cards where Low and Medium keep the domes everywhere (#1195), and the title wordmark's halo round the PNG logo, which Low
-        /// and Medium leave out (#929, #981).
+        /// cards where Low and Medium keep the domes everywhere (#1195).
         /// The same lever draws more than meshes: the cloud heaps over the deck wherever the sky stands as heaps (#989,
         /// <c>BS3DGame.CloudVolumesShown</c>), the savanna's fires as volumes (#886), the volcano's authored flank program on its
         /// full grid where Medium draws <c>VolcanoMedium</c> (#1037), Mars's ground read from its baked maps (#1100) and the

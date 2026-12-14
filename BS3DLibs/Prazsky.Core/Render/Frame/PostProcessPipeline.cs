@@ -1,5 +1,6 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Prazsky.Core.Tools;
 using System;
 
 namespace Prazsky.Core.Render
@@ -183,6 +184,8 @@ namespace Prazsky.Core.Render
         private readonly EffectParameter _tonemapOutputSizeParam;
         private readonly EffectParameter _tonemapUnderwaterAmountParam;
         private readonly EffectParameter _tonemapDisplayReferredParam;
+        private readonly EffectParameter _tonemapTitleVeilParam;
+        private readonly EffectParameter _tonemapTitleVeilColourParam;
 
         private float _glareThreshold;
         private float _glareIntensity;
@@ -269,6 +272,9 @@ namespace Prazsky.Core.Render
             _tonemapUnderwaterAmountParam = tonemapEffect.Parameters["UnderwaterAmount"];
             _tonemapDisplayReferredParam = tonemapEffect.Parameters["DisplayReferred"];
             _tonemapDisplayReferredParam.SetValue(0f);
+            _tonemapTitleVeilParam = tonemapEffect.Parameters["TitleVeil"];
+            _tonemapTitleVeilColourParam = tonemapEffect.Parameters["TitleVeilColour"];
+            _tonemapTitleVeilColourParam.SetValue(Vector4.Zero);
 
             //Constant for the run in every executable; the per-frame amount starts at "not submerged"
             tonemapEffect.Parameters["UnderwaterAbsorb"].SetValue(UNDERWATER_ABSORB);
@@ -362,6 +368,33 @@ namespace Prazsky.Core.Render
         }
 
         private bool _displayReferredLayer;
+
+        /// <summary>
+        /// The veil this frame's resolve lays over the mapped frame, under the display-referred layer (#1376; Tonemap.fx,
+        /// <c>TitleVeil</c>): the Game's soft violet backdrop behind its 3D title, which states it every frame it draws the
+        /// title and the default (no veil) every other. A zero strength skips the shader's branch.
+        /// </summary>
+        public ScreenVeil TitleVeil
+        {
+            get => _titleVeil;
+            set
+            {
+                if (value == _titleVeil) return;
+
+                _titleVeil = value;
+                if (value.Strength <= 0f)
+                {
+                    _tonemapTitleVeilColourParam.SetValue(Vector4.Zero);
+                    return;
+                }
+
+                _tonemapTitleVeilParam.SetValue(new Vector4(value.Centre,
+                    1f / MathF.Max(value.Radius.X, 1e-4f), 1f / MathF.Max(value.Radius.Y, 1e-4f)));
+                _tonemapTitleVeilColourParam.SetValue(new Vector4(ColorSpace.SrgbToLinear(value.Colour), value.Strength));
+            }
+        }
+
+        private ScreenVeil _titleVeil;
 
         /// <summary>
         /// The scene renders into a target this many times larger per axis and is box-filtered down on the

@@ -1836,7 +1836,6 @@ namespace BS3D
             _titleWordmark = new TitleWordmark(GraphicsDevice, _instancingEffect, GAME_TITLE,
                 SCENE_AMBIENT_INTENSITY, Screens.MainMenuPage.FRONT_INSET / (float)MENU_DESIGN_HEIGHT,
                 PotatoPath ? null : Content.Load<Effect>("Shaders/Wordmark"));
-            _titleWordmark.Lean = !QualityPreset.Presets[(int)_quality].FineMeshes;
             LoadingDone("Lettering the title");
 
             //The trophy cups (#183), for the identical reason and at the identical point: since #232's second
