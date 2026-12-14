@@ -1132,13 +1132,13 @@
       "par": 85
     },
     {
-      "file": "Cube.json",
-      "name": "Cube",
+      "file": "Spiral.json",
+      "name": "Spiral",
       "block": "The Arcade",
       "shots": 37,
       "minStars": 186,
       "ceilingStep": 7,
-      "par": 70
+      "par": 80
     },
     {
       "file": "Tetra.json",

@@ -88,6 +88,7 @@ The `block` field gives the order: the Meadow, Gallery, Coil, Tower, Silhouettes
 | 50 Anchor | 33, 7 | 46, 9 | 29 (24 to 33) | 2 | 25 to 29 |
 | 124 Ghost | 41, 14 | 56, 14 | 34 (31 to 41) | 1 | 35; out of balls once at 38 |
 | 125 Twist (Cabinet's place) | 38, 16 | 60, 16 | 36 (32 to 38) | 0 | 32; lost once at the line |
+| 126 Spiral (Cube's place) | 37, 7 | 56, 16 | 34 (31 to 36) | 0 | 29; lost once at the line |
 | 127 Tetra | 33, 10 | 58, 10 | 29 (25 to 33) | 2 | 22, 23 |
 | 128 Weave (Giza's place) | 43, 11 | 56, 8 | 39 (36 to 43) | 1 | 29, 34, 35, 36, 39; lost once at the line |
 

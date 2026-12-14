@@ -464,11 +464,12 @@ namespace BS3D.Tools.LevelGen
             //THE ZIGGURAT OPENS IT SINCE #413, where the Cube did, and the two halves of that came from
             //opposite directions. The owner's playtest called the ziggurat a "nice, simple level" that
             //belongs near the chapter's start and reported the CUBE as severe (#359); the tool says the
-            //same thing in its own terms - the cube reads 1.33 shots a group, the tightest in a block whose
-            //whole band is 1.33 to 1.65, so the chapter opened on its hardest level. The cube takes sixth.
+            //same thing in its own terms - the cube read 1.33 shots a group, the tightest in a block whose
+            //whole band is 1.33 to 1.65, so the chapter opened on its hardest level. The cube took sixth, and
+            //Spiral holds that place since it replaced the cube (#1278).
             //Globe still closes it and still closes the campaign (#300): that end was never in question.
             //Its designs live in their own array for the same reason the Nebula's do - see WriteLevelSet.
-            Design[] arcade = { Ziggurat(), Reel(), Donut(), Ghost(), Twist(), Cube(), Tetra(), Weave(), Trophy(), Globe() };
+            Design[] arcade = { Ziggurat(), Reel(), Donut(), Ghost(), Twist(), Spiral(), Tetra(), Weave(), Trophy(), Globe() };
 
             //14. THE DREAM - "The Mirage" (#323/#325), THE CAMPAIGN'S LAST BLOCK, and the first chapter in
             //the game whose subject is a RULE rather than a shape. Ten levels, and they are two fives: the
@@ -564,7 +565,7 @@ namespace BS3D.Tools.LevelGen
             //never into the set - played with the Game's `levelfile=`, hung with `--sagfile=`, walked with
             //`--arrivalfile=` - so nothing the campaign counts (unlocks, blocks, ScoreSim's ceilings) moves.
             //The Concertina (#1290) is the owner's glass core, drawn so that it can be played: Prototype_Concertina.cs.
-            Design[] prototypes = { Butterfly(), Concertina(), Orb(), Spiral() };
+            Design[] prototypes = { Butterfly(), Concertina(), Orb() };
 
             string campaignDir = LevelEmitter.OutDir;
             LevelEmitter.OutDir = Path.Combine(campaignDir, PROTOTYPES_DIR);
