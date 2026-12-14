@@ -13,8 +13,8 @@ Component                                       Version         Licence         
 .NET runtime                                    10              MIT                          W P A
 .NET for Android                                10              MIT                          A
 C#/WinRT (Microsoft.Windows.SDK.NET, WinRT.Runtime)             MIT                          W
-MonoGame (WindowsDX, DesktopGL, Android)        3.8.5           Ms-PL, portions MIT          W P A
-SharpDX                                         4.0.1           MIT                          W
+MonoGame (WindowsDX, DesktopGL, Android)        3.8.6.1         Ms-PL, portions MIT          W P A
+SharpDX                                         4.2.0           MIT                          W
 SDL                                             2.32.10         zlib                         P
 OpenAL Soft                                     1.24.3          GNU LGPL 2, portions BSD-3   P A
 BepuPhysics, BepuUtilities                      2.5.0-beta.29   Apache 2.0                   W P A
@@ -34,13 +34,13 @@ PromptFont (typeface)                           1.0             SIL OFL 1.1     
 Unscii 8x16 (unscii-16 glyphs, loading screen)  2.1             public domain                W P A
 
 The NuGet packages they come from: MonoGame.Framework.WindowsDX, MonoGame.Framework.DesktopGL and
-MonoGame.Framework.Android 3.8.5; MonoGame.Library.SDL 2.32.10.2; MonoGame.Library.OpenAL 1.24.3.4 (Pi) and
-1.24.3.2 (Android); SharpDX, SharpDX.DXGI, SharpDX.Direct2D1, SharpDX.Direct3D11, SharpDX.Direct3D9,
-SharpDX.Mathematics, SharpDX.MediaFoundation, SharpDX.XAudio2 and SharpDX.XInput 4.0.1; BepuPhysics and
-BepuUtilities 2.5.0-beta.29; Myra 1.6.3; AssetManagementBase 0.7.3; XNAssets.MonoGame and
-XNAssets.FontStashSharp.MonoGame 0.8.5; Cyotek.Drawing.BitmapFont 2.0.4; FontStashSharp.MonoGame 1.5.6;
-FontStashSharp.Base and FontStashSharp.Rasterizers.StbTrueTypeSharp 1.2.3; StbImageSharp 2.30.15;
-StbTrueTypeSharp 1.26.12; NVorbis 0.10.5; info.lundin.math.dll 1.2.6.
+MonoGame.Framework.Android 3.8.6.1; MonoGame.Library.SDL 2.32.10.2; MonoGame.Library.OpenAL 1.24.3.4 (Pi) and
+1.24.3.2 (Android); SharpDX, SharpDX.DXGI, SharpDX.Direct2D1, SharpDX.Direct3D11, SharpDX.MediaFoundation,
+SharpDX.XAudio2 and SharpDX.XInput 4.2.0; BepuPhysics and BepuUtilities 2.5.0-beta.29; Myra 1.6.3;
+AssetManagementBase 0.7.3; XNAssets.MonoGame and XNAssets.FontStashSharp.MonoGame 0.8.5;
+Cyotek.Drawing.BitmapFont 2.0.4; FontStashSharp.MonoGame 1.5.6; FontStashSharp.Base and
+FontStashSharp.Rasterizers.StbTrueTypeSharp 1.2.3; StbImageSharp 2.30.15; StbTrueTypeSharp 1.26.12;
+NVorbis 0.10.5; info.lundin.math.dll 1.2.6.
 
 Where each comes from:
   .NET runtime                https://github.com/dotnet/runtime (its own third-party notices:

@@ -40,7 +40,7 @@ Not a check: the same WARP device and read-back, used to write the game's cannon
 
 ## Tools/VectorBoundary: a Roslyn analyzer (#400)
 
-Reports **VEC001** at every crossing between `System.Numerics` and `Microsoft.Xna.Framework` through a conversion *operator* instead of the named `ToXna()`/`ToNumerics()` (CLAUDE.md's convention). MonoGame 3.8.5 declares the inbound implicit operator, so such a crossing has nothing on the line to find; only the compiler's bound tree can. It is wired into no project; point a build at it:
+Reports **VEC001** at every crossing between `System.Numerics` and `Microsoft.Xna.Framework` through a conversion *operator* instead of the named `ToXna()`/`ToNumerics()` (CLAUDE.md's convention). MonoGame 3.8.6.1 declares the inbound implicit operator, so such a crossing has nothing on the line to find; only the compiler's bound tree can. It is wired into no project; point a build at it:
 
 ```powershell
 dotnet build Tools\VectorBoundary -c Release

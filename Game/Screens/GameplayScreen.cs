@@ -2080,7 +2080,7 @@ namespace BS3D.Screens
         /// <see cref="PAD_TOUCH_TRIGGER"/> or a stick off its rest. Without it a pad player's buttons never woke the gun -
         /// only the aim moving did, and a stick pressed against an aim stop moves nothing.
         /// <para>
-        /// ⚠ The triggers come raw, with no dead zone on either platform (MonoGame 3.8.5: the reading over 255 on DirectX,
+        /// ⚠ The triggers come raw, with no dead zone on either platform (MonoGame 3.8.5 and 3.8.6.1: the reading over 255 on DirectX,
         /// the SDL axis over 32767 on DesktopGL, where the trigger BUTTON bits are also set for any reading above zero),
         /// and a worn or third-party trigger rests at a few counts: read above zero, it would keep the gun awake for
         /// ever. So the buttons are named one by one, the trigger bits left out, and the triggers held to a threshold.

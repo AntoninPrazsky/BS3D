@@ -130,7 +130,7 @@ namespace BS3D.Screens
             var credits = new List<Credit>
             {
                 new(".NET\u00A010", "the runtime"),
-                new("MonoGame\u00A03.8.5 (" + GraphicsApi(build) + ")", "graphics, sound and input"),
+                new("MonoGame\u00A03.8.6.1 (" + GraphicsApi(build) + ")", "graphics, sound and input"),
             };
 
             if (build == Build.Linux) credits.Add(new("SDL\u00A02", "the window and the input"));

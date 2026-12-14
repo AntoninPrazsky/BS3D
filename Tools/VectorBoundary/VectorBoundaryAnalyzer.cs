@@ -9,7 +9,7 @@ namespace BS3D.Tools.VectorBoundary
     /// Finds every crossing between <c>System.Numerics</c> and <c>Microsoft.Xna.Framework</c> that goes through
     /// a user-defined conversion operator rather than a named call (#400). CLAUDE.md's convention is
     /// <c>ToNumerics()</c> outbound and <c>ToXna()</c> inbound at every crossing, so the boundary shows on the
-    /// line; MonoGame 3.8.5 also declares an implicit operator for the inbound direction, and a crossing through
+    /// line; MonoGame 3.8.6.1 also declares an implicit operator for the inbound direction, and a crossing through
     /// it compiles with nothing on the line at all — a regex cannot see one, the compiler's bound tree can.
     /// <para>
     /// It reports <b>VEC001</b> as a warning, <c>IMPLICIT</c> for a conversion the source never spelled and
