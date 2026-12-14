@@ -1,4 +1,4 @@
-﻿using Microsoft.Xna.Framework;
+﻿﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Prazsky.BS3D.GameStructure;
 using Prazsky.Core.Camera;
@@ -727,16 +727,23 @@ namespace Prazsky.BS3D
         /// <summary>
         /// Tells the balls what their chapter's scene does to them: the neon city's lit band of towers for the metal to
         /// mirror (#1353, <see cref="NeonConfig.MetalSkyline"/>, in its two colours at unit luminance) and the meadow's sun
-        /// for the glass bubble's dye to take its light from (#1374, <see cref="MeadowSceneConfig.BubbleSun"/>), nothing anywhere else. The
-        /// Game calls it where it changes the scene, the Testbed and the editor before every ball draw; the buckshot's lead
-        /// takes the metal's too, being drawn in the same shading on the same renderers.
+        /// for the glass bubble's dye to take its light from (#1374, <see cref="MeadowSceneConfig.BubbleSun"/>), and the
+        /// aurora's curtains for the marble's polish to mirror (#1374, <see cref="AuroraLightingConfig.MarbleCurtains"/>), nothing
+        /// anywhere else. The scenes' own figures are read from <paramref name="scenes"/> (null states none). The Game calls
+        /// it where it changes the scene, the Testbed and the editor before every ball draw; the buckshot's lead takes the
+        /// metal's too, being drawn in the same shading on the same renderers.
         /// </summary>
-        public void ApplyScene(SceneKind scene, NeonConfig neon, MeadowSceneConfig meadow)
+        public void ApplyScene(SceneKind scene, NeonConfig neon, SceneRenderer scenes)
         {
             bool city = scene == SceneKind.NeonCity && neon != null;
-            bool field = scene == SceneKind.Meadow && meadow != null;
+            MeadowSceneConfig meadow = scene == SceneKind.Meadow ? scenes?.GetSceneConfig(SceneKind.Meadow) as MeadowSceneConfig : null;
+            AuroraSceneConfig aurora = scene == SceneKind.Aurora ? scenes?.GetSceneConfig(SceneKind.Aurora) as AuroraSceneConfig : null;
+            bool field = meadow != null;
             float sun = field ? meadow.BubbleSun : 0f;
             float sunSky = field ? meadow.BubbleSunSky : 1f;
+            float curtains = aurora != null ? aurora.Lighting.MarbleCurtains : 0f;
+            Vector3 curtainGreen = aurora != null ? AtUnitLuminance(aurora.Curtains.Green.ToVector3()) : Vector3.One;
+            float bearing = MathHelper.ToRadians(aurora != null ? aurora.Curtains.BearingDegrees : 180f);
             float skyline = city ? neon.MetalSkyline : 0f;
             Vector3 cyan = city ? AtUnitLuminance(neon.Cyan.ToVector3()) : Vector3.One;
             Vector3 magenta = city ? AtUnitLuminance(neon.Magenta.ToVector3()) : Vector3.One;
@@ -748,6 +755,9 @@ namespace Prazsky.BS3D
                 renderer.MetalSkylineMagenta = magenta;
                 renderer.BubbleSun = sun;
                 renderer.BubbleSunSky = sunSky;
+                renderer.MarbleAurora = curtains;
+                renderer.MarbleAuroraColour = curtainGreen;
+                renderer.MarbleAuroraBearing = new Vector2(MathF.Sin(bearing), MathF.Cos(bearing));
             }
         }
 

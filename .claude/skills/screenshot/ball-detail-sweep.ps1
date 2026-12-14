@@ -7,9 +7,10 @@
 #   .\ball-detail-sweep.ps1 -OutDir C:\scratch\ladder -NoPair -Distances 10,14,20,28,40,56,80
 #   python ball-detail.py C:\scratch\detail --check 0.9,1.1
 #
-# One Testbed run a capture: Testbed\Maps\Thirteen_Colors.json, the meadow under dome 1, clear weather, nopost (no
-# grain, no aberration), nooverc, clockstill, 1920x1080, the camera at (0, 4.5, z) looking along -Z at the map's upper
-# row, F5 on the first frame so every run hangs the balls in the same pose. A ball is half a unit in radius.
+# One Testbed run a capture: Testbed\Maps\Thirteen_Colors.json, the meadow under dome 1 (-Scene and -Sky put a style
+# in its own scene, #1374), clear weather, nopost (no grain, no aberration), nooverc, clockstill, 1920x1080, the
+# camera at (0, 4.5, z) looking along -Z at the map's upper row, F5 on the first frame so every run hangs the balls in
+# the same pose. A ball is half a unit in radius.
 #
 # THE PAIR (unless -NoPair), both from z 28, so every ball is seen from exactly the same place and only its size on
 # the screen differs: <style>-<cue>-z028 at fov 42.86, R 25 display pixels (the play view on the desktop's
@@ -32,7 +33,9 @@ param(
     [switch]$NoPair,
     [string]$Cue = 'none',
     [ValidateSet(1, 2)][int]$Ssaa = 2,
-    [int]$Timeout = 60
+    [int]$Timeout = 60,
+    [string]$Scene = 'meadow',
+    [int]$Sky = 1
 )
 
 $ErrorActionPreference = 'Stop'
@@ -63,7 +66,7 @@ foreach ($style in $Styles) {
         $tag = '{0}-{1}-{2}' -f $style, $cueTag, $v.name
         if (Test-Path (Join-Path $OutDir "$tag-1.png")) { continue }
         $zs = ([double]$v.z).ToString([Globalization.CultureInfo]::InvariantCulture)
-        $arguments = "`"$map`" scene=meadow sky=1 campos=0,4.5,$zs camtarget=0,4.5,0 fov=$($v.fov) balls=$style " +
+        $arguments = "`"$map`" scene=$Scene sky=$Sky campos=0,4.5,$zs camtarget=0,4.5,0 fov=$($v.fov) balls=$style " +
             "colourcue=$Cue nopost nooverc weather=clear ssaa=$Ssaa clockstill width=1920 height=1080 sceneseed=0 " +
             "at=0:F5 at=0:F12 shot=3.5 at=5:Escape"
         & $quiet -Exe $Exe -Arguments $arguments -Shots 1 -Timeout $Timeout -OutDir $OutDir -Tag $tag `

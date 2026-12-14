@@ -167,6 +167,9 @@ namespace Prazsky.Core.Render
         private EffectParameter _bubbleTintStrengthParam;
         private EffectParameter _bubbleSunParam;
         private EffectParameter _bubbleSunSkyParam;
+        private EffectParameter _marbleAuroraParam;
+        private EffectParameter _marbleAuroraColourParam;
+        private EffectParameter _marbleAuroraBearingParam;
         private EffectParameter _bubbleBodyOpacityParam;
         private EffectParameter _marbleVeinFrequencyParam;
         private EffectParameter _marbleVeinWarpParam;
@@ -911,6 +914,19 @@ namespace Prazsky.Core.Render
         public float BubbleSunSky { get; set; } = 1f;
 
         /// <summary>
+        /// The aurora's curtains' radiance a <see cref="BallShading.Marble"/> ball's polish mirrors (#1374): the aurora's
+        /// figure there, 0 (skipped) in every other scene. <c>Prazsky.BS3D.BallRenderSet.ApplyScene</c> states it from
+        /// <see cref="AuroraLightingConfig.MarbleCurtains"/>; <c>BallMarble.fxh</c> holds the why.
+        /// </summary>
+        public float MarbleAurora { get; set; }
+
+        /// <summary>The colour of <see cref="MarbleAurora"/>, linear, at unit luminance (#1374).</summary>
+        public Vector3 MarbleAuroraColour { get; set; } = Vector3.One;
+
+        /// <summary>The side of the sky the curtains of <see cref="MarbleAurora"/> hang over, as a unit (x, z) (#1374).</summary>
+        public Vector2 MarbleAuroraBearing { get; set; } = -Vector2.UnitY;
+
+        /// <summary>
         /// What the film hides where it is seen face-on, before the rim adds its own — and the figure that
         /// decides whether a ball's colour is nameable, since what a film does <i>not</i> hide is the backdrop
         /// arriving untinted. <c>Prazsky.BS3D.BallRenderSet.BUBBLE_BODY_OPACITY</c> is the one that states it
@@ -1462,6 +1478,9 @@ namespace Prazsky.Core.Render
             _bubbleTintStrengthParam = _effect.Parameters["BubbleTintStrength"];
             _bubbleSunParam = _effect.Parameters["BubbleSun"];
             _bubbleSunSkyParam = _effect.Parameters["BubbleSunSky"];
+            _marbleAuroraParam = _effect.Parameters["MarbleAurora"];
+            _marbleAuroraColourParam = _effect.Parameters["MarbleAuroraColour"];
+            _marbleAuroraBearingParam = _effect.Parameters["MarbleAuroraBearing"];
             _bubbleBodyOpacityParam = _effect.Parameters["BubbleBodyOpacity"];
             _marbleVeinFrequencyParam = _effect.Parameters["MarbleVeinFrequency"];
             _marbleVeinWarpParam = _effect.Parameters["MarbleVeinWarp"];
@@ -2158,6 +2177,9 @@ namespace Prazsky.Core.Render
                         _marbleVeinFrequencyParam.SetValue(MarbleVeinFrequency);
                         _marbleVeinWarpParam.SetValue(MarbleVeinWarp);
                         _marbleVeinContrastParam.SetValue(MarbleVeinContrast);
+                        _marbleAuroraParam.SetValue(MarbleAurora);
+                        _marbleAuroraColourParam.SetValue(MarbleAuroraColour);
+                        _marbleAuroraBearingParam.SetValue(MarbleAuroraBearing);
                         break;
 
                     case BallShading.Wildcard:

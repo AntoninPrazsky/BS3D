@@ -1,4 +1,4 @@
-﻿using MapEditor.GUI;
+﻿﻿using MapEditor.GUI;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
@@ -1347,7 +1347,7 @@ namespace MapEditor
 
             //The balls collected at the top of the frame, on the scene's wall clock, told what this scene does to them
             //(#1353, #1374) each frame, as the level load and the V cycle both change the scene
-            _balls.ApplyScene(_scene, _cityConfig.NeonLook, _sceneRenderer.GetSceneConfig(SceneKind.Meadow) as MeadowSceneConfig);
+            _balls.ApplyScene(_scene, _cityConfig.NeonLook, _sceneRenderer);
             _balls.Draw(_sceneSeconds);
 
             //What the plate hangs from (#896), opaque, with the scene: the Testbed's place for it, the editor's pane bending
