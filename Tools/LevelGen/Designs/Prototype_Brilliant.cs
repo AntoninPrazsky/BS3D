@@ -43,7 +43,7 @@ namespace BS3D.Tools.LevelGen
         private const int BRILLIANT_GIRDLE_LOW = 5;
         private const int BRILLIANT_GIRDLE_HIGH = 6;
 
-        //The warm crystals, by the plan cell their thread hangs from, and how many courses of thread above the octahedron.
+        //The small crystals, by the plan cell their thread hangs from, and how many courses of thread above the octahedron.
         //A crystal's top course has to be a shifted one (an odd level: the field's offset is 6 and the top course 11), so
         //the thread is two or four courses long.
         private static readonly (int X, int Z, int Thread)[] BRILLIANT_PENDANTS =
@@ -60,8 +60,8 @@ namespace BS3D.Tools.LevelGen
             Sky = 13,
             Music = MUSIC_REVEAL,
             Balls = BALLS_REVEAL,
-            Shots = 42,
-            CeilingStep = 8,
+            Shots = 28,
+            CeilingStep = 7,
             Payoff = (x, z, r, ang, i, depth) => BrilliantPart(x, z, i) is 2 or 3,   //the star and its threads, as Spark's
             OccupiedBlock = (x, z, i, depth) => BrilliantPart(x, z, i) != 0,
             BlockColour = BrilliantColour,
@@ -69,7 +69,7 @@ namespace BS3D.Tools.LevelGen
         };
 
         /// <summary>
-        /// 0 air, 1 the gem's shell, 2 the star, 3 a thread of the star (SparkPart's own), 4 a warm crystal's thread, 5 its
+        /// 0 air, 1 the gem's shell, 2 the star, 3 a thread of the star (SparkPart's own), 4 a small crystal's thread, 5 its
         /// upper half, 6 its waist of glass, 7 its lower half.
         /// </summary>
         private static int BrilliantPart(int x, int z, int i)
