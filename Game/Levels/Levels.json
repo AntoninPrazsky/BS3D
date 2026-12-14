@@ -1096,47 +1096,29 @@
       "par": 70
     },
     {
+      "file": "Trophy.json",
+      "name": "Trophy",
+      "block": "The Arcade",
+      "shots": 28,
+      "minStars": 180,
+      "ceilingStep": 6,
+      "par": 60
+    },
+    {
       "file": "Reel.json",
       "name": "Reel",
       "block": "The Arcade",
       "shots": 29,
-      "minStars": 180,
+      "minStars": 181,
       "ceilingStep": 6,
       "par": 65
-    },
-    {
-      "file": "Donut.json",
-      "name": "Donut",
-      "block": "The Arcade",
-      "shots": 34,
-      "minStars": 181,
-      "ceilingStep": 7,
-      "par": 80
-    },
-    {
-      "file": "Ghost.json",
-      "name": "Ghost",
-      "block": "The Arcade",
-      "shots": 41,
-      "minStars": 183,
-      "ceilingStep": 14,
-      "par": 70
-    },
-    {
-      "file": "Twist.json",
-      "name": "Twist",
-      "block": "The Arcade",
-      "shots": 38,
-      "minStars": 184,
-      "ceilingStep": 16,
-      "par": 85
     },
     {
       "file": "Spiral.json",
       "name": "Spiral",
       "block": "The Arcade",
       "shots": 37,
-      "minStars": 186,
+      "minStars": 183,
       "ceilingStep": 7,
       "par": 80
     },
@@ -1145,8 +1127,44 @@
       "name": "Tetra",
       "block": "The Arcade",
       "shots": 33,
-      "minStars": 187,
+      "minStars": 184,
       "ceilingStep": 10,
+      "par": 70
+    },
+    {
+      "file": "Donut.json",
+      "name": "Donut",
+      "block": "The Arcade",
+      "shots": 34,
+      "minStars": 186,
+      "ceilingStep": 7,
+      "par": 80
+    },
+    {
+      "file": "Twist.json",
+      "name": "Twist",
+      "block": "The Arcade",
+      "shots": 38,
+      "minStars": 187,
+      "ceilingStep": 16,
+      "par": 85
+    },
+    {
+      "file": "Orb.json",
+      "name": "Orb",
+      "block": "The Arcade",
+      "shots": 35,
+      "minStars": 189,
+      "ceilingStep": 7,
+      "par": 70
+    },
+    {
+      "file": "Ghost.json",
+      "name": "Ghost",
+      "block": "The Arcade",
+      "shots": 41,
+      "minStars": 190,
+      "ceilingStep": 14,
       "par": 70
     },
     {
@@ -1154,27 +1172,9 @@
       "name": "Weave",
       "block": "The Arcade",
       "shots": 43,
-      "minStars": 189,
+      "minStars": 192,
       "ceilingStep": 11,
       "par": 95
-    },
-    {
-      "file": "Trophy.json",
-      "name": "Trophy",
-      "block": "The Arcade",
-      "shots": 28,
-      "minStars": 190,
-      "ceilingStep": 6,
-      "par": 60
-    },
-    {
-      "file": "Orb.json",
-      "name": "Orb",
-      "block": "The Arcade",
-      "shots": 35,
-      "minStars": 192,
-      "ceilingStep": 7,
-      "par": 70
     },
     {
       "file": "Trefoil.json",
