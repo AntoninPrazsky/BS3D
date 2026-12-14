@@ -104,6 +104,15 @@ float2 OutputSize;    //back-buffer pixels: one grain per OUTPUT pixel, whatever
 //the read altogether.
 float DisplayReferred;
 
+//THE TITLE'S VEIL (#1376): a soft ellipse of one colour mixed into the MAPPED frame, under the display-referred layer, so
+//the Game's 3D title stands on a blurred hint of a backdrop rather than on whatever the scene has behind it. Written as the
+//picture, as the title is (display-linear): a share of light mixed into a bright sky would vanish in the curve's
+//shoulder, and the bright scenes are where the title needs it most. Its weight is TitleVeilColour.a times exp(-d^2), d the
+//pixel's distance from TitleVeil.xy (uv) in radii, TitleVeil.zw being one over the radius on each axis. A zero strength
+//(every frame without the title, and every other executable) skips it.
+float4 TitleVeil;
+float4 TitleVeilColour;
+
 //Underwater tint. When the camera dips below the sea surface the whole frame is pulled into a blue-green
 //murk so it reads as being submerged rather than showing the world unchanged with a water plane cutting
 //through it. Applied in LINEAR light before the curve, as a cheap water column: the scene is absorbed
@@ -481,6 +490,14 @@ float4 MainPS(VertexShaderOutput input) : COLOR
     //Averaging happens in linear light, before the curve: averaging tonemapped samples would average
     //display values, which is the same mistake as compositing in gamma space.
     float3 mapped = ACESFilmic(color * Exposure);
+
+    //The title's veil (#1376, see TitleVeil), before the grain, which textures it as the rest of the frame
+    [branch]
+    if (TitleVeilColour.a > 0.0)
+    {
+        float2 d = (input.TexCoord - TitleVeil.xy) * TitleVeil.zw;
+        mapped = lerp(mapped, TitleVeilColour.rgb, TitleVeilColour.a * exp(-dot(d, d)));
+    }
 
     //The grain, on the tonemapped value (see the uniforms). The seed's fraction shifts the hash lattice
     //to a fresh position every frame, which is what makes grain read as film rather than as a dirty pane.

@@ -85,11 +85,11 @@ namespace BS3D.Effects
     /// <para>
     /// <b>All of that is now the fallback for a title that is not the logo's.</b> Every tier draws the PNG logo in three
     /// dimensions (#929, on every tier since #981 - the owner: "so that we do not have two different logos"): the logo's
-    /// own colour on each letter, its violet rims, its badge on a violet disc, a studio light of its own, and colours
-    /// written as the picture rather than as light - see the constants under "HIGH AND ULTRA: THE LOGO" and
-    /// <see cref="DrawFine"/>. Low and Medium draw it without the halo (<see cref="Lean"/>). The Potato path, which has no
-    /// such effect, draws the logo's composition through the instanced effect instead: the balloon letters (coarser) in the
-    /// picture's colours, the dark keyline round each, the violet line hugging it, and the disc lit as the scene is.
+    /// own colour on each letter, its dark violet keylines, its badge on a violet disc, a studio light of its own, colours
+    /// written as the picture rather than as light, and a soft light violet veil behind the block (#1376) - see the
+    /// constants under "THE LOGO" and <see cref="DrawFine"/>. The Potato path, which has no such effect, draws the logo's
+    /// composition through the instanced effect instead: the balloon letters (coarser) in the picture's colours, the dark
+    /// keyline round each, the disc lit as the scene is, and the same veil laid into the back buffer.
     /// </para>
     /// </summary>
     public sealed class TitleWordmark : IDisposable
@@ -401,15 +401,15 @@ namespace BS3D.Effects
         //The owner on the wordmark at High and Ultra: "not detailed and sharp enough, and it does not match the PNG
         //logo"; and later, of the rainbow left below them, "so that we do not have two different logos". So on every
         //tier the title is the logo of Images/logo in three dimensions: the logo's own colour on each letter (PNG_LETTERS), a dark
-        //violet keyline round every letter and a violet contour round the words (FINE_KEYLINE_WIDTH, CONTOUR_*), the last word sitting
+        //violet keyline round every letter (FINE_KEYLINE_WIDTH) and a soft violet veil behind the block (VEIL_*), the last word sitting
         //on a violet disc (the DISC_* figures), the lines centred over one another as the logo stacks them, and the
         //letters shaded by a studio light of their own (Wordmark.fx) - a crisp white streak along every stroke and the
         //colour running deep into the shade - instead of the scene's rig. Its colours are written as the picture
         //itself and the resolve lays them over the frame without the curve, the grain or the lens's colour fringe
         //(PostProcessPipeline.DisplayReferredLayer), which is most of "sharp": at the frame's corner the fringe
         //alone split a letter's edge into red and blue about two pixels either way at 4K, and the grain is strongest
-        //in exactly the mid-tones a saturated letter sits in. Low and Medium leave out its halo (Lean), and the Potato
-        //path, which never has this effect, draws the logo's composition through the instanced one (Draw).
+        //in exactly the mid-tones a saturated letter sits in. The Potato path, which never has this effect, draws the logo's
+        //composition through the instanced one (Draw).
 
         //THE LOGO'S LETTERS ARE BALLOONS (#1323): each one skin over its strokes (BalloonSkin), a shallow valley where two
         //strokes meet rather than the crease two swept tubes cut, as the logo's Blender scene builds them. The figures
@@ -420,93 +420,49 @@ namespace BS3D.Effects
         private const float FINE_TUBE_RADIUS = 0.17f;
         private const float FINE_DAYLIGHT = 0.04f;
 
-        //The gap between two lines' ink (LINE_GAP there): wide enough for each line to keep a contour of its own with
-        //clear space between the two, as the scene's lines do. At the rainbow's LINE_GAP the two lines' masks overlapped,
-        //and in every pocket between two letters of one line the contour of the other showed as a loop.
+        //The gap between two lines' ink (LINE_GAP there), so the lines stand as far apart as the scene stacks them
         private const float FINE_LINE_GAP = 0.26f;
 
         //The grid a skin is drawn on, in cap heights: its facets' size, not its smoothness, which is the field's gradient
         //at any spacing. A letter at 0.025 is about 6000 vertices and stands 150 to 250 px tall in the menu at 4K, so a
         //facet is 4 to 6 px and its silhouette departs from the true curve by a fiftieth of a pixel. The rims are flat and
-        //only their outlines show (POTATO_CELL is the Potato path's letters, which are lit by the scene's coarser rig). The
-        //glow fades to nothing at its own outline, so its facets never show, and it is the biggest skin: on the rims' grid
-        //the glows were most of the logo's build time.
+        //only their outlines show (POTATO_CELL is the Potato path's letters, which are lit by the scene's coarser rig).
         private const float FINE_CELL = 0.025f;
         private const float SHELL_CELL = 0.04f;
-        private const float GLOW_CELL = 0.07f;
         private const float POTATO_CELL = 0.035f;
 
-        //THE RIMS, from the letter's surface, in cap heights, all the Blender scene's figures: the dark keyline hugging
-        //every letter (KEYLINE_WIDTH there); then CLEAR SPACE, and a thin violet contour round the WORDS, never round a
-        //letter inside one (CONTOUR_OFFSET and CONTOUR_WIDTH there: from the keyline's outer edge to the contour's MIDDLE,
-        //and its width). The contour is cut by the stencil (DrawFine): every
-        //word letter's mask, a skin as far out as the contour's inner edge with its counters filled, is written first,
-        //and the contour's skin is drawn only outside all of them, so two neighbours' masks run together into one and the
-        //line goes round the word. The glow, the animation's own, stands outside the contour (GLOW_REACH).
+        //THE KEYLINE, from the letter's surface, in cap heights: the dark rim hugging every letter (KEYLINE_WIDTH in the
+        //Blender scene). The scene's thin violet contour round the words and its glow outside that are NOT drawn here since
+        //#1376 (the owner: remove the glow and the thin offset outline, and put a soft centred violet backdrop behind the
+        //logo instead, so the logo stands out better): the veil below stands in their place.
         private const float FINE_KEYLINE_WIDTH = 0.030f;
-        private const float CONTOUR_OFFSET = 0.055f;
-        private const float CONTOUR_WIDTH = 0.020f;
-        private const float GLOW_REACH = 0.22f;
 
-        //THE GLOW'S LIGHT: its linear luminance next to the contour at the trough and the crest of the beat, fading to
-        //nothing at its outer edge (Wordmark.fx, GlowPS). The Blender animation's violet halo round the words, which the
-        //still leaves out; Low and Medium leave it out too (Lean). It replaces the rainbow's per-letter aura on the logo.
-        private const float GLOW_LIGHT_REST = 0.025f, GLOW_LIGHT_PEAK = 0.045f;
+        //THE VEIL BEHIND THE LOGO (#1376): a soft ellipse of one light violet laid over the frame behind the letters, with no
+        //edge, reading as a blurred hint of a backdrop behind the block rather than as a rim round its letters. It is a
+        //Gaussian, exp(-d²), whose radius is the block's own projected half-extent on each axis times VEIL_REACH, so it
+        //follows the block's sway, its breath and its step aside, and stays the block's shape at any aspect. Its colour is
+        //written as the picture itself, display-linear (as the letters' are): mixed into the MAPPED frame by the resolve on
+        //the desktop (PostProcessPipeline.TitleVeil), and blended straight into the back buffer on the Potato path, whose
+        //colours are already the picture there. In display terms rather than as light because a share of light mixed into a
+        //bright sky is lost in the curve's shoulder: over the meadow, where the logo most needs the backdrop, a veil of light
+        //would barely show. VEIL_STRENGTH is the share of the frame it replaces at its middle, faded with the block's
+        //presence so it grows in with the title and shrinks aside with it.
+        private static readonly Vector3 VEIL_COLOUR = new(190f / 255f, 150f / 255f, 255f / 255f);
+        private const float VEIL_STRENGTH = 0.5f;
+        private const float VEIL_REACH = 1.1f;
 
-        //THE CONTOUR'S STENCIL (#1323), stated once like the framework's own statics: the masks write 1 wherever a word
-        //letter's mask covers, through everything in front of it; the contour and the glow draw only where it is still
-        //clear and count it up where they do, so each pixel outside the words takes one of them once.
-        private static readonly BlendState NO_COLOUR = new() { ColorWriteChannels = ColorWriteChannels.None };
-
-        //⚠ THE GLOW'S BLEND IS ITS OWN, NOT BlendState.Additive: that one weighs the source by its ALPHA, and the glow
-        //writes an alpha of zero so the frame's own alpha (what the resolve reads, Wordmark.fx) stays as it was - so
-        //through Additive it added nothing at all, and the logo build's aura was invisible from #929 until #1323. Here the
-        //colour is added whole and the frame's alpha kept.
-        private static readonly BlendState GLOW_BLEND = new()
-        {
-            ColorSourceBlend = Blend.One,
-            ColorDestinationBlend = Blend.One,
-            AlphaSourceBlend = Blend.Zero,
-            AlphaDestinationBlend = Blend.One,
-        };
-
-        private static readonly DepthStencilState MASK_STENCIL = new()
-        {
-            DepthBufferEnable = false,
-            DepthBufferWriteEnable = false,
-            StencilEnable = true,
-            TwoSidedStencilMode = true,
-            StencilFunction = CompareFunction.Always,
-            StencilPass = StencilOperation.Replace,
-            CounterClockwiseStencilFunction = CompareFunction.Always,
-            CounterClockwiseStencilPass = StencilOperation.Replace,
-            ReferenceStencil = 1,
-        };
-
-        private static readonly DepthStencilState OUTSIDE_THE_WORDS = new()
-        {
-            DepthBufferEnable = true,
-            DepthBufferWriteEnable = false,
-            DepthBufferFunction = CompareFunction.LessEqual,
-            StencilEnable = true,
-            TwoSidedStencilMode = true,
-            StencilFunction = CompareFunction.Equal,
-            StencilPass = StencilOperation.Increment,
-            CounterClockwiseStencilFunction = CompareFunction.Equal,
-            CounterClockwiseStencilPass = StencilOperation.Increment,
-            ReferenceStencil = 0,
-        };
+        //The Potato path's veil is a texture of the same Gaussian out to VEIL_TEXTURE_EXTENT radii, where it has fallen to
+        //under a five-hundredth, pulled down to exactly zero at the square's edge so the quad never shows its outline
+        private const float VEIL_TEXTURE_EXTENT = 2.5f;
+        private const int VEIL_TEXTURE_SIZE = 64;
 
         //The badge's letters: flatter than round, as the scene's (BADGE_FLATNESS), with one thick dark rim instead of the
-        //keyline and the contour (BADGE_KEYLINE_WIDTH, from their surface, in their own units).
+        //keyline (BADGE_RIM_WIDTH, from their surface, in their own units).
         private const float BADGE_FLATNESS = 0.70f;
         private const float BADGE_RIM_WIDTH = 0.085f;
 
-        //The scene's colours (sRGB): the keyline's dark violet, the contour's violet, the glow's (GLOW_COLOUR there, light
-        //rather than picture: GLOW_LEVEL is its linear luminance), and the dark rim round the badge's letters and its disc.
+        //The scene's colours (sRGB): the keyline's dark violet, and the dark rim round the badge's letters and its disc
         private static readonly Vector3 FINE_KEYLINE_COLOUR = new(45f / 255f, 5f / 255f, 85f / 255f);
-        private static readonly Vector3 CONTOUR_COLOUR = new(160f / 255f, 60f / 255f, 195f / 255f);
-        private static readonly Vector3 GLOW_COLOUR = new(170f / 255f, 70f / 255f, 255f / 255f);
         private static readonly Vector3 BADGE_RIM_COLOUR = new(50f / 255f, 0f, 100f / 255f);
 
         //EVERY LETTER'S OWN COLOUR, IN READING ORDER, off the PNG logo (the median of each letter's lit pixels, sRGB):
@@ -546,6 +502,14 @@ namespace BS3D.Effects
 
         //The badge's own gap between its letters' ink: the logo's 3 and D touch at their thick dark rims, and this lets
         //the two (BADGE_RIM_WIDTH each) overlap into one.
+        //
+        //⚠ THAT OVERLAP HOLDS ONLY WHILE THE TWO STAND STILL AGAINST EACH OTHER, SO THE BADGE MOVES AS ONE PIECE (#1376).
+        //While every letter turned about its own centre on its own phase of the wave, the 3's right edge and the D's left
+        //edge moved in depth against each other, and twice in each wave the D's body came through the 3's rim (captured on
+        //the meadow: the dark band between them gone, the cyan of the D showing through it). The badge's letters now ride
+        //the disc's phase of the wave together and turn together about the badge's middle (LetterWorld, _badgeYaw), by an
+        //angle that carries the pair's outer edges no further in depth than one letter's own turn carried its edges, so
+        //BADGE_LIFT and the fit's reach hold as they were.
         private const float FINE_BADGE_DAYLIGHT = 0.05f;
 
         //The disc's radius over the half-diagonal of the badge's ink, its half-thickness (the rounded rim is a half
@@ -558,8 +522,7 @@ namespace BS3D.Effects
         //How far the disc rises into the line above it (the logo's badge tucks up behind the middle of SHOOTER), and
         //how far behind the letters' plane its face stands, so the letters above stay in front of it: the last must
         //clear the far half of a line's keyline (FINE_TUBE_RADIUS + FINE_KEYLINE_WIDTH), which is what draws it, and its
-        //turn (LETTER_YAW). The contour and the glow reach further, but they write no depth and the disc is drawn after
-        //them, so it stands in front of both, as the Blender scene's disc stands in front of its contour.
+        //turn (LETTER_YAW).
         private const float DISC_OVERLAP = 0.22f;
         private const float DISC_BEHIND = 0.30f;
 
@@ -621,10 +584,10 @@ namespace BS3D.Effects
         //When the dance last started, on the wall clock Draw is handed; far in the past until it first does.
         private float _dancedAt = float.NegativeInfinity;
 
-        //THE LOGO BUILD (#929), null on the Potato path, which has no such effect: the effect, its four
+        //THE LOGO BUILD (#929), null on the Potato path, which has no such effect: the effect, its three
         //techniques and the uniforms set per draw, cached at load.
         private readonly Effect _fineEffect;
-        private readonly EffectPass _fineBodyPass, _fineDiscPass, _fineFlatPass, _fineGlowPass;
+        private readonly EffectPass _fineBodyPass, _fineDiscPass, _fineFlatPass;
         private readonly EffectParameter _fineWorldViewParam, _fineProjectionParam, _fineAlbedoParam;
 
         //THE LOGO'S LETTERS (#1323): one set of balloon skins for every distinct letter, keyed by the character and by
@@ -649,12 +612,23 @@ namespace BS3D.Effects
         private readonly Vector3[] _fineColours;
         private readonly bool[] _onBadge;
 
+        //THE BADGE AS ONE PIECE (#1376, see FINE_BADGE_DAYLIGHT): the X its letters turn about (the badge's middle, the
+        //disc's), and the angle they turn by together, solved at construction so the pair's outer edges move in depth no
+        //further than one letter's own LETTER_YAW moved its edges
+        private readonly float _badgeAxis, _badgeYaw;
+
+        //The Potato path's veil (#1376): its Gaussian as a texture and the batch that lays it into the back buffer, which
+        //holds the picture there; null where the resolve lays it (the logo build) or no logo is drawn
+        private readonly Texture2D _potatoVeil;
+        private readonly SpriteBatch _potatoVeilBatch;
+
         /// <summary>
-        /// The logo build's cheaper copy (#981), for the host's Low and Medium (<c>!QualityPreset.FineMeshes</c>): the same
-        /// letters, colours, rims and disc without the additive halo round the word's letters, the one pass whose
-        /// pixels stack (a shell behind each letter, all blended). Read per draw.
+        /// The veil the last <see cref="Draw"/> of the logo build asks the resolve to lay behind the letters (#1376): a soft
+        /// ellipse of one light violet, in the frame's own uv, with the strength it has this frame. The host hands it on with
+        /// the display-referred layer (<c>BS3DGame.MarkDisplayReferredLayer</c>), and reads it only after a <see cref="Draw"/> that
+        /// returned true; zero strength after a draw of the rainbow or of the Potato path.
         /// </summary>
-        public bool Lean { get; set; }
+        public ScreenVeil Veil { get; private set; }
 
         /// <summary>
         /// Every renderer the wordmark owns, for the host's sky-lighting enrolment.
@@ -680,7 +654,6 @@ namespace BS3D.Effects
                 {
                     if (glyph.PotatoBody != null) yield return glyph.PotatoBody;
                     if (glyph.PotatoKeyline != null) yield return glyph.PotatoKeyline;
-                    if (glyph.PotatoContour != null) yield return glyph.PotatoContour;
                 }
                 if (_potatoDisc != null) yield return _potatoDisc;
                 if (_potatoDiscRim != null) yield return _potatoDiscRim;
@@ -688,28 +661,22 @@ namespace BS3D.Effects
         }
 
         /// <summary>
-        /// One distinct letter of the logo as balloon skins (#1323): its body and the shells round it, each null where the
-        /// letter or the path has none. A badge letter's <see cref="Keyline"/> is its thick dark rim, and it has no mask,
-        /// contour or glow (the contour runs round the words). On the Potato path the three renderers draw the body, the
-        /// keyline and a violet line hugging it, the contour without its clear space, which needs the stencil.
+        /// One distinct letter of the logo as balloon skins (#1323): its body and its keyline. A badge letter's
+        /// <see cref="Keyline"/> is its thick dark rim. On the Potato path the two renderers draw them.
         /// </summary>
         private sealed class LogoGlyph : IDisposable
         {
             public char Character;
             public bool OnBadge;
-            public BalloonLetterMesh Body, Keyline, Mask, Contour, Glow;
-            public InstancedModelRenderer PotatoBody, PotatoKeyline, PotatoContour;
+            public BalloonLetterMesh Body, Keyline;
+            public InstancedModelRenderer PotatoBody, PotatoKeyline;
 
             public void Dispose()
             {
                 PotatoBody?.Dispose();
                 PotatoKeyline?.Dispose();
-                PotatoContour?.Dispose();
                 Body?.Dispose();
                 Keyline?.Dispose();
-                Mask?.Dispose();
-                Contour?.Dispose();
-                Glow?.Dispose();
             }
         }
 
@@ -845,6 +812,19 @@ namespace BS3D.Effects
 
             _discPhase = badgeLetters > 0 ? phaseSum / badgeLetters : 0f;
 
+            //The badge as one piece (#1376): its letters turn about its middle, by the angle that carries the pair's outermost
+            //edge as far in depth as LETTER_YAW carries the widest of them about its own centre
+            _badgeAxis = _discPlacement.X;
+            float pairReach = 0f, letterReach = 0f;
+            for (int i = _letters.Length - badgeLetters; i < _letters.Length; i++)
+            {
+                float half = 0.5f * _letters[i].Advance * _finePlacements[i].Scale;
+                letterReach = MathF.Max(letterReach, half);
+                pairReach = MathF.Max(pairReach, MathF.Abs(_finePlacements[i].X - _badgeAxis) + half);
+            }
+
+            _badgeYaw = pairReach > 0f ? MathF.Asin(MathF.Sin(LETTER_YAW) * letterReach / pairReach) : LETTER_YAW;
+
             //How far in front of the disc's middle the badge's letters stand, on average, for the parallax DrawFine takes out
             float depthSum = 0f;
             for (int i = _letters.Length - badgeLetters; i < _letters.Length; i++)
@@ -869,8 +849,8 @@ namespace BS3D.Effects
             _logoGlyph = BuildLogoGlyphs(device, instancingEffect, potato);
 
             //=== The Potato path (#981): no Wordmark effect, so the logo's composition through the instanced one - the
-            //balloons in the picture's colours, the keyline and a violet line round it, and the disc lit as everything in
-            //the scene is, its rim drawn by its far surface as the keylines are ===
+            //balloons in the picture's colours, the keyline round each, and the disc lit as everything in the scene is, its
+            //rim drawn by its far surface as the keylines are; and the veil behind them (#1376) laid into the back buffer ===
             if (potato)
             {
                 if (_disc != null)
@@ -887,6 +867,12 @@ namespace BS3D.Effects
                     };
                 }
 
+                if (_letters.Length == PNG_LETTERS.Length)
+                {
+                    _potatoVeil = VeilTexture(device);
+                    _potatoVeilBatch = new SpriteBatch(device);
+                }
+
                 return;
             }
 
@@ -895,14 +881,9 @@ namespace BS3D.Effects
             _fineBodyPass = _fineEffect.Techniques["Body"].Passes[0];
             _fineDiscPass = _fineEffect.Techniques["Disc"].Passes[0];
             _fineFlatPass = _fineEffect.Techniques["Flat"].Passes[0];
-            _fineGlowPass = _fineEffect.Techniques["Glow"].Passes[0];
             _fineWorldViewParam = _fineEffect.Parameters["WorldView"];
             _fineProjectionParam = _fineEffect.Parameters["Projection"];
             _fineAlbedoParam = _fineEffect.Parameters["Albedo"];
-
-            //Where the glow starts on its shell (Wordmark.fx, GlowPS): the contour's outer edge over the shell's radius
-            float contourEdge = FINE_TUBE_RADIUS + FINE_KEYLINE_WIDTH + CONTOUR_OFFSET + CONTOUR_WIDTH * 0.5f;
-            _fineEffect.Parameters["GlowInner"].SetValue(contourEdge / (contourEdge + GLOW_REACH));
 
             if (_disc != null)
             {
@@ -917,10 +898,9 @@ namespace BS3D.Effects
 
         /// <summary>
         /// Every distinct letter of the logo as balloon skins (#1323), and every drawn letter's index into them. The skins are
-        /// built at once on the thread pool (<see cref="BalloonSkin"/> is pure), the GPU buffers here: about 50 ms for the
-        /// whole logo on the desktop the first time, 22 ms warm (docs/game-shell/title-wordmark.md). A word letter gets its body, its
-        /// keyline, the contour's mask and line and the glow; a badge letter its flatter body and its thick rim. On the
-        /// Potato path coarser bodies and the three renderers it draws them with.
+        /// built at once on the thread pool (<see cref="BalloonSkin"/> is pure), the GPU buffers here (docs/game-shell/title-wordmark.md).
+        /// A word letter gets its body and its keyline, a badge letter its flatter body and its thick rim. On the Potato path
+        /// coarser bodies and the two renderers it draws them with.
         /// </summary>
         private int[] BuildLogoGlyphs(GraphicsDevice device, Effect instancingEffect, bool potato)
         {
@@ -940,35 +920,18 @@ namespace BS3D.Effects
                 index[i] = at;
             }
 
-            //What each glyph is built of: the shell's slot, its reach from the skeleton, its flatness, its grid, whether its
-            //counters are filled and whether it is lit (pulled onto the surface, with the field's normals)
+            //What each glyph is built of: whether the skin is its keyline, its reach from the skeleton, its flatness, its grid
+            //and whether it is lit (pulled onto the surface, with the field's normals)
             const float r = FINE_TUBE_RADIUS;
-            float keyline = r + FINE_KEYLINE_WIDTH;
-            float maskReach = keyline + CONTOUR_OFFSET - CONTOUR_WIDTH * 0.5f, contour = maskReach + CONTOUR_WIDTH;
-            List<(int Glyph, int Slot, float Radius, float Flatness, float Cell, bool Fill, bool Lit)> jobs = new();
+            List<(int Glyph, bool Keyline, float Radius, float Flatness, float Cell, bool Lit)> jobs = new();
 
             for (int g = 0; g < _logoGlyphs.Count; g++)
             {
                 float flatness = _logoGlyphs[g].OnBadge ? BADGE_FLATNESS : 1f;
-                jobs.Add((g, 0, r, flatness, potato ? POTATO_CELL : FINE_CELL, false, true));
-
-                if (_logoGlyphs[g].OnBadge)
-                {
-                    jobs.Add((g, 1, r + BADGE_RIM_WIDTH, flatness, SHELL_CELL, false, false));
-                    continue;
-                }
-
-                jobs.Add((g, 1, keyline, 1f, SHELL_CELL, false, false));
-                if (potato)
-                {
-                    //The violet line hugging the keyline: the contour without its clear space, which needs the stencil
-                    jobs.Add((g, 3, keyline + CONTOUR_WIDTH, 1f, SHELL_CELL, false, false));
-                    continue;
-                }
-
-                jobs.Add((g, 2, maskReach, 1f, SHELL_CELL, true, false));
-                jobs.Add((g, 3, contour, 1f, SHELL_CELL, false, false));
-                jobs.Add((g, 4, contour + GLOW_REACH, 1f, GLOW_CELL, false, false));
+                jobs.Add((g, false, r, flatness, potato ? POTATO_CELL : FINE_CELL, true));
+                jobs.Add(_logoGlyphs[g].OnBadge
+                    ? (g, true, r + BADGE_RIM_WIDTH, flatness, SHELL_CELL, false)
+                    : (g, true, r + FINE_KEYLINE_WIDTH, 1f, SHELL_CELL, false));
             }
 
             BalloonSkin[] skins = new BalloonSkin[jobs.Count];
@@ -976,7 +939,7 @@ namespace BS3D.Effects
             {
                 var job = jobs[n];
                 skins[n] = BalloonSkin.Build(_logoGlyphs[job.Glyph].Character, job.Radius, job.Flatness, job.Cell,
-                    job.Fill, job.Lit);
+                    refine: job.Lit);
             });
 
             for (int n = 0; n < jobs.Count; n++)
@@ -984,14 +947,8 @@ namespace BS3D.Effects
                 LogoGlyph glyph = _logoGlyphs[jobs[n].Glyph];
                 BalloonLetterMesh mesh = new(device, skins[n]);
 
-                switch (jobs[n].Slot)
-                {
-                    case 0: glyph.Body = mesh; break;
-                    case 1: glyph.Keyline = mesh; break;
-                    case 2: glyph.Mask = mesh; break;
-                    case 3: glyph.Contour = mesh; break;
-                    default: glyph.Glow = mesh; break;
-                }
+                if (jobs[n].Keyline) glyph.Keyline = mesh;
+                else glyph.Body = mesh;
             }
 
             if (!potato) return index;
@@ -1010,16 +967,34 @@ namespace BS3D.Effects
                     SpecularAmbientStrength = 0f,
                     LinearLightRig = true
                 };
-
-                if (glyph.Contour != null)
-                    glyph.PotatoContour = new InstancedModelRenderer(device, glyph.Contour, OUTLINE_MATERIAL, instancingEffect)
-                    {
-                        SpecularAmbientStrength = 0f,
-                        LinearLightRig = true
-                    };
             }
 
             return index;
+        }
+
+        /// <summary>
+        /// The Potato path's veil (#1376): the Gaussian exp(-d²) in white over a square <see cref="VEIL_TEXTURE_EXTENT"/>
+        /// radii either way, as its alpha, pulled down so it is exactly zero at the square's edge and never shows the quad.
+        /// </summary>
+        private static Texture2D VeilTexture(GraphicsDevice device)
+        {
+            const int n = VEIL_TEXTURE_SIZE;
+            float floor = MathF.Exp(-VEIL_TEXTURE_EXTENT * VEIL_TEXTURE_EXTENT);
+            Color[] texels = new Color[n * n];
+
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float dx = ((x + 0.5f) / n * 2f - 1f) * VEIL_TEXTURE_EXTENT;
+                    float dy = ((y + 0.5f) / n * 2f - 1f) * VEIL_TEXTURE_EXTENT;
+                    float a = MathF.Max(0f, (MathF.Exp(-(dx * dx + dy * dy)) - floor) / (1f - floor));
+                    texels[y * n + x] = new Color(1f, 1f, 1f, a);
+                }
+
+            Texture2D texture = new(device, n, n);
+            texture.SetData(texels);
+
+            return texture;
         }
 
         /// <summary>
@@ -1455,15 +1430,30 @@ namespace BS3D.Effects
             //=== Every letter's matrix, once, then both passes read it ===
             Vector4 fullyOpen = new(0f, 0f, 0f, 1f);   //no occluder, no ambient occlusion: nothing shades a title
 
+            //The badge's letters as one piece on the logo's composition (#1376): the disc's phase of the wave, turned together
+            //about the badge's middle. A title that is not the logo's has no disc and keeps the old way.
             for (int i = 0; i < _letters.Length; i++)
-                _letterWorld[i] = LetterWorld(in _letters[i], in placements[i], cap, wallClock,
-                    Hop(_letters[i].Phase, wallClock), in blockToWorld);
+                _letterWorld[i] = logo && _onBadge[i]
+                    ? LetterWorld(in _letters[i], in placements[i], _discPhase, _badgeAxis, _badgeYaw, cap, wallClock,
+                        Hop(_letters[i].Phase, wallClock), in blockToWorld)
+                    : LetterWorld(in _letters[i], in placements[i], _letters[i].Phase, placements[i].X, LETTER_YAW, cap,
+                        wallClock, Hop(_letters[i].Phase, wallClock), in blockToWorld);
+
+            //The veil behind the logo (#1376), where the block stands on the frame this frame
+            ScreenVeil veil = logo ? BlockVeil(camera, blockWidth * cap, blockHeight * cap, presence, in blockToWorld) : default;
 
             if (fine)
             {
-                DrawFine(camera, wallClock, cap, beat, in blockToWorld);
+                Veil = veil;
+                DrawFine(camera, wallClock, cap, in blockToWorld);
                 return true;
             }
+
+            Veil = default;
+            if (_potatoVeil != null && veil.Strength > 0f) DrawPotatoVeil(in veil);
+
+            _device.BlendState = BlendState.Opaque;
+            _device.DepthStencilState = DepthStencilState.Default;
 
             //The rainbow's extra run while the dance lasts, zero otherwise, on all three shells alike
             float hueTurns = wallClock * HUE_FLOW + DanceHue(wallClock);
@@ -1536,8 +1526,7 @@ namespace BS3D.Effects
 
             for (int i = 0; i < _letters.Length; i++)
             {
-                //Not round the logo's balloons (#1323): the rainbow's aura is a tube thinner than they are, and the Potato
-                //path leaves out the logo build's glow as Low and Medium do
+                //Not round the logo's balloons (#1323): the rainbow's aura is a tube thinner than they are
                 if (logo) break;
 
                 InstancedModelRenderer renderer = _auraRenderers[_letters[i].Glyph];
@@ -1551,21 +1540,6 @@ namespace BS3D.Effects
 
             //=== And the keyline over it, one draw a letter, each rim its own colour off the same wheel ===
             _device.BlendState = BlendState.Opaque;
-
-            //In the logo's composition the violet line round every word letter first, the keyline over its inner part
-            //(#1323): the logo build's contour without its clear space, which needs the stencil
-            if (logo)
-            {
-                for (int i = 0; i < _letters.Length; i++)
-                {
-                    InstancedModelRenderer contour = _logoGlyphs[_logoGlyph[i]].PotatoContour;
-                    if (contour == null) continue;
-
-                    contour.EmissiveTint = ColorSpace.SrgbToLinear(CONTOUR_COLOUR);
-                    _oneInstance[0] = new ModelInstance(_letterWorld[i], fullyOpen);
-                    contour.Draw(camera, _oneInstance, 1, _outlineParams);
-                }
-            }
 
             for (int i = 0; i < _letters.Length; i++)
             {
@@ -1604,19 +1578,13 @@ namespace BS3D.Effects
         /// solved. In this order, and the order is the design (#1323):
         /// <list type="number">
         /// <item>The letters, which write depth, so early-Z rejects whatever of the rims lies behind them.</item>
-        /// <item>Every word letter's MASK into the stencil, colourless and through everything: a skin as far out as the
-        /// contour's inner edge, its counters filled. Neighbours' masks run together, so the stencil holds one shape a word.</item>
-        /// <item>The violet CONTOUR, by its far surface, only where the stencil is clear, and the GLOW outside it, also only
-        /// there: both count the stencil up where they draw, so a pixel takes one of them once, however many letters'
-        /// shells overlap it. The line therefore runs round the words with clear space between it and the keylines, as
-        /// the Blender scene's contour does, and the glow never doubles where two letters' shells cross.</item>
-        /// <item>The DISC, after the contour and the glow, which write no depth: it stands in front of both and behind the
-        /// letters.</item>
+        /// <item>The DISC, behind the letters.</item>
         /// <item>The dark KEYLINES and the badge's thick rims by their far surfaces, then the disc's rim.</item>
         /// </list>
-        /// Every opaque pass writes a display-referred colour (Wordmark.fx); the glow writes light.
+        /// Every pass writes a display-referred colour (Wordmark.fx). The veil behind them all (#1376) is the resolve's
+        /// (<see cref="Veil"/>).
         /// </summary>
-        private void DrawFine(ICamera camera, float wallClock, float cap, float beat, in Matrix blockToWorld)
+        private void DrawFine(ICamera camera, float wallClock, float cap, in Matrix blockToWorld)
         {
             Matrix view = camera.View;
             _fineProjectionParam.SetValue(camera.Projection);
@@ -1638,45 +1606,7 @@ namespace BS3D.Effects
                 DrawFineMesh(_logoGlyphs[_logoGlyph[i]].Body, _fineBodyPass, in _letterWorld[i], in view);
             }
 
-            //=== The words' masks into the stencil ===
-            _device.Clear(ClearOptions.Stencil, Vector4.Zero, 1f, 0);
-            _device.BlendState = NO_COLOUR;
-            _device.DepthStencilState = MASK_STENCIL;
-            _device.RasterizerState = RasterizerState.CullNone;
-
-            for (int i = 0; i < _letters.Length; i++)
-                if (!_onBadge[i]) DrawFineMesh(_logoGlyphs[_logoGlyph[i]].Mask, _fineFlatPass, in _letterWorld[i], in view);
-
-            //=== The contour outside them, then the glow outside that ===
-            _device.BlendState = BlendState.Opaque;
-            _device.DepthStencilState = OUTSIDE_THE_WORDS;
-            _device.RasterizerState = RasterizerState.CullClockwise;
-            _fineAlbedoParam.SetValue(ColorSpace.SrgbToLinear(CONTOUR_COLOUR));
-
-            for (int i = 0; i < _letters.Length; i++)
-                if (!_onBadge[i]) DrawFineMesh(_logoGlyphs[_logoGlyph[i]].Contour, _fineFlatPass, in _letterWorld[i], in view);
-
-            //Not on Low and Medium (Lean): the one pass whose pixels are blended
-            if (!Lean)
-            {
-                _device.BlendState = GLOW_BLEND;
-                float glowLevel = MathHelper.Lerp(GLOW_LIGHT_REST, GLOW_LIGHT_PEAK, beat);
-
-                for (int i = 0; i < _letters.Length; i++)
-                {
-                    if (_onBadge[i]) continue;
-
-                    float flare = 1f + HOP_FLARE * MathF.Sin(MathF.PI * Hop(_letters[i].Phase, wallClock));
-                    _fineAlbedoParam.SetValue(Glow(GLOW_COLOUR, glowLevel * flare));
-                    DrawFineMesh(_logoGlyphs[_logoGlyph[i]].Glow, _fineGlowPass, in _letterWorld[i], in view);
-                }
-            }
-
-            //=== The disc, in front of the contour and the glow, behind the letters ===
-            _device.BlendState = BlendState.Opaque;
-            _device.DepthStencilState = DepthStencilState.Default;
-            _device.RasterizerState = RasterizerState.CullCounterClockwise;
-
+            //=== The disc, behind the letters ===
             if (_disc != null)
             {
                 _fineAlbedoParam.SetValue(ColorSpace.SrgbToLinear(DISC_COLOUR_A));
@@ -1772,28 +1702,86 @@ namespace BS3D.Effects
         /// One letter's world matrix. It is centred on its own middle before anything turns it, or the letter
         /// would swing about its bottom-left corner like a flag on a pole rather than turning on the spot.
         /// </summary>
+        /// <param name="phase">The phase of the wave it rides: its own, or the disc's for a letter of the badge (#1376).</param>
+        /// <param name="axis">The X in block space it turns about: its own centre, or the badge's middle for a letter of the
+        /// badge, whose letters turn as one piece (#1376).</param>
+        /// <param name="yaw">How far it turns at the wave's extremes, in radians.</param>
         /// <param name="hop">How far through the dance's hop this letter is, 0..1 (see <see cref="Hop"/>).</param>
-        private static Matrix LetterWorld(in Letter letter, in Placement at, float cap, float wallClock, float hop,
-            in Matrix blockToWorld)
+        private static Matrix LetterWorld(in Letter letter, in Placement at, float phase, float axis, float yaw, float cap,
+            float wallClock, float hop, in Matrix blockToWorld)
         {
             //Exactly one cycle of the wave across the whole wordmark - see WAVE_DEPTH.
-            float wavePhase = (letter.Phase - wallClock * WAVE_RATE) * MathHelper.TwoPi;
+            float wavePhase = (phase - wallClock * WAVE_RATE) * MathHelper.TwoPi;
             float wave = MathF.Sin(wavePhase);
 
             //Bowed towards the lens by how far across the BLOCK it stands - see Placement.Across
             float z = BOW_DEPTH * (1f - at.Across * at.Across) + at.Lift;
 
-            //The dance: a jump's parabola, one eased whole turn, a swell at the top - all zero at rest
+            //The dance: a jump's parabola, one eased whole turn about its own centre, a swell at the top - all zero at rest
             float lift = HOP_LIFT * 4f * hop * (1f - hop);
             float spin = MathHelper.TwoPi * MathHelper.SmoothStep(0f, 1f, hop);
             float swell = 1f + HOP_SWELL * MathF.Sin(MathF.PI * hop);
 
+            //The turn about the axis: about its own centre the offset is zero and the two turns are one
             return
                 Matrix.CreateTranslation(-letter.Advance * 0.5f, -LetterShapes.CAP_HEIGHT * 0.5f, 0f)
                 * Matrix.CreateScale(cap * at.Scale * swell)
-                * Matrix.CreateRotationY(LETTER_YAW * MathF.Cos(wavePhase) + spin)
-                * Matrix.CreateTranslation(at.X * cap, (at.Y + wave * WAVE_DEPTH * at.Scale + lift) * cap, z * cap)
+                * Matrix.CreateRotationY(spin)
+                * Matrix.CreateTranslation((at.X - axis) * cap, 0f, 0f)
+                * Matrix.CreateRotationY(yaw * MathF.Cos(wavePhase))
+                * Matrix.CreateTranslation(axis * cap, (at.Y + wave * WAVE_DEPTH * at.Scale + lift) * cap, z * cap)
                 * blockToWorld;
+        }
+
+        /// <summary>
+        /// The veil behind the logo this frame (#1376): the block's four corners at rest put through the camera, their box on
+        /// the frame (in uv, y down) as the ellipse's centre and, times <see cref="VEIL_REACH"/>, its radius, so it follows
+        /// the block's sway and breath; its strength faded with the block's presence.
+        /// </summary>
+        private static ScreenVeil BlockVeil(ICamera camera, float width, float height, float presence, in Matrix blockToWorld)
+        {
+            Matrix viewProjection = blockToWorld * camera.View * camera.Projection;
+            Vector2 min = new(float.MaxValue), max = new(float.MinValue);
+
+            for (int k = 0; k < 4; k++)
+            {
+                Vector4 clip = Vector4.Transform(
+                    new Vector4((k & 1) == 0 ? -0.5f * width : 0.5f * width, (k & 2) == 0 ? -0.5f * height : 0.5f * height, 0f, 1f),
+                    viewProjection);
+                if (clip.W <= 1e-4f) return default;
+
+                Vector2 uv = new(0.5f + 0.5f * clip.X / clip.W, 0.5f - 0.5f * clip.Y / clip.W);
+                min = Vector2.Min(min, uv);
+                max = Vector2.Max(max, uv);
+            }
+
+            return new ScreenVeil((min + max) * 0.5f, (max - min) * (0.5f * VEIL_REACH), VEIL_COLOUR,
+                VEIL_STRENGTH * MathHelper.Clamp(presence, 0f, 1f));
+        }
+
+        /// <summary>
+        /// The Potato path's veil (#1376), laid straight into the back buffer before the letters: the Potato path writes the
+        /// picture there, so blending the veil's colour by its Gaussian is the same mix the desktop's resolve makes. The
+        /// sampler the batch states is put back for the letters' effect.
+        /// </summary>
+        private void DrawPotatoVeil(in ScreenVeil veil)
+        {
+            Viewport viewport = _device.Viewport;
+            SamplerState sampler = _device.SamplerStates[0];
+
+            //The texture spans VEIL_TEXTURE_EXTENT radii either way of its middle
+            Vector2 scale = new(
+                2f * VEIL_TEXTURE_EXTENT * veil.Radius.X * viewport.Width / VEIL_TEXTURE_SIZE,
+                2f * VEIL_TEXTURE_EXTENT * veil.Radius.Y * viewport.Height / VEIL_TEXTURE_SIZE);
+            Vector2 centre = new(veil.Centre.X * viewport.Width, veil.Centre.Y * viewport.Height);
+
+            _potatoVeilBatch.Begin(SpriteSortMode.Deferred, BlendState.NonPremultiplied, SamplerState.LinearClamp,
+                DepthStencilState.None, RasterizerState.CullNone);
+            _potatoVeilBatch.Draw(_potatoVeil, centre, null, new Color(new Vector4(veil.Colour, veil.Strength)), 0f,
+                new Vector2(VEIL_TEXTURE_SIZE * 0.5f), scale, SpriteEffects.None, 0f);
+            _potatoVeilBatch.End();
+
+            _device.SamplerStates[0] = sampler;
         }
 
         /// <summary>
@@ -1854,6 +1842,8 @@ namespace BS3D.Effects
             foreach (InstancedModelRenderer renderer in _auraRenderers) renderer?.Dispose();
             _potatoDisc?.Dispose();
             _potatoDiscRim?.Dispose();
+            _potatoVeil?.Dispose();
+            _potatoVeilBatch?.Dispose();
             foreach (LetterMesh mesh in _bodyMeshes) mesh?.Dispose();
             foreach (LetterMesh mesh in _outlineMeshes) mesh?.Dispose();
             foreach (LetterMesh mesh in _auraMeshes) mesh?.Dispose();

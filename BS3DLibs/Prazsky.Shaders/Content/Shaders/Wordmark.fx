@@ -6,8 +6,7 @@
 //one soft lamp for their colour - and the game's own rig cannot be that over every dome (a dusk, a night, a black sky). So
 //the studio here is fixed in VIEW space, and the colours come out as the picture itself: every opaque pass writes a
 //DISPLAY-LINEAR colour with a negative alpha, which the resolve recognises and lays over the mapped frame without the
-//curve, the exposure, the grain or the colour fringe (Tonemap.fx, DisplayReferred). The additive glow is the one pass that
-//stays light: it writes radiance with an alpha of zero, so the bloom still reaches it.
+//curve, the exposure, the grain or the colour fringe (Tonemap.fx, DisplayReferred).
 //
 //THE FINISH IS FITTED, NOT GUESSED (#1323): the figures below were solved against the Blender still's own colours across
 //twelve strokes of eight letters (a stem left to right or a bar top to bottom, 63 points each), with the scene's light
@@ -23,10 +22,9 @@
 float4x4 WorldView;
 float4x4 Projection;
 
-float3 Albedo;          //linear display colour (Body, Disc, Flat); linear RADIANCE for Glow
+float3 Albedo;          //linear display colour
 float3 AlbedoB;         //the disc's second colour, at the far end of its gradient
 float2 GradientAxis;    //the disc's gradient direction in its own face plane, over the disc's diameter
-float GlowInner;        //the contour's outer edge over the glow shell's radius: where the glow starts, out from the stroke
 
 //THE LAMP the colour is seen by (SOFT_* in the script, a wide disc up and to the left in front of the logo), in view space
 //(+x right, +y up, +z towards the lens), and its colour as the fit found it. What it gives a surface whose normal is n is
@@ -81,7 +79,6 @@ struct VertexOutput
     float4 Position : SV_POSITION;
     float3 Normal : TEXCOORD0;
     float2 Face : TEXCOORD1;        //the disc's own face-plane position (a lathe about its Y axis)
-    float Depthward : TEXCOORD2;    //the normal's share out of the letter's plane, in the mesh's own frame (the glow's fade)
 };
 
 VertexOutput MainVS(VertexInput input)
@@ -94,7 +91,6 @@ VertexOutput MainVS(VertexInput input)
     //The world matrix scales uniformly, so the upper 3x3 carries a direction faithfully up to its length
     output.Normal = mul(input.Normal, (float3x3)WorldView);
     output.Face = input.Position.xz;
-    output.Depthward = input.Normal.z;
 
     return output;
 }
@@ -178,18 +174,6 @@ float4 FlatPS(VertexOutput input) : COLOR
     return float4(Albedo, -1.0);
 }
 
-//Additive light, not picture: an alpha of zero leaves the frame's own alpha, and with it the frame's own resolve. Drawn by
-//the glow shell's far surface, a tube round the stroke, so how far out from the stroke a pixel of it lies, over the
-//shell's radius, is the sine of its normal's angle to the letter's plane: the glow falls from full at the contour to
-//nothing at the shell's own outline, and reads as light round the words, not as a second ring
-float4 GlowPS(VertexOutput input) : COLOR
-{
-    float outward = sqrt(saturate(1.0 - input.Depthward * input.Depthward));
-    float fade = 1.0 - saturate((outward - GlowInner) / (1.0 - GlowInner));
-
-    return float4(Albedo * fade * fade, 0.0);
-}
-
 technique Body
 {
     pass P0
@@ -214,14 +198,5 @@ technique Flat
     {
         VertexShader = compile VS_SHADERMODEL MainVS();
         PixelShader = compile PS_SHADERMODEL FlatPS();
-    }
-};
-
-technique Glow
-{
-    pass P0
-    {
-        VertexShader = compile VS_SHADERMODEL MainVS();
-        PixelShader = compile PS_SHADERMODEL GlowPS();
     }
 };

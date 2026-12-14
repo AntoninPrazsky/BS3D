@@ -792,9 +792,6 @@ namespace BS3D
                 _sceneRenderer.HorizonShimmer = preset.HorizonShimmer;
             }
 
-            //And the title (#981): every tier draws the PNG logo, Low and Medium its lean copy without the halo
-            if (_titleWordmark != null) _titleWordmark.Lean = !preset.FineMeshes;
-
             //And the gun's and the emitters' metal worn by use (#1199), High and Ultra off a phone; a switch of technique read
             //per draw. Null until LoadContent has made the rig, which states it there. See MetalWorn
             if (_cannonRig != null) _cannonRig.Worn = MetalWorn;

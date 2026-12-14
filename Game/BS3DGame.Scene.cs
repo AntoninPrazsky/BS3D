@@ -1712,11 +1712,15 @@ namespace BS3D
         /// <summary>
         /// Called from <see cref="FinishSceneDraw"/>'s on-top slot when what it drew wrote display-referred colour (#929:
         /// the logo wordmark, whose <c>Draw</c> says so), so this frame's resolve lays it over the mapped frame
-        /// instead of tonemapping it as light. See <c>PostProcessPipeline.DisplayReferredLayer</c>.
+        /// instead of tonemapping it as light, with the veil it stands on (#1376). See
+        /// <c>PostProcessPipeline.DisplayReferredLayer</c> and <c>PostProcessPipeline.TitleVeil</c>.
         /// </summary>
-        internal void MarkDisplayReferredLayer()
+        internal void MarkDisplayReferredLayer(ScreenVeil veil)
         {
-            if (_pipeline != null) _pipeline.DisplayReferredLayer = true;
+            if (_pipeline == null) return;
+
+            _pipeline.DisplayReferredLayer = true;
+            _pipeline.TitleVeil = veil;
         }
 
         /// <summary>
@@ -1776,6 +1780,7 @@ namespace BS3D
             //Whether the resolve has a display-referred layer to lay over the frame (#929): off unless the caller says
             //so this frame, through MarkDisplayReferredLayer, so a frame without the logo pays nothing for the read
             _pipeline.DisplayReferredLayer = false;
+            _pipeline.TitleVeil = default;
 
             if (drawOnTop != null)
             {
