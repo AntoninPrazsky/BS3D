@@ -315,6 +315,53 @@ namespace BS3D.Tests
         }
 
         /// <summary>
+        /// The slanted beat at its fullest frames the whole plate (#1372, the owner's second note: back further, so the ceiling
+        /// stays most of the shot): over every shipped level under open sky, at every roll and side, the four corners of the
+        /// plate's top face, where its cables stand, are inside a frame as wide as 16:9 or wider. At
+        /// <see cref="GlassPass.SLANT_FAR_SHARE"/> 0.35 the near corners fell to 1.07 of the half-height, just under the frame;
+        /// a 5:4 window cuts the sides by up to 8 %. A low roof caps the distance (<see cref="GlassPass.SlantDistance"/>), so it
+        /// is left out: the lens stands nearer there.
+        /// </summary>
+        [Theory]
+        [InlineData(1.7778f)]
+        [InlineData(2.4f)]
+        public void TheSlantFramesTheWholePlate(float aspect)
+        {
+            Matrix projection = Matrix.CreatePerspectiveFieldOfView(Fov, aspect, 0.1f, 1000f);
+            float vertical = Fov * Constants.HALF, horizontal = MathF.Atan(MathF.Tan(vertical) * aspect);
+            List<string> failures = new();
+            float furthest = 0f;
+
+            foreach (string file in Shipped.LevelFiles())
+            {
+                Framing f = FramingFor(file);
+                float far = MathF.Max(GlassPass.FarHeight(f.SpanXZ, MathF.Min(vertical, horizontal)), Rolls[0].Near);
+
+                foreach (var roll in Rolls)
+                    for (int side = 0; side < 4; side++)
+                    {
+                        float a = roll.Approach, c = roll.Close, r = roll.Retreat;
+                        float full = a + c * (GlassPass.SLANT_FROM + GlassPass.SLANT_RISE + 0.02f);
+                        GlassPass.Fly(full, a, c, r, far, MathF.Min(roll.Near, far), f.PlateTopY, f.CableX, f.CableZ,
+                            side * MathHelper.PiOver2, out Vector3 lens, out Vector3 aim, out _);
+
+                        Matrix viewProjection = Matrix.CreateLookAt(lens, aim, Vector3.Up) * projection;
+                        for (int i = 0; i < 4; i++)
+                        {
+                            Vector3 corner = new(i is 0 or 3 ? -f.CableX : f.CableX, f.PlateTopY, i < 2 ? -f.CableZ : f.CableZ);
+                            Vector4 clip = Vector4.Transform(new Vector4(corner, 1f), viewProjection);
+                            float edge = clip.W > 0f ? MathF.Max(MathF.Abs(clip.X / clip.W), MathF.Abs(clip.Y / clip.W)) : float.PositiveInfinity;
+                            furthest = MathF.Max(furthest, edge);
+                            if (edge > 1f)
+                                failures.Add($"{Path.GetFileName(file)} at {aspect}, roll near {roll.Near}, side {side}: a corner at {edge:F3} of the frame");
+                        }
+                    }
+            }
+
+            Assert.True(failures.Count == 0, $"{failures.Count} failures (the furthest corner at {furthest:F3}); first: {(failures.Count > 0 ? failures[0] : "")}");
+        }
+
+        /// <summary>
         /// Every shipped level has enough of the cluster under the close frame (#1324) that the pass flies over all of them:
         /// at least <see cref="GlassPass.COVER_LEAST"/> of the disc about the axis has a ball under it at some level. The thinnest,
         /// Trapeze at 0.26 and the flat pictures at 0.28, are what the guard's figure is set under.

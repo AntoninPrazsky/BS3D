@@ -1159,7 +1159,7 @@ namespace BS3D.Screens
             Console.WriteLine($"[orbit] glass pass: plate top y {_glassPlateTop:F1}"
                 + $", height {GlassFarHeight():F1} to {MathF.Min(_glassNearHeight, GlassFarHeight()):F1}"
                 + $", over side {MathHelper.ToDegrees(MathHelper.WrapAngle(_glassBearing)):F0} deg turning {MathHelper.ToDegrees(GlassPass.TURN):F0}"
-                + $", then {MathHelper.ToDegrees(GlassPass.SLANT):F0} deg off the normal from {MathF.Min(_glassNearHeight, GlassFarHeight()) * GlassPass.SLANT_BACK:F1}"
+                + $", then {MathHelper.ToDegrees(GlassPass.SLANT):F0} deg off the normal from {GlassPass.SlantDistance(GlassFarHeight(), MathF.Min(_glassNearHeight, GlassFarHeight())):F1}"
                 + $", {_glassCover:P0} of the middle over balls"
                 + $", legs {_glassApproachSeconds:F1} / {_glassCloseSeconds:F1} / {_glassRetreatSeconds:F1} s"
                 + (Game.RefractsCeiling ? "" : ", the pane not bending"));
