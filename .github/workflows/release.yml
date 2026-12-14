@@ -126,8 +126,7 @@ jobs:
       # all reach for types by reflection. But a SINGLE FILE since #714: untrimmed, bundling removes no type,
       # and the folder a player opens after extracting is BS3D.exe and the four folders the game reads at run
       # time (Content, Levels, Music, Sfx) instead of 299 files with the right exe somewhere among them. No
-      # native library needs self-extraction (everything is managed or a system DLL), and the stale 2.1 runtime
-      # pack MonoGame still declares is kept out of the publish by Game.csproj's own target.
+      # native library needs self-extraction (everything is managed or a system DLL).
       #
       # DebugType=embedded keeps what the .pdb files were kept for - turning a player's crash report into a
       # stack trace with line numbers - without a .pdb beside the exe: measured on a throwaway single-file app,

@@ -20,6 +20,16 @@ Pravidla:
 
 ---
 
+## 2026-12-14 — #400 průchod 27 (úzký) — desktop RDT-PC, Claude Code
+
+Tři čtenáři (Sonnet) přečetli dnešní kódová sloučení #1352, #1367, #1371, #1370, #1369, #1368, #1372, #1373, #1353 a kód #1364. Chybu v běhu nenašli; každý nález jsem ověřil v kódu.
+
+Opraveno: dva testy mohly projít naprázdno (`TopLevelAttachTests` přeskočil případ bez nižší buňky, `DropFunnelTests` neměl pojistku, že lety měří; měří 27 z 36). `GlassPassTests` vynechával Medium pod střechou, který hra létá: nyní létá a projde. Přeměřeno a opraveno v `menu-camera.md`: 3,08 od lana (ne 4,1), 0,38 pod nízkou střechou, 22,7 j/s. Dále zastaralá časová osa `menuglass=pass`, +1,01 dBFS, `release.yml`, `LevelSet`, komentáře v City.fxh a menu, docstring generátoru (neplatné escape). Náhodný výběr náhledové mapy byl zkreslený ve prospěch položky za právě hranou. Kov v Neon City: laloky záře slábnou k pólům (atan2).
+
+Poučení: čísla v dokumentu, která test tiskne jen při selhání, zastarají nepozorovaně.
+
+---
+
 ## 2026-12-14 — #1353 Neon City: broušený kov zrcadlí město — desktop RDT-PC, Claude Code
 
 Hotovo: kov v Neon City nezrcadlí venkovní oblohu s ostrým horizontem (jediná hrana na kouli, kde se broušení lámalo do „zoubků“), ale širokou záři obou neonů kolem horizontu nad měkkým horizontem a světlejší zemí (`MetalSkylineGlow`, `NeonConfig.MetalSkyline` 0,3; jinde 0). Hra ji předává v `SetScene`, Testbed a editor před každým kreslením koulí. Výsledky: nejtěsnější pár barev 8,5 → 14,7 dE, kontrola detailu 0,98, cena +0,06 až 0,08 ms, kovový shader o 42 slotů delší, GL překlad prošel.

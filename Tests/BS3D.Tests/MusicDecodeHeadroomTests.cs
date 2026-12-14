@@ -32,7 +32,8 @@ namespace BS3D.Tests
         //a new recording with a peak of 0.959, puppet-triphop (1.086) until its family left the game (#1270), and bloom-waltz
         //(1.052) until #1364 regenerated it at 497 samples on the rail. ember-punk-01 is an ACE Music V1 Flash recording the
         //owner chose (#1364) with more than a thousand samples on the rail at unity (1 642 when MusicBake measured it) whose
-        //peak the headroom still brings under 0.95 of full scale (bloom-pastoral, 15 845 samples at 1.123, would leave 0.945)
+        //peak the headroom still brings under 0.95 of full scale. The set's largest overshoot is bloom-pastoral's (15 845
+        //samples, peak 1.123), which the headroom leaves at 0.945: the margin the last test holds, not this one's fixture
         private const string OVERSHOOTING_RECORDING = "ember-punk-01";
 
         [Fact]

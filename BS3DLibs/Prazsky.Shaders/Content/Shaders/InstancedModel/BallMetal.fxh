@@ -216,10 +216,13 @@ float3 MetalSkylineGlow(float3 direction)
     float height = (direction.y - MetalSkylineCentre) / MetalSkylineReach;
     float band = exp(-0.5 * height * height);
 
-    //Whole lobes round the circle, so the two ends of atan2 meet and its seam draws nothing
+    //Whole lobes round the circle, so the two ends of atan2 meet and its seam draws nothing. Both swings fade with the
+    //direction's distance from the vertical, where every lobe meets in a point: unfaded, a ray straight down or up drew a
+    //pinwheel of them, and atan2 there is the one place the angle is undefined
     float around = atan2(direction.z, direction.x);
-    float hue = 0.5 + 0.5 * sin(around * MetalSkylineHueLobes);
-    float blocks = 1 + MetalSkylineBlockSwing * sin(around * MetalSkylineBlockLobes + 1.3);
+    float ring = length(direction.xz);
+    float hue = 0.5 + 0.5 * ring * sin(around * MetalSkylineHueLobes);
+    float blocks = 1 + MetalSkylineBlockSwing * ring * sin(around * MetalSkylineBlockLobes + 1.3);
 
     return lerp(MetalSkylineCyan, MetalSkylineMagenta, hue) * (MetalSkyline * band * blocks);
 }

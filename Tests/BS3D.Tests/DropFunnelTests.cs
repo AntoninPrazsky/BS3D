@@ -24,21 +24,28 @@ namespace BS3D.Tests
         /// hole, falling to the kill plane, seen from under the island.</summary>
         private const float BELOW_FUNNEL_Y = -29f;
 
+        /// <summary>The flights flown: three levels, two group sizes, six seeds.</summary>
+        private const int FLIGHTS = 3 * 2 * 6;
+
         [Fact]
         public void The_view_does_not_jerk_while_the_balls_fall_out_of_the_funnel()
         {
             float worst = 0f;
             string where = "";
+            int flightsMeasured = 0;
+            string unmeasured = "";
 
             foreach (string level in new[] { "Pennant", "Helix", "Ziggurat" })
                 foreach (int group in new[] { 3, 8 })
                     for (int seed = 1; seed <= 6; seed++)
                     {
                         List<DropFunnelFlight.Frame> frames = DropFunnelFlight.Fly(level, SceneKind.NeonCity, seed, group, DT);
+                        int measured = 0;
 
                         for (int i = 1; i + 1 < frames.Count; i++)
                         {
                             if (frames[i].Subject.Y > BELOW_FUNNEL_Y) continue;
+                            measured++;
 
                             float acceleration = (DropFunnelFlight.Direction(frames[i + 1]) - 2f * DropFunnelFlight.Direction(frames[i])
                                 + DropFunnelFlight.Direction(frames[i - 1])).Length() / (DT * DT);
@@ -49,7 +56,15 @@ namespace BS3D.Tests
                                 where = $"{level} {group} balls seed {seed} t={frames[i].Time:F2}";
                             }
                         }
+
+                        if (measured > 0) flightsMeasured++;
+                        else unmeasured += $" {level}/{group}/{seed}";
                     }
+
+            //Not every flight's subject comes under the funnel's foot (27 of the 36 did when this was written), and one that
+            //does not measures nothing, so the bound above is only evidence while most of them still do
+            Assert.True(flightsMeasured >= FLIGHTS * 2 / 3,
+                $"only {flightsMeasured} of {FLIGHTS} flights came under y {BELOW_FUNNEL_Y}, so the bound measured too little; not:{unmeasured}");
 
             Assert.True(worst < MAX_VIEW_ACCELERATION_BELOW,
                 $"the view accelerates {worst:F1} rad/s^2 under the funnel ({where}), over {MAX_VIEW_ACCELERATION_BELOW}");
