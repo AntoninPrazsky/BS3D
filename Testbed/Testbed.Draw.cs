@@ -281,8 +281,8 @@ namespace Testbed
                 //
                 //Where this sits in the frame is still this file's: over the opaque scene, so the cluster and the
                 //gun are in the depth buffer, and before the shots' additive smears and the drain's glass.
-                //What the metal mirrors in this scene (#1353), stated each frame so no scene change can leave it stale
-                _balls.ApplyScene(_scene, _cityConfig.NeonLook);
+                //What this scene does to the balls (#1353, #1374), stated each frame so no scene change can leave it stale
+                _balls.ApplyScene(_scene, _cityConfig.NeonLook, _sceneRenderer.GetSceneConfig(SceneKind.Meadow) as MeadowSceneConfig);
                 _balls.Draw(SceneClock);
 
                 //What the plate hangs from (#896), opaque, with the scene: the cables and the winches

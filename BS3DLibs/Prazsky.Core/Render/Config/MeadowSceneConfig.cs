@@ -54,6 +54,18 @@ namespace Prazsky.Core.Render
         public Rgb GrassColorDark { get; set; } = new(0.052f, 0.175f, 0.026f);
 
         /// <summary>
+        /// How much more of the sky's light the glass bubbles' dye passes where a shell faces the sun and nothing shades it
+        /// (#1374): the meadow's chapter hangs bubbles, and lit by the sky alone they were the one thing under this sun with
+        /// no sunlit side, an even pale glow (<c>BallBubble.fxh</c>, "the meadow's sun in the dye"). With
+        /// <see cref="BubbleSunSky"/> a ball's light runs from 0.6 of the old even glow on its shaded side and in the
+        /// cluster's shade to 1.2 of it full in the sun ("The bubbles in the sun" in docs/scenes/meadow.md).
+        /// </summary>
+        public float BubbleSun { get; set; } = 0.6f;
+
+        /// <summary>How much of the sky's light the bubbles' dye passes everywhere, beside <see cref="BubbleSun"/> (#1374).</summary>
+        public float BubbleSunSky { get; set; } = 0.6f;
+
+        /// <summary>
         /// How much of the dome's light fills what the sun does not reach, in every pass of the meadow's own effect: the
         /// field, the blades, the flowers, the insects and the water. 0.7 before the owner asked for darker shadows (#1348).
         /// It is not what lights a crown's shade most: that is the sun through the leaves, and 0.25 took the shade under an

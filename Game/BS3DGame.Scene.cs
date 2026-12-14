@@ -668,9 +668,10 @@ namespace BS3D
             //Neither on the Potato path (#897), which builds no city of the host's.
             EnsureCityLayout(neon);
 
-            //And what the metal balls mirror here (#1353): the city's lit towers in the neon city, nothing elsewhere. Null on
-            //the startup pick, which runs before LoadContent builds the balls; that one is handed over there
-            _balls?.ApplyScene(scene, _cityConfig.NeonLook);
+            //And what this scene does to the balls (#1353, #1374): the city's lit towers for the metal, the meadow's sun for the
+            //bubble, nothing elsewhere. Null on the startup pick, which runs before LoadContent builds the balls; that one is
+            //handed over there
+            _balls?.ApplyScene(scene, _cityConfig.NeonLook, _sceneRenderer?.GetSceneConfig(SceneKind.Meadow) as MeadowSceneConfig);
 
             if (_cityRenderer != null)
             {

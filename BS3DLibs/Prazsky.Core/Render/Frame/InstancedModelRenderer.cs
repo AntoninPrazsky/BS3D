@@ -165,6 +165,8 @@ namespace Prazsky.Core.Render
         private EffectParameter _bubbleShellParam;
         private EffectParameter _bubbleFilmThicknessParam;
         private EffectParameter _bubbleTintStrengthParam;
+        private EffectParameter _bubbleSunParam;
+        private EffectParameter _bubbleSunSkyParam;
         private EffectParameter _bubbleBodyOpacityParam;
         private EffectParameter _marbleVeinFrequencyParam;
         private EffectParameter _marbleVeinWarpParam;
@@ -898,6 +900,17 @@ namespace Prazsky.Core.Render
         public float BubbleTintStrength { get; set; } = 1.4f;
 
         /// <summary>
+        /// How much more of the sky's light a <see cref="BallShading.Bubble"/> ball's dye passes where the shell faces the
+        /// sun and nothing shades it (#1374): the meadow's figure there, 0 (skipped) in every other scene.
+        /// <c>Prazsky.BS3D.BallRenderSet.ApplyScene</c> states it from <see cref="MeadowSceneConfig.BubbleSun"/>;
+        /// <c>BallBubble.fxh</c> holds the why.
+        /// </summary>
+        public float BubbleSun { get; set; }
+
+        /// <summary>How much of the sky's light a bubble's dye passes everywhere beside <see cref="BubbleSun"/> (#1374).</summary>
+        public float BubbleSunSky { get; set; } = 1f;
+
+        /// <summary>
         /// What the film hides where it is seen face-on, before the rim adds its own — and the figure that
         /// decides whether a ball's colour is nameable, since what a film does <i>not</i> hide is the backdrop
         /// arriving untinted. <c>Prazsky.BS3D.BallRenderSet.BUBBLE_BODY_OPACITY</c> is the one that states it
@@ -1447,6 +1460,8 @@ namespace Prazsky.Core.Render
             _bubbleShellParam = _effect.Parameters["BubbleShell"];
             _bubbleFilmThicknessParam = _effect.Parameters["BubbleFilmThickness"];
             _bubbleTintStrengthParam = _effect.Parameters["BubbleTintStrength"];
+            _bubbleSunParam = _effect.Parameters["BubbleSun"];
+            _bubbleSunSkyParam = _effect.Parameters["BubbleSunSky"];
             _bubbleBodyOpacityParam = _effect.Parameters["BubbleBodyOpacity"];
             _marbleVeinFrequencyParam = _effect.Parameters["MarbleVeinFrequency"];
             _marbleVeinWarpParam = _effect.Parameters["MarbleVeinWarp"];
@@ -2070,6 +2085,8 @@ namespace Prazsky.Core.Render
                         _bubbleFilmThicknessParam.SetValue(BubbleFilmThickness);
                         _bubbleTintStrengthParam.SetValue(BubbleTintStrength);
                         _bubbleBodyOpacityParam.SetValue(BubbleBodyOpacity);
+                        _bubbleSunParam.SetValue(BubbleSun);
+                        _bubbleSunSkyParam.SetValue(BubbleSunSky);
                         break;
 
                     case BallShading.Hollow:

@@ -137,6 +137,16 @@ The owner, on the shade's captures: the meadow was "very light, even overexposed
 - **Not taken:** the cast shadows' `ShadowStrength` 0.97 (0.9) with the crown's `CROWN_SUN_SHADE` 0.75 (0.55) takes that shade to 0.22. The pipeline's exposure, lowered, darkens the sky and the island with the grass.
 - The figures cost nothing: no program changed.
 
+## The bubbles in the sun (#1374)
+
+The meadow's chapter hangs glass bubbles. Elsewhere a bubble's dye passes the sky behind it as one brightness over the whole ball ([the ball styles](../rendering/ball-styles.md)), and under this sun that made the bubbles the one thing in the scene with no lit side: an even, pale glow beside trees and grass the sun shapes.
+
+- **Here the sun shapes that light** (`MeadowSceneConfig.BubbleSun` 0.6, `BubbleSunSky` 0.6; "the meadow's sun in the dye" in `BallBubble.fxh`). The dye passes 0.6 of it everywhere and up to 0.6 more where the shell faces the sun and nothing shades it: wrapped past the terminator (`BubbleSunWrap` 0.5), under the key's own shadow (the plate's and the cluster's). So a ball runs from 0.6 of the old glow on its shaded side and in the cluster's shade to 1.2 of it full in the sun. The far wall takes it on its outward normal, so a ball the sun stands behind is lit through.
+- **Only here.** `BallRenderSet.ApplyScene` hands it over beside the metal's neon (#1353, [the neon city](neon-city.md)), and every other scene states 0, which the shader's `[branch]` skips: a desert and a neon city capture of `main` and of this are identical to the byte. The Potato path draws its own bubble and does not take it.
+- ⚠ **A share of the sky's light, not the sun's luminance.** Added as the sun's own light (0.3 of its luminance over 0.6 of the sky), the yellow dye facing the sun went to cream under the tonemap and stood beside the white.
+- **The thirteen colours** (`palette.ps1 -Whole`, cue off; the Testbed's `Thirteen_Colors.json balls=bubble sky=1 fov=42.86 nopost nooverc weather=clear`, six shots a side). With the sun behind the camera (`campos=0,4.5,-28`) the tightest pair is 13.9 to 15.1 dE (blue/silver, 12.2 to 13.2 without it). Against the sun (`campos=0,4.5,28`) it is 14.5 to 16.9 (brown/olive; without it 15.4 to 16.9, brown/olive 17.7 to 20.2). White/yellow is 1 to 2 dE closer from both sides (15.6 and 17.8 at the closest). The detail check (`ball-detail.py --check 0.9,1.1`, cue on) reads 0.99 (1.00 without it).
+- **Cost: +0.03 to +0.05 ms a frame.** Measured as three alternated pairs against `main` in the Testbed Release build: `Maps/Full.json scene=meadow sky=1 balls=bubble width=3840 height=1500 ssaa=2 fpscap=1000 at=3:F10`, a thousand bubbles, 6.88 to 6.90 ms against 6.93 to 6.94, and the sign held in all three. The bubble's two programs are 11 slots longer at one temporary register fewer (`fxc` ps_5_0, `/Gec`). The OpenGL ES compile passes.
+
 ## The shade the planting lays (#1340)
 
 The owner: "the scene seems to me to lack shadows". The sun's map gives each thing its cast shadow on the side away from the sun, and nothing else: a shrub, a bale or a hedgerow stood on the grass with no darkening at its foot, a crown's dappled shadow let through about 0.59 of the sun, and past the map's reach (about 208 units ahead of the lens) the old trees threw no shadow at all.

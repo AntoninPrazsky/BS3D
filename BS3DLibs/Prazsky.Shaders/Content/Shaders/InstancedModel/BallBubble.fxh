@@ -122,6 +122,22 @@ static const float BubbleGrazingClamp = 0.2;
 //only see one of, and it is false of a pile you can see all the way into.
 static const float BubbleOcclusionPower = 2.0;
 
+//THE MEADOW'S SUN IN THE DYE (#1374). Everywhere else the film's dye passes the sky behind it as one brightness over
+//the whole ball, and under the meadow's sun that left the bubbles the one thing in the scene with no sunlit side: an
+//even, pale glow, flatter and lighter than the trees and the grass that same sun shapes. There the sun SHAPES that
+//light rather than adding its own: the dye passes BubbleSunSky of it everywhere and BubbleSun more where the shell
+//faces the sun and nothing shades it (the key's own shadow, the plate's and the cluster's), so a bubble has a lit and a
+//shaded side, and one in the cluster's shade is darker, as everything round it is. A share and not the sun's
+//luminance, deliberately: added as the sun's own light, the yellow dye facing the sun went to cream under the
+//tonemap, beside the white. 0 skips it, and every scene but the meadow states 0, so no other scene changes by a
+//pixel. Both are MeadowSceneConfig's, through BallRenderSet.ApplyScene.
+float BubbleSun;
+float BubbleSunSky;
+
+//How far round the terminator the sun reaches in the dye: a translucent body takes light past the line a solid
+//one stops at, so the shaded side is never a cut. 0 would be a plain Lambert, 1 lights all but the far pole.
+static const float BubbleSunWrap = 0.5;
+
 //One lamp's pinpoint on the film. The rig's own AddLight is not it: that is Blinn-Phong over the vinyl's
 //SpecularPower with a Lambert diffuse beside it, and a film has neither - it mirrors, and everything else
 //it does with light it does by transmitting.
@@ -197,8 +213,9 @@ float4 BubbleShade(PatternVertexShaderOutput input, bool motifCue, ColourCuePain
 
     //The lamps' pinpoints, the key one under the weather like every other surface in the scene.
     float3 hotspot = 0;
+    float keySunlight = KeySunlight(input.WorldPosition, normal);
     AddBubbleHighlight(normalize(KeyLightPosition - input.WorldPosition),
-        DirLight0SpecularColor * KeySunlight(input.WorldPosition, normal), normal, eyeVector, hotspot);
+        DirLight0SpecularColor * keySunlight, normal, eyeVector, hotspot);
     AddBubbleHighlight(-DirLight1Direction, DirLight1SpecularColor, normal, eyeVector, hotspot);
     AddBubbleHighlight(-DirLight2Direction, DirLight2SpecularColor, normal, eyeVector, hotspot);
     hotspot *= DirLightStrength * BubbleGlossStrength * occlusion;
@@ -259,6 +276,18 @@ float4 BubbleShade(PatternVertexShaderOutput input, bool motifCue, ColourCuePain
     if (motifCue) dyed = ColourCueDye(ColourCueMotif(direction, footprint, cue), cue);
 
     float3 through = (skyThrough * alpha + lampThrough) * dyed * BubbleTintStrength * occlusion;
+
+    //The meadow's sun in the dye (see BubbleSun). On the geometric normal and not the turned one: the far wall's
+    //sunlit side is the one the sun reaches from outside, seen through the near wall, which is what keeps a ball the
+    //sun stands behind lit through.
+    [branch]
+    if (BubbleSun > 0)
+    {
+        float towardsSun = dot(normalize(input.WorldNormal), normalize(KeyLightPosition - input.WorldPosition));
+        float lit = saturate((towardsSun + BubbleSunWrap) / (1.0 + BubbleSunWrap));
+
+        through *= BubbleSunSky + BubbleSun * lit * keySunlight;
+    }
 
     //AND THE EDGE, which is what actually makes a bubble a bubble rather than a tinted disc. Along the
     //silhouette the eye looks the long way ALONG the film, and the same path length that makes it opaque
