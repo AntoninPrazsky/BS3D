@@ -20,6 +20,13 @@ Pravidla:
 
 ---
 
+## 2026-12-14 — #1368 Neon City: hrany desek azurová nahoře, purpurová dole — desktop RDT-PC, Claude Code
+
+- Hotovo: #1368, volba majitele „obě barvy“. `RoundedBrush.EdgeTintTop`/`EdgeTintFoot` místo jednoho `EdgeTint`; Neon City bere `NeonLook.Cyan` a `Magenta`, patu zvedá `EdgeFootGain` 4 na světlo horní hrany (pata má čtvrtinu). Jen UI: koule a pohár beze změny.
+- Vzorky (výsledek, 1920×1080): horní hrana (154,149,145) → (88,142,146), pata (70,63,56) → (125,59,104); Louka beze změny.
+- ⚠ `scene=desert settings` bere dóm 13, ne oblohu kapitoly; kontrola ostatních scén přes jejich první level (`level=21 result`).
+- Otevřené: verdict-eye.
+
 ## 2026-12-14 — #1369 Neon City: LED pásek místo pruhu přes okna — desktop RDT-PC, Claude Code
 
 - Hotovo: #1369, volba majitele „tenký LED pásek“. `NeonStrip` v `City.fxh` (CityPS i CityFarPS): čára kontrastní barvy na hraně patra v parapetu mezi dvěma řadami oken, ±0,09 j., nejvýš 0,8 poloviny parapetu, takže nikdy nesahá na sklo; třetina věží, výška hashovaná a přichycená k nejbližší hraně řad boxu. Box-filtr přes pixel.

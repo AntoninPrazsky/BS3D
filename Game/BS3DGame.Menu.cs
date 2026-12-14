@@ -396,6 +396,11 @@ namespace BS3D
         //fifths, with the edges' light (MENU_EDGE_TOP, MENU_PLATE_EDGE_TOP) a fifth up so the hue has light to lean
         private const float MENU_EDGE_SCENE_SHARE = 0.8f;
 
+        //How much the foot's light is lifted where the scene lays a colour pair on the edges (RoundedBrush.EdgeFootGain,
+        //the neon city's cyan and magenta, #1368): the top's light over the foot's (MENU_EDGE_TOP over MENU_EDGE_BOTTOM,
+        //72 over 18; the plate's 84 over 22), so the magenta foot is as bright a line as the cyan top
+        private const float MENU_EDGE_PAIRED_FOOT_GAIN = 4f;
+
         //THE PRIMARY ACTION (#1305): "the primary action should dominate at a glance". A light slab under dark type, the one
         //control of a page that is not a grey step off the plate: the result page's Next Level (or Retry, where it leads),
         //where the secondary ways on stand side by side under it. Its lip is a light top edge and a dark foot, the glass

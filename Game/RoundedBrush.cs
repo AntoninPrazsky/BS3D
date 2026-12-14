@@ -26,8 +26,9 @@ namespace BS3D
     /// <para>
     /// <b>Shared state, set by the host and read as the slab is drawn</b>, so a brush stays one built-once recipe (the focus
     /// highlight swaps the menu's brushes by identity, and a brush per frame is an allocation per entry): <see cref="Scale"/>,
-    /// the menu's design units to pixels, so the corners grow with the type; and <see cref="EdgeTint"/>, the scene's hue the
-    /// edges are laid in. A slab smaller than two radii takes the largest radius it holds.
+    /// the menu's design units to pixels, so the corners grow with the type; and <see cref="EdgeTintTop"/>,
+    /// <see cref="EdgeTintFoot"/> and <see cref="EdgeFootGain"/>, the scene's hues the edges are laid in. A slab smaller
+    /// than two radii takes the largest radius it holds.
     /// </para>
     /// </summary>
     internal sealed class RoundedBrush : IBrush
@@ -36,10 +37,20 @@ namespace BS3D
         internal static float Scale = 0.5f;
 
         /// <summary>
-        /// What every edge is multiplied by: white, or the scene's hue laid lightly over it (<c>BS3DGame.ApplySkyLighting</c>,
-        /// <see cref="SceneEdgeTint"/>). The fill is never tinted: the slab's tone is what the type is read against.
+        /// What the edge along the top is multiplied by, and what the edge along the foot is: white, or the scene's hue laid
+        /// lightly over it (<c>BS3DGame.ApplySkyLighting</c>, <see cref="SceneEdgeTint"/>), the sides ramping from one to the
+        /// other. One hue on both in every scene but the neon city, which lays its own pair, cyan along the top and magenta
+        /// along the foot, as neon tubes come in pairs (#1368). The fill is never tinted: the slab's tone is what the type
+        /// is read against.
         /// </summary>
-        internal static Color EdgeTint = Color.White;
+        internal static Color EdgeTintTop = Color.White, EdgeTintFoot = Color.White;
+
+        /// <summary>
+        /// What the foot's light is multiplied by before its tint: 1, or more where the foot carries a colour of its own that
+        /// has to read (#1368). The foot is a quarter of the top's light, a rim lit from above, and a quarter of a magenta
+        /// line is no line; a foot that adds no light (the primary action's dark lip) stays dark at any gain.
+        /// </summary>
+        internal static float EdgeFootGain = 1f;
 
         /// <summary>
         /// The edge's width, in design units: 6, three pixels at 1080 lines, four and a half at 1600, six at 2160 (#1326, the
@@ -116,7 +127,7 @@ namespace BS3D
             (Texture2D disc, Texture2D ring) = Corners(r, quarters);
 
             bool edged = _edgeTop != default || _edgeBottom != default;
-            Color top = Tint(EdgeLight(_edgeTop), color), bottom = Tint(EdgeLight(_edgeBottom), color);
+            Color top = Tint(EdgeLight(_edgeTop, EdgeTintTop, 1f), color), bottom = Tint(EdgeLight(_edgeBottom, EdgeTintFoot, EdgeFootGain), color);
             Color sheen = Tint(_sheen, color), shade = Tint(_shade, color);
             int sheenReach = _sheen == default ? 0 : (int)(h * SHEEN_SHARE);
             int shadeReach = _shade == default ? 0 : (int)(h * SHADE_SHARE);
@@ -227,10 +238,17 @@ namespace BS3D
             }
         }
 
-        //An edge's colour in the scene's hue: its light (RGB) multiplied by the tint, its blocking (alpha) left as it is
-        private static Color EdgeLight(Color edge) => EdgeTint == Color.White
-            ? edge
-            : new Color(edge.R * EdgeTint.R / 255, edge.G * EdgeTint.G / 255, edge.B * EdgeTint.B / 255, edge.A);
+        //An edge's colour in the scene's hue: its light (RGB) multiplied by the gain and the tint, its blocking (alpha) left as
+        //it is. At a gain of 1 the integer arithmetic every scene's edges were measured with (menu-look.md)
+        private static Color EdgeLight(Color edge, Color tint, float gain)
+        {
+            if (gain != 1f) edge = new Color((int)MathF.Min(255f, edge.R * gain), (int)MathF.Min(255f, edge.G * gain),
+                (int)MathF.Min(255f, edge.B * gain), edge.A);
+
+            return tint == Color.White
+                ? edge
+                : new Color(edge.R * tint.R / 255, edge.G * tint.G / 255, edge.B * tint.B / 255, edge.A);
+        }
 
         //FlatBrush's arithmetic: the brush's colour scaled channel by channel by the tint the widget draws with
         private static Color Tint(Color brush, Color tint) => tint == Color.White

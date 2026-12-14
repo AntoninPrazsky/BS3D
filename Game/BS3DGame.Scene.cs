@@ -581,8 +581,19 @@ namespace BS3D
             _rig.SetSky(_sky, _scene);
 
             //The menu's glass edges lean into the scene's hue (#1305): the dome's back light made vivid, the accent the
-            //result page's cup takes its rim in (#1310), laid lightly over the edges' white
-            RoundedBrush.EdgeTint = RoundedBrush.SceneEdgeTint(SkyLightRig.PresentedAccent(_rig.BackTint), MENU_EDGE_SCENE_SHARE);
+            //result page's cup takes its rim in (#1310), laid lightly over the edges' white. The neon city's back light is
+            //its overcast's brownish grey, nothing of the cyan and magenta the city is lit in, so its edges take the city's
+            //own pair (#1368): cyan along the top, magenta along the foot, the foot lifted to the top's light. The edges
+            //only: the balls' rim and the cup's keep the rig's back light.
+            Color sceneTint = RoundedBrush.SceneEdgeTint(SkyLightRig.PresentedAccent(_rig.BackTint), MENU_EDGE_SCENE_SHARE);
+            bool neonPair = _scene == SceneKind.NeonCity;
+            RoundedBrush.EdgeTintTop = neonPair
+                ? RoundedBrush.SceneEdgeTint(SkyLightRig.PresentedAccent(_cityConfig.NeonLook.Cyan.ToVector3()), MENU_EDGE_SCENE_SHARE)
+                : sceneTint;
+            RoundedBrush.EdgeTintFoot = neonPair
+                ? RoundedBrush.SceneEdgeTint(SkyLightRig.PresentedAccent(_cityConfig.NeonLook.Magenta.ToVector3()), MENU_EDGE_SCENE_SHARE)
+                : sceneTint;
+            RoundedBrush.EdgeFootGain = neonPair ? MENU_EDGE_PAIRED_FOOT_GAIN : 1f;
 
             foreach (InstancedModelRenderer renderer in SkyLitRenderers()) _rig.ApplyTo(renderer);
 
