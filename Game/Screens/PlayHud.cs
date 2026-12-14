@@ -773,6 +773,13 @@ namespace BS3D.Screens
         private const int PROFILE_HEIGHT = 1300;
         private const int PROFILE_MARGIN = HUD_MARGIN;       //clears the frame edge like the corner text does
 
+        /// <summary>
+        /// The right edge of the cluster profile's panel, in pixels: what a touch screen's precise-aim button stands past when the
+        /// sides are swapped and it is on the left (#1051, <c>GameplayScreen.TouchPreciseCentre</c>). The panel's own place, as
+        /// <see cref="DrawClusterProfile"/> puts it.
+        /// </summary>
+        internal int ProfileRight => Scaled(PROFILE_MARGIN) + Platform.DisplayRefresh.CutoutLeft + Scaled(PROFILE_WIDTH);
+
         //How much of an in-flight ball's marker is hollowed out to make it a ring. Enough that the ring reads as
         //an outline rather than as a slightly dented disc, little enough that the type colour still carries.
         private const float PROFILE_FLIGHT_RING = 0.42f;
