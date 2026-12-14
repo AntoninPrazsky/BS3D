@@ -701,9 +701,10 @@ namespace BS3D.Screens
         //there would show the cut over the floor, and flies the cluster's pass instead.
 
         //The approach is long because the lens climbs from beside the island to high over the plate; the close leg is the
-        //descent (GlassPass.DESCENT_SHARE of it) and the time at the glass; the retreat climbs as it pulls out
+        //descent (GlassPass.DESCENT_SHARE of it), the look straight down and the slanted beat (GlassPass.SLANT_FROM on, #1372,
+        //which made it five seconds longer); the retreat climbs as it pulls out
         private const float GLASS_APPROACH_SECONDS = 5f, GLASS_APPROACH_JITTER_SECONDS = 2f;
-        private const float GLASS_CLOSE_SECONDS = 14f, GLASS_CLOSE_JITTER_SECONDS = 6f;
+        private const float GLASS_CLOSE_SECONDS = 19f, GLASS_CLOSE_JITTER_SECONDS = 6f;
         private const float GLASS_RETREAT_SECONDS = 6f, GLASS_RETREAT_JITTER_SECONDS = 3f;
 
         //How high over the plate's top face the descent ends (rolled): near enough that two or three of the cut's diamonds
@@ -730,7 +731,7 @@ namespace BS3D.Screens
         private float _glassBearing;
         private float _glassSwing;
         private bool _glassSwingSet;
-        private float _glassPlateTop, _glassCableReach, _glassCeilingY, _glassRoofY = NO_ROOF_Y;
+        private float _glassPlateTop, _glassCableX, _glassCableZ, _glassCeilingY, _glassRoofY = NO_ROOF_Y;
 
         //How much of the middle of the close frame has the hung map's balls under it (GlassPass.Cover, #1324), solved once a map
         private float _glassCover;
@@ -1151,12 +1152,14 @@ namespace BS3D.Screens
             _glassSwingSet = false;
             _glassBearing = GlassPass.FirstBearing(_angle + WIDE_ROTATION_SPEED * _glassApproachSeconds);
             _glassPlateTop = _hungFraming.PlateTopY;
-            _glassCableReach = _hungFraming.CableReach;
+            _glassCableX = _hungFraming.CableX;
+            _glassCableZ = _hungFraming.CableZ;
             _glassCeilingY = _glassRoofY - GlassPass.ROOF_AIR;
 
             Console.WriteLine($"[orbit] glass pass: plate top y {_glassPlateTop:F1}"
                 + $", height {GlassFarHeight():F1} to {MathF.Min(_glassNearHeight, GlassFarHeight()):F1}"
                 + $", over side {MathHelper.ToDegrees(MathHelper.WrapAngle(_glassBearing)):F0} deg turning {MathHelper.ToDegrees(GlassPass.TURN):F0}"
+                + $", then {MathHelper.ToDegrees(GlassPass.SLANT):F0} deg off the normal from {MathF.Min(_glassNearHeight, GlassFarHeight()) * GlassPass.SLANT_BACK:F1}"
                 + $", {_glassCover:P0} of the middle over balls"
                 + $", legs {_glassApproachSeconds:F1} / {_glassCloseSeconds:F1} / {_glassRetreatSeconds:F1} s"
                 + (Game.RefractsCeiling ? "" : ", the pane not bending"));
@@ -1183,8 +1186,8 @@ namespace BS3D.Screens
 
         /// <summary>
         /// Blends the wide pose just solved towards the lens over the glass (#1214), by <paramref name="closeness"/>: the pose is
-        /// <see cref="GlassPass.Pose"/> at the height <see cref="GlassPass.Depth"/> says and the bearing the quarter turn has
-        /// reached, and the blend is <see cref="GlassPass.Blend"/>'s, polar about the axis like the gun's.
+        /// <see cref="GlassPass.Fly"/>'s (the descent and the quarter turn, then the slanted beat, #1372), and the blend is
+        /// <see cref="GlassPass.Blend"/>'s, polar about the axis like the gun's.
         /// <para>
         /// <b>The plate is eased, not read.</b> What the lens looks down at is the higher of the plate that hangs and the one the
         /// framing is drifting to, and the nearer of their cables: a map the level picker asks for while the lens is over the
@@ -1202,16 +1205,14 @@ namespace BS3D.Screens
 
             float ease = 1f - MathF.Exp(-elapsed / CLEARING_EASE_SECONDS);
             _glassPlateTop = MathHelper.Lerp(_glassPlateTop, MathF.Max(_framing.PlateTopY, _hungFraming.PlateTopY), ease);
-            _glassCableReach = MathHelper.Lerp(_glassCableReach, MathF.Min(_framing.CableReach, _hungFraming.CableReach), ease);
+            _glassCableX = MathHelper.Lerp(_glassCableX, MathF.Min(_framing.CableX, _hungFraming.CableX), ease);
+            _glassCableZ = MathHelper.Lerp(_glassCableZ, MathF.Min(_framing.CableZ, _hungFraming.CableZ), ease);
             _glassCeilingY = MathHelper.Lerp(_glassCeilingY, _glassRoofY - GlassPass.ROOF_AIR, ease);
 
             float far = GlassFarHeight();
             float since = _flightClock - _wideSeconds;
-            float height = GlassPass.HeightAt(far, MathF.Min(_glassNearHeight, far),
-                GlassPass.Depth(since, _glassApproachSeconds, _glassCloseSeconds, _glassRetreatSeconds));
-            float bearing = _glassBearing + GlassPass.TURN * GlassPass.Turn(since, _glassApproachSeconds, _glassCloseSeconds);
-
-            GlassPass.Pose(_glassPlateTop, _glassCableReach, height, bearing, out Vector3 lens, out Vector3 aim);
+            GlassPass.Fly(since, _glassApproachSeconds, _glassCloseSeconds, _glassRetreatSeconds, far, MathF.Min(_glassNearHeight, far),
+                _glassPlateTop, _glassCableX, _glassCableZ, _glassBearing, out Vector3 lens, out Vector3 aim, out float bearing);
 
             //The bearing of the lens over the glass off the wide turn's, continuous, and the shorter way round when the pass begins
             float raw = bearing - _angle;

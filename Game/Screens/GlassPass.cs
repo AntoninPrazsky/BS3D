@@ -39,6 +39,14 @@ namespace BS3D.Screens
     /// the side nearest the lens (<see cref="FirstBearing"/>), turns a quarter of the way round while it descends
     /// (<see cref="TURN"/>), and leaves over the middle of the next side, where the nearest cable is half a side away.
     /// </para>
+    /// <para>
+    /// <b>Then it looks at the glass at an angle</b> (#1372, the owner: once the camera has come close and looks down from above,
+    /// it should go back a little and look at the ceiling from an angle as well, so the refraction stands out). After the look
+    /// straight down the lens backs off up and out through the middle of that side to look <see cref="SLANT"/> off the plate's
+    /// normal at its centre, and drifts along the side (<see cref="SLANT_DRIFT"/>), so what each facet of the cut bends moves
+    /// across the cluster; the retreat then climbs out of that pose (<see cref="Fly"/>). Straight down the cut is a pattern over
+    /// the balls; at an angle the shift of each facet stands out against the island and the cluster below.
+    /// </para>
     /// </summary>
     internal static class GlassPass
     {
@@ -67,10 +75,39 @@ namespace BS3D.Screens
         public const float FAR_SHARE = 0.55f;
 
         /// <summary>
-        /// How much of the close leg the descent takes; the rest is spent at the near height, still turning, where the cut
-        /// and what it bends fill the frame.
+        /// How much of the close leg the descent takes; then the lens stays at the near height, still turning, where the cut
+        /// and what it bends fill the frame, until the slanted beat (<see cref="SLANT_FROM"/>). Half of a close leg made longer
+        /// for that beat (#1372), so the descent runs about as long as it did at 0.7 of the old one.
         /// </summary>
-        public const float DESCENT_SHARE = 0.7f;
+        public const float DESCENT_SHARE = 0.5f;
+
+        /// <summary>
+        /// How far off the plate's normal the slanted beat looks at its centre (#1372): the middle of the 35 to 55 degrees the
+        /// issue asked for. The cut's bend fades only past 78 degrees (<c>Glass.fxh</c>), so at this it is at full strength.
+        /// </summary>
+        public static readonly float SLANT = MathHelper.ToRadians(45f);
+
+        /// <summary>
+        /// How far from the plate's centre the slanted lens stands, as a multiple of the near height: "back a little". 6.3 to
+        /// 10.8 units over the rolled near heights, with the cut's diamonds still large in the frame; Medium's higher near
+        /// height (<c>GLASS_NEAR_HEIGHT_MEDIUM</c>) takes it further, where the frame is the cheaper for it.
+        /// </summary>
+        public const float SLANT_BACK = 1.8f;
+
+        /// <summary>
+        /// Where in the close leg the slanted beat begins, as a share of it: the descent is over at <see cref="DESCENT_SHARE"/>,
+        /// the look straight down holds until here (3.4 to 4.6 s over the rolled legs), and the quarter turn ends here at rest.
+        /// </summary>
+        public const float SLANT_FROM = 0.68f;
+
+        /// <summary>How much of the close leg the move up and out to the slanted pose takes (3 to 4 s), smoothstepped.</summary>
+        public const float SLANT_RISE = 0.16f;
+
+        /// <summary>
+        /// How far each way along the side the slanted lens drifts, in units: from one side of the middle to the other across
+        /// the beat and the retreat's climb, held <see cref="CABLE_AIR"/> off the side's cables.
+        /// </summary>
+        public const float SLANT_DRIFT = 2.5f;
 
         /// <summary>How far round the axis the lens turns across the close leg: a quarter, from the middle of one side to the next.</summary>
         public static readonly float TURN = MathHelper.PiOver2;
@@ -129,9 +166,37 @@ namespace BS3D.Screens
         /// </summary>
         public const float CLIMB_SHARE = 0.6f;
 
-        /// <summary>How far through its quarter turn the pass is (<see cref="TURN"/>): across the close leg, at rest at both ends.</summary>
+        /// <summary>
+        /// How far through its quarter turn the pass is (<see cref="TURN"/>): across the close leg up to the slanted beat
+        /// (<see cref="SLANT_FROM"/>), at rest at both ends, so the lens backs off through the middle of a side.
+        /// </summary>
         public static float Turn(float since, float approach, float close) =>
-            MathHelper.SmoothStep(0f, 1f, MathHelper.Clamp((since - approach) / close, 0f, 1f));
+            MathHelper.SmoothStep(0f, 1f, MathHelper.Clamp((since - approach) / (close * SLANT_FROM), 0f, 1f));
+
+        /// <summary>
+        /// How far into the slanted beat the pass is (#1372): 0 through the descent and the look straight down, up to 1 across
+        /// <see cref="SLANT_RISE"/> of the close leg from <see cref="SLANT_FROM"/>, held to the close leg's end, and back to 0
+        /// across the retreat's climb (<see cref="CLIMB_SHARE"/>), as the height climbs back to the far one.
+        /// </summary>
+        public static float Slant(float since, float approach, float close, float retreat)
+        {
+            if (since <= approach) return 0f;
+
+            since -= approach;
+            if (since < close) return MathHelper.SmoothStep(0f, 1f, MathHelper.Clamp((since / close - SLANT_FROM) / SLANT_RISE, 0f, 1f));
+
+            return MathHelper.SmoothStep(1f, 0f, MathHelper.Clamp((since - close) / (retreat * CLIMB_SHARE), 0f, 1f));
+        }
+
+        /// <summary>
+        /// Where along the side the slanted lens is, from -1 to 1 (#1372): across the beat and the retreat's climb, at rest at
+        /// both ends, so it is still moving when the climb takes it and has stopped once the beat's weight is gone.
+        /// </summary>
+        public static float Drift(float since, float approach, float close, float retreat)
+        {
+            float from = approach + close * SLANT_FROM, to = approach + close + retreat * CLIMB_SHARE;
+            return MathHelper.SmoothStep(-1f, 1f, MathHelper.Clamp((since - from) / (to - from), 0f, 1f));
+        }
 
         /// <summary>
         /// The lens's height over the plate's top face at <paramref name="depth"/>: geometric between the two heights rather
@@ -169,6 +234,68 @@ namespace BS3D.Screens
 
             lens = outward * offset + Vector3.Up * (plateTopY + height);
             target = -outward * (reach - offset) + Vector3.Up * plateTopY;
+        }
+
+        /// <summary>
+        /// The slanted beat's lens and aim (#1372): <paramref name="distance"/> from the plate's centre at <see cref="SLANT"/>
+        /// off its normal, out over the middle of the side at <paramref name="bearing"/> (a multiple of a right angle, as
+        /// <see cref="FirstBearing"/> and <see cref="TURN"/> keep it), and <paramref name="drift"/> (-1 to 1) of
+        /// <see cref="SLANT_DRIFT"/> along that side, held <see cref="CABLE_AIR"/> inside its cables (<paramref name="cableX"/>,
+        /// <paramref name="cableZ"/>). The aim follows half the drift, so the lens moves along the side and the look turns a
+        /// little with it.
+        /// </summary>
+        public static void SlantPose(float plateTopY, float cableX, float cableZ, float distance, float bearing, float drift,
+            out Vector3 lens, out Vector3 target)
+        {
+            Vector3 outward = new(MathF.Cos(bearing), 0f, MathF.Sin(bearing));
+            Vector3 along = new(-outward.Z, 0f, outward.X);
+
+            //The side's own cables stand this far along it either way of its middle
+            float halfSide = MathF.Abs(outward.X) > MathF.Abs(outward.Z) ? cableZ : cableX;
+            float slide = drift * MathF.Min(SLANT_DRIFT, MathF.Max(halfSide - CABLE_AIR, 0f));
+
+            lens = outward * (distance * MathF.Sin(SLANT)) + along * slide + Vector3.Up * (plateTopY + distance * MathF.Cos(SLANT));
+            target = along * (slide * 0.5f) + Vector3.Up * plateTopY;
+        }
+
+        /// <summary>
+        /// The lens over the plate and its aim at <paramref name="since"/> into the excursion, and the lens's own bearing about
+        /// the axis, which <see cref="Blend"/> steers by: the descent and the quarter turn (<see cref="Pose"/> at
+        /// <see cref="Depth"/>'s height between <paramref name="far"/> and <paramref name="near"/>), mixed by
+        /// <see cref="Slant"/> with the slanted beat (<see cref="SlantPose"/>) over the side the turn has reached. The slanted
+        /// lens stands <see cref="SLANT_BACK"/> near heights from the centre, never higher over the face than the far height
+        /// (which is under the roof), and in the retreat it climbs with the height. The one composition the front end flies and
+        /// the tests fly.
+        /// </summary>
+        public static void Fly(float since, float approach, float close, float retreat, float far, float near, float plateTopY,
+            float cableX, float cableZ, float firstBearing, out Vector3 lens, out Vector3 target, out float lensBearing)
+        {
+            float height = HeightAt(far, near, Depth(since, approach, close, retreat));
+            float bearing = firstBearing + TURN * Turn(since, approach, close);
+            Pose(plateTopY, MathF.Sqrt(cableX * cableX + cableZ * cableZ), height, bearing, out lens, out target);
+
+            float slant = Slant(since, approach, close, retreat);
+            if (slant > 0f)
+            {
+                float distance = MathF.Min(near * SLANT_BACK, far / MathF.Cos(SLANT));
+                SlantPose(plateTopY, cableX, cableZ, distance, bearing, Drift(since, approach, close, retreat),
+                    out Vector3 slantLens, out Vector3 slantTarget);
+
+                //The retreat climbs out of the beat as it climbed out of the look straight down: the slanted lens rises with the
+                //height while the beat's weight goes. Mixed at its own height instead, it stood further out than the lens over
+                //the glass and lower, and the closeness's fall brought it down past the rim of the plate under a low roof
+                //(Helix, Bolt; GlassPassTests)
+                slantLens.Y = MathF.Max(slantLens.Y, lens.Y);
+
+                lens = Vector3.Lerp(lens, slantLens, slant);
+                target = Vector3.Lerp(target, slantTarget, slant);
+            }
+
+            //The lens's own bearing, read off the side's: Pose stands it out along the bearing and the drift moves it along the
+            //side, never past the axis, so it is within a quarter turn of the side's
+            Vector3 outward = new(MathF.Cos(bearing), 0f, MathF.Sin(bearing));
+            Vector3 along = new(-outward.Z, 0f, outward.X);
+            lensBearing = bearing + MathF.Atan2(Vector3.Dot(lens, along), Vector3.Dot(lens, outward));
         }
 
         /// <summary>

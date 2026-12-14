@@ -20,6 +20,13 @@ Pravidla:
 
 ---
 
+## 2026-12-14 — #1372 průlet menu nad sklem: šikmý pohled po kolmém — desktop RDT-PC, Claude Code
+
+- Hotovo: #1372. Po sestupu a pohledu kolmo dolů (SLANT_FROM 0,68 blízké fáze) kamera couvne nahoru a ven středem strany na 45° od normály, 1,8× výšky blízko od středu desky, a pluje ±2,5 j. podél strany; ústup z toho stoupá. `GlassPass.Fly` skládá pózu pro obrazovku i testy. Blízká fáze 14 → 19 s, sestup DESCENT_SHARE 0,5.
+- Cena: šikmý snímek je levnější než kolmý (Louka 17,1 → 13,9 ms, Neon City 19,3 → 16,5 ms, Ultra 3840×1500).
+- ⚠ Šikmá čočka namíchaná ve vlastní výšce v ústupu klesla pod nízkou střechou přes okraj desky (Helix, Bolt); stoupá s výškou.
+- Otevřené: verdict-eye.
+
 ## 2026-12-14 — #1368 Neon City: hrany desek azurová nahoře, purpurová dole — desktop RDT-PC, Claude Code
 
 - Hotovo: #1368, volba majitele „obě barvy“. `RoundedBrush.EdgeTintTop`/`EdgeTintFoot` místo jednoho `EdgeTint`; Neon City bere `NeonLook.Cyan` a `Magenta`, patu zvedá `EdgeFootGain` 4 na světlo horní hrany (pata má čtvrtinu). Jen UI: koule a pohár beze změny.
