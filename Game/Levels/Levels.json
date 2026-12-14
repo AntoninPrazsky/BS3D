@@ -493,9 +493,9 @@
       "file": "Spark.json",
       "name": "Spark",
       "block": "The Reveal",
-      "shots": 42,
+      "shots": 28,
       "minStars": 79,
-      "ceilingStep": 8,
+      "ceilingStep": 7,
       "par": 30
     },
     {

@@ -415,8 +415,10 @@ namespace BS3D.Tools.LevelGen
             Sky = 13,
             Music = MUSIC_REVEAL,
                 Balls = BALLS_REVEAL,
-            Shots = 42,
-            CeilingStep = 8,
+            //28 and the glass every 7 since #1278 (42 and 8 before), while the prototype Brilliant is played under this
+            //entry: the play probe clears it in 25 (19 to 34), and a budget is the probe's median and three
+            Shots = 28,
+            CeilingStep = 7,
             Payoff = (x, z, r, ang, i, depth) => SparkPart(x, z, i) >= 2,   //the star and its threads
             OccupiedBlock = (x, z, i, depth) => SparkPart(x, z, i) != 0,
             BlockColour = SparkColour,
