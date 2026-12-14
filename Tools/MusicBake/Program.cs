@@ -658,7 +658,7 @@ namespace BS3D.Tools.MusicBake
 
             //The post-codec peak (#919): the table's own peak column is the decoded 16 bits, which the decoder's clip cut at full scale
             if (highestTrack != null)
-                Console.WriteLine($"Post-codec peak: {overshooting} of {files.Count} over full scale before any gain; the highest {Db(highestPeak):+0.00} dBFS ({highestTrack}), "
+                Console.WriteLine($"Post-codec peak: {overshooting} of {files.Count} over full scale before any gain; the highest {Db(highestPeak):+0.00;-0.00} dBFS ({highestTrack}), "
                     + $"against the +{Db(MusicLevels.MAX_CODEC_PEAK):0.00} the game's {MusicLevels.DECODE_HEADROOM_DB:0.0} dB decode headroom absorbs");
 
             return read ? 0 : 1;
