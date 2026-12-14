@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-14 — #1051 tlačítko přesného míření; #1373 zavřeno; #1374 výchozí měření — desktop RDT-PC, Claude Code
+
+- **#1051:** s *Aim on the right* stálo tlačítko přesného míření přes profil levelu vlevo. Teď stojí hned za jeho pravým okrajem (`PlayHud.ProfileRight`), ve stejné výšce (5f4bdc13). Ověřeno snímky na Cannonball a Belfry.
+- **#1373 zavřeno:** obsah, Settings, telefon i Pi jsou ověřené (Pi ověřilo sezení BS3DServer). Zvuk na Pi nikdo neposlouchal.
+- **#1374:** změřena paleta zbylých pěti dvojic, jen páry, které kapitola opravdu věší (komentář v issue). Nejtěsnější je black/silver 4,1 dE v Key (mramor pod polární září), pak red/orange: drahokam 6,4, mramor 7,0, vlna 7,7.
+- ⚠ Lichá měření palety chytají periodický záblesk (všechno kromě černé zesvětlí); platí jen ustálené sudé snímky.
+- Otevřené: #1374 dalších šest scén; claim uvolněn.
+
 ## 2026-12-14 — #1379 písmo načítací obrazovky: Modern DOS 8x16 — desktop RDT-PC, Claude Code
 
 - Konzole má teď písmo **Modern DOS 8x16** (CC0 1.0, verze 20190101.02) místo Unscii. B má rovný pas jako na VGA. `console-font.py` čte pixely přímo z TTF.
