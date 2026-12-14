@@ -1467,7 +1467,7 @@ namespace BS3D.Screens
 
             //The "fire" chip for a player who has stopped (#925), over the aim point's own space: after the awards and the lost
             //streak's words, which cannot be up together with it (it needs ten seconds without a shot)
-            if ((parts & HudParts.Play) != 0) DrawFireHint(viewport, tutorial.OnGamepad, tutorial.OnTouch);
+            if ((parts & HudParts.Play) != 0) DrawFireHint(viewport, tutorial.OnGamepad, tutorial.OnTouch, tutorial.TouchAimOnRight);
 
             //The warning at the last three shots (#1292), where the lost streak's words stand and never with them (it waits for them)
             if ((parts & HudParts.Play) != 0) DrawLastShots(viewport);
@@ -3851,7 +3851,8 @@ namespace BS3D.Screens
 
         //For a player who has stopped in the first five levels: the fire button's glyph and one word, in the tutorial card's two
         //faces (the loudest standing type, the owner's rule that a cue ships at the bold end), at the card's size
-        //(HUD_FIRE_HINT_SIZE scales the pair), up for seconds and at the aim point, with an amber halo that beats once a second. The rules - when it
+        //(HUD_FIRE_HINT_SIZE scales the pair), up for seconds and at the aim point (on a touch hand over the firing half, #1377), with an amber
+        //halo that beats once a second. The rules - when it
         //comes, when it goes - are FireHint's; this draws what it reads. Design units like every other readout.
         private const float HUD_FIRE_HINT_SIZE = 1f;
         private const int HUD_FIRE_HINT_GAP = 36;
@@ -3872,7 +3873,7 @@ namespace BS3D.Screens
             _fireHintAge = age;
         }
 
-        private void DrawFireHint(Viewport viewport, bool onGamepad, bool onTouch)
+        private void DrawFireHint(Viewport viewport, bool onGamepad, bool onTouch, bool touchAimOnRight)
         {
             float presence = _fireHintPresence;
             if (presence <= 0.01f) return;
@@ -3895,9 +3896,17 @@ namespace BS3D.Screens
             float height = MathF.Max(glyphSize.Y, captionSize.Y) * scale;
 
             //Centred under the aim point, clear of the crosshair at its most swollen by the lost streak's own clearance (the
-            //crosshair's scale, StreakCues.ClearancePixels), the top edge fixed so the beat grows downwards, away from it
-            Vector2 origin = new(viewport.Width * 0.5f - width * 0.5f,
-                viewport.Height * 0.5f + StreakCues.ClearancePixels(viewport.Height));
+            //crosshair's scale, StreakCues.ClearancePixels), the top edge fixed so the beat grows downwards, away from it. On a
+            //touch hand over the half a tap fires on instead (FireHint.TouchCentre, #1377), swelling about its own middle
+            Vector2 origin;
+            if (onTouch)
+            {
+                (float x, float y) = FireHint.TouchCentre(viewport.Width, viewport.Height, touchAimOnRight);
+                origin = new Vector2(x - width * 0.5f, y - height * 0.5f);
+            }
+            else
+                origin = new Vector2(viewport.Width * 0.5f - width * 0.5f,
+                    viewport.Height * 0.5f + StreakCues.ClearancePixels(viewport.Height));
 
             Vector2 glyphAt = origin + new Vector2(0f, (height - glyphSize.Y * scale) * 0.5f);
             Vector2 captionAt = origin + new Vector2((glyphSize.X + gap) * scale, (height - captionSize.Y * scale) * 0.5f);

@@ -356,5 +356,22 @@ namespace BS3D.Tests
             tutorial.Update(0.1f, enabled: true, takeoverEngaged: false, levelDecided: true);
             Assert.False(tutorial.CardStands, "a decided level drops the queue (#700)");
         }
+
+        //#1377: on a phone the chip stood centred under the aim point, on the seam between the halves, and the owner followed it
+        //with the thumb that only aims. It must stand where a tap fires, on either setting of the sides, a quarter of the
+        //screen clear of the seam, and low enough to sit under the precise-aim button
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void On_touch_the_chip_stands_in_the_middle_of_the_half_a_tap_fires_on(bool aimOnRight)
+        {
+            const int width = 3168, height = 1440;
+            var touch = new TouchControls { AimOnRight = aimOnRight };
+            (float x, float y) = FireHint.TouchCentre(width, height, aimOnRight);
+
+            Assert.False(touch.OnAimingSide(new Microsoft.Xna.Framework.Vector2(x, y), width));
+            Assert.Equal(width * 0.25f, MathF.Abs(x - width * 0.5f), 3);
+            Assert.InRange(y / height, 0.5f, 0.8f);
+        }
     }
 }

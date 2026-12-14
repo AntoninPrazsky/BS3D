@@ -94,6 +94,23 @@ namespace BS3D.Screens
         /// <summary>How far a beat swells the chip at its peak, as a fraction of its size.</summary>
         internal const float BEAT_SWELL = 0.14f;
 
+        /// <summary>
+        /// How far down the screen the chip's middle stands on a touch hand (#1377), in screen heights: low in the firing half,
+        /// where a thumb rests on a phone held landscape, under the precise-aim button
+        /// (<c>GameplayScreen.TOUCH_PRECISE_Y</c>, 0.42 on the outer edge) and over the magazine along the bottom.
+        /// </summary>
+        internal const float TOUCH_HEIGHT = 0.66f;
+
+        /// <summary>
+        /// Where the chip's middle stands on a touch hand (#1377): in the middle of the <b>firing</b> half, the right one unless
+        /// the aiming side is on the right (<see cref="TouchControls.AimOnRight"/>), at <see cref="TOUCH_HEIGHT"/>. The owner
+        /// on his phone, 2026-12-14: centred under the aim point it stood on the seam between the halves, he followed it with
+        /// his left thumb, and a tap on the aiming side only aims. The keys, the mouse and the pad keep it under the aim
+        /// point, where the eye already is.
+        /// </summary>
+        internal static (float X, float Y) TouchCentre(int width, int height, bool aimOnRight) =>
+            ((aimOnRight ? 0.25f : 0.75f) * width, TOUCH_HEIGHT * height);
+
         private bool _eligible;
         private bool _showing;
         private bool _shownThisLevel;
