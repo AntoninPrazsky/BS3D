@@ -64,7 +64,9 @@ namespace BS3D.Tools.LevelGen
         //(#301's two-cell wall merged blocks through its thickness and the budget was re-priced) until Orb took its
         //place. Nothing was re-slotted on the number: the naive ratio undercounts every level whose fix added
         //designed cascades (the Spectrum's ramp comment records why the count ranks the wrong quantity), and the play
-        //order is the owner's, not the arithmetic's.
+        //order is the owner's, not the arithmetic's. Since #1278 (2026-12-14) every budget in the chapter is the
+        //stricter rule's instead (the play probe's median and three, then the owner's clear and six), so these ratios
+        //are history.
         //
         //THE COLOURS, and what each level puts the #152 five next to:
         //  Spiral   yellow, orange, navy, black - gold and midnight panels in a check that turns with the edges.
@@ -113,8 +115,11 @@ namespace BS3D.Tools.LevelGen
             Sky = ARCADE_SKY,
             Music = MUSIC_ARCADE,
                 Balls = BALLS_ARCADE,
-            Shots = 52,
-            CeilingStep = 7,
+            //#1278 (2026-12-14), not redrawn: the stricter rule's first half ahead of the owner's play, the play
+            //probe's 29 and three (it was 52, the glass every 7); the glass at the budget over five. At 32: 28 (26
+            //to 31), 2 deals of 16 lost at the line, none out of balls, sag 1 of 5 (none at rest)
+            Shots = 32,
+            CeilingStep = 6,
             OccupiedBlock = (x, z, i, depth) => ZigguratCourseWall(x, z, i),
             BlockColour = ZigguratColour,
         };
@@ -155,8 +160,12 @@ namespace BS3D.Tools.LevelGen
             Sky = ARCADE_SKY,
             Music = MUSIC_ARCADE,
                 Balls = BALLS_ARCADE,
-            Shots = 60,
-            CeilingStep = 8,
+            //#1278 (2026-12-14), not redrawn: the stricter rule's first half ahead of the owner's play, the play
+            //probe's 25 and three, and one more: at 28 it ran out of balls in 4 deals of 16, at 29 in 3 (it was 60,
+            //the glass every 8); the glass at the budget over five. At 29: 25 (20 to 29), none lost at the line,
+            //sag 0 of 5
+            Shots = 29,
+            CeilingStep = 6,
             Occupied = (r, ang, i, depth) => ReelShell(r, i, depth),
             Colour = ReelColour,
         };
@@ -209,7 +218,10 @@ namespace BS3D.Tools.LevelGen
             Sky = ARCADE_SKY,
             Music = MUSIC_ARCADE,
                 Balls = BALLS_ARCADE,
-            Shots = 52,
+            //#1278 (2026-12-14), not redrawn: the stricter rule's first half ahead of the owner's play, the play
+            //probe's 31 and three (it was 52). At 34: 31 (21 to 33), none lost at the line, 3 deals of 16 out of
+            //balls, sag 0 of 5
+            Shots = 34,
             //#317: 6 until the sag probe read the level 4-5 of 5 losing orders. The paper #288 sum passes at
             //either step (clearance 9.0 at settle; eight descents of 0.60 consume 4.80), and that is exactly
             //the sum's stated blind spot: a torus eaten to half its mass hangs its surviving arcs four to six
@@ -221,8 +233,10 @@ namespace BS3D.Tools.LevelGen
             //with the eight-drip wave the probe reads a STABLE 2 of 5 across three sweeps, every loss a
             //stepped-glass hairline at shots 18-23: Saturn's own reading, the calibrated finishable control.
             //A cleared-down torus can always whip its last arcs; what #317 removed is the full-weight dangle.
-            //The pressure dial moves from the block's fastest to third (Reel 8, Ziggurat 9, Cube 9, Globe 14).
-            CeilingStep = 10,
+            //Seven again since the budget fell to 34 (#1278, 2026-12-14): 34 shots at 7 buy four descents where 52
+            //at 10 bought five, and at 34 the glass every 7 cleared 13 deals of 16 and lost none at the line where
+            //every 10 cleared 11 and lost 2.
+            CeilingStep = 7,
             Occupied = (r, ang, i, depth) => DonutShell(r, i, depth),
             Colour = DonutColour,
         };
@@ -1065,14 +1079,14 @@ namespace BS3D.Tools.LevelGen
         /// read as turned marble and cost two groups.
         /// </para>
         /// <para>
-        /// Priced at 58 shots against a target near 42 standing groups (1.38 a group, the tightest of the
-        /// second hang) on a step-8 clock. <b>Check first</b>: both handle welds on the measured contact
-        /// graph - <see cref="TROPHY_WELD_INNER"/> is the construction that should make them unconditional,
-        /// and if a strand still measures free the next move is fattening the bottom course's outer radius to
-        /// 4.2. <b>Then</b>: AimReachability on the brown stem from low orbit angles behind the foot's
-        /// shadow, since a designated cut that cannot be shot is a dead set piece - if it shadows, shrink
-        /// <see cref="TROPHY_FOOT"/> to 2.8. <b>Then</b>: yellow/orange percolation over bowl and handles,
-        /// whose fallback adds brown blocks and recolours the stem green(2) so the cut stays unique.
+        /// Priced at 58 shots against a target near 42 standing groups (1.38 a group, the tightest of the second
+        /// hang) on a step-8 clock, and since #1278 (2026-12-14) at 28 on a step-6 one. <b>Check first</b>: both
+        /// handle welds on the measured contact graph - <see cref="TROPHY_WELD_INNER"/> is the construction that
+        /// should make them unconditional, and if a strand still measures free the next move is fattening the bottom
+        /// course's outer radius to 4.2. <b>Then</b>: AimReachability on the brown stem from low orbit angles behind
+        /// the foot's shadow, since a designated cut that cannot be shot is a dead set piece - if it shadows, shrink
+        /// <see cref="TROPHY_FOOT"/> to 2.8. <b>Then</b>: yellow/orange percolation over bowl and handles, whose
+        /// fallback adds brown blocks and recolours the stem green(2) so the cut stays unique.
         /// </para>
         /// </summary>
         private static Design Trophy() => new()
@@ -1086,8 +1100,11 @@ namespace BS3D.Tools.LevelGen
             Sky = ARCADE_SKY,
             Music = MUSIC_ARCADE,
                 Balls = BALLS_ARCADE,
-            Shots = 58,
-            CeilingStep = 8,
+            //#1278 (2026-12-14), not redrawn: the stricter rule's first half ahead of the owner's play, the play
+            //probe's 25 and three (it was 58, the glass every 8); the glass at the budget over five. At 28: 24 (18
+            //to 27), none lost at the line, 2 deals of 16 out of balls, sag 0 of 5
+            Shots = 28,
+            CeilingStep = 6,
             Occupied = (r, ang, i, depth) => TrophyShell(r, ang, i),
             Colour = TrophyColour,
         };
