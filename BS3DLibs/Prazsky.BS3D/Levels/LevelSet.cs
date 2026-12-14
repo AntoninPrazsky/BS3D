@@ -236,7 +236,7 @@ namespace Prazsky.BS3D.Levels
         /// <summary>
         /// Every chapter's scene, in campaign order: the index of the chapter's first entry and the scene that level names.
         /// The Extras scene list captions its scenes with these (#773) and the front end draws its launch scene from the
-        /// unlocked ones (#1202). A chapter's scene is its first level's, which is how the set is authored (every level of
+        /// chapters the player has played (#1202, #1371). A chapter's scene is its first level's, which is how the set is authored (every level of
         /// a chapter names the same one).
         /// <para>
         /// An entry naming no block is no chapter, and a chapter whose first file cannot be read or names no scene is left

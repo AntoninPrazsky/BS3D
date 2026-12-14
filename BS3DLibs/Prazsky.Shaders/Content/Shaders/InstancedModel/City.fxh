@@ -349,17 +349,13 @@ CityVSOutput CityVS(VertexShaderInput input, InstanceInput instance)
     return output;
 }
 
-//Windows laid out relative to the building rather than on a world grid: a fixed wall margin (WindowMargin)
-//is held at every edge and the windows are spread evenly across the interior, so none is jammed into a
-//corner and every tower carries the same border. The count is solved from the building's world size against
-//the target pitch, so a taller tower still gets more floors and a wider one more columns.
 //THE NEON CITY'S LED STRIP (#1369): a thin line of the tower's contrast colour along one floor's slab edge, in the
 //spandrel between two window rows, the way real towers carry a light strip round a floor. It replaced a solid band
 //about a window pitch tall that lay across a row of windows and part of the next, panes and wall alike, which the owner
 //could not read as anything. A third of the towers carry one, near a hashed absolute height (so a tower's tiers carry it
 //at about one height), snapped to the nearest edge between two of this box's window rows and never in its wall margin;
-//a box that has no such edge near the height carries none. NEON_STRIP_HALF world units each side of the edge, held to
-//the middle of the spandrel so it never reaches the glass, and box-filtered across the pixel (the overlap of the
+//a box that has no such edge near the height carries none. NEON_STRIP_HALF world units each side of the edge, never more
+//than 0.8 of the spandrel's half so it never reaches the glass, and box-filtered across the pixel (the overlap of the
 //pixel's extent with the strip), so a far strip dims to its share of the pixel instead of shimmering.
 static const float NEON_STRIP_HALF = 0.09;
 
@@ -432,8 +428,12 @@ float4 CityShade(CityVSOutput input, out CityReflectInputs reflectInputs)
     fill = facadeKind < 0.5 ? fill : (facadeKind < 0.68 ? float2(0.9, 0.84) : (facadeKind < 0.84 ? float2(0.97, 0.5) : float2(0.34, 0.88)));
     pitch.x *= facadeKind < 0.5 ? 1.0 : (facadeKind < 0.68 ? 0.85 : (facadeKind < 0.84 ? 1.0 : 0.8));
 
-    //Interior left for glass after the wall margin, the whole windows that fit at the target pitch, and the
-    //per-building pitch that fills the interior evenly (kept near the target, so it still reads natural).
+    //Windows laid out relative to the building rather than on a world grid: a fixed wall margin (WindowMargin) is held
+    //at every edge and the windows are spread evenly across the interior, so none is jammed into a corner and every
+    //tower carries the same border. The count is solved from the building's world size against the target pitch, so a
+    //taller tower still gets more floors and a wider one more columns: the interior left for glass after the margin, the
+    //whole windows that fit at the target pitch, and the per-building pitch that fills the interior evenly (kept near the
+    //target, so it still reads natural).
     float2 interior = halfSize - WindowMargin;
     float2 count = floor(interior * 2.0 / pitch + 0.5);
     float hasGrid = step(1.0, count.x) * step(1.0, count.y) * vertical;
@@ -761,8 +761,8 @@ technique InstancedCity
 //THE FAR SKYLINE'S FACADES (#774): the slabs City.cs stands round the grid past its last block, so a street's view ends
 //in a city and not in the sky. Only ever seen from across the whole grid, where a frame, a sill, a glazing bar or the
 //render's grain is under a pixel and CityPS has faded it out anyway; what still reads there is kept to the letter - the
-//window grid of the tower's kind, its lit share and lamps, the facade's tone per building, the neon's colours and sign
-//bands - and nothing else is computed. A program of its own and not a branch in CityPS: that one is occupancy-bound, and
+//window grid of the tower's kind, its lit share and lamps, the facade's tone per building, the neon's colours and LED
+//strips - and nothing else is computed. A program of its own and not a branch in CityPS: that one is occupancy-bound, and
 //drawn through it the slabs cost the chapter intro's street swing up to 0.45 ms where the sky had been. Every window here
 //is a settled one (CityPS's restless few switch over minutes; nobody watches a pane a kilometre off for that long).
 float4 CityFarPS(CityVSOutput input) : COLOR

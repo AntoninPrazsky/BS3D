@@ -378,7 +378,8 @@ namespace BS3D
         //  · The edge: RoundedBrush.EDGE_UNITS wide, lighter along the top than the foot, so it reads as a pane's rim catching
         //    light from above rather than as a drawn outline. Light ADDED over the slab and little blocked, so it stays a
         //    light line over the desert's bright sand and the cavern's black alike. Its light is laid in the scene's hue
-        //    (RoundedBrush.EdgeTint, from ApplySkyLighting): the tone carries the line, the hue only leans.
+        //    (RoundedBrush.EdgeTintTop and EdgeTintFoot, from ApplySkyLighting; the neon city lays its own pair, cyan along
+        //    the top and magenta along the foot, #1368): the tone carries the line, the hue only leans.
         //  · A plate's depth: a sheen of added light down from its top and a shade of blocked light up from its foot. The
         //    shade only blocks, so the small print at a plate's foot holds better than before, never worse.
         internal const int MENU_CONTROL_RADIUS = 22;

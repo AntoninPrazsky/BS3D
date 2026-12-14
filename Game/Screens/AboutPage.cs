@@ -507,9 +507,10 @@ namespace BS3D.Screens
         }
 
         /// <summary>
-        /// The repository — a real menu entry (#463) rather than a label a pointer could reach and a pad could not — and the
-        /// way to the author (#813): the main menu has no ninth entry (#704), and About is where a player looks for who made
-        /// the game. Extras has it too; in a level it is the pause menu's.
+        /// The repository — a real menu entry (#463) rather than a label a pointer could reach and a pad could not — the
+        /// music model's site, which its licence asks to be credited with a link (ACE Music, #1364), and the way to the author
+        /// (#813): the main menu has no ninth entry (#704), and About is where a player looks for who made the game. Extras has
+        /// the note entry too; in a level it is the pause menu's.
         /// </summary>
         private Widget BuildLinks()
         {

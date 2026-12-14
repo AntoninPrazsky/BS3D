@@ -1399,8 +1399,13 @@ namespace BS3D.Screens
                 : $"{_previewPool.Count} played level(s), entries {DescribePool(_previewPool)}"));
 
             //Every entry of the pool tried at most once, from a random start, the one just played last of all. One unreadable
-            //file skips that map, not the feature; a pool all unreadable stands bare.
-            int start = RANDOM.Next(Math.Max(1, _previewPool.Count));
+            //file skips that map, not the feature; a pool all unreadable stands bare. The start is drawn among the entries
+            //other than the one just played: drawn over all of them, a start on it fell through to the entry after it, which
+            //came up twice as often as any other
+            int count = _previewPool.Count, avoidAt = _previewPool.IndexOf(avoid);
+            bool skipAvoided = avoidAt >= 0 && count > 1;
+            int start = RANDOM.Next(Math.Max(1, skipAvoided ? count - 1 : count));
+            if (skipAvoided && start >= avoidAt) start++;
             for (int pass = 0; pass < 2; pass++)
                 for (int tried = 0; tried < _previewPool.Count; tried++)
                 {

@@ -1,11 +1,11 @@
-"""One ACE Music V1 Flash render, its long loop and a sidecar (#1364).
+r"""One ACE Music V1 Flash render, its long loop and a sidecar (#1364).
 
 Usage:
     generate-music-flash.py --stem bloom-funk --caption "..." --bpm 110 --key "C major" --seed 13641
                             [--lyrics-file block.txt] [--duration 240] [--loop 120 180] [--out <dir>]
 
 Flash is installed outside the repository: BS3D_ACEMUSIC_ROOT names its folder (cpp\, models\, src\, venv\), else
-BS3D_AI_ROOT\acemusic, else C:\\Users\\panrd\\AI\\acemusic. Run this file with any Python that has numpy (the
+BS3D_AI_ROOT\acemusic, else C:\Users\panrd\AI\acemusic. Run this file with any Python that has numpy (the
 ComfyUI venv or Flash's own); it starts Flash under Flash's venv itself.
 
 What it does:

@@ -134,14 +134,13 @@ namespace BS3D.Tests
                 out _);
             Assert.False(landed && elsewhere.Level == top, $"offered top-level cell ({elsewhere.X}, {elsewhere.Z}, {elsewhere.Level}) with the glass 3 units off");
 
-            //And a ghost the shot left with is not kept to the top level once the glass would haul it there
-            if (landed)
-            {
-                Assert.True(ShotPlacement.KeepsPromise(hung.Map, hit, contact, hung.WorldOffset, drift, glass, elsewhere, cell, hit),
-                    "the top-level ghost was not kept even with the glass where it hangs, so the case below proves nothing");
-                Assert.False(ShotPlacement.KeepsPromise(hung.Map, hit, contact, hung.WorldOffset, drift, raised, elsewhere, cell, hit),
-                    "a top-level ghost was kept although the glass would haul the ball 3 units up");
-            }
+            //And a ghost the shot left with is not kept to the top level once the glass would haul it there. The refusal has to
+            //leave a lower cell for that question to be asked at all, so its absence fails rather than skipping the case
+            Assert.True(landed, "the refused top-level touch found no lower cell, so the ghost case below would prove nothing");
+            Assert.True(ShotPlacement.KeepsPromise(hung.Map, hit, contact, hung.WorldOffset, drift, glass, elsewhere, cell, hit),
+                "the top-level ghost was not kept even with the glass where it hangs, so the case below proves nothing");
+            Assert.False(ShotPlacement.KeepsPromise(hung.Map, hit, contact, hung.WorldOffset, drift, raised, elsewhere, cell, hit),
+                "a top-level ghost was kept although the glass would haul the ball 3 units up");
         }
 
         /// <summary>

@@ -31,9 +31,10 @@ namespace BS3D.Tests
         private const float IslandShare = 0.95f, WideMapShare = 0.72f, WideLensDrop = 2f;
         private static readonly float LensFloorY = ArenaIsland.TOP_Y + 4f;
 
-        //The rolls' floors and ceilings (BackdropScreen's GLASS_* figures and their jitters), and Medium's higher near height
-        //(GLASS_NEAR_HEIGHT_MEDIUM), which takes the slanted beat furthest out (#1372). The last roll's near height is the
-        //highest of the rolls, which is what BeginGlassPass asks room under a roof for
+        //The rolls' floors and ceilings (BackdropScreen's GLASS_* figures and their jitters: the first entry and the last), and
+        //between them Medium's higher near height (GLASS_NEAR_HEIGHT_MEDIUM, Low's too), which takes the slanted beat furthest
+        //out (#1372). The last entry's near height is the highest the roll draws, which is what BeginGlassPass asks room under
+        //a roof for; Medium's is not asked room for, and under a roof flies capped at the far height as any other
         private static readonly (float Approach, float Close, float Retreat, float Near)[] Rolls =
         {
             (5f, 19f, 6f, 3.5f),
@@ -244,9 +245,6 @@ namespace BS3D.Tests
                             float far = MathF.Max(MathF.Min(framedFar, ceiling - f.PlateTopY), Rolls[0].Near);
                             if (float.IsFinite(roof) && framedFar <= ceiling - f.PlateTopY)
                                 failures.Add($"{Path.GetFileName(file)}: the low roof does not cap the far height, so it tests nothing");
-
-                            //Medium's near height has room only under an open sky here: BeginGlassPass asks room for the rolled ones
-                            if (roll.Near > Rolls[^1].Near && float.IsFinite(roof)) continue;
 
                             float angle = start * MathHelper.TwoPi / 12f + 0.13f;
                             float near = MathF.Min(roll.Near, far);
