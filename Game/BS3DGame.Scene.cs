@@ -1,4 +1,4 @@
-﻿using Microsoft.Xna.Framework;
+﻿﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Prazsky.Core;
 using Prazsky.Core.Render;
@@ -669,9 +669,9 @@ namespace BS3D
             EnsureCityLayout(neon);
 
             //And what this scene does to the balls (#1353, #1374): the city's lit towers for the metal, the meadow's sun for the
-            //bubble, nothing elsewhere. Null on the startup pick, which runs before LoadContent builds the balls; that one is
-            //handed over there
-            _balls?.ApplyScene(scene, _cityConfig.NeonLook, _sceneRenderer?.GetSceneConfig(SceneKind.Meadow) as MeadowSceneConfig);
+            //bubble, the aurora's curtains for the marble, nothing elsewhere. Null on the startup pick, which runs before
+            //LoadContent builds the balls; that one is handed over there
+            _balls?.ApplyScene(scene, _cityConfig.NeonLook, _sceneRenderer);
 
             if (_cityRenderer != null)
             {

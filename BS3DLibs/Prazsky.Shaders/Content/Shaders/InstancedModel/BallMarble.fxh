@@ -44,6 +44,38 @@
 //mottle that stops looking like stone and starts looking like noise.
 float MarbleVeinFrequency;
 
+//THE AURORA ON THE POLISH (#1374). Polished stone picks its sky up (point 1 above), and under the aurora the sky that
+//matters is the curtains' green: lit only by the Moon and the snow, the marbles were the one polished thing in the
+//scene that kept none of it. The stone mirrors the curtains where a polished ball shows its surroundings, ON ITS RIM:
+//the rim mirrors what stands behind the ball, so seen towards the curtains (the play camera's view) the upper rim
+//takes their green, and seen from behind it is fainter, the arc over the camera only. It is Schlick's grazing rise
+//alone, with no head-on 4 %: the first try kept that floor, and it drew a green line across the face of every dark
+//ball just over its equator, where the mirrored ray crosses the curtains' lower edge, which read as a stripe painted on
+//the stone and pulled black and brown together by half a dE. The rim alone still pulled black and silver 2 dE together
+//(the same green added to both is a far larger share of black), so the mirror is scaled by the stone's own luminance as
+//the gem's is (GemEnvironmentFloor's note): a dark stone gives back less of it. MarbleAurora is the curtains' radiance there
+//(AuroraLightingConfig.MarbleCurtains), 0 (skipped behind its [branch]) in every other scene; MarbleAuroraColour
+//their green at unit luminance; MarbleAuroraBearing the side of the sky they hang over (x, z).
+float MarbleAurora;
+float3 MarbleAuroraColour;
+float2 MarbleAuroraBearing;
+
+//The mirrored ray's height (its y, -1 to 1) over which the curtains come in and go out: from over the treeline to the
+//zenith, where the sky is dark again
+static const float MarbleAuroraLow = 0.1;
+static const float MarbleAuroraFull = 0.45;
+static const float MarbleAuroraTop = 0.75;
+//How much of the green the side of the sky away from the bearing gives back (the arc that hangs behind the camera)
+static const float MarbleAuroraBehind = 0.35;
+//The share of the mirror the darkest stone keeps, against 1 for a stone of unit luminance (through its square root)
+static const float MarbleAuroraFloor = 0.22;
+//The curtains' folds round the sky: lobes of the mirrored ray's bearing, two waves over each other. An even band of
+//green round every rim reads as a drawn outline (the second try's look in the Game); broken into the same patches on
+//every ball, because every ball mirrors the same sky, it reads as one sky mirrored in all of them
+static const float MarbleAuroraFoldLobes = 5.0;
+static const float MarbleAuroraFineLobes = 13.0;
+static const float MarbleAuroraFoldFloor = 0.15;
+
 //How far the turbulence bends those bands out of their parallel course, in the same units. This is the
 //dial that separates MARBLE from a barber's pole: at zero the bands are perfect circles round one axis,
 //and it is the warp alone that makes them wander, split and rejoin the way a mineral seam does.
@@ -239,6 +271,23 @@ float4 MarbleShade(PatternVertexShaderOutput input, bool motifCue, ColourCuePain
     //The cue glows in its own stone (#737): see WoolShade, where an even glow in the plain colour washed a painted
     //figure out under the dark dome
     shaded.rgb += BallEmission(cueDye, input.WorldPosition, occlusion);
+
+    [branch]
+    if (MarbleAurora > 0)
+    {
+        float3 towardsEye = normalize(EyePosition - input.WorldPosition);
+        float3 mirrored = reflect(-towardsEye, worldNormal);
+        float height = smoothstep(MarbleAuroraLow, MarbleAuroraFull, mirrored.y) * (1 - smoothstep(MarbleAuroraTop, 1.0, mirrored.y));
+        float2 across = normalize(mirrored.xz + float2(1e-5, 0));
+        float facing = dot(across, MarbleAuroraBearing) * 0.5 + 0.5;
+        float around = atan2(across.x, across.y);
+        float folds = saturate(0.5 + 0.6 * sin(around * MarbleAuroraFoldLobes + 1.1) + 0.3 * sin(around * MarbleAuroraFineLobes + 2.3));
+        folds = lerp(MarbleAuroraFoldFloor, 1.0, folds * folds);
+        float grazing = pow(1 - saturate(dot(worldNormal, towardsEye)), 5);
+        float share = lerp(MarbleAuroraFloor, 1.0, sqrt(saturate(dot(primary, float3(0.2126, 0.7152, 0.0722)))));
+        shaded.rgb += MarbleAuroraColour
+            * (MarbleAurora * share * height * folds * lerp(MarbleAuroraBehind, 1.0, facing) * grazing * occlusion);
+    }
 
     //Contract point 3, in BOTH of its meanings, and the arithmetic is PatternPS's deliberately: the wave
     //has to look the same whatever the cluster is cut from, or a level tells the player something

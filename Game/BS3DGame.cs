@@ -1,4 +1,4 @@
-﻿using BS3D.Audio;
+﻿﻿using BS3D.Audio;
 using BS3D.Effects;
 using BS3D.Loading;
 using BS3D.Online;
@@ -1716,7 +1716,7 @@ namespace BS3D
             };
 
             //What the scene already up does to the balls (#1353, #1374), which SetScene states from here on
-            _balls.ApplyScene(_scene, _cityConfig.NeonLook, _sceneRenderer?.GetSceneConfig(SceneKind.Meadow) as MeadowSceneConfig);
+            _balls.ApplyScene(_scene, _cityConfig.NeonLook, _sceneRenderer);
 
             if (PotatoPath)
             {

@@ -486,5 +486,11 @@ namespace Prazsky.Core.Render
 
         /// <summary>How far the sky ambient is carried towards the curtains' current colour, 0 to 1.</summary>
         public float GlowTint { get; set; } = 0.2f;
+
+        /// <summary>
+        /// The curtains' radiance the marble balls' polish mirrors (#1374), linear, in their green at unit luminance: what
+        /// a polished stone under the aurora takes of it on its rims. <c>BallMarble.fxh</c> holds the why.
+        /// </summary>
+        public float MarbleCurtains { get; set; } = 0.9f;
     }
 }
