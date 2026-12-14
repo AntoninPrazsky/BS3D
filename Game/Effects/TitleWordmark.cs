@@ -625,7 +625,8 @@ namespace BS3D.Effects
         /// <summary>
         /// The veil the last <see cref="Draw"/> of the logo build asks the resolve to lay behind the letters (#1376): a soft
         /// ellipse of one light violet, in the frame's own uv, with the strength it has this frame. The host hands it on with
-        /// the display-referred layer (<c>BS3DGame.MarkDisplayReferredLayer</c>). Zero strength where nothing was drawn.
+        /// the display-referred layer (<c>BS3DGame.MarkDisplayReferredLayer</c>), and reads it only after a <see cref="Draw"/> that
+        /// returned true; zero strength after a draw of the rainbow or of the Potato path.
         /// </summary>
         public ScreenVeil Veil { get; private set; }
 
@@ -1525,8 +1526,7 @@ namespace BS3D.Effects
 
             for (int i = 0; i < _letters.Length; i++)
             {
-                //Not round the logo's balloons (#1323): the rainbow's aura is a tube thinner than they are, and the Potato
-                //path leaves out the logo build's glow as Low and Medium do
+                //Not round the logo's balloons (#1323): the rainbow's aura is a tube thinner than they are
                 if (logo) break;
 
                 InstancedModelRenderer renderer = _auraRenderers[_letters[i].Glyph];
@@ -1777,7 +1777,7 @@ namespace BS3D.Effects
 
             _potatoVeilBatch.Begin(SpriteSortMode.Deferred, BlendState.NonPremultiplied, SamplerState.LinearClamp,
                 DepthStencilState.None, RasterizerState.CullNone);
-            _potatoVeilBatch.Draw(_potatoVeil, centre, null, new Color(veil.Colour) * veil.Strength, 0f,
+            _potatoVeilBatch.Draw(_potatoVeil, centre, null, new Color(new Vector4(veil.Colour, veil.Strength)), 0f,
                 new Vector2(VEIL_TEXTURE_SIZE * 0.5f), scale, SpriteEffects.None, 0f);
             _potatoVeilBatch.End();
 
