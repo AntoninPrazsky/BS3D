@@ -2,20 +2,20 @@
   "version": 1,
   "isRoot": true,
   "tools": {
-    "bad-echo-mgcb": {
-      "version": "3.8.2.1-develop",
+    "dotnet-mgcb": {
+      "version": "3.8.5",
       "commands": [
         "mgcb"
       ]
     },
-    "bad-echo-mgcb-editor": {
-      "version": "3.8.2.1-develop",
+    "dotnet-mgcb-editor": {
+      "version": "3.8.5",
       "commands": [
         "mgcb-editor"
       ]
     },
-    "bad-echo-mgcb-editor-windows": {
-      "version": "3.8.2.1-develop",
+    "dotnet-mgcb-editor-windows": {
+      "version": "3.8.5",
       "commands": [
         "mgcb-editor-windows"
       ]

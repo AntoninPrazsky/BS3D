@@ -20,6 +20,13 @@ Pravidla:
 
 ---
 
+## 2026-12-14 — #1373 krok 1: oficiální dotnet-mgcb místo forku — desktop RDT-PC, Claude Code
+
+- Hotovo: čtyři manifesty (Game, Testbed, MapEditor, Prazsky.Shaders) z `bad-echo-mgcb` 3.8.2.1 na `dotnet-mgcb` 3.8.5 (i editory). Bajtkód (DXBC) všech 61 efektů je totožný bajt po bajtu; jiná je hlavička MGFX 11.
+- ⚠ Oficiální nástroj (3.8.5 i 3.8.6.1) píše za každý efekt nuly v délce efektu: 9,98 → 19,97 MB na disku, v zipu 1,54 → 1,58 MB.
+- Textury: jiné jen mipmapy; písma `segoeui`/`icons` jinak zabalená, glyfy o pixel vpravo. Záběry: bez viditelného rozdílu.
+- Zbývá: krok 2, MonoGame 3.8.6.1 (reflexe na privátní pole, GL shadery GamePi, telefon, Pi).
+
 ## 2026-12-14 — #1372 průlet menu nad sklem: šikmý pohled po kolmém — desktop RDT-PC, Claude Code
 
 - Hotovo: #1372. Po sestupu a pohledu kolmo dolů (SLANT_FROM 0,68 blízké fáze) kamera couvne nahoru a ven středem strany na 45° od normály, 1,8× výšky blízko od středu desky, a pluje ±2,5 j. podél strany; ústup z toho stoupá. `GlassPass.Fly` skládá pózu pro obrazovku i testy. Blízká fáze 14 → 19 s, sestup DESCENT_SHARE 0,5.
