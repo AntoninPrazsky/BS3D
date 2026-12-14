@@ -16,32 +16,32 @@ namespace BS3D.Tools.LevelGen
 
         #region The arcade levels
 
-        //THE TENTH AND LAST BLOCK in play order (#300): five HOLLOW SOLIDS with pixel art wrapped onto them, hanging over a neon city.
-        //It is THE GALLERY GIVEN A THIRD DIMENSION, and that is the whole statement of it. Block 2 draws a
-        //symbol on a flat wall and the player reads all of it from where the gun starts; these levels draw
-        //the same kind of picture onto a body that HAS sides - a cube of arcade glyphs, a stepped temple, a
-        //slot reel, a donut, a globe - so the picture is read by walking the gun round the level and no
-        //single vantage shows the whole of it. Nothing here is a wall.
+        //THE TENTH AND LAST BLOCK in play order (#300): five HOLLOW SOLIDS with pixel art wrapped onto them, hanging
+        //over a neon city. It is THE GALLERY GIVEN A THIRD DIMENSION, and that is the whole statement of it. Block 2
+        //draws a symbol on a flat wall and the player reads all of it from where the gun starts; these levels draw
+        //the same kind of picture onto a body that HAS sides - a stepped temple, a slot reel, a donut, a globe - so
+        //the picture is read by walking the gun round the level and no single vantage shows the whole of it (Spiral,
+        //a square funnel that turns as it narrows, is a form in the place of a cube of arcade glyphs, #1278). Nothing
+        //here is a wall.
         //
         //EVERY SOLID IS HOLLOW: the layout is its SURFACE, and what stands inside it is FURNITURE, not fill. Two
         //things follow. A body that fills the frame costs the ball count of an ordinary level rather than of a quarry
         //(a solid ten-cell cube is 1200 balls; its shell is 560), and the first panel to come away opens a window
         //into an empty room, which is what makes a level read as an object rather than as a mass. The sentence said
         //"nothing stands inside it" until the sag probe amended it twice over: a one-cell wall is a chain that yields
-        //under sustained load, and two of the five now carry a measured interior brace — the old Cabinet's CRT shelf
-        //(#301; Twist took its place, #1278) and Cube's corner posts (#317) — each diegetic, each a few dozen balls,
-        //each there because the probe read the bare shell losing. The hollowness that matters (the window into the
-        //room, the shell's ball price) survives both.
+        //under sustained load, and two of the ten carried a measured interior brace — the old Cabinet's CRT shelf
+        //(#301) and the old Cube's corner posts (#317), each diegetic, each a few dozen balls, each there because the
+        //probe read the bare shell losing; Twist and Spiral took their places (#1278). The hollowness that matters
+        //(the window into the room, the shell's ball price) survives both.
         //
-        //A HOLLOW BODY'S ANCHOR IS WHATEVER ITS OWN TOP HAPPENS TO BE, and that is the trap this block had to
-        //answer five times. Only the field's topmost level is bonded to the glass, so the anchor is a 100-cell
-        //plate on the cube, a 49-cell plate on the temple, a disc on the reel's head, an annulus on the donut
-        //and the globe's arctic plateau - which the sphere's own geometry made NINE cells until #301's probe
-        //watched a single match leave 550 balls on four of them; GLOBE_POLE_CAP flattens the pole into 37
-        //(measured, 16.2 balls each). Painted in ONE colour, any of them is a level that ends on the first
-        //lucky ball of it. Every cap here therefore carries at least two colours, interleaved - the globe's
-        //ice is broken into floes for exactly this reason and not for geography's - and the drop test is the
-        //check: the whole block's best single shot is 11 %.
+        //A HOLLOW BODY'S ANCHOR IS WHATEVER ITS OWN TOP HAPPENS TO BE, and that is the trap this block had to answer
+        //five times. Only the field's topmost level is bonded to the glass, so the anchor is a 57-cell square ring on
+        //the spiral, a 49-cell plate on the temple, a disc on the reel's head, an annulus on the donut and the
+        //globe's arctic plateau - which the sphere's own geometry made NINE cells until #301's probe watched a single
+        //match leave 550 balls on four of them; GLOBE_POLE_CAP flattens the pole into 37 (measured, 16.2 balls each).
+        //Painted in ONE colour, any of them is a level that ends on the first lucky ball of it. Every cap here
+        //therefore carries at least two colours, interleaved - the globe's ice is broken into floes for exactly this
+        //reason and not for geography's - and the drop test is the check: the whole block's best single shot is 11 %.
         //
         //EVERY LEVEL IS FRAMED WHOLE - field 18, the deepest the camera frames (GameplayScreen.FRAMED_LEVELS)
         //- and that is a deliberate answer to the tall blocks before it (the Tower's, the Nebula's and,
@@ -51,96 +51,28 @@ namespace BS3D.Tools.LevelGen
         //first second. The 18 is also what buys the ceiling somewhere to descend into: the empty levels under
         //a layout are the level's clearance, and these five leave four, six or ten of them (ARCADE_FIELD).
         //
-        //THE PIXELS ARE BLOCKS OF CELLS, NEVER SINGLE ONES. A colour region one cell across is a group of one
-        //that the repair pass recolours - the drawing would be quietly rewritten between the source and the
-        //file - so every ground here is dithered in blocks and every glyph hole is at least 2x2. How coarse
-        //those blocks are is the block's real difficulty dial, because it sets the GROUP COUNT and the group
-        //count sets the budget: see CUBE_GROUND_BLOCK, where the same cube measured 75, 44 and 34 groups at
-        //three block sizes. All five budgets are priced off the ratio Validate prints. THEY SHIPPED AS A
-        //RAMP - 1.65 -> 1.58 -> 1.50 -> 1.44 -> 1.37 - and the sag fixes have since bent it rather than
-        //retuned it: the CUBE reads 1.33 (its corner posts bought eight groups, #317) - and since #413 that
-        //is no longer the OPENER's number, the ziggurat's 1.58 is; the reel and ziggurat otherwise stand
-        //where they shipped, the donut reads 1.49 (#317 restriped its bands, 35 groups on the
-        //same 52 shots) and the finale 1.40 (#301's two-cell wall merged blocks through its thickness and
-        //the budget was re-priced - see Globe's own doc). Nothing was re-slotted on the number: the naive
-        //ratio undercounts every level whose fix added designed cascades (the Spectrum's ramp comment records
-        //why the count ranks the wrong quantity), and the play order is the owner's, not the arithmetic's.
+        //THE PIXELS ARE BLOCKS OF CELLS, NEVER SINGLE ONES. A colour region one cell across is a group of one that
+        //the repair pass recolours - the drawing would be quietly rewritten between the source and the file - so
+        //every ground here is dithered in blocks and every glyph hole is at least 2x2. How coarse those blocks are is
+        //the block's real difficulty dial, because it sets the GROUP COUNT and the group count sets the budget: the
+        //old Cube's ground block measured 75, 44 and 34 groups on the same cube at three block sizes. All five
+        //budgets are priced off the ratio Validate prints. THEY SHIPPED AS A RAMP - 1.65 -> 1.58 -> 1.50 -> 1.44 ->
+        //1.37 - and the sag fixes have since bent it rather than retuned it: the CUBE read 1.33 (its corner posts
+        //bought eight groups, #317) until Spiral took its place (#1278) - and since #413 that was no longer the
+        //OPENER's number, the ziggurat's 1.58 is; the reel and ziggurat otherwise stand where they shipped, the donut
+        //reads 1.49 (#317 restriped its bands, 35 groups on the same 52 shots) and the finale 1.40 (#301's two-cell
+        //wall merged blocks through its thickness and the budget was re-priced - see Globe's own doc). Nothing was
+        //re-slotted on the number: the naive ratio undercounts every level whose fix added designed cascades (the
+        //Spectrum's ramp comment records why the count ranks the wrong quantity), and the play order is the owner's,
+        //not the arithmetic's.
         //
         //THE COLOURS, and what each level puts the #152 five next to:
-        //  Cube     silver and orange - the three ground pairs of its faces, warm against cool,
-        //           with yellow/green corner trim on the posts (#317 - see CUBE_POST_RUN).
+        //  Spiral   yellow, orange, navy, black - gold and midnight panels in a check that turns with the edges.
         //  Ziggurat brown and olive   - a sandstone temple, both against gold and white.
         //  Reel     silver and navy   - a white reel with red sevens, its heads in cold metal.
         //  Donut    brown and orange  - the dough under a magenta glaze, sprinkles over it.
         //  Globe    navy, olive, brown - the ocean, the forest and the dry land of a pixel Earth,
         //           with black for the water between the polar floes (#301 - see GLOBE_POLAR).
-
-        /// <summary>
-        /// A hollow cube ten cells on a side with an arcade glyph on every face the player can see: an
-        /// invader, a key, a coin and a lightning bolt round the four walls, and a cross on the bottom plate
-        /// the game's low camera reads best. The block's plainest statement — a cube is the shape whose pixel
-        /// grid needs no explaining, and one big symbol a face is exactly what the Gallery drew on a flat
-        /// wall, put where it has to be walked around.
-        /// <para>
-        /// <b>⚠ It OPENED the block until #413 and now stands sixth</b>, which is the plainest statement
-        /// being the wrong job for it: at 1.33 shots a group it is the tightest level in a block whose whole
-        /// band is 1.33 to 1.65, and the owner's playtest reported it as severe (#359) while calling the
-        /// <see cref="Ziggurat"/> behind it a nice simple level. A chapter states its premise with its first
-        /// level and should not also spend it on its hardest.
-        /// </para>
-        /// <para>
-        /// <b>The four walls are drawn in two ground pairs and the plates in a third.</b> A single dithered
-        /// ground over a whole cube is one colour reaching every face through the edges, the top plate — the
-        /// anchor — included. Opposite faces share a pair, so the gun's orbit alternates warm and cool and no
-        /// ground colour meets its own kind round a corner. <b>Both pairs are bright</b>, which is a
-        /// legibility finding rather than a taste: the walls were cyan-and-navy first and the black glyph on
-        /// them was invisible in the running game — half of every face was as dark as the drawing on it.
-        /// </para>
-        /// <para>
-        /// The glyphs are all black, which is a balance decision rather than a palette one: five glyphs in
-        /// five colours would be five colours holding one group each, and the magazine draws evenly among the
-        /// colours still standing rather than among the balls.
-        /// </para>
-        /// <para>
-        /// <b>Four corner posts stand inside it since #317</b> — a second cell at each corner, plate to
-        /// plate, wearing their own yellow/green trim — because the one-cell walls are chains and the sag
-        /// probe watched one wall block take the line down five units in a single shot; see
-        /// <see cref="CUBE_POST_RUN"/> for both halves of that finding, the mezzanine that measured worse
-        /// included.
-        /// </para>
-        /// <para>
-        /// Measured (#317): 600 balls in 42 groups (1.33 shots a group, the old Cabinet's ratio), margin 1,
-        /// nothing alone, 8 in pairs, 2 recoloured; colour counts 20–120 and every colour's best single
-        /// shot at most 6 % (the black of all five glyphs). Sag probe: <b>2 of 5, twice independently</b>,
-        /// neither loss with the glass at rest — Saturn's band, from the shipped shape's 4 of 5 with two
-        /// first-phase deaths on a resting glass.
-        /// </para>
-        /// </summary>
-        private static Design Cube() => new()
-        {
-            File = "Cube.json",
-            Name = "Cube",
-            Grid = CUBE_GRID,
-            Depth = CUBE_DEPTH,
-            FieldLevels = ARCADE_FIELD,
-            Scene = SceneKind.NeonCity,
-            Sky = ARCADE_SKY,
-            Music = MUSIC_ARCADE,
-                Balls = BALLS_ARCADE,
-            //37 and 7 while Spiral is played under this entry (#1278, 2026-12-13); this design alone stood at 56
-            //and 16, for the reasons below.
-            Shots = 37,
-            //#288: 8 until the owner reported this level among the four that lose to the line (eight left
-            //1.18 of headroom; nine bought 1.78). #317 then moved it again, and in the old Cabinet's exact shape:
-            //with the corner posts in, the box's at-rest fault is cured structurally (settled line 5.45,
-            //was 4.94) and every remaining probe loss was a stepped hairline -1.02..-1.06 - within one
-            //step's 0.60 of surviving, all four of them. Sixteen is that step handed back: 56 shots buy
-            //three descents, 1.80, headroom 3.65 - and the probe reads 2 of 5, twice independently, where
-            //nine read 4 of 5 (Saturn's own band, and neither remaining loss is at rest).
-            CeilingStep = 7,
-            OccupiedBlock = (x, z, i, depth) => CubeFace(x, z, i) != 0 || CubePost(x, z, i) != 0,
-            BlockColour = CubeColour,
-        };
 
         /// <summary>
         /// A stepped temple: four square courses widening as they descend, hollow, hanging from the plate of
@@ -391,7 +323,7 @@ namespace BS3D.Tools.LevelGen
         //Ghost is the gentlest of the second hang and Trophy the tightest. Every ratio below is a TARGET, and
         //the group-count dial for each is named in its own doc - GHOST_BLOCK_ARC,
         //TROPHY_BLOCK_ARC. The first run of the tool settles them; a design that lands outside
-        //1.3-1.7 gets its dial moved, not its budget, for CUBE_GROUND_BLOCK's reason.
+        //1.3-1.7 gets its dial moved, not its budget, for the reason the old Cube's ground block showed.
         //
         //THE COLOURS, and what each level puts the #152 thirteen next to:
         //  Ghost    magenta, cyan, black - the body check, with white eye rings and black pupils embedded in it.
@@ -518,7 +450,7 @@ namespace BS3D.Tools.LevelGen
         /// <summary>
         /// A Pac-Man ghost the size of a house: a closed two-cell tube of a body over four arcs of hem,
         /// closing into a nesting dome and a solid cap, with the eyes painted through both layers of the wall
-        /// on its front. The block's opener for the same reason <see cref="Cube"/> was the first hang's - it
+        /// on its front. The block's opener for the same reason the old Cube was the first hang's - it
         /// is the most recognisable arcade silhouette after Pac-Man himself and it is built on the safest
         /// construction in the five.
         /// <para>
@@ -1321,20 +1253,19 @@ namespace BS3D.Tools.LevelGen
         //passed 16 over for being darker than the block that followed it, and nothing follows this one.
         private const byte ARCADE_SKY = 16;
 
-        //THE SPIRAL (#1278, 2026-12-13), in Cube's place. Cube as shipped loses at the line: the play probe
-        //clears it in 6 deals of 16 and loses 10 to the line, the sag probe sees it sag in 3 orders of 5, it
-        //wears nine colours, and it is a picture (a box of arcade glyphs) where a level is a form (the owner,
-        //2026-12-05). So the box keeps its square and loses its picture: a square funnel that turns as it
-        //narrows, eleven cells across at the glass and three at its foot, each level's square turned a little
-        //further than the one above, a quarter turn top to foot, so its four edges spiral down to the point and
-        //every bearing round it shows a different twist. Hollow and open below, the one angular body in a
-        //chapter of round ones, among the towers of the city.
-        //The palette is the panels: each face split down the middle, the panels gold (yellow and orange) and
-        //midnight (navy and black) in turn round the funnel, and each panel's ink changing every three levels,
-        //so the check spirals with the edges and no panel runs on into the next.
-        //⚠ Drawn first as a straight twisted tube, its anchor was the thin square at the top, its groups ten
-        //to sixteen balls and no shot dropped anything: a grind. Narrowing it to the foot spread the anchor
-        //over the wide top course and made the groups bigger at no cost to the hold.
+        //THE SPIRAL (#1278, 2026-12-13), in Cube's place. Cube as shipped lost at the line: the play probe cleared it
+        //in 6 deals of 16 and lost 10 to the line, the sag probe saw it sag in 3 orders of 5, it wore nine colours,
+        //and it was a picture (a box of arcade glyphs) where a level is a form (the owner, 2026-12-05). So the box
+        //keeps its square and loses its picture: a square funnel that turns as it narrows, eleven cells across at the
+        //glass and three at its foot, each level's square turned a little further than the one above, a quarter turn
+        //top to foot, so its four edges spiral down to the point and every bearing round it shows a different twist.
+        //Hollow and open below, the one angular body in a chapter of round ones, among the towers of the city.
+        //The palette is the panels: each face split down the middle, the panels gold (yellow and orange) and midnight
+        //(navy and black) in turn round the funnel, and each panel's ink changing every three levels, so the check
+        //spirals with the edges and no panel runs on into the next.
+        //⚠ Drawn first as a straight twisted tube, its anchor was the thin square at the top, its groups ten to
+        //sixteen balls and no shot dropped anything: a grind. Narrowing it to the foot spread the anchor over the
+        //wide top course and made the groups bigger at no cost to the hold.
         private const byte SPIRAL_GRID = 15;
         private const byte SPIRAL_DEPTH = 14;
         private const float SPIRAL_TOP = 5.5f;          //half the square's side at the glass
@@ -1347,7 +1278,11 @@ namespace BS3D.Tools.LevelGen
 
         /// <summary>
         /// A square funnel that turns as it narrows (<see cref="SpiralWall"/>), its panels gold and midnight
-        /// in a spiralling check. A prototype in no set (#1278), played under Cube's entry.
+        /// in a spiralling check, in the place Cube held (#1278).
+        /// <para>
+        /// <b>The owner on it (2026-12-14):</b> "the shape and the colours look good; the difficulty and the
+        /// length are balanced". His clear in 29 shots, after one loss at the line at 18.
+        /// </para>
         /// <para>
         /// Measured (2026-12-13): 506 balls in 40 standing groups, 8 at the anchor of 57 anchor cells; no single
         /// shot drops more than 5 %; the play probe with no budget 34 shots (30 to 48), none of 16 deals lost at
@@ -1366,7 +1301,7 @@ namespace BS3D.Tools.LevelGen
             Sky = ARCADE_SKY,
             Music = MUSIC_ARCADE,
             Balls = BALLS_ARCADE,
-            //The probe's 34 and three, and the glass at the budget over five
+            //The probe's 34 and three (the owner's 29 and six is 35), and the glass at the budget over five
             Shots = 37,
             CeilingStep = 7,
             OccupiedBlock = (x, z, i, depth) => SpiralWall(x, z, i, out _),
@@ -1415,254 +1350,6 @@ namespace BS3D.Tools.LevelGen
             int band = (SPIRAL_DEPTH - 1 - i) / SPIRAL_BAND;
             ink = Band(band + panel / 2, panel % 2 == 0 ? SPIRAL_GOLD : SPIRAL_MIDNIGHT);
             return true;
-        }
-
-        //THE CUBE. Ten cells on a side and twelve levels deep, which reads as a cube: nine world units across
-        //a face against eleven level steps of 1/sqrt(2), i.e. 7.78 tall. Its walls and both its plates are one
-        //cell thick, so a 1200-cell box costs 560 balls, and each of the six faces carries one glyph.
-        private const byte CUBE_GRID = 12;
-        private const byte CUBE_DEPTH = 12;
-        private const int CUBE_SIDE = 10;
-        private const int CUBE_ORIGIN = (CUBE_GRID - CUBE_SIDE) / 2;
-
-        //How coarse the dithered ground is, in cells, and the block's LOUDEST tuning knob: it sets the group
-        //count, which sets the budget. The number was measured rather than judged. A shot clears one standing
-        //group, so a level of G groups needs a budget above G to be finishable at all, and the pack's hardest
-        //ratios were the hand-drawn Colossus (until #849) at 0.98 and Static (a Quarry level until #742) at 1.43 -
-        //anything finer than 5 here puts this cube past both.
-        //Measured, same cube and same glyphs, at ground blocks of 3 / 4x5 / 5: 75, 44 and 34 standing groups.
-        //Five is the coarsest of the three and the only one whose budget stays in family (56 shots, 1.65 a
-        //group, the block's gentlest); it costs the fine dither - a face is a 2x2 check of five-cell blocks
-        //rather than a hatch - and the glyph, not the ground, is what carries the drawing.
-        private const int CUBE_GROUND_BLOCK = 5;
-
-        //Where a glyph sits on its face: two cells in from the left, one row down on a wall and two on a
-        //plate. The inset is not margin for its own sake - a 6x8 glyph on a 10x10 face leaves a border two
-        //cells wide, and that border IS the face's ground. Drawn 8 wide the same glyphs left a border of one
-        //cell, which the block dither then cut into slivers: 58 standing groups against a budget of 56.
-        private const int CUBE_GLYPH_COLUMN = 2;
-
-        /// <summary>
-        /// An invader, six columns by eight rows — the block's own emblem, and the reason its chapter is
-        /// called what it is. It is drawn eight rows to six columns rather than square because a level step
-        /// is 1/√2: a glyph drawn as many rows as columns comes out squashed to 71 % of its height, which is
-        /// the Gallery's own rule arriving on a cube.
-        /// <para>
-        /// Its strokes may be one cell wide because a glyph is <b>one connected group</b> — the lonely-ball
-        /// rule is about a ball's own colour, which <see cref="FERN"/> records from the other side. What may
-        /// <i>not</i> be one cell is a hole in it: a single enclosed ground cell has no ground neighbour and
-        /// the repair pass would fill it in, quietly redrawing the face between the source and the file. The
-        /// visor is therefore two cells wide, which is why this invader wears one instead of having eyes.
-        /// </para>
-        /// </summary>
-        private static readonly string[] CUBE_INVADER =
-        {
-            ".#..#.",
-            ".#..#.",
-            ".####.",
-            "######",
-            "##..##",
-            "######",
-            ".#..#.",
-            ".#..#.",
-        };
-
-        /// <summary>A key, six by eight: the bow, the shaft and two wards.</summary>
-        private static readonly string[] CUBE_KEY =
-        {
-            ".####.",
-            ".#..#.",
-            ".#..#.",
-            ".####.",
-            "..##..",
-            "..###.",
-            "..##..",
-            "..###.",
-        };
-
-        /// <summary>
-        /// A coin, six by eight — a ring with its middle open. The hole is the one place in the block where a
-        /// patch of ground is <b>enclosed</b> by a glyph, which is deliberate: those cells hang off the ring
-        /// itself, so shooting the ring out drops them, and that is the cube's one real cascade.
-        /// </summary>
-        private static readonly string[] CUBE_COIN =
-        {
-            "..##..",
-            ".####.",
-            "##..##",
-            "##..##",
-            "##..##",
-            "##..##",
-            ".####.",
-            "..##..",
-        };
-
-        /// <summary>A lightning bolt, six by eight, the one glyph that is not symmetrical.</summary>
-        private static readonly string[] CUBE_BOLT =
-        {
-            "...##.",
-            "..##..",
-            ".##...",
-            "####..",
-            "..####",
-            "...##.",
-            "..##..",
-            ".##...",
-        };
-
-        /// <summary>
-        /// A cross, six by six, on the bottom plate — the face the game's camera reads best, looking up at
-        /// the cluster from under it, and the one glyph drawn square because a plate's rows are cells rather
-        /// than level steps. <b>Two cells in from every edge of the plate</b>, and that inset is load-bearing:
-        /// a cross reaching the plate's border would be a cross touching the bottom row of all four walls,
-        /// where their glyphs are the same black — measured before the inset, four glyphs and the cross were
-        /// ONE group of 144, a third of the level in a single shot.
-        /// </summary>
-        private static readonly string[] CUBE_CROSS =
-        {
-            "..##..",
-            "..##..",
-            "######",
-            "######",
-            "..##..",
-            "..##..",
-        };
-
-        //Which glyph each face carries, indexed by CubeFace's number less one: top, bottom, -X, +X, -Z, +Z.
-        //The top plate hangs against the glass and no camera in the game can see it, so it carries none.
-        private static readonly string[][] CUBE_GLYPHS =
-        {
-            null, CUBE_CROSS, CUBE_INVADER, CUBE_KEY, CUBE_COIN, CUBE_BOLT,
-        };
-
-        //The grounds, one pair per face in the same order, and THREE pairs rather than one. A single dither
-        //over the whole cube is one colour reaching every face through the edges - the top plate, which is
-        //the anchor, included - so opposite faces share a pair and neighbouring faces never do: the gun's
-        //orbit alternates warm and cool, and no ground colour meets its own kind round a corner. Every glyph
-        //is black against all three, which also keeps ONE colour carrying five groups rather than five
-        //colours carrying one each - the magazine draws evenly among the colours still standing, so a colour
-        //with far more groups than its share of the draw is a colour the player cannot spend.
-        private static readonly BallType[][] CUBE_GROUNDS =
-        {
-            new[] { BallType.Type4, BallType.Type11 },   //top:    white and silver
-            new[] { BallType.Type4, BallType.Type11 },   //bottom: white and silver
-            new[] { BallType.Type1, BallType.Type9 },    //-X:     red and orange
-            new[] { BallType.Type1, BallType.Type9 },    //+X:     red and orange
-            new[] { BallType.Type5, BallType.Type6 },    //-Z:     cyan and magenta
-            new[] { BallType.Type5, BallType.Type6 },    //+Z:     cyan and magenta
-        };
-
-        //THE CORNER POSTS (#317), and both halves of the finding are measured. The box's walls are one cell
-        //thick, so each is a sheet of BallSocket chains, and the wall dither's 5x5 quadrants let a single
-        //shot sever five columns' whole upper half from the anchor plate: the probe watched one 22-ball
-        //wall block take the line from +3.93 to -1.06 IN ONE SHOT with nothing orphaned, the bottom corner
-        //diving five units on the lateral chains that were left — and three more orders lost to the same
-        //stretch arriving cumulatively (4 of 5, twice on a resting glass). ⚠ The obvious remedy was
-        //the old Cabinet's mezzanine shelf and IT MEASURED WORSE (5 of 5): sixty-four interior balls at mid-height
-        //cured the one-shot dive but hung a third more dead weight off the very chains that were yielding —
-        //the line reached +1.5 by shot 5 where the shipped box still held +3.9. What the trace wanted was
-        //stiffness without load: a SECOND CELL inside each corner, top plate to bottom plate, cross-braced
-        //to both adjacent walls on every level — Pylon's 2x2 leg section standing at the box's own corners,
-        //forty balls, four direct load paths to the anchor that no wall-block release can cut (the dither
-        //never spans a corner and the glyphs are inset two columns). Diegetically it is the box's corner
-        //framing, seen edge-on once a face is opened — the hollow rule bends the way the old
-        //Cabinet's did, by the smallest amount that carries.
-        //
-        //THE POSTS WEAR THEIR OWN PAIR (yellow and green, in runs of five, the top run alternating per
-        //corner), and the pair is forced rather than chosen: every ink already in the level fuses with a
-        //neighbour of the post — the wall pairs touch it through the walls it braces, the plate pair
-        //through both plates it spans — and a post fused into a wall block is a post one wall shot removes.
-        //Two fresh inks keep all eight post runs their own groups; five-ball runs clear MIN_GROUP, and
-        //gold-and-green corner trim on an arcade cabinet is period-correct.
-        private const int CUBE_POST_RUN = 5;
-
-        private static readonly BallType[] CUBE_POST_PAIR = { BallType.Type7, BallType.Type2 };   //yellow, green
-
-        /// <summary>
-        /// Which corner post a cell is in (1..4, or 0 for none): the interior cell diagonal to each of the
-        /// box's four corners, on every wall level — see <see cref="CUBE_POST_RUN"/> for what the posts
-        /// carry and the measured trace that asked for them.
-        /// </summary>
-        private static int CubePost(int x, int z, int i)
-        {
-            if (i == 0 || i >= CUBE_DEPTH - 1) return 0;   //the plates own their levels
-
-            int cx = x - CUBE_ORIGIN;
-            int cz = z - CUBE_ORIGIN;
-
-            bool xLow = cx == 1;
-            bool xHigh = cx == CUBE_SIDE - 2;
-            bool zLow = cz == 1;
-            bool zHigh = cz == CUBE_SIDE - 2;
-
-            if (xLow && zLow) return 1;
-            if (xHigh && zLow) return 2;
-            if (xLow && zHigh) return 3;
-            if (xHigh && zHigh) return 4;
-            return 0;
-        }
-
-        /// <summary>
-        /// Which face of the cube a cell is on: 0 for none (the hollow inside, and everything off the box),
-        /// 1 the top plate, 2 the bottom plate, 3 −X, 4 +X, 5 −Z, 6 +Z.
-        /// <para>
-        /// <b>The box is drawn in lattice indices rather than in the centred frame</b>, which is the opposite
-        /// of what <see cref="ChestPart"/> does with its own crate and is a decision about the drawing. A
-        /// centred extent gives physically flat faces at the price of alternating 8 and 9 cells per row (the
-        /// close packing; see <see cref="CHEST_HALF"/>), and a glyph cannot be laid on a face whose columns
-        /// change with the level parity. In indices every face is exactly ten columns on every level and the
-        /// stagger goes into the surface instead — the odd levels stand half a cell out, so the faces are
-        /// brick-bonded and the vertical edges saw by a quarter of a ball. That is what the Gallery's flat
-        /// walls have always looked like, and on a cube it reads as courses of blocks.
-        /// </para>
-        /// <para>
-        /// The ±X faces claim the corner columns (they are tested first), so the ±Z faces run from column 1
-        /// to 8 — which is exactly the span a glyph occupies, so all four walls carry theirs whole.
-        /// </para>
-        /// </summary>
-        private static int CubeFace(int x, int z, int i)
-        {
-            int cx = x - CUBE_ORIGIN;
-            int cz = z - CUBE_ORIGIN;
-
-            if (cx < 0 || cx >= CUBE_SIDE || cz < 0 || cz >= CUBE_SIDE) return 0;
-
-            if (i == CUBE_DEPTH - 1) return 1;
-            if (i == 0) return 2;
-
-            if (cx == 0) return 3;
-            if (cx == CUBE_SIDE - 1) return 4;
-            if (cz == 0) return 5;
-            if (cz == CUBE_SIDE - 1) return 6;
-
-            return 0;
-        }
-
-        private static BallType CubeColour(int x, int z, int i)
-        {
-            int face = CubeFace(x, z, i);
-            int cx = x - CUBE_ORIGIN;
-            int cz = z - CUBE_ORIGIN;
-
-            //The corner posts, before the faces: their cells are interior, so no face owns them. Runs of
-            //CUBE_POST_RUN levels alternate the pair, and diagonal corners start on the same ink so the
-            //trim reads as a scheme rather than a scatter.
-            int post = CubePost(x, z, i);
-            if (face == 0 && post != 0)
-                return Band((i - 1) / CUBE_POST_RUN + (post == 2 || post == 3 ? 1 : 0), CUBE_POST_PAIR);
-
-            //A plate is read across the lattice; a wall is read along its own run and DOWN from under the top
-            //plate, so every wall's row 0 is at the same height and the four glyphs line up round the cube
-            int column = face <= 2 ? cx : face <= 4 ? cz : cx;
-            int row = face <= 2 ? cz : CUBE_DEPTH - 2 - i;
-
-            string[] glyph = CUBE_GLYPHS[face - 1];
-
-            if (glyph != null
-                && PixelAt(glyph, column - CUBE_GLYPH_COLUMN, row - (face <= 2 ? 2 : 1)) == '#')
-                return BallType.Type8;
-
-            return Band(column / CUBE_GROUND_BLOCK + row / CUBE_GROUND_BLOCK, CUBE_GROUNDS[face - 1]);
         }
 
         //THE TEMPLE. Four courses of two levels each, widening by one cell a side as they descend: 7, 9, 11
@@ -2095,14 +1782,14 @@ namespace BS3D.Tools.LevelGen
         private const byte GLOBE_DEPTH = 14;
         private const float GLOBE_RADIUS = 5f;
 
-        //Two cells of wall at either parity - GHOST_OUTER minus GHOST_INNER, the figure the ghost's tube
-        //already stands on - and not the 1.5 it shipped with, which read ONE cell at the mid-latitudes.
-        //A curved shell one cell thick has half its cross-level neighbours reaching to a cell that is not
-        //there (the rule the old Cabinet's picture was thickened by; the flat-walled Cube gets away with one cell because a
-        //vertical plane keeps its column in diagonal reach at both parities, and a sphere does not), so
-        //every colour match tore a gash whose flanks hung on sparse links: the #301 probe watched strips
-        //of the picture peel and swing 3 units under their authored seat with the anchors intact. At two
-        //cells the wall carries Ghost's own second load path through its thickness.
+        //Two cells of wall at either parity - GHOST_OUTER minus GHOST_INNER, the figure the ghost's tube already
+        //stands on - and not the 1.5 it shipped with, which read ONE cell at the mid-latitudes. A curved shell one
+        //cell thick has half its cross-level neighbours reaching to a cell that is not there (the rule the old
+        //Cabinet's picture was thickened by; the old flat-walled Cube got away with one cell because a vertical plane
+        //keeps its column in diagonal reach at both parities, and a sphere does not), so every colour match tore a
+        //gash whose flanks hung on sparse links: the #301 probe watched strips of the picture peel and swing 3 units
+        //under their authored seat with the anchors intact. At two cells the wall carries Ghost's own second load
+        //path through its thickness.
         private const float GLOBE_SHELL = 2f;
         private const int GLOBE_SECTORS = 16;
 
