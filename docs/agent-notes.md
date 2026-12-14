@@ -20,6 +20,18 @@ Pravidla:
 
 ---
 
+## 2026-12-14 — Odpovědi z verdiktů, #1372, #1375, #1365, #1373 na telefonu — desktop RDT-PC, Claude Code
+
+Hotovo:
+- **Verdikty:** OK na #1353, #1367, #1368, #1369 a #1370, všechny zavřené. Z poznámek jsou nové #1374 (ladit styl koulí ve scéně jeho kapitoly) a #1375 (okraj desek na 50 %, `MENU_EDGE_OPACITY`, 8e8d0d46).
+- **#1372** dostal „Vrať“ s poznámkou „dál, ať je strop pořád většina záběru“. Šikmý pohled teď stojí 0,38 výšky, ze které je vidět celé sklo (15,1 j.), a nový test hlídá celé sklo v záběru (5a336c04). Znovu se ptám na stránce https://claude.ai/artifact/Uoy16yxWweEGvYD6aBDzGJ.
+- **#1365:** menu A (downtempo) a pauza A (bossa nova), mastery jsou v `masters-1365`; issue zavřené.
+- **#1373:** telefon na 3.8.6.1 OK (7 scén, snímky obrazovky). Pi neodpovídá na SSH.
+
+Poučení: majitelova poznámka „Vrať“ může znamenat „přepracuj“, a jeho „většina záběru“ se dá ohlídat testem (rohy skla v záběru).
+
+---
+
 ## 2026-12-14 — #1365 Hudba menu a pauzy: kandidáti Flash naslepo — desktop RDT-PC, Claude Code
 
 Hotovo: 8 renderů ACE Music V1 Flash (4 klidná zadání × 2 seedy). Stránka naslepo má na sekci 4 smyčky srovnané na −19,5 dBFS RMS, mezi nimi současnou (https://claude.ai/artifact/9tmwTVQB4rso7eCR4A5y5R). Klíč je na issue a v `C:\Users\panrd\AI\acemusic\out\1365`. Issue má `owner-decision`; ve hře se nic nemění, dokud nevybere.
