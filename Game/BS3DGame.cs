@@ -1715,8 +1715,8 @@ namespace BS3D
                 ColourCue = _launchColourCue
             };
 
-            //What the metal mirrors in the scene already up (#1353), which SetScene states from here on
-            _balls.ApplyScene(_scene, _cityConfig.NeonLook);
+            //What the scene already up does to the balls (#1353, #1374), which SetScene states from here on
+            _balls.ApplyScene(_scene, _cityConfig.NeonLook, _sceneRenderer?.GetSceneConfig(SceneKind.Meadow) as MeadowSceneConfig);
 
             if (PotatoPath)
             {

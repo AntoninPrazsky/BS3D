@@ -725,14 +725,18 @@ namespace Prazsky.BS3D
         public float CutterGlow { get; set; } = 1f;
 
         /// <summary>
-        /// Tells the metal balls what the scene puts round them to mirror (#1353): the neon city's lit band of towers
-        /// (<see cref="NeonConfig.MetalSkyline"/>, in its two colours at unit luminance) there, nothing anywhere else. The
-        /// Game calls it where it changes the scene, the Testbed and the editor before every ball draw; the buckshot's
-        /// lead takes it too, being drawn in the same shading on the same renderers.
+        /// Tells the balls what their chapter's scene does to them: the neon city's lit band of towers for the metal to
+        /// mirror (#1353, <see cref="NeonConfig.MetalSkyline"/>, in its two colours at unit luminance) and the meadow's sun
+        /// for the glass bubble's dye to take its light from (#1374, <see cref="MeadowSceneConfig.BubbleSun"/>), nothing anywhere else. The
+        /// Game calls it where it changes the scene, the Testbed and the editor before every ball draw; the buckshot's lead
+        /// takes the metal's too, being drawn in the same shading on the same renderers.
         /// </summary>
-        public void ApplyScene(SceneKind scene, NeonConfig neon)
+        public void ApplyScene(SceneKind scene, NeonConfig neon, MeadowSceneConfig meadow)
         {
             bool city = scene == SceneKind.NeonCity && neon != null;
+            bool field = scene == SceneKind.Meadow && meadow != null;
+            float sun = field ? meadow.BubbleSun : 0f;
+            float sunSky = field ? meadow.BubbleSunSky : 1f;
             float skyline = city ? neon.MetalSkyline : 0f;
             Vector3 cyan = city ? AtUnitLuminance(neon.Cyan.ToVector3()) : Vector3.One;
             Vector3 magenta = city ? AtUnitLuminance(neon.Magenta.ToVector3()) : Vector3.One;
@@ -742,6 +746,8 @@ namespace Prazsky.BS3D
                 renderer.MetalSkyline = skyline;
                 renderer.MetalSkylineCyan = cyan;
                 renderer.MetalSkylineMagenta = magenta;
+                renderer.BubbleSun = sun;
+                renderer.BubbleSunSky = sunSky;
             }
         }
 
