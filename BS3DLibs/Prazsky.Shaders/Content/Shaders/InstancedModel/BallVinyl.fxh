@@ -1,6 +1,7 @@
 //InstancedModel.fx: the moulded vinyl beach ball (BallShading.Vinyl, technique InstancedModelPattern). Its own
 //uniforms (PatternGoreCount and the rest) are declared in BallCommon.fxh, where they always stood: the
-//declaration order is the constant buffer's layout, so a uniform stays where it was first declared.
+//declaration order is the constant buffer's layout, so a uniform stays where it was first declared. The desert's
+//VinylDunes pair (#1374) is declared here, below, as the other styles' scene terms are in their own files.
 
 //THE DESERT'S DUNES IN THE GLOSS (#1374). A glossy ball out on the sand mirrors two things: the sky over its top and
 //the sunlit dunes under it, a warm band of light round its lower rim where the sand fills everything the ball looks

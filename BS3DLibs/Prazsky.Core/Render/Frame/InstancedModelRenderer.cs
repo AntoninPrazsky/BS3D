@@ -176,6 +176,7 @@ namespace Prazsky.Core.Render
         private EffectParameter _woolSpotlightColourParam;
         private EffectParameter _vinylDunesParam;
         private EffectParameter _vinylDunesColourParam;
+        private EffectParameter _iceSunGlintsParam;
         private EffectParameter _bubbleBodyOpacityParam;
         private EffectParameter _marbleVeinFrequencyParam;
         private EffectParameter _marbleVeinWarpParam;
@@ -963,6 +964,13 @@ namespace Prazsky.Core.Render
         public Vector3 VinylDunesColour { get; set; } = Vector3.One;
 
         /// <summary>
+        /// How bright a share of a <see cref="BallShading.Ice"/> ball's plates flash where they mirror the mountains' sun
+        /// (#1374): the mountains' figure there, 0 (skipped) in every other scene. <c>Prazsky.BS3D.BallRenderSet.ApplyScene</c>
+        /// states it from <see cref="MountainSceneConfig.IceSunGlints"/>; <c>BallIce.fxh</c> holds the why.
+        /// </summary>
+        public float IceSunGlints { get; set; }
+
+        /// <summary>
         /// What the film hides where it is seen face-on, before the rim adds its own — and the figure that
         /// decides whether a ball's colour is nameable, since what a film does <i>not</i> hide is the backdrop
         /// arriving untinted. <c>Prazsky.BS3D.BallRenderSet.BUBBLE_BODY_OPACITY</c> is the one that states it
@@ -1530,6 +1538,7 @@ namespace Prazsky.Core.Render
             _woolSpotlightColourParam = _effect.Parameters["WoolSpotlightColour"];
             _vinylDunesParam = _effect.Parameters["VinylDunes"];
             _vinylDunesColourParam = _effect.Parameters["VinylDunesColour"];
+            _iceSunGlintsParam = _effect.Parameters["IceSunGlints"];
             _metalBrushFrequencyParam = _effect.Parameters["MetalBrushFrequency"];
             _metalBrushDepthParam = _effect.Parameters["MetalBrushDepth"];
             _metalReflectanceParam = _effect.Parameters["MetalReflectance"];
@@ -2200,6 +2209,7 @@ namespace Prazsky.Core.Render
                         _iceRimParam.SetValue(IceRim);
                         _icePlateContrastParam.SetValue(IcePlateContrast);
                         _translucencyStrengthParam.SetValue(TranslucencyStrength);
+                        _iceSunGlintsParam.SetValue(IceSunGlints);
                         break;
 
                     case BallShading.Metal:

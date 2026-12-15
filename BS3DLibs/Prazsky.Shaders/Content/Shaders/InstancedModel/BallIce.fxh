@@ -165,6 +165,22 @@ static const float IceSmoothness = 0.5;
 //Written against the RAW SINE rather than through ReliefOctave DELIBERATELY - ReliefOctave fades its
 //AMPLITUDE towards zero as the pixel grows, and a test on abs(v) < width would then read the whole ball
 //as one seam the moment the wave stopped being resolvable. Fading the LINE is what is wanted.
+//THE MOUNTAINS' SUN ON THE ICE (#1374). Ice in the high sun flashes: its broken faces are flat, and the few that face the
+//sun's mirror at the eye light up whole, white, and go out as the eye or the ice moves. The Tower's ice balls had the
+//plates and no flash on them, and the sun's highlight lay over the fracture as one smooth spot, as on plastic. So a
+//share of the plates (IceGlintShare, picked by each plate's own random value, decorrelated from the one that shades it)
+//catch the sun's colour where the mirror of the eye falls near the sun (IceGlintLobe), and the highlight is cut at the
+//cracks: as the camera orbits or the ball swings, it jumps from plate to plate.
+//A plate is a figure the size of the fracture, which the game draws resolved at every size it draws a ball
+//(IcePlateBandLimit); where it does not, the plates' own limit (IceFracture's third value) fades the flash out with them.
+//IceSunGlints is how bright a plate flashes (MountainSceneConfig.IceSunGlints), 0 (skipped behind its [branch]) in every
+//other scene; its colour is the key's own (DirLight0DiffuseColor), the sun.
+float IceSunGlints;
+
+static const float IceGlintShare = 0.3;
+static const float IceGlintLobe = 0.75;
+static const float IceGlintPick = 7.31;
+
 float SeamLine(float3 direction, float3 waveDirection, float frequency, float width, float footprint)
 {
     float v = sin(dot(direction, waveDirection) * frequency);
@@ -311,6 +327,16 @@ float4 IceShade(PatternVertexShaderOutput input, bool motifCue, ColourCuePaint c
     //Contract point 2, through BallEmission (#303): the resting glow follows the occlusion, the beat's
     //swing punches through. In the dye where a cue is painted (#737): see WoolShade.
     shaded.rgb += BallEmission(dyed, input.WorldPosition, occlusion);
+
+    //The mountains' sun on the ice (see IceSunGlints), behind a branch every other scene skips
+    [branch]
+    if (IceSunGlints > 0)
+    {
+        float picked = step(1 - IceGlintShare, frac(plate * IceGlintPick));
+        float3 mirrored = reflect(-eyeVector, worldNormal);
+        float flash = picked * smoothstep(IceGlintLobe, 1.0, dot(mirrored, towardsKey)) * (1 - cracks);
+        shaded.rgb += DirLight0DiffuseColor * (IceSunGlints * flash * fracture.z * occlusion);
+    }
 
     //Contract point 3, both meanings, PatternPS's arithmetic.
     [branch]
