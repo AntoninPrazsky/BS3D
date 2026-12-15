@@ -36,8 +36,8 @@ namespace BS3D.Tests
 
         /// <summary>
         /// Levels that hang a merged pair and are being redrawn (#1278): Kernel stands in Mango's place and Cask in
-        /// Spring's, both waiting for the owner's play. Each must still hang the pair, so its entry goes when the level
-        /// leaves the set; one the owner keeps is recoloured instead.
+        /// Spring's, both waiting for the owner's play. Each must still be shipped and still hang the pair, so its entry
+        /// goes when the level leaves the set; one the owner keeps is recoloured instead.
         /// </summary>
         internal static readonly string[] BeingRedrawn = { "Mango.json", "Spring.json" };
 
@@ -52,6 +52,15 @@ namespace BS3D.Tests
                 Assert.NotEmpty(merged);
             else
                 Assert.Empty(merged);
+        }
+
+        [Fact]
+        public void EveryLevelBeingRedrawnIsStillShipped()
+        {
+            //A level that has left the set no longer needs its entry, and an entry left behind would excuse a level
+            //of the same name later
+            foreach (string file in BeingRedrawn)
+                Shipped.Level(file);
         }
 
         [Fact]
