@@ -17,7 +17,7 @@ Three rules govern most of it. **The scene renders in linear radiance and is ton
 - [The instanced effect's files](rendering/instanced-effect.md): `InstancedModel.fx`'s includes, the constant-buffer rule, shader warnings.
 - [The planting's programs](rendering/plant-programs.md): `Acacia.fx`'s programs and who may cut, the leaf cards' depth laid first on High and Ultra, what each saves.
 - [Ball rendering](rendering/ball-rendering.md): buckets, burial, emission, the LOD ladder, the display-pixel dissolve, relief, Testbed arguments.
-- [The palette](rendering/ball-palette.md): the thirteen colours, measuring them, navy and olive, `nooverc`.
+- [The palette](rendering/ball-palette.md): the thirteen colours, measuring them, navy and olive, the pairs each of the seven chapters merges, `nooverc`.
 - [Ball shading styles](rendering/ball-styles.md): the style system, what every technique owes, the ten styles and their traps, the #737 colour cue (a painted figure per colour, one of four figure sets per style, on by default), what each layer of each style does as a ball shrinks on screen and the check that a ball keeps its detail between the menu's close pass and the play view ("What fades where", #1216), and what each style costs with the cue on and off (#1215).
 - [Special ball kinds](rendering/ball-kinds.md): rock, clear glass, bomb, zap, acid, frozen, infectious, gravity, heavy, wildcard, and the crossings.
 - [Motion blur, resolution and aspect](rendering/motion-blur-and-resolution.md): the velocity pass, the shutter, the distance trap, the shot stretch, 16:9 to 21:9, what supersampling costs.

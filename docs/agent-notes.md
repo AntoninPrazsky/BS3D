@@ -20,6 +20,13 @@ Pravidla:
 
 ---
 
+## 2026-12-15 — #1349 kontrola kontrastu v levelu: ChapterPaletteTests — desktop RDT-PC, Claude Code
+
+- Hotovo: třináct barev změřeno na rigu ve scéně, nebi a stylu každé ze sedmi kapitol (CIEDE2000, světlost poloviční váhou jako #395). Tabulka je v `ball-palette.md`, v oddílu „The seven chapters“.
+- Kalibrace: černá/stříbrná na kovu v neonu 6,9 (majitel je zaměnil, Reel); bílá/žlutá na plážovém míči v poušti 11,6 (osm levelů bez výhrad). Při plné váze světlosti obě 11,9 a 11,6, nerozliší je.
+- Nový test odmítne dvojici ≤ 6,9 (neon černá/stříbrná, jeskyně černá/stříbrná a červená/oranžová). Mango a Spring jsou výjimky, dokud je nenahradí Kernel a Cask. Viděn selhat.
+- Otevřené: dvojice mezi 6,9 a 11,6 čekají na oko majitele (Aurora: Anchor, Guitar, Teapot, Key; Big Top červená/oranžová).
+
 ## 2026-12-15 — #1374 vzhled koulí v pěti kapitolách; #1376 #1346 — desktop RDT-PC, Claude Code (noční běh)
 
 - **#1376** logo v menu: měkký fialový závoj místo záře a obrysu, 3 a D se neprolínají (722ea2ff).
