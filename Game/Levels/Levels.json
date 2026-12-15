@@ -520,9 +520,9 @@
       "file": "Spring.json",
       "name": "Spring",
       "block": "The Reveal",
-      "shots": 48,
+      "shots": 39,
       "minStars": 84,
-      "ceilingStep": 9,
+      "ceilingStep": 8,
       "par": 35
     },
     {
