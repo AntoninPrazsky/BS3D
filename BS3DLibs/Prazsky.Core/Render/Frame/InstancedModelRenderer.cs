@@ -172,6 +172,8 @@ namespace Prazsky.Core.Render
         private EffectParameter _marbleAuroraBearingParam;
         private EffectParameter _gemGlowwormsParam;
         private EffectParameter _gemGlowwormColourParam;
+        private EffectParameter _woolSpotlightParam;
+        private EffectParameter _woolSpotlightColourParam;
         private EffectParameter _bubbleBodyOpacityParam;
         private EffectParameter _marbleVeinFrequencyParam;
         private EffectParameter _marbleVeinWarpParam;
@@ -939,6 +941,16 @@ namespace Prazsky.Core.Render
         public Vector3 GemGlowwormColour { get; set; } = Vector3.One;
 
         /// <summary>
+        /// How bright the edge of light is along the top of a <see cref="BallShading.Wool"/> ball under the big top's spots
+        /// (#1374): the circus's figure there, 0 (skipped) in every other scene. <c>Prazsky.BS3D.BallRenderSet.ApplyScene</c>
+        /// states it from <see cref="CircusLightingConfig.WoolSpotlight"/>; <c>BallWool.fxh</c> holds the why.
+        /// </summary>
+        public float WoolSpotlight { get; set; }
+
+        /// <summary>The warm white of <see cref="WoolSpotlight"/>, linear at unit luminance: the spots' own (#1374).</summary>
+        public Vector3 WoolSpotlightColour { get; set; } = Vector3.One;
+
+        /// <summary>
         /// What the film hides where it is seen face-on, before the rim adds its own — and the figure that
         /// decides whether a ball's colour is nameable, since what a film does <i>not</i> hide is the backdrop
         /// arriving untinted. <c>Prazsky.BS3D.BallRenderSet.BUBBLE_BODY_OPACITY</c> is the one that states it
@@ -1502,6 +1514,8 @@ namespace Prazsky.Core.Render
             _woolStrandFrequencyParam = _effect.Parameters["WoolStrandFrequency"];
             _woolStrandDepthParam = _effect.Parameters["WoolStrandDepth"];
             _woolHaloParam = _effect.Parameters["WoolHalo"];
+            _woolSpotlightParam = _effect.Parameters["WoolSpotlight"];
+            _woolSpotlightColourParam = _effect.Parameters["WoolSpotlightColour"];
             _metalBrushFrequencyParam = _effect.Parameters["MetalBrushFrequency"];
             _metalBrushDepthParam = _effect.Parameters["MetalBrushDepth"];
             _metalReflectanceParam = _effect.Parameters["MetalReflectance"];
@@ -2187,6 +2201,8 @@ namespace Prazsky.Core.Render
                         _woolStrandFrequencyParam.SetValue(WoolStrandFrequency);
                         _woolStrandDepthParam.SetValue(WoolStrandDepth);
                         _woolHaloParam.SetValue(WoolHalo);
+                        _woolSpotlightParam.SetValue(WoolSpotlight);
+                        _woolSpotlightColourParam.SetValue(WoolSpotlightColour);
                         break;
 
                     case BallShading.Marble:

@@ -34,6 +34,15 @@ The owner: the big top "looks rather primitive, lacking detail and dirt" (and th
 - **Cost** (Testbed 3840x1600, ssaa 2, `nopost`, against the tent before #976): up at the canvas `campos=20,-5,20 camtarget=60,40,45` 7.88 against 7.73 ms; the play pose `campos=0,-2,34 camtarget=0,-9,0` 14.06 against 13.96.
 - Not done: bunting, the trapeze and its net, and the rope rigging the references hang across the tent.
 
+## The wool under the spots (#1374)
+
+The chapter hangs wound wool, the one soft style, and under the tent the light comes from the spot rig overhead. Lit by the house light and the key alone, the wool read flat against the dark canvas.
+
+- **An edge of light runs along each ball's crown** (`CircusLightingConfig.WoolSpotlight` 1.6; "the big top's spots on the crown" in `BallWool.fxh`): a theatre's back light on loose fibre, tighter than the fuzz (`WoolSpotlightPower` 3), where the normal points up (`WoolSpotlightLow` 0.15 to `WoolSpotlightHigh` 0.75), in the ball's own colour with 0.35 of the spots' warm white (`KeyTint` at unit luminance). It is scaled by the ball's colour, as the fuzz is, so a dark ball takes almost nothing and stays dark. At 0.8 it could hardly be told from the stand.
+- **Only here.** `BallRenderSet.ApplyScene` hands it over beside the other chapters' scenes, and every other scene states 0, which the shader's `[branch]` skips: the desert's wool, the meadow's bubbles and the aurora's marbles from `main` and from this are identical to the byte (the cavern's own frame differs from itself between two runs).
+- **The colours the chapter hangs** (`palette.ps1 -Whole -RowY 506 -Radius 18`, cue off; the Testbed's `Thirteen_Colors.json balls=wool scene=circus sky=13 fov=42.86 nopost nooverc weather=clear campos=0,4.5,28 camtarget=0,4.5,0`, 1920 x 1080 `ssaa=2`, the steady shots of six; each pair over the levels that hang both): red/orange 9.1 dE (8.2 without it; six levels), white/yellow 10.7 (10.5; nine), brown/silver 20.7 (20.6), orange/white 23.5 (23.3). The detail check (`ball-detail-sweep.ps1 -Scene circus -Sky 13 -Cue motif`, `ball-detail.py --check 0.9,1.1`) reads 0.93 (0.96 without it).
+- **Cost: none measurable.** Three alternated pairs against `main` in the Testbed Release build, a fixed camera (`Maps/Full.json scene=circus sky=13 balls=wool width=3840 height=1500 ssaa=2 fpscap=1000 sceneseed=0 campos=0,2,16 camtarget=0,2,0`, the median of twenty `[fps]` lines a run): 4.80, 4.74 and 4.86 ms against 4.78, 4.79 and 4.86. The wool's two programs are 16 and 17 slots longer at one temporary register more (`fxc` ps_5_0, `/Gec`). The OpenGL ES compile passes.
+
 ## The Potato path
 
 The Raspberry Pi's renderer (`PotatoBackdrop.BigTop`, #829, #1044) builds the quadrics as shells seen from inside, each colour at a fraction (`DIM` 0.42, the canvas dimmer again towards the crown: the owner's "the tent shone"). Since #1044:
