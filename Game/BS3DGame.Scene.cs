@@ -668,9 +668,9 @@ namespace BS3D
             //Neither on the Potato path (#897), which builds no city of the host's.
             EnsureCityLayout(neon);
 
-            //And what this scene does to the balls (#1353, #1374): the city's lit towers for the metal, the meadow's sun for the
-            //bubble, the aurora's curtains for the marble, nothing elsewhere. The first pick is at the end of LoadContent,
-            //after the balls and the scene renderer are built
+            //And what this scene does to the balls (#1353, #1374): its chapter's own light on its chapter's ball style
+            //(BallRenderSet.ApplyScene names each), nothing elsewhere. The first pick is at the end of LoadContent, after
+            //the balls and the scene renderer are built
             _balls?.ApplyScene(scene, _cityConfig.NeonLook, _sceneRenderer);
 
             if (_cityRenderer != null)

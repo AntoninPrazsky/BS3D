@@ -174,6 +174,8 @@ namespace Prazsky.Core.Render
         private EffectParameter _gemGlowwormColourParam;
         private EffectParameter _woolSpotlightParam;
         private EffectParameter _woolSpotlightColourParam;
+        private EffectParameter _vinylDunesParam;
+        private EffectParameter _vinylDunesColourParam;
         private EffectParameter _bubbleBodyOpacityParam;
         private EffectParameter _marbleVeinFrequencyParam;
         private EffectParameter _marbleVeinWarpParam;
@@ -951,6 +953,16 @@ namespace Prazsky.Core.Render
         public Vector3 WoolSpotlightColour { get; set; } = Vector3.One;
 
         /// <summary>
+        /// How bright the sunlit dunes are in the gloss round the lower rim of a <see cref="BallShading.Vinyl"/> ball in the
+        /// desert (#1374): the desert's figure there, 0 (skipped) in every other scene. <c>Prazsky.BS3D.BallRenderSet.ApplyScene</c>
+        /// states it from <see cref="DesertSceneConfig.BallDunes"/>; <c>BallVinyl.fxh</c> holds the why.
+        /// </summary>
+        public float VinylDunes { get; set; }
+
+        /// <summary>The colour of <see cref="VinylDunes"/>, linear at unit luminance: the sand's pale colour (#1374).</summary>
+        public Vector3 VinylDunesColour { get; set; } = Vector3.One;
+
+        /// <summary>
         /// What the film hides where it is seen face-on, before the rim adds its own — and the figure that
         /// decides whether a ball's colour is nameable, since what a film does <i>not</i> hide is the backdrop
         /// arriving untinted. <c>Prazsky.BS3D.BallRenderSet.BUBBLE_BODY_OPACITY</c> is the one that states it
@@ -1516,6 +1528,8 @@ namespace Prazsky.Core.Render
             _woolHaloParam = _effect.Parameters["WoolHalo"];
             _woolSpotlightParam = _effect.Parameters["WoolSpotlight"];
             _woolSpotlightColourParam = _effect.Parameters["WoolSpotlightColour"];
+            _vinylDunesParam = _effect.Parameters["VinylDunes"];
+            _vinylDunesColourParam = _effect.Parameters["VinylDunesColour"];
             _metalBrushFrequencyParam = _effect.Parameters["MetalBrushFrequency"];
             _metalBrushDepthParam = _effect.Parameters["MetalBrushDepth"];
             _metalReflectanceParam = _effect.Parameters["MetalReflectance"];
@@ -2230,6 +2244,8 @@ namespace Prazsky.Core.Render
                         _patternCapExtentParam.SetValue(PatternCapExtent);
                         _patternReliefStrengthParam.SetValue(PatternReliefStrength);
                         _translucencyStrengthParam.SetValue(TranslucencyStrength);
+                        _vinylDunesParam.SetValue(VinylDunes);
+                        _vinylDunesColourParam.SetValue(VinylDunesColour);
                         break;
                 }
 
