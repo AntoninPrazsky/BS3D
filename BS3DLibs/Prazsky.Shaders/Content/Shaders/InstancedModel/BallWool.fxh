@@ -86,6 +86,22 @@ static const float WoolWrapStrength = 0.5;
 //stands out from the surface over a wide band rather than turning at the very edge.
 static const float WoolHaloPower = 2.2;
 
+//THE BIG TOP'S SPOTS ON THE CROWN (#1374). Under the tent the light comes from the spot rig overhead, and loose fibre
+//lit from above and behind is what a theatre's back light shows: a bright edge along the top of each ball, which is
+//what puts a figure on a stage and lifts it off the dark canvas behind. Without it the circus's wool read flat.
+//WoolSpotlight is how bright that edge is (CircusLightingConfig.WoolSpotlight), 0 (skipped behind its [branch]) in
+//every other scene; WoolSpotlightColour the spots' warm white at unit luminance (CircusLightingConfig.KeyTint).
+float WoolSpotlight;
+float3 WoolSpotlightColour;
+
+//The edge is tighter than the fuzz's (an edge of light, not a halo); the crown is where the normal points from Low to
+//High of the way up; Warm is how much of the edge is the spot's own white against the ball's colour. The edge is
+//scaled by the ball's colour, as the fuzz is, so a dark ball takes almost nothing and stays dark.
+static const float WoolSpotlightPower = 3.0;
+static const float WoolSpotlightLow = 0.15;
+static const float WoolSpotlightHigh = 0.75;
+static const float WoolSpotlightWarm = 0.35;
+
 //What a strand's own crevice takes from the ambient. The valleys between wound strands are deep and
 //narrow and see very little sky, and without this the ball reads as a smooth sphere with a pattern
 //drawn on it however well the normals are tilted.
@@ -183,6 +199,17 @@ float4 WoolShade(PatternVertexShaderOutput input, bool motifCue, ColourCuePaint 
     float fuzz = pow(1 - saturate(dot(worldNormal, eyeVector)), WoolHaloPower);
 
     shaded.rgb += fuzz * WoolHalo * primary * occlusion;
+
+    //The big top's spots on the crown (see WoolSpotlight): an edge of light along the ball's top, in its own colour and
+    //some of the spots' warm white, behind a branch every other scene skips
+    [branch]
+    if (WoolSpotlight > 0)
+    {
+        float edge = pow(1 - saturate(dot(worldNormal, eyeVector)), WoolSpotlightPower);
+        float crown = smoothstep(WoolSpotlightLow, WoolSpotlightHigh, worldNormal.y);
+        float3 lit = lerp(primary, WoolSpotlightColour * dot(primary, float3(0.2126, 0.7152, 0.0722)), WoolSpotlightWarm);
+        shaded.rgb += lit * (edge * crown * WoolSpotlight * occlusion);
+    }
 
     //Contract point 2, through BallEmission (#303): the resting glow follows the occlusion, the beat's
     //swing punches through.

@@ -730,6 +730,7 @@ namespace Prazsky.BS3D
         /// for the glass bubble's dye to take its light from (#1374, <see cref="MeadowSceneConfig.BubbleSun"/>), and the
         /// aurora's curtains for the marble's polish to mirror (#1374, <see cref="AuroraLightingConfig.MarbleCurtains"/>), and
         /// the cavern's glowworms for the gem's facets to glitter with (#1374, <see cref="CavernLightingConfig.GemGlowworms"/>),
+        /// and the big top's spots for the wool's crown to catch (#1374, <see cref="CircusLightingConfig.WoolSpotlight"/>),
         /// nothing anywhere else. The scenes' own figures are read from <paramref name="scenes"/> (null states none). The Game calls
         /// it where it changes the scene, the Testbed and the editor before every ball draw; the buckshot's lead takes the
         /// metal's too, being drawn in the same shading on the same renderers.
@@ -748,6 +749,9 @@ namespace Prazsky.BS3D
             CavernSceneConfig cavern = scene == SceneKind.Cavern ? scenes?.GetSceneConfig(SceneKind.Cavern) as CavernSceneConfig : null;
             float worms = cavern != null ? cavern.Lighting.GemGlowworms : 0f;
             Vector3 wormColour = cavern != null ? cavern.Air.GlowwormColor.ToVector3() : Vector3.One;
+            CircusSceneConfig circus = scene == SceneKind.Circus ? scenes?.GetSceneConfig(SceneKind.Circus) as CircusSceneConfig : null;
+            float spots = circus != null ? circus.Lighting.WoolSpotlight : 0f;
+            Vector3 spotWhite = circus != null ? AtUnitLuminance(circus.Lighting.KeyTint.ToVector3()) : Vector3.One;
             float skyline = city ? neon.MetalSkyline : 0f;
             Vector3 cyan = city ? AtUnitLuminance(neon.Cyan.ToVector3()) : Vector3.One;
             Vector3 magenta = city ? AtUnitLuminance(neon.Magenta.ToVector3()) : Vector3.One;
@@ -764,6 +768,8 @@ namespace Prazsky.BS3D
                 renderer.MarbleAuroraBearing = new Vector2(MathF.Sin(bearing), MathF.Cos(bearing));
                 renderer.GemGlowworms = worms;
                 renderer.GemGlowwormColour = wormColour;
+                renderer.WoolSpotlight = spots;
+                renderer.WoolSpotlightColour = spotWhite;
             }
         }
 

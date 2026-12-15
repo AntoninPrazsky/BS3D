@@ -222,5 +222,12 @@ namespace Prazsky.Core.Render
 
         /// <summary>See <see cref="KeyElevationDegrees"/>.</summary>
         public float KeyAzimuthDegrees { get; set; } = 35f;
+
+        /// <summary>
+        /// How bright the edge of light is along the top of a wool ball under the spots (#1374), in its own colour and
+        /// some of <see cref="KeyTint"/>: a theatre's back light, which lifts the chapter's wool off the dark canvas.
+        /// <c>BallWool.fxh</c> holds the why.
+        /// </summary>
+        public float WoolSpotlight { get; set; } = 1.6f;
     }
 }
