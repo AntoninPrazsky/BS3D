@@ -170,6 +170,8 @@ namespace Prazsky.Core.Render
         private EffectParameter _marbleAuroraParam;
         private EffectParameter _marbleAuroraColourParam;
         private EffectParameter _marbleAuroraBearingParam;
+        private EffectParameter _gemGlowwormsParam;
+        private EffectParameter _gemGlowwormColourParam;
         private EffectParameter _bubbleBodyOpacityParam;
         private EffectParameter _marbleVeinFrequencyParam;
         private EffectParameter _marbleVeinWarpParam;
@@ -927,6 +929,16 @@ namespace Prazsky.Core.Render
         public Vector2 MarbleAuroraBearing { get; set; } = -Vector2.UnitY;
 
         /// <summary>
+        /// How bright a <see cref="BallShading.Gem"/> ball's facet glitters where it mirrors one of the cavern's glowworms
+        /// (#1374): the cavern's figure there, 0 (skipped) in every other scene. <c>Prazsky.BS3D.BallRenderSet.ApplyScene</c>
+        /// states it from <see cref="CavernLightingConfig.GemGlowworms"/>; <c>BallGem.fxh</c> holds the why.
+        /// </summary>
+        public float GemGlowworms { get; set; }
+
+        /// <summary>The colour of <see cref="GemGlowworms"/>, linear: the worms' own (#1374).</summary>
+        public Vector3 GemGlowwormColour { get; set; } = Vector3.One;
+
+        /// <summary>
         /// What the film hides where it is seen face-on, before the rim adds its own — and the figure that
         /// decides whether a ball's colour is nameable, since what a film does <i>not</i> hide is the backdrop
         /// arriving untinted. <c>Prazsky.BS3D.BallRenderSet.BUBBLE_BODY_OPACITY</c> is the one that states it
@@ -1481,6 +1493,8 @@ namespace Prazsky.Core.Render
             _marbleAuroraParam = _effect.Parameters["MarbleAurora"];
             _marbleAuroraColourParam = _effect.Parameters["MarbleAuroraColour"];
             _marbleAuroraBearingParam = _effect.Parameters["MarbleAuroraBearing"];
+            _gemGlowwormsParam = _effect.Parameters["GemGlowworms"];
+            _gemGlowwormColourParam = _effect.Parameters["GemGlowwormColour"];
             _bubbleBodyOpacityParam = _effect.Parameters["BubbleBodyOpacity"];
             _marbleVeinFrequencyParam = _effect.Parameters["MarbleVeinFrequency"];
             _marbleVeinWarpParam = _effect.Parameters["MarbleVeinWarp"];
@@ -2148,6 +2162,8 @@ namespace Prazsky.Core.Render
                         _gemFacetCountParam.SetValue(GemFacetCount);
                         _gemFacetDepthParam.SetValue(GemFacetDepth);
                         _gemAbsorptionParam.SetValue(GemAbsorption);
+                        _gemGlowwormsParam.SetValue(GemGlowworms);
+                        _gemGlowwormColourParam.SetValue(GemGlowwormColour);
                         break;
 
                     case BallShading.Ice:

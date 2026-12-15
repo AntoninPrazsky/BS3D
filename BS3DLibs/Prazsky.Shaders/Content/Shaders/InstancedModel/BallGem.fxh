@@ -92,6 +92,28 @@ static const float GemFacetFadeEnd = 0.16;
 
 //The gem's whole shading, with the colour cue's switch (#737) passed as a literal, as PatternShade takes it:
 //GemPS below compiles to what it was before the cue existed.
+//THE CAVE'S GLOWWORMS IN THE FACETS (#1374). A cut stone glitters with what it mirrors, and in the cavern what there is
+//to mirror is the glowworms on the vault, a field of cold cyan points in the dark. Lit only by the shafts and the
+//crystals, the gems were evenly bright beads in a cave that sparkles. So a facet holds a worm or does not, rolled per
+//FACET (its cell of the gem's own cut, `facet` below), per ball and per coarse cell of the direction the ball mirrors: a
+//lit facet lights whole, the facets turn with the ball, and as it swings the mirrored cell changes and the light snaps
+//to other faces, as the key's glint does. Only the vault, high in the mirrored sky, holds worms.
+//⚠ Rolled per cell of the MIRRORED direction alone it drew a dust of cyan dashes over every ball: at the play size the
+//facets have faded out of the normal (GemFacetFadeStart), the mirror turns smoothly across the ball, and the cells cut it
+//anywhere. The facet's cell is in object space and does not fade.
+//GemGlowworms is how bright a lit facet is (CavernLightingConfig.GemGlowworms), 0 (skipped behind its [branch]) in
+//every other scene; GemGlowwormColour the worms' own colour (CavernAirConfig.GlowwormColor).
+float GemGlowworms;
+float3 GemGlowwormColour;
+
+//Cells of the mirrored direction a unit (coarse: a ball turns through a few as it swings), the share of facets that
+//hold a worm in each, and the mirrored height where the vault's worms begin
+static const float GemGlowwormTurn = 3.0;
+static const float GemGlowwormShare = 0.05;
+static const float GemGlowwormLow = 0.35;
+//How much of a lit facet's light is the stone's own colour (the worm's light carried through it) against the worm's cyan
+static const float GemGlowwormFire = 0.75;
+
 float4 GemShade(PatternVertexShaderOutput input, bool motifCue, ColourCuePaint cue)
 {
     float radius = max(length(input.ObjectPosition), 1e-5);
@@ -169,6 +191,26 @@ float4 GemShade(PatternVertexShaderOutput input, bool motifCue, ColourCuePaint c
     //Contract point 2, through BallEmission (#303): the resting glow follows the occlusion, the beat's
     //swing punches through. In the dye where a cue is painted (#737): see WoolShade.
     shaded.rgb += BallEmission(dyed, input.WorldPosition, occlusion);
+
+    [branch]
+    if (GemGlowworms > 0)
+    {
+        float3 mirrored = reflect(-eyeVector, smoothNormal);
+        float3 cell = floor(mirrored * GemGlowwormTurn);
+        //Each ball its own sky of worms: its centre's cell in the world (a ball is half a unit), or every stone in the
+        //cluster lit the same faces and the cluster read as one pale pattern
+        float3 home = floor((input.WorldPosition - smoothNormal * 0.5) * 2.0);
+        float roll = Hash21(facet.xy * 41.3 + facet.z * 17.9 + cell.xz * 5.1 + cell.y * 2.3 + home.xz * 0.73 + home.y * 1.37);
+        float worm = step(1 - GemGlowwormShare, roll) * smoothstep(GemGlowwormLow, GemGlowwormLow + 0.3, mirrored.y);
+        //Scaled by the stone's luminance as the mirror is (GemEnvironmentFloor's note): unscaled, the same cyan on every
+        //stone lifted black's luminance from 33 to 39 and pulled brown and olive, a pair Mango hangs, from 15 dE to 11.
+        //And most of what a lit facet shows is the worm's light carried through the stone, in the stone's own colour (its
+        //fire, as the girdle's), the rest the worm's cyan off its face (GemGlowwormFire): all cyan, the same light on red
+        //and on orange made them duller twins (7.3 dE to 7.0, the chapter's tightest pair)
+        float share = lerp(GemEnvironmentFloor, 1.0, sqrt(saturate(dot(primary, float3(0.2126, 0.7152, 0.0722)))));
+        float3 fire = stone / max(dot(stone, float3(0.2126, 0.7152, 0.0722)), 1e-3) * dot(GemGlowwormColour, float3(0.2126, 0.7152, 0.0722));
+        shaded.rgb += lerp(GemGlowwormColour, fire, GemGlowwormFire) * (GemGlowworms * share * worm * occlusion);
+    }
 
     //Contract point 3, both meanings, PatternPS's arithmetic.
     [branch]

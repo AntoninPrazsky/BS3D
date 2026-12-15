@@ -728,8 +728,9 @@ namespace Prazsky.BS3D
         /// Tells the balls what their chapter's scene does to them: the neon city's lit band of towers for the metal to
         /// mirror (#1353, <see cref="NeonConfig.MetalSkyline"/>, in its two colours at unit luminance) and the meadow's sun
         /// for the glass bubble's dye to take its light from (#1374, <see cref="MeadowSceneConfig.BubbleSun"/>), and the
-        /// aurora's curtains for the marble's polish to mirror (#1374, <see cref="AuroraLightingConfig.MarbleCurtains"/>), nothing
-        /// anywhere else. The scenes' own figures are read from <paramref name="scenes"/> (null states none). The Game calls
+        /// aurora's curtains for the marble's polish to mirror (#1374, <see cref="AuroraLightingConfig.MarbleCurtains"/>), and
+        /// the cavern's glowworms for the gem's facets to glitter with (#1374, <see cref="CavernLightingConfig.GemGlowworms"/>),
+        /// nothing anywhere else. The scenes' own figures are read from <paramref name="scenes"/> (null states none). The Game calls
         /// it where it changes the scene, the Testbed and the editor before every ball draw; the buckshot's lead takes the
         /// metal's too, being drawn in the same shading on the same renderers.
         /// </summary>
@@ -744,6 +745,9 @@ namespace Prazsky.BS3D
             float curtains = aurora != null ? aurora.Lighting.MarbleCurtains : 0f;
             Vector3 curtainGreen = aurora != null ? AtUnitLuminance(aurora.Curtains.Green.ToVector3()) : Vector3.One;
             float bearing = MathHelper.ToRadians(aurora != null ? aurora.Curtains.BearingDegrees : 180f);
+            CavernSceneConfig cavern = scene == SceneKind.Cavern ? scenes?.GetSceneConfig(SceneKind.Cavern) as CavernSceneConfig : null;
+            float worms = cavern != null ? cavern.Lighting.GemGlowworms : 0f;
+            Vector3 wormColour = cavern != null ? cavern.Air.GlowwormColor.ToVector3() : Vector3.One;
             float skyline = city ? neon.MetalSkyline : 0f;
             Vector3 cyan = city ? AtUnitLuminance(neon.Cyan.ToVector3()) : Vector3.One;
             Vector3 magenta = city ? AtUnitLuminance(neon.Magenta.ToVector3()) : Vector3.One;
@@ -758,6 +762,8 @@ namespace Prazsky.BS3D
                 renderer.MarbleAurora = curtains;
                 renderer.MarbleAuroraColour = curtainGreen;
                 renderer.MarbleAuroraBearing = new Vector2(MathF.Sin(bearing), MathF.Cos(bearing));
+                renderer.GemGlowworms = worms;
+                renderer.GemGlowwormColour = wormColour;
             }
         }
 
