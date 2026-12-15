@@ -1716,7 +1716,7 @@ namespace BS3D
             };
 
             //What the default scene does to the balls (#1353, #1374), so they are never drawn without it. The scene renderer
-            //is built further down, so the meadow's and the aurora's figures are not stated here: SetScene, at the end of
+            //is built further down, so the figures a scene's config holds are not stated here: SetScene, at the end of
             //LoadContent, states every scene's from then on
             _balls.ApplyScene(_scene, _cityConfig.NeonLook, _sceneRenderer);
 

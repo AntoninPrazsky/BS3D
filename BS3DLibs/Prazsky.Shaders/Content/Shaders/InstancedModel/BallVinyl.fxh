@@ -2,6 +2,23 @@
 //uniforms (PatternGoreCount and the rest) are declared in BallCommon.fxh, where they always stood: the
 //declaration order is the constant buffer's layout, so a uniform stays where it was first declared.
 
+//THE DESERT'S DUNES IN THE GLOSS (#1374). A glossy ball out on the sand mirrors two things: the sky over its top and
+//the sunlit dunes under it, a warm band of light round its lower rim where the sand fills everything the ball looks
+//down at. The sky's half ShadePixel already has; the dunes' half was missing, and the desert's beach balls hung in
+//the hot light as if over nothing. A rim (VinylDunesPower, as a gloss's Fresnel) on the half that faces down
+//(VinylDunesLow to VinylDunesHigh of the way down), in the sand's pale colour, scaled by the ball's luminance as the
+//marble's mirror under the aurora is (VinylDunesFloor): unscaled, the same warm light over every colour is what pulls
+//the dark ones together.
+//VinylDunes is how bright it is (DesertSceneConfig.BallDunes), 0 (skipped behind its [branch]) in every other scene;
+//VinylDunesColour the sand's pale colour (DesertSceneConfig.SandColorPale) at unit luminance.
+float VinylDunes;
+float3 VinylDunesColour;
+
+static const float VinylDunesPower = 3.0;
+static const float VinylDunesLow = 0.05;
+static const float VinylDunesHigh = 0.6;
+static const float VinylDunesFloor = 0.22;
+
 //The vinyl's whole shading, with the colour cue's switch (#737). Every caller passes it as a LITERAL - PatternPS
 //below false, BallColourCueTechniques.fxh's program true - so each program is compiled with only its own branch
 //in it and the shipped technique's code is what it was before the cue existed. `cue` is the draw's figure and its
@@ -103,6 +120,17 @@ float4 PatternShade(PatternVertexShaderOutput input, bool motifCue, ColourCuePai
     if (motifCue) glowDye = color;
 
     shaded.rgb += BallEmission(glowDye, input.WorldPosition, occlusion);
+
+    //The desert's dunes in the gloss (see VinylDunes), behind a branch every other scene skips
+    [branch]
+    if (VinylDunes > 0)
+    {
+        float3 eyeVector = normalize(EyePosition - input.WorldPosition);
+        float rim = pow(1 - saturate(dot(worldNormal, eyeVector)), VinylDunesPower);
+        float below = smoothstep(VinylDunesLow, VinylDunesHigh, -worldNormal.y);
+        float share = lerp(VinylDunesFloor, 1.0, sqrt(saturate(dot(primary, float3(0.2126, 0.7152, 0.0722)))));
+        shaded.rgb += VinylDunesColour * (VinylDunes * rim * below * share * occlusion);
+    }
 
     //And on top of the resting breath, the ripple: the light that runs out through the cluster from
     //wherever a ball has just landed. WHEN this ball takes its turn was decided on the CPU by walking the

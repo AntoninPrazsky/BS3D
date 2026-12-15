@@ -90,6 +90,13 @@ namespace Prazsky.Core.Render
         public float SandBounce { get; set; } = 0.22f;
 
         /// <summary>
+        /// How bright the sunlit dunes are in the gloss round a beach ball's lower rim (#1374), in <see cref="SandColorPale"/>:
+        /// the half of what a glossy ball mirrors out on the sand that the sky's reflection does not give it.
+        /// <c>BallVinyl.fxh</c> holds the why.
+        /// </summary>
+        public float BallDunes { get; set; } = 0.8f;
+
+        /// <summary>
         /// How far the distance haze leans from the dome's horizon colour towards the sand's own hue (0 = straight to
         /// the horizon). The air over an erg carries its dust, so the far dunes fade warm; under the purple and teal
         /// domes they used to fade cyan - which never matched the sky either, since the dome's horizon uniform and the
