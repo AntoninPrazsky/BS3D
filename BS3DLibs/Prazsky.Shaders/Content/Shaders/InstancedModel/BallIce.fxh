@@ -157,20 +157,16 @@ static const float IceHighlight = 0.55;
 static const float IceEnvironment = 0.45;
 static const float IceSmoothness = 0.5;
 
-//ONE SEAM LINE: a narrow band either side of a wave's zero crossing, faded out on its own band-limit.
-//Shared by the ice's cracks (#307) and the lava's plate seams (#310), which want the same LINE and
-//opposite things from it - the ice brightens along it because a crack is an internal face catching the
-//light, the lava glows through it because there is molten rock behind it, and both cut a groove.
-//
-//Written against the RAW SINE rather than through ReliefOctave DELIBERATELY - ReliefOctave fades its
-//AMPLITUDE towards zero as the pixel grows, and a test on abs(v) < width would then read the whole ball
-//as one seam the moment the wave stopped being resolvable. Fading the LINE is what is wanted.
 //THE MOUNTAINS' SUN ON THE ICE (#1374). Ice in the high sun flashes: its broken faces are flat, and the few that face the
 //sun's mirror at the eye light up whole, white, and go out as the eye or the ice moves. The Tower's ice balls had the
 //plates and no flash on them, and the sun's highlight lay over the fracture as one smooth spot, as on plastic. So a
 //share of the plates (IceGlintShare, picked by each plate's own random value, decorrelated from the one that shades it)
-//catch the sun's colour where the mirror of the eye falls near the sun (IceGlintLobe), and the highlight is cut at the
-//cracks: as the camera orbits or the ball swings, it jumps from plate to plate.
+//catch the sun's colour where the mirror of the eye falls near the sun (IceGlintLobe), as far as the sun reaches the ball
+//(KeySunlight: the cloud's and the shadow map's, as every other sun term here), and the highlight is cut at the cracks:
+//as the camera orbits or the ball swings, it jumps from plate to plate.
+//⚠ The pick reads the plate's RAW value, recovered from IceFracture's band-limited one: that one is lerped towards 0.5
+//by the plates' limit, which moves with the ball's size on screen and across its face towards the limb, and a pick read
+//off it changed for a sixth of the plates between a near ball and a far one and cut hard edges inside a plate.
 //A plate is a figure the size of the fracture, which the game draws resolved at every size it draws a ball
 //(IcePlateBandLimit); where it does not, the plates' own limit (IceFracture's third value) fades the flash out with them.
 //IceSunGlints is how bright a plate flashes (MountainSceneConfig.IceSunGlints), 0 (skipped behind its [branch]) in every
@@ -181,6 +177,14 @@ static const float IceGlintShare = 0.3;
 static const float IceGlintLobe = 0.75;
 static const float IceGlintPick = 7.31;
 
+//ONE SEAM LINE: a narrow band either side of a wave's zero crossing, faded out on its own band-limit.
+//Shared by the ice's cracks (#307) and the lava's plate seams (#310), which want the same LINE and
+//opposite things from it - the ice brightens along it because a crack is an internal face catching the
+//light, the lava glows through it because there is molten rock behind it, and both cut a groove.
+//
+//Written against the RAW SINE rather than through ReliefOctave DELIBERATELY - ReliefOctave fades its
+//AMPLITUDE towards zero as the pixel grows, and a test on abs(v) < width would then read the whole ball
+//as one seam the moment the wave stopped being resolvable. Fading the LINE is what is wanted.
 float SeamLine(float3 direction, float3 waveDirection, float frequency, float width, float footprint)
 {
     float v = sin(dot(direction, waveDirection) * frequency);
@@ -332,10 +336,17 @@ float4 IceShade(PatternVertexShaderOutput input, bool motifCue, ColourCuePaint c
     [branch]
     if (IceSunGlints > 0)
     {
-        float picked = step(1 - IceGlintShare, frac(plate * IceGlintPick));
+        float cell = 0.5 + (plate - 0.5) / max(fracture.z, 1e-3);
+        float picked = step(1 - IceGlintShare, frac(cell * IceGlintPick));
         float3 mirrored = reflect(-eyeVector, worldNormal);
-        float flash = picked * smoothstep(IceGlintLobe, 1.0, dot(mirrored, towardsKey)) * (1 - cracks);
-        shaded.rgb += DirLight0DiffuseColor * (IceSunGlints * flash * fracture.z * occlusion);
+        float flash = picked * smoothstep(IceGlintLobe, 1.0, dot(mirrored, towardsKey)) * (1 - cracks) * fracture.z;
+
+        //The sun's shadow only where a plate flashes: KeySunlight on every ice pixel cost 0.4 ms at the pin, and its
+        //samples take no gradient, so the branch may diverge
+        [branch]
+        if (flash > 0)
+            shaded.rgb += DirLight0DiffuseColor
+                * (IceSunGlints * flash * KeySunlight(input.WorldPosition, worldNormal) * occlusion);
     }
 
     //Contract point 3, both meanings, PatternPS's arithmetic.

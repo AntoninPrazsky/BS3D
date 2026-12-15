@@ -429,7 +429,9 @@ exits 1 when a style leaves the range. ⚠ **Compare the play view with the filt
 one**: the raw ratio also counts octaves no frame can draw at the play size and reads under 1 for every relieved
 style. And ⚠ **never move the camera in for the close-up**: from another place every ball is seen at another angle,
 and its glints and reflections move with it. Take the cue on (the default) and off, and `-Ssaa 1`; the header of each
-script has the rest. Python needs numpy, scipy and Pillow.
+script has the rest. Python needs numpy, scipy and Pillow. `-Scene` and `-Sky` photograph the styles in another
+scene (the meadow under dome 1 by default): a change to what a scene does to its chapter's balls (#1374) is checked in
+that scene, `-Scene cavern -Sky 13 -Styles gem` and the like.
 
 ```powershell
 .\ball-detail-sweep.ps1 -OutDir C:\scratch\detail -Cue motif
