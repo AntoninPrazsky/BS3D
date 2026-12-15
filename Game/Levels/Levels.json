@@ -511,9 +511,9 @@
       "file": "Scales.json",
       "name": "Scales",
       "block": "The Reveal",
-      "shots": 44,
+      "shots": 31,
       "minStars": 82,
-      "ceilingStep": 8,
+      "ceilingStep": 7,
       "par": 25
     },
     {
