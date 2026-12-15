@@ -762,6 +762,7 @@ namespace Prazsky.BS3D
             float skyline = city ? neon.MetalSkyline : 0f;
             Vector3 cyan = city ? AtUnitLuminance(neon.Cyan.ToVector3()) : Vector3.One;
             Vector3 magenta = city ? AtUnitLuminance(neon.Magenta.ToVector3()) : Vector3.One;
+            Vector2 curtainBearing = new(MathF.Sin(bearing), MathF.Cos(bearing));
 
             foreach (InstancedModelRenderer renderer in _renderers)
             {
@@ -772,7 +773,7 @@ namespace Prazsky.BS3D
                 renderer.BubbleSunSky = sunSky;
                 renderer.MarbleAurora = curtains;
                 renderer.MarbleAuroraColour = curtainGreen;
-                renderer.MarbleAuroraBearing = new Vector2(MathF.Sin(bearing), MathF.Cos(bearing));
+                renderer.MarbleAuroraBearing = curtainBearing;
                 renderer.GemGlowworms = worms;
                 renderer.GemGlowwormColour = wormColour;
                 renderer.WoolSpotlight = spots;

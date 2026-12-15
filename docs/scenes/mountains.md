@@ -55,20 +55,20 @@ Dome 8 is **generated** (colour by each vertex's height, stops in `SkyDome.Data.
 
 The Tower, the mountains' chapter, hangs ice balls. Ice in the high sun flashes: its broken faces are flat, and the few that face the sun's mirror at the eye light up whole and go out as the eye or the ice moves. The balls had the fracture's plates and no flash on them, and the sun's highlight lay over the fracture as one smooth spot, as on plastic.
 
-- **A share of the plates flash white where they mirror the sun** (`MountainSceneConfig.IceSunGlints` 1.0; "the mountains' sun on the ice" in `BallIce.fxh`). The plates that flash are three in ten (`IceGlintShare`), picked by each plate's own random value, decorrelated from the one that shades it (`IceGlintPick`). A plate flashes where the mirror of the eye falls near the sun (`IceGlintLobe` 0.75), in the key's own colour, and the flash is cut at the cracks, so as the camera orbits or the ball swings the highlight jumps from plate to plate. The plates' own band limit fades the flash with them.
-- ⚠ **A sparkle smaller than a plate never shows at the stand.** The first version lit cells a fourteenth of the radius across, and from the Tower's stand a ball is 35 to 40 pixels wide at 1920 x 1080, so a cell came to about a pixel and a half and the band limit took nearly every one. A plate is the smallest figure of the ice the game draws resolved at every size it draws a ball.
+- **A share of the plates flash white where they mirror the sun** (`MountainSceneConfig.IceSunGlints` 1.0; "the mountains' sun on the ice" in `BallIce.fxh`). The plates that flash are three in ten (`IceGlintShare`), picked by each plate's own random value, decorrelated from the one that shades it (`IceGlintPick`). A plate flashes where the mirror of the eye falls near the sun (`IceGlintLobe` 0.75), in the key's own colour and as far as the sun reaches the ball (`KeySunlight`, the clouds' and the shadow map's, as every other sun term on the balls), and the flash is cut at the cracks, so as the camera orbits or the ball swings the highlight jumps from plate to plate. The plates' own band limit fades the flash with them. ⚠ The pick reads the plate's raw random value, recovered from the band-limited one `IceFracture` returns: that one is pulled towards 0.5 by the limit, which moves with the ball's size on screen and towards its limb, and a pick read off it changed for a sixth of the plates between a near ball and a far one.
+- ⚠ **A sparkle smaller than a plate never shows at the stand.** The first version lit cells a fourteenth of the radius across, and from the Tower's stand a ball is 35 to 40 pixels wide at 1920 x 1080, so a cell came to about a pixel and a third and the band limit took nearly every one. A plate is the smallest figure of the ice the game draws resolved at every size it draws a ball.
 - **Only here.** `BallRenderSet.ApplyScene` hands it over beside the other chapters' scenes, and every other scene states 0, which the shader's `[branch]` skips. The Grid's ice, the meadow's and the desert's beach balls, the big top's wool and the aurora's marbles from `main` and from this are identical to the byte. The cavern's frame differs from `main` by at most 5 levels, as it differs from `main` against `main`.
 - **The colours the chapter hangs** (`palette.ps1 -Whole -RowY 506 -Radius 18`, cue off; the Testbed's `Thirteen_Colors.json balls=ice scene=mountain sky=8 fov=42.86 nopost nooverc weather=clear campos=0,4.5,28 camtarget=0,4.5,0`, 1920 x 1080 `ssaa=2`, the steady shots of six; each pair over the levels that hang both):
 
   | Pair | dE | without it | levels |
   |---|---|---|---|
-  | white/yellow | 16.4 | 16.6 | seven |
-  | blue/silver | 17.2 | 17.5 | three |
-  | silver/white | 17.8 | 17.7 | three |
-  | brown/red | 19.4 | 19.5 | three |
+  | white/yellow | 16.6 | 16.6 | seven |
+  | blue/silver | 17.4 | 17.5 | three |
+  | silver/white | 17.7 | 17.7 | three |
+  | brown/red | 19.2 | 19.5 | three |
 
-  The detail check (`ball-detail-sweep.ps1 -Scene mountain -Sky 8 -Cue motif`, `ball-detail.py --check 0.9,1.1`) reads 0.99 (0.98 without it).
-- **Cost: +0.02 ms a frame.** Three alternated pairs against `main` in the Testbed Release build, a fixed camera (`Maps/Full.json scene=mountain sky=8 balls=ice width=3840 height=1500 ssaa=2 fpscap=1000 sceneseed=0 campos=0,2,16 camtarget=0,2,0`, the median of twenty `[fps]` lines a run): 8.58 to 8.59 ms against 8.56 to 8.57, and the sign held in all three. The ice's two programs are 21 and 22 slots longer at one temporary register more (`fxc` ps_5_0, `/Gec`). The OpenGL ES compile passes.
+  The detail check (`ball-detail-sweep.ps1 -Scene mountain -Sky 8 -Cue motif`, `ball-detail.py --check 0.9,1.1`) reads 0.98, as without it.
+- **Cost: about +0.1 ms a frame.** Three alternated pairs in the Testbed Release build, a fixed camera (`Maps/Full.json scene=mountain sky=8 balls=ice width=3840 height=1500 ssaa=2 fpscap=1000 sceneseed=0 campos=0,2,16 camtarget=0,2,0`, the median of twenty `[fps]` lines a run), against the flash's first version, which took no shadow and cost +0.02 over none: 8.63 to 8.64 ms against 8.50 to 8.57. ⚠ The sun's shadow is sampled only where a plate flashes, inside a second branch: on every ice pixel it cost 0.4 ms (8.88 to 8.91). The ice's two programs are 334 slots longer than without the flash, at one temporary register more (`fxc` ps_5_0, `/Gec`); the shadow is most of that. The OpenGL ES compile passes.
 
 ## The snowfall (#654)
 
