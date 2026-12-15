@@ -52,7 +52,7 @@ Pravidla:
 - Reel: zelená místo stříbrné, hra beze změny. Donut: čtyři barvy (purpur, azur, žlutá, námořnická) v deseti pruzích přes tři pásy, 40 skupin, rozpočet 36, sklo 7.
 - ⚠ Tenký spodní pás je řetěz: u dna jedna vrstva → 10 ze 16 u čáry; dvě vrstvy drží.
 - Rozpočty Zigguratu, Trophy a Reelu stojí i po jeho hraní.
-- Otevřené: pořadí kapitoly; další kapitola (Cavern nebo Big Top, obě změřené na #1278).
+- 12-15: majitel pořadí schválil; Cavern převzala jiná session, majitel pokračuje tam. Neon City je hotová.
 
 ## 2026-12-14 — #1051 tlačítko přesného míření; #1373 zavřeno; #1374 výchozí měření — desktop RDT-PC, Claude Code
 

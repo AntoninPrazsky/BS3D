@@ -471,7 +471,7 @@ namespace BS3D.Tools.LevelGen
             //Twist, whose cut spans swing toward the net, Orb, the probe's dearest (10 cleared, 2 out of balls),
             //and Ghost, which the owner placed "towards the end of the chapter". Weave closes it: the owner
             //called it "rather harder", it is the longest (39 shots, 45 groups) and its threads swing a cut
-            //piece through the line for him to rescue.
+            //piece through the line for him to rescue. The owner approved the order on 2026-12-15.
             //Its designs live in their own array for the same reason the Nebula's do - see WriteLevelSet.
             Design[] arcade = { Ziggurat(), Trophy(), Reel(), Spiral(), Tetra(), Donut(), Twist(), Orb(), Ghost(), Weave() };
 
