@@ -18,24 +18,28 @@ namespace BS3D.Tools.LevelGen
         //WHAT IS KEPT: the fruit hung from the glass and closing under it, sealed, and a stone inside that hangs on a stalk of
         //its own, so the fruit can go and leave it swinging.
         //WHAT IS NEW:
-        //  - THE POD IS FIFTEEN STAVES, each from the glass to the button, turning a tenth of a radian a unit down so the pod
+        //  - THE POD IS FIFTEEN STAVES, from the glass towards the button, turning a tenth of a radian a unit down so the pod
         //    swirls, in cyan, magenta and green by turns. Three colours and not two, because the staves narrow towards the
         //    bottom, and of two colours a stave pinched to nothing let the two beside it, one colour, weld into one group three
-        //    staves wide. Every stave hangs from the glass, so a shot takes one and the rest keep their hold. ⚠ A quarter of a
-        //    radian a unit turned each stave across two of its neighbours over the pod's depth, and on the lattice the staves
-        //    read as patches, not bands; straight, they read as steps. A tenth reads as bands.
+        //    staves wide. Every stave but one hangs from the glass (that one's glass cell is a stud's, and the emitter's
+        //    lone-ball repair recolours it), so a shot takes one and the rest keep their hold. ⚠ A quarter of a radian a unit
+        //    turned each stave across two of its neighbours over the pod's depth, and on the lattice the staves read as
+        //    patches, not bands; straight, they read as steps. A tenth reads as bands.
         //    ⚠ A SHELL OF GROUPS THAT DO NOT REACH THE GLASS TEARS INTO ROPES. The first drawing was bricks in a spiral bond,
         //    each brick its own group (57 of them): eaten, it left flaps of bricks hanging from one brick still on the glass,
         //    and a flap swung down past the line, 5 of 16 deals lost (3 of 16 shallower, 4 with ribs cut into it). A stave is
         //    a group that reaches the glass, which a flap never is.
-        //  - THE STUDS: two rows of yellow bosses, two courses tall, set into the staves' outer face, every other stave in a
-        //    row and the others in the next, so no two touch. A stud is a small shot that drops nothing, and a stave shot
-        //    takes its studs with it; the stave behind a stud keeps the stave whole.
-        //  - THE BUTTON: the bottom course is one yellow disc, the pod's lowest point and its door, where the twelve staves
-        //    would meet. It touches every stave and no stud, so it is one group, a shot that opens the pod from under.
-        //  - THE KERNEL is the payoff: a lens split down the middle, orange on one side and blue on the other, each half on its
-        //    own stalk from the glass, a cell apart so the halves never weld. Two sealed colours of six (Plumb's lesson: three
-        //    of six had nowhere to go in 11 % of the rounds).
+        //  - THE STUDS: two rows of yellow bosses, two courses tall, set into the staves' outer face, the first on the glass
+        //    course itself; every other stave in a row and the others in the next. Fifteen is odd, so at the seam two staves
+        //    side by side are studded in the first row; the studs' width keeps those two apart. A stud is a small shot that
+        //    drops nothing, and it outlives its stave: the glass and the staves beside it hold it.
+        //  - THE BUTTON: the bottom course is one yellow disc, the pod's lowest point and its door, where the staves would
+        //    meet. Most of them end above it: it touches four staves and no stud, so it is one group, a shot that opens the
+        //    pod from under.
+        //  - THE KERNEL is the payoff: a lens split in two, orange on one side and blue on the other (on odd courses the
+        //    middle column is blue's, so 21 orange to 25 blue), each half on its own stalk from the glass, a cell apart so the
+        //    halves never weld. Two sealed colours of six (Plumb's lesson: three of six had nowhere to go in 11 % of the
+        //    rounds).
         //  - Six colours: cyan, magenta and green for the staves, yellow for the studs and the button, orange and blue inside.
         //MEASURED (LevelGen, 16 deals, 2026-12-15): 390 balls, 33 groups. No budget: 30 shots (28 to 41), nowhere 4 %, hidden
         //3 %, all 16 cleared, the line never nearer than 1.3. At 33 shots and the glass every 7 (the probe's median and three,
@@ -54,9 +58,9 @@ namespace BS3D.Tools.LevelGen
         private const int KERNEL_STAVES = 15;
         private const float KERNEL_TWIST = 0.1f;
 
-        //The studs: the first course under the glass of each row of them (a row is two courses tall), how much of a stave's
-        //width one takes (centred on it) and how deep into the shell it goes from outside (world units); a row studs every
-        //other stave, the next row the others, so no two studs touch
+        //The studs: the course each row of them starts on, counted down from the glass course (0) (a row is two courses
+        //tall), how much of a stave's width one takes (centred on it) and how deep into the shell it goes from outside (world
+        //units); a row studs every other stave, the next row the others (at the odd seam see the note above)
         private static readonly int[] KERNEL_STUD_ROWS = { 0, 3 };
         private const int KERNEL_STUD_COURSES = 2;
         private const float KERNEL_STUD_WIDTH = 0.6f;
