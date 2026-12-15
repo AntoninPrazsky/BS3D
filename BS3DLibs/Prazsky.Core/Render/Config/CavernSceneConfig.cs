@@ -171,5 +171,11 @@ namespace Prazsky.Core.Render
         /// <summary>What the back/fill light is tinted by (linear, ~1 per channel) — faintly magenta, the
         /// crystals answering from the shore.</summary>
         public Rgb BackTint { get; set; } = new(0.95f, 0.72f, 1.00f);
+
+        /// <summary>
+        /// How bright a gem ball's facet glitters where it mirrors a glowworm on the vault (#1374), against the worms' own
+        /// colour (<see cref="CavernAirConfig.GlowwormColor"/>). <c>BallGem.fxh</c> holds the why.
+        /// </summary>
+        public float GemGlowworms { get; set; } = 0.8f;
     }
 }
