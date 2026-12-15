@@ -15,7 +15,32 @@ There are thirteen `BallType`s (`Type1..Type13`; tints and ambient in `BasicEffe
 - **Olive (#294)** sat on black/brown/silver (24.8-26.0). Fix: lift plus **chroma recovery**, (0.42, 0.52, 0.02) (0.08 of blue was desaturating a colour whose identity is having none): 29.6 / 32.6 / 27.6 under dome 1. ⚠ (0.44, 0.56, 0.025) drops green/olive to 22.5: the stopping point was measured.
 - **Lava is inked by hue family, not tint** (#395): [Ball shading styles](ball-styles.md).
 - **The bubble drew brown as black with orange dots (#1194)**, and no bubble level hangs brown beside black or orange (`BubblePaletteTests`). Until #1247 its spots set gave brown twelve dots in a paler ink, brown × 2.4, an orange-brown, on a ground darkened to `GROUND_MIN` to pay for them, which is nearly black; the orange's four spots are the orange darkened, a brown. Brown takes the darker ink since #1247 (below), which takes away both causes; the rule stays until a bubble level hanging those pairs is measured again. Measured in a cluster (Amphora in the Game, a close-up of the foot and the belly at 1920x1080, High, the median pixel of each ball as its ground): brown's ground 16.2 from black's with the figure and 31.6 without it, brown's dots 15.8 from the orange's ground. ⚠ **The rig does not see it**: a film shows what is behind it, and `Thirteen_Colors` hangs one row against the sky, so it reads black/brown 28.1, orange/brown 35.7 and black/orange 43.2 (meadow, dome 1, whole disc, the cue on). Amphora's foot and neck are blue and red: of the eight colours the vase did not hang, blue stands furthest on the rig from all four it hangs beside (the white, nearest, 30.5). The rig's tightest bubble pairs under dome 1 are magenta/silver 15.2, blue/silver 16.0 and white/yellow 18.5 (Zigzag and Shuttle hang the last).
-- The palette's genuinely tightest pair, never filed: red/orange at 4.0 dE on the gem under dome 13.
+- The palette's genuinely tightest pair: red/orange at 4.0 dE on the gem under dome 13. The cavern's levels may not hang it (#1349, below).
+
+## The seven chapters
+
+**A level may not hang a pair its chapter's scene and style merge** (#1349, `ChapterPaletteTests`; the bubble's own pairs, merged in every scene, are `BubblePaletteTests`). Each v1.0 chapter's thirteen colours were measured on the rig under the chapter's own scene, dome and style. Each figure is CIEDE2000 with lightness at half weight (`-Whole -LightnessWeight 2`, #395), because in play a cluster's shading and distance compress lightness while hue survives: black and silver differ by a lightness step on a lit row and by nothing in a shaded pile.
+
+How the figures were taken: `Thirteen_Colors scene=<s> sky=<n> balls=<style> nopost nooverc ssaa=2 fpscap=75 width=1600 height=900`, with the camera line above and `shot=6,6.4,6.9,7.3,7.8,8.2`, sampled at `-RowY 416 -Radius 16` with the Xs above. The brightest frame is dropped and the figure is the median of the other five.
+
+**The scale is calibrated on play, and only at two points:**
+- **Merged:** the owner could not tell Reel's black and silver apart on the metal in the neon city (2026-12-14: "too alike, they can be mistaken"). They measure **6.9**, the tightest of the 78 pairs there.
+- **Read apart:** he played eight Desert levels hanging white and yellow on the beach ball, at **11.6**, without a word about them.
+
+A pair at 6.9 or under is merged, and the test refuses it. A pair between the two figures waits for his eye.
+
+| Chapter | Scene, dome, style | Tightest three | Levels hanging a pair under 11.6 |
+|---|---|---|---|
+| Meadow | meadow, 1, bubble | black/silver 10.1, magenta/silver 14.0, yellow/olive 14.4 | none (the rig cannot see the bubble's merges, above) |
+| Desert | desert, 6, beach | black/silver 7.6, white/yellow 11.6, red/orange 12.6 | none |
+| Mountains | mountain, 8, ice | white/silver 12.8, yellow/olive 13.0, red/brown 13.9 | none |
+| Aurora | aurora, 13, marble | black/brown 7.4, black/silver 7.4, blue/navy 8.2 | Anchor, Guitar, Teapot (black/brown), Key (black/silver) |
+| Cavern | cavern, 13, gem | **black/silver 6.6, red/orange 6.9**, black/brown 8.1 | Mango, Spring (red/orange; being redrawn, #1278); Fossil (white/black 11.4); Chest, Ship (white/brown 11.5) |
+| Neon City | neon, 16, metal | **black/silver 6.9**, blue/silver 12.4, yellow/olive 15.5 | none |
+| Big Top | circus, 13, wool | black/silver 8.1, red/orange 8.2, white/yellow 10.7 | red/orange in six levels, white/yellow in nine |
+
+- ⚠ **The heartbeat widens the dim scenes' spread**: under dome 13 one frame in two reads brighter. The aurora's black/brown spans 7.4 to 12.9 over the five frames kept, where the neon's black/silver spans 6.7 to 7.6. A figure near 6.9 is therefore within the noise of the line: the aurora's 7.4 is a question for the owner, not a pass.
+- At full lightness weight the neon's black/silver reads 11.9 and the Desert's white/yellow 11.6, the merged pair no tighter than the one read apart: half weight is what separates the two calibration points.
 
 ## Judging colour through the Testbed carries weather the Game never has
 
