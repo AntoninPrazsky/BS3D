@@ -1030,7 +1030,7 @@ namespace BS3D.Tools.LevelGen
                 Balls = BALLS_REVEAL,
             //The budget Cask (Prototype_Cask.cs, #1278) is played at in this entry's place (48 and the glass every 9
             //before); Spring clears in 11
-            Shots = 39,
+            Shots = 40,
             CeilingStep = 8,
             Payoff = (x, z, r, ang, i, depth) => SpringPart(r, ang, i, depth) >= 2,   //the weight and its two coils
             Occupied = (r, ang, i, depth) => SpringPart(r, ang, i, depth) != 0,
