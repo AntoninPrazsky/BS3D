@@ -20,6 +20,32 @@ Pravidla:
 
 ---
 
+## 2026-12-15 — #1374 vzhled koulí v pěti kapitolách; #1376 #1346 — desktop RDT-PC, Claude Code (noční běh)
+
+- **#1376** logo v menu: měkký fialový závoj místo záře a obrysu, 3 a D se neprolínají (722ea2ff).
+- **#1346:** Amphora a Saturn utaženy pod dvacetinu koule (0122d017).
+- **#1374**, každá scéna jen svým stylem za `[branch]`, ostatní bajtově shodné:
+  - polární záře: mramor zrcadlí záclony (2562d18f);
+  - jeskyně: třpyt světlušek v drahokamech (7b7e194d, 2cd2a497);
+  - šapitó: lem reflektorů po temeni vlny (29531522);
+  - poušť: duny v lesku pod koulí (a518826d);
+  - hory: třetina ledových plátů blýskne sluncem, ve stínu mraku ne (6e02c894, 6f518b1d).
+- ⚠ Lesk jednou barvou přes všechny sbližuje tmavé: škálovat jasem koule.
+- ⚠ `floor()` středu koule sedí na remíze mřížky; `round(centre*4)`.
+- ⚠ `KeySunlight` mimo `[branch]` stál 0,4 ms, za `flash > 0` 0,1 ms.
+- Otevřené: verdikty na https://claude.ai/artifact/RKXeEztamtsDp1WF9Lw9Bh (db `odpovedi`).
+
+## 2026-12-15 — #1278 Jeskyně: prototypy Brilliant, Plumb, Cask, Kernel — desktop RDT-PC, Claude Code (noční běh)
+
+- majitel: další kapitola je Jeskyně; 3–4 prototypy k rannímu hraní, nic se nepovyšuje bez jeho hry.
+- Brilliant (Spark, 28/7), Plumb (Scales, 31/7), Cask (Spring, 40/8), Kernel (Mango, 33/7). Spouštěče jsou v `C:\Users\panrd\AI\output\level-length`. Záznamy v sadě jsou nastavené na rozpočty prototypů; při zamítnutí je vrátit na 42/8, 44/8, 48/9 a 36/7.
+- ⚠ Uzavřené barvy odhalení se rozdávají, i když nemají kam: dvě z pěti, ne tři.
+- ⚠ Dvě spirály, které se kříží, přeseknou jedna druhou; Cask je vine stejným směrem.
+- ⚠ Kruh jednu buňku tlustý se na úhlopříčkách rozpadne na oblouky.
+- ⚠ Čtvrtotočka mřížky (x,z)→(18−z,x) platí jen na lichých vrstvách.
+- ⚠ Skořápka ze skupin, které nesahají ke sklu (cihly), se trhá na cáry, které visí jako lana přes čáru; dužiny od skla drží.
+- Otevřené: jeho hra.
+
 ## 2026-12-14 — #1278 Neon City: barvy Reel a Donut — desktop RDT-PC, Claude Code
 
 - majitel po hraní: Orb má dobré barvy; v Reelu jsou šedá a černá zaměnitelné; Donut má moc barev, které k sobě nejdou.
