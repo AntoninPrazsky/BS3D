@@ -782,8 +782,9 @@ namespace BS3D.Tools.LevelGen
             Sky = 13,
             Music = MUSIC_REVEAL,
                 Balls = BALLS_REVEAL,
-            Shots = 44,
-            CeilingStep = 8,
+            //The budget Plumb (Prototype_Plumb.cs, #1278) is played at in this entry's place; Scales clears in 8
+            Shots = 31,
+            CeilingStep = 7,
             Payoff = (x, z, r, ang, i, depth) => ScalesPart(x, z, i) >= 2,   //the beam, the post and the two arms
             OccupiedBlock = (x, z, i, depth) => ScalesPart(x, z, i) != 0,
             BlockColour = ScalesColour,
