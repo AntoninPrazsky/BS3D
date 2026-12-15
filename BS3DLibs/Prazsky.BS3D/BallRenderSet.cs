@@ -732,6 +732,7 @@ namespace Prazsky.BS3D
         /// the cavern's glowworms for the gem's facets to glitter with (#1374, <see cref="CavernLightingConfig.GemGlowworms"/>),
         /// and the big top's spots for the wool's crown to catch (#1374, <see cref="CircusLightingConfig.WoolSpotlight"/>),
         /// and the desert's dunes for the beach ball's gloss to mirror (#1374, <see cref="DesertSceneConfig.BallDunes"/>),
+        /// and the mountains' sun for the ice's plates to flash with (#1374, <see cref="MountainSceneConfig.IceSunGlints"/>),
         /// nothing anywhere else. The scenes' own figures are read from <paramref name="scenes"/> (null states none). The Game calls
         /// it where it changes the scene, the Testbed and the editor before every ball draw; the buckshot's lead takes the
         /// metal's too, being drawn in the same shading on the same renderers.
@@ -756,6 +757,8 @@ namespace Prazsky.BS3D
             DesertSceneConfig desert = scene == SceneKind.Desert ? scenes?.GetSceneConfig(SceneKind.Desert) as DesertSceneConfig : null;
             float dunes = desert != null ? desert.BallDunes : 0f;
             Vector3 sand = desert != null ? AtUnitLuminance(desert.SandColorPale.ToVector3()) : Vector3.One;
+            MountainSceneConfig mountain = scene == SceneKind.Mountain ? scenes?.GetSceneConfig(SceneKind.Mountain) as MountainSceneConfig : null;
+            float glints = mountain != null ? mountain.IceSunGlints : 0f;
             float skyline = city ? neon.MetalSkyline : 0f;
             Vector3 cyan = city ? AtUnitLuminance(neon.Cyan.ToVector3()) : Vector3.One;
             Vector3 magenta = city ? AtUnitLuminance(neon.Magenta.ToVector3()) : Vector3.One;
@@ -776,6 +779,7 @@ namespace Prazsky.BS3D
                 renderer.WoolSpotlightColour = spotWhite;
                 renderer.VinylDunes = dunes;
                 renderer.VinylDunesColour = sand;
+                renderer.IceSunGlints = glints;
             }
         }
 

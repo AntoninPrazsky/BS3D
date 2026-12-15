@@ -126,6 +126,12 @@ namespace Prazsky.Core.Render
         /// <summary>The world height above which a slope takes the whole of a low sun. See <see cref="AlpenglowLow"/>.</summary>
         public float AlpenglowHigh { get; set; } = 45f;
 
+        /// <summary>
+        /// How bright a share of an ice ball's plates flash where they mirror the sun (#1374), in the sun's own colour: the
+        /// high sun on broken ice, which the Tower's ice had the plates for and no flash on. <c>BallIce.fxh</c> holds the why.
+        /// </summary>
+        public float IceSunGlints { get; set; } = 1f;
+
         /// <summary>Distance over which the distant range fades into the alpine haze.</summary>
         public float HorizonHazeDistance { get; set; } = 500f;
 
