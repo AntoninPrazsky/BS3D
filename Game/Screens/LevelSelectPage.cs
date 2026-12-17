@@ -1,4 +1,5 @@
 ﻿using BS3D.Online;
+using FontStashSharp;
 using Microsoft.Xna.Framework;
 using Myra.Graphics2D.UI;
 using Prazsky.BS3D.Levels;
@@ -134,24 +135,28 @@ namespace BS3D.Screens
         }
 
         private const int LIST_SURROUNDINGS = 700;
+
+        //⚠ CHAPTER_SURROUNDINGS HOLDS ONLY WHILE THE PAGER'S HEADER IS NO TALLER THAN AN ARROW OVER ITS SHOULDER. The row is
+        //as tall as the taller of the two, and the arrow's is 250 on a monitor (the slab's 160, a gap of 10 and the prompt's
+        //line of 80, which it keeps whichever hand is showing). The header is the heading's 124, the scene's line lifted
+        //under it (SCENE_SUBTITLE_GAP) and the readout's 58: 242 at 16:9 and 236 at 2.4:1, where the gaps are fitted. A
+        //header over 250 grows the row and needs the growth here, on a monitor alone: the panel's arrow over its shoulder
+        //is taller still (PANEL_ARROW_SIZE's 205, the gap and the prompt at the enlarged body's 108), and reserving room the
+        //phone's row does not take cut the grid's scroller by a few pixels, which fitted the page at 1.31x rather than the
+        //menus' 1.33x and put its targets under PHONE_TARGET's 9 mm (#1380, measured).
         private const int CHAPTER_SURROUNDINGS = 1010;
 
-        //What #1380's line under the chapter's name added to CHAPTER_SURROUNDINGS on a monitor. The pager row is as tall as
-        //the taller of its header and an arrow over its shoulder (250: the slab's 160, a gap of 10 and the prompt's line of
-        //80): at 16:9 the header was 190 (the heading's 124, a gap and the readout's 58) and is 278 with the scene's line
-        //and its gap, so the row grew by 28; at 2.4:1 the gaps are fitted and it grew by 24, so the figure is the most it
-        //grows. Measured: the plate's top rose 14 px at 1920x1080 and 17 at 3840x1600. ⚠ Not on the panel's layout, whose
-        //arrow over its shoulder is taller than the header with the line (PANEL_ARROW_SIZE's 205, the gap and the prompt
-        //at the enlarged body's 108): the row did not grow there, and reserving the 28 anyway cut the grid's scroller by a
-        //few pixels on the phone's screen, which fitted the whole page at 1.31x rather than the menus' 1.33x and put its
-        //targets under PHONE_TARGET's 9 mm.
-        private const int SCENE_LINE_GROWTH = 28;
-
-        /// <summary>What the chaptered page needs around its grid, on the layout it is built for.</summary>
-        private int ChapterSurroundings => _panelMode ? CHAPTER_SURROUNDINGS : CHAPTER_SURROUNDINGS + SCENE_LINE_GROWTH;
-
-        //Between the pager's lines (the chapter's name, its scene and the readout), in design units (fitted)
+        //Between the pager's lines' boxes (the chapter's name, its scene and the readout), in design units (fitted). The
+        //scene's line is then lifted towards the name by its own margin (SCENE_SUBTITLE_GAP)
         private const int HEADER_GAP = 8;
+
+        //Between the heading's baseline and the tops of the scene's capitals, in design units (fitted). The owner (#1380,
+        //2026-12-17): the scene belongs to the chapter's name, and with the stack's one gap it stood further from the name
+        //than from the readout under it, since Anton's line boxes hold the heading's descent and a band over the scene's
+        //capitals that a box gap adds to. So the two are set by their ink: a third of the scene's capitals (80 x 0.571),
+        //under half of what the readout stands below the scene, and still clear of the heading's one descender, the tail
+        //of THE QUARRY's Q, 7.5 units under its baseline.
+        private const int SCENE_SUBTITLE_GAP = 16;
 
         //The scene a chapter is played in, under the chapter's name (#1380, the owner: the name heads the page and the scene
         //is its subtitle, "Aurora" under THE SILHOUETTES). The display face at the body's size, 80 under the heading's
@@ -1081,7 +1086,7 @@ namespace BS3D.Screens
 
         /// <summary>
         /// The grid of tiles, in the scroller both shapes of the page keep. <b>The chaptered page does not
-        /// scroll in practice</b> — ten tiles in two rows sit well inside what <see cref="ChapterSurroundings"/>
+        /// scroll in practice</b> — ten tiles in two rows sit well inside what <see cref="CHAPTER_SURROUNDINGS"/>
         /// leaves, so no bar appears — but the scroller stays, because a chapter is as long as an author makes
         /// it and a set with thirty in one run must still be reachable. It costs nothing when it is not needed
         /// and it is what the pad's own scroll-into-view (#245) hangs off.
@@ -1126,7 +1131,7 @@ namespace BS3D.Screens
             //and the way out of the page must not be the thing that scrolled off the bottom
             //A chapter's ten tiles are meant to stand whole (#1052): on a screen that draws the interface larger, the page is
             //laid out as much smaller as their scroller would otherwise cut
-            return MenuScroll(grid, _chaptered ? ChapterSurroundings : LIST_SURROUNDINGS, mustFit: _chaptered);
+            return MenuScroll(grid, _chaptered ? CHAPTER_SURROUNDINGS : LIST_SURROUNDINGS, mustFit: _chaptered);
         }
 
         /// <summary>
@@ -1145,11 +1150,18 @@ namespace BS3D.Screens
 
             //The scene the chapter is played in, its subtitle (#1380). One size is one atlas: on a monitor this is the body's
             //own size, an atlas the menus already hold
+            SpriteFontBase sceneFont = Game.DisplayFontAt(Scaled(SCENE_SUBTITLE_SIZE));
+
+            //Lifted under the name by what the stack's box gap would leave over SCENE_SUBTITLE_GAP between their ink: a
+            //negative top margin, which Myra takes as it stands (its label is drawn that much higher, and takes that much
+            //less of the stack), so the readout follows it up and the header is that much shorter
+            int boxGap = Scaled(Fit(HEADER_GAP)) + (int)MathF.Round(SpaceBelowBaselineOf(FontHeading) + SpaceAboveCapsOf(sceneFont));
             _chapterScene = new Label
             {
-                Font = Game.DisplayFontAt(Scaled(SCENE_SUBTITLE_SIZE)),
+                Font = sceneFont,
                 TextColor = BS3DGame.MENU_TEXT_BODY,
                 HorizontalAlignment = HorizontalAlignment.Center,
+                Margin = new Myra.Graphics2D.Thickness(0, Scaled(Fit(SCENE_SUBTITLE_GAP)) - boxGap, 0, 0),
             };
 
             //Where the chapter's position and its progress are stated — "Chapter 3 of 9 · 7 of 10 cleared ·
