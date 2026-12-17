@@ -17,9 +17,11 @@ namespace BS3D.Tools.LevelGen
         //in it, cell for cell and in its own colours: the brown hull, the red sail and the white rigging that carries it.
         //WHAT IS NEW:
         //  - ONE-CELL STRIPES in four colours (cyan, yellow, green, magenta) where Ship has two-cell ones in two, so the tank is
-        //    thirty-two stripes, each a column from the glass to the bottom, and the level 38 groups. Four colours by turns
+        //    thirty-two stripes, each a column from the glass (to the bottom, or to the window under it), and the level 38
+        //    groups. Four colours by turns
         //    keep apart the stripes two apart that meet across a corner.
-        //  - EIGHT WINDOWS OF GLASS from the tank's bottom course up to the deck's height: three on each broad side, one
+        //  - EIGHT WINDOWS OF GLASS from the tank's bottom course up to course 5, a little into the sail's foot (the deck is
+        //    course 2): three on each broad side, one
         //    facing each stay and the mast, and one in the middle of each end. A window is the door any colour opens, and the
         //    column above it still hangs from the glass.
         //  ⚠ WINDOWS IN THE MIDDLE OF A ONE-CELL STRIPE cut it in two, and the stub under them hangs on its neighbours: at
@@ -28,7 +30,9 @@ namespace BS3D.Tools.LevelGen
         //MEASURED (LevelGen, 16 deals, 2026-12-17): 523 balls (48 of them glass), 38 groups, seven colours. At 54 shots and
         //the glass every 10, all 16 cleared in 43 (40 to 53), nowhere 2 %. At 46 (the probe's median 43 and three) and every
         //10: 14 of 16 cleared in 43 (40 to 46), two out of shots, none lost at the line, nowhere 1 %. At every 9 (a fifth of
-        //the budget), 2 of 16 were lost at the line and 3 ran out. Sag 0 of 5, the line never nearer than 2.1.
+        //the budget), 2 of 16 were lost at the line and 3 ran out. It runs near the line: in play the lowest ball went 2.7
+        //under it and was regained within the rescue window (Ship's own 1.1). The unshot sag test, whose Bepu is threaded and
+        //varies, came from 3.0 clear to 1.75 under it over 18 runs, and one run sagged one order of five.
         //The stripes: their width round the tank's perimeter, and their colours by turns
         private const int BRIG_STRIPE = 1;
         private static readonly BallType[] BRIG_WALL = { BallType.Type5, BallType.Type7, BallType.Type2, BallType.Type6 };   //cyan, yellow, green, magenta

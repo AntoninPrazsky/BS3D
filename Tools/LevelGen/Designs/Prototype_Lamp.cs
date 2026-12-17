@@ -23,12 +23,14 @@ namespace BS3D.Tools.LevelGen
         //    group of the wall hangs from the glass.
         //  - THE PLUGS IN GREEN AND MAGENTA, which the wall does not wear: Lantern's blue plugs welded the blue staves
         //    together through them (25 groups where 24 staves and the plugs should be 34).
-        //  - GLASS WINDOWS low on the skin, a column in the middle of each stave up to course 3: the door any colour opens.
+        //  - GLASS WINDOWS low on the skin, two in the middle of each stave (courses 0 and 2; the shifted courses between have
+        //    no cell that near the middle): the door any colour opens.
         //  ⚠ EIGHT STAVES were 19 groups, and three skin and bulk pairs on twelve 27 (with the blue plugs).
         //MEASURED (LevelGen, 16 deals, 2026-12-17): 714 balls (24 of them glass), 34 groups, six colours. At 58 shots and
         //the glass every 7, all 16 cleared in 38 (32 to 44), nowhere 2 %. At 41 (the probe's median 38 and three) and every
-        //8: all 16 cleared in 38 (33 to 41), nowhere 1 %, none lost at the line, the swing under 4 world units. Sag 0 of 5,
-        //the line never nearer than 2.9.
+        //8: all 16 cleared in 38 (33 to 41), nowhere 1 %, none lost at the line, the swing at most 4.2 world units (Lantern's
+        //7.1 at its own budget). The margin is thin at the entry: in the worst deal the lowest ball reached the line, and
+        //0.9 shots a deal brought it within 1.0. Sag 0 of 5 with the glass at rest, the line never nearer than 2.9.
         //The drum: its grid, its outer and bore radii, the radius the skin starts at, and its courses (the plugs are
         //Lantern's LANTERN_CAP)
         private const byte LAMP_GRID = 15;
