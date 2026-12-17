@@ -363,9 +363,10 @@ namespace BS3D.Tools.LevelGen
         //what the five add is WHAT is found in there. The first hang's payoffs are all objects at rest: a
         //nested shell, a ball in a box, a picture in a rock, a stone on a stalk, an open shaft. These five
         //are payoffs that DO something, which is the owner's physics ask arriving inside this block's own
-        //grammar: a star whose light is the colour the level withheld (Spark), a roof of hanging spires
-        //(Grotto), a balance frozen mid-tip that springs when a pan is cut (Scales), a ship riding at
-        //anchor (Ship), and a weight on a double coil that boings the moment the barrel opens (Spring).
+        //grammar: a star whose light is the colour the level withheld (Spark, cut as a gem since #1278:
+        //Brilliant), a roof of hanging spires (Grotto), a balance frozen mid-tip that springs when a pan is
+        //cut (Scales), a ship riding at anchor (Ship), and a weight on two coils that swings the moment the
+        //barrel opens (Spring, staved and hooped since #1278: Cask).
         //
         //THE ONE STRUCTURAL RULE ALL FIVE OBEY is the block's own: the outer body and the thing inside it
         //are coloured out of DISJOINT palettes, so no group can ever span both and a shot that opens the
@@ -377,52 +378,159 @@ namespace BS3D.Tools.LevelGen
         //NUMBERS BELOW ARE THE DRAWINGS', except where a doc says a figure was measured. Each design's doc
         //names the checks its judged spec flagged and what was found when they were run.
 
+        //BRILLIANT, IN SPARK'S PLACE SINCE 2026-12-17 (#1278): the owner played it and promoted it.
+        //SPARK AS IT SHIPPED (LevelGen --play, 16 deals, 2026-12-14): 390 balls in 7 groups and five colours, cleared in 9
+        //shots (6 to 13, a lottery), 18 % of the rounds with nowhere to send the ball. Its shell is four facets in two
+        //colours, so four shots open it, and the star's yellow and the threads' orange are dealt from the first round with
+        //nowhere to go until it is open.
+        //
+        //WHAT IS KEPT: the crystal and the star, cell for cell (SparkPart, two cells further in on a wider field), so the
+        //reveal is the one the chapter has: a cold stone, and the only warm thing in it sealed inside on two threads.
+        //
+        //WHAT IS NEW:
+        //  - THE CRYSTAL IS CUT AS A GEM. Its widest two courses are a white GIRDLE, the courses over it a CROWN of eight
+        //    facets and the courses under it a PAVILION of eight, cyan and magenta by turns, the pavilion's turned a facet
+        //    from the crown's, and the solid point white. Eight facets because the lattice is four-fold and a facet of the
+        //    diamond is a quadrant: each is cut in two at its middle. The girdle keeps the crown's and the pavilion's like
+        //    colours apart, and a shot that takes it drops the pavilion and the point: the gem's one big release.
+        //  - FOUR SMALL CRYSTALS hang at the field's corners, where the diamond leaves the most air: a white thread from the
+        //    glass and the lattice's octahedron of three balls an edge (1, 4, 9, 4, 1), cyan above, a waist of eight glass
+        //    round its middle ball, magenta below: Coronet's crystal in the gem's own colours, a cluster of one kind of
+        //    thing. Two hang long and two short, by diagonal. The glass is the chapter's: the player has met it in the
+        //    Aurora, and a landing beside a waist colours it.
+        //    ⚠ They cannot wear the star's yellow and orange, which would give the sealed colours somewhere to go: the
+        //    chapter's gate refuses a payoff colour anywhere in the body (LevelGates.RevealFaults, "NOT A REVEAL").
+        //  - The palette is five colours: cyan and magenta (the cavern's own crystals), white (its calcite), yellow and
+        //    orange (the star). Silver, the shipped point's, is gone: it reads as dull grey in the dark.
+        private const byte BRILLIANT_GRID = 19;
+
+        //How far the shipped crystal stands in on the wider field: SparkPart is asked at (x - SHIFT, z - SHIFT)
+        private const int BRILLIANT_SHIFT = 2;
+
+        //The gem's courses: the girdle is the diamond's two widest, the point SparkPart's solid tip
+        private const int BRILLIANT_GIRDLE_LOW = 5;
+        private const int BRILLIANT_GIRDLE_HIGH = 6;
+
+        //The small crystals, by the plan cell their thread hangs from, and how many courses of thread above the octahedron.
+        //A crystal's top course has to be a shifted one (an odd level: the field's offset is 6 and the top course 11), so
+        //the thread is two or four courses long.
+        private static readonly (int X, int Z, int Thread)[] BRILLIANT_PENDANTS =
+            { (3, 3, 4), (15, 15, 4), (15, 3, 2), (3, 15, 2) };
+
         /// <summary>
-        /// A dull faceted crystal with a <b>blazing yellow star buried in its heart</b> - the block's
-        /// opener and its plainest statement: the outside is one cold stone in two colours and gives away
-        /// nothing, and what is inside it is the only warm thing in the level.
-        /// <para>
-        /// The shell is a taxicab diamond - <see cref="SPARK_WIDE"/> at its widest course, drawing in
-        /// <see cref="SPARK_TAPER"/> a course either way from the middle, so it reads as a crystal cut
-        /// rather than as a turned body - and it is hollow at <see cref="SPARK_SHELL"/> two cells thick,
-        /// with the bottom two courses solid so the point is a real tip. The top four courses are clamped
-        /// to <see cref="SPARK_CHIMNEY"/>, which is a flat-topped chimney rather than a taper: it is what
-        /// carries the star's two threads up to the glass, and the star hangs off those.
-        /// </para>
-        /// <para>
-        /// <b>The star is a plus sign in three dimensions</b>: a 2x2x2 core with four two-ball arms on one
-        /// level and a spike under it, every cell inside <see cref="SPARK_STAR_REACH"/> of the axis and so
-        /// a whole cell clear of the shell's inner face at its narrowest. It is one connected yellow group
-        /// by construction, and the threads that hold it are the only other warm thing in the level.
-        /// </para>
-        /// <para>
-        /// Gate watch, in the judged spec's order, and all three were run rather than reasoned about: the
-        /// threads never round into contact with the chimney wall (the clamp stayed at 4.0 and needed no
-        /// widening); the spike stays fused to the core; and the solid silver tip is seated on all four
-        /// facets, so no single outer release orphans it. The disjoint palettes are {magenta, cyan,
-        /// silver} outside against {yellow, orange} inside.
-        /// </para>
+        /// <b>Brilliant</b>, level 55 in Spark's place (#1278): Spark's crystal and its star kept cell for cell
+        /// (<see cref="SparkPart"/>), cut as a gem, among four small crystals.
         /// </summary>
-        private static Design Spark() => new()
+        private static Design Brilliant() => new()
         {
-            File = "Spark.json",
-            Name = "Spark",
-            Grid = SPARK_GRID,
+            File = "Brilliant.json",
+            Name = "Brilliant",
+            Grid = BRILLIANT_GRID,
             Depth = SPARK_DEPTH,
             FieldLevels = REVEAL_FIELD_LEVELS,
             Scene = SceneKind.Cavern,
-            //Inert in the cavern (SceneRenderer.ReplacesSky, #142); the block's number, as Onion states it
             Sky = 13,
             Music = MUSIC_REVEAL,
-                Balls = BALLS_REVEAL,
-            //28 and the glass every 7 since #1278 (42 and 8 before), while the prototype Brilliant is played under this
-            //entry: the play probe clears it in 25 (19 to 34), and a budget is the probe's median and three
+            Balls = BALLS_REVEAL,
+            //The play probe clears it in 25 (19 to 34), and a budget is the probe's median and three (#1278); 42 and 8
+            //were Spark's
             Shots = 28,
             CeilingStep = 7,
-            Payoff = (x, z, r, ang, i, depth) => SparkPart(x, z, i) >= 2,   //the star and its threads
-            OccupiedBlock = (x, z, i, depth) => SparkPart(x, z, i) != 0,
-            BlockColour = SparkColour,
+            Payoff = (x, z, r, ang, i, depth) => BrilliantPart(x, z, i) is 2 or 3,   //the star and its threads, as Spark's
+            OccupiedBlock = (x, z, i, depth) => BrilliantPart(x, z, i) != 0,
+            BlockColour = BrilliantColour,
+            BlockKind = (x, z, i, depth) => BrilliantPart(x, z, i) == 6 ? BallKind.Transparent : BallKind.Normal,
         };
+
+        /// <summary>
+        /// 0 air, 1 the gem's shell, 2 the star, 3 a thread of the star (SparkPart's own), 4 a small crystal's thread, 5 its
+        /// upper half, 6 its waist of glass, 7 its lower half.
+        /// </summary>
+        private static int BrilliantPart(int x, int z, int i)
+        {
+            int core = SparkPart(x - BRILLIANT_SHIFT, z - BRILLIANT_SHIFT, i);
+            if (core == 1 && TouchesTheStar(x, z, i)) return 0;
+            if (core != 0) return core;
+
+            int k = SPARK_DEPTH - 1 - i;   //courses down from the glass; k even is a shifted course
+
+            foreach ((int px, int pz, int thread) in BRILLIANT_PENDANTS)
+            {
+                bool axis = x == px && z == pz;
+                bool four = x >= px && x <= px + 1 && z >= pz && z <= pz + 1;
+                bool nine = Math.Abs(x - px) <= 1 && Math.Abs(z - pz) <= 1;
+
+                if (k < thread)
+                {
+                    if (axis) return 4;
+                    continue;
+                }
+
+                int part = (k - thread) switch
+                {
+                    0 => axis ? 5 : 0,
+                    1 => four ? 5 : 0,
+                    2 => axis ? 5 : nine ? 6 : 0,
+                    3 => four ? 7 : 0,
+                    4 => axis ? 7 : 0,
+                    _ => 0,
+                };
+                if (part != 0) return part;
+            }
+
+            return 0;
+        }
+
+        /// <summary>
+        /// Whether a cell has a lattice neighbour on the star or its threads. ⚠ SparkPart measures its daylight in index
+        /// units, where a neighbour on the next level is up to a cell off in both x and z, so its shell touched the star at
+        /// the arms, the spike and the girdle: with the crown shot away, the girdle and the pavilion hung on the star's two
+        /// one-ball threads. The gem leaves such a cell empty, inside the shell, so the star is still sealed.
+        /// </summary>
+        private static bool TouchesTheStar(int x, int z, int i)
+        {
+            bool Star(int cx, int cz, int ci) =>
+                ci >= 0 && ci < SPARK_DEPTH && SparkPart(cx - BRILLIANT_SHIFT, cz - BRILLIANT_SHIFT, ci) >= 2;
+
+            if (Star(x - 1, z, i) || Star(x + 1, z, i) || Star(x, z - 1, i) || Star(x, z + 1, i)) return true;
+
+            //The field's offset is even, so a course's parity is its level's: an odd level stands half a cell on, and
+            //its neighbours on the levels either side are the cell and the one on in x and z; an even level's the cell
+            //and the one before
+            int lo = i % 2 != 0 ? 0 : -1;
+            for (int dx = lo; dx <= lo + 1; dx++)
+                for (int dz = lo; dz <= lo + 1; dz++)
+                    if (Star(x + dx, z + dz, i - 1) || Star(x + dx, z + dz, i + 1)) return true;
+
+            return false;
+        }
+
+        private static BallType BrilliantColour(int x, int z, int i)
+        {
+            switch (BrilliantPart(x, z, i))
+            {
+                case 2: return BallType.Type7;          //yellow: the star
+                case 3: return BallType.Type9;          //orange: the star's threads
+                case 4: return BallType.Type4;          //white: a small crystal's thread
+                case 5: return BallType.Type5;          //cyan: its upper half
+                case 7: return BallType.Type6;          //magenta: its lower half
+                case 6: return BallType.Type5;          //glass: unread
+            }
+
+            //The gem: the point and the girdle white, the facets cyan and magenta by turns
+            if (i <= SPARK_SOLID_TO || (i >= BRILLIANT_GIRDLE_LOW && i <= BRILLIANT_GIRDLE_HIGH)) return BallType.Type4;
+
+            float dx = x - BRILLIANT_SHIFT - SPARK_AXIS;
+            float dz = z - BRILLIANT_SHIFT - SPARK_AXIS;
+            int facet = SectorIndex(MathF.Atan2(dz, dx), 0.01f, 8);
+            bool crown = i > BRILLIANT_GIRDLE_HIGH;
+
+            return (facet % 2 == 0) == crown ? BallType.Type5 : BallType.Type6;   //cyan, magenta
+        }
+
+        //THE SHIPPED SPARK'S CRYSTAL AND STAR, which Brilliant keeps cell for cell (SparkPart): a taxicab diamond
+        //hollow two cells thick, its top four courses a chimney the star's two threads climb to the glass, and the star a
+        //plus sign in three dimensions (a 2x2x2 core, four two-ball arms on one level and a spike under it).
 
         //THE CRYSTAL'S OWN FIGURES. Twelve courses in the block's eighteen-level field: the offset is 6 and
         //even, which is what keeps every course's parity where it was drawn.
@@ -518,27 +626,6 @@ namespace BS3D.Tools.LevelGen
             return which == 0
                 ? MathF.Abs(dx + 0.5f) < 0.01f && MathF.Abs(dz + 0.5f) < 0.01f
                 : MathF.Abs(dx - 0.5f) < 0.01f && MathF.Abs(dz - 0.5f) < 0.01f;
-        }
-
-        /// <summary>
-        /// The crystal in two facet colours and the star in two of its own. The shell is cut into four
-        /// facets by the SIGNS of dx and dz, and opposite facets share a colour: two facets of a colour
-        /// that meet nowhere, so each is its own group and neither can take the other with it. The solid
-        /// tip is a third colour and seats on all four facets, which is what keeps it from being any one
-        /// facet's orphan.
-        /// </summary>
-        private static BallType SparkColour(int x, int z, int i)
-        {
-            int part = SparkPart(x, z, i);
-
-            if (part == 3) return BallType.Type9;    //orange, the threads
-            if (part == 2) return BallType.Type7;    //yellow, the star
-
-            if (i <= SPARK_SOLID_TO) return BallType.Type11;   //silver, the solid tip
-
-            bool diagonal = (x - SPARK_AXIS > 0f) == (z - SPARK_AXIS > 0f);
-
-            return diagonal ? BallType.Type6 : BallType.Type5; //magenta / cyan facets
         }
 
         /// <summary>
@@ -849,7 +936,7 @@ namespace BS3D.Tools.LevelGen
 
         /// <summary>
         /// The tube in two facet colours and the scale in three of its own. The facets are cut by the SIGNS
-        /// of dx and dz with opposite facets sharing a colour, <see cref="Spark"/>'s rule and for its
+        /// of dx and dz with opposite facets sharing a colour, the shipped Spark's rule and for its
         /// reason: two sheets of a colour that touch nowhere are two groups, and neither is load-bearing
         /// for the other.
         /// </summary>
@@ -993,52 +1080,184 @@ namespace BS3D.Tools.LevelGen
             return 2 * wide + deep + (SHIP_Z_HI - z);
         }
 
-        /// <summary>
-        /// A barrel with <b>a red weight hanging inside it on a double coil spring</b> - the block's finale
-        /// and the one payoff in the game that moves on its own: the weight is heavy, the two coils are
-        /// slender, and it bobs from the first launch and lurches whenever a shot lands anywhere on the
-        /// barrel around it.
-        /// <para>
-        /// The barrel is a shell that bulges in the middle - <see cref="SPRING_RIM"/> at both rims and
-        /// <see cref="SPRING_BULGE"/> more at its waist - open at the top and bottom, so the coils are
-        /// glimpsed through the ends before the wall is opened.
-        /// </para>
-        /// <para>
-        /// <b>The two coils are counter-wound and cross once.</b> They turn <see cref="SPRING_TURN"/> a
-        /// course in opposite directions, which puts a lateral step of 0.63 against the lattice's 0.71
-        /// parity reach - designed margin, and thin, so the judged spec's first check was the connectivity
-        /// walk on both strands after rounding rather than the arithmetic. They anchor at the glass and
-        /// carry the weight between them.
-        /// </para>
-        /// <para>
-        /// Gate watch, all four run: both strands connect course to course; the strands reach the weight's
-        /// top course; the anchors stay clear of the rim's inner face; and the single-strand state - one
-        /// coil cut, the weight swinging on the other - stays inside the gate. Disjoint palettes: {green,
-        /// white, magenta} outside against {orange, cyan, red} inside.
-        /// </para>
-        /// </summary>
-        private static Design Spring() => new()
+        //CASK, IN SPRING'S PLACE SINCE 2026-12-17 (#1278): the owner played it and promoted it.
+        //SPRING AS IT SHIPPED (LevelGen --play, 16 deals, 2026-12-14): 982 balls in 10 groups and six colours, cleared in 11
+        //shots (9 to 23, a lottery), 20 % of the rounds with nowhere to send the ball. Its barrel is six sectors in three
+        //colours, so a few shots open it, and the weight and its two coils are three colours dealt from the first round with
+        //nowhere to go.
+        //WHAT IS KEPT: the barrel's shape and what hangs in it (Spring's figures, centred on a wider field): the weight
+        //on two coils from the glass. ⚠ Spring winds them against each other and they cross once, and the crossing course
+        //can only be one coil's: the first's took it and cut the second in two (its top 15 balls a group of their own), so
+        //a shot on the first dropped the weight AND the second's lower half. Here they are wound the same way, half a turn
+        //apart (CaskCore), and never touch: a coil cut leaves the weight swinging on the other.
+        //WHAT IS NEW:
+        //  - THE BARREL IS STAVED AND HOOPED: twelve staves, blue and green by turns, each running from the glass to the
+        //    bottom rim (each one group), and three white hoops round the outer course. A stave is carried through each
+        //    hoop by its inner cells, so a hoop shot away takes an arc off and drops nothing; the staves are what hold the
+        //    barrel up, and opening it is a stave at a time. A hoop one course tall is a ring one cell thick, which the
+        //    square lattice breaks wherever it runs diagonally (same-level neighbours touch only along x and z), so each
+        //    hoop is four to eight white arcs: 20 of the level's groups, each a shot that takes part of a ring. ⚠ Two
+        //    courses tall, a hoop is one group, but the staves then hang on their thin inner course alone over two
+        //    courses, and an eaten barrel sagged under the line (sag 1 of 5, and 3 of 16 deals lost in play).
+        //  - FOUR SMALL SPRINGS hang at the corners, Spring's own idea outside it: a white weight of eight on two strands, a
+        //    blue one and a green one, from the glass. Cut one strand and the weight swings on the other; cut the weight's
+        //    colour and the strands hang empty. They wear the barrel's colours, never the payoff's (a reveal's sealed colours
+        //    must have nowhere to go outside, LevelGates.RevealFaults), and they stand two cells and more off the barrel, so
+        //    they swing. ⚠ A quarter turn of the lattice is (x, z) -> (18 - z, x) on odd courses only (19 - z on even ones),
+        //    so the corner at 15-16 stood one cell nearer: its weight was 1.4 from a hoop, and one white shot landed between
+        //    them welded the hoop and the weight into one group. That corner stands a cell further out (16-17).
+        //  - The palette is five colours: blue, green and white outside, orange and magenta inside. The sealed colours are
+        //    two (Plumb's lesson: three sealed colours of six had nowhere to go in 11 % of the rounds). Each coil wears one
+        //    and the weight is split between them, its half on the first coil's side orange and the rest magenta, so a
+        //    coil and its half of the weight are one group and cutting one coil is still a move.
+        //MEASURED (LevelGen, 16 deals, 2026-12-15): 1,067 balls, 46 groups. No budget: 37 shots (30 to 62), nowhere 9 %,
+        //hidden 1 %, flagged LOTTERY by one long deal. At 40 shots and the glass every 8 (the probe's median and three, the
+        //owner's rule): all 16 deals cleared in 35 (28 to 38), nowhere 6 %; the line never nearer than 1.8. Sag 0 of 5.
+        private const byte CASK_GRID = 19;
+
+        //The staves round the barrel (in fours: the lattice is four-fold about the axis), the lowest course of each hoop and
+        //how many courses tall a hoop is
+        private const int CASK_STAVES = 12;
+        private static readonly int[] CASK_HOOPS = { 2, 6, 10 };
+        private const int CASK_HOOP_COURSES = 1;
+
+        //The small springs: the courses of strand under the glass, then the weight's courses under them
+        private const int CASK_STRAND = 6;
+        private const int CASK_WEIGHT = 2;
+
+        //Each corner's two strands (the blue first) and the 2x2 plan of its weight, one corner drawn and turned a quarter
+        //at a time by (x, z) -> (18 - z, x), the third set a cell further out (see the note above)
+        private static readonly (int Ax, int Az, int Bx, int Bz, int Wx, int Wz)[] CASK_SPRINGS =
         {
-            File = "Spring.json",
-            Name = "Spring",
-            Grid = SPRING_GRID,
+            (3, 2, 2, 3, 2, 2),
+            (16, 3, 15, 2, 15, 2),
+            (16, 17, 17, 16, 16, 16),
+            (2, 15, 3, 16, 2, 15),
+        };
+
+        /// <summary>
+        /// <b>Cask</b>, level 58 in Spring's place (#1278): Spring's barrel and the weight on its two coils kept, the
+        /// barrel cut into staves under three hoops, and four small springs hung at the corners that show what the barrel
+        /// holds.
+        /// </summary>
+        private static Design Cask() => new()
+        {
+            File = "Cask.json",
+            Name = "Cask",
+            Grid = CASK_GRID,
             Depth = SPRING_DEPTH,
             FieldLevels = REVEAL_FIELD_LEVELS,
             Scene = SceneKind.Cavern,
             Sky = 13,
             Music = MUSIC_REVEAL,
-                Balls = BALLS_REVEAL,
-            //The budget Cask (Prototype_Cask.cs, #1278) is played at in this entry's place (48 and the glass every 9
-            //before); Spring clears in 11
+            Balls = BALLS_REVEAL,
+            //The probe's median and three (the note above); 48 and 9 were Spring's
             Shots = 40,
             CeilingStep = 8,
-            Payoff = (x, z, r, ang, i, depth) => SpringPart(r, ang, i, depth) >= 2,   //the weight and its two coils
-            Occupied = (r, ang, i, depth) => SpringPart(r, ang, i, depth) != 0,
-            Colour = (r, ang, i, depth) => SpringColour(r, ang, i, depth),
+            Payoff = (x, z, r, ang, i, depth) => CaskCore(r, ang, i, depth) >= 2,   //the weight and its two coils
+            OccupiedBlock = (x, z, i, depth) => CaskPart(x, z, i, depth) != 0,
+            BlockColour = CaskColour,
         };
 
-        //THE SPRING'S OWN FIGURES. Fourteen courses in the eighteen-level field: offset 4, even.
-        private const byte SPRING_GRID = 15;
+        /// <summary>
+        /// The cell's round radius and angle about the field's axis, as the emitter hands them to a polar design: odd
+        /// courses stand half a cell over, and the field's offset is even, so a course's parity is its field level's.
+        /// </summary>
+        private static (float R, float Ang) CaskPolar(int x, int z, int i)
+        {
+            float shift = i % 2 == 1 ? 0.5f : 0f;
+            float axis = CASK_GRID * 0.5f;
+            float dx = x + shift - axis;
+            float dz = z + shift - axis;
+
+            return (MathF.Sqrt(dx * dx + dz * dz), MathF.Atan2(dz, dx));
+        }
+
+        /// <summary>
+        /// What a cell is: 0 nothing, 1 the barrel, 2 the weight, 3 the first coil, 4 the second, the inside tested first.
+        /// Spring's barrel, weight and coils, but with the two coils wound the same way half a turn apart, so that they
+        /// never cross (see the design's note).
+        /// </summary>
+        private static int CaskCore(float r, float ang, int i, int depth)
+        {
+            if (i >= SPRING_WEIGHT_LOW && i <= SPRING_WEIGHT_HIGH && r <= SPRING_WEIGHT) return 2;
+
+            if (i >= SPRING_COIL_FROM)
+            {
+                float turn = (i - SPRING_COIL_FROM) * SPRING_TURN * MathF.Tau;
+
+                if (LateralDistanceSquared(r, ang, SPRING_ORBIT, MathF.PI * 0.5f + turn)
+                    <= SPRING_COIL * SPRING_COIL) return 3;
+
+                if (LateralDistanceSquared(r, ang, SPRING_ORBIT, MathF.PI * 1.5f + turn)
+                    <= SPRING_COIL * SPRING_COIL) return 4;
+            }
+
+            float outer = SpringRadius(i, depth);
+
+            return r <= outer && r > outer - SPRING_SHELL ? 1 : 0;
+        }
+
+        /// <summary>
+        /// 0 air, 1 a stave, 2 the weight, 3 the first coil, 4 the second (<see cref="CaskCore"/>'s own), 5 a hoop, 6 a small spring's
+        /// blue strand, 7 its green strand, 8 its weight.
+        /// </summary>
+        private static int CaskPart(int x, int z, int i, int depth)
+        {
+            (float r, float ang) = CaskPolar(x, z, i);
+            int part = CaskCore(r, ang, i, depth);
+
+            if (part == 1)
+                return r > SpringRadius(i, depth) - SPRING_SHELL * 0.5f && IsCaskHoop(i) ? 5 : 1;
+
+            if (part != 0) return part;
+
+            int k = depth - 1 - i;   //courses down from the glass
+
+            foreach ((int ax, int az, int bx, int bz, int wx, int wz) in CASK_SPRINGS)
+            {
+                if (k < CASK_STRAND)
+                {
+                    if (x == ax && z == az) return 6;
+                    if (x == bx && z == bz) return 7;
+                }
+                else if (k < CASK_STRAND + CASK_WEIGHT && x >= wx && x <= wx + 1 && z >= wz && z <= wz + 1) return 8;
+            }
+
+            return 0;
+        }
+
+        private static bool IsCaskHoop(int i)
+        {
+            foreach (int low in CASK_HOOPS)
+                if (i >= low && i < low + CASK_HOOP_COURSES) return true;
+
+            return false;
+        }
+
+        private static BallType CaskColour(int x, int z, int i)
+        {
+            int depth = SPRING_DEPTH;
+            (float r, float ang) = CaskPolar(x, z, i);
+
+            switch (CaskPart(x, z, i, depth))
+            {
+                case 2: return MathF.Sin(ang) >= 0 ? BallType.Type9 : BallType.Type6;   //the weight: orange on the first coil's side
+                case 3: return BallType.Type9;    //orange, the first coil
+                case 4: return BallType.Type6;    //magenta, the second
+                case 5: return BallType.Type4;    //white, a hoop
+                case 6: return BallType.Type3;    //blue, a small spring's first strand
+                case 7: return BallType.Type2;    //green, its second
+                case 8: return BallType.Type4;    //white, its weight
+            }
+
+            return SectorIndex(ang, 0f, CASK_STAVES) % 2 == 0 ? BallType.Type3 : BallType.Type2;   //blue / green staves
+        }
+
+        //THE SHIPPED SPRING'S BARREL, which Cask keeps: a shell bulging at its waist, open at the top and the bottom,
+        //with the weight hung inside it on two coils from the glass.
+
+        //THE SPRING'S OWN FIGURES, which Cask keeps. Fourteen courses in the eighteen-level field: offset 4, even.
         private const byte SPRING_DEPTH = 14;
 
         //The barrel: RIM at both ends, bulging BULGE more at the waist, the shell SHELL cells thick.
@@ -1065,53 +1284,6 @@ namespace BS3D.Tools.LevelGen
         /// </summary>
         private static float SpringRadius(int i, int depth) =>
             SPRING_RIM + SPRING_BULGE * MathF.Sin(MathF.PI * i / (depth - 1f));
-
-        /// <summary>
-        /// What a cell is: 0 nothing, 1 the barrel, 2 the weight, 3 the first coil, 4 the second. The
-        /// inside is tested first, as everywhere in this block.
-        /// </summary>
-        private static int SpringPart(float r, float ang, int i, int depth)
-        {
-            if (i >= SPRING_WEIGHT_LOW && i <= SPRING_WEIGHT_HIGH && r <= SPRING_WEIGHT) return 2;
-
-            if (i >= SPRING_COIL_FROM)
-            {
-                float turn = (i - SPRING_COIL_FROM) * SPRING_TURN * MathF.Tau;
-
-                if (LateralDistanceSquared(r, ang, SPRING_ORBIT, MathF.PI * 0.5f + turn)
-                    <= SPRING_COIL * SPRING_COIL) return 3;
-
-                if (LateralDistanceSquared(r, ang, SPRING_ORBIT, MathF.PI * 1.5f - turn)
-                    <= SPRING_COIL * SPRING_COIL) return 4;
-            }
-
-            float outer = SpringRadius(i, depth);
-
-            return r <= outer && r > outer - SPRING_SHELL ? 1 : 0;
-        }
-
-        /// <summary>
-        /// The barrel in three sectors and the spring in three colours of its own. The sectors run the
-        /// whole height of the shell, so every one reaches the glass and no colour is a horizontal band -
-        /// the rule the Meadow's round levels were cut to in #234. The two coils differ in colour, which is what
-        /// makes cutting one of them a move rather than an accident.
-        /// </summary>
-        private static BallType SpringColour(float r, float ang, int i, int depth)
-        {
-            switch (SpringPart(r, ang, i, depth))
-            {
-                case 2: return BallType.Type1;   //red, the weight - hot against the cavern's dark
-                case 3: return BallType.Type9;   //orange, the first coil
-                case 4: return BallType.Type5;   //cyan, the second
-            }
-
-            return Band(SectorIndex(ang, 0f, SPRING_SECTORS),
-                new[] { BallType.Type2, BallType.Type4, BallType.Type6 });   //green, white, magenta
-        }
-
-        //Six sectors folded onto three colours: opposite sectors share one, so each colour is two sheets
-        //that meet nowhere - Diabolo's arithmetic, and for its reason.
-        private const int SPRING_SECTORS = 6;
 
         #endregion
 
