@@ -217,11 +217,10 @@ namespace BS3D.Tools.LevelGen
             Sky = 13,
             Music = MUSIC_REVEAL,
                 Balls = BALLS_REVEAL,
-            //The slowest ceiling in the block, because this is the one level whose payoff has to be LOOKED at to
-            //be got: the picture is the reward and it arrives late. Fifteen stone groups and the frond, so 36
-            //shots is a little over two a group.
-            Shots = 36,
-            CeilingStep = 9,
+            //40 and the glass every 8 since #1278 (36 and 9 before), the budget the prototype Frond (Prototype_Frond.cs) is
+            //played at in this entry's place: its probe's median 37 and three, the glass every budget over five
+            Shots = 40,
+            CeilingStep = 8,
             Payoff = (x, z, r, ang, i, depth) => FossilFern(x, z, i),   //the frond
             OccupiedBlock = (x, z, i, depth) => FossilRock(x, z, i),
             BlockColour = (x, z, i) => FossilFern(x, z, i)
