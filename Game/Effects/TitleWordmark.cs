@@ -416,7 +416,8 @@ namespace BS3D.Effects
         //below are that scene's (Tools/logo-blender/build_logo.py), in cap heights: half the stroke weight (TUBE_RADIUS
         //there) and the gap left between two letters' ink; the kerning comes with the alphabet (LetterShapes.Kern). A skin
         //is a distance field's surface and cannot fold, so unlike the tubes it had no ceiling on the weight but the
-        //counters: at this weight the B's keep about 0.05 of a cap height of daylight inside their keylines.
+        //counters: at this weight the B's keep about 0.05 of a cap height of daylight inside their keylines, which the rim
+        //(FINE_RIM_WIDTH, #1383) fills dark.
         private const float FINE_TUBE_RADIUS = 0.17f;
         private const float FINE_DAYLIGHT = 0.04f;
 
@@ -431,11 +432,18 @@ namespace BS3D.Effects
         private const float SHELL_CELL = 0.04f;
         private const float POTATO_CELL = 0.035f;
 
-        //THE KEYLINE, from the letter's surface, in cap heights: the dark rim hugging every letter (KEYLINE_WIDTH in the
-        //Blender scene). The scene's thin violet contour round the words and its glow outside that are NOT drawn here since
-        //#1376 (the owner: remove the glow and the thin offset outline, and put a soft centred violet backdrop behind the
-        //logo instead, so the logo stands out better): the veil below stands in their place.
+        //THE KEYLINE, from the letter's surface, in cap heights: the thin dark line hugging every letter (KEYLINE_WIDTH in the
+        //Blender scene), drawn after the letters, so where two letters overlap on screen the nearer one's keyline is the line
+        //between them, as in the 2D logo. The scene's thin violet contour round the words and its glow outside that are NOT
+        //drawn here since #1376 (the owner: remove the glow and the thin offset outline, and put a soft centred violet
+        //backdrop behind the logo instead, so the logo stands out better): the veil below stands in their place.
         private const float FINE_KEYLINE_WIDTH = 0.030f;
+
+        //THE RIM, from the letter's surface: the dark band round the words, AS THICK ON SCREEN AS THE BADGE'S RIM (#1383, the
+        //owner: the violet rims round BUBBLE SHOOTER should be about as thick as round the 3D). The Blender scene and the
+        //startup's 2D logo have only the keyline; the menu differs from them on the owner's note. It is drawn BEFORE the
+        //letters, which cover it (DrawFine says why), and in the keyline's colour, so the two read as one band.
+        private const float FINE_RIM_WIDTH = BADGE_RIM_WIDTH * FINE_BADGE_SCALE;
 
         //THE VEIL BEHIND THE LOGO (#1376): a soft ellipse of one light violet laid over the frame behind the letters, with no
         //edge, reading as a blurred hint of a backdrop behind the block rather than as a rim round its letters. It is a
@@ -471,6 +479,9 @@ namespace BS3D.Effects
         //keyline (BADGE_RIM_WIDTH, from their surface, in their own units).
         private const float BADGE_FLATNESS = 0.70f;
         private const float BADGE_RIM_WIDTH = 0.085f;
+
+        //The Potato path's depth-only pass of the logo's letters, before their rims (#1383)
+        private static readonly BlendState DEPTH_ONLY = new() { ColorWriteChannels = ColorWriteChannels.None };
 
         //The scene's colours (sRGB): the keyline's dark violet, and the dark rim round the badge's letters and its disc
         private static readonly Vector3 FINE_KEYLINE_COLOUR = new(45f / 255f, 5f / 255f, 85f / 255f);
@@ -532,10 +543,12 @@ namespace BS3D.Effects
 
         //How far the disc rises into the line above it (the logo's badge tucks up behind the middle of SHOOTER), and
         //how far behind the letters' plane its face stands, so the letters above stay in front of it: the last must
-        //clear the far half of a line's keyline (FINE_TUBE_RADIUS + FINE_KEYLINE_WIDTH), which is what draws it, and its
-        //turn (LETTER_YAW).
+        //clear the far half of a line's rim (FINE_TUBE_RADIUS + FINE_RIM_WIDTH), which is what draws it, and its turn
+        //(LETTER_YAW), so it is that reach and DISC_CLEARANCE beyond it, and a rim made thicker carries the disc back with it
+        //(#1383) rather than sinking into its face.
         private const float DISC_OVERLAP = 0.22f;
-        private const float DISC_BEHIND = 0.30f;
+        private const float DISC_CLEARANCE = 0.10f;
+        private const float DISC_BEHIND = FINE_TUBE_RADIUS + FINE_RIM_WIDTH + DISC_CLEARANCE;
 
         //How far in front of the disc's face the badge's letters stand, per unit of their scale: their outermost
         //rim's radius, their own turn and a little air. Any nearer and the rims' far halves, which are what draws
@@ -665,6 +678,7 @@ namespace BS3D.Effects
                 {
                     if (glyph.PotatoBody != null) yield return glyph.PotatoBody;
                     if (glyph.PotatoKeyline != null) yield return glyph.PotatoKeyline;
+                    if (glyph.PotatoRim != null) yield return glyph.PotatoRim;
                 }
                 if (_potatoDisc != null) yield return _potatoDisc;
                 if (_potatoDiscRim != null) yield return _potatoDiscRim;
@@ -672,22 +686,25 @@ namespace BS3D.Effects
         }
 
         /// <summary>
-        /// One distinct letter of the logo as balloon skins (#1323): its body and its keyline. A badge letter's
-        /// <see cref="Keyline"/> is its thick dark rim. On the Potato path the two renderers draw them.
+        /// One distinct letter of the logo as balloon skins (#1323): its body, its keyline and its rim (#1383). A badge
+        /// letter's <see cref="Keyline"/> is its thick dark rim and it has no <see cref="Rim"/>. On the Potato path the
+        /// renderers draw them.
         /// </summary>
         private sealed class LogoGlyph : IDisposable
         {
             public char Character;
             public bool OnBadge;
-            public BalloonLetterMesh Body, Keyline;
-            public InstancedModelRenderer PotatoBody, PotatoKeyline;
+            public BalloonLetterMesh Body, Keyline, Rim;
+            public InstancedModelRenderer PotatoBody, PotatoKeyline, PotatoRim;
 
             public void Dispose()
             {
                 PotatoBody?.Dispose();
                 PotatoKeyline?.Dispose();
+                PotatoRim?.Dispose();
                 Body?.Dispose();
                 Keyline?.Dispose();
+                Rim?.Dispose();
             }
         }
 
@@ -910,8 +927,8 @@ namespace BS3D.Effects
         /// <summary>
         /// Every distinct letter of the logo as balloon skins (#1323), and every drawn letter's index into them. The skins are
         /// built at once on the thread pool (<see cref="BalloonSkin"/> is pure), the GPU buffers here (docs/game-shell/title-wordmark.md).
-        /// A word letter gets its body and its keyline, a badge letter its flatter body and its thick rim. On the Potato path
-        /// coarser bodies and the two renderers it draws them with.
+        /// A word letter gets its body, its keyline and its rim, a badge letter its flatter body and its thick rim. On the
+        /// Potato path coarser bodies and the renderers it draws them with.
         /// </summary>
         private int[] BuildLogoGlyphs(GraphicsDevice device, Effect instancingEffect, bool potato)
         {
@@ -931,18 +948,22 @@ namespace BS3D.Effects
                 index[i] = at;
             }
 
-            //What each glyph is built of: whether the skin is its keyline, its reach from the skeleton, its flatness, its grid
-            //and whether it is lit (pulled onto the surface, with the field's normals)
+            //What each glyph is built of: which skin it is (0 the body, 1 the keyline, 2 the rim), its reach from the skeleton,
+            //its flatness, its grid and whether it is lit (pulled onto the surface, with the field's normals)
             const float r = FINE_TUBE_RADIUS;
-            List<(int Glyph, bool Keyline, float Radius, float Flatness, float Cell, bool Lit)> jobs = new();
+            List<(int Glyph, int Skin, float Radius, float Flatness, float Cell, bool Lit)> jobs = new();
 
             for (int g = 0; g < _logoGlyphs.Count; g++)
             {
                 float flatness = _logoGlyphs[g].OnBadge ? BADGE_FLATNESS : 1f;
-                jobs.Add((g, false, r, flatness, potato ? POTATO_CELL : FINE_CELL, true));
-                jobs.Add(_logoGlyphs[g].OnBadge
-                    ? (g, true, r + BADGE_RIM_WIDTH, flatness, SHELL_CELL, false)
-                    : (g, true, r + FINE_KEYLINE_WIDTH, 1f, SHELL_CELL, false));
+                jobs.Add((g, 0, r, flatness, potato ? POTATO_CELL : FINE_CELL, true));
+
+                if (_logoGlyphs[g].OnBadge) jobs.Add((g, 1, r + BADGE_RIM_WIDTH, flatness, SHELL_CELL, false));
+                else
+                {
+                    jobs.Add((g, 1, r + FINE_KEYLINE_WIDTH, 1f, SHELL_CELL, false));
+                    jobs.Add((g, 2, r + FINE_RIM_WIDTH, 1f, SHELL_CELL, false));
+                }
             }
 
             BalloonSkin[] skins = new BalloonSkin[jobs.Count];
@@ -958,7 +979,8 @@ namespace BS3D.Effects
                 LogoGlyph glyph = _logoGlyphs[jobs[n].Glyph];
                 BalloonLetterMesh mesh = new(device, skins[n]);
 
-                if (jobs[n].Keyline) glyph.Keyline = mesh;
+                if (jobs[n].Skin == 1) glyph.Keyline = mesh;
+                else if (jobs[n].Skin == 2) glyph.Rim = mesh;
                 else glyph.Body = mesh;
             }
 
@@ -978,6 +1000,13 @@ namespace BS3D.Effects
                     SpecularAmbientStrength = 0f,
                     LinearLightRig = true
                 };
+
+                if (glyph.Rim != null)
+                    glyph.PotatoRim = new InstancedModelRenderer(device, glyph.Rim, OUTLINE_MATERIAL, instancingEffect)
+                    {
+                        SpecularAmbientStrength = 0f,
+                        LinearLightRig = true
+                    };
             }
 
             return index;
@@ -1489,21 +1518,13 @@ namespace BS3D.Effects
 
             float glowLevel = MathHelper.Lerp(GLOW_REST, GLOW_PEAK, beat);
 
-            for (int i = 0; i < _letters.Length; i++)
-            {
-                Vector3 hue = logo ? FineColour(i, DanceHue(wallClock)) : Hue(_letters[i].Phase + hueTurns);
+            //THE LOGO'S LETTERS GO AFTER ITS DISC AND ITS RIMS, in the logo build's order and for its reason (DrawFine, #1383).
+            //The rainbow's keep the order above.
+            if (!logo) DrawPotatoLetters(camera, wallClock, logo, hueTurns, glowLevel, in fullyOpen);
 
-                //The logo's balloons (#1323), or the rainbow's tubes for a title that is not the logo's
-                InstancedModelRenderer renderer = logo ? _logoGlyphs[_logoGlyph[i]].PotatoBody : _bodyRenderers[_letters[i].Glyph];
-                renderer.EmissiveTint = Glow(hue, glowLevel);
-
-                _oneInstance[0] = new ModelInstance(_letterWorld[i], fullyOpen);
-                renderer.Draw(camera, _oneInstance, 1, _bodyParams, hue);
-            }
-
-            //=== The badge's disc on the Potato path (#981), lit like the letters, straight after them as the logo build
-            //draws its own: it writes depth, so the rims after it test against it and stay in front of its face. Drawn
-            //after the rims it painted over the badge's dark rims and every line of SHOOTER that crosses it. ===
+            //=== The badge's disc on the Potato path (#981), lit like the letters, first as the logo build draws its own: it
+            //writes depth, so the rims after it test against it and stay in front of its face. Drawn after the rims it
+            //painted over the badge's dark rims and every line of SHOOTER that crosses it. ===
             Matrix potatoDiscWorld = Matrix.Identity;
             if (logo && _potatoDisc != null)
             {
@@ -1514,6 +1535,34 @@ namespace BS3D.Effects
                 _potatoDisc.EmissiveTint = ColorSpace.SrgbToLinear(DISC_COLOUR_A) * POTATO_DISC_GLOW;
                 _oneInstance[0] = new ModelInstance(potatoDiscWorld, fullyOpen);
                 _potatoDisc.Draw(camera, _oneInstance, 1, _bodyParams, DISC_COLOUR_A);
+            }
+
+            //=== The logo's rims by their far surfaces, then its letters over them (#1383). The letters' depth goes first,
+            //with no colour, so early-Z rejects the rims under them: this path's rims run the instanced effect's whole lit
+            //material, and a shell left unrejected costs what the aura's note below measured. The letters' colour pass then
+            //finds the same depth and paints over every rim. ===
+            if (logo)
+            {
+                _device.BlendState = DEPTH_ONLY;
+                DrawPotatoLetters(camera, wallClock, logo, hueTurns, glowLevel, in fullyOpen);
+                _device.BlendState = BlendState.Opaque;
+
+                _device.DepthStencilState = DepthStencilState.DepthRead;
+                _device.RasterizerState = RasterizerState.CullClockwise;
+
+                for (int i = 0; i < _letters.Length; i++)
+                {
+                    InstancedModelRenderer rim = _logoGlyphs[_logoGlyph[i]].PotatoRim;
+                    if (rim == null) continue;
+
+                    rim.EmissiveTint = ColorSpace.SrgbToLinear(FINE_KEYLINE_COLOUR);
+                    _oneInstance[0] = new ModelInstance(_letterWorld[i], fullyOpen);
+                    rim.Draw(camera, _oneInstance, 1, _outlineParams);
+                }
+
+                _device.DepthStencilState = DepthStencilState.Default;
+                _device.RasterizerState = RasterizerState.CullCounterClockwise;
+                DrawPotatoLetters(camera, wallClock, logo, hueTurns, glowLevel, in fullyOpen);
             }
 
             //=== Then the ghosts: an additive band of the letter's own colour, running from the letter's own
@@ -1585,12 +1634,39 @@ namespace BS3D.Effects
         }
 
         /// <summary>
+        /// The Potato path's letters, one draw each because the colour is a per-draw uniform: the logo's balloons (#1323), or
+        /// the rainbow's tubes for a title that is not the logo's. They write depth.
+        /// </summary>
+        private void DrawPotatoLetters(ICamera camera, float wallClock, bool logo, float hueTurns, float glowLevel,
+            in Vector4 fullyOpen)
+        {
+            for (int i = 0; i < _letters.Length; i++)
+            {
+                Vector3 hue = logo ? FineColour(i, DanceHue(wallClock)) : Hue(_letters[i].Phase + hueTurns);
+
+                InstancedModelRenderer renderer = logo ? _logoGlyphs[_logoGlyph[i]].PotatoBody : _bodyRenderers[_letters[i].Glyph];
+                renderer.EmissiveTint = Glow(hue, glowLevel);
+
+                _oneInstance[0] = new ModelInstance(_letterWorld[i], fullyOpen);
+                renderer.Draw(camera, _oneInstance, 1, _bodyParams, hue);
+            }
+        }
+
+        /// <summary>
         /// The logo build (#929, every tier but the Potato path's since #981), on the letter matrices <see cref="Draw"/> has
-        /// solved. In this order, and the order is the design (#1323):
+        /// solved. In this order, and the order is the design (#1323, #1383):
         /// <list type="number">
-        /// <item>The letters, which write depth, so early-Z rejects whatever of the rims lies behind them.</item>
-        /// <item>The DISC, behind the letters.</item>
-        /// <item>The dark KEYLINES and the badge's thick rims by their far surfaces, then the disc's rim.</item>
+        /// <item>The DISC, which writes depth, so the rims after it test against it and stay in front of its face.</item>
+        /// <item>The words' thick RIMS by their far surfaces (#1383), which write no depth, so every letter after them covers
+        /// them, its neighbours' too. A rim as thick as the badge's reaches across the gap onto the next letter, and the
+        /// depth bow and each letter's own turn stand neighbours at different depths: drawn after the letters, the rim of a
+        /// letter nearer the lens came in front of its neighbour's edge and cut a sliver off it, a bead of the neighbour's
+        /// colour standing alone in the dark. What this costs is the early-Z that rejected the rims under the letters, a
+        /// flat colour.</item>
+        /// <item>The letters, which write depth, so early-Z rejects whatever of the keylines lies behind them.</item>
+        /// <item>The thin dark KEYLINES and the badge's thick rims by their far surfaces, then the disc's rim. Where two
+        /// letters overlap on screen, the nearer one's keyline is the line between them, as in the 2D logo; drawn before
+        /// the letters it went, and the two ran into each other.</item>
         /// </list>
         /// Every pass writes a display-referred colour (Wordmark.fx). The veil behind them all (#1376) is the resolve's
         /// (<see cref="Veil"/>).
@@ -1606,8 +1682,32 @@ namespace BS3D.Effects
             //The disc rides its letters' mean wave and stands DISC_BEHIND the letters' plane, its face towards the lens
             Matrix discWorld = _disc != null ? DiscWorld(camera, wallClock, cap, in blockToWorld) : Matrix.Identity;
 
-            //=== The letters ===
+            //=== The disc, behind the letters ===
             _device.BlendState = BlendState.Opaque;
+            _device.DepthStencilState = DepthStencilState.Default;
+            _device.RasterizerState = RasterizerState.CullCounterClockwise;
+
+            if (_disc != null)
+            {
+                _fineAlbedoParam.SetValue(ColorSpace.SrgbToLinear(DISC_COLOUR_A));
+                DrawFineMesh(_disc, _fineDiscPass, in discWorld, in view);
+            }
+
+            //=== The words' rims, by their far surfaces ===
+            _device.DepthStencilState = DepthStencilState.DepthRead;
+            _device.RasterizerState = RasterizerState.CullClockwise;
+
+            Vector3 keyline = ColorSpace.SrgbToLinear(FINE_KEYLINE_COLOUR);
+            Vector3 badgeRim = ColorSpace.SrgbToLinear(BADGE_RIM_COLOUR);
+
+            _fineAlbedoParam.SetValue(keyline);
+            for (int i = 0; i < _letters.Length; i++)
+            {
+                BalloonLetterMesh rim = _logoGlyphs[_logoGlyph[i]].Rim;
+                if (rim != null) DrawFineMesh(rim, _fineFlatPass, in _letterWorld[i], in view);
+            }
+
+            //=== The letters ===
             _device.DepthStencilState = DepthStencilState.Default;
             _device.RasterizerState = RasterizerState.CullCounterClockwise;
 
@@ -1617,19 +1717,9 @@ namespace BS3D.Effects
                 DrawFineMesh(_logoGlyphs[_logoGlyph[i]].Body, _fineBodyPass, in _letterWorld[i], in view);
             }
 
-            //=== The disc, behind the letters ===
-            if (_disc != null)
-            {
-                _fineAlbedoParam.SetValue(ColorSpace.SrgbToLinear(DISC_COLOUR_A));
-                DrawFineMesh(_disc, _fineDiscPass, in discWorld, in view);
-            }
-
             //=== The keylines, the badge's rims and the disc's rim, by their far surfaces ===
             _device.DepthStencilState = DepthStencilState.DepthRead;
             _device.RasterizerState = RasterizerState.CullClockwise;
-
-            Vector3 keyline = ColorSpace.SrgbToLinear(FINE_KEYLINE_COLOUR);
-            Vector3 badgeRim = ColorSpace.SrgbToLinear(BADGE_RIM_COLOUR);
 
             for (int i = 0; i < _letters.Length; i++)
             {

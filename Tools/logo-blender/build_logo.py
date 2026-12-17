@@ -54,7 +54,9 @@ LINE_GAP = 0.26
 
 # The dark rim hugging every letter, from the letter's surface, and how flat its shell is against the letter's
 # own depth (it is a fatter skin off the same skeleton, squashed towards the letter's middle plane, so from the
-# front only the ring outside the letter shows).
+# front only the ring outside the letter shows). The game's menu also draws a dark band under it as thick as the
+# badge's rim (FINE_RIM_WIDTH in Game/Effects/TitleWordmark.cs, the owner's note on #1383); this scene and the 2D
+# logo it renders keep the keyline alone.
 KEYLINE_WIDTH = 0.030
 KEYLINE_FLATNESS = 0.30
 
