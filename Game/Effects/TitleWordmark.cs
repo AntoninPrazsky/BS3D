@@ -439,8 +439,9 @@ namespace BS3D.Effects
 
         //THE VEIL BEHIND THE LOGO (#1376): a soft ellipse of one light violet laid over the frame behind the letters, with no
         //edge, reading as a blurred hint of a backdrop behind the block rather than as a rim round its letters. It is a
-        //Gaussian, exp(-d²), whose radius is the block's own projected half-extent on each axis times VEIL_REACH, so it
-        //follows the block's sway, its breath and its step aside, and stays the block's shape at any aspect. Its colour is
+        //Gaussian, exp(-d²), whose radius is the block's own projected half-extent on each axis times VEIL_REACH (drawn in
+        //for a logo wider than VEIL_WIDEST_LOGO), so it follows the block's sway, its breath and its step aside, and stays
+        //the block's shape at any aspect. Its colour is
         //written as the picture itself, display-linear (as the letters' are): mixed into the MAPPED frame by the resolve on
         //the desktop (PostProcessPipeline.TitleVeil), and blended straight into the back buffer on the Potato path, whose
         //colours are already the picture there. In display terms rather than as light because a share of light mixed into a
@@ -456,8 +457,8 @@ namespace BS3D.Effects
         //corner over the sky, and he found the veil right. On a less wide display the block takes more of the width (0.45
         //at 16:9, 0.48 at 16:10, 0.54 at 4:3), its box reaches over the hanging cluster and the middle of the island, and a
         //veil grown with it lay on the scene rather than behind the logo. Past this share the veil stops growing: its
-        //radius is scaled by this share over the box's, so it keeps the width it has on the wide display and stays behind
-        //the logo's middle (0.68 of the radius at 4:3). A logo on a wide display, a small one or one stepping aside is
+        //radius is scaled by this share over the box's, so it is the veil of a logo this wide, about the width it has on
+        //the wide display, and stays behind the logo's middle (0.68 of the radius at 4:3). A logo on a wide display, a small one or one stepping aside is
         //under it and keeps the veil as it was.
         private const float VEIL_WIDEST_LOGO = 0.37f;
 
