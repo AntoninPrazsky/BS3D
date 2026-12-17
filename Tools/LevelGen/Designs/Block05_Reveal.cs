@@ -465,10 +465,11 @@ namespace BS3D.Tools.LevelGen
             Sky = 13,
             Music = MUSIC_REVEAL,
                 Balls = BALLS_REVEAL,
-            //The finest grain in the block - panes of a dozen rather than plates - so the longest budget of the
-            //five, and it closes the block on it
-            Shots = 58,
-            CeilingStep = 7,
+            //41 and the glass every 8 since #1278 (58 and 7 before, the longest budget of the five for the finest grain), the
+            //budget the prototype Lamp (Prototype_Lamp.cs) is played at in this entry's place: its probe's median 38 and
+            //three, the glass a fifth of the budget, rounded
+            Shots = 41,
+            CeilingStep = 8,
             //A tube, plugged at both ends. The bore is the reveal and the caps are what hide it.
             Occupied = (r, ang, i, depth) => r <= LANTERN_OUTER
                 && (r >= LANTERN_BORE || i < LANTERN_CAP || i >= depth - LANTERN_CAP),

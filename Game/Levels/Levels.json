@@ -538,9 +538,9 @@
       "file": "Lantern.json",
       "name": "Lantern",
       "block": "The Reveal",
-      "shots": 58,
+      "shots": 41,
       "minStars": 87,
-      "ceilingStep": 7,
+      "ceilingStep": 8,
       "par": 70
     },
     {
