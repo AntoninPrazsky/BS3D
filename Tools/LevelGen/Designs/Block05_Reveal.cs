@@ -62,7 +62,8 @@ namespace BS3D.Tools.LevelGen
             Sky = 13,
             Music = MUSIC_REVEAL,
                 Balls = BALLS_REVEAL,
-            Shots = 48,
+            //The budget Bulb (Prototype_Bulb.cs, #1278) is played at in this entry's place; Onion clears in 13 of 48
+            Shots = 38,
             CeilingStep = 8,
             Occupied = (r, ang, i, depth) => SphereDistance(r, i, depth) <= ONION_RADIUS,
             Colour = (r, ang, i, depth) => OnionShell(r, ang, i, depth),
