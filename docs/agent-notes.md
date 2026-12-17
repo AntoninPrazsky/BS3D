@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-17 — #1278 Plumb se skleněnými okny; #1376 závoj roste jen do šířky širokého displeje — desktop RDT-PC, Claude Code
+
+- Hotovo #1278 (3c9384ab, 9f50b976): do trubky Plumbu je vyříznuto osm skleněných oken o šířce jedné buňky. Žádná bílá, čtyři barvy, rozpočet 26/5. Při 16 rozdáních dohraje 16 z 16, „nemám kam“ 1 % (dřív 8 %, skoro vše žlutá a azurová).
+- ⚠ Dveře, které chtějí i vnější barvy, se spotřebují brzy: čtyři široká okna rozbily jako první vnější barvy.
+- Hotovo #1376 (67be15fa, 4d7b09cf): logo zabírá 0,35–0,36 šířky na 2,4:1 a 0,54 na 4:3, kde jeho rámeček přechází přes shluk. Nad 0,37 šířky už závoj neroste. Široký displej beze změny.
+- Spouštěče v `level-length` teď běží z `..\BS3D-play` (Release, `play-latest -NoRun`). ⚠ Hlavní checkout drží jiné session, ani ff v něm.
+- Otevřené: stránka verdiktů 17. 12. (Kernel, Plumb, #1376, #1382).
+
 ## 2026-12-17 — #1380 jméno scény těsně pod jménem kapitoly — desktop RDT-PC, Claude Code
 
 - majitel: jméno scény patří ke jménu kapitoly, stálo od něj dál než od šedého řádku pod ním.
