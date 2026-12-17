@@ -20,6 +20,16 @@ Pravidla:
 
 ---
 
+## 2026-12-17 — #1278 #1376 Kernel povýšen; Bulb a Frond na stránce; závoj OK — desktop RDT-PC, Claude Code
+
+- majitel (stránka „BS3D: verdikty 17. 12.“): Kernel povýšit, závoj #1376 OK (zavřeno).
+- Kernel je úroveň 54 místo Manga (86521b36, opravy po recenzi d949148d). `BeingRedrawn` je prázdný; test `TheCheckFindsTheCavernsPairs` ukazuje, že kontrola dvojic v jeskyni chytá syntetická data.
+- Prototypy na stránce:
+  - Bulb (5bb73436) místo Onion, 38/8: polovina cibule zavěšená za řez, 10 spirálových dílců; sonda 41 skupin, 15/16.
+  - Frond (4de76f5c) místo Fossil, 40/8: kapradina v kameni z 20 dílců se skleněnými okny; 33 skupin, 14/16.
+- ⚠ Kámen z malých bloků se trhá na visící končetiny. Opravný průchod emitoru přebarví osamělý kámen vedle zapečetěné kapradiny na zelenou; návrh je musí spojit sám (`docs/formats-and-tools/levelgen-design-lessons.md`).
+- Otevřené: odpovědi na Plumb, Bulb, Frond a #1382; Chest, Grotto a Ship jsou pod 26 ranami; pořadí kapitoly.
+
 ## 2026-12-17 — #1363 článek „Five out of five, blind“ — desktop RDT-PC, Claude Code
 
 - Hotovo (983ab710, po kontrole faktů 4ac77234): článek o volbě hudebního modelu se čtyřmi slepými dvojicemi k vyzkoušení. Odpověď je v `<details>`, takže funguje bez skriptu i ve feedu. Punková dvojice chybí, protože její zadání jmenuje skutečnou kapelu. Vzorky jsou první minuta, srovnaná hlasitost, MP3 128 kb/s, 7,4 MB.
