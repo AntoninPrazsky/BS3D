@@ -486,7 +486,7 @@ namespace BS3D.Tools.LevelGen
         //are payoffs that DO something, which is the owner's physics ask arriving inside this block's own
         //grammar: a star whose light is the colour the level withheld (Spark, cut as a gem since #1278:
         //Brilliant), a roof of hanging spires (Grotto), a balance frozen mid-tip that springs when a pan is
-        //cut (Scales), a ship riding at anchor (Ship), and a weight on two coils that swings the moment the
+        //cut (Scales, in a striped tube with glass windows since #1278: Plumb), a ship riding at anchor (Ship), and a weight on two coils that swings the moment the
         //barrel opens (Spring, staved and hooped since #1278: Cask).
         //
         //THE ONE STRUCTURAL RULE ALL FIVE OBEY is the block's own: the outer body and the thing inside it
