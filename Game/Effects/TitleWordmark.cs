@@ -451,6 +451,16 @@ namespace BS3D.Effects
         private const float VEIL_STRENGTH = 0.5f;
         private const float VEIL_REACH = 1.1f;
 
+        //THE WIDEST LOGO THE VEIL GROWS WITH (#1376), as a share of the frame's width. The veil is the logo's own: on a 2.4:1
+        //display, the owner's, the block's box takes 0.35 to 0.36 of the width as it sways and breathes, stands in its
+        //corner over the sky, and he found the veil right. On a less wide display the block takes more of the width (0.45
+        //at 16:9, 0.48 at 16:10, 0.54 at 4:3), its box reaches over the hanging cluster and the middle of the island, and a
+        //veil grown with it lay on the scene rather than behind the logo. Past this share the veil stops growing: its
+        //radius is scaled by this share over the box's, so it keeps the width it has on the wide display and stays behind
+        //the logo's middle (0.68 of the radius at 4:3). A logo on a wide display, a small one or one stepping aside is
+        //under it and keeps the veil as it was.
+        private const float VEIL_WIDEST_LOGO = 0.37f;
+
         //The Potato path's veil is a texture of the same Gaussian out to VEIL_TEXTURE_EXTENT radii, where it has fallen to
         //under a five-hundredth, pulled down to exactly zero at the square's edge so the quad never shows its outline
         private const float VEIL_TEXTURE_EXTENT = 2.5f;
@@ -1736,7 +1746,8 @@ namespace BS3D.Effects
         /// <summary>
         /// The veil behind the logo this frame (#1376): the block's four corners at rest put through the camera, their box on
         /// the frame (in uv, y down) as the ellipse's centre and, times <see cref="VEIL_REACH"/>, its radius, so it follows
-        /// the block's sway and breath; its strength faded with the block's presence.
+        /// the block's sway and breath, no wider than a box <see cref="VEIL_WIDEST_LOGO"/> of the frame wide would give; its
+        /// strength faded with the block's presence.
         /// </summary>
         private static ScreenVeil BlockVeil(ICamera camera, float width, float height, float presence, in Matrix blockToWorld)
         {
@@ -1755,7 +1766,10 @@ namespace BS3D.Effects
                 max = Vector2.Max(max, uv);
             }
 
-            return new ScreenVeil((min + max) * 0.5f, (max - min) * (0.5f * VEIL_REACH), VEIL_COLOUR,
+            Vector2 box = max - min;
+            float scale = box.X > VEIL_WIDEST_LOGO ? VEIL_WIDEST_LOGO / box.X : 1f;
+
+            return new ScreenVeil((min + max) * 0.5f, box * (0.5f * VEIL_REACH * scale), VEIL_COLOUR,
                 VEIL_STRENGTH * MathHelper.Clamp(presence, 0f, 1f));
         }
 
