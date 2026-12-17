@@ -570,7 +570,7 @@ namespace BS3D.Tools.LevelGen
             //never into the set - played with the Game's `levelfile=`, hung with `--sagfile=`, walked with
             //`--arrivalfile=` - so nothing the campaign counts (unlocks, blocks, ScoreSim's ceilings) moves.
             //The Concertina (#1290) is the owner's glass core, drawn so that it can be played: Prototype_Concertina.cs.
-            //Plumb and Kernel (#1278) are the Cavern's redraws still played in Scales' and Mango's entries.
+            //Plumb, Kernel and Bulb (#1278) are the Cavern's redraws still played in Scales', Mango's and Onion's entries.
             Design[] prototypes = { Butterfly(), Concertina(), Plumb(), Kernel(), Bulb() };
 
             string campaignDir = LevelEmitter.OutDir;

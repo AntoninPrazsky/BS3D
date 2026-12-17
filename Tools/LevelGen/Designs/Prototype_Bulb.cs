@@ -53,7 +53,7 @@ namespace BS3D.Tools.LevelGen
             Balls = BALLS_REVEAL,
             Shots = 38,
             CeilingStep = 8,
-            Occupied = (r, ang, i, depth) => r * r + BulbDown(i, depth) * BulbDown(i, depth) <= BULB_RADIUS * BULB_RADIUS,
+            Occupied = (r, ang, i, depth) => r * r + BelowGlass(i, depth) * BelowGlass(i, depth) <= BULB_RADIUS * BULB_RADIUS,
             Colour = BulbShell,
         };
 
@@ -63,7 +63,7 @@ namespace BS3D.Tools.LevelGen
         /// </summary>
         private static BallType BulbShell(float r, float ang, int i, int depth)
         {
-            float dy = BulbDown(i, depth);
+            float dy = BelowGlass(i, depth);
             float capRadius = MathF.Sqrt(MathF.Max(0f, BULB_RADIUS * BULB_RADIUS - dy * dy));
             float shell = capRadius > 0f ? r / capRadius * ONION_RADIUS : 0f;
 
@@ -80,13 +80,8 @@ namespace BS3D.Tools.LevelGen
             int stave = ((int)MathF.Floor(turns * BULB_STAVES) % BULB_STAVES + BULB_STAVES) % BULB_STAVES;
             bool odd = (stave & 1) == 1;
 
-            //A stave's bulk and skin are cyan and yellow, or magenta and blue, so no two colours that meet are near in
-            //brightness on the gem (cyan beside blue would be)
+            //A stave's bulk and skin are cyan and yellow, or magenta and blue
             if (shell <= ONION_RADIUS * bulk) return odd ? BallType.Type5 : BallType.Type6;   //cyan / magenta bulk
             return odd ? BallType.Type7 : BallType.Type3;                                  //yellow / blue skin
-        }
-
-        /// <summary>How far a course hangs under the glass course, in world units.</summary>
-        private static float BulbDown(int i, int depth) => (depth - 1 - i) * INV_SQRT_TWO;
-    }
+        }    }
 }
