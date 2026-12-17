@@ -7,7 +7,8 @@ namespace BS3D.Tools.LevelGen
 {
     /// <summary>
     /// <b>Plumb</b> (#1278), a prototype in no set while the owner plays it in Scales' place: Scales' balance kept cell
-    /// for cell inside its tube, the tube wound with stripes, and eight plumb lines round it.
+    /// for cell inside its tube, the tube wound with stripes and glazed with eight narrow windows, and four plumb lines
+    /// round it.
     /// </summary>
     internal static partial class Program
     {
@@ -18,22 +19,30 @@ namespace BS3D.Tools.LevelGen
         //field): the post from the glass, the beam, the heavy arm hanging low and the light one high, so a shot on the beam
         //still drops both arms.
         //WHAT IS NEW:
-        //  - THE TUBE IS WOUND WITH STRIPES: eight, white and green by turns, each turning an eighth of the way round as it
-        //    climbs the tube's twelve courses, so a stripe is one long slanted band a player can follow round the tube.
-        //    Like colours are a stripe apart everywhere, so no two stripes are one group. Opening the tube is eight shots
-        //    and the balance shows through the gaps as it goes.
-        //  - EIGHT PLUMB LINES hang round it, where the field leaves air past the tube: a white thread from the glass and a
-        //    magenta bob of three balls under it, four on the axes and four on the diagonals, long and short by turns. A
-        //    shot on a thread drops its bob. They touch nothing (a line on an axis stands two cells off the tube's outer
-        //    face, one on a diagonal four, past the lattice's reach of one cell in x and in z), so they swing.
-        //  - The palette is five colours: white, green and magenta outside, the balance's yellow and cyan inside, disjoint
-        //    as the chapter's gate asks (LevelGates.RevealFaults): no colour of the balance anywhere outside it. Both arms
-        //    are cyan: they touch only the beam, so they are still two groups, and the sealed colours are two of five, not
-        //    three. ⚠ With the arms cyan and magenta, the bobs silver and six colours in all, half the colours dealt
-        //    while the tube was closed had nowhere to go: 11 % of the rounds, and no fewer with green bobs (13 %).
-        //MEASURED (LevelGen, 16 deals, 2026-12-15): 608 balls, 27 groups. No budget: 28 shots (24 to 53), nowhere 11 %,
-        //hidden 2 %, flagged LOTTERY by one long deal. At 31 shots and the glass every 7 (the probe's median and three, the
-        //owner's rule): 14 of 16 cleared in 27 (24 to 28), and two deals out of shots, the same at 33. Sag 0 of 5.
+        //  - THE TUBE IS WOUND WITH STRIPES: eight, magenta and green by turns, each turning an eighth of the way round as
+        //    it climbs the tube's twelve courses, so a stripe is one long slanted band a player can follow round the tube.
+        //  - EIGHT WINDOWS OF GLASS are cut into it, one cell wide, on the axes and on the diagonals, over the six courses
+        //    the balance hangs at. A window is a door any colour opens: whatever lands on it colours its glass and falls
+        //    with it, so the balance's yellow and cyan have somewhere to go from the first round, and the hole looks
+        //    straight at the balance. The pair on each axis looks at an arm end on.
+        //  - FOUR PLUMB LINES hang round it on the diagonals, long and short by turns: a magenta thread from the glass and
+        //    a green bob of three under it. A shot on a thread drops its bob. They touch nothing (a line stands two cells
+        //    off a diagonal window in both x and z, past the lattice's reach of one), so they swing, and each hangs in
+        //    front of a window. The axes are left clear in front of the windows that look at the arms.
+        //  - The palette is four colours: magenta and green outside, the balance's yellow and cyan inside, disjoint as the
+        //    chapter's gate asks (LevelGates.RevealFaults). Both arms are cyan: they touch only the beam, so they are still
+        //    two groups.
+        //THE OWNER (2026-12-17, the first draft at 31 shots): a first ball in yellow had nowhere to go and had to be thrown
+        //away; the level was dull and too white, and some games ended in shooting the last white clusters without a
+        //thought. That draft had no windows, white stripes and eight lines with white threads.
+        //MEASURED (LevelGen, 16 deals, 2026-12-17): 576 balls, 19 groups, 72 of them glass. At 26 shots and the glass every
+        //5 (the probe's median and three; the budget over five): all 16 cleared in 23 (19 to 26), 1 % of the rounds with
+        //nowhere to go and none of them yellow or cyan (the first draft: 8 %, 28 of 33 such rounds yellow or cyan), 0.9
+        //rounds a deal rescued at the line, the swing after a shot up to 6.5. Sag 0 of 5.
+        //  ⚠ Four windows three cells wide on the axes alone did not do it: the outer colours spent them early, being the
+        //    largest releases in reach, and the white threads then had nowhere to go in 31 rounds of 16 deals. Glass
+        //    panes between thin ribs all round the tube put glass on the glass course, where a pane with nothing beside it
+        //    stays. The balance hung three or four courses lower stood within a shot's reach at the start (not a reveal).
         private const byte PLUMB_GRID = 19;
 
         //How far the shipped tube stands in on the wider field: ScalesPart is asked at (x - SHIFT, z - SHIFT)
@@ -43,12 +52,16 @@ namespace BS3D.Tools.LevelGen
         private const int PLUMB_STRIPES = 8;
         private const float PLUMB_TWIST = 1f / (PLUMB_STRIPES * (SCALES_DEPTH - 1));
 
-        //The plumb lines, by the plan cell each hangs from and how many courses of thread above its bob: the four on the
-        //axes long, the four on the diagonals short, so round the tube they are long and short by turns
+        //The windows: the courses they span, from the light pan's foot to the beam (ScalesPart's own), so a window looks
+        //straight at the balance
+        private const int PLUMB_WINDOW_LOW = 4;
+        private const int PLUMB_WINDOW_HIGH = 9;
+
+        //The plumb lines, by the plan cell each hangs from and how many courses of thread above its bob: on the
+        //diagonals, long and short by turns
         private static readonly (int X, int Z, int Thread)[] PLUMB_LINES =
         {
-            (1, 9, 6), (9, 1, 6), (17, 9, 6), (9, 17, 6),
-            (4, 4, 3), (14, 4, 3), (14, 14, 3), (4, 14, 3),
+            (4, 4, 5), (14, 4, 3), (14, 14, 5), (4, 14, 3),
         };
 
         //A bob's length in courses
@@ -65,20 +78,28 @@ namespace BS3D.Tools.LevelGen
             Sky = 13,
             Music = MUSIC_REVEAL,
             Balls = BALLS_REVEAL,
-            Shots = 31,
-            CeilingStep = 7,
+            Shots = 26,
+            CeilingStep = 5,
             Payoff = (x, z, r, ang, i, depth) => PlumbPart(x, z, i) is >= 2 and <= 4,   //the beam, the post and the arms
             OccupiedBlock = (x, z, i, depth) => PlumbPart(x, z, i) != 0,
             BlockColour = PlumbColour,
+            BlockKind = (x, z, i, depth) => PlumbPart(x, z, i) == 7 ? BallKind.Transparent : BallKind.Normal,
         };
 
         /// <summary>
         /// 0 air, 1 the tube, 2 the beam and its post, 3 the heavy arm, 4 the light one (ScalesPart's own), 5 a plumb
-        /// line's thread, 6 its bob.
+        /// line's thread, 6 its bob, 7 a window.
         /// </summary>
         private static int PlumbPart(int x, int z, int i)
         {
             int core = ScalesPart(x - PLUMB_SHIFT, z - PLUMB_SHIFT, i);
+            if (core == 1 && i >= PLUMB_WINDOW_LOW && i <= PLUMB_WINDOW_HIGH)
+            {
+                //A window is the tube's cells on an axis (dx or dz zero) or on a diagonal (|dx| = |dz|)
+                int dx = Math.Abs(x - PLUMB_SHIFT - SCALES_AXIS);
+                int dz = Math.Abs(z - PLUMB_SHIFT - SCALES_AXIS);
+                if (dx == 0 || dz == 0 || dx == dz) return 7;
+            }
             if (core != 0) return core;
 
             int k = SCALES_DEPTH - 1 - i;   //courses down from the glass
@@ -100,15 +121,15 @@ namespace BS3D.Tools.LevelGen
                 case 2: return BallType.Type7;    //yellow, the beam and post: Scales' own
                 case 3: return BallType.Type5;    //cyan, the heavy arm
                 case 4: return BallType.Type5;    //cyan, the light arm: the two arms touch only the beam, so they are two groups
-                case 5: return BallType.Type4;    //white, a plumb line's thread
-                case 6: return BallType.Type6;    //magenta, its bob
+                case 5: return BallType.Type6;    //magenta, a plumb line's thread
+                case 6: return BallType.Type2;    //green, its bob
             }
 
             float dx = x - PLUMB_SHIFT - SCALES_AXIS;
             float dz = z - PLUMB_SHIFT - SCALES_AXIS;
             int stripe = SectorIndex(MathF.Atan2(dz, dx), PLUMB_TWIST * i, PLUMB_STRIPES);
 
-            return stripe % 2 == 0 ? BallType.Type4 : BallType.Type2;   //white / green stripes
+            return stripe % 2 == 0 ? BallType.Type6 : BallType.Type2;   //magenta / green stripes (a window's type is never read)
         }
     }
 }
