@@ -23,24 +23,25 @@ There are thirteen `BallType`s (`Type1..Type13`; tints and ambient in `BasicEffe
 
 How the figures were taken: `Thirteen_Colors scene=<s> sky=<n> balls=<style> nopost nooverc ssaa=2 fpscap=75 width=1600 height=900`, with the camera line above and `shot=6,6.4,6.9,7.3,7.8,8.2`, sampled at `-RowY 416 -Radius 16` with the Xs above. The brightest frame is dropped and the figure is the median of the other five.
 
-**The scale is calibrated on play, and only at two points:**
+**The scale is calibrated on play, at three points:**
 - **Merged:** the owner could not tell Reel's black and silver apart on the metal in the neon city (2026-12-14: "too alike, they can be mistaken"). They measure **6.9**, the tightest of the 78 pairs there.
+- **Read apart:** he tells the aurora's black from its brown and from its silver on the marble, the silver "markedly lighter" (2026-12-17, asked of Anchor, Guitar, Teapot and Key). Both measure **7.4**.
 - **Read apart:** he played eight Desert levels hanging white and yellow on the beach ball, at **11.6**, without a word about them.
 
-A pair at 6.9 or under is merged, and the test refuses it. A pair between the two figures waits for his eye.
+**The line lies between 6.9 and 7.4.** A pair at 6.9 or under is merged, and the test refuses it; a pair at 7.4 or over reads apart. No chapter measures a pair between the two; one that does is a question for the owner.
 
-| Chapter | Scene, dome, style | Tightest three | Levels hanging a pair under 11.6 |
+| Chapter | Scene, dome, style | Tightest three | Levels hanging a merged pair |
 |---|---|---|---|
 | Meadow | meadow, 1, bubble | black/silver 10.1, magenta/silver 14.0, yellow/olive 14.4 | none (the rig cannot see the bubble's merges, above) |
 | Desert | desert, 6, beach | black/silver 7.6, white/yellow 11.6, red/orange 12.6 | none |
 | Mountains | mountain, 8, ice | white/silver 12.8, yellow/olive 13.0, red/brown 13.9 | none |
-| Aurora | aurora, 13, marble | black/brown 7.4, black/silver 7.4, blue/navy 8.2 | Anchor, Guitar, Teapot (black/brown), Key (black/silver) |
-| Cavern | cavern, 13, gem | **black/silver 6.6, red/orange 6.9**, black/brown 8.1 | Mango, Spring (red/orange; being redrawn, #1278); Fossil (white/black 11.4); Chest, Ship (white/brown 11.5) |
+| Aurora | aurora, 13, marble | black/brown 7.4, black/silver 7.4, blue/navy 8.2 | none |
+| Cavern | cavern, 13, gem | **black/silver 6.6, red/orange 6.9**, black/brown 8.1 | Mango, Spring (red/orange; being redrawn, #1278) |
 | Neon City | neon, 16, metal | **black/silver 6.9**, blue/silver 12.4, yellow/olive 15.5 | none |
-| Big Top | circus, 13, wool | black/silver 8.1, red/orange 8.2, white/yellow 10.7 | red/orange in six levels, white/yellow in nine |
+| Big Top | circus, 13, wool | black/silver 8.1, red/orange 8.2, white/yellow 10.7 | none |
 
-- ⚠ **The heartbeat widens the dim scenes' spread**: under dome 13 one frame in two reads brighter. The aurora's black/brown spans 7.4 to 12.9 over the five frames kept, where the neon's black/silver spans 6.7 to 7.6. A figure near 6.9 is therefore within the noise of the line: the aurora's 7.4 is a question for the owner, not a pass.
-- At full lightness weight the neon's black/silver reads 11.9 and the Desert's white/yellow 11.6, the merged pair no tighter than the one read apart: half weight is what separates the two calibration points.
+- ⚠ **The line is half a unit wide, inside the heartbeat's noise**: under dome 13 one frame in two reads brighter, so the aurora's black/silver spans 7.1 to 9.0 over the five frames kept and its black/brown 7.4 to 12.9, where the neon's black/silver spans 6.7 to 7.6. A recolour that lands a pair near 7 is measured again with more frames before it is called either way.
+- **Full lightness weight cannot order the three points**: it reads the neon's merged black/silver 11.9, the aurora's black/brown, read apart, 7.5, and the Desert's white/yellow 11.6. Half weight puts the merged pair below both pairs read apart.
 
 ## Judging colour through the Testbed carries weather the Game never has
 
