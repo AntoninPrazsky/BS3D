@@ -28,9 +28,9 @@ namespace BS3D.Tests
         {
             //black, silver: the owner on Reel, 2026-12-14 ("too alike, they can be mistaken"); 6.9
             (SceneKind.NeonCity, BallStyle.Metal, BallType.Type8, BallType.Type11),
-            //black, silver: 6.6, tighter than Reel's
+            //black, silver: 6.1 over both rows of the rig (#1382's roll), tighter than Reel's
             (SceneKind.Cavern, BallStyle.Gem, BallType.Type8, BallType.Type11),
-            //red, orange: 6.9, as tight as Reel's
+            //red, orange: 7.4 over both rows (#1382's roll), 7.2 on the cavern's own rig: at the line, and kept refused
             (SceneKind.Cavern, BallStyle.Gem, BallType.Type1, BallType.Type9),
         };
 
