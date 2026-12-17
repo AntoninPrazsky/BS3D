@@ -20,6 +20,13 @@ Pravidla:
 
 ---
 
+## 2026-12-17 — #1278 Neon City: Reel a Donut po přebarvení — desktop RDT-PC, Claude Code
+
+- majitel po hraní: „reel i donut jsou ok“. Reel (zelená místo stříbrné) a Donut (čtyři barvy) zůstávají, jak jsou na mainu.
+- Rozpočty stojí: Reel 29, sklo po 6; Donut 36, sklo po 7. Počty výstřelů nedal, takže není jeho výhra + 6.
+- Neon City je tím celé zahrané a schválené, včetně pořadí.
+- Otevřené: Big Top čeká na jeho volbu; na jeho ano ho bere session Cavernu.
+
 ## 2026-12-17 — #1278 Plumb se skleněnými okny; #1376 závoj roste jen do šířky širokého displeje — desktop RDT-PC, Claude Code
 
 - Hotovo #1278 (3c9384ab, 9f50b976): do trubky Plumbu je vyříznuto osm skleněných oken o šířce jedné buňky. Žádná bílá, čtyři barvy, rozpočet 26/5. Při 16 rozdáních dohraje 16 z 16, „nemám kam“ 1 % (dřív 8 %, skoro vše žlutá a azurová).
