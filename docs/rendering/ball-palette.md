@@ -28,7 +28,7 @@ How the figures were taken: `Thirteen_Colors scene=<s> sky=<n> balls=<style> nop
 - **Read apart:** he tells the aurora's black from its brown and from its silver on the marble, the silver "markedly lighter" (2026-12-17, asked of Anchor, Guitar, Teapot and Key). Both measure **7.4**.
 - **Read apart:** he played eight Desert levels hanging white and yellow on the beach ball, at **11.6**, without a word about them.
 
-**The line lies between 6.9 and 7.4.** A pair at 6.9 or under is merged, and the test refuses it; a pair at 7.4 or over reads apart. No chapter measures a pair between the two; one that does is a question for the owner.
+**The line lies between 6.9 and 7.4.** A pair at 6.9 or under is merged, and the test refuses it; a pair at 7.4 or over reads apart; one between the two is a question for the owner. The gem's red/orange stands at the line (below) and stays refused: one level hangs it, and it is being redrawn.
 
 | Chapter | Scene, dome, style | Tightest three | Levels hanging a merged pair |
 |---|---|---|---|
@@ -36,11 +36,12 @@ How the figures were taken: `Thirteen_Colors scene=<s> sky=<n> balls=<style> nop
 | Desert | desert, 6, beach | black/silver 7.6, white/yellow 11.6, red/orange 12.6 | none |
 | Mountains | mountain, 8, ice | white/silver 12.8, yellow/olive 13.0, red/brown 13.9 | none |
 | Aurora | aurora, 13, marble | black/brown 7.4, black/silver 7.4, blue/navy 8.2 | none |
-| Cavern | cavern, 13, gem | **black/silver 6.6, red/orange 6.9**, black/brown 8.1 | Mango, Spring (red/orange; being redrawn, #1278) |
+| Cavern | cavern, 13, gem | **black/silver 6.1, red/orange 7.4**, black/brown 8.5 (both rows, below) | Mango (red/orange; being redrawn, #1278) |
 | Neon City | neon, 16, metal | **black/silver 6.9**, blue/silver 12.4, yellow/olive 15.5 | none |
 | Big Top | circus, 13, wool | black/silver 8.1, red/orange 8.2, white/yellow 10.7 | none |
 
 - ⚠ **The line is half a unit wide, inside the heartbeat's noise**: under dome 13 one frame in two reads brighter, so the aurora's black/silver spans 7.1 to 9.0 over the five frames kept and its black/brown 7.4 to 12.9, where the neon's black/silver spans 6.7 to 7.6. A recolour that lands a pair near 7 is measured again with more frames before it is called either way.
+- ⚠ **A gem reads its own facets, not its colour's** (#1382): which facets a gem lights is rolled per ball, so one ball a colour reads that ball's roll. The cavern's row is every pairing of each colour's two balls over both rows of the rig, twenty frames. The bottom row alone read black/brown 6.0, and the same row before the roll was the ball's own read black/silver 6.6 and red/orange 6.9. The cavern's own rig, over the levels that hang the pair, reads red/orange 7.2 ("The colours the chapter hangs" in [The cavern](../scenes/cavern.md)). Sample both rows before calling a gem pair either way.
 - **Full lightness weight cannot order the three points**: it reads the neon's merged black/silver 11.9, the aurora's black/brown, read apart, 7.5, and the Desert's white/yellow 11.6. Half weight puts the merged pair below both pairs read apart.
 
 ## Judging colour through the Testbed carries weather the Game never has
