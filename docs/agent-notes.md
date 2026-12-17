@@ -20,6 +20,22 @@ Pravidla:
 
 ---
 
+## 2026-12-18 — #1278 jeskyně celá překreslená: Plumb povýšen, Druse, Casket, Brig, Lamp na stránce; #1382 OK — desktop RDT-PC, Claude Code
+
+- majitel: Plumb povýšit (úroveň 57 místo Scales, 9e0d0a36), #1382 OK (zavřeno).
+- Na stránce „BS3D: verdikty 17. 12.“ přibyly, všechny se skleněnými dveřmi:
+  - Druse místo Grotto (3a1981b5), 41/8;
+  - Casket místo Chest (7722e7ef), 38/12;
+  - Brig místo Ship (77954d68), 46/10;
+  - Lamp místo Lantern (90461fbe), 41/8.
+  Čísla jsou v tabulce na #1278.
+- Spojování osamělých koulí je sdílené, `JoinLoneBalls` v `Shared.cs`.
+- ⚠ Těžká bedna a jednobuněčná nádrž prohrávají na čáře, ne na koulích: nechávají vlastní krok skla.
+- ⚠ Zátka v barvě stěny svaří tyče.
+- ⚠ Okno uprostřed jednobuněčného pruhu ho rozřízne.
+- Hratelné záznamy teď běží na rozpočtech prototypů. Při „Vrať“ obnovit: Onion 48/8, Chest 56/12, Fossil 36/9, Grotto 52/10, Ship 54/10, Lantern 58/7.
+- Otevřené: odpovědi na šest prototypů; pořadí kapitoly (boss na konec).
+
 ## 2026-12-17 — #1278 #1376 Kernel povýšen; Bulb a Frond na stránce; závoj OK — desktop RDT-PC, Claude Code
 
 - majitel (stránka „BS3D: verdikty 17. 12.“): Kernel povýšit, závoj #1376 OK (zavřeno).
