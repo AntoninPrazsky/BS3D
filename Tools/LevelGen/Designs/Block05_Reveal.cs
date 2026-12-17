@@ -794,8 +794,10 @@ namespace BS3D.Tools.LevelGen
             Sky = 13,
             Music = MUSIC_REVEAL,
                 Balls = BALLS_REVEAL,
-            Shots = 52,
-            CeilingStep = 10,
+            //41 and the glass every 8 since #1278 (52 and 10 before), the budget the prototype Druse (Prototype_Druse.cs) is
+            //played at in this entry's place: its probe's median 38 and three, the glass every budget over five
+            Shots = 41,
+            CeilingStep = 8,
             Payoff = (x, z, r, ang, i, depth) => GrottoPart(x, z, i, depth) >= 2,   //the cap and its spires
             OccupiedBlock = (x, z, i, depth) => GrottoPart(x, z, i, depth) != 0,
             BlockColour = (x, z, i) => GrottoColour(x, z, i, GROTTO_DEPTH),
