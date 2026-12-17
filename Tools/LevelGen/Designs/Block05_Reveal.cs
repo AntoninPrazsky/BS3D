@@ -204,7 +204,8 @@ namespace BS3D.Tools.LevelGen
         /// that is worth knowing before the budget is retuned: constant values of <c>(x/3)+(z/3)+(i/3)</c>
         /// percolate along the <c>(+x, −level)</c> diagonal, because a cell's cross-level neighbours are the
         /// <c>{0,+1}²</c> pair on odd levels and <c>{−1,0}²</c> on even ones, so the stone comes out as 15 groups
-        /// of 51 to 80 rather than dozens of 27. Sixteen standing groups in all, on 36 shots.
+        /// of 2 to 80 (the largest 80, 72, 57 and 51) rather than dozens of 27. Sixteen standing groups in all, on 36 shots
+        /// (40 since #1278, while the prototype Frond is played in this entry's place).
         /// </para>
         /// </summary>
         private static Design Fossil() => new()
