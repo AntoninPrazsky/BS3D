@@ -51,7 +51,7 @@ namespace BS3D.Tools.LevelGen
             Sky = 13,
             Music = MUSIC_REVEAL,
             Balls = BALLS_REVEAL,
-            Shots = 56,
+            Shots = 38,
             CeilingStep = 12,
             Payoff = (x, z, r, ang, i, depth) => CasketPart(x, z, i) == 2,   //the pearl and its cord
             OccupiedBlock = (x, z, i, depth) => CasketPart(x, z, i) != 0,

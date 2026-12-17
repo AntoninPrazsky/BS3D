@@ -131,8 +131,8 @@ namespace BS3D.Tools.LevelGen
         /// 36, 36, 36, 36, 36, 48, 48, 48, 48, 48 and 61 — the cavity splits the four centre columns into a lid
         /// fragment and a floor fragment that never touch, which is where the eights, threes and twos come from.
         /// So the shell is 29 groups and the pearl one, i.e. <b>30 perfect landings minimum</b>, not the thirteen
-        /// a uniform-column model predicts. 56 shots was <see cref="Mosaic"/>'s budget for a comparable count (38
-        /// since #1278, Casket's: see the entry);
+        /// a uniform-column model predicts. 56 shots was Chest's own budget, taken from <see cref="Mosaic"/>'s for a
+        /// comparable count (38 since #1278, Casket's: see the entry);
         /// at the 40 this was first authored with it would have been tighter than the hand-drawn Colossus (until
         /// #849), which the docs called the wall, on the level that teaches the block.
         /// </para>
@@ -442,7 +442,8 @@ namespace BS3D.Tools.LevelGen
         /// Measured: 454 balls, margin 2, nothing alone, nothing in a pair, 2 recoloured, and the <b>flattest
         /// colour spread in the pack</b> — the largest standing group of any colour is 29 and every other one is
         /// 14 or less, so best single shots are 3 %, 6 %, 3 %, 2 % and 3 %. There is no plate anywhere on it, which
-        /// is why it takes the block's longest budget and closes it.
+        /// is why it shipped on the block's longest budget (58 and 7) and closes it; since #1278 the entry is 41 and 8,
+        /// Lamp's.
         /// </para>
         /// <para>
         /// The wall is <b>panes, not staves</b>: six wedges rolled by the course, which is what keeps a
