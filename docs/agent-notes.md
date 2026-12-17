@@ -20,6 +20,12 @@ Pravidla:
 
 ---
 
+## 2026-12-17 — #1383 tlustý okraj kolem BUBBLE SHOOTER v logu menu — desktop RDT-PC, Claude Code
+
+- Hotovo (335f1665, po revizi d3a27355): kolem písmen BUBBLE SHOOTER je tmavý okraj tlustý jako u 3D (`FINE_RIM_WIDTH` = `BADGE_RIM_WIDTH` × `FINE_BADGE_SCALE`, asi 0,081 výšky verzálky). Tenký keyline (0,030) zůstává. Disk ustoupil o 0,05.
+- ⚠ Tlustý okraj kreslený po písmenech se u písmene blíž k objektivu dostal před hranu souseda a uřízl z ní korálky. Kreslený celý před písmeny zase spojil písmena, která se na obrazovce překrývají (E a R). Proto pořadí: disk, okraje, písmena, tenké keyliny. Potato kreslí ve stejném pořadí. Průchod jen do hloubky před okraji revize zrušila: ušetří jen tam, kde ovladač přeskočí shader bez barvy, a stojí 15 volání navíc.
+- Otevřené: oko majitele (verdict-eye); cena snímku nezměřena.
+
 ## 2026-12-17 — #1278 Neon City: Reel a Donut po přebarvení — desktop RDT-PC, Claude Code
 
 - majitel po hraní: „reel i donut jsou ok“. Reel (zelená místo stříbrné) a Donut (čtyři barvy) zůstávají, jak jsou na mainu.
