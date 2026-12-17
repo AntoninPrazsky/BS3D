@@ -279,9 +279,9 @@ namespace BS3D.Tools.LevelGen
             Sky = 13,
             Music = MUSIC_REVEAL,
                 Balls = BALLS_REVEAL,
-            //33 and the glass every 7 since #1278 (36 and 7 before), while the prototype Kernel is played under this entry:
-            //the play probe clears it in 30 (28 to 41), and a budget is the probe's median and three
-            Shots = 33,
+            //31 and the glass every 7 since #1278 (36 and 7 before), while the prototype Kernel is played under this entry:
+            //the play probe clears it in 28 (24 to 32) since its button is glass, and a budget is the probe's median and three
+            Shots = 31,
             CeilingStep = 7,
             //The stone and its stalk, inside the peel (which MangoInside paints over whatever stands under the skin)
             Payoff = (x, z, r, ang, i, depth) => MangoRim(ang, i, depth) - r > MANGO_SKIN && MangoStone(r, ang, i, depth),
