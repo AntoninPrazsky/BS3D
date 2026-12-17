@@ -705,7 +705,7 @@ namespace Testbed
             {
                 Matrix world = pose.SlotWorld(slot, out Vector3 position);
 
-                frame.Add(_magazine.Peek(slot), position, world, BallRenderSet.UNOCCLUDED);
+                frame.Add(_magazine.Peek(slot), position, world, BallRenderSet.UNOCCLUDED, seed: _magazine.Serial(slot));
             }
         }
 

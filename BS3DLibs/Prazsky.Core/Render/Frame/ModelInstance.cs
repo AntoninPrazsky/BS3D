@@ -5,7 +5,8 @@ namespace Prazsky.Core.Render
 {
     /// <summary>
     /// Per-instance data for <see cref="InstancedModelRenderer"/>: the world matrix (four rows in
-    /// TEXCOORD1-TEXCOORD4), one custom vector (TEXCOORD5) and a dissolve amount (TEXCOORD6).
+    /// TEXCOORD1-TEXCOORD4), one custom vector (TEXCOORD5), a dissolve amount (TEXCOORD6), a ripple (TEXCOORD7) and a
+    /// seed (TEXCOORD8).
     /// <para>
     /// XYZ of the custom vector carry the world-space direction towards the instance's occluders
     /// (zero = none), W the base ambient occlusion factor (1 = fully open, towards 0 = occluded).
@@ -92,6 +93,21 @@ namespace Prazsky.Core.Render
         /// </summary>
         public float Ripple;
 
+        /// <summary>
+        /// <b>Which ball this is</b>, as a number that stays with it however it moves (#1382): what a ball technique
+        /// rolls a per-ball choice off, so the choice does not change as the ball travels. A physics ball carries its
+        /// body's handle, a round in the barrel the magazine's serial for it (<c>Magazine.Serial</c>), a ball drawn
+        /// straight from a map its lattice cell. Zero, which everything else carries, is a ball like any other.
+        /// <para>
+        /// ⚠ A ball's place in the world is NOT an identity, which is why this exists: the cavern's gems first rolled their
+        /// glowworm facets off the centre rounded to a quarter unit, and every ball that moved rolled again every quarter
+        /// unit it went, so the rounds in the walking gun and the shot in flight flashed white faces on and off. Only the
+        /// ball vertex shaders read it (as a parameter of their own, not in <c>InstanceInput</c>), so no other technique's
+        /// input signature asks for it.
+        /// </para>
+        /// </summary>
+        public float Seed;
+
         public static readonly VertexDeclaration VertexDeclaration = new(
             new VertexElement(0, VertexElementFormat.Vector4, VertexElementUsage.TextureCoordinate, 1),
             new VertexElement(16, VertexElementFormat.Vector4, VertexElementUsage.TextureCoordinate, 2),
@@ -99,18 +115,21 @@ namespace Prazsky.Core.Render
             new VertexElement(48, VertexElementFormat.Vector4, VertexElementUsage.TextureCoordinate, 4),
             new VertexElement(64, VertexElementFormat.Vector4, VertexElementUsage.TextureCoordinate, 5),
             new VertexElement(80, VertexElementFormat.Single, VertexElementUsage.TextureCoordinate, 6),
-            new VertexElement(84, VertexElementFormat.Single, VertexElementUsage.TextureCoordinate, 7));
+            new VertexElement(84, VertexElementFormat.Single, VertexElementUsage.TextureCoordinate, 7),
+            new VertexElement(88, VertexElementFormat.Single, VertexElementUsage.TextureCoordinate, 8));
 
         VertexDeclaration IVertexType.VertexDeclaration => VertexDeclaration;
 
         /// <param name="dissolve">Left at zero by everything not mid-transition — see <see cref="Dissolve"/>.</param>
         /// <param name="ripple">Left at zero by everything not flaring — see <see cref="Ripple"/>.</param>
-        public ModelInstance(Matrix world, Vector4 custom, float dissolve = 0f, float ripple = 0f)
+        /// <param name="seed">Left at zero by everything that is not a ball — see <see cref="Seed"/>.</param>
+        public ModelInstance(Matrix world, Vector4 custom, float dissolve = 0f, float ripple = 0f, float seed = 0f)
         {
             World = world;
             Custom = custom;
             Dissolve = dissolve;
             Ripple = ripple;
+            Seed = seed;
         }
 
         /// <summary>
@@ -123,6 +142,6 @@ namespace Prazsky.Core.Render
         /// </para>
         /// </summary>
         public readonly ModelInstance WithDissolve(float dissolve) =>
-            new(World, Custom, dissolve, Ripple);
+            new(World, Custom, dissolve, Ripple, Seed);
     }
 }

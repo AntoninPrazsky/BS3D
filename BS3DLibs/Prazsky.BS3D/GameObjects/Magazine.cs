@@ -153,6 +153,17 @@ namespace Prazsky.BS3D
         public MagazineSlot Slot(int slot) => _slots[slot];
 
         /// <summary>
+        /// Which round sits in one slot, as a number that stays with it from the breech to the muzzle (#1382): every
+        /// advance moves the rounds one slot on and adds one to the base, so <c>base + slot</c> is unchanged for each
+        /// round, and a refill deals five new numbers. The draw hands it to <c>ModelInstance.Seed</c>, so a look
+        /// rolled per ball keeps its roll as the round slides up the barrel and as the gun carries it.
+        /// </summary>
+        public int Serial(int slot) => _fired + slot;
+
+        //How many rounds have left the queue, by firing or by a refill dealing over them: Serial's base
+        private int _fired;
+
+        /// <summary>
         /// Deals a whole fresh queue and settles it. Run at the start of a session, and in the Game on every
         /// level load — its colours belong to a level, and the level whose cluster they were drawn from is gone.
         /// Every slot is dealt whole, so nothing starts part way through a dissolve left over from the session
@@ -161,6 +172,8 @@ namespace Prazsky.BS3D
         public void Refill()
         {
             for (int slot = 0; slot < SIZE; slot++) Deal(slot);
+
+            _fired += SIZE;
 
             Settle();
         }
@@ -191,6 +204,7 @@ namespace Prazsky.BS3D
 
             Deal(SIZE - 1);
 
+            _fired++;
             Slide = 1f;
         }
 

@@ -276,7 +276,7 @@ float StoneGougeCarve(float3 direction, out float3 gradient, out float bite)
 //The rock's own vertex shader: PatternVS with the carving in it. Everything else about the output is
 //PatternVS's, and deliberately so - the two must not drift apart, since every contract point the pixel
 //shader answers is read off these same fields.
-PatternVertexShaderOutput StoneVS(VertexShaderInput input, InstanceInput instance)
+PatternVertexShaderOutput StoneVS(VertexShaderInput input, InstanceInput instance, float seed : TEXCOORD8)
 {
     PatternVertexShaderOutput output;
 
@@ -319,6 +319,7 @@ PatternVertexShaderOutput StoneVS(VertexShaderInput input, InstanceInput instanc
     output.OcclusionData = instance.Custom;
     output.Dissolve = instance.Dissolve;
     output.Ripple = instance.Ripple;
+    output.Seed = seed;
 
     return output;
 }

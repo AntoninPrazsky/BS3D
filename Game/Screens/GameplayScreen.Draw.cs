@@ -776,22 +776,27 @@ namespace BS3D.Screens
                 //rides. Handed to ONE draw of a crossing's two, so the motion record holds the ball once.
                 Matrix shutterWorld = RoundShutterWorld(world);
 
+                //And which round it is (#1382), the same through every slide up the barrel: both halves of a crossing
+                //take it, so the two cuts of one ball roll one look
+                float seed = _magazine.Serial(i);
+
                 if (slot.Kind == BallKind.Wildcard || slot.Kind == BallKind.Cutter)
                 {
                     //A cutter (#213) is drawn the same way and for the same reason - its look is the render set's, by kind
                     frame.Add(LoadedColour(i), position, world, BallRenderSet.UNOCCLUDED, 0f, mark, still,
-                        slot.Kind, shutterWorld);
+                        slot.Kind, shutterWorld, seed);
                 }
                 else if (slot.Transmute > 0f)
                 {
                     float progress = slot.TransmuteProgress;
 
                     frame.Add(slot.Type, position, world, BallRenderSet.UNOCCLUDED, -progress, mark, still,
-                        shutterWorld: shutterWorld);
-                    frame.Add(slot.FadingFrom, position, world, BallRenderSet.UNOCCLUDED, progress, mark, still);
+                        shutterWorld: shutterWorld, seed: seed);
+                    frame.Add(slot.FadingFrom, position, world, BallRenderSet.UNOCCLUDED, progress, mark, still,
+                        seed: seed);
                 }
                 else frame.Add(slot.Type, position, world, BallRenderSet.UNOCCLUDED, 0f, mark, still,
-                    shutterWorld: shutterWorld);
+                    shutterWorld: shutterWorld, seed: seed);
             }
         }
 
