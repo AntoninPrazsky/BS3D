@@ -20,6 +20,13 @@ Pravidla:
 
 ---
 
+## 2026-12-17 — #1363 článek „Five out of five, blind“ — desktop RDT-PC, Claude Code
+
+- Hotovo (983ab710, po kontrole faktů 4ac77234): článek o volbě hudebního modelu se čtyřmi slepými dvojicemi k vyzkoušení. Odpověď je v `<details>`, takže funguje bez skriptu i ve feedu. Punková dvojice chybí, protože její zadání jmenuje skutečnou kapelu. Vzorky jsou první minuta, srovnaná hlasitost, MP3 128 kb/s, 7,4 MB.
+- ⚠ Kontrola faktů nenašla špatné číslo, ale šest zavádějících vět: majitel slyšel písmena, ne jména; přegenerováno je jen sedm kapitol; „každá nahrávka“ by zahrnula i efekty ze Stable Audio.
+- ⚠ Headless Edge má minimální šířku okna kolem 500 px. Kontrolu na 400 px dělá až `Emulation.setDeviceMetricsOverride`.
+- Otevřené: zveřejní majitel (`Web\publish.ps1`); datum nastavit na den zveřejnění.
+
 ## 2026-12-17 — #1383 tlustý okraj kolem BUBBLE SHOOTER v logu menu — desktop RDT-PC, Claude Code
 
 - Hotovo (335f1665, po revizi d3a27355): kolem písmen BUBBLE SHOOTER je tmavý okraj tlustý jako u 3D (`FINE_RIM_WIDTH` = `BADGE_RIM_WIDTH` × `FINE_BADGE_SCALE`, asi 0,081 výšky verzálky). Tenký keyline (0,030) zůstává. Disk ustoupil o 0,05.
