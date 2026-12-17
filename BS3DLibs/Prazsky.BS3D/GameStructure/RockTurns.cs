@@ -21,7 +21,7 @@ namespace Prazsky.BS3D.GameStructure
     /// <para>
     /// So the turn is supplied here, in the <b>draw matrix</b>, and that is the part of the answer worth
     /// having: the world matrix is already four of <see cref="Prazsky.Core.Render.ModelInstance"/>'s elements,
-    /// so this costs <b>no instance channel</b> — there is none free, the struct is full at 88 bytes — and no
+    /// so this costs <b>no instance channel</b> — every channel of its 92 bytes is in use — and no
     /// shader change at all. It cannot reach the simulation either: a ball's collider is a sphere and its
     /// constraints anchor off its body pose, and this is neither.
     /// </para>

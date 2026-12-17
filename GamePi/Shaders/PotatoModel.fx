@@ -13,9 +13,9 @@
 //a uniform named here that a draw does not set keeps the value the last draw left, so DrawPotato sets every one each
 //draw, as InstancedModelRenderer.Draw does on the desktop.
 //
-//The instance stream is InstancedModel.fx's exactly (ModelInstance, 88 bytes): the world matrix's four rows in
+//The instance stream is InstancedModel.fx's exactly (ModelInstance, 92 bytes): the world matrix's four rows in
 //TEXCOORD1-4, the occluder direction and base occlusion in TEXCOORD5, the dissolve in TEXCOORD6, the ripple in
-//TEXCOORD7. Every effect here ends in PotatoOutput.fxh's ToDisplay: there is no HDR target to tonemap later.
+//TEXCOORD7 and the seed in TEXCOORD8 (which ball it is, for the gem's roll, #1382; no effect here reads it). Every effect here ends in PotatoOutput.fxh's ToDisplay: there is no HDR target to tonemap later.
 
 #include "PotatoOutput.fxh"
 
