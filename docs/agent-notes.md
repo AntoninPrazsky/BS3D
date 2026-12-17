@@ -25,7 +25,7 @@ Pravidla:
 - majitel: jméno scény patří ke jménu kapitoly, stálo od něj dál než od šedého řádku pod ním.
 - Hotovo: mezi účařím nadpisu a verzálkami scény je 16 jednotek (`SCENE_SUBTITLE_GAP`, záporný horní okraj podle tabulek Antonu). Na 1920x1080 je mezera 8 px proti 18 pod scénou (dřív 26 proti 18), na telefonu 10 px (dřív 42). Hlavička je teď nižší než šipka, takže řádek neroste a `SCENE_LINE_GROWTH` zmizel. Mřížka stojí, kde stála.
 - ⚠ Myra 1.6.3 bere záporný `Margin` tak, jak je: label nakreslí výš a ve stacku zabere méně (ověřeno dekompilací a snímky).
-- Otevřené: oko majitele.
+- majitel: „Vypadá to dobře“ (17. 12.), #1380 zavřené.
 
 ## 2026-12-17 — #1382 bílé plošky drahokamu blikaly při pohybu — desktop RDT-PC, Claude Code
 
