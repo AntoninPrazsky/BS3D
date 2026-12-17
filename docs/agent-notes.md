@@ -20,6 +20,21 @@ Pravidla:
 
 ---
 
+## 2026-12-17 — #1382 bílé plošky drahokamu blikaly při pohybu — desktop RDT-PC, Claude Code
+
+- Hotovo (ab640337, 1a7269b3): světlušky jeskynního drahokamu losovaly plošky podle polohy koule (`round(centre*4)`), takže pohybující se koule (náboje v hlavni, houpající se shluk) přelosovaly každou čtvrtinu jednotky. Los teď bere, která koule to je: `ModelInstance.Seed` (TEXCOORD8), tedy handle tělesa, `Magazine.Serial` náboje a index buňky. Před hashováním se zaokrouhlí (pojistka pro karty, které konstantu neinterpolují přesně).
+- Změřeno: ostatních šest kapitol je pixel po pixelu stejných, cena beze změny. Numpy model: 88 % → 7 % svítící plochy přepnuté za snímek.
+- ⚠ Sestava, která bere jednu kouli na barvu, teď čte los té koule, ne barvu. Páry drahokamu měř na obou řadách (`docs/scenes/cavern.md`).
+- Otevřené: verdikt majitele v pohybu (`verdict-eye`).
+
+## 2026-12-17 — #1278 jeskyně: Brilliant a Cask v kampani, Kernel se skleněným knoflíkem — desktop RDT-PC, Claude Code
+
+- Hotovo: majitel hrál čtyři prototypy. Brilliant (55, místo Sparku, 28/6) a Cask (58, místo Springu, 40/8) povýšeny (74f928ab, f2a200e2). Spring.json je pryč z `BeingRedrawn`.
+- majitel: u Kernelu a Plumbu nemá kam dát první kouli barvy uzavřeného jádra; Plumb je nudný a má moc bílé. U Casku chválí „hady“ bílých obručí. Nápad pro Big Top (něco skrytého, co po uvolnění poklesne jako látka) je v #1290.
+- Kernel: knoflík je sklo, dveře, které otevře každá barva (ceadc0ec). „Nemám kam“ kleslo z 5 % na 0 %, při 31/6 dohraje 15 z 16.
+- ⚠ Uzavřené jádro potřebuje dveře, které otevře každá barva. Skleněné cvočky na kurzu u stropu se nedají dohrát.
+- Otevřené: Plumb přepracovat, pak Kernel dát majiteli zahrát, zbylé čtyři levely a pořadí kapitoly.
+
 ## 2026-12-17 — #1380 jméno scény pod jménem kapitoly ve výběru levelu — desktop RDT-PC, Claude Code
 
 - Hotovo: pod nadpisem kapitoly stojí scéna („Aurora“ pod THE SILHOUETTES), písmem displeje 80 v `MENU_TEXT_BODY`. Scény se čtou jednou za sadu z `LevelSet.ChapterScenes`. High Scores beze změny.
