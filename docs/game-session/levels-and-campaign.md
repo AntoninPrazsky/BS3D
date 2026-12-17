@@ -88,6 +88,7 @@ The `block` field gives the order: the Meadow, Gallery, Coil, Tower, Silhouettes
 | 50 Anchor | 33, 7 | 46, 9 | 29 (24 to 33) | 2 | 25 to 29 |
 | 54 Kernel (Mango's place) | 31, 6 | 36, 7 | 28 (24 to 30) | 1 | |
 | 55 Brilliant (Spark's place) | 28, 6 | 42, 8 | 24 (19 to 28) | 0 | |
+| 57 Plumb (Scales' place) | 26, 5 | 44, 8 | 23 (19 to 26) | 0 | |
 | 58 Cask (Spring's place) | 40, 8 | 48, 9 | 35 (28 to 38) | 0 | |
 | 121 Ziggurat (kept) | 32, 6 | 52, 7 | 28 (26 to 31) | 0 | two clears and a loss at the line in 71 shots |
 | 122 Trophy (kept) | 28, 6 | 58, 8 | 24 (18 to 27) | 2 | two clears in 39 shots |
