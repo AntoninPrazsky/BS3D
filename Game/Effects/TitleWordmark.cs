@@ -480,9 +480,6 @@ namespace BS3D.Effects
         private const float BADGE_FLATNESS = 0.70f;
         private const float BADGE_RIM_WIDTH = 0.085f;
 
-        //The Potato path's depth-only pass of the logo's letters, before their rims (#1383)
-        private static readonly BlendState DEPTH_ONLY = new() { ColorWriteChannels = ColorWriteChannels.None };
-
         //The scene's colours (sRGB): the keyline's dark violet, and the dark rim round the badge's letters and its disc
         private static readonly Vector3 FINE_KEYLINE_COLOUR = new(45f / 255f, 5f / 255f, 85f / 255f);
         private static readonly Vector3 BADGE_RIM_COLOUR = new(50f / 255f, 0f, 100f / 255f);
@@ -557,9 +554,9 @@ namespace BS3D.Effects
 
         private readonly GraphicsDevice _device;
 
-        //One mesh and one renderer per DISTINCT letter, twice over: the body and its keyline. A letter that
-        //appears three times (B, in this title) is one mesh drawn three times, and the two O's of "SHOOTER"
-        //likewise - which is why the meshes are keyed by character rather than by slot.
+        //One mesh and one renderer per DISTINCT letter for each of its shells (the rainbow's body, keyline and aura; the
+        //logo's own skins are LogoGlyph's). A letter that appears three times (B, in this title) is one mesh drawn three
+        //times, and the two O's of "SHOOTER" likewise - which is why the meshes are keyed by character rather than by slot.
         private readonly Dictionary<char, int> _glyphIndex = new();
         private readonly List<LetterMesh> _bodyMeshes = new();
         private readonly List<LetterMesh> _outlineMeshes = new();
@@ -1498,9 +1495,10 @@ namespace BS3D.Effects
             //The rainbow's extra run while the dance lasts, zero otherwise, on all three shells alike
             float hueTurns = wallClock * HUE_FLOW + DanceHue(wallClock);
 
-            //=== The letters first, one draw each, because the colour is a per-draw uniform ===
+            //=== The rainbow's letters first, one draw each, because the colour is a per-draw uniform (the logo's go
+            //after its disc and its rims, below) ===
             //
-            //⚠⚠ THE ORDER OF THE THREE SHELLS IS LOAD-BEARING, AND IT IS THIS: letter, glow, keyline. The
+            //⚠⚠ THE ORDER OF THE RAINBOW'S THREE SHELLS IS LOAD-BEARING, AND IT IS THIS: letter, glow, keyline. The
             //letter goes first because it is the only one that WRITES depth, and everything after it is then
             //rejected by early-Z wherever the letter already covers — which is what keeps the two unlit shells
             //to the few pixels of them that show (see the aura pass below for the 1 ms that is worth).
@@ -1537,16 +1535,12 @@ namespace BS3D.Effects
                 _potatoDisc.Draw(camera, _oneInstance, 1, _bodyParams, DISC_COLOUR_A);
             }
 
-            //=== The logo's rims by their far surfaces, then its letters over them (#1383). The letters' depth goes first,
-            //with no colour, so early-Z rejects the rims under them: this path's rims run the instanced effect's whole lit
-            //material, and a shell left unrejected costs what the aura's note below measured. The letters' colour pass then
-            //finds the same depth and paints over every rim. ===
+            //=== The logo's rims by their far surfaces, then its letters over them (#1383). The rims' pixels under the
+            //letters are shaded and painted over, with this path's whole lit material: a depth-only pass of the letters
+            //first would save them only on a driver that skips the shader of a pass that writes no colour, at fifteen more
+            //draws on the weakest processors, and only if both passes came to the same depth on every GL driver. ===
             if (logo)
             {
-                _device.BlendState = DEPTH_ONLY;
-                DrawPotatoLetters(camera, wallClock, logo, hueTurns, glowLevel, in fullyOpen);
-                _device.BlendState = BlendState.Opaque;
-
                 _device.DepthStencilState = DepthStencilState.DepthRead;
                 _device.RasterizerState = RasterizerState.CullClockwise;
 
