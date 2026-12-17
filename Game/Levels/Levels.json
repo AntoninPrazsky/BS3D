@@ -508,13 +508,13 @@
       "par": 65
     },
     {
-      "file": "Scales.json",
-      "name": "Scales",
+      "file": "Plumb.json",
+      "name": "Plumb",
       "block": "The Reveal",
       "shots": 26,
       "minStars": 82,
       "ceilingStep": 5,
-      "par": 25
+      "par": 60
     },
     {
       "file": "Cask.json",
