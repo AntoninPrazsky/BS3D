@@ -15,6 +15,8 @@ module.exports = function (eleventyConfig) {
     // The posts' looping clips (#1042). Only their own folder: src/video is also where Tools/web-capture.ps1 writes its
     // captures, which no page uses yet and which are not to be uploaded
     eleventyConfig.addPassthroughCopy("src/video/blog");
+    // And their listening samples (#1363)
+    eleventyConfig.addPassthroughCopy("src/audio/blog");
 
     // A post's date as a reader says it, for the blog (src/blog/*.md, tagged "posts" by blog.11tydata.json)
     eleventyConfig.addFilter("readableDate", (date) =>
