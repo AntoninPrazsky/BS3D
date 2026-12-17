@@ -466,7 +466,7 @@
       "file": "Chest.json",
       "name": "Chest",
       "block": "The Reveal",
-      "shots": 56,
+      "shots": 38,
       "minStars": 75,
       "ceilingStep": 12,
       "par": 65

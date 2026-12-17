@@ -1,5 +1,6 @@
 ﻿using Prazsky.BS3D.GameStructure;
 using System;
+using System.Collections.Generic;
 
 namespace BS3D.Tools.LevelGen
 {
@@ -87,7 +88,8 @@ namespace BS3D.Tools.LevelGen
         /// Whether any lattice neighbour of a layout cell passes <paramref name="test"/>: its four on its own course, and the
         /// two squares of four on the courses above and below (<c>{0,+1}²</c> from a shifted course, <c>{-1,0}²</c> from an unshifted
         /// one), as <c>BallsMap.GetNeighboringCells</c> has them. A layout course and its field level agree in parity, since
-        /// <see cref="LevelEmitter.Emit"/> refuses an odd offset. The test is asked of cells outside the layout too.
+        /// <see cref="LevelEmitter.Emit"/> refuses an odd offset. Cells beyond the field's edge (x or z outside the grid, above the top course), which
+        /// <c>GetNeighboringCells</c> omits, are asked too.
         /// </summary>
         private static bool AnyNeighbour(int x, int z, int i, Func<int, int, int, bool> test)
         {
@@ -99,6 +101,79 @@ namespace BS3D.Tools.LevelGen
                     for (int oz = o; oz <= o + 1; oz++)
                         if (test(x + ox, z + oz, i + di)) return true;
             return false;
+        }
+
+        /// <summary>
+        /// A design's colours with the lone balls of one body joined to the body beside them. The emitter's own repair
+        /// joins a ball in a group of fewer than <see cref="LevelGates.MIN_GROUP"/> to its largest neighbouring group,
+        /// and beside a sealed payoff that may be the payoff: a body ball in the payoff's colour, which unseals it. So a
+        /// lone ball of <paramref name="body"/> takes, here, the colour of a neighbour in the body that leaves it in the
+        /// largest group, and the emitter finds none to repair. Cells outside the body keep <paramref name="colour"/>'s.
+        /// </summary>
+        /// <param name="grid">The layout's width in x and z.</param>
+        /// <param name="depth">The layout's courses.</param>
+        /// <param name="body">Whether a layout cell is one of the balls to join (asked of cells in the layout only).</param>
+        /// <param name="colour">A cell's own colour.</param>
+        private static BallType[,,] JoinLoneBalls(int grid, int depth, Func<int, int, int, bool> body,
+            Func<int, int, int, BallType> colour)
+        {
+            BallType[,,] c = new BallType[grid, grid, depth];
+            for (int x = 0; x < grid; x++)
+                for (int z = 0; z < grid; z++)
+                    for (int i = 0; i < depth; i++)
+                        c[x, z, i] = colour(x, z, i);
+
+            bool Body(int x, int z, int i) =>
+                x >= 0 && z >= 0 && i >= 0 && x < grid && z < grid && i < depth && body(x, z, i);
+
+            int Group(int x0, int z0, int i0)
+            {
+                BallType own = c[x0, z0, i0];
+                HashSet<(int, int, int)> seen = new() { (x0, z0, i0) };
+                Stack<(int, int, int)> open = new();
+                open.Push((x0, z0, i0));
+                while (open.Count > 0)
+                {
+                    (int x, int z, int i) = open.Pop();
+                    AnyNeighbour(x, z, i, (nx, nz, ni) =>
+                    {
+                        if (Body(nx, nz, ni) && c[nx, nz, ni] == own && seen.Add((nx, nz, ni))) open.Push((nx, nz, ni));
+                        return false;
+                    });
+                }
+                return seen.Count;
+            }
+
+            for (int pass = 0; pass < 8; pass++)
+            {
+                int changed = 0;
+                for (int x = 0; x < grid; x++)
+                    for (int z = 0; z < grid; z++)
+                        for (int i = 0; i < depth; i++)
+                        {
+                            if (!Body(x, z, i) || Group(x, z, i) >= LevelGates.MIN_GROUP) continue;
+
+                            BallType own = c[x, z, i], best = own;
+                            int bestGroup = 0;
+                            List<BallType> around = new();
+                            AnyNeighbour(x, z, i, (nx, nz, ni) =>
+                            {
+                                if (Body(nx, nz, ni) && c[nx, nz, ni] != own) around.Add(c[nx, nz, ni]);
+                                return false;
+                            });
+                            foreach (BallType candidate in around)
+                            {
+                                c[x, z, i] = candidate;
+                                int group = Group(x, z, i);
+                                if (group > bestGroup) { bestGroup = group; best = candidate; }
+                            }
+                            c[x, z, i] = best;
+                            if (best != own) changed++;
+                        }
+                if (changed == 0) break;
+            }
+
+            return c;
         }
 
         /// <summary>

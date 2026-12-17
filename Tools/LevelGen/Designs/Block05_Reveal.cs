@@ -147,7 +147,10 @@ namespace BS3D.Tools.LevelGen
             Sky = 13,
             Music = MUSIC_REVEAL,
                 Balls = BALLS_REVEAL,
-            Shots = 56,
+            //38 since #1278 (56 before), the budget the prototype Casket (Prototype_Casket.cs) is played at in this
+            //entry's place: its probe's median 35 and three. The glass stays every 12, not a fifth of the budget: the line
+            //is what loses Casket, as below for Chest (at every 8, 2 of 16 deals lost at it; at every 12, 1)
+            Shots = 38,
             //TWELVE since #239, where it was nine, and it is the block's difficulty CURVE rather than this
             //level's own taste. Measured on the running game - the cluster's lowest ball at the start against
             //the death line, less what the budget's own descents spend - the Reveal block reads 5.38, 1.77,
@@ -795,7 +798,7 @@ namespace BS3D.Tools.LevelGen
             Music = MUSIC_REVEAL,
                 Balls = BALLS_REVEAL,
             //41 and the glass every 8 since #1278 (52 and 10 before), the budget the prototype Druse (Prototype_Druse.cs) is
-            //played at in this entry's place: its probe's median 38 and three, the glass every budget over five
+            //played at in this entry's place: its probe's median 38 and three, the glass a fifth of the budget, rounded
             Shots = 41,
             CeilingStep = 8,
             Payoff = (x, z, r, ang, i, depth) => GrottoPart(x, z, i, depth) >= 2,   //the cap and its spires
