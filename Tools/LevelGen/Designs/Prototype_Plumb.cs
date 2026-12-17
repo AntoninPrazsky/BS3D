@@ -24,11 +24,12 @@ namespace BS3D.Tools.LevelGen
         //  - EIGHT WINDOWS OF GLASS are cut into it, one cell wide, on the axes and on the diagonals, over the six courses
         //    the balance hangs at. A window is a door any colour opens: whatever lands on it colours its glass and falls
         //    with it, so the balance's yellow and cyan have somewhere to go from the first round, and the hole looks
-        //    straight at the balance. The pair on each axis looks at an arm end on.
+        //    straight at the balance. The pair on the x axis looks along the beam at an arm end on, the pair on z across
+        //    it.
         //  - FOUR PLUMB LINES hang round it on the diagonals, long and short by turns: a magenta thread from the glass and
         //    a green bob of three under it. A shot on a thread drops its bob. They touch nothing (a line stands two cells
         //    off a diagonal window in both x and z, past the lattice's reach of one), so they swing, and each hangs in
-        //    front of a window. The axes are left clear in front of the windows that look at the arms.
+        //    front of a window. The axes are left clear in front of their windows.
         //  - The palette is four colours: magenta and green outside, the balance's yellow and cyan inside, disjoint as the
         //    chapter's gate asks (LevelGates.RevealFaults). Both arms are cyan: they touch only the beam, so they are still
         //    two groups.
@@ -52,8 +53,8 @@ namespace BS3D.Tools.LevelGen
         private const int PLUMB_STRIPES = 8;
         private const float PLUMB_TWIST = 1f / (PLUMB_STRIPES * (SCALES_DEPTH - 1));
 
-        //The windows: the courses they span, from the light pan's foot to the beam (ScalesPart's own), so a window looks
-        //straight at the balance
+        //The windows: the courses they span, from the heavy pan's foot (4) to the beam (9), ScalesPart's own, so a window
+        //looks straight at the balance
         private const int PLUMB_WINDOW_LOW = 4;
         private const int PLUMB_WINDOW_HIGH = 9;
 

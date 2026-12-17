@@ -1109,7 +1109,9 @@ namespace BS3D.Tools.LevelGen
         //    so the corner at 15-16 stood one cell nearer: its weight was 1.4 from a hoop, and one white shot landed between
         //    them welded the hoop and the weight into one group. That corner stands a cell further out (16-17).
         //  - The palette is five colours: blue, green and white outside, orange and magenta inside. The sealed colours are
-        //    two (Plumb's lesson: three sealed colours of six had nowhere to go in 11 % of the rounds). Each coil wears one
+        //    two (Plumb's first draft: three sealed colours of six had nowhere to go in 11 % of the rounds; fewer sealed
+        //    colours alone did not cure it, a door any colour opens did, but Cask's inside can be aimed at from the start,
+        //    so it needs none). Each coil wears one
         //    and the weight is split between them, its half on the first coil's side orange and the rest magenta, so a
         //    coil and its half of the weight are one group and cutting one coil is still a move.
         //MEASURED (LevelGen, 16 deals, 2026-12-15): 1,067 balls, 46 groups. No budget: 37 shots (30 to 62), nowhere 9 %,
