@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Prazsky.BS3D;
 using Prazsky.BS3D.GameStructure;
 using Xunit;
@@ -146,6 +147,33 @@ namespace BS3D.Tests
             magazine.Step(Magazine.TRANSMUTE_SECONDS * 2f);
             Assert.Equal(0f, magazine.Slot(1).Transmute);
             Assert.Equal((BallType)8, magazine.Peek(1));
+        }
+
+        /// <summary>
+        /// A round keeps its <see cref="Magazine.Serial"/> through every shift, and a refill deals serials no round has
+        /// had (#1382): the gem rolls which facets light from it, so a round whose number changed while it slid down the
+        /// barrel would switch its lit facets at once.
+        /// </summary>
+        [Fact]
+        public void ARoundKeepsItsSerialAndARefillDealsNewOnes()
+        {
+            Magazine magazine = Build();
+            HashSet<int> seen = new();
+            for (int slot = 0; slot < Magazine.SIZE; slot++) Assert.True(seen.Add(magazine.Serial(slot)));
+
+            for (int shot = 0; shot < 3 * Magazine.SIZE; shot++)
+            {
+                int[] before = new int[Magazine.SIZE];
+                for (int slot = 0; slot < Magazine.SIZE; slot++) before[slot] = magazine.Serial(slot);
+
+                magazine.Advance();
+
+                for (int slot = 0; slot + 1 < Magazine.SIZE; slot++) Assert.Equal(before[slot + 1], magazine.Serial(slot));
+                Assert.True(seen.Add(magazine.Serial(Magazine.SIZE - 1)));
+            }
+
+            magazine.Refill();
+            for (int slot = 0; slot < Magazine.SIZE; slot++) Assert.True(seen.Add(magazine.Serial(slot)));
         }
 
         /// <summary>A refill starts a level clean: no dissolve survives it.</summary>

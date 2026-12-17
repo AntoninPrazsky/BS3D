@@ -199,6 +199,9 @@ struct PatternVertexShaderOutput
     //Flat across the instance; interpolating a constant is free and saves a nointerpolation qualifier
     float Dissolve : TEXCOORD4;
     float Ripple : TEXCOORD5;
+    //Which ball this is (#1382), flat across the instance like the two above: ModelInstance.Seed, the body's handle, a
+    //round's serial, a map cell. For a look rolled per ball, which must not roll again as the ball moves.
+    float Seed : TEXCOORD6;
 };
 
 //How wide one cell of the dissolve's dither is, in pixels of the CURRENTLY BOUND target. The caller sends
@@ -242,7 +245,9 @@ float GhostScale(float dissolve)
     return dissolve < -1.0 ? -dissolve - 1.0 : 1.0;
 }
 
-PatternVertexShaderOutput PatternVS(VertexShaderInput input, InstanceInput instance)
+//The seed is a parameter of its own and not a member of InstanceInput (ModelInstance.Seed): only the three ball vertex
+//shaders that hand it on ask for TEXCOORD8, so no other technique's input signature grows by it.
+PatternVertexShaderOutput PatternVS(VertexShaderInput input, InstanceInput instance, float seed : TEXCOORD8)
 {
     PatternVertexShaderOutput output;
 
@@ -264,6 +269,7 @@ PatternVertexShaderOutput PatternVS(VertexShaderInput input, InstanceInput insta
     output.OcclusionData = instance.Custom;
     output.Dissolve = instance.Dissolve;
     output.Ripple = instance.Ripple;
+    output.Seed = seed;
 
     return output;
 }

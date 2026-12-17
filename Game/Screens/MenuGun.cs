@@ -209,7 +209,8 @@ namespace BS3D.Screens
 
                 //Still and unoccluded, as the played gun's rounds are (#236, #252): they do not breathe with the cluster, and
                 //nothing is packed round a ball in a bore
-                frame.Add(_magazine.Slot(i).Type, position, world, BallRenderSet.UNOCCLUDED, 0f, 0f, true);
+                frame.Add(_magazine.Slot(i).Type, position, world, BallRenderSet.UNOCCLUDED, 0f, 0f, true,
+                    seed: _magazine.Serial(i));
             }
         }
 

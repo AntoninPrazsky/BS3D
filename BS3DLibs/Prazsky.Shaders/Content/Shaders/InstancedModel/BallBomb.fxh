@@ -302,7 +302,7 @@ float MineRadius(float3 direction)
 
 //The mine's own vertex shader: PatternVS with the studs raised out of the casing. The normal is taken from
 //the displaced surface by two tangent differences, so a stud's flank is lit as a flank.
-PatternVertexShaderOutput BombVS(VertexShaderInput input, InstanceInput instance)
+PatternVertexShaderOutput BombVS(VertexShaderInput input, InstanceInput instance, float seed : TEXCOORD8)
 {
     PatternVertexShaderOutput output;
 
@@ -341,6 +341,7 @@ PatternVertexShaderOutput BombVS(VertexShaderInput input, InstanceInput instance
     output.OcclusionData = instance.Custom;
     output.Dissolve = instance.Dissolve;
     output.Ripple = instance.Ripple;
+    output.Seed = seed;
 
     return output;
 }

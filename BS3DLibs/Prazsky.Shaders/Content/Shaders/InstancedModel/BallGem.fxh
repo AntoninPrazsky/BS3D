@@ -93,9 +93,10 @@ static const float GemFacetFadeEnd = 0.16;
 //THE CAVE'S GLOWWORMS IN THE FACETS (#1374). A cut stone glitters with what it mirrors, and in the cavern what there is
 //to mirror is the glowworms on the vault, a field of cold cyan points in the dark. Lit only by the shafts and the
 //crystals, the gems were evenly bright beads in a cave that sparkles. So a facet holds a worm or does not, rolled per
-//FACET (its cell of the gem's own cut, `facet` below), per ball and per coarse cell of the direction the ball mirrors: a
-//facet's part inside one mirrored cell lights whole, the facets turn with the ball, and as it swings the mirrored cell
-//changes and the light snaps to other faces, as the key's glint does. Only the vault, high in the mirrored sky, holds worms.
+//FACET (its cell of the gem's own cut, `facet` below), per BALL (which ball it is, its seed) and per coarse cell of the
+//direction the ball mirrors: a facet's part inside one mirrored cell lights whole, the facets turn with the ball, and as
+//it turns or the eye moves the mirrored cell changes and the light snaps to other faces, as the key's glint does. Only
+//the vault, high in the mirrored sky, holds worms.
 //⚠ Rolled per cell of the MIRRORED direction alone it drew a dust of cyan dashes over every ball: at the play size the
 //facets have faded out of the normal (GemFacetFadeStart), the mirror turns smoothly across the ball, and the cells cut it
 //anywhere. The facet's cell is in object space and does not fade.
@@ -197,13 +198,13 @@ float4 GemShade(PatternVertexShaderOutput input, bool motifCue, ColourCuePaint c
     {
         float3 mirrored = reflect(-eyeVector, smoothNormal);
         float3 cell = floor(mirrored * GemGlowwormTurn);
-        //Each ball its own sky of worms: its centre's quarter-unit cell in the world (0.5 is a ball's radius), or every
-        //stone in the cluster lit the same faces and the cluster read as one pale pattern. Rounded, never floored: the
-        //lattice puts centres on whole quarters, where a floor sits on its tie and the mesh's own error (a few
-        //thousandths) cut a ball into differently rolled pieces. A ball that swings, and the aim's ghost, which beats in
-        //size so that this estimate misses its centre, roll again as they move: the light snaps, as above.
-        float3 home = round((input.WorldPosition - smoothNormal * 0.5) * 4.0);
-        float roll = Hash21(facet.xy * 41.3 + facet.z * 17.9 + cell.xz * 5.1 + cell.y * 2.3 + home.xz * 0.73 + home.y * 1.37);
+        //Each ball its own sky of worms, or every stone in the cluster lit the same faces and the cluster read as one pale
+        //pattern: rolled off WHICH ball it is (the instance's seed: the body's handle, a round's serial, a map cell), never
+        //off where it is. ⚠ The first build rolled it off the centre rounded to a quarter unit, and a ball that moved rolled
+        //again every quarter unit it went: the rounds in the walking gun, the shot and the swinging cluster flashed white
+        //faces on and off (#1382, the owner's eye). The seed is scrambled first, so seeds side by side roll apart.
+        float identity = frac(input.Seed * 0.6180339887) * 97.0;
+        float roll = Hash21(facet.xy * 41.3 + facet.z * 17.9 + cell.xz * 5.1 + cell.y * 2.3 + float2(identity, identity * 1.37));
         float worm = step(1 - GemGlowwormShare, roll) * smoothstep(GemGlowwormLow, GemGlowwormLow + 0.3, mirrored.y);
         //Scaled by the stone's luminance as the mirror is (GemEnvironmentFloor's note): unscaled, the same cyan on every
         //stone lifted black's luminance from 33 to 39 and pulled brown and olive, a pair Mango hangs, from 15 dE to 11.

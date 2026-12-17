@@ -56,8 +56,11 @@ namespace Prazsky.BS3D
         /// that moves with something else — the rounds in the barrel, which travel with the gun. Left at its default
         /// (an all-zero matrix, never a pose) the ball is kept out of the motion record altogether, which is what
         /// the landing ghost wants: it is a preview, not a thing that moves.</param>
+        /// <param name="seed">Which ball this is, for a look rolled per ball (#1382): see <see cref="ModelInstance.Seed"/>.
+        /// A round passes <c>Magazine.Serial</c>; zero for a ball drawn once on its own.</param>
         public void Add(BallType type, Vector3 position, in Matrix world, Vector4 occlusion, float dissolve = 0f,
-            float ripple = 0f, bool still = false, BallKind kind = BallKind.Normal, in Matrix shutterWorld = default)
+            float ripple = 0f, bool still = false, BallKind kind = BallKind.Normal, in Matrix shutterWorld = default,
+            float seed = 0f)
         {
             int typeIndex = (int)type - 1;
             if (typeIndex < 0 || typeIndex >= BallRenderSet.TYPE_COUNT) return;
@@ -65,7 +68,7 @@ namespace Prazsky.BS3D
             if (_set.RecordMotion && shutterWorld.M44 != 0f) _set.RecordRound(world, shutterWorld);
 
             Route(kind, typeIndex, _set.LodFor(Vector3.DistanceSquared(position, _eye)),
-                new ModelInstance(world, occlusion, dissolve, ripple), still, 0f);
+                new ModelInstance(world, occlusion, dissolve, ripple, seed), still, 0f);
         }
 
         /// <summary>
@@ -308,7 +311,8 @@ namespace Prazsky.BS3D
             float ripple = 0f, BallKind kind = BallKind.Normal, float colourFade = 0f, float deadWeight = 0f,
             float thawFade = 0f, float infectFade = 0f, bool still = false, float lockFade = 0f,
             BallType lockFrom = default, Vector3 stretch = default, Vector3 shutterTravel = default,
-            Vector3 shutterTurn = default, float vanish = 0f, Vector3 squashAxis = default, float squash = 0f)
+            Vector3 shutterTurn = default, float vanish = 0f, Vector3 squashAxis = default, float squash = 0f,
+            float seed = 0f)
         {
             int typeIndex = (int)type - 1;
             if (typeIndex < 0 || typeIndex >= BallRenderSet.TYPE_COUNT) return;
@@ -347,7 +351,7 @@ namespace Prazsky.BS3D
             if (_set.RecordMotion) RecordMotion(world, shutterTravel, shutterTurn);
 
             Route(kind, typeIndex, _set.LodFor(Vector3.DistanceSquared(position, _eye)),
-                new ModelInstance(world, occlusion, vanish, ripple), still, colourFade, deadWeight, thawFade,
+                new ModelInstance(world, occlusion, vanish, ripple, seed), still, colourFade, deadWeight, thawFade,
                 infectFade, lockFade, (int)lockFrom - 1);
         }
 
@@ -496,12 +500,15 @@ namespace Prazsky.BS3D
                         //It is the only ball here with a turn to draw at all, which is what leaves the
                         //translation-only path below standing for the other three thousand.
                         //A clump of buckshot takes the rock's turn too (#257), here as in a session
+                        //Which ball it is (#1382): its cell, which a ball drawn from a map never leaves
+                        float seed = x + size.X * (z + size.Z * level);
+
                         if (ball.Kind == BallKind.Rock || ball.Kind == BallKind.Buckshot)
                             AddOriented(ball.Type, position, RockTurns.For(new XZLevel(x, z, level)),
-                                occlusion, kind: ball.Kind);
+                                occlusion, kind: ball.Kind, seed: seed);
                         else
                             Add(ball.Type, position, Matrix.CreateTranslation(position), occlusion,
-                                kind: ball.Kind);
+                                kind: ball.Kind, seed: seed);
 
                         added++;
                     }

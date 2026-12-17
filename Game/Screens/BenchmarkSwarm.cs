@@ -298,7 +298,7 @@ namespace BS3D.Screens
                 world.M41 = position.X;
                 world.M42 = position.Y;
                 world.M43 = position.Z;
-                frame.Add(_colours[i], position, world, _occlusion);
+                frame.Add(_colours[i], position, world, _occlusion, seed: i);
             }
         }
     }
