@@ -490,13 +490,13 @@
       "par": 45
     },
     {
-      "file": "Spark.json",
-      "name": "Spark",
+      "file": "Brilliant.json",
+      "name": "Brilliant",
       "block": "The Reveal",
       "shots": 28,
       "minStars": 79,
       "ceilingStep": 7,
-      "par": 30
+      "par": 70
     },
     {
       "file": "Grotto.json",
@@ -517,13 +517,13 @@
       "par": 25
     },
     {
-      "file": "Spring.json",
-      "name": "Spring",
+      "file": "Cask.json",
+      "name": "Cask",
       "block": "The Reveal",
       "shots": 40,
       "minStars": 84,
       "ceilingStep": 8,
-      "par": 35
+      "par": 90
     },
     {
       "file": "Ship.json",
