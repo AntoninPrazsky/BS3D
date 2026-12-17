@@ -529,7 +529,7 @@
       "file": "Ship.json",
       "name": "Ship",
       "block": "The Reveal",
-      "shots": 54,
+      "shots": 46,
       "minStars": 85,
       "ceilingStep": 10,
       "par": 65

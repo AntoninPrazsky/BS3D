@@ -28,7 +28,8 @@ namespace BS3D.Tools.LevelGen
         //    its walls and swings. Chest's own every 12 lost 1 and 2; every 10 lost 3 and 4.
         //MEASURED (LevelGen, 16 deals, 2026-12-17): 894 balls (21 of them glass), 47 groups, five colours. At 56 shots and the
         //glass every 12: 15 of 16 cleared in 35 (30 to 44), nowhere 3 %. At 38 (the probe's median 35 and three) and every
-        //12: 13 of 16 cleared in 34 (30 to 38), one lost at the line, two out of shots, nowhere 3 %. Sag 0 of 5.
+        //12: 13 of 16 cleared in 34 (30 to 38), one lost at the line, two out of shots, nowhere 3 %. Sag 0 of 5, the
+        //line nearest at 0.49 under it, regained within the rescue window.
         //The box: its grid and its half-width (its walls, lid and floor are Chest's)
         private const byte CASKET_GRID = 17;
         private const float CASKET_HALF = 4.6f;

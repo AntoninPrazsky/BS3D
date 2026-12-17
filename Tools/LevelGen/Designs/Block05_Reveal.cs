@@ -131,7 +131,8 @@ namespace BS3D.Tools.LevelGen
         /// 36, 36, 36, 36, 36, 48, 48, 48, 48, 48 and 61 — the cavity splits the four centre columns into a lid
         /// fragment and a floor fragment that never touch, which is where the eights, threes and twos come from.
         /// So the shell is 29 groups and the pearl one, i.e. <b>30 perfect landings minimum</b>, not the thirteen
-        /// a uniform-column model predicts. 56 shots is <see cref="Mosaic"/>'s budget for a comparable count;
+        /// a uniform-column model predicts. 56 shots was <see cref="Mosaic"/>'s budget for a comparable count (38
+        /// since #1278, Casket's: see the entry);
         /// at the 40 this was first authored with it would have been tighter than the hand-drawn Colossus (until
         /// #849), which the docs called the wall, on the level that teaches the block.
         /// </para>
@@ -149,7 +150,8 @@ namespace BS3D.Tools.LevelGen
                 Balls = BALLS_REVEAL,
             //38 since #1278 (56 before), the budget the prototype Casket (Prototype_Casket.cs) is played at in this
             //entry's place: its probe's median 35 and three. The glass stays every 12, not a fifth of the budget: the line
-            //is what loses Casket, as below for Chest (at every 8, 2 of 16 deals lost at it; at every 12, 1)
+            //is what loses Casket (at every 8, 2 of 16 deals lost at it; at every 12, 1). Chest's own twelve, below, is the
+            //block's difficulty curve
             Shots = 38,
             //TWELVE since #239, where it was nine, and it is the block's difficulty CURVE rather than this
             //level's own taste. Measured on the running game - the cluster's lowest ball at the start against
@@ -1180,7 +1182,10 @@ namespace BS3D.Tools.LevelGen
             Sky = 13,
             Music = MUSIC_REVEAL,
                 Balls = BALLS_REVEAL,
-            Shots = 54,
+            //46 since #1278 (54 before), the budget the prototype Brig (Prototype_Brig.cs) is played at in this entry's
+            //place: its probe's median 43 and three. The glass stays every 10, not a fifth of the budget: at every 9 Brig lost
+            //2 of 16 deals at the line, at every 10 none
+            Shots = 46,
             CeilingStep = 10,
             Payoff = (x, z, r, ang, i, depth) => ShipPart(x, z, i, depth) >= 2,   //the hull, the sail and the rigging
             //The tank is open below, so the keel and the deck's ends are in sight - and in reach of a shot - from the start
