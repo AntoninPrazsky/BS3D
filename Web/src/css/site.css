@@ -407,9 +407,12 @@ h3 { font-size: 1.45rem; }
 .post figure.grid { display: grid; gap: 14px 12px; align-items: start; }
 .post figure.grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .post figure.grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.post figure.grid img, .post figure.grid video { width: 100%; }
+.post figure.grid img, .post figure.grid video, .post figure.grid audio { width: 100%; }
 .post figure.grid figcaption { grid-column: 1 / -1; margin-top: 0; }
 .cell-label { display: block; margin-top: 6px; color: var(--muted); font-size: 0.85em; text-align: center; }
+/* A blind pair (#1363): its answer stays shut until the reader opens it, a 44 px target like the other controls */
+.post figure details summary { display: list-item; padding: 10px 0; cursor: pointer; color: var(--link); }
+.post figure details summary:focus-visible { outline: 3px solid var(--link); outline-offset: 3px; }
 @media (max-width: 640px) {
   .post figure.grid-2, .post figure.grid-3 { grid-template-columns: minmax(0, 1fr); }
 }
