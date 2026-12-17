@@ -16,9 +16,9 @@ namespace BS3D.Tests
     /// <c>docs/rendering/ball-palette.md</c>): CIEDE2000 at half weight on lightness, because a cluster's shading and
     /// distance compress lightness while hue survives (#395). The scale is calibrated on what the owner has seen in
     /// play. He could not tell Reel's black and silver apart on the metal in the neon city (2026-12-14), and they
-    /// measure 6.9, the tightest of the 78 pairs there. He played eight Desert levels hanging white and yellow on the
-    /// beach ball, at 11.6, without a word about it. A pair at Reel's figure or under it is merged; the pairs between
-    /// the two are listed in the document and wait for his eye.
+    /// measure 6.9, the tightest of the 78 pairs there. He tells the aurora's black from its brown and from its silver
+    /// on the marble (2026-12-17), both at 7.4. A pair at Reel's figure or under it is merged; one at 7.4 or over reads
+    /// apart, and one between the two is a question for him.
     /// </para>
     /// </summary>
     public class ChapterPaletteTests

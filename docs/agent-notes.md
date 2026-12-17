@@ -20,6 +20,13 @@ Pravidla:
 
 ---
 
+## 2026-12-17 — #1349 hranice kontrastu: Aurora se čte — desktop RDT-PC, Claude Code
+
+- majitel: černou a hnědou (Anchor, Guitar, Teapot) i černou a stříbrnou (Key) na mramoru v Auroře rozliší, stříbrná je „výrazně světlejší“. Obě dvojice 7,4.
+- Hranice tedy leží mezi 6,9 (sloučená, Reel) a 7,4 (čte se). Big Top (červená/oranžová 8,2) a Poušť (černá/stříbrná 7,6) jsou nad ní; mezi 6,9 a 7,4 dnes neleží žádná dvojice. Plná váha světlosti tři body neseřadí (Aurora 7,5 pod neonem 11,9).
+- ⚠ Hranice je půl jednotky, uvnitř šumu tepu: přebarvení, které dá dvojici kolem 7, změř znovu s víc snímky.
+- #1349 zavřeno. Výjimky Mango a Spring zůstávají do náhrady (vedlejší session).
+
 ## 2026-12-15 — #1349 kontrola kontrastu v levelu: ChapterPaletteTests — desktop RDT-PC, Claude Code
 
 - Hotovo: třináct barev změřeno na rigu ve scéně, nebi a stylu každé ze sedmi kapitol (CIEDE2000, světlost poloviční váhou jako #395). Tabulka je v `ball-palette.md`, v oddílu „The seven chapters“.
