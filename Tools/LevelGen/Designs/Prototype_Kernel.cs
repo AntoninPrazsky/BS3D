@@ -33,18 +33,27 @@ namespace BS3D.Tools.LevelGen
         //    course itself; every other stave in a row and the others in the next. Fifteen is odd, so at the seam two staves
         //    side by side are studded in the first row; the studs' width keeps those two apart. A stud is a small shot that
         //    drops nothing, and it outlives its stave: the glass and the staves beside it hold it.
-        //  - THE BUTTON: the bottom course is one yellow disc, the pod's lowest point and its door, where the staves would
-        //    meet. Most of them end above it: it touches four staves and no stud, so it is one group, a shot that opens the
-        //    pod from under.
+        //  - THE BUTTON IS GLASS: the bottom course is one disc of glass, the pod's lowest point and its door, where the
+        //    staves would meet. Most of them end above it: it touches four staves and no stud. Glass takes the colour of the
+        //    ball that lands on it, so the door opens to any colour, and that is what the kernel's own colours are for while
+        //    the pod is shut. ⚠ Yellow, it was the owner's complaint (2026-12-17): "if my first ball is blue or orange I
+        //    cannot place it", because the deal draws from the sealed colours from the first round; the probe had nowhere to
+        //    send the ball in 5 % of the rounds and 3 of 16 deals ran out of shots at 33. Glass took that to 0 % and 16 of
+        //    16 (his idea: "a few glass balls"). ⚠ Glass studs instead do not clear: the first row stands on the glass
+        //    course, and a pane there with nothing beside it stays on the ceiling (the probe never cleared that variant).
         //  - THE KERNEL is the payoff: a lens split in two, orange on one side and blue on the other (on odd courses the
         //    middle column is blue's, so 21 orange to 25 blue), each half on its own stalk from the glass, a cell apart so the
         //    halves never weld. Two sealed colours of six (Plumb's lesson: three of six had nowhere to go in 11 % of the
         //    rounds).
-        //  - Six colours: cyan, magenta and green for the staves, yellow for the studs and the button, orange and blue inside.
+        //  - Six colours: cyan, magenta and green for the staves, yellow for the studs, orange and blue inside; the button is
+        //    glass.
         //MEASURED (LevelGen, 16 deals, 2026-12-15): 390 balls, 33 groups. No budget: 30 shots (28 to 41), nowhere 4 %, hidden
         //3 %, all 16 cleared, the line never nearer than 1.3. At 33 shots and the glass every 7 (the probe's median and three,
         //the owner's rule): 13 of 16 cleared in 29 (26 to 33), three ran out of shots, nowhere 5 %. Sag 0 of 5. One storey
         //deeper with a third row of studs it was 35 groups, but a lottery (25 to 53) and the line crossed: kept shallow.
+        //WITH THE GLASS BUTTON (2026-12-17): 32 groups. At 33 shots all 16 cleared in 28 (24 to 32), nowhere 0 %, hidden 0 %,
+        //the line never nearer than 5.5; at 31 (the probe's median and three) 15 of 16 in 28 (24 to 30), one ran out of
+        //shots. Sag 0 of 5.
         private const byte KERNEL_GRID = 17;
         private const byte KERNEL_DEPTH = 8;
 
@@ -85,11 +94,12 @@ namespace BS3D.Tools.LevelGen
             Sky = 13,
             Music = MUSIC_REVEAL,
             Balls = BALLS_REVEAL,
-            Shots = 33,
+            Shots = 31,
             CeilingStep = 7,
             Payoff = (x, z, r, ang, i, depth) => KernelPart(x, z, i, depth) is 3 or 4,   //the kernel and its stalks
             OccupiedBlock = (x, z, i, depth) => KernelPart(x, z, i, depth) != 0,
             BlockColour = KernelColour,
+            BlockKind = (x, z, i, depth) => KernelPart(x, z, i, depth) == 2 ? BallKind.Transparent : BallKind.Normal,
         };
 
         /// <summary>The pod's rim at a depth under the glass (world units): its full radius at the glass, closing towards
@@ -160,8 +170,8 @@ namespace BS3D.Tools.LevelGen
 
             switch (KernelPart(x, z, i, depth))
             {
-                case 2:
-                case 5: return BallType.Type7;    //yellow, the button and the studs
+                case 2:                           //glass, the button: unread (the studs' yellow, so no colour joins)
+                case 5: return BallType.Type7;    //yellow, the studs
                 case 3: return BallType.Type9;    //orange, the kernel's first half
                 case 4: return BallType.Type3;    //blue, its second
             }
