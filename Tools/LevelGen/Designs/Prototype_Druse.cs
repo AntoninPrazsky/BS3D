@@ -22,10 +22,11 @@ namespace BS3D.Tools.LevelGen
         //    touches nothing of the cave: the door any colour opens.
         //  ⚠ WINDOWS ALONE DID NOT CURE IT while the sealed colours were half of four: two windows a side left 10 % of the
         //    rounds with nowhere to go; four wall colours took it to 6 %, three windows a side to 4 % (five a side, 4 %).
-        //  ⚠ ONE-CELL STRIPES are 50 groups and 52 shots, 12 of 16 deals out of shots: too long for one level.
+        //  ⚠ ONE-CELL STRIPES (in two colours, before the windows) were 50 groups and 52 shots, 12 of 16 deals out of shots:
+        //    too long for one level. Under three windows a side they leave two-ball stubs the repair pass has to join.
         //MEASURED (LevelGen, 16 deals, 2026-12-17): 628 balls (80 of them glass), 28 groups, six colours. At 52 shots and
         //the glass every 10, all 16 cleared in 38 (33 to 46), nowhere 4 %. At 41 and every 8 (the probe's median 38 and
-        //three; the budget over five): 13 of 16 cleared in 37 (35 to 41), three out of shots, none lost at the line, the
+        //three; the glass a fifth of the budget, rounded): 13 of 16 cleared in 37 (35 to 41), three out of shots, none lost at the line, the
         //line never nearer than 2.4. Sag 0 of 5.
 
         //The walls' stripes: their width in cells round the perimeter, and their colours by turns (the perimeter's 40 cells

@@ -118,74 +118,11 @@ namespace BS3D.Tools.LevelGen
         private static BallType[,,] _frondColours;
 
         /// <summary>
-        /// The stone's colours with its lone balls joined to the stone beside them. The emitter's own repair joins a lone ball
-        /// to its largest neighbouring group, and beside the frond that is the frond: a stone ball in the payoff's colour,
-        /// which unseals it. So a stone ball in a group of fewer than <see cref="LevelGates.MIN_GROUP"/> takes the colour of
-        /// the stone beside it that leaves it in the largest stone group, here, before the emitter sees it.
+        /// The stone's colours with its lone balls joined to the stone beside them (<see cref="JoinLoneBalls"/>): the emitter's
+        /// own repair would join one beside the frond to the frond, a stone ball in the payoff's colour, which unseals it.
         /// </summary>
-        private static BallType[,,] FrondColours()
-        {
-            if (_frondColours != null) return _frondColours;
-
-            BallType[,,] c = new BallType[FROND_GRID, FROND_GRID, FOSSIL_DEPTH];
-            for (int x = 0; x < FROND_GRID; x++)
-                for (int z = 0; z < FROND_GRID; z++)
-                    for (int i = 0; i < FOSSIL_DEPTH; i++)
-                        c[x, z, i] = FrondColour(x, z, i);
-
-            bool Stone(int x, int z, int i) =>
-                x >= 0 && z >= 0 && i >= 0 && x < FROND_GRID && z < FROND_GRID && i < FOSSIL_DEPTH
-                && FrondRim(x, z, i) >= 0f && !FrondWindow(x, z, i) && !FrondFern(x, z, i);
-
-            int Group(int x0, int z0, int i0)
-            {
-                BallType colour = c[x0, z0, i0];
-                HashSet<(int, int, int)> seen = new() { (x0, z0, i0) };
-                Stack<(int, int, int)> open = new();
-                open.Push((x0, z0, i0));
-                while (open.Count > 0)
-                {
-                    (int x, int z, int i) = open.Pop();
-                    AnyNeighbour(x, z, i, (nx, nz, ni) =>
-                    {
-                        if (Stone(nx, nz, ni) && c[nx, nz, ni] == colour && seen.Add((nx, nz, ni))) open.Push((nx, nz, ni));
-                        return false;
-                    });
-                }
-                return seen.Count;
-            }
-
-            for (int pass = 0; pass < 8; pass++)
-            {
-                int changed = 0;
-                for (int x = 0; x < FROND_GRID; x++)
-                    for (int z = 0; z < FROND_GRID; z++)
-                        for (int i = 0; i < FOSSIL_DEPTH; i++)
-                        {
-                            if (!Stone(x, z, i) || Group(x, z, i) >= LevelGates.MIN_GROUP) continue;
-
-                            BallType own = c[x, z, i], best = own;
-                            int bestGroup = 0;
-                            List<BallType> around = new();
-                            AnyNeighbour(x, z, i, (nx, nz, ni) =>
-                            {
-                                if (Stone(nx, nz, ni) && c[nx, nz, ni] != own) around.Add(c[nx, nz, ni]);
-                                return false;
-                            });
-                            foreach (BallType candidate in around)
-                            {
-                                c[x, z, i] = candidate;
-                                int group = Group(x, z, i);
-                                if (group > bestGroup) { bestGroup = group; best = candidate; }
-                            }
-                            c[x, z, i] = best;
-                            if (best != own) changed++;
-                        }
-                if (changed == 0) break;
-            }
-
-            return _frondColours = c;
-        }
+        private static BallType[,,] FrondColours() => _frondColours ??= JoinLoneBalls(FROND_GRID, FOSSIL_DEPTH,
+            (x, z, i) => FrondRim(x, z, i) >= 0f && !FrondWindow(x, z, i) && !FrondFern(x, z, i), FrondColour);
 
         /// <summary>A cell's own colour, before <see cref="FrondColours"/> joins the lone ones: the frond green, the stone by
         /// its stave and its layer.</summary>
