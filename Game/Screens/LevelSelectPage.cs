@@ -3,6 +3,7 @@ using Microsoft.Xna.Framework;
 using Myra.Graphics2D.UI;
 using Prazsky.BS3D.Levels;
 using Prazsky.BS3D.Scoring;
+using Prazsky.Core.Render;
 using System;
 using System.Collections.Generic;
 using HorizontalAlignment = Myra.Graphics2D.UI.HorizontalAlignment;
@@ -135,6 +136,27 @@ namespace BS3D.Screens
         private const int LIST_SURROUNDINGS = 700;
         private const int CHAPTER_SURROUNDINGS = 1010;
 
+        //What #1380's line under the chapter's name added to CHAPTER_SURROUNDINGS on a monitor. The pager row is as tall as
+        //the taller of its header and an arrow over its shoulder (250): the header was 190 (the heading's 124, a gap and the
+        //readout's 58) and is 278 with the scene's line and its gap, so the row grew by 28. Measured: the plate's top rose
+        //14 px at 1920x1080 and 17 at 3840x1600. ⚠ Not on the panel's layout, whose arrows (PANEL_ARROW_SIZE) stand taller
+        //than the header with the line: the row did not grow there, and reserving the 28 anyway cut the grid's scroller
+        //by a few pixels on the phone's screen, which fitted the whole page at 1.31x rather than the menus' 1.33x and put
+        //its targets under PHONE_TARGET's 9 mm.
+        private const int SCENE_LINE_GROWTH = 28;
+
+        /// <summary>What the chaptered page needs around its grid, on the layout it is built for.</summary>
+        private int ChapterSurroundings => _panelMode ? CHAPTER_SURROUNDINGS : CHAPTER_SURROUNDINGS + SCENE_LINE_GROWTH;
+
+        //Between the pager's lines (the chapter's name, its scene and the readout), in design units (fitted)
+        private const int HEADER_GAP = 8;
+
+        //The scene a chapter is played in, under the chapter's name (#1380, the owner: the name heads the page and the scene
+        //is its subtitle, "Aurora" under THE SILHOUETTES). The display face at the body's size, 80 under the heading's
+        //124, in the shade under the heading's white and above the dim readout beneath it. Not FontBody itself: an
+        //enlarged interface sets that at the front end's 108 (#1052), too near the heading to read as a subtitle.
+        private const int SCENE_SUBTITLE_SIZE = 80;
+
         //The chapter arrows: a square slab either side of the name, big enough that the triangle inside it reads
         //at the same weight as the heading beside it. A visible affordance is the point — the page is
         //mouse-first for most players, and a left/right key nobody can see is not discoverable.
@@ -230,7 +252,12 @@ namespace BS3D.Screens
         private readonly List<Label> _tileStarsRest = new();
         private readonly List<Label> _tileScores = new();
         private readonly List<PipGlyph> _pips = new();
-        private Label _chapterName, _chapterLine, _totalStars, _detail;
+        private Label _chapterName, _chapterScene, _chapterLine, _totalStars, _detail;
+
+        //The scene each chapter is played in, keyed by its first entry (#1380). LevelSet.ChapterScenes reads one level file
+        //a chapter, so it is read once a set, not on every rebuild of the tree; ScenePage keeps its own the same way.
+        private Dictionary<int, SceneKind> _chapterScenes;
+        private LevelSet _scenesFor;
 
         //The level each tile SLOT is currently showing, -1 for a slot this chapter does not reach (chapters
         //need not be the same length, so the grid is built for the longest and the surplus tiles are hidden).
@@ -1102,13 +1129,13 @@ namespace BS3D.Screens
             //and the way out of the page must not be the thing that scrolled off the bottom
             //A chapter's ten tiles are meant to stand whole (#1052): on a screen that draws the interface larger, the page is
             //laid out as much smaller as their scroller would otherwise cut
-            return MenuScroll(grid, _chaptered ? CHAPTER_SURROUNDINGS : LIST_SURROUNDINGS, mustFit: _chaptered);
+            return MenuScroll(grid, _chaptered ? ChapterSurroundings : LIST_SURROUNDINGS, mustFit: _chaptered);
         }
 
         /// <summary>
-        /// The pager: an arrow either side of a fixed-width block holding the chapter's name and its own
-        /// readout. The name is the page's heading — it stands where the generic "LEVEL" used to, since a
-        /// chapter has a name of its own and two headings over one grid is one too many.
+        /// The pager: an arrow either side of a fixed-width block holding the chapter's name, the scene it is
+        /// played in (#1380) and its own readout. The name is the page's heading — it stands where the generic
+        /// "LEVEL" used to, since a chapter has a name of its own and two headings over one grid is one too many.
         /// </summary>
         private Widget BuildPagerRow()
         {
@@ -1116,6 +1143,15 @@ namespace BS3D.Screens
             {
                 Font = FontHeading,
                 TextColor = BS3DGame.MENU_TEXT,
+                HorizontalAlignment = HorizontalAlignment.Center,
+            };
+
+            //The scene the chapter is played in, its subtitle (#1380). One size is one atlas: on a monitor this is the body's
+            //own size, an atlas the menus already hold
+            _chapterScene = new Label
+            {
+                Font = Game.DisplayFontAt(Scaled(SCENE_SUBTITLE_SIZE)),
+                TextColor = BS3DGame.MENU_TEXT_BODY,
                 HorizontalAlignment = HorizontalAlignment.Center,
             };
 
@@ -1135,10 +1171,11 @@ namespace BS3D.Screens
                 Width = Scaled(_panelMode
                     ? GridWidth(Game.LevelCount) - 2 * (PANEL_ARROW_SIZE + PAGER_SPACING)
                     : Fit(CHAPTER_HEADER_WIDTH)),
-                Spacing = Scaled(Fit(8)),
+                Spacing = Scaled(Fit(HEADER_GAP)),
                 VerticalAlignment = VerticalAlignment.Center,
             };
             header.Widgets.Add(_chapterName);
+            header.Widgets.Add(_chapterScene);
             header.Widgets.Add(_chapterLine);
 
             HorizontalStackPanel row = new()
@@ -1396,6 +1433,23 @@ namespace BS3D.Screens
             return starts.ToArray();
         }
 
+        /// <summary>Each chapter's scene by its first entry, read once for the set the game is playing (#1380).</summary>
+        private Dictionary<int, SceneKind> ChapterScenes()
+        {
+            LevelSet set = Game.LevelSet;
+            if (_chapterScenes != null && ReferenceEquals(set, _scenesFor)) return _chapterScenes;
+
+            _scenesFor = set;
+            _chapterScenes = new Dictionary<int, SceneKind>();
+
+            //The chapter-to-scene mapping has one home, LevelSet.ChapterScenes, which the Scene page and the front end read too
+            if (set != null)
+                foreach ((int first, SceneKind scene) in set.ChapterScenes())
+                    _chapterScenes[first] = scene;
+
+            return _chapterScenes;
+        }
+
         /// <summary>The last entry of chapter <paramref name="chapter"/>, inclusive.</summary>
         private int ChapterLast(int chapter) =>
             chapter + 1 < _chapterStart.Length ? _chapterStart[chapter + 1] - 1 : Game.LevelCount - 1;
@@ -1483,6 +1537,11 @@ namespace BS3D.Screens
                 _slotLevel[slot] = slot < length ? first + slot : -1;
 
             _chapterName.Text = (Game.LevelBlockName(first) ?? "LEVEL").ToUpperInvariant();
+
+            //A chapter whose first level names no scene (or cannot be read) has no subtitle, and its line goes
+            bool hasScene = ChapterScenes().TryGetValue(first, out SceneKind scene);
+            _chapterScene.Text = hasScene ? SceneRenderer.SceneName(scene) : string.Empty;
+            _chapterScene.Visible = hasScene;
 
             int cleared = 0, stars = 0;
             bool anyOpen = false;
