@@ -84,7 +84,7 @@ namespace BS3D.Tools.LevelGen
         //there and the first matching ball takes everything. A sphere narrows to a point up there, which is the
         //trap OnionShell answers by RE-COLOURING each level by its own radius - measured, Onion's anchor layer is
         //16 cells in two colours. Answer it with the SILHOUETTE instead and the colouring is free: Chest's lid is
-        //49 cells in four colours, Mango's shoulder 66 in five.
+        //49 cells in four colours.
         //
         //THE PAYOFF MUST HANG ON ITS OWN, and this is the one no gate can see, because Validate only reads the
         //layout as authored. Measured off the emitted files: keep only Onion's green heart and all 161 balls of
@@ -229,67 +229,186 @@ namespace BS3D.Tools.LevelGen
                 : Band((x / 3) + (z / 3) + (i / 3), new[] { BallType.Type8, BallType.Type3, BallType.Type4 }),
         };
 
+        //MANGO AS IT SHIPPED (LevelGen --play, 16 deals, 2026-12-14): 530 balls in 13 groups and five colours, cleared in 16
+        //shots (12 to 26, a lottery), 21 % of the rounds with nowhere to send the ball. Its peel is eight strips and its flesh
+        //eight more, each strip a whole meridian, so a shot takes a sixteenth of the fruit; and the flesh's two colours and the
+        //stone's are three of five sealed, dealt from the first round with nowhere to go.
+        //WHAT IS KEPT: the fruit hung from the glass and closing under it, sealed, and a stone inside that hangs on a stalk of
+        //its own, so the fruit can go and leave it swinging.
+        //WHAT IS NEW:
+        //  - THE POD IS FIFTEEN STAVES, from the glass towards the button, turning a tenth of a radian a unit down so the pod
+        //    swirls, in cyan, magenta and green by turns. Three colours and not two, because the staves narrow towards the
+        //    bottom, and of two colours a stave pinched to nothing let the two beside it, one colour, weld into one group three
+        //    staves wide. Every stave but one hangs from the glass (that one's glass cell is a stud's, and the emitter's
+        //    lone-ball repair recolours it), so a shot takes one and the rest keep their hold. ⚠ A quarter of a radian a unit
+        //    turned each stave across two of its neighbours over the pod's depth, and on the lattice the staves read as
+        //    patches, not bands; straight, they read as steps. A tenth reads as bands.
+        //    ⚠ A SHELL OF GROUPS THAT DO NOT REACH THE GLASS TEARS INTO ROPES. The first drawing was bricks in a spiral bond,
+        //    each brick its own group (57 of them): eaten, it left flaps of bricks hanging from one brick still on the glass,
+        //    and a flap swung down past the line, 5 of 16 deals lost (3 of 16 shallower, 4 with ribs cut into it). A stave is
+        //    a group that reaches the glass, which a flap never is.
+        //  - THE STUDS: two rows of yellow bosses, two courses tall, set into the staves' outer face, the first on the glass
+        //    course itself; every other stave in a row and the others in the next. Fifteen is odd, so at the seam two staves
+        //    side by side are studded in the first row; the studs' width keeps those two apart. A stud is a small shot that
+        //    drops nothing, and it outlives its stave: the glass and the staves beside it hold it.
+        //  - THE BUTTON IS GLASS: the bottom course is one disc of glass, the pod's lowest point and its door, where the
+        //    staves would meet. Most of them end above it: it touches four staves and no stud. Glass takes the colour of the
+        //    ball that lands on it, so the door opens to any colour, and that is what the kernel's own colours are for while
+        //    the pod is shut. ⚠ Yellow, it was the owner's complaint (2026-12-17): "if my first ball is blue or orange I
+        //    cannot place it", because the deal draws from the sealed colours from the first round; the probe had nowhere to
+        //    send the ball in 5 % of the rounds and 3 of 16 deals ran out of shots at 33. Glass took that to 0 % and 16 of
+        //    16 (his idea: "a few glass balls"). ⚠ Glass studs instead do not clear: the first row stands on the glass
+        //    course, and a pane there with nothing beside it stays on the ceiling (the probe never cleared that variant).
+        //  - THE KERNEL is the payoff: a lens split in two, orange on one side and blue on the other (on odd courses the
+        //    middle column is blue's, so 21 orange to 25 blue), each half on its own stalk from the glass, a cell apart so the
+        //    halves never weld. Two sealed colours of six (Plumb's first draft: three of six had nowhere to go in 11 % of
+        //    the rounds; fewer sealed colours alone did not cure it, the glass button below did).
+        //  - Six colours: cyan, magenta and green for the staves, yellow for the studs, orange and blue inside; the button is
+        //    glass.
+        //MEASURED (LevelGen, 16 deals, 2026-12-15): 390 balls, 33 groups. No budget: 30 shots (28 to 41), nowhere 4 %, hidden
+        //3 %, all 16 cleared, the line never nearer than 1.3. At 33 shots and the glass every 7 (the probe's median and three,
+        //the owner's rule): 13 of 16 cleared in 29 (26 to 33), three ran out of shots, nowhere 5 %. Sag 0 of 5. One storey
+        //deeper with a third row of studs it was 35 groups, but a lottery (25 to 53) and the line crossed: kept shallow.
+        //WITH THE GLASS BUTTON (2026-12-17): 32 groups. At 33 shots all 16 cleared in 28 (24 to 32), nowhere 0 %, hidden 0 %,
+        //the line never nearer than 5.5; at 31 (the probe's median and three) and the glass every 6 (the budget over five)
+        //15 of 16 in 28 (24 to 30), one ran out of shots, the line never nearer than 5.4. Sag 0 of 5.
+        private const byte KERNEL_GRID = 17;
+        private const byte KERNEL_DEPTH = 8;
+
+        //The pod: its radius at the glass, the depth (world units) at which its rim would close, and the shell's thickness
+        private const float KERNEL_RADIUS = 6.8f;
+        private const float KERNEL_DROP = 5.3f;
+        private const float KERNEL_SKIN = 1.5f;
+
+        //The staves: how many (a multiple of three, so the three colours close round the pod) and how far they turn, in
+        //radians a world unit down from the glass (see the note on the twist above)
+        private const int KERNEL_STAVES = 15;
+        private const float KERNEL_TWIST = 0.1f;
+
+        //The studs: the course each row of them starts on, counted down from the glass course (0) (a row is two courses
+        //tall), how much of a stave's width one takes (centred on it) and how deep into the shell it goes from outside (world
+        //units); a row studs every other stave, the next row the others (at the odd seam see the note above)
+        private static readonly int[] KERNEL_STUD_ROWS = { 0, 3 };
+        private const int KERNEL_STUD_COURSES = 2;
+        private const float KERNEL_STUD_WIDTH = 0.6f;
+        private const float KERNEL_STUD_DEPTH = 1.0f;
+
+        //The kernel: its centre's depth under the glass, its horizontal and vertical half-sizes, and each stalk's centre off
+        //the axis and its half-width (world units)
+        private const float KERNEL_SEED_DEPTH = 2.6f;
+        private const float KERNEL_SEED_RADIUS = 1.9f;
+        private const float KERNEL_SEED_HALF = 1.2f;
+        private const float KERNEL_STALK_OFF = 1.6f;
+        private const float KERNEL_STALK = 0.9f;
+
         /// <summary>
-        /// A lopsided fruit with an <b>off-centre stone</b> in it: red and olive peel in eight vertical strips,
-        /// gold and orange flesh in eight more half a strip out of phase, and a flat brown stone hanging off the
-        /// axis on its own stalk. It is #161's own word made into a level. Three acts, and the middle one is the point
-        /// — <b>the flesh cannot be touched until the peel is broken</b>, so the level plays peel, eat, then the
-        /// stone.
-        /// <para>
-        /// <b>It hangs from its widest section and that is the whole answer to the anchor rule.</b> The profile is
-        /// widest at the glass and tapers to a blunt nose (<see cref="MANGO_DROP"/> is where it would close to
-        /// nothing, well below where the layout ends, which is what leaves the nose six cells across instead of a
-        /// point with nothing to touch). So the anchor layer is a full cross-section of the fruit: measured 66
-        /// cells carrying all five colours — 18 red, 18 olive, 14 gold, 10 orange, 6 stone — where Onion hangs
-        /// 959 balls off 16 cells in two colours. No colouring trick is needed on top of it.
-        /// </para>
-        /// <para>
-        /// <b>The stone hangs on a stalk of its own colour</b>, up the same off-centre column to the glass.
-        /// Measured, keeping only the stone leaves 52 balls with 0 falling: the peel and the flesh can both go and
-        /// it is still hanging, which is the property the family's original does not have (keep only Onion's green
-        /// heart and all 161 balls of it fall).
-        /// </para>
-        /// <para>
-        /// <b>The peel is tested before the stone and that is load-bearing.</b> A cell within
-        /// <see cref="MANGO_SKIN"/> of the surface is peel whatever the stone's numbers say, so the stone cannot
-        /// break the surface however it is retuned — measured 0 of its 52 balls on the outside. Where it would poke
-        /// out it is simply clipped, which is what a real stone lying against the belly of a mango looks like. The
-        /// 8 flesh balls of 165 that ARE reachable at the start are the lattice rounding the peel thin on the
-        /// flanks, and they are the level's only early foothold.
-        /// </para>
-        /// <para>
-        /// Strips rather than shells for the 90 % rule: a shell wrapping a body is one group, which is what cost
-        /// Onion 604 balls in one before its boundary was made to swing. Eight strips of two colours means
-        /// neighbours never agree. Measured: 530 balls, margin 2, nothing alone, nothing in a pair, 2 recoloured,
-        /// thirteen standing groups from 3 to 81, and best single shots 41 (7 %), 45 (8 %), 52 (9 %), 78 (14 %)
-        /// and 81 (15 %). The two flesh figures are the higher ones because the wedges all meet on the axis above
-        /// and below the stone, so each flesh colour is one piece — the stone standing off-centre is what keeps it
-        /// to two rather than one.
-        /// </para>
+        /// <b>Kernel</b>, level 54 in Mango's place (#1278; the owner promoted it without a note, 2026-12-17): a shallow pod
+        /// of twisted staves under the glass, studded, with a glass button under it and a two-coloured kernel hung inside on
+        /// two stalks of its own.
         /// </summary>
-        private static Design Mango() => new()
+        private static Design Kernel() => new()
         {
-            File = "Mango.json",
-            Name = "Mango",
-            Grid = 15,
-            //Ten, so the fruit is wider than it is tall and the field keeps six levels of growth room under it -
-            //which is also the descent room: five ceiling steps at 0.6 each against the 4.79 world units the
-            //lowest ball starts above the death line.
-            Depth = 10,
+            File = "Kernel.json",
+            Name = "Kernel",
+            Grid = KERNEL_GRID,
+            Depth = KERNEL_DEPTH,
+            FieldLevels = REVEAL_FIELD_LEVELS,
             Scene = SceneKind.Cavern,
             Sky = 13,
             Music = MUSIC_REVEAL,
-                Balls = BALLS_REVEAL,
-            //31 and the glass every 7 since #1278 (36 and 7 before), while the prototype Kernel is played under this entry:
-            //the play probe clears it in 28 (24 to 32) since its button is glass, and a budget is the probe's median and three,
-            //the glass stepping five times over it
+            Balls = BALLS_REVEAL,
             Shots = 31,
             CeilingStep = 6,
-            //The stone and its stalk, inside the peel (which MangoInside paints over whatever stands under the skin)
-            Payoff = (x, z, r, ang, i, depth) => MangoRim(ang, i, depth) - r > MANGO_SKIN && MangoStone(r, ang, i, depth),
-            Occupied = (r, ang, i, depth) => r <= MangoRim(ang, i, depth),
-            Colour = MangoInside,
+            Payoff = (x, z, r, ang, i, depth) => KernelPart(x, z, i, depth) is 3 or 4,   //the kernel and its stalks
+            OccupiedBlock = (x, z, i, depth) => KernelPart(x, z, i, depth) != 0,
+            BlockColour = KernelColour,
+            BlockKind = (x, z, i, depth) => KernelPart(x, z, i, depth) == 2 ? BallKind.Transparent : BallKind.Normal,
         };
+
+        /// <summary>The pod's rim at a depth under the glass (world units): its full radius at the glass, closing towards
+        /// <see cref="KERNEL_DROP"/>.</summary>
+        private static float KernelRim(float d)
+        {
+            float t = d / KERNEL_DROP;
+
+            return t >= 1f ? 0f : KERNEL_RADIUS * MathF.Sqrt(1f - t * t);
+        }
+
+        /// <summary>0 air, 1 a stave, 2 the button, 3 the kernel's orange half and its stalk, 4 its blue half and its stalk, 5 a
+        /// stud.</summary>
+        private static int KernelPart(int x, int z, int i, int depth)
+        {
+            Centred(x, z, i, KERNEL_GRID, out float dx, out float dz);
+            float r = MathF.Sqrt(dx * dx + dz * dz);
+            float d = BelowGlass(i, depth);
+
+            float sr = r / KERNEL_SEED_RADIUS;
+            float sy = (d - KERNEL_SEED_DEPTH) / KERNEL_SEED_HALF;
+            if (sr * sr + sy * sy <= 1f) return dx < 0f ? 3 : 4;
+
+            if (d < KERNEL_SEED_DEPTH && MathF.Abs(dz) <= KERNEL_STALK)
+            {
+                if (MathF.Abs(dx + KERNEL_STALK_OFF) <= KERNEL_STALK) return 3;
+                if (MathF.Abs(dx - KERNEL_STALK_OFF) <= KERNEL_STALK) return 4;
+            }
+
+            float rim = KernelRim(d);
+            if (r > rim) return 0;
+            if (i == 0) return 2;   //the bottom course, whole: the button
+
+            if (r <= rim - KERNEL_SKIN) return 0;
+
+            int row = KernelStudRow(depth - 1 - i);
+            if (row >= 0 && r > rim - KERNEL_STUD_DEPTH)
+            {
+                float along = KernelAlong(dx, dz, d);
+                int stave = KernelStave(along);
+                float across = along - MathF.Floor(along) - HALF;
+
+                if ((stave + row) % 2 == 0 && MathF.Abs(across) <= KERNEL_STUD_WIDTH * HALF) return 5;
+            }
+
+            return 1;
+        }
+
+        /// <summary>Which row of studs a course (counted down from the glass) is in, or -1.</summary>
+        private static int KernelStudRow(int k)
+        {
+            for (int row = 0; row < KERNEL_STUD_ROWS.Length; row++)
+                if (k >= KERNEL_STUD_ROWS[row] && k < KERNEL_STUD_ROWS[row] + KERNEL_STUD_COURSES) return row;
+
+            return -1;
+        }
+
+        /// <summary>Where a cell stands round the pod in staves, the twist taken off: stave n runs from n to n + 1.</summary>
+        private static float KernelAlong(float dx, float dz, float d) =>
+            (MathF.Atan2(dz, dx) + KERNEL_TWIST * d) / MathF.Tau * KERNEL_STAVES;
+
+        private static int KernelStave(float along) =>
+            ((int)MathF.Floor(along) % KERNEL_STAVES + KERNEL_STAVES) % KERNEL_STAVES;
+
+        private static BallType KernelColour(int x, int z, int i)
+        {
+            int depth = KERNEL_DEPTH;
+
+            switch (KernelPart(x, z, i, depth))
+            {
+                case 2:                           //glass, the button: unread (the studs' yellow, so no colour joins)
+                case 5: return BallType.Type7;    //yellow, the studs
+                case 3: return BallType.Type9;    //orange, the kernel's first half
+                case 4: return BallType.Type3;    //blue, its second
+            }
+
+            Centred(x, z, i, KERNEL_GRID, out float dx, out float dz);
+            int stave = KernelStave(KernelAlong(dx, dz, BelowGlass(i, depth)));
+
+            return (stave % 3) switch
+            {
+                0 => BallType.Type5,   //cyan
+                1 => BallType.Type6,   //magenta
+                _ => BallType.Type2,   //green
+            };
+        }
 
         /// <summary>
         /// A drum of coloured panes with a <b>shaft up the middle that nothing outside it shows</b>: solid at both
@@ -1604,112 +1723,6 @@ namespace BS3D.Tools.LevelGen
             int column = x - (FOSSIL_GRID - FERN[0].Length) / 2;
 
             return PixelAt(FERN, column, FOSSIL_DEPTH - 1 - i) == '#';
-        }
-
-        //The fruit's own profile. MANGO_DROP is where the taper would close to nothing and it is well below where
-        //the layout ends, which is what leaves the bottom a blunt nose instead of a point. MANGO_BULGE fattens the
-        //+X flank, so the fruit is lopsided on the axis that runs ACROSS THE SCREEN (the gun starts at +Z looking
-        //at the origin) and the stone's own offset reads as the fruit's fat side rather than as an error.
-        //MANGO_SKIN is the peel, thick enough that the flesh is sealed but for eight cells of 165.
-        private const float MANGO_RADIUS = 4.6f;
-        private const float MANGO_DROP = 8.5f;
-        private const float MANGO_BULGE = 0.45f;
-        private const float MANGO_SKIN = 1.5f;
-        private const int MANGO_STRIPS = 8;
-
-        //The stone: off the axis in X, flattened in Z so its broad face is the one the gun sees, and generous on
-        //purpose - MangoInside tests the peel first, so wherever it would break the surface it is simply clipped.
-        private const float MANGO_STONE_X = 1.6f;
-        private const float MANGO_STONE_Y = 3.4f;
-        private const float MANGO_STONE_LONG = 2.1f;
-        private const float MANGO_STONE_FLAT = 1.15f;
-        private const float MANGO_STONE_TALL = 2.3f;
-
-        private static float MangoRim(float ang, int i, int depth)
-        {
-            float d = BelowGlass(i, depth);
-            float taper = 1f - (d / MANGO_DROP) * (d / MANGO_DROP);
-
-            return taper <= 0f ? 0f : (MANGO_RADIUS + MANGO_BULGE * MathF.Cos(ang)) * MathF.Sqrt(taper);
-        }
-
-        /// <summary>
-        /// The stone and the stalk it hangs from, as one shape. <see cref="Untwist"/> at zero turns is the
-        /// emitter's polar pair read back as plain offsets — the tall levels' helper doing the un-rotated case,
-        /// rather than a second copy of <c>r cos θ</c> here.
-        /// </summary>
-        private static bool MangoStone(float r, float ang, int i, int depth)
-        {
-            Untwist(r, ang, 0f, out float dx, out float dz);
-
-            float d = BelowGlass(i, depth);
-            float ex = (dx - MANGO_STONE_X) / MANGO_STONE_LONG;
-            float ez = dz / MANGO_STONE_FLAT;
-            float ey = (d - MANGO_STONE_Y) / MANGO_STONE_TALL;
-
-            if (ex * ex + ez * ez + ey * ey <= 1f) return true;
-
-            //The stalk: the same off-centre column, from the glass down into the stone's own top. It is what bonds
-            //the stone to the ceiling in its OWN colour, so the flesh and the peel can both go and leave it
-            //hanging - the property Onion's heart does not have.
-            return d <= MANGO_STONE_Y
-                   && MathF.Abs(dx - MANGO_STONE_X) <= MANGO_STONE_FLAT
-                   && MathF.Abs(dz) <= MANGO_STONE_FLAT;
-        }
-
-        /// <summary>
-        /// Peel, stone, flesh — <b>in that order</b>, which is the design's own safety catch: a cell within
-        /// <see cref="MANGO_SKIN"/> of the surface is peel whatever the stone's numbers say, so the stone cannot
-        /// break the surface and be seen before the fruit is opened. The flesh's strips are half a strip out of
-        /// phase with the peel's, so the two sets of seams do not line up and the fruit reads as woven rather than
-        /// as one set of cuts through both.
-        /// <para>
-        /// <b>The palette is chosen against measured CIEDE2000, not by eye (#286).</b> It shipped as a
-        /// red-and-MAGENTA peel over a gold-and-GREEN flesh around a WHITE stone, which reads as a beach ball:
-        /// magenta is nowhere on a mango, and green is the unripe skin rather than the flesh. Worse, the two
-        /// figures at the heart of the design were the palette's own confusions — <c>white/yellow</c> measures
-        /// <b>14.5 / 15.5</b> (dome 1 / dome 13) and is the second-tightest pair there is, and it stood between
-        /// the STONE and half the FLESH touching it, which is to say between the level's payoff and its
-        /// surroundings.
-        /// </para>
-        /// <para>
-        /// What ships now, with every contact the geometry actually makes, measured under the bright dome and
-        /// under dome 13 — <b>this level's own</b>, so the second figure is the one that decides:
-        /// <list type="bullet">
-        /// <item>peel mates <c>red/olive</c> <b>49.0 / 51.3</b> — a crimson blush over a dark green shoulder,
-        /// and the widest pair anywhere in the design</item>
-        /// <item>flesh mates <c>yellow/orange</c> <b>30.2 / 28.2</b></item>
-        /// <item>flesh against the stone: <c>yellow/brown</c> <b>48.9 / 45.2</b>, <c>orange/brown</c>
-        /// <b>28.6 / 27.2</b> — against the 14.5 / 15.5 the white stone had</item>
-        /// <item>across the skin: <c>olive/yellow</c> <b>34.7 / 28.0</b>, <c>olive/orange</c> <b>39.3 / 39.7</b>,
-        /// <c>red/yellow</c> <b>44.8 / 44.4</b></item>
-        /// </list>
-        /// </para>
-        /// <para>
-        /// <b>One contact is knowingly tight and it is the price of the fruit being a mango: <c>red/orange</c>
-        /// at 14.1 / 15.9, the tightest pair in the whole palette</b>, where the peel's red strips meet the
-        /// flesh's orange ones. It cannot be designed away — orange flesh is the single most identifying thing
-        /// about a mango and a red-blushed skin is the second, and the flesh's strips are half a strip out of
-        /// phase, so BOTH flesh colours touch BOTH peel colours whatever the phase. It is paid for by the
-        /// geometry rather than by the palette: the fruit starts SEALED, so the two are never both on show until
-        /// the player has opened it, and then only along the breach. That is a far better bargain than the
-        /// white stone, which was tight against the flesh from the moment it was uncovered and stayed that way.
-        /// Five colours either way, so the block's hardest draw is unchanged.
-        /// </para>
-        /// </summary>
-        private static BallType MangoInside(float r, float ang, int i, int depth)
-        {
-            float rim = MangoRim(ang, i, depth);
-
-            //Peel: a crimson blush over a dark green shoulder, which is what a ripe mango's skin actually is.
-            if (rim - r <= MANGO_SKIN)
-                return Sector(ang, 0f, MANGO_STRIPS, new[] { BallType.Type1, BallType.Type13 });
-
-            //Stone: the woody pit.
-            if (MangoStone(r, ang, i, depth)) return BallType.Type10;
-
-            //Flesh: gold shading into orange — the one colour that says "mango" before the shape does.
-            return Sector(ang, HALF / MANGO_STRIPS, MANGO_STRIPS, new[] { BallType.Type7, BallType.Type9 });
         }
 
         #endregion

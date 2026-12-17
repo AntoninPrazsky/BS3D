@@ -481,13 +481,13 @@
       "par": 40
     },
     {
-      "file": "Mango.json",
-      "name": "Mango",
+      "file": "Kernel.json",
+      "name": "Kernel",
       "block": "The Reveal",
       "shots": 31,
       "minStars": 78,
       "ceilingStep": 6,
-      "par": 45
+      "par": 75
     },
     {
       "file": "Brilliant.json",
