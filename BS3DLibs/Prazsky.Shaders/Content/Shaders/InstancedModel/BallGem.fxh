@@ -209,7 +209,7 @@ float4 GemShade(PatternVertexShaderOutput input, bool motifCue, ColourCuePaint c
         float roll = Hash21(facet.xy * 41.3 + facet.z * 17.9 + cell.xz * 5.1 + cell.y * 2.3 + float2(identity, identity * 1.37));
         float worm = step(1 - GemGlowwormShare, roll) * smoothstep(GemGlowwormLow, GemGlowwormLow + 0.3, mirrored.y);
         //Scaled by the stone's luminance as the mirror is (GemEnvironmentFloor's note): unscaled, the same cyan on every
-        //stone lifted black's luminance from 33 to 39 and pulled brown and olive, a pair Mango hangs, from 15 dE to 11.
+        //stone lifted black's luminance from 33 to 39 and pulled brown and olive, a pair Mango hung, from 15 dE to 11.
         //And most of what a lit facet shows is the worm's light carried through the stone, in the stone's own colour (its
         //fire, as the girdle's), the rest the worm's cyan off its face (GemGlowwormFire): all cyan, the same light on red
         //and on orange made them duller twins (7.3 dE to 7.0, the chapter's tightest pair)

@@ -86,6 +86,20 @@ namespace BS3D.Tests
             Assert.Equal(new[] { "Type8/Type11" }, MergedPairs(SceneKind.NeonCity, BallStyle.Metal, old));
         }
 
+        /// <summary>
+        /// The check fires on the Cavern's gem: Mango's colours as it shipped before Kernel took its place (2026-12-17),
+        /// its peel red, its flesh orange, and both of the cavern's pairs hung together.
+        /// </summary>
+        [Fact]
+        public void TheCheckFindsTheCavernsPairs()
+        {
+            HashSet<BallType> mango = new() { BallType.Type1, BallType.Type7, BallType.Type9, BallType.Type10, BallType.Type13 };
+            Assert.Equal(new[] { "Type1/Type9" }, MergedPairs(SceneKind.Cavern, BallStyle.Gem, mango));
+
+            HashSet<BallType> blackAndSilver = new() { BallType.Type2, BallType.Type8, BallType.Type11 };
+            Assert.Equal(new[] { "Type8/Type11" }, MergedPairs(SceneKind.Cavern, BallStyle.Gem, blackAndSilver));
+        }
+
         private static HashSet<BallType> Colours(Level level)
         {
             HashSet<BallType> colours = new();
