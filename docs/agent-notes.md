@@ -20,6 +20,12 @@ Pravidla:
 
 ---
 
+## 2026-12-17 — #1380 jméno scény pod jménem kapitoly ve výběru levelu — desktop RDT-PC, Claude Code
+
+- Hotovo: pod nadpisem kapitoly stojí scéna („Aurora“ pod THE SILHOUETTES), písmem displeje 80 v `MENU_TEXT_BODY`. Scény se čtou jednou za sadu z `LevelSet.ChapterScenes`. High Scores beze změny.
+- ⚠ Řádek pageru je vysoký jako vyšší z hlavičky a šipky s ramenem. Na monitoru tak podnadpis přidal 28 jednotek, na telefonu nic. Rezerva o 28 navíc i na telefonu ořízla mřížku a stránka se zmenšila na 1,31x (cíle pod 9 mm). Rezerva proto roste jen na monitoru. Zjištěno pokusem se skrytým podnadpisem.
+- Otevřené: oko majitele (verdict-eye). THE MEADOW / Meadow a THE BIG TOP / Big Top se opakují.
+
 ## 2026-12-17 — #1349 hranice kontrastu: Aurora se čte — desktop RDT-PC, Claude Code
 
 - majitel: černou a hnědou (Anchor, Guitar, Teapot) i černou a stříbrnou (Key) na mramoru v Auroře rozliší, stříbrná je „výrazně světlejší“. Obě dvojice 7,4.
