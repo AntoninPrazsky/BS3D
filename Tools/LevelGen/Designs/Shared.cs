@@ -84,6 +84,24 @@ namespace BS3D.Tools.LevelGen
         private static float BelowGlass(int i, int depth) => (depth - 1 - i) * INV_SQRT_TWO;
 
         /// <summary>
+        /// Whether any lattice neighbour of a layout cell passes <paramref name="test"/>: its four on its own course, and the
+        /// two squares of four on the courses above and below (<c>{0,+1}²</c> from a shifted course, <c>{-1,0}²</c> from an unshifted
+        /// one), as <c>BallsMap.GetNeighboringCells</c> has them. A layout course and its field level agree in parity, since
+        /// <see cref="LevelEmitter.Emit"/> refuses an odd offset. The test is asked of cells outside the layout too.
+        /// </summary>
+        private static bool AnyNeighbour(int x, int z, int i, Func<int, int, int, bool> test)
+        {
+            if (test(x + 1, z, i) || test(x - 1, z, i) || test(x, z + 1, i) || test(x, z - 1, i)) return true;
+
+            int o = i % 2 == 1 ? 0 : -1;
+            for (int di = -1; di <= 1; di += 2)
+                for (int ox = o; ox <= o + 1; ox++)
+                    for (int oz = o; oz <= o + 1; oz++)
+                        if (test(x + ox, z + oz, i + di)) return true;
+            return false;
+        }
+
+        /// <summary>
         /// The emitter's own centred offsets, rebuilt from the raw lattice indices — the <c>x + shift - axis</c>
         /// line for line, for a design that has to read BOTH a shape and the lattice (see <see cref="ChestPart"/>
         /// and <see cref="LeanRadius"/> for the same rebuild). The shifted-level offset may be taken off the

@@ -16,20 +16,23 @@ namespace BS3D.Tools.LevelGen
         //FOSSIL AS IT SHIPS (LevelGen --play, 16 deals, 2026-12-17): 562 balls, 16 groups, four colours, cleared in 16 shots
         //(13 to 22) of 36, one deal lost at the line, 9 % of the rounds with nowhere to send the ball (the frond's green,
         //sealed and dealt from the first round). Its stone is an ellipsoid on a 29-cell crown, coloured in 3x3x3 bands that
-        //percolate into fifteen groups of 51 to 80.
-        //WHAT IS KEPT: the fern (FERN, FOSSIL_SLAB, FOSSIL_BURY), a picture of 107 balls sealed in the stone on its own stem
+        //percolate into fifteen groups of 2 to 80 (the largest 80, 72, 57 and 51).
+        //WHAT IS KEPT: the fern (FERN, FOSSIL_SLAB, FOSSIL_BURY), a picture of 107 balls (92 in Fossil, whose
+        //narrower rim clips more) sealed in the stone on its own stem
         //from the glass, so it hangs when the stone has gone.
         //WHAT IS NEW:
         //  - THE STONE HANGS BY ITS WIDEST SECTION and narrows under it (a radius of FROND_RADIUS at the glass, closing towards
         //    FROND_DROP), on 97 cells of the glass, 10.1 balls each.
         //  - TWENTY STRAIGHT STAVES, each a bulk (blue and black by turns) and a skin over it (brown and white by turns), so
         //    every group reaches the glass and a shot takes one and leaves the rest their hold.
-        //  - GLASS WINDOWS on the skin, one cell wide on the axes and the diagonals, from FROND_WINDOW_LOW to FROND_WINDOW_HIGH:
+        //  - GLASS WINDOWS on the skin, on the axes and the diagonals (one cell wide, but two on the axes of the unshifted
+        //    courses, where the axis falls between two cells), from FROND_WINDOW_LOW to FROND_WINDOW_HIGH:
         //    the door any colour opens (Kernel's button, Plumb's windows), so the frond's green has somewhere to go.
         //  ⚠ A STONE IN SMALL BLOCKS TEARS INTO ROPES. Drawn first as Fossil's ellipsoid in 2x2x2 blocks of four colours on a
         //    hash (37 groups), it hung 954 balls on 49 cells, and an eaten stone left limbs that hinged down 12 world units:
         //    2 of 16 deals lost at the line at 33 shots and the glass every 7, sag 1 of 5. Hung by its widest section and
-        //    still in blocks, 4 of 16 were lost. Staves that reach the glass took the losses to 0 and the swing to 5.
+        //    still in blocks, 4 of 16 were lost. Staves that reach the glass took the losses to 0 and the swing under 6
+        //    world units.
         //  ⚠ A TWIST WELDS STAVES OF ONE COLOUR: 0.12 radians a unit turned each stave across its neighbour over the stone's
         //    depth, and the staves two apart, one colour, joined (14 staves gave 28 groups, 18 gave 27); straight, 20 give 33.
         //  ⚠ THE EMITTER'S REPAIR GREENS A LONE STONE BALL BESIDE THE FROND: it joins a lone ball to its largest neighbouring
@@ -104,28 +107,12 @@ namespace BS3D.Tools.LevelGen
             if (i < FROND_WINDOW_LOW || i > FROND_WINDOW_HIGH) return false;
             if (FrondRim(x, z, i) < 0f) return false;
             //On the skin, where a shot can land beside it, and never touching the frond, which a pane would unseal
-            if (!FrondNeighbour(x, z, i, (nx, nz, ni) => FrondRim(nx, nz, ni) < 0f)) return false;
-            if (FrondNeighbour(x, z, i, FrondFern)) return false;
+            if (!AnyNeighbour(x, z, i, (nx, nz, ni) => FrondRim(nx, nz, ni) < 0f)) return false;
+            if (AnyNeighbour(x, z, i, FrondFern)) return false;
 
             Centred(x, z, i, FROND_GRID, out float dx, out float dz);
             float ax = MathF.Abs(dx), az = MathF.Abs(dz);
             return ax <= 0.5f || az <= 0.5f || MathF.Abs(ax - az) <= 0.5f;
-        }
-
-        /// <summary>
-        /// Whether any lattice neighbour of a cell passes <paramref name="test"/>: its four on its own course, and the two
-        /// pairs on the courses above and below (<c>{0,+1}²</c> from a shifted course, <c>{-1,0}²</c> from an unshifted one).
-        /// </summary>
-        private static bool FrondNeighbour(int x, int z, int i, Func<int, int, int, bool> test)
-        {
-            if (test(x + 1, z, i) || test(x - 1, z, i) || test(x, z + 1, i) || test(x, z - 1, i)) return true;
-
-            int o = i % 2 == 1 ? 0 : -1;
-            for (int di = -1; di <= 1; di += 2)
-                for (int ox = o; ox <= o + 1; ox++)
-                    for (int oz = o; oz <= o + 1; oz++)
-                        if (test(x + ox, z + oz, i + di)) return true;
-            return false;
         }
 
         private static BallType[,,] _frondColours;
@@ -159,7 +146,7 @@ namespace BS3D.Tools.LevelGen
                 while (open.Count > 0)
                 {
                     (int x, int z, int i) = open.Pop();
-                    FrondNeighbour(x, z, i, (nx, nz, ni) =>
+                    AnyNeighbour(x, z, i, (nx, nz, ni) =>
                     {
                         if (Stone(nx, nz, ni) && c[nx, nz, ni] == colour && seen.Add((nx, nz, ni))) open.Push((nx, nz, ni));
                         return false;
@@ -180,7 +167,7 @@ namespace BS3D.Tools.LevelGen
                             BallType own = c[x, z, i], best = own;
                             int bestGroup = 0;
                             List<BallType> around = new();
-                            FrondNeighbour(x, z, i, (nx, nz, ni) =>
+                            AnyNeighbour(x, z, i, (nx, nz, ni) =>
                             {
                                 if (Stone(nx, nz, ni) && c[nx, nz, ni] != own) around.Add(c[nx, nz, ni]);
                                 return false;
