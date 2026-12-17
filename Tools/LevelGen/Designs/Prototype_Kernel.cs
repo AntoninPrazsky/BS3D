@@ -43,8 +43,8 @@ namespace BS3D.Tools.LevelGen
         //    course, and a pane there with nothing beside it stays on the ceiling (the probe never cleared that variant).
         //  - THE KERNEL is the payoff: a lens split in two, orange on one side and blue on the other (on odd courses the
         //    middle column is blue's, so 21 orange to 25 blue), each half on its own stalk from the glass, a cell apart so the
-        //    halves never weld. Two sealed colours of six (Plumb's lesson: three of six had nowhere to go in 11 % of the
-        //    rounds).
+        //    halves never weld. Two sealed colours of six (Plumb's first draft: three of six had nowhere to go in 11 % of
+        //    the rounds; fewer sealed colours alone did not cure it, the glass button below did).
         //  - Six colours: cyan, magenta and green for the staves, yellow for the studs, orange and blue inside; the button is
         //    glass.
         //MEASURED (LevelGen, 16 deals, 2026-12-15): 390 balls, 33 groups. No budget: 30 shots (28 to 41), nowhere 4 %, hidden
