@@ -475,9 +475,9 @@
       "file": "Fossil.json",
       "name": "Fossil",
       "block": "The Reveal",
-      "shots": 36,
+      "shots": 40,
       "minStars": 76,
-      "ceilingStep": 9,
+      "ceilingStep": 8,
       "par": 40
     },
     {
