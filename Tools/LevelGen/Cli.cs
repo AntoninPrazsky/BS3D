@@ -349,8 +349,8 @@ namespace BS3D.Tools.LevelGen
                 //SPRING BEFORE SHIP since #413, on the owner's playtest: Ship rated higher difficulty than
                 //Spring and stood in front of it, which the tool's own ratio agrees with (Ship 2.45 shots a
                 //group against Spring's 4.80). One swap; nothing else in the block moved. Brilliant holds Spark's
-                //place and Cask Spring's since they replaced them (#1278).
-                Onion(), Chest(), Fossil(), Mango(), Brilliant(), Grotto(), Scales(), Cask(), Ship(), Lantern(),
+                //place and Cask Spring's since they replaced them, and Kernel Mango's (#1278).
+                Onion(), Chest(), Fossil(), Kernel(), Brilliant(), Grotto(), Scales(), Cask(), Ship(), Lantern(),
 
                 //7. THE MOON - "The Quarry". Chunky lattice-aligned blocks of colour, and no plate to trigger
                 //anywhere: every shot is a shot at a handful of balls. Three plain bodies teach the tile, then
@@ -570,8 +570,8 @@ namespace BS3D.Tools.LevelGen
             //never into the set - played with the Game's `levelfile=`, hung with `--sagfile=`, walked with
             //`--arrivalfile=` - so nothing the campaign counts (unlocks, blocks, ScoreSim's ceilings) moves.
             //The Concertina (#1290) is the owner's glass core, drawn so that it can be played: Prototype_Concertina.cs.
-            //Plumb, Kernel and Bulb (#1278) are the Cavern's redraws still played in Scales', Mango's and Onion's entries.
-            Design[] prototypes = { Butterfly(), Concertina(), Plumb(), Kernel(), Bulb() };
+            //Plumb and Bulb (#1278) are the Cavern's redraws still played in Scales' and Onion's entries.
+            Design[] prototypes = { Butterfly(), Concertina(), Plumb(), Bulb() };
 
             string campaignDir = LevelEmitter.OutDir;
             LevelEmitter.OutDir = Path.Combine(campaignDir, PROTOTYPES_DIR);

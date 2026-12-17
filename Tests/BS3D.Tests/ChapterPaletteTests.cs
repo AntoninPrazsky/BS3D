@@ -35,11 +35,11 @@ namespace BS3D.Tests
         };
 
         /// <summary>
-        /// Levels that hang a merged pair and are being redrawn (#1278): Kernel stands in Mango's place, waiting for the
-        /// owner's play (Cask took Spring's on 2026-12-17). Each must still be shipped and still hang the pair, so its
-        /// entry goes when the level leaves the set; one the owner keeps is recoloured instead.
+        /// Levels that hang a merged pair and are being redrawn (#1278): none since Kernel took Mango's place (2026-12-17),
+        /// as Cask took Spring's. Each must still be shipped and still hang the pair, so its entry goes when the level
+        /// leaves the set; one the owner keeps is recoloured instead.
         /// </summary>
-        internal static readonly string[] BeingRedrawn = { "Mango.json" };
+        internal static readonly string[] BeingRedrawn = { };
 
         [Theory]
         [MemberData(nameof(Shipped.LevelFileNames), MemberType = typeof(Shipped))]

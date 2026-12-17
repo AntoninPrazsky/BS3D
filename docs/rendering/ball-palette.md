@@ -36,7 +36,7 @@ How the figures were taken: `Thirteen_Colors scene=<s> sky=<n> balls=<style> nop
 | Desert | desert, 6, beach | black/silver 7.6, white/yellow 11.6, red/orange 12.6 | none |
 | Mountains | mountain, 8, ice | white/silver 12.8, yellow/olive 13.0, red/brown 13.9 | none |
 | Aurora | aurora, 13, marble | black/brown 7.4, black/silver 7.4, blue/navy 8.2 | none |
-| Cavern | cavern, 13, gem | **black/silver 6.1, red/orange 7.4**, black/brown 8.5 (both rows, below) | Mango (red/orange; being redrawn, #1278) |
+| Cavern | cavern, 13, gem | **black/silver 6.1, red/orange 7.4**, black/brown 8.5 (both rows, below) | none (Mango, which hung red/orange, is Kernel's place since #1278) |
 | Neon City | neon, 16, metal | **black/silver 6.9**, blue/silver 12.4, yellow/olive 15.5 | none |
 | Big Top | circus, 13, wool | black/silver 8.1, red/orange 8.2, white/yellow 10.7 | none |
 
