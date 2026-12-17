@@ -202,8 +202,10 @@ float4 GemShade(PatternVertexShaderOutput input, bool motifCue, ColourCuePaint c
         //pattern: rolled off WHICH ball it is (the instance's seed: the body's handle, a round's serial, a map cell), never
         //off where it is. ⚠ The first build rolled it off the centre rounded to a quarter unit, and a ball that moved rolled
         //again every quarter unit it went: the rounds in the walking gun, the shot and the swinging cluster flashed white
-        //faces on and off (#1382, the owner's eye). The seed is scrambled first, so seeds side by side roll apart.
-        float identity = frac(input.Seed * 0.6180339887) * 97.0;
+        //faces on and off (#1382, the owner's eye). The seed is scrambled first, so seeds side by side roll apart, and
+        //rounded before that: it is a whole number on every instance, but a varying need not carry a constant to its last
+        //bit on every card, and a hash reads one ulp off as another ball (cyan speckle inside a facet).
+        float identity = frac(floor(input.Seed + 0.5) * 0.6180339887) * 97.0;
         float roll = Hash21(facet.xy * 41.3 + facet.z * 17.9 + cell.xz * 5.1 + cell.y * 2.3 + float2(identity, identity * 1.37));
         float worm = step(1 - GemGlowwormShare, roll) * smoothstep(GemGlowwormLow, GemGlowwormLow + 0.3, mirrored.y);
         //Scaled by the stone's luminance as the mirror is (GemEnvironmentFloor's note): unscaled, the same cyan on every

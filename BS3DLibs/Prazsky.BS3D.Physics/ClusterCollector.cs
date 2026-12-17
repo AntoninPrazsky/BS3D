@@ -312,8 +312,9 @@ namespace Prazsky.BS3D.Physics
                 _shutterSeconds > 0f ? (ball.BallReference.Velocity.Linear * _shutterSeconds).ToXna() : Vector3.Zero,
                 _shutterSeconds > 0f ? (ball.BallReference.Velocity.Angular * _shutterSeconds).ToXna() : Vector3.Zero,
                 vanish, squash != 0f ? ball.ArrivalAxis.ToXna() : Vector3.Zero, squash,
-                //Which ball it is (#1382): its body, the one thing about it that does not change from the barrel's
-                //mouth to the drain. Never its position: a look rolled off where a ball is rolls again as it moves.
+                //Which ball it is (#1382): its body, the one thing about it that does not change from the muzzle to
+                //the drain (in the magazine a round is its Magazine.Serial, so its look changes once, as it is fired).
+                //Never its position: a look rolled off where a ball is rolls again as it moves.
                 ball.BallReference.Handle.Value);
         }
 
