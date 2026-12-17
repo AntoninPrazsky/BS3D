@@ -111,8 +111,8 @@ namespace BS3D.Screens
         private const float PREVIEW_LIFT = 0.42f;
 
         //The page's own factor on top of the menu scale (#496). The menu scales by HEIGHT (MENU_DESIGN_HEIGHT), so
-        //this page keeps the same share of the frame's height at every aspect - 62 % of it in the chapter view,
-        //measured at 1920x1080 and at 3840x1600 alike - and on the owner's 2.4:1 monitor that share read as a
+        //this page kept the same share of the frame's height at every aspect - 62 % of it in the chapter view when #496
+        //measured it at 1920x1080 and at 3840x1600 alike - and on the owner's 2.4:1 monitor that share read as a
         //tall, narrow block with the preview squeezed above it: "lower and less wide, and more of the map
         //would show". So the page's geometry - tiles, pips, arrows, spacing, the header's width - shrinks by
         //16:9 over the frame's aspect, clamped: exactly 1 at 16:9 and 16:10 (#472's layout untouched), 0.74 at
@@ -137,12 +137,14 @@ namespace BS3D.Screens
         private const int CHAPTER_SURROUNDINGS = 1010;
 
         //What #1380's line under the chapter's name added to CHAPTER_SURROUNDINGS on a monitor. The pager row is as tall as
-        //the taller of its header and an arrow over its shoulder (250): the header was 190 (the heading's 124, a gap and the
-        //readout's 58) and is 278 with the scene's line and its gap, so the row grew by 28. Measured: the plate's top rose
-        //14 px at 1920x1080 and 17 at 3840x1600. ⚠ Not on the panel's layout, whose arrows (PANEL_ARROW_SIZE) stand taller
-        //than the header with the line: the row did not grow there, and reserving the 28 anyway cut the grid's scroller
-        //by a few pixels on the phone's screen, which fitted the whole page at 1.31x rather than the menus' 1.33x and put
-        //its targets under PHONE_TARGET's 9 mm.
+        //the taller of its header and an arrow over its shoulder (250: the slab's 160, a gap of 10 and the prompt's line of
+        //80): at 16:9 the header was 190 (the heading's 124, a gap and the readout's 58) and is 278 with the scene's line
+        //and its gap, so the row grew by 28; at 2.4:1 the gaps are fitted and it grew by 24, so the figure is the most it
+        //grows. Measured: the plate's top rose 14 px at 1920x1080 and 17 at 3840x1600. ⚠ Not on the panel's layout, whose
+        //arrow over its shoulder is taller than the header with the line (PANEL_ARROW_SIZE's 205, the gap and the prompt
+        //at the enlarged body's 108): the row did not grow there, and reserving the 28 anyway cut the grid's scroller by a
+        //few pixels on the phone's screen, which fitted the whole page at 1.31x rather than the menus' 1.33x and put its
+        //targets under PHONE_TARGET's 9 mm.
         private const int SCENE_LINE_GROWTH = 28;
 
         /// <summary>What the chaptered page needs around its grid, on the layout it is built for.</summary>
@@ -253,11 +255,6 @@ namespace BS3D.Screens
         private readonly List<Label> _tileScores = new();
         private readonly List<PipGlyph> _pips = new();
         private Label _chapterName, _chapterScene, _chapterLine, _totalStars, _detail;
-
-        //The scene each chapter is played in, keyed by its first entry (#1380). LevelSet.ChapterScenes reads one level file
-        //a chapter, so it is read once a set, not on every rebuild of the tree; ScenePage keeps its own the same way.
-        private Dictionary<int, SceneKind> _chapterScenes;
-        private LevelSet _scenesFor;
 
         //The level each tile SLOT is currently showing, -1 for a slot this chapter does not reach (chapters
         //need not be the same length, so the grid is built for the longest and the surplus tiles are hidden).
@@ -1084,7 +1081,7 @@ namespace BS3D.Screens
 
         /// <summary>
         /// The grid of tiles, in the scroller both shapes of the page keep. <b>The chaptered page does not
-        /// scroll in practice</b> — ten tiles in two rows sit well inside what <see cref="CHAPTER_SURROUNDINGS"/>
+        /// scroll in practice</b> — ten tiles in two rows sit well inside what <see cref="ChapterSurroundings"/>
         /// leaves, so no bar appears — but the scroller stays, because a chapter is as long as an author makes
         /// it and a set with thirty in one run must still be reachable. It costs nothing when it is not needed
         /// and it is what the pad's own scroll-into-view (#245) hangs off.
@@ -1433,21 +1430,24 @@ namespace BS3D.Screens
             return starts.ToArray();
         }
 
-        /// <summary>Each chapter's scene by its first entry, read once for the set the game is playing (#1380).</summary>
-        private Dictionary<int, SceneKind> ChapterScenes()
+        /// <summary>
+        /// The scene the chapter starting at <paramref name="first"/> is played in (#1380), from the game's copy of
+        /// <see cref="LevelSet.ChapterScenes"/>, which the front end's launch roll has usually read already: it opens one
+        /// level file a chapter and is read once a set. False for a chapter whose first level names no scene.
+        /// </summary>
+        private bool TryChapterScene(int first, out SceneKind scene)
         {
-            LevelSet set = Game.LevelSet;
-            if (_chapterScenes != null && ReferenceEquals(set, _scenesFor)) return _chapterScenes;
+            IReadOnlyList<(int First, SceneKind Scene)> scenes = Game.ChapterScenes;
 
-            _scenesFor = set;
-            _chapterScenes = new Dictionary<int, SceneKind>();
+            for (int i = 0; i < scenes.Count; i++)
+                if (scenes[i].First == first)
+                {
+                    scene = scenes[i].Scene;
+                    return true;
+                }
 
-            //The chapter-to-scene mapping has one home, LevelSet.ChapterScenes, which the Scene page and the front end read too
-            if (set != null)
-                foreach ((int first, SceneKind scene) in set.ChapterScenes())
-                    _chapterScenes[first] = scene;
-
-            return _chapterScenes;
+            scene = default;
+            return false;
         }
 
         /// <summary>The last entry of chapter <paramref name="chapter"/>, inclusive.</summary>
@@ -1539,7 +1539,7 @@ namespace BS3D.Screens
             _chapterName.Text = (Game.LevelBlockName(first) ?? "LEVEL").ToUpperInvariant();
 
             //A chapter whose first level names no scene (or cannot be read) has no subtitle, and its line goes
-            bool hasScene = ChapterScenes().TryGetValue(first, out SceneKind scene);
+            bool hasScene = TryChapterScene(first, out SceneKind scene);
             _chapterScene.Text = hasScene ? SceneRenderer.SceneName(scene) : string.Empty;
             _chapterScene.Visible = hasScene;
 
