@@ -11,11 +11,11 @@ thumb: /img/blog/thumbs/five-out-of-five-blind.jpg
   <figcaption>Juggler, in the Big Top. The first brief below was written for this chapter.</figcaption>
 </figure>
 
-Every level of Bubble Shooter 3D has its own music, generated at home on a graphics card. Choosing the model that writes it took two blind tests. The first found no winner. In the second, one model won every pair, and four of those pairs are below.
+The music of Bubble Shooter 3D is generated at home, on a graphics card. Choosing the model that writes it took two blind tests. The first found no winner. In the second, one model won every pair, and four of those pairs are below.
 
 ## Take the test
 
-Each pair is the first minute of two renders of one brief, without vocals, matched in loudness so that the louder one cannot win. Pick the one you would rather hear in a game, then open the answer. Antonín heard the whole two minutes, and his note is under each.
+Each pair is the first minute of two instrumental renders of one brief, matched in loudness so that the louder one cannot win. Pick the one you would rather hear in a game, then open the answer. Antonín heard the whole two minutes, and his note is under each; he heard only letters, and the models' names stand in his notes where he wrote A or B.
 
 <figure class="grid grid-2">
   <div class="cell"><audio controls preload="none" src="/audio/blog/five-out-of-five-blind/bigtop-clowns-a.mp3" aria-label="Big Top, clowns: version A"></audio><span class="cell-label">A</span></div>
@@ -43,9 +43,9 @@ Each pair is the first minute of two renders of one brief, without vocals, match
 
 ## Four versions, no winner
 
-Until December every recording in the game came from ACE-Step 1.5, a model of two billion parameters in its fast "turbo" form ([how we chose between its renders](/blog/music-made-at-home-chosen-by-measurement/)). Antonín turned tracks down as amateurish, out of tune or repetitive, and each time we fixed the brief, never the model.
+Until December all of the game's generated music came from ACE-Step 1.5, a model of two billion parameters in its fast "turbo" form ([how we chose between its renders](/blog/music-made-at-home-chosen-by-measurement/)). Antonín turned tracks down as amateurish, out of tune or repetitive, and each time we fixed the brief, never the model.
 
-In November we put it against its bigger and slower relatives: the 2B and the 4B XL, each as turbo and as the slower "sft", four hidden versions of five briefs. Antonín picked a best and a worst for each. The turbo was best twice and never worst, the 2B sft best twice and worst three times, XL turbo best once and worst once, XL sft never best. Five picks on one seed each name no winner, and do not prove the four equal. We kept the turbo.
+In November we put four hidden versions of five briefs side by side, the turbo among them: the 2B and the bigger 4B XL, each as turbo and as the slower "sft". Antonín picked a best and a worst for each. The turbo was best twice and never worst, the 2B sft best twice and worst three times, XL turbo best once and worst once, XL sft never best. Five picks on one seed each name no winner, and do not prove the four equal. We kept the turbo.
 
 ## One model, five pairs
 
@@ -53,4 +53,4 @@ ACE Music V1 Flash, from the same authors, appeared on 11 December. It runs on o
 
 It would not take tempo and key from the description alone: of 15 renders, none planned both as asked, and an 84 BPM punk brief came out at 176. Passed as settings of their own, all 15 matched.
 
-Antonín chose Flash on all five briefs (the fifth, the punk, is not here), and said it had never happened in a blind test before: it sounds more professional and more human, it develops and has different parts, and he did not feel, as with the turbo, that "something should change now". Then all seventy levels of the game's seven chapters were rendered again with it, and he picked every loop by ear. Their music is generated with [ACE Music](https://acemusic.ai).
+Antonín chose Flash on all five briefs (the punk brief is not here), and said it had never happened in a blind test before: it sounds more professional and more human, it develops and has different parts, and he did not feel, as with the turbo, that "something should change now". Then the music of seven chapters, seventy levels, was rendered again with it, and he picked every loop by ear; the other chapters still play the turbo's. Their music is generated with [ACE Music](https://acemusic.ai).
