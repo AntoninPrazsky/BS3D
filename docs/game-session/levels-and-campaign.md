@@ -86,7 +86,7 @@ The `block` field gives the order: the Meadow, Gallery, Coil, Tower, Silhouettes
 | 48 Coronet | 26, 5 | 42, 8 | 21 (18 to 25) | 1 | 12, 18 |
 | 49 Guitar | 28, 6 | 40, 8 | 24 (21 to 26) | 1 | 18, 21 |
 | 50 Anchor | 33, 7 | 46, 9 | 29 (24 to 33) | 2 | 25 to 29 |
-| 55 Brilliant (Spark's place) | 28, 7 | 42, 8 | 24 (19 to 27) | 0 | |
+| 55 Brilliant (Spark's place) | 28, 6 | 42, 8 | 24 (19 to 28) | 0 | |
 | 58 Cask (Spring's place) | 40, 8 | 48, 9 | 35 (28 to 38) | 0 | |
 | 121 Ziggurat (kept) | 32, 6 | 52, 7 | 28 (26 to 31) | 0 | two clears and a loss at the line in 71 shots |
 | 122 Trophy (kept) | 28, 6 | 58, 8 | 24 (18 to 27) | 2 | two clears in 39 shots |

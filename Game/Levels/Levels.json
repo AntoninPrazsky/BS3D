@@ -486,7 +486,7 @@
       "block": "The Reveal",
       "shots": 31,
       "minStars": 78,
-      "ceilingStep": 7,
+      "ceilingStep": 6,
       "par": 45
     },
     {
@@ -495,7 +495,7 @@
       "block": "The Reveal",
       "shots": 28,
       "minStars": 79,
-      "ceilingStep": 7,
+      "ceilingStep": 6,
       "par": 70
     },
     {
