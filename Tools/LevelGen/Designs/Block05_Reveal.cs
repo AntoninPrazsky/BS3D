@@ -280,9 +280,10 @@ namespace BS3D.Tools.LevelGen
             Music = MUSIC_REVEAL,
                 Balls = BALLS_REVEAL,
             //31 and the glass every 7 since #1278 (36 and 7 before), while the prototype Kernel is played under this entry:
-            //the play probe clears it in 28 (24 to 32) since its button is glass, and a budget is the probe's median and three
+            //the play probe clears it in 28 (24 to 32) since its button is glass, and a budget is the probe's median and three,
+            //the glass stepping five times over it
             Shots = 31,
-            CeilingStep = 7,
+            CeilingStep = 6,
             //The stone and its stalk, inside the peel (which MangoInside paints over whatever stands under the skin)
             Payoff = (x, z, r, ang, i, depth) => MangoRim(ang, i, depth) - r > MANGO_SKIN && MangoStone(r, ang, i, depth),
             Occupied = (r, ang, i, depth) => r <= MangoRim(ang, i, depth),
@@ -432,10 +433,10 @@ namespace BS3D.Tools.LevelGen
             Sky = 13,
             Music = MUSIC_REVEAL,
             Balls = BALLS_REVEAL,
-            //The play probe clears it in 25 (19 to 34), and a budget is the probe's median and three (#1278); 42 and 8
-            //were Spark's
+            //The play probe clears it in 25 (19 to 34), and a budget is the probe's median and three (#1278), the glass
+            //stepping five times over it; 42 and 8 were Spark's
             Shots = 28,
-            CeilingStep = 7,
+            CeilingStep = 6,
             Payoff = (x, z, r, ang, i, depth) => BrilliantPart(x, z, i) is 2 or 3,   //the star and its threads, as Spark's
             OccupiedBlock = (x, z, i, depth) => BrilliantPart(x, z, i) != 0,
             BlockColour = BrilliantColour,
@@ -936,7 +937,7 @@ namespace BS3D.Tools.LevelGen
 
         /// <summary>
         /// The tube in two facet colours and the scale in three of its own. The facets are cut by the SIGNS
-        /// of dx and dz with opposite facets sharing a colour, the shipped Spark's rule and for its
+        /// of dx and dz with opposite facets sharing a colour, the rule Spark's facets were cut by and for its
         /// reason: two sheets of a colour that touch nowhere are two groups, and neither is load-bearing
         /// for the other.
         /// </summary>

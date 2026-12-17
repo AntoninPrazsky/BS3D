@@ -52,8 +52,8 @@ namespace BS3D.Tools.LevelGen
         //the owner's rule): 13 of 16 cleared in 29 (26 to 33), three ran out of shots, nowhere 5 %. Sag 0 of 5. One storey
         //deeper with a third row of studs it was 35 groups, but a lottery (25 to 53) and the line crossed: kept shallow.
         //WITH THE GLASS BUTTON (2026-12-17): 32 groups. At 33 shots all 16 cleared in 28 (24 to 32), nowhere 0 %, hidden 0 %,
-        //the line never nearer than 5.5; at 31 (the probe's median and three) 15 of 16 in 28 (24 to 30), one ran out of
-        //shots. Sag 0 of 5.
+        //the line never nearer than 5.5; at 31 (the probe's median and three) and the glass every 6 (the budget over five)
+        //15 of 16 in 28 (24 to 30), one ran out of shots, the line never nearer than 5.4. Sag 0 of 5.
         private const byte KERNEL_GRID = 17;
         private const byte KERNEL_DEPTH = 8;
 
@@ -95,7 +95,7 @@ namespace BS3D.Tools.LevelGen
             Music = MUSIC_REVEAL,
             Balls = BALLS_REVEAL,
             Shots = 31,
-            CeilingStep = 7,
+            CeilingStep = 6,
             Payoff = (x, z, r, ang, i, depth) => KernelPart(x, z, i, depth) is 3 or 4,   //the kernel and its stalks
             OccupiedBlock = (x, z, i, depth) => KernelPart(x, z, i, depth) != 0,
             BlockColour = KernelColour,
