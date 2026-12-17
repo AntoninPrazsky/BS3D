@@ -552,6 +552,17 @@ namespace BS3D.Screens
         protected static int CapHeightOf(FontStashSharp.SpriteFontBase font) => (int)MathF.Round(font.LineHeight * ANTON_CAP_OF_LINE);
 
         /// <summary>
+        /// The empty bands of a display-face line in pixels (Anton's, off its own tables, as <see cref="CapHeightOf"/>):
+        /// above its capitals' tops, and below its baseline. A line's box holds both and its ink neither, so a stack whose gap
+        /// is between boxes sets two lines of this face further apart than their gap says: the level picker's scene under
+        /// its chapter's name is set by the gap their ink leaves instead (#1380).
+        /// </summary>
+        protected static float SpaceAboveCapsOf(FontStashSharp.SpriteFontBase font) => font.LineHeight * ANTON_ABOVE_CAPS_OF_LINE;
+
+        /// <inheritdoc cref="SpaceAboveCapsOf"/>
+        protected static float SpaceBelowBaselineOf(FontStashSharp.SpriteFontBase font) => font.LineHeight * ANTON_BELOW_BASELINE_OF_LINE;
+
+        /// <summary>
         /// A checkbox (#816): a menu button around a <see cref="CheckGlyph"/> and the label beside it, so it is a member of
         /// the menu's button family in all but its content. The slab, the brushes the pad's focus swaps, the click sound,
         /// the pad's entry and #800's haptics all come with <see cref="MenuButton(Widget, Action)"/>. For a row with two
@@ -590,8 +601,12 @@ namespace BS3D.Screens
 
         //Anton's capitals as a fraction of its line, off the face's own tables: sCapHeight 1760 units in a line of
         //ascent 2409 + descent 674 (no line gap). Taken of the line rather than the em, so it holds whichever of the two
-        //FontStashSharp sizes a font by
-        private const float ANTON_CAP_OF_LINE = 1760f / (2409f + 674f);
+        //FontStashSharp sizes a font by. The bands either side of the capitals are the rest of the line: the ascent over
+        //the capitals' tops, and the descent under the baseline
+        private const float ANTON_LINE = 2409f + 674f;
+        private const float ANTON_CAP_OF_LINE = 1760f / ANTON_LINE;
+        private const float ANTON_ABOVE_CAPS_OF_LINE = (2409f - 1760f) / ANTON_LINE;
+        private const float ANTON_BELOW_BASELINE_OF_LINE = 674f / ANTON_LINE;
 
         protected Button FrontEndEntry(string text, Action onClick) => Game.FrontEndEntry(text, onClick);
 
