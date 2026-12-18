@@ -20,6 +20,17 @@ Pravidla:
 
 ---
 
+## 2026-12-18 — #1278 #1384 #1383 #1363 Casket, Brig, Lamp povýšeny; jiskry v drahokamech; lem mince — desktop RDT-PC, Claude Code
+
+- majitel (stránka 17. 12., uzavřená; další verdikty jdou na novou stránku „BS3D: verdikty 18. 12.“):
+  - Casket, Brig a Lamp: povýšit (59b20a2f, opravy po kontrole 2820ff42);
+  - Bulb, Frond, Druse: upravit, nuda, svislé pruhy ke sklu a žádná fyzika;
+  - #1363 OK (datum 18. 12., 3767597d; vydá sám přes `Web\publish.ps1`);
+  - #1383: lem i kolem mince (dda23d75).
+- #1384 (b692fe98): světlušky v plošce drahokamu jsou bod, ne celá ploška. Celá svítící ploška četl jako bílý hranatý reflektor.
+- ⚠ Rig kapitoly: jiskry posunuly černou/hnědou na 7,0, mezi čáry. Žádný jeskynní level ji nevěší.
+- Otevřené: #1384 a #1383 na nové stránce; přepracovat Bulb, Frond, Druse; pořadí kapitoly.
+
 ## 2026-12-18 — #1278 jeskyně celá překreslená: Plumb povýšen, Druse, Casket, Brig, Lamp na stránce; #1382 OK — desktop RDT-PC, Claude Code
 
 - majitel: Plumb povýšit (úroveň 57 místo Scales, 9e0d0a36), #1382 OK (zavřeno).
