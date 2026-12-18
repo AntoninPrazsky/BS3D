@@ -571,8 +571,9 @@ namespace BS3D.Tools.LevelGen
             //never into the set - played with the Game's `levelfile=`, hung with `--sagfile=`, walked with
             //`--arrivalfile=` - so nothing the campaign counts (unlocks, blocks, ScoreSim's ceilings) moves.
             //The Concertina (#1290) is the owner's glass core, drawn so that it can be played: Prototype_Concertina.cs.
-            //Bulb, Frond and Druse (#1278) are the Cavern's redraws still played in Onion's, Fossil's and Grotto's entries,
-            //to be reworked: the owner found all three dull, nothing swinging and no tension (2026-12-18).
+            //Bulb, Frond and Druse (#1278) are the Cavern's redraws still played in Onion's, Fossil's and Grotto's entries.
+            //The owner found all three dull, nothing swinging and no tension (2026-12-18): Bulb's third round hangs small
+            //bulbs on strings round it; Frond and Druse are still to be reworked.
             Design[] prototypes = { Butterfly(), Concertina(), Bulb(), Frond(), Druse() };
 
             string campaignDir = LevelEmitter.OutDir;
