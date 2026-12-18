@@ -157,7 +157,7 @@ namespace BS3D.Tools.LevelGen
             Occupied = (r, ang, i, depth) => RopeStrand(r, ang, i) != 0,
             //Courses along each strand rather than an ink per strand: a whole strand in one ink is a group of
             //sixty and a third of the level goes on one ball. The course is rolled by TWO against four inks and
-            //the strand index by one, which is Lantern's rule and the same arithmetic: neighbouring strands
+            //the strand index by one, which is SectorIndex's rule (the shipped Lantern's) and the same arithmetic: neighbouring strands
             //differ by one at every level, and a strand meeting its neighbour ACROSS a course boundary differs
             //by one or three. Rolled by one instead — which is what this shipped with first — that diagonal
             //neighbour is the same ink, and the three courses of a colour fuse into one group of 64.

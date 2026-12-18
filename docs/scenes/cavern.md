@@ -20,7 +20,7 @@ The eleventh `SceneKind`, one of the sky-replacing scenes ([The sky-replacing fa
 ## Built off the frame
 
 - **Nothing is built until a host selects the scene.** The Game's `SetScene` (and its startup pick, once the renderer exists) calls `SceneRenderer.Prepare`, which starts the hall's placement on a worker thread and then the arrays of the detail the renderer draws; every query that needs the hall starts it too (the Testbed and the editor start it with their first draw). A launch that never shows the cavern builds nothing. The log says `[cavern] hall placed off the frame in N ms` (about 430 ms on the desktop) and `[cavern] fine meshes built off the frame in N ms` (about 870).
-- **The first frame of the cavern waits for whatever is not done.** From the menu the build has the time the page and the level take to come up; a direct `level=Chest` start draws its first frame about 1.3 s after `SetScene`, the hall's whole build. A caller that asks for `SceneRenderer.CavernChamber` sooner waits for the placement alone.
+- **The first frame of the cavern waits for whatever is not done.** From the menu the build has the time the page and the level take to come up; a direct start of a Cavern level draws its first frame about 1.3 s after `SetScene`, the hall's whole build (measured on Chest, level 52 until #1278). A caller that asks for `SceneRenderer.CavernChamber` sooner waits for the placement alone.
 - **The outline a ball stops against follows the placement** (`CavernSolids`, #1344: `[cavern] outline built off the frame in N ms`, 57-97 on the desktop), and a level that starts before it is done waits for it. Every host that prepares the cavern builds it, the editor included, which has no use for it: the price of its being ready when a level starts. ⚠ Its shell and its bed stand on **every other point of the fine drawn mesh** (`SHELL_CELLS` and `BED_CELLS` are half of `Detail.Fine`'s 176 and 300), so a change to the fine detail's cells is a change to make there too; `SceneSolidsTests` measures the collider against the drawn rock and bed. What it holds and what it leaves out: "The scenery's colliders" in `docs/game-session/physics-in-the-game.md`.
 - **The arrays are let go once they are buffers.** The other detail is built only when a tier change first wants it, and until it is ready the frame keeps drawing the detail it has, so a change of tier is never a hitch.
 - **Two details** (`CavernGeometry.Detail`, chosen per draw by `SceneRenderer.FineMeshes`): High and Ultra's (176 cells along a cube face's edge, about 311 000 rock vertices with the islands' cells, every stalactite, formations 14 facets round) and Low and Medium's (104 cells, the stalactites under 8 units left out, 9 facets).
@@ -95,11 +95,11 @@ The cavern's chapter hangs cut gems. A cut stone glitters with what it mirrors, 
 
 | Pose | Tier | Before | This hall |
 |---|---|---|---|
-| `level=Chest` (the play pose) | High | 7.18 ms | 6.69 ms |
-| `level=Chest` | Ultra | 7.18 | 6.71 |
+| Chest, level 52 until #1278 (the play pose) | High | 7.18 ms | 6.69 ms |
+| Chest | Ultra | 7.18 | 6.71 |
 | `level=Eleven`, after its intro | High | 7.05 | 6.71 |
-| `level=Chest` | Medium | 6.19 | 4.76 |
-| `level=Chest` | Low | 3.69 | 3.57 |
+| Chest | Medium | 6.19 | 4.76 |
+| Chest | Low | 3.69 | 3.57 |
 
 - The chapter intro peaks at about 11.4 ms on its last leg, over the island, where the analytic pass peaked at 11.2.
 - **The geometry**: about 311 000 rock vertices and 356 000 formation triangles at the fine detail (the `[cavern]` log line); everything opaque is drawn twice, once mirrored. The Potato path's hall is about 51 000 vertices a frame in 15 draws.

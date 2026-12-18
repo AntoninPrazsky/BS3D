@@ -30,8 +30,8 @@ namespace Prazsky.BS3D.GameStructure
     /// so the placement puts the shot in whichever free cell beside it is nearest, sealed or not, and when there is none,
     /// in the nearest free cell beside its neighbours (<see cref="BallsMap.TryFindEmptyCellNextTo"/>, then
     /// <see cref="BallsMap.TryFindEmptyCellInSecondRing"/>). Every one of them counts, wherever the contact was.
-    /// On the shipped levels at their start the rule shuts out the hold of a reveal level and little else: Chest's white
-    /// lines a sealed hold, so a white round there has nowhere to score (<c>MatchReachTests</c>).</description></item>
+    /// On the shipped levels at their start the rule shuts out the hold of a reveal level and little else: Geode's crystal
+    /// hangs sealed in its hollow, so a cyan round there has nowhere to score (<c>MatchReachTests</c>).</description></item>
     /// <item><description><b>A special a landing sets off or turns counts as somewhere to score</b> without asking what it
     /// would do: glass takes the shot's colour and may complete a group through itself, and a bomb, a zap and an acid go off
     /// and take balls, which the keeper pays as destroyed. Only the kinds a landing does nothing to are walked past

@@ -83,8 +83,8 @@ namespace BS3D.Tools.LevelGen
         //and nothing else touches the glass, so whatever that layer is made of decides the level: one colour
         //there and the first matching ball takes everything. A sphere narrows to a point up there, which is the
         //trap OnionShell answers by RE-COLOURING each level by its own radius - measured, Onion's anchor layer is
-        //16 cells in two colours. Answer it with the SILHOUETTE instead and the colouring is free: Chest's lid is
-        //49 cells in four colours.
+        //16 cells in two colours. Answer it with the SILHOUETTE instead and the colouring is free: the shipped
+        //Chest's lid was 49 cells in four colours.
         //
         //THE PAYOFF MUST HANG ON ITS OWN, and this is the one no gate can see, because Validate only reads the
         //layout as authored. Measured off the emitted files: keep only Onion's green heart and all 161 balls of
