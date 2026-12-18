@@ -1,6 +1,6 @@
 ---
 title: Five out of five, blind
-date: 2026-12-17T12:00:00Z
+date: 2026-12-18T12:00:00Z
 topics: [Music, Measurement]
 summary: "A blind test of four versions of our music model found no winner. A month later a new model won every pair, and four of those pairs are here to try before the answer."
 thumb: /img/blog/thumbs/five-out-of-five-blind.jpg
