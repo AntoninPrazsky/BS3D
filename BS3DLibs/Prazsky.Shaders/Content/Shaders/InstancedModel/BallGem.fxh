@@ -94,35 +94,40 @@ static const float GemFacetFadeEnd = 0.16;
 //to mirror is the glowworms on the vault, a field of cold cyan points in the dark. Lit only by the shafts and the
 //crystals, the gems were evenly bright beads in a cave that sparkles. So a facet holds a worm or does not, rolled per
 //FACET (its cell of the gem's own cut, `facet` below), per BALL (which ball it is, its seed) and per coarse cell of the
-//direction the ball mirrors. A facet that holds one lights a SPARKLE, a small point at a place of its own inside the
-//facet, so the point turns with the ball, and as it turns or the eye moves the mirrored cell changes and the light snaps
-//to other faces, as the key's glint does. Only the vault, high in the mirrored sky, holds worms.
-//⚠ Rolled per cell of the MIRRORED direction alone it drew a dust of cyan dashes over every ball: at the play size the
-//facets have faded out of the normal (GemFacetFadeStart), the mirror turns smoothly across the ball, and the cells cut it
-//anywhere. The facet's cell is in object space and does not fade.
+//direction the eye sees the ball from. A facet that holds one lights a SPARKLE, a small point at a place of its own
+//inside the facet, so the point turns with the ball; as it turns, other faces come to mirror the vault, which alone holds
+//worms (high in the mirrored sky, per pixel and smooth), and as the eye moves round the ball its cell changes and the
+//worms are rolled again.
+//⚠ NOTHING THE ROLL IS KEYED ON MAY CHANGE ACROSS A FACET. At the play size the facets have faded out of the normal
+//(GemFacetFadeStart) and the mirror turns smoothly across the ball, so a cell of the MIRRORED direction is a sliver of a
+//few pixels: rolled per such cell alone it drew a dust of cyan dashes over every ball, and rolled per facet and such a cell
+//(#1384's first sparkle) a point lit only where its own sliver lay and fell in pieces along the cells' straight edges (a
+//median of 2 pixels lit on the palette row, against 5 since). The facet's cell is in object space and does not fade;
+//the view's cell is taken from the ball's centre, so it is one over the whole ball.
 //⚠ The first build lit the WHOLE facet, uniform and hard-edged: the cut is a cube lattice, so a facet is near square, and
 //on a pale stone the light tonemaps near white. The owner read it as a white square lamp on the ceiling, which the cave
 //does not have, never as glowworms (#1384): a point light mirrored in a flat face is a point.
-//GemGlowworms is how bright a lit facet is (CavernLightingConfig.GemGlowworms), 0 (skipped behind its [branch]) in
-//every other scene; GemGlowwormColour the worms' own colour (CavernAirConfig.GlowwormColor).
+//GemGlowworms is how bright a worm is (CavernLightingConfig.GemGlowworms; its sparkle shows it GemSparkleGain times
+//over), 0 (skipped behind its [branch]) in every other scene; GemGlowwormColour the worms' own colour (CavernAirConfig.GlowwormColor).
 float GemGlowworms;
 float3 GemGlowwormColour;
 
-//Cells of the mirrored direction a unit (coarse: a ball turns through a few as it swings), the share of facets that
-//hold a worm in each (a twentieth while a whole facet lit; a point is small, and twice as many read as a cave of worms,
-//#1384), and the mirrored height where the vault's worms begin
+//Cells of the direction the ball is seen from, a unit (coarse: the eye goes round a ball through a few as the camera
+//orbits), the share of facets that hold a worm in each, and the mirrored height where the vault's worms begin
 static const float GemGlowwormTurn = 3.0;
 static const float GemGlowwormShare = 0.10;
 static const float GemGlowwormLow = 0.35;
 //How much of a lit facet's light is the stone's own colour (the worm's light carried through it) against the worm's cyan
 static const float GemGlowwormFire = 0.75;
-//The sparkle (#1384): its radius in pixels, held under a share of the ball's radius so a near ball shows a point and not
-//a disc and the point stays inside its facet (a facet's inscribed radius is about 0.15 of the ball's at the cut of
-//GEM_FACET_COUNT 2); how far its place wanders from the facet's centre, in the same units; and how much brighter its
-//core is than a whole facet was, since a point is a small share of a face's area
+//The sparkle (#1384): its radius in pixels, so a near ball shows a point and not a disc; held under a share of the ball's
+//radius, which binds on a ball under about 25 pixels in radius, so a far ball's point stays inside its facet rather than
+//covering it (the cut of GEM_FACET_COUNT 2 has facets of three sizes, their inscribed radii 0.063 of the ball's for the
+//twelve narrowest, 0.108 and 0.21); how far its place wanders from the facet's centre on each axis, in the same units,
+//so it stays inside the narrowest; and how much brighter its core is than a whole facet was, since a point is a small
+//share of a face's area
 static const float GemSparklePixels = 1.5;
 static const float GemSparkleMax = 0.06;
-static const float GemSparkleSpread = 0.07;
+static const float GemSparkleSpread = 0.03;
 static const float GemSparkleGain = 4.0;
 
 //The gem's whole shading, with the colour cue's switch (#737) passed as a literal, as PatternShade takes it:
@@ -209,7 +214,10 @@ float4 GemShade(PatternVertexShaderOutput input, bool motifCue, ColourCuePaint c
     if (GemGlowworms > 0)
     {
         float3 mirrored = reflect(-eyeVector, smoothNormal);
-        float3 cell = floor(mirrored * GemGlowwormTurn);
+        //The view's cell off the ball's centre (the mesh is the ball at its world size, as `footprint` takes it), one
+        //over the whole ball: see the header's warning
+        float3 centre = input.WorldPosition - smoothNormal * radius;
+        float3 cell = floor(normalize(EyePosition - centre) * GemGlowwormTurn);
         //Each ball its own sky of worms, or every stone in the cluster lit the same faces and the cluster read as one pale
         //pattern: rolled off WHICH ball it is (the instance's seed: the body's handle, a round's serial, a map cell), never
         //off where it is. ⚠ The first build rolled it off the centre rounded to a quarter unit, and a ball that moved rolled
