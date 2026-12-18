@@ -573,7 +573,8 @@ namespace BS3D.Tools.LevelGen
             //The Concertina (#1290) is the owner's glass core, drawn so that it can be played: Prototype_Concertina.cs.
             //Bulb, Frond and Druse (#1278) are the Cavern's redraws still played in Onion's, Fossil's and Grotto's entries.
             //The owner found all three dull, nothing swinging and no tension (2026-12-18): Bulb's third round hangs small
-            //bulbs on strings round it; Frond and Druse are still to be reworked.
+            //bulbs on strings round it, Frond's curls fiddleheads in its stone that unfurl when shot free; Druse is still to
+            //be reworked.
             Design[] prototypes = { Butterfly(), Concertina(), Bulb(), Frond(), Druse() };
 
             string campaignDir = LevelEmitter.OutDir;
