@@ -356,7 +356,7 @@ namespace BS3D.Tools.LevelGen
             CeilingStep = 7,
             OccupiedBlock = (x, z, i, depth) => MirageRadius(x, z, i, ANVIL_GRID) <= AnvilRadius(i),
             //Six staves round the bell, turned a step a course so a stave is a pane rather than a column -
-            //Lantern's rule, and for Lantern's reason: six vertical staves of dozens is six groups.
+            //SectorIndex's rule, and for the shipped Lantern's reason: six vertical staves of dozens is six groups.
             //
             //TWO steps every TWO courses, and both numbers are measured. The two STEPS are Keystone's
             //lesson arriving here as well: at one step a stave's colour at course i lands back on its
@@ -880,7 +880,7 @@ namespace BS3D.Tools.LevelGen
         }
 
         /// <summary>
-        /// The band takes sectors turned a step a course — Lantern's rule, so eight staves of dozens come
+        /// The band takes sectors turned a step a course — SectorIndex's rule, so eight staves of dozens come
         /// out as panes of a few — and each stone takes the opener's walls-by-shell with the palette turned
         /// one further step per stone, so the four are visibly four stones and not one shape repeated.
         /// </summary>

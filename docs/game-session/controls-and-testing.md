@@ -61,7 +61,7 @@ Full list: `Game/LaunchOptions.cs`.
 | the same, 14 s at 30 a second | **420 of 420** |
 | the meadow, the city and the savanna, 1 s with the demo firing | **30 of 30** each |
 | space, 1 s with the demo | **30 of 30** |
-| the cavern (`Chest`), 1 s | 10 of 30: **about 50 to 170 pixels differ** (at most 11 of 255) from the eleventh frame of the window |
+| the cavern (Chest, level 52 until #1278), 1 s | 10 of 30: **about 50 to 170 pixels differ** (at most 11 of 255) from the eleventh frame of the window |
 
 - **Bepu on several threads is what made the first two rows impossible**: before the single-thread rule 0 of 420 frames matched, the differences in the cluster's balls alone (the sky, the gun and the scenery were pixel-identical).
 - **The front end's random scene leaked into the level's frames**: the front end is on screen for the first update, before the level replaces it, and its scene and its preview map are rolled at random each launch. With two different front ends the meadow, the city and the savanna differed from the eleventh frame of the window (up to 33 of 255, in the sky and the far scenery); with one, none did. A capture therefore pins both (`scene=space`, `preview=1`) unless told otherwise. Why the leak shows from that frame and not at the start was not found.

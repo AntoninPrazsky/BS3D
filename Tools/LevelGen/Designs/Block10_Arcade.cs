@@ -1303,8 +1303,8 @@ namespace BS3D.Tools.LevelGen
         //one-cell rings twelve levels deep it did not survive its own weight: a ring that thin is a curtain
         //of BallSocket links with nothing bracing it across, and the level LOST ITSELF IN EIGHT SECONDS with
         //no shot fired - the whole temple sagged past the death line while the camera was still settling.
-        //(Garland found the same wall from the other side, at 1.15 cells of strand; the Chest's two-cell box
-        //and the Vortex's two-cell wall are the ones that hold.) Two cells is parallel chains sharing the
+        //(Garland found the same wall from the other side, at 1.15 cells of strand; the shipped Chest's two-cell
+        //box and the Vortex's two-cell wall were the ones that held.) Two cells is parallel chains sharing the
         //load, and halving the height halves what the top course has to carry.
         private const byte ZIGGURAT_GRID = 15;
         private const byte ZIGGURAT_DEPTH = 8;

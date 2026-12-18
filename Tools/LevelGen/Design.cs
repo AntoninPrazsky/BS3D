@@ -190,9 +190,10 @@ namespace BS3D.Tools.LevelGen
 
         /// <summary>
         /// The reveal's payoff is <b>meant</b> to be in sight from the start, so the sealed rule of <see cref="Payoff"/> is
-        /// reported rather than refused. Ship alone: its tank is "open at the top and the bottom so the reveal is the
-        /// walls coming away rather than a lid", and the gate's first run found 7 balls touchable from under it — the
-        /// keel's five and the deck's bow and stern (#743) — which that sentence chose. False for every other level.
+        /// reported rather than refused. Brig alone, which keeps the shipped Ship's tank and ship cell for cell: the tank is
+        /// "open at the top and the bottom so the reveal is the walls coming away rather than a lid", and the gate's first
+        /// run on Ship found 7 balls touchable from under it — the keel's five and the deck's bow and stern (#743) — which
+        /// that sentence chose. False for every other level.
         /// </summary>
         public bool PayoffInSight;
 
