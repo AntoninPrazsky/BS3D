@@ -174,7 +174,8 @@ namespace Prazsky.Core.Render
 
         /// <summary>
         /// How bright a gem ball's facet glitters where it mirrors a glowworm on the vault (#1374), against the worms' own
-        /// colour (<see cref="CavernAirConfig.GlowwormColor"/>). <c>BallGem.fxh</c> holds the why.
+        /// colour (<see cref="CavernAirConfig.GlowwormColor"/>): a small point inside the facet since #1384. <c>BallGem.fxh</c>
+        /// holds the why.
         /// </summary>
         public float GemGlowworms { get; set; } = 0.8f;
     }

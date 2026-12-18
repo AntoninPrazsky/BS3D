@@ -94,24 +94,36 @@ static const float GemFacetFadeEnd = 0.16;
 //to mirror is the glowworms on the vault, a field of cold cyan points in the dark. Lit only by the shafts and the
 //crystals, the gems were evenly bright beads in a cave that sparkles. So a facet holds a worm or does not, rolled per
 //FACET (its cell of the gem's own cut, `facet` below), per BALL (which ball it is, its seed) and per coarse cell of the
-//direction the ball mirrors: a facet's part inside one mirrored cell lights whole, the facets turn with the ball, and as
-//it turns or the eye moves the mirrored cell changes and the light snaps to other faces, as the key's glint does. Only
-//the vault, high in the mirrored sky, holds worms.
+//direction the ball mirrors. A facet that holds one lights a SPARKLE, a small point at a place of its own inside the
+//facet, so the point turns with the ball, and as it turns or the eye moves the mirrored cell changes and the light snaps
+//to other faces, as the key's glint does. Only the vault, high in the mirrored sky, holds worms.
 //⚠ Rolled per cell of the MIRRORED direction alone it drew a dust of cyan dashes over every ball: at the play size the
 //facets have faded out of the normal (GemFacetFadeStart), the mirror turns smoothly across the ball, and the cells cut it
 //anywhere. The facet's cell is in object space and does not fade.
+//⚠ The first build lit the WHOLE facet, uniform and hard-edged: the cut is a cube lattice, so a facet is near square, and
+//on a pale stone the light tonemaps near white. The owner read it as a white square lamp on the ceiling, which the cave
+//does not have, never as glowworms (#1384): a point light mirrored in a flat face is a point.
 //GemGlowworms is how bright a lit facet is (CavernLightingConfig.GemGlowworms), 0 (skipped behind its [branch]) in
 //every other scene; GemGlowwormColour the worms' own colour (CavernAirConfig.GlowwormColor).
 float GemGlowworms;
 float3 GemGlowwormColour;
 
 //Cells of the mirrored direction a unit (coarse: a ball turns through a few as it swings), the share of facets that
-//hold a worm in each, and the mirrored height where the vault's worms begin
+//hold a worm in each (a twentieth while a whole facet lit; a point is small, and twice as many read as a cave of worms,
+//#1384), and the mirrored height where the vault's worms begin
 static const float GemGlowwormTurn = 3.0;
-static const float GemGlowwormShare = 0.05;
+static const float GemGlowwormShare = 0.10;
 static const float GemGlowwormLow = 0.35;
 //How much of a lit facet's light is the stone's own colour (the worm's light carried through it) against the worm's cyan
 static const float GemGlowwormFire = 0.75;
+//The sparkle (#1384): its radius in pixels, held under a share of the ball's radius so a near ball shows a point and not
+//a disc and the point stays inside its facet (a facet's inscribed radius is about 0.15 of the ball's at the cut of
+//GEM_FACET_COUNT 2); how far its place wanders from the facet's centre, in the same units; and how much brighter its
+//core is than a whole facet was, since a point is a small share of a face's area
+static const float GemSparklePixels = 1.5;
+static const float GemSparkleMax = 0.06;
+static const float GemSparkleSpread = 0.07;
+static const float GemSparkleGain = 4.0;
 
 //The gem's whole shading, with the colour cue's switch (#737) passed as a literal, as PatternShade takes it:
 //GemPS below compiles to what it was before the cue existed.
@@ -206,8 +218,17 @@ float4 GemShade(PatternVertexShaderOutput input, bool motifCue, ColourCuePaint c
         //rounded before that: it is a whole number on every instance, but a varying need not carry a constant to its last
         //bit on every card, and a hash reads one ulp off as another ball (cyan speckle inside a facet).
         float identity = frac(floor(input.Seed + 0.5) * 0.6180339887) * 97.0;
-        float roll = Hash21(facet.xy * 41.3 + facet.z * 17.9 + cell.xz * 5.1 + cell.y * 2.3 + float2(identity, identity * 1.37));
+        float2 key = facet.xy * 41.3 + facet.z * 17.9 + cell.xz * 5.1 + cell.y * 2.3 + float2(identity, identity * 1.37);
+        float roll = Hash21(key);
         float worm = step(1 - GemGlowwormShare, roll) * smoothstep(GemGlowwormLow, GemGlowwormLow + 0.3, mirrored.y);
+        //The sparkle (#1384): the facet's centre nudged to a place of the worm's own, in the gem's basis as `local` is, and
+        //a disc round it of a few pixels with a one-pixel edge, so a far ball's point fades in coverage instead of boiling.
+        //`footprint` is two pixels in units of the ball's radius, and is taken above, outside this branch
+        float3 nudge = float3(Hash21(key + 3.7), Hash21(key + 11.3), Hash21(key + 19.1)) * 2 - 1;
+        float3 place = normalize(facet + nudge * GemSparkleSpread);
+        float pixel = max(footprint * 0.5, 1e-5);
+        float reach = min(GemSparklePixels * pixel, GemSparkleMax);
+        float sparkle = saturate((reach - length(local - place)) / pixel + 0.5);
         //Scaled by the stone's luminance as the mirror is (GemEnvironmentFloor's note): unscaled, the same cyan on every
         //stone lifted black's luminance from 33 to 39 and pulled brown and olive, a pair Mango hung, from 15 dE to 11.
         //And most of what a lit facet shows is the worm's light carried through the stone, in the stone's own colour (its
@@ -215,7 +236,7 @@ float4 GemShade(PatternVertexShaderOutput input, bool motifCue, ColourCuePaint c
         //and on orange made them duller twins (7.3 dE to 7.0, the chapter's tightest pair)
         float share = lerp(GemEnvironmentFloor, 1.0, sqrt(saturate(dot(primary, float3(0.2126, 0.7152, 0.0722)))));
         float3 fire = stone / max(dot(stone, float3(0.2126, 0.7152, 0.0722)), 1e-3) * dot(GemGlowwormColour, float3(0.2126, 0.7152, 0.0722));
-        shaded.rgb += lerp(GemGlowwormColour, fire, GemGlowwormFire) * (GemGlowworms * share * worm * occlusion);
+        shaded.rgb += lerp(GemGlowwormColour, fire, GemGlowwormFire) * (GemGlowworms * GemSparkleGain * share * worm * sparkle * occlusion);
     }
 
     //Contract point 3, both meanings, PatternPS's arithmetic.
