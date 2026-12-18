@@ -20,6 +20,17 @@ Pravidla:
 
 ---
 
+## 2026-12-18 — #1278 #1384 Bulb, Frond, Druse ve třetím kole; jiskry opravené — desktop RDT-PC, Claude Code
+
+- #1384 opraveno po kontrole (98e2ef2a): buňka jiskry se bere z pohledu koule, ne ze zrcadla. Na stránce 18. 12. je v2.
+- Jeskyně, třetí kola na stránce 18. 12. ke zahrání (spouštěče `bulb.cmd`, `frond.cmd`, `druse.cmd`):
+  - Bulb (929a7aad): cibule na krčku a osm cibulek na řetízcích, které se houpou;
+  - Frond (8e528e76): stočené kapradiny v kameni ze skvrn, uvolněné se rozvinou k síti;
+  - Druse (5bc25aa3): geoda, jejíž plátky se po sestřelení zámku rozevřou.
+- ⚠ Sonda nerozliší houpání od skla, které spouští tuhé těleso. Hustá mřížka je jedno tuhé těleso a hýbe se jen to, co visí na tenkém (`levelgen-design-lessons.md`).
+- ⚠ `--playfile=` bere rozpočet a sklo záznamu podle jména souboru; prototyp se měří jako `Eleven.json`, `Fossil.json` nebo `Grotto.json` (`levelgen-probes.md`).
+- Otevřené: odpovědi na stránce 18. 12.; pak pořadí kapitoly (Casket a Lamp blízko začátku, Brig v první třetině, boss na konec).
+
 ## 2026-12-18 — #1385 klávesnice a pruh ukazují čtyři kuličky — desktop RDT-PC, Claude Code
 
 - Hotovo: F1 je kulička k vystřelení, F2 až F4 tři další. Zbytek klávesnice a mezerník zůstávají v barvě nabité. Pruh vpravo dole má čtyři kuličky místo pěti.
