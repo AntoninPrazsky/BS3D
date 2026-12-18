@@ -33,7 +33,7 @@ namespace BS3D.Tests
         {
             KeyLightLayout board = Board();
             var lamps = new Vector3[board.LampCount];
-            KeyLightModel.Compose(input, queue ?? new Vector3[4], board, lamps);
+            KeyLightModel.Compose(input, queue ?? new Vector3[3], board, lamps);
             return lamps;
         }
 
@@ -42,26 +42,33 @@ namespace BS3D.Tests
         [Fact]
         public void Playing_lights_the_board_in_the_loaded_ball_and_space_and_the_queue_at_full()
         {
-            var queue = new[] { GREEN, BLUE, RED, GREEN };
-            Vector3[] lamps = Compose(new KeyLightInput { Mode = KeyLightMode.Playing, HasLoaded = true, Loaded = RED, QueueCount = 4 }, queue);
+            var queue = new[] { GREEN, BLUE, GREEN };
+            Vector3[] lamps = Compose(new KeyLightInput { Mode = KeyLightMode.Playing, HasLoaded = true, Loaded = RED, QueueCount = 3 }, queue);
 
             Near(RED, lamps[(int)LitKey.Space]);
             Near(RED * KeyLightModel.PLAY_BASE, lamps[(int)LitKey.E]);
             Near(RED * KeyLightModel.PLAY_BASE, lamps[20]);
-            for (int i = 0; i < 4; i++) Near(queue[i], lamps[(int)LitKey.F1 + i]);
+
+            //#1385: F1 is the ball about to fire, and the three after it follow on F2 to F4, the last key of the block
+            Near(RED, lamps[(int)LitKey.F1]);
+            for (int i = 0; i < queue.Length; i++) Near(queue[i], lamps[(int)LitKey.F2 + i]);
+            Assert.Equal(KeyLightModel.QUEUE_KEYS, 1 + queue.Length);
+            Assert.Equal(LitKey.F4, LitKey.F1 + KeyLightModel.QUEUE_KEYS - 1);
         }
 
         [Fact]
         public void The_queue_stops_where_the_budget_does_and_no_loaded_ball_is_dark()
         {
             Vector3[] lamps = Compose(new KeyLightInput { Mode = KeyLightMode.Playing, HasLoaded = true, Loaded = RED, QueueCount = 1 },
-                new[] { GREEN, BLUE, BLUE, BLUE });
-            Near(GREEN, lamps[(int)LitKey.F1]);
-            Near(Vector3.Zero, lamps[(int)LitKey.F2]);
+                new[] { GREEN, BLUE, BLUE });
+            Near(RED, lamps[(int)LitKey.F1]);
+            Near(GREEN, lamps[(int)LitKey.F2]);
+            Near(Vector3.Zero, lamps[(int)LitKey.F3]);
             Near(Vector3.Zero, lamps[(int)LitKey.F4]);
 
             lamps = Compose(new KeyLightInput { Mode = KeyLightMode.Playing, HasLoaded = false, Loaded = RED });
             Near(Vector3.Zero, lamps[(int)LitKey.Space]);
+            Near(Vector3.Zero, lamps[(int)LitKey.F1]);
             Near(Vector3.Zero, lamps[20]);
         }
 
@@ -329,7 +336,7 @@ namespace BS3D.Tests
         [Fact]
         public void The_last_shots_flash_the_board_red_three_times_and_the_queue_comes_back()
         {
-            var queue = new[] { GREEN, BLUE, RED, GREEN };
+            var queue = new[] { GREEN, BLUE, RED };
             foreach (Vector3 loaded in new[] { RED, BLUE })
             {
                 var input = new KeyLightInput { Mode = KeyLightMode.Playing, HasLoaded = true, Loaded = loaded, QueueCount = 2, Warning = true };
@@ -356,7 +363,8 @@ namespace BS3D.Tests
 
                 input.Warning = false;
                 Near(loaded, Compose(input, queue)[(int)LitKey.Space]);
-                Near(GREEN, Compose(input, queue)[(int)LitKey.F1]);
+                Near(loaded, Compose(input, queue)[(int)LitKey.F1]);
+                Near(GREEN, Compose(input, queue)[(int)LitKey.F2]);
             }
         }
 
@@ -365,15 +373,16 @@ namespace BS3D.Tests
         {
             //#1357: lamp 20 stands at the right edge, lamp 16 a fifth in, lamp 12 at 0.6 of the board (past the reach); Space is lamp 0,
             //at the left edge, and keeps the round's colour over the red
-            var queue = new[] { GREEN, BLUE, RED, GREEN };
-            var input = new KeyLightInput { Mode = KeyLightMode.Playing, HasLoaded = true, Loaded = BLUE, QueueCount = 4, LineAlarm = 1f };
+            var queue = new[] { GREEN, RED, GREEN };
+            var input = new KeyLightInput { Mode = KeyLightMode.Playing, HasLoaded = true, Loaded = BLUE, QueueCount = 3, LineAlarm = 1f };
             Vector3[] lamps = Compose(input, queue);
 
             Near(KeyLightModel.LOSS_RED, lamps[20]);
             Near(Vector3.Lerp(BLUE * KeyLightModel.PLAY_BASE, KeyLightModel.LOSS_RED, 0.5f), lamps[16]);
             Near(BLUE * KeyLightModel.PLAY_BASE, lamps[12]);
             Near(BLUE, lamps[(int)LitKey.Space]);
-            for (int i = 0; i < 4; i++) Near(queue[i], lamps[(int)LitKey.F1 + i]);
+            Near(BLUE, lamps[(int)LitKey.F1]);
+            for (int i = 0; i < queue.Length; i++) Near(queue[i], lamps[(int)LitKey.F2 + i]);
 
             //And it follows the alarm's glow: half the glow, half the way at the edge; none, the board of play
             input.LineAlarm = 0.5f;
@@ -515,10 +524,11 @@ namespace BS3D.Tests
                 Near(led * KeyLightModel.PLAY_BASE, lamps[(int)LitKey.W]);
                 Near(led * KeyLightModel.PLAY_BASE, lamps[20]);
 
-                //The next four on F1 to F4, round from the last colour to the first
-                for (int i = 0; i < 4; i++)
+                //The colour itself on F1 and the next three on F2 to F4, round from the last colour to the first
+                Near(led, lamps[(int)LitKey.F1]);
+                for (int i = 0; i < 3; i++)
                     Near(KeyLightModel.BallLed((Prazsky.BS3D.GameStructure.BallType)(1 + ((int)showing + i) % KeyLightModel.BallLedCount)),
-                        lamps[(int)LitKey.F1 + i]);
+                        lamps[(int)LitKey.F2 + i]);
             }
 
             for (int i = 1; i < seen.Length; i++) Assert.True(seen[i], $"colour {i} never shown");

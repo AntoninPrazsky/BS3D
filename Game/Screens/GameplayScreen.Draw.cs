@@ -170,8 +170,9 @@ namespace BS3D.Screens
         private bool CutterLoaded => _magazine.Slot(0).Kind == BallKind.Cutter;
 
         /// <summary>
-        /// How many rounds the bore and the keyboard's queue show: never more than there are shots left to take - the same
-        /// truth the HUD's magazine strip holds (<c>PlayHud.DrawMagazine</c>) - and once the unused balls' volley fires them
+        /// How many rounds the bore shows, and the keyboard's keys as many of them as they stand for
+        /// (<see cref="Magazine.READOUT_SIZE"/>): never more than there are shots left to take - the same truth the HUD's
+        /// magazine strip holds (<c>PlayHud.DrawMagazine</c>) - and once the unused balls' volley fires them
         /// off (#881), those less the balls already launched (#1075), so the queue drains with the volley and the last spare
         /// ball leaves an empty bore. The queue itself never empties (Magazine's own invariant: Advance always deals a real
         /// colour into the tail), so without the clamp the barrel went on showing five loaded rounds for balls that could

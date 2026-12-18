@@ -10,8 +10,9 @@ namespace BS3D.Screens
     internal sealed partial class GameplayScreen
     {
         /// <summary>
-        /// What the backlit keyboard shows while this level is played (#987): the round in the bore, the magazine's next balls in
-        /// <paramref name="queue"/> (next first), and the keys the tutorial's card is asking for. The colours are the keyboard's own for
+        /// What the backlit keyboard shows while this level is played (#987): the round in the bore, the balls after it in
+        /// <paramref name="queue"/> (next first, as many as the strip on screen shows, <see cref="Magazine.READOUT_SIZE"/> less the
+        /// loaded one), and the keys the tutorial's card is asking for. The colours are the keyboard's own for
         /// the colour each slot shows (<see cref="KeyLed"/>, #1333), so a wildcard's keys cycle with it and a cutter's are the Cut's,
         /// and the queue stops where the strip on screen stops, at the shots the budget has left.
         /// </summary>

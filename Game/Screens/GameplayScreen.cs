@@ -564,18 +564,18 @@ namespace BS3D.Screens
         //across frames — the cluster profile is per-frame, but the array it fills is not. No per-frame allocation.
         private PlayHud.BallMarker[] _profileBalls;
 
-        //The same idiom for the magazine strip's colours (#236): fixed at Magazine.SIZE, refilled from the live
-        //queue in Draw and handed over as a span. The HUD is given the COLOURS rather than the Magazine itself
-        //deliberately — the strip is a readout of what is loaded, and a HUD that could reach the magazine could
-        //also step it.
-        private readonly BallType[] _magazineQueue = new BallType[Magazine.SIZE];
+        //The same idiom for the magazine strip's colours (#236): fixed at Magazine.READOUT_SIZE, the rounds the strip
+        //shows (#1385), refilled from the live queue in Draw and handed over as a span. The HUD is given the
+        //COLOURS rather than the Magazine itself deliberately — the strip is a readout of what is loaded, and a
+        //HUD that could reach the magazine could also step it.
+        private readonly BallType[] _magazineQueue = new BallType[Magazine.READOUT_SIZE];
 
         //And what kind each loaded round is, for the strip's rays behind a special one (#820)
-        private readonly BallKind[] _magazineKinds = new BallKind[Magazine.SIZE];
+        private readonly BallKind[] _magazineKinds = new BallKind[Magazine.READOUT_SIZE];
 
         //And what each is dissolving out of and how far it has come (#705), so the strip's discs cross-fade with the balls
-        private readonly BallType[] _magazineFrom = new BallType[Magazine.SIZE];
-        private readonly float[] _magazineFade = new float[Magazine.SIZE];
+        private readonly BallType[] _magazineFrom = new BallType[Magazine.READOUT_SIZE];
+        private readonly float[] _magazineFade = new float[Magazine.READOUT_SIZE];
 
         //The level's map by kind, for the tutorial's kind cards (#735): the colour of the first ball of each kind, or zero
         private readonly BallType[] _kindsOnMap = new BallType[Tutorial.KIND_COUNT];
