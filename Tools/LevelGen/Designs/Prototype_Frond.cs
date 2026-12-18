@@ -7,138 +7,222 @@ using static BS3D.Tools.LevelGen.CampaignSet;
 namespace BS3D.Tools.LevelGen
 {
     /// <summary>
-    /// <b>Frond</b> (#1278), a prototype in no set while the owner plays it in Fossil's place: Fossil's fern sealed in a
-    /// larger stone hung by its widest section, the stone in twenty staves of a bulk and a skin, glazed with narrow glass
-    /// windows any colour opens.
+    /// <b>Frond</b> (#1278), a prototype in no set while the owner plays it in Fossil's place: four fern fronds curled tight
+    /// (fiddleheads) in a stone of irregular patches, on a core from the glass. A frond whose stone is shot away unfurls and
+    /// hangs from the core towards the net.
     /// </summary>
     internal static partial class Program
     {
         //FOSSIL AS IT SHIPS (LevelGen --play, 16 deals, 2026-12-17): 562 balls, 16 groups, four colours, cleared in 16 shots
-        //(13 to 22) of 36, one deal lost at the line, 9 % of the rounds with nowhere to send the ball (the frond's green,
-        //sealed and dealt from the first round). Its stone is an ellipsoid on a 29-cell crown, coloured in 3x3x3 bands that
-        //percolate into fifteen groups of 2 to 80 (the largest 80, 72, 57 and 51).
-        //WHAT IS KEPT: the fern (FERN, FOSSIL_SLAB, FOSSIL_BURY), a picture of 107 balls (92 in Fossil, whose
-        //narrower rim clips more) sealed in the stone on its own stem
-        //from the glass, so it hangs when the stone has gone.
+        //(13 to 22) of 36, one deal lost at the line, 9 % of the rounds with nowhere to send the ball.
+        //THE SECOND ROUND (2026-12-17), Fossil's fern sealed in a larger stone in twenty straight staves glazed with windows
+        //(982 balls, 33 groups), was the owner's "Upravit" (2026-12-18): "I shoot into vertical rags until they fall. No
+        //tension, no physical attraction." Bulb's second round, of the same staves, was "boring" for the same reason.
         //WHAT IS NEW:
-        //  - THE STONE HANGS BY ITS WIDEST SECTION and narrows under it (a radius of FROND_RADIUS at the glass, closing towards
-        //    FROND_DROP), on 97 cells of the glass, 10.1 balls each.
-        //  - TWENTY STRAIGHT STAVES, each a bulk (blue and black by turns) and a skin over it (brown and white by turns), so
-        //    every group reaches the glass and a shot takes one and leaves the rest their hold.
-        //  - GLASS WINDOWS on the skin, on the axes and the diagonals (one cell wide, but two on the axes of the unshifted
-        //    courses, where the axis falls between two cells), from FROND_WINDOW_LOW to FROND_WINDOW_HIGH:
-        //    the door any colour opens (Kernel's button, Plumb's windows), so the frond's green has somewhere to go.
-        //  ⚠ A STONE IN SMALL BLOCKS TEARS INTO ROPES. Drawn first as Fossil's ellipsoid in 2x2x2 blocks of four colours on a
-        //    hash (37 groups), it hung 954 balls on 49 cells, and an eaten stone left limbs that hinged down 12 world units:
-        //    2 of 16 deals lost at the line at 33 shots and the glass every 7, sag 1 of 5. Hung by its widest section and
-        //    still in blocks, 4 of 16 were lost. Staves that reach the glass took the losses to 0 and the swing under 6
-        //    world units.
-        //  ⚠ A TWIST WELDS STAVES OF ONE COLOUR: 0.12 radians a unit turned each stave across its neighbour over the stone's
-        //    depth, and the staves two apart, one colour, joined (14 staves gave 28 groups, 18 gave 27); straight, 20 give 33.
-        //  ⚠ THE EMITTER'S REPAIR GREENS A LONE STONE BALL BESIDE THE FROND: it joins a lone ball to its largest neighbouring
-        //    group, which there is the frond, and the reveal gate refused the stone (a payoff colour in the body).
-        //    FrondColours joins the stone's lone balls to the stone first.
-        //MEASURED (LevelGen, 16 deals, 2026-12-17): 982 balls (56 of them glass), 33 groups, five colours. At 45 shots and the
-        //glass every 9, all 16 cleared in 36 (32 to 38), nowhere 0 %, the line never crossed. At 40 and every 8 (the probe's
-        //median 37 and three; the budget over five): 14 of 16 cleared in 37 (33 to 40), one lost at the line, one out of
-        //shots, nowhere 2 %. Sag 0 of 5.
+        //  - FOUR FIDDLEHEADS (FROND_PATH), a fern's young fronds curled tight, each a ribbon two or three balls wide from
+        //    the core out and down into a curl that ends in a knob. Their outer turn shows through the stone.
+        //  - THE STONE IN PATCHES (FrondPatch), irregular cells of a few dozen balls round jittered seeds, in four colours
+        //    no two neighbours share: blobs, not staves.
+        //  - THE CORE (black), a column from the glass that the fronds are rooted on.
+        //THE IDEA: a curl is held in its shape by the stone round it. Shot free, it unfurls and hangs from the core, its
+        //knob a pendulum towards the net (the strand that sways, Bulb's lesson). Each glass step brings the knobs nearer
+        //the line, so a frond shot free has to be cleared (one green shot takes it whole) before the glass comes down. A
+        //green dealt early can take a curl through the stone, if the gun is brought round to its turn.
+        //MEASURED (LevelGen, 16 deals, 2026-12-18, in Fossil's entry at 40 shots and the glass every 8): 911 balls, 38
+        //groups, six colours; all 16 cleared in 35 (31 to 39), the line crossed by 0.8 and won back, 0.5 close calls a
+        //deal. Sag 0 of 5; the widest socket at rest 0.008 of a ball open. With the field two levels taller (21) the line
+        //came no nearer than 0.8 and 0.1 calls a deal: the fronds freed of all their stone hang from the core as a green
+        //bell, its foot about twelve world units under the glass, so the field puts the line just under it. In patches
+        //of 2.7 (44 groups), 8 of 16 ran out of shots.
 
-        //The stone: its grid, its radius at the glass and the depth (world units) at which its rim would close
         private const byte FROND_GRID = 17;
-        private const float FROND_RADIUS = 5.6f;
-        private const float FROND_DROP = 11.5f;
+        private const byte FROND_DEPTH = 15;
+        private const byte FROND_FIELD = 19;
 
-        //The stone's staves: how many round it, and how far out the bulk gives way to the skin (a share of the rim at that
-        //depth)
-        private const int FROND_STAVES = 20;
-        private const float FROND_BULK = 0.62f;
+        //The stone: its radius at the glass and the depth (world units) at which its rim would close
+        private const float FROND_RADIUS = 5.2f;
+        private const float FROND_DROP = 10.2f;
 
-        //The windows: glass on the stone's skin, on the axes and the diagonals, from FROND_WINDOW_LOW to
-        //FROND_WINDOW_HIGH (layout courses, the glass course being FOSSIL_DEPTH - 1)
-        private const int FROND_WINDOW_LOW = 2;
-        private const int FROND_WINDOW_HIGH = 8;
+        //The fronds' roots on the core: how many courses under the glass course
+        private const int FROND_ROOT = 6;
+
+        //One frond in its own plane, outwards along +x: twice its distance from the axis and its course under the root, from
+        //the root on the core to the tip in the curl. The other three are this one turned a quarter at a time.
+        private static readonly (int R2, int C)[] FROND_PATH =
+        {
+            (3, 0), (5, 0), (7, 0), (8, 1), (9, 2), (10, 3), (9, 4), (8, 5), (6, 5), (5, 4), (6, 3),
+        };
+
+        //The last FROND_KNOB cells of the path are the knob: wider across the plane than the ribbon
+        private const int FROND_KNOB = 2;
+
+        //The stone's patches: the seeds' spacing and how far each may stray from its place (world units)
+        private const float FROND_PATCH = 3.0f;
+        private const float FROND_JITTER = 1.4f;
+
+        private static readonly BallType[] FROND_STONE = { BallType.Type10, BallType.Type4, BallType.Type3, BallType.Type7 };   //brown, white, blue, yellow
+        private const BallType FROND_GREEN = BallType.Type2;
+        private const BallType FROND_CORE = BallType.Type8;   //black
 
         private static Design Frond() => new()
         {
             File = "Frond.json",
             Name = "Frond",
             Grid = FROND_GRID,
-            Depth = FOSSIL_DEPTH,
+            Depth = FROND_DEPTH,
+            FieldLevels = FROND_FIELD,
             Scene = SceneKind.Cavern,
             Sky = 13,
             Music = MUSIC_REVEAL,
             Balls = BALLS_REVEAL,
             Shots = 40,
             CeilingStep = 8,
-            Payoff = (x, z, r, ang, i, depth) => FrondFern(x, z, i),   //the frond
-            OccupiedBlock = (x, z, i, depth) => FrondRim(x, z, i) >= 0f,
-            BlockKind = (x, z, i, depth) => FrondWindow(x, z, i) ? BallKind.Transparent : BallKind.Normal,
+            OccupiedBlock = (x, z, i, depth) => FrondFrond(x, z, i) >= 0 || FrondCoreCell(x, z, i) || FrondStone(x, z, i),
             BlockColour = (x, z, i) => FrondColours()[x, z, i],
         };
 
-        /// <summary>The stone's radius on a course: <see cref="FROND_RADIUS"/> at the glass, closing towards
-        /// <see cref="FROND_DROP"/>.</summary>
-        private static float FrondRimAt(int i)
+        private static Dictionary<(int, int, int), int> _frondCells;
+
+        /// <summary>Which frond a cell is on, -1 for none.</summary>
+        private static int FrondFrond(int x, int z, int i) =>
+            (_frondCells ??= FrondCells()).TryGetValue((x, z, i), out int k) ? k : -1;
+
+        private static Dictionary<(int, int, int), int> FrondCells()
         {
-            float t = BelowGlass(i, FOSSIL_DEPTH) / FROND_DROP;
-            return t >= 1f ? 0f : FROND_RADIUS * MathF.Sqrt(1f - t * t);
+            Dictionary<(int, int, int), int> cells = new();
+            int root = FROND_DEPTH - 1 - FROND_ROOT;
+            for (int n = 0; n < FROND_PATH.Length; n++)
+            {
+                (int r2, int c) = FROND_PATH[n];
+                int i = root - c;
+                bool knob = n >= FROND_PATH.Length - FROND_KNOB;
+                //Across the plane: two balls on a shifted course, three on an unshifted one (the lattice's own parity), and
+                //two more for the knob
+                float half = (i % 2 == 0 ? HALF : 1f) + (knob ? 1f : 0f);
+                for (float w = -half; w <= half + 0.01f; w += 1f)
+                    for (int k = 0; k < 4; k++)
+                    {
+                        float r = r2 * HALF;
+                        (float dx, float dz) = k switch { 0 => (r, w), 1 => (-w, r), 2 => (-r, -w), _ => (w, -r) };
+                        //The emitter's centred offsets read backwards (Centred)
+                        float axis = FROND_GRID * HALF, shift = (i % 2) * HALF;
+                        int x = (int)MathF.Round(dx + axis - shift), z = (int)MathF.Round(dz + axis - shift);
+                        cells[(x, z, i)] = k;
+                    }
+            }
+            return cells;
         }
 
-        /// <summary>How far inside the stone's rim a cell is, negative outside it.</summary>
-        private static float FrondRim(int x, int z, int i)
+        private static bool FrondCoreCell(int x, int z, int i)
+        {
+            if (i < FROND_DEPTH - 1 - FROND_ROOT - 1) return false;
+            Centred(x, z, i, FROND_GRID, out float dx, out float dz);
+            return dx * dx + dz * dz <= 1.05f * 1.05f;
+        }
+
+        private static bool FrondStone(int x, int z, int i)
+        {
+            if (FrondFrond(x, z, i) >= 0 || FrondCoreCell(x, z, i)) return false;
+            Centred(x, z, i, FROND_GRID, out float dx, out float dz);
+            float t = BelowGlass(i, FROND_DEPTH) / FROND_DROP;
+            if (t >= 1f) return false;
+            float rim = FROND_RADIUS * MathF.Sqrt(1f - t * t);
+            return dx * dx + dz * dz <= rim * rim;
+        }
+
+        private static float FrondHash(int a, int b, int c, int k)
+        {
+            uint h = (uint)(a * 73856093) ^ (uint)(b * 19349663) ^ (uint)(c * 83492791) ^ (uint)k * 2654435761u;
+            h ^= h >> 13; h *= 0x5bd1e995; h ^= h >> 15;
+            return (h & 0xFFFF) / 65535f;
+        }
+
+        /// <summary>The seed a stone cell is nearest: its patch.</summary>
+        private static (int, int, int) FrondPatch(int x, int z, int i)
         {
             Centred(x, z, i, FROND_GRID, out float dx, out float dz);
-            return FrondRimAt(i) - MathF.Sqrt(dx * dx + dz * dz);
-        }
-
-        /// <summary>Fossil's frond (<see cref="FERN"/>) in the larger stone, held <see cref="FOSSIL_BURY"/> inside its rim.</summary>
-        private static bool FrondFern(int x, int z, int i)
-        {
-            Centred(x, z, i, FROND_GRID, out _, out float dz);
-            if (MathF.Abs(dz) > FOSSIL_SLAB || FrondRim(x, z, i) < FOSSIL_BURY) return false;
-
-            int column = x - (FROND_GRID - FERN[0].Length) / 2;
-            return PixelAt(FERN, column, FOSSIL_DEPTH - 1 - i) == '#';
-        }
-
-        /// <summary>A glass window: a cell of the skin on an axis or a diagonal, between the window courses.</summary>
-        private static bool FrondWindow(int x, int z, int i)
-        {
-            if (i < FROND_WINDOW_LOW || i > FROND_WINDOW_HIGH) return false;
-            if (FrondRim(x, z, i) < 0f) return false;
-            //On the skin, where a shot can land beside it, and never touching the frond, which a pane would unseal
-            if (!AnyNeighbour(x, z, i, (nx, nz, ni) => FrondRim(nx, nz, ni) < 0f)) return false;
-            if (AnyNeighbour(x, z, i, FrondFern)) return false;
-
-            Centred(x, z, i, FROND_GRID, out float dx, out float dz);
-            float ax = MathF.Abs(dx), az = MathF.Abs(dz);
-            return ax <= 0.5f || az <= 0.5f || MathF.Abs(ax - az) <= 0.5f;
+            float d = BelowGlass(i, FROND_DEPTH);
+            int a0 = (int)MathF.Floor(dx / FROND_PATCH), b0 = (int)MathF.Floor(d / FROND_PATCH), c0 = (int)MathF.Floor(dz / FROND_PATCH);
+            (int, int, int) best = (0, 0, 0);
+            float bestDistance = float.MaxValue;
+            for (int a = a0 - 1; a <= a0 + 2; a++)
+                for (int b = b0 - 1; b <= b0 + 2; b++)
+                    for (int c = c0 - 1; c <= c0 + 2; c++)
+                    {
+                        float sx = (a + HALF) * FROND_PATCH + (FrondHash(a, b, c, 1) - HALF) * FROND_JITTER;
+                        float sy = (b + HALF) * FROND_PATCH + (FrondHash(a, b, c, 2) - HALF) * FROND_JITTER;
+                        float sz = (c + HALF) * FROND_PATCH + (FrondHash(a, b, c, 3) - HALF) * FROND_JITTER;
+                        float distance = (dx - sx) * (dx - sx) + (d - sy) * (d - sy) + (dz - sz) * (dz - sz);
+                        if (distance < bestDistance) { bestDistance = distance; best = (a, b, c); }
+                    }
+            return best;
         }
 
         private static BallType[,,] _frondColours;
 
         /// <summary>
-        /// The stone's colours with its lone balls joined to the stone beside them (<see cref="JoinLoneBalls"/>): the emitter's
-        /// own repair would join one beside the frond to the frond, a stone ball in the payoff's colour, which unseals it.
+        /// The level's colours: the fronds green, the core black, and each patch of the stone one of four colours, chosen in
+        /// turn so that no two touching patches share one where four allow it. Lone balls are joined to the stone beside them.
         /// </summary>
-        private static BallType[,,] FrondColours() => _frondColours ??= JoinLoneBalls(FROND_GRID, FOSSIL_DEPTH,
-            (x, z, i) => FrondRim(x, z, i) >= 0f && !FrondWindow(x, z, i) && !FrondFern(x, z, i), FrondColour);
-
-        /// <summary>A cell's own colour, before <see cref="FrondColours"/> joins the lone ones: the frond green, the stone by
-        /// its stave and its layer.</summary>
-        private static BallType FrondColour(int x, int z, int i)
+        private static BallType[,,] FrondColours()
         {
-            if (FrondFern(x, z, i)) return BallType.Type2;   //the frond
+            if (_frondColours != null) return _frondColours;
 
-            Centred(x, z, i, FROND_GRID, out float dx, out float dz);
-            float r = MathF.Sqrt(dx * dx + dz * dz);
+            //The patches, and which touch which
+            Dictionary<(int, int, int), HashSet<(int, int, int)>> touching = new();
+            for (int x = 0; x < FROND_GRID; x++)
+                for (int z = 0; z < FROND_GRID; z++)
+                    for (int i = 0; i < FROND_DEPTH; i++)
+                    {
+                        if (!FrondStone(x, z, i)) continue;
+                        (int, int, int) own = FrondPatch(x, z, i);
+                        if (!touching.TryGetValue(own, out HashSet<(int, int, int)> set)) touching[own] = set = new();
+                        AnyNeighbour(x, z, i, (nx, nz, ni) =>
+                        {
+                            if (nx >= 0 && nz >= 0 && ni >= 0 && nx < FROND_GRID && nz < FROND_GRID && ni < FROND_DEPTH
+                                && FrondStone(nx, nz, ni) && FrondPatch(nx, nz, ni) != own)
+                                set.Add(FrondPatch(nx, nz, ni));
+                            return false;
+                        });
+                    }
 
-            float turns = (MathF.Atan2(dz, dx) + MathF.PI) / MathF.Tau;
-            int stave = ((int)MathF.Floor(turns * FROND_STAVES) % FROND_STAVES + FROND_STAVES) % FROND_STAVES;
-            bool odd = (stave & 1) == 1;
+            //Coloured most constrained first (the patch whose coloured neighbours already show the most colours, then the one
+            //with the most neighbours), so that four colours seldom run out and two touching patches seldom merge
+            List<(int, int, int)> open = new(touching.Keys);
+            open.Sort();
+            Dictionary<(int, int, int), int> colour = new();
+            int[] used = new int[FROND_STONE.Length];
+            while (open.Count > 0)
+            {
+                int pick = 0, pickSaturation = -1, pickDegree = -1;
+                for (int k = 0; k < open.Count; k++)
+                {
+                    HashSet<int> seen = new();
+                    foreach ((int, int, int) other in touching[open[k]])
+                        if (colour.TryGetValue(other, out int c)) seen.Add(c);
+                    int degree = touching[open[k]].Count;
+                    if (seen.Count > pickSaturation || (seen.Count == pickSaturation && degree > pickDegree))
+                    {
+                        pick = k; pickSaturation = seen.Count; pickDegree = degree;
+                    }
+                }
+                (int, int, int) patch = open[pick];
+                open.RemoveAt(pick);
+                int[] around = new int[FROND_STONE.Length];
+                foreach ((int, int, int) other in touching[patch])
+                    if (colour.TryGetValue(other, out int c)) around[c]++;
+                int best = 0;
+                for (int c = 1; c < FROND_STONE.Length; c++)
+                    if (around[c] < around[best] || (around[c] == around[best] && used[c] < used[best])) best = c;
+                colour[patch] = best;
+                used[best]++;
+            }
 
-            if (r <= FrondRimAt(i) * FROND_BULK) return odd ? BallType.Type8 : BallType.Type3;   //black / blue bulk
-            return odd ? BallType.Type4 : BallType.Type10;                           //white / brown skin
+            return _frondColours = JoinLoneBalls(FROND_GRID, FROND_DEPTH, FrondStone, (x, z, i) =>
+                FrondFrond(x, z, i) >= 0 ? FROND_GREEN
+                : FrondCoreCell(x, z, i) ? FROND_CORE
+                : FrondStone(x, z, i) ? FROND_STONE[colour[FrondPatch(x, z, i)]]
+                : FROND_GREEN);
         }
     }
 }
