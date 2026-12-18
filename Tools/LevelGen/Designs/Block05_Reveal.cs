@@ -98,76 +98,115 @@ namespace BS3D.Tools.LevelGen
         //not a dead shot - a payoff-coloured ball lands on the shell and becomes a seed of its own colour out
         //there - but it is a slow one, and it is why these budgets are generous against their clears.
 
+        //CASKET, IN CHEST'S PLACE SINCE 2026-12-18 (#1278): the owner played it and promoted it: good, for the first half of
+        //the chapter, nearer the start; a swing through into the net can happen, and the aim has to be precise to keep the
+        //streak.
+        //CHEST AS IT SHIPPED (LevelGen --play, 16 deals, 2026-12-17): 630 balls in 30 groups and four colours, cleared in 23
+        //shots (20 to 35) of 56, 9 % of the rounds with nowhere to send the ball. The pearl's white is dealt from the first
+        //round, and nothing of the pearl can be reached until a wall is gone.
+        //WHAT IS KEPT: the box (its lid, walls and floor two cells thick) and the white pearl hanging inside it on its cord
+        //from the glass, the payoff.
+        //WHAT IS NEW:
+        //  - A LARGER BOX, ten cells across where Chest's was eight (CASKET_HALF), so a wall is five slats and the level 47
+        //    groups.
+        //  - FOUR SLAT COLOURS where Chest had three (blue added), so the sealed white is one of five.
+        //  - A GLASS BUTTON in the middle of the floor (CASKET_BUTTON), the door any colour opens: a white ball has somewhere
+        //    to go from the first round, and the hole looks up at the pearl.
+        //  - The box's lone balls are joined to the box (JoinLoneBalls): beside the cord the emitter's repair joined one to
+        //    the pearl, and the reveal gate refused the level.
+        //  ⚠ AT A FIFTH OF THE BUDGET the glass (every 8) lost 2 of 16 deals at the line and 4 out of shots: the box hangs by
+        //    its walls and swings. Chest's own every 12 lost 1 and 2; every 10 lost 3 and 4.
+        //MEASURED (LevelGen, 16 deals, 2026-12-17): 894 balls (21 of them glass), 47 groups, five colours. At 56 shots and the
+        //glass every 12: 15 of 16 cleared in 35 (30 to 44), nowhere 3 %. At 38 (the probe's median 35 and three) and every
+        //12: 13 of 16 cleared in 34 (30 to 38), one lost at the line, two out of shots, nowhere 3 %. Sag 0 of 5, the
+        //line nearest at 0.49 under it, regained within the rescue window.
+        //The box: its grid and its half-width (its walls, lid and floor are the crate's figures below)
+        private const byte CASKET_GRID = 17;
+        private const float CASKET_HALF = 4.6f;
+
+        //The button: the floor's cells within this radius of the axis are glass
+        private const float CASKET_BUTTON = 1.6f;
+
+        //The slats' colours by turns: brown, silver, orange and blue. ⚠ The slats come off the play camera as broad
+        //VERTICAL BANDS across the front face, and in black, red and gold the shipped Chest read as a national flag (the
+        //owner, #418); timber, iron, brass and blue read as a crate's materials. The banding, (x / 2) + (z / 2), is
+        //Mosaic's rule with the level term dropped, and is what keeps two same-coloured columns from merging across levels:
+        //constant sums run along the one diagonal a cell never touches across levels (its cross-level neighbours are the
+        //+1,+1 pair, never +1,-1)
+        private static readonly BallType[] CASKET_SLATS = { BallType.Type10, BallType.Type11, BallType.Type9, BallType.Type3 };
+
         /// <summary>
-        /// A flat-faced box with a <b>ball in it</b> — the family's plainest statement, and the one that teaches
-        /// the block. A crate of dark iron, red paint and brass in chunky two-cell slats; six closed faces, so
-        /// what the player sees at the start is a solid box and nothing else. It is <b>hollow</b>, and the first
-        /// slat that comes away opens onto a dark cavity with a pearl hanging in it on a short cord.
+        /// <b>Casket</b>, level 52 in Chest's place (#1278): Chest's box and the pearl on its cord inside, the box larger and
+        /// in slats of four colours, with a glass button in its floor any colour opens.
         /// <para>
-        /// Square where every other reveal here is turned: the box is cut on the <b>Chebyshev</b> extent (the
-        /// square half-extent <see cref="Chebyshev"/> recovers from the polar pair, taken straight off the offsets
-        /// here because <see cref="ChestPart"/> already works in the lattice frame), so its faces are straight in
-        /// WORLD space and alternate 8 cells and 7 with the packing's half-cell stagger — a brick bond, which is
-        /// what a crate should look like anyway.
-        /// </para>
-        /// <para>
-        /// <b>The pearl hangs from the lid, not from the box.</b> A ball resting in a cavity is connected for the
-        /// validator and gone the moment the shell is cleared, which is the defect the family's original carries;
-        /// the cord is a column of the pearl's own colour up the axis and through the lid to the glass, so
-        /// measured, keeping only the pearl leaves 61 balls with <b>0 falling</b>. At the start 0 of those 61 are
-        /// on the outside — the cavity is sealed, so it floods to nothing from outside the field.
-        /// </para>
-        /// <para>
-        /// Slats colour by <c>(x / 2) + (z / 2)</c>, which is <see cref="Mosaic"/>'s rule with the level term
-        /// dropped: constant sums run along the one diagonal a cell never touches across levels (its cross-level
-        /// neighbours are the <c>+1,+1</c> pair, never <c>+1,−1</c>), so no two same-coloured columns merge.
-        /// </para>
-        /// <para>
-        /// Measured: 630 balls — the heaviest reveal here — margin 3, nothing alone, 12 in pairs (box cells
-        /// clipped by the pearl; the Quarry's <c>Static</c> shipped 14 until #742), nothing recoloured, and the flattest report in
-        /// the block: best single shots 48, 48, 48 and 61, i.e. 7 %, 7 %, 7 % and 9 %. <b>The grain is not as
-        /// even as "one 2x2 column each" suggests, and the budget is set from the measurement rather than from
-        /// that model.</b> There are 30 groups, sized 2, 2, 2, 2, 2, 2, 3, 3, 3, 4, 8, 8, 8, 8, 8, 8, 10, 30, 36,
-        /// 36, 36, 36, 36, 36, 48, 48, 48, 48, 48 and 61 — the cavity splits the four centre columns into a lid
-        /// fragment and a floor fragment that never touch, which is where the eights, threes and twos come from.
-        /// So the shell is 29 groups and the pearl one, i.e. <b>30 perfect landings minimum</b>, not the thirteen
-        /// a uniform-column model predicts. 56 shots was Chest's own budget, taken from <see cref="Mosaic"/>'s for a
-        /// comparable count (38 since #1278, Casket's: see the entry);
-        /// at the 40 this was first authored with it would have been tighter than the hand-drawn Colossus (until
-        /// #849), which the docs called the wall, on the level that teaches the block.
+        /// Square where every other reveal here is turned: the box is cut on the <b>Chebyshev</b> extent, taken straight off
+        /// the offsets (<see cref="CasketPart"/> works in the lattice frame), so its faces are straight in WORLD space and
+        /// carry the packing's half-cell stagger, a brick bond. <b>The pearl hangs from the lid, not from the box</b>: the
+        /// cord is a column of the pearl's own colour up the axis and through the lid to the glass, so the pearl stays when
+        /// the box is gone, and the cavity is sealed, so nothing of it is on the outside at the start.
         /// </para>
         /// </summary>
-        private static Design Chest() => new()
+        private static Design Casket() => new()
         {
-            File = "Chest.json",
-            Name = "Chest",
-            Grid = CHEST_GRID,
+            File = "Casket.json",
+            Name = "Casket",
+            Grid = CASKET_GRID,
             Depth = CHEST_DEPTH,
+            FieldLevels = REVEAL_FIELD_LEVELS,
             Scene = SceneKind.Cavern,
             //Inert in the cavern (SceneRenderer.ReplacesSky, #142); the block's number, as Onion states it
             Sky = 13,
             Music = MUSIC_REVEAL,
-                Balls = BALLS_REVEAL,
-            //38 since #1278 (56 before), the budget the prototype Casket (Prototype_Casket.cs) is played at in this
-            //entry's place: its probe's median 35 and three. The glass stays every 12, not a fifth of the budget: the line
-            //is what loses Casket (at every 8, 2 of 16 deals lost at it; at every 12, 1). Chest's own twelve, below, is the
-            //block's difficulty curve
+            Balls = BALLS_REVEAL,
+            //The probe's median 35 and three. The glass every 12, not a fifth of the budget: the line is what loses Casket
+            //(at every 8, 2 of 16 deals lost at it; at every 12, 1). Twelve is also the block's difficulty CURVE (#239): the
+            //shipped Chest at nine stood tightest in the block directly behind the roomiest, a threefold drop in the margin
+            //between two neighbours, which the owner reported as a difficulty spike
             Shots = 38,
-            //TWELVE since #239, where it was nine, and it is the block's difficulty CURVE rather than this
-            //level's own taste. Measured on the running game - the cluster's lowest ball at the start against
-            //the death line, less what the budget's own descents spend - the Reveal block reads 5.38, 1.77,
-            //2.98, 3.83 and 1.99 units of margin across Onion, Chest, Fossil, Mango and Lantern. Chest was the
-            //tightest in the block AND stood directly behind the roomiest, a threefold drop between two
-            //neighbours, which is what the owner reported as a difficulty spike. Nine steps to twelve costs the
-            //level two of its six descents and puts it at 2.97, alongside Fossil - the level it is compared
-            //against. The shape and its 630 balls are untouched: what was wrong here was the clock.
             CeilingStep = 12,
-            Payoff = (x, z, r, ang, i, depth) => ChestPart(x, z, i) == 2,   //the pearl and its cord
-            OccupiedBlock = (x, z, i, depth) => ChestPart(x, z, i) != 0,
-            BlockColour = (x, z, i) => ChestPart(x, z, i) == 2
-                ? BallType.Type4
-                : Band((x / 2) + (z / 2), CHEST_SLATS),
+            Payoff = (x, z, r, ang, i, depth) => CasketPart(x, z, i) == 2,   //the pearl and its cord
+            OccupiedBlock = (x, z, i, depth) => CasketPart(x, z, i) != 0,
+            BlockKind = (x, z, i, depth) => CasketPart(x, z, i) == 3 ? BallKind.Transparent : BallKind.Normal,
+            BlockColour = (x, z, i) => CasketColours()[x, z, i],
         };
+
+        private static BallType[,,] _casketColours;
+
+        /// <summary>The pearl white, the box by its slats, with the box's lone balls joined to the box (<see cref="JoinLoneBalls"/>):
+        /// beside the cord the emitter's own repair would join one to the pearl.</summary>
+        private static BallType[,,] CasketColours() => _casketColours ??= JoinLoneBalls(CASKET_GRID, CHEST_DEPTH,
+            (x, z, i) => CasketPart(x, z, i) == 1,
+            (x, z, i) => CasketPart(x, z, i) == 2 ? BallType.Type4 : Band((x / 2) + (z / 2), CASKET_SLATS));
+
+        /// <summary>
+        /// What a cell of the casket is: <c>0</c> nothing, <c>1</c> the box, <c>2</c> the pearl or its cord, <c>3</c> the
+        /// button. One function for the shape and the colouring both, as <see cref="HelixStrand"/> is for its strands: a
+        /// hollow body and its contents cannot be cut in one frame and coloured in another.
+        /// </summary>
+        private static int CasketPart(int x, int z, int i)
+        {
+            Centred(x, z, i, CASKET_GRID, out float dx, out float dz);
+
+            float r = MathF.Sqrt(dx * dx + dz * dz);
+            float d = BelowGlass(i, CHEST_DEPTH);
+            float dy = d - PEARL_DROP;
+
+            //The pearl and its cord are tested FIRST, so the lid is pierced by the cord rather than the cord
+            //being clipped by the lid - which is the difference between a pearl bonded to the glass in its own
+            //colour and a pearl that falls with the box
+            if (r * r + dy * dy <= PEARL_RADIUS * PEARL_RADIUS) return 2;
+            if (r <= CORD_HALF && d <= PEARL_DROP) return 2;
+
+            //The square extent Chebyshev recovers from the polar pair, taken straight off the offsets
+            float box = MathF.Max(MathF.Abs(dx), MathF.Abs(dz));
+            if (box > CASKET_HALF) return 0;
+
+            bool insideWalls = box <= CASKET_HALF - CHEST_WALL;
+            if (insideWalls && i < CHEST_FLOOR && r <= CASKET_BUTTON) return 3;
+
+            bool underLid = i >= CHEST_FLOOR && i < CHEST_DEPTH - CHEST_LID;
+            return insideWalls && underLid ? 0 : 1;
+        }
 
         /// <summary>
         /// A plain boulder of masonry-blocked stone with a <b>fern frond pressed flat inside it</b> — the one
@@ -415,72 +454,95 @@ namespace BS3D.Tools.LevelGen
             };
         }
 
+        //LAMP, IN LANTERN'S PLACE SINCE 2026-12-18 (#1278): the owner played it and promoted it: a nice simple level; the
+        //cluster can swing into the net, but it is easy to rescue; near the start of the chapter.
+        //LANTERN AS IT SHIPPED (LevelGen --play, 16 deals, 2026-12-17): 454 balls in 34 groups and five colours, cleared in 32
+        //shots (27 to 43) of 58, 3 of 16 deals lost at the line and 11 % of the rounds with nowhere to send the ball. Its wall
+        //was panes, six wedges rolled by the course (SectorIndex's rule), and a pane does not reach the glass: an eaten wall
+        //hung in ropes that swung 7 world units down.
+        //WHAT IS KEPT: the drum plugged at both ends round a hidden bore (Lantern's, on a larger drum), the plugs diced in two
+        //colours of their own, so the top plug is reached up the bore once the bottom one is gone.
+        //WHAT IS NEW:
+        //  - TWELVE STAVES from the glass, each a skin and a bulk, yellow over red and cyan over blue by turns: every
+        //    group of the wall hangs from the glass.
+        //  - THE PLUGS IN GREEN AND MAGENTA, which the wall does not wear: Lantern's blue plugs welded the blue staves
+        //    together through them (25 groups where 24 staves and the plugs should be 34).
+        //  - GLASS WINDOWS low on the skin, two in the middle of each stave (courses 0 and 2; the shifted courses between have
+        //    no cell that near the middle): the door any colour opens.
+        //  ⚠ EIGHT STAVES were 19 groups, and three skin and bulk pairs on twelve 27 (with the blue plugs).
+        //MEASURED (LevelGen, 16 deals, 2026-12-17): 714 balls (24 of them glass), 34 groups, six colours. At 58 shots and
+        //the glass every 7, all 16 cleared in 38 (32 to 44), nowhere 2 %. At 41 (the probe's median 38 and three) and every
+        //8: all 16 cleared in 38 (33 to 41), nowhere 1 %, none lost at the line, the swing at most 4.2 world units (Lantern's
+        //7.1 at its own budget). The margin is thin: in the worst deal the lowest ball reached the line, and 0.9 shots a
+        //deal brought it within 1.0. Sag 0 of 5 with the glass at rest, the line never nearer than 2.9.
+        //The drum: its grid, its outer and bore radii, the radius the skin starts at, and its courses. The bore is hidden by
+        //plugs of LANTERN_CAP courses at each end
+        private const byte LAMP_GRID = 15;
+        private const float LAMP_OUTER = 5.3f;
+        private const float LAMP_BORE = 3.0f;
+        private const float LAMP_SKIN = 4.3f;
+        private const byte LAMP_DEPTH = 10;
+
+        //The staves, and their skin and bulk colours by turns
+        private const int LAMP_STAVES = 12;
+        private static readonly BallType[] LAMP_SKINS = { BallType.Type7, BallType.Type5 };   //yellow, cyan
+        private static readonly BallType[] LAMP_BULKS = { BallType.Type1, BallType.Type3 };   //red, blue
+
+        //The windows: how near a stave's middle (a fraction of the stave) and up to which course
+        private const float LAMP_WINDOW_HALF = 0.12f;
+        private const int LAMP_WINDOW_HIGH = 3;
+
         /// <summary>
-        /// A drum of coloured panes with a <b>shaft up the middle that nothing outside it shows</b>: solid at both
-        /// ends, hollow between, so it reads as a whole vessel until the bottom plug goes and the drain opens up
-        /// under it. <see cref="Crown"/> does its hole in the open and the player aims around it from the first
-        /// shot; hiding it makes the hole a reward — and, the part worth having, <b>a new line of fire</b>: with
-        /// the bore open, a shot up the axis reaches the INSIDE of the top plug, which is the layer bonded to the
-        /// glass. It is the block's one reveal whose payoff is not a thing but an absence.
+        /// <b>Lamp</b>, level 60 in Lantern's place (#1278): a drum with a <b>shaft up the middle that nothing outside it
+        /// shows</b>, solid at both ends and hollow between, so it reads as a whole vessel until the bottom plug goes and the
+        /// drain opens up under it; the wall cut into twelve staves from the glass, each a skin and a bulk, with glass windows
+        /// low on the skin.
         /// <para>
-        /// <b>The plugs carry a colour of their own, and that is the mechanic.</b> Magenta is in the two plugs and
-        /// nowhere else, so it leaves the draw when the plugs do, and half of it is in the TOP plug, which cannot
-        /// be touched until the shaft is open. The level therefore keeps handing the player a colour whose only
-        /// remaining home is up the bore, which is what makes the reveal change the magazine and not just the
-        /// view. Blue is in both the plugs and the panes on purpose, so the bottom plug's other half comes away
-        /// with the wall rather than having to be picked out of it.
-        /// </para>
-        /// <para>
-        /// <b>The plugs are two levels each, and the first draft's one level was a tax rather than a mechanic.</b>
-        /// At one level the plugs were 20 balls of 417 in groups of 4, 4, 4, 4, 4, 2 and 2 — a sixth of the draw
-        /// for 4 % of the cluster, on the longest budget in the block, which is exactly the pattern
-        /// <see cref="Helix"/>'s own remarks reject in writing for its rungs. Two levels doubles the plugs without
-        /// touching the wall or the palette, at the cost of two levels of bore. Measured after: magenta is 40 balls
-        /// in groups of 10 rather than 20 in groups of 4, which is a colour worth drawing.
-        /// </para>
-        /// <para>
-        /// Measured: 454 balls, margin 2, nothing alone, nothing in a pair, 2 recoloured, and the <b>flattest
-        /// colour spread in the pack</b> — the largest standing group of any colour is 29 and every other one is
-        /// 14 or less, so best single shots are 3 %, 6 %, 3 %, 2 % and 3 %. There is no plate anywhere on it, which
-        /// is why it shipped on the block's longest budget (58 and 7) and closes it; since #1278 the entry is 41 and 8,
-        /// Lamp's.
-        /// </para>
-        /// <para>
-        /// The wall is <b>panes, not staves</b>: six wedges rolled by the course, which is what keeps a
-        /// two-cell-thick tube from being six groups of seventy. <b>The roll is 2 and the palette is four, and
-        /// neither is free.</b> A cell's cross-level neighbours sit half a cell away in x and z, so the wedge one
-        /// along and the course one up TOUCH — with a roll of ±1 that neighbour is the same colour and the panes
-        /// fuse into a helix. Measured on the three-colour first cut: 460 wall balls in about eight groups, two of
-        /// them 78. A roll of 2 against four colours differs by 1 or 3 in every direction that touches and repeats
-        /// only at the opposite wedge and two courses away, neither of which is adjacent.
+        /// <b>The plugs carry colours of their own, and that is the mechanic.</b> Green and magenta are in the two plugs and
+        /// nowhere else, so they leave the draw when the plugs do, and half of them are in the TOP plug, which cannot be
+        /// touched until the shaft is open: the level keeps handing the player a colour whose only remaining home is up the
+        /// bore, a new line of fire, the reveal changing the magazine and not just the view. The plugs are two courses
+        /// each (<see cref="LANTERN_CAP"/>): at one, Lantern's first draft, they were a sixth of the draw for 4 % of the
+        /// cluster, a tax rather than a mechanic.
         /// </para>
         /// </summary>
-        private static Design Lantern() => new()
+        private static Design Lamp() => new()
         {
-            File = "Lantern.json",
-            Name = "Lantern",
-            Grid = 13,
-            Depth = 10,
+            File = "Lamp.json",
+            Name = "Lamp",
+            Grid = LAMP_GRID,
+            Depth = LAMP_DEPTH,
             FieldLevels = REVEAL_FIELD_LEVELS,
             Scene = SceneKind.Cavern,
             Sky = 13,
             Music = MUSIC_REVEAL,
-                Balls = BALLS_REVEAL,
-            //41 and the glass every 8 since #1278 (58 and 7 before, the longest budget of the five for the finest grain), the
-            //budget the prototype Lamp (Prototype_Lamp.cs) is played at in this entry's place: its probe's median 38 and
-            //three, the glass a fifth of the budget, rounded
+            Balls = BALLS_REVEAL,
+            //The probe's median 38 and three, the glass a fifth of the budget, rounded
             Shots = 41,
             CeilingStep = 8,
-            //A tube, plugged at both ends. The bore is the reveal and the caps are what hide it.
-            Occupied = (r, ang, i, depth) => r <= LANTERN_OUTER
-                && (r >= LANTERN_BORE || i < LANTERN_CAP || i >= depth - LANTERN_CAP),
-            //Panes on the wall, diced plugs at the ends. The plug palette is deliberately NOT the wall's:
-            //magenta lives only there, so clearing the plugs takes a colour out of the draw.
-            Colour = (r, ang, i, depth) => r >= LANTERN_BORE
-                ? Band(SectorIndex(ang, 0f, LANTERN_PANES) + 2 * (i / LANTERN_COURSE),
-                       new[] { BallType.Type7, BallType.Type1, BallType.Type5, BallType.Type3 })
-                : BandPolar(r, ang, i / 2, new[] { BallType.Type3, BallType.Type6 }),
+            //A tube, plugged at both ends. The bore is the reveal and the plugs are what hide it.
+            Occupied = (r, ang, i, depth) => r <= LAMP_OUTER && (r >= LAMP_BORE || i < LANTERN_CAP || i >= depth - LANTERN_CAP),
+            Kind = (r, ang, i, depth) => LampWindow(r, ang, i) ? BallKind.Transparent : BallKind.Normal,
+            Colour = LampColour,
         };
+
+        /// <summary>Whether a wall cell is glass: on the skin, low, and near the middle of its stave.</summary>
+        private static bool LampWindow(float r, float ang, int i)
+        {
+            if (r < LAMP_SKIN || i > LAMP_WINDOW_HIGH) return false;
+            float turns = (ang / MathF.Tau) + 0.5f;
+            float along = turns * LAMP_STAVES - MathF.Floor(turns * LAMP_STAVES);   //0..1 across the stave
+            return MathF.Abs(along - 0.5f) <= LAMP_WINDOW_HALF;
+        }
+
+        /// <summary>The wall by its stave and its layer; the plugs diced in green and magenta, which the wall does not wear.</summary>
+        private static BallType LampColour(float r, float ang, int i, int depth)
+        {
+            if (r < LAMP_BORE) return BandPolar(r, ang, i / 2, new[] { BallType.Type2, BallType.Type6 });
+
+            int stave = SectorIndex(ang, 0f, LAMP_STAVES);
+            return r >= LAMP_SKIN ? Band(stave, LAMP_SKINS) : Band(stave, LAMP_BULKS);
+        }
 
         #endregion
 
@@ -493,7 +555,7 @@ namespace BS3D.Tools.LevelGen
         //are payoffs that DO something, which is the owner's physics ask arriving inside this block's own
         //grammar: a star whose light is the colour the level withheld (Spark, cut as a gem since #1278:
         //Brilliant), a roof of hanging spires (Grotto), a balance frozen mid-tip that springs when a pan is
-        //cut (Scales, in a striped tube with glass windows since #1278: Plumb), a ship riding at anchor (Ship), and a weight on two coils that swings the moment the
+        //cut (Scales, in a striped tube with glass windows since #1278: Plumb), a ship riding at anchor (Ship, in one-cell stripes with glass windows since #1278: Brig), and a weight on two coils that swings the moment the
         //barrel opens (Spring, staved and hooped since #1278: Cask).
         //
         //THE ONE STRUCTURAL RULE ALL FIVE OBEY is the block's own: the outer body and the thing inside it
@@ -761,7 +823,7 @@ namespace BS3D.Tools.LevelGen
         /// there is a roof of stalactites, every one of them a point-down stack of courses nesting into the
         /// pockets of the course above - the lattice's own close packing standing upside down.
         /// <para>
-        /// The box is <see cref="Chest"/>'s precedent taken to a room: one-cell walls, which a closed
+        /// The box is the shipped Chest's precedent (<see cref="Casket"/>'s box now) taken to a room: one-cell walls, which a closed
         /// rectangle may have because its own corners brace it, over twelve courses with an open bottom.
         /// What it carries is the thing the Chest does not have - a CAP filling the interior at the top
         /// course, bonded to the glass cell by cell, which is what the spires hang from.
@@ -1149,52 +1211,87 @@ namespace BS3D.Tools.LevelGen
             return m > SCALES_INNER && m <= SCALES_OUTER ? 1 : 0;
         }
 
+        //BRIG, IN SHIP'S PLACE SINCE 2026-12-18 (#1278): the owner played it and promoted it: a nice, easier level, the
+        //strands of balls nice to watch as they wave once their neighbours are shot away; not very demanding, for the first
+        //third of the chapter.
+        //SHIP AS IT SHIPPED (LevelGen --play, 16 deals, 2026-12-14): 523 balls in 22 groups and five colours, cleared in 25
+        //shots (22 to 37) of 54, 12 % of the rounds with nowhere to send the ball. Its tank was sixteen two-cell stripes in
+        //two colours, and the ship's red sail and white rigging were dealt from the first round with no way in.
+        //WHAT IS KEPT: the tank (an oblong one cell thick, open at the top and the bottom, ShipPart) and the ship at anchor
+        //in it, cell for cell and in its own colours: the brown hull, the red sail and the white rigging that carries it.
+        //WHAT IS NEW:
+        //  - ONE-CELL STRIPES in four colours (cyan, yellow, green, magenta) where Ship had two-cell ones in two, so the tank
+        //    is thirty-two stripes, each a column from the glass (to the bottom, or to the window under it), and the level 38
+        //    groups. Four colours by turns keep apart the stripes two apart that meet across a corner.
+        //  - EIGHT WINDOWS OF GLASS from the tank's bottom course up to course 5, a little into the sail's foot (the deck is
+        //    course 2): three on each broad side, one facing each stay and the mast, and one in the middle of each end. A
+        //    window is the door any colour opens, and the column above it still hangs from the glass.
+        //  ⚠ WINDOWS IN THE MIDDLE OF A ONE-CELL STRIPE cut it in two, and the stub under them hangs on its neighbours: at
+        //    courses 4 to 8 the level was 46 groups and 51 shots, 8 of 16 deals out of shots and one lost at the line.
+        //  ⚠ TWO-CELL STRIPES in four colours took nowhere to 0 % but left the level 22 groups and 27 shots.
+        //MEASURED (LevelGen, 16 deals, 2026-12-17): 523 balls (48 of them glass), 38 groups, seven colours. At 54 shots and
+        //the glass every 10, all 16 cleared in 43 (40 to 53), nowhere 2 %. At 46 (the probe's median 43 and three) and every
+        //10: 14 of 16 cleared in 43 (40 to 46), two out of shots, none lost at the line, nowhere 1 %. At every 9 (a fifth of
+        //the budget), 2 of 16 were lost at the line and 3 ran out. It runs near the line: in play the lowest ball went 2.7
+        //under it and was regained within the rescue window (Ship's own 1.1). The unshot sag test, whose Bepu is threaded and
+        //varies, came from 3.0 clear to 1.75 under it over 18 runs, and one run sagged one order of five.
+        //The stripes: their width round the tank's perimeter, and their colours by turns
+        private const int BRIG_STRIPE = 1;
+        private static readonly BallType[] BRIG_WALL = { BallType.Type5, BallType.Type7, BallType.Type2, BallType.Type6 };   //cyan, yellow, green, magenta
+
+        //The windows: where round the perimeter, and between which courses
+        private static readonly int[] BRIG_WINDOW_AT = { 2, 5, 8, 13, 18, 21, 24, 29 };
+        private const int BRIG_WINDOW_LOW = 0;
+        private const int BRIG_WINDOW_HIGH = 5;
+
         /// <summary>
-        /// A ship in a bottle: a plain glass tank with <b>a little red-sailed ship riding at anchor</b>
-        /// inside it. It is the block's most literal reveal and its longest, the tank being fourteen
-        /// courses deep, and the payoff is a silhouette every player already knows.
+        /// <b>Brig</b>, level 59 in Ship's place (#1278): a ship in a bottle, the little red-sailed ship riding at anchor in an
+        /// oblong glass tank, the tank in one-cell stripes of four colours with glass windows.
         /// <para>
-        /// The tank is an oblong rather than a square - eleven cells by seven - which is what makes the
-        /// ship read broadside on from where the gun starts: a square tank would show it end-on from half
-        /// the orbit. Its walls are one cell thick with corners, the Chest's own bracing, and it is open at
-        /// the top and bottom so the reveal is the walls coming away rather than a lid.
-        /// </para>
-        /// <para>
-        /// <b>The ship is drawn the way a child draws one</b>: a keel, a deck tapered at bow and stern, a
-        /// mast running the whole height to the glass, two stays either side of it, and a square sail. The
-        /// mast and the stays are what hold the whole thing up, so the rigging is its own colour and
-        /// releasing it drops the ship entire - the intended splash, measured well inside the gate.
-        /// </para>
-        /// <para>
-        /// Gate watch: the unshot sag test first, this being an open-TOP one-cell tank at fourteen courses
-        /// and so the batch's nearest thing to the Ziggurat; it holds. Then the stay feet, which reach the
-        /// deck's ends by the parity diagonal - the deck's corners are cut for the taper, so those two
-        /// contacts are the whole load path and were verified after rounding. Disjoint palettes: {cyan,
-        /// yellow} outside against {brown, red, white} inside.
+        /// The tank is an oblong rather than a square, eleven cells by seven, which is what makes the ship read broadside on
+        /// from where the gun starts. Its walls are one cell thick and it is open at the top and the bottom, so the reveal is
+        /// the walls coming away rather than a lid. <b>The ship is drawn the way a child draws one</b>: a keel, a deck tapered
+        /// at bow and stern, a mast running the whole height to the glass, two stays either side of it, and a square sail. The
+        /// mast and the stays hold the whole thing up, so the rigging is its own colour and releasing it drops the ship
+        /// entire. Disjoint palettes: four stripe colours outside against brown, red and white inside.
         /// </para>
         /// </summary>
-        private static Design Ship() => new()
+        private static Design Brig() => new()
         {
-            File = "Ship.json",
-            Name = "Ship",
+            File = "Brig.json",
+            Name = "Brig",
             Grid = SHIP_GRID,
             Depth = SHIP_DEPTH,
             FieldLevels = REVEAL_FIELD_LEVELS,
             Scene = SceneKind.Cavern,
             Sky = 13,
             Music = MUSIC_REVEAL,
-                Balls = BALLS_REVEAL,
-            //46 since #1278 (54 before), the budget the prototype Brig (Prototype_Brig.cs) is played at in this entry's
-            //place: its probe's median 43 and three. The glass stays every 10, not a fifth of the budget: at every 9 Brig lost
-            //2 of 16 deals at the line, at every 10 none
+            Balls = BALLS_REVEAL,
+            //The probe's median 43 and three. The glass every 10, not a fifth of the budget: at every 9 Brig lost 2 of 16
+            //deals at the line, at every 10 none
             Shots = 46,
             CeilingStep = 10,
             Payoff = (x, z, r, ang, i, depth) => ShipPart(x, z, i, depth) >= 2,   //the hull, the sail and the rigging
             //The tank is open below, so the keel and the deck's ends are in sight - and in reach of a shot - from the start
             PayoffInSight = true,
             OccupiedBlock = (x, z, i, depth) => ShipPart(x, z, i, depth) != 0,
-            BlockColour = (x, z, i) => ShipColour(x, z, i, SHIP_DEPTH),
+            BlockKind = (x, z, i, depth) => BrigWindow(x, z, i) ? BallKind.Transparent : BallKind.Normal,
+            BlockColour = BrigColour,
         };
+
+        /// <summary>Whether a tank cell is glass: at a window's place round the perimeter, between the window courses, and
+        /// touching nothing of the ship.</summary>
+        private static bool BrigWindow(int x, int z, int i)
+        {
+            if (ShipPart(x, z, i, SHIP_DEPTH) != 1 || i < BRIG_WINDOW_LOW || i > BRIG_WINDOW_HIGH) return false;
+            if (Array.IndexOf(BRIG_WINDOW_AT, ShipPerimeter(x, z)) < 0) return false;
+            return !AnyNeighbour(x, z, i, (nx, nz, ni) => ShipPart(nx, nz, ni, SHIP_DEPTH) >= 2);
+        }
+
+        /// <summary>The ship in its own colours (<see cref="ShipColour"/>), the tank by its stripe.</summary>
+        private static BallType BrigColour(int x, int z, int i) => ShipPart(x, z, i, SHIP_DEPTH) == 1
+            ? Band(ShipPerimeter(x, z) / BRIG_STRIPE, BRIG_WALL)
+            : ShipColour(x, z, i, SHIP_DEPTH);
 
         //THE SHIP'S OWN FIGURES. Fourteen courses in the eighteen-level field: offset 4, even.
         private const byte SHIP_GRID = 15;
@@ -1248,21 +1345,15 @@ namespace BS3D.Tools.LevelGen
         }
 
         /// <summary>
-        /// The tank in two-cell stripes and the ship in three colours of its own. The stripes run round the
-        /// perimeter rather than along an axis, so each is a tall sheet reaching the glass; the hull, the
-        /// sail and the rigging are one group each, and it is the rigging that carries the ship.
+        /// The ship in three colours of its own: the hull, the sail and the rigging are one group each, and it is the rigging
+        /// that carries the ship. The tank is <see cref="BrigColour"/>'s.
         /// </summary>
-        private static BallType ShipColour(int x, int z, int i, int depth)
+        private static BallType ShipColour(int x, int z, int i, int depth) => ShipPart(x, z, i, depth) switch
         {
-            switch (ShipPart(x, z, i, depth))
-            {
-                case 2: return BallType.Type10;  //brown, the hull
-                case 3: return BallType.Type1;   //red, the sail - it reads in the cavern where white would not
-                case 4: return BallType.Type4;   //white, the rigging
-            }
-
-            return Band(ShipPerimeter(x, z) / 2, new[] { BallType.Type5, BallType.Type7 });  //cyan / yellow
-        }
+            2 => BallType.Type10,   //brown, the hull
+            3 => BallType.Type1,    //red, the sail - it reads in the cavern where white would not
+            _ => BallType.Type4,    //white, the rigging
+        };
 
         /// <summary>How far round the tank's perimeter a wall cell sits - <see cref="GrottoPerimeter"/>'s
         /// rule on an oblong, so a stripe turning a corner stays one stripe.</summary>
@@ -1641,13 +1732,9 @@ namespace BS3D.Tools.LevelGen
         /// </summary>
         private const byte REVEAL_FIELD_LEVELS = 18;
 
-        //The lantern's drum. The bore is hidden by plugs of LANTERN_CAP levels at each end - two, not one: see
-        //the design's own remarks for what one level cost the draw.
-        private const float LANTERN_OUTER = 4.3f;
-        private const float LANTERN_BORE = 2.3f;
+        //The lamp's plugs: how many courses each end of the drum is solid. Two, not one: see Lamp's own remarks for what one
+        //course cost the draw.
         private const int LANTERN_CAP = 2;
-        private const int LANTERN_PANES = 6;
-        private const int LANTERN_COURSE = 2;
 
         /// <summary>
         /// A boulder's radius at one height: an ellipsoid of semi-axes <paramref name="radius"/> and
@@ -1661,70 +1748,18 @@ namespace BS3D.Tools.LevelGen
             return taper <= 0f ? 0f : radius * MathF.Sqrt(taper);
         }
 
-        //The crate. CHEST_HALF at 3.6 is the one half-extent that comes out 8 cells on the unshifted levels and 7
-        //on the shifted ones - the evenest brick bond the stagger allows, and the narrowest box whose walls can be
-        //two cells thick and still leave a cavity worth hiding something in. The grid and the depth are constants
-        //beside it because ChestPart needs all three, and two copies of a number are two places for it to be
-        //wrong (LEAN_GRID is stated for the same reason).
-        private const byte CHEST_GRID = 15;
+        //The crate's depth and thickness, Chest's as it shipped and Casket's now (CasketPart): walls two cells thick, a lid
+        //and a floor two courses each, which still leave a cavity worth hiding something in
         private const byte CHEST_DEPTH = 12;
-        private const float CHEST_HALF = 3.6f;
         private const float CHEST_WALL = 2f;
         private const int CHEST_LID = 2;
         private const int CHEST_FLOOR = 2;
-
-        //THE CRATE'S MATERIALS (#419's block, recoloured by #421's sibling #418). It was black, red and yellow
-        //- dark iron, red paint and brass, which is what the design doc above still asks for - and the owner
-        //played it and asked why a level called Chest looks like a national flag. He is right, and the
-        //photograph says so plainly: the slats come off the play camera as three BROAD VERTICAL BANDS across
-        //the front face, and black-red-gold in broad vertical bands is a flag before it is anything else.
-        //
-        //⚠ The banding is not the fault and must not be touched: (x / 2) + (z / 2) is Mosaic's rule with the
-        //level term dropped, and it is what keeps two same-coloured columns from ever merging across levels
-        //(see the design doc). The colours are the fault, and the fix is to make the same three bands read as
-        //a crate's own materials - because broad vertical bands ARE what a crate looks like, once they are
-        //the colours of one. Timber, iron banding and brass fittings, which is also the first thing on this
-        //level that answers the second half of the owner's question: why it is called Chest.
-        //
-        //None of the three is a flag colour beside the other two, and all three are far apart to play with:
-        //brown (0.42, 0.24, 0.11), silver (0.50, 0.53, 0.58) and orange (1.00, 0.50, 0.03). The pearl keeps
-        //Type4, which is the palette's white and still the lightest thing in the box.
-        private static readonly BallType[] CHEST_SLATS = { BallType.Type10, BallType.Type11, BallType.Type9 };
 
         //The pearl and the cord it hangs from. PEARL_DROP is measured from the glass, so the pearl sits low in
         //the box with air above it and the cord visible through the hole the player opens.
         private const float PEARL_RADIUS = 1.8f;
         private const float PEARL_DROP = 4.2f;
         private const float CORD_HALF = 1.1f;
-
-        /// <summary>
-        /// What a cell of the chest is: <c>0</c> nothing, <c>1</c> the box, <c>2</c> the pearl or its cord. One
-        /// function for the shape and the colouring both, as <see cref="HelixStrand"/> is for its strands: a
-        /// hollow body and its contents cannot be cut in one frame and coloured in another.
-        /// </summary>
-        private static int ChestPart(int x, int z, int i)
-        {
-            Centred(x, z, i, CHEST_GRID, out float dx, out float dz);
-
-            float r = MathF.Sqrt(dx * dx + dz * dz);
-            float d = BelowGlass(i, CHEST_DEPTH);
-            float dy = d - PEARL_DROP;
-
-            //The pearl and its cord are tested FIRST, so the lid is pierced by the cord rather than the cord
-            //being clipped by the lid - which is the difference between a pearl bonded to the glass in its own
-            //colour and a pearl that falls with the box
-            if (r * r + dy * dy <= PEARL_RADIUS * PEARL_RADIUS) return 2;
-            if (r <= CORD_HALF && d <= PEARL_DROP) return 2;
-
-            //The square extent Chebyshev recovers from the polar pair, taken straight off the offsets
-            float box = MathF.Max(MathF.Abs(dx), MathF.Abs(dz));
-            if (box > CHEST_HALF) return 0;
-
-            bool insideWalls = box <= CHEST_HALF - CHEST_WALL;
-            bool underLid = i >= CHEST_FLOOR && i < CHEST_DEPTH - CHEST_LID;
-
-            return insideWalls && underLid ? 0 : 1;
-        }
 
         //The fossil's stone. FOSSIL_TALL is larger than the layout is deep so the poles are cut off and the crown
         //is a disc rather than a point (see BoulderRim). FOSSIL_SLAB is the picture's thickness in Z (two cells on

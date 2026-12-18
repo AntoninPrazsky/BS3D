@@ -55,7 +55,7 @@ namespace BS3D.Tools.LevelGen
         /// <para>
         /// The bottom of the band is where the dial is turned the other way: <see cref="Program.Zebra"/> at 9 % and
         /// <see cref="Program.Elephant"/> at 21 % are pictures drawn in two and three inks, so their symbols are not one
-        /// group at all, and <see cref="Program.Lantern"/> at 6 % is a wall of panes with no plate anywhere. That is the
+        /// group at all, and the shipped Lantern at 6 % was a wall of panes with no plate anywhere. That is the
         /// whole difficulty ramp of #194's blocks, stated in one column of numbers.
         /// </para>
         /// </summary>

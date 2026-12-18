@@ -463,13 +463,13 @@
       "par": 40
     },
     {
-      "file": "Chest.json",
-      "name": "Chest",
+      "file": "Casket.json",
+      "name": "Casket",
       "block": "The Reveal",
       "shots": 38,
       "minStars": 75,
       "ceilingStep": 12,
-      "par": 65
+      "par": 90
     },
     {
       "file": "Fossil.json",
@@ -526,22 +526,22 @@
       "par": 90
     },
     {
-      "file": "Ship.json",
-      "name": "Ship",
+      "file": "Brig.json",
+      "name": "Brig",
       "block": "The Reveal",
       "shots": 46,
       "minStars": 85,
       "ceilingStep": 10,
-      "par": 65
+      "par": 115
     },
     {
-      "file": "Lantern.json",
-      "name": "Lantern",
+      "file": "Lamp.json",
+      "name": "Lamp",
       "block": "The Reveal",
       "shots": 41,
       "minStars": 87,
       "ceilingStep": 8,
-      "par": 70
+      "par": 105
     },
     {
       "file": "Four.json",

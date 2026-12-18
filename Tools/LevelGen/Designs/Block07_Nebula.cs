@@ -85,8 +85,8 @@ namespace BS3D.Tools.LevelGen
         /// <summary>
         /// A hollow funnel wall around nothing — the one level here whose inside is EMPTY, so every shot is a
         /// shot at a curved two-cell wall, and the wall turns as it descends: a window a few cells wide
-        /// corkscrews down it, and the colouring is panes that follow the same twist (<see cref="Lantern"/>'s
-        /// course-roll trick sheared by height), so nothing on it is either a horizontal band (the
+        /// corkscrews down it, and the colouring is panes that follow the same twist (the shipped Lantern's
+        /// course-roll trick, <see cref="SectorIndex"/>'s, sheared by height), so nothing on it is either a horizontal band (the
         /// <see cref="LevelGates.DropTest"/> trap) or a vertical stave of dozens. <b>Brown debuts one pane over from
         /// orange</b>, the warm pair of #152, on the scene whose void backdrop keeps every warm tone legible.
         /// The wall pinches slightly toward its tip, so the silhouette reads as a vortex touching down rather
@@ -808,7 +808,7 @@ namespace BS3D.Tools.LevelGen
         /// <summary>
         /// What a cell of the binary is: <c>0</c> nothing, <c>1</c> and <c>2</c> the lanyards, <c>3</c> the
         /// stream, <c>4</c>/<c>5</c> the primary's shell and heart, <c>6</c>/<c>7</c> the secondary's,
-        /// <c>8</c> the jet. One function for the shape and the colouring both, as <see cref="ChestPart"/>
+        /// <c>8</c> the jet. One function for the shape and the colouring both, as <see cref="CasketPart"/>
         /// is for its box: a hollow body and its contents cannot be cut in one frame and coloured in
         /// another.
         /// <para>

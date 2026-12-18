@@ -254,18 +254,19 @@ namespace BS3D.Tests
         }
 
         /// <summary>
-        /// The certain "nowhere" on real data (BestPractices.md §10: the branch seen to fire): Chest, a chapter-six level, is a
-        /// hollow box whose white lines the inside of a sealed hold. A white shot placed in the hold would complete a group of
-        /// dozens, but no shot can fly in until the box is opened, so a white round in the bore has nowhere to score, which is
-        /// the moment the Prism's hint is for.
+        /// The certain "nowhere" on real data (BestPractices.md §10: the branch seen to fire): Geode (Highwall.json), a Quarry
+        /// level, is a hollow boulder with a crystal hung in the hollow, sealed, in two colours the shell never wears. A cyan
+        /// shot placed in the hollow would complete a group, but no shot can fly in until the shell is opened, so a cyan round
+        /// in the bore has nowhere to score, which is the moment the Prism's hint is for. (Chest's white pearl was the subject
+        /// until #1278 gave its box, Casket's, a glass button any colour opens.)
         /// </summary>
         [Fact]
-        public void The_chests_white_is_sealed_in_its_hold()
+        public void A_sealed_crystal_has_nowhere_to_score()
         {
-            BallsMap map = new(Level.Load(Shipped.Level("Chest.json")).Map);
+            BallsMap map = new(Level.Load(Shipped.Level("Highwall.json")).Map);
 
-            Assert.False(new MatchReach().HasScoringLanding(map, BallType.Type4, GROUP));
-            Assert.True(AnyCellScores(map, null, BallType.Type4), "the hold no longer completes a white group: the test lost its subject");
+            Assert.False(new MatchReach().HasScoringLanding(map, BallType.Type5, GROUP));
+            Assert.True(AnyCellScores(map, null, BallType.Type5), "the hollow no longer completes a cyan group: the test lost its subject");
         }
 
         //Every empty cell a shot can come to rest in, worked out here as the oracle's own: the cells joined to the walls or
