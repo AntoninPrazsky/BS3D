@@ -935,7 +935,7 @@ namespace Prazsky.Core.Render
 
         /// <summary>
         /// How bright a <see cref="BallShading.Gem"/> ball's facet glitters where it mirrors one of the cavern's glowworms
-        /// (#1374): the cavern's figure there, 0 (skipped) in every other scene. <c>Prazsky.BS3D.BallRenderSet.ApplyScene</c>
+        /// (#1374; a sparkle, a small point inside the facet, since #1384): the cavern's figure there, 0 (skipped) in every other scene. <c>Prazsky.BS3D.BallRenderSet.ApplyScene</c>
         /// states it from <see cref="CavernLightingConfig.GemGlowworms"/>; <c>BallGem.fxh</c> holds the why.
         /// </summary>
         public float GemGlowworms { get; set; }
