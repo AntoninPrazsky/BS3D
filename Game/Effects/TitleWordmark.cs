@@ -532,10 +532,13 @@ namespace BS3D.Effects
         private const float FINE_BADGE_DAYLIGHT = 0.05f;
 
         //The disc's radius over the half-diagonal of the badge's ink, its half-thickness (the rounded rim is a half
-        //round of this radius) and its dark rim's width, in cap heights.
+        //round of this radius) and its dark rim's width, in cap heights: AS WIDE AS THE LETTERS' RIMS (#1383, the owner,
+        //once the words had theirs: "let's make an equally wide rim round the coin behind 3D too"), so the badge and the
+        //words are drawn in one dark band. The disc's top rises DISC_OVERLAP into the line above at the rim's outer edge,
+        //so a wider rim sets the disc lower by the difference rather than further into SHOOTER.
         private const float DISC_MARGIN = 1.10f;
         private const float DISC_HALF_THICKNESS = 0.10f;
-        private const float DISC_RIM = 0.035f;
+        private const float DISC_RIM = FINE_RIM_WIDTH;
         private const int DISC_SEGMENTS = 128;
 
         //How far the disc rises into the line above it (the logo's badge tucks up behind the middle of SHOOTER), and
