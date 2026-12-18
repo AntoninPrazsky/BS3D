@@ -277,7 +277,7 @@ namespace BS3D.Tools.LevelGen
         /// plate, so each hangs on its own and nothing rides another down; and because the sweep turns with
         /// the core (<see cref="TURBINE_TURNS_PER_LEVEL"/>) rather than standing still, a blade's colour
         /// walks the wheel down its own length instead of standing as one vertical stave of dozens - the
-        /// trap <see cref="Lantern"/> records from the other side.
+        /// trap <see cref="SectorIndex"/> records from the other side.
         /// </para>
         /// <para>
         /// <b>The blades were opened up by looking, and the numbers came with it.</b> Drawn first at

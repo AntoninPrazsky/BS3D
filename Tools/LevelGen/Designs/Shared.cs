@@ -53,8 +53,12 @@ namespace BS3D.Tools.LevelGen
         /// <summary>
         /// Which wedge a point is in, 0 to <paramref name="sectors"/> − 1. Split out of <see cref="Sector"/>,
         /// whose behaviour is unchanged, because a wedge index is also a <i>term</i> a design can add something
-        /// to: <see cref="Lantern"/> rolls the palette by the course as well as by the wedge, which turns six
-        /// vertical staves of dozens into panes of a dozen without a horizontal band anywhere.
+        /// to: the shipped Lantern rolled the palette by the course as well as by the wedge, which turns six
+        /// vertical staves of dozens into panes of a dozen without a horizontal band anywhere. <b>Its roll was 2 and its
+        /// palette four, and neither is free</b>: a cell's cross-level neighbours sit half a cell away in x and z, so the
+        /// wedge one along and the course one up TOUCH, and with a roll of ±1 that neighbour is the same colour and the
+        /// panes fuse into a helix (460 wall balls in about eight groups on a three-colour first cut). A roll of 2 against
+        /// four colours differs by 1 or 3 in every direction that touches.
         /// </summary>
         private static int SectorIndex(float ang, float twist, int sectors)
         {
@@ -178,7 +182,7 @@ namespace BS3D.Tools.LevelGen
 
         /// <summary>
         /// The emitter's own centred offsets, rebuilt from the raw lattice indices — the <c>x + shift - axis</c>
-        /// line for line, for a design that has to read BOTH a shape and the lattice (see <see cref="ChestPart"/>
+        /// line for line, for a design that has to read BOTH a shape and the lattice (see <see cref="CasketPart"/>
         /// and <see cref="LeanRadius"/> for the same rebuild). The shifted-level offset may be taken off the
         /// <i>layout</i> index because <see cref="LevelEmitter.Emit"/> refuses an odd layout offset, so a layout level and its
         /// field level always agree in parity.
