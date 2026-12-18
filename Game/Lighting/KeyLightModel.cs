@@ -1,12 +1,13 @@
 using BS3D.Screens;
 using Microsoft.Xna.Framework;
+using Prazsky.BS3D;
 using Prazsky.BS3D.GameStructure;
 using Prazsky.Core.Tools;
 using System;
 
 namespace BS3D.Lighting
 {
-    /// <summary>The keys the game lights by name (#987): the ones play is driven with, and the four the queue is shown on.</summary>
+    /// <summary>The keys the game lights by name (#987): the ones play is driven with, and the four the loaded ball and the queue are shown on.</summary>
     internal enum LitKey { Space, E, Q, R, W, A, S, D, F1, F2, F3, F4 }
 
     /// <summary>What the keyboard is showing: the menus, the level being played, or the ending on the result page.</summary>
@@ -31,7 +32,10 @@ namespace BS3D.Lighting
 
         public bool HasLoaded;
 
-        /// <summary>How many of the queue's colours (the caller's array, next first) are real: fewer near the end of the budget.</summary>
+        /// <summary>
+        /// How many of the queue's colours (the caller's array: the balls after <see cref="Loaded"/>, next first) are real: fewer near
+        /// the end of the budget.
+        /// </summary>
         public int QueueCount;
 
         /// <summary>The cup the ending earned, 1 (Bronze) to <see cref="KeyLightModel.CUPS"/> (Diamond), when <see cref="Mode"/> is Won.</summary>
@@ -95,8 +99,8 @@ namespace BS3D.Lighting
     /// asks for blinking white.
     /// <list type="bullet">
     /// <item><description><b>Playing</b>: the whole board in the loaded ball's colour at <see cref="PLAY_BASE"/>, Space (which fires) at
-    /// full, and F1 to F4 the next four balls of the magazine at full, F1 next, so the queue reads left to right as the strip on screen
-    /// does. A wildcard's keys cycle with it and a cutter's take the Cut's accent, because the tint is the one the muzzle collar and the
+    /// full, and F1 to F4 the balls the strip on screen shows, in its order and at full (#1385): F1 the loaded one, F2 to F4 the three
+    /// after it. A wildcard's keys cycle with it and a cutter's take the Cut's accent, because the tint is the one the muzzle collar and the
     /// aim beam are given.</description></item>
     /// <item><description><b>A tutorial card</b> that asks for a key makes it blink white at <see cref="BLINK_HERTZ"/>.</description></item>
     /// <item><description><b>The last three shots</b> (#1292): the whole board flashes <see cref="LOSS_RED"/> three times, dark between,
@@ -120,6 +124,9 @@ namespace BS3D.Lighting
     internal static class KeyLightModel
     {
         public const int KEY_COUNT = 12;
+
+        /// <summary>The keys the loaded ball and the queue stand on, F1 on: one for each ball the strip on screen shows.</summary>
+        public const int QUEUE_KEYS = Magazine.READOUT_SIZE;
 
         /// <summary>The cups, Bronze to Diamond: <c>TrophyPodium.TIERS</c>.</summary>
         public const int CUPS = 4;
@@ -243,7 +250,7 @@ namespace BS3D.Lighting
         /// <summary>
         /// <b>The keyboard's calibration board</b> (#1333, the <c>keytest</c> argument): each ball colour in turn for
         /// <see cref="TEST_STEP_SECONDS"/>, laid out exactly as play lays out a loaded round of it (the board at <see cref="PLAY_BASE"/>,
-        /// Space at full) with the next four colours on F1 to F4, so what the owner judges on his keyboard is what play shows him.
+        /// Space and F1 at full) with the next three colours on F2 to F4, so what the owner judges on his keyboard is what play shows him.
         /// The screen names the colour (<c>BS3DGame.DrawKeyTest</c>). Allocates nothing.
         /// </summary>
         public static void ComposeTest(float seconds, KeyLightLayout layout, Vector3[] lamps)
@@ -254,8 +261,8 @@ namespace BS3D.Lighting
 
             Fill(lamps, count, loaded * PLAY_BASE);
             Paint(layout, LitKey.Space, loaded, lamps);
-            for (int i = 0; i < 4; i++)
-                Paint(layout, LitKey.F1 + i, BallLed((BallType)(1 + ((byte)showing + i) % BallLedCount)), lamps);
+            for (int i = 0; i < QUEUE_KEYS; i++)
+                Paint(layout, LitKey.F1 + i, BallLed((BallType)(1 + ((byte)showing - 1 + i) % BallLedCount)), lamps);
         }
 
         /// <summary>
@@ -279,7 +286,7 @@ namespace BS3D.Lighting
 
         /// <summary>
         /// Fills <paramref name="lamps"/> (one colour a lamp of <paramref name="layout"/>, 0 to 1 a channel) with what
-        /// <paramref name="input"/> asks for. <paramref name="queue"/> holds the magazine's next balls, next first. Allocates nothing.
+        /// <paramref name="input"/> asks for. <paramref name="queue"/> holds the balls after the loaded one, next first. Allocates nothing.
         /// <para>
         /// A lamp holds the value its LED is sent, as it is (<c>KeyboardLights.ToColour</c>: 8 bits a channel, no gamma). The loaded round
         /// and the queue are the keyboard's own palette (<see cref="BallLed"/>, #1333), and the clear's rainbow (<see cref="WonRainbow"/>) is
@@ -301,9 +308,11 @@ namespace BS3D.Lighting
                         for (int i = 0; i < count; i++)
                             lamps[i] = Vector3.Lerp(lamps[i], LOSS_RED, input.LineAlarm * LineAlarmEdge(layout.X[i]));
 
+                    //F1 the ball about to fire and the queue from F2 (#1385), the strip's own balls in the strip's order
                     Paint(layout, LitKey.Space, loaded, lamps);
-                    for (int i = 0; i < 4; i++)
-                        Paint(layout, LitKey.F1 + i, i < input.QueueCount && i < queue.Length ? queue[i] : Vector3.Zero, lamps);
+                    Paint(layout, LitKey.F1, loaded, lamps);
+                    for (int i = 0; i < QUEUE_KEYS - 1; i++)
+                        Paint(layout, LitKey.F2 + i, i < input.QueueCount && i < queue.Length ? queue[i] : Vector3.Zero, lamps);
 
                     if (input.Warning && input.TutorialKeys == 0)
                         Fill(lamps, count, LOSS_RED * LastShotsWarning.Strike(input.WarningSeconds));

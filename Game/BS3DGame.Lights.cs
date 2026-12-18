@@ -12,9 +12,10 @@ namespace BS3D
 {
     public partial class BS3DGame
     {
-        //The keyboard's lights (#987): what was composed last, the queue's colours, and the mode the board is in and since when
+        //The keyboard's lights (#987): what was composed last, the colours of the balls after the loaded one, and the mode the board
+        //is in and since when
         private Vector3[] _lightLamps = Array.Empty<Vector3>();
-        private readonly Vector3[] _lightQueue = new Vector3[Magazine.SIZE - 1];
+        private readonly Vector3[] _lightQueue = new Vector3[Magazine.READOUT_SIZE - 1];
         private KeyLightMode _lightMode = KeyLightMode.Idle;
         private float _lightModeSince;
         private bool _lightsWereShown;
@@ -116,7 +117,7 @@ namespace BS3D
         private static readonly string[] KEY_TEST_LABELS = KeyTestStrings(label: true);
         private static readonly string[] KEY_TEST_NUMBERS = KeyTestStrings(label: false);
         private const string KEY_TEST_TITLE = "Keyboard test (#1333): which colour is off on the keys?";
-        private const string KEY_TEST_NOTE = "As in play: the board at 0.4, Space at full, F1 to F4 the next four.";
+        private const string KEY_TEST_NOTE = "As in play: the board at 0.4, Space and F1 at full, F2 to F4 the next three.";
 
         private static string[] KeyTestStrings(bool label)
         {

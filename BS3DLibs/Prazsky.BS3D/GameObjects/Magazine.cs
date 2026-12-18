@@ -74,6 +74,14 @@ namespace Prazsky.BS3D
         public const int SIZE = 5;
 
         /// <summary>
+        /// How many of the loaded balls a readout beside the gun shows, the one at the muzzle included: the Game's magazine
+        /// strip and the backlit keyboard's F1 to F4, which read this one figure so that they cannot disagree (#1385). One fewer
+        /// than <see cref="SIZE"/>, on purpose: the owner plans two or three balls ahead and never four, and a fifth was one
+        /// more to read past. The barrel keeps its five, since its length is cut to them.
+        /// </summary>
+        public const int READOUT_SIZE = 4;
+
+        /// <summary>
         /// How far apart the loaded balls sit along the bore, in world units: a ball diameter, so the queue is a
         /// line of balls touching one another with no gaps to read as missing rounds. The barrel's muzzle lip
         /// and breech face sit a ball radius beyond the end balls' centres, so the queue is exactly enclosed

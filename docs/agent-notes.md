@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-18 — #1385 klávesnice a pruh ukazují čtyři kuličky — desktop RDT-PC, Claude Code
+
+- Hotovo: F1 je kulička k vystřelení, F2 až F4 tři další. Zbytek klávesnice a mezerník zůstávají v barvě nabité. Pruh vpravo dole má čtyři kuličky místo pěti.
+- majitel: pět je zbytečně moc, jako hráč přemýšlí dvě až tři kuličky dopředu.
+- Počet drží `Magazine.READOUT_SIZE` pro klávesnici i pruh. Hlaveň má dál pět (`Magazine.SIZE`): je podle nich dlouhá.
+- ⚠ `dotnet build --no-dependencies` na Game vyhodí z výstupu shadery a hra hned skončí; oprava je obyčejný build.
+- Otevřené: nic. Na skutečné klávesnici to agent neviděl.
+
 ## 2026-12-18 — #1278 #1384 #1383 #1363 Casket, Brig, Lamp povýšeny; jiskry v drahokamech; lem mince — desktop RDT-PC, Claude Code
 
 - majitel (stránka 17. 12., uzavřená; další verdikty jdou na novou stránku „BS3D: verdikty 18. 12.“):

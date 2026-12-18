@@ -1,6 +1,7 @@
 ﻿using FontStashSharp;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Prazsky.BS3D;
 using Prazsky.BS3D.GameStructure;
 using Prazsky.BS3D.Scoring;
 using Prazsky.Core.Camera;
@@ -1368,7 +1369,8 @@ namespace BS3D.Screens
         /// closing on the balls.
         /// </para>
         /// </summary>
-        /// <param name="queue">The loaded rounds, slot 0 first — <see cref="DrawMagazine"/>'s subject (#236).
+        /// <param name="queue">The loaded rounds the strip shows, slot 0 first (<see cref="Magazine.READOUT_SIZE"/> of them,
+        /// #1385) — <see cref="DrawMagazine"/>'s subject (#236).
         /// A span over a buffer the caller keeps, like <paramref name="balls"/>, so a frame costs nothing.</param>
         /// <param name="parts">
         /// Which readouts this call draws (<see cref="HudParts"/>): all of them in play. A lost level's ending (#639)
@@ -2076,9 +2078,9 @@ namespace BS3D.Screens
         /// <para>
         /// The order is the owner's; what the layout owes it is that the <b>head does not move</b>. The row
         /// shortens as the shot budget runs down (see <c>shown</c> below), so a head placed by measuring back
-        /// from the frame's right edge would slide along the bottom of the screen over the last five shots,
+        /// from the frame's right edge would slide along the bottom of the screen over the last shots,
         /// which is exactly when the player is reading it. So the head's origin is solved for a <i>full</i>
-        /// magazine ending flush with the margin: a shorter queue empties from the far end and leaves a gap at
+        /// strip ending flush with the margin: a shorter queue empties from the far end and leaves a gap at
         /// the corner, which is the truth about what is happening, and the disc that matters stays put.
         /// </para>
         /// </summary>
@@ -2087,8 +2089,8 @@ namespace BS3D.Screens
         {
             if (queue.Length == 0) return;
 
-            //Never more discs than there are shots left to take. The magazine holds five whatever happens, so
-            //once the budget is down to two a five-disc strip is simply a lie about the level — and the last
+            //Never more discs than there are shots left to take. The strip is handed a full row whatever happens,
+            //so once the budget is down to two a four-disc strip is simply a lie about the level — and the last
             //shots are exactly when the player is counting.
             int shown = score.ShotsRemaining is int remaining ? Math.Min(queue.Length, remaining) : queue.Length;
             if (shown <= 0) return;
@@ -2109,9 +2111,9 @@ namespace BS3D.Screens
             //reads the way it will be spent. The owner asked for that order after playing it the other way
             //round, and the layout has to earn it rather than just mirror: the row shortens as the shot budget
             //runs down (`shown` above), so a head placed by measuring back from the right edge would slide
-            //along the bottom of the screen over the last five shots — exactly when the player is reading it.
+            //along the bottom of the screen over the last shots — exactly when the player is reading it.
             //
-            //So the HEAD's origin is what is fixed, and it is solved for a FULL magazine ending flush with the
+            //So the HEAD's origin is what is fixed, and it is solved for a FULL strip ending flush with the
             //margin. A shorter queue then empties from the far end and leaves a gap at the corner, which is the
             //truth about what is happening; the disc that matters has not moved.
             //
