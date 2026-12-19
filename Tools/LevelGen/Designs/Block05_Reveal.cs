@@ -13,67 +13,199 @@ namespace BS3D.Tools.LevelGen
     internal static partial class Program
     {
 
+        //BULB, IN ONION'S PLACE SINCE 2026-12-19 (#1278): the owner played its third round and promoted it: interesting, fun
+        //and bigger, for the second half of the chapter.
+        //ONION AS IT SHIPPED (LevelGen --play, 16 deals, 2026-12-17): 959 balls, 15 groups, four colours, cleared in 13
+        //shots (10 to 15) of 48, the line never nearer than 5.2. The Reveal's original: a whole sphere coloured like a halved
+        //onion (a yellow skin, a white and silver bulk, a green heart), each course ringed by its own radius so that the
+        //anchor course carried every layer, and the outer boundary swung round the axis into six staves to the glass. A
+        //sphere hangs from its top pole: 16 cells on the glass carried 959 balls, 60 each.
+        //THE SECOND ROUND (2026-12-17), half of Onion's bulb hung by its cut face, its layers wound into ten spiral staves
+        //(1,113 balls, 41 groups, 15 of 16 cleared in 35), was the owner's "Upravit" (2026-12-18): "it looks nice, but it
+        //is not fun at all - it is boring ... only boring shooting of colour into vertical slanted stripes ... nothing
+        //interesting happens physically, there is no threat of a swing into the net". The one moment he liked: a green
+        //came early and he had to move the gun in to hit the bulb's tip.
+        //⚠ THE PLAY PROBE DOES NOT SEE IT: at its own budget the second round came within the line's reach as often as
+        //Lamp does (0.8 close calls a deal, the line crossed by 2.8 and won back), and the owner felt no swing. What came
+        //near the line was the whole body lowered by the glass. What sways is a STRAND: the sockets are critically damped
+        //at 15 Hz, so a dense lattice moves as one rigid body and stops dead (ClusterStartSwing's measurement), and a bulb
+        //on a neck two balls thick does not visibly lean when a scale goes (tried: 684 balls on a neck of radius 2.2).
+        //⚠ A HOLLOW BULB ON EIGHT LEAVES (strips three balls wide from a ring on the glass) reads from the stand as
+        //slanted stripes again: the camera frames the field's lowest courses, and the leaves fill the top of the frame.
+        //WHAT IS KEPT: Onion's layers (a skin of scales, a white inside, a green heart) and the green tip at the bottom.
+        //WHAT IS NEW:
+        //  - THE BULB HANGS ON A NECK (BULB_NECK), its core the heart's green up to the glass, its ring in quarters of the
+        //    lower scales' colours turned an eighth of a turn from the upper ones: four small groups high over the
+        //    shoulder, the bulb's hinge.
+        //  - THE SKIN IN EIGHT SCALES, an upper and a lower tier of four turned an eighth of a turn apart (a brick bond),
+        //    not staves to the glass.
+        //  - ROOTS under it, one-ball threads towards the net from the lower scales, which drop with their scale.
+        //  - EIGHT SMALL BULBS ON ONE-BALL STRINGS round it (BULBLET_COUNT), every other one hung low, near the net: the
+        //    strands that sway. Each is a skin of one colour round a green heart, the high ones in the upper scales'
+        //    colours and the low ones in the lower scales', so the skin or the string drops one whole.
+        //MEASURED (LevelGen, 16 deals, 2026-12-18, in Onion's entry at 38 shots and the glass every 8): 739 balls, 44
+        //groups, six colours; 12 of 16 cleared in 33 (28 to 35), four out of shots, none lost at the line, which was
+        //crossed by 2.1 and won back, 2.4 close calls a deal (Casket's 3.1, Lamp's 0.9; the second round's 0.8 came from
+        //the glass lowering it, these from the low bulbs swinging: the glass every 7 or 9 moved them by a tenth). With
+        //the low bulbs a course lower, 5.3 calls a deal. Sag 0 of 5. At rest the widest socket stands 0.057 of a ball
+        //open, at the top of a high bulb's string (Brig's 0.050, the owner's rule a twentieth).
+
+        private const byte BULB_GRID = 21;
+        private const byte BULB_DEPTH = 20;
+        private const byte BULB_FIELD = 24;
+
+        //The bulb: its centre under the glass, its horizontal and vertical radii, the neck's radius, and the green core
+        //up the axis (from the glass to the heart, and on to the bottom pole)
+        private const float BULB_CENTRE = 5.6f;
+        private const float BULB_RH = 4.3f;
+        private const float BULB_RV = 3.2f;
+        private const float BULB_NECK = 2.2f;
+        private const float BULB_CORE = 0.8f;
+
+        //Its layers, as a share of the ellipsoid's own radius: the heart inside this, the white inside that
+        private const float BULB_HEART = 0.33f;
+        private const float BULB_BULK = 0.68f;
+
+        //The roots: how many, how far out from the axis, and how far under the glass they reach
+        private const int BULB_ROOTS = 8;
+        private const float BULB_ROOT_RING = 2.4f;
+        private const float BULB_ROOT_END = 11.0f;
+
+        //The small bulbs: how many round the bulb, how far out, their radius, the depths of their centres (high and low by
+        //turns), and the share of their radius their heart fills
+        private const int BULBLET_COUNT = 8;
+        private const float BULBLET_OUT = 7.4f;
+        private const float BULBLET_RADIUS = 1.7f;
+        private static readonly float[] BULBLET_DEPTH = { 4.6f, 11.3f };
+        private const float BULBLET_HEART = 0.56f;
+
+        private static readonly BallType[] BULB_UPPER = { BallType.Type7, BallType.Type6 };   //yellow, magenta
+        private static readonly BallType[] BULB_LOWER = { BallType.Type5, BallType.Type3 };   //cyan, blue
+        private const BallType BULB_HEART_COLOUR = BallType.Type2;                           //green
+        private const BallType BULB_BULK_COLOUR = BallType.Type4;                            //white
+
         /// <summary>
-        /// A sphere hanging whole from the glass - the roundest shape the lattice can make - coloured like a
-        /// halved onion: a yellow skin around a white bulk around a small green heart, peeled from the
-        /// outside in as the player clears it.
-        /// <para>
-        /// <see cref="SphereDistance"/> is true 3D distance from the sphere's own centre, with the level
-        /// index scaled by <c>1/sqrt(2)</c> to match <c>BallsMap.GetRealPosition</c>'s vertical spacing - a
-        /// radius built from <c>i</c> and <c>r</c> untouched comes out an egg, stretched along Y, because a
-        /// level is not one lattice unit tall. <see cref="Design.Depth"/> and the field's own centre are chosen so
-        /// the sphere's north and south poles land exactly on the layout's top and bottom levels.
-        /// </para>
-        /// <para>
-        /// The skin cannot wrap the whole sphere: the top layer is the one bonded to the glass, and a top
-        /// layer of one colour anchors everything under it to that colour's single group (the rule every
-        /// design here answers - see <see cref="LevelGates.Validate"/>). A true 3D shell also narrows to a single point
-        /// at each pole, so whichever colour that point falls in becomes the entire cap. <see cref="OnionShell"/>
-        /// answers both at once: it rings each level by its <b>own</b> radius rather than by distance from
-        /// the sphere's centre, so every level - however small its own cap is - shows the same green-centre,
-        /// white-ring, yellow-rim proportions the equator does. That is also just what a real onion's rings
-        /// look like at any height: narrower near the root and stem, never absent.
-        /// </para>
+        /// <b>Bulb</b> (level 51 in Onion's place since 2026-12-19, #1278): a whole bulb hung on a neck, roots under it, and
+        /// eight small bulbs round it on one-ball strings, four high and four low, each a pendulum.
         /// </summary>
-        private static Design Onion() => new()
+        private static Design Bulb() => new()
         {
-            File = "Eleven.json",
-            Name = "Onion",
-            Grid = 15,
-            //One short of the true round number (see SphereDistance's own remarks): a mathematically exact
-            //sphere at this radius wants Depth 16, whose top and bottom layers are then single points too
-            //narrow to reliably carry all three colours (the annulus a lattice this coarse needs to land a
-            //ball in it). Fifteen trims a hair off each pole instead - a slightly flattened onion, which is
-            //closer to a real one's shape than a mathematical sphere is anyway.
-            Depth = 15,
-            //At the generous end of the pack's usual growth room (12, matching Bullseye/Pinwheel/Static):
-            //the sphere's own bottom pole already reaches the layout's own floor, unlike every stepped-cone
-            //design here, which tapers to its point several levels above the layout ends - so this design
-            //has no such margin built in above the field's own growth room and wants the full amount of it.
-            FieldLevels = 27,
-            //The cavern since #194, where this opens the Reveal block: it is the family's original, so it
-            //teaches the peel before the four levels that hide something other than a smaller sphere. The forest
-            //it came from was never argued for, and the cavern is the one scene the pack documents as chosen for
-            //being dark and enclosed — which is what a reveal wants, since it makes the cluster the only lit
-            //thing in the frame. It inherits that pairing from Mosaic, which vacated it for the Moon.
+            File = "Bulb.json",
+            Name = "Bulb",
+            Grid = BULB_GRID,
+            Depth = BULB_DEPTH,
+            FieldLevels = BULB_FIELD,
             Scene = SceneKind.Cavern,
-            //Inert here: the cavern is one of the sky-replacing scenes, so this number pins nothing but
-            //what the settings row cycles from (SceneRenderer.ReplacesSky, #142).
             Sky = 13,
             Music = MUSIC_REVEAL,
-                Balls = BALLS_REVEAL,
-            //The budget Bulb (Prototype_Bulb.cs, #1278) is played at in this entry's place; Onion clears in 13 of 48
+            Balls = BALLS_REVEAL,
+            //The budget the owner played and promoted it at, Onion's entry's while it was a prototype
             Shots = 38,
             CeilingStep = 8,
-            Occupied = (r, ang, i, depth) => SphereDistance(r, i, depth) <= ONION_RADIUS,
-            Colour = (r, ang, i, depth) => OnionShell(r, ang, i, depth),
+            OccupiedBlock = (x, z, i, depth) => BulbCell(x, z, i) != 0,
+            BlockColour = BulbColour,
         };
+
+        /// <summary>The bulb's horizontal radius at a depth under the glass, 0 above or under it.</summary>
+        private static float BulbRadiusAt(float d)
+        {
+            float v = (d - BULB_CENTRE) / BULB_RV;
+            return v * v < 1f ? BULB_RH * MathF.Sqrt(1f - v * v) : 0f;
+        }
+
+        /// <summary>A point a quarter cell off the lattice in x and z, so a string through it is one ball on every course.
+        /// </summary>
+        private static (float x, float z) OnString(float x, float z) => (MathF.Round(x) + 0.25f, MathF.Round(z) + 0.25f);
+
+        private static (float x, float z) BulbRootAxis(int k)
+        {
+            float a = (k + HALF) * MathF.Tau / BULB_ROOTS;
+            return OnString(BULB_ROOT_RING * MathF.Cos(a), BULB_ROOT_RING * MathF.Sin(a));
+        }
+
+        private static (float x, float z) BulbletAxis(int k)
+        {
+            float a = (k + HALF) * MathF.Tau / BULBLET_COUNT;
+            return OnString(BULBLET_OUT * MathF.Cos(a), BULBLET_OUT * MathF.Sin(a));
+        }
+
+        /// <summary>
+        /// What a cell is: 0 nothing, 1 the bulb or its neck, 2 a root, 3 a small bulb, 4 a small bulb's string. The small
+        /// bulb's index comes out in <paramref name="which"/>.
+        /// </summary>
+        private static int BulbCell(int x, int z, int i, out int which)
+        {
+            which = -1;
+            Centred(x, z, i, BULB_GRID, out float dx, out float dz);
+            float d = BelowGlass(i, BULB_DEPTH);
+            float r = MathF.Sqrt(dx * dx + dz * dz);
+
+            float rb = BulbRadiusAt(d);
+            if (rb > 0f && r <= rb) return 1;
+            if (d <= BULB_CENTRE && r <= BULB_NECK) return 1;
+
+            for (int k = 0; k < BULB_ROOTS; k++)
+            {
+                (float ax, float az) = BulbRootAxis(k);
+                float ex = dx - ax, ez = dz - az;
+                if (ex * ex + ez * ez <= 0.4f * 0.4f && d > BULB_CENTRE && d <= BULB_ROOT_END) return 2;
+            }
+
+            for (int k = 0; k < BULBLET_COUNT; k++)
+            {
+                (float bx, float bz) = BulbletAxis(k);
+                float ex = dx - bx, ez = dz - bz, ey = d - BULBLET_DEPTH[k % 2];
+                which = k;
+                if (ex * ex + ez * ez + ey * ey <= BULBLET_RADIUS * BULBLET_RADIUS) return 3;
+                if (ex * ex + ez * ez <= 0.4f * 0.4f && d <= BULBLET_DEPTH[k % 2]) return 4;
+            }
+
+            which = -1;
+            return 0;
+        }
+
+        private static int BulbCell(int x, int z, int i) => BulbCell(x, z, i, out _);
+
+        private static BallType BulbColour(int x, int z, int i)
+        {
+            int part = BulbCell(x, z, i, out int k);
+            Centred(x, z, i, BULB_GRID, out float dx, out float dz);
+            float d = BelowGlass(i, BULB_DEPTH);
+            float r = MathF.Sqrt(dx * dx + dz * dz);
+
+            if (part == 2 || part == 4) return BULB_BULK_COLOUR;   //a root, a string
+
+            if (part == 3)
+            {
+                //A small bulb: a green heart in a skin of one colour, the high ones in the upper scales' colours and the low
+                //ones in the lower scales', so the whole reads as one bulb's two tiers
+                (float bx, float bz) = BulbletAxis(k);
+                float ex = dx - bx, ez = dz - bz, ey = d - BULBLET_DEPTH[k % 2];
+                if (ex * ex + ez * ez + ey * ey <= BULBLET_HEART * BULBLET_HEART * BULBLET_RADIUS * BULBLET_RADIUS)
+                    return BULB_HEART_COLOUR;
+                return k % 2 == 0 ? BULB_UPPER[(k / 2) % 2] : BULB_LOWER[(k / 2) % 2];
+            }
+
+            //The bulb: the green core up the axis and the heart, the white inside, the skin in scales
+            if (r <= BULB_CORE) return BULB_HEART_COLOUR;
+            float v = (d - BULB_CENTRE) / BULB_RV;
+            float rho = MathF.Sqrt((r / BULB_RH) * (r / BULB_RH) + v * v);
+            if (rho <= BULB_HEART) return BULB_HEART_COLOUR;
+            if (rho <= BULB_BULK) return BULB_BULK_COLOUR;
+
+            //The neck's ring and the lower scales in the lower tier's colours, an eighth of a turn round from the upper scales
+            float turns = MathF.Atan2(dz, dx) / MathF.Tau + 0.5f;
+            int lower = (int)MathF.Floor(turns * 4f + 0.5f) % 2;
+            if (BulbRadiusAt(d) <= 0f || r > BulbRadiusAt(d)) return BULB_LOWER[lower];
+            if (d <= BULB_CENTRE) return BULB_UPPER[(int)MathF.Floor(turns * 4f) % 2];
+            return BULB_LOWER[lower];
+        }
 
         #region The reveals (#161)
 
-        //Onion was the family's original and these are the answer to what #161 actually asked for: an inside
-        //that is a DIFFERENT SHAPE, "a mango, or a kinder surprise", and not a smaller sphere of another colour.
-        //Four facts decide how one is built, and three of them are things Onion does not do.
+        //Onion (level 51 until #1278) was the family's original and these are the answer to what #161 actually asked
+        //for: an inside that is a DIFFERENT SHAPE, "a mango, or a kinder surprise", and not a smaller sphere of another
+        //colour. Four facts decide how one is built, and three of them are things Onion did not do.
         //
         //THE UNDERSIDE IS THE FACE THE PLAYER SEES. The cluster hangs from the glass and the gun stands on the
         //island below it, so anything open at the bottom shows its inside from the first frame. A bell with a
@@ -82,18 +214,18 @@ namespace BS3D.Tools.LevelGen
         //A BODY HUNG FROM ITS WIDEST SECTION HAS NO ANCHOR PROBLEM. The anchor layer is the layout's top level
         //and nothing else touches the glass, so whatever that layer is made of decides the level: one colour
         //there and the first matching ball takes everything. A sphere narrows to a point up there, which is the
-        //trap OnionShell answers by RE-COLOURING each level by its own radius - measured, Onion's anchor layer is
-        //16 cells in two colours. Answer it with the SILHOUETTE instead and the colouring is free: the shipped
+        //trap Onion answered by RE-COLOURING each level by its own radius - measured, its anchor layer was 16 cells
+        //in two colours. Answer it with the SILHOUETTE instead and the colouring is free: the shipped
         //Chest's lid was 49 cells in four colours.
         //
         //THE PAYOFF MUST HANG ON ITS OWN, and this is the one no gate can see, because Validate only reads the
         //layout as authored. Measured off the emitted files: keep only Onion's green heart and all 161 balls of
-        //it fall - it is held up by the white around it, so the thing the level is named for cannot outlive the
+        //it fell - it was held up by the white around it, so the thing the level is named for cannot outlive the
         //peel. Every payoff here reaches the glass through its own cord, stalk or stem and measures 0 balls
         //falling when everything else is taken away.
         //
         //AND IT MUST BE SEALED. A payoff a shot can already touch is not a reveal; 20 of Onion's 161 heart balls
-        //are on the outside at the start. Sealed costs something worth naming: the magazine draws evenly among
+        //were on the outside at the start. Sealed costs something worth naming: the magazine draws evenly among
         //the colours still ALIVE, so part of the draw cannot clear anything until the shell is breached. It is
         //not a dead shot - a payoff-coloured ball lands on the shell and becomes a seed of its own colour out
         //there - but it is a slow one, and it is why these budgets are generous against their clears.
@@ -554,7 +686,7 @@ namespace BS3D.Tools.LevelGen
         //nested shell, a ball in a box, a picture in a rock, a stone on a stalk, an open shaft. These five
         //are payoffs that DO something, which is the owner's physics ask arriving inside this block's own
         //grammar: a star whose light is the colour the level withheld (Spark, cut as a gem since #1278:
-        //Brilliant), a roof of hanging spires (Grotto), a balance frozen mid-tip that springs when a pan is
+        //Brilliant), a roof of hanging spires (Grotto, a geode whose petals fall open since #1278: Druse), a balance frozen mid-tip that springs when a pan is
         //cut (Scales, in a striped tube with glass windows since #1278: Plumb), a ship riding at anchor (Ship, in one-cell stripes with glass windows since #1278: Brig), and a weight on two coils that swings the moment the
         //barrel opens (Spring, staved and hooped since #1278: Cask).
         //
@@ -818,214 +950,156 @@ namespace BS3D.Tools.LevelGen
                 : MathF.Abs(dx - 0.5f) < 0.01f && MathF.Abs(dz - 0.5f) < 0.01f;
         }
 
-        /// <summary>
-        /// A plain crate with <b>a whole cave hanging inside it</b>: shoot the walls away and what is in
-        /// there is a roof of stalactites, every one of them a point-down stack of courses nesting into the
-        /// pockets of the course above - the lattice's own close packing standing upside down.
-        /// <para>
-        /// The box is the shipped Chest's precedent (<see cref="Casket"/>'s box now) taken to a room: one-cell walls, which a closed
-        /// rectangle may have because its own corners brace it, over twelve courses with an open bottom.
-        /// What it carries is the thing the Chest does not have - a CAP filling the interior at the top
-        /// course, bonded to the glass cell by cell, which is what the spires hang from.
-        /// </para>
-        /// <para>
-        /// <b>Every spire is built the packing's way</b>: a 3x3 course, a 2x2 nested into its pockets, then
-        /// a single cell, then a tail. Nine of them - one at the centre reaching lowest, four in the
-        /// corners and four on the edges - and the gaps between their footings are genuinely empty columns,
-        /// which is the judged spec's second check and what stops the roof reading as one lump.
-        /// </para>
-        /// <para>
-        /// <b>⚠ The cap is checked on the SPIRE GRID since #416, and it was a 2x2 check before that.</b> The
-        /// check itself is not the question - the cap is bonded to the glass cell by cell, so same-colour
-        /// squares have to meet only at their diagonals or the ceiling is one group holding the whole level.
-        /// Its SIZE was: at two cells the nine-by-nine cap came out as twenty-five blocks, nine of them
-        /// hanging a stalactite and sixteen hanging nothing, so the level finished on sixteen four-ball
-        /// squares stuck to the glass at one shot each. The owner played it and said so: <i>"at the end it
-        /// takes a while to shoot down the magenta squares on the ceiling."</i> At three the squares are the
-        /// spire grid - nine of them, one stalactite each - so the roof comes down with the spires and the
-        /// level ends on its own release rhythm instead of trailing off into pot-shots.
-        /// </para>
-        /// <para>
-        /// Gate watch: the unshot sag test was the first thing run, the twelve-level one-cell walls being
-        /// the batch's nearest thing to the Ziggurat's eight-second death - they hold, the corners doing
-        /// what the Chest's do. Disjoint palettes: {red, yellow, green} outside against {cyan, magenta}
-        /// inside.
-        /// </para>
-        /// </summary>
-        private static Design Grotto() => new()
+        //DRUSE, IN GROTTO'S PLACE SINCE 2026-12-19 (#1278): the owner played its third round and promoted it: good and fun,
+        //it shows the physics well, the sides wave as the glass comes down and as they are shot; for the first half of the
+        //chapter.
+        //GROTTO AS IT SHIPPED (LevelGen --play, 16 deals, 2026-12-17): 628 balls, 22 groups, five colours, cleared in 25
+        //shots (22 to 36) of 52, and 15 % of the rounds with nowhere to send the ball. A crate of one-cell walls round a
+        //cave, its roof a cap of three-cell squares on the glass, nine stalactites hanging from it.
+        //THE SECOND ROUND (2026-12-17), Grotto's crate in twenty stripes two cells wide glazed with windows round its cave of
+        //stalactites (628 balls, 28 groups), was the owner's "Upravit" (2026-12-18): no physics. Bulb and Frond, of the same
+        //staves, were "boring": vertical stripes shot until they fall, no tension, nothing swinging.
+        //WHAT IS NEW:
+        //  - A GEODE: a ball of stone cut flat by the glass, its lid (DRUSE_LID) solid on the glass in squares of two colours.
+        //  - ITS SHELL IN SIX PETALS, one ball thick and parted by slits (DRUSE_SLIT) through which the crystals glint,
+        //    each petal in four bands across it, three colours by turns: patches, not staves.
+        //  - A KEYSTONE at the bottom (DRUSE_KEYSTONE), where the petals meet and hold one another closed.
+        //  - CRYSTALS INSIDE, cyan and magenta, each a bead on a one-ball thread from the lid.
+        //THE IDEA: a geode cracked open. While the keystone holds, the petals are a closed shell. Shot away, it lets every
+        //petal hang from the lid by its own weight: they fall open and down towards the net, and sway, and what was a ball
+        //is a flower of hanging petals the glass brings down. Shoot the keystone early for the crystals, or late, once the
+        //petals are thinned.
+        //MEASURED (LevelGen, 16 deals, 2026-12-18, in Grotto's entry at 41 shots and the glass every 8): 781 balls, 37 groups,
+        //seven colours; all 16 cleared in 28 (24 to 32), the line crossed by 2.7 and won back, 0.4 close calls a deal. Sag 0
+        //of 5; the widest socket at rest 0.049 of a ball open, where a petal meets the lid. Freed of the keystone, the
+        //petals hang from the lid as a flower of tongues.
+        //  ⚠ A PETAL ONE BALL THICK FALLS APART ON THE LATTICE: a shell 0.95 thick on a ball of 5.5 in eight petals was
+        //    groups of two to seven balls; the slits took half the round. Six petals on a ball of 6.5, 1.25 thick, hold.
+        //  ⚠ LONG PETALS ON A SHALLOW LID HANG OPEN: with the lid 1.5 deep, each petal hung on two or three cells of its rim,
+        //    the widest socket stood 0.073 open at rest, and a keystone shot after 11 shots left the petals over the line
+        //    (sag 1 of 5, one of 16 deals lost there). A lid 2.5 deep shortens the petals and widens their rim.
+
+        private const byte DRUSE_GRID = 17;
+        private const byte DRUSE_DEPTH = 17;
+        private const byte DRUSE_FIELD = 25;
+
+        //The ball: its radius and the depth (world units) of its centre under the glass, which cuts it flat
+        private const float DRUSE_RADIUS = 6.5f;
+        private const float DRUSE_CENTRE = 5.0f;
+
+        //The lid: the solid top of the ball down to this depth, and its squares
+        private const float DRUSE_LID = 2.5f;
+        private const int DRUSE_LID_SQUARE = 3;
+
+        //The shell: how thick, how many petals, and the slits' width between them (world units)
+        private const float DRUSE_SHELL = 1.25f;
+        private const int DRUSE_PETALS = 6;
+        private const float DRUSE_SLIT = 1.5f;
+
+        //The keystone: the shell's bottom beyond this angle from the top (degrees), thicker than the petals
+        private const float DRUSE_KEYSTONE = 150f;
+        private const float DRUSE_KEYSTONE_SHELL = 1.6f;
+
+        //The petals' bands, as angles from the top (degrees): each petal's shell between one and the next is one band
+        private static readonly float[] DRUSE_BANDS = { 80f, 105f, 128f };
+
+        //The crystals: a thread from the lid at each of these places (world offsets, a quarter cell off the lattice so the
+        //thread is one ball a course), down to DRUSE_CRYSTAL_END, where a bead of DRUSE_BEAD hangs
+        private static readonly (float X, float Z)[] DRUSE_CRYSTALS =
         {
-            File = "Grotto.json",
-            Name = "Grotto",
-            Grid = GROTTO_GRID,
-            Depth = GROTTO_DEPTH,
-            FieldLevels = REVEAL_FIELD_LEVELS,
+            (0.25f, 0.25f), (3.25f, 0.25f), (-2.75f, 0.25f), (0.25f, 3.25f), (0.25f, -2.75f),
+        };
+        private const float DRUSE_CRYSTAL_END = 7.4f;
+        private const float DRUSE_BEAD = 0.95f;
+
+        private static readonly BallType[] DRUSE_PETAL = { BallType.Type1, BallType.Type7, BallType.Type4 };   //red, yellow, white
+        //Brown and silver, never black and silver: the cavern's gems merge those two (ChapterPaletteTests), which the
+        //prototype hung until its promotion
+        private static readonly BallType[] DRUSE_LID_COLOURS = { BallType.Type10, BallType.Type11 };        //brown, silver
+        private static readonly BallType[] DRUSE_CRYSTAL = { BallType.Type5, BallType.Type6 };              //cyan, magenta
+
+        /// <summary>
+        /// <b>Druse</b> (level 56 in Grotto's place since 2026-12-19, #1278): a geode, a ball of stone cut flat by the glass,
+        /// whose shell is six petals parted by slits, closed at the bottom by a keystone, with crystals hanging inside from its
+        /// lid. Shoot the keystone and the petals fall open towards the net.
+        /// </summary>
+        private static Design Druse() => new()
+        {
+            File = "Druse.json",
+            Name = "Druse",
+            Grid = DRUSE_GRID,
+            Depth = DRUSE_DEPTH,
+            FieldLevels = DRUSE_FIELD,
             Scene = SceneKind.Cavern,
             Sky = 13,
             Music = MUSIC_REVEAL,
-                Balls = BALLS_REVEAL,
-            //41 and the glass every 8 since #1278 (52 and 10 before), the budget the prototype Druse (Prototype_Druse.cs) is
-            //played at in this entry's place: its probe's median 38 and three, the glass a fifth of the budget, rounded
+            Balls = BALLS_REVEAL,
+            //The budget the owner played and promoted it at, Grotto's entry's while it was a prototype
             Shots = 41,
             CeilingStep = 8,
-            Payoff = (x, z, r, ang, i, depth) => GrottoPart(x, z, i, depth) >= 2,   //the cap and its spires
-            OccupiedBlock = (x, z, i, depth) => GrottoPart(x, z, i, depth) != 0,
-            BlockColour = (x, z, i) => GrottoColour(x, z, i, GROTTO_DEPTH),
-        };
-
-        //THE GROTTO'S OWN FIGURES. Twelve courses in the eighteen-level field: offset 6, even.
-        private const byte GROTTO_GRID = 15;
-        private const byte GROTTO_DEPTH = 12;
-
-        //The box: the perimeter of this inclusive index range, one cell thick, with corners.
-        private const int GROTTO_LO = 2;
-        private const int GROTTO_HI = 12;
-
-        //The width of a wall stripe, in cells, around the perimeter. Three cells against a palette of three
-        //makes every stripe a tall sheet reaching the glass and no two neighbouring stripes alike.
-        private const int GROTTO_STRIPE = 3;
-
-        //HOW BIG A SQUARE OF THE CAP IS (#416), and three rather than two is the whole of that issue. The
-        //cap is the interior of the crate at the top course - nine by nine - bonded to the glass cell by
-        //cell, and it is checked so that same-colour squares touch only at their diagonals, which the
-        //lattice does not join: without that the cap would be one group holding the whole level and one
-        //lucky ball would end it. At two cells a square that check cut the ceiling into TWENTY-FIVE blocks
-        //(the first row of each axis only one cell wide), of which nine hang a stalactite and sixteen hang
-        //nothing - so the level ended with sixteen four-ball squares stuck to the glass, one shot each,
-        //which is what the owner played: "at the end it takes a while to shoot down the magenta squares on
-        //the ceiling".
-        //
-        //THREE IS THE SPIRE GRID ITSELF. Nine cells divide into three squares exactly, and the nine
-        //footings in GROTTO_SPIRES fall one to a square - so every square of the roof is one stalactite's
-        //own square, the cap comes down WITH the spires, and there is no ceiling left over to pick off. The
-        //check is untouched as a check: a 3x3 square still meets its own colour only corner to corner.
-        private const int GROTTO_CAP_BLOCK = 3;
-
-        /// <summary>
-        /// What a cell is: 0 nothing, 1 the crate's wall, 2 the cap, 3 a stalactite. The cap and the spires
-        /// are tested before the wall because they live in the interior the wall encloses.
-        /// </summary>
-        private static int GrottoPart(int x, int z, int i, int depth)
-        {
-            bool inside = x > GROTTO_LO && x < GROTTO_HI && z > GROTTO_LO && z < GROTTO_HI;
-
-            if (inside)
-            {
-                if (i == depth - 1) return 2;
-
-                return GrottoSpire(x, z, i, depth) ? 3 : 0;
-            }
-
-            bool onPerimeter = (x == GROTTO_LO || x == GROTTO_HI) && z >= GROTTO_LO && z <= GROTTO_HI
-                || (z == GROTTO_LO || z == GROTTO_HI) && x >= GROTTO_LO && x <= GROTTO_HI;
-
-            return onPerimeter ? 1 : 0;
-        }
-
-        //THE SPIRES' FOOTINGS, as the (x, z) of each one's near corner: the centre, four corners and four
-        //edges. Every pair of neighbouring footings is separated by at least one column that no spire
-        //occupies, which is the judged spec's second check - x = 5 and x = 9 stay empty by construction.
-        private static readonly int[][] GROTTO_SPIRES =
-        {
-            new[] { 6, 6, 1 },   //the centre one, which reaches lowest (the 1 is its tail's length in courses)
-            new[] { 3, 3, 0 }, new[] { 3, 10, 0 }, new[] { 10, 3, 0 }, new[] { 10, 10, 0 },
-            new[] { 3, 6, 1 }, new[] { 10, 7, 1 }, new[] { 6, 3, 1 }, new[] { 7, 10, 1 },
+            OccupiedBlock = (x, z, i, depth) => DrusePart(x, z, i, out _) != 0,
+            BlockColour = DruseColour,
         };
 
         /// <summary>
-        /// Whether a cell is on a stalactite. Each is drawn from the cap down as a point-down stack: a 3x3
-        /// course, a 2x2 <b>nested into its pockets</b>, a single cell, and for the longer ones a tail of
-        /// that single column - which is the opener's cannonball packing read upside down and the reason
-        /// the courses shrink by exactly one cell a side.
+        /// What a cell is: 0 nothing, 1 the lid, 2 a petal, 3 the keystone, 4 a crystal. A petal's index and band come out
+        /// in <paramref name="which"/> (petal * 10 + band), a crystal's index likewise.
         /// </summary>
-        private static bool GrottoSpire(int x, int z, int i, int depth)
+        private static int DrusePart(int x, int z, int i, out int which)
         {
-            int below = depth - 1 - i;   //courses below the cap, 1 being the first course under it
+            which = 0;
+            Centred(x, z, i, DRUSE_GRID, out float dx, out float dz);
+            float d = BelowGlass(i, DRUSE_DEPTH);
+            float dy = d - DRUSE_CENTRE;
+            float rho = MathF.Sqrt(dx * dx + dz * dz + dy * dy);
 
-            foreach (int[] spire in GROTTO_SPIRES)
+            for (int k = 0; k < DRUSE_CRYSTALS.Length; k++)
             {
-                int ox = spire[0];
-                int oz = spire[1];
-                int tail = spire[2];
-
-                bool centre = ox == 6 && oz == 6;
-
-                //The wide course under the cap: 3x3 for the centre spire, 2x2 for the rest, so the middle
-                //of the roof reads as the heavy one.
-                int wide = centre ? 3 : 2;
-
-                if (below == 1 && x >= ox && x < ox + wide && z >= oz && z < oz + wide) return true;
-
-                //The nested course: one cell narrower a side, seated in the pockets of the course above.
-                if (below == 2)
-                {
-                    int narrow = wide - 1;
-                    if (x >= ox && x < ox + narrow && z >= oz && z < oz + narrow) return true;
-                }
-
-                //The single cell the stack comes to, and the tail hanging under it.
-                if (tail > 0 && below >= 3 && below <= 3 + tail && x == ox && z == oz) return true;
-                if (tail == 0 && below == 3 && x == ox && z == oz) return true;
+                (float cx, float cz) = DRUSE_CRYSTALS[k];
+                float ex = dx - cx, ez = dz - cz, ey = d - DRUSE_CRYSTAL_END;
+                which = k;
+                if (ex * ex + ez * ez + ey * ey <= DRUSE_BEAD * DRUSE_BEAD) return 4;
+                if (ex * ex + ez * ez <= 0.4f * 0.4f && d > DRUSE_LID && d <= DRUSE_CRYSTAL_END) return 4;
             }
+            which = 0;
 
-            return false;
+            if (rho > DRUSE_RADIUS) return 0;
+            if (d <= DRUSE_LID) return 1;
+
+            float theta = MathF.Acos(Math.Clamp(-dy / MathF.Max(rho, 1e-4f), -1f, 1f)) * 180f / MathF.PI;
+            if (theta >= DRUSE_KEYSTONE) return rho >= DRUSE_RADIUS - DRUSE_KEYSTONE_SHELL ? 3 : 0;
+            if (rho < DRUSE_RADIUS - DRUSE_SHELL) return 0;
+
+            //Which petal, and whether the cell lies in a slit between two
+            float phi = MathF.Atan2(dz, dx);
+            float slice = MathF.Tau / DRUSE_PETALS;
+            float turned = (phi + MathF.PI) / slice;
+            int petal = ((int)MathF.Floor(turned) % DRUSE_PETALS + DRUSE_PETALS) % DRUSE_PETALS;
+            float fromSeam = MathF.Min(turned - MathF.Floor(turned), MathF.Ceiling(turned) - turned) * slice;
+            float across = MathF.Sqrt(dx * dx + dz * dz) * MathF.Sin(MathF.Min(fromSeam, MathF.PI / 2f));
+            if (across < DRUSE_SLIT * HALF) return 0;
+
+            int band = 0;
+            while (band < DRUSE_BANDS.Length && theta > DRUSE_BANDS[band]) band++;
+            which = petal * 10 + band;
+            return 2;
         }
 
-        /// <summary>
-        /// The crate in three tall stripes and the cave inside it in two. A wall stripe is a sheet running
-        /// from the floor to the glass, so every stripe reaches the anchor course on its own; the cap is a
-        /// 2x2 check, and <b>a spire wears the colour of the block it hangs under</b>, which is what makes
-        /// each spire and its block one modest group instead of the whole roof being two.
-        /// </summary>
-        private static BallType GrottoColour(int x, int z, int i, int depth)
+        private static BallType DruseColour(int x, int z, int i)
         {
-            int part = GrottoPart(x, z, i, depth);
-
-            if (part == 1)
+            switch (DrusePart(x, z, i, out int which))
             {
-                //Distance round the perimeter, so a stripe is a band of the wall rather than a band of the
-                //index - a stripe crossing a corner stays one stripe.
-                int around = GrottoPerimeter(x, z);
-
-                return Band(around / GROTTO_STRIPE,
-                    new[] { BallType.Type1, BallType.Type7, BallType.Type2 });   //red, yellow, green
+                case 1:
+                    return DRUSE_LID_COLOURS[(x / DRUSE_LID_SQUARE + z / DRUSE_LID_SQUARE) % 2];
+                case 2:
+                    return DRUSE_PETAL[(which / 10 + which % 10) % DRUSE_PETAL.Length];
+                case 3:
+                    return DRUSE_LID_COLOURS[1];
+                case 4:
+                    return DRUSE_CRYSTAL[which == 0 ? 1 : 0];   //the middle one magenta, the four round it cyan
+                default:
+                    return DRUSE_PETAL[0];
             }
-
-            //The cap's check, and the spires read it at their own footing so a spire matches its block
-            int bx = (part == 3 ? GrottoSpireOrigin(x, z, 0) : x) / GROTTO_CAP_BLOCK;
-            int bz = (part == 3 ? GrottoSpireOrigin(x, z, 1) : z) / GROTTO_CAP_BLOCK;
-
-            return ((bx + bz) & 1) == 0 ? BallType.Type5 : BallType.Type6;   //cyan / magenta
-        }
-
-        /// <summary>
-        /// How far round the crate's perimeter a wall cell sits, counted clockwise from one corner. The
-        /// stripes are cut on this rather than on x or z, so a stripe that turns a corner is still one
-        /// stripe and no two stripes meet in the same colour.
-        /// </summary>
-        private static int GrottoPerimeter(int x, int z)
-        {
-            int side = GROTTO_HI - GROTTO_LO;
-
-            if (z == GROTTO_LO) return x - GROTTO_LO;
-            if (x == GROTTO_HI) return side + (z - GROTTO_LO);
-            if (z == GROTTO_HI) return 2 * side + (GROTTO_HI - x);
-
-            return 3 * side + (GROTTO_HI - z);
-        }
-
-        /// <summary>
-        /// Which spire a cell belongs to, as that spire's own footing - so every cell of a stalactite reads
-        /// the same cap block and the whole spire comes out one colour.
-        /// </summary>
-        private static int GrottoSpireOrigin(int x, int z, int axis)
-        {
-            foreach (int[] spire in GROTTO_SPIRES)
-            {
-                if (x >= spire[0] - 1 && x <= spire[0] + 2 && z >= spire[1] - 1 && z <= spire[1] + 2)
-                    return axis == 0 ? spire[0] : spire[1];
-            }
-
-            return axis == 0 ? x : z;
         }
 
         //SCALES AS IT SHIPPED (LevelGen --play, 16 deals, 2026-12-14): 548 balls in 7 groups and five colours, cleared in 8
@@ -1355,8 +1429,9 @@ namespace BS3D.Tools.LevelGen
             _ => BallType.Type4,    //white, the rigging
         };
 
-        /// <summary>How far round the tank's perimeter a wall cell sits - <see cref="GrottoPerimeter"/>'s
-        /// rule on an oblong, so a stripe turning a corner stays one stripe.</summary>
+        /// <summary>How far round the tank's perimeter a wall cell sits, counted cell by cell along the walls (the shipped
+        /// Grotto's rule for its square crate, level 56 until #1278, on an oblong), so a stripe turning a corner stays one
+        /// stripe.</summary>
         private static int ShipPerimeter(int x, int z)
         {
             int wide = SHIP_X_HI - SHIP_X_LO;
@@ -1629,83 +1704,6 @@ namespace BS3D.Tools.LevelGen
         {
             PolarBlock(r, ang, out int blockX, out int blockZ);
             return Band(((blockX + blockZ + blockLevel) % palette.Length + palette.Length) % palette.Length, palette);
-        }
-
-        //The onion's own geometry. See Onion() for why the two distances differ.
-        private const float ONION_RADIUS = 5.5f;
-
-        //Where the two colour boundaries sit, as a share of the level's own radius, and how far the outer one
-        //swings with the angle around the axis. See OnionShell for why the swing exists and what it has to
-        //cross at both ends to work.
-        private const float ONION_HEART = 0.28f;
-        private const float ONION_BULK = 0.60f;
-        private const float ONION_STAVES = 6f;
-        private const float ONION_SWING = 0.50f;
-
-        //BOTH boundaries swing, and the inner one has to go negative at the trough or the white simply wraps
-        //around the heart and is one piece again: an angular gap a couple of cells wide out at the rim is
-        //no gap at all by the time it has narrowed to the axis, so a rib that stops at the heart's edge
-        //never actually separates anything. Measured: swinging the outer boundary alone cut the skin from
-        //604 to 158 and left the white one group of 408 (42 % of the cluster).
-        private const float ONION_SWING_HEART = 0.42f;
-
-        /// <summary>
-        /// Green heart, white bulk, yellow skin - ringed by <b>each level's own radius</b> rather than by
-        /// true 3D distance from the sphere's centre. The two agree at the equator, where a level's own
-        /// radius already is the sphere's, and it is everywhere else that the difference matters: a true
-        /// 3D shell narrows to nothing at the poles, so whichever ring the pole's own tiny point happens to
-        /// fall in becomes the ENTIRE top layer - the one bonded to the glass - and a single-colour anchor
-        /// is the trap every design in this pack has to answer (see <see cref="LevelGates.Validate"/>). Ringed by its
-        /// own radius instead, every level, however small, shows the same green-centre/white-ring/yellow-rim
-        /// proportions the equator does, which is also just what a real onion's rings look like from any
-        /// height - narrower near the root and stem, never absent. It is what keeps the heart's own colour
-        /// standing in one piece straight up the middle from pole to pole, directly bonded to the glass at
-        /// the top without ever having to pass through the white around it - and the same for the skin at
-        /// its own rim - so peeling any one layer off never stands the other two on nothing.
-        /// <para>
-        /// <b>The boundary between the outer two SWINGS with the angle around the axis, and that is what makes
-        /// this a level rather than one shot.</b> Ringed by radius alone each layer is a single connected
-        /// piece from pole to pole - the skin measured 604 balls in one group, 62 % of the cluster, so the
-        /// first lucky yellow ball ended it. <b>Played, three runs each, 24 shots a run with the aim spread
-        /// between shots: ringed by radius alone the level was cleared every run, in 2, 4 and 8 shots of 48;
-        /// with the swing, two of the three runs were still going at 24.</b> (A first attempt at that
-        /// measurement spread the aim so wide that every shot missed the field outright - 24 shots, zero
-        /// contacts of any kind - which any level survives. A scripted play-through is only a datum once the
-        /// shots are confirmed to be landing.)
-        /// <see cref="ONION_SWING"/> carries the boundary past the surface at <see cref="ONION_STAVES"/>
-        /// angles and back inside the heart's own radius between them, so the two outer layers interlock as
-        /// <i>staves</i>: white reaches daylight where the boundary swings out, cutting the skin there, and
-        /// yellow reaches the core where it swings in, cutting the white. Each stave still runs the full
-        /// height, so each is bonded to the glass on its own and the anchor rule above is untouched - and a
-        /// bulb of interlocking segments is what an onion actually looks like cut across.
-        /// </para>
-        /// </summary>
-        private static BallType OnionShell(float r, float ang, int i, int depth)
-        {
-            float dy = OnionVertical(i, depth);
-            float capRadius = MathF.Sqrt(MathF.Max(0f, ONION_RADIUS * ONION_RADIUS - dy * dy));
-            float shell = capRadius > 0f ? r / capRadius * ONION_RADIUS : 0f;
-
-            //One swing drives both boundaries. Past 1 the white breaks the surface and cuts the skin; below 0
-            //BOTH boundaries vanish and the yellow runs from rim to axis, which is the only thing that cuts
-            //the white - and the heart with it, into wedges that each still stand the full height.
-            float swing = MathF.Cos(ONION_STAVES * ang);
-            float heart = ONION_HEART + ONION_SWING_HEART * swing;
-            float bulk = ONION_BULK + ONION_SWING * swing;
-
-            if (shell <= ONION_RADIUS * heart) return BallType.Type2; //green heart
-
-            //THE BULK ALTERNATES BY STAVE SINCE #474. The swing above already cuts it into wedges that each
-            //stand the full height - but they all wore one white, so the bulk was ONE standing group of 300
-            //balls and the level went in three matched shots: skin, bulk, skin, with the heart falling
-            //behind them, 616 of 959 matched away. Two whites turn the same wedges into groups that meet
-            //only through the skin, and the level asks four shots where it asked three. The wedges are the
-            //ones the swing was already drawing; nothing about the shape moved.
-            if (shell <= ONION_RADIUS * bulk)
-                return ((int)MathF.Floor((ang + MathF.PI) / MathF.Tau * ONION_STAVES) & 1) == 0
-                    ? BallType.Type4      //white bulk
-                    : BallType.Type11;    //silver bulk, the alternate stave
-            return BallType.Type7;                                    //yellow skin
         }
 
         #region The reveals' own geometry (#161)

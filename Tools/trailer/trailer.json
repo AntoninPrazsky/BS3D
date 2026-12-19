@@ -133,7 +133,7 @@
     {
       "name": "tour-cave",
       "capture": {
-        "level": "Onion",
+        "level": "Bulb",
         "from": 0
       },
       "in": 0.9,

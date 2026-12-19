@@ -9,8 +9,11 @@ namespace BS3D.Tests
     /// </summary>
     public class PrimeContactsTests
     {
-        //The cavern chapter's first level, the measured one: 959 balls
-        private const string LEVEL = "Eleven.json";
+        //A large hung level that holds still: Tesseract, 1,070 balls (#1240 measured Onion, 959, level 51 until #1278). A
+        //level that moves in its first second will not do, because a cluster in motion amplifies the smallest difference in
+        //its first steps: on Bulb, whose small bulbs settle on their strings, the two stood 0.007 apart after a second, on
+        //Totem 0.001
+        private const string LEVEL = "Tesseract.json";
 
         [Fact]
         public void PrimingMakesTheContactsAndMovesNothing()
