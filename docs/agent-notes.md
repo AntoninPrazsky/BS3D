@@ -20,6 +20,18 @@ Pravidla:
 
 ---
 
+## 2026-12-19 — #1278 #1384 #1383 Bulb a Druse povýšeny, Frond se sklem, návrh pořadí jeskyně — desktop RDT-PC, Claude Code
+
+- Odpovědi ze stránky 18. 12. jsou v issues:
+  - #1384 a #1383: OK, obě issue zavřené;
+  - Bulb a Druse: Povýšit;
+  - Frond: Upravit („pár průhledných kuliček“, černá z prvního kola se musela zahodit a s ní streak).
+- Bulb je level 51 místo Onion, Druse level 56 místo Grotto (f9418579, dodatky po kontrole 0ca7b3be).
+- ⚠ Víčko Druse je hnědé a stříbrné: `ChapterPaletteTests` odmítl černou a stříbrnou, které jeskyně slévá. Prototypy ten test neprocházejí.
+- ⚠ `PrimeContactsTests` visí Tesseract. Shluk, který se v první sekundě hýbe (Bulb, 0,007), rozdíl zesílí.
+- Frond má čtyři dvojice skla (095e00cd); osm dvojic zlevnilo level.
+- Otevřené: Frond a pořadí jeskyně na stránce; Big Top až po jeskyni (změřený, prosba o zahrání v #1278).
+
 ## 2026-12-18 — #1278 #1384 Bulb, Frond, Druse ve třetím kole; jiskry opravené — desktop RDT-PC, Claude Code
 
 - #1384 opraveno po kontrole (98e2ef2a): buňka jiskry se bere z pohledu koule, ne ze zrcadla. Na stránce 18. 12. je v2.
