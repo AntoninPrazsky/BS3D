@@ -1287,7 +1287,8 @@ namespace BS3D.Tools.LevelGen
         private const float COMET_TAIL_ROOT = 1.75f;
         private const int COMET_TAIL_SEGMENT = 4;
 
-        /// <summary>Distance from the head's centre, <see cref="SphereDistance"/>'s law hung from the glass.</summary>
+        /// <summary>Distance from the head's centre, true 3D distance with its height measured down from the glass
+        /// (<see cref="BelowGlass"/>), so the head is a sphere, not an egg.</summary>
         private static float CometHead(float r, int i, int depth)
         {
             float dy = BelowGlass(i, depth) - COMET_HEAD_DROP;
