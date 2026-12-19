@@ -34,7 +34,8 @@ Pravidla:
 - majitel: před 1.0 vyjde aspoň 0.8 jako playtest. Hra je zdarma, 1.0 nebude na Steamu ani Google Play. Kapitoly nepoužitých scén jdou do Extras jako rozpracované: nikdy do žebříčků a nic se z nich neposílá.
 - Odstraněno 22 starých worktrees; jejich `Screenshots` jsou v `..\BS3D-worktree-screenshots`.
 - ⚠ Průchody #400 se dál zapisují k issues, která čtou, a sem.
-- Otevřené: milník v1.0 a věta do `CLAUDE.md` (#1395).
+- Milník `v1.0` založen se čtrnácti issues; `CLAUDE.md` říká, že jeho issues jdou před neoznačenými mimo něj a před `priority-low` (660567ae).
+- Otevřené: na #1395 dvě otázky pro majitele (co v1.0 slibuje na Pi a Androidu; potvrzení seznamu).
 
 ## 2026-12-19 — #1278 #1384 #1383 Bulb a Druse povýšeny, Frond se sklem, návrh pořadí jeskyně — desktop RDT-PC, Claude Code
 
