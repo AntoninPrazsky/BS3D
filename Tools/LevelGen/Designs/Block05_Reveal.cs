@@ -286,7 +286,7 @@ namespace BS3D.Tools.LevelGen
             Depth = CHEST_DEPTH,
             FieldLevels = REVEAL_FIELD_LEVELS,
             Scene = SceneKind.Cavern,
-            //Inert in the cavern (SceneRenderer.ReplacesSky, #142); the block's number, as Onion states it
+            //Inert in the cavern (SceneRenderer.ReplacesSky, #142); the block's number, as Bulb states it
             Sky = 13,
             Music = MUSIC_REVEAL,
             Balls = BALLS_REVEAL,

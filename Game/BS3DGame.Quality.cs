@@ -442,7 +442,7 @@ namespace BS3D
         /// re-opened</b> — that is their decision, and <see cref="_qualityPinnedByPlayer"/> is what says so.
         /// <para>
         /// Called when a <b>level is built</b>, which is the case the probe could not see at all while it only
-        /// ran under the front end: the menu has no cluster in it, the shipped set runs from 225 balls to 959,
+        /// ran under the front end: the menu has no cluster in it, the shipped set runs from 76 balls to 1,204 (2026-12-19),
         /// and the tier that clears the lightest frame of the session was being kept for the heaviest.
         /// </para>
         /// <para>

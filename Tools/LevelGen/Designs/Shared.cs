@@ -73,12 +73,6 @@ namespace BS3D.Tools.LevelGen
         //already in (BallsMap.GetRealPosition puts a level at Y = level / sqrt(2)).
         private static float OnionVertical(int i, int depth) => (i - (depth - 1) * HALF) * INV_SQRT_TWO;
 
-        private static float SphereDistance(float r, int i, int depth)
-        {
-            float dy = OnionVertical(i, depth);
-            return MathF.Sqrt(r * r + dy * dy);
-        }
-
         /// <summary>
         /// How far below the <b>anchor layer</b> a level hangs, in the same world units <c>r</c> is already in.
         /// The natural vertical coordinate for a body hung from the glass by its widest section, where
