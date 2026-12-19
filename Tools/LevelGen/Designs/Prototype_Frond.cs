@@ -34,6 +34,15 @@ namespace BS3D.Tools.LevelGen
         //came no nearer than 0.8 and 0.1 calls a deal: the fronds freed of all their stone hang from the core as a green
         //bell, its foot about twelve world units under the glass, so the field puts the line just under it. In patches
         //of 2.7 (44 groups), 8 of 16 ran out of shots.
+        //THE OWNER PLAYED IT (2026-12-19, "Upravit"): good, and tense, since it can sag under the net; for the chapter's
+        //second half. But a black loaded at the start has nowhere to go while the core is hidden, so it is thrown away
+        //and the streak with it: "add a few transparent balls". The unfurling he never reached in play, "and that does
+        //not matter". So FOUR GLASS PAIRS (FrondGlass) sit in the stone's face between the fronds.
+        //MEASURED WITH THEM (the same entry, 16 deals, 2026-12-19): 37 groups; 15 of 16 cleared in 34 (31 to 39), one
+        //out of shots, the line crossed by 2.1 and won back, 1.2 close calls a deal. Sag 0 of 5; the widest socket at
+        //rest 0.008. Eight pairs on two rings (3.6 and 7.2 under the glass) cleared all 16 but in 38 (35 to 40), and
+        //1.1 times as many shots as groups instead of 1.3: the glass is a group for any colour, so more of it is a
+        //cheaper level, not only a home for the black.
 
         private const byte FROND_GRID = 17;
         private const byte FROND_DEPTH = 15;
@@ -64,6 +73,12 @@ namespace BS3D.Tools.LevelGen
         private const BallType FROND_GREEN = BallType.Type2;
         private const BallType FROND_CORE = BallType.Type8;   //black
 
+        //Pairs of glass in the stone's face, so that a black dealt before the core shows has a group to make: a shot that
+        //lands beside a pair colours both, and the three are a group. On a ring at each of these depths under the glass
+        //(world units), between the fronds: a quarter turn apart from 45 degrees.
+        private static readonly float[] FROND_GLASS_DEPTHS = { 6.0f };
+        private const int FROND_GLASS_TURNS = 4;
+
         private static Design Frond() => new()
         {
             File = "Frond.json",
@@ -79,7 +94,54 @@ namespace BS3D.Tools.LevelGen
             CeilingStep = 8,
             OccupiedBlock = (x, z, i, depth) => FrondFrond(x, z, i) >= 0 || FrondCoreCell(x, z, i) || FrondStone(x, z, i),
             BlockColour = (x, z, i) => FrondColours()[x, z, i],
+            BlockKind = (x, z, i, depth) => (_frondGlass ??= FrondGlass()).Contains((x, z, i)) ? BallKind.Transparent : BallKind.Normal,
         };
+
+        private static HashSet<(int, int, int)> _frondGlass;
+
+        /// <summary>
+        /// The glass pairs: on each ring, the stone cell nearest the point of the stone's face at that depth and turn, and
+        /// the stone cell beside it nearest the same point.
+        /// </summary>
+        private static HashSet<(int, int, int)> FrondGlass()
+        {
+            HashSet<(int, int, int)> glass = new();
+            foreach (float depth in FROND_GLASS_DEPTHS)
+                for (int k = 0; k < FROND_GLASS_TURNS; k++)
+                {
+                    float t = depth / FROND_DROP, rim = FROND_RADIUS * MathF.Sqrt(1f - t * t);
+                    float angle = (k + HALF) * MathF.Tau / FROND_GLASS_TURNS;
+                    float px = rim * MathF.Cos(angle), pz = rim * MathF.Sin(angle);
+                    float Distance(int x, int z, int i)
+                    {
+                        Centred(x, z, i, FROND_GRID, out float dx, out float dz);
+                        float dy = BelowGlass(i, FROND_DEPTH) - depth;
+                        return (dx - px) * (dx - px) + dy * dy + (dz - pz) * (dz - pz);
+                    }
+
+                    (int, int, int) first = (-1, -1, -1);
+                    float best = float.MaxValue;
+                    for (int x = 0; x < FROND_GRID; x++)
+                        for (int z = 0; z < FROND_GRID; z++)
+                            for (int i = 0; i < FROND_DEPTH; i++)
+                                if (FrondStone(x, z, i) && Distance(x, z, i) < best) { best = Distance(x, z, i); first = (x, z, i); }
+
+                    (int, int, int) second = (-1, -1, -1);
+                    best = float.MaxValue;
+                    AnyNeighbour(first.Item1, first.Item2, first.Item3, (nx, nz, ni) =>
+                    {
+                        if (nx >= 0 && nz >= 0 && ni >= 0 && nx < FROND_GRID && nz < FROND_GRID && ni < FROND_DEPTH
+                            && FrondStone(nx, nz, ni) && Distance(nx, nz, ni) < best)
+                        {
+                            best = Distance(nx, nz, ni); second = (nx, nz, ni);
+                        }
+                        return false;
+                    });
+                    glass.Add(first);
+                    glass.Add(second);
+                }
+            return glass;
+        }
 
         private static Dictionary<(int, int, int), int> _frondCells;
 
