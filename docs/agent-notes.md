@@ -20,6 +20,22 @@ Pravidla:
 
 ---
 
+## 2026-12-19 — #1387 #1388 #1389 #1390 #1391 #1392 #1393 #1394 #1395 revize projektu: nová issues a úklid — desktop RDT-PC, Claude Code
+
+- Hotovo: revize repozitáře a issues na žádost majitele (jen čtení). Založeno:
+  - #1387 kampaň je sedm kapitol, zbylých sedm jde do Extras;
+  - #1388 v0.8.0 jako playtest;
+  - #1389 Big Top (odděleno z #1278, které se zavře s jeskyní);
+  - #1390 první kapitola proti dnešním pravidlům;
+  - #1391 název a ochranné známky; #1392 stránka o soukromí;
+  - #1393 pravidla hry do knihovny (až po uzamčení sedmdesátky); #1394 váha repozitáře;
+  - #1395 definice hotového v1.0 a milník.
+- Úklid: zavřena #400, #838, #851; #1366 už není `priority-low`; z #988 sundán `in-progress`.
+- majitel: před 1.0 vyjde aspoň 0.8 jako playtest. Hra je zdarma, 1.0 nebude na Steamu ani Google Play. Kapitoly nepoužitých scén jdou do Extras jako rozpracované: nikdy do žebříčků a nic se z nich neposílá.
+- Odstraněno 22 starých worktrees; jejich `Screenshots` jsou v `..\BS3D-worktree-screenshots`.
+- ⚠ Průchody #400 se dál zapisují k issues, která čtou, a sem.
+- Otevřené: milník v1.0 a věta do `CLAUDE.md` (#1395).
+
 ## 2026-12-19 — #1278 #1384 #1383 Bulb a Druse povýšeny, Frond se sklem, návrh pořadí jeskyně — desktop RDT-PC, Claude Code
 
 - Odpovědi ze stránky 18. 12. jsou v issues:
