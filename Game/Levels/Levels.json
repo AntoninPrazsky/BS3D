@@ -454,13 +454,13 @@
       "par": 70
     },
     {
-      "file": "Eleven.json",
-      "name": "Onion",
+      "file": "Bulb.json",
+      "name": "Bulb",
       "block": "The Reveal",
       "shots": 38,
       "minStars": 73,
       "ceilingStep": 8,
-      "par": 40
+      "par": 90
     },
     {
       "file": "Casket.json",
@@ -499,13 +499,13 @@
       "par": 70
     },
     {
-      "file": "Grotto.json",
-      "name": "Grotto",
+      "file": "Druse.json",
+      "name": "Druse",
       "block": "The Reveal",
       "shots": 41,
       "minStars": 81,
       "ceilingStep": 8,
-      "par": 65
+      "par": 55
     },
     {
       "file": "Plumb.json",

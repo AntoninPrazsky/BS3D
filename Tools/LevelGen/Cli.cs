@@ -350,8 +350,8 @@ namespace BS3D.Tools.LevelGen
                 //Spring and stood in front of it, which the tool's own ratio agrees with (Ship 2.45 shots a
                 //group against Spring's 4.80). One swap; nothing else in the block moved. Brilliant holds Spark's
                 //place and Cask Spring's since they replaced them, Kernel Mango's, Plumb Scales', Casket Chest's,
-                //Brig Ship's and Lamp Lantern's (#1278).
-                Onion(), Casket(), Fossil(), Kernel(), Brilliant(), Grotto(), Plumb(), Cask(), Brig(), Lamp(),
+                //Brig Ship's, Lamp Lantern's, Bulb Onion's and Druse Grotto's (#1278).
+                Bulb(), Casket(), Fossil(), Kernel(), Brilliant(), Druse(), Plumb(), Cask(), Brig(), Lamp(),
 
                 //7. THE MOON - "The Quarry". Chunky lattice-aligned blocks of colour, and no plate to trigger
                 //anywhere: every shot is a shot at a handful of balls. Three plain bodies teach the tile, then
@@ -571,11 +571,9 @@ namespace BS3D.Tools.LevelGen
             //never into the set - played with the Game's `levelfile=`, hung with `--sagfile=`, walked with
             //`--arrivalfile=` - so nothing the campaign counts (unlocks, blocks, ScoreSim's ceilings) moves.
             //The Concertina (#1290) is the owner's glass core, drawn so that it can be played: Prototype_Concertina.cs.
-            //Bulb, Frond and Druse (#1278) are the Cavern's redraws still played in Onion's, Fossil's and Grotto's entries.
-            //The owner found all three dull, nothing swinging and no tension (2026-12-18): Bulb's third round hangs small
-            //bulbs on strings round it, Frond's curls fiddleheads in its stone that unfurl when shot free, Druse's is a
-            //geode whose petals fall open when its keystone is shot.
-            Design[] prototypes = { Butterfly(), Concertina(), Bulb(), Frond(), Druse() };
+            //Frond (#1278) is the Cavern's last redraw, still played in Fossil's entry: fiddleheads curled in its stone that
+            //unfurl when shot free, with glass pairs in the stone's face since the owner's third play (2026-12-19).
+            Design[] prototypes = { Butterfly(), Concertina(), Frond() };
 
             string campaignDir = LevelEmitter.OutDir;
             LevelEmitter.OutDir = Path.Combine(campaignDir, PROTOTYPES_DIR);

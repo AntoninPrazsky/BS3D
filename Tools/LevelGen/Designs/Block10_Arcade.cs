@@ -186,7 +186,7 @@ namespace BS3D.Tools.LevelGen
         /// would be a horizontal band round the whole ring, which is both the drop-test trap and, on a body
         /// whose top surface is its anchor, the one colouring that could take the level in a single shot.
         /// Waved, the bands interlock at eight places round the ring (#317), so each is anchored on its own and
-        /// none can drop another — <see cref="OnionShell"/>'s staves, arrived at from a different direction.
+        /// none can drop another — the shipped Onion's staves (level 51 until #1278), arrived at from a different direction.
         /// </para>
         /// <para>
         /// <b>⚠ The body is coloured in stripes, and #317 is why</b>: as shipped (two inks on 2×2 blocks)

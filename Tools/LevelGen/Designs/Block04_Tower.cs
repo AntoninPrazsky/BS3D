@@ -379,7 +379,7 @@ namespace BS3D.Tools.LevelGen
         /// </para>
         /// <para>
         /// Coloured by <see cref="HornShell"/>, which rings each level by <b>its own</b> rim rather than by an
-        /// absolute radius — <see cref="OnionShell"/>'s trick, needed here for a second reason. An absolute ring
+        /// absolute radius — the shipped Onion's trick (level 51 until #1278), needed here for a second reason. An absolute ring
         /// would put the outermost colour only on the top few levels, and the magazine draws evenly among the
         /// colours still <i>alive</i>: a third of the level's shots would be unspendable until the mouth came
         /// into reach. Ringed by its own rim, the narrow stalk carries all three colours in the same proportions
@@ -1440,7 +1440,7 @@ namespace BS3D.Tools.LevelGen
         /// White core, red flesh, gold skin — ringed by <b>each level's own rim</b> rather than by an absolute
         /// radius, so a narrow level down at the point shows the same three-colour proportions the mouth does.
         /// See <see cref="Horn"/> for the two reasons that matters (the anchor rule and the magazine's draw) and
-        /// <see cref="OnionShell"/> for the same trick answering the same trap on a sphere.
+        /// the shipped Onion (level 51 until #1278) for the same trick answering the same trap on a sphere.
         /// </summary>
         private static BallType HornShell(float r, float ang, int i)
         {

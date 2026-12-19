@@ -86,9 +86,11 @@ The `block` field gives the order: the Meadow, Gallery, Coil, Tower, Silhouettes
 | 48 Coronet | 26, 5 | 42, 8 | 21 (18 to 25) | 1 | 12, 18 |
 | 49 Guitar | 28, 6 | 40, 8 | 24 (21 to 26) | 1 | 18, 21 |
 | 50 Anchor | 33, 7 | 46, 9 | 29 (24 to 33) | 2 | 25 to 29 |
+| 51 Bulb (Onion's place) | 38, 8 | 48, 8 | 33 (28 to 35) | 4 | |
 | 52 Casket (Chest's place) | 38, 12 | 56, 12 | 34 (30 to 38) | 2 | |
 | 54 Kernel (Mango's place) | 31, 6 | 36, 7 | 28 (24 to 30) | 1 | |
 | 55 Brilliant (Spark's place) | 28, 6 | 42, 8 | 24 (19 to 28) | 0 | |
+| 56 Druse (Grotto's place) | 41, 8 | 52, 10 | 28 (24 to 32) | 0 | |
 | 57 Plumb (Scales' place) | 26, 5 | 44, 8 | 23 (19 to 26) | 0 | |
 | 58 Cask (Spring's place) | 40, 8 | 48, 9 | 35 (28 to 38) | 0 | |
 | 59 Brig (Ship's place) | 46, 10 | 54, 10 | 43 (40 to 46) | 2 | |

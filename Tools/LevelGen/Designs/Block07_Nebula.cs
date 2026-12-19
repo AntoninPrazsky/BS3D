@@ -128,7 +128,7 @@ namespace BS3D.Tools.LevelGen
         /// takes the colour of the rail whose third of the turntable it sits on, the rung rule again: a deck
         /// of its own colour would be a tax of five-ball groups on the magazine's even draw.
         /// <para>
-        /// Measured: 586 balls — the biggest of the block (Onion still holds the game's record at 959) —
+        /// Measured: 586 balls — the biggest of the block (Onion, level 51 until #1278, held the game's record at 959) —
         /// margin 1, nothing alone or paired, nothing
         /// recoloured (the decks every fourth level are what lets the rails sit at the 1.5 the Helix records
         /// as pinching); best single shots 4–8 %, bands of 26–27. The budget prices its ~22 bands at 72.

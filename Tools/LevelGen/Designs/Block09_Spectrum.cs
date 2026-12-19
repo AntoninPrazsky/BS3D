@@ -290,7 +290,7 @@ namespace BS3D.Tools.LevelGen
         /// than Colossus, with 24 balls standing in pairs.
         /// </para>
         /// <para>
-        /// Measured: 658 balls (only <see cref="Onion"/>'s 959 is larger), margin 1, nothing alone or
+        /// Measured: 658 balls (only Onion's 959 was larger, level 51 until #1278), margin 1, nothing alone or
         /// paired, 2 recoloured; 31 standing groups at <b>1.68 shots a group</b> - the tightest in the block
         /// and inside the Arcade's 1.37-1.65 band - counts 51-126 over the seven, best single shots 3-14 %.
         /// PASS on <c>aimcheck</c> (47.5 deg of a 50.4 limit) and hung unshot for 35 s.
