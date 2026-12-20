@@ -346,12 +346,18 @@ namespace BS3D.Tools.LevelGen
 
                 //6. THE CAVERN - "The Reveal". An outer body with a differently-shaped thing standing inside
                 //it; clearing the outside is the payoff (#161).
-                //SPRING BEFORE SHIP since #413, on the owner's playtest: Ship rated higher difficulty than
-                //Spring and stood in front of it, which the tool's own ratio agrees with (Ship 2.45 shots a
-                //group against Spring's 4.80). One swap; nothing else in the block moved. Brilliant holds Spark's
-                //place and Cask Spring's since they replaced them, Kernel Mango's, Plumb Scales', Casket Chest's,
-                //Brig Ship's, Lamp Lantern's, Bulb Onion's and Druse Grotto's (#1278).
-                Bulb(), Casket(), Fossil(), Kernel(), Brilliant(), Druse(), Plumb(), Cask(), Brig(), Lamp(),
+                //ALL TEN REDRAWN IN #1278, each taking the place of the level it replaced: Brilliant Spark's, Cask
+                //Spring's, Kernel Mango's, Plumb Scales', Casket Chest's, Brig Ship's, Lamp Lantern's, Bulb Onion's,
+                //Druse Grotto's and Frond Fossil's.
+                //THE ORDER SINCE 2026-12-20 (the owner approved it that day) follows where he placed six of the ten as
+                //he played them, and climbs to a boss (his rule of 2026-12-07: a chapter ends on its hardest level).
+                //Lamp opens it (a simple level, near the start), then Brig (easier, for the first third), Casket (the
+                //first half, nearer the start) and Druse (the first half). Two breathers stand in the middle,
+                //Brilliant and Plumb, which the play probe cleared in every deal, in 24 and 23 shots. Kernel and Cask,
+                //which he did not place, follow, then Frond (the second half) and Bulb, the boss: bigger, for the
+                //second half, and the probe's dearest of the ten (12 deals of 16 cleared, four out of shots). The
+                //music is picked by a level's place in the chapter, so each level plays its new place's recording.
+                Lamp(), Brig(), Casket(), Druse(), Brilliant(), Plumb(), Kernel(), Cask(), Frond(), Bulb(),
 
                 //7. THE MOON - "The Quarry". Chunky lattice-aligned blocks of colour, and no plate to trigger
                 //anywhere: every shot is a shot at a handful of balls. Three plain bodies teach the tile, then
@@ -571,9 +577,7 @@ namespace BS3D.Tools.LevelGen
             //never into the set - played with the Game's `levelfile=`, hung with `--sagfile=`, walked with
             //`--arrivalfile=` - so nothing the campaign counts (unlocks, blocks, ScoreSim's ceilings) moves.
             //The Concertina (#1290) is the owner's glass core, drawn so that it can be played: Prototype_Concertina.cs.
-            //Frond (#1278) is the Cavern's last redraw, still played in Fossil's entry: fiddleheads curled in its stone that
-            //unfurl when shot free, with glass pairs in the stone's face since the owner's third play (2026-12-19).
-            Design[] prototypes = { Butterfly(), Concertina(), Frond() };
+            Design[] prototypes = { Butterfly(), Concertina() };
 
             string campaignDir = LevelEmitter.OutDir;
             LevelEmitter.OutDir = Path.Combine(campaignDir, PROTOTYPES_DIR);
