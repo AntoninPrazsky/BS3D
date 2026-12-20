@@ -7,7 +7,8 @@ pull request was opened that night under his account: Botspot/pi-apps#3076. Its 
 
 Since 2026-12-20 the Pi version is not a priority (the owner, #1395): the submission is not extended before 1.0,
 and a question from their maintainers is the owner's to answer, since the pull request stands under his name. The
-contract below holds for every tag either way, because a merged app follows our releases by itself.
+contract below holds for every tag either way, because a merged app follows our releases by itself. `description`
+calls the build a preview since that day (#1388); the copy in the pull request does not until the owner updates it.
 
 ## What goes where in a Pi-Apps fork
 
