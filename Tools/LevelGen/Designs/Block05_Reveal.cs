@@ -377,7 +377,8 @@ namespace BS3D.Tools.LevelGen
         //rest 0.008. Eight pairs on two rings (3.6 and 7.2 under the glass) cleared all 16 but in 38 (35 to 40), and
         //1.1 times as many shots as groups instead of 1.3: the glass is a group for any colour, so more of it is a
         //cheaper level, not only a home for the black.
-        //HE PLAYED IT WITH THEM (2026-12-20) and promoted it without a note: cleared in 33 shots of the 40.
+        //HE PLAYED IT WITH THEM (2026-12-20) and promoted it without a note: cleared in 33 shots of the 40. At the rule's 39
+        //the play probe reads as at 40: 15 of 16 cleared in 34 (31 to 39), one out of shots; sag 0 of 5.
 
         private const byte FROND_GRID = 17;
         private const byte FROND_DEPTH = 15;
@@ -430,9 +431,9 @@ namespace BS3D.Tools.LevelGen
             Sky = 13,
             Music = MUSIC_REVEAL,
             Balls = BALLS_REVEAL,
-            //The budget the owner played and promoted it at, Fossil's entry's while it was a prototype: he cleared it in 33
-            //shots, and his clear and six is 39 (the play probe's median and three 37)
-            Shots = 40,
+            //The owner's clear, 33 shots, and six (the play probe's median and three is 37), the glass every budget over
+            //five. He played and promoted it in Fossil's entry, at 40 and the glass every 8
+            Shots = 39,
             CeilingStep = 8,
             OccupiedBlock = (x, z, i, depth) => FrondFrond(x, z, i) >= 0 || FrondCoreCell(x, z, i) || FrondStone(x, z, i),
             BlockColour = (x, z, i) => FrondColours()[x, z, i],

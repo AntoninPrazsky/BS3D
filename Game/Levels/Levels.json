@@ -529,7 +529,7 @@
       "file": "Frond.json",
       "name": "Frond",
       "block": "The Reveal",
-      "shots": 40,
+      "shots": 39,
       "minStars": 85,
       "ceilingStep": 8,
       "par": 85
