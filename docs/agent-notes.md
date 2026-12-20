@@ -20,6 +20,15 @@ Pravidla:
 
 ---
 
+## 2026-12-20 — #1278 Frond povýšen, jeskyně v novém pořadí, issue zavřená — desktop RDT-PC, Claude Code
+
+- majitel (stránka 18. 12., odpovědi v #1278): Frond se sklem **Povýšit**, pořadí jeskyně **OK**.
+- Frond je v sadě místo Fossilu (39 ran, sklo po 8: majitelova dohra 33 a šest). Jeskyně: 51 Lamp, 52 Brig, 53 Casket, 54 Druse, 55 Brilliant, 56 Plumb, 57 Kernel, 58 Cask, 59 Frond, 60 Bulb (boss). Merge 09c2625f, dodatek po kontrole c7da9b63.
+- Druse má 31 ran a sklo po 6 (pravidlo ze 6. 12.: medián sondy 28 a tři). Povýšená byla na rozpočtu Grotto 41/8 a majitel ji dohrál za 19, 21 a 22.
+- ⚠ Prototyp hraje pod rozpočtem cizí položky. Při povýšení přečti majitelovy počty ran (`Logs/last-run.log` a `Stats.json` ve složce z `userdata=`) a rozpočet spočítej podle pravidla; Druse tak zůstala den o deset ran dražší.
+- ⚠ Frond věší černou vedle hnědé (drahokamy 7,0, mezi hranicemi); majitel je ve hře rozeznal (`ball-palette.md`).
+- Otevřené: Big Top v #1389, čeká na majitelovo zahrání levelů 91, 95 a 100.
+
 ## 2026-12-20 — #1395 v1.0 míří na Windows, porty na Pi a Android čekají — desktop RDT-PC, Claude Code
 
 - majitel: „Verze 1.0 bude cílena primárně na Windows. Android a Pi verze nyní nejsou priorita - ty se budou ladit separátně v budoucnu.“ Důvod: obě platformy potřebují vlastní hráče (telefon se ovládá dotykem, Pi kreslí jinou grafiku); před zveřejněním pro ně bude potřeba hodně playtestů.
