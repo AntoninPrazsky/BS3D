@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-20 — #1388 #1395 porty na Pi a Android žijí dál jako ukázková sestavení — desktop RDT-PC, Claude Code
+
+- majitel: „Všechny tři balíčky, porty označ jako ukázkové. Pořád chceme, aby hra šla spustit na Pi i Androidu [...] Nemám problém připojit telefon a otestovat, že hra běží, stejně tak nemám problém sednout si k Pi a zkusit tam hru.“ Ladění později: na Pi hlavně grafika, na Androidu víc telefonů, ovládání a UI na malém displeji. „To ale necháme až po 1.0 pro Windows.“
+- Hotovo (0fd9759a): README, web, poznámky k vydání a popis pro Pi-Apps říkají „preview“. Pravidlo v `CLAUDE.md` a `docs/repo-conventions.md` je opravené: port, který se nespustí, je oprava jako každá jiná; ladění zůstává `parked`.
+- Před tagem požádat majitele, ať oba balíčky jednou spustí (CI je nespouští, #1335).
+- ⚠ „Není priorita“ jsem napoprvé vyložil jako „majitel se nežádá o běh“. Opravil to do dvou hodin: z „není priorita“ nedělat zákaz bez zeptání.
+- Otevřené: web jde ven až po `publish-web.cmd`; text na itch.io a popis v PR pro Pi-Apps (#858) upravuje majitel.
+
 ## 2026-12-20 — #1278 Frond povýšen, jeskyně v novém pořadí, issue zavřená — desktop RDT-PC, Claude Code
 
 - majitel (stránka 18. 12., odpovědi v #1278): Frond se sklem **Povýšit**, pořadí jeskyně **OK**.
@@ -33,10 +41,10 @@ Pravidla:
 
 - majitel: „Verze 1.0 bude cílena primárně na Windows. Android a Pi verze nyní nejsou priorita - ty se budou ladit separátně v budoucnu.“ Důvod: obě platformy potřebují vlastní hráče (telefon se ovládá dotykem, Pi kreslí jinou grafiku); před zveřejněním pro ně bude potřeba hodně playtestů.
 - Hotovo: pravidlo v `CLAUDE.md` nahrazuje výjimky pro Pi (10-13) a Android (11-04), důvody jsou v `docs/repo-conventions.md` (c3aa656c, 4da4046d). Štítek `parked` je můj výklad, majitel žádný nejmenoval: #785, #1047, #988. #858 a tři `verdict-newcomer` issues Androidu jsou beze změny. #1395 zavřeno.
-- Porty se dál sestavují v CI a vydání dál nese všechny tři balíčky, nebo nic. Před 1.0 se na nich nic dalšího nebere a majitel se nežádá o běh na telefonu ani na Pi.
+- Porty se dál sestavují v CI a vydání dál nese všechny tři balíčky, nebo nic. Před 1.0 se na nich neladí. (Věta, že se majitel nežádá o běh na telefonu ani na Pi, neplatí: opravil ji týž večer, viz zápis #1388 výše.)
 - ⚠ Skórovací služba běží na Pi 5 jako server: portu se netýká a práce na ní pokračuje.
 - ⚠ První návrh pravidla vkládal můj výklad do úst majiteli; našla to kontrola diffu. Výrok a pracovní pravidlo se píšou odděleně.
-- Otevřené (#1388): ponese v0.8.0 dál APK a balíček pro Pi?
+- Otevřené (#1388): zodpovězeno týž večer, všechny tři balíčky, porty jako ukázkové (zápis výše).
 
 ## 2026-12-19 — #1387 #1388 #1389 #1390 #1391 #1392 #1393 #1394 #1395 revize projektu: nová issues a úklid — desktop RDT-PC, Claude Code
 
