@@ -20,6 +20,15 @@ Pravidla:
 
 ---
 
+## 2026-12-20 — #1395 v1.0 míří na Windows, porty na Pi a Android čekají — desktop RDT-PC, Claude Code
+
+- majitel: „Verze 1.0 bude cílena primárně na Windows. Android a Pi verze nyní nejsou priorita - ty se budou ladit separátně v budoucnu.“ Důvod: obě platformy potřebují vlastní hráče (telefon se ovládá dotykem, Pi kreslí jinou grafiku); před zveřejněním pro ně bude potřeba hodně playtestů.
+- Hotovo: pravidlo v `CLAUDE.md` nahrazuje výjimky pro Pi (10-13) a Android (11-04), důvody jsou v `docs/repo-conventions.md` (c3aa656c, 4da4046d). Štítek `parked` je můj výklad, majitel žádný nejmenoval: #785, #1047, #988. #858 a tři `verdict-newcomer` issues Androidu jsou beze změny. #1395 zavřeno.
+- Porty se dál sestavují v CI a vydání dál nese všechny tři balíčky, nebo nic. Před 1.0 se na nich nic dalšího nebere a majitel se nežádá o běh na telefonu ani na Pi.
+- ⚠ Skórovací služba běží na Pi 5 jako server: portu se netýká a práce na ní pokračuje.
+- ⚠ První návrh pravidla vkládal můj výklad do úst majiteli; našla to kontrola diffu. Výrok a pracovní pravidlo se píšou odděleně.
+- Otevřené (#1388): ponese v0.8.0 dál APK a balíček pro Pi?
+
 ## 2026-12-19 — #1387 #1388 #1389 #1390 #1391 #1392 #1393 #1394 #1395 revize projektu: nová issues a úklid — desktop RDT-PC, Claude Code
 
 - Hotovo: revize repozitáře a issues na žádost majitele (jen čtení). Založeno:
