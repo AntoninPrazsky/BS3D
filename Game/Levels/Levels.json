@@ -454,40 +454,40 @@
       "par": 70
     },
     {
-      "file": "Bulb.json",
-      "name": "Bulb",
+      "file": "Lamp.json",
+      "name": "Lamp",
       "block": "The Reveal",
-      "shots": 38,
+      "shots": 41,
       "minStars": 73,
       "ceilingStep": 8,
-      "par": 90
+      "par": 105
+    },
+    {
+      "file": "Brig.json",
+      "name": "Brig",
+      "block": "The Reveal",
+      "shots": 46,
+      "minStars": 75,
+      "ceilingStep": 10,
+      "par": 115
     },
     {
       "file": "Casket.json",
       "name": "Casket",
       "block": "The Reveal",
       "shots": 38,
-      "minStars": 75,
+      "minStars": 76,
       "ceilingStep": 12,
       "par": 90
     },
     {
-      "file": "Fossil.json",
-      "name": "Fossil",
-      "block": "The Reveal",
-      "shots": 40,
-      "minStars": 76,
-      "ceilingStep": 8,
-      "par": 40
-    },
-    {
-      "file": "Kernel.json",
-      "name": "Kernel",
+      "file": "Druse.json",
+      "name": "Druse",
       "block": "The Reveal",
       "shots": 31,
       "minStars": 78,
       "ceilingStep": 6,
-      "par": 75
+      "par": 55
     },
     {
       "file": "Brilliant.json",
@@ -499,22 +499,22 @@
       "par": 70
     },
     {
-      "file": "Druse.json",
-      "name": "Druse",
-      "block": "The Reveal",
-      "shots": 41,
-      "minStars": 81,
-      "ceilingStep": 8,
-      "par": 55
-    },
-    {
       "file": "Plumb.json",
       "name": "Plumb",
       "block": "The Reveal",
       "shots": 26,
-      "minStars": 82,
+      "minStars": 81,
       "ceilingStep": 5,
       "par": 60
+    },
+    {
+      "file": "Kernel.json",
+      "name": "Kernel",
+      "block": "The Reveal",
+      "shots": 31,
+      "minStars": 82,
+      "ceilingStep": 6,
+      "par": 75
     },
     {
       "file": "Cask.json",
@@ -526,22 +526,22 @@
       "par": 90
     },
     {
-      "file": "Brig.json",
-      "name": "Brig",
+      "file": "Frond.json",
+      "name": "Frond",
       "block": "The Reveal",
-      "shots": 46,
+      "shots": 40,
       "minStars": 85,
-      "ceilingStep": 10,
-      "par": 115
+      "ceilingStep": 8,
+      "par": 85
     },
     {
-      "file": "Lamp.json",
-      "name": "Lamp",
+      "file": "Bulb.json",
+      "name": "Bulb",
       "block": "The Reveal",
-      "shots": 41,
+      "shots": 38,
       "minStars": 87,
       "ceilingStep": 8,
-      "par": 105
+      "par": 90
     },
     {
       "file": "Four.json",

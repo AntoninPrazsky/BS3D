@@ -28,7 +28,7 @@ How the figures were taken: `Thirteen_Colors scene=<s> sky=<n> balls=<style> nop
 - **Read apart:** he tells the aurora's black from its brown and from its silver on the marble, the silver "markedly lighter" (2026-12-17, asked of Anchor, Guitar, Teapot and Key). Both measure **7.4**.
 - **Read apart:** he played eight Desert levels hanging white and yellow on the beach ball, at **11.6**, without a word about them.
 
-**The line lies between 6.9 and 7.4.** A pair at 6.9 or under is merged, and the test refuses it; a pair at 7.4 or over reads apart; one between the two is a question for the owner. The gem's red/orange stands between the lines (below) and stays refused: no level hangs it since Kernel took Mango's place (#1278), and the test still refuses one that would. Its black/brown is between the lines too, and no Cavern level hangs it.
+**The line lies between 6.9 and 7.4.** A pair at 6.9 or under is merged, and the test refuses it; a pair at 7.4 or over reads apart; one between the two is a question for the owner. The gem's red/orange stands between the lines (below) and stays refused: no level hangs it since Kernel took Mango's place (#1278), and the test still refuses one that would. Its black/brown is between the lines too, and Frond hangs it (a black core in a stone a quarter brown): the owner played three rounds of it and read the two apart, calling a black loaded at the start one with nowhere to go while brown patches stood in sight (2026-12-19).
 
 | Chapter | Scene, dome, style | Tightest three | Levels hanging a merged pair |
 |---|---|---|---|
