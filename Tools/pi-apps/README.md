@@ -2,8 +2,12 @@
 
 [Pi-Apps](https://github.com/Botspot/pi-apps) is the app store most Raspberry Pi OS users install apps from. This
 folder holds BS3D's app for it (#1078, part of #858). The files live here so they change together with the release
-they install. They are copied into a fork of Botspot/pi-apps only when the owner says go on #858. The fork, its
-`test_build.yml` run and the pull request are public, so they wait for that go.
+they install. They were copied into a fork of Botspot/pi-apps when the owner said go on #858 (2026-11-10), and the
+pull request was opened that night under his account: Botspot/pi-apps#3076. Its state is on that pull request.
+
+Since 2026-12-20 the Pi version is not a priority (the owner, #1395): the submission is not extended before 1.0,
+and a question from their maintainers is the owner's to answer, since the pull request stands under his name. The
+contract below holds for every tag either way, because a merged app follows our releases by itself.
 
 ## What goes where in a Pi-Apps fork
 

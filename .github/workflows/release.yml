@@ -22,7 +22,7 @@ name: Release
 #     ARM64 runner and packed as a tar.gz, because only a tar keeps the executable bit;
 #   * release-android - GameAndroid (the Game on Android phones, OpenGL ES) as one arm64 APK, signed with the
 #     owner's key when its secrets are set; with none, a manual run signs a rehearsal with a key made on the spot
-#     and a tag makes no APK at all (the job's own header has the three cases);
+#     and a tag is refused, the key's certificate being committed (the job's own header has the three cases);
 #   * publish - waits for all three, writes ONE SHA256SUMS over everything and, on a tag, creates the release. Any
 #     package failing stops it, so a tag publishes all of them or nothing. A manual run ends here without a release
 #     and leaves SHA256SUMS beside the packages as artifacts.
