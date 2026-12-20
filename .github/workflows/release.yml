@@ -554,10 +554,11 @@ jobs:
           Progress and settings live in `%LOCALAPPDATA%\BS3D`, not in the game's folder, so the folder can be
           replaced or deleted without losing a save.
 
-          ### Raspberry Pi 5 (Linux ARM64)
+          ### Raspberry Pi 5 (Linux ARM64), a preview
 
           `BS3D-...-linux-arm64.tar.gz` is the same game, from the same tag, for a Raspberry Pi 5 running 64-bit
-          Raspberry Pi OS. It draws at one fixed graphics tier, **Potato** — a plainer picture than Windows'
+          Raspberry Pi OS: a preview, with more tuning and playtesting of its own still to come. It draws at one
+          fixed graphics tier, **Potato** — a plainer picture than Windows'
           (@@PI_PICTURE@@) — and shows `ARM64` beside its version in the menu. Nothing to install: the .NET
           runtime, SDL2 and OpenAL travel inside it.
 
@@ -569,10 +570,11 @@ jobs:
           '@
           # The Android section (#1053), in a release that carries the APK and in no other
           $android = @'
-          ### Android (phones and tablets, 64-bit ARM)
+          ### Android (phones and tablets, 64-bit ARM), a preview
 
           `BS3D-...-android-arm64.apk` is the same game, from the same tag, for Android 7 or newer with OpenGL ES 3.0,
-          played by touch or with a gamepad. It draws @@ANDROID_PICTURE@@ (Low, Medium and High, and Potato for a weak
+          played by touch or with a gamepad: a preview, with more tuning and playtesting of its own still to come.
+          It draws @@ANDROID_PICTURE@@ (Low, Medium and High, and Potato for a weak
           phone), and shows `Android` beside its version in the menu.
 
           1. Download the `BS3D-...-android-arm64.apk` below on the phone and open it. It does not come from a store,

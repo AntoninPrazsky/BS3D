@@ -14,8 +14,10 @@ the same colour and bring pieces of it down. It's a solo project, built in the o
 
 For **Windows**, **Android** and the **Raspberry Pi 5**, from the newest
 [release](https://github.com/AntoninPrazsky/BS3D/releases/latest) or from
-[itch.io](https://ap3dplay.itch.io/bubble-shooter-3d), free or for what you choose to pay. The .NET runtime and
-everything else the game needs travel inside each download.
+[itch.io](https://ap3dplay.itch.io/bubble-shooter-3d), free or for what you choose to pay. The game is developed and
+playtested on Windows; the Android and Raspberry Pi 5 builds are previews, the whole game with more tuning and
+playtesting of their own still to come. The .NET runtime and everything else the game needs travel inside each
+download.
 
 **Windows** (10 or 11, 64-bit, a DirectX 11 graphics card). Download `BS3D-…-win-x64.zip`, right-click it →
 Properties → tick **Unblock** (Windows marks everything it downloads), extract it and run `BS3D.exe`. The exe is
@@ -23,12 +25,12 @@ not code-signed, so SmartScreen says "Windows protected your PC" the first time:
 Progress and settings live in `%LOCALAPPDATA%\BS3D`, so the game's folder can be replaced or deleted without
 losing a save.
 
-**Android** (7 or newer, a phone or tablet with a 64-bit ARM chip and OpenGL ES 3.0). Download
+**Android, a preview** (7 or newer, a phone or tablet with a 64-bit ARM chip and OpenGL ES 3.0). Download
 `BS3D-…-android-arm64.apk` on the device and open it. It does not come from a store, so Android asks once to allow
 the browser or the file manager to install apps. Played by touch or with a gamepad. A newer release installed over
 it keeps your progress; uninstalling the app deletes it.
 
-**Raspberry Pi 5** (64-bit Raspberry Pi OS). Download `BS3D-…-linux-arm64.tar.gz`, extract it
+**Raspberry Pi 5, a preview** (64-bit Raspberry Pi OS). Download `BS3D-…-linux-arm64.tar.gz`, extract it
 (`tar xzf BS3D-*-linux-arm64.tar.gz`) and, from the desktop, run `./BS3D` in the extracted folder. It draws at one
 plainer graphics tier, Potato: no shadows and no post effects, but every chapter keeps its scenery and its clouds.
 Progress and settings live in `~/.local/share/BS3D`. Older Raspberry Pi models have not been tried.

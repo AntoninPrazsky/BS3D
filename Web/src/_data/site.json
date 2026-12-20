@@ -1,7 +1,7 @@
 {
   "title": "Bubble Shooter 3D",
   "url": "https://bs3d.winphonew.eu",
-  "description": "A free bubble shooter in three dimensions for Windows, Android and the Raspberry Pi 5: fire at a cluster that hangs from a glass ceiling and sways under real physics, and whatever you cut loose falls. 140 levels in 14 chapters, each in a scene of its own.",
+  "description": "A free bubble shooter in three dimensions for Windows, with preview builds for Android and the Raspberry Pi 5: fire at a cluster that hangs from a glass ceiling and sways under real physics, and whatever you cut loose falls. 140 levels in 14 chapters, each in a scene of its own.",
   "author": "Antonín Pražský",
   "authorUrl": "https://github.com/AntoninPrazsky",
   "repo": "https://github.com/AntoninPrazsky/BS3D",

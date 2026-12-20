@@ -20,8 +20,8 @@ layout: base.njk
       <p class="tagline">A bubble shooter in three dimensions. The cluster hangs from a sheet of glass and sways when you hit it, and whatever you cut loose falls.</p>
       <div class="cta">
         <a class="button" href="{{ site.download }}">Download for Windows</a>
-        <a class="button" href="#android">Download for Android</a>
-        <a class="button button-quiet" href="#download">Raspberry Pi 5, and how to run it</a>
+        <a class="button" href="#android">Android preview</a>
+        <a class="button button-quiet" href="#download">Raspberry Pi 5 preview, and how to run it</a>
       </div>
       <p class="cta-note">Free · Windows 10 and 11, 64-bit · Android 7 and newer · about 400&nbsp;MB · nothing to install. Windows warns you the first time you run it: <a href="#download">why, and what to click</a>. Also on <a href="{{ site.itch }}">itch.io</a>.</p>
     </div>
@@ -131,7 +131,7 @@ layout: base.njk
           <li><strong>Colours you can tell apart by shape.</strong> Every colour wears a pattern of its own, stripes, spots, checks or a printed symbol, so two colours that look alike still differ.</li>
           <li><strong>Mouse and keyboard, or a controller.</strong> On an Xbox controller you feel the game in your hands, the triggers' own motors included.</li>
           <li><strong>Made in code.</strong> The balls, the cannon, the island, the skies and the scenery are not bought or modelled: the game draws them itself.</li>
-          <li><strong>A Raspberry Pi 5 version</strong>, from the same release and on the same leaderboards.</li>
+          <li><strong>Preview builds for Android and the Raspberry Pi 5</strong>, from the same release and on the same leaderboards. The game itself is developed and playtested on Windows.</li>
         </ul>
       </div>
     </section>
@@ -178,8 +178,8 @@ layout: base.njk
             <p><a class="button" href="{{ site.download }}">Download for Windows</a></p>
           </article>
           <article class="platform" id="android">
-            <h3>Android</h3>
-            <p>Phones and tablets with a 64-bit ARM chip, Android 7 or newer and OpenGL&nbsp;ES&nbsp;3.0. The same game and the same online boards, played by touch or with a gamepad over Bluetooth, drawn with {{ site.androidPicture }}.</p>
+            <h3>Android, a preview</h3>
+            <p>More tuning and playtesting of its own is still to come. Phones and tablets with a 64-bit ARM chip, Android 7 or newer and OpenGL&nbsp;ES&nbsp;3.0. The same game and the same online boards, played by touch or with a gamepad over Bluetooth, drawn with {{ site.androidPicture }}.</p>
             <ol>
               <li>On the phone, download <code>BS3D-…-android-arm64.apk</code> from the <a href="{{ site.download }}">newest release</a> and open it. It does not come from a store, so Android asks once to allow the browser or the file manager to install apps.</li>
               <li>Start <strong>BS3D</strong>.</li>
@@ -194,8 +194,8 @@ layout: base.njk
             <p><a class="button" href="{{ site.download }}">Download for Android</a></p>
           </article>
           <article class="platform">
-            <h3>Raspberry Pi 5</h3>
-            <p>64-bit Raspberry Pi OS. The same game for the Pi's graphics chip: a plainer picture than on Windows ({{ site.piPicture }}).</p>
+            <h3>Raspberry Pi 5, a preview</h3>
+            <p>More tuning and playtesting of its own is still to come. 64-bit Raspberry Pi OS. The same game for the Pi's graphics chip: a plainer picture than on Windows ({{ site.piPicture }}).</p>
             <ol>
               <li>Download <code>BS3D-…-linux-arm64.tar.gz</code> from the <a href="{{ site.download }}">newest release</a> and extract it:<code class="cmd">tar xzf BS3D-*-linux-arm64.tar.gz</code></li>
               <li>From a desktop session, run it:<code class="cmd">cd BS3D-*-linux-arm64 &amp;&amp; ./BS3D</code></li>

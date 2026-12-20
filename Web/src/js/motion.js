@@ -17,7 +17,7 @@ if (root.classList.contains("motion")) {
     el.classList.add("rise");
   }
 
-  // Only the counts count up: a figure in a sentence's bold ("A Raspberry Pi 5 version") is words, and counted it read "5"
+  // Only the counts count up: a figure in a sentence's bold ("Preview builds for Android and the Raspberry Pi 5") is words, and counted it read "5"
   const counted = new WeakSet();
   const reveal = (el) => {
     el.classList.add("in");
