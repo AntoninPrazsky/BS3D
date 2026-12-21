@@ -69,6 +69,19 @@ namespace BS3D.Tests
         }
 
         [Fact]
+        public void The_address_Settings_shows_is_the_websites_page()
+        {
+            //The line under Settings' list is an address a player reads off the screen and types: the site's own name, from
+            //the site's data, and the path the page is built at
+            string site = Regex.Match(Repository.Text("Web", "src", "_data", "site.json"), "\"url\":\\s*\"https://([^\"/]+)\"").Groups[1].Value;
+            string path = Regex.Match(Repository.Text("Web", "src", "privacy.njk"), "permalink: /([a-z]+)/").Groups[1].Value;
+
+            Assert.NotEqual("", site);
+            Assert.Equal($"{site}/{path}", OnlineScores.PrivacyPage);
+            Assert.Contains("(OnlineScores.PrivacyPageLabel, OnlineScores.PrivacyPage)", Repository.Text("Game", "Screens", "SettingsPage.cs"));
+        }
+
+        [Fact]
         public void The_page_is_plain_LF_text()
         {
             Assert.DoesNotContain('\r', Page);
