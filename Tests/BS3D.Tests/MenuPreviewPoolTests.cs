@@ -52,17 +52,17 @@ namespace BS3D.Tests
         }
 
         [Fact]
-        public void The_Gallery_hangs_only_the_one_level_started_there_and_never_the_next_unplayed()
+        public void The_Coil_hangs_only_the_one_level_started_there_and_never_the_next_unplayed()
         {
             PlayerProgress progress = MeadowCleared();
-            int started = First("The Gallery") + 1;
+            int started = First("The Coil") + 1;
             progress.RecordStart(SET.Levels[started].File);
 
-            Assert.Equal([started], Pool(progress, SceneOf("The Gallery")));
+            Assert.Equal([started], Pool(progress, SceneOf("The Coil")));
 
-            //The Gallery's first level is unlocked (the frontier) and was never played: today's rule hung it, this one does not
-            Assert.True(new CampaignRules(SET, progress).IsLevelUnlocked(First("The Gallery")));
-            Assert.DoesNotContain(First("The Gallery"), Pool(progress, SceneOf("The Gallery")));
+            //The Coil's first level is unlocked (the frontier) and was never played: the old rule hung it, this one does not
+            Assert.True(new CampaignRules(SET, progress).IsLevelUnlocked(First("The Coil")));
+            Assert.DoesNotContain(First("The Coil"), Pool(progress, SceneOf("The Coil")));
 
             //The Meadow's scene keeps the Meadow's ten
             SET.BlockRange(First("The Meadow"), out int first, out int last);
@@ -70,10 +70,58 @@ namespace BS3D.Tests
         }
 
         [Fact]
+        public void An_Extras_level_that_was_started_hangs_over_its_scene_like_any_other_and_an_unplayed_one_never_does()
+        {
+            //The Extras' chapters are in the set and have scenes of their own (#1387): a level the player has started there is a
+            //level they have seen, whatever part of the set it is in. Extras levels are always open, and open is not played
+            int heart = First("The Gallery");
+            Assert.True(SET.IsExtra(heart));
+
+            PlayerProgress progress = MeadowCleared();
+            Assert.True(new CampaignRules(SET, progress).IsLevelUnlocked(heart));
+            Assert.DoesNotContain(heart, Pool(progress, SceneOf("The Gallery")));
+            Assert.False(new CampaignRules(SET, progress).IsLevelPreviewable(heart));
+
+            progress.RecordStart(SET.Levels[heart].File);
+            Assert.Contains(heart, Pool(progress, SceneOf("The Gallery")));
+            Assert.DoesNotContain(heart + 1, Pool(progress, SceneOf("The Gallery")));
+            Assert.True(new CampaignRules(SET, progress).ChapterHasPreview(heart));
+        }
+
+        [Fact]
+        public void A_player_who_tried_an_unfinished_chapter_before_New_Game_has_played_nothing_of_the_game()
+        {
+            //The Extras' chapters are open from the first launch (#1387). "Played nothing" is the campaign's alone, so the menu
+            //still hangs the level New Game opens and the launch can still open on the Meadow: counted over the whole set, one
+            //start in the Extras took the Meadow's map away and left the launch only the scene of an unfinished chapter
+            int heart = First("The Gallery");
+            var progress = new PlayerProgress();
+            progress.RecordStart(SET.Levels[heart].File);
+
+            var rules = new CampaignRules(SET, progress);
+            Assert.False(rules.HasPlayed);
+            Assert.Equal([CampaignRules.NEW_GAME_LEVEL], Pool(progress, SceneOf("The Meadow")));
+            Assert.True(rules.ChapterHasPreview(First("The Meadow")));
+
+            //The level tried still hangs over its own scene, when that scene is the one on screen
+            Assert.Equal([heart], Pool(progress, SceneOf("The Gallery")));
+
+            //And a clear there is no more "played" than a start
+            progress.Record(SET.Levels[heart].File, score: 1000, stars: 3);
+            Assert.False(new CampaignRules(SET, progress).HasPlayed);
+            Assert.Equal([CampaignRules.NEW_GAME_LEVEL], Pool(progress, SceneOf("The Meadow")));
+
+            //A start in the campaign is what turns it, and the level New Game opens then hangs only if it was the one played
+            progress.RecordStart(SET.Levels[CampaignRules.NEW_GAME_LEVEL + 1].File);
+            Assert.True(new CampaignRules(SET, progress).HasPlayed);
+            Assert.Equal([CampaignRules.NEW_GAME_LEVEL + 1], Pool(progress, SceneOf("The Meadow")));
+        }
+
+        [Fact]
         public void A_scene_whose_chapter_has_nothing_played_and_a_scene_no_chapter_uses_hang_no_map()
         {
             PlayerProgress progress = MeadowCleared();
-            progress.RecordStart(SET.Levels[First("The Gallery")].File);
+            progress.RecordStart(SET.Levels[First("The Coil")].File);
 
             Assert.Empty(Pool(progress, SceneOf("The Arcade")));
 
@@ -83,7 +131,7 @@ namespace BS3D.Tests
 
             //And the launch draws only the two chapters played
             var rules = new CampaignRules(SET, progress);
-            Assert.Equal([First("The Meadow"), First("The Gallery")],
+            Assert.Equal([First("The Meadow"), First("The Coil")],
                 CHAPTERS.Where(c => rules.ChapterHasPreview(c.First)).Select(c => c.First));
         }
 
@@ -91,8 +139,8 @@ namespace BS3D.Tests
         public void A_skip_counts_as_played_and_the_debug_unlock_opens_every_level_of_the_scene()
         {
             PlayerProgress progress = MeadowCleared();
-            progress.Skip(SET.Levels[First("The Gallery")].File);
-            Assert.Equal([First("The Gallery")], Pool(progress, SceneOf("The Gallery")));
+            progress.Skip(SET.Levels[First("The Coil")].File);
+            Assert.Equal([First("The Coil")], Pool(progress, SceneOf("The Coil")));
 
             SET.BlockRange(First("The Arcade"), out int first, out int last);
             Assert.Equal(Enumerable.Range(first, last - first + 1), Pool(new PlayerProgress(), SceneOf("The Arcade"), unlockAll: true));

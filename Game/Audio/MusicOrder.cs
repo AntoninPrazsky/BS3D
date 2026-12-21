@@ -32,7 +32,7 @@ namespace BS3D.Audio
 
             //Five of the owner's picks of #1289 took the places of the recordings they replaced, so each of the Aurora's
             //levels kept its place: Nightdrive the main theme's (the family has no bare file since), Guitarhouse Glacier's,
-            //Liquid IDM's, Dubtechno Marimba's, and the new Postrock the old one's on level 49, Guitar
+            //Liquid IDM's, Dubtechno Marimba's, and the new Postrock the old one's on level 39, Guitar
             ["summit"] = new[]
             {
                 "summit-nightdrive", "summit-ascent", "summit-deephouse", "summit-downtempo", "summit-guitarhouse",
@@ -51,7 +51,7 @@ namespace BS3D.Audio
             //ninth (the owner, 2026-12-07), Lean from its seventh to its third, early while height is new, and Pagoda from
             //its eighth to its fourth, in the first half (the owner, 2026-12-08); each took its recording with it
             //(Orchestral, which he praised on Belfry, Shoegaze, Trance and Vapor),
-            //and every other Tower level keeps the one it had. The Nebula chapter (block 9, outside v1.0) plays the same
+            //and every other Tower level keeps the one it had. The Nebula chapter (an Extras chapter, outside v1.0) plays the same
             //family, so its levels' recordings moved with these places
             ["nebula"] = new[]
             {

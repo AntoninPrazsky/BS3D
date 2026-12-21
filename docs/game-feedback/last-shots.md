@@ -16,7 +16,7 @@ A player runs out of balls without having noticed (the owner, 2026-12-02, #1292)
 
 ## When it is given
 
-- **On the shot that leaves three, once.** A level with no budget never gives it, nor one whose budget is three or less, which never falls to it. The shortest budget in the shipped set is twenty (Tightrope).
+- **On the shot that leaves three, once.** A level with no budget never gives it, nor one whose budget is three or less, which never falls to it. The shortest budget in the shipped set is eighteen (Crane).
 - **After that shot is over, not on the trigger.** Told on the trigger, the glance would take the eye off the ball the player has just fired, the buzz would be lost under the shot's own, and a shot that clears the level would be warned about. A ball lands within a tenth of a second of being fired, so it waits until nothing else has been speaking for `SETTLE_SECONDS` (0.8): the ball in the air, STREAK LOST, the glass stepping down.
 - **But for at most `QUIET_SECONDS` (2)**, with the lens free. A player who fires without pausing is exactly the one it is for, and is told the count as it stands: `2 BALLS LEFT`, `LAST BALL`.
 - **A camera takeover is waited out whatever it takes**, so a drop worth watching plays first.

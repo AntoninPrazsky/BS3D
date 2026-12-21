@@ -135,6 +135,8 @@
     <Compile Include="..\..\Game\Screens\TabularFigures.cs" />
     <!--What the level picker, the boards and the result page say (#806): strings only, held to those rules-->
     <Compile Include="..\..\Game\Screens\PickerCopy.cs" />
+    <!--What the Extras' unfinished chapters say (#1387): strings only, held to the same rules; the result's level line reads it-->
+    <Compile Include="..\..\Game\Screens\ExtrasCopy.cs" />
     <!--What a press on the picker's tile does for each hand, and which level its side panel speaks for (#1152)-->
     <Compile Include="..\..\Game\Screens\PickerTap.cs" />
     <!--Which hand the menus' prompts start drawn for: a phone's is a finger's (#1181)-->

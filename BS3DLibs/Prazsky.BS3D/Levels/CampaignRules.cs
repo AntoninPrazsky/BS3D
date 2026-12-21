@@ -9,14 +9,50 @@ namespace Prazsky.BS3D.Levels
     /// <see cref="PlayerProgress"/>. The Game asks every one of these questions through <c>BS3DGame</c>'s members of the same
     /// names; they stood there, in the window's class, until #1251 found that no test could reach them
     /// (<c>CampaignRulesTests</c> does now).
+    /// <para>
+    /// <b>It is also where the campaign ends and the Extras begin</b> (#1387, the owner's ruling of 2026-12-19). A set may
+    /// name blocks that are outside the campaign (<see cref="LevelSet.Extras"/>: the unfinished chapters the game lists
+    /// under Extras), and every answer here is the campaign's: its stars, its frontier, its chapters and its end. An Extras
+    /// entry is always open, earns stars that are shown on it and counted nowhere, finishes no chapter and no campaign,
+    /// has no skip, and holds only the tools the player has reached in the campaign.
+    /// </para>
     /// </summary>
     /// <param name="set">The campaign, or null: the built-in level plays, and nothing is gated.</param>
     /// <param name="progress">The player's save, or null for none.</param>
     /// <param name="unlockAll">The debug unlock (#349): everything is open, and the save is untouched.</param>
     public readonly struct CampaignRules(LevelSet set, PlayerProgress progress, bool unlockAll = false)
     {
-        /// <summary>All the stars collected across the campaign — the currency unlocks are weighed in.</summary>
-        public int TotalStars => progress?.TotalStars ?? 0;
+        /// <summary>
+        /// All the stars collected across the campaign — the currency unlocks are weighed in. <b>Every star the save
+        /// holds except those earned on an Extras level</b> (#1387: a star earned there opens nothing in the campaign), so
+        /// a level retired from the set keeps its stars the player's, as it always did (#649).
+        /// <para>
+        /// ⚠ <b>The total can fall between two builds</b>, which it never could: a save from before the Extras holds stars
+        /// on the chapters that moved there, and they stop counting. <see cref="IsLevelUnlocked"/> answers for it.
+        /// </para>
+        /// </summary>
+        public int TotalStars
+        {
+            get
+            {
+                if (progress == null) return 0;
+
+                int total = progress.TotalStars;
+
+                if (set != null)
+                    for (int i = set.CampaignCount; i < set.Count; i++)
+                        total -= progress.StarsFor(set.Levels[i].File);
+
+                return total;
+            }
+        }
+
+        /// <summary>
+        /// Whether the entry is one of the <b>campaign's</b> (#1387): not an Extras level, and not an index outside the
+        /// set. What a clear must be to count: towards the boards, the play counts and everything else that leaves the
+        /// machine, and towards a chapter's and the campaign's end.
+        /// </summary>
+        public bool InCampaign(int index) => set != null && index >= 0 && index < set.CampaignCount;
 
         /// <summary>The best stars one entry has earned, or 0 for a level never cleared.</summary>
         public int LevelStars(int index) =>
@@ -48,8 +84,9 @@ namespace Prazsky.BS3D.Levels
         /// <summary>
         /// <b>The campaign's frontier: the first entry the player has neither cleared nor skipped</b>, and —
         /// by the sequence rule in <see cref="IsLevelUnlocked"/> — the only unfinished level they may play.
-        /// The set's <c>Count</c> once every level is behind them, which is what makes that rule open the
-        /// whole campaign to a player who has finished it rather than closing it behind them.
+        /// The campaign's count (<see cref="LevelSet.CampaignCount"/>) once every level is behind them, which is what makes
+        /// that rule open the whole campaign to a player who has finished it rather than closing it behind them. The
+        /// Extras are no part of the walk: they have no frontier.
         /// <para>
         /// A level counts as cleared when it holds at least one star, which is <see cref="IsBlockComplete"/>'s
         /// test and the picker's tiles', and it is sound because <c>StarRating.Rate</c> has a floor of one:
@@ -70,10 +107,12 @@ namespace Prazsky.BS3D.Levels
             {
                 if (set == null) return int.MaxValue;
 
-                for (int i = 0; i < set.Count; i++)
+                int campaign = set.CampaignCount;
+
+                for (int i = 0; i < campaign; i++)
                     if (!LevelFinished(i)) return i;
 
-                return set.Count;
+                return campaign;
             }
         }
 
@@ -84,7 +123,9 @@ namespace Prazsky.BS3D.Levels
         /// a bug rather than as a rule.
         /// </summary>
         public bool IsLevelBeyondReach(int index) =>
-            !unlockAll && index > FirstUnfinishedLevel && !LevelFinished(index);
+            !unlockAll && !IsExtra(index) && index > FirstUnfinishedLevel && !LevelFinished(index);
+
+        private bool IsExtra(int index) => set != null && set.IsExtra(index);
 
         /// <summary>
         /// Whether the entry may be played yet: <b>enough stars, and no further than one level past what the
@@ -115,11 +156,22 @@ namespace Prazsky.BS3D.Levels
         /// which does not read as a rule tightening; it reads as lost progress. A save from the debug unlock
         /// (#349) reaches the same state by the same road.
         /// </para>
+        /// <para>
+        /// <b>⚠ And whatever the star gate says, since #1387.</b> Until then a finished level's price was always met,
+        /// because the total only ever rose, so the price was asked of every entry and it cost a finished one nothing.
+        /// With the Extras the total can fall (<see cref="TotalStars"/>): a save that paid its way with stars from a
+        /// chapter that moved there would have found levels it had cleared shut behind a price. A level the player is
+        /// done with is open; the price is asked of the frontier.
+        /// </para>
+        /// <para>
+        /// <b>An Extras level is always open</b> (#1387): those chapters are not a progression.
+        /// </para>
         /// </summary>
         public bool IsLevelUnlocked(int index) =>
             unlockAll
-            || (TotalStars >= LevelMinStars(index)
-                && (index <= FirstUnfinishedLevel || LevelFinished(index)));
+            || IsExtra(index)
+            || LevelFinished(index)
+            || (TotalStars >= LevelMinStars(index) && index <= FirstUnfinishedLevel);
 
         /// <summary>
         /// Whether <b>every</b> level of the block containing <paramref name="index"/> has been cleared — which
@@ -156,14 +208,18 @@ namespace Prazsky.BS3D.Levels
         /// <see cref="IsBlockComplete"/> would answer it one level short.
         /// <para>
         /// The "not already finished" half is what makes a <b>replay</b> an ordinary clear. Take a block whose
-        /// five levels are all cleared and play the third again: every other level is cleared, so the first test
+        /// ten levels are all cleared and play the third again: every other level is cleared, so the first test
         /// passes on its own and the milestone would fire every time the player went back for a better rating.
+        /// </para>
+        /// <para>
+        /// <b>Never for an Extras level</b> (#1387): a chapter that is not part of the game has no milestone, and "block 2
+        /// of 7 complete" there would read as the campaign's.
         /// </para>
         /// </summary>
         public bool WouldCompleteBlock(int index)
         {
             if (set == null || progress == null || index < 0 || index >= set.Count) return false;
-            if (!set.HasBlocks || IsBlockComplete(index)) return false;
+            if (!set.HasBlocks || set.IsExtra(index) || IsBlockComplete(index)) return false;
 
             set.BlockRange(index, out int first, out int last);
 
@@ -178,7 +234,8 @@ namespace Prazsky.BS3D.Levels
         /// level already cleared, and the campaign not already finished. <see cref="WouldCompleteBlock"/>'s
         /// question one scale up, asked at the same moment and for the same reason: the field empties before
         /// the clear is recorded, so "is every level finished" would answer it one level short. A set of one entry has no
-        /// campaign to finish (#215).
+        /// campaign to finish (#215). <b>The campaign's levels alone</b> (#1387): it ends on its own last level with the
+        /// Extras untouched, and a clear of an Extras level finishes nothing.
         /// <para>
         /// <b>⚠ This replaces "the level just cleared was the last entry of the set" (#347).</b> That test was
         /// cheap and knowable early, and it was answering a different question: with unlocks gated on a star
@@ -208,10 +265,13 @@ namespace Prazsky.BS3D.Levels
         /// </summary>
         public bool WouldCompleteCampaign(int index)
         {
-            if (set == null || progress == null || index < 0 || index >= set.Count) return false;
-            if (set.Count <= 1 || LevelFinished(index)) return false;
+            if (set == null || progress == null || index < 0) return false;
 
-            for (int i = 0; i < set.Count; i++)
+            int campaign = set.CampaignCount;
+
+            if (index >= campaign || campaign <= 1 || LevelFinished(index)) return false;
+
+            for (int i = 0; i < campaign; i++)
                 if (i != index && !LevelFinished(i)) return false;
 
             return true;
@@ -245,8 +305,9 @@ namespace Prazsky.BS3D.Levels
         {
             if (set == null || progress == null || index < 0 || index >= set.Count) return false;
 
-            //Nothing to relieve: the level is behind them, or it is the last one and a skip would lead nowhere.
-            if (LevelFinished(index) || index + 1 >= set.Count) return false;
+            //Nothing to relieve: the level is behind them, or it is the campaign's last one and a skip would lead
+            //nowhere, or it is an Extras level (#1387), which stands in no one's way: every one of them is open.
+            if (LevelFinished(index) || set.IsExtra(index) || !set.HasNextInPart(index)) return false;
 
             //⚠ AND THE SKIP MAY NOT SMUGGLE THE PLAYER PAST THE STAR GATE. It moves the frontier, which is
             //the sequence half of IsLevelUnlocked and nothing else; the price half still stands. Without this
@@ -282,7 +343,8 @@ namespace Prazsky.BS3D.Levels
         /// <summary>
         /// Whether the save holds any progress at all — a level cleared or skipped (#607). What turns the main
         /// menu's first entry from New Game into Continue when no session stands. False off a set, where the
-        /// built-in level has no campaign to be part way through.
+        /// built-in level has no campaign to be part way through, and for a save that has only played Extras levels
+        /// (#1387): those are no part of what Continue picks up.
         /// </summary>
         public bool HasProgress
         {
@@ -290,7 +352,9 @@ namespace Prazsky.BS3D.Levels
             {
                 if (set == null) return false;
 
-                for (int i = 0; i < set.Count; i++)
+                int campaign = set.CampaignCount;
+
+                for (int i = 0; i < campaign; i++)
                     if (LevelFinished(i)) return true;
 
                 return false;
@@ -309,9 +373,11 @@ namespace Prazsky.BS3D.Levels
         public const int NEW_GAME_LEVEL = 0;
 
         /// <summary>
-        /// Whether the save has <b>played</b> anything at all: a level cleared, skipped or only started (#1371). Not
+        /// Whether the save has <b>played</b> anything of the campaign: a level cleared, skipped or only started (#1371). Not
         /// <see cref="HasProgress"/>, which a start does not turn: a level lost is not progress, but it is a level the player has
-        /// seen.
+        /// seen. <b>The campaign's levels alone</b> (#1387): the Extras' chapters are open from the first launch, and a player
+        /// who tried one before New Game has still played nothing of the game, so the menu still hangs the level New Game
+        /// opens (<see cref="NEW_GAME_LEVEL"/>) and the launch still opens on its scene.
         /// </summary>
         public bool HasPlayed
         {
@@ -319,7 +385,7 @@ namespace Prazsky.BS3D.Levels
             {
                 if (set == null) return false;
 
-                for (int i = 0; i < set.Count; i++)
+                for (int i = 0, campaign = set.CampaignCount; i < campaign; i++)
                     if (LevelFinished(i) || LevelStarted(i)) return true;
 
                 return false;
@@ -329,7 +395,7 @@ namespace Prazsky.BS3D.Levels
         /// <summary>
         /// Whether the front end's preview may hang this entry (#1371, the owner's ruling of 2026-12-13): a level the player has
         /// <b>cleared, skipped or at least started</b>, so the menu shows only what the player has seen. On a save that has played
-        /// nothing at all, the level New Game opens (<see cref="NEW_GAME_LEVEL"/>), so a first launch still hangs a map. The
+        /// nothing of the campaign, the level New Game opens too (<see cref="NEW_GAME_LEVEL"/>), so a first launch still hangs a map. The
         /// debug unlock (#349) opens every entry here as it does on the picker. It replaced "any unlocked entry, played or not"
         /// (#266), under which the menu hung the next level, never seen.
         /// </summary>
@@ -396,7 +462,8 @@ namespace Prazsky.BS3D.Levels
         /// Where Continue picks the campaign up when no session stands (#607): the first entry the player has
         /// neither cleared nor skipped <b>and may play</b>, in set order — which by the sequence rule in
         /// <see cref="IsLevelUnlocked"/> is the frontier itself when its star gate is met, and nothing (−1)
-        /// when it is not, or when every level is finished. Walked on a press, never on a frame.
+        /// when it is not, or when every level is finished. Walked on a press, never on a frame. A campaign level always
+        /// (#1387): a save that stood in a chapter since moved to the Extras continues on the campaign's own frontier.
         /// </summary>
         public int ContinueLevel
         {
@@ -404,11 +471,60 @@ namespace Prazsky.BS3D.Levels
             {
                 if (set == null) return -1;
 
-                for (int i = 0; i < set.Count; i++)
+                int campaign = set.CampaignCount;
+
+                for (int i = 0; i < campaign; i++)
                     if (!LevelFinished(i) && IsLevelUnlocked(i)) return i;
 
                 return -1;
             }
+        }
+
+        /// <summary>
+        /// How many Prism charges a session on the entry starts with (#1273): the set's own rule
+        /// (<see cref="LevelSet.PrismChargesAt"/>) for a campaign level, and for an Extras level the same once the player
+        /// has <b>reached</b> the tool in the campaign (<see cref="ToolReached"/>), none before.
+        /// <para>
+        /// The Extras stand behind the whole campaign in the set, so by position they hold every tool, and they are open
+        /// from the first launch. Granted by position alone, a newcomer who looked into them would have met the Cut's chip
+        /// on a level picked for nothing, ahead of the level that explains it, which is what the owner's ruling of
+        /// 2026-12-09 rules out ("no level shows a Cut before the one that explains it", #692).
+        /// </para>
+        /// </summary>
+        public int PrismChargesAt(int index)
+        {
+            if (set == null) return 0;
+
+            int charges = set.PrismChargesAt(index);
+            return charges > 0 && set.IsExtra(index) && !ToolReached(set.PrismFromIndex) ? 0 : charges;
+        }
+
+        /// <summary>How many Cut charges a session on the entry starts with (#213, #692): as <see cref="PrismChargesAt"/>, from the Cut's lesson level.</summary>
+        public int CutChargesAt(int index)
+        {
+            if (set == null) return 0;
+
+            int charges = set.CutChargesAt(index);
+            return charges > 0 && set.IsExtra(index) && !ToolReached(set.CutLessonIndex) ? 0 : charges;
+        }
+
+        /// <summary>
+        /// Whether the player has reached the campaign level a tool arrives on (<paramref name="from"/>): started or
+        /// finished it, or any campaign level after it. Started is enough, since the tool's card comes up as that level
+        /// opens; a save from before starts were recorded (#1371) answers by what it has cleared or skipped. The debug
+        /// unlock (#349) has reached everything.
+        /// </summary>
+        private bool ToolReached(int from)
+        {
+            if (unlockAll) return true;
+            if (from < 0) return false;
+
+            int campaign = set.CampaignCount;
+
+            for (int i = from; i < campaign; i++)
+                if (LevelStarted(i) || LevelFinished(i)) return true;
+
+            return false;
         }
     }
 }

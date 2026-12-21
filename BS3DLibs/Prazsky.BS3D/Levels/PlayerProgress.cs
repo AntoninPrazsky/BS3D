@@ -267,7 +267,10 @@ namespace Prazsky.BS3D.Levels
         public void Save() =>
             AtomicFile.WriteText(Path, JsonSerializer.Serialize(this, Options), BackupSuffix);
 
-        /// <summary>All the stars collected across the campaign — the currency unlocks are gated on.</summary>
+        /// <summary>
+        /// Every star the save holds, the Extras' unfinished chapters' too. The currency unlocks are gated on is
+        /// <see cref="CampaignRules.TotalStars"/>, which leaves what was earned there out (#1387).
+        /// </summary>
         [JsonIgnore]
         public int TotalStars
         {
@@ -283,7 +286,8 @@ namespace Prazsky.BS3D.Levels
         /// <summary>
         /// The career score: the best scores summed over every level cleared under this build's scoring rules
         /// (<see cref="ScoreKeeper.RulesVersion"/>, #1045). Best-per-level rather than every play summed — see the class doc
-        /// for why — and never a best of older rules, which is not a figure a score of these rules can be added to.
+        /// for why — and never a best of older rules, which is not a figure a score of these rules can be added to. The Extras'
+        /// unfinished chapters are summed too (#1387); the Top Players total is the service's, over the boards, where they are not.
         /// </summary>
         [JsonIgnore]
         public int TotalScore

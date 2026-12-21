@@ -6,7 +6,7 @@ using static BS3D.Tools.LevelGen.CampaignSet;
 namespace BS3D.Tools.LevelGen
 {
     /// <summary>
-    /// <b>The Mirage</b>, block 11 of the campaign: its designs, and the helpers no other block's designs use, in
+    /// <b>The Mirage</b>, the last of the Extras' unfinished chapters (#1387): its designs, and the helpers no other block's designs use, in
     /// the order <c>Program.cs</c> held them — the play order is <see cref="Main"/>'s, and the block's name, music
     /// and ball style are in <see cref="CampaignSet"/>'s tables. Split out of <c>Program.cs</c> in #386.
     /// </summary>
@@ -16,7 +16,7 @@ namespace BS3D.Tools.LevelGen
         #region The mirage levels (#323/#325)
 
         //THE ELEVENTH BLOCK'S FIVE GLASS LEVELS, and the one law all five obey (and the Silhouettes' since #736, where
-        //the campaign now meets glass first - the Umbrella's rain, ninety levels earlier - so what this block
+        //the campaign now meets glass first - the Umbrella's rain, about a hundred levels earlier in the set - so what this block
         //teaches is what glass can be built into, not what it is):
         //
         //  ⚠ GLASS GOES ON THE SKIN. Never buried, never on the anchor course.
@@ -314,7 +314,7 @@ namespace BS3D.Tools.LevelGen
         //     block's rock levels went from 17-41 to 14-32 and from 601-673 balls to 328-433.
         //  2. A BOMB FROM THE SEAM ON. Anvil and Keystone stay stone alone - the first teaches what stone is,
         //     the second what a pier does to a colour. From the third rock level the stone is also something
-        //     to blow up: the bomb is already known (the Eruption's Vent, level 105, is where its card is), so
+        //     to blow up: the bomb is already known (the Eruption's Vent, entry 115 of the set, is where its card is), so
         //     nothing here is taught twice. A charge stands on the end of the wall where it meets the silhouette
         //     (Seam, Cairn) or on the vein's rim (Obsidian), always open to the gun like every special (the
         //     stranded-specials gate), and a blast takes stone and colour alike in a sphere of
@@ -461,11 +461,11 @@ namespace BS3D.Tools.LevelGen
         };
 
         /// <summary>
-        /// <b>Four chambers under one roof, and since #413 the chapter's finale and the campaign's last
-        /// level.</b> A round body quartered by two crossed walls of stone that run from the bottom to one
+        /// <b>Four chambers under one roof, and since #413 the chapter's finale and the last level of the set (the campaign's, until #1387).</b>
+        /// A round body quartered by two crossed walls of stone that run from the bottom to one
         /// course short of the glass, each quarter carrying the same four colours in a different order.
         /// <para>
-        /// <b>It closes the campaign because of the paragraph below rather than because of a number.</b> The
+        /// <b>It closes the chapter (and the campaign, until #1387) because of the paragraph below rather than because of a number.</b> The
         /// owner's playtest sent <see cref="Obsidian"/> back from the slot as too simple for it; of what was
         /// left this is the level that asks the most of the player, and the tool's own reading agrees without
         /// deciding it (at the time of the ruling 1.76 shots a group against Obsidian's 2.94, and the block's largest budget).
@@ -525,7 +525,7 @@ namespace BS3D.Tools.LevelGen
         /// <b>The chapter's ninth level, and its finale and the campaign's last until #413.</b> The owner's
         /// playtest moved it: "very simple level, I don't know if it should be last. Probably not!" - and the
         /// tool agrees in its own terms, 2.94 shots a group being the loosest in the block. What closes the
-        /// chapter and the campaign now is <see cref="Cairn"/>. A solid stepped octahedron with a vein
+        /// chapter and the set now is <see cref="Cairn"/>. A solid stepped octahedron with a vein
         /// of stone winding up through it — one wedge of every course, turned a fraction of a turn a course,
         /// so the vein spirals from the point to within one course of the glass.
         /// <para>

@@ -286,7 +286,9 @@ namespace BS3D.Screens
 
             //The boards (#547): whether this ending offers them to a player who has not opted in is decided now and
             //stands while the page is up — once a session, on a clear (see OnlineSession.TakeHint)
-            _offerOnlineHint = _result.Cleared && Game.Online.TakeHint();
+            //Never for an unfinished chapter's level (#1387), which is on no board: asked first, because TakeHint spends the
+            //session's one offer, and it would have gone on a clear that could rank nowhere
+            _offerOnlineHint = _result.Cleared && !_result.OffTheBoards && Game.Online.TakeHint();
             _boardsClock = 0f;
             _boardsShownGeneration = -1;
             _boardsRevealed = false;
@@ -1599,7 +1601,8 @@ namespace BS3D.Screens
             //The skip, on the same terms: absent rather than disabled, since a greyed button over a frozen
             //frame reads as a broken game (the note above says in words why it is not there). Its own
             //condition is the whole of the rule — CanSkip is false on a clear, on a level already finished,
-            //on the last entry and on a chapter whose one skip is spent — so this line adds nothing to it.
+            //on the campaign's last level, on an Extras level (#1387) and on a chapter whose one skip is spent — so this line
+            //adds nothing to it.
             _skipButton.Visible = _result.CanSkip;
             _skipLabel.Text = _result.SkipLabel;
 

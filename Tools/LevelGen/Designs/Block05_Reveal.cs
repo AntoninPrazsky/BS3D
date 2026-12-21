@@ -7,7 +7,7 @@ using static BS3D.Tools.LevelGen.CampaignSet;
 namespace BS3D.Tools.LevelGen
 {
     /// <summary>
-    /// <b>The Reveal</b>, block 5 of the campaign: its designs, and the helpers no other block's designs use, in
+    /// <b>The Reveal</b>, the campaign's fifth chapter: its designs, and the helpers no other block's designs use, in
     /// the order <c>Program.cs</c> held them — the play order is <see cref="Main"/>'s, and the block's name, music
     /// and ball style are in <see cref="CampaignSet"/>'s tables. Split out of <c>Program.cs</c> in #386.
     /// </summary>
@@ -86,7 +86,7 @@ namespace BS3D.Tools.LevelGen
         private const BallType BULB_BULK_COLOUR = BallType.Type4;                            //white
 
         /// <summary>
-        /// <b>Bulb</b> (level 60, in Onion's place since 2026-12-19, #1278): a whole bulb hung on a neck, roots under it, and
+        /// <b>Bulb</b> (level 50, in Onion's place since 2026-12-19, #1278): a whole bulb hung on a neck, roots under it, and
         /// eight small bulbs round it on one-ball strings, four high and four low, each a pendulum.
         /// </summary>
         private static Design Bulb() => new()
@@ -206,7 +206,7 @@ namespace BS3D.Tools.LevelGen
 
         #region The reveals (#161)
 
-        //Onion (level 51 until #1278) was the family's original and these are the answer to what #161 actually asked
+        //Onion (level 41 until #1278) was the family's original and these are the answer to what #161 actually asked
         //for: an inside that is a DIFFERENT SHAPE, "a mango, or a kinder surprise", and not a smaller sphere of another
         //colour. Four facts decide how one is built, and three of them are things Onion did not do.
         //
@@ -271,7 +271,7 @@ namespace BS3D.Tools.LevelGen
         private static readonly BallType[] CASKET_SLATS = { BallType.Type10, BallType.Type11, BallType.Type9, BallType.Type3 };
 
         /// <summary>
-        /// <b>Casket</b>, level 53, in Chest's place (#1278): Chest's box and the pearl on its cord inside, the box larger and
+        /// <b>Casket</b>, level 43, in Chest's place (#1278): Chest's box and the pearl on its cord inside, the box larger and
         /// in slats of four colours, with a glass button in its floor any colour opens.
         /// <para>
         /// Square where every other reveal here is turned: the box is cut on the <b>Chebyshev</b> extent, taken straight off
@@ -416,7 +416,7 @@ namespace BS3D.Tools.LevelGen
         private const int FROND_GLASS_TURNS = 4;
 
         /// <summary>
-        /// <b>Frond</b> (level 59, in Fossil's place since 2026-12-20, #1278): four fern fronds curled tight (fiddleheads) in a
+        /// <b>Frond</b> (level 49, in Fossil's place since 2026-12-20, #1278): four fern fronds curled tight (fiddleheads) in a
         /// stone of irregular patches, on a core from the glass. A frond whose stone is shot away unfurls and hangs from the
         /// core towards the net.
         /// </summary>
@@ -703,7 +703,7 @@ namespace BS3D.Tools.LevelGen
         private const float KERNEL_STALK = 0.9f;
 
         /// <summary>
-        /// <b>Kernel</b>, level 57, in Mango's place (#1278; the owner promoted it without a note, 2026-12-17): a shallow pod
+        /// <b>Kernel</b>, level 47, in Mango's place (#1278; the owner promoted it without a note, 2026-12-17): a shallow pod
         /// of twisted staves under the glass, studded, with a glass button under it and a two-coloured kernel hung inside on
         /// two stalks of its own.
         /// </summary>
@@ -850,7 +850,7 @@ namespace BS3D.Tools.LevelGen
         private const int LAMP_WINDOW_HIGH = 3;
 
         /// <summary>
-        /// <b>Lamp</b>, level 51, in Lantern's place (#1278): a drum with a <b>shaft up the middle that nothing outside it
+        /// <b>Lamp</b>, level 41, in Lantern's place (#1278): a drum with a <b>shaft up the middle that nothing outside it
         /// shows</b>, solid at both ends and hollow between, so it reads as a whole vessel until the bottom plug goes and the
         /// drain opens up under it; the wall cut into twelve staves from the glass, each a skin and a bulk, with glass windows
         /// low on the skin.
@@ -965,7 +965,7 @@ namespace BS3D.Tools.LevelGen
             { (3, 3, 4), (15, 15, 4), (15, 3, 2), (3, 15, 2) };
 
         /// <summary>
-        /// <b>Brilliant</b>, level 55, in Spark's place (#1278): Spark's crystal and its star kept cell for cell
+        /// <b>Brilliant</b>, level 45, in Spark's place (#1278): Spark's crystal and its star kept cell for cell
         /// (<see cref="SparkPart"/>), cut as a gem, among four small crystals.
         /// </summary>
         private static Design Brilliant() => new()
@@ -1247,7 +1247,7 @@ namespace BS3D.Tools.LevelGen
         private static readonly BallType[] DRUSE_CRYSTAL = { BallType.Type5, BallType.Type6 };              //cyan, magenta
 
         /// <summary>
-        /// <b>Druse</b> (level 54, in Grotto's place since 2026-12-19, #1278): a geode, a ball of stone cut flat by the glass,
+        /// <b>Druse</b> (level 44, in Grotto's place since 2026-12-19, #1278): a geode, a ball of stone cut flat by the glass,
         /// whose shell is six petals parted by slits, closed at the bottom by a keystone, with crystals hanging inside from its
         /// lid. Shoot the keystone and the petals fall open towards the net.
         /// </summary>
@@ -1389,7 +1389,7 @@ namespace BS3D.Tools.LevelGen
         private const int PLUMB_BOB = 3;
 
         /// <summary>
-        /// <b>Plumb</b>, level 56, in Scales' place (#1278; the owner promoted its second round, with the windows and no white,
+        /// <b>Plumb</b>, level 46, in Scales' place (#1278; the owner promoted its second round, with the windows and no white,
         /// without a note, 2026-12-17): Scales' balance kept cell for cell inside its tube, the tube wound with stripes and
         /// glazed with eight narrow windows, and four plumb lines round it.
         /// </summary>
@@ -1549,7 +1549,7 @@ namespace BS3D.Tools.LevelGen
         private const int BRIG_WINDOW_HIGH = 5;
 
         /// <summary>
-        /// <b>Brig</b>, level 52, in Ship's place (#1278): a ship in a bottle, the little red-sailed ship riding at anchor in an
+        /// <b>Brig</b>, level 42, in Ship's place (#1278): a ship in a bottle, the little red-sailed ship riding at anchor in an
         /// oblong glass tank, the tank in one-cell stripes of four colours with glass windows.
         /// <para>
         /// The tank is an oblong rather than a square, eleven cells by seven, which is what makes the ship read broadside on
@@ -1660,7 +1660,7 @@ namespace BS3D.Tools.LevelGen
         };
 
         /// <summary>How far round the tank's perimeter a wall cell sits, counted cell by cell along the walls (the shipped
-        /// Grotto's rule for its square crate, level 56 until #1278, on an oblong), so a stripe turning a corner stays one
+        /// Grotto's rule for its square crate, level 46 until #1278, on an oblong), so a stripe turning a corner stays one
         /// stripe.</summary>
         private static int ShipPerimeter(int x, int z)
         {
@@ -1732,7 +1732,7 @@ namespace BS3D.Tools.LevelGen
         };
 
         /// <summary>
-        /// <b>Cask</b>, level 58, in Spring's place (#1278): Spring's barrel and the weight on its two coils kept, the
+        /// <b>Cask</b>, level 48, in Spring's place (#1278): Spring's barrel and the weight on its two coils kept, the
         /// barrel cut into staves under three hoops, and four small springs hung at the corners that show what the barrel
         /// holds.
         /// </summary>

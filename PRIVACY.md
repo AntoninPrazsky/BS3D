@@ -22,14 +22,16 @@ Your progress, your settings and the game's logs stay on your own machine.
 
 These six lines are the game's own, word for word, from **Settings > Online** and from About. The rest of this page says the same at more length.
 
-- **Sent.** With online scores on, for each level you clear, and your best attempt at one you have not cleared yet: your nickname, a random player id, the level, its score, stars, shots, time and the game’s version. <!-- settings: Sent -->
+- **Sent.** With online scores on, for each campaign level you clear, and your best attempt at one you have not cleared yet: your nickname, a random player id, the level, its score, stars, shots, time and the game’s version. <!-- settings: Sent -->
 - **Where.** scores.winphonew.eu. <!-- settings: Where -->
 - **Added there.** When it arrived and a hashed network address. <!-- settings: Added there -->
 - **Delete.** Remove scores deletes all of it. <!-- settings: Delete -->
-- **Play counts.** Each level’s starts, retries, clears, losses, quits, skips, shots and time go there too, sent and stored without your id or name, so Remove scores cannot find them. <!-- settings: Play counts -->
+- **Play counts.** Each campaign level’s starts, retries, clears, losses, quits, skips, shots and time go there too, sent and stored without your id or name, so Remove scores cannot find them. <!-- settings: Play counts -->
 - **Benchmark.** The benchmark (Extras) runs only with online scores on, and a finished one sends its figures and your computer’s specification there too, without your id or name. <!-- settings: Benchmark -->
 
 ## Scores
+
+Scores go for the levels of the campaign. The unfinished chapters under Extras are on no board, and the game sends nothing for their levels: no score and no play count.
 
 A score names its level by the level's file and a fingerprint of its content. The player id is a random number the game makes on your machine. With it goes a random secret that only your copy of the game holds: it proves that a later score, or a removal, comes from the same install. The server keeps a hash of the secret, never the secret.
 
@@ -41,7 +43,7 @@ The boards and the ranking of players: a nickname, its score, stars and levels, 
 
 ## Play counts
 
-For each level the game counts starts, retries, clears, losses, quits, skips, shots and time, and the server adds them to one running total for that level. They are sent and kept without an id, a nickname, an address in any form, a version or a time, so nothing ties them to you.
+For each campaign level the game counts starts, retries, clears, losses, quits, skips, shots and time, and the server adds them to one running total for that level. They are sent and kept without an id, a nickname, an address in any form, a version or a time, so nothing ties them to you.
 
 ## The benchmark
 

@@ -508,9 +508,10 @@ namespace BS3D.Screens
                 gamePosition, centre, Game.SceneViewpointAt, _random,
                 Game.IntroPrologue(GAME_FOV, _random, gamePosition, centre));
 
-            //One line per intro, in the manner of [cinematic]: a rare event — eleven times over the whole
-            //campaign — and the shot is rolled, so this is the only record of what it actually chose.
-            Console.WriteLine($"[intro] block '{set.BlockName(_run.Index)}' ({set.BlockNumber(_run.Index)}/{set.BlockCount}), "
+            //One line per intro, in the manner of [cinematic]: a rare event — once a chapter, seven times over
+            //the whole campaign — and the shot is rolled, so this is the only record of what it actually chose.
+            Console.WriteLine($"[intro] {(set.IsExtra(_run.Index) ? "Extras block" : "block")} '{set.BlockName(_run.Index)}'"
+                + $" ({set.BlockNumberInPart(_run.Index)}/{set.BlockCountInPart(_run.Index)}), "
                 + (_run.Benchmark ? "for the benchmark, " : welcome ? "on Continue, " : "") + _chapterIntro.Describe());
         }
 
@@ -841,7 +842,7 @@ namespace BS3D.Screens
                 //says whether the block fired, since the decision is invisible until the page arrives — and it
                 //names the block either way, so a milestone that did NOT fire says which chapter is still open.
                 + (Game.CampaignHasBlocks
-                    ? $" [block {Game.LevelBlockNumber(_run.Index)}/{Game.BlockCount}"
+                    ? $" [{(_run.OffTheBoards ? "Extras block" : "block")} {Game.LevelBlockNumber(_run.Index)}/{Game.LevelBlockCount(_run.Index)}"
                       + $" '{Game.LevelBlockName(_run.Index)}'{(_blockCompleted ? " COMPLETE" : string.Empty)}]"
                     : string.Empty));
         }
@@ -1664,11 +1665,14 @@ namespace BS3D.Screens
             //the send is the client's worker's, and the page never waits for its answer. Whether anything went is the
             //page's to know, so that it shows this ending's plate or none - never the last one's (#707).
             //
-            //Nothing goes for a run that used the dev build's debug row (#876) or shotsleft= (#1292): a dev build is kept off the boards only by having
+            //Nothing goes for a level of the Extras' unfinished chapters (#1387, LevelRun.OffTheBoards), which is on no board, nor
+            //for a run that used the dev build's debug row (#876) or shotsleft= (#1292): a dev build is kept off the boards only by having
             //no built-in server, and one whose Settings.json names a server submits, so the run carries its own mark. The save's
             //record above is the player's own file and is left as the game always keeps it.
             if (_run.KeptOffline)
-                Console.WriteLine("[online] This run used the debug row (#876) or shotsleft=: the ending is not sent to the boards or the play counts");
+                Console.WriteLine(_run.OffTheBoards
+                    ? "[online] An Extras level is on no board (#1387): the ending is not sent to the boards or the play counts"
+                    : "[online] This run used the debug row (#876) or shotsleft=: the ending is not sent to the boards or the play counts");
             bool submitted = !_run.KeptOffline && Game.Online.SubmitEnding(_run.Identity, _run.Score.Score, stars, _run.EndShots, _run.EndSeconds,
                 savedClear: Game.LevelStars(_run.Index) > 0);
 
@@ -1740,7 +1744,9 @@ namespace BS3D.Screens
             //level does not stop the instant it is cleared — the collapse is held for a beat and a player who
             //keeps firing moves the balls remaining — so a screen that re-read the keeper printed a row that
             //did not add up to the total above it. See LevelResult.
-            bool lastEntry = Game.LevelSet == null || _run.Index + 1 >= Game.LevelSet.Count;
+            //The last of its own part (#1387): the campaign ends on its seventieth level, with the Extras chapters' entries
+            //standing behind it in the set, and "next" never leads from one into the other
+            bool lastEntry = !Game.HasNextLevel(_run.Index);
             EndingRecord ending = RecordEnding();
             bool cleared = ending.Cleared, newBest = ending.NewBest, submitted = ending.Submitted;
             int stars = ending.Stars;
@@ -1760,7 +1766,8 @@ namespace BS3D.Screens
                 //place, which is what the picker's tiles and the window title both show. Zero off a set,
                 //where there is no entry to number and LevelResult prints the name alone.
                 levelName: LevelName(_run.Index),
-                levelNumber: Game.LevelSet != null ? _run.Index + 1 : 0,
+                levelNumber: Game.LevelNumber(_run.Index),
+                offTheBoards: _run.OffTheBoards,
 
                 hasNextLevel: !lastEntry,
                 nextLevelUnlocked: !lastEntry && Game.IsLevelUnlocked(_run.Index + 1),
@@ -1800,7 +1807,7 @@ namespace BS3D.Screens
                 blockComplete: _blockCompleted,
                 blockName: Game.LevelBlockName(_run.Index),
                 blockNumber: Game.LevelBlockNumber(_run.Index),
-                blockCount: Game.BlockCount,
+                blockCount: Game.LevelBlockCount(_run.Index),
 
                 score: _run.Score.Score,
                 matchedBalls: _run.Score.MatchedBalls,

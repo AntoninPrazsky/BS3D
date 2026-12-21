@@ -16,7 +16,7 @@ namespace BS3D.Screens
     /// slowly — a player buried under instructions in the first minutes is a player who stops reading them —
     /// so each lesson has a level it first becomes eligible at (<see cref="Definition.FromLevel"/>), and the
     /// opener carries only the three that make the game a game: aim, fire, three of a colour fall. Precise aim
-    /// waits for the second level, walking the gun round for the fourth — One, the first level with a far side,
+    /// waits for the second level, walking the gun round for the fourth — Cannonball, the first level with a far side,
     /// since the campaign opens on three flat sheets played from the stand the gun is given (#603) — stepping
     /// it in for the fifth, and the chapter ends on the line's rule and its closing card, the "send-off" (since #936 the advice to throw a
     /// ball away, on Amphora). A lesson the player did not get to — the level
@@ -431,13 +431,13 @@ namespace BS3D.Screens
                 //first. Under rules v2 (#1045) the first chapter's gates ask a star and a half a level, and a clean clear earns
                 //two at up to twice par without the multiplier being explained (ScoreSim's slow column), so the multiplier
                 //works whether or not anybody has explained it. After the send-off in DEFINITIONS, as it is in play. Contextual on the
-                //Gallery's first level, as it was on the Meadow's third: shown when the streak first lights.
+                //second chapter's first level (the Coil's Rope), as it was on the Meadow's third: shown when the streak first lights.
                 Lesson = Lesson.Streak, Key = "streak", Chapter = 1, FromLevel = 0, Contextual = true,
                 Caption = "Keep hitting to multiply your score", Detail = "A miss resets it",
             },
             new()
             {
-                //And the time one level on, so the chapter's first two levels teach one idea each. The card taught the unused
+                //And the time one level on (the Coil's Minaret), so the chapter's first two levels teach one idea each. The card taught the unused
                 //balls until #1045 made time the score's lever (rules v2: the time bonus up to ten floors, an unused ball worth one
                 //average shot), and it points at the readout draining under the score. Its key stays "budget", so a player taught
                 //the old card is not taught again: the Help page's SCORING tab and the readout itself say it to them.
@@ -447,8 +447,8 @@ namespace BS3D.Screens
             new()
             {
                 //THE PRISM (#1273), the first thing in the game the player carries rather than has done to them: a tool's
-                //card (Definition.Tool), offered on the first level that grants one (the fourth chapter's,
-                //LevelSet.PrismChargesAt), with its chip. An action card, done when the key is pressed, which turns the
+                //card (Definition.Tool), offered on the first level that grants one (the Tower's first, where the set's
+                //prismFrom says: LevelSet.PrismChargesAt), with its chip. An action card, done when the key is pressed, which turns the
                 //round in the bore into a rainbow ball; the rainbow ball's own card (KindWildcard) then says what the ball
                 //does, the first time one stands at the muzzle, which is that press. The detail is the price
                 //(LevelSet.PRISM_CHARGES, which a test holds the word to). Its key is its own: a player taught the tool that
@@ -478,9 +478,9 @@ namespace BS3D.Screens
             //them as soon as they first appear on the map", and of the wildcard, "I would expect a cue card saying I got a
             //rainbow ball that counts as any colour"). One per kind that can be met, informational, each a shortened
             //OddBallCopy.Entries line checked against BallKind.cs; the Help page keeps the full sentence. In the order
-            //the campaign meets them (glass at level 42, the Silhouettes' Umbrella since #736; buckshot at 93, the bomb at
-            //105, the zap at 107, stone at 136; the five after them no shipped level carries yet), which is the order two on
-            //one level are shown in.
+            //the campaign meets them (glass at level 32, the Silhouettes' Umbrella since #736; buckshot at 53, the Big Top's
+            //Juggler), then the kinds only the Extras' unfinished chapters carry (the bomb on Vent, the zap on Fume, stone on
+            //Anvil; the five after them no shipped level carries yet), which is the order two on one level are shown in.
             Kind(Lesson.KindGlass, "kind-glass", BallKind.Transparent,
                 "Glass takes the first colour that touches it", "From then on it is an ordinary ball"),
             Kind(Lesson.KindBuckshot, "kind-buckshot", BallKind.Buckshot,
@@ -985,7 +985,9 @@ namespace BS3D.Screens
                 chapterLength = Math.Min(UNCHAPTERED_LEVELS, set.Count - chapter * UNCHAPTERED_LEVELS);
             }
 
-            return chapter < TUTORIAL_CHAPTERS;
+            //Never an Extras level (#1387): the unfinished chapters stand behind the whole campaign in the set, so their
+            //numbers are past the ladder's by themselves, but the ladder is the campaign's by rule and not by arithmetic
+            return chapter < TUTORIAL_CHAPTERS && !set.IsExtra(index);
         }
 
         /// <summary>

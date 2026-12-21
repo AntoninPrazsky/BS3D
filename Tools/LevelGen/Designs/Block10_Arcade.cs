@@ -6,7 +6,7 @@ using static BS3D.Tools.LevelGen.CampaignSet;
 namespace BS3D.Tools.LevelGen
 {
     /// <summary>
-    /// <b>The Arcade</b>, block 10 of the campaign: its designs, and the helpers no other block's designs use, in
+    /// <b>The Arcade</b>, the campaign's seventh and last chapter: its designs, and the helpers no other block's designs use, in
     /// the order <c>Program.cs</c> held them — the play order is <see cref="Main"/>'s, and the block's name, music
     /// and ball style are in <see cref="CampaignSet"/>'s tables. Split out of <c>Program.cs</c> in #386.
     /// </summary>
@@ -16,8 +16,8 @@ namespace BS3D.Tools.LevelGen
 
         #region The arcade levels
 
-        //THE TENTH AND LAST BLOCK in play order (#300): five HOLLOW SOLIDS with pixel art wrapped onto them, hanging
-        //over a neon city. It is THE GALLERY GIVEN A THIRD DIMENSION, and that is the whole statement of it. Block 2
+        //THE TENTH AND LAST BLOCK in play order when it was written (#300; the campaign's seventh and last since #1387): five HOLLOW SOLIDS with pixel art wrapped onto them, hanging
+        //over a neon city. It is THE GALLERY GIVEN A THIRD DIMENSION, and that is the whole statement of it. The Gallery
         //draws a symbol on a flat wall and the player reads all of it from where the gun starts; these levels draw
         //the same kind of picture onto a body that HAS sides - a stepped temple, a slot reel, a donut - so the
         //picture is read by walking the gun round the level and no single vantage shows the whole of it (Spiral, a
@@ -186,7 +186,7 @@ namespace BS3D.Tools.LevelGen
         /// would be a horizontal band round the whole ring, which is both the drop-test trap and, on a body
         /// whose top surface is its anchor, the one colouring that could take the level in a single shot.
         /// Waved, the bands interlock at eight places round the ring (#317), so each is anchored on its own and
-        /// none can drop another — the shipped Onion's staves (level 51 until #1278), arrived at from a different direction.
+        /// none can drop another — the shipped Onion's staves (level 41 until #1278), arrived at from a different direction.
         /// </para>
         /// <para>
         /// <b>⚠ The body is coloured in stripes, and #317 is why</b>: as shipped (two inks on 2×2 blocks)

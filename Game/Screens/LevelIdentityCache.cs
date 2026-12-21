@@ -8,8 +8,9 @@ namespace BS3D.Screens
     /// <summary>
     /// Every level's board key (<see cref="LevelIdentity"/>), read off the files <b>off the frame thread</b> (#898, the
     /// cross-review of 2026-10-17): <see cref="LevelIdentity.Of(LevelSet, int)"/> reads a level file and hashes it, and the
-    /// High Scores page asks it of every level of the set - 142 files, about 100 ms warm and more on a cold disk or the laptop,
-    /// which on the frame thread was a hitch when the first summary came in. <see cref="Start"/> reads them on a pool thread
+    /// High Scores page asks it of every level of the campaign (#1387: seventy files; the figure here, about 100 ms warm and more
+    /// on a cold disk or the laptop, was measured over 142 when it asked for every level of the set), which on the frame thread
+    /// was a hitch when the first summary came in. <see cref="Start"/> reads them on a pool thread
     /// once; the frame thread only ever <see cref="TryGet">asks what is ready</see>, with no lock and no allocation.
     /// <para>
     /// <b>A level that is not read yet is not an error:</b> <see cref="TryGet"/> says false, and the page writes such a row the

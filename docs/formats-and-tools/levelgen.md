@@ -2,7 +2,7 @@
 
 Part of [Formats and tools](../formats-and-tools.md).
 
-`Tools/LevelGen` (plain `net10.0`, in `Game.sln`) **writes the campaign's levels and `Levels.json` and refuses a level that is not playable**; it exits non-zero when any level fails and **goes in front of a commit**. **Every level of the campaign is a design** it writes, scene, dome, music, material and the set entry's rules included. See [what it refuses](levelgen-gates.md), [the probes](levelgen-probes.md) and [design lessons](levelgen-design-lessons.md).
+`Tools/LevelGen` (plain `net10.0`, in `Game.sln`) **writes the game's levels and `Levels.json` and refuses a level that is not playable**: the campaign's seventy and the Extras' seventy, whose gates and probes are the same; it exits non-zero when any level fails and **goes in front of a commit**. **Every level of the set is a design** it writes, scene, dome, music, material and the set entry's rules included. See [what it refuses](levelgen-gates.md), [the probes](levelgen-probes.md) and [design lessons](levelgen-design-lessons.md).
 
 ```
 dotnet run --project Tools\LevelGen\LevelGen.csproj [output directory]
@@ -18,32 +18,38 @@ dotnet run --project Tools\LevelGen\LevelGen.csproj [output directory]
 
 ## Source layout (#386, #597)
 
-One `partial class Program`: `Program.cs`, `Cli.cs` (`Main`, flag refusal, the **play-order** arrays, runners), `Design.cs`, `LevelEmitter.cs` (`Emit`, `HollowOut`, `RepairLonelyBalls`), `LevelGates.cs` (`Validate` and every gate), `CampaignSet.cs` (`BLOCKS`, `MUSIC_*`, `BALLS_*`, `WriteLevelSet`, `MinStarsAt`), the probes, and `Designs/BlockNN_Name.cs` (numbered by the order blocks were *written*; a helper two blocks use goes in `Designs/Shared.cs`). A new block is a new file plus a row in the tables. ⚠ **A static initialiser must not read a static field declared in another file of the partial class** (the initialisation order of the parts is unspecified).
+One `partial class Program`: `Program.cs`, `Cli.cs` (`Main`, flag refusal, the design arrays, which `Main` cuts into blocks and hands to `WriteLevelSet` in **play order**, runners), `Design.cs`, `LevelEmitter.cs` (`Emit`, `HollowOut`, `RepairLonelyBalls`), `LevelGates.cs` (`Validate` and every gate), `CampaignSet.cs` (`BLOCKS`, `CAMPAIGN_BLOCKS`, `PRISM_FROM`, `MUSIC_*`, `BALLS_*`, `WriteLevelSet`, `MinStarsAt`), the probes, and `Designs/BlockNN_Name.cs` (numbered by the order blocks were *written*; a helper two blocks use goes in `Designs/Shared.cs`). A new block is a new file plus a row in the tables. ⚠ **A static initialiser must not read a static field declared in another file of the partial class** (the initialisation order of the parts is unspecified).
 
 ## The set: fourteen blocks of ten
 
-`CampaignSet.BLOCKS` is a table and `Cli.Main` hands `WriteLevelSet` the design arrays in play order: **the two must agree**. A block is one scene, one dome, one music family, one ball material and one statable style (below: scene with its sky-dome number, where "inert" means the number changes no pixel; music family; ball material; style); its name is written into the *set*, derived from the entry's **position**, while a theme is written into the level *file*.
+`CampaignSet.BLOCKS` is a table and `Cli.Main` hands `WriteLevelSet` the design arrays in play order: **the two must agree**. The set is one file in two parts (#1387): the table's first `CAMPAIGN_BLOCKS` (7) rows are the campaign, the rows after them the Extras' unfinished chapters, and `WriteLevelSet` writes those seven names into the set's `extras` and `PRISM_FROM` (the Tower) into its `prismFrom` ([the set's format](level-formats.md)). A block is one scene, one dome, one music family, one ball material and one statable style (below: scene with its sky-dome number, where "inert" means the number changes no pixel; music family; ball material; style); its name is written into the *set*, derived from the entry's **position**, while a theme is written into the level *file*.
+
+**The campaign**, the seven scenes of v1.0 (#1263), in play order:
 
 1. **The Meadow**: meadow (1), `bloom`, bubble balls; three flat sheets, then solids of revolution.
-2. **The Gallery**: savanna (14), `mural`, wool balls; flat drawn walls from a bitmap.
-3. **The Coil**: desert (6), `ember`, beach balls; slender links: the cluster springs.
-4. **The Tower**: mountains (8), `nebula`, ice balls; deeper than the camera frames.
-5. **The Silhouettes**: aurora (13, inert), `summit`, marble balls; black figures as solids, each hung its own way, and the campaign's first glass (#736).
-6. **The Reveal**: cavern, `nocturne`, gem balls; a body with a payoff inside.
-7. **The Quarry**: Moon, `lunar`, metal balls; chunky blocks, then one idea a level the gun can see (#742); Colossus, a giant holding the glass up with a crystal buried in its chest, closes it (#849).
-8. **The Grid**: grid (13, inert), `pulse`, ice balls; named mathematical constructions.
-9. **The Nebula**: space, `nebula`, plasma balls; tall open levels.
-10. **The Big Top**: big top (13, inert), `bigtop`, wool balls; softer springs (7–13 Hz).
-11. **The Eruption**: volcano (9), `magma`, lava balls; the glow is the load.
-12. **The Spectrum**: city (11), `skyline`, porcelain balls; one hue family a level.
-13. **The Arcade**: neon city (16), `neon`, metal balls; pixel art on hollow solids.
-14. **The Mirage**: dream (10, inert), `mirage`, porcelain balls; glass and rock kinds. The rock five are kept light (328-433 balls, 14-32 standing groups; Seam's and Cairn's walls stop `SEAM_ROOF`/`CAIRN_ROOF` courses short of the glass), and **bombs stand from Seam on** (the third rock level; the Bomb's card is the Eruption's Vent): on the ends of the wall in Seam and Cairn, on the vein's rim in Obsidian (#879).
+2. **The Coil**: desert (6), `ember`, beach balls; slender links: the cluster springs.
+3. **The Tower**: mountains (8), `nebula`, ice balls; deeper than the camera frames.
+4. **The Silhouettes**: aurora (13, inert), `summit`, marble balls; black figures as solids, each hung its own way, and the campaign's first glass (#736).
+5. **The Reveal**: cavern, `nocturne`, gem balls; a body with a payoff inside.
+6. **The Big Top**: big top (13, inert), `bigtop`, wool balls; softer springs (7–13 Hz).
+7. **The Arcade**: neon city (16), `neon`, metal balls; pixel art on hollow solids.
 
-- **Order**: after the Quarry it is the owner's (2026-10-05): a hard chapter (by LevelGen's own figures the Quarry, Arcade and Eruption) is followed by a lighter or different one. The Mirage stays last and keeps the campaign's last word, which rides the set's last entry. The Prism is granted from `LevelSet.PRISM_FROM_BLOCK` (4, the Tower) and the Cut from its lesson level, which `CampaignSet.CUT_LESSON` names (Pagoda, the Tower's fourth) and the set carries as that entry's `teaches`.
-- **Music**: each chapter has its own family of about ten recordings (#486), one per level opening ("The music (Game)" in `docs/game-feedback.md`; briefs in the sidecars in `Research/AI-Music`). A level that names no family, or one with no recordings, falls back to the set's positional rotation and plays whatever its place gives.
+**The Extras**, the unfinished chapters of the other scenes (they follow the campaign in the file and the game numbers them from 1 again), in the order they stood in among the fourteen:
+
+1. **The Gallery**: savanna (14), `mural`, wool balls; flat drawn walls from a bitmap.
+2. **The Quarry**: Moon, `lunar`, metal balls; chunky blocks, then one idea a level the gun can see (#742); Colossus, a giant holding the glass up with a crystal buried in its chest, closes it (#849).
+3. **The Grid**: grid (13, inert), `pulse`, ice balls; named mathematical constructions.
+4. **The Nebula**: space, `nebula`, plasma balls; tall open levels.
+5. **The Eruption**: volcano (9), `magma`, lava balls; the glow is the load.
+6. **The Spectrum**: city (11), `skyline`, porcelain balls; one hue family a level.
+7. **The Mirage**: dream (10, inert), `mirage`, porcelain balls; glass and rock kinds. The rock five are kept light (328-433 balls, 14-32 standing groups; Seam's and Cairn's walls stop `SEAM_ROOF`/`CAIRN_ROOF` courses short of the glass), and **bombs stand from Seam on** (the third rock level; the Bomb's card is the Eruption's Vent): on the ends of the wall in Seam and Cairn, on the vein's rim in Obsidian (#879).
+
+- **Order**: the campaign's seven keep the order they had among the fourteen, and **the Arcade is last: its last entry, Weave (the 70th), carries the campaign's last word** (`CampaignRules.WouldCompleteCampaign`; a clear of an Extras level completes nothing). The Extras keep among themselves the order they had after the Quarry, which is the owner's (2026-10-05): a hard chapter (by LevelGen's own figures the Quarry and the Eruption, here) is followed by a lighter or different one, and the Mirage is last. The Prism is granted from the block `prismFrom` names (`CampaignSet.PRISM_FROM`, the Tower: from entry 21) and the Cut from its lesson level, which `CampaignSet.CUT_LESSON` names (Pagoda, the Tower's fourth: entry 24) and the set carries as that entry's `teaches`; both stay in the campaign, and `LevelSet.Load` refuses either on an Extras entry. **The Coil's first two levels, Rope and Minaret, are where the tutorial teaches the score** (`Tutorial`'s `streak` and `budget` lessons stand on the second chapter's first two levels, and its ladder is never offered on an Extras level): a level moved out of those two places takes the lesson with it.
+- **Music**: each chapter has its own family of about ten recordings (#486), one per level opening ("The music (Game)" in `docs/game-feedback.md`; briefs in the sidecars in `Research/AI-Music`); the music of all fourteen chapters still ships, the Extras' too (thirteen families: the Tower and the Nebula share `nebula`), and a level's recording is its place in its chapter whichever part the chapter is in. A level that names no family, or one with no recordings, falls back to the set's positional rotation and plays whatever its place gives.
 - **Materials** (`BALLS_*`, each constant's doc carries its reasoning) belong to the block like the music; metal goes flat on a dome with nothing to mirror, plasma washes out on a bright one, and the bubble is dearer than vinyl, so it sits on the smallest clusters.
 - **A broken block is refused by the logic tests, not by the tool** (its gates are per level). `WriteLevelSet` groups its printout by block and reads scene, dome, theme and ball style back off the **level files the game will load**, printing `MIXED SCENES`, `MIXED`, `MIXED THEMES` or `MIXED BALL STYLES` where they disagree; `ChapterTests` fails on the same disagreement, and on a level naming no music family or one with no recordings in `Game/Music`.
-- **The unlock ramp** is `MinStarsAt(position)`: the opener free, the second entry 1 star, then 1.5 × (position − 1) rounded down (`GATE_STARS_PER_LEVEL`, #1045). A function of *position*, so a moved design carries its new place's gate and a reorder rewrites `Levels.json` only (`PlayerProgress` is keyed by file). It holds at any length: a player who two-stars every level ahead holds 2*i* against a gate of about 1.5(*i* − 1), and the last gate is 207 against 556 at the 140th entry. Under rules v2 four stars are hard by design and a newcomer's clear earns 2.2 stars on average, so the ramp is held under ScoreSim's GATE TOO STEEP (1.5 a level).
+- **The unlock ramp** is `MinStarsAt(position)` over the **campaign's** seventy: the opener free, the second entry 1 star, then 1.5 × (position − 1) rounded down (`GATE_STARS_PER_LEVEL`, #1045; the position counted from 0 in the file, where the campaign comes first). A function of *position*, so a moved design carries its new place's gate and a reorder rewrites `Levels.json` only (`PlayerProgress` is keyed by file). It holds at any length: a player who two-stars every level ahead holds 2*i* against a gate of about 1.5(*i* − 1), and the last gate is 102 (Weave) against the 276 stars the 69 levels before it can hold at most (the campaign's own most is 280). **An Extras entry is written with no `minStars`**: it is always open, and `LevelSet.Load` refuses one with a price. Under rules v2 four stars are hard by design and a newcomer's clear earns 2.2 stars on average, so the ramp is held under ScoreSim's GATE TOO STEEP (1.5 a level), which walks the campaign's entries.
+- **What it covers**: the static gates and every probe ([the probes](levelgen-probes.md)) run on all 140 levels, the Extras' too; the unlock ramp and [ScoreSim](score-sim.md)'s refusals are the campaign's alone. The listing `WriteLevelSet` prints says which part is which: `=== Levels.json: 70 levels in 7 blocks, and 70 in 7 Extras blocks ===`, each Extras block as `Extras block 2/7` and each Extras entry as `always open`.
 
 ### The par
 

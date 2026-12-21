@@ -1066,10 +1066,11 @@ namespace BS3D.Screens
             //In game terms and in the order a player asks (#1000): what a chapter is, what a star is for, that the cup is the
             //stars handed over, and that stars open the way on. The arithmetic behind a threshold and the last level's price
             //are the level picker's, where the player is looking at the lock. The level and chapter counts are the set's own
-            //(#606: the page once said 120 levels in 12 chapters while the game shipped 130 in 13)
+            //(#606: the page once said 120 levels in 12 chapters while the game shipped 130 in 13), and the campaign's alone
+            //(#1387): the Extras' unfinished chapters are not counted into the game
             column.Widgets.Add(Headed("Chapters",
-                $"{Game.LevelCount}\u00A0levels in {Game.BlockCount}\u00A0chapters of ten, each against one backdrop and with a "
-                + "puzzle of its own — towers, things hidden inside other things, mathematics."));
+                $"{Game.CampaignLevelCount}\u00A0levels in {Game.CampaignBlockCount}\u00A0chapters of ten, each against one backdrop and with a "
+                + "puzzle of its own — towers, shapes that swing, things hidden inside other things."));
             //The stars as rules v2 rates them (#1045, #1185): every star past the first is score (StarRating's multiples of the
             //floor) and the time bonus is the biggest line of it, so four are said as SCORING's tip says them, a clean clear
             //well inside the par time (about three quarters of par in ScoreSim's casual shots), never by shots alone
@@ -1080,8 +1081,16 @@ namespace BS3D.Screens
                 "A cleared level hands you a cup for its stars: bronze for one, silver for two, gold for three and crystal "
                 + "for four."));
             column.Widgets.Add(Headed("Stars open the way",
-                "Later levels ask for a total of stars across everything you have played, so a level you scraped through is "
+                "Later levels ask for a total of stars across the campaign, so a level you scraped through is "
                 + "worth playing again."));
+
+            //What Extras holds besides (#1387), where the set names any: said here as well as on their own page, because a
+            //player who met one would look for it under the campaign
+            //One line under the heading, deliberately: with two the tab was a few pixels taller than its frame and grew a
+            //scroll bar for them (photographed at 1600x900); the page of those chapters says the rest (ExtrasCopy.LEAD)
+            if (Game.HasExtraLevels)
+                column.Widgets.Add(Headed("Unfinished chapters",
+                    "Extras holds them. They are not part of the game, and nothing in them counts."));
         }
 
         private void BuildCeiling(VerticalStackPanel column)
@@ -1109,8 +1118,8 @@ namespace BS3D.Screens
         //trigger fires, the left holds the precise aim, the left stick walks and steps, X and the right bumper are the
         //two power-ups, and the Menu button pauses. Each line is the action's name and what the key does, and nothing
         //more (#997): the mechanics behind a power-up are the Cutter's entry on ODD BALLS, and the
-        //chapter the Prism arrives in is LevelSet's own constant and the level the Cut arrives on the set's own lesson
-        //level, so a moved power-up cannot leave a stale place here
+        //chapter the Prism arrives in is the set's own (LevelSet.PrismFrom) and the level the Cut arrives on the set's own
+        //lesson level, so a moved power-up cannot leave a stale place here
         //Precise aim's line as Settings has it (#1054): the table's words are the hold's, and a toggle's replace them
         private const string PRECISE_AIM = "Precise aim";
 
@@ -1162,9 +1171,16 @@ namespace BS3D.Screens
             //keys that are not play. The tab fits its frame with both (#997), as it did not with the price on every line
             //The Cut by the NAME of the level it arrives on (#692): the picker shows names, and a set that teaches no Cut
             //has none to speak of
+            //And the Prism by the NUMBER of the chapter it arrives with, read off the set (#1387): it is the chapter the set
+            //names (LevelSet.PrismFrom), which was a constant 4 while the Tower stood fourth
             int cutLesson = Game.LevelSet?.CutLessonIndex ?? -1;
-            string cut = cutLesson >= 0 ? $" Cut from {Game.LevelSet.DisplayName(cutLesson)}, once a level." : "";
-            column.Widgets.Add(Paragraph("Power-ups", $"Prism from chapter\u00A0{LevelSet.PRISM_FROM_BLOCK}, {LevelSet.PRISM_CHARGES} a level.{cut} The same key takes one back until you fire it."));
+            int prismFrom = Game.LevelSet?.PrismFromIndex ?? -1;
+            string prism = prismFrom >= 0 ? $"Prism from chapter\u00A0{Game.LevelBlockNumber(prismFrom)}, {LevelSet.PRISM_CHARGES} a level. " : "";
+            string cut = cutLesson >= 0 ? $"Cut from {Game.LevelSet.DisplayName(cutLesson)}, once a level. " : "";
+            //Only where the set has a tool to speak of: with neither (no set, or one that names no prismFrom and teaches no
+            //Cut) the heading stood over "the same key" alone
+            if (prismFrom >= 0 || cutLesson >= 0)
+                column.Widgets.Add(Paragraph("Power-ups", $"{prism}{cut}The same key takes one back until you fire it."));
             //Not on a phone (#1052), which has no such keys and no window, nor in the phone layout the desktop emulates one in
             //(#1151, inches=), so the emulation shows the phone's tab
             if (!BS3DGame.OnPhone && !_phone)

@@ -16,7 +16,8 @@ namespace BS3D.Screens
     /// <summary>
     /// <b>High Scores (#685): every level's board at a glance</b> — the main menu's door onto the online boards as a whole,
     /// where the level picker's button (#547) opens one level's at a time. A chapter to a page, as the picker pages its tiles,
-    /// and each level one row: its board's #1 and the player's own place, for this month or for all time.
+    /// and each level one row: its board's #1 and the player's own place, for this month or for all time. <b>The campaign's
+    /// levels only</b> (<see cref="BS3DGame.CampaignLevelCount"/>): the Extras' unfinished chapters are on no board (#1387).
     /// <para>
     /// <b>What it ranks is the levels, decided in the owner's stead</b> (the issue's option (a)): a leaderboard to climb is a
     /// row saying who leads a level and where the player stands on it, and a level the player leads says so in their colour. A
@@ -25,8 +26,8 @@ namespace BS3D.Screens
     /// </para>
     /// <para>
     /// <b>One request per period, not one per level.</b> The overview is <c>GET /v1/boards</c> (BS3D-API#7, additive to
-    /// contract v1): every board's #1 and the asker's place in one answer, where the per-board GET would take a hundred and
-    /// thirty against a Cloudflare rule of fifty in ten seconds. A service older than that answers 404, and the page says
+    /// contract v1): every board's #1 and the asker's place in one answer, where the per-board GET would take one for each
+    /// of the campaign's seventy levels against a Cloudflare rule of fifty in ten seconds. A service older than that answers 404, and the page says
     /// the server does not offer the overview yet rather than that it is away.
     /// </para>
     /// <para>
@@ -61,8 +62,9 @@ namespace BS3D.Screens
     {
         //A row: the level, its #1, the player's place. Wide enough for a sixteen-letter name beside its score in the small
         //face, and for "You: 112th of 130" beside 123 456; the three together are about the picker's band of five tiles.
-        //The level's block holds the set's longest number and name ("140" and "Cannonball", 440 units in Inter at the small
-        //size, read off the face's own advances); what it does not need went to the gutters since #806: with each score
+        //The level's block holds the campaign's longest number and name ("70" and "Cannonball"; the 440 units in Inter at the
+        //small size, read off the face's own advances, were measured with "140", so there is room to spare); what it does
+        //not need went to the gutters since #806: with each score
         //flush right at its block's end, a gutter of 40 set the leader's score against the player's line beside it
         //("355 230 You lead"), and 90 parts the two columns.
         private const int NAME_WIDTH = 520;
@@ -165,7 +167,7 @@ namespace BS3D.Screens
         {
             if (!Game.Online.Enabled) return;
 
-            _identities ??= new LevelIdentityCache(Game.LevelCount, Game.LevelIdentityOf);
+            _identities ??= new LevelIdentityCache(Game.CampaignLevelCount, Game.LevelIdentityOf);
             _identities.Start();
         }
 
@@ -477,7 +479,7 @@ namespace BS3D.Screens
         }
 
         //The number's column holds the set's longest number in tabular figures, so every name starts at one edge
-        private int NumberWidth => FontFigures.Width(Game.LevelCount.ToString(CultureInfo.InvariantCulture), FontSmall);
+        private int NumberWidth => FontFigures.Width(Game.CampaignLevelCount.ToString(CultureInfo.InvariantCulture), FontSmall);
 
         /// <summary>A row's six labels: the level's number and name, the leader and their score, the player's place and theirs.</summary>
         private void RowLabels(out Label number, out Label name, out Label top, out Label topScore, out Label me, out Label meScore)
@@ -560,7 +562,7 @@ namespace BS3D.Screens
         {
             List<int> starts = new();
 
-            for (int index = 0; index < Game.LevelCount;)
+            for (int index = 0; index < Game.CampaignLevelCount;)
             {
                 starts.Add(index);
 
@@ -579,7 +581,7 @@ namespace BS3D.Screens
             if (_page < 0 || _page >= _pageStart.Length) _page = FrontierPage();
         }
 
-        private int PageEnd(int page) => page + 1 < _pageStart.Length ? _pageStart[page + 1] - 1 : Game.LevelCount - 1;
+        private int PageEnd(int page) => page + 1 < _pageStart.Length ? _pageStart[page + 1] - 1 : Game.CampaignLevelCount - 1;
 
         private int LongestPage()
         {
@@ -780,7 +782,7 @@ namespace BS3D.Screens
             //review): the summary carries every version of every level any table names, and a count over those said "you
             //lead 12 of 40" over rows that all read "No clears yet" after a level was edited or the rules moved
             int on = 0, leads = 0, rules = ScoreKeeper.RulesVersion;
-            for (int level = 0; level < Game.LevelCount; level++)
+            for (int level = 0; level < Game.CampaignLevelCount; level++)
             {
                 if (!TryIdentity(level, out LevelIdentity id) || id == null) continue;
                 if (!boards.TryGetValue(Key(id.File, id.Hash, rules), out BoardSummaryBody board)) continue;

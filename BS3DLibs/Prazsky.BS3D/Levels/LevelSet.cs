@@ -40,9 +40,49 @@ namespace Prazsky.BS3D.Levels
         [JsonPropertyName("name")]
         public string Name { get; set; }
 
-        /// <summary>The levels, <b>in play order</b>. The first entry is the first level.</summary>
+        /// <summary>
+        /// The levels, <b>in play order</b>. The first entry is the first level. The campaign's come first and the
+        /// <see cref="Extras"/> chapters' after them, so an index names one entry of either part.
+        /// </summary>
         [JsonPropertyName("levels")]
         public List<LevelSetEntry> Levels { get; set; } = new();
+
+        /// <summary>
+        /// The blocks that are <b>outside the campaign</b> (#1387), by name: the chapters the game lists under Extras as
+        /// unfinished. Null, which every set authored before it says, means every block is the campaign's.
+        /// <para>
+        /// The owner's ruling of 2026-12-19: v1.0's campaign is seven chapters, and the chapters of the scenes it does not
+        /// use move to Extras as working versions that are not part of the game. Their levels are all open, their stars
+        /// open nothing in the campaign, they finish no chapter and no campaign, and nothing about them is sent to the
+        /// score service (<see cref="CampaignRules"/> answers each of those; <see cref="IsExtra"/> is the question).
+        /// </para>
+        /// <para>
+        /// <b>One set and not two</b>, deliberately. The game names the level in play by its index and nothing else (a
+        /// session, the save's writes, the menu's preview, a launch argument), so two sets would have made every one of
+        /// those an index into "which set?", and a reader left unrouted would not have failed: it would have read the
+        /// campaign's entry of the same number. Here an index still names one level.
+        /// </para>
+        /// <para>
+        /// <b>Named by the chapter and not counted</b> (a number of campaign levels would have been one field): the rule is
+        /// about these chapters, so a level added to the campaign moves no boundary. <see cref="Load"/> refuses a name no
+        /// entry carries, and a campaign entry after an Extras one: the campaign is a prefix, which is what lets
+        /// <see cref="CampaignCount"/> be a number.
+        /// </para>
+        /// </summary>
+        [JsonPropertyName("extras")]
+        public List<string> Extras { get; set; }
+
+        /// <summary>
+        /// The block whose first level the Prism arrives on (#1273), by name: the Tower in the shipped set, the first
+        /// chapter of tall levels (the owner's ruling of 2026-11-30). Null means the set hands out no Prism.
+        /// <para>
+        /// It was a chapter's <i>number</i> until #1387 (<c>PRISM_FROM_BLOCK = 4</c>), which meant the Tower only while
+        /// the Gallery stood second: with the Gallery out of the campaign the Tower is third, and the Prism would have
+        /// arrived a chapter late, after the Cut. Keyed by the chapter, a reorder moves nothing.
+        /// </para>
+        /// </summary>
+        [JsonPropertyName("prismFrom")]
+        public string PrismFrom { get; set; }
 
         /// <summary>
         /// The directory the set was loaded from, which is what <see cref="ResolvePath"/> makes entry paths
@@ -143,12 +183,82 @@ namespace Prazsky.BS3D.Levels
                                     + $"which already ran at level {earlier + 1}; a block must be consecutive");
                 }
 
+                set.ValidateParts(path);
+
                 //Captured here rather than at each use: the entries are relative to the set, and the set is
                 //the only thing that knows where it came from
                 set.Directory = Path.GetDirectoryName(Path.GetFullPath(path));
 
                 return set;
             }
+        }
+
+        /// <summary>
+        /// What <see cref="Load"/> asks of <see cref="Extras"/> and <see cref="PrismFrom"/> (#1387). Each refusal is a
+        /// file that would otherwise play wrong without a word: a misspelt chapter in <c>extras</c> stays in the
+        /// campaign and on the boards, a campaign chapter behind an Extras one is counted out of the campaign with it,
+        /// and a misspelt <c>prismFrom</c> takes the Prism out of every level.
+        /// </summary>
+        private void ValidateParts(string path)
+        {
+            if (Extras != null)
+            {
+                for (int i = 0; i < Extras.Count; i++)
+                {
+                    string name = Extras[i];
+
+                    if (string.IsNullOrWhiteSpace(name))
+                        throw new InvalidDataException($"'{path}': \"extras\" names an empty block");
+                    if (Extras.IndexOf(name) != i)
+                        throw new InvalidDataException($"'{path}': \"extras\" names block '{name}' twice");
+                    if (!NamesBlock(name))
+                        throw new InvalidDataException($"'{path}': \"extras\" names block '{name}', which no level is in");
+                }
+
+                int campaign = CampaignCount;
+
+                if (campaign == 0)
+                    throw new InvalidDataException($"'{path}': every block is in \"extras\", so the set has no campaign");
+
+                for (int i = campaign; i < Count; i++)
+                {
+                    LevelSetEntry entry = Levels[i];
+
+                    if (!IsExtra(i))
+                        throw new InvalidDataException(
+                            $"'{path}': level {i + 1} ('{entry.File}') is in the campaign but follows the Extras block "
+                            + $"'{Levels[campaign].Block}'; the campaign's levels come first");
+
+                    //Absent is the way to say "no rule", as for the rules above: an Extras level is open whatever the
+                    //player holds, so a price on it would be a number nothing reads, and the Cut's lesson is the campaign's
+                    if (entry.MinStars is > 0)
+                        throw new InvalidDataException(
+                            $"'{path}': level {i + 1} ('{entry.File}') is in an Extras block and unlocks at {entry.MinStars} stars; "
+                            + "an Extras level is always open, omit \"minStars\"");
+                    if (entry.Teaches != null)
+                        throw new InvalidDataException(
+                            $"'{path}': level {i + 1} ('{entry.File}') is in an Extras block and teaches '{entry.Teaches}'; "
+                            + "a tool's lesson level is in the campaign");
+                }
+            }
+
+            if (PrismFrom != null)
+            {
+                int from = PrismFromIndex;
+
+                if (from < 0)
+                    throw new InvalidDataException($"'{path}': \"prismFrom\" names block '{PrismFrom}', which no level is in");
+                if (IsExtra(from))
+                    throw new InvalidDataException($"'{path}': \"prismFrom\" names the Extras block '{PrismFrom}'; the Prism arrives in the campaign");
+            }
+        }
+
+        private bool NamesBlock(string name)
+        {
+            for (int i = 0; i < Count; i++)
+                if (Levels[i].Block == name) return true;
+
+            return false;
         }
 
         //Atomically, as Level.Save (#571)
@@ -172,7 +282,7 @@ namespace Prazsky.BS3D.Levels
         //whole of reading one. They WALK the run on every call rather than caching a table, for one reason worth
         //stating: a set is built in memory as often as it is loaded (LevelGen writes one it never loads back
         //through Load), so anything computed in Load would be absent exactly where a tool needs it and present
-        //where the game does. A block is five entries in the shipped set and these are called at a level's end
+        //where the game does. A block is ten entries in the shipped set and these are called at a level's end
         //and when the picker is built, never per frame.
 
         /// <summary>
@@ -290,28 +400,134 @@ namespace Prazsky.BS3D.Levels
         [JsonIgnore]
         public int BlockCount => Count == 0 ? 0 : BlockNumber(Count - 1);
 
+        #endregion
+
+        #region The campaign and the Extras (#1387)
+
+        //Everything here walks, for the reason the block queries give: a set built in memory is never passed through
+        //Load. The walks are short (Extras names seven blocks) and none is asked per frame.
+
         /// <summary>
-        /// The first block (counted from 1) whose levels come with the Prism (#1273): <b>the fourth chapter</b>, the Tower,
-        /// the first whose levels are tall (the owner's ruling of 2026-11-30: it arrives with the chapter of tall levels).
-        /// The Prism turns the loaded ball into a rainbow ball, which takes the colour that completes a group where it
-        /// lands. It stands where the Swap stood until then: a second outside player called the Swap useless ("a ball with
-        /// nowhere to go is not wanted next turn either"), and the owner's own wish for it was a tool that picks the colour
-        /// that is best now.
+        /// Whether the entry is in an <see cref="Extras"/> block: outside the campaign. False for an index outside the
+        /// set. Read off the entry's own block, so it is right for a set built in memory too.
         /// </summary>
-        public const int PRISM_FROM_BLOCK = 4;
+        public bool IsExtra(int index) =>
+            Extras != null && index >= 0 && index < Count && Levels[index].Block != null && Extras.Contains(Levels[index].Block);
+
+        /// <summary>
+        /// How many entries the campaign holds: the entries ahead of the first Extras one, and the whole set where it
+        /// names no <see cref="Extras"/>. The campaign's indices are <c>0 .. CampaignCount - 1</c>, which
+        /// <see cref="Load"/> guarantees by refusing a campaign entry behind an Extras one.
+        /// </summary>
+        [JsonIgnore]
+        public int CampaignCount
+        {
+            get
+            {
+                if (Extras == null || Extras.Count == 0) return Count;
+
+                for (int i = 0; i < Count; i++)
+                    if (IsExtra(i)) return i;
+
+                return Count;
+            }
+        }
+
+        /// <summary>How many blocks the campaign is in: what "chapter 3 of 7" counts to.</summary>
+        [JsonIgnore]
+        public int CampaignBlockCount
+        {
+            get
+            {
+                int campaign = CampaignCount;
+                return campaign == 0 ? 0 : BlockNumber(campaign - 1);
+            }
+        }
+
+        /// <summary>
+        /// The part of the set <paramref name="index"/> stands in, the campaign or the Extras: its first entry and how many
+        /// it holds. What a count shown to the player, a level's number and "is there a next level" are taken in, so the
+        /// campaign ends on its own last level and an Extras level is not "level 71".
+        /// </summary>
+        public void PartRange(int index, out int first, out int count)
+        {
+            int campaign = CampaignCount;
+
+            if (IsExtra(index)) { first = campaign; count = Count - campaign; }
+            else { first = 0; count = campaign; }
+        }
+
+        /// <summary>Where <paramref name="index"/> stands in its part (<see cref="PartRange"/>), counting from 0.</summary>
+        public int PlaceInPart(int index)
+        {
+            PartRange(index, out int first, out _);
+            return index - first;
+        }
+
+        /// <summary>
+        /// Whether a level follows <paramref name="index"/> <b>in its own part</b>: the campaign's last level has none, so
+        /// its result offers no "next" and play never runs on from the campaign into the Extras.
+        /// </summary>
+        public bool HasNextInPart(int index)
+        {
+            if (index < 0 || index >= Count) return false;
+
+            PartRange(index, out int first, out int count);
+            return index + 1 < first + count;
+        }
+
+        /// <summary>Which block of its part <paramref name="index"/> is in, counting from 1, as <see cref="BlockNumber"/> does for the whole set.</summary>
+        public int BlockNumberInPart(int index) =>
+            IsExtra(index) ? BlockNumber(index) - CampaignBlockCount : BlockNumber(index);
+
+        /// <summary>How many blocks the part <paramref name="index"/> stands in holds.</summary>
+        public int BlockCountInPart(int index) =>
+            IsExtra(index) ? BlockCount - CampaignBlockCount : CampaignBlockCount;
+
+        #endregion
+
+        #region The tools' grants
+
+        /// <summary>
+        /// The first entry of the block <see cref="PrismFrom"/> names: the level the Prism arrives on (#1273), or -1 in a set
+        /// that names none. The Prism turns the loaded ball into a rainbow ball, which takes the colour that completes a
+        /// group where it lands. It stands where the Swap stood until 2026-11-30: a second outside player called the Swap
+        /// useless ("a ball with nowhere to go is not wanted next turn either"), and the owner's own wish for it was a tool
+        /// that picks the colour that is best now.
+        /// </summary>
+        [JsonIgnore]
+        public int PrismFromIndex
+        {
+            get
+            {
+                if (string.IsNullOrWhiteSpace(PrismFrom)) return -1;
+
+                for (int i = 0; i < Count; i++)
+                    if (Levels[i].Block == PrismFrom) return i;
+
+                return -1;
+            }
+        }
 
         /// <summary>How many Prism charges a level that offers it starts with (the owner, 2026-11-30: three for now).</summary>
         public const int PRISM_CHARGES = 3;
 
         /// <summary>
         /// How many Prism charges the level at <paramref name="index"/> starts with (#1273): <see cref="PRISM_CHARGES"/>
-        /// from <see cref="PRISM_FROM_BLOCK"/> on, none before it, and none in an index outside the set or in a set that
-        /// names no blocks (where "the fourth chapter" has no meaning). A rule of the campaign's shape rather than a
-        /// property of each level file, so no level was touched, LevelGen writes nothing new and a level file can still
-        /// be moved between chapters. Never carried over to the next level.
+        /// from <see cref="PrismFromIndex"/> on, none before it, and none in an index outside the set or in a set that
+        /// names no <see cref="PrismFrom"/>. A rule of the campaign's shape rather than a property of each level file, so
+        /// no level was touched and a level file can still be moved between chapters. Never carried over to the next level.
+        /// <para>
+        /// ⚠ <b>What the set grants, not what a session holds</b>: an Extras level stands behind the whole campaign, so
+        /// this hands it every tool, and <see cref="CampaignRules.PrismChargesAt"/> is what a session asks, which hands
+        /// an Extras level only the tools the player has reached in the campaign.
+        /// </para>
         /// </summary>
-        public int PrismChargesAt(int index) =>
-            index >= 0 && index < Count && HasBlocks && BlockNumber(index) >= PRISM_FROM_BLOCK ? PRISM_CHARGES : 0;
+        public int PrismChargesAt(int index)
+        {
+            int from = PrismFromIndex;
+            return from >= 0 && index >= from && index < Count ? PRISM_CHARGES : 0;
+        }
 
         /// <summary>What an entry's <see cref="LevelSetEntry.Teaches"/> says on the Cut's lesson level (#692).</summary>
         public const string TEACHES_CUT = "cut";
@@ -337,7 +553,8 @@ namespace Prazsky.BS3D.Levels
         /// <summary>
         /// How many Cut charges the level at <paramref name="index"/> starts with (#213): one from the Cut's lesson level
         /// on (<see cref="CutLessonIndex"/>), none before it, and none outside the set or in a set that names no lesson
-        /// level. Never carried over to the next level.
+        /// level. Never carried over to the next level. As <see cref="PrismChargesAt"/>, this is what the set grants: a
+        /// session asks <see cref="CampaignRules.CutChargesAt"/>.
         /// <para>
         /// ⚠ <b>The lesson level's own Cut is that level's, not the campaign's</b>: whatever later decides how many Cuts a
         /// player holds (a stock chosen before a level, #990) may change every level after it and must leave the lesson

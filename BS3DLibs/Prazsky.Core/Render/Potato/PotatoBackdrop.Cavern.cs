@@ -157,7 +157,7 @@ namespace Prazsky.Core.Render
         /// The cavern's lamps at <paramref name="time"/> (#1044, <see cref="Lamps"/>): the desktop's arena lights to the figure
         /// (<c>CavernBackdrop.ArenaLights</c>), the clusters within <see cref="CavernBackdrop.ARENA_LIGHT_REACH"/> of the axis,
         /// four at most, in their own colour on their prisms' breath, reaching the island. Here they light the hall round
-        /// them as well, at the vertex. ⚠ A lamp is about 0.15 ms at native on Grotto (level 56 until #1278), every vertex of every draw (the
+        /// them as well, at the vertex. ⚠ A lamp is about 0.15 ms at native on Grotto (level 46 until #1278), every vertex of every draw (the
         /// cluster's balls the most): the three nearest of the other clusters as the desktop's wall lights cost 0.45 more.
         /// </summary>
         private static int CavernLamps(CavernSceneConfig config, CavernChamber chamber, int[] nearest, float time,

@@ -343,6 +343,10 @@ namespace BS3D
         internal bool Extras { get; private set; }
         internal string Jukebox { get; private set; }
 
+        //Testing only: the unfinished chapters' picker at boot, over Extras (#1387), "unfinished" or "unfinished=<chapter>"
+        //as "pick" takes its chapter. Null means the argument was absent.
+        internal string Unfinished { get; private set; }
+
         //"benchmark" opens Extras > Benchmark at boot and starts it (#988): one command to run it on a machine nobody is
         //sitting at, or on one we do not own; the result is the [bench] lines and Benchmark.json
         internal bool Benchmark { get; private set; }
@@ -400,7 +404,7 @@ namespace BS3D
         internal bool Result { get; private set; }
 
         //Testing only: make that result page a BLOCK milestone rather than an ordinary clear (#184). A block
-        //is finished only when every level of a five-level chapter is cleared, so where a single clear merely
+        //is finished only when every level of a ten-level chapter is cleared, so where a single clear merely
         //cannot be scripted, this cannot be reached at all without playing the campaign.
         internal bool BlockDone { get; private set; }
         internal bool Lost { get; private set; }
@@ -411,7 +415,7 @@ namespace BS3D
         internal int? FinaleMessage { get; private set; }
 
         //Testing only: start the campaign's closing confetti (#215). Reaching it honestly means clearing the
-        //last level of the whole set, which is further out of a script's reach than a block milestone is.
+        //last level of the campaign, which is further out of a script's reach than a block milestone is.
         internal bool Confetti { get; private set; }
 
         //Testing only: the rating the "result" page reports, and so which of the four trophy cups it
@@ -796,7 +800,7 @@ namespace BS3D
             //neither screenshotted nor measured — the same reason autoshoot and aimshoot exist.
             Row.Flag("celebrate", o => o.Celebrate = true),
             //"confetti" starts the campaign's closing fall (#215) — one step further along that reasoning
-            //than "blockdone": a block milestone needs five levels played, this needs the whole campaign.
+            //than "blockdone": a block milestone needs ten levels played, this needs the whole campaign.
             Row.Flag("confetti", o => o.Confetti = true),
             //"stars=<0..4>" rates that result page, which is the only way to see the other three trophy
             //cups (#183): reaching a four-star clear honestly means being good at the game, not scripting it.
@@ -877,8 +881,9 @@ namespace BS3D
             Row.Flag("birthday", o => o.Birthday = true),
             //"play" skips the front end into the first level, so a session's figures can be measured at all.
             Row.Flag("play", o => o.Play = true),
-            //"level=<n|name>" does the same for any entry of the set — its 1-based place, as the title bar
-            //numbers it, or its name. "play" reaches the first level only, which is the lightest one there
+            //"level=<n|name>" does the same for any entry of the set — its 1-based place in the whole set (the
+            //number the title bar shows for a campaign level; an Extras level is shown numbered within the Extras
+            //and stands 70 further on, #1387), or its name. "play" reaches the first level only, which is the lightest one there
             //is, so a frame with a real cluster in it could not be measured at all: #167 asked for a level
             //"near the shipped set's 959-ball end" and there was no way to ask for one.
             Row.Text("level", (o, v) => o.Level = v),
@@ -893,11 +898,11 @@ namespace BS3D
             //end-of-level moment, fireworks and all, over an arena that goes out of focus behind it.
             Row.Flag("result", o => o.Result = true),
             //"blockdone" makes that page a BLOCK milestone rather than an ordinary clear (#184). One step
-            //further along the same reasoning: finishing a block needs every level of a five-level chapter
+            //further along the same reasoning: finishing a block needs every level of a ten-level chapter
             //cleared, so unlike a single clear it cannot be reached in a scripted run at all.
             Row.Flag("blockdone", o => o.BlockDone = true),
             //"campaigndone" makes that page the CAMPAIGN's ending (#880): CAMPAIGN COMPLETE across the frame and one message
-            //before the page, as the last level's clear gives them. Reaching that honestly means every level of the set
+            //before the page, as the last level's clear gives them. Reaching that honestly means every level of the campaign
             //cleared, further out of a script's reach than "blockdone" is. "finalemessage=<n>" pins which message (1-based).
             Row.Flag("campaigndone", o => o.CampaignDone = true),
             Row.Int("finalemessage", (o, v) => o.FinaleMessage = v - 1, v => v > 0),
@@ -971,6 +976,11 @@ namespace BS3D
             //"extras" and "jukebox[=<chapter>[:play]]" open those pages at boot (#704) - about's wall, and the Jukebox's
             //bars are only worth a shot while a recording plays, which takes presses nobody is there to make
             Row.Flag("extras", o => o.Extras = true),
+            //"unfinished[=<chapter>]" opens Extras > Unfinished Chapters at boot (#1387), on that chapter of the seven: pick's
+            //reasoning, for the page two presses deeper. pickfocus= and picktap= reach its tiles as they reach the picker's,
+            //by the level's place in the whole set (71 is the first of them)
+            Row.Flag("unfinished", o => o.Unfinished = string.Empty),
+            Row.Text("unfinished", (o, v) => o.Unfinished = v),
             Row.Flag("benchmark", o => o.Benchmark = true),
             Row.Text("benchmark", (o, v) => o.Benchmark = o.BenchmarkPageOnly = true, v => v == "page"),
             Row.Flag("benchmarkplay", o => o.Benchmark = o.BenchmarkPlayOnly = true),

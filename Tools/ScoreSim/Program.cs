@@ -36,6 +36,13 @@ namespace BS3D.Tools.ScoreSim
     /// client computes, so the two cannot disagree about which board a clear belongs to.
     /// </para>
     /// <para>
+    /// <b>The campaign is what it gates and what the table lists (#1387).</b> The levels of the set's Extras chapters
+    /// (<see cref="LevelSet.Extras"/>: unfinished work that is no part of the game) are rated and printed after the
+    /// campaign's, under their own heading, and a wrong rating there is said and fails nothing: they are not tuned, and
+    /// a scoring rule is not held back by them. They are left out of the <c>--ceilings</c> table, so the score service
+    /// knows no board for them, which is the service's half of "nothing is sent for an Extras level".
+    /// </para>
+    /// <para>
     /// <b>And with <c>--stats [Stats.json]</c> it prints a save's play counts instead (#709)</b> — no run is simulated: the
     /// starts, retries, clears, losses by cause, quits and skips the game counted per level, in play order, with each rate's
     /// counts beside it, so the owner's playtests and the machines' saves inform the level tuning with no server involved.
@@ -185,21 +192,40 @@ namespace BS3D.Tools.ScoreSim
             Console.WriteLine("level        balls shots  par |   4 shots      8         16      slow     | budget-1    sloppy  | ceiling best/ceil min");
 
             bool ok = true;
+            int extrasWrong = 0;
 
-            foreach (Playable level in levels) ok &= Report(level, ceilingScale);
+            foreach (Playable level in levels)
+                if (!level.Extra) ok &= Report(level, ceilingScale);
+
+            //The Extras' unfinished chapters (#1387): rated by the same runs, so a rule that turns their stars upside down is
+            //seen, and gating nothing, since nobody tunes them and they are on no board
+            if (levels.Exists(level => level.Extra))
+            {
+                Console.WriteLine();
+                Console.WriteLine("The Extras' unfinished chapters (reported, not gated; on no board and in no ceilings table):");
+
+                foreach (Playable level in levels)
+                    if (level.Extra && !Report(level, ceilingScale)) extrasWrong++;
+            }
 
             ok &= CheckGates();
 
             Console.WriteLine();
             Console.WriteLine(ok
-                ? "All levels rate the right way round, every run is under its ceiling, and no unlock gate is too steep."
-                : "At least one level rates WRONGLY, reaches its ceiling or is gated too steeply — see above.");
+                ? "All the campaign's levels rate the right way round, every run is under its ceiling, and no unlock gate is too steep."
+                : "At least one of the campaign's levels rates WRONGLY, reaches its ceiling or is gated too steeply — see above.");
+
+            if (extrasWrong > 0)
+                Console.WriteLine($"{extrasWrong} level(s) of the Extras' unfinished chapters rate wrongly or reach their ceiling (said above; not a failure).");
 
             if (ceilingsPath != null)
             {
-                //Written even when a gate failed, so the table can be looked at — the exit code is what refuses it
-                WriteCeilings(levels, ceilingsPath);
-                Console.WriteLine($"Wrote {levels.Count} ceilings (rules v{ScoreKeeper.RulesVersion}) to {Path.GetFullPath(ceilingsPath)}");
+                //Written even when a gate failed, so the table can be looked at — the exit code is what refuses it.
+                //The campaign's levels alone (#1387): a level left out is one the service has no board for
+                List<Playable> ranked = levels.FindAll(level => !level.Extra);
+                WriteCeilings(ranked, ceilingsPath);
+                Console.WriteLine($"Wrote {ranked.Count} ceilings (rules v{ScoreKeeper.RulesVersion}) to {Path.GetFullPath(ceilingsPath)}"
+                    + (ranked.Count < levels.Count ? $"; {levels.Count - ranked.Count} Extras level(s) left out" : ""));
             }
 
             return ok ? 0 : 1;
@@ -404,9 +430,10 @@ namespace BS3D.Tools.ScoreSim
         }
 
         /// <summary>
-        /// THE UNLOCK GATES (#1045): no entry of the set may ask for more than <see cref="GateStarsPerLevel"/> stars for every
+        /// THE UNLOCK GATES (#1045): no entry of the campaign may ask for more than <see cref="GateStarsPerLevel"/> stars for every
         /// entry before it — see that constant for why — beyond the one star the second entry asks for whatever the ramp says.
-        /// Every entry, budgeted or not: a gate locks a sandbox as surely as a level.
+        /// Every entry of the campaign, budgeted or not: a gate locks a sandbox as surely as a level. An Extras entry has no
+        /// gate to check (<c>LevelSet.Load</c> refuses one, #1387).
         /// </summary>
         private static bool CheckGates()
         {
@@ -428,7 +455,7 @@ namespace BS3D.Tools.ScoreSim
             return ok;
         }
 
-        /// <summary>Every entry of the set in play order, with its unlock gate, for <see cref="CheckGates"/>.</summary>
+        /// <summary>Every entry of the campaign in play order, with its unlock gate, for <see cref="CheckGates"/>.</summary>
         private static readonly List<(int Position, string Name, int? MinStars)> _gates = new();
 
         /// <summary>
@@ -511,12 +538,15 @@ namespace BS3D.Tools.ScoreSim
                 return playable;
             }
 
+            //The campaign's entries alone (#1387): an Extras level has no gate (LevelSet.Load refuses one that has)
             _gates.Clear();
-            for (int i = 0; i < set.Levels.Count; i++)
+            for (int i = 0; i < set.CampaignCount; i++)
                 _gates.Add((i, set.DisplayName(i), set.Levels[i].MinStars));
 
-            foreach (LevelSetEntry entry in set.Levels)
+            for (int index = 0; index < set.Levels.Count; index++)
             {
+                LevelSetEntry entry = set.Levels[index];
+
                 //An unlimited budget has no efficiency to rate and no completion bonus to earn, so there is
                 //nothing here to check — it is not a failure, it is a level the rating does not apply to.
                 if (entry.Shots is not > 0) continue;
@@ -536,7 +566,7 @@ namespace BS3D.Tools.ScoreSim
 
                 playable.Add(new Playable(entry.Name ?? entry.File, balls, entry.Shots.Value,
                     LevelIdentity.Of(entry, File.ReadAllBytes(path)), ScoreKeeper.ScoreCeiling(balls, entry.Shots.Value, entry.Par),
-                    MinimumShots(map), entry.Block, entry.Par));
+                    MinimumShots(map), entry.Block, entry.Par, set.IsExtra(index)));
             }
 
             return playable;
@@ -665,8 +695,9 @@ namespace BS3D.Tools.ScoreSim
             return floors;
         }
 
+        /// <param name="Extra">Whether the level is in one of the set's Extras chapters (#1387): reported, not gated, in no table.</param>
         private readonly record struct Playable(string Name, int Balls, int Shots, LevelIdentity Identity, int Ceiling,
-            int MinShots, string Block, int? Par);
+            int MinShots, string Block, int? Par, bool Extra);
 
         /// <summary>
         /// The ceiling table's file (#549), marked like every other file this project writes (<c>bs3d-levels</c>,

@@ -243,7 +243,8 @@ and 20 minutes into a continuous session, which said the spread was the level an
 - `scene=<city|sea|savanna|desert|mountain|meadow|neon|forest|space|dream|cavern|moon|outback|tropical|volcano|mars|storm>`, `sky=<1..22>` — pin the backdrop. The scene names are
   the Testbed's, so a script written against one executable drives the other.
 - `play` — skip the front end into the **first** level, and `level=<n|name>` into any other (its 1-based place
-  in the set, as the title bar numbers it, or its name: `level=Colossus`, `level=11`). **The front end is not
+  in the whole set, 1-140, or its name: `level=Colossus`, `level=11`; the title bar shows that number for a
+  campaign level, and numbers an Extras level within the Extras, 70 less). **The front end is not
   the game**: it has no cluster, no gun, no HUD and no simulation, and `docs/game-shell.md` names that blind
   spot for the adaptive probe too. A backdrop that clears 75 FPS empty says nothing about the same backdrop
   with 959 balls hanging over it, which is what #166 and #167 were each left unable to answer.

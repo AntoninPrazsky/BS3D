@@ -30,13 +30,24 @@ namespace BS3D.Tools.LevelGen
         /// </summary>
         private static readonly (string Name, int Size)[] BLOCKS =
         {
+            //THE CAMPAIGN IS SEVEN CHAPTERS (#1387, the owner's ruling of 2026-11-28 and 2026-12-19): the seven scenes
+            //he chose for v1.0, in the order they stood in among the fourteen. The first CAMPAIGN_BLOCKS rows are the
+            //campaign and the rows after them are the Extras, in the order THEY stood in: WriteLevelSet names those in
+            //the set's "extras", and LevelSet.Load refuses a campaign block behind an Extras one.
             //THE MEADOW IS TEN AGAIN (#649): #603's three sheets made it thirteen, and the owner cut the three
             //levels he named. Every block is ten once more; the table stays a table for #295's reason.
-            ("The Meadow", 10), ("The Gallery", 10), ("The Coil", 10), ("The Tower", 10),
-            //THE SILHOUETTES ARE INSERTED FIFTH (#491), between the Tower's violet dusk and the Reveal's cavern:
-            //the night the light ramp was missing between the two, under the aurora. See the designs array.
+            ("The Meadow", 10), ("The Coil", 10), ("The Tower", 10),
+            //THE SILHOUETTES STAND BETWEEN the Tower's violet dusk and the Reveal's cavern (#491): the night the light
+            //ramp was missing between the two, under the aurora.
             ("The Silhouettes", 10),
             ("The Reveal", 10),
+            //THE BIG TOP AND THE ARCADE CLOSE IT, and the Arcade's last level is the campaign's last word
+            //(CampaignRules.WouldCompleteCampaign). Which of the seven comes where by difficulty is #1263's to decide.
+            ("The Big Top", 10), ("The Arcade", 10),
+
+            //THE EXTRAS: the chapters of the scenes v1.0 does not use. The notes below are about the order they were
+            //given as part of the fourteen, which is the order they keep among themselves.
+            ("The Gallery", 10),
             ("The Quarry", 10),
             //THE ORDER AFTER THE QUARRY IS THE OWNER'S OF 2026-10-05: the Nebula and the Eruption stood side by side and
             //read as the same chapter twice - two dark, epic, heavy skies in a row - and the campaign should climb from
@@ -46,15 +57,37 @@ namespace BS3D.Tools.LevelGen
             //the Grid's puzzles, the Big Top's small hanging pieces and the Spectrum's dawn. So: the Quarry's moon, the
             //Grid's machine, the Nebula's void, the circus tent's lights between the void and the volcano, the
             //Eruption, and then the old ending untouched - the Spectrum's dawn, the Arcade's night, the Mirage's dream
-            //(which keeps the campaign's last word, #420). The first seven blocks do not move: the fourth
-            //is where the Prism arrives (LevelSet.PRISM_FROM_BLOCK) and holds the Cut's lesson level (CUT_LESSON),
-            //and the Quarry ends on Colossus. Every block from the sixth on carries all
-            //three, so no grant moved; the gates are a function of position (MinStarsAt) and a save survives by file.
-            //(The Grid had been inserted eleventh by #420 and the Big Top twelfth by #690; both rulings' one fixed
-            //point, the Mirage last, stands.)
-            ("The Grid", 10), ("The Nebula", 10), ("The Big Top", 10), ("The Eruption", 10),
-            ("The Spectrum", 10), ("The Arcade", 10), ("The Mirage", 10),
+            //(which kept the campaign's last word until #1387, #420). The Tower is where the Prism arrives (PRISM_FROM)
+            //and holds the Cut's lesson level (CUT_LESSON), and the Quarry ends on Colossus. The gates are a function of
+            //position (MinStarsAt) and a save survives by file.
+            //(The Grid had been inserted eleventh by #420 and the Big Top twelfth by #690.)
+            ("The Grid", 10), ("The Nebula", 10), ("The Eruption", 10),
+            ("The Spectrum", 10), ("The Mirage", 10),
         };
+
+        /// <summary>
+        /// How many of <see cref="BLOCKS"/>' rows are the campaign (#1387): the rows after them are the Extras, written
+        /// into the set's <c>extras</c>. An Extras level carries no unlock gate (it is always open) and is given the same
+        /// rules, par and file as it had in the campaign of fourteen, so its board key does not change; it is the game
+        /// that sends nothing for it.
+        /// </summary>
+        private const int CAMPAIGN_BLOCKS = 7;
+
+        /// <summary>
+        /// The block the Prism arrives with (#1273, the owner's ruling of 2026-11-30: the first chapter of tall levels),
+        /// written into the set as <c>prismFrom</c>. By name, as <see cref="CUT_LESSON"/> is: it was the fourth block's
+        /// number until #1387 took the Gallery out from in front of it.
+        /// </summary>
+        internal const string PRISM_FROM = "The Tower";
+
+        /// <summary>How many levels the block called <paramref name="name"/> holds: what <c>Main</c> cuts its arrays by.</summary>
+        internal static int SizeOf(string name)
+        {
+            foreach ((string block, int size) in BLOCKS)
+                if (block == name) return size;
+
+            throw new InvalidOperationException($"No block is called '{name}' (CampaignSet.BLOCKS)");
+        }
 
         /// <summary>
         /// The Cut's <b>lesson level</b> (#692, the owner's ruling of 2026-12-09), by its design's name: the Cut arrives on
@@ -97,15 +130,15 @@ namespace BS3D.Tools.LevelGen
         //Arcade's NEON (outrun, chiptune, electro) and the Mirage's MIRAGE (the dream). The briefs are in each
         //recording's sidecar in Research/AI-Music; the masters live outside the repository (see its README).
         //If the ear disagrees with a family, it is one constant here and a folder of files. Every level of the
-        //campaign is a design since #849 rebuilt the hand-drawn Colossus, so every level's music is pinned here.
+        //set is a design since #849 rebuilt the hand-drawn Colossus, so every level's music is pinned here.
 
         internal const string MUSIC_RINGS = "bloom";
         internal const string MUSIC_GALLERY = "mural";
         internal const string MUSIC_COIL = "ember";
         //The Tower plays NEBULA (#1270): the owner gave each of v1.0's seven scenes its music on 2026-11-30, the Mountains
-        //the family the Nebula chapter was written for, and that chapter plays it too until the set is rebuilt as the
-        //seven (#1263). Summit, the Tower's from #280 (bohemia's generated variations read as brass-band folk, a
-        //dechovka, to the owner on every mountain level), went to the Aurora: see MUSIC_SILHOUETTES
+        //the family the Nebula chapter was written for, and that chapter, an Extras one since #1387, plays it too.
+        //Summit, the Tower's from #280 (bohemia's generated variations read as brass-band folk, a dechovka, to the owner
+        //on every mountain level), went to the Aurora: see MUSIC_SILHOUETTES
         internal const string MUSIC_TOWER = "nebula";
         internal const string MUSIC_REVEAL = "nocturne";
         internal const string MUSIC_QUARRY = "lunar";
@@ -178,7 +211,8 @@ namespace BS3D.Tools.LevelGen
         /// <b>The Gallery — wound wool</b> (#311). The savanna is warm and golden and the block is ten drawn
         /// pictures; wool is the only soft material in the set, and a picture built out of yarn reads as
         /// something made by hand, which is what a wall of drawn symbols already is. It is also the gentlest
-        /// step after the opening chapter's glass, which suits the second chapter's place on the ramp.
+        /// step after the opening chapter's glass, which suited the second chapter's place on the ramp it stood in until
+        /// #1387 made it an Extras chapter.
         /// </summary>
         internal const BallStyle BALLS_GALLERY = BallStyle.Wool;
 
@@ -309,17 +343,18 @@ namespace BS3D.Tools.LevelGen
         /// Rewrites the set that orders the levels — since #194 as the <b>blocks of the <see cref="BLOCKS"/>
         /// table</b> rather than one flat ramp of fourteen, six of them since #207 added the desert, seven
         /// since #182 appended the Nebula, and ten since the Arcade, #253's Spectrum and #295's Eruption.
-        /// <b>The three flat sheets open the campaign (#603), Colossus closes the Quarry, and the campaign closes on the last
-        /// block's finale</b> — the campaign-complete celebration rides the set's last entry and moves with
+        /// <b>The three flat sheets open the campaign (#603), Colossus closes the Quarry, and the campaign closes on its last
+        /// block's finale</b> — the campaign-complete celebration rides the campaign's last entry and moves with
         /// it: Colossus's until #182, Garland's then (the owner moved the last word deliberately), Globe's,
-        /// Turbine's at #253, and Globe's again since #300 put the two cities in day order.
+        /// Turbine's at #253, Globe's again since #300 put the two cities in day order, Cairn's from #420 and Weave's
+        /// since #1387, when the Mirage left the campaign for the Extras.
         /// <para>
         /// <b>Every entry is a design</b> since #849 rebuilt Colossus, the one level this tool used to leave alone
         /// (hand-drawn, its file authored and only its entry placed here), so every level's rules, scene, music and
-        /// material are stated by its design. The arrays are runs of blocks in play order and an entry's position
-        /// runs on across them: the first holds the seven blocks from the Meadow to the Quarry, and each block after
-        /// the Quarry is an array of its own, so the order of those blocks is the order of the arguments — the
-        /// owner's reorder of 2026-10-05 was a reorder of arguments (see <see cref="BLOCKS"/>, which must agree).
+        /// material are stated by its design. The arrays are the blocks in play order and an entry's position
+        /// runs on across them: the campaign's seven, then the Extras' seven (#1387), each block an array of its own, so
+        /// the order of the blocks is the order of the arguments — the owner's reorder of 2026-10-05 was a reorder of
+        /// arguments (see <see cref="BLOCKS"/>, which must agree).
         /// </para>
         /// <para>
         /// The printout is grouped by block, because the block boundaries are the thing that has to be checked
@@ -329,7 +364,9 @@ namespace BS3D.Tools.LevelGen
         /// </summary>
         internal static LevelSet WriteLevelSet(params Design[][] blocks)
         {
-            LevelSet set = new() { Name = "Bubble Shooter 3D" };
+            LevelSet set = new() { Name = "Bubble Shooter 3D", PrismFrom = PRISM_FROM, Extras = new List<string>() };
+            for (int b = CAMPAIGN_BLOCKS; b < BLOCKS.Length; b++) set.Extras.Add(BLOCKS[b].Name);
+
             bool cutTaught = false;
 
             //Positions run on from one array to the next, so the block name and the unlock gate fall out of the
@@ -354,7 +391,8 @@ namespace BS3D.Tools.LevelGen
                         Shots = d.Shots,
                         CeilingStep = d.CeilingStep,
                         WildcardEvery = d.WildcardEvery,
-                        MinStars = MinStarsAt(index),
+                        //No gate on an Extras level: every one of them is open (LevelSet.Load refuses one that has a price)
+                        MinStars = InCampaign(index) ? MinStarsAt(index) : null,
                         Par = par,
                         Teaches = d.Name == CUT_LESSON ? LevelSet.TEACHES_CUT : null,
                     });
@@ -372,18 +410,19 @@ namespace BS3D.Tools.LevelGen
             LevelSet loaded = LevelSet.Load(path);
 
             Console.WriteLine();
-            Console.WriteLine($"=== {LevelSet.DefaultFileName}: {loaded.Count} levels in {BLOCKS.Length} blocks ===");
+            Console.WriteLine($"=== {LevelSet.DefaultFileName}: {loaded.CampaignCount} levels in {loaded.CampaignBlockCount} blocks,"
+                              + $" and {loaded.Count - loaded.CampaignCount} in {loaded.BlockCount - loaded.CampaignBlockCount} Extras blocks ===");
             for (int i = 0; i < loaded.Count; i++)
             {
                 if (BlockAt(i).Start == i)
-                    Console.WriteLine($"  --- block {loaded.BlockNumber(i)}/{loaded.BlockCount}"
+                    Console.WriteLine($"  --- {(loaded.IsExtra(i) ? "Extras block" : "block")} {loaded.BlockNumberInPart(i)}/{loaded.BlockCountInPart(i)}"
                                       + $" '{loaded.BlockName(i) ?? "unnamed"}' {DescribeBlock(loaded, i)}");
 
                 int gate = loaded.Levels[i].MinStars.GetValueOrDefault();
 
                 string teaches = loaded.Levels[i].Teaches == LevelSet.TEACHES_CUT ? ", teaches the Cut" : "";
                 Console.WriteLine($"  {i + 1,2}. {loaded.DisplayName(i),-12} {loaded.DescribeRules(i)}{teaches} ({parSources[i]})"
-                    + (gate > 0 ? $", unlocks at {gate} star(s)" : ", open from the start"));
+                    + (gate > 0 ? $", unlocks at {gate} star(s)" : loaded.IsExtra(i) ? ", always open" : ", open from the start"));
             }
 
             //The set as the game will read it, handed back for the sag gate — which is priced off each
@@ -416,6 +455,15 @@ namespace BS3D.Tools.LevelGen
 
         /// <inheritdoc cref="BlockAt"/>
         private static string BlockNameAt(int index) => BlockAt(index).Name;
+
+        /// <summary>Whether the entry at <paramref name="index"/> falls in one of the first <see cref="CAMPAIGN_BLOCKS"/> blocks.</summary>
+        private static bool InCampaign(int index)
+        {
+            int end = 0;
+            for (int b = 0; b < CAMPAIGN_BLOCKS; b++) end += BLOCKS[b].Size;
+
+            return index < end;
+        }
 
         /// <summary>
         /// One block's scene, dome, theme and ball style, read off the <b>level files the game will actually load</b> rather
@@ -458,7 +506,7 @@ namespace BS3D.Tools.LevelGen
         }
 
         /// <summary>
-        /// The unlock ramp, a function of the entry's <b>position in the set</b> rather than of any design —
+        /// The unlock ramp, a function of the entry's <b>position in the campaign</b> rather than of any design —
         /// which level a gate guards is a property of the order, and a design moved in the order should carry
         /// its new place's gate, not its old one. In the campaign's star currency (see
         /// <c>Prazsky.BS3D.Scoring.StarRating</c>): the opener is free, the second level asks only that

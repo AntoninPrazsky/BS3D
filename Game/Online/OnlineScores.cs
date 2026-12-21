@@ -20,7 +20,8 @@ namespace BS3D.Online
 {
     /// <summary>
     /// The game's side of the online score boards (#546, the decisions and the contract in #542): every cleared
-    /// level goes to the score service, <b>off the frame</b>, and <b>survives the service being away</b> — and
+    /// level of the campaign (never of the Extras' unfinished chapters, #1387) goes to the score service, <b>off the
+    /// frame</b>, and <b>survives the service being away</b> — and
     /// since #548 the player's two requests of it besides, a new nickname and the removal of everything they sent.
     /// <para>
     /// <b>Every submission is written to <c>Outbox.json</c> before it is sent</b>, and leaves it only when the
@@ -168,6 +169,29 @@ namespace BS3D.Online
         private readonly Task _previous;
         private readonly Task _worker;
 
+        /// <summary>
+        /// The files that are on <b>no board</b> (#1387): the levels of the Extras' unfinished chapters, which are no part of
+        /// the game. The owner's ruling of 2026-12-19: they never count towards the boards and nothing is sent for them. A
+        /// task because the game learns it after this client has started (it reads the level set in LoadContent, the
+        /// client starts in the constructor): <b>the worker waits for it before it reads the outbox</b>, so a clear or a
+        /// row of play counts an older build queued for a level since moved to the Extras is dropped there and never sent.
+        /// <para>
+        /// The session marks its own run and hands nothing over for such a level (<c>LevelRun.OffTheBoards</c>); the doors
+        /// here refuse one all the same (<see cref="IsOffBoards"/>), so that a caller added later is not the one place the
+        /// rule does not hold.
+        /// </para>
+        /// </summary>
+        private readonly Task<IReadOnlySet<string>> _offBoards;
+
+        private static readonly IReadOnlySet<string> EveryFileOnABoard = new HashSet<string>();
+
+        /// <summary>
+        /// Whether <paramref name="file"/> is a level on no board (<see cref="_offBoards"/>). False until the game has said
+        /// which are, which is before any level can be played.
+        /// </summary>
+        internal bool IsOffBoards(string file) =>
+            file != null && _offBoards.IsCompletedSuccessfully && _offBoards.Result.Contains(file);
+
         private readonly ConcurrentQueue<ScoreSubmission> _incoming = new();
         private readonly ConcurrentQueue<LevelPlayCounts> _incomingStats = new();
         private readonly ConcurrentQueue<OnlineAnswer> _answers = new();
@@ -208,12 +232,14 @@ namespace BS3D.Online
         private long _statsTriedAt;
         private long _statsNotBefore;
 
-        private OnlineScores(bool on, Uri server, OnlineIdentity identity, string outboxPath, Task previous, StatsSchedule schedule)
+        private OnlineScores(bool on, Uri server, OnlineIdentity identity, string outboxPath, Task previous, StatsSchedule schedule,
+            Task<IReadOnlySet<string>> offBoards)
         {
             Server = server;
             _identity = identity;
             _outboxPath = outboxPath;
             _previous = previous ?? Task.CompletedTask;
+            _offBoards = offBoards ?? Task.FromResult(EveryFileOnABoard);
             _consent = on;
             _schedule = schedule ?? StatsSchedule.Default;
 
@@ -264,8 +290,10 @@ namespace BS3D.Online
         /// <param name="previous">The worker of the client this one replaces, which is waited for before this
         /// one touches the outbox — see <see cref="Stop"/>.</param>
         /// <param name="schedule">When the play counts may go (#709); the game's own unless a test names one.</param>
+        /// <param name="offBoards">The files on no board (#1387), once the game knows them: the worker waits for it. None
+        /// when not given.</param>
         internal static OnlineScores Start(GameSettings settings, OnlineIdentity identity, string outboxPath, Task previous = null,
-            StatsSchedule schedule = null)
+            StatsSchedule schedule = null, Task<IReadOnlySet<string>> offBoards = null)
         {
             bool usable = identity != null && identity.IsUsable;
             bool resolved = TryResolveServer(settings, out Uri server, out string serverProblem, out bool named);
@@ -286,7 +314,7 @@ namespace BS3D.Online
                     + $" game {BuildVersion.Name}, rules v{ScoreKeeper.RulesVersion}"
                     + (named ? ", server named by the settings" : ", the built-in server"));
 
-            return new OnlineScores(on, resolved ? server : null, usable ? identity : null, outboxPath, previous, schedule);
+            return new OnlineScores(on, resolved ? server : null, usable ? identity : null, outboxPath, previous, schedule, offBoards);
         }
 
         /// <summary>
@@ -297,7 +325,7 @@ namespace BS3D.Online
         /// </summary>
         internal ScoreSubmission NewSubmission(LevelIdentity level, int score, int stars, int shotsUsed, float seconds)
         {
-            if (!Enabled || level == null) return null;
+            if (!Enabled || level == null || IsOffBoards(level.File)) return null;
 
             return new ScoreSubmission
             {
@@ -320,7 +348,7 @@ namespace BS3D.Online
         /// </summary>
         internal void Submit(ScoreSubmission submission)
         {
-            if (!Enabled || submission == null) return;
+            if (!Enabled || submission == null || IsOffBoards(submission.Level?.File)) return;
 
             _incoming.Enqueue(submission);
             _wake.Release();
@@ -334,7 +362,7 @@ namespace BS3D.Online
         /// </summary>
         internal void SubmitStats(LevelPlayCounts change)
         {
-            if (!Enabled || change == null) return;
+            if (!Enabled || change == null || IsOffBoards(change.File)) return;
 
             LevelPlayCounts sent = change.Copy();
             sent.StartsToFirstClear = 0;
@@ -482,12 +510,12 @@ namespace BS3D.Online
 
             return new[]
             {
-                ("Sent", "With online scores on, for each level you clear, and your best attempt at one you have not cleared "
+                ("Sent", "With online scores on, for each campaign level you clear, and your best attempt at one you have not cleared "
                     + "yet: your nickname, a random player id, the level, its score, stars, shots, time and the game’s version."),
                 ("Where", $"{host}."),
                 ("Added there", "When it arrived and a hashed network address."),
                 ("Delete", "Remove scores deletes all of it."),
-                ("Play counts", "Each level’s starts, retries, clears, losses, quits, skips, shots and time go there too, sent and "
+                ("Play counts", "Each campaign level’s starts, retries, clears, losses, quits, skips, shots and time go there too, sent and "
                     + "stored without your id or name, so Remove scores cannot find them."),
                 ("Benchmark", "The benchmark (Extras) runs only with online scores on, and a finished one sends its figures and "
                     + (phone ? "your phone’s" : "your computer’s") + " specification there too, without your id or name."),
@@ -515,6 +543,10 @@ namespace BS3D.Online
 
             try
             {
+                //Nothing is read or sent before the game has said which files are on no board (#1387): the outbox may hold
+                //what an older build queued for a level that has since moved to the Extras
+                await _offBoards.WaitAsync(stop);
+
                 //Consent withdrawn (#709): the counts queued while it was on never go
                 if (!_consent) DropQueuedStats();
 
@@ -1471,7 +1503,46 @@ namespace BS3D.Online
                 foreach (ScoreSubmission waiting in submissions)
                     if (file.Held.TryGetValue(waiting.SubmissionId, out int holds) && holds > 0) _holds[waiting.SubmissionId] = holds;
 
+            DropOffBoards(submissions);
+
             return submissions;
+        }
+
+        /// <summary>
+        /// Takes out of the outbox just read whatever waits for a level on no board (#1387): the clears, and the rows of both
+        /// batches of play counts. A build from before the Extras queued them when those levels were the campaign's; the
+        /// owner's ruling is that nothing is sent for them. Written back at once, so they are gone from the file too.
+        /// </summary>
+        private void DropOffBoards(List<ScoreSubmission> submissions)
+        {
+            int clears = submissions.RemoveAll(waiting => IsOffBoards(waiting?.Level?.File));
+
+            int rows = 0;
+            if (_statsSending != null)
+            {
+                rows += _statsSending.Levels.RemoveAll(level => IsOffBoards(level.File));
+                if (_statsSending.Levels.Count == 0) _statsSending = null;
+            }
+
+            if (_statsOpen != null)
+            {
+                rows += _statsOpen.Levels.RemoveAll(level => IsOffBoards(level.File));
+                if (_statsOpen.Levels.Count == 0) _statsOpen = null;
+            }
+
+            if (clears == 0 && rows == 0) return;
+
+            //A hold whose clear is gone counts nothing, as at the load above
+            List<Guid> gone = null;
+            foreach (Guid held in _holds.Keys)
+                if (!submissions.Exists(waiting => waiting.SubmissionId == held)) (gone ??= new List<Guid>()).Add(held);
+            if (gone != null)
+                foreach (Guid held in gone) _holds.Remove(held);
+
+            Console.WriteLine($"[online] Dropped from the outbox: {clears} clear(s) and {rows} row(s) of play counts for levels of the"
+                + " Extras' unfinished chapters, which are on no board");
+
+            SaveOutbox(submissions);
         }
 
         /// <summary>

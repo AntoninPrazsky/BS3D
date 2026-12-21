@@ -4,13 +4,13 @@ What is written to disk and what edits, checks and generates it: the map, level 
 
 ## Sub-documents
 
-- [Map, level and level-set formats](formats-and-tools/level-formats.md): JSON fields, versions, leniencies, set entries, blocks, `LevelIdentity`.
+- [Map, level and level-set formats](formats-and-tools/level-formats.md): JSON fields, versions, leniencies, set entries, blocks, the campaign and the Extras (`extras`, `prismFrom`), `LevelIdentity`.
 - [Player files](formats-and-tools/player-files.md): `Progress.json`, `Settings.json`, `Online.json`, `Outbox.json`, `Stats.json`, `Notes/`, `Cache/`; `AtomicFile`.
-- [The level generator](formats-and-tools/levelgen.md): LevelGen's command line, layout, the fourteen blocks, the unlock ramp.
+- [The level generator](formats-and-tools/levelgen.md): LevelGen's command line, layout, the campaign's seven blocks and the Extras' seven, the unlock ramp.
 - [What LevelGen refuses](formats-and-tools/levelgen-gates.md): every static gate with its reason; kinding.
 - [LevelGen's probes](formats-and-tools/levelgen-probes.md): sag, play (what a level is like to play, in figures), shortest clear, arrival, cuts, drop cinematic.
 - [Designing levels](formats-and-tools/levelgen-design-lessons.md): the traps each block taught.
-- [The score simulator](formats-and-tools/score-sim.md): ScoreSim's refusals and the ceilings table.
+- [The score simulator](formats-and-tools/score-sim.md): ScoreSim's refusals (the campaign's) and the ceilings table (the campaign's seventy).
 - [The logic tests](formats-and-tools/logic-tests.md): what each family of `Tests/BS3D.Tests` guards.
 - [The music bakery](formats-and-tools/music-bake.md): MusicBake's modes, checks, exit codes.
 - [The semantic search](formats-and-tools/semantic-search.md): usage (run it before filing an issue) and how far to trust it.

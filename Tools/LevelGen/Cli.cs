@@ -280,7 +280,11 @@ namespace BS3D.Tools.LevelGen
             //drawn in three inks and two, so neither has the single big payoff that makes the shipped three
             //gentle, and the block's best single shot falls 40 %, 21 %, 9 % across its last three levels. The lull
             //was real; five gentle levels would still be one.
-            Design[] designs =
+            //
+            //THE SEVEN BLOCKS BELOW ARE LISTED AS THE CAMPAIGN OF FOURTEEN PLAYED THEM, and since #1387 two of them, the
+            //Gallery and the Quarry, are Extras: the array is cut into its blocks under it (`Block`), and the order the
+            //set is written in is the order of WriteLevelSet's arguments, the campaign's seven first.
+            Design[] firstSeven =
             {
                 //1. THE MEADOW - "Rings". Solids of revolution in concentric shells or angular sectors: every
                 //colour is a plate of dozens, so one matching ball takes a whole shell. The block that teaches
@@ -336,7 +340,7 @@ namespace BS3D.Tools.LevelGen
                 //since #736, each hung from the glass its own way (a screen, its own crown, a shoulder, a lid, a
                 //board, a stock), and the chapter the campaign's first glass is met in: the Umbrella's rain,
                 //the level after the Fish whose card is the Cut, so one new thing arrives a level. INSERTED rather
-                //than appended - the Mirage keeps the campaign's last word (#420's ruling) - and inserted HERE
+                //than appended - the Mirage keeps the set's last word (#420's ruling; the campaign's, until #1387) - and inserted HERE
                 //because it is the night between the Tower's dusk and the Reveal's cavern, and the breather after
                 //the Tower's long climbs. Fish opens (one ink, the figure swelling out of its screen), Anchor
                 //closes. Every gate after it moves up twenty stars, which MinStarsAt does by position and a save
@@ -454,7 +458,8 @@ namespace BS3D.Tools.LevelGen
             //WriteLevelSet.
             Design[] spectrum = { Icicle(), Pinecone(), Hourglass(), Kiln(), Trellis(), Pleat(), Totem(), Girandole(), Turbine(), Bolt() };
 
-            //13. THE NEON CITY - "The Arcade" - the campaign's last block from #300 until the Mirage took the last word. Five HOLLOW pixel-art
+            //13. THE NEON CITY - "The Arcade" - the campaign's last block from #300 until the Mirage took the last word, and again
+            //since #1387 took the Mirage out to the Extras. Five HOLLOW pixel-art
             //solids: the Gallery's drawn symbols given a third dimension, wrapped onto a die, a stepped
             //temple, a slot reel, a donut and a globe, so a level's picture is read by walking the gun round
             //it. Every one is framed whole, which is the deliberate opposite of the tall blocks before it -
@@ -483,7 +488,7 @@ namespace BS3D.Tools.LevelGen
             //Its designs live in their own array for the same reason the Nebula's do - see WriteLevelSet.
             Design[] arcade = { Ziggurat(), Trophy(), Reel(), Spiral(), Tetra(), Donut(), Twist(), Orb(), Ghost(), Weave() };
 
-            //14. THE DREAM - "The Mirage" (#323/#325), THE CAMPAIGN'S LAST BLOCK, and the first chapter in
+            //14. THE DREAM - "The Mirage" (#323/#325), THE SET'S LAST BLOCK (an Extras one since #1387), and the first chapter in
             //the game whose subject is a RULE rather than a shape. Ten levels, and they are two fives: the
             //first five hang the TRANSPARENT ball - the shell with no colour in it until a shot lands beside
             //it and gives it one - and the last five hang the ROCK, which takes no colour ever and which no
@@ -518,7 +523,7 @@ namespace BS3D.Tools.LevelGen
             //that the chapter's first shot teaches the glass. It is a cost and not a wash, so it is written
             //into both designs - Trefoil is glass too and teaches it a level later. KEYSTONE PULLED FORWARD
             //to second of the rock five ("clears very quickly by shooting upward"), and CAIRN CLOSES THE
-            //BLOCK AND THE CAMPAIGN where Obsidian did: the owner's note on Obsidian was "very simple level,
+            //BLOCK AND THE SET (the campaign, until #1387) where Obsidian did: the owner's note on Obsidian was "very simple level,
             //I don't know if it should be last. Probably not!", and the tool reads it the loosest in the
             //block at 2.94 shots a group against Cairn's 1.76. Cairn is also the level whose own doc asks
             //for "bookkeeping of a kind nothing before it has asked for" - four chambers, each with the
@@ -559,8 +564,26 @@ namespace BS3D.Tools.LevelGen
                 Anvil(), Keystone(), Seam(), Obsidian(), Cairn(),
             };
 
+            //THE FIRST SEVEN, CUT INTO THEIR BLOCKS in the order the array lists them, by the sizes CampaignSet states:
+            //the blocks' designs stand in one array for the reasons written over it, and the set no longer plays them in
+            //that order (#1387)
+            int cut = 0;
+            Design[] Block(string name)
+            {
+                Design[] block = firstSeven[cut..(cut + CampaignSet.SizeOf(name))];
+                cut += block.Length;
+                return block;
+            }
+
+            Design[] meadow = Block("The Meadow"), gallery = Block("The Gallery"), coil = Block("The Coil"),
+                     tower = Block("The Tower"), silhouettes = Block("The Silhouettes"), reveal = Block("The Reveal"),
+                     quarry = Block("The Quarry");
+
+            if (cut != firstSeven.Length)
+                throw new InvalidOperationException($"The first seven blocks hold {firstSeven.Length} designs and their sizes add up to {cut}");
+
             bool ok = true;
-            foreach (Design design in designs) ok &= LevelEmitter.Emit(design);
+            foreach (Design design in firstSeven) ok &= LevelEmitter.Emit(design);
             foreach (Design design in nebula) ok &= LevelEmitter.Emit(design);
             foreach (Design design in volcano) ok &= LevelEmitter.Emit(design);
             foreach (Design design in spectrum) ok &= LevelEmitter.Emit(design);
@@ -569,8 +592,12 @@ namespace BS3D.Tools.LevelGen
             foreach (Design design in grid) ok &= LevelEmitter.Emit(design);
             foreach (Design design in mirage) ok &= LevelEmitter.Emit(design);
 
-            //The play order after the Quarry is CampaignSet.BLOCKS' (the owner's of 2026-10-05), and the two must agree
-            LevelSet set = CampaignSet.WriteLevelSet(designs, grid, nebula, bigtop, volcano, spectrum, arcade, mirage);
+            //THE CAMPAIGN'S SEVEN, THEN THE EXTRAS' SEVEN (#1387), each in the order they stood in among the fourteen
+            //(after the Quarry, the owner's of 2026-10-05). CampaignSet.BLOCKS names the blocks by position, so the two
+            //must agree: a block put in the wrong place is misfiled and nothing refuses it but ChapterTests
+            LevelSet set = CampaignSet.WriteLevelSet(
+                meadow, coil, tower, silhouettes, reveal, bigtop, arcade,
+                gallery, quarry, grid, nebula, volcano, spectrum, mirage);
 
             //PROTOTYPES (#604): designs built to put a direction in front of the owner before a chapter is rebuilt
             //around it. They pass the same per-level checks as everything above, but into Levels/Prototypes and
