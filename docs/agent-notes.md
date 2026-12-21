@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-21 — #1390 #1388 Nápověda a karty podle dnešních pravidel; karta modrého kroku; texty k 0.8.0 — desktop RDT-PC, Claude Code
+
+- #1390 na mainu (18a1901b, 0ecd8768): čtyři nepravdivé řádky Nápovědy a karta kamene opraveny, úvod a duhová koule v Odd balls podle #1387; nová karta `feed` při prvním modrém kroku skla („The glass follows what you clear“). `HelpFiguresTests` drží slova u konstant a u souborů levelů.
+- ⚠ Záložka The glass stojí při 1600×900 i 1280×720 přesně na výšku stránky: pátý nadpis poslal poslední blok pod posuvník. Nový fakt patří do bloku, který má řádek navíc (`docs/game-shell/help-about-splash.md`).
+- ⚠ Modrý krok ve skriptu: `level=Column logshots prism=17,20 fire=18,21`; střelba naslepo dá jen červené.
+- #1388: texty pro 0.8.0 (web, README, Pi-Apps) čekají na větvi `1388-public-copy-080`, **neslučovat před tagem**. Galerie webu se přefotí při vydání.
+- Otevřené: stránka verdiktů 20. 12. (`louka-delka`, `divne-koule`); karta `feed` je `verdict-newcomer` (#768).
+
 ## 2026-12-21 — #1392 stránka o soukromí — desktop RDT-PC, Claude Code
 
 - Na mainu (36762679, ae2d33dc): `PRIVACY.md` v kořeni, web ho vykreslí na `/privacy/` (patička), README odkazuje, v Settings > Online přibyl řádek „In full“ s adresou. Fakta o službě jsou přečtená z BS3D-API (b27ee92), ne z dokumentů hry; soupis je na issue.
