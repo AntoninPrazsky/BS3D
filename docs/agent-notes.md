@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-21 — #1390 #1340 #1348 #1396 první kapitola změřená a zkontrolovaná; nalezené odpovědi k louce — desktop RDT-PC, Claude Code
+
+- #1390 převzato: louka a poušť změřené sondou, Nápověda (50 tvrzení) a karty tutoriálu (28) proti kódu, vše na issue. Nepravdivé: cíl levelu, tip na čtyři hvězdy, „bottom buys height“ na vysokých levelech, karta kamene. Mezera: modré kroky skla nikdo nevysvětluje.
+- Otevřené: opravy v `HelpPage.cs` a `Tutorial.cs` čekají na sloučení #1387 (dohodnuto s jeho relací); otázka `louka-delka` na stránce 20. 12.
+- ⚠ Pět odpovědí majitele z 10. 12. k #1340 leželo jedenáct dní v databázi stránky: přišly, když se psal souhrn. Po zkopírování odpovědí přečti databázi ještě jednou.
+- majitel (10. 12.): „o trošku bych květiny zmenšil“ → #1396, `FlowersConfig.Size` 0,22 → 0,185 (209abda7), verdikt oka na stránce 20. 12.
+- #1348 a čmeláci #1340 přijaty mlčením; #1340 čeká už jen na rozhodnutí o výšce slunce.
+
 ## 2026-12-21 — #1389 Bellows, druhý prototyp Big Topu — desktop RDT-PC, Claude Code
 
 - Hotovo: prototyp Bellows v žádné sadě (f172ef8d, c8b9dde9): Concertina (#1290) se čtvrtým plátem přes stejný `DrawStack`, 24 Hz, 572 kuliček, 44 skupin, 26 ran a sklo po 5. Spouštěč `bellows.cmd` (položka Plumb), na stránce verdiktů 20. 12. položka `bellows-1`.
