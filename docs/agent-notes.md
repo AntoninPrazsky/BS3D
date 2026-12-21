@@ -35,7 +35,8 @@ Pravidla:
 - ⚠ Číslo levelu má dvě čtení: `level=<n>`, logy a dokumenty berou místo v celé sadě, hráč vidí místo ve své části. `BS3DGame.LevelCount` není záměrně: `CampaignLevelCount`, nebo `SetLevelCount`.
 - ⚠ Věta nad dlaždicemi se na 3840×1600 lámala do čtyř řádků; snímek v 16:9 to neukázal, našla to revize. Text v mřížce výběru foť i ve 2,4:1.
 - Rozhodnuto bez majitele (je na issue): úvodní scéna nikdy z Extras; Prism a Cut v Extras až po dosažení v kampani; v Extras žádný milník kapitoly.
-- Otevřené: BS3D-API#20 (Top Players dál sčítá staré kapitoly) před tagem 0.8.0; veřejné texty o 140 levelech jsou vypsané na #1388.
+- ⚠ Oprava (týž den): Top Players staré kapitoly NESČÍTÁ. v0.7.0 boduje pravidly v2, main v3, a žebříček se ptá po verzi pravidel; BS3D-API#20 tedy není podmínka tagu 0.8.0 (zbývá z něj pořadí levelů na admin stránce a pravidlo pro v1.0). Lekce: tvrzení o serveru ověř na vydané tabulce stropů, ne jen čtením zdrojů.
+- Otevřené: veřejné texty o 140 levelech jsou vypsané na #1388.
 
 ## 2026-12-21 — #1366 licence generátorů: oddíl v souboru licencí, otázka na autory ACE Music — desktop RDT-PC, Claude Code
 
