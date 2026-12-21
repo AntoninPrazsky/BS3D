@@ -1,3 +1,4 @@
+using BepuPhysics.Constraints;
 using Prazsky.BS3D.GameStructure;
 using Prazsky.BS3D.GameStructure.DataBags;
 using Prazsky.BS3D.Levels;
@@ -866,7 +867,13 @@ namespace BS3D.Tests
         /// level: how many sockets stand open by more than a twentieth and a tenth of a ball, and the widest with its two
         /// cells (x, z, level; level 0 is the lowest). No gate reads this: the owner's eye faulted links held open a tenth to
         /// a fifth of a ball (2026-12-02, <c>docs/formats-and-tools/levelgen-design-lessons.md</c>), and a socket opens by
-        /// about 0.0022 of a ball for every ball hanging on it.
+        /// about 0.0022 of a ball for every ball hanging on it at the builder's spring.
+        /// <para>
+        /// <b>⚠ A level is hung at ITS OWN spring</b> (<see cref="Level.Softness"/>, as the Game softens the lattice after
+        /// the build, #690), named in the row. <see cref="HungLevel"/> builds every level at the builder's, and until #1389
+        /// this report read the Big Top's ten there: a socket opens with the inverse square of the frequency, so a level
+        /// played at 7 Hz read a fifth as open as it hangs.
+        /// </para>
         /// </summary>
         [Fact]
         public void TheReportSaysWhichSocketsHangOpenAtRest()
@@ -887,11 +894,21 @@ namespace BS3D.Tests
             //BS3D_REST_STRETCH_LIST=1 also lists every socket over a twentieth, before the level's own line, which is
             //where a tightening starts (#1346)
             bool listEach = Environment.GetEnvironmentVariable("BS3D_REST_STRETCH_LIST") == "1";
-            output.WriteLine($"{"level",-16} {"chapter",-16} {"balls",5} {"sockets",7} {">1/20",6} {">1/10",6} {"widest",7}  between");
+            output.WriteLine($"{"level",-16} {"chapter",-16} {"Hz",5} {"balls",5} {"sockets",7} {">1/20",6} {">1/10",6} {"widest",7}  between");
 
             foreach ((string file, string block) in levels)
             {
-                using HungLevel hung = HungLevel.FromLevelFile(ShotRig.LevelPath(file), workerThreads: 1);
+                string path = ShotRig.LevelPath(file);
+                using HungLevel hung = HungLevel.FromLevelFile(path, workerThreads: 1);
+
+                //The level's own spring, set as GameplayScreen sets it: after the build, on every socket but the glass's
+                float hz = BallsConstraintsBuilder.SPRING_SETTINGS.Frequency;
+                if (Level.Load(path).Softness is SoftnessSpec softness)
+                {
+                    LatticeSoftness.Apply(hung.Balls, hung.World.Simulation, new SpringSettings(softness.Frequency, softness.Damping));
+                    hz = softness.Frequency;
+                }
+
                 hung.Run(6f);
 
                 XZLevel size = XZLevel.FromArray(hung.Balls);
@@ -925,8 +942,8 @@ namespace BS3D.Tests
                             }
                         }
 
-                output.WriteLine(string.Format(CultureInfo.InvariantCulture, "{0,-16} {1,-16} {2,5} {3,7} {4,6} {5,6} {6,7:0.000}  {7} and {8} of {9} levels",
-                    Path.GetFileNameWithoutExtension(file), block, balls, sockets, overTwentieth, overTenth, widest, Cell(from), Cell(to), size.Level));
+                output.WriteLine(string.Format(CultureInfo.InvariantCulture, "{0,-16} {1,-16} {2,5:0.#} {3,5} {4,7} {5,6} {6,6} {7,7:0.000}  {8} and {9} of {10} levels",
+                    Path.GetFileNameWithoutExtension(file), block, hz, balls, sockets, overTwentieth, overTenth, widest, Cell(from), Cell(to), size.Level));
             }
         }
 

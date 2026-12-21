@@ -20,6 +20,21 @@ Pravidla:
 
 ---
 
+## 2026-12-21 — #1389 Bellows, druhý prototyp Big Topu — desktop RDT-PC, Claude Code
+
+- Hotovo: prototyp Bellows v žádné sadě (f172ef8d, c8b9dde9): Concertina (#1290) se čtvrtým plátem přes stejný `DrawStack`, 24 Hz, 572 kuliček, 44 skupin, 26 ran a sklo po 5. Spouštěč `bellows.cmd` (položka Plumb), na stránce verdiktů 20. 12. položka `bellows-1`.
+- ⚠ Další plát je další váha na řetízcích horní mezery: na 15 Hz 31 spojů nad dvacetinu koule (0,088), na 24 Hz nejvýš 0,045. `Research/Level-Length/glass-core/ringshot.py` píše stavy po ranách do pásů skla.
+- ⚠ Sonda hlásí LOTTERY (11 až 32 ran): rána barvou okvětí do skla shodí až 184 kuliček.
+- Kontrolní čtení sloučení 54964466 a 060a8b17: bez vady.
+- Otevřené: majitel nehrál Drape ani Bellows a neodpověděl na `bigtop-mekky`; zbývá osm míst kapitoly.
+
+## 2026-12-20 — #1389 Drape, první prototyp Big Topu; zkouška prověšení na vlastní pružině — desktop RDT-PC, Claude Code
+
+- Hotovo: zkouška prověšení spojů (`BS3D_REST_STRETCH`) věší level na jeho vlastní pružině (54964466); prototyp Drape v žádné sadě (060a8b17): dutý buben, pod ním látka z jedné vrstvy, uvnitř tyč, 30 Hz.
+- ⚠ `HungLevel` staví každý level na 15 Hz. Big Top (7 až 13 Hz) proto vycházel těsnější, než visí: sedm z deseti drží spoj otevřený víc než dvacetinu koule (Trapeze 0,118). Moje první tabulka na #1389 byla špatně, na issue je opravená.
+- ⚠ Prověsit se umí jen plocha v jedné vrstvě, a to složením sítě, ne natažením spojů: lekce v `docs/formats-and-tools/levelgen-design-lessons.md` („A cloth that folds down“).
+- Otevřené: stránka verdiktů 20. 12. (`drape-1` k zahrání; `bigtop-mekky`: mají překreslené levely zůstat měkké, nebo stát na tuhých spojích). Majitel zatím nehrál 91, 95 a 100.
+
 ## 2026-12-20 — #1388 #1395 porty na Pi a Android žijí dál jako ukázková sestavení — desktop RDT-PC, Claude Code
 
 - majitel: „Všechny tři balíčky, porty označ jako ukázkové. Pořád chceme, aby hra šla spustit na Pi i Androidu [...] Nemám problém připojit telefon a otestovat, že hra běží, stejně tak nemám problém sednout si k Pi a zkusit tam hru.“ Ladění později: na Pi hlavně grafika, na Androidu víc telefonů, ovládání a UI na malém displeji. „To ale necháme až po 1.0 pro Windows.“
