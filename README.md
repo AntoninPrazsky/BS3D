@@ -35,7 +35,7 @@ it keeps your progress; uninstalling the app deletes it.
 plainer graphics tier, Potato: no shadows and no post effects, but every chapter keeps its scenery and its clouds.
 Progress and settings live in `~/.local/share/BS3D`. Older Raspberry Pi models have not been tried.
 
-**Online scores.** Every level has an online leaderboard, this month's and all time. They are optional: the game
+**Online scores.** Every level of the campaign has an online leaderboard, this month's and all time. They are optional: the game
 asks for a nickname on its first launch, and entering one turns them on; **Skip** leaves them off, and nothing is
 sent while they are off. **Settings** > ONLINE turns them on or off at any time, and **Remove scores** there deletes
 your scores from the server. What is sent, where it is kept, for how long and how to remove it is in
@@ -47,9 +47,9 @@ Everything below is about building the game yourself.
 
 ## What's in the repo
 
-- **`Game`** — the game itself (`BS3D.exe` on Windows): the menus, 140 levels in 14 chapters, a star rating and a
-  score for each, and 21 backdrops (a sea, a desert, mountains, a neon city, a volcano, deep space, a circus big
-  top and more) the levels play against.
+- **`Game`** — the game itself (`BS3D.exe` on Windows): the menus, a campaign of 70 levels in seven chapters,
+  seven unfinished chapters more under Extras, a star rating and a score for each, and 21 backdrops (a sea, a desert,
+  mountains, a neon city, a volcano, deep space, a circus big top and more) the levels play against.
 - **`GameAndroid`** and **`GamePi`** — the same sources built for Android and for the Raspberry Pi 5 (Linux
   ARM64), with only the platform's own parts replaced.
 - **`Testbed`** — the development instrument: it holds a camera still, isolates a rendering pass, compares variants

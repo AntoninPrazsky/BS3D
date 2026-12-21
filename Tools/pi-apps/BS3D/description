@@ -1,5 +1,5 @@
 A bubble shooter in three dimensions: fire at a cluster of balls that hangs from a glass ceiling and sways under real physics.
-Match three or more balls of one colour to break them off, and everything that hung below them falls with them. There are 140 levels in 14 chapters, each in a 3D scene of its own, with music and sounds made for the game. You aim and shoot with the mouse.
+Match three or more balls of one colour to break them off, and everything that hung below them falls with them. The campaign is 70 levels in seven chapters, each in a 3D scene of its own, with music and sounds made for the game. Seven more chapters wait under Extras as works in progress. You aim and shoot with the mouse.
 
 It needs a Raspberry Pi 5. This is a preview of the Raspberry Pi version: the game is developed and playtested on Windows, and more tuning and playtesting on the Pi is still to come. The Pi draws a simpler picture than the Windows version (no shadows and no post effects, but every chapter keeps its scenery and its clouds), and the game lowers its resolution by itself if it cannot keep a smooth 60 frames per second.
 It runs best on the default desktop of Raspberry Pi OS (Wayland). On the older X11 desktop it is slower and drops to the lower resolution sooner.
