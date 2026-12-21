@@ -111,7 +111,7 @@ namespace BS3D.Screens
         /// <see cref="Force"/> offers every lesson as if none had been taught, with the real detection — a
         /// player with a finished save can be shown the cards again by playing. <see cref="Demo"/> is a reel:
         /// every lesson eligible whatever the level, the contextual ones queued like the rest, and each card
-        /// counting itself done after <see cref="DEMO_SECONDS"/> — so all thirteen can be photographed in one run of
+        /// counting itself done after <see cref="DEMO_SECONDS"/> — so every card can be photographed in one run of
         /// a game nothing can press a key in (see the repository's note on synthetic input), which is the
         /// <c>celebrate</c> reasoning for a state a script cannot otherwise reach.
         /// </summary>
@@ -490,7 +490,7 @@ namespace BS3D.Screens
             Kind(Lesson.KindZap, "kind-zap", BallKind.Zap,
                 "Land a ball beside a zap to fire it", "It takes every ball of your shot’s colour"),
             Kind(Lesson.KindStone, "kind-stone", BallKind.Rock,
-                "Stone can’t be matched or shot down", "It falls only when what holds it up goes"),
+                "Stone can’t be matched or shot down", "It falls when what holds it up goes"),
             Kind(Lesson.KindAcid, "kind-acid", BallKind.Acid,
                 "Land a ball beside acid to set it off", "It eats straight down until it reaches a gap"),
             Kind(Lesson.KindFrozen, "kind-frozen", BallKind.Frozen,
@@ -1118,9 +1118,7 @@ namespace BS3D.Screens
                 };
 
                 if (_demo) _queue.Add(lesson);
-                else if (!offered) continue;
-                else if (lesson.Contextual) _armed.Add(lesson);
-                else _queue.Add(lesson);
+                else if (offered) _queue.Add(lesson);
             }
         }
 
@@ -1217,8 +1215,8 @@ namespace BS3D.Screens
         /// Keeps the send-off (<see cref="Lesson.ThrowAway"/>) the last card of its chapter's ladder (#605): on the level
         /// that sends the player off, a contextual lesson of that chapter still untaught is queued as a plain card
         /// <b>ahead</b> of it, and once the player has been sent off, nothing of that chapter is taught again.
-        /// <b>Two cards are not pulled ahead</b>: the line's, which is a warning about this moment ("The cluster is near
-        /// the line!") and would be false at the start (the rule it serves is the <see cref="Lesson.LineRule"/> card
+        /// <b>Two cards are not pulled ahead</b>: the line's, which is a warning about this moment ("Drop a group to lift
+        /// the cluster", "It is near the line") and would be false at the start (the rule it serves is the <see cref="Lesson.LineRule"/> card
         /// queued just before), and <b>the glass's</b> (<see cref="WaitsForItsStep"/>, #1337), which waits for a step that
         /// has really come down, after the send-off too. <b>Only that chapter's lessons (#666):</b> the score's, in the
         /// second chapter, come after the send-off by design and are left exactly as they are.
