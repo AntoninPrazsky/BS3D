@@ -20,6 +20,15 @@ Pravidla:
 
 ---
 
+## 2026-12-21 — #1392 stránka o soukromí — desktop RDT-PC, Claude Code
+
+- Na mainu (36762679, ae2d33dc): `PRIVACY.md` v kořeni, web ho vykreslí na `/privacy/` (patička), README odkazuje, v Settings > Online přibyl řádek „In full“ s adresou. Fakta o službě jsou přečtená z BS3D-API (b27ee92), ne z dokumentů hry; soupis je na issue.
+- `PrivacyPageTests` drží šest řádků `PrivacyList` a stránku slovo od slova. Zabral do hodiny: #1387 změnil dvě věty a musel stránku opravit.
+- ⚠ ONLINE je nejvyšší stránka nastavení a řádkem je její výška vyčerpaná (panel ~10 px od okraje při 1600×900 i 1280×720). Další řádek nebo o řádek delší zalomení sebere Back: `docs/game-shell/settings.md`.
+- ⚠ HTML komentář na začátku položky seznamu v Markdownu udělá z položky HTML blok (tučné se nevykreslí); patří na konec řádku.
+- ⚠ Místní build nezná výchozí server: `PrivacyList` v testu potřebuje `Server = OnlineScores.DefaultServer`.
+- Otevřené: majitel na stránce verdiktů 20. 12. (`soukromi-stranka`: kontakt, lhůty, mazání na požádání; `soukromi-settings`: oko); odkaz na itch.io ručně; web až po `publish-web.cmd`.
+
 ## 2026-12-21 — #1387 kampaň sedmi kapitol, ostatních sedm v Extras — desktop RDT-PC, Claude Code
 
 - #1387 na mainu (85c9a2c7): jedna sada, kampaň 1–70 (Meadow, Coil, Tower, Silhouettes, Reveal, Big Top, Arcade), za ní Extras 71–140 jako „Unfinished Chapters“; hranici nese `Levels.json` (`extras`, `prismFrom`). Extras: otevřené, hvězdy se nikam nepočítají, nic se neposílá, tabulka stropů má 70 řádků.
