@@ -697,10 +697,13 @@ namespace BS3D.Screens
         private void BuildPlaying(VerticalStackPanel column)
         {
             //Every paragraph under a heading of its own (#996), so that the headings read down the page are the game in five
-            //phrases for a player who wants it in five seconds
+            //phrases for a player who wants it in five seconds. The goal is the end of a level as the session decides it
+            //(#1390): nothing left hanging that a shot can still do something about (BallKinds.Removable, every kind but
+            //stone, whose own entry on ODD BALLS says the level is done without it). "Every ball that can be matched" was
+            //false of buckshot, which no colour matches and which holds its level open until it pours
             column.Widgets.Add(Headed("The goal",
                 "A cluster of coloured balls hangs from a sheet of glass above a stone island. You stand under it with a "
-                + "cannon and fire balls up into it. Clear every ball that can be matched and the level is done."));
+                + "cannon and fire balls up into it. Bring every ball down and the level is done."));
             column.Widgets.Add(Headed("Match & drop",
                 "A shot sticks where it lands. Land it so that three or more of the same colour touch, and the whole "
                 + "group falls — and everything that was hanging from it falls with it. The group you match is usually "
@@ -753,8 +756,10 @@ namespace BS3D.Screens
             column.Widgets.Add(Headed("Unused balls · a small bonus",
                 "Every ball still in the cannon when the field is clear pays what an average shot of the level brings down: the "
                 + "cannon fires them off and counts them."));
+            //Well inside par, as CAMPAIGN's "Four stars" says (#1390): the fourth star's floor is reached at about three
+            //quarters of par (StarRating.FOUR_STAR_FLOOR_MULTIPLE), so "beat the par time" promised it to a clear that gets three
             column.Widgets.Add(Headed("Tip",
-                "Four stars need a fast, clean clear: beat the par time and keep the streak going."));
+                "Four stars need a fast, clean clear: finish well inside the par time and keep the streak going."));
         }
 
         //The squares the kinds' live balls are drawn in (#856), one per entry of OddBallCopy.Entries and at the entry's index,
@@ -783,7 +788,11 @@ namespace BS3D.Screens
         }
 
         //The tab's own lines: what stands before the cluster's kinds, and the aside under them all
-        private const string BALLS_LEAD = "Most balls are ordinary. These are not — the first few you will meet as the campaign goes on.";
+        //The campaign's seventy levels place the first two, glass and buckshot; the bomb, the zap and stone hang only in the
+        //Extras' unfinished chapters, and no level uses the last five yet (#1387, #1390: "the first few you will meet as the
+        //campaign goes on" promised a campaign player kinds it never brings)
+        private const string BALLS_LEAD = "Most balls are ordinary. These are not. The campaign brings the first two; the rest "
+            + "wait in the unfinished chapters and in levels still to come.";
         private const string POWERUPS_ASIDE = "And the power-ups — the Prism and the Cut — are on the Controls tab.";
 
         //THE ODD BALLS AS CARDS on the phone layout (#1183): a card a kind, its live ball over its name, in rows of
@@ -1106,9 +1115,18 @@ namespace BS3D.Screens
                 $"At the bottom of that panel is a {Strong("red line")}. A red net of light over the island says the cluster is "
                 + "a few steps away from it. Once the cluster is under the line you hear the net cutting into it, and you have "
                 + $"{Strong("three seconds")} to knock balls off its bottom; if it is still under the line then, the level is lost."));
+            //A miss is not called expensive (#1390): the owner's ruling of 2026-10-24 is that a miss costs nothing but the
+            //shot, and the block under this one says throwing a ball away is fair. And the feed (#1276), which "clearing
+            //from the bottom buys height" was false of: on a tall level the glass comes down after what was cleared
+            //(CeilingDescent.Feed) until the underside hangs where the level opened. Said by its colour, in bold as the
+            //other things to look for are, because the blue flash is what a player comes here to ask about.
+            //⚠ In this block and not one of its own: the tab stands exactly as tall as the page area at 1600x900 and
+            //1280x720, and a fifth heading put "Throwing away is fair" under a scroll bar (photographed). The block is three
+            //lines there, as it was
             column.Widgets.Add(Headed("Your shots are the clock",
-                "Every shot brings the glass nearer, whether it matched anything or not, which is the other reason a miss is "
-                + "expensive. Clearing from the bottom buys height; clearing from the top does not."));
+                "Every shot brings the glass nearer, whether it matched anything or not. Clearing from the bottom buys "
+                + $"height, except on a tall level: there the glass follows what you clear, {Strong("in blue")}, until the cluster "
+                + "hangs where it began."));
             column.Widgets.Add(Headed("Throwing away is fair",
                 "When the ball in the gun has nowhere to score, fire it into empty space, or onto a ball of another colour. "
                 + "It costs a shot and your streak, not the level."));

@@ -77,7 +77,7 @@ namespace BS3D.Tests
             string path = Regex.Match(Repository.Text("Web", "src", "privacy.njk"), "permalink: /([a-z]+)/").Groups[1].Value;
 
             Assert.NotEqual("", site);
-            Assert.Equal($"{site}/{path}", OnlineScores.PrivacyPage);
+            Assert.Equal(OnlineScores.PrivacyPage, $"{site}/{path}");
             Assert.Contains("(OnlineScores.PrivacyPageLabel, OnlineScores.PrivacyPage)", Repository.Text("Game", "Screens", "SettingsPage.cs"));
         }
 

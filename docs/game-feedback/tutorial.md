@@ -53,7 +53,7 @@ Each lesson has the level it first becomes eligible at; the opener carries only 
 
 ## Three kinds of lesson, told apart by how they end
 
-- **Action:** stays up until the game reports it done, then is **joined** by its praise word (*Nice!*, *Boom!*, *Perfect!*, *Sharp!*, *Smooth!*, *Closer!*, *Together!*): amber, the score's blurred halo and spring (`PlayHud.KickTutorial`), the rating's chime (`PlayStarEarned`). It **never blocks** and gives up after `ACTION_TIMEOUT` (22 s) **unrecorded**, returning next level.
+- **Action:** stays up until the game reports it done, then is **joined** by its praise word (*Nice!*, *Boom!*, *Perfect!*, *Sharp!*, *Smooth!*, *Closer!*, *Together!*, and the tools' *Rainbow!* and *Armed!*): amber, the score's blurred halo and spring (`PlayHud.KickTutorial`), the rating's chime (`PlayStarEarned`). It **never blocks** and gives up after `ACTION_TIMEOUT` (22 s) **unrecorded**, returning next level.
 - **Informational:** holds `INFO_SECONDS`, recorded as read.
 - **Contextual** (glass, line, streak, the rainbow ball): armed at the level's start, shown when the event fires. It **interrupts** the card up (`StepAside`: back to the queue's front, unrecorded) and fires at most once a level.
 

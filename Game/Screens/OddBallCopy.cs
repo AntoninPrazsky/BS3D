@@ -80,8 +80,10 @@ namespace BS3D.Screens
                 + "it, whatever the colour."),
             new(BallKind.Zap, BallType.Type5, "Zap", "Land a shot beside it and every ordinary ball of your shot’s colour comes "
                 + "off the field, wherever it hangs, and the zap with them."),
-            new(BallKind.Rock, BallType.Type4, "Stone", "It cannot be matched and never falls to a colour, only to losing whatever "
-                + "holds it up. A wall of stone is a wall you have to go around."),
+            //Not "only to losing whatever holds it up" (#1390): a bomb's blast, acid and the Cut take stone like any ball.
+            //And the level is done without it (BallKinds.Removable), which is where Help's goal leaves it
+            new(BallKind.Rock, BallType.Type4, "Stone", "It cannot be matched and never falls to a colour: it falls when whatever "
+                + "holds it up goes, and the level is done without it. A wall of stone is a wall you have to go around."),
             new(BallKind.Acid, BallType.Type2, "Acid", "Land a shot beside it and it eats straight down through the cluster beneath "
                 + "it until it reaches a gap. Whatever it was holding up comes down with it."),
             new(BallKind.Frozen, BallType.Type1, "Frozen", "Nothing matches it and no shot removes it until you clear a group next "
@@ -94,11 +96,12 @@ namespace BS3D.Screens
             new(BallKind.Heavy, BallType.Type3, "Heavy", "An ordinary ball many times heavier than the rest. Whatever hangs from it "
                 + "sits lower in the cluster, nearer the line."),
 
-            //The cannon's two (#895). The rainbow ball's sentences are the paragraph that stood here before it had a square;
-            //the Cutter's are the Cut's whole story, which the Controls tab leaves here (#997)
+            //The cannon's two (#895). The rainbow ball's sentences are the paragraph that stood here before it had a square,
+            //and its last names where a level deals one: the Grid's three, an Extras chapter since #1387, so no campaign
+            //level (#1390). The Cutter's are the Cut's whole story, which the Controls tab leaves here (#997)
             new(BallKind.Wildcard, BallType.Type1, "Rainbow ball", "It never settles on a colour while it is loaded, and becomes "
                 + "whatever completes a group where it lands: the landing preview already wears that colour. The Prism turns your "
-                + "next ball into one, and a few of the later levels hand them out."),
+                + "next ball into one, and a few levels of the unfinished chapters hand them out."),
             new(BallKind.Cutter, BallType.Type1, "Cutter", "What the Cut turns your next ball into. It destroys the whole storey it "
                 + "hits, so what hung on it falls; what it would cut off lights up as you aim, never more than the lower half."),
         };
