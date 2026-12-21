@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-21 — #1386 #1388 #1393 záběr na krystaly v jeskyni; podklady k 0.8.0; soupis zdrojů hry — desktop RDT-PC, Claude Code
+
+- #1386 na mainu (e68b6eda, 9d6670de): kamera 2,2 nad jezerem, pohled vzhůru, vzdálenost podle krystalů trsu (`CrystalGlide`), celý trs v obraze i se špičkou. Verdikt oka na stránce 20. 12. (`krystaly-pohled`, mlčení 28. 12.). Test už nedrží krystaly vodorovně (#1160); pořadí záběrů zůstává.
+- ⚠ Test, který opakoval vzorec stavitele, jen potvrdil jeho vlastní číslo; našla to kontrola po sloučení. Rámec hlídá promítnutí skutečné sítě přes matice hry (`docs/scenes/cavern.md`).
+- #1388: na issue návrh sady pro hráče a poznámek k vydání. Nic se netaguje; čeká na #1387 a na řez majitele.
+- #1393 krok 1 hotový (na issue, v repu nic): 173 z 289 zdrojů hry závisí jen na knihovnách; pravidla ne, `GameplayScreen.Rules` volá 13 typů vázaných na zařízení. Kroky 2 až 4 jsou volné, až po uzamčení sedmdesátky.
+- Otevřené: #1366 (licence ACE Music) je splatná s 0.8.0.
+
 ## 2026-12-21 — #1390 #1340 #1348 #1396 první kapitola změřená a zkontrolovaná; nalezené odpovědi k louce — desktop RDT-PC, Claude Code
 
 - #1390 převzato: louka a poušť změřené sondou, Nápověda (50 tvrzení) a karty tutoriálu (28) proti kódu, vše na issue. Nepravdivé: cíl levelu, tip na čtyři hvězdy, „bottom buys height“ na vysokých levelech, karta kamene. Mezera: modré kroky skla nikdo nevysvětluje.
