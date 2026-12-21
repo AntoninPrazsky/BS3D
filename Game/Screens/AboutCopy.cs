@@ -167,7 +167,9 @@ namespace BS3D.Screens
         /// the fanfares included) and was missing here until #1256, so this list and the itch.io page's AI disclosure did
         /// not say the same thing. ACE Music V1 Flash rendered the recordings regenerated since #1364, ACE-Step 1.5 the rest,
         /// so both stay; the Flash licence's "ACE Music" link is the page's second link (<c>AboutPage.BuildLinks</c>), and
-        /// never on the gameplay screen (the owner, 2026-12-13).
+        /// never on the gameplay screen (the owner, 2026-12-13). Every model here whose output ships has a row in the
+        /// notices' Generated content section, with its licence (<c>ThirdPartyNoticesTests</c>, #1366): the last line,
+        /// the development tools, is the one that has none, and the test tells it by the words of its role.
         /// </summary>
         internal static readonly Credit[] GENERATED =
         {
