@@ -1,8 +1,11 @@
 // The landing page and the blog of Bubble Shooter 3D (#815, #928): Eleventy turns src/ into plain files in _site/, which
 // is all the Webglobe hosting serves. How it is built and published: docs/website.md.
 const site = require("./src/_data/site.json");
+// renderFile, for the one page whose text lives outside src/: the repository's PRIVACY.md (#1392)
+const { EleventyRenderPlugin } = require("@11ty/eleventy");
 
 module.exports = function (eleventyConfig) {
+    eleventyConfig.addPlugin(EleventyRenderPlugin);
     eleventyConfig.addPassthroughCopy("src/css");
     eleventyConfig.addPassthroughCopy("src/fonts");
     eleventyConfig.addPassthroughCopy("src/img");
