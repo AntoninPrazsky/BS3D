@@ -137,6 +137,10 @@ namespace BS3D.Screens
             //The tutorial's glass lesson fires on the step the shot count forced, on the frame the plate lights
             //(#189) — never on a feed step, nor with the Tutorial row off (Tutorial.GlassCardIsDue says why)
             if (Tutorial.GlassCardIsDue(feeding, Game.IsTutorialEnabled)) _tutorial.Trigger(Tutorial.Lesson.Ceiling);
+
+            //And the feed's card on the first blue step (#1390), which says what the flash was: the glass following what was
+            //cleared. Armed on every level until taught; only a tall level steps this way
+            if (Tutorial.FeedCardIsDue(feeding, Game.IsTutorialEnabled)) _tutorial.Trigger(Tutorial.Lesson.Feed);
         }
 
         /// <summary>

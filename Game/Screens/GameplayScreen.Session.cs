@@ -138,13 +138,13 @@ namespace BS3D.Screens
             //of that card, so it never comes before it. And past the ladder's two chapters whether or not it was: the card
             //is recorded only when the button is held, so a player who let it time out every time - the one the hint is for -
             //never had it armed once the ladder stopped offering the card. The dead weight's card (#1023) on every other level
-            //until it is taught
+            //until it is taught, and the feed's (#1390) likewise: a blue step can only come down on a tall level
             if (_run.Benchmark) _tutorial.BeginLevel(-1, 0, 0, null, retry: retry);
             else
                 _tutorial.BeginLevel(tutorialLevel ? chapter : -1, levelInChapter, chapterLength, LevelCeilingStep(index),
                     prismOffered: _run.PrismOffered, retry: retry, kindsOnMap: _kindsOnMap,
                     cutOffered: _run.CutOffered, aimHintArmed: _tutorial.HasBeenTaught(Tutorial.Lesson.LeanIn) || !tutorialLevel,
-                    deadWeightArmed: true);
+                    deadWeightArmed: true, feedArmed: true);
 
             //And the aim hint's run of misses and its clock start again with this level (#1012, #1332)
             _aimHint.BeginLevel();
