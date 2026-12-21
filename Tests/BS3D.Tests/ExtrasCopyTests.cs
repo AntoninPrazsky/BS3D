@@ -57,10 +57,27 @@ namespace BS3D.Tests
 
             //What they are: work in progress and not part of the game; what follows: nothing counts, no boards, nothing sent
             Assert.Contains("Work in progress", lines[0]);
-            Assert.Contains("not part of it", lines[0]);
+            Assert.Contains("not part of the game", lines[0]);
             Assert.Contains("Nothing here counts", lines[1]);
             Assert.Contains("no leaderboards", lines[1]);
-            Assert.Contains("nothing sent online", lines[1]);
+            Assert.Contains("nothing sent", lines[1]);
+        }
+
+        [Fact]
+        public void Each_line_of_the_explanation_is_short_enough_for_the_pickers_narrowest_grid()
+        {
+            //A line wider than the grid wraps and leaves its last word on a line of its own: the first pair, 60 and 58
+            //characters, did on a 3840x1600 monitor, where the grid is 1296 design units and the lines measured 1350 and
+            //1331. The grid is 1227 at its narrowest; a count of characters is what a test without a font can hold, and 52
+            //of this face's average letter are under 1200
+            Assert.All(ExtrasCopy.LEAD.Split('\n'), line => Assert.True(line.Length <= ExtrasCopy.LEAD_LINE_MOST,
+                $"\"{line}\" is {line.Length} characters, more than {ExtrasCopy.LEAD_LINE_MOST}"));
+
+            //And the page writes it as prose, broken at spaces by its own measure (#855)
+            string page = Repository.Code("Game", "Screens", "LevelSelectPage.cs");
+            Assert.Contains("SetProse(_totalStars, ExtrasCopy.LEAD)", page);
+            Assert.DoesNotContain(".Text = ExtrasCopy.LEAD", page);
+            Assert.DoesNotContain("? ExtrasCopy.LEAD", page);
         }
 
         [Fact]

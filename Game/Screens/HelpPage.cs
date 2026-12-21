@@ -1081,7 +1081,7 @@ namespace BS3D.Screens
                 "A cleared level hands you a cup for its stars: bronze for one, silver for two, gold for three and crystal "
                 + "for four."));
             column.Widgets.Add(Headed("Stars open the way",
-                "Later levels ask for a total of stars across the chapters above, so a level you scraped through is "
+                "Later levels ask for a total of stars across the campaign, so a level you scraped through is "
                 + "worth playing again."));
 
             //What Extras holds besides (#1387), where the set names any: said here as well as on their own page, because a
@@ -1177,7 +1177,10 @@ namespace BS3D.Screens
             int prismFrom = Game.LevelSet?.PrismFromIndex ?? -1;
             string prism = prismFrom >= 0 ? $"Prism from chapter\u00A0{Game.LevelBlockNumber(prismFrom)}, {LevelSet.PRISM_CHARGES} a level. " : "";
             string cut = cutLesson >= 0 ? $"Cut from {Game.LevelSet.DisplayName(cutLesson)}, once a level. " : "";
-            column.Widgets.Add(Paragraph("Power-ups", $"{prism}{cut}The same key takes one back until you fire it."));
+            //Only where the set has a tool to speak of: with neither (no set, or one that names no prismFrom and teaches no
+            //Cut) the heading stood over "the same key" alone
+            if (prismFrom >= 0 || cutLesson >= 0)
+                column.Widgets.Add(Paragraph("Power-ups", $"{prism}{cut}The same key takes one back until you fire it."));
             //Not on a phone (#1052), which has no such keys and no window, nor in the phone layout the desktop emulates one in
             //(#1151, inches=), so the emulation shows the phone's tab
             if (!BS3DGame.OnPhone && !_phone)

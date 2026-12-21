@@ -1861,7 +1861,9 @@ namespace BS3D
             //And the online client is told which files are on no board (#1387): the levels of the Extras chapters. Its
             //worker has waited for this before reading the outbox an earlier run left, so a clear an older build queued
             //for a level since moved to the Extras is dropped rather than sent. Told with or without a set: a run on the
-            //built-in level names none
+            //built-in level names none. So a run whose Levels.json would not load knows no file as off the boards, and an
+            //older build's queue is sent as that build would have sent it: chosen over leaving the worker waiting, since a
+            //rename and the removal of the player's scores wait on the same answer
             _online.BoardsKnown(OffBoardFiles());
             LoadingDone("Lining up the levels");
 

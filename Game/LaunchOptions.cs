@@ -881,8 +881,9 @@ namespace BS3D
             Row.Flag("birthday", o => o.Birthday = true),
             //"play" skips the front end into the first level, so a session's figures can be measured at all.
             Row.Flag("play", o => o.Play = true),
-            //"level=<n|name>" does the same for any entry of the set — its 1-based place, as the title bar
-            //numbers it, or its name. "play" reaches the first level only, which is the lightest one there
+            //"level=<n|name>" does the same for any entry of the set — its 1-based place in the whole set (the
+            //number the title bar shows for a campaign level; an Extras level is shown numbered within the Extras
+            //and stands 70 further on, #1387), or its name. "play" reaches the first level only, which is the lightest one there
             //is, so a frame with a real cluster in it could not be measured at all: #167 asked for a level
             //"near the shipped set's 959-ball end" and there was no way to ask for one.
             Row.Text("level", (o, v) => o.Level = v),

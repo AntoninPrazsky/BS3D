@@ -1747,7 +1747,10 @@ namespace BS3D.Screens
             ShowBoardButton();
 
             //The campaign's star total, or over the unfinished chapters what they are (#1387)
-            _totalStars.Text = _extras ? ExtrasCopy.LEAD : PickerCopy.StarsCollected(Game.TotalStars);
+            //The explanation is prose in a label that wraps (in the phone's panel it does wrap), so it is written as every
+            //such label is (#855, SetProse): broken at spaces by its own measure, never by the label's raw wrap
+            if (_extras) SetProse(_totalStars, ExtrasCopy.LEAD);
+            else _totalStars.Text = PickerCopy.StarsCollected(Game.TotalStars);
             _totalStars.Visible = PartCount > 0;
 
             ShowDetail(-1);

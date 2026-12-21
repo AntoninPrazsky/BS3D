@@ -430,9 +430,10 @@ namespace BS3D.Tools.ScoreSim
         }
 
         /// <summary>
-        /// THE UNLOCK GATES (#1045): no entry of the set may ask for more than <see cref="GateStarsPerLevel"/> stars for every
+        /// THE UNLOCK GATES (#1045): no entry of the campaign may ask for more than <see cref="GateStarsPerLevel"/> stars for every
         /// entry before it — see that constant for why — beyond the one star the second entry asks for whatever the ramp says.
-        /// Every entry, budgeted or not: a gate locks a sandbox as surely as a level.
+        /// Every entry of the campaign, budgeted or not: a gate locks a sandbox as surely as a level. An Extras entry has no
+        /// gate to check (<c>LevelSet.Load</c> refuses one, #1387).
         /// </summary>
         private static bool CheckGates()
         {
@@ -454,7 +455,7 @@ namespace BS3D.Tools.ScoreSim
             return ok;
         }
 
-        /// <summary>Every entry of the set in play order, with its unlock gate, for <see cref="CheckGates"/>.</summary>
+        /// <summary>Every entry of the campaign in play order, with its unlock gate, for <see cref="CheckGates"/>.</summary>
         private static readonly List<(int Position, string Name, int? MinStars)> _gates = new();
 
         /// <summary>

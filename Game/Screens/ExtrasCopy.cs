@@ -22,11 +22,21 @@ namespace BS3D.Screens
         /// <summary>The entry on the Extras page.</summary>
         internal const string ENTRY = "Unfinished Chapters";
 
-        /// <summary>What they are: the first line of the explanation.</summary>
-        internal const string LEAD_WHAT = "Work in progress: rougher than the game, and not part of it.";
+        /// <summary>
+        /// What they are: the first line of the explanation. <b>Each of the two lines must fit the picker's grid at its
+        /// narrowest</b>, 1227 design units on a monitor of 2.54:1 or wider (<c>LevelSelectPage.GridWidth</c> at the fit's
+        /// floor; 1296 on a 3840x1600 one): a line wider than the grid wraps and leaves its last word alone on a line of its
+        /// own, and the two lines become four. In the picker's face (Inter at <c>MENU_FONT_SMALL</c>) these two measure 1098
+        /// and 1181 units, and the pair first written (60 and 58 characters) measured 1350 and 1331.
+        /// <c>ExtrasCopyTests</c> holds each to <see cref="LEAD_LINE_MOST"/> characters.
+        /// </summary>
+        internal const string LEAD_WHAT = "Work in progress: rougher, not part of the game.";
 
         /// <summary>What follows from it for the player: the second line.</summary>
-        internal const string LEAD_COUNTS = "Nothing here counts: no leaderboards, nothing sent online.";
+        internal const string LEAD_COUNTS = "Nothing here counts: no leaderboards, nothing sent.";
+
+        /// <summary>The most characters a line of the explanation may have and still fit the narrowest grid (<see cref="LEAD_WHAT"/>).</summary>
+        internal const int LEAD_LINE_MOST = 52;
 
         /// <summary>The explanation over the tiles, in its two lines.</summary>
         internal const string LEAD = LEAD_WHAT + "\n" + LEAD_COUNTS;

@@ -110,7 +110,10 @@ namespace BS3D.Online
         internal void BoardsKnown(IReadOnlySet<string> offBoards) =>
             _offBoards.TrySetResult(offBoards ?? new HashSet<string>());
 
-        /// <summary>Whether the level's file is on no board: an Extras level, or nothing known yet.</summary>
+        /// <summary>
+        /// Whether the level's file is on no board: an Extras level. <b>False until the host has said which are</b>
+        /// (<see cref="BoardsKnown"/>), which it does before any level can be played.
+        /// </summary>
         private bool IsOffBoards(string file) => _client != null && _client.IsOffBoards(file);
 
         /// <summary>
