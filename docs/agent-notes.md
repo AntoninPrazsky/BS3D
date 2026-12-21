@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-21 — #1387 #1388 BS3D-API#20: nejnovější tabulka stropů říká, co je ve hře — desktop RDT-PC, Claude Code
+
+- BS3D-API#20 je na mainu služby (b52b319, 3310d5c), CI zelené, issue zavřené s důkazy. Tabulky se čtou v pořadí vydání (verze jako čísla, dvě až čtyři čísla jako tag hry, `-rc1` před finálním vydáním, `-rc2` před `-rc10`, vývojová tabulka před každým vydáním) a poslední, která jmenuje aspoň jeden level, je „hra“. Top Players i panel sčítají jen její desky na dané verzi pravidel; přijímání skóre bere dál desky všech tabulek.
+- Admin stránka: trychtýř jen levely hry (nad skutečnými tabulkami 70 v sedmi kapitolách), 87 vyřazených až za nimi.
+- **Nenasazeno:** tag služby a `update.sh` na Pi jsou majitelovy. Pro tag 0.8.0 to není podmínka; hodí se, než bude číst trychtýř playtestu.
+- ⚠ Revize po sloučení našla, že tag `v1.0` by služba nebrala jako vydání: žebříček by dál počítal předchozí. Služba teď při startu loguje, kterou tabulku vzala.
+- Otevřené: BS3D-API#21 (poškozený řádek tabulky shodí start služby).
+
 ## 2026-12-21 — #1391 #1390 název a rejstříky známek; úvod Odd balls po nezávislé kontrole — desktop RDT-PC, Claude Code
 
 - #1391: tři kontroly zapsané na issue. USPTO: žádná živá registrace samotných slov BUBBLE SHOOTER (přihláška Ilyon zamítnuta a opuštěna 2018; živá známka je kresba se slovy vyňatými); BUBBLE SHOOTER CLASSIC má nárok na získanou rozlišovací způsobilost. **EUIPO a WIPO nepřečteny** (chtějí prohlížeč). Rozhodnutí je vlastníkovo, položka `nazev-hry` na stránce verdiktů 20. 12.
