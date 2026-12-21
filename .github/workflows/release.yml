@@ -186,8 +186,9 @@ jobs:
           Compress-Archive -Path "publish/$env:BUILD_NAME" -DestinationPath "$env:BUILD_NAME.zip" -CompressionLevel Optimal
           "{0:N1} MB zipped" -f ((Get-Item "$env:BUILD_NAME.zip").Length / 1MB)
 
-      # The online boards' ceiling table (#549): every shipped level's board key and the score the service
-      # refuses a submission over, for exactly the levels in this zip. It travels with the release rather than
+      # The online boards' ceiling table (#549): the board key of every level of the campaign and the score the
+      # service refuses a submission over, for exactly the campaign this zip carries (the Extras' unfinished
+      # chapters are on no board and have no row, #1387). It travels with the release rather than
       # with the service because old zips stay in the wild for ever: the service loads every release's table,
       # so each game version's boards stay valid. ScoreSim is also build.yml's gate, so a set that rates wrongly
       # fails here as well - which only means a release cannot ship a table the gate has refused.

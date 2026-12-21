@@ -71,7 +71,7 @@ namespace BS3D
 
         //Testing only: the "blockdone" argument, which makes the "result" page above a BLOCK milestone instead of
         //an ordinary clear (#184). Same reasoning as "celebrate" and "result", one step further along: finishing a
-        //block needs every level of a five-level chapter cleared, so the moment cannot be reached in a scripted
+        //block needs every level of a ten-level chapter cleared, so the moment cannot be reached in a scripted
         //run at all — and it is the one thing about the milestone that has to be LOOKED at rather than asserted.
         private readonly bool _blockDone;
 
@@ -169,6 +169,7 @@ namespace BS3D
 
         //Extras and the Jukebox at boot (#704)
         private bool _extras;
+        private string _unfinished;
         private bool _benchmark, _benchmarkPlayOnly, _benchmarkPageOnly;
         private bool _continue;
         private string _jukebox;
@@ -258,6 +259,7 @@ namespace BS3D
             _lost = launch.Lost;
             _nextLocked = launch.NextLocked;
             _pick = launch.Pick;
+            _unfinished = launch.Unfinished;
             ParsePickFocus(launch.PickFocus);
             ParsePickTaps(launch.PickTap);
             _about = launch.About;
@@ -289,7 +291,7 @@ namespace BS3D
             _menuCursorPresses = launch.MenuCursorPresses == null ? null
                 : new Queue<string>(launch.MenuCursorPresses.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
 
-            Drives = _celebrate || _confetti || _play || _result || _pick != null || _about != null || _extras || _benchmark || _continue || _jukebox != null || _settings
+            Drives = _celebrate || _confetti || _play || _result || _pick != null || _unfinished != null || _about != null || _extras || _benchmark || _continue || _jukebox != null || _settings
                 || _board != null || _highScores != null || _topPlayers != null || _help != null || _scenes || _tour || _toMenuAt != null || _actions != null || _noteAt != null || _quitAt != null
                 || _menuCursorAt != null;
         }
@@ -419,10 +421,21 @@ namespace BS3D
                 game.NewGameOrContinue();
             }
 
-            if ((_extras || _benchmark || _jukebox != null) && !game.IsSplashUp)
+            if ((_extras || _benchmark || _jukebox != null || _unfinished != null) && !game.IsSplashUp)
             {
                 _extras = false;
                 game.OpenExtras();
+
+                //The unfinished chapters over Extras (#1387), on a chapter if one was named
+                if (_unfinished != null)
+                {
+                    if (int.TryParse(_unfinished, NumberStyles.Integer, CultureInfo.InvariantCulture, out int unfinishedChapter))
+                        game.PinUnfinishedChapter(unfinishedChapter);
+
+                    _unfinished = null;
+
+                    if (game.HasExtraLevels) game.OpenUnfinishedChapters();
+                }
 
                 //The benchmark over Extras, started at once (#988), or only its page (benchmark=page, #1184)
                 if (_benchmark)
@@ -611,9 +624,9 @@ namespace BS3D
                 game.Fireworks?.Celebrate(90f);
             }
 
-            //"confetti" asks for the campaign's ending. Clearing the last level of the set is the only thing
+            //"confetti" asks for the campaign's ending. Clearing the campaign's last level is the only thing
             //that normally starts it, and that cannot be scripted at all — it is `celebrate`'s reasoning one
-            //step further along again, past even `blockdone`: a block milestone needs five levels played,
+            //step further along again, past even `blockdone`: a block milestone needs ten levels played,
             //where this needs the whole campaign.
             if (_confetti)
             {
@@ -648,7 +661,7 @@ namespace BS3D
             //can reach.
             bool lockedBySequence = string.Equals(_nextLocked, LOCK_SEQUENCE, StringComparison.OrdinalIgnoreCase);
             bool lockedByStars = _nextLocked != null && !lockedBySequence;
-            int levelCount = game.LevelCount;
+            int levelCount = game.CampaignLevelCount;
             int lastGate = levelCount > 0 ? game.LevelMinStars(levelCount - 1) : 0;
             int shownGate = lastGate > 0 ? lastGate : 150;
             int frontier = 0;
@@ -668,8 +681,9 @@ namespace BS3D
 
                 //Real entries rather than placeholders (#313), for the reason the failure text above is the
                 //real one: this page exists to be PHOTOGRAPHED, and a stand-in of a different length is a
-                //different layout. Two of the longest names in the shipped set, so what is looked at is the
-                //widest the identity line and the Next button can actually get. Falls back off a set.
+                //different layout. The 13th and 14th entries by place, whatever names the set has there (the fallbacks are long
+                //ones, which is what the widest line of the page wants), and the frontier is the longest of the first twelve.
+                //Falls back off a set.
                 levelName: levelCount > 12 ? game.LevelDisplayName(12) : "Trilithon", levelNumber: 13,
                 hasNextLevel: true, nextLevelUnlocked: _nextLocked == null,
                 nextLevelMinStars: lockedByStars ? shownGate : 1, totalStars: lockedByStars ? shownGate - 2 : testStars,
@@ -691,7 +705,7 @@ namespace BS3D
                 //and a subtitle contradicting each other on the one screen this flag exists to look at.
                 blockComplete: _blockDone,
                 blockName: _blockDone ? (game.LevelBlockName(12) ?? "The Tower") : null,
-                blockNumber: game.BlockCount > 0 ? game.LevelBlockNumber(12) : 3, blockCount: Math.Max(3, game.BlockCount),
+                blockNumber: game.CampaignBlockCount > 0 ? game.LevelBlockNumber(12) : 3, blockCount: Math.Max(3, game.CampaignBlockCount),
                 //The rows add up to the score, as a real clear's do: 960 + 480 + 640 + 280 + 6 900 (#1045)
                 score: 9260, matchedBalls: 96, orphanedBalls: 24, streakBonus: 640,
 

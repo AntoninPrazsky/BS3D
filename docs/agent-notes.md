@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-21 — #1387 kampaň sedmi kapitol, ostatních sedm v Extras — desktop RDT-PC, Claude Code
+
+- #1387 na mainu (85c9a2c7): jedna sada, kampaň 1–70 (Meadow, Coil, Tower, Silhouettes, Reveal, Big Top, Arcade), za ní Extras 71–140 jako „Unfinished Chapters“; hranici nese `Levels.json` (`extras`, `prismFrom`). Extras: otevřené, hvězdy se nikam nepočítají, nic se neposílá, tabulka stropů má 70 řádků.
+- ⚠ Číslo levelu má dvě čtení: `level=<n>`, logy a dokumenty berou místo v celé sadě, hráč vidí místo ve své části. `BS3DGame.LevelCount` není záměrně: `CampaignLevelCount`, nebo `SetLevelCount`.
+- ⚠ Věta nad dlaždicemi se na 3840×1600 lámala do čtyř řádků; snímek v 16:9 to neukázal, našla to revize. Text v mřížce výběru foť i ve 2,4:1.
+- Rozhodnuto bez majitele (je na issue): úvodní scéna nikdy z Extras; Prism a Cut v Extras až po dosažení v kampani; v Extras žádný milník kapitoly.
+- Otevřené: BS3D-API#20 (Top Players dál sčítá staré kapitoly) před tagem 0.8.0; veřejné texty o 140 levelech jsou vypsané na #1388.
+
 ## 2026-12-21 — #1366 licence generátorů: oddíl v souboru licencí, otázka na autory ACE Music — desktop RDT-PC, Claude Code
 
 - Na mainu (2bac88fa): `THIRD-PARTY-NOTICES.txt` má oddíl Generated content. Pět modelů má výstup v balíčcích: ACE Music V1 Flash (72 nahrávek), ACE-Step 1.5 (60), Stable Audio 3 (devět efektů), Z-Image-Turbo a Real-ESRGAN (logo). U každého licence a co říká o výstupu. Testy oddíl drží podle `AboutCopy.GENERATED` a hlídají odkaz „ACE Music“ na čtyřech místech.

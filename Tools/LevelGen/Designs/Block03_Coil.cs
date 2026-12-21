@@ -8,7 +8,7 @@ using static BS3D.Tools.LevelGen.CampaignSet;
 namespace BS3D.Tools.LevelGen
 {
     /// <summary>
-    /// <b>The Coil</b>, block 3 of the campaign: its designs, and the helpers no other block's designs use, in
+    /// <b>The Coil</b>, the campaign's second chapter: its designs, and the helpers no other block's designs use, in
     /// the order <c>Program.cs</c> held them — the play order is <see cref="Main"/>'s, and the block's name, music
     /// and ball style are in <see cref="CampaignSet"/>'s tables. Split out of <c>Program.cs</c> in #386.
     /// </summary>

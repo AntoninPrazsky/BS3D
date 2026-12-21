@@ -76,10 +76,14 @@ namespace BS3D
             }
         }
 
-        /// <summary>An attempt at <paramref name="level"/> starts (null: a level on no board, not counted).</summary>
-        internal void Started(LevelIdentity level)
+        /// <summary>
+        /// An attempt at <paramref name="level"/> starts (null: a level with no file to key it by, not counted).
+        /// <paramref name="online"/> false counts it here, in the file, and hands it to nothing online (#1387: a level of the
+        /// Extras' unfinished chapters, which is on no board), as in <see cref="Ended"/>.
+        /// </summary>
+        internal void Started(LevelIdentity level, bool online = true)
         {
-            lock (_lock) Take(_recorder.Started(level), "started");
+            lock (_lock) Take(_recorder.Started(level), "started", online);
         }
 
         /// <summary>

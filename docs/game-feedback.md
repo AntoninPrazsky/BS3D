@@ -18,7 +18,7 @@ Everything the game says back to the player: the HUD, the tutorial, the sound, t
 - [The sound effects](game-feedback/sound-effects.md) — the rules a sound keeps, how a bake is built, the sounds and the generated recordings.
 - [The easter eggs](game-feedback/easter-eggs.md) — the sleeping gun, the secret shot code, the Konami code, the birthday, the code word and the wormhole.
 - [The victory fireworks](game-feedback/victory-fireworks.md) — where they live and when they run, the mechanism, the look and the sound level.
-- [Milestones: a block and the campaign](game-feedback/milestone-endings.md) — finishing a block of levels and the campaign's confetti.
+- [Milestones: a block and the campaign](game-feedback/milestone-endings.md) — finishing a block of levels and the campaign's confetti, the campaign's levels alone (an Extras chapter has neither).
 - [The cup the player just won](game-feedback/trophy-cup.md) — the trophy's placement and motion, its foreground layer, materials, ornament and geometry traps.
 - [The in-play HUD](game-feedback/hud.md) — how the score, awards, balls-left and streak are drawn and move: structure, corners, `Pulse`, colour, legibility backing, when the HUD stops, harness traps
 - [The magazine strip, the chips and the muzzle's marks](game-feedback/hud-magazine-and-muzzle.md) — how the player reads which round fires next and whether it is special: the strip, the Prism and Cut chips, the muzzle collar, the special-round rays, why the loaded balls do not breathe

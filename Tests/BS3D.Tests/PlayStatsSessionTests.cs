@@ -53,6 +53,31 @@ namespace BS3D.Tests
         }
 
         [Fact]
+        public void A_level_on_no_board_is_counted_in_the_file_from_its_start_and_nothing_of_it_is_handed_online()
+        {
+            //A level of the Extras' unfinished chapters (#1387): known for what it is before the start is counted, so not
+            //even the start leaves the machine, where the debug row's run above had handed its start over already
+            using TempDirectory temp = new();
+            string path = temp.File(PlayStats.DefaultFileName);
+            List<LevelPlayCounts> sent = new();
+
+            using (PlayStatsSession session = new(path, sent.Add))
+            {
+                session.Started(One, online: false);
+                session.Ended(PlayEnding.Cleared, shots: 20, seconds: 60f, firstClear: true, online: false);
+
+                session.Started(One, online: false);
+                session.Abandoned(shots: 3, seconds: 5f, online: false);
+                session.Flush(FileWait);
+            }
+
+            Assert.Empty(sent);
+
+            LevelPlayCounts row = Assert.Single(PlayStats.Load(path).Levels);
+            Assert.Equal((2, 1, 1, 20 + 3), (row.Starts, row.Clears, row.Abandons, row.Shots));
+        }
+
+        [Fact]
         public void An_ordinary_run_is_handed_to_the_online_client_ending_and_all()
         {
             using TempDirectory temp = new();

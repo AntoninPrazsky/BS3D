@@ -1,5 +1,6 @@
 using Prazsky.BS3D.Levels;
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Xunit;
@@ -255,17 +256,23 @@ namespace BS3D.Tests
         /// <summary>
         /// The shipped campaign, walked by a player who clears at two stars (a newcomer's clear earns 2.2 on average,
         /// <c>docs/game-session/scoring-and-stars.md</c>) and spends every skip they are offered: no star gate ever stops them,
-        /// and the last clear ends the campaign.
+        /// and the last clear ends the campaign. The campaign is seventy levels in seven chapters (#1387) and the set carries
+        /// seventy more behind it, the Extras' unfinished chapters, which the walk never reaches: the campaign ends on the
+        /// seventieth level, Weave, with all of them untouched.
         /// </summary>
         [Fact]
         public void TheShippedCampaignIsWalkedToItsEndAtTwoStarsWithEverySkipSpent()
         {
             LevelSet set = LevelSet.Load(Path.Combine(Shipped.LevelsDirectory, LevelSet.DefaultFileName));
+            Assert.Equal(70, set.CampaignCount);
+            Assert.Equal(7, set.CampaignBlockCount);
+            Assert.Equal(140, set.Count);
+
             var progress = new PlayerProgress();
             var rules = new CampaignRules(set, progress);
             int skips = 0, chapters = 0;
 
-            for (int level = 0; level < set.Count; level++)
+            for (int level = 0; level < set.CampaignCount; level++)
             {
                 Assert.True(rules.ContinueLevel == level,
                     $"level {level + 1}, '{set.DisplayName(level)}', asks for {rules.LevelMinStars(level)} stars and the player has {rules.TotalStars}");
@@ -277,13 +284,44 @@ namespace BS3D.Tests
                     continue;
                 }
 
-                Assert.Equal(level == set.Count - 1, rules.WouldCompleteCampaign(level));
+                Assert.Equal(level == set.CampaignCount - 1, rules.WouldCompleteCampaign(level));
                 if (rules.WouldCompleteBlock(level)) chapters++;
                 progress.Record(set.Levels[level].File, score: 1000, stars: 2);
             }
 
             Assert.True(skips > 0, "no skip was ever offered");
             Assert.Equal(0, chapters);
+
+            //Done: the campaign's frontier is past its end, there is nothing to continue, and the Extras stand untouched
+            Assert.Equal(set.CampaignCount, rules.FirstUnfinishedLevel);
+            Assert.Equal(-1, rules.ContinueLevel);
+            Assert.False(rules.WouldCompleteCampaign(set.CampaignCount - 1), "a replay of the finale is an ordinary clear");
+            for (int extra = set.CampaignCount; extra < set.Count; extra++) Assert.False(rules.LevelFinished(extra));
+        }
+
+        /// <summary>
+        /// The same walk by a player who skips nothing and clears at three stars: each of the seven chapters is finished by
+        /// its tenth level (and by no other), and the campaign by the seventieth, Weave.
+        /// </summary>
+        [Fact]
+        public void TheShippedCampaignWalkedWithNoSkipFinishesSevenChaptersAndThenTheCampaign()
+        {
+            LevelSet set = LevelSet.Load(Path.Combine(Shipped.LevelsDirectory, LevelSet.DefaultFileName));
+            var progress = new PlayerProgress();
+            var rules = new CampaignRules(set, progress);
+            List<int> finishers = new();
+
+            for (int level = 0; level < set.CampaignCount; level++)
+            {
+                Assert.Equal(level, rules.ContinueLevel);
+                Assert.Equal(level == set.CampaignCount - 1, rules.WouldCompleteCampaign(level));
+                if (rules.WouldCompleteBlock(level)) finishers.Add(level);
+                progress.Record(set.Levels[level].File, score: 1000, stars: 3);
+            }
+
+            Assert.Equal(new[] { 9, 19, 29, 39, 49, 59, 69 }, finishers);
+            Assert.Equal("Weave", set.DisplayName(set.CampaignCount - 1));
+            Assert.Equal(-1, rules.ContinueLevel);
         }
     }
 }

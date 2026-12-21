@@ -8,7 +8,7 @@ What a level is while it is played: the simulation, the cluster, the gun, the le
 - [Controls, launch arguments and driving the Game](game-session/controls-and-testing.md): controls, every testing argument, `shot=`/F12, resize, cursor capture, test traps.
 - [Recoil, precise aim and the arena](game-session/recoil-and-presentation.md): shake and recoil, ADS in the Game, clouds, the occlusion direction, the dished island.
 - [The shot, the landing and the landing preview](game-session/landing-and-preview.md): how a shot lands, the ghost and beam, why preview and landing agree (a moving cluster led, a ghost's promise kept), the elevation clamp's rubber.
-- [Levels and the campaign](game-session/levels-and-campaign.md): `LevelSet`, the fourteen blocks, set-entry rules, authoring rules.
+- [Levels and the campaign](game-session/levels-and-campaign.md): `LevelSet`, the campaign's seven blocks and the Extras' seven, set-entry rules, authoring rules.
 - [A level from start to end](game-session/level-flow.md): winning, `LevelPhase`, losing (line, grace, ceiling sum), the start swing, soft lattices.
 - [The field, the camera fit and tall levels](game-session/field-and-camera.md): `FitFieldToMap`, the world offset, the solved camera and gun, tall columns.
 - [Scoring, stars and progress](game-session/scoring-and-stars.md): `ScoreKeeper`, streak, star rating, `RulesVersion`, unlocks, the sequence rule, the skip.
@@ -16,7 +16,7 @@ What a level is while it is played: the simulation, the cluster, the gun, the le
 - [Special balls: the kinds a level places](game-session/special-balls.md): rock, glass, bomb, zap, acid, frozen, infectious, buckshot; what ships.
 - [Special balls: shot and mass](game-session/special-balls-shot-and-mass.md): gravity, heavy, the wildcard.
 - [Power-ups](game-session/powerups.md): the Prism and the Cut: grants, chips, cards, the rainbow ball's and the cutter's rules.
-- [Online scores](game-session/online-scores.md): what is sent, losses as attempts, the outbox, which refusals are final, the worker.
+- [Online scores](game-session/online-scores.md): what is sent (nothing for an Extras level), losses as attempts, the outbox, which refusals are final, the worker.
 - [Boards, High Scores and Top Players](game-session/online-boards-ui.md): the result plate, level boards, the High Scores page, the players' ranking and its podium.
 - [Play statistics](game-session/play-statistics.md): starts, retries, clears, losses, quits and skips per level in `Stats.json`, the report, and the batches, naming no player, sent with online scores on.
 - [Crates](game-session/crates.md): the reflecting wall and its level field.
@@ -40,7 +40,7 @@ Code comments cite sections by title; this table resolves them. Quoted titles ar
 | "Controls", "The cursor", `userdata=<dir>`, the frame-saving, resize and test-trap bullets | [Controls](game-session/controls-and-testing.md) |
 | "The command line's testing levers..." (`SessionTestOptions`), "The session's generator is seeded per level" | [Session and host](game-session/session-and-host.md) |
 | "The landing preview", "A shot the ghost promised a cell to", "The landing is the preview's own sweep", "Both marks blink red (#431)", the swept-sphere, snap, glass (#432) and beam bullets | [Landing](game-session/landing-and-preview.md) |
-| The pattern-pack and campaign-block paragraphs, "The order lives in the set", "Nothing about a missing or broken level is fatal" | [Levels](game-session/levels-and-campaign.md) |
+| The pattern-pack and campaign-block paragraphs, "The campaign: 140 levels in fourteen blocks of ten" (now "The campaign: seventy levels in seven blocks of ten, and the Extras' seven"), "The order lives in the set", "Nothing about a missing or broken level is fatal" | [Levels](game-session/levels-and-campaign.md) |
 | "A cluster that merely swings has not lost" (now "Every crossing has three seconds to be cut free"), "Soft lattices", LevelPhase, clearing and the implied-limit sum | [Level flow](game-session/level-flow.md) |
 | "The camera and the gun are solved to the field", the field-fit bullets, the Tall levels bullets | [Field and camera](game-session/field-and-camera.md) |
 | "a destroyed ball is a third scoring category", "Every shot resolves exactly once", the star, progress and skip paragraphs | [Scoring](game-session/scoring-and-stars.md) |

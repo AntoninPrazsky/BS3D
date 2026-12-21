@@ -17,16 +17,16 @@ namespace BS3D.Tests
         private static LevelResult Result(bool cleared = true, int stars = 2, bool campaign = false, bool block = false,
             bool hasNext = true, bool nextUnlocked = true, bool beyondReach = false, bool canSkip = false, bool budget = true,
             string frontier = "Pinwheel", int unusedBalls = 7, int ballPrice = 120, int? par = 40, float seconds = 34f,
-            int timeBonus = 6900, int score = 2430) =>
+            int timeBonus = 6900, int score = 2430, bool offTheBoards = false) =>
             new(cleared: cleared, failureText: cleared ? null : "The cluster reached the line.", stars: cleared ? stars : 0,
                 newBest: cleared, levelBalls: 120, levelName: "Star", levelNumber: 13,
                 hasNextLevel: hasNext, nextLevelUnlocked: nextUnlocked, nextLevelMinStars: 196, totalStars: 194,
                 nextLevelBeyondReach: beyondReach, frontierLevelNumber: 5, frontierLevelName: frontier,
                 canSkip: canSkip, nextLevelName: "Elephant", campaignComplete: campaign,
-                blockComplete: block, blockName: "The Gallery", blockNumber: 2, blockCount: 14,
+                blockComplete: block, blockName: "The Coil", blockNumber: 2, blockCount: 7,
                 score: score, matchedBalls: 96, orphanedBalls: 24, streakBonus: 640,
                 hadBudget: budget, unusedShotsAwarded: unusedBalls, completionBonusAwarded: unusedBalls * ballPrice,
-                unusedShotValue: ballPrice, parSeconds: par, seconds: seconds, timeBonusAwarded: timeBonus);
+                unusedShotValue: ballPrice, parSeconds: par, seconds: seconds, timeBonusAwarded: timeBonus, offTheBoards: offTheBoards);
 
         private static IEnumerable<LevelResult> Endings()
         {
@@ -44,6 +44,11 @@ namespace BS3D.Tests
             yield return Result(budget: false);
             yield return Result(par: null, timeBonus: 0);
             yield return Result(stars: 3, score: 9260);
+
+            //A level of the Extras' unfinished chapters (#1387), on no board: its level line says so
+            yield return Result(offTheBoards: true);
+            yield return Result(offTheBoards: true, hasNext: false);
+            yield return Result(offTheBoards: true, cleared: false);
         }
 
         private static IEnumerable<string> Strings(LevelResult r)

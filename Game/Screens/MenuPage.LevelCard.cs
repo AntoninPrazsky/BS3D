@@ -101,7 +101,9 @@ namespace BS3D.Screens
                 if (!inSet) return;
 
                 int stars = open ? game.LevelStars(level) : 0;
-                _caption.Text = PickerCopy.PanelCaption(level + 1);
+                //Numbered within its part of the set, and an unfinished chapter's level says that it is one (#1387)
+                _caption.Text = game.IsExtraLevel(level) ? ExtrasCopy.LevelCaption(game.LevelNumber(level))
+                    : PickerCopy.PanelCaption(game.LevelNumber(level));
 
                 _starsEarned.Text = StarsEarned(stars);
                 _starsEarned.TextColor = BS3DGame.StarTierColor(stars);

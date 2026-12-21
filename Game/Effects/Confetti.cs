@@ -7,7 +7,8 @@ namespace BS3D.Effects
 {
     /// <summary>
     /// The campaign's closing celebration (#215): paper confetti tumbling down around the camera, started when
-    /// the last level of the set is cleared and left to run over the result screen behind the score.
+    /// the last level of the campaign is cleared (never an Extras level, #1387) and left to run over the result screen behind
+    /// the score.
     /// <para>
     /// It lives on the <b>host</b> rather than on the gameplay screen, for the reason <see cref="Fireworks"/>
     /// does and which is worth repeating because it is the one structural fact about every celebration here: a

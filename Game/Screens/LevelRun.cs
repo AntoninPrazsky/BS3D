@@ -175,8 +175,20 @@ namespace BS3D.Screens
         /// </summary>
         internal bool OpenedShort { get; set; }
 
-        /// <summary>Whether nothing of this attempt goes to the online boards or the online play counts: it was not the game as dealt.</summary>
-        internal bool KeptOffline => DebugKindLoaded || OpenedShort;
+        /// <summary>
+        /// Whether the level is one of the Extras chapters' (#1387): an unfinished level that is no part of the game. Said
+        /// once, as the level is built (<c>GameplayScreen.BuildLevel</c>), and everything a session asks about it reads this:
+        /// nothing of it leaves the machine, not its start, its ending, its leaving nor a clear sent late
+        /// (<see cref="KeptOffline"/>), and its clear completes no chapter and no campaign. Its stars and best are still
+        /// written to the save, where the level's own tile shows them and nothing counts them.
+        /// </summary>
+        internal bool OffTheBoards { get; set; }
+
+        /// <summary>
+        /// Whether nothing of this attempt goes to the online boards or the online play counts: it was not the game as dealt,
+        /// or the level is on no board (<see cref="OffTheBoards"/>).
+        /// </summary>
+        internal bool KeptOffline => DebugKindLoaded || OpenedShort || OffTheBoards;
 
         /// <summary>
         /// Whether this attempt is the benchmark's play (#1018, <c>GameplayScreen.BuildBenchmarkLevel</c>): a level played by

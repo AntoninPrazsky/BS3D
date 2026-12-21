@@ -13,8 +13,8 @@ using Label = Myra.Graphics2D.UI.Label;
 namespace BS3D.Screens
 {
     /// <summary>
-    /// What Play opens: the level set's entries in <b>play order</b>, as a grid of tiles rather than a
-    /// scrolling list (#91). A tile carries the number, the name and the player's stars (or the lock); what
+    /// What Play opens: one part of the level set's entries (the campaign's, or the Extras' unfinished chapters', #1387) in
+    /// <b>play order</b>, as a grid of tiles rather than a scrolling list (#91). A tile carries the number, the name and the player's stars (or the lock); what
     /// does <b>not</b> fit a tile — the entry's rules, a lock's arithmetic — moves to the one detail line
     /// under the grid, spoken for whichever tile the pointer or the focus cursor stands on. On the phone's layout (#1152) a
     /// side panel beside the grid takes the detail line's place and that of the boards plate, spoken for the selected tile,
@@ -31,7 +31,7 @@ namespace BS3D.Screens
     /// <para>
     /// <b>A pager, not a strip of tabs</b> — nine clickable chapter <i>headers</i> is a row that stops being
     /// legible the day a set has twenty chapters, and "switch left and right" is a pager's gesture. The arrows
-    /// wrap, so the far end of the campaign is four presses away rather than eight, which is also why the pips
+    /// wrap, so the far end of a part's seven chapters is three presses away rather than six, which is also why the pips
     /// have to be there: with wrapping, "where am I" is a question the arrows cannot answer.
     /// </para>
     /// <para>
@@ -60,7 +60,37 @@ namespace BS3D.Screens
     /// </summary>
     internal sealed class LevelSelectPage : MenuPage
     {
-        public LevelSelectPage(BS3DGame game) : base(game) { }
+        /// <param name="game">The host.</param>
+        /// <param name="extras">Which part of the set the page lists (#1387): the campaign's levels, or the Extras'
+        /// unfinished chapters.</param>
+        public LevelSelectPage(BS3DGame game, bool extras) : base(game)
+        {
+            _extras = extras;
+        }
+
+        /// <summary>
+        /// Whether this is the picker of the <b>unfinished chapters</b> (#1387, <see cref="ExtrasCopy"/>): the same page over
+        /// the set's Extras part, reached from Extras. What differs is what the owner's ruling says of those levels:
+        /// <list type="bullet">
+        /// <item>the explanation stands over the tiles where the campaign's star total stands, so it is read before a
+        /// level is chosen;</item>
+        /// <item>every level is open (<c>CampaignRules.IsLevelUnlocked</c>), so no lock is ever written, and the page opens
+        /// on the first of them rather than on a frontier they do not have;</item>
+        /// <item>no board is shown, asked for or offered: no plate, no Leaderboard button, no places in the panel
+        /// (<see cref="Boards"/>);</item>
+        /// <item>the chapter's readout counts no stars: a star earned here is shown on its level and counted nowhere.</item>
+        /// </list>
+        /// </summary>
+        private readonly bool _extras;
+
+        //The entries the page lists: the first, how many, and one past the last
+        private int PartFirst { get { Game.LevelPartRange(_extras, out int first, out _); return first; } }
+        private int PartCount { get { Game.LevelPartRange(_extras, out _, out int count); return count; } }
+        private int PartEnd { get { Game.LevelPartRange(_extras, out int first, out int count); return first + count; } }
+        private bool InPart(int level) => level >= PartFirst && level < PartEnd;
+
+        /// <summary>Whether the page shows the online boards at all: the campaign's picker with online scores on.</summary>
+        private bool Boards => !_extras && Game.Online.Enabled;
 
         //The tile: wide enough for the longest shipped name in the small face with room to spare, tall
         //enough for the number, the name and the star row without crowding — in the menu's 2160p design
@@ -229,9 +259,10 @@ namespace BS3D.Screens
         //The chapter arrows on the panel's layout: 9 mm squares on the X300 Ultra where ARROW_SIZE's are 7
         private const int PANEL_ARROW_SIZE = 205;
 
-        //The pips on the panel's layout: as wide as the grid's width shares out between them (fourteen chapters, 117 units
-        //each), never under PIP_SIZE nor over PIP_TOUCH_MAX, and taller than they are wide - fourteen 9 mm squares are
-        //2550 px, more than the band's whole width, so a finger gets the height the column has to spare instead (3.8 mm
+        //The pips on the panel's layout: as wide as the grid's width shares out between them (117 units each when a page
+        //held fourteen chapters, as it did until #1387 split the set in two parts of seven), never under PIP_SIZE nor over
+        //PIP_TOUCH_MAX, and taller than they are wide - fourteen 9 mm squares were 2550 px, more than the band's whole
+        //width, so a finger gets the height the column has to spare instead (3.8 mm
         //squares on the X300 Ultra before, 5.1 by 6.9 mm after, in its layout on the desktop). Their marks stay PIP_DOT.
         private const int PIP_TOUCH_HEIGHT = 158;
         private const int PIP_TOUCH_GAP = 8;
@@ -398,10 +429,10 @@ namespace BS3D.Screens
             _boardsSignal = null;
             _boardsStatus = null;
 
-            int count = Game.LevelCount;
+            int count = PartCount;
 
             _builtWidth = Game.GraphicsDevice.PresentationParameters.BackBufferWidth;
-            _builtOnline = Game.Online.Enabled;
+            _builtOnline = Boards;
 
             //Before anything is sized: Fit answers differently on the panel's layout
             _panelMode = Game.UiScale > 1f && count > 0;
@@ -435,14 +466,27 @@ namespace BS3D.Screens
                 HorizontalAlignment = HorizontalAlignment.Center,
                 Margin = ScaledThickness(0, 0, 0, 26),
             };
+            //The unfinished chapters' picker has no star total: its place is the explanation's (#1387, ExtrasCopy.LEAD), two
+            //lines as wide as the tiles, in the body's colour because it is to be read, not glanced at
+            if (_extras)
+            {
+                _totalStars.TextColor = BS3DGame.MENU_TEXT_BODY;
+                _totalStars.Wrap = true;
+                _totalStars.Width = Scaled(_panelMode ? PANEL_WIDTH : GridWidth(count));
+                _totalStars.TextAlign = _panelMode ? FontStashSharp.RichText.TextHorizontalAlignment.Left
+                    : FontStashSharp.RichText.TextHorizontalAlignment.Center;
+                _totalStars.VerticalSpacing = ProseLeading;
+            }
+
             if (!_panelMode) page.Widgets.Add(_totalStars);
 
             if (count == 0)
             {
                 //A missing or broken set is not fatal anywhere else either — the game falls back to the
-                //built-in cluster — so the picker offers that rather than an empty grid and no way forward
+                //built-in cluster — so the picker offers that rather than an empty grid and no way forward.
+                //Not the unfinished chapters' page, which is offered only by a set that names some
                 _slotLevel = Array.Empty<int>();
-                page.Widgets.Add(MenuButton("Built-in level", () => Game.StartGameAt(0)));
+                if (!_extras) page.Widgets.Add(MenuButton("Built-in level", () => Game.StartGameAt(0)));
             }
             else
             {
@@ -478,7 +522,7 @@ namespace BS3D.Screens
             //a key of its own, so the pointer, the arrows and the pad all reach it the way they reach everything else.
             //On the panel's layout both stand as tall as Play beside them (#1152), so the two plates end on one row of
             //finger-sized buttons.
-            if (Game.Online.Enabled)
+            if (Boards)
             {
                 HorizontalStackPanel footer = new() { Spacing = Scaled(FOOTER_GAP), HorizontalAlignment = HorizontalAlignment.Center };
                 _boardButton = MenuButton("Leaderboard", OpenBoard, out _boardLabel);
@@ -540,7 +584,7 @@ namespace BS3D.Screens
             _rowWidth = 0;
 
             int shift = 0;
-            _boardsPlate = Game.Online.Enabled && count > 0 ? BuildBoards(plate, out shift) : null;
+            _boardsPlate = Boards && count > 0 ? BuildBoards(plate, out shift) : null;
 
             //Off-centre by the board's need, through the margin: a centred child is centred in what its margin leaves
             if (_boardsPlate != null) plate.Margin = new Myra.Graphics2D.Thickness(0, 0, 2 * shift, Scaled(PLATE_BOTTOM_MARGIN));
@@ -657,10 +701,17 @@ namespace BS3D.Screens
 
             //Which level of the set it is with the campaign's star total opposite (which the band gives up on this layout), its
             //name, stars, best and rules (or its lock, WritePanel): the card the pause stands beside its entries on the phone too
-            _card = new LevelCard(this, width, _totalStars);
+            //(The unfinished chapters' picker has no total to put there, #1387: its explanation stands under the card, where
+            //the campaign's picker has the level's boards.)
+            _card = new LevelCard(this, width, _extras ? null : _totalStars);
             VerticalStackPanel info = _card.Root;
 
-            if (Game.Online.Enabled) info.Widgets.Add(BuildPanelPlaces(width));
+            if (Boards) info.Widgets.Add(BuildPanelPlaces(width));
+            else if (_extras)
+            {
+                _totalStars.Margin = ScaledThickness(0, PANEL_GAP, 0, 0);
+                info.Widgets.Add(_totalStars);
+            }
 
             Grid.SetRow(info, 0);
             grid.Widgets.Add(info);
@@ -821,7 +872,7 @@ namespace BS3D.Screens
         {
             if (!_panelMode) return;
 
-            bool isOpen = _selected >= 0 && _selected < Game.LevelCount && Game.IsLevelUnlocked(_selected);
+            bool isOpen = InPart(_selected) && Game.IsLevelUnlocked(_selected);
             SetSelection(PickerTap.SelectionOnShow(first, last, Game.FirstUnfinishedLevel, _selected, _selectedUnlocked, isOpen));
         }
 
@@ -960,7 +1011,7 @@ namespace BS3D.Screens
         private int BoardsShown => _panelMode ? BoardsLevel() : _boardsLevel;
 
         private bool TreeIsStale() =>
-            _builtWidth != Game.GraphicsDevice.PresentationParameters.BackBufferWidth || _builtOnline != Game.Online.Enabled;
+            _builtWidth != Game.GraphicsDevice.PresentationParameters.BackBufferWidth || _builtOnline != Boards;
 
         private bool TakeBoards()
         {
@@ -1024,7 +1075,7 @@ namespace BS3D.Screens
 
             if (_boardsPlate != null)
             {
-                _boardsHeading.Text = PickerCopy.BoardsHeading(_boardsLevel + 1, Game.LevelDisplayName(_boardsLevel));
+                _boardsHeading.Text = PickerCopy.BoardsHeading(Game.LevelNumber(_boardsLevel), Game.LevelDisplayName(_boardsLevel));
 
                 _boardMonth.Fill("THIS MONTH", BoardView.MonthName(month?.Month), month, month?.Me?.Rank ?? 0, month?.Total ?? 0);
                 _boardAllTime.Fill("ALL TIME", BoardView.AllTimePeriod, allTime, allTime?.Me?.Rank ?? 0, allTime?.Total ?? 0);
@@ -1178,7 +1229,7 @@ namespace BS3D.Screens
             {
                 //On the panel's layout (#1152) what the grid leaves beside the arrows, so the pager is the grid's width
                 Width = Scaled(_panelMode
-                    ? GridWidth(Game.LevelCount) - 2 * (PANEL_ARROW_SIZE + PAGER_SPACING)
+                    ? GridWidth(PartCount) - 2 * (PANEL_ARROW_SIZE + PAGER_SPACING)
                     : Fit(CHAPTER_HEADER_WIDTH)),
                 Spacing = Scaled(Fit(HEADER_GAP)),
                 VerticalAlignment = VerticalAlignment.Center,
@@ -1247,11 +1298,11 @@ namespace BS3D.Screens
         private Widget BuildPips()
         {
             //On the panel's layout (#1152) the pips share the grid's width out between them and stand taller than wide, a
-            //finger's target as big as the row can give fourteen of them (PIP_TOUCH_HEIGHT); elsewhere the square of #348
+            //finger's target as big as the row can give a part's seven of them (PIP_TOUCH_HEIGHT); elsewhere the square of #348
             int count = _chapterStart.Length;
             int gap = _panelMode ? PIP_TOUCH_GAP : Fit(18);
             int width = _panelMode
-                ? Math.Clamp((GridWidth(Game.LevelCount) - (count - 1) * gap) / count, PIP_SIZE, PIP_TOUCH_MAX)
+                ? Math.Clamp((GridWidth(PartCount) - (count - 1) * gap) / count, PIP_SIZE, PIP_TOUCH_MAX)
                 : Fit(PIP_SIZE);
             int height = _panelMode ? PIP_TOUCH_HEIGHT : Fit(PIP_SIZE);
 
@@ -1267,8 +1318,8 @@ namespace BS3D.Screens
 
                 _pips.Add(pip);
 
-                //The index is captured per iteration, which is what makes eleven pips eleven destinations
-                //rather than eleven closures over the loop variable's last value.
+                //The index is captured per iteration, which is what makes seven pips seven destinations
+                //rather than seven closures over the loop variable's last value.
                 int chapter = c;
 
                 //Fitted with its mark (#847): until the mark was drawn it was a 140-unit font glyph, and #539 had to
@@ -1431,8 +1482,10 @@ namespace BS3D.Screens
         private int[] FindChapterStarts()
         {
             List<int> starts = new();
+            int end = PartEnd;
 
-            for (int index = 0; index < Game.LevelCount;)
+            //The chapters of the page's own part of the set (#1387): the campaign's, or the Extras'
+            for (int index = PartFirst; index < end;)
             {
                 starts.Add(index);
                 Game.LevelBlockRange(index, out _, out int last);
@@ -1464,7 +1517,7 @@ namespace BS3D.Screens
 
         /// <summary>The last entry of chapter <paramref name="chapter"/>, inclusive.</summary>
         private int ChapterLast(int chapter) =>
-            chapter + 1 < _chapterStart.Length ? _chapterStart[chapter + 1] - 1 : Game.LevelCount - 1;
+            chapter + 1 < _chapterStart.Length ? _chapterStart[chapter + 1] - 1 : PartEnd - 1;
 
         /// <summary>How many levels the longest chapter holds — how many tiles the grid is built for.</summary>
         private int LongestChapter()
@@ -1480,7 +1533,7 @@ namespace BS3D.Screens
         /// <summary>
         /// Which chapter to open on the first time the page is shown: the <b>furthest one the player has
         /// reached</b> — the last chapter holding a level the star total has unlocked. A returning player with
-        /// eight chapters behind them lands where the campaign actually is rather than paging past all of it.
+        /// five chapters behind them lands where the campaign actually is rather than paging past all of it.
         /// <para>
         /// Deliberately not "the first chapter still holding an uncleared level", which sounds like the same
         /// thing and is not: a player who skipped one level of chapter 1 and has since finished the campaign
@@ -1491,6 +1544,10 @@ namespace BS3D.Screens
         /// </summary>
         private int FrontierChapter()
         {
+            //The unfinished chapters have no frontier (#1387): every level of them is open, so "the last chapter with an
+            //open level" would be the last one. The first is where a list is opened
+            if (_extras) return 0;
+
             for (int c = _chapterStart.Length - 1; c > 0; c--)
                 for (int level = _chapterStart[c]; level <= ChapterLast(c); level++)
                     if (Game.IsLevelUnlocked(level)) return c;
@@ -1512,7 +1569,7 @@ namespace BS3D.Screens
 
         /// <summary>
         /// Turns to another chapter — what the arrows and the left/right axis both do. It <b>wraps</b>, which
-        /// is what keeps the far end of a nine-chapter campaign four presses away instead of eight, and is why
+        /// is what keeps the far end of a seven-chapter part three presses away instead of six, and is why
         /// the arrows are never disabled and the pips have to say where the player is.
         /// </summary>
         private void TurnChapter(int direction)
@@ -1580,8 +1637,10 @@ namespace BS3D.Screens
             //would say the game was broken. Read off the chapter's FIRST level, which is the one that has to
             //open before any of the others can.
             //The words are PickerCopy's (#806), where a test holds them to the typesetting rules
-            _chapterLine.Text = PickerCopy.ChapterLine(_chapter + 1, _chapterStart.Length, anyOpen, cleared, length, stars,
-                length * StarRating.MAX, Game.IsLevelBeyondReach(first), first, opensAt);
+            //An unfinished chapter's readout (#1387) says that it is one and counts no stars
+            _chapterLine.Text = _extras ? ExtrasCopy.ChapterLine(_chapter + 1, _chapterStart.Length, cleared, length)
+                : PickerCopy.ChapterLine(_chapter + 1, _chapterStart.Length, anyOpen, cleared, length, stars,
+                    length * StarRating.MAX, Game.IsLevelBeyondReach(first), first, opensAt);
 
             for (int c = 0; c < _pips.Count; c++)
             {
@@ -1678,17 +1737,21 @@ namespace BS3D.Screens
 
             //A level looked at before, locked again since - the progress reset, or the unlock-all switch off - is not the
             //plate's or the button's any more (#266)
-            if (_boardLevel >= 0 && (_boardLevel >= Game.LevelCount || !Game.IsLevelUnlocked(_boardLevel))) _boardLevel = -1;
+            if (_boardLevel >= 0 && (!InPart(_boardLevel) || !Game.IsLevelUnlocked(_boardLevel))) _boardLevel = -1;
 
             //And the boards are asked again: coming back here is often coming back from a clear that moved them - and
             //moved the frontier they fall back on
             _boardsStale = true;
             int frontier = Game.FirstUnfinishedLevel;
-            _boardsFrontier = frontier < Game.LevelCount && Game.IsLevelUnlocked(frontier) ? frontier : -1;
+            _boardsFrontier = InPart(frontier) && Game.IsLevelUnlocked(frontier) ? frontier : -1;
             ShowBoardButton();
 
-            _totalStars.Text = PickerCopy.StarsCollected(Game.TotalStars);
-            _totalStars.Visible = Game.LevelCount > 0;
+            //The campaign's star total, or over the unfinished chapters what they are (#1387)
+            //The explanation is prose in a label that wraps (in the phone's panel it does wrap), so it is written as every
+            //such label is (#855, SetProse): broken at spaces by its own measure, never by the label's raw wrap
+            if (_extras) SetProse(_totalStars, ExtrasCopy.LEAD);
+            else _totalStars.Text = PickerCopy.StarsCollected(Game.TotalStars);
+            _totalStars.Visible = PartCount > 0;
 
             ShowDetail(-1);
 
@@ -1707,7 +1770,7 @@ namespace BS3D.Screens
             }
             else
             {
-                SelectOnShow(0, Game.LevelCount - 1);
+                SelectOnShow(PartFirst, PartEnd - 1);
                 WriteTiles();
                 WritePanel();
             }
@@ -1753,7 +1816,7 @@ namespace BS3D.Screens
                 //or no longer marked, takes back the look every locked tile has
                 if (!unlocked && !marked) _tiles[slot].OverBackground = BS3DGame.MENU_BUTTON_OVER_BRUSH;
 
-                _tileNumbers[slot].Text = (level + 1).ToString();
+                _tileNumbers[slot].Text = Game.LevelNumber(level).ToString();
                 _tileNames[slot].Text = Game.LevelDisplayName(level);
 
                 //A locked tile is present but visibly not an offer: its type drops to the dim grey the
@@ -1909,7 +1972,7 @@ namespace BS3D.Screens
         internal void TapForTesting(int level)
         {
             int slot = Array.IndexOf(_slotLevel, level);
-            string name = level >= 0 && level < Game.LevelCount ? Game.LevelDisplayName(level) : "?";
+            string name = Game.LevelInSet(level) ? Game.LevelDisplayName(level) : "?";
 
             if (slot < 0)
             {

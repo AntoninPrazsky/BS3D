@@ -840,7 +840,8 @@ namespace BS3D.Screens
             AddGroupHeading(grid, row++, "CAMPAIGN", first: _phone);
 
             //The campaign back to zero stars (#92) — for testing as much as for a fresh start. The resting
-            //value shows the star total the click would erase; the click itself is two-step (see _resetArmed).
+            //value shows the campaign's star total, the one that counts; the click erases every record of the save, the
+            //Extras levels' stars and bests too (#1387), and is two-step (see _resetArmed).
             AddRow(grid, row++, "Reset progress", OnResetProgress, out _progressValue);
 
             //The debug unlock (#349). Under the campaign heading because it is the same kind of thing the row above

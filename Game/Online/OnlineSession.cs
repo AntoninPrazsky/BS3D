@@ -77,8 +77,10 @@ namespace BS3D.Online
         private bool _restartedAfterFault;
 
         /// <summary>
-        /// Started once, from the host's constructor, right after the settings it reads are loaded — its worker starts
-        /// draining an outbox left by an earlier run straight away, off the frame's thread.
+        /// Started once, from the host's constructor, right after the settings it reads are loaded. Its worker is off the
+        /// frame's thread from then on, and drains an outbox left by an earlier run as soon as the host has said which
+        /// files are on no board (<see cref="BoardsKnown"/>, #1387): <b>a host that never says so has a client that
+        /// never reads its outbox and never sends</b>.
         /// </summary>
         /// <param name="settings">The player's settings, shared with the host: the switch and the server are read
         /// from it, and the switch is written to it.</param>
@@ -93,8 +95,26 @@ namespace BS3D.Online
             _changed = changed;
 
             _identity = OnlineIdentity.Load(IdentityPath);
-            _client = OnlineScores.Start(_settings, _identity, OutboxPath);
+            _client = OnlineScores.Start(_settings, _identity, OutboxPath, offBoards: _offBoards.Task);
         }
+
+        //The files on no board (#1387, OnlineScores._offBoards), answered once by BoardsKnown and handed to every client
+        //this session starts: the first one's worker waits for it, a later one finds it answered
+        private readonly TaskCompletionSource<IReadOnlySet<string>> _offBoards = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        /// <summary>
+        /// Says which level files are on <b>no board</b> (#1387): the levels of the Extras' unfinished chapters, for which
+        /// nothing is sent and no board is asked. Called once, when the host has read the level set, with a set nobody
+        /// changes afterwards (the worker reads it off the frame's thread). Until then the worker has sent nothing.
+        /// </summary>
+        internal void BoardsKnown(IReadOnlySet<string> offBoards) =>
+            _offBoards.TrySetResult(offBoards ?? new HashSet<string>());
+
+        /// <summary>
+        /// Whether the level's file is on no board: an Extras level. <b>False until the host has said which are</b>
+        /// (<see cref="BoardsKnown"/>), which it does before any level can be played.
+        /// </summary>
+        private bool IsOffBoards(string file) => _client != null && _client.IsOffBoards(file);
 
         /// <summary>
         /// Whether the result page may offer the boards to a player who has not opted in (#547) — true once a session,
@@ -118,7 +138,8 @@ namespace BS3D.Online
         /// </summary>
         internal int RequestLevelBoard(LevelIdentity level, bool allTime, int offset, int limit)
         {
-            if (!Enabled || level == null) return -1;
+            //Nor for a level on no board (#1387): the service is not asked about an Extras level
+            if (!Enabled || level == null || IsOffBoards(level.File)) return -1;
 
             int ticket = ++_boardTicket;
             int rules = Prazsky.BS3D.Scoring.ScoreKeeper.RulesVersion;
@@ -275,7 +296,7 @@ namespace BS3D.Online
         private void Restart()
         {
             Task previous = _client?.Stop();
-            _client = OnlineScores.Start(_settings, _identity, OutboxPath, previous);
+            _client = OnlineScores.Start(_settings, _identity, OutboxPath, previous, offBoards: _offBoards.Task);
 
             if (Removal == OnlineRemovalState.Removing)
             {
@@ -309,7 +330,7 @@ namespace BS3D.Online
         /// attempt and show it nowhere - and only when its score beats the best attempt this identity already sent
         /// for the board (<see cref="OnlineIdentity.Attempts"/>; an equal one is not sent again). That best is
         /// counted when the attempt is handed over, not when it is delivered, so a player offline queues no rising
-        /// series of them. A level on no board (the built-in fallback map, whose identity is null) and a run that
+        /// series of them. A level on no board (the built-in fallback map, whose identity is null, and since #1387 a level of the Extras' unfinished chapters) and a run that
         /// submits nowhere send nothing. Called from the one funnel both endings come through, beside the save's own
         /// record, so the score and the stars sent are the ones the save kept.
         /// </summary>
@@ -319,7 +340,8 @@ namespace BS3D.Online
         /// <returns>Whether the ending was handed to the client: what the result page's plate stands on (#707).</returns>
         internal bool SubmitEnding(LevelIdentity level, int score, int stars, int shotsUsed, float seconds, bool savedClear)
         {
-            if (!Enabled || level == null) return false;
+            //An Extras level is on no board (#1387): the session does not ask, and this is the door behind it
+            if (!Enabled || level == null || IsOffBoards(level.File)) return false;
 
             string board = null;
             if (stars == 0)
@@ -383,7 +405,7 @@ namespace BS3D.Online
         /// </summary>
         internal void SubmitStats(LevelPlayCounts change)
         {
-            if (!Enabled || change == null) return;
+            if (!Enabled || change == null || IsOffBoards(change.File)) return;
 
             _client?.SubmitStats(change);
         }
