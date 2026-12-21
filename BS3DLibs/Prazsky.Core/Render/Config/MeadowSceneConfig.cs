@@ -209,7 +209,13 @@ namespace Prazsky.Core.Render
         /// <summary>How far apart the wildflower grid cells are.</summary>
         public float Spacing { get; set; } = 2.2f;
 
-        /// <summary>The wildflower size.</summary>
-        public float Size { get; set; } = 0.22f;
+        /// <summary>
+        /// The wildflower size: a daisy's largest radius as a share of its <see cref="Spacing"/> cell, before the
+        /// species' own size and the flower's roll (<c>MeadowFlowerIn</c> in <c>Meadow/Surface.fxh</c>). The painted
+        /// rosette, the head standing over it and the bumblebee's round on that head all read this one figure. 0.22
+        /// until the owner asked for the flowers a little smaller (#1396): the largest poppy was 1.7 units across
+        /// beside a ball of 1, and is 1.4.
+        /// </summary>
+        public float Size { get; set; } = 0.185f;
     }
 }
