@@ -22,7 +22,9 @@ namespace BS3D.Tests
     /// look at the crystal at an angle, so that all of it is seen, its tip included"): until then the glide flew four units
     /// over the lake with its look fixed low on the cluster, level within <c>GLIDE_PITCH_DEGREES</c> as this test then asked
     /// of it, and the tip of the main prism left the frame as the lens closed in. So the crystals are no longer held to a
-    /// level view: the lens is lower than it was, looks up, and every prism of its cluster stands in the frame at every pose.
+    /// level view: the lens is lower than it was, looks up, and every vertex of its cluster's mesh, projected as the game
+    /// projects it, stands in the picture at every pose. ⚠ The mesh and the matrices, not the builder's own measure of a
+    /// prism: a check that repeats the fit's formula only says the fit met its own figure.
     /// </para>
     /// </summary>
     public class CavernIntroShotsTests
@@ -35,11 +37,12 @@ namespace BS3D.Tests
         //every pose
         private const float GLIDE_HEIGHT = 20f, GLIDE_PITCH_DEGREES = 18f, LOOK_UP_DEGREES = 20f;
 
-        //The crystals (#1386): the lens at most this high over the lake, under the four units it flew at, and every prism of
-        //the cluster inside the frame by at least this many degrees, at every pose and in every window
-        private const float CRYSTAL_LENS_HEIGHT = 3f, CRYSTAL_AIR_DEGREES = 1.5f;
+        //The crystals (#1386): the lens at most this high over the lake, under the four units it flew at, and every vertex of
+        //the cluster's own mesh inside this share of the picture's half height and half width (1 is the edge), at every
+        //pose and in every window
+        private const float CRYSTAL_LENS_HEIGHT = 3f, IN_PICTURE = 0.95f;
 
-        //The windows the frame is checked in: the narrowest a desktop offers, the usual one and the owner's wide panel
+        //The windows the picture is checked in: a 4:3 one, the 16:9 the game targets and the owner's wide panel
         private static readonly float[] Aspects = { 4f / 3f, 16f / 9f, 2.4f };
 
         private const int POSES = 60;
@@ -115,8 +118,9 @@ namespace BS3D.Tests
         [Fact]
         public void The_crystals_are_seen_whole_at_every_pose_their_tips_included()
         {
-            int framed = 0, reels = 0, beyond = 0;
-            float leastAir = float.MaxValue, steepest = 0f, nearest = float.MaxValue, farthest = 0f;
+            int framed = 0, rolls = 0, beyond = 0;
+            float nearest = float.MaxValue, farthest = 0f, steepest = 0f;
+            var most = Vector2.Zero;
             foreach (int seed in Seeds)
             {
                 var chamber = new CavernChamber(new CavernSceneConfig(), seed);
@@ -126,7 +130,7 @@ namespace BS3D.Tests
                     //be reached clear, looks at a cluster's light from far off and frames none
                     IntroShot shot = CavernIntroShots.Crystals(chamber, MathHelper.ToRadians(45f), new Random(seed * 31 + roll), out CavernCluster cluster);
                     string where = $"seed {seed}, roll {roll}";
-                    reels++;
+                    rolls++;
                     if (cluster == null) continue;
                     framed++;
 
@@ -138,46 +142,89 @@ namespace BS3D.Tests
                     nearest = MathF.Min(nearest, ends);
                     farthest = MathF.Max(farthest, ends);
 
+                    Vector3[] mesh = Mesh(chamber, cluster);
                     for (int k = 0; k <= POSES; k++)
                     {
                         float t = k / (float)POSES;
                         shot.Pose(t, out Vector3 lens, out Vector3 look);
-                        Vector3 forward = Vector3.Normalize(look - lens);
-                        Vector3 right = Vector3.Normalize(Vector3.Cross(forward, Vector3.Up));
-                        Vector3 up = Vector3.Cross(right, forward);
-                        float halfHeight = shot.FieldOfViewAt(t) * 0.5f;
-                        steepest = MathF.Max(steepest, MathHelper.ToDegrees(MathF.Asin(forward.Y)));
-
-                        foreach (CavernPrism prism in cluster.Prisms)
-                        {
-                            Vector3 shoulder = prism.Base + prism.Axis * prism.Length;
-                            //Its foot and its shoulder as balls of its own girth (the column is that wide; the foot's lower half
-                            //is in the rock, which only asks for a little more water under it), and its apex, a point
-                            (Vector3 Point, float Girth)[] points = { (prism.Base, prism.Radius), (shoulder, prism.Radius), (shoulder + prism.Axis * prism.Tip, 0f) };
-                            foreach ((Vector3 point, float girth) in points)
-                            {
-                                Vector3 v = point - lens;
-                                float depth = Vector3.Dot(v, forward);
-                                Assert.True(depth > girth, $"{where}: a prism of the cluster is behind the lens at pose {k}");
-                                float wide = MathF.Asin(MathF.Min(girth / v.Length(), 1f));
-                                float vertical = MathF.Atan2(Vector3.Dot(v, up), depth), sideways = MathF.Atan2(Vector3.Dot(v, right), depth);
-                                foreach (float aspect in Aspects)
-                                {
-                                    float halfWidth = MathF.Atan(MathF.Tan(halfHeight) * aspect);
-                                    float air = MathHelper.ToDegrees(MathF.Min(halfHeight - MathF.Abs(vertical), halfWidth - MathF.Abs(sideways)) - wide);
-                                    Assert.True(air >= CRYSTAL_AIR_DEGREES, FormattableString.Invariant(
-                                        $"{where}: at pose {k} a prism's point stands {MathHelper.ToDegrees(vertical):F1} degrees up and {MathHelper.ToDegrees(sideways):F1} across in a {aspect:F2} frame of {MathHelper.ToDegrees(halfHeight):F1} by {MathHelper.ToDegrees(halfWidth):F1}: {air:F1} degrees inside it"));
-                                    leastAir = MathF.Min(leastAir, air);
-                                }
-                            }
-                        }
+                        steepest = MathF.Max(steepest, MathHelper.ToDegrees(MathF.Asin(Vector3.Normalize(look - lens).Y)));
+                        most = Vector2.Max(most, InPicture(mesh, lens, look, shot.FieldOfViewAt(t), $"{where}, pose {k}"));
                     }
                 }
             }
 
-            Assert.True(framed * 2 >= reels, $"only {framed} of {reels} rolls fly a glide onto a cluster, so the frame was hardly tested");
+            Assert.True(framed * 2 >= rolls, $"only {framed} of {rolls} rolls fly a glide onto a cluster, so the picture was hardly tested");
             _output.WriteLine(FormattableString.Invariant(
-                $"{framed} of {reels} rolls glide onto a cluster, {beyond} of them from beyond it, ending {nearest:F0} to {farthest:F0} units out; every prism at least {leastAir:F1} degrees inside the frame, the view at most {steepest:F1} degrees up"));
+                $"{framed} of {rolls} rolls glide onto a cluster, {beyond} of them from beyond it, ending {nearest:F0} to {farthest:F0} units out; the cluster's mesh reaches {most.Y:F2} of the picture's half height and {most.X:F2} of its half width at most, the view at most {steepest:F1} degrees up"));
+        }
+
+        [Fact]
+        public void A_glide_fitted_from_either_side_keeps_its_cluster_whole_and_stays_off_the_island()
+        {
+            //The builder flies from beyond wherever a cluster has room behind it, which over these halls is every roll: the
+            //glide from the island's side is asked for here directly, and both are held over every cluster at the water
+            int[] fitted = new int[2], asked = new int[2];
+            float nearestTheAxis = float.MaxValue;
+            var path = new Vector3[IntroPaths.FINE_POINTS];
+            foreach (int seed in Seeds)
+            {
+                var chamber = new CavernChamber(new CavernSceneConfig(), seed);
+                foreach (CavernCluster cluster in chamber.Clusters)
+                {
+                    if (cluster.Base.Y > chamber.WaterY + 8f) continue;
+                    Vector3[] mesh = Mesh(chamber, cluster);
+                    foreach (bool beyond in new[] { true, false })
+                        foreach (bool turnedLeft in new[] { true, false })
+                        {
+                            int side = beyond ? 0 : 1;
+                            float view = MathHelper.ToRadians(45f) * (beyond ? CavernIntroShots.BEYOND_VIEW : CavernIntroShots.ISLAND_SIDE_VIEW);
+                            asked[side]++;
+                            if (!CavernIntroShots.CrystalGlide(chamber, cluster, CavernIntroShots.CrystalApproach(cluster, beyond, turnedLeft), view, path, out Vector3 look))
+                                continue;
+                            fitted[side]++;
+
+                            string where = FormattableString.Invariant($"seed {seed}, the cluster at ({cluster.Base.X:F0}, {cluster.Base.Z:F0}), {(beyond ? "from beyond" : "from the island's side")}");
+                            foreach (Vector3 lens in path)
+                            {
+                                InPicture(mesh, lens, look, view, where);
+                                float fromTheAxis = new Vector2(lens.X, lens.Z).Length();
+                                Assert.True(fromTheAxis >= ArenaIsland.RADIUS, FormattableString.Invariant($"{where}: the lens {fromTheAxis:F1} from the hall's axis, inside the island's rim"));
+                                Assert.True(chamber.Clearance(lens) > 1.5f, $"{where}: the lens {chamber.Clearance(lens):0.0} from the hall");
+                                if (!beyond) nearestTheAxis = MathF.Min(nearestTheAxis, fromTheAxis);
+                            }
+                        }
+                }
+            }
+
+            Assert.True(fitted[0] > 0 && fitted[1] > 0, $"{fitted[0]} glides fitted from beyond and {fitted[1]} from the island's side: one of the two was never tested");
+            _output.WriteLine(FormattableString.Invariant(
+                $"fitted {fitted[0]} of {asked[0]} glides from beyond and {fitted[1]} of {asked[1]} from the island's side; from the island's side the lens comes {nearestTheAxis:F0} units from the hall's axis at the nearest"));
+        }
+
+        //The vertices the game draws of one cluster (CavernGeometry's own prisms, as the backdrop's mesh holds them)
+        private static Vector3[] Mesh(CavernChamber chamber, CavernCluster cluster) =>
+            CavernGeometry.BuildClusterPlain(cluster, chamber.Clusters.IndexOf(cluster)).Vertices.Select(v => v.Position).ToArray();
+
+        //Holds every vertex inside the picture a lens at a pose draws, through the view and the projection themselves, in
+        //each window; the farthest any vertex stands from the picture's middle, as shares of its half width and half height
+        private static Vector2 InPicture(Vector3[] mesh, Vector3 lens, Vector3 look, float fieldOfView, string where)
+        {
+            var most = Vector2.Zero;
+            Matrix view = Matrix.CreateLookAt(lens, look, Vector3.Up);
+            foreach (float aspect in Aspects)
+            {
+                Matrix viewProjection = view * Matrix.CreatePerspectiveFieldOfView(fieldOfView, aspect, 0.1f, 3000f);
+                foreach (Vector3 vertex in mesh)
+                {
+                    Vector4 clip = Vector4.Transform(vertex, viewProjection);
+                    Assert.True(clip.W > 0f, $"{where}: a vertex of the cluster is behind the lens");
+                    var at = new Vector2(MathF.Abs(clip.X / clip.W), MathF.Abs(clip.Y / clip.W));
+                    Assert.True(at.X <= IN_PICTURE && at.Y <= IN_PICTURE, FormattableString.Invariant(
+                        $"{where}: a vertex of the cluster stands at {at.X:F2} of the half width and {at.Y:F2} of the half height of a {aspect:F2} picture"));
+                    most = Vector2.Max(most, at);
+                }
+            }
+            return most;
         }
 
         //The lowest and the highest the shot's lens stands over the lake, and the least and the most its view looks up (degrees,

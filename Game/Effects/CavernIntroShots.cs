@@ -44,14 +44,18 @@ namespace BS3D.Effects
 
         //How the glide is fitted to its cluster (CrystalGlide): it ends at the nearest distance, of those tried from the first
         //of these to the second a step at a time, from which the cluster is whole in the frame all the way in, and begins this
-        //many times as far out. Whole: at the close end the tallest tip stands this many degrees under the top edge, which is
-        //what the look is solved for; at every point of the path every prism keeps the second figure to the top and the sides
-        //and the third to the bottom edge, where the lake holds its reflection; in the narrowest window the game is played in
-        //(the frame's height is the same in every window, its width is not)
+        //many times as far out. Whole: at the close end the topmost of the cluster (the tallest tip, or the shoulder of a
+        //prism leaning towards the lens) stands this many degrees under the top edge, which is what the look is solved for;
+        //at every point of the path every prism keeps the second figure to the top and the sides and the third to the bottom
+        //edge, where the lake holds its reflection. The frame is a 4:3 window's, narrower than the 16:9 the game targets
+        //(a frame's height is the same in every window, its width is not, so a narrower window only asks more of the sides)
         private const float CRYSTAL_NEAREST = 14f, CRYSTAL_FARTHEST = 90f, CRYSTAL_STEP = 1.05f;
         private const float CRYSTAL_PULL = 1.7f;
         private const float CRYSTAL_TIP_AIR_DEGREES = 4f, CRYSTAL_EDGE_AIR_DEGREES = 2.5f, CRYSTAL_FOOT_AIR_DEGREES = 4f;
         private const float CRYSTAL_NARROWEST_ASPECT = 4f / 3f;
+
+        //How much wider than the intro's own frame each glide looks: from beyond the cluster, and from the island's side
+        internal const float BEYOND_VIEW = 1.15f, ISLAND_SIDE_VIEW = 1.1f;
 
         //The shaft: an arc this far round the beam's landing, this far out and this high over the lake, rising a little, the
         //look on the beam a little over halfway up it
@@ -106,8 +110,7 @@ namespace BS3D.Effects
         /// and the underside, so the kinds of picture alternate (#1160, the owner: "now two similar ones came right after each
         /// other"): the passage and the crystals are both glides a few units over the lake with a cluster and the island
         /// ahead, and cut together they read as one shot, however far apart they stand; the shaft's arc and its look up the
-        /// beam stand between them. Rolled in the order they always were, the crystals before the shaft, so a seed flies the same four
-        /// shots and the session's rolls after the prologue are what they were.
+        /// beam stand between them. The crystals are rolled before the shaft, which is not the order they play in.
         /// </summary>
         internal static IntroShot[] Build(CavernChamber chamber, float fieldOfView, Random random)
         {
@@ -227,10 +230,8 @@ namespace BS3D.Effects
             {
                 CavernCluster cluster = chamber.Clusters[random.Next(chamber.Clusters.Count)];
                 if (cluster.Base.Y > waterY + CRYSTAL_LOW) continue;
-                Vector2 outward = Vector2.Normalize(new Vector2(cluster.Base.X, cluster.Base.Z));
-                float side = MathHelper.ToRadians(CRYSTAL_SIDE_DEGREES) * BEYOND_SIDE_SHARE * (random.Next(2) == 0 ? 1f : -1f);
-                float view = fieldOfView * 1.15f;
-                if (CrystalGlide(chamber, cluster, IntroPaths.Rotate(outward, side), view, path, out Vector3 look))
+                float view = fieldOfView * BEYOND_VIEW;
+                if (CrystalGlide(chamber, cluster, CrystalApproach(cluster, beyond: true, random.Next(2) == 0), view, path, out Vector3 look))
                 {
                     subject = cluster;
                     return new IntroShot("the crystals", path, CRYSTAL_SECONDS, view, lookAt: look);
@@ -243,10 +244,8 @@ namespace BS3D.Effects
                 //over the lake, is a glow behind the curtain hanging in front of it, and its reflection is lost
                 CavernCluster cluster = chamber.Clusters[random.Next(chamber.Clusters.Count)];
                 if (cluster.Base.Y > waterY + CRYSTAL_LOW && attempt < ATTEMPTS - 10) continue;
-                Vector2 inward = -Vector2.Normalize(new Vector2(cluster.Base.X, cluster.Base.Z));
-                float side = MathHelper.ToRadians(CRYSTAL_SIDE_DEGREES) * (random.Next(2) == 0 ? 1f : -1f);
-                float view = fieldOfView * 1.1f;
-                if (CrystalGlide(chamber, cluster, IntroPaths.Rotate(inward, side), view, path, out Vector3 look))
+                float view = fieldOfView * ISLAND_SIDE_VIEW;
+                if (CrystalGlide(chamber, cluster, CrystalApproach(cluster, beyond: false, random.Next(2) == 0), view, path, out Vector3 look))
                 {
                     subject = cluster;
                     return new IntroShot("the crystals", path, CRYSTAL_SECONDS, view, lookAt: look);
@@ -266,17 +265,29 @@ namespace BS3D.Effects
         }
 
         /// <summary>
+        /// The bearing a glide comes in on, out of <paramref name="cluster"/> over the lake: from beyond it (away from the
+        /// hall's axis, the island behind the cluster) or from the island's side, turned off the line straight in to one
+        /// side or the other so the cluster is not met head on.
+        /// </summary>
+        internal static Vector2 CrystalApproach(CavernCluster cluster, bool beyond, bool turnedLeft)
+        {
+            Vector2 outward = Vector2.Normalize(new Vector2(cluster.Base.X, cluster.Base.Z));
+            float side = MathHelper.ToRadians(CRYSTAL_SIDE_DEGREES) * (beyond ? BEYOND_SIDE_SHARE : 1f) * (turnedLeft ? 1f : -1f);
+            return IntroPaths.Rotate(beyond ? outward : -outward, side);
+        }
+
+        /// <summary>
         /// Fits the glide onto <paramref name="cluster"/> from the bearing <paramref name="approach"/> (out of the cluster,
         /// over the lake) and writes it into <paramref name="path"/>: the nearest end from which the cluster is whole in the
-        /// frame all the way in and the path is clear of the hall, and the point the lens looks at throughout. False when no
-        /// distance does both.
+        /// frame all the way in and the path is clear of the hall and of the island (which the hall's clearance knows
+        /// nothing of), and the point the lens looks at throughout. False when no distance does all three.
         /// <para>
         /// The cluster is measured, not assumed: every prism's foot and shoulder as balls of its own girth and its apex
         /// (<see cref="CavernPrism"/>, as <c>CavernMeshes</c> draws them), so a tall main prism, a long side one leaning out
         /// and a cluster on a tilted bed are all asked the same question.
         /// </para>
         /// </summary>
-        private static bool CrystalGlide(CavernChamber chamber, CavernCluster cluster, Vector2 approach, float fieldOfView, Vector3[] path,
+        internal static bool CrystalGlide(CavernChamber chamber, CavernCluster cluster, Vector2 approach, float fieldOfView, Vector3[] path,
             out Vector3 look)
         {
             //The cluster's middle over the lake: of the box its prisms stand in
@@ -323,7 +334,11 @@ namespace BS3D.Effects
                     Airs(cluster, path[i], look, fieldOfView, out float top, out float bottom, out float sides);
                     whole = top >= edgeAir && sides >= edgeAir && bottom >= footAir;
                 }
-                if (whole && Clear(chamber, path, CRYSTAL_MARGIN)) return true;
+                //The path is a straight line over the lake: clear of the island where it never comes nearer the hall's axis
+                //than the island's rim and the margin
+                bool pastTheIsland = IntroPaths.DistanceToSegment(Vector2.Zero, new Vector2(path[0].X, path[0].Z),
+                    new Vector2(path[PATH_POINTS - 1].X, path[PATH_POINTS - 1].Z)) >= ArenaIsland.RADIUS + CRYSTAL_MARGIN;
+                if (whole && pastTheIsland && Clear(chamber, path, CRYSTAL_MARGIN)) return true;
             }
 
             look = default;
