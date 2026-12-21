@@ -13,8 +13,8 @@ using Label = Myra.Graphics2D.UI.Label;
 namespace BS3D.Screens
 {
     /// <summary>
-    /// What Play opens: the level set's entries in <b>play order</b>, as a grid of tiles rather than a
-    /// scrolling list (#91). A tile carries the number, the name and the player's stars (or the lock); what
+    /// What Play opens: one part of the level set's entries (the campaign's, or the Extras' unfinished chapters', #1387) in
+    /// <b>play order</b>, as a grid of tiles rather than a scrolling list (#91). A tile carries the number, the name and the player's stars (or the lock); what
     /// does <b>not</b> fit a tile — the entry's rules, a lock's arithmetic — moves to the one detail line
     /// under the grid, spoken for whichever tile the pointer or the focus cursor stands on. On the phone's layout (#1152) a
     /// side panel beside the grid takes the detail line's place and that of the boards plate, spoken for the selected tile,
@@ -31,7 +31,7 @@ namespace BS3D.Screens
     /// <para>
     /// <b>A pager, not a strip of tabs</b> — nine clickable chapter <i>headers</i> is a row that stops being
     /// legible the day a set has twenty chapters, and "switch left and right" is a pager's gesture. The arrows
-    /// wrap, so the far end of the campaign is four presses away rather than eight, which is also why the pips
+    /// wrap, so the far end of a part's seven chapters is three presses away rather than six, which is also why the pips
     /// have to be there: with wrapping, "where am I" is a question the arrows cannot answer.
     /// </para>
     /// <para>
@@ -259,9 +259,10 @@ namespace BS3D.Screens
         //The chapter arrows on the panel's layout: 9 mm squares on the X300 Ultra where ARROW_SIZE's are 7
         private const int PANEL_ARROW_SIZE = 205;
 
-        //The pips on the panel's layout: as wide as the grid's width shares out between them (fourteen chapters, 117 units
-        //each), never under PIP_SIZE nor over PIP_TOUCH_MAX, and taller than they are wide - fourteen 9 mm squares are
-        //2550 px, more than the band's whole width, so a finger gets the height the column has to spare instead (3.8 mm
+        //The pips on the panel's layout: as wide as the grid's width shares out between them (117 units each when a page
+        //held fourteen chapters, as it did until #1387 split the set in two parts of seven), never under PIP_SIZE nor over
+        //PIP_TOUCH_MAX, and taller than they are wide - fourteen 9 mm squares were 2550 px, more than the band's whole
+        //width, so a finger gets the height the column has to spare instead (3.8 mm
         //squares on the X300 Ultra before, 5.1 by 6.9 mm after, in its layout on the desktop). Their marks stay PIP_DOT.
         private const int PIP_TOUCH_HEIGHT = 158;
         private const int PIP_TOUCH_GAP = 8;
@@ -1297,7 +1298,7 @@ namespace BS3D.Screens
         private Widget BuildPips()
         {
             //On the panel's layout (#1152) the pips share the grid's width out between them and stand taller than wide, a
-            //finger's target as big as the row can give fourteen of them (PIP_TOUCH_HEIGHT); elsewhere the square of #348
+            //finger's target as big as the row can give a part's seven of them (PIP_TOUCH_HEIGHT); elsewhere the square of #348
             int count = _chapterStart.Length;
             int gap = _panelMode ? PIP_TOUCH_GAP : Fit(18);
             int width = _panelMode
@@ -1317,8 +1318,8 @@ namespace BS3D.Screens
 
                 _pips.Add(pip);
 
-                //The index is captured per iteration, which is what makes eleven pips eleven destinations
-                //rather than eleven closures over the loop variable's last value.
+                //The index is captured per iteration, which is what makes seven pips seven destinations
+                //rather than seven closures over the loop variable's last value.
                 int chapter = c;
 
                 //Fitted with its mark (#847): until the mark was drawn it was a 140-unit font glyph, and #539 had to
@@ -1532,7 +1533,7 @@ namespace BS3D.Screens
         /// <summary>
         /// Which chapter to open on the first time the page is shown: the <b>furthest one the player has
         /// reached</b> — the last chapter holding a level the star total has unlocked. A returning player with
-        /// eight chapters behind them lands where the campaign actually is rather than paging past all of it.
+        /// five chapters behind them lands where the campaign actually is rather than paging past all of it.
         /// <para>
         /// Deliberately not "the first chapter still holding an uncleared level", which sounds like the same
         /// thing and is not: a player who skipped one level of chapter 1 and has since finished the campaign
@@ -1568,7 +1569,7 @@ namespace BS3D.Screens
 
         /// <summary>
         /// Turns to another chapter — what the arrows and the left/right axis both do. It <b>wraps</b>, which
-        /// is what keeps the far end of a nine-chapter campaign four presses away instead of eight, and is why
+        /// is what keeps the far end of a seven-chapter part three presses away instead of six, and is why
         /// the arrows are never disabled and the pips have to say where the player is.
         /// </summary>
         private void TurnChapter(int direction)

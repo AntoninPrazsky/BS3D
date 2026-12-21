@@ -2116,13 +2116,18 @@ namespace BS3D
         }
 
         /// <summary>
-        /// The front end's launch scene when the command line pinned none (#1202, #1371): one of the scenes of the chapters
-        /// the player has <b>played</b>, at random: a chapter with a level cleared, skipped or at least started
+        /// The front end's launch scene when the command line pinned none (#1202, #1371): one of the scenes of the campaign's
+        /// chapters the player has <b>played</b>, at random: a chapter with a level cleared, skipped or at least started
         /// (<see cref="CampaignRules.ChapterHasPreview"/>), the same test the preview map is drawn with, so the launch never
         /// opens on a scene whose map would stand bare. A first launch has played nothing, and the level New Game opens counts,
         /// so it is always the Meadow; each chapter started adds its scene to the draw; Extras > Scene still offers every
         /// scene. "Unlock all" opens every chapter's scene. The scenes no chapter is played in are never drawn. Every scene,
         /// as before, only when the set gives no chapter at all (no set, or one without blocks).
+        /// <para>
+        /// <b>Never the scene of an Extras chapter</b> (#1387), played or not: those chapters are not part of the game, and
+        /// the launch is the game's face. A played Extras level still hangs over its scene when that scene is on screen (the
+        /// player came back from it, or chose it on Extras > Scene): <see cref="CampaignRules.MenuPreviewPool"/>.
+        /// </para>
         /// <para>
         /// It drew from the <i>unlocked</i> chapters until #1371, and a chapter just opened and not yet started then put a
         /// launch in a scene whose map the owner's ruling now leaves bare.
@@ -2133,7 +2138,7 @@ namespace BS3D
             var played = new List<SceneKind>();
 
             foreach ((int first, SceneKind scene) in ChapterScenes)
-                if (Campaign.ChapterHasPreview(first) && !played.Contains(scene)) played.Add(scene);
+                if (!IsExtraLevel(first) && Campaign.ChapterHasPreview(first) && !played.Contains(scene)) played.Add(scene);
 
             Console.WriteLine(played.Count > 0
                 ? $"[menu] launch scene drawn from {played.Count} played chapter scene(s): {string.Join(", ", played)}"

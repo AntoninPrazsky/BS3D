@@ -1070,7 +1070,7 @@ namespace BS3D.Screens
             //(#1387): the Extras' unfinished chapters are not counted into the game
             column.Widgets.Add(Headed("Chapters",
                 $"{Game.CampaignLevelCount}\u00A0levels in {Game.CampaignBlockCount}\u00A0chapters of ten, each against one backdrop and with a "
-                + "puzzle of its own — towers, things hidden inside other things, mathematics."));
+                + "puzzle of its own — towers, shapes that swing, things hidden inside other things."));
             //The stars as rules v2 rates them (#1045, #1185): every star past the first is score (StarRating's multiples of the
             //floor) and the time bonus is the biggest line of it, so four are said as SCORING's tip says them, a clean clear
             //well inside the par time (about three quarters of par in ScoreSim's casual shots), never by shots alone
@@ -1086,10 +1086,11 @@ namespace BS3D.Screens
 
             //What Extras holds besides (#1387), where the set names any: said here as well as on their own page, because a
             //player who met one would look for it under the campaign
+            //One line under the heading, deliberately: with two the tab was a few pixels taller than its frame and grew a
+            //scroll bar for them (photographed at 1600x900); the page of those chapters says the rest (ExtrasCopy.LEAD)
             if (Game.HasExtraLevels)
                 column.Widgets.Add(Headed("Unfinished chapters",
-                    "Extras holds chapters still in the making. They are not part of the game: their stars open nothing, they "
-                    + "are on no leaderboard and nothing about them is sent online."));
+                    "Extras holds them. They are not part of the game, and nothing in them counts."));
         }
 
         private void BuildCeiling(VerticalStackPanel column)
@@ -1117,8 +1118,8 @@ namespace BS3D.Screens
         //trigger fires, the left holds the precise aim, the left stick walks and steps, X and the right bumper are the
         //two power-ups, and the Menu button pauses. Each line is the action's name and what the key does, and nothing
         //more (#997): the mechanics behind a power-up are the Cutter's entry on ODD BALLS, and the
-        //chapter the Prism arrives in is LevelSet's own constant and the level the Cut arrives on the set's own lesson
-        //level, so a moved power-up cannot leave a stale place here
+        //chapter the Prism arrives in is the set's own (LevelSet.PrismFrom) and the level the Cut arrives on the set's own
+        //lesson level, so a moved power-up cannot leave a stale place here
         //Precise aim's line as Settings has it (#1054): the table's words are the hold's, and a toggle's replace them
         private const string PRECISE_AIM = "Precise aim";
 

@@ -77,8 +77,10 @@ namespace BS3D.Online
         private bool _restartedAfterFault;
 
         /// <summary>
-        /// Started once, from the host's constructor, right after the settings it reads are loaded — its worker starts
-        /// draining an outbox left by an earlier run straight away, off the frame's thread.
+        /// Started once, from the host's constructor, right after the settings it reads are loaded. Its worker is off the
+        /// frame's thread from then on, and drains an outbox left by an earlier run as soon as the host has said which
+        /// files are on no board (<see cref="BoardsKnown"/>, #1387): <b>a host that never says so has a client that
+        /// never reads its outbox and never sends</b>.
         /// </summary>
         /// <param name="settings">The player's settings, shared with the host: the switch and the server are read
         /// from it, and the switch is written to it.</param>

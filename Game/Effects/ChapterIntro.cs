@@ -110,7 +110,7 @@ namespace BS3D.Effects
         //It was 7 s until #289, and the owner's word for what they wanted instead was "slower". The first
         //two legs now frame something the SCENE itself named rather than a rolled bearing, and a subject
         //worth pointing at is worth staying on. The whole shot is still a fraction of the time the level it
-        //opens takes to play, and it plays eleven times in a campaign.
+        //opens takes to play, and it plays once a chapter, seven times in the campaign.
         private const float DURATION_SECONDS = 9.5f;
 
         //The grab is gentle, unlike the drop cinematic's — nothing here is racing a falling body, so there is

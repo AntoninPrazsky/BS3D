@@ -1601,7 +1601,8 @@ namespace BS3D.Screens
             //The skip, on the same terms: absent rather than disabled, since a greyed button over a frozen
             //frame reads as a broken game (the note above says in words why it is not there). Its own
             //condition is the whole of the rule — CanSkip is false on a clear, on a level already finished,
-            //on the last entry and on a chapter whose one skip is spent — so this line adds nothing to it.
+            //on the campaign's last level, on an Extras level (#1387) and on a chapter whose one skip is spent — so this line
+            //adds nothing to it.
             _skipButton.Visible = _result.CanSkip;
             _skipLabel.Text = _result.SkipLabel;
 

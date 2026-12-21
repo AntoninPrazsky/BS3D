@@ -208,7 +208,7 @@ namespace Prazsky.BS3D.Levels
         /// <see cref="IsBlockComplete"/> would answer it one level short.
         /// <para>
         /// The "not already finished" half is what makes a <b>replay</b> an ordinary clear. Take a block whose
-        /// five levels are all cleared and play the third again: every other level is cleared, so the first test
+        /// ten levels are all cleared and play the third again: every other level is cleared, so the first test
         /// passes on its own and the milestone would fire every time the player went back for a better rating.
         /// </para>
         /// <para>
@@ -373,9 +373,11 @@ namespace Prazsky.BS3D.Levels
         public const int NEW_GAME_LEVEL = 0;
 
         /// <summary>
-        /// Whether the save has <b>played</b> anything at all: a level cleared, skipped or only started (#1371). Not
+        /// Whether the save has <b>played</b> anything of the campaign: a level cleared, skipped or only started (#1371). Not
         /// <see cref="HasProgress"/>, which a start does not turn: a level lost is not progress, but it is a level the player has
-        /// seen.
+        /// seen. <b>The campaign's levels alone</b> (#1387): the Extras' chapters are open from the first launch, and a player
+        /// who tried one before New Game has still played nothing of the game, so the menu still hangs the level New Game
+        /// opens (<see cref="NEW_GAME_LEVEL"/>) and the launch still opens on its scene.
         /// </summary>
         public bool HasPlayed
         {
@@ -383,7 +385,7 @@ namespace Prazsky.BS3D.Levels
             {
                 if (set == null) return false;
 
-                for (int i = 0; i < set.Count; i++)
+                for (int i = 0, campaign = set.CampaignCount; i < campaign; i++)
                     if (LevelFinished(i) || LevelStarted(i)) return true;
 
                 return false;
@@ -393,7 +395,7 @@ namespace Prazsky.BS3D.Levels
         /// <summary>
         /// Whether the front end's preview may hang this entry (#1371, the owner's ruling of 2026-12-13): a level the player has
         /// <b>cleared, skipped or at least started</b>, so the menu shows only what the player has seen. On a save that has played
-        /// nothing at all, the level New Game opens (<see cref="NEW_GAME_LEVEL"/>), so a first launch still hangs a map. The
+        /// nothing of the campaign, the level New Game opens too (<see cref="NEW_GAME_LEVEL"/>), so a first launch still hangs a map. The
         /// debug unlock (#349) opens every entry here as it does on the picker. It replaced "any unlocked entry, played or not"
         /// (#266), under which the menu hung the next level, never seen.
         /// </summary>

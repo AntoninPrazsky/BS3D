@@ -6,7 +6,7 @@ using static BS3D.Tools.LevelGen.CampaignSet;
 namespace BS3D.Tools.LevelGen
 {
     /// <summary>
-    /// <b>The Meadow</b>, block 1 of the campaign: its designs, and the helpers no other block's designs use, in
+    /// <b>The Meadow</b>, the campaign's first chapter: its designs, and the helpers no other block's designs use, in
     /// the order <c>Program.cs</c> held them — the play order is <see cref="Main"/>'s, and the block's name, music
     /// and ball style are in <see cref="CampaignSet"/>'s tables. Split out of <c>Program.cs</c> in #386.
     /// </summary>

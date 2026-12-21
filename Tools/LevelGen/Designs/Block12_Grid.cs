@@ -6,7 +6,7 @@ using static BS3D.Tools.LevelGen.CampaignSet;
 namespace BS3D.Tools.LevelGen
 {
     /// <summary>
-    /// <b>The Grid</b>, block 11 of the campaign (#420): its designs, and the helpers no other block's designs
+    /// <b>The Grid</b>, the third of the Extras' unfinished chapters (#420, #1387): its designs, and the helpers no other block's designs
     /// use. The play order is <see cref="Main"/>'s and the block's name, music and ball style are in
     /// <see cref="CampaignSet"/>'s tables, exactly as every other block file states.
     /// </summary>

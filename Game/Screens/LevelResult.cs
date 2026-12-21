@@ -116,7 +116,8 @@ namespace BS3D.Screens
         public readonly int TotalStars;
 
         /// <summary>
-        /// The last level of a set of more than one, cleared. A single-level set is just a level cleared, and
+        /// The campaign's last level, cleared, of a set of more than one: the Extras' unfinished chapters stand behind it in
+        /// the set and are no part of the ending (#1387). A single-level set is just a level cleared, and
         /// calling that a campaign's end overstates it.
         /// </summary>
         public readonly bool CampaignComplete;
@@ -126,7 +127,8 @@ namespace BS3D.Screens
         /// it was not already so before this one. The transition and not the state, so replaying the last level
         /// of a block already finished is an ordinary clear, which is what it is.
         /// <para>
-        /// False on a set that names no blocks, and false when <see cref="CampaignComplete"/> is true: the last
+        /// False on a set that names no blocks, on an Extras level (#1387: no milestone there), and false when
+        /// <see cref="CampaignComplete"/> is true: the last
         /// block completing is also the campaign completing, and two milestones at once is one too many. The
         /// bigger of the two wins and the screen says so.
         /// </para>

@@ -10,7 +10,8 @@ namespace BS3D.Tests
 {
     /// <summary>
     /// The tutorial's ladder over the shipped level set (#189, #649, #666): which chapter teaches what, and that the
-    /// score waits for the second chapter. <c>Tutorial</c> is compiled in from the Game — it is rules and clocks, no
+    /// score waits for the second chapter, The Coil, where Rope and Minaret teach it (#1387; the Extras' unfinished
+    /// chapters stand behind the campaign in the set and are never placed on the ladder). <c>Tutorial</c> is compiled in from the Game — it is rules and clocks, no
     /// device — and driven the way the session drives it: a level begun, frames stepped, the cards read off
     /// <c>Caption</c> as they come up. A card left up times out on its own clock (an action) or is read out (an
     /// informational one), so stepping long enough walks the whole queue without a player.
@@ -243,7 +244,7 @@ namespace BS3D.Tests
             tutorial.BeginLevel(0, 9, 10, ceilingStep: 7, retry: true);
             Assert.True(tutorial.IsArmed(Tutorial.Lesson.ThrowAway));
 
-            //Saturn, Gem, the Gallery and a level past the tutorial arm nothing
+            //Saturn, Gem, the second chapter's first level (The Coil's Rope) and a level past the tutorial arm nothing
             foreach (int index in new[] { 7, 8, 10, 25 })
             {
                 Tutorial other = Fresh(new HashSet<string>());
@@ -259,7 +260,7 @@ namespace BS3D.Tests
         [Fact]
         public void APlayerTheFormerSendOffTaughtIsNotOwedTheNewCardBeyondAmphoraAndSeesItThereOnce()
         {
-            //An older build recorded "graduated": that player was past the chapter's end, so the Gallery owes nothing on its
+            //An older build recorded "graduated": that player was past the chapter's end, so The Coil owes nothing on its
             //account - the streak is not held back behind a card nobody is owed - ...
             LevelSet set = ShippedSet();
             HashSet<string> save = new(EVERY_LESSON.Where(k => k != "throwaway" && k != "streak" && k != "budget")) { "graduated" };
@@ -312,19 +313,89 @@ namespace BS3D.Tests
             Assert.True(Tutorial.TryPlace(set, 0, out int chapter, out int level, out int length));
             Assert.Equal((0, 0, 10), (chapter, level, length));
 
-            //Amphora closes the first chapter since #649, and the Gallery opens the second
+            //Amphora closes the first chapter since #649, and The Coil opens the second (Rope, since #1387)
             Assert.Equal("Amphora", set.Levels[9].Name);
             Assert.True(Tutorial.TryPlace(set, 9, out chapter, out level, out _));
             Assert.Equal((0, 9), (chapter, level));
 
+            Assert.Equal("The Coil", set.BlockName(10));
+            Assert.Equal("Rope", set.Levels[10].Name);
             Assert.True(Tutorial.TryPlace(set, 10, out chapter, out level, out _));
             Assert.Equal((1, 0), (chapter, level));
 
-            //Nothing past the second chapter
+            //Nothing past the second chapter: the third (The Tower, from Column) is the first level past the ladder
             set.BlockRange(10, out _, out int lastOfSecond);
+            Assert.Equal(19, lastOfSecond);
             Assert.True(Tutorial.TryPlace(set, lastOfSecond, out _, out _, out _));
             Assert.False(Tutorial.TryPlace(set, lastOfSecond + 1, out _, out _, out _));
+            Assert.Equal("Column", set.DisplayName(lastOfSecond + 1));
             Assert.False(Tutorial.TryPlace(null, 0, out _, out _, out _));
+        }
+
+        /// <summary>
+        /// The ladder is the campaign's (#1387): the unfinished chapters stand behind its seventy levels in the shipped set,
+        /// and not one of them is placed on it, whatever the arithmetic of chapter numbers says: so neither the opener's cards
+        /// nor the score's lessons are ever taught there. And the campaign's first twenty levels, the first two chapters, all
+        /// are.
+        /// </summary>
+        [Fact]
+        public void NoUnfinishedChapterLevelIsPlacedOnTheLadderAndTheCampaignsFirstTwentyAre()
+        {
+            LevelSet set = ShippedSet();
+            Assert.Equal(70, set.CampaignCount);
+
+            for (int index = 0; index < 20; index++)
+            {
+                Assert.False(set.IsExtra(index));
+                Assert.True(Tutorial.TryPlace(set, index, out int chapter, out int level, out int length), $"campaign level {index}");
+                Assert.Equal((index / 10, index % 10, 10), (chapter, level, length));
+            }
+
+            for (int index = 20; index < set.CampaignCount; index++)
+                Assert.False(Tutorial.TryPlace(set, index, out _, out _, out _), $"campaign level {index} is past the ladder");
+
+            for (int index = set.CampaignCount; index < set.Count; index++)
+            {
+                Assert.True(set.IsExtra(index));
+                Assert.False(Tutorial.TryPlace(set, index, out _, out _, out _), $"Extras level {index}");
+            }
+        }
+
+        /// <summary>
+        /// What the explicit guard in <c>TryPlace</c> is for: a set whose campaign is ONE chapter, followed by an Extras chapter,
+        /// is a set whose Extras chapter has the chapter number 2, which is on the ladder by arithmetic alone. It must not be
+        /// placed. Without the guard the unfinished chapter's first level would be taught the streak.
+        /// </summary>
+        [Fact]
+        public void AnExtrasChapterWhoseNumberIsOnTheLadderIsStillNotPlaced()
+        {
+            LevelSet set = new() { Extras = ["Unfinished"] };
+            for (int i = 0; i < 3; i++) set.Levels.Add(new LevelSetEntry { File = $"c{i}.json", Name = $"C{i}", Block = "Campaign" });
+            for (int i = 0; i < 3; i++) set.Levels.Add(new LevelSetEntry { File = $"x{i}.json", Name = $"X{i}", Block = "Unfinished" });
+
+            Assert.Equal(3, set.CampaignCount);
+            Assert.Equal(2, set.BlockNumber(3));
+
+            for (int index = 0; index < 3; index++) Assert.True(Tutorial.TryPlace(set, index, out _, out _, out _), $"campaign {index}");
+            for (int index = 3; index < 6; index++)
+            {
+                Assert.True(set.IsExtra(index));
+                Assert.False(Tutorial.TryPlace(set, index, out _, out _, out _), $"Extras {index} is on the ladder");
+            }
+
+            //The same chapters with nothing outside the campaign: the second one is the ladder's second chapter, so the guard
+            //is the Extras' alone and takes nothing from a set that names none
+            set.Extras = null;
+            for (int index = 0; index < 6; index++) Assert.True(Tutorial.TryPlace(set, index, out _, out _, out _), $"no Extras, {index}");
+
+            //And it is the Extras' no matter what they are played with: a session hands the set over, never a number
+            HashSet<string> save = new() { "aim", "fire", "match", "lean", "ceiling", "line", "traverse", "walk", "combine", "linerule", "throwaway" };
+            set.Extras = ["Unfinished"];
+            Assert.Empty(Play(Fresh(save), set, 3, lightStreak: true));
+            Assert.DoesNotContain("streak", save);
+
+            set.Extras = null;
+            Assert.Equal(new[] { STREAK }, Play(Fresh(save), set, 3, lightStreak: true));
         }
 
         [Fact]
@@ -528,7 +599,10 @@ namespace BS3D.Tests
             HashSet<string> save = new() { "aim", "fire", "match", "lean", "ceiling", "line", "traverse", "walk", "combine", "linerule", "throwaway" };
             Tutorial tutorial = Fresh(save);
 
-            //The streak on the Gallery's first level, when it lights; the budget one level on
+            //The streak on the second chapter's first level, The Coil's Rope (#1387; the Gallery's Heart before it), when it
+            //lights; the budget one level on, Minaret
+            Assert.Equal(("Rope", "Minaret"), (set.Levels[10].Name, set.Levels[11].Name));
+            Assert.Equal("The Coil", set.BlockName(10));
             List<string> first = Play(tutorial, set, 10, lightStreak: true);
             Assert.Equal(new[] { STREAK }, first);
             Assert.Contains("streak", save);
@@ -543,41 +617,47 @@ namespace BS3D.Tests
 
         /// <summary>
         /// Each tool is taught where its chip first stands (#705, #1273): the Prism's card on a level that grants one,
-        /// past the ladder's two chapters (the Tower's first level, the shipped fourth chapter's, is past them); the Cut's
-        /// likewise, behind the Prism's when one level grants both; none where nothing is granted, so the
-        /// chapters before the Tower teach none; and a save that holds the "prism" key sees no second card. A save taught
-        /// the tool that stood on E before the Prism (its key was "swap") is still taught the Prism.
+        /// past the ladder's two chapters (the Tower's first level, Column, the shipped third chapter's, is past them); the
+        /// Cut's likewise, behind the Prism's when one level grants both; none where nothing is granted, so the chapters before
+        /// the Tower, the Meadow and the Coil, teach none; and a save that holds the "prism" key sees no second card. A save
+        /// taught the tool that stood on E before the Prism (its key was "swap") is still taught the Prism. Found by the
+        /// chapter's name and not by a position, so a reordered set fails here and does not move the lesson.
         /// </summary>
         [Fact]
         public void EachToolIsTaughtWhereItsChipFirstStandsAndNowhereElse()
         {
             LevelSet set = ShippedSet();
+            int column = set.PrismFromIndex;
+            Assert.Equal(("The Tower", "Column"), (set.BlockName(column), set.DisplayName(column)));
 
-            Assert.False(Tutorial.TryPlace(set, 30, out _, out _, out _));
-            Assert.Contains(PRISM, Play(Fresh(new HashSet<string>()), set, 30, prismOffered: true));
-            Assert.DoesNotContain(PRISM, Play(Fresh(new HashSet<string>()), set, 30, prismOffered: false));
-            Assert.DoesNotContain(PRISM, Play(Fresh(new HashSet<string> { "prism" }), set, 30, prismOffered: true));
-            Assert.Contains(PRISM, Play(Fresh(new HashSet<string> { "swap" }), set, 30, prismOffered: true));
+            Assert.False(Tutorial.TryPlace(set, column, out _, out _, out _));
+            Assert.Contains(PRISM, Play(Fresh(new HashSet<string>()), set, column, prismOffered: true));
+            Assert.DoesNotContain(PRISM, Play(Fresh(new HashSet<string>()), set, column, prismOffered: false));
+            Assert.DoesNotContain(PRISM, Play(Fresh(new HashSet<string> { "prism" }), set, column, prismOffered: true));
+            Assert.Contains(PRISM, Play(Fresh(new HashSet<string> { "swap" }), set, column, prismOffered: true));
 
-            //The Gallery and the Coil grant nothing, and so teach no tool
-            for (int index = 10; index < 30; index++)
+            //The Meadow and the Coil grant nothing, and so teach no tool
+            for (int index = 0; index < column; index++)
             {
                 Assert.Equal(0, set.PrismChargesAt(index));
                 Assert.Equal(0, set.CutChargesAt(index));
                 Assert.DoesNotContain(PRISM, Play(Fresh(new HashSet<string>()), set, index, prismOffered: set.PrismChargesAt(index) > 0));
             }
 
-            Assert.Contains(CUT, Play(Fresh(new HashSet<string>()), set, 40, cutOffered: true));
-            Assert.DoesNotContain(CUT, Play(Fresh(new HashSet<string>()), set, 40, cutOffered: false));
+            //A level past the Tower that offers the Cut shows its card, and shows none where none is offered
+            int silhouettes = Enumerable.Range(0, set.Count).First(i => set.BlockName(i) == "The Silhouettes");
+            Assert.Contains(CUT, Play(Fresh(new HashSet<string>()), set, silhouettes, cutOffered: true));
+            Assert.DoesNotContain(CUT, Play(Fresh(new HashSet<string>()), set, silhouettes, cutOffered: false));
 
             //The Tower's first level grants the Prism alone (#692), and so shows no card for the Cut
-            Assert.True(set.PrismChargesAt(30) > 0 && set.CutChargesAt(30) == 0);
-            Assert.DoesNotContain(CUT, Play(Fresh(new HashSet<string>()), set, 30, prismOffered: true, cutOffered: set.CutChargesAt(30) > 0));
+            Assert.True(set.PrismChargesAt(column) > 0 && set.CutChargesAt(column) == 0);
+            Assert.DoesNotContain(CUT, Play(Fresh(new HashSet<string>()), set, column, prismOffered: true, cutOffered: set.CutChargesAt(column) > 0));
 
             //The Cut's lesson level grants both. A player who came through the chapter has seen the Prism's card and meets
             //the Cut's alone; one who starts there meets the Prism's, then the Cut's
             int lesson = set.CutLessonIndex;
-            Assert.True(lesson > 30 && set.PrismChargesAt(lesson) > 0 && set.CutChargesAt(lesson) > 0);
+            Assert.Equal("Pagoda", set.DisplayName(lesson));
+            Assert.True(lesson > column && set.PrismChargesAt(lesson) > 0 && set.CutChargesAt(lesson) > 0);
             List<string> came = Play(Fresh(new HashSet<string> { "prism" }), set, lesson, prismOffered: true, cutOffered: true);
             Assert.True(came.Contains(CUT) && !came.Contains(PRISM), $"the Cut's lesson level showed: {string.Join(" | ", came)}");
             List<string> both = Play(Fresh(new HashSet<string>()), set, lesson, prismOffered: true, cutOffered: true);
@@ -613,9 +693,10 @@ namespace BS3D.Tests
             //Shown, never pressed, timed out: recorded, and the next level offers it no more
             HashSet<string> save = new();
             Tutorial tutorial = Fresh(save);
-            Assert.Contains(PRISM, Play(tutorial, set, 30, prismOffered: true));
+            int column = set.PrismFromIndex;
+            Assert.Contains(PRISM, Play(tutorial, set, column, prismOffered: true));
             Assert.Contains("prism", save);
-            Assert.DoesNotContain(PRISM, Play(tutorial, set, 31, prismOffered: true));
+            Assert.DoesNotContain(PRISM, Play(tutorial, set, column + 1, prismOffered: true));
 
             //Pressed during the first-card delay, before its card is up: taught, and no card is shown at all
             HashSet<string> early = new();
@@ -731,7 +812,7 @@ namespace BS3D.Tests
             Tutorial tutorial = Fresh(save);
 
             //The Tower's first level, the first that grants a Prism (#1273) - past the ladder's chapters
-            bool placed = Tutorial.TryPlace(set, 30, out int chapter, out int levelInChapter, out int length);
+            bool placed = Tutorial.TryPlace(set, set.PrismFromIndex, out int chapter, out int levelInChapter, out int length);
             Assert.False(placed);
             tutorial.BeginLevel(-1, levelInChapter, length, ceilingStep: 6, prismOffered: true);
 
@@ -752,7 +833,7 @@ namespace BS3D.Tests
             Assert.Contains("prism", save);
 
             //A taught Prism is not offered again on the next level
-            Assert.DoesNotContain(PRISM, Play(tutorial, set, 31, prismOffered: true));
+            Assert.DoesNotContain(PRISM, Play(tutorial, set, set.PrismFromIndex + 1, prismOffered: true));
         }
 
         [Fact]
@@ -889,20 +970,20 @@ namespace BS3D.Tests
         {
             //Amphora lost and skipped before its cards came up: the second chapter still owes the rule and the
             //send-off, and the player is sent off before the score is taught - the streak lighting on that level
-            //waits for the next one
+            //waits for the next one (Rope and Minaret, since #1387; Heart and Smiley before it)
             LevelSet set = ShippedSet();
             HashSet<string> save = new() { "aim", "fire", "match", "lean", "ceiling", "line", "traverse", "walk", "combine" };
             Tutorial tutorial = Fresh(save);
 
-            List<string> heart = Play(tutorial, set, 10, lightStreak: true);
+            List<string> rope = Play(tutorial, set, 10, lightStreak: true);
 
-            Assert.Equal(new[] { LINE_RULE, SEND_OFF }, heart);
+            Assert.Equal(new[] { LINE_RULE, SEND_OFF }, rope);
             Assert.Contains("throwaway", save);
             Assert.DoesNotContain("streak", save);
 
-            List<string> smiley = Play(tutorial, set, 11, lightStreak: true);
-            Assert.Contains(STREAK, smiley);
-            Assert.Contains(BUDGET, smiley);
+            List<string> minaret = Play(tutorial, set, 11, lightStreak: true);
+            Assert.Contains(STREAK, minaret);
+            Assert.Contains(BUDGET, minaret);
         }
 
         [Fact]
@@ -1328,8 +1409,8 @@ namespace BS3D.Tests
             Assert.Contains("kind-bomb", save);
             Assert.Empty(KindsShown(tutorial, MapWith(BallKind.Bomb)));
 
-            //Two kinds new on one level: both, in the order the campaign meets them - glass (Umbrella, 42, #736) before
-            //everything, buckshot (Juggler, 93) next, the zap before stone
+            //Two kinds new on one level: both, in the order the set meets them - glass (Umbrella, entry 32, #736) before
+            //everything, buckshot (Juggler, entry 53) next, the zap before stone
             Assert.Equal(new[] { BallKind.Zap, BallKind.Rock }, KindsShown(tutorial, MapWith(BallKind.Rock, BallKind.Zap, BallKind.Bomb)));
             Assert.Equal(new[] { BallKind.Transparent, BallKind.Buckshot },
                 KindsShown(Fresh(new HashSet<string>()), MapWith(BallKind.Buckshot, BallKind.Transparent)));
@@ -1343,10 +1424,12 @@ namespace BS3D.Tests
         }
 
         /// <summary>
-        /// The kind cards are listed in the order the shipped campaign meets the kinds, which is what Tutorial's own comment
+        /// The kind cards are listed in the order the shipped set meets the kinds, which is what Tutorial's own comment
         /// promises and the order two new on one level are shown in (#736 moved glass's first level from the Mirage to the
         /// Silhouettes' Umbrella, ninety levels earlier, and the list had to follow). Read off the maps in play order, so the
-        /// next level that brings a kind forward fails here rather than leaving the list quietly out of order.
+        /// next level that brings a kind forward fails here rather than leaving the list quietly out of order. The set's order
+        /// is the campaign's seventy and then the Extras' (#1387), and the walk covers both parts: the kinds only the
+        /// unfinished chapters carry would otherwise go unchecked.
         /// </summary>
         [Fact]
         public void KindCardsComeInTheOrderTheShippedCampaignMeetsThem()

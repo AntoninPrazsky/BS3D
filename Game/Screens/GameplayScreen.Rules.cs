@@ -508,8 +508,8 @@ namespace BS3D.Screens
                 gamePosition, centre, Game.SceneViewpointAt, _random,
                 Game.IntroPrologue(GAME_FOV, _random, gamePosition, centre));
 
-            //One line per intro, in the manner of [cinematic]: a rare event — eleven times over the whole
-            //campaign — and the shot is rolled, so this is the only record of what it actually chose.
+            //One line per intro, in the manner of [cinematic]: a rare event — once a chapter, seven times over
+            //the whole campaign — and the shot is rolled, so this is the only record of what it actually chose.
             Console.WriteLine($"[intro] {(set.IsExtra(_run.Index) ? "Extras block" : "block")} '{set.BlockName(_run.Index)}'"
                 + $" ({set.BlockNumberInPart(_run.Index)}/{set.BlockCountInPart(_run.Index)}), "
                 + (_run.Benchmark ? "for the benchmark, " : welcome ? "on Continue, " : "") + _chapterIntro.Describe());
@@ -1665,11 +1665,14 @@ namespace BS3D.Screens
             //the send is the client's worker's, and the page never waits for its answer. Whether anything went is the
             //page's to know, so that it shows this ending's plate or none - never the last one's (#707).
             //
-            //Nothing goes for a run that used the dev build's debug row (#876) or shotsleft= (#1292): a dev build is kept off the boards only by having
+            //Nothing goes for a level of the Extras' unfinished chapters (#1387, LevelRun.OffTheBoards), which is on no board, nor
+            //for a run that used the dev build's debug row (#876) or shotsleft= (#1292): a dev build is kept off the boards only by having
             //no built-in server, and one whose Settings.json names a server submits, so the run carries its own mark. The save's
             //record above is the player's own file and is left as the game always keeps it.
             if (_run.KeptOffline)
-                Console.WriteLine("[online] This run used the debug row (#876) or shotsleft=: the ending is not sent to the boards or the play counts");
+                Console.WriteLine(_run.OffTheBoards
+                    ? "[online] An Extras level is on no board (#1387): the ending is not sent to the boards or the play counts"
+                    : "[online] This run used the debug row (#876) or shotsleft=: the ending is not sent to the boards or the play counts");
             bool submitted = !_run.KeptOffline && Game.Online.SubmitEnding(_run.Identity, _run.Score.Score, stars, _run.EndShots, _run.EndSeconds,
                 savedClear: Game.LevelStars(_run.Index) > 0);
 

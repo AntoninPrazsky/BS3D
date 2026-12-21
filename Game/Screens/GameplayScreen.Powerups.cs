@@ -16,8 +16,8 @@ namespace BS3D.Screens
     internal sealed partial class GameplayScreen
     {
         /// <summary>
-        /// Grants this level's starting charges. <b>The Prism from the fourth chapter and the Cut from its lesson level
-        /// in it</b> (#1273, #692), by
+        /// Grants this level's starting charges. <b>The Prism from the chapter the set's <c>prismFrom</c> names (the Tower,
+        /// the third) and the Cut from its lesson level in it</b> (#1273, #692), by
         /// <see cref="Prazsky.BS3D.Levels.LevelSet.PrismChargesAt"/> and <c>CutChargesAt</c> — rules of
         /// the campaign and not fields of each level, so no shipped file carries one —
         /// and, on top of them, the testing argument

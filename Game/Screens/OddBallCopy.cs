@@ -11,8 +11,9 @@ namespace BS3D.Screens
     /// that is missing here is missing from the page, and the test is what says so.
     /// <para>
     /// <b>Two groups, told apart by the kind and not by a flag.</b> The ten the campaign places in the cluster come first,
-    /// in the order a player meets them (the five of the first chapters — glass 42, the Silhouettes' Umbrella, since #736;
-    /// buckshot 93, bomb 105, zap 107, stone 136 — then the five no shipped level uses yet). The two the cannon holds, the
+    /// in the order a player meets them (the five a shipped level places: glass at level 32, the Silhouettes' Umbrella,
+    /// since #736, and buckshot at 53 in the campaign, then the bomb, the zap and stone, which only the Extras' unfinished
+    /// chapters carry since #1387 — then the five no shipped level uses yet). The two the cannon holds, the
     /// rainbow ball (the wildcard) and the Cutter (the Cut's round, #895), come last under a line of their own
     /// (<see cref="GunLead"/>): they arrive in the gun rather than in the cluster, which is what
     /// <see cref="BallKinds.Shootable"/> says (<see cref="Entry.InGun"/>), so a shot-only kind added later joins the second

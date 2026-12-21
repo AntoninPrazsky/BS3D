@@ -71,7 +71,7 @@ namespace BS3D
 
         //Testing only: the "blockdone" argument, which makes the "result" page above a BLOCK milestone instead of
         //an ordinary clear (#184). Same reasoning as "celebrate" and "result", one step further along: finishing a
-        //block needs every level of a five-level chapter cleared, so the moment cannot be reached in a scripted
+        //block needs every level of a ten-level chapter cleared, so the moment cannot be reached in a scripted
         //run at all — and it is the one thing about the milestone that has to be LOOKED at rather than asserted.
         private readonly bool _blockDone;
 
@@ -624,9 +624,9 @@ namespace BS3D
                 game.Fireworks?.Celebrate(90f);
             }
 
-            //"confetti" asks for the campaign's ending. Clearing the last level of the set is the only thing
+            //"confetti" asks for the campaign's ending. Clearing the campaign's last level is the only thing
             //that normally starts it, and that cannot be scripted at all — it is `celebrate`'s reasoning one
-            //step further along again, past even `blockdone`: a block milestone needs five levels played,
+            //step further along again, past even `blockdone`: a block milestone needs ten levels played,
             //where this needs the whole campaign.
             if (_confetti)
             {
@@ -681,8 +681,9 @@ namespace BS3D
 
                 //Real entries rather than placeholders (#313), for the reason the failure text above is the
                 //real one: this page exists to be PHOTOGRAPHED, and a stand-in of a different length is a
-                //different layout. Two of the longest names in the shipped set, so what is looked at is the
-                //widest the identity line and the Next button can actually get. Falls back off a set.
+                //different layout. The 13th and 14th entries by place, whatever names the set has there (the fallbacks are long
+                //ones, which is what the widest line of the page wants), and the frontier is the longest of the first twelve.
+                //Falls back off a set.
                 levelName: levelCount > 12 ? game.LevelDisplayName(12) : "Trilithon", levelNumber: 13,
                 hasNextLevel: true, nextLevelUnlocked: _nextLocked == null,
                 nextLevelMinStars: lockedByStars ? shownGate : 1, totalStars: lockedByStars ? shownGate - 2 : testStars,

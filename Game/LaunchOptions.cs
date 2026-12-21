@@ -404,7 +404,7 @@ namespace BS3D
         internal bool Result { get; private set; }
 
         //Testing only: make that result page a BLOCK milestone rather than an ordinary clear (#184). A block
-        //is finished only when every level of a five-level chapter is cleared, so where a single clear merely
+        //is finished only when every level of a ten-level chapter is cleared, so where a single clear merely
         //cannot be scripted, this cannot be reached at all without playing the campaign.
         internal bool BlockDone { get; private set; }
         internal bool Lost { get; private set; }
@@ -415,7 +415,7 @@ namespace BS3D
         internal int? FinaleMessage { get; private set; }
 
         //Testing only: start the campaign's closing confetti (#215). Reaching it honestly means clearing the
-        //last level of the whole set, which is further out of a script's reach than a block milestone is.
+        //last level of the campaign, which is further out of a script's reach than a block milestone is.
         internal bool Confetti { get; private set; }
 
         //Testing only: the rating the "result" page reports, and so which of the four trophy cups it
@@ -800,7 +800,7 @@ namespace BS3D
             //neither screenshotted nor measured — the same reason autoshoot and aimshoot exist.
             Row.Flag("celebrate", o => o.Celebrate = true),
             //"confetti" starts the campaign's closing fall (#215) — one step further along that reasoning
-            //than "blockdone": a block milestone needs five levels played, this needs the whole campaign.
+            //than "blockdone": a block milestone needs ten levels played, this needs the whole campaign.
             Row.Flag("confetti", o => o.Confetti = true),
             //"stars=<0..4>" rates that result page, which is the only way to see the other three trophy
             //cups (#183): reaching a four-star clear honestly means being good at the game, not scripting it.
@@ -897,11 +897,11 @@ namespace BS3D
             //end-of-level moment, fireworks and all, over an arena that goes out of focus behind it.
             Row.Flag("result", o => o.Result = true),
             //"blockdone" makes that page a BLOCK milestone rather than an ordinary clear (#184). One step
-            //further along the same reasoning: finishing a block needs every level of a five-level chapter
+            //further along the same reasoning: finishing a block needs every level of a ten-level chapter
             //cleared, so unlike a single clear it cannot be reached in a scripted run at all.
             Row.Flag("blockdone", o => o.BlockDone = true),
             //"campaigndone" makes that page the CAMPAIGN's ending (#880): CAMPAIGN COMPLETE across the frame and one message
-            //before the page, as the last level's clear gives them. Reaching that honestly means every level of the set
+            //before the page, as the last level's clear gives them. Reaching that honestly means every level of the campaign
             //cleared, further out of a script's reach than "blockdone" is. "finalemessage=<n>" pins which message (1-based).
             Row.Flag("campaigndone", o => o.CampaignDone = true),
             Row.Int("finalemessage", (o, v) => o.FinaleMessage = v - 1, v => v > 0),

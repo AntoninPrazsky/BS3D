@@ -350,7 +350,7 @@ namespace BS3D.Screens
         /// <summary>
         /// The least <see cref="Cover"/> for the pass to be flown: under it the close frame is the cut over the floor with next to
         /// nothing of the cluster's colour behind it, and the cluster's pass flies instead. A guard below every shipped level: the
-        /// thinnest are the flat pictures of the first chapters at 0.28 (Elephant, Heart, Star), whose close frame is a band of
+        /// thinnest are the flat pictures of the Gallery (an Extras chapter since #1387) at 0.28 (Elephant, Heart, Star), whose close frame is a band of
         /// balls across the floor, and Trapeze at 0.26; a level a ball thick in a single row covers about a tenth.
         /// </summary>
         public const float COVER_LEAST = 0.2f;

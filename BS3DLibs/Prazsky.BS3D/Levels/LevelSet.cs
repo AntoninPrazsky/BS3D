@@ -282,7 +282,7 @@ namespace Prazsky.BS3D.Levels
         //whole of reading one. They WALK the run on every call rather than caching a table, for one reason worth
         //stating: a set is built in memory as often as it is loaded (LevelGen writes one it never loads back
         //through Load), so anything computed in Load would be absent exactly where a tool needs it and present
-        //where the game does. A block is five entries in the shipped set and these are called at a level's end
+        //where the game does. A block is ten entries in the shipped set and these are called at a level's end
         //and when the picker is built, never per frame.
 
         /// <summary>

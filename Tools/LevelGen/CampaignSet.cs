@@ -130,15 +130,15 @@ namespace BS3D.Tools.LevelGen
         //Arcade's NEON (outrun, chiptune, electro) and the Mirage's MIRAGE (the dream). The briefs are in each
         //recording's sidecar in Research/AI-Music; the masters live outside the repository (see its README).
         //If the ear disagrees with a family, it is one constant here and a folder of files. Every level of the
-        //campaign is a design since #849 rebuilt the hand-drawn Colossus, so every level's music is pinned here.
+        //set is a design since #849 rebuilt the hand-drawn Colossus, so every level's music is pinned here.
 
         internal const string MUSIC_RINGS = "bloom";
         internal const string MUSIC_GALLERY = "mural";
         internal const string MUSIC_COIL = "ember";
         //The Tower plays NEBULA (#1270): the owner gave each of v1.0's seven scenes its music on 2026-11-30, the Mountains
-        //the family the Nebula chapter was written for, and that chapter plays it too until the set is rebuilt as the
-        //seven (#1263). Summit, the Tower's from #280 (bohemia's generated variations read as brass-band folk, a
-        //dechovka, to the owner on every mountain level), went to the Aurora: see MUSIC_SILHOUETTES
+        //the family the Nebula chapter was written for, and that chapter, an Extras one since #1387, plays it too.
+        //Summit, the Tower's from #280 (bohemia's generated variations read as brass-band folk, a dechovka, to the owner
+        //on every mountain level), went to the Aurora: see MUSIC_SILHOUETTES
         internal const string MUSIC_TOWER = "nebula";
         internal const string MUSIC_REVEAL = "nocturne";
         internal const string MUSIC_QUARRY = "lunar";
@@ -211,7 +211,8 @@ namespace BS3D.Tools.LevelGen
         /// <b>The Gallery — wound wool</b> (#311). The savanna is warm and golden and the block is ten drawn
         /// pictures; wool is the only soft material in the set, and a picture built out of yarn reads as
         /// something made by hand, which is what a wall of drawn symbols already is. It is also the gentlest
-        /// step after the opening chapter's glass, which suits the second chapter's place on the ramp.
+        /// step after the opening chapter's glass, which suited the second chapter's place on the ramp it stood in until
+        /// #1387 made it an Extras chapter.
         /// </summary>
         internal const BallStyle BALLS_GALLERY = BallStyle.Wool;
 
@@ -342,17 +343,18 @@ namespace BS3D.Tools.LevelGen
         /// Rewrites the set that orders the levels — since #194 as the <b>blocks of the <see cref="BLOCKS"/>
         /// table</b> rather than one flat ramp of fourteen, six of them since #207 added the desert, seven
         /// since #182 appended the Nebula, and ten since the Arcade, #253's Spectrum and #295's Eruption.
-        /// <b>The three flat sheets open the campaign (#603), Colossus closes the Quarry, and the campaign closes on the last
-        /// block's finale</b> — the campaign-complete celebration rides the set's last entry and moves with
+        /// <b>The three flat sheets open the campaign (#603), Colossus closes the Quarry, and the campaign closes on its last
+        /// block's finale</b> — the campaign-complete celebration rides the campaign's last entry and moves with
         /// it: Colossus's until #182, Garland's then (the owner moved the last word deliberately), Globe's,
-        /// Turbine's at #253, and Globe's again since #300 put the two cities in day order.
+        /// Turbine's at #253, Globe's again since #300 put the two cities in day order, Cairn's from #420 and Weave's
+        /// since #1387, when the Mirage left the campaign for the Extras.
         /// <para>
         /// <b>Every entry is a design</b> since #849 rebuilt Colossus, the one level this tool used to leave alone
         /// (hand-drawn, its file authored and only its entry placed here), so every level's rules, scene, music and
-        /// material are stated by its design. The arrays are runs of blocks in play order and an entry's position
-        /// runs on across them: the first holds the seven blocks from the Meadow to the Quarry, and each block after
-        /// the Quarry is an array of its own, so the order of those blocks is the order of the arguments — the
-        /// owner's reorder of 2026-10-05 was a reorder of arguments (see <see cref="BLOCKS"/>, which must agree).
+        /// material are stated by its design. The arrays are the blocks in play order and an entry's position
+        /// runs on across them: the campaign's seven, then the Extras' seven (#1387), each block an array of its own, so
+        /// the order of the blocks is the order of the arguments — the owner's reorder of 2026-10-05 was a reorder of
+        /// arguments (see <see cref="BLOCKS"/>, which must agree).
         /// </para>
         /// <para>
         /// The printout is grouped by block, because the block boundaries are the thing that has to be checked

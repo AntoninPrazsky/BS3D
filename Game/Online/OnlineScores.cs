@@ -20,7 +20,8 @@ namespace BS3D.Online
 {
     /// <summary>
     /// The game's side of the online score boards (#546, the decisions and the contract in #542): every cleared
-    /// level goes to the score service, <b>off the frame</b>, and <b>survives the service being away</b> — and
+    /// level of the campaign (never of the Extras' unfinished chapters, #1387) goes to the score service, <b>off the
+    /// frame</b>, and <b>survives the service being away</b> — and
     /// since #548 the player's two requests of it besides, a new nickname and the removal of everything they sent.
     /// <para>
     /// <b>Every submission is written to <c>Outbox.json</c> before it is sent</b>, and leaves it only when the

@@ -9,7 +9,7 @@ The menu and the play loop share one window, one mouse and one keyboard, and eve
 The main menu's first entry is one slot whose label changes (`MainMenuPage.Refresh`, `BS3DGame.NewGameOrContinue`); the level picker is the second entry, "Select Level".
 
 - **New Game** on a save with no progress: straight into level 1 and its tutorial.
-- **Continue** once a session stands (it resumes it) or anything is cleared or skipped in the save (`HasProgress`): it starts `ContinueLevel`, the first entry neither cleared nor skipped that is open, which by the sequence rule is the frontier when its star gate is met. When nothing unfinished is open (the frontier is star-locked, or the campaign is finished) it opens the picker, where a lock says what it wants.
+- **Continue** once a session stands (it resumes it) or anything is cleared or skipped in the save (`HasProgress`): it starts `ContinueLevel`, the first entry neither cleared nor skipped that is open, which by the sequence rule is the frontier when its star gate is met. When nothing unfinished is open (the frontier is star-locked, or the campaign is finished) it opens the picker, where a lock says what it wants. **Both questions are the campaign's seventy alone** (`CampaignRules` walks `0 .. CampaignCount-1`): a clear on an Extras level is not progress, and a save that stood in a chapter since moved to the Extras continues on the campaign's own frontier.
 - **A player with progress has no one-click restart**, on purpose: Select Level → level 1 replays it without erasing anything, and *Reset progress* in Settings is the friction-guarded way to start over.
 - The pad's first press only raises the cursor ([Menu navigation](menu-navigation.md)). With the top entry now starting a level, that rule matters more.
 
