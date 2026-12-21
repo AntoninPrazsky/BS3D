@@ -31,15 +31,27 @@ namespace BS3D.Effects
         private const float HALL_SECONDS = 3.4f;
         internal const float HALL_MARGIN = 8f;
 
-        //The crystals: a glide this high over the lake towards a cluster, from this far out of it to this far, off to one
-        //side of the line straight in by this angle so the cluster turns as it nears
-        private const float CRYSTAL_GLIDE_HEIGHT = 4f;
-        private const float CRYSTAL_FROM = 85f;
-        private const float CRYSTAL_TO = 34f;
+        //The crystals: a glide this high over the lake towards a cluster, off to one side of the line straight in by this
+        //angle, looking up at it (#1386, the owner: "in the close look at the crystal the camera should be lower and look at
+        //the crystal at an angle, so that all of it is seen, its tip included"). ⚠ The height is under the four units the glide
+        //flew at until then, and how near it comes is no longer a figure: from 25 units out, with the look fixed five sizes up
+        //the cluster, the main prism (11 to 15 sizes long and its tip over that) left the top of the frame on every roll
+        private const float CRYSTAL_GLIDE_HEIGHT = 2.2f;
         private const float CRYSTAL_SIDE_DEGREES = 22f;
         private const float CRYSTAL_SECONDS = 3.2f;
-        internal const float CRYSTAL_MARGIN = 2.5f;
+        internal const float CRYSTAL_MARGIN = 1.8f;
         private const float CRYSTAL_LOW = 8f;
+
+        //How the glide is fitted to its cluster (CrystalGlide): it ends at the nearest distance, of those tried from the first
+        //of these to the second a step at a time, from which the cluster is whole in the frame all the way in, and begins this
+        //many times as far out. Whole: at the close end the tallest tip stands this many degrees under the top edge, which is
+        //what the look is solved for; at every point of the path every prism keeps the second figure to the top and the sides
+        //and the third to the bottom edge, where the lake holds its reflection; in the narrowest window the game is played in
+        //(the frame's height is the same in every window, its width is not)
+        private const float CRYSTAL_NEAREST = 14f, CRYSTAL_FARTHEST = 90f, CRYSTAL_STEP = 1.05f;
+        private const float CRYSTAL_PULL = 1.7f;
+        private const float CRYSTAL_TIP_AIR_DEGREES = 4f, CRYSTAL_EDGE_AIR_DEGREES = 2.5f, CRYSTAL_FOOT_AIR_DEGREES = 4f;
+        private const float CRYSTAL_NARROWEST_ASPECT = 4f / 3f;
 
         //The shaft: an arc this far round the beam's landing, this far out and this high over the lake, rising a little, the
         //look on the beam a little over halfway up it
@@ -71,11 +83,10 @@ namespace BS3D.Effects
         private const float ISLAND_LOOK_Y = 12f;
 
         //The glide from beyond (#984): "shots low by the surface, ideally so that the island is still visible in the
-        //background". The lens comes in from the cluster's far side, this far out of it to this far, so the island stands
-        //behind the cluster and its reflection; the look leans this share of the way from the cluster towards the island.
-        //Tried first, on the clusters with room behind them; the glide from the island's side is what is left
-        private const float BEYOND_FROM = 50f, BEYOND_TO = 25f;
-        private const float BEYOND_ISLAND_LEAN = 0.18f;
+        //background". The lens comes in from the cluster's far side, this share of CRYSTAL_SIDE_DEGREES off the line straight
+        //in, so the island stands behind the cluster and its reflection. Tried first, on the clusters with room behind them;
+        //the glide from the island's side is what is left
+        private const float BEYOND_SIDE_SHARE = 0.6f;
 
         private const int ATTEMPTS = 60;
         private const int PATH_POINTS = IntroPaths.FINE_POINTS;
@@ -93,15 +104,15 @@ namespace BS3D.Effects
         /// <summary>
         /// The prologue against a hall, with no renderer: what the tests fly. The passage (or the hall), the shaft, the crystals
         /// and the underside, so the kinds of picture alternate (#1160, the owner: "now two similar ones came right after each
-        /// other"): the passage and the crystals are both level glides a few units over the lake with a cluster and the island
-        /// ahead, and cut together they read as one shot, however far apart they stand; the shaft's look up the beam stands
-        /// between them. Rolled in the order they always were, the crystals before the shaft, so a seed flies the same four
+        /// other"): the passage and the crystals are both glides a few units over the lake with a cluster and the island
+        /// ahead, and cut together they read as one shot, however far apart they stand; the shaft's arc and its look up the
+        /// beam stand between them. Rolled in the order they always were, the crystals before the shaft, so a seed flies the same four
         /// shots and the session's rolls after the prologue are what they were.
         /// </summary>
         internal static IntroShot[] Build(CavernChamber chamber, float fieldOfView, Random random)
         {
             IntroShot opening = Passage(chamber, fieldOfView) ?? Hall(chamber, fieldOfView, random);
-            IntroShot crystals = Crystals(chamber, fieldOfView, random);
+            IntroShot crystals = Crystals(chamber, fieldOfView, random, out _);
             IntroShot shaft = Shaft(chamber, fieldOfView, random);
             IntroShot underside = Underside(chamber, random);
             return new[] { opening, shaft, crystals, underside };
@@ -201,8 +212,12 @@ namespace BS3D.Effects
             return new IntroShot("the hall", path, HALL_SECONDS, fieldOfView * 1.25f, lookAt: lookAt);
         }
 
-        /// <summary>A glide low over the lake onto a crystal cluster, its reflection under it.</summary>
-        private static IntroShot Crystals(CavernChamber chamber, float fieldOfView, Random random)
+        /// <summary>
+        /// A glide low over the lake onto a crystal cluster, looking up at it, the whole of it in the frame from its foot to
+        /// the tip of its tallest prism and its reflection under it (#1386). <paramref name="subject"/> is the cluster the
+        /// shot is of, or null where none could be reached clear and the shot is the skim out over the lake.
+        /// </summary>
+        internal static IntroShot Crystals(CavernChamber chamber, float fieldOfView, Random random, out CavernCluster subject)
         {
             float waterY = chamber.WaterY;
             var path = new Vector3[PATH_POINTS];
@@ -212,40 +227,34 @@ namespace BS3D.Effects
             {
                 CavernCluster cluster = chamber.Clusters[random.Next(chamber.Clusters.Count)];
                 if (cluster.Base.Y > waterY + CRYSTAL_LOW) continue;
-                Vector3 at = cluster.LightPosition;
-                Vector2 outward = Vector2.Normalize(new Vector2(at.X, at.Z));
-                float side = MathHelper.ToRadians(CRYSTAL_SIDE_DEGREES) * 0.6f * (random.Next(2) == 0 ? 1f : -1f);
-                Vector2 approach = IntroPaths.Rotate(outward, side);
-                for (int i = 0; i < PATH_POINTS; i++)
+                Vector2 outward = Vector2.Normalize(new Vector2(cluster.Base.X, cluster.Base.Z));
+                float side = MathHelper.ToRadians(CRYSTAL_SIDE_DEGREES) * BEYOND_SIDE_SHARE * (random.Next(2) == 0 ? 1f : -1f);
+                float view = fieldOfView * 1.15f;
+                if (CrystalGlide(chamber, cluster, IntroPaths.Rotate(outward, side), view, path, out Vector3 look))
                 {
-                    float d = MathHelper.Lerp(BEYOND_FROM, BEYOND_TO, i / (float)(PATH_POINTS - 1));
-                    path[i] = new Vector3(at.X + approach.X * d, waterY + CRYSTAL_GLIDE_HEIGHT, at.Z + approach.Y * d);
+                    subject = cluster;
+                    return new IntroShot("the crystals", path, CRYSTAL_SECONDS, view, lookAt: look);
                 }
-                Vector3 look = Vector3.Lerp(at + new Vector3(0f, 1f, 0f), new Vector3(0f, waterY + ISLAND_LOOK_Y, 0f), BEYOND_ISLAND_LEAN);
-                if (Clear(chamber, path, CRYSTAL_MARGIN))
-                    return new IntroShot("the crystals", path, CRYSTAL_SECONDS, fieldOfView * 1.15f, lookAt: look);
             }
 
             for (int attempt = 0; attempt < ATTEMPTS && chamber.Clusters.Count > 0; attempt++)
             {
-                //Only the clusters at the water (on the islands and the beaches): one on a ledge up the wall, seen from four
-                //units over the lake, is a glow behind the curtain hanging in front of it, and its reflection is lost
+                //Only the clusters at the water (on the islands and the beaches): one on a ledge up the wall, seen from low
+                //over the lake, is a glow behind the curtain hanging in front of it, and its reflection is lost
                 CavernCluster cluster = chamber.Clusters[random.Next(chamber.Clusters.Count)];
                 if (cluster.Base.Y > waterY + CRYSTAL_LOW && attempt < ATTEMPTS - 10) continue;
-                Vector3 at = cluster.LightPosition;
-                Vector2 inward = -Vector2.Normalize(new Vector2(at.X, at.Z));
+                Vector2 inward = -Vector2.Normalize(new Vector2(cluster.Base.X, cluster.Base.Z));
                 float side = MathHelper.ToRadians(CRYSTAL_SIDE_DEGREES) * (random.Next(2) == 0 ? 1f : -1f);
-                Vector2 approach = IntroPaths.Rotate(inward, side);
-                for (int i = 0; i < PATH_POINTS; i++)
+                float view = fieldOfView * 1.1f;
+                if (CrystalGlide(chamber, cluster, IntroPaths.Rotate(inward, side), view, path, out Vector3 look))
                 {
-                    float d = MathHelper.Lerp(CRYSTAL_FROM, CRYSTAL_TO, i / (float)(PATH_POINTS - 1));
-                    path[i] = new Vector3(at.X + approach.X * d, waterY + CRYSTAL_GLIDE_HEIGHT, at.Z + approach.Y * d);
+                    subject = cluster;
+                    return new IntroShot("the crystals", path, CRYSTAL_SECONDS, view, lookAt: look);
                 }
-                if (Clear(chamber, path, CRYSTAL_MARGIN))
-                    return new IntroShot("the crystals", path, CRYSTAL_SECONDS, fieldOfView * 1.1f, lookAt: at + new Vector3(0f, 1f, 0f));
             }
 
             //No cluster could be reached clear: a skim out over the lake from the island towards the nearest cluster
+            subject = null;
             Vector3 towards = chamber.Clusters.Count > 0 ? chamber.Clusters[0].LightPosition : new Vector3(100f, waterY + 6f, 0f);
             Vector2 dir = Vector2.Normalize(new Vector2(towards.X, towards.Z));
             for (int i = 0; i < PATH_POINTS; i++)
@@ -254,6 +263,110 @@ namespace BS3D.Effects
                 path[i] = new Vector3(dir.X * d, waterY + 5f, dir.Y * d);
             }
             return new IntroShot("the crystals", path, CRYSTAL_SECONDS, fieldOfView * 1.1f, lookAt: towards);
+        }
+
+        /// <summary>
+        /// Fits the glide onto <paramref name="cluster"/> from the bearing <paramref name="approach"/> (out of the cluster,
+        /// over the lake) and writes it into <paramref name="path"/>: the nearest end from which the cluster is whole in the
+        /// frame all the way in and the path is clear of the hall, and the point the lens looks at throughout. False when no
+        /// distance does both.
+        /// <para>
+        /// The cluster is measured, not assumed: every prism's foot and shoulder as balls of its own girth and its apex
+        /// (<see cref="CavernPrism"/>, as <c>CavernMeshes</c> draws them), so a tall main prism, a long side one leaning out
+        /// and a cluster on a tilted bed are all asked the same question.
+        /// </para>
+        /// </summary>
+        private static bool CrystalGlide(CavernChamber chamber, CavernCluster cluster, Vector2 approach, float fieldOfView, Vector3[] path,
+            out Vector3 look)
+        {
+            //The cluster's middle over the lake: of the box its prisms stand in
+            var low = new Vector2(float.MaxValue);
+            var high = new Vector2(float.MinValue);
+            foreach (CavernPrism prism in cluster.Prisms)
+            {
+                Vector3 shoulder = prism.Base + prism.Axis * prism.Length, apex = shoulder + prism.Axis * prism.Tip;
+                foreach (Vector3 p in new[] { prism.Base, shoulder, apex })
+                {
+                    low = Vector2.Min(low, new Vector2(p.X, p.Z));
+                    high = Vector2.Max(high, new Vector2(p.X, p.Z));
+                }
+            }
+            Vector2 middle = (low + high) * 0.5f;
+            float lensY = chamber.WaterY + CRYSTAL_GLIDE_HEIGHT;
+            float tipAir = MathHelper.ToRadians(CRYSTAL_TIP_AIR_DEGREES), edgeAir = MathHelper.ToRadians(CRYSTAL_EDGE_AIR_DEGREES);
+            float footAir = MathHelper.ToRadians(CRYSTAL_FOOT_AIR_DEGREES);
+
+            for (float to = CRYSTAL_NEAREST; to <= CRYSTAL_FARTHEST; to *= CRYSTAL_STEP)
+            {
+                for (int i = 0; i < PATH_POINTS; i++)
+                {
+                    float d = MathHelper.Lerp(to * CRYSTAL_PULL, to, i / (float)(PATH_POINTS - 1));
+                    path[i] = new Vector3(middle.X + approach.X * d, lensY, middle.Y + approach.Y * d);
+                }
+
+                //The look, a point over the cluster's middle: the pitch from the close end that leaves the tallest tip its air
+                //under the top edge. The air over the tips only grows as the view tilts up, so the pitch is bisected for
+                float least = 0f, most = MathHelper.ToRadians(70f);
+                for (int step = 0; step < 24; step++)
+                {
+                    float pitch = (least + most) * 0.5f;
+                    Airs(cluster, path[PATH_POINTS - 1], new Vector3(middle.X, lensY + to * MathF.Tan(pitch), middle.Y), fieldOfView,
+                        out float top, out _, out _);
+                    if (top < tipAir) least = pitch; else most = pitch;
+                }
+                look = new Vector3(middle.X, lensY + to * MathF.Tan(most), middle.Y);
+
+                //From the close end back, which is where a glide too near fails
+                bool whole = true;
+                for (int i = PATH_POINTS - 1; i >= 0 && whole; i--)
+                {
+                    Airs(cluster, path[i], look, fieldOfView, out float top, out float bottom, out float sides);
+                    whole = top >= edgeAir && sides >= edgeAir && bottom >= footAir;
+                }
+                if (whole && Clear(chamber, path, CRYSTAL_MARGIN)) return true;
+            }
+
+            look = default;
+            return false;
+        }
+
+        /// <summary>
+        /// The least air (radians, negative outside) the prisms of <paramref name="cluster"/> keep to the top edge, the bottom
+        /// edge and the sides of the frame a lens at <paramref name="lens"/> looking at <paramref name="look"/> draws, in the
+        /// narrowest window.
+        /// </summary>
+        private static void Airs(CavernCluster cluster, Vector3 lens, Vector3 look, float fieldOfView, out float top, out float bottom,
+            out float sides)
+        {
+            Vector3 forward = Vector3.Normalize(look - lens);
+            Vector3 right = Vector3.Normalize(Vector3.Cross(forward, Vector3.Up));
+            Vector3 up = Vector3.Cross(right, forward);
+            float halfHeight = fieldOfView * 0.5f, halfWidth = MathF.Atan(MathF.Tan(halfHeight) * CRYSTAL_NARROWEST_ASPECT);
+            top = bottom = sides = float.MaxValue;
+
+            foreach (CavernPrism prism in cluster.Prisms)
+            {
+                Vector3 shoulder = prism.Base + prism.Axis * prism.Length;
+                Measure(prism.Base, prism.Radius, ref top, ref bottom, ref sides);
+                Measure(shoulder, prism.Radius, ref top, ref bottom, ref sides);
+                Measure(shoulder + prism.Axis * prism.Tip, 0f, ref top, ref bottom, ref sides);
+            }
+
+            void Measure(Vector3 point, float girth, ref float top, ref float bottom, ref float sides)
+            {
+                Vector3 v = point - lens;
+                float depth = Vector3.Dot(v, forward);
+                if (depth <= girth)
+                {
+                    top = bottom = sides = float.MinValue;
+                    return;
+                }
+                float wide = MathF.Asin(MathF.Min(girth / v.Length(), 1f));
+                float vertical = MathF.Atan2(Vector3.Dot(v, up), depth), sideways = MathF.Atan2(Vector3.Dot(v, right), depth);
+                top = MathF.Min(top, halfHeight - vertical - wide);
+                bottom = MathF.Min(bottom, halfHeight + vertical - wide);
+                sides = MathF.Min(sides, halfWidth - MathF.Abs(sideways) - wide);
+            }
         }
 
         /// <summary>
