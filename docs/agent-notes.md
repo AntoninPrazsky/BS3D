@@ -20,6 +20,15 @@ Pravidla:
 
 ---
 
+## 2026-12-21 — #1391 #1390 název a rejstříky známek; úvod Odd balls po nezávislé kontrole — desktop RDT-PC, Claude Code
+
+- #1391: tři kontroly zapsané na issue. USPTO: žádná živá registrace samotných slov BUBBLE SHOOTER (přihláška Ilyon zamítnuta a opuštěna 2018; živá známka je kresba se slovy vyňatými); BUBBLE SHOOTER CLASSIC má nárok na získanou rozlišovací způsobilost. **EUIPO a WIPO nepřečteny** (chtějí prohlížeč). Rozhodnutí je vlastníkovo, položka `nazev-hry` na stránce verdiktů 20. 12.
+- ⚠ Stavové stránky USPTO jdou číst přímo (`tsdr.uspto.gov/statusview/sn<číslo>`), občas vrátí 474 bajtů: zkusit znovu. Pomocný agent přehlédl pole „Acquired Distinctiveness Claim“: fakta z rejstříku číst vlastním skriptem po polích, ne jen převzít shrnutí.
+- #1390 (dbfe0d51): kontrola dvou sloučení našla jednu větu: úvod Odd balls řadil duhovou kouli a Cutter mezi „the rest“; teď mluví o koulích v clusteru a test drží, že Prism i Cut začínají v kampani.
+- ⚠ Delší úvod je v rozložení pro telefon o řádek vyšší (pět místo čtyř): text Nápovědy fotit i tam.
+
+---
+
 ## 2026-12-21 — #1390 #1388 Nápověda a karty podle dnešních pravidel; karta modrého kroku; texty k 0.8.0 — desktop RDT-PC, Claude Code
 
 - #1390 na mainu (18a1901b, 0ecd8768): čtyři nepravdivé řádky Nápovědy a karta kamene opraveny, úvod a duhová koule v Odd balls podle #1387; nová karta `feed` při prvním modrém kroku skla („The glass follows what you clear“). `HelpFiguresTests` drží slova u konstant a u souborů levelů.
