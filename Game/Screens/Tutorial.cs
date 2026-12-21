@@ -100,6 +100,9 @@ namespace BS3D.Screens
             //The dead weight's card (#1023): what a ball with pixels missing is, the first time one comes to rest - see
             //Definition.DeadBall
             DeadWeight,
+
+            //The feed's card (#1390): what a blue step of the glass is, the first time one comes down - see Definition.Feed
+            Feed,
         }
 
         /// <summary>What the player's hand was last on, which is what the card draws for. <see cref="Touch"/> is a phone's screen (#1051).</summary>
@@ -250,6 +253,19 @@ namespace BS3D.Screens
             /// card is never urgent.
             /// </summary>
             public bool DeadBall;
+
+            /// <summary>
+            /// The <b>feed's card</b> (#1390): what a blue step of the glass is. On a tall level the glass comes down after
+            /// what was cleared, until the cluster hangs where the level opened (#1276): a blue flash, a rising chime, and
+            /// until this card no word of what it was. The glass's own card is never fired by such a step
+            /// (<see cref="GlassCardIsDue"/>: it would teach the pressure in the wrong colour), so the first tall level, the
+            /// Tower's Column, showed a player the glass coming down for a reason nothing had named. Like the dead weight's
+            /// card it belongs to no chapter, is taught once per player and is armed on every level the session asks for
+            /// until then (<see cref="BeginLevel"/>'s <c>feedArmed</c>); only a tall level ever fires it
+            /// (<see cref="FeedCardIsDue"/>). Unlike the dead weight's it takes the place of a card that is up, as the glass's
+            /// does: the flash it explains is over in a moment.
+            /// </summary>
+            public bool Feed;
         }
 
         //PromptFont's own codepoints (Game/Content/Fonts/PromptFont.ttf, glyphs.json in its release): the keycaps
@@ -533,6 +549,15 @@ namespace BS3D.Screens
             {
                 Lesson = Lesson.DeadWeight, Key = "deadweight", DeadBall = true, Contextual = true,
                 Caption = "This ball is already shot down", Detail = "It just hasn’t fallen yet",
+            },
+
+            //THE BLUE STEP (#1390), found by reading every card against the game: a tall level's feed had a colour and a sound
+            //of its own and no words anywhere, and Help said the opposite of what it does ("clearing from the bottom buys
+            //height"). The caption is the rule and the detail names the colour, which is what the player has just seen
+            new()
+            {
+                Lesson = Lesson.Feed, Key = "feed", Feed = true, Contextual = true,
+                Caption = "The glass follows what you clear", Detail = "A blue step brings the rest down",
             },
         };
 
@@ -1009,9 +1034,11 @@ namespace BS3D.Screens
         /// <param name="aimHintArmed">Whether the precise-aim hint is armed on this level (#1012).</param>
         /// <param name="deadWeightArmed">Whether the dead weight's card may be fired on this level (#1023): every level of
         /// play until it is taught, never the benchmark's.</param>
+        /// <param name="feedArmed">Whether the feed's card may be fired on this level (#1390): likewise every level of play
+        /// until it is taught, since only a tall level's blue step fires it.</param>
         internal void BeginLevel(int chapter, int levelInChapter, int chapterLength, int? ceilingStep, bool prismOffered = false,
             bool retry = false, ReadOnlySpan<BallType> kindsOnMap = default, bool cutOffered = false,
-            bool aimHintArmed = false, bool deadWeightArmed = false)
+            bool aimHintArmed = false, bool deadWeightArmed = false, bool feedArmed = false)
         {
             Reset();
 
@@ -1035,6 +1062,9 @@ namespace BS3D.Screens
 
             //And the dead weight's card (#1023), likewise on any level, for the first ball that comes to rest wearing the mark
             ArmDeadWeight(deadWeightArmed);
+
+            //And the feed's (#1390), for the first blue step of the glass
+            ArmFeed(feedArmed);
 
             //The one string built per level. A level whose glass holds still cannot fire the lesson anyway,
             //and it must not be armed with nothing to say.
@@ -1146,6 +1176,21 @@ namespace BS3D.Screens
             foreach (Definition lesson in DEFINITIONS)
             {
                 if (!lesson.DeadBall || Taught(lesson)) continue;
+
+                if (_demo) _queue.Add(lesson);
+                else if (armed) _armed.Add(lesson);
+            }
+        }
+
+        /// <summary>
+        /// Arms the feed's card (<see cref="Definition.Feed"/>, #1390) when the session asks and the player has not been
+        /// taught it, for the first blue step to fire; the reel queues it.
+        /// </summary>
+        private void ArmFeed(bool armed)
+        {
+            foreach (Definition lesson in DEFINITIONS)
+            {
+                if (!lesson.Feed || Taught(lesson)) continue;
 
                 if (_demo) _queue.Add(lesson);
                 else if (armed) _armed.Add(lesson);
@@ -1303,10 +1348,11 @@ namespace BS3D.Screens
         private static bool OnLadder(Definition lesson, int chapter) => !Chapterless(lesson) && lesson.Chapter == chapter;
 
         /// <summary>
-        /// A kind's card (#735), a tool's (#705), a hint (#1012) or the dead weight's (#1023): offered where the thing is met,
-        /// at no chapter of the ladder.
+        /// A kind's card (#735), a tool's (#705), a hint (#1012), the dead weight's (#1023) or the feed's (#1390): offered
+        /// where the thing is met, at no chapter of the ladder.
         /// </summary>
-        private static bool Chapterless(Definition lesson) => lesson.Kind != null || lesson.Tool || lesson.Hint || lesson.DeadBall;
+        private static bool Chapterless(Definition lesson) =>
+            lesson.Kind != null || lesson.Tool || lesson.Hint || lesson.DeadBall || lesson.Feed;
 
         /// <summary>Drops everything, for a session being torn down under it — and the first thing a new level does.</summary>
         internal void Reset()
@@ -1732,6 +1778,14 @@ namespace BS3D.Screens
         /// Pure, so the tests hold it without a session.
         /// </summary>
         internal static bool GlassCardIsDue(bool feeding, bool tutorialEnabled) => !feeding && tutorialEnabled;
+
+        /// <summary>
+        /// Whether a step of the glass fires the feed's card (#1390): a feed step, the blue one, and only with the Tutorial
+        /// row on, for the reason <see cref="GlassCardIsDue"/> gives (a card fired with the row off waits in the queue and
+        /// comes up over a glass at rest). The two rules never both hold, so one step fires one card. Pure, so the tests hold
+        /// it without a session.
+        /// </summary>
+        internal static bool FeedCardIsDue(bool feeding, bool tutorialEnabled) => feeding && tutorialEnabled;
 
         /// <summary>
         /// A contextual lesson's event has happened. Ignored unless the lesson is armed for this level (so it

@@ -1471,6 +1471,112 @@ namespace BS3D.Tests
             Assert.Equal(new[] { BallKind.Bomb }, KindsShown(finished, MapWith(BallKind.Bomb), chapter, levelInChapter, length));
         }
 
+        //THE FEED'S CARD (#1390)
+
+        private const string FEED = "The glass follows what you clear";
+
+        /// <summary>
+        /// The feed's card waits for a blue step of the glass: that step fires it and no other does, with the Tutorial row on
+        /// (one step, one card: the glass's rule and the feed's never both hold). It is armed only where the session asks,
+        /// fires once a level, is read through and recorded, and is never armed again.
+        /// </summary>
+        [Fact]
+        public void TheFeedsCardWaitsForABlueStepAndIsTaughtOnce()
+        {
+            Assert.True(Tutorial.FeedCardIsDue(feeding: true, tutorialEnabled: true));
+            Assert.False(Tutorial.FeedCardIsDue(feeding: true, tutorialEnabled: false));
+            Assert.False(Tutorial.FeedCardIsDue(feeding: false, tutorialEnabled: true));
+
+            foreach (bool feeding in new[] { false, true })
+                foreach (bool enabled in new[] { false, true })
+                    Assert.False(Tutorial.FeedCardIsDue(feeding, enabled) && Tutorial.GlassCardIsDue(feeding, enabled));
+
+            HashSet<string> save = new(EVERY_LESSON);
+            Tutorial tutorial = Fresh(save);
+
+            //Not armed where the session does not ask (the benchmark's play): a blue step fires nothing
+            tutorial.BeginLevel(-1, 0, 10, ceilingStep: 5);
+            Assert.False(tutorial.IsArmed(Tutorial.Lesson.Feed));
+            Assert.False(tutorial.Trigger(Tutorial.Lesson.Feed));
+
+            //Armed, it shows nothing until the step
+            tutorial.BeginLevel(-1, 0, 10, ceilingStep: 5, feedArmed: true);
+            Assert.True(tutorial.IsArmed(Tutorial.Lesson.Feed));
+            for (int frame = 0; frame < 100; frame++) tutorial.Update(0.1f, enabled: true, takeoverEngaged: false, levelDecided: false);
+            Assert.Null(tutorial.Caption);
+
+            //The first blue step puts it up; the pour's next steps fire nothing more
+            Assert.True(tutorial.Trigger(Tutorial.Lesson.Feed));
+            Assert.False(tutorial.Trigger(Tutorial.Lesson.Feed));
+            for (int frame = 0; frame < 100 && tutorial.Caption == null; frame++)
+                tutorial.Update(0.1f, enabled: true, takeoverEngaged: false, levelDecided: false);
+            Assert.Equal(FEED, tutorial.Caption);
+            Assert.Equal("A blue step brings the rest down", tutorial.Detail);
+            Assert.DoesNotContain("feed", save);
+
+            //Read through, it goes and is recorded
+            for (int frame = 0; frame < 400 && tutorial.Caption != null; frame++)
+                tutorial.Update(0.1f, enabled: true, takeoverEngaged: false, levelDecided: false);
+            Assert.Null(tutorial.Caption);
+            Assert.Contains("feed", save);
+
+            //Taught: not armed on the next tall level, so its steps come down in silence
+            tutorial.BeginLevel(-1, 0, 10, ceilingStep: 5, feedArmed: true);
+            Assert.False(tutorial.IsArmed(Tutorial.Lesson.Feed));
+            Assert.False(tutorial.Trigger(Tutorial.Lesson.Feed));
+        }
+
+        /// <summary>
+        /// A blue step takes the place of a card that is up, as a red one does: the flash it explains is over in a moment.
+        /// The card that gave way comes back after it.
+        /// </summary>
+        [Fact]
+        public void TheFeedsCardTakesThePlaceOfTheCardUpWhichComesBack()
+        {
+            HashSet<string> save = new(EVERY_LESSON);
+            Tutorial tutorial = Fresh(save);
+            tutorial.BeginLevel(-1, 0, 10, ceilingStep: 5, kindsOnMap: MapWith(BallKind.Bomb), feedArmed: true);
+
+            List<string> shown = new();
+            for (int frame = 0; frame < 1200; frame++)
+            {
+                //The bomb's card is up and half read when the glass steps in blue
+                if (frame == 40)
+                {
+                    Assert.Equal(BOMB, tutorial.Caption);
+                    Assert.True(tutorial.Trigger(Tutorial.Lesson.Feed));
+                }
+
+                tutorial.Update(0.1f, enabled: true, takeoverEngaged: false, levelDecided: false);
+
+                string caption = tutorial.Caption;
+                if (caption != null && (shown.Count == 0 || shown[^1] != caption)) shown.Add(caption);
+            }
+
+            Assert.Equal(new[] { BOMB, FEED, BOMB }, shown);
+            Assert.Contains("feed", save);
+            Assert.Contains("kind-bomb", save);
+        }
+
+        /// <summary>
+        /// The session fires the feed's card at the one place the glass steps, through the rule, and arms it on every level of
+        /// play; the benchmark's play arms nothing (the screen itself needs a device, so its source is read).
+        /// </summary>
+        [Fact]
+        public void TheSessionFiresTheFeedsCardOnABlueStepAndArmsItOnEveryLevelOfPlay()
+        {
+            string ceiling = File.ReadAllText(Path.Combine(Repository.Root, "Game", "Screens", "GameplayScreen.Ceiling.cs"));
+            Assert.Contains("if (Tutorial.FeedCardIsDue(feeding, Game.IsTutorialEnabled)) _tutorial.Trigger(Tutorial.Lesson.Feed);", ceiling);
+
+            foreach (string file in Directory.GetFiles(Path.Combine(Repository.Root, "Game", "Screens"), "GameplayScreen*.cs"))
+                Assert.True(Path.GetFileName(file) == "GameplayScreen.Ceiling.cs" || !File.ReadAllText(file).Contains("Trigger(Tutorial.Lesson.Feed)"),
+                    $"{Path.GetFileName(file)} fires the feed's card past the rule");
+
+            string session = File.ReadAllText(Path.Combine(Repository.Root, "Game", "Screens", "GameplayScreen.Session.cs"));
+            Assert.Contains("deadWeightArmed: true, feedArmed: true);", session);
+            Assert.Contains("if (_run.Benchmark) _tutorial.BeginLevel(-1, 0, 0, null, retry: retry);", session);
+        }
+
         //THE DEAD WEIGHT'S CARD (#1023)
 
         private const string DEAD_WEIGHT = "This ball is already shot down";

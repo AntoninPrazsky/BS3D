@@ -101,3 +101,13 @@ A friend of the owner's saw the balls with pixels missing ([dead weight](dead-we
 - **It waits behind a card already up**, as the hint does, though the ball it is about may have dissolved away by the time it shows (#1191, [Dead weight](dead-weight.md#it-goes-after-its-time-1191)): the card draws its own ball.
 - **The trigger** is `GameplayScreen.OfferDeadWeightCard`, asked every frame; the walk over the released balls is paid only while the card is armed. It fires on the first released ball of kind `Normal` whose `DeadWeight` has reached 1, about 1.15 s after it came to rest (the mark's hold and fade). Only an ordinary ball counts, because only those are dithered (`BallRenderSet.Route`): a stuck special keeps its own look. Never with the Tutorial row off (the card stays armed) or on a decided level. It prints `[deadweight] card fired at <s> s by a <colour> ball`.
 - **The Help page says the same** on the Odd balls tab, after the two kinds the cannon holds, under a line of its own, with the same dithered ball (`OddBallCopy.DeadName`, `DeadText`).
+
+## The feed's card (#1390)
+
+A tall level's glass comes down after what was cleared ([Tall levels](../game-session/field-and-camera.md#tall-levels-a-column-framed-from-the-bottom)): a blue flash and a rising chime, and until this card no word anywhere of what it was. The glass's own card is never fired by such a step, and Help said the opposite of what it does.
+
+- **One card, on the first blue step a player meets**: *"The glass follows what you clear"* over *"A blue step brings the rest down"*. No glyph: it explains what was just seen, as the glass's card does.
+- `Lesson.Feed`, key `feed` (**stable**). It belongs to no chapter (`Definition.Feed`). It is armed on every level but the benchmark's until taught (`BeginLevel`'s `feedArmed`); only a tall level ever fires it, the campaign's first being the Tower's Column. Informational: it holds `INFO_SECONDS` and is recorded.
+- **The trigger** is the step itself, in `GameplayScreen.AnnounceCeilingStep`, through `Tutorial.FeedCardIsDue` (a feed step with the Tutorial row on). It is the mirror of `GlassCardIsDue`, so **one step fires one card**: blue the feed's, red the glass's. A pour's later steps fire nothing, the card having left the armed list.
+- **It takes the place of a card that is up**, which comes back after it, as with the glass's card: the flash is over in a moment. `logshots` prints the card after the `[ceiling] Step … feeding` line that fired it; on Column the Prism's first two shots bring a blue step down.
+- **Help says the same** on THE GLASS, in "Your shots are the clock": on a tall level the glass follows what you clear, **in blue**.
