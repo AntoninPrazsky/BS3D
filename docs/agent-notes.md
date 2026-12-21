@@ -26,7 +26,9 @@ Pravidla:
 - Admin stránka: trychtýř jen levely hry (nad skutečnými tabulkami 70 v sedmi kapitolách), 87 vyřazených až za nimi.
 - **Nenasazeno:** tag služby a `update.sh` na Pi jsou majitelovy. Pro tag 0.8.0 to není podmínka; hodí se, než bude číst trychtýř playtestu.
 - ⚠ Revize po sloučení našla, že tag `v1.0` by služba nebrala jako vydání: žebříček by dál počítal předchozí. Služba teď při startu loguje, kterou tabulku vzala.
-- Otevřené: BS3D-API#21 (poškozený řádek tabulky shodí start služby).
+- BS3D-API#21 (týž den, 408159d): poškozený řádek nebo nečitelný soubor tabulky shodil start služby, a tím desky všech vydání; teď se vynechá a zaloguje.
+- #1388: Windows balíček ze zkoušky vydání (`dev-18a1901`) jde na čistých datech spustit: menu, oba výběry levelů, level kampaně i nedokončený; součty sedí se `SHA256SUMS`. Balíčky pro Pi a Android nespuštěny.
+- Otevřené: nic; tag služby i hry jsou majitelovy.
 
 ## 2026-12-21 — #1391 #1390 název a rejstříky známek; úvod Odd balls po nezávislé kontrole — desktop RDT-PC, Claude Code
 
