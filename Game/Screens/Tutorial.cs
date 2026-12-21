@@ -985,7 +985,9 @@ namespace BS3D.Screens
                 chapterLength = Math.Min(UNCHAPTERED_LEVELS, set.Count - chapter * UNCHAPTERED_LEVELS);
             }
 
-            return chapter < TUTORIAL_CHAPTERS;
+            //Never an Extras level (#1387): the unfinished chapters stand behind the whole campaign in the set, so their
+            //numbers are past the ladder's by themselves, but the ladder is the campaign's by rule and not by arithmetic
+            return chapter < TUTORIAL_CHAPTERS && !set.IsExtra(index);
         }
 
         /// <summary>

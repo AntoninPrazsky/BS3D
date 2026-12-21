@@ -184,8 +184,10 @@ namespace BS3D.Screens
             bool blockComplete, string blockName, int blockNumber, int blockCount,
             int score, int matchedBalls, int orphanedBalls, int streakBonus,
             bool hadBudget, int unusedShotsAwarded, int completionBonusAwarded, int unusedShotValue,
-            bool submitted = false, int? parSeconds = null, float seconds = 0f, int timeBonusAwarded = 0)
+            bool submitted = false, int? parSeconds = null, float seconds = 0f, int timeBonusAwarded = 0,
+            bool offTheBoards = false)
         {
+            OffTheBoards = offTheBoards;
             ParSeconds = parSeconds is > 0 ? parSeconds : null;
             SecondsCounted = (int)MathF.Ceiling(MathF.Max(0f, seconds));
             TimeBonusAwarded = timeBonusAwarded;
@@ -247,8 +249,14 @@ namespace BS3D.Screens
         /// </summary>
         public string LevelLine =>
             string.IsNullOrWhiteSpace(LevelName) ? string.Empty
-            : LevelNumber > 0 ? $"Level {LevelNumber} · {LevelName}"
+            : LevelNumber > 0 ? $"{(OffTheBoards ? ExtrasCopy.LevelCaption(LevelNumber) : $"Level {LevelNumber}")} · {LevelName}"
             : LevelName;
+
+        /// <summary>
+        /// Whether the level is one of the Extras' unfinished chapters (#1387): on no board, so the page offers no boards and
+        /// no way to turn them on for this clear, and <see cref="LevelLine"/> names it for what it is.
+        /// </summary>
+        public readonly bool OffTheBoards;
 
         //The page's other words that change with the ending, here beside the level line and the notes rather than inside
         //the page's tree (#806), so a test holds them to the typesetting rules (CopyRules, ResultCopyTests). The fixed ones

@@ -510,7 +510,8 @@ namespace BS3D.Screens
 
             //One line per intro, in the manner of [cinematic]: a rare event — eleven times over the whole
             //campaign — and the shot is rolled, so this is the only record of what it actually chose.
-            Console.WriteLine($"[intro] block '{set.BlockName(_run.Index)}' ({set.BlockNumber(_run.Index)}/{set.BlockCount}), "
+            Console.WriteLine($"[intro] {(set.IsExtra(_run.Index) ? "Extras block" : "block")} '{set.BlockName(_run.Index)}'"
+                + $" ({set.BlockNumberInPart(_run.Index)}/{set.BlockCountInPart(_run.Index)}), "
                 + (_run.Benchmark ? "for the benchmark, " : welcome ? "on Continue, " : "") + _chapterIntro.Describe());
         }
 
@@ -841,7 +842,7 @@ namespace BS3D.Screens
                 //says whether the block fired, since the decision is invisible until the page arrives — and it
                 //names the block either way, so a milestone that did NOT fire says which chapter is still open.
                 + (Game.CampaignHasBlocks
-                    ? $" [block {Game.LevelBlockNumber(_run.Index)}/{Game.BlockCount}"
+                    ? $" [{(_run.OffTheBoards ? "Extras block" : "block")} {Game.LevelBlockNumber(_run.Index)}/{Game.LevelBlockCount(_run.Index)}"
                       + $" '{Game.LevelBlockName(_run.Index)}'{(_blockCompleted ? " COMPLETE" : string.Empty)}]"
                     : string.Empty));
         }
@@ -1740,7 +1741,9 @@ namespace BS3D.Screens
             //level does not stop the instant it is cleared — the collapse is held for a beat and a player who
             //keeps firing moves the balls remaining — so a screen that re-read the keeper printed a row that
             //did not add up to the total above it. See LevelResult.
-            bool lastEntry = Game.LevelSet == null || _run.Index + 1 >= Game.LevelSet.Count;
+            //The last of its own part (#1387): the campaign ends on its seventieth level, with the Extras chapters' entries
+            //standing behind it in the set, and "next" never leads from one into the other
+            bool lastEntry = !Game.HasNextLevel(_run.Index);
             EndingRecord ending = RecordEnding();
             bool cleared = ending.Cleared, newBest = ending.NewBest, submitted = ending.Submitted;
             int stars = ending.Stars;
@@ -1760,7 +1763,8 @@ namespace BS3D.Screens
                 //place, which is what the picker's tiles and the window title both show. Zero off a set,
                 //where there is no entry to number and LevelResult prints the name alone.
                 levelName: LevelName(_run.Index),
-                levelNumber: Game.LevelSet != null ? _run.Index + 1 : 0,
+                levelNumber: Game.LevelNumber(_run.Index),
+                offTheBoards: _run.OffTheBoards,
 
                 hasNextLevel: !lastEntry,
                 nextLevelUnlocked: !lastEntry && Game.IsLevelUnlocked(_run.Index + 1),
@@ -1800,7 +1804,7 @@ namespace BS3D.Screens
                 blockComplete: _blockCompleted,
                 blockName: Game.LevelBlockName(_run.Index),
                 blockNumber: Game.LevelBlockNumber(_run.Index),
-                blockCount: Game.BlockCount,
+                blockCount: Game.LevelBlockCount(_run.Index),
 
                 score: _run.Score.Score,
                 matchedBalls: _run.Score.MatchedBalls,

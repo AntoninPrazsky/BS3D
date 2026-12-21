@@ -56,6 +56,10 @@ namespace BS3D.Screens
             //and InstallLevel — see LevelRun. First, because InstallLevel fills in what the file decides.
             _run = new LevelRun(index);
 
+            //An Extras level (#1387) is marked before anything reads the run too: the start below is the first thing that
+            //would otherwise leave the machine
+            _run.OffTheBoards = Game.IsExtraLevel(index);
+
             //The benchmark's play (#1018) is marked before anything reads the run, and asks its chapter's whole intro
             _run.Benchmark = _benchmarkNext;
             if (_run.Benchmark) _welcomeTourRequested = true;
@@ -68,7 +72,8 @@ namespace BS3D.Screens
             //A counted attempt starts (#709), now that the install has said which board it is on (null for the built-in
             //fallback, which is counted nowhere). The one before it was closed by the TearDown above.
             //Not the benchmark's (#1018), which nobody plays
-            if (!_run.Benchmark) Game.Stats?.Started(_run.Identity);
+            //An Extras level's start is counted in the file here and handed to nothing online (#1387)
+            if (!_run.Benchmark) Game.Stats?.Started(_run.Identity, online: !_run.OffTheBoards);
 
             //And the save remembers the level as started (#1371): the front end's preview map draws only from levels the player
             //has seen. Not the benchmark's play, and not a run pinned to a file outside the set (levelfile=), whose entry is
@@ -399,7 +404,8 @@ namespace BS3D.Screens
                     _run.Identity = LevelIdentity.Of(levelSet.Levels[index], Prazsky.Core.Tools.ShippedFiles.ReadAllBytes(path));
 
                     Console.WriteLine($"[levels] Loaded {index + 1}/{levelSet.Count} '{levelSet.DisplayName(index)}' "
-                        + $"({levelSet.DescribeRules(index)}) from '{path}', board {_run.Identity}");
+                        + $"({levelSet.DescribeRules(index)}) from '{path}', "
+                        + (_run.OffTheBoards ? $"an Extras level on no board (its file's key {_run.Identity})" : $"board {_run.Identity}"));
                 }
                 catch (Exception e)
                 {

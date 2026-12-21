@@ -9,7 +9,9 @@ namespace BS3D.Screens
     /// <summary>
     /// The main menu's Extras (#704): Write to the Author (#813), Top Players (#827), the Benchmark (#988), the Jukebox and the
     /// Scene picker, which stood in the main menu itself until #704, in the owner's order of 2026-10-29, with room for more.
-    /// The owner wanted no ninth entry in the main menu, so Scene gave its slot up to this page.
+    /// The owner wanted no ninth entry in the main menu, so Scene gave its slot up to this page. And since #1387 the
+    /// unfinished chapters (<see cref="ExtrasCopy"/>): the chapters of the scenes the campaign does not use, last before
+    /// Back, where a set names any.
     /// <para>
     /// It wears the front end's composition rather than a plate (<see cref="MainMenuPage"/>): the entries hang off the
     /// bottom-left corner over the turning scene, at the same inset, so it reads as the menu going one level deeper
@@ -39,6 +41,9 @@ namespace BS3D.Screens
             column.Widgets.Add(FrontEndEntry("Benchmark", Game.OpenBenchmark));
             column.Widgets.Add(FrontEndEntry("Jukebox", Game.OpenJukebox));
             column.Widgets.Add(FrontEndEntry("Scene", Game.OpenSceneSelect));
+
+            //The unfinished chapters (#1387), under everything that is part of the game. Not offered by a set that names none
+            if (Game.HasExtraLevels) column.Widgets.Add(FrontEndEntry(ExtrasCopy.ENTRY, Game.OpenUnfinishedChapters));
             column.Widgets.Add(Game.FrontEndEntry("Back", GoBack, Prompt(PromptGlyph.PAD_B, PromptGlyph.KEY_ESCAPE)));
 
             return ScreenRoot(column, VersionTag());

@@ -613,6 +613,7 @@ namespace BS3D
             _unlockAll = !_unlockAll;
             _settingsPage.Refresh();
             _levelSelectPage?.Refresh();
+            _unfinishedPage?.Refresh();
         }
     }
 }

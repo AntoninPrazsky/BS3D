@@ -280,7 +280,11 @@ namespace BS3D.Tools.LevelGen
             //drawn in three inks and two, so neither has the single big payoff that makes the shipped three
             //gentle, and the block's best single shot falls 40 %, 21 %, 9 % across its last three levels. The lull
             //was real; five gentle levels would still be one.
-            Design[] designs =
+            //
+            //THE SEVEN BLOCKS BELOW ARE LISTED AS THE CAMPAIGN OF FOURTEEN PLAYED THEM, and since #1387 two of them, the
+            //Gallery and the Quarry, are Extras: the array is cut into its blocks under it (`Block`), and the order the
+            //set is written in is the order of WriteLevelSet's arguments, the campaign's seven first.
+            Design[] firstSeven =
             {
                 //1. THE MEADOW - "Rings". Solids of revolution in concentric shells or angular sectors: every
                 //colour is a plate of dozens, so one matching ball takes a whole shell. The block that teaches
@@ -559,8 +563,26 @@ namespace BS3D.Tools.LevelGen
                 Anvil(), Keystone(), Seam(), Obsidian(), Cairn(),
             };
 
+            //THE FIRST SEVEN, CUT INTO THEIR BLOCKS in the order the array lists them, by the sizes CampaignSet states:
+            //the blocks' designs stand in one array for the reasons written over it, and the set no longer plays them in
+            //that order (#1387)
+            int cut = 0;
+            Design[] Block(string name)
+            {
+                Design[] block = firstSeven[cut..(cut + CampaignSet.SizeOf(name))];
+                cut += block.Length;
+                return block;
+            }
+
+            Design[] meadow = Block("The Meadow"), gallery = Block("The Gallery"), coil = Block("The Coil"),
+                     tower = Block("The Tower"), silhouettes = Block("The Silhouettes"), reveal = Block("The Reveal"),
+                     quarry = Block("The Quarry");
+
+            if (cut != firstSeven.Length)
+                throw new InvalidOperationException($"The first seven blocks hold {firstSeven.Length} designs and their sizes add up to {cut}");
+
             bool ok = true;
-            foreach (Design design in designs) ok &= LevelEmitter.Emit(design);
+            foreach (Design design in firstSeven) ok &= LevelEmitter.Emit(design);
             foreach (Design design in nebula) ok &= LevelEmitter.Emit(design);
             foreach (Design design in volcano) ok &= LevelEmitter.Emit(design);
             foreach (Design design in spectrum) ok &= LevelEmitter.Emit(design);
@@ -569,8 +591,12 @@ namespace BS3D.Tools.LevelGen
             foreach (Design design in grid) ok &= LevelEmitter.Emit(design);
             foreach (Design design in mirage) ok &= LevelEmitter.Emit(design);
 
-            //The play order after the Quarry is CampaignSet.BLOCKS' (the owner's of 2026-10-05), and the two must agree
-            LevelSet set = CampaignSet.WriteLevelSet(designs, grid, nebula, bigtop, volcano, spectrum, arcade, mirage);
+            //THE CAMPAIGN'S SEVEN, THEN THE EXTRAS' SEVEN (#1387), each in the order they stood in among the fourteen
+            //(after the Quarry, the owner's of 2026-10-05). CampaignSet.BLOCKS names the blocks by position, so the two
+            //must agree: a block put in the wrong place is misfiled and nothing refuses it but ChapterTests
+            LevelSet set = CampaignSet.WriteLevelSet(
+                meadow, coil, tower, silhouettes, reveal, bigtop, arcade,
+                gallery, quarry, grid, nebula, volcano, spectrum, mirage);
 
             //PROTOTYPES (#604): designs built to put a direction in front of the owner before a chapter is rebuilt
             //around it. They pass the same per-level checks as everything above, but into Levels/Prototypes and

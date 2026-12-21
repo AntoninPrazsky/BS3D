@@ -165,7 +165,7 @@ namespace BS3D.Screens
         {
             if (!Game.Online.Enabled) return;
 
-            _identities ??= new LevelIdentityCache(Game.LevelCount, Game.LevelIdentityOf);
+            _identities ??= new LevelIdentityCache(Game.CampaignLevelCount, Game.LevelIdentityOf);
             _identities.Start();
         }
 
@@ -477,7 +477,7 @@ namespace BS3D.Screens
         }
 
         //The number's column holds the set's longest number in tabular figures, so every name starts at one edge
-        private int NumberWidth => FontFigures.Width(Game.LevelCount.ToString(CultureInfo.InvariantCulture), FontSmall);
+        private int NumberWidth => FontFigures.Width(Game.CampaignLevelCount.ToString(CultureInfo.InvariantCulture), FontSmall);
 
         /// <summary>A row's six labels: the level's number and name, the leader and their score, the player's place and theirs.</summary>
         private void RowLabels(out Label number, out Label name, out Label top, out Label topScore, out Label me, out Label meScore)
@@ -560,7 +560,7 @@ namespace BS3D.Screens
         {
             List<int> starts = new();
 
-            for (int index = 0; index < Game.LevelCount;)
+            for (int index = 0; index < Game.CampaignLevelCount;)
             {
                 starts.Add(index);
 
@@ -579,7 +579,7 @@ namespace BS3D.Screens
             if (_page < 0 || _page >= _pageStart.Length) _page = FrontierPage();
         }
 
-        private int PageEnd(int page) => page + 1 < _pageStart.Length ? _pageStart[page + 1] - 1 : Game.LevelCount - 1;
+        private int PageEnd(int page) => page + 1 < _pageStart.Length ? _pageStart[page + 1] - 1 : Game.CampaignLevelCount - 1;
 
         private int LongestPage()
         {
@@ -780,7 +780,7 @@ namespace BS3D.Screens
             //review): the summary carries every version of every level any table names, and a count over those said "you
             //lead 12 of 40" over rows that all read "No clears yet" after a level was edited or the rules moved
             int on = 0, leads = 0, rules = ScoreKeeper.RulesVersion;
-            for (int level = 0; level < Game.LevelCount; level++)
+            for (int level = 0; level < Game.CampaignLevelCount; level++)
             {
                 if (!TryIdentity(level, out LevelIdentity id) || id == null) continue;
                 if (!boards.TryGetValue(Key(id.File, id.Hash, rules), out BoardSummaryBody board)) continue;

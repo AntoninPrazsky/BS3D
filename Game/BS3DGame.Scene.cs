@@ -163,21 +163,31 @@ namespace BS3D
             if (key == _wearAgeKey) return;
             _wearAgeKey = key;
 
-            _wearAge = _launchWearAge
-                ?? (inSession ? (LevelInSet(key) ? MetalWear.AgeOfLevel(key, LevelCount) : MetalWear.SHIPPED_AGE) : ProgressWearAge());
+            _wearAge = _launchWearAge ?? (inSession ? LevelWearAge(key) : ProgressWearAge());
 
             if (_cannonRig != null) _cannonRig.WearAge = _wearAge;
             if (_sessionEmitters != null) _sessionEmitters.WearAge = _wearAge;
         }
 
-        //The front end's age: the level after the furthest one the player has cleared, or the first's
+        //A level's age: where it stands in its own part of the set (#1387), so the gun goes from new to worn over the
+        //campaign's seventy levels, and over the Extras' seventy again rather than starting them worn out
+        private float LevelWearAge(int index)
+        {
+            if (!LevelInSet(index)) return MetalWear.SHIPPED_AGE;
+
+            LevelPartRange(IsExtraLevel(index), out int first, out int count);
+            return MetalWear.AgeOfLevel(index - first, count);
+        }
+
+        //The front end's age: the campaign level after the furthest one the player has cleared, or the first's
         private float ProgressWearAge()
         {
+            int campaign = CampaignLevelCount;
             int furthest = -1;
-            for (int i = 0; i < LevelCount; i++)
+            for (int i = 0; i < campaign; i++)
                 if (LevelStars(i) > 0) furthest = i;
 
-            return MetalWear.AgeOfLevel(Math.Min(furthest + 1, Math.Max(LevelCount - 1, 0)), LevelCount);
+            return MetalWear.AgeOfLevel(Math.Min(furthest + 1, Math.Max(campaign - 1, 0)), campaign);
         }
 
         private Effect _instancingEffect;

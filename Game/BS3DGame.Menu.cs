@@ -68,6 +68,10 @@ namespace BS3D
         private HighScoresPage _highScoresPage;
         private TopPlayersPage _topPlayersPage;
         private LevelSelectPage _levelSelectPage;
+
+        //The same page over the set's Extras part (#1387): the unfinished chapters, reached from Extras. A second instance
+        //and not a mode of the first, so each keeps the chapter and the level the player left it on
+        private LevelSelectPage _unfinishedPage;
         private ScenePage _scenePage;
         private ExtrasPage _extrasPage;
         private JukeboxPage _jukeboxPage;
@@ -884,7 +888,8 @@ namespace BS3D
             _settingsPage = new SettingsPage(this);
             _nicknamePage = new NicknamePage(this);
             _welcomePage = new WelcomePage(this);
-            _levelSelectPage = new LevelSelectPage(this);
+            _levelSelectPage = new LevelSelectPage(this, extras: false);
+            _unfinishedPage = new LevelSelectPage(this, extras: true);
             _scenePage = new ScenePage(this);
             _extrasPage = new ExtrasPage(this);
             _jukeboxPage = new JukeboxPage(this);
@@ -1462,7 +1467,51 @@ namespace BS3D
                     () => _wallClock, gamePosition, gameTarget, _cityReflection?.Field),
                 fieldOfView, random);
 
-        internal int LevelCount => _levelSet?.Count ?? 0;
+        /// <summary>
+        /// How many levels the <b>campaign</b> holds (#1387): what every page that lists the game's levels walks to (the
+        /// picker, High Scores, Help). The set's Extras chapters stand behind the campaign's and are in none of those;
+        /// <see cref="SetLevelCount"/> counts them too.
+        /// <para>
+        /// There is deliberately no member called <c>LevelCount</c> any more: with two parts in the one set, a count has to
+        /// say which it is, and a reader who took "the levels" for the wrong one would list unfinished chapters on the
+        /// boards' page or stop a launch argument short of half the set.
+        /// </para>
+        /// </summary>
+        internal int CampaignLevelCount => _levelSet?.CampaignCount ?? 0;
+
+        /// <summary>How many entries the set holds, the Extras chapters' with the campaign's: what an index is valid against.</summary>
+        internal int SetLevelCount => _levelSet?.Count ?? 0;
+
+        /// <summary>
+        /// Whether the entry is one of the Extras chapters' (#1387, <see cref="LevelSet.Extras"/>): an unfinished level that
+        /// is no part of the game. False off the set.
+        /// </summary>
+        internal bool IsExtraLevel(int index) => _levelSet != null && _levelSet.IsExtra(index);
+
+        /// <summary>
+        /// The entries of one part of the set, the campaign's or the Extras': the first and how many. What a picker lists
+        /// (<see cref="LevelSelectPage"/> is built for one part).
+        /// </summary>
+        internal void LevelPartRange(bool extras, out int first, out int count)
+        {
+            int campaign = CampaignLevelCount;
+
+            first = extras ? campaign : 0;
+            count = extras ? SetLevelCount - campaign : campaign;
+        }
+
+        /// <summary>
+        /// The number the player is shown for the entry: its place in its own part counted from 1, so the campaign's levels
+        /// are 1 to 70 and an unfinished chapter's first level is not "level 71". 0 off the set. The run log keeps the
+        /// entry's place in the whole set, which is what <c>level=</c> takes.
+        /// </summary>
+        internal int LevelNumber(int index) => LevelInSet(index) ? _levelSet.PlaceInPart(index) + 1 : 0;
+
+        /// <summary>
+        /// Whether a level follows the entry <b>in its own part</b>: the campaign's last level has none (the first Extras
+        /// level stands behind it in the set, and play never runs on into it), and neither has the set's last.
+        /// </summary>
+        internal bool HasNextLevel(int index) => _levelSet != null && _levelSet.HasNextInPart(index);
 
         /// <summary>
         /// What the level a game plays without a set is called (<see cref="LoadLevelSet"/>: no set could be read, and the
@@ -1533,12 +1582,19 @@ namespace BS3D
         internal string LevelBlockName(int index) =>
             _levelSet != null && index >= 0 && index < _levelSet.Count ? _levelSet.BlockName(index) : null;
 
-        /// <summary>Which block the entry is in, counting from 1 — the "4" of "block 4 of 7".</summary>
+        /// <summary>
+        /// Which block of its part the entry is in, counting from 1 — the "4" of "block 4 of 7": the campaign's chapters
+        /// count from 1 and so do the Extras' (#1387).
+        /// </summary>
         internal int LevelBlockNumber(int index) =>
-            _levelSet != null && index >= 0 && index < _levelSet.Count ? _levelSet.BlockNumber(index) : 0;
+            _levelSet != null && index >= 0 && index < _levelSet.Count ? _levelSet.BlockNumberInPart(index) : 0;
 
-        /// <summary>How many blocks the campaign is in — the "7".</summary>
-        internal int BlockCount => _levelSet?.BlockCount ?? 0;
+        /// <summary>How many blocks the entry's part is in — the "7".</summary>
+        internal int LevelBlockCount(int index) =>
+            _levelSet != null && index >= 0 && index < _levelSet.Count ? _levelSet.BlockCountInPart(index) : 0;
+
+        /// <summary>How many blocks the campaign is in: what Help counts its chapters to.</summary>
+        internal int CampaignBlockCount => _levelSet?.CampaignBlockCount ?? 0;
 
         /// <summary>
         /// The first and last entry of the block containing <paramref name="index"/>, both inclusive — which is
@@ -1560,6 +1616,12 @@ namespace BS3D
 
         /// <inheritdoc cref="CampaignRules.WouldCompleteBlock"/>
         internal bool WouldCompleteBlock(int index) => Campaign.WouldCompleteBlock(index);
+
+        /// <inheritdoc cref="CampaignRules.PrismChargesAt"/>
+        internal int LevelPrismCharges(int index) => Campaign.PrismChargesAt(index);
+
+        /// <inheritdoc cref="CampaignRules.CutChargesAt"/>
+        internal int LevelCutCharges(int index) => Campaign.CutChargesAt(index);
 
         /// <summary>Whether the set is chaptered at all; false leaves the game playing exactly as it did.</summary>
         internal bool CampaignHasBlocks => _levelSet?.HasBlocks ?? false;
@@ -1623,8 +1685,8 @@ namespace BS3D
         /// </para>
         /// </summary>
         internal void ShowLevelInTitle(int index) =>
-            Window.Title = index >= 0 && index < LevelCount
-                ? $"{GAME_TITLE} — {index + 1}. {LevelDisplayName(index)}"
+            Window.Title = LevelInSet(index)
+                ? $"{GAME_TITLE} — {(IsExtraLevel(index) ? ExtrasCopy.TITLE_BAR_TAG : string.Empty)}{LevelNumber(index)}. {LevelDisplayName(index)}"
                 : GAME_TITLE;
 
         //The actions a page's entries invoke. Named for what the player asked for rather than for how it is
@@ -1634,6 +1696,15 @@ namespace BS3D
 
         /// <summary>The main menu's Extras (#704): the Scene picker and the Jukebox.</summary>
         internal void OpenExtras() => OpenPage(_extrasPage);
+
+        /// <summary>
+        /// The Extras' unfinished chapters (#1387): the picker over the set's Extras part, which says what they are before
+        /// a level is chosen. Offered only where the set has any (<see cref="HasExtraLevels"/>).
+        /// </summary>
+        internal void OpenUnfinishedChapters() => OpenPage(_unfinishedPage);
+
+        /// <summary>Whether the set names any Extras chapter: what the Extras page asks before it offers them.</summary>
+        internal bool HasExtraLevels => SetLevelCount > CampaignLevelCount;
 
         internal void OpenJukebox() => OpenPage(_jukeboxPage);
 
@@ -1735,7 +1806,7 @@ namespace BS3D
                     SkipLevel();
                     break;
 
-                case "next" when HasSession && result && _gameplayScreen.LevelIndex + 1 < LevelCount:
+                case "next" when HasSession && result && HasNextLevel(_gameplayScreen.LevelIndex):
                     AdvanceLevel();
                     break;
 
@@ -1754,7 +1825,7 @@ namespace BS3D
 
                 case var tile when tile.StartsWith("level", StringComparison.Ordinal)
                     && int.TryParse(tile.AsSpan(5), NumberStyles.Integer, CultureInfo.InvariantCulture, out int place)
-                    && place >= 1 && place <= LevelCount:
+                    && place >= 1 && place <= SetLevelCount:
                     StartGameAt(place - 1);
                     break;
 
@@ -1899,26 +1970,33 @@ namespace BS3D
         /// <summary>Pins the level picker to a chapter (1-based) before it opens - the <c>pick=</c> argument's (#273).</summary>
         internal void PinLevelSelectChapter(int chapter) => _levelSelectPage.PinChapter(chapter);
 
+        /// <summary>Pins the unfinished chapters' picker to a chapter (1-based) before it opens - the <c>unfinished=</c> argument's (#1387).</summary>
+        internal void PinUnfinishedChapter(int chapter) => _unfinishedPage.PinChapter(chapter);
+
+        //The picker that is up, of the two (#1387): the testing levers below reach whichever the script opened
+        private LevelSelectPage PickerUp => _screens.Active == _unfinishedPage ? _unfinishedPage : _levelSelectPage;
+
         /// <summary>Rests the picker's pointer on a level's tile - the <c>pickfocus=</c> argument's (#684).</summary>
-        internal void PointPickerAtForTesting(int level) => _levelSelectPage.PointAtForTesting(level);
+        internal void PointPickerAtForTesting(int level) => PickerUp.PointAtForTesting(level);
 
         /// <summary>A finger's tap on a level's tile in the picker - the <c>picktap=</c> argument's (#1152).</summary>
-        internal void TapPickerForTesting(int level) => _levelSelectPage.TapForTesting(level);
+        internal void TapPickerForTesting(int level) => PickerUp.TapForTesting(level);
 
-        /// <summary>Whether the level picker is the page up, with its tree built - what <c>pickfocus=</c> waits for.</summary>
-        internal bool IsLevelSelectReady => _screens.Active == _levelSelectPage && _levelSelectPage.IsBuilt;
+        /// <summary>Whether a level picker is the page up, with its tree built - what <c>pickfocus=</c> waits for.</summary>
+        internal bool IsLevelSelectReady => _screens.Active is LevelSelectPage && PickerUp.IsBuilt;
 
         /// <summary>Activates the Settings page's rows by name - the <c>settings=</c> argument's (#548).</summary>
         internal void ActivateSettingsRowsForTesting(string rows) => _settingsPage.ActivateForTesting(rows);
 
         /// <summary>
         /// A level's two online boards, over the picker (#547). Nothing opens for a run that cannot see the boards or a
-        /// level whose file will not read — the picker only offers the button when it can.
+        /// level whose file will not read — the picker only offers the button when it can. Nor for an Extras level (#1387),
+        /// which is on no board.
         /// </summary>
         internal void OpenLevelBoard(int level, int page = 0)
         {
             Prazsky.BS3D.Levels.LevelIdentity identity = LevelIdentityOf(level);
-            if (!_online.Enabled || identity == null) return;
+            if (!_online.Enabled || identity == null || IsExtraLevel(level)) return;
 
             _levelBoardPage.Show(level, identity, page);
             OpenPage(_levelBoardPage);

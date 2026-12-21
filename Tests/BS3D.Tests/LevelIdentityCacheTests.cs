@@ -146,7 +146,7 @@ namespace BS3D.Tests
             Assert.True(first >= 0, "the page no longer hands the read to the cache");
             Assert.Equal(first, source.LastIndexOf("LevelIdentityOf", StringComparison.Ordinal));
             Assert.DoesNotContain("LevelIdentity.Of(", source);
-            Assert.Contains("new LevelIdentityCache(Game.LevelCount, Game.LevelIdentityOf)", source);
+            Assert.Contains("new LevelIdentityCache(Game.CampaignLevelCount, Game.LevelIdentityOf)", source);
         }
     }
 }

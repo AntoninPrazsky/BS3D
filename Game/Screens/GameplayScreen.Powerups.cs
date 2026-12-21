@@ -63,10 +63,17 @@ namespace BS3D.Screens
         /// How many Prism charges the level at <paramref name="index"/> is granted by the campaign (#1273), 0 for a level
         /// in no set.
         /// </summary>
-        private int LevelPrismCharges(int index) => Game.LevelSet?.PrismChargesAt(index) ?? 0;
+        /// <remarks>
+        /// What a session is granted is <c>CampaignRules</c>' answer (#1387): an unfinished chapter's level holds a tool only
+        /// once the player has reached it in the campaign. The benchmark's play is granted what the set grants, whatever the
+        /// save: it is the same picture on every machine.
+        /// </remarks>
+        private int LevelPrismCharges(int index) =>
+            _run.Benchmark ? Game.LevelSet?.PrismChargesAt(index) ?? 0 : Game.LevelPrismCharges(index);
 
         /// <summary>How many Cut charges the level at <paramref name="index"/> is granted by the campaign (#213), 0 for a level in no set.</summary>
-        private int LevelCutCharges(int index) => Game.LevelSet?.CutChargesAt(index) ?? 0;
+        private int LevelCutCharges(int index) =>
+            _run.Benchmark ? Game.LevelSet?.CutChargesAt(index) ?? 0 : Game.LevelCutCharges(index);
 
         /// <summary>How many charges of <paramref name="kind"/> are left — what the HUD's chip reads for its count (#213).</summary>
         internal int PowerupCharges(PowerupKind kind) => _run.PowerupCharges[(int)kind];

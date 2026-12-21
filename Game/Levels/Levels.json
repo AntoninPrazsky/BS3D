@@ -93,101 +93,11 @@
       "par": 40
     },
     {
-      "file": "Heart.json",
-      "name": "Heart",
-      "block": "The Gallery",
-      "shots": 60,
-      "minStars": 13,
-      "ceilingStep": 10,
-      "par": 40
-    },
-    {
-      "file": "Smiley.json",
-      "name": "Smiley",
-      "block": "The Gallery",
-      "shots": 60,
-      "minStars": 15,
-      "ceilingStep": 10,
-      "par": 40
-    },
-    {
-      "file": "Star.json",
-      "name": "Star",
-      "block": "The Gallery",
-      "shots": 55,
-      "minStars": 16,
-      "ceilingStep": 9,
-      "par": 40
-    },
-    {
-      "file": "Elephant.json",
-      "name": "Elephant",
-      "block": "The Gallery",
-      "shots": 48,
-      "minStars": 18,
-      "ceilingStep": 8,
-      "par": 45
-    },
-    {
-      "file": "Moon.json",
-      "name": "Moon",
-      "block": "The Gallery",
-      "shots": 58,
-      "minStars": 19,
-      "ceilingStep": 10,
-      "par": 40
-    },
-    {
-      "file": "Paw.json",
-      "name": "Paw",
-      "block": "The Gallery",
-      "shots": 52,
-      "minStars": 21,
-      "ceilingStep": 9,
-      "par": 50
-    },
-    {
-      "file": "Meerkat.json",
-      "name": "Meerkat",
-      "block": "The Gallery",
-      "shots": 50,
-      "minStars": 22,
-      "ceilingStep": 9,
-      "par": 40
-    },
-    {
-      "file": "Giraffe.json",
-      "name": "Giraffe",
-      "block": "The Gallery",
-      "shots": 46,
-      "minStars": 24,
-      "ceilingStep": 12,
-      "par": 65
-    },
-    {
-      "file": "Balloon.json",
-      "name": "Balloon",
-      "block": "The Gallery",
-      "shots": 44,
-      "minStars": 25,
-      "ceilingStep": 8,
-      "par": 50
-    },
-    {
-      "file": "Zebra.json",
-      "name": "Zebra",
-      "block": "The Gallery",
-      "shots": 48,
-      "minStars": 27,
-      "ceilingStep": 8,
-      "par": 55
-    },
-    {
       "file": "Rope.json",
       "name": "Rope",
       "block": "The Coil",
       "shots": 40,
-      "minStars": 28,
+      "minStars": 13,
       "ceilingStep": 8,
       "par": 35
     },
@@ -196,7 +106,7 @@
       "name": "Minaret",
       "block": "The Coil",
       "shots": 19,
-      "minStars": 30,
+      "minStars": 15,
       "ceilingStep": 8,
       "par": 35
     },
@@ -205,7 +115,7 @@
       "name": "Pendant",
       "block": "The Coil",
       "shots": 22,
-      "minStars": 31,
+      "minStars": 16,
       "ceilingStep": 8,
       "par": 45
     },
@@ -214,7 +124,7 @@
       "name": "Basket",
       "block": "The Coil",
       "shots": 24,
-      "minStars": 33,
+      "minStars": 18,
       "ceilingStep": 7,
       "par": 55
     },
@@ -223,7 +133,7 @@
       "name": "Pendulum",
       "block": "The Coil",
       "shots": 24,
-      "minStars": 34,
+      "minStars": 19,
       "ceilingStep": 7,
       "par": 55
     },
@@ -232,7 +142,7 @@
       "name": "Web",
       "block": "The Coil",
       "shots": 25,
-      "minStars": 36,
+      "minStars": 21,
       "ceilingStep": 7,
       "par": 55
     },
@@ -241,7 +151,7 @@
       "name": "Crane",
       "block": "The Coil",
       "shots": 18,
-      "minStars": 37,
+      "minStars": 22,
       "ceilingStep": 7,
       "par": 35
     },
@@ -250,7 +160,7 @@
       "name": "Mobile",
       "block": "The Coil",
       "shots": 19,
-      "minStars": 39,
+      "minStars": 24,
       "ceilingStep": 7,
       "par": 45
     },
@@ -259,7 +169,7 @@
       "name": "Bridge",
       "block": "The Coil",
       "shots": 24,
-      "minStars": 40,
+      "minStars": 25,
       "ceilingStep": 7,
       "par": 55
     },
@@ -268,7 +178,7 @@
       "name": "Knot",
       "block": "The Coil",
       "shots": 25,
-      "minStars": 42,
+      "minStars": 27,
       "ceilingStep": 6,
       "par": 55
     },
@@ -277,7 +187,7 @@
       "name": "Column",
       "block": "The Tower",
       "shots": 33,
-      "minStars": 43,
+      "minStars": 28,
       "ceilingStep": 5,
       "par": 55
     },
@@ -286,7 +196,7 @@
       "name": "Crown",
       "block": "The Tower",
       "shots": 29,
-      "minStars": 45,
+      "minStars": 30,
       "ceilingStep": 6,
       "par": 65
     },
@@ -295,7 +205,7 @@
       "name": "Lean",
       "block": "The Tower",
       "shots": 35,
-      "minStars": 46,
+      "minStars": 31,
       "ceilingStep": 6,
       "par": 55
     },
@@ -304,7 +214,7 @@
       "name": "Pagoda",
       "block": "The Tower",
       "shots": 33,
-      "minStars": 48,
+      "minStars": 33,
       "ceilingStep": 5,
       "par": 40,
       "teaches": "cut"
@@ -314,7 +224,7 @@
       "name": "Horn",
       "block": "The Tower",
       "shots": 44,
-      "minStars": 49,
+      "minStars": 34,
       "ceilingStep": 6,
       "par": 95
     },
@@ -323,7 +233,7 @@
       "name": "Helix",
       "block": "The Tower",
       "shots": 48,
-      "minStars": 51,
+      "minStars": 36,
       "ceilingStep": 5,
       "par": 95
     },
@@ -332,7 +242,7 @@
       "name": "Spyglass",
       "block": "The Tower",
       "shots": 35,
-      "minStars": 52,
+      "minStars": 37,
       "ceilingStep": 6,
       "par": 50
     },
@@ -341,7 +251,7 @@
       "name": "Organ",
       "block": "The Tower",
       "shots": 35,
-      "minStars": 54,
+      "minStars": 39,
       "ceilingStep": 5,
       "par": 55
     },
@@ -350,7 +260,7 @@
       "name": "Pylon",
       "block": "The Tower",
       "shots": 32,
-      "minStars": 55,
+      "minStars": 40,
       "ceilingStep": 9,
       "par": 60
     },
@@ -359,7 +269,7 @@
       "name": "Belfry",
       "block": "The Tower",
       "shots": 35,
-      "minStars": 57,
+      "minStars": 42,
       "ceilingStep": 5,
       "par": 60
     },
@@ -368,7 +278,7 @@
       "name": "Fish",
       "block": "The Silhouettes",
       "shots": 34,
-      "minStars": 58,
+      "minStars": 43,
       "ceilingStep": 7,
       "par": 60
     },
@@ -377,7 +287,7 @@
       "name": "Umbrella",
       "block": "The Silhouettes",
       "shots": 40,
-      "minStars": 60,
+      "minStars": 45,
       "ceilingStep": 8,
       "par": 85
     },
@@ -386,7 +296,7 @@
       "name": "Bell",
       "block": "The Silhouettes",
       "shots": 43,
-      "minStars": 61,
+      "minStars": 46,
       "ceilingStep": 9,
       "par": 85
     },
@@ -395,7 +305,7 @@
       "name": "Cat",
       "block": "The Silhouettes",
       "shots": 34,
-      "minStars": 63,
+      "minStars": 48,
       "ceilingStep": 7,
       "par": 70
     },
@@ -404,7 +314,7 @@
       "name": "Teapot",
       "block": "The Silhouettes",
       "shots": 33,
-      "minStars": 64,
+      "minStars": 49,
       "ceilingStep": 7,
       "par": 65
     },
@@ -413,7 +323,7 @@
       "name": "Key",
       "block": "The Silhouettes",
       "shots": 31,
-      "minStars": 66,
+      "minStars": 51,
       "ceilingStep": 6,
       "par": 75
     },
@@ -422,7 +332,7 @@
       "name": "Rocket",
       "block": "The Silhouettes",
       "shots": 27,
-      "minStars": 67,
+      "minStars": 52,
       "ceilingStep": 5,
       "par": 65
     },
@@ -431,7 +341,7 @@
       "name": "Coronet",
       "block": "The Silhouettes",
       "shots": 26,
-      "minStars": 69,
+      "minStars": 54,
       "ceilingStep": 5,
       "par": 70
     },
@@ -440,7 +350,7 @@
       "name": "Guitar",
       "block": "The Silhouettes",
       "shots": 28,
-      "minStars": 70,
+      "minStars": 55,
       "ceilingStep": 6,
       "par": 70
     },
@@ -449,7 +359,7 @@
       "name": "Anchor",
       "block": "The Silhouettes",
       "shots": 33,
-      "minStars": 72,
+      "minStars": 57,
       "ceilingStep": 7,
       "par": 70
     },
@@ -458,7 +368,7 @@
       "name": "Lamp",
       "block": "The Reveal",
       "shots": 41,
-      "minStars": 73,
+      "minStars": 58,
       "ceilingStep": 8,
       "par": 105
     },
@@ -467,7 +377,7 @@
       "name": "Brig",
       "block": "The Reveal",
       "shots": 46,
-      "minStars": 75,
+      "minStars": 60,
       "ceilingStep": 10,
       "par": 115
     },
@@ -476,7 +386,7 @@
       "name": "Casket",
       "block": "The Reveal",
       "shots": 38,
-      "minStars": 76,
+      "minStars": 61,
       "ceilingStep": 12,
       "par": 90
     },
@@ -485,7 +395,7 @@
       "name": "Druse",
       "block": "The Reveal",
       "shots": 31,
-      "minStars": 78,
+      "minStars": 63,
       "ceilingStep": 6,
       "par": 55
     },
@@ -494,7 +404,7 @@
       "name": "Brilliant",
       "block": "The Reveal",
       "shots": 28,
-      "minStars": 79,
+      "minStars": 64,
       "ceilingStep": 6,
       "par": 70
     },
@@ -503,7 +413,7 @@
       "name": "Plumb",
       "block": "The Reveal",
       "shots": 26,
-      "minStars": 81,
+      "minStars": 66,
       "ceilingStep": 5,
       "par": 60
     },
@@ -512,7 +422,7 @@
       "name": "Kernel",
       "block": "The Reveal",
       "shots": 31,
-      "minStars": 82,
+      "minStars": 67,
       "ceilingStep": 6,
       "par": 75
     },
@@ -521,7 +431,7 @@
       "name": "Cask",
       "block": "The Reveal",
       "shots": 40,
-      "minStars": 84,
+      "minStars": 69,
       "ceilingStep": 8,
       "par": 90
     },
@@ -530,7 +440,7 @@
       "name": "Frond",
       "block": "The Reveal",
       "shots": 39,
-      "minStars": 85,
+      "minStars": 70,
       "ceilingStep": 8,
       "par": 85
     },
@@ -539,16 +449,275 @@
       "name": "Bulb",
       "block": "The Reveal",
       "shots": 38,
-      "minStars": 87,
+      "minStars": 72,
       "ceilingStep": 8,
       "par": 90
+    },
+    {
+      "file": "Tightrope.json",
+      "name": "Tightrope",
+      "block": "The Big Top",
+      "shots": 20,
+      "minStars": 73,
+      "ceilingStep": 8,
+      "par": 25
+    },
+    {
+      "file": "Bunting.json",
+      "name": "Bunting",
+      "block": "The Big Top",
+      "shots": 26,
+      "minStars": 75,
+      "ceilingStep": 8,
+      "par": 35
+    },
+    {
+      "file": "Juggler.json",
+      "name": "Juggler",
+      "block": "The Big Top",
+      "shots": 26,
+      "minStars": 76,
+      "ceilingStep": 8,
+      "par": 30
+    },
+    {
+      "file": "Trapeze.json",
+      "name": "Trapeze",
+      "block": "The Big Top",
+      "shots": 22,
+      "minStars": 78,
+      "ceilingStep": 8,
+      "par": 30
+    },
+    {
+      "file": "Hammock.json",
+      "name": "Hammock",
+      "block": "The Big Top",
+      "shots": 36,
+      "minStars": 79,
+      "ceilingStep": 8,
+      "par": 65
+    },
+    {
+      "file": "Sandbags.json",
+      "name": "Sandbags",
+      "block": "The Big Top",
+      "shots": 24,
+      "minStars": 81,
+      "ceilingStep": 8,
+      "par": 30
+    },
+    {
+      "file": "Footbridge.json",
+      "name": "Footbridge",
+      "block": "The Big Top",
+      "shots": 32,
+      "minStars": 82,
+      "ceilingStep": 9,
+      "par": 50
+    },
+    {
+      "file": "Chandelier.json",
+      "name": "Chandelier",
+      "block": "The Big Top",
+      "shots": 34,
+      "minStars": 84,
+      "ceilingStep": 8,
+      "par": 50
+    },
+    {
+      "file": "SafetyNet.json",
+      "name": "SafetyNet",
+      "block": "The Big Top",
+      "shots": 44,
+      "minStars": 85,
+      "ceilingStep": 10,
+      "par": 70
+    },
+    {
+      "file": "BigTop.json",
+      "name": "BigTop",
+      "block": "The Big Top",
+      "shots": 36,
+      "minStars": 87,
+      "ceilingStep": 8,
+      "par": 50
+    },
+    {
+      "file": "Ziggurat.json",
+      "name": "Ziggurat",
+      "block": "The Arcade",
+      "shots": 32,
+      "minStars": 88,
+      "ceilingStep": 6,
+      "par": 70
+    },
+    {
+      "file": "Trophy.json",
+      "name": "Trophy",
+      "block": "The Arcade",
+      "shots": 28,
+      "minStars": 90,
+      "ceilingStep": 6,
+      "par": 60
+    },
+    {
+      "file": "Reel.json",
+      "name": "Reel",
+      "block": "The Arcade",
+      "shots": 29,
+      "minStars": 91,
+      "ceilingStep": 6,
+      "par": 65
+    },
+    {
+      "file": "Spiral.json",
+      "name": "Spiral",
+      "block": "The Arcade",
+      "shots": 37,
+      "minStars": 93,
+      "ceilingStep": 7,
+      "par": 80
+    },
+    {
+      "file": "Tetra.json",
+      "name": "Tetra",
+      "block": "The Arcade",
+      "shots": 33,
+      "minStars": 94,
+      "ceilingStep": 10,
+      "par": 70
+    },
+    {
+      "file": "Donut.json",
+      "name": "Donut",
+      "block": "The Arcade",
+      "shots": 36,
+      "minStars": 96,
+      "ceilingStep": 7,
+      "par": 90
+    },
+    {
+      "file": "Twist.json",
+      "name": "Twist",
+      "block": "The Arcade",
+      "shots": 38,
+      "minStars": 97,
+      "ceilingStep": 16,
+      "par": 85
+    },
+    {
+      "file": "Orb.json",
+      "name": "Orb",
+      "block": "The Arcade",
+      "shots": 35,
+      "minStars": 99,
+      "ceilingStep": 7,
+      "par": 70
+    },
+    {
+      "file": "Ghost.json",
+      "name": "Ghost",
+      "block": "The Arcade",
+      "shots": 41,
+      "minStars": 100,
+      "ceilingStep": 14,
+      "par": 70
+    },
+    {
+      "file": "Weave.json",
+      "name": "Weave",
+      "block": "The Arcade",
+      "shots": 43,
+      "minStars": 102,
+      "ceilingStep": 11,
+      "par": 95
+    },
+    {
+      "file": "Heart.json",
+      "name": "Heart",
+      "block": "The Gallery",
+      "shots": 60,
+      "ceilingStep": 10,
+      "par": 40
+    },
+    {
+      "file": "Smiley.json",
+      "name": "Smiley",
+      "block": "The Gallery",
+      "shots": 60,
+      "ceilingStep": 10,
+      "par": 40
+    },
+    {
+      "file": "Star.json",
+      "name": "Star",
+      "block": "The Gallery",
+      "shots": 55,
+      "ceilingStep": 9,
+      "par": 40
+    },
+    {
+      "file": "Elephant.json",
+      "name": "Elephant",
+      "block": "The Gallery",
+      "shots": 48,
+      "ceilingStep": 8,
+      "par": 45
+    },
+    {
+      "file": "Moon.json",
+      "name": "Moon",
+      "block": "The Gallery",
+      "shots": 58,
+      "ceilingStep": 10,
+      "par": 40
+    },
+    {
+      "file": "Paw.json",
+      "name": "Paw",
+      "block": "The Gallery",
+      "shots": 52,
+      "ceilingStep": 9,
+      "par": 50
+    },
+    {
+      "file": "Meerkat.json",
+      "name": "Meerkat",
+      "block": "The Gallery",
+      "shots": 50,
+      "ceilingStep": 9,
+      "par": 40
+    },
+    {
+      "file": "Giraffe.json",
+      "name": "Giraffe",
+      "block": "The Gallery",
+      "shots": 46,
+      "ceilingStep": 12,
+      "par": 65
+    },
+    {
+      "file": "Balloon.json",
+      "name": "Balloon",
+      "block": "The Gallery",
+      "shots": 44,
+      "ceilingStep": 8,
+      "par": 50
+    },
+    {
+      "file": "Zebra.json",
+      "name": "Zebra",
+      "block": "The Gallery",
+      "shots": 48,
+      "ceilingStep": 8,
+      "par": 55
     },
     {
       "file": "Four.json",
       "name": "Mosaic",
       "block": "The Quarry",
       "shots": 40,
-      "minStars": 88,
       "ceilingStep": 8,
       "par": 55
     },
@@ -557,7 +726,6 @@
       "name": "Prism",
       "block": "The Quarry",
       "shots": 30,
-      "minStars": 90,
       "ceilingStep": 6,
       "par": 45
     },
@@ -566,7 +734,6 @@
       "name": "Hopper",
       "block": "The Quarry",
       "shots": 46,
-      "minStars": 91,
       "ceilingStep": 6,
       "par": 65
     },
@@ -575,7 +742,6 @@
       "name": "Archway",
       "block": "The Quarry",
       "shots": 32,
-      "minStars": 93,
       "ceilingStep": 6,
       "par": 40
     },
@@ -584,7 +750,6 @@
       "name": "Cornice",
       "block": "The Quarry",
       "shots": 22,
-      "minStars": 94,
       "ceilingStep": 5,
       "par": 35
     },
@@ -593,7 +758,6 @@
       "name": "Hoist",
       "block": "The Quarry",
       "shots": 25,
-      "minStars": 96,
       "ceilingStep": 5,
       "par": 35
     },
@@ -602,7 +766,6 @@
       "name": "Eclipse",
       "block": "The Quarry",
       "shots": 36,
-      "minStars": 97,
       "ceilingStep": 6,
       "par": 40
     },
@@ -611,7 +774,6 @@
       "name": "Geode",
       "block": "The Quarry",
       "shots": 41,
-      "minStars": 99,
       "ceilingStep": 7,
       "par": 55
     },
@@ -620,7 +782,6 @@
       "name": "Locket",
       "block": "The Quarry",
       "shots": 37,
-      "minStars": 100,
       "ceilingStep": 6,
       "par": 40
     },
@@ -629,7 +790,6 @@
       "name": "Colossus",
       "block": "The Quarry",
       "shots": 42,
-      "minStars": 102,
       "ceilingStep": 4,
       "par": 60
     },
@@ -638,7 +798,6 @@
       "name": "Menger",
       "block": "The Grid",
       "shots": 44,
-      "minStars": 103,
       "ceilingStep": 8,
       "par": 35
     },
@@ -647,7 +806,6 @@
       "name": "Sierpinski",
       "block": "The Grid",
       "shots": 40,
-      "minStars": 105,
       "ceilingStep": 7,
       "wildcardEvery": 5,
       "par": 35
@@ -657,7 +815,6 @@
       "name": "Cantor",
       "block": "The Grid",
       "shots": 42,
-      "minStars": 106,
       "ceilingStep": 7,
       "par": 45
     },
@@ -666,7 +823,6 @@
       "name": "Koch",
       "block": "The Grid",
       "shots": 40,
-      "minStars": 108,
       "ceilingStep": 8,
       "par": 40
     },
@@ -675,7 +831,6 @@
       "name": "Hilbert",
       "block": "The Grid",
       "shots": 44,
-      "minStars": 109,
       "ceilingStep": 8,
       "par": 35
     },
@@ -684,7 +839,6 @@
       "name": "Helicoid",
       "block": "The Grid",
       "shots": 44,
-      "minStars": 111,
       "ceilingStep": 7,
       "par": 50
     },
@@ -693,7 +847,6 @@
       "name": "Phyllotaxis",
       "block": "The Grid",
       "shots": 48,
-      "minStars": 112,
       "ceilingStep": 8,
       "par": 35
     },
@@ -702,7 +855,6 @@
       "name": "Gyroid",
       "block": "The Grid",
       "shots": 52,
-      "minStars": 114,
       "ceilingStep": 6,
       "wildcardEvery": 9,
       "par": 45
@@ -712,7 +864,6 @@
       "name": "Life",
       "block": "The Grid",
       "shots": 50,
-      "minStars": 115,
       "ceilingStep": 7,
       "par": 35
     },
@@ -721,7 +872,6 @@
       "name": "Tesseract",
       "block": "The Grid",
       "shots": 54,
-      "minStars": 117,
       "ceilingStep": 6,
       "wildcardEvery": 11,
       "par": 50
@@ -731,7 +881,6 @@
       "name": "Comet",
       "block": "The Nebula",
       "shots": 56,
-      "minStars": 118,
       "ceilingStep": 6,
       "par": 25
     },
@@ -740,7 +889,6 @@
       "name": "Vortex",
       "block": "The Nebula",
       "shots": 64,
-      "minStars": 120,
       "ceilingStep": 6,
       "par": 45
     },
@@ -749,7 +897,6 @@
       "name": "Carousel",
       "block": "The Nebula",
       "shots": 72,
-      "minStars": 121,
       "ceilingStep": 5,
       "par": 40
     },
@@ -758,7 +905,6 @@
       "name": "Wishbone",
       "block": "The Nebula",
       "shots": 54,
-      "minStars": 123,
       "ceilingStep": 5,
       "par": 30
     },
@@ -767,7 +913,6 @@
       "name": "Sail",
       "block": "The Nebula",
       "shots": 56,
-      "minStars": 124,
       "ceilingStep": 6,
       "par": 30
     },
@@ -776,7 +921,6 @@
       "name": "Analemma",
       "block": "The Nebula",
       "shots": 58,
-      "minStars": 126,
       "ceilingStep": 5,
       "par": 25
     },
@@ -785,7 +929,6 @@
       "name": "Binary",
       "block": "The Nebula",
       "shots": 60,
-      "minStars": 127,
       "ceilingStep": 5,
       "par": 25
     },
@@ -794,7 +937,6 @@
       "name": "Kepler",
       "block": "The Nebula",
       "shots": 54,
-      "minStars": 129,
       "ceilingStep": 4,
       "par": 25
     },
@@ -803,7 +945,6 @@
       "name": "Garland",
       "block": "The Nebula",
       "shots": 54,
-      "minStars": 130,
       "ceilingStep": 4,
       "par": 30
     },
@@ -812,106 +953,14 @@
       "name": "Orrery",
       "block": "The Nebula",
       "shots": 72,
-      "minStars": 132,
       "ceilingStep": 14,
       "par": 70
-    },
-    {
-      "file": "Tightrope.json",
-      "name": "Tightrope",
-      "block": "The Big Top",
-      "shots": 20,
-      "minStars": 133,
-      "ceilingStep": 8,
-      "par": 25
-    },
-    {
-      "file": "Bunting.json",
-      "name": "Bunting",
-      "block": "The Big Top",
-      "shots": 26,
-      "minStars": 135,
-      "ceilingStep": 8,
-      "par": 35
-    },
-    {
-      "file": "Juggler.json",
-      "name": "Juggler",
-      "block": "The Big Top",
-      "shots": 26,
-      "minStars": 136,
-      "ceilingStep": 8,
-      "par": 30
-    },
-    {
-      "file": "Trapeze.json",
-      "name": "Trapeze",
-      "block": "The Big Top",
-      "shots": 22,
-      "minStars": 138,
-      "ceilingStep": 8,
-      "par": 30
-    },
-    {
-      "file": "Hammock.json",
-      "name": "Hammock",
-      "block": "The Big Top",
-      "shots": 36,
-      "minStars": 139,
-      "ceilingStep": 8,
-      "par": 65
-    },
-    {
-      "file": "Sandbags.json",
-      "name": "Sandbags",
-      "block": "The Big Top",
-      "shots": 24,
-      "minStars": 141,
-      "ceilingStep": 8,
-      "par": 30
-    },
-    {
-      "file": "Footbridge.json",
-      "name": "Footbridge",
-      "block": "The Big Top",
-      "shots": 32,
-      "minStars": 142,
-      "ceilingStep": 9,
-      "par": 50
-    },
-    {
-      "file": "Chandelier.json",
-      "name": "Chandelier",
-      "block": "The Big Top",
-      "shots": 34,
-      "minStars": 144,
-      "ceilingStep": 8,
-      "par": 50
-    },
-    {
-      "file": "SafetyNet.json",
-      "name": "SafetyNet",
-      "block": "The Big Top",
-      "shots": 44,
-      "minStars": 145,
-      "ceilingStep": 10,
-      "par": 70
-    },
-    {
-      "file": "BigTop.json",
-      "name": "BigTop",
-      "block": "The Big Top",
-      "shots": 36,
-      "minStars": 147,
-      "ceilingStep": 8,
-      "par": 50
     },
     {
       "file": "Breach.json",
       "name": "Breach",
       "block": "The Eruption",
       "shots": 70,
-      "minStars": 148,
       "ceilingStep": 16,
       "par": 65
     },
@@ -920,7 +969,6 @@
       "name": "Meander",
       "block": "The Eruption",
       "shots": 52,
-      "minStars": 150,
       "ceilingStep": 8,
       "par": 60
     },
@@ -929,7 +977,6 @@
       "name": "Volley",
       "block": "The Eruption",
       "shots": 52,
-      "minStars": 151,
       "ceilingStep": 8,
       "par": 60
     },
@@ -938,7 +985,6 @@
       "name": "Plume",
       "block": "The Eruption",
       "shots": 56,
-      "minStars": 153,
       "ceilingStep": 12,
       "par": 80
     },
@@ -947,7 +993,6 @@
       "name": "Vent",
       "block": "The Eruption",
       "shots": 46,
-      "minStars": 154,
       "ceilingStep": 9,
       "par": 65
     },
@@ -956,7 +1001,6 @@
       "name": "Sill",
       "block": "The Eruption",
       "shots": 50,
-      "minStars": 156,
       "ceilingStep": 9,
       "par": 80
     },
@@ -965,7 +1009,6 @@
       "name": "Fume",
       "block": "The Eruption",
       "shots": 48,
-      "minStars": 157,
       "ceilingStep": 9,
       "par": 75
     },
@@ -974,7 +1017,6 @@
       "name": "Causeway",
       "block": "The Eruption",
       "shots": 60,
-      "minStars": 159,
       "ceilingStep": 10,
       "par": 75
     },
@@ -983,7 +1025,6 @@
       "name": "Caldera",
       "block": "The Eruption",
       "shots": 52,
-      "minStars": 160,
       "ceilingStep": 10,
       "par": 115
     },
@@ -992,7 +1033,6 @@
       "name": "Paroxysm",
       "block": "The Eruption",
       "shots": 54,
-      "minStars": 162,
       "ceilingStep": 10,
       "par": 65
     },
@@ -1001,7 +1041,6 @@
       "name": "Icicle",
       "block": "The Spectrum",
       "shots": 40,
-      "minStars": 163,
       "ceilingStep": 6,
       "par": 25
     },
@@ -1010,7 +1049,6 @@
       "name": "Pinecone",
       "block": "The Spectrum",
       "shots": 52,
-      "minStars": 165,
       "ceilingStep": 4,
       "par": 35
     },
@@ -1019,7 +1057,6 @@
       "name": "Hourglass",
       "block": "The Spectrum",
       "shots": 48,
-      "minStars": 166,
       "ceilingStep": 6,
       "par": 25
     },
@@ -1028,7 +1065,6 @@
       "name": "Kiln",
       "block": "The Spectrum",
       "shots": 56,
-      "minStars": 168,
       "ceilingStep": 5,
       "par": 40
     },
@@ -1037,7 +1073,6 @@
       "name": "Trellis",
       "block": "The Spectrum",
       "shots": 52,
-      "minStars": 169,
       "ceilingStep": 5,
       "par": 30
     },
@@ -1046,7 +1081,6 @@
       "name": "Pleat",
       "block": "The Spectrum",
       "shots": 48,
-      "minStars": 171,
       "ceilingStep": 4,
       "par": 45
     },
@@ -1055,7 +1089,6 @@
       "name": "Totem",
       "block": "The Spectrum",
       "shots": 50,
-      "minStars": 172,
       "ceilingStep": 5,
       "par": 40
     },
@@ -1064,7 +1097,6 @@
       "name": "Girandole",
       "block": "The Spectrum",
       "shots": 54,
-      "minStars": 174,
       "ceilingStep": 5,
       "par": 35
     },
@@ -1073,7 +1105,6 @@
       "name": "Turbine",
       "block": "The Spectrum",
       "shots": 52,
-      "minStars": 175,
       "ceilingStep": 4,
       "par": 50
     },
@@ -1082,106 +1113,14 @@
       "name": "Bolt",
       "block": "The Spectrum",
       "shots": 44,
-      "minStars": 177,
       "ceilingStep": 6,
       "par": 35
-    },
-    {
-      "file": "Ziggurat.json",
-      "name": "Ziggurat",
-      "block": "The Arcade",
-      "shots": 32,
-      "minStars": 178,
-      "ceilingStep": 6,
-      "par": 70
-    },
-    {
-      "file": "Trophy.json",
-      "name": "Trophy",
-      "block": "The Arcade",
-      "shots": 28,
-      "minStars": 180,
-      "ceilingStep": 6,
-      "par": 60
-    },
-    {
-      "file": "Reel.json",
-      "name": "Reel",
-      "block": "The Arcade",
-      "shots": 29,
-      "minStars": 181,
-      "ceilingStep": 6,
-      "par": 65
-    },
-    {
-      "file": "Spiral.json",
-      "name": "Spiral",
-      "block": "The Arcade",
-      "shots": 37,
-      "minStars": 183,
-      "ceilingStep": 7,
-      "par": 80
-    },
-    {
-      "file": "Tetra.json",
-      "name": "Tetra",
-      "block": "The Arcade",
-      "shots": 33,
-      "minStars": 184,
-      "ceilingStep": 10,
-      "par": 70
-    },
-    {
-      "file": "Donut.json",
-      "name": "Donut",
-      "block": "The Arcade",
-      "shots": 36,
-      "minStars": 186,
-      "ceilingStep": 7,
-      "par": 90
-    },
-    {
-      "file": "Twist.json",
-      "name": "Twist",
-      "block": "The Arcade",
-      "shots": 38,
-      "minStars": 187,
-      "ceilingStep": 16,
-      "par": 85
-    },
-    {
-      "file": "Orb.json",
-      "name": "Orb",
-      "block": "The Arcade",
-      "shots": 35,
-      "minStars": 189,
-      "ceilingStep": 7,
-      "par": 70
-    },
-    {
-      "file": "Ghost.json",
-      "name": "Ghost",
-      "block": "The Arcade",
-      "shots": 41,
-      "minStars": 190,
-      "ceilingStep": 14,
-      "par": 70
-    },
-    {
-      "file": "Weave.json",
-      "name": "Weave",
-      "block": "The Arcade",
-      "shots": 43,
-      "minStars": 192,
-      "ceilingStep": 11,
-      "par": 95
     },
     {
       "file": "Trefoil.json",
       "name": "Trefoil",
       "block": "The Mirage",
       "shots": 46,
-      "minStars": 193,
       "ceilingStep": 8,
       "par": 45
     },
@@ -1190,7 +1129,6 @@
       "name": "Facet",
       "block": "The Mirage",
       "shots": 34,
-      "minStars": 195,
       "ceilingStep": 7,
       "par": 45
     },
@@ -1199,7 +1137,6 @@
       "name": "Harlequin",
       "block": "The Mirage",
       "shots": 48,
-      "minStars": 196,
       "ceilingStep": 8,
       "par": 55
     },
@@ -1208,7 +1145,6 @@
       "name": "Diadem",
       "block": "The Mirage",
       "shots": 54,
-      "minStars": 198,
       "ceilingStep": 13,
       "par": 55
     },
@@ -1217,7 +1153,6 @@
       "name": "Solitaire",
       "block": "The Mirage",
       "shots": 68,
-      "minStars": 199,
       "ceilingStep": 12,
       "par": 45
     },
@@ -1226,7 +1161,6 @@
       "name": "Anvil",
       "block": "The Mirage",
       "shots": 34,
-      "minStars": 201,
       "ceilingStep": 7,
       "par": 40
     },
@@ -1235,7 +1169,6 @@
       "name": "Keystone",
       "block": "The Mirage",
       "shots": 52,
-      "minStars": 202,
       "ceilingStep": 9,
       "par": 55
     },
@@ -1244,7 +1177,6 @@
       "name": "Seam",
       "block": "The Mirage",
       "shots": 38,
-      "minStars": 204,
       "ceilingStep": 8,
       "par": 50
     },
@@ -1253,7 +1185,6 @@
       "name": "Obsidian",
       "block": "The Mirage",
       "shots": 30,
-      "minStars": 205,
       "ceilingStep": 7,
       "par": 40
     },
@@ -1262,9 +1193,18 @@
       "name": "Cairn",
       "block": "The Mirage",
       "shots": 56,
-      "minStars": 207,
       "ceilingStep": 10,
       "par": 60
     }
-  ]
+  ],
+  "extras": [
+    "The Gallery",
+    "The Quarry",
+    "The Grid",
+    "The Nebula",
+    "The Eruption",
+    "The Spectrum",
+    "The Mirage"
+  ],
+  "prismFrom": "The Tower"
 }

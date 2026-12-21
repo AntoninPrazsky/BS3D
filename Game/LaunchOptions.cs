@@ -343,6 +343,10 @@ namespace BS3D
         internal bool Extras { get; private set; }
         internal string Jukebox { get; private set; }
 
+        //Testing only: the unfinished chapters' picker at boot, over Extras (#1387), "unfinished" or "unfinished=<chapter>"
+        //as "pick" takes its chapter. Null means the argument was absent.
+        internal string Unfinished { get; private set; }
+
         //"benchmark" opens Extras > Benchmark at boot and starts it (#988): one command to run it on a machine nobody is
         //sitting at, or on one we do not own; the result is the [bench] lines and Benchmark.json
         internal bool Benchmark { get; private set; }
@@ -971,6 +975,11 @@ namespace BS3D
             //"extras" and "jukebox[=<chapter>[:play]]" open those pages at boot (#704) - about's wall, and the Jukebox's
             //bars are only worth a shot while a recording plays, which takes presses nobody is there to make
             Row.Flag("extras", o => o.Extras = true),
+            //"unfinished[=<chapter>]" opens Extras > Unfinished Chapters at boot (#1387), on that chapter of the seven: pick's
+            //reasoning, for the page two presses deeper. pickfocus= and picktap= reach its tiles as they reach the picker's,
+            //by the level's place in the whole set (71 is the first of them)
+            Row.Flag("unfinished", o => o.Unfinished = string.Empty),
+            Row.Text("unfinished", (o, v) => o.Unfinished = v),
             Row.Flag("benchmark", o => o.Benchmark = true),
             Row.Text("benchmark", (o, v) => o.Benchmark = o.BenchmarkPageOnly = true, v => v == "page"),
             Row.Flag("benchmarkplay", o => o.Benchmark = o.BenchmarkPlayOnly = true),

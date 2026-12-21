@@ -1857,6 +1857,12 @@ namespace BS3D
             //BEFORE THE SetScene BELOW: it loads the player's progress too, and the launch roll draws only from the
             //scenes of the chapters that progress has unlocked (#1202).
             LoadLevelSet();
+
+            //And the online client is told which files are on no board (#1387): the levels of the Extras chapters. Its
+            //worker has waited for this before reading the outbox an earlier run left, so a clear an older build queued
+            //for a level since moved to the Extras is dropped rather than sent. Told with or without a set: a run on the
+            //built-in level names none
+            _online.BoardsKnown(OffBoardFiles());
             LoadingDone("Lining up the levels");
 
             //A different scene every launch, so the front end is not the same picture twice — unless the command
@@ -1977,9 +1983,16 @@ namespace BS3D
         /// <summary>
         /// Builds the next entry of the set and drops straight into it. Only ever called from the "Next Level"
         /// button, which is itself only shown when a next entry exists — see <see cref="ResultPage"/>.
+        /// <para>
+        /// <b>Guarded here as well</b> (#1387): the entry after the campaign's last is the first of the Extras chapters, a
+        /// real entry that would build and play, so "there is no next" is no longer something an index out of range says
+        /// for itself. <see cref="HasNextLevel"/> is the one answer, here and where the button is offered.
+        /// </para>
         /// </summary>
         internal void AdvanceLevel()
         {
+            if (!HasNextLevel(_gameplayScreen.LevelIndex)) return;
+
             _gameplayScreen.BuildLevel(_gameplayScreen.LevelIndex + 1);
             EnterPlaying();
         }
@@ -2046,7 +2059,10 @@ namespace BS3D
             {
                 _levelSet = LevelSet.Load(path);
 
-                Console.WriteLine($"[levels] '{_levelSet.Name ?? LevelSet.DefaultFileName}': {_levelSet.Count} level(s)");
+                int campaignCount = _levelSet.CampaignCount;
+
+                Console.WriteLine($"[levels] '{_levelSet.Name ?? LevelSet.DefaultFileName}': {campaignCount} level(s) in the campaign"
+                    + (campaignCount < _levelSet.Count ? $", {_levelSet.Count - campaignCount} more in the Extras' unfinished chapters" : ""));
 
                 //The player's bests. Still in this try rather than one of its own — with no set there is no
                 //campaign to have progressed through — but no longer from beside the set: since #353 the save
@@ -2063,14 +2079,18 @@ namespace BS3D
 
                 ReportProgressLoad(progressPath);
 
-                Console.WriteLine($"[progress] {_progress.TotalStars} star(s), best total {_progress.TotalScore}"
-                    + $" over {_progress.Levels.Count} cleared level(s) at '{progressPath}'");
+                //The campaign's stars beside the save's (#1387): they differ by what was earned in the Extras chapters, which
+                //opens nothing, and that difference is the first thing to look at when a save says a level is shut
+                Console.WriteLine($"[progress] {TotalStars} star(s) in the campaign ({_progress.TotalStars} in the save), best total"
+                    + $" {_progress.TotalScore} over {_progress.Levels.Count} cleared level(s) at '{progressPath}'");
 
                 //Every entry's rules, at load rather than as each level comes up: an inconsistently authored
-                //set is then obvious in one place before a single level is played.
+                //set is then obvious in one place before a single level is played. Numbered by the entry's place in the
+                //whole set, which is what level= takes.
                 for (int i = 0; i < _levelSet.Count; i++)
                     Console.WriteLine($"[levels]   {i + 1}. '{_levelSet.DisplayName(i)}' — {_levelSet.DescribeRules(i)}"
-                        + (LevelMinStars(i) > 0 ? $", unlocks at {LevelMinStars(i)} star(s)" : ""));
+                        + (LevelMinStars(i) > 0 ? $", unlocks at {LevelMinStars(i)} star(s)" : "")
+                        + (_levelSet.IsExtra(i) ? ", Extras (unfinished, on no board)" : ""));
             }
             catch (Exception e)
             {
@@ -2079,6 +2099,20 @@ namespace BS3D
                 Console.WriteLine($"[levels] No level set at '{path}' ({e.Message}); using the built-in level");
                 _levelSet = null;
             }
+        }
+
+        /// <summary>
+        /// The files of the Extras chapters' levels (#1387): on no board, so nothing about them is sent. A set of its own,
+        /// built once and never changed, because the online worker asks it off this thread.
+        /// </summary>
+        private HashSet<string> OffBoardFiles()
+        {
+            HashSet<string> files = new(StringComparer.Ordinal);
+
+            if (_levelSet != null)
+                for (int i = _levelSet.CampaignCount; i < _levelSet.Count; i++) files.Add(_levelSet.Levels[i].File);
+
+            return files;
         }
 
         /// <summary>
@@ -2355,7 +2389,7 @@ namespace BS3D
             int index = StartupLevel.Find(_levelSet, level);
             if (index >= 0) return index;
 
-            Console.WriteLine($"[levels] No level '{level}' in the set of {LevelCount}; starting the first instead");
+            Console.WriteLine($"[levels] No level '{level}' in the set of {SetLevelCount}; starting the first instead");
             return 0;
         }
 
