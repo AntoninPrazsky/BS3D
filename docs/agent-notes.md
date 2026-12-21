@@ -20,6 +20,13 @@ Pravidla:
 
 ---
 
+## 2026-12-21 — #1366 licence generátorů: oddíl v souboru licencí, otázka na autory ACE Music — desktop RDT-PC, Claude Code
+
+- Na mainu (2bac88fa): `THIRD-PARTY-NOTICES.txt` má oddíl Generated content. Pět modelů má výstup v balíčcích: ACE Music V1 Flash (72 nahrávek), ACE-Step 1.5 (60), Stable Audio 3 (devět efektů), Z-Image-Turbo a Real-ESRGAN (logo). U každého licence a co říká o výstupu. Testy oddíl drží podle `AboutCopy.GENERATED` a hlídají odkaz „ACE Music“ na čtyřech místech.
+- Rodin z ACE-Step je šest, ne sedm: Tower i Nebula hrají `nebula`, a ta je z Flash.
+- ⚠ Stránka na itch.io odkaz nemá. S 0.8.0 ho majitel doplní ručně; věta je na issue.
+- Otevřené (`owner-decision`, stránka 20. 12.): `ace-dotaz`, zda pošle dotaz autorům (kdyby chtěli odkaz na herní obrazovce, model se nepoužije), a `ace-jukebox`, řádek na Jukeboxu.
+
 ## 2026-12-21 — #1386 #1388 #1393 záběr na krystaly v jeskyni; podklady k 0.8.0; soupis zdrojů hry — desktop RDT-PC, Claude Code
 
 - #1386 na mainu (e68b6eda, 9d6670de): kamera 2,2 nad jezerem, pohled vzhůru, vzdálenost podle krystalů trsu (`CrystalGlide`), celý trs v obraze i se špičkou. Verdikt oka na stránce 20. 12. (`krystaly-pohled`, mlčení 28. 12.). Test už nedrží krystaly vodorovně (#1160); pořadí záběrů zůstává.
