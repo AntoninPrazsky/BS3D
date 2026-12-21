@@ -33,8 +33,9 @@ namespace BS3D.Tools.LevelGen
         //18. With the glass every 6 or 8 and shots to spare every deal cleared, in 20 to 22 shots, ⚠ but anywhere from
         //11 to 32: a red or a yellow ball into a ring takes the petals over and under it with it, 184 balls of the 572,
         //and the model fires whatever it is dealt wherever it matches. Out of shots in 7 deals at 22 shots, 6 at 24,
-        //3 at 26. The line was crossed by up to 1.5 and won back; no deal was lost at it. The sag gate at 26 shots and
-        //the glass every 5: 0 of 5.
+        //3 at 26. No deal was lost at the line, ⚠ but it is played at it: after a shot the lowest hanging ball swung
+        //under the line and back inside the rescue window, by up to 1.5 with the glass every 6 and by 4.7 at 26 shots
+        //and the glass every 5. The sag gate at that budget: 0 of 5.
 
         private const byte BELLOWS_GRID = 17;
 
