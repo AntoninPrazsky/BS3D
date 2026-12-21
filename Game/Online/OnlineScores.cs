@@ -469,7 +469,9 @@ namespace BS3D.Online
         /// (#709, <see cref="StatsBatchBody"/>, the service's <c>play_stats</c>) included: only what the code guarantees of
         /// those, that they are sent and stored without the player's id or name, which is also why a removal cannot find
         /// them. And the benchmark's result (#988, <see cref="OnlineBenchmarks"/>), which a run started with online scores on
-        /// sends, they being its consent (#1041).
+        /// sends, they being its consent (#1041). <b>The public privacy page quotes every line word for word</b>
+        /// (<c>PRIVACY.md</c>, the website's <c>/privacy/</c>, #1392), and <c>PrivacyPageTests</c> fails until a changed
+        /// or added line is quoted there as it reads here.
         /// </summary>
         /// <param name="settings">The settings, for the server's name.</param>
         /// <param name="phone">Whether the page calls the machine a phone (<c>MenuPage.PhoneWords</c>): the benchmark's line names

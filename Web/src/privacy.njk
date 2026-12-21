@@ -1,0 +1,12 @@
+---
+layout: base.njk
+title: Privacy
+description: What Bubble Shooter 3D sends over the internet, where it is kept and how to remove it.
+permalink: /privacy/
+---
+{% include "bar.njk" %}
+  <main class="wrap post">
+{#- The text is the repository's own PRIVACY.md, the one the README links and a test holds to the game's Settings list
+    (#1392): this page is that file rendered, so the two cannot say different things -#}
+{% renderFile "../PRIVACY.md" %}
+  </main>
