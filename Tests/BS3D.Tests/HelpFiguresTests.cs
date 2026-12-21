@@ -120,5 +120,29 @@ namespace BS3D.Tests
             Assert.Contains("a few levels of the unfinished chapters hand them out",
                 OddBallCopy.Entries.Single(entry => entry.Kind == BallKind.Wildcard).Text);
         }
+
+        /// <summary>
+        /// "The campaign brings the first two; the rest wait…" is said of the balls <b>in a cluster</b>, and the tab's two
+        /// last squares are not among "the rest": the rainbow ball and the Cutter arrive in the gun, and the campaign
+        /// hands out both (#1390). So the lead has to name the cluster, the gun's two have to stand under their own lead,
+        /// and the Prism and the Cut have to start inside the campaign's seventy.
+        /// </summary>
+        [Fact]
+        public void TheLeadSpeaksOfTheClusterAndTheCampaignHandsOutBothOfTheGunsBalls()
+        {
+            LevelSet set = LevelSet.Load(Path.Combine(Shipped.LevelsDirectory, LevelSet.DefaultFileName));
+
+            Assert.Contains("Most balls in a cluster are ordinary.", Help);
+            Assert.Contains("rather than in the cluster", OddBallCopy.GunLead);
+            Assert.Equal(new[] { BallKind.Wildcard, BallKind.Cutter },
+                OddBallCopy.Entries.Where(entry => entry.InGun).Select(entry => entry.Kind));
+
+            Assert.True(set.PrismFromIndex >= 0 && !set.IsExtra(set.PrismFromIndex),
+                "The Prism starts on no campaign level, and Help's rainbow ball says the Prism turns the next ball into one.");
+            Assert.True(set.CutLessonIndex >= 0 && !set.IsExtra(set.CutLessonIndex),
+                "The Cut is taught on no campaign level, and Help's Cutter is what the Cut turns the next ball into.");
+            Assert.True(set.PrismChargesAt(set.PrismFromIndex) > 0);
+            Assert.True(set.CutChargesAt(set.CutLessonIndex) > 0);
+        }
     }
 }

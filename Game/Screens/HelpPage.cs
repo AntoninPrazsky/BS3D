@@ -791,7 +791,7 @@ namespace BS3D.Screens
         //The campaign's seventy levels place the first two, glass and buckshot; the bomb, the zap and stone hang only in the
         //Extras' unfinished chapters, and no level uses the last five yet (#1387, #1390: "the first few you will meet as the
         //campaign goes on" promised a campaign player kinds it never brings)
-        private const string BALLS_LEAD = "Most balls are ordinary. These are not. The campaign brings the first two; the rest "
+        private const string BALLS_LEAD = "Most balls in a cluster are ordinary. These are not. The campaign brings the first two; the rest "
             + "wait in the unfinished chapters and in levels still to come.";
         private const string POWERUPS_ASIDE = "And the power-ups — the Prism and the Cut — are on the Controls tab.";
 
