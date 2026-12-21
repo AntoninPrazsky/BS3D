@@ -1325,7 +1325,13 @@ namespace BS3D.Screens
         private void SizeOnlineNote(int pageWidth)
         {
             _onlineNote.Width = Math.Min(pageWidth, ProseMeasure);
-            _privacyList = FactList(Game.Online.PrivacyList(PhoneWords), pageWidth, BS3DGame.MENU_TEXT_DIM);
+            //The six lines and, under them, where the same is said in full (#1392): the public page's address, as text
+            var facts = new List<(string Label, string Text)>(Game.Online.PrivacyList(PhoneWords))
+            {
+                (OnlineScores.PrivacyPageLabel, OnlineScores.PrivacyPage),
+            };
+
+            _privacyList = FactList(facts, pageWidth, BS3DGame.MENU_TEXT_DIM);
             _noteArea.Widgets.Add(_privacyList);
 
             int tallest = Math.Max(ProseHeight(_onlineNote, TYPING_NOTE, REMOVED_HERE_NOTE, NO_SERVER_NOTE),

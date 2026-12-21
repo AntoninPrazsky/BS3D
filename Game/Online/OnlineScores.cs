@@ -522,6 +522,17 @@ namespace BS3D.Online
             };
         }
 
+        /// <summary>
+        /// Where the list above is said in full (#1392): the website's privacy page, which is the repository's
+        /// <c>PRIVACY.md</c> rendered, as an address a player can read off the screen and type. The Settings page sets it as
+        /// one more line under the list, <see cref="PrivacyPageLabel"/> beside it; About's aside stays the six lines.
+        /// <c>PrivacyPageTests</c> holds it to the site's own address and to the page's permalink.
+        /// </summary>
+        internal const string PrivacyPage = "bs3d.winphonew.eu/privacy";
+
+        /// <summary>The label <see cref="PrivacyPage"/> stands beside, written as the list's labels are.</summary>
+        internal const string PrivacyPageLabel = "In full";
+
         #region The worker
 
         private async Task RunAsync()
