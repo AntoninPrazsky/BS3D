@@ -73,6 +73,36 @@ the Raspberry Pi package it is the file libopenal.so beside the game, and you ma
 build of OpenAL Soft. Its complete source is at https://github.com/kcat/openal-soft (release 1.24.3), and
 the scripts that build MonoGame's copy are at https://github.com/MonoGame/MonoGame.Library.OpenAL.
 
+GENERATED CONTENT
+
+Part of what BS3D ships was generated on the author's own computer, by the models listed below. The packages
+carry only what the models produced, recordings and one picture: no model, no part of one and none of its
+code is in them, and the game runs none. These files are not under the game's own MIT licence.
+
+Generator                   What the packages carry of it              The model's licence
+--------------------------  -----------------------------------------  ------------------------------------
+ACE Music V1 Flash          the newer music recordings                 ACE Music v1 Flash Community License
+ACE-Step 1.5                the earlier music recordings               MIT
+Stable Audio 3 Small-SFX    the recorded sound effects and fanfares    Stability AI Community License
+Z-Image-Turbo               the game's logo                            Apache 2.0
+Real-ESRGAN                 the logo's upscale                         BSD 3-Clause
+
+Where each comes from, and what its licence says of what the model produces (each read on 2026-12-21):
+  ACE Music V1 Flash        ACE Music, https://acemusic.ai
+                            The model is at https://huggingface.co/ACE-Music/ACE-Music-V1-Flash, under the
+                            ACE Music v1 Flash Community License Agreement, copyright (c) 2026 TimeDomain, Inc.
+                            The licence claims no rights in what the model produces (section 6.2) and forbids
+                            training another AI model on it (5.3). BS3D names ACE Music with that address on
+                            its About page, on its website and in its repository's README.
+  ACE-Step 1.5              https://github.com/ACE-Music/ACE-Step-1.5, MIT, copyright (c) 2026 ACEStep. The
+                            model's card allows commercial use of the music it generates.
+  Stable Audio 3 Small-SFX  https://huggingface.co/stabilityai/stable-audio-3-small-sfx, under the Stability AI
+                            Community License of July 5, 2024, copyright (c) Stability AI Ltd. Under it the
+                            user owns what the model generates (section 4(c)(iii)).
+  Z-Image-Turbo             https://huggingface.co/Tongyi-MAI/Z-Image-Turbo, Apache 2.0.
+  Real-ESRGAN               https://github.com/xinntao/Real-ESRGAN (the weights RealESRGAN_x4plus_anime_6B),
+                            BSD 3-Clause, copyright (c) 2021, Xintao Wang.
+
 ====================================================================================================
 MIT License
 ====================================================================================================
