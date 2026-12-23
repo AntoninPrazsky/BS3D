@@ -470,6 +470,17 @@ namespace Prazsky.BS3D
             new(1.55f, -(AXLE_DROP + WHEEL_RADIUS) + TRAIL_GROUND_CLEARANCE, 3.05f);
 
         /// <summary>
+        /// The standing carriage's ground plan, for a camera that has to keep the gun whole in its frame (#1398): the trunnions'
+        /// height over the stone under the wheels, how far behind them the trail's feet reach (<see cref="TRAIL_END"/> and the
+        /// rake of the spade on it) and how far to either side (and half the spade's width). <see cref="StandReach"/> is the
+        /// same for the wheels.
+        /// </summary>
+        public const float StandHeight = AXLE_DROP + WHEEL_RADIUS;
+
+        /// <inheritdoc cref="StandHeight"/>
+        public static readonly float TrailReach = TRAIL_END.Z + 0.15f, TrailSpread = TRAIL_END.X + 0.27f;
+
+        /// <summary>
         /// Where the trunnions belong for the wheels to touch the ground the gun actually stands over: the
         /// stone at its radius (<see cref="ArenaIsland.FloorHeightAt"/> — the walkable top is a dish, not a
         /// plane) plus the stack the carriage hangs below the pins (<see cref="AXLE_DROP"/> +

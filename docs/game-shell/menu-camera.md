@@ -6,11 +6,19 @@ Part of [The game: shell](../game-shell.md).
 
 ## The legs
 
-- **The wide leg is the establishing shot**: one turn per 90 s (`WIDE_ROTATION_SPEED`), roughly level with its target, a look *across* the scene. Its stand-off is **solved from the horizontal half-angle** (a disc of radius R fits a frustum of half-angle t past `R / sin(t)`; the island's R is 26), with a second bound against a map deeper or broader than any shipped.
+- **The wide leg is the establishing shot**: one turn per 90 s (`WIDE_ROTATION_SPEED`), roughly level with its target, a look *across* the scene (tipped down only for a gun on the near rim, [below](#the-gun-on-the-wide-turn-1398)). Its stand-off is **solved from the horizontal half-angle** (a disc of radius R fits a frustum of half-angle t past `R / sin(t)`; the island's R is 26), with a second bound against a map deeper or broader than any shipped.
 - **Once a cycle it flies at the map** (or, a third of the cycles, at the gun, and a third over the glass, both below), each cycle rolling its legs (`WIDE_SECONDS`, `APPROACH_SECONDS`, `CLOSE_SECONDS`, `RETREAT_SECONDS`, each with a `…_JITTER_SECONDS`) and its clearance (`CLOSE_CLEARANCE` ± `CLOSE_CLEARANCE_JITTER`). The wide roll's floor is the quality probe's settle (below).
 - The close stand-off rides a **clearance floor, not a fit**: 11.4 to 17.1 units across the shipped set (`Cannonball`, a pyramid in a 12-wide field, 11.4 to `Bolt`'s 34-level column 17.1; `[orbit]` lines, 2026-10-12). `CLOSE_MAP_SHARE` never binds; `CLOSE_CLEARANCE` of air off the cluster's bounding sphere decides.
 - **The cluster's pass always cranes up and always looks up (#599)**, from `CRANE_LOW_PITCH` (the underside against the sky, the face that says the thing hangs) to `CRANE_HIGH_PITCH` (about the wide leg's own look up, so the retreat pulls straight back). The ends are **angles**, turned into heights against the pass's stand-off every frame; as heights they once started half the cycles over the top looking down. **The pass over the glass is the one leg that looks down** (#1214, below): the owner asked for it on 2026-11-20 as a deliberate leg of its own, reversing #599 for that leg alone.
 - **The title steps aside without leaving**: the wordmark scales to `WORDMARK_ASIDE_SCALE` across the approach and back across the retreat (small, in its corner: the owner's ruling), so a full-size name does not cover the close pass.
+
+## The gun on the wide turn (#1398)
+
+The menu's own gun stands where a level starts it, towards +Z ([The menu's own gun](front-end-pages.md)), and the lens is placed for it.
+
+- **The turn opens across the drain from the gun**, 160 degrees round from it (`GunPass.OPENING_SWING`, `OpenAcrossFromTheGun`), at the program's start and on a return from the pause (across from the kept session's gun, wherever it was walked). There the gun stands whole on the far rim between the entries and the title, its aim reads, and a flat level shows its face: straight opposite, the barrel points at the lens; a quarter turn off, a flat level is its edge; on the gun's own side the gun is under the lens. At 16:9 the turn carries the gun behind the entries about 12 s in, as the first excursion begins.
+- **From the result page the lens keeps its bearing** (`TakeLens` eases it over `RETURN_SECONDS`, #1300), after a clear mostly behind the gun, the player's own side.
+- **The aim goes down for a gun on the near rim** (`GunPass.AimDrop`, `WideAimDrop`): the lens looks slightly up from level with the map's middle, so a gun under it was cut at the foot, more the wider the window (the lens stands nearer): at 2.4:1 only the barrel showed. The aim is lowered until the trail's feet are in the frame, by 12 degrees at most under Pennant at 2.4:1 and 3 at 16:9, at no more than 2.4 degrees a second. ⚠ It stops where the glass over the map would leave the frame, since the map comes first: under the deepest maps, hung highest, a gun on the near rim is still cut (27 of the 140 levels at 16:9 and 31 at 2.4:1; of the campaign's, 8 and 11). The level picker's `FramingLift` replaces it, and the result page's flight does without.
 
 ## The pass at the gun (#1040)
 

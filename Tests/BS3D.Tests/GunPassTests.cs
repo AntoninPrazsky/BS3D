@@ -19,7 +19,8 @@ namespace BS3D.Tests
     /// The front end's pass at the gun (#1040): the rules <see cref="GunPass"/> keeps by construction, held where a reader's
     /// care could not hold them. The lens stands a stand-off from the gun on its outer side through the whole sweep, never in
     /// the cluster's sphere and never past the scene's open ground, and on every shipped level it is already outside the
-    /// sphere before the push-out has to move it.
+    /// sphere before the push-out has to move it. And the wide turn round the gun (#1398): it opens with the gun whole and the
+    /// map's face to the lens, and lowers its aim to keep the gun whole on the near rim.
     /// </summary>
     public class GunPassTests
     {
@@ -213,6 +214,147 @@ namespace BS3D.Tests
 
             Assert.True(failures.Count == 0,
                 $"{failures.Count} lenses needed the push-out (tightest margin {tightest:F2}); first: {(failures.Count > 0 ? failures[0] : "")}");
+        }
+
+        /// <summary>
+        /// Where a gun is made is where a level starts it (<see cref="Cannon.Restart"/>), whatever a walk left, which is what the
+        /// menu's gun relies on to stand where play stands it (#1398); and a lens with no gun to open for opens for that one.
+        /// </summary>
+        [Fact]
+        public void TheMenusGunStandsWhereALevelStartsItsGun()
+        {
+            Cannon made = new(new Vector3(0f, 5f, 0f), 20f);
+            Cannon played = new(new Vector3(0f, 5f, 0f), 20f);
+            played.OrbitToFace(new Vector3(-20f, 0f, 3f));
+            Assert.True(Vector3.Distance(made.Position, played.Position) > 10f);
+            played.Restart();
+
+            Assert.Equal(0f, Vector3.Distance(made.Position, played.Position), 3);
+            Assert.Equal(0f, made.Position.X, 3);
+            Assert.True(made.Position.Z > 0f);
+            Assert.Equal(GunPass.OpeningBearing(made.Position), GunPass.OpeningBearing(Vector3.Zero), 5);
+        }
+
+        /// <summary>
+        /// The first seconds of the menu (#1398), over every shipped level: for the shortest wide leg (WIDE_SECONDS, 12) from the
+        /// opening bearing the gun is in the frame whole, with no help from the aim, and for the first six the lens is at least
+        /// 40 degrees round from the edge of a flat level.
+        /// </summary>
+        [Theory]
+        [InlineData(1.7778f)]
+        [InlineData(2.4f)]
+        public void TheWideTurnOpensWithTheGunWholeAndTheMapsFaceToTheLens(float aspect)
+        {
+            foreach (string file in Shipped.LevelFiles())
+            {
+                GlassPassTests.Framing f = GlassPassTests.FramingFor(file);
+                Vector3 gun = GlassPassTests.GunFor(file, aspect);
+
+                for (float t = 0f; t <= 12f; t += 0.5f)
+                {
+                    float angle = GunPass.OpeningBearing(gun) + GlassPassTests.WideRate * t;
+                    GlassPassTests.WidePose(f, aspect, gun, angle, out Vector3 lens, out _);
+                    (float foot, float side) = CarriageInFrame(lens, new Vector3(0f, f.CentreY, 0f), gun, aspect);
+
+                    Assert.True(foot < 1f && side < 1f, $"{Path.GetFileName(file)} at {aspect}, {t} s: foot {foot:F2}, side {side:F2}");
+
+                    //The flat levels lie across Z: from +X or -X they are an edge
+                    if (t <= 6f) Assert.True(MathF.Abs(MathF.Sin(angle)) >= MathF.Sin(MathHelper.ToRadians(40f)), $"{t} s: the lens is at the sheet's edge");
+                }
+            }
+        }
+
+        /// <summary>
+        /// All the way round (#1398): the gun is whole at every bearing of the wide turn, or the aim has gone as low as what hangs
+        /// lets it, whose top then stands just inside the frame (the deepest maps, under a third of the set); the aim is only ever lowered, not at all with the gun on the far
+        /// side, and it moves gently. The same turn without the drop cuts the gun on every shipped level, which is what says the
+        /// check can fail.
+        /// </summary>
+        [Theory]
+        [InlineData(1.7778f)]
+        [InlineData(2.4f)]
+        [InlineData(1.25f)]
+        public void TheWideTurnKeepsTheGunWholeOnTheNearRim(float aspect)
+        {
+            const float step = MathHelper.TwoPi / 360f;
+            List<string> failures = new();
+            int cutWithout = 0, cutStill = 0, levels = 0;
+
+            foreach (string file in Shipped.LevelFiles())
+            {
+                GlassPassTests.Framing f = GlassPassTests.FramingFor(file);
+                Vector3 gun = GlassPassTests.GunFor(file, aspect);
+                float previous = 0f, worstWithout = 0f;
+                bool cut = false;
+
+                for (int i = 0; i <= 360; i++)
+                {
+                    float round = MathHelper.Pi + i * step;   //from opposite the gun, all the way back there
+                    float angle = MathF.Atan2(gun.Z, gun.X) + round;
+                    GlassPassTests.WidePose(f, aspect, gun, angle, out Vector3 lens, out Vector3 target);
+
+                    string at = $"{Path.GetFileName(file)} at {aspect}, {i - 180} deg round from the gun";
+                    float drop = f.CentreY - target.Y;
+                    Vector3 near = Vector3.Normalize(new Vector3(lens.X, 0f, lens.Z)) * f.SpanXZ * Constants.HALF + Vector3.Up * f.PlateTopY;
+                    float top = InFrame(lens, target, near, aspect).Y;
+                    (float foot, _) = CarriageInFrame(lens, target, gun, aspect);
+
+                    worstWithout = MathF.Max(worstWithout, CarriageInFrame(lens, new Vector3(0f, f.CentreY, 0f), gun, aspect).Foot);
+
+                    cut |= foot > 1f;
+                    if (foot > 1f && top < 0.93f) failures.Add($"{at}: the foot at {foot:F2} with the top at {top:F2}");
+                    if (top > 0.95f) failures.Add($"{at}: the top at {top:F2}");
+                    if (drop < -1e-3f) failures.Add($"{at}: the aim raised by {-drop:F3}");
+                    if (MathF.Cos(round) < -0.7f && drop > 0.02f) failures.Add($"{at}: the aim lowered by {drop:F2} with the gun on the far side");
+
+                    //A degree of the turn is a quarter of a second: half a degree of pitch in it is two a second
+                    float pitch = MathF.Atan2(target.Y - lens.Y, MathF.Sqrt(lens.X * lens.X + lens.Z * lens.Z));
+                    if (i > 0 && MathF.Abs(pitch - previous) > MathHelper.ToRadians(0.6f))
+                        failures.Add($"{at}: {MathHelper.ToDegrees(MathF.Abs(pitch - previous)):F2} deg of pitch in one of the turn");
+                    previous = pitch;
+                }
+
+                levels++;
+                if (worstWithout > 1f) cutWithout++;
+                if (cut) cutStill++;
+            }
+
+            Assert.True(failures.Count == 0, $"{failures.Count} failures; first: {(failures.Count > 0 ? failures[0] : "")}");
+            if (aspect > 1.5f) Assert.Equal(levels, cutWithout);
+            Assert.True(cutStill * 3 < levels, $"the gun is still cut under {cutStill} of {levels} levels");
+        }
+
+        //Where a point stands in the frame, -1 to 1 either way
+        private static Vector2 InFrame(Vector3 lens, Vector3 target, Vector3 point, float aspect)
+        {
+            Matrix frame = Matrix.CreateLookAt(lens, target, Vector3.Up)
+                * Matrix.CreatePerspectiveFieldOfView(GlassPassTests.Fov, aspect, 0.1f, 1000f);
+            Vector4 at = Vector4.Transform(new Vector4(point, 1f), frame);
+
+            return new Vector2(at.X / at.W, at.Y / at.W);
+        }
+
+        //How far down the frame the carriage's lowest corner reaches and how far aside its widest: the wheels round the trunnions
+        //and the trail's two feet behind them, on the stone, which is where a crop at the foot cut it (#1398)
+        private static (float Foot, float Side) CarriageInFrame(Vector3 lens, Vector3 target, Vector3 gun, float aspect)
+        {
+            Vector3 outward = Vector3.Normalize(new Vector3(gun.X, 0f, gun.Z)), tangent = new(-outward.Z, 0f, outward.X);
+            Vector3 stone = gun - Vector3.Up * CannonRig.StandHeight;
+            float foot = float.MinValue, side = 0f;
+
+            void Take(Vector3 point)
+            {
+                Vector2 at = InFrame(lens, target, point, aspect);
+                foot = MathF.Max(foot, -at.Y);
+                side = MathF.Max(side, MathF.Abs(at.X));
+            }
+
+            Take(stone + outward * CannonRig.TrailReach + tangent * CannonRig.TrailSpread);
+            Take(stone + outward * CannonRig.TrailReach - tangent * CannonRig.TrailSpread);
+            for (int i = 0; i < 8; i++)
+                Take(stone + (outward * MathF.Cos(i * MathHelper.PiOver4) + tangent * MathF.Sin(i * MathHelper.PiOver4)) * CannonRig.StandReach);
+
+            return (foot, side);
         }
     }
 }

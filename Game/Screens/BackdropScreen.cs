@@ -85,6 +85,7 @@ namespace BS3D.Screens
             //host builds this screen, so the very first frame the front end ever shows already carries the
             //promise.
             RollPreviewMap();
+            OpenAcrossFromTheGun();
         }
 
         #region How the hanging map is framed
@@ -501,6 +502,7 @@ namespace BS3D.Screens
 
         //The menu camera orbits the scene's origin in XZ. The angle is advanced by elapsed seconds, never by
         //a frame count, so the turn takes the same time on any machine.
+        //It opens across the drain from the gun (OpenAcrossFromTheGun, #1398).
         private float _angle;
 
         //And how far into the current fly-in cycle it is, on that same clock and for that same reason.
@@ -965,12 +967,14 @@ namespace BS3D.Screens
             //stored with the framing — see OrbitFraming for why they cannot be settled at load. The close one
             //carries this cycle's rolled clearance, so one pass skims nearer the balls than the last.
             float closeRadius = CloseRadius(_framing, _closeClearance);
-            float radius = MathHelper.Lerp(WideRadius(_framing), closeRadius, clusterCloseness);
+            float wideRadius = WideRadius(_framing);
+            float radius = MathHelper.Lerp(wideRadius, closeRadius, clusterCloseness);
 
             //The crane's height is taken at the pass's own stand-off, where its pitches are meant, and mixed
             //with the wide leg's the way the radius is. Both are under the aim, so every blend of them is too:
             //the lens looks up at the cluster through the whole of the wide turn and the cluster's pass and never down
-            //on it (#599). The pass over the glass (#1214) is the one leg that looks down, and it is blended in below.
+            //on it (#599), and stays under the cluster's middle even where the aim is lowered for the near gun (below, #1398).
+            //The pass over the glass (#1214) is the one leg that looks down, and it is blended in below.
             float height = MathF.Max(LENS_FLOOR_Y, MathHelper.Lerp(
                 _framing.CentreY - WIDE_LENS_DROP,
                 CraneHeight(_framing, closeRadius, Rise(_flightClock)),
@@ -991,8 +995,11 @@ namespace BS3D.Screens
             //of view are both known - a lift written in world units would mean a different share of the
             //picture at every aspect and every map size. The product of the two is the same whether or not the
             //open ground pulled the lens in, so the lift is too.
-            float lift = FramingLift <= 0f ? 0f
-                : MathF.Tan(fieldOfView * 0.5f) * radius * FramingLift;
+            //
+            //With no lift asked for, the front end's wide turn lowers the aim by itself while the gun stands on the near rim, so
+            //the gun is whole there too (#1398).
+            float lift = FramingLift > 0f ? MathF.Tan(fieldOfView * 0.5f) * radius * FramingLift
+                : frontEnd ? WideAimDrop(wideRadius) * (1f - clusterCloseness) : 0f;
 
             target = new Vector3(0f, _framing.CentreY - lift, 0f);
 
@@ -1003,6 +1010,29 @@ namespace BS3D.Screens
             _lens = position;
             _lensFov = fieldOfView;
         }
+
+        /// <summary>
+        /// How far the wide turn lowers its aim for the gun at this bearing (<see cref="GunPass.AimDrop"/>, #1398), off the wide
+        /// turn's own pose at <paramref name="radius"/> whatever leg is flying: the cluster's pass goes in past the gun, where a
+        /// frame that held it would look at the floor, so that pass blends the drop out with the pose it was solved for.
+        /// </summary>
+        private float WideAimDrop(float radius)
+        {
+            IStandingGun gun = GunToAttendTo;
+            if (gun == null) return 0f;
+
+            float fieldOfView = OpenGroundFieldOfView(ref radius);
+            Vector3 lens = new(MathF.Cos(_angle) * radius, MathF.Max(LENS_FLOOR_Y, _framing.CentreY - WIDE_LENS_DROP), MathF.Sin(_angle) * radius);
+
+            return GunPass.AimDrop(lens, _framing.CentreY, _framing.PlateTopY, _framing.SpanXZ * Constants.HALF, gun.Position, fieldOfView);
+        }
+
+        /// <summary>
+        /// Puts the wide turn where the front end opens: across the drain from the gun, whole and between the entries and the title,
+        /// with the map's face open to the lens (<see cref="GunPass.OpeningBearing"/>, #1398). Only where the lens is cut to the
+        /// flight anyway, at the start of the program and on a return that has nothing to ease from.
+        /// </summary>
+        private void OpenAcrossFromTheGun() => _angle = GunPass.OpeningBearing(GunToAttendTo?.Position ?? Vector3.Zero);
 
         /// <summary>
         /// The gun the camera can come to: a session's, kept for Continue or live, else the front end's own - and none under
@@ -1304,11 +1334,13 @@ namespace BS3D.Screens
         /// <summary>
         /// The front end is coming back (<see cref="BS3DGame.ReturnToMainMenu"/>): off the result page the lens is eased from where
         /// it wandered to (<see cref="WanderingLens"/>) onto the flight, whose angle it has kept; from anywhere else the flight has
-        /// it at once.
+        /// it at once, opening as at the start of the program (<see cref="OpenAcrossFromTheGun"/>, #1398): across from the kept
+        /// session's gun, wherever the player walked it.
         /// </summary>
         internal void TakeLens(bool offTheResultPage)
         {
             _return = offTheResultPage ? 0f : 1f;
+            if (!offTheResultPage) OpenAcrossFromTheGun();
 
             RecoilCamera camera = Game.Camera;
             _returnPosition = camera.BasePosition;

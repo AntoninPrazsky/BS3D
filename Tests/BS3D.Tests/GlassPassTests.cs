@@ -1,6 +1,7 @@
 using BS3D.Screens;
 using Microsoft.Xna.Framework;
 using Prazsky.BS3D;
+using Prazsky.BS3D.GameObjects;
 using Prazsky.BS3D.GameStructure;
 using Prazsky.BS3D.GameStructure.DataBags;
 using Prazsky.BS3D.Levels;
@@ -26,8 +27,8 @@ namespace BS3D.Tests
     {
         //The menu camera's own figures, which live in BackdropScreen (a screen the tests cannot build): its lens, the wide
         //turn's rate, and the wide leg's stand-off rules (ISLAND_FRAME_SHARE, WIDE_MAP_SHARE, WIDE_LENS_DROP, LENS_FLOOR_Y)
-        private static readonly float Fov = MathF.PI / 3f;
-        private const float WideRate = MathHelper.TwoPi / 90f;
+        internal static readonly float Fov = MathF.PI / 3f;
+        internal const float WideRate = MathHelper.TwoPi / 90f;
         private const float IslandShare = 0.95f, WideMapShare = 0.72f, WideLensDrop = 2f;
         private static readonly float LensFloorY = ArenaIsland.TOP_Y + 4f;
 
@@ -224,10 +225,7 @@ namespace BS3D.Tests
             foreach (string file in Shipped.LevelFiles())
             {
                 Framing f = FramingFor(file);
-
-                float wide = MathF.Max(StandOff(ArenaIsland.RADIUS, horizontal, IslandShare),
-                    MathF.Max(StandOff(f.HalfHeight, vertical, WideMapShare), StandOff(f.SpanXZ, horizontal, WideMapShare)));
-                float wideY = MathF.Max(LensFloorY, f.CentreY - WideLensDrop);
+                Vector3 gun = GunFor(file, aspect);
 
                 foreach (float roof in new[] { float.PositiveInfinity, LowRoofOver(f) })
                     foreach (var roll in Rolls)
@@ -259,8 +257,7 @@ namespace BS3D.Tests
                                 float raw = bearing - angle;
                                 swing = swingSet ? GlassPass.Unwrap(swing, raw) : MathHelper.WrapAngle(raw);
 
-                                Vector3 position = new(MathF.Cos(angle) * wide, wideY, MathF.Sin(angle) * wide);
-                                Vector3 target = new(0f, f.CentreY, 0f);
+                                WidePose(f, aspect, gun, angle, out Vector3 position, out Vector3 target);
                                 float fov = Fov;
                                 GlassPass.Blend(closeness, angle, swing, lens, aim, Fov, ref position, ref target, ref fov);
 
@@ -333,9 +330,7 @@ namespace BS3D.Tests
             foreach (string file in Shipped.LevelFiles())
             {
                 Framing f = FramingFor(file);
-                float wide = MathF.Max(StandOff(ArenaIsland.RADIUS, horizontal, IslandShare),
-                    MathF.Max(StandOff(f.HalfHeight, vertical, WideMapShare), StandOff(f.SpanXZ, horizontal, WideMapShare)));
-                float wideY = MathF.Max(LensFloorY, f.CentreY - WideLensDrop);
+                Vector3 gun = GunFor(file, aspect);
                 float far = MathF.Max(GlassPass.FarHeight(f.SpanXZ, MathF.Min(vertical, horizontal)), Rolls[0].Near);
 
                 foreach (var roll in Rolls)
@@ -354,8 +349,7 @@ namespace BS3D.Tests
                         float raw = bearing - angle;
                         swing = swingSet ? GlassPass.Unwrap(swing, raw) : MathHelper.WrapAngle(raw);
 
-                        Vector3 position = new(MathF.Cos(angle) * wide, wideY, MathF.Sin(angle) * wide);
-                        Vector3 target = new(0f, f.CentreY, 0f);
+                        WidePose(f, aspect, gun, angle, out Vector3 position, out Vector3 target);
                         float fov = Fov;
                         GlassPass.Blend(closeness, angle, swing, lens, aim, Fov, ref position, ref target, ref fov);
 
@@ -537,6 +531,10 @@ namespace BS3D.Tests
             "private const float WIDE_MAP_SHARE = 0.72f;",
             "private const float WIDE_LENS_DROP = 2f;",
             "private static readonly float LENS_FLOOR_Y = ArenaIsland.TOP_Y + 4f;",
+            "MathF.Max(LENS_FLOOR_Y, _framing.CentreY - WIDE_LENS_DROP)",
+            "return GunPass.AimDrop(lens, _framing.CentreY, _framing.PlateTopY, _framing.SpanXZ * Constants.HALF, gun.Position, fieldOfView);",
+            ": frontEnd ? WideAimDrop(wideRadius) * (1f - clusterCloseness) : 0f;",
+            "target = new Vector3(0f, _framing.CentreY - lift, 0f);",
             "private const float GLASS_APPROACH_SECONDS = 5f, GLASS_APPROACH_JITTER_SECONDS = 2f;",
             "private const float GLASS_CLOSE_SECONDS = 19f, GLASS_CLOSE_JITTER_SECONDS = 6f;",
             "private const float GLASS_NEAR_HEIGHT_MEDIUM = 12f;",
@@ -570,7 +568,36 @@ namespace BS3D.Tests
 
         private static float StandOff(float reach, float halfAngle, float share) => reach / MathF.Sin(halfAngle * share);
 
-        private readonly record struct Framing(float HalfX, float HalfZ, float HalfHeight, float CentreY, float PlateTopY, float CableX, float CableZ)
+        //The wide turn's pose at a bearing (AdvanceOrbit's, off WideRadius), its aim lowered for a gun on the near rim (#1398)
+        internal static void WidePose(in Framing f, float aspect, Vector3 gun, float angle, out Vector3 position, out Vector3 target)
+        {
+            float vertical = Fov * Constants.HALF, horizontal = MathF.Atan(MathF.Tan(vertical) * aspect);
+            float wide = MathF.Max(StandOff(ArenaIsland.RADIUS, horizontal, IslandShare),
+                MathF.Max(StandOff(f.HalfHeight, vertical, WideMapShare), StandOff(f.SpanXZ, horizontal, WideMapShare)));
+
+            position = new Vector3(MathF.Cos(angle) * wide, MathF.Max(LensFloorY, f.CentreY - WideLensDrop), MathF.Sin(angle) * wide);
+            target = new Vector3(0f, f.CentreY - GunPass.AimDrop(position, f.CentreY, f.PlateTopY, f.SpanXZ * Constants.HALF, gun, Fov), 0f);
+        }
+
+        //The trunnions of the menu's gun under a shipped level (MenuGun.Place): a session's fit for it, where a gun is made. The
+        //barrel's reach is the rig's own (a graphics device builds it), the figure of the [menu] gun placed line
+        internal static Vector3 GunFor(string file, float aspect)
+        {
+            BallsMap map = new(Level.Load(file).Map);
+            map.Center();
+
+            Vector3 offset = ClusterHang.FitWorldOffset(map, out float fieldTopY);
+            float halfX = CeilingPlate.FootprintFor(map.StageSizeX) * Constants.HALF;
+            float halfZ = CeilingPlate.FootprintFor(map.StageSizeZ) * Constants.HALF;
+            float framedTop = MathF.Min(CeilingPlate.TopFaceY(CeilingPlate.CentreYAbove(fieldTopY)), offset.Y + 17f / Constants.SQRT_TWO);
+
+            Cannon cannon = new(new Vector3(0f, 5f, 0f), 20f);
+            cannon.OrbitRadius = GameCameraFit.Solve(cannon, 3.4f, halfX, halfZ, offset.Y, framedTop, MathF.PI / 4.2f, aspect).CannonOrbitRadius;
+
+            return cannon.Position;
+        }
+
+        internal readonly record struct Framing(float HalfX, float HalfZ, float HalfHeight, float CentreY, float PlateTopY, float CableX, float CableZ)
         {
             public float SpanXZ => MathF.Sqrt(HalfX * HalfX + HalfZ * HalfZ);
             public float BottomY => CentreY - HalfHeight;
@@ -578,7 +605,7 @@ namespace BS3D.Tests
         }
 
         //BackdropScreen.SolveFraming over a shipped level, hung where the front end hangs it (SolveHang)
-        private static Framing FramingFor(string file)
+        internal static Framing FramingFor(string file)
         {
             BallsMap map = new(Level.Load(file).Map);
             map.Center();
