@@ -20,12 +20,20 @@ Pravidla:
 
 ---
 
+## 2026-12-23 — #1389 #257 Cymbals zahozen; bedny až po 1.0 — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
+
+- majitel (čtyři hry, vždy dohráno: 26, 30, 26 a 31 ran z 36): „necítil jsem v něm žádné napětí“, magentový střed se špatně trefuje a stojí strike, konec je jen odstřelování zbylých bílých nití. Prototyp smazán (commit f3d82ef6 ho drží), poučení v `levelgen-design-lessons.md`.
+- majitel: **bedny z kampaně zmizí s Trapeze a vrátí se až po 1.0 společně s dalšími speciálními kuličkami.**
+- ⚠ Napětí šlo poznat předem: `line` 2,2 nad čárou a `calls` 0,0, přijaté levely jdou 2,6 až 3,7 pod ni. Za `calls` jsem vydával sloupec `x`.
+- Nový sloupec `tail` v `LevelGen --play`: kolik ran padne na posledních 15 % levelu.
+- Otevřené: zůstanou v 1.0 broky (Juggler, Sandbags)? Místo 54 se kreslí znovu.
+
 ## 2026-12-23 — #1389 #257 prototyp Cymbals; bedny v Trapeze nic nedělají — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
 
-- Cymbals (v žádné sadě, pro místo Trapeze, 54): koule rozkrájená na pět svislých kotoučů na vlastních nitích, 384 kuliček, 34 skupin, 24 Hz, 36 ran a sklo po 7. Čeká, až ho majitel zahraje.
+- Cymbals (v žádné sadě, pro místo Trapeze, 54): koule rozkrájená na pět svislých kotoučů na vlastních nitích, 384 kuliček, 34 skupin, 24 Hz, 36 ran a sklo po 7. Zahozen, viz výše.
 - ⚠ **Od beden v Trapeze se do konstrukce skoro nedá trefit:** z 1683 směrů nejvýš 3 a z většiny stanovišť žádný (přímý let, jeden odraz, stanoviště 15,5, 17,5 a 21,5). Bedna, od které by to šlo, by stála v cestě pohledu z několika stran.
 - ⚠ Dvě nitě kotouče na jedné výseči znamenají, že jedna rána shodí celý kotouč (`levelgen-design-lessons.md`, „A ball cut into hung plates“).
-- Otevřené: má mít v1.0 vůbec bedny? Cymbals je nemá.
+- Otevřené: nic, viz výše.
 
 ## 2026-12-23 — #1366 ACE Music odpověděl: odkaz ve hře být nemusí — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
 

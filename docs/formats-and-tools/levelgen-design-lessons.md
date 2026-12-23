@@ -324,13 +324,13 @@ The owner's picture for the Big Top (2026-12-17): "something hidden that starts 
 - **An eighth of a turn, half of it off the axes, is the one ring of eight whose cords are alike**: the lattice maps those bearings onto each other, so every cord has the same cells and takes the same share.
 - **How far a socket opened he did not notice**, though with cords gone and the ball still whole the widest stands 0.11 to 0.16 of a ball open (16 Hz): likely because it is seen for a moment and on a body that swings, where the Concertina's second form hung still on its open links.
 
-## A ball cut into hung plates (#1389)
+## A ball cut into hung plates, and why it was dropped (#1389)
 
-The prototype `Cymbals` (`Tools/LevelGen/Designs/Prototype_Cymbals.cs`, in no set, drawn for Trapeze's place): a ball cut into five plates standing on edge, air between them, each on threads of its own, so a plate that swings knocks its neighbour.
+`Cymbals` (a prototype for Trapeze's place, 2026-12-23, dropped the same day; commit f3d82ef6 holds it): a ball cut into five plates standing on edge, air between them, each on threads of its own. The owner cleared it four times of four (26, 30, 26 and 31 of 36 shots) and did not enjoy it: "I felt no tension in it. The only challenge is to hit the magenta balls in the middle, which are hard to aim at, and mostly I lost the strike because I missed. The end of the level was always only shooting off the remaining white bits on the ceiling."
 
-- ⚠ **Every thread hangs from a sector of its own.** Where two threads of a plate met one sector, the shot that took the sector dropped the whole plate, and the best five shots took 57 to 74 % of the level; with each on its own, 43 %.
-- **Edge-on to the stand, not facing it.** Facing it, small before large, the front plate hides the others and the ball reads as one lump of patches; edge-on there are gaps to shoot through, and walking a quarter round turns five blades into rings one behind another.
-- **On threads the swing is the threads' length, so the spring may be stiff**: the largest plate left on one thread opened a socket by 0.23 of a ball at 20 Hz (118 balls), 0.042 at 24 Hz and 103 balls, and it swings the same.
+- ⚠ **A body on threads that swings is not yet a threat; the play probe's `line` says which it is.** Cymbals read 2.2 above the line and 0.0 close calls a deal at its budget. The Big Top's three promoted redraws go under it by 2.6 to 3.7 with 1.4 to 2.6 close calls (Drape, Maypole, Bellows). A prototype whose `line` stays above 0 is not put to the owner for tension.
+- ⚠ **A thread that outlives its load is a shot of cleaning up each.** Thirteen white threads stayed on the glass after their plates had fallen, and the probe's `tail` read 10 shots spent on the last 15 % of the balls, where Drape, Maypole and Bellows read 1, 5 and 4 and the campaign's median is 4.5 (only Cask, Cat and Horn read more: 11, 13 and 16.5). A thread belongs to what falls with it: under a cord, as Maypole's, or in the colour of the body it holds, so that one shot takes both.
+- ⚠ **No colour lives only on a body that others stand before.** Magenta was on the middle plate alone, a blade two balls wide from the stand between its neighbours, so a magenta ball in the barrel was mostly a lost streak. The probe never misses and does not show this; nor did a count of the directions that end on a colour, or the chance of hitting it two or three degrees off.
 
 ## Play order inside a block (#413)
 
