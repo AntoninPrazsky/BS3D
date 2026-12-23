@@ -1078,7 +1078,7 @@ namespace BS3D.Screens
             //(#606: the page once said 120 levels in 12 chapters while the game shipped 130 in 13), and the campaign's alone
             //(#1387): the Extras' unfinished chapters are not counted into the game
             column.Widgets.Add(Headed("Chapters",
-                $"{Game.CampaignLevelCount}\u00A0levels in {Game.CampaignBlockCount}\u00A0chapters of ten, each against one backdrop and with a "
+                $"{Game.CampaignLevelCount}\u00A0levels in {Game.CampaignBlockCount}\u00A0chapters of ten, each set in one scene and with a "
                 + "puzzle of its own — towers, shapes that swing, things hidden inside other things."));
             //The stars as rules v2 rates them (#1045, #1185): every star past the first is score (StarRating's multiples of the
             //floor) and the time bonus is the biggest line of it, so four are said as SCORING's tip says them, a clean clear

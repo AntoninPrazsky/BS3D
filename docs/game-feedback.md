@@ -7,13 +7,13 @@ Everything the game says back to the player: the HUD, the tutorial, the sound, t
 ## Sub-documents
 
 - [The ripple](game-feedback/ripple.md) — how a landing's light travels through the cluster, what reaches the GPU, and the channel the alarm shares.
-- [Losing on the line](game-feedback/line-loss.md) — the line-loss cinematic: the slowed world (the one slowing of real time, #1330; the glance at the barrel holds it still, #1358), the camera that keeps the net in the frame (#1354), the net cutting, the sparks from every ball it cuts, staging a loss and its sound.
+- [Losing at the net](game-feedback/line-loss.md) — the line-loss cinematic: the slowed world (the one slowing of real time, #1330; the glance at the barrel holds it still, #1358), the camera that keeps the net in the frame (#1354), the net cutting, the sparks from every ball it cuts, staging a loss and its sound.
 - [The result page's camera](game-feedback/result-page-glance.md) — its one glance up at the fireworks, and the slow random wandering that takes over as the picture goes soft (#1300).
 - [Dead weight](game-feedback/dead-weight.md) — what qualifies as a released ball that never fell, how it looks, how it dissolves away after its time in the field (#1191), how it is taught, and how to make one in a scripted run.
 - [A bomb goes off](game-feedback/bomb-blast.md) — what makes the blast possible and the effect itself.
 - [A cut is made](game-feedback/cut-staging.md) — the Cut's press, flight, severing and fall: what each beat draws, sounds and asks of the pad, the slash (the blasts' blade style), why nothing of it slows the world (#1046), the clocks, `cutshot=`.
 - [The Prism is a moment](game-feedback/prism-staging.md) — the Prism's press and a rainbow ball's flight and impact: the charge at the muzzle, the burst of rainbow plasma (the blasts' third style), why its radiances are a little over 1, its light, the award's wait, the sounds it borrows from the Cut, how to look at it.
-- [The ceiling and the floor alarms](game-feedback/ceiling-and-floor-alarms.md) — the ceiling announcing its step, the laser grid on the floor, the line's alarm at the frame's and the keyboard's edges (#1357), and the net's colours: its red, its blue for a released ball falling through and its hotter shade round the cluster's cut (#1355).
+- [The ceiling and the floor alarms](game-feedback/ceiling-and-floor-alarms.md) — the ceiling announcing its step, the laser grid on the floor, the net's alarm at the frame's and the keyboard's edges (#1357), and the net's colours: its red, its blue for a released ball falling through and its hotter shade round the cluster's cut (#1355).
 - [Sound: placement, voices and the mix](game-feedback/sound-placement-and-mix.md) — `Apply3D` and the distance split, `VoiceRing`, the voice limit on Android and which sound gives way (`VoiceBudget`), the call order and the NaN trap, the stereo image, the listener, the volume rows.
 - [The sound effects](game-feedback/sound-effects.md) — the rules a sound keeps, how a bake is built, the sounds and the generated recordings.
 - [The easter eggs](game-feedback/easter-eggs.md) — the sleeping gun, the secret shot code, the Konami code, the birthday, the code word and the wormhole.
@@ -46,7 +46,7 @@ Code comments cite sections of this document by title; this table resolves them.
 | Old section | Now in |
 |---|---|
 | The ripple: the cluster answers a landing (Game) | [The ripple](game-feedback/ripple.md) |
-| Losing on the line is a moment now (#434) | [Losing on the line](game-feedback/line-loss.md) |
+| Losing on the line is a moment now (#434) | [Losing at the net](game-feedback/line-loss.md) |
 | The result page looks up at the fireworks (#430) | [The result page looks up at the fireworks](game-feedback/result-page-glance.md) |
 | Dead weight: a released ball that never fell (Game, #342) | [Dead weight](game-feedback/dead-weight.md) |
 | A bomb goes off (Game, #389) | [A bomb goes off](game-feedback/bomb-blast.md) |
