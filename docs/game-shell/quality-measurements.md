@@ -117,6 +117,36 @@ The owner's spare desktop, between the APU and the 6900 XT, and the first NVIDIA
 - **The adaptive probe lands where the table says**, with the window in focus and nothing pinned: Spyglass at 1080p read 47 FPS at `High` against its floor of 54 and stepped to `Medium`, then held 60. Amphora at `High` (17.5 ms, 57 FPS) is above the floor and is kept there, a frame short of the refresh.
 - **The benchmark agrees** (Extras > Benchmark, full screen 1080p at `High`): it recommends `Medium` (Neon City 91.9 % and Forest 78.9 % of their frames over the budget). Its physics: Girandole's step 1.21 ms median on 12 threads with the memory at 2667 MT/s and 1.12–1.14 at 3200 (the tours did not move), 13.4–14.5 % of every frame, under the 5900X's 1.29 on 24 threads: the CPU is nowhere near the limit here.
 
+## The second NVIDIA: GTX 1650 SUPER 4 GB, Ryzen 5 3600 (#1388)
+
+The owner's second PC: Ryzen 5 3600 (6 cores, 12 threads), GeForce GTX 1650 SUPER 4 GB on driver 610.88 (32.0.16.1088), 32 GB at 2667 MT/s, a 1920x1080 60 Hz panel, Windows 11 Pro 26300. The GTX 1060's command and method at the panel's 1920x1080 (`tier-matrix.ps1`, Release, 45 s a run, the first six readings dropped, two passes, the second in reverse order, the minimum of each pair), nothing else on the machine. Its levels too, but for the cavern's, whose Spring is gone (Cask now), with Bridge and Teapot, today's largest of the desert and the aurora. Builds' sets: libraries `bd388a10`, shaders `0c327888` (`main` at 996e88bb), 2026-12-22. The budget is **16.7 ms**. ms:
+
+| level (scene) | `Low` | `Medium` | `High` |
+|---|---|---|---|
+| Umbrella (aurora) | 5.68 | 8.06 | **18.49** over |
+| Teapot (aurora) | 5.66 | 7.90 | **18.28** over |
+| Spyglass (mountain) | 6.29 | 8.95 | **17.54** over |
+| Girandole (city) | 4.65 | 7.75 | **17.00** over |
+| Amphora (meadow) | 6.01 | 8.89 | 16.04 |
+| Turbine (city) | 4.25 | 7.08 | 15.98 |
+| Caldera (volcano) | 5.23 | 9.33 | 13.79 |
+| Diadem (dream) | 7.24 | 12.05 | 13.72 |
+| Cask (cavern) | 6.13 | 9.18 | 13.59 |
+| Balloon (savanna) | 5.68 | 8.12 | 13.34 |
+| Ghost (neon city) | 5.09 | 6.64 | 11.81 |
+| Colossus (Moon) | 5.10 | 6.77 | 9.76 |
+| Bridge (desert) | 5.70 | 7.27 | 9.09 |
+| Pendulum (desert) | 5.68 | 7.21 | 8.99 |
+| SafetyNet (big top) | 4.57 | 6.02 | 8.18 |
+| Tesseract (Grid) | 3.34 | 4.22 | 8.18 |
+| Orrery (space) | 4.77 | 5.12 | 7.78 |
+
+- **`Medium` is this machine's tier at its panel**: every row fits with at least 4.6 ms to spare (Diadem 12.05 the dearest). **`High` misses in the aurora, the mountains and the city**, by 0.3 to 1.8 ms; the first two are campaign chapters. The other campaign scenes hold it, the meadow with 0.6 ms to spare.
+- **`High` costs the aurora and the city the most**, 2.2 to 2.3× their `Medium`; the rest pay 1.1 to 2.0×.
+- **The two passes agree to 0.1 ms** but for Cask (1.0 ms at `High`, 0.26 at `Low`), Pendulum at `Low` (0.14).
+- ⚠ **Not a comparison with the GTX 1060**: five weeks of code lie between the two tables, and some of the levels were redrawn. Orrery reads 7.78 against 19.13 at `High` because of #1132, not of the card.
+- **The benchmark agrees**: it recommends `Medium` from `High` (Neon City 98.7 % and Forest 71.3 % of their frames over the budget) and keeps it from `Medium`. Its figures: "What it read on the desktop" in [The benchmark](benchmark.md).
+
 ## The weakest notebook: Ryzen 7 2700U, Vega 10
 
 The slowest machine on the desk, and **not** the reference APU: Ryzen 7 2700U (4 cores, 8 threads, Zen 1) with its integrated Radeon Vega 10 (GCN 5, device `15DD`) on AMD's driver 31.0.21921.1000 of 2024-08-19, 18 GB of shared memory, a 1920x1080 60 Hz panel, Windows 10 Pro 19045, on AC. Two generations older than the ThinkPad's 5700U, and the kind of laptop a player may well still own.
