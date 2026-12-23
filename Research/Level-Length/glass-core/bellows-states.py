@@ -1,4 +1,4 @@
-"""The Bellows (Tools/LevelGen/Designs/Prototype_Bellows.cs, #1389) in the states a player can leave it in, to
+"""The Bellows (Tools/LevelGen/Designs/Block14_BigTop.cs, #1389) in the states a player can leave it in, to
 photograph and to measure what then hangs on the chains and cords (ShotPushTests' rest report, BS3D_REST_STRETCH=1).
 Usage: bellows-states.py <level.json> <out dir> [hz]
 

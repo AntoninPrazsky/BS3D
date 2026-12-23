@@ -20,6 +20,15 @@ Pravidla:
 
 ---
 
+## 2026-12-23 — #1389 Bellows v sadě; na co čeká 0.8.0 — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
+
+- Bellows je level 58 místo Chandelieru (37 ran, sklo po 7).
+- majitel (pět her: 23, 24, 21 a 25 ran, jednou prohra na čáře): rychle shodit už nejde, houpe se, není moc dlouhý, „spíše delší“, takže druhá polovina kapitoly.
+- ⚠ Navržené místo Trapeze jsem nepoužil: je to jediný level s bednami (#257). Kdo ho překreslí, ať je vezme s sebou.
+- majitel: **0.8.0 počká na celý Big Top a přeladěnou první kapitolu**; je to první test na dalších hráčích, z nichž některé bude pozorovat; 0.9 vyjde před 1.0, jen když z testu něco vzejde (#1388, `CLAUDE.md`).
+- Dotaz autorům ACE odeslal (#1366), řádek na Jukeboxu musí být v 0.8.0. Kontaktní adresa později (#1400).
+- Otevřené: osm míst kapitoly (51, 53 až 57, 59, 60).
+
 ## 2026-12-23 — #1389 Drape v sadě, Bellows překreslené; odpovědi ze stránky 20. 12. — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
 
 - Big Top převzat z RDT-PC. Všech dvanáct odpovědí je na issue; nové #1399 (klikací odkazy) a #1400 (kontaktní e-mail).
