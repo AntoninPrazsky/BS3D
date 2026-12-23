@@ -76,6 +76,9 @@ dotnet run --project Tools\LevelGen\LevelGen.csproj
 # What each shipped level is like to play, in figures (#1264): read-only, the whole set or the levels named
 dotnet run --project Tools\LevelGen\LevelGen.csproj -- --play=Colossus,Kepler --deals=8
 
+# The same for two players who aim by eye, from all round, and sometimes miss (#1389); a file outside the set under the budget and glass given
+dotnet run --project Tools\LevelGen\LevelGen.csproj -- --personfile=Game\Levels\Prototypes\Butterfly.json --pressure=36,7
+
 # Check the scoring still rates the shipped levels the right way round
 dotnet run --project Tools\ScoreSim\ScoreSim.csproj
 

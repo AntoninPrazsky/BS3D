@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-23 — #1389 #1263 `LevelGen --person`: hráč, který míří od oka — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
+
+- Nový režim sondy: dva hráči vidí level ze šestnácti míst, míří do libovolné výšky a chybují o 2°. Zahozený Cymbals: žádné zhoupnutí pod síť, magentová vyjde naprázdno ve 29 kolech ze 100, posledních 15 % stojí 9 ran. To jsou tři výtky majitele.
+- `--pressure=<rány>,<krok>` dá rozpočet a krok skla souboru mimo sadu.
+- ⚠ Přes kampaň (70 levelů, 8 rozdání) má 56 levelů málo napětí a 18 barvu, která často vyjde naprázdno, i povýšené. Sloupce proto říkají, jaký level je, ne jestli je dobrý; příznaky jsou jen čtyři (`levelgen-probes.md`).
+- K prověření hrou: BigTop (oranžová naprázdno v 65 kolech ze 100), Donut a Ghost (kdo bere největší řez, prohraje 5 z 8), Lean, Pagoda, Helix a Spyglass (hráč od oka je v rozpočtu nedohraje ani jednou z 8).
+- Otevřené: druhé kolo návrhů na místo 54 běží.
+
 ## 2026-12-23 — #1394 #230 nahrávky bez LFS; easter eggy uzavřené; odpovědi majitele — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
 
 - majitel: **Git LFS ne**, nahrávky zůstávají v repozitáři jako obyčejné soubory. CI by s LFS vyčerpalo bezplatných 10 GiB stahování asi po jedenácti pushích (`docs/repo-conventions.md`). #1394 zavřené.

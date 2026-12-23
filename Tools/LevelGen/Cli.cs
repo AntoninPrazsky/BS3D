@@ -17,8 +17,8 @@ namespace BS3D.Tools.LevelGen
     internal static partial class Program
     {
         /// <summary>The flags <see cref="Main"/> reads, exactly and by prefix — the one list the refusal below checks.</summary>
-        private static readonly string[] Flags = { "--sag", "--clear", "--arrival", "--cuts", "--drops", "--drops=levels", "--play" };
-        private static readonly string[] ValuedFlags = { "--sag=", "--sagfile=", "--clearfile=", "--arrivalfile=", "--wind=", "--softness=", "--play=", "--playfile=", "--deals=" };
+        private static readonly string[] Flags = { "--sag", "--clear", "--arrival", "--cuts", "--drops", "--drops=levels", "--play", "--person" };
+        private static readonly string[] ValuedFlags = { "--sag=", "--sagfile=", "--clearfile=", "--arrivalfile=", "--wind=", "--softness=", "--play=", "--playfile=", "--person=", "--personfile=", "--pressure=", "--deals=" };
 
         /// <summary>Where the prototypes (#604) are written, under the campaign's own directory. See <see cref="Main"/>.</summary>
         private const string PROTOTYPES_DIR = "Prototypes";
@@ -41,7 +41,7 @@ namespace BS3D.Tools.LevelGen
                 if (plain.Length > 1) Console.WriteLine($"More than one output directory: {string.Join(", ", plain)}.");
                 Console.WriteLine("Usage: LevelGen [<output dir>] [--sag[=<name,...>]] [--sagfile=<file,...>] [--clear]"
                     + " [--clearfile=<file,...>] [--arrival] [--arrivalfile=<file,...>] [--cuts] [--drops[=levels]]"
-                    + " [--play[=<name,...>]] [--playfile=<file,...>] [--deals=<n>] [--softness=<Hz>[:<damping>]]");
+                    + " [--play[=<name,...>]] [--playfile=<file,...>] [--person[=<name,...>]] [--personfile=<file,...>] [--pressure=<shots>,<step>] [--deals=<n>] [--softness=<Hz>[:<damping>]]");
                 return 2;
             }
 
@@ -181,20 +181,17 @@ namespace BS3D.Tools.LevelGen
             //real simulation by the sag probe's player, one line of figures a level. Read-only, like --cuts; see PlayProbe.
             //`--playfile=` asks it of level files the set has never heard of (#1274), exactly as `--sagfile=` does: a variant
             //of a level, or one built to try a length, measured without editing the campaign.
-            if (args.Any(a => a == "--play" || a.StartsWith("--play=", StringComparison.Ordinal)
-                    || a.StartsWith("--playfile=", StringComparison.Ordinal)))
+            //`--person` asks the same of two players who aim as a person does (#1389, PersonProbe), with the same arguments.
+            foreach (string probe in new[] { "--play", "--person" })
             {
-                string[] playOnly = args
-                    .Where(a => a.StartsWith("--play=", StringComparison.Ordinal))
-                    .SelectMany(a => a["--play=".Length..].Split(',', StringSplitOptions.RemoveEmptyEntries))
-                    .ToArray();
+                if (!args.Any(a => a == probe || a.StartsWith(probe + "=", StringComparison.Ordinal)
+                        || a.StartsWith(probe + "file=", StringComparison.Ordinal))) continue;
 
-                string[] playFiles = args
-                    .Where(a => a.StartsWith("--playfile=", StringComparison.Ordinal))
-                    .SelectMany(a => a["--playfile=".Length..].Split(',', StringSplitOptions.RemoveEmptyEntries))
-                    .ToArray();
+                bool person = probe == "--person";
+                string[] playOnly = ListAfter(args, probe + "=");
+                string[] playFiles = ListAfter(args, probe + "file=");
 
-                int deals = PlayProbe.DEFAULT_DEALS;
+                int deals = person ? PersonProbe.DEFAULT_DEALS : PlayProbe.DEFAULT_DEALS;
                 string dealsArg = args.FirstOrDefault(a => a.StartsWith("--deals=", StringComparison.Ordinal));
 
                 if (dealsArg != null && (!int.TryParse(dealsArg["--deals=".Length..], out deals) || deals < 1))
@@ -202,6 +199,24 @@ namespace BS3D.Tools.LevelGen
                     Console.WriteLine($"'{dealsArg}' is not a count of deals: a whole number from 1.");
                     return 2;
                 }
+
+                (int, int)? pressure = null;
+                string[] pressureArg = ListAfter(args, "--pressure=");
+
+                if (pressureArg.Length > 0)
+                {
+                    if (pressureArg.Length != 2 || playFiles.Length == 0 || !int.TryParse(pressureArg[0], out int shots) || shots < 1
+                        || !int.TryParse(pressureArg[1], out int step) || step < 0)
+                    {
+                        Console.WriteLine($"--pressure= takes a budget and the glass's step, for {probe}file= alone: --pressure=33,7");
+                        return 2;
+                    }
+
+                    pressure = (shots, step);
+                }
+
+                if (person) PersonProbe.PrintLegend(); else PlayProbe.PrintLegend(deals);
+                Action<PlayProbe.Subject> row = person ? level => PersonProbe.PlayRow(level, deals) : level => PlayProbe.PlayRow(level, deals);
 
                 if (playFiles.Length > 0)
                 {
@@ -216,12 +231,12 @@ namespace BS3D.Tools.LevelGen
                     {
                     }
 
-                    return PlayProbe.RunFiles(setDirectory, playFiles, deals) ? 0 : 1;
+                    return PlayProbe.RunFiles(setDirectory, playFiles, pressure, row) ? 0 : 1;
                 }
 
                 try
                 {
-                    return PlayProbe.Run(FindLevelsDirectory(), playOnly, deals) ? 0 : 1;
+                    return PlayProbe.Run(FindLevelsDirectory(), playOnly, row) ? 0 : 1;
                 }
                 catch (DirectoryNotFoundException e)
                 {
@@ -1022,6 +1037,12 @@ namespace BS3D.Tools.LevelGen
 
             return ok;
         }
+
+        /// <summary>The names an argument lists after its <paramref name="prefix"/>, split at the commas; empty when it is not given.</summary>
+        private static string[] ListAfter(string[] args, string prefix) => args
+            .Where(a => a.StartsWith(prefix, StringComparison.Ordinal))
+            .SelectMany(a => a[prefix.Length..].Split(',', StringSplitOptions.RemoveEmptyEntries))
+            .ToArray();
 
         /// <summary>
         /// The game's <c>Game\Levels</c>, found by walking up from wherever this was built to the repository
