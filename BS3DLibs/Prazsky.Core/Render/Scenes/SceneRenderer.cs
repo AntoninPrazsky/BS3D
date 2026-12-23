@@ -1568,7 +1568,8 @@ namespace Prazsky.Core.Render
         {
             if (!SceneCatalog.CelebratesItself(scene)) return false;
 
-            _services.Celebration.Begin(scene, BackdropFor(scene).CelebrationSeconds(grand), grand);
+            Backdrop backdrop = BackdropFor(scene);
+            _services.Celebration.Begin(scene, backdrop.CelebrationSeconds(grand), grand, backdrop.CelebrationCues(grand));
             return true;
         }
 

@@ -4,6 +4,8 @@ Part of [The game: feedback](../game-feedback.md).
 
 Clearing a level sets off a display: shells rise from a ring around the island, whistle, burst over the arena and rain down, each report arriving as its shell goes off. `Game/Effects/Fireworks.cs` owns it and `Prazsky.Shaders/Content/Shaders/Fireworks.fx` draws it; the three sounds are procedural bakes ("The sound" in [game-feedback](../game-feedback.md)). How a finished block or the campaign grows it: [Block and campaign endings](milestone-endings.md).
 
+**Not in every scene (#1401).** A scene with a roof answers a win with what it is made of: the big top has [a show of its own](../scenes/circus.md#a-won-level-1401), with no shell, whistle or popper, and the fanfare as everywhere. `VictoryCelebration` (on the host) is the one place that chooses, by the scene that is **drawn** (`CelebrationChoice`), and everything round a win asks it and not `Fireworks`: whether a celebration is on (`Active`), and to stop it. The fireworks remain in the twenty other scenes, on the Potato path in all of them, and in the tent with the scenery switched off.
+
 ## Where it lives and when it runs
 
 - **It lives on the host, not on the gameplay screen.** A cleared level pushes the result page over the session, and the session runs only its world under that page (#241), so a celebration owned by the session would freeze exactly when the player is meant to watch it and die with the session on "Main Menu". Owned by the frame it keeps running whatever the stack holds: `BS3DGame.Update` advances it above `_screens.Update`.
@@ -62,4 +64,4 @@ After: -20.6 LUFS short-term once the fanfare ended, -21.0 in the relaxed tail, 
 
 ## Checking it
 
-`celebrate` on the command line fires the display on the front end (clearing a level is the only thing that normally starts it and cannot be scripted); `level=<any> result celebrate` shows it over the result page. Judge it over a dark scene and a bright one: the play camera sees little of any display, because the shells burst above the frame it holds on the cluster. The display is random, so compare by contact sheet, never by one frame.
+`celebrate` on the command line fires the display on the front end (the scene's own show in the big top; the `[celebration]` line says which) (clearing a level is the only thing that normally starts it and cannot be scripted); `level=<any> result celebrate` shows it over the result page. Judge it over a dark scene and a bright one: the play camera sees little of any display, because the shells burst above the frame it holds on the cluster. The display is random, so compare by contact sheet, never by one frame.

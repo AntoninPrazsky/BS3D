@@ -160,6 +160,12 @@ namespace Prazsky.Core.Render
         public virtual float CelebrationSeconds(bool grand) => 0f;
 
         /// <summary>
+        /// The sounds of that celebration in the order of their seconds, which the host plays as the clock reaches them
+        /// (<see cref="SceneCelebration.TakeCue"/>). Asked once, as a show begins. None by default: a silent show.
+        /// </summary>
+        public virtual CelebrationCue[] CelebrationCues(bool grand) => Array.Empty<CelebrationCue>();
+
+        /// <summary>
         /// The sun the scene states for itself (<see cref="SceneRenderer.TryGetSunDirection"/>) over the dome's
         /// and the shared domeless one; false takes one of those. Only the Moon and the Big Top state one.
         /// </summary>

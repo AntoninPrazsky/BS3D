@@ -21,6 +21,39 @@ The twenty-first `SceneKind` (#690): **the inside of a circus tent between shows
 - **The beams come out of lamps, and the lamps turn.** Each spot is a dark can with a lens (`HitFixture`) on a rod from a square truss ring (`HitTruss`), turning about the can's middle (`PIVOT_TO_APEX`, matched by `FIXTURE_BACK * 0.5` in the shader) with the ring placed by the pivots, so the rod meets it at every angle. The lens is `LENS_GAIN` over the lamp's colour, past the glare threshold, with a halo (`LampGlows`) weighted by how squarely it faces the camera. `UpdateSpots` turns all five on the wall clock, slowly; the island's three wander over the cap, where a pool can be seen, not the funnel's glass.
 - **The footlights are real lights**: the drum is a vertical wall the overhead key grazes and stands **black** without them. `FOOTLIGHT_COUNT` lamps on the curb go through `SceneLights`, and the pass draws their lamps and pools from the same positions (`FootlightPosition`). **The island spots' pools** likewise: each of the three is a point light `POOL_LIFT` over its aim point (`SpotAim`, the answer `UpdateSpots` turns the lamp by). Four footlights and three pools (`POOL_COUNT`) make seven of `SceneLights`' eight slots; **the eighth stays free for the blast flash**.
 
+## A won level (#1401)
+
+A win here is the tent's own show in place of [the fireworks](../game-feedback/victory-fireworks.md), which belong under a sky: the lights go down with every spot gathered over the tub, then open in colour while waves of light run down the strings and round the ring, cold sparks stand up round the tub and the crown lets confetti fall through the beams. `SceneCatalog.CelebratesItself` says which scenes have one, `CircusCelebration` is its choreography, `SceneCelebration` its clock.
+
+| Second | What |
+|---|---|
+| 0 to 0.5 | The impulse: house light to 0.24, bulbs to 0.22, the scene's light rig to 0.30; five beams in warm gold on the stone round the drain |
+| 0.5 on | The peak, `ROUND_SECONDS` 3 a round, two rounds: the beams open to gold, magenta and turquoise and swing against each other; a wave down the sixteen strings, then one turn round the tent; the ring's lamps in step; a puff of confetti as each round begins |
+| 0.65 to 3.5 | Eight jets of cold sparks on the cap's edge, 1.8 s, in the first round only |
+| 6.5 to 9.7 | Every light back to rest |
+| to 15.6 | The last of the paper comes down in a tent at rest |
+
+**A finished chapter** has three rounds, 5000 pieces of paper against 2600, and the jets again at 9.1 s: 18.6 s. The campaign's own confetti falls over it when the campaign's last level stands here.
+
+- **The show is a pure function of its second**, and every function of it is at rest at both ends. So nothing has to be put back: Next or Retry in the middle draws the next frame as a tent that never celebrated. Keep a new part of it that way; state of its own would need an ending for each way out.
+- **It begins `SCENE_SHOW_LEAD` before the result page, not at the clear**: through the drop cinematic and the volley the lens is on the drain and the gun, and seconds of light would be spent unseen. The first round is timed to the view from beside the gun and the later ones to the page's look up at the crown, which is why the jets burn only while the tub is in the frame.
+- ⚠ **A wave is read by the dark round it.** Everything else goes DOWN for the peak (`HOUSE_PEAK` 0.50, `BULB_PEAK` 0.16), and only the beams go up (1.9). At their resting levels plus the show the tent burnt out and the wave was not seen. As it is, white pixels are at most 0.1 % of a 1080p frame through the peak on High, and 0.2 % for the moment a white piece of paper turns in the light close to the lens.
+- ⚠ **The gathered beams are held back** (`BEAM_GATHERED` 0.5): the lens beside the gun stands among them, and at full strength they are a pale fog over the frame with no dark left in it.
+- **Low draws no beams**, so its canvas takes the spots' colours in turn (`HouseWash`). The paper takes that light's strength and never its colour (`PaperLight`): gold under the green wash came out lime.
+- **The scene lights stay seven.** The three pools and the four footlights are moved and coloured, none is added, and the eighth slot stays the blast's: the glow at a jet's foot is a sprite.
+
+**The particles** (`CircusShowParticles`, `CircusShow.fx`): two static vertex buffers, each particle's whole path a function of the show's second in the vertex shader, one draw a kind and a side. They go into the HDR pass with the scene's depth and write none, split at the tub's middle into what is behind the arena and what is before it, as the grounded glows are, or the ceiling's glass and the cluster would cover paper that falls in front of them.
+
+- **The caps are the buffers**: `GRAND_PIECES` 5000, and 8 jets of 560 sparks and one glow, twice. ⚠ Four vertices a quad have to stay under 65 536 (the 16-bit index buffer). An ordinary show draws the front of each buffer.
+- ⚠ **Nothing outlives the show, and nothing stops being drawn while it can be seen**: each particle's life is baked with its birth so that it has faded before `Length`. A longer life needs a longer `Length`.
+- ⚠ **The roof writes no depth**, so paper pushed out of the crown flatter than the canvas falls away is drawn outside the tent. `PUSH_DOWN_SHARE` ties the push down to the push out, and a test flies every piece.
+- **The paper is lit by the beams that are drawn** (the five spots' own positions, axes and colours, one uniform array, as OpenGL ES allows): it takes a beam's colour inside it and flashes as it tumbles through the lamp's mirror angle. Unlit confetti read as a flat layer over the picture.
+- **A jet's glow has no rim**: with the capsule profile the sparks use, it was a disc standing on the tub.
+
+**Cost** (the Game, GTX 1650 SUPER, 1920x1080 windowed, `fpscap=400`, one warm run a tier with a fixed lens, `campos=0,-6,40 camtarget=0,14,0`, that has the beams, the jets and the crown in it, one-second windows): Low 4.2 ms at rest and 5.3 in the dearest second, Medium 5.4 and 7.2, High 7.4 and 8.7. That second is one of the first four, with the opened beams and the jets; with the paper alone in the air the frame is no dearer than the result page over a tent at rest (4.7, 6.0 and 7.8).
+
+The two sounds are in [The sound effects](../game-feedback/sound-effects.md#the-big-tops-celebration-1401). To see it without winning: `level=60 celebrate` from the play camera, `level=60 result celebrate` under the result page, `blockdone` with either for a finished chapter's. ⚠ `result` without the level hangs its own level's scene, and `scene=` does not change it. The Potato path has no backdrop to run a show and keeps the fireworks, and so does the tent with the Scenery row off.
+
 ## The chapter intro
 
 `Game/Effects/CircusIntroShots.cs` (#752): *the canvas*, *the seats*, and *the gate home* (`CircusLanding`, #1118), in through the performers' entrance and round the island inside the king poles onto the gameplay pose; see "Big Top" in [the chapter intro's scene shots](../game-feedback/chapter-intro-scene-shots.md). It keeps its lens off the tent by the same figures the pass traces, the footlights' three (`FOOTLIGHT_COUNT`, `FOOTLIGHT_INSET`, `FOOTLIGHT_HEIGHT`) copied into the Game, since `CircusBackdrop` is internal to `Prazsky.Core`, and held equal by its tests.

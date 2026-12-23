@@ -91,6 +91,9 @@ namespace Prazsky.Core.Render
         private readonly EffectParameter _houseLight, _hazeColor, _beamStrength, _bulbColor, _footlightLevel, _bulbChase, _ringPulse;
         private bool _celebrationDrawn;
 
+        //Its confetti and cold sparks (DrawGrounded)
+        private readonly CircusShowParticles _particles;
+
         //Written in place every frame: the two roving spots move, and a fresh array a frame would be an allocation on the
         //gameplay path (BestPractices.md)
         private readonly Vector3[] _spotPositions = new Vector3[SPOT_COUNT];
@@ -156,6 +159,9 @@ namespace Prazsky.Core.Render
             _floorIndices = BuildFloorIndices();
             BuildPoles(out _poleVertices, out _poleIndices, out _polePrimitives);
             BuildSolids(out _solidVertices, out _solidIndices, out _solidPrimitives);
+
+            SpotCone(_config.Lights, out float cosOuter, out float cosInner);
+            _particles = new CircusShowParticles(_graphicsDevice, content.Load<Effect>("Shaders/CircusShow"), _config, cosOuter, cosInner, SPOT_REACH);
         }
 
         /// <inheritdoc/>
@@ -237,9 +243,9 @@ namespace Prazsky.Core.Render
             _effect.Parameters["EntranceWidth"].SetValue(seats.EntranceWidth);
 
             CircusLightsConfig lights = _config.Lights;
-            float half = MathHelper.ToRadians(lights.SpotHalfAngleDegrees);
-            _effect.Parameters["SpotCosOuter"].SetValue(MathF.Cos(half * 1.15f));
-            _effect.Parameters["SpotCosInner"].SetValue(MathF.Cos(half * 0.85f));
+            SpotCone(lights, out float cosOuter, out float cosInner);
+            _effect.Parameters["SpotCosOuter"].SetValue(cosOuter);
+            _effect.Parameters["SpotCosInner"].SetValue(cosInner);
             _effect.Parameters["SpotReach"].SetValue(SPOT_REACH);
             _effect.Parameters["BulbStrings"].SetValue((float)Math.Clamp(lights.BulbStrings, 0, 24));
             _effect.Parameters["BulbSpacing"].SetValue(lights.BulbSpacing);
@@ -251,6 +257,14 @@ namespace Prazsky.Core.Render
             ApplyLevels(0f);
         }
 
+        //A beam's soft edge, for the pass and for the paper that falls through it
+        private static void SpotCone(CircusLightsConfig lights, out float cosOuter, out float cosInner)
+        {
+            float half = MathHelper.ToRadians(lights.SpotHalfAngleDegrees);
+            cosOuter = MathF.Cos(half * 1.15f);
+            cosInner = MathF.Cos(half * 0.85f);
+        }
+
         /// <summary>
         /// Pushes the lights the celebration moves, at <paramref name="show"/> seconds of it (#1401): the house light and the
         /// haze it lights, the beams in the dust, the bulbs and the wave in them, the footlights and the pulse round the ring. At 0 it is the scene
@@ -259,36 +273,82 @@ namespace Prazsky.Core.Render
         private void ApplyLevels(float show)
         {
             CircusLightsConfig lights = _config.Lights;
-            float bulbs = CircusCelebration.Bulbs(show);
+            CircusCelebration lit = Lit;
+            float bulbs = lit.Bulbs(show);
 
             _houseLight.SetValue(House(lights.HouseLight.ToVector3(), show));
             _hazeColor.SetValue(House(lights.HazeColor.ToVector3(), show));
-            _beamStrength.SetValue(lights.BeamStrength * CircusCelebration.Beams(show));
+            _beamStrength.SetValue(lights.BeamStrength * lit.Beams(show));
             _bulbColor.SetValue(lights.BulbColor.ToVector3() * bulbs);
             _footlightLevel.SetValue(new Vector4(FootlightLevel(0, show), FootlightLevel(1, show),
                 FootlightLevel(2, show), FootlightLevel(3, show)));
 
             //The wave's strengths are of a bulb's resting light, and the shader multiplies the dimmed one
-            Vector4 chase = CircusCelebration.Chase(show);
+            Vector4 chase = lit.Chase(show);
             _bulbChase.SetValue(new Vector4(chase.X, chase.Y, chase.Z / bulbs, chase.W / bulbs));
-            _ringPulse.SetValue(new Vector2(CircusCelebration.RingPhase(show), CircusCelebration.RingStrength(show)));
+            _ringPulse.SetValue(new Vector2(CircusCelebration.RingPhase(show), lit.RingStrength(show)));
         }
 
         private Vector3 House(Vector3 resting, float show) => _sceneTechnique == _reducedTechnique
-            ? CircusCelebration.HouseWash(resting, show) : resting * CircusCelebration.House(show);
+            ? Lit.HouseWash(resting, show) : resting * Lit.House(show);
 
         /// <summary>The celebration's second this frame, 0 with none on: the scene at rest.</summary>
         private float Show => Services.Celebration.RunsIn(SceneKind.Circus) ? Services.Celebration.Seconds : 0f;
 
+        //The choreography of the show that is on, or of an ordinary win's with none, which is at rest at 0
+        private CircusCelebration Lit => new(Services.Celebration.Grand);
+
         /// <inheritdoc/>
-        public override float CelebrationSeconds(bool grand) => CircusCelebration.Length;
+        public override float CelebrationSeconds(bool grand) => new CircusCelebration(grand).Length;
+
+        /// <inheritdoc/>
+        public override CelebrationCue[] CelebrationCues(bool grand) => grand ? GRAND_CUES : CUES;
+
+        //When the show sounds: every puff of confetti and every burst of the jets, in order
+        private static readonly CelebrationCue[] CUES = CuesOf(false), GRAND_CUES = CuesOf(true);
+
+        private static CelebrationCue[] CuesOf(bool grand)
+        {
+            CircusCelebration show = new(grand);
+            List<CelebrationCue> cues = new();
+            for (int round = 0; round < show.Rounds; round++)
+                cues.Add(new CelebrationCue(CircusCelebration.ConfettiFrom(round), CelebrationSound.ConfettiPuff));
+            for (int burst = 0; burst < show.JetBursts; burst++)
+                cues.Add(new CelebrationCue(CircusCelebration.JetsFrom(burst), CelebrationSound.SparkJets));
+
+            cues.Sort((a, b) => a.Seconds.CompareTo(b.Seconds));
+            return cues.ToArray();
+        }
+
+        /// <summary>
+        /// The celebration's confetti and cold sparks (#1401), which the full-screen pass cannot draw: with the setting, before the copy
+        /// the ceiling's glass bends, what is past the middle of the tub, and after everything the screen draws what is on this
+        /// side of it, so the paper falls in front of the gun as well as behind it. Nothing with no show on.
+        /// </summary>
+        public override void DrawGrounded(in SceneFrame frame, GroundedPart part)
+        {
+            float show = Show;
+            if (show <= 0f) return;
+
+            _particles.Draw(frame, part, show, Services.Celebration.Grand,
+                PaperLight(show), _spotPositions, _spotDirections, _spotColors);
+        }
+
+        //The house light on the paper: as strong as the canvas's, and never its colour. Where the wash carries the show (Low) gold paper under the
+        //green of it came out lime, and gold, red and white is what the paper is.
+        private Vector3 PaperLight(float show)
+        {
+            Vector3 resting = _config.Lights.HouseLight.ToVector3();
+            Vector3 house = House(resting, show);
+            return resting * ((house.X + house.Y + house.Z) / MathF.Max(resting.X + resting.Y + resting.Z, 1e-4f));
+        }
 
         //How much of its light the ring's pulse adds to a footlight as it passes over it
         private const float FOOTLIGHT_PULSE = 1.1f;
 
         /// <summary>Footlight <paramref name="index"/>'s level at <paramref name="show"/> seconds of the celebration, 1 at rest.</summary>
-        private static float FootlightLevel(int index, float show) => CircusCelebration.Footlights(show)
-            + FOOTLIGHT_PULSE * CircusCelebration.RingPulse(FootlightBearing(index), show);
+        private float FootlightLevel(int index, float show) => Lit.Footlights(show)
+            + FOOTLIGHT_PULSE * Lit.RingPulse(FootlightBearing(index), show);
 
         //How bright the two roving spots are against the three on the island
         internal const float ROVING_SHARE = 0.55f;
@@ -341,10 +401,11 @@ namespace Prazsky.Core.Render
             color = SPOT_TINTS[i] * intensity * (i < POOL_COUNT ? 1f : ROVING_SHARE);
 
             float show = Show;
-            float weight = CircusCelebration.SpotWeight(show);
+            CircusCelebration lit = Lit;
+            float weight = lit.SpotWeight(show);
             if (weight <= 0f) return;
 
-            CircusCelebration.Spot(i, show, out float swing, out float radius, out Vector3 tint, out float share);
+            lit.Spot(i, show, out float swing, out float radius, out Vector3 tint, out float share);
 
             //Its bearing measured from straight across the tub, so the beams cross over the island. The height is the cap's
             //while they are gathered and that of the seats as the roving pair opens out to them, on the radius itself: read
@@ -737,7 +798,7 @@ namespace Prazsky.Core.Render
 
             //Through a celebration (#1401) the island, the gun and the balls go down and come back with the house, in steps: a
             //host re-lights its renderers on a change (SkyLightRig.StepSceneLight), a walk that allocates
-            float level = MathF.Round(CircusCelebration.Rig(Show) * RIG_STEPS) / RIG_STEPS;
+            float level = MathF.Round(Lit.Rig(Show) * RIG_STEPS) / RIG_STEPS;
             rig = new SceneLightRig(lighting.SkyAmbient.ToVector3() * level, lighting.GroundAmbient.ToVector3() * level,
                 lighting.KeyTint.ToVector3() * level, lighting.BackTint.ToVector3() * level);
             return true;
@@ -777,6 +838,7 @@ namespace Prazsky.Core.Render
             _solidIndices?.Dispose();
             _wearMap?.Dispose();
             _wearMap = null;
+            _particles.Dispose();
         }
     }
 }

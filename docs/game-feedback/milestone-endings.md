@@ -19,12 +19,13 @@ What a block is lives in the set (`LevelSetEntry.Block`; "The level set" in `doc
 
 - **The heading is the chapter's own name** (`THE TOWER`, upper-cased at display so a set may name blocks in prose) where an ordinary clear says `CLEARED`, with `Block 3 of 7 complete` under it (counts read off the live set). A different string over an identical page was the `CAMPAIGN COMPLETE` precedent that #184 was raised about. The second line is the only new widget on the page, `Visible = false` on every other ending.
 - **A longer opening barrage, not a longer display** (`BLOCK_CELEBRATION_OPENING`, 8 s against the ordinary 2.2). The opening is the part the player is watching and the launch interval is already at its minimum there, so it is the one dial that reads as bigger rather than longer; 8 s is about 115 shells against the 32 the shader carries at once, so the sky stays saturated instead of filling and emptying. `Fireworks.Celebrate` takes the **longer** of two openings (and the longer duration), so a second call can never cut a display short.
+- **In the big top a third round instead** (#1401): its [own show](../scenes/circus.md#a-won-level-1401) is three rounds rather than two, with nearly twice the paper and the jets of sparks once more.
 - **The fanfare plays at full intensity whatever the level scored** (`PlayVictory(score, grand: true)`), so a chapter closed on a scraped two-star clear does not sound like a poor win.
 - **The log line**: `[level] Cleared …` ends with `[block 3/7 'The Tower' COMPLETE]`; it names the block either way, so a clear that did not complete one still says which chapter is open. An Extras level's line says `[Extras block 2/7 'The Quarry']` (the place within the Extras) and never COMPLETE. This is the only way a real play-through reports whether it fired.
 
 ### Checking it
 
-`blockdone` makes the `result` page a block milestone (finishing a block cannot be reached without playing ten levels). Not machine-verified: the ten-levels-then-fire path end to end. The set's block queries and the loader's refusal of a non-contiguous block are checked against `LevelSet`, and that check caught a real defect: `null == null` made every entry of an *unblocked* set one run, so `BlockRange` returned the whole campaign and `BlockCount` said 1.
+`blockdone` makes the `result` page a block milestone (finishing a block cannot be reached without playing ten levels), and `celebrate` beside it the big top's longer show. Not machine-verified: the ten-levels-then-fire path end to end. The set's block queries and the loader's refusal of a non-contiguous block are checked against `LevelSet`, and that check caught a real defect: `null == null` made every entry of an *unblocked* set one run, so `BlockRange` returned the whole campaign and `BlockCount` said 1.
 
 ## The campaign ends in confetti (#215)
 

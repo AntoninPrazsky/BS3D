@@ -1930,7 +1930,7 @@ namespace BS3D
             //The victory display. Its one static buffer is built here too, so a cleared level costs nothing
             //but a handful of uniforms.
             _fireworks = new Fireworks(GraphicsDevice, Content.Load<Effect>("Shaders/Fireworks"), _audioDirector.Sfx);
-            _celebration = new VictoryCelebration(_fireworks, _sceneRenderer);
+            _celebration = new VictoryCelebration(_fireworks, _sceneRenderer, _audioDirector.Sfx);
 
             //And the campaign's confetti, whose one static buffer is built here for the same reason (#215).
             _confetti = new Confetti(GraphicsDevice, Content.Load<Effect>("Shaders/Confetti"));

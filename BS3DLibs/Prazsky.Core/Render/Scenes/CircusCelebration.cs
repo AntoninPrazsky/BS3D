@@ -15,20 +15,33 @@ namespace Prazsky.Core.Render
     /// step. <b>The way back</b> (<see cref="FADE_SECONDS"/>): everything eases to rest, the spots slowing as they go.
     /// </para>
     /// <para>
+    /// With the lights go two kinds of particles, <see cref="CircusShowParticles"/>'s, whose times are here too: <b>confetti</b> let go
+    /// from the crown each time the spots take new colours, and <b>jets of cold sparks</b> round the edge of the tub in the first round.
+    /// The paper falls slowly and outlasts the lights: the show ends (<see cref="Length"/>) with the last piece, over a tent
+    /// already back at rest (<see cref="LightsEnd"/>).
+    /// </para>
+    /// <para>
     /// <b>TWO rounds, one for each lens that watches.</b> The show begins about a second and a half before the result page
     /// (<c>GameplayScreen.SCENE_SHOW_LEAD</c>): the first round is seen from beside the gun, whose frame holds the tub, the far
     /// seats and the lower half of the strings and never the crown; the second begins as the page's look up brings the crown
     /// into the frame, so its wave is seen from where it starts. One round would have run down the strings before anybody
-    /// looked at them.
+    /// looked at them. <b>A finished chapter takes a third</b> (<see cref="GRAND_ROUNDS"/>), with more confetti and the jets once more: by then
+    /// the lens is on its way down to the tub again.
     /// </para>
     /// <para>
-    /// Every function is at its resting value at 0 and at <see cref="Length"/>, and moves in between without a step
-    /// (<c>CircusCelebrationTests</c>), so the way back needs no pose handed over: <see cref="SpotWeight"/> blends the show's
+    /// Every function is at its resting value at 0 and from <see cref="LightsEnd"/> on, and moves in between without a step
+    /// (<c>CelebrationTests</c>), so the way back needs no pose handed over: <see cref="SpotWeight"/> blends the show's
     /// aim out over the resting one, which has gone on turning on the wall clock underneath.
     /// </para>
     /// </summary>
-    internal static class CircusCelebration
+    internal readonly struct CircusCelebration
     {
+        /// <summary>The show of one win: a finished chapter's (<paramref name="grand"/>) has <see cref="GRAND_ROUNDS"/> rounds.</summary>
+        public CircusCelebration(bool grand) => Rounds = grand ? GRAND_ROUNDS : ROUNDS;
+
+        /// <summary>How many rounds this show's peak has.</summary>
+        public int Rounds { get; }
+
         /// <summary>The impulse: the dim, and the spots gathered over the tub.</summary>
         public const float IMPULSE_SECONDS = 0.5f;
 
@@ -39,17 +52,47 @@ namespace Prazsky.Core.Render
         /// <summary>One round of the peak: the wave down the strings, its turn round the tent, and <see cref="BEATS"/> beats of the ring's pulse.</summary>
         public const float ROUND_SECONDS = 3f;
 
-        /// <summary>How many rounds the peak has (the class remarks say why two).</summary>
-        public const int ROUNDS = 2;
+        /// <summary>How many rounds the peak has, and after a finished chapter (the class remarks say why).</summary>
+        public const int ROUNDS = 2, GRAND_ROUNDS = 3;
 
         /// <summary>The way back to rest.</summary>
         public const float FADE_SECONDS = 3.2f;
 
         /// <summary>When the peak ends and the way back begins.</summary>
-        public const float FADE_FROM = IMPULSE_SECONDS + ROUNDS * ROUND_SECONDS;
+        public float FadeFrom => IMPULSE_SECONDS + Rounds * ROUND_SECONDS;
 
-        /// <summary>The whole show.</summary>
-        public const float Length = FADE_FROM + FADE_SECONDS;
+        /// <summary>When every light is back at rest. What is left of the show from here is paper in the air.</summary>
+        public float LightsEnd => FadeFrom + FADE_SECONDS;
+
+        /// <summary>The whole show: until the last piece of confetti let go in the last round has faded.</summary>
+        public float Length => ConfettiFrom(Rounds - 1) + CONFETTI_PUFF_SECONDS + CONFETTI_LIFE_SECONDS;
+
+        //--- The particles (CircusShowParticles) -------------------------------------------------------------------
+
+        /// <summary>How long the crown goes on letting confetti go in one puff, most of it at once.</summary>
+        public const float CONFETTI_PUFF_SECONDS = 1.6f;
+
+        /// <summary>The longest a piece is in the air: most reach the tub or the ring first.</summary>
+        public const float CONFETTI_LIFE_SECONDS = 10.5f;
+
+        /// <summary>When the crown lets go round <paramref name="round"/>'s confetti: as the spots open, and as they take their next colours.</summary>
+        public static float ConfettiFrom(int round) => IMPULSE_SECONDS + round * ROUND_SECONDS;
+
+        /// <summary>How long a jet of cold sparks burns, and how long the longest-lived spark lives past the moment it left.</summary>
+        public const float JET_SECONDS = 1.8f, SPARK_LIFE_SECONDS = 1.05f;
+
+        /// <summary>How many times the jets fire in a show: in the first round, and as a finished chapter's peak ends.</summary>
+        public const int JET_BURSTS = 1, GRAND_JET_BURSTS = 2;
+
+        /// <summary>How many times they fire in this one.</summary>
+        public int JetBursts => Rounds > ROUNDS ? GRAND_JET_BURSTS : JET_BURSTS;
+
+        /// <summary>
+        /// When the jets fire for the <paramref name="burst"/>th time. A breath after the confetti in the first round, which is watched
+        /// from beside the gun with the tub in the frame; and in a finished chapter once more as the third round ends, when
+        /// the page's lens has come down from the crown and has the tub in its frame again. Between the two nobody would see them.
+        /// </summary>
+        public static float JetsFrom(int burst) => burst == 0 ? IMPULSE_SECONDS + 0.15f : IMPULSE_SECONDS + GRAND_ROUNDS * ROUND_SECONDS - 0.4f;
 
         //How low each light goes at the impulse, and where it stands through the peak: the house stays down under the coloured
         //beams and the bulbs under their own wave, because a wave is read by what is dark round it, and the sum of everything at
@@ -71,15 +114,15 @@ namespace Prazsky.Core.Render
         /// A light's level at <paramref name="s"/>, 1 at rest: down to <paramref name="dim"/> with the impulse, up to
         /// <paramref name="peak"/> as the spots open, and back to 1 over the way back.
         /// </summary>
-        private static float Level(float s, float dim, float peak)
+        private float Level(float s, float dim, float peak)
         {
             float level = MathHelper.Lerp(1f, dim, Ease(s / DIM_SECONDS));
             level = MathHelper.Lerp(level, peak, Ease((s - IMPULSE_SECONDS) / RISE_SECONDS));
-            return MathHelper.Lerp(level, 1f, Ease((s - FADE_FROM) / FADE_SECONDS));
+            return MathHelper.Lerp(level, 1f, Ease((s - FadeFrom) / FADE_SECONDS));
         }
 
         /// <summary>The house light on the canvas, the seats and the haze, 1 at rest.</summary>
-        public static float House(float s) => Level(s, HOUSE_DIM, HOUSE_PEAK);
+        public float House(float s) => Level(s, HOUSE_DIM, HOUSE_PEAK);
 
         //The wash's level over the resting light's own luminance, and how much of it is left white, so the canvas keeps its two colours
         private const float WASH_LEVEL = 1.9f, WASH_WHITE = 0.2f;
@@ -93,16 +136,17 @@ namespace Prazsky.Core.Render
         /// on with the bulbs in it. Dimmed by <see cref="House"/> through the impulse, as with beams. The colour is the light's own
         /// and not a tint over the resting one, whose warm yellow made mud of the turquoise.
         /// </summary>
-        public static Vector3 HouseWash(Vector3 resting, float s)
+        public Vector3 HouseWash(Vector3 resting, float s)
         {
-            float weight = Ease((s - IMPULSE_SECONDS) / RISE_SECONDS) * (1f - Ease((s - FADE_FROM) / FADE_SECONDS));
+            float weight = Ease((s - IMPULSE_SECONDS) / RISE_SECONDS) * (1f - Ease((s - FadeFrom) / FADE_SECONDS));
             Vector3 house = resting * House(s);
             if (weight <= 0f) return house;
 
-            //Gold and magenta in the first round, turquoise with the second, and from there to rest: the three went round once, and
-            //turquoise on its way back to gold was a swamp green
-            Vector3 wash = Vector3.Lerp(PALETTE[0], PALETTE[1], Ease((s - IMPULSE_SECONDS - ROUND_SECONDS * 0.2f) / WASH_TURN_SECONDS));
-            wash = Vector3.Lerp(wash, PALETTE[2], Ease((s - IMPULSE_SECONDS - ROUND_SECONDS * 0.9f) / WASH_TURN_SECONDS));
+            //Gold and magenta before half the peak is gone, turquoise for the rest of it, and from there to rest: the three go round
+            //once however long the peak is, since turquoise on its way back to gold was a swamp green
+            float peak = Rounds * ROUND_SECONDS;
+            Vector3 wash = Vector3.Lerp(PALETTE[0], PALETTE[1], Ease((s - IMPULSE_SECONDS - peak * 0.1f) / WASH_TURN_SECONDS));
+            wash = Vector3.Lerp(wash, PALETTE[2], Ease((s - IMPULSE_SECONDS - peak * 0.45f) / WASH_TURN_SECONDS));
             wash = Vector3.Lerp(wash, Vector3.One, WASH_WHITE);
 
             float luminance = Vector3.Dot(resting, new Vector3(0.2126f, 0.7152f, 0.0722f));
@@ -110,16 +154,16 @@ namespace Prazsky.Core.Render
         }
 
         /// <summary>The scene's light rig on the island, the gun and the balls, 1 at rest. Not as low as the house: the island is what the spots gather on.</summary>
-        public static float Rig(float s) => Level(s, RIG_DIM, RIG_PEAK);
+        public float Rig(float s) => Level(s, RIG_DIM, RIG_PEAK);
 
         /// <summary>How strongly the dust shows the spots' beams, 1 at rest.</summary>
-        public static float Beams(float s) => Level(s, BEAM_GATHERED, BEAM_PEAK);
+        public float Beams(float s) => Level(s, BEAM_GATHERED, BEAM_PEAK);
 
         /// <summary>The strings of bulbs, before the wave that runs down them, 1 at rest.</summary>
-        public static float Bulbs(float s) => Level(s, BULB_DIM, BULB_PEAK);
+        public float Bulbs(float s) => Level(s, BULB_DIM, BULB_PEAK);
 
         /// <summary>The four footlights, before the ring's pulse, 1 at rest.</summary>
-        public static float Footlights(float s) => Level(s, FOOTLIGHT_DIM, FOOTLIGHT_PEAK);
+        public float Footlights(float s) => Level(s, FOOTLIGHT_DIM, FOOTLIGHT_PEAK);
 
         //--- The wave in the strings ------------------------------------------------------------------------------
 
@@ -140,13 +184,13 @@ namespace Prazsky.Core.Render
         /// strings its head has run (0 the crown, 1 the wall), the turn's phase round the tent in turns, and how strong each
         /// of the two is; both strengths 0 with no wave on.
         /// </summary>
-        public static Vector4 Chase(float s)
+        public Vector4 Chase(float s)
         {
             float into = s - IMPULSE_SECONDS;
-            if (into <= 0f || s >= FADE_FROM) return Vector4.Zero;
+            if (into <= 0f || s >= FadeFrom) return Vector4.Zero;
 
             //Both strengths are 0 at a round's two ends, so a round ends dark and the next one starts from the crown
-            float round = MathF.Min(MathF.Floor(into / ROUND_SECONDS), ROUNDS - 1);
+            float round = MathF.Min(MathF.Floor(into / ROUND_SECONDS), Rounds - 1);
             float at = into - round * ROUND_SECONDS;
 
             float front = MathF.Min(MathHelper.Lerp(DOWN_FROM, 1f, at / DOWN_SECONDS), DOWN_REACH);
@@ -169,11 +213,11 @@ namespace Prazsky.Core.Render
         public static float RingPhase(float s) => MathF.Max(s - IMPULSE_SECONDS, 0f) * MathHelper.TwoPi * BEATS / ROUND_SECONDS;
 
         /// <summary>How strong the pulse is, 0 at rest to 1 through the peak.</summary>
-        public static float RingStrength(float s) =>
-            Ease((s - IMPULSE_SECONDS) / 0.4f) * (1f - Ease((s - FADE_FROM) / (FADE_SECONDS * 0.75f)));
+        public float RingStrength(float s) =>
+            Ease((s - IMPULSE_SECONDS) / 0.4f) * (1f - Ease((s - FadeFrom) / (FADE_SECONDS * 0.75f)));
 
         /// <summary>The pulse at a <paramref name="bearing"/>, 0 to 1: <c>RingPulse</c> in <c>Circus.fx</c>, for the four footlights that are real lights.</summary>
-        public static float RingPulse(float bearing, float s)
+        public float RingPulse(float bearing, float s)
         {
             float lobe = 0.5f + 0.5f * MathF.Cos(bearing * RING_LOBES - RingPhase(s));
             return RingStrength(s) * lobe * lobe * lobe;
@@ -216,22 +260,22 @@ namespace Prazsky.Core.Render
         private const float DEAL_SECONDS = 0.8f, DEAL_DIP = 0.75f;
 
         /// <summary>How far spot aim and colour are the show's, 0 at rest to 1 from the gathering until the way back.</summary>
-        public static float SpotWeight(float s) => Ease(s / GATHER_SECONDS) * (1f - Ease((s - FADE_FROM) / FADE_SECONDS));
+        public float SpotWeight(float s) => Ease(s / GATHER_SECONDS) * (1f - Ease((s - FadeFrom) / FADE_SECONDS));
 
         /// <summary>
         /// What spot <paramref name="i"/> does in the show at <paramref name="s"/>: the bearing its beam comes down at measured
         /// from straight across the tub from its lamp (radians), how far out from the middle, its colour, and its share of the
         /// spots' intensity. <see cref="SpotWeight"/> says how much of it the lamp takes.
         /// </summary>
-        public static void Spot(int i, float s, out float swing, out float radius, out Vector3 tint, out float share)
+        public void Spot(int i, float s, out float swing, out float radius, out Vector3 tint, out float share)
         {
             bool roving = i >= CircusBackdrop.POOL_COUNT;
             float open = Ease((s - IMPULSE_SECONDS) / OPEN_SECONDS);
 
             //The swing's clock: a turn a round, and slowing to a stop over the way back (the integral of a rate that eases
             //from 1 to 0), so the beams come to rest rather than being pulled off a moving swing
-            float x = MathHelper.Clamp((s - FADE_FROM) / FADE_SECONDS, 0f, 1f);
-            float clock = Math.Clamp(s - IMPULSE_SECONDS, 0f, FADE_FROM - IMPULSE_SECONDS) + FADE_SECONDS * (x - x * x * x + 0.5f * x * x * x * x);
+            float x = MathHelper.Clamp((s - FadeFrom) / FADE_SECONDS, 0f, 1f);
+            float clock = Math.Clamp(s - IMPULSE_SECONDS, 0f, FadeFrom - IMPULSE_SECONDS) + FADE_SECONDS * (x - x * x * x + 0.5f * x * x * x * x);
             float angle = clock * MathHelper.TwoPi / ROUND_SECONDS;
 
             //Neighbours swing against each other, so the beams cross and open again rather than turning as one wheel
@@ -239,9 +283,10 @@ namespace Prazsky.Core.Render
             radius = MathHelper.Lerp(GATHER_RADIUS, roving ? OPEN_ROVING : OPEN_ISLAND, open);
 
             //Each round deals the three colours one spot on, through a dip: two of these colours mixed are a dull pink or grey
-            float dealt = Ease((s - IMPULSE_SECONDS - ROUND_SECONDS + DEAL_SECONDS * 0.5f) / DEAL_SECONDS);
+            int deal = Math.Clamp((int)MathF.Round((s - IMPULSE_SECONDS) / ROUND_SECONDS), 1, Rounds - 1);
+            float dealt = Ease((s - IMPULSE_SECONDS - deal * ROUND_SECONDS + DEAL_SECONDS * 0.5f) / DEAL_SECONDS);
             float dip = 1f - 4f * DEAL_DIP * dealt * (1f - dealt);
-            Vector3 colour = Vector3.Lerp(PALETTE[i % PALETTE.Length], PALETTE[(i + 1) % PALETTE.Length], dealt);
+            Vector3 colour = Vector3.Lerp(PALETTE[(i + deal - 1) % PALETTE.Length], PALETTE[(i + deal) % PALETTE.Length], dealt);
 
             tint = Vector3.Lerp(GATHER_TINT, colour, Ease((s - IMPULSE_SECONDS) / COLOUR_SECONDS));
             share = MathHelper.Lerp(GATHER_SHARE, roving ? OPEN_SHARE_ROVING : OPEN_SHARE_ISLAND, open) * dip;

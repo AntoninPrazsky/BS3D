@@ -229,6 +229,8 @@
     <Compile Include="..\..\Game\PhoneTiers.cs" />
     <!--#811: the aim stop's creak and puff, pure arithmetic whose spectrum the tests measure-->
     <Compile Include="..\..\Game\Audio\AimStopSynth.cs" />
+    <!--#1401: the big top's jets and its puff of confetti, pure arithmetic whose spectrum the tests measure-->
+    <Compile Include="..\..\Game\Audio\CircusShowSynth.cs" />
     <!--#845: the streak break's falling run, pure arithmetic whose spectrum the tests measure, and the rules of when the
         break is told and when the Prism chip points at the cure-->
     <Compile Include="..\..\Game\Audio\StreakBreakSynth.cs" />

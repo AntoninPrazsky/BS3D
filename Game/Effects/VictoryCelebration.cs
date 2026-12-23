@@ -1,3 +1,4 @@
+using BS3D.Audio;
 using Prazsky.Core.Render;
 using System;
 
@@ -10,8 +11,8 @@ namespace BS3D.Effects
     /// (<see cref="Active"/>, the result page's look up and its wandering lens), and to stop it (a level built or torn down).
     /// <para>
     /// On the host for the fireworks' own reason: the show starts with the session's frame and goes on over the result page and
-    /// past it. The fireworks draw themselves; a scene's show is drawn by its backdrop, off the clock kept here
-    /// (<see cref="SceneRenderer.Celebration"/>).
+    /// past it. The fireworks draw and sound themselves; a scene's show is drawn by its backdrop, off the clock kept here
+    /// (<see cref="SceneRenderer.Celebration"/>), which also says when it sounds, and the sounds are played here.
     /// </para>
     /// </summary>
     internal sealed class VictoryCelebration
@@ -21,8 +22,11 @@ namespace BS3D.Effects
         //Null on the Potato path, which has no backdrops: the fireworks in every scene
         private readonly SceneRenderer _scenes;
 
-        public VictoryCelebration(Fireworks fireworks, SceneRenderer scenes)
+        private readonly ProceduralAudio _audio;
+
+        public VictoryCelebration(Fireworks fireworks, SceneRenderer scenes, ProceduralAudio audio)
         {
+            _audio = audio;
             _fireworks = fireworks;
             _scenes = scenes;
         }
@@ -85,6 +89,17 @@ namespace BS3D.Effects
             if (_scenes == null) return;
             if (sceneryShown) _scenes.Celebration.Step(elapsed);
             else _scenes.Celebration.Stop();
+
+            while (_scenes.Celebration.TakeCue(out CelebrationSound sound)) Play(sound);
+        }
+
+        private void Play(CelebrationSound sound)
+        {
+            switch (sound)
+            {
+                case CelebrationSound.ConfettiPuff: _audio?.PlayConfettiPuff(); break;
+                case CelebrationSound.SparkJets: _audio?.PlaySparkJets(); break;
+            }
         }
     }
 }
