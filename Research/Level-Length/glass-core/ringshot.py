@@ -1,4 +1,4 @@
-"""A stack of plates and rings of glass (DrawStack: the Concertina, the Bellows) as it is after shots into its glass,
+"""A stack of plates and rings of glass (DrawStack: the Concertina) as it is after shots into its glass,
 to photograph and to measure what then hangs on the chains.
 Usage: ringshot.py <level.json> <out dir> [hz]
 

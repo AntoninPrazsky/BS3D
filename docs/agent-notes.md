@@ -20,6 +20,15 @@ Pravidla:
 
 ---
 
+## 2026-12-23 — #1389 Drape v sadě, Bellows překreslené; odpovědi ze stránky 20. 12. — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
+
+- Big Top převzat z RDT-PC. Všech dvanáct odpovědí je na issue; nové #1399 (klikací odkazy) a #1400 (kontaktní e-mail).
+- Hotovo: Drape je level 52 místo Hammocku (29 ran, sklo po 6).
+- majitel k Bellows: vypadá dobře, ale „na pár výstřelů“ vysoko šla dolů většina mapy. `bigtop-mekky`: zachovat měkké.
+- Bellows má sklo ve čtyřech tabulích na mezeru, sousední pláty bez společné barvy a provázky v rozích: nejlepší 1 až 4 rány vezmou 9, 21, 29 a 38 % (dřív 32, 76, 86, 93). 18 Hz, 37 ran, sklo po 7.
+- ⚠ Medián sondy levnou cestu nevidí: visící level změř přes `Research/Level-Length/cheapest-shots.py`, než ho dostane majitel.
+- Otevřené: majitel nehrál nové Bellows (položka `Spiral` má stejný rozpočet); zbývá osm míst kapitoly; má 0.8.0 čekat na Big Top?
+
 ## 2026-12-23 — #none bezpečnostní upozornění webu (domutils) — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
 
 - Dependabot 8 a 11 (`domutils`, jen nástroj na sestavení webu): Eleventy 3.1.6 -> 3.2.0, `semver` 7.8.6 a `ws` 8.23.4, výjimka pro `argparse` pryč. `npm audit` čistý, `_site` až na čas v patičce bajt po bajtu stejný.
