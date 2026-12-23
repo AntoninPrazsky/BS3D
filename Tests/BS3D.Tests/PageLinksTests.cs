@@ -1,3 +1,4 @@
+using BS3D.Platform;
 using BS3D.Screens;
 using System;
 using System.Collections.Generic;
@@ -70,6 +71,19 @@ namespace BS3D.Tests
             //Each platform the pages are built for has an opener: Windows' and the Pi's is one file, Android has its own
             Assert.True(File.Exists(Repository.Find("GameAndroid", "Platform", OPENER)));
             Assert.Contains(@"..\Game\Platform\" + OPENER, Repository.Text("GameAndroid", "GameAndroid.csproj"));
+        }
+
+        [Fact]
+        public void An_address_the_system_refuses_is_an_answer_and_not_a_crash()
+        {
+            //Windows alone: a file that is not there is refused by its shell with no window, where a Linux desktop's xdg-open
+            //is started before it knows, and would put its own message up
+            if (!OperatingSystem.IsWindows()) return;
+
+            string missing = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"), "nothing.here");
+
+            Assert.False(AddressOpener.TryOpen(missing, out string problem));
+            Assert.False(string.IsNullOrEmpty(problem));
         }
 
         private static IEnumerable<string> FilesWith(string pattern) =>

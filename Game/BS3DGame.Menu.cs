@@ -3401,8 +3401,8 @@ namespace BS3D
         /// Opens a page of the web, or a message to an address, in the player's own browser or mail program (#463, #1399): the
         /// one door out of the game, for every link of the menus. The system opens it (<see cref="Platform.AddressOpener"/>), over
         /// the game whether the game is in a window or fills the screen, since fullscreen is a borderless window; the game goes
-        /// on behind it. Where nothing opens it nothing happens, and the link's own words are the address. A line of the run's
-        /// log says which it was.
+        /// on behind it. With no program for it the system answers in its own way, by refusing or by its own offer to find one: the
+        /// game goes on either way, and the link's own words are the address. A line of the run's log says whether it was taken.
         /// </summary>
         internal void OpenAddress(string address)
         {
