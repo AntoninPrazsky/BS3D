@@ -4,6 +4,10 @@ Part of [The game: feedback](../game-feedback.md).
 
 Six easter eggs from #230: the sleeping gun, the secret shot code, the Konami code on the main menu, the game's birthday, the code word and the impossible shot. They are never explained anywhere in the game.
 
+**The list is closed** (the owner, 2026-12-23): no further egg is added.
+
+What else the owner has called an easter egg is described with the thing it belongs to: the About page's player of the original score ([The procedural score and the About page's player](procedural-music.md)), the gun that ages through the campaign ([The cannon](../testbed/cannon.md), #1253), the lunar rover's ruts and its white flag ([The Moon](../scenes/moon.md)), the rover's tracks on Mars ([Mars](../scenes/mars.md)) and the fish seen from under the sea ([The sea under the surface](../scenes/sea-underwater.md)).
+
 **Every one is cosmetic, by the issue's own rule.** An egg that touches the rules quietly invalidates every gate that measures them (ScoreSim, ClearProbe, the sag gate), and a bonus score would be refused by the online boards, which reject anything over the ceiling ScoreSim simulates. That rule overrode the issue's own wording for the wormhole (it asked for bonus points). Nothing in physics, scoring or level flow may read an egg's state.
 
 ## The sleeping gun
@@ -74,4 +78,4 @@ The campaign's last clear shows one message with one cryptic hint at an egg (["T
 | "Three identical shots into the same empty sky…" | the impossible shot (the wormhole) |
 | "Turn every page of the credits, to the very last one…" | About's player of the original score |
 
-A new egg gets a case in `CampaignFinaleCopy.Egg` and a hint; the About page's player counts as an egg here because the owner ruled it "a small easter egg, waiting at the end for whoever turns that far" (2026-10-12).
+The About page's player counts as an egg here because the owner ruled it "a small easter egg, waiting at the end for whoever turns that far" (2026-10-12). With the list closed, `CampaignFinaleCopy.Egg` is complete.
