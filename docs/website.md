@@ -6,14 +6,14 @@
 
 ```powershell
 cd Web
-npm ci                      # once: Eleventy, pinned in package.json / package-lock.json
+npm ci                      # once, and after every change of package-lock.json: Eleventy, pinned there and in package.json
 npx eleventy --serve        # http://localhost:8080, rebuilt on every save
 npx eleventy                # the plain files in Web\_site, which is all the hosting serves
 ```
 
 `_site/` and `node_modules/` are not committed. Eleventy only overwrites `_site`; `publish.ps1` deletes it before building, so a removed page does not linger in an upload.
 
-`package.json` **overrides `argparse` to 2.x for the whole tree.** Eleventy's `gray-matter` still pins js-yaml 3, whose own `argparse` 1.x brought in `sprintf-js`, which carries an advisory with no fixed version (GHSA-hp3w-g68c-fv3c) and which nothing the build runs ever calls: js-yaml 3 needs `argparse` only for its command-line script, and the override builds the same `_site` byte for byte. Drop the override once gray-matter moves to js-yaml 4. `npm audit` still names `braces` (through chokidar, every version to date), which has no fixed version either and is a build-time watcher, not anything the site serves.
+**Run `npm ci` again whenever `package-lock.json` changes** (a security update is such a change): `publish.ps1` installs only when there is no `node_modules`, so a machine that has one keeps building with the old packages until then. Node 20.19 or newer (Eleventy's `htmlparser2` asks for it). The packages only build the site and none of them is served; `npm audit` names nothing with Eleventy 3.2.0 (2026-12-23). **After an update, build the site with the old packages and with the new ones and compare the two `_site` folders**: only the footer's "Last updated" stamp may differ.
 
 ## What is where
 
