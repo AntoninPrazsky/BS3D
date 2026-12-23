@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-23 — #1388 #1252 kontrola na NVIDIA před 0.8.0 — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
+
+- Druhý počítač majitele, `main` 996e88bb: 21 scén na Low a Ultra a Potato (město, polární záře) bez pádu, `nancheck` bez vadného texelu, ladicí vrstva D3D11 bez chyby v 55 bězích (`docs/rendering/strict-drivers.md`).
+- Tabulka tierů a benchmark (roj metodou 2) v `quality-measurements.md` a `benchmark.md`: Medium drží 60 FPS všude, High ne v polární záři, horách a městě.
+- ⚠ `Tools/d3d-debug-capture.ps1` ztrácel až první sekundu hlášení (7 z 55); opraveno. Hlášení bez varování o swap chainu nemá začátek.
+- ⚠ Checkout z doby před #618: staré shadery v `Content/bin` tří spustitelných projektů přepíšou nové, build i testy projdou a hra spadne při startu (`docs/formats-and-tools/build-lines.md`).
+- Otevřené: roj metodou 2 na GTX 1060, notebooku s Vega 10 a Pi 5.
+
 ## 2026-12-21 — #1387 #1388 BS3D-API#20: nejnovější tabulka stropů říká, co je ve hře — desktop RDT-PC, Claude Code
 
 - BS3D-API#20 je na mainu služby (b52b319, 3310d5c), CI zelené, issue zavřené s důkazy. Tabulky se čtou v pořadí vydání (verze jako čísla, dvě až čtyři čísla jako tag hry, `-rc1` před finálním vydáním, `-rc2` před `-rc10`, vývojová tabulka před každým vydáním) a poslední, která jmenuje aspoň jeden level, je „hra“. Top Players i panel sčítají jen její desky na dané verzi pravidel; přijímání skóre bere dál desky všech tabulek.

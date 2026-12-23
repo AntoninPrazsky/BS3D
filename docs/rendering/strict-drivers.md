@@ -2,7 +2,7 @@
 
 Part of [Rendering](../rendering.md).
 
-The game has been drawn on an RX 6900 XT, an AMD APU, a GTX 1060 and the Pi's V3D, and never on an Intel GPU, which is what many a player's laptop has. No Intel machine is on the desk, so the Game carries two levers that put its Direct3D 11 device somewhere stricter than the Radeon's driver, and a script that collects what the stricter place says.
+The game has been drawn on an RX 6900 XT, an AMD APU, a GTX 1060, a GTX 1650 SUPER and the Pi's V3D, and never on an Intel GPU, which is what many a player's laptop has. No Intel machine is on the desk, so the Game carries two levers that put its Direct3D 11 device somewhere stricter than the Radeon's driver, and a script that collects what the stricter place says.
 
 ## The two levers
 
@@ -18,6 +18,7 @@ Both are launch arguments, set on MonoGame's statics before the device is made (
 `Tools/d3d-debug-capture.ps1 -OutFile <report>` listens to `OutputDebugString` the way DebugView does, through the session's DBWIN buffer, with no debugger and no administrator. It counts every line one process (`BS3D` by default) writes and reports each distinct line once, with how many times and when it first came, errors first: a layer that objects to one draw objects every frame, and thousands of one line would bury the one that matters.
 
 - ⚠ **Start it before the game**, or the messages of the device's creation are lost. It waits for the process, and stops when the process ends.
+- ⚠ **A report without the swap chain's one warning (below) lost its beginning**: the layer says that line in every run, as the device is made. What it says once, it says there; a line that comes with every draw would still be read.
 - ⚠ **One listener at a time**: close DebugView. A program started under a debugger sends its output there instead.
 
 A run that photographs and listens (the scene and tier pinned, a scratch profile):
@@ -47,6 +48,14 @@ The same menu sweep on the Ryzen 7 2700U's **Radeon Vega 10** (GCN 5, device `15
 - `[hash]` reads **unfused** (3104 of 4096 agree fused), as on WARP and on the reference APU, and unlike the 6900 XT.
 - The benchmark's own probe agrees (`benchmark` at `Low` and Potato, full screen 1080p): every tour's frame `Ok`, every HDR patch at `Low` finite.
 - ⚠ **`[audio] no audio device ... (NullReferenceException)` in every run** was this machine, not the game: Windows listed no active playback endpoint (only a disconnected monitor's HDMI audio), and the game played on without sound as it says it does.
+
+## A third driver: NVIDIA's Turing (2026-12-22, v0.8.0's code before its tag)
+
+The same sweep on a **GTX 1650 SUPER** (driver 32.0.16.1088 of 2026-07-22, Windows 11 build 26300), a Release build of `main` at `996e88bb` (shader set `0c327888`): the twenty-one scenes at `Low` and at `Ultra`, the Potato path on the City and the Aurora, the effects the menu does not draw, and `benchmarkplay` at `Low` and `Ultra`, one frame each.
+
+- **55 runs under the debug layer: 0 D3D11 errors**, and in each the one swap-chain warning. Every frame was written, no run log holds an exception, and every frame is a plausible picture of its scene (looked at on contact sheets).
+- `[hash]` reads **fused** (4096 of 4096), as on the 6900 XT.
+- **`nancheck=5` over the 42 menu runs at `Low` and `Ultra`: no texel that was not a number** in 5460 frames, 6.2 thousand million texels, the glare included.
 
 ## A pixel that is not a number
 
@@ -81,7 +90,7 @@ About 23 900 frames, 43 thousand million texels, some before the guards and some
 - **The Game on the Radeon**: every scene behind the main menu at Low and at Ultra; the victory fireworks, two bomb chains, a line loss with the laser net, the benchmark's gun on the city's biggest level, the finale and Help's balls, all at Ultra.
 - **The Game on WARP**: every scene behind the menu at Low, the benchmark's gun at High, and the gravity ball with marble at Ultra.
 
-So the guards above are for a card that was not here. What was there: **light under zero**, a few texels a frame at ssaa 1 in the meadow and the aurora (down to -0.14 on the Radeon and -0.19 on WARP). It draws as a dark speck and was not traced.
+So the guards above are for a card that was not here. What was there: **light under zero**, a few texels a frame at ssaa 1 in the meadow and the aurora (down to -0.14 on the Radeon and -0.19 on WARP); on the GTX 1650 SUPER in the aurora (-0.32), the cavern (-0.30) and the meadow (-0.11), at `Low` alone, one to nine texels in a whole run. It draws as a dark speck and was not traced.
 
 ### Gradients inside a branch
 

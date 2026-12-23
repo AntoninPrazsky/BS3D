@@ -86,6 +86,7 @@ public static class DebugOutputListener
         {
             var lines = new Dictionary<string, Seen>();
             var pids = new HashSet<int>();
+            var others = new HashSet<int>();
             var bytes = new byte[BUFFER_BYTES - 4];
             Stopwatch clock = Stopwatch.StartNew();
             double appearedAt = -1;
@@ -100,10 +101,11 @@ public static class DebugOutputListener
             {
                 double now = clock.Elapsed.TotalSeconds;
 
-                //Which processes are the program: looked up once a second, since a lookup is not free
+                //Whether the program has appeared and whether it still runs: once a second, since a lookup is not free
                 if (now - lastLookup >= 1.0)
                 {
                     lastLookup = now;
+                    others.Clear();
                     Process[] running = Process.GetProcessesByName(processName);
                     foreach (Process p in running) pids.Add(p.Id);
 
@@ -119,7 +121,15 @@ public static class DebugOutputListener
                 view.ReadArray(4, bytes, 0, bytes.Length);
                 bufferReady.Set();
 
-                if (!pids.Contains(pid)) continue;
+                //A process not seen yet is asked for its name at its first line, not at the next lookup: the device and the
+                //swap chain are made within the program's first second, and what the layer says of them comes once
+                if (!pids.Contains(pid))
+                {
+                    if (others.Contains(pid)) continue;
+                    if (!IsNamed(pid, processName)) { others.Add(pid); continue; }
+                    pids.Add(pid);
+                    if (appearedAt < 0) appearedAt = now;
+                }
 
                 int length = Array.IndexOf(bytes, (byte)0);
                 if (length < 0) length = bytes.Length;
@@ -173,6 +183,13 @@ public static class DebugOutputListener
 
             return report.ToString();
         }
+    }
+
+    private static bool IsNamed(int pid, string processName)
+    {
+        try { using (Process p = Process.GetProcessById(pid)) return string.Equals(p.ProcessName, processName, StringComparison.OrdinalIgnoreCase); }
+        catch (ArgumentException) { return false; } //Already gone
+        catch (InvalidOperationException) { return false; }
     }
 
     private static bool IsError(Seen s) { return s.Text.Contains("ERROR") || s.Text.Contains("CORRUPTION"); }

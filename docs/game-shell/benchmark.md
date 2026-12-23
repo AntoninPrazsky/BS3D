@@ -49,6 +49,7 @@ The tours say whether a machine holds the player's tier. The swarm (`BenchmarkSw
 
   - The player's tier is out of the figure: three tiers read the same count, where one card read 3.7 times more at Medium than at High before.
   - ⚠ **On a strong card the last step is a cliff, not a slope**: 30 % more balls cost 1.5 to 2 times the frame at 1080 rows, 2.3 times at 720 and 2.4 to 2.8 on Potato. So up there the count is not set by the card's pixels alone, and two strong cards may read the same. What sets it was not looked for.
+  - **GTX 1650 SUPER, Ryzen 5 3600** (full screen 1920x1080, 2026-12-23): 23 896 balls started at High and at Medium (12.39 and 12.29 ms), broke at 31 065 (13.54, 13.34 ms); the scene alone 4.65 and 4.53 ms.
   - The GTX 1060, the Radeon Vega 10 laptop and the Pi 5 have not been measured with this method; their older figures do not compare.
 
 ## Sent to the author
@@ -87,6 +88,8 @@ After the tours the CPU's physics is timed on its own (`PhysicsBench`), because 
 RX 6900 XT, Ryzen 9 5900X, 1920 x 1080 windowed, High (ssaa 2), two runs: Cavern 346 and 361 FPS median, Neon City 196 and 196, Forest 173 and 175, Meadow 245 and 247 (on its flight before #1107); 0 % over the 75 Hz budget. A run's own spread is a few per cent.
 
 GTX 1060 6 GB, Ryzen 5 3600 (#1031), 1920 x 1080 full screen, High (ssaa 2), one run, median ms: Cavern 14.96, Neon City 17.98, Forest 20.29, Meadow 13.61 (on its flight before #1107), the city's intro 13.46 and in action 16.00. Every scene's frame `Ok` and its HDR target finite (20 480 texels, brightest 1.41): the first NVIDIA read none of the broken values the probe looks for.
+
+GTX 1650 SUPER 4 GB, Ryzen 5 3600 (#1388, driver 32.0.16.1088), 1920 x 1080 full screen, `main` at 996e88bb, one run each, median ms. **High**: Cavern 13.54, Neon City 17.64, Forest 21.25, Meadow 12.00, the city's intro 14.38 and in action 17.78. **Medium**: 9.61, 6.88, 7.83, 6.07, 6.20 and 8.22. Physics median 1.38 and 1.36 ms a step on 12 threads, 16.5 and 16.3 % of every frame. Every frame `Ok`, the HDR patches finite (brightest 1.96).
 
 Ryzen 7 2700U, Radeon Vega 10 (driver 31.0.21921.1000, 2024-08-19), 1920 x 1080 full screen, v0.7.0, one run each, median ms. **`Low`**: Cavern 34.32, Neon City 24.90, Forest 34.38, Meadow 27.23, the city's intro 22.59 and in action 38.49 (81.8–99.9 % over the 60 Hz budget); the Cavern's first 1.5 s worst 1537.6 ms. **Potato**: Cavern 3.87, Neon City 4.50, Forest 3.46, Meadow 4.19, the city's intro 5.60, in action 6.92 (p99 36.2, worst 127.7: the falls). Physics median 2.61 and 2.22 ms a step on 8 threads. Every frame `Ok`, the HDR patches at `Low` finite (brightest 1.99): GCN 5 on AMD's legacy driver reads none of the broken values either.
 
