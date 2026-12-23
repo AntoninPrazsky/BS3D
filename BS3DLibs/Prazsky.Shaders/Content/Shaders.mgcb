@@ -22,8 +22,8 @@
 # on the development instrument's content directory.
 #
 # Every effect is built for every referencer, including the ones an executable never loads (the MapEditor has
-# no gun and no shots, so ShotTrail, Fireworks, Confetti, LaserGrid, Blast, Wormhole, MuzzleRays, MotionBlur and
-# CircusShow sit unused beside it): a few hundred kilobytes of unused .xnb is the price of one list instead of three.
+# no gun and no shots, so ShotTrail, Fireworks, Confetti, LaserGrid, Blast, Wormhole, MuzzleRays and MotionBlur sit
+# unused beside it): a few hundred kilobytes of unused .xnb is the price of one list instead of three.
 #
 # /platform:Windows is DirectX 11, Shader Model 5.0. The content task passes /platform:$(MonoGamePlatform)
 # after this file, which is why Prazsky.Shaders.csproj sets MonoGamePlatform to Windows itself - see there.

@@ -24,6 +24,9 @@ namespace BS3D.Effects
 
         private readonly ProceduralAudio _audio;
 
+        //The scene whose show the campaign's result page is still owed (AgainOverThePage), or null
+        private SceneKind? _again;
+
         public VictoryCelebration(Fireworks fireworks, SceneRenderer scenes, ProceduralAudio audio)
         {
             _audio = audio;
@@ -32,7 +35,7 @@ namespace BS3D.Effects
         }
 
         /// <summary>Whether a celebration of either kind is still on.</summary>
-        public bool Active => _fireworks.Active || _scenes?.Celebration.Running == true;
+        public bool Active => _fireworks.Active || _scenes?.Celebration.Running == true || _again != null;
 
         /// <summary>
         /// Whether a win in <paramref name="scene"/> is the scene's own to celebrate, with the scenery drawn or not. A caller
@@ -59,9 +62,23 @@ namespace BS3D.Effects
             Console.WriteLine(FormattableString.Invariant($"[celebration] fireworks ({scene}), {seconds:F0} s"));
         }
 
+        /// <summary>
+        /// The campaign's finale has handed over to the result page: a scene's show that went by behind it is given once more
+        /// (<see cref="CelebrationChoice.AgainOverThePage"/>), as soon as the first has run out, so no paper is cut out of the
+        /// air. Nothing where the fireworks celebrate: a minute of them outlasts the finale.
+        /// </summary>
+        public void AgainOverThePage(SceneKind scene, bool sceneryShown)
+        {
+            if (!ByTheScene(scene, sceneryShown)) return;
+
+            SceneCelebration show = _scenes.Celebration;
+            if (CelebrationChoice.AgainOverThePage(show.Running, show.Seconds, show.Length)) _again = scene;
+        }
+
         /// <summary>Ends whatever is on: a level must open under a sky, or in a tent, at rest.</summary>
         public void Stop()
         {
+            _again = null;
             _fireworks.Stop();
             _scenes?.Celebration.Stop();
         }
@@ -74,6 +91,7 @@ namespace BS3D.Effects
         {
             if (_scenes == null) return;
 
+            if (_again != scene) _again = null;
             if (_scenes.Celebration.Running && !_scenes.Celebration.RunsIn(scene)) _scenes.Celebration.Stop();
             if (ByTheScene(scene, sceneryShown)) _fireworks.Stop();
         }
@@ -88,7 +106,17 @@ namespace BS3D.Effects
 
             if (_scenes == null) return;
             if (sceneryShown) _scenes.Celebration.Step(elapsed);
-            else _scenes.Celebration.Stop();
+            else
+            {
+                _scenes.Celebration.Stop();
+                _again = null;
+            }
+
+            if (_again is SceneKind scene && !_scenes.Celebration.Running)
+            {
+                _again = null;
+                Celebrate(scene, sceneryShown, seconds: 0f, grand: true);
+            }
 
             while (_scenes.Celebration.TakeCue(out CelebrationSound sound)) Play(sound);
         }

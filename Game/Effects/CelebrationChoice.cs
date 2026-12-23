@@ -14,5 +14,12 @@ namespace BS3D.Effects
         /// <param name="sceneryShown">Whether the Scenery row is on: with it off nothing of a scene's show would be seen.</param>
         internal static bool ByTheScene(SceneKind scene, bool backdropsBuilt, bool sceneryShown) =>
             backdropsBuilt && sceneryShown && SceneCatalog.CelebratesItself(scene);
+
+        /// <summary>
+        /// Whether the campaign's result page, which the finale held back (<c>CampaignFinalePage</c>), is owed the scene's show a
+        /// second time: the first went by behind the lettering's scrim, and the page's look up would rise to a roof at rest.
+        /// Not when the finale was skipped and the page came in the show's first half: what is left of it covers the look.
+        /// </summary>
+        internal static bool AgainOverThePage(bool running, float seconds, float length) => !running || seconds > 0.5f * length;
     }
 }

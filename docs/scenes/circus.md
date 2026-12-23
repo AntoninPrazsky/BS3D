@@ -33,7 +33,7 @@ A win here is the tent's own show in place of [the fireworks](../game-feedback/v
 | 6.5 to 9.7 | Every light back to rest |
 | to 15.6 | The last of the paper comes down in a tent at rest |
 
-**A finished chapter** has three rounds, 5000 pieces of paper against 2600, and the jets again at 9.1 s: 18.6 s. The campaign's own confetti falls over it when the campaign's last level stands here.
+**A finished chapter** has three rounds, 5000 pieces of paper against 2600, and the jets again at 9.1 s: 18.6 s. The campaign's own confetti falls over it when the campaign's last level stands here, and the show is given **twice**: once at the clear, behind the finale's lettering, and once more under the result page the finale held back (`VictoryCelebration.AgainOverThePage`), whose look up would otherwise rise to a tent at rest. A finale skipped in the show's first half gets no second one: what is left of the first covers the look.
 
 - **The show is a pure function of its second**, and every function of it is at rest at both ends. So nothing has to be put back: Next or Retry in the middle draws the next frame as a tent that never celebrated. Keep a new part of it that way; state of its own would need an ending for each way out.
 - **It begins `SCENE_SHOW_LEAD` before the result page, not at the clear**: through the drop cinematic and the volley the lens is on the drain and the gun, and seconds of light would be spent unseen. The first round is timed to the view from beside the gun and the later ones to the page's look up at the crown, which is why the jets burn only while the tub is in the frame.

@@ -31,6 +31,19 @@ namespace BS3D.Tests
             }
         }
 
+        /// <summary>
+        /// The campaign's result page comes after the finale: given the show again when it went by behind the lettering, and not
+        /// when the finale was skipped early, with enough of the first left for the page's look up.
+        /// </summary>
+        [Fact]
+        public void TheCampaignsPageIsGivenTheShowAgainOnlyWhenItMissedIt()
+        {
+            float length = new CircusCelebration(grand: true).Length;
+            Assert.True(CelebrationChoice.AgainOverThePage(running: false, 0f, 0f));
+            Assert.True(CelebrationChoice.AgainOverThePage(running: true, new CircusCelebration(grand: true).LightsEnd, length));
+            Assert.False(CelebrationChoice.AgainOverThePage(running: true, 4.5f, length));
+        }
+
         [Fact]
         public void TheClockRunsOnceStopsAtItsLengthAndSkipsNothingInAHitch()
         {

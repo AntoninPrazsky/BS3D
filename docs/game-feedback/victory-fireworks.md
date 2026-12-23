@@ -64,4 +64,4 @@ After: -20.6 LUFS short-term once the fanfare ended, -21.0 in the relaxed tail, 
 
 ## Checking it
 
-`celebrate` on the command line fires the display on the front end (the scene's own show in the big top; the `[celebration]` line says which) (clearing a level is the only thing that normally starts it and cannot be scripted); `level=<any> result celebrate` shows it over the result page. Judge it over a dark scene and a bright one: the play camera sees little of any display, because the shells burst above the frame it holds on the cluster. The display is random, so compare by contact sheet, never by one frame.
+`celebrate` on the command line fires the display on the front end, or the scene's own show in the big top (the `[celebration]` line says which): clearing a level is the only thing that normally starts either, and it cannot be scripted; `level=<any> result celebrate` shows it over the result page. Judge it over a dark scene and a bright one: the play camera sees little of any display, because the shells burst above the frame it holds on the cluster. The display is random, so compare by contact sheet, never by one frame.

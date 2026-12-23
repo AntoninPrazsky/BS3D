@@ -2042,11 +2042,13 @@ namespace BS3D
 
         /// <summary>
         /// The end of the campaign's finale (#880): the result page takes the finale's place on the stack, with the figures
-        /// the finale held back. A Replace of the finale itself (#576), so a stack that has already moved on drops it.
+        /// the finale held back. A Replace of the finale itself (#576), so a stack that has already moved on drops it. A
+        /// scene's own celebration (#1401), over behind the lettering, is given again for the page.
         /// </summary>
         internal void ShowResultAfterFinale(CampaignFinalePage finale)
         {
             _resultPage.Take(finale.Result);
+            _celebration?.AgainOverThePage(_scene, SceneryShown);
 
             _screens.Replace(finale, _resultPage);
         }
