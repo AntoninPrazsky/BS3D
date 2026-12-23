@@ -314,6 +314,15 @@ The owner's picture for the Big Top (2026-12-17): "something hidden that starts 
 - **To see and measure a state without playing to it**: `Research/Level-Length/drape/variants.py` writes the level with parts of the drum gone, one file a state, and the Game (`levelfile=`) and the rest report (`BS3D_REST_STRETCH=1`, `BS3D_SHOT_PUSH_LEVELS=<files>`) read those. ⚠ A file with a part hanging on nothing is lost at the line when it starts: the loader has no drop to resolve, so the loose part falls through.
 - **Measured** (617 balls, 42 groups, the lowest ball on level 8 of 18; 30 Hz): fifteen states at rest, none over 0.045 while the pole stands; with the pole shot first, everything on one block of the middle tier 0.088 and on one quarter 0.103 (at the glass, whose sockets keep the builder's spring), until the next shot at that block drops the lot. `--playfile=`, 16 deals: at 28 and at 31 shots with the glass every 6, 9 cleared in 26 shots (19 to 28), 6 lost at the line, 1 out of shots; at 36 and every 8, 13 cleared, 2 at the line. A shot's aftermath took the lowest ball down by up to 7.9 balls, eight such swings a deal: the line is where the level is lost. The sag gate, 0 of 5.
 
+## A weight on many cords (#1389)
+
+The prototype `Maypole` (`Tools/LevelGen/Designs/Prototype_Maypole.cs`, in no set, drawn for Bunting's place): a ball on eight cords from a ring on the glass, and under every cord a small ball on a thread.
+
+- ⚠ **Eight cords a full ball thick are a frame, and nothing swings.** At a half-thickness of 1.0 the play probe read no close call in sixteen deals and the line never nearer than 1.8; at 0.8 the ball leans and swings as cords go. Low small balls bring most of the close calls, as Bulb's do: four of the eight threads end over the net.
+- ⚠ **Swags hung between cords hide the cords.** The first draft had one between each two with a small ball in its middle: from the stand they stand in front of the cords, no air is left, and the whole reads as a jumble, though the probe cleared it well. Look at the first draft from the stand before measuring it.
+- ⚠ **Cords banded alike join where they meet.** Eight cords with the same colour lowest made one ring round the ball, and one shot took 43 % of the level. With the neighbours' bands swapped the best one to five shots take 8, 16, 25, 33 and 41 %.
+- **An eighth of a turn, half of it off the axes, is the one ring of eight whose cords are alike**: the lattice maps those bearings onto each other, so every cord has the same cells and takes the same share.
+
 ## Play order inside a block (#413)
 
 **Order is a question only playing can answer.** The owner's instruction: difficulty may trend up if hard and easy levels **alternate at a pleasant rhythm**; one run's luck can make a level easy or punishing; where a call is unclear, **ask**. The tool corroborates and never decides: **shots per group tracked felt difficulty**. A block's style is stated by its **first** level. Reordering rewrites `Levels.json` only.
