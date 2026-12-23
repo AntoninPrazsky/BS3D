@@ -50,7 +50,7 @@ float ConfettiFlutter;
 float ConfettiFlutterRate;
 float2 ConfettiDrift;
 
-//Half-extents of one piece in world units (x across the tumble axis, y along it), how fast it tumbles, and how close
+//Half-extents of one piece in world units (x along the tumble axis, y across it), how fast it tumbles, and how close
 //to the lens a piece may come before it is faded out rather than drawn across half the screen.
 float2 ConfettiSize;
 float ConfettiSpin;

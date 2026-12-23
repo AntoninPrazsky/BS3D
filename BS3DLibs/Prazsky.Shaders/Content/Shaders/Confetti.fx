@@ -44,8 +44,9 @@ float ConfettiFlutter;
 float ConfettiFlutterRate;
 float2 ConfettiDrift;
 
-//Half-extents of one piece in world units (x across the tumble axis, y along it), how fast it tumbles, and
-//how close to the lens a piece may come before it is faded out rather than drawn across half the screen.
+//Half-extents of one piece in world units (x along the tumble axis, the strip's length; y across it, its width:
+//ConfettiPaper.cs, the same cut as the big top's in CircusShow.fx), how fast it tumbles, and how close to the
+//lens a piece may come before it is faded out rather than drawn across half the screen.
 float2 ConfettiSize;
 float ConfettiSpin;
 float ConfettiNearFade;

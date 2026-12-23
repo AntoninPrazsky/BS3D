@@ -38,7 +38,7 @@ bool OtherPart(float3 at)
 float4 Spots[SPOT_COUNT * 3];
 
 float3 PaperLight;      //the light a piece is in outside the beams: the house's, dimmed as it is, and the bulbs'
-float2 PaperSize;       //half-extents of a piece, across its tumble axis and along it
+float2 PaperSize;       //half-extents of a piece: its length, along the axis it tumbles about, and its width (ConfettiPaper.cs)
 
 //How a piece falls: drag on the push the crown gave it, then its own slow terminal speed, wandering sideways as paper does. The
 //first is CircusShowParticles' too, which works out from it when each piece comes down
