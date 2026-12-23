@@ -20,6 +20,12 @@ Pravidla:
 
 ---
 
+## 2026-12-23 — #none bezpečnostní upozornění webu (domutils) — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
+
+- Dependabot 8 a 11 (`domutils`, jen nástroj na sestavení webu): Eleventy 3.1.6 -> 3.2.0, `semver` 7.8.6 a `ws` 8.23.4, výjimka pro `argparse` pryč. `npm audit` čistý, `_site` až na čas v patičce bajt po bajtu stejný.
+- ⚠ **Kdo web publikuje, pustí nejdřív `npm ci`:** `publish.ps1` instaluje, jen když `node_modules` chybí (`docs/website.md`).
+- Otevřené: `npx eleventy --serve` po uložení web přestaví, ale ze starého obsahu (stejně ve 3.1.6 i 3.2.0). Bez řádku, který v `eleventy.config.js` kopíruje `../Game/…`, funguje.
+
 ## 2026-12-23 — #1388 #1252 kontrola na NVIDIA před 0.8.0 — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
 
 - Druhý počítač majitele, `main` 996e88bb: 21 scén na Low a Ultra a Potato (město, polární záře) bez pádu, `nancheck` bez vadného texelu, ladicí vrstva D3D11 bez chyby v 55 bězích (`docs/rendering/strict-drivers.md`).
