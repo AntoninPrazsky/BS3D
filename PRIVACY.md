@@ -2,7 +2,7 @@
 
 What Bubble Shooter 3D sends over the internet, where it is kept and how to remove it. Last changed on 23 December 2026.
 
-**In short:** the game sends nothing until you give it a nickname, turn online scores on or send the author a note. With online scores on it sends your scores under that nickname, and counts of how the levels are played without it, to one server run by the game's author. **Remove scores** in the game's Settings deletes your scores.
+**In short:** the game sends nothing until you give it a nickname, turn online scores on or send the author a note. With online scores on it sends your scores, under that nickname, and counts of how each level is played, which carry no name, to one server run by the game's author. **Remove scores** in the game's Settings deletes your scores.
 
 ## Who runs it
 
@@ -52,7 +52,7 @@ Pressing Send is the consent for that one note, whether online scores are on or 
 - **Play counts and benchmark results**: kept. They name nobody.
 - **Notes**: until the author deletes them, or until you remove your scores if the note carried your id.
 - **The server's list of refused requests**, which can hold a player id, a hashed network address or a refused nickname: seven days in the database, and in the server's system log until its next restart.
-- **Backups**: the server's database is backed up every night. The copies are kept for 30 days, and some of them for up to about a year. A copy stored away from the server is encrypted before it leaves. The pictures sent with notes are backed up too, and the copy of a picture is deleted the night after its note.
+- **Backups**: the server's database is backed up every night. The copies on the server itself are kept for 30 days, and the further copies made of them for up to about a year. A copy stored in another place is encrypted before it leaves. The pictures sent with notes are backed up too, and the copy of a picture is deleted the night after its note.
 
 So a removed score is off the server at once and out of the last backup within about a year.
 

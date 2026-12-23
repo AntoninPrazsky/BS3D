@@ -19,7 +19,7 @@ namespace BS3D.Tests
     /// calls has a section on the page, and every field of what goes there has its word in that section. A new kind of
     /// submission, or a new field in one, fails here until the tables below, and the page with them, say what it is. The
     /// game's own short list (<c>OnlineScores.PrivacyList</c>, on Settings and About) is held to the page the same way,
-    /// by the words both must use.
+    /// by the words both must use and by having no word the page lacks.
     /// </summary>
     public class PrivacyPageTests
     {
@@ -171,6 +171,9 @@ namespace BS3D.Tests
             ["Benchmark"] = (Benchmark, new[] { "The benchmark", "runs only with online scores on", "its figures", "without your id or" }),
         };
 
+        /// <summary>The list's words that say nothing of what is sent, so the page need not have them.</summary>
+        private static readonly string[] Filler = { "all", "find", "specification" };
+
         #endregion
 
         [Fact]
@@ -230,6 +233,21 @@ namespace BS3D.Tests
                     + $"Bring the words here, and \"{section}\" in PRIVACY.md, up to date with it");
                 Assert.True(unsaid.Length == 0,
                     $"\"{section}\" in PRIVACY.md does not say what the list's line \"{label}\" says: {string.Join("; ", unsaid)}");
+            }
+        }
+
+        [Fact]
+        public void The_games_list_says_nothing_the_page_does_not()
+        {
+            //The rows above find a word gone, not one added: "your country" put into the line on what the server adds, which
+            //no field of the game's knows of, would pass them. A word the whole page lacks is a thing the page does not say
+            HashSet<string> said = Words(Page).ToHashSet();
+
+            foreach ((string label, string text) in List)
+            {
+                string[] unsaid = Words(text).Where(word => word.Length > 2 && !said.Contains(word)).Except(Filler).ToArray();
+                Assert.True(unsaid.Length == 0,
+                    $"The list's line \"{label}\" (OnlineScores.PrivacyList) says what PRIVACY.md does not: {string.Join(", ", unsaid)}");
             }
         }
 
@@ -297,6 +315,9 @@ namespace BS3D.Tests
         //Whole words, so that "time" is not found in "times"
         private static string[] Missing(string text, IEnumerable<string> words) =>
             words.Distinct().Where(word => !Regex.IsMatch(text, $@"(?<!\w){Regex.Escape(word)}(?!\w)")).ToArray();
+
+        private static IEnumerable<string> Words(string text) =>
+            Regex.Matches(text.ToLowerInvariant(), @"\w+").Select(match => match.Value);
 
         /// <summary>What stands under a heading of the page, up to the next one.</summary>
         private static string Section(string page, string heading)

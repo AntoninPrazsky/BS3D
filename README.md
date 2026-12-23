@@ -36,10 +36,10 @@ plainer graphics tier, Potato: no shadows and no post effects, but every chapter
 Progress and settings live in `~/.local/share/BS3D`. Older Raspberry Pi models have not been tried.
 
 **Online scores.** Every level has an online leaderboard, this month's and all time. They are optional: the game
-asks for a nickname on its first launch, and entering one turns them on; **Skip** leaves them off, and nothing is
-sent while they are off. **Settings** > ONLINE turns them on or off at any time, and **Remove scores** there deletes
-your scores from the server. What is sent, where it is kept, for how long and how to remove it is in
-[PRIVACY.md](PRIVACY.md).
+asks for a nickname on its first launch, and entering one turns them on; **Skip** leaves them off, and no score
+or play count is sent while they are off. **Settings** > ONLINE turns them on or off at any time, and **Remove
+scores** there deletes your scores from the server. What is sent, where it is kept, for how long and how to remove
+it is in [PRIVACY.md](PRIVACY.md).
 
 The game's website is **https://bs3d.winphonew.eu**.
 
