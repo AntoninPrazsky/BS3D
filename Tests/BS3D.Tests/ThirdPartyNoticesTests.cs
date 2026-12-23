@@ -109,15 +109,15 @@ namespace BS3D.Tests
         [InlineData("Game", "THIRD-PARTY-NOTICES.txt")]
         [InlineData("README.md")]
         [InlineData("Web", "src", "_includes", "base.njk")]
-        public void The_ACE_Music_credit_stays_where_its_licence_asks_for_it(params string[] file)
+        public void The_ACE_Music_credit_stays_where_the_owner_keeps_it(params string[] file)
         {
-            //Section 3 of the ACE Music v1 Flash licence: the text "ACE Music" with its address on the product's about
-            //page and on its download and project pages. Whether it binds a game that ships only recordings is an open
-            //question (#1366); the owner credits it either way, and never on the gameplay screen
+            //A courtesy and not a duty: ACE Music answered on 2026-12-23 that section 3 of the v1 Flash licence asks no
+            //link of a game that ships only finished recordings, the Jukebox included (#1366). The owner keeps the credit
+            //where it stands, and adds none to the Jukebox or the gameplay screen
             string text = Repository.Text(file);
 
             Assert.True(text.Contains("ACE Music", StringComparison.Ordinal) && text.Contains("acemusic.ai", StringComparison.Ordinal),
-                $"{string.Join('/', file)} no longer names ACE Music with acemusic.ai, which the model's licence asks for (#1366)");
+                $"{string.Join('/', file)} no longer names ACE Music with acemusic.ai, a credit the owner keeps (#1366)");
         }
 
         [Fact]

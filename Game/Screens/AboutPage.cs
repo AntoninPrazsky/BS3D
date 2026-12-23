@@ -81,8 +81,9 @@ namespace BS3D.Screens
 
         private const string REPOSITORY = "https://github.com/AntoninPrazsky/BS3D";
 
-        //The credit the ACE Music V1 Flash licence asks of a product that uses its model (section 3): the text "ACE Music"
-        //linked to its site, the address spelled out where a click cannot open it (#1364, #1366)
+        //The credit of the model that rendered the newer music: the text "ACE Music" linked to its site, the address spelled
+        //out where a click cannot open it (#1364). A courtesy the owner keeps, not a duty: ACE Music answered on 2026-12-23
+        //that section 3 of the Flash licence asks no link of a game that ships only finished recordings (#1366)
         private const string ACE_MUSIC = "https://acemusic.ai";
         private const string ACE_MUSIC_LABEL = "ACE Music: acemusic.ai";
 
@@ -508,7 +509,7 @@ namespace BS3D.Screens
 
         /// <summary>
         /// The repository — a real menu entry (#463) rather than a label a pointer could reach and a pad could not — the
-        /// music model's site, which its licence asks to be credited with a link (ACE Music, #1364), and the way to the author
+        /// music model's site, credited with a link by the owner's choice (ACE Music, #1364, #1366), and the way to the author
         /// (#813): the main menu has no ninth entry (#704), and About is where a player looks for who made the game. Extras has
         /// the note entry too; in a level it is the pause menu's.
         /// </summary>

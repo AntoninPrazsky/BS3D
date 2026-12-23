@@ -20,6 +20,12 @@ Pravidla:
 
 ---
 
+## 2026-12-23 — #1366 ACE Music odpověděl: odkaz ve hře být nemusí — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
+
+- Podpora ACE Music majiteli odpověděla: hra obsahuje jen hotové nahrávky a model nenese ani nespouští, takže oddíl 3 licence Flash ve hře odkaz nežádá, ani na Jukeboxu. Stávající uvedení může zůstat.
+- majitel: **do Jukeboxu ho dávat nebudeme, stačí About.** Řádek na Jukeboxu tedy už není podmínkou 0.8.0; README, web a soupis licencí zůstávají, jak jsou.
+- Issue zavřené. Věta na itch.io při nahrání 0.8.0 je na #1388.
+
 ## 2026-12-23 — #1389 Maypole v sadě — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
 
 - Maypole je level 55 místo Buntingu (36 ran, sklo po 7): koule na osmi provazech a pod každým malá koule na niti. Juggler a Trapeze se posunuly na 53 a 54.
