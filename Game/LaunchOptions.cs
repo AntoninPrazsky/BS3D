@@ -797,7 +797,8 @@ namespace BS3D
             Row.Text("gpumissing", (o, v) => o.GpuMissing = v),
             //"celebrate" fires the victory display at startup. Clearing a level is the only thing that
             //normally starts it, and clearing one cannot be scripted, so without this the fireworks can be
-            //neither screenshotted nor measured — the same reason autoshoot and aimshoot exist.
+            //neither screenshotted nor measured — the same reason autoshoot and aimshoot exist. In a scene that
+            //celebrates a win itself (#1401, the big top) it begins that show instead.
             Row.Flag("celebrate", o => o.Celebrate = true),
             //"confetti" starts the campaign's closing fall (#215) — one step further along that reasoning
             //than "blockdone": a block milestone needs ten levels played, this needs the whole campaign.

@@ -60,7 +60,7 @@ namespace BS3D.Screens
         /// <summary>The share of its own speed the orbit goes round at now: 1 until the lens has begun to wander.</summary>
         public float Pace => _pace.Value;
 
-        /// <summary>Drifts on by <paramref name="elapsed"/> seconds; <paramref name="skyLit"/> while fireworks fly.</summary>
+        /// <summary>Drifts on by <paramref name="elapsed"/> seconds; <paramref name="skyLit"/> while the win is celebrated overhead: fireworks, or the scene's own show (#1401).</summary>
         public void Update(float elapsed, bool skyLit)
         {
             _pitch.Range(skyLit ? LIT_LOW : DARK_LOW, skyLit ? LIT_HIGH : DARK_HIGH);

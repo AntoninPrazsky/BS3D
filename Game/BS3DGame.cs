@@ -210,6 +210,9 @@ namespace BS3D
         //covers the gameplay screen, which is exactly when the player is watching it.
         private Fireworks _fireworks;
 
+        //Which of the two a won level gets, the fireworks or the scene's own show (#1401)
+        private VictoryCelebration _celebration;
+
         //The campaign's closing confetti (#215), on the frame for the same reason and alongside the display
         //rather than instead of it: finishing the whole set is the one ending that gets both.
         private Confetti _confetti;
@@ -258,14 +261,23 @@ namespace BS3D
         internal GamepadRumble Rumble => _audioDirector?.Rumble;
 
         /// <summary>
-        /// The victory display. On the host rather than on the session because a cleared level puts the result
-        /// screen over the session, and what the session goes on running under that page is its world alone
-        /// (#241) — see <see cref="Fireworks"/>.
+        /// The celebration of a won level: the fireworks, or the scene's own show where it has one (#1401). On the host rather
+        /// than on the session because a cleared level puts the result screen over the session, and what the session goes on
+        /// running under that page is its world alone (#241) — see <see cref="VictoryCelebration"/>.
         /// </summary>
-        internal Fireworks Fireworks => _fireworks;
+        internal VictoryCelebration Celebration => _celebration;
 
         /// <summary>
-        /// The campaign's closing confetti (#215). On the host for the reason <see cref="Fireworks"/> is, and
+        /// Celebrates a win in the scene that is drawn: <see cref="VictoryCelebration.Celebrate"/>, whose times these are.
+        /// </summary>
+        internal void CelebrateWin(float seconds, float delay = 0f, float openingSeconds = 0f, bool grand = false) =>
+            _celebration?.Celebrate(_scene, SceneryShown, seconds, delay, openingSeconds, grand);
+
+        /// <summary>Whether the scene that is drawn would celebrate a win itself (#1401).</summary>
+        internal bool SceneCelebratesItself => _celebration?.ByTheScene(_scene, SceneryShown) == true;
+
+        /// <summary>
+        /// The campaign's closing confetti (#215). On the host for the reason <see cref="Celebration"/> is, and
         /// separate from it because the campaign's ending is a different <i>kind</i> of celebration rather than
         /// a bigger one — see <see cref="Confetti"/>.
         /// </summary>
@@ -1918,6 +1930,7 @@ namespace BS3D
             //The victory display. Its one static buffer is built here too, so a cleared level costs nothing
             //but a handful of uniforms.
             _fireworks = new Fireworks(GraphicsDevice, Content.Load<Effect>("Shaders/Fireworks"), _audioDirector.Sfx);
+            _celebration = new VictoryCelebration(_fireworks, _sceneRenderer);
 
             //And the campaign's confetti, whose one static buffer is built here for the same reason (#215).
             _confetti = new Confetti(GraphicsDevice, Content.Load<Effect>("Shaders/Confetti"));
@@ -2499,7 +2512,7 @@ namespace BS3D
             //own covered frame runs the world and nothing else (#241), and Main Menu tears the session down
             //while the display is still going. Driven off the frame's own elapsed time rather than a play
             //clock, so it does not stop when the game does.
-            _fireworks?.Update(elapsed);
+            _celebration?.Update(elapsed, SceneryShown);
             _confetti?.Update(elapsed);
             _trophy?.Update(elapsed);
 

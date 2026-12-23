@@ -152,6 +152,14 @@ namespace Prazsky.Core.Render
         }
 
         /// <summary>
+        /// How long the scene's own celebration of a won level runs, in seconds (#1401), a longer one for a finished chapter
+        /// (<paramref name="grand"/>) if the scene wants it; 0, the default, for a scene without one, whose wins the host's
+        /// fireworks answer. A scene that answers more than 0 says so in <see cref="SceneCatalog"/> too, draws its show off
+        /// <see cref="BackdropServices.Celebration"/>, and stands at rest at both ends of it.
+        /// </summary>
+        public virtual float CelebrationSeconds(bool grand) => 0f;
+
+        /// <summary>
         /// The sun the scene states for itself (<see cref="SceneRenderer.TryGetSunDirection"/>) over the dome's
         /// and the shared domeless one; false takes one of those. Only the Moon and the Big Top state one.
         /// </summary>
@@ -355,6 +363,12 @@ namespace Prazsky.Core.Render
         /// caller's: whatever depth the backdrop writes then stays in that target and never reaches the scene's.
         /// </summary>
         public bool ShadingAtDisplayResolution { get; set; }
+
+        /// <summary>
+        /// The clock of the celebration of a won level (#1401), at rest unless the host began one. A backdrop asks
+        /// <see cref="SceneCelebration.RunsIn"/> with its own kind and reads the seconds; it never writes it.
+        /// </summary>
+        public SceneCelebration Celebration { get; } = new();
 
         /// <summary>
         /// The renderer's seed offset (its constructor's <c>seedOffset</c>): what every seeded arrangement adds to its

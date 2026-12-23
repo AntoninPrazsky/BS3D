@@ -891,11 +891,13 @@ namespace BS3D.Screens
             //moment it is celebrating instead of following it. It runs on the host, so it carries on over the
             //result screen and the released camera swings through it (see Fireworks).
             //
+            //A scene that celebrates a win itself (#1401, the big top) waits for the lens instead: see StepSceneShow.
+            //
             //A finished block takes a LONGER OPENING BARRAGE rather than a longer display: the density is already
             //at its maximum in the opening, and that is the part the player is watching — by the time it eases
             //off they are reading their score. See Fireworks.Celebrate's own remarks.
-            Game.Fireworks?.Celebrate(CELEBRATION_SECONDS, CELEBRATION_DELAY,
-                _blockCompleted ? BLOCK_CELEBRATION_OPENING : 0f);
+            _sceneShowPending = Game.SceneCelebratesItself;
+            if (!_sceneShowPending) Celebrate(CELEBRATION_DELAY);
 
             //And the confetti, but only for the campaign's own ending (#215). This is the one beat that is not
             //a dial on the display: #184 had already established that a celebration is made to read as BIGGER
@@ -915,6 +917,22 @@ namespace BS3D.Screens
             //above does not cut this off. A finished block takes it at full intensity whatever the last level
             //scored, because the milestone is the chapter and not that level.
             Game.Music?.PlayVictory(_run.Score.Score, grand: _blockCompleted);
+        }
+
+        private void Celebrate(float delay) => Game.CelebrateWin(CELEBRATION_SECONDS, delay,
+            _blockCompleted ? BLOCK_CELEBRATION_OPENING : 0f, grand: _blockCompleted);
+
+        /// <summary>
+        /// Begins the scene's own celebration (#1401) once the cleared beat's countdown is down to
+        /// <see cref="SCENE_SHOW_LEAD"/>. Asked again of the scene that is drawn by then, so one changed from the pause menu
+        /// meanwhile gets what it would have had.
+        /// </summary>
+        private void StepSceneShow()
+        {
+            if (!_sceneShowPending || _volleyPending || _clearedCountdown > SCENE_SHOW_LEAD) return;
+
+            _sceneShowPending = false;
+            Celebrate(0f);
         }
 
         /// <summary>
@@ -1543,6 +1561,7 @@ namespace BS3D.Screens
                     //standing would play with no readout at all — and the milestones with it, or a Retry after a
                     //block milestone would celebrate the chapter a second time.
                     _clearedCountdown = 0f;
+                    _sceneShowPending = false;
                     _pendingFailure = LevelFailure.None;
                     _blockCompleted = false;
                     _campaignCompleted = false;

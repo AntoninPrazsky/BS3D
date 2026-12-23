@@ -113,6 +113,10 @@ namespace Prazsky.Core.Render
         //overcast step in between re-derives the scene's rig at the same moment rather than at zero.
         private float _sceneClock;
 
+        //Whether the last step found the scene's own celebration on (StepSceneLight): the step after it ends has to re-derive the
+        //rig once more, or the scene stays at whatever light the show was stopped at
+        private bool _celebrated;
+
         /// <param name="sceneRenderer">The scene renderer whose <c>TryGetLightRig</c> is consulted, or null for
         /// a caller with no scenes. All three executables have one, the map editor included — a level sets its
         /// scene from its own config, and previewing a sky-replacing level under the wrong sun is the one thing
@@ -278,7 +282,8 @@ namespace Prazsky.Core.Render
         /// Steps a scene rig that moves with time — the aurora's, whose back light follows its curtains' breath (#963,
         /// <see cref="SceneRenderer.AnimatesLightRig"/>) — and says whether the rig changed. Call it every
         /// frame; when it returns true, push the rig to the renderers again exactly as after
-        /// <see cref="SetSky"/>. For every other scene it is one static test and returns false.
+        /// <see cref="SetSky"/>. A scene's own celebration of a won level (#1401, <see cref="SceneCelebration"/>) moves its rig
+        /// too, for as long as it runs and one step after. For every other scene it is two tests and returns false.
         /// <para>
         /// <b>A bool rather than a re-push in here</b>, because which renderers take part is each caller's
         /// (see the class doc), and because the scene steps its rig rather than sliding it: the answer is
@@ -290,8 +295,10 @@ namespace Prazsky.Core.Render
         /// drawn on, or the island's light and the sky above it fall out of step.</param>
         public bool StepSceneLight(float wallClock)
         {
-            if (!SceneRenderer.AnimatesLightRig(_scene)) return false;
+            bool celebrating = _sceneRenderer?.Celebration.RunsIn(_scene) == true;
+            if (!SceneRenderer.AnimatesLightRig(_scene) && !celebrating && !_celebrated) return false;
 
+            _celebrated = celebrating;
             _sceneClock = wallClock;
 
             Vector3 key = KeyTint, back = BackTint, sky = SkyAmbient, ground = GroundAmbient;
