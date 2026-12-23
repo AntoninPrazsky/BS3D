@@ -20,8 +20,8 @@ namespace BS3D.Screens
     /// <para>
     /// <b>Five pages behind one menu entry (#807, #1034)</b>, the owner's "nobody reads that much text": the two columns of
     /// #463 had grown to some 160 words of running text plus the privacy sentence, in one face, one colour, with nothing to
-    /// say where to start. About opens on what the game is; then what online scores send (#1034), what it is built on and
-    /// what it was made with; and <b>the player last</b>, the owner's ruling (2026-10-12): it is a small easter egg, waiting
+    /// say where to start. About opens on what the game is and the address to write to (#1400); then what online scores
+    /// send (#1034), what it is built on and what it was made with; and <b>the player last</b>, the owner's ruling (2026-10-12): it is a small easter egg, waiting
     /// at the end for whoever turns that far. <b>What each page holds, in what order, is <see cref="AboutCopy.Pages(string)"/></b>, and this page
     /// sets every block it is handed (<see cref="BuildBody"/>), so the test that holds the words to the typesetting rules,
     /// the credits to the full list and the player to the last page reads what is drawn.
@@ -407,6 +407,10 @@ namespace BS3D.Screens
                         body.Widgets.Add(BuildLinks());
                         break;
 
+                    case AboutCopy.BlockKind.Contact:
+                        body.Widgets.Add(ContactEntry(block.Text));
+                        break;
+
                     default:
                         throw new InvalidOperationException($"About has no way to set a {block.Kind} block (page {page + 1})");
                 }
@@ -528,6 +532,18 @@ namespace BS3D.Screens
         }
 
         /// <summary>
+        /// The author's e-mail address (#1400), a real menu entry as the repository is: a press opens a message to it in the
+        /// player's own mail program and sends nothing, and where there is none the entry's text is the address, to be copied
+        /// off the screen.
+        /// </summary>
+        private Widget ContactEntry(string address)
+        {
+            Button entry = MenuButton(address, () => OpenAddress("mailto:" + address));
+            entry.HorizontalAlignment = HorizontalAlignment.Center;
+            return entry;
+        }
+
+        /// <summary>
         /// A credit list: what is credited in the bright type, what it does beside it in the body grey, two columns at the
         /// small face's prose pitch. The names' column is as wide as the widest name, measured; what it does is set as prose
         /// in what is left of the measure, so a long one breaks as a paragraph does.
@@ -572,8 +588,8 @@ namespace BS3D.Screens
         }
 
         /// <summary>
-        /// Hands an address to whatever the desktop registered for it (#463) — the click a real menu entry gives for
-        /// free, which the address written out as a plain label never could.
+        /// Hands an address, a page's or a <c>mailto:</c>, to whatever the desktop registered for it (#463) — the
+        /// click a real menu entry gives for free, which the address written out as a plain label never could.
         /// </summary>
         private static void OpenAddress(string address)
         {
