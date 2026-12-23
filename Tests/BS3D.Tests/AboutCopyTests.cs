@@ -46,8 +46,8 @@ namespace BS3D.Tests
                 checkedStrings++;
             }
 
-            //Four names, four blocks of prose and two credit lists: an accessor that came back short would pass the loop
-            Assert.True(checkedStrings >= 8 + 2 * (AboutCopy.Libraries(Parse(build)).Length + AboutCopy.GENERATED.Length),
+            //Five names, five blocks of prose, the address and two credit lists: an accessor that came back short would pass the loop
+            Assert.True(checkedStrings >= 11 + 2 * (AboutCopy.Libraries(Parse(build)).Length + AboutCopy.GENERATED.Length),
                 $"only {checkedStrings} strings came back from AboutCopy.Copy");
         }
 
@@ -148,7 +148,7 @@ namespace BS3D.Tests
         {
             foreach (AboutCopy.Block block in AboutCopy.Pages(TITLE).SelectMany(page => page.Blocks))
             {
-                bool text = block.Kind is AboutCopy.BlockKind.Line or AboutCopy.BlockKind.Paragraph;
+                bool text = block.Kind is AboutCopy.BlockKind.Line or AboutCopy.BlockKind.Paragraph or AboutCopy.BlockKind.Contact;
                 bool credits = block.Kind == AboutCopy.BlockKind.Credits;
 
                 Assert.Equal(text, !string.IsNullOrWhiteSpace(block.Text));

@@ -63,8 +63,9 @@ namespace BS3D.Screens
         internal override bool CanGoBack => false;
         internal override bool DimsFrame => false;
 
-        //The front end rests its entries almost to nothing — big unplated type needs no slab, and the six grey
-        //bars over the turning scene were the point of the complaint. See BS3DGame.MENU_FRONT_BUTTON.
+        //The front end's own rest: there is no plate and no scrim here, so the slab alone holds the type over a sunlit
+        //cloud, and it is black and only as opaque as that takes, so the turning scene still shows through it (#1397).
+        //See BS3DGame.MENU_FRONT_BUTTON.
         internal override IBrush EntryRestBrush => BS3DGame.MENU_FRONT_BUTTON_BRUSH;
 
         protected override Widget BuildTree()

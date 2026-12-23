@@ -44,14 +44,6 @@ namespace BS3D.Screens
     /// </summary>
     internal sealed class MenuGun : IStandingGun
     {
-        //Which way round the island it stands: towards -X, and the same for every map so the picker's changing the preview never
-        //moves it. A session parks its gun towards +Z (behind it is the play camera), and that is where the menu's lens stands
-        //after a level, while at launch it stands at +X. -X is opposite the launch lens and a quarter turn from the other, so the
-        //first frames of the wide turn - the ones a player meets the menu in - show the gun across the funnel and not under the
-        //lens, where an ultrawide window crops it at the foot of the frame (photographed, 3840x1600: the carriage cut off with
-        //the gun 70 degrees off the lens, whole at 135). On an axis, so the fit's rest radius is the one a session gets for it.
-        private static readonly float BEARING = MathF.PI;
-
         private readonly BS3DGame _game;
         private readonly Random _random = new();
 
@@ -96,8 +88,12 @@ namespace BS3D.Screens
             _floorY = offset.Y;
             _topY = GameplayScreen.FramedTopYFor(ceilingCentreY, offset.Y);
 
+            //Towards +Z, where a gun is made and where a level starts it (Cannon.Restart), and nothing here turns it (#1398): the
+            //flat levels are drawn to be seen from there, so from any other bearing the gun aims at a sheet's edge. It is the lens
+            //that is placed for the gun, not the gun for the lens: the front end opens across the drain from it
+            //(GunPass.OpeningBearing) and keeps it whole when the turn brings it to the near rim (GunPass.AimDrop). The same
+            //bearing for every map, so the picker's changing the preview never moves it.
             _cannon = GameplayScreen.NewCannon();
-            _cannon.OrbitToFace(new Vector3(MathF.Cos(BEARING), 0f, MathF.Sin(BEARING)));
             Fit();
 
             _colours = ColoursOn(map);

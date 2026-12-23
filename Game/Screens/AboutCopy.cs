@@ -39,14 +39,17 @@ namespace BS3D.Screens
             /// <summary>A credit list, what is credited beside what it does: <see cref="Block.Credits"/>.</summary>
             Credits,
 
-            /// <summary>MonoGame's and BepuPhysics' own logos, side by side (#951).</summary>
+            /// <summary>MonoGame's and BepuPhysics' own logos, side by side (#951), each a link to its project's page (#1399).</summary>
             Logos,
 
             /// <summary>The original score's player: the piece's name, the spectrum, Play and Next.</summary>
             Player,
 
-            /// <summary>The repository's entry and the way to the author (#813).</summary>
+            /// <summary>The links to the repository and ACE Music (#1399), and the way to the author (#813).</summary>
             Links,
+
+            /// <summary>The author's e-mail address, a link that opens a message to it (#1400): <see cref="Block.Text"/>.</summary>
+            Contact,
         }
 
         /// <summary>One block of a page: its kind, and the text or the credits the kind sets (null where it sets neither).</summary>
@@ -56,14 +59,19 @@ namespace BS3D.Screens
         internal readonly record struct Page(string Title, Block[] Blocks);
 
         /// <summary>
-        /// The pages, in the order they turn: what the game is, what online scores send (#1034), what it is built on, what it
-        /// was made with (the repository and the way to the author under it), and <b>the player last</b> — the owner's
-        /// ruling (2026-10-12): it is a small easter egg, waiting at the end for whoever turns that far, so About opens on
-        /// what the game is. <paramref name="title"/> is the game's name as the page says it (<c>BS3DGame.GAME_TITLE</c>).
+        /// The pages, in the order they turn: what the game is and where to write for an answer (#1400), what online scores
+        /// send (#1034), what it is built on, what it was made with (the repository and the note to the author under it), and
+        /// <b>the player last</b> — the owner's ruling (2026-10-12): it is a small easter egg, waiting at the end for whoever
+        /// turns that far, so About opens on what the game is. <paramref name="title"/> is the game's name as the page says it
+        /// (<c>BS3DGame.GAME_TITLE</c>).
         /// <para>
         /// The privacy list stood under what the game is until #1034 set it as Settings sets it, its labels in a column of
         /// their own: at the prose measure that is some fourteen lines, and with the paragraph over them the page ran Back
         /// off a 1600x900 window (photographed). One idea a page, as #807 has it, so the list has its page.
+        /// </para>
+        /// <para>
+        /// The address stands on page one because the page with the note's entry on it is the tallest and has no line left at
+        /// 1600x900, and page one, the shortest, has: every page is drawn in the tallest's frame, so it costs no height.
         /// </para>
         /// </summary>
         internal static Page[] Pages(string title) => Pages(title, ThisBuild);
@@ -71,7 +79,10 @@ namespace BS3D.Screens
         /// <summary>The pages as <paramref name="build"/> shows them, so a test on any one system can read all three.</summary>
         internal static Page[] Pages(string title, Build build) => new Page[]
         {
-            new("THE GAME", new Block[] { new(BlockKind.Paragraph, Game(title)) }),
+            new("THE GAME", new Block[]
+            {
+                new(BlockKind.Paragraph, Game(title)), new(BlockKind.Paragraph, CONTACT), new(BlockKind.Contact, CONTACT_ADDRESS),
+            }),
             new("PRIVACY", new Block[] { new(BlockKind.Privacy) }),
             new("BUILT ON", new Block[]
             {
@@ -98,6 +109,22 @@ namespace BS3D.Screens
             title.Replace(' ', SpaceWrap.TIE) + " is a 3D arcade puzzle. Aim, match, and collapse colour clusters hanging beneath "
             + "a glass ceiling. Matching three or more drops them — severing everything anchored below. The first chapter "
             + "teaches the controls as you play.";
+
+        /// <summary>
+        /// The game's contact address (#1400), <b>the one definition in the game</b>. The website has its own in
+        /// <c>Web/src/_data/site.json</c> (<c>contact</c>) and <c>PRIVACY.md</c> writes it out, since neither can read this;
+        /// <c>ContactAddressTests</c> holds the two to it.
+        /// </summary>
+        internal const string CONTACT_ADDRESS = "bs3d@winphonew.eu";
+
+        /// <summary>
+        /// Over the address: what it is for beside Write to the Author (<c>BS3DGame.NOTE_ENTRY</c>). A note is the quick way,
+        /// from inside the game with a picture of the moment, and carries no address, so nobody can answer it; an e-mail is
+        /// the way to an answer.
+        /// </summary>
+        internal const string CONTACT =
+            "Something to say? Write to the Author, in the pause menu and in Extras, sends a note with a picture of the game. "
+            + "The author has no way to answer a note, so if you want an answer, send an e-mail:";
 
         /// <summary>Over the libraries: the one thing about how it is built that a player can see.</summary>
         internal const string BUILT_ON =
@@ -166,7 +193,7 @@ namespace BS3D.Screens
         /// What was generated locally, and what for. Stable Audio 3 Small-SFX made every recording in <c>Game/Sfx</c> (#482,
         /// the fanfares included) and was missing here until #1256, so this list and the itch.io page's AI disclosure did
         /// not say the same thing. ACE Music V1 Flash rendered the recordings regenerated since #1364, ACE-Step 1.5 the rest,
-        /// so both stay; the "ACE Music" link is the page's second link (<c>AboutPage.BuildLinks</c>), and
+        /// so both stay; the "ACE Music" link is the page's second link (<see cref="PageLinks.AceMusic"/>), and
         /// never on the gameplay screen (the owner, 2026-12-13; its authors ask for none in the game, 2026-12-23). Every model here whose output ships has a row in the
         /// notices' Generated content section, with its licence (<c>ThirdPartyNoticesTests</c>, #1366): the last line,
         /// the development tools, is the one that has none, and the test tells it by the words of its role.

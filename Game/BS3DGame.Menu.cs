@@ -158,6 +158,9 @@ namespace BS3D
         //have the room
         private const float FOCUS_PROMPT_MIN_SHARE = 0.45f;
 
+        //Between a link's slab, or its words on it, and the prompt beside them, in design units (#1399)
+        private const int LINK_PROMPT_GAP = 12;
+
         //The pad's buttons any one of which says the hand is on the pad (#799). The sticks and the triggers are read past
         //their dead zones beside these.
         private static readonly Buttons[] PROMPT_PAD_BUTTONS =
@@ -248,8 +251,9 @@ namespace BS3D
 
         //ANOTHER, the owner's call too (#813, 2026-10-07): the entry that writes to the author is sea teal, "so a player
         //notices it". It is one entry wherever it stands (the pause, About, Extras) and the hue is what says it is not one
-        //more grey control but an invitation. Bright enough to hold on the front end's near-transparent slab over a scene
-        //(Extras), where the other two are never drawn.
+        //more grey control but an invitation. Extras is where it is hardest to read: there it stands on no plate but on the
+        //front end's slab straight over the sky, and being darker than the near-white type it is the ink MENU_FRONT_BUTTON's
+        //opacity is set by (#1397). A darker teal needs a darker slab.
         internal static readonly Color MENU_TEXT_NOTE = new(86, 226, 210);
 
         //The ONE deliberate exception to the greyscale rule above: the star rating (#139). Three things make
@@ -350,22 +354,25 @@ namespace BS3D
         private static readonly Color MENU_BUTTON_OVER = new(104, 104, 104, 230);   //grey 116, 90 %
         private static readonly Color MENU_BUTTON_PRESSED = new(132, 132, 132, 240);//grey 140, 94 %
 
-        //The front end alone drops its REST slab almost to nothing. The three tones above earn their keep on a
-        //PLATE — every settings value, both pickers' entries and About's link sit on one, and a slab has to
-        //stand a clear step off the plate's own tone to read as a control on it — but the front end has neither
-        //a plate nor small print: its entries are the game's name's own Anton at 108, and that type holds itself
-        //over any backdrop exactly as the unplated title does two corners away. So the six grey bars #217
-        //stacked over the turning scene were legibility the front end paid for and did not spend. The rest slab
-        //is kept only as a whisper for the hover to lift from; the resting entry is all but the label alone.
-        //Pure transparency (RGB 0) so it only darkens and never milks a bright sky, and hover and pressed stay
-        //the SHARED tones below, so pointing at a front-end entry still lifts the same slab every other page shows.
-        //#247 took it down again, from 40: the owner played the ~16 % version and it still read as a plate. The
-        //ask was "very, very, very transparent — almost invisible, just a hint that a control is there", and
-        //7 % is that. Note the issue's own body cites grey 73 at 75 % and Menu.cs:185 — that is MENU_BUTTON
-        //above, the brush every OTHER page uses, and editing it would have changed settings, both pickers and
-        //the pause, which #216 explicitly rules out. The front end got its own rest brush the day before that
-        //issue was filed, so this is a second pass on this constant rather than the first on that one.
-        private static readonly Color MENU_FRONT_BUTTON = new(0, 0, 0, 18);         //black, ~7 % — a hint, not a plate
+        //The front end's REST slab (the main menu and Extras, #1397): black that blocks 63 % and adds nothing, so a bit over
+        //a third of the scene shows through every entry. Those two pages have no plate and no scrim, their entries stand
+        //straight on the moving scene, and the scene may be a sunlit cloud: the owner, 2026-12-22, "the background of the
+        //entries should be less transparent, the white texts are hard to read against clouds". Large type does not hold
+        //itself: on the 7 % this slab was, white over a cloud measured 1.3:1 and the teal entry 0.9:1.
+        //
+        //Three things set the figure, and all of them are worst over a WHITE backdrop, so what holds there holds over any
+        //scene, dome and hour (MenuFrontSlabTests keeps the arithmetic):
+        //
+        //  · 4:1 for the darkest ink that stands on it, MENU_TEXT_NOTE's teal, which needs alpha 160 over pure white. The
+        //    near-white entries alone would do with 135; one tone for the column and for both pages is the point of a slab.
+        //  · Black and not a grey: at a given contrast the slab that adds no light of its own blocks the least of the scene
+        //    (MENU_PLATE's grey 50 would need 78 % for what this does at 63), and the scene is what the front end is there to show.
+        //  · The step up to MENU_BUTTON_OVER, which adds light: 104 grey levels over a black scene and still 34 over a white
+        //    one. At 135 it would be 9 there, and the hovered entry would be told by nothing.
+        //
+        //MENU_BUTTON, which every other page rests on, holds on a plate; over a white scene the teal is 2.8:1 on it. Hover and
+        //pressed stay the shared tones.
+        private static readonly Color MENU_FRONT_BUTTON = new(0, 0, 0, 160);        //black, 63 %
 
         //THE GLASS (#1305). ⚠ Declared before every brush made of it: a static field is initialized in the order it is
         //written, so a brush built above its colours is built with them still transparent, and draws no edge at all.
@@ -441,10 +448,11 @@ namespace BS3D
             new RoundedBrush(MENU_BUTTON_PRESSED, MENU_CONTROL_RADIUS, MENU_EDGE_TOP, MENU_EDGE_BOTTOM);
 
         //The front end's own rest brush, named by MainMenuPage as its EntryRestBrush so the focus highlight
-        //rests each unfocused entry to a whisper instead of the shared grey. See MENU_FRONT_BUTTON.
-        //No edge (#1305): a rim would draw the outline the whisper exists not to draw; the corners are the shared ones, so the
-        //hover lifts a slab of the same shape out of it.
-        internal static readonly IBrush MENU_FRONT_BUTTON_BRUSH = new RoundedBrush(MENU_FRONT_BUTTON, MENU_CONTROL_RADIUS);
+        //rests each unfocused entry to it instead of the shared grey. See MENU_FRONT_BUTTON.
+        //With the glass edge every other slab has (#1305): over a dark scene (the cavern) black on black is no shape at all,
+        //and the edge is what says there is a control; the hover then lifts the same outline rather than growing one.
+        internal static readonly IBrush MENU_FRONT_BUTTON_BRUSH =
+            new RoundedBrush(MENU_FRONT_BUTTON, MENU_CONTROL_RADIUS, MENU_EDGE_TOP, MENU_EDGE_BOTTOM);
 
         //The one of the three that is not a button's alone: the focus cursor rests the entry it stands on in this same
         //wash (ApplyNavHighlight), so the pointer's hover and the pad's focus read as one gesture rather than two inventions.
@@ -2306,7 +2314,7 @@ namespace BS3D
             //UpdateMenuNavigation), which restores the hover in the same pass.
             bool cursorUp = _navIndex >= 0;
 
-            //The resting tone is the PAGE's, not a fixed grey: the front end rests its entries almost to nothing
+            //The resting tone is the PAGE's, not a fixed grey: the front end rests its entries on a black slab of its own
             //(MainMenuPage.EntryRestBrush → MENU_FRONT_BUTTON_BRUSH), every other page to the shared slab. This
             //loop repaints every nav entry each pass, so without asking the page it would paint the shared grey
             //straight back over the front end's own rest the moment the pad or the pointer moved.
@@ -2314,6 +2322,15 @@ namespace BS3D
 
             for (int i = 0; i < _navEntries.Count; i++)
             {
+                //A link rests on no slab and draws the one that lifts it (#1399): it is told the same two things the brushes
+                //below say to every other entry
+                if (_navEntries[i] is Screens.MenuLink link)
+                {
+                    link.CursorOn = i == _navIndex;
+                    link.HoverLights = !cursorUp;
+                    continue;
+                }
+
                 //A page's primary action rests and lifts on the primary slab (#1305), so the cursor on it is a step up the
                 //same light slab rather than the grey one every other entry lifts to
                 bool primary = activePage != null && activePage.IsPrimaryEntry(_navEntries[i]);
@@ -2339,10 +2356,10 @@ namespace BS3D
 
         /// <summary>
         /// A or Enter on the entry the pad's or the arrow keys' cursor stands on (#799): what presses it, at the slab's right
-        /// inner edge. Drawn by the host's batch after the desktop, the scrim's way, so no page's tree changes with the
-        /// cursor and a walk down a column moves one glyph rather than relaying a page. Only while the cursor is up - the
-        /// pointer clicks, and a prompt under it would be one more thing on the slab it is already pointing at - and not
-        /// on an entry that carries its own prompt (<see cref="PromptedContent"/>: Back already says B) or one too small to
+        /// inner edge, and beside a link's words (#1399). Drawn by the host's batch after the desktop, the scrim's way, so no
+        /// page's tree changes with the cursor and a walk down a column moves one glyph rather than relaying a page. Only while
+        /// the cursor is up - the pointer clicks, and a prompt under it would be one more thing on the slab it is already
+        /// pointing at - and not on an entry that carries its own prompt (<see cref="PromptedContent"/>: Back already says B) or one too small to
         /// hold a glyph beside what it shows.
         /// </summary>
         private void DrawFocusPrompt()
@@ -2356,15 +2373,29 @@ namespace BS3D
             //A finger presses the entry itself (#1052): no key, no button
             if (_promptsForTouch) return;
 
-            if (entry.Bounds.Width < Scaled(MENU_BUTTON_WIDTH) * FOCUS_PROMPT_MIN_SHARE) return;
-
-            Rectangle content = entry.ActualBounds;
-
-            Point right = entry.ToGlobal(new Point(content.Right, content.Y + content.Height / 2));
-
             bool pad = _promptsForPad;
             string glyph = pad ? PromptGlyph.PAD_A : PromptGlyph.KEY_ENTER;
             float width = pad ? _focusPromptPadWidth : _focusPromptKeysWidth;
+
+            Point right;
+            if (entry is Screens.MenuLink link)
+            {
+                //A link's slab ends where its words do (#1399), so the glyph stands just past it instead of in it. Under a
+                //picture wider than the words it stands beside them on the slab: past it, MonoGame's stood against Bepu's address
+                Point words = link.Words.ToGlobal(new Point(link.Words.Bounds.Width, link.Words.Bounds.Height / 2));
+                Rectangle slab = link.SlabBounds;
+                int slabRight = link.ToGlobal(new Point(slab.Right, 0)).X;
+                int room = Scaled(LINK_PROMPT_GAP) + (int)MathF.Ceiling(width);
+
+                right = new Point((words.X + room <= slabRight ? words.X : slabRight) + room, words.Y);
+            }
+            else
+            {
+                if (entry.Bounds.Width < Scaled(MENU_BUTTON_WIDTH) * FOCUS_PROMPT_MIN_SHARE) return;
+
+                Rectangle content = entry.ActualBounds;
+                right = entry.ToGlobal(new Point(content.Right, content.Y + content.Height / 2));
+            }
 
             //In the dark type on a primary action's light slab (#1305), where the near-white glyph would be lost
             Color ink = _screens.Active is MenuPage page && page.IsPrimaryEntry(entry) ? MENU_PRIMARY_TEXT : MENU_TEXT;
@@ -2691,21 +2722,26 @@ namespace BS3D
         private enum SidewaysResult { Nothing, Turned, Walked }
 
         /// <summary>
-        /// <c>menucursor=</c>'s sideways presses (#807): <c>left</c>/<c>right</c> as the arrow keys, <c>lb</c>/<c>rb</c> as
-        /// the pad's shoulders, through the same calls the menu's frame makes, with a line saying what each did and where
-        /// the cursor stands after it. Testing only: a page turned or a row walked cannot be seen on a desktop nobody is at.
+        /// <c>menucursor=</c>'s presses (#807): <c>left</c>/<c>right</c> as the arrow keys, <c>lb</c>/<c>rb</c> as
+        /// the pad's shoulders, <c>enter</c> as Enter or A on the entry the cursor stands on (#1399), through the same calls
+        /// the menu's frame makes, with a line saying what each did and where the cursor stands after it. Testing
+        /// only: a page turned or a row walked cannot be seen on a desktop nobody is at.
         /// </summary>
         internal void PressSidewaysForTesting(string press)
         {
             SidewaysResult result;
             switch (press.ToLowerInvariant())
             {
+                case "enter":
+                    Console.WriteLine($"[cursor] Testing: enter on {ActiveScreenName}, entry {_navIndex + 1} of {_navEntries.Count}");
+                    ActivateNavEntry();
+                    return;
                 case "left": result = PressSideways(-1, false); break;
                 case "right": result = PressSideways(1, false); break;
                 case "lb": result = PressShoulder(-1); break;
                 case "rb": result = PressShoulder(1); break;
                 default:
-                    Console.WriteLine($"[cursor] Testing: no press '{press}' (left, right, lb, rb)");
+                    Console.WriteLine($"[cursor] Testing: no press '{press}' (left, right, lb, rb, enter)");
                     return;
             }
 
@@ -3240,7 +3276,7 @@ namespace BS3D
         /// A front-end entry: <see cref="MenuButton(string, Action, out Label)"/>'s behaviour in the main menu's own larger type, with its
         /// label against the <b>left</b> edge of the slab (#217). Everything that makes it a menu entry rather
         /// than a button — the shared brushes the focus highlight swaps by identity, the click sound, the
-        /// <c>Tag</c> the pad activates through — comes from the same <see cref="MenuClickable"/> core, so this
+        /// <c>Tag</c> the pad activates through — comes from the same <see cref="MenuClickable(Button, Widget, Action)"/> core, so this
         /// cannot drift away from the entries on every other page.
         /// <para>
         /// Its own method rather than parameters on <see cref="MenuButton(string, Action, out Label)"/>: exactly one page is laid out this
@@ -3257,7 +3293,7 @@ namespace BS3D
             return AsFrontEndEntry(entry, label);
         }
 
-        /// <summary>A worded menu button turned into a front-end entry: the larger type, set flush left, on a lighter rest.</summary>
+        /// <summary>A worded menu button turned into a front-end entry: the larger type, set flush left, on the front end's own rest.</summary>
         private Button AsFrontEndEntry(Button entry, Label label)
         {
             label.Font = _menuFontFrontEntry;
@@ -3267,7 +3303,7 @@ namespace BS3D
             //label sat tight against the slab's edges.
             entry.Padding = ScaledThickness(56, 22);
 
-            //The front end's entries alone rest at MENU_FRONT_BUTTON — barely a slab — where every other page's
+            //The front end's entries alone rest at MENU_FRONT_BUTTON, a black slab cut for a bare sky, where every other page's
             //MenuButton keeps the shared grey. Set here so the first frame is right; ApplyNavHighlight then keeps
             //it, reading the brush off the active page (MainMenuPage.EntryRestBrush) rather than assuming grey.
             entry.Background = MENU_FRONT_BUTTON_BRUSH;
@@ -3305,7 +3341,7 @@ namespace BS3D
         /// <summary>
         /// A tile-shaped menu entry (#91): <see cref="MenuButton(string, Action, out Label)"/>'s behaviour around the caller's own
         /// content, sized by the caller — the level picker's grid is built out of these. What makes it a menu
-        /// entry rather than merely a button is everything <see cref="MenuClickable"/> carries: the shared
+        /// entry rather than merely a button is everything <see cref="MenuClickable(Button, Widget, Action)"/> carries: the shared
         /// brushes the focus highlight swaps by identity, the click sound, and the <c>Tag</c> the pad
         /// activates through.
         /// </summary>
@@ -3320,26 +3356,86 @@ namespace BS3D
             return button;
         }
 
+        //How far a link's slab stands clear of its words, in design units: enough that a lifted link reads as the menu's own
+        //slab round them, and in a line of text (MenuPage.LinkInLine) not so far that it covers the letters of the line over it;
+        //a picture's stands clear by more above and below, or its top edge runs along the picture's
+        private const int LINK_SLAB_X = 20, LINK_SLAB_Y = 8, LINK_PICTURE_SLAB_Y = 20;
+
+        /// <summary>
+        /// A link (#1399, <see cref="Screens.MenuLink"/>): a menu entry that opens <paramref name="link"/>'s address outside the
+        /// game. It is a menu entry for the reason every other is (<see cref="MenuClickable(Button, Widget, Action)"/>), so the
+        /// press sound, the pad's walk and a finger's drag treat it as one, but it rests on no slab: none of the three brushes,
+        /// and the slab that lifts it is its own to draw.
+        /// </summary>
+        /// <param name="link">What it says and what it opens.</param>
+        /// <param name="picture">A picture over the words, one entry with them; null for the words alone.</param>
+        /// <param name="pictureGap">Between the picture and the words, in pixels.</param>
+        internal Screens.MenuLink MenuLink(Screens.PageLink link, Widget picture, int pictureGap)
+        {
+            Screens.MenuLink entry = new() { SlabReach = new Point(Scaled(LINK_SLAB_X), Scaled(picture == null ? LINK_SLAB_Y : LINK_PICTURE_SLAB_Y)) };
+            Screens.LinkText words = new(entry, _menuFontSmall, link.Shown);
+            entry.Words = words;
+
+            Widget content = words;
+            if (picture != null)
+            {
+                VerticalStackPanel both = new()
+                {
+                    Spacing = pictureGap,
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    VerticalAlignment = VerticalAlignment.Center,
+                };
+                both.Widgets.Add(picture);
+                both.Widgets.Add(words);
+                content = both;
+            }
+
+            MenuClickable(entry, content, () => OpenAddress(link.Address));
+            entry.Background = null;
+            entry.OverBackground = null;
+            entry.PressedBackground = null;
+            entry.Padding = new Thickness(entry.SlabReach.X, entry.SlabReach.Y);
+
+            return entry;
+        }
+
+        //"links=log" (#1399): what a link opens is said in the log and not opened. Read once, by the constructor
+        private readonly bool _linksLoggedOnly;
+
+        /// <summary>
+        /// Opens a page of the web, or a message to an address, in the player's own browser or mail program (#463, #1399): the
+        /// one door out of the game, for every link of the menus. The system opens it (<see cref="Platform.AddressOpener"/>), over
+        /// the game whether the game is in a window or fills the screen, since fullscreen is a borderless window; the game goes
+        /// on behind it. With no program for it the system answers in its own way, by refusing or by its own offer to find one: the
+        /// game goes on either way, and the link's own words are the address. A line of the run's log says whether it was taken.
+        /// </summary>
+        internal void OpenAddress(string address)
+        {
+            if (_linksLoggedOnly) Console.WriteLine($"[link] Testing: {address} pressed, not opened (links=log)");
+            else if (Platform.AddressOpener.TryOpen(address, out string problem)) Console.WriteLine($"[link] opened {address}");
+            else Console.WriteLine($"[link] nothing here opens {address}: {problem}");
+        }
+
+        private Button MenuClickable(Widget content, Action onClick) => MenuClickable(new Button(), content, onClick);
+
         /// <summary>
         /// The behaviour every clickable menu entry shares, whatever its shape: the palette's brushes, the
         /// cleared border, and one press wrapper for every input device.
         /// </summary>
-        private Button MenuClickable(Widget content, Action onClick)
+        private Button MenuClickable(Button button, Widget content, Action onClick)
         {
-            Button button = new()
-            {
-                Content = content,
-                HorizontalAlignment = HorizontalAlignment.Center,
-                //Shared rather than one brush per button: a brush is a paint recipe with no state of its own,
-                //and the focus highlight swaps between these two by identity (see ApplyNavHighlight)
-                Background = MENU_BUTTON_BRUSH,
-                OverBackground = MENU_BUTTON_OVER_BRUSH,
-                PressedBackground = MENU_BUTTON_PRESSED_BRUSH,
+            button.Content = content;
+            button.HorizontalAlignment = HorizontalAlignment.Center;
 
-                //Myra's stylesheet gives a button a border of its own, so it has to be explicitly cleared
-                Border = null,
-                BorderThickness = new Thickness(0),
-            };
+            //Shared rather than one brush per button: a brush is a paint recipe with no state of its own,
+            //and the focus highlight swaps between these two by identity (see ApplyNavHighlight)
+            button.Background = MENU_BUTTON_BRUSH;
+            button.OverBackground = MENU_BUTTON_OVER_BRUSH;
+            button.PressedBackground = MENU_BUTTON_PRESSED_BRUSH;
+
+            //Myra's stylesheet gives a button a border of its own, so it has to be explicitly cleared
+            button.Border = null;
+            button.BorderThickness = new Thickness(0);
 
             //One wrapper for every input device (#46): the mouse reaches it through Myra's Click, the pad and
             //the arrow keys through the Tag that ActivateNavEntry invokes — so the press sounds once wherever

@@ -497,9 +497,9 @@ namespace BS3D.Online
         /// (#709, <see cref="StatsBatchBody"/>, the service's <c>play_stats</c>) included: only what the code guarantees of
         /// those, that they are sent and stored without the player's id or name, which is also why a removal cannot find
         /// them. And the benchmark's result (#988, <see cref="OnlineBenchmarks"/>), which a run started with online scores on
-        /// sends, they being its consent (#1041). <b>The public privacy page quotes every line word for word</b>
-        /// (<c>PRIVACY.md</c>, the website's <c>/privacy/</c>, #1392), and <c>PrivacyPageTests</c> fails until a changed
-        /// or added line is quoted there as it reads here.
+        /// sends, they being its consent (#1041). <b>The public privacy page says the same in its own
+        /// words</b> (<c>PRIVACY.md</c>, the website's <c>/privacy/</c>, #1392), and <c>PrivacyPageTests</c> fails until a
+        /// line reworded or added here is matched there.
         /// </summary>
         /// <param name="settings">The settings, for the server's name.</param>
         /// <param name="phone">Whether the page calls the machine a phone (<c>MenuPage.PhoneWords</c>): the benchmark's line names
@@ -525,7 +525,8 @@ namespace BS3D.Online
         /// <summary>
         /// Where the list above is said in full (#1392): the website's privacy page, which is the repository's
         /// <c>PRIVACY.md</c> rendered, as an address a player can read off the screen and type. The Settings page sets it as
-        /// one more line under the list, <see cref="PrivacyPageLabel"/> beside it; About's aside stays the six lines.
+        /// one more line under the list, a link (<see cref="Screens.PageLinks.Privacy"/>, #1399) with
+        /// <see cref="PrivacyPageLabel"/> beside it; About's aside stays the six lines.
         /// <c>PrivacyPageTests</c> holds it to the site's own address and to the page's permalink.
         /// </summary>
         internal const string PrivacyPage = "bs3d.winphonew.eu/privacy";

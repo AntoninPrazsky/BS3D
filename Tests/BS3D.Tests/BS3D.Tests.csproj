@@ -157,6 +157,10 @@
     <Compile Include="..\..\Game\Screens\ScoreText.cs" />
     <!--What the About page says (#807): strings only, held to those rules and to the credits it must keep.-->
     <Compile Include="..\..\Game\Screens\AboutCopy.cs" />
+    <!--The pages' links (#1399): what each says and the address it opens, strings only.-->
+    <Compile Include="..\..\Game\Screens\PageLinks.cs" />
+    <!--What opens them on Windows and the Pi: called here only with what no system can open.-->
+    <Compile Include="..\..\Game\Platform\AddressOpener.cs" />
     <Compile Include="..\..\Game\Screens\WelcomeNote.cs" />
     <!--What the campaign's finale says (#880): strings and the egg each hint points at, held to those rules and to one hint a message.-->
     <Compile Include="..\..\Game\Screens\CampaignFinaleCopy.cs" />

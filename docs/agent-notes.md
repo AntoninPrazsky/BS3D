@@ -28,6 +28,14 @@ Pravidla:
 - K prověření hrou: BigTop (oranžová naprázdno v 65 kolech ze 100), Donut a Ghost (kdo bere největší řez, prohraje 5 z 8), Lean, Pagoda, Helix a Spyglass (hráč od oka je v rozpočtu nedohraje ani jednou z 8).
 - Otevřené: druhé kolo návrhů na místo 54 běží.
 
+## 2026-12-23 — #1397 #1398 #1392 #1400 #1399 menu, dělo, soukromí, adresa, odkazy — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
+
+- Na mainu (47524b78 až e53e978d): položky hlavního menu a Extras na černé se 63 % krytí (`MENU_FRONT_BUTTON`, `MenuFrontSlabTests`); dělo v menu stojí jako na začátku levelu a oblet k němu sklápí pohled; `PRIVACY.md` podle poznámek majitele; adresa `bs3d@winphonew.eu` z `AboutCopy.CONTACT_ADDRESS`; odkazy v menu (`MenuLink`, `PageLinks`, `AddressOpener`).
+- Každou změnu psal jeden agent a druhý ji nezávisle zkontroloval a opravil.
+- ⚠ Test, který měl hlídat seznam v Settings proti stránce o soukromí, na přidaném údaji nespadl, dokud ho kontrola nezkusila rozbít (`BestPractices.md` §10).
+- ⚠ `/privacy/` na webu vrací 404, dokud majitel web nenahraje; odkaz v Settings tam vede. Zapsáno na #1388 jako podmínka tagu.
+- Otevřené: verdikty na https://claude.ai/artifact/WagjewnWdJGm8JqDz57jhd (db `odpovedi`: `menu-citelnost`, `menu-delo`, `odkazy`, `kontakt`, `menu-kurzor`, `delo-hluboke`, `soukromi-text`); schránku zakládá majitel; #1401 a #1402 rozpracované; #1340 další.
+
 ## 2026-12-23 — #1394 #230 nahrávky bez LFS; easter eggy uzavřené; odpovědi majitele — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
 
 - majitel: **Git LFS ne**, nahrávky zůstávají v repozitáři jako obyčejné soubory. CI by s LFS vyčerpalo bezplatných 10 GiB stahování asi po jedenácti pushích (`docs/repo-conventions.md`). #1394 zavřené.

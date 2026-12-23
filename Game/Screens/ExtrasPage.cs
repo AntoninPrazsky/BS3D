@@ -24,7 +24,8 @@ namespace BS3D.Screens
 
         internal override bool DimsFrame => false;
 
-        //The front end's resting slab, as on the main menu: big unplated type over the scene
+        //The front end's resting slab, as on the main menu: entries with no plate under them, straight over the scene. It is
+        //as opaque as this page's own teal entry needs over a cloud (BS3DGame.MENU_FRONT_BUTTON)
         internal override IBrush EntryRestBrush => BS3DGame.MENU_FRONT_BUTTON_BRUSH;
 
         protected override Widget BuildTree()
