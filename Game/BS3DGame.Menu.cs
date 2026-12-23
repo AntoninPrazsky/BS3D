@@ -248,8 +248,9 @@ namespace BS3D
 
         //ANOTHER, the owner's call too (#813, 2026-10-07): the entry that writes to the author is sea teal, "so a player
         //notices it". It is one entry wherever it stands (the pause, About, Extras) and the hue is what says it is not one
-        //more grey control but an invitation. Bright enough to hold on the front end's near-transparent slab over a scene
-        //(Extras), where the other two are never drawn.
+        //more grey control but an invitation. Extras is where it is hardest to read: there it stands on no plate but on the
+        //front end's slab straight over the sky, and being darker than the near-white type it is the ink MENU_FRONT_BUTTON's
+        //opacity is set by (#1397). A darker teal needs a darker slab.
         internal static readonly Color MENU_TEXT_NOTE = new(86, 226, 210);
 
         //The ONE deliberate exception to the greyscale rule above: the star rating (#139). Three things make
@@ -350,22 +351,25 @@ namespace BS3D
         private static readonly Color MENU_BUTTON_OVER = new(104, 104, 104, 230);   //grey 116, 90 %
         private static readonly Color MENU_BUTTON_PRESSED = new(132, 132, 132, 240);//grey 140, 94 %
 
-        //The front end alone drops its REST slab almost to nothing. The three tones above earn their keep on a
-        //PLATE — every settings value, both pickers' entries and About's link sit on one, and a slab has to
-        //stand a clear step off the plate's own tone to read as a control on it — but the front end has neither
-        //a plate nor small print: its entries are the game's name's own Anton at 108, and that type holds itself
-        //over any backdrop exactly as the unplated title does two corners away. So the six grey bars #217
-        //stacked over the turning scene were legibility the front end paid for and did not spend. The rest slab
-        //is kept only as a whisper for the hover to lift from; the resting entry is all but the label alone.
-        //Pure transparency (RGB 0) so it only darkens and never milks a bright sky, and hover and pressed stay
-        //the SHARED tones below, so pointing at a front-end entry still lifts the same slab every other page shows.
-        //#247 took it down again, from 40: the owner played the ~16 % version and it still read as a plate. The
-        //ask was "very, very, very transparent — almost invisible, just a hint that a control is there", and
-        //7 % is that. Note the issue's own body cites grey 73 at 75 % and Menu.cs:185 — that is MENU_BUTTON
-        //above, the brush every OTHER page uses, and editing it would have changed settings, both pickers and
-        //the pause, which #216 explicitly rules out. The front end got its own rest brush the day before that
-        //issue was filed, so this is a second pass on this constant rather than the first on that one.
-        private static readonly Color MENU_FRONT_BUTTON = new(0, 0, 0, 18);         //black, ~7 % — a hint, not a plate
+        //The front end's REST slab (the main menu and Extras, #1397): black that blocks 63 % and adds nothing, so a bit over
+        //a third of the scene shows through every entry. Those two pages have no plate and no scrim, their entries stand
+        //straight on the moving scene, and the scene may be a sunlit cloud: the owner, 2026-12-22, "the background of the
+        //entries should be less transparent, the white texts are hard to read against clouds". Large type does not hold
+        //itself: on the 7 % this slab was, white over a cloud measured 1.3:1 and the teal entry 0.9:1.
+        //
+        //Three things set the figure, and all of them are worst over a WHITE backdrop, so what holds there holds over any
+        //scene, dome and hour (MenuFrontSlabTests keeps the arithmetic):
+        //
+        //  · 4:1 for the darkest ink that stands on it, MENU_TEXT_NOTE's teal, which needs alpha 160 over pure white. The
+        //    near-white entries alone would do with 135; one tone for the column and for both pages is the point of a slab.
+        //  · Black and not a grey: at a given contrast the slab that adds no light of its own blocks the least of the scene
+        //    (MENU_PLATE's grey 50 would need 78 % for what this does at 63), and the scene is what the front end is there to show.
+        //  · The step up to MENU_BUTTON_OVER, which adds light: 104 grey levels over a black scene and still 34 over a white
+        //    one. At 135 it would be 9 there, and the hovered entry would be told by nothing.
+        //
+        //MENU_BUTTON, which every other page rests on, holds on a plate; over a white scene the teal is 2.8:1 on it. Hover and
+        //pressed stay the shared tones.
+        private static readonly Color MENU_FRONT_BUTTON = new(0, 0, 0, 160);        //black, 63 %
 
         //THE GLASS (#1305). ⚠ Declared before every brush made of it: a static field is initialized in the order it is
         //written, so a brush built above its colours is built with them still transparent, and draws no edge at all.
@@ -441,10 +445,11 @@ namespace BS3D
             new RoundedBrush(MENU_BUTTON_PRESSED, MENU_CONTROL_RADIUS, MENU_EDGE_TOP, MENU_EDGE_BOTTOM);
 
         //The front end's own rest brush, named by MainMenuPage as its EntryRestBrush so the focus highlight
-        //rests each unfocused entry to a whisper instead of the shared grey. See MENU_FRONT_BUTTON.
-        //No edge (#1305): a rim would draw the outline the whisper exists not to draw; the corners are the shared ones, so the
-        //hover lifts a slab of the same shape out of it.
-        internal static readonly IBrush MENU_FRONT_BUTTON_BRUSH = new RoundedBrush(MENU_FRONT_BUTTON, MENU_CONTROL_RADIUS);
+        //rests each unfocused entry to it instead of the shared grey. See MENU_FRONT_BUTTON.
+        //With the glass edge every other slab has (#1305): over a dark scene (the cavern) black on black is no shape at all,
+        //and the edge is what says there is a control; the hover then lifts the same outline rather than growing one.
+        internal static readonly IBrush MENU_FRONT_BUTTON_BRUSH =
+            new RoundedBrush(MENU_FRONT_BUTTON, MENU_CONTROL_RADIUS, MENU_EDGE_TOP, MENU_EDGE_BOTTOM);
 
         //The one of the three that is not a button's alone: the focus cursor rests the entry it stands on in this same
         //wash (ApplyNavHighlight), so the pointer's hover and the pad's focus read as one gesture rather than two inventions.
@@ -2306,7 +2311,7 @@ namespace BS3D
             //UpdateMenuNavigation), which restores the hover in the same pass.
             bool cursorUp = _navIndex >= 0;
 
-            //The resting tone is the PAGE's, not a fixed grey: the front end rests its entries almost to nothing
+            //The resting tone is the PAGE's, not a fixed grey: the front end rests its entries on a black slab of its own
             //(MainMenuPage.EntryRestBrush → MENU_FRONT_BUTTON_BRUSH), every other page to the shared slab. This
             //loop repaints every nav entry each pass, so without asking the page it would paint the shared grey
             //straight back over the front end's own rest the moment the pad or the pointer moved.
@@ -3257,7 +3262,7 @@ namespace BS3D
             return AsFrontEndEntry(entry, label);
         }
 
-        /// <summary>A worded menu button turned into a front-end entry: the larger type, set flush left, on a lighter rest.</summary>
+        /// <summary>A worded menu button turned into a front-end entry: the larger type, set flush left, on the front end's own rest.</summary>
         private Button AsFrontEndEntry(Button entry, Label label)
         {
             label.Font = _menuFontFrontEntry;
@@ -3267,7 +3272,7 @@ namespace BS3D
             //label sat tight against the slab's edges.
             entry.Padding = ScaledThickness(56, 22);
 
-            //The front end's entries alone rest at MENU_FRONT_BUTTON — barely a slab — where every other page's
+            //The front end's entries alone rest at MENU_FRONT_BUTTON, a black slab cut for a bare sky, where every other page's
             //MenuButton keeps the shared grey. Set here so the first frame is right; ApplyNavHighlight then keeps
             //it, reading the brush off the active page (MainMenuPage.EntryRestBrush) rather than assuming grey.
             entry.Background = MENU_FRONT_BUTTON_BRUSH;
