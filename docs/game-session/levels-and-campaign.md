@@ -102,6 +102,7 @@ Part of [The game: a session](../game-session.md).
 | 49 Frond (Fossil's place) | 39, 8 | 36, 9 | 34 (31 to 39) | 1 | 33 (at 40) |
 | 50 Bulb (Onion's place) | 38, 8 | 48, 8 | 33 (28 to 35) | 4 | two clears in 65 shots |
 | 52 Drape (Hammock's place) | 29, 6 | 36, 8 | 26 (19 to 28) | 1 | 17, 19, 25 (at 28) |
+| 55 Maypole (Bunting's place) | 36, 7 | 26, 8 | 35 (29 to 36) | 3 | 26, 29 and two losses at the line |
 | 58 Bellows (Chandelier's place) | 37, 7 | 34, 8 | 34 (28 to 37) | 3 | 21, 23, 24, 25 and a loss at the line |
 | 61 Ziggurat (kept) | 32, 6 | 52, 7 | 28 (26 to 31) | 0 | two clears and a loss at the line in 71 shots |
 | 62 Trophy (kept) | 28, 6 | 58, 8 | 24 (18 to 27) | 2 | two clears in 39 shots |

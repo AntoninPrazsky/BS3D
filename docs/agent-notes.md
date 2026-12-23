@@ -20,6 +20,13 @@ Pravidla:
 
 ---
 
+## 2026-12-23 — #1389 Maypole v sadě — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
+
+- Maypole je level 55 místo Buntingu (36 ran, sklo po 7): koule na osmi provazech a pod každým malá koule na niti. Juggler a Trapeze se posunuly na 53 a 54.
+- majitel (čtyři hry: dvě prohry na čáře, pak 26 a 29 ran): „velmi dobrý - prostorově zajímavý, není zdlouhavý, hráč musí občas přemýšlet, kam vystřelí“; zhoupnutí pod síť se dá zachránit; rozevření spojů nepostřehl; okolo poloviny kapitoly.
+- ⚠ Osm provazů tlustých jako celá kulička drží kouli jako rám a nic se nehoupe; girlandy mezi provazy je zakryjí (`levelgen-design-lessons.md`, „A weight on many cords“).
+- Otevřené: sedm míst kapitoly: Tightrope 51, Juggler 53 (broky), Trapeze 54 (bedny), Sandbags 56 (broky), Footbridge 57, SafetyNet 59, BigTop 60.
+
 ## 2026-12-23 — #1389 Bellows v sadě; na co čeká 0.8.0 — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
 
 - Bellows je level 58 místo Chandelieru (37 ran, sklo po 7).
@@ -27,7 +34,7 @@ Pravidla:
 - ⚠ Navržené místo Trapeze jsem nepoužil: je to jediný level s bednami (#257). Kdo ho překreslí, ať je vezme s sebou.
 - majitel: **0.8.0 počká na celý Big Top a přeladěnou první kapitolu**; je to první test na dalších hráčích, z nichž některé bude pozorovat; 0.9 vyjde před 1.0, jen když z testu něco vzejde (#1388, `CLAUDE.md`).
 - Dotaz autorům ACE odeslal (#1366), řádek na Jukeboxu musí být v 0.8.0. Kontaktní adresa později (#1400).
-- Otevřené: osm míst kapitoly (51, 53 až 57, 59, 60); prototyp Maypole pro místo 53 čeká, až ho majitel zahraje.
+- Otevřené: viz zápis o Maypole výše.
 
 ## 2026-12-23 — #1389 Drape v sadě, Bellows překreslené; odpovědi ze stránky 20. 12. — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
 
