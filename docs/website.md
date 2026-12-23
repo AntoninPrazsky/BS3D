@@ -13,6 +13,8 @@ npx eleventy                # the plain files in Web\_site, which is all the hos
 
 `_site/` and `node_modules/` are not committed. Eleventy only overwrites `_site`; `publish.ps1` deletes it before building, so a removed page does not linger in an upload.
 
+**The preview shows a save of anything under `src/`**: a page, a post, an include, the data, a stylesheet. Two files are outside that: a change of `eleventy.config.js` shows after a restart, and a change of the repository's `PRIVACY.md` with the next save under `src/`. ⚠ **Nothing above `Web/` may be a passthrough copy or a watch target.** With one such path Eleventy (3.1.6 and 3.2.0) names every changed file from the folder above (`File changed: ./Web/src/blog.njk` instead of `./src/blog.njk`), does not find it in its cache, and the preview rebuilds the pages from the text they had when it started. The game's two sounds, the only files copied from outside, are therefore copied by an `eleventy.before` handler.
+
 **Run `npm ci` again whenever `package-lock.json` changes** (a security update is such a change): `publish.ps1` installs only when there is no `node_modules`, so a machine that has one keeps building with the old packages until then. Node 20.19 or newer (Eleventy's `htmlparser2` asks for it). The packages only build the site and none of them is served; `npm audit` names nothing with Eleventy 3.2.0 (2026-12-23). **After an update, build the site with the old packages and with the new ones and compare the two `_site` folders**: only the footer's "Last updated" stamp may differ.
 
 ## What is where
@@ -30,7 +32,7 @@ npx eleventy                # the plain files in Web\_site, which is all the hos
 | `src/blog/*.md` | The posts, and `blog.11tydata.json`, which gives every file there the layout and the `posts` tag |
 | `src/img/blog/` | The posts' own pictures, and `thumbs/` with one small picture for each post (below) |
 | `src/video/blog/` | The posts' looping clips, in a folder for each post: each clip as VP9 WebM and as H.264 MP4, with its poster (below) |
-| `eleventy.config.js` | The passthrough copies, the date filters, `absoluteLinks` (the feed's links and pictures get the site's address) and **no Liquid pass over Markdown** |
+| `eleventy.config.js` | The passthrough copies, the copy of the game's two sounds, the date filters, `absoluteLinks` (the feed's links and pictures get the site's address) and **no Liquid pass over Markdown** |
 | `src/css/site.css` | The look: dark like the game's menus, headings in Anton (the game's own display face, served from `src/fonts`) |
 | `src/js/motion.js` | The page in motion (below): the sections' pieces rising into view and the counts counting up; the hero's entrance is `site.css`'s alone |
 | `src/js/compare.js` | The before/after figure of a post (below); `post.njk` loads it only on a page that has a `figure.compare` |

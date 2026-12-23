@@ -24,7 +24,8 @@ Pravidla:
 
 - Dependabot 8 a 11 (`domutils`, jen nástroj na sestavení webu): Eleventy 3.1.6 -> 3.2.0, `semver` 7.8.6 a `ws` 8.23.4, výjimka pro `argparse` pryč. `npm audit` čistý, `_site` až na čas v patičce bajt po bajtu stejný.
 - ⚠ **Kdo web publikuje, pustí nejdřív `npm ci`:** `publish.ps1` instaluje, jen když `node_modules` chybí (`docs/website.md`).
-- Otevřené: `npx eleventy --serve` po uložení web přestaví, ale ze starého obsahu (stejně ve 3.1.6 i 3.2.0). Bez řádku, který v `eleventy.config.js` kopíruje `../Game/…`, funguje.
+- Náhled `npx eleventy --serve` po uložení stavěl stránky ze starého obsahu (chyba Eleventy, 3.1.6 i 3.2.0): opraveno, zvuky hry kopíruje obsluha `eleventy.before`. ⚠ Nic nad `Web/` nesmí být passthrough ani sledované (`docs/website.md`).
+- Otevřené: nic.
 
 ## 2026-12-23 — #1388 #1252 kontrola na NVIDIA před 0.8.0 — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
 
