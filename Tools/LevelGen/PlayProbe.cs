@@ -63,16 +63,16 @@ namespace BS3D.Tools.LevelGen
         private const int NOWHERE_PERCENT = 25;
         private const int ONE_SHOT_PERCENT = 50;
 
+        /// <summary>One level to play: its number and name in the table, its file, and the budget and glass it is played under.</summary>
+        internal readonly record struct Subject(string Number, string Name, string Block, string Path, int Budget, int CeilingStep);
+
         /// <summary>
-        /// Plays the set in <paramref name="levelsDirectory"/> (or only the levels <paramref name="only"/> names)
-        /// <paramref name="deals"/> times each and prints the table. False only for a file the set names and the disk lacks.
+        /// Hands every level of the set in <paramref name="levelsDirectory"/> (or only the levels <paramref name="only"/> names) to
+        /// <paramref name="row"/>. False only for a file the set names and the disk lacks.
         /// </summary>
-        public static bool Run(string levelsDirectory, string[] only, int deals)
+        public static bool Run(string levelsDirectory, string[] only, Action<Subject> row)
         {
             LevelSet set = LevelSet.Load(Path.Combine(levelsDirectory, LevelSet.DefaultFileName));
-
-            Console.WriteLine($"=== play probe (#1264): each level played {deals} deals in the real simulation by the sag probe's player ===");
-            PrintLegend();
 
             bool ok = true;
             Stopwatch clock = Stopwatch.StartNew();
@@ -93,8 +93,8 @@ namespace BS3D.Tools.LevelGen
                 }
 
                 //The set's own pressures, as the sag gate reads them: no budget and a still glass where the entry states none
-                PlayRow((index + 1).ToString(CultureInfo.InvariantCulture), entry.Name, entry.Block, path,
-                    entry.Shots ?? int.MaxValue, entry.CeilingStep ?? 0, deals);
+                row(new Subject((index + 1).ToString(CultureInfo.InvariantCulture), entry.Name, entry.Block, path,
+                    entry.Shots ?? int.MaxValue, entry.CeilingStep ?? 0));
             }
 
             Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"    played in {clock.Elapsed.TotalMinutes:0.0} min"));
@@ -107,16 +107,18 @@ namespace BS3D.Tools.LevelGen
         /// variant of a level, or one built to try a length, measured without editing the campaign. A file that carries
         /// the name of one of the set's own (in <paramref name="levelsDirectory"/>, which may be null) is played under
         /// that entry's budget and glass, so a recoloured Fish reads beside the shipped Fish; any other with no budget
-        /// and the glass at rest. False only for a file that is not on disk.
+        /// and the glass at rest. <paramref name="pressure"/>, when given, is the budget and the glass's step for every file
+        /// instead (<c>--pressure=33,7</c>): a prototype is measured under what it will be played under. False only for a
+        /// file that is not on disk.
         /// </summary>
-        public static bool RunFiles(string levelsDirectory, string[] files, int deals)
+        public static bool RunFiles(string levelsDirectory, string[] files, (int Shots, int CeilingStep)? pressure, Action<Subject> row)
         {
             LevelSet set = levelsDirectory != null ? LevelSet.Load(Path.Combine(levelsDirectory, LevelSet.DefaultFileName)) : null;
 
-            Console.WriteLine($"=== play probe (#1264): the named level FILES, each played {deals} deals by the sag probe's player ===");
-            Console.WriteLine("    a file named as one of the set's is played under that entry's budget and glass (its number in the first column);");
-            Console.WriteLine("    any other with no budget and the glass at rest (-). The block column is the file's folder");
-            PrintLegend();
+            Console.WriteLine(pressure is (int given, int step)
+                ? $"    the named level FILES, each under {given} shots with the glass every {step}. The block column is the file's folder"
+                : "    the named level FILES: one named as one of the set's is played under that entry's budget and glass (its number in the"
+                    + " first column), any other with no budget and the glass at rest (-). The block column is the file's folder");
 
             bool ok = true;
             Stopwatch clock = Stopwatch.StartNew();
@@ -136,9 +138,9 @@ namespace BS3D.Tools.LevelGen
 
                 LevelSetEntry entry = index >= 0 ? set.Levels[index] : null;
 
-                PlayRow(entry != null ? (index + 1).ToString(CultureInfo.InvariantCulture) : "-", entry?.Name ?? Path.GetFileNameWithoutExtension(path),
+                row(new Subject(entry != null ? (index + 1).ToString(CultureInfo.InvariantCulture) : "-", entry?.Name ?? Path.GetFileNameWithoutExtension(path),
                     Path.GetFileName(Path.GetDirectoryName(Path.GetFullPath(path))), path,
-                    entry?.Shots ?? int.MaxValue, entry?.CeilingStep ?? 0, deals);
+                    pressure?.Shots ?? entry?.Shots ?? int.MaxValue, pressure?.CeilingStep ?? entry?.CeilingStep ?? 0));
             }
 
             Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"    played in {clock.Elapsed.TotalMinutes:0.0} min"));
@@ -146,10 +148,11 @@ namespace BS3D.Tools.LevelGen
             return ok;
         }
 
-        private static void PrintLegend()
+        internal static void PrintLegend(int deals)
         {
             CultureInfo plain = CultureInfo.InvariantCulture;
 
+            Console.WriteLine($"=== play probe (#1264): each level played {deals} deals in the real simulation by the sag probe's player ===");
             Console.WriteLine("    grp     = same-colour groups among the matchable balls: what the shots follow (#1274), about 4 + 0.6 a group");
             Console.WriteLine("    shots   = shots to a clear over the deals that cleared: median [cheapest-dearest]; x = dearest over cheapest");
             Console.WriteLine("    nowhere = rounds that released nothing because no landing in the aim band completed a group for their colour");
@@ -164,8 +167,9 @@ namespace BS3D.Tools.LevelGen
         }
 
         /// <summary>One level played <paramref name="deals"/> times under the pressures given, and its line of the table.</summary>
-        private static void PlayRow(string number, string name, string block, string path, int budget, int ceilingStep, int deals)
+        internal static void PlayRow(Subject level, int deals)
         {
+            (string number, string name, string block, string path, int budget, int ceilingStep) = level;
             CultureInfo plain = CultureInfo.InvariantCulture;
             TextWriter console = Console.Out;
 
@@ -173,7 +177,7 @@ namespace BS3D.Tools.LevelGen
             //table on every run and a figure that moved after a change was moved by the change
             SagProbe.Workers = 1;
 
-            Structure(path, out int colours, out int groups);
+            Structure(path, out _, out int colours, out int groups);
 
             SagProbe.Run[] runs = new SagProbe.Run[deals];
             SagProbe.PlayLog[] logs = new SagProbe.PlayLog[deals];
@@ -239,10 +243,10 @@ namespace BS3D.Tools.LevelGen
         }
 
         /// <summary>
-        /// Distinct colours among the level's matchable balls, what the magazine deals from at the start, and the groups
-        /// they hang in (<see cref="BallsMap.CountSameTypeGroups"/>).
+        /// The balls to clear, the distinct colours among the matchable ones, what the magazine deals from at the start, and the
+        /// groups they hang in (<see cref="BallsMap.CountSameTypeGroups"/>).
         /// </summary>
-        private static void Structure(string path, out int colours, out int groups)
+        internal static void Structure(string path, out int balls, out int colours, out int groups)
         {
             BallsMap map = new(Level.Load(path).Map);
             HashSet<BallType> seen = new();
@@ -250,13 +254,14 @@ namespace BS3D.Tools.LevelGen
             foreach (StaticBall ball in map.GetStaticBallsArray())
                 if (ball != null && BallKinds.Matchable(ball.Kind)) seen.Add(ball.Type);
 
+            balls = map.GetRemovableBallsCount();
             colours = seen.Count;
             groups = map.CountSameTypeGroups();
         }
 
-        private static int Percent(int part, int whole) => whole <= 0 ? 0 : (int)MathF.Round(100f * part / whole);
+        internal static int Percent(int part, int whole) => whole <= 0 ? 0 : (int)MathF.Round(100f * part / whole);
 
-        private static float Median(float[] values)
+        internal static float Median(float[] values)
         {
             if (values.Length == 0) return float.NaN;
 

@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-23 — #1389 #1263 `LevelGen --person`: hráč, který míří od oka — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
+
+- Nový režim sondy: dva hráči vidí level ze šestnácti míst, míří do libovolné výšky a chybují o 2°. Zahozený Cymbals: žádné zhoupnutí pod síť, magentová vyjde naprázdno ve 29 kolech ze 100, posledních 15 % stojí 9 ran. To jsou tři výtky majitele.
+- `--pressure=<rány>,<krok>` dá rozpočet a krok skla souboru mimo sadu.
+- ⚠ Přes kampaň (70 levelů, 8 rozdání) má 56 levelů málo napětí a 18 barvu, která často vyjde naprázdno, i povýšené. Sloupce proto říkají, jaký level je, ne jestli je dobrý; příznaky jsou jen čtyři (`levelgen-probes.md`).
+- K prověření hrou: BigTop (oranžová naprázdno v 65 kolech ze 100), Donut a Ghost (kdo bere největší řez, prohraje 5 z 8), Lean, Pagoda, Helix a Spyglass (hráč od oka je v rozpočtu nedohraje ani jednou z 8).
+- Otevřené: druhé kolo návrhů na místo 54 běží.
+
 ## 2026-12-23 — #1397 #1398 #1392 #1400 #1399 menu, dělo, soukromí, adresa, odkazy — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
 
 - Na mainu (47524b78 až e53e978d): položky hlavního menu a Extras na černé se 63 % krytí (`MENU_FRONT_BUTTON`, `MenuFrontSlabTests`); dělo v menu stojí jako na začátku levelu a oblet k němu sklápí pohled; `PRIVACY.md` podle poznámek majitele; adresa `bs3d@winphonew.eu` z `AboutCopy.CONTACT_ADDRESS`; odkazy v menu (`MenuLink`, `PageLinks`, `AddressOpener`).

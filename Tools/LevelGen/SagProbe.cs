@@ -359,12 +359,33 @@ namespace BS3D.Tools.LevelGen
         }
 
         /// <summary>
+        /// A player that lays the gun itself (#1389), in place of this file's own (<see cref="PickAimTargets"/>): the deal, the
+        /// landing, the physics and the line stay this file's, so two players of one level differ in nothing but their play.
+        /// </summary>
+        internal interface IShooter
+        {
+            /// <summary>
+            /// Where the barrel stands and points for a ball of <paramref name="loaded"/>. False when it finds nothing to shoot at,
+            /// which spends the round as a miss.
+            /// </summary>
+            /// <param name="orbitRadius">Where the gun rests, from the axis.</param>
+            /// <param name="reachTop">The highest level the deal took its colour from (<see cref="DealReachTop"/>).</param>
+            bool TryAim(BallsMap map, PhysicsBall[,,] balls, Vector3 worldOffset, Vector3 ceilingCentre, float orbitRadius,
+                int reachTop, BallType loaded, Random random, out Vector3 from, out Vector3 along);
+
+            /// <summary>Called when a round has played out.</summary>
+            /// <param name="released">Balls that left.</param>
+            /// <param name="lowest">The nearest the lowest ball came to the line meanwhile.</param>
+            void Resolved(int released, float lowest);
+        }
+
+        /// <summary>
         /// One run of the level at <paramref name="path"/> with its play written into <paramref name="log"/>: the very run
         /// <see cref="Play"/> makes of that seed (seed 1 is its first), so <see cref="PlayProbe"/> measures the player the
-        /// sag gate was fitted with and not a second one.
+        /// sag gate was fitted with and not a second one. <see cref="PersonProbe"/> hands in a player of its own.
         /// </summary>
-        internal static Run PlayLogged(string path, int shots, int ceilingStep, int seed, PlayLog log) =>
-            PlayOnce(path, shots, ceilingStep, new Random(seed), trace: false, neutraliseHeavy: false, log);
+        internal static Run PlayLogged(string path, int shots, int ceilingStep, int seed, PlayLog log, IShooter shooter = null) =>
+            PlayOnce(path, shots, ceilingStep, new Random(seed), trace: false, neutraliseHeavy: false, log, shooter);
 
         /// <summary>
         /// Hangs the level at <paramref name="path"/> and plays it <see cref="RUNS_PER_LEVEL"/> ways.
@@ -446,7 +467,7 @@ namespace BS3D.Tools.LevelGen
             Play(path, shots, ceilingStep, trace: false, neutraliseHeavy: true);
 
         private static Run PlayOnce(string path, int shots, int ceilingStep, Random random, bool trace,
-            bool neutraliseHeavy = false, PlayLog log = null)
+            bool neutraliseHeavy = false, PlayLog log = null, IShooter shooter = null)
         {
             _windClock = 0f;
 
@@ -580,7 +601,7 @@ namespace BS3D.Tools.LevelGen
                 //attach, and only then ask the match rule. A shot that completes nothing STAYS - which is
                 //two throws in three and is the whole reason this replaced picking a group to delete.
                 Shot shot = FireOneShot(world, cannon, ceiling, ceilingY, map, balls, falling, worldOffsetXna,
-                    random, out BallsReleased released, log);
+                    random, out BallsReleased released, log, shooter);
 
                 //For the play log alone (#1264): where the lowest ball of what the shot LEFT hanging stands as the shot
                 //resolves, and where the glass stands, so the aftermath below can say how far the remainder swung down
@@ -617,6 +638,7 @@ namespace BS3D.Tools.LevelGen
                         ref ceilingY, ceilingTargetY, SHOT_SECONDS);
                     if (shotWorst < worstClearance) worstClearance = shotWorst;
                     log?.Aftermath(lowestAtResolve, shotWorst, glassAtResolve - ceilingY, survived: outcome == null);
+                    shooter?.Resolved(0, shotWorst);
                     continue;
                 }
 
@@ -632,6 +654,7 @@ namespace BS3D.Tools.LevelGen
                     ref ceilingY, ceilingTargetY, SHOT_SECONDS);
                 if (shotWorst < worstClearance) worstClearance = shotWorst;
                 log?.Aftermath(lowestAtResolve, shotWorst, glassAtResolve - ceilingY, survived: outcome == null);
+                shooter?.Resolved(released.Total, shotWorst);
 
                 if (!trace) continue;
 
@@ -1147,6 +1170,8 @@ namespace BS3D.Tools.LevelGen
             return live.Count == 0 ? null : live[random.Next(live.Count)];
         }
 
+        private static readonly List<XZLevel> _noCandidates = new();
+
         /// <summary>
         /// <b>One shot, through the game's own path</b>: the gun stands to face the ball being aimed at, the
         /// barrel is laid on it under its own elevation and traverse clamps, the shot's line is swept against
@@ -1162,7 +1187,7 @@ namespace BS3D.Tools.LevelGen
         /// </summary>
         private static Shot FireOneShot(PhysicsWorld world, Cannon cannon, BodyReference ceiling, float ceilingY,
             BallsMap map, PhysicsBall[,,] balls, List<PhysicsBall> falling, Vector3 worldOffset, Random random,
-            out BallsReleased released, PlayLog log = null)
+            out BallsReleased released, PlayLog log = null, IShooter shooter = null)
         {
             released = default;
 
@@ -1173,8 +1198,9 @@ namespace BS3D.Tools.LevelGen
             BallType? loaded = LoadedColour(map, random);
             if (loaded == null) return Shot.Nothing;
 
-            List<XZLevel> candidates = PickAimTargets(map, loaded.Value, random, out int matchingCells);
-            if (candidates.Count == 0) return Shot.Nothing;
+            int matchingCells = 0;
+            List<XZLevel> candidates = shooter == null ? PickAimTargets(map, loaded.Value, random, out matchingCells) : _noCandidates;
+            if (shooter == null && candidates.Count == 0) return Shot.Nothing;
 
             bool found = false;
             XZLevel cell = default;
@@ -1188,6 +1214,18 @@ namespace BS3D.Tools.LevelGen
             //with nothing that sticks fires into, and the ball that takes the refusal's push
             PhysicsBall refusedAt = null;
             Vector3 refusedContact = default, refusedFlight = default;
+
+            //A player that lays the gun itself: its one line, wherever it goes. One that meets nothing is a round flown past
+            if (shooter != null && shooter.TryAim(map, balls, worldOffset, ceiling.Pose.Position.ToXna(),
+                    cannon.OrbitRadius + GameCameraFit.CANNON_ADVANCE_FORWARD, DealReachTop(map), loaded.Value, random,
+                    out Vector3 from, out Vector3 along)
+                && ShotPlacement.TryFindFirstHitCurved(balls, from, along * SHOT_SPEED, SHOT_RADIUS_SUM, _wells,
+                    out PhysicsBall met, out Vector3 touch, crates: _crates))
+            {
+                found = ShotPlacement.TrySolveAgainstBall(map, met, touch, worldOffset, ceiling.Pose.Position.ToXna(), out cell, out drift);
+                if (found) flight = along * SHOT_SPEED;
+                else (refusedAt, refusedContact, refusedFlight) = (met, touch, along * SHOT_SPEED);
+            }
 
             //⚠ A PLAYER AIMS AT WHAT THEY CAN SEE, and the first cut of this did not: it pointed the gun at a
             //ball of the loaded colour wherever it was, and ShotPlacement then dutifully landed the shot beside
