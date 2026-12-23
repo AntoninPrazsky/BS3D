@@ -10,7 +10,7 @@ The game and its score server are made and run by one person, Antonín Pražský
 
 The score server runs locally, on the author's own hardware, at `scores.winphonew.eu`. Requests reach it through Cloudflare, which sees the network address they come from, as the network in front of any website does.
 
-To reach the author, write to bs3d@winphonew.eu. A note sent from the game with **Write to the Author** reaches the author too, but it carries no address to answer to.
+To reach the author, write to <bs3d@winphonew.eu>. A note sent from the game with **Write to the Author** reaches the author too, but it carries no address to answer to.
 
 ## Nothing is sent until you say so
 
@@ -60,7 +60,7 @@ So a removed score is off the server at once and out of the last backup within a
 
 **Settings > Online > Remove scores** deletes your player, every score you sent with its hashed address, and the notes that carried your id, pictures included. The game asks the server first and forgets your id only when the server has answered that it is done, so do it while you are connected. Turning online scores off stops the sending and leaves what was sent.
 
-If you no longer have the game, or the save that holds your id, write to bs3d@winphonew.eu with your nickname and a level you played. The author can remove a player by hand.
+If you no longer have the game, or the save that holds your id, write to <bs3d@winphonew.eu> with your nickname and a level you played. The author can remove a player by hand.
 
 Play counts and benchmark results cannot be removed, since nothing in them says whose they are. A note sent before the game had a nickname of yours carries no id either; the author can delete a note by hand, so write to the same address and say when you sent it.
 

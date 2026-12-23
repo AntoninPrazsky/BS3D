@@ -1,4 +1,5 @@
 using BS3D.Online;
+using BS3D.Screens;
 using Prazsky.BS3D.Levels;
 using System;
 using System.Collections.Generic;
@@ -261,10 +262,9 @@ namespace BS3D.Tests
         public void A_player_without_the_game_has_the_authors_address()
         {
             //Remove scores needs the game and the save; whoever has neither has only this address (#1392, #1400)
-            string address = Regex.Match(Section(Page, Runs), @"[\w.]+@[\w.]+\w").Value;
-
-            Assert.NotEqual("", address);
-            Assert.Contains($"If you no longer have the game, or the save that holds your id, write to {address} ", Section(Page, Removal));
+            Assert.Contains($"To reach the author, write to <{AboutCopy.CONTACT_ADDRESS}>.", Section(Page, Runs));
+            Assert.Contains($"If you no longer have the game, or the save that holds your id, write to <{AboutCopy.CONTACT_ADDRESS}> ",
+                Section(Page, Removal));
         }
 
         [Theory]
