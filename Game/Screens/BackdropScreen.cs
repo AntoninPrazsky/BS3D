@@ -575,8 +575,10 @@ namespace BS3D.Screens
             //in its cycle when the player asks, and the tour has to land where the camera actually is.
             Vector3 centre = new(0f, _framing.CentreY, 0f);
 
-            _tour.Begin(centre, Vector3.Distance(_lens, centre), _lensFov, _lens, centre,
-                Game.SceneViewpointAt, random, Game.IntroPrologue(_lensFov, random, _lens, centre));
+            //Its aim with it, which is not the centre: a gun on the near rim lowers it (#1398), and a tour that landed on the
+            //centre would tip the view after it had landed.
+            _tour.Begin(centre, Vector3.Distance(_lens, centre), _lensFov, _lens, _lensAim,
+                Game.SceneViewpointAt, random, Game.IntroPrologue(_lensFov, random, _lens, _lensAim));
 
             Console.WriteLine($"[tour] {SceneRenderer.SceneName(Game.Scene)}: {_tour.Describe()}");
         }
@@ -589,7 +591,9 @@ namespace BS3D.Screens
         //gun's, and the question is where the FLIGHT stands, since that is what the hang would land under.
         private Vector3 _lens = new(0f, 0f, 1e4f);
 
-        //And its field of view, which the scene's open ground can widen (#1039): what a tour flown from the lens starts on
+        //What it looks at there, and its field of view, which the scene's open ground can widen (#1039): what a tour flown from
+        //the lens ends on
+        private Vector3 _lensAim;
         private float _lensFov = FOV;
 
         //=== THE CYCLE, ROLLED FRESH AT THE TOP OF EVERY ONE ===
@@ -1008,6 +1012,7 @@ namespace BS3D.Screens
             if (_glassPass) BlendGlassPass(closeness, elapsed, ref position, ref target, ref fieldOfView);
 
             _lens = position;
+            _lensAim = target;
             _lensFov = fieldOfView;
         }
 

@@ -266,9 +266,9 @@ namespace BS3D.Tests
 
         /// <summary>
         /// All the way round (#1398): the gun is whole at every bearing of the wide turn, or the aim has gone as low as what hangs
-        /// lets it, whose top then stands just inside the frame (the deepest maps, under a third of the set); the aim is only ever lowered, not at all with the gun on the far
-        /// side, and it moves gently. The same turn without the drop cuts the gun on every shipped level, which is what says the
-        /// check can fail.
+        /// lets it, whose top then stands just inside the frame (the deepest maps, under a third of the set); the aim is only ever
+        /// lowered, not at all with the gun on the far side, and it moves gently. The same turn without the drop cuts the gun on
+        /// every shipped level, which is what says the check can fail.
         /// </summary>
         [Theory]
         [InlineData(1.7778f)]
