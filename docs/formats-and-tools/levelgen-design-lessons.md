@@ -316,12 +316,13 @@ The owner's picture for the Big Top (2026-12-17): "something hidden that starts 
 
 ## A weight on many cords (#1389)
 
-The prototype `Maypole` (`Tools/LevelGen/Designs/Prototype_Maypole.cs`, in no set, drawn for Bunting's place): a ball on eight cords from a ring on the glass, and under every cord a small ball on a thread.
+`Maypole` (level 55, in Bunting's place since 2026-12-23, `Block14_BigTop.cs`; the owner promoted it as drawn: very good, spatially interesting, not drawn out, the player has to think now and then where to shoot, a swing under the net can be saved; around the middle of the chapter): a ball on eight cords from a ring on the glass, and under every cord a small ball on a thread.
 
 - ⚠ **Eight cords a full ball thick are a frame, and nothing swings.** At a half-thickness of 1.0 the play probe read no close call in sixteen deals and the line never nearer than 1.8; at 0.8 the ball leans and swings as cords go. Low small balls bring most of the close calls, as Bulb's do: four of the eight threads end over the net.
 - ⚠ **Swags hung between cords hide the cords.** The first draft had one between each two with a small ball in its middle: from the stand they stand in front of the cords, no air is left, and the whole reads as a jumble, though the probe cleared it well. Look at the first draft from the stand before measuring it.
 - ⚠ **Cords banded alike join where they meet.** Eight cords with the same colour lowest made one ring round the ball, and one shot took 43 % of the level. With the neighbours' bands swapped the best one to five shots take 8, 16, 25, 33 and 41 %.
 - **An eighth of a turn, half of it off the axes, is the one ring of eight whose cords are alike**: the lattice maps those bearings onto each other, so every cord has the same cells and takes the same share.
+- **How far a socket opened he did not notice**, though with cords gone and the ball still whole the widest stands 0.11 to 0.16 of a ball open (16 Hz): likely because it is seen for a moment and on a body that swings, where the Concertina's second form hung still on its open links.
 
 ## Play order inside a block (#413)
 

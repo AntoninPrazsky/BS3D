@@ -472,20 +472,11 @@
       "par": 60
     },
     {
-      "file": "Bunting.json",
-      "name": "Bunting",
-      "block": "The Big Top",
-      "shots": 26,
-      "minStars": 76,
-      "ceilingStep": 8,
-      "par": 35
-    },
-    {
       "file": "Juggler.json",
       "name": "Juggler",
       "block": "The Big Top",
       "shots": 26,
-      "minStars": 78,
+      "minStars": 76,
       "ceilingStep": 8,
       "par": 30
     },
@@ -494,9 +485,18 @@
       "name": "Trapeze",
       "block": "The Big Top",
       "shots": 22,
-      "minStars": 79,
+      "minStars": 78,
       "ceilingStep": 8,
       "par": 30
+    },
+    {
+      "file": "Maypole.json",
+      "name": "Maypole",
+      "block": "The Big Top",
+      "shots": 36,
+      "minStars": 79,
+      "ceilingStep": 7,
+      "par": 80
     },
     {
       "file": "Sandbags.json",
