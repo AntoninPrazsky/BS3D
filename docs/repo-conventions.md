@@ -101,3 +101,15 @@ Three days after the cap, the owner named the problem outright: the project need
 ## A later ruling replaces an earlier one — the reasons (2026-12-05)
 
 The owner's notes on the result page (#1304-#1310) contradicted four earlier rulings of his: the loud cup (#226), the cup's dark edge (#640), the NEW BEST rainbow (#926) and the menu's greyscale, frameless look. The agent filing them flagged each conflict for his decision. His answer was that a later decision always replaces an earlier one and is reworked as the new rule: rules change, and they will be carried to his other games. Lessons are shared both ways with TW3D, a driving game on MonoGame and Aether.Physics2D. The two games differ a lot: TW3D is built from Blender models, and BS3D is procedural and has the better UI/UX. So a rule is written with its reason, which is what lets it transfer or be told apart.
+
+## The recordings stay in git as ordinary files — the reasons (2026-12-23)
+
+**The game's recordings are ordinary files in the repository: no Git LFS and no asset fetched from outside it** (the owner's ruling, 2026-12-23, #1394). A recording that is replaced stays in history for good, and that is accepted.
+
+**What it costs.** Measured on 2026-12-23 at `5f103bab`: the clone's pack is 1.36 GiB and the recordings (`*.ogg`, `*.wav`, `*.mp4`) are about 84 % of it. Those under `Game` hold 915 MiB of history in 552 blobs against the 309 MiB in 141 files the game ships, so some 600 MiB are recordings since replaced; those under `Research` hold another 245 MiB. Only a fresh clone pays for it: `actions/checkout` fetches one commit, and the worktrees share one object store.
+
+**Why not Git LFS.** It would stop the growth and shrink nothing: what is in history stays there without a rewrite, and a force-push of `main` is what the rules above forbid. And it would move the cost to where it hurts. GitHub Free includes 10 GiB of LFS storage and 10 GiB of LFS download a month (GitHub's billing documentation, read 2026-12-23), a download by GitHub Actions counts against the repository's owner like anyone's clone of a public repository, and without a payment method LFS is blocked for the rest of the month once the allowance is gone. `build.yml` checks the repository out three times a push, and each checkout would fetch the 309 MiB the game ships: about 0.9 GiB a push, so the month's allowance after some eleven pushes. `build.yml` ran 25 times on 2026-12-21 and 19 times on 2026-12-23. A cache of the LFS objects in every job would avoid that, and would be one more thing every job depends on.
+
+**Recordings outside the repository** (a release asset the build fetches) would give the smallest clone, and would end "clone and build": a level's music would no longer be versioned with the level.
+
+**When it is worth asking again:** before a regeneration that replaces most of the recordings at once, with this section's figures measured again.
