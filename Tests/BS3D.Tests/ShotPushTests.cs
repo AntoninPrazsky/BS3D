@@ -707,7 +707,7 @@ namespace BS3D.Tests
             }
 
             string[] levels = (Environment.GetEnvironmentVariable("BS3D_SHOT_PUSH_LEVELS")
-                ?? "One.json,Kiln.json,Colossus.json,Pennant.json,Sail.json,Hammock.json,Pendant.json,Amphora.json,Rope.json,Zigzag.json")
+                ?? "One.json,Kiln.json,Colossus.json,Pennant.json,Sail.json,Drape.json,Pendant.json,Amphora.json,Rope.json,Zigzag.json")
                 .Split(',');
 
             List<(string Label, float Scale, Manual? Manual, int Feel)> configurations = new()
