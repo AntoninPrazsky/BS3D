@@ -324,6 +324,14 @@ The owner's picture for the Big Top (2026-12-17): "something hidden that starts 
 - **An eighth of a turn, half of it off the axes, is the one ring of eight whose cords are alike**: the lattice maps those bearings onto each other, so every cord has the same cells and takes the same share.
 - **How far a socket opened he did not notice**, though with cords gone and the ball still whole the widest stands 0.11 to 0.16 of a ball open (16 Hz): likely because it is seen for a moment and on a body that swings, where the Concertina's second form hung still on its open links.
 
+## A ball cut into hung plates (#1389)
+
+The prototype `Cymbals` (`Tools/LevelGen/Designs/Prototype_Cymbals.cs`, in no set, drawn for Trapeze's place): a ball cut into five plates standing on edge, air between them, each on threads of its own, so a plate that swings knocks its neighbour.
+
+- ⚠ **Every thread hangs from a sector of its own.** Where two threads of a plate met one sector, the shot that took the sector dropped the whole plate, and the best five shots took 57 to 74 % of the level; with each on its own, 43 %.
+- **Edge-on to the stand, not facing it.** Facing it, small before large, the front plate hides the others and the ball reads as one lump of patches; edge-on there are gaps to shoot through, and walking a quarter round turns five blades into rings one behind another.
+- **On threads the swing is the threads' length, so the spring may be stiff**: the largest plate left on one thread opened a socket by 0.23 of a ball at 20 Hz (118 balls), 0.042 at 24 Hz and 103 balls, and it swings the same.
+
 ## Play order inside a block (#413)
 
 **Order is a question only playing can answer.** The owner's instruction: difficulty may trend up if hard and easy levels **alternate at a pleasant rhythm**; one run's luck can make a level easy or punishing; where a call is unclear, **ask**. The tool corroborates and never decides: **shots per group tracked felt difficulty**. A block's style is stated by its **first** level. Reordering rewrites `Levels.json` only.
