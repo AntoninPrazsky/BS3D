@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-23 — #1394 #230 nahrávky bez LFS; easter eggy uzavřené; odpovědi majitele — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
+
+- majitel: **Git LFS ne**, nahrávky zůstávají v repozitáři jako obyčejné soubory. CI by s LFS vyčerpalo bezplatných 10 GiB stahování asi po jedenácti pushích (`docs/repo-conventions.md`). #1394 zavřené.
+- majitel: **další easter eggy se nepřidávají**. #230 zavřené se soupisem; „tvar v troskách“ se nestaví (`easter-eggs.md`).
+- majitel téhož dne, zapsáno na issue: červená linie se jmenuje **Síť** (#1356); kulička ve vodě zmizí pod hladinou a šplouchne, i v jezeře jeskyně (#1361); slunce nad loukou níž (#1340); #1397 a #1398 už pro 0.8.0; kontaktní adresa je `bs3d@winphonew.eu` (#1400); cenu oslav na Ultra změří doma (#1401, #1402).
+- Levely (#1389, #1390) dělá vedlejší sezení na tomto PC. Tohle sezení pracuje ve worktree pod `C:\BS3D-wt`, ne v `C:\Projects`.
+- Otevřené: #1392, #1397 až #1402 rozpracované; #1340 a #1361 čekají.
+
 ## 2026-12-23 — #1389 #257 Cymbals zahozen; bedny až po 1.0 — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
 
 - majitel (čtyři hry, vždy dohráno: 26, 30, 26 a 31 ran z 36): „necítil jsem v něm žádné napětí“, magentový střed se špatně trefuje a stojí strike, konec je jen odstřelování zbylých bílých nití. Prototyp smazán (commit f3d82ef6 ho drží), poučení v `levelgen-design-lessons.md`.
