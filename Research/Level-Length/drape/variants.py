@@ -1,4 +1,4 @@
-"""Drape (Tools/LevelGen/Designs/Prototype_Drape.cs, #1389) with parts of its drum gone, to photograph and measure
+"""Drape (Tools/LevelGen/Designs/Block14_BigTop.cs, #1389) with parts of its drum gone, to photograph and measure
 what the cloth does in each state a player can make.
 Usage: variants.py <Drape.json> <out dir> [hz]
 
