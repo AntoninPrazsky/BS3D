@@ -20,6 +20,13 @@ Pravidla:
 
 ---
 
+## 2026-12-23 — #1389 #257 prototyp Cymbals; bedny v Trapeze nic nedělají — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
+
+- Cymbals (v žádné sadě, pro místo Trapeze, 54): koule rozkrájená na pět svislých kotoučů na vlastních nitích, 384 kuliček, 34 skupin, 24 Hz, 36 ran a sklo po 7. Čeká, až ho majitel zahraje.
+- ⚠ **Od beden v Trapeze se do konstrukce skoro nedá trefit:** z 1683 směrů nejvýš 3 a z většiny stanovišť žádný (přímý let, jeden odraz, stanoviště 15,5, 17,5 a 21,5). Bedna, od které by to šlo, by stála v cestě pohledu z několika stran.
+- ⚠ Dvě nitě kotouče na jedné výseči znamenají, že jedna rána shodí celý kotouč (`levelgen-design-lessons.md`, „A ball cut into hung plates“).
+- Otevřené: má mít v1.0 vůbec bedny? Cymbals je nemá.
+
 ## 2026-12-23 — #1366 ACE Music odpověděl: odkaz ve hře být nemusí — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
 
 - Podpora ACE Music majiteli odpověděla: hra obsahuje jen hotové nahrávky a model nenese ani nespouští, takže oddíl 3 licence Flash ve hře odkaz nežádá, ani na Jukeboxu. Stávající uvedení může zůstat.
