@@ -517,13 +517,13 @@
       "par": 50
     },
     {
-      "file": "Chandelier.json",
-      "name": "Chandelier",
+      "file": "Bellows.json",
+      "name": "Bellows",
       "block": "The Big Top",
-      "shots": 34,
+      "shots": 37,
       "minStars": 84,
-      "ceilingStep": 8,
-      "par": 50
+      "ceilingStep": 7,
+      "par": 80
     },
     {
       "file": "SafetyNet.json",

@@ -551,14 +551,15 @@ namespace BS3D.Tools.LevelGen
             //Nebula and the Eruption since 2026-10-05: the bright tent between the void and the volcano, a breather of
             //small hanging pieces between two heavy chapters - see CampaignSet.BLOCKS. The order ramps by how much a player holds at once: one rope, then flags on two
             //swags, five balls on chains, a bar on two ropes, sandbags on a beam, a deck between
-            //towers, a ring on four chains, a net on eight posts, and the tent itself.
+            //towers, a stack of plates, a net on eight posts, and the tent itself.
             //BEING REDRAWN to the length target (#1389). Drape, in Hammock's place, stands second: the owner put it near the
-            //start (2026-12-23), and a cloth that folds is an idea new to the chapter. The rest keep the old ramp until
+            //start (2026-12-23), and a cloth that folds is an idea new to the chapter. Bellows, in Chandelier's place, stands in
+            //the second half by his word of the same day: it is one of the longer ones. The rest keep the old ramp until
             //their own redraws; the chapter's order is proposed whole at the end, as the Cavern's was.
             Design[] bigtop =
             {
                 Tightrope(), Drape(), Bunting(), Juggler(), Trapeze(),
-                Sandbags(), Footbridge(), Chandelier(), SafetyNet(), BigTopTent(),
+                Sandbags(), Footbridge(), Bellows(), SafetyNet(), BigTopTent(),
             };
 
             Design[] mirage =
@@ -607,7 +608,7 @@ namespace BS3D.Tools.LevelGen
             //never into the set - played with the Game's `levelfile=`, hung with `--sagfile=`, walked with
             //`--arrivalfile=` - so nothing the campaign counts (unlocks, blocks, ScoreSim's ceilings) moves.
             //The Concertina (#1290) is the owner's glass core, drawn so that it can be played: Prototype_Concertina.cs.
-            Design[] prototypes = { Butterfly(), Concertina(), Bellows() };
+            Design[] prototypes = { Butterfly(), Concertina() };
 
             string campaignDir = LevelEmitter.OutDir;
             LevelEmitter.OutDir = Path.Combine(campaignDir, PROTOTYPES_DIR);

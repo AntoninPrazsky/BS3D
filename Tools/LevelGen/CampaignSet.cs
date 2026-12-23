@@ -327,7 +327,7 @@ namespace BS3D.Tools.LevelGen
         internal const BallStyle BALLS_MIRAGE = BallStyle.Porcelain;
 
         //WOOL FOR THE BIG TOP, the owner's choice for v1.0 (#1322, 2026-12-06), made on a page that showed all ten
-        //styles on one level of the scene from the stand (Chandelier). Until then vinyl (#690), the circus's own ball,
+        //styles on one level of the scene from the stand (Chandelier, since redrawn). Until then vinyl (#690), the circus's own ball,
         //the one a seal balances, a toy under the tent's warm spots.
         internal const BallStyle BALLS_BIGTOP = BallStyle.Wool;
 
