@@ -1,5 +1,7 @@
 // The landing page and the blog of Bubble Shooter 3D (#815, #928): Eleventy turns src/ into plain files in _site/, which
 // is all the Webglobe hosting serves. How it is built and published: docs/website.md.
+const fs = require("node:fs");
+const path = require("node:path");
 const site = require("./src/_data/site.json");
 // renderFile, for the one page whose text lives outside src/: the repository's PRIVACY.md (#1392)
 const { EleventyRenderPlugin } = require("@11ty/eleventy");
@@ -13,8 +15,15 @@ module.exports = function (eleventyConfig) {
     eleventyConfig.addPassthroughCopy("src/js");
     eleventyConfig.addPassthroughCopy("src/cannon");
     // And the game's sound behind the page's toggle (#950): the game's own files, copied at the build, so the page never keeps
-    // a copy that could fall behind them
-    eleventyConfig.addPassthroughCopy({ "../Game/Music/menu.ogg": "audio/menu.ogg", "../Game/Sfx/shoot.ogg": "audio/shoot.ogg" });
+    // a copy that could fall behind them. ⚠ By hand and not by addPassthroughCopy, which watches what it copies: with one
+    // watched path above Web/, Eleventy (3.2.0) names every saved file from the folder above ("./Web/src/..."), finds no such
+    // file in its cache, and --serve rebuilds the pages from the text they had when it started
+    eleventyConfig.on("eleventy.before", ({ directories }) => {
+        const audio = path.join(directories.output, "audio");
+        fs.mkdirSync(audio, { recursive: true });
+        fs.copyFileSync(path.join(__dirname, "../Game/Music/menu.ogg"), path.join(audio, "menu.ogg"));
+        fs.copyFileSync(path.join(__dirname, "../Game/Sfx/shoot.ogg"), path.join(audio, "shoot.ogg"));
+    });
     // The posts' looping clips (#1042). Only their own folder: src/video is also where Tools/web-capture.ps1 writes its
     // captures, which no page uses yet and which are not to be uploaded
     eleventyConfig.addPassthroughCopy("src/video/blog");
