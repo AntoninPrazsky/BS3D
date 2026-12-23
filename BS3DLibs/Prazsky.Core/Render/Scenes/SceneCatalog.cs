@@ -127,7 +127,7 @@ namespace Prazsky.Core.Render
             new(SceneKind.Forest, "Forest", "forest", solidTerrain: true),
             new(SceneKind.Space, "Space", "space", replacesSky: true),
             new(SceneKind.Dream, "Dream", "dream", replacesSky: true),
-            new(SceneKind.Cavern, "Cavern", "cavern", replacesSky: true),
+            new(SceneKind.Cavern, "Cavern", "cavern", replacesSky: true, ownCelebration: true),
             new(SceneKind.Moon, "Moon", "moon", replacesSky: true, solidTerrain: true),
             new(SceneKind.Outback, "Outback", "outback", solidTerrain: true),
             new(SceneKind.Tropical, "Tropical", "tropical", solidTerrain: true),

@@ -977,7 +977,7 @@ namespace BS3D.Screens
         //volley of the unused balls the shots fill the frame. Held on the beat's countdown, which waits for both, so it is
         //AFTER_VOLLEY_BEAT: the show begins as the last spare ball leaves, or nine tenths of a second after a clear with
         //neither, is watched from beside the gun until the page comes up, and is still on when the page looks up at the roof
-        //(CircusCelebration times its rounds and its two particles to those two views).
+        //(CircusCelebration times its rounds and its two particles to those two views, CavernCelebration its beams to the first).
         private const float SCENE_SHOW_LEAD = AFTER_VOLLEY_BEAT;
 
         //Whether the scene's own celebration is still to begin (StepSceneShow)

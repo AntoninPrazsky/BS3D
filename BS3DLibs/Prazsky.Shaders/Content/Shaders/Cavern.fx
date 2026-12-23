@@ -73,6 +73,7 @@ float3 CrystalColorA;
 float3 CrystalColorB;
 float CrystalEmission;
 float CrystalPulseSpeed;
+float CrystalFlare;         //how far the clusters are from their breath towards the flare of a won level (#1402), 0 at rest
 float3 GlowwormColor;
 float GlowwormPixels;       //a worm's radius on screen, in pixels: the same at every distance (#507's rule)
 
@@ -524,10 +525,14 @@ float PrismThickness(float3 q, float3 d, float apothem, float len, float tip)
     return max(min(exitT, tFoot), 0.0);
 }
 
+//A flaring cluster's glow against a breath's top of 1
+static const float CRYSTAL_FLARE = 3.2;
+
+//CavernBackdrop's CrystalPulse, term for term: that one is the light the cluster throws on the hall and the arena
 float CrystalPulse(float phase)
 {
     float beat = 0.5 + 0.5 * sin(CavernTime * CrystalPulseSpeed + phase);
-    return 0.65 + 0.35 * beat * beat;
+    return lerp(0.65 + 0.35 * beat * beat, CRYSTAL_FLARE, CrystalFlare);
 }
 
 float4 CrystalScene(CrystalOutput input, uniform bool mirrored)
@@ -712,6 +717,109 @@ float4 ShaftPS(RockOutput input) : COLOR0
 }
 
 //===================================================================================================================
+//THE BEAMS of a won level (#1402): white light leaving a crystal and opening into its spectrum on the way to the next one
+//===================================================================================================================
+
+float BeamSeconds;      //the celebration's clock
+float BeamLevel;        //every beam's strength together (CavernCelebration.Beams), 0 with no show on
+
+//CavernCelebration's: how long a beam takes to the next crystal, and then to open
+static const float BEAM_SHOOT_SECONDS = 0.45;
+static const float BEAM_SPLIT_SECONDS = 1.1;
+
+static const float BEAM_RADIUS = 0.30;      //a colour's soft radius where the beam leaves, world units, and what it gains a unit on
+static const float BEAM_SPREAD = 0.0065;
+static const float BEAM_DISPERSION = 0.025; //how far the outermost colours part to either side, a unit of the way
+static const float BEAM_EDGE = 2.6;         //the strip reaches this many radii past the outermost colour
+static const float BEAM_GAIN = 0.95;
+
+struct BeamInput
+{
+    float4 From : TEXCOORD0;    //the crystal it leaves, and the corner's place along the beam, 0 to 1
+    float4 To : TEXCOORD1;      //the crystal it reaches, and the corner's side, -1 or 1
+    float4 Opens : TEXCOORD2;   //the way the spectrum opens, red first (unit, across the beam), and the second it leaves
+};
+
+struct BeamOutput
+{
+    float4 Position : SV_POSITION;
+    float4 Across : TEXCOORD0;  //x how far off the middle (world units), y the outermost colour's place there, z the radius, w the light
+    float4 Along : TEXCOORD1;   //xyz the point, w how far down the shaft of light that has left (0 to 1)
+};
+
+BeamOutput BeamVS(BeamInput input)
+{
+    BeamOutput output;
+    output.Position = float4(0.0, 0.0, 2.0, 1.0);   //behind the far plane: a beam that has not left costs no pixel
+    output.Across = float4(0.0, 0.0, 1.0, 0.0);
+    output.Along = 0.0;
+
+    float t = BeamSeconds - input.Opens.w;
+    if (t <= 0.0 || BeamLevel <= 0.0) return output;
+
+    //The strip itself grows: it reaches from the crystal to as far as the light has come
+    float shot = saturate(t / BEAM_SHOOT_SECONDS);
+    shot = 1.0 - (1.0 - shot) * (1.0 - shot);
+    float3 way = input.To.xyz - input.From.xyz;
+    float travelled = length(way) * shot * input.From.w;
+    float3 axis = normalize(way);
+    float3 p = input.From.xyz + axis * travelled;
+
+    //Turned to the lens about its own line, on the side the red opens to
+    float3 across = normalize(cross(axis, p - CameraPosition));
+    float opens = dot(across, input.Opens.xyz);
+    if (opens < 0.0) { across = -across; opens = -opens; }
+
+    float split = smoothstep(0.0, BEAM_SPLIT_SECONDS, t - 0.4 * BEAM_SHOOT_SECONDS);
+    float radius = BEAM_RADIUS + BEAM_SPREAD * travelled;
+    float fan = BEAM_DISPERSION * travelled * split * opens;
+    float reach = fan + BEAM_EDGE * radius;
+    p += across * (input.To.w * reach);
+
+    output.Position = mul(float4(p, 1.0), ViewProjection);
+
+    //The same light over a beam that widens: thinner by as much, and by half of it, or the far end is not seen at all
+    float light = BEAM_GAIN * BeamLevel * saturate(t / 0.08) * sqrt(BEAM_RADIUS / radius);
+    float away = length(p - CameraPosition);
+    light *= exp(-away * FogDensity);
+
+    output.Across = float4(input.To.w * reach, fan, radius, light);
+    output.Along = float4(p, input.From.w);
+    return output;
+}
+
+float BeamRay(float at, float place, float radius)
+{
+    float d = (at - place) / radius;
+    return exp(-d * d);
+}
+
+float4 BeamPS(BeamOutput input) : COLOR0
+{
+    float at = input.Across.x, fan = input.Across.y, radius = input.Across.z;
+
+    //Seven colours, each a beam of its own: on top of each other they are white, and apart each has a channel at nothing, or
+    //the tonemap's shoulder brings all three up and the spectrum comes out white (Fireworks.fx, #612)
+    float3 light = float3(1.00, 0.00, 0.00) * BeamRay(at, fan, radius)
+        + float3(1.00, 0.36, 0.00) * BeamRay(at, fan * 0.667, radius)
+        + float3(0.62, 0.72, 0.00) * BeamRay(at, fan * 0.333, radius)
+        + float3(0.00, 0.95, 0.10) * BeamRay(at, 0.0, radius)
+        + float3(0.00, 0.62, 0.95) * BeamRay(at, fan * -0.333, radius)
+        + float3(0.00, 0.16, 1.15) * BeamRay(at, fan * -0.667, radius)
+        + float3(0.52, 0.00, 1.15) * BeamRay(at, -fan, radius);
+
+    //The head of the light on its way is soft, and nothing of a beam is drawn under the lake
+    float head = 1.0 - smoothstep(0.86, 1.0, input.Along.w);
+    float3 p = input.Along.xyz;
+    float over = smoothstep(0.0, 2.5, p.y - WaterLevelY);
+
+    //The dust in the hall's air, drifting: without it a beam is a painted band
+    float dust = 0.75 + 0.55 * GradientNoise3(p * 0.16 + float3(0.0, -CavernTime * 0.35, CavernTime * 0.2));
+
+    return float4(light * (input.Across.w * head * over * dust), 0.0);
+}
+
+//===================================================================================================================
 //THE FORMATIONS' DEPTH: written into the scene's own target when the hall was shaded into a smaller one (#755)
 //===================================================================================================================
 
@@ -809,6 +917,15 @@ technique Shaft
     {
         VertexShader = compile VS_SHADERMODEL ShaftVS();
         PixelShader = compile PS_SHADERMODEL ShaftPS();
+    }
+};
+
+technique Beam
+{
+    pass P0
+    {
+        VertexShader = compile VS_SHADERMODEL BeamVS();
+        PixelShader = compile PS_SHADERMODEL BeamPS();
     }
 };
 
