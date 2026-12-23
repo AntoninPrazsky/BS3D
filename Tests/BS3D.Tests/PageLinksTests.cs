@@ -1,0 +1,81 @@
+using BS3D.Screens;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Text.RegularExpressions;
+using Xunit;
+
+namespace BS3D.Tests
+{
+    /// <summary>
+    /// The menus' links (#1399, <see cref="PageLinks"/>): what a player reads is what a press opens, every link stands on a
+    /// page, and all of them leave the game through one door. A link that says one address and opens another would be seen
+    /// by whoever pressed it and nobody else.
+    /// </summary>
+    public class PageLinksTests
+    {
+        private const string DOOR = "BS3DGame.Menu.cs", OPENER = "AddressOpener.cs";
+
+        private static readonly FieldInfo[] Members =
+            typeof(PageLinks).GetFields(BindingFlags.Static | BindingFlags.NonPublic).Where(field => field.FieldType == typeof(PageLink)).ToArray();
+
+        public static TheoryData<string> Names() => new(Members.Select(field => field.Name));
+
+        private static PageLink Link(string name) => (PageLink)Members.Single(field => field.Name == name).GetValue(null);
+
+        [Theory]
+        [MemberData(nameof(Names))]
+        public void A_link_says_the_address_it_opens(string name)
+        {
+            PageLink link = Link(name);
+
+            Assert.True(Uri.TryCreate(link.Address, UriKind.Absolute, out Uri address), $"{name}: {link.Address} is no address");
+            Assert.Equal(Uri.UriSchemeHttps, address.Scheme);
+
+            //A name may stand before the address ("ACE Music: acemusic.ai"), and nothing after it
+            string shown = link.Address["https://".Length..].TrimEnd('/');
+            Assert.True(link.Shown == shown || link.Shown.EndsWith(": " + shown, StringComparison.Ordinal),
+                $"{name} shows \"{link.Shown}\" and opens {link.Address}");
+        }
+
+        [Fact]
+        public void The_contact_opens_a_message_to_the_address_it_shows()
+        {
+            PageLink link = PageLink.Mail(AboutCopy.CONTACT_ADDRESS);
+
+            Assert.Equal(AboutCopy.CONTACT_ADDRESS, link.Shown);
+            Assert.Equal("mailto:" + AboutCopy.CONTACT_ADDRESS, link.Address);
+        }
+
+        [Theory]
+        [MemberData(nameof(Names))]
+        public void Every_link_stands_on_a_page(string name)
+        {
+            string[] on = Directory.EnumerateFiles(Repository.Find("Game", "Screens"), "*Page.cs")
+                .Where(path => Regex.IsMatch(Repository.WithoutComments(File.ReadAllText(path)), $@"\bPageLinks\.{name}\b"))
+                .Select(Path.GetFileName).ToArray();
+
+            Assert.True(on.Length > 0, $"PageLinks.{name} stands on no page");
+        }
+
+        [Fact]
+        public void The_links_open_through_one_door()
+        {
+            //What starts the browser is called in one place, which can hold it back for a scripted run (links=log)
+            Assert.Equal(new[] { DOOR }, FilesWith(@"\bAddressOpener\.TryOpen\("));
+            Assert.Equal(new[] { OPENER }, FilesWith("UseShellExecute"));
+
+            //Each platform the pages are built for has an opener: Windows' and the Pi's is one file, Android has its own
+            Assert.True(File.Exists(Repository.Find("GameAndroid", "Platform", OPENER)));
+            Assert.Contains(@"..\Game\Platform\" + OPENER, Repository.Text("GameAndroid", "GameAndroid.csproj"));
+        }
+
+        private static IEnumerable<string> FilesWith(string pattern) =>
+            Directory.EnumerateFiles(Repository.Find("Game"), "*.cs", SearchOption.AllDirectories)
+                .Where(path => !path.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
+                .Where(path => Regex.IsMatch(Repository.WithoutComments(File.ReadAllText(path)), pattern))
+                .Select(Path.GetFileName);
+    }
+}

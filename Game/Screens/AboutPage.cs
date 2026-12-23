@@ -2,7 +2,6 @@ using BS3D.Audio;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
-using System.Diagnostics;
 using Myra.Graphics2D;
 using Myra.Graphics2D.TextureAtlases;
 using Myra.Graphics2D.UI;
@@ -30,7 +29,8 @@ namespace BS3D.Screens
     /// <para>
     /// <b>The pages turn the way the picker's chapters and High Scores' do</b>: an arrow either side of the page's name with
     /// the pad's shoulder under it (<see cref="MenuPage.ArrowWithShoulder"/>, #848), and the arrow keys, the D-pad and the
-    /// stick (<see cref="PageSideways"/>). <b>Across the player's row they walk it</b>: Play and Next stand side by side, so
+    /// stick (<see cref="PageSideways"/>). <b>Across the player's row they walk it</b> (and across the two logos', which are
+    /// links, #1399): Play and Next stand side by side, so
     /// ◀ ▶ walk the two (the host's row rule, #805) — the issue's "decide it once" — and past the row's ends turn the page as
     /// anywhere else. The keyboard has no shoulders: with the turn left to them alone on that row, the arrow keys would have
     /// nothing to turn back with from Play, and nothing on screen says to go up to ◀. The shoulders turn it from anywhere
@@ -71,22 +71,19 @@ namespace BS3D.Screens
         private const int VISUALIZER_HEIGHT = 440;
         private const int VISUALIZER_BAR_GAP = 10;
 
-        //Between the repository's entry and the way to the author: the menu column's own spacing
-        private const int LINK_GAP = 26;
+        //Between Made with's links, and between them and the way to the author under them
+        private const int LINK_GAP = 20;
+        private const int LINKS_GAP = 34;
+
+        //Between a logo and the address under it, in design units
+        private const int LOGO_LINK_GAP = 14;
 
         //The two engines' logos (#951), in design units: MonoGame's wide wordmark and Bepu's tall mark at widths that
-        //give them about the same weight, a credit gap and a half apart
+        //give them about the same weight. As far apart as the prose's width leaves: with Bepu's
+        //address under its logo (#1399) the row is all but as wide, and a wider one would widen every page's frame
         private const int LOGO_MONOGAME_WIDTH = 560;
         private const int LOGO_BEPU_WIDTH = 280;
-        private const int LOGO_GAP = 90;
-
-        private const string REPOSITORY = "https://github.com/AntoninPrazsky/BS3D";
-
-        //The credit of the model that rendered the newer music: the text "ACE Music" linked to its site, the address spelled
-        //out where a click cannot open it (#1364). A courtesy the owner keeps, not a duty: ACE Music answered on 2026-12-23
-        //that section 3 of the Flash licence asks no link of a game that ships only finished recordings (#1366)
-        private const string ACE_MUSIC = "https://acemusic.ai";
-        private const string ACE_MUSIC_LABEL = "ACE Music: acemusic.ai";
+        private const int LOGO_GAP = 76;
 
         //What the pages hold, in the order they turn: the copy's own list, read once (the title is a constant)
         private static readonly AboutCopy.Page[] PAGES = AboutCopy.Pages(BS3DGame.GAME_TITLE);
@@ -103,9 +100,10 @@ namespace BS3D.Screens
         private int _page;
         private int _pendingTurn;
 
-        //The current tree's entries: the arrows, so a turn can put the focus back on the one that made it, and the player's
-        //two, so the arrows know when they are the player's row's
-        private Button _previousArrow, _nextArrow, _play, _next;
+        //The current tree's entries: the arrows, so a turn can put the focus back on the one that made it, the player's Play,
+        //and the two ends of the page's one row of entries side by side (Play and Next, the two logos), null on a page with
+        //none, so the arrow keys know when they are the row's
+        private Button _previousArrow, _nextArrow, _play, _rowLeft, _rowRight;
 
         //Where the pad's and the arrow keys' cursor stands (null while the pointer drives)
         private Button _focused;
@@ -341,7 +339,7 @@ namespace BS3D.Screens
 
             _pieceLabel = null;
             _playGlyph = null;
-            _play = _next = null;
+            _play = _rowLeft = _rowRight = null;
 
             Widget body = BuildBody(_page);
             Point shown = body.Measure(huge);
@@ -434,9 +432,20 @@ namespace BS3D.Screens
                 HorizontalAlignment = HorizontalAlignment.Center,
                 Margin = new Thickness(0, 0, 0, ParagraphGap),
             };
-            row.Widgets.Add(LogoImage(Game.MonoGameLogo, LOGO_MONOGAME_WIDTH));
-            row.Widgets.Add(LogoImage(Game.BepuLogo, LOGO_BEPU_WIDTH));
+            row.Widgets.Add(_rowLeft = LogoLink(Game.MonoGameLogo, LOGO_MONOGAME_WIDTH, PageLinks.MonoGame));
+            row.Widgets.Add(_rowRight = LogoLink(Game.BepuLogo, LOGO_BEPU_WIDTH, PageLinks.BepuPhysics));
             return row;
+        }
+
+        /// <summary>
+        /// A logo over the address of its project's own page (#1399), the two one link: a picture alone does not say that it
+        /// can be pressed, nor what it opens. The addresses stand on one line, under logos of different heights.
+        /// </summary>
+        private MenuLink LogoLink(Texture2D texture, int designWidth, PageLink link)
+        {
+            MenuLink entry = PictureLink(link, LogoImage(texture, designWidth), Scaled(LOGO_LINK_GAP));
+            entry.VerticalAlignment = VerticalAlignment.Bottom;
+            return entry;
         }
 
         private Image LogoImage(Texture2D texture, int designWidth)
@@ -448,6 +457,7 @@ namespace BS3D.Screens
                 Width = width,
                 Height = width * texture.Height / texture.Width,
                 IsAnisotropicFiltering = true,
+                HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
             };
         }
@@ -505,18 +515,21 @@ namespace BS3D.Screens
             _play.Width = Scaled(PLAYER_BUTTON_WIDTH);
             controls.Widgets.Add(PhoneTarget(_play));
 
-            _next = MenuButton(ButtonGlyph(MediaGlyph.Symbol.Next), () => Game.Jukebox?.Next());
-            _next.Width = Scaled(PLAYER_BUTTON_WIDTH);
-            controls.Widgets.Add(PhoneTarget(_next));
+            Button next = MenuButton(ButtonGlyph(MediaGlyph.Symbol.Next), () => Game.Jukebox?.Next());
+            next.Width = Scaled(PLAYER_BUTTON_WIDTH);
+            controls.Widgets.Add(PhoneTarget(next));
+
+            _rowLeft = _play;
+            _rowRight = next;
 
             body.Widgets.Add(controls);
         }
 
         /// <summary>
-        /// The repository — a real menu entry (#463) rather than a label a pointer could reach and a pad could not — the
-        /// music model's site, credited with a link by the owner's choice (ACE Music, #1364, #1366), and the way to the author
-        /// (#813): the main menu has no ninth entry (#704), and About is where a player looks for who made the game. Extras has
-        /// the note entry too; in a level it is the pause menu's.
+        /// The repository and the music model's site, credited by the owner's choice (ACE Music, #1364, #1366), as links
+        /// (#1399, the owner: they need not be buttons), and the way to the author under them (#813), a button because it opens
+        /// a page of the game: the main menu has no ninth entry (#704), and About is where a player looks for who made the
+        /// game. Extras has the note entry too; in a level it is the pause menu's.
         /// </summary>
         private Widget BuildLinks()
         {
@@ -525,24 +538,23 @@ namespace BS3D.Screens
                 Spacing = Scaled(LINK_GAP),
                 HorizontalAlignment = HorizontalAlignment.Center,
             };
-            links.Widgets.Add(MenuButton("github.com/AntoninPrazsky/BS3D", () => OpenAddress(REPOSITORY)));
-            links.Widgets.Add(MenuButton(ACE_MUSIC_LABEL, () => OpenAddress(ACE_MUSIC)));
-            links.Widgets.Add(Game.NoteEntry("about"));
+            links.Widgets.Add(PhoneTarget(Link(PageLinks.Repository)));
+            links.Widgets.Add(PhoneTarget(Link(PageLinks.AceMusic)));
+
+            //The margin in true pixels: ScaledThickness makes each zero side a pixel
+            Button note = Game.NoteEntry("about");
+            note.Margin = new Thickness(0, Scaled(LINKS_GAP), 0, 0);
+            links.Widgets.Add(note);
 
             return links;
         }
 
         /// <summary>
-        /// The author's e-mail address (#1400), a real menu entry as the repository is: a press opens a message to it in the
-        /// player's own mail program and sends nothing, and where nothing opens it the entry's text is the address, to be
-        /// copied off the screen. A touch target on the phone: the page has the room, being drawn in the tallest one's frame.
+        /// The author's e-mail address (#1400), a link as the repository is (#1399): a press opens a message to it in the
+        /// player's own mail program and sends nothing, and where nothing opens it the link's text is the address, to be
+        /// copied off the screen.
         /// </summary>
-        private Widget ContactEntry(string address)
-        {
-            Button entry = MenuButton(address, () => OpenAddress("mailto:" + address));
-            entry.HorizontalAlignment = HorizontalAlignment.Center;
-            return PhoneTarget(entry);
-        }
+        private Widget ContactEntry(string address) => PhoneTarget(Link(PageLink.Mail(address)));
 
         /// <summary>
         /// A credit list: what is credited in the bright type, what it does beside it in the body grey, two columns at the
@@ -586,25 +598,6 @@ namespace BS3D.Screens
             }
 
             return list;
-        }
-
-        /// <summary>
-        /// Hands an address, a page's or a <c>mailto:</c>, to whatever the desktop registered for it (#463) — the
-        /// click a real menu entry gives for free, which the address written out as a plain label never could.
-        /// </summary>
-        private static void OpenAddress(string address)
-        {
-            try
-            {
-                //UseShellExecute hands the address to whatever the desktop registered for it; without it .NET
-                //would try to run the URL as an executable and throw every time.
-                Process.Start(new ProcessStartInfo { FileName = address, UseShellExecute = true });
-            }
-            catch (Exception)
-            {
-                //A machine with no handler registered throws rather than doing nothing, and an About page is
-                //no place to take the game down. The button's own text is the address, to be read or copied.
-            }
         }
 
         /// <summary>
@@ -672,15 +665,16 @@ namespace BS3D.Screens
         internal override Button NavArrival => _play ?? (_nextArrow != null && _nextArrow.Enabled ? _nextArrow : _previousArrow);
 
         /// <summary>
-        /// Left or right on the arrow keys, the D-pad or the stick turns the page — except across the player's row: from
-        /// Play rightwards and from Next leftwards the page declines, and the host walks the row (#805). Past the row's ends
-        /// it turns as anywhere else, so the arrow keys, which have no shoulders, turn back from the row: left from Play is
-        /// the page before. Right from Next asks for a page after the last, which is nothing.
+        /// Left or right on the arrow keys, the D-pad or the stick turns the page — except across a row of two entries, the
+        /// player's Play and Next and the two logos (#1399): from the left one rightwards and from the right one leftwards the
+        /// page declines, and the host walks the row (#805). Past the row's ends it turns as anywhere else, so the arrow keys,
+        /// which have no shoulders, turn back from the row: left from Play is the page before. Right from Next asks for a page
+        /// after the last, which is nothing.
         /// </summary>
         internal override bool PageSideways(int direction)
         {
             bool acrossTheRow = _focused != null
-                && ((_focused == _play && direction > 0) || (_focused == _next && direction < 0));
+                && ((_focused == _rowLeft && direction > 0) || (_focused == _rowRight && direction < 0));
 
             return !acrossTheRow && Turn(direction);
         }

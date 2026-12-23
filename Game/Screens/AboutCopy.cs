@@ -39,16 +39,16 @@ namespace BS3D.Screens
             /// <summary>A credit list, what is credited beside what it does: <see cref="Block.Credits"/>.</summary>
             Credits,
 
-            /// <summary>MonoGame's and BepuPhysics' own logos, side by side (#951).</summary>
+            /// <summary>MonoGame's and BepuPhysics' own logos, side by side (#951), each a link to its project's page (#1399).</summary>
             Logos,
 
             /// <summary>The original score's player: the piece's name, the spectrum, Play and Next.</summary>
             Player,
 
-            /// <summary>The repository's entry and the way to the author (#813).</summary>
+            /// <summary>The links to the repository and ACE Music (#1399), and the way to the author (#813).</summary>
             Links,
 
-            /// <summary>The author's e-mail address, an entry that opens it (#1400): <see cref="Block.Text"/>.</summary>
+            /// <summary>The author's e-mail address, a link that opens a message to it (#1400): <see cref="Block.Text"/>.</summary>
             Contact,
         }
 
@@ -193,7 +193,7 @@ namespace BS3D.Screens
         /// What was generated locally, and what for. Stable Audio 3 Small-SFX made every recording in <c>Game/Sfx</c> (#482,
         /// the fanfares included) and was missing here until #1256, so this list and the itch.io page's AI disclosure did
         /// not say the same thing. ACE Music V1 Flash rendered the recordings regenerated since #1364, ACE-Step 1.5 the rest,
-        /// so both stay; the "ACE Music" link is the page's second link (<c>AboutPage.BuildLinks</c>), and
+        /// so both stay; the "ACE Music" link is the page's second link (<see cref="PageLinks.AceMusic"/>), and
         /// never on the gameplay screen (the owner, 2026-12-13; its authors ask for none in the game, 2026-12-23). Every model here whose output ships has a row in the
         /// notices' Generated content section, with its licence (<c>ThirdPartyNoticesTests</c>, #1366): the last line,
         /// the development tools, is the one that has none, and the test tells it by the words of its role.

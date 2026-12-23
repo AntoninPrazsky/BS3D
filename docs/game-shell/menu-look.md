@@ -72,6 +72,16 @@ The owner: "the primary action should dominate at a glance, while the secondary 
 - It is not the inverted slab a choice wears (`SELECTED_BRUSH`, near-white, the tab that is up): that one is opaque and does not lift, where the primary lifts like any control.
 - **The result page's leading way on is the one primary action** ([The result page](level-picker-and-result.md#the-result-page)).
 
+## A link (#1399)
+
+**A slab acts in the game; a link opens something outside it**, and a page that leaves for the browser says so with a link (`MenuPage.Link`, over `BS3DGame.MenuLink`), never a button. Write to the Author is a button for the same reason: it opens a page of the game.
+
+- **It reads by its shape, not a colour**: the reading face in the loud white, underlined, with ↗ after it (Inter's glyph; Anton has none), the line and the arrow in the aside's grey. A blue link would be an accent, which the greyscale rule above refuses. Myra underlines nothing, so `LinkText` draws the line itself, from Inter's own underline metrics.
+- **Its words are the address**, at most with a name before it (`PageLinks`, held by `PageLinksTests`), so a player knows what a press opens before making it and can type it elsewhere where nothing opens it. A picture that is a link carries its address under it, and the two are one entry (`PictureLink`).
+- **Lit, it stands on the menu's own hover slab**, words, line and arrow white, under the pointer and the cursor alike; it rests on none. The slab is drawn by the link round its words (`MenuLink.SlabBounds`) and not by Myra as the button's background, because a link may be pressed on more than its slab shows.
+- **In a line of text it takes the line's height** (`LinkInLine`): the padding round the words is taken back by a negative margin, so ONLINE's list is no taller for it. On the phone layout the padding grows to a touch target (`PHONE_TARGET`) the same way, over the space round the line. ⚠ Myra offers a press to a child only inside its parent's bounds, so a reach past the parent's edge is dead with nothing to show for it (a tap 60 px under the last line of ONLINE's list opened nothing, though the log's `[touch]` line gave the link its full 9 mm): the list is padded there by as much.
+- **Every link leaves through `BS3DGame.OpenAddress`**, which hands the address to `Platform.AddressOpener`: the shell on Windows and the Pi (`UseShellExecute`; `xdg-open` there), an intent on Android. It never throws, and says in the log which it was, `[link] opened …` or `[link] nothing here opens …`. ⚠ A scripted run that presses one takes `links=log`, or it puts a browser over whatever the owner is doing.
+
 ## Flat fills use `FlatBrush` (#712)
 
 ⚠ **Never Myra's `SolidBrush` or `RenderContext.FillRectangle` for a flat fill.** Both stretch `Stylesheet.Current.WhiteRegion`, one texel of Myra's default skin atlas whose right-hand neighbour is blue (27, 161, 226). The last columns of a stretched quad sample into it, so every plate, button and tag carried a dark teal stripe down its right edge (2 px on a plate, 1 px on a button): it is that blue times the slab's own tone, which is why it read as a different hue and clearing `Border` changed nothing.

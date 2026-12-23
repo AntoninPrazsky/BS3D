@@ -43,10 +43,15 @@ namespace BS3D.Tests
         {
             string source = Repository.Text("Game", "Screens", "MenuPage.cs");
 
-            //The method's body: from its signature to the first line that closes a member at its indentation
-            Match method = Regex.Match(source, @"protected Grid FactList\(.*?\n        \}", RegexOptions.Singleline);
-            Assert.True(method.Success, "MenuPage.FactList was not found; update this test with the method");
-            string body = method.Value;
+            //The bodies of the method and of the one it sets each row by: from the signature to the first line that closes a
+            //member at its indentation
+            string body = "";
+            foreach (string signature in new[] { "protected Grid FactList", "private void AddFact" })
+            {
+                Match method = Regex.Match(source, Regex.Escape(signature) + @"\(.*?\n        \}", RegexOptions.Singleline);
+                Assert.True(method.Success, $"MenuPage's {signature} was not found; update this test with the method");
+                body += method.Value;
+            }
 
             Assert.Contains("Font = FontStrong", body);
             Assert.Contains("FontStrong.MeasureString(label)", body);

@@ -470,6 +470,37 @@ namespace BS3D.Screens
 
         protected Button MenuButton(Widget content, Action onClick) => Game.MenuButton(content, onClick);
 
+        /// <summary>
+        /// A link (#1399): <paramref name="link"/>'s words underlined with the arrow that leaves the game, a menu entry the
+        /// pointer, the pad, the arrow keys and a finger reach as they reach a button, opening its address in the browser
+        /// (<see cref="BS3DGame.OpenAddress"/>). For a page's entry that leaves the game; what acts in it is a button.
+        /// Standing on its own, centred, with its slab's reach for its padding.
+        /// </summary>
+        protected MenuLink Link(PageLink link) => Game.MenuLink(link, picture: null, pictureGap: 0);
+
+        /// <summary>A picture that is a link (#1399), its address in words under it <paramref name="gap"/> pixels down: the two are one entry.</summary>
+        protected MenuLink PictureLink(PageLink link, Widget picture, int gap) => Game.MenuLink(link, picture, gap);
+
+        /// <summary>
+        /// A link in a line of text (#1399), such as a fact list's: it takes the line's own height and starts where the text
+        /// would, so a page with no height to spare is no taller for it. What it is pressed on reaches past the words by its
+        /// padding, which a margin as far the other way takes out of the layout; on the phone layout by as much as makes it a
+        /// touch target tall (<see cref="PHONE_TARGET"/>).
+        /// </summary>
+        protected MenuLink LinkInLine(PageLink link)
+        {
+            MenuLink entry = Link(link);
+            entry.HorizontalAlignment = HorizontalAlignment.Left;
+            entry.VerticalAlignment = VerticalAlignment.Top;
+
+            int reach = entry.SlabReach.Y;
+            if (PhoneLayout) reach = Math.Max(reach, (Scaled(PHONE_TARGET) - FontSmall.LineHeight + 1) / 2);
+
+            entry.Padding = new Thickness(entry.SlabReach.X, reach);
+            entry.Margin = new Thickness(-entry.SlabReach.X, -reach);
+            return entry;
+        }
+
         /// <summary>A prompt (#799): what a pad player and a keyboard player press, drawn for whichever hand is on the menus.</summary>
         protected PromptGlyph Prompt(string pad, string keys) => Game.Prompt(pad, keys);
 
@@ -645,7 +676,7 @@ namespace BS3D.Screens
         /// keep their height. A button with a margin keeps it out of the height (Myra counts a margin inside an explicit
         /// height). The host's <c>[touch]</c> line says what every target on a page came out at in millimetres.
         /// </summary>
-        protected Button PhoneTarget(Button button)
+        protected T PhoneTarget<T>(T button) where T : Button
         {
             if (PhoneLayout) button.Height = Scaled(PHONE_TARGET) + button.Margin.Top + button.Margin.Bottom;
             return button;
@@ -902,7 +933,8 @@ namespace BS3D.Screens
         /// </para>
         /// </summary>
         /// <param name="color">The text's grey: <see cref="BS3DGame.MENU_TEXT_DIM"/> for an aside. The labels are the loud white.</param>
-        protected Grid FactList(IReadOnlyList<(string Label, string Text)> facts, int width, Color color)
+        /// <param name="last">A last row whose text is a link (#1399), as tall as a row of one line; null for none.</param>
+        protected Grid FactList(IReadOnlyList<(string Label, string Text)> facts, int width, Color color, (string Label, PageLink Link)? last = null)
         {
             int gap = Scaled(FACT_COLUMN_GAP);
 
@@ -910,6 +942,8 @@ namespace BS3D.Screens
             int labelWidth = 0;
             foreach ((string label, _) in facts)
                 labelWidth = Math.Max(labelWidth, (int)MathF.Ceiling(FontStrong.MeasureString(label).X));
+            if (last is { } measured)
+                labelWidth = Math.Max(labelWidth, (int)MathF.Ceiling(FontStrong.MeasureString(measured.Label).X));
 
             int textWidth = width - labelWidth - gap;
 
@@ -926,27 +960,43 @@ namespace BS3D.Screens
 
             for (int i = 0; i < facts.Count; i++)
             {
-                list.RowsProportions.Add(new Proportion(ProportionType.Auto));
-
-                Label label = new()
-                {
-                    Text = facts[i].Label,
-                    Font = FontStrong,
-                    TextColor = BS3DGame.MENU_TEXT,
-                    HorizontalAlignment = HorizontalAlignment.Right,
-                    VerticalAlignment = VerticalAlignment.Top,
-                };
-                Grid.SetRow(label, i);
-                list.Widgets.Add(label);
-
                 Label text = Prose(facts[i].Text, textWidth, color, ProseLeading, new Thickness(0, 0, 0, 0));
                 text.VerticalAlignment = VerticalAlignment.Top;
-                Grid.SetColumn(text, 1);
-                Grid.SetRow(text, i);
-                list.Widgets.Add(text);
+                AddFact(list, i, facts[i].Label, text);
+            }
+
+            if (last is { } row)
+            {
+                MenuLink entry = LinkInLine(row.Link);
+                AddFact(list, facts.Count, row.Label, entry);
+
+                //Myra asks a child for a press only inside its parent, so what a finger's reach takes under the last line has
+                //to be the list's own. The phone layout has the room; a monitor's list stays as tall as its lines
+                if (PhoneLayout) list.Padding = new Thickness(0, 0, 0, -entry.Margin.Bottom);
             }
 
             return list;
+        }
+
+        /// <summary>One row of a <see cref="FactList"/>: its label, and what stands beside it.</summary>
+        private void AddFact(Grid list, int row, string name, Widget beside)
+        {
+            list.RowsProportions.Add(new Proportion(ProportionType.Auto));
+
+            Label label = new()
+            {
+                Text = name,
+                Font = FontStrong,
+                TextColor = BS3DGame.MENU_TEXT,
+                HorizontalAlignment = HorizontalAlignment.Right,
+                VerticalAlignment = VerticalAlignment.Top,
+            };
+            Grid.SetRow(label, row);
+            list.Widgets.Add(label);
+
+            Grid.SetColumn(beside, 1);
+            Grid.SetRow(beside, row);
+            list.Widgets.Add(beside);
         }
 
         //Between a fact list's labels and its text, in design units: Help's gap after a control's name (#997)
