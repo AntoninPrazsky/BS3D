@@ -27,7 +27,7 @@ Pravidla:
 - ⚠ Navržené místo Trapeze jsem nepoužil: je to jediný level s bednami (#257). Kdo ho překreslí, ať je vezme s sebou.
 - majitel: **0.8.0 počká na celý Big Top a přeladěnou první kapitolu**; je to první test na dalších hráčích, z nichž některé bude pozorovat; 0.9 vyjde před 1.0, jen když z testu něco vzejde (#1388, `CLAUDE.md`).
 - Dotaz autorům ACE odeslal (#1366), řádek na Jukeboxu musí být v 0.8.0. Kontaktní adresa později (#1400).
-- Otevřené: osm míst kapitoly (51, 53 až 57, 59, 60).
+- Otevřené: osm míst kapitoly (51, 53 až 57, 59, 60); prototyp Maypole pro místo 53 čeká, až ho majitel zahraje.
 
 ## 2026-12-23 — #1389 Drape v sadě, Bellows překreslené; odpovědi ze stránky 20. 12. — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
 
