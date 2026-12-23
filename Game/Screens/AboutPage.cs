@@ -21,10 +21,11 @@ namespace BS3D.Screens
     /// <b>Five pages behind one menu entry (#807, #1034)</b>, the owner's "nobody reads that much text": the two columns of
     /// #463 had grown to some 160 words of running text plus the privacy sentence, in one face, one colour, with nothing to
     /// say where to start. About opens on what the game is and the address to write to (#1400); then what online scores
-    /// send (#1034), what it is built on and what it was made with; and <b>the player last</b>, the owner's ruling (2026-10-12): it is a small easter egg, waiting
-    /// at the end for whoever turns that far. <b>What each page holds, in what order, is <see cref="AboutCopy.Pages(string)"/></b>, and this page
-    /// sets every block it is handed (<see cref="BuildBody"/>), so the test that holds the words to the typesetting rules,
-    /// the credits to the full list and the player to the last page reads what is drawn.
+    /// send (#1034), what it is built on and what it was made with; and <b>the player last</b>, the owner's ruling
+    /// (2026-10-12): it is a small easter egg, waiting at the end for whoever turns that far. <b>What each page holds, in
+    /// what order, is <see cref="AboutCopy.Pages(string)"/></b>, and this page sets every block it is handed
+    /// (<see cref="BuildBody"/>), so the test that holds the words to the typesetting rules, the credits to the full list and
+    /// the player to the last page reads what is drawn.
     /// </para>
     /// <para>
     /// <b>The pages turn the way the picker's chapters and High Scores' do</b>: an arrow either side of the page's name with
@@ -533,14 +534,14 @@ namespace BS3D.Screens
 
         /// <summary>
         /// The author's e-mail address (#1400), a real menu entry as the repository is: a press opens a message to it in the
-        /// player's own mail program and sends nothing, and where there is none the entry's text is the address, to be copied
-        /// off the screen.
+        /// player's own mail program and sends nothing, and where nothing opens it the entry's text is the address, to be
+        /// copied off the screen. A touch target on the phone: the page has the room, being drawn in the tallest one's frame.
         /// </summary>
         private Widget ContactEntry(string address)
         {
             Button entry = MenuButton(address, () => OpenAddress("mailto:" + address));
             entry.HorizontalAlignment = HorizontalAlignment.Center;
-            return entry;
+            return PhoneTarget(entry);
         }
 
         /// <summary>
