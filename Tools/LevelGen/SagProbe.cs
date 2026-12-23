@@ -310,6 +310,19 @@ namespace BS3D.Tools.LevelGen
             /// <summary>The most balls one shot released.</summary>
             public int LargestRelease;
 
+            /// <summary>Removable balls still hanging after each shot, in order: what the level's end is read from (#1389).</summary>
+            public readonly List<int> Remaining = new();
+
+            /// <summary>
+            /// Shots fired once no more than <paramref name="share"/> of the level still hung: the cleaning up at its end.
+            /// Zero for a deal that never came down to it.
+            /// </summary>
+            public int ShotsAfter(float share)
+            {
+                int first = Remaining.FindIndex(left => left <= InitialBalls * share);
+                return first < 0 ? 0 : Remaining.Count - 1 - first;
+            }
+
             /// <summary>
             /// Shots after which the lowest ball came within <see cref="PlayProbe.CLOSE_CALL"/> of the line (or under it,
             /// inside the swing allowance) and the run went on.
@@ -1255,7 +1268,11 @@ namespace BS3D.Tools.LevelGen
                     }
                 }
 
-                if (log != null) log.Bounced++;
+                if (log != null)
+                {
+                    log.Bounced++;
+                    log.Remaining.Add(map.GetRemovableBallsCount());
+                }
 
                 return Shot.Bounced;
             }
@@ -1365,6 +1382,8 @@ namespace BS3D.Tools.LevelGen
                 }
                 else if (matchingCells == 0) log.NowhereToGo++;
                 else log.MatchHidden++;
+
+                log.Remaining.Add(map.GetRemovableBallsCount());
             }
 
             return Shot.Landed;
