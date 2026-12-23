@@ -960,6 +960,7 @@ namespace BS3D
             _promptsPinned = launch.PadPrompts || launch.TouchPrompts;
             _nickPrompt = launch.NickPrompt;
             _noInternet = launch.NoInternet;
+            _linksLoggedOnly = launch.LinksLoggedOnly;
             _welcomeForced = launch.Welcome;
             Birthday = launch.Birthday || IsBirthday(DateTime.Now);
 

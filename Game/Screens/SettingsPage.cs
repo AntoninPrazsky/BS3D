@@ -176,6 +176,9 @@ namespace BS3D.Screens
         private Panel _noteArea;
         private Grid _privacyList;
 
+        //The privacy list has been shown or hidden since the last frame, and its link with it (#1399, Refresh)
+        private bool _entriesChanged;
+
         //What the note was last set to say, before its lines were chosen (Refresh)
         private string _noteSource;
 
@@ -298,6 +301,12 @@ namespace BS3D.Screens
                 int tab = _pendingTab;
                 _pendingTab = -1;
                 ShowTab(tab);
+            }
+
+            if (_entriesChanged)
+            {
+                _entriesChanged = false;
+                if (IsActive && IsBuilt) Game.RefreshNavEntries(_focused);
             }
 
             if (!_typing || _nicknameValue == null) return;
@@ -1206,7 +1215,13 @@ namespace BS3D.Screens
                 if (note != null) SetProse(_onlineNote, note);
             }
             _onlineNote.Visible = note != null;
-            _privacyList.Visible = note == null;
+            //The list holds an entry, its link (#1399), so showing or hiding it changes what the pad walks; the walk is read
+            //again from Update, since this runs from inside a click and before the page is the desktop's as well
+            if (_privacyList.Visible != (note == null))
+            {
+                _privacyList.Visible = note == null;
+                _entriesChanged = true;
+            }
             //The instruction while typing is the thing to read on the page, so it is not set as an aside (#687)
             _onlineNote.TextColor = _typing ? BS3DGame.MENU_TEXT : BS3DGame.MENU_TEXT_DIM;
 
@@ -1325,13 +1340,10 @@ namespace BS3D.Screens
         private void SizeOnlineNote(int pageWidth)
         {
             _onlineNote.Width = Math.Min(pageWidth, ProseMeasure);
-            //The six lines and, under them, where the same is said in full (#1392): the public page's address, as text
-            var facts = new List<(string Label, string Text)>(Game.Online.PrivacyList(PhoneWords))
-            {
-                (OnlineScores.PrivacyPageLabel, OnlineScores.PrivacyPage),
-            };
-
-            _privacyList = FactList(facts, pageWidth, BS3DGame.MENU_TEXT_DIM);
+            //The six lines and, under them, where the same is said in full (#1392): the public page's address, a link to it
+            //(#1399) in a line no taller than the text was, since the page has no height to spare
+            _privacyList = FactList(Game.Online.PrivacyList(PhoneWords), pageWidth, BS3DGame.MENU_TEXT_DIM,
+                last: (OnlineScores.PrivacyPageLabel, PageLinks.Privacy));
             _noteArea.Widgets.Add(_privacyList);
 
             int tallest = Math.Max(ProseHeight(_onlineNote, TYPING_NOTE, REMOVED_HERE_NOTE, NO_SERVER_NOTE),

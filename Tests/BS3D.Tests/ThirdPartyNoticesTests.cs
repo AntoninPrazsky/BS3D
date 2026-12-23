@@ -105,7 +105,7 @@ namespace BS3D.Tests
         }
 
         [Theory]
-        [InlineData("Game", "Screens", "AboutPage.cs")]
+        [InlineData("Game", "Screens", "PageLinks.cs")]
         [InlineData("Game", "THIRD-PARTY-NOTICES.txt")]
         [InlineData("README.md")]
         [InlineData("Web", "src", "_includes", "base.njk")]
@@ -118,6 +118,14 @@ namespace BS3D.Tests
 
             Assert.True(text.Contains("ACE Music", StringComparison.Ordinal) && text.Contains("acemusic.ai", StringComparison.Ordinal),
                 $"{string.Join('/', file)} no longer names ACE Music with acemusic.ai, a credit the owner keeps (#1366)");
+        }
+
+        [Fact]
+        public void The_ACE_Music_link_stands_on_About()
+        {
+            //The game's own copy of that credit is a link (#1399), whose words are in one file and whose place is in another
+            Assert.Contains("ACE Music: ", PageLinks.AceMusic.Shown);
+            Assert.Contains("Link(PageLinks.AceMusic)", Repository.Code("Game", "Screens", "AboutPage.cs"));
         }
 
         [Fact]

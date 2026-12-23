@@ -508,7 +508,7 @@ namespace BS3D
 
         //Testing only: "menucursor=<seconds>[:<steps>[:<presses>]]" (#799) - at that wall-clock second the pad's and the arrow
         //keys' cursor comes up on the page that is up and walks that many entries down, as presses would; then the sideways
-        //presses, StartupScript.PRESS_GAP apart (#807: left, right, lb, rb - the arrow keys and the shoulders); null when absent
+        //presses, StartupScript.PRESS_GAP apart (#807: left, right, lb, rb - the arrow keys and the shoulders; #1399: enter); null when absent
         internal float? MenuCursorAt { get; private set; }
         internal int MenuCursorSteps { get; private set; }
         internal string MenuCursorPresses { get; private set; }
@@ -516,6 +516,10 @@ namespace BS3D
         //Testing only: the connection check the question makes answers "not connected" (#763), so the no-internet branch
         //can be walked without taking the machine's network down
         internal bool NoInternet { get; private set; }
+
+        //Testing only: "links=log" (#1399) - a link pressed says in the log what it would open and opens nothing, so a run
+        //nobody is sitting at can press every link without putting a browser over the owner's work
+        internal bool LinksLoggedOnly { get; private set; }
 
         //Testing and the website's pictures (#946): "capture=<folder>" turns the run into a capture - the frames of a window of
         //game time written there as numbered PNGs, on a clock that steps a fixed amount a frame, with no HUD and, if stated, a
@@ -1050,6 +1054,8 @@ namespace BS3D
             Row.Flag("nickprompt", o => o.NickPrompt = true),
             Row.Text("nickprompt", (o, v) => { o.NickPrompt = true; o.NickPromptSteps = v; }),
             Row.Flag("nointernet", o => o.NoInternet = true),
+            //"links=log" (#1399): pressed links are logged, not opened
+            Row.Text("links", (o, v) => o.LinksLoggedOnly = true, v => v == "log"),
             //"welcome" puts the first-launch note up on any run (#1083)
             Row.Flag("welcome", o => o.Welcome = true),
             //"note=<seconds>:<steps>" (#813): the seconds before the first colon, the steps after it
