@@ -1115,9 +1115,8 @@ namespace BS3D.Screens
                 + "of it and how far down it has come."));
             column.Widgets.Add(Headed("The net",
                 $"At the bottom of that panel, in red, is the {Strong("net")}: the height the cluster must stay above. Over the "
-                + "island the net's lasers light up a few steps early. Once the cluster is under the net you hear it cutting in, "
-                + $"and you have {Strong("three seconds")} to knock balls off its bottom; if it is still under then, the level "
-                + "is lost."));
+                + "island its lasers light up when the cluster is a few steps away. Once the cluster is under the net you hear "
+                + $"the lasers cutting, and you have {Strong("three seconds")} to knock balls off its bottom, or the level is lost."));
             //A miss is not called expensive (#1390): the owner's ruling of 2026-10-24 is that a miss costs nothing but the
             //shot, and the block under this one says throwing a ball away is fair. And the feed (#1276), which "clearing
             //from the bottom buys height" was false of: on a tall level the glass comes down after what was cleared

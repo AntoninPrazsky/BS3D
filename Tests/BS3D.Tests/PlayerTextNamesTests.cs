@@ -75,33 +75,37 @@ namespace BS3D.Tests
                 char quote = '"';
                 var caption = $"Keep {(a ? "the red line" : "clear")} of it";
                 var other = "Under the line";
+                var split = "Broken over the " + "line's end";
                 """;
 
             List<string> literals = PlayerLiterals(source).ToList();
 
-            Assert.Equal(new[] { "the red line", "clear", "Keep  of it", "Under the line" }, literals);
-            Assert.Equal(new[] { "the red line", "Under the line" }, literals.Where(l => OLD_NAMES.IsMatch(l)).ToArray());
+            Assert.Equal(new[] { "Keep  of it", "the red line", "clear", "Keep  of itthe red lineclear", "Under the line",
+                "Broken over the ", "line's end", "Broken over the line's end" }, literals);
+            Assert.Contains("Broken over the line's end", literals.Where(l => OLD_NAMES.IsMatch(l)));
         }
 
         /// <summary>
         /// The string literals of a C# source that a player could read: every literal outside comments, but for those of a
         /// statement that writes to the console or whose first literal opens a log's "[tag]". An interpolated string is one
-        /// literal of its own text, and the strings in its holes are literals beside it.
+        /// literal of its own text, and the strings in its holes are literals beside it. A statement of several literals is also
+        /// returned joined: a long text is a sum of literals broken wherever the line ran out, so a name can stand across two.
         /// </summary>
         private static IEnumerable<string> PlayerLiterals(string source)
         {
             List<string> result = new();
             List<string> statement = new();
             StringBuilder code = new();
-            string first = null;
 
             void EndStatement()
             {
-                if (!code.ToString().Contains("Console.", StringComparison.Ordinal) && first?.StartsWith('[') != true)
+                if (!code.ToString().Contains("Console.", StringComparison.Ordinal) && !(statement.Count > 0 && statement[0].StartsWith('[')))
+                {
                     result.AddRange(statement);
+                    if (statement.Count > 1) result.Add(string.Concat(statement));
+                }
                 statement.Clear();
                 code.Clear();
-                first = null;
             }
 
             int i = 0;
@@ -113,7 +117,7 @@ namespace BS3D.Tests
                     EndStatement();
                     i++;
                 }
-                else if (!Skipped(source, ref i, statement, ref first))
+                else if (!Skipped(source, ref i, statement))
                 {
                     code.Append(c);
                     i++;
@@ -125,7 +129,7 @@ namespace BS3D.Tests
         }
 
         //Steps over a comment, a character literal or a string at i, taking the string's literals; false where none begins there
-        private static bool Skipped(string source, ref int i, List<string> literals, ref string first)
+        private static bool Skipped(string source, ref int i, List<string> literals)
         {
             char c = source[i];
             char next = i + 1 < source.Length ? source[i + 1] : '\0';
@@ -166,11 +170,13 @@ namespace BS3D.Tests
             {
                 string fence = new('"', quotes);
                 int end = source.IndexOf(fence, quote + quotes, StringComparison.Ordinal);
-                Take(source[(quote + quotes)..end], literals, ref first);
+                literals.Add(source[(quote + quotes)..end]);
                 i = end + quotes;
                 return true;
             }
 
+            //The string stands before the ones in its holes, so a statement's literals joined read in the order they are written
+            int place = literals.Count;
             StringBuilder text = new();
             int at = quote + 1;
             while (at < source.Length)
@@ -190,7 +196,7 @@ namespace BS3D.Tests
                     at++;
                     while (at < source.Length && depth > 0)
                     {
-                        if (Skipped(source, ref at, literals, ref first)) continue;
+                        if (Skipped(source, ref at, literals)) continue;
                         if (source[at] == '{') depth++;
                         else if (source[at] == '}') depth--;
                         at++;
@@ -202,15 +208,9 @@ namespace BS3D.Tests
                 at++;
             }
 
-            Take(text.ToString(), literals, ref first);
+            literals.Insert(place, text.ToString());
             i = at + 1;
             return true;
-        }
-
-        private static void Take(string literal, List<string> literals, ref string first)
-        {
-            literals.Add(literal);
-            first ??= literal;
         }
     }
 }
