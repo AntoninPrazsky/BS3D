@@ -18,7 +18,7 @@ namespace BS3D.Screens
     /// opener carries only the three that make the game a game: aim, fire, three of a colour fall. Precise aim
     /// waits for the second level, walking the gun round for the fourth — Cannonball, the first level with a far side,
     /// since the campaign opens on three flat sheets played from the stand the gun is given (#603) — stepping
-    /// it in for the fifth, and the chapter ends on the line's rule and its closing card, the "send-off" (since #936 the advice to throw a
+    /// it in for the fifth, and the chapter ends on the net's rule and its closing card, the "send-off" (since #936 the advice to throw a
     /// ball away, on Amphora). A lesson the player did not get to — the level
     /// lost, the card timed out, the event never happened — follows them into the next level, and past its
     /// chapter into the next one (#666), until that chapter's send-off has been read; only then is what it still
@@ -39,7 +39,7 @@ namespace BS3D.Screens
     /// frame of the action and take its detail line with it, so the lessons a player does fastest — which are
     /// the first ones they meet — showed their instruction for a fraction of a second. It is never blocking — the gun answers
     /// throughout — and it gives up after <see cref="ACTION_TIMEOUT"/> rather than nagging for the whole level,
-    /// coming back on the next one. An informational lesson (the glass, the streak, the line, the budget, the line's
+    /// coming back on the next one. An informational lesson (the glass, the streak, the net, the budget, the net's
     /// rule, the send-off) has
     /// nothing to wait for, so it holds <see cref="INFO_SECONDS"/> and goes. Three of those are
     /// <see cref="Definition.Contextual"/>: armed at the level's start and shown only when their event fires —
@@ -312,7 +312,7 @@ namespace BS3D.Screens
         private const string LEAN_TOGGLE_CAPTION = "Right-click to look down the barrel";
         private const string LEAN_TOGGLE_PAD_CAPTION = "Pull the left trigger to look down the barrel";
 
-        //Where the line's card sits in its chapter, counted from the chapter's end (Saturn in the campaign): also the level
+        //Where the net's card sits in its chapter, counted from the chapter's end (Saturn in the campaign): also the level
         //the net starts to be shown at (NetIsShownAt)
         private const int LINE_RULE_FROM_LEVEL = -3;
 
@@ -367,7 +367,7 @@ namespace BS3D.Screens
             new()
             {
                 Lesson = Lesson.Line, Key = "line", FromLevel = 1, Contextual = true,
-                Caption = "Drop a group to lift the cluster", Detail = "It is near the line",
+                Caption = "Drop a group to lift the cluster", Detail = "It is near the net",
             },
             new()
             {
@@ -410,7 +410,7 @@ namespace BS3D.Screens
             {
                 //THE RULE, BEFORE IT BITES (#459). The contextual `line` card above is the warning in the
                 //moment — it fires when the floor's net first comes on and says what to do about it. This one
-                //says what is at stake, on the opening of the level where losing to the line first becomes a
+                //says what is at stake, on the opening of the level where losing to the net first becomes a
                 //real risk, because a player who meets the loss with nothing having told them the rule reads
                 //it as the game being unfair rather than as a rule they now know. Since #649 that is Saturn, three
                 //from the chapter's end: it and Amphora after it are the chapter's anchor-starved levels (a hoop on
@@ -419,7 +419,7 @@ namespace BS3D.Screens
                 //this read 6 from #459 to #649, which the three sheets inserted in front had quietly turned into
                 //Pinwheel.
                 Lesson = Lesson.LineRule, Key = "linerule", FromLevel = LINE_RULE_FROM_LEVEL,
-                Caption = "Keep the cluster above the red line", Detail = "Three seconds under it loses the level",
+                Caption = "Keep the cluster above the net", Detail = "Three seconds under it loses the level",
             },
             new()
             {
@@ -516,7 +516,7 @@ namespace BS3D.Screens
             Kind(Lesson.KindGravity, "kind-gravity", BallKind.Gravity,
                 "This ball bends the shots that pass near it", "The aim beam shows the bend"),
             Kind(Lesson.KindHeavy, "kind-heavy", BallKind.Heavy,
-                "A heavy ball drags the cluster down", "What hangs from it sits nearer the line"),
+                "A heavy ball drags the cluster down", "What hangs from it sits nearer the net"),
 
             //The wildcard arrives in the gun, so its card is contextual: armed on every level until taught, and fired by the
             //first one to reach the muzzle (GameplayScreen) - the moment the owner expected it
@@ -888,18 +888,18 @@ namespace BS3D.Screens
         }
 
         /// <summary>
-        /// The card that names the line (<see cref="Lesson.LineRule"/>) is on screen and being read (#933): arriving or up, not
+        /// The card that names the net (<see cref="Lesson.LineRule"/>) is on screen and being read (#933): arriving or up, not
         /// leaving, not praised, not stepped aside. The session blinks the floor net at its real place for as long as this
-        /// holds, so the red line the card names is a red line the player has seen; it goes out with the card, whatever took
+        /// holds, so the net the card names is a net the player has seen; it goes out with the card, whatever took
         /// it down (read out, the Tutorial row off, a decided level).
         /// </summary>
         internal bool ShowsTheLine => IsUp(Lesson.LineRule);
 
         /// <summary>
-        /// Whether a level shows the net at its start (#933): the level the line's card is first taught on and every level
+        /// Whether a level shows the net at its start (#933): the level the net's card is first taught on and every level
         /// after it, in the chapter it belongs to and every later one the player reaches (<see cref="TryPlace"/> gives the
         /// placement of a level of any chapter, whether or not the ladder reaches it). Not before: the first levels do not
-        /// mention the line, and a player who has not reached it has no use for the sight of it. <paramref name="chapter"/> is
+        /// mention the net, and a player who has not reached it has no use for the sight of it. <paramref name="chapter"/> is
         /// −1 for a level that has no placement at all (no level set), which is none.
         /// </summary>
         internal static bool NetIsShownAt(int chapter, int levelInChapter, int chapterLength)
@@ -1260,8 +1260,8 @@ namespace BS3D.Screens
         /// Keeps the send-off (<see cref="Lesson.ThrowAway"/>) the last card of its chapter's ladder (#605): on the level
         /// that sends the player off, a contextual lesson of that chapter still untaught is queued as a plain card
         /// <b>ahead</b> of it, and once the player has been sent off, nothing of that chapter is taught again.
-        /// <b>Two cards are not pulled ahead</b>: the line's, which is a warning about this moment ("Drop a group to lift
-        /// the cluster", "It is near the line") and would be false at the start (the rule it serves is the <see cref="Lesson.LineRule"/> card
+        /// <b>Two cards are not pulled ahead</b>: the net's, which is a warning about this moment ("Drop a group to lift
+        /// the cluster", "It is near the net") and would be false at the start (the rule it serves is the <see cref="Lesson.LineRule"/> card
         /// queued just before), and <b>the glass's</b> (<see cref="WaitsForItsStep"/>, #1337), which waits for a step that
         /// has really come down, after the send-off too. <b>Only that chapter's lessons (#666):</b> the score's, in the
         /// second chapter, come after the send-off by design and are left exactly as they are.
@@ -1763,7 +1763,7 @@ namespace BS3D.Screens
 
         /// <summary>
         /// Whether the throw-away lesson's moment has come (#936): the floor alarm's net is on - the cluster is within
-        /// <c>LASER_WARN_STEPS</c> ceiling steps of the line - and the round in the bore has nowhere to score
+        /// <c>LASER_WARN_STEPS</c> ceiling steps of the net - and the round in the bore has nowhere to score
         /// (<c>MatchReach</c>'s certain "none", so the card never says "throw it away" while a match is to be had; a wildcard
         /// or a cutter always counts as able). Pure, over the two facts the session reads, so the tests hold it without one.
         /// </summary>

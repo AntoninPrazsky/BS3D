@@ -670,7 +670,7 @@ namespace BS3D
                 if (game.LevelDisplayName(i).Length > game.LevelDisplayName(frontier).Length) frontier = i;
 
             game.PresentResult(new LevelResult(cleared: !lost,
-                failureText: lost ? "The cluster reached the line." : null,
+                failureText: lost ? LevelResult.LOST_AT_THE_NET : null,
                 stars: lost ? 0 : testStars, newBest: !lost,
 
                 //96 matched + 24 orphaned below (#385): what a real clear's own field would have started

@@ -97,7 +97,7 @@ namespace BS3D
                 {
                     PlayEnding.Cleared => firstClear ? "cleared (first clear)" : "cleared",
                     PlayEnding.OutOfBalls => "lost: out of balls",
-                    _ => "lost: the line",
+                    _ => "lost: at the net",
                 }, online);
         }
 
@@ -130,7 +130,7 @@ namespace BS3D
             _file.Write(string.Create(CultureInfo.InvariantCulture,
                 $"[stats] {change.File}#{change.Hash}: {what}{(change.Retries > 0 ? " (a retry)" : "")} — totals: {total.Starts} start(s),"
                 + $" {total.Retries} retr{(total.Retries == 1 ? "y" : "ies")}, {total.Clears} clear(s), {total.LostOutOfBalls} out of balls,"
-                + $" {total.LostLine} at the line, {total.Abandons} abandoned, {total.Skips} skip(s), {total.Shots} shot(s), {total.Seconds:0.0} s"));
+                + $" {total.LostLine} at the net, {total.Abandons} abandoned, {total.Skips} skip(s), {total.Shots} shot(s), {total.Seconds:0.0} s"));
 
             if (online) _online?.Invoke(change);
         }

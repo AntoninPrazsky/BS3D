@@ -18,7 +18,7 @@ namespace BS3D.Tests
             bool hasNext = true, bool nextUnlocked = true, bool beyondReach = false, bool canSkip = false, bool budget = true,
             string frontier = "Pinwheel", int unusedBalls = 7, int ballPrice = 120, int? par = 40, float seconds = 34f,
             int timeBonus = 6900, int score = 2430, bool offTheBoards = false) =>
-            new(cleared: cleared, failureText: cleared ? null : "The cluster reached the line.", stars: cleared ? stars : 0,
+            new(cleared: cleared, failureText: cleared ? null : LevelResult.LOST_AT_THE_NET, stars: cleared ? stars : 0,
                 newBest: cleared, levelBalls: 120, levelName: "Star", levelNumber: 13,
                 hasNextLevel: hasNext, nextLevelUnlocked: nextUnlocked, nextLevelMinStars: 196, totalStars: 194,
                 nextLevelBeyondReach: beyondReach, frontierLevelNumber: 5, frontierLevelName: frontier,
@@ -104,6 +104,11 @@ namespace BS3D.Tests
                     Assert.False(line.StartsWith("5 "), $"'{line}' starts with the level's number at a measure of {width}");
                 }
         }
+
+        /// <summary>The player reads "chapter" (#1356, docs/glossary.md); "block" is the set's and the code's word.</summary>
+        [Fact]
+        public void A_finished_chapter_is_called_a_chapter() =>
+            Assert.Equal("Chapter 2 of 7 complete", Result(block: true).MilestoneLine);
 
         [Fact]
         public void The_breakdown_details_are_count_times_worth() =>
