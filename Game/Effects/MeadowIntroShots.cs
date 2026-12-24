@@ -1,4 +1,5 @@
 using Microsoft.Xna.Framework;
+using Prazsky.Core.Camera;
 using Prazsky.Core.Render;
 using System;
 using System.Collections.Generic;
@@ -100,23 +101,31 @@ namespace BS3D.Effects
         //trunk at half the orbit's pace. Looking up, a turn of the lens round the trunk turns the whole picture about its
         //middle, and the shot is asked to be calm.
         //The lens holds a point CROWN_LOOK of the way from the tree's root to its figure's middle, and stands as far off the
-        //trunk as shows that point CROWN_PITCH over the horizon: so the distance is the tree's own height and nothing written
-        //here (4.5 to 6.5 from the trunk's axis over 400 layouts). Every kind forks half way up to its figure's middle
-        //(MeadowIntroShotsTests reads it off the meshes), and held a tenth past that middle at 70 degrees the trunk comes up
-        //from the frame's foot, where it forks, the limbs fan out through the frame's middle and the leaves fill the rest, its
-        //top edge a little past straight up. At 62 degrees on a point 0.8 of the way the trunk filled the middle of the
-        //frame's lower half and a lime's narrow crown left sky in both its lower corners.
-        //Its height is the ground's under it point by point, and no stand is refused for how the hillside tilts the view: the
-        //lens travels 2.5 to 3.6 units, and over 1000 layouts with the old trees as far out on the hills as the planting
-        //stands them it jumps at 71 u/s³ and tilts the view at 1.1 degrees a second at the most, the drone's limits 150
-        //and 20 (IntroShotSmoothnessTests; the low orbit round the hay bales this shot stands for went four times as far
-        //round its subject, and needed both).
+        //trunk as shows that point CROWN_PITCH over the horizon from the ground under the lens: so the distance is the tree's
+        //own height and the slope's, and nothing written here. Every kind forks half way up to its figure's middle
+        //(MeadowIntroShotsTests reads it off the meshes), so the trunk comes up from the frame's foot, where it forks, the
+        //limbs fan out through the frame's middle and the leaves fill the rest.
+        //The pitch is the sun's height and 22 degrees (#1340): that stands the disc low at the frame's foot, whose edge looks
+        //23.6 under the middle. At 70 degrees, which held a sun 48 up in the frame, this one was under its edge.
+        //Its height is the ground's under it point by point: over 1000 layouts it jumps at 53 u/s³ and tilts the view at 3.6
+        //degrees a second at the most, the drone's limits 150 and 20 (IntroShotSmoothnessTests; the low orbit round the hay
+        //bales this shot stands for went farther round its subject, and needed both).
         //(internal: MeadowIntroShotsTests holds the length, the turn and the angle)
         internal const float CROWN_SECONDS = 2f;
         internal const float CROWN_DEGREES_PER_SECOND = 16f;
         internal const float CROWN_TURN = MathF.PI / 180f * CROWN_DEGREES_PER_SECOND * CROWN_SECONDS;
-        internal const float CROWN_PITCH = MathF.PI / 180f * 70f;
-        internal const float CROWN_LOOK = 1.1f;
+        internal const float CROWN_PITCH = MathF.PI / 180f * 54f;
+        internal const float CROWN_LOOK = 1f;
+
+        //The lowest figure's middle over its root the shot stands under: between the willows' (6.9 to 8.4 as planted) and the
+        //other old trees' (from 10.3)
+        internal const float CROWN_TREE_TALL = 9.5f;
+
+        //How much of the distance the near plane is held for the arc's middle may take: its ends stand on other ground
+        private const float CROWN_HOLD_SHARE = 0.95f;
+
+        //The stand and the ground under it are found in turns; on the steepest hillside each turn leaves about a third of the error
+        private const int CROWN_RADIUS_PASSES = 8;
 
         //How many bearings round the trunk the lens is tried at, the far side from the sun first
         private const int CROWN_BEARINGS = 12;
@@ -281,18 +290,17 @@ namespace BS3D.Effects
 
         /// <summary>
         /// Up into the crown of an old tree from the ground by its trunk (#1339, the owner: "watch a tree's crown, but from a
-        /// steep angle from the ground"): the tallest of the old trees first, and never the knoll's oak, which the path and
-        /// the bench show. The lens stands low, in the orbit's band over the cut ground, holds a point
+        /// steep angle from the ground"): the tallest of the old trees with a good stand, and never the knoll's oak, which the
+        /// path and the bench show. The lens stands low, in the orbit's band over the cut ground, holds a point
         /// <see cref="CROWN_LOOK"/> of the way up the tree's figure, where the limbs spread over the fork, from as far off the
         /// trunk as shows it <see cref="CROWN_PITCH"/> over the horizon, and goes <see cref="CROWN_TURN"/> round the trunk
         /// while it does. The middle of that arc is the far side of the trunk from the sun, so the lens looks through the
-        /// leaves towards it; where that stand is not good (a shrub, a stone or a fence in it, or the water) the next bearing
-        /// round the trunk is tried, either way in turn, and where none is good, the next tree. No stand is refused for the
-        /// hillside's tilt: the lens follows the ground point by point. Under the meadow's own dome, whose sun stands 48
-        /// degrees up, the disc itself is in the frame, low at its foot, and comes out from behind the trunk as the lens goes
-        /// round (<c>MeadowIntroShotsTests</c> holds it in the frame). A tree
-        /// too short for its trunk's girth, under which the lens cannot stand that steeply and keep off the stem, is passed
-        /// over that way: the willows are, half an oak's height on a trunk as thick, and the brook home flies between them.
+        /// leaves towards it; where that stand is not good (a shrub, a stone or a fence in it, the water, or ground that falls
+        /// away) the next tree's is tried, and where no tree has one, the other bearings round each trunk, either way in turn.
+        /// The hillside does not tilt the view: the lens stands as much nearer or farther as the ground under it is higher or
+        /// lower, so the view is as steep on any slope. Under the meadow's own dome the sun's disc is in the frame, low at its foot, and comes
+        /// out from behind the trunk as the lens goes round (<c>MeadowIntroShotsTests</c> holds it in the frame). A tree
+        /// under <see cref="CROWN_TREE_TALL"/> is passed over: the willows are, and the brook home flies between them.
         /// Null when the planting has no tree it can stand under.
         /// </summary>
         /// <param name="sunDirection">Towards the sun; null, or a sun straight overhead, has the first bearing rolled.</param>
@@ -304,33 +312,54 @@ namespace BS3D.Effects
             //here (a planting with no old tree at all rolls neither; MeadowScatter always plants the knoll's oak)
             float sign = random.Next(2) == 0 ? 1f : -1f;
             float away = (float)random.NextDouble() * MathHelper.TwoPi;
-            if (sunDirection is Vector3 sun && new Vector2(sun.X, sun.Z).LengthSquared() > 1e-6f)
-                away = IntroGround.Bearing(new Vector2(-sun.X, -sun.Z));
+            bool sunward = sunDirection is Vector3 sun && new Vector2(sun.X, sun.Z).LengthSquared() > 1e-6f;
+            if (sunward)
+                away = IntroGround.Bearing(-new Vector2(sunDirection.Value.X, sunDirection.Value.Z));
 
             (float knollX, float knollZ) = MeadowPath.PathEnd(meadow);
             var trees = new List<PlantFigure>(planted.Trees.Count);
             foreach (PlantFigure tree in planted.Trees)
-                if (Vector2.Distance(new Vector2(tree.Root.X, tree.Root.Z), new Vector2(knollX, knollZ)) > tree.Stem) trees.Add(tree);
+                if (Vector2.Distance(new Vector2(tree.Root.X, tree.Root.Z), new Vector2(knollX, knollZ)) > tree.Stem
+                    && tree.Crown.Y - tree.Root.Y >= CROWN_TREE_TALL) trees.Add(tree);
             trees.Sort((a, b) => (b.Crown.Y - b.Root.Y).CompareTo(a.Crown.Y - a.Root.Y));
 
-            foreach (PlantFigure tree in trees)
-            {
-                Vector3 look = Vector3.Lerp(tree.Root, tree.Crown, CROWN_LOOK);
-                Vector2 centre = new(look.X, look.Z);
-                float lens = TerrainMirror.Meadow(centre.X, centre.Y, meadow) + (ORBIT_ABOVE_FROM + ORBIT_ABOVE_TO) * 0.5f;
-                float radius = (look.Y - lens) / MathF.Tan(CROWN_PITCH);
+            //No farther from the look than the near plane is held for: from beyond, the plane is farther out than a lens this
+            //low has air for, and a hillside that falls away that much shows the tree from the side besides
+            float farthest = RecoilCamera.TARGET_HOLD_DISTANCE * CROWN_HOLD_SHARE * MathF.Cos(CROWN_PITCH);
 
-                IntroGround low = LowGround(meadow, planted, centre, radius);
-                for (int step = 0; step < CROWN_BEARINGS; step++)
+            //Every tree's stand towards the sun first, the tallest tree's first, and only then the other bearings: which tree
+            //it is shows less than whether the sun is behind its leaves
+            for (int round = sunward ? 0 : 1; round < 2; round++)
+                foreach (PlantFigure tree in trees)
                 {
-                    //The first bearing, then one step either side of it, then two, round to its opposite
-                    float off = (step + 1) / 2 * (step % 2 == 1 ? 1f : -1f) * MathHelper.TwoPi / CROWN_BEARINGS;
-                    IntroShot shot = Under(low, meadow, look, radius, away + off, sign, fieldOfView);
-                    if (shot != null) return shot;
+                    Vector3 look = Vector3.Lerp(tree.Root, tree.Crown, CROWN_LOOK);
+                    Vector2 centre = new(look.X, look.Z);
+                    IntroGround low = LowGround(meadow, planted, centre, farthest);
+
+                    for (int step = 0; step < (round == 0 ? 1 : CROWN_BEARINGS); step++)
+                    {
+                        //The first bearing, then one step either side of it, then two, round to its opposite
+                        float bearing = away + (step + 1) / 2 * (step % 2 == 1 ? 1f : -1f) * MathHelper.TwoPi / CROWN_BEARINGS;
+
+                        //As far off the trunk as shows the look CROWN_PITCH up from the ground the lens really stands over there
+                        float radius = 0f;
+                        for (int pass = 0; pass < CROWN_RADIUS_PASSES; pass++)
+                            radius = CrownRadius(meadow, look, centre + IntroGround.Heading(bearing) * radius);
+                        if (radius > farthest) continue;
+
+                        IntroShot shot = Under(low, meadow, look, radius, bearing, sign, fieldOfView);
+                        if (shot != null) return shot;
+                    }
                 }
-            }
 
             return null;
+        }
+
+        /// <summary>How far off a lens over <paramref name="stand"/>'s ground sees <paramref name="look"/> <see cref="CROWN_PITCH"/> up.</summary>
+        private static float CrownRadius(MeadowSceneConfig meadow, Vector3 look, Vector2 stand)
+        {
+            float lens = TerrainMirror.Meadow(stand.X, stand.Y, meadow) + (ORBIT_ABOVE_FROM + ORBIT_ABOVE_TO) * 0.5f;
+            return (look.Y - lens) / MathF.Tan(CROWN_PITCH);
         }
 
         /// <summary>

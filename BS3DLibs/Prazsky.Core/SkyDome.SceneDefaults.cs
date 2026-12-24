@@ -1,3 +1,4 @@
+using Microsoft.Xna.Framework;
 using Prazsky.Core.Render;
 
 namespace Prazsky.Core
@@ -64,6 +65,13 @@ namespace Prazsky.Core
         //the sky should be azure"
         private const byte MEADOW_DOME = 1;
 
+        //And its sun stands lower than that dome's own 48 degrees (#1340; the owner, 2026-12-23: "yes, let's put the sun
+        //lower"): 32, where an old tree's shadow is 1.6 times its height and lies across the lawn, not 0.9 and at its foot,
+        //where only a lens looking against the sun saw it. A sun of the SCENE under the dome, not the dome's: the tropical
+        //beach brings dome 1 too, and any scene with no dome of its own can stand under it, and their light is not the
+        //meadow's to turn. Only the height is stated; the bearing is the dome's.
+        private const float MEADOW_SUN_ELEVATION = 32f;
+
         /// <summary>
         /// The dome a scene brings with it, or 0 when it states none and keeps whatever dome is up (#595).
         /// <para>
@@ -92,5 +100,39 @@ namespace Prazsky.Core
             SceneKind.Meadow => MEADOW_DOME,
             _ => 0,
         };
+
+        /// <summary>
+        /// Where the sun stands over a scene under a dome, elevation and azimuth in degrees, without a device: the dome's own
+        /// (<c>SUNS</c>), except over the meadow under the dome it brings, whose sun stands at
+        /// <see cref="MEADOW_SUN_ELEVATION"/> on that dome's bearing (#1340). Under any other dome the meadow takes that dome's
+        /// sun: a dusk's palette and a low day's sun would not be one sky.
+        /// <para>
+        /// Here beside <see cref="SceneDefault"/>, and not in the scene's config, because the light rig asks it on every path:
+        /// the Potato path has no scene renderer and so no configs (<see cref="SkyLightRig.SceneSun"/> is asked for scenes
+        /// that replace the sky alone).
+        /// </para>
+        /// </summary>
+        internal static (float Elevation, float Azimuth) SunOver(SceneKind scene, int domeNumber)
+        {
+            (float elevation, float azimuth) = SUNS[domeNumber - 1];
+
+            return scene == SceneKind.Meadow && domeNumber == MEADOW_DOME ? (MEADOW_SUN_ELEVATION, azimuth) : (elevation, azimuth);
+        }
+
+        /// <summary>
+        /// Towards the sun over a scene under the dome that is up, normalized by construction. The light rig alone reads it
+        /// (<see cref="SkyLightRig.SetSky"/>) and is where callers take the sun from: the light, the shadows, the clouds and
+        /// the disc <c>Sky.fx</c> draws are then one sun, and a scene that replaces the sky gets the rig's own. A dome states a
+        /// sun of its own since #220 (<c>SUNS</c>, where what an elevation and an azimuth each decide is written); before that
+        /// one constant lit all eighteen, so nothing in a frame said whether it was morning or dusk but the two palette colours.
+        /// </summary>
+        /// <param name="elevationPin">The height in degrees to stand it at instead, on the same bearing: an instrument's
+        /// (<see cref="SkyLightRig.SunElevationPin"/>). Null everywhere else.</param>
+        public Vector3 SunDirectionOver(SceneKind scene, float? elevationPin = null)
+        {
+            (float elevation, float azimuth) = SunOver(scene, _domeNumber);
+
+            return SceneRenderer.DirectionFromElevationAzimuth(elevationPin ?? elevation, azimuth);
+        }
     }
 }

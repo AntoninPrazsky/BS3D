@@ -12,8 +12,9 @@ namespace Prazsky.Core.Render
     /// trunk, a shrub, a hedgerow, a bale, a boulder, the fence, the bench, and a wider, fainter one under an old tree's
     /// crown. It dims the dome's light, which a cast shadow leaves alone, so a thing stands <i>on</i> the grass in any
     /// light and from any side; the sun's map can only darken the side away from the sun.</item>
-    /// <item><b>How much of the sun an old tree's crown lets through</b> (<see cref="Sun"/>): the crown's shadow as an
-    /// ellipse where the sun throws it. A crown is sprays of leaf cards with the sky between them, and its shadow in the
+    /// <item><b>How much of the sun an old tree's crown lets through</b> (<see cref="Sun"/>): the crown's shadow, an
+    /// ellipsoid's, and its trunk's, where the sun throws them on the ground as it lies. A crown is sprays of leaf cards
+    /// with the sky between them, and its shadow in the
     /// sun's map is dappled, about half the light; the references' oaks stand over a dark pool. This deepens the pool the
     /// dapples lie in, and it is the only shadow a tree has past the sun's map (<see cref="ShadowConfig.Extent"/> across,
     /// about 208 units ahead of the lens), with old trees planted out to 460.</item>
@@ -28,10 +29,11 @@ namespace Prazsky.Core.Render
         public const int SIZE = 1024;
 
         /// <summary>
-        /// World units a texel of the finest level: the map reaches 512 from the arena every way, past the planting's outer
-        /// edge (<c>MeadowScatter.OUTER</c>, 460) by an old tree's pool and the shadow it throws (<c>MeadowShadeMapTests</c>).
+        /// World units a texel of the finest level: the map reaches 576 from the arena every way, past the planting's outer
+        /// edge (<c>MeadowScatter.OUTER</c>, 460) by an old tree's pool and the shadow the meadow's sun throws of it
+        /// (<c>MeadowShadeMapTests</c>). The lower that sun, the farther it has to reach.
         /// </summary>
-        public const float TEXEL = 1f;
+        public const float TEXEL = 1.125f;
 
         /// <summary>World XZ of the map's corner.</summary>
         public static readonly Vector2 ORIGIN = new(-SIZE * TEXEL * 0.5f, -SIZE * TEXEL * 0.5f);
@@ -49,8 +51,24 @@ namespace Prazsky.Core.Render
         private const float CROWN_SKY_INNER = 0.35f, CROWN_SKY_OUTER = 0.85f, CROWN_SKY_SHADE = 0.4f;
 
         //The crown's shadow: gone at this share of the figure's reach across the sun, whole from this share of that in,
-        //and the share of the sun it takes besides what the leaf cards take in the sun's map
+        //and the share of the sun it takes besides what the leaf cards take in the sun's map. The figure is the sphere round
+        //the whole mesh, wood and all, so the leaves stand over its middle, by CROWN_LIFT of its height over the root, and
+        //are flatter than they are wide, CROWN_FLAT: thrown from the sphere's own middle and as round as it, the pool lay
+        //between the trunk and the leaves' shadow in the sun's map, the farther off it the lower the sun (#1340). Measured on
+        //the five meshes the meadow plants (MeadowShadeMapTests holds the pool to the leaves' own shadow).
         private const float CROWN_SUN_OUTER = 0.75f, CROWN_SUN_INNER = 0.5f, CROWN_SUN_SHADE = 0.55f;
+        private const float CROWN_LIFT = 0.34f, CROWN_FLAT = 0.6f;
+
+        //The trunk's, from the root up into the leaves: gone at this many of its radii at the roots across the sun, whole from
+        //this share of that in. It is what ties a crown's shadow to its tree: under a low sun the two lie apart on a slope, and
+        //past the sun's map a crown's alone was a grey disc on a hillside that belonged to nothing
+        private const float STEM_SUN_OUTER = 1.3f, STEM_SUN_INNER = 0.3f;
+
+        //A shadow is looked for on the ground out to this many times the throw level ground would give it: on a hillside
+        //falling away from the sun it lies that much farther out. And the ground is read this many texels apart, straight
+        //between: the hills run over a hundred units
+        private const float THROW_REACH = 2.5f;
+        private const int GROUND_STEP = 4;
 
         //Round a low thing (a shrub, a boulder, a bale, the bench): whole out to this share of its figure's reach, gone at
         //this share and this much more, and the share of the sky it takes
@@ -100,7 +118,8 @@ namespace Prazsky.Core.Render
         /// Bakes the map for a planting under a sun. <paramref name="sunDirection"/> is towards the sun; one under the
         /// horizon, or lower than the scene draws sun shadows at, leaves the sun's channel open.
         /// </summary>
-        public static MeadowShadeMap Bake(MeadowFigures figures, Vector3 sunDirection)
+        /// <param name="ground">The ground's height at a world X, Z, which the crowns' shadows lie on.</param>
+        public static MeadowShadeMap Bake(MeadowFigures figures, Vector3 sunDirection, Func<float, float, float> ground)
         {
             var sky = new float[SIZE * SIZE];
             var sun = new float[SIZE * SIZE];
@@ -113,7 +132,8 @@ namespace Prazsky.Core.Render
                 bool throws = sunDirection.Y > MIN_SUN_HEIGHT && flat.LengthSquared() + sunDirection.Y * sunDirection.Y > 1e-6f;
                 float height = MathF.Max(sunDirection.Y / MathF.Max(sunDirection.Length(), 1e-6f), LOWEST_THROW);
                 Vector2 along = flat.LengthSquared() > 1e-8f ? Vector2.Normalize(flat) : Vector2.UnitX;
-                float run = MathF.Sqrt(MathF.Max(1f - height * height, 0f)) / height;
+                float level = MathF.Sqrt(MathF.Max(1f - height * height, 0f));
+                Vector3 towards = new(along.X * level, height, along.Y * level);
 
                 foreach (PlantFigure tree in figures.Trees)
                 {
@@ -121,13 +141,7 @@ namespace Prazsky.Core.Render
                     Pool(sky, root, tree.Stem * TRUNK_INNER, tree.Stem * TRUNK_OUTER + TRUNK_MARGIN, TRUNK_SHADE);
                     Pool(sky, crown, tree.Reach * CROWN_SKY_INNER, tree.Reach * CROWN_SKY_OUTER, CROWN_SKY_SHADE);
 
-                    if (!throws) continue;
-
-                    //A ball's shadow on level ground is an ellipse, as wide as the ball and longer along the sun by one
-                    //over the sun's height, its middle thrown the crown's height times the sun's run from under it
-                    float radius = tree.Reach * CROWN_SUN_OUTER;
-                    Ellipse(sun, crown - along * (MathF.Max(tree.Crown.Y - tree.Root.Y, 0f) * run), along, radius / height, radius,
-                        CROWN_SUN_INNER, CROWN_SUN_SHADE);
+                    if (throws) Crown(sun, tree, towards, ground);
                 }
 
                 foreach (PlantFigure solid in figures.Solids)
@@ -176,26 +190,74 @@ namespace Prazsky.Core.Render
 
         //One pool: `shade` of the light gone out to `inner`, none at `outer`, a smoothstep between (no slope at either end,
         //so two pools that touch leave no crease)
-        private static void Pool(float[] channel, Vector2 centre, float inner, float outer, float shade) =>
-            Ellipse(channel, centre, Vector2.UnitX, outer, outer, MathHelper.Clamp(inner / MathF.Max(outer, 1e-4f), 0f, 0.99f), shade);
-
-        //An ellipse of shade: gone at its rim, whole inside `inner` of the way out to it
-        private static void Ellipse(float[] channel, Vector2 centre, Vector2 along, float alongRadius, float acrossRadius, float inner, float shade)
+        private static void Pool(float[] channel, Vector2 centre, float inner, float outer, float shade)
         {
-            if (alongRadius <= 0f || acrossRadius <= 0f) return;
+            if (outer <= 0f) return;
 
-            float reach = MathF.Max(alongRadius, acrossRadius);
-            Rows(centre.Y - reach, centre.Y + reach, out int z0, out int z1);
-            Rows(centre.X - reach, centre.X + reach, out int x0, out int x1);
-            Vector2 across = new(-along.Y, along.X);
+            Rows(centre.Y - outer, centre.Y + outer, out int z0, out int z1);
+            Rows(centre.X - outer, centre.X + outer, out int x0, out int x1);
 
             for (int z = z0; z <= z1; z++)
                 for (int x = x0; x <= x1; x++)
+                    Darken(channel, z * SIZE + x, Vector2.Distance(new Vector2(ORIGIN.X + (x + 0.5f) * TEXEL, ORIGIN.Y + (z + 0.5f) * TEXEL), centre) / outer,
+                        MathHelper.Clamp(inner / outer, 0f, 0.99f), shade);
+        }
+
+        //A crown's shadow and its trunk's: the ground whose ray to the sun passes the leaves, an ellipsoid round their middle,
+        //or the trunk under them. Asked of every texel at the ground's own height, so on a hillside it lies where the sun's
+        //map draws it, longer down a slope that falls away from the sun and shorter up one that faces it
+        private static void Crown(float[] channel, PlantFigure tree, Vector3 towards, Func<float, float, float> ground)
+        {
+            float tall = MathF.Max(tree.Crown.Y - tree.Root.Y, 0f), radius = tree.Reach * CROWN_SUN_OUTER;
+            if (radius <= 0f) return;
+
+            //Everything in the ellipsoid's own measure: its flatness taken out of the heights makes it a ball
+            Vector3 middle = new(tree.Crown.X, (tree.Crown.Y + tall * CROWN_LIFT) / CROWN_FLAT, tree.Crown.Z);
+            Vector3 ray = Vector3.Normalize(new Vector3(towards.X, towards.Y / CROWN_FLAT, towards.Z));
+            float leaves = middle.Y * CROWN_FLAT, level = MathF.Sqrt(towards.X * towards.X + towards.Z * towards.Z);
+            Vector2 heading = level > 1e-4f ? new Vector2(towards.X, towards.Z) / level : Vector2.UnitX;
+            float stem = tree.Stem * STEM_SUN_OUTER;
+
+            //Where it can lie: from under the leaves out along the sun, on level ground and THROW_REACH times as far
+            Vector2 under = new(tree.Crown.X, tree.Crown.Z);
+            Vector2 far = under - new Vector2(towards.X, towards.Z) * ((tall * (1f + CROWN_LIFT) + radius * CROWN_FLAT) / towards.Y * THROW_REACH);
+            Rows(MathF.Min(under.Y, far.Y) - radius, MathF.Max(under.Y, far.Y) + radius, out int z0, out int z1);
+            Rows(MathF.Min(under.X, far.X) - radius, MathF.Max(under.X, far.X) + radius, out int x0, out int x1);
+
+            int columns = (x1 - x0) / GROUND_STEP + 2, rows = (z1 - z0) / GROUND_STEP + 2;
+            var heights = new float[columns * rows];
+            for (int row = 0; row < rows; row++)
+                for (int column = 0; column < columns; column++)
+                    heights[row * columns + column] = ground(ORIGIN.X + (x0 + column * GROUND_STEP + 0.5f) * TEXEL, ORIGIN.Y + (z0 + row * GROUND_STEP + 0.5f) * TEXEL);
+
+            for (int z = z0; z <= z1; z++)
+            {
+                int row = (z - z0) / GROUND_STEP * columns;
+                float down = (z - z0) % GROUND_STEP / (float)GROUND_STEP;
+
+                for (int x = x0; x <= x1; x++)
                 {
-                    Vector2 d = new Vector2(ORIGIN.X + (x + 0.5f) * TEXEL, ORIGIN.Y + (z + 0.5f) * TEXEL) - centre;
-                    float a = Vector2.Dot(d, along) / alongRadius, b = Vector2.Dot(d, across) / acrossRadius;
-                    Darken(channel, z * SIZE + x, MathF.Sqrt(a * a + b * b), inner, shade);
+                    int cell = row + (x - x0) / GROUND_STEP;
+                    float across = (x - x0) % GROUND_STEP / (float)GROUND_STEP;
+                    float height = MathHelper.Lerp(MathHelper.Lerp(heights[cell], heights[cell + 1], across),
+                        MathHelper.Lerp(heights[cell + columns], heights[cell + columns + 1], across), down);
+
+                    Vector3 to = middle - new Vector3(ORIGIN.X + (x + 0.5f) * TEXEL, height / CROWN_FLAT, ORIGIN.Y + (z + 0.5f) * TEXEL);
+                    float ahead = Vector3.Dot(to, ray);
+                    if (ahead <= 0f) continue;   //the leaves are behind it, away from the sun
+
+                    float shade = Fade(MathF.Sqrt(MathF.Max(to.LengthSquared() - ahead * ahead, 0f)) / radius, CROWN_SUN_INNER);
+
+                    //The trunk stands between the ray's foot and the sun, and the ray passes it under the leaves' middle. The
+                    //darker of the two, not both: the trunk goes up inside the leaves
+                    Vector2 root = new Vector2(tree.Root.X, tree.Root.Z) - new Vector2(ORIGIN.X + (x + 0.5f) * TEXEL, ORIGIN.Y + (z + 0.5f) * TEXEL);
+                    float run = Vector2.Dot(root, heading);
+                    if (stem > 0f && run > 0f && height + run * towards.Y / MathF.Max(level, 1e-4f) < leaves)
+                        shade = MathF.Max(shade, Fade(MathF.Abs(root.X * heading.Y - root.Y * heading.X) / stem, STEM_SUN_INNER));
+
+                    channel[z * SIZE + x] *= 1f - CROWN_SUN_SHADE * shade;
                 }
+            }
         }
 
         private static void Band(float[] channel, Vector2 from, Vector2 to, float inner, float halfWidth, float shade)
@@ -218,10 +280,14 @@ namespace Prazsky.Core.Render
         //1, `inner` where the pool is whole
         private static void Darken(float[] channel, int index, float distance, float inner, float shade)
         {
-            if (distance >= 1f) return;
+            channel[index] *= 1f - shade * Fade(distance, inner);
+        }
 
+        //1 out to `inner`, 0 from 1 on, a smoothstep between
+        private static float Fade(float distance, float inner)
+        {
             float t = MathHelper.Clamp((1f - distance) / (1f - inner), 0f, 1f);
-            channel[index] *= 1f - shade * t * t * (3f - 2f * t);
+            return t * t * (3f - 2f * t);
         }
 
         private static void Rows(float from, float to, out int first, out int last)
