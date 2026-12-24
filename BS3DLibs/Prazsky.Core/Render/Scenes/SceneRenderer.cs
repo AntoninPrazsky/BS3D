@@ -67,20 +67,33 @@ namespace Prazsky.Core.Render
             ApplySubmerge(effect, seaShown && BackdropFor(scene) is { } backdrop && backdrop.TryGetSubmerge(out SubmergeFade fade) ? fade : (SubmergeFade?)null,
                 lensSubmerged);
 
-        private static void ApplySubmerge(Effect effect, SubmergeFade? water, float lensSubmerged)
+        //The ball shader's own uniforms, looked up once for the effect the host hands over every frame
+        private Effect _submergeEffect;
+        private EffectParameter _submergeLevel, _submergeDepth, _submergeTint, _submergeDryRadius, _submergeLens;
+
+        private void ApplySubmerge(Effect effect, SubmergeFade? water, float lensSubmerged)
         {
-            var p = effect.Parameters;
+            if (!ReferenceEquals(effect, _submergeEffect))
+            {
+                _submergeEffect = effect;
+                _submergeLevel = effect.Parameters["SeaLevelY"];
+                _submergeDepth = effect.Parameters["SeaFadeDepth"];
+                _submergeTint = effect.Parameters["SeaSubmergeTint"];
+                _submergeDryRadius = effect.Parameters["SeaDryRadius"];
+                _submergeLens = effect.Parameters["SeaLensSubmerged"];
+            }
+
             if (water is not { } fade)
             {
-                p["SeaFadeDepth"]?.SetValue(0f);
+                _submergeDepth?.SetValue(0f);
                 return;
             }
 
-            p["SeaLevelY"].SetValue(fade.LevelY);
-            p["SeaFadeDepth"].SetValue(fade.Depth);
-            p["SeaSubmergeTint"].SetValue(fade.Tint);
-            p["SeaDryRadius"].SetValue(fade.DryRadius);
-            p["SeaLensSubmerged"].SetValue(lensSubmerged);
+            _submergeLevel.SetValue(fade.LevelY);
+            _submergeDepth.SetValue(fade.Depth);
+            _submergeTint.SetValue(fade.Tint);
+            _submergeDryRadius.SetValue(fade.DryRadius);
+            _submergeLens.SetValue(lensSubmerged);
         }
 
         /// <summary>

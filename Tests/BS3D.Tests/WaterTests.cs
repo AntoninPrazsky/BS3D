@@ -172,7 +172,7 @@ namespace BS3D.Tests
         }
 
         /// <summary>The water ends where the picture's does: at the island's drum with the drain's pool inside it, at the beach, at the
-        /// lake's banks.</summary>
+        /// lake's banks. Seen to fail with the lake standing half a unit higher than it is drawn.</summary>
         [Fact]
         public void TheWaterLiesWhereItIsDrawn()
         {
@@ -185,8 +185,17 @@ namespace BS3D.Tests
             Assert.False(lagoon.Covers(0f, 0f));  //the drain stands in sand, under the lagoon's level
             Assert.False(lagoon.Covers(50f, 0f));
             Assert.True(lake.Covers(0f, 0f));     //under the drain
-            float wall = Hall.Value.WallAtWater(1f, 0f);
-            Assert.False(lake.Covers(wall + 40f, 0f) && Hall.Value.FloorHeight(wall + 40f, 0f) >= lake.LevelY);
+
+            //The lake's banks, all round and out past the walls: water where the floor lies under the config's level and nowhere else
+            float level = Level("cavern");
+            int wet = 0, dry = 0;
+            foreach ((float x, float z) in Ring(4f, 220f, 5.3f, 24))
+            {
+                bool under = Hall.Value.FloorHeight(x, z) < level;
+                Assert.True(lake.Covers(x, z) == under, FormattableString.Invariant($"the lake at ({x:0.0}, {z:0.0}): floor {Hall.Value.FloorHeight(x, z) - level:0.00} over the water"));
+                if (under) wet++; else dry++;
+            }
+            Assert.True(wet >= 50 && dry >= 50, $"{wet} places in the lake and {dry} on its banks");
         }
 
         /// <summary>
