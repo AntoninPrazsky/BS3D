@@ -80,7 +80,7 @@ The same on every tier: where the trees, shrubs, fences and stones stand; the pa
 | **SKY:** the sun's disc | no | yes | yes | yes | yes | `BS3DGame.BeginSceneDraw` |
 | **INTRO:** the beetle and the scorpion of the shots | no scene shots play | coarse | coarse | fine | fine | `DesertIntroShots.Build` |
 
-The same on every tier: the shape of the near dunes (a coarser mesh on Potato), the drift of sand at the island, a clear sky with no clouds.
+The same on every tier: the shape of the near dunes (a coarser mesh on Potato) and the drift of sand at the island. From `Low` to `Ultra` the sky is clear, with no clouds; Potato draws its cloud deck over the desert too.
 
 **The trap:** at `Low` the far ring is not drawn, so the far fade has to be complete inside the near grid, and the pyramids standing beyond it lose their feet in the sky.
 
