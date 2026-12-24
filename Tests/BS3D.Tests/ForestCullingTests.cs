@@ -384,7 +384,7 @@ namespace BS3D.Tests
         {
             (Vector3 centre, float yMin, float yMax) = SceneRenderer.ShadowBox(lens, target, extent,
                 ground.LevelY, ground.HillHeight * 0.5f, ground.HillHeight);
-            return SunShadowMap.FitWindow(8192, centre, sun, extent, yMin, yMax).ViewProjection;
+            return SunShadowMap.FitWindow(8192, centre, sun, extent, yMin, yMax, wholeThrow: true).ViewProjection;
         }
 
         //The aurora's planting with its far stand's spruces, as AuroraBackdrop hands them over (#1163), the stand told whether the
