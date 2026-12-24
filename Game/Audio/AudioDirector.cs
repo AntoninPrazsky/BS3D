@@ -155,7 +155,7 @@ namespace BS3D.Audio
         /// <param name="wallClock">The clock the scene draws from.</param>
         /// <param name="onFrontEnd">True while no gameplay screen is on the stack.</param>
         /// <param name="sessionBuilt">Whether a level is standing whose theme returning to it re-wants (<c>GameplayScreen.ThemeWanted</c>:
-        /// not under a line loss's beat, #1330).</param>
+        /// only a level still being played, not one whose ending has taken its theme, #1330, #1409).</param>
         /// <param name="paused">Whether the pause's own loop is wanted (#668): the pause is up over a level. The scene's
         /// own sound steps aside for it too (#1243): nobody is playing there, and the owner wants only the pause's loop
         /// heard. Not while the settings page over the pause shows its AUDIO tab (#1281), where the theme comes back so its
@@ -224,12 +224,12 @@ namespace BS3D.Audio
             //while no session screen is on it. The theme's own lifecycle stays the session's — BuildLevel
             //starts it, TearDown and the level's endings stop it — this only closes the one gap that had no
             //owner: leaving to the main menu keeps the session but must not keep its music ("it plays while a
-            //level is being played", docs/game-feedback.md), and Continue re-wants the theme because it comes
-            //back WITHOUT a BuildLevel, so GameMusic plays the recording the level's build chose (#1407). A fresh build's
-            //own Play a moment later is the "already sounding" no-op, so the two writers cannot fight. Both directions
-            //are a REPLACEMENT, so both take the fading stop (#211): the theme leaves under the loop's held pads, the
-            //loop under the theme's prelude — the level endings' dead stop stays the endings' own, where the silence
-            //is the message.
+            //level is being played", docs/game-feedback.md), and Continue re-wants the theme of a level still being
+            //played, never of one that has ended (#1409), because it comes back WITHOUT a BuildLevel, so GameMusic
+            //plays the recording the level's build chose (#1407). A fresh build's own Play a moment later is the
+            //"already sounding" no-op, so the two writers cannot fight. Both directions are a REPLACEMENT, so both
+            //take the fading stop (#211): the theme leaves under the loop's held pads, the loop under the theme's
+            //prelude — the level endings' dead stop stays the endings' own, where the silence is the message.
             if (onFrontEnd != _menuMusicOn)
             {
                 _menuMusicOn = onFrontEnd;

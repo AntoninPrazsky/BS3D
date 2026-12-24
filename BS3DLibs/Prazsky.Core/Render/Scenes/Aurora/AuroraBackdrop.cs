@@ -608,6 +608,10 @@ namespace Prazsky.Core.Render
             return true;
         }
 
+        /// <summary>On (#1408): under a Moon 17 degrees up a spruce on the hills towards it throws its shadow far across the snow,
+        /// and the box alone cuts those shadows at the hills' foot.</summary>
+        public override bool WholeThrow => true;
+
         /// <inheritdoc/>
         public override bool TryGetTerrainProbe(out Effect effect, out Func<float, float, float> mirror)
         {

@@ -20,6 +20,22 @@ Pravidla:
 
 ---
 
+## 2026-12-24 — #1408 #1409 #1410 celé stíny ke slunci ve čtyřech scénách; hudba se po výhře nevrací — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
+
+- #1408 na mainu (7dbeedc9), zavřeno podle snímků: `Backdrop.WholeThrow` mají nově polární záře, les, savana a poušť. Hory řez z žádné kamery hry nemají a zůstaly. Cena při hře: záře +0,35 ms, les +0,33, savana +0,07, poušť 0 (GTX 1650 SUPER, párově). Měsíc a město: #1410, `priority-low`.
+- #1409 na mainu (1aa34031), zavřeno podle logu: hudba levelu se po Main Menu a Continue vrací jen k levelu, který se ještě hraje (`LevelPhases.WantsTheme`).
+- ⚠ Kořen scratchpadu sdílejí všichni agenti sezení: stejně pojmenovaný `run.sh` jednoho řetězu přepsal druhému běžící skript. Každý řetěz má mít vlastní složku.
+- ⚠ Skutečnou výhru skriptem dá malý jednobarevný level přes `levelfile=` s `fire=`; `level=<n> result` závěrečnou chvíli nemá.
+- Otevřené: dokud zní fanfára, hraje přes ni smyčka pauzy i menu (nikdo neslyšel, issue není). Běží #1405 a #1406.
+
+## 2026-12-24 — #1340 #1407 paprsky slunce nad Loukou; Continue hraje nahrávku levelu — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
+
+- #1340 paprsky na mainu (e4c6ea21), jen High a Ultra: průchod nad hotovým obrazem (`SunShafts`), masku volné oblohy mu předává průchod záře. Pod čistou oblohou nic, od slunce je obraz do pixelu stejný. Cena ke slunci +0,18 až +0,28 ms (Testbed, 1080p). Kontrola opravila řez paprsků u okraje obrazu.
+- #1407 na mainu (b92ee433), zavřeno podle logu: nahrávku volí stavba levelu (`RecordingChoice`) a platí, dokud se nepostaví jiný.
+- ⚠ Úvod kapitoly hraje první level kapitoly jednou za běh programu; na uloženém postupu nezáleží.
+- ⚠ `actions=` běh samo neukončí, to dělá `quitconfirm=<s>:quit`.
+- Otevřené: #1340 čeká na verdikt (stránka má 19 položek); paprsky přímo mezi stébly v úvodu nejsou, chtělo by to jinou dráhu kamery; Ultra změří majitel. Nezopakováno: pauza, Main Menu a Continue během závěru po výhře možná znovu spustí hudbu. Běží #1408, #1405 a #1406.
+
 ## 2026-12-24 — #1389 prototyp Whirligig pro místo 54; `pressure=` ve hře — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
 
 - Whirligig (v žádné sadě): čtyři pruhované plachty kolem prázdného středu, každá visí na skle zlatým lemem a bílým lanem. 600 kuliček, 36 skupin, 24 Hz, 33 ran a sklo po 5. Čeká, až ho majitel zahraje.
