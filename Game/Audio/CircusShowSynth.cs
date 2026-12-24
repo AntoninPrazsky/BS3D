@@ -25,8 +25,9 @@ namespace BS3D.Audio
         /// <summary>The whole of the puff's.</summary>
         public const float PUFF_DURATION = 0.9f;
 
-        /// <summary>The peak each is normalised to.</summary>
-        public const float PEAK = 0.9f;
+        /// <summary>The peak each is normalised to, which is its level: 5 dB under the effects' usual 0.9, at which the owner, who heard the
+        /// show without its fanfare, wanted them a little quieter (#1401).</summary>
+        public const float PEAK = 0.506f;
 
         //The jets: how they come up, and the band their bed and their crackles sit in
         private const float JETS_ATTACK_SECONDS = 0.16f;

@@ -35,11 +35,14 @@ namespace BS3D.Tests
                 peak = MathF.Max(peak, MathF.Abs(sample));
             }
 
-            Assert.InRange(peak, CavernShowSynth.PEAK - 0.001f, CavernShowSynth.PEAK + 0.001f);
+            //How loud it is, against the 0.9 an effect usually peaks at: the owner's "a little quieter" of 2026-12-24
+            float quieter = 20f * MathF.Log10(peak / 0.9f);
+            _output.WriteLine($"{(ring ? "ring" : "swarm")}: {quieter:F1} dB against an effect's usual peak");
+            Assert.InRange(quieter, ring ? -7.2f : -5.2f, ring ? -6.8f : -4.8f);
             for (int i = 0; i < 4; i++)
             {
-                Assert.InRange(MathF.Abs(signal[i]), 0f, 0.01f);
-                Assert.InRange(MathF.Abs(signal[signal.Length - 1 - i]), 0f, 0.01f);
+                Assert.InRange(MathF.Abs(signal[i]), 0f, 0.011f * peak);
+                Assert.InRange(MathF.Abs(signal[signal.Length - 1 - i]), 0f, 0.011f * peak);
             }
 
             float carried = Share(signal, 300f, 4000f), hiss = Share(signal, 5000f, TOP_HZ);

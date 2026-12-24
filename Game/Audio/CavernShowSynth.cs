@@ -24,8 +24,13 @@ namespace BS3D.Audio
         /// <summary>The whole of the swarm's.</summary>
         public const float SWARM_DURATION = 4.6f;
 
-        /// <summary>The peak each is normalised to.</summary>
-        public const float PEAK = 0.9f;
+        /// <summary>
+        /// The peak each is normalised to, which is its level: played as they are (<c>CRYSTAL_RING_VOLUME</c>, <c>SWARM_RISE_VOLUME</c>)
+        /// they stand well under the page's star chimes. At the effects' usual 0.9 the owner, who heard the show without its fanfare,
+        /// wanted them a little quieter (#1402): the swarm is 5 dB under that, and the ring 7, because its loudest moment stood 4 dB over
+        /// the swarm's and as loud as the fanfare in the band his speakers play.
+        /// </summary>
+        public const float RING_PEAK = 0.402f, SWARM_PEAK = 0.506f;
 
         /// <summary>The ring's strikes: the pitch, the second and how hard. From the middle up, over the seconds in which the
         /// crystals flare and the beams leave them (<c>CavernCelebration.BEAMS_LAST</c>).</summary>
@@ -77,7 +82,7 @@ namespace BS3D.Audio
 
             signal = LowPass(signal, RING_TOP_HZ, sampleRate);
             Close(signal, 0.4f, sampleRate);
-            Normalize(signal, PEAK);
+            Normalize(signal, RING_PEAK);
             return signal;
         }
 
@@ -112,7 +117,7 @@ namespace BS3D.Audio
 
             signal = LowPass(LowPass(signal, SWARM_TOP_HZ, sampleRate), SWARM_TOP_HZ, sampleRate);
             Close(signal, 0.3f, sampleRate);
-            Normalize(signal, PEAK);
+            Normalize(signal, SWARM_PEAK);
             return signal;
         }
 

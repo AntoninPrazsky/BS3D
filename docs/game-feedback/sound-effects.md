@@ -147,8 +147,8 @@ The tent's [own show](../scenes/circus.md#a-won-level-1401) has two sounds and n
 
 - ⚠ **A sizzle is noise, and noise is where hiss comes from.** What says "sparks" is therefore the grain, 230 short crackles a second between 700 and 2600 Hz over a bed at 420-1900 Hz, and not a bright top, which three low-passes at 2.6 kHz take off.
 - **The puff is a breath**: noise under a low-pass that closes from 1700 to 480 Hz, over a thump at 210 to 120 Hz that is only its weight.
-- **Under the fanfare, which owns the moment**: `SPARK_JETS_VOLUME` 0.42, `CONFETTI_PUFF_VOLUME` 0.55. Unplaced: the jets stand all round the tub, and the crown is straight overhead.
-- **Checked by `CircusShowSynthTests`**: 94.6 % of the jets' energy and 88.3 % of the puff's at 300-4000 Hz, 0.01 % and 0.65 % above 5 kHz; the jets even while they burn, fading after, and exactly as long as the show burns them.
+- **Under the fanfare, which owns the moment**: `SPARK_JETS_VOLUME` 0.42, `CONFETTI_PUFF_VOLUME` 0.55, over buffers rendered 5 dB under the other effects' 0.9 peak (`CircusShowSynth.PEAK` 0.506): at the full peak the owner wanted them a little quieter. As played, the loudest 0.4 s of either at 300-4000 Hz is some 10 dB under a star chime's (jets -30.8 dBFS a channel, puff -31.9, chime -21.2) and under the victory fanfare's (-20.4). Unplaced: the jets stand all round the tub, and the crown is straight overhead.
+- **Checked by `CircusShowSynthTests`**: 94.6 % of the jets' energy and 88.3 % of the puff's at 300-4000 Hz, 0.01 % and 0.65 % above 5 kHz; the two 5 dB under the usual peak; the jets even while they burn, fading after, and exactly as long as the show burns them.
 
 ### The cavern's celebration (#1402)
 
@@ -157,7 +157,8 @@ The cave's [own show](../scenes/cavern.md#a-won-level-1402) has two sounds, play
 - **The ring is struck glass**: seven strikes from A4 up to E6 over the 0.72 s in which the beams leave the crystals, each with a goblet's partials (1, 2.32, 4.25), every one a pair 1.7 Hz apart. That slow beat is what says crystal; the game's bells and mallets have none.
 - **The swarm is a flutter, not a glitter**: ninety soft purrs of 0.1 to 0.34 s, each a note with a wing's tremolo in it (24 to 38 Hz), thickest at the start, thinning, and rising as the fireflies do. ⚠ No noise in it, for the same reason the tent's sizzle has as little as it can.
 - **Both are in A major and never re-pitched**: the victory recording's key and the star chimes', which sound over them. `CRYSTAL_RING_VOLUME` 0.55, `SWARM_RISE_VOLUME` 0.38, under the fanfare; unplaced, since the crystals stand all round the lake.
-- **Checked by `CavernShowSynthTests`**: all of both sounds' energy at 300-4000 Hz and none above 5 kHz; each strike a rise of its own note at its own second; the swarm's thirds falling 0.167, 0.079, 0.049 RMS while its centre climbs from 890 to 1239 Hz; the same two sounds at a fifth of their pitch put 1.0 and 3.8 % in the band and fail the threshold.
+- **Rendered under the other effects' 0.9 peak**, for the tent's reason: the swarm 5 dB (`SWARM_PEAK` 0.506), the ring 7 (`RING_PEAK` 0.402). ⚠ Seven strikes ringing over each other are louder than their peak says: at one peak with the rest the ring's loudest 0.4 s stood 4 dB over the swarm's and as loud as the fanfare at 300-4000 Hz. As played it is -26.5 dBFS a channel there and the swarm -28.5.
+- **Checked by `CavernShowSynthTests`**: all of both sounds' energy at 300-4000 Hz and none above 5 kHz; the ring 7 dB and the swarm 5 under the usual peak; each strike a rise of its own note at its own second; the swarm's thirds falling 0.094, 0.044, 0.027 RMS while its centre climbs from 890 to 1239 Hz; the same two sounds at a fifth of their pitch put 1.0 and 3.8 % in the band and fail the threshold.
 
 ### The weather's one-shots (#219, #223)
 

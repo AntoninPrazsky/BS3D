@@ -37,11 +37,14 @@ namespace BS3D.Tests
                 power += sample * sample;
             }
 
-            Assert.InRange(peak, CircusShowSynth.PEAK - 0.001f, CircusShowSynth.PEAK + 0.001f);
+            //How loud it is, against the 0.9 an effect usually peaks at: the owner's "a little quieter" of 2026-12-24
+            float quieter = 20f * MathF.Log10(peak / 0.9f);
+            _output.WriteLine($"{(jets ? "jets" : "puff")}: {quieter:F1} dB against an effect's usual peak");
+            Assert.InRange(quieter, -5.2f, -4.8f);
             for (int i = 0; i < 4; i++)
             {
-                Assert.InRange(MathF.Abs(signal[i]), 0f, 0.01f);
-                Assert.InRange(MathF.Abs(signal[signal.Length - 1 - i]), 0f, 0.01f);
+                Assert.InRange(MathF.Abs(signal[i]), 0f, 0.011f * peak);
+                Assert.InRange(MathF.Abs(signal[signal.Length - 1 - i]), 0f, 0.011f * peak);
             }
 
             float total = BandEnergy(signal, BIN_HZ, TOP_HZ);

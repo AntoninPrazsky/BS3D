@@ -160,8 +160,8 @@ namespace BS3D.Audio
         private const float SPARK_JETS_VOLUME = 0.42f;
         private const float CONFETTI_PUFF_VOLUME = 0.55f;
 
-        //The cavern's (#1402), under the same fanfare: the ring is the moment itself and stands as loud as the puff, the swarm is
-        //four seconds of texture under it
+        //The cavern's (#1402), under the same fanfare: the ring is the moment itself, the swarm is four seconds of texture under it.
+        //How loud all four stand is these and the peaks their synths render them at, which are not the usual 0.9
         private const float CRYSTAL_RING_VOLUME = 0.55f;
         private const float SWARM_RISE_VOLUME = 0.38f;
 
