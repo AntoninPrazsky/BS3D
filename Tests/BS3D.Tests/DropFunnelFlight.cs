@@ -77,7 +77,8 @@ namespace BS3D.Tests
 
             DropCinematic cinematic = new();
             float underside = hung.Ceiling.Pose.Position.Y - CeilingPlate.THICKNESS * 0.5f;
-            cinematic.Begin(scene, start, PLAYER_EYE, falling.Count, random, DropCinematicFlight.SEA_LEVEL_Y, underside);
+            cinematic.Begin(scene, start, PLAYER_EYE, falling.Count, random, DropCinematicFlight.SEA_LEVEL_Y, underside,
+                DropCinematicFlight.WaterOf(scene));
 
             List<Frame> frames = new();
             float accumulator = 0f, alpha = 1f;

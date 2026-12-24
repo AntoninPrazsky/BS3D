@@ -60,14 +60,9 @@ It is **bass and nothing else**, and it is the fifth bake: an undriven sine boom
 4. The warm boom with nine shrapnel whizzes over it: refused, "take the squealing away completely and leave only maximum bass". The earlier verdict asking for a little shrapnel is superseded.
 5. Two mixing traps from that round still stand: balancing two halves by *peak* left the whizzes at 0.4 % of the energy (the high half's peak was a crack's first few samples), and a compressor follows an averaged level, so noise spikes sail through it and set the final normalisation's peak until a look-ahead `Limit` caught them.
 
-### A ball into the water (#1361)
+### A ball into the water: no sound (#1361)
 
-`PlaySplash(world, strength)` sounds where a ball goes into the sea, the lagoon, the cavern's lake or the meadow's pond, on the screen or off it. `WaterSplashSynth`, pure arithmetic with tests (`WaterSplashSynthTests`): a slap of noise at 500 Hz to 2.2 kHz a few hundredths long, then the plop, three bubbles each ringing as a sine whose pitch **climbs** (the first from 430 Hz), then the crown's drops falling back as seventeen thinning drips, 0.72 s in all.
-
-- **The climb is what says water**: a bubble rings higher as it nears the surface, and the same tone falling is a drum. The release is a run of dry pops, so the two are told apart when a cluster falls and drains into the lake.
-- 99.9 % of it lies in the 300 Hz to 4 kHz the owner's monitor speakers carry, and nothing above 5 kHz, where a splash of plain noise would be mostly hiss.
-- **The harder it strikes, the louder and a shade deeper** (`WaterSplashes.StrengthOf`, 2 to 26 units a second), under a landing's level: it answers a ball that has left the game.
-- **Four voices, and no two begin within 90 ms**: a drained cluster goes into the lake under the funnel for seconds on end, and more voices are only louder.
+A ball that goes into the sea, the lagoon, the cavern's lake or the meadow's pond makes no sound, by the owner's ruling of 2026-12-24: a sound there has to be heard as water, and must not repeat over and over when many balls fall. One that does, most likely a recording generated locally, is #1419's; ⚠ a drained cluster puts balls into the lake for some ten seconds on end, so one sound for many balls is part of it. `WaterSilenceTests` refuses a splash in the Game's audio and a call to the audio from what answers a ball in the water; the picture is [the water's](../game-session/physics-in-the-game.md#water-a-ball-goes-under-splashes-and-is-gone-1361).
 
 ### The gun refusing a shot, and the aim meeting its stop
 
