@@ -4,7 +4,7 @@ using Prazsky.BS3D.GameStructure;
 namespace BS3D.Screens
 {
     /// <summary>
-    /// What Help's ODD BALLS tab says about each kind of ball that is not ordinary (#633), <b>keyed by the kind</b>, kept
+    /// What Help's SPECIAL BALLS tab says about each kind of ball that is not ordinary (#633), <b>keyed by the kind</b>, kept
     /// apart from the page so the list is one place and a test can ask whether every <see cref="BallKind"/> has an entry
     /// (<c>OddBallCopyTests</c>) — #584's deferred per-kind check, whose Help half this is. The page draws
     /// <see cref="Entries"/> and nothing else, each with the kind's own ball beside it (#856, <c>HelpPage</c>);

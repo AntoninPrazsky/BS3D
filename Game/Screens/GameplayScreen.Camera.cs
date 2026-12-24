@@ -452,7 +452,7 @@ namespace BS3D.Screens
         private string DescribeStance()
         {
             Vector3 bearing = _cannon.StandBearing;
-            return $"gun at {_cannon.OrbitRadius:F2} (rest {_cannon.RestRadius:F2}, walk {_cannon.AdvanceMin:F2}..{_cannon.AdvanceMax:F2}),"
+            return $"cannon at {_cannon.OrbitRadius:F2} (rest {_cannon.RestRadius:F2}, walk {_cannon.AdvanceMin:F2}..{_cannon.AdvanceMax:F2}),"
                 + $" bearing {MathF.Atan2(bearing.Z, bearing.X) * (180f / MathF.PI):F1} deg,"
                 + $" traverse {_cannon.Traverse * (180f / MathF.PI):F1} deg, elevation {_cannon.Elevation * (180f / MathF.PI):F1} deg";
         }

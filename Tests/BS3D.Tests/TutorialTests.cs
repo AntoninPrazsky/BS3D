@@ -24,14 +24,14 @@ namespace BS3D.Tests
         private const string SEND_OFF = "Fire a ball into empty space when stuck";
 
         //The glass's card as Play begins a level: with a step every six shots, whatever the shipped level's own cadence
-        private const string GLASS = "The glass steps down every 6 shots";
+        private const string GLASS = "The glass ceiling steps down every 6 shots";
         private const string PRISM = "Turn the next ball into a rainbow ball";
         private const string CUT = "Turn the next ball into a cutter";
 
         //The precise aim's card, and the combination's first step, which says the same (#930)
         private const string LEAN = "Hold to look down the barrel";
         private const string LEAN_PAD = "Hold the left trigger to look down the barrel";
-        private const string WALK_ROUND = "Now walk the gun round";
+        private const string WALK_ROUND = "Now walk the cannon round";
 
         //PromptFont's codepoints, as Tutorial draws them: the mouse's right button, the two keys, the left trigger and stick
         private const string MOUSE_RIGHT = "⟶";
@@ -545,7 +545,7 @@ namespace BS3D.Tests
                 caption = tutorial.Caption;
             }
 
-            Assert.Equal($"The glass steps down every {every} shots", caption);
+            Assert.Equal($"The glass ceiling steps down every {every} shots", caption);
         }
 
         /// <summary>
@@ -1000,7 +1000,7 @@ namespace BS3D.Tests
             shown.AddRange(second);
 
             //The combination's first step says what the precise aim's own card does, so it is its second step that shows it came
-            foreach (string caption in new[] { "Click to fire", LEAN, "Walk the gun round the field",
+            foreach (string caption in new[] { "Click to fire", LEAN, "Walk the cannon round the field",
                          "Step closer to the cluster", WALK_ROUND, LINE_RULE })
                 Assert.Contains(caption, shown);
             Assert.Equal(SEND_OFF, second[^1]);
@@ -1473,7 +1473,7 @@ namespace BS3D.Tests
 
         //THE FEED'S CARD (#1390)
 
-        private const string FEED = "The glass follows what you clear";
+        private const string FEED = "The glass ceiling follows what you clear";
 
         /// <summary>
         /// The feed's card waits for a blue step of the glass: that step fires it and no other does, with the Tutorial row on

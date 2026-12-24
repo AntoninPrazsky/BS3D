@@ -191,7 +191,7 @@ namespace BS3D
             //A pressure is a level file's (#1389): over a level of the set it would play that level as it is not
             if (options.Pressure != null && string.IsNullOrWhiteSpace(options.LevelFile))
                 faults.Add(new LaunchFault("pressure=" + options.Pressure.Value.Shots + "," + options.Pressure.Value.CeilingStep,
-                    "is the budget and the glass's step of a levelfile=, and none is given"));
+                    "is the budget and the glass ceiling's step of a levelfile=, and none is given"));
 
             return faults;
         }

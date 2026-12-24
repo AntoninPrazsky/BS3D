@@ -43,7 +43,7 @@ namespace BS3D.Screens
     /// rule, the send-off) has
     /// nothing to wait for, so it holds <see cref="INFO_SECONDS"/> and goes. Three of those are
     /// <see cref="Definition.Contextual"/>: armed at the level's start and shown only when their event fires —
-    /// the glass stepping, the streak lighting, the floor alarm coming on — because "the glass steps down
+    /// the glass stepping, the streak lighting, the floor alarm coming on — because "the glass ceiling steps down
     /// every eight shots" means something on the frame the glass has just stepped and nothing a minute before.
     /// A contextual card interrupts whatever card is up, which goes back to the front of the queue behind it.
     /// </para>
@@ -317,7 +317,7 @@ namespace BS3D.Screens
         private const int LINE_RULE_FROM_LEVEL = -3;
 
         //The glass lesson's caption, formatted once per level with that level's own cadence
-        private const string CEILING_CAPTION = "The glass steps down every {0} shots";
+        private const string CEILING_CAPTION = "The glass ceiling steps down every {0} shots";
 
         //The precise aim's words, said by two cards: its own lesson, and the combination's first step (#930)
         private const string LEAN_CAPTION = "Hold to look down the barrel";
@@ -372,7 +372,7 @@ namespace BS3D.Screens
             new()
             {
                 Lesson = Lesson.Traverse, Key = "traverse", FromLevel = 3, Action = true,
-                Glyph = KEY_A + KEY_D, Caption = "Walk the gun round the field",
+                Glyph = KEY_A + KEY_D, Caption = "Walk the cannon round the field",
                 PadGlyph = PAD_LEFT_STICK_SIDEWAYS, PadCaption = "Push the left stick sideways to walk round",
                 TouchGlyph = TOUCH_DRAG_SIDEWAYS, TouchCaption = "Drag sideways on the right to walk round",
                 Praise = "Smooth!",
@@ -400,7 +400,7 @@ namespace BS3D.Screens
                 ToggleCaption = LEAN_TOGGLE_CAPTION, TogglePadCaption = LEAN_TOGGLE_PAD_CAPTION,
                 Second = new Definition
                 {
-                    Glyph = KEY_A + KEY_D, Caption = "Now walk the gun round",
+                    Glyph = KEY_A + KEY_D, Caption = "Now walk the cannon round",
                     PadGlyph = PAD_LEFT_STICK_SIDEWAYS, PadCaption = "Now push the left stick sideways",
                     TouchGlyph = TOUCH_DRAG_SIDEWAYS, TouchCaption = "Now drag sideways on the right",
                 },
@@ -557,7 +557,7 @@ namespace BS3D.Screens
             new()
             {
                 Lesson = Lesson.Feed, Key = "feed", Feed = true, Contextual = true,
-                Caption = "The glass follows what you clear", Detail = "A blue step brings the rest down",
+                Caption = "The glass ceiling follows what you clear", Detail = "A blue step brings the rest down",
             },
         };
 
