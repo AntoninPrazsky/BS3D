@@ -20,6 +20,17 @@ Pravidla:
 
 ---
 
+## 2026-12-24 — #1356 #1420 názvy v textech hry, soupis úrovní grafiky — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
+
+Na mainu: `a6321290` (#1356 a #1399, zavřené), `616d88bd` (#1420, kroky 1 a 2).
+
+- #1356: majitel 24. 12. rozhodl „the glass ceiling“, „cannon“, „special balls“, „funnel“. Platí pro texty hráče, web a slovníček; dokumenty a komentáře se hromadně nepřepisují. `PlayerTextNamesTests` stará slova odmítá.
+- #1420: co která scéna kreslí na které úrovni, je v `docs/game-shell/tier-inventory.md`. Kdo změní, co úroveň kreslí, mění tabulku ve stejném commitu. Otázka o pravidlu (`urovne-pravidlo`) čeká na majitele.
+- Soupis byl čtený z kódu; pět nálezů se pak ověřilo na snímcích a všech pět platilo. Z toho #1424 (pyramidy na Low bez paty, v1.0), #1425 a #1426 (Potato, `parked`).
+- Lekce: hra bere `campos=`/`camtarget=` i v capture režimu, takže stejný objektiv jde vyfotit na každé úrovni.
+
+Zbývá: krok 4 z #1420 po odpovědi majitele; #1421 po sloučení rákosí.
+
 ## 2026-12-24 — #1389 Twine a Whirligig v sadě, klidnější začátek levelu — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
 
 Na mainu: `ed8d7427` (pružina na začátku levelu) a sloučení větve `1389-promote-twine-whirligig`.
