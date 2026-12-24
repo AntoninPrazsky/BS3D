@@ -220,7 +220,9 @@ namespace Prazsky.Core.Render
             (float pondX, float pondZ) = MeadowPath.PondCentre(_meadowConfig);
             _meadowEffect.Parameters["PondCentre"].SetValue(new Vector2(pondX, pondZ));
             _meadowEffect.Parameters["PondRadius"].SetValue(_meadowConfig.PondRadius);
-            _meadowEffect.Parameters["PondLevel"].SetValue(TerrainMirror.MeadowNatural(pondX, pondZ, _meadowConfig));
+            _meadowEffect.Parameters["PondLevel"].SetValue(MeadowCarve.PondLevel(_meadowConfig));
+            (float axisX, float axisZ) = MeadowTerrace.Axis(_meadowConfig);
+            _meadowEffect.Parameters["TerraceAxis"].SetValue(new Vector2(axisX, axisZ));
             //Where the brook's centreline crosses the pond's shore, round which the two waters are blended into one (#970)
             _meadowEffect.Parameters["BrookMouth"].SetValue(MeadowCarve.BrookMouth(_meadowConfig));
             (float knollX, float knollZ) = MeadowPath.PathEnd(_meadowConfig);

@@ -983,14 +983,16 @@ namespace Prazsky.Core.Render
             cut ? MathF.Min(stand(x, z), drawn(x, z)) : drawn(x, z);
 
         /// <summary>
-        /// Whether the ground at a site is one a bale could lie on: no steeper than <see cref="BALE_SLOPE"/>. <b>Asked of the
+        /// Whether the ground at a site is one a bale could lie on: no steeper than <see cref="BALE_SLOPE"/>, and not
+        /// the flank of the pond's terrace (<see cref="MeadowTerrace.OnFlank"/>). <b>Asked of the
         /// field itself</b> (<see cref="TerrainMirror.Meadow"/>) and not of the surface a path draws: a site refused on one
         /// path's grid and taken on the other's moves every bale rolled after it, so the two paths would plant two meadows
         /// from one seed. (The balls' colliders and the intro's figures are the desktop planting's: the Potato path builds
         /// neither.)
         /// </summary>
         internal static bool BaleCanLie(MeadowSceneConfig config, float x, float z) =>
-            BaleSlope((px, pz) => TerrainMirror.Meadow(px, pz, config), x, z).Length() <= BALE_SLOPE;
+            BaleSlope((px, pz) => TerrainMirror.Meadow(px, pz, config), x, z).Length() <= BALE_SLOPE
+            && !MeadowTerrace.OnFlank(x, z, config);
 
         /// <summary>How the ground under a bale slopes (#1338): its rise a unit along x and along z, taken across the
         /// bale's own width.</summary>

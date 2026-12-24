@@ -175,7 +175,7 @@ namespace Prazsky.Core.Render
         /// The brook's bearing out of the clearing (#609, the owner's "maybe even a brook"), in radians round the arena.
         /// Left of the cluster from the play camera, the path being to its right.
         /// </summary>
-        public float BrookBearing { get; set; } = -2.15f;
+        public float BrookBearing { get; set; } = -1.93f;
 
         /// <summary>The brook's water width, in world units.</summary>
         public float BrookWidth { get; set; } = 3.4f;
@@ -186,9 +186,18 @@ namespace Prazsky.Core.Render
         /// <summary>
         /// The pond the brook runs into (#609's third round), its mean radius in world units. The owner: the brook
         /// "ends abruptly in the middle of the meadow … it should flow into something, a pond for example". It lies
-        /// where the brook's inner end was, on ground levelled round it (<see cref="MeadowPath.PondCentre"/>).
+        /// where the brook's inner end was, on a terrace of the hill's (<see cref="MeadowPath.PondCentre"/>,
+        /// <see cref="MeadowTerrace"/>).
         /// </summary>
         public float PondRadius { get; set; } = 11f;
+
+        /// <summary>
+        /// The height the ground lies at round the pond (#1405), world units: its water stands
+        /// <see cref="MeadowCarve.POND_DROP"/> under it, at -9.15. Lower than about -9.35 the lens a level opens on loses more of it
+        /// behind the island's far rim, and higher it sees it at too flat an angle, over the near bank
+        /// (<c>MeadowPondViewTests</c>).
+        /// </summary>
+        public float PondLevelY { get; set; } = -7.9f;
 
         /// <summary>
         /// The knoll the footpath climbs to its old tree (#609's third round): its radius and height in world units.

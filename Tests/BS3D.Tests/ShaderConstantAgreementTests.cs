@@ -37,6 +37,7 @@ namespace BS3D.Tests
             ("Mars.fx", "MarsBackdrop.cs"),
             ("Meadow.fx", "MeadowCarve.cs"),
             ("Meadow.fx", "MeadowPath.cs"),
+            ("Meadow.fx", "MeadowTerrace.cs"),
             ("Meadow.fx", "MeadowPatch.cs"),
             ("Meadow.fx", "MeadowScatter.cs"),
             ("Meadow.fx", "MeadowFlowers.cs"),
