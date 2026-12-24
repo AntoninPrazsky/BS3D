@@ -624,11 +624,22 @@ namespace Prazsky.Core.Render
         public IReadOnlyList<PlantFigure> TropicalRocks => _tropical.Rocks;
 
         /// <summary>
-        /// The meadow's old trees (#609's third round), its bench and its low solids as figures, for the same host: the
-        /// valley shot flies over the trees, one shot looks up into a crown from the foot of its tree (#1339) and the bench's
-        /// circles at a walker's height (#893).
+        /// The meadow's old trees (#609's third round) and its low solids as figures, for the same host: the valley shot flies
+        /// over the trees, one shot looks up into a crown from the foot of its tree (#1339), and the low ones keep clear of
+        /// what stands low.
         /// </summary>
         public MeadowFigures MeadowFigures => _meadow.Figures;
+
+        /// <summary>Whether the meadow draws its butterflies and bees on this tier (High and Ultra, and never on OpenGL ES): the
+        /// chapter intro has a close shot of them only where it does (#1406).</summary>
+        public bool MeadowDrawsInsects => _meadow.DrawsInsects;
+
+        /// <summary>
+        /// Gathers the meadow's butterflies and bees at the flowers by the pond for the shot that looks at them from beside
+        /// (#1406, <see cref="MeadowPosy"/>), <paramref name="seconds"/> into it. The shot calls it every frame; the group is let go
+        /// when the lens leaves the place, however the shot ends.
+        /// </summary>
+        public void CueMeadowInsects(float seconds) => _meadow.CueInsects(seconds);
 
         /// <summary>
         /// How many campfires ring the island, capped to the scene-light budget the shaders' arrays are sized

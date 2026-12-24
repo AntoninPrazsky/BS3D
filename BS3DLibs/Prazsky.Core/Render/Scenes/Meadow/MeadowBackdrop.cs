@@ -56,6 +56,12 @@ namespace Prazsky.Core.Render
         private MeadowDragonflies _dragonflies;
         private MeadowBees _bees;
 
+        //The butterflies and the bees a close shot gathers by the pond (#1406, MeadowPosy): how far into it the shot is, seconds,
+        //or none cued; and whether the effect holds a group from the frame before
+        private float? _insectCue;
+        private bool _gatherBound;
+        private readonly EffectParameter _insectGatherParam;
+
         //The pollen in the air (#1340): the snow's specks through the meadow's own clone of Snow.fx, its look pushed once;
         //null on a phone, whose Snow.fx is the snow's alone (Snowfall.Look.Scatters), as the blades are
         private readonly Effect _pollenEffect;
@@ -105,6 +111,7 @@ namespace Prazsky.Core.Render
             if (butterfliesTechnique != null) _butterflies = new MeadowButterflies(_graphicsDevice, _meadowEffect, butterfliesTechnique);
             EffectTechnique dragonfliesTechnique = _meadowEffect.Techniques["MeadowDragonflies"];
             if (dragonfliesTechnique != null) _dragonflies = new MeadowDragonflies(_graphicsDevice, dragonfliesTechnique);
+            _insectGatherParam = _meadowEffect.Parameters["InsectGather"];
             EffectTechnique beesTechnique = _meadowEffect.Techniques["MeadowBees"];
             if (beesTechnique != null) _bees = new MeadowBees(_graphicsDevice, _meadowEffect, beesTechnique, _meadowConfig.Flowers.Spacing);
             _pollenEffect = content.Load<Effect>("Shaders/Snow").Clone();
@@ -331,6 +338,35 @@ namespace Prazsky.Core.Render
         }
 
         /// <summary>
+        /// Gathers the butterflies and the bees at <see cref="MeadowPosy"/> for a shot from beside it, <paramref name="seconds"/>
+        /// into it: called for every frame the shot moves on, and held through those it does not (a pause) until the lens has left
+        /// the place.
+        /// </summary>
+        public void CueInsects(float seconds) => _insectCue = seconds;
+
+        /// <summary>Whether the butterflies, the bees and the flowers they fly to are drawn on this tier, so that a shot of them has a
+        /// subject.</summary>
+        public bool DrawsInsects => DrawsButterflies && DrawsBees && DrawsFlowers;
+
+        //Hands the effect the group this frame draws, or none; and forgets the cue once the lens is gone from it
+        private bool GatherInsects(Vector3 lens)
+        {
+            if (_insectCue is float seconds)
+            {
+                if (Vector2.Distance(new Vector2(lens.X, lens.Z), MeadowPosy.CENTRE) <= MeadowPosy.LENS_WITHIN)
+                {
+                    _insectGatherParam?.SetValue(new Vector4(MeadowPosy.CENTRE, MeadowPosy.REACH, MeadowPosy.CLOCK + seconds));
+                    return _gatherBound = true;
+                }
+
+                _insectCue = null;
+            }
+
+            if (_gatherBound) _insectGatherParam?.SetValue(Vector4.Zero);
+            return _gatherBound = false;
+        }
+
+        /// <summary>
         /// The grass and the flowers standing up, the butterflies over them, the dragonflies over the water and the bees at the
         /// flowers (#1340, <see cref="MeadowBlades"/>, <see cref="MeadowFlowers"/>, <see cref="MeadowButterflies"/>,
         /// <see cref="MeadowDragonflies"/>, <see cref="MeadowBees"/>): on High and Ultra
@@ -347,7 +383,9 @@ namespace Prazsky.Core.Render
             _graphicsDevice.RasterizerState = RasterizerState.CullNone;
             if (blades) _blades.Draw(_graphicsDevice, lens, camera.Projection, ground);
             if (flowers) _flowers.Draw(_graphicsDevice, lens, camera.Projection, ground);
-            if (butterflies) _butterflies.Draw(_graphicsDevice, lens);
+            bool gathered = GatherInsects(lens);
+            if (butterflies && gathered) _butterflies.DrawGathered(_graphicsDevice);
+            else if (butterflies) _butterflies.Draw(_graphicsDevice, lens);
             if (dragonflies) _dragonflies.Draw(_graphicsDevice);
             if (bees) _bees.Draw(_graphicsDevice, lens, ground);
             _graphicsDevice.BlendState = BlendState.AlphaBlend;

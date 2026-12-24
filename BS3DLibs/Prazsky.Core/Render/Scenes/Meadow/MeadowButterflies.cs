@@ -30,6 +30,7 @@ namespace Prazsky.Core.Render
         private readonly VertexBuffer _parts;
         private readonly IndexBuffer _indices;
         private readonly VertexBuffer _cells;
+        private readonly VertexBuffer _gathered;   //the cells of the group a close shot gathers (MeadowPosy)
         private readonly int _count;
         private readonly EffectParameter _origin;
         private readonly EffectPass _pass;
@@ -64,6 +65,8 @@ namespace Prazsky.Core.Render
             _cells = new VertexBuffer(device, CELL_INSTANCE, offsets.Length, BufferUsage.WriteOnly);
             _cells.SetData(offsets);
             _count = offsets.Length;
+            _gathered = new VertexBuffer(device, CELL_INSTANCE, MeadowPosy.BUTTERFLY_CELLS.Length, BufferUsage.WriteOnly);
+            _gathered.SetData(MeadowPosy.BUTTERFLY_CELLS);
         }
 
         /// <summary>
@@ -73,11 +76,20 @@ namespace Prazsky.Core.Render
         /// </summary>
         public void Draw(GraphicsDevice device, Vector3 lens)
         {
-            _origin.SetValue(new Vector2(MathF.Floor(lens.X / BUTTERFLY_CELL), MathF.Floor(lens.Z / BUTTERFLY_CELL)));
+            Draw(device, new Vector2(MathF.Floor(lens.X / BUTTERFLY_CELL), MathF.Floor(lens.Z / BUTTERFLY_CELL)), _cells, _count);
+        }
+
+        /// <summary>Draws the group a close shot gathers in their place (#1406, <see cref="MeadowPosy"/>): the effect's
+        /// <c>InsectGather</c> says where.</summary>
+        public void DrawGathered(GraphicsDevice device) => Draw(device, Vector2.Zero, _gathered, MeadowPosy.BUTTERFLY_CELLS.Length);
+
+        private void Draw(GraphicsDevice device, Vector2 origin, VertexBuffer cells, int count)
+        {
+            _origin.SetValue(origin);
             device.Indices = _indices;
             _pass.Apply();
-            InstanceBinding.Set(device, _parts, 0, _cells, 0);
-            device.DrawInstanced(PrimitiveType.TriangleList, 0, 0, QUADS * 2, _count);
+            InstanceBinding.Set(device, _parts, 0, cells, 0);
+            device.DrawInstanced(PrimitiveType.TriangleList, 0, 0, QUADS * 2, count);
         }
 
         public void Dispose()
@@ -85,6 +97,7 @@ namespace Prazsky.Core.Render
             _parts.Dispose();
             _indices.Dispose();
             _cells.Dispose();
+            _gathered.Dispose();
         }
     }
 }

@@ -199,6 +199,9 @@ namespace Prazsky.Core.Render
                 benchFeet = BenchFeet(knollX, knollZ, stand, drawnOn);
             }
 
+            //The four flowers on the pond's bank a chapter intro's close shot is of (#1406): nothing stands among them or before the lens
+            occupied.Add((MeadowPosy.CENTRE.X, MeadowPosy.CENTRE.Y, MeadowPosy.CLEARING));
+
             //By the pond: willows on its far side from the arena, where the brook comes in
             (float pondX, float pondZ) = MeadowPath.PondCentre(config);
             float awayFromArena = MathF.Atan2(pondZ, pondX);
@@ -493,9 +496,12 @@ namespace Prazsky.Core.Render
                 if (swale && cutSlope(x, z) > TUFT_SLOPE) continue;
                 int tuftKind = rng.Next(3);
                 float tuftScale = 0.8f + 0.7f * (float)rng.NextDouble();
+                //Rolled and then left out, so the tufts after it stand where they did (#1406)
+                bool inTheShot = Vector2.Distance(new Vector2(x, z), MeadowPosy.CENTRE) < MeadowPosy.CLEARING;
                 float tuftSink = 0.05f + (swale ? TUFT_BASE * tuftScale * standSlope(x, z) : 0f);
-                tuftInstances[tuftKind].Add(At(x, z, tuftScale, (float)rng.NextDouble() * MathHelper.TwoPi,
-                    tuftSink, (float)rng.NextDouble() * 0.6f, Jitter()));
+                ModelInstance tuft = At(x, z, tuftScale, (float)rng.NextDouble() * MathHelper.TwoPi,
+                    tuftSink, (float)rng.NextDouble() * 0.6f, Jitter());
+                if (!inTheShot) tuftInstances[tuftKind].Add(tuft);
             }
 
             //--- The buckets
@@ -566,7 +572,7 @@ namespace Prazsky.Core.Render
             solids.AddRange(baleFigures);
             solids.Add(benchFigure);
 
-            Figures = new MeadowFigures(treeFigures, benchFigure, solids);
+            Figures = new MeadowFigures(treeFigures, solids);
 
             //The boulders: a worn dome, flat on top, as the cylinder that stands inside it
             for (int m = 0; m < rockMeshes.Length; m++)
@@ -888,7 +894,7 @@ namespace Prazsky.Core.Render
             (List<VertexPositionNormalTexture> v, List<short> idx) = MeadowBenchGeometry.Iron(BENCH_SCALE, feet);
 
             //The sphere the culling and the sun's map read holds the legs as made: a long one on the knoll's far side is past the
-            //figure's sphere (which the shot reads, and which is the bench's, not the legs')
+            //figure's sphere (which a camera keeps clear of, and which is the bench's, not the legs')
             BoundingSphere bounds = MeadowBenchGeometry.Bounds(BENCH_SCALE);
             float farthest = 0f;
             foreach (VertexPositionNormalTexture vertex in v) farthest = MathF.Max(farthest, Vector3.Distance(vertex.Position, bounds.Center));

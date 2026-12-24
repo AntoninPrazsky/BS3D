@@ -6,6 +6,14 @@
 
 float2 ButterflyOrigin;   //the butterflies' cell under the lens, in BUTTERFLY_CELL cells
 
+//THE GROUP A CLOSE SHOT GATHERS by the pond (#1406, MeadowPosy): xy its middle, z how far round it, w a clock of its own,
+//seconds, that starts where the shot does. While z is over 0 the group alone is drawn, the butterflies' and the bees' (Bees.fxh):
+//strewn over the field there is one of either in a frame two units across at the most, and where it is depends on how long the
+//game has run. On the shot's clock the same few fly the same way every time it is shown. 0 in every other frame
+float4 InsectGather;
+static const float GATHER_LOOP = 0.4;        //a gathered butterfly's loops, a share of a free one's: it stays in a close frame
+static const float GATHER_SPREAD = 0.6;      //how far round the group's middle their homes lie, a share of its reach
+
 static const float BUTTERFLY_CELL = 6.0;     //world units a side of a cell that may keep one (MeadowButterflies)
 static const float BUTTERFLY_FAR = 80.0;     //past this from the lens none is drawn; each shrinks away over the last fifth.
                                              //Far enough for the play camera, behind the gun, to see them over the field
@@ -98,13 +106,16 @@ ButterflyVertexOutput MeadowButterfliesVS(ButterflyVertexInput input)
     float2 cell = ButterflyOrigin + input.Cell;
     HASH seed = HashSalt(HashCell(cell), 1340u);
     float roll = HashBits(seed, 0u, 10u);
+    bool gathered = InsectGather.z > 0.0;   //every cell handed in is one of the group's then (MeadowButterflies.DrawGathered)
     [branch]
-    if (roll > 2.0 * BUTTERFLY_SHARE) return output;
+    if (!gathered && roll > 2.0 * BUTTERFLY_SHARE) return output;
     [branch]
-    if (roll > BUTTERFLY_SHARE * (0.5 + 1.5 * MeadowFlowerDrift((cell + 0.5) * BUTTERFLY_CELL))) return output;
+    if (!gathered && roll > BUTTERFLY_SHARE * (0.5 + 1.5 * MeadowFlowerDrift((cell + 0.5) * BUTTERFLY_CELL))) return output;
 
     //Its home, off the island, and how much of it is drawn: whole to four fifths of BUTTERFLY_FAR, then shrinking away
     float2 home = (cell + float2(HashBits(seed, 10u, 8u), HashBits(seed, 18u, 8u))) * BUTTERFLY_CELL;
+    if (gathered)
+        home = InsectGather.xy + (2.0 * float2(HashBits(seed, 10u, 8u), HashBits(seed, 18u, 8u)) - 1.0) * (GATHER_SPREAD * InsectGather.z);
     [branch]
     if (length(home) < IslandHoleRadius + BUTTERFLY_LOOP + BUTTERFLY_TWIRL + 1.0) return output;
     float range = distance(CameraPosition, float3(home.x, CoarseGridHeight(home), home.y));
@@ -116,12 +127,13 @@ ButterflyVertexOutput MeadowButterfliesVS(ButterflyVertexInput input)
     //fall over the grass; its nose where it is going. ⚠ The wide loop is always the faster, by 0.3 units a second or more:
     //where the two ran as fast, the course stopped at a cusp and the nose turned about in a frame
     HASH seed2 = HashSalt(seed, 2u);
-    float t = MeadowTime;
+    float t = gathered ? InsectGather.w : MeadowTime;
     float w1 = 0.6 + 0.3 * HashBits(seed2, 0u, 6u);
     float w2 = -(1.6 + 0.6 * HashBits(seed2, 6u, 6u));
     float a1 = w1 * t + 6.2831853 * HashBits(seed2, 12u, 6u);
     float a2 = w2 * t + 6.2831853 * HashBits(seed2, 18u, 6u);
     float2 at = home + BUTTERFLY_LOOP * float2(cos(a1), sin(a1)) + BUTTERFLY_TWIRL * float2(cos(a2), sin(a2));
+    if (gathered) at = home + (at - home) * GATHER_LOOP;
     float2 heading = BUTTERFLY_LOOP * w1 * float2(-sin(a1), cos(a1)) + BUTTERFLY_TWIRL * w2 * float2(-sin(a2), cos(a2));
     heading /= max(length(heading), 1e-4);
     HASH seed4 = HashSalt(seed, 4u);

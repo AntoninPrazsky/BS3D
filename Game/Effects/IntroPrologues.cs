@@ -89,7 +89,9 @@ namespace BS3D.Effects
                 //tells them apart: a reel that lands ends on its home shot's name, one that fell back goes on to the tour's
                 //"map .. out" leg.
                 SceneKind.Meadow => MeadowIntroShots.Build(renderer?.GetSceneConfig(SceneKind.Meadow) as MeadowSceneConfig,
-                    renderer?.MeadowFigures, context.GamePosition, context.GameTarget, fieldOfView, random, context.SunDirection),
+                    renderer?.MeadowFigures, context.GamePosition, context.GameTarget, fieldOfView, random, context.SunDirection,
+                    //#1406: its butterflies and bees from near only where they are drawn; elsewhere the same place is the pond's
+                    renderer?.MeadowDrawsInsects == true ? renderer.CueMeadowInsects : null),
                 //#1108: and the savanna, its grass home (SavannaLanding)
                 SceneKind.Savanna => SavannaIntroShots.Build(renderer, context.GamePosition, context.GameTarget, fieldOfView, random),
                 SceneKind.Forest => ForestIntroShots.Build(context.ForestScatter,

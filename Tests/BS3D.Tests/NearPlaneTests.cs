@@ -220,8 +220,9 @@ namespace BS3D.Tests
         /// The other side of a farther near plane: it clips what stands nearer the lens than it. Over every shot of every intro and
         /// every roll, wherever the plane is farther than <see cref="RecoilCamera.NearPlane"/>, each corner of it at the widest window
         /// (with the shot's lens and its bank) stands at least <see cref="CORNER_AIR"/> over the ground under it, off the cavern's
-        /// rock or off the city's boxes and over its street. Seen to fail with the target's hold at 5 (a low orbit of the meadow's)
-        /// and with the ceiling at 3 (the desert's crest).
+        /// rock or off the city's boxes and over its street. Seen to fail with the ceiling at 3 (the desert's crest). The
+        /// target's hold is the rule's own test's: since the meadow's orbit round its bench went (#1406) no lens here stands so
+        /// that a shorter hold brings a corner to the ground.
         /// </summary>
         [Fact]
         public void No_corner_of_a_farther_near_plane_reaches_the_ground_or_the_rock_under_any_intro_lens()
@@ -329,6 +330,9 @@ namespace BS3D.Tests
             Func<float, float, float> meadow = (x, z) => TerrainMirror.Meadow(x, z, planting.Config);
             yield return new Reel("meadow", MeadowIntroShots.Build(planting.Config, planting.Figures, MeadowIntroShotsTests.GamePosition,
                 MeadowIntroShotsTests.GameTarget, fov, new Random(roll * 7 + 1)), meadow, Over(meadow));
+            //And its shot of the insects, which stands in the place of that reel's pond where the tier draws them (#1406)
+            yield return new Reel("meadow", new[] { MeadowIntroShots.Insects(planting.Config, planting.Figures, roll % 2 == 0 ? 1f : -1f, fov, _ => { }) },
+                meadow, Over(meadow));
 
             var desert = new DesertSceneConfig();
             Func<float, float, float> sand = (x, z) => TerrainMirror.Desert(x, z, desert);
