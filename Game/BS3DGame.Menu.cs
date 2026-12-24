@@ -1666,8 +1666,8 @@ namespace BS3D
 
             if (_progress.Skip(_levelSet.Levels[index].File)) SaveProgress();
 
-            //Counted on the board of the attempt the skip was offered over (#709)
-            _playStats?.Skipped(_gameplayScreen.LevelIdentity);
+            //Counted on the board of the attempt the skip was offered over (#709), and kept here when that attempt was
+            _playStats?.Skipped(_gameplayScreen.LevelIdentity, online: !_gameplayScreen.KeptOffline);
 
             Console.WriteLine($"[progress] Skipped level {index + 1} '{LevelDisplayName(index)}'"
                               + $" — {SkipsLeftIn(index)} skip(s) left in this chapter");

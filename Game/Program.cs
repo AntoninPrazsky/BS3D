@@ -132,9 +132,10 @@ namespace BS3D
 
         /// <summary>
         /// Everything about this launch's arguments that is not exact (#1280): what the parser did not take, a
-        /// <c>level=</c> or <c>preview=</c> that names no level of the set, and a <c>levelfile=</c> that is not found or is
-        /// not a level this build reads. Each of the last three used to be answered by playing something else: the first
-        /// level, a random backdrop, the session's fallback pyramid.
+        /// <c>level=</c> or <c>preview=</c> that names no level of the set, a <c>levelfile=</c> that is not found or is
+        /// not a level this build reads, and a <c>pressure=</c> with no level file. The three that
+        /// name a level used to be answered by playing something else: the first level, a random backdrop, the session's
+        /// fallback pyramid.
         /// </summary>
         private static List<LaunchFault> InexactArguments(LaunchOptions options)
         {
@@ -186,6 +187,11 @@ namespace BS3D
                     }
                 }
             }
+
+            //A pressure is a level file's (#1389): over a level of the set it would play that level as it is not
+            if (options.Pressure != null && string.IsNullOrWhiteSpace(options.LevelFile))
+                faults.Add(new LaunchFault("pressure=" + options.Pressure.Value.Shots + "," + options.Pressure.Value.CeilingStep,
+                    "is the budget and the glass's step of a levelfile=, and none is given"));
 
             return faults;
         }

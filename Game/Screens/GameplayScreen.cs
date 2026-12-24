@@ -121,6 +121,9 @@ namespace BS3D.Screens
         /// <summary>The board of the attempt standing (#549), or null for the built-in fallback: what a skip is counted on (#709).</summary>
         internal LevelIdentity LevelIdentity => _run.Identity;
 
+        /// <summary>Whether nothing of the attempt standing leaves this machine (<see cref="LevelRun.KeptOffline"/>), the skip offered over it included.</summary>
+        internal bool KeptOffline => _run.KeptOffline;
+
         #region The game camera
 
         //Narrow, like the Testbed's game camera and for the same reason: from down behind the gun the

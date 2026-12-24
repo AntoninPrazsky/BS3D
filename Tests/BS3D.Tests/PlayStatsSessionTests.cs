@@ -68,13 +68,18 @@ namespace BS3D.Tests
 
                 session.Started(One, online: false);
                 session.Abandoned(shots: 3, seconds: 5f, online: false);
+
+                //And a loss the skip was then spent over, as a run under pressure= can end (#1389)
+                session.Started(One, online: false);
+                session.Ended(PlayEnding.OutOfBalls, shots: 9, seconds: 30f, firstClear: false, online: false);
+                session.Skipped(One, online: false);
                 session.Flush(FileWait);
             }
 
             Assert.Empty(sent);
 
             LevelPlayCounts row = Assert.Single(PlayStats.Load(path).Levels);
-            Assert.Equal((2, 1, 1, 20 + 3), (row.Starts, row.Clears, row.Abandons, row.Shots));
+            Assert.Equal((3, 1, 1, 1, 1, 20 + 3 + 9), (row.Starts, row.Clears, row.Abandons, row.LostOutOfBalls, row.Skips, row.Shots));
         }
 
         [Fact]

@@ -1671,8 +1671,8 @@ namespace BS3D.Screens
             bool newBest = cleared && Game.RecordLevelResult(_run.Index, _run.Score.Score, stars);
 
             //The attempt's ending, counted (#709) at the funnel the save's record and the boards' submission share, with the
-            //shots and seconds the boards are sent. A run that used the dev build's debug row (#876) or shotsleft= is counted in Stats.json
-            //like the save's record, but not handed to the online play counts: it is no play of the game as dealt.
+            //shots and seconds the boards are sent. A run that used the dev build's debug row (#876), shotsleft= or pressure= is counted in
+            //Stats.json like the save's record, but not handed to the online play counts: it is no play of the game as dealt.
             Game.Stats?.Ended(cleared ? PlayEnding.Cleared
                     : _pendingFailure == LevelFailure.OutOfBalls ? PlayEnding.OutOfBalls : PlayEnding.ClusterReachedLine,
                 _run.EndShots, _run.EndSeconds, firstClear, online: !_run.KeptOffline);
@@ -1685,13 +1685,13 @@ namespace BS3D.Screens
             //page's to know, so that it shows this ending's plate or none - never the last one's (#707).
             //
             //Nothing goes for a level of the Extras' unfinished chapters (#1387, LevelRun.OffTheBoards), which is on no board, nor
-            //for a run that used the dev build's debug row (#876) or shotsleft= (#1292): a dev build is kept off the boards only by having
+            //for a run that used the dev build's debug row (#876), shotsleft= (#1292) or pressure= (#1389): a dev build is kept off the boards only by having
             //no built-in server, and one whose Settings.json names a server submits, so the run carries its own mark. The save's
             //record above is the player's own file and is left as the game always keeps it.
             if (_run.KeptOffline)
                 Console.WriteLine(_run.OffTheBoards
                     ? "[online] An Extras level is on no board (#1387): the ending is not sent to the boards or the play counts"
-                    : "[online] This run used the debug row (#876) or shotsleft=: the ending is not sent to the boards or the play counts");
+                    : "[online] This run used the debug row (#876), shotsleft= or pressure=: the ending is not sent to the boards or the play counts");
             bool submitted = !_run.KeptOffline && Game.Online.SubmitEnding(_run.Identity, _run.Score.Score, stars, _run.EndShots, _run.EndSeconds,
                 savedClear: Game.LevelStars(_run.Index) > 0);
 
@@ -1702,7 +1702,7 @@ namespace BS3D.Screens
         /// <summary>
         /// Sends a clear that ended with online scores off, once the player has turned them on from its result page (#1304): the
         /// page offered the boards "to see where this clear ranks", and turning them on is the consent (#763). Only a clear, only
-        /// once, only one that went nowhere, and never a run the boards refuse anyway (the debug row, <c>shotsleft=</c>, #876, #1292),
+        /// once, only one that went nowhere, and never a run the boards refuse anyway (the debug row, <c>shotsleft=</c>, <c>pressure=</c>, #876, #1292, #1389),
         /// with the figures <see cref="RecordEnding"/> kept. The play counts are not sent again: those went to this machine alone.
         /// </summary>
         /// <returns>Whether the clear was handed to the client: what the result page's boards stand on from then.</returns>
@@ -1856,18 +1856,21 @@ namespace BS3D.Screens
         /// The ball budget the entry at <paramref name="index"/> grants, or null for unlimited — which is what
         /// an absent <c>shots</c> rule, an index outside the set and a missing set all mean. This is the read
         /// site the nullable rule is documented against: the set records only that a rule is absent, and this
-        /// is where the game says what absent means.
+        /// is where the game says what absent means. A level file played under a pressure of its own (<c>pressure=</c>, #1389)
+        /// answers with that one's.
         /// </summary>
         private int? LevelShotBudget(int index) =>
+            _run.OtherPressure ? _test.Pressure?.Shots :
             Game.LevelSet != null && index >= 0 && index < Game.LevelSet.Count ? Game.LevelSet.Levels[index].Shots : null;
 
         /// <summary>
         /// Shots between two descents of the glass ceiling, or null for a ceiling that holds still — which is what
         /// an absent <c>ceilingStep</c> rule, an index outside the set and a missing set all mean. Mirrors
         /// <see cref="LevelShotBudget"/>: the nullable rule is read at one site, and this is where absent is given
-        /// its meaning.
+        /// its meaning. The step of 0 a <c>pressure=</c> may state is that still ceiling too.
         /// </summary>
         private int? LevelCeilingStep(int index) =>
+            _run.OtherPressure ? (_test.Pressure is { CeilingStep: > 0 } pressure ? pressure.CeilingStep : null) :
             Game.LevelSet != null && index >= 0 && index < Game.LevelSet.Count ? Game.LevelSet.Levels[index].CeilingStep : null;
 
         /// <summary>
