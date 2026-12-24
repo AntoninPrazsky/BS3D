@@ -63,7 +63,7 @@ A centred column is right for a panel that has the frame's attention and wrong f
 - It is one Myra `Panel` with two children (`ScreenRoot` takes `params`): a `Panel` arranges every child against the full client rectangle by that child's own alignment.
 - ⚠ **Children are added in the order the pad should step through them**, because `CollectNavEntries` follows the order widgets were added, not where they landed.
 - The adaptive-quality notice is at the **top** of the entry column: a bottom-anchored stack pushes everything above the point where height is added, and as the last child it shifted all the entries the moment the probe spoke. **On the phone layout it stands in the bottom right corner over the version tag** (#1184): there the entries take the screen's height and the notice above them stood over the FPS line in the top left corner. ⚠ The column keeps the height the hidden notice gave it as a top margin of one spacing: a hidden child still costs a stack its spacing, and the front end's fit, which every page on the phone starts from, is found by fitting this page; without the margin every page was laid out 1.5 % larger and Settings' tallest tab no longer fitted at it.
-- The entries are `FrontEndEntry`, in the front end's own type size ([The menu's look](menu-look.md#typefaces)).
+- The entries are `FrontEndEntry`, in the front end's own type size ([The menu's look](menu-look.md#typefaces)), on slabs one width to a page, cut to its longest words ([The front end's own slab](menu-look.md#the-front-ends-own-slab-black-at-40--as-wide-as-the-longest-words-1397)).
 
 ## The Quit confirm (#826)
 

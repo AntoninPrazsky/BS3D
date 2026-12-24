@@ -158,8 +158,14 @@ namespace BS3D
         //have the room
         private const float FOCUS_PROMPT_MIN_SHARE = 0.45f;
 
-        //Between a link's slab, or its words on it, and the prompt beside them, in design units (#1399)
+        //Between a link's slab, or its words on it, and the prompt beside them (#1399), and past a front-end entry's slab
+        //(#1397), in design units
         private const int LINK_PROMPT_GAP = 12;
+
+        //The dark behind a prompt that stands on the scene itself, past a front-end entry's slab (#1397): the HUD's backing
+        //(PlayHud.HUD_BACKING_BLUR and its passes), the blur in design units
+        private const int FOCUS_PROMPT_BACKING_BLUR = 12;
+        private const int FOCUS_PROMPT_BACKING_PASSES = 2;
 
         //The pad's buttons any one of which says the hand is on the pad (#799). The sticks and the triggers are read past
         //their dead zones beside these.
@@ -252,8 +258,8 @@ namespace BS3D
         //ANOTHER, the owner's call too (#813, 2026-10-07): the entry that writes to the author is sea teal, "so a player
         //notices it". It is one entry wherever it stands (the pause, About, Extras) and the hue is what says it is not one
         //more grey control but an invitation. Extras is where it is hardest to read: there it stands on no plate but on the
-        //front end's slab straight over the sky, and being darker than the near-white type it is the ink MENU_FRONT_BUTTON's
-        //opacity is set by (#1397). A darker teal needs a darker slab.
+        //front end's slab straight over the sky, at the contrast the owner accepted for the view behind it (#1397,
+        //MENU_FRONT_BUTTON). A darker teal would be read there worse still.
         internal static readonly Color MENU_TEXT_NOTE = new(86, 226, 210);
 
         //The ONE deliberate exception to the greyscale rule above: the star rating (#139). Three things make
@@ -354,25 +360,22 @@ namespace BS3D
         private static readonly Color MENU_BUTTON_OVER = new(104, 104, 104, 230);   //grey 116, 90 %
         private static readonly Color MENU_BUTTON_PRESSED = new(132, 132, 132, 240);//grey 140, 94 %
 
-        //The front end's REST slab (the main menu and Extras, #1397): black that blocks 63 % and adds nothing, so a bit over
-        //a third of the scene shows through every entry. Those two pages have no plate and no scrim, their entries stand
-        //straight on the moving scene, and the scene may be a sunlit cloud: the owner, 2026-12-22, "the background of the
-        //entries should be less transparent, the white texts are hard to read against clouds". Large type does not hold
-        //itself: on the 7 % this slab was, white over a cloud measured 1.3:1 and the teal entry 0.9:1.
+        //The front end's REST slab (the main menu and Extras, #1397): black that blocks 40 % and adds nothing, so three fifths
+        //of the scene shows through every entry. THE FIGURE IS THE OWNER'S (2026-12-23), chosen for the view: those two pages
+        //exist to show the scene turning behind them, and the menu disturbed it. He took the teal entry's lower contrast with
+        //it, so it is no arithmetic's to raise (MenuFrontSlabTests pins it). The same answer cut the slabs to the page's
+        //longest words (Screens.FrontColumn), the other half of standing less in the scene's way.
         //
-        //Three things set the figure, and all of them are worst over a WHITE backdrop, so what holds there holds over any
-        //scene, dome and hour (MenuFrontSlabTests keeps the arithmetic):
+        //What it leaves, worst over a WHITE backdrop: 2.6:1 for the near-white entries and 1.8:1 for MENU_TEXT_NOTE's teal.
+        //menu-look.md has the figures over the scenes themselves.
         //
-        //  · 4:1 for the darkest ink that stands on it, MENU_TEXT_NOTE's teal, which needs alpha 160 over pure white. The
-        //    near-white entries alone would do with 135; one tone for the column and for both pages is the point of a slab.
-        //  · Black and not a grey: at a given contrast the slab that adds no light of its own blocks the least of the scene
-        //    (MENU_PLATE's grey 50 would need 78 % for what this does at 63), and the scene is what the front end is there to show.
-        //  · The step up to MENU_BUTTON_OVER, which adds light: 104 grey levels over a black scene and still 34 over a white
-        //    one. At 135 it would be 9 there, and the hovered entry would be told by nothing.
+        //  · Black and not a grey: at a given contrast the slab that adds no light of its own blocks the least of the scene.
+        //  · MENU_BUTTON_OVER, which adds light, is 104 grey levels over it on a black scene and level with it where the
+        //    backdrop is about 207; over anything brighter the lifted entry is the darker one. There the pointer, or the
+        //    cursor's glyph, says which entry it is.
         //
-        //MENU_BUTTON, which every other page rests on, holds on a plate; over a white scene the teal is 2.8:1 on it. Hover and
-        //pressed stay the shared tones.
-        private static readonly Color MENU_FRONT_BUTTON = new(0, 0, 0, 160);        //black, 63 %
+        //Hover and pressed stay the shared tones (the owner, the same day: leave them).
+        private static readonly Color MENU_FRONT_BUTTON = new(0, 0, 0, 102);        //black, 40 %
 
         //THE GLASS (#1305). ⚠ Declared before every brush made of it: a static field is initialized in the order it is
         //written, so a brush built above its colours is built with them still transparent, and draws no edge at all.
@@ -2356,7 +2359,8 @@ namespace BS3D
 
         /// <summary>
         /// A or Enter on the entry the pad's or the arrow keys' cursor stands on (#799): what presses it, at the slab's right
-        /// inner edge, and beside a link's words (#1399). Drawn by the host's batch after the desktop, the scrim's way, so no
+        /// inner edge, past the slab on the front end (<see cref="Screens.MenuPage.PromptBesideEntries"/>, #1397), and beside a
+        /// link's words (#1399). Drawn by the host's batch after the desktop, the scrim's way, so no
         /// page's tree changes with the cursor and a walk down a column moves one glyph rather than relaying a page. Only while
         /// the cursor is up - the pointer clicks, and a prompt under it would be one more thing on the slab it is already
         /// pointing at - and not on an entry that carries its own prompt (<see cref="PromptedContent"/>: Back already says B) or one too small to
@@ -2378,6 +2382,7 @@ namespace BS3D
             float width = pad ? _focusPromptPadWidth : _focusPromptKeysWidth;
 
             Point right;
+            bool overScene = false;
             if (entry is Screens.MenuLink link)
             {
                 //A link's slab ends where its words do (#1399), so the glyph stands just past it instead of in it. Under a
@@ -2388,6 +2393,15 @@ namespace BS3D
                 int room = Scaled(LINK_PROMPT_GAP) + (int)MathF.Ceiling(width);
 
                 right = new Point((words.X + room <= slabRight ? words.X : slabRight) + room, words.Y);
+            }
+            else if (_screens.Active is MenuPage { PromptBesideEntries: true })
+            {
+                //The front end's slabs end where the longest words do (#1397), so the glyph stands just past them, in one place
+                //for the whole column
+                Rectangle slab = entry.ActualBounds;
+                right = entry.ToGlobal(new Point(entry.Bounds.Width, slab.Y + slab.Height / 2));
+                right.X += Scaled(LINK_PROMPT_GAP) + (int)MathF.Ceiling(width);
+                overScene = true;
             }
             else
             {
@@ -2400,9 +2414,23 @@ namespace BS3D
             //In the dark type on a primary action's light slab (#1305), where the near-white glyph would be lost
             Color ink = _screens.Active is MenuPage page && page.IsPrimaryEntry(entry) ? MENU_PRIMARY_TEXT : MENU_TEXT;
 
+            Vector2 at = new(MathF.Round(right.X - width), MathF.Round(right.Y - _focusPromptInkCentre));
+
             OverlayBatch.Begin();
-            OverlayBatch.DrawString(_menuFontPrompt, glyph,
-                new Vector2(MathF.Round(right.X - width), MathF.Round(right.Y - _focusPromptInkCentre)), ink);
+            if (overScene)
+            {
+                //No slab under it there, and a near-white key over a cloud is not seen at all: the HUD's own blurred black
+                //backing, which every glyph that stands on the scene has (PlayHud). Centred by its own measure, a blurred
+                //glyph being the larger bitmap
+                int blur = Math.Max(1, Scaled(FOCUS_PROMPT_BACKING_BLUR));
+                Vector2 margin = (_menuFontPrompt.MeasureString(glyph)
+                    - _menuFontPrompt.MeasureString(glyph, null, 0f, 0f, FontSystemEffect.Blurry, blur)) * 0.5f;
+                for (int i = 0; i < FOCUS_PROMPT_BACKING_PASSES; i++)
+                    OverlayBatch.DrawString(_menuFontPrompt, glyph, at + margin, Color.Black, 0f, Vector2.Zero, Vector2.One,
+                        0f, 0f, 0f, TextStyle.None, FontSystemEffect.Blurry, blur);
+            }
+
+            OverlayBatch.DrawString(_menuFontPrompt, glyph, at, ink);
             OverlayBatch.End();
         }
 
@@ -3279,11 +3307,11 @@ namespace BS3D
         /// <c>Tag</c> the pad activates through — comes from the same <see cref="MenuClickable(Button, Widget, Action)"/> core, so this
         /// cannot drift away from the entries on every other page.
         /// <para>
-        /// Its own method rather than parameters on <see cref="MenuButton(string, Action, out Label)"/>: exactly one page is laid out this
-        /// way, and an alignment argument on the call every other page makes would be a knob nobody turns. The
-        /// slab keeps <see cref="MENU_BUTTON_WIDTH"/> — deliberately, so the front end and a pause read as the
-        /// same control differently placed, and because that figure is also what the result screen's score
-        /// plate is pinned to (#179) and must not become "the front end's width".
+        /// Its own method rather than parameters on <see cref="MenuButton(string, Action, out Label)"/>: only the main menu and
+        /// Extras are laid out this way, and an alignment argument on the call every other page makes would be a knob nobody
+        /// turns. The slab's width is the page's to set, once its column is whole (<see cref="CutToLongestWords"/>, #1397);
+        /// <see cref="MENU_BUTTON_WIDTH"/>, which it carries until then, is every other page's and what the result screen's
+        /// score plate is pinned to (#179), and must not become "the front end's width".
         /// </para>
         /// </summary>
         internal Button FrontEndEntry(string text, Action onClick, out Label label)
@@ -3293,6 +3321,42 @@ namespace BS3D
             return AsFrontEndEntry(entry, label);
         }
 
+        /// <summary>
+        /// Cuts every slab of a front-end column to one width: what the page's longest words need between the slab's paddings,
+        /// and nothing over (#1397, <see cref="Screens.FrontColumn"/>). Called by the page once its last entry is in, so an entry
+        /// that stands there only sometimes counts when it does.
+        /// </summary>
+        /// <param name="column">The page's column; what in it is no button (the quality notice) keeps its own width.</param>
+        /// <param name="otherWords">What an entry may come to say while the tree stands (the first entry's Continue), so the
+        /// column does not change width when it does.</param>
+        internal void CutToLongestWords(VerticalStackPanel column, params string[] otherWords)
+        {
+            int others = 0;
+            foreach (string words in otherWords)
+                others = Math.Max(others, Unbounded(new Label { Text = words, Font = _menuFontFrontEntry }));
+
+            List<Button> entries = new();
+            foreach (Widget child in column.Widgets)
+                if (child is Button entry) entries.Add(entry);
+
+            Screens.FrontColumn.Cut(entries, others, Scaled(Screens.FrontColumn.PADDING_X), EntryNeeds,
+                (entry, width) => entry.Width = width);
+        }
+
+        /// <summary>What a front-end entry holds, in pixels: its words, and beside them its own key or pad glyph where it has one.</summary>
+        private int EntryNeeds(Button entry)
+        {
+            if (entry.Content is not PromptedContent prompted) return Unbounded(entry.Content);
+
+            //The panel lays the word and the glyph over one another, so its own measure is the wider of the two, not both
+            int needs = 0;
+            foreach (Widget part in prompted.Widgets)
+                needs += Unbounded(part) + (part is PromptGlyph ? Scaled(Screens.FrontColumn.GLYPH_GAP) : 0);
+            return needs;
+        }
+
+        private static int Unbounded(Widget widget) => widget.Measure(new Point(int.MaxValue / 2, int.MaxValue / 2)).X;
+
         /// <summary>A worded menu button turned into a front-end entry: the larger type, set flush left, on the front end's own rest.</summary>
         private Button AsFrontEndEntry(Button entry, Label label)
         {
@@ -3301,7 +3365,11 @@ namespace BS3D
 
             //Opened up with the type: MenuButton's padding is cut for the shared body size, and at this one the
             //label sat tight against the slab's edges.
-            entry.Padding = ScaledThickness(56, 22);
+            entry.Padding = ScaledThickness(Screens.FrontColumn.PADDING_X, Screens.FrontColumn.PADDING_Y);
+
+            //Against the column's left edge and not its middle: the quality notice in the same column is wider than the slabs,
+            //and would carry every entry to the right the moment it is shown
+            entry.HorizontalAlignment = HorizontalAlignment.Left;
 
             //The front end's entries alone rest at MENU_FRONT_BUTTON, a black slab cut for a bare sky, where every other page's
             //MenuButton keeps the shared grey. Set here so the first frame is right; ApplyNavHighlight then keeps
