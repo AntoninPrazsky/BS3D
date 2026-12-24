@@ -26,7 +26,7 @@ A level opened and saved unedited, to its own file or another, is the file it wa
 - **The author, music, crates, softness and weather** are carried as they were.
 - **The array keeps the file's dimensions.** A file states its field apart from its array, and the array may be smaller: it hangs at the field's top, over empty levels (every shipped level's does). The save writes it at that depth and width, grown only as far as a ball needs: outwards for one past its edge, downwards, by an even gap under it, for one below it. The stored positions are the cells' own.
 - **A file that says `"balls": "beach"` keeps saying it**; otherwise the default is left out. **A file that names no scene is saved without one** until V picks one.
-- **What does not come through** is what `Level.Load` does not keep: a key the format does not have, an unknown scene or ball style (a version-1 scene object is written as its name, and the file as version 2). A sky outside the domes' numbers is written as the nearest one.
+- **What does not come through** is what `Level.Load` does not keep: a key the format does not have, an unknown scene or ball style (a version-1 scene object is written as its name, and the file as version 2). A sky outside the domes' numbers is written as the nearest one. The JSON is laid out as `Level.Save` writes it, so a file edited by hand keeps its content but not its own indentation or final newline.
 
 ## The command line
 

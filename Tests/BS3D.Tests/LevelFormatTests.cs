@@ -139,6 +139,39 @@ namespace BS3D.Tests
             }
         }
 
+        /// <summary>
+        /// A ball in any cell of the field is saved where it was put, whatever way the file states its field: not at all (a
+        /// legacy layout), with an odd gap under the array (the loader evens it) or wider than the array.
+        /// </summary>
+        [Theory]
+        [InlineData(0, 0, 0)]
+        [InlineData(2, 2, 7)]
+        [InlineData(4, 3, 6)]
+        public void EditorSaveKeepsABallPlacedAnywhereInTheField(byte sizeX, byte sizeZ, byte levels)
+        {
+            using TempDirectory temp = new();
+            string copy = temp.File("copy.json");
+
+            BallPositionType[,,] layout = new BallPositionType[2, 2, 2];
+            layout[0, 1, 1] = new BallPositionType { Type = BallType.Type1 };
+            Level loaded = new()
+            {
+                Map = new BallPositionTypes { StageSizeX = sizeX, StageSizeZ = sizeZ, Levels = levels, Balls = layout },
+            };
+
+            BallsMap field = new(loaded.Map);
+            for (byte x = 0; x < field.StageSizeX; x++)
+                for (byte z = 0; z < field.StageSizeZ; z++)
+                    for (byte level = 0; level < field.Levels; level++)
+                    {
+                        BallsMap edited = new(loaded.Map);
+                        edited.PutBallAt(x, z, level, BallType.Type3);
+                        EditorSave(loaded, edited, copy);
+
+                        AssertSameBalls(edited, new BallsMap(Level.Load(copy).Map));
+                    }
+        }
+
         /// <summary>An edit inside the layout leaves the array's dimensions as the file had them.</summary>
         [Fact]
         public void EditorSaveOfAnEditedLevelKeepsTheArraysShape()
