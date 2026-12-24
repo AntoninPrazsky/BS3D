@@ -37,13 +37,13 @@ The step is `delta / 120` notches (`WheelScroll.NOTCH`, Windows' `WHEEL_DELTA`),
 | Scene list | 1280x720 | 513 | 486 | 19 (3.7 %) | 26 | 103 (20 %) | 5 |
 | Scene list | 1920x1080 | 770 | 708 | 19 (2.5 %) | 38 | 154 (20 %) | 5 |
 | Scene list | 3840x1600 | 1127 | 1038 | 19 (1.7 %) | 55 | 225 (20 %) | 5 |
-| Help, Odd balls | 1920x1080 | 694 | 941 | 23 (3.3 %) | 41 | 139 (20 %) | 7 |
-| Help, Odd balls | 3840x1600 | 1015 | 1267 | 22 (2.2 %) | 58 | 203 (20 %) | 7 |
+| Help, Odd balls with all thirteen entries | 1920x1080 | 694 | 941 | 23 (3.3 %) | 41 | 139 (20 %) | 7 |
+| Help, Odd balls with all thirteen entries | 3840x1600 | 1015 | 1267 | 22 (2.2 %) | 58 | 203 (20 %) | 7 |
 | Jukebox chapters | 3840x1600 | 1127 | 358 | 13 (1.2 %) | 28 | 225 (20 %) | 2 |
 | Jukebox recordings | 3840x1600 | 717 | 268 | 13 (1.8 %) | 21 | 143 (20 %) | 2 |
 
-- **Which lists scroll at all depends on the window.** Of Help's tabs only Controls, Scoring and Odd balls overflow the frame at 1280x720 to 3840x1600 (the other three fit), the chaptered level picker's grid fits at every size tried down to 960x540 (and its wheel turns the chapter, `LevelSelectPage.OnScrollWheel`), and a list that fits takes no wheel from its scroller, because Myra hands a delta only to a widget under the pointer that `AcceptsMouseWheel`, which a scroller does only while its content is taller than it. A range shorter than a fifth of the viewport is crossed in one notch.
-- A step is a fifth and not a third because a long body (Odd balls, 1267 px at 3840x1600) is then still read in screenfuls, with a spin as the way to cover it fast: a notch every 40 ms crosses the Scene list in four events instead of five, Odd balls in four instead of seven. The acceleration needs a run of events, so a single-detent scroller never meets it.
+- **Which lists scroll at all depends on the window.** Of Help's tabs only Controls, Scoring and Odd balls overflow the frame at 1280x720 to 3840x1600 (the other three fit; Odd balls by about half its viewport since only the campaign's kinds are on it, #1390), the chaptered level picker's grid fits at every size tried down to 960x540 (and its wheel turns the chapter, `LevelSelectPage.OnScrollWheel`), and a list that fits takes no wheel from its scroller, because Myra hands a delta only to a widget under the pointer that `AcceptsMouseWheel`, which a scroller does only while its content is taller than it. A range shorter than a fifth of the viewport is crossed in one notch.
+- A step is a fifth and not a third because a long body (the thirteen odd balls of the table, 1267 px at 3840x1600) is then still read in screenfuls, with a spin as the way to cover it fast: a notch every 40 ms crosses the Scene list in four events instead of five, those odd balls in four instead of seven. The acceleration needs a run of events, so a single-detent scroller never meets it.
 - **The arithmetic is pure** (`WheelScroll.Pixels`, `Move`, `Momentum.Take`, the clock handed in) in `WheelScrollTests`, which holds the share across viewports, the independence of the content's length, the delta's scaling, the carry, the two ends, the boost's ramp, cap, pause and reversal, and the Scene list's slow and fast crossing at 1920x1080 and 3840x1600.
 
 ## A finger (#1052)

@@ -20,6 +20,12 @@ Pravidla:
 
 ---
 
+## 2026-12-24 — #1390 Nápověda ukazuje jen koule z kampaně — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
+
+- Karta Odd balls má sklo a buckshot, k nim duhovou kouli a Cutter (rozhodnutí majitele z 23. 12.). Osm ostatních druhů čeká v `OddBallCopy.Waiting` mimo stránku. `HelpFiguresTests` čte levely kampaně a spadne, dokud se záznam nepřesune: druh se tak vrátí sám se změnou, která ho do kampaně dá. Test viděn padat.
+- Pozor při překreslení Juggleru a Sandbags (#1389): zmizí-li buckshot z kampaně, test si řekne o jeho přesun ze stránky.
+- Otevřené: levely louky 6 až 10 (podmínka 0.8.0), nikdo je nemá.
+
 ## 2026-12-23 — #1389 #1263 `LevelGen --person`: hráč, který míří od oka — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
 
 - Nový režim sondy: dva hráči vidí level ze šestnácti míst, míří do libovolné výšky a chybují o 2°. Zahozený Cymbals: žádné zhoupnutí pod síť, magentová vyjde naprázdno ve 29 kolech ze 100, posledních 15 % stojí 9 ran. To jsou tři výtky majitele.

@@ -69,24 +69,24 @@ namespace BS3D.Tests
         [Fact]
         public void TheGoalIsEveryBallButStone()
         {
-            foreach (OddBallCopy.Entry entry in OddBallCopy.Entries)
+            foreach (OddBallCopy.Entry entry in OddBallCopy.Entries.Concat(OddBallCopy.Waiting))
                 Assert.Equal(entry.Kind != BallKind.Rock, BallKinds.Removable(entry.Kind));
 
             Assert.False(BallKinds.Matchable(BallKind.Buckshot));
             Assert.Contains("Bring every ball down and the level is done.", Help);
-            Assert.Contains("the level is done without it", OddBallCopy.Entries.Single(e => e.Kind == BallKind.Rock).Text);
+            Assert.Contains("the level is done without it", OddBallCopy.Waiting.Single(e => e.Kind == BallKind.Rock).Text);
         }
 
         /// <summary>
-        /// What the ODD BALLS tab says of the campaign (#1387, #1390), against the shipped level files: its seventy levels
-        /// place the table's first two kinds and no other, the Extras' unfinished chapters place more, no campaign level
-        /// deals a rainbow ball and a few Extras levels do.
+        /// The ODD BALLS tab shows <b>the kinds a campaign level places and no other</b> (the owner's ruling of 2026-12-23,
+        /// #1390), against the shipped level files: a kind that comes into the campaign has to come onto the page in the same
+        /// change, and one that leaves it leaves the page. No campaign level deals a rainbow ball and a few Extras levels do.
         /// </summary>
         [Fact]
-        public void TheCampaignBringsTheFirstTwoOddBallsAndDealsNoRainbow()
+        public void TheTabShowsTheKindsTheCampaignPlacesAndNoOther()
         {
             LevelSet set = LevelSet.Load(Path.Combine(Shipped.LevelsDirectory, LevelSet.DefaultFileName));
-            HashSet<BallKind> campaign = new(), extras = new();
+            HashSet<BallKind> campaign = new();
             int campaignDeals = 0, extrasDeals = 0;
 
             for (int index = 0; index < set.Count; index++)
@@ -99,20 +99,17 @@ namespace BS3D.Tests
                     else campaignDeals++;
                 }
 
+                if (extra) continue;
+
                 foreach (BallPositionType ball in Level.Load(set.ResolvePath(index)).Map.Balls)
-                    if (ball != null && ball.Kind != BallKind.Normal) (extra ? extras : campaign).Add(ball.Kind);
+                    if (ball != null && ball.Kind != BallKind.Normal) campaign.Add(ball.Kind);
             }
 
-            BallKind[] firstTwo = OddBallCopy.Entries.Take(2).Select(entry => entry.Kind).ToArray();
+            BallKind[] shown = OddBallCopy.Entries.Where(entry => !entry.InGun).Select(entry => entry.Kind).ToArray();
 
-            Assert.True(campaign.SetEquals(firstTwo),
-                $"The campaign's levels place {string.Join(", ", campaign.OrderBy(kind => kind))}, and Help's ODD BALLS says "
-                + $"\"The campaign brings the first two\" over a table that opens with {string.Join(", ", firstTwo)}: "
-                + "reorder OddBallCopy.Entries or rewrite HelpPage.BALLS_LEAD.");
-            Assert.Contains("The campaign brings the first two", Help);
-
-            //"the rest wait in the unfinished chapters and in levels still to come"
-            Assert.NotEmpty(extras.Except(firstTwo));
+            Assert.True(campaign.SetEquals(shown),
+                $"The campaign's levels place {string.Join(", ", campaign.OrderBy(kind => kind))}, and Help's ODD BALLS shows "
+                + $"{string.Join(", ", shown)}: move the entries between OddBallCopy.Entries and OddBallCopy.Waiting.");
 
             //The rainbow ball's "a few levels of the unfinished chapters hand them out"
             Assert.Equal(0, campaignDeals);
@@ -122,9 +119,9 @@ namespace BS3D.Tests
         }
 
         /// <summary>
-        /// "The campaign brings the first two; the rest wait…" is said of the balls <b>in a cluster</b>, and the tab's two
-        /// last squares are not among "the rest": the rainbow ball and the Cutter arrive in the gun, and the campaign
-        /// hands out both (#1390). So the lead has to name the cluster, the gun's two have to stand under their own lead,
+        /// The tab's lead speaks of the balls <b>in a cluster</b>, and the tab's two last kinds are not among them: the
+        /// rainbow ball and the Cutter arrive in the gun, and the campaign hands out both (#1390). So the lead has to name the
+        /// cluster, the gun's two have to stand under their own lead,
         /// and the Prism and the Cut have to start inside the campaign's seventy.
         /// </summary>
         [Fact]
