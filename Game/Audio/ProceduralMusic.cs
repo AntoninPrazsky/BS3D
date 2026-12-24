@@ -6,22 +6,21 @@ using System.Threading.Tasks;
 namespace BS3D.Audio
 {
     /// <summary>
-    /// Which piece of music a level plays (#120) — a <b>slot</b>, named by the level file (#194). Since #443 what
-    /// a slot plays is a generated recording, <c>Music/&lt;name&gt;.ogg</c> and its variants (see
-    /// <c>GameMusic</c>); the member docs below describe the procedural composition of the same name,
-    /// which the slot was written for and which the About page still plays.
+    /// The procedural compositions (#120), one value each. A level does not play them: its <c>music</c> word names a
+    /// family of generated recordings (#443, #486, <c>GameMusic.SetTheme</c>), and these are what the About page
+    /// plays and <c>Tools/MusicBake</c> renders.
     /// <para>
-    /// Each composition was a separate piece of music with its own mode, its own tunes and its own form, sharing
+    /// Each composition is a separate piece of music with its own mode, its own tunes and its own form, sharing
     /// only this file's instruments and its one rule — <b>every piece is fully authored</b> (#229): one tempo,
     /// one key, one progression, one placement for every ornament in it, so a piece sounds the way it sounds and
-    /// always the same way. The recordings were each prompted from the description of the composition in their
-    /// slot, so a chapter kept the character it was given.
+    /// always the same way. The recordings of the families named after them were prompted from the descriptions
+    /// below.
     /// </para>
     /// </summary>
     public enum MusicTheme
     {
         /// <summary>
-        /// The original: eurodance, A minor at 128, ten sections, 2:30. Level One's theme, and since #186 a
+        /// The original: eurodance, A minor at 128, ten sections, 2:30. Since #186 a
         /// piece with a floor under it (<see cref="ProceduralMusic.SubBass"/>), two sections that are not a dance floor at all,
         /// and one harmonic shock at the last drop.
         /// </summary>

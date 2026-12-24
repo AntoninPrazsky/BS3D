@@ -152,8 +152,8 @@ namespace BS3D.Audio
         private Task<float[]> _defeatLoad;
 
         /// <summary>
-        /// One family of recordings (#486): the files that share a name before the first dash, the family's own
-        /// bare file first and then its variants in name order, each decoded on demand into <see cref="Loads"/>
+        /// One family of recordings (#486): the files that share a name before the first dash, in the order its chapter
+        /// plays them (<see cref="MusicOrder"/>), each decoded on demand into <see cref="Loads"/>
         /// (null until asked for; a task that finished with null is a file that could not be read, already logged).
         /// <see cref="Choice"/> is which recording the next chain head plays. <b>A level states it</b> (#1200): its place
         /// in its chapter (<see cref="SetTheme(string, int, int)"/>), so each level of a chapter plays its own recording
@@ -386,7 +386,7 @@ namespace BS3D.Audio
         /// Resolved rather than cast: the level file is hand-editable, and an unknown spelling has to mean "the default",
         /// not an exception. A level that names nothing, or a family with no recordings, takes the <b>positional
         /// rotation</b>: the family at <paramref name="index"/> (the level's index in its set) in <see cref="Families"/>.
-        /// A pinned recording that is not there leaves its family, with the recording picked by the place.
+        /// A pinned recording that is not there is passed over: its family plays, the recording picked by the place.
         /// </para>
         /// </summary>
         public void SetTheme(string named, int index, int place)
