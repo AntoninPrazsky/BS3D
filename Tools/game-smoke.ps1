@@ -15,8 +15,8 @@ A run passes only when every one of these holds, and each refusal is named in th
   - no [crash] line in what it said and no crash-*.txt in its profile
   - exit code 0 (a native crash leaves nothing else)
   - it reached its scripted Quit, so it did not merely stop early
-  - it drew through the path it was started for (the tier on its [fps] lines), so that one path cannot be run twice and
-    both be called good
+  - it drew through the path it was started for (the tier on every [fps] line, and at least one such
+    line), so that one path cannot be run twice and both be called good
   - at least -MinFrames frames with the level on top ([lens] lines, one a frame) and the photograph of one ([shot], which
     is written from Draw)
 
@@ -94,7 +94,9 @@ function Test-Run([hashtable]$path, [string]$exePath, [string]$extra = '') {
     if (-not ($said -match "^\[quit\] Testing: doing 'quit'")) { $why += 'it never reached its scripted Quit' }
     if ($frames -lt $MinFrames) { $why += "it drew $frames frames of the level, at least $MinFrames are asked for" }
     if ($shots -eq 0) { $why += 'no frame of it was photographed' }
-    if (@($rates -match ", $($path.Tier), msaa ").Count -ne $rates.Count) { $why += "it did not draw through the $($path.Name) path" }
+    #No [fps] line at all is a refusal too, or a run that never named its tier would pass for the right path
+    if ($rates.Count -eq 0) { $why += "no [fps] line says which path it drew through" }
+    elseif (@($rates -match ", $($path.Tier), msaa ").Count -ne $rates.Count) { $why += "it did not draw through the $($path.Name) path" }
 
     if ($why.Count -gt 0) {
         foreach ($report in $reports) {
