@@ -31,12 +31,18 @@ namespace BS3D.Tests
             }
         }
 
-        /// <summary>The page looks over the stage in the big top alone, whose sparks burn on it (#1401); everywhere else it glances up as it did.</summary>
+        /// <summary>The page looks over the stage in the big top, whose sparks burn on it (#1401), and over the lake in the cavern, for its beams
+        /// and their image (#1402); everywhere else it glances up as it did.</summary>
         [Fact]
-        public void OnlyTheBigTopIsWatchedOverTheStage()
+        public void TheTwoRoofedScenesAreEachLookedAtInAWayOfTheirOwn()
         {
             foreach (SceneKind scene in Enum.GetValues<SceneKind>())
-                Assert.Equal(scene == SceneKind.Circus, CelebrationChoice.OverTheStage(scene));
+                Assert.Equal(scene switch
+                {
+                    SceneKind.Circus => CelebrationLook.OverTheStage,
+                    SceneKind.Cavern => CelebrationLook.OverTheLake,
+                    _ => CelebrationLook.Up
+                }, CelebrationChoice.Look(scene));
         }
 
         /// <summary>

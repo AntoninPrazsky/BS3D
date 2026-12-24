@@ -12,8 +12,8 @@ namespace Prazsky.Core.Render
     /// a held glow and the swarm climbs. <b>The way back</b>: beams and crystals ease to rest together (<see cref="FADE_SECONDS"/>),
     /// and after them the swarm, whose lights reach the vault one by one, slow down and go out among the glowworms.
     /// <para>
-    /// <b>The two halves are for the two lenses that watch</b>: the beams stand low along the shore, where the one beside the gun
-    /// looks, and the swarm reaches the vault while the result page looks up at it (<c>ResultPage</c>'s glance).
+    /// <b>Two lenses watch</b>: the one beside the gun looks at the shore, where the beams stand, and the result page looks over
+    /// the lake for as long as they burn and then up at the vault, where the swarm settles (<c>OpeningLook</c>).
     /// </para>
     /// <para>
     /// Every function is at rest at 0 and again at <see cref="Length"/> and moves in between without a step
@@ -43,8 +43,9 @@ namespace Prazsky.Core.Render
         //A finished chapter's second flare: under the first, which had a dark cave to rise out of
         private const float SECOND_FLARE = 0.85f;
 
-        /// <summary>When an ordinary show's beams begin to go down, and how long the way back takes.</summary>
-        internal const float FADE_FROM = 4.2f;
+        /// <summary>When an ordinary show's beams begin to go down: held until the result page's look over the lake, which begins 1.65 s
+        /// into the show after a win, has had them for its whole wait (<c>OpeningLook.LAKE_WAIT</c>), so they go out as it rises.</summary>
+        internal const float FADE_FROM = 5.8f;
 
         /// <summary>How long the crystals and the beams take back to rest.</summary>
         public const float FADE_SECONDS = 3.2f;

@@ -1,3 +1,4 @@
+using BS3D.Effects;
 using Microsoft.Xna.Framework;
 using System;
 
@@ -8,18 +9,25 @@ namespace BS3D.Screens
     /// <see cref="ResultPage"/> over the front end's own orbit: up at the celebration, held, and back down. Pure figures off a
     /// clock, so the tests fly it with no device. <see cref="WanderingLens"/> takes the lens over as it ends.
     /// <para>
-    /// <b>The glance, at the fireworks and at a roof.</b> The shells burst 44 to 122 units over the island, a ceiling tuned against
+    /// <b>The glance, at the fireworks.</b> The shells burst 44 to 122 units over the island, a ceiling tuned against
     /// the PLAY camera, which looks up at the cluster, so anything lower falls behind it and is never seen. The result page then
     /// hands the camera to the menu orbit, which looks level across the arena at the trophy, and the show goes off above the
     /// frame. So the page looks UP, rather than the shells being brought down: they are launched on the clear, while the gun's
     /// view is still up, and a player who has just won should be shown the arena AND the sky.
     /// </para>
     /// <para>
-    /// <b>The look over the stage, where the show has something burning on it</b> (<see cref="Effects.CelebrationChoice.OverTheStage"/>,
+    /// <b>The look over the stage, where the show has something burning on it</b> (<see cref="CelebrationLook.OverTheStage"/>,
     /// #1401): the owner on the big top's gold sparks, "they are hardly seen, because the camera rises at once and looks up;
     /// perhaps it should pull back a little". The lens stands further out and low, by the edge of the tub's cap, waits
     /// <see cref="STAGE_WAIT"/> with the whole rim before it, and only then rises, less than the glance does. From down there
     /// the rim is so little under the horizon that it stays along the bottom of the frame with the roof over it.
+    /// </para>
+    /// <para>
+    /// <b>The look over the lake, for the cavern's beams of light and their image in the water</b>
+    /// (<see cref="CelebrationLook.OverTheLake"/>, #1402): the owner, "the prismatic refraction is hardly seen; the camera should
+    /// pull back more, ideally with its reflection in the lake too". The glance left the shore as the beams opened, and no lens
+    /// that looks up sees water. So the lens stands out over the lake, looks a little down for <see cref="LAKE_WAIT"/>, with the beams, their
+    /// image and the climbing fireflies in one frame, and rises to the vault as the last of the swarm settles.
     /// </para>
     /// </summary>
     internal sealed class OpeningLook
@@ -64,21 +72,60 @@ namespace BS3D.Screens
         //And how much wider than the orbit's lens it is throughout, in degrees
         internal const float STAGE_FOV_WIDEN_DEGREES = 12f;
 
+        /// <summary>
+        /// How long the look over the lake stays on the water. A clear shows the cavern for 1.65 s from beside the gun and the
+        /// release takes 2.5 s more, so of a wait under 4 s too little is left with the lens out there.
+        /// </summary>
+        internal const float LAKE_WAIT = 4f;
+
+        //Where it stands: as far out as the hall's open air goes, less an arm's length. No column, crystal or hanging tip comes inside
+        //that air, and no beam does (CavernBeams.KEEP_OFF): from further out one could pass between the lens and the island,
+        //over which the hall's lights are not drawn
+        internal const float LAKE_RADIUS = Prazsky.Core.Render.CavernChamber.ARENA_AIR_RADIUS - 2f;
+
+        //As high as the orbit itself over a bare island, 37 units over the water: from this far out the island hides half of the frame's
+        //width at the most, and the water lies to both sides of it. From higher the mirror is duller, being looked into more steeply
+        internal const float LAKE_LENS_Y = 3f;
+
+        //Under the orbit's own aim while it waits, 7 degrees down: the crystals and the beams about the middle of the frame, to either side
+        //of the page's plates, their image under them, and the climbing fireflies still in at the top. Then as far up from there as
+        //brings the vault over the island in, 27 degrees, with the shore's crystals along the bottom edge
+        internal const float LAKE_AIM = -8f, LAKE_HEIGHT = 32f;
+
+        /// <summary>How long it stays on the vault: under <see cref="HOLD"/>, because after a win it is up there at 8.9 s of the show and an
+        /// ordinary show's last fireflies are out at 12.2.</summary>
+        internal const float LAKE_HOLD = 2f;
+
+        //And how much wider than the orbit's lens it is throughout, in degrees: the beams and the water are to either side of the island
+        internal const float LAKE_FOV_WIDEN_DEGREES = 12f;
+
+        //A look that stands off before it rises: how long it waits, how far out and how high the lens stands, how far over the
+        //orbit's own aim it looks while it waits and how much further at the top, how long it stays up there, and what it widens by, in degrees
+        private readonly record struct StandOff(float Wait, float Radius, float LensY, float Aim, float Height, float Hold, float Widen);
+
+        private static readonly StandOff STAGE = new(STAGE_WAIT, STAGE_RADIUS, STAGE_LENS_Y, STAGE_AIM, STAGE_HEIGHT, HOLD, STAGE_FOV_WIDEN_DEGREES);
+        private static readonly StandOff LAKE = new(LAKE_WAIT, LAKE_RADIUS, LAKE_LENS_Y, LAKE_AIM, LAKE_HEIGHT, LAKE_HOLD, LAKE_FOV_WIDEN_DEGREES);
+
         private float _clock;
 
-        /// <summary>Whether this ending's look is the one over the stage.</summary>
-        public bool OverTheStage { get; private set; }
+        /// <summary>Which look this ending's is.</summary>
+        public CelebrationLook Look { get; private set; }
 
         /// <summary>How long the whole of it is: when the lens is the orbit's again, and the wandering may begin.</summary>
-        public float Seconds => Wait + 2f * RISE + HOLD;
+        public float Seconds => Wait + 2f * RISE + Hold;
 
-        private float Wait => OverTheStage ? STAGE_WAIT : 0f;
+        private float Wait => Look == CelebrationLook.Up ? 0f : From.Wait;
+
+        private float Hold => Look == CelebrationLook.Up ? HOLD : From.Hold;
+
+        //Where a look that stands off stands
+        private StandOff From => Look == CelebrationLook.OverTheLake ? LAKE : STAGE;
 
         /// <summary>A new ending: its look is still to come.</summary>
         public void Reset()
         {
             _clock = 0f;
-            OverTheStage = false;
+            Look = CelebrationLook.Up;
         }
 
         /// <summary>
@@ -88,13 +135,13 @@ namespace BS3D.Screens
         /// when the last shell died, the camera fell 35 degrees in one frame (#1300).
         /// </summary>
         /// <param name="sincePage">Seconds since the page opened.</param>
-        /// <param name="overTheStage">Which look this celebration asks for; read as the look begins and kept.</param>
-        public void Update(float elapsed, float sincePage, bool lit, bool overTheStage)
+        /// <param name="look">Which look this celebration asks for; read as the look begins and kept.</param>
+        public void Update(float elapsed, float sincePage, bool lit, CelebrationLook look)
         {
             if (_clock <= 0f)
             {
                 if (!lit || sincePage >= Seconds) return;
-                OverTheStage = overTheStage;
+                Look = look;
             }
 
             _clock = MathF.Min(_clock + elapsed, Seconds);
@@ -106,7 +153,7 @@ namespace BS3D.Screens
         /// </summary>
         /// <param name="widen">
         /// What the lens widens by over everything, in degrees: the glance's, which goes with the lift alone and past the release
-        /// blend. The look over the stage widens the orbit's own field of view instead and gives 0 here.
+        /// blend. The other two widen the orbit's own field of view instead and give 0 here.
         /// </param>
         public void Apply(ref Vector3 position, ref Vector3 target, ref float fieldOfView, out float widen)
         {
@@ -116,9 +163,9 @@ namespace BS3D.Screens
             //Smoothstep at both ends, for the reason the release blend gives: a linear rise starts with a lurch, and a camera
             //that lurches upward at the sky reads as the frame being dragged rather than as somebody looking
             float up = Ease((_clock - Wait) / RISE);
-            float down = Ease((_clock - Wait - RISE - HOLD) / RISE);
+            float down = Ease((_clock - Wait - RISE - Hold) / RISE);
 
-            if (!OverTheStage)
+            if (Look == CelebrationLook.Up)
             {
                 float lift = (up - down) * HEIGHT;
                 target.Y += lift;
@@ -127,12 +174,13 @@ namespace BS3D.Screens
             }
 
             //Out there from the look's first moment, which the release blend carries the lens to, and back on the orbit as it ends
+            StandOff from = From;
             float stand = 1f - down;
             float radius = MathF.Sqrt(position.X * position.X + position.Z * position.Z);
-            float reach = MathHelper.Lerp(1f, MathF.Max(STAGE_RADIUS / radius, 1f), stand);
-            position = new Vector3(position.X * reach, MathHelper.Lerp(position.Y, STAGE_LENS_Y, stand), position.Z * reach);
-            target.Y += STAGE_AIM * stand + STAGE_HEIGHT * (up - down);
-            fieldOfView += MathHelper.ToRadians(STAGE_FOV_WIDEN_DEGREES) * stand;
+            float reach = MathHelper.Lerp(1f, MathF.Max(from.Radius / radius, 1f), stand);
+            position = new Vector3(position.X * reach, MathHelper.Lerp(position.Y, from.LensY, stand), position.Z * reach);
+            target.Y += from.Aim * stand + from.Height * (up - down);
+            fieldOfView += MathHelper.ToRadians(from.Widen) * stand;
         }
 
         private static float Ease(float t) => MathHelper.SmoothStep(0f, 1f, MathHelper.Clamp(t, 0f, 1f));

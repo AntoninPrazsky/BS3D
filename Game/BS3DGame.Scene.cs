@@ -1464,15 +1464,15 @@ namespace BS3D
         }
 
         /// <summary>
-        /// A ball went into the scene's water (#1361): the sound, and the ring and the drops where this path draws them. The Potato path
-        /// has the sound alone.
+        /// A ball went into the scene's water (#1361): the ring and the drops, where this path draws them; the Potato path draws none.
+        /// <b>It makes no sound</b>, by the owner's ruling of 2026-12-24: a synthesised splash did not read as one, and a drained
+        /// cluster set it off over and over. A new one is #1419's.
         /// </summary>
         /// <param name="at">Where it went through the surface.</param>
         /// <param name="speed">How fast it was falling, world units a second.</param>
         internal void SplashInWater(Vector3 at, float speed)
         {
             if (!PotatoPath) _sceneRenderer?.Splash(_scene, at, speed, _wallClock);
-            Audio.PlaySplash(at, WaterSplashes.StrengthOf(speed));
         }
 
         /// <summary>

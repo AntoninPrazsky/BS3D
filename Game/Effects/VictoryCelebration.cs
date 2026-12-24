@@ -38,10 +38,11 @@ namespace BS3D.Effects
         /// <summary>Whether a celebration of either kind is still on.</summary>
         public bool Active => _fireworks.Active || _scenes?.Celebration.Running == true || _again != null;
 
-        /// <summary>Whether what is on, or owed to the page, is a show to be watched over the stage (<see cref="CelebrationChoice.OverTheStage"/>).</summary>
-        public bool OverTheStage =>
-            _again is SceneKind owed ? CelebrationChoice.OverTheStage(owed)
-            : _scenes?.Celebration is { Running: true } show && CelebrationChoice.OverTheStage(show.Scene);
+        /// <summary>How the page looks at what is on, or owed to it (<see cref="CelebrationChoice.Look"/>): up, unless a scene's own show asks for more.</summary>
+        public CelebrationLook Look =>
+            _again is SceneKind owed ? CelebrationChoice.Look(owed)
+            : _scenes?.Celebration is { Running: true } show ? CelebrationChoice.Look(show.Scene)
+            : CelebrationLook.Up;
 
         /// <summary>
         /// Whether a win in <paramref name="scene"/> is the scene's own to celebrate, with the scenery drawn or not. A caller

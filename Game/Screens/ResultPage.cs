@@ -1,5 +1,6 @@
 ﻿using BS3D.Online;
 using BS3D.Audio;
+using BS3D.Effects;
 using FontStashSharp;
 using Microsoft.Xna.Framework;
 using Myra.Graphics2D.UI;
@@ -353,7 +354,7 @@ namespace BS3D.Screens
 
             //The opening look (#430, #1401), on top of the orbit's own pose and before the release blend
             bool skyLit = Game.Celebration?.Active ?? false;
-            _look.Update(elapsed, _blurClock, skyLit, Game.Celebration?.OverTheStage ?? false);
+            _look.Update(elapsed, _blurClock, skyLit, Game.Celebration?.Look ?? CelebrationLook.Up);
             _look.Apply(ref position, ref target, ref fieldOfView, out float widen);
 
             if (_blurClock >= _look.Seconds) _wander.Update(elapsed, skyLit);

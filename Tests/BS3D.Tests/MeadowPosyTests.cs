@@ -11,10 +11,11 @@ namespace BS3D.Tests
     /// <summary>
     /// The butterflies and the bees gathered on the pond's bank for the meadow's intro (#1406, <see cref="MeadowPosy"/>,
     /// <c>InsectGather</c> in <c>Meadow/Butterflies.fxh</c> and <c>Meadow/Bees.fxh</c>). They fly on the shot's own clock, so what
-    /// the two seconds show is worked out here: the shaders' rolls are carried over (<see cref="Flower"/>, <see cref="Butterfly"/>,
+    /// the three seconds show is worked out here: the shaders' rolls are carried over (<see cref="Flower"/>, <see cref="Butterfly"/>,
     /// <see cref="Bee"/>), the lines they are carried from are held by <see cref="TheFlightsHereAreTheShaders"/>,
     /// <see cref="MeadowBeesTests"/> and <see cref="MeadowButterfliesTests"/>, and the picture is asked of them: four flowers and no
-    /// fifth, every butterfly in the frame for the whole shot, two bees landing in it and never two on one flower. How it looks is
+    /// fifth, every butterfly in the frame for the whole shot, a bee in the air through most of it, every bee landing in it and never
+    /// two on one flower. How it looks is
     /// the captures' and the owner's.
     /// </summary>
     public class MeadowPosyTests
@@ -29,7 +30,7 @@ namespace BS3D.Tests
         private const float FULL_TURN = 6.2831853f;
 
         //How finely the shot is walked: thirty poses a second
-        private const int POSES = 60;
+        private const int POSES = 90;
 
         //---- Noise.fxh's integer hash
         private static uint Mix(uint h)
@@ -37,25 +38,23 @@ namespace BS3D.Tests
             unchecked { h ^= h >> 16; h *= 0x7feb352du; h ^= h >> 15; h *= 0x846ca68bu; h ^= h >> 16; return h; }
         }
 
-        private static uint HashCell(int x, int y) => unchecked(Mix((uint)x * 0x8da6b343u ^ (uint)y * 0xd8163841u));
-        private static uint HashSalt(uint seed, uint salt) => unchecked(Mix(seed ^ salt * 0xcb1ab31fu));
-        private static float HashBits(uint h, int first, int count) => ((h >> first) & ((1u << count) - 1u)) / (float)(1u << count);
+        internal static uint HashCell(int x, int y) => unchecked(Mix((uint)x * 0x8da6b343u ^ (uint)y * 0xd8163841u));
+        internal static uint HashSalt(uint seed, uint salt) => unchecked(Mix(seed ^ salt * 0xcb1ab31fu));
+        internal static float HashBits(uint h, int first, int count) => ((h >> first) & ((1u << count) - 1u)) / (float)(1u << count);
 
         private static float Of(string shader, string name) => (float)Repository.Constant(shader, name);
 
         /// <summary>The big flower a cell carries, where it carries one and it stands (<c>MeadowFlowerIn</c>, <c>MeadowFlowerStands</c>
         /// on this bank, which the path, the island and the oak are far from): its root and its reach.</summary>
-        private static (Vector2 Root, float Reach)? Flower(int x, int z)
+        internal static (Vector2 Root, float Reach)? Flower(int x, int z)
         {
-            float spacing = Config.Flowers.Spacing, patch = Of(Surface, "FLOWER_PATCH");
+            float spacing = Config.Flowers.Spacing;
             var middle = new Vector2((x + 0.5f) * spacing, (z + 0.5f) * spacing);
             float drift = Math.Clamp(ShaderMath.Noise(middle * 0.045f + new Vector2(3.7f)) * 0.5f + 0.5f, 0f, 1f);
             uint seed = HashCell(x, z), seed2 = HashSalt(seed, 1u);
             if (HashBits(seed, 0, 12) < 1f - Config.Flowers.Density * (0.35f + 2.4f * drift * drift)) return null;
 
-            float patchSpecies = MathF.Floor((HashSalt(HashCell((int)MathF.Floor(middle.X / patch), (int)MathF.Floor(middle.Y / patch)), 41u) >> 8) / 16777216f * Of(Surface, "FLOWER_SPECIES"));
-            float species = HashBits(seed, 20, 6) < 0.4f ? MathF.Floor(HashBits(seed, 12, 8) * Of(Surface, "FLOWER_SPECIES")) : patchSpecies;
-            float speciesSize = new[] { 1f, 0.75f, 1.35f, 0.85f, 0.6f }[(int)species], roll = HashBits(seed2, 0, 10);
+            float speciesSize = new[] { 1f, 0.75f, 1.35f, 0.85f, 0.6f }[FlowerSpecies(x, z)], roll = HashBits(seed2, 0, 10);
             float smallest = Of(Surface, "FLOWER_SMALLEST"), largest = Of(Surface, "FLOWER_LARGEST");
             float size = MathF.Min(Config.Flowers.Size * speciesSize * (smallest + (largest - smallest) * roll * roll * roll), 0.45f);
             Vector2 centre = new Vector2(size) + new Vector2(HashBits(seed2, 10, 8), HashBits(seed2, 18, 8)) * (1f - 2f * size);
@@ -64,6 +63,16 @@ namespace BS3D.Tests
             float cut = TerrainMirror.Meadow(root.X, root.Y, Config), field = TerrainMirror.MeadowGround(root.X, root.Y, Config);
             bool stands = cut - MeadowCarve.PondWaterLevel(Config) >= 0.45f && field - cut <= 0.05f;
             return stands ? (root, size * spacing) : null;
+        }
+
+        /// <summary>The species of the big flower of a cell (<c>MeadowFlowerIn</c>): its patch's, or for some its own.</summary>
+        internal static int FlowerSpecies(int x, int z)
+        {
+            float spacing = Config.Flowers.Spacing, patch = Of(Surface, "FLOWER_PATCH"), species = Of(Surface, "FLOWER_SPECIES");
+            uint seed = HashCell(x, z);
+            if (HashBits(seed, 20, 6) < 0.4f) return (int)(HashBits(seed, 12, 8) * species);
+            uint of = HashCell((int)MathF.Floor((x + 0.5f) * spacing / patch), (int)MathF.Floor((z + 0.5f) * spacing / patch));
+            return (int)((HashSalt(of, 41u) >> 8) / 16777216f * species);
         }
 
         /// <summary>The group's flowers, by the cell each stands in: <c>BeeRoams</c>.</summary>
@@ -145,7 +154,9 @@ namespace BS3D.Tests
         /// <summary>
         /// Every butterfly of the group is in the frame from the shot's first pose to its last, whichever way the lens drifts, at the
         /// narrowest window the game is played in, clear of the frame's edges by more than its wing and over the skip hint; none
-        /// comes so near that it fills the picture; and all three kinds are there. Seen to fail with the shot's clock run from 0.
+        /// comes so near that it fills the picture, and none sinks into the grass before the lens, whose tips stand a little over the
+        /// frame's middle; and all three kinds are there. Seen to fail with the shot's clock run from 0, and with the two seconds'
+        /// butterflies of #1406 (41, 4), (42, 3), (42, 11), (4, 1) kept for the three.
         /// </summary>
         [Fact]
         public void EveryButterflyIsInTheFrameForTheWholeShot()
@@ -162,7 +173,7 @@ namespace BS3D.Tests
                         kinds.Add(kind);
                         shot.Pose(t, out Vector3 lens, out _);
                         Vector2 seen = InFrame(shot, t, 16f / 9f, at);
-                        Assert.True(MathF.Abs(seen.X) <= 0.85f && seen.Y <= 0.85f && seen.Y >= -0.6f,
+                        Assert.True(MathF.Abs(seen.X) <= 0.85f && seen.Y <= 0.85f && seen.Y >= -0.12f,
                             $"drift {drift}, the butterfly of {cell} at {t:F2}: {seen} in the frame");
                         Assert.InRange(Vector3.Distance(lens, at), 2.6f, 5.5f);
                     }
@@ -198,15 +209,18 @@ namespace BS3D.Tests
         }
 
         /// <summary>
-        /// The bees' two seconds: one at each flower's own cell, two of them landing while the shot runs, and never two sitting on
-        /// one flower, where their bodies would run into each other. Seen to fail with the clock five seconds on.
+        /// The bees' three seconds: one at each flower's own cell, all four of them landing while the shot runs, one in the air
+        /// through all but 0.6 s of it (#1406, the owner: the shot "a little longer", and nothing in it may stand still for
+        /// that), and never two sitting on one flower, where their bodies would run into each other. Seen to fail with the clock five
+        /// seconds on, and with the two seconds' own clock, 63.2: carried on for a third, it put two bees on one flower.
         /// </summary>
         [Fact]
-        public void TwoBeesLandInTheShotAndNoTwoShareAFlower()
+        public void EveryBeeLandsInTheShotAndNoTwoShareAFlower()
         {
             Dictionary<(int X, int Z), Vector2> posy = Posy();
-            float seconds = MeadowIntroShots.POND_SECONDS;
+            float seconds = MeadowIntroShots.INSECTS_SECONDS;
             int landings = 0;
+            float still = 0f;
             foreach ((int X, int Z) home in posy.Keys)
                 for (int pose = 1; pose <= POSES; pose++)
                 {
@@ -214,13 +228,15 @@ namespace BS3D.Tests
                     (_, _, bool flies) = Bee(home, MeadowPosy.CLOCK + pose * seconds / POSES, posy);
                     if (flew && !flies) landings++;
                 }
-            Assert.Equal(2, landings);
+            Assert.Equal(4, landings);
 
             for (int pose = 0; pose <= POSES; pose++)
             {
                 var sitting = posy.Keys.Select(home => Bee(home, MeadowPosy.CLOCK + pose * seconds / POSES, posy)).Where(bee => !bee.Flying).ToArray();
                 Assert.Equal(sitting.Length, sitting.Select(bee => bee.At).Distinct().Count());
+                if (sitting.Length == posy.Count) still += seconds / POSES;
             }
+            Assert.True(still <= 0.7f, $"for {still:F2} s of the shot no bee is in the air");
         }
 
         /// <summary>

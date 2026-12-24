@@ -39,6 +39,17 @@ namespace Prazsky.Core.Render
         /// <summary>How far the surface can stand off <see cref="LevelY"/>, world units; 0 for still water.</summary>
         public float Reach { get; }
 
+        /// <summary>
+        /// Whether the scene is drawn for a lens that has gone under this water: the sea's murk, its fish and the light in it. Any
+        /// other water is a surface seen from above and is not there from below, so a ball's splash hangs in the air
+        /// (<see cref="OnlySeenFromAbove"/>).
+        /// </summary>
+        public bool DrawnFromBelow { get; private init; }
+
+        /// <summary>Whether a camera that follows balls down the drain has to stay over this water: it stands under the drain, and
+        /// it is not drawn from below (the cavern's lake). The lagoon and the pond are off to the side of the island.</summary>
+        public bool OnlySeenFromAbove => !DrawnFromBelow && Covers(0f, 0f);
+
         /// <param name="levelY">The surface's mean height.</param>
         /// <param name="covers">Whether there is water over a world point (x, z).</param>
         /// <param name="reach">How far the surface can stand off its mean height.</param>
@@ -66,7 +77,7 @@ namespace Prazsky.Core.Render
             {
                 float fromAxis = MathF.Sqrt(x * x + z * z);
                 return fromAxis < pool || fromAxis > hole;
-            }, surface.Reach, surface.HeightAt);
+            }, surface.Reach, surface.HeightAt) { DrawnFromBelow = true };
         }
 
         /// <summary>The lagoon: where the sand lies under its level, past the shore. The hollow the drain stands in is under

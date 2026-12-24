@@ -66,7 +66,7 @@ namespace BS3D.Tests
         //different hillside every layout. What takes a low lens past the limits is the ground under one layout in a hundred or
         //more, which a dozen rolls never meet: the orbit round the hay bales the reel had until #1339 jumped at 260 u/s³ over a
         //crease of the cut field on roll 52 and tilted the view at 20.6 and 21.0 degrees a second on a hillside on rolls 498 and
-        //938. The crown's worst over these are 53 u/s³ and 3.6, and 13 and 2.7 with the old trees out on the hills, where the
+        //938. The crown's worst over these are 23 u/s³ and 3.4, and 13 and 3.3 with the old trees out on the hills, where the
         //real planting stands most of them.
         private const int CROWN_ROLLS = 1000;
 
