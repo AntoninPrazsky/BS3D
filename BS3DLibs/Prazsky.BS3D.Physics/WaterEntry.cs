@@ -51,6 +51,9 @@ namespace Prazsky.BS3D.Physics
 
             //Back along its way to the surface: a frame's fall is up to half a unit, and the ring must stand where it went in
             at = position - velocity * (depth / fall);
+
+            //One that came in over the shore was over dry land there, and no splash stands on a bank
+            if (!water.Covers(at.X, at.Z)) at = position;
             at.Y = surface;
             speed = fall;
             return true;

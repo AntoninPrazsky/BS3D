@@ -254,7 +254,9 @@ namespace BS3D.Tests
         /// <summary>
         /// #1412: a ball that comes down round the pond, on its bank or the terrace, lies on what is drawn there, or rolls down into
         /// the pond and is the pond's: none sinks through dry grass, and none splashes on it. Seen to fail with the pond's
-        /// bed gone from its shore in (<see cref="SceneSolids.POND_NO_BED"/> 0), where a facet of the collider takes the bank down.
+        /// bed gone from its shore in (<see cref="SceneSolids.POND_NO_BED"/> 0), where a facet of the collider takes the bank down, and
+        /// with the splash left where the ball's way back meets the surface (<see cref="WaterEntry"/>): one that rolls in fast made it
+        /// on the bank.
         /// </summary>
         [Fact]
         public void ABallOnThePondsBankOrTheTerraceRests()
@@ -273,10 +275,9 @@ namespace BS3D.Tests
                     string from = FormattableString.Invariant($"a ball let go over dry land at ({fall.FromX:0.0}, {fall.FromZ:0.0}), {MeadowPath.PondShore(fall.FromX, fall.FromZ, Meadow):0.0} off the shore,");
                     if (fall.Splashes > 0)
                     {
-                        //Where it went through is followed back along its way, so one that rolls in fast splashes a little outside
                         float outside = MeadowPath.PondShore(fall.At.X, fall.At.Z, Meadow);
                         furthest = MathF.Max(furthest, outside);
-                        Assert.True(outside < 2f * BallsConstraintsBuilder.BALL_RADIUS, FormattableString.Invariant($"{from} splashed on dry land at ({fall.At.X:0.0}, {fall.At.Z:0.0}), {outside:0.00} off it"));
+                        Assert.True(outside < 0f, FormattableString.Invariant($"{from} splashed on dry land at ({fall.At.X:0.0}, {fall.At.Z:0.0}), {outside:0.00} off the shore"));
                     }
 
                     if (MeadowPath.PondShore(fall.End.X, fall.End.Z, Meadow) < 0f)

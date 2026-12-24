@@ -88,8 +88,9 @@ namespace Prazsky.Core.Render
         /// meadow round the island lies four units under it, and dry.
         /// <para>
         /// <b>The brook that runs into it is ground.</b> It is <see cref="MeadowCarve.BROOK_BED"/> deep in the middle, a ball is a unit
-        /// across, so every one comes to rest in it half out of the water and in sight. Counted as water, about a third of those that
-        /// came down in it splashed, by where they met the bed, and then lay there: a splash says the ball is gone.
+        /// across, so every one comes to rest in it half out of the water and in sight. Counted as water, a third of those that
+        /// came down in it from 6 units and more would splash, by where they met the bed, and then lie there: a splash says the
+        /// ball is gone.
         /// </para>
         /// </summary>
         internal static SceneWater Pond(MeadowSceneConfig config)
