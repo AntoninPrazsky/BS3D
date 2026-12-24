@@ -155,6 +155,21 @@ float3 MeadowFlowerColor(MeadowFlower flower, float2 within, float petalProfile,
 
 #include "../Grass.fxh"
 
+//THE POND FROM LOW DOWN (#1405; the owner, of the play view behind the gun: "bluer"). There the lens meets the water at one to
+//three degrees, over half of what is seen is reflection, and the low end of that is the light rig's HorizonColor: the average
+//of the dome's bottom fifth, which nobody sees and which is brown under the meadow's blue dome (Mars's trap, FarField.fxh).
+//Half and half with the zenith's blue it is grey, with a cloud in the water or without. So a low look at the pond mirrors the
+//dome as it is DRAWN over the skyline (FarSkyAt), and a share of the clouds is left out: seen edge on, the water mirrors only
+//the lowest strip of the sky, where the deck closes up, and they lay over it as one white sheet. Whole while the look's sine is
+//under POND_LOW_WHOLE, gone at POND_LOW_GONE, so from the bank and from above the pond is as it was; and none of it under a
+//closed deck (CloudCoverageBias: up to 0.3 for the skies with holes in them, 0.72 for the storm's lid and 0.85 for the
+//overcast's), where there is no blue to mirror. MeadowPondColourTests holds the figures.
+static const float POND_LOW_WHOLE = 0.1;
+static const float POND_LOW_GONE = 0.22;
+static const float POND_LOW_CLOUD_OUT = 0.4;
+static const float POND_LID_FROM = 0.3;
+static const float POND_LID_WHOLE = 0.7;
+
 //THE WATER'S SURFACE (#609): mostly the sky it mirrors - more of it towards grazing, the Fresnel every still water has -
 //broken by ripples and glinting where they face the sun. The pond (still = 1) lies still but for the wind's cat's-paws,
 //and at the mouth the one eases into the other (#970: the brook's current carried into the pond).
@@ -202,6 +217,11 @@ float3 WaterReflection(float3 worldPosition, float3 toCamera, float still, float
     float3 reflected = reflect(-toCamera, waterNormal);
     float3 sky = lerp(HorizonColor, ZenithColor, saturate(reflected.y * 2.0 + 0.45));
 
+    //The pond from low down (above): the sky as it is drawn there. Nothing of it on the brook, eased in at the mouth
+    float low = still * (1.0 - smoothstep(POND_LOW_WHOLE, POND_LOW_GONE, toCamera.y))
+        * (1.0 - smoothstep(POND_LID_FROM, POND_LID_WHOLE, CloudCoverageBias));
+    sky = lerp(sky, FarSkyAt(reflected.y), low);
+
     //AND THE CLOUDS IN IT (#609's third round): every reference pond mirrors the white cumulus over it, and the
     //sky here is one cloud plane the sky shader draws and the ground's shadows come from (Clouds.fxh) - so the
     //reflected ray crosses that same plane, and the cloud in the water is the cloud overhead. The weather layer
@@ -215,7 +235,7 @@ float3 WaterReflection(float3 worldPosition, float3 toCamera, float still, float
     if (flatUp > 0.005)
     {
         float2 cloudAt = worldPosition.xz - toCamera.xz * ((CloudPlaneY - worldPosition.y) / flatUp);
-        sky = lerp(sky, SunColor * 0.5 + HorizonColor * 0.55, CloudCover(cloudAt) * smoothstep(0.005, 0.04, flatUp));
+        sky = lerp(sky, SunColor * 0.5 + HorizonColor * 0.55, CloudCover(cloudAt) * smoothstep(0.005, 0.04, flatUp) * (1.0 - POND_LOW_CLOUD_OUT * low));
     }
     sky *= float3(0.62, 0.72, 0.82);
     fresnel = 0.08 + 0.62 * pow(1.0 - saturate(dot(waterNormal, toCamera)), 4.0);
