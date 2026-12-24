@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-24 — #1402 #1361 oslava v jeskyni; kulička ve vodě šplouchne — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
+
+- #1402 na mainu (3c3c6a28): výhru v jeskyni slaví záblesk krystalů, hranolové paprsky po břehu a roj světlušek, se zvonkem a třepotem místo zvuků ohňostroje. Která scéna slaví sama, říká `SceneCatalog.CelebratesItself`; Potato a vypnutá Scenery mají dál ohňostroj.
+- #1361 na mainu (5312babb), majitel (23. 12.): kulička ve vodě šplouchne a zmizí pod hladinou, stejně v moři, laguně i v jezeře jeskyně. Voda pro kuličku nemá dno.
+- ⚠ Level si scénu jmenuje sám: `scene=` s `level=` scénu nezmění, drží jen menu. Moře se při hře vybere v pauze na řádku Scene.
+- ⚠ Na čistém `userdata=` hraje první level kapitoly úvod (v jeskyni 18,5 s); `fire=` a `shot=` naplánované dřív nic neudělají.
+- Otevřené: oba čekají na verdikt (`verdict-eye`), zvuky nikdo neslyšel; cenu na Ultra změří majitel doma; paprsky slunce #1340 rozpracované. Stránka verdiktů má 18 položek.
+
 ## 2026-12-24 — #1397 #1399 #1400 #1403 #1401 #1404 #1356 #1340 verdikty prvního kola a opravy podle nich — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
 
 - majitel (23. 12., na issues): menu průhlednější a užší (40 % krytí, šířka podle nejdelšího textu); BepuPhysics vede na bepuentertainment.com a adresa stojí dál od loga; o odpovědi na vzkaz ani e-mail nemluví žádný text; vzkaz neposílá hudbu; konfety jsou menší proužky, v Big Topu i méně. #1398 a #1392 zavřené.
