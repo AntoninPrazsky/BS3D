@@ -33,6 +33,17 @@ namespace Prazsky.Core.Render
         /// <param name="seed">Rolls the blades' bearings, leans and lengths.</param>
         public GrassTuftMesh(GraphicsDevice device, float radius, float height, int seed)
         {
+            (List<VertexPositionNormalTexture> v, List<short> idx, float reach) = Geometry(radius, height, seed);
+
+            PrimitiveCount = idx.Count / 3;
+            BoundingSphere = new BoundingSphere(new Vector3(0f, height * 0.4f, 0f), reach + radius * 0.2f);
+            (VertexBuffer, IndexBuffer) = TubeGeometry.Upload(device, v, idx);
+        }
+
+        /// <summary>The tuft's vertices and indices with no device, and how far its farthest spine point stands from the
+        /// root: what the constructor uploads, and what a test holds a tuft's blades against (#1405, the meadow's reeds).</summary>
+        internal static (List<VertexPositionNormalTexture> Vertices, List<short> Indices, float Reach) Geometry(float radius, float height, int seed)
+        {
             Random rng = new(seed);
             var v = new List<VertexPositionNormalTexture>();
             var idx = new List<short>();
@@ -78,9 +89,7 @@ namespace Prazsky.Core.Render
                 }
             }
 
-            PrimitiveCount = idx.Count / 3;
-            BoundingSphere = new BoundingSphere(new Vector3(0f, height * 0.4f, 0f), reach + radius * 0.2f);
-            (VertexBuffer, IndexBuffer) = TubeGeometry.Upload(device, v, idx);
+            return (v, idx, reach);
         }
 
         public void Dispose()

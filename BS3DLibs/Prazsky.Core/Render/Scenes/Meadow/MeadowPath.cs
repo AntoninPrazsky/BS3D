@@ -102,8 +102,9 @@ namespace Prazsky.Core.Render
         /// bearing <paramref name="a"/> round its centre wherever this is over <see cref="POND_REEDS_FROM"/>, and flat stones and
         /// the grass to the water's edge between, so the clumps are fixed arcs of the shore whatever the planting's seed: three
         /// of them, all on the far shore from the arena, by the willows and the brook's mouth (#1405). The near shore has
-        /// none, because a reed stands up to 4 over water the lens behind the gun sees at a few degrees, and the meadow's
-        /// flight home (#1107), which crosses the shore low only between clumps, leaves the pond over it.
+        /// none of these, because a reed stands up to 4 over water the lens behind the gun sees at a few degrees, and the
+        /// meadow's flight home (#1107), which crosses the shore low only between clumps, leaves the pond over it: it has a
+        /// few smaller clumps of its own, placed so that neither hides (<see cref="MeadowScatter.NEAR_REED_CLUMPS"/>).
         /// </summary>
         public static float PondReedClump(float a) => MathF.Cos(a + 1.7f) - 0.25f + 0.6f * MathF.Sin(a * 5f + 3.2f);
 
