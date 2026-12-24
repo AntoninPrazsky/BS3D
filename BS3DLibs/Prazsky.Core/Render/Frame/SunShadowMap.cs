@@ -11,7 +11,7 @@ namespace Prazsky.Core.Render
     /// savanna, whose scatter the owner saw floating on an evenly lit floor, and the forest, the meadow and
     /// the beach have the same shape.
     /// <para>
-    /// <b>The window is snapped to its own texels.</b> The sun is fixed per dome, so the light-space size of
+    /// <b>The window is snapped to its own texels.</b> The sun is fixed for a scene and its dome, so the light-space size of
     /// the fitted box never changes while the camera moves — only its centre does — and a centre that moves
     /// by fractions of a texel re-rasterises every caster's edge differently each frame, which reads as
     /// shadows swimming over the grass. Snapping the centre to whole texels in light space (the same idea
@@ -70,17 +70,20 @@ namespace Prazsky.Core.Render
         /// <summary>
         /// Fits the map round <paramref name="centre"/>: a box <paramref name="extent"/> world units square
         /// in XZ and <paramref name="yMin"/>..<paramref name="yMax"/> tall, seen from <paramref name="sunDirection"/>
-        /// (the direction <b>towards</b> the sun), its light-space window snapped to whole texels.
+        /// (the direction <b>towards</b> the sun), its light-space window snapped to whole texels. With
+        /// <paramref name="wholeThrow"/> its depth starts nearer the sun than the box does, so that everything under the
+        /// box's top that throws a shadow into the window is in the map (<see cref="Backdrop.WholeThrow"/>).
         /// </summary>
-        public void Fit(Vector3 centre, Vector3 sunDirection, float extent, float yMin, float yMax) =>
-            _window = FitWindow(Size, centre, sunDirection, extent, yMin, yMax);
+        public void Fit(Vector3 centre, Vector3 sunDirection, float extent, float yMin, float yMax, bool wholeThrow = false) =>
+            _window = FitWindow(Size, centre, sunDirection, extent, yMin, yMax, wholeThrow);
 
         /// <summary>
         /// <see cref="Fit"/>'s arithmetic for a map of <paramref name="size"/> texels a side, apart from the target so
         /// it can be checked without a device: the view-projection, the depth range in world units and a texel's width
         /// in world units.
         /// </summary>
-        internal static SunShadowWindow FitWindow(int size, Vector3 centre, Vector3 sunDirection, float extent, float yMin, float yMax)
+        internal static SunShadowWindow FitWindow(int size, Vector3 centre, Vector3 sunDirection, float extent, float yMin, float yMax,
+            bool wholeThrow = false)
         {
             Vector3 dir = Vector3.Normalize(sunDirection);
             Vector3 up = MathF.Abs(dir.Y) > 0.99f ? Vector3.UnitZ : Vector3.Up;
@@ -116,6 +119,15 @@ namespace Prazsky.Core.Render
 
             //View space looks down -Z: the nearest point of the box is at the largest Z.
             float zNear = -max.Z, zFar = -min.Z;
+
+            //The box's nearest point is its corner towards the sun, and a caster past that corner is clipped out of the map
+            //though its shadow falls inside the window: the clip plane cuts the shadow across, whole on one side of a line and
+            //gone on the other, and the line sweeps over it as the lens moves. The lower the sun, the farther inside the
+            //window's fade that line lies (#1340). So the depth starts where the window's lower edge, carried towards the sun,
+            //comes up through the box's top: nothing under that top shades the window from any farther. Off the box's own
+            //edge and not the snapped one, so the depth range stays a constant of the sun and the box.
+            if (wholeThrow)
+                zNear = MathF.Min(zNear, EYE_DISTANCE - (yMax - min.Y * MathF.Sqrt(MathF.Max(1f - dir.Y * dir.Y, 0f))) / dir.Y);
 
             //The map's x axis is the one the receivers measure a texel along (a low sun stretches the window's
             //height, not its width, so the two differ)

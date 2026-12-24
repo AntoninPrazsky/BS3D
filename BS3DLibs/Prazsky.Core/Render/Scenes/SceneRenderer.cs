@@ -1283,8 +1283,8 @@ namespace Prazsky.Core.Render
 
         /// <summary>
         /// A unit direction from elevation above the horizon and azimuth from +Z towards +X, both in
-        /// degrees — <see cref="SkyDome"/>'s own <c>SUNS</c> convention (see its <c>DomeNumber</c> setter),
-        /// reused here so Mars's moons are placed the same designer-facing way a dome's sun is.
+        /// degrees — <see cref="SkyDome"/>'s own <c>SUNS</c> convention, which reads its sun through this
+        /// (<see cref="SkyDome.SunDirectionOver"/>), so Mars's moons are placed the same designer-facing way a dome's sun is.
         /// </summary>
         internal static Vector3 DirectionFromElevationAzimuth(float elevationDegrees, float azimuthDegrees)
         {
@@ -2017,7 +2017,7 @@ namespace Prazsky.Core.Render
                 _sunShadowMap = new SunShadowMap(_graphicsDevice, size);
             }
 
-            _sunShadowMap.Fit(centre, sunDirection, shadows.Extent, yMin, yMax);
+            _sunShadowMap.Fit(centre, sunDirection, shadows.Extent, yMin, yMax, BackdropFor(scene)?.WholeThrow == true);
 
             _graphicsDevice.SetRenderTarget(_sunShadowMap.Target);
             _graphicsDevice.Clear(Color.White);

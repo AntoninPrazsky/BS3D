@@ -140,7 +140,7 @@ namespace Prazsky.Core.Render
             bool shaded = Services.FineMeshes && (Layers & MeadowLayer.Shade) != 0 && _scatter?.Figures != null;
             if (shaded && (_shadeTexture == null || Vector3.DistanceSquared(sunDirection, _shadeSun) > SHADE_SUN_MOVED))
             {
-                MeadowShadeMap map = MeadowShadeMap.Bake(_scatter.Figures, sunDirection);
+                MeadowShadeMap map = MeadowShadeMap.Bake(_scatter.Figures, sunDirection, (x, z) => TerrainMirror.MeadowGround(x, z, _meadowConfig));
                 _shadeTexture ??= new Texture2D(_graphicsDevice, MeadowShadeMap.SIZE, MeadowShadeMap.SIZE, true, SurfaceFormat.Color);
                 for (int level = 0; level < map.LevelCount; level++)
                 {
@@ -449,6 +449,10 @@ namespace Prazsky.Core.Render
             above = _meadowConfig.HillHeight;
             return true;
         }
+
+        /// <summary>On (#1340): under the meadow's low sun an old tree on the hills towards it lost half its shadow along a
+        /// straight line.</summary>
+        public override bool WholeThrow => true;
 
         /// <inheritdoc/>
         public override bool TryGetTerrainProbe(out Effect effect, out Func<float, float, float> mirror)

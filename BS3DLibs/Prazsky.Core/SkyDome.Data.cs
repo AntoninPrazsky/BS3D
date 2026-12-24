@@ -280,9 +280,12 @@
         //light, -DefaultLighting.Light0Direction, decomposes to those two to the last digit), so that pair is
         //how a dome says "unchanged" - and it is what the sky-replacing scenes keep, having no dome to
         //read a sun off at all (SkyLightRig.DOMELESS_SUN_DIRECTION), unless they state a sun of their own (the Moon, the Big Top).
+        //
+        //A scene can stand its dome's sun at another height on the same bearing (SunOver, the meadow's): what lights a scene
+        //is that, never this table read directly.
         private static readonly (float Elevation, float Azimuth)[] SUNS =
         {
-            (48f,   40f), //1  clear day: warm sand horizon under a deep blue zenith
+            (48f,   40f), //1  clear day: warm sand horizon under a deep blue zenith. The meadow stands it lower (SunOver)
             ( 6f,  168f), //2  fiery orange-red sunset into a violet zenith - opens on its own sun
             (12f, -140f), //3  pale pink dusk over navy
             ( 8f,  122f), //4  deep magenta twilight
