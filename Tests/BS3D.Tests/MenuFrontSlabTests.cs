@@ -85,6 +85,12 @@ namespace BS3D.Tests
             Assert.Matches(@"FrontEndShadow\(\) => new\(FontSystemEffect\.Blurry,\s*Scaled\(Screens\.FrontColumn\.SHADOW_REACH\), Point\.Zero, Color\.Black\);", host);
             Assert.Matches(@"SoftShadow\.Soften\(coverage, size\.X, size\.Y, options\.EffectAmount\)", host);
 
+            //Both of the shadow's faces blur by SoftShadow and not by the library, whose blur draws an upright line beside every word
+            Assert.Equal(2, Regex.Matches(host, @"_menuFontSystem(Prompt)?Shadow = LoadEmbeddedFont\([^;]*GlyphRenderer = ShadowGlyph").Count);
+
+            //And the shadow lies centred on its letters: the library hangs a blurred glyph its reach right of them and under them
+            Assert.Matches(@"FontSystemEffect\.Blurry\) at -= new Vector2\(_style\.Amount\);", Repository.Code("Game", "Screens", "TextBacking.cs"));
+
             //Both forms of an entry, and the key of the one that has a key
             Assert.Equal(2, Regex.Matches(host, @"return AsFrontEndEntry\(").Count);
             Assert.Equal(2, Regex.Matches(host, @"[Ll]abel = FrontEndWords\(text\);").Count);
