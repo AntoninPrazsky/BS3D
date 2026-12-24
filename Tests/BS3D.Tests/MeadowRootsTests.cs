@@ -23,7 +23,6 @@ namespace BS3D.Tests
         //field's own grass
         private const float TOLERANCE = 0.05f;
 
-
         private static readonly MeadowSceneConfig Config = new();
 
         private static float Drawn(float x, float z) => TerrainMirror.OnGrid((px, pz) => TerrainMirror.MeadowGround(px, pz, Config),
