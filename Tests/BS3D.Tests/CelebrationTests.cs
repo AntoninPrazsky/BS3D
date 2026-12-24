@@ -31,6 +31,14 @@ namespace BS3D.Tests
             }
         }
 
+        /// <summary>The page looks over the stage in the big top alone, whose sparks burn on it (#1401); everywhere else it glances up as it did.</summary>
+        [Fact]
+        public void OnlyTheBigTopIsWatchedOverTheStage()
+        {
+            foreach (SceneKind scene in Enum.GetValues<SceneKind>())
+                Assert.Equal(scene == SceneKind.Circus, CelebrationChoice.OverTheStage(scene));
+        }
+
         /// <summary>
         /// The campaign's result page comes after the finale: given the show again when it went by behind the lettering, and not
         /// when the finale was skipped early, with enough of the first left for the page's look up.
@@ -292,8 +300,13 @@ namespace BS3D.Tests
             }
 
             Assert.False(CircusShowParticles.JetsBurn(0f, grand: true));
-            Assert.False(CircusShowParticles.JetsBurn(5f, grand: true));
-            Assert.False(CircusShowParticles.JetsBurn(CircusCelebration.JetsFrom(1) + 0.5f, grand: false));
+            Assert.False(CircusShowParticles.JetsBurn(7.5f, grand: true));
+            Assert.False(CircusShowParticles.JetsBurn(CircusCelebration.JetsFrom(2) + 0.5f, grand: false));
+
+            //One burst is out before the next, whose hiss is a sound of its own; and an ordinary win has one under the page (#1401)
+            for (int burst = 1; burst < CircusCelebration.GRAND_JET_BURSTS; burst++)
+                Assert.True(CircusCelebration.JetsFrom(burst) >= CircusCelebration.JetsFrom(burst - 1) + CircusCelebration.JET_SECONDS + CircusCelebration.SPARK_LIFE_SECONDS);
+            Assert.True(CircusCelebration.JetsFrom(new CircusCelebration(false).JetBursts - 1) > 3f);
         }
 
         /// <summary>A finished chapter gets more of the same show: a longer peak, more paper and the jets once more.</summary>

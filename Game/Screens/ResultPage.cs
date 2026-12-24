@@ -192,48 +192,11 @@ namespace BS3D.Screens
         /// </summary>
         private const float ORBIT_EASE_SECONDS = 2.5f;
 
-        //THE GLANCE UP AT THE FIREWORKS (#430). The shells burst 44 to 122 units over the island, a ceiling
-        //tuned against the PLAY camera - which looks up at the cluster, so anything lower falls behind it and
-        //is never seen. The result page then hands the camera to the menu orbit, which looks level across the
-        //arena at the trophy, and the show goes off above the frame. Two cameras, one burst height, and the
-        //height was tuned for the other one.
-        //
-        //The answer is the first of the two the issue offers: the page looks UP, rather than the
-        //shells being brought down. Bringing them down would break the camera they were tuned for - they are
-        //launched on the clear, while the gun's view is still up - and a player who has just won should be
-        //shown the arena AND the sky, not made to choose.
-        //SLOWER since #480: the owner found the 1.6 s rise read as the camera falling onto its back, a comfort
-        //complaint rather than a framing one. The rise (and the matching fall) is doubled, which halves the
-        //peak rate of the SmoothStep — 43 world units a second at the top of the ease became 22; the hold stays.
-        //ONCE since #1300, while the picture is sharp: it came round every 12.7 s for as long as the shells flew, most of
-        //that under the blur, and the owner called it robotic. What follows it is the wandering lens.
-        private const float GLANCE_RISE = 3.2f;
-        private const float GLANCE_HOLD = 3.2f;
-        private const float GLANCE_SECONDS = 2f * GLANCE_RISE + GLANCE_HOLD;
-
-        //How far the aim point is lifted at the top of a glance, in world units. It was 46 until #722 - the burst
-        //zone's own floor, which put the whole zone in shot (#430) - and 46 measured, from the camera's own base
-        //position and target, as a pitch of 52 degrees at the top on a 60 degree lens: the top EDGE of the frame at
-        //82, which is what the owner meant by "almost 90 degrees upward" and "as if we had fallen on our backs"
-        //(the orbit's own pitch at rest is under 4 degrees, so it is the glance and only the glance). 28 is a pitch
-        //of 38 degrees, and the lens widens by GLANCE_FOV_WIDEN_DEGREES as the aim rises so the frame's top edge
-        //stays at 72 and most of the burst zone with it; what the smaller pitch costs is the highest shells, which
-        //now leave the top of the frame. Chosen by eye on a bright and a dark scene against the candidates 34, 28 and
-        //22 with the lens widened by 0, 8 and 10 degrees (the pictures are on the issue).
-        private const float GLANCE_HEIGHT = 28f;
-
-        //How much the lens widens at the top of a glance, in degrees, on the same smoothstep as the lift so there is
-        //nothing new to feel: the zone fits at the smaller pitch, and the page's own text and the cup are unaffected.
-        private const float GLANCE_FOV_WIDEN_DEGREES = 8f;
-
-        private float _glanceClock;
-
-        /// <summary>
-        /// When the lens begins to wander (<see cref="WanderingLens"/>), since the page opened: as the glance ends. It sets out from
-        /// rest, so what is seen of it arrives with the blur (<see cref="BLUR_DELAY_SECONDS"/>), and a lost field stays where it
-        /// is looked at for as long as it is sharp.
-        /// </summary>
-        private const float WANDER_FROM_SECONDS = GLANCE_SECONDS;
+        //The one look up at the celebration while the picture is sharp (#430, #1300), or over the big top's stage and up (#1401):
+        //OpeningLook, which says why each is as it is. The lens begins to wander (WanderingLens) as it ends: it sets out from rest,
+        //so what is seen of it arrives with the blur (BLUR_DELAY_SECONDS), and a lost field, which gets no look, stays where it is
+        //looked at for as long as it is sharp.
+        private readonly OpeningLook _look = new();
 
         private static readonly Random WANDER_RANDOM = new();
         private WanderingLens _wander;
@@ -267,8 +230,8 @@ namespace BS3D.Screens
             //through this same page, and it owes the next ending the same few seconds in focus as the first
             _blurClock = 0f;
 
-            //Every ending has its one glance and a wandering of its own (#1300)
-            _glanceClock = 0f;
+            //Every ending has its one look and a wandering of its own (#1300)
+            _look.Reset();
             _wander = new WanderingLens(WANDER_RANDOM);
 
             //And NEW BEST strikes again, with its cue, if the next ending is a best too (#926)
@@ -388,20 +351,18 @@ namespace BS3D.Screens
 
             RecoilCamera camera = Game.Camera;
 
-            //The glance (#430), on top of the orbit's own aim.
-            //Folded into the ORBIT's target before the release blend, so the first seconds - when the page is
-            //still easing off the gun's pose - are not yanked upward as well.
+            //The opening look (#430, #1401), on top of the orbit's own pose and before the release blend
             bool skyLit = Game.Celebration?.Active ?? false;
-            float glance = Glance(elapsed, skyLit);
-            target.Y += glance;
+            _look.Update(elapsed, _blurClock, skyLit, Game.Celebration?.OverTheStage ?? false);
+            _look.Apply(ref position, ref target, ref fieldOfView, out float widen);
 
-            if (_blurClock >= WANDER_FROM_SECONDS) _wander.Update(elapsed, skyLit);
+            if (_blurClock >= _look.Seconds) _wander.Update(elapsed, skyLit);
             _wander.Apply(ref position, ref target, ref fieldOfView, out float bank);
 
             camera.BasePosition = Vector3.Lerp(_fromPosition, position, eased);
             camera.BaseTarget = Vector3.Lerp(_fromTarget, target, eased);
             camera.FieldOfView = MathHelper.Lerp(_fromFov, fieldOfView, eased)
-                + MathHelper.ToRadians(GLANCE_FOV_WIDEN_DEGREES) * (glance / GLANCE_HEIGHT);
+                + MathHelper.ToRadians(widen);
 
             //Back to a level horizon: a level can end mid-tilt if a drop cinematic was running, and a result
             //screen read over a dutched frame reads as a fault. The wandering's bank comes with the blur, a few degrees
@@ -410,32 +371,6 @@ namespace BS3D.Screens
             //Also what settles the recoil: the last shot's kick decays here rather than being frozen into the
             //pose the player is left looking at
             camera.Update(elapsed);
-        }
-
-        /// <summary>
-        /// How far the aim is lifted towards the burst zone this frame (#430): up over
-        /// <see cref="GLANCE_RISE"/>, held for <see cref="GLANCE_HOLD"/>, and back down the same way - a
-        /// look, not a pitch that stays. It begins only with something in the air, a camera that pitches up at an empty sky
-        /// reads as a fault, and once begun it is flown to its end: dropped where it stood when the last shell died, the
-        /// camera fell 35 degrees in one frame (#1300).
-        /// <para>
-        /// Smoothstep at both ends, for the reason the release blend above gives: a linear rise starts with
-        /// a lurch, and a camera that lurches upward at the sky reads as the frame being dragged rather than
-        /// as somebody looking.
-        /// </para>
-        /// </summary>
-        private float Glance(float elapsed, bool skyLit)
-        {
-            if (_glanceClock <= 0f && (!skyLit || _blurClock >= WANDER_FROM_SECONDS)) return 0f;
-
-            _glanceClock = MathF.Min(_glanceClock + elapsed, GLANCE_SECONDS);
-
-            float t = _glanceClock;
-            float up = MathHelper.SmoothStep(0f, 1f, MathHelper.Clamp(t / GLANCE_RISE, 0f, 1f));
-            float down = MathHelper.SmoothStep(0f, 1f,
-                MathHelper.Clamp((t - GLANCE_RISE - GLANCE_HOLD) / GLANCE_RISE, 0f, 1f));
-
-            return (up - down) * GLANCE_HEIGHT;
         }
 
         #endregion

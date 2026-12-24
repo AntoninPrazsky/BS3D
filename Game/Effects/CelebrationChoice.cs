@@ -16,6 +16,13 @@ namespace BS3D.Effects
             backdropsBuilt && sceneryShown && SceneCatalog.CelebratesItself(scene);
 
         /// <summary>
+        /// Whether a scene's own show has something on the stage that the result page must keep in the frame before it looks up
+        /// (<c>OpeningLook</c>): the big top's sparks round the tub's rim. The cavern's is on its shore and in its vault, and the
+        /// fireworks are overhead.
+        /// </summary>
+        internal static bool OverTheStage(SceneKind scene) => scene == SceneKind.Circus;
+
+        /// <summary>
         /// Whether the campaign's result page, which the finale held back (<c>CampaignFinalePage</c>), is owed the scene's show a
         /// second time: the first went by behind the lettering's scrim, and the page's look up would rise to a roof at rest.
         /// Not when the finale was skipped and the page came in the show's first half: what is left of it covers the look.
