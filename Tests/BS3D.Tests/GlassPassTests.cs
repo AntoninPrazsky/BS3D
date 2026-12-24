@@ -11,7 +11,9 @@ using Prazsky.Core.Tools;
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace BS3D.Tests
 {
@@ -23,7 +25,7 @@ namespace BS3D.Tests
     /// the whole flight - the blend with the wide turn included - stays clear of the plate, the cluster and the cables, never
     /// jumps, and never looks straight down or flips the frame.
     /// </summary>
-    public class GlassPassTests
+    public class GlassPassTests(ITestOutputHelper output)
     {
         //The menu camera's own figures, which live in BackdropScreen (a screen the tests cannot build): its lens, the wide
         //turn's rate, and the wide leg's stand-off rules (ISLAND_FRAME_SHARE, WIDE_MAP_SHARE, WIDE_LENS_DROP, LENS_FLOOR_Y)
@@ -433,12 +435,13 @@ namespace BS3D.Tests
         /// <summary>
         /// Every shipped level has enough of the cluster under the close frame (#1324) that the pass flies over all of them:
         /// at least <see cref="GlassPass.COVER_LEAST"/> of the disc about the axis has a ball under it at some level. The thinnest,
-        /// Trapeze at 0.26 and the flat pictures at 0.28, are what the guard's figure is set under.
+        /// Twine at 0.25 and the flat pictures at 0.28, are what the guard's figure is set under.
         /// </summary>
         [Fact]
         public void EveryShippedLevelHasTheClusterUnderTheCloseFrame()
         {
-            List<string> covers = new(), failures = new();
+            List<(float Cover, string Name)> covers = new();
+            List<string> failures = new();
             float least = 1f;
             string leastName = "";
 
@@ -450,10 +453,13 @@ namespace BS3D.Tests
 
                 float cover = GlassPass.Cover(GlassPass.Columns(map, offset));
                 string name = Path.GetFileNameWithoutExtension(file);
-                covers.Add($"{name} {cover:F2}");
+                covers.Add((cover, name));
                 if (cover < least) (least, leastName) = (cover, name);
                 if (cover < GlassPass.COVER_LEAST) failures.Add($"{name}: {cover:P0}");
             }
+
+            covers.Sort();
+            output.WriteLine($"the thinnest: {string.Join(", ", covers.Take(12).Select(c => $"{c.Name} {c.Cover:F2}"))}");
 
             Assert.True(failures.Count == 0, $"{failures.Count} levels with too little under the glass: {string.Join(", ", failures)}");
             Assert.True(least < 0.3f, $"the thinnest level ({leastName}) covers {least:P0}: the figures the guard is set under are stale");

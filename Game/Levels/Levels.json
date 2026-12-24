@@ -454,13 +454,13 @@
       "par": 90
     },
     {
-      "file": "Tightrope.json",
-      "name": "Tightrope",
+      "file": "Twine.json",
+      "name": "Twine",
       "block": "The Big Top",
-      "shots": 20,
+      "shots": 25,
       "minStars": 73,
-      "ceilingStep": 8,
-      "par": 25
+      "ceilingStep": 5,
+      "par": 70
     },
     {
       "file": "Drape.json",
@@ -481,13 +481,13 @@
       "par": 30
     },
     {
-      "file": "Trapeze.json",
-      "name": "Trapeze",
+      "file": "Whirligig.json",
+      "name": "Whirligig",
       "block": "The Big Top",
-      "shots": 22,
+      "shots": 30,
       "minStars": 78,
-      "ceilingStep": 8,
-      "par": 30
+      "ceilingStep": 5,
+      "par": 65
     },
     {
       "file": "Maypole.json",

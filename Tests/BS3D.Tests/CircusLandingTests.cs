@@ -21,10 +21,10 @@ namespace BS3D.Tests
     {
         internal const float FieldOfView = MathF.PI / 4.2f;
 
-        //The Big Top chapter's first level (Tightrope) logs its pose: 30.0 out on the gun's bearing (90), the lens at -7.40,
-        //looking at (0, -1.57, 0)
-        internal static readonly Vector3 GamePosition = new(0f, -7.4f, 30f);
-        internal static readonly Vector3 GameTarget = new(0f, -1.57f, 0f);
+        //The Big Top chapter's first level (Twine) logs its pose: 31.3 out on the gun's bearing (90), looking at (0, -0.9, 0); the
+        //lens stands on its floor, at -7.40 (GameCameraFit)
+        internal static readonly Vector3 GamePosition = new(0f, -7.4f, 31.3f);
+        internal static readonly Vector3 GameTarget = new(0f, -0.9f, 0f);
 
         //The game's lens stands 28-45 out (GameCameraFit) at a floored height; the sweep takes the axes exactly, as the
         //meadow's and the city's do, and each pose is flown off a roll of its own
@@ -67,8 +67,8 @@ namespace BS3D.Tests
         private const float ACROSS_THE_RADIAL = 15f;
         private const float ARENA_IN_FRAME = 5f;
 
-        //How far over the pose's target the cluster's top and the glass over it stand (Tightrope's field tops 7.2 over its
-        //aim, 5.66 against -1.57), and how much of the frame's half height above them must stay clear on the circle: they
+        //How far over the pose's target the cluster's top and the glass over it stand (Twine's field tops 6.6 over its
+        //aim, 5.66 against -0.9), and how much of the frame's half height above them must stay clear on the circle: they
         //stand at most 0.47 of it up the frame over the sweep, and with the look level (no LookRise) 0.85 and more
         private const float CLUSTER_TOP = 8f;
         private const float CLUSTER_TOP_MARGIN = 0.25f;
