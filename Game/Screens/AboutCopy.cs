@@ -59,7 +59,7 @@ namespace BS3D.Screens
         internal readonly record struct Page(string Title, Block[] Blocks);
 
         /// <summary>
-        /// The pages, in the order they turn: what the game is and where to write for an answer (#1400), what online scores
+        /// The pages, in the order they turn: what the game is and how to write to its author (#1400), what online scores
         /// send (#1034), what it is built on, what it was made with (the repository and the note to the author under it), and
         /// <b>the player last</b> — the owner's ruling (2026-10-12): it is a small easter egg, waiting at the end for whoever
         /// turns that far, so About opens on what the game is. <paramref name="title"/> is the game's name as the page says it
@@ -118,13 +118,13 @@ namespace BS3D.Screens
         internal const string CONTACT_ADDRESS = "bs3d@winphonew.eu";
 
         /// <summary>
-        /// Over the address: what it is for beside Write to the Author (<c>BS3DGame.NOTE_ENTRY</c>). A note is the quick way,
-        /// from inside the game with a picture of the moment, and carries no address, so nobody can answer it; an e-mail is
-        /// the way to an answer.
+        /// Over the address: the two ways to write, the game's own first (Write to the Author, <c>BS3DGame.NOTE_ENTRY</c>)
+        /// and an e-mail second. It says only that they exist: the author does not promise an answer (the owner,
+        /// 2026-12-23), so no public text speaks of one (<c>ContactAddressTests</c>).
         /// </summary>
         internal const string CONTACT =
             "Something to say? Write to the Author, in the pause menu and in Extras, sends a note with a picture of the game. "
-            + "The author has no way to answer a note, so if you want an answer, send an e-mail:";
+            + "Or send an e-mail:";
 
         /// <summary>Over the libraries: the one thing about how it is built that a player can see.</summary>
         internal const string BUILT_ON =

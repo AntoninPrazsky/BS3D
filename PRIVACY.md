@@ -1,6 +1,6 @@
 # Privacy
 
-What Bubble Shooter 3D sends over the internet, where it is kept and how to remove it. Last changed on 23 December 2026.
+What Bubble Shooter 3D sends over the internet, where it is kept and how to remove it. Last changed on 24 December 2026.
 
 **In short:** the game sends nothing until you give it a nickname, turn online scores on or send the author a note. With online scores on it sends your scores, under that nickname, and counts of how each level is played, which carry no name, to one server run by the game's author. **Remove scores** in the game's Settings deletes your scores.
 
@@ -10,7 +10,7 @@ The game and its score server are made and run by one person, Antonín Pražský
 
 The score server runs locally, on the author's own hardware, at `scores.winphonew.eu`. Requests reach it through Cloudflare, which sees the network address they come from, as the network in front of any website does.
 
-To reach the author, write to <bs3d@winphonew.eu>. A note sent from the game with **Write to the Author** reaches the author too, but it carries no address to answer to.
+To reach the author, use **Write to the Author** in the game, or send an e-mail to <bs3d@winphonew.eu>.
 
 ## Nothing is sent until you say so
 
