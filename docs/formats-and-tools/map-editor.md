@@ -6,7 +6,7 @@ Part of [Formats and tools](../formats-and-tools.md).
 
 ## Keys
 
-**F2** (or a file dropped on the window) opens a map or level; **F4** saves a level (map + scene + sky + ball material + the loaded `music`, `author`, `crates`, `softness`, `weather`), **F1** the map alone, **F3** starts a new one. **B** cycles sky domes (the game's NumPad1; here NumPad1–9 pick ball colours and NumPad +/− cycle all thirteen). **V** cycles all twenty-one scenes, **L** the ball material, **K** the kind of the next placed ball; **G** switches the game's sky (the plain dome with it off), **I** the island, **C** the ceiling glass (one line of the help for the three, which the status line answers by name); N fills, M clears, W/A/S/D/Q/E fly the camera, F8 saves a screenshot, **H** folds the key help.
+**F2** (or a file dropped on the window) opens a map or level; **F4** saves a level (map + scene + sky + ball material, and what the loaded one carried: [below](#saving-a-level-1418)), **F1** the map alone, **F3** starts a new one. **B** cycles sky domes (the game's NumPad1; here NumPad1–9 pick ball colours and NumPad +/− cycle all thirteen). **V** cycles all twenty-one scenes, **L** the ball material, **K** the kind of the next placed ball; **G** switches the game's sky (the plain dome with it off), **I** the island, **C** the ceiling glass (one line of the help for the three, which the status line answers by name); N fills, M clears, W/A/S/D/Q/E fly the camera, F8 saves a screenshot, **H** folds the key help.
 
 **What the screen shows.** The top line is the shared `InfoRenderer`: the FPS and a status line naming what the last key did (the colour, kind, material, scene or level). Under it is the editor's own key help (`GUI/KeyHelpOverlay.cs`, #1209). It is grouped (FILE, then the H line, SELECTOR, BALLS, CAMERA, SCENE, WINDOW) and drawn on a dark see-through panel, with every description starting at one x. **The file keys come first and stay on screen when H folds the rest**, so how to open and save a level is never off the screen. The axis cross (`GUI/AxisGizmo.cs`) stands in the bottom-right corner, clear of the panel at the usual window sizes; a small window that needs the help in several columns can spread the panel over it, and the help, drawn after, covers it.
 
@@ -17,6 +17,16 @@ Part of [Formats and tools](../formats-and-tools.md).
 - **V, L and K walk the enums** (`SceneRenderer.NextScene`, `BallStyles.Next`, `BallKinds.Next`), so a new scene, style or kind is reachable the moment it is declared. (A fixed prefix once left fifty shipped levels' scenes unreachable, with no way back to the level's own scene except reloading.)
 - **V does not adopt the scene's default dome** (the Testbed does): here the dome is *data* that F4 writes, and overwriting it on a cycle would destroy the author's choice.
 - **K is its own key** because kind and colour are orthogonal (a rock is not a fourteenth colour); they compose with nothing added. ⚠ The status line names each kind in a `switch` (`CycleBallKind`): a new kind needs its case.
+
+## Saving a level (#1418)
+
+A level opened and saved unedited, to its own file or another, is the file it was, byte for byte: the online boards are keyed by a hash of the file's bytes (`LevelIdentity`), so anything that differs would be a new board. `LevelWrite.Compose` builds what F4 and `save=` write, from the editor's state and the level it opened.
+
+- **The name stays the loaded one**, under a new file name too: it is the level's, not the file's. Only a level that never had one (a new map, a plain map, a level file without `name`) takes the file's. The game's pages do not read it for a level of the set: they show the set entry's `name`.
+- **The author, music, crates, softness and weather** are carried as they were.
+- **The array keeps the file's dimensions.** A file states its field apart from its array, and the array may be smaller: it hangs at the field's top, over empty levels (every shipped level's does). The save writes it at that depth and width, grown only as far as a ball needs: outwards for one past its edge, downwards, by an even gap under it, for one below it. The stored positions are the cells' own.
+- **A file that says `"balls": "beach"` keeps saying it**; otherwise the default is left out. **A file that names no scene is saved without one** until V picks one.
+- **What does not come through** is what `Level.Load` does not keep: a key the format does not have, an unknown scene or ball style (a version-1 scene object is written as its name, and the file as version 2). A sky outside the domes' numbers is written as the nearest one. The JSON is laid out as `Level.Save` writes it, so a file edited by hand keeps its content but not its own indentation or final newline.
 
 ## The command line
 
