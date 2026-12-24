@@ -74,6 +74,8 @@ namespace BS3D.Tools.WindingCheck
             ("SavannaScatter._meshes[36].Leaves", ANY, "the savanna's leaf cards (two-sided ribbons)"),
             ("].Shrub.Leaves", ANY, "the savanna scrub's and treeline's shrubs' leaf cards (#1195: two-sided ribbons)"),
             (".Leaves <UploadedMesh>", ANY, "the meadow's leaf cards (two-sided ribbons)"),
+            ("MeadowInsectMesh.BeeWings", ANY, "a bee's wings are single sheets, a film blended from both sides (CullNone): a sheet's outline"),
+            ("MeadowInsectMesh.ButterflyWings", ANY, "a butterfly's wings are single sheets seen from both sides (CullNone): a sheet's outline"),
             ("BirdMesh", ANY, "the wings are single sheets and the body a shell: drawn CullNone, a bird is 0.9 across"),
             ("FunnelRimsMesh", ANY, "zero-thickness ribbons drawn CullNone (as the winding check names them)"),
             ("FunnelMesh", ANY, "the drain's cone and pit are surfaces drawn CullNone with TwoSidedNormals: their rims are the throat and the lip"),

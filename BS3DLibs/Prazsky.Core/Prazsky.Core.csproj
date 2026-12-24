@@ -40,5 +40,7 @@
         BestPractices.md section 10), and what they hold without a graphics device: a lathe's vertices
         (LatheMesh.RingPositions, #960) and the saucer's profiles, flight and pass (#1117), among others.-->
     <InternalsVisibleTo Include="BS3D.Tests" />
+    <!--The winding check builds the meadow's insects (MeadowInsectMesh, #1421), whose owner needs the scene's own effect-->
+    <InternalsVisibleTo Include="WindingCheck" />
   </ItemGroup>
 </Project>

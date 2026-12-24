@@ -56,6 +56,12 @@ namespace Prazsky.Core.Render
         private MeadowDragonflies _dragonflies;
         private MeadowBees _bees;
 
+        //The detailed butterflies and bees near the lens on High and Ultra (#1421), null where the effect has no programs for any
+        //insect (OpenGL ES), and the model the effect was last told of (InsectDetail)
+        private MeadowInsects _insects;
+        private MeadowInsectModel _insectsBound;
+        private readonly EffectParameter _insectDetailParam;
+
         //The butterflies and the bees a close shot gathers by the pond (#1406, MeadowPosy): how far into it the shot is, seconds,
         //or none cued; and whether the effect holds a group from the frame before
         private float? _insectCue;
@@ -118,6 +124,8 @@ namespace Prazsky.Core.Render
             _insectGatherParam = _meadowEffect.Parameters["InsectGather"];
             EffectTechnique beesTechnique = _meadowEffect.Techniques["MeadowBees"];
             if (beesTechnique != null) _bees = new MeadowBees(_graphicsDevice, _meadowEffect, beesTechnique, _meadowConfig.Flowers.Spacing);
+            _insectDetailParam = _meadowEffect.Parameters["InsectDetail"];
+            if (MeadowInsects.Has(_meadowEffect)) _insects = new MeadowInsects(_graphicsDevice, _meadowEffect, _meadowConfig.Flowers);
             _pollenEffect = content.Load<Effect>("Shaders/Snow").Clone();
             _pollenLook = Snowfall.Prepare(_pollenEffect, _meadowConfig.Pollen);
             if (!_pollenLook.Scatters)
@@ -313,18 +321,23 @@ namespace Prazsky.Core.Render
             _graphicsDevice.RasterizerState = RasterizerState.CullCounterClockwise;
         }
 
-        //Whether the blades, the flowers, the butterflies, the dragonflies and the bees are drawn this frame: High and Ultra's
-        //finer meshes, the field's full program, and their layer
+        //Which model of the insects this tier draws: none on Low and on a phone, the simple ones on Medium, the detailed ones near
+        //the lens on High and Ultra (#1421)
+        private MeadowInsectModel InsectModel => MeadowInsects.ModelFor(_sceneDetail, Services.FineMeshes, _insects != null);
+
+        //Whether the blades, the flowers, the butterflies, the dragonflies and the bees are drawn this frame: the blades with High
+        //and Ultra's finer meshes and the field's full program, the insects and the flowers the bees sit on wherever insects are, and
+        //each its layer
         private bool DrawsBlades =>
             _blades != null && Services.FineMeshes && _sceneDetail > 0.5f && (Layers & MeadowLayer.Blades) != 0;
         private bool DrawsFlowers =>
-            _flowers != null && Services.FineMeshes && _sceneDetail > 0.5f && (Layers & MeadowLayer.Flowers) != 0;
+            _flowers != null && InsectModel != MeadowInsectModel.None && (Layers & MeadowLayer.Flowers) != 0;
         private bool DrawsButterflies =>
-            _butterflies != null && Services.FineMeshes && _sceneDetail > 0.5f && (Layers & MeadowLayer.Butterflies) != 0;
+            _butterflies != null && InsectModel != MeadowInsectModel.None && (Layers & MeadowLayer.Butterflies) != 0;
         private bool DrawsDragonflies =>
-            _dragonflies != null && Services.FineMeshes && _sceneDetail > 0.5f && (Layers & MeadowLayer.Dragonflies) != 0;
+            _dragonflies != null && InsectModel != MeadowInsectModel.None && (Layers & MeadowLayer.Dragonflies) != 0;
         private bool DrawsBees =>
-            _bees != null && Services.FineMeshes && _sceneDetail > 0.5f && (Layers & MeadowLayer.Bees) != 0;
+            _bees != null && InsectModel != MeadowInsectModel.None && (Layers & MeadowLayer.Bees) != 0;
         private bool DrawsPollen =>
             _pollenLook != null && Services.Snowfall != null && Services.FineMeshes && _sceneDetail > 0.5f && (Layers & MeadowLayer.Pollen) != 0;
         private bool DrawsShafts =>
@@ -335,11 +348,13 @@ namespace Prazsky.Core.Render
         public override SunShafts SunShaftsFor(in SceneFrame frame, float sunlight) =>
             DrawsShafts && _shafts.Aim(frame, sunlight) ? _shafts : null;
 
-        /// <summary>The pollen in the air on a desktop's High and Ultra (#1340), after the cluster as the snow is: the shared
+        /// <summary>The detailed bees' wings, which are blended over what is behind them (#1421), and
+        /// the pollen in the air on a desktop's High and Ultra (#1340), after the cluster as the snow is: the shared
         /// flake buffer through the meadow's own clone of <c>Snow.fx</c>, held in the world and lit up against the sun where the
         /// cloud deck lets it through. None on a phone, as none of the meadow's life is.</summary>
         public override void DrawOverlays(in SceneFrame frame)
         {
+            if (DrawsBees && InsectModel == MeadowInsectModel.Detailed) _insects.DrawFilms(_graphicsDevice);
             if (DrawsPollen) Services.Snowfall.Draw(frame, _pollenLook, _meadowConfig.Pollen);
         }
 
@@ -350,9 +365,9 @@ namespace Prazsky.Core.Render
         /// </summary>
         public void CueInsects(float seconds) => _insectCue = seconds;
 
-        /// <summary>Whether the butterflies, the bees and the flowers they fly to are drawn on this tier, so that a shot of them has a
-        /// subject.</summary>
-        public bool DrawsInsects => DrawsButterflies && DrawsBees && DrawsFlowers;
+        /// <summary>Whether this tier draws the detailed butterflies and bees and the flowers they fly to, so that a shot of them from
+        /// beside has a subject: the simple models are made for a distance and come apart in it.</summary>
+        public bool DrawsInsects => InsectModel == MeadowInsectModel.Detailed && DrawsButterflies && DrawsBees && DrawsFlowers;
 
         //Hands the effect the group this frame draws, or none; and forgets the cue once the lens is gone from it
         private bool GatherInsects(Vector3 lens)
@@ -375,8 +390,7 @@ namespace Prazsky.Core.Render
         /// <summary>
         /// The grass and the flowers standing up, the butterflies over them, the dragonflies over the water and the bees at the
         /// flowers (#1340, <see cref="MeadowBlades"/>, <see cref="MeadowFlowers"/>, <see cref="MeadowButterflies"/>,
-        /// <see cref="MeadowDragonflies"/>, <see cref="MeadowBees"/>): on High and Ultra
-        /// (<see cref="BackdropServices.FineMeshes"/>) with the field's full program, after the ground and the cut so the early
+        /// <see cref="MeadowDragonflies"/>, <see cref="MeadowBees"/>, <see cref="MeadowInsects"/>), after the ground and the cut so the early
         /// depth test throws away what a rise hides, and before the planting. Opaque and not culled: a blade, a petal and a wing
         /// have two faces. The effect holds the camera and the field the field's pass set this frame.
         /// </summary>
@@ -390,10 +404,17 @@ namespace Prazsky.Core.Render
             if (blades) _blades.Draw(_graphicsDevice, lens, camera.Projection, ground);
             if (flowers) _flowers.Draw(_graphicsDevice, lens, camera.Projection, ground);
             bool gathered = GatherInsects(lens);
+            MeadowInsectModel model = InsectModel;
+            if (model != _insectsBound)
+            {
+                _insectsBound = model;
+                _insectDetailParam?.SetValue(MeadowInsects.Reach(model));
+            }
             if (butterflies && gathered) _butterflies.DrawGathered(_graphicsDevice);
             else if (butterflies) _butterflies.Draw(_graphicsDevice, lens);
             if (dragonflies) _dragonflies.Draw(_graphicsDevice);
             if (bees) _bees.Draw(_graphicsDevice, lens, ground);
+            if (model == MeadowInsectModel.Detailed && (bees || butterflies)) _insects.Draw(_graphicsDevice, lens, ground, bees, butterflies, gathered);
             _graphicsDevice.BlendState = BlendState.AlphaBlend;
             _graphicsDevice.RasterizerState = RasterizerState.CullCounterClockwise;
         }
@@ -496,6 +517,8 @@ namespace Prazsky.Core.Render
             _dragonflies = null;
             _bees?.Dispose();
             _bees = null;
+            _insects?.Dispose();
+            _insects = null;
             _pollenEffect?.Dispose();
             _shafts?.Dispose();
             _splashRenderer?.Dispose();

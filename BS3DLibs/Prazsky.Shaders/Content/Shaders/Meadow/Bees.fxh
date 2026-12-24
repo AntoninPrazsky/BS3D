@@ -1,8 +1,9 @@
-//THE BEES (#1340): bumblebees at the flowers near the lens on High and Ultra. A share of the big flowers that stand keeps one,
+//THE BEES (#1340): bumblebees at the flowers near the lens on Medium, High and Ultra (#1421). A share of the big flowers that stand keeps one,
 //which flies from flower to flower among its own cell's and its neighbours', lands on each, crawls about its middle and takes
 //off for the next. It finds a head where MeadowFlowersVS draws it (FlowerStemLength, FlowerBend, FlowerFace), so it rides the
-//head as the wind nods it, and sits on the paint where the flower lies down. MeadowBees.cs lays the cells; this is what one bee
-//is. Nothing is tracked between frames: where it is and how its wings stand are functions of the scene's clock. DirectX only,
+//head as the wind nods it, and sits on the paint where the flower lies down. MeadowBees.cs lays the cells; BeeFlight is where one
+//bee is, and what follows it the simple model of it, a body and two wings on quads: Medium's, and on High and Ultra the one past
+//InsectDetail's reach, within which InsectDetail.fxh draws the detailed one in the same flight. Nothing is tracked between frames: where it is and how its wings stand are functions of the scene's clock. DirectX only,
 //as the blades (Meadow.fx includes it under !OPENGL).
 
 float2 BeeOrigin;   //the bees' cell under the lens: a big flower's own, in FlowerSpacing cells
@@ -39,7 +40,28 @@ struct BeeVertexOutput
     nointerpolation float3 Along : TEXCOORD4;      //the body's quad: its axis as the lens sees it, and across it
     nointerpolation float3 Across : TEXCOORD5;
     nointerpolation float4 Size : TEXCOORD6;       //x its half length, y its radius, z the quad's half reach along, w its depth
-    nointerpolation float Light : TEXCOORD7;       //the clouds' sun where it is
+    nointerpolation float2 Light : TEXCOORD7;      //x the clouds' sun where it is; y how much of it the detailed model draws
+};
+
+//The bee a cell keeps, before its flight is worked out
+struct BeeKept
+{
+    float drawn;       //1 where the cell keeps one that could be seen, 0 and nothing else where not
+    float near;        //how much of it the detailed model draws (InsectNear)
+    float2 home;       //its cell, and its own flower's
+    HASH seed;
+    float size;        //how much of its full size it is drawn at, its own roll in it
+};
+
+//Where one bee is this frame, whichever model draws it
+struct BeePose
+{
+    float3 centre;     //its body's middle, its axis towards the head and its own up
+    float3 axis;
+    float3 up;
+    float halfLength;
+    float radius;      //of its girth: its middle stands so far over the flower
+    float lift;        //1 in the air, 0 landed
 };
 
 //How far over its head a hover holds it, 0 to 1: up as it comes in (the stay's first BEE_HOVER seconds) and as it leaves (its
@@ -71,24 +93,30 @@ MeadowFlower BeeVisit(float2 home, HASH seed, float visit, out float2 root, out 
     //Salted past the bee's own rolls on its seed (seed2 is 2u), so no call reads its stay or its clock: the call before the
     //first (visit -1) is salt 7
     call = HashSalt(seed, HASH_SALT(visit + 8.0));
-    ground = 0.0;
-    [unroll]
+    float2 chosen = home;
+    //⚠ A loop, and the flower it settles on read once more after it: unrolled, with a return in each turn, this program was over
+    //a megabyte and took the shader compiler seven minutes, and it is compiled for each part of each model of a bee
+    [loop]
     for (uint k = 0u; k < 3u; k++)
     {
         //Five bits a step, so a step either way and none are a third each to a thirty-second (four bits leaned 6:5:5)
         float2 cell = home + floor(float2(HashBits(call, 10u * k, 5u), HashBits(call, 10u * k + 5u, 5u)) * 3.0) - 1.0;
         MeadowFlower flower = MeadowFlowerIn(cell);
-        root = (cell + flower.centre) * FlowerSpacing;
-        reach = flower.size * FlowerSpacing;
-        bool stands = MeadowFlowerStands(root, reach, ground);
+        float2 at = (cell + flower.centre) * FlowerSpacing;
+        float unread;
+        bool stands = MeadowFlowerStands(at, flower.size * FlowerSpacing, unread);
         [branch]
-        if (flower.present > 0.5 && stands && BeeRoams(root)) return flower;
+        if (flower.present > 0.5 && stands && BeeRoams(at))
+        {
+            chosen = cell;
+            break;
+        }
     }
-    MeadowFlower own = MeadowFlowerIn(home);
-    root = (home + own.centre) * FlowerSpacing;
-    reach = own.size * FlowerSpacing;
+    MeadowFlower flower = MeadowFlowerIn(chosen);
+    root = (chosen + flower.centre) * FlowerSpacing;
+    reach = flower.size * FlowerSpacing;
     MeadowFlowerStands(root, reach, ground);
-    return own;
+    return flower;
 }
 
 //Where a flower's head is drawn this frame, its middle and the way it faces, and how much of it stands: MeadowFlowersVS's own
@@ -128,13 +156,14 @@ float3 BeeOnFlower(MeadowFlower flower, float2 root, float reach, float ground, 
     return head + outward * (BEE_CRAWL * reach) + face * (rise + radius);
 }
 
-BeeVertexOutput MeadowBeesVS(BeeVertexInput input)
+//The bee of a cell, `offset` cells from BeeOrigin, if it keeps one. ⚠ Apart from its flight: one function that did both and
+//returned early took the shader compiler over ten minutes, where the vertex program returning between the two takes it seconds
+BeeKept BeeIn(float2 offset)
 {
-    BeeVertexOutput output = (BeeVertexOutput)0;
-    output.Position = BLADE_NONE;
+    BeeKept output = (BeeKept)0;
 
     //Whether this cell's flower keeps one: the roll first, so most cells are done before a flower is read
-    float2 home = BeeOrigin + input.Cell;
+    float2 home = BeeOrigin + offset;
     HASH seed = HashSalt(HashCell(home), 1341u);
     bool gathered = InsectGather.z > 0.0;   //every flower of the group a close shot gathers keeps one, and no other flower
     [branch]
@@ -165,7 +194,22 @@ BeeVertexOutput MeadowBeesVS(BeeVertexInput input)
         || abs(rough.y) > rough.w + (Projection[1][1] + 1.0) * extent)
         return output;
 
-    float halfLength = 0.5 * BEE_LENGTH * size;
+    output.drawn = 1.0;
+    output.near = InsectNear(range, InsectDetail.xy);
+    output.home = home;
+    output.seed = seed;
+    output.size = size;
+    return output;
+}
+
+//Where the bee a cell keeps is, and how it stands
+BeePose BeeFlight(BeeKept bee)
+{
+    BeePose output = (BeePose)0;
+    float2 home = bee.home;
+    HASH seed = bee.seed;
+    bool gathered = InsectGather.z > 0.0;
+    float halfLength = 0.5 * BEE_LENGTH * bee.size;
     float radius = halfLength * BEE_GIRTH;
 
     //ITS ROUND: a stay on one flower (BEE_STAY, its own roll), then a flight to the next (BEE_FLIGHT)
@@ -180,6 +224,12 @@ BeeVertexOutput MeadowBeesVS(BeeVertexInput input)
     float reachA, reachB, groundA, groundB;
     HASH callA, callB;
     MeadowFlower flowerA = BeeVisit(home, seed, visit, rootA, reachA, groundA, callA);
+    //And the flower it came from through a stay's first half, or goes to from there on, in the air too. Both are read once, before
+    //the two halves of its round part, and so is where it sits: a second call of either is the program's length again
+    bool leaving = into > 0.5 * stay;
+    MeadowFlower flowerB = BeeVisit(home, seed, leaving ? visit + 1.0 : visit - 1.0, rootB, reachB, groundB, callB);
+    float3 tangent, face;
+    float3 landed = BeeOnFlower(flowerA, rootA, reachA, groundA, callA, min(into, stay), radius, tangent, face);
 
     float3 centre, axis, up;
     float lift;
@@ -188,16 +238,9 @@ BeeVertexOutput MeadowBeesVS(BeeVertexInput input)
     {
         //ON A FLOWER: hovering in, crawling round its middle, hovering out. Its nose turns from the way it flew in to its crawl,
         //and from its crawl to the way it flies out, as it hovers
-        float2 rootC;
-        float reachC, groundC;
-        HASH callC;
-        bool leaving = into > 0.5 * stay;
-        BeeVisit(home, seed, leaving ? visit + 1.0 : visit - 1.0, rootC, reachC, groundC, callC);
-        float2 way = leaving ? rootC - rootA : rootA - rootC;
+        float2 way = leaving ? rootB - rootA : rootA - rootB;
         float flown = atan2(way.y, way.x + 1e-6);
 
-        float3 tangent, face;
-        float3 landed = BeeOnFlower(flowerA, rootA, reachA, groundA, callA, into, radius, tangent, face);
         lift = BeeLift(into, stay);
         centre = landed + face * (BEE_OVER * lift);
 
@@ -212,11 +255,9 @@ BeeVertexOutput MeadowBeesVS(BeeVertexInput input)
     else
     {
         //IN FLIGHT: from over one flower to over the next, in an arc and weaving, its nose the way it goes
-        MeadowFlower flowerB = BeeVisit(home, seed, visit + 1.0, rootB, reachB, groundB, callB);
-        float3 tangent, faceA, faceB;
-        float3 from = BeeOnFlower(flowerA, rootA, reachA, groundA, callA, stay, radius, tangent, faceA);
-        float3 to = BeeOnFlower(flowerB, rootB, reachB, groundB, callB, 0.0, radius, tangent, faceB);
-        from += faceA * BEE_OVER;
+        float3 unread, faceB;
+        float3 to = BeeOnFlower(flowerB, rootB, reachB, groundB, callB, 0.0, radius, unread, faceB);
+        float3 from = landed + face * BEE_OVER;
         to += faceB * BEE_OVER;
         float s = (into - stay) / BEE_FLIGHT;
         float2 way = rootB - rootA;
@@ -234,7 +275,27 @@ BeeVertexOutput MeadowBeesVS(BeeVertexInput input)
     //A hover is never still
     centre.y += 0.012 * lift * sin(MeadowTime * 9.0 + 6.2831853 * HashBits(seed2, 14u, 6u));
 
-    float3 side = normalize(cross(up, axis));
+    output.centre = centre;
+    output.axis = axis;
+    output.up = up;
+    output.halfLength = halfLength;
+    output.radius = radius;
+    output.lift = lift;
+    return output;
+}
+
+BeeVertexOutput MeadowBeesVS(BeeVertexInput input)
+{
+    BeeVertexOutput output = (BeeVertexOutput)0;
+    output.Position = BLADE_NONE;
+    BeeKept kept = BeeIn(input.Cell);
+    [branch]
+    if (kept.drawn < 0.5 || kept.near >= 1.0) return output;
+    BeePose bee = BeeFlight(kept);
+
+    float3 centre = bee.centre, axis = bee.axis;
+    float halfLength = bee.halfLength, radius = bee.radius, lift = bee.lift;
+    float3 side = normalize(cross(bee.up, axis));
     float3 back = cross(axis, side);   //the body's own up
 
     float3 worldPosition;
@@ -278,7 +339,7 @@ BeeVertexOutput MeadowBeesVS(BeeVertexInput input)
     output.WorldPosition = worldPosition;
     output.Centre = centre;
     output.Axis = axis;
-    output.Light = CloudSunlight(centre, SunDirection);
+    output.Light = float2(CloudSunlight(centre, SunDirection), kept.near);
     return output;
 }
 
@@ -298,6 +359,7 @@ float3 BeeColor(float along)
 
 float4 MeadowBeesPS(BeeVertexOutput input) : COLOR
 {
+    clip(InsectDither(input.Position.xy) - input.Light.y);   //the detailed model's share of it is left to that
     float3 worldPosition = input.WorldPosition;
     float3 normal;
     float3 albedo;
@@ -337,8 +399,7 @@ float4 MeadowBeesPS(BeeVertexOutput input) : COLOR
         float2 leaf = float2(at.x, 2.0 * at.y - 1.0);
         float inLeaf = step(dot(leaf, leaf), 1.0);
         float cover = lerp(0.45 * inLeaf, blur * inFan, step(0.5, beat));
-        float2 pixel = input.Position.xy;
-        clip(cover - frac(52.9829189 * frac(dot(pixel, float2(0.06711056, 0.00583715)))) - 1e-4);
+        clip(cover - InsectDither(input.Position.xy) - 1e-4);
         albedo = float3(0.72, 0.74, 0.78);
         normal = float3(0.0, 1.0, 0.0);
     }
@@ -353,7 +414,7 @@ float4 MeadowBeesPS(BeeVertexOutput input) : COLOR
         planted = lerp(planted, tex2Dlod(ShadeLinear, float4(shadeUv, 0.0, 0.0)).xy, inside.x * inside.y);
     }
 
-    float sunlight = input.Light * planted.y * lerp(1.0, planted.x, SHADE_POOL_SUN);
+    float sunlight = input.Light.x * planted.y * lerp(1.0, planted.x, SHADE_POOL_SUN);
     [branch]
     if (ShadowStrength > 0.0)
         sunlight *= SunShadow(worldPosition, float3(0.0, 1.0, 0.0), SunDirection);

@@ -44,6 +44,8 @@ namespace BS3D.Tests
             ("Meadow.fx", "MeadowButterflies.cs"),
             ("Meadow.fx", "MeadowDragonflies.cs"),
             ("Meadow.fx", "MeadowBees.cs"),
+            ("Meadow.fx", "MeadowInsects.cs"),
+            ("Meadow.fx", "MeadowInsectMesh.cs"),
             ("Volcano.fx", "VolcanoCountry.cs"),
             ("Volcano.fx", "VolcanoLava.cs"),
             ("LavaFountain.fx", "VolcanoLava.cs"),

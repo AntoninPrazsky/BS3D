@@ -131,17 +131,18 @@ namespace BS3D.Tests
         }
 
         /// <summary>
-        /// The dragonflies are High and Ultra's, as the blades are: drawn only with the finer meshes and the field's full
-        /// program, compiled out of the effect on OpenGL ES (<c>MeadowBladesTests</c> hold the include), drawn under that gate
-        /// and disposed with the backdrop. Seen to fail with the finer meshes' gate taken out.
+        /// The dragonflies are drawn on the tiers that have insects (#1421, <see cref="MeadowInsects.ModelFor"/>, which
+        /// <c>MeadowInsectsTests</c> hold), drawn under that gate and
+        /// disposed with the backdrop. Seen to
+        /// fail with that gate taken out.
         /// </summary>
         [Fact]
-        public void OnlyTheFinerTiersDrawTheDragonflies()
+        public void OnlyTheTiersWithInsectsDrawTheDragonflies()
         {
             string backdrop = Repository.Code(Repository.CoreSource("MeadowBackdrop.cs"));
             Match gate = Regex.Match(backdrop, @"private bool DrawsDragonflies =>([^;]+);");
             Assert.True(gate.Success, "MeadowBackdrop has no DrawsDragonflies");
-            foreach (string term in new[] { "_dragonflies != null", "Services.FineMeshes", "_sceneDetail > 0.5f", "MeadowLayer.Dragonflies" })
+            foreach (string term in new[] { "_dragonflies != null", "InsectModel != MeadowInsectModel.None", "MeadowLayer.Dragonflies" })
                 Assert.Contains(term, gate.Groups[1].Value);
             Assert.Contains("dragonflies = DrawsDragonflies;", backdrop);
             Assert.Contains("if (dragonflies) _dragonflies.Draw(_graphicsDevice);", backdrop);
