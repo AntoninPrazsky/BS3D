@@ -96,7 +96,7 @@ namespace BS3D.Tests
 
         /// <summary>And it lets the new cards through: a pair of keys, one clause, a short line.</summary>
         [Theory]
-        [InlineData("ＡＤ", "Walk the gun round the field", null)]
+        [InlineData("ＡＤ", "Walk the cannon round the field", null)]
         [InlineData("⟶", "Hold to look down the barrel", null)]
         [InlineData("⟵", "Click to fire", "Space fires too")]
         [InlineData(null, "Match three of a colour", "Shoot beside two of the same colour")]

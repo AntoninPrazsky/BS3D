@@ -63,8 +63,8 @@ namespace BS3D.Tests
         public void Every_message_carries_exactly_one_hint_and_the_thanks_carries_none()
         {
             //The hint is its own field, so "one" is by construction; what a mistake would break is a second riddle written into
-            //the thanks, which names an egg's own subject (the gun, the title, a code, the credits) and is a second hint
-            string[] subjects = { "gun", "barrel", "title", "calendar", "credits", "wormhole", "sky", "password", "front door" };
+            //the thanks, which names an egg's own subject (the cannon, the title, a code, the credits) and is a second hint
+            string[] subjects = { "cannon", "barrel", "title", "calendar", "credits", "wormhole", "sky", "password", "front door" };
 
             foreach (CampaignFinaleCopy.Message message in CampaignFinaleCopy.Messages)
                 foreach (string subject in subjects)

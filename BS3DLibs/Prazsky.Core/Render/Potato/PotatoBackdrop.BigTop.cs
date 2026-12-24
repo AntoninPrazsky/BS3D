@@ -14,7 +14,8 @@ namespace Prazsky.Core.Render
         /// shaded as cloth, velvet, seats and sawdust. Here the same quadrics as shells seen from inside: the canvas as
         /// two cones over one, the red panels and the cream, closed by the crown; the curtained wall; the seats as the
         /// rake from the ring's edge to the wall; the curb round the ring; the sawdust floor with the arena's hole; and
-        /// the king poles as boxes where the shader stands them. No bulbs and no spots: the house light is the rig's.
+        /// the king poles as boxes where the shader stands them; the five spot lamps as lenses with the roving pair's beams
+        /// (<see cref="PotatoSpotBeams"/>) and the bulb strings as specks. The house light is the rig's.
         /// </summary>
         private static PotatoBackdrop BigTop(GraphicsDevice graphicsDevice, Effect potatoEffect, float holeRadius)
         {

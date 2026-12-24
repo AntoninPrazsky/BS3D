@@ -78,7 +78,7 @@ namespace BS3D.Tests
         }
 
         /// <summary>
-        /// The ODD BALLS tab shows <b>the kinds a campaign level places and no other</b> (the owner's ruling of 2026-12-23,
+        /// The SPECIAL BALLS tab shows <b>the kinds a campaign level places and no other</b> (the owner's ruling of 2026-12-23,
         /// #1390), against the shipped level files: a kind that comes into the campaign has to come onto the page in the same
         /// change, and one that leaves it leaves the page. No campaign level deals a rainbow ball and a few Extras levels do.
         /// </summary>
@@ -108,7 +108,7 @@ namespace BS3D.Tests
             BallKind[] shown = OddBallCopy.Entries.Where(entry => !entry.InGun).Select(entry => entry.Kind).ToArray();
 
             Assert.True(campaign.SetEquals(shown),
-                $"The campaign's levels place {string.Join(", ", campaign.OrderBy(kind => kind))}, and Help's ODD BALLS shows "
+                $"The campaign's levels place {string.Join(", ", campaign.OrderBy(kind => kind))}, and Help's SPECIAL BALLS shows "
                 + $"{string.Join(", ", shown)}: move the entries between OddBallCopy.Entries and OddBallCopy.Waiting.");
 
             //The rainbow ball's "a few levels of the unfinished chapters hand them out"

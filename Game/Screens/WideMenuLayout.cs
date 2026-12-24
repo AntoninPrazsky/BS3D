@@ -88,7 +88,7 @@ namespace BS3D.Screens
         internal const int BOARD_COLUMNS = 2;
 
         /// <summary>
-        /// Help's ODD BALLS on the phone layout as cards (#1183): five to a row, so the cluster's ten kinds stand in two rows
+        /// Help's SPECIAL BALLS on the phone layout as cards (#1183): five to a row, so the cluster's ten kinds stand in two rows
         /// and the cannon's two with the dead weight in a third, and the square each card's live ball is drawn in, in design
         /// units. The square alone is taller than a finger's target (<see cref="TOUCH_TARGET_MM"/>); the card adds its name.
         /// </summary>

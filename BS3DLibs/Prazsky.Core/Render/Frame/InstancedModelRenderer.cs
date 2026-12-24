@@ -883,7 +883,7 @@ namespace Prazsky.Core.Render
         /// The figure the next draw's colour carries painted on (#737), per draw like the tint:
         /// <c>Prazsky.BS3D.BallRenderSet</c> states it for every bucket and puts <see cref="ColourCuePaint.IsNone"/>
         /// back afterwards. It takes effect only where <see cref="Shading"/> has a program for it (every ball style's,
-        /// <see cref="ColourCueTechniqueNames"/>; the Potato effect's one program for every style is <c>PotatoBallCue</c>, #828); a special kind's draw keeps its
+        /// <see cref="ColourCueTechniqueNames"/>; the Potato effect has one program a figure set for every style, <c>PotatoBallCueBands</c>, <c>Spots</c>, <c>Checks</c> and <c>Emblems</c>, #828); a special kind's draw keeps its
         /// own technique.
         /// </summary>
         public ColourCuePaint ColourCue { get; set; }

@@ -1192,8 +1192,8 @@ namespace BS3D.Screens
         protected static readonly Color SELECTED_TEXT = new(30, 30, 30);
 
         /// <summary>
-        /// A row of tabs over a page area (#686, #857): one button per page, all cut to the widest name's width, the chosen
-        /// one inverted, with what turns them at the row's two ends. Buttons, so the mouse gets the shared hover, press and
+        /// A row of tabs over a page area (#686, #857): one button per page, all cut to the widest name's width (or each to
+        /// its own, Help's, #1356), the chosen one inverted, with what turns them at the row's two ends. Buttons, so the mouse gets the shared hover, press and
         /// click sound — but with nothing on their <c>Tag</c>, which is what keeps the host's walk off them: five tabs ahead
         /// of a page's first row would cost five presses, so the tabs are turned, wrapping, by <see cref="PageSideways"/>
         /// (the arrow keys, the D-pad, the left stick), the shoulders (<see cref="ShoulderTurn"/>) and the wheel over the row
@@ -1231,14 +1231,16 @@ namespace BS3D.Screens
             /// rather than here, because a click arrives from inside Myra's own processing of the tree it would be changing.</param>
             /// <param name="railFoot">The page's Back, for a rail down the page's side (#1151) with it at the foot; null for a
             /// row over the page.</param>
-            internal TabRow(MenuPage page, string[] names, Action<int> select, Button railFoot = null)
+            /// <param name="ownWidths">A row's tabs each as wide as its own name rather than all as the widest (#1356): for a page
+            /// whose names differ so much in length that equal tabs would stand the frame far past its text. A rail's tabs are
+            /// always one width.</param>
+            internal TabRow(MenuPage page, string[] names, Action<int> select, Button railFoot = null, bool ownWidths = false)
             {
                 int nameWidth = 0;
-                foreach (string name in names)
-                    nameWidth = Math.Max(nameWidth, (int)MathF.Ceiling(page.FontSection.MeasureString(name).X));
+                foreach (string name in names) nameWidth = Math.Max(nameWidth, NameWidth(page, name));
 
                 bool rail = railFoot != null;
-                int tabWidth = nameWidth + 2 * page.Scaled(PADDING_X);
+                int tabWidth = nameWidth + 2 * page.Scaled(PADDING_X), rowWidth = 0;
                 if (rail) tabWidth = Math.Max(tabWidth, page.Scaled(RAIL_MIN_WIDTH));
 
                 _tabs = new Button[names.Length];
@@ -1252,7 +1254,9 @@ namespace BS3D.Screens
                     Button button = page.MenuButton(names[t], () => select(tab), out Label label);
                     button.Tag = null;
                     button.Padding = page.ScaledThickness(PADDING_X, PADDING_Y);
-                    button.Width = tabWidth;
+                    int width = ownWidths && !rail ? NameWidth(page, names[t]) + 2 * page.Scaled(PADDING_X) : tabWidth;
+                    button.Width = width;
+                    rowWidth += width;
                     if (rail) button.Height = page.Scaled(RAIL_TAB_HEIGHT);
                     label.Font = page.FontSection;
 
@@ -1286,8 +1290,10 @@ namespace BS3D.Screens
                 row.Widgets.Add(next);
 
                 Root = row;
-                Width = names.Length * tabWidth + (names.Length - 1) * row.Spacing;
+                Width = rowWidth + (names.Length - 1) * row.Spacing;
             }
+
+            private static int NameWidth(MenuPage page, string name) => (int)MathF.Ceiling(page.FontSection.MeasureString(name).X);
 
             /// <summary>
             /// The rail (#1151): the tabs stacked, the foot under them a gap down and as wide, and the shoulders' prompts in a

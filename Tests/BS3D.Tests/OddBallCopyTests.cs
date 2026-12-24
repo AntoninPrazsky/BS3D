@@ -8,7 +8,7 @@ using Xunit;
 namespace BS3D.Tests
 {
     /// <summary>
-    /// What Help's ODD BALLS tab holds (#895): the per-kind completeness check the table's own comment had claimed since
+    /// What Help's SPECIAL BALLS tab holds (#895): the per-kind completeness check the table's own comment had claimed since
     /// #633 and that did not exist, so the page drifted from ten of the thirteen kinds without a test noticing — the two
     /// the cannon holds, the rainbow ball and the Cutter, had no square (the owner's note of 2026-10-16). The one
     /// kind-by-kind test beside it (<c>TutorialTests.EveryKindAPlayerCanMeetHasACard</c>) covers the cards and skips the
@@ -31,7 +31,7 @@ namespace BS3D.Tests
 
             BallKind[] missing = wanted.Except(held).ToArray();
             Assert.True(missing.Length == 0,
-                "Help's ODD BALLS has no entry for " + string.Join(", ", missing) + ": add one to OddBallCopy.Waiting, with its sentence, and to Entries once a campaign level places it.");
+                "Help's SPECIAL BALLS has no entry for " + string.Join(", ", missing) + ": add one to OddBallCopy.Waiting, with its sentence, and to Entries once a campaign level places it.");
 
             Assert.DoesNotContain(BallKind.Normal, held);
             Assert.Equal(held.Length, held.Distinct().Count());
