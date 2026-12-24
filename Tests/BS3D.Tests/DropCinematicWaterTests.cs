@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework;
 using Prazsky.Core.Render;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using Xunit;
 using Xunit.Abstractions;
@@ -48,6 +49,14 @@ namespace BS3D.Tests
             Assert.Equal(LAKE_Y, new CavernSceneConfig().Water.LevelY);
             Assert.Equal(LAKE_Y, DropCinematicFlight.Lake.LevelY);
             Assert.True(SceneWater.Lake(new CavernChamber(new CavernSceneConfig(), 0)).OnlySeenFromAbove);
+        }
+
+        /// <summary>The flights below hand the shot its water themselves; this is the game doing it.</summary>
+        [Fact]
+        public void The_game_hands_the_shot_the_scenes_water()
+        {
+            string rules = File.ReadAllText(Path.Combine(Path.GetDirectoryName(Shipped.LevelsDirectory)!, "Screens", "GameplayScreen.Rules.cs"));
+            Assert.Matches(@"\n\s*_cinematic\.Begin\([^;]*, _water\);", rules);
         }
 
         [Fact]

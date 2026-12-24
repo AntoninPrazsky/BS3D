@@ -62,7 +62,7 @@ It is **bass and nothing else**, and it is the fifth bake: an undriven sine boom
 
 ### A ball into the water: no sound (#1361)
 
-A ball that goes into the sea, the lagoon, the cavern's lake or the meadow's pond makes no sound, by the owner's ruling of 2026-12-24: the synthesised splash "does not sound good, nor like a splash", and when many balls fall it "sounds over and over, and it is not clear what it is meant to be". A new one, most likely a recording generated locally, is #1419's; ⚠ a drained cluster puts balls into the lake for some ten seconds on end, so one sound for many balls is part of it. `WaterSilenceTests` refuses a splash in the Game's audio and a call to the audio from what answers a ball in the water; the picture is [the water's](../game-session/physics-in-the-game.md#water-a-ball-goes-under-splashes-and-is-gone-1361).
+A ball that goes into the sea, the lagoon, the cavern's lake or the meadow's pond makes no sound, by the owner's ruling of 2026-12-24: a sound there has to be heard as water, and must not repeat over and over when many balls fall. One that does, most likely a recording generated locally, is #1419's; ⚠ a drained cluster puts balls into the lake for some ten seconds on end, so one sound for many balls is part of it. `WaterSilenceTests` refuses a splash in the Game's audio and a call to the audio from what answers a ball in the water; the picture is [the water's](../game-session/physics-in-the-game.md#water-a-ball-goes-under-splashes-and-is-gone-1361).
 
 ### The gun refusing a shot, and the aim meeting its stop
 

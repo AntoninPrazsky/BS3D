@@ -490,7 +490,7 @@ namespace BS3D.Effects
             float radius = Key3(_radiusFall, _radiusDrain, _radiusOut, progress);
 
             //Over the water (#1361) the leg's end is not an angle but a height: the one that puts the lens _waterFloor high from where
-            //the balls are. A dive at the rolled angle caught by the bound below braked on it, and the view swung twice as hard.
+            //the balls are. A dive at the rolled angle caught by the bound below braked on it, and the view's worst jerk was three times this one's.
             float elevationOut = float.IsFinite(_waterFloor) ? ElevationTo(_waterFloor - _pivot.Y, radius) : _elevationOut;
             float elevation = Key3(_elevationFall, _elevationDrain, elevationOut, progress);
 
