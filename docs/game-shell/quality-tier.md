@@ -8,6 +8,8 @@ One bundled **`Quality: Low / Medium / High / Ultra`** setting (#63) replaced th
 
 ## What each tier carries
 
+The presets' own dials; what is then drawn, scene by scene, is in [What each tier draws](tier-inventory.md).
+
 | | supersampling | MSAA | scene detail, stone cap's fine relief | sun shadow map | ceiling refraction | motion blur | cluster wind | finer meshes | window reflections | far detail |
 |---|---|---|---|---|---|---|---|---|---|---|
 | `Low` | 1× | 2 | given up | none | no | no | no | no | no | no |
