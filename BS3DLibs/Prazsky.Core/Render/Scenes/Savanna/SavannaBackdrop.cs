@@ -923,6 +923,9 @@ namespace Prazsky.Core.Render
             return true;
         }
 
+        /// <summary>On (#1408): the box alone ended an acacia's shadow halfway through its crown, two hundred units out towards the sun.</summary>
+        public override bool WholeThrow => true;
+
         /// <summary>Everything planted and the hearth stones cast: #469's own casters, the first there were.</summary>
         public override bool HasShadowCasters => true;
 

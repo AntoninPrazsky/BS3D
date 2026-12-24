@@ -382,6 +382,10 @@ namespace Prazsky.Core.Render
             return true;
         }
 
+        /// <summary>On (#1408): under a sun 11 degrees up the trees on the hills towards it shade the island itself, and the box
+        /// alone left some of those shadows off it from the play camera.</summary>
+        public override bool WholeThrow => true;
+
         /// <inheritdoc/>
         public override bool TryGetTerrainProbe(out Effect effect, out Func<float, float, float> mirror)
         {
