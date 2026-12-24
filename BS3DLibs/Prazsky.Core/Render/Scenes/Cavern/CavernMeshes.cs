@@ -749,11 +749,15 @@ namespace Prazsky.Core.Render
                 return mesh;
             }
 
-            public void Draw(GraphicsDevice device)
+            public void Draw(GraphicsDevice device) => Draw(device, PrimitiveCount);
+
+            /// <summary>Draws the first <paramref name="primitives"/> triangles alone.</summary>
+            public void Draw(GraphicsDevice device, int primitives)
             {
+                if (primitives <= 0) return;
                 device.SetVertexBuffer(Vertices);
                 device.Indices = Indices;
-                device.DrawIndexedPrimitives(PrimitiveType.TriangleList, 0, 0, PrimitiveCount);
+                device.DrawIndexedPrimitives(PrimitiveType.TriangleList, 0, 0, primitives);
             }
 
             public void Dispose()

@@ -105,6 +105,7 @@ namespace BS3D.Tests
             ("Noise.fxh", "float2 NoiseHash22(", "ShaderMath.cs", HASH22),
             ("StormClouds.fx", "float2 StormCellOffset(", "StormBackdrop.cs", "private Vector2 StormCellPosition("),
             ("Cavern.fx", "float CrystalPulse(", "CavernBackdrop.cs", "private static float CrystalPulse("),
+            ("Cavern.fx", "float3 FlyAt(", "CavernSwarm.cs", "public static Vector3 At("),
             ("Circus.fx", "float RingLight(", "CircusCelebration.cs", "public float RingPulse("),
         };
 

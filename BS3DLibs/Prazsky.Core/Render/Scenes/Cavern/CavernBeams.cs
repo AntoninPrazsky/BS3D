@@ -24,16 +24,17 @@ namespace Prazsky.Core.Render
     /// </summary>
     internal static class CavernBeams
     {
-        /// <summary>The most beams a show has: with the strip each one is, the cap on what they overdraw.</summary>
-        public const int MAX_BEAMS = 14;
+        /// <summary>The most beams an ordinary show has, and the most a finished chapter's: with the strip each one is, the cap
+        /// on what they overdraw.</summary>
+        public const int MAX_BEAMS = 14, GRAND_MAX_BEAMS = 20;
 
         /// <summary>How near the hall's axis a beam may pass.</summary>
         public const float KEEP_OFF = CavernChamber.ARENA_AIR_RADIUS + 4f;
 
-        //The longest reach, the most beams at one crystal, and how far a beam's line stands clear of rock and formations: it opens
+        //The longest reach, the most beams at one crystal (and in a finished chapter's show), and how far a beam's line stands clear of rock and formations: it opens
         //to a few units, and one that runs through a stalactite ends on it as a cut
         private const float REACH = 280f;
-        private const int PER_CLUSTER = 3;
+        private const int PER_CLUSTER = 3, GRAND_PER_CLUSTER = 5;
         private const float CLEARANCE = 0.6f;
 
         //How far up its main prism a beam may leave a cluster, as shares of the length to the shoulder, in the order they are
@@ -55,8 +56,9 @@ namespace Prazsky.Core.Render
         /// <summary>
         /// The beams of <paramref name="chamber"/>'s hall, among the clusters that see each other along the shore: first the pair
         /// that fills the most of the shore still empty over the island's rim, because the gun walks all the way round and a
-        /// win is watched from wherever it stands, and of equals the nearest. Up to a few hundred milliseconds, so it is
-        /// worked out off the frame.
+        /// win is watched from wherever it stands, and of equals the nearest. An ordinary show's come first
+        /// (<see cref="OrdinaryCount"/>), a finished chapter's further ones after them. Up to a few hundred milliseconds, so it
+        /// is worked out off the frame.
         /// </summary>
         public static List<CavernBeam> Join(CavernChamber chamber)
         {
@@ -71,16 +73,23 @@ namespace Prazsky.Core.Render
             var beams = new List<CavernBeam>();
             var joined = new int[chamber.Clusters.Count];
             var filled = new bool[BEARINGS];
-            while (beams.Count < MAX_BEAMS)
+            bool further = false;
+            while (beams.Count < GRAND_MAX_BEAMS)
             {
-                pairs.RemoveAll(p => joined[p.A] == PER_CLUSTER || joined[p.B] == PER_CLUSTER);
-                if (pairs.Count == 0) break;
-
-                int best = 0, most = -1;
+                further |= beams.Count == MAX_BEAMS;
+                int perCluster = further ? GRAND_PER_CLUSTER : PER_CLUSTER;
+                int best = -1, most = -1;
                 for (int i = 0; i < pairs.Count; i++)
                 {
+                    if (joined[pairs[i].A] >= perCluster || joined[pairs[i].B] >= perCluster) continue;
                     int fills = Fill(filled, pairs[i].From, pairs[i].To, mark: false);
                     if (fills > most) (best, most) = (i, fills);
+                }
+                if (best < 0)
+                {
+                    if (further) break;
+                    further = true;
+                    continue;
                 }
                 (float _, int a, int b, Vector3 pa, Vector3 pb) = pairs[best];
                 pairs.RemoveAt(best);
@@ -90,10 +99,20 @@ namespace Prazsky.Core.Render
 
                 //All the same way round the lake
                 bool onwards = pa.X * pb.Z - pa.Z * pb.X > 0f;
-                float start = MathHelper.Lerp(CavernCelebration.BEAMS_FROM, CavernCelebration.BEAMS_LAST, (float)rng.NextDouble());
+                float start = further
+                    ? MathHelper.Lerp(CavernCelebration.GRAND_BEAMS_LAST, CavernCelebration.BEAMS_LAST, (float)rng.NextDouble())
+                    : MathHelper.Lerp(CavernCelebration.BEAMS_FROM, CavernCelebration.BEAMS_LAST, (float)rng.NextDouble());
                 beams.Add(onwards ? new CavernBeam(a, b, pa, pb, start) : new CavernBeam(b, a, pb, pa, start));
             }
             return beams;
+        }
+
+        /// <summary>How many of <paramref name="beams"/> an ordinary show has: the ones that leave by <see cref="CavernCelebration.BEAMS_LAST"/>.</summary>
+        public static int OrdinaryCount(List<CavernBeam> beams)
+        {
+            int count = 0;
+            while (count < beams.Count && beams[count].Start <= CavernCelebration.BEAMS_LAST) count++;
+            return count;
         }
 
         /// <summary>How near the hall's axis the line from <paramref name="a"/> to <paramref name="b"/> passes.</summary>
@@ -156,6 +175,9 @@ namespace Prazsky.Core.Render
 
         //Quads along a beam: the strip is turned to the lens at each row, and a long beam passes the lens at a changing angle
         private const int ROWS = 16;
+
+        /// <summary>The triangles of one beam.</summary>
+        internal const int TRIANGLES_PER_BEAM = 2 * ROWS;
 
         /// <summary>The beams' strips, <see cref="ROWS"/> quads each.</summary>
         public static (CavernBeamVertex[] Vertices, int[] Indices) Build(IReadOnlyList<CavernBeam> beams)

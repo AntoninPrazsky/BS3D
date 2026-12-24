@@ -160,6 +160,11 @@ namespace BS3D.Audio
         private const float SPARK_JETS_VOLUME = 0.42f;
         private const float CONFETTI_PUFF_VOLUME = 0.55f;
 
+        //The cavern's (#1402), under the same fanfare: the ring is the moment itself and stands as loud as the puff, the swarm is
+        //four seconds of texture under it
+        private const float CRYSTAL_RING_VOLUME = 0.55f;
+        private const float SWARM_RISE_VOLUME = 0.38f;
+
         private readonly SoundEffect _shoot;
 
         //The generated sound effects (#482): Sfx/<name>.ogg beside the executable, written by Tools/MusicBake --sfx from
@@ -181,6 +186,9 @@ namespace BS3D.Audio
 
         /// <summary>The big top's celebration of a won level (#1401): its jets of cold sparks and its puffs of confetti; see <see cref="CircusShowSynth"/>.</summary>
         private readonly SoundEffect _sparkJets, _confettiPuff;
+
+        /// <summary>The cavern's (#1402): its crystals ringing and its fireflies climbing; see <see cref="CavernShowSynth"/>.</summary>
+        private readonly SoundEffect _crystalRing, _swarmRise;
 
         /// <summary>The last three shots (#1292); see <see cref="LastShotsSynth"/>.</summary>
         private readonly SoundEffect _lastShots;
@@ -504,6 +512,8 @@ namespace BS3D.Audio
             _lastShots = ToSoundEffect(LastShotsSynth.Render(SAMPLE_RATE));
             _sparkJets = ToSoundEffect(CircusShowSynth.RenderJets(SAMPLE_RATE));
             _confettiPuff = ToSoundEffect(CircusShowSynth.RenderPuff(SAMPLE_RATE));
+            _crystalRing = ToSoundEffect(CavernShowSynth.RenderRing(SAMPLE_RATE));
+            _swarmRise = ToSoundEffect(CavernShowSynth.RenderSwarm(SAMPLE_RATE));
             working?.Invoke();
 
             //The Cut's charge and slice (#767), each a recording when one is in Sfx and its bake otherwise
@@ -813,6 +823,19 @@ namespace BS3D.Audio
         public void PlayConfettiPuff()
         {
             VoiceBudget.TryPlay(_confettiPuff, CONFETTI_PUFF_VOLUME * Level * NON_SPATIAL_TRIM, NextPitch(0.08f), 0f, VoiceClass.Event, "confetti-puff");
+        }
+
+        /// <summary>The cavern's crystals ringing as they flare (#1402), unplaced: they stand all round the lake. ⚠ Never off its
+        /// pitch: it is in the fanfare's key, and plays under it.</summary>
+        public void PlayCrystalRing()
+        {
+            VoiceBudget.TryPlay(_crystalRing, CRYSTAL_RING_VOLUME * Level * NON_SPATIAL_TRIM, 0f, 0f, VoiceClass.Event, "crystal-ring");
+        }
+
+        /// <summary>The cavern's swarm of fireflies leaving and climbing (#1402), unplaced and in key as the ring is.</summary>
+        public void PlaySwarmRise()
+        {
+            VoiceBudget.TryPlay(_swarmRise, SWARM_RISE_VOLUME * Level * NON_SPATIAL_TRIM, 0f, 0f, VoiceClass.Event, "swarm-rise");
         }
 
         /// <summary>
@@ -3467,6 +3490,8 @@ namespace BS3D.Audio
             _lastShots?.Dispose();
             _sparkJets?.Dispose();
             _confettiPuff?.Dispose();
+            _crystalRing?.Dispose();
+            _swarmRise?.Dispose();
             _cutCharge?.Dispose();
             _toolDisarm?.Dispose();
             _cutSlice?.Dispose();

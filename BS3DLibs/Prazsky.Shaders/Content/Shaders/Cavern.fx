@@ -76,6 +76,8 @@ float CrystalPulseSpeed;
 float CrystalFlare;         //how far the clusters are from their breath towards the flare of a won level (#1402), 0 at rest
 float3 GlowwormColor;
 float GlowwormPixels;       //a worm's radius on screen, in pixels: the same at every distance (#507's rule)
+float GlowwormLevel;        //the worms' light, 1 at rest and more while a won level rouses them (#1402)
+float GlowwormTurn;         //how far on in their breath that has them, radians: whole turns by its end
 
 static const float PI = 3.14159265;
 static const float VAULT_GLOW = 0.024;  //the vault's share of the glowworms' light, over their colour
@@ -656,8 +658,8 @@ WormOutput WormVS(WormInput input)
 
     float distanceTravelled = length(p - CameraPosition);
     float fog = exp(-distanceTravelled * FogDensity * 0.8);
-    float breathe = 0.55 + 0.45 * sin(CavernTime * 0.7 + input.Corner.z);
-    output.Light = breathe * fog;
+    float breathe = 0.55 + 0.45 * sin(CavernTime * 0.7 + input.Corner.z + GlowwormTurn);
+    output.Light = breathe * fog * GlowwormLevel;
     return output;
 }
 
@@ -720,7 +722,7 @@ float4 ShaftPS(RockOutput input) : COLOR0
 //THE BEAMS of a won level (#1402): white light leaving a crystal and opening into its spectrum on the way to the next one
 //===================================================================================================================
 
-float BeamSeconds;      //the celebration's clock
+float ShowSeconds;      //the celebration's clock
 float BeamLevel;        //every beam's strength together (CavernCelebration.Beams), 0 with no show on
 
 //CavernCelebration's: how long a beam takes to the next crystal, and then to open
@@ -754,7 +756,7 @@ BeamOutput BeamVS(BeamInput input)
     output.Across = float4(0.0, 0.0, 1.0, 0.0);
     output.Along = 0.0;
 
-    float t = BeamSeconds - input.Opens.w;
+    float t = ShowSeconds - input.Opens.w;
     if (t <= 0.0 || BeamLevel <= 0.0) return output;
 
     //The strip itself grows: it reaches from the crystal to as far as the light has come
@@ -817,6 +819,127 @@ float4 BeamPS(BeamOutput input) : COLOR0
     float dust = 0.75 + 0.55 * GradientNoise3(p * 0.16 + float3(0.0, -CavernTime * 0.35, CavernTime * 0.2));
 
     return float4(light * (input.Across.w * head * over * dust), 0.0);
+}
+
+//===================================================================================================================
+//THE SWARM of a won level (#1402): fireflies that climb from the crystals and the cracks to the vault, each with a short trail
+//===================================================================================================================
+
+static const float FLY_TRAIL_SECONDS = 0.45;    //how long ago the end of a trail was the firefly
+static const float FLY_TRAIL_MAX = 30.0;        //and the longest it is drawn, over the firefly's radius on screen
+static const float FLY_EDGE = 3.0;              //the strip reaches this many radii past the trail, where the halo is at nothing
+static const float FLY_SIZE = 1.35;             //a firefly's radius against a glowworm's
+static const float FLY_GAIN = 3.0;              //its light at full, over the worms' scale of 1
+static const float FLY_SLOW_LIGHT = 0.6;        //and what is left of it when it has come to a stand
+static const float FLY_HOT = 0.55;              //how far the middle of it is on the way to white
+
+//A firefly's own light, before it takes the glowworms' where it settles: green to gold, and no blue in either, or the
+//tonemap's shoulder brings all three channels up and it comes out white (Fireworks.fx, #612)
+static const float3 FLY_GREEN = float3(0.72, 1.00, 0.06);
+static const float3 FLY_GOLD = float3(1.00, 0.50, 0.04);
+
+struct FlyInput
+{
+    float4 From : TEXCOORD0;    //where it leaves, and the second
+    float4 Via : TEXCOORD1;     //the point it is drawn towards, and how long it climbs
+    float4 To : TEXCOORD2;      //where it settles, and how long it takes to go out there
+    float4 Swirl : TEXCOORD3;   //how wide it spirals, how many turns, from which, and its size
+    float3 Corner : TEXCOORD4;  //across its way (-1, 1), how far down its trail (0 to 1, -1 the cap ahead of it, 2 the one behind), and its hue
+};
+
+struct FlyOutput
+{
+    float4 Position : SV_POSITION;
+    float4 Place : TEXCOORD0;   //pixels from the head: x behind it along the trail, y across; z the trail's length, w the radius
+    float3 Light : TEXCOORD1;
+};
+
+//CavernSwarm's At, term for term: the tests ask that one where the flights go
+float3 FlyAt(FlyInput fly, float t)
+{
+    float left = 1.0 - saturate(t / fly.Via.w);
+    float way = 1.0 - left * left;
+    float3 p = lerp(lerp(fly.From.xyz, fly.Via.xyz, way), lerp(fly.Via.xyz, fly.To.xyz, way), way);
+    float turn = fly.Swirl.z + 6.2831853 * fly.Swirl.y * way;
+    float swirl = fly.Swirl.x * 4.0 * way * (1.0 - way);
+    return p + float3(cos(turn) * swirl, 0.0, sin(turn) * swirl);
+}
+
+//Where on the screen it was, in pixels from the middle; a hand's width towards the lens, as the worms are: it settles on the same rock
+float2 FlyPixel(FlyInput fly, float t, float3 lift, float2 half2)
+{
+    float4 at = mul(float4(FlyAt(fly, max(t, 0.0)) + lift, 1.0), ViewProjection);
+    return at.xy / max(at.w, 1.0) * half2;
+}
+
+FlyOutput FlyVS(FlyInput input)
+{
+    FlyOutput output;
+    output.Position = float4(0.0, 0.0, 2.0, 1.0);   //behind the far plane: a firefly that is not in the air costs no pixel
+    output.Place = float4(0.0, 0.0, 0.0, 1.0);
+    output.Light = 0.0;
+
+    float t = ShowSeconds - input.From.w;
+    float flight = input.Via.w, rest = input.To.w;
+    if (t <= 0.0 || t >= flight + rest) return output;
+
+    float3 p = FlyAt(input, t);
+    float3 lift = normalize(CameraPosition - p) * 0.6;
+    float4 head = mul(float4(p + lift, 1.0), ViewProjection);
+    if (head.w < 1.0) return output;
+
+    //All of it in PIXELS, the trail's longest too: sized in the world, the near ones were streaks and the far ones crawled
+    float2 half2 = 0.5 * ViewportSize;
+    float2 nose = head.xy / head.w * half2;
+    float radius = GlowwormPixels * FLY_SIZE * input.Swirl.w;
+    float len = length(FlyPixel(input, t - FLY_TRAIL_SECONDS, lift, half2) - nose);
+    float longest = radius * FLY_TRAIL_MAX;
+    float ago = FLY_TRAIL_SECONDS * min(1.0, longest / max(len, 0.01));
+    len = min(len, longest);
+
+    //The trail follows the way it came, a row of the strip at a time: a straight streak made darts of them, and it is the bend
+    //that shows the spiral
+    float row = saturate(input.Corner.y);
+    float2 here = FlyPixel(input, t - ago * row, lift, half2);
+    float2 back = FlyPixel(input, t - ago * (row + 0.12), lift, half2) - FlyPixel(input, t - ago * (row - 0.12), lift, half2);
+    float run = length(back);
+    back = run > 0.01 ? back / run : float2(1.0, 0.0);
+
+    float reach = radius * FLY_EDGE;
+    float cap = input.Corner.y < 0.0 ? -reach : (input.Corner.y > 1.0 ? reach : 0.0);
+    float across = input.Corner.x * reach;
+    here += back * cap + float2(-back.y, back.x) * across;
+
+    //The whole strip stands at the head's depth, so the light runs evenly down the trail
+    output.Position = float4(here / half2 * head.w, head.zw);
+    output.Place = float4(row * len + cap, across, len, radius);
+
+    //It lights as it leaves and dims as it slows; where it has settled it turns to the glowworms' colour and goes out as one of them
+    float done = saturate(t / flight), rested = saturate((t - flight) / rest);
+    float light = smoothstep(0.0, 0.3, t) * lerp(1.0, FLY_SLOW_LIGHT, smoothstep(0.6, 1.0, done)) * (1.0 - smoothstep(0.2, 1.0, rested));
+    light *= 0.75 + 0.25 * sin(ShowSeconds * 6.0 + input.Swirl.z * 5.0);
+    light *= FLY_GAIN * exp(-length(p - CameraPosition) * FogDensity * 0.8);
+    output.Light = lerp(lerp(FLY_GREEN, FLY_GOLD, input.Corner.z), GlowwormColor, smoothstep(0.0, 0.7, rested)) * light;
+    return output;
+}
+
+float4 FlyPS(FlyOutput input) : COLOR0
+{
+    float radius = input.Place.w, len = input.Place.z;
+    float2 at = input.Place.xy / radius;
+
+    //The firefly: a small hot middle in a soft halo of its own colour
+    float r2 = dot(at, at);
+    float hot = exp(-r2 * 3.2);
+    float halo = 0.22 * exp(-r2 * 0.6);
+
+    //And behind it the trail, thinner and fainter all the way down; none while it stands still
+    float down = saturate(input.Place.x / max(len, 1e-3));
+    float thin = lerp(1.5, 3.6, down);
+    float trail = 0.4 * exp(-at.y * at.y * thin * thin) * (1.0 - down) * (1.0 - down) * saturate(at.x + 0.5) * saturate(len / (radius * 4.0));
+
+    float brightest = max(input.Light.r, max(input.Light.g, input.Light.b));
+    return float4(input.Light * (hot + halo + trail) + brightest * (FLY_HOT * hot * hot), 0.0);
 }
 
 //===================================================================================================================
@@ -926,6 +1049,15 @@ technique Beam
     {
         VertexShader = compile VS_SHADERMODEL BeamVS();
         PixelShader = compile PS_SHADERMODEL BeamPS();
+    }
+};
+
+technique Firefly
+{
+    pass P0
+    {
+        VertexShader = compile VS_SHADERMODEL FlyVS();
+        PixelShader = compile PS_SHADERMODEL FlyPS();
     }
 };
 

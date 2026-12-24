@@ -6,10 +6,10 @@ namespace BS3D.Effects
 {
     /// <summary>
     /// How a won level is celebrated (#1401): with the <see cref="Fireworks"/>, or by the scene itself where it has a show of its
-    /// own (<see cref="CelebrationChoice"/>) - the big top's lights, the cavern's beams, under a roof no
-    /// shell belongs under. The one place that
-    /// decides between the two and the one thing everything round a win asks: whether a celebration is still on
-    /// (<see cref="Active"/>, the result page's look up and its wandering lens), and to stop it (a level built or torn down).
+    /// own (<see cref="CelebrationChoice"/>) - the big top's lights, the cavern's beams and fireflies, under a
+    /// roof no shell belongs under. The one place that decides between the two and the one thing everything round a win asks:
+    /// whether a celebration is still on (<see cref="Active"/>, the result page's look up and its wandering lens), and to stop
+    /// it (a level built or torn down).
     /// <para>
     /// On the host for the fireworks' own reason: the show starts with the session's frame and goes on over the result page and
     /// past it. The fireworks draw and sound themselves; a scene's show is drawn by its backdrop, off the clock kept here
@@ -128,6 +128,8 @@ namespace BS3D.Effects
             {
                 case CelebrationSound.ConfettiPuff: _audio?.PlayConfettiPuff(); break;
                 case CelebrationSound.SparkJets: _audio?.PlaySparkJets(); break;
+                case CelebrationSound.CrystalRing: _audio?.PlayCrystalRing(); break;
+                case CelebrationSound.SwarmRise: _audio?.PlaySwarmRise(); break;
             }
         }
     }

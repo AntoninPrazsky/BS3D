@@ -9,7 +9,13 @@ namespace Prazsky.Core.Render
         ConfettiPuff,
 
         /// <summary>The big top's jets of cold sparks, for as long as they burn.</summary>
-        SparkJets
+        SparkJets,
+
+        /// <summary>The cavern's crystals ringing as they flare.</summary>
+        CrystalRing,
+
+        /// <summary>The cavern's fireflies leaving in a swarm and climbing.</summary>
+        SwarmRise
     }
 
     /// <summary>A sound a show makes at a second of its clock: the backdrop says when, and the host plays it.</summary>

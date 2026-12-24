@@ -28,15 +28,18 @@ namespace Prazsky.Core.Render
         private Task<CavernMeshes.Arrays> _fineBuild, _coarseBuild;
         private CavernMeshes _fine, _coarse;
 
-        //The beams a won level sends from crystal to crystal (#1402, CavernBeams): the same at every detail
-        private Task<(CavernBeamVertex[] Vertices, int[] Indices)> _beamsBuild;
-        private CavernMeshes.Mesh _beams;
+        //The beams a won level sends from crystal to crystal and the fireflies it sets off (#1402, CavernBeams, CavernSwarm): the
+        //same at every detail, an ordinary show's at the front of each buffer
+        private Task<(CavernBeamVertex[] Vertices, int[] Indices, int Ordinary)> _beamsBuild;
+        private Task<(CavernFlyVertex[] Vertices, int[] Indices, int Ordinary)> _swarmBuild;
+        private CavernMeshes.Mesh _beams, _swarm;
+        private int _ordinaryBeams, _ordinaryFlies;
 
         private readonly Effect _effect;
         private readonly EffectTechnique _rock, _rockReduced, _rockMirrored, _formation, _formationReduced, _formationMirrored,
-            _crystal, _crystalMirrored, _glowworm, _shaft, _beam, _depth;
+            _crystal, _crystalMirrored, _glowworm, _shaft, _beam, _fly, _depth;
         private readonly EffectParameter _viewProjection, _cameraPosition, _time, _viewportSize, _lightPosition, _lightColor,
-            _lightCount, _reflection, _reflectionAvailable, _glowwormPixels, _crystalFlare, _beamSeconds, _beamLevel;
+            _lightCount, _reflection, _reflectionAvailable, _glowwormPixels, _glowwormLevel, _glowwormTurn, _crystalFlare, _showSeconds, _beamLevel;
 
         private const int MAX_LIGHTS = 12;
         private readonly Vector4[] _lightPositions = new Vector4[MAX_LIGHTS];
@@ -102,6 +105,7 @@ namespace Prazsky.Core.Render
             _glowworm = _effect.Techniques["Glowworm"];
             _shaft = _effect.Techniques["Shaft"];
             _beam = _effect.Techniques["Beam"];
+            _fly = _effect.Techniques["Firefly"];
             _depth = _effect.Techniques["Depth"];
 
             _viewProjection = _effect.Parameters["ViewProjection"];
@@ -114,8 +118,10 @@ namespace Prazsky.Core.Render
             _reflection = _effect.Parameters["Reflection"];
             _reflectionAvailable = _effect.Parameters["ReflectionAvailable"];
             _glowwormPixels = _effect.Parameters["GlowwormPixels"];
+            _glowwormLevel = _effect.Parameters["GlowwormLevel"];
+            _glowwormTurn = _effect.Parameters["GlowwormTurn"];
             _crystalFlare = _effect.Parameters["CrystalFlare"];
-            _beamSeconds = _effect.Parameters["BeamSeconds"];
+            _showSeconds = _effect.Parameters["ShowSeconds"];
             _beamLevel = _effect.Parameters["BeamLevel"];
 
             ApplyParameters();
@@ -156,8 +162,20 @@ namespace Prazsky.Core.Render
                 {
                     var clock = System.Diagnostics.Stopwatch.StartNew();
                     var beams = CavernBeams.Join(placed.Result);
-                    Console.WriteLine($"[cavern] {beams.Count} beams joined off the frame in {clock.ElapsedMilliseconds} ms");
-                    return CavernBeams.Build(beams);
+                    int ordinary = CavernBeams.OrdinaryCount(beams);
+                    Console.WriteLine($"[cavern] {ordinary} beams joined off the frame in {clock.ElapsedMilliseconds} ms, {beams.Count} for a finished chapter");
+                    (CavernBeamVertex[] vertices, int[] indices) = CavernBeams.Build(beams);
+                    return (vertices, indices, ordinary);
+                }, TaskScheduler.Default);
+
+                _swarmBuild = _chamberBuild.ContinueWith(placed =>
+                {
+                    var clock = System.Diagnostics.Stopwatch.StartNew();
+                    var flies = CavernSwarm.Release(placed.Result);
+                    int ordinary = CavernSwarm.OrdinaryCount(flies);
+                    Console.WriteLine($"[cavern] {ordinary} fireflies' flights laid off the frame in {clock.ElapsedMilliseconds} ms, {flies.Count} for a finished chapter");
+                    (CavernFlyVertex[] vertices, int[] indices) = CavernSwarm.Build(flies);
+                    return (vertices, indices, ordinary);
                 }, TaskScheduler.Default);
             }
 
@@ -336,8 +354,32 @@ namespace Prazsky.Core.Render
         /// <summary>The celebration's second, 0 with none on.</summary>
         private float Show => Services.Celebration.RunsIn(SceneKind.Cavern) ? Services.Celebration.Seconds : 0f;
 
+        //The choreography of the show that is on, or of an ordinary win's with none, which is at rest at 0
+        private CavernCelebration Lit => new(Services.Celebration.Grand);
+
         /// <inheritdoc/>
-        public override float CelebrationSeconds(bool grand) => CavernCelebration.Length;
+        public override float CelebrationSeconds(bool grand) => new CavernCelebration(grand).Length;
+
+        /// <inheritdoc/>
+        public override CelebrationCue[] CelebrationCues(bool grand) => grand ? GRAND_CUES : CUES;
+
+        //When the show sounds: the crystals ring as they flare and the swarm is heard as it leaves, and both once more with a
+        //finished chapter's second wave
+        private static readonly CelebrationCue[] CUES =
+        {
+            new(0f, CelebrationSound.CrystalRing),
+            new(SWARM_CUE_SECONDS, CelebrationSound.SwarmRise),
+        };
+
+        private static readonly CelebrationCue[] GRAND_CUES =
+        {
+            CUES[0], CUES[1],
+            new(CavernCelebration.WAVE_SECONDS, CelebrationSound.CrystalRing),
+            new(CavernCelebration.WAVE_SECONDS + SWARM_CUE_SECONDS, CelebrationSound.SwarmRise),
+        };
+
+        //How long after the ring the swarm is heard: the most of it is in the air by then, and the strike of the ring is over
+        private const float SWARM_CUE_SECONDS = 0.5f;
 
         /// <summary>
         /// The breath of cluster <paramref name="index"/> at <paramref name="time"/>, and its flare: <c>Cavern.fx</c>'s
@@ -345,7 +387,7 @@ namespace Prazsky.Core.Render
         /// the light a cluster throws swells with the glow in its prisms.
         /// </summary>
         private float Pulse(CavernCluster cluster, int index, float time) =>
-            ClusterPulse(_config.Crystals, cluster, index, time, CavernCelebration.Flare(Show));
+            ClusterPulse(_config.Crystals, cluster, index, time, Lit.Flare(Show));
 
         /// <summary>The breath of cluster <paramref name="index"/> at <paramref name="time"/> on <paramref name="crystals"/>' speed
         /// (<see cref="Pulse"/>): the Potato path's lamps take it too, and never a flare.</summary>
@@ -379,7 +421,7 @@ namespace Prazsky.Core.Render
 
         private void PushLights(CavernChamber chamber, float time)
         {
-            float flare = CavernCelebration.Flare(Show);
+            float flare = Lit.Flare(Show);
             int count = Math.Min(chamber.Clusters.Count, MAX_LIGHTS);
             for (int k = 0; k < count; k++)
             {
@@ -419,9 +461,9 @@ namespace Prazsky.Core.Render
 
         /// <summary>
         /// Draws the hall: first the mirrored hall into the lake's reflection, then the formations and the rock (opaque,
-        /// writing depth), the crystals over them (translucent), the glowworms, the shafts and a celebration's beams (added).
-        /// Everything animated runs off the frame's wall-clock time, so the cave keeps living while the simulation is paused,
-        /// and the beams off the celebration's clock.
+        /// writing depth), the crystals over them (translucent), the glowworms, the shafts and a celebration's beams and
+        /// fireflies (added). Everything animated runs off the frame's wall-clock time, so the cave keeps living while the
+        /// simulation is paused, and the celebration off its own clock.
         /// </summary>
         public override void Draw(in SceneFrame frame)
         {
@@ -433,9 +475,12 @@ namespace Prazsky.Core.Render
             _time.SetValue(frame.Time);
             PushLights(chamber, frame.Time);
             float show = Show;
-            _crystalFlare.SetValue(CavernCelebration.Flare(show));
-            _beamSeconds.SetValue(show);
-            _beamLevel.SetValue(CavernCelebration.Beams(show));
+            CavernCelebration lit = Lit;
+            _crystalFlare.SetValue(lit.Flare(show));
+            _showSeconds.SetValue(show);
+            _beamLevel.SetValue(lit.Beams(show));
+            _glowwormLevel.SetValue(lit.Worms(show));
+            _glowwormTurn.SetValue(lit.WormsTurn(show));
 
             //Low gives the mirror up (its reduced program, SceneDetail): the lake reads a dark ramp and the clusters' glints
             bool mirrored = _fullDetail && (Layers & CavernLayer.Reflection) != 0 && DrawReflection(meshes, chamber, camera, viewport);
@@ -524,13 +569,24 @@ namespace Prazsky.Core.Render
                 meshes.Shafts.Draw(_graphicsDevice);
             }
 
-            //The beams of a won level (#1402), here and in the mirror's pass alike, which is what puts them in the lake. Drawn
-            //with the hall they are behind the arena, and are only ever there: CavernBeams.KEEP_OFF
-            if (Show > 0f && (Layers & CavernLayer.Crystals) != 0 && Beams() is CavernMeshes.Mesh beams)
+            //The beams of a won level and its fireflies (#1402), here and in the mirror's pass alike, which is what puts them in the
+            //lake. Drawn with the hall they are behind the arena, and are only ever there: CavernBeams.KEEP_OFF, CavernSwarm.OutOfTheWay
+            float show = Show;
+            if (show <= 0f) return;
+
+            bool grand = Services.Celebration.Grand;
+            if (show < Lit.LightsEnd && (Layers & CavernLayer.Crystals) != 0 && Beams() is CavernMeshes.Mesh beams)
             {
                 _effect.CurrentTechnique = _beam;
                 _effect.CurrentTechnique.Passes[0].Apply();
-                beams.Draw(_graphicsDevice);
+                beams.Draw(_graphicsDevice, grand ? beams.PrimitiveCount : _ordinaryBeams * CavernBeams.TRIANGLES_PER_BEAM);
+            }
+
+            if ((Layers & CavernLayer.Glowworms) != 0 && Swarm() is CavernMeshes.Mesh swarm)
+            {
+                _effect.CurrentTechnique = _fly;
+                _effect.CurrentTechnique.Passes[0].Apply();
+                swarm.Draw(_graphicsDevice, grand ? swarm.PrimitiveCount : _ordinaryFlies * CavernSwarm.TRIANGLES_PER_FLY);
             }
         }
 
@@ -539,11 +595,23 @@ namespace Prazsky.Core.Render
         {
             if (_beamsBuild != null)
             {
-                (CavernBeamVertex[] vertices, int[] indices) = _beamsBuild.GetAwaiter().GetResult();
+                (CavernBeamVertex[] vertices, int[] indices, _ordinaryBeams) = _beamsBuild.GetAwaiter().GetResult();
                 _beams = CavernMeshes.Mesh.Of(_graphicsDevice, CavernBeamVertex.Declaration, vertices, indices);
                 _beamsBuild = null;
             }
             return _beams;
+        }
+
+        //And the swarm's, the same way; null for a hall with no way up to its vault
+        private CavernMeshes.Mesh Swarm()
+        {
+            if (_swarmBuild != null)
+            {
+                (CavernFlyVertex[] vertices, int[] indices, _ordinaryFlies) = _swarmBuild.GetAwaiter().GetResult();
+                _swarm = CavernMeshes.Mesh.Of(_graphicsDevice, CavernFlyVertex.Declaration, vertices, indices);
+                _swarmBuild = null;
+            }
+            return _swarm;
         }
 
         /// <summary>
@@ -715,7 +783,7 @@ namespace Prazsky.Core.Render
             }
 
             CavernChamber chamber = Chamber;
-            float flare = CavernCelebration.Flare(Show);
+            float flare = Lit.Flare(Show);
             int count = 0;
             for (int k = 0; k < chamber.Clusters.Count && count < max; k++)
             {
@@ -737,6 +805,7 @@ namespace Prazsky.Core.Render
             _fine?.Dispose();
             _coarse?.Dispose();
             _beams?.Dispose();
+            _swarm?.Dispose();
             _reflectionTarget?.Dispose();
         }
     }
