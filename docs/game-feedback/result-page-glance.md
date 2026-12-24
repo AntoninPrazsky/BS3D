@@ -14,7 +14,7 @@ While the picture is sharp the page's camera turns on the front end's wide orbit
 - **Folded into the orbit's target before the release blend**, so the first seconds, while the page is still easing off the gun's pose, are not yanked upward too.
 - Smoothstep at both ends: a linear rise starts with a lurch, which reads as the frame being dragged rather than somebody looking.
 
-The fireworks themselves are in [The victory fireworks](victory-fireworks.md). ⚠ The big top's show is timed to this look up ([A won level](../scenes/circus.md#a-won-level-1401)): its crown is in the frame from about 3.4 to 8 s of the show, and a change to `GLANCE_RISE` or `GLANCE_HOLD` moves that under it.
+The fireworks themselves are in [The victory fireworks](victory-fireworks.md). ⚠ The big top's show and the cavern's are timed to this look up ([the one](../scenes/circus.md#a-won-level-1401), [the other](../scenes/cavern.md#a-won-level-1402)): the crown and the vault are in the frame from about 3.4 to 8 s of the show, and a change to `GLANCE_RISE` or `GLANCE_HOLD` moves that under both.
 
 ## The wandering lens (#1300)
 

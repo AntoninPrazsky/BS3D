@@ -27,7 +27,7 @@ The eleventh `SceneKind`, one of the sky-replacing scenes ([The sky-replacing fa
 
 ## Drawing it (`Cavern.fx`)
 
-`CavernBackdrop.Draw` draws the mirrored hall into the lake's reflection, then the formations and the rock (opaque and depth-writing; the formations first, so the shell behind them is rejected before it is shaded), the crystals (translucent), the glowworms and the shafts (added).
+`CavernBackdrop.Draw` draws the mirrored hall into the lake's reflection, then the formations and the rock (opaque and depth-writing; the formations first, so the shell behind them is rejected before it is shaded), the crystals (translucent), the glowworms and the shafts, and in a [won level](#a-won-level-1402) its beams and its fireflies (added).
 
 - **Under supersampling the hall is shaded at the display's resolution** into a target of its own and scaled up (`DrawsAtDisplayResolution`, #155), which for meshes is a target **with a depth buffer and four samples** (`DisplayResolutionDepth`, `DisplayResolutionMultiSampleCount`), so the stalactites' silhouettes keep the edges supersampling would have given them. At `ssaa` 1 (Low, Medium) the hall draws straight into the scene target, multisampled like everything else there, and its depth is the scene's.
 - **The lake is not a mesh.** Every surface under the waterline shades itself as seen through the water (`SeenThroughWater`): the view ray crosses the surface on its way down, so the pixel is the surface's reflection over what the water lets through of the bed. With no water plane nothing fights the bed for depth along a shoreline, and the shore is continuous by construction: at the waterline the bed's colour and its reflection meet. Deep water does not shade the bed at all (a data branch on the path's optical depth).
@@ -62,6 +62,32 @@ The arena draws after the backdrop. When the hall was shaded into the display-re
 
 - **The nearest clusters light the island, the gun and the balls** through the scene lights on the instanced effect (`SceneRenderer.CavernArenaLights`, [Scene point lights](../rendering/scene-lights.md)): every cluster within 130 of the axis, four at most so a blast's flash always finds a slot, on the breath its prisms glow on. `CavernCrystalConfig.ArenaLight` scales them; 0 keeps the arena on the rig alone.
 - **The rig** (`CavernLightingConfig`) is dim and cool, the ground bounce carrying the lake's teal up onto the island's underside.
+
+## A won level (#1402)
+
+A win here is the cave's own show in place of [the fireworks](../game-feedback/victory-fireworks.md), which belong under a sky: the crystals flare, beams of white light run along the shore from crystal to crystal and open into the spectrum, and a swarm of fireflies climbs from round the crystals and out of the cracks to the vault, where its lights go out among the glowworms. `CavernCelebration` is its timeline, on the clock and the choice it shares with [the big top's](circus.md#a-won-level-1401).
+
+| Second | What |
+|---|---|
+| 0 to 0.35 | The impulse: every cluster's glow, and the light it throws on the hall and the arena, to `CRYSTAL_FLARE` 3.2 of a breath's top; then settling to half of that |
+| 0.16 to 0.75 | The beams leave, each 0.45 s on its way and open 1.1 s later |
+| 0.12 to 2.3 | The fireflies leave, most of them in the first half second; each climbs for 4.6 to 7 s |
+| 4.2 to 7.4 | The beams and the crystals go back to rest |
+| 4.7 to 12.2 | The fireflies settle on the vault one by one, turn from gold to the glowworms' colour and go out over 1.2 to 3 s each |
+
+The glowworms stay where they are, shine up to 1.9 times as bright and breathe faster (⚠ by a whole number of breaths, or their light would jump as the show ends). **A finished chapter** is held 3 s longer (15.2 s), with a second flare at 3 s, up to six more beams and a second wave of the swarm.
+
+- **The two halves are for the two lenses.** The one beside the gun ends about 32 degrees over the horizon and sees the shore, so the beams are there and early; the result page's [look up](../game-feedback/result-page-glance.md) has the vault in its frame from about 3.4 to 9 s, which is when the swarm arrives, and every other stream of it goes to the vault over the arena.
+- ⚠ **Both are drawn with the hall (`DrawHall`), behind the arena, and may therefore never be in front of it.** That is what puts them in the lake: the mirror draws the hall. So no beam comes nearer the axis than `CavernBeams.KEEP_OFF` (56, over `ARENA_AIR_RADIUS`): a lens that watches a win stands inside that cylinder with the island, and nothing outside it can be between the two. A firefly has the same rule with a lid, over `CavernSwarm.ABOVE_ARENA` (42) it may fly anywhere. `CavernCelebrationTests` holds both in many halls; the hall is rolled at each launch.
+- **The flare goes through the one pulse**, which is written twice: `CrystalPulse` in `Cavern.fx` (the prisms) and in `CavernBackdrop` (the light they throw), held together by `ShaderConstantAgreementTests`. ⚠ The light is paler the brighter it is (`FLARE_PALE`, `ARENA_FLARE_PALE`): at its own saturation the columns and the island's drum went flat magenta.
+- **A beam** (`CavernBeams`) is a strip turned to the lens with seven colours in it that leave the crystal together, white, and part on the way. Each has a channel at nothing, or the tonemap brings all three up and the spectrum comes out white (#612). ⚠ A wider spread than `BEAM_DISPERSION` 0.025 turned beams into rainbow banners. Pairs of clusters are chosen by how much still empty shore they fill over the island's rim; even so about one bearing in eight round the hall shows little or no beam (12 % over ten halls), which is what the cracks' fireflies are for.
+- **A firefly** (`CavernSwarm`) flies a fixed curve in a spiral, a function of the show's second (`At`, and `FlyAt` in the shader), so nothing is simulated or uploaded: one static buffer, one draw a pass. They go in **streams**, all of one turning the same way round: spread evenly they were a mist of points. Three streams from each cluster and one from each of `CRACKS` 18 places round the wall, so there is a stream on every side.
+- ⚠ **Its size and its trail's longest are in pixels**, as the glowworms' are (#958), and the trail is a strip of five rows that follows the way it came: a straight streak made darts of them. ⚠ The rows are turned as one once the trail is shorter than the spot: each turned to its own bit of the way, the strip of a firefly coming to a stand folded, and its round spot was a wedge that snapped round when it stopped.
+- **The caps are the buffers**: 14 beams of 16 quads (20 in a finished chapter), 2200 fireflies of 12 triangles (3800). Laid off the frame with the hall (`[cavern] N fireflies' flights laid …`, 0.4 to 1 s of a worker); a show asked for before they are ready waits for them, as the hall's first frame does.
+- **Low draws no mirror, so nothing of it is in the lake there** but the clusters' glints.
+- **What it costs** (GTX 1650 SUPER, 1920 x 1080, `fpscap=400`, a real win on level 42 timed second by second, rest just before it against the dearest second after): Low 4.9 to 5.8 ms, Medium 7.6 to 8.8, High 10.6 to 11.3. That is with the result page and its cup, which come up in the same seconds; under a held play lens with no page a finished chapter's show costs High about 0.2 ms. ⚠ **Time a win, not `celebrate` at a launch**: the first five or six seconds of a run are up to 2 ms dearer with no show at all, and the show begins inside them.
+
+Its two sounds are in [The sound effects](../game-feedback/sound-effects.md#the-caverns-celebration-1402). To see it without winning: `level=42 celebrate` from the play camera, `level=42 result celebrate` under the result page, `blockdone` with either for a finished chapter's (⚠ not `level=41`, which opens on the chapter's intro). The lake with both in it: `campos=20,-8,44 camtarget=-40,-24,-90 fov=60`. The Potato path keeps the fireworks, and so does the cave with the Scenery row off.
 
 ## The gems and the glowworms (#1374)
 

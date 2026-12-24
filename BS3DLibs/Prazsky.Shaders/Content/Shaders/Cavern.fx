@@ -892,7 +892,9 @@ FlyOutput FlyVS(FlyInput input)
     float2 half2 = 0.5 * ViewportSize;
     float2 nose = head.xy / head.w * half2;
     float radius = GlowwormPixels * FLY_SIZE * input.Swirl.w;
-    float len = length(FlyPixel(input, t - FLY_TRAIL_SECONDS, lift, half2) - nose);
+    float2 chord = FlyPixel(input, t - FLY_TRAIL_SECONDS, lift, half2) - nose;
+    float len = length(chord);
+    chord = len > 0.01 ? chord / len : float2(1.0, 0.0);
     float longest = radius * FLY_TRAIL_MAX;
     float ago = FLY_TRAIL_SECONDS * min(1.0, longest / max(len, 0.01));
     len = min(len, longest);
@@ -902,10 +904,11 @@ FlyOutput FlyVS(FlyInput input)
     float row = saturate(input.Corner.y);
     float2 here = FlyPixel(input, t - ago * row, lift, half2);
     float2 back = FlyPixel(input, t - ago * (row + 0.12), lift, half2) - FlyPixel(input, t - ago * (row - 0.12), lift, half2);
-    float run = length(back);
-    back = run > 0.01 ? back / run : float2(1.0, 0.0);
-
     float reach = radius * FLY_EDGE;
+
+    //Every row across the one line where the trail is no longer than the spot is wide: each turned to its own bit of the way, the
+    //rows of a firefly coming to a stand folded over one another, and its round spot was a wedge that snapped round as it stopped
+    back = normalize(lerp(chord, back / max(length(back), 1e-4), saturate(len / reach - 1.0)) + chord * 1e-3);
     float cap = input.Corner.y < 0.0 ? -reach : (input.Corner.y > 1.0 ? reach : 0.0);
     float across = input.Corner.x * reach;
     here += back * cap + float2(-back.y, back.x) * across;

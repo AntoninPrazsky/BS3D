@@ -146,6 +146,15 @@ The tent's [own show](../scenes/circus.md#a-won-level-1401) has two sounds and n
 - **Under the fanfare, which owns the moment**: `SPARK_JETS_VOLUME` 0.42, `CONFETTI_PUFF_VOLUME` 0.55. Unplaced: the jets stand all round the tub, and the crown is straight overhead.
 - **Checked by `CircusShowSynthTests`**: 94.6 % of the jets' energy and 88.3 % of the puff's at 300-4000 Hz, 0.01 % and 0.65 % above 5 kHz; the jets even while they burn, fading after, and exactly as long as the show burns them.
 
+### The cavern's celebration (#1402)
+
+The cave's [own show](../scenes/cavern.md#a-won-level-1402) has two sounds, played off its clock as the tent's are: the crystals ringing as they flare (`PlayCrystalRing`, 3.2 s, at the impulse) and the swarm climbing (`PlaySwarmRise`, 4.6 s, half a second after it); a finished chapter has both again with its second wave. `CavernShowSynth`, pure arithmetic with tests.
+
+- **The ring is struck glass**: seven strikes from A4 up to E6 over the 0.72 s in which the beams leave the crystals, each with a goblet's partials (1, 2.32, 4.25), every one a pair 1.7 Hz apart. That slow beat is what says crystal; the game's bells and mallets have none.
+- **The swarm is a flutter, not a glitter**: ninety soft purrs of 0.1 to 0.34 s, each a note with a wing's tremolo in it (24 to 38 Hz), thickest at the start, thinning, and rising as the fireflies do. ⚠ No noise in it, for the same reason the tent's sizzle has as little as it can.
+- **Both are in A major and never re-pitched**: the victory recording's key and the star chimes', which sound over them. `CRYSTAL_RING_VOLUME` 0.55, `SWARM_RISE_VOLUME` 0.38, under the fanfare; unplaced, since the crystals stand all round the lake.
+- **Checked by `CavernShowSynthTests`**: all of both sounds' energy at 300-4000 Hz and none above 5 kHz; each strike a rise of its own note at its own second; the swarm's thirds falling 0.167, 0.079, 0.049 RMS while its centre climbs from 890 to 1239 Hz; the same two sounds at a fifth of their pitch put 1.0 and 3.8 % in the band and fail the threshold.
+
 ### The weather's one-shots (#219, #223)
 
 The storm's **thunder** and the volcano's **boom** are baked in `ProceduralAudio` and fired by `Game/Audio/SceneEventSounds.cs`, ticked from `BS3DGame.Update` right after the bed. They are the first sounds that answer nothing the player did; the design and figures are in "The storm" in `docs/scenes.md`.
