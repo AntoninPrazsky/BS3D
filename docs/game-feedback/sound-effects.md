@@ -35,7 +35,7 @@ Layered like a discharge, each part in its own band: a **boom** (a 150 to 60 Hz 
 
 ### The release
 
-The lattice's snap, then the freed balls popping away in a quick rising run: six **band-passed noise pops, not tones**, because the theme transposes itself per pass and a melodic run in any fixed key would land wrong against half of them. The run rises and accelerates slightly (release reads as reward). Scaled by the group's size and a shade deeper as it grows, capped at 15 balls. The landing tone stays blind to what came loose and a plain attach plays only the thunk.
+The lattice's snap, then the freed balls popping away in a quick rising run: six **band-passed noise pops, not tones**, because the level music changes key from piece to piece and a melodic run in any fixed key would land wrong against most of them. The run rises and accelerates slightly (release reads as reward). Scaled by the group's size and a shade deeper as it grows, capped at 15 balls. The landing tone stays blind to what came loose and a plain attach plays only the thunk.
 
 ### Ice breaking (#329)
 

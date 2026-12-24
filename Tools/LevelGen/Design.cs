@@ -67,18 +67,16 @@ namespace BS3D.Tools.LevelGen
         public int Hollow;
 
         /// <summary>
-        /// Which composition the level plays, written into <c>Level.Music</c> — and it is a property of
-        /// the <b>block</b> rather than of the design: every level of a block names the same piece, so
-        /// the music changes when the chapter does and not when the level does (#194).
+        /// The music the level plays, written into <c>Level.Music</c>: a family of recordings in <c>Game/Music</c>, and
+        /// a property of the <b>block</b> rather than of the design. Every level of a block names the same family, so
+        /// the family changes when the chapter does (#194), and each level plays the recording at its place in it
+        /// (#1200).
         /// <para>
         /// Left null a level hands the choice to the set's own positional rotation
         /// (<c>GameMusic.SetTheme</c>'s fallback, the level's index over the families on disk), which is what every level did
         /// before this — and which is exactly why the order could not be rearranged without silently
-        /// rescoring the campaign. Naming it pins it. An unknown spelling falls back to that same
-        /// rotation rather than throwing, so a typo here is a level that quietly plays the wrong piece:
-        /// the five names are <c>pulse</c>, <c>bohemia</c>, <c>nocturne</c>, <c>mural</c> (#264's
-        /// bass-led groove, which replaced the polka) and <c>ember</c> (#163's rock ballad, which the
-        /// Coil took in #207).
+        /// rescoring the campaign. Naming a family pins it. An unknown spelling falls back to that same
+        /// rotation rather than throwing, so a typo here is a level that quietly plays the wrong music.
         /// </para>
         /// </summary>
         public string Music;

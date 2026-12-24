@@ -14,22 +14,22 @@ namespace BS3D.Screens
 {
     /// <summary>
     /// The Jukebox (#704, in Extras): every recording the game plays, grouped by the chapter that plays it, on the About
-    /// page's visualizer. A level plays one recording of its chapter's family a time and the family rotates, so most of a
-    /// chapter's music is never heard in a normal run; this is the one place to hear all of it.
+    /// page's visualizer. A level plays the one recording at its place in its chapter (#1200), so in play each is heard
+    /// only under the levels that stand at that place; this is the one place to pick any of them.
     /// <para>
     /// <b>The owner's answers:</b> all the music the game has, whatever the player has unlocked ("the Jukebox plays all
     /// the music available in the game"); the recording playing loops until the player picks another or leaves the page
     /// (#899: "play all the time until the user switches manually to another one or leaves the Jukebox"), so
     /// <see cref="RecordingPlayer"/> never moves on by itself - Next and Previous walk the list, across chapters, round
     /// to the first after the last. The chapters come in campaign order, each
-    /// named as the level set names it, its family's main theme first and the variants after (the order
-    /// <see cref="GameMusic"/> keeps); the front end's and the pause's loops close the list as "Menus". A family no
+    /// named as the level set names it, its family's recordings in the order its chapter plays them
+    /// (<see cref="MusicOrder"/>); the front end's and the pause's loops close the list as "Menus". A family no
     /// chapter plays would follow as its own group.
     /// </para>
     /// <para>
     /// Two columns: the chapters on the left, the chosen chapter's recordings on the right over
-    /// the visualizer, the now-playing line and the player's buttons, in that order — so the pad walks fifteen chapters
-    /// and ten recordings, not a scroller of a hundred and forty. Picking a chapter shows its recordings; picking a
+    /// the visualizer, the now-playing line and the player's buttons, in that order — so the pad walks the chapters and
+    /// one chapter's recordings, not one scroller of every recording. Picking a chapter shows its recordings; picking a
     /// recording plays it. Leaving the page stops it, and the game's own music, which stepped aside, comes back.
     /// </para>
     /// <para>

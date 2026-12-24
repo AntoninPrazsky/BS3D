@@ -68,14 +68,14 @@ namespace Prazsky.BS3D.Levels
         public SceneKind? Scene { get; set; }
 
         /// <summary>
-        /// Which composition this level plays (#120) — <c>"pulse"</c>, <c>"bohemia"</c>, <c>"nocturne"</c>,
-        /// <c>"mural"</c> or <c>"ember"</c>. Null, which is the normal case, leaves it to the set's own
-        /// rotation: a level's position picks the piece, so a set has variety without a single file having
-        /// to say anything. Name one only to pin it.
+        /// The music this level plays (#486): a family of recordings in the game's <c>Music</c> folder
+        /// (<c>"bloom"</c>), of which a level plays the one at its place in its chapter (#1200), or one recording by
+        /// its file's stem (<c>"ember-punk-03"</c>), which pins it. Null leaves the family to the set, where the
+        /// level's index picks it; every level of the shipped set names one.
         /// <para>
         /// A string rather than an enum on purpose: the music lives in the game executable and this format is
         /// the shared library's, so the name is a parse key exactly as a scene's is
-        /// (<c>GameMusic.ThemeFor</c>), and an unknown spelling falls back rather than throwing.
+        /// (<c>GameMusic.SetTheme</c>), and an unknown spelling falls back rather than throwing.
         /// </para>
         /// </summary>
         [JsonPropertyName("music")]
