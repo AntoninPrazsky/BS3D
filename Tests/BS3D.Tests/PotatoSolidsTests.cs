@@ -82,6 +82,9 @@ namespace BS3D.Tests
                         float radius = MathF.Sqrt(p.X * p.X + p.Z * p.Z);
                         if (radius < SceneColliders.CLEAR_RADIUS || radius > MathF.Min(solids.GroundReach, SceneColliders.FAR_RADIUS)) continue;
 
+                        //Under the pond there is no bed (#1412, WaterTests)
+                        if (kind == SceneKind.Meadow && MeadowPath.PondShore(p.X, p.Z, new MeadowSceneConfig()) < 0f) continue;
+
                         float off = solids.Ground(p.X, p.Z) - p.Y;
                         bool overNear = MathF.Abs(p.X) <= near.Extent && MathF.Abs(p.Z) <= near.Extent;
                         asked++;

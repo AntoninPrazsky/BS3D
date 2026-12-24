@@ -70,6 +70,10 @@ namespace Prazsky.Core.Render
         //The sun's shafts (#1340), null on a phone (GraphicsSupport.SunShafts)
         private readonly SunShafts _shafts;
 
+        //The balls that fall into the pond (#1412)
+        private readonly WaterSplashes _splashes = new();
+        private readonly SplashRenderer _splashRenderer;
+
         //The camera grid's vertices a side and its extent: internal because the planting seats a bench's feet on the ground it draws
         internal const int MEADOW_GRID_N = 220;
         internal const float MEADOW_EXTENT = 1200f;
@@ -125,6 +129,8 @@ namespace Prazsky.Core.Render
 
             if (GraphicsSupport.SunShafts)
                 _shafts = new SunShafts(_graphicsDevice, content.Load<Effect>("Shaders/SunShafts"), _meadowConfig.Shafts);
+
+            _splashRenderer = new SplashRenderer(_graphicsDevice, content, SPLASH_WHITE, _meadowConfig.HorizonHazeDistance);
 
             _bladeSwardParam = _meadowEffect.Parameters["BladeSward"];
             _flowerStandParam = _meadowEffect.Parameters["FlowerStand"];
@@ -396,12 +402,19 @@ namespace Prazsky.Core.Render
         /// The water in the cut (#892): a surface of its own at the water's level, after the planting so a reed's foot is
         /// under it, blended over the cut's bed and reading the depth without writing it, so the banks hide its edge. The
         /// effect still holds this frame's camera, sky and clouds from <see cref="Draw"/>. It lies below everything in the arena
-        /// and the lens is over it, so it is never in front of the gun or the cluster: all of it goes with the setting.
+        /// and the lens is over it, so it is never in front of the gun or the cluster: all of it goes with the setting. The rings of
+        /// the balls that went in (#1412) are laid on it, the banks hiding their edge as they hide the water's; the crowns stand over
+        /// it, before or after the arena by the side they stand on.
         /// </summary>
         public override void DrawGrounded(in SceneFrame frame, GroundedPart part)
         {
-            if (part == GroundedPart.BeforeArena || _patch == null || (Layers & MeadowLayer.Water) == 0) return;
+            if (_patch == null || (Layers & MeadowLayer.Water) == 0) return;
+            if (part != GroundedPart.BeforeArena) DrawWater(frame);
+            _splashRenderer.DrawCrowns(frame, _splashes, surface: null, part);
+        }
 
+        private void DrawWater(in SceneFrame frame)
+        {
             _graphicsDevice.BlendState = BlendState.AlphaBlend;
             _graphicsDevice.DepthStencilState = DepthStencilState.DepthRead;
             _graphicsDevice.RasterizerState = RasterizerState.CullNone;
@@ -409,7 +422,38 @@ namespace Prazsky.Core.Render
             _patch.DrawWater(_graphicsDevice);
             _graphicsDevice.DepthStencilState = DepthStencilState.Default;
             _graphicsDevice.RasterizerState = RasterizerState.CullCounterClockwise;
+
+            _splashRenderer.DrawRings(frame, _splashes, surface: null, Vector2.Zero);
         }
+
+        /// <inheritdoc/>
+        public override bool TryGetWater(out SceneWater water)
+        {
+            water = SceneWater.Pond(_meadowConfig);
+            return true;
+        }
+
+        /// <inheritdoc/>
+        public override void Splash(Vector3 at, float speed, float time) => _splashes.Add(at, speed, time);
+
+        /// <summary>The pond's: its level stands over the whole meadow's floor, so only inside its own round. The brook holds a ball in
+        /// sight and fades nothing (<see cref="SceneWater.Pond"/>).</summary>
+        public override bool TryGetSubmerge(out SubmergeFade fade)
+        {
+            (float x, float z) = MeadowPath.PondCentre(_meadowConfig);
+            fade = new SubmergeFade(MeadowCarve.PondWaterLevel(_meadowConfig), SUBMERGE_FADE, POND_BODY,
+                new Vector2(x, z), _meadowConfig.PondRadius * MeadowPath.POND_OUTLINE_MAX, Within: true);
+            return true;
+        }
+
+        //About as deep as the pond's murk lets a thing be seen (POND_MURK in Meadow.fx)
+        private const float SUBMERGE_FADE = 1f;
+
+        /// <summary>The pond water's own dark body, <c>POND_BODY</c> in <c>Meadow.fx</c>.</summary>
+        private static readonly Vector3 POND_BODY = new(0.035f, 0.05f, 0.045f);
+
+        /// <summary>Thrown water's own colour here: the brook's foam (<c>FOAM</c> in <c>Meadow.fx</c>).</summary>
+        private static readonly Vector3 SPLASH_WHITE = new(0.75f, 0.78f, 0.76f);
 
         /// <summary>
         /// Everything planted (#609), opaque and depth-writing after the grass, one instanced draw per bucket — the
@@ -454,6 +498,7 @@ namespace Prazsky.Core.Render
             _bees = null;
             _pollenEffect?.Dispose();
             _shafts?.Dispose();
+            _splashRenderer?.Dispose();
             _shadeTexture?.Dispose();
             _shadeTexture = null;
             _noShade?.Dispose();

@@ -7,7 +7,7 @@ namespace Prazsky.Core.Render
 {
     /// <summary>
     /// Draws a water's <see cref="WaterSplashes"/> (#1361): the ring each ball leaves on the surface and the small crown of drops it
-    /// throws up, by <c>Breakers.fx</c>, whose white water this is. Each of the three waters owns one, over its own clone of that
+    /// throws up, by <c>Breakers.fx</c>, whose white water this is. Each of the four waters owns one, over its own clone of that
     /// effect, so none leaves its light in another's slots; the cavern lays its rings itself, through <c>Cavern.fx</c>, for they
     /// bend its mirror.
     /// <para>
@@ -66,6 +66,7 @@ namespace Prazsky.Core.Render
 
         /// <summary>Lays the rings on the water of <paramref name="surface"/>, right after it is drawn and before anything stands in
         /// front of it.</summary>
+        /// <param name="surface">The water's waves, or null for water that lies still.</param>
         /// <param name="ringHole">The radius of the hole cut out of the water round the island, and the pool's inside it.</param>
         public void DrawRings(in SceneFrame frame, WaterSplashes splashes, SeaSurface surface, Vector2 ringHole)
         {
@@ -164,7 +165,9 @@ namespace Prazsky.Core.Render
                 if (part != GroundedPart.All && (part == GroundedPart.BeforeArena) != GroundedParts.StandsBeforeArena(splash.At, lens)) continue;
 
                 float age = frame.Time - splash.Time;
-                surface.Patch(new Vector2(splash.At.X, splash.At.Z), frame.Time, 1f + 1.5f * age, out Vector3 centre, out Vector4 lie);
+                Vector3 centre = splash.At;
+                Vector4 lie = Vector4.Zero;
+                surface?.Patch(new Vector2(splash.At.X, splash.At.Z), frame.Time, 1f + 1.5f * age, out centre, out lie);
                 if (Write(registers, count, splash, age, centre, lie, light, lens)) count++;
             }
             return count;

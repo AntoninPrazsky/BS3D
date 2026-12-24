@@ -62,7 +62,7 @@ It is **bass and nothing else**, and it is the fifth bake: an undriven sine boom
 
 ### A ball into the water (#1361)
 
-`PlaySplash(world, strength)` sounds where a ball goes into the sea, the lagoon or the cavern's lake, on the screen or off it. `WaterSplashSynth`, pure arithmetic with tests (`WaterSplashSynthTests`): a slap of noise at 500 Hz to 2.2 kHz a few hundredths long, then the plop, three bubbles each ringing as a sine whose pitch **climbs** (the first from 430 Hz), then the crown's drops falling back as seventeen thinning drips, 0.72 s in all.
+`PlaySplash(world, strength)` sounds where a ball goes into the sea, the lagoon, the cavern's lake or the meadow's pond, on the screen or off it. `WaterSplashSynth`, pure arithmetic with tests (`WaterSplashSynthTests`): a slap of noise at 500 Hz to 2.2 kHz a few hundredths long, then the plop, three bubbles each ringing as a sine whose pitch **climbs** (the first from 430 Hz), then the crown's drops falling back as seventeen thinning drips, 0.72 s in all.
 
 - **The climb is what says water**: a bubble rings higher as it nears the surface, and the same tone falling is a drum. The release is a run of dry pops, so the two are told apart when a cluster falls and drains into the lake.
 - 99.9 % of it lies in the 300 Hz to 4 kHz the owner's monitor speakers carry, and nothing above 5 kHz, where a splash of plain noise would be mostly hiss.

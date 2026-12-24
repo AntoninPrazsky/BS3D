@@ -1009,7 +1009,7 @@ namespace BS3D.Audio
         }
 
         /// <summary>
-        /// A ball going into the sea, the lagoon or the cavern's lake (#1361), spoken from where it went in, on the screen or off it:
+        /// A ball going into the sea, the lagoon, the cavern's lake or the meadow's pond (#1361), spoken from where it went in, on the screen or off it:
         /// the harder it strikes (<paramref name="strength"/>, 0 to 1), the louder and a shade the deeper. Under a landing's
         /// level: it answers a ball that has left the game. Balls going in together are one sound (<see cref="SPLASH_GAP_MILLISECONDS"/>).
         /// </summary>

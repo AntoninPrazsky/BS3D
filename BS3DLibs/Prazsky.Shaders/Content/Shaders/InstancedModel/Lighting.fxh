@@ -36,7 +36,7 @@ int SceneLightCount;
 //all take one side of the branch.
 float SceneLampHighlight = 1;
 
-//Submerge fade for anything sinking into a scene's water: the sea, the tropical lagoon and the cavern's lake (#1361,
+//Submerge fade for anything sinking into a scene's water: the sea, the tropical lagoon, the cavern's lake and the meadow's pond (#1361,
 //SceneRenderer.ApplySeaSubmerge); SeaFadeDepth <= 0 disables it in every other scene. The names are the sea's, which had it first.
 // A ball that misses falls past the platform into the water, and the opaque sea surface
 //hides it the instant it crosses - this fades it instead, blending its lit colour toward the deep-water tint
@@ -49,9 +49,10 @@ float SeaLevelY;
 float SeaFadeDepth;
 float3 SeaSubmergeTint;
 
-//Nearer the axis than this there is no water, whatever the height (#1361): the tropical island's drain reaches down past the
-//lagoon's level and stands in sand. 0 for water that lies everywhere under its level.
-float SeaDryRadius;
+//The circle the water ends at, for what lies under its level elsewhere is dry (#1361): xy its middle, z its radius squared, w 1
+//for water outside it (the lagoon, round a drain that stands in sand under its level; the sea and the lake, whose circle is
+//nothing) and -1 for water inside it (the meadow's pond, whose level stands over the whole meadow's floor, #1412)
+float4 SeaShore;
 
 //...and the fade is RELEASED as the LENS goes under with it (#159), by exactly the amount the tonemap's own
 //underwater murk arrives with. What the effect is for is a ball seen from ABOVE, through the surface: the water
@@ -111,9 +112,10 @@ float4 ApplySeaSubmerge(float4 shaded, float3 worldPosition)
         //`submerge` rather than applied after, so the colour and the alpha keep taking the SAME figure: this
         //output is premultiplied, and two fades that could disagree is exactly how a vanished surface starts
         //ADDING its colour instead of leaving.
+        float2 offShore = worldPosition.xz - SeaShore.xy;
         float submerge = saturate((SeaLevelY - worldPosition.y) / SeaFadeDepth)
             * (1.0 - SeaLensSubmerged)
-            * step(SeaDryRadius * SeaDryRadius, dot(worldPosition.xz, worldPosition.xz));
+            * step(0.0, (dot(offShore, offShore) - SeaShore.z) * SeaShore.w);
 
         shaded.rgb = lerp(shaded.rgb, SeaSubmergeTint, submerge) * (1.0 - submerge);
         shaded.a *= 1.0 - submerge;

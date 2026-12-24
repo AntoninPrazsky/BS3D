@@ -52,8 +52,8 @@ namespace Prazsky.Core.Render
 
         /// <summary>
         /// Pushes the submerge-fade uniforms of the scene's water onto the shared instancing effect, so a missed ball dims into
-        /// dark water rather than vanishing the instant it crosses the surface (#131): the sea's, the tropical lagoon's and the
-        /// cavern's lake's (#1361, <see cref="Backdrop.TryGetSubmerge"/>). A no-op (SeaFadeDepth = 0, which the shader gates the
+        /// dark water rather than vanishing the instant it crosses the surface (#131): the sea's, the tropical lagoon's, the
+        /// cavern's lake's and the meadow's pond's (#1361, <see cref="Backdrop.TryGetSubmerge"/>). A no-op (SeaFadeDepth = 0, which the shader gates the
         /// whole fade on) on every other scene. The mirror of <see cref="CloudField.ApplyTo"/>
         /// for a sea-specific uniform set the ball shader needs.
         /// </summary>
@@ -69,7 +69,7 @@ namespace Prazsky.Core.Render
 
         //The ball shader's own uniforms, looked up once for the effect the host hands over every frame
         private Effect _submergeEffect;
-        private EffectParameter _submergeLevel, _submergeDepth, _submergeTint, _submergeDryRadius, _submergeLens;
+        private EffectParameter _submergeLevel, _submergeDepth, _submergeTint, _submergeShore, _submergeLens;
 
         private void ApplySubmerge(Effect effect, SubmergeFade? water, float lensSubmerged)
         {
@@ -79,7 +79,7 @@ namespace Prazsky.Core.Render
                 _submergeLevel = effect.Parameters["SeaLevelY"];
                 _submergeDepth = effect.Parameters["SeaFadeDepth"];
                 _submergeTint = effect.Parameters["SeaSubmergeTint"];
-                _submergeDryRadius = effect.Parameters["SeaDryRadius"];
+                _submergeShore = effect.Parameters["SeaShore"];
                 _submergeLens = effect.Parameters["SeaLensSubmerged"];
             }
 
@@ -92,7 +92,7 @@ namespace Prazsky.Core.Render
             _submergeLevel.SetValue(fade.LevelY);
             _submergeDepth.SetValue(fade.Depth);
             _submergeTint.SetValue(fade.Tint);
-            _submergeDryRadius.SetValue(fade.DryRadius);
+            _submergeShore.SetValue(new Vector4(fade.Middle, fade.Radius * fade.Radius, fade.Within ? -1f : 1f));
             _submergeLens.SetValue(lensSubmerged);
         }
 
@@ -1447,8 +1447,8 @@ namespace Prazsky.Core.Render
         }
 
         /// <summary>
-        /// The water of a scene a ball can fall into (#1361): the sea's, the tropical lagoon's and the cavern's lake's, on the live
-        /// config and this launch's seed. False for every other scene. Asked when a level is built and again when the scene changes
+        /// The water of a scene a ball can fall into (#1361): the sea's, the tropical lagoon's, the cavern's lake's and the meadow's
+        /// pond's, on the live config and this launch's seed. False for every other scene. Asked when a level is built and again when the scene changes
         /// under one, never in a frame.
         /// </summary>
         public bool TryGetWater(SceneKind scene, out SceneWater water)

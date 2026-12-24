@@ -1013,7 +1013,7 @@ namespace Prazsky.Core.Render
         public override bool TryGetSubmerge(out SubmergeFade fade)
         {
             fade = new SubmergeFade(_tropicalConfig.Water.LevelY, SUBMERGE_FADE, _tropicalConfig.Water.WaterDeep.ToVector3(),
-                WaterClipRadius(_tropicalConfig));
+                Radius: WaterClipRadius(_tropicalConfig));
             return true;
         }
 

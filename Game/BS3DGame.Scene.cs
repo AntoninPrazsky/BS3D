@@ -1137,7 +1137,7 @@ namespace BS3D
             //A phone and a multisampled target draw the dome first, over the clear, as every frame did before #1104
             if (!sceneSky && !skyBehind) _skyPass.Draw(_camera, behindScene: false);
 
-            //The sea's submerge fade for missed balls — the lagoon and the lake included, and a no-op in a scene without water (see SceneRenderer.ApplySeaSubmerge).
+            //The sea's submerge fade for missed balls — the lagoon, the lake and the pond included, and a no-op in a scene without water (see SceneRenderer.ApplySeaSubmerge).
             //It takes how far the LENS is under the water, because since #159 the fade is released by exactly what
             //the tonemap's murk takes over (the same call answers both, at the resolve below).
             _sceneRenderer.ApplySeaSubmerge(_instancingEffect, _scene, LensUnderwater, seaShown: SceneryShown);
@@ -1449,7 +1449,7 @@ namespace BS3D
         /// <summary>
         /// The water of the scene on the screen a ball can fall into (#1361, <see cref="SceneRenderer.TryGetWater"/>), asked when
         /// <see cref="TryGetSceneSolids(out SceneSolids)"/> is. False with the scenery off, and on the Potato path the cavern's lake
-        /// alone (<see cref="PotatoBackdrop.TryGetWater"/>).
+        /// and the meadow's pond alone (<see cref="PotatoBackdrop.TryGetWater"/>).
         /// </summary>
         internal bool TryGetSceneWater(out SceneWater water)
         {
