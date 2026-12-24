@@ -96,7 +96,9 @@ namespace Prazsky.Core.Render
         //sparkle - and past the grid's edge all of it is under a pixel and inside the haze, while the silhouettes,
         //which are what the ring is for, are the same height function in both. On Mars it measured within noise of
         //the full program (the ring's cost is its new pixels' count, not their program - docs/scenes.md, "The far
-        //field"); it stays because it cannot cost more. Cached because the by-name indexer is a linear scan.
+        //field"); it stays because it cannot cost more. The desert's gives up everything but the air (#1424): its haze is
+        //whole before the ring begins, so the picture is the full program's, and that took most of its ring's cost away.
+        //Cached because the by-name indexer is a linear scan.
         //⚠ Mars's baked ground (MarsTerrainBaked, #1100) has no reduced twin, so while the lens stands within its reach the
         //ring draws the baked program itself: cheaper than the reduced one (it reads the maps where that takes the height
         //field's taps), and from any lens it is drawn for the haze has taken the plain whole before the bake's last row
@@ -104,7 +106,7 @@ namespace Prazsky.Core.Render
         //MarsTerrainReduced again.
         //
         //And beside it the pass of that technique's depth alone ("<its name>Depth", #1097), null where the effect compiled
-        //none (OpenGL ES, the sea, the outback): see DrawRing.
+        //none (OpenGL ES, the sea, the outback, the desert's ring): see DrawRing.
         private readonly Dictionary<EffectTechnique, (EffectTechnique Ring, EffectPass Depth)> _farRingTechniques = new();
 
         private (EffectTechnique Ring, EffectPass Depth) FarRingTechnique(Effect effect)
@@ -156,20 +158,22 @@ namespace Prazsky.Core.Render
                 return;
             }
 
-            float start = FadeStart(slots.Haze?.GetValueSingle(), latestStart);
-            float end = FAR_FADE_END;
-
-            //The reduced tier draws no ring (FarRingDrawn), so its fade has to be complete inside the camera grid
-            //instead: by the largest circle round the lens the grid covers on every side. Nearer than the ring's
-            //fade, so a Low player sees less far - but still no edge, which is the part #551 is about.
-            if (!FarRingDrawn && !ringAtEveryTier)
-            {
-                end = gridExtent * Constants.HALF - FAR_RING_OVERLAP;
-                start = MathF.Min(start, end * FAR_FADE_REDUCED_START);
-            }
-
             slots.Sky.SetValue(frame.FarSky);
-            slots.Fade.SetValue(new Vector2(start, end));
+            slots.Fade.SetValue(Fade(FadeStart(slots.Haze?.GetValueSingle(), latestStart), gridExtent, FarRingDrawn || ringAtEveryTier));
+        }
+
+        /// <summary>
+        /// Where the last fade begins (x) and is complete (y), the ring's tier beginning it at <paramref name="start"/>. Where
+        /// no ring is drawn (the reduced tier, <see cref="FarRingDrawn"/>) it has to be complete inside the camera grid
+        /// instead: by the largest circle round the lens the grid covers on every side. Nearer than the ring's fade, so a
+        /// Low player sees less far - but still no edge, which is the part #551 is about.
+        /// </summary>
+        internal static Vector2 Fade(float start, float gridExtent, bool ringDrawn)
+        {
+            if (ringDrawn) return new Vector2(start, FAR_FADE_END);
+
+            float end = gridExtent * Constants.HALF - FAR_RING_OVERLAP;
+            return new Vector2(MathF.Min(start, end * FAR_FADE_REDUCED_START), end);
         }
 
         /// <summary>
