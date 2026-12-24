@@ -21,6 +21,13 @@ namespace BS3D.Screens
         internal const int GLYPH_GAP = 36;
 
         /// <summary>
+        /// How far the soft dark shadow under an entry's words goes past the letters (#1423, <see cref="SoftShadow"/>), and past an
+        /// entry's own key or pad glyph, in design units. It carries the type's reading over a bright scene, so the slab can be
+        /// nearly clear. No more than either padding, so no slab cuts it and the column is no wider for it.
+        /// </summary>
+        internal const int SHADOW_REACH = 22;
+
+        /// <summary>
         /// Gives every entry the one width: the most any of them <paramref name="needs"/>, or <paramref name="others"/> (words an
         /// entry may come to say) where that is more, between two paddings. Returns it.
         /// </summary>
