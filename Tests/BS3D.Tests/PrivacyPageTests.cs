@@ -262,7 +262,8 @@ namespace BS3D.Tests
         public void A_player_without_the_game_has_the_authors_address()
         {
             //Remove scores needs the game and the save; whoever has neither has only this address (#1392, #1400)
-            Assert.Contains($"To reach the author, write to <{AboutCopy.CONTACT_ADDRESS}>.", Section(Page, Runs));
+            Assert.Contains($"To reach the author, use **Write to the Author** in the game, or send an e-mail to <{AboutCopy.CONTACT_ADDRESS}>.",
+                Section(Page, Runs));
             Assert.Contains($"If you no longer have the game, or the save that holds your id, write to <{AboutCopy.CONTACT_ADDRESS}> ",
                 Section(Page, Removal));
         }
