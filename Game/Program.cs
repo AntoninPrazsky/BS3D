@@ -133,8 +133,9 @@ namespace BS3D
         /// <summary>
         /// Everything about this launch's arguments that is not exact (#1280): what the parser did not take, a
         /// <c>level=</c> or <c>preview=</c> that names no level of the set, a <c>levelfile=</c> that is not found or is
-        /// not a level this build reads, and a <c>pressure=</c> with no level file. Each but the last used to be answered by playing something else: the first
-        /// level, a random backdrop, the session's fallback pyramid.
+        /// not a level this build reads, and a <c>pressure=</c> with no level file. The three that
+        /// name a level used to be answered by playing something else: the first level, a random backdrop, the session's
+        /// fallback pyramid.
         /// </summary>
         private static List<LaunchFault> InexactArguments(LaunchOptions options)
         {

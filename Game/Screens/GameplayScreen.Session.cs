@@ -76,7 +76,8 @@ namespace BS3D.Screens
             //A counted attempt starts (#709), now that the install has said which board it is on (null for the built-in
             //fallback, which is counted nowhere). The one before it was closed by the TearDown above.
             //Not the benchmark's (#1018), which nobody plays
-            //An Extras level's start is counted in the file here and handed to nothing online (#1387)
+            //An Extras level's start (#1387), and one opened short or under a pressure of its own, is counted in the file here
+            //and handed to nothing online
             if (!_run.Benchmark) Game.Stats?.Started(_run.Identity, online: !_run.KeptOffline);
 
             //And the save remembers the level as started (#1371): the front end's preview map draws only from levels the player

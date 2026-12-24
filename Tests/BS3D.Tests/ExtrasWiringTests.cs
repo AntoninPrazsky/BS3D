@@ -91,6 +91,9 @@ namespace BS3D.Tests
 
             string session = Source("Game", "Screens", "GameplayScreen.Session.cs");
             Assert.Contains("online: !_run.KeptOffline", Statement(session, "Game.Stats?.Abandoned("));
+
+            //And the skip a lost attempt's page offers, which the host counts
+            Assert.Contains("online: !_gameplayScreen.KeptOffline", Statement(Source("Game", "BS3DGame.Menu.cs"), "_playStats?.Skipped("));
         }
 
         [Fact]

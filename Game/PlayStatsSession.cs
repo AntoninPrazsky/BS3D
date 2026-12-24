@@ -14,10 +14,10 @@ namespace BS3D
     /// (whose rules are the library's), keeps the totals in <c>Stats.json</c> beside the save, and hands each change to
     /// the online client, which sends it only while the player has online scores on (<c>OnlineSession.SubmitStats</c>).
     /// <para>
-    /// <b>A run kept off the boards is kept off the online counts.</b> An ending or a leaving can be told it must stay on
-    /// this machine (<c>online: false</c>, #876: the run used the dev build's debug row): the totals in <c>Stats.json</c>
-    /// still count it, as the save still keeps its record, and nothing of it is handed to the online client. The attempt's
-    /// start, handed over when the level began, is not taken back: online it reads as an attempt that never ended.
+    /// <b>A run kept off the boards is kept off the online counts.</b> Every event can be told it must stay on this machine
+    /// (<c>online: false</c>, the run's <c>LevelRun.KeptOffline</c>): the totals in <c>Stats.json</c> still count it, as the
+    /// save still keeps its record, and nothing of it is handed to the online client. Only the dev build's debug row (#876)
+    /// marks a run after its start was handed over, which is not taken back: online it reads as an attempt that never ended.
     /// </para>
     /// <para>
     /// <b>Off the frame but for the increments.</b> An event on the frame is a few additions under a lock and one line of
@@ -79,7 +79,8 @@ namespace BS3D
         /// <summary>
         /// An attempt at <paramref name="level"/> starts (null: a level with no file to key it by, not counted).
         /// <paramref name="online"/> false counts it here, in the file, and hands it to nothing online (#1387: a level of the
-        /// Extras' unfinished chapters, which is on no board), as in <see cref="Ended"/>.
+        /// Extras' unfinished chapters, which is on no board; #1389: a run opened short or under a pressure of its own), as in
+        /// <see cref="Ended"/>.
         /// </summary>
         internal void Started(LevelIdentity level, bool online = true)
         {
@@ -110,10 +111,13 @@ namespace BS3D
             lock (_lock) Take(_recorder.Abandoned(shots, seconds), "abandoned", online);
         }
 
-        /// <summary>The chapter's skip was spent on <paramref name="level"/>.</summary>
-        internal void Skipped(LevelIdentity level)
+        /// <summary>
+        /// The chapter's skip was spent on <paramref name="level"/>. <paramref name="online"/> as in <see cref="Ended"/>, for
+        /// the attempt it was offered over.
+        /// </summary>
+        internal void Skipped(LevelIdentity level, bool online = true)
         {
-            lock (_lock) Take(_recorder.Skipped(level), "skipped");
+            lock (_lock) Take(_recorder.Skipped(level), "skipped", online);
         }
 
         /// <summary>
