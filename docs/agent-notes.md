@@ -20,6 +20,13 @@ Pravidla:
 
 ---
 
+## 2026-12-24 — #1389 prototyp Twine pro druhou půlku Big Topu; sloupec `quiet` v `--person` — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
+
+- Twine (v žádné sadě): dvě propletené visící obruče, teplá a studená, bez třetí barvy. 492 kuliček, 36 skupin, 26 Hz, 31 ran a sklo po 5. Čeká, až ho majitel zahraje; s ním čeká i Whirligig.
+- `LevelGen --person` má nový sloupec `quiet`: poslední rány, po kterých u čáry nic nevisí. Přijaté Drape, Maypole a Bellows 1 až 5,5, zahozené Cymbals 12, SafetyNet všech 26. Na to, co majitel nazval uklízením stropu.
+- ⚠ Pletenec, který se dotýká, je řetěz: spadne o délku dvou dílů. ⚠ Co leží na skle, zbude na konec. ⚠ I krok skla chce víc sad rozdání: po 4 vypadal lépe na první, na druhé prohrál 8, 8 a 26 z 96 (`levelgen-design-lessons.md`, „Hoops woven that never touch“).
+- Otevřené v Big Topu: 51, 53, 56, 57 nebo 59, 60; pořadí celé kapitoly až nakonec.
+
 ## 2026-12-24 — #1405 #1406 #1411 rybník na Louce blíž, hmyz u jezírka v úvodu; pád na Potato — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
 
 - #1405 na mainu (fe514c8b): rybník 68 od středu ostrova místo 112, hladina -9,15, na terase vybíhající z kopce; zpoza děla je po usazení kamery vidět 87 % hladiny (`MeadowPondViewTests`). Čeká na oko.
