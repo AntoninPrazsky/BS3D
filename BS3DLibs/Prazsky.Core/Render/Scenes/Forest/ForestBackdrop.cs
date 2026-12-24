@@ -383,7 +383,7 @@ namespace Prazsky.Core.Render
         }
 
         /// <summary>On (#1408): under a sun 11 degrees up the trees on the hills towards it shade the island itself, and the box
-        /// alone left some of those shadows off it from the play camera.</summary>
+        /// alone leaves some of those shadows off it from the play camera.</summary>
         public override bool WholeThrow => true;
 
         /// <inheritdoc/>
