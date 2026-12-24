@@ -1132,7 +1132,7 @@ namespace BS3D
             //A phone and a multisampled target draw the dome first, over the clear, as every frame did before #1104
             if (!sceneSky && !skyBehind) _skyPass.Draw(_camera, behindScene: false);
 
-            //The sea's submerge fade for missed balls — a no-op off the sea scene (see SceneRenderer.ApplySeaSubmerge).
+            //The sea's submerge fade for missed balls — the lagoon and the lake included, and a no-op in a scene without water (see SceneRenderer.ApplySeaSubmerge).
             //It takes how far the LENS is under the water, because since #159 the fade is released by exactly what
             //the tonemap's murk takes over (the same call answers both, at the resolve below).
             _sceneRenderer.ApplySeaSubmerge(_instancingEffect, _scene, LensUnderwater, seaShown: SceneryShown);
@@ -1440,6 +1440,35 @@ namespace BS3D
         /// desktop's.
         /// </summary>
         internal bool TryGetSceneSolids(out SceneSolids solids) => TryGetSceneSolids(_scene, out solids);
+
+        /// <summary>
+        /// The water of the scene on the screen a ball can fall into (#1361, <see cref="SceneRenderer.TryGetWater"/>), asked when
+        /// <see cref="TryGetSceneSolids(out SceneSolids)"/> is. False with the scenery off, and on the Potato path the cavern's lake
+        /// alone (<see cref="PotatoBackdrop.TryGetWater"/>).
+        /// </summary>
+        internal bool TryGetSceneWater(out SceneWater water)
+        {
+            water = null;
+            if (PotatoPath)
+            {
+                EnsurePotatoBackdrop();
+                return _potatoBackdropScene == _scene && _potatoBackdrop?.TryGetWater(out water) == true;
+            }
+
+            return SceneryShown && _sceneRenderer != null && _sceneRenderer.TryGetWater(_scene, out water);
+        }
+
+        /// <summary>
+        /// A ball went into the scene's water (#1361): the sound, and the ring and the drops where this path draws them. The Potato path
+        /// has the sound alone.
+        /// </summary>
+        /// <param name="at">Where it went through the surface.</param>
+        /// <param name="speed">How fast it was falling, world units a second.</param>
+        internal void SplashInWater(Vector3 at, float speed)
+        {
+            if (!PotatoPath) _sceneRenderer?.Splash(_scene, at, speed, _wallClock);
+            Audio.PlaySplash(at, WaterSplashes.StrengthOf(speed));
+        }
 
         /// <summary>
         /// Whether the scene draws High and Ultra's planting (<see cref="SceneRenderer.FineMeshes"/>): the forest's and the

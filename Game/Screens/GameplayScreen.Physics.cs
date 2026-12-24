@@ -3,6 +3,7 @@ using Prazsky.BS3D.GameStructure;
 using Prazsky.BS3D.GameStructure.DataBags;
 using Prazsky.BS3D.Physics;
 using Prazsky.Core.Render;
+using Prazsky.Core.Tools;
 using System;
 using System.Collections.Generic;
 
@@ -108,6 +109,9 @@ namespace BS3D.Screens
             _sceneryShown = Game.SceneryShown;
             _sceneryFine = Game.SceneFineMeshes;
 
+            //What a ball can fall into (#1361) goes with the scene as its ground does
+            if (!Game.TryGetSceneWater(out _water)) _water = null;
+
             if (_test.NoSceneColliders) return;
 
             //A scene that builds its outline off the frame (the cavern's hall and rock) is waited for here when the level
@@ -136,6 +140,9 @@ namespace BS3D.Screens
         //The scene, the Scenery row and the tier's planting the scenery's colliders were built for (FollowSceneChange)
         private SceneKind _sceneryScene;
         private bool _sceneryShown, _sceneryFine;
+
+        //The scene's water (#1361), null where there is none
+        private SceneWater _water;
 
         /// <summary>
         /// The colliders follow the scene that is drawn (#1344; the owner: "when I pause, change the scene with Scene and
@@ -293,6 +300,8 @@ namespace BS3D.Screens
             //ended. The culling itself carries on — that is exactly what empties the drain behind the numbers.
             //Between the litter's two calls (#1343): the cull is what tells it which balls lie on the scenery, and its end is
             //where one too many of them begins to go
+            SplashBalls(_shotBalls);
+            SplashBalls(_fallingBalls);
             _litter?.Begin();
             RemoveFallenBalls(_shotBalls, scoreMisses: !LevelOver);
             RemoveFallenBalls(_fallingBalls, scoreMisses: false, released: true);
@@ -303,6 +312,25 @@ namespace BS3D.Screens
             for (int i = 0; i < _crateSpent.Count; i++)
                 if (!LevelOver) OnShotSpent();
             _crateSpent.Clear();
+        }
+
+        /// <summary>
+        /// The balls that went into the scene's water this frame (#1361, <see cref="WaterEntry"/>): each splashes once, where it went
+        /// in. What becomes of it after is the kill plane's, as of every ball that leaves the island.
+        /// </summary>
+        private void SplashBalls(List<PhysicsBall> balls)
+        {
+            if (_water == null) return;
+
+            for (int i = 0; i < balls.Count; i++)
+            {
+                if (!WaterEntry.Splashes(balls[i], _water, WallClock, _simulatedThisFrame, out System.Numerics.Vector3 at, out float speed)) continue;
+
+                Game.SplashInWater(at.ToXna(), speed);
+                if (_test.LogShots)
+                    Console.WriteLine(FormattableString.Invariant(
+                        $"[water] {balls[i].Type} in at {WallClock:F2} s: ({at.X:F1}, {at.Y:F1}, {at.Z:F1}), {speed:F1} u/s"));
+            }
         }
 
         /// <summary>

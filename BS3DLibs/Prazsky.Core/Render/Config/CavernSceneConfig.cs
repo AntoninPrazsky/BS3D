@@ -77,8 +77,8 @@ namespace Prazsky.Core.Render
     public sealed class CavernWaterConfig
     {
         /// <summary>The lake's surface. It stands over the hosts' kill plane and nothing is solid about it: a ball that
-        /// falls through the funnel, or comes down in the lake, goes into the black water with no splash and is culled
-        /// under it.</summary>
+        /// falls through the funnel, or comes down in the lake, splashes, goes into the black water and is
+        /// culled under it (#1361, <see cref="SceneWater"/>).</summary>
         public float LevelY { get; set; } = -34f;
 
         /// <summary>What the water scatters back out of its depths (linear, very dark teal).</summary>

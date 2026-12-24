@@ -280,6 +280,26 @@ namespace Prazsky.Core.Render
         }
 
         /// <summary>
+        /// The water of the scene a ball can fall into (<see cref="SceneRenderer.TryGetWater"/>, #1361). False by default: a
+        /// scene answers once its water splashes and swallows a ball.
+        /// </summary>
+        public virtual bool TryGetWater(out SceneWater water)
+        {
+            water = null;
+            return false;
+        }
+
+        /// <summary>A ball went into the water at <paramref name="at"/> at <paramref name="speed"/> (<see cref="SceneRenderer.Splash"/>).</summary>
+        public virtual void Splash(Vector3 at, float speed, float time) { }
+
+        /// <summary>What the scene's water does to a ball under it (<see cref="SceneRenderer.ApplySeaSubmerge"/>); false for no water.</summary>
+        public virtual bool TryGetSubmerge(out SubmergeFade fade)
+        {
+            fade = default;
+            return false;
+        }
+
+        /// <summary>
         /// The quality tier crossed <see cref="SceneRenderer.SceneDetail"/>'s line: pick the reduced or the
         /// authored program. Called only on a change, never from the constructor — which is the old
         /// <c>SelectDetailTechniques</c>' own timing, and the reason a scene draws with its effect's default

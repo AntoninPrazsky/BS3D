@@ -269,13 +269,26 @@ namespace BS3D.Tests
             scenery.Run(10f, () =>
             {
                 foreach (PhysicsBall ball in scenery.Balls)
+                {
+                    //A shot that runs off the beach into the lagoon is the water's from there (#1361, WaterTests), which has no bed
+                    if (scene == "tropical" && Drowned(scenery, ball)) continue;
                     if (Distance(ball) < SceneColliders.FAR_RADIUS - 20f) lowest = MathF.Min(lowest, scenery.Clearance(ball));
+                }
             });
 
             Assert.True(lowest > -FAR_ALLOWANCE, FormattableString.Invariant($"{scene}: a shot was {-lowest:0.00} under the ground"));
 
             foreach (PhysicsBall ball in scenery.Balls)
-                Assert.True(ball.BallReference.Pose.Position.Y > KILL_PLANE_Y, $"{scene}: a shot went through to the kill plane");
+                if (scene != "tropical" || !Drowned(scenery, ball))
+                    Assert.True(ball.BallReference.Pose.Position.Y > KILL_PLANE_Y, $"{scene}: a shot went through to the kill plane");
+        }
+
+        //Whether a ball has come to where the tropical beach's sand lies under the lagoon's level, out past its shore
+        private static bool Drowned(Scenery scenery, PhysicsBall ball)
+        {
+            var config = new TropicalSceneConfig();
+            Vec3 at = ball.BallReference.Pose.Position;
+            return Distance(ball) > TropicalBackdrop.WaterClipRadius(config) && scenery.Solids.Ground(at.X, at.Z) < config.Water.LevelY;
         }
 
         /// <summary>

@@ -59,6 +59,13 @@ namespace Prazsky.Core.Render
         private RenderTarget2D _reflectionTarget;
         private readonly RenderTargetBinding[] _bound = new RenderTargetBinding[8];
 
+        //The balls that fall into the lake (#1361): the crowns by Breakers.fx, the rings by this effect, which has the mirror
+        private readonly WaterSplashes _splashes = new();
+        private readonly SplashRenderer _splashRenderer;
+        private readonly EffectTechnique _ring;
+        private readonly EffectParameter _splashRegisters;
+        private readonly Vector4[] _splashesDrawn = new Vector4[WaterSplashes.CAPACITY * SplashRenderer.SPLASH_REGISTERS];
+
         private bool _fullDetail = true;
         private bool _wroteSceneDepth;
         private CavernMeshes _drawn;
@@ -125,6 +132,10 @@ namespace Prazsky.Core.Render
             _beamLevel = _effect.Parameters["BeamLevel"];
 
             ApplyParameters();
+
+            _ring = _effect.Techniques["Ring"];
+            _splashRegisters = _effect.Parameters["Splashes"];
+            _splashRenderer = new SplashRenderer(_graphicsDevice, content, SPLASH_WHITE, SPLASH_HAZE_DISTANCE);
 
             _seed = services.SeedOffset;
         }
@@ -483,7 +494,8 @@ namespace Prazsky.Core.Render
             _glowwormTurn.SetValue(lit.WormsTurn(show));
 
             //Low gives the mirror up (its reduced program, SceneDetail): the lake reads a dark ramp and the clusters' glints
-            bool mirrored = _fullDetail && (Layers & CavernLayer.Reflection) != 0 && DrawReflection(meshes, chamber, camera, viewport);
+            int splashes = GatherSplashes(chamber, camera.Position, frame.Time);
+            bool mirrored = _fullDetail && (Layers & CavernLayer.Reflection) != 0 && DrawReflection(meshes, chamber, camera, viewport, splashes);
             _reflectionAvailable.SetValue(mirrored ? 1f : 0f);
             if (mirrored) _reflection.SetValue(_reflectionTarget);
 
@@ -500,6 +512,12 @@ namespace Prazsky.Core.Render
 
             DrawHall(meshes, _fullDetail ? _rock : _rockReduced, _fullDetail ? _formation : _formationReduced, _crystal,
                 RasterizerState.CullCounterClockwise);
+
+            if (splashes > 0)
+            {
+                DrawRings(splashes);
+                _splashRenderer.DrawCrowns(camera.View, camera.Projection, camera.Position, _splashesDrawn, splashes, _config.Rock.FogColor.ToVector3());
+            }
 
             _wroteSceneDepth = !Services.ShadingAtDisplayResolution;
             _drawn = meshes;
@@ -614,12 +632,82 @@ namespace Prazsky.Core.Render
             return _swarm;
         }
 
+        /// <inheritdoc/>
+        public override bool TryGetWater(out SceneWater water)
+        {
+            water = SceneWater.Lake(Chamber);
+            return true;
+        }
+
+        /// <inheritdoc/>
+        public override void Splash(Vector3 at, float speed, float time) =>
+            _splashes.Add(new Vector3(at.X, _config.Water.LevelY, at.Z), speed, time);
+
+        /// <inheritdoc/>
+        public override bool TryGetSubmerge(out SubmergeFade fade)
+        {
+            fade = new SubmergeFade(_config.Water.LevelY, SUBMERGE_FADE, _config.Water.DeepColor.ToVector3());
+            return true;
+        }
+
+        //Short: the lake is black a hand's depth down, and a ball seen through it any longer lit the black up from inside
+        private const float SUBMERGE_FADE = 1.2f;
+
+        /// <summary>Thrown water's own colour here, and the distance over which the cave's air takes it (about where <c>FogDensity</c>
+        /// has taken as much).</summary>
+        private static readonly Vector3 SPLASH_WHITE = new(0.62f, 0.70f, 0.72f);
+        private const float SPLASH_HAZE_DISTANCE = 420f;
+
+        //The live splashes, each in the light the crystals throw on it, written as both effects read them
+        private int GatherSplashes(CavernChamber chamber, Vector3 lens, float time)
+        {
+            int count = 0;
+            for (int i = 0; i < WaterSplashes.CAPACITY; i++)
+            {
+                if (!_splashes.IsLive(i, time)) continue;
+                ref readonly WaterSplash splash = ref _splashes[i];
+                if (SplashRenderer.Write(_splashesDrawn, count, splash, time - splash.Time, splash.At, Vector4.Zero, SplashLight(chamber, splash.At), lens))
+                    count++;
+            }
+            return count;
+        }
+
+        //The light on thrown water at a point of the lake: Cavern.fx's LightStone on a white thing the light reaches from all sides, over
+        //FOAM_AMBIENT_GAIN, which Breakers.fx puts back. After PushLights, whose figures it reads
+        private Vector3 SplashLight(CavernChamber chamber, Vector3 at)
+        {
+            Vector3 light = _config.Lighting.SkyAmbient.ToVector3() * 2.2f + _config.Water.GlowColor.ToVector3() * 2f;
+            for (int k = 0; k < Math.Min(chamber.Clusters.Count, MAX_LIGHTS); k++)
+            {
+                Vector4 lamp = _lightPositions[k], colour = _lightColors[k];
+                float d2 = Vector3.DistanceSquared(new Vector3(lamp.X, lamp.Y, lamp.Z), at);
+                float range = Math.Clamp(1f - d2 * lamp.W, 0f, 1f);
+                light += new Vector3(colour.X, colour.Y, colour.Z) * (0.6f * range * range / (1f + d2 / (LIGHT_NEAR * LIGHT_NEAR)));
+            }
+            return light / FOAM_AMBIENT_GAIN;
+        }
+
+        //Cavern.fx's and Breakers.fx's own, under their names (ShaderConstantAgreementTests)
+        private const float LIGHT_NEAR = 15f;
+        private const float FOAM_AMBIENT_GAIN = 1.9f;
+
+        //The rings on the lake, the mirror read again where they bend it: over the finished hall, whose depth hides them behind a rock
+        private void DrawRings(int count)
+        {
+            _splashRegisters.SetValue(_splashesDrawn);
+            _effect.CurrentTechnique = _ring;
+            _graphicsDevice.BlendState = BlendState.AlphaBlend;
+            _graphicsDevice.DepthStencilState = DepthStencilState.DepthRead;
+            _graphicsDevice.RasterizerState = RasterizerState.CullNone;
+            _splashRenderer.DrawRings(_ring, count);
+        }
+
         /// <summary>
         /// The hall seen in the lake: the camera mirrored in the water's plane, the hall drawn through it into a target of
         /// its own (everything under the waterline clipped away), so the lake can read it at its own pixel. The winding
         /// flips in a mirror, so the culling does. False when the lens is under the water, where there is no mirror to see.
         /// </summary>
-        private bool DrawReflection(CavernMeshes meshes, CavernChamber chamber, ICamera camera, Viewport viewport)
+        private bool DrawReflection(CavernMeshes meshes, CavernChamber chamber, ICamera camera, Viewport viewport, int splashes)
         {
             if (camera.Position.Y <= chamber.WaterY + 0.05f) return false;
 
@@ -644,6 +732,11 @@ namespace Prazsky.Core.Render
             _glowwormPixels.SetValue(GLOWWORM_PIXELS * height / 1080f);
 
             DrawHall(meshes, _rockMirrored, _formationMirrored, _crystalMirrored, RasterizerState.CullClockwise);
+
+            //The crowns stand in the mirror as the hall does; a ring lies in its plane and has no reflection
+            if (splashes > 0)
+                _splashRenderer.DrawCrowns(mirror * camera.View, camera.Projection, new Vector3(eye.X, 2f * chamber.WaterY - eye.Y, eye.Z),
+                    _splashesDrawn, splashes, _config.Rock.FogColor.ToVector3());
 
             //Back to what was bound. One target is every caller this has (the display-resolution target or the scene's),
             //and the one-target call allocates nothing
@@ -807,6 +900,7 @@ namespace Prazsky.Core.Render
             _beams?.Dispose();
             _swarm?.Dispose();
             _reflectionTarget?.Dispose();
+            _splashRenderer?.Dispose();
         }
     }
 }

@@ -353,15 +353,35 @@ namespace Prazsky.Core.Render
         /// bank.</summary>
         internal static SceneSolids Polar(PolarSceneConfig config) => new(PolarBackdrop.DrawnGround(config));
 
-        /// <summary>The tropical beach as the grid draws it (<see cref="TropicalBackdrop.DrawnGround"/>), its lagoon's bed and far
-        /// shore included, under the sand the wind drifted against the drum (<see cref="IslandBerm"/> off the exact field, as
-        /// the drift is built).</summary>
+        /// <summary>
+        /// How far down the ground lies where a ball has gone into water (#1361): well under the hosts' kill plane (-42), so nothing
+        /// stops it before the plane takes it.
+        /// </summary>
+        public const float NO_BED_Y = -60f;
+
+        /// <summary>How far under the lagoon's level its sand still holds a ball, world units: a ball's radius and a little, the cavern
+        /// lake's rule (<see cref="CavernSolids.BED_UNDER_WATER"/>), so the water's edge holds a ball that is half in it. Past it the
+        /// ground falls away to <see cref="NO_BED_Y"/>. It also keeps the fall off the dry sand: the collider's facet that spans the
+        /// step is up to three units long, and four of the beach's slope lie between here and the waterline.</summary>
+        internal const float WADE_DEPTH = CavernSolids.BED_UNDER_WATER;
+
+        /// <summary>
+        /// The tropical beach as the grid draws it (<see cref="TropicalBackdrop.DrawnGround"/>), the far shore included, under
+        /// the sand the wind drifted against the drum (<see cref="IslandBerm"/> off the exact field, as the drift is built).
+        /// <b>The lagoon has no bed</b> (#1361): a ball that meets its water goes through and is gone, as in the sea and the
+        /// cavern's lake (<see cref="SceneWater"/>).
+        /// </summary>
         /// <param name="bankSeed">The seed the drift was built with.</param>
         internal static SceneSolids Tropical(TropicalSceneConfig config, int bankSeed)
         {
             Func<float, float, float> drawn = TropicalBackdrop.DrawnGround(config);
             Func<float, float, float> exact = (x, z) => TerrainMirror.Tropical(x, z, config);
-            return new SceneSolids((x, z) => MathF.Max(drawn(x, z), IslandBerm.SurfaceY(exact, bankSeed, x, z)));
+            float waded = config.Water.LevelY - WADE_DEPTH, shore = TropicalBackdrop.WaterClipRadius(config);
+            return new SceneSolids((x, z) =>
+            {
+                float ground = MathF.Max(drawn(x, z), IslandBerm.SurfaceY(exact, bankSeed, x, z));
+                return ground < waded && x * x + z * z > shore * shore ? NO_BED_Y : ground;
+            });
         }
 
         /// <summary>The volcano's field and the land past it as its mirror has them (<see cref="VolcanoLava.GroundHeight"/>), the

@@ -30,6 +30,12 @@ Use it instead of sending input from another process, which fails silently: wron
 - Angles are degrees everywhere a reader sees them and become radians only in the delegate handed to `InputScript`.
 - Fire with `at=<t>:Space`; a shot pressed into the elevation clamp leaves at the clamp ([The elevation clamp](camera-and-aim.md#the-elevation-clamp)).
 
+## A loose ball: `drop=` (#1361)
+
+**`drop=<t>:<x>:<y>:<z>`** lets a loose ball go at that point at that second, with `:<vx>:<vy>:<vz>` after it for the speed it leaves with (none: at rest). Comma-separated and repeatable. It is a ball like any the cluster has let go of: it lands on the scenery, splashes in the water, and is culled as those are. It is for aiming a camera at the place a ball will come down, which a shot over the island's edge does not let you do. A splash prints `[water] <type> in at <t> s: (x, y, z), <speed> u/s`.
+
+⚠ **Read the time off that line, not off the `drop=`.** The simulation's steps are capped a frame, so a stall (a shader's first draw, another `shot=`) is time the ball does not fall: 14 units took from 0.7 to over 2 s of the wall clock. One shot a run lands on the moment it was asked for; four in one run do not.
+
 ## Why it works minimised
 
 - **The timeline ticks outside both gates**: the simulation gate (so it runs against a world its own F5 paused) and `IsActive` (a run nobody sits at is the whole case).

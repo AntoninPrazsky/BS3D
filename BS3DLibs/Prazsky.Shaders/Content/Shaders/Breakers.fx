@@ -10,6 +10,9 @@
 //Everything flies: launched from the waterline at a share of the strike's speed and pulled back by gravity, so the mass rises
 //fast, hangs and falls, as water does. Premultiplied, depth-read, no depth written.
 //
+//The same water answers a ball that falls into it (#1361): a small crown of it (Splash) and the ring it leaves (SplashRing), further
+//down, for the sea, the lagoon and the cavern's lake alike.
+//
 //White water gathers light from the whole sky, as the whitecaps do, and this is lit as Sea.fx lights those, so a plume is the
 //same water as the foam it stands in. Shader Model 5.0, and 3.0 through MojoShader for OpenGL ES.
 
@@ -17,6 +20,7 @@
 
 #include "Clouds.fxh"
 #include "Noise.fxh"
+#include "Splash.fxh"
 
 float4x4 View;
 float4x4 Projection;
@@ -42,6 +46,7 @@ float2 WindDirection;
 
 //Two registers a strike: (bearing, age in seconds, speed of the fastest water, its roll 0..1), (half width along the wall,
 //strength 0..1, how much of it is seen 0..1, 0)
+//A ball's splash takes the same registers, four of them (Splash.fxh): a GL program may index only one array
 #define MAX_STRIKES 32
 float4 Strikes[2 * MAX_STRIKES];
 
@@ -282,6 +287,148 @@ float4 StackPS(StackVertexOutput input) : COLOR
     return float4(STACK_ROCK * ambient * (3.0 + 2.0 * pitted) + sky * (fresnel * 0.25), 1.0);
 }
 
+//A BALL GOES IN (#1361). What a ball a unit across throws up, by the breakers' own means and lit as they are: a crown of thin
+//water off the rim of the hole it made, torn into drops along its top, and a moment later the few drops the hole throws straight
+//up as it closes. Feedback and not a show: the hardest stands under three units over the water and is down in a second and a half.
+
+//The island's hole in the water and the radius of the pool standing in its drain: no ring between the two. A hole of 0 cuts nothing
+float2 RingHole;
+
+BreakerVertexOutput SplashVS(BreakerVertexInput input)
+{
+    BreakerVertexOutput output;
+
+    int at = (int)(input.Place.z + 0.5) * SPLASH_REGISTERS;
+    float4 place = Strikes[at];
+    float4 throwing = Strikes[at + 1];
+    float4 lie = Strikes[at + 2];
+    float4 light = Strikes[at + 3];
+    float isDrop = step(1.5, input.Place.w);
+
+    float4 roll = frac(input.Rolls + throwing.y * float4(7.13, 3.71, 11.57, 5.29));
+    float isJet = isDrop * step(0.86, roll.z);
+    float isCrown = isDrop - isJet;
+    float isSheet = 1.0 - isDrop;
+
+    float launch = lerp(2.4, 7.2, throwing.x);
+    float turn = roll.x * TAU_SPLASH;
+    float2 outward = float2(cos(turn), sin(turn));
+    float finger = 0.78 + 0.22 * sin(turn * 7.0 + throwing.y * 40.0);
+
+    float rise = launch * (isSheet * lerp(0.22, 0.6, roll.y) * finger + isCrown * lerp(0.45, 1.0, roll.y) * finger
+        + isJet * lerp(0.6, 1.02, roll.y));
+    float spread = launch * (isSheet * 0.2 + isCrown * lerp(0.16, 0.42, roll.w) + isJet * 0.03);
+    float age = place.w - 0.24 * isJet - 0.05 * roll.w;
+    float pull = GRAVITY * (1.0 - 0.1 * isSheet);
+    float risen = rise * age - 0.5 * pull * age * age;
+    float rising = rise - pull * age;
+
+    float2 away = outward * (0.42 * (1.0 - 0.9 * isJet) + spread * max(age, 0.0));
+    float3 centre = place.xyz + float3(away.x, dot(lie.xy, away) + 0.04 + risen, away.y);
+    float3 velocity = float3(outward.x * spread, rising, outward.y * spread);
+    float toEye = distance(centre, CameraPosition);
+
+    float sheetSize = (0.15 + 0.17 * roll.z) * lerp(0.75, 1.25, throwing.x) * (1.0 + 1.3 * max(age, 0.0));
+    float dropSize = (0.035 + 0.07 * roll.w * roll.w) * lerp(0.8, 1.25, throwing.x);
+    float dropDrawn = max(dropSize, toEye * 0.0009);
+    float size = lerp(sheetSize, dropDrawn, isDrop);
+
+    float2 flying = float2(dot(velocity, CameraRight), dot(velocity, CameraUp));
+    float pace = length(flying);
+    float2 axis = pace > 1e-3 ? flying / pace : float2(0.0, 1.0);
+    float stretch = 1.0 + pace * lerp(0.12, 0.3, isDrop);
+    float2 corner = input.Place.xy * size;
+    float2 onScreen = axis * (corner.y * stretch) + float2(axis.y, -axis.x) * corner.x;
+    float3 offset = CameraRight * onScreen.x + CameraUp * onScreen.y;
+    output.Position = mul(mul(float4(centre + offset, 1.0), View), Projection);
+
+    float through = saturate(age * pull / (2.0 * max(rise, 1e-3)));
+    float begun = saturate(age * 24.0) * step(0.0, age);
+    float above = saturate((risen + 0.2) * 5.0);
+    float thin = isSheet * (1.0 - smoothstep(0.5, 1.0, through)) + isDrop * saturate(dropSize / dropDrawn);
+    float opacity = begun * above * thin * throwing.z;
+    output.Position = opacity > 0.004 ? output.Position : float4(0.0, 0.0, -2.0, 1.0);
+
+    float3 look = (centre - CameraPosition) / max(toEye, 1e-3);
+    float against = pow(saturate(dot(look, SunDirection)), 4.0);
+    output.Light = float4(FoamColor * light.rgb * FOAM_AMBIENT_GAIN, opacity);
+    output.Sun = float4(FoamColor * SunColor * (CloudSunlight(centre, SunDirection) * (0.5 + 0.4 * against)),
+        isSheet * lerp(-0.45, 1.0, through * through));
+    output.Facing = float4(float3(outward.x * 0.7, 0.8, outward.y * 0.7) + offset * (0.45 / max(size, 1e-4)), 1.0 + isDrop);
+
+    float haze = saturate(toEye / HorizonHazeDistance);
+    output.Haze = float4(lerp(HorizonColor, dot(HorizonColor, LUMA), HAZE_DESATURATION), haze * haze);
+
+    //The burst's noise at a ball's size: three times as fine as the breakers'
+    output.Corner = float4(input.Place.xy, (turn * 0.6 + onScreen.x) * 3.0 + throwing.y * 61.0,
+        (rise * 0.4 + onScreen.y) * 3.0 + throwing.y * 23.0);
+
+    return output;
+}
+
+struct RingVertexOutput
+{
+    float4 Position : SV_POSITION;
+    //xy = off where the ball went in, world units, z = the splash's age, w = its strength
+    float4 Place : TEXCOORD0;
+    //rgb = the light on white water there, sky and sun, w = the splash's roll
+    float4 Light : TEXCOORD1;
+    //xyz = where this is, w = how much of the splash is seen
+    float4 World : TEXCOORD2;
+    //rgb = the haze over it, w = how much of it
+    float4 Haze : TEXCOORD3;
+};
+
+RingVertexOutput RingVS(BreakerVertexInput input)
+{
+    RingVertexOutput output;
+
+    int at = (int)(input.Place.z + 0.5) * SPLASH_REGISTERS;
+    float4 place = Strikes[at];
+    float4 throwing = Strikes[at + 1];
+    float4 lie = Strikes[at + 2];
+
+    //Laid on the wave it was made on: its place, its slope and its bend
+    float2 away = input.Place.xy * SplashExtent(place.w, throwing.x);
+    float3 world = place.xyz + float3(away.x, dot(lie.xy, away) + dot(lie.zw, away * away) + 0.03, away.y);
+    output.Position = mul(mul(float4(world, 1.0), View), Projection);
+    output.Place = float4(away, place.w, throwing.x);
+    output.World = float4(world, throwing.z);
+
+    float3 white = FoamColor * Strikes[at + 3].rgb * FOAM_AMBIENT_GAIN
+        + FoamColor * SunColor * (CloudSunlight(world, SunDirection) * 0.4 * saturate(SunDirection.y));
+    white *= min(1.0, BRIGHTEST / max(dot(white, LUMA), 1e-4));
+    output.Light = float4(white, throwing.y);
+
+    float haze = saturate(distance(world, CameraPosition) / HorizonHazeDistance);
+    output.Haze = float4(lerp(HorizonColor, dot(HorizonColor, LUMA), HAZE_DESATURATION), haze * haze);
+    return output;
+}
+
+//Laid over the water already drawn, premultiplied: where the ring tilts the surface away from the lens it shows more of the sky, where
+//it tilts it towards the lens the dark under it, and the froth is the whitecaps' own white
+float4 RingPS(RingVertexOutput input) : COLOR
+{
+    float2 offset = input.Place.xy;
+    float footprint = length(fwidth(offset)) * 0.7;
+    float3 ring = SplashSurface(offset, input.Place.z, input.Place.w, input.Light.w, footprint);
+
+    float fromAxis = length(input.World.xz);
+    clip(RingHole.x > 0.0 ? max(fromAxis - RingHole.x, RingHole.y - fromAxis) : 1.0);
+
+    float2 toEye = CameraPosition.xz - input.World.xz;
+    float towards = dot(offset, toEye) / max(length(offset) * length(toEye), 1e-3);
+    float tone = ring.x * 0.45 + ring.y * towards * 0.75;
+
+    float bright = saturate(saturate(tone) * 0.5 + ring.z * 0.85) * input.World.w;
+    float dark = saturate(-tone) * 0.5 * (1.0 - bright) * input.World.w;
+    clip(bright + dark - 0.004);
+
+    float3 deep = input.Light.rgb * float3(0.02, 0.05, 0.07);
+    return float4(lerp(input.Light.rgb, input.Haze.rgb, input.Haze.w) * bright + lerp(deep, input.Haze.rgb, input.Haze.w) * dark,
+        bright + dark);
+}
+
 technique Breakers
 {
     pass P0
@@ -297,5 +444,23 @@ technique Stack
     {
         VertexShader = compile VS_SHADERMODEL StackVS();
         PixelShader = compile PS_SHADERMODEL StackPS();
+    }
+};
+
+technique Splash
+{
+    pass P0
+    {
+        VertexShader = compile VS_SHADERMODEL SplashVS();
+        PixelShader = compile PS_SHADERMODEL BreakerPS();
+    }
+};
+
+technique SplashRing
+{
+    pass P0
+    {
+        VertexShader = compile VS_SHADERMODEL RingVS();
+        PixelShader = compile PS_SHADERMODEL RingPS();
     }
 };

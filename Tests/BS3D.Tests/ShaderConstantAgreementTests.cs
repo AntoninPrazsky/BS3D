@@ -60,6 +60,9 @@ namespace BS3D.Tests
             ("Circus.fx", "Game/Effects/CircusLanding.cs"),
             ("Sea.fx", "SeaBackdrop.cs"),
             ("Sea.fx", "SeaSwell.cs"),
+            ("Sea.fx", "SeaSurface.cs"),
+            ("Splash.fxh", "SplashRenderer.cs"),
+            ("Breakers.fx", "CavernBackdrop.cs"),
             ("CloudVolume.fx", "CloudVolumes.cs"),
             ("FarField.fxh", "SkyLightRig.cs"),
             ("LightCycle.fx", "PotatoLightCycles.cs"),
@@ -77,6 +80,8 @@ namespace BS3D.Tests
         private static readonly (string Shader, string ShaderName, string Source, string SourceName)[] Renamed =
         {
             ("Grid.fx", "GRID_LIFE_SIZE", "GridLife.cs", "SIZE"),
+            ("Splash.fxh", "MAX_SPLASHES", "WaterSplashes.cs", "CAPACITY"),
+            ("Splash.fxh", "SPLASH_LIFE", "WaterSplashes.cs", "LIFE"),
             ("StormClouds.fx", "BOLT_SEGMENTS", "StormBackdrop.cs", "STORM_BOLT_SEGMENTS"),
             ("InstancedModel/Lighting.fxh", "MAX_SCENE_LIGHTS", "SceneLights.cs", "MaxLights"),
             ("Forest.fx", "MAX_SCENE_LIGHTS", "SceneLights.cs", "MaxLights"),

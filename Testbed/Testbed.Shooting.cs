@@ -6,6 +6,7 @@ using Prazsky.BS3D.GameStructure;
 using Prazsky.BS3D.GameStructure.DataBags;
 using Prazsky.BS3D.Physics;
 using Prazsky.Core.Render;
+using Prazsky.Core.Tools;
 using System;
 using System.Collections.Generic;
 
@@ -153,6 +154,53 @@ namespace Testbed
             }
 
             return removed;
+        }
+
+        //drop= (#1361): the entries let go so far
+        private int _nextDrop;
+
+        /// <summary>The balls of <c>drop=</c> whose second has come.</summary>
+        private void LetGoDrops()
+        {
+            for (; _nextDrop < _options.Drops.Count && _options.Drops[_nextDrop].Time <= _pulseSeconds; _nextDrop++)
+            {
+                (_, Vector3 at, Vector3 velocity) = _options.Drops[_nextDrop];
+                _fallingBalls.Add(new PhysicsBall
+                {
+                    BallReference = _world.AddLooseBall(at.ToNumerics(), velocity.ToNumerics()),
+                    Type = (BallType)((int)BallType.Type1 + _nextDrop % (int)BallType.Type13),
+                });
+                InvalidateOverlay();
+            }
+        }
+
+        //The scene's water (#1361), asked again when the scene changes
+        private SceneWater _water;
+        private SceneKind? _waterScene;
+
+        /// <summary>
+        /// The balls that went into the scene's water this frame, each splashing once where it went in: the Game's rule
+        /// (<see cref="WaterEntry"/>) and its picture, without its sound.
+        /// </summary>
+        private void SplashBalls(List<PhysicsBall> balls, float seconds)
+        {
+            if (balls.Count == 0) return;
+            if (_waterScene != _scene)
+            {
+                _waterScene = _scene;
+                if (!_sceneRenderer.TryGetWater(_scene, out _water)) _water = null;
+            }
+            if (_water == null) return;
+
+            foreach (PhysicsBall ball in balls)
+            {
+                if (!WaterEntry.Splashes(ball, _water, SceneClock, seconds, out System.Numerics.Vector3 at, out float speed)) continue;
+
+                _sceneRenderer.Splash(_scene, at.ToXna(), speed, SceneClock);
+                if (_script != null || _options.Drops.Count > 0)
+                    Console.WriteLine(FormattableString.Invariant(
+                        $"[water] {ball.Type} in at {_pulseSeconds:F2} s: ({at.X:F1}, {at.Y:F1}, {at.Z:F1}), {speed:F1} u/s"));
+            }
         }
 
         /// <summary>

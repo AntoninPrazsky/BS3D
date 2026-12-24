@@ -444,8 +444,8 @@ namespace BS3D.Tests
 
         /// <summary>
         /// Shots fired in the cavern from the gun's ring, all round and from flat to nearly straight up, stay in the
-        /// hall: none is ever outside the rock's shell above the kill plane. The lake has no surface and a ball that
-        /// comes down in it goes under. The failing branch is built every run: the same shots with no rock leave.
+        /// hall: none is ever outside the rock's shell above the kill plane. The lake holds nothing up: a ball that
+        /// comes down in it goes under (WaterTests). The failing branch is built every run: the same shots with no rock leave.
         /// </summary>
         [Fact]
         public void TheCavernHoldsWhatIsFiredInIt()
