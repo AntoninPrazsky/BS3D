@@ -288,7 +288,8 @@ float CoarseGridHeight(float2 p)
 }
 
 //How much of the patch is the cut and how much the camera grid: 1 wherever the cut can reach, easing to 0 at the edge of
-//the grid's hole, past which the patch lies on the grid's own triangles
+//the grid's hole, past which the patch lies on the grid's own triangles. MeadowCarve.PatchWeight is the CPU's copy, which
+//the trees' roots are laid by (#1416): keep the two in one change
 float PatchWeight(float2 p)
 {
     float pond = 1.0 - smoothstep(POND_CARVE_RADIUS, POND_HOLE_RADIUS, distance(p, PondCentre));
