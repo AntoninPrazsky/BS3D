@@ -32,16 +32,16 @@ namespace BS3D.Tests
         /// A cutter's strike pushes too. Every row at the shipped feel (<see cref="ShotPush.Feel.Default"/>, 2) but the two
         /// that say otherwise. ⚠ <b>Shot four times as hard</b> (<c>shotpush=4</c>, or a kind built to hit harder),
         /// <see cref="ShotPush.MAX_KICK"/> and the hand-on's ceiling keep a sheet inside the same line and a thinly linked
-        /// level they do not: Pendant's chains and Trophy open 0.22 past the landing's own, Tightrope and Juggler 0.15. No kind hits harder today; the one that does has that to answer first (#1033).
+        /// level they do not: Pendant's chains and Trophy open 0.22 past the landing's own, Juggler 0.15. No kind hits harder today; the one that does has that to answer first (#1033).
         /// </summary>
         [Theory]
         //A block, a sheet and a strand (Pendulum's four ropes)
         [InlineData("One.json", 1f, BallKind.Normal, 2)]
         [InlineData("Pennant.json", 1f, BallKind.Normal, 2)]
         [InlineData("Pendulum.json", 1f, BallKind.Normal, 2)]
-        //Where the push opens a socket most, of v1.0's seventy levels (#1342, the report below): the Big Top's Tightrope
-        //+0.120, the Desert's Crane +0.096 and Pendant, a stone on four chains, +0.065 at this aim
-        [InlineData("Tightrope.json", 1f, BallKind.Normal, 2)]
+        //Where the push opens a socket most, of v1.0's seventy levels (#1342, the report below): the Big Top's Juggler
+        //+0.108 (+0.079 at this aim), the Desert's Crane +0.096 and Pendant, a stone on four chains, +0.065 at this aim
+        [InlineData("Juggler.json", 1f, BallKind.Normal, 2)]
         [InlineData("Crane.json", 1f, BallKind.Normal, 2)]
         [InlineData("Pendant.json", 1f, BallKind.Normal, 2)]
         [InlineData("Colossus.json", 1f, BallKind.Cutter, 2)]
@@ -72,8 +72,8 @@ namespace BS3D.Tests
         /// How much further than the landing alone the push may open a socket the level hung by, as a share of a diameter
         /// (#1342). <b>A line drawn over the rows tested here and all of v1.0's seventy, not what the eye takes</b>: at the shipped feel, over the 140 shipped
         /// levels and five aims each (<see cref="TheReportSaysHowFarAPushOpensTheSockets"/>), the median level's worst aim
-        /// adds 0.028, 26 levels add more than 0.05 and 6 more than 0.1, the thinly linked ones (3.6 sockets a ball at their
-        /// median, 4.0 at the others'): of v1.0's seventy Tightrope 0.120, Juggler and Sandbags 0.11
+        /// adds 0.026, 27 levels add more than 0.05 and 5 more than 0.1, the thinly linked ones (3.6 sockets a ball at their
+        /// median, 4.0 at the others'): of v1.0's seventy Juggler and Sandbags 0.11
         /// and Crane 0.095, and outside them Volley 0.153, over the line and not a row. The socket then stands more than a twentieth of a ball past
         /// its rest for about a second, while the piece swings. Held under what the push did handed to the struck ball alone (0.2 to 0.8; a lattice visibly torn stands at
         /// 0.4, <see cref="BallsConstraintsBuilder.HEAVY_MASS_RATIO"/>'s sweep). It was 0.05 while the push was the original

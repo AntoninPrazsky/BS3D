@@ -800,7 +800,9 @@ namespace BS3D.Screens
             _world.WakeCluster(_physicsBalls);
             _world.BeginStartSwing(_physicsBalls);
             Console.WriteLine(_world.StartSwing == null ? "[swing] none"
-                : $"[swing] {_world.StartSwing.SocketCount} glass sockets at {_world.StartSwing.SoftFrequency:F2} Hz");
+                : $"[swing] {_world.StartSwing.SocketCount} glass sockets at {_world.StartSwing.SoftFrequency:F2} Hz"
+                    + (_world.StartSwing.HeldPieces == 0 ? ""
+                        : $", {_world.StartSwing.HeldPieces} piece(s) that would tip held at up to {_world.StartSwing.StiffestFrequency:F2} Hz"));
 
             if (_run.LatticeSpring is BepuPhysics.Constraints.SpringSettings lattice)
             {

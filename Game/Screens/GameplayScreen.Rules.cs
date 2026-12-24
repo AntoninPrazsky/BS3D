@@ -444,8 +444,8 @@ namespace BS3D.Screens
             if (!_dropFocus.TryResolve(out Vector3 centre)) return;
 
             _barrelGlance.Release();
-            //The shot stands under the glass from its first frame (#1327)
-            _cinematic.Begin(Game.Scene, centre, Camera.Position, total, _random, Game.SeaLevelY, GlassUnderside());
+            //The shot stands under the glass from its first frame (#1327), and over the lake it looks at (#1361)
+            _cinematic.Begin(Game.Scene, centre, Camera.Position, total, _random, Game.SeaLevelY, GlassUnderside(), _water);
 
             //One line per cinematic, in the manner of the [level] and [score] lines: it is a rare event, not a
             //per-frame one, and the shot is rolled — so when one frames badly this is the only record of what

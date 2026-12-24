@@ -1,7 +1,10 @@
 using BepuPhysics;
 using BepuPhysics.Constraints;
+using Prazsky.BS3D.GameStructure;
+using Prazsky.BS3D.GameStructure.DataBags;
 using System;
 using System.Collections.Generic;
+using System.Numerics;
 
 namespace Prazsky.BS3D.Physics
 {
@@ -30,6 +33,15 @@ namespace Prazsky.BS3D.Physics
     /// every level a swing of the same size rather than a wobble on one and a collapse on another.
     /// </para>
     /// <para>
+    /// <b>⚠ A piece hung to one side of its own weight tips instead of stretching</b> (#1389), and the load says nothing
+    /// about it: soft sockets give under one edge, the whole piece leans over them, and its far end swings as a
+    /// pendulum that nothing damps. Whirligig's four sails (12 sockets for 150 balls each, the weight 4.1 off the middle of
+    /// what holds it) went 3.9 from their rest and were still 1.6 off it after eight seconds, where the sockets left stiff
+    /// gave 1.0 and 0.5: the owner saw a map that "bends to and fro as if the physics had a problem with the shape". So each
+    /// piece's lean is worked out before it is let go (<see cref="Piece.Tip"/>) and the sockets of one that would take
+    /// a ball farther than <see cref="TIP_LIMIT"/> are kept as much stiffer as that takes; every other piece springs as before.
+    /// </para>
+    /// <para>
     /// <b>Measured when it came in (#617), on the 130 levels of then, the first four seconds</b>: no level dipped
     /// under the line (none did before); the tightest start clearance went from 1.71 above the line to 1.20, on a
     /// picture wall the pack no longer carries (#736 rebuilt the Silhouettes), so it is the size of the change and
@@ -55,6 +67,16 @@ namespace Prazsky.BS3D.Physics
         /// </summary>
         public const float TARGET_STRETCH = 0.25f;
 
+        /// <summary>
+        /// The farthest a piece's lean on its softened sockets may take any ball of it, in world units, beyond where the
+        /// sockets as built would let it lean. The spring moves a dense block about half a unit past its rest at the first
+        /// rebound, and this keeps a leaning piece's far end near that. It stands just over the 0.44 of Pennant, the game's first
+        /// level, whose sheet sways as the owner liked it. Of the campaign's seventy it holds six (Lean from 2.4, the others
+        /// from 0.9 or less) and Whirligig from 2.9: with it the sails go 1.7 from their rest where they went 3.9, and
+        /// after four seconds 1.2 where it was 2.7.
+        /// </summary>
+        public const float TIP_LIMIT = 0.45f;
+
         /// <summary>The soft sockets' damping ratio: well under critical, so the block rebounds instead of stopping.</summary>
         public const float DAMPING_RATIO = 0.2f;
 
@@ -69,13 +91,22 @@ namespace Prazsky.BS3D.Physics
 
         private readonly ConstraintHandle[] _sockets;
         private readonly float _softFrequency;
+
+        //What each socket starts at: _softFrequency, or stiffer on a piece that would tip (TIP_LIMIT)
+        private readonly float[] _frequencies;
         private float _clock;
 
         /// <summary>Whether the sockets have been handed back their own settings.</summary>
         public bool Finished { get; private set; }
 
-        /// <summary>The frequency the glass's sockets were softened to, for the <c>[swing]</c> line.</summary>
+        /// <summary>The frequency the level's load asks the glass's sockets to be softened to, for the <c>[swing]</c> line.</summary>
         public float SoftFrequency => _softFrequency;
+
+        /// <summary>How many pieces of the cluster would have tipped too far at that and are held stiffer (<see cref="TIP_LIMIT"/>).</summary>
+        public int HeldPieces { get; private init; }
+
+        /// <summary>The stiffest any piece's sockets start at: <see cref="SoftFrequency"/> when none is held.</summary>
+        public float StiffestFrequency { get; private init; }
 
         /// <summary>How many sockets hold the cluster to the glass.</summary>
         public int SocketCount => _sockets.Length;
@@ -83,10 +114,11 @@ namespace Prazsky.BS3D.Physics
         //The top-level ball each socket belongs to, beside it: what Apply checks a handle against (see there)
         private readonly BodyHandle[] _owners;
 
-        private ClusterStartSwing(ConstraintHandle[] sockets, BodyHandle[] owners, float softFrequency)
+        private ClusterStartSwing(ConstraintHandle[] sockets, BodyHandle[] owners, float[] frequencies, float softFrequency)
         {
             _sockets = sockets;
             _owners = owners;
+            _frequencies = frequencies;
             _softFrequency = softFrequency;
         }
 
@@ -129,8 +161,25 @@ namespace Prazsky.BS3D.Physics
             float omega = MathF.Sqrt(MathF.Abs(Prazsky.Core.Tools.Constants.EARTH_GRAVITY) * load / TARGET_STRETCH);
             float frequency = MathF.Min(BallsConstraintsBuilder.SPRING_SETTINGS.Frequency, omega / (2f * MathF.PI));
 
-            ClusterStartSwing swing = new(sockets.ToArray(), owners.ToArray(), frequency);
-            swing.Apply(simulation, frequency, DAMPING_RATIO);
+            //And a piece that would lean over its sockets keeps them stiffer
+            Dictionary<BodyHandle, float> held = new();
+            int heldPieces = 0;
+            float stiffest = frequency;
+            foreach (Piece piece in Piece.Of(balls))
+            {
+                float own = piece.FrequencyWithin(TIP_LIMIT, frequency);
+                if (own <= frequency) continue;
+
+                heldPieces++;
+                stiffest = MathF.Max(stiffest, own);
+                foreach (BodyHandle anchor in piece.Anchors) held[anchor] = own;
+            }
+
+            float[] frequencies = new float[sockets.Count];
+            for (int i = 0; i < frequencies.Length; i++) frequencies[i] = held.TryGetValue(owners[i], out float own) ? own : frequency;
+
+            ClusterStartSwing swing = new(sockets.ToArray(), owners.ToArray(), frequencies, frequency) { HeldPieces = heldPieces, StiffestFrequency = stiffest };
+            swing.Apply(simulation, 0f);
             return swing;
         }
 
@@ -148,18 +197,8 @@ namespace Prazsky.BS3D.Physics
             float k = Math.Clamp((_clock - HOLD_SECONDS) / EASE_SECONDS, 0f, 1f);
             k = k * k * (3f - 2f * k);
 
-            SpringSettings rest = BallsConstraintsBuilder.SPRING_SETTINGS;
-            float frequency = _softFrequency * MathF.Pow(rest.Frequency / _softFrequency, k);
-            float damping = DAMPING_RATIO + (rest.DampingRatio - DAMPING_RATIO) * k;
-
-            if (k >= 1f)
-            {
-                Apply(simulation, rest.Frequency, rest.DampingRatio);
-                Finished = true;
-                return;
-            }
-
-            Apply(simulation, frequency, damping);
+            Apply(simulation, k);
+            if (k >= 1f) Finished = true;
         }
 
         /// <summary>Whether <paramref name="owner"/> still exists and still takes part in <paramref name="socket"/>.</summary>
@@ -180,9 +219,11 @@ namespace Prazsky.BS3D.Physics
         /// which is why the type is checked and not only the existence, and then whether the socket is still its
         /// ball's (<see cref="Owns"/>): a handle another pair's socket has taken is left alone.
         /// </summary>
-        private void Apply(Simulation simulation, float frequency, float damping)
+        /// <param name="k">How far back to the builder's own spring: 0 as soft as it starts, 1 the builder's exactly.</param>
+        private void Apply(Simulation simulation, float k)
         {
-            SpringSettings settings = new(frequency, damping);
+            SpringSettings rest = BallsConstraintsBuilder.SPRING_SETTINGS;
+            float damping = DAMPING_RATIO + (rest.DampingRatio - DAMPING_RATIO) * k;
             Solver solver = simulation.Solver;
 
             for (int i = 0; i < _sockets.Length; i++)
@@ -198,8 +239,139 @@ namespace Prazsky.BS3D.Physics
                 if (!Owns(simulation, _owners[i], handle)) continue;
 
                 solver.GetDescription(handle, out BallSocket socket);
-                socket.SpringSettings = settings;
+                socket.SpringSettings = k >= 1f ? rest
+                    : new SpringSettings(_frequencies[i] * MathF.Pow(rest.Frequency / _frequencies[i], k), damping);
                 solver.ApplyDescription(handle, socket);
+            }
+        }
+
+        /// <summary>
+        /// One piece of the cluster: balls joined to each other and to nothing else, with the top-level ones it hangs by. Taken as
+        /// rigid, which a dense piece nearly is, it says how far it would lean on sockets of a given spring.
+        /// </summary>
+        internal sealed class Piece
+        {
+            private readonly List<Vector3> _arms = new();     //each ball from the middle of the anchors
+            private readonly List<BodyHandle> _anchors = new();
+            private float _xx, _zz, _xz;                      //the anchors' spread about their middle: Σz², Σx², -Σxz
+            private Vector3 _centre;                          //the centre of mass from there
+            private float _load;                              //the piece's mass, in balls
+
+            /// <summary>The top-level balls it hangs from the glass by.</summary>
+            public IReadOnlyList<BodyHandle> Anchors => _anchors;
+
+            /// <summary>How many balls it is.</summary>
+            public int Count => _arms.Count;
+
+            /// <summary>The pieces of a cluster as it was built, those that hang from the glass.</summary>
+            public static List<Piece> Of(PhysicsBall[,,] balls)
+            {
+                XZLevel size = XZLevel.FromArray(balls);
+                int top = size.Level - 1;
+                bool[,,] seen = new bool[size.X, size.Z, size.Level];
+                Queue<XZLevel> toVisit = new();
+                List<Piece> pieces = new();
+
+                //From the glass down: a piece that touches it nowhere is not hung, and nothing here holds it
+                for (int x = 0; x < size.X; x++)
+                    for (int z = 0; z < size.Z; z++)
+                    {
+                        if (balls[x, z, top] == null || seen[x, z, top]) continue;
+
+                        List<PhysicsBall> members = new();
+                        seen[x, z, top] = true;
+                        toVisit.Enqueue(new XZLevel(x, z, top));
+                        while (toVisit.Count > 0)
+                        {
+                            XZLevel cell = toVisit.Dequeue();
+                            members.Add(balls[cell.X, cell.Z, cell.Level]);
+                            foreach (XZLevel next in BallsMap.GetNeighboringCells(cell, size))
+                            {
+                                if (balls[next.X, next.Z, next.Level] == null || seen[next.X, next.Z, next.Level]) continue;
+                                seen[next.X, next.Z, next.Level] = true;
+                                toVisit.Enqueue(next);
+                            }
+                        }
+
+                        pieces.Add(new Piece(members, top));
+                    }
+
+                return pieces;
+            }
+
+            private Piece(List<PhysicsBall> members, int top)
+            {
+                Vector3 middle = Vector3.Zero;
+                foreach (PhysicsBall ball in members)
+                    if (ball.ArrayPosition.Level == top)
+                    {
+                        middle += ball.BallReference.Pose.Position;
+                        _anchors.Add(ball.BallReference.Handle);
+                    }
+                middle /= _anchors.Count;
+
+                foreach (PhysicsBall ball in members)
+                {
+                    Vector3 arm = ball.BallReference.Pose.Position - middle;
+                    _arms.Add(arm);
+
+                    float balls = 1f / (ball.BallReference.LocalInertia.InverseMass * BallsConstraintsBuilder.BALL_MASS);
+                    _load += balls;
+                    _centre += arm * balls;
+
+                    if (ball.ArrayPosition.Level != top) continue;
+                    _xx += arm.Z * arm.Z;
+                    _zz += arm.X * arm.X;
+                    _xz -= arm.X * arm.Z;
+                }
+                _centre /= _load;
+            }
+
+            /// <summary>
+            /// How far the piece's lean takes its farthest ball on glass sockets of <paramref name="frequency"/>, beyond where it
+            /// leans on the builder's own, in world units. The weight turns the piece about the middle of its anchors; the sockets'
+            /// spread and the weight itself, hanging under them, turn it back. A piece on one ball leans the same on any spring (it
+            /// hangs as a plumb line does), so its answer is 0.
+            /// </summary>
+            public float Tip(float frequency)
+            {
+                Vector2 soft = Lean(frequency), stiff = Lean(BallsConstraintsBuilder.SPRING_SETTINGS.Frequency);
+                float x = soft.X - stiff.X, z = soft.Y - stiff.Y, far = 0f;
+                foreach (Vector3 arm in _arms)
+                    far = MathF.Max(far, new Vector3(-z * arm.Y, z * arm.X - x * arm.Z, x * arm.Y).LengthSquared());
+                return MathF.Sqrt(far);
+            }
+
+            //The turn about x and about z, small angles: (ω²·spread + g·load·depth)·turn = g·load·offset. The anchors share a
+            //course, so nothing turns it about the vertical
+            private Vector2 Lean(float frequency)
+            {
+                float omega = 2f * MathF.PI * frequency, spring = omega * omega;
+                float weight = MathF.Abs(Prazsky.Core.Tools.Constants.EARTH_GRAVITY) * _load, hang = MathF.Max(0f, -_centre.Y) * weight;
+                float xx = spring * _xx + hang, zz = spring * _zz + hang, xz = spring * _xz;
+                float determinant = xx * zz - xz * xz;
+                if (determinant <= 0f) return Vector2.Zero;
+
+                float turnX = weight * _centre.Z, turnZ = -weight * _centre.X;
+                return new Vector2((turnX * zz - turnZ * xz) / determinant, (turnZ * xx - turnX * xz) / determinant);
+            }
+
+            /// <summary>
+            /// The softest spring from <paramref name="soft"/> up at which <see cref="Tip"/> stays within
+            /// <paramref name="limit"/>. The builder's own always does, so there is one.
+            /// </summary>
+            public float FrequencyWithin(float limit, float soft)
+            {
+                if (Tip(soft) <= limit) return soft;
+
+                float low = soft, high = BallsConstraintsBuilder.SPRING_SETTINGS.Frequency;
+                for (int i = 0; i < 16; i++)
+                {
+                    float middle = (low + high) / 2f;
+                    if (Tip(middle) > limit) low = middle;
+                    else high = middle;
+                }
+                return high;
             }
         }
     }

@@ -114,9 +114,10 @@ namespace BS3D.Tools.LevelGen
         /// <summary>
         /// The crates standing in this level's play space (#257), written into <c>Level.Crates</c>; null for none. The
         /// probes stand them through the game's own <c>Crates.AddSpecs</c>: the sag probe banks its shots off them, the
-        /// arrival probe counts a straight line that meets one as stopped.
+        /// arrival probe counts a straight line that meets one as stopped. <b>No design states any today</b>: the one level that
+        /// had them, Trapeze, left the campaign on 2026-12-24, and crates come back after 1.0 (#1389).
         /// </summary>
-        public CrateSpec[] Crates;
+        public CrateSpec[] Crates = null;
 
         public int Shots;
         public int CeilingStep;
