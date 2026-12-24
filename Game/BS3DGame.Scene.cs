@@ -657,6 +657,9 @@ namespace BS3D
             //A scene that builds itself off the frame (the cavern's hall, #958) starts here, ahead of its first draw
             _sceneRenderer?.Prepare(scene);
 
+            //A celebration belongs to the scene it is drawn in (#1401), before the rig below is derived off its clock
+            _celebration?.SceneChanged(scene, SceneryShown);
+
             //The Potato path's ground and scatter for this scene (#829), before the rig below lights them - built only
             //when the scene is not the one already up (#897)
             EnsurePotatoBackdrop();
@@ -1151,6 +1154,11 @@ namespace BS3D
             //skyline under the shared shader's city technique; the other five are the SceneRenderer's
             //self-lit terrain and water, which need this frame's camera, sun and sky handed over.
             SceneFrame sceneFrame = BuildSceneFrame();
+
+            //A scene's own celebration (#1401) takes the island, the gun and the balls down with the house lights and brings them
+            //back: the rig stepped here, before anything is lit by it. False at once with no show on. The aurora steps its rig
+            //for itself, after the sky (below).
+            if (_scene != SceneKind.Aurora && _rig.StepSceneLight(_wallClock)) ApplySkyLighting();
 
             //The scene's own point lights (the neon ring, the savanna's campfire, space's planetshine) onto the
             //shared instanced effect, so the island, the gun and the balls take them as well as the towers. The

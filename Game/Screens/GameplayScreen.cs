@@ -972,6 +972,17 @@ namespace BS3D.Screens
         //it rather than filling and emptying.
         private const float BLOCK_CELEBRATION_OPENING = 8f;
 
+        //How long before the result page a scene's OWN celebration begins (#1401). Not at the clear, as the fireworks do: a
+        //scene's show is seconds long and not a minute, and through the drop cinematic the lens looks down the drain and through the
+        //volley of the unused balls the shots fill the frame. Held on the beat's countdown, which waits for both, so it is
+        //AFTER_VOLLEY_BEAT: the show begins as the last spare ball leaves, or nine tenths of a second after a clear with
+        //neither, is watched from beside the gun until the page comes up, and is still on when the page looks up at the roof
+        //(CircusCelebration times its rounds and its two particles to those two views).
+        private const float SCENE_SHOW_LEAD = AFTER_VOLLEY_BEAT;
+
+        //Whether the scene's own celebration is still to begin (StepSceneShow)
+        private bool _sceneShowPending;
+
         //How long the campaign's closing confetti keeps falling (#215). LONGER than the fireworks' minute, and
         //that is the point rather than an accident: the display eases its density off after sixteen seconds
         //because a minute of barrage is exhausting, so by the time the player is reading the last score of the
@@ -2034,6 +2045,7 @@ namespace BS3D.Screens
                 && !ClearedBeatCountdown.Waits(_cinematic.Engaged, _chapterIntro.Engaged, _lineLoss.Engaged, _spareVolley))
             {
                 _clearedCountdown -= elapsed;
+                StepSceneShow();
                 if (_clearedCountdown <= 0f) FinishLevel();
             }
         }

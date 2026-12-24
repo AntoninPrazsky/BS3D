@@ -45,7 +45,7 @@ The twenty-one backdrops the Game, the Testbed and the MapEditor all share, plus
 - [The polar icesheet](scenes/polar.md) — the polar scene: white in reflection and cyan in transmission, sastrugi as a surface and their band limit (the play view's comb, #1168), the tilted-plate pressure front, crevasses and blue ice sized to the grid, the dome choice, the open owner calls, and its costs
 - [The aurora](scenes/aurora.md) — the aurora scene, rebuilt in #963: the snowfield (drifts, the bank, the mound map round the planting, two grids with no clip), the wood and the far stand, the night sky, the Moon and the arcs of the aurora, the light, the mist, the chapter intro, the Potato stand-in, and its costs; and what the scene does to its chapter's balls: the marbles under the curtains (#1374).
 - [The Grid](scenes/grid.md) — the Grid scene: the flat floor and chained Hilbert curve, per-axis line filtering, the solids (placement, seams, face shading, Game of Life boards), the landmark ring, and its costs
-- [The big top](scenes/circus.md) — the circus scene: the analytic tent, the depth-only floor and king poles, whole-period patterns, the spots, lamps, bulbs and footlights, the `SceneLights` slot budget, and its costs; and what the scene does to its chapter's balls: the wool under the spots (#1374).
+- [The big top](scenes/circus.md) — the circus scene: the analytic tent, the depth-only floor and king poles, whole-period patterns, the spots, lamps, bulbs and footlights, the `SceneLights` slot budget, and its costs; its own celebration of a won level (#1401); and what the scene does to its chapter's balls: the wool under the spots (#1374).
 
 ## Where the old sections went
 

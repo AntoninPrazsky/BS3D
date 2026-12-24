@@ -391,7 +391,7 @@ namespace BS3D.Screens
             //The glance (#430), on top of the orbit's own aim.
             //Folded into the ORBIT's target before the release blend, so the first seconds - when the page is
             //still easing off the gun's pose - are not yanked upward as well.
-            bool skyLit = Game.Fireworks?.Active ?? false;
+            bool skyLit = Game.Celebration?.Active ?? false;
             float glance = Glance(elapsed, skyLit);
             target.Y += glance;
 

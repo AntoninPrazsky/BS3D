@@ -103,6 +103,14 @@ float FootlightInset;    //the footlights: how far inside the curb, how high, an
 float FootlightHeight;
 float3 FootlightColor;
 
+//--- The celebration of a won level (#1401) --------------------------------------------------------------
+//CircusCelebration's figures, off and behind their branches at rest. What it only dims (HouseLight, HazeColor, BulbColor)
+//is dimmed in those uniforms themselves, by CircusBackdrop.ApplyLevels.
+float4 FootlightLevel;   //each footlight's level, 1 at rest
+float4 BulbChase;        //the wave in the strings: its head down them (0 the crown, 1 the wall), its turn round the tent, and
+                         //the strength of each over the bulbs' present light
+float2 RingPulse;        //the lights running round the ring: their phase (radians), and their strength
+
 //--- Hits ----------------------------------------------------------------------------------------------
 //What a ray met: where along it, which surface, and the surface's own normal before any shading detail.
 
@@ -638,6 +646,23 @@ float3 StringPoint(float bearing, float u)
     return float3(cos(bearing) * r, y, sin(bearing) * r);
 }
 
+//How much light the celebration's wave adds to a bulb at `u` down the string at `bearing`, over its present light: a head
+//that comes up softly and a tail that dies behind it, down the strings, then CHASE_HEADS of them round the tent
+static const float CHASE_HEADS = 2.0;    //so a lens that sees a quarter of the tent sees the turn pass twice
+static const float CHASE_LEAD = 0.10;    //the soft front, as a share of the string and of the way between two heads
+
+float ChaseAt(float bearing, float u)
+{
+    float behind = BulbChase.x - u;
+    float down = behind > 0.0 ? exp(-behind * 4.0) : smoothstep(-CHASE_LEAD, 0.0, behind);
+
+    //0 at a head, growing behind it to 1 at the next one, whose own front is the last CHASE_LEAD of the way
+    float after = frac((BulbChase.y - bearing / TWO_PI) * CHASE_HEADS);
+    float turn = max(exp(-after * 4.5), smoothstep(1.0 - CHASE_LEAD, 1.0, after));
+
+    return BulbChase.z * down + BulbChase.w * turn;
+}
+
 //The bulbs the ray passes before tMax: per string, the bulbs about where the ray crosses the string's plane, each a
 //closest-approach glow with its core widened to the pixel and its energy kept
 float3 Bulbs(float3 o, float3 d, float tMax)
@@ -686,7 +711,11 @@ float3 Bulbs(float3 o, float3 d, float tMax)
             //glow. A halo drawn here could not be continuous - only the three bulbs about where the ray crosses the
             //string's plane are visited, and a ray grazing the plane passes close to bulbs far from that crossing - so
             //it lost a piece of itself wherever the nearest bulb changed, and stood on the canvas as blocks.
-            sum += BulbColor * flicker * energy * exp(-h2 / (core * core));
+            float level = flicker;
+            [branch]
+            if (BulbChase.z + BulbChase.w > 0.0) level *= 1.0 + ChaseAt(bearing, index / bulbCount);
+
+            sum += BulbColor * level * energy * exp(-h2 / (core * core));
         }
     }
 
@@ -716,7 +745,7 @@ float3 Footlights(float3 o, float3 d, float tMax)
         float h2 = max(dot(ob, ob) - along * along, 0.0);
         float core = max(0.45, along * PixelAngle * 0.9);
         float energy = (0.45 * 0.45) / (core * core);
-        sum += FootlightColor * 6.0 * (energy * exp(-h2 / (core * core)) + 0.05 * exp(-h2 / 12.0));
+        sum += FootlightColor * FootlightLevel[k] * 6.0 * (energy * exp(-h2 / (core * core)) + 0.05 * exp(-h2 / 12.0));
     }
 
     return sum;
@@ -732,19 +761,86 @@ float3 FootlightPools(float3 p, float3 n)
         float3 toLight = FootlightPoint(k) - p;
         float distance = length(toLight);
         float atten = saturate(1.0 - distance / 22.0);
-        sum += FootlightColor * atten * atten * saturate(dot(n, toLight / distance) * 0.8 + 0.2);
+        sum += FootlightColor * FootlightLevel[k] * atten * atten * saturate(dot(n, toLight / distance) * 0.8 + 0.2);
     }
 
     return sum;
 }
 
-//How much the bulb strings warm the canvas at a point of the roof: the nearest string's angular distance, as a glow
+//--- The ring's running lights (#1401) -------------------------------------------------------------------
+//Four footlights are too few to run round a ring, so for the celebration alone the curb carries RING_LAMPS small lamps along
+//its top, which RING_LOBES waves of light run round. Dark, and not drawn at all, at rest.
+static const float RING_LAMPS = 60.0;
+static const float RING_LOBES = 3.0;          //whole, and CircusCelebration's: the footlights take the same pulse there
+static const float RING_LAMP_CORE = 0.30;
+static const float RING_LAMP_LIFT = 0.12;     //how far over the curb's top a lamp's middle stands
+static const float RING_LAMP_GAIN = 5.0;
+static const float RING_GLOW_GAIN = 0.75;     //what the lamps throw on the sawdust, the curb and the front rows round them
+static const float RING_GLOW_REACH = 3.2;     //inwards
+static const float RING_GLOW_SEATS = 16.0;    //and out, up the front rows: from beside the gun the island's rim hides the ring
+                                              //itself, and the seats are where its pulse is seen to run
+static const float3 RING_LAMP_COLOR = float3(1.0, 0.60, 0.20);
+
+float RingLight(float bearing)
+{
+    float lobe = 0.5 + 0.5 * cos(bearing * RING_LOBES - RingPulse.x);
+    return RingPulse.y * lobe * lobe * lobe;
+}
+
+//The lamps the ray passes before tMax: where it crosses the cylinder they stand on, on its near and its far side (or its
+//closest approach to it, for a ray that passes the ring by), the nearest lamp there, as a closest-approach glow like the bulbs'
+float3 RingLamps(float3 o, float3 d, float tMax)
+{
+    float3 sum = 0.0;
+    float radius = CurbRadius + CurbThickness * 0.5;
+    float a = max(dot(d.xz, d.xz), 1e-6);
+    float b = dot(o.xz, d.xz);
+    float c = dot(o.xz, o.xz) - radius * radius;
+    float root = sqrt(max(b * b - a * c, 0.0));
+
+    [unroll]
+    for (int side = 0; side < 2; side++)
+    {
+        float t = (-b + (side * 2.0 - 1.0) * root) / a;
+        float2 at = o.xz + d.xz * t;
+        float index = round(atan2(at.y, at.x) / TWO_PI * RING_LAMPS);
+        float bearing = index * TWO_PI / RING_LAMPS;
+        float3 ob = float3(cos(bearing) * radius, FloorY + CurbHeight + RING_LAMP_LIFT, sin(bearing) * radius) - o;
+        float along = dot(ob, d);
+
+        float h2 = max(dot(ob, ob) - along * along, 0.0);
+        float core = max(RING_LAMP_CORE, along * PixelAngle * 0.9);
+        float energy = (RING_LAMP_CORE * RING_LAMP_CORE) / (core * core);
+        float seen = step(0.0, along) * step(along, tMax + 0.5);
+        sum += RING_LAMP_COLOR * (RING_LAMP_GAIN * RingLight(bearing) * energy * seen * exp(-h2 / (core * core)));
+    }
+
+    return sum;
+}
+
+//What they throw on the sawdust, the curb and the seats at p
+float3 RingGlow(float3 p)
+{
+    float away = length(p.xz) - CurbRadius - CurbThickness * 0.5;
+    away /= away > 0.0 ? RING_GLOW_SEATS : RING_GLOW_REACH;
+    return RING_LAMP_COLOR * (RING_GLOW_GAIN * RingLight(atan2(p.z, p.x)) * exp(-away * away));
+}
+
+//How much the bulb strings warm the canvas at a point of the roof: the nearest string's angular distance, as a glow, and
+//the celebration's wave in it as it passes
 float StringWarmth(float bearing, float r)
 {
     float spacing = TWO_PI / BulbStrings;
     float offset = bearing - 0.25 * spacing;
-    float delta = (offset - spacing * round(offset / spacing)) * r;
-    return exp(-delta * delta / 18.0);
+    float away = offset - spacing * round(offset / spacing);
+    float delta = away * r;
+    float warmth = exp(-delta * delta / 18.0);
+
+    [branch]
+    if (BulbChase.z + BulbChase.w > 0.0)
+        warmth *= 1.0 + ChaseAt(bearing - away, saturate((r - CrownRadius) / (WallRadius - CrownRadius)));
+
+    return warmth;
 }
 
 //--- The wear (#976) ------------------------------------------------------------------------------------
@@ -888,6 +984,11 @@ float3 ShadeRoof(float3 p, float3 n, float footprint, bool detail)
         float lampUp = abs(p.y - (CrownY + CROWN_BAND * 0.5));
         float lamp = exp(-(lampAcross * lampAcross + lampUp * lampUp) / 0.18);
         float3 band = CurbGold * 0.75 * (HouseIrradiance(n) * 0.6 + BulbColor * 0.03);
+
+        //The celebration's wave starts here, at the head of every string
+        [branch]
+        if (BulbChase.z + BulbChase.w > 0.0) lamp *= 1.0 + ChaseAt((floor(lampsRound) + 0.5) * TWO_PI / 24.0, 0.0);
+
         return band + BulbColor * 0.6 * lamp;
     }
 
@@ -1049,6 +1150,8 @@ float3 ShadeSeats(float3 p, float3 n, float footprint, bool detail)
     float occlusion = lerp(0.55, 1.0, smoothstep(0.42, 1.0, inRow)) * (1.0 - seatPart) + seatPart;
 
     float3 light = HouseIrradiance(shadingNormal) * occlusion + SpotLight(p, shadingNormal);
+    [branch]
+    if (RingPulse.y > 0.0) light += RingGlow(p) * occlusion;
     return albedo * light;
 }
 
@@ -1107,6 +1210,8 @@ float3 ShadeFloor(float3 p, float footprint, bool detail)
     float3 albedo = lerp(outside, sawdust, inRing);
 
     float3 light = HouseIrradiance(n) * 0.8 + SpotLight(p, n) + FootlightPools(p, n);
+    [branch]
+    if (RingPulse.y > 0.0) light += RingGlow(p);
     return albedo * light;
 }
 
@@ -1128,6 +1233,8 @@ float3 ShadeCurb(float3 p, float3 n, float footprint, bool detail)
     }
 
     float3 light = HouseIrradiance(n) + SpotLight(p, n) + FootlightPools(p, n);
+    [branch]
+    if (RingPulse.y > 0.0) light += RingGlow(p);
     return albedo * light;
 }
 
@@ -1204,6 +1311,8 @@ float4 CircusScene(CircusVertexOutput input, uniform bool detail) : COLOR
     if (detail) color += Beams(o, d, hit.T);
     color += Bulbs(o, d, hit.T);
     color += Footlights(o, d, hit.T);
+    [branch]
+    if (RingPulse.y > 0.0) color += RingLamps(o, d, hit.T);
 
     //The glow fades to nothing a few of its radii from a lens (exp(-h2 / size2)), so past GLOW_MARGIN it is never tried
     [branch]

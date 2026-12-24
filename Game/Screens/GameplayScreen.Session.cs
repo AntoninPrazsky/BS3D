@@ -42,7 +42,7 @@ namespace BS3D.Screens
             //Whatever the last level's victory left in the air goes with it. The display lives on the host and
             //would otherwise still be bursting over the opening seconds of the next level — which reads as the
             //game celebrating a level the player has not played yet.
-            Game.Fireworks?.Stop();
+            Game.Celebration?.Stop();
             Game.Confetti?.Stop();
             Game.Trophy?.Hide();
 
@@ -230,7 +230,7 @@ namespace BS3D.Screens
             //opens over the old pass's last second instead of over its stump.
             Game.Music?.FadeOut();
             ClearCutPreview();
-            Game.Fireworks?.Stop();
+            Game.Celebration?.Stop();
             Game.Confetti?.Stop();
             Game.Trophy?.Hide();
 
