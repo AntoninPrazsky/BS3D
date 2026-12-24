@@ -1282,7 +1282,7 @@ namespace MapEditor
             GraphicsDevice.DepthStencilState = DepthStencilState.Default;
             GraphicsDevice.RasterizerState = RasterizerState.CullCounterClockwise;
 
-            //The sea's submerge fade for missed balls — the lagoon and the lake included, and a no-op in a scene without water (see SceneRenderer.ApplySeaSubmerge).
+            //The sea's submerge fade for missed balls — the lagoon, the lake and the pond included, and a no-op in a scene without water (see SceneRenderer.ApplySeaSubmerge).
             //The editor draws the balls exactly as the game does, and since #131 the sea is depth-read, so without
             //this the editor inherits the depth-read half and none of the fade half (#143).
             //The lens is reported as never submerged, and that is correct here rather than a shortcut: the fade

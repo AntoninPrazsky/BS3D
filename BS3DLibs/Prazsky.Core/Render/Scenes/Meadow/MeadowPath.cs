@@ -93,6 +93,10 @@ namespace Prazsky.Core.Render
         public static float PondOutline(float a) =>
             1f + 0.16f * MathF.Sin(2f * a + 0.7f) + 0.09f * MathF.Sin(3f * a + 2.3f) + 0.05f * MathF.Sin(5f * a + 4.1f);
 
+        /// <summary>The widest <see cref="PondOutline"/> can be, its three harmonics at their tops together: no water of the pond lies
+        /// farther from its centre.</summary>
+        public const float POND_OUTLINE_MAX = 1.3f;
+
         /// <summary>
         /// Where round the pond its reeds stand (#609's third round): <see cref="MeadowScatter"/> plants a clump of them at
         /// bearing <paramref name="a"/> round its centre wherever this is over <see cref="POND_REEDS_FROM"/>, and flat stones and

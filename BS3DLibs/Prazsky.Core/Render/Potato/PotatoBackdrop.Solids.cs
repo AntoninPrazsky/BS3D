@@ -147,7 +147,14 @@ namespace Prazsky.Core.Render
             switch (scene)
             {
                 case SceneKind.Savanna: return Drawn(SavannaGround(PotatoSavannaConfig(), holeRadius));
-                case SceneKind.Meadow: return Drawn(MeadowGround(new MeadowSceneConfig(), holeRadius));
+                case SceneKind.Meadow:
+                {
+                    //No bed under the pond, as on the desktop's path (#1412): the water is drawn over the field here, and a ball goes
+                    //through it all the same
+                    var config = new MeadowSceneConfig();
+                    SceneSolids field = Drawn(MeadowGround(config, holeRadius));
+                    return new SceneSolids((x, z) => SceneSolids.UnderPond(field.Ground(x, z), x, z, config), field.GroundReach, null, null, null);
+                }
                 case SceneKind.Mountain: return Drawn(MountainGround(new MountainSceneConfig(), holeRadius));
                 case SceneKind.Moon: return Drawn(MoonGround(new MoonSceneConfig().Terrain, holeRadius));
                 case SceneKind.Volcano: return Drawn(VolcanoGround(new VolcanoSceneConfig(), holeRadius));
@@ -287,13 +294,21 @@ namespace Prazsky.Core.Render
         public SceneSolids Solids(float lowest) => _solidsBuilt && _solidsLowest == lowest ? _solids : BuildSolids(lowest);
 
         /// <summary>
-        /// The water of this backdrop a ball can fall into (#1361): the cavern's lake alone. This path draws neither the sea nor the
-        /// lagoon, and a ball must not splash where no water is seen.
+        /// The water of this backdrop a ball can fall into (#1361): the cavern's lake and the meadow's pond. This path draws neither the
+        /// sea nor the lagoon, and a ball must not splash where no water is seen; its brook is a ribbon laid on the grass, and a ball
+        /// lies on it.
         /// </summary>
         public bool TryGetWater(out SceneWater water)
         {
-            water = _builtChamber == null ? null : SceneWater.Lake(_builtChamber);
+            water = _builtChamber != null ? SceneWater.Lake(_builtChamber) : _builtScene == SceneKind.Meadow ? MeadowPond(_builtHoleRadius) : null;
             return water != null;
+        }
+
+        /// <summary>The pond as this path draws it: a disc over the uncut field inside the shore, level at its shore's highest.</summary>
+        internal static SceneWater MeadowPond(float holeRadius)
+        {
+            var config = new MeadowSceneConfig();
+            return new SceneWater(MeadowPondLevel(config, holeRadius), (x, z) => MeadowPath.PondShore(x, z, config) < 0f);
         }
 
         private SceneSolids BuildSolids(float lowest)

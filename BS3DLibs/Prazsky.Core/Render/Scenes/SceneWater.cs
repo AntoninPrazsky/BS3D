@@ -1,3 +1,4 @@
+using Microsoft.Xna.Framework;
 using System;
 
 namespace Prazsky.Core.Render
@@ -6,20 +7,25 @@ namespace Prazsky.Core.Render
     /// <param name="LevelY">The surface's mean height.</param>
     /// <param name="Depth">How far under it the ball is gone, world units.</param>
     /// <param name="Tint">The colour it goes into, linear.</param>
-    /// <param name="DryRadius">Nearer the axis than this there is no water, whatever the height: the drain of the tropical island
-    /// reaches down past the lagoon's level and stands in sand. 0 for water that is everywhere under its level.</param>
-    public readonly record struct SubmergeFade(float LevelY, float Depth, Microsoft.Xna.Framework.Vector3 Tint, float DryRadius = 0f);
+    /// <param name="Middle">The middle (x, z) of the circle the water ends at: what lies under the level past it is dry.</param>
+    /// <param name="Radius">That circle's radius: the lagoon's shore, since the tropical island's drain reaches down past its level and
+    /// stands in sand. 0 for water that is everywhere under its level.</param>
+    /// <param name="Within">Whether the water is inside the circle and not outside it: the meadow's pond, whose level stands over the
+    /// whole meadow's floor.</param>
+    public readonly record struct SubmergeFade(float LevelY, float Depth, Vector3 Tint, Vector2 Middle = default, float Radius = 0f,
+        bool Within = false);
 
     /// <summary>
     /// <b>The water of a scene a ball can fall into</b> (#1361): the sea round the island and in its drain, the tropical
-    /// lagoon inside its shore, the cavern's lake inside its banks. It says where the surface is and nothing else, as
+    /// lagoon inside its shore, the cavern's lake inside its banks, the meadow's pond inside its shore (#1412). It says where the surface is and nothing else, as
     /// <see cref="SceneSolids"/> says where the ground is; <c>Prazsky.BS3D.Physics</c>' <c>WaterEntry</c> asks it whether a
     /// ball has gone through.
     /// <para>
-    /// <b>One rule for all three: a ball that meets water does not float.</b> It goes through the surface, splashes there
+    /// <b>One rule for all of them: a ball that meets water does not float.</b> It goes through the surface, splashes there
     /// once, fades out just under it (<see cref="SceneRenderer.ApplySeaSubmerge"/>) and falls on to the hosts' kill plane,
     /// which takes it as it takes every ball. So no water has a bed a ball can reach: the sea and the lake never had one,
-    /// and the lagoon's is left out of its collider (<see cref="SceneSolids.NO_BED_Y"/>).
+    /// and the lagoon's and the pond's are left out of their colliders (<see cref="SceneSolids.NO_BED_Y"/>). What is
+    /// shallower than a ball can go under in holds it: the lagoon's waterline, and the whole of the meadow's brook.
     /// </para>
     /// </summary>
     public sealed class SceneWater
@@ -75,5 +81,29 @@ namespace Prazsky.Core.Render
         /// <summary>The cavern's lake: where the hall's floor lies under it, the middle under the drain included.</summary>
         internal static SceneWater Lake(CavernChamber chamber) =>
             new(chamber.WaterY, (x, z) => chamber.FloorHeight(x, z) < chamber.WaterY);
+
+        /// <summary>
+        /// The meadow's pond (#1412): inside its shore (<see cref="MeadowPath.PondShore"/>), where the crater cut for it lies under its
+        /// level (<see cref="MeadowCarve.Height(float, float, MeadowSceneConfig)"/>). Not wherever the ground lies under that level: the
+        /// meadow round the island lies four units under it, and dry.
+        /// <para>
+        /// <b>The brook that runs into it is ground.</b> It is <see cref="MeadowCarve.BROOK_BED"/> deep in the middle, a ball is a unit
+        /// across, so every one comes to rest in it half out of the water and in sight. Counted as water, about a third of those that
+        /// came down in it splashed, by where they met the bed, and then lay there: a splash says the ball is gone.
+        /// </para>
+        /// </summary>
+        internal static SceneWater Pond(MeadowSceneConfig config)
+        {
+            float level = MeadowCarve.PondWaterLevel(config);
+            (float cx, float cz) = MeadowPath.PondCentre(config);
+            float widest = config.PondRadius * MeadowPath.POND_OUTLINE_MAX;
+            return new SceneWater(level, (x, z) =>
+            {
+                //Every ball going down the drain is under the level and asks this, so the pond's own circle turns it away first
+                float dx = x - cx, dz = z - cz;
+                return dx * dx + dz * dz < widest * widest
+                    && MeadowPath.PondShore(x, z, config) < 0f && MeadowCarve.Height(x, z, config) < level;
+            });
+        }
     }
 }

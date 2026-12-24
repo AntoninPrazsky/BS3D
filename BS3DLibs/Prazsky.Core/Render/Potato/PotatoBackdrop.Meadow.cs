@@ -57,27 +57,42 @@ namespace Prazsky.Core.Render
             return new PotatoStripMesh(graphicsDevice, left, right);
         }
 
+        /// <summary>How far over the field a ribbon or the pond lies at a point: a little over the grid as drawn, and further with the
+        /// distance so the depth buffer still parts them.</summary>
+        private static float OverMeadow(GroundGrid grid, float x, float z) =>
+            TerrainMirror.OnGrid(grid.Height, SAVANNA_CELLS + 1, SAVANNA_EXTENT * 2f, x, z) + RIBBON_LIFT + MathF.Sqrt(x * x + z * z) * RIBBON_LIFT_PER_UNIT;
+
+        /// <summary>The height the pond lies flat at here, its shore's highest: what <see cref="MeadowPondDisc"/> draws and a ball goes
+        /// under (<see cref="TryGetWater"/>).</summary>
+        internal static float MeadowPondLevel(MeadowSceneConfig config, float holeRadius)
+        {
+            GroundGrid grid = MeadowGround(config, holeRadius);
+            (float cx, float cz) = MeadowPath.PondCentre(config);
+            float level = float.MinValue;
+            for (int i = 0; i < POND_SEGMENTS; i++)
+            {
+                float a = MathHelper.TwoPi * i / POND_SEGMENTS;
+                float radius = config.PondRadius * MeadowPath.PondOutline(a);
+                level = MathF.Max(level, OverMeadow(grid, cx + MathF.Cos(a) * radius, cz + MathF.Sin(a) * radius));
+            }
+            return level;
+        }
+
         /// <summary>The pond (<see cref="MeadowPath.PondShore"/>): its ragged round as a fan, its two edges a strip from the
-        /// centre out, level at the shore's highest point so the water lies flat.</summary>
-        private static PotatoStripMesh MeadowPondDisc(GraphicsDevice graphicsDevice, MeadowSceneConfig config, Func<float, float, float> over)
+        /// centre out, all at <paramref name="level"/>.</summary>
+        private static PotatoStripMesh MeadowPondDisc(GraphicsDevice graphicsDevice, MeadowSceneConfig config, float level)
         {
             (float cx, float cz) = MeadowPath.PondCentre(config);
             var shore = new Vector3[POND_SEGMENTS + 1];
-            float level = float.MinValue;
             for (int i = 0; i <= POND_SEGMENTS; i++)
             {
                 float a = MathHelper.TwoPi * i / POND_SEGMENTS;
                 float radius = config.PondRadius * MeadowPath.PondOutline(a);
-                shore[i] = new Vector3(cx + MathF.Cos(a) * radius, 0f, cz + MathF.Sin(a) * radius);
-                level = MathF.Max(level, over(shore[i].X, shore[i].Z));
+                shore[i] = new Vector3(cx + MathF.Cos(a) * radius, level, cz + MathF.Sin(a) * radius);
             }
 
             var centre = new Vector3[POND_SEGMENTS + 1];
-            for (int i = 0; i <= POND_SEGMENTS; i++)
-            {
-                shore[i].Y = level;
-                centre[i] = new Vector3(cx, level, cz);
-            }
+            Array.Fill(centre, new Vector3(cx, level, cz));
 
             return new PotatoStripMesh(graphicsDevice, centre, shore);
         }
@@ -104,14 +119,12 @@ namespace Prazsky.Core.Render
                 grid.Mesh(graphicsDevice, Tone), dark, light, SOFT_EDGE);
 
             //The footpath, the brook and the pond (#1044, MeadowPath's own lines). The desktop cuts them into the field;
-            //at 15 units a cell the grid cannot hold a 3-unit brook or a 1-unit path, so they lie over it as ribbons, a
-            //little over the grid as drawn, and lifted further with the distance so the depth buffer still parts them
-            float Over(float x, float z) => TerrainMirror.OnGrid(Height, SAVANNA_CELLS + 1, SAVANNA_EXTENT * 2f, x, z)
-                + RIBBON_LIFT + MathF.Sqrt(x * x + z * z) * RIBBON_LIFT_PER_UNIT;
+            //at 15 units a cell the grid cannot hold a 3-unit brook or a 1-unit path, so they lie over it as ribbons
+            float Over(float x, float z) => OverMeadow(grid, x, z);
             backdrop.AddPiece(graphicsDevice, potatoEffect, backdrop.Own(MeadowPathRibbon(graphicsDevice, config, Over)),
                 new[] { new ModelInstance(Matrix.Identity, OPEN) }, MEADOW_PATH_DIRT, null, "path");
             backdrop.AddWater(graphicsDevice, potatoEffect, backdrop.Own(MeadowBrookRibbon(graphicsDevice, config, Over)), MEADOW_WATER, "brook");
-            backdrop.AddWater(graphicsDevice, potatoEffect, backdrop.Own(MeadowPondDisc(graphicsDevice, config, Over)), MEADOW_WATER, "pond");
+            backdrop.AddWater(graphicsDevice, potatoEffect, backdrop.Own(MeadowPondDisc(graphicsDevice, config, MeadowPondLevel(config, holeRadius))), MEADOW_WATER, "pond");
 
             //The bench's feet are seated on the grid as drawn, not the field between its vertices (#1022)
             var scatter = new MeadowScatter(graphicsDevice, config, MeadowScatter.DEFAULT_SEED, Height,

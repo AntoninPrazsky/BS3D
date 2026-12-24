@@ -146,7 +146,7 @@ namespace Testbed
             //skyorder=first: the dome over the clear, depth off, as every frame was drawn before #1104
             if (domed && !skyBehind) _skyPass.Draw(_camera, behindScene: false);
 
-            //The sea's submerge fade for missed balls — the lagoon and the lake included, and a no-op in a scene without water (see SceneRenderer.ApplySeaSubmerge).
+            //The sea's submerge fade for missed balls — the lagoon, the lake and the pond included, and a no-op in a scene without water (see SceneRenderer.ApplySeaSubmerge).
             //It takes how far the LENS is under the water: since #159 the fade is released by exactly what the
             //murk at the resolve below takes over, and both read the one answer.
             _sceneRenderer.ApplySeaSubmerge(_instancingEffect, _scene,

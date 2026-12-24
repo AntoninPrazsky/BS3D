@@ -11,7 +11,7 @@
 //fast, hangs and falls, as water does. Premultiplied, depth-read, no depth written.
 //
 //The same water answers a ball that falls into it (#1361): a small crown of it (Splash) and the ring it leaves (SplashRing), further
-//down, for the sea, the lagoon and the cavern's lake alike.
+//down, for the sea, the lagoon, the cavern's lake and the meadow's pond alike.
 //
 //White water gathers light from the whole sky, as the whitecaps do, and this is lit as Sea.fx lights those, so a plume is the
 //same water as the foam it stands in. Shader Model 5.0, and 3.0 through MojoShader for OpenGL ES.

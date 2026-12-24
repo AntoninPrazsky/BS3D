@@ -1,5 +1,5 @@
-//The ring a ball leaves where it goes into the water (#1361): the one shape Breakers.fx lays on the sea and the lagoon and
-//Cavern.fx on its lake, so the three waters answer alike and each lights it as its own water. WaterSplashes.cs holds the splashes
+//The ring a ball leaves where it goes into the water (#1361): the one shape Breakers.fx lays on the sea, the lagoon and the
+//meadow's pond and Cavern.fx on its lake, so the four waters answer alike and each lights it as its own water. WaterSplashes.cs holds the splashes
 //and SplashRenderer.cs writes them, four registers each:
 //
 //  0  xyz = where the ball went in, on the surface as it stands this frame, w = the splash's age in seconds

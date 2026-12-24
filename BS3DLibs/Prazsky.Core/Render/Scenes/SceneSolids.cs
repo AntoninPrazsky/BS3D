@@ -27,8 +27,8 @@ namespace Prazsky.Core.Render
     /// very ground the game builds.
     /// </para>
     /// <para>
-    /// ⚠ What the mirrors leave out, the collider leaves out: the meadow's water (the mirror is the brook's and the
-    /// pond's bed, so a ball sinks under the surface), the aurora's snow collars round the trunks, and the straight
+    /// ⚠ What the mirrors leave out, the collider leaves out: the brook's water (the mirror is its bed, and a ball lies
+    /// on it), the aurora's snow collars round the trunks, and the straight
     /// facets a coarse camera grid draws between its vertices where the field is curved (the meadow's cells are 5.5 units).
     /// </para>
     /// <para>
@@ -138,10 +138,28 @@ namespace Prazsky.Core.Render
                 Joined(_triangles, triangles)) { Steps = Steps };
         }
 
-        /// <summary>The meadow: its carved field under the bank its scatter builds (<see cref="MeadowScatter"/>).</summary>
+        /// <summary>The meadow: its carved field under the bank its scatter builds (<see cref="MeadowScatter"/>), the pond with
+        /// no bed (<see cref="UnderPond"/>).</summary>
         /// <param name="scatterSeed">The seed the scatter was built with, which rolls the bank's wander.</param>
         internal static SceneSolids Meadow(MeadowSceneConfig config, int scatterSeed) =>
-            UnderBank((x, z) => TerrainMirror.Meadow(x, z, config), scatterSeed);
+            UnderBank((x, z) => UnderPond(TerrainMirror.Meadow(x, z, config), x, z, config), scatterSeed);
+
+        /// <summary>
+        /// How the pond's collider goes down from its shore (#1412): this much a unit under the ground there, and from <see cref="POND_NO_BED"/> units in
+        /// there is none. The drawn shelf (<see cref="MeadowCarve.POND_SHELF_DEPTH"/>) is too shallow to go under in and takes up
+        /// half the pond, so a ball that came down on it lay there in sight; on this slope it rolls in and goes under. ⚠ The
+        /// bed cannot fall away at the shore itself: a facet of the collider is up to 3.2 units long out there, and the one that
+        /// spans the step would take the dry bank down with it.
+        /// </summary>
+        internal const float POND_FALL = 0.45f, POND_NO_BED = 3.5f;
+
+        /// <summary>The meadow's ground <paramref name="ground"/> high at (x, z), with no bed under the pond's water
+        /// (<see cref="SceneWater"/>).</summary>
+        internal static float UnderPond(float ground, float x, float z, MeadowSceneConfig config)
+        {
+            float inside = -MeadowPath.PondShore(x, z, config);
+            return inside <= 0f ? ground : inside > POND_NO_BED ? NO_BED_Y : ground - POND_FALL * inside;
+        }
 
         /// <summary>The mountains: the range under the bank of scree and snow (<see cref="IslandBermPlanting"/>).</summary>
         /// <param name="bermSeed">The seed the bank was built with.</param>

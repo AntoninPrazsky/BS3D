@@ -3,7 +3,7 @@ using System;
 namespace BS3D.Audio
 {
     /// <summary>
-    /// A ball going into the water (#1361): the sea's, the tropical lagoon's, the cavern's lake's. A sound of its own and
+    /// A ball going into the water (#1361): the sea's, the tropical lagoon's, the cavern's lake's, the meadow's pond's. A sound of its own and
     /// nothing like the drain's or the release's: water struck by something round and light.
     /// <list type="bullet">
     /// <item><description><b>The slap</b>: the surface broken, a few hundredths of a second of noise between 500 Hz and

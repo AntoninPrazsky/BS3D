@@ -41,7 +41,8 @@ namespace Testbed.Diagnostics
     /// or cylinder it was let go over, which is where it lies when that prop has no collider and a ground under it);
     /// and, in a scene that closes over the island (the big top, the cavern), <b>a shot seen further from the island's
     /// middle than anything solid stands</b>, or gone where a ground lies under the whole of it (the big top). A shot
-    /// that comes down in the cavern's lake is the kill plane's, and is only counted. Each of the three was seen to
+    /// that comes down in the cavern's lake is the kill plane's, and is only counted; so is any ball that went under a
+    /// water with no bed (<see cref="SceneWater"/>), a ring's that rolled into the meadow's pond (#1412). Each of the three was seen to
     /// fail with the colliders of the props and the surfaces left unbuilt: both cities and the meadow on their props,
     /// the big top and the cavern on their shots. A run that is ended from outside loses the code, and the verdict
     /// line says the same.
@@ -344,7 +345,7 @@ namespace Testbed.Diagnostics
             Array.Fill(lowest, float.MaxValue);
             Array.Fill(highest, float.MinValue);
 
-            int rings = 0, off = 0, through = 0, moving = 0;
+            int rings = 0, off = 0, through = 0, moving = 0, under = 0;
             float worst = 0f;
             System.Numerics.Vector3 worstAt = default;
 
@@ -375,11 +376,19 @@ namespace Testbed.Diagnostics
                 float clearance = there && ground ? at.Y - radius - _solids.Ground(at.X, at.Z) : float.NaN;
                 if (there && body.Awake) moving++;
 
+                //Under the water: the host found it going through the surface, and it has gone or there is no bed to lie on
+                bool sank = let.Ball.Wet && (!there || (ground && _solids.Ground(at.X, at.Z) <= SceneSolids.NO_BED_Y));
+
                 switch (let.Lot)
                 {
                     case Lot.Ring:
                         rings++;
                         dropped[let.Index]++;
+                        if (sank)
+                        {
+                            under++;
+                            break;
+                        }
 
                         //Gone: the host retired it at its kill plane, which is a ball that went through the ground
                         if (!there)
@@ -420,7 +429,8 @@ namespace Testbed.Diagnostics
                         float own = !there ? 0f
                             : let.Lot == Lot.Box ? Off(boxes[let.Index], at.ToXna()) : Off(cylinders[let.Index], at.ToXna());
 
-                        if (!there) props[kind, 3]++;
+                        if (sank) under++;
+                        else if (!there) props[kind, 3]++;
                         else if (own < radius - ALLOWANCE) props[kind, 4]++;
                         else if (MathF.Abs(own - radius) <= ALLOWANCE) props[kind, 0]++;
                         else if (ground && MathF.Abs(clearance) <= ALLOWANCE) props[kind, 1]++;
@@ -487,6 +497,8 @@ namespace Testbed.Diagnostics
                     where.Append(FormattableString.Invariant($" ({stoppedAt[i].X:0.0},{stoppedAt[i].Y:0.0},{stoppedAt[i].Z:0.0})"));
                 Console.WriteLine($"[collidercheck]   the nearest stopped shots:{where}");
             }
+
+            if (under > 0) Console.WriteLine($"[collidercheck]   went under the water: {under} of the rings' balls and the props'");
 
             string summary = FormattableString.Invariant(
                 $"{_scene} n={_let.Count} rings {rings} off the ground {off} (allowance {ALLOWANCE:0.0#}), lost over a prop {lost}, sunk in a prop {sunk}, out of a closed scene {shotsOut}, still moving {moving}");
