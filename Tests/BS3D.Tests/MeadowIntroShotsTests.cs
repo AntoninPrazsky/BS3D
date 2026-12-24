@@ -16,7 +16,7 @@ namespace BS3D.Tests
     /// <c>MeadowIntroShots.CROWN_PITCH</c> over the horizon on a tree that is neither the knoll's oak nor a willow, towards the
     /// sun where the dome has one, inside the owner's band over the ground (<see cref="OWNERS_BAND_FROM"/> to
     /// <see cref="OWNERS_BAND_TO"/>, #893) and inside its own narrower one, <c>CROWN_ABOVE_FROM</c> to <c>CROWN_ABOVE_TO</c>, give or
-    /// take <see cref="LENS_SLACK"/>. The pond's two hold still by their bank, look away from the arena, and are of the tier they
+    /// take <see cref="LENS_SLACK"/>. The pond's two hold still by their bank, without the arena in the frame, and are of the tier they
     /// are asked for; what the insects do in theirs is <see cref="MeadowPosyTests"/>'. All keep off the old trees' stems and every
     /// low solid and out of the water; and the reel ends on the brook home, which lands (<see cref="MeadowLandingTests"/>). How
     /// any of them reads is the eye's.
@@ -365,12 +365,13 @@ namespace BS3D.Tests
 
         /// <summary>
         /// Both shots by the pond hold still, low and near (#1406), so that the flight over the same water after them is another
-        /// picture: the lens drifts <c>POND_DRIFT</c> and no more, level, a person's height or less over the ground, and looks away from the
-        /// arena, where the brook home looks towards it; the insects' clock is handed over every frame. Seen to fail with the
-        /// pond looked at from its far bank.
+        /// picture: the lens drifts <c>POND_DRIFT</c> and no more, level, a person's height or less over the ground, and the arena,
+        /// which the brook home looks towards, is behind the pond's lens and well outside the insects' frame, which looks along the
+        /// bank; the insects' clock is handed over every frame. Seen to fail with the pond looked at from its far bank, and with the
+        /// insects' look turned towards the arena.
         /// </summary>
         [Fact]
-        public void TheShotsByThePondHoldStillLowAndLookAwayFromTheArena()
+        public void TheShotsByThePondHoldStillLowAndWithoutTheArena()
         {
             Planting planting = Plant(1);
             float told = -1f;
@@ -390,9 +391,12 @@ namespace BS3D.Tests
                     Assert.Equal(first.Y, last.Y, 3);
                     //The insects' lens stands where the pond's level ground falls away to the field, 0.7 under the flowers' own
                     Assert.InRange(first.Y - TerrainMirror.Meadow(first.X, first.Z, planting.Config), 1f, 2.3f);
-                    Assert.True(Vector2.Dot(Vector2.Normalize(Plan(look - first)), Vector2.Normalize(-Plan(first))) < -0.3f || shot.Name == "the insects",
-                        $"'{shot.Name}' looks towards the arena");
-                    Assert.True(Vector2.Dot(Vector2.Normalize(Plan(look - first)), Vector2.Normalize(-Plan(first))) < 0.5f, $"'{shot.Name}' looks at the arena");
+                    //How far round from the arena it looks: behind the pond's lens, and past the edge of the insects' frame at the
+                    //widest window (32:9) by twenty degrees, so the island's near rim is outside it too
+                    float round = MathF.Acos(Vector2.Dot(Vector2.Normalize(Plan(look - last)), Vector2.Normalize(-Plan(last))));
+                    float halfWidth = MathF.Atan(MathF.Tan(shot.FieldOfViewAt(1f) * 0.5f) * 32f / 9f);
+                    Assert.True(round > (shot.Name == "the insects" ? halfWidth + MathHelper.ToRadians(20f) : MathHelper.ToRadians(107f)),
+                        $"'{shot.Name}' looks {MathHelper.ToDegrees(round):F0} degrees round from the arena, half its frame {MathHelper.ToDegrees(halfWidth):F0} wide");
 
                     told = -1f;
                     shot.Track(1.25f);

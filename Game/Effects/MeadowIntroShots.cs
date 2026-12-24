@@ -41,8 +41,8 @@ namespace BS3D.Effects
     /// <see cref="SceneRenderer.MeadowDrawsInsects"/>) it is <see cref="Insects"/>: the group gathered at four flowers on the
     /// bank for these two seconds (<see cref="MeadowPosy"/>), the water behind them. Elsewhere it is <see cref="Pond"/>, across
     /// the water from the arena's bank to the willows; the Potato path flies no prologue in any scene (#789), so neither.
-    /// Both look away from the arena and hold nearly still, where the brook home that follows flies over the same water
-    /// towards it.
+    /// Both hold nearly still and have no arena in the frame (the pond's looks away from it, the insects' along the bank), where
+    /// the brook home that follows flies over the same water towards it.
     /// </para>
     /// <para>
     /// ⚠ <b>A low lens keeps off the old trees by their STEM, not their crown</b> (<see cref="MeadowFigures.Trees"/>): a tree's

@@ -24,6 +24,8 @@ namespace BS3D.Tests
         private static readonly string Surface = Repository.WithoutComments(Repository.ShaderText("Meadow", "Surface.fxh"));
         private static readonly MeadowSceneConfig Config = new();
 
+        private static readonly string Noise = Repository.WithoutComments(Repository.ShaderText("Noise.fxh"));
+
         private const float FULL_TURN = 6.2831853f;
 
         //How finely the shot is walked: thirty poses a second
@@ -51,10 +53,11 @@ namespace BS3D.Tests
             uint seed = HashCell(x, z), seed2 = HashSalt(seed, 1u);
             if (HashBits(seed, 0, 12) < 1f - Config.Flowers.Density * (0.35f + 2.4f * drift * drift)) return null;
 
-            float patchSpecies = MathF.Floor((HashSalt(HashCell((int)MathF.Floor(middle.X / patch), (int)MathF.Floor(middle.Y / patch)), 41u) >> 8) / 16777216f * 5f);
-            float species = HashBits(seed, 20, 6) < 0.4f ? MathF.Floor(HashBits(seed, 12, 8) * 5f) : patchSpecies;
+            float patchSpecies = MathF.Floor((HashSalt(HashCell((int)MathF.Floor(middle.X / patch), (int)MathF.Floor(middle.Y / patch)), 41u) >> 8) / 16777216f * Of(Surface, "FLOWER_SPECIES"));
+            float species = HashBits(seed, 20, 6) < 0.4f ? MathF.Floor(HashBits(seed, 12, 8) * Of(Surface, "FLOWER_SPECIES")) : patchSpecies;
             float speciesSize = new[] { 1f, 0.75f, 1.35f, 0.85f, 0.6f }[(int)species], roll = HashBits(seed2, 0, 10);
-            float size = MathF.Min(Config.Flowers.Size * speciesSize * (0.3f + (1.3f - 0.3f) * roll * roll * roll), 0.45f);
+            float smallest = Of(Surface, "FLOWER_SMALLEST"), largest = Of(Surface, "FLOWER_LARGEST");
+            float size = MathF.Min(Config.Flowers.Size * speciesSize * (smallest + (largest - smallest) * roll * roll * roll), 0.45f);
             Vector2 centre = new Vector2(size) + new Vector2(HashBits(seed2, 10, 8), HashBits(seed2, 18, 8)) * (1f - 2f * size);
             Vector2 root = (new Vector2(x, z) + centre) * spacing;
 
@@ -223,15 +226,52 @@ namespace BS3D.Tests
         /// <summary>
         /// The shaders gather what is worked out here: while the group is on, every cell handed to the butterflies is one of it, its
         /// home, its loops and its clock the group's; a bee is drawn at every flower of the group and at no other, on that clock,
-        /// and visits the group's flowers alone. Without one both are as they were. Seen to fail with the bees left on the scene's
-        /// clock.
+        /// and visits the group's flowers alone. Without one both are as they were. And every roll the copies above make is the
+        /// shaders', line by line, down to the hash: a changed one leaves the copies' picture good and the game's empty. Seen to fail
+        /// with the bees left on the scene's clock, and with a species' size, a salt and a butterfly's height changed in the shader.
         /// </summary>
         [Fact]
         public void TheFlightsHereAreTheShaders()
         {
             foreach (string line in new[]
             {
+                "h ^= h >> 16;\n    h *= 0x7feb352du;\n    h ^= h >> 15;\n    h *= 0x846ca68bu;\n    h ^= h >> 16;",
+                "return (h >> 8) * (1.0 / 16777216.0);",
+                "return ((h >> first) & ((1u << count) - 1u)) * (1.0 / (1u << count));",
+                "return HashMix(asuint(c.x) * 0x8da6b343u ^ asuint(c.y) * 0xd8163841u);",
+                "return HashMix(seed ^ salt * 0xcb1ab31fu);",
+            })
+                Assert.Contains(line, Noise);
+
+            foreach (string line in new[]
+            {
+                "return saturate(CloudNoise(at * 0.045 + 3.7) * 0.5 + 0.5);",
+                "float2 middle = (cell + 0.5) * FlowerSpacing;",
+                "float drift = MeadowFlowerDrift(middle);",
+                "float density = FlowerDensity * (0.35 + 2.4 * drift * drift);",
+                "flower.seed = HashCell(cell);",
+                "HASH seed2 = HashSalt(flower.seed, 1u);",
+                "flower.present = step(1.0 - density, HashBits(flower.seed, 0u, 12u));",
+                "float patchSpecies = floor(HashUnit(HashSalt(HashCell(floor(middle / FLOWER_PATCH)), 41u)) * FLOWER_SPECIES);",
+                "float ownSpecies = floor(HashBits(flower.seed, 12u, 8u) * FLOWER_SPECIES);",
+                "float species = HashBits(flower.seed, 20u, 6u) < 0.4 ? ownSpecies : patchSpecies;",
+                "float speciesSize = species < 0.5 ? 1.0 : (species < 1.5 ? 0.75 : (species < 2.5 ? 1.35 : (species < 3.5 ? 0.85 : 0.6)));",
+                "float sizeRoll = HashBits(seed2, 0u, 10u);",
+                "* (FLOWER_SMALLEST + (FLOWER_LARGEST - FLOWER_SMALLEST) * sizeRoll * sizeRoll * sizeRoll), 0.45);",
+                "flower.centre = flower.size + float2(HashBits(seed2, 10u, 8u), HashBits(seed2, 18u, 8u)) * (1.0 - 2.0 * flower.size);",
+                "bare = carved - water < 0.45 ||",
+                "return bare <= 0.0 && sunk <= 0.05;",
+            })
+                Assert.Contains(line, Surface);
+
+            foreach (string line in new[]
+            {
                 "bool gathered = InsectGather.z > 0.0;",
+                "HASH seed = HashSalt(HashCell(cell), 1340u);",
+                "HASH seed2 = HashSalt(seed, 2u);",
+                "HASH seed3 = HashSalt(seed, 3u);",
+                "HASH seed4 = HashSalt(seed, 4u);",
+                "float over = 0.45 + 0.9 * HashBits(seed2, 24u, 6u)",
                 "if (!gathered && roll > 2.0 * BUTTERFLY_SHARE) return output;",
                 "home = InsectGather.xy + (2.0 * float2(HashBits(seed, 10u, 8u), HashBits(seed, 18u, 8u)) - 1.0) * (GATHER_SPREAD * InsectGather.z);",
                 "float t = gathered ? InsectGather.w : MeadowTime;",
@@ -247,6 +287,9 @@ namespace BS3D.Tests
 
             foreach (string line in new[]
             {
+                "HASH seed = HashSalt(HashCell(home), 1341u);",
+                "HASH seed2 = HashSalt(seed, 2u);",
+                "call = HashSalt(seed, HASH_SALT(visit + 8.0));",
                 "return InsectGather.z <= 0.0 || distance(root, InsectGather.xy) < InsectGather.z;",
                 "if (flower.present > 0.5 && stands && BeeRoams(root)) return flower;",
                 "if (!gathered && HashBits(seed, 0u, 10u) > BEE_SHARE) return output;",
