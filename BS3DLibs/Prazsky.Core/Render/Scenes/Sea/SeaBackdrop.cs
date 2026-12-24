@@ -10,7 +10,7 @@ namespace Prazsky.Core.Render
     /// reflection of the dome, the calm pool standing in the drain, and the blown spray over it. Moved out of
     /// <see cref="SceneRenderer"/> whole in #580 — the config, the effect's clone and its <see cref="TerrainPass"/>,
     /// the push, the draw, the spray, the viewpoint, and the submerge figures the renderer's <c>SeaLevelY</c>,
-    /// <c>ApplySeaSubmerge</c> and <c>LensSubmergedAmount</c> forward to. It states no shadow receiver or fit: a
+    /// <c>ApplySeaSubmerge</c> and <c>LensSubmergedAmount</c> read. It states no shadow receiver or fit: a
     /// shadow inside the water's Fresnel, foam and subsurface terms is a look decision nobody has asked for
     /// (<c>RegisterShadowReceivers</c>). See "The sea (Testbed)" in docs/scenes.md.
     /// </summary>
@@ -60,6 +60,11 @@ namespace Prazsky.Core.Render
         //The water thrown up where the swell strikes the island (#1267)
         private readonly SeaBreakers _breakers;
 
+        //The balls that fall into it (#1361)
+        private readonly SeaSurface _surface;
+        private readonly WaterSplashes _splashes = new();
+        private readonly SplashRenderer _splashRenderer;
+
         //The six values the spray takes every frame, resolved once at load (BestPractices §1: the by-name indexer
         //looks the name up on every call). The look it takes once is pushed by ApplySprayParameters and needs no reference kept.
         private readonly EffectParameter _sprayView, _sprayProjection, _sprayCameraPosition, _sprayCameraRight,
@@ -107,6 +112,8 @@ namespace Prazsky.Core.Render
             _rigs = new OilRigs(_graphicsDevice, content, _seaConfig);
             _traffic = new SeaTraffic(_graphicsDevice, content, _seaConfig);
             _breakers = new SeaBreakers(_graphicsDevice, content, _seaConfig);
+            _surface = SeaSurface.Sea(_seaConfig);
+            _splashRenderer = new SplashRenderer(_graphicsDevice, content, _seaConfig.FoamColor.ToVector3(), _seaConfig.HorizonHazeDistance);
         }
 
         /// <inheritdoc/>
@@ -124,20 +131,34 @@ namespace Prazsky.Core.Render
         /// <summary><see cref="SceneRenderer.SeaLevelY"/>.</summary>
         public float LevelY => _seaConfig.LevelY;
 
-        /// <summary><see cref="SceneRenderer.ApplySeaSubmerge"/>.</summary>
-        public void ApplySubmerge(Effect effect, SceneKind scene, float lensSubmerged, bool seaShown = true)
+        /// <inheritdoc/>
+        public override bool TryGetSubmerge(out SubmergeFade fade)
         {
-            var p = effect.Parameters;
-            if (scene != SceneKind.Sea || !seaShown)
-            {
-                p["SeaFadeDepth"]?.SetValue(0f);
-                return;
-            }
+            fade = new SubmergeFade(_seaConfig.LevelY, SEA_SUBMERGE_FADE, _seaConfig.WaterDeep.ToVector3());
+            return true;
+        }
 
-            p["SeaLevelY"].SetValue(_seaConfig.LevelY);
-            p["SeaFadeDepth"].SetValue(SEA_SUBMERGE_FADE);
-            p["SeaSubmergeTint"].SetValue(_seaConfig.WaterDeep.ToVector3());
-            p["SeaLensSubmerged"].SetValue(lensSubmerged);
+        /// <inheritdoc/>
+        public override bool TryGetWater(out SceneWater water)
+        {
+            water = SceneWater.Sea(_seaConfig, _surface);
+            return true;
+        }
+
+        /// <inheritdoc/>
+        public override void Splash(Vector3 at, float speed, float time)
+        {
+            Vector2 rest = _surface.RestUnder(at.X, at.Z, time);
+            _splashes.Add(new Vector3(rest.X, _seaConfig.LevelY, rest.Y), speed, time);
+        }
+
+        /// <summary>The radius of the pool standing in the drain (#132) of water at <paramref name="levelY"/>: see
+        /// <see cref="DrawBlended"/>.</summary>
+        internal static float PoolRadius(float levelY)
+        {
+            float drainRimY = ArenaIsland.TOP_Y - ArenaIsland.DISH_DEPTH;
+            float poolT = Math.Clamp((drainRimY - levelY) / (drainRimY - ArenaIsland.FUNNEL_BOTTOM_Y), 0f, 1f);
+            return MathHelper.Lerp(ArenaIsland.FUNNEL_TOP_RADIUS, ArenaIsland.FUNNEL_DRAWN_HOLE_RADIUS, poolT) + POOL_WALL_BIAS;
         }
 
         /// <summary><see cref="SceneRenderer.LensSubmergedAmount"/>.</summary>
@@ -245,10 +266,7 @@ namespace Prazsky.Core.Render
             //the glass so no sliver of the wall shows under the water's edge (the buried-edge lesson of
             //#109). Clamping the span keeps a config that floods the rim or sits below the hole sane. With
             //TerrainHoleRadius 0 (no island drawn: the map editor with I off) the shader cuts nothing and ignores this figure.
-            float drainRimY = ArenaIsland.TOP_Y - ArenaIsland.DISH_DEPTH;
-            float poolT = Math.Clamp((drainRimY - _seaConfig.LevelY) / (drainRimY - ArenaIsland.FUNNEL_BOTTOM_Y), 0f, 1f);
-            float poolRadius = MathHelper.Lerp(ArenaIsland.FUNNEL_TOP_RADIUS, ArenaIsland.FUNNEL_DRAWN_HOLE_RADIUS, poolT)
-                + POOL_WALL_BIAS;
+            float poolRadius = PoolRadius(_seaConfig.LevelY);
 
             //The camera, the sky, the clock, the clouds and the far fade are the pass's (#580); the pool is the sea's own
             _funnelPoolRadius.SetValue(poolRadius);
@@ -270,6 +288,9 @@ namespace Prazsky.Core.Render
 
             _graphicsDevice.DepthStencilState = DepthStencilState.Default;
 
+            //The rings of the balls that went in (#1361), on the water and under everything that stands in front of it
+            _splashRenderer.DrawRings(frame, _splashes, _surface, new Vector2(Services.TerrainHoleRadius, poolRadius));
+
             //The oil platforms, after the water (which writes no depth) and cut by their own shader at its line (#969), each in its
             //finer mesh where the tier draws finer meshes and the lens is near it (#1169), and the lighthouse and the two vessels
             //through the same shader, the vessels where their clock has them (#1125)
@@ -284,11 +305,12 @@ namespace Prazsky.Core.Render
 
         /// <summary>
         /// The water the swell throws up where it strikes the island (#1267), before or after the arena by the side it stands on
-        /// (<see cref="SeaBreakers"/>). Nothing with no island drawn (the map editor with I off), as nothing is struck.
+        /// (<see cref="SeaBreakers"/>), and the crowns of the balls that went in (#1361). No breakers with no island drawn (the map editor with I off), as nothing is struck.
         /// </summary>
         public override void DrawGrounded(in SceneFrame frame, GroundedPart part)
         {
             if (Services.TerrainHoleRadius > 0f) _breakers.Draw(frame, part, Services.FineMeshes);
+            _splashRenderer.DrawCrowns(frame, _splashes, _surface, part);
         }
 
         /// <summary>The blown spray and spindrift over the water, and with the lens under it the sun's light coming down.</summary>
@@ -369,6 +391,7 @@ namespace Prazsky.Core.Render
             _rigs?.Dispose();
             _traffic?.Dispose();
             _breakers?.Dispose();
+            _splashRenderer?.Dispose();
             _seaEffect?.Dispose();
             _sprayVertexBuffer?.Dispose();
             _sprayIndexBuffer?.Dispose();

@@ -179,7 +179,7 @@ float4 PatternShade(PatternVertexShaderOutput input, bool motifCue, ColourCuePai
 
     //Submerge fade: a ball below the sea level dims into the deep-water tint and becomes transparent over a
     //shallow band, so it reads as sinking into dark water rather than being cut off by the opaque surface
-    //(see SeaLevelY). Disabled (a no-op) off the sea scene, where SeaFadeDepth is pushed <= 0.
+    //(see SeaLevelY). Disabled (a no-op) in a scene without water, where SeaFadeDepth is pushed <= 0.
     //
     //The colour is scaled towards zero WITH the alpha, not only lerped to the tint: this output rides
     //premultiplied alpha, and a fade that leaves rgb standing turns every faded pixel ADDITIVE. One sinking

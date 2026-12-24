@@ -51,10 +51,10 @@ namespace Prazsky.Core.Render
         public float SeaLevelY => _sea.LevelY;
 
         /// <summary>
-        /// Pushes the sea's submerge-fade uniforms onto the shared instancing effect, so a missed ball dims into
-        /// dark water rather than vanishing the instant it crosses the surface (#131). A no-op (SeaFadeDepth = 0,
-        /// which the shader gates the whole fade on) on every scene but the sea, where it sets the level, the
-        /// deep-water tint and the band over which a ball fades out. The mirror of <see cref="CloudField.ApplyTo"/>
+        /// Pushes the submerge-fade uniforms of the scene's water onto the shared instancing effect, so a missed ball dims into
+        /// dark water rather than vanishing the instant it crosses the surface (#131): the sea's, the tropical lagoon's and the
+        /// cavern's lake's (#1361, <see cref="Backdrop.TryGetSubmerge"/>). A no-op (SeaFadeDepth = 0, which the shader gates the
+        /// whole fade on) on every other scene. The mirror of <see cref="CloudField.ApplyTo"/>
         /// for a sea-specific uniform set the ball shader needs.
         /// </summary>
         /// <param name="lensSubmerged">
@@ -64,7 +64,24 @@ namespace Prazsky.Core.Render
         /// </param>
         /// <param name="seaShown">False when the host draws no scenery (#808): there is no water, so no fade either.</param>
         public void ApplySeaSubmerge(Effect effect, SceneKind scene, float lensSubmerged, bool seaShown = true) =>
-            _sea.ApplySubmerge(effect, scene, lensSubmerged, seaShown);
+            ApplySubmerge(effect, seaShown && BackdropFor(scene) is { } backdrop && backdrop.TryGetSubmerge(out SubmergeFade fade) ? fade : (SubmergeFade?)null,
+                lensSubmerged);
+
+        private static void ApplySubmerge(Effect effect, SubmergeFade? water, float lensSubmerged)
+        {
+            var p = effect.Parameters;
+            if (water is not { } fade)
+            {
+                p["SeaFadeDepth"]?.SetValue(0f);
+                return;
+            }
+
+            p["SeaLevelY"].SetValue(fade.LevelY);
+            p["SeaFadeDepth"].SetValue(fade.Depth);
+            p["SeaSubmergeTint"].SetValue(fade.Tint);
+            p["SeaDryRadius"].SetValue(fade.DryRadius);
+            p["SeaLensSubmerged"].SetValue(lensSubmerged);
+        }
 
         /// <summary>
         /// How far the <b>lens</b> is under the sea, 0 above the surface to 1 well below it — <b>the</b> figure
@@ -1398,6 +1415,28 @@ namespace Prazsky.Core.Render
             solids = null;
             return false;
         }
+
+        /// <summary>
+        /// The water of a scene a ball can fall into (#1361): the sea's, the tropical lagoon's and the cavern's lake's, on the live
+        /// config and this launch's seed. False for every other scene. Asked when a level is built and again when the scene changes
+        /// under one, never in a frame.
+        /// </summary>
+        public bool TryGetWater(SceneKind scene, out SceneWater water)
+        {
+            if (BackdropFor(scene) is { } backdrop) return backdrop.TryGetWater(out water);
+
+            water = null;
+            return false;
+        }
+
+        /// <summary>
+        /// Shows a ball's splash on the water of <paramref name="scene"/> (#1361): a ring spreading on the surface and a small crown of
+        /// drops, <see cref="WaterSplashes.CAPACITY"/> at once at the most. Nothing in a scene without water.
+        /// </summary>
+        /// <param name="at">Where the ball went through the surface.</param>
+        /// <param name="speed">How fast it was going down, world units a second.</param>
+        /// <param name="time">The scene's clock then (<see cref="SceneFrame.Time"/>).</param>
+        public void Splash(SceneKind scene, Vector3 at, float speed, float time) => BackdropFor(scene)?.Splash(at, speed, time);
 
         /// <summary>
         /// The Grid's solids as boxes on the floor, in the order they were placed, for a host framing a camera

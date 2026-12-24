@@ -36,8 +36,9 @@ int SceneLightCount;
 //all take one side of the branch.
 float SceneLampHighlight = 1;
 
-//Submerge fade for anything sinking below the sea (only pushed on the sea scene; SeaFadeDepth <= 0 disables
-//it everywhere else). A ball that misses falls past the platform into the water, and the opaque sea surface
+//Submerge fade for anything sinking into a scene's water: the sea, the tropical lagoon and the cavern's lake (#1361,
+//SceneRenderer.ApplySeaSubmerge); SeaFadeDepth <= 0 disables it in every other scene. The names are the sea's, which had it first.
+// A ball that misses falls past the platform into the water, and the opaque sea surface
 //hides it the instant it crosses - this fades it instead, blending its lit colour toward the deep-water tint
 //and its alpha down over a shallow band below SeaLevelY so it reads as dimming into dark water rather than
 //vanishing in one frame (#131). The sea itself stops writing depth (DrawSea) so the ball reaches this path at
@@ -47,6 +48,10 @@ float SceneLampHighlight = 1;
 float SeaLevelY;
 float SeaFadeDepth;
 float3 SeaSubmergeTint;
+
+//Nearer the axis than this there is no water, whatever the height (#1361): the tropical island's drain reaches down past the
+//lagoon's level and stands in sand. 0 for water that lies everywhere under its level.
+float SeaDryRadius;
 
 //...and the fade is RELEASED as the LENS goes under with it (#159), by exactly the amount the tonemap's own
 //underwater murk arrives with. What the effect is for is a ball seen from ABOVE, through the surface: the water
@@ -96,7 +101,7 @@ static const float THROAT_DARKEN = 0.93;
 //The sea's submerge fade, applied to an already-shaded premultiplied colour. A FUNCTION since the bubbles
 //joined (#258) and not by preference: it stood written out in MainPS and again in PatternPS with a comment on
 //each saying the two copies are identical character for character, and a third hand-kept copy is how that
-//stops being true. A no-op off the sea scene, where SeaFadeDepth is pushed <= 0.
+//stops being true. A no-op in a scene without water, where SeaFadeDepth is pushed <= 0.
 float4 ApplySeaSubmerge(float4 shaded, float3 worldPosition)
 {
     if (SeaFadeDepth > 0.0)
@@ -107,7 +112,8 @@ float4 ApplySeaSubmerge(float4 shaded, float3 worldPosition)
         //output is premultiplied, and two fades that could disagree is exactly how a vanished surface starts
         //ADDING its colour instead of leaving.
         float submerge = saturate((SeaLevelY - worldPosition.y) / SeaFadeDepth)
-            * (1.0 - SeaLensSubmerged);
+            * (1.0 - SeaLensSubmerged)
+            * step(SeaDryRadius * SeaDryRadius, dot(worldPosition.xz, worldPosition.xz));
 
         shaded.rgb = lerp(shaded.rgb, SeaSubmergeTint, submerge) * (1.0 - submerge);
         shaded.a *= 1.0 - submerge;

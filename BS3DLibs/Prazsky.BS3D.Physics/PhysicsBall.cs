@@ -162,6 +162,11 @@ namespace Prazsky.BS3D.Physics
         public bool PoseHistoryValid;
 
         /// <summary>
+        /// Whether this ball has gone into the scene's water (#1361, <see cref="WaterEntry"/>): it splashes once and is not asked again.
+        /// </summary>
+        public bool Wet { get; internal set; }
+
+        /// <summary>
         /// Records the body's current pose as the interpolation's trailing end. Called once per physics step
         /// per ball, immediately before the step advances the world.
         /// </summary>

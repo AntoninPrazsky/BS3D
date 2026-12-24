@@ -286,6 +286,16 @@ namespace Prazsky.Core.Render
         /// </summary>
         public SceneSolids Solids(float lowest) => _solidsBuilt && _solidsLowest == lowest ? _solids : BuildSolids(lowest);
 
+        /// <summary>
+        /// The water of this backdrop a ball can fall into (#1361): the cavern's lake alone. This path draws neither the sea nor the
+        /// lagoon, and a ball must not splash where no water is seen.
+        /// </summary>
+        public bool TryGetWater(out SceneWater water)
+        {
+            water = _builtChamber == null ? null : SceneWater.Lake(_builtChamber);
+            return water != null;
+        }
+
         private SceneSolids BuildSolids(float lowest)
         {
             _solids = SolidsOf(_builtScene, _builtSeedOffset, _builtCityConfig, _builtHoleRadius, lowest, _builtChamber, _builtCity);

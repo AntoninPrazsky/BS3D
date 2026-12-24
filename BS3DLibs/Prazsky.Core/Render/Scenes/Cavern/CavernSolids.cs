@@ -22,7 +22,7 @@ namespace Prazsky.Core.Render
     /// <b>The bed is solid only where it is dry</b>: beaches, the shore's rubble and the islands' crowns. The lake is
     /// not geometry on the desktop path but a look painted on the bed's own pixels, so a ball lying on the bed under it
     /// would be drawn dry in front of the water; under the surface there is no collider, and a ball that goes into the
-    /// lake sinks to the kill plane as every ball in this hall did. Its points are the fine drawn bed's: asked first at
+    /// lake splashes and sinks to the kill plane (<see cref="SceneWater"/>). Its points are the fine drawn bed's: asked first at
     /// <see cref="BED_CELLS"/> a side, where nine cells in ten are lake and are left at that, and a cell that may stand
     /// out of the water cut to the fine mesh's own points (<see cref="SHORE_CUTS"/>); the cells round an island are
     /// cut finer still (<see cref="ISLAND_CUTS"/>), since the drawn ones are.

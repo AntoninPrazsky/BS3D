@@ -71,6 +71,10 @@ namespace Testbed
 
                 #region Fallen balls cleanup
 
+                LetGoDrops();
+                SplashBalls(_shotBalls, _slowSimulation ? timeStep * Constants.HUNDREDTH : timeStep);
+                SplashBalls(_fallingBalls, _slowSimulation ? timeStep * Constants.HUNDREDTH : timeStep);
+
                 int removedBalls = RemoveFallenBalls(_shotBalls) + RemoveFallenBalls(_fallingBalls);
                 if (removedBalls > 0) InvalidateOverlay();
 

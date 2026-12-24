@@ -60,6 +60,15 @@ It is **bass and nothing else**, and it is the fifth bake: an undriven sine boom
 4. The warm boom with nine shrapnel whizzes over it: refused, "take the squealing away completely and leave only maximum bass". The earlier verdict asking for a little shrapnel is superseded.
 5. Two mixing traps from that round still stand: balancing two halves by *peak* left the whizzes at 0.4 % of the energy (the high half's peak was a crack's first few samples), and a compressor follows an averaged level, so noise spikes sail through it and set the final normalisation's peak until a look-ahead `Limit` caught them.
 
+### A ball into the water (#1361)
+
+`PlaySplash(world, strength)` sounds where a ball goes into the sea, the lagoon or the cavern's lake, on the screen or off it. `WaterSplashSynth`, pure arithmetic with tests (`WaterSplashSynthTests`): a slap of noise at 500 Hz to 2.2 kHz a few hundredths long, then the plop, three bubbles each ringing as a sine whose pitch **climbs** (the first from 430 Hz), then the crown's drops falling back as seventeen thinning drips, 0.72 s in all.
+
+- **The climb is what says water**: a bubble rings higher as it nears the surface, and the same tone falling is a drum. The release is a run of dry pops, so the two are told apart when a cluster falls and drains into the lake.
+- 99.9 % of it lies in the 300 Hz to 4 kHz the owner's monitor speakers carry, and nothing above 5 kHz, where a splash of plain noise would be mostly hiss.
+- **The harder it strikes, the louder and a shade deeper** (`WaterSplashes.StrengthOf`, 2 to 26 units a second), under a landing's level: it answers a ball that has left the game.
+- **Four voices, and no two begin within 90 ms**: a drained cluster goes into the lake under the funnel for seconds on end, and more voices are only louder.
+
 ### The gun refusing a shot, and the aim meeting its stop
 
 - **`PlayShotRefused` (#431)** answers a trigger pulled with a cutter aimed where the Cut may not strike (#692) and a power-up pressed when it cannot act. It answered the aim pressed into the upper elevation clamp until #1008, which fires that shot along the clamp instead. It is the one sound in the game that **falls**: every rising gesture here is a reward. A soft "bwom-bwoww": two round notes falling a minor third (220 to 208 Hz, then 185 to 165 Hz), a fundamental with two soft harmonics and a sub octave, rolled off twice at 1.4 kHz, no noise, no drive. **Dry and unplaced** like the menu's clicks (it is the player's own hand being told no), billed to the effects row at `SHOT_REFUSED_VOLUME`.

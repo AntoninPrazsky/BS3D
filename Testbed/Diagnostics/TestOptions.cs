@@ -542,9 +542,17 @@ namespace Testbed.Diagnostics
         /// </summary>
         public List<InputScript.AdsHold> ScriptAdsHolds { get; } = new();
 
+        /// <summary>
+        /// <c>drop=&lt;t&gt;:&lt;x&gt;:&lt;y&gt;:&lt;z&gt;</c>: let go a loose ball there at that second of the same clock (#1361),
+        /// comma-separated and repeatable, with three more figures for the speed it leaves with (none: at rest). It is a ball like any the
+        /// cluster has let go of, so it lands on the scenery, splashes in the water and is culled as those are: what lets a camera be
+        /// aimed at the place a ball will come down, which a shot over the island's edge does not.
+        /// </summary>
+        public List<(float Time, Vector3 At, Vector3 Velocity)> Drops { get; } = new();
+
         /// <summary>Whether this run is driven by anything but a person: a script, a shot schedule, or the mirror check.</summary>
         public bool Unattended => ScriptTaps.Count > 0 || ScriptHolds.Count > 0 || ScriptAims.Count > 0
-            || ScriptAdsHolds.Count > 0 || ShotSeconds != null || ShotFrames != null || MirrorCheck || ColliderCheck;
+            || ScriptAdsHolds.Count > 0 || Drops.Count > 0 || ShotSeconds != null || ShotFrames != null || MirrorCheck || ColliderCheck;
 
         /// <summary>
         /// <c>shot=&lt;t1,t2,…&gt;</c>: wall-clock seconds after start, one PNG each, written by the program
@@ -679,6 +687,7 @@ namespace Testbed.Diagnostics
                 else if (arg.StartsWith("at=", StringComparison.OrdinalIgnoreCase)) ParseTaps(arg.Substring("at=".Length), options.ScriptTaps);
                 else if (arg.StartsWith("hold=", StringComparison.OrdinalIgnoreCase)) ParseHolds(arg.Substring("hold=".Length), options.ScriptHolds);
                 else if (arg.StartsWith("aim=", StringComparison.OrdinalIgnoreCase)) ParseAims(arg.Substring("aim=".Length), options.ScriptAims);
+                else if (arg.StartsWith("drop=", StringComparison.OrdinalIgnoreCase)) ParseDrops(arg.Substring("drop=".Length), options.Drops);
                 else if (arg.StartsWith("rmb=", StringComparison.OrdinalIgnoreCase)) ParseAdsHolds(arg.Substring("rmb=".Length), options.ScriptAdsHolds);
                 else if (arg.StartsWith("shot=", StringComparison.OrdinalIgnoreCase)) options.ShotSeconds = ScreenshotWriter.ParseSeconds(arg.Substring("shot=".Length));
                 else if (arg.StartsWith("shotframe=", StringComparison.OrdinalIgnoreCase)) options.ShotFrames = ScreenshotWriter.ParseFrames(arg.Substring("shotframe=".Length));
@@ -945,6 +954,22 @@ namespace Testbed.Diagnostics
 
             softness = (frequency, damping);
             return true;
+        }
+
+        private static void ParseDrops(string list, List<(float Time, Vector3 At, Vector3 Velocity)> drops)
+        {
+            foreach (string entry in list.Split(','))
+            {
+                string[] parts = entry.Split(':');
+                float[] figures = new float[7];
+                bool read = parts.Length is 4 or 7;
+                for (int i = 0; read && i < parts.Length; i++)
+                    read = float.TryParse(parts[i], NumberStyles.Float, CultureInfo.InvariantCulture, out figures[i]) && float.IsFinite(figures[i]);
+
+                if (read) drops.Add((figures[0], new Vector3(figures[1], figures[2], figures[3]), new Vector3(figures[4], figures[5], figures[6])));
+                else Console.WriteLine($"[args] drop: '{entry}' is not <t>:<x>:<y>:<z> or <t>:<x>:<y>:<z>:<vx>:<vy>:<vz>");
+            }
+            drops.Sort((a, b) => a.Time.CompareTo(b.Time));
         }
 
         private static bool TryParseVec3(string s, out Vector3 result)

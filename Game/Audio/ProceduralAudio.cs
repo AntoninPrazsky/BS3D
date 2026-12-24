@@ -28,7 +28,7 @@ namespace BS3D.Audio
     /// <b>Every sound that has a place in the world is placed there</b> (#75): the shot leaves the
     /// muzzle, a landing sounds at the cell it stuck to, a release at the cell that broke, a shell whistles
     /// and bursts where it actually is, and the ice break, the blasts, the wormhole, the eruption, the Cut,
-    /// the ceiling step and the line's cut and touch sound where they happen. They go through
+    /// the ceiling step, the line's cut and touch and a ball's splash sound where they happen. They go through
     /// <see cref="Speak"/> onto a <see cref="VoiceRing"/> and
     /// are positioned by X3DAudio from a real <see cref="AudioEmitter"/> against a real
     /// <see cref="AudioListener"/> posed from the camera — an <i>angle</i> to the source rather than the
@@ -170,6 +170,10 @@ namespace BS3D.Audio
 
         /// <summary>The gun or a power-up refusing what the player asked (#431, #1008); see <see cref="PlayShotRefused"/>.</summary>
         private readonly SoundEffect _shotRefused;
+
+        /// <summary>A ball going into the water (#1361); see <see cref="WaterSplashSynth"/>.</summary>
+        private readonly SoundEffect _splash;
+        private readonly VoiceRing _splashRing;
 
         /// <summary>The barrel pressed into its stop (#811); see <see cref="AimStopSynth"/>.</summary>
         private readonly SoundEffect _aimStop;
@@ -314,6 +318,11 @@ namespace BS3D.Audio
         //A landing is 0.30 s and there is one ring PER BALL TYPE, so three each is three simultaneous landings
         //of the same colour — well past what a single shot can cause.
         private const int LANDED_VOICES = 3;
+
+        //A splash is 0.72 s and a drained cluster puts balls into the lake for seconds on end (#1361): four over one another, each
+        //SPLASH_GAP_MILLISECONDS after the last, are water being struck again and again, and more are only louder
+        private const int SPLASH_VOICES = 4;
+        private const long SPLASH_GAP_MILLISECONDS = 90;
 
         //A release is 0.6 s and only one group can come loose per landing.
         private const int RELEASE_VOICES = 3;
@@ -493,6 +502,7 @@ namespace BS3D.Audio
             _uiClick = BakeUiClick();
             _shotRefused = BakeShotRefused();
             _aimStop = ToSoundEffect(AimStopSynth.Render(SAMPLE_RATE));
+            _splash = ToSoundEffect(WaterSplashSynth.Render(SAMPLE_RATE));
             _lastShots = ToSoundEffect(LastShotsSynth.Render(SAMPLE_RATE));
             working?.Invoke();
 
@@ -520,6 +530,7 @@ namespace BS3D.Audio
             //[audio] line that says so.
             _shootRing = new VoiceRing(_shoot, SHOOT_VOICES, VoiceClass.Play, "shot");
             _releaseRing = new VoiceRing(_release, RELEASE_VOICES, VoiceClass.Play, "release");
+            _splashRing = new VoiceRing(_splash, SPLASH_VOICES, VoiceClass.Play, "splash");
             _iceBreakRing = new VoiceRing(_iceBreak, ICE_BREAK_VOICES, VoiceClass.Play, "ice-break");
             _ceilingRing = new VoiceRing(_ceilingStep, CEILING_VOICES, VoiceClass.Event, "ceiling-step");
             _ceilingFeedRing = new VoiceRing(_ceilingFeed, CEILING_FEED_VOICES, VoiceClass.Event, "ceiling-feed");
@@ -948,6 +959,23 @@ namespace BS3D.Audio
         {
             Speak(_toolDisarmRing, muzzle, NEAR_WIDEN, MathHelper.Clamp(TOOL_DISARM_VOLUME * Level, 0f, 1f), NextPitch(0.02f));
         }
+
+        /// <summary>
+        /// A ball going into the sea, the lagoon or the cavern's lake (#1361), spoken from where it went in, on the screen or off it:
+        /// the harder it strikes (<paramref name="strength"/>, 0 to 1), the louder and a shade the deeper. Under a landing's
+        /// level: it answers a ball that has left the game. Balls going in together are one sound (<see cref="SPLASH_GAP_MILLISECONDS"/>).
+        /// </summary>
+        public void PlaySplash(Vector3 world, float strength)
+        {
+            long now = Environment.TickCount64;
+            if (now - _lastSplash < SPLASH_GAP_MILLISECONDS) return;
+            _lastSplash = now;
+
+            Speak(_splashRing, world, NEAR_WIDEN, MathHelper.Clamp((0.4f + 0.45f * strength) * VolumeForDistance(DistanceTo(world)) * Level, 0f, 1f),
+                MathHelper.Clamp(NextPitch(0.12f) + 0.1f - 0.25f * strength, -1f, 1f));
+        }
+
+        private long _lastSplash = long.MinValue / 2;
 
         /// <summary>
         /// A cutter severing a storey (#767): the blade's zing and its long ring over a warm thump (<see cref="CutSynth"/>),
@@ -3402,6 +3430,7 @@ namespace BS3D.Audio
             _iceBreakRing?.Dispose();
             _ceilingRing?.Dispose();
             _ceilingFeedRing?.Dispose();
+            _splashRing?.Dispose();
             _lineLossRing?.Dispose();
             _lineTouchRing?.Dispose();
             _lineHumVoiceA?.Dispose();
@@ -3439,6 +3468,7 @@ namespace BS3D.Audio
             _uiClick?.Dispose();
             _shotRefused?.Dispose();
             _aimStop?.Dispose();
+            _splash?.Dispose();
             _lastShots?.Dispose();
             _cutCharge?.Dispose();
             _toolDisarm?.Dispose();

@@ -41,6 +41,11 @@ namespace Prazsky.Core.Render
         //itself (SeaBackdrop.SEA_GRID_N over SEA_EXTENT) — the same pair of buffers, the cache's and read-only
         private readonly Effect _lagoonEffect;
         private readonly TerrainPass _lagoonPass;
+
+        //The balls that fall into it (#1361)
+        private readonly SeaSurface _surface;
+        private readonly WaterSplashes _splashes = new();
+        private readonly SplashRenderer _splashRenderer;
         private readonly EffectParameter _lagoonPoolRadius;
 
         //The beach and the far shore's hills are real geometry on the desert's grid density: the beach is
@@ -203,6 +208,10 @@ namespace Prazsky.Core.Render
 
             //--- Palms and the waterline's mossy rocks: instanced procedural geometry on the acacia's path
             //(#202), shaded by Palm.fx — the acacia's sun-and-dome lighting with the palm's own sway.
+            _surface = SeaSurface.Lagoon(_tropicalConfig);
+            _splashRenderer = new SplashRenderer(_graphicsDevice, content, _tropicalConfig.Water.FoamColor.ToVector3(),
+                _tropicalConfig.Water.HorizonHazeDistance);
+
             _palmEffect = content.Load<Effect>("Shaders/Palm");
             _palmViewParam = _palmEffect.Parameters["View"];
             _palmProjectionParam = _palmEffect.Parameters["Projection"];
@@ -957,9 +966,7 @@ namespace Prazsky.Core.Render
         /// </summary>
         private void DrawTropicalWater(in SceneFrame frame)
         {
-            TropicalTerrainConfig terrain = _tropicalConfig.Terrain;
-
-            float clip = terrain.ShoreRadius - terrain.CoastNoise - TROPICAL_WATERLINE_BIAS;
+            float clip = WaterClipRadius(_tropicalConfig);
 
             //The camera, the sky, the clock, the clouds and the far fade are the pass's (#580), the clip its hole
             //radius; the drain's standing pool is the sea's alone, so here it is 0
@@ -974,7 +981,44 @@ namespace Prazsky.Core.Render
             _lagoonPass.Draw(frame, clip, blend: BlendState.AlphaBlend);
 
             _graphicsDevice.DepthStencilState = DepthStencilState.Default;
+
+            //The rings of the balls that went in (#1361), on the water and under the palms and the rocks in front of it
+            _splashRenderer.DrawRings(frame, _splashes, _surface, new Vector2(clip, 0f));
         }
+
+        /// <summary>The innermost the lagoon's waterline ever reaches, and nearer the axis than this no water is drawn
+        /// (<see cref="DrawTropicalWater"/>): the hollow the drain stands in lies under the lagoon's level and is dry.</summary>
+        internal static float WaterClipRadius(TropicalSceneConfig config) =>
+            config.Terrain.ShoreRadius - config.Terrain.CoastNoise - TROPICAL_WATERLINE_BIAS;
+
+        /// <summary>The crowns of the balls that went into the lagoon (#1361), before or after the arena by the side they stand on.</summary>
+        public override void DrawGrounded(in SceneFrame frame, GroundedPart part) =>
+            _splashRenderer.DrawCrowns(frame, _splashes, _surface, part);
+
+        /// <inheritdoc/>
+        public override bool TryGetWater(out SceneWater water)
+        {
+            water = SceneWater.Lagoon(_tropicalConfig, _surface);
+            return true;
+        }
+
+        /// <inheritdoc/>
+        public override void Splash(Vector3 at, float speed, float time)
+        {
+            Vector2 rest = _surface.RestUnder(at.X, at.Z, time);
+            _splashes.Add(new Vector3(rest.X, _tropicalConfig.Water.LevelY, rest.Y), speed, time);
+        }
+
+        /// <inheritdoc/>
+        public override bool TryGetSubmerge(out SubmergeFade fade)
+        {
+            fade = new SubmergeFade(_tropicalConfig.Water.LevelY, SUBMERGE_FADE, _tropicalConfig.Water.WaterDeep.ToVector3(),
+                WaterClipRadius(_tropicalConfig));
+            return true;
+        }
+
+        //Shorter than the sea's: this water has no swell to speak of, so a ball is out of sight while its splash still stands
+        private const float SUBMERGE_FADE = 1.8f;
 
         /// <summary>
         /// Draws the scattered palms: real 3D geometry on the acacia's path (#202), one instanced draw per
@@ -1281,9 +1325,9 @@ namespace Prazsky.Core.Render
         /// <inheritdoc/>
         public override bool TryGetSolids(out SceneSolids solids)
         {
-            //The sand as the grid draws it under the drift against the drum, the far shore round the lagoon and its bed under
-            //the water, and the palms' trunks and the waterline's rocks (#1345). A ball in the lagoon sinks to its bed out of
-            //sight under the opaque water, with no splash: the water's own ruling, as the sea's, is the owner's
+            //The sand as the grid draws it under the drift against the drum, the far shore round the lagoon, and the palms'
+            //trunks and the waterline's rocks (#1345). The lagoon's bed is not in it: a ball that meets the water goes under and
+            //is gone (#1361, TryGetWater)
             solids = SceneSolids.Tropical(_tropicalConfig, BERM_SEED + Services.SeedOffset).With(null, _solidCylinders, null);
             return true;
         }
@@ -1293,6 +1337,7 @@ namespace Prazsky.Core.Render
         {
             DisposeTropical();
             _lagoonEffect?.Dispose();
+            _splashRenderer?.Dispose();
             _farStand?.Dispose();
             _farStand = null;
             _berm?.Dispose();

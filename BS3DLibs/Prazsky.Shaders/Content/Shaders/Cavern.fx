@@ -17,6 +17,7 @@
 #include "ShaderTarget.fxh"
 
 #include "Noise.fxh"
+#include "Splash.fxh"
 
 float4x4 ViewProjection;
 float3 CameraPosition;
@@ -206,7 +207,8 @@ float2 RippleSlope(float2 p)
 //What the eye sees where its ray meets the lake on the way down to `bed` (a point under the waterline, shaded as
 //`bedColour`, or black where the water hides it anyway): the hall's reflection bent by the ripple, over the bed dimmed by
 //the water it is seen through, the crystals glinting on the ripple, all of it through the air down to the surface
-float3 SeenThroughWater(float3 bed, float3 bedColour, float2 pixel)
+//`stirred` is what a ball's ring adds to the ripple's slope there (#1361, RingPS), 0 everywhere else
+float3 SeenThroughWater(float3 bed, float3 bedColour, float2 pixel, float2 stirred)
 {
     float3 toBed = bed - CameraPosition;
     float travel = saturate((WaterLevelY - CameraPosition.y) / min(toBed.y, -1e-4));
@@ -218,7 +220,7 @@ float3 SeenThroughWater(float3 bed, float3 bedColour, float2 pixel)
     //The ripple calms with distance: a far ripple is under a pixel and would only shimmer
     float distanceToSurface = length(surface - CameraPosition);
     float calm = saturate(1.0 - distanceToSurface / 260.0);
-    float2 slope = RippleSlope(surface.xz) * RippleStrength * calm;
+    float2 slope = RippleSlope(surface.xz) * RippleStrength * calm + stirred;
     float3 normal = normalize(float3(-slope.x, 1.0, -slope.y));
 
     //Fresnel, water's, over a floor: a cave lake is a black mirror, because nothing comes up out of its depths
@@ -373,7 +375,7 @@ float4 RockScene(RockOutput input, uniform bool full, uniform bool mirrored)
         float3 bedColour = 0.0;
         [branch]
         if (inWater * WaterAbsorption < 5.0) bedColour = LightStone(albedo, p, normal, view, occlusion, 0.0);
-        colour = SeenThroughWater(p, bedColour, input.Position.xy);
+        colour = SeenThroughWater(p, bedColour, input.Position.xy, 0.0);
     }
     else
     {
@@ -433,7 +435,7 @@ float4 FormationScene(RockOutput input, uniform bool full, uniform bool mirrored
     if (!mirrored && p.y < WaterLevelY)
     {
         float3 bedColour = LightStone(albedo, p, normal, view, occlusion, 0.0);
-        colour = SeenThroughWater(p, bedColour, input.Position.xy);
+        colour = SeenThroughWater(p, bedColour, input.Position.xy, 0.0);
     }
     else
     {
@@ -722,6 +724,68 @@ float4 DepthVS(float4 position : POSITION0) : SV_POSITION
 
 float4 DepthPS() : COLOR0 { return 0.0; }
 
+//===================================================================================================================
+//A BALL GOES INTO THE LAKE (#1361): the ring it leaves
+//===================================================================================================================
+
+//The splashes shown, SPLASH_REGISTERS each (Splash.fxh): indexed in RingVS alone, so its program indexes one array
+float4 Splashes[MAX_SPLASHES * SPLASH_REGISTERS];
+
+struct RingInput
+{
+    float4 Place : POSITION0;       //xy the corner of the splash's square, -1..1, z which splash
+};
+
+struct RingOutput
+{
+    float4 Position : SV_POSITION;
+    float4 Place : TEXCOORD0;       //xy off where the ball went in, z the splash's age, w how hard it struck
+    float4 World : TEXCOORD1;       //xyz, w its roll
+};
+
+static const float RING_SLOPE = 0.34;       //the steepest the first ring tilts the lake, where RippleStrength is its own
+static const float3 FROTH = float3(0.62, 0.70, 0.72);
+
+RingOutput RingVS(RingInput input)
+{
+    RingOutput output;
+    int at = (int)(input.Place.z + 0.5) * SPLASH_REGISTERS;
+    float4 place = Splashes[at];
+    float4 throwing = Splashes[at + 1];
+
+    float2 away = input.Place.xy * SplashExtent(place.w, throwing.x);
+    float3 world = float3(place.x + away.x, WaterLevelY, place.z + away.y);
+    output.Position = mul(float4(world, 1.0), ViewProjection);
+    output.Place = float4(away, place.w, throwing.x);
+    output.World = float4(world, throwing.y);
+    return output;
+}
+
+//The lake's own mirror read again where the ring tilts it, laid over the lake by how far it does: so the crystals' streaks break on
+//the ring as they break on the ripple, and beyond it nothing of the lake is touched. The bed is left out, a shade of difference in
+//the shallows. The froth is lit as stone is, by the crystals round it
+float4 RingPS(RingOutput input) : COLOR0
+{
+    float2 offset = input.Place.xy;
+    float footprint = length(fwidth(offset)) * 0.7;
+    float3 ring = SplashSurface(offset, input.Place.z, input.Place.w, input.World.w, footprint);
+    float2 outward = offset / max(length(offset), 1e-3);
+    float3 p = input.World.xyz;
+    float3 view = normalize(p - CameraPosition);
+
+    float3 water = SeenThroughWater(p + view * 30.0, 0.0, input.Position.xy, outward * (ring.y * RING_SLOPE));
+    float3 lit = LightStone(FROTH, p, normalize(float3(-outward.x * ring.y, 0.7, -outward.y * ring.y)), -view, 1.0, 0.0);
+    lit = Atmosphere(lit, p, CameraPosition);
+
+    float stirred = saturate(length(ring.xy) * 2.2);
+    //A sheen on every crest: over black water the mirror alone shows a ring only where a light lies behind it
+    float crest = saturate(ring.x);
+    float froth = saturate(ring.z * 0.85 + crest * 0.34);
+    float alpha = 1.0 - (1.0 - stirred) * (1.0 - froth);
+    clip(alpha - 0.004);
+    return float4(water * (stirred * (1.0 - froth)) + lit * froth, alpha);
+}
+
 technique Rock
 {
     pass P0
@@ -818,5 +882,14 @@ technique Depth
     {
         VertexShader = compile VS_SHADERMODEL DepthVS();
         PixelShader = compile PS_SHADERMODEL DepthPS();
+    }
+};
+
+technique Ring
+{
+    pass P0
+    {
+        VertexShader = compile VS_SHADERMODEL RingVS();
+        PixelShader = compile PS_SHADERMODEL RingPS();
     }
 };
