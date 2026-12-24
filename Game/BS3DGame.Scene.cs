@@ -1658,12 +1658,14 @@ namespace BS3D
             GraphicsDevice.DepthStencilState = DepthStencilState.DepthRead;
 
             //A window to the sun's shafts (#1340): the pane that bends the frame writes its pixels whole, an alpha of 1, which
-            //their mask would read as a wall. Without its alpha the mask keeps what stands behind the glass
-            if (_pipeline.SunShafts != null) GraphicsDevice.BlendState = SunShafts.ColourOnlyBlend;
+            //their mask would read as a wall. Without its alpha the mask keeps what stands behind the glass. The Potato
+            //path draws this pane with no pipeline at all (#789), so the pipeline is asked null-safely (#1411)
+            bool shafts = _pipeline?.SunShafts != null;
+            if (shafts) GraphicsDevice.BlendState = SunShafts.ColourOnlyBlend;
 
             renderer.Draw(_camera, world, _sceneEffectParams);
 
-            if (_pipeline.SunShafts != null) GraphicsDevice.BlendState = BlendState.AlphaBlend;
+            if (shafts) GraphicsDevice.BlendState = BlendState.AlphaBlend;
             GraphicsDevice.DepthStencilState = DepthStencilState.Default;
 
             renderer.GlassBehind = null;
