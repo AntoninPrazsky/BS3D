@@ -31,6 +31,16 @@ namespace BS3D.Tests
         }
 
         /// <summary>
+        /// The meadow's shafts are the strength the owner asked for: he took them at 3 and wanted them "a tiny bit" weaker, which is
+        /// a fifth to a quarter less; at 1.8 they were hardly there on the bark. Seen to fail at 3.
+        /// </summary>
+        [Fact]
+        public void TheMeadowsShaftsAreALittleWeakerThanTheOwnerTookThem()
+        {
+            Assert.InRange(new MeadowSceneConfig().Shafts.Strength, 3f * 0.75f, 3f * 0.8f);
+        }
+
+        /// <summary>
         /// Turning the lens right round, at every elevation, never makes the shafts appear or vanish at a step: the fade is
         /// whole while the sun is on the frame, none behind the lens, and moves by a small share of itself for a tenth of a
         /// degree. Seen to fail with the fade cut to a step at the frame's edge and with the lens's back let through.

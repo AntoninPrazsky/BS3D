@@ -14,9 +14,8 @@ namespace BS3D.Tests
     /// of the butterflies and the bumblebees where the tier draws them, of the pond itself where it does not. What is checked here
     /// is what a number can say. The crown's is an arc of <c>MeadowIntroShots.CROWN_TURN</c> round a trunk, slowly, the lens held
     /// <c>MeadowIntroShots.CROWN_PITCH</c> over the horizon on a tree that is neither the knoll's oak nor a willow, towards the
-    /// sun where the dome has one, inside the owner's band over the ground (<see cref="OWNERS_BAND_FROM"/> to
-    /// <see cref="OWNERS_BAND_TO"/>, #893) and inside its own narrower one, <c>CROWN_ABOVE_FROM</c> to <c>CROWN_ABOVE_TO</c>, give or
-    /// take <see cref="LENS_SLACK"/>. The pond's two hold still by their bank, without the arena in the frame, and are of the tier they
+    /// sun where the dome has one, inside its own band over the ground, <c>CROWN_ABOVE_FROM</c> to <c>CROWN_ABOVE_TO</c>, give or
+    /// take <see cref="LENS_SLACK"/>, which stands over the grass (<see cref="MeadowCrownGrassTests"/>). The pond's two hold still by their bank, without the arena in the frame, and are of the tier they
     /// are asked for; what the insects do in theirs is <see cref="MeadowPosyTests"/>'. All keep off the old trees' stems and every
     /// low solid and out of the water; and the reel ends on the brook home, which lands (<see cref="MeadowLandingTests"/>). How
     /// any of them reads is the eye's.
@@ -43,10 +42,8 @@ namespace BS3D.Tests
         //How finely a shot is walked, poses per shot
         private const int POSES = 120;
 
-        //The owner's band for the lens over the ground (#893's issue), and the slack allowed on the shot's own band: the arc is
-        //built at the ground's height under its points and the lens runs between them
-        private const float OWNERS_BAND_FROM = 0.6f;
-        private const float OWNERS_BAND_TO = 1.5f;
+        //The slack allowed on the crown's band: the arc is built at the ground's height under its points and the lens runs between
+        //them
         private const float LENS_SLACK = 0.02f;
 
         //The knoll's oak is planted at this scale
@@ -331,8 +328,9 @@ namespace BS3D.Tests
 
         /// <summary>
         /// The reel by the tier (#1406): the fourth shot is the insects' where they are drawn and the pond's where they are not,
-        /// for the same two seconds, no reel has the bench or the bales, and nothing else in it moves with the tier (its rolls are
-        /// the same). Seen to fail with the drift rolled for the insects alone.
+        /// three seconds of them and two of the pond (the owner asked for the insects' shot a little longer and took the pond's as it
+        /// is, #1406), no reel has the bench or the bales, and nothing else in it moves with the tier (its rolls are the same). Seen
+        /// to fail with the drift rolled for the insects alone.
         /// </summary>
         [Fact]
         public void TheFourthShotIsTheInsectsWhereTheyAreDrawnAndThePondElsewhere()
@@ -347,8 +345,12 @@ namespace BS3D.Tests
 
                 for (int i = 0; i < high.Length; i++)
                 {
+                    if (i == 3)
+                    {
+                        Assert.Equal((3f, 2f), (high[i].Seconds, low[i].Seconds));
+                        continue;
+                    }
                     Assert.Equal(high[i].Seconds, low[i].Seconds);
-                    if (i == 3) continue;
                     high[i].Pose(0.3f, out Vector3 a, out _);
                     low[i].Pose(0.3f, out Vector3 b, out _);
                     Assert.True(a == b, $"seed {seed}: '{high[i].Name}' stands at {a} on the finer tiers and {b} on the others");
@@ -383,8 +385,7 @@ namespace BS3D.Tests
                 })
                 {
                     Assert.NotNull(shot);
-                    Assert.Equal(MeadowIntroShots.POND_SECONDS, shot.Seconds);
-                    Assert.InRange(shot.Seconds, 1.8f, 2.2f);
+                    Assert.Equal(shot.Name == "the insects" ? MeadowIntroShots.INSECTS_SECONDS : MeadowIntroShots.POND_SECONDS, shot.Seconds);
                     shot.Pose(0f, out Vector3 first, out _);
                     shot.Pose(1f, out Vector3 last, out Vector3 look);
                     Assert.Equal(MeadowIntroShots.POND_DRIFT, Vector3.Distance(first, last), 3);
@@ -433,9 +434,9 @@ namespace BS3D.Tests
         [Fact]
         public void TheLensIsLowKeepsOffEverythingAndIsNeverOverTheWater()
         {
-            //The shot's own band is inside the owner's, so it cannot be retuned out of what he asked for
-            Assert.InRange(MeadowIntroShots.CROWN_ABOVE_FROM, OWNERS_BAND_FROM, OWNERS_BAND_TO);
-            Assert.InRange(MeadowIntroShots.CROWN_ABOVE_TO, OWNERS_BAND_FROM, OWNERS_BAND_TO);
+            //From near the ground still (#1339): a little higher is what the owner asked (#1340), and MeadowCrownGrassTests holds
+            //how much of it the grass takes
+            Assert.True(MeadowIntroShots.CROWN_ABOVE_FROM < MeadowIntroShots.CROWN_ABOVE_TO && MeadowIntroShots.CROWN_ABOVE_TO <= 2.5f);
 
             for (int seed = 1; seed <= ROLLS; seed++)
             {
@@ -527,7 +528,7 @@ namespace BS3D.Tests
         [Fact]
         public void TheCrownIsLookedUpIntoAtASteepAngleFromALensThatTurnsSlowlyRoundTheTrunk()
         {
-            //The bales' two seconds and no more (#1339): the owner has asked for a shorter intro, never a longer one
+            //The bales' two seconds and no more (#1339): the owner has asked for a longer shot of the insects alone
             Assert.True(MeadowIntroShots.CROWN_SECONDS <= 2f);
             Assert.InRange(MathHelper.ToDegrees(MeadowIntroShots.CROWN_PITCH), 50f, 80f);
 
@@ -797,12 +798,12 @@ namespace BS3D.Tests
         }
 
         [Fact]
-        public void TheWholePrologueRunsNoLongerThanTwentyOneAndAHalfSeconds()
+        public void TheWholePrologueKeepsUnderItsCeiling()
         {
             //The docs state 11-17 s for a prologue (chapter-intro-prologues.md). The brook home lands, so no tour leg follows it: this holds the whole
-            //intro under the meadow's own ceiling, the tour's last leg (4.5 s) counted where the reel has no landing. The intro
-            //runs 20.0 to 20.7 s over these rolls on either tier, where it ran 21.0 to 21.7 before #1188: the ceiling stands under the old longest, so the intro cannot grow back to it unnoticed (the owner
-            //has asked for a shorter intro, never a longer one)
+            //intro under the meadow's own ceilings, the tour's last leg (4.5 s) counted where the reel has no landing. The intro
+            //runs 20.0 to 20.7 s over these rolls with the pond's shot, and a second longer with the insects', which the owner asked
+            //for ("a little longer", #1406): each tier's ceiling stands 0.8 over its own longest, so neither grows unnoticed
             foreach (bool insects in new[] { true, false })
                 for (int seed = 1; seed <= ROLLS; seed++)
                 {
@@ -810,7 +811,7 @@ namespace BS3D.Tests
                     float seconds = shots[^1].Lands ? 0f : 4.5f;
                     foreach (IntroShot shot in shots) seconds += shot.Seconds;
 
-                    Assert.True(seconds <= 21.5f, $"seed {seed}: the meadow's intro runs {seconds:F2} s");
+                    Assert.True(seconds <= (insects ? 22.5f : 21.5f), $"seed {seed}: the meadow's intro runs {seconds:F2} s");
                 }
         }
 
