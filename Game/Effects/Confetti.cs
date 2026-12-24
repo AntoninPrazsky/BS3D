@@ -300,7 +300,6 @@ namespace BS3D.Effects
                         Tint = new Vector4(tint, fallScale)
                     };
                 }
-
             }
 
             return vertices;

@@ -11,8 +11,8 @@
 //
 //WHAT MAKES THIS CONFETTI AND NOT COLOURED SNOW is that the quad is NOT a billboard. Snow.fx keeps its flake
 //facing the lens (turned in its own plane until #654), which is right for a speck with no orientation to read. A
-//piece of paper has one: it flips end over end, so it is seen broadside, then foreshortened, then edge-on as
-//a bright line, then broadside again. That flashing between a wide chip and a thin line is the single thing
+//strip of paper has one: it turns about its long side, so it is seen broadside, then foreshortened, then edge-on
+//as a bright line, then broadside again. That flashing between a wide strip and a thin line is the single thing
 //that says *paper* rather than *dot*, and it falls out of building the quad on a real world-space basis that
 //rotates about the piece's own tumble axis. It costs one cross product and one sincos over a billboard.
 //

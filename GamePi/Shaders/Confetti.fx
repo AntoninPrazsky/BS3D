@@ -17,9 +17,9 @@
 //The box follows the camera rather than being pinned to the world, which trades a little translational parallax for
 //never popping as the camera crosses a box boundary: Snow.fx's trade, taken for the same reason.
 //
-//WHAT MAKES THIS CONFETTI AND NOT COLOURED SNOW is that the quad is NOT a billboard. A piece of paper flips end over
-//end, so it is seen broadside, then foreshortened, then edge-on as a bright line, then broadside again. That flashing
-//between a wide chip and a thin line is what says *paper* rather than *dot*, and it falls out of building the quad on
+//WHAT MAKES THIS CONFETTI AND NOT COLOURED SNOW is that the quad is NOT a billboard. A strip of paper turns about its
+//long side, so it is seen broadside, then foreshortened, then edge-on as a bright line, then broadside again. That flashing
+//between a wide strip and a thin line is what says *paper* rather than *dot*, and it falls out of building the quad on
 //a real world-space basis that rotates about the piece's own tumble axis.
 //
 //The second thing is the light. A flat chip is bright broadside to the light and dark edge-on, so the lambert term is

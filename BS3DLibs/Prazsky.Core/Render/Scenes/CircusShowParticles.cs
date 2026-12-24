@@ -22,8 +22,9 @@ namespace Prazsky.Core.Render
     internal sealed class CircusShowParticles : IDisposable
     {
         /// <summary>
-        /// The pieces of confetti of an ordinary show, and of a finished chapter's. Few enough that the beams, the jets and the
-        /// result page's lettering are seen through the fall: at 2600 and 5000 the owner found it needlessly many.
+        /// The pieces of confetti of an ordinary show, and of a finished chapter's. Few enough that the beams and the jets are
+        /// seen through the fall and the result page's lettering stands clear before it: at 2600 and 5000 the owner found it
+        /// needlessly many.
         /// </summary>
         internal const int PIECES = 1700, GRAND_PIECES = 3300;
 
