@@ -447,6 +447,17 @@ namespace BS3D.Audio
         /// </summary>
         public bool IsFanfarePlaying => _fanfare != null && _fanfare.State == SoundState.Playing;
 
+        /// <summary>
+        /// True from the call that asks for a fanfare to its last sample: the piece is made on the next
+        /// <see cref="Update"/> at the earliest, and a bake takes longer. What the front end's loops wait for (#1415).
+        /// </summary>
+        internal bool IsAnnouncing => _fanfareBake != null || IsFanfarePlaying;
+
+        /// <summary>Which announcement <see cref="IsFanfarePlaying"/> is about, for <c>GameMusic</c>'s line in the log.</summary>
+        internal string SoundingName { get; private set; }
+
+        private string _askedName;
+
         private float _gain = 1f;
 
         /// <summary>
@@ -579,6 +590,8 @@ namespace BS3D.Audio
             //the weighing entirely and takes the top of the same scale — see PlayVictory.
             float intensity = grand ? 1f : MathHelper.Clamp(score / (float)FANFARE_FULL_SCORE, 0f, 1f);
 
+            _askedName = victory ? "victory fanfare" : "defeat fanfare";
+
             //The recording, when there is one, arrives through the very path the bake does — a completed task — so
             //the realization, the fades and the ducking are one code path. Its PCM is null: the realization takes
             //the one realized track instead of converting (#592).
@@ -662,6 +675,7 @@ namespace BS3D.Audio
                     //A null Pcm is the recording: its one track, never converted again and never disposed here.
                     _fanfareTrack = ready.Result == null ? _pendingRecording : ToSoundEffect(ready.Result);
                     _fanfare = _fanfareTrack.CreateInstance();
+                    SoundingName = _askedName;
 
                     //An announcement arrives at full — whatever fade the previous fanfare's retirement left
                     //behind belonged to that instance, which is disposed a few lines down.
