@@ -75,12 +75,16 @@ namespace BS3D.Screens
         private const int LINK_GAP = 20;
         private const int LINKS_GAP = 34;
 
-        //Between a logo and the address under it, in design units
-        private const int LOGO_LINK_GAP = 14;
+        //Between a logo and the address under it, in design units: the logo's clear space, so the address is not read as
+        //part of the mark (the owner, 2026-12-23). The logos are drawn 118 (MonoGame) and 183 (Bepu) units tall: this is
+        //about a quarter of the taller, and with the ten units the line keeps over its letters the space seen is about
+        //half of the shorter. One figure for both, so the two addresses stay on one line; less than what stands between
+        //an address and the credits under it, so each address still belongs to its logo
+        private const int LOGO_LINK_GAP = 48;
 
         //The two engines' logos (#951), in design units: MonoGame's wide wordmark and Bepu's tall mark at widths that
-        //give them about the same weight. As far apart as the prose's width leaves: with Bepu's
-        //address under its logo (#1399) the row is all but as wide, and a wider one would widen every page's frame
+        //give them about the same weight. The row with the addresses under them (#1399) stays inside the prose's width:
+        //a wider one would widen every page's frame
         private const int LOGO_MONOGAME_WIDTH = 560;
         private const int LOGO_BEPU_WIDTH = 280;
         private const int LOGO_GAP = 76;
