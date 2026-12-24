@@ -8,9 +8,9 @@ namespace Prazsky.Core.Render
         /// <summary>
         /// The light of a shaft as wide open as its neighbourhood is shut, beside the sun, as a multiple of the sun's own colour
         /// (<see cref="SceneFrame.SunColor"/>). A way through leaves is a tenth to a third more open than those round it, so a
-        /// shaft shows about that much of this.
+        /// shaft shows about that much of this. The owner took the shafts at 3 and asked for them a little weaker.
         /// </summary>
-        public float Strength { get; set; } = 3f;
+        public float Strength { get; set; } = 2.3f;
 
         /// <summary>
         /// The shafts' own tint over the sun's colour (linear): a gold well short of white in the blue, because light added to
