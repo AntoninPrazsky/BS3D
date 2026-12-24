@@ -32,10 +32,10 @@ namespace Prazsky.Core.Render
     /// <para>
     /// <b>The water falls all the way from its spring to the pond</b> (#979, the owner: "the water does not flow downhill").
     /// Its level follows the ground, so it can only fall towards the pond if the ground under its course does, and the
-    /// course was chosen so it does: the pond lies at the foot of the valley the brook comes down
-    /// (<see cref="MeadowPath.BROOK_START"/>), and the spring stands on the hillside short of the crest
-    /// (<see cref="BROOK_CARVE_END"/>). Over the crest the old brook, painted on the field, climbed sixteen units to the
-    /// next valley and on over the hills, and the pond had lain on the slope a unit and a half over the valley's foot.
+    /// course was made so it does: a terrace of the hill runs in towards the arena under the whole of it
+    /// (<see cref="MeadowTerrace"/>, #1405), rising evenly from the pond at its inner end to the spring at the foot of the
+    /// hill's steep face (<see cref="BROOK_CARVE_END"/>). The rolling field alone dips six units under the pond between the
+    /// two, and past the crest a brook would climb to the next valley.
     /// <c>MeadowCarveTests.TheBrookFallsAllTheWayToThePond</c> holds it.
     /// </para>
     /// </summary>
@@ -72,9 +72,10 @@ namespace Prazsky.Core.Render
         public const float BROOK_REFERENCE = 2.4f;
 
         /// <summary>Where the swale starts to shallow, and its spring, where it has shallowed into the field, as distances from
-        /// the arena (#979): short of the crest the brook comes down, 206 out on the default meadow. Its water narrows and
-        /// fades with it, and its reeds and stones stop at the first.</summary>
-        public const float BROOK_CARVE_FADE = 168f, BROOK_CARVE_END = 190f;
+        /// the arena: where the terrace meets the hill's steep face (<see cref="MeadowTerrace"/>, #1405). Up the face the swale
+        /// showed from the arena as a bare brown streak, its bed turned to the lens and its water a thread. Its water narrows
+        /// and fades with it, and its reeds and stones stop at the first.</summary>
+        public const float BROOK_CARVE_FADE = 150f, BROOK_CARVE_END = 170f;
 
         /// <summary>How far past <see cref="BROOK_CARVE_END"/> the coarse grid's hole and the patch run (the patch to the end
         /// of the block this falls in): the patch eases onto the coarse grid's own surface over it.</summary>
@@ -205,12 +206,9 @@ namespace Prazsky.Core.Render
         public static float BrookWaterLevel(float d, MeadowSceneConfig config) =>
             BrookReference(d, config) - BROOK_DROP * BrookPresence(d);
 
-        /// <summary>The level the pond's ground is eased to (<c>PondLevel</c> in the shader).</summary>
-        public static float PondLevel(MeadowSceneConfig config)
-        {
-            (float px, float pz) = MeadowPath.PondCentre(config);
-            return TerrainMirror.MeadowNatural(px, pz, config);
-        }
+        /// <summary>The height the ground lies at round the pond (<c>PondLevel</c> in the shader), on its terrace
+        /// (<see cref="MeadowTerrace"/>).</summary>
+        public static float PondLevel(MeadowSceneConfig config) => config.PondLevelY;
 
         /// <summary>The pond's water level.</summary>
         public static float PondWaterLevel(MeadowSceneConfig config) => PondLevel(config) - POND_DROP;

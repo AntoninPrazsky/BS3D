@@ -52,17 +52,18 @@ namespace BS3D.Tests
         private const float MIN_SECONDS = 4.5f, MAX_SECONDS = 14.5f;
 
         //The climb (#1187): at the level's own pose the lens crosses the pond's near shore, the crater's bank close under it,
-        //on average at least this high over the field. Begun at its point past the middle, the climb's smootherstep had barely
-        //left the brook's 1.8 there (2.05 on average); begun MeadowLanding's lead before it, 3.0. On average, because a tree
+        //on average at least this high over the field. Begun at its point past the middle, the climb's smootherstep has
+        //hardly risen there (3.1 on average, the brook's 1.8 and the bank's dip towards the arena); begun MeadowLanding's lead
+        //before it, 3.9. On average, because a tree
         //by the pond's arena side has a layout climb late by design (MeadowLanding's RISE_LATE_COST makes late only dear).
-        private const float NEAR_SHORE_ABOVE = 2.5f;
+        private const float NEAR_SHORE_ABOVE = 3.5f;
 
         //The fly-by down the brook and past the willows (#1188): at least this long from the shot's first frame to the pond's
-        //middle (1.8 to 2.3 s at the level's own pose before #1188, 3.5 to 3.9 since), and past each willow at no more than
-        //this, on the shot's eased clock: the trees' 14 u/s goes past them at 14.7 to 15.3 over 24 layouts, the brook's 20 went
+        //middle (1.8 to 2.3 s at the level's own pose before #1188, 3.2 to 3.7 now), and past each willow at no more than
+        //this, on the shot's eased clock: the trees' 13 u/s goes past them at 13.4 to 14.2 over 24 layouts, the brook's 20 went
         //past at 20.4 to 21.2 over five. A figure of its own, not MeadowLanding.TREES_SPEED's: a limit read off the constant
         //moves with it. And at the level's own pose, the glide's pace read over PACE_WINDOW either side of a pose changes by
-        //no more than LOW_ACCELERATION until the pond's middle: 4.2 u/s² at the most over 24 layouts.
+        //no more than LOW_ACCELERATION until the pond's middle: 2.0 u/s² at the most over 24 layouts.
         private const float LOW_SECONDS = 3f;
         private const float TREES_PACE = 17f;
         private const float LOW_ACCELERATION = 6f;
@@ -75,7 +76,7 @@ namespace BS3D.Tests
 
         //The circle round the arena (MeadowLanding: 48 to 60 out) with a unit's slack for the spline, a lens on it travelling
         //within this many degrees of square to the radial line, and how many degrees inside the frame's edge the axis must
-        //stand there (over the sweep it stands at least 7.5 inside; with no lean it is 90 degrees off the look)
+        //stand there (over the sweep it stands at least 5.3 inside; with no lean it is 90 degrees off the look)
         private const float CIRCLE_FROM = 47f, CIRCLE_TO = 61f;
         private const float ACROSS_THE_RADIAL = 15f;
         private const float ARENA_IN_FRAME = 5f;
@@ -460,7 +461,7 @@ namespace BS3D.Tests
         [Fact]
         public void A_low_lens_crosses_the_ponds_shore_only_between_its_reed_clumps()
         {
-            //The flights the sweep lays all leave the pond on its arena side, 27 to 98 degrees round it, where no clump stands, so
+            //The flights the sweep lays all leave the pond on its arena side, where no clump stands from -9 degrees round it to 185, so
             //the sweep never meets the rule (removed, no swept flight changed enough to fail): it is held here on the shore itself.
             //Low in a clump is refused, low in the gap and high over a clump are not, and low on the brook's own bank, where none
             //is planted, is not either.
@@ -475,10 +476,10 @@ namespace BS3D.Tests
                 return new Vector3(x, TerrainMirror.MeadowGround(x, z, config) + overField, z);
             }
 
-            Assert.True(MeadowPath.PondReedClump(MathHelper.ToRadians(-120f)) > MeadowPath.POND_REEDS_FROM, "the premise: reeds at -120 degrees");
-            Assert.False(obstacles.Clear(OnTheShore(-120f, 2f)), "low in a clump of reeds");
+            Assert.True(MeadowPath.PondReedClump(MathHelper.ToRadians(-90f)) > MeadowPath.POND_REEDS_FROM, "the premise: reeds at -90 degrees");
+            Assert.False(obstacles.Clear(OnTheShore(-90f, 2f)), "low in a clump of reeds");
             Assert.True(obstacles.Clear(OnTheShore(60f, 2f)), "low in the gap on the arena's side");
-            Assert.True(obstacles.Clear(OnTheShore(-120f, 6f)), "over the clump");
+            Assert.True(obstacles.Clear(OnTheShore(-90f, 6f)), "over the clump");
 
             (float mouthX, float mouthZ) = MeadowPath.BrookPoint(config.ClearingRadius * MeadowPath.BROOK_START + config.PondRadius, 0f, config);
             Assert.True(obstacles.Clear(new Vector3(mouthX, TerrainMirror.MeadowGround(mouthX, mouthZ, config) + MeadowLanding.BROOK_ABOVE, mouthZ)),

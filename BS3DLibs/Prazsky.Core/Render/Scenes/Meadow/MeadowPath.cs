@@ -33,10 +33,12 @@ namespace Prazsky.Core.Render
         public static float Wander(float d, MeadowSceneConfig config) =>
             config.PathMeander * (0.7f * MathF.Sin(d * 0.021f + 0.6f) + 0.3f * MathF.Sin(d * 0.057f + 2.1f));
 
-        /// <summary>Where the brook starts, as a share of the clearing's radius: the pond's centre (<see cref="PondCentre"/>), at
-        /// the foot of the valley the brook comes down (#979), so the water falls all the way into it. At 0.82 the pond lay up
-        /// the slope from the foot, a unit and a half over it, and the brook's last thirty units ran uphill into it.</summary>
-        public const float BROOK_START = 1.18f;
+        /// <summary>Where the brook starts, as a share of the clearing's radius: the pond's centre (<see cref="PondCentre"/>), 68 out
+        /// (#1405: the pond, its willows and the brook nearer the island, seen in the default view behind the gun). At 112 the
+        /// pond lay outside a 16:9 frame on that view, its water behind the island's rim. No nearer than this: the shore is 57
+        /// out, and the chapter intro's flight home needs the room between the pond and its circle round the arena, 48 to 60
+        /// out (<c>MeadowLanding</c>).</summary>
+        public const float BROOK_START = 0.72f;
 
         /// <summary>How far (x, z) stands to the side of the brook's centreline — <c>Meadow.fx</c>'s <c>BrookLateral</c>: the
         /// arc at its distance from the arena, negative on one side, <see cref="float.MaxValue"/> before its start or more than
@@ -94,13 +96,15 @@ namespace Prazsky.Core.Render
         /// <summary>
         /// Where round the pond its reeds stand (#609's third round): <see cref="MeadowScatter"/> plants a clump of them at
         /// bearing <paramref name="a"/> round its centre wherever this is over <see cref="POND_REEDS_FROM"/>, and flat stones and
-        /// the grass to the water's edge between, so the clumps are fixed arcs of the shore whatever the planting's seed. The
-        /// meadow's flight home (#1107) crosses the shore low only between them.
+        /// the grass to the water's edge between, so the clumps are fixed arcs of the shore whatever the planting's seed: three
+        /// of them, all on the far shore from the arena, by the willows and the brook's mouth (#1405). The near shore has
+        /// none, because a reed stands up to 4 over water the lens behind the gun sees at a few degrees, and the meadow's
+        /// flight home (#1107), which crosses the shore low only between clumps, leaves the pond over it.
         /// </summary>
-        public static float PondReedClump(float a) => MathF.Sin(a * 3f + 1.3f) + 0.6f * MathF.Sin(a * 7f + 0.4f);
+        public static float PondReedClump(float a) => MathF.Cos(a + 1.7f) - 0.25f + 0.6f * MathF.Sin(a * 5f + 3.2f);
 
         /// <summary>Over this, <see cref="PondReedClump"/> is a clump of reeds.</summary>
-        public const float POND_REEDS_FROM = 0.1f;
+        public const float POND_REEDS_FROM = 0.2f;
 
         /// <summary>
         /// Where the footpath arrives (#609's third round): its centreline at its inner end, on the knoll's top, where

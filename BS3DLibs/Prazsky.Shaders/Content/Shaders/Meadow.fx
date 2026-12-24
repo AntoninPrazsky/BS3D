@@ -121,22 +121,33 @@ static const float PATH_RAGGED = 0.35;                    //how far the noise mo
 float BrookBearing;
 float BrookWidth;
 float BrookMeander;
-static const float BROOK_START = 1.18;                    //MeadowPath.BROOK_START
+static const float BROOK_START = 0.72;                    //MeadowPath.BROOK_START
 static const float3 POND_BODY = float3(0.035, 0.05, 0.045);   //the pond water's own dark body (the brook's is BROOK_BODY)
 
 //The pond the brook runs into and the knoll the footpath climbs to its old tree (#609's third round). The owner: the
 //brook "ends abruptly in the middle of the meadow ... it should flow into something, a pond for example", and "a path
 //leads somewhere, to a tree or a small hill". Both stand where the two lines used to stop short in the grass
-//(MeadowPath.PondCentre and PathEnd). PondLevel is the field's own height at the pond's centre, worked out on the CPU
-//(TerrainMirror.MeadowNatural), and the ground round the pond is eased to it so the water lies level.
+//(MeadowPath.PondCentre and PathEnd). PondLevel is the height the ground lies at round the pond
+//(MeadowSceneConfig.PondLevelY), and the terrace below holds it there so the water lies level.
 float2 PondCentre;
 float PondRadius;
 float PondLevel;
 float2 KnollCentre;
 float KnollRadius;
 float KnollHeight;
-static const float POND_LEVEL_FROM = 1.3;                 //TerrainMirror.MEADOW_POND_LEVEL_FROM
-static const float POND_LEVEL_FADE = 14.0;                //TerrainMirror.MEADOW_POND_LEVEL_FADE
+//The terrace the pond lies on (#1405), a spur of the brook's hill run in towards the arena: MeadowTerrace is the CPU copy
+//and says why. TerraceAxis is the way it runs from the pond's centre
+float2 TerraceAxis;
+static const float TERRACE_HALF = 19.0;                   //MeadowTerrace's own, all of them
+static const float TERRACE_FALL = 16.0;
+static const float TERRACE_FALL_OUT = 20.0;
+static const float TERRACE_LENGTH = 95.0;
+static const float TERRACE_RISE_FROM = 13.0;
+static const float TERRACE_EASE = 8.0;
+static const float TERRACE_SLOPE = 0.05;
+static const float TERRACE_BRIM = 1.13;
+static const float TERRACE_BRIM_RUN = 9.0;
+static const float TERRACE_ROUND = 2.0;
 static const float POND_SHELF = 3.0;                      //MeadowCarve.POND_SHELF: how far in from the shore the shallow shelf reaches
 static const float3 POND_SHALLOW_BED = float3(0.075, 0.07, 0.035);
 //The cut's bare earth, lit and in its darker layers, and how fast the water's body hides the bed: per world unit of the

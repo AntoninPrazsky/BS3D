@@ -45,12 +45,24 @@ float GroundHeight(float2 p)
 
     float natural = MeadowLevelY + basin + HillHeight * ramp * (rolling * 0.5 + 0.5);
 
-    //The pond lies level and the knoll rises under the old tree (#609's third round) - TerrainMirror.MeadowGround, term for term
-    float pondLevel = 1.0 - smoothstep(PondRadius * POND_LEVEL_FROM, PondRadius * POND_LEVEL_FROM + POND_LEVEL_FADE,
-        distance(p, PondCentre));
+    //The terrace the pond lies on and the brook runs down (#1405): MeadowTerrace.Raised, term for term. The higher of the
+    //hill and the terrace, rounded, easing away to the meadow either side of its middle line and round its inner end
+    float2 q = p - PondCentre;
+    float along = dot(q, TerraceAxis);
+    float on = clamp(along, 0.0, TERRACE_LENGTH);
+    float past = max(along - TERRACE_RISE_FROM, 0.0);
+    float terrace = PondLevel + TERRACE_SLOPE * past * past / (past + TERRACE_EASE)
+        - TERRACE_BRIM * smoothstep(0.0, TERRACE_BRIM_RUN, -along);
+    float whole = 1.0 - smoothstep(TERRACE_HALF, TERRACE_HALF + TERRACE_FALL + TERRACE_FALL_OUT * on / TERRACE_LENGTH,
+        length(q - TerraceAxis * on));
+    float lacks = terrace - natural;
+    float rounding = max(TERRACE_ROUND - abs(lacks), 0.0) / TERRACE_ROUND;
+    natural += whole * (max(lacks, 0.0) + rounding * rounding * TERRACE_ROUND * 0.25);
+
+    //And the knoll rises under the old tree (#609's third round)
     float2 k = p - KnollCentre;
     float knoll = saturate(1.0 - dot(k, k) / (KnollRadius * KnollRadius));
-    return natural + (PondLevel - natural) * pondLevel + KnollHeight * knoll * knoll;
+    return natural + KnollHeight * knoll * knoll;
 }
 
 //The camera grid's normal: forward differences two units across, as its vertex shader takes it
@@ -83,9 +95,9 @@ static const float BROOK_BANK_MAX = 4.4;
 static const float BROOK_LEVEE = 0.12;                    //MeadowCarve.BROOK_LEVEE: the lip at its top
 static const float CARVE_TAIL = 3.0;                      //MeadowCarve.CARVE_TAIL
 static const float BROOK_REFERENCE = 2.4;                 //MeadowCarve.BROOK_REFERENCE
-static const float BROOK_CARVE_FADE = 168.0;              //MeadowCarve.BROOK_CARVE_FADE, _END: its spring
-static const float BROOK_CARVE_END = 190.0;
-static const float BROOK_HOLE_END = 192.0;                //MeadowCarve.BROOK_HOLE_END
+static const float BROOK_CARVE_FADE = 150.0;              //MeadowCarve.BROOK_CARVE_FADE, _END: its spring
+static const float BROOK_CARVE_END = 170.0;
+static const float BROOK_HOLE_END = 172.0;                //MeadowCarve.BROOK_HOLE_END
 static const float BROOK_CARVE_HALF = 7.9;                //MeadowCarve.BROOK_CARVE_HALF, BROOK_HOLE_HALF
 static const float BROOK_HOLE_HALF = 9.3;
 static const float POND_DROP = 1.25;                      //MeadowCarve.POND_DROP

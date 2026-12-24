@@ -60,7 +60,7 @@ namespace BS3D.Effects
         //field, the old brook shot's (MeadowIntroShots), where the reeds and the bank stones pass either side. 46 to 54 since
         //#1188 (the owner: "lengthen the fly-by round the trees and over the brook"), where 28 to 38 opened the shot a few
         //units short of the willows at the mouth, so the brook was a second of it: the run now starts near the head of the
-        //stretch the reeds and the stones line (MeadowCarve.BROOK_CARVE_FADE, 56 up the brook from the pond's middle), and
+        //stretch the reeds and the stones line (MeadowCarve.BROOK_CARVE_FADE, 82 up the brook from the pond's middle), and
         //the willows come up out of the distance down it. (internal: MeadowLandingTests holds the run inside that stretch)
         internal const float BROOK_RUN_MIN = 46f, BROOK_RUN_MAX = 54f;
         private const float BROOK_SPEED = 20f;
@@ -73,10 +73,10 @@ namespace BS3D.Effects
         //down, and the two meet in an even glide at about the trees' pace from the first frame past the willows. ⚠ Held at
         //the brook's pace until 30 short of the middle, the lens sped up to 19 u/s over the first second and a half as the
         //clock eased in, then braked for the trees. The planting stands them on the pond's far side from the arena, where the
-        //brook comes in, WILLOW_FROM_SHORE (3.5) out of the water (MeadowScatter): the run passes nearest them 7 to 11 short
-        //of the middle. (internal: MeadowLandingTests holds the glide's pace and evenness at the level's own pose, and the lens
+        //brook comes in, WILLOW_FROM_SHORE (3.5) out of the water (MeadowScatter): the run passes nearest them 6 to 14
+        //short of the middle. (internal: MeadowLandingTests holds the glide's pace and evenness at the level's own pose, and the lens
         //at the trees' pace where it passes nearest each willow)
-        internal const float TREES_SPEED = 14f;
+        internal const float TREES_SPEED = 13f;
         private const float TREES_SLOW_TO = 18f;
 
         //The climb: from this far past the pond's middle (low until then, under the willows' crowns, see the class's note),
@@ -95,9 +95,9 @@ namespace BS3D.Effects
 
         //And it starts this long, seconds, before the lens reaches its point past the middle: a smootherstep rises slowly at
         //first, and begun at that point it had barely left the brook's height where it crosses the pond's near shore, the
-        //crater's bank close under it: 2.05 over the field on average at the level's own pose, 3.0 with the lead
-        //(MeadowLandingTests holds 2.5). Half a second before the middle is as the lens passes the willows, 7 to 11 short of
-        //it at the trees' pace, so it is still at the brook's height between them.
+        //crater's bank close under it: 3.1 over the field on average at the level's own pose, 3.9 with the lead
+        //(MeadowLandingTests holds 3.5). Half a second before the middle is as the lens passes the nearer willow, 6 to 7
+        //short of it at the trees' pace, so it is still at the brook's height between them.
         private const float CLIMB_LEAD = 0.5f;
         private const float CRUISE_ABOVE_MIN = 6f, CRUISE_ABOVE_MAX = 10f;
 
@@ -127,8 +127,18 @@ namespace BS3D.Effects
         //surged off the willows at up to 18 u/s² and eased off again before the climb. A circle long enough to take more than
         //CIRCLE_SECONDS at the rolled cruise is flown faster, up to CRUISE_FASTEST: the long way round a pose on the knoll's
         //side ran to 14 seconds.
-        private const float ACCELERATE_BEFORE_MIDDLE = 10f;
-        private const float CRUISE_MIN = 34f, CRUISE_MAX = 40f, CRUISE_FASTEST = 42f;
+        private const float ACCELERATE_BEFORE_MIDDLE = 5f;
+
+        //The curve off the brook's line leaves it this far short of the pond's middle (#1405): the pond lies 68 out of the
+        //arena's axis and the circle at 50 to 60, so a lens that kept to the line to the middle had 8 to 18 units left to turn
+        //square to it, tighter than MIN_TURN_RADIUS, and a third of the poses got no flight. From here it still passes well inside
+        //the pond's shore (MeadowLandingTests holds half the pond's radius).
+        private const float LEAVE_BEFORE_MIDDLE = 10f;
+
+        //The cruise: slower than the 34 to 40 it had with the pond 112 out, because the look turns in from the brook to the
+        //arena over a curve half as long, and at that pace it turned past the drone limit's 50 degrees a second. The flight is
+        //shorter by what the pond came nearer, so it still takes TARGET_SECONDS.
+        private const float CRUISE_MIN = 30f, CRUISE_MAX = 34f, CRUISE_FASTEST = 42f;
         private const float CIRCLE_SECONDS = 2.5f;
 
         //And never so fast round the circle that the view turns faster than this, degrees a second (#1187): round the circle
@@ -136,12 +146,17 @@ namespace BS3D.Effects
         //the drone limit itself (IntroShotSmoothnessTests); unheld, the view turned at up to 51.8 over its rolls. The lens's
         //speed is the cruise's on the shot's own eased clock, which runs up to IntroShot.PEAK_PACE of it in the shot's
         //middle, where the circle is.
-        private const float CIRCLE_TURN = 46f;
+        private const float CIRCLE_TURN = 43f;
+
+        //The look's turn in off the brook is done by this share of the curve onto the circle, so on the circle the arena is
+        //already in the frame (MeadowLandingTests' ARENA_IN_FRAME): spread over the whole curve, the axis stood 3 degrees
+        //inside the frame's edge where the circle begins.
+        private const float LEAN_IN_SHARE = 0.8f;
 
         //The circle round the arena: its radius (the keep-out is 44, IntroGround.ARENA_KEEP_OUT; the planting starts at 70,
-        //MeadowScatter, past the knoll's oak and the pond), and how far round the arena the curve onto it sweeps, degrees.
+        //MeadowScatter, the pond's near shore at about 57), and how far round the arena the curve onto it sweeps, degrees.
         private const float CIRCLE_MIN = 48f, CIRCLE_MAX = 60f;
-        private const float SWEEP_IN_MIN = 30f, SWEEP_IN_MAX = 70f;
+        private const float SWEEP_IN_MIN = 15f, SWEEP_IN_MAX = 45f;
 
         //How far round before the pose the release leaves the circle and turns in onto it (IntroLanding.TurnIn), degrees: the
         //turn is 90 degrees and this, so a longer sweep turns wider. And how much of the arrival runs along the turn rather
@@ -151,9 +166,20 @@ namespace BS3D.Effects
         private const float SLANT_SOME = 0.3f, SLANT_MORE = 0.55f;
 
         //A pose fewer than DIRECT_TURN degrees round from the pond is reached straight off it, the deceleration over the last
-        //SETTLE_LENGTH of the way: from the pond's middle the whole way at the brook's pace, it ran 12 seconds
-        private const float DIRECT_TURN = 40f;
+        //SETTLE_LENGTH of the way: from the pond's middle the whole way at the brook's pace, it ran 12 seconds. 65 since the
+        //pond came nearer (#1405): at 60 degrees round, a curve onto the circle and another off it left no circle between
+        //them, and the view tilted at up to 52 °/s² (the drone limit is 40).
+        private const float DIRECT_TURN = 65f;
         private const float SETTLE_LENGTH = 40f;
+
+        //And it climbs by this share of the cruise's height only: the pose may stand 25 units off the pond, no room to go up
+        //the whole of it and come down again.
+        private const float DIRECT_ABOVE_SHARE = 0.5f;
+
+        //The pace picks up from the trees' at this many u/s² on average, no faster: the cruise is reached no sooner, and is no
+        //faster than what can be put on by where the lens starts to slow. On a short way the whole of it was put on within a unit
+        //or two, a jump of 1200 u/s³, and over 35 units on the curve off the brook one of 330 (the drone limit is 300).
+        private const float PICK_UP = 6f;
         private const float SETTLE_SECONDS = 2.6f;
 
         //How often the longer way round is laid: where the knoll's oak stands across the shorter one, it is the way
@@ -189,17 +215,17 @@ namespace BS3D.Effects
         private const float LOW_LENS = 3f;
 
         //A trunk's roots run out to about twice its flare's radius (MeadowTreeMesh: 2.3 to 3.2 trunk radii, the flare 1.55), and
-        //the lens keeps TRUNK_AIR past them. ⚠ The willow on the brook's left as it comes into the pond stands 5.5 off its line:
+        //the lens keeps TRUNK_AIR past them. ⚠ The nearer willow stands 7 off the brook's line where it comes into the pond (5.5 before #1405):
         //flown down the line, the trunk filled a quarter of the frame and its roots ran under the lens. So the run swerves off
         //the line by what it lacks, over DEFLECT_UPSTREAM before the nearest point and DEFLECT_DOWNSTREAM after it; within
         //1.8 of the line by the mouth it is still over the brook's own bank, where the pond plants no reeds. ⚠ The swerve is
         //as long as the pace past it is slow (#1188): over the 6 and 9 it had at the brook's pace the view turned at up to 72
         //degrees a second there; over 16 and 14, 40, with the look along the travel. Held on the arena's bearing since #1187
-        //(IntroLanding.Style.DroneSeconds) the view no longer follows the swerve: 7.5 degrees a second at the most over the
-        //run's first 3 s (24 layouts at the level's own pose). ⚠ The run is back on the line by the pond's middle however
-        //near it the tree stands (PassTheTrunks): still off it there, the curve off the brook left from a point and along a
-        //heading the route had not been laid for, and came onto the circle with the look turned out off the island, the axis
-        //32 degrees off it in a frame 36 wide (MeadowLandingTests holds it 5 inside the edge).
+        //(IntroLanding.Style.DroneSeconds) the view no longer follows the swerve: 10 degrees a second at the most over the
+        //run's first 3 s (24 layouts at the level's own pose). ⚠ The run's way back is
+        //never cut short by where the curve onto the circle ends (PassTheTrunks): still off the line there, the lens came onto
+        //the circle with the look turned out off the island, the axis 32 degrees off it in a frame 36 wide (MeadowLandingTests
+        //holds it 5 inside the edge).
         private const float ROOT_REACH = 2.1f;
         private const float TRUNK_AIR = 2.5f;
         private const float DEFLECT_UPSTREAM = 16f, DEFLECT_DOWNSTREAM = 14f;
@@ -277,12 +303,13 @@ namespace BS3D.Effects
             int sign = (anticlockwise <= clockwise) != longWay ? 1 : -1;
             float turn = sign > 0 ? anticlockwise : clockwise;
 
-            //The brook, down its centreline to the pond's middle (its line runs there: MeadowPath.PondCentre)
+            //The brook, down its centreline towards the pond's middle (its line runs there: MeadowPath.PondCentre), to where the
+            //curve off it leaves (LEAVE_BEFORE_MIDDLE)
             var plan = new List<Vector2>();
-            int brookSteps = (int)MathF.Ceiling(run / STEP);
+            int brookSteps = (int)MathF.Ceiling((run - LEAVE_BEFORE_MIDDLE) / STEP);
             for (int i = 0; i <= brookSteps; i++)
             {
-                (float x, float z) = MeadowPath.BrookPoint(pondDistance + run * (1f - i / (float)brookSteps), 0f, meadow);
+                (float x, float z) = MeadowPath.BrookPoint(pondDistance + MathHelper.Lerp(run, LEAVE_BEFORE_MIDDLE, i / (float)brookSteps), 0f, meadow);
                 plan.Add(new Vector2(x, z));
             }
             int brookEnd = plan.Count - 1;
@@ -329,9 +356,13 @@ namespace BS3D.Effects
             Round(plan, PLAN_ROUNDING / STEP);
             if (trees != null)
             {
-                List<Vector2> brook = plan.GetRange(0, brookEnd + 1);
-                PassTheTrunks(brook, trees);
-                for (int i = 0; i <= brookEnd; i++) plan[i] = brook[i];
+                //(a trunk passed by the pond's middle, on the brook's line or on the curve off it, with the whole of a swerve's
+                //way back past it; one farther on is the clearance's to refuse)
+                int middleAt = Math.Min(brookEnd + (int)(LEAVE_BEFORE_MIDDLE / STEP), releaseStart);
+                int passed = Math.Min(middleAt + (int)(DEFLECT_DOWNSTREAM / STEP), releaseStart);
+                List<Vector2> brook = plan.GetRange(0, passed + 1);
+                PassTheTrunks(brook, middleAt, trees);
+                for (int i = 0; i <= passed; i++) plan[i] = brook[i];
             }
 
             if (!IntroLanding.NoTighterThan(plan, brookEnd, MIN_TURN_RADIUS, releaseStart + 3)
@@ -353,20 +384,26 @@ namespace BS3D.Effects
             int settleFrom = plan.Count - 2;
             while (settleFrom > brookEnd && total - length[settleFrom] < settle) settleFrom--;
 
-            float sRise = length[brookEnd] + risePast;
-            float sAccelerate = length[brookEnd] - ACCELERATE_BEFORE_MIDDLE;
+            //(the pond's middle: as far on as the brook's line would have reached it)
+            float middle = length[brookEnd] + LEAVE_BEFORE_MIDDLE;
+            float sRise = middle + risePast;
+            float sAccelerate = middle - ACCELERATE_BEFORE_MIDDLE;
+            cruise = MathF.Min(cruise, MathF.Sqrt(TREES_SPEED * TREES_SPEED
+                + 2f * PICK_UP * MathF.Max(length[settleFrom] - sAccelerate, 0f)));
             float sCruise = direct ? length[settleFrom] : MathF.Max(length[circleFrom], sRise + climb * 0.5f);
+            sCruise = MathF.Max(sCruise, sAccelerate + (cruise * cruise - TREES_SPEED * TREES_SPEED) / (2f * PICK_UP));
             sCruise = MathF.Min(sCruise, length[settleFrom]);
 
             //The cruise's height: over the highest ground the lens passes after the pond
             float top = float.MinValue;
             for (int i = brookEnd; i <= releaseStart; i++) top = MathF.Max(top, TerrainMirror.MeadowGround(plan[i].X, plan[i].Y, meadow));
-            float cruiseY = top + above;
+            float cruiseY = top + (direct ? above * DIRECT_ABOVE_SHARE : above);
 
             //The speeds: the brook's pace easing to the trees' before the willows and up from there to the cruise's (a smoothstep
             //of the distance, so the acceleration has no step); and the look down the brook and over the pond, turning in towards
             //the island as the lens comes off the brook's line, on a smootherstep: on a smoothstep the view turned at 50 degrees
             //a second, the drone limit, onto one pose of MeadowLandingTests' sweep
+            float leanIn = MathF.Max(direct ? sCruise - length[brookEnd] : LEAN_IN_SHARE * (length[circleFrom] - length[brookEnd]), 1f);
             var speed = new float[plan.Count];
             var lean = new float[plan.Count];
             for (int i = 0; i < plan.Count; i++)
@@ -375,12 +412,12 @@ namespace BS3D.Effects
                 if (i <= settleFrom)
                 {
                     float brook = MathHelper.Lerp(BROOK_SPEED, TREES_SPEED, MathHelper.SmoothStep(0f, 1f,
-                        MathHelper.Clamp(s / MathF.Max(length[brookEnd] - TREES_SLOW_TO, 1f), 0f, 1f)));
+                        MathHelper.Clamp(s / MathF.Max(middle - TREES_SLOW_TO, 1f), 0f, 1f)));
                     speed[i] = MathHelper.Lerp(brook, cruise, MathHelper.SmoothStep(0f, 1f,
                         MathHelper.Clamp((s - sAccelerate) / MathF.Max(sCruise - sAccelerate, 1f), 0f, 1f)));
                 }
 
-                lean[i] = IntroLanding.Smoother((s - length[brookEnd]) / MathF.Max(sCruise - length[brookEnd], 1f));
+                lean[i] = IntroLanding.Smoother((s - length[brookEnd]) / leanIn);
             }
 
             //The flight's own clock at each point, as the shared landing will time it (IntroLanding.Fly): the route's speeds,
@@ -400,9 +437,11 @@ namespace BS3D.Effects
             while (rise < plan.Count - 1 && length[rise] < sRise) rise++;
             float climbFrom = clock[rise] - CLIMB_LEAD;
 
-            //The brook's height it climbs from, over the field and rounded along the plan (LOW_ROUNDING)
+            //The brook's height it climbs from, over the field and rounded along the plan (LOW_ROUNDING); never under the pond's
+            //level, or the lens dived off the pond after the terrace's slope to the clearing (MeadowTerrace) and climbed out again
             var low = new float[plan.Count];
-            for (int i = 0; i < plan.Count; i++) low[i] = TerrainMirror.MeadowGround(plan[i].X, plan[i].Y, meadow) + BROOK_ABOVE;
+            float pondLevel = MeadowCarve.PondLevel(meadow);
+            for (int i = 0; i < plan.Count; i++) low[i] = MathF.Max(TerrainMirror.MeadowGround(plan[i].X, plan[i].Y, meadow), pondLevel) + BROOK_ABOVE;
             low = AridIntroPaths.Rounded(low, LOW_ROUNDING / STEP, turnOver: true);
 
             //⚠ The descent eases in off the climb as it is still going, not off the height it had at the release: where the
@@ -434,9 +473,10 @@ namespace BS3D.Effects
 
         /// <summary>
         /// Swerves the brook's run off its line where a trunk stands nearer it than its roots and <see cref="TRUNK_AIR"/>: by
-        /// what it lacks at the run's nearest point, easing in and out on a cosine either side (see <see cref="ROOT_REACH"/>).
+        /// what it lacks at the run's nearest point, easing in and out on a cosine either side (see <see cref="ROOT_REACH"/>). Only the
+        /// trunks it passes by its point <paramref name="last"/>.
         /// </summary>
-        private static void PassTheTrunks(List<Vector2> run, IReadOnlyList<PlantFigure> trees)
+        private static void PassTheTrunks(List<Vector2> run, int last, IReadOnlyList<PlantFigure> trees)
         {
             var offset = new float[run.Count];
             foreach (PlantFigure tree in trees)
@@ -447,14 +487,13 @@ namespace BS3D.Effects
                 int nearest = 0;
                 for (int i = 1; i < run.Count; i++)
                     if (Vector2.DistanceSquared(run[i], trunk) < Vector2.DistanceSquared(run[nearest], trunk)) nearest = i;
-                if (Vector2.Distance(run[nearest], trunk) >= need) continue;
+                if (nearest > last || Vector2.Distance(run[nearest], trunk) >= need) continue;
 
                 Vector2 across = Across(run, nearest);
                 float side = Vector2.Dot(trunk - run[nearest], across);
                 float lacks = side - MathF.Sign(side == 0f ? 1f : side) * MathF.Sqrt(MathF.Max(need * need - Vector2.DistanceSquared(run[nearest], trunk) + side * side, 0f));
 
-                //Back on the line by the run's end, the pond's middle, at the latest, so the curve off it leaves from there along
-                //the brook as it does with no tree to pass
+                //Back on the line by the run's end at the latest, so what follows it leaves along the heading it was laid for
                 float toEnd = 0f;
                 for (int i = nearest + 1; i < run.Count; i++) toEnd += Vector2.Distance(run[i - 1], run[i]);
                 float downstream = MathF.Max(MathF.Min(DEFLECT_DOWNSTREAM, toEnd), STEP);

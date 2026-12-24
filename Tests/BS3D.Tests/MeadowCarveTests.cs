@@ -130,7 +130,7 @@ namespace BS3D.Tests
                     if (!Covered(x, z)) { open++; first ??= $"({x:F1}, {z:F1}) on the brook, {d:F1} out"; }
                 }
 
-            //About 10,700 over the pond and 12,500 down the brook from the pond to its spring (#979)
+            //About 10,700 over the pond and 16,400 down the brook from the pond to its spring (#979, #1405)
             Assert.True(tried > 20000, $"only {tried} points tried");
             Assert.True(open == 0, $"{open} of {tried} points of the grid's hole have no patch over them at rows {rowLevel}, sides {sideLevel}, the first {first}");
         }
