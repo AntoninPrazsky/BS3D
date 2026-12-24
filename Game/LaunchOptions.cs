@@ -86,9 +86,9 @@ namespace BS3D
         //the page allows. 0: its own
         internal float LineLossHold { get; private set; }
 
-        //Testing only (#95): a multiplier on every scene's wind, or null to leave the table as it is. 0 is still air, which
-        //is what a capture compared against the game before the wind needs, and what a measurement of the wind's cost is
-        //one half of.
+        //Testing only (#95, #1427): the wind on the hanging cluster, which no player's run has, at this multiple of
+        //SceneWind's table. Null, the word absent, is the game as it is played: no wind. 0 says the same aloud, for a script
+        //that wants still air whatever a later build does.
         internal float? WindScale { get; private set; }
 
         //Testing only (#1343): the scene gets no collider, so a ball that leaves the island falls through the scenery to
@@ -738,8 +738,9 @@ namespace BS3D
             //"linelosshold=<seconds>" holds the line loss's slowed beat at its slowest that long (#1178, #1330) - see the property's own note
             Row.Float("linelosshold", (o, v) => o.LineLossHold = v, v => v > 0f),
 
-            //"wind=<scale>" multiplies the cluster's wind in every scene (#95): 0 is still air, 1 the table as shipped,
-            //2 twice as hard. A dial for looking at the sway and for measuring what it costs, not a setting.
+            //"wind=<scale>" hangs every level in SceneWind's table times that (#95, #1427), on whatever tier the run has: 1 is the
+            //table as written, 2 twice as hard, 0 still air, which is what a run without the word has. A lever for looking at
+            //the sway and for measuring what it costs, not a setting; such an attempt sends nothing online (LevelRun.TestingWind).
             Row.Float("wind", (o, v) => o.WindScale = v, v => v >= 0f),
 
             //"nocolliders" builds no collider for the scene (#1343): the balls pass through the scenery again, for the

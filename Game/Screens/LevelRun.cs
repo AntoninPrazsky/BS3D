@@ -182,6 +182,12 @@ namespace BS3D.Screens
         internal bool OtherPressure { get; set; }
 
         /// <summary>
+        /// Whether the command line hung this attempt in a wind (<c>wind=</c> over 0, #1427): the cluster sways, where every
+        /// player's hangs still, so nothing it ends with is a play of the level the boards rank.
+        /// </summary>
+        internal bool TestingWind { get; set; }
+
+        /// <summary>
         /// Whether the level is one of the Extras chapters' (#1387): an unfinished level that is no part of the game. Said
         /// once, as the level is built (<c>GameplayScreen.BuildLevel</c>), and everything a session asks about it reads this:
         /// nothing of it leaves the machine, not its start, its ending, its leaving nor a clear sent late
@@ -194,7 +200,7 @@ namespace BS3D.Screens
         /// Whether nothing of this attempt goes to the online boards or the online play counts: it was not the game as dealt,
         /// or the level is on no board (<see cref="OffTheBoards"/>).
         /// </summary>
-        internal bool KeptOffline => DebugKindLoaded || OpenedShort || OtherPressure || OffTheBoards;
+        internal bool KeptOffline => DebugKindLoaded || OpenedShort || OtherPressure || TestingWind || OffTheBoards;
 
         /// <summary>
         /// Whether this attempt is the benchmark's play (#1018, <c>GameplayScreen.BuildBenchmarkLevel</c>): a level played by

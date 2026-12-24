@@ -10,7 +10,7 @@ thumb: /img/blog/thumbs/the-aliens-only-come-out-on-high.jpg
 
 The game has four detail levels you can pick in Settings: Low, Medium, High and Ultra. (There is a Potato entry too, but that is a different, low-poly renderer for the Raspberry Pi and for phones, not a rung of this ladder.) While we were making the trailer we needed a fifth, which is not in the menu and which a player could not use. This post is all five, one frame at a time. Each picture has a slider under it: drag it, or press the names under it, and the same place in the same frame is drawn again at the next level.
 
-The pictures are the game's own capture mode, at 3840×2160, with the film grain off and the cluster's wind off so that nothing differs between them but the level. Without JavaScript the pictures simply stand one above the next.
+The pictures are the game's own capture mode, at 3840×2160, with the film grain off so that nothing differs between them but the level. Without JavaScript the pictures simply stand one above the next.
 
 The rule that shapes the whole ladder is old: **a level lowers what is drawn, never the pixels.** Antonín ruled in August that no level may render below the screen's own size, because a magnified frame looks ugly and no frame rate buys that back. So Low and High are the same number of screen pixels, and what differs is what goes into them.
 
@@ -20,7 +20,7 @@ The rule that shapes the whole ladder is old: **a level lowers what is drawn, ne
 | Pixels drawn, 4K frame | 8.3 M | 8.3 M | 33.2 M | 33.2 M | 74.6 M |
 | Scene detail | reduced | full | full | full | full |
 | Shadow map | up to 2048 | up to 2048 | as authored | twice that | twice that |
-| Fine meshes, cloud heaps, window reflections, wind | no | no | yes | yes | yes |
+| Fine meshes, cloud heaps, window reflections | no | no | yes | yes | yes |
 | Distance rules | usual | usual | usual | farther | finest |
 
 MSAA is multisampling: extra samples only where a triangle's edge crosses a pixel. SSAA is supersampling: the whole frame is drawn larger, 2×2 times the pixels or 3×3, and filtered down to the screen's size. The authored shadow map is whatever size the scene was built with, 4096 texels by default, and Ultra doubles it to 8192.
@@ -70,13 +70,13 @@ The saucer is one object. A level is the whole frame, and the levels differ acro
     <div class="tiers-pane" data-label="High">
       <img src="/img/blog/the-aliens-only-come-out-on-high/meadow-high-800.jpg" srcset="/img/blog/the-aliens-only-come-out-on-high/meadow-high-800.jpg 800w, /img/blog/the-aliens-only-come-out-on-high/meadow-high-1600.jpg 1600w" sizes="(max-width: 1088px) calc(100vw - 32px), 1056px" width="1600" height="900" loading="lazy" alt="The meadow seen from behind the cannon: the gun on its stone island, a cluster of coloured balls hanging above it, green hills, a big tree on the right and the score and the magazine at the corners. The sky holds round white cumulus clouds, and the tree has a grown fork and finer leaves.">
       <span class="tiers-tag">High</span>
-      <p class="tiers-note"><strong>High:</strong> the frame is drawn at 2×2 samples a pixel. The cumulus are bodies of their own, the old tree has its fork grown in wood, and the shrubs are stems and leaf clumps. The cluster is also blown about by the wind, which is switched off for these pictures.</p>
+      <p class="tiers-note"><strong>High:</strong> the frame is drawn at 2×2 samples a pixel. The cumulus are bodies of their own, the old tree has its fork grown in wood, and the shrubs are stems and leaf clumps.</p>
     </div>
   </div>
   <figcaption>The meadow's play view at each level, 3840×2160 filtered down, with the game's own HUD. Ultra and Max are left out: at this size they differ from High in a quarter of a percent of the pixels, Ultra in the shadows on the stone. The cloud heaps cost 0.53 ms a frame here on our desktop.</figcaption>
 </figure>
 
-Most of the difference between Medium and High is not one big feature but a long list of small ones, each cheap and each only on High and up: the cloud heaps (0.53 ms a frame here on our desktop, and 1.4 ms under the mountains' broken sky), the old trees' grown fork (about 0.05 ms), the shrubs and the supersampling. The one expensive entry is the wind. It blows the hanging cluster about, so it is physics, not drawing: for 975 balls it takes the physics from 0.83 ms to 10.1 ms a frame. That is why it is on High and Ultra only.
+Most of the difference between Medium and High is not one big feature but a long list of small ones, each cheap and each only on High and up: the cloud heaps (0.53 ms a frame here on our desktop, and 1.4 ms under the mountains' broken sky), the old trees' grown fork (about 0.05 ms), the shrubs and the supersampling. All of it is drawing. A level never changes the play: the cluster hangs, swings and falls the same way on every one of them, so a score means the same whatever the machine.
 
 A still hides two more things Medium has and Low lacks: the ceiling's glass bending the view, and the motion blur when the gun fires.
 
@@ -144,7 +144,7 @@ Those figures include the writing, so they say how long a film takes, not what t
 
 ## What the pictures do not show
 
-A still shows none of the wind, the motion blur or the way a scene looks while it moves, and a slider cannot show the pop that made us add the fifth level, only the two sides of it. The Max pictures are Ultra plus `maxdetail` plus 3×3 samples, which is more than the trailer used. And the pictures are one frame of one level for each scene, picked because the difference shows there. Other places on the same levels differ less: on the saucer's loop the craft is fifty pixels across and a crew member's head is two.
+A still shows none of the motion blur or the way a scene looks while it moves, and a slider cannot show the pop that made us add the fifth level, only the two sides of it. The Max pictures are Ultra plus `maxdetail` plus 3×3 samples, which is more than the trailer used. And the pictures are one frame of one level for each scene, picked because the difference shows there. Other places on the same levels differ less: on the saucer's loop the craft is fifty pixels across and a crew member's head is two.
 
 Nothing here has been judged on a phone or a different GPU.
 

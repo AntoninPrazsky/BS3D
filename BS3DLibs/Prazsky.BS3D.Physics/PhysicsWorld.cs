@@ -283,9 +283,10 @@ namespace Prazsky.BS3D.Physics
         /// integrator when the next step starts. <b>Set it before each step, from the caller's clock</b> — a
         /// constant wind is absorbed by the cluster's sockets, which lean and stay leant, and what makes a hanging
         /// structure <i>sway</i> is a wind that changes (see <see cref="WindField"/>). Zero, the default, costs the
-        /// integrator nothing extra: the wind rides in the one gravity broadcast it already does per step.
+        /// integrator nothing extra: the wind rides in the one gravity broadcast it already does per step. <b>No player's
+        /// session sets one</b> (#1427): the Game's <c>wind=</c> testing word and the sag probe's <c>--wind=</c> do.
         /// <para>
-        /// It acts on every body that is <b>awake</b>, shots in flight included; at the strengths the game uses
+        /// It acts on every body that is <b>awake</b>, shots in flight included; at the strengths of the Game's table
         /// (well under one unit a second squared) a shot's 0.2 s flight to the cluster deflects it by about a hundredth
         /// of a ball, which the landing cell's snap absorbs, so the aim preview does not integrate it. A sleeping
         /// island is not integrated at all — the caller decides what to do about that.
@@ -307,9 +308,13 @@ namespace Prazsky.BS3D.Physics
         /// own. A ball attached later carries the ordinary threshold, so the session calls this again after every landing
         /// while a wind blows — an island made only of such balls (the originals above it released, shot balls left
         /// hanging from the ceiling) could otherwise fall asleep and stop swaying — and a released ball gets the ordinary
-        /// threshold back (<see cref="BallsConstraintsBuilder.ReleaseBall"/>). What it costs is the reason
-        /// <c>QualityPreset.ClusterWind</c> is a tier's to give up: a cluster that never sleeps is stepped every step —
-        /// 0.83 ms a frame of physics for the sleeping 975-ball level on the weak machine, 10.1 awake.
+        /// threshold back (<see cref="BallsConstraintsBuilder.ReleaseBall"/>).
+        /// <para>
+        /// <b>Called only under a testing wind and by the warm-up</b>: in a player's session the cluster settles and sleeps, on
+        /// every tier alike (#1427). What it costs is what a wind for everybody would have to pay for (#1430): a cluster that
+        /// never sleeps is stepped every step — 0.83 ms a frame of physics for the sleeping 975-ball level on the weak
+        /// machine, 10.1 awake.
+        /// </para>
         /// </summary>
         public void KeepClusterAwake(PhysicsBall[,,] balls)
         {

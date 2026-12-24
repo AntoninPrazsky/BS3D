@@ -5,10 +5,16 @@ using Prazsky.Core.Render;
 namespace BS3D
 {
     /// <summary>
-    /// <b>How hard the air pushes on the hanging cluster in each scene</b> (#95): the physics half of the wind the shaders
-    /// already draw. A scene's grass, snow and spray are combed along its own <c>Wind</c> heading; this gives the
-    /// balls the same heading and a strength, so the cluster sways the way the world around it says the air is
-    /// moving — and hangs still in the scenes with no air.
+    /// <b>How hard the air would push on the hanging cluster in each scene</b> (#95), <b>and that it pushes on nobody's</b>:
+    /// no player's session has a wind, on any tier or render path (<see cref="ForSession"/>), because a force in the
+    /// simulation that some players had and others did not made one level two (#1427). Whether the air moves the cluster
+    /// again, in a form that is the same for everybody, is #1430. Until then the table is a testing lever's:
+    /// <c>wind=&lt;scale&gt;</c> on the command line hangs a level in it for a look or a measurement. The wind the shaders draw
+    /// (grass, snow, swell) is a drawing, and none of this.
+    /// <para>
+    /// A scene's grass, snow and spray are combed along its own <c>Wind</c> heading; this gives the balls the same heading
+    /// and a strength, so that the cluster sways the way the world around it says the air is moving.
+    /// </para>
     /// <para>
     /// <b>The strengths are one column of numbers and a master scale, and they are judgements, not measurements.</b> They
     /// are accelerations at the top of a gust (see <see cref="WindField"/>) in units per second squared, gravity being
@@ -18,9 +24,8 @@ namespace BS3D
     /// and at three times that the compliant ones swung five units and resonated with the gust. The mountains and the
     /// storm are the windy ones (the mountains' snow is combed at four times the speed of the meadow's grass); the
     /// desert, the sea and the ice have steady air; the ground scenes and the beach a light one; and the scenes with no
-    /// air at all (space, the Moon, Mars's thin dust, the cavern, the dream, the Grid, the Big Top's hall) none. The owner reads the look;
-    /// <see cref="MASTER_SCALE"/> moves every scene at once, one row moves one, and <c>wind=&lt;scale&gt;</c> on the command
-    /// line multiplies the lot for a look or a measurement.
+    /// air at all (space, the Moon, Mars's thin dust, the cavern, the dream, the Grid, the Big Top's hall) none.
+    /// <see cref="MASTER_SCALE"/> moves every scene at once, one row moves one, and <c>wind=</c>'s scale multiplies the lot.
     /// </para>
     /// </summary>
     internal static class SceneWind
@@ -59,13 +64,24 @@ namespace BS3D
         };
 
         /// <summary>
-        /// The wind for <paramref name="scene"/> with the renderer's own heading for it, or <see cref="WindField.None"/>
+        /// The wind a session hangs its level in: <b>none</b>, in every scene, unless the command line's testing word asks for
+        /// the table. <b>The one place this is decided, and it takes neither the quality tier nor the render path</b>, so
+        /// that neither can decide it: what is played is the same for every player (<see cref="QualityPreset"/>, #1427).
+        /// </summary>
+        /// <param name="scene">The scene the level plays in.</param>
+        /// <param name="renderer">The live renderer, for the scene's own heading; null (the Potato path has none) falls back to the shared one.</param>
+        /// <param name="testingScale">What <c>wind=</c> said, or null when the word is absent, which is every player's run. 0 is no wind either.</param>
+        internal static WindField ForSession(SceneKind scene, SceneRenderer renderer, float? testingScale) =>
+            testingScale is float scale ? For(scene, renderer, scale) : WindField.None;
+
+        /// <summary>
+        /// The table's wind for <paramref name="scene"/> with the renderer's own heading for it, or <see cref="WindField.None"/>
         /// for a scene without air. Built once when a level is installed and read once a physics step.
         /// </summary>
         /// <param name="scene">The scene the level plays in.</param>
         /// <param name="renderer">The live renderer, for the scene's own heading; null falls back to the shared one.</param>
-        /// <param name="scale">The <c>wind=</c> testing argument's multiplier, 1 for the table as shipped.</param>
-        internal static WindField For(SceneKind scene, SceneRenderer renderer, float scale = 1f)
+        /// <param name="scale">The <c>wind=</c> testing argument's multiplier, 1 for the table as written.</param>
+        private static WindField For(SceneKind scene, SceneRenderer renderer, float scale)
         {
             float strength = Strength(scene) * MASTER_SCALE * scale;
             if (strength <= 0f) return WindField.None;

@@ -5,7 +5,8 @@ namespace Prazsky.BS3D.Physics
 {
     /// <summary>
     /// <b>The air over a scene, as an acceleration that changes with time</b> (#95): a fixed heading in the ground plane
-    /// and a strength that gusts. Read once a step by the caller and handed to <see cref="PhysicsWorld.Wind"/>.
+    /// and a strength that gusts. Read once a step by the caller and handed to <see cref="PhysicsWorld.Wind"/>. No player's
+    /// session is hung in one (#1427): it is what the Game's <c>wind=</c> and the sag probe's <c>--wind=</c> measure with.
     /// <para>
     /// <b>It has to vary, and that is the whole design.</b> A constant push on a structure hung from sockets is
     /// absorbed: the cluster leans a few degrees and stays leant, which reads as a crooked level rather than as air.
@@ -16,8 +17,8 @@ namespace Prazsky.BS3D.Physics
     /// </para>
     /// <para>
     /// A plain value type's worth of arithmetic with no Bepu in it, so the sag gate (<c>Tools/LevelGen</c>) and the game
-    /// share the very field: a gate that hung a level in a different wind from the one the player has would be checking
-    /// a different world, which is the whole complaint <c>SagProbe</c> exists to have answered.
+    /// share the very field: a gate that hung a level in a different wind from the game's would be checking a different
+    /// world, which is the whole complaint <c>SagProbe</c> exists to have answered.
     /// </para>
     /// </summary>
     public readonly struct WindField

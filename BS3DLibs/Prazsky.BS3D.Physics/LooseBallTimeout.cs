@@ -47,7 +47,7 @@ namespace Prazsky.BS3D.Physics
         /// How fast a ball in the field past its time has to be moving, in world units a second, for its going to wait: one
         /// knocked off a ledge late, or the last of a big drop rolling off the cluster, is falling out of the field and is
         /// left its fall (the issue's warning: the last balls of a drop must not dissolve just before they reach the
-        /// funnel). A free fall from rest passes it in a fifth of a second; a ball lying on a cluster the wind sways or a
+        /// funnel). A free fall from rest passes it in a fifth of a second; a ball lying on a cluster that sways or that a
         /// landing shakes moves far slower (the stuck balls measured on Koch rested at 0.01). A deferred ball that stops
         /// again in the field goes at once, and one that leaves it is the drain's.
         /// </summary>

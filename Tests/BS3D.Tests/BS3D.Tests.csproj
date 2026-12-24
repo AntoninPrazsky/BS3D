@@ -234,6 +234,8 @@
     <Compile Include="..\..\Game\PlayStatsSession.cs" />
     <Compile Include="..\..\Game\BuildVersion.cs" />
     <Compile Include="..\..\Game\QualityLevel.cs" />
+    <!--#1427: what wind a session hangs its level in (none, whatever the tier), and the testing table behind it-->
+    <Compile Include="..\..\Game\SceneWind.cs" />
     <!--#1141: the Windows and Android build's quality lock, static flags over a tier, no device: a stored Potato must not
         undo a hold a weak phone's GPU made-->
     <Compile Include="..\..\Game\Platform\QualityLock.cs" />
