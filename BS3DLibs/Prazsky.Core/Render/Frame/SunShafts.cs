@@ -67,7 +67,8 @@ namespace Prazsky.Core.Render
         private readonly EffectParameter _sourceTexture, _sunAt, _aspect, _stride, _rayScale, _sunView, _shaftColor;
 
         //The two working targets the passes take turns in, half-floats: red the known way's openness, green the light a texel
-        //takes, blue and alpha the open and the known part of the way, its own and then those round it. Built on the first frame that has shafts, at the size that frame's glare has.
+        //takes, blue and alpha the open and the known part of the way, its own and then those round it. Built on the first frame
+        //that has shafts, at the size that frame's glare has.
         private RenderTarget2D _one, _other;
 
         private Aimed _aim;

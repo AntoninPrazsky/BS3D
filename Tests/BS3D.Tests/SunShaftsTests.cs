@@ -109,17 +109,25 @@ namespace BS3D.Tests
         }
 
         /// <summary>
-        /// What is off the frame is not known, and is not taken for the frame's edge carried on: the march and the turn weigh
-        /// every place by whether it is on the frame, take the share on the frame along, and compare only what is known. With the
+        /// What is off the frame is not known, and is not taken for the frame's edge carried on: the march weighs every place by
+        /// whether it is on the frame, takes the share on the frame along, and only what is known is compared. With the
         /// sampler's clamp in its place a shaft under the willows blinked with every leaf that crossed the frame's top row, the
-        /// sun standing over it. Seen to fail with the march's weight taken out.
+        /// sun standing over it. The turn reads a place beyond an edge where its way crosses that edge, for the share of it that
+        /// is on the frame: left out of the average whole, it cut every shaft off along an arc just short of the frame's foot.
+        /// Seen to fail with the march's weight taken out and with the turn's places dropped at the edge.
         /// </summary>
         [Fact]
         public void TheFramesEdgeIsNotCarriedOn()
         {
             string shader = Repository.WithoutComments(Repository.ShaderText("SunShafts.fx"));
             Assert.Contains("way += left * OnFrame(at) * tex2Dlod(SourceSampler, float4(at, 0, 0)).ba;", Repository.Body(shader, "float4 MarchPS("));
-            Assert.Contains("around += OnFrame(at) * tex2Dlod(SourceSampler, float4(at, 0, 0)).ba;", Repository.Body(shader, "float4 TurnPS("));
+            string turn = Repository.Body(shader, "float4 TurnPS(");
+            Assert.Contains("float known = ReadableWay(way);", turn);
+            Assert.Contains("around += known * tex2Dlod(SourceSampler, float4(SunAt + way * known, 0, 0)).ba;", turn);
+            Assert.DoesNotContain("OnFrame", turn);
+            string readable = Repository.Body(shader, "float ReadableWay(");
+            Assert.Contains("float last = min(min(leave.x, leave.y), 1.0);", readable);
+            Assert.Contains("return last > max(max(enter.x, enter.y), 0.0) ? last : 0.0;", readable);
             Assert.Contains("max(way.r - way.b / max(way.a, 1e-4), 0.0) * KnownWay(input.TexCoord)", Repository.Body(shader, "float4 ShaftsPS("));
         }
 

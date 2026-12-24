@@ -19,7 +19,7 @@
 //With the sun off the frame, the end of every way to it is off the frame too, and what stands there is not known: only the part on
 //the frame is read, its share of the way goes along with it, and a shaft is as strong as that share. (The frame's edge carried on
 //outwards instead made one row of pixels the greater part of every way, and a shaft under the willows blinked with each leaf that
-//crossed it.)
+//crossed it.) A place beyond any edge has its way read as far as the frame goes (ReadableWay).
 //
 //Every offset is a share of the way to the sun or an angle round it, never a pixel: the shafts hang on the sun and on the
 //silhouettes, and nothing in them is fixed to the frame.
@@ -136,7 +136,24 @@ technique March
 
 #define TURN_TAPS 9
 
-//The blue and the alpha averaged round the sun, the red and the green carried along
+//How much of the way from the sun out to a place is to be read: all of it, 1, for a place on the frame, up to where the way
+//leaves the frame for one beyond its edge, and none, 0, where no part of it crosses the frame.
+float ReadableWay(float2 way)
+{
+    float2 to = abs(way) < 1e-5 ? 1e-5 : way;
+    float2 low = -SunAt / to;
+    float2 high = (1.0 - SunAt) / to;
+    float2 enter = min(low, high);
+    float2 leave = max(low, high);
+    float last = min(min(leave.x, leave.y), 1.0);
+
+    return last > max(max(enter.x, enter.y), 0.0) ? last : 0.0;
+}
+
+//The blue and the alpha averaged round the sun, the red and the green carried along. A place the turn carries off the frame is
+//read where its way crosses the edge, which is all that is known of that way, and counts for that share of it. (Left out instead,
+//a blade straight under the sun dropped out of the average within a few pixels of the frame's foot, and every shaft beside it
+//ended in a cut along the arc where it did.)
 float4 TurnPS(VertexShaderOutput input) : COLOR
 {
     float2 from = (input.TexCoord - SunAt) * float2(Aspect, 1.0);
@@ -149,8 +166,9 @@ float4 TurnPS(VertexShaderOutput input) : COLOR
         sincos((i - (TURN_TAPS - 1) * 0.5) * Stride, s, c);
 
         float2 turned = float2(from.x * c - from.y * s, from.x * s + from.y * c);
-        float2 at = SunAt + turned / float2(Aspect, 1.0);
-        around += OnFrame(at) * tex2Dlod(SourceSampler, float4(at, 0, 0)).ba;
+        float2 way = turned / float2(Aspect, 1.0);
+        float known = ReadableWay(way);
+        around += known * tex2Dlod(SourceSampler, float4(SunAt + way * known, 0, 0)).ba;
     }
 
     float2 here = tex2Dlod(SourceSampler, float4(input.TexCoord, 0, 0)).rg;

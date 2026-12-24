@@ -63,6 +63,16 @@ VertexShaderOutput MainVS(float3 position : POSITION0, float2 texCoord : TEXCOOR
     return output;
 }
 
+float3 BrightExcess(float3 color)
+{
+    //Luminance decides whether it glares; the color it glares with is the pixel's own, which is what
+    //keeps a red ball's glare red instead of bleaching everything to white
+    float luminance = dot(color, float3(0.2126, 0.7152, 0.0722));
+    float excess = max(luminance - GlareThreshold, 0);
+
+    return color * (excess / max(luminance, 1e-4));
+}
+
 //Keeps the excess over the threshold rather than the whole pixel, so a surface that merely sits at the
 //threshold contributes nothing and only genuinely bright things bloom. Working on the excess also means
 //the glare grows smoothly as a ball's pulse rises instead of switching on.
@@ -76,16 +86,6 @@ VertexShaderOutput MainVS(float3 position : POSITION0, float2 texCoord : TEXCOOR
 //
 //The average is made a number here (Finite.fxh, #1252): this is the pyramid's only read of the scene, and every level under
 //it spreads what it is given.
-float3 BrightExcess(float3 color)
-{
-    //Luminance decides whether it glares; the color it glares with is the pixel's own, which is what
-    //keeps a red ball's glare red instead of bleaching everything to white
-    float luminance = dot(color, float3(0.2126, 0.7152, 0.0722));
-    float excess = max(luminance - GlareThreshold, 0);
-
-    return color * (excess / max(luminance, 1e-4));
-}
-
 float4 BrightPassPS(VertexShaderOutput input) : COLOR
 {
     float2 q = SourceTexelSize * 0.25;
