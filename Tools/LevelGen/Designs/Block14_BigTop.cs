@@ -497,7 +497,8 @@ namespace BS3D.Tools.LevelGen
         //  - Cords a full ball thick (1.0): eight of them hold the ball like a frame, the play probe read no close call at
         //    all. At 0.8 it swings.
         //  - Every cord banded alike: their lowest bands meet round the ball in one ring, and one shot takes 43 %. So the
-        //    neighbours' bands are swapped, and the best one to five shots take 8, 16, 25, 33 and 41 %.
+        //    neighbours' bands are swapped, and the best one to five shots take 8, 16, 25, 35 and 44 %
+        //    (cheapest-shots.py --beam=100).
         //
         //ONE KIND OF THING, ONE LOOK: cords red and white, small balls and their threads yellow, the ball blue and cyan
         //round a white core. All eight cords have one geometry: their ring stands an eighth of a turn apart, half of that
@@ -642,7 +643,8 @@ namespace BS3D.Tools.LevelGen
         //  - THE TWO LARGE PLATES ARE EIGHT PETALS, not four.
         //  - A CORD IN EVERY CORNER of the two upper gaps, where the ring's corner was: a plate hangs on four sides and four
         //    corners.
-        //The same measure now reads 9, 21, 29 and 38 %, which is Bulb's and Frond's (both promoted by him).
+        //The same measure now reads 9, 21, 29 and 38 %, which is Bulb's and Frond's (both promoted by him); with --beam=100,
+        //which misses fewer lines, 9, 22, 34 and 43 %.
         //
         //⚠ NO CORD DOWN THE MIDDLE. Four threads from hub to hub were tried, out of sight behind the panes: the shortest way
         //between two plates, so they took nearly all the weight and stood 0.11 to 0.13 of a ball open (at 13 Hz) as soon as
