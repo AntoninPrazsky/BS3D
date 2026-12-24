@@ -114,10 +114,10 @@ jobs:
       # committed, never pushed.
       # `git diff` alone ignores untracked files (#588): a new design whose Levels.json was committed but
       # whose level file was never `git add`-ed regenerated here as an untracked file and passed, leaving
-      # main without a level its set names, so the untracked files are listed as well - by `git ls-files
-      # --others` and NOT `git status --porcelain`, which reports every regenerated file as modified here
-      # because the generator writes CRLF over the LF checkout (`git diff` normalizes that). Every exit code is
-      # checked explicitly, because pwsh fails a step only on the LAST native command's exit code.
+      # main without a level its set names, so the untracked files are listed as well, by `git ls-files
+      # --others`. `git diff` normalizes line endings, so this gate is about content: that the level writers
+      # put LF is the logic tests' check (#1417). Every exit code is checked explicitly, because pwsh fails a
+      # step only on the LAST native command's exit code.
       # The canary: Levels.json, which the generator always writes, is emptied first. A generator that wrote nothing,
       # or wrote somewhere else, would otherwise pass by leaving the committed files exactly as they were; with the
       # canary the diff below then finds the empty file and fails.
