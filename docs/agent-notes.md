@@ -27,7 +27,7 @@ Na mainu: `ed8d7427` (pružina na začátku levelu) a sloučení větve `1389-pr
 - Majitel oba zahrál a přijal: **Twine** k začátku kapitoly (51 místo Tightrope, 25 kuliček, sklo po 5), **Whirligig** na konec první půlky (54 místo Trapeze, 30/5). Jeho slova jsou na issue a v `levelgen-design-lessons.md`.
 - Bedny tím z kampaně odešly a vrátí se po 1.0; mechanismus i testy zůstaly.
 - „Zvláštní prohýbání“ Whirligigu po spuštění dělala změkčená pružina startu (#617): část zavěšená stranou od těžiště se přes ni překlápěla. `ClusterStartSwing.TIP_LIMIT` ji drží tužší.
-- ⚠ Napětí, jak ho popisuje majitel, sleduje to, kolik her prohraje hráč, který se nedívá na čáru (Twine 6 z 96, Whirligig 18 až 20, Maypole 46), ne počet „close calls“.
+- ⚠ Napětí, jak ho popisuje majitel, sleduje to, kolik her prohraje hráč, který se nedívá na čáru (Twine 6 z 96, Whirligig 18, Maypole 46), líp než počet „close calls“; `--person` toho hráče teď hraje taky.
 - Otevřené: těžší levely na 56, 57 a 59, pak 53 a boss 60.
 
 ## 2026-12-24 — #1361 #1340 #1406 voda bez zvuku, kamera pádu nad jezerem, slabší paprsky, delší hmyz — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
