@@ -198,7 +198,7 @@ This holds in every scene unless a scene's table says otherwise.
 | the cluster sways in the wind | no | no | no | yes | yes | `BS3DGame.ClusterWindEnabled`, `GameplayScreen.BuildPhysicsWorld` |
 | balls fade when they sink or fall away | no | yes | yes | yes | yes | `BS3DGame.BeginSceneDraw` |
 | **SCENERY:** the scene round the arena | simplified in 14 scenes, none in 7 | yes | yes | yes | yes | `PotatoBackdrop.For` |
-| far country out to the horizon | not from this code | no (Desert and Outback only) | yes | yes | yes | `FarField.FarRingDrawn`, `TerrainPass.RingAtEveryTier` |
+| far country out to the horizon | not from this code | no, but for Desert and Outback | yes | yes | yes | `FarField.FarRingDrawn`, `TerrainPass.RingAtEveryTier` |
 | **SKY:** the sun's disc, shadows of drifting clouds | no | yes | yes | yes | yes | `BS3DGame.BeginSceneDraw`, `BS3DGame.BeginPotatoSceneDraw` |
 | flat cloud deck | from a texture | yes | yes | yes, giving way to the volumes at the lens | as High | `CloudField.ApplyTo`, `PotatoCloudDeck` |
 | clouds as volumes (partly cloudy and cloudy skies only) | no | no | no | yes (not on a phone) | yes | `BS3DGame.CloudVolumesShown` |
@@ -225,7 +225,7 @@ The same on every tier, Potato included (there sometimes by a program of its own
 
 These are the Extras' scenes. **Potato draws nothing of Sea, Forest, Outback, Tropical, Mars, Storm and Polar ice** (`PotatoBackdrop.For` returns none): the island under a cloudy sky, so their tables have no Potato column.
 
-Across them: sun shadows from `Medium` in Savanna, City, Forest, Moon, Outback, Tropical, Volcano, Mars and Polar ice, none on any tier in Sea, Space, Dream, Storm and Grid (`SceneRenderer.DrawShadowMaps`); the far country from `Medium` in Sea, Savanna, Forest, Tropical, Volcano, Mars and Polar ice, and from `Low` in Outback (`FarField.FarRingDrawn`, `TerrainPass.RingAtEveryTier`); clouds as volumes from `High` in Sea, Savanna, Outback and Tropical (`BS3DGame.CloudVolumesShown`).
+Across them: sun shadows from `Medium` in Savanna, City, Forest, Moon, Outback, Tropical, Volcano, Mars and Polar ice, none on any tier in Sea, Space, Dream, Storm and Grid (`SceneRenderer.DrawShadowMaps`); the far country from `Medium` in Sea, Savanna, Forest, Tropical, Volcano, Mars and Polar ice, and from `Low` in Outback, as in the campaign's Desert (`FarField.FarRingDrawn`, `TerrainPass.RingAtEveryTier`); clouds as volumes from `High` in Sea, Savanna, Outback and Tropical (`BS3DGame.CloudVolumesShown`).
 
 ### Sea
 
