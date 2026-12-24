@@ -11,8 +11,8 @@ namespace Prazsky.Core.Render
     {
         private static PotatoBackdrop Savanna(GraphicsDevice graphicsDevice, Effect potatoEffect, float holeRadius)
         {
-            //This path draws no fires, so the mounds they stand on (#887) would be eight bumps with nothing on them, on a grid of cells too coarse to
-            //model them. The plain is planted and drawn without them, from one height function (PotatoSavannaConfig).
+            //No mounds (#887) on this path: its grid's cells are too coarse to model them, so the plain is planted and
+            //drawn without them, from one height function (PotatoSavannaConfig). The fires are puffs standing on the plain.
             SavannaSceneConfig config = PotatoSavannaConfig();
             GroundGrid grid = SavannaGround(config, holeRadius);
             float Height(float x, float z) => grid.Height(x, z);

@@ -182,7 +182,7 @@ namespace Prazsky.Core.Render
                         bark: 0f, detailOnly: false, casterMesh: spinifexCaster[m]), OutbackLayer.Spinifex);
             }
 
-            //--- The saltbush: the dome at Low and Medium and on the Potato path, stems and round leaves at High and Ultra, off
+            //--- The saltbush: the dome at Low and Medium, stems and round leaves at High and Ultra, off
             //the same instances (the sea grape's build, #753)
             const int SALT_VARIANTS = 2;
             var domes = new FoliageMesh[SALT_VARIANTS];

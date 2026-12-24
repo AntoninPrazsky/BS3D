@@ -58,7 +58,7 @@ The arena draws after the backdrop. When the hall was shaded into the display-re
 
 ## Tiers
 
-- **Low** (`SceneDetail` reduced) draws no mirror (the lake reads a dark ramp and the clusters' glints) and the reduced programs: `RockReduced` without the creased joints, with three of the relief's five octaves and the flowstone's and the mottle's fields at one octave (#1029), and `FormationReduced` without its finest octave. The mirror on High and Ultra draws the rock through the same reduced body.
+- **Low** (`SceneDetail` reduced) draws no mirror (the lake reads a dark ramp and the clusters' glints) and the reduced programs: `RockReduced` without the creased joints, with three of the relief's five octaves and the flowstone's and the mottle's fields at one octave (#1029), and `FormationReduced` without its finest octave. The mirror, drawn on Medium, High and Ultra, draws the rock and the formations through the same reduced bodies.
 - **Low and Medium** draw the coarse meshes (`FineMeshes` off); High and Ultra the fine ones.
 - **The Potato path** (`PotatoBackdrop.Cavern`) draws the same hall off the same `CavernChamber` on the launch's seed at `Detail.Potato`: a shell of 18 cells a face edge, the columns and up to fifty of the longest stalactites and stalagmites on 6 facets, every cluster's prisms their own light, the lake as a plane with a little of its glow, under the cave's rig. Since #1044:
   - **the rock in its tones**: `RockAlbedo` at the vertex (the flowstone's sheets down the steep walls, the mottle, the recess the mesh carries, the bed, the wet band within 7 units of the water) as a share along one ramp from wet stone, dark and carrying the lake's teal, to the flowstone's pale calcite, crossed at the vertex (`PotatoVertexLitRamp`);

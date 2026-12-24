@@ -321,10 +321,12 @@ namespace BS3D
         /// facets and the lathes (#777), the outback's near formations on a polar disc of 160 by 80 where Low and Medium lay
         /// the far ones' 96 by 40 (#967), the savanna's scrub and treeline masses near the lens as shrubs of stems and broad-leaf
         /// cards where Low and Medium keep the domes everywhere (#1195).
-        /// The same lever draws more than meshes: the cloud heaps over the deck wherever the sky stands as heaps (#989,
+        /// The same lever draws more than meshes, among them: the cloud heaps over the deck wherever the sky stands as heaps (#989,
         /// <c>BS3DGame.CloudVolumesShown</c>), the savanna's fires as volumes (#886), the volcano's authored flank program on its
-        /// full grid where Medium draws <c>VolcanoMedium</c> (#1037), Mars's ground read from its baked maps (#1100) and the
-        /// outback's crust and gibber (#776). <b>High and Ultra only</b>: the owner asked for the detail there ("on High / Ultra this
+        /// full grid where Medium draws <c>VolcanoMedium</c> (#1037) and the outback's crust and gibber (#776); what each tier
+        /// draws in each scene is in docs/game-shell/tier-inventory.md. Mars's ground read from its baked maps (#1100) is not
+        /// this lever's: every tier that draws the full ground reads them, Medium included (<c>MarsBackdrop.BakeWanted</c>).
+        /// <b>High and Ultra only</b>: the owner asked for the detail there ("on High / Ultra this
         /// transition should have more detail"; of the spruces, "they could pass for Low, maybe Medium, but not High or
         /// Ultra"; of the range, "how they look now could be the look of low/medium, but on high/ultra they must have more
         /// detail"), and Medium is the weak machine's rung. What it costs is in "The fork, grown for High and Ultra (#758)",
@@ -467,12 +469,11 @@ namespace BS3D
             //that could go further — supersampling 3 — is 2.25x High's shaded pixels at 3840x1600, the whole
             //frame's biggest cost bought for relief detail High already resolves. See ShadowMapScale.
             new(supersampleFactor: 2, facadeGrainStrength: 0.018f, windowFrameWidth: 0.1f, cityRadiusBlocks: 14, msaaSamples: PostProcessPipeline.MSAA_SAMPLES, shadowMapCap: 0, ceilingRefraction: true, motionBlur: true, shadowMapScale: 2, fineMeshes: true, cityReflections: true, horizonShimmer: true, farDetail: true, metalWear: true),
-            //Potato (#788) — Low with the last of its multisampling gone, for the Raspberry Pi build (GamePi), where
-            //it is the only tier. A placeholder of the desktop pipeline's own dials and nothing more: what the tier
-            //actually draws is its own OpenGL shader set and render path (#789), which GamePi needs because none of
-            //the effects this table tunes can be compiled for OpenGL at all, and the samples are #789's to choose by
-            //measurement (4x cost 6 ms at 1080p in the Pi's proxy scene, #785). It is last in this table because it
-            //is last in the enum; see QualityLevel for why that is not its place on the ladder.
+            //Potato (#788): Low without its multisampling. GamePi, a "potato" run and Potato chosen in Settings hold this
+            //tier and draw the Potato path (#789), a renderer of its own with no scene target, no SceneRenderer and no
+            //shadow map, so most of these dials have nothing to act on there. The row is read whole by "quality=potato"
+            //alone, which sets it on the desktop renderer. It is last in this table because it is last in the enum; see
+            //QualityLevel for why that is not its place on the ladder.
             new(supersampleFactor: 1, facadeGrainStrength: 0f, windowFrameWidth: 0f, cityRadiusBlocks: 14, msaaSamples: 0, shadowMapCap: 2048, ceilingRefraction: false, motionBlur: false, clusterWind: false),
         };
     }
