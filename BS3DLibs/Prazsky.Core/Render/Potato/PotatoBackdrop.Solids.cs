@@ -80,7 +80,7 @@ namespace Prazsky.Core.Render
             }
         }
 
-        /// <summary>The savanna's config as this path draws it: no mounds under fires it does not draw (#887).</summary>
+        /// <summary>The savanna's config as this path draws it: no mounds under the fires (#887).</summary>
         internal static SavannaSceneConfig PotatoSavannaConfig()
         {
             var config = new SavannaSceneConfig();

@@ -1359,17 +1359,16 @@ namespace BS3D
         /// <summary>
         /// What this program casts into the sun's shadow map (#470): the island, always — it is the host's
         /// and stands in every scene, front end included — the gun, which is a <b>session's</b> and is
-        /// therefore cast by whatever <see cref="StandingGun"/> the session put there (or the front end's own, #1040), and in the
-        /// forest the wood standing round both (#471). <b>And the balls</b> (#470's own remaining half): every
+        /// therefore cast by whatever <see cref="StandingGun"/> the session put there (or the front end's own, #1040), in the
+        /// forest and the aurora the wood standing round both (#471, #963), and in the two cities the towers. <b>And the balls</b> (#470's own remaining half): every
         /// bucket <see cref="Balls"/> collected this frame <b>before</b> <see cref="BeginSceneDraw"/> — the cluster,
         /// the shots in flight, the loaded queue, the front end's preview. Not the balls a screen collects
         /// <b>after</b> it, on purpose, because they are not on the map: the landing ghost (#894), whose size beats
         /// where the depth pass would draw it whole, and the kind card's ball (#735).
         /// <para>
-        /// The forest's stand is the host's object the way the island is, which is why it casts from here and
-        /// not from inside <see cref="SceneRenderer"/> with the savanna's scatter and the beach's palms. The
-        /// <b>aurora's</b> stand is deliberately absent: that scene's sun is below the horizon, so
-        /// <see cref="SceneRenderer.DrawShadowMaps"/> never runs a caster pass there at all.
+        /// The forest's and the aurora's stands are the host's objects the way the island is, which is why they cast from
+        /// here and not from inside <see cref="SceneRenderer"/> with the savanna's scatter and the beach's palms. The
+        /// aurora's casts under its Moon, that scene's key light.
         /// </para>
         /// <para>
         /// <b>Safe unconditionally</b> because every caller of <see cref="BeginSceneDraw"/> opens the frame's
@@ -1477,8 +1476,9 @@ namespace BS3D
 
         /// <summary>
         /// Whether the scene draws High and Ultra's planting (<see cref="SceneRenderer.FineMeshes"/>): the forest's and the
-        /// aurora's wood is the tier's (#1345), more trees on High than on Medium, so a level's colliders follow a tier
-        /// changed under it (<c>GameplayScreen.FollowSceneChange</c>).
+        /// aurora's wood is the tier's (#1345), the daytime forest's with more trees than Medium's and the aurora's the same
+        /// trees in other crowns, so a level's colliders follow a tier changed under it
+        /// (<c>GameplayScreen.FollowSceneChange</c>).
         /// </summary>
         internal bool SceneFineMeshes => _sceneRenderer?.FineMeshes == true;
 
@@ -1537,9 +1537,9 @@ namespace BS3D
         /// own 3D. The scene goes in because it picks which metal rings the drain (#404).
         /// <para>
         /// <b>The gold bands are not drawn here</b> but in <see cref="BeginSceneDraw"/>, with the island (#888), so
-        /// they are in the depth buffer when the fires are drawn. The Potato path is the exception: it draws no fires
-        /// and keeps the glass-first order its collar needs (<see cref="ArenaIsland.DrawGlass"/>), so there the bands
-        /// are drawn here.
+        /// they are in the depth buffer when the fires are drawn. The Potato path is the exception: there the bands are
+        /// drawn here, after the fires' puffs, in the glass-first order their collar needs
+        /// (<see cref="ArenaIsland.DrawGlass"/>).
         /// </para>
         /// </summary>
         internal void DrawSettingGlass() => _island.DrawGlass(_camera, _sceneEffectParams, _scene, drawRims: PotatoPath);

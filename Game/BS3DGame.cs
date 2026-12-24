@@ -1723,8 +1723,8 @@ namespace BS3D
                 Rims = PotatoPath && (_launchRims ?? POTATO_RIM_PIXELS) > 0f,
 
                 //The colour cue (#737): each style its own figure set, unless "colourcue=" asked for none or for one set.
-                //The Potato effect has no programs for it, and its renderers ignore the switch (the HUD's queue asks
-                //BallRenderSet.DrawsColourCue and paints no figure there either)
+                //The Potato effect paints it with programs of its own (PotatoBallCueBands, Spots, Checks and Emblems, #828),
+                //and the HUD's queue asks BallRenderSet.DrawsColourCue and paints the same figure
                 ColourCue = _launchColourCue
             };
 

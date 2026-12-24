@@ -8,6 +8,7 @@ Everything around play: the Myra front end and its pages, the screen stack that 
 
 - [Adaptive quality: the probe](game-shell/adaptive-quality.md) — how the frame-rate probe decides to lower the tier (the refresh-derived floor, the ramp gate, one step per verdict), when it re-opens, why its verdict is never stored, and the Auto quality row
 - [The quality tier](game-shell/quality-tier.md) — what Low, Medium, High and Ultra carry, the rule that no tier lowers the resolution, `ApplyQuality` and `ssaa=`/`quality=`, Potato (GamePi's lock, the `potato` argument, Potato chosen in Settings) and the Scenery row
+- [What each tier draws](game-shell/tier-inventory.md) — every switch's value at Potato, Low, Medium, High and Ultra, and per scene what is drawn at each and what decides it; a change to what a tier draws changes it in the same commit
 - [What the frame costs: the quality tier's measurements](game-shell/quality-measurements.md) — how to measure without lying, what each lever costs on the reference APU and desktop, and the dated per-level table future tier changes compare against
 - [The resolution](game-shell/resolution.md) — the player's Resolution row, how the 3D is drawn small and scaled up, `render=` and `renderHeight`, and the Raspberry Pi's one automatic step
 - [The screen stack and the host's frame](game-shell/screen-stack.md) — `ScreenManager`'s rules (two flags, deferred and applied-time-decided operations), `FrameBlur`, why the frame is not "draw the screens back to front", and how the host and the session are split
