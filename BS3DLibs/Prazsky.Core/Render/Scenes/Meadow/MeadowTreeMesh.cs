@@ -50,10 +50,12 @@ namespace Prazsky.Core.Render
     internal sealed class MeadowTreeMesh : IDisposable
     {
         /// <summary>
-        /// The trunk, roots, limbs, boughs, leader and branches as Low, Medium and the Potato path draw them: swept tubes,
+        /// The trunk, limbs, boughs, leader and branches as Low, Medium and the Potato path draw them: swept tubes,
         /// every limb and the leader starting on the trunk's axis at the fork, every bough at its limb's end. Each tube is
         /// closed at both ends from its own rings (#889): an open end is a hole under back-face culling, and every limb's
-        /// knee showed the sky through it. <see cref="FineWood"/> is the same tree at High and Ultra's detail.
+        /// knee showed the sky through it. <see cref="FineWood"/> is the same tree at High and Ultra's detail. A meadow tree
+        /// has no roots in it: they are laid along the ground it is planted on, a mesh of its own (<see cref="MeadowTreeRoots"/>,
+        /// #1416). A forest broadleaf as Low and Medium draw it (<see cref="ForForest"/>) keeps its own.
         /// </summary>
         public IProceduralMesh Wood { get; }
 
@@ -92,9 +94,17 @@ namespace Prazsky.Core.Render
         /// <summary>The bole's own radius, over the flare at its foot: what a <see cref="RootFoot"/> round it is measured in (#1224).</summary>
         public float TrunkRadius { get; }
 
+        /// <summary>The surface roots as rolled, from inside the trunk to their tips: what <see cref="MeadowTreeRoots"/> lays
+        /// along the ground a tree is planted on (#1416).</summary>
+        public IReadOnlyList<MeadowTreeRoots.Run> RootRuns { get; private set; }
+
         /// <summary>Where the bole ends and the limbs leave it, at scale 1 off the mesh's origin: off the axis by the tree's
         /// lean. Up to here the tree is one column, which is what a ball meets of it (#1344).</summary>
         public Vector3 Fork { get; }
+
+        //Where the stem starts, under the pivot, and how wide it is there against the trunk: the flat foot MeadowTreeRoots
+        //carries down where the ground round it falls lower (#1416)
+        internal const float STEM_FOOT_Y = -0.6f, STEM_FOOT_GIRTH = 1.6f;
 
         //The clumps' tessellation, coarser than a lone bush's (FoliageMesh's own 16 by 11): fifty-odd of them a tree
         private const int LUMP_SLICES = 10, LUMP_STACKS = 7;
@@ -153,7 +163,7 @@ namespace Prazsky.Core.Render
         /// that has to see its check find those holes.
         /// </summary>
         internal static MeadowTreeGeometry Build(MeadowTreeKind kind, int seed, bool plugged = true) =>
-            Build(FigureOf(kind), seed, cards: true, LUMP_SLICES, LUMP_STACKS, plugged);
+            Build(FigureOf(kind), seed, cards: true, LUMP_SLICES, LUMP_STACKS, plugged, rooted: false);
 
         /// <summary>
         /// A broadleaf of the daytime forest (#647), grown the same way to the forest's own figures: a tall bare
@@ -200,6 +210,7 @@ namespace Prazsky.Core.Render
             BaseRadius = g.BaseRadius;
             TrunkRadius = g.Trunk;
             Fork = g.Fork;
+            RootRuns = g.RootRuns;
             Wood = new UploadedMesh(device, g.WoodVertices, g.WoodIndices, g.Bounds);
             Crown = new UploadedMesh(device, g.CrownVertices, g.CrownIndices, g.Bounds);
             if (g.HasFineWood) FineWood = new UploadedMesh(device, g.FineWoodVertices, g.FineWoodIndices, g.Bounds);
@@ -263,10 +274,10 @@ namespace Prazsky.Core.Render
             Vector3 top = fork + (fork - knee) * (trunk * 0.7f / Vector3.Distance(fork, knee));
             var stem = new[]
             {
-                new Vector3(0f, -0.6f, 0f), new Vector3(0f, trunk * 0.3f, 0f) + Lean(trunk * 0.3f), flareTop,
+                new Vector3(0f, STEM_FOOT_Y, 0f), new Vector3(0f, trunk * 0.3f, 0f) + Lean(trunk * 0.3f), flareTop,
                 Vector3.Lerp(flareTop, knee, 0.5f), knee, Vector3.Lerp(knee, fork, 0.5f), fork, top,
             };
-            var girth = new[] { trunk * 1.6f, trunk * 1.3f, trunk * 1.08f, trunk * 1.03f, trunk, trunk * 0.93f, trunk * 0.84f, trunk * 0.6f };
+            var girth = new[] { trunk * STEM_FOOT_GIRTH, trunk * 1.3f, trunk * 1.08f, trunk * 1.03f, trunk, trunk * 0.93f, trunk * 0.84f, trunk * 0.6f };
             if (plugged)
                 TubeGeometry.AddSweep(wv, widx, 12, stem, girth, capStart: true, capEnd: true);
             else
@@ -280,7 +291,8 @@ namespace Prazsky.Core.Render
             grown.Fork = fork;
             grown.Knee = knee;
 
-            //Surface roots: the old tree's foot spreads into the ground, a few buttresses diving in
+            //Surface roots: the old tree's foot spreads into the ground, a few buttresses diving in. A forest broadleaf as Low
+            //and Medium draw it carries them in its wood; a meadow tree's are laid along its own ground (MeadowTreeRoots)
             int roots = 5 + rng.Next(3);
             float rootPhase = (float)rng.NextDouble() * MathHelper.TwoPi;
             for (int i = 0; i < roots; i++)
@@ -289,12 +301,12 @@ namespace Prazsky.Core.Render
                 Vector3 dir = new(MathF.Cos(a), 0f, MathF.Sin(a));
                 float spread = trunk * (2.3f + 0.9f * (float)rng.NextDouble());
                 Vector3 rootFrom = dir * (trunk * 0.55f) + new Vector3(0f, trunk * 0.9f, 0f), rootTo = dir * spread + new Vector3(0f, -0.45f, 0f);
+                g.RootRuns.Add(new MeadowTreeRoots.Run(dir, rootFrom, rootTo));
                 if (!rooted) continue;   //after its rolls, so the tree over it is the same
                 TubeGeometry.AddTube(wv, widx, 7, rootFrom, trunk * 0.42f, rootTo, trunk * 0.1f);
                 //The tip, closed in AddTube's own frame (AddCap's basis for the same axis): it dives into the ground, but a
                 //slope can bare it
                 if (plugged) TubeGeometry.AddCap(wv, widx, 7, rootTo, trunk * 0.1f, rootTo - rootFrom);
-                grown.Roots.Add((dir, rootFrom, rootTo));
             }
 
             //A bough from one point to another, bowing up a little on the way, as wood grown towards the light does: one
@@ -419,9 +431,9 @@ namespace Prazsky.Core.Render
         }
 
         //=== The fine wood (#889): High and Ultra's, the acacia's grown fork (#758, AcaciaMesh.FineWood) on the meadow's
-        //bent, leaning trunk. Its sides: the trunk's, a limb's, a bough's or the leader's, a branch's and a root's (the coarse
-        //wood has 12, 9, 7 or 8, 5 and 7)
-        private const int FINE_TRUNK_SIDES = 20, FINE_LIMB_SIDES = 14, FINE_BOUGH_SIDES = 10, FINE_BRANCH_SIDES = 6, FINE_ROOT_SIDES = 8;
+        //bent, leaning trunk. Its sides: the trunk's, a limb's, a bough's or the leader's and a branch's (the coarse
+        //wood has 12, 9, 7 or 8 and 5)
+        private const int FINE_TRUNK_SIDES = 20, FINE_LIMB_SIDES = 14, FINE_BOUGH_SIDES = 10, FINE_BRANCH_SIDES = 6;
 
         //The crotch: how far under the fork the trunk starts to swell and to take the limbs' shape, in fork radii, and never
         //nearer the trunk's bend than this share of the way from it to the fork; how much wider than its taper it is at
@@ -482,7 +494,7 @@ namespace Prazsky.Core.Render
         //at the coarse one's end along the coarse one's direction there
         private const float LIMB_BOW = 0.1f, BOUGH_BOW = 0.08f, LEADER_BOW = 0.02f, BRANCH_BOW = 0.06f;
 
-        /// <summary>What the coarse wood rolled, recorded for the fine wood (#889): the trunk's stem and girth, the roots, every
+        /// <summary>What the coarse wood rolled, recorded for the fine wood (#889): the trunk's stem and girth, every
         /// limb with its boughs, the leader's top and every branch with the knee it leaves (-1 the leader).</summary>
         private sealed class GrownRolls
         {
@@ -490,7 +502,6 @@ namespace Prazsky.Core.Render
             public Vector3[] Stem;
             public float[] Girth;
             public Vector3 Fork, Knee, LeaderTop;
-            public readonly List<(Vector3 Dir, Vector3 From, Vector3 To)> Roots = new();
             public readonly List<GrownLimb> Limbs = new();
             public readonly List<(Vector3 From, float Radius, Vector3 To, float EndRadius)> Boughs = new();
             public readonly List<(Vector3 From, float Radius, Vector3 To, int Parent)> Branches = new();
@@ -696,10 +707,10 @@ namespace Prazsky.Core.Render
 
         /// <summary>
         /// The fine wood (#889) into <paramref name="g"/>'s lists, from the coarse wood's rolls alone: the grown trunk
-        /// (<see cref="Crotch"/>), the roots as bent runs out of the flare, every limb on a curve out of the crotch to the
+        /// (<see cref="Crotch"/>), every limb on a curve out of the crotch to the
         /// coarse limb's knee, every bough out of its limb and every branch out of its bough or the leader to the same ends
         /// as the coarse wood's, and the leader on its collar. Every piece is closed: the limbs, boughs and leader in a
-        /// knuckle, the branches and roots flat, the trunk's foot flat.
+        /// knuckle, the branches flat, the trunk's foot flat. The roots are not in it (<see cref="MeadowTreeRoots"/>).
         /// </summary>
         private static void BuildFineWood(MeadowTreeGeometry g, GrownRolls r)
         {
@@ -779,17 +790,6 @@ namespace Prazsky.Core.Render
             {
                 float ang = MathHelper.TwoPi * s / SIDES;
                 g.FineTrunkRim.Add((crotch.Point(1f, ang), ang));
-            }
-
-            //--- The roots: one bent run each out of the flare, from inside it, over the coarse root's line to its tip
-            foreach ((Vector3 dir, Vector3 from, Vector3 to) in r.Roots)
-            {
-                Vector3 inside = dir * (trunk * 0.35f) + new Vector3(0f, trunk * 1.25f, 0f);
-                Vector3 middle = Vector3.Lerp(from, to, 0.5f) + new Vector3(0f, Vector3.Distance(from, to) * 0.08f, 0f);
-                var points = new[] { inside, from, middle, to };
-                TubeGeometry.AddSweep(v, idx, FINE_ROOT_SIDES, points, new[] { trunk * 0.45f, trunk * 0.42f, trunk * 0.25f, trunk * 0.1f },
-                    capStart: true, capEnd: true);
-                for (int p = 0; p + 1 < points.Length; p++) skeleton.Add((points[p], points[p + 1]));
             }
 
             //--- The limbs out of the crotch, each with its boughs out of its end
@@ -1167,6 +1167,9 @@ namespace Prazsky.Core.Render
         public float CrownReach, Height, BaseRadius, Trunk;
         public Vector3 Fork;
 
+        /// <summary>The surface roots as rolled, whether or not the wood carries them.</summary>
+        public readonly List<MeadowTreeRoots.Run> RootRuns = new();
+
         /// <summary>Every point the coarse wood forks again at, with the radius the wood ends in there: each limb's knee, each
         /// bough's, and the leader's top. Where the coarse wood's open ends were (#889).</summary>
         public readonly List<(Vector3 At, float Radius)> Knees = new();
@@ -1174,7 +1177,7 @@ namespace Prazsky.Core.Render
         /// <summary>Every branch's end, where its clump's twigs start (#697): the same in both woods.</summary>
         public readonly List<Vector3> SprayBases = new();
 
-        /// <summary>The fine wood as the segments it was swept along: trunk, roots, limbs, boughs, leader and branches.</summary>
+        /// <summary>The fine wood as the segments it was swept along: trunk, limbs, boughs, leader and branches.</summary>
         public readonly List<(Vector3 From, Vector3 To)> FineSkeleton = new();
 
         /// <summary>Whether a point is inside the fine wood's trunk between its bend and its dome's top.</summary>

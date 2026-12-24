@@ -84,7 +84,7 @@ namespace Prazsky.Core.Render
         {
             Func<float, float, float> drawnOn = drawn ?? new Func<float, float, float>((x, z) => TerrainMirror.OnGrid(
                 (px, pz) => TerrainMirror.MeadowGround(px, pz, config), MeadowBackdrop.MEADOW_GRID_N, MeadowBackdrop.MEADOW_EXTENT, x, z));
-            Func<float, float, float> standOn = ground ?? ((x, z) => TerrainMirror.Meadow(x, z, config));
+            Func<float, float, float> standOn = ground ?? StandOn(config, null);
             float height(float x, float z) => standOn(x, z);
             float pathLateral(float x, float z) => MeadowPath.Lateral(x, z, config);
 
@@ -102,89 +102,61 @@ namespace Prazsky.Core.Render
             float cutSlope(float x, float z) => SlopeOf((px, pz) => TerrainMirror.Meadow(px, pz, config), x, z);
             float standSlope(float x, float z) => SlopeOf(height, x, z);
 
-            //How much deeper the brook's swale (#892) is cut anywhere under a base r across than under its centre: a shrub, a
-            //post or a stone at the swale's edge is sunk by that, or its downhill side hangs in the air over the bank. Sunk, not
-            //moved, so the planting stands where it stood before the swale: one rejected site would draw every later one anew.
-            //Nothing on the Potato path, which stands on the uncut field. The pond's crater is kept off by POND_CLEARANCE.
-            (float pondCentreX, float pondCentreZ) = MeadowPath.PondCentre(config);
-            float seat(float x, float z, float r)
-            {
-                if (ground != null || MathF.Abs(MeadowPath.BrookLateral(x, z, config)) >= r + MeadowCarve.BROOK_CARVE_HALF) return 0f;
-                float cut(float px, float pz) => TerrainMirror.MeadowGround(px, pz, config) - TerrainMirror.Meadow(px, pz, config);
-                float centre = cut(x, z), deepest = centre;
-                for (int k = 0; k < 8; k++)
-                {
-                    float px = x + MathF.Cos(k * MathHelper.PiOver4) * r, pz = z + MathF.Sin(k * MathHelper.PiOver4) * r;
-                    if ((px - pondCentreX) * (px - pondCentreX) + (pz - pondCentreZ) * (pz - pondCentreZ)
-                        < MeadowCarve.POND_CARVE_RADIUS * MeadowCarve.POND_CARVE_RADIUS) continue;
-                    deepest = MathF.Max(deepest, cut(px, pz));
-                }
-                return deepest - centre;
-            }
+            float seat(float x, float z, float r) => Seat(config, cut: ground == null, x, z, r);
+            bool Free(float x, float z, float r) => IsFree(config, occupied, x, z, r);
 
-            bool Free(float x, float z, float r)
-            {
-                if (!OffPathAndWater(config, x, z, r)) return false;
-                foreach ((float ox, float oz, float or) in occupied)
-                    if ((ox - x) * (ox - x) + (oz - z) * (oz - z) < (or + r) * (or + r)) return false;
-                return true;
-            }
-
-            (float X, float Z) Site(float inner, float outer, Random from = null)
-            {
-                from ??= rng;
-                float a = (float)from.NextDouble() * MathHelper.TwoPi;
-                float d = MathF.Sqrt(MathHelper.Lerp(inner * inner, outer * outer, (float)from.NextDouble()));
-                return (MathF.Cos(a) * d, MathF.Sin(a) * d);
-            }
+            (float X, float Z) Site(float inner, float outer, Random from = null) => PlantSite(from ?? rng, inner, outer);
 
             //Whatever is planted near the island stands ON its bank (#608), not inside it
-            float stand(float x, float z) => MathF.Max(height(x, z), IslandBerm.SurfaceY(height, seed, x, z));
+            float stand(float x, float z) => Stand(height, seed, x, z);
 
             //What a thing that lies on the ground rests on (#1338): the ground as it is drawn, whose cut the Potato path has not
             float rest(float x, float z) => Rest(stand, drawnOn, cut: ground == null, x, z);
 
             ModelInstance At(float x, float z, float scale, float yaw, float sink, float dryness, float jitter, float pitch = 0f) =>
-                new(Matrix.CreateScale(scale) * Matrix.CreateRotationZ(pitch) * Matrix.CreateRotationY(yaw)
-                    * Matrix.CreateTranslation(x, stand(x, z) - sink, z),
-                    new Vector4(dryness, jitter, 0f, 0f));
+                Placed(x, stand(x, z) - sink, z, scale, yaw, dryness, jitter, pitch);
 
-            float Jitter() => (float)(rng.NextDouble() - 0.5) * 0.2f;
+            float Jitter() => RollJitter(rng);
 
             //--- The old trees (#609's third round): two oaks, two limes and a willow, grown from references
             //(MeadowTreeMesh) - the second round's lumpy oaks of 14 units stood out on the rise past 130 and the owner
             //found no tree in the meadow at all
-            var treeMeshes = new[]
+            var treeMeshes = new MeadowTreeMesh[OLD_TREES.Length];
+            var shapes = new (float CrownReach, float BaseRadius)[OLD_TREES.Length];
+            for (int m = 0; m < treeMeshes.Length; m++)
             {
-                Own(new MeadowTreeMesh(device, MeadowTreeKind.Oak, 6090)),
-                Own(new MeadowTreeMesh(device, MeadowTreeKind.Oak, 6091)),
-                Own(new MeadowTreeMesh(device, MeadowTreeKind.Lime, 6092)),
-                Own(new MeadowTreeMesh(device, MeadowTreeKind.Lime, 6093)),
-                Own(new MeadowTreeMesh(device, MeadowTreeKind.Willow, 6094)),
-            };
-            const int WILLOW = 4;
+                treeMeshes[m] = Own(new MeadowTreeMesh(device, OLD_TREES[m].Kind, OLD_TREES[m].Seed));
+                shapes[m] = (treeMeshes[m].CrownReach, treeMeshes[m].BaseRadius);
+            }
+
+            //Where the old trees stand (#609's third round): the oak on the knoll where the footpath arrives, two willows by
+            //the pond and the rest out on the rise. Planted first, so their draws of the dice come before everything's
+            List<OldTree> oldTrees = PlantOldTrees(config, seed, rng, shapes, ground, occupied);
             var treeInstances = new List<ModelInstance>[treeMeshes.Length];
+            //Each tree's roots laid along the ground it is planted on (#1416). The Potato path draws a tree's wood as a
+            //column and no roots at all
+            var roots = new List<(MeadowTreeRoots.Geometry Geometry, ModelInstance Planted)>();
             for (int m = 0; m < treeMeshes.Length; m++) treeInstances[m] = new List<ModelInstance>();
 
-            void PlantTree(int m, float x, float z, float scale)
+            foreach (OldTree planted in oldTrees)
             {
-                MeadowTreeMesh tree = treeMeshes[m];
-                ModelInstance planted = At(x, z, scale, (float)rng.NextDouble() * MathHelper.TwoPi, 0.35f * scale + seat(x, z, tree.BaseRadius * scale),
-                    0.3f * (float)rng.NextDouble(), Jitter());
-                treeInstances[m].Add(planted);
-                treeFigures.Add(PlantFigure.Of(tree.Crown.BoundingSphere, planted.World, tree.BaseRadius));
-                occupied.Add((x, z, tree.CrownReach * scale * 0.75f));
+                MeadowTreeMesh tree = treeMeshes[planted.Mesh];
+                Matrix world = planted.Planted.World;
+                treeInstances[planted.Mesh].Add(planted.Planted);
+                treeFigures.Add(PlantFigure.Of(tree.Crown.BoundingSphere, world, tree.BaseRadius));
+
+                if (ground == null)
+                    roots.Add((MeadowTreeRoots.Build(tree.RootRuns, tree.TrunkRadius, RootGround(config, drawnOn, world)), planted.Planted));
 
                 //The bole, from under the ground to the fork: one column, a little over the bole's own radius (it is 1.08 of it
                 //over most of its height and flares below). The limbs and the crown are leaves and air to a ball
-                solidCylinders.Add(SolidCylinder.Between(Vector3.Transform(new Vector3(0f, -TRUNK_FOOT, 0f), planted.World),
-                    Vector3.Transform(tree.Fork, planted.World), tree.TrunkRadius * TRUNK_SOLID * scale));
+                solidCylinders.Add(SolidCylinder.Between(Vector3.Transform(new Vector3(0f, -TRUNK_FOOT, 0f), world),
+                    Vector3.Transform(tree.Fork, world), tree.TrunkRadius * TRUNK_SOLID * world.Right.Length()));
             }
 
-            //Where the footpath arrives: the biggest oak on the knoll's top, a bench under it looking back over the
-            //clearing, the ground round its foot trodden bare (Meadow.fx) - every reference of a path to a tree
+            //A bench under the knoll's oak looking back over the clearing, the ground round its foot trodden bare
+            //(Meadow.fx) - every reference of a path to a tree
             (float knollX, float knollZ) = MeadowPath.PathEnd(config);
-            PlantTree(0, knollX, knollZ, KNOLL_OAK_SCALE);
             var benchInstances = new List<ModelInstance>();
             PlantFigure benchFigure;
             float[] benchFeet;
@@ -197,31 +169,6 @@ namespace Prazsky.Core.Render
                 AddBox(solidBoxes, benchInstances[0].World, BENCH_BACK_CENTRE, BENCH_BACK_SIZE);
                 benchFigure = BenchFigure(knollX, knollZ, stand(bx, bz));
                 benchFeet = BenchFeet(knollX, knollZ, stand, drawnOn);
-            }
-
-            //The four flowers on the pond's bank a chapter intro's close shot is of (#1406): nothing stands among them or before the lens
-            occupied.Add((MeadowPosy.CENTRE.X, MeadowPosy.CENTRE.Y, MeadowPosy.CLEARING));
-
-            //By the pond: willows on its far side from the arena, where the brook comes in
-            (float pondX, float pondZ) = MeadowPath.PondCentre(config);
-            float awayFromArena = MathF.Atan2(pondZ, pondX);
-            foreach (float turn in new[] { -0.75f, 0.95f })
-            {
-                float a = awayFromArena + turn;
-                float reach = config.PondRadius * MeadowPath.PondOutline(a) + WILLOW_FROM_SHORE;
-                PlantTree(WILLOW, pondX + MathF.Cos(a) * reach, pondZ + MathF.Sin(a) * reach, 0.9f + 0.2f * (float)rng.NextDouble());
-            }
-
-            //And out on the rise, oaks and limes - a few near enough to the clearing to stand tall over the play
-            for (int i = 0, tries = 0; i < TREES && tries < 600; tries++)
-            {
-                (float x, float z) = Site(i < 4 ? 95f : 130f, i < 4 ? 150f : OUTER);
-                int m = rng.Next(WILLOW);
-                float scale = 0.9f + 0.25f * (float)rng.NextDouble();
-                float room = treeMeshes[m].CrownReach * scale * 0.75f;
-                if (!Free(x, z, room)) continue;
-                PlantTree(m, x, z, scale);
-                i++;
             }
 
             //--- The shrubs: three rounded hawthorn-like masses, alone and in the hedgerows. Each is a lobed loaf on every tier and
@@ -423,6 +370,8 @@ namespace Prazsky.Core.Render
             }
             IProceduralMesh reeds = Own(new GrassTuftMesh(device, 0.3f, 2.2f, 6130));
 
+            (float pondX, float pondZ) = MeadowPath.PondCentre(config);
+
             //The pond's shore (#609's third round), as the references draw it: reeds in clumps round part of it,
             //standing in the shallows as much as on the bank, flat stones between the clumps, and the grass to the
             //water's edge elsewhere
@@ -511,11 +460,9 @@ namespace Prazsky.Core.Render
                 MeadowTreeMesh tree = treeMeshes[m];
                 Vector3 leaf = m == WILLOW ? WILLOW_LEAF : OAK_LEAF, leafDry = m == WILLOW ? WILLOW_LEAF_DRY : OAK_LEAF_DRY;
                 //Two woods on the same instances (#889, the acacias' #758): Low, Medium and the Potato path the coarse one, High
-                //and Ultra the fork grown out of the trunk - one of them on screen and into the sun's map, never both
-                buckets.Add(new ScatterBucket(device, tree.Wood, treeInstances[m], OAK_BARK, OAK_BARK * 1.2f, dapple: 0f, bark: 0.6f,
-                    detailOnly: false, fineMeshes: false));
-                buckets.Add(new ScatterBucket(device, tree.FineWood, treeInstances[m], OAK_BARK, OAK_BARK * 1.2f, dapple: 0f, bark: 0.6f,
-                    detailOnly: false, fineMeshes: true, barkRelief: 1f));
+                //and Ultra the fork grown out of the trunk - one of them on screen and into the sun's map, never both. The
+                //roots are each tree's own (below)
+                AddWood(device, buckets, tree.Wood, tree.FineWood, treeInstances[m]);
                 //The solid lumps for the Low tier, which casts nothing (the sun's map exists only at scene detail); at every
                 //other, twigs with leaves (#697, the acacias' #610 split)
                 buckets.Add(new ScatterBucket(device, tree.Crown, treeInstances[m], leaf, leafDry, dapple: 0.7f, bark: 0f,
@@ -553,6 +500,12 @@ namespace Prazsky.Core.Render
             for (int m = 0; m < tuftMeshes.Length; m++)
                 buckets.Add(new ScatterBucket(device, tuftMeshes[m], tuftInstances[m], TUFT, TUFT * new Vector3(1.6f, 1.3f, 0.9f), dapple: 0.5f, bark: 0f, detailOnly: true));
 
+            //Each tree's roots (#1416), on its own instance in the wood's colours. Made last, so that nothing owned before them
+            //moves in the list WindingCheck's openness table names its rows by
+            foreach ((MeadowTreeRoots.Geometry g, ModelInstance planted) in roots)
+                AddWood(device, buckets, Own(new UploadedMesh(device, g.Vertices, g.Indices, g.Bounds)),
+                    Own(new UploadedMesh(device, g.FineVertices, g.FineIndices, g.Bounds)), new List<ModelInstance> { planted });
+
             foreach (ScatterBucket b in buckets) _owned.Add(b);
             Buckets = buckets.ToArray();
 
@@ -582,6 +535,162 @@ namespace Prazsky.Core.Render
 
             SolidBoxes = solidBoxes;
             SolidCylinders = solidCylinders;
+        }
+
+        //A trunk's, a limb's and a root's bark: the coarse mesh for Low and Medium, the finer one, with the bark's relief,
+        //for High and Ultra, on the same instances
+        private static void AddWood(GraphicsDevice device, List<ScatterBucket> buckets, IProceduralMesh coarse, IProceduralMesh fine,
+            List<ModelInstance> instances)
+        {
+            buckets.Add(new ScatterBucket(device, coarse, instances, OAK_BARK, OAK_BARK * 1.2f, dapple: 0f, bark: 0.6f,
+                detailOnly: false, fineMeshes: false));
+            buckets.Add(new ScatterBucket(device, fine, instances, OAK_BARK, OAK_BARK * 1.2f, dapple: 0f, bark: 0.6f,
+                detailOnly: false, fineMeshes: true, barkRelief: 1f));
+        }
+
+        /// <summary>The five old trees' meshes, the willow's last (<see cref="WILLOW"/>): the only ones planted at random on
+        /// the rise are those before it.</summary>
+        internal static readonly (MeadowTreeKind Kind, int Seed)[] OLD_TREES =
+        {
+            (MeadowTreeKind.Oak, 6090), (MeadowTreeKind.Oak, 6091), (MeadowTreeKind.Lime, 6092), (MeadowTreeKind.Lime, 6093),
+            (MeadowTreeKind.Willow, 6094),
+        };
+
+        internal const int WILLOW = 4;
+
+        /// <summary>An old tree as planted: which of <see cref="OLD_TREES"/> and its instance.</summary>
+        internal readonly record struct OldTree(int Mesh, ModelInstance Planted);
+
+        /// <summary>
+        /// The old trees of one planting (#609's third round), with no device: two oaks, two limes and a willow, grown from
+        /// references (<see cref="MeadowTreeMesh"/>). The oak on the knoll first, then the willows on the far side of the pond,
+        /// then the rest out on the rise. Draws <paramref name="rng"/> in the planting's order and adds what each tree keeps
+        /// clear to <paramref name="occupied"/>. The constructor plants them with it, and the tests of the roots do too.
+        /// </summary>
+        /// <param name="shapes">Each of <see cref="OLD_TREES"/>' crown reach and root flare radius.</param>
+        /// <param name="ground">As the constructor's: null for the desktop's ground.</param>
+        internal static List<OldTree> PlantOldTrees(MeadowSceneConfig config, int seed, Random rng,
+            IReadOnlyList<(float CrownReach, float BaseRadius)> shapes, Func<float, float, float> ground,
+            List<(float X, float Z, float R)> occupied)
+        {
+            Func<float, float, float> height = ground ?? StandOn(config, null);
+            var trees = new List<OldTree>();
+
+            void Plant(int m, float x, float z, float scale)
+            {
+                (float crownReach, float baseRadius) = shapes[m];
+                float yaw = (float)rng.NextDouble() * MathHelper.TwoPi;
+                float dryness = 0.3f * (float)rng.NextDouble(), jitter = RollJitter(rng);
+                float sink = 0.35f * scale + Seat(config, cut: ground == null, x, z, baseRadius * scale);
+                trees.Add(new OldTree(m, Placed(x, Stand(height, seed, x, z) - sink, z, scale, yaw, dryness, jitter)));
+                occupied.Add((x, z, crownReach * scale * 0.75f));
+            }
+
+            //Where the footpath arrives: the biggest oak on the knoll's top
+            (float knollX, float knollZ) = MeadowPath.PathEnd(config);
+            Plant(0, knollX, knollZ, KNOLL_OAK_SCALE);
+
+            //The four flowers on the pond's bank a chapter intro's close shot is of (#1406): nothing stands among them or before the lens
+            occupied.Add((MeadowPosy.CENTRE.X, MeadowPosy.CENTRE.Y, MeadowPosy.CLEARING));
+
+            //By the pond: willows on its far side from the arena, where the brook comes in
+            (float pondX, float pondZ) = MeadowPath.PondCentre(config);
+            float awayFromArena = MathF.Atan2(pondZ, pondX);
+            foreach (float turn in new[] { -0.75f, 0.95f })
+            {
+                float a = awayFromArena + turn;
+                float reach = config.PondRadius * MeadowPath.PondOutline(a) + WILLOW_FROM_SHORE;
+                Plant(WILLOW, pondX + MathF.Cos(a) * reach, pondZ + MathF.Sin(a) * reach, 0.9f + 0.2f * (float)rng.NextDouble());
+            }
+
+            //And out on the rise, oaks and limes - a few near enough to the clearing to stand tall over the play
+            for (int i = 0, tries = 0; i < TREES && tries < 600; tries++)
+            {
+                (float x, float z) = PlantSite(rng, i < 4 ? 95f : 130f, i < 4 ? 150f : OUTER);
+                int m = rng.Next(WILLOW);
+                float scale = 0.9f + 0.25f * (float)rng.NextDouble();
+                float room = shapes[m].CrownReach * scale * 0.75f;
+                if (!IsFree(config, occupied, x, z, room)) continue;
+                Plant(m, x, z, scale);
+                i++;
+            }
+
+            return trees;
+        }
+
+        /// <summary>
+        /// The ground under a tree's roots (#1416): the lower of the field and the surface drawn there, so a root is under
+        /// what is seen. Where the brook's and the pond's patch is (<see cref="MeadowCarve.PatchWeight"/>) the patch draws the
+        /// cut field, elsewhere the camera grid (<paramref name="drawn"/>, <see cref="TerrainMirror.OnGrid"/>) draws planes
+        /// between its vertices, which run under the field over a bulge.
+        /// </summary>
+        internal static float Underfoot(MeadowSceneConfig config, Func<float, float, float> drawn, float x, float z)
+        {
+            float field = TerrainMirror.Meadow(x, z, config);
+            float weight = MeadowCarve.PatchWeight(x, z, config);
+            return weight >= 1f ? field : MathF.Min(field, MathHelper.Lerp(drawn(x, z), field, weight));
+        }
+
+        /// <summary><see cref="Underfoot"/> as a tree planted at <paramref name="world"/> sees it: the height under a point of
+        /// its own frame, in that frame's units (a tree is turned about Y, moved and scaled evenly).</summary>
+        internal static Func<float, float, float> RootGround(MeadowSceneConfig config, Func<float, float, float> drawn, Matrix world)
+        {
+            float scale = world.Right.Length();
+            return (x, z) =>
+            {
+                Vector3 at = Vector3.Transform(new Vector3(x, 0f, z), world);
+                return (Underfoot(config, drawn, at.X, at.Z) - world.M42) / scale;
+            };
+        }
+
+        //The field everything stands on where the caller passes none: the desktop's, the swale and the crater cut into it
+        private static Func<float, float, float> StandOn(MeadowSceneConfig config, Func<float, float, float> ground) =>
+            ground ?? ((x, z) => TerrainMirror.Meadow(x, z, config));
+
+        private static float Stand(Func<float, float, float> height, int seed, float x, float z) =>
+            MathF.Max(height(x, z), IslandBerm.SurfaceY(height, seed, x, z));
+
+        private static ModelInstance Placed(float x, float y, float z, float scale, float yaw, float dryness, float jitter, float pitch = 0f) =>
+            new(Matrix.CreateScale(scale) * Matrix.CreateRotationZ(pitch) * Matrix.CreateRotationY(yaw)
+                * Matrix.CreateTranslation(x, y, z),
+                new Vector4(dryness, jitter, 0f, 0f));
+
+        private static float RollJitter(Random rng) => (float)(rng.NextDouble() - 0.5) * 0.2f;
+
+        private static (float X, float Z) PlantSite(Random rng, float inner, float outer)
+        {
+            float a = (float)rng.NextDouble() * MathHelper.TwoPi;
+            float d = MathF.Sqrt(MathHelper.Lerp(inner * inner, outer * outer, (float)rng.NextDouble()));
+            return (MathF.Cos(a) * d, MathF.Sin(a) * d);
+        }
+
+        private static bool IsFree(MeadowSceneConfig config, List<(float X, float Z, float R)> occupied, float x, float z, float r)
+        {
+            if (!OffPathAndWater(config, x, z, r)) return false;
+            foreach ((float ox, float oz, float or) in occupied)
+                if ((ox - x) * (ox - x) + (oz - z) * (oz - z) < (or + r) * (or + r)) return false;
+            return true;
+        }
+
+        //How much deeper the brook's swale (#892) is cut anywhere under a base r across than under its centre: a shrub, a
+        //post or a stone at the swale's edge is sunk by that, or its downhill side hangs in the air over the bank. Sunk, not
+        //moved, so the planting stands where it stood before the swale: one rejected site would draw every later one anew.
+        //Nothing on the Potato path (cut false), which stands on the uncut field. The pond's crater is kept off by
+        //POND_CLEARANCE
+        private static float Seat(MeadowSceneConfig config, bool cut, float x, float z, float r)
+        {
+            if (!cut || MathF.Abs(MeadowPath.BrookLateral(x, z, config)) >= r + MeadowCarve.BROOK_CARVE_HALF) return 0f;
+            (float pondCentreX, float pondCentreZ) = MeadowPath.PondCentre(config);
+            float Cut(float px, float pz) => TerrainMirror.MeadowGround(px, pz, config) - TerrainMirror.Meadow(px, pz, config);
+            float centre = Cut(x, z), deepest = centre;
+            for (int k = 0; k < 8; k++)
+            {
+                float px = x + MathF.Cos(k * MathHelper.PiOver4) * r, pz = z + MathF.Sin(k * MathHelper.PiOver4) * r;
+                if ((px - pondCentreX) * (px - pondCentreX) + (pz - pondCentreZ) * (pz - pondCentreZ)
+                    < MeadowCarve.POND_CARVE_RADIUS * MeadowCarve.POND_CARVE_RADIUS) continue;
+                deepest = MathF.Max(deepest, Cut(px, pz));
+            }
+            return deepest - centre;
         }
 
         /// <summary>

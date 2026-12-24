@@ -186,6 +186,20 @@ namespace Prazsky.Core.Render
             return MathF.Abs(lateral) < BrookWaterHalf(d, config) + BrookShore(d, lateral < 0f ? -1f : 1f) + 0.2f;
         }
 
+        /// <summary>
+        /// How far the ground at (x, z) is the patch's own cut field (1) rather than the camera grid's planes (0): the CPU
+        /// copy of <c>PatchWeight</c> in <c>Meadow/Field.fxh</c>, which the patch eases onto the grid with. Keep the two in one
+        /// change.
+        /// </summary>
+        public static float PatchWeight(float x, float z, MeadowSceneConfig config)
+        {
+            (float px, float pz) = MeadowPath.PondCentre(config);
+            float pond = 1f - ShaderMath.SmoothStep(POND_CARVE_RADIUS, POND_HOLE_RADIUS, MathF.Sqrt((x - px) * (x - px) + (z - pz) * (z - pz)));
+            float brook = (1f - ShaderMath.SmoothStep(BROOK_CARVE_HALF, BROOK_HOLE_HALF, MathF.Abs(MeadowPath.BrookLateral(x, z, config))))
+                * (1f - ShaderMath.SmoothStep(BROOK_CARVE_END, BROOK_HOLE_END, MathF.Sqrt(x * x + z * z)));
+            return MathF.Max(pond, brook);
+        }
+
         /// <summary>How much of the swale there is at distance <paramref name="d"/>: 1, shallowing to 0 past
         /// <see cref="BROOK_CARVE_FADE"/>.</summary>
         public static float BrookPresence(float d) => 1f - ShaderMath.SmoothStep(BROOK_CARVE_FADE, BROOK_CARVE_END, d);

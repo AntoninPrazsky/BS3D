@@ -216,23 +216,17 @@ namespace BS3D.Tests
         };
 
         /// <summary>
-        /// The coarse wood (Low, Medium and the Potato path) has one open end left, and it is buried: each surface root's inner
-        /// ring, which starts inside the trunk (#889 plugged the rest). Its open edges lie closer to the trunk's axis than the
-        /// trunk is thick there (the stem's girth is 1.03 to 1.6 of <c>Trunk</c> up to the root's height).
+        /// The coarse wood (Low, Medium and the Potato path) is shut: every tube is closed from its own rings (#889). The one
+        /// open end it had, each surface root's inner ring inside the trunk, left with the roots, which are a mesh of their own
+        /// and closed too (<see cref="MeadowRootsTests"/>, #1416). The forest's broadleaf keeps its roots in its wood.
         /// </summary>
         [Theory]
         [MemberData(nameof(Trees))]
-        public void TheCoarseWoodIsOpenOnlyInsideTheTrunk(int kind, int seed)
+        public void TheCoarseWoodIsClosed(int kind, int seed)
         {
             MeadowTreeGeometry tree = MeadowTreeMesh.Build((MeadowTreeKind)kind, seed);
             List<(Vector3 A, Vector3 B)> open = MeshOpenness.OpenEdges(tree.WoodVertices, tree.WoodIndices);
-            Assert.NotEmpty(open);
-            foreach ((Vector3 a, Vector3 b) in open)
-                foreach (Vector3 p in new[] { a, b })
-                {
-                    float out2 = new Vector2(p.X, p.Z).Length() / tree.Trunk;
-                    Assert.True(out2 < 1f, $"{kind} {seed}: an open edge of the coarse wood lies {out2:F3} trunks from the axis, at {p}");
-                }
+            Assert.True(open.Count == 0, $"{kind} {seed}: {open.Count} open edges of the coarse wood, the first at {(open.Count > 0 ? open[0].A : Vector3.Zero)}");
         }
 
         /// <summary>
