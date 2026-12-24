@@ -196,9 +196,6 @@ namespace BS3D.Audio
         /// <summary>The recording the sounding chain was built from, which the feed submits again — never a sibling variant.</summary>
         private Task<byte[]> _sounding;
 
-        //Its file name, as the "[music]" line gives it, for SoundingRecording
-        private string _soundingName;
-
         private bool _wanted;
         private bool _failed;
 
@@ -311,14 +308,6 @@ namespace BS3D.Audio
 
         /// <summary>True while a fanfare is sounding; the host ducks the fireworks under it.</summary>
         public bool IsFanfarePlaying => _fanfares.IsFanfarePlaying;
-
-        /// <summary>
-        /// The recording the level's theme is playing (#824), by its stem (the name a level can pin), or null while no
-        /// theme chain is up: the menus, a level's ending, a theme that could not be realized. It is what a note says
-        /// about the music: a family moves to its next recording at every level opening, so "the music here is awful"
-        /// names one of ten only with this. Allocates; read it per note, not per frame.
-        /// </summary>
-        public string SoundingRecording => _voice == null || _failed ? null : Path.GetFileNameWithoutExtension(_soundingName);
 
         /// <summary>
         /// The player's volume settings (master × music), 1 for the authored level. Pushed onto whatever is already
@@ -831,7 +820,6 @@ namespace BS3D.Audio
                     //monitor asleep takes its HDMI endpoint with it, and XAudio2 then has no device to make a
                     //voice on) — the one case the catch below exists for.
                     Console.WriteLine($"[music] {family.Name}: {family.Names[variant]}");
-                    _soundingName = family.Names[variant];
 
                     DynamicSoundEffectInstance old = _voice;
 
