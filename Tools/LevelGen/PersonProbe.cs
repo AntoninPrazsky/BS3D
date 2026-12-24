@@ -26,6 +26,12 @@ namespace BS3D.Tools.LevelGen
         private const float TENSE_CALLS = 1.5f;
         private const float DEFUSED_CALLS = 0.8f;
 
+        /// <summary>
+        /// How far over the line, in world units, the lowest ball must hang for a shot at the end to count as quiet. A part as long
+        /// as a cord to the glass still hangs nearer once the glass has come down a few times; what lies along the glass does not.
+        /// </summary>
+        private const float QUIET_OVER = 4.5f;
+
         /// <summary>What a person calls the colours, in <see cref="BallType"/>'s order, which starts at 1.</summary>
         private static readonly string[] COLOUR_NAMES =
         {
@@ -36,7 +42,7 @@ namespace BS3D.Tools.LevelGen
         private sealed class Play
         {
             public int Cleared, Lost, Out, Shots, UnderLine, Saveable;
-            public float Line = float.NaN, Calls, Tail = float.NaN;
+            public float Line = float.NaN, Calls, Tail = float.NaN, Quiet = float.NaN;
 
             /// <summary>The round of a deal the first close call falls in, the median deal's; NaN when the median deal has none.</summary>
             public float FirstCall;
@@ -58,11 +64,11 @@ namespace BS3D.Tools.LevelGen
             Console.WriteLine("    clr sag out = deals cleared, lost at the line, out of shots; shots = the median clear");
             Console.WriteLine($"    calls   = shots a deal that brought the lowest ball within {PlayProbe.CLOSE_CALL.ToString("0.0", plain)} of the line and went on; 1st = the round the first falls in, the median deal's");
             Console.WriteLine("    save    = of the rounds that began with something under the line, those whose loaded ball could drop it");
-            Console.WriteLine($"    tail    = shots spent on the level's last {(PlayProbe.TAIL_SHARE * 100f).ToString("0", plain)} % of balls");
+            Console.WriteLine($"    tail    = shots spent on the level's last {(PlayProbe.TAIL_SHARE * 100f).ToString("0", plain)} % of balls; quiet = the last shots that left nothing within {QUIET_OVER.ToString("0.0", plain)} of the line, the clearing one among them");
             Console.WriteLine("    wasted  = the casual player's worst colour: of a hundred rounds loaded with it, how many released nothing (and in how many it had nothing to aim at)");
             Console.WriteLine("    Two models and not a person: where to look and what to have played, not a verdict. See PersonProbe.");
-            Console.WriteLine($"  {"",3} {"",-12} {"",-15} {"",5} {"",3} {"",3} | {"casual",-51} | {"high",-23} |");
-            Console.WriteLine($"  {"#",3} {"level",-12} {"block",-15} {"balls",5} {"col",3} {"grp",3} | {"clr",3} {"sag",3} {"out",3} {"shots",5} {"line",6} {"calls",5} {"1st",4} {"save",5} {"tail",5}   | {"clr",3} {"sag",3} {"out",3} {"shots",5} {"calls",5} | {"wasted",-15} flags");
+            Console.WriteLine($"  {"",3} {"",-12} {"",-15} {"",5} {"",3} {"",3} | {"casual",-55} | {"high",-23} |");
+            Console.WriteLine($"  {"#",3} {"level",-12} {"block",-15} {"balls",5} {"col",3} {"grp",3} | {"clr",3} {"sag",3} {"out",3} {"shots",5} {"line",6} {"calls",5} {"1st",4} {"save",5} {"tail",5} {"quiet",5}   | {"clr",3} {"sag",3} {"out",3} {"shots",5} {"calls",5} | {"wasted",-15} flags");
         }
 
         /// <summary>One level played by both, and its line of the table.</summary>
@@ -86,7 +92,7 @@ namespace BS3D.Tools.LevelGen
 
             Console.WriteLine(string.Create(plain,
                 $"  {level.Number,3} {level.Name.Replace(' ', '_'),-12} {(level.Block ?? "-").Replace(' ', '_'),-15} {balls,5} {colours,3} {groups,3}"
-                + $" | {casual.Cleared,3} {casual.Lost,3} {casual.Out,3} {(casual.Cleared > 0 ? casual.Shots.ToString(plain) : "-"),5} {Figure(casual.Line, "0.0"),6} {casual.Calls,5:0.0} {Figure(casual.FirstCall, "0"),4} {(casual.UnderLine > 0 ? save + "%" : "-"),5} {Figure(casual.Tail, "0.0"),5}  "
+                + $" | {casual.Cleared,3} {casual.Lost,3} {casual.Out,3} {(casual.Cleared > 0 ? casual.Shots.ToString(plain) : "-"),5} {Figure(casual.Line, "0.0"),6} {casual.Calls,5:0.0} {Figure(casual.FirstCall, "0"),4} {(casual.UnderLine > 0 ? save + "%" : "-"),5} {Figure(casual.Tail, "0.0"),5} {Figure(casual.Quiet, "0.0"),5}  "
                 + $" | {high.Cleared,3} {high.Lost,3} {high.Out,3} {(high.Cleared > 0 ? high.Shots.ToString(plain) : "-"),5} {high.Calls,5:0.0}"
                 + $" | {wasted,-15} {string.Join(' ', flags)}"));
         }
@@ -125,6 +131,8 @@ namespace BS3D.Tools.LevelGen
                 Calls = (float)logs.Average(l => l.CloseCalls),
                 Tail = PlayProbe.Median(logs.Where((_, deal) => runs[deal].Outcome == SagProbe.Outcome.Cleared)
                     .Select(l => (float)l.ShotsAfter(PlayProbe.TAIL_SHARE)).ToArray()),
+                Quiet = PlayProbe.Median(rounds.Where((_, deal) => runs[deal].Outcome == SagProbe.Outcome.Cleared)
+                    .Select(deal => (float)(deal.Count - 1 - deal.FindLastIndex(r => r.Lowest < QUIET_OVER))).ToArray()),
                 UnderLine = rounds.Sum(deal => deal.Count(r => r.UnderLine)),
                 Saveable = rounds.Sum(deal => deal.Count(r => r.CouldSave)),
             };
