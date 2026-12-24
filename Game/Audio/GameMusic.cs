@@ -215,8 +215,11 @@ namespace BS3D.Audio
         private Task<byte[]> _menuLoad;
         private SoundEffect _menuTrack;
         private SoundEffectInstance _menu;
-        private bool _menuWanted;
         private readonly MusicFade _menuFade = new();
+
+        //The front end's loops start through these (#1415): one wanted while a fanfare sounds waits for its end
+        private readonly LoopCue _menuCue = new();
+        private readonly LoopCue _pauseCue = new();
 
         //The pause's loop (#668), shaped exactly like the lobby's above, and the fade the level's theme is put under
         //while it plays — the theme's own, so the lobby and the About page's yielding are left alone
@@ -231,6 +234,13 @@ namespace BS3D.Audio
         private readonly MusicFade _yield = new();
 
         private float _gain = 1f;
+
+        /// <summary>The pieces of music, one bit each, for <see cref="ReportSounding"/>.</summary>
+        [Flags]
+        private enum Piece { None = 0, Theme = 1, ThemeFading = 2, MenuLoop = 4, PauseLoop = 8, Fanfare = 16 }
+
+        private Piece _reported;
+        private float _clock;
 
         public GameMusic()
         {
@@ -330,7 +340,7 @@ namespace BS3D.Audio
         /// <summary>
         /// Steps the game's music aside while the About page's player holds a piece, and brings it back when it
         /// lets go. A fade on everything here rather than a stop, so the theme under a pause and the lobby loop both
-        /// carry on silently and return where they are; the fanfare is left alone, since About is never over one.
+        /// carry on silently and return where they are; the fanfare is left alone.
         /// </summary>
         public bool Yielding
         {
@@ -344,7 +354,8 @@ namespace BS3D.Audio
         /// say so. The theme is only faded, never stopped, so it carries on unheard and a Resume finds it where it stood;
         /// a Restart and a Main Menu retire the chain, and the level's recording then starts from its top. The
         /// loop starts from its head each time: a fully faded stop rewinds it. Without the file the theme simply plays
-        /// on under the pause, as it did before #668.
+        /// on under the pause, as it did before #668. Over a level just won the loop waits for the fanfare to end
+        /// (<see cref="LoopCue"/>, #1415).
         /// </summary>
         public bool Pausing
         {
@@ -359,18 +370,16 @@ namespace BS3D.Audio
 
                 if (!value)
                 {
+                    _pauseCue.Withdraw();
                     _pauseFade.To(0f, PAUSE_FADE_SECONDS);
                     return;
                 }
 
-                if (_pause == null) return;   //still loading: Update starts it the frame it lands, if still wanted
-
-                if (_pause.State == SoundState.Playing) _pauseFade.To(1f, PAUSE_FADE_SECONDS);
+                if (_pause != null && _pause.State == SoundState.Playing) _pauseFade.To(1f, PAUSE_FADE_SECONDS);
                 else
                 {
-                    _pauseFade.Arrive(PAUSE_FADE_SECONDS);
-                    _pause.Volume = PauseVolume;
-                    VoiceBudget.TryPlay(_pause, VoiceClass.Music, "pause-music");
+                    _pauseCue.Ask();
+                    StartCuedLoops();
                 }
             }
         }
@@ -530,39 +539,56 @@ namespace BS3D.Audio
             if (_retiring != null && !_retiring.IsDisposed) _retiring.Pitch = Math.Clamp(octaves, -1f, 0f);
         }
 
-        /// <summary>Starts the front end's loop, or marks it wanted until its file has loaded.</summary>
+        /// <summary>
+        /// Starts the front end's loop, or cues it: until its file has loaded, and after a level just won or lost
+        /// until the fanfare has ended (<see cref="LoopCue"/>, #1415).
+        /// </summary>
         public void PlayMenu()
         {
             if (_failed) return;
-
-            _menuWanted = true;
 
             if (_menu != null && _menu.State == SoundState.Playing)
             {
                 //A stop caught mid-fade: the same loop is still sounding, so it ramps back rather than snapping
                 _menuFade.To(1f, MENU_FADE_SECONDS);
             }
-            else if (_menu != null)
+            else
             {
-                //An arrival (#456): a fully faded stop rewound the loop, which restarts at its head and ramps
-                //up rather than snapping to full. Arrive() is called here, at the actual Play(), rather than
-                //unconditionally above — the other branch below is the file not having loaded yet, where
-                //Update's own arrival covers it the same way once it has, on its own frame rather than this one.
-                _menuFade.Arrive(MENU_ARRIVAL_SECONDS);
-                _menu.Volume = MenuVolume;
-                VoiceBudget.TryPlay(_menu, VoiceClass.Music, "menu-music");
+                _menuCue.Ask();
+                StartCuedLoops();
             }
-
-            //else: the file has not loaded yet. Update's load-completion branch plays it once it has, and
-            //arrives it there — calling Arrive() here would start the ramp's clock before there is anything
-            //sounding to ramp, and a load that outlasts MENU_ARRIVAL_SECONDS would then open at full anyway.
         }
 
         /// <summary>Stops the front end's loop by fading — it only ever stops for a level starting over it.</summary>
         public void StopMenu()
         {
-            _menuWanted = false;
+            _menuCue.Withdraw();
             _menuFade.To(0f, MENU_FADE_SECONDS);
+        }
+
+        /// <summary>
+        /// Starts the loops that are due, once their file has loaded and no fanfare is sounding or on its way. An arrival
+        /// (#456): a fully faded stop rewound the loop, which restarts at its head and ramps up rather than snapping to
+        /// full. The ramp is begun here, at the actual Play(): begun when the loop was first asked for, it would have run
+        /// out under a slow load or a fanfare, and the loop would open at full anyway.
+        /// </summary>
+        private void StartCuedLoops()
+        {
+            bool announcing = _fanfares.IsAnnouncing;
+
+            if (_menu != null && _menuCue.TakeStart(announcing))
+            {
+                _menuFade.Arrive(MENU_ARRIVAL_SECONDS);
+                _menu.Volume = MenuVolume;
+                VoiceBudget.TryPlay(_menu, VoiceClass.Music, "menu-music");
+            }
+
+            if (_pause != null && _pauseCue.TakeStart(announcing))
+            {
+                _pauseFade.Arrive(PAUSE_FADE_SECONDS);
+                _pause.Volume = PauseVolume;
+                VoiceBudget.TryPlay(_pause, VoiceClass.Music, "pause-music");
+            }
         }
 
         /// <summary>The victory fanfare, still procedural — see <see cref="ProceduralMusic.PlayVictory"/>.</summary>
@@ -617,17 +643,6 @@ namespace BS3D.Audio
 
                         //A splash clicked through fast can have a ramp already in flight before the file landed
                         _menu.Volume = MenuVolume;
-
-                        //The common case: PlayMenu() was already called, on a file that had not loaded yet, so
-                        //its own arrival branch above had nothing to Play() and left this to here (#456) — the
-                        //ramp's clock starts NOW, the frame the loop actually starts sounding, not whenever the
-                        //splash happened to ask for it.
-                        if (_menuWanted)
-                        {
-                            _menuFade.Arrive(MENU_ARRIVAL_SECONDS);
-                            _menu.Volume = MenuVolume;
-                            VoiceBudget.TryPlay(_menu, VoiceClass.Music, "menu-music");
-                        }
                     }
                 }
                 catch (Exception exception)
@@ -650,13 +665,6 @@ namespace BS3D.Audio
                         _pause = _pauseTrack.CreateInstance();
                         _pause.IsLooped = true;
                         _pause.Volume = 0f;
-
-                        if (_pausing)
-                        {
-                            _pauseFade.Arrive(PAUSE_FADE_SECONDS);
-                            _pause.Volume = PauseVolume;
-                            VoiceBudget.TryPlay(_pause, VoiceClass.Music, "pause-music");
-                        }
                     }
                     else _pauseDuck.To(1f, PAUSE_FADE_SECONDS);
                 }
@@ -667,6 +675,12 @@ namespace BS3D.Audio
                     Console.WriteLine($"[music] the pause loop could not be realized: {exception.Message}");
                 }
             }
+
+            //The loops that were cued: a file that has just landed, or a fanfare that has just ended (#1415)
+            StartCuedLoops();
+
+            _clock += elapsed;
+            ReportSounding();
 
             if (!_wanted) return;
 
@@ -688,6 +702,38 @@ namespace BS3D.Audio
                     _failed = true;
                 }
             }
+        }
+
+        /// <summary>
+        /// One <c>[music]</c> line each time the set of sounding pieces changes (#1415), with the seconds this player has run:
+        /// the only record of what plays over what, when a run is muted. It asks the voices, not the wishes, and
+        /// a theme under the pause's or the Jukebox's full fade is not listed. It runs after the fanfare and the loops and
+        /// before the theme's chain, so a theme built this frame, or a change the stack makes later in it, is written the
+        /// frame after.
+        /// </summary>
+        private void ReportSounding()
+        {
+            Piece now = Piece.None;
+            bool themeHeard = !_pauseDuck.Silent && !_yield.Silent;
+
+            if (themeHeard && _voice != null && _voice.State == SoundState.Playing) now |= Piece.Theme;
+            if (themeHeard && _retiring != null && _retiring.State == SoundState.Playing) now |= Piece.ThemeFading;
+            if (!_yield.Silent && _menu != null && _menu.State == SoundState.Playing) now |= Piece.MenuLoop;
+            if (!_yield.Silent && _pause != null && _pause.State == SoundState.Playing) now |= Piece.PauseLoop;
+            if (_fanfares.IsFanfarePlaying) now |= Piece.Fanfare;
+
+            if (now == _reported) return;
+            _reported = now;
+
+            List<string> pieces = new();
+            if ((now & Piece.Theme) != 0) pieces.Add("theme");
+            if ((now & Piece.ThemeFading) != 0) pieces.Add("theme fading out");
+            if ((now & Piece.MenuLoop) != 0) pieces.Add("menu loop");
+            if ((now & Piece.PauseLoop) != 0) pieces.Add("pause loop");
+            if ((now & Piece.Fanfare) != 0) pieces.Add(_fanfares.SoundingName);
+
+            Console.WriteLine(FormattableString.Invariant(
+                $"[music] {_clock:F2} s sounding: {(pieces.Count == 0 ? "nothing" : string.Join(" + ", pieces))}"));
         }
 
         //Every voice here plays a recording OggTrack.DecodeMusic made, so each is given its authored level over the
@@ -905,7 +951,8 @@ namespace BS3D.Audio
         {
             _failed = true;   //so a late Update cannot resurrect it
             _wanted = false;
-            _menuWanted = false;
+            _menuCue.Withdraw();
+            _pauseCue.Withdraw();
 
             _voice?.Dispose();
             _retiring?.Dispose();
