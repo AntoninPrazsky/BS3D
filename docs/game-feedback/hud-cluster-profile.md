@@ -4,7 +4,7 @@ Part of [The game: feedback](../game-feedback.md). Sibling of [the in-play HUD](
 
 ## Why a profile, not a counter
 
-A counter says *when* the glass steps, which the player can see; not **where it stands** against the cluster and the death line. `DrawClusterProfile` (`PlayHud`) draws a **side cut** down the left edge: the glass as a bar at its true height, the balls as markers in their type colours, the death line at the bottom, so a descent reads as the bar closing on the balls.
+A counter says *when* the glass steps, which the player can see; not **where it stands** against the cluster and the death line. `DrawClusterProfile` (`PlayHud`) draws a **side cut** down the left edge: the glass as a bar at its true height, the balls as markers in their type colours, the net at the bottom (the death line's height, a red mark), so a descent reads as the bar closing on the balls.
 
 ## Geometry
 

@@ -16,16 +16,22 @@ namespace BS3D.Tests
     /// </summary>
     public class OddBallCopyTests
     {
-        /// <summary>Every kind a player can meet has its entry — every <see cref="BallKind"/> but <see cref="BallKind.Normal"/>, which needs none — and none has two.</summary>
+        /// <summary>The page's entries and the ones that wait for a campaign level (#1390).</summary>
+        private static OddBallCopy.Entry[] All => OddBallCopy.Entries.Concat(OddBallCopy.Waiting).ToArray();
+
+        /// <summary>
+        /// Every <see cref="BallKind"/> but <see cref="BallKind.Normal"/>, which needs none, has its entry, on the page or
+        /// waiting for a campaign level, and none has two. Which of the two it is, <c>HelpFiguresTests</c> asks the levels.
+        /// </summary>
         [Fact]
         public void EveryKindButNormalHasOneEntry()
         {
             BallKind[] wanted = Enum.GetValues<BallKind>().Where(kind => kind != BallKind.Normal).ToArray();
-            BallKind[] held = OddBallCopy.Entries.Select(entry => entry.Kind).ToArray();
+            BallKind[] held = All.Select(entry => entry.Kind).ToArray();
 
             BallKind[] missing = wanted.Except(held).ToArray();
             Assert.True(missing.Length == 0,
-                "Help's ODD BALLS has no entry for " + string.Join(", ", missing) + ": add one to OddBallCopy.Entries, with its sentence.");
+                "Help's ODD BALLS has no entry for " + string.Join(", ", missing) + ": add one to OddBallCopy.Waiting, with its sentence, and to Entries once a campaign level places it.");
 
             Assert.DoesNotContain(BallKind.Normal, held);
             Assert.Equal(held.Length, held.Distinct().Count());
@@ -48,6 +54,9 @@ namespace BS3D.Tests
             int firstInGun = Array.FindIndex(entries, entry => entry.InGun);
             Assert.True(firstInGun > 0, "the cluster's kinds come first");
             Assert.All(entries.Skip(firstInGun), entry => Assert.True(entry.InGun, entry.Kind + " is the cluster's but stands among the cannon's"));
+
+            //The cannon's are the campaign's own (the Prism's and the Cut's), so none of them waits for a level
+            Assert.DoesNotContain(OddBallCopy.Waiting, entry => entry.InGun);
         }
 
         /// <summary>
@@ -59,7 +68,7 @@ namespace BS3D.Tests
         {
             Assert.Null(CopyRules.Fault(OddBallCopy.GunLead));
 
-            foreach (OddBallCopy.Entry entry in OddBallCopy.Entries)
+            foreach (OddBallCopy.Entry entry in All)
             {
                 Assert.Null(CopyRules.Fault(entry.Text));
                 Assert.Null(CopyRules.Fault(entry.Name));

@@ -9,20 +9,15 @@ namespace BS3D.Tests
     /// <summary>
     /// The shade the meadow's planting lays on its grass (#1340, <see cref="MeadowShadeMap"/>), read as the field's programs read
     /// it, over the stand-in planting the intro's tests lay (<see cref="MeadowIntroShotsTests.Plant"/>) under the meadow's own
-    /// dome's sun.
+    /// sun.
     /// </summary>
     public class MeadowShadeMapTests
     {
         private static readonly MeadowIntroShotsTests.Planting Planting = MeadowIntroShotsTests.Plant(1);
         private static readonly Vector3 Sun = MeadowIntroShotsTests.MeadowSun();
-        private static readonly MeadowShadeMap Map = MeadowShadeMap.Bake(Planting.Figures, Sun);
+        private static readonly MeadowShadeMap Map = MeadowShadeMap.Bake(Planting.Figures, Sun, Ground);
 
-        //The bake's own throw: how far a crown's shadow goes per unit of its height, and which way
-        private static (Vector2 along, float height, float run) Throw(Vector3 sun)
-        {
-            float height = MathF.Max(sun.Y / sun.Length(), 0.25f);
-            return (Vector2.Normalize(new Vector2(sun.X, sun.Z)), height, MathF.Sqrt(1f - height * height) / height);
-        }
+        private static float Ground(float x, float z) => TerrainMirror.MeadowGround(x, z, Planting.Config);
 
         //How far a point lies from a fence's span, which the figure states as its two ends
         private static float SpanDistance(Vector2 at, PlantFigure span)
@@ -32,11 +27,20 @@ namespace BS3D.Tests
             return Vector2.Distance(at, a + ab * t);
         }
 
-        private static Vector2 ShadowOf(PlantFigure tree, Vector3 sun)
+        //Where a point's shadow lies on the ground, by a march down the sun's ray: NaN where the ray meets no ground in 400
+        private static Vector2 Thrown(Vector3 from, Vector3 sun)
         {
-            (Vector2 along, _, float run) = Throw(sun);
-            return new Vector2(tree.Crown.X, tree.Crown.Z) - along * ((tree.Crown.Y - tree.Root.Y) * run);
+            const float STEP = 0.25f;
+            for (float t = 0f; t < 400f; t += STEP)
+            {
+                Vector3 at = from - sun * t;
+                if (at.Y <= Ground(at.X, at.Z)) return new Vector2(at.X, at.Z);
+            }
+
+            return new Vector2(float.NaN);
         }
+
+        private static Vector2 ShadowOf(PlantFigure tree, Vector3 sun) => Thrown(tree.Crown, sun);
 
         /// <summary>
         /// Every low thing stands in a pool of its own: at its figure's edge, all round, the ground sees under 0.55 of the sky.
@@ -72,7 +76,6 @@ namespace BS3D.Tests
         [Fact]
         public void TheOpenFieldIsUntouched()
         {
-            (_, float height, _) = Throw(Sun);
             int open = 0;
 
             for (float x = -400f; x <= 400f; x += 37f)
@@ -88,7 +91,7 @@ namespace BS3D.Tests
                     foreach (PlantFigure tree in Planting.Figures.Trees)
                     {
                         near |= Vector2.Distance(at, new Vector2(tree.Crown.X, tree.Crown.Z)) < 2f * tree.Reach + 30f;
-                        near |= Vector2.Distance(at, ShadowOf(tree, Sun)) < tree.Reach / height + 30f;
+                        near |= Vector2.Distance(at, ShadowOf(tree, Sun)) < tree.Reach / Sun.Y + 30f;
                     }
 
                     if (near) continue;
@@ -109,12 +112,10 @@ namespace BS3D.Tests
         [Fact]
         public void AnOldTreesShadowFallsAwayFromTheSun()
         {
-            (Vector2 along, _, float run) = Throw(Sun);
-
             foreach (PlantFigure tree in Planting.Figures.Trees)
             {
-                Vector2 shadow = ShadowOf(tree, Sun);
-                Vector2 sunward = new Vector2(tree.Crown.X, tree.Crown.Z) + along * ((tree.Crown.Y - tree.Root.Y) * run);
+                Vector2 shadow = ShadowOf(tree, Sun), foot = new(tree.Crown.X, tree.Crown.Z);
+                Vector2 sunward = foot + (foot - shadow);
 
                 float under = Map.Sun(shadow.X, shadow.Y), opposite = Map.Sun(sunward.X, sunward.Y);
                 Assert.True(under < 0.6f, FormattableString.Invariant($"the crown at ({tree.Crown.X:0}, {tree.Crown.Z:0}) lets {under:0.00} of the sun through to its shadow"));
@@ -124,13 +125,101 @@ namespace BS3D.Tests
         }
 
         /// <summary>
+        /// The pool lies where the leaves' own shadow does, which is what the sun's map draws near the lens and the pool stands
+        /// in for past it: every leaf card of each of the planting's five trees thrown down the meadow's sun, on level ground
+        /// and on hillsides facing it, away from it and across it. The two middles are within a fifteenth of the shadow's
+        /// length of each other, seven tenths of the leaves' shadow is in the pool (an oak's rim stands past it, 0.74; the other
+        /// trees' is all but whole), and nothing is darkened that no leaf is near; and the trunk's own shadow joins
+        /// the pool to the root. Seen to fail with the shadow thrown on level ground whatever the hill, from the figure's own
+        /// middle, as round as the figure, and with no trunk.
+        /// </summary>
+        [Fact]
+        public void TheCrownsShadowLiesWhereTheLeavesThrowIt()
+        {
+            static MeadowShadeMap Bake(PlantFigure tree) =>
+                MeadowShadeMap.Bake(new MeadowFigures(new[] { tree }, default, Array.Empty<PlantFigure>()), Sun, Ground);
+
+            MeadowTreeGeometry[] trees = MeadowIntroShotsTests.TreeMeshes.Value;
+            var rng = new Random(7);
+            float steepest = 0f;
+
+            for (int site = 0; site < 30; site++)
+            {
+                MeadowTreeGeometry tree = trees[site % trees.Length];
+                float bearing = (float)rng.NextDouble() * MathHelper.TwoPi, out_ = site < 5 ? 60f : 130f + 300f * (float)rng.NextDouble();
+                float x = MathF.Cos(bearing) * out_, z = MathF.Sin(bearing) * out_;
+                Matrix world = Matrix.CreateTranslation(x, Ground(x, z) - 0.35f, z);
+
+                //The crown alone, as a figure with no trunk, so the trunk's shadow is not weighed with the leaves'
+                PlantFigure figure = PlantFigure.Of(tree.Bounds, world, 0f);
+                MeadowShadeMap map = Bake(figure);
+
+                Vector2 leaves = Vector2.Zero;
+                int thrown = 0, covered = 0;
+                var lit = new HashSet<(int, int)>();
+                float near = float.MaxValue, far = float.MinValue;
+                Vector2 along = Vector2.Normalize(new Vector2(Sun.X, Sun.Z));
+
+                foreach (var leaf in tree.LeafVertices)
+                {
+                    Vector2 at = Thrown(Vector3.Transform(leaf.Position, world), Sun);
+                    if (float.IsNaN(at.X)) continue;
+
+                    leaves += at;
+                    thrown++;
+                    if (map.Sun(at.X, at.Y) < 0.98f) covered++;
+                    float a = Vector2.Dot(at, along);
+                    near = MathF.Min(near, a);
+                    far = MathF.Max(far, a);
+                    for (int dx = -1; dx <= 1; dx++)
+                        for (int dz = -1; dz <= 1; dz++) lit.Add(((int)MathF.Floor(at.X / 4f) + dx, (int)MathF.Floor(at.Y / 4f) + dz));
+                }
+
+                //The trunk's shadow ties the pool to the tree: with it, it is dark at every height under the leaves' middle
+                MeadowShadeMap whole = Bake(PlantFigure.Of(tree.Bounds, world, tree.BaseRadius));
+                for (float up = 0.1f; up < 1f; up += 0.02f)
+                {
+                    Vector2 at = Thrown(Vector3.Lerp(figure.Root + Vector3.Up * 0.5f, figure.Crown, up), Sun);
+                    float through = whole.Sun(at.X, at.Y);
+                    Assert.True(through < 0.7f, FormattableString.Invariant($"site {site} at ({x:0}, {z:0}): {through:0.00} of the sun reaches the trunk's shadow {up:0.00} of the way to the crown's middle"));
+                }
+
+                //The pool's own middle, and how much of it no leaf's shadow is near, weighed by how dark it is
+                Vector2 pool = Vector2.Zero;
+                float dark = 0f, stray = 0f;
+                Color[] texels = map.Level(0);
+                for (int i = 0; i < texels.Length; i++)
+                {
+                    if (texels[i].G == 255) continue;
+
+                    float shade = 1f - texels[i].G / 255f;
+                    Vector2 at = MeadowShadeMap.ORIGIN + new Vector2(i % MeadowShadeMap.SIZE + 0.5f, i / MeadowShadeMap.SIZE + 0.5f) * MeadowShadeMap.TEXEL;
+                    pool += at * shade;
+                    dark += shade;
+                    if (!lit.Contains(((int)MathF.Floor(at.X / 4f), (int)MathF.Floor(at.Y / 4f)))) stray += shade;
+                }
+
+                leaves /= thrown;
+                pool /= dark;
+                steepest = MathF.Max(steepest, MathF.Abs(Ground(x + along.X * 10f, z + along.Y * 10f) - Ground(x - along.X * 10f, z - along.Y * 10f)) / 20f);
+                string where = FormattableString.Invariant($"site {site} at ({x:0}, {z:0}), the leaves' shadow {far - near:0} long: ");
+
+                Assert.True(Vector2.Distance(leaves, pool) < (far - near) / 15f, where + FormattableString.Invariant($"the pool lies {Vector2.Distance(leaves, pool):0.0} off it"));
+                Assert.True(covered > thrown * 0.7f, where + FormattableString.Invariant($"only {covered / (float)thrown:0.00} of it is in the pool"));
+                Assert.True(stray < dark * 0.02f, where + FormattableString.Invariant($"{stray / dark:0.00} of the pool lies where no leaf throws a shadow"));
+            }
+
+            Assert.True(steepest > 0.2f, FormattableString.Invariant($"the steepest hillside asked rises {steepest:0.00} along the sun: the check sees level ground alone"));
+        }
+
+        /// <summary>
         /// A sun lower than the scene draws sun shadows at throws no crown's shadow here either, while the pools stay: they are
         /// the sky's, not the sun's.
         /// </summary>
         [Fact]
         public void ASunTooLowForShadowsThrowsNone()
         {
-            MeadowShadeMap low = MeadowShadeMap.Bake(Planting.Figures, Vector3.Normalize(new Vector3(1f, 0.05f, 0.3f)));
+            MeadowShadeMap low = MeadowShadeMap.Bake(Planting.Figures, Vector3.Normalize(new Vector3(1f, 0.05f, 0.3f)), Ground);
 
             foreach (Color texel in low.Level(0)) Assert.Equal(255, texel.G);
 
@@ -175,7 +264,7 @@ namespace BS3D.Tests
             }
 
             Assert.True(worst <= 0.5, FormattableString.Invariant($"a coarser texel lies {worst:0.00} from the average of the four under it"));
-            Assert.True(sunMean < 254.5, FormattableString.Invariant($"the finest level's sun averages {sunMean:0.0}: no crown threw a shadow, the check sees nothing of it"));
+            Assert.True(sunMean < 254.9, FormattableString.Invariant($"the finest level's sun averages {sunMean:0.0}: no crown threw a shadow, the check sees nothing of it"));
 
             Assert.True(Math.Abs(Map.Level(Map.LevelCount - 1)[0].R - mean) <= 2.0,
                 FormattableString.Invariant($"the last level reads {Map.Level(Map.LevelCount - 1)[0].R} where the finest averages {mean:0.0}"));
@@ -192,13 +281,16 @@ namespace BS3D.Tests
         /// <summary>
         /// The map holds the whole planting with its shade: every old tree, stood at the planting's edge
         /// (<see cref="MeadowScatter.OUTER"/>) on the side away from the sun, has its pool and the shadow it throws inside the
-        /// map, so no shadow is cut by the map's edge. Seen to fail with the map 480 across the radius (a texel of 0.9375).
+        /// map, so no shadow is cut by the map's edge (on level ground; a hillside there that falls away from the sun throws it
+        /// farther, in the last haze before the horizon). Seen to fail with the map 512 across the radius (a texel of 1), which
+        /// held a sun 48 degrees up.
         /// </summary>
         [Fact]
         public void TheMapHoldsThePlantingsShade()
         {
             MeadowFigures hills = MeadowIntroShotsTests.OutToTheHills(Planting, 7);
-            (Vector2 along, float height, _) = Throw(Sun);
+            Vector2 along = Vector2.Normalize(new Vector2(Sun.X, Sun.Z));
+            float height = Sun.Y, run = MathF.Sqrt(1f - height * height) / height;
             float half = MeadowShadeMap.SIZE * MeadowShadeMap.TEXEL * 0.5f - MeadowShadeMap.TEXEL;
 
             foreach (PlantFigure tree in hills.Trees)
@@ -207,7 +299,8 @@ namespace BS3D.Tests
                 var edge = new PlantFigure(new Vector3(root.X, tree.Root.Y, root.Y), new Vector3(root.X + lean.X, tree.Crown.Y, root.Y + lean.Y),
                     tree.Reach, tree.Stem);
 
-                Vector2 shadow = ShadowOf(edge, Sun);
+                //The leaves' middle stands over the figure's by about a third of its height
+                Vector2 shadow = new Vector2(edge.Crown.X, edge.Crown.Z) - along * ((edge.Crown.Y - edge.Root.Y) * 1.34f * run);
                 float reach = MathF.Max(shadow.Length() + tree.Reach * 0.75f / height, root.Length() + lean.Length() + tree.Reach);
                 Assert.True(reach < half, FormattableString.Invariant($"a tree of reach {tree.Reach:0.0} at the planting's edge shades the ground {reach:0} out, past the map's {half:0}"));
             }

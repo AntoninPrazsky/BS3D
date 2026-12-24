@@ -7,7 +7,8 @@ namespace BS3D.Screens
     /// address itself, so a player knows what a press opens before making it, and can type it elsewhere where nothing
     /// opens it (<c>PageLinksTests</c> holds every one of them to that).
     /// </summary>
-    /// <param name="Shown">What the page writes: the address without its scheme, and at most a name before it.</param>
+    /// <param name="Shown">What the page writes: the address without its scheme (and without a leading <c>www.</c> or a
+    /// closing slash), and at most a name before it.</param>
     /// <param name="Address">What is handed to the desktop: a page's <c>https://</c> address, or a <c>mailto:</c>.</param>
     internal readonly record struct PageLink(string Shown, string Address)
     {
@@ -36,10 +37,10 @@ namespace BS3D.Screens
         internal static readonly PageLink MonoGame = new("monogame.net", "https://monogame.net");
 
         /// <summary>
-        /// BepuPhysics 2's own page, under its logo: the project's repository, which is where version 2 is published and
-        /// documented; its author's site (bepuentertainment.com) is a blog about more than the library.
+        /// BepuPhysics' site, under its logo: Bepu Entertainment, the library's author's, the owner's choice over the
+        /// repository (2026-12-23). The address is the one with <c>www.</c>, which the bare one redirects to.
         /// </summary>
-        internal static readonly PageLink BepuPhysics = new("github.com/bepu/bepuphysics2", "https://github.com/bepu/bepuphysics2");
+        internal static readonly PageLink BepuPhysics = new("bepuentertainment.com", "https://www.bepuentertainment.com/");
 
         /// <summary>
         /// The public privacy page (#1392), the last line of the list on Settings' ONLINE. With the closing slash the website

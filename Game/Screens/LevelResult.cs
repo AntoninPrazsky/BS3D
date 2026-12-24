@@ -53,6 +53,12 @@ namespace BS3D.Screens
         /// <summary>Which limit ran out, already worded for a player — empty when the level was cleared.</summary>
         public readonly string FailureText;
 
+        /// <summary>The words of a level lost on the budget, and of one lost at the net (#1356: the loss boundary's one name).</summary>
+        public const string LOST_OUT_OF_BALLS = "You ran out of balls.";
+
+        /// <inheritdoc cref="LOST_OUT_OF_BALLS"/>
+        public const string LOST_AT_THE_NET = "The cluster reached the net.";
+
         /// <summary>
         /// The clear's star rating, 1–<see cref="Prazsky.BS3D.Scoring.StarRating.MAX"/> — the headline the
         /// player reads, where the score is the arithmetic under it. Zero on a failed level, which shows no
@@ -273,8 +279,11 @@ namespace BS3D.Screens
             : BlockComplete && !string.IsNullOrWhiteSpace(BlockName) ? BlockName.ToUpperInvariant()
             : Cleared ? "CLEARED" : "FAILED";
 
-        /// <summary>Which of how many blocks a finished one was (#184), or empty on any other ending.</summary>
-        public string MilestoneLine => BlockComplete ? $"Block {BlockNumber} of {BlockCount} complete" : string.Empty;
+        /// <summary>
+        /// Which of how many chapters a finished one was (#184), or empty on any other ending. The player reads "chapter"
+        /// everywhere (the picker, the skip, the Help page); "block" is the set's and the code's word (#1356, docs/glossary.md).
+        /// </summary>
+        public string MilestoneLine => BlockComplete ? $"Chapter {BlockNumber} of {BlockCount} complete" : string.Empty;
 
         /// <summary>The word under a run that beat every run before it (#926: in capitals, as the heading above it, because it is struck onto the page as a title).</summary>
         public const string NEW_BEST = "NEW BEST";

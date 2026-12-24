@@ -7,15 +7,13 @@ namespace BS3D.Screens
     /// What Help's ODD BALLS tab says about each kind of ball that is not ordinary (#633), <b>keyed by the kind</b>, kept
     /// apart from the page so the list is one place and a test can ask whether every <see cref="BallKind"/> has an entry
     /// (<c>OddBallCopyTests</c>) — #584's deferred per-kind check, whose Help half this is. The page draws
-    /// <see cref="Entries"/> and nothing else, each with the kind's own ball beside it (#856, <c>HelpPage</c>), so a kind
-    /// that is missing here is missing from the page, and the test is what says so.
+    /// <see cref="Entries"/> and nothing else, each with the kind's own ball beside it (#856, <c>HelpPage</c>);
+    /// <see cref="Waiting"/> keeps the entries of the kinds no campaign level places (#1390).
     /// <para>
-    /// <b>Two groups, told apart by the kind and not by a flag.</b> The ten the campaign places in the cluster come first,
-    /// in the order a player meets them (the five a shipped level places: glass at level 32, the Silhouettes' Umbrella,
-    /// since #736, and buckshot at 53 in the campaign, then the bomb, the zap and stone, which only the Extras' unfinished
-    /// chapters carry since #1387 — then the five no shipped level uses yet). The two the cannon holds, the
-    /// rainbow ball (the wildcard) and the Cutter (the Cut's round, #895), come last under a line of their own
-    /// (<see cref="GunLead"/>): they arrive in the gun rather than in the cluster, which is what
+    /// <b>Two groups, told apart by the kind and not by a flag.</b> The ones the campaign places in the cluster come first,
+    /// in the order a player meets them (glass at level 32, the Silhouettes' Umbrella, since #736, and buckshot at 53). The
+    /// two the cannon holds, the rainbow ball (the wildcard) and the Cutter (the Cut's round, #895), come last under a line of
+    /// their own (<see cref="GunLead"/>): they arrive in the gun rather than in the cluster, which is what
     /// <see cref="BallKinds.Shootable"/> says (<see cref="Entry.InGun"/>), so a shot-only kind added later joins the second
     /// group by itself and fails the test until it has its entry. <see cref="BallKind.Normal"/> needs none.
     /// </para>
@@ -69,13 +67,33 @@ namespace BS3D.Screens
         /// <summary>The colour the dead weight's ball is drawn in beside it.</summary>
         internal const BallType DeadColour = BallType.Type2;
 
-        /// <summary>Every kind but <see cref="BallKind.Normal"/>, the cluster's first and the cannon's after them.</summary>
+        /// <summary>What the page shows: the kinds a campaign level places in its cluster, then the cannon's.</summary>
         internal static readonly Entry[] Entries =
         {
             new(BallKind.Transparent, BallType.Type3, "Glass", "The first ball that lands against it colours it, and from then on it "
                 + "is an ordinary ball of that colour: a cell whose colour you choose."),
             new(BallKind.Buckshot, BallType.Type4, "Buckshot", "No colour takes it, and the level is not cleared while it hangs. Cut "
                 + "away whatever holds it up and it pours out."),
+
+            //The cannon's two (#895). The rainbow ball's sentences are the paragraph that stood here before it had a square,
+            //and its last names where a level deals one: the Grid's three, an Extras chapter since #1387, so no campaign
+            //level (#1390). The Cutter's are the Cut's whole story, which the Controls tab leaves here (#997)
+            new(BallKind.Wildcard, BallType.Type1, "Rainbow ball", "It never settles on a colour while it is loaded, and becomes "
+                + "whatever completes a group where it lands: the landing preview already wears that colour. The Prism turns your "
+                + "next ball into one, and a few levels of the unfinished chapters hand them out."),
+            new(BallKind.Cutter, BallType.Type1, "Cutter", "What the Cut turns your next ball into. It destroys the whole storey it "
+                + "hits, so what hung on it falls; what it would cut off lights up as you aim, never more than the lower half."),
+        };
+
+        /// <summary>
+        /// The cluster's kinds <b>no campaign level places</b>, their entries ready and not on the page: Help is the campaign's,
+        /// so it does not explain a ball its player cannot meet (the owner's ruling of 2026-12-23, #1390). In the Extras'
+        /// unfinished chapters the kind's own card names it on the first meeting (<see cref="Tutorial"/>). <b>A kind moves to
+        /// <see cref="Entries"/> in the change that puts it in a campaign level</b>, and back when the last one goes:
+        /// <c>HelpFiguresTests</c> reads the shipped levels and fails until it does.
+        /// </summary>
+        internal static readonly Entry[] Waiting =
+        {
             new(BallKind.Bomb, BallType.Type8, "Bomb", "Land a shot beside it, or bring it down, and it blows up everything around "
                 + "it, whatever the colour."),
             new(BallKind.Zap, BallType.Type5, "Zap", "Land a shot beside it and every ordinary ball of your shot’s colour comes "
@@ -92,18 +110,9 @@ namespace BS3D.Screens
                 + "it makes one healthy neighbour sick, the highest one, and hardens into stone itself. Match it away early: the "
                 + "stone it leaves is permanent."),
             new(BallKind.Gravity, BallType.Type6, "Gravity", "An ordinary ball that pulls on shots passing near it and bends their "
-                + "flight. The aim preview shows the bend."),
+                + "flight. The aim beam shows the bend."),
             new(BallKind.Heavy, BallType.Type3, "Heavy", "An ordinary ball many times heavier than the rest. Whatever hangs from it "
-                + "sits lower in the cluster, nearer the line."),
-
-            //The cannon's two (#895). The rainbow ball's sentences are the paragraph that stood here before it had a square,
-            //and its last names where a level deals one: the Grid's three, an Extras chapter since #1387, so no campaign
-            //level (#1390). The Cutter's are the Cut's whole story, which the Controls tab leaves here (#997)
-            new(BallKind.Wildcard, BallType.Type1, "Rainbow ball", "It never settles on a colour while it is loaded, and becomes "
-                + "whatever completes a group where it lands: the landing preview already wears that colour. The Prism turns your "
-                + "next ball into one, and a few levels of the unfinished chapters hand them out."),
-            new(BallKind.Cutter, BallType.Type1, "Cutter", "What the Cut turns your next ball into. It destroys the whole storey it "
-                + "hits, so what hung on it falls; what it would cut off lights up as you aim, never more than the lower half."),
+                + "sits lower in the cluster, nearer the net."),
         };
     }
 }

@@ -6,7 +6,7 @@ Part of [The game: shell](../game-shell.md).
 
 ## The entry
 
-"Write to the Author" in sea teal (`BS3DGame.NoteEntry`, `NOTE_ENTRY`; `MENU_TEXT_NOTE` is one more deliberate exception to the greyscale rule: an invitation, not a control). (It read "Send a Note" until 2026-10-07: that did not say to whom.) **Where**: the pause page after Settings and Scene, above the three that end the run (#383); About under the repository link; **Extras first**, above Top Players (the owner, 2026-10-29). **Not the result page** (no room). **A note cannot be answered**, since nothing in it says where to: About's first page says so and gives the e-mail address for whoever wants an answer ([About](help-about-splash.md#about-five-pages-the-player-last-807), #1400).
+"Write to the Author" in sea teal (`BS3DGame.NoteEntry`, `NOTE_ENTRY`; `MENU_TEXT_NOTE` is one more deliberate exception to the greyscale rule: an invitation, not a control). (It read "Send a Note" until 2026-10-07: that did not say to whom.) **Where**: the pause page after Settings and Scene, above the three that end the run (#383); About under the repository link; **Extras first**, above Top Players (the owner, 2026-10-29). **Not the result page** (no room). About's first page names the note first and an e-mail address second ([About](help-about-splash.md#about-five-pages-the-player-last-807), #1400). **The author does not promise an answer, so neither this page nor any text beside it speaks of one** (the owner, 2026-12-23).
 
 ## The picture
 
@@ -14,7 +14,7 @@ The frame the player was looking at, not the menu over it: the page's first fram
 
 ## What it carries
 
-`NoteContext`: build, OS, GPU, back buffer size, fullscreen, tier, scene; with a session, the level's file, name, number, chapter and hash (the number is the place in the whole set, so a level of the Extras' unfinished chapters is 71 or more and names an Extras chapter), the phase and the shots, score and seconds so far; while a level's theme is up, the recording it is playing (`music`, the stem a level can pin), since a family rotates through its recordings and a note about the music names one only by this (#824). **Nothing names the player or the machine**: no paths, user name or address. A player with an online identity **signs** it (id, name, bearer token, read when sent, #572); "Remove scores" makes the service forget their notes too.
+`NoteContext`: build, OS, GPU, back buffer size, fullscreen, tier, scene; with a session, the level's file, name, number, chapter and hash (the number is the place in the whole set, so a level of the Extras' unfinished chapters is 71 or more and names an Extras chapter), the phase and the shots, score and seconds so far. **The music is not sent** (#1403, the owner's ruling): the level says it. A level plays the recording at its place in its chapter, the one the Jukebox lists at that place of the family ([Families rotate](../game-feedback/music.md#families-rotate-a-level-can-pin-a-recording-486)). ⚠ A level left for the main menu and resumed with Continue plays the family's next recording instead, and its note does not tell. **Nothing names the player or the machine**: no paths, user name or address. A player with an online identity **signs** it (id, name, bearer token, read when sent, #572); "Remove scores" makes the service forget their notes too.
 
 ## Typing
 

@@ -381,7 +381,7 @@ namespace Prazsky.Core.Render
         /// the scene shader throws — answer. Re-run on every dome and every scene switch, and never per frame.
         /// <para>
         /// The direction is here rather than in <see cref="ApplyStaticParameters"/> because since #220 it is
-        /// the dome's (<see cref="SkyDome.SunDirection"/>) and no longer one constant. Pushing it in the same
+        /// the dome's (<see cref="SkyDome.SunDirectionOver"/>) and no longer one constant. Pushing it in the same
         /// call as the colours is what keeps the drawn disc, the silver lining and the shadow on the ground
         /// answering one sun: there is no path here that moves one of them without the others.
         /// </para>

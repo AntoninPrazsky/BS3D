@@ -596,9 +596,10 @@ namespace BS3D
         }
 
         /// <summary>
-        /// Fires the two testing-only celebration levers — <c>celebrate</c> (the victory fireworks) and
+        /// Fires the two testing-only celebration levers — <c>celebrate</c> (the victory fireworks, or the scene's own show, #1401) and
         /// <c>confetti</c> (the campaign's closing fall). Runs once, from <see cref="Step"/>, and both displays are
-        /// asked for deliberately long: they have to outlast a scripted screenshot burst.
+        /// asked for deliberately long: they have to outlast a scripted screenshot burst. A scene's show has its own
+        /// length, and <c>blockdone</c> asks for a finished chapter's.
         /// </summary>
         /// <remarks>
         /// <b>This is called AFTER the <c>play</c>/<c>level=</c> level is built, and that order is the whole
@@ -621,7 +622,7 @@ namespace BS3D
             if (_celebrate)
             {
                 _celebrate = false;
-                game.Fireworks?.Celebrate(90f);
+                game.CelebrateWin(90f, grand: _blockDone);
             }
 
             //"confetti" asks for the campaign's ending. Clearing the campaign's last level is the only thing
@@ -670,7 +671,7 @@ namespace BS3D
                 if (game.LevelDisplayName(i).Length > game.LevelDisplayName(frontier).Length) frontier = i;
 
             game.PresentResult(new LevelResult(cleared: !lost,
-                failureText: lost ? "The cluster reached the line." : null,
+                failureText: lost ? LevelResult.LOST_AT_THE_NET : null,
                 stars: lost ? 0 : testStars, newBest: !lost,
 
                 //96 matched + 24 orphaned below (#385): what a real clear's own field would have started

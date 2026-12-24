@@ -271,7 +271,7 @@ namespace BS3D.Tests
         }
 
         //The planting's five tree meshes, as MeadowScatter grows them: two oaks, two limes and the willow
-        private static readonly Lazy<MeadowTreeGeometry[]> TreeMeshes = new(() => new[]
+        internal static readonly Lazy<MeadowTreeGeometry[]> TreeMeshes = new(() => new[]
         {
             MeadowTreeMesh.Build(MeadowTreeKind.Oak, 6090), MeadowTreeMesh.Build(MeadowTreeKind.Oak, 6091),
             MeadowTreeMesh.Build(MeadowTreeKind.Lime, 6092), MeadowTreeMesh.Build(MeadowTreeKind.Lime, 6093),
@@ -292,10 +292,10 @@ namespace BS3D.Tests
         //How many layouts the tests of the crown out on the hills walk: the shot alone is cheap to build
         private const int HILL_ROLLS = 400;
 
-        /// <summary>Towards the sun of the meadow's own dome (<c>SkyDome</c>'s <c>SUNS</c>), as the dome works it out.</summary>
+        /// <summary>Towards the sun over the meadow under its own dome (<c>SkyDome.SunOver</c>), as the light rig takes it.</summary>
         internal static Vector3 MeadowSun()
         {
-            (float elevation, float azimuth) = Prazsky.Core.SkyDome.SunOf(Prazsky.Core.SkyDome.SceneDefault(SceneKind.Meadow));
+            (float elevation, float azimuth) = Prazsky.Core.SkyDome.SunOver(SceneKind.Meadow, Prazsky.Core.SkyDome.SceneDefault(SceneKind.Meadow));
             float up = MathHelper.ToRadians(elevation), round = MathHelper.ToRadians(azimuth), flat = MathF.Cos(up);
             return new Vector3(flat * MathF.Sin(round), MathF.Sin(up), flat * MathF.Cos(round));
         }
@@ -661,7 +661,7 @@ namespace BS3D.Tests
         [Fact]
         public void TheWillowsAloneGiveNoCrownToLookUpInto()
         {
-            //Too short for their trunk's girth: under one the lens cannot stand CROWN_PITCH steep and keep off the stem
+            //Under CROWN_TREE_TALL, every one of them
             for (int seed = 1; seed <= ROLLS; seed++)
             {
                 Planting planting = Plant(seed);
@@ -683,7 +683,7 @@ namespace BS3D.Tests
         {
             //The bales' two seconds and no more (#1339): the owner has asked for a shorter intro, never a longer one
             Assert.True(MeadowIntroShots.CROWN_SECONDS <= 2f);
-            Assert.InRange(MathHelper.ToDegrees(MeadowIntroShots.CROWN_PITCH), 60f, 80f);
+            Assert.InRange(MathHelper.ToDegrees(MeadowIntroShots.CROWN_PITCH), 50f, 80f);
 
             //Half the bench's pace or less: looking up, the lens's turn round the trunk is the whole picture turning
             Assert.True(MeadowIntroShots.CROWN_DEGREES_PER_SECOND <= MeadowIntroShots.ORBIT_DEGREES_PER_SECOND * 0.5f);
@@ -702,11 +702,10 @@ namespace BS3D.Tests
                 Vector2 before = Plan(start) - Plan(look);
                 float radius = before.Length(), swept = 0f;
 
-                //Clear of the stem, and as far off the trunk as shows the held point CROWN_PITCH up: that point's height over
-                //the lens by the pitch's tangent, the lens somewhere in the orbit's band over the ground
-                float over = MeadowIntroShots.CROWN_LOOK * Tall(tree);
-                float tangent = MathF.Tan(MeadowIntroShots.CROWN_PITCH);
-                Assert.InRange(radius, MathF.Max(tree.Stem + 1.5f, (over - 2.5f) / tangent), (over + 1f) / tangent);
+                //Clear of the stem, and as far off the trunk as shows the held point CROWN_PITCH up at the arc's middle
+                Assert.True(radius > tree.Stem + 1.5f, $"seed {seed}: the lens stands {radius:F1} off the trunk's axis");
+                shot.Pose(0.5f, out Vector3 middle, out _);
+                Assert.Equal(MathF.Tan(MeadowIntroShots.CROWN_PITCH), (look.Y - middle.Y) / (Plan(middle) - Plan(look)).Length(), 2);
 
                 for (int step = 0; step <= POSES; step++)
                 {
@@ -727,10 +726,10 @@ namespace BS3D.Tests
                 Assert.InRange(MathF.Abs(swept), MeadowIntroShots.CROWN_TURN - 0.01f, MeadowIntroShots.CROWN_TURN + 0.01f);
             }
 
-            //Steep on every layout's slope, and never so near straight up that the view's heading is lost: 66.5 to 72.5 over
-            //these layouts, the lens standing higher or lower on a hillside than under the trunk
+            //As steep on every layout's slope: 51 to 56 over these, the arc's ends on ground a little higher or lower than its
+            //middle, which is what the stand is laid for
             float asked = MathHelper.ToDegrees(MeadowIntroShots.CROWN_PITCH);
-            Assert.True(flattest >= asked - 6f && steepest <= asked + 6f,
+            Assert.True(flattest >= asked - 4f && steepest <= asked + 4f,
                 $"the lens looks up at {flattest:F1} to {steepest:F1} degrees over these layouts, {asked:F0} asked");
         }
 
@@ -760,14 +759,13 @@ namespace BS3D.Tests
                 }
             }
 
-            //64.6 to 72.7 degrees over these: a hillside moves the lens under the look, and the view with it
-            Assert.True(flattest >= asked - 6f && steepest <= asked + 6f,
+            //51.5 to 56.2 degrees over these. Laid for the ground under the trunk instead of under the lens, 37 to 61
+            Assert.True(flattest >= asked - 4f && steepest <= asked + 4f,
                 $"the lens looks up at {flattest:F1} to {steepest:F1} degrees out on the hills, {asked:F0} asked");
 
-            //The look is up to 21.3 from the lens, under a tall tree from a stand downhill of it: just past the distance the
-            //near plane is held to (RecoilCamera.TARGET_HOLD_DISTANCE), so the plane is at most a seventh farther there and
-            //still far nearer than the lens is to the ground
-            Assert.True(farthest <= RecoilCamera.TARGET_HOLD_DISTANCE * 1.1f, $"the lens stands {farthest:F1} from the point it holds");
+            //Never past the distance the near plane is held for, so the plane is as near as under any close subject: farther out
+            //it would cut the grass this lens stands in
+            Assert.True(farthest <= RecoilCamera.TARGET_HOLD_DISTANCE, $"the lens stands {farthest:F1} from the point it holds");
             float near = RecoilCamera.NearPlaneAt(0.05f, farthest, 1000f);
             Assert.True(near < MeadowIntroShots.ORBIT_ABOVE_FROM * 0.1f, $"the near plane is {near:F3} out, the lens {MeadowIntroShots.ORBIT_ABOVE_FROM} over the ground");
         }
@@ -775,11 +773,10 @@ namespace BS3D.Tests
         [Fact]
         public void UnderTheMeadowsOwnSunTheDiscStandsLowInTheFrame()
         {
-            //The meadow's dome stands its sun 48 degrees up, and the frame of a lens that looks up 70 reaches down to about 46:
-            //so the disc is in the picture, low at its foot, and what is promised about this shot's look is promised with it
-            //there (the docs say so). A flatter dome's sun, or a steeper CROWN_PITCH, would leave it out.
+            //The meadow's sun stands CROWN_PITCH less 22 degrees up, and the frame reaches down to 23.6 under the pitch: so the
+            //disc is in the picture, low at its foot, and what is promised about this shot's look is promised with it there
+            //(the docs say so). A lower sun, or a steeper CROWN_PITCH, would leave it out: move the two together.
             Vector3 sun = MeadowSun();
-            Assert.Equal(48f, MathHelper.ToDegrees(MathF.Asin(sun.Y)), 1);
 
             int towards = 0, inFrame = 0;
             float highest = -1f, lowest = 1f;
@@ -805,14 +802,12 @@ namespace BS3D.Tests
                 lowest = MathF.Min(lowest, y);
             }
 
-            //In the rest the first stand was not clear and the lens is a step or more round the trunk, the sun off to a side
-            Assert.True(towards >= HILL_ROLLS * 3 / 4, $"the lens looked towards the sun in only {towards} of {HILL_ROLLS} layouts");
+            //All of them as the layouts stand: a tree with no clear stand on that side gives way to the next
+            Assert.True(towards >= HILL_ROLLS * 39 / 40, $"the lens looked towards the sun in only {towards} of {HILL_ROLLS} layouts");
 
-            //Looking towards it (391 of 400 as the layouts stand), the disc's middle is in the frame's lowest seventh in 355
-            //and just under its edge in the rest, 0.05 of the frame's half height at the most: a hillside that tips the view
-            //down lifts it, one that tips it up puts it on the edge
-            Assert.True(inFrame >= towards * 17 / 20, $"the sun's disc is in the frame in {inFrame} of the {towards} layouts that look towards it");
-            Assert.True(highest < -0.65f && lowest > -1.1f, $"the sun's disc stands {lowest:F2} to {highest:F2} up the frame (-1 its lower edge, 1 its upper)");
+            //And at the same height in each, the stand being laid for its own ground
+            Assert.Equal(towards, inFrame);
+            Assert.True(highest < -0.85f && lowest > -0.97f, $"the sun's disc stands {lowest:F2} to {highest:F2} up the frame (-1 its lower edge, 1 its upper)");
         }
 
         [Fact]
@@ -923,14 +918,13 @@ namespace BS3D.Tests
                 Assert.NotNull(free);
 
                 PlantFigure first = TreeOf(planting, free);
-                free.Pose(0f, out Vector3 start, out _);
                 Vector2 look = Plan(LookOf(free));
-                float radius = Vector2.Distance(Plan(start), look);
 
+                //Rings of them from the trunk out past the farthest stand: the slope sets how far off each bearing's is
                 var solids = new List<PlantFigure>(planting.Figures.Solids);
-                for (int k = 0; k < 12; k++)
+                for (int k = 0; k < 12 * 6; k++)
                 {
-                    Vector2 at = look + IntroGround.Heading(k * MathHelper.TwoPi / 12f) * radius;
+                    Vector2 at = look + IntroGround.Heading(k % 12 * MathHelper.TwoPi / 12f) * (3f + k / 12 * 2f);
                     solids.Add(Shrub(at.X, at.Y, TerrainMirror.Meadow(at.X, at.Y, planting.Config), 1.2f));
                 }
 

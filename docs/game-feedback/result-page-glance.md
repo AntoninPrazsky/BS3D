@@ -10,11 +10,11 @@ While the picture is sharp the page's camera turns on the front end's wide orbit
 
 - **Once, as the page opens** (#1300): the aim is lifted `GLANCE_HEIGHT` (28 units) over `GLANCE_RISE` (3.2 s), held for `GLANCE_HOLD` (3.2 s) and taken back the same way. The lens widens by `GLANCE_FOV_WIDEN_DEGREES` on the lift's own smoothstep, so the pitch stays comfortable and most of the burst zone stays in shot; the price is that the highest shells leave the top of the frame.
 - ⚠ **Do not lift further to catch the high shells.** Lifted 46 units on a 60 degree lens the pitch was 52 degrees at the top, which puts the frame's top edge at 82 degrees ("as if we had fallen on our backs"); the orbit's own pitch at rest is under 4 degrees, so it is the glance and only the glance. A 1.6 s rise read the same way; the rise was doubled.
-- **It begins only with something in the air** (`Fireworks.Active`): a camera that pitches up at an empty sky reads as a fault. ⚠ Once begun it is flown to its end. It used to come round every 12.7 s and to be dropped the moment the last shell died, which was a fall of 35 degrees in one frame.
+- **It begins only with something in the air** (`VictoryCelebration.Active`: the fireworks, or a scene's own show): a camera that pitches up at an empty sky reads as a fault. ⚠ Once begun it is flown to its end. It used to come round every 12.7 s and to be dropped the moment the last shell died, which was a fall of 35 degrees in one frame.
 - **Folded into the orbit's target before the release blend**, so the first seconds, while the page is still easing off the gun's pose, are not yanked upward too.
 - Smoothstep at both ends: a linear rise starts with a lurch, which reads as the frame being dragged rather than somebody looking.
 
-The fireworks themselves are in [The victory fireworks](victory-fireworks.md).
+The fireworks themselves are in [The victory fireworks](victory-fireworks.md). ⚠ The big top's show is timed to this look up ([A won level](../scenes/circus.md#a-won-level-1401)): its crown is in the frame from about 3.4 to 8 s of the show, and a change to `GLANCE_RISE` or `GLANCE_HOLD` moves that under it.
 
 ## The wandering lens (#1300)
 

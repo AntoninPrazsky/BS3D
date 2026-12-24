@@ -78,18 +78,20 @@ namespace BS3D.Tests
         }
 
         /// <summary>
-        /// Help's odd balls on the phone (#1183): the cluster's ten kinds in two rows of five, and the cannon's two with the dead
-        /// weight in one row more, so the three rows fit the X300's height with the panel beside them.
+        /// Help's odd balls on the phone (#1183): the cluster's kinds in rows of up to five, and the cannon's two with the dead
+        /// weight in one row more. Three rows fit the X300's height with the panel beside them, and there are never more, with
+        /// the kinds the campaign places and with every kind there is (<see cref="OddBallCopy.Waiting"/>).
         /// </summary>
         [Fact]
-        public void The_odd_balls_stand_in_three_rows_of_five()
+        public void The_odd_balls_never_stand_in_more_than_three_rows()
         {
             int cluster = 0, apart = 1;
             foreach (OddBallCopy.Entry entry in OddBallCopy.Entries)
                 if (entry.InGun) apart++;
                 else cluster++;
 
-            Assert.Equal(3, WideMenuLayout.Rows(cluster, WideMenuLayout.ODD_BALL_COLUMNS) + WideMenuLayout.Rows(apart, WideMenuLayout.ODD_BALL_COLUMNS));
+            foreach (int held in new[] { cluster, cluster + OddBallCopy.Waiting.Length })
+                Assert.InRange(WideMenuLayout.Rows(held, WideMenuLayout.ODD_BALL_COLUMNS) + WideMenuLayout.Rows(apart, WideMenuLayout.ODD_BALL_COLUMNS), 1, 3);
         }
 
         private static void AssertFingerTall(int designUnits, string what)

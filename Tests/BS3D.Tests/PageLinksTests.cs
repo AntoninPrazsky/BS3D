@@ -35,10 +35,20 @@ namespace BS3D.Tests
             Assert.True(Uri.TryCreate(link.Address, UriKind.Absolute, out Uri address), $"{name}: {link.Address} is no address");
             Assert.Equal(Uri.UriSchemeHttps, address.Scheme);
 
-            //A name may stand before the address ("ACE Music: acemusic.ai"), and nothing after it
+            //A name may stand before the address ("ACE Music: acemusic.ai"), and nothing after it. A leading "www." and a
+            //closing slash are left out of the words, as a player leaves them out when typing it
             string shown = link.Address["https://".Length..].TrimEnd('/');
+            if (shown.StartsWith("www.", StringComparison.Ordinal)) shown = shown["www.".Length..];
             Assert.True(link.Shown == shown || link.Shown.EndsWith(": " + shown, StringComparison.Ordinal),
                 $"{name} shows \"{link.Shown}\" and opens {link.Address}");
+        }
+
+        [Fact]
+        public void The_BepuPhysics_logo_opens_its_authors_site()
+        {
+            //The owner's choice over the library's repository (#1399, 2026-12-23)
+            Assert.Equal("https://www.bepuentertainment.com/", PageLinks.BepuPhysics.Address);
+            Assert.Equal("bepuentertainment.com", PageLinks.BepuPhysics.Shown);
         }
 
         [Fact]

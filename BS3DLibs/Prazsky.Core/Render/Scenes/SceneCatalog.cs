@@ -71,9 +71,12 @@ namespace Prazsky.Core.Render
         /// <summary>See <see cref="SceneCatalog.AnimatesLightRig"/>.</summary>
         public bool AnimatedRig { get; }
 
+        /// <summary>See <see cref="SceneCatalog.CelebratesItself"/>.</summary>
+        public bool OwnCelebration { get; }
+
         /// <summary>A row. Flags left out are false; only the few kinds that are something say so.</summary>
         public SceneInfo(SceneKind kind, string displayName, string parseKey, string[] aliases = null,
-            bool replacesSky = false, bool solidTerrain = false, bool animatedRig = false)
+            bool replacesSky = false, bool solidTerrain = false, bool animatedRig = false, bool ownCelebration = false)
         {
             Kind = kind;
             DisplayName = displayName;
@@ -82,6 +85,7 @@ namespace Prazsky.Core.Render
             ReplacesSky = replacesSky;
             SolidTerrain = solidTerrain;
             AnimatedRig = animatedRig;
+            OwnCelebration = ownCelebration;
         }
     }
 
@@ -142,7 +146,8 @@ namespace Prazsky.Core.Render
             new(SceneKind.Grid, "Grid", "grid", aliases: new[] { "tron" }, replacesSky: true, solidTerrain: true),
             //The big top (#690): the canvas is its sky and the sawdust its ground, so it is in both families, the
             //Moon's and the Grid's way. "bigtop" as well, which is what the owner called it ("šapitó").
-            new(SceneKind.Circus, "Big Top", "circus", aliases: new[] { "bigtop" }, replacesSky: true, solidTerrain: true),
+            new(SceneKind.Circus, "Big Top", "circus", aliases: new[] { "bigtop" }, replacesSky: true, solidTerrain: true,
+                ownCelebration: true),
         };
 
         //Every parse key and alias, built once by Check. Case-insensitive: the switch it replaced lowercased its input.
@@ -309,5 +314,14 @@ namespace Prazsky.Core.Render
         /// derive it once per scene switch. Only the aurora's, since #462.
         /// </summary>
         public static bool AnimatesLightRig(SceneKind kind) => ROWS[(int)kind].AnimatedRig;
+
+        /// <summary>
+        /// True for a scene that celebrates a won level itself, with its own lights and particles, in place of the host's
+        /// fireworks (#1401): the scenes with a roof, where a shell has no sky to burst in. Asked of the scene that is DRAWN
+        /// and never of the chapter, because the scene can be changed in Settings. A row that says so needs a backdrop with a
+        /// show (<c>Backdrop.CelebrationSeconds</c>), and <see cref="SceneRenderer"/> refuses to start where the two
+        /// disagree. The Potato path has no backdrop to put one on and keeps the fireworks in every scene.
+        /// </summary>
+        public static bool CelebratesItself(SceneKind kind) => ROWS[(int)kind].OwnCelebration;
     }
 }

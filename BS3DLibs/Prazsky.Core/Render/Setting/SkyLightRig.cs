@@ -58,7 +58,7 @@ namespace Prazsky.Core.Render
 
         /// <summary>
         /// The sun a scene with <b>no dome to read one off</b> keeps — the single direction all eighteen skies
-        /// shared until #220 gave each its own (<see cref="SkyDome.SunDirection"/>). The sky-replacing
+        /// shared until #220 gave each its own (<see cref="SkyDome.SunDirectionOver"/>). The sky-replacing
         /// scenes (<see cref="SceneRenderer.ReplacesSky"/>) take it unless they state a sun of their own: they draw no dome at all, and letting the
         /// level's sky byte swing their sun would walk the Moon's Earth through its phases and slide the
         /// planet's terminator across its face on nothing but which palette a hidden dome happens to carry.
@@ -77,7 +77,8 @@ namespace Prazsky.Core.Render
         /// The sun's direction as the shaders want it — one direction for the whole scene, unlike
         /// <see cref="KeyLightPosition"/>, whose direction fans out from a point forty units away. The cloud
         /// shadow, the drawn sun disc and every scene shader read this one, and since #220 it is the dome's
-        /// own (<see cref="DOMELESS_SUN_DIRECTION"/> where the scene has no dome). It starts at that shared
+        /// own, at the height the scene stands it (<see cref="SkyDome.SunDirectionOver"/>;
+        /// <see cref="DOMELESS_SUN_DIRECTION"/> where the scene has no dome). It starts at that shared
         /// direction so a caller reading it before its first <see cref="SetSky"/> gets what every caller got
         /// before there was anything to follow.
         /// </summary>
@@ -87,7 +88,15 @@ namespace Prazsky.Core.Render
         /// Cached rather than recomputed per renderer per call, which is what every executable did.</summary>
         public Vector3 KeyLightPosition { get; private set; } = DOMELESS_SUN_DIRECTION * KEY_LIGHT_DISTANCE;
 
-        //The dome's own sun, kept because Derive() runs again on every overcast step and the dome is only
+        /// <summary>
+        /// An instrument's pin: the height in degrees the dome's sun stands at instead of the scene's own, on the dome's
+        /// bearing, from the next <see cref="SetSky"/> (the Testbed's <c>sunheight=</c>, #1340). Null, which is what the
+        /// Game and the map editor leave it at, takes the scene's. A scene that states a sun of its own, or has no dome, is
+        /// not moved.
+        /// </summary>
+        public float? SunElevationPin { get; set; }
+
+        //The dome's sun over the scene, kept because Derive() runs again on every overcast step and the dome is only
         //handed over by SetSky.
         private Vector3 _domeSunDirection = DOMELESS_SUN_DIRECTION;
 
@@ -112,6 +121,10 @@ namespace Prazsky.Core.Render
         //The wall clock an animated scene rig was last stepped to (StepSceneLight). Kept so a SetSky or an
         //overcast step in between re-derives the scene's rig at the same moment rather than at zero.
         private float _sceneClock;
+
+        //Whether the last step found the scene's own celebration on (StepSceneLight): the step after it ends has to re-derive the
+        //rig once more, or the scene stays at whatever light the show was stopped at
+        private bool _celebrated;
 
         /// <param name="sceneRenderer">The scene renderer whose <c>TryGetLightRig</c> is consulted, or null for
         /// a caller with no scenes. All three executables have one, the map editor included — a level sets its
@@ -234,7 +247,7 @@ namespace Prazsky.Core.Render
 
             ZenithLinear = ColorSpace.SrgbToLinear(sky.ZenithColor);
             HorizonLinear = ColorSpace.SrgbToLinear(sky.HorizonColor);
-            _domeSunDirection = sky.SunDirection;
+            _domeSunDirection = sky.SunDirectionOver(scene, SunElevationPin);
 
             for (int i = 0; i < FAR_SKY_STEPS; i++)
                 FarSky[i] = sky.DrawnLinearAt(FarSkyDirectionY(i));
@@ -278,7 +291,8 @@ namespace Prazsky.Core.Render
         /// Steps a scene rig that moves with time — the aurora's, whose back light follows its curtains' breath (#963,
         /// <see cref="SceneRenderer.AnimatesLightRig"/>) — and says whether the rig changed. Call it every
         /// frame; when it returns true, push the rig to the renderers again exactly as after
-        /// <see cref="SetSky"/>. For every other scene it is one static test and returns false.
+        /// <see cref="SetSky"/>. A scene's own celebration of a won level (#1401, <see cref="SceneCelebration"/>) moves its rig
+        /// too, for as long as it runs and one step after. For every other scene it is two tests and returns false.
         /// <para>
         /// <b>A bool rather than a re-push in here</b>, because which renderers take part is each caller's
         /// (see the class doc), and because the scene steps its rig rather than sliding it: the answer is
@@ -290,8 +304,10 @@ namespace Prazsky.Core.Render
         /// drawn on, or the island's light and the sky above it fall out of step.</param>
         public bool StepSceneLight(float wallClock)
         {
-            if (!SceneRenderer.AnimatesLightRig(_scene)) return false;
+            bool celebrating = _sceneRenderer?.Celebration.RunsIn(_scene) == true;
+            if (!SceneRenderer.AnimatesLightRig(_scene) && !celebrating && !_celebrated) return false;
 
+            _celebrated = celebrating;
             _sceneClock = wallClock;
 
             Vector3 key = KeyTint, back = BackTint, sky = SkyAmbient, ground = GroundAmbient;

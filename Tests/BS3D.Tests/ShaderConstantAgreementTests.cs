@@ -53,6 +53,9 @@ namespace BS3D.Tests
             ("Flame.fx", "SavannaBackdrop.cs"),
             ("Cavern.fx", "CavernBackdrop.cs"),
             ("Circus.fx", "CircusBackdrop.cs"),
+            ("Circus.fx", "CircusCelebration.cs"),
+            ("CircusShow.fx", "CircusShowParticles.cs"),
+            ("CircusShow.fx", "CircusBackdrop.cs"),
             ("Circus.fx", "Game/Effects/CircusLanding.cs"),
             ("Sea.fx", "SeaBackdrop.cs"),
             ("Sea.fx", "SeaSwell.cs"),
@@ -105,6 +108,7 @@ namespace BS3D.Tests
             ("Clouds.fxh", "float2 CloudHash22(", "ShaderMath.cs", HASH22),
             ("Noise.fxh", "float2 NoiseHash22(", "ShaderMath.cs", HASH22),
             ("StormClouds.fx", "float2 StormCellOffset(", "StormBackdrop.cs", "private Vector2 StormCellPosition("),
+            ("Circus.fx", "float RingLight(", "CircusCelebration.cs", "public float RingPulse("),
         };
 
         //A figure written in code: 33.33, 0.1031f, 2f, 1e-10

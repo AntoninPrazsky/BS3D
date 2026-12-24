@@ -77,9 +77,9 @@ namespace BS3D
 
         /// <summary>
         /// What a note says about where it was written: the build, the machine's renderer and size, the scene and
-        /// quality, whether the boards are on, and the level the player is in and the recording its theme is playing
-        /// when there are those. Nothing that names
-        /// the player or the machine: no paths, no user name, no address.
+        /// quality, whether the boards are on, and the level the player is in when there is one. Not the music: the level
+        /// says which recording is its own (#1403). Nothing that names the player or the machine: no paths, no user name,
+        /// no address.
         /// </summary>
         private JsonObject NoteContext()
         {
@@ -104,9 +104,6 @@ namespace BS3D
                 context["dpiAware"] = aware;
             }
             if (HasSession) _gameplayScreen.DescribeForNote(context);
-            //The recording the level's theme is playing (#824): a family rotates through its recordings, so a note about
-            //the music can be traced to one only with this
-            if (Music?.SoundingRecording is string recording) context["music"] = recording;
             return context;
         }
 

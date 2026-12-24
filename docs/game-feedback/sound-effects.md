@@ -146,6 +146,15 @@ The celebration's sounds are the three baked here (the launch, the burst, a part
 - The popper is deliberately close and dry where the shells are big and wet, which is what makes the shells read as distant.
 - A firework's sound is **placed** by the hardware; its distance term stays near-flat, because a firework *is* far away and rolling it off like a landing makes every burst a whisper.
 
+### The big top's celebration (#1401)
+
+The tent's [own show](../scenes/circus.md#a-won-level-1401) has two sounds and none of the fireworks': the jets of cold sparks (`PlaySparkJets`, 2.4 s, for as long as they burn) and the crown's puff of confetti (`PlayConfettiPuff`, 0.9 s, once a round). `CircusShowSynth`, pure arithmetic with tests. The backdrop says **when** (`CelebrationCue`, seconds of the show's clock) and `VictoryCelebration` plays them, so a show that is stopped makes no further sound.
+
+- ⚠ **A sizzle is noise, and noise is where hiss comes from.** What says "sparks" is therefore the grain, 230 short crackles a second between 700 and 2600 Hz over a bed at 420-1900 Hz, and not a bright top, which three low-passes at 2.6 kHz take off.
+- **The puff is a breath**: noise under a low-pass that closes from 1700 to 480 Hz, over a thump at 210 to 120 Hz that is only its weight.
+- **Under the fanfare, which owns the moment**: `SPARK_JETS_VOLUME` 0.42, `CONFETTI_PUFF_VOLUME` 0.55. Unplaced: the jets stand all round the tub, and the crown is straight overhead.
+- **Checked by `CircusShowSynthTests`**: 94.6 % of the jets' energy and 88.3 % of the puff's at 300-4000 Hz, 0.01 % and 0.65 % above 5 kHz; the jets even while they burn, fading after, and exactly as long as the show burns them.
+
 ### The weather's one-shots (#219, #223)
 
 The storm's **thunder** and the volcano's **boom** are baked in `ProceduralAudio` and fired by `Game/Audio/SceneEventSounds.cs`, ticked from `BS3DGame.Update` right after the bed. They are the first sounds that answer nothing the player did; the design and figures are in "The storm" in `docs/scenes.md`.
@@ -157,7 +166,7 @@ The storm's **thunder** and the volcano's **boom** are baked in `ProceduralAudio
 
 ## The recordings (#482)
 
-Seven effects are generated recordings: the shot, a landing, a release, the firework's burst, the ceiling's red step (#500) and its blue step (#726), and the line's cut (#434). They are Stable Audio 3 Small-SFX renders the owner chose by ear (the blue step by measurement, awaiting his ear), written to `Game/Sfx/<name>.ogg` by `Tools/MusicBake --sfx <wav> <name>` (mono, peak 0.9, the tracks' encoder, decoded straight back through `OggTrack` to prove the length) and loaded by `ProceduralAudio` at startup. The pipeline (`C:\Users\panrd\AI\sfx`, outside the repository; every render's prompt and seed in a sidecar) and its scripts are in `Tools/Generation` and the `local-ai` skill.
+Seven effects are generated recordings: the shot, a landing, a release, the firework's burst, the ceiling's red step (#500) and its blue step (#726), and the net's cut (#434). They are Stable Audio 3 Small-SFX renders the owner chose by ear (the blue step by measurement, awaiting his ear), written to `Game/Sfx/<name>.ogg` by `Tools/MusicBake --sfx <wav> <name>` (mono, peak 0.9, the tracks' encoder, decoded straight back through `OggTrack` to prove the length) and loaded by `ProceduralAudio` at startup. The pipeline (`C:\Users\panrd\AI\sfx`, outside the repository; every render's prompt and seed in a sidecar) and its scripts are in `Tools/Generation` and the `local-ai` skill.
 
 - **A file goes through its bake's own law and voices.** A report takes the same `Loudness` its bake uses (the shot at 0.27 RMS, the burst at `BURST_TARGET_RMS`), **not** the bomb's compressor: that had left the burst 12 dB under the bake it replaced (-22.9 dBFS against -10.5) and the owner heard the launch's whoosh over it (#498). The release is peak-normalised to 0.9 as its bake is. Every one is then placed by the same `VoiceRing`s, the same distance law and pitch jitter, so nothing in the mix moved but the timbre.
 - **The landing keeps its colour ladder by resampling**: the one file is played 2^((type - 7)/6) times faster per colour times the material's `PitchScale`. What a file cannot carry is #314's per-material ring, partials and sub: the trade a recording makes.

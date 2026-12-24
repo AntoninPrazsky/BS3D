@@ -942,6 +942,12 @@ namespace Prazsky.Core.Render
             _backdrops[(int)SceneKind.Circus] = _circus;
             backdropBuilt?.Invoke(SceneKind.Circus);
 
+            //A row of the catalog that promises a show nobody draws would leave a win with neither the show nor the
+            //fireworks, and a show the catalog does not know would never be begun: refused here, at every start
+            foreach (SceneInfo row in SceneCatalog.All)
+                if (row.OwnCelebration != (BackdropFor(row.Kind)?.CelebrationSeconds(false) > 0f))
+                    throw new InvalidOperationException($"SceneCatalog and {row.Kind}'s backdrop disagree about whether the scene celebrates a won level itself.");
+
             //Last, because it needs every effect above to exist: the one list of everything that reads the
             //sun's shadow map (#471).
             RegisterShadowReceivers();
@@ -1307,8 +1313,8 @@ namespace Prazsky.Core.Render
 
         /// <summary>
         /// A unit direction from elevation above the horizon and azimuth from +Z towards +X, both in
-        /// degrees — <see cref="SkyDome"/>'s own <c>SUNS</c> convention (see its <c>DomeNumber</c> setter),
-        /// reused here so Mars's moons are placed the same designer-facing way a dome's sun is.
+        /// degrees — <see cref="SkyDome"/>'s own <c>SUNS</c> convention, which reads its sun through this
+        /// (<see cref="SkyDome.SunDirectionOver"/>), so Mars's moons are placed the same designer-facing way a dome's sun is.
         /// </summary>
         internal static Vector3 DirectionFromElevationAzimuth(float elevationDegrees, float azimuthDegrees)
         {
@@ -1597,6 +1603,27 @@ namespace Prazsky.Core.Render
         /// at Low, whose land is its ground alone. The chapter intro shoots the village only where it stands (#1127).
         /// </summary>
         public bool VolcanoCountryDrawn => _volcano.CountryDrawn;
+
+        /// <summary>
+        /// The clock of a scene's own celebration of a won level (#1401): the host steps it once a frame, stops it when a level is
+        /// built or torn down, and asks it whether anything is still going on.
+        /// </summary>
+        public SceneCelebration Celebration => _services.Celebration;
+
+        /// <summary>
+        /// Begins <paramref name="scene"/>'s own celebration of a won level, and says whether it has one
+        /// (<see cref="SceneCatalog.CelebratesItself"/>): a host that is told false sets off its fireworks.
+        /// </summary>
+        /// <param name="scene">The scene that is drawn, which a player can change in Settings.</param>
+        /// <param name="grand">Whether the win finished a chapter.</param>
+        public bool BeginCelebration(SceneKind scene, bool grand)
+        {
+            if (!SceneCatalog.CelebratesItself(scene)) return false;
+
+            Backdrop backdrop = BackdropFor(scene);
+            _services.Celebration.Begin(scene, backdrop.CelebrationSeconds(grand), grand, backdrop.CelebrationCues(grand));
+            return true;
+        }
 
         /// <summary>The big top's real lights (#690): the footlights on the curb that light the island's drum, then the pools
         /// the three island spots throw on its cap - how many, where each is and its colour now, and how far it reaches.
@@ -2042,7 +2069,7 @@ namespace Prazsky.Core.Render
                 _sunShadowMap = new SunShadowMap(_graphicsDevice, size);
             }
 
-            _sunShadowMap.Fit(centre, sunDirection, shadows.Extent, yMin, yMax);
+            _sunShadowMap.Fit(centre, sunDirection, shadows.Extent, yMin, yMax, BackdropFor(scene)?.WholeThrow == true);
 
             _graphicsDevice.SetRenderTarget(_sunShadowMap.Target);
             _graphicsDevice.Clear(Color.White);

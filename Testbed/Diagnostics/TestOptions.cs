@@ -401,6 +401,12 @@ namespace Testbed.Diagnostics
         /// </summary>
         public bool? CeilingShadowCasting { get; private set; }
 
+        /// <summary>
+        /// <c>sunheight=&lt;degrees&gt;</c>: the height the dome's sun stands at, over the scene's own (#1340,
+        /// <see cref="Prazsky.Core.Render.SkyLightRig.SunElevationPin"/>). Null leaves the scene its own.
+        /// </summary>
+        public float? SunHeight { get; private set; }
+
         /// <summary><c>exposure=&lt;f&gt;</c>: the renderer's shutter speed. 0 = unset, so the default stands.</summary>
         public float Exposure { get; private set; }
 
@@ -646,6 +652,7 @@ namespace Testbed.Diagnostics
                 //whatever level or map path had already been parsed with the literal text "ballshadow=0".
                 else if (arg.StartsWith("ballshadow=", StringComparison.OrdinalIgnoreCase)) options.BallShadowCasting = arg.Substring("ballshadow=".Length) is not ("0" or "false" or "off");
                 else if (arg.StartsWith("glassshadow=", StringComparison.OrdinalIgnoreCase)) options.CeilingShadowCasting = arg.Substring("glassshadow=".Length) is not ("0" or "false" or "off");
+                else if (arg.StartsWith("sunheight=", StringComparison.OrdinalIgnoreCase) && TryParseSunHeight(arg.Substring("sunheight=".Length), out float? sunHeight)) options.SunHeight = sunHeight;
                 else if (arg.StartsWith("exposure=", StringComparison.OrdinalIgnoreCase) && float.TryParse(arg.Substring("exposure=".Length), NumberStyles.Float, CultureInfo.InvariantCulture, out float parsedExposure)) options.Exposure = parsedExposure;
                 else if (arg.StartsWith("scene=", StringComparison.OrdinalIgnoreCase)) options.Scene = arg.Substring("scene=".Length);
                 else if (arg.StartsWith("sceneseed=", StringComparison.OrdinalIgnoreCase)
@@ -744,6 +751,17 @@ namespace Testbed.Diagnostics
             }
 
             return members;
+        }
+
+        /// <summary><c>sunheight=</c>'s value: degrees over the horizon, 1 to 89, or <c>scene</c>, the scene's own (null).</summary>
+        public static bool TryParseSunHeight(string text, out float? degrees)
+        {
+            degrees = null;
+            if (text.Equals("scene", StringComparison.OrdinalIgnoreCase)) return true;
+            if (!float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out float parsed) || !(parsed >= 1f && parsed <= 89f)) return false;
+
+            degrees = parsed;
+            return true;
         }
 
         //The volcano's layers (#540), the aurora's (#1027), the cavern's (#1029), the meadow's (#1028), the mountain's (#1035), the

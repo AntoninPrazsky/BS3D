@@ -1,6 +1,6 @@
 # Privacy
 
-What Bubble Shooter 3D sends over the internet, where it is kept and how to remove it. Last changed on 23 December 2026.
+What Bubble Shooter 3D sends over the internet, where it is kept and how to remove it. Last changed on 24 December 2026.
 
 **In short:** the game sends nothing until you give it a nickname, turn online scores on or send the author a note. With online scores on it sends your scores, under that nickname, and counts of how each level is played, which carry no name, to one server run by the game's author. **Remove scores** in the game's Settings deletes your scores.
 
@@ -10,7 +10,7 @@ The game and its score server are made and run by one person, Antonín Pražský
 
 The score server runs locally, on the author's own hardware, at `scores.winphonew.eu`. Requests reach it through Cloudflare, which sees the network address they come from, as the network in front of any website does.
 
-To reach the author, write to <bs3d@winphonew.eu>. A note sent from the game with **Write to the Author** reaches the author too, but it carries no address to answer to.
+To reach the author, use **Write to the Author** in the game, or send an e-mail to <bs3d@winphonew.eu>.
 
 ## Nothing is sent until you say so
 
@@ -42,7 +42,7 @@ The benchmark in Extras runs only with online scores on. A finished run sends it
 
 ## Notes to the author
 
-**Write to the Author**, in the pause menu, About and Extras, sends what you typed (at most 1,000 characters) and, unless you untick it, a picture of the game at that moment. With them goes where in the game you were: the game's version, the operating system, the graphics card, the window's size, the display's scale, the quality setting, whether online scores are switched on, the scene, the music and the level, with the shots, score and time so far. No file path, computer user name or network address is in any of it.
+**Write to the Author**, in the pause menu, About and Extras, sends what you typed (at most 1,000 characters) and, unless you untick it, a picture of the game at that moment. With them goes where in the game you were: the game's version, the operating system, the graphics card, the window's size, the display's scale, the quality setting, whether online scores are switched on, the scene and the level, with the shots, score and time so far. No file path, computer user name or network address is in any of it.
 
 Pressing Send is the consent for that one note, whether online scores are on or off. If the server cannot be reached, the note waits on your machine and goes the next time the game starts or you send another. If the game holds a nickname of yours (you gave it one and have not removed your scores), the note carries your player id and nickname. The server adds when the note arrived and the hashed network address. Notes are read by the author alone and are never shown to anyone else.
 

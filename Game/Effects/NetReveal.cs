@@ -3,21 +3,21 @@ using System;
 namespace BS3D.Effects
 {
     /// <summary>
-    /// How the floor net is shown to a player who is not in danger from it (#933): the red line is the one rule a level can be
-    /// lost on and, until the cluster is near it, nothing on screen is red, so two things light it for the telling and not for
+    /// How the floor net is shown to a player who is not in danger from it (#933): the net is the one rule a level can be
+    /// lost on and, until the cluster is near it, nothing on screen shows it, so two things light it for the telling and not for
     /// the warning. Pure rules over floats, no device: the session steps it once a frame and reads what to draw.
     /// <para>
-    /// <b>The reveal.</b> At the start of every level from the one the line's card is first taught on, the four emitters stand
+    /// <b>The reveal.</b> At the start of every level from the one the net's card is first taught on, the four emitters stand
     /// at rest (<c>LaserEmitterRing.RestAxis</c>), turn to the aim this level's net asks for over <see cref="SWING_SECONDS"/>,
-    /// and the net is lit for a moment and goes out, so the player knows where the line is before the first shot. The whole of
+    /// and the net is lit for a moment and goes out, so the player knows where the net is before the first shot. The whole of
     /// it is <see cref="TOTAL_SECONDS"/>, under the two seconds a fast player would grudge, and it is not waited for: the gun is
     /// the player's from the first frame, and the first shot <see cref="Skip"/>s the rest (the housings finish their turn at
     /// once, the light goes out in a tenth of a second and a net that was not lit yet never is).
     /// </para>
     /// <para>
-    /// <b>The blink.</b> While the line's card is up (<c>Tutorial.ShowsTheLine</c>) the net blinks at its real place, on
+    /// <b>The blink.</b> While the net's card is up (<c>Tutorial.ShowsTheLine</c>) the net blinks at its real place, on
     /// <see cref="BLINK_ON_SECONDS"/> and off the rest of <see cref="BLINK_PERIOD"/>: slower than the alarm's own pulse and
-    /// dark between, so it reads as a blink and not as a warning, and a word that names the red line has a red line to be
+    /// dark between, so it reads as a blink and not as a warning, and a card that names the net has a net to be
     /// pointed at. It stops when the card does.
     /// </para>
     /// <para>
@@ -119,7 +119,7 @@ namespace BS3D.Effects
         /// <summary>
         /// Steps the clocks. <paramref name="held"/> is a level not yet in the player's hands (the cluster still held for a
         /// chapter's tour, a camera takeover): the reveal waits and does not tick. <paramref name="blinking"/> is the
-        /// line's card on screen and nothing covering it.
+        /// net's card on screen and nothing covering it.
         /// </summary>
         internal void Advance(float elapsed, bool held, bool blinking)
         {

@@ -20,7 +20,7 @@ namespace BS3D.Tests
     {
         private const string STREAK = "Keep hitting to multiply your score";
         private const string BUDGET = "Clear fast for a bigger bonus";
-        private const string LINE_RULE = "Keep the cluster above the red line";
+        private const string LINE_RULE = "Keep the cluster above the net";
         private const string SEND_OFF = "Fire a ball into empty space when stuck";
 
         //The glass's card as Play begins a level: with a step every six shots, whatever the shipped level's own cadence

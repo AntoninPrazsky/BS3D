@@ -155,6 +155,11 @@ namespace BS3D.Audio
         //more step of the count, and under the victory fanfare it plays beside
         private const float NEW_BEST_VOLUME = 0.6f;
 
+        //The big top's celebration (#1401): both play under the victory fanfare, which is the point of the moment, so the jets, two
+        //seconds of texture, sit well below it and the puff, one breath, a little over the jets
+        private const float SPARK_JETS_VOLUME = 0.42f;
+        private const float CONFETTI_PUFF_VOLUME = 0.55f;
+
         private readonly SoundEffect _shoot;
 
         //The generated sound effects (#482): Sfx/<name>.ogg beside the executable, written by Tools/MusicBake --sfx from
@@ -177,6 +182,9 @@ namespace BS3D.Audio
 
         /// <summary>The barrel pressed into its stop (#811); see <see cref="AimStopSynth"/>.</summary>
         private readonly SoundEffect _aimStop;
+
+        /// <summary>The big top's celebration of a won level (#1401): its jets of cold sparks and its puffs of confetti; see <see cref="CircusShowSynth"/>.</summary>
+        private readonly SoundEffect _sparkJets, _confettiPuff;
 
         /// <summary>The last three shots (#1292); see <see cref="LastShotsSynth"/>.</summary>
         private readonly SoundEffect _lastShots;
@@ -504,6 +512,8 @@ namespace BS3D.Audio
             _aimStop = ToSoundEffect(AimStopSynth.Render(SAMPLE_RATE));
             _splash = ToSoundEffect(WaterSplashSynth.Render(SAMPLE_RATE));
             _lastShots = ToSoundEffect(LastShotsSynth.Render(SAMPLE_RATE));
+            _sparkJets = ToSoundEffect(CircusShowSynth.RenderJets(SAMPLE_RATE));
+            _confettiPuff = ToSoundEffect(CircusShowSynth.RenderPuff(SAMPLE_RATE));
             working?.Invoke();
 
             //The Cut's charge and slice (#767), each a recording when one is in Sfx and its bake otherwise
@@ -799,6 +809,21 @@ namespace BS3D.Audio
         public void PlayPartyPopper()
         {
             VoiceBudget.TryPlay(_partyPopper, 0.9f * Level * NON_SPATIAL_TRIM, NextPitch(0.08f), 0f, VoiceClass.Event, "party-popper");
+        }
+
+        /// <summary>
+        /// The big top's jets of cold sparks (#1401), for as long as they burn: a soft sizzle, unplaced because the jets stand all
+        /// round the tub and the lens among them.
+        /// </summary>
+        public void PlaySparkJets()
+        {
+            VoiceBudget.TryPlay(_sparkJets, SPARK_JETS_VOLUME * Level * NON_SPATIAL_TRIM, NextPitch(0.04f), 0f, VoiceClass.Event, "spark-jets");
+        }
+
+        /// <summary>The big top's crown letting go a puff of confetti (#1401), unplaced: it is straight overhead, and stereo has no up.</summary>
+        public void PlayConfettiPuff()
+        {
+            VoiceBudget.TryPlay(_confettiPuff, CONFETTI_PUFF_VOLUME * Level * NON_SPATIAL_TRIM, NextPitch(0.08f), 0f, VoiceClass.Event, "confetti-puff");
         }
 
         /// <summary>
@@ -3470,6 +3495,8 @@ namespace BS3D.Audio
             _aimStop?.Dispose();
             _splash?.Dispose();
             _lastShots?.Dispose();
+            _sparkJets?.Dispose();
+            _confettiPuff?.Dispose();
             _cutCharge?.Dispose();
             _toolDisarm?.Dispose();
             _cutSlice?.Dispose();

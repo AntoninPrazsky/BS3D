@@ -66,8 +66,8 @@ namespace BS3D.Tests
         //stands under any old tree on any side of its trunk, on a different hillside every layout. What takes a low lens past
         //the limits is the ground under one layout in a hundred or more, which a dozen rolls never meet: the orbit round the
         //hay bales the reel had until #1339 jumped at 260 u/s³ over a crease of the cut field on roll 52 and tilted the view
-        //at 20.6 and 21.0 degrees a second on a hillside on rolls 498 and 938. The crown's worst over these are 26 u/s³ and 1.2,
-        //and 71 and 1.1 with the old trees out on the hills, where the real planting stands most of them.
+        //at 20.6 and 21.0 degrees a second on a hillside on rolls 498 and 938. The crown's worst over these are 53 u/s³ and 3.6,
+        //and 13 and 2.7 with the old trees out on the hills, where the real planting stands most of them.
         private const int ORBIT_ROLLS = 1000;
 
         //What drone footage is, in world units and degrees per second (see the class remarks). (internal: MeadowLandingTests
