@@ -20,8 +20,8 @@ namespace BS3D.Audio
     /// the owner's ask of about ten recordings a chapter, every chapter its own. Now every <c>*.ogg</c> in the
     /// folder belongs to the family its name starts with (<c>ember.ogg</c> and <c>ember-punk-03.ogg</c> are both
     /// <c>ember</c>'s), a level's <c>music</c> string names a family — or one recording by its file's stem, which
-    /// pins it — and a family with more than one recording rotates through them, one per level opening, exactly
-    /// as Ember's slot did. A new family is a set of files and a name in <c>Tools/LevelGen</c>; nothing here
+    /// pins it — and a family with more than one recording gives each level of its chapter the one at its place
+    /// (<see cref="RecordingChoice"/>, #1200). A new family is a set of files and a name in <c>Tools/LevelGen</c>; nothing here
     /// counts them, and <see cref="MusicTheme"/> is the About page's catalogue of the procedural pieces only.
     /// </para>
     /// <para>
@@ -155,11 +155,9 @@ namespace BS3D.Audio
         /// One family of recordings (#486): the files that share a name before the first dash, the family's own
         /// bare file first and then its variants in name order, each decoded on demand into <see cref="Loads"/>
         /// (null until asked for; a task that finished with null is a file that could not be read, already logged).
-        /// <see cref="Next"/> is which recording the next chain head plays. <b>A level states it</b> (#1200): its place in
-        /// its chapter, modulo the family's count (<see cref="SetTheme(string, int, int)"/>), so each level of a chapter
-        /// plays its own recording and always the same one, a retry and a level picked out of order included. It still
-        /// moves on by one every time a head is built, which is all that decides it where nothing states it: the Settings
-        /// row's family and a level outside any set.
+        /// <see cref="Choice"/> is which recording the next chain head plays. <b>A level states it</b> (#1200): its place
+        /// in its chapter (<see cref="SetTheme(string, int, int)"/>), so each level of a chapter plays its own recording
+        /// and always the same one, a retry, a Continue and a level picked out of order included.
         /// <para>
         /// The counter alone decided it until #1200, moving on at every level start, retries included, and starting at the
         /// bare file on every launch: the owner heard one track twice in a chapter (his log: the Gallery's ten
@@ -172,7 +170,7 @@ namespace BS3D.Audio
             public string[] Files;
             public string[] Names;
             public Task<byte[]>[] Loads;
-            public int Next;
+            public RecordingChoice Choice;
         }
 
         private readonly Dictionary<string, Family> _families = new(StringComparer.OrdinalIgnoreCase);
@@ -291,6 +289,7 @@ namespace BS3D.Audio
                         Files = members.ToArray(),
                         Names = names,
                         Loads = new Task<byte[]>[members.Count],
+                        Choice = new RecordingChoice(members.Count),
                     };
                 }
             }
@@ -338,8 +337,8 @@ namespace BS3D.Audio
         /// The pause's music (#668): true puts the level's theme under a fade and brings the pause's own calm loop in,
         /// false the reverse. Asked every frame from the stack, like <see cref="Yielding"/>, so every way into and out
         /// of the pause — Escape, the page's Resume, a Restart, a Main Menu — reaches it without anyone remembering to
-        /// say so. The theme is only faded, never stopped, so it carries on unheard and resumes where it stood; a
-        /// Restart keeps the same chain (a retry is the same music, <see cref="SetFamily"/>) and so resumes too. The
+        /// say so. The theme is only faded, never stopped, so it carries on unheard and a Resume finds it where it stood;
+        /// a Restart and a Main Menu retire the chain, and the level's recording then starts from its top. The
         /// loop starts from its head each time: a fully faded stop rewinds it. Without the file the theme simply plays
         /// on under the pause, as it did before #668.
         /// </summary>
@@ -378,8 +377,8 @@ namespace BS3D.Audio
         /// is first a <b>recording</b> — <c>ember-punk-03</c> pins that one file, which is how a level gets music of
         /// its own — and then a <b>family</b>. <paramref name="index"/> picks when nothing is named (the level's place in
         /// its set), which is why level one still opens on Pulse. <paramref name="place"/> is the level's place in its
-        /// chapter (<c>LevelSet.PlaceInChapter</c>), which picks the named family's recording (#1200); −1 leaves the
-        /// family's own counter to pick.
+        /// chapter (<c>LevelSet.PlaceInChapter</c>), which picks the recording of whichever family plays (#1200); −1
+        /// leaves the family's rotation to pick.
         /// </summary>
         public void SetTheme(string named, int index, int place)
         {
@@ -420,7 +419,7 @@ namespace BS3D.Audio
                 Console.WriteLine($"[music] no family '{familyName}', falling back to the rotation");
             }
 
-            SetFamily(_families[Families[((index % Families.Length) + Families.Length) % Families.Length]], -1);
+            SetFamily(_families[Families[((index % Families.Length) + Families.Length) % Families.Length]], -1, place);
         }
 
         /// <summary>A family by name, rotating — the Settings row's pick (#279). An unknown name is ignored.</summary>
@@ -439,11 +438,11 @@ namespace BS3D.Audio
         {
             if (_failed) return;
 
-            //The level's own recording (#1200), stated even when the family is the one already playing: the next head
-            //built (this level's opening) reads it, and a chain that is kept (a Continue) plays on unaffected
-            if (pinned < 0 && place >= 0 && family.Files.Length > 0) family.Next = place % family.Files.Length;
+            //The level's own recording (#1200), stated even when the family is the one already playing. Every chain built
+            //from here until the next statement reads it: the level's opening, and a Continue's, which builds no level (#1407)
+            family.Choice.State(place);
 
-            //The same family again with the same pin is the same music — a retry, a Continue — and keeps its chain
+            //The same family with the same pin is the same music, so a chain still up keeps playing
             if (family == _family && pinned == _pinned) return;
 
             if (_family != null && _family != family) Array.Clear(_family.Loads);
@@ -765,9 +764,10 @@ namespace BS3D.Audio
         }
 
         /// <summary>
-        /// Builds the chain's head from the slot's next recording and starts it. Everything that reaches here is a
-        /// level opening, which is why the variant counter moves here and nowhere else. A recording still loading
-        /// (the first seconds of a session only) leaves the head unbuilt and the counter unmoved, and Update
+        /// Builds the chain's head from the family's chosen recording (<see cref="RecordingChoice"/>) and starts it. Reached
+        /// by a level's opening and by a Continue, whose chain was retired under the front end: both must get the
+        /// level's own, so a head built twice without a new statement is the same recording. A recording still loading
+        /// (the first seconds of a session only) leaves the head unbuilt and the choice unmoved, and Update
         /// retries every frame; an unreadable one is skipped for the next.
         /// </summary>
         private void Advance()
@@ -779,8 +779,8 @@ namespace BS3D.Audio
             {
                 for (int tried = 0; tried < family.Files.Length; tried++)
                 {
-                    //A pinned recording is always the one; otherwise the family's counter says which
-                    int variant = _pinned >= 0 ? _pinned : family.Next;
+                    //A pinned recording is always the one; otherwise the family's choice says which
+                    int variant = _pinned >= 0 ? _pinned : family.Choice.Head;
 
                     Task<byte[]> track = family.Loads[variant] ??= Load(family.Files[variant]);
 
@@ -796,8 +796,6 @@ namespace BS3D.Audio
                         family.Loads[following] ??= Load(family.Files[following]);
                     }
 
-                    if (_pinned < 0) family.Next = (variant + 1) % family.Files.Length;
-
                     //And every other recording of the family is let go - all but this one and the one after it (the
                     //review of #495): nothing else freed a variant once it had played, so a chapter of ten levels on one
                     //family ended up holding all ten decoded. A chain that is still sounding keeps nothing of these:
@@ -811,8 +809,11 @@ namespace BS3D.Audio
                     if (track.Result == null)
                     {
                         if (_pinned >= 0) return;   //a pinned file that cannot be read stays silent, as logged
+                        family.Choice.Skip(variant);
                         continue;
                     }
+
+                    if (_pinned < 0) family.Choice.Played(variant);
 
                     //Once per level opening, beside the "[levels] Loaded" line — the only way to tell from a log
                     //which of a family's recordings a level got. Before the voice is built rather than after it

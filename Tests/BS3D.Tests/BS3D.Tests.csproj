@@ -127,6 +127,8 @@
     <Compile Include="..\..\Game\Screens\SpaceWrap.cs" />
     <!--The order a family's recordings play in (#1270): which level of a chapter hears what, over file names alone.-->
     <Compile Include="..\..\Game\Audio\MusicOrder.cs" />
+    <!--Which recording of a family a level plays (#1200, #1407): the choice GameMusic asks, with no voice or device.-->
+    <Compile Include="..\..\Game\Audio\RecordingChoice.cs" />
     <Compile Include="..\..\Game\Screens\LevelFilePath.cs" />
     <!--A launch whose arguments are not exact starts nothing (#1280): what a person is told, which launches are runs
         nobody is at, and which level a level= names.-->
