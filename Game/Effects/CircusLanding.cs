@@ -18,7 +18,7 @@ namespace BS3D.Effects
     /// row; a curve off that line onto a circle round the arena (the shared release, <see cref="IntroLanding.Release"/>),
     /// climbing as it leaves the gap; round that circle the shorter way to the pose; and the shared turn in onto the pose
     /// (<see cref="IntroLanding.TurnIn"/>). The circle stands INSIDE the king poles' ring, between them and the pose, wherever
-    /// the pose leaves room for it (the level's own lens stands 30 out and the poles 46), and OUTSIDE it, over the front rows,
+    /// the pose leaves room for it (the chapter's first level's own lens stands 31.3 out and the poles 46), and OUTSIDE it, over the front rows,
     /// for a pose too far out; either way a pole stands no nearer it than <see cref="POLE_AIR"/>. From the entrance's bearing
     /// (200) the shorter way to the gun's (90) passes the pole at 135, which the inner circle goes by on its inside. A pose
     /// fewer than <see cref="DIRECT_TURN"/> degrees round from the entrance is reached straight off the run in.

@@ -2,6 +2,8 @@ using Prazsky.BS3D.GameStructure;
 using Prazsky.BS3D.Levels;
 using Prazsky.Core.Render;
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using static BS3D.Tools.LevelGen.CampaignSet;
 
 namespace BS3D.Tools.LevelGen
@@ -33,8 +35,8 @@ namespace BS3D.Tools.LevelGen
         //against the glass.
 
         //NO SPAN LONGER THAN SEVEN COLUMNS BETWEEN TWO ANCHORS, and it is a rule about what is LEFT. A span cut free at
-        //one end swings down and hangs from the other, and the first Tightrope's nine-column rope, let go of by one
-        //post, would have hung most of the way to the line and stayed there - a loss no player could see coming from
+        //one end swings down and hangs from the other, and a nine-column rope of the chapter's first drawing, let go of by
+        //one post, would have hung most of the way to the line and stayed there - a loss no player could see coming from
         //the shot that caused it. Seven columns and the posts' own length keep any such remnant above the line with
         //the stretch the chapter's springs give it.
 
@@ -124,37 +126,179 @@ namespace BS3D.Tools.LevelGen
         /// </summary>
         private static int PostInk(int cz) => cz & 1;
 
-        /// <summary>
-        /// A rope two cells deep and two levels tall along x between the posts, its lower level at each column out from
-        /// the middle read off <paramref name="lowAt"/> (index |cx|). Consecutive columns may step by one level only:
-        /// the two-level section is what keeps a step a same-level neighbour on either parity (the Coil's Bridge cable).
-        /// </summary>
-        private static bool HangingRope(int cx, int cz, int i, int[] lowAt)
+        //--- 1. TWINE: two hoops woven through one another, the opener -------------------------------------------
+        //In Tightrope's place since 2026-12-24 (#1389), the chapter's fourth redraw to the length target. The owner promoted it
+        //after four plays (cleared in 16, 18, 20 and 18 shots of 31): "very beautiful and original. The tension is rather lower and
+        //after a swing through the net the rescue is fairly easy. Whether the last hanging ropes are a threat depends on how
+        //long they are. Every colour is easy to aim at. I had no feeling of cleaning up. An easier level, I would put it near the
+        //start of the chapter." It was drawn for the second half: its close calls a deal are as many
+        //as Whirligig's, but a player who never looks at the line loses 6 deals of 96 to it and 18 to 20 to Whirligig.
+        //Tightrope (two posts and one rope between them) shipped with 76 balls and 7 groups, cleared in 6.
+        //
+        //TWO HOOPS AND NOTHING ELSE. Each touches the glass at two opposite crests and hangs between them in two deep swags, a
+        //quarter of a turn from the other hoop's. In an earlier drawing the hoops touched where they cross, and after the worst two
+        //cuts what was shot loose hung on as a chain of swags that no next shot brought back over the line. Here one passes outside
+        //and the other inside by turns, a free cell between, so a swag hangs from its own two ends and never from the other hoop.
+        //
+        //WHAT THE COLOURS SAY. A leg is two strands. The inner one, the KEY, runs from the glass to the foot and closes the whole
+        //cord there: the belly hangs on the two keys. The outer one, the COVER, holds only itself. The belly is five bands, by
+        //turns in the hoop's two colours. A key or an upper band shot, the swag swings down and hangs on end, 1.3 over the line
+        //at the least before the glass has stepped; the other leg's cover gone as well, it is up to 1.9 under. Then a band
+        //above the low end, or the other key, brings it back, in either of the hoop's colours.
+        //
+        //THE ENDING IS THE LEGS. One of the owner's complaints about Cymbals was that it ended in shooting white bits off the
+        //ceiling, and another earlier drawing of this level, its hoops lined in gold and its crests flat arcs along the glass, ended
+        //the same way. Nothing here lies on the glass alone: every group that touches it is a whole leg long, so the last strands
+        //still hang low. The covers are what makes it last: they are the largest groups and drop nothing but themselves, and the
+        //player who always takes the largest cut needs 20 shots, where the lined drawing took 15.
+        //
+        //NO THIRD COLOUR. The gold kept long parts hanging, and in it warm and cool ran together at the bellies. Four colours, and
+        //each has 9 groups and 123 balls.
+        //
+        //THE GLASS EVERY FIVE, NOT FOUR. Over 192 deals the drawing was not tuned on, at 31 shots (the model players LevelGen's
+        //--person was made from, on deals it does not play), the player who aims by eye loses 1 at the line, the one who takes the
+        //largest cut 7 and one who never looks at the line 9; every four shots, 12, 12 and 37, for less than one close call a deal
+        //more.
+        //THE BUDGET IS 25: three over the play probe's median clear of 22 (19 to 24; at 25 and every five 9 of 16 deals clear, 5
+        //are lost at the line and 2 run out), and seven over the 18 the owner's four clears come to.
+
+        private const byte TWINE_GRID = 19;
+        private const byte TWINE_DEPTH = 14;
+
+        //A hoop's distance from the axis, and how far out of it one hoop passes outside the other, and in of it inside
+        private const double TWINE_RADIUS = 6.3, TWINE_WEAVE = 1.5;
+
+        //A swag: half the angle it hangs through, how deep, how full its curve is (2 a parabola), and the depth of what runs
+        //along the glass on either side of it
+        private const double TWINE_SPAN = 57, TWINE_DROP = 7.8, TWINE_ROUND = 2.2, TWINE_TOP = 0.1;
+
+        //Half the cord's thickness: a leg, the belly, and along the glass (up, and across)
+        private const double TWINE_CORD = 1.0, TWINE_BELLY = 1.1, TWINE_CREST_UP = 0.6, TWINE_CREST_ACROSS = 1.05;
+
+        //How far down a leg the key and the cover reach from where the leg leaves the glass, along the cord; how far back along
+        //the glass the key begins
+        private const double TWINE_KEY = 7.9, TWINE_COVER = 6.7, TWINE_LAP = 0.8;
+
+        //What a cell of a swag is: a band of the belly (0 to 4, from one foot to the other), the key or the cover of a leg
+        private const int TWINE_BANDS = 5, TWINE_KEY_PART = 5, TWINE_COVER_PART = 6;
+
+        //The farthest a cell may stand from the axis along x or z
+        private const double TWINE_REACH = 7.5;
+
+        private static Dictionary<(int, int, int), (int Swag, int Part)> _twineCells;
+
+        private static Design Twine() => new()
         {
-            int a = Math.Abs(cx);
-            if (!RigRow(cz) || a >= lowAt.Length) return false;
-            return i == lowAt[a] || i == lowAt[a] + 1;
+            File = "Twine.json",
+            Name = "Twine",
+            Grid = TWINE_GRID,
+            Depth = TWINE_DEPTH,
+            FieldLevels = BIGTOP_FIELD_LEVELS,
+            Scene = SceneKind.Circus,
+            Sky = BIGTOP_SKY,
+            Music = MUSIC_BIGTOP,
+            Balls = BALLS_BIGTOP,
+            Softness = new SoftnessSpec { Frequency = 26f, Damping = 0.6f },
+            Shots = 25,
+            CeilingStep = 5,
+            OccupiedBlock = (x, z, i, d) => TwineCells().ContainsKey((x, z, i)),
+            BlockColour = (x, z, i) =>
+            {
+                (int swag, int part) = TwineCells()[(x, z, i)];
+
+                //The keys wear the one colour, the covers the other and the bands take turns; a hoop's second swag has them
+                //exchanged, so that two colours meet at every crest and no shot takes both sides of it
+                bool first = (part == TWINE_COVER_PART || (part < TWINE_BANDS && part % 2 == 0)) == (swag < 2);
+                return swag % 2 == 0 ? (first ? BallType.Type1 : BallType.Type9)            //red, orange
+                                     : (first ? BallType.Type3 : BallType.Type5);           //blue, cyan
+            },
+        };
+
+        /// <summary>The four swags, one drawn and turned by quarters, in the layout's own indices: 0 and 2 are the warm hoop.</summary>
+        private static Dictionary<(int, int, int), (int Swag, int Part)> TwineCells()
+        {
+            if (_twineCells != null) return _twineCells;
+
+            Dictionary<(int, int, int), (int, int)> cells = new();
+            foreach (((int x2, int z2, int k), int part) in TwineSwag())
+            {
+                (int X2, int Z2) at = (x2, z2);
+                for (int swag = 0; swag < 4; swag++, at = (-at.Z2, at.X2))
+                {
+                    //The emitter's centred offsets read backwards (Centred): twice the offset, so that a cell is whole numbers
+                    int i = TWINE_DEPTH - 1 - k, shift = i % 2;
+                    cells.Add(((at.X2 + TWINE_GRID - shift) / 2, (at.Z2 + TWINE_GRID - shift) / 2, i), (swag, part));
+                }
+            }
+
+            return _twineCells = cells;
         }
 
-        //--- 1. TIGHTROPE: the opener --------------------------------------------------------------------------
-        //Two posts and one rope between them, drawn as the catenary it settles into. Three colours: the posts red,
-        //the rope yellow at its ends and blue in the middle. The one idea the chapter teaches here is the release:
-        //shoot a post's red away and the rope swings down off the other post like a trapeze let go.
-
-        private const byte TIGHTROPE_DEPTH = 8;
-        private static readonly int[] TIGHTROPE_ROPE = { 0, 0, 1, 2 };
-
-        private static Design Tightrope() => BigTop("Tightrope", TIGHTROPE_DEPTH, shots: 20, ceilingStep: 8,
-            hz: 8f, damping: 0.6f, fieldLevels: BIGTOP_FIELD_LEVELS,
-            occupied: (cx, cz, i) =>
-                BigTopPost(cx, cz, i, -4, 2, TIGHTROPE_DEPTH) || BigTopPost(cx, cz, i, 4, 2, TIGHTROPE_DEPTH)
-                || HangingRope(cx, cz, i, TIGHTROPE_ROPE),
-            colour: (cx, cz, i) =>
+        /// <summary>
+        /// One swag, half a hoop from the middle of one crest to the middle of the next, as twice a cell's offsets from the axis
+        /// and its course counted from the glass, with what the cell is. A cell belongs to the cord by how far it stands from
+        /// its line, up and across, as a share of its thickness there.
+        /// </summary>
+        private static Dictionary<(int X2, int Z2, int K), int> TwineSwag()
+        {
+            const int N = 240;
+            double[] xs = new double[N + 1], ys = new double[N + 1], zs = new double[N + 1], ways = new double[N + 1];
+            double start = 0, end = 0;
+            for (int j = 0; j <= N; j++)
             {
-                int a = Math.Abs(cx);
-                if (a >= 4) return PostInk(cz) == 0 ? BallType.Type1 : BallType.Type9;
-                return a >= 2 ? BallType.Type7 : BallType.Type3;
-            });
+                double degrees = 180.0 * j / N - 90, a = double.DegreesToRadians(degrees);
+                double r = TWINE_RADIUS + TWINE_WEAVE * Math.Sin(2 * a);
+                xs[j] = r * Math.Cos(a);
+                ys[j] = TWINE_TOP + TWINE_DROP * Math.Max(0, 1 - Math.Pow(Math.Abs(degrees / TWINE_SPAN), TWINE_ROUND));
+                zs[j] = r * Math.Sin(a);
+                if (j > 0) ways[j] = ways[j - 1] + TwineLength(xs[j] - xs[j - 1], ys[j] - ys[j - 1], zs[j] - zs[j - 1]);
+                if (degrees <= -TWINE_SPAN) start = ways[j];
+                if (degrees <= TWINE_SPAN) end = ways[j];
+            }
+            double low = start + TWINE_KEY, high = end - TWINE_KEY;     //the belly's two ends, along the cord
+
+            Dictionary<(int X2, int Z2, int K), int> cells = new();
+            int reach = (int)(2 * TWINE_REACH);
+            for (int k = 0; k < TWINE_DEPTH; k++)
+                for (int x2 = 0; x2 <= reach; x2++)
+                    for (int z2 = -reach; z2 <= reach; z2++)
+                    {
+                        //Whole offsets on an even course, a half over on an odd one; and this swag's half of the plan alone
+                        if ((x2 & 1) != k % 2 || (z2 & 1) != k % 2 || (x2 == 0 && z2 >= 0)) continue;
+
+                        double x = x2 / 2.0, y = k * Math.Sqrt(0.5), z = z2 / 2.0;
+                        double far = double.MaxValue, dx = 0, dy = 0, dz = 0, way = 0;
+                        bool crest = false;
+                        for (int j = 0; j < N; j++)
+                        {
+                            double ax = xs[j + 1] - xs[j], ay = ys[j + 1] - ys[j], az = zs[j + 1] - zs[j];
+                            double t = Math.Clamp(((x - xs[j]) * ax + (y - ys[j]) * ay + (z - zs[j]) * az) / (ax * ax + ay * ay + az * az), 0, 1);
+                            double ex = x - xs[j] - t * ax, ey = y - ys[j] - t * ay, ez = z - zs[j] - t * az;
+                            double distance = TwineLength(ex, ey, ez);
+                            if (distance >= far - 1e-9) continue;
+                            (far, dx, dy, dz) = (distance, ex, ey, ez);
+                            way = ways[j] + t * (ways[j + 1] - ways[j]);
+                            crest = ys[j] < TWINE_TOP + 0.02;
+                        }
+
+                        bool belly = way >= low && way < high;
+                        double across = (dx * x + dz * z) / Math.Sqrt(x * x + z * z);       //outward from the axis
+                        double up = Math.Sqrt(Math.Max(0, far * far - across * across));
+                        double tall = crest ? TWINE_CREST_UP : belly ? TWINE_BELLY : TWINE_CORD;
+                        double wide = crest ? TWINE_CREST_ACROSS : tall;
+                        if (TwineLength(up / tall, across / wide, 0) >= 1) continue;
+
+                        //The key is the leg's inner strand and closes the whole cord under the cover's end
+                        double down = way < low ? way - start : end - way;
+                        cells[(x2, z2, k)] = belly ? Math.Min(TWINE_BANDS - 1, (int)((way - low) / (high - low) * TWINE_BANDS))
+                            : down > TWINE_COVER || (across <= 0 && down > -TWINE_LAP) ? TWINE_KEY_PART
+                            : TWINE_COVER_PART;
+                    }
+
+            return cells;
+        }
+
+        private static double TwineLength(double x, double y, double z) => Math.Sqrt(x * x + y * y + z * z);
 
         //--- 2. DRAPE: a drum with a cloth folded under it ------------------------------------------------------
         //In Hammock's place since 2026-12-23 (#1389), the chapter's first redraw to the length target. A hollow drum of
@@ -428,57 +572,267 @@ namespace BS3D.Tools.LevelGen
                 return core ? BallKind.Buckshot : BallKind.Normal;
             });
 
-        //--- 5. TRAPEZE: a bar on two ropes, and the flyer hanging from it ---------------------------------------
-        //The trapeze: a bar slung on two long ropes from the glass, and the flyer hanging from its middle by the hands -
-        //a gold body, blue legs. Cut a rope and the bar swings down on the other like the real thing let go; the ropes
-        //are two inks each, so it takes two shots to do.
+        //--- 5. WHIRLIGIG: four sails that swirl round an empty middle --------------------------------------------
+        //In Trapeze's place since 2026-12-24 (#1389), the chapter's fifth redraw to the length target: four striped sails, each
+        //slung from the glass by its gold hem and by a white rope from its toe. The owner promoted it after four plays (cleared in
+        //25, 22, 16 and 28 shots of 33): "the shape is very sophisticated! The tension is higher than in Twine, a piece hanging
+        //through the net is a little harder to save, but not impossible. I had no feeling of cleaning up. Aiming is harder, but
+        //not impossible. I would put it at the end of the chapter's first half." What he saw at its start, the sails bending to
+        //and fro, was the opening spring tipping them over the glass, and is mended there (ClusterStartSwing.TIP_LIMIT).
+        //Trapeze (a bar on two ropes with a flyer under it) shipped with 84 balls and 9 groups, cleared in 8, and was the one
+        //level with crates (#257): they come back after 1.0 with the other special balls (the owner, 2026-12-23).
+        //
+        //WHAT IT IS FOR. The owner dropped Cymbals, the last prototype for this place, because it had no tension, a middle that
+        //was hard to hit and an ending that was cleaning up the ceiling (levelgen-design-lessons.md, "A ball cut into hung
+        //plates"). So here the danger is the largest thing in sight: the gold hem runs down the outer edge of a sail almost to
+        //its toe, and a shot at it lets the broad end go. The sail swings down on its rope as a striped tongue beside the gun,
+        //to 1.1 under the line, and back over it; once the glass has come down it stays under. Any stripe of it but the toe, or
+        //the rope, then brings it back over (the toe's shot sends it to 1.6 under).
+        //
+        //HOW LONG A PART HANGS IS WHAT MAKES IT FAIR. The line stands 13.2 units under the top course as the level is loaded,
+        //and a sail is held at the glass at both ends, so with one end gone it reaches the line and little further: before the
+        //glass has stepped none of the 324 pairs of cuts drops anything more than 1.2 under it (1.6 on one sail hung alone),
+        //and none loses with no shot fired in answer. A part held at a low point falls by its whole length from there.
+        //
+        //ONE COLOUR, ONE MEANING. Gold is the edge and white the rope; the stripes are a warm pair on two opposite sails and a
+        //cool pair on the other two. With the ropes in gold too the middle read as a tangle, and the player who aims high met
+        //1.2 close calls a deal instead of 3.9. The yoke, the one row of gold that crosses a sail close under the glass, is
+        //what makes the hem's shot free the broad end; what stays on the glass over it is one piece of 22 balls.
+        //
+        //THE SPRING IS 24 Hz AND NOT SOFTER: hung as drawn the widest socket stands 0.050 of a ball open, the limit; an
+        //earlier drawing of the same sails read 0.079 at 20 Hz. With one hem gone it is 0.073, with all four 0.085.
+        //
+        //THE GLASS EVERY FIVE. Over 96 deals nobody tuned against, at 33 shots (the model players LevelGen's --person was made
+        //from, on deals it does not play), the player who aims by eye loses 5 at the line and the one who takes the largest cut
+        //4, with 5.7 and 3.9 close calls a deal; Maypole, at its own 36 shots and every seven, 8 and 2, with 3.6 and 1.4. One
+        //who never looks at the line loses 20. With the glass every four the first two lose 12 and 5.
+        //THE BUDGET IS 30: six over the 23 to 24 the owner's four clears come to; the play probe clears 11 of 16 deals in 25
+        //(21 to 30), loses 5 at the line and runs none out.
 
-        private const byte TRAPEZE_DEPTH = 10;
-        private const int TRAPEZE_ROPE = 3;
-        private const int TRAPEZE_BAR = 5;
+        private const byte WHIRL_GRID = 19;
+        private const byte WHIRL_DEPTH = 14;
 
-        private static bool TrapezeFlyer(int cx, int cz, int i) => RigRow(cz) && Math.Abs(cx) <= 1 && i < TRAPEZE_BAR && i >= 1;
+        //The sail's middle line: how far from the axis at the glass and at the toe, how far round, how deep
+        private const double WHIRL_OUT = 6.8, WHIRL_IN = 4.2, WHIRL_SWEEP = 124, WHIRL_DROP = 8.3;
 
-        private static Design Trapeze()
+        //Half the sail's width: on the glass, at its widest, at the toe
+        private const double WHIRL_CORNER = 2.3, WHIRL_BELLY = 2.75, WHIRL_TOE = 1.3;
+
+        //How far the sail is pitched off the bowl its line lies on, scooping outward, in degrees; half its thickness
+        private const double WHIRL_PITCH_TOP = -15, WHIRL_PITCH = -45;
+        private const double WHIRL_THICK_TOP = 0.85, WHIRL_THICK = 0.72;
+
+        //The hem's width at the glass and at the toe, and the last course it runs to: the last stripe and the toe stand clear
+        //under it, so with the rope gone either colour drops the toe
+        private const double WHIRL_HEM = 1.6, WHIRL_HEM_LOW = 1.1;
+        private const int WHIRL_HEM_END = 8;
+
+        //How far along the sail the piece reaches that stays on the glass, and its edge's slant
+        private const double WHIRL_ROOT = 0.26, WHIRL_SLANT = 0.045;
+
+        //The courses, counted from the glass, that part the stripes: the one the first ends on, then those on which each next one
+        //starts; the last is the toe
+        private static readonly int[] WHIRL_STRIPES = { 4, 5, 6, 7, 8, 10 };
+
+        //The rope: where it meets the glass (distance from the axis, bearing), how far its middle is drawn inwards, half its thickness
+        private const double WHIRL_ROPE_TOP = 2.2, WHIRL_ROPE_AT = 90, WHIRL_ROPE_IN = 1.0, WHIRL_ROPE = 0.78;
+
+        //The farthest a cell may stand from the axis along x or z
+        private const double WHIRL_REACH = 7.5;
+
+        //What a cell of a sail is: a stripe counted from the glass (0 the piece that stays on it, 6 the toe), its hem or its rope
+        private const int WHIRL_HEM_PART = 7, WHIRL_ROPE_PART = 8;
+
+        private static Dictionary<(int, int, int), (int Sail, int Part)> _whirlCells;
+
+        private static Design Whirligig() => new()
         {
-            Design design = TrapezeRig();
-
-            //THE TWO PLATFORMS (#257's crate, its first level): the boards a flyer stands on high either side of a
-            //trapeze, here two crates level with the bar and out past the field's edge. Out past it so they never stand
-            //in the cluster's own cells; level with the bar so a shot banked off the inside face comes back into the rig
-            //from the side the player is not standing on. Straight shots pass under them to the bar and the flyer.
-            design.Crates = new[]
+            File = "Whirligig.json",
+            Name = "Whirligig",
+            Grid = WHIRL_GRID,
+            Depth = WHIRL_DEPTH,
+            FieldLevels = BIGTOP_FIELD_LEVELS,
+            Scene = SceneKind.Circus,
+            Sky = BIGTOP_SKY,
+            Music = MUSIC_BIGTOP,
+            Balls = BALLS_BIGTOP,
+            Softness = new SoftnessSpec { Frequency = 24f, Damping = 0.6f },
+            Shots = 30,
+            CeilingStep = 5,
+            OccupiedBlock = (x, z, i, d) => WhirlCells().ContainsKey((x, z, i)),
+            BlockColour = (x, z, i) =>
             {
-                new CrateSpec { X = -TRAPEZE_PLATFORM_X, Y = TRAPEZE_PLATFORM_Y, Z = -0.75f, Width = 3f, Height = TRAPEZE_PLATFORM_H, Depth = 3f },
-                new CrateSpec { X = TRAPEZE_PLATFORM_X, Y = TRAPEZE_PLATFORM_Y, Z = -0.75f, Width = 3f, Height = TRAPEZE_PLATFORM_H, Depth = 3f },
-            };
+                (int sail, int part) = WhirlCells()[(x, z, i)];
+                bool even = part % 2 == 0;
+                return part switch
+                {
+                    WHIRL_HEM_PART => BallType.Type7,                                       //yellow
+                    WHIRL_ROPE_PART => BallType.Type4,                                      //white
+                    _ => sail % 2 == 0 ? (even ? BallType.Type1 : BallType.Type6)           //red, magenta
+                                       : (even ? BallType.Type3 : BallType.Type5),          //blue, cyan
+                };
+            },
+        };
 
-            return design;
+        /// <summary>The four sails, one drawn and turned by quarters, in the layout's own indices.</summary>
+        private static Dictionary<(int, int, int), (int Sail, int Part)> WhirlCells()
+        {
+            if (_whirlCells != null) return _whirlCells;
+
+            Dictionary<(int, int, int), (int, int)> cells = new();
+            foreach (((int x2, int z2, int k), int part) in WhirlSail())
+            {
+                (int X2, int Z2) at = (x2, z2);
+                for (int sail = 0; sail < 4; sail++, at = (-at.Z2, at.X2))
+                {
+                    //The emitter's centred offsets read backwards (Centred): twice the offset, so that a cell is whole numbers
+                    int i = WHIRL_DEPTH - 1 - k, shift = i % 2;
+                    cells.Add(((at.X2 + WHIRL_GRID - shift) / 2, (at.Z2 + WHIRL_GRID - shift) / 2, i), (sail, part));
+                }
+            }
+
+            return _whirlCells = cells;
         }
 
-        //Where the platforms stand, in world units from the field's floor on its axis: fourteen out (the field is seven
-        //and a half wide either side), and a little over the bar's own height - its layout level plus the field's offset,
-        //in levels of one over root two. TEN OUT WAS TOO NEAR, and the review of #690 said why by arithmetic before a
-        //capture showed it: from the low play camera at the end-on bearings, the line up to the top of the near rope
-        //crossed the near platform, which then hid the rig's top. At fourteen, and two and a half tall, that line passes
-        //under it by two units.
-        private const float TRAPEZE_PLATFORM_X = 14f;
-        private const float TRAPEZE_PLATFORM_H = 2.5f;
-        private const float TRAPEZE_PLATFORM_Y = (BIGTOP_FIELD_LEVELS - TRAPEZE_DEPTH + TRAPEZE_BAR + 1.6f) * 0.70710678f;
-
-        private static Design TrapezeRig() => BigTop("Trapeze", TRAPEZE_DEPTH, shots: 22, ceilingStep: 8,
-            hz: 7f, damping: 0.5f, fieldLevels: BIGTOP_FIELD_LEVELS,
-            occupied: (cx, cz, i) =>
-                BigTopPost(cx, cz, i, -TRAPEZE_ROPE, TRAPEZE_BAR, TRAPEZE_DEPTH) || BigTopPost(cx, cz, i, TRAPEZE_ROPE, TRAPEZE_BAR, TRAPEZE_DEPTH)
-                || (RigRow(cz) && Math.Abs(cx) <= TRAPEZE_ROPE && (i == TRAPEZE_BAR || i == TRAPEZE_BAR + 1))
-                || TrapezeFlyer(cx, cz, i),
-            colour: (cx, cz, i) =>
+        /// <summary>
+        /// One sail as twice a cell's offsets from the axis and its course counted from the glass, with what the cell is. The
+        /// middle line sweeps down a bowl; a cell belongs to the sail by how far it stands from the line along it, across the
+        /// sail and through it. The rope is a bow from the toe back to the glass inside.
+        /// </summary>
+        private static Dictionary<(int X2, int Z2, int K), int> WhirlSail()
+        {
+            const int N = 100;
+            double[][] line = new double[N + 1][];
+            double[] length = new double[N + 1];
+            for (int j = 0; j <= N; j++)
             {
-                if (TrapezeFlyer(cx, cz, i)) return i >= 3 ? BallType.Type7 : BallType.Type3;
-                if (i > TRAPEZE_BAR + 1)
-                    return PostInk(cz) == 0 ? BallType.Type4 : BallType.Type11;
-                return Math.Abs(cx) >= 2 ? BallType.Type1 : BallType.Type9;
-            });
+                double t = j / (double)N, a = double.DegreesToRadians(WHIRL_SWEEP * t);
+                double r = WHIRL_OUT + (WHIRL_IN - WHIRL_OUT) * Math.Pow(t, 1.3);
+                line[j] = new[] { r * Math.Cos(a), WHIRL_DROP * Math.Pow(t, 1.5), r * Math.Sin(a) };
+                if (j > 0) length[j] = length[j - 1] + WhirlDistance(line[j - 1], line[j]);
+            }
+
+            //The frame along the line: its way, across the sail (away from the hem) and through it
+            double[][] ways = new double[N + 1][], acrosses = new double[N + 1][], throughs = new double[N + 1][];
+            for (int j = 0; j <= N; j++)
+            {
+                double[] way = WhirlUnit(WhirlMinus(line[Math.Min(N, j + 1)], line[Math.Max(0, j - 1)]));
+                double[] outward = WhirlUnit(new[] { line[j][0], 4.0, line[j][2] });
+                double along = WhirlDot(outward, way);
+                outward = WhirlUnit(new[] { outward[0] - along * way[0], outward[1] - along * way[1], outward[2] - along * way[2] });
+                double[] flat = WhirlCross(way, outward);
+                double pitch = double.DegreesToRadians(WHIRL_PITCH_TOP + (WHIRL_PITCH - WHIRL_PITCH_TOP) * Math.Min(1, 2 * length[j] / length[N]));
+                double cos = Math.Cos(pitch), sin = Math.Sin(pitch);
+                ways[j] = way;
+                acrosses[j] = new[] { cos * flat[0] + sin * outward[0], cos * flat[1] + sin * outward[1], cos * flat[2] + sin * outward[2] };
+                throughs[j] = WhirlCross(way, acrosses[j]);
+            }
+
+            double at = double.DegreesToRadians(WHIRL_ROPE_AT);
+            double[] toe = line[N], top = { WHIRL_ROPE_TOP * Math.Cos(at), 0, WHIRL_ROPE_TOP * Math.Sin(at) };
+            double[] middle = { (toe[0] + top[0]) / 2, (toe[1] + top[1]) / 2, (toe[2] + top[2]) / 2 };
+            double drawn = 1 - WHIRL_ROPE_IN / Math.Sqrt(middle[0] * middle[0] + middle[2] * middle[2]);
+            middle[0] *= drawn;
+            middle[2] *= drawn;
+
+            Dictionary<(int X2, int Z2, int K), int> cells = new();
+            int reach = (int)(2 * WHIRL_REACH);
+            for (int k = 0; k < WHIRL_DEPTH; k++)
+                for (int x2 = -reach; x2 <= reach; x2++)
+                    for (int z2 = -reach; z2 <= reach; z2++)
+                    {
+                        //Whole offsets on an even course, a half over on an odd one
+                        if ((x2 & 1) != k % 2 || (z2 & 1) != k % 2) continue;
+
+                        double[] p = { x2 / 2.0, k * Math.Sqrt(0.5), z2 / 2.0 };
+                        int j = 0;
+                        for (int n = 1; n <= N; n++)
+                            if (WhirlDistance(line[n], p) < WhirlDistance(line[j], p)) j = n;
+
+                        double s = length[j] / length[N];
+                        double[] d = WhirlMinus(p, line[j]);
+                        double side = -WhirlDot(d, acrosses[j]);         //across the sail, the hem's edge over 0
+                        double width = Math.Max(s < 0.5 ? WHIRL_CORNER : WHIRL_TOE, WHIRL_BELLY * Math.Pow(Math.Max(0, Math.Sin(Math.PI * s)), 0.8));
+                        double thick = WHIRL_THICK_TOP + (WHIRL_THICK - WHIRL_THICK_TOP) * Math.Min(1, 2.5 * s);
+
+                        if (Math.Abs(WhirlDot(d, ways[j])) <= 0.35 && Math.Abs(side) <= width && Math.Abs(WhirlDot(d, throughs[j])) <= thick)
+                            cells[(x2, z2, k)] = k <= WHIRL_HEM_END && side > width - (WHIRL_HEM + (WHIRL_HEM_LOW - WHIRL_HEM) * s) ? WHIRL_HEM_PART
+                                : s - WHIRL_SLANT * side < WHIRL_ROOT ? 0
+                                : Math.Max(1, WHIRL_STRIPES.Count(course => k >= course));
+                        else
+                        {
+                            (double far, double up) = WhirlRope(p, toe, middle, top);
+                            if (far < WHIRL_ROPE && up > 0) cells[(x2, z2, k)] = WHIRL_ROPE_PART;
+                        }
+                    }
+
+            //The yoke: the row of balls under the piece that stays on the glass, across the whole sail
+            foreach ((int X2, int Z2, int K) q in cells.Keys.ToArray())
+                if (cells[q] != 0 && cells[q] != WHIRL_ROPE_PART && WhirlNeighbours(q).Any(u => cells.TryGetValue(u, out int part) && part == 0))
+                    cells[q] = WHIRL_HEM_PART;
+
+            //The rope keeps a free cell from the other three sails
+            HashSet<(int, int, int)> others = new();
+            foreach (((int x2, int z2, int k), int part) in cells)
+                if (part != WHIRL_ROPE_PART)
+                {
+                    others.Add((-z2, x2, k));
+                    others.Add((-x2, -z2, k));
+                    others.Add((z2, -x2, k));
+                }
+            foreach ((int X2, int Z2, int K) q in cells.Keys.ToArray())
+                if (cells[q] == WHIRL_ROPE_PART && (others.Contains(q) || WhirlNeighbours(q).Any(others.Contains))) cells.Remove(q);
+
+            //No ball on fewer than three others
+            while (true)
+            {
+                (int, int, int)[] loose = cells.Keys.Where(q => WhirlNeighbours(q).Count(cells.ContainsKey) < 3).ToArray();
+                if (loose.Length == 0) return cells;
+                foreach ((int, int, int) q in loose) cells.Remove(q);
+            }
+        }
+
+        /// <summary>How far a point stands from the rope, a bow of two straight pieces, and how far up it from the toe (0 to 1).</summary>
+        private static (double Far, double Up) WhirlRope(double[] p, params double[][] points)
+        {
+            (double Far, double Up) best = (double.MaxValue, 0);
+            for (int n = 0; n < points.Length - 1; n++)
+            {
+                double[] a = points[n], run = WhirlMinus(points[n + 1], a);
+                double t = Math.Clamp(WhirlDot(WhirlMinus(p, a), run) / WhirlDot(run, run), 0, 1);
+                double far = WhirlDistance(p, new[] { a[0] + t * run[0], a[1] + t * run[1], a[2] + t * run[2] });
+                if (far < best.Far - 1e-9) best = (far, (n + t) / (points.Length - 1));
+            }
+            return best;
+        }
+
+        /// <summary>The twelve cells one touches: four on its own course and four on each course beside it, in twice the offsets.</summary>
+        private static IEnumerable<(int X2, int Z2, int K)> WhirlNeighbours((int X2, int Z2, int K) q)
+        {
+            for (int side = -1; side <= 1; side += 2)
+            {
+                yield return (q.X2 + 2 * side, q.Z2, q.K);
+                yield return (q.X2, q.Z2 + 2 * side, q.K);
+                for (int turn = -1; turn <= 1; turn += 2)
+                {
+                    yield return (q.X2 + side, q.Z2 + turn, q.K - 1);
+                    yield return (q.X2 + side, q.Z2 + turn, q.K + 1);
+                }
+            }
+        }
+
+        private static double[] WhirlMinus(double[] a, double[] b) => new[] { a[0] - b[0], a[1] - b[1], a[2] - b[2] };
+        private static double WhirlDot(double[] a, double[] b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+        private static double WhirlDistance(double[] a, double[] b) => Math.Sqrt(WhirlDot(WhirlMinus(a, b), WhirlMinus(a, b)));
+
+        private static double[] WhirlCross(double[] a, double[] b) =>
+            new[] { a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0] };
+
+        private static double[] WhirlUnit(double[] a)
+        {
+            double length = Math.Sqrt(WhirlDot(a, a));
+            return new[] { a[0] / length, a[1] / length, a[2] / length };
+        }
 
         //--- 6. MAYPOLE: a ball on eight cords, and a small ball on a thread under every cord ----------------------
         //In Bunting's place since 2026-12-23 (#1389), the chapter's third redraw to the length target. The owner promoted it
@@ -623,8 +977,7 @@ namespace BS3D.Tools.LevelGen
         //net threatened. It still swings and is not too long. Rather longer, so I would put it in the chapter's second half."
         //
         //Chandelier (a flat ring on four chains with a pendant in the middle) shipped with 192 balls and 18 groups, cleared
-        //in 16. The place proposed first was Trapeze's; that level is the only one with crates (#257), so it stays until a
-        //redraw carries them.
+        //in 16.
         //
         //THE IDEA IS THE CONCERTINA'S (#1290, Prototype_Concertina.cs has the owner's three rulings on it): rigid plates two
         //courses thick, glass between them flush with the lower one's rim, and chains one ball thick that hang slack until

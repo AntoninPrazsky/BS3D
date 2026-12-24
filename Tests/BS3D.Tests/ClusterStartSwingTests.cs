@@ -144,7 +144,7 @@ namespace BS3D.Tests
         }
 
         //The level whose sails the limit was found on, hung at its own spring as the Game hangs it
-        private const string LEANING = "Prototypes/Whirligig.json";
+        private const string LEANING = "Whirligig.json";
 
         private static HungLevel Leaning()
         {
