@@ -57,8 +57,15 @@ float BeeTurn(float from, float to, float amount)
     return from + by * amount;
 }
 
+//Whether a bee may be at a flower rooted here: anywhere, or at the group's own flowers while a close shot gathers one
+bool BeeRoams(float2 root)
+{
+    return InsectGather.z <= 0.0 || distance(root, InsectGather.xy) < InsectGather.z;
+}
+
 //The flower it visits on its `visit`th call: the first of three cells round its own (a step either way) that carries a flower
-//that stands, or its own. Its root, its reach, the ground under it and the call's own roll (its crawl there)
+//that stands, or its own. Its root, its reach, the ground under it and the call's own roll (its crawl there). One of the
+//group a close shot gathers (InsectGather, Butterflies.fxh) visits the group's flowers alone, so it stays in the frame
 MeadowFlower BeeVisit(float2 home, HASH seed, float visit, out float2 root, out float reach, out float ground, out HASH call)
 {
     //Salted past the bee's own rolls on its seed (seed2 is 2u), so no call reads its stay or its clock: the call before the
@@ -75,7 +82,7 @@ MeadowFlower BeeVisit(float2 home, HASH seed, float visit, out float2 root, out 
         reach = flower.size * FlowerSpacing;
         bool stands = MeadowFlowerStands(root, reach, ground);
         [branch]
-        if (flower.present > 0.5 && stands) return flower;
+        if (flower.present > 0.5 && stands && BeeRoams(root)) return flower;
     }
     MeadowFlower own = MeadowFlowerIn(home);
     root = (home + own.centre) * FlowerSpacing;
@@ -129,12 +136,15 @@ BeeVertexOutput MeadowBeesVS(BeeVertexInput input)
     //Whether this cell's flower keeps one: the roll first, so most cells are done before a flower is read
     float2 home = BeeOrigin + input.Cell;
     HASH seed = HashSalt(HashCell(home), 1341u);
+    bool gathered = InsectGather.z > 0.0;   //every flower of the group a close shot gathers keeps one, and no other flower
     [branch]
-    if (HashBits(seed, 0u, 10u) > BEE_SHARE) return output;
+    if (!gathered && HashBits(seed, 0u, 10u) > BEE_SHARE) return output;
     MeadowFlower own = MeadowFlowerIn(home);
     [branch]
     if (own.present < 0.5) return output;
     float2 ownRoot = (home + own.centre) * FlowerSpacing;
+    [branch]
+    if (!BeeRoams(ownRoot)) return output;
     float ownGround;
     [branch]
     if (!MeadowFlowerStands(ownRoot, own.size * FlowerSpacing, ownGround)) return output;
@@ -162,7 +172,7 @@ BeeVertexOutput MeadowBeesVS(BeeVertexInput input)
     HASH seed2 = HashSalt(seed, 2u);
     float stay = BEE_STAY * (1.0 + 0.8 * HashBits(seed2, 0u, 6u));
     float period = stay + BEE_FLIGHT;
-    float clock = MeadowTime + period * HashBits(seed2, 6u, 8u);
+    float clock = (gathered ? InsectGather.w : MeadowTime) + period * HashBits(seed2, 6u, 8u);
     float visit = floor(clock / period);
     float into = clock - visit * period;
 

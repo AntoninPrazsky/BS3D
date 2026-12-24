@@ -65,8 +65,8 @@ namespace Prazsky.Core.Camera
         /// <summary>
         /// While the lens stands within this of its target it keeps <see cref="NearPlane"/> however far it is from the drain, and
         /// past it the plane grows no faster than the square of the target's distance (#1193). A lens that looks at something
-        /// this close is a close, low shot, which a farther plane would cut into: the orbit round the meadow's bench, 8 from it
-        /// about a unit over the grass, the look up into a crown from the foot of its tree, the beetle at 4, and a run that looks along its own travel at
+        /// this close is a close, low shot, which a farther plane would cut into: the butterflies by the meadow's pond, 3 off
+        /// over the grass, the look up into a crown from the foot of its tree, the beetle at 4, and a run that looks along its own travel at
         /// a point a little ahead (<c>IntroShot.NEAR_LOOK</c>); a run that keeps clear of everything looks far ahead instead
         /// (<c>IntroShot.FAR_LOOK</c>) and takes the plane the drain's distance gives it.
         /// </summary>
@@ -181,8 +181,8 @@ namespace Prazsky.Core.Camera
         /// <b>Why the drain's distance, and the target only as a guard.</b> The drain is what fights, so its distance decides:
         /// a lens far from the drain looking at something nearer (the volcano's village, 150 from the lens and 600 from the
         /// drain) still sees the drain coarse. The near plane clips whatever stands nearer the lens than it, though, and a lens
-        /// that looks at something close is a close shot that flies low among things (the orbit round the meadow's bench about a
-        /// unit over the grass, a beetle on the sand, a run between spruces looking a little ahead), so the target's distance
+        /// that looks at something close is a close shot that flies low among things (the butterflies by the meadow's pond,
+        /// a beetle on the sand, a run between spruces looking a little ahead), so the target's distance
         /// holds it down. ⚠ Such a shot keeps <paramref name="near"/> wherever the drain is, so where the drain's mouth shows
         /// from far off in one the flicker can still show: over <c>NearPlaneTests</c>' rolls that is the meadow's brook home
         /// alone, in 20 of its frames, the drain up to 162 off. Nothing else reads the plane: no

@@ -147,8 +147,8 @@ namespace BS3D.Tests
         [Fact]
         public void TheEarlyRollDropsNoneTheDriftWouldKeep()
         {
-            Match early = Regex.Match(Butterflies, @"if \(roll > ([\d.]+) \* BUTTERFLY_SHARE\) return output;");
-            Match kept = Regex.Match(Butterflies, @"if \(roll > BUTTERFLY_SHARE \* \(([\d.]+) \+ ([\d.]+) \* MeadowFlowerDrift\(");
+            Match early = Regex.Match(Butterflies, @"if \(!gathered && roll > ([\d.]+) \* BUTTERFLY_SHARE\) return output;");
+            Match kept = Regex.Match(Butterflies, @"if \(!gathered && roll > BUTTERFLY_SHARE \* \(([\d.]+) \+ ([\d.]+) \* MeadowFlowerDrift\(");
             Assert.True(early.Success && kept.Success, "the butterflies' rolls are not the shape this test reads");
             double bound = double.Parse(early.Groups[1].Value, CultureInfo.InvariantCulture);
             double most = double.Parse(kept.Groups[1].Value, CultureInfo.InvariantCulture) + double.Parse(kept.Groups[2].Value, CultureInfo.InvariantCulture);

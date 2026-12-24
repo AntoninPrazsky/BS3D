@@ -137,7 +137,7 @@ namespace BS3D.Tests
         public void TheCrownsShadowLiesWhereTheLeavesThrowIt()
         {
             static MeadowShadeMap Bake(PlantFigure tree) =>
-                MeadowShadeMap.Bake(new MeadowFigures(new[] { tree }, default, Array.Empty<PlantFigure>()), Sun, Ground);
+                MeadowShadeMap.Bake(new MeadowFigures(new[] { tree }, Array.Empty<PlantFigure>()), Sun, Ground);
 
             MeadowTreeGeometry[] trees = MeadowIntroShotsTests.TreeMeshes.Value;
             var rng = new Random(7);

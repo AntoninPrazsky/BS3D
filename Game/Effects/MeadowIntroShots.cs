@@ -7,13 +7,13 @@ using System.Collections.Generic;
 namespace BS3D.Effects
 {
     /// <summary>
-    /// The meadow's own shots for a chapter intro's prologue (#559, #609, #893, #1107, #1339): the valley from a hilltop, then
+    /// The meadow's own shots for a chapter intro's prologue (#559, #609, #893, #1107, #1339, #1406): the valley from a hilltop, then
     /// up into the crown of an old tree from the ground by its trunk, then along the footpath beside its fence to the old oak
-    /// on its knoll, then a slow arc round the bench under that oak, and last <b>the brook home</b> (<see cref="MeadowLanding"/>): down the brook
+    /// on its knoll, then a still look at the pond from its bank, and last <b>the brook home</b> (<see cref="MeadowLanding"/>): down the brook
     /// at the height of its reeds, between the willows at its mouth, across the pond it runs into and round the island onto
     /// the gameplay pose itself, so no
     /// tour leg and no cut follow. Where no flight home is clear, the brook is the old run to the pond, third, and the reel
-    /// cuts to the tour's last leg after the bench. The meadow opens the whole campaign, so this is the first thing the game
+    /// cuts to the tour's last leg after the pond. The meadow opens the whole campaign, so this is the first thing the game
     /// shows a new player after its menu.
     /// <para>
     /// <b>Every one is about a thing since #609.</b> Until then the meadow had nothing standing on it and its shots were
@@ -21,7 +21,7 @@ namespace BS3D.Effects
     /// to (#559) is "each shot about one object", and the owner praised the intros that follow concrete things. The brook
     /// and the path are analytic lines on the field (<see cref="MeadowPath"/>), the very ones <c>Meadow.fx</c> draws, so a
     /// shot can follow one without asking the planting; and the planting keeps off both, so a lens on either centreline has
-    /// nothing to run into. Every lens but the two low shots' (the crown's and the bench's) is lifted off the field before the
+    /// nothing to run into. Every lens but the two low shots' (the crown's and the pond's) is lifted off the field before the
     /// brook's groove and the pond's crater are cut into it (<see cref="TerrainMirror.MeadowGround"/>, #892), so it rides over
     /// the swale as over the uncut field, and the brook's shot looks at the pond's water down in its crater; the low shots
     /// stand on the cut ground (<see cref="TerrainMirror.Meadow"/>) and keep off the water and its banks (<c>Dry</c>). Built
@@ -35,32 +35,32 @@ namespace BS3D.Effects
     /// path is walked the way a walker walks it, to the tree.
     /// </para>
     /// <para>
-    /// <b>The bench is looked at close and low, from a lens that goes a part of the way round it</b> (#893, the owner's
-    /// playtest: "a detailed low-angle shot of the bench under the tree … the camera moves in a half circle very slowly and
-    /// is close to the objects"). It is <see cref="IntroGround.Arc"/> of <see cref="ORBIT_TURN"/> round the bench, 0.7 rising
-    /// to 1.1 over the ground (the owner's note says 0.6 to 1.5), <see cref="ORBIT_SECONDS"/> long, the lens held on the
-    /// bench's middle. A half circle until #1107 and 108 degrees until #1188, where the owner twice found the close-ups too
-    /// long and asked for the time to go to the flight down the brook and past the trees: the arc is shorter, the pace round
-    /// it the same. The radius is the bench's own figure and nothing written here — it was resized once (#891) and will be
-    /// again — searched out from the figure's sphere until the whole bench is in frame, so it follows it. ⚠ <b>The lens keeps
-    /// off the old trees by their STEM, not their crown</b> (<see cref="MeadowFigures.Trees"/>): the oak's crown sphere is its
-    /// mesh's bounding sphere, which reaches below the ground, so a lens anywhere under the tree is inside it and every
-    /// arc round the bench would be refused. What else stands low (<see cref="MeadowFigures.Solids"/>) is kept out of by
-    /// its own sphere or capsule, and a lens never crosses the brook or the pond, whose bed is under water.
+    /// <b>The fourth shot is still, low and close by the pond, and which one it is goes by what the tier draws</b> (#1406, the
+    /// owner: "replace the close-up of the bench with a close-up of the butterflies and bumblebees by the pond", and below
+    /// High "a shot of the pond itself"). Where the meadow draws its insects (High and Ultra,
+    /// <see cref="SceneRenderer.MeadowDrawsInsects"/>) it is <see cref="Insects"/>: the group gathered at four flowers on the
+    /// bank for these two seconds (<see cref="MeadowPosy"/>), the water behind them. Elsewhere it is <see cref="Pond"/>, across
+    /// the water from the arena's bank to the willows; the Potato path flies no prologue in any scene (#789), so neither.
+    /// Both look away from the arena and hold nearly still, where the brook home that follows flies over the same water
+    /// towards it.
+    /// </para>
+    /// <para>
+    /// ⚠ <b>A low lens keeps off the old trees by their STEM, not their crown</b> (<see cref="MeadowFigures.Trees"/>): a tree's
+    /// crown sphere is its mesh's bounding sphere, which reaches below the ground, so a lens anywhere under the tree is inside it.
+    /// What else stands low (<see cref="MeadowFigures.Solids"/>) is kept out of by its own sphere or capsule, and a lens is never
+    /// over the brook or the pond.
     /// </para>
     /// <para>
     /// <b>A tree's crown is looked up into from the ground, and the hay bales have no shot</b> (#1339, the owner: the bales
     /// "are not interesting enough to deserve a shot of their own; it would be better to watch a tree's crown, but from a
     /// steep angle from the ground"). <see cref="Crown"/> stands where the bales' orbit stood in the reel and runs as long,
-    /// so the intro is no longer for it. It is another tree than the knoll's oak, which the path and the bench show.
+    /// so the intro is no longer for it. It is another tree than the knoll's oak, which the path shows.
     /// </para>
     /// </summary>
     internal static class MeadowIntroShots
     {
         //The valley: a level dolly in from the hills towards the arena, this high over the highest ground
-        //under it, on the hilliest of a few rolled bearings — a view from a hilltop down into the basin. 2.8 s since the
-        //bench and the bales were added (#893), at the speed it had: the run is as much shorter as the time (35 units in
-        //3.4 s before).
+        //under it, on the hilliest of a few rolled bearings — a view from a hilltop down into the basin
         private const float VALLEY_FROM = 195f;
         private const float VALLEY_TO = 167f;
         private const float VALLEY_ABOVE_FROM = 26f;
@@ -82,24 +82,31 @@ namespace BS3D.Effects
         private const float PATH_TREE_LOOK_UP = 7f;         //the point on the tree the lens holds: the trunk under the crown
         private const float PATH_SECONDS = 3.2f;
 
-        //The bench's orbit (#893): this long, at this pace round the subject, so this far round it. The pace is the owner's "very
-        //slowly", and since #945 "a little more slowly" still: 32 degrees a second (39 before #945). The length is what the
-        //owner has cut twice: a half circle until #1107 ("the close-ups of the hay bales and the bench are too long; I would
-        //rather spend the time on animated fly-throughs"), 108 degrees until #1188 ("shorten the shots on the hay rolls and
-        //on the bench, and lengthen the fly-by round the trees and over the brook"), a glance of 2 s since, the time gone to
-        //the brook home's run down the brook and between the willows (MeadowLanding). The lens stands this high over the
-        //ground under it, rising a little: a low angle, looking up at the subject.
-        //(internal: MeadowIntroShotsTests holds the arc, the length and the pace)
-        internal const float ORBIT_SECONDS = 2f;
-        internal const float ORBIT_DEGREES_PER_SECOND = 32f;
-        internal const float ORBIT_TURN = MathF.PI / 180f * ORBIT_DEGREES_PER_SECOND * ORBIT_SECONDS;
-        //(internal: MeadowIntroShotsTests holds the lens to this band - the shot's own, inside the owner's 0.6 to 1.5)
-        internal const float ORBIT_ABOVE_FROM = 0.7f;
-        internal const float ORBIT_ABOVE_TO = 1.1f;
+        //The two shots by the pond (#1406): as long as the bench's was, whose place they take. The lens drifts this far aside over
+        //them, which keeps a still frame alive; the side is rolled.
+        //(internal: MeadowIntroShotsTests holds the length and the drift)
+        internal const float POND_SECONDS = 2f;
+        internal const float POND_DRIFT = 0.4f;
 
-        //The crown (#1339): the two seconds the bales' orbit had, the lens in the orbit's band over the ground, going round the
-        //trunk at half the orbit's pace. Looking up, a turn of the lens round the trunk turns the whole picture about its
-        //middle, and the shot is asked to be calm.
+        //The insects: the lens and the point it holds, off the group's middle (MeadowPosy.CENTRE) and over the ground there. The
+        //flowers are the field's own and stand on world cells, so the place is stated and not searched for. From the east, with
+        //the pond behind them and the sun from the lens's left, a little behind it; 2.5 to 5 units off: nearer, its fur's scalloped outline and the missing head show (#1340 drew it for the play view).
+        //(internal: MeadowPosyTests holds the group in this frame)
+        internal static readonly Vector3 INSECTS_LENS = new(4.25f, 1.5f, -1.5f);
+        internal static readonly Vector3 INSECTS_LOOK = new(1.3f, 0.92f, -0.1f);
+        internal const float INSECTS_LENS_ANGLE = 0.7f;     //of the game's field of view: a longer lens, the pond large behind
+
+        //The pond: from its arena bank, which has no reeds and stands lowest over the water, a little round from the arena's
+        //bearing, so that the willows stand either side of the brook's mouth across it
+        private const float POND_TURN = -16f * MathF.PI / 180f;
+        private const float POND_TURN_STEP = 12f * MathF.PI / 180f;   //and by this much more either way where something stands there
+        private const int POND_TURNS = 7;
+        private const float POND_BACK = 3.6f;               //from the shore
+        internal const float POND_ABOVE = 1.35f;            //over the bank
+        private const float POND_LOOK_PAST = 4.5f;          //past the pond's middle, over the water
+
+        //The crown (#1339): the lens low over the ground, going slowly round the trunk. Looking up, a turn of the lens round the
+        //trunk turns the whole picture about its middle, and the shot is asked to be calm.
         //The lens holds a point CROWN_LOOK of the way from the tree's root to its figure's middle, and stands as far off the
         //trunk as shows that point CROWN_PITCH over the horizon from the ground under the lens: so the distance is the tree's
         //own height and the slope's, and nothing written here. Every kind forks half way up to its figure's middle
@@ -108,14 +115,16 @@ namespace BS3D.Effects
         //The pitch is the sun's height and 22 degrees (#1340): that stands the disc low at the frame's foot, whose edge looks
         //23.6 under the middle. At 70 degrees, which held a sun 48 up in the frame, this one was under its edge.
         //Its height is the ground's under it point by point: over 1000 layouts it jumps at 53 u/s³ and tilts the view at 3.6
-        //degrees a second at the most, the drone's limits 150 and 20 (IntroShotSmoothnessTests; the low orbit round the hay
-        //bales this shot stands for went farther round its subject, and needed both).
-        //(internal: MeadowIntroShotsTests holds the length, the turn and the angle)
+        //degrees a second at the most, the drone's limits 150 and 20 (IntroShotSmoothnessTests).
+        //(internal: MeadowIntroShotsTests holds the length, the turn, the angle and the lens's band over the ground, inside the
+        //owner's 0.6 to 1.5 of #893)
         internal const float CROWN_SECONDS = 2f;
         internal const float CROWN_DEGREES_PER_SECOND = 16f;
         internal const float CROWN_TURN = MathF.PI / 180f * CROWN_DEGREES_PER_SECOND * CROWN_SECONDS;
         internal const float CROWN_PITCH = MathF.PI / 180f * 54f;
         internal const float CROWN_LOOK = 1f;
+        internal const float CROWN_ABOVE_FROM = 0.7f;
+        internal const float CROWN_ABOVE_TO = 1.1f;
 
         //The lowest figure's middle over its root the shot stands under: between the willows' (6.9 to 8.4 as planted) and the
         //other old trees' (from 10.3)
@@ -133,44 +142,13 @@ namespace BS3D.Effects
         //The lens is never nearer the ground than this, whatever the ground does between the points the path is built at
         private const float LOWEST_LENS = 0.5f;
 
-        //The nearest the lens comes: the subject's sphere and this much air (the sphere is the mesh's bounding figure, loose
-        //round a bench's flat shape, so it stands farther off than it reads). The radius grows from there in steps until the
-        //whole subject is in frame, and no farther than this multiple of the nearest: a lens farther out is not close, and
-        //round a wide group it is not slow. It was 2.2 before #945 (the owner: "a little farther from the hay bales and from
-        //the bench"), the bench's nearest stand 7.5 out where it was 4.8.
-        private const float ORBIT_AIR = 4.9f;
-        private const float RADIUS_STEP = 0.75f;
-        private const float RADIUS_LIMIT = 1.75f;
-
-        //The frame the subject must stay in (the test of it, MeadowIntroShotsTests, holds it to 0.92 and -0.74 over the poses it
-        //walks, and this is the same asked at a few stands along the path and a little inside it): the 16:9 window, the
-        //narrowest the game is played in (the projection is Hor+, so a wider window only adds room at the sides); the share of
-        //the frame's half height and half width a point may reach (0.78 since #945, where 0.88 let the first stand that merely
-        //fitted fill the frame); and how far down a point standing in the skip hint's width
-        //may go, the hint taking up to 12.2 % of the frame's height at the bottom centre
-        private const float NARROWEST_ASPECT = 16f / 9f;
-        private const float FRAME_LIMIT = 0.78f;
-        private const float FRAME_FLOOR = -0.70f;
-        private const float HINT_HALF_WIDTH = 0.35f;
-        private const int FRAME_STANDS = 13;
-
-        //A subject's footprint, as the figure gives it: the bench stands inside a circle of this share of its sphere's radius
-        //(1.94 of 2.6), and as high as twice its sphere's centre is over its root. Held as a cylinder, which its flat shape
-        //fits inside.
-        private const float FOOTPRINT_SHARE = 0.85f;
-        private const int RIM_POINTS = 8;
-
         //Every lens point keeps this much air off every solid (the savanna's 1.2, a little more where the lens is lower than
         //anything it passes), and is never closer than this to the water's edge, past which the reeds stand (the pond's clumps
         //reach 1.5 over its shore and the brook's reach 1.5 past its bank)
         private const float MARGIN = 1.5f;
         private const float WATER_MARGIN = 3f;
 
-        //A sight line to the subject ends this much outside its sphere, not on it: ending on the surface, rounding decides
-        //whether the last sample is inside the subject's own solid, and the shot is refused by a coin
-        private const float SIGHT_SLACK = 0.5f;
-
-        //The solids that count for an orbit are the ones within its radius and this much more, so as to hold the whole
+        //The solids that count for a low shot are the ones within its reach and this much more, so as to hold the whole
         //of a fence span whose ends are both farther off than its middle
         private const float SOLID_PAD = 8f;
 
@@ -179,15 +157,17 @@ namespace BS3D.Effects
         /// <summary>The prologue for the meadow, or null when there is no meadow config.</summary>
         /// <param name="planted">The planting's figures (<see cref="SceneRenderer.MeadowFigures"/>): the old trees, up to 36
         /// tall since #609's third round and kept out of the valley shot's flight, which rides 18 to 26 over the highest
-        /// ground under it, and one of them looked up into; the bench the orbit is about; and what else stands low. Null
-        /// keeps nothing out and has no bench and no tree to show.</param>
+        /// ground under it, and one of them looked up into; and what else stands low. Null keeps nothing out and has no tree to
+        /// show.</param>
         /// <param name="endPosition">The pose the intro hands the camera back at (<see cref="IntroContext.GamePosition"/>),
         /// which the brook home lands on.</param>
         /// <param name="endTarget">What that pose looks at.</param>
         /// <param name="sunDirection">Towards the dome's sun (<see cref="IntroContext.SunDirection"/>), which the crown is looked
         /// up into against; null where there is none, and the lens stands on a rolled side of the trunk.</param>
+        /// <param name="gatherInsects">Gathers the butterflies and the bees for their shot, handed the seconds into it on every frame
+        /// (<see cref="SceneRenderer.CueMeadowInsects"/>); null where the tier draws none, and the shot is of the pond.</param>
         public static IntroShot[] Build(MeadowSceneConfig meadow, MeadowFigures planted, Vector3 endPosition, Vector3 endTarget,
-            float fieldOfView, Random random, Vector3? sunDirection = null)
+            float fieldOfView, Random random, Vector3? sunDirection = null, Action<float> gatherInsects = null)
         {
             if (meadow == null) return null;
 
@@ -200,19 +180,21 @@ namespace BS3D.Effects
                 VALLEY_SECONDS, fieldOfView * 1.1f, random, TRIES, margin: 2f,
                 score: bearing => ground.Height(MathF.Cos(bearing) * VALLEY_FROM, MathF.Sin(bearing) * VALLEY_FROM));
 
-            //The order alternates what the lens does: the valley, the slow turn under a crown, the walk along the path, the
-            //orbit it arrives at — the bench stands under the tree the path leads to — and the flight home (#1107). Every cut
+            //The order alternates what the lens does: the valley, the slow turn under a crown, the walk along the path, the still
+            //look at the pond and the flight home (#1107). Every cut
             //changes where the lens looks: the crown's shot is the one free to stand anywhere, and it looks up where every
             //other looks along the ground
             IntroShot crown = Crown(meadow, planted, sunDirection, fieldOfView, random);
             IntroShot path = Path(meadow, fieldOfView);
-            IntroShot bench = Bench(meadow, planted, fieldOfView, random);
+            float drift = random.Next(2) == 0 ? 1f : -1f;   //rolled whichever shot it is, so the tier moves nothing rolled after
+            IntroShot pond = (gatherInsects != null ? Insects(meadow, planted, drift, fieldOfView, gatherInsects) : null)
+                ?? Pond(meadow, planted, drift, fieldOfView);
             IntroShot home = MeadowLanding.Build(meadow, planted, endPosition, endTarget, fieldOfView, random);
-            if (home != null) return IntroGround.Cut(valley, crown, path, bench, home);
+            if (home != null) return IntroGround.Cut(valley, crown, path, pond, home);
 
             //No flight home is clear: the reel as it was, the brook a run to the pond between the crown and the path, and the
-            //tour's last leg after the bench
-            return IntroGround.Cut(valley, crown, Brook(meadow, fieldOfView), path, bench);
+            //tour's last leg after the pond
+            return IntroGround.Cut(valley, crown, Brook(meadow, fieldOfView), path, pond);
         }
 
         /// <summary>Down the brook a little over the water, the reeds passing either side, to the pond it runs into: the reel's
@@ -256,42 +238,67 @@ namespace BS3D.Effects
         }
 
         /// <summary>
-        /// An arc round the bench under the old oak (#893), on the arena's side of it: the bench faces the arena and the oak
-        /// stands behind it, so the lens sweeps across the seat's face with the trunk and the crown for its background, the
-        /// arc the middle of the half circle from the bench's one flank to the other. Null when the planting has no bench, or
-        /// when no half circle on that side clears what stands there.
+        /// The butterflies and the bumblebees at the flowers on the pond's bank, from near (#1406), the water behind them. They are
+        /// gathered for the shot and fly on its own clock (<see cref="MeadowPosy"/>), so <paramref name="gather"/> is handed that
+        /// clock on every frame of it. Null when something stands in the way, which the planting keeps clear.
         /// </summary>
-        internal static IntroShot Bench(MeadowSceneConfig meadow, MeadowFigures planted, float fieldOfView, Random random)
+        internal static IntroShot Insects(MeadowSceneConfig meadow, MeadowFigures planted, float drift, float fieldOfView, Action<float> gather)
         {
-            if (planted == null || planted.Bench.Reach <= 0f) return null;
+            Vector2 middle = MeadowPosy.CENTRE;
+            Vector3 ground = new(middle.X, TerrainMirror.Meadow(middle.X, middle.Y, meadow), middle.Y);
 
-            PlantFigure bench = planted.Bench;
-            Vector2 centre = new(bench.Crown.X, bench.Crown.Z);
-            float nearest = bench.Reach + ORBIT_AIR;
-            IntroGround low = LowGround(meadow, planted, centre, nearest * RADIUS_LIMIT);
+            return Still("the insects", meadow, planted, ground + INSECTS_LENS, ground + INSECTS_LOOK, drift,
+                fieldOfView * INSECTS_LENS_ANGLE, gather);
+        }
 
-            //The facing is the arena's direction, to within the few degrees the bench stands round the oak from it
-            //(MeadowScatter.BENCH_ROUND): the half circle runs from the bench's one flank to the other through its face
-            float toArena = IntroGround.Bearing(-centre);
-            float first = random.Next(2) == 0 ? 1f : -1f;
-            var members = new[] { bench };
+        /// <summary>The pond across its water from the arena's bank (#1406): the lilies, the brook's mouth and the willows either
+        /// side of it. Where something stands at the lens's place it stands a little farther round the bank; null when nowhere on
+        /// it is clear.</summary>
+        internal static IntroShot Pond(MeadowSceneConfig meadow, MeadowFigures planted, float drift, float fieldOfView)
+        {
+            (float x, float z) = MeadowPath.PondCentre(meadow);
+            var middle = new Vector2(x, z);
+            for (int step = 0; step < POND_TURNS; step++)
+            {
+                float bearing = IntroGround.Bearing(-middle) + POND_TURN + (step + 1) / 2 * (step % 2 == 1 ? 1f : -1f) * POND_TURN_STEP;
+                Vector2 way = IntroGround.Heading(bearing);
+                Vector2 stand = middle + way * (meadow.PondRadius * MeadowPath.PondOutline(bearing) + POND_BACK);
+                Vector2 look = middle - way * POND_LOOK_PAST;
 
-            for (float radius = nearest; radius <= nearest * RADIUS_LIMIT; radius += RADIUS_STEP)
-                for (int turn = 0; turn < 2; turn++)
-                {
-                    float sign = turn == 0 ? first : -first;
-                    IntroShot shot = Orbit("the bench", low, meadow, bench.Crown, members, bench.Reach, radius,
-                        toArena - sign * MathF.PI * 0.5f, sign, fieldOfView);
-                    if (shot != null) return shot;
-                }
+                IntroShot shot = Still("the pond", meadow, planted,
+                    new Vector3(stand.X, TerrainMirror.Meadow(stand.X, stand.Y, meadow) + POND_ABOVE, stand.Y),
+                    new Vector3(look.X, MeadowCarve.PondWaterLevel(meadow), look.Y), drift, fieldOfView * 1.1f, null);
+                if (shot != null) return shot;
+            }
 
             return null;
+        }
+
+        /// <summary>A lens that drifts <see cref="POND_DRIFT"/> aside through <paramref name="lens"/>, level, towards
+        /// <paramref name="drift"/> (1 or -1), holding <paramref name="look"/>; or null when it is not good: over the water, or
+        /// nearer than <see cref="MARGIN"/> to a stem or a low solid. What stands between it and what it looks at is not asked: by
+        /// the insects the planting keeps the ground bare, and a stone on the pond's edge is part of the pond.</summary>
+        private static IntroShot Still(string name, MeadowSceneConfig meadow, MeadowFigures planted, Vector3 lens, Vector3 look,
+            float drift, float fieldOfView, Action<float> onFrame)
+        {
+            Vector2 way = Vector2.Normalize(new Vector2(look.X - lens.X, look.Z - lens.Z));
+            Vector3 aside = new Vector3(-way.Y, 0f, way.X) * (drift * POND_DRIFT * 0.5f);
+            var path = new Vector3[IntroGround.PATH_POINTS];
+            for (int i = 0; i < path.Length; i++) path[i] = lens + aside * (2f * i / (path.Length - 1f) - 1f);
+
+            if (planted != null)
+            {
+                IntroGround low = LowGround(meadow, planted, new Vector2(lens.X, lens.Z), Vector3.Distance(lens, look));
+                if (!Dry(meadow, path) || !low.Clear(path, MARGIN, LOWEST_LENS)) return null;
+            }
+
+            return new IntroShot(name, path, POND_SECONDS, fieldOfView, lookAt: look, onFrame: onFrame);
         }
 
         /// <summary>
         /// Up into the crown of an old tree from the ground by its trunk (#1339, the owner: "watch a tree's crown, but from a
         /// steep angle from the ground"): the tallest of the old trees with a good stand, and never the knoll's oak, which the
-        /// path and the bench show. The lens stands low, in the orbit's band over the cut ground, holds a point
+        /// path shows. The lens stands low over the cut ground (<see cref="CROWN_ABOVE_FROM"/> to <see cref="CROWN_ABOVE_TO"/>), holds a point
         /// <see cref="CROWN_LOOK"/> of the way up the tree's figure, where the limbs spread over the fork, from as far off the
         /// trunk as shows it <see cref="CROWN_PITCH"/> over the horizon, and goes <see cref="CROWN_TURN"/> round the trunk
         /// while it does. The middle of that arc is the far side of the trunk from the sun, so the lens looks through the
@@ -358,7 +365,7 @@ namespace BS3D.Effects
         /// <summary>How far off a lens over <paramref name="stand"/>'s ground sees <paramref name="look"/> <see cref="CROWN_PITCH"/> up.</summary>
         private static float CrownRadius(MeadowSceneConfig meadow, Vector3 look, Vector2 stand)
         {
-            float lens = TerrainMirror.Meadow(stand.X, stand.Y, meadow) + (ORBIT_ABOVE_FROM + ORBIT_ABOVE_TO) * 0.5f;
+            float lens = TerrainMirror.Meadow(stand.X, stand.Y, meadow) + (CROWN_ABOVE_FROM + CROWN_ABOVE_TO) * 0.5f;
             return (look.Y - lens) / MathF.Tan(CROWN_PITCH);
         }
 
@@ -371,88 +378,11 @@ namespace BS3D.Effects
         private static IntroShot Under(IntroGround low, MeadowSceneConfig meadow, Vector3 look, float radius, float middle, float sign, float fieldOfView)
         {
             float half = sign * CROWN_TURN * 0.5f;
-            Vector3[] path = low.Arc(new Vector2(look.X, look.Z), radius, middle - half, middle + half, ORBIT_ABOVE_FROM, ORBIT_ABOVE_TO,
+            Vector3[] path = low.Arc(new Vector2(look.X, look.Z), radius, middle - half, middle + half, CROWN_ABOVE_FROM, CROWN_ABOVE_TO,
                 IntroGround.PATH_POINTS);
             if (!Dry(meadow, path) || !low.Clear(path, MARGIN, LOWEST_LENS)) return null;
 
             return new IntroShot("the crown", path, CROWN_SECONDS, fieldOfView * 1.1f, lookAt: look);
-        }
-
-        /// <summary>
-        /// The middle <see cref="ORBIT_TURN"/> of a half circle round <paramref name="look"/> from the bearing
-        /// <paramref name="from"/> in the direction <paramref name="sign"/>, or null when the half circle is not good: the
-        /// subject (<paramref name="members"/>) is in frame from every stand along it, the lens is never over the water, every
-        /// point keeps <see cref="MARGIN"/> off every solid, and the subject is seen from every stand.
-        /// <para>
-        /// ⚠ <b>The half circle is what is asked, and its middle is flown</b> (#1107). The radius is searched out from the
-        /// nearest until an arc passes, and a shorter arc passes nearer, against the owner's "a little farther from the hay
-        /// bales and from the bench" (#945): asked of the half circle, the subject stands where #945 put it however little of
-        /// it is flown. Round the bench the nearest stand passes either way (7.5 off in each of 400 layouts); round the hay
-        /// bales, which this arc was flown round too until #1339, the flown arc alone brought the lens from 11.5 to 10.1.
-        /// </para>
-        /// </summary>
-        private static IntroShot Orbit(string name, IntroGround low, MeadowSceneConfig meadow, Vector3 look,
-            PlantFigure[] members, float reach, float radius, float from, float sign, float fieldOfView)
-        {
-            Vector2 centre = new(look.X, look.Z);
-            Vector3[] half = low.Arc(centre, radius, from, from + sign * MathF.PI, ORBIT_ABOVE_FROM, ORBIT_ABOVE_TO, IntroGround.PATH_POINTS);
-
-            float lens = fieldOfView * 1.1f;
-            if (!Dry(meadow, half)) return null;
-            if (!Framed(half, look, members, lens)) return null;
-            if (!low.Clear(half, MARGIN, LOWEST_LENS)) return null;
-            if (!low.SightClear(half, look, reach + SIGHT_SLACK)) return null;
-
-            //Its middle, the lens at the heights the half circle has there
-            float skip = (MathF.PI - ORBIT_TURN) * 0.5f / MathF.PI;
-            Vector3[] path = low.Arc(centre, radius, from + sign * MathF.PI * skip, from + sign * MathF.PI * (1f - skip),
-                MathHelper.Lerp(ORBIT_ABOVE_FROM, ORBIT_ABOVE_TO, skip), MathHelper.Lerp(ORBIT_ABOVE_FROM, ORBIT_ABOVE_TO, 1f - skip),
-                IntroGround.PATH_POINTS);
-
-            return new IntroShot(name, path, ORBIT_SECONDS, lens, lookAt: look);
-        }
-
-        /// <summary>
-        /// Whether the whole subject stays in frame from <see cref="FRAME_STANDS"/> stands along the path, in the narrowest
-        /// window the game is played in, and its foot over the skip hint. Close and low, a subject is cut by the frame's
-        /// bottom edge long before its sides: it is 3.2 high at four units, which is the lens's whole view at an angle
-        /// of forty-seven degrees. The subject is a cylinder over each figure's footprint (<see cref="FOOTPRINT_SHARE"/>),
-        /// as high as twice its centre stands over its root.
-        /// </summary>
-        private static bool Framed(Vector3[] path, Vector3 look, PlantFigure[] members, float fieldOfView)
-        {
-            Matrix projection = Matrix.CreatePerspectiveFieldOfView(fieldOfView, NARROWEST_ASPECT, 0.1f, 5000f);
-
-            for (int stand = 0; stand < FRAME_STANDS; stand++)
-            {
-                Vector3 lens = path[(int)MathF.Round(stand / (FRAME_STANDS - 1f) * (path.Length - 1))];
-                Matrix viewProjection = Matrix.CreateLookAt(lens, look, Vector3.Up) * projection;
-
-                foreach (PlantFigure member in members)
-                {
-                    float footprint = member.Reach * FOOTPRINT_SHARE, height = (member.Crown.Y - member.Root.Y) * 2f;
-                    for (int k = 0; k < RIM_POINTS; k++)
-                    {
-                        float turn = k * MathHelper.TwoPi / RIM_POINTS;
-                        Vector3 foot = new(member.Root.X + MathF.Cos(turn) * footprint, member.Root.Y, member.Root.Z + MathF.Sin(turn) * footprint);
-                        if (!InFrame(viewProjection, foot) || !InFrame(viewProjection, foot + Vector3.Up * height)) return false;
-                    }
-                }
-            }
-
-            return true;
-        }
-
-        /// <summary>Whether a point is inside the frame's limits and, standing in the skip hint's width, over its top.</summary>
-        private static bool InFrame(Matrix viewProjection, Vector3 point)
-        {
-            Vector4 clip = Vector4.Transform(new Vector4(point, 1f), viewProjection);
-            if (clip.W <= 0f) return false;
-
-            float x = clip.X / clip.W, y = clip.Y / clip.W;
-            if (MathF.Abs(x) > FRAME_LIMIT || MathF.Abs(y) > FRAME_LIMIT) return false;
-
-            return MathF.Abs(x) > HINT_HALF_WIDTH || y >= FRAME_FLOOR;
         }
 
         /// <summary>Whether no point of a path is over the pond or the brook, or near enough to stand in the reeds that grow on them.</summary>
@@ -468,8 +398,8 @@ namespace BS3D.Effects
 
         /// <summary>
         /// The ground for the two low shots: the meadow's height and what a lens at a walker's height can run into — the
-        /// arena's column, every old tree by its STEM and no more (see the class's note), and the low solids within reach of
-        /// the orbit round <paramref name="centre"/>. Only the near ones, because every point of every try is held against
+        /// arena's column, every old tree by its STEM and no more (see the class's note), and the low solids within
+        /// <paramref name="radius"/> of <paramref name="centre"/>. Only the near ones, because every point of every try is held against
         /// every solid and the meadow plants several hundred.
         /// </summary>
         private static IntroGround LowGround(MeadowSceneConfig meadow, MeadowFigures planted, Vector2 centre, float radius)

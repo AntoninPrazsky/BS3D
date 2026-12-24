@@ -80,7 +80,7 @@ namespace BS3D.Tests
                     $"a cell pick of {bits} bits takes the steps {steps[0]}:{steps[1]}:{steps[2]}");
             Assert.True(2 * stride + 2 * bits <= 32 && stride >= 2 * bits, $"three tries of {bits} bits a step at {stride} apart do not fit the hash's 32");
             Assert.Contains("bool stands = MeadowFlowerStands(root, reach, ground);", Bees);
-            Assert.Contains("if (flower.present > 0.5 && stands) return flower;", Bees);
+            Assert.Contains("if (flower.present > 0.5 && stands && BeeRoams(root)) return flower;", Bees);
             Assert.Contains("root = (home + own.centre) * FlowerSpacing;", Bees);
         }
 
