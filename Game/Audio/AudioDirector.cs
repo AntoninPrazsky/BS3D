@@ -225,10 +225,11 @@ namespace BS3D.Audio
             //starts it, TearDown and the level's endings stop it — this only closes the one gap that had no
             //owner: leaving to the main menu keeps the session but must not keep its music ("it plays while a
             //level is being played", docs/game-feedback.md), and Continue re-wants the theme because it comes
-            //back WITHOUT a BuildLevel. A fresh build's own Play a moment later is the "already sounding"
-            //no-op, so the two writers cannot fight. Both directions are a REPLACEMENT, so both take the
-            //fading stop (#211): the theme leaves under the loop's held pads, the loop under the theme's
-            //prelude — the level endings' dead stop stays the endings' own, where the silence is the message.
+            //back WITHOUT a BuildLevel, so GameMusic plays the recording the level's build chose (#1407). A fresh build's
+            //own Play a moment later is the "already sounding" no-op, so the two writers cannot fight. Both directions
+            //are a REPLACEMENT, so both take the fading stop (#211): the theme leaves under the loop's held pads, the
+            //loop under the theme's prelude — the level endings' dead stop stays the endings' own, where the silence
+            //is the message.
             if (onFrontEnd != _menuMusicOn)
             {
                 _menuMusicOn = onFrontEnd;
