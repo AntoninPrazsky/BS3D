@@ -2,7 +2,7 @@
 
 Part of [The game: feedback](../game-feedback.md).
 
-While the picture is sharp the page's camera turns on the front end's wide orbit and looks up once at the celebration (`Game/Screens/OpeningLook.cs`): at the fireworks, or in the big top [over the stage](#over-the-stage-1401) and up. As [the frame goes out of focus](level-end-defocus.md) it begins to wander, after a win and after a loss. How it is let go of the gun first: [the result page](../game-shell/level-picker-and-result.md#the-result-page).
+While the picture is sharp the page's camera turns on the front end's wide orbit and looks up once at the celebration (`Game/Screens/OpeningLook.cs`): at the fireworks, in the big top [over the stage](#over-the-stage-1401) and up, or in the cavern [over the lake](#over-the-lake-1402) and up. `CelebrationChoice.Look` says which scene is looked at how. As [the frame goes out of focus](level-end-defocus.md) it begins to wander, after a win and after a loss. How it is let go of the gun first: [the result page](../game-shell/level-picker-and-result.md#the-result-page).
 
 ## The glance
 
@@ -14,11 +14,11 @@ While the picture is sharp the page's camera turns on the front end's wide orbit
 - **Folded into the orbit's target before the release blend**, so the first seconds, while the page is still easing off the gun's pose, are not yanked upward too.
 - Smoothstep at both ends: a linear rise starts with a lurch, which reads as the frame being dragged rather than somebody looking.
 
-The fireworks themselves are in [The victory fireworks](victory-fireworks.md). ⚠ The cavern's show is timed to this look up ([its second half](../scenes/cavern.md#a-won-level-1402)): the vault is in the frame from about 3.4 to 8 s of the show, and a change to `RISE` or `HOLD` moves that.
+The fireworks themselves are in [The victory fireworks](victory-fireworks.md).
 
 ## Over the stage (#1401)
 
-**In the big top the page keeps the stage in the frame while it looks up**, because the show there burns on the stage as well as under the roof. With the plain glance the owner found that "the gold sparks are hardly seen, because the camera rises at once and looks up; perhaps it should pull back a little, so that they are seen longer". `CelebrationChoice.OverTheStage` names the scenes watched this way, the big top alone: the fireworks are overhead, and the cavern's show is on its shore and in its vault.
+**In the big top the page keeps the stage in the frame while it looks up**, because the show there burns on the stage as well as under the roof. With the plain glance the owner found that "the gold sparks are hardly seen, because the camera rises at once and looks up; perhaps it should pull back a little, so that they are seen longer". The big top alone is watched this way.
 
 - **Further out and low.** The lens stands `STAGE_RADIUS` 42 from the axis (the orbit's 38 at 16:9) and four units over the cap (`STAGE_LENS_Y`), 12 degrees wider (`STAGE_FOV_WIDEN_DEGREES`). From so low the whole rim lies within a few degrees of the horizon, so it stays along the bottom of the frame while the crown, 60 degrees up, comes in at the top.
 - **It waits `STAGE_WAIT` (1.2 s), then rises less**: to a pitch of 29 degrees against the glance's 38, over the same `RISE`, `HOLD` and fall. The whole look is 10.8 s against 9.6, and the wandering begins that much later.
@@ -26,9 +26,20 @@ The fireworks themselves are in [The victory fireworks](victory-fireworks.md). �
 - ⚠ **Not past the king poles.** They stand 46 out: from further than that a pole would sweep across the lens as the orbit turns.
 - ⚠ **Not steeper without a look at the bottom of the frame**: at the glance's 38 degrees the rim is gone and only the tips of the jets show between the buttons and the frame's edge.
 
+## Over the lake (#1402)
+
+**In the cavern the page stands out over the lake and looks a little down before it looks up**, because the show's beams of light run along the shore and are mirrored in the water. With the plain glance the owner found that "the prismatic refraction is hardly seen: the camera should pull back more, so that the rainbow is seen for longer, ideally with that reflection in the lake too, which looks good but is not seen at all now". No lens that looks up sees water, and the shore left the frame as the beams opened.
+
+- **As far out as the hall's open air goes**: `LAKE_RADIUS`, two units inside `CavernChamber.ARENA_AIR_RADIUS` (52). Nothing of the rock comes inside that, and no beam does, which matters as much: the beams are drawn behind the island, so a lens further out could have one pass before it. The lake lies all round the island, so no bearing has to be sought and the look never turns the orbit; what hides the water is the island, and from there it takes up half of the frame's width at the most.
+- **At the orbit's own height, 7 degrees down** (`LAKE_LENS_Y`, `LAKE_AIM`), 12 degrees wider. That puts the beams across the middle of the frame at the sides, their image under them, and the climbing fireflies in at the top. ⚠ Not higher: a lens at 18 or 26 sees as much water, but into it more steeply, where the mirror is duller, and more of the picture is the island.
+- **It waits `LAKE_WAIT` (4 s), then rises 34 degrees to 27**, over the glance's own `RISE`, stays `LAKE_HOLD` (2 s, where the last of the swarm goes out) and comes back: 12.4 s in all. From so far out the shore's crystals stay along the bottom edge at the top. The beams [burn for as long as the wait](../scenes/cavern.md#a-won-level-1402).
+- **What it holds** (1920x1080, clear of the plates, the cup and the island): after a win the opened beams for 6 s and their image for 4, with the launch words 7 and 4.5. Over six halls and eight bearings in each, 43 of the 48 give the beams four seconds and more, and all 48 their image three and more; the other five have few beams on that shore. `OpeningLookTests` checks it in three halls, and the lens's clearance from the rock in six.
+- **No faster than the glance**: the view turns by 17 degrees a second at the most in the rise, and by 24 while the page is let go of the gun.
+- On Low the lake mirrors nothing, so there is the same look with the beams alone.
+
 ## The wandering lens (#1300)
 
-The owner's brief: under the blur nothing matters any more and nothing is deterministic, so the camera follows the scene "randomly, fluidly and artistically, like a cameraman who is bored". `Game/Screens/WanderingLens.cs`, laid over the orbit's pose from the look's end (`OpeningLook.Seconds`, 9.6 s, also after a loss, which gets no look); it sets out from rest, so it is seen to move as the blur arrives.
+The owner's brief: under the blur nothing matters any more and nothing is deterministic, so the camera follows the scene "randomly, fluidly and artistically, like a cameraman who is bored". `Game/Screens/WanderingLens.cs`, laid over the orbit's pose from the look's end (`OpeningLook.Seconds`: 9.6 s, also after a loss, which gets no look; 10.8 and 12.4 for the two looks above); it sets out from rest, so it is seen to move as the blur arrives.
 
 - **Seven axes, each on a rhythm of its own**: bearing, pitch, bank, how wide, how near, how high the lens stands, and the share of its own speed the orbit goes round at (`Pace`). Two random points are 9.3 to 16 s apart on an axis, and each ending stretches or shortens an axis's rhythm by up to 15 % (8 to 18 s in all); the next point lies well away from the last unless the lens lingers (a quarter of the time), and every ending rolls its own.
 - **Each is a uniform cubic B-spline through random points, not a row of eased moves.** An eased move stops at its end, and stopping and starting is what reads as a machine. The spline has no corner even in its acceleration, never leaves its range, and begins on three points at rest, so nothing is blended in.
