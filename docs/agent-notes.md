@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-24 — #1397 #1399 #1400 #1403 #1401 #1404 #1356 #1340 verdikty prvního kola a opravy podle nich — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
+
+- majitel (23. 12., na issues): menu průhlednější a užší (40 % krytí, šířka podle nejdelšího textu); BepuPhysics vede na bepuentertainment.com a adresa stojí dál od loga; o odpovědi na vzkaz ani e-mail nemluví žádný text; vzkaz neposílá hudbu; konfety jsou menší proužky, v Big Topu i méně. #1398 a #1392 zavřené.
+- Na mainu (172ca7d7 až 32f7f1a0): to vše, oslava v Big Topu, „the net“ se slovníčkem `docs/glossary.md` a slunce Louky na 32°.
+- ⚠ Nižší slunce uřezávalo stíny stromů směrem ke slunci podél rovné čáry (`SunShadowMap.FitWindow`). Louka je opravená (`Backdrop.WholeThrow`), ostatní scény nikdo nefotil: #1408.
+- ⚠ Main Menu a Continue pustí další nahrávku kapitoly místo té, která k levelu patří: #1407.
+- Otevřené: druhé kolo verdiktů na https://claude.ai/artifact/WagjewnWdJGm8JqDz57jhd (16 položek, db `odpovedi`); #1402, #1361 a paprsky #1340 rozpracované.
+
 ## 2026-12-24 — #1390 Nápověda ukazuje jen koule z kampaně — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
 
 - Karta Odd balls má sklo a buckshot, k nim duhovou kouli a Cutter (rozhodnutí majitele z 23. 12.). Osm ostatních druhů čeká v `OddBallCopy.Waiting` mimo stránku. `HelpFiguresTests` čte levely kampaně a spadne, dokud se záznam nepřesune: druh se tak vrátí sám se změnou, která ho do kampaně dá. Test viděn padat.
