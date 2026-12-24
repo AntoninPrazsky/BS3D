@@ -107,7 +107,7 @@ namespace BS3D
         //shadowed side takes — are CloudField's own since #75. They were identical to the Testbed's to the last
         //digit, which is the drift a shared field should never have been able to have. The weather's shape
         //(plane, scale, wind, coverage) was already the field's, and the one direction both shaders are
-        //shadowed along is SkyLightRig.SunDirection — the dome's own since #220, so it goes out with the
+        //shadowed along is SkyLightRig.SunDirection — the dome's since #220, over its scene, so it goes out with the
         //colours rather than once at load. The LIT side's radiance went to the rig rather than to CloudField,
         //because it is the sun's and not the cloud's: SkyLightRig.SUN_RADIANCE, handed over as ApplyDome's
         //argument so that it is bit-for-bit the number SceneFrame carries.

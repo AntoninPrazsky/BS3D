@@ -450,6 +450,10 @@ namespace Prazsky.Core.Render
             return true;
         }
 
+        /// <summary>On (#1340): under the meadow's low sun an old tree on the hills towards it lost half its shadow along a
+        /// straight line.</summary>
+        public override bool WholeThrow => true;
+
         /// <inheritdoc/>
         public override bool TryGetTerrainProbe(out Effect effect, out Func<float, float, float> mirror)
         {

@@ -220,6 +220,13 @@ namespace Prazsky.Core.Render
         }
 
         /// <summary>
+        /// Whether the map takes in every caster whose shadow falls in its window, those past the box towards the sun too
+        /// (<see cref="SunShadowMap.Fit"/>), so a shadow at the far end of the map fades out with the window and is never cut
+        /// across. Off by default: a scene that turns it on gets shadows it did not draw, and is looked at for them.
+        /// </summary>
+        public virtual bool WholeThrow => false;
+
+        /// <summary>
         /// Whether the scene has casters of its own to draw into the sun's shadow map (<see cref="DrawShadowCasters"/>) —
         /// the beach's palms and rocks, the savanna's planting. False by default: in every other scene the casters are all
         /// the host's (the island, the gun, the forest's wood), and a caller that hands none in then gets no map rather

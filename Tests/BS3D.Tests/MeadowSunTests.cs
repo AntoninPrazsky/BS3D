@@ -88,6 +88,49 @@ namespace BS3D.Tests
             Assert.Equal(20f, Elevation(rig.SunDirection), 3);
         }
 
+        /// <summary>
+        /// Nothing that throws a shadow into the sun's map is clipped out of it: from every point of the ground the window
+        /// holds, the ray to the meadow's sun stays in front of the map's near plane up to the top of the box, for a lens
+        /// anywhere on the play orbit. The box alone, without <see cref="Backdrop.WholeThrow"/>, cuts the shadows of what
+        /// stands on the hills towards the sun, well inside where the window fades. Fails with the meadow's
+        /// <c>WholeThrow</c> off, and with the near plane laid a tenth of the box's height too far.
+        /// </summary>
+        [Fact]
+        public void NoShadowInTheSunsMapIsCutByItsNearPlane()
+        {
+            var config = new MeadowSceneConfig();
+            var meadow = (MeadowBackdrop)RuntimeHelpers.GetUninitializedObject(typeof(MeadowBackdrop));
+            Vector3 sun = MeadowIntroShotsTests.MeadowSun();
+            float nearest = 1f, boxAlone = 1f;
+
+            for (int bearing = 0; bearing < 360; bearing += 15)
+            {
+                Vector2 round = Heading(bearing) * 30f;
+                (Vector3 centre, float yMin, float yMax) = SceneRenderer.ShadowBox(new Vector3(round.X, -4f, round.Y), new Vector3(0f, 2f, 0f),
+                    config.Shadows.Extent, config.LevelY, config.HillHeight * 0.5f, config.HillHeight);
+                Matrix map = SunShadowMap.FitWindow(4096, centre, sun, config.Shadows.Extent, yMin, yMax, meadow.WholeThrow).ViewProjection;
+                Matrix box = SunShadowMap.FitWindow(4096, centre, sun, config.Shadows.Extent, yMin, yMax).ViewProjection;
+
+                for (float x = -400f; x <= 400f; x += 10f)
+                    for (float z = -400f; z <= 400f; z += 10f)
+                        for (float y = yMin; y < yMax; y += 10f)
+                        {
+                            Vector3 ground = new(centre.X + x, y, centre.Z + z), highest = ground + sun * ((yMax - y) / sun.Y);
+                            Vector3 at = Vector3.Transform(ground, map);
+                            if (MathF.Abs(at.X) > 1f || MathF.Abs(at.Y) > 1f) continue;
+
+                            nearest = MathF.Min(nearest, Vector3.Transform(highest, map).Z);
+                            boxAlone = MathF.Min(boxAlone, Vector3.Transform(highest, box).Z);
+                        }
+            }
+
+            Assert.True(nearest >= -1e-3f, FormattableString.Invariant($"a caster stands {-nearest:0.000} of the map's depth in front of its near plane"));
+            Assert.True(nearest < 0.05f, FormattableString.Invariant($"the nearest caster is {nearest:0.000} deep: the map starts farther out than anything stands"));
+            Assert.True(boxAlone < -0.1f, FormattableString.Invariant($"the box alone holds them all ({boxAlone:0.000}): the check sees nothing"));
+        }
+
+        private static Vector2 Heading(float degrees) => new(MathF.Sin(MathHelper.ToRadians(degrees)), MathF.Cos(MathHelper.ToRadians(degrees)));
+
         [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "_domeNumber")]
         private static extern ref int DomeNumber(SkyDome dome);
 
