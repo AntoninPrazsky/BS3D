@@ -1,6 +1,8 @@
+using MapEditor;
 using Prazsky.BS3D.GameStructure;
 using Prazsky.BS3D.GameStructure.DataBags;
 using Prazsky.BS3D.Levels;
+using Prazsky.Core.Render;
 using System.Collections.Generic;
 using System.IO;
 using Xunit;
@@ -87,6 +89,147 @@ namespace BS3D.Tests
 
             LevelSetEntry entry = new() { File = "One.json" };
             Assert.Equal(LevelIdentity.Of(entry, File.ReadAllBytes(lf)), LevelIdentity.Of(entry, File.ReadAllBytes(crlf)));
+        }
+
+        /// <summary>
+        /// The map editor's save (#1418): a shipped level opened and saved unedited, here under another file name, is the
+        /// file it was. Anything that differs, a renamed level or an array written wider, is a new board to the online
+        /// scores, since <see cref="LevelIdentity"/> is taken over the file's bytes.
+        /// </summary>
+        [Theory]
+        [MemberData(nameof(Levels))]
+        public void EditorResaveOfShippedLevelKeepsNameBytesAndIdentity(string file)
+        {
+            using TempDirectory temp = new();
+            string source = Shipped.Level(file);
+            string copy = temp.File("saved-under-another-name.json");
+
+            Level loaded = Level.Load(source);
+            EditorSave(loaded, new BallsMap(loaded.Map), copy);
+
+            Assert.Equal(loaded.Name, Level.Load(copy).Name);
+            //Less every CR, as the identity reads them: an old checkout holds these files CRLF
+            Assert.Equal(File.ReadAllText(source).Replace("\r", ""), File.ReadAllText(copy));
+
+            LevelSetEntry entry = new() { File = file };
+            Assert.Equal(LevelIdentity.Of(entry, File.ReadAllBytes(source)), LevelIdentity.Of(entry, File.ReadAllBytes(copy)));
+        }
+
+        /// <summary>
+        /// The array is written as the file had it only as far as it holds every ball: one placed below the layout (the
+        /// field's empty bottom levels, at either parity) is saved where it was put.
+        /// </summary>
+        [Fact]
+        public void EditorSaveKeepsABallPlacedBelowTheLayout()
+        {
+            Level loaded = Level.Load(Shipped.Level("One.json"));
+            int layoutBottom = loaded.Map.Levels - loaded.Map.Balls.GetLength(2);
+            Assert.True(layoutBottom >= 2, "One.json leaves at least two levels of the field below its layout");
+
+            for (int level = 0; level < layoutBottom; level++)
+            {
+                using TempDirectory temp = new();
+                string copy = temp.File("copy.json");
+
+                BallsMap edited = new(loaded.Map);
+                edited.PutBallAt(1, 2, (byte)level, BallType.Type3);
+                EditorSave(loaded, edited, copy);
+
+                AssertSameBalls(edited, new BallsMap(Level.Load(copy).Map));
+            }
+        }
+
+        /// <summary>An edit inside the layout leaves the array's dimensions as the file had them.</summary>
+        [Fact]
+        public void EditorSaveOfAnEditedLevelKeepsTheArraysShape()
+        {
+            Level loaded = Level.Load(Shipped.Level("One.json"));
+            BallsMap edited = new(loaded.Map);
+            XZLevel top = TopBall(edited);
+            edited.RemoveBallAt((byte)top.X, (byte)top.Z, (byte)top.Level);
+
+            using TempDirectory temp = new();
+            string copy = temp.File("copy.json");
+            EditorSave(loaded, edited, copy);
+            Level saved = Level.Load(copy);
+
+            Assert.Equal((loaded.Map.Balls.GetLength(0), loaded.Map.Balls.GetLength(1), loaded.Map.Balls.GetLength(2)),
+                (saved.Map.Balls.GetLength(0), saved.Map.Balls.GetLength(1), saved.Map.Balls.GetLength(2)));
+            AssertSameBalls(edited, new BallsMap(saved.Map));
+        }
+
+        /// <summary>
+        /// A level that never had a name, a new map's or a plain map's (nothing loaded) and a level file's with none, is
+        /// named after the file it is saved to.
+        /// </summary>
+        [Fact]
+        public void EditorSaveNamesANamelessLevelAfterItsFile()
+        {
+            using TempDirectory temp = new();
+            string fresh = temp.File("Fresh.json"), nameless = temp.File("nameless.json"), copy = temp.File("Renamed.json");
+
+            BallsMap map = new(2, 2, 4);
+            map.PutBallAt(0, 0, 3);
+            EditorSave(null, map, fresh);
+            Assert.Equal("Fresh", Level.Load(fresh).Name);
+
+            File.WriteAllText(nameless, LevelJson(type: 1));
+            Level loaded = Level.Load(nameless);
+            EditorSave(loaded, new BallsMap(loaded.Map), copy);
+            Assert.Equal("Renamed", Level.Load(copy).Name);
+        }
+
+        /// <summary>
+        /// A level file that names no scene is written back without one, since the editor's backdrop is then only what was
+        /// up; once the author picks a scene, it is written.
+        /// </summary>
+        [Fact]
+        public void EditorSaveAddsNoSceneAnAuthorDidNotPick()
+        {
+            using TempDirectory temp = new();
+            string source = temp.File("source.json"), kept = temp.File("kept.json"), picked = temp.File("picked.json");
+            File.WriteAllText(source, LevelJson(type: 1));
+            Level loaded = Level.Load(source);
+
+            LevelWrite.Compose(loaded, new BallsMap(loaded.Map), kept, SceneKind.Meadow, sceneChosen: false, skyDome: 1,
+                BallStyle.Beach).Save(kept);
+            Assert.DoesNotContain("\"scene\"", File.ReadAllText(kept));
+
+            LevelWrite.Compose(loaded, new BallsMap(loaded.Map), picked, SceneKind.Meadow, sceneChosen: true, skyDome: 1,
+                BallStyle.Beach).Save(picked);
+            Assert.Equal(SceneKind.Meadow, Level.Load(picked).Scene);
+        }
+
+        //The editor's save of what it holds after opening <paramref name="loaded"/> (MapEditor.ApplyPendingLoad) and editing
+        //nothing but the map; null is a new map or a plain map
+        private static void EditorSave(Level loaded, BallsMap map, string path) =>
+            LevelWrite.Compose(loaded, map, path, loaded?.Scene ?? SceneKind.City, sceneChosen: false,
+                loaded?.SkyDome ?? 1, loaded?.Balls ?? BallStyle.Beach).Save(path);
+
+        private static XZLevel TopBall(BallsMap map)
+        {
+            StaticBall[,,] balls = map.GetStaticBallsArray();
+            for (int l = map.Levels - 1; l >= 0; l--)
+                for (int x = 0; x < map.StageSizeX; x++)
+                    for (int z = 0; z < map.StageSizeZ; z++)
+                        if (balls[x, z, l] != null) return new XZLevel(x, z, l);
+
+            throw new InvalidDataException("the map carries no ball");
+        }
+
+        //The same field and the same ball, or none, in every one of its cells
+        private static void AssertSameBalls(BallsMap expected, BallsMap actual)
+        {
+            Assert.Equal((expected.StageSizeX, expected.StageSizeZ, expected.Levels), (actual.StageSizeX, actual.StageSizeZ, actual.Levels));
+
+            StaticBall[,,] e = expected.GetStaticBallsArray(), a = actual.GetStaticBallsArray();
+            for (int x = 0; x < expected.StageSizeX; x++)
+                for (int z = 0; z < expected.StageSizeZ; z++)
+                    for (int l = 0; l < expected.Levels; l++)
+                    {
+                        Assert.Equal(e[x, z, l] == null, a[x, z, l] == null);
+                        if (e[x, z, l] != null) Assert.Equal((e[x, z, l].Type, e[x, z, l].Kind), (a[x, z, l].Type, a[x, z, l].Kind));
+                    }
         }
 
         private static void AssertSameMap(BallPositionTypes expected, BallPositionTypes actual)

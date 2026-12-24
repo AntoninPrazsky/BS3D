@@ -136,20 +136,14 @@ namespace MapEditor
         private SceneRenderer _sceneRenderer;
         private SceneKind _scene = SceneKind.City;
 
-        //What a loaded level carried beyond the editor's own state, held so F4 writes it back — a round-trip
-        //through the editor used to silently unpin a level's theme. Cleared when a fresh map or a plain map
-        //file replaces the level.
-        private string _levelMusic;
-        private string _levelAuthor;
+        //The level file that is open, so that F4 writes back what the editor neither shows nor edits (LevelWrite): its name,
+        //author, music, crates (#257), spring (#690), weather (#221) and the layout of its array. A round trip must not
+        //rename a level, stiffen a soft one or unpin its theme, whatever the view switches say. Null when a fresh map or a
+        //plain map file has replaced the level.
+        private Level _loadedLevel;
 
-        //The crates a loaded level carried (#257), kept through a round-trip though the editor neither shows nor places them
-        private CrateSpec[] _levelCrates;
-
-        //And its spring (#690) and its sky (#221), on the same terms: the editor hangs nothing, and it draws the weather only
-        //with the game's sky on (G, #1210), but a round-trip must not quietly stiffen a soft level or put it back under its
-        //scene's usual sky, whatever the switch says
-        private SoftnessSpec _levelSoftness;
-        private string _levelWeather;
+        //Whether V has picked a scene since the level was opened: a file naming none is saved without one until it has
+        private bool _sceneChosen;
 
         //What the map's balls are made of (#258) — cycled by L, written into the level by F4 and read back off
         //one on load. Beach for a new map and for a plain map file, which carries no look at all.
@@ -674,6 +668,7 @@ namespace MapEditor
             //twenty-two sky domes on one key already, so a wrap as long as the scene list is this program's own idiom rather
             //than a new burden, and a modifier would want a keyboard state CameraInputHelper does not hand out.
             _scene = SceneRenderer.NextScene(_scene);
+            _sceneChosen = true;
 
             //⚠ The day city and the neon city are DIFFERENT CITIES since #471's follow-up — a second seed and
             //a skyline of its own — so V crossing between them re-runs the generator. An author previewing a
@@ -701,8 +696,8 @@ namespace MapEditor
 
         /// <summary>
         /// Puts up the sky the level plays under (<see cref="WeatherLooks.ForLevel"/>, the Game's rule): the loaded level's
-        /// word, else the scene's own. At once, with no fade. It reads <see cref="_levelWeather"/> and never writes it, so
-        /// what F4 saves is what was loaded.
+        /// word, else the scene's own. At once, with no fade. It reads <see cref="_loadedLevel"/>'s weather and never writes
+        /// it, so what F4 saves is what was loaded.
         /// </summary>
         private void ApplySceneWeather()
         {
@@ -712,7 +707,7 @@ namespace MapEditor
                 ? _cityConfig
                 : _sceneRenderer.GetSceneConfig(_scene);
 
-            _clouds.SetWeatherImmediately(WeatherLooks.ForLevel(_levelWeather, config?.Weather));
+            _clouds.SetWeatherImmediately(WeatherLooks.ForLevel(_loadedLevel?.Weather, config?.Weather));
         }
 
         /// <summary>
@@ -939,12 +934,8 @@ namespace MapEditor
             _selector.UpdateBallsBap(_map);
             _aabb.FitToMap(_map);
 
-            //A fresh map is not the loaded level any more — F4 must not write a stale theme onto it
-            _levelMusic = null;
-            _levelAuthor = null;
-            _levelCrates = null;
-            _levelSoftness = null;
-            _levelWeather = null;
+            //A fresh map is not the loaded level any more — F4 must not write its name or theme onto it
+            _loadedLevel = null;
             SetBallStyle(BallStyle.Beach);
             ApplySceneWeather();
 
@@ -1007,9 +998,8 @@ namespace MapEditor
         /// <summary>
         /// Saves the current state as a level file (issue #32): the map, the NAME of the active scene and the
         /// sky dome — a level names its scene and the scene's parameters are fixed in code (format 2), so
-        /// there is no config to write. What a loaded level carried beyond the editor's own state — its
-        /// theme, its author — is written back, so a round-trip through the editor no longer silently unpins
-        /// a level's music (the trap `docs/formats-and-tools.md` used to record).
+        /// there is no config to write. What the loaded level carried beyond the editor's own state is written
+        /// back (<see cref="LevelWrite.Compose"/>), so an unedited save of it is the file it was.
         /// </summary>
         private void SaveLevel()
         {
@@ -1027,28 +1017,13 @@ namespace MapEditor
         /// </summary>
         private void SaveLevelTo(string filePath)
         {
-            Level level = new()
-            {
-                Name = Path.GetFileNameWithoutExtension(filePath),
-                Author = _levelAuthor,
-                SkyDome = (byte)_skyDomeNumber,
-                Scene = _scene,
-                Music = _levelMusic,
-                Crates = _levelCrates,
-                Softness = _levelSoftness,
-                Weather = _levelWeather,
-                //Written only when it is not the default (#258), so a level of ordinary vinyl balls stays
-                //byte-for-byte the file it was: the field is absent from every level authored before the style
-                //existed, and a round-trip through the editor must not start adding it to all of them.
-                Balls = _ballStyle == BallStyle.Beach ? null : _ballStyle,
-                Map = _map.ToBallPositionTypes(),
-            };
+            Level level = LevelWrite.Compose(_loadedLevel, _map, filePath, _scene, _sceneChosen, _skyDomeNumber, _ballStyle);
 
             try
             {
                 level.Save(filePath);
-                Info.CustomText = $"Saved level to {Path.GetFileName(filePath)}";
-                Console.WriteLine($"[level] Saved '{level.Name}': scene={_scene}, sky={_skyDomeNumber}, "
+                Info.CustomText = $"Saved level '{level.Name}' to {Path.GetFileName(filePath)}";
+                Console.WriteLine($"[level] Saved '{level.Name}': scene={level.Scene?.ToString() ?? "none"}, sky={_skyDomeNumber}, "
                     + $"style={BallStyles.ToName(_ballStyle)}, balls={_map.GetBallsCount()} -> {filePath}");
             }
             catch (Exception e)
@@ -1142,13 +1117,9 @@ namespace MapEditor
                 _selector.UpdateBallsBap(_map);
                 _aabb.FitToMap(_map);
 
-                //A plain map carries no theme, author or ball style — F4 must not write the previous level's
+                //A plain map carries no name, theme, author or ball style — F4 must not write the previous level's
                 //onto it
-                _levelMusic = null;
-                _levelAuthor = null;
-                _levelCrates = null;
-                _levelSoftness = null;
-                _levelWeather = null;
+                _loadedLevel = null;
                 SetBallStyle(BallStyle.Beach);
                 ApplySceneWeather();
                 return true;
@@ -1164,18 +1135,15 @@ namespace MapEditor
                 _selector.UpdateBallsBap(_map);
                 _aabb.FitToMap(_map);
 
+                //The map now up is this file's, so F4 writes back what else it carried
+                _loadedLevel = level;
+                _sceneChosen = false;
+
                 //A level names its scene and nothing more (format 2): the scene's parameters are fixed in
                 //code and already live in the renderer's defaults, so switching to it is what the V cycle
                 //does — set the kind. The default city and forest stand from startup.
                 if (level.Scene is SceneKind sceneKind) _scene = sceneKind;
 
-                //Capture what the file carried that the editor does not otherwise know, so F4 writes it back
-                //and a round-trip through the editor no longer silently unpins a level's theme
-                _levelMusic = level.Music;
-                _levelAuthor = level.Author;
-                _levelCrates = level.Crates;
-                _levelSoftness = level.Softness;
-                _levelWeather = level.Weather;
                 SetBallStyle(level.Balls ?? BallStyle.Beach);
 
                 //The level's dome wins over whatever is up (the sky key still cycles freely from here)
