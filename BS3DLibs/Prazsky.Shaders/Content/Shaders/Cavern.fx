@@ -736,6 +736,10 @@ static const float BEAM_SPREAD = 0.0065;
 static const float BEAM_DISPERSION = 0.025; //how far the outermost colours part to either side, a unit of the way
 static const float BEAM_EDGE = 2.6;         //the strip reaches this many radii past the outermost colour
 static const float BEAM_GAIN = 0.95;
+static const float BEAM_PALE = 0.22;        //how far the open spectrum is drawn to white: at its own colours, 0, it was too colourful for a cave (#1402)
+static const float BEAM_WHITE = 0.65;       //that white, a channel: as light as the yellow and the green are, so paling a colour never darkens it
+static const float BEAM_TOGETHER = 1.0;     //in radii from the middle to the outermost colour: up to here the colours still run together, and are
+static const float BEAM_APART = 2.5;        //left as they are; from here on they stand apart, and are paled whole
 
 struct BeamInput
 {
@@ -803,14 +807,22 @@ float4 BeamPS(BeamOutput input) : COLOR0
     float at = input.Across.x, fan = input.Across.y, radius = input.Across.z;
 
     //Seven colours, each a beam of its own: on top of each other they are white, and apart each has a channel at nothing, or
-    //the tonemap's shoulder brings all three up and the spectrum comes out white (Fireworks.fx, #612)
-    float3 light = float3(1.00, 0.00, 0.00) * BeamRay(at, fan, radius)
-        + float3(1.00, 0.36, 0.00) * BeamRay(at, fan * 0.667, radius)
-        + float3(0.62, 0.72, 0.00) * BeamRay(at, fan * 0.333, radius)
-        + float3(0.00, 0.95, 0.10) * BeamRay(at, 0.0, radius)
-        + float3(0.00, 0.62, 0.95) * BeamRay(at, fan * -0.333, radius)
-        + float3(0.00, 0.16, 1.15) * BeamRay(at, fan * -0.667, radius)
-        + float3(0.52, 0.00, 1.15) * BeamRay(at, -fan, radius);
+    //the tonemap's shoulder brings all three up and the spectrum comes out white (Fireworks.fx, #612). How pale they are to
+    //be is BEAM_PALE's to say, after them
+    float red = BeamRay(at, fan, radius), orange = BeamRay(at, fan * 0.667, radius), yellow = BeamRay(at, fan * 0.333, radius);
+    float green = BeamRay(at, 0.0, radius);
+    float cyan = BeamRay(at, fan * -0.333, radius), blue = BeamRay(at, fan * -0.667, radius), violet = BeamRay(at, -fan, radius);
+    float3 light = float3(1.00, 0.00, 0.00) * red
+        + float3(1.00, 0.36, 0.00) * orange
+        + float3(0.62, 0.72, 0.00) * yellow
+        + float3(0.00, 0.95, 0.10) * green
+        + float3(0.00, 0.62, 0.95) * cyan
+        + float3(0.00, 0.16, 1.15) * blue
+        + float3(0.52, 0.00, 1.15) * violet;
+
+    //Paled where they stand apart, each by its share of one white; where they still run together they are the white they were
+    float parted = smoothstep(BEAM_TOGETHER, BEAM_APART, fan / radius);
+    light = lerp(light, BEAM_WHITE * (red + orange + yellow + green + cyan + blue + violet), BEAM_PALE * parted);
 
     //The head of the light on its way is soft, and nothing of a beam is drawn under the lake
     float head = 1.0 - smoothstep(0.86, 1.0, input.Along.w);
