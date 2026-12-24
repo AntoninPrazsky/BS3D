@@ -62,7 +62,7 @@ namespace BS3D.Tests
 
             //And the start is counted in the file and handed to nothing online for such a level; it is the only one counted
             Assert.Equal(1, Count(session, "Game.Stats?.Started("));
-            Assert.Contains("online: !_run.OffTheBoards", Statement(session, "Game.Stats?.Started("));
+            Assert.Contains("online: !_run.KeptOffline", Statement(session, "Game.Stats?.Started("));
             Assert.Contains("_run.Identity", Statement(session, "Game.Stats?.Started("));
         }
 
@@ -74,6 +74,7 @@ namespace BS3D.Tests
             Assert.Contains("OffTheBoards", kept);
             Assert.Contains("DebugKindLoaded", kept);
             Assert.Contains("OpenedShort", kept);
+            Assert.Contains("OtherPressure", kept);
 
             //The ending's count, its submission, the abandon's count and the clear sent late
             string rules = Source("Game", "Screens", "GameplayScreen.Rules.cs");

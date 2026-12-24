@@ -224,6 +224,10 @@ namespace BS3D
         //the whole budget
         internal int? ShotsLeft { get; private set; }
 
+        //Testing only (#1389): the ball budget and the glass's step a levelfile= is played under, a step of 0 for a glass at
+        //rest, or null for those of the set entry it stands in for
+        internal (int Shots, int CeilingStep)? Pressure { get; private set; }
+
         //Trying the warning at the last three shots without its glance of the camera at the barrel (#1292)
         internal bool NoBarrelGlance { get; private set; }
 
@@ -900,6 +904,10 @@ namespace BS3D
             //It pins the whole run to that file, which is what a testing argument should do and is the
             //same shape "preview=" takes for the front end. Implies "play" for "level="'s own reason.
             Row.Text("levelfile", (o, v) => o.LevelFile = v),
+            //"pressure=<shots>,<step>" plays that file under a budget and a glass's step of its own (#1389), a step of 0 for a
+            //glass at rest: a prototype is measured under one pair (LevelGen's --pressure=, the same spelling), and the set has
+            //an entry with that very pair only by luck. With levelfile= alone; without it the launch is refused.
+            Row.Value<(int Shots, int CeilingStep)>("pressure", TryParsePressure, (o, v) => o.Pressure = v),
             //"result" puts a cleared level's result screen up; with "celebrate" that is the whole
             //end-of-level moment, fireworks and all, over an arena that goes out of focus behind it.
             Row.Flag("result", o => o.Result = true),
@@ -1128,6 +1136,15 @@ namespace BS3D
 
         private static bool TryParseSkyDome(string text, out byte dome) =>
             byte.TryParse(text, out dome) && dome >= 1 && dome <= BS3DGame.SKY_DOME_COUNT;
+
+        private static bool TryParsePressure(string text, out (int Shots, int CeilingStep) pressure)
+        {
+            pressure = default;
+            string[] parts = text.Split(',');
+            if (parts.Length != 2 || !int.TryParse(parts[0], out int shots) || !int.TryParse(parts[1], out int step) || shots < 1 || step < 0) return false;
+            pressure = (shots, step);
+            return true;
+        }
 
         private static bool TryParseQuality(string text, out QualityLevel quality) =>
             Enum.TryParse(text, ignoreCase: true, out quality) && Enum.IsDefined(quality);

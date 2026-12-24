@@ -1883,7 +1883,7 @@ namespace BS3D.Screens
                 //(a local build: only a release names one, see OnlineScores.DefaultServer), which is by design and exactly what
                 //"I no longer see the plate" looks like to a player who switched from a release to one built by hand (#734): "Off"
                 //would tell them to turn on what is already on, and there is nothing to press. On with a server and still nothing
-                //sent is a clear the boards take nothing of (the debug row, shotsleft=, a level on no board): the next one goes
+                //sent is a clear the boards take nothing of (the debug row, shotsleft=, pressure=, a level on no board): the next one goes
                 bool offer = !Game.Online.IsOn;
                 _turnOnButton.Visible = offer;
                 SetStatus(offer

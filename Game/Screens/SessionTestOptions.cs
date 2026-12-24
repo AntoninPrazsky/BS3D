@@ -96,6 +96,8 @@ namespace BS3D.Screens
     /// for the shipped one.</param>
     /// <param name="ShotsLeft">The <c>shotsleft=</c> argument (#1292): how many balls a level with a bigger budget is started with,
     /// the rest counted as fired, or null for the whole budget. The budget itself stays, so what an unused ball is worth does too.</param>
+    /// <param name="Pressure">The <c>pressure=</c> argument (#1389): the budget and the glass's step the <c>levelfile=</c> level is
+    /// played under (a step of 0 for a glass at rest), or null for those of the set entry it stands in for.</param>
     /// <param name="NoBarrelGlance">The <c>barrelglance=off</c> argument (#1292): the warning at the last three shots leaves the
     /// camera with the player.</param>
     internal sealed record SessionTestOptions(
@@ -122,6 +124,7 @@ namespace BS3D.Screens
         float? Arrival = null,
         int? PushFeel = null,
         int? ShotsLeft = null,
+        (int Shots, int CeilingStep)? Pressure = null,
         bool NoBarrelGlance = false,
         bool NoSceneColliders = false)
     {
@@ -156,6 +159,7 @@ namespace BS3D.Screens
             Arrival: launch.Arrival,
             PushFeel: launch.PushFeel,
             ShotsLeft: launch.ShotsLeft,
+            Pressure: launch.Pressure,
             NoBarrelGlance: launch.NoBarrelGlance,
             NoSceneColliders: launch.NoColliders);
     }
