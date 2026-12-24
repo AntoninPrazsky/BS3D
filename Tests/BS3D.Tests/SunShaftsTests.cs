@@ -199,7 +199,14 @@ namespace BS3D.Tests
                 string draw = Repository.Code(host);
                 Assert.Contains("_pipeline.SunShafts = shafts;", draw);
                 Assert.Contains("marksOpenSky: shafts != null", draw);
-                Assert.Contains("if (_pipeline.SunShafts != null) GraphicsDevice.BlendState = SunShafts.ColourOnlyBlend;", draw);
+
+                //The Game draws its pane on the Potato path too, which has no pipeline at all, so it asks null-safely: read
+                //plainly, a level there crashed as soon as it drew (#1411). The Testbed always has one
+                bool game = host[0] == "Game";
+                string asked = game ? "_pipeline?.SunShafts" : "_pipeline.SunShafts";
+                Assert.Contains($"if ({asked} != null) GraphicsDevice.BlendState = SunShafts.ColourOnlyBlend;", draw);
+                Assert.Contains($"if ({asked} != null) GraphicsDevice.BlendState = BlendState.AlphaBlend;", draw);
+                if (game) Assert.DoesNotContain("_pipeline.SunShafts != null", draw);
             }
 
             BlendState plain = BlendState.AlphaBlend, pane = SunShafts.ColourOnlyBlend;
