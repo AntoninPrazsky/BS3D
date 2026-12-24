@@ -108,9 +108,9 @@ namespace BS3D.Tools.LevelGen
         //EVERY CHAPTER ITS OWN FAMILY SINCE #486, about ten recordings each, on the owner's word: "I like how
         //the desert chapter plays several versions of the soundtrack - I would like this for the other
         //chapters too, ideally around ten tracks per chapter." A name here is a FAMILY in Game/Music - the
-        //files whose names start with it - and the game rotates through a family's recordings, one per level
-        //opening, exactly as the Coil's Ember did with its five punk variations (#483 confirmed that chapter
-        //as the reference point). Until #486 five pieces stood against twelve blocks and seven assignments
+        //files whose names start with it - and each level of a chapter plays the family's recording at its place
+        //in it (#1200). The Coil's Ember with its five punk variations was the model (#483 confirmed that
+        //chapter as the reference point). Until #486 five pieces stood against twelve blocks and seven assignments
         //were reprises argued one by one (the Quarry's Pulse bookend, the Nebula's night jazz over the void,
         //the Arcade closing on the piece the Meadow opened with, the Spectrum's coda form, the Eruption's and
         //the Mirage's tally arguments); the argument that held the set at five - a composition being its own

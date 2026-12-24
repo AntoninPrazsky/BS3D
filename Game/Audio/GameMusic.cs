@@ -176,16 +176,20 @@ namespace BS3D.Audio
         private readonly Dictionary<string, Family> _families = new(StringComparer.OrdinalIgnoreCase);
 
         /// <summary>
-        /// The families on disk, in the order the Settings row cycles them and the fallback rotation walks them:
-        /// the five pieces the game shipped with first, in the order their <see cref="MusicTheme"/> slots had (so a
-        /// level that names nothing still opens on Pulse, as it always has) — the Tower's <c>summit</c> in the second
-        /// slot since #280, where the <c>bohemia</c> family it replaced stood — then every other family by name.
+        /// The families on disk, in the order the positional rotation walks them (<see cref="SetTheme"/>: a level that
+        /// names none, or one with no recordings, takes the family at its index): the five pieces the game shipped with
+        /// first, in the order their <see cref="MusicTheme"/> slots had (so such a level at the head of a set opens on
+        /// Pulse) — <c>summit</c> in the slot of the <c>bohemia</c> family it replaced (#280) — then every other family
+        /// by name.
         /// </summary>
         public string[] Families { get; }
 
         private static readonly string[] FIRST_FAMILIES = { "pulse", "summit", "nocturne", "mural", "ember" };
 
-        /// <summary>The family a level asked for, and the recording it pinned within it — or −1 to rotate.</summary>
+        /// <summary>
+        /// The family playing, and the recording the level pinned within it — or −1, when the family's
+        /// <see cref="Family.Choice"/> picks: the recording at the level's place in its chapter (#1200).
+        /// </summary>
         private Family _family;
         private int _pinned = -1;
 
@@ -233,7 +237,7 @@ namespace BS3D.Audio
             string directory = Path.Combine(AppContext.BaseDirectory, MUSIC_DIRECTORY);
 
             //No audio device (#923): nothing below could ever be played, so nothing is decoded - the family list is still
-            //built from the folder's file names, because the pages read it, and every later call returns at _failed
+            //built, which reads file names only, and every later call returns at _failed
             bool audible = AudioDevice.Present;
             _failed = !audible;
             if (!audible) _fanfares.Disable();
@@ -372,13 +376,18 @@ namespace BS3D.Audio
         }
 
         /// <summary>
-        /// What a level asks for by name, falling back to the pool's own rotation. Resolved rather than cast: the
-        /// level file is hand-editable, and an unknown spelling has to mean "the default", not an exception. A name
-        /// is first a <b>recording</b> — <c>ember-punk-03</c> pins that one file, which is how a level gets music of
-        /// its own — and then a <b>family</b>. <paramref name="index"/> picks when nothing is named (the level's place in
-        /// its set), which is why level one still opens on Pulse. <paramref name="place"/> is the level's place in its
-        /// chapter (<c>LevelSet.PlaceInChapter</c>), which picks the recording of whichever family plays (#1200); −1
-        /// leaves the family's rotation to pick.
+        /// What a level plays: a family and, within it, a recording. <paramref name="named"/> is the level's <c>music</c>
+        /// word: a <b>family</b> (<c>ember</c>), or one <b>recording</b> by its file's stem (<c>ember-punk-03</c>), which
+        /// pins that file and is how a level gets music of its own. Where nothing is pinned the recording of whichever
+        /// family plays is picked by <paramref name="place"/>, the level's place in its chapter
+        /// (<c>LevelSet.PlaceInChapter</c>, #1200); −1, a run with no level set, leaves it to the family's rotation
+        /// (<see cref="RecordingChoice"/>).
+        /// <para>
+        /// Resolved rather than cast: the level file is hand-editable, and an unknown spelling has to mean "the default",
+        /// not an exception. A level that names nothing, or a family with no recordings, takes the <b>positional
+        /// rotation</b>: the family at <paramref name="index"/> (the level's index in its set) in <see cref="Families"/>.
+        /// A pinned recording that is not there leaves its family, with the recording picked by the place.
+        /// </para>
         /// </summary>
         public void SetTheme(string named, int index, int place)
         {
@@ -387,8 +396,8 @@ namespace BS3D.Audio
             string name = named?.Trim().ToLowerInvariant();
 
             //The old name of Mural's slot — #264 replaced the piece, not the slot, and a hand-edited file still
-            //naming the polka gets the family rather than whatever its position happens to rotate to. The Tower's
-            //bohemia family went the same way in #280 (it read as brass-band folk), and its levels play summit.
+            //naming the polka gets the family rather than whatever its position happens to rotate to. The bohemia
+            //family went the same way in #280 (it read as brass-band folk): a file naming it gets summit.
             //A level that names no music at all (a map saved by the editor, a test level) reaches here with null, and
             //StartsWith on it threw out of the game loop from 7a8ff7ce until the null was checked
             if (name == "dechovka") name = "mural";
@@ -408,7 +417,8 @@ namespace BS3D.Audio
                             if (string.Equals(Path.GetFileNameWithoutExtension(family.Names[i]), name, StringComparison.OrdinalIgnoreCase))
                                 pinned = i;
 
-                        //A pinned recording that is not there: the family plays on, rotating, and the log says so
+                        //A pinned recording that is not there: the family plays as if the level had named it alone, and the
+                        //log says so
                         if (pinned < 0) Console.WriteLine($"[music] no recording '{name}', playing the {familyName} family instead");
                     }
 
@@ -420,12 +430,6 @@ namespace BS3D.Audio
             }
 
             SetFamily(_families[Families[((index % Families.Length) + Families.Length) % Families.Length]], -1, place);
-        }
-
-        /// <summary>A family by name, rotating — the Settings row's pick (#279). An unknown name is ignored.</summary>
-        public void SetTheme(string family)
-        {
-            if (family != null && _families.TryGetValue(family, out Family found)) SetFamily(found, -1);
         }
 
         /// <summary>
@@ -442,7 +446,9 @@ namespace BS3D.Audio
             //from here until the next statement reads it: the level's opening, and a Continue's, which builds no level (#1407)
             family.Choice.State(place);
 
-            //The same family with the same pin is the same music, so a chain still up keeps playing
+            //The same family with the same pin: nothing to switch, so a chain that is up plays on with the recording it was
+            //built from. A level's build has faded the last one out before it gets here (TearDown) and calls Play only after,
+            //so its own chain is built from the place just stated
             if (family == _family && pinned == _pinned) return;
 
             if (_family != null && _family != family) Array.Clear(_family.Loads);

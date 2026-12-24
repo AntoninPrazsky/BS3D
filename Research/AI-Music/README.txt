@@ -13,8 +13,8 @@ replaced is on the game's About page.
 
 The game groups Game/Music/*.ogg into FAMILIES by the name before the first
 dash (ember.ogg and ember-punk-03.ogg are both ember's); a level's "music"
-names a family, which rotates through its recordings one per level opening, or
-one recording by its stem, which pins it. The generated families of #486 keep
+names a family, of which each level of a chapter plays the recording at its
+place (#1200), or one recording by its stem, which pins it. The generated families of #486 keep
 their float masters OUTSIDE the repository (a hundred 20 MB files are not for a
 public git history): MusicBake --tracks --masters <dir> reads them from there,
 and their .json sidecars are committed here beside the .ogg the game plays.

@@ -85,11 +85,11 @@ namespace BS3D.Screens
             //not the file it plays
             if (!_run.Benchmark && _test.StartupLevelFile == null) Game.RecordLevelStarted(index);
 
-            //And the theme comes up — from the top, since TearDown above has already stopped it — but only
-            //now, because InstallLevel is where SetTheme says which of the two pieces this level plays.
-            //Started before it, Play would put a pass of the OUTGOING piece on and SetTheme would stop it a
-            //moment later: a level set that alternates would open every level with a fragment of the previous
-            //level's music, and spend the pass it had in hand doing it.
+            //And the theme comes up — from the top, since TearDown above has already faded the last one out — but only
+            //now, because InstallLevel is where SetTheme says which recording this level plays. Started before it,
+            //Play would build the chain from the OUTGOING level's choice: within a chapter the family is the same, so
+            //SetTheme would leave that chain alone and this level would play the last one's recording; across chapters
+            //it would fade it out again, a fragment of the old music at the start of the level.
             Game.Music?.Play();
 
             BuildPhysicsWorld();

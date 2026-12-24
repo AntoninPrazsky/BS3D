@@ -13,8 +13,8 @@ namespace BS3D.Audio
     /// the game, and crossfaded when the scene changes.
     /// <para>
     /// Everything here is <b>filtered noise, never a tone</b>: a bed sits under the music and the effects for
-    /// the whole run, and anything with a pitch would either fight the theme (which transposes itself per
-    /// pass) or be noticed — and a bed that is noticed is a bed that is too loud. Each bed is a loop sealed
+    /// the whole run, and anything with a pitch would either fight the music (whose key changes from recording
+    /// to recording) or be noticed — and a bed that is noticed is a bed that is too loud. Each bed is a loop sealed
     /// the menu piece's way (its ring-out folded back onto its head, see <see cref="BakeScene"/>), with every
     /// envelope running a whole number of cycles per loop so nothing jumps at the seam.
     /// </para>
