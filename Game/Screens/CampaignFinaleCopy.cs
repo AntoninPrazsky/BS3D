@@ -62,7 +62,7 @@ namespace BS3D.Screens
             new("That was the whole campaign, and you saw it through — thank you. More levels are on their way, along with "
                 + "features nobody has seen yet. Keep an eye out.",
                 "Count your misses the way a detective counts alibis: a few wasted, two well spent, then a few wasted again. "
-                + "Somebody in the ceiling throws a party for the pattern.",
+                + "Somebody in the glass ceiling throws a party for the pattern.",
                 Egg.ShotCode),
 
             new("Thanks for every shot, and for finishing what you started. The next levels and a few new tricks are "
@@ -73,14 +73,14 @@ namespace BS3D.Screens
 
             new("The campaign is complete, and so is a promise: thank you for playing. There will be new levels and new "
                 + "features, so do come back.",
-                "Between Christmas and the new year, one single day is a celebration in this house, and the gun dresses "
+                "Between Christmas and the new year, one single day is a celebration in this house, and the cannon dresses "
                 + "for it. Consult the calendar.",
                 Egg.Birthday),
 
             new("You have cleared them all, and this game owes you a thank you. More levels and more features are on "
                 + "the way — stay tuned.",
                 "Even a name can be a password. A few of them open a wardrobe: the ones the foundations of this game "
-                + "answer to. Introduce yourself with one of those and watch what the gun wears.",
+                + "answer to. Introduce yourself with one of those and watch what the cannon wears.",
                 Egg.CodeWord),
 
             new("Thank you for playing every level. New ones are in the works, and so are features you have not "

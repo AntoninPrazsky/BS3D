@@ -2,7 +2,7 @@
 
 Part of [The game: feedback](../game-feedback.md).
 
-The reward for a good shot: the camera lets go of the gun and follows the wreckage down the fall, into the glass drain and, where the scene allows, out under the island. `Game/Effects/DropCinematic.cs` owns the camera; the trigger's rule and dials are `Prazsky.BS3D.DropTrigger`'s (one copy: game, tests, `LevelGen --drops`); `GameplayScreen` owns the call, the subject, `LevelRun.BiggestDrop` and the gun not answering.
+The reward for a good shot: the camera lets go of the gun and follows the wreckage down the fall, into the glass funnel and, where the scene allows, out under the island. `Game/Effects/DropCinematic.cs` owns the camera; the trigger's rule and dials are `Prazsky.BS3D.DropTrigger`'s (one copy: game, tests, `LevelGen --drops`); `GameplayScreen` owns the call, the subject, `LevelRun.BiggestDrop` and the gun not answering.
 
 ## When it fires
 

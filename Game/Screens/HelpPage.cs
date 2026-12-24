@@ -25,7 +25,7 @@ namespace BS3D.Screens
     /// key does what" is what a player opens Help for, and until #857 it was the last of six pages walked with Previous
     /// and Next (#427, #738), five presses away, with nothing saying what the other pages were. The tabs are not in the
     /// pad's walk, as Settings' are not; Back is the one entry, so the cursor arrives on it, and a pad player turns the
-    /// tabs on the shoulders and scrolls on the right stick. The phone's ODD BALLS is the exception (#1183): its cards are
+    /// tabs on the shoulders and scrolls on the right stick. The phone's SPECIAL BALLS is the exception (#1183): its cards are
     /// entries too and the pad's D-pad and left stick walk them (<see cref="PadWalksGrid"/>), so the tabs turn there on the
     /// shoulders, the arrow keys and the wheel.
     /// </para>
@@ -71,7 +71,7 @@ namespace BS3D.Screens
         //The space between a keycap and its words on the controls page
         private const int KEY_GAP = 24;
 
-        //THE ODD BALLS' LIVE PICTURES (#856): each kind's entry has a square at its left, design units, and the ball itself is
+        //THE SPECIAL BALLS' LIVE PICTURES (#856): each kind's entry has a square at its left, design units, and the ball itself is
         //drawn in it by the game's own ball path - the kind card's own device (#735, GameplayScreen.CollectTutorialBall):
         //one more ball in a frame, hung BALL_DEPTH in front of the lens on the ray through the square and sized to fill
         //BALL_FILL of it, so it is lit and glows and breathes as that kind does on the map, and cannot go stale as a
@@ -114,11 +114,12 @@ namespace BS3D.Screens
         private const string MOUSE = "⟼", MOUSE_LEFT = "⟵", MOUSE_RIGHT = "⟶";
 
         //The tabs in the order a player needs them (#857): which key does what first - what a player opens Help for - then
-        //the game's rule, the score, the odd balls, the campaign, and the glass that steps down. Short names, because six
-        //tabs cut to the widest name's width must fit a row: measured with the section face at 1080p, this row is 1036 px
-        //against the text frame's 930, and "HOW TO PLAY" in place of BASICS took it to 1210
+        //the game's rule, the score, the special balls, the campaign, and the glass ceiling that steps down (docs/glossary.md
+        //has the names). In a row each tab is as wide as its own name (TabRow's ownWidths, #1356): cut to the widest, the two
+        //long names made the row 859 px at 1280x720 against the text's 620, and the frame stood far past its text. By their
+        //own widths it is 685 there, and 1040 at 1080p against 930
         private const int TAB_CONTROLS = 0, TAB_BALLS = 3;
-        private static readonly string[] TAB_NAMES = { "CONTROLS", "BASICS", "SCORING", "ODD BALLS", "CAMPAIGN", "THE GLASS" };
+        private static readonly string[] TAB_NAMES = { "CONTROLS", "BASICS", "SCORING", "SPECIAL BALLS", "CAMPAIGN", "GLASS CEILING" };
 
         //The tab that is up, the one asked for since the last frame (-1 for none, see SelectTab), and the one help=<n>
         //asked for before the page was entered (null for none, see ShowPage)
@@ -177,7 +178,7 @@ namespace BS3D.Screens
             _phone = PhoneLayout;
             _proseWidth = Scaled(TEXT_WIDTH);
 
-            //The phone's odd-ball cards are built with its ODD BALLS tab, and nothing of them stands on a monitor's tree
+            //The phone's odd-ball cards are built with its SPECIAL BALLS tab, and nothing of them stands on a monitor's tree
             _ballCards = null;
             _ballCardNames = null;
             _ballCardStrips = null;
@@ -193,7 +194,7 @@ namespace BS3D.Screens
             //The tabs (#857), the Settings page's row: every topic visible at once and one click away, the chosen one
             //inverted. Not in the pad's walk; the shoulders, the arrow keys and the wheel over the row turn them
             //(PageSideways, OnScrollWheel), and a click asks Update to put the tab up (SelectTab)
-            _tabRow = new TabRow(this, TAB_NAMES, SelectTab);
+            _tabRow = new TabRow(this, TAB_NAMES, SelectTab, ownWidths: true);
             column.Widgets.Add(_tabRow.Root);
 
             //Every tab's body in a scroller of its own, all in one place and one shown (ShowTab), every one given the
@@ -249,10 +250,10 @@ namespace BS3D.Screens
         /// <summary>
         /// The phone layout (#1151): the tabs down a rail at the plate's left with Back at its foot, and beside it the heading
         /// and the tab's text set in two columns across the width, so a tab fits the screen or nearly where one column at a
-        /// monitor's measure scrolled it (ODD BALLS was six screens). The owner: "It is widescreen, so we can use the space at
+        /// monitor's measure scrolled it (SPECIAL BALLS was six screens). The owner: "It is widescreen, so we can use the space at
         /// the sides too - better to use it than to have frequent scrolling." Every tab still stands in the biggest one's
         /// frame and scrolls in it when it must (<see cref="TwoColumns"/>); the scroll prompt stands at the heading's right,
-        /// where the rail's column has no room for a row of its own. ODD BALLS is a grid of cards beside the chosen one's words
+        /// where the rail's column has no room for a row of its own. SPECIAL BALLS is a grid of cards beside the chosen one's words
         /// (<see cref="BuildBallCards"/>, #1183), and on the X300 every tab fits its frame (the run log's <c>[help]</c> line).
         /// </summary>
         private Widget BuildRailTree()
@@ -365,7 +366,7 @@ namespace BS3D.Screens
         /// was built (<see cref="ProseWidth"/>). <b>Read down, then across</b> when the first column fits the frame unscrolled
         /// and the second nearly does (<see cref="NEARLY"/>): the blocks split where the taller column is shortest, so the
         /// columns end level, and only the end of the second, read last, may scroll into view. <b>Read across, then down</b>
-        /// otherwise (ODD BALLS, thirteen entries): the blocks in pairs, row by row, so scrolling down never sends the eye
+        /// otherwise (SPECIAL BALLS, thirteen entries): the blocks in pairs, row by row, so scrolling down never sends the eye
         /// back up to the top of the second column; a block marked to span (<see cref="SPANS"/>, the lines that head a group
         /// of entries) takes a row of its own.
         /// </summary>
@@ -459,7 +460,7 @@ namespace BS3D.Screens
         /// <summary>
         /// Puts a tab up (#857): its scroller shown from the top and the rest hidden, the row painted, and the body the pad
         /// and the keys scroll (<see cref="OnScrollAxis"/>) and the prompt follow it. Nothing is rebuilt and no focus is
-        /// moved: Back is the one entry on every tab but the phone's ODD BALLS, whose cards are entries too (#1183), so a turn
+        /// moved: Back is the one entry on every tab but the phone's SPECIAL BALLS, whose cards are entries too (#1183), so a turn
         /// to or from it on a page that stands asks the host to read the entries again (<paramref name="standing"/>), the
         /// cursor kept where it was if it is still an entry.
         /// </summary>
@@ -677,8 +678,8 @@ namespace BS3D.Screens
         }
 
         /// <summary>
-        /// Opens on a stated tab, 1-based in the row's order (Controls 1, Basics 2, Scoring 3, Odd balls 4, Campaign 5, The
-        /// glass 6) — the <c>help=</c> argument's way in (#427; the numbers are the tabs' since #857). Out of range is
+        /// Opens on a stated tab, 1-based in the row's order (Controls 1, Basics 2, Scoring 3, Special balls 4, Campaign 5, Glass
+        /// ceiling 6) — the <c>help=</c> argument's way in (#427; the numbers are the tabs' since #857). Out of range is
         /// clamped rather than refused: a capture script asking for page nine should photograph the last tab, not crash
         /// the game it was pointed at. Before the page is entered it is what <see cref="Enter"/> opens on instead of
         /// Controls; on a page that is up it is put up at once.
@@ -699,10 +700,10 @@ namespace BS3D.Screens
             //Every paragraph under a heading of its own (#996), so that the headings read down the page are the game in five
             //phrases for a player who wants it in five seconds. The goal is the end of a level as the session decides it
             //(#1390): nothing left hanging that a shot can still do something about (BallKinds.Removable, every kind but
-            //stone, whose own entry on ODD BALLS says the level is done without it). "Every ball that can be matched" was
+            //stone, whose own entry on SPECIAL BALLS says the level is done without it). "Every ball that can be matched" was
             //false of buckshot, which no colour matches and which holds its level open until it pours
             column.Widgets.Add(Headed("The goal",
-                "A cluster of coloured balls hangs from a sheet of glass above a stone island. You stand under it with a "
+                "A cluster of coloured balls hangs from a glass ceiling above a stone island. You stand under it with a "
                 + "cannon and fire balls up into it. Bring every ball down and the level is done."));
             column.Widgets.Add(Headed("Match & drop",
                 "A shot sticks where it lands. Land it so that three or more of the same colour touch, and the whole "
@@ -792,7 +793,7 @@ namespace BS3D.Screens
         private const string BALLS_LEAD = "Most balls in a cluster are ordinary. These are not.";
         private const string POWERUPS_ASIDE = "And the power-ups — the Prism and the Cut — are on the Controls tab.";
 
-        //THE ODD BALLS AS CARDS on the phone layout (#1183): a card a kind, its live ball over its name, in rows of
+        //THE SPECIAL BALLS AS CARDS on the phone layout (#1183): a card a kind, its live ball over its name, in rows of
         //WideMenuLayout.ODD_BALL_COLUMNS - the cluster's kinds first, then a row of their own for the two the cannon holds and
         //the dead weight - and beside them a panel with the chosen card's group line, name and words. Thirteen entries with
         //their words in two columns were about three of the X300's screens; the words of one at a time and every ball at once
@@ -1113,9 +1114,9 @@ namespace BS3D.Screens
             //cluster must stay above and what draws it, the panel's red mark and the laser net over the island (docs/game-feedback,
             //"The floor's laser net"), which lights red as a warning a few steps early, LASER_WARN_STEPS of them, and blue where
             //a released ball falls through it. So no colour names it; the panel's mark is the one that is always red
-            column.Widgets.Add(Headed("The glass steps down",
-                "The cluster does not hang still for ever. Every few shots the glass it hangs from steps down, and the whole "
-                + $"cluster comes with it. The {Strong("panel on the left")} of the screen shows the field, the glass at the top "
+            column.Widgets.Add(Headed("The glass ceiling steps down",
+                "The cluster does not hang still for ever. Every few shots the glass ceiling steps down, and the whole cluster "
+                + $"comes with it. The {Strong("panel on the left")} of the screen shows the field, the glass ceiling at the top "
                 + "of it and how far down it has come."));
             column.Widgets.Add(Headed("The net",
                 $"At the bottom of that panel, in red, is the {Strong("net")}: the height the cluster must stay above. Over the "
@@ -1130,18 +1131,18 @@ namespace BS3D.Screens
             //1280x720, and a fifth heading put "Throwing away is fair" under a scroll bar (photographed). The block is three
             //lines there, as it was
             column.Widgets.Add(Headed("Your shots are the clock",
-                "Every shot brings the glass nearer, whether it matched anything or not. Clearing from the bottom buys "
-                + $"height, except on a tall level: there the glass follows what you clear, {Strong("in blue")}, until the cluster "
-                + "hangs where it began."));
+                "Every shot brings the glass ceiling nearer, whether it matched anything or not. Clearing from the bottom "
+                + $"buys height, except on a tall level: there the glass ceiling follows what you clear, {Strong("in blue")}, until "
+                + "the cluster hangs where it began."));
             column.Widgets.Add(Headed("Throwing away is fair",
-                "When the ball in the gun has nowhere to score, fire it into empty space, or onto a ball of another colour. "
+                "When the ball in the cannon has nowhere to score, fire it into empty space, or onto a ball of another colour. "
                 + "It costs a shot and your streak, not the level."));
         }
 
         //The pad's half of every line (#799), the tutorial's bindings exactly (Tutorial.cs): the right stick aims, the right
         //trigger fires, the left holds the precise aim, the left stick walks and steps, X and the right bumper are the
         //two power-ups, and the Menu button pauses. Each line is the action's name and what the key does, and nothing
-        //more (#997): the mechanics behind a power-up are the Cutter's entry on ODD BALLS, and the
+        //more (#997): the mechanics behind a power-up are the Cutter's entry on SPECIAL BALLS, and the
         //chapter the Prism arrives in is the set's own (LevelSet.PrismFrom) and the level the Cut arrives on the set's own
         //lesson level, so a moved power-up cannot leave a stale place here
         //Precise aim's line as Settings has it (#1054): the table's words are the hold's, and a toggle's replace them
@@ -1156,7 +1157,7 @@ namespace BS3D.Screens
             (MOUSE, PromptGlyph.PAD_RIGHT_STICK, "Aim", ""),
             (MOUSE_LEFT, PromptGlyph.PAD_RT, "Fire", FIRE_KEY),
             (MOUSE_RIGHT, PromptGlyph.PAD_LT, PRECISE_AIM, "Hold it to look down the barrel."),
-            (KEY_A + KEY_D, PromptGlyph.PAD_LEFT_STICK_SIDEWAYS, "Walk", "Move the gun round the field."),
+            (KEY_A + KEY_D, PromptGlyph.PAD_LEFT_STICK_SIDEWAYS, "Walk", "Move the cannon round the field."),
             (KEY_W + KEY_S, PromptGlyph.PAD_LEFT_STICK_UP_DOWN, "Step", "In and out: closer means a steeper shot."),
             (KEY_E, PromptGlyph.PAD_X, "Prism", "Your next ball becomes a rainbow ball."),
             (KEY_R, PromptGlyph.PAD_RB, "Cut", "Your next ball destroys the whole storey it hits."),
@@ -1224,7 +1225,7 @@ namespace BS3D.Screens
             if (!Game.TouchScreenPresent) return null;
 
             string aim = Game.TouchAimOnRight ? "right" : "left", fire = Game.TouchAimOnRight ? "left" : "right";
-            string text = $"Drag on the {aim} to aim. On the {fire}, tap to fire and drag to walk the gun. The magnifier turns "
+            string text = $"Drag on the {aim} to aim. On the {fire}, tap to fire and drag to walk the cannon. The magnifier turns "
                 + "precise aim on and off, and tapping a power-up's chip uses it. Settings can swap the sides.";
 
             //On the phone layout under a heading of its own (#1151), the size of the control names beside it: it opens the tab
@@ -1360,7 +1361,7 @@ namespace BS3D.Screens
         /// <summary>
         /// A block under a heading of its own (#996): <paramref name="heading"/> on a line of its own in the display face at
         /// the size CONTROLS names its actions at, in the loud white, and the paragraph under it. The owner's verdict of
-        /// 2026-10-23 on BASICS, SCORING, ODD BALLS, CAMPAIGN and THE GLASS: the lead-ins run into the first line at the
+        /// 2026-10-23 on BASICS, SCORING, SPECIAL BALLS, CAMPAIGN and GLASS CEILING: the lead-ins run into the first line at the
         /// small face's size read as headings too small for the text under them. CONTROLS keeps its two run-in leads
         /// (<see cref="Paragraph(string, string)"/>), which he passed, under its own line of the same size.
         /// </summary>
