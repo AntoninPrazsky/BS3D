@@ -53,6 +53,14 @@ float SunDiscCos;
 float SunDiscEdge;
 float3 SunDiscColor;
 
+#if !OPENGL
+//1 in a frame that has the sun's shafts (#1340): the dome then writes an alpha of 0, "nothing hides the sun here", which every
+//opaque thing drawn over it puts back to 1 and SunShafts.fx reads as its mask. A cloud of the deck is open sky to it: whether a
+//cloud stands before the sun is asked of the field once a frame (CloudField.SunlightThrough). 0, the alpha of 1 this has always
+//written, in every other frame. The phone has no shafts and keeps the program it had.
+float OpenSky;
+#endif
+
 //The billow: how hard the field's slope tilts the underside's normal (world units of hang per unit of
 //thickness, roughly), and how hard the tilted facets swing the light that lands on them
 float CloudFormStrength;
@@ -186,7 +194,11 @@ float4 SkyPS(SkyVertexOutput input) : COLOR
     float coverage = saturate(density * CloudOpacity) * smoothstep(0.0, CloudHorizonFade, direction.y);
     coverage *= 1.0 - CloudVolumeCut * (1.0 - smoothstep(CloudVolumeNear, CloudVolumeFar, length(hit - CameraPosition.xz)));
 
+#if OPENGL
     return float4(lerp(sky, lit, coverage), 1.0);
+#else
+    return float4(lerp(sky, lit, coverage), 1.0 - OpenSky);
+#endif
 }
 
 technique Sky

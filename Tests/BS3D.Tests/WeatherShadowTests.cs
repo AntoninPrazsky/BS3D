@@ -69,7 +69,7 @@ namespace BS3D.Tests
         }
 
         /// <summary>
-        /// The field's sunlight written in C# (<see cref="CloudField.SunlightAt"/>, which no frame reads) starts the shadow
+        /// The field's sunlight written in C# (<see cref="CloudField.SunlightAt"/>) starts the shadow
         /// where the pixels do: a sun straight up reads the cover over the point itself, and the answer is the preset's
         /// numbers applied to it, the formula <c>Clouds.fxh</c> states.
         /// </summary>

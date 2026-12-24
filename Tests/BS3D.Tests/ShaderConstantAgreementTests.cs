@@ -65,6 +65,7 @@ namespace BS3D.Tests
             ("Breakers.fx", "CavernBackdrop.cs"),
             ("CloudVolume.fx", "CloudVolumes.cs"),
             ("FarField.fxh", "SkyLightRig.cs"),
+            ("SunShafts.fx", "SunShafts.cs"),
             ("LightCycle.fx", "PotatoLightCycles.cs"),
             ("Blast.fx", "Game/Effects/BlastSlots.cs"),
             ("GamePi/Shaders/Blast.fx", "Game/Effects/BlastSlots.cs"),

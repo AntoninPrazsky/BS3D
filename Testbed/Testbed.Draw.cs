@@ -31,6 +31,14 @@ namespace Testbed
         private const int MIRROR_CHECK_FRAME = 3;
         private int _mirrorCheckFrames;
 
+        //The ceiling's pane, a window to the sun's shafts as the Game draws it (#1340, BS3DGame.DrawCeilingGlass)
+        private void DrawCeilingPane()
+        {
+            if (_pipeline.SunShafts != null) GraphicsDevice.BlendState = SunShafts.ColourOnlyBlend;
+            _ceilingPlate.Renderer.Draw(_camera, _ceiling.World, _sceneEffectParams);
+            if (_pipeline.SunShafts != null) GraphicsDevice.BlendState = BlendState.AlphaBlend;
+        }
+
         protected override void Draw(GameTime gameTime)
         {
             if (_options.MirrorCheck && ++_mirrorCheckFrames == MIRROR_CHECK_FRAME)
@@ -81,6 +89,10 @@ namespace Testbed
             //unconditionally, and a gain left standing from the scene before would go on shadowing this one.
             _clouds.Time = SceneClock;
 
+            //The sun's shafts (#1340), told to the sky that marks itself for them and to the resolve that adds them, as in the Game
+            SunShafts shafts = _draw ? _sceneRenderer.SunShaftsFor(_scene, BuildSceneFrame(), _clouds) : null;
+            _pipeline.SunShafts = shafts;
+
             bool domed = !SceneRenderer.ReplacesSky(_scene);
 
             //Behind the opaque scene (#1104) where the Game draws it there (SkyPass.BehindScene: not into a multisampled target,
@@ -114,7 +126,8 @@ namespace Testbed
                 //sky's own target (#1104; skyres=full shades it at every sample, and so do the cities, as the Game's do:
                 //SkyPass.DisplayResolutionPays, which skyres=display overrides)
                 _skyPass.Prepare(_camera, _clouds, _skyEffect, _sceneRenderer.FineMeshes ? _cloudVolumes : null, _pipeline.SceneTarget,
-                    _pipeline.SupersampleFactor, _skyResPinned || SkyPass.DisplayResolutionPays(_scene, sceneryShown: true));
+                    _pipeline.SupersampleFactor, _skyResPinned || SkyPass.DisplayResolutionPays(_scene, sceneryShown: true),
+                    marksOpenSky: shafts != null);
             }
 
             //The scene goes through the HDR target; the crosshair and the text overlay are drawn after the
@@ -296,13 +309,13 @@ namespace Testbed
 
                 //The ceiling's plate before the drain from under it and after the drain otherwise, as the Game draws it (#1265)
                 bool plateFirst = CeilingPlate.SeenFromUnder(_camera.Position, _ceiling.World);
-                if (plateFirst) _ceilingPlate.Renderer.Draw(_camera, _ceiling.World, _sceneEffectParams);
+                if (plateFirst) DrawCeilingPane();
 
                 //The drain's gold beads and then its glass, after the shots' smears: the beads are opaque and
                 //belong with the opaque scene, and the glass composites over everything already in the frame.
                 _island.DrawGlass(_camera, _sceneEffectParams, _scene);
 
-                if (!plateFirst) _ceilingPlate.Renderer.Draw(_camera, _ceiling.World, _sceneEffectParams);
+                if (!plateFirst) DrawCeilingPane();
 
                 //The gun's own glass last of the three, because it is far and away the nearest: the loaded queue
                 //is behind it and in the depth buffer by now, and so are the drain's cone and the ceiling's plate

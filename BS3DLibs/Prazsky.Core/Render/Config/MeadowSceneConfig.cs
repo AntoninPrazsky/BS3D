@@ -154,6 +154,10 @@ namespace Prazsky.Core.Render
             Scatter = 2.5f,
         };
 
+        /// <summary>The sun's shafts between the leaves and the blades on a desktop's High and Ultra (#1340,
+        /// <see cref="SunShafts"/>).</summary>
+        public SunShaftConfig Shafts { get; set; } = new();
+
         /// <summary>
         /// The footpath's bearing out of the clearing, in radians round the arena (atan2 of z and x) (#609). Behind
         /// the cluster from the play camera, which stands on +Z looking at the arena, so the path is what the

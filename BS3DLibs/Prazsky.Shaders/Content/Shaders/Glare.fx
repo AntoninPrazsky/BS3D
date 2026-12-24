@@ -63,6 +63,16 @@ VertexShaderOutput MainVS(float3 position : POSITION0, float2 texCoord : TEXCOOR
     return output;
 }
 
+float3 BrightExcess(float3 color)
+{
+    //Luminance decides whether it glares; the color it glares with is the pixel's own, which is what
+    //keeps a red ball's glare red instead of bleaching everything to white
+    float luminance = dot(color, float3(0.2126, 0.7152, 0.0722));
+    float excess = max(luminance - GlareThreshold, 0);
+
+    return color * (excess / max(luminance, 1e-4));
+}
+
 //Keeps the excess over the threshold rather than the whole pixel, so a surface that merely sits at the
 //threshold contributes nothing and only genuinely bright things bloom. Working on the excess also means
 //the glare grows smoothly as a ball's pulse rises instead of switching on.
@@ -84,12 +94,23 @@ float4 BrightPassPS(VertexShaderOutput input) : COLOR
         + tex2D(SourceSampler, input.TexCoord + float2(-q.x, q.y)).rgb
         + tex2D(SourceSampler, input.TexCoord + float2(q.x, q.y)).rgb) * 0.25);
 
-    //Luminance decides whether it glares; the color it glares with is the pixel's own, which is what
-    //keeps a red ball's glare red instead of bleaching everything to white
-    float luminance = dot(color, float3(0.2126, 0.7152, 0.0722));
-    float excess = max(luminance - GlareThreshold, 0);
+    return float4(BrightExcess(color), 1);
+}
 
-    return float4(color * (excess / max(luminance, 1e-4)), 1);
+//The same bright pass in a frame with the sun's shafts (#1340, SunShafts.fx), whose mask rides out in the alpha: how much open
+//sky the texel shows, the scene's alpha being 0 over it and 1 over anything solid (Sky.fx, OpenSky). This pass has all sixteen
+//samples in hand; a pass of the mask's own reading them again cost 0.2 ms at 1920x1080, half of the whole effect. Nothing of the
+//glare reads the alpha. A negative one is the picture itself laid over the frame (Tonemap.fx) and as solid as any.
+float4 BrightPassSkyPS(VertexShaderOutput input) : COLOR
+{
+    float2 q = SourceTexelSize * 0.25;
+    float4 a = tex2D(SourceSampler, input.TexCoord + float2(-q.x, -q.y));
+    float4 b = tex2D(SourceSampler, input.TexCoord + float2(q.x, -q.y));
+    float4 c = tex2D(SourceSampler, input.TexCoord + float2(-q.x, q.y));
+    float4 d = tex2D(SourceSampler, input.TexCoord + float2(q.x, q.y));
+
+    return float4(BrightExcess(Finite((a.rgb + b.rgb + c.rgb + d.rgb) * 0.25)),
+        dot(saturate(1.0 - abs(float4(a.a, b.a, c.a, d.a))), 0.25));
 }
 
 technique BrightPass
@@ -98,6 +119,15 @@ technique BrightPass
     {
         VertexShader = compile VS_SHADERMODEL MainVS();
         PixelShader = compile PS_SHADERMODEL BrightPassPS();
+    }
+};
+
+technique BrightPassSky
+{
+    pass P0
+    {
+        VertexShader = compile VS_SHADERMODEL MainVS();
+        PixelShader = compile PS_SHADERMODEL BrightPassSkyPS();
     }
 };
 

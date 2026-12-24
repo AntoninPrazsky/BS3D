@@ -212,6 +212,12 @@
 /processorParam:DebugMode=Auto
 /build:Shaders/LightShafts.fx
 
+#begin Shaders/SunShafts.fx
+/importer:EffectImporter
+/processor:EffectProcessor
+/processorParam:DebugMode=Auto
+/build:Shaders/SunShafts.fx
+
 #begin Shaders/Mountain.fx
 /importer:EffectImporter
 /processor:EffectProcessor

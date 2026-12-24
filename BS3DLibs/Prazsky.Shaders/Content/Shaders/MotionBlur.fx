@@ -169,12 +169,15 @@ float2 SceneTexelSize;
 //
 //A number always (Finite.fxh, #1252), at each tap and not once at the end: a tap is weighed by how far it reaches, and a NaN
 //weighed by nothing is still a NaN, so one bad texel took every pixel whose smear came near it.
-float3 SceneAt(float2 uv)
+//
+//The scene's alpha comes with it and leaves unblurred as the pixel's own: the glare reads this copy in place of the scene, and in
+//a frame with the sun's shafts it takes their mask from it (#1340, Glare.fx's BrightPassSky).
+float4 SceneAt(float2 uv)
 {
-    float3 scene = 0;
+    float4 scene = 0;
 
     [branch]
-    if (SupersampleFactor <= 2) scene = tex2Dlod(SceneSampler, float4(uv, 0, 0)).rgb;
+    if (SupersampleFactor <= 2) scene = tex2Dlod(SceneSampler, float4(uv, 0, 0));
     else
     {
         COUNT_LOOP(y, SupersampleFactor, MAX_SUPERSAMPLE)
@@ -182,13 +185,13 @@ float3 SceneAt(float2 uv)
             COUNT_LOOP(x, SupersampleFactor, MAX_SUPERSAMPLE)
             {
                 float2 offset = (float2(x, y) + 0.5 - SupersampleFactor * 0.5) * SceneTexelSize;
-                scene += tex2Dlod(SceneSampler, float4(uv + offset, 0, 0)).rgb;
+                scene += tex2Dlod(SceneSampler, float4(uv + offset, 0, 0));
             }
         }
         scene /= SupersampleFactor * SupersampleFactor;
     }
 
-    return Finite(scene);
+    return float4(Finite(scene.rgb), scene.a);
 }
 
 float2 TileSourceTexelSize;
@@ -358,7 +361,7 @@ void Surface(float2 uv, out float2 velocity, out float depth)
 float4 ReconstructPS(VertexShaderOutput input) : COLOR
 {
     float2 uv = input.TexCoord;
-    float3 centre = SceneAt(uv);
+    float4 centre = SceneAt(uv);
 
     float2 velocityX;
     float depthX;
@@ -370,7 +373,7 @@ float4 ReconstructPS(VertexShaderOutput input) : COLOR
 
     //Nothing moves near here - the whole frame, most of the time. Tile-coherent, so the branch costs nothing.
     [branch]
-    if (reachN < MIN_HALF_VELOCITY) return float4(centre, 1);
+    if (reachN < MIN_HALF_VELOCITY) return centre;
 
     float reachX = max(length(velocityX), MIN_HALF_VELOCITY);
 
@@ -380,7 +383,7 @@ float4 ReconstructPS(VertexShaderOutput input) : COLOR
     //The pixel itself, weighed down by its own speed: a fast surface is spread over many pixels, so it owns
     //little of any one of them
     float weight = 1 / reachX;
-    float3 sum = centre * weight;
+    float3 sum = centre.rgb * weight;
 
     [loop]
     for (int i = 0; i < samples; i++)
@@ -408,10 +411,10 @@ float4 ReconstructPS(VertexShaderOutput input) : COLOR
             + Cylinder(distance, reachY) * Cylinder(distance, reachX) * 2;
 
         weight += alpha;
-        sum += SceneAt(uvY) * alpha;
+        sum += SceneAt(uvY).rgb * alpha;
     }
 
-    return float4(sum / weight, 1);
+    return float4(sum / weight, centre.a);
 }
 
 //WHAT THE PASSES SAW, for a diagnosis (#1063: on the phone a camera move smeared whole tiles of the wrong part of the
