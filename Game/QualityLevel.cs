@@ -90,8 +90,8 @@ namespace BS3D
     /// What one tier turns down, and the measured reason for each entry.
     /// <para>
     /// <b>⚠ A TIER CHANGES WHAT IS DRAWN AND NEVER WHAT IS PLAYED</b> (the owner, 2026-12-24, #1427: "the graphics quality
-    /// must never affect the gameplay"). The simulation, the rules, the aim, the timers and the score are the same on every
-    /// tier and on both render paths, so that two players on one board have played the same level. So nothing the simulation
+    /// must never affect the gameplay"). The simulation, the rules, the aim, the timers and the score must be the same on
+    /// every tier and on both render paths, so that two players on one board have played the same level. So nothing the simulation
     /// or a rule reads may be a field here, whatever it would save: a load on the processor that not every machine can carry
     /// is a load no session has. <c>TierNeverPlaysTests</c> holds the one that was here, a wind on the hanging cluster.
     /// </para>
