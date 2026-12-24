@@ -57,14 +57,26 @@ namespace BS3D.Tests
         /// <c>GameMusic</c> holds voices and cannot run without a device.
         /// </summary>
         [Theory]
-        [InlineData("menu-music", "_menuCue.TakeStart(")]
-        [InlineData("pause-music", "_pauseCue.TakeStart(")]
+        [InlineData("menu-music", "_menuCue.TakeStart(announcing)")]
+        [InlineData("pause-music", "_pauseCue.TakeStart(announcing)")]
         public void GameMusicStartsALoopInOnePlaceAndOnlyOnItsCue(string voice, string cue)
         {
             string source = Repository.Code("Game", "Audio", "GameMusic.cs");
 
             Assert.Single(Regex.Matches(source, Regex.Escape($"\"{voice}\"")));
             Assert.Matches(Regex.Escape(cue) + @"[^}]*\{[^}]*" + Regex.Escape($"\"{voice}\""), source);
+        }
+
+        /// <summary>
+        /// What the cues are told: the fanfare from the call that asks for it, not only while it sounds, or a loop wanted on
+        /// the frame of the win would start before the piece is made. Read as source for the same reason.
+        /// </summary>
+        [Fact]
+        public void TheCuesAreToldOfAFanfareFromTheCallThatAsksForIt()
+        {
+            Assert.Contains("bool announcing = _fanfares.IsAnnouncing;", Repository.Code("Game", "Audio", "GameMusic.cs"));
+            Assert.Contains("IsAnnouncing => _fanfareBake != null || IsFanfarePlaying;",
+                Repository.Code("Game", "Audio", "ProceduralMusic.cs"));
         }
     }
 }

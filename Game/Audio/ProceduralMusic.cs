@@ -590,11 +590,11 @@ namespace BS3D.Audio
             //the weighing entirely and takes the top of the same scale — see PlayVictory.
             float intensity = grand ? 1f : MathHelper.Clamp(score / (float)FANFARE_FULL_SCORE, 0f, 1f);
 
+            _askedName = victory ? "victory fanfare" : "defeat fanfare";
+
             //The recording, when there is one, arrives through the very path the bake does — a completed task — so
             //the realization, the fades and the ducking are one code path. Its PCM is null: the realization takes
             //the one realized track instead of converting (#592).
-            _askedName = victory ? "victory fanfare" : "defeat fanfare";
-
             SoundEffect recording = victory ? _victoryTrack : _defeatTrack;
             if (recording != null)
             {
