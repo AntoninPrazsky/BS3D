@@ -2,7 +2,7 @@
 
 Part of [The game: shell](../game-shell.md). The preset table and how a tier is chosen: [The quality tier](quality-tier.md).
 
-A tier is one value (`BS3DGame._quality`), one row of `QualityPreset.Presets` and one derived rule, `QualityLevels.DropsSceneDetail` (`Low` and `Potato`); `BS3DGame.ApplyQuality` writes them out. **Potato is not a lower row but another renderer**, chosen when the process starts (`BS3DGame.PotatoPath`): it has no shadows, no glare and no other pass over the finished frame, and draws the scenes in its own simplified form (`PotatoBackdrop.For`). A phone starts at `Medium` and has no `Ultra`, and its `High` runs without supersampling and without what is marked *not on a phone* (`PhoneTiers`, `GraphicsSupport`). **A change to what a tier draws changes this table in the same commit.**
+A tier is one value (`BS3DGame._quality`), one row of `QualityPreset.Presets` and one derived rule, `QualityLevels.DropsSceneDetail` (`Low` and `Potato`); `BS3DGame.ApplyQuality` writes them out. **Potato is not a lower row but another renderer**, chosen when the process starts (`BS3DGame.PotatoPath`): it has no shadows, no glare and none of the other passes of `PostProcessPipeline`, and draws the scenes in its own simplified form (`PotatoBackdrop.For`). A phone starts at `Medium` and has no `Ultra`, its `High` runs without supersampling and without what is marked *not on a phone*, and no tier of it takes multisamples (`PhoneTiers`, `GraphicsSupport`). **A change to what a tier draws changes this table in the same commit.**
 
 In three steps of the desktop: `Medium` adds to `Low` the full scene programs, the sun's shadows, the country out to the horizon, tufts and leaves, the glass ceiling's refraction, motion blur and window frames; `High` adds supersampling, the fine models and planting, the meadow's insects, clouds as volumes, the cities' window reflections, worn metal and the wind on the cluster; `Ultra` adds only a shadow map twice the size and detailed trees farther from the lens.
 
@@ -17,7 +17,7 @@ A dash in the Potato column: the switch draws nothing on that path.
 | `FineMeshes` | – | no | no | yes | yes | fine meshes and planting, the meadow's life, clouds and fires as volumes | `BS3DGame.ApplyQuality` |
 | `FarDetail` | – | no | no | no | yes | detailed trees farther out (Aurora, Forest, Savanna, Tropical) | `BS3DGame.ApplyQuality` |
 | `SupersampleFactor` | 1 | 1 | 1 | 2 (phone 1) | 2 | the scene's resolution per axis | `BS3DGame.ApplyQuality` |
-| `MsaaSamples` | 0 | 2 | 4 | none taken | none taken | edge antialiasing; a supersampled target takes none | `BS3DGame.ApplyQuality` |
+| `MsaaSamples` | 0 | 2 (phone 0) | 4 (phone 0) | none taken | none taken | edge antialiasing; a supersampled target takes none, nor does a phone's | `BS3DGame.ApplyQuality`, `GraphicsSupport.MultiSamples` |
 | `ShadowMapCap` | – | no map | 2048 | no cap | no cap | the largest sun shadow map | `BS3DGame.ApplyQuality` |
 | `ShadowMapScale` | – | no map | 1 | 1 | 2 | multiplies the shadow map | `BS3DGame.ApplyQuality` |
 | `CeilingRefraction` | – | no | yes | yes | yes | the glass ceiling bends what is behind it | `BS3DGame.RefractsCeiling` |
@@ -205,7 +205,7 @@ This holds in every scene unless a scene's table says otherwise.
 | **LIGHT:** sun shadows | no | no | map of at most 2048 | as authored | authored × 2 | `SceneRenderer.DrawShadowMaps` |
 | the scene's lamps on the island, the cannon and the balls | neon, lava, crystals and blasts only | yes | yes | yes | yes | `SceneLights.Apply`, `BS3DGame.BeginPotatoSceneDraw` |
 | **WATER:** rings and drops after a ball | no | yes | yes | yes | yes | `BS3DGame.SplashInWater` |
-| **PICTURE:** smooth edges | drawn rims | 2 samples | 4 samples | 2× resolution (phone 1×) | as High | `QualityPreset.Presets`, `PostProcessPipeline.EnsureTarget` |
+| **PICTURE:** smooth edges | drawn rims | 2 samples (phone none) | 4 samples (phone none) | 2× resolution (phone 1×, no samples) | as High | `QualityPreset.Presets`, `PostProcessPipeline.EnsureTarget` |
 | glare round bright things | no | yes | yes | yes | yes | `BS3DGame.LoadContent` (no `PostProcessPipeline` on Potato) |
 | defocus behind the pause and the result | no | yes | yes | yes | yes | `BS3DGame.BeginOverlayLayer`, `BS3DGame.FinishSceneDraw` |
 | motion blur | no | no | yes | yes | yes | `BS3DGame.MotionBlurActive` |
@@ -246,7 +246,7 @@ The same from Low to Ultra: the sea and its foam, the water in the funnel, the r
 | eight fires | puffs of light | flat flames | flat flames | fire as a volume (not on a phone) | as High | `SavannaBackdrop.DrawFlames`, `PotatoBackdrop.Savanna` |
 | sparks, hearth stones, mounds under the fires | thin smoke only | yes | yes | yes | yes | `SavannaBackdrop.DrawFlames`, `SavannaBackdrop.DrawHearthStones`, `PotatoBackdrop.PotatoSavannaConfig` |
 | crowns of acacias and baobabs | solid shapes | solid shapes | leaves | leaves | leaves | `SavannaScatter` (`detailOnly`) |
-| acacia trunks | coarse | coarse | coarse | grown fork | as High | `SavannaScatter` (`FineMeshes`) |
+| acacia trunks | a post | coarse | coarse | grown fork | as High | `SavannaScatter` (`FineMeshes`) |
 | bushes | domes | domes | domes | thorn shrubs with leaves | as High | `SavannaScatter` (`FineMeshes`) |
 | scrub at the groves | domes | domes | domes | shrubs within 400 units | as High | `ScatterSwap.RadiusFor` |
 | trees on the horizon | domes | domes | domes | shrubs within 240 | within 600 | `SavannaBackdrop.SelectSwaps`, `ScatterSwap.RadiusFor` |
@@ -317,7 +317,7 @@ The same on every tier: twelve changing solids (coarse on Potato).
 
 The same on every tier: the cratered plain (coarser on Potato and without the drift at the island).
 
-**The trap:** `PotatoBackdrop.AddScatter` draws a mesh over its `blobOver` triangle count as an ellipsoid, which the flag's cloth is.
+**The trap:** `PotatoBackdrop.AddScatter` draws a mesh of more than `blobOver` vertices, three to a triangle, as an ellipsoid, and the flag's cloth is one.
 
 ### Outback
 

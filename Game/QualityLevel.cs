@@ -470,7 +470,7 @@ namespace BS3D
             //frame's biggest cost bought for relief detail High already resolves. See ShadowMapScale.
             new(supersampleFactor: 2, facadeGrainStrength: 0.018f, windowFrameWidth: 0.1f, cityRadiusBlocks: 14, msaaSamples: PostProcessPipeline.MSAA_SAMPLES, shadowMapCap: 0, ceilingRefraction: true, motionBlur: true, shadowMapScale: 2, fineMeshes: true, cityReflections: true, horizonShimmer: true, farDetail: true, metalWear: true),
             //Potato (#788): Low without its multisampling. GamePi, a "potato" run and Potato chosen in Settings hold this
-            //tier and draw the Potato path (#789), a renderer of its own with no scene target, no SceneRenderer and no
+            //tier and draw the Potato path (#789), a renderer of its own with no PostProcessPipeline, no SceneRenderer and no
             //shadow map, so most of these dials have nothing to act on there. The row is read whole by "quality=potato"
             //alone, which sets it on the desktop renderer. It is last in this table because it is last in the enum; see
             //QualityLevel for why that is not its place on the ladder.
