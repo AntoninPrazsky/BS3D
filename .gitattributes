@@ -22,7 +22,8 @@
 # eol=lf sets the WORKING TREE too, not just the stored blob, deliberately: a uniform
 # file on disk is one a script cannot half-convert. Editors here (Visual Studio, Rider,
 # VS Code) all write LF happily on Windows, and git's clean filter folds CRLF back to
-# LF anyway, so a tool that still writes CRLF costs nothing and shows no diff.
+# LF anyway, so a CRLF file shows no diff. `git status` still lists a tracked file rewritten
+# that way as modified, so a tool that writes a committed file states LF itself (#1417).
 
 * text=auto eol=lf
 

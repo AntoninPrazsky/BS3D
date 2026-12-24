@@ -230,6 +230,8 @@ namespace BS3D.Audio
             //"already sounding" no-op, so the two writers cannot fight. Both directions are a REPLACEMENT, so both
             //take the fading stop (#211): the theme leaves under the loop's held pads, the loop under the theme's
             //prelude — the level endings' dead stop stays the endings' own, where the silence is the message.
+            //Neither the loop nor the pause's comes in over an ending's fanfare: GameMusic holds it until the piece
+            //has ended (#1415), so the front end reached inside one has the fanfare alone first.
             if (onFrontEnd != _menuMusicOn)
             {
                 _menuMusicOn = onFrontEnd;

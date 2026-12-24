@@ -99,6 +99,7 @@ namespace Prazsky.BS3D.Levels
         private static readonly JsonSerializerOptions Options = new()
         {
             WriteIndented = true,
+            NewLine = "\n", //The set is a committed file, as a level is: see Level's options (#1417)
             DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
         };
 

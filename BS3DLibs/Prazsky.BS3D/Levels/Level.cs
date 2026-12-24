@@ -141,9 +141,13 @@ namespace Prazsky.BS3D.Levels
         //that did not keep the "kind" discriminator first still loaded. Nothing in a level is polymorphic
         //since format 2 — a legacy scene object is read by SceneNameJsonConverter's own JsonDocument, never
         //by the serializer's metadata machinery — so the option would be a switch guarding nothing.
+        //The line ending is stated (#1417): levels are committed files and the repository is LF on every platform.
+        //Unstated, System.Text.Json writes the platform's own, CRLF on Windows, and git status then shows every level
+        //LevelGen or the map editor rewrote as modified while git diff shows nothing.
         private static readonly JsonSerializerOptions Options = new()
         {
             WriteIndented = true,
+            NewLine = "\n",
             DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
         };
 
