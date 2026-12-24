@@ -99,8 +99,8 @@ namespace BS3D.Effects
         internal static readonly Vector3 INSECTS_LOOK = new(1.3f, 0.92f, -0.1f);
         internal const float INSECTS_LENS_ANGLE = 0.7f;     //of the game's field of view: a longer lens, the pond large behind
 
-        //The pond: from its arena bank, which has no reeds and stands lowest over the water, a little round from the arena's
-        //bearing, so that the willows stand either side of the brook's mouth across it
+        //The pond: from its arena bank, lowest over the water and with its few reeds off to the sides (#1405), a little round
+        //from the arena's bearing, so that the willows stand either side of the brook's mouth across it
         private const float POND_TURN = -16f * MathF.PI / 180f;
         private const float POND_TURN_STEP = 12f * MathF.PI / 180f;   //and by this much more either way where something stands there
         private const int POND_TURNS = 7;

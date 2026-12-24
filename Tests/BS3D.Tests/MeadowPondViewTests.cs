@@ -16,6 +16,7 @@ namespace BS3D.Tests
     /// view behind the cannon"): on every Meadow level of the campaign, at 16:9 and wider, from each pose the overview holds
     /// (<see cref="PlayViewOpenings"/>), sight lines to the pond's water clear the island's far rim and the ground before it.
     /// At 112 out and -15.2 the water lay under the rim on the pose a level opens on and outside a 16:9 frame on both.
+    /// The reeds on that bank (#1405) are no terrain: <see cref="MeadowNearReedsTests"/> holds what they may hide.
     /// </summary>
     public class MeadowPondViewTests
     {
@@ -62,20 +63,20 @@ namespace BS3D.Tests
                     }
         }
 
-        //The pond's water a unit apart, a hand inside its shore
-        private static List<Vector3> Water()
+        //The pond's water so far apart (a unit, or half for the reeds' thin blades), a hand inside its shore
+        internal static List<Vector3> Water(float apart = 1f)
         {
             var points = new List<Vector3>();
             (float px, float pz) = MeadowPath.PondCentre(Config);
             float level = MeadowCarve.PondWaterLevel(Config);
-            for (float x = -20f; x <= 20f; x++)
-                for (float z = -20f; z <= 20f; z++)
+            for (float x = -20f; x <= 20f; x += apart)
+                for (float z = -20f; z <= 20f; z += apart)
                     if (MeadowPath.PondShore(px + x, pz + z, Config) < -0.5f) points.Add(new Vector3(px + x, level, pz + z));
             return points;
         }
 
         //Whether the line from the lens to a point of the water passes over the island's top and over the ground
-        private static bool Clear(Vector3 lens, Vector3 point)
+        internal static bool Clear(Vector3 lens, Vector3 point)
         {
             float length = Vector3.Distance(lens, point);
             for (float s = 1f; s < length - 0.5f; s += 0.5f)
