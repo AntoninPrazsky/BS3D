@@ -10,13 +10,13 @@ namespace BS3D.Tools.LevelGen
     /// <summary>
     /// <b>What a level is like for somebody who aims by eye</b> (#1389): each level played by two players that see the cluster from
     /// all round, may aim at any height and sometimes miss (<see cref="PersonShooter"/>), one taking any cut and one always the
-    /// largest. It prints what <see cref="PlayProbe"/> cannot, whose player shoots only at the lowest courses and never misses:
+    /// largest, and by a third who takes any cut and never looks at the line. It prints what <see cref="PlayProbe"/> cannot, whose player shoots only at the lowest courses and never misses:
     /// the colour that costs the streak, whether what hangs low can be saved with the ball in the barrel, and whether aiming high
     /// takes the tension out of a level. Read-only: it writes no level and refuses none.
     /// </summary>
     internal static class PersonProbe
     {
-        /// <summary>Deals a level is played by each of the two players when the command line names no count.</summary>
+        /// <summary>Deals a level is played by each of the three players when the command line names no count.</summary>
         internal const int DEFAULT_DEALS = 16;
 
         //Where to look first, and no more: levels the owner promoted raise them too. A quiet level, a long tail and a colour that is
@@ -59,25 +59,27 @@ namespace BS3D.Tools.LevelGen
         {
             CultureInfo plain = CultureInfo.InvariantCulture;
 
-            Console.WriteLine($"=== person probe (#1389): two players who see the level from all round, aim at any height and are {PersonShooter.AIM_ERROR_DEGREES.ToString("0.0", plain)} degrees off ===");
+            Console.WriteLine($"=== person probe (#1389): three players who see the level from all round, aim at any height and are {PersonShooter.AIM_ERROR_DEGREES.ToString("0.0", plain)} degrees off ===");
             Console.WriteLine("    casual: any cut it can hit, and the shot that saves what hangs at the line; high: always the cut that drops the most, and the same");
+            Console.WriteLine("    careless: any cut, and never a shot because of the line; its sag, beside casual's, says what the line asks of a player (6 % of the deals on Twine, 48 % on Maypole)");
             Console.WriteLine("    clr sag out = deals cleared, lost at the line, out of shots; shots = the median clear");
             Console.WriteLine($"    calls   = shots a deal that brought the lowest ball within {PlayProbe.CLOSE_CALL.ToString("0.0", plain)} of the line and went on; 1st = the round the first falls in, the median deal's");
             Console.WriteLine("    save    = of the rounds that began with something under the line, those whose loaded ball could drop it");
             Console.WriteLine($"    tail    = shots spent on the level's last {(PlayProbe.TAIL_SHARE * 100f).ToString("0", plain)} % of balls; quiet = the last shots that left nothing within {QUIET_OVER.ToString("0.0", plain)} of the line, the clearing one among them");
             Console.WriteLine("    wasted  = the casual player's worst colour: of a hundred rounds loaded with it, how many released nothing (and in how many it had nothing to aim at)");
-            Console.WriteLine("    Two models and not a person: where to look and what to have played, not a verdict. See PersonProbe.");
-            Console.WriteLine($"  {"",3} {"",-12} {"",-15} {"",5} {"",3} {"",3} | {"casual",-55} | {"high",-23} |");
-            Console.WriteLine($"  {"#",3} {"level",-12} {"block",-15} {"balls",5} {"col",3} {"grp",3} | {"clr",3} {"sag",3} {"out",3} {"shots",5} {"line",6} {"calls",5} {"1st",4} {"save",5} {"tail",5} {"quiet",5}   | {"clr",3} {"sag",3} {"out",3} {"shots",5} {"calls",5} | {"wasted",-15} flags");
+            Console.WriteLine("    Three models and not a person: where to look and what to have played, not a verdict. See PersonProbe.");
+            Console.WriteLine($"  {"",3} {"",-12} {"",-15} {"",5} {"",3} {"",3} | {"casual",-55} | {"high",-23} | {"careless",-11} |");
+            Console.WriteLine($"  {"#",3} {"level",-12} {"block",-15} {"balls",5} {"col",3} {"grp",3} | {"clr",3} {"sag",3} {"out",3} {"shots",5} {"line",6} {"calls",5} {"1st",4} {"save",5} {"tail",5} {"quiet",5}   | {"clr",3} {"sag",3} {"out",3} {"shots",5} {"calls",5} | {"clr",3} {"sag",3} {"out",3} | {"wasted",-15} flags");
         }
 
-        /// <summary>One level played by both, and its line of the table.</summary>
+        /// <summary>One level played by all three, and its line of the table.</summary>
         internal static void PlayRow(PlayProbe.Subject level, int deals)
         {
             CultureInfo plain = CultureInfo.InvariantCulture;
             PlayProbe.Structure(level.Path, out int balls, out int colours, out int groups);
 
-            Play casual = Deals(level, deals, PersonShooter.Habit.Casual), high = Deals(level, deals, PersonShooter.Habit.High);
+            Play casual = Deals(level, deals, PersonShooter.Habit.Casual), high = Deals(level, deals, PersonShooter.Habit.High),
+                careless = Deals(level, deals, PersonShooter.Habit.Careless);
             int save = PlayProbe.Percent(casual.Saveable, casual.UnderLine);
 
             List<string> flags = new();
@@ -94,6 +96,7 @@ namespace BS3D.Tools.LevelGen
                 $"  {level.Number,3} {level.Name.Replace(' ', '_'),-12} {(level.Block ?? "-").Replace(' ', '_'),-15} {balls,5} {colours,3} {groups,3}"
                 + $" | {casual.Cleared,3} {casual.Lost,3} {casual.Out,3} {(casual.Cleared > 0 ? casual.Shots.ToString(plain) : "-"),5} {Figure(casual.Line, "0.0"),6} {casual.Calls,5:0.0} {Figure(casual.FirstCall, "0"),4} {(casual.UnderLine > 0 ? save + "%" : "-"),5} {Figure(casual.Tail, "0.0"),5} {Figure(casual.Quiet, "0.0"),5}  "
                 + $" | {high.Cleared,3} {high.Lost,3} {high.Out,3} {(high.Cleared > 0 ? high.Shots.ToString(plain) : "-"),5} {high.Calls,5:0.0}"
+                + $" | {careless.Cleared,3} {careless.Lost,3} {careless.Out,3}"
                 + $" | {wasted,-15} {string.Join(' ', flags)}"));
         }
 

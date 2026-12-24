@@ -35,6 +35,12 @@ namespace BS3D.Tools.LevelGen
 
             /// <summary>The cut that drops the most: how the owner found the levels that a few shots aimed high brought down.</summary>
             High,
+
+            /// <summary>
+            /// Casual's cuts with no eye for the line: what hangs under it is never the reason for a shot. How often it loses, beside
+            /// Casual, says what the line asks of a player (#1389).
+            /// </summary>
+            Careless,
         }
 
         /// <summary>One round as the player saw it and as it ended.</summary>
@@ -147,8 +153,8 @@ namespace BS3D.Tools.LevelGen
 
             Cut choice = null;
 
-            //SAVE FIRST: something hangs at the line, and one of the cuts takes it away
-            if (lowest < ALARM && worth.Count > 0)
+            //SAVE FIRST, unless the player never looks: something hangs at the line, and one of the cuts takes it away
+            if (habit != Habit.Careless && lowest < ALARM && worth.Count > 0)
             {
                 choice = worth.OrderByDescending(c => MathF.Min(c.LowestLeft, SAVED)).ThenByDescending(c => c.Dropped).First();
                 if (choice.LowestLeft <= lowest + ALARM) choice = null;

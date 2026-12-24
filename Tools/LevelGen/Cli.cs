@@ -181,7 +181,7 @@ namespace BS3D.Tools.LevelGen
             //real simulation by the sag probe's player, one line of figures a level. Read-only, like --cuts; see PlayProbe.
             //`--playfile=` asks it of level files the set has never heard of (#1274), exactly as `--sagfile=` does: a variant
             //of a level, or one built to try a length, measured without editing the campaign.
-            //`--person` asks the same of two players who aim as a person does (#1389, PersonProbe), with the same arguments.
+            //`--person` asks the same of three players who aim as a person does (#1389, PersonProbe), with the same arguments.
             foreach (string probe in new[] { "--play", "--person" })
             {
                 if (!args.Any(a => a == probe || a.StartsWith(probe + "=", StringComparison.Ordinal)
