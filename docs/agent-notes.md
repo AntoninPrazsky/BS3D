@@ -20,6 +20,17 @@ Pravidla:
 
 ---
 
+## 2026-12-24 — #1412 #1413 #1414 šplouchnutí v rybníku, CI spouští hru, komentáře k hudbě — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
+
+Na mainu: `79da0c37` (#1412), `01417603` (#1413), `ed8970f9` (#1414). #1413 a #1414 zavřené podle dokladů, #1412 čeká na `verdict-eye` (stránka verdiktů, položky `rybnik-sploucha` a `sploucha-velikost`).
+
+- #1412: rybník na Louce je `SceneWater`, kulička šplouchne a zmizí; potok vodou není (mělký, kulička v něm leží). Na Potato jen zvuk.
+- #1413: `Tools/game-smoke.ps1` v `build.yml` spustí hru na WARP na Low a na Potato a odmítne pád; `-SelfTest` mezi self-checky. Popis: „CI starts the Game“ v `docs/build-and-release.md`.
+- majitel (24. 12., stránka verdiktů): #1399, #1400, #1404 OK, zavřeno. #1397: 40 % krytí platí, vrátil mezery u nejdelšího textu. #1401: oslava vyhovuje, vrátil kameru (jiskry nejsou vidět).
+- ⚠ `[water]` řádky píše hra jen se slovem `logshots`; bez něj log o šplouchnutí mlčí.
+
+Otevřené: běží #1397, #1401 (přepracování), #1415, #1416, #1417.
+
 ## 2026-12-24 — #1389 prototyp Twine pro druhou půlku Big Topu; sloupec `quiet` v `--person` — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
 
 - Twine (v žádné sadě): dvě propletené visící obruče, teplá a studená, bez třetí barvy. 492 kuliček, 36 skupin, 26 Hz, 31 ran a sklo po 5. Čeká, až ho majitel zahraje; s ním čeká i Whirligig.
