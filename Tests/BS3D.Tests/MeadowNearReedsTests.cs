@@ -17,7 +17,8 @@ namespace BS3D.Tests
     /// reeds should stay on the bank nearer the island too: now that bank is rather empty"), held over every planting seed's
     /// own roll of them (<see cref="MeadowScatter.PlantNearReeds"/>), their blades the mesh's own
     /// (<see cref="GrassTuftMesh.Geometry"/>): the water is still seen from behind the gun on every Meadow level, its middle
-    /// clear, and neither the chapter intro's two shots by the pond nor its flight home has a reed across the lens.
+    /// clear and reeds across either end of it, no stone of the shore stands among them, and neither the chapter intro's two
+    /// shots by the pond nor its flight home has a reed across the lens.
     /// </summary>
     public class MeadowNearReedsTests
     {
@@ -28,12 +29,16 @@ namespace BS3D.Tests
         private const int SEEDS = 24;
 
         //The least share of the pond's water a pose still sees with the reeds standing: the settled view the player plays in
-        //(0.87 to 0.88 without them; at least 0.812 with them), and the thin bright line a level opens on (0.33 to 0.35 without
-        //them; at least 0.319 with them)
+        //(0.87 to 0.88 without them; at least 0.805 with them), and the thin bright line a level opens on (0.33 to 0.35 without
+        //them; at least 0.325 with them)
         private const float FOCUSED_SHARE = 0.80f, OPENING_SHARE = 0.30f;
 
-        //The middle half of the water, across the screen, and how much of it may be behind a reed (0.026 at the most)
+        //The middle half of the water, across the screen, and how much of it may be behind a reed (0.007 at the most)
         private const float MIDDLE_HIDDEN = 0.05f;
+
+        //And the least of either outer quarter that is, on the settled view: a reed reads from the gun only where it stands across
+        //the water, and a bank whose reeds all stand clear of it still looks bare from there (0.079 at the least)
+        private const float ENDS_PLANTED = 0.06f;
 
         //How near a reed's blade may come to a flying lens
         private const float FLIGHT_AIR = 0.75f;
@@ -75,11 +80,41 @@ namespace BS3D.Tests
             return plantings;
         });
 
+        //And where each stands
+        private static readonly Lazy<List<Vector2>[]> Roots = new(() => Enumerable.Range(0, SEEDS).Select(offset =>
+            MeadowScatter.PlantNearReeds(Config, MeadowScatter.DEFAULT_SEED + offset, (_, _) => 0f)
+                .Select(instance => new Vector2(instance.World.Translation.X, instance.World.Translation.Z)).ToList()).ToArray());
+
         [Fact]
         public void EveryPlantingSeedStandsEveryReedOfEveryClump()
         {
             int reeds = MeadowScatter.NEAR_REED_CLUMPS.Sum(clump => clump.Reeds);
             for (int offset = 0; offset < SEEDS; offset++) Assert.Equal(reeds, Plantings.Value[offset].Count);
+        }
+
+        //The shore's stones, 0.2 to 0.7 past the water and up to 0.9 of a unit round (MeadowScatter), wherever one is let stand
+        [Fact]
+        public void NoStoneOfTheShoreStandsAmongTheReeds()
+        {
+            (float pondX, float pondZ) = MeadowPath.PondCentre(Config);
+            int bearings = 0;
+            float nearest = float.MaxValue;
+            for (float a = 0f; a < MathHelper.TwoPi; a += 0.01f)
+            {
+                if (MeadowScatter.InNearReedClump(a)) continue;
+                bearings++;
+                foreach (float past in new[] { 0.2f, 0.45f, 0.7f })
+                {
+                    float r = Config.PondRadius * MeadowPath.PondOutline(a) + past;
+                    var stone = new Vector2(pondX + MathF.Cos(a) * r, pondZ + MathF.Sin(a) * r);
+                    foreach (List<Vector2> roots in Roots.Value)
+                        foreach (Vector2 root in roots) nearest = MathF.Min(nearest, Vector2.Distance(stone, root));
+                }
+            }
+
+            _output.WriteLine(FormattableString.Invariant($"{bearings} bearings a stone may stand at, a reed's root {nearest:0.00} from its middle at the nearest"));
+            Assert.True(bearings > 400, $"a stone may stand at only {bearings} of 629 bearings");
+            Assert.True(nearest >= 0.9f, FormattableString.Invariant($"a reed's root {nearest:0.00} from a stone's middle"));
         }
 
         [Fact]
@@ -95,7 +130,7 @@ namespace BS3D.Tests
 
             //The ground and the island hide the same points from a lens whatever is planted: asked once a lens
             var open = new Dictionary<Vector3, bool[]>();
-            var lowest = new Dictionary<string, (float Share, float Middle, string Where)>();
+            var lowest = new Dictionary<string, (float Share, float Middle, float Ends, string Where)>();
 
             foreach (string file in levels)
                 foreach (float aspect in ASPECTS)
@@ -115,32 +150,39 @@ namespace BS3D.Tests
                         float left = seen.Min(s => s.ScreenX), right = seen.Max(s => s.ScreenX);
                         float middleOf = (left + right) * 0.5f, halfMiddle = (right - left) * 0.25f;
                         int middle = seen.Count(s => MathF.Abs(s.ScreenX - middleOf) < halfMiddle);
+                        int leftEnd = seen.Count(s => s.ScreenX <= middleOf - halfMiddle), rightEnd = seen.Count - middle - leftEnd;
 
                         string kind = pose == "opening" ? "opening" : "focused";
                         for (int offset = 0; offset < SEEDS; offset++)
                         {
-                            int open1 = 0, hiddenMiddle = 0;
+                            int open1 = 0, hiddenMiddle = 0, hiddenLeft = 0, hiddenRight = 0;
                             foreach ((Vector3 point, float x) in seen)
                                 if (!Behind(Plantings.Value[offset], lens, point)) open1++;
                                 else if (MathF.Abs(x - middleOf) < halfMiddle) hiddenMiddle++;
+                                else if (x < middleOf) hiddenLeft++;
+                                else hiddenRight++;
 
                             float share = open1 / (float)water.Count, hidden = hiddenMiddle / (float)middle;
+                            float ends = MathF.Min(hiddenLeft / (float)leftEnd, hiddenRight / (float)rightEnd);
                             string where = FormattableString.Invariant($"{Path.GetFileNameWithoutExtension(file)}, {aspect:0.00}:1, {pose}, seed +{offset}");
-                            if (!lowest.TryGetValue(kind, out var worst)) worst = (1f, 0f, where);
+                            if (!lowest.TryGetValue(kind, out var worst)) worst = (1f, 0f, 1f, where);
                             if (share < worst.Share) (worst.Share, worst.Where) = (share, where);
                             worst.Middle = MathF.Max(worst.Middle, hidden);
+                            worst.Ends = MathF.Min(worst.Ends, ends);
                             lowest[kind] = worst;
 
                             Assert.True(share >= (kind == "opening" ? OPENING_SHARE : FOCUSED_SHARE),
                                 FormattableString.Invariant($"{where}: {share:0.00} of the pond's water in sight past the reeds"));
                             Assert.True(hidden <= MIDDLE_HIDDEN,
                                 FormattableString.Invariant($"{where}: {hidden:0.00} of the water's middle behind a reed"));
+                            Assert.True(kind == "opening" || ends >= ENDS_PLANTED,
+                                FormattableString.Invariant($"{where}: only {ends:0.00} of the water's barer end behind a reed, so that end of the bank looks empty"));
                         }
                     }
 
             foreach ((string kind, var worst) in lowest)
                 _output.WriteLine(FormattableString.Invariant(
-                    $"{kind}: at least {worst.Share:0.000} of the water seen ({worst.Where}), at most {worst.Middle:0.000} of its middle behind a reed"));
+                    $"{kind}: at least {worst.Share:0.000} of the water seen ({worst.Where}), at most {worst.Middle:0.000} of its middle and at least {worst.Ends:0.000} of either end behind a reed"));
         }
 
         //The two still shots by the pond (#1406): the insects' (High, Ultra) and the pond's (below High), at both ends of their
