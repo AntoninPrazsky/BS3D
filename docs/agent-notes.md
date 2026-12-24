@@ -20,6 +20,18 @@ Pravidla:
 
 ---
 
+## 2026-12-24 — #1397 #1401 #1415 #1416 #1417 mezery v menu, jiskry v Big Topu, fanfára, kořeny, LF — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
+
+Na mainu: `237ccca9` (#1401), `123a2b2a` (#1397, jen dokument), `39b5ff55` (#1417), `809b4fae` (#1415), `322a144b` (#1416). #1415, #1416, #1417 zavřené podle dokladů; #1397 a #1401 čekají na `verdict-eye`.
+
+- #1401: výsledková stránka má v Big Topu vlastní pohled přes pódium (`OpeningLook`, `CelebrationChoice.OverTheStage`), jiskry hoří dvakrát.
+- #1397: mezery u nejdelšího textu vyšly 29 a 29 px i na snímku, který majitel posuzoval; hra se neměnila, otázka `menu-mezery-1397` je na stránce verdiktů.
+- majitel (24. 12.): #1402 oslava v jeskyni vyhovuje, vrátil kameru (duha a její odraz v jezeře nejsou vidět); přepracovává se.
+- ⚠ Složku, ze které majitel spouští hru podle stránky verdiktů (`C:\BS3D-wt\docs\…\Release`), nikdy nepřestavovat: `--no-incremental` mu smazal obsah pod běžící hrou. Ověřovat jinde a hotové sestavení tam jen zkopírovat, když z ní žádná hra neběží.
+- ⚠ CRLF přepis sledovaného souboru nechá oba `git diff --numstat` prázdné; ukáže ho jen `git status` a `git ls-files --eol`.
+
+Otevřené: #1402 (kamera), #1418 (editor při uložení přejmenuje level), otázka `fanfara-menu` k #1415.
+
 ## 2026-12-24 — #1412 #1413 #1414 šplouchnutí v rybníku, CI spouští hru, komentáře k hudbě — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
 
 Na mainu: `79da0c37` (#1412), `01417603` (#1413), `ed8970f9` (#1414). #1413 a #1414 zavřené podle dokladů, #1412 čeká na `verdict-eye` (stránka verdiktů, položky `rybnik-sploucha` a `sploucha-velikost`).
