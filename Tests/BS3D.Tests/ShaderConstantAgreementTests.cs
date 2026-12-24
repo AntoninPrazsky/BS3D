@@ -52,6 +52,7 @@ namespace BS3D.Tests
             ("Acacia.fx", "SavannaBackdrop.cs"),
             ("Flame.fx", "SavannaBackdrop.cs"),
             ("Cavern.fx", "CavernBackdrop.cs"),
+            ("Cavern.fx", "CavernCelebration.cs"),
             ("Circus.fx", "CircusBackdrop.cs"),
             ("Circus.fx", "CircusCelebration.cs"),
             ("CircusShow.fx", "CircusShowParticles.cs"),
@@ -103,6 +104,8 @@ namespace BS3D.Tests
             ("Clouds.fxh", "float2 CloudHash22(", "ShaderMath.cs", HASH22),
             ("Noise.fxh", "float2 NoiseHash22(", "ShaderMath.cs", HASH22),
             ("StormClouds.fx", "float2 StormCellOffset(", "StormBackdrop.cs", "private Vector2 StormCellPosition("),
+            ("Cavern.fx", "float CrystalPulse(", "CavernBackdrop.cs", "private static float CrystalPulse("),
+            ("Cavern.fx", "float3 FlyAt(", "CavernSwarm.cs", "public static Vector3 At("),
             ("Circus.fx", "float RingLight(", "CircusCelebration.cs", "public float RingPulse("),
         };
 

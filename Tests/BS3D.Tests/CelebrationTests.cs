@@ -16,11 +16,11 @@ namespace BS3D.Tests
         private static readonly CelebrationCue[] NO_CUES = Array.Empty<CelebrationCue>();
 
         [Fact]
-        public void OnlyTheBigTopCelebratesItselfAndTheRestKeepTheFireworks()
+        public void TheRoofedScenesCelebrateThemselvesAndTheRestKeepTheFireworks()
         {
             foreach (SceneKind scene in Enum.GetValues<SceneKind>())
             {
-                bool own = scene == SceneKind.Circus;
+                bool own = scene is SceneKind.Circus or SceneKind.Cavern;
                 Assert.Equal(own, SceneCatalog.CelebratesItself(scene));
                 Assert.Equal(own, CelebrationChoice.ByTheScene(scene, backdropsBuilt: true, sceneryShown: true));
 
