@@ -289,7 +289,8 @@ float4 StackPS(StackVertexOutput input) : COLOR
 
 //A BALL GOES IN (#1361). What a ball a unit across throws up, by the breakers' own means and lit as they are: a crown of thin
 //water off the rim of the hole it made, torn into drops along its top, and a moment later the few drops the hole throws straight
-//up as it closes. Feedback and not a show: the hardest stands under three units over the water and is down in a second and a half.
+//up as it closes. Feedback and not a show: the hardest stands under three units over the water and is down in a second and a half (the
+//meadow's pond, seen from eighty units away, throws it twice as large).
 
 //The island's hole in the water and the radius of the pool standing in its drain: no ring between the two. A hole of 0 cuts nothing
 float2 RingHole;
@@ -318,18 +319,22 @@ BreakerVertexOutput SplashVS(BreakerVertexInput input)
     float rise = launch * (isSheet * lerp(0.22, 0.6, roll.y) * finger + isCrown * lerp(0.45, 1.0, roll.y) * finger
         + isJet * lerp(0.6, 1.02, roll.y));
     float spread = launch * (isSheet * 0.2 + isCrown * lerp(0.16, 0.42, roll.w) + isJet * 0.03);
-    float age = place.w - 0.24 * isJet - 0.05 * roll.w;
+    //A crown `scale` times the size (#1422, the meadow's pond) is the same crown on a slower clock: under one gravity water thrown
+    //twice as high takes the root of two as long about it. All below is worked out at a ball's own size and laid down at the
+    //crown's; the drops alone grow by the root, for at twice the size they read as eggs from the bank
+    float scale = throwing.w, slower = sqrt(scale);
+    float age = place.w / slower - 0.24 * isJet - 0.05 * roll.w;
     float pull = GRAVITY * (1.0 - 0.1 * isSheet);
     float risen = rise * age - 0.5 * pull * age * age;
     float rising = rise - pull * age;
 
-    float2 away = outward * (0.42 * (1.0 - 0.9 * isJet) + spread * max(age, 0.0));
-    float3 centre = place.xyz + float3(away.x, dot(lie.xy, away) + 0.04 + risen, away.y);
+    float2 away = outward * ((0.42 * (1.0 - 0.9 * isJet) + spread * max(age, 0.0)) * scale);
+    float3 centre = place.xyz + float3(away.x, dot(lie.xy, away) + (0.04 + risen) * scale, away.y);
     float3 velocity = float3(outward.x * spread, rising, outward.y * spread);
     float toEye = distance(centre, CameraPosition);
 
-    float sheetSize = (0.15 + 0.17 * roll.z) * lerp(0.75, 1.25, throwing.x) * (1.0 + 1.3 * max(age, 0.0));
-    float dropSize = (0.035 + 0.07 * roll.w * roll.w) * lerp(0.8, 1.25, throwing.x);
+    float sheetSize = (0.15 + 0.17 * roll.z) * lerp(0.75, 1.25, throwing.x) * (1.0 + 1.3 * max(age, 0.0)) * scale;
+    float dropSize = (0.035 + 0.07 * roll.w * roll.w) * lerp(0.8, 1.25, throwing.x) * slower;
     float dropDrawn = max(dropSize, toEye * 0.0009);
     float size = lerp(sheetSize, dropDrawn, isDrop);
 

@@ -3,7 +3,8 @@
 //and SplashRenderer.cs writes them, four registers each:
 //
 //  0  xyz = where the ball went in, on the surface as it stands this frame, w = the splash's age in seconds
-//  1  x = how hard it struck, 0..1, y = its roll, 0..1, z = how much of it is seen, 0..1
+//  1  x = how hard it struck, 0..1, y = its roll, 0..1, z = how much of it is seen, 0..1,
+//     w = the crown's size in a ball's own (1 in every water but the meadow's pond, #1422)
 //  2  the surface round it: xy = its slope along x and z, zw = its bend along them (SeaSurface.Patch; 0 on still water)
 //  3  rgb = the light white water gathers there, linear
 //

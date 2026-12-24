@@ -36,12 +36,15 @@ namespace Prazsky.Core.Render
             _zenith, _horizon, _registers, _ringHole;
         private readonly VertexBuffer _crownVertices, _ringVertices;
         private readonly IndexBuffer _crownIndices, _ringIndices;
+        private readonly float _crownScale;
         private readonly Vector4[] _drawn = new Vector4[WaterSplashes.CAPACITY * SPLASH_REGISTERS];
 
         /// <param name="foam">White water's own colour there, linear.</param>
         /// <param name="hazeDistance">How far off the water is all haze.</param>
-        public SplashRenderer(GraphicsDevice graphicsDevice, ContentManager content, Vector3 foam, float hazeDistance)
+        /// <param name="crownScale">How many times the size a ball throws its crown everywhere else (#1422). The ring keeps its own.</param>
+        public SplashRenderer(GraphicsDevice graphicsDevice, ContentManager content, Vector3 foam, float hazeDistance, float crownScale = 1f)
         {
+            _crownScale = crownScale;
             _graphicsDevice = graphicsDevice;
             _effect = content.Load<Effect>("Shaders/Breakers").Clone();
             _crown = _effect.Techniques["Splash"];
@@ -154,7 +157,7 @@ namespace Prazsky.Core.Render
 
         //The live splashes on the wave each was made on, as it stands now. In no order: they are all the same white, and two that
         //overlap look the same either way round
-        private static int Gather(WaterSplashes splashes, in SceneFrame frame, SeaSurface surface, GroundedPart part, Vector4[] registers)
+        private int Gather(WaterSplashes splashes, in SceneFrame frame, SeaSurface surface, GroundedPart part, Vector4[] registers)
         {
             Vector3 lens = frame.Camera.Position, light = (frame.ZenithLinear + frame.HorizonLinear) * 0.5f;
             int count = 0;
@@ -168,22 +171,23 @@ namespace Prazsky.Core.Render
                 Vector3 centre = splash.At;
                 Vector4 lie = Vector4.Zero;
                 surface?.Patch(new Vector2(splash.At.X, splash.At.Z), frame.Time, 1f + 1.5f * age, out centre, out lie);
-                if (Write(registers, count, splash, age, centre, lie, light, lens)) count++;
+                if (Write(registers, count, splash, age, centre, lie, light, lens, _crownScale)) count++;
             }
             return count;
         }
 
         /// <summary>Writes one splash into place <paramref name="at"/> of <paramref name="registers"/> as the shaders read it; false when
         /// it is too near the lens to be drawn.</summary>
+        /// <param name="crownScale">How many times a ball's own size the crown is thrown.</param>
         internal static bool Write(Vector4[] registers, int at, in WaterSplash splash, float age, Vector3 centre, Vector4 lie, Vector3 light,
-            Vector3 lens)
+            Vector3 lens, float crownScale = 1f)
         {
             float seen = Math.Clamp((Vector3.Distance(centre, lens) - NEAR_BLIND) / (NEAR_FULL - NEAR_BLIND), 0f, 1f);
             if (seen <= 0f) return false;
 
             at *= SPLASH_REGISTERS;
             registers[at] = new Vector4(centre, age);
-            registers[at + 1] = new Vector4(splash.Strength, splash.Seed, seen, 0f);
+            registers[at + 1] = new Vector4(splash.Strength, splash.Seed, seen, crownScale);
             registers[at + 2] = lie;
             registers[at + 3] = new Vector4(light, 0f);
             return true;
