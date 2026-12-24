@@ -1,4 +1,4 @@
-# The post-process pipeline: resolve, lens, bloom, defocus, layers
+# The post-process pipeline: resolve, lens, bloom, sun shafts, defocus, layers
 
 Part of [Rendering](../rendering.md).
 
@@ -32,6 +32,20 @@ Pixels the scene pass writes with a **negative alpha** hold a colour that is alr
 ## The bloom pyramid (`Glare.fx`)
 
 Bright pass over `GLARE_THRESHOLD` (tinted by the pixel's own colour) into a **half**-size target, dual-filter down to a thirty-second and additive tent upsampling back; `Tonemap.fx` adds the head **before** ACES. `GLARE_INTENSITY` is 0.1. ⚠ **The levels must be `PreserveContents`**: as `DiscardContents` (#69 to #565) MonoGame cleared each level on its second bind, so the head was only the foot upsampled and no tight halo existed; preserved, the head carries five times the energy, hence 0.1.
+
+## The sun's shafts (`SunShafts.fx`, #1340)
+
+Light streaking out of the sun between what hides it. One scene has them, the meadow on High and Ultra ([The sun's shafts](../scenes/meadow.md#the-suns-shafts-1340) holds the look and the costs); the pass itself knows no scene. `SceneRenderer.SunShaftsFor` answers with a `SunShafts` pointed for the frame's lens, or null, and the host hands that one answer to both ends of the frame: `SkyPass.Prepare(marksOpenSky:)` and `PostProcessPipeline.SunShafts`. Null to both is the frame as it is without the feature, pixel for pixel.
+
+- **The mask is the scene's own alpha.** In a frame with shafts `Sky.fx` writes an alpha of 0 (`OpenSky`), every opaque draw over it writes 1 and a premultiplied translucent one leaves what it lets through, so whatever is drawn hides the sun without being told to: a leaf, a blade at the lens, the cluster, the island, a flower. No depth is read (MonoGame's cannot be sampled) and nothing is drawn twice. The glare's bright pass, which reads every sample of the scene anyway, leaves the open sky in the alpha of the pyramid's head (`BrightPassSky`), and `SunShafts.TakeMask` takes it before anything else is drawn there. ⚠ A mask pass of its own over the supersampled target cost 0.2 ms at 1920x1080, half of the whole effect. The motion blur's copy, which the glare reads in place of the scene, carries the pixel's own alpha through for it.
+- **What is a window, not a wall**: the clouds (the deck writes the dome's 0, the heaps are composited without their alpha; a cloud before the sun is asked of the field once a frame, `CloudField.SunlightThrough`, and dims the whole effect) and the ceiling's pane, which bends the frame and would write 1. Both draw through `SunShafts.ColourOnlyBlend`. ⚠ A new pass over the sky that must not hide the sun needs that blend too.
+- **The march keeps a ratio, not a stride**: three passes at a quarter of the back buffer, twelve taps each, every tap leaving the same share of the way to the sun, so each pass goes on exactly where the one before ended and together they read 1728 places. ⚠ Even strides do not nest: what is left shortens them, and near the sun they left holes that showed as round blots on a trunk. There is no jitter: a dither lies still on the screen while the picture moves (#1190).
+- **The light is how much more open a way is than the ways beside it.** Two more passes average the openness over some 35 degrees round the sun and the last one takes the difference. Under a whole sky the two are one number and there is no light, which is what "open sky gives no shafts" is; the plain openness added a veil over the whole picture, washed the blue pale and greyed the balls.
+- **Off the frame nothing is known.** With the sun outside the frame the end of every way is too. Each texel carries the share of its way that is on the frame, only that is compared, and a shaft is as strong as that share. ⚠ With the sampler's clamp in its place one row of edge pixels was the greater part of every way, and a broad shaft under the willows blinked on and off with each leaf that crossed the row.
+- **They end before they are cut**: whole while the sun is on the frame, fading to nothing `SunShafts.MARGIN` (0.7 of the frame's height) outside it, none behind the lens (`SunShafts.TryAim`; `SunShaftsTests` turns a lens right round at every elevation).
+- **Added into the bloom's finished head**, divided by the glare's intensity, so the resolve adds them in linear radiance before the curve and `Tonemap.fx` is unchanged; past the pyramid, so a shaft does not bloom. ⚠ MonoGame's `BlendState.Additive` weighs the source by its alpha: the pass writes 1, and with 0 it draws nothing.
+- **Why not the other two ways**: marching the sun's shadow map needs the scene's depth, which cannot be read, and the blades and the flowers are not in that map; bands of geometry hung under the crowns cannot come from the grass at the lens or the cluster, and show their edges to a camera that flies past.
+- The effect compiles for OpenGL ES, and a phone draws none of it (`GraphicsSupport.SunShafts`; its `Sky.fx` has no mark). Neither does the Potato path, which has no glare, nor the MapEditor, which asks for none.
 
 ## Defocus (#178)
 

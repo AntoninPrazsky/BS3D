@@ -569,9 +569,10 @@ namespace Prazsky.Core.Render
         }
 
         /// <summary>
-        /// How much of the sun reaches a point in the world, mirroring <c>CloudSunlight</c>. No frame reads it: the key is
-        /// dimmed per pixel by the shader and the ambient by <see cref="CoverAround"/>. It is the field's sunlight in C#,
-        /// which the tests hold to the shader's formula (<c>WeatherShadowTests</c>).
+        /// How much of the sun reaches a point in the world, mirroring <c>CloudSunlight</c>. The key is
+        /// dimmed per pixel by the shader and the ambient by <see cref="CoverAround"/>; a frame reads this only through
+        /// <see cref="SunlightThrough"/>. It is the field's sunlight in C#, which the tests hold to the shader's formula
+        /// (<c>WeatherShadowTests</c>).
         /// </summary>
         public float SunlightAt(Vector3 worldPosition, Vector3 sunDirection)
         {
@@ -584,6 +585,14 @@ namespace Prazsky.Core.Render
 
             return MathHelper.Lerp(1f, ShadowFloor, MathHelper.Clamp((Cover(hit) - ShadowStart) * ShadowGain, 0f, 1f));
         }
+
+        /// <summary>
+        /// How much of the sun's own beam comes through the deck to a point, 0 to 1: <see cref="SunlightAt"/> with its floor
+        /// taken off, the floor being light a cloud scatters down rather than the beam. What the sun's shafts are dimmed by
+        /// (#1340, <see cref="SunShafts"/>).
+        /// </summary>
+        public float SunlightThrough(Vector3 worldPosition, Vector3 sunDirection) => ShadowFloor >= 1f ? 1f
+            : MathHelper.Clamp((SunlightAt(worldPosition, sunDirection) - ShadowFloor) / (1f - ShadowFloor), 0f, 1f);
 
         //The gradient noise this field is built out of moved to ShaderMath when the savanna's trails
         //needed the same mirror (#476): it is Clouds.fxh's CloudNoise, and two transcriptions of it would

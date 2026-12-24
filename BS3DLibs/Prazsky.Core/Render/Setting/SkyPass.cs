@@ -139,9 +139,13 @@ namespace Prazsky.Core.Render
         /// <param name="supersampleFactor">The scene target's supersample factor: the sky goes into its own target above 1.</param>
         /// <param name="displayResolutionPays">The scene's answer, <see cref="DisplayResolutionPays"/>: false keeps the dome at
         /// every sample whatever <see cref="AtDisplayResolution"/> says.</param>
+        /// <param name="marksOpenSky">Whether the dome writes an alpha of 0 this frame, the mask the sun's shafts read
+        /// (#1340, <see cref="SunShafts"/>): true exactly in a frame whose resolve draws them.</param>
         public void Prepare(ICamera camera, CloudField clouds, Effect skyEffect, CloudVolumes volumes, RenderTarget2D sceneTarget,
-            int supersampleFactor, bool displayResolutionPays)
+            int supersampleFactor, bool displayResolutionPays, bool marksOpenSky = false)
         {
+            MarkOpenSky(skyEffect, marksOpenSky);
+
             _volumes = volumes;
             _volumes?.March(camera, clouds, skyEffect);
 
@@ -180,6 +184,26 @@ namespace Prazsky.Core.Render
             _device.BlendState = BlendState.Opaque;
             _device.RasterizerState = RasterizerState.CullNone;
             _dome.Draw(camera, DepthStencilState.None);
+        }
+
+        //The mark's uniform, looked up once an effect (there is one) and written when it changes; none on OpenGL ES
+        private Effect _markedEffect;
+        private EffectParameter _openSkyParam;
+        private bool? _marksOpenSky;
+
+        private void MarkOpenSky(Effect skyEffect, bool marks)
+        {
+            if (!ReferenceEquals(skyEffect, _markedEffect))
+            {
+                _markedEffect = skyEffect;
+                _openSkyParam = skyEffect.Parameters["OpenSky"];
+                _marksOpenSky = null;
+            }
+
+            if (_marksOpenSky == marks) return;
+
+            _marksOpenSky = marks;
+            _openSkyParam?.SetValue(marks ? 1f : 0f);
         }
 
         /// <summary>

@@ -86,6 +86,13 @@ namespace Prazsky.Core.Render
         public static bool HorizonShimmer => !OperatingSystem.IsAndroid();
 
         /// <summary>
+        /// Whether the sun's shafts may be drawn (#1340, <see cref="SunShafts"/>): not under MonoGame's Android backend. They are
+        /// the meadow's on High and Ultra, a phone draws none of what stands and flies in the meadow at those tiers, and its
+        /// sky does not write the mark they read (<c>OpenSky</c>, Sky.fx). The effect still compiles for OpenGL ES.
+        /// </summary>
+        public static bool SunShafts => !OperatingSystem.IsAndroid();
+
+        /// <summary>
         /// Whether the gun's metal and the drain's laser emitters may be drawn worn by use (#1199, <c>InstancedWornMetal</c>,
         /// <c>QualityPreset.MetalWear</c>): not under MonoGame's Android backend. Its pixel program is about two and a half
         /// times the plain material's, on the part of the frame the gun covers, and it was priced on the desktop's GPU only;

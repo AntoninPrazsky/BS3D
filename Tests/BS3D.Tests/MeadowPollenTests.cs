@@ -20,9 +20,9 @@ namespace BS3D.Tests
     {
         private static readonly string Snow = Repository.WithoutComments(Repository.ShaderText("Snow.fx"));
 
-        //Snow.fx as one platform's compiler reads it: the lines under #if OPENGL / #if !OPENGL / #else / #endif kept or dropped
+        //An effect as one platform's compiler reads it: the lines under #if OPENGL / #if !OPENGL / #else / #endif kept or dropped
         //for that platform (the file nests no other condition round them)
-        private static string ForPlatform(string text, bool opengl)
+        internal static string ForPlatform(string text, bool opengl)
         {
             StringBuilder kept = new();
             Stack<bool> shown = new();

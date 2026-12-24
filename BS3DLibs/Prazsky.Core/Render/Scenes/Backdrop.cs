@@ -105,6 +105,11 @@ namespace Prazsky.Core.Render
         /// </summary>
         public virtual void DrawRefraction(in SceneFrame frame, PostProcessPipeline pipeline) { }
 
+        /// <summary>The sun's shafts this frame has (<see cref="SceneRenderer.SunShaftsFor"/>), pointed for its lens, or null:
+        /// the meadow's on High and Ultra (#1340). <paramref name="sunlight"/> is how much of the sun's beam the clouds let
+        /// through to the lens. None by default.</summary>
+        public virtual SunShafts SunShaftsFor(in SceneFrame frame, float sunlight) => null;
+
         /// <summary>The foreground weather drawn after the cluster, and space's saucer glass on High and Ultra
         /// (<see cref="SceneRenderer.DrawOverlays"/>); nothing by default.</summary>
         public virtual void DrawOverlays(in SceneFrame frame) { }

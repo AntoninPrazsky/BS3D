@@ -1083,6 +1083,11 @@ namespace BS3D
             //unconditionally, and a gain left standing from the scene before would go on shadowing this one.
             _clouds.Time = _wallClock;
 
+            //The sun's shafts (#1340), asked once a frame and told to both ends of it: the sky that marks itself for them, below,
+            //and the resolve that adds them. None without the scenery, which is what they come through
+            SunShafts shafts = SceneryShown ? _sceneRenderer.SunShaftsFor(_scene, BuildSceneFrame(), _clouds) : null;
+            _pipeline.SunShafts = shafts;
+
             //Whether the dome goes in behind the opaque scene (#1104, below) or as the frame's first draw (a phone, and Medium
             //and Low, whose target is multisampled: SkyPass.BehindScene holds why)
             bool skyBehind = SkyPass.BehindScene(_pipeline.SceneTarget);
@@ -1114,7 +1119,7 @@ namespace BS3D
                 //once a display pixel into the sky's own target (#1104, SkyPass.DISPLAY_RESOLUTION), except under the cities'
                 //towers, where it is dearer than at every sample behind them (SkyPass.DisplayResolutionPays)
                 _skyPass.Prepare(_camera, _clouds, _skyEffect, CloudVolumesShown ? _cloudVolumes : null, _pipeline.SceneTarget,
-                    _pipeline.SupersampleFactor, SkyPass.DisplayResolutionPays(_scene, SceneryShown));
+                    _pipeline.SupersampleFactor, SkyPass.DisplayResolutionPays(_scene, SceneryShown), marksOpenSky: shafts != null);
             }
 
             GraphicsDevice.SetRenderTarget(_pipeline.SceneTarget);
@@ -1615,8 +1620,13 @@ namespace BS3D
 
             GraphicsDevice.DepthStencilState = DepthStencilState.DepthRead;
 
+            //A window to the sun's shafts (#1340): the pane that bends the frame writes its pixels whole, an alpha of 1, which
+            //their mask would read as a wall. Without its alpha the mask keeps what stands behind the glass
+            if (_pipeline.SunShafts != null) GraphicsDevice.BlendState = SunShafts.ColourOnlyBlend;
+
             renderer.Draw(_camera, world, _sceneEffectParams);
 
+            if (_pipeline.SunShafts != null) GraphicsDevice.BlendState = BlendState.AlphaBlend;
             GraphicsDevice.DepthStencilState = DepthStencilState.Default;
 
             renderer.GlassBehind = null;

@@ -150,7 +150,7 @@ namespace Prazsky.Core.Render
         //on every call. Values that never change after startup are set once through the
         //properties below and never touched again; the textures and texel sizes still go out per frame
         //through these references, because the render targets are recreated on every resize.
-        private readonly EffectTechnique _glareBrightPassTechnique;
+        private readonly EffectTechnique _glareBrightPassTechnique, _glareBrightPassSkyTechnique;
         private readonly EffectTechnique _bloomDownTechnique;
         private readonly EffectTechnique _bloomUpTechnique;
         private readonly EffectTechnique _defocusBlurTechnique;
@@ -238,6 +238,7 @@ namespace Prazsky.Core.Render
             _glareEffect = glareEffect;
 
             _glareBrightPassTechnique = glareEffect.Techniques["BrightPass"];
+            _glareBrightPassSkyTechnique = glareEffect.Techniques["BrightPassSky"];
             _bloomDownTechnique = glareEffect.Techniques["BloomDown"];
             _bloomUpTechnique = glareEffect.Techniques["BloomUp"];
             _defocusBlurTechnique = glareEffect.Techniques["DefocusBlur"];
@@ -780,6 +781,13 @@ namespace Prazsky.Core.Render
             _motionBlur ??= new MotionBlur(_device, effect, _fullScreenQuad);
 
         /// <summary>
+        /// The sun's shafts this frame's resolve adds (#1340), or null for none: the host states it every frame it draws a scene,
+        /// off <see cref="SceneRenderer.SunShaftsFor"/>, together with the mark they need on the sky
+        /// (<see cref="SkyPass.Prepare"/>). Not this class's to dispose.
+        /// </summary>
+        public SunShafts SunShafts { get; set; }
+
+        /// <summary>
         /// The count of the scene's pixels that are not a number (#1252, the <c>nancheck</c> argument), or null, which is every
         /// ordinary run: it reads the whole scene back. Disposed with the pipeline.
         /// </summary>
@@ -1145,20 +1153,28 @@ namespace Prazsky.Core.Render
             _device.RasterizerState = RasterizerState.CullNone;
             _device.SetVertexBuffer(_fullScreenQuad);
 
+            //In a frame with the sun's shafts the bright pass leaves their mask in the head's alpha on its way (#1340). At no
+            //intensity the resolve would show none of them.
+            SunShafts shafts = _glareIntensity > 0f ? SunShafts : null;
+
             _device.SetRenderTarget(_bloomChain[0]);
-            _glareEffect.CurrentTechnique = _glareBrightPassTechnique;
+            _glareEffect.CurrentTechnique = shafts != null ? _glareBrightPassSkyTechnique : _glareBrightPassTechnique;
             _glareSourceTextureParam.SetValue(source);
 
             //The bright pass takes its taps a quarter of a HEAD texel apart (#591), whatever the source's size
             _glareSourceTexelSizeParam.SetValue(new Vector2(1f / _bloomChain[0].Width, 1f / _bloomChain[0].Height));
             DrawFullScreenQuad(_glareEffect);
 
+            shafts?.TakeMask(_bloomChain[0]);
+
             //The sharp foreground's glints, before the down pass so they widen through the whole pyramid
             //exactly as the scene's own do — this is the one thing the move out of the HDR pass would
             //otherwise have cost the presented object.
             if (foreground != null)
             {
+                if (shafts != null) _device.SetRenderTarget(_bloomChain[0]);
                 _device.BlendState = BlendState.Additive;
+                _glareEffect.CurrentTechnique = _glareBrightPassTechnique;
                 _glareSourceTextureParam.SetValue(foreground);
                 DrawFullScreenQuad(_glareEffect);
                 _device.BlendState = BlendState.Opaque;
@@ -1188,6 +1204,10 @@ namespace Prazsky.Core.Render
             }
 
             _device.BlendState = BlendState.Opaque;
+
+            //The shafts go into the finished head: the resolve adds it to the frame in linear light before the curve, which is
+            //what a shaft needs, and reads nothing more for it. The pyramid is behind it, so a shaft does not bloom.
+            shafts?.Draw(_bloomChain[0], _glareIntensity);
         }
 
         /// <summary>

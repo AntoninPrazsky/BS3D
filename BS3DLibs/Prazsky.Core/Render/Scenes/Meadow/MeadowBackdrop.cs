@@ -61,6 +61,9 @@ namespace Prazsky.Core.Render
         private readonly Effect _pollenEffect;
         private readonly Snowfall.Look _pollenLook;
 
+        //The sun's shafts (#1340), null on a phone (GraphicsSupport.SunShafts)
+        private readonly SunShafts _shafts;
+
         //The camera grid's vertices a side and its extent: internal because the planting seats a bench's feet on the ground it draws
         internal const int MEADOW_GRID_N = 220;
         internal const float MEADOW_EXTENT = 1200f;
@@ -112,6 +115,9 @@ namespace Prazsky.Core.Render
                 _pollenEffect = null;
                 _pollenLook = null;
             }
+
+            if (GraphicsSupport.SunShafts)
+                _shafts = new SunShafts(_graphicsDevice, content.Load<Effect>("Shaders/SunShafts"), _meadowConfig.Shafts);
 
             _bladeSwardParam = _meadowEffect.Parameters["BladeSward"];
             _flowerStandParam = _meadowEffect.Parameters["FlowerStand"];
@@ -306,6 +312,13 @@ namespace Prazsky.Core.Render
             _bees != null && Services.FineMeshes && _sceneDetail > 0.5f && (Layers & MeadowLayer.Bees) != 0;
         private bool DrawsPollen =>
             _pollenLook != null && Services.Snowfall != null && Services.FineMeshes && _sceneDetail > 0.5f && (Layers & MeadowLayer.Pollen) != 0;
+        private bool DrawsShafts =>
+            _shafts != null && Services.FineMeshes && _sceneDetail > 0.5f && (Layers & MeadowLayer.Shafts) != 0;
+
+        /// <summary>The sun's shafts between the crowns' leaves, the blades at the lens and whatever else hides it (#1340), on a
+        /// desktop's High and Ultra. The planting casts them by standing before the sky; nothing here is drawn for them.</summary>
+        public override SunShafts SunShaftsFor(in SceneFrame frame, float sunlight) =>
+            DrawsShafts && _shafts.Aim(frame, sunlight) ? _shafts : null;
 
         /// <summary>The pollen in the air on a desktop's High and Ultra (#1340), after the cluster as the snow is: the shared
         /// flake buffer through the meadow's own clone of <c>Snow.fx</c>, held in the world and lit up against the sun where the
@@ -400,6 +413,7 @@ namespace Prazsky.Core.Render
             _bees?.Dispose();
             _bees = null;
             _pollenEffect?.Dispose();
+            _shafts?.Dispose();
             _shadeTexture?.Dispose();
             _shadeTexture = null;
             _noShade?.Dispose();

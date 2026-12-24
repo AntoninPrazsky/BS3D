@@ -252,7 +252,7 @@ namespace Prazsky.Core.Render
         /// and the viewport the caller stated (<see cref="SkyPass"/>, always into the scene target: depth-read at the far plane
         /// behind the opaque scene, or depth off over the clear where the dome is drawn first, <see cref="SkyPass.BehindScene"/>
         /// false). A full-screen quad, linear: the layer is the display's size and the target either that or a supersampled
-        /// multiple of it. Leaves behind the alpha blend it draws with and the culling off. A no-op
+        /// multiple of it. Leaves behind the blend it draws with and the culling off. A no-op
         /// where no heap stands.
         /// </summary>
         public void Composite()
@@ -260,7 +260,10 @@ namespace Prazsky.Core.Render
             if (Count == 0 || _layer == null) return;
 
             _layerParam.SetValue(_layer);
-            _device.BlendState = BlendState.AlphaBlend;
+
+            //The colour alone (#1340): the target's alpha is the dome's, 1, or 0 in a frame with the sun's shafts, to which a
+            //heap is open sky as the deck is (Sky.fx, OpenSky)
+            _device.BlendState = SunShafts.ColourOnlyBlend;
             _device.RasterizerState = RasterizerState.CullNone;
             _device.SetVertexBuffer(_screenQuad);
             _effect.CurrentTechnique = _composite;
