@@ -16,7 +16,7 @@ namespace Prazsky.Core.Render
     /// </para>
     /// <para>
     /// With the lights go two kinds of particles, <see cref="CircusShowParticles"/>'s, whose times are here too: <b>confetti</b> let go
-    /// from the crown each time the spots take new colours, and <b>jets of cold sparks</b> round the edge of the tub in the first round.
+    /// from the crown each time the spots take new colours, and <b>jets of cold sparks</b> round the edge of the tub as each of the first two rounds begins.
     /// The paper falls slowly and outlasts the lights: the show ends (<see cref="Length"/>) with the last piece, over a tent
     /// already back at rest (<see cref="LightsEnd"/>).
     /// </para>
@@ -25,8 +25,7 @@ namespace Prazsky.Core.Render
     /// (<c>GameplayScreen.SCENE_SHOW_LEAD</c>): the first round is seen from beside the gun, whose frame holds the tub, the far
     /// seats and the lower half of the strings and never the crown; the second begins as the page's look up brings the crown
     /// into the frame, so its wave is seen from where it starts. One round would have run down the strings before anybody
-    /// looked at them. <b>A finished chapter takes a third</b> (<see cref="GRAND_ROUNDS"/>), with more confetti and the jets once more: by then
-    /// the lens is on its way down to the tub again.
+    /// looked at them. <b>A finished chapter takes a third</b> (<see cref="GRAND_ROUNDS"/>), with more confetti and the jets once more.
     /// </para>
     /// <para>
     /// Every function is at its resting value at 0 and from <see cref="LightsEnd"/> on, and moves in between without a step
@@ -81,18 +80,21 @@ namespace Prazsky.Core.Render
         /// <summary>How long a jet of cold sparks burns, and how long the longest-lived spark lives past the moment it left.</summary>
         public const float JET_SECONDS = 1.8f, SPARK_LIFE_SECONDS = 1.05f;
 
-        /// <summary>How many times the jets fire in a show: in the first round, and as a finished chapter's peak ends.</summary>
-        public const int JET_BURSTS = 1, GRAND_JET_BURSTS = 2;
+        /// <summary>How many times the jets fire in a show: as each of the first two rounds begins, and as a finished chapter's peak ends.</summary>
+        public const int JET_BURSTS = 2, GRAND_JET_BURSTS = 3;
 
         /// <summary>How many times they fire in this one.</summary>
         public int JetBursts => Rounds > ROUNDS ? GRAND_JET_BURSTS : JET_BURSTS;
 
         /// <summary>
-        /// When the jets fire for the <paramref name="burst"/>th time. A breath after the confetti in the first round, which is watched
-        /// from beside the gun with the tub in the frame; and in a finished chapter once more as the third round ends, when
-        /// the page's lens has come down from the crown and has the tub in its frame again. Between the two nobody would see them.
+        /// When the jets fire for the <paramref name="burst"/>th time: a breath after a round's confetti. The first burst is watched from
+        /// beside the gun, and half of it is gone by the time the result page is up; the second is the page's, whose look keeps the
+        /// tub's rim in the frame (<c>OpeningLook</c>): with one burst alone the owner found the sparks "hardly seen". A finished
+        /// chapter's third comes as its last round ends, when the lens is on its way back down to the tub.
         /// </summary>
-        public static float JetsFrom(int burst) => burst == 0 ? IMPULSE_SECONDS + 0.15f : IMPULSE_SECONDS + GRAND_ROUNDS * ROUND_SECONDS - 0.4f;
+        public static float JetsFrom(int burst) => burst < ROUNDS
+            ? IMPULSE_SECONDS + burst * ROUND_SECONDS + 0.15f
+            : IMPULSE_SECONDS + GRAND_ROUNDS * ROUND_SECONDS - 0.4f;
 
         //How low each light goes at the impulse, and where it stands through the peak: the house stays down under the coloured
         //beams and the bulbs under their own wave, because a wave is read by what is dark round it, and the sum of everything at

@@ -8,7 +8,7 @@ Everything the game says back to the player: the HUD, the tutorial, the sound, t
 
 - [The ripple](game-feedback/ripple.md) — how a landing's light travels through the cluster, what reaches the GPU, and the channel the alarm shares.
 - [Losing at the net](game-feedback/line-loss.md) — the line-loss cinematic: the slowed world (the one slowing of real time, #1330; the glance at the barrel holds it still, #1358), the camera that keeps the net in the frame (#1354), the net cutting, the sparks from every ball it cuts, staging a loss and its sound.
-- [The result page's camera](game-feedback/result-page-glance.md) — its one glance up at the fireworks, and the slow random wandering that takes over as the picture goes soft (#1300).
+- [The result page's camera](game-feedback/result-page-glance.md) — its one glance up at the fireworks, the big top's over the stage (#1401), and the slow random wandering that takes over as the picture goes soft (#1300).
 - [Dead weight](game-feedback/dead-weight.md) — what qualifies as a released ball that never fell, how it looks, how it dissolves away after its time in the field (#1191), how it is taught, and how to make one in a scripted run.
 - [A bomb goes off](game-feedback/bomb-blast.md) — what makes the blast possible and the effect itself.
 - [A cut is made](game-feedback/cut-staging.md) — the Cut's press, flight, severing and fall: what each beat draws, sounds and asks of the pad, the slash (the blasts' blade style), why nothing of it slows the world (#1046), the clocks, `cutshot=`.

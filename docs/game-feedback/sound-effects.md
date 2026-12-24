@@ -148,7 +148,7 @@ The celebration's sounds are the three baked here (the launch, the burst, a part
 
 ### The big top's celebration (#1401)
 
-The tent's [own show](../scenes/circus.md#a-won-level-1401) has two sounds and none of the fireworks': the jets of cold sparks (`PlaySparkJets`, 2.4 s, for as long as they burn) and the crown's puff of confetti (`PlayConfettiPuff`, 0.9 s, once a round). `CircusShowSynth`, pure arithmetic with tests. The backdrop says **when** (`CelebrationCue`, seconds of the show's clock) and `VictoryCelebration` plays them, so a show that is stopped makes no further sound.
+The tent's [own show](../scenes/circus.md#a-won-level-1401) has two sounds and none of the fireworks': the jets of cold sparks (`PlaySparkJets`, 2.4 s, for as long as they burn, once a burst) and the crown's puff of confetti (`PlayConfettiPuff`, 0.9 s, once a round). `CircusShowSynth`, pure arithmetic with tests. The backdrop says **when** (`CelebrationCue`, seconds of the show's clock) and `VictoryCelebration` plays them, so a show that is stopped makes no further sound.
 
 - ⚠ **A sizzle is noise, and noise is where hiss comes from.** What says "sparks" is therefore the grain, 230 short crackles a second between 700 and 2600 Hz over a bed at 420-1900 Hz, and not a bright top, which three low-passes at 2.6 kHz take off.
 - **The puff is a breath**: noise under a low-pass that closes from 1700 to 480 Hz, over a thump at 210 to 120 Hz that is only its weight.
