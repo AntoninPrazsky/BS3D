@@ -48,6 +48,47 @@ namespace BS3D.Tests
             Assert.True(a.GetBallsCount() > 0, $"{file} carries no balls");
         }
 
+        /// <summary>
+        /// Levels and the set are committed files and the repository is LF, so their writers state the line ending
+        /// themselves (#1417). <b>Only a run on Windows can fail this:</b> elsewhere the platform's own ending, what an
+        /// unstated one gives, is LF already (CI runs the tests on both).
+        /// </summary>
+        [Fact]
+        public void SavedLevelAndSetCarryNoCarriageReturn()
+        {
+            using TempDirectory temp = new();
+            string level = temp.File("level.json"), set = temp.File("set.json");
+
+            Level.Load(Shipped.Level("One.json")).Save(level);
+            LevelSet.Load(Shipped.Level("Levels.json")).Save(set);
+
+            foreach (string path in new[] { level, set })
+            {
+                string text = File.ReadAllText(path);
+                Assert.Contains("\n", text); //indented, or there would be no line ending to get wrong
+                Assert.DoesNotContain("\r", text);
+            }
+        }
+
+        /// <summary>
+        /// A level an older build's editor saved with CRLF (#1417) still loads, and is the same level to the online
+        /// boards: <see cref="LevelIdentity"/> drops every CR before it hashes.
+        /// </summary>
+        [Fact]
+        public void LevelWithCarriageReturnsLoadsAndKeepsItsIdentity()
+        {
+            using TempDirectory temp = new();
+            string lf = temp.File("lf.json"), crlf = temp.File("crlf.json");
+
+            Level.Load(Shipped.Level("One.json")).Save(lf);
+            File.WriteAllText(crlf, File.ReadAllText(lf).Replace("\n", "\r\n"));
+
+            AssertSameMap(Level.Load(lf).Map, Level.Load(crlf).Map);
+
+            LevelSetEntry entry = new() { File = "One.json" };
+            Assert.Equal(LevelIdentity.Of(entry, File.ReadAllBytes(lf)), LevelIdentity.Of(entry, File.ReadAllBytes(crlf)));
+        }
+
         private static void AssertSameMap(BallPositionTypes expected, BallPositionTypes actual)
         {
             Assert.Equal(expected.StageSizeX, actual.StageSizeX);

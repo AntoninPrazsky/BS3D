@@ -83,8 +83,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "The regenerated levels differ from what is committed" }
           $stray = git ls-files --others -- Game/Levels
           if ($stray) { $stray; throw "The generator wrote level file(s) that were never committed" }
-          # Same content, but the generator writes the platform's line ending; the zip ships the files exactly
-          # as committed.
+          # The zip ships the files exactly as committed: `git diff` normalizes line endings, so the check above
+          # says nothing about the bytes the generator left.
           git checkout -- Game/Levels
 
       # GamePi's OpenGL effects are compiled on Windows and COMMITTED (#789): the Pi cannot compile them, so the
