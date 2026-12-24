@@ -20,6 +20,13 @@ Pravidla:
 
 ---
 
+## 2026-12-24 — #1389 prototyp Whirligig pro místo 54; `pressure=` ve hře — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
+
+- Whirligig (v žádné sadě): čtyři pruhované plachty kolem prázdného středu, každá visí na skle zlatým lemem a bílým lanem. 600 kuliček, 36 skupin, 24 Hz, 33 ran a sklo po 5. Čeká, až ho majitel zahraje.
+- Hra bere k `levelfile=` argument `pressure=<rány>,<krok>`: prototyp se hraje pod svým rozpočtem, ne pod vypůjčeným od položky sady. Nic neodesílá.
+- ⚠ Díl spadne o svou délku z místa, kde je ještě držený: dlouhé věci držet na skle oběma konci. ⚠ Zkoušet i třetí řez, dvojice nestačí. ⚠ Soudit na rozdáních, na kterých se neladilo (`levelgen-design-lessons.md`, „Sails hung by both ends“).
+- Otevřené: Twine (pletenec z obručí) je z návrhů nejhezčí, ale neférový; po opravě na jiné místo kapitoly.
+
 ## 2026-12-24 — #1402 #1361 oslava v jeskyni; kulička ve vodě šplouchne — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
 
 - #1402 na mainu (3c3c6a28): výhru v jeskyni slaví záblesk krystalů, hranolové paprsky po břehu a roj světlušek, se zvonkem a třepotem místo zvuků ohňostroje. Která scéna slaví sama, říká `SceneCatalog.CelebratesItself`; Potato a vypnutá Scenery mají dál ohňostroj.
