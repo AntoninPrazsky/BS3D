@@ -20,6 +20,17 @@ Pravidla:
 
 ---
 
+## 2026-12-24 — #1402 #1401 #1405 bledší duha, tišší zvuky oslav, rákosí na bližším břehu — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
+
+Na mainu: `42d5c611` (#1402 čeká na `verdict-eye`, #1401 zavřený s majitelovým OK), `8e7c5ffc` (#1405, rákosí; čeká na `verdict-eye`).
+
+- #1402: otevřená duha o 22 % k bílé (`BEAM_PALE` v `Cavern.fx`), splývající část beze změny; zazvonění o 7 dB, roj o 5 dB tišší. #1401: jiskry a konfety o 5 dB.
+- #1405: 5 trsů, 34 rostlin (`NEAR_REED_CLUMPS`). `MeadowNearReedsTests` drží obě strany: aspoň 80 % vody vidět a rákosí na koncích od děla vidět. Víc rákosí znamená snížit tu mez; ptám se majitele (`rakosi-breh`).
+- Lekce: první rozmístění prošlo testem „nezakrývá vodu“ a od děla nebylo vidět. Test, který hlídá jen strop, pustí i prázdný výsledek.
+- Zvuky nikdo neslyšel, hladiny jsou změřené.
+
+Zbývá: modřejší voda a větší korunka (#1405, #1422), hmyz podle úrovně (#1421), pyramidy na Low (#1424), stín v menu (#1423).
+
 ## 2026-12-24 — #1356 #1420 názvy v textech hry, soupis úrovní grafiky — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
 
 Na mainu: `a6321290` (#1356 a #1399, zavřené), `616d88bd` (#1420, kroky 1 a 2).
