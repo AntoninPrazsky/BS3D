@@ -235,6 +235,8 @@
     <Compile Include="..\..\Game\Audio\AimStopSynth.cs" />
     <!--#1401: the big top's jets and its puff of confetti, pure arithmetic whose spectrum the tests measure-->
     <Compile Include="..\..\Game\Audio\CircusShowSynth.cs" />
+    <!--#1404: the campaign's confetti, whose vertices are built without a device: how many pieces, and each a strip-->
+    <Compile Include="..\..\Game\Effects\Confetti.cs" />
     <!--#845: the streak break's falling run, pure arithmetic whose spectrum the tests measure, and the rules of when the
         break is told and when the Prism chip points at the cure-->
     <Compile Include="..\..\Game\Audio\StreakBreakSynth.cs" />

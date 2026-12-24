@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Prazsky.Core.Camera;
+using Prazsky.Core.Render;
 using System;
 
 namespace BS3D.Effects
@@ -43,10 +44,11 @@ namespace BS3D.Effects
         //A celebration is read as big by DENSITY before anything else — the same finding that took a burst from
         //120 sparks to 320 — so this is 9 000, and what changed is that the frame is now a mess of colour with
         //no gaps for the eye to rest in. It costs nothing measurable (see the figure in docs/game-feedback.md).
+        //The owner keeps the number whatever the pieces are cut to (#1404).
         //
         //The ceiling is the 16-bit index buffer: times four vertices it must stay under 65 536, so this may not
         //pass 16 384 without moving to 32-bit indices. At 9 000 that is 36 000 vertices, comfortably inside.
-        private const int PIECES = 9000;
+        internal const int PIECES = 9000;
 
         //The volume the pieces fill around the camera. Tighter than Snow's 70x55x70 on purpose: the density
         //that matters is the density near the lens, and spreading the same count over a bigger box spends it
@@ -69,10 +71,8 @@ namespace BS3D.Effects
         //A slow lateral drift over the whole field, so the fall has a direction and is not a column.
         private static readonly Vector2 DRIFT = new(1.6f, -1.1f);
 
-        //Half-extents of a piece: 0.34 x 0.20 world units, i.e. a chip about a third of a ball across the
-        //tumble axis and rather narrower along it. A square piece reads as a speck however it turns; the
-        //oblong is what makes the edge-on flash a *line*.
-        private static readonly Vector2 SIZE = new(0.17f, 0.10f);
+        /// <summary>Half-extents of a piece of the size 1: the strip the big top's confetti is cut to as well (<see cref="ConfettiPaper"/>).</summary>
+        internal static Vector2 PieceHalfSize => ConfettiPaper.HalfSize(ConfettiPaper.LENGTH_ROUND_THE_LENS);
 
         //Radians per second of tumble, scaled per piece. Fast enough that a piece flashes several times on
         //its way down the frame — the flash is the effect, and a piece that turns once in three seconds
@@ -147,7 +147,7 @@ namespace BS3D.Effects
             effect.Parameters["ConfettiFlutter"].SetValue(FLUTTER);
             effect.Parameters["ConfettiFlutterRate"].SetValue(FLUTTER_RATE);
             effect.Parameters["ConfettiDrift"].SetValue(DRIFT);
-            effect.Parameters["ConfettiSize"].SetValue(SIZE);
+            effect.Parameters["ConfettiSize"].SetValue(PieceHalfSize);
             effect.Parameters["ConfettiSpin"].SetValue(SPIN);
             effect.Parameters["ConfettiNearFade"].SetValue(NEAR_FADE);
             effect.Parameters["ConfettiLight"].SetValue(LIGHT);
@@ -242,22 +242,20 @@ namespace BS3D.Effects
         }
 
         /// <summary>
-        /// Builds the one static buffer. Everything that makes one piece differ from another is baked here —
+        /// The one static buffer's vertices. Everything that makes one piece differ from another is baked here —
         /// where it starts, what colour it is, how fast it falls and tumbles and about which axis — because the
         /// shader's whole trick is that a piece's pose is a pure function of one clock, and anything hashed per
         /// frame would make it jitter.
         /// </summary>
-        private void BuildBuffers(out VertexBuffer vertexBuffer, out IndexBuffer indexBuffer)
+        internal static ConfettiVertex[] BuildVertices()
         {
             ConfettiVertex[] vertices = new ConfettiVertex[PIECES * 4];
-            short[] indices = new short[PIECES * 6];
 
             //A deterministic generator: the field is fixed for the life of the program, exactly as the
             //fireworks' burst pattern is. Nothing about the celebration is improved by it differing between
             //runs, and a static buffer is what pays for the one draw call.
             Random random = new(20260814);
 
-            int v = 0, n = 0;
             for (int piece = 0; piece < PIECES; piece++)
             {
                 Vector3 basePosition = new(
@@ -270,7 +268,7 @@ namespace BS3D.Effects
                 //The tumble axis, BIASED HORIZONTAL. A chip falling flat spins about a vertical axis and
                 //never presents an edge to the lens, so it never flashes — and the flash is the effect. Held
                 //off the exact horizontal by a little, or the whole field would flip in one plane like a
-                //shoal of fish.
+                //shoal of fish. It is the strip's LONG side (ConfettiPaper): the length stays, the width flashes.
                 Vector3 axis = new(
                     (float)(random.NextDouble() * 2.0 - 1.0),
                     (float)(random.NextDouble() * 2.0 - 1.0) * 0.35f,
@@ -285,7 +283,7 @@ namespace BS3D.Effects
                 //mechanism; the spread is what makes it a scatter of paper.
                 float spinRate = 0.55f + (float)random.NextDouble() * 0.9f;
                 float fallScale = 0.7f + (float)random.NextDouble() * 0.6f;
-                float sizeScale = 0.72f + (float)random.NextDouble() * 0.7f;
+                float sizeScale = ConfettiPaper.Scale((float)random.NextDouble());
 
                 Vector3 tint = PALETTE[random.Next(PALETTE.Length)];
 
@@ -294,7 +292,7 @@ namespace BS3D.Effects
                     float cx = (corner == 0 || corner == 3) ? -1f : 1f;
                     float cy = (corner < 2) ? 1f : -1f;
 
-                    vertices[v + corner] = new ConfettiVertex
+                    vertices[piece * 4 + corner] = new ConfettiVertex
                     {
                         Base = new Vector4(basePosition, rand),
                         Corner = new Vector4(cx, cy, sizeScale, spinRate),
@@ -302,15 +300,24 @@ namespace BS3D.Effects
                         Tint = new Vector4(tint, fallScale)
                     };
                 }
+            }
 
+            return vertices;
+        }
+
+        private void BuildBuffers(out VertexBuffer vertexBuffer, out IndexBuffer indexBuffer)
+        {
+            ConfettiVertex[] vertices = BuildVertices();
+
+            short[] indices = new short[PIECES * 6];
+            for (int v = 0, n = 0; n < indices.Length; v += 4)
+            {
                 indices[n++] = (short)(v + 0);
                 indices[n++] = (short)(v + 1);
                 indices[n++] = (short)(v + 2);
                 indices[n++] = (short)(v + 0);
                 indices[n++] = (short)(v + 2);
                 indices[n++] = (short)(v + 3);
-
-                v += 4;
             }
 
             vertexBuffer = new VertexBuffer(_device, ConfettiVertex.Declaration, vertices.Length, BufferUsage.WriteOnly);
@@ -327,7 +334,7 @@ namespace BS3D.Effects
         }
 
         /// <summary>One corner of one piece. Everything the vertex shader needs to place and turn it.</summary>
-        private struct ConfettiVertex : IVertexType
+        internal struct ConfettiVertex : IVertexType
         {
             public Vector4 Base;     //(base position in the unit cube, per-piece random)
             public Vector4 Corner;   //(corner x, corner y, size scale, spin rate)

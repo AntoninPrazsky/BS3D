@@ -21,8 +21,12 @@ namespace Prazsky.Core.Render
     /// </summary>
     internal sealed class CircusShowParticles : IDisposable
     {
-        /// <summary>The pieces of confetti of an ordinary show, and of a finished chapter's.</summary>
-        internal const int PIECES = 2600, GRAND_PIECES = 5000;
+        /// <summary>
+        /// The pieces of confetti of an ordinary show, and of a finished chapter's. Few enough that the beams and the jets are
+        /// seen through the fall and the result page's lettering stands clear before it: at 2600 and 5000 the owner found it
+        /// needlessly many.
+        /// </summary>
+        internal const int PIECES = 1700, GRAND_PIECES = 3300;
 
         //How many of a puff's pieces leave in the first round, which is seen from under it as they arrive in the frame, against
         //the later ones, which the page's lens is looking at the crown for
@@ -64,9 +68,8 @@ namespace Prazsky.Core.Render
         //How far over what it falls to a piece is gone
         private const float LANDING_CLEARANCE = 0.4f;
 
-        //Half-extents of a piece. Large for paper beside a ball, because the tent is seventy units high and it is watched
-        //from its floor: at this size a piece under the crown is about eight pixels long at 1080 lines
-        private static readonly Vector2 PAPER_SIZE = new(0.29f, 0.18f);
+        /// <summary>Half-extents of a piece of the size 1 (<see cref="ConfettiPaper"/>).</summary>
+        internal static Vector2 PieceHalfSize => ConfettiPaper.HalfSize(ConfettiPaper.LENGTH_ACROSS_THE_TENT);
 
         //The light on the paper outside the beams, over the house's and of the bulbs' warm colour
         private const float PAPER_HOUSE = 1.9f;
@@ -114,7 +117,7 @@ namespace Prazsky.Core.Render
             _pixelAngle = effect.Parameters["PixelAngle"];
             _spots = effect.Parameters["Spots"];
             _paperLight = effect.Parameters["PaperLight"];
-            effect.Parameters["PaperSize"].SetValue(PAPER_SIZE);
+            effect.Parameters["PaperSize"].SetValue(PieceHalfSize);
 
             _confettiVertices = Vertices(BuildConfetti(config), ConfettiVertex.Declaration);
             _sparkVertices = Vertices(BuildSparks(), SparkVertex.Declaration);
@@ -226,7 +229,7 @@ namespace Prazsky.Core.Render
                 Vector3 axis = new(Next() * 2f - 1f, (Next() * 2f - 1f) * 0.35f, Next() * 2f - 1f);
                 axis = axis.LengthSquared() < 1e-4f ? Vector3.UnitX : Vector3.Normalize(axis);
                 float phase = Next() * MathHelper.TwoPi;
-                float size = 0.75f + 0.6f * Next(), spin = 0.55f + 0.9f * Next();
+                float size = ConfettiPaper.Scale(Next()), spin = 0.55f + 0.9f * Next();
                 Vector3 paper = PAPERS[random.Next(PAPERS.Length)];
 
                 float life = MathF.Min(LandsAfter(start, velocity, fall, config.Ring.FloorY), CircusCelebration.CONFETTI_LIFE_SECONDS);
