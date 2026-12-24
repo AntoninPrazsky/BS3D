@@ -20,6 +20,18 @@ Pravidla:
 
 ---
 
+## 2026-12-24 — #1361 #1340 #1406 voda bez zvuku, kamera pádu nad jezerem, slabší paprsky, delší hmyz — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
+
+Na mainu: `fa626e60` (#1361, čeká na `verdict-eye`), `ca328391` (#1340 a #1406, zavřené s majitelovým OK).
+
+- #1361: `WaterSplashSynth` a jeho hlasy jsou pryč, obraz šplouchnutí zůstal. Kamera velkého pádu dostává od hry vodu scény (`DropCinematic`) a v jeskyni drží 13 až 17 jednotek nad hladinou; moře se potápí dál schválně (otázka `more-kamera-padu`).
+- #1340: síla paprsků 2,3; objektiv u koruny 2,1 až 2,5 nad zemí. `MeadowCrownGrassTests` drží kopii pravidel z `Blades.fxh` a `Flowers.fxh`: změna trávy tam ho zčervená.
+- #1406: záběr na hmyz 3 s, úvod Louky asi 21 s.
+- Majitel 24. 12. v 18 h rozhodl šestnáct položek; založeno #1420 až #1423, názvy do slovníčku jsou rozhodnuté (#1356).
+- ⚠ Skriptovaný řez mimo capture režim: `aim=11:50:0` shluk mine, `38` ho zasáhne.
+
+Zbývá: po rákosí (#1405) zkontrolovat, že nezakrývá hmyz v záběru 8 až 11 s.
+
 ## 2026-12-24 — #1402 #1418 kamera nad jezerem v jeskyni, uložení v editoru — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
 
 Na mainu: `bddd107a` (#1418, zavřeno podle dokladů), `dc0e8543` (#1402, čeká na `verdict-eye`).
