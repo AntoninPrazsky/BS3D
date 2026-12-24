@@ -53,7 +53,7 @@ namespace BS3D.Screens
     /// drawn live by the game's ball path into the frame's sharp foreground layer (<see cref="DrawForeground"/>), the
     /// layer the host composites over the UI at the end of its Draw (#242) so the page's plate does not dim it. A
     /// picture cannot go stale as a bitmap would (#771's worry): when a kind's look changes, this changes with it. The
-    /// table is <see cref="OddBallCopy"/> and a test holds it to every kind (#895): the ten the cluster holds, and the two
+    /// table is <see cref="OddBallCopy"/> and a test holds it to every kind (#895): the ones the campaign's clusters hold (#1390), and the two
     /// the cannon holds under a line of their own — the rainbow ball and the Cutter, drawn as they sit loaded in the gun.
     /// The rainbow ball cycles its colours here on a cycle of the page's own (<see cref="_cycle"/>), since only a session
     /// steps the game's. After them, outside the table, the dead weight (#1023): a ball the cluster let go of that stuck on its
@@ -787,20 +787,18 @@ namespace BS3D.Screens
             column.Widgets.Add(Spanning(Aside(POWERUPS_ASIDE, ProseWidth)));
         }
 
-        //The tab's own lines: what stands before the cluster's kinds, and the aside under them all
-        //The campaign's seventy levels place the first two, glass and buckshot; the bomb, the zap and stone hang only in the
-        //Extras' unfinished chapters, and no level uses the last five yet (#1387, #1390: "the first few you will meet as the
-        //campaign goes on" promised a campaign player kinds it never brings)
-        private const string BALLS_LEAD = "Most balls in a cluster are ordinary. These are not. The campaign brings the first two; the rest "
-            + "wait in the unfinished chapters and in levels still to come.";
+        //The tab's own lines: what stands before the cluster's kinds, and the aside under them all. Every kind under the lead
+        //is one the campaign brings (OddBallCopy.Entries, #1390), so it says no more than that they are not ordinary
+        private const string BALLS_LEAD = "Most balls in a cluster are ordinary. These are not.";
         private const string POWERUPS_ASIDE = "And the power-ups — the Prism and the Cut — are on the Controls tab.";
 
         //THE ODD BALLS AS CARDS on the phone layout (#1183): a card a kind, its live ball over its name, in rows of
         //WideMenuLayout.ODD_BALL_COLUMNS - the cluster's kinds first, then a row of their own for the two the cannon holds and
         //the dead weight - and beside them a panel with the chosen card's group line, name and words. Thirteen entries with
         //their words in two columns were about three of the X300's screens; the words of one at a time and every ball at once
-        //fit one. The ball's square (WideMenuLayout.ODD_BALL_SQUARE) is larger than the list's, since a card has the height
-        //for it and the ball is what a player who met a strange one looks for; it alone is a finger's target tall
+        //fit one, and since the kinds no campaign level places left the page (#1390) one with room to spare. The ball's square
+        //(WideMenuLayout.ODD_BALL_SQUARE) is larger than the list's, since a card has the height for it and the ball is what a
+        //player who met a strange one looks for; it alone is a finger's target tall
         private const int BALL_CARD_COLUMNS = WideMenuLayout.ODD_BALL_COLUMNS;
         private const int BALL_CARD_SQUARE = WideMenuLayout.ODD_BALL_SQUARE;
 
@@ -854,7 +852,13 @@ namespace BS3D.Screens
             //The panel takes what the cards leave of the tab's two columns, at most the prose measure. A screen too narrow for
             //it at half the measure (a squarer phone drawn larger) keeps the list in two columns, which scrolls
             int gap = Scaled(WideMenuLayout.TILE_GAP);
-            int gridWidth = BALL_CARD_COLUMNS * cardWidth + (BALL_CARD_COLUMNS - 1) * gap;
+            int held = 0;
+            foreach (OddBallCopy.Entry entry in OddBallCopy.Entries)
+                if (!entry.InGun) held++;
+
+            //No more columns than the fuller group fills, so that few kinds leave the panel the room and not a hole (#1390)
+            int columns = Math.Min(BALL_CARD_COLUMNS, Math.Max(held, BallCount - held));
+            int gridWidth = columns * cardWidth + (columns - 1) * gap;
             int panelWidth = Math.Min(ProseMeasure, 2 * _proseWidth - gridWidth);
             if (panelWidth < ProseMeasure / 2) return null;
 
@@ -871,7 +875,7 @@ namespace BS3D.Screens
                 HorizontalAlignment = HorizontalAlignment.Left,
                 VerticalAlignment = VerticalAlignment.Top,
             };
-            for (int c = 0; c < BALL_CARD_COLUMNS; c++) cards.ColumnsProportions.Add(new Proportion(ProportionType.Auto));
+            for (int c = 0; c < columns; c++) cards.ColumnsProportions.Add(new Proportion(ProportionType.Auto));
 
             //Across and then down, a new row for the cannon's two and the dead weight after the cluster's kinds
             int row = 0, column = 0;
@@ -889,7 +893,7 @@ namespace BS3D.Screens
                 Grid.SetColumn(tile, column);
                 cards.Widgets.Add(tile);
 
-                if (++column == BALL_CARD_COLUMNS) (row, column) = (row + 1, 0);
+                if (++column == columns) (row, column) = (row + 1, 0);
             }
 
             VerticalStackPanel left = new() { Spacing = ParagraphGap, VerticalAlignment = VerticalAlignment.Top };
