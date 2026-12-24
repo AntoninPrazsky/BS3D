@@ -109,7 +109,6 @@ namespace BS3D.Tests
             ["quality"] = "the quality setting",
             ["online"] = "whether online scores are switched on",
             ["scene"] = "the scene",
-            ["music"] = "the music",
             ["level"] = "the level",
             ["levelName"] = "the level",
             ["levelNumber"] = "the level",
@@ -119,6 +118,8 @@ namespace BS3D.Tests
             ["shots"] = "shots",
             ["score"] = "score",
             ["seconds"] = "time so far",
+            ["where"] = "where in the game you were",
+            ["picture"] = "a picture of the game",
         };
 
         private static readonly Dictionary<string, string> BenchmarkWords = new()
@@ -202,7 +203,28 @@ namespace BS3D.Tests
             Said(Notes, NoteWords,
                 Keys("SendAsync(FileInfo file", "Game", "Online", "OnlineNotes.cs")
                     .Concat(Keys("JsonObject NoteContext()", "Game", "BS3DGame.Note.cs"))
-                    .Concat(Keys("void DescribeForNote(", "Game", "Screens", "GameplayScreen.Note.cs")));
+                    .Concat(Keys("void DescribeForNote(", "Game", "Screens", "GameplayScreen.Note.cs"))
+                    .Concat(Keys("void Send()", "Game", "Screens", "NotePage.cs")));
+
+        /// <summary>
+        /// A note does not say which music is playing (#1403, the owner's ruling): the level says it. The note is built by a
+        /// running game, which no test has, so this reads the four sources a note goes through, whole: none may reach for the
+        /// music under any name of a field, and the page may not name it either.
+        /// </summary>
+        [Fact]
+        public void A_note_says_nothing_of_the_music()
+        {
+            string[][] sources =
+            {
+                new[] { "Game", "BS3DGame.Note.cs" }, new[] { "Game", "Screens", "GameplayScreen.Note.cs" },
+                new[] { "Game", "Screens", "NotePage.cs" }, new[] { "Game", "Online", "OnlineNotes.cs" },
+            };
+            foreach (string[] source in sources)
+                Assert.True(!Regex.IsMatch(Repository.Code(source), "music|recording", RegexOptions.IgnoreCase),
+                    $"{string.Join('/', source)} speaks of the music: a note does not carry it, the level says which it is (#1403)");
+
+            Assert.DoesNotContain("music", Section(Page, Notes), StringComparison.OrdinalIgnoreCase);
+        }
 
         [Fact]
         public void Every_field_of_a_benchmark_result_is_said()
