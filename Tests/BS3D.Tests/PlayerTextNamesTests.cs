@@ -9,21 +9,43 @@ using Xunit;
 namespace BS3D.Tests
 {
     /// <summary>
-    /// The loss boundary has one name in everything a player reads, "the net" (#1356, docs/glossary.md): the owner's ruling of
-    /// 2026-12-23, after the red line stopped being only red (#1355) and "the line" alone had been too general. This reads every
-    /// string literal of the game's sources and the website's pages and refuses the old names coming back. A literal in a log
-    /// line (a statement that writes to the console, or one opening on a "[tag]") is not the player's to read, and a comment is
-    /// not a literal.
+    /// Each element of the game has one name in everything a player reads (#1356, docs/glossary.md), chosen by the owner: the
+    /// net, the glass ceiling, the cannon, special balls and the funnel. This reads every string literal of the game's sources
+    /// and the website's pages and refuses the old names coming back (<see cref="OLD_NAMES"/>). A literal in a log line (a
+    /// statement that writes to the console, or one opening on a "[tag]") is not the player's to read, nor is the name of a
+    /// chapter intro's shot, which only its log line says, and a comment is not a literal.
     /// </summary>
     public class PlayerTextNamesTests
     {
-        private static readonly Regex OLD_NAMES = new(@"\bred[\s-]+line\b|\b(the|this|that)\s+line\b|\b(loss|losing|death)\s+line\b",
-            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        //The one name, and what it is not called any more. "The glass" alone is refused but where it names the ball, which Help
+        //and the cards call Glass; "the ceiling" alone because a cave and a tent have one too. Each with an article: a list's
+        //"glass, stone" is the balls, and "ceiling" by itself is a key. No word boundary after "glass ceiling": the literals of a
+        //statement are also read joined, where the next one may begin at once
+        private static readonly (string Name, Regex Old)[] OLD_NAMES =
+        {
+            ("the net", Old(@"\bred[\s-]+line\b|\b(the|this|that)\s+line\b|\b(loss|losing|death)\s+line\b")),
+            ("the glass ceiling", Old(@"\b(the|this|that)\s+glass\b(?!\s+(ceiling|ball))|\b(the|this|that)\s+ceiling\b|\bsheet\s+of\s+glass\b")),
+            ("the cannon", Old(@"\bguns?\b")),
+            ("special balls", Old(@"\bodd[\s-]+balls?\b")),
+            ("the funnel", Old(@"\b(the|this|that)\s+drain\b")),
+        };
+
+        private static Regex Old(string pattern) => new(pattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+        /// <summary>What a text calls by an old name, worded as what to write instead, or null for nothing.</summary>
+        private static string Fault(string text)
+        {
+            foreach ((string name, Regex old) in OLD_NAMES)
+                if (old.Match(text) is { Success: true } match)
+                    return $"\"{match.Value}\" is {name} to a player";
+
+            return null;
+        }
 
         private static readonly string[] SOURCE_ROOTS = { "Game", "GamePi", "GameAndroid" };
 
         [Fact]
-        public void NoTextOfTheGamesNamesTheNetByAnOldName()
+        public void NoTextOfTheGamesNamesAnElementByAnOldName()
         {
             List<string> read = new();
             List<string> faults = new();
@@ -37,31 +59,68 @@ namespace BS3D.Tests
                     foreach (string literal in PlayerLiterals(File.ReadAllText(file)))
                     {
                         read.Add(literal);
-                        if (OLD_NAMES.IsMatch(literal)) faults.Add($"{relative}: \"{literal}\"");
+                        if (Fault(literal) is { } fault) faults.Add($"{relative}: {fault}: \"{literal}\"");
                     }
                 }
 
-            //A scan that read nothing would pass: it has to have met the card that states the rule and the Help page's heading
+            Assert.True(faults.Count == 0, "docs/glossary.md has one name for each element:\n" + string.Join("\n", faults));
+
+            //A scan that read nothing would pass: it has to have met a card, a Help heading or a tab for each name a player reads
             Assert.Contains("Keep the cluster above the net", read);
             Assert.Contains("The net", read);
-            Assert.True(faults.Count == 0, "the loss boundary is \"the net\" to a player:\n" + string.Join("\n", faults));
+            Assert.Contains("The glass ceiling steps down", read);
+            Assert.Contains("Walk the cannon round the field", read);
+            Assert.Contains("SPECIAL BALLS", read);
         }
 
         [Fact]
-        public void NoPageOfTheWebsiteNamesTheNetByAnOldName()
+        public void NoPageOfTheWebsiteNamesAnElementByAnOldName()
         {
             //The blog's posts are a record of their day and keep their own words; the pages are what the game is said to be today
             string web = Path.Combine(Repository.Root, "Web", "src");
             List<string> pages = Directory.GetFiles(web, "*.njk").Concat(Directory.GetFiles(Path.Combine(web, "_includes"), "*.njk"))
-                .Append(Path.Combine(Repository.Root, "README.md")).ToList();
+                .Append(Path.Combine(web, "_data", "site.json")).Append(Path.Combine(Repository.Root, "README.md")).ToList();
 
             Assert.Contains(pages, p => p.EndsWith("index.njk", StringComparison.Ordinal));
             foreach (string page in pages)
             {
                 string text = Regex.Replace(File.ReadAllText(page), @"\{#.*?#\}|<!--.*?-->", " ", RegexOptions.Singleline);
-                Match old = OLD_NAMES.Match(Regex.Replace(text, @"\s+", " "));
-                Assert.False(old.Success, $"{Path.GetFileName(page)} still says \"{old.Value}\"");
+                string fault = Fault(Regex.Replace(text, @"\s+", " "));
+                Assert.True(fault == null, $"{Path.GetFileName(page)}: {fault}");
             }
+        }
+
+        /// <summary>The texts the names replaced, one a place, each refused under the name it should carry.</summary>
+        [Theory]
+        [InlineData("THE GLASS", "the glass ceiling")]
+        [InlineData("The glass steps down every {0} shots", "the glass ceiling")]
+        [InlineData("A cluster of coloured balls hangs from a sheet of glass above a stone island.", "the glass ceiling")]
+        [InlineData("Somebody in the ceiling throws a party for the pattern.", "the glass ceiling")]
+        [InlineData("a swap, a brake for the ceiling, a cut", "the glass ceiling")]
+        [InlineData("is the budget and the glass's step of a levelfile=", "the glass ceiling")]
+        [InlineData("Walk the gun round the field", "the cannon")]
+        [InlineData("ODD BALLS", "special balls")]
+        [InlineData("Odd balls and power-ups.", "special balls")]
+        [InlineData("down the drain", "the funnel")]
+        [InlineData("the red line", "the net")]
+        public void TheRuleNamesEachTextItReplaced(string text, string name)
+        {
+            Assert.EndsWith($"is {name} to a player", Fault(text));
+        }
+
+        /// <summary>And it lets the names themselves through, and the words that only look like an old one.</summary>
+        [Theory]
+        [InlineData("GLASS CEILING")]
+        [InlineData("The glass ceiling follows what you clear")]
+        [InlineData("Glass takes the first colour that touches it")]
+        [InlineData("Glass your shot colours, when it falls with the group")]
+        [InlineData("the glass ball beside it")]
+        [InlineData("Bombs, glass, stone, buckshot and more")]
+        [InlineData("The time bonus drains every second")]
+        [InlineData("SPECIAL BALLS")]
+        public void TheRuleLetsTheNamesThrough(string text)
+        {
+            Assert.Null(Fault(text));
         }
 
         [Fact]
@@ -72,6 +131,7 @@ namespace BS3D.Tests
                 /* and the line, in another */
                 Console.WriteLine($"[x] under the line at {t}");
                 Log("[line] back above the line" + $" by {n}");
+                return new IntroShot("the line", path, 5f);
                 char quote = '"';
                 var caption = $"Keep {(a ? "the red line" : "clear")} of it";
                 var other = "Under the line";
@@ -82,12 +142,13 @@ namespace BS3D.Tests
 
             Assert.Equal(new[] { "Keep  of it", "the red line", "clear", "Keep  of itthe red lineclear", "Under the line",
                 "Broken over the ", "line's end", "Broken over the line's end" }, literals);
-            Assert.Contains("Broken over the line's end", literals.Where(l => OLD_NAMES.IsMatch(l)));
+            Assert.Contains("Broken over the line's end", literals.Where(l => Fault(l) != null));
         }
 
         /// <summary>
         /// The string literals of a C# source that a player could read: every literal outside comments, but for those of a
-        /// statement that writes to the console or whose first literal opens a log's "[tag]". An interpolated string is one
+        /// statement that writes to the console or the shots' log, whose first literal opens a log's "[tag]", or that names a
+        /// chapter intro's shot (its name is the log's alone). An interpolated string is one
         /// literal of its own text, and the strings in its holes are literals beside it. A statement of several literals is also
         /// returned joined: a long text is a sum of literals broken wherever the line ran out, so a name can stand across two.
         /// </summary>
@@ -99,7 +160,10 @@ namespace BS3D.Tests
 
             void EndStatement()
             {
-                if (!code.ToString().Contains("Console.", StringComparison.Ordinal) && !(statement.Count > 0 && statement[0].StartsWith('[')))
+                string written = code.ToString();
+                if (!written.Contains("Console.", StringComparison.Ordinal) && !written.Contains("new IntroShot(", StringComparison.Ordinal)
+                    && !written.Contains("LogResolution(", StringComparison.Ordinal)
+                    && !(statement.Count > 0 && statement[0].StartsWith('[')))
                 {
                     result.AddRange(statement);
                     if (statement.Count > 1) result.Add(string.Concat(statement));

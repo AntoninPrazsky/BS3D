@@ -849,7 +849,7 @@ float StringWarmth(float bearing, float r)
 //horizontal join every few metres, laced along its seams (not drawn: finer than the baked map), brown water stains gathering
 //towards its lower edge and darker grime there, a stitched patch here and there, panels faded by the sun each its own
 //amount; a sawdust ring trodden into a track by the curb, a curb with chipped paint, worn seats, poles with paint peeling.
-//All of it on the High technique (`detail`) only: Reduced draws the clean tent it always drew.
+//All of it on the full technique (`detail`: Medium, High and Ultra) only: Reduced draws the clean tent.
 //
 //⚠ THE CANVAS'S WEAR IS BAKED, not shaded per pixel. Evaluated in the roof's shading it cost the view up at the canvas 1.3
 //to 1.8 ms at 3840x1600 (ssaa 2: every canvas pixel of a 7680x3200 frame, every frame, for a pattern that never moves).

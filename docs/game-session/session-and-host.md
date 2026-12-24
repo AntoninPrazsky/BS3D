@@ -2,7 +2,7 @@
 
 Part of [The game: a session](../game-session.md).
 
-The Game is a thin executable over the shared libraries, not a fork of the Testbed: the island and glass drain in any shared scene, a hanging cluster in a **real Bepu simulation** ([Physics in the game](physics-in-the-game.md)), the procedural cannon. The cluster is a level off disk ([Levels and the campaign](levels-and-campaign.md)); a clear earns 1-4 stars ([Scoring, stars and progress](scoring-and-stars.md)); a level can be lost ([A level from start to end](level-flow.md)).
+The Game is a thin executable over the shared libraries, not a fork of the Testbed: the island and glass funnel in any shared scene, a hanging cluster in a **real Bepu simulation** ([Physics in the game](physics-in-the-game.md)), the procedural cannon. The cluster is a level off disk ([Levels and the campaign](levels-and-campaign.md)); a clear earns 1-4 stars ([Scoring, stars and progress](scoring-and-stars.md)); a level can be lost ([A level from start to end](level-flow.md)).
 
 ## Host and session
 

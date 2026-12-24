@@ -20,6 +20,17 @@ Pravidla:
 
 ---
 
+## 2026-12-24 — #1356 #1420 názvy v textech hry, soupis úrovní grafiky — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
+
+Na mainu: `a6321290` (#1356 a #1399, zavřené), `616d88bd` (#1420, kroky 1 a 2).
+
+- #1356: majitel 24. 12. rozhodl „the glass ceiling“, „cannon“, „special balls“, „funnel“. Platí pro texty hráče, web a slovníček; dokumenty a komentáře se hromadně nepřepisují. `PlayerTextNamesTests` stará slova odmítá.
+- #1420: co která scéna kreslí na které úrovni, je v `docs/game-shell/tier-inventory.md`. Kdo změní, co úroveň kreslí, mění tabulku ve stejném commitu. Otázka o pravidlu (`urovne-pravidlo`) čeká na majitele.
+- Soupis byl čtený z kódu; pět nálezů se pak ověřilo na snímcích a všech pět platilo. Z toho #1424 (pyramidy na Low bez paty, v1.0), #1425 a #1426 (Potato, `parked`).
+- Lekce: hra bere `campos=`/`camtarget=` i v capture režimu, takže stejný objektiv jde vyfotit na každé úrovni.
+
+Zbývá: krok 4 z #1420 po odpovědi majitele; #1421 po sloučení rákosí.
+
 ## 2026-12-24 — #1389 Twine a Whirligig v sadě, klidnější začátek levelu — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
 
 Na mainu: `ed8d7427` (pružina na začátku levelu) a sloučení větve `1389-promote-twine-whirligig`.
@@ -27,7 +38,7 @@ Na mainu: `ed8d7427` (pružina na začátku levelu) a sloučení větve `1389-pr
 - Majitel oba zahrál a přijal: **Twine** k začátku kapitoly (51 místo Tightrope, 25 kuliček, sklo po 5), **Whirligig** na konec první půlky (54 místo Trapeze, 30/5). Jeho slova jsou na issue a v `levelgen-design-lessons.md`.
 - Bedny tím z kampaně odešly a vrátí se po 1.0; mechanismus i testy zůstaly.
 - „Zvláštní prohýbání“ Whirligigu po spuštění dělala změkčená pružina startu (#617): část zavěšená stranou od těžiště se přes ni překlápěla. `ClusterStartSwing.TIP_LIMIT` ji drží tužší.
-- ⚠ Napětí, jak ho popisuje majitel, sleduje to, kolik her prohraje hráč, který se nedívá na čáru (Twine 6 z 96, Whirligig 18 až 20, Maypole 46), ne počet „close calls“.
+- ⚠ Napětí, jak ho popisuje majitel, sleduje to, kolik her prohraje hráč, který se nedívá na čáru (Twine 6 z 96, Whirligig 18, Maypole 46), líp než počet „close calls“; `--person` toho hráče teď hraje taky.
 - Otevřené: těžší levely na 56, 57 a 59, pak 53 a boss 60.
 
 ## 2026-12-24 — #1361 #1340 #1406 voda bez zvuku, kamera pádu nad jezerem, slabší paprsky, delší hmyz — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code

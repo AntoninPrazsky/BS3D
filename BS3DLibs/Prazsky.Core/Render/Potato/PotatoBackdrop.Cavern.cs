@@ -12,8 +12,8 @@ namespace Prazsky.Core.Render
         /// The cavern (#829, rebuilt with the desktop's in #958): the same hall, from the same <see cref="CavernChamber"/> on
         /// the launch's seed, at <see cref="CavernGeometry.Detail.Potato"/>: the shell and the lake's bed as one coarse mesh in
         /// the rock's colour, the lake as a plane with a little of its glow, the columns and the longest stalactites in the
-        /// calcite's, and every crystal cluster's prisms in a nearly black casing radiating the cluster's colour. No mirror,
-        /// no glowworms, no shafts: those are the desktop's pixels.
+        /// calcite's, every crystal cluster's prisms as faceted solids lit face by face and glowing the cluster's colour, and
+        /// the glowworms as specks. No mirror and no shafts: those are the desktop's pixels.
         /// </summary>
         private static PotatoBackdrop Cavern(GraphicsDevice graphicsDevice, Effect potatoEffect, int seedOffset)
         {

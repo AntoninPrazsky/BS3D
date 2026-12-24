@@ -132,7 +132,7 @@ namespace BS3D.Tools.LevelGen
         //after a swing through the net the rescue is fairly easy. Whether the last hanging ropes are a threat depends on how
         //long they are. Every colour is easy to aim at. I had no feeling of cleaning up. An easier level, I would put it near the
         //start of the chapter." It was drawn for the second half: its close calls a deal are as many
-        //as Whirligig's, but a player who never looks at the line loses 6 deals of 96 to it and 18 to 20 to Whirligig.
+        //as Whirligig's, but a player who never looks at the line loses 6 deals of 96 to it and 18 to Whirligig.
         //Tightrope (two posts and one rope between them) shipped with 76 balls and 7 groups, cleared in 6.
         //
         //TWO HOOPS AND NOTHING ELSE. Each touches the glass at two opposite crests and hangs between them in two deep swags, a

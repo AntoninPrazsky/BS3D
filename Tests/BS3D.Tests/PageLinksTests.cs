@@ -96,6 +96,21 @@ namespace BS3D.Tests
             Assert.False(string.IsNullOrEmpty(problem));
         }
 
+        /// <summary>
+        /// The website's footer sends a visitor where the game does (the owner, 2026-12-24): BepuPhysics' own site. The README
+        /// is the technical text and links its repository.
+        /// </summary>
+        [Fact]
+        public void The_websites_footer_opens_the_BepuPhysics_site_and_the_README_its_repository()
+        {
+            string footer = Repository.Text("Web", "src", "_includes", "base.njk");
+            string readme = Repository.Text("README.md");
+
+            Assert.Contains($"<a href=\"{PageLinks.BepuPhysics.Address}\">BepuPhysics</a>", footer);
+            Assert.DoesNotContain("github.com/bepu", footer);
+            Assert.Contains("https://github.com/bepu/bepuphysics2", readme);
+        }
+
         private static IEnumerable<string> FilesWith(string pattern) =>
             Directory.EnumerateFiles(Repository.Find("Game"), "*.cs", SearchOption.AllDirectories)
                 .Where(path => !path.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
