@@ -153,6 +153,14 @@ jobs:
           dotnet run --project Tools/WindingCheck/WindingCheck.csproj -c Release --no-build -- --openness
           if ($LASTEXITCODE -ne 0) { throw "WindingCheck --openness refused a mesh (exit $LASTEXITCODE)" }
 
+      # The Game started once on each render path (#1413): every other step here builds or computes, and a fault only a drawn
+      # frame shows left main green while the Potato path crashed in every level (#1411). It plays the first level for some
+      # seconds on WARP, the runner having no graphics card, at Low and on Potato, and exits 1 on a crash, a run that never came to
+      # its scripted end, or one that drew no level. About 50 seconds. What it cannot catch, and what to do when it is
+      # red: "CI starts the Game" in docs/build-and-release.md.
+      - name: Start the Game on each render path (game-smoke)
+        run: ./Tools/game-smoke.ps1 -OutDir "$env:RUNNER_TEMP/game-smoke"
+
       # The logic tests (#586): the invariants the libraries state "by construction" - the neighbour rule, one
       # constraint per pair, the legacy padding's parity, the level round-trip, the save outcomes, the atomic
       # write, the scoring mechanics and the top-level ceiling anchor of #561. Game.sln above built the project;
@@ -207,6 +215,12 @@ jobs:
             throw "WindingCheck --openness --plant-open exited $code; the planted open mesh was not refused"
           }
           exit 0
+
+      # The step that starts the Game must refuse an exe that is not there, a run that ends at once having drawn nothing
+      # (exit code 0) and a run that really crashes - a Potato effect is taken away for its length, so the Game throws out of its
+      # loop as #1411 did. Each for its own reason; two seconds.
+      - name: Self-check - game-smoke refuses a crash and a run of nothing
+        run: ./Tools/game-smoke.ps1 -SelfTest -OutDir "$env:RUNNER_TEMP/game-smoke-selftest"
 
       # The hook that refuses git clean / reset --hard, exercised in both directions (Git Bash on the runner).
       - name: Self-check - the destructive-git guard
