@@ -1082,7 +1082,7 @@ namespace BS3D.Screens
             //(#606: the page once said 120 levels in 12 chapters while the game shipped 130 in 13), and the campaign's alone
             //(#1387): the Extras' unfinished chapters are not counted into the game
             column.Widgets.Add(Headed("Chapters",
-                $"{Game.CampaignLevelCount}\u00A0levels in {Game.CampaignBlockCount}\u00A0chapters of ten, each against one backdrop and with a "
+                $"{Game.CampaignLevelCount}\u00A0levels in {Game.CampaignBlockCount}\u00A0chapters of ten, each set in one scene and with a "
                 + "puzzle of its own — towers, shapes that swing, things hidden inside other things."));
             //The stars as rules v2 rates them (#1045, #1185): every star past the first is score (StarRating's multiples of the
             //floor) and the time bonus is the biggest line of it, so four are said as SCORING's tip says them, a clean clear
@@ -1109,16 +1109,18 @@ namespace BS3D.Screens
         private void BuildCeiling(VerticalStackPanel column)
         {
             //Each block under a heading, and the two things on the screen a player has to look for in bold (#1001): the panel on
-            //the left and the red line in it. The warning is the floor's laser net (docs/game-feedback, "The floor's laser
-            //net"), red because it is the ceiling flash's own red, and it comes a few steps early, LASER_WARN_STEPS of them
+            //the left and the net at its foot. "The net" is the one name of the element (#1356, docs/glossary.md): the height the
+            //cluster must stay above and what draws it, the panel's red mark and the laser net over the island (docs/game-feedback,
+            //"The floor's laser net"), which lights red as a warning a few steps early, LASER_WARN_STEPS of them, and blue where
+            //a released ball falls through it. So no colour names it; the panel's mark is the one that is always red
             column.Widgets.Add(Headed("The glass steps down",
                 "The cluster does not hang still for ever. Every few shots the glass it hangs from steps down, and the whole "
                 + $"cluster comes with it. The {Strong("panel on the left")} of the screen shows the field, the glass at the top "
                 + "of it and how far down it has come."));
-            column.Widgets.Add(Headed("The red line",
-                $"At the bottom of that panel is a {Strong("red line")}. A red net of light over the island says the cluster is "
-                + "a few steps away from it. Once the cluster is under the line you hear the net cutting into it, and you have "
-                + $"{Strong("three seconds")} to knock balls off its bottom; if it is still under the line then, the level is lost."));
+            column.Widgets.Add(Headed("The net",
+                $"At the bottom of that panel, in red, is the {Strong("net")}: the height the cluster must stay above. Over the "
+                + "island its lasers light up when the cluster is a few steps away. Once the cluster is under the net you hear "
+                + $"the lasers cutting, and you have {Strong("three seconds")} to knock balls off its bottom, or the level is lost."));
             //A miss is not called expensive (#1390): the owner's ruling of 2026-10-24 is that a miss costs nothing but the
             //shot, and the block under this one says throwing a ball away is fair. And the feed (#1276), which "clearing
             //from the bottom buys height" was false of: on a tall level the glass comes down after what was cleared

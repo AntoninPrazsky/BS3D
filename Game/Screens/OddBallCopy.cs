@@ -110,9 +110,9 @@ namespace BS3D.Screens
                 + "it makes one healthy neighbour sick, the highest one, and hardens into stone itself. Match it away early: the "
                 + "stone it leaves is permanent."),
             new(BallKind.Gravity, BallType.Type6, "Gravity", "An ordinary ball that pulls on shots passing near it and bends their "
-                + "flight. The aim preview shows the bend."),
+                + "flight. The aim beam shows the bend."),
             new(BallKind.Heavy, BallType.Type3, "Heavy", "An ordinary ball many times heavier than the rest. Whatever hangs from it "
-                + "sits lower in the cluster, nearer the line."),
+                + "sits lower in the cluster, nearer the net."),
         };
     }
 }

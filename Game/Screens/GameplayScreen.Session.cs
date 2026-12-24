@@ -160,7 +160,7 @@ namespace BS3D.Screens
             //not this level's danger.
             _laserGrid.Reset();
 
-            //The net's reveal starts over (#933): a level from the line's card on opens with the emitters at rest and turns them
+            //The net's reveal starts over (#933): a level from the net's card on opens with the emitters at rest and turns them
             //to this field's aim as the gun becomes the player's, the rest keep the aim they were fitted at
             _netReveal.Reset(Tutorial.NetIsShownAt(chapter, levelInChapter, chapterLength));
             _emitters?.SetTurn(_netReveal.Swing);

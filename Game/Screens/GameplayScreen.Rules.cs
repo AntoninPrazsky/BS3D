@@ -1113,7 +1113,7 @@ namespace BS3D.Screens
         /// <summary>
         /// Shows the net to a player who is not in danger from it (#933), two ways, neither of them the alarm: the level's
         /// opening reveal (the emitters turn from rest to this field's aim and the net is lit for a moment, from the level the
-        /// line's card is first taught on) and the blink while that card is up. Stepped on the frame's seconds, so a pause
+        /// net's card is first taught on) and the blink while that card is up. Stepped on the frame's seconds, so a pause
         /// holds both; the reveal waits out the chapter's tour and any camera takeover and ends at the first shot
         /// (<see cref="NetReveal"/>). Tells the emitters where to stand and the grid what to burn at; the grid's own state, the
         /// trigger above and the contextual <c>line</c> card never see it.
@@ -1171,7 +1171,7 @@ namespace BS3D.Screens
             if (blinking != _lineBlinkWas)
             {
                 _lineBlinkWas = blinking;
-                Console.WriteLine(FormattableString.Invariant($"[net] blink {(blinking ? "up" : "down")} at {WallClock:F2} s with the line's card"));
+                Console.WriteLine(FormattableString.Invariant($"[net] blink {(blinking ? "up" : "down")} at {WallClock:F2} s with the net's card"));
             }
         }
 
@@ -1608,8 +1608,8 @@ namespace BS3D.Screens
         /// </summary>
         private static string FailureText(LevelFailure failure) => failure switch
         {
-            LevelFailure.OutOfBalls => "You ran out of balls.",
-            LevelFailure.ClusterReachedLine => "The cluster reached the line.",
+            LevelFailure.OutOfBalls => LevelResult.LOST_OUT_OF_BALLS,
+            LevelFailure.ClusterReachedLine => LevelResult.LOST_AT_THE_NET,
             _ => string.Empty,
         };
 
