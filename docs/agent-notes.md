@@ -20,6 +20,15 @@ Pravidla:
 
 ---
 
+## 2026-12-24 — #1405 #1406 #1411 rybník na Louce blíž, hmyz u jezírka v úvodu; pád na Potato — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
+
+- #1405 na mainu (fe514c8b): rybník 68 od středu ostrova místo 112, hladina -9,15, na terase vybíhající z kopce; zpoza děla je po usazení kamery vidět 87 % hladiny (`MeadowPondViewTests`). Čeká na oko.
+- #1406 na mainu (aeaad4ba): v úvodu Louky je místo lavičky záběr s motýly a čmeláky u jezírka (High, Ultra), na Low a Medium samotné jezírko. Čeká na oko.
+- #1411 opraveno (3d64c6c1): po paprscích slunce (#1340) padal na Potato každý level, `DrawCeilingGlass` četl `_pipeline`, který tam není.
+- ⚠ CI hru sestaví, ale nespouští: pád jen na cestě Potato nechá main zelený. Po změně kreslení ve hře pusť i `potato`.
+- ⚠ Některé testy čtou zdroják jako text; i oprava jednoho řádku pak chce celou sadu.
+- Otevřené: otázky na stránce verdiktů (barva vody, záběr na Potato, modely hmyzu). Běží #1412 (šplouchnutí v rybníku), #1413 (hra spuštěná v CI), #1414 (komentáře k hudbě).
+
 ## 2026-12-24 — #1408 #1409 #1410 celé stíny ke slunci ve čtyřech scénách; hudba se po výhře nevrací — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
 
 - #1408 na mainu (7dbeedc9), zavřeno podle snímků: `Backdrop.WholeThrow` mají nově polární záře, les, savana a poušť. Hory řez z žádné kamery hry nemají a zůstaly. Cena při hře: záře +0,35 ms, les +0,33, savana +0,07, poušť 0 (GTX 1650 SUPER, párově). Měsíc a město: #1410, `priority-low`.
