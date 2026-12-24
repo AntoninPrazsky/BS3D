@@ -103,11 +103,11 @@ namespace BS3D.Screens
         internal bool IsBuilt { get; private set; }
 
         /// <summary>
-        /// Whether coming back to this session from the main menu should bring its theme back: a level is standing, and it
-        /// is not the line loss's beat (#1330), under which the theme was winding down and the defeat piece is what comes
-        /// next. A Continue in the middle of the beat restarted the theme at full speed under the slowed world.
+        /// Whether coming back to this session from the main menu should bring its theme back: a level is standing and it
+        /// is still being played (<see cref="LevelPhases.WantsTheme"/>). A Continue into the win's beat or into the line
+        /// loss's would start a theme that the ending had already taken away.
         /// </summary>
-        internal bool ThemeWanted => IsBuilt && _phase != LevelPhase.LossHold;
+        internal bool ThemeWanted => IsBuilt && LevelPhases.WantsTheme(_phase);
 
         /// <summary>Which entry of the level set the current session is playing.</summary>
         internal int LevelIndex => _run.Index;

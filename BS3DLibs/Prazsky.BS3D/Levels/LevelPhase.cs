@@ -81,5 +81,13 @@ namespace Prazsky.BS3D.Levels
         /// shot still in the air may yet move.
         /// </summary>
         public static bool IsFinal(LevelPhase phase) => phase is LevelPhase.LossHold or LevelPhase.Over;
+
+        /// <summary>
+        /// Whether a session standing in <paramref name="phase"/> still has its theme to come back to: only one still
+        /// being played. Every ending takes the theme away for good — a win stops it dead under the fanfare, a loss
+        /// under the defeat piece, the line's loss winds it down — so coming back from the main menu to a decided level
+        /// brings none back, the win's beat (#1409) like the line loss's (#1330). The next level built starts its own.
+        /// </summary>
+        public static bool WantsTheme(LevelPhase phase) => !IsDecided(phase);
     }
 }

@@ -66,5 +66,17 @@ namespace BS3D.Tests
             Assert.True(LevelPhases.IsFinal(LevelPhase.LossHold));
             Assert.True(LevelPhases.IsFinal(LevelPhase.Over));
         }
+
+        /// <summary>
+        /// Coming back from the main menu brings the theme back only to a level still being played (#1409): a win's beat,
+        /// the line loss's (#1330) and a result page have all had their theme taken by the ending.
+        /// </summary>
+        [Theory]
+        [InlineData(LevelPhase.Playing, true)]
+        [InlineData(LevelPhase.ClearedBeat, false)]
+        [InlineData(LevelPhase.LossHold, false)]
+        [InlineData(LevelPhase.Over, false)]
+        public void TheThemeComesBackOnlyToALevelBeingPlayed(LevelPhase phase, bool wanted) =>
+            Assert.Equal(wanted, LevelPhases.WantsTheme(phase));
     }
 }
