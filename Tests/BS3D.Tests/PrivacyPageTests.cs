@@ -118,6 +118,8 @@ namespace BS3D.Tests
             ["shots"] = "shots",
             ["score"] = "score",
             ["seconds"] = "time so far",
+            ["where"] = "where in the game you were",
+            ["picture"] = "a picture of the game",
         };
 
         private static readonly Dictionary<string, string> BenchmarkWords = new()
@@ -201,7 +203,8 @@ namespace BS3D.Tests
             Said(Notes, NoteWords,
                 Keys("SendAsync(FileInfo file", "Game", "Online", "OnlineNotes.cs")
                     .Concat(Keys("JsonObject NoteContext()", "Game", "BS3DGame.Note.cs"))
-                    .Concat(Keys("void DescribeForNote(", "Game", "Screens", "GameplayScreen.Note.cs")));
+                    .Concat(Keys("void DescribeForNote(", "Game", "Screens", "GameplayScreen.Note.cs"))
+                    .Concat(Keys("void Send()", "Game", "Screens", "NotePage.cs")));
 
         /// <summary>
         /// A note does not say which music is playing (#1403, the owner's ruling): the level says it. The note is built by a
