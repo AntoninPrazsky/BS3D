@@ -69,9 +69,9 @@ A win here is the cave's own show in place of [the fireworks](../game-feedback/v
 
 | Second | What |
 |---|---|
-| 0 to 0.35 | The impulse: every cluster's glow, and the light it throws on the hall and the arena, to `CRYSTAL_FLARE` 3.2 of a breath's top; then settling to half of that |
-| 0.16 to 0.75 | The beams leave, each 0.45 s on its way and open 1.1 s later |
-| 0.12 to 2.3 | The fireflies leave, most of them in the first half second; each climbs for 4.6 to 7 s |
+| 0 to 0.35 | The impulse: every cluster's glow, and the light it throws on the hall and the arena, to `CRYSTAL_FLARE` 3.2 of a breath's top; by 1.75 it has settled half way back to the breath, and is held there |
+| 0.16 to 0.75 | The beams leave, each 0.45 s on its way and wide open 1.3 s after it left |
+| 0.12 to 2.2 | The fireflies leave, half of them by 0.65; each climbs for 4.6 to 7 s |
 | 4.2 to 7.4 | The beams and the crystals go back to rest |
 | 4.7 to 12.2 | The fireflies settle on the vault one by one, turn from gold to the glowworms' colour and go out over 1.2 to 3 s each |
 

@@ -725,7 +725,7 @@ float4 ShaftPS(RockOutput input) : COLOR0
 float ShowSeconds;      //the celebration's clock
 float BeamLevel;        //every beam's strength together (CavernCelebration.Beams), 0 with no show on
 
-//CavernCelebration's: how long a beam takes to the next crystal, and then to open
+//CavernCelebration's: how long a beam takes to the next crystal, and how long to open, which begins on the way
 static const float BEAM_SHOOT_SECONDS = 0.45;
 static const float BEAM_SPLIT_SECONDS = 1.1;
 

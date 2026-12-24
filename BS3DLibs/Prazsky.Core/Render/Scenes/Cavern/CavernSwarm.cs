@@ -170,7 +170,7 @@ namespace Prazsky.Core.Render
             aside -= stream.Up * Vector3.Dot(aside, stream.Up);
             Vector3 from = stream.Foot + aside + stream.Up * (1f + 1.5f * (float)rng.NextDouble());
 
-            //Most of a wave at once, and the last of it two seconds after: a burst, and what follows it
+            //Half of a wave in its first half second, and the last of it two seconds after: a burst, and what follows it
             float late = (float)rng.NextDouble();
             float start = wave + MathHelper.Lerp(CavernCelebration.SWARM_FROM, CavernCelebration.SWARM_LAST, late * late);
 

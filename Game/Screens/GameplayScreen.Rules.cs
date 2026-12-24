@@ -891,7 +891,7 @@ namespace BS3D.Screens
             //moment it is celebrating instead of following it. It runs on the host, so it carries on over the
             //result screen and the released camera swings through it (see Fireworks).
             //
-            //A scene that celebrates a win itself (#1401, the big top) waits for the lens instead: see StepSceneShow.
+            //A scene that celebrates a win itself (SceneCatalog.CelebratesItself) waits for the lens instead: see StepSceneShow.
             //
             //A finished block takes a LONGER OPENING BARRAGE rather than a longer display: the density is already
             //at its maximum in the opening, and that is the part the player is watching — by the time it eases

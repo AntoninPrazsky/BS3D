@@ -378,7 +378,7 @@ namespace Prazsky.Core.Render
             new(CavernCelebration.WAVE_SECONDS + SWARM_CUE_SECONDS, CelebrationSound.SwarmRise),
         };
 
-        //How long after the ring the swarm is heard: the most of it is in the air by then, and the strike of the ring is over
+        //How long after the ring the swarm is heard: near half of it is in the air by then, and the strike of the ring is over
         private const float SWARM_CUE_SECONDS = 0.5f;
 
         /// <summary>

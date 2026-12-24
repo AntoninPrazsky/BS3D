@@ -53,7 +53,7 @@ namespace Prazsky.Core.Render
         /// chapter's further beams leave after these, by <see cref="GRAND_BEAMS_LAST"/>.</summary>
         public const float BEAMS_FROM = 0.16f, BEAMS_LAST = 0.75f, GRAND_BEAMS_LAST = 1.4f;
 
-        /// <summary>How long a beam takes to reach the next crystal, and then to open into its spectrum. Both are
+        /// <summary>How long a beam takes to reach the next crystal, and how long to open into its spectrum, which begins on the way. Both are
         /// <c>Cavern.fx</c>'s too, which works each beam out from the second it leaves.</summary>
         public const float BEAM_SHOOT_SECONDS = 0.45f, BEAM_SPLIT_SECONDS = 1.1f;
 
