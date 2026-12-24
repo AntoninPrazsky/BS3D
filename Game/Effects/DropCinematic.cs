@@ -46,6 +46,13 @@ namespace BS3D.Effects
     /// pushing the lens: the orbit keeps its distance, the shot looks from the side where it would have looked from above,
     /// and nothing moves at the moment the lens would have met the glass, because it never meets it.
     /// </para>
+    /// <para>
+    /// <b>And over the water under the drain</b> (#1361, the owner, of the cavern's lake: "the camera is most likely under the
+    /// water, so the surface is not seen and the splash is drawn in the air"). Where the scene's water stands under the drain and
+    /// is drawn for a lens over it alone (<see cref="SceneWater.OnlySeenFromAbove"/>), <see cref="Frame"/> holds the lens
+    /// <see cref="WATER_CLEARANCE_LOW"/> to <see cref="WATER_CLEARANCE_HIGH"/> over the surface, the same way, and looks down at
+    /// the stretch between the drain's foot and the lake, where the balls go in. The sea is drawn from below and its shot dives.
+    /// </para>
     /// </summary>
     internal sealed class DropCinematic
     {
@@ -182,6 +189,18 @@ namespace BS3D.Effects
         private const float GLASS_CLEARANCE = 1.5f;
         private const float GLASS_SOFTNESS = 3f;
 
+        //THE WATER UNDER THE DRAIN (#1361). How far over the surface the lens is held, rolled between the two with the shot's own
+        //dive (the steeper it would have dived, the lower it stands): from the orbit's distance the lake is then looked down
+        //on at 20 to 26 degrees, where a ring is an open ellipse. Lower and it closes to a line; higher and the lens is in the
+        //band the drum's side fills (its underside is 20.5 over the cavern's lake). WATER_SOFTNESS is how round the corner of the
+        //bound at that height is, which lifts a lens resting on it by half of it.
+        private const float WATER_CLEARANCE_LOW = 12f, WATER_CLEARANCE_HIGH = 16f;
+        private const float WATER_SOFTNESS = 2f;
+
+        //And what the shot looks at once the balls are in the throat: this far over the surface, which is the drain's foot over
+        //the cavern's lake (6.5): the balls still in the funnel and the water where they go in are both in the frame.
+        private const float WATER_LOOK_OVER = 7f;
+
         //How round the solid scenes' two other limits are (#1327): the floor over the stone and the mouth's cone, each a
         //smooth bound instead of a clamp (KeepBallsInSight). Measured over DropCinematicPathTests' rolls, the worst
         //acceleration of a solid scene's lens came down from about 3800 units/s^2 to under 800. The floor's is the smaller
@@ -246,6 +265,10 @@ namespace BS3D.Effects
         //slide is handed over where the slide ends. Infinite for a caller with no glass (the tests' plain flights).
         private float _glassCap;
 
+        //The least height of the lens this shot and the surface it is over (#1361); negative infinity where there is no water
+        //under the drain or it is drawn from below.
+        private float _waterFloor, _waterY;
+
         /// <summary>
         /// Takes the camera. <paramref name="centre"/> is where the released group is at the moment it is
         /// cut loose, and <paramref name="playerEye"/> where the player is watching from — the shot is set
@@ -254,10 +277,11 @@ namespace BS3D.Effects
         /// <paramref name="seaLevelY"/> is <see cref="SceneRenderer.SeaLevelY"/> — meaningless off the sea,
         /// so the caller may pass anything there; <see cref="_isSea"/> is what actually gates its use.
         /// <paramref name="glassUnderside"/> is the ceiling plate's lower face, the lowest it will be this shot (#1327);
-        /// <see cref="float.PositiveInfinity"/> means no glass.
+        /// <see cref="float.PositiveInfinity"/> means no glass. <paramref name="water"/> is the scene's water a ball can fall into
+        /// (#1361), null for none: what the lens stays over is its own answer (<see cref="SceneWater.OnlySeenFromAbove"/>).
         /// </summary>
         public void Begin(SceneKind scene, Vector3 centre, Vector3 playerEye, int balls, Random random,
-            float seaLevelY, float glassUnderside)
+            float seaLevelY, float glassUnderside, SceneWater water)
         {
             _running = true;
             EndedBy = "";
@@ -312,6 +336,11 @@ namespace BS3D.Effects
 
             _elevationDrain = MathHelper.ToRadians(_openBelow ? Lerp(random, -4f, 9f) : Lerp(random, 26f, 42f));
             _elevationOut = MathHelper.ToRadians(_openBelow ? Lerp(random, -38f, -18f) : Lerp(random, 48f, 72f));
+
+            //The lens over the water, by the dive just rolled: -38 degrees is the lowest of them and -18 the highest
+            _waterY = _openBelow && water is { OnlySeenFromAbove: true } ? water.LevelY : float.NegativeInfinity;
+            _waterFloor = _waterY + MathHelper.Lerp(WATER_CLEARANCE_LOW, WATER_CLEARANCE_HIGH,
+                Saturate((MathHelper.ToDegrees(_elevationOut) + 38f) / 20f));
 
             //Tilt: a third of the shots stay level, because a tilt that happens every time stops reading as
             //emphasis and starts reading as a broken horizon.
@@ -417,10 +446,11 @@ namespace BS3D.Effects
         //a degree sign both came back as "r" on a Czech console, which made the figures unreadable), and the
         //machine's locale must not decide what a decimal point is in a log two machines get compared from.
         public string Describe() => string.Format(CultureInfo.InvariantCulture,
-            "radius {0:F0}->{1:F0}, elevation {2:F0}deg->{3:F0}deg, tilt {4:F1}deg, {5}, under y {6:F1}",
+            "radius {0:F0}->{1:F0}, elevation {2:F0}deg->{3:F0}deg, tilt {4:F1}deg, {5}, under y {6:F1}{7}",
             _radiusFall, _radiusOut,
             MathHelper.ToDegrees(_elevationFall), MathHelper.ToDegrees(_elevationOut),
-            MathHelper.ToDegrees(_rollAmplitude), _openBelow ? "under the island" : "over the mouth", _glassCap);
+            MathHelper.ToDegrees(_rollAmplitude), _openBelow ? "under the island" : "over the mouth", _glassCap,
+            float.IsFinite(_waterFloor) ? string.Format(CultureInfo.InvariantCulture, ", over the water at y {0:F1}", _waterFloor) : "");
 
         /// <summary>Drops everything, for a session being torn down under it.</summary>
         public void Reset()
@@ -458,7 +488,11 @@ namespace BS3D.Effects
             float progress = SmoothProgress(depth);
 
             float radius = Key3(_radiusFall, _radiusDrain, _radiusOut, progress);
-            float elevation = Key3(_elevationFall, _elevationDrain, _elevationOut, progress);
+
+            //Over the water (#1361) the leg's end is not an angle but a height: the one that puts the lens _waterFloor high from where
+            //the balls are. A dive at the rolled angle caught by the bound below braked on it, and the view swung twice as hard.
+            float elevationOut = float.IsFinite(_waterFloor) ? ElevationTo(_waterFloor - _pivot.Y, radius) : _elevationOut;
+            float elevation = Key3(_elevationFall, _elevationDrain, elevationOut, progress);
 
             //Pulled towards the OUT leg's own diving angle as the subject sinks under the sea (#193), on top
             //of whatever the scheduled progress above already asked for. See SubmergeElevationPull for why
@@ -477,7 +511,7 @@ namespace BS3D.Effects
             //One pull towards the OUT angle, the stronger of the two (#878): applied one after the other they added, and on the
             //sea (the island's top above the water) the lens plunged on both at once, at twice the speed of either.
             float pull = MathF.Max(submerge, dive);
-            if (pull > 0f) elevation = MathHelper.Lerp(elevation, _elevationOut, pull);
+            if (pull > 0f) elevation = MathHelper.Lerp(elevation, elevationOut, pull);
 
             //An open scene's lens never comes within the island's reach (the drum seen from outside), by its own radius and not
             //by being pushed: the radius is lifted until the lens stands clear of the rim, whatever the angle it looks from
@@ -495,6 +529,14 @@ namespace BS3D.Effects
             if (float.IsFinite(_glassCap))
             {
                 float rise = SoftMin(MathF.Sin(elevation) * radius, _glassCap - _pivot.Y, GLASS_SOFTNESS);
+                elevation = MathF.Asin(MathHelper.Clamp(rise / radius, -1f, 1f));
+            }
+
+            //And over the water (#1361), whatever the angles above came to: the same smooth bound from below, off the water's level and
+            //not off the balls, which go on down under it
+            if (float.IsFinite(_waterFloor))
+            {
+                float rise = SoftMax(MathF.Sin(elevation) * radius, _waterFloor - _pivot.Y, WATER_SOFTNESS);
                 elevation = MathF.Asin(MathHelper.Clamp(rise / radius, -1f, 1f));
             }
 
@@ -516,8 +558,24 @@ namespace BS3D.Effects
             Vector3 axis = new(0f, _pivot.Y, 0f);
             Target = Vector3.Lerp(_pivot, axis, Smooth(drain) * MathHelper.Lerp(0.6f, 1f, _lookShare));
 
+            //Over water the look goes down to where the balls go in as they come into the throat, and stays there (#1361): the balls
+            //themselves are gone under the surface, and a look that followed them would leave it
+            if (float.IsFinite(_waterY)) Target = new Vector3(Target.X, MathHelper.Lerp(Target.Y, _waterY + WATER_LOOK_OVER, dive), Target.Z);
+
             FieldOfView = _fov;
             Roll = _rollAmplitude * MathF.Sin(MathHelper.Pi * Saturate(_elapsed / ROLL_PERIOD));
+        }
+
+        /// <summary>
+        /// The elevation that puts the lens <paramref name="rise"/> over the pivot (#1361): at the orbit's own
+        /// <paramref name="radius"/>, or where that would stand nearer than the rim's reach, at the reach the open scenes' radius is
+        /// lifted to (<see cref="RIM_REACH"/>).
+        /// </summary>
+        private float ElevationTo(float rise, float radius)
+        {
+            float reach = RIM_REACH + MathF.Sqrt(_pivot.X * _pivot.X + _pivot.Z * _pivot.Z);
+
+            return rise * rise + reach * reach > radius * radius ? MathF.Atan2(rise, reach) : MathF.Asin(rise / radius);
         }
 
         /// <summary>

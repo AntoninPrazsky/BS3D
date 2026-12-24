@@ -29,8 +29,17 @@ namespace BS3D.Tests
         public const float RELEASE_Y = -0.7f;
         public const float KILL_Y = -40f;
 
+        /// <summary>
+        /// The water a scene hands its shot (#1361), as the game does: the cavern's lake, which is under the drain. The others' (the sea's,
+        /// the lagoon's, the pond's) change no shot, which <c>DropCinematicWaterTests</c> holds.
+        /// </summary>
+        public static SceneWater WaterOf(SceneKind scene) => scene == SceneKind.Cavern ? Lake : null;
+
+        /// <summary>The cavern's lake at its own level, over the whole of the hall's middle.</summary>
+        public static readonly SceneWater Lake = new(new CavernSceneConfig().Water.LevelY, (x, z) => true);
+
         /// <summary>One frame of a flight: the lens, what it looks at and the subject it follows.</summary>
-        internal readonly record struct Frame(float Time, Vector3 Lens, Vector3 Target, Vector3 Subject, float Blend);
+        internal readonly record struct Frame(float Time, Vector3 Lens, Vector3 Target, Vector3 Subject, float Blend, float Roll = 0f, float FieldOfView = 1f);
 
         /// <summary>Where the group's centre is at <paramref name="t"/> seconds.</summary>
         public static Vector3 Subject(float t)
@@ -69,10 +78,12 @@ namespace BS3D.Tests
 
         /// <summary>
         /// Flies a shot to its end (or <paramref name="seconds"/>, whichever is first) at <paramref name="frameSeconds"/> a
-        /// frame, the player watching from in front of the field, rolled by <paramref name="seed"/>.
+        /// frame, the player watching from in front of the field, rolled by <paramref name="seed"/>, over <paramref name="water"/> or
+        /// the scene's own (<see cref="WaterOf"/>); <paramref name="dry"/> flies it over none.
         /// </summary>
         public static List<Frame> Fly(SceneKind scene, int seed, int balls, float frameSeconds = 1f / 60f, float seconds = 6.5f,
-            Func<float, Vector3> subjectAt = null, float glassUnderside = float.PositiveInfinity)
+            Func<float, Vector3> subjectAt = null, float glassUnderside = float.PositiveInfinity,
+            SceneWater water = null, bool dry = false)
         {
             subjectAt ??= Subject;
 
@@ -80,7 +91,8 @@ namespace BS3D.Tests
             Vector3 start = subjectAt(0f);
             Vector3 playerEye = new(0f, 6f, 38f);
 
-            cinematic.Begin(scene, start, playerEye, balls, new Random(seed), SEA_LEVEL_Y, glassUnderside);
+            cinematic.Begin(scene, start, playerEye, balls, new Random(seed), SEA_LEVEL_Y, glassUnderside,
+                dry ? null : water ?? WaterOf(scene));
 
             List<Frame> frames = new();
 
@@ -93,7 +105,7 @@ namespace BS3D.Tests
                 cinematic.Update(frameSeconds, alive, subject, funnelShare);
                 if (!cinematic.Running) break;
 
-                frames.Add(new Frame(t, cinematic.Position, cinematic.Target, subject, cinematic.Blend));
+                frames.Add(new Frame(t, cinematic.Position, cinematic.Target, subject, cinematic.Blend, cinematic.Roll, cinematic.FieldOfView));
             }
 
             return frames;
