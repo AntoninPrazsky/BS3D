@@ -24,9 +24,10 @@ namespace BS3D.Screens
 
         internal override bool DimsFrame => false;
 
-        //The front end's resting slab, as on the main menu: entries with no plate under them, straight over the scene. It is
-        //as opaque as this page's own teal entry needs over a cloud (BS3DGame.MENU_FRONT_BUTTON)
+        //The front end's resting slab, as on the main menu: entries with no plate under them, straight over the scene
+        //(BS3DGame.MENU_FRONT_BUTTON)
         internal override IBrush EntryRestBrush => BS3DGame.MENU_FRONT_BUTTON_BRUSH;
+        internal override bool PromptBesideEntries => true;
 
         protected override Widget BuildTree()
         {
@@ -46,6 +47,7 @@ namespace BS3D.Screens
             //The unfinished chapters (#1387), under everything that is part of the game. Not offered by a set that names none
             if (Game.HasExtraLevels) column.Widgets.Add(FrontEndEntry(ExtrasCopy.ENTRY, Game.OpenUnfinishedChapters));
             column.Widgets.Add(Game.FrontEndEntry("Back", GoBack, Prompt(PromptGlyph.PAD_B, PromptGlyph.KEY_ESCAPE)));
+            Game.CutToLongestWords(column);
 
             return ScreenRoot(column, VersionTag());
         }

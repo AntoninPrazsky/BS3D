@@ -380,9 +380,9 @@ namespace BS3D.Screens
         /// The brush a <b>resting</b> entry on this page is painted with — the one the host's
         /// <c>ApplyNavHighlight</c> rests every unfocused entry to. It has to be asked here rather than assumed,
         /// because that highlight repaints each entry's background every pass and would otherwise paint the one
-        /// shared grey over any page that wanted something else. The front end overrides it to almost nothing —
-        /// its entries are large unplated Anton that carries itself like the title beside it — where every other
-        /// page keeps <see cref="BS3DGame.MENU_BUTTON_BRUSH"/>, the slab a control needs to read as one on a plate.
+        /// shared grey over any page that wanted something else. The front end overrides it to a light
+        /// black slab, since the scene behind its entries is what those pages show (#1397), where every other page keeps
+        /// <see cref="BS3DGame.MENU_BUTTON_BRUSH"/>, the slab a control needs to read as one on a plate.
         /// </summary>
         internal virtual IBrush EntryRestBrush => BS3DGame.MENU_BUTTON_BRUSH;
 
@@ -395,6 +395,12 @@ namespace BS3D.Screens
         /// frame, and must answer with a brush built once (a static, or one the page holds): no allocation here.
         /// </summary>
         internal virtual IBrush EntryRestBrushFor(Button entry) => EntryRestBrush;
+
+        /// <summary>
+        /// Whether the focus cursor's A or Enter stands just past an entry's slab instead of at its inner edge: the main menu and
+        /// Extras, whose slabs are cut to their longest words (#1397, <see cref="FrontColumn"/>) and have no room for it there.
+        /// </summary>
+        internal virtual bool PromptBesideEntries => false;
 
         /// <summary>
         /// Whether <paramref name="entry"/> is the page's primary action (#1305), the one that rests on the light primary slab

@@ -45,11 +45,13 @@ namespace BS3D.Screens
         internal const int FRONT_INSET = 130;
 
         /// <summary>
-        /// The quality notice's wrap width. Narrower than it was when it sat under a centred column: in the
-        /// bottom-left stack it is read against the entries beside it, and a paragraph twice their width read
-        /// as the page's subject rather than as a footnote to a change nobody asked for.
+        /// The quality notice's wrap width: two lines of small print, which is as little of the frame as a sentence takes. It
+        /// is wider than the entries under it, so they stand against the column's left edge and do not move when it is shown.
         /// </summary>
         private const int NOTICE_WIDTH = 1240;
+
+        //The first entry's two labels (Refresh)
+        private const string NEW_GAME = "New Game", CONTINUE = "Continue";
 
         private Label _firstLabel;
         private Label _qualityNotice;
@@ -63,10 +65,10 @@ namespace BS3D.Screens
         internal override bool CanGoBack => false;
         internal override bool DimsFrame => false;
 
-        //The front end's own rest: there is no plate and no scrim here, so the slab alone holds the type over a sunlit
-        //cloud, and it is black and only as opaque as that takes, so the turning scene still shows through it (#1397).
-        //See BS3DGame.MENU_FRONT_BUTTON.
+        //The front end's own rest: the turning scene is what this page is for, so the slab is the lightest the owner would
+        //have under the type (#1397). See BS3DGame.MENU_FRONT_BUTTON.
         internal override IBrush EntryRestBrush => BS3DGame.MENU_FRONT_BUTTON_BRUSH;
+        internal override bool PromptBesideEntries => true;
 
         protected override Widget BuildTree()
         {
@@ -126,7 +128,7 @@ namespace BS3D.Screens
             //and a first-time player's first choice was a screen of 130 tiles where the campaign's own ladder
             //puts them on level 1 anyway, and a player who relaunched never saw Continue at all — it was a
             //session's, not a save's. What Continue opens is BS3DGame.NewGameOrContinue's to decide.
-            column.Widgets.Add(FrontEndEntry("New Game", Game.NewGameOrContinue, out _firstLabel));
+            column.Widgets.Add(FrontEndEntry(NEW_GAME, Game.NewGameOrContinue, out _firstLabel));
             column.Widgets.Add(FrontEndEntry("Select Level", Game.OpenLevelSelect));
             //Every level's board at a glance (#685), beside the picker it is the other half of: one chooses a level, the
             //other shows who leads each one and where the player stands
@@ -140,6 +142,7 @@ namespace BS3D.Screens
             column.Widgets.Add(FrontEndEntry("About", Game.OpenAbout));
             //Asks first (#826): a player wrote that the game should always ask before it quits
             column.Widgets.Add(FrontEndEntry("Quit", Game.AskQuit));
+            Game.CutToLongestWords(column, NEW_GAME, CONTINUE);
 
             //The build's name, bottom-right — after the column, so it is nowhere in the pad's walk (a label is no entry,
             //and this one stays a footnote to it)
@@ -167,7 +170,7 @@ namespace BS3D.Screens
         {
             if (_firstLabel == null) return;
 
-            _firstLabel.Text = Game.HasSession || Game.HasProgress ? "Continue" : "New Game";
+            _firstLabel.Text = Game.HasSession || Game.HasProgress ? CONTINUE : NEW_GAME;
 
             //As prose (#855): the notice wraps at the width its plate allows, and a wrapping label is never handed raw text
             SetProse(_qualityNotice, _noticeText ?? string.Empty);
