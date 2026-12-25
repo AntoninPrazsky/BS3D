@@ -115,7 +115,7 @@ namespace BS3D.Tests
         public void TheDesertsFirstIntroShotHasTheWholeIslandInTheMap()
         {
             var desert = new DesertSceneConfig();
-            Vector3 sun = Towards(SkyDome.SunOf(6)); //every desert level's dome
+            Vector3 sun = Towards(SkyDome.SunOver(SceneKind.Desert, SkyDome.SceneDefault(SceneKind.Desert)));
             bool wholeThrow = Of<DesertBackdrop>().WholeThrow;
             int cut = 0, cutByTheBox = 0;
 

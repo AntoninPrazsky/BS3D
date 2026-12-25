@@ -76,8 +76,14 @@ namespace Prazsky.Core
         //the scene picker showed the dunes under the neon city's dusk, whose sun is not the one its shafts are placed for.
         private const byte DESERT_DOME = 6;
 
-        //PLACEHOLDER
-        private const float DESERT_SUN_ELEVATION = 22f, DESERT_SUN_AZIMUTH = -115f;
+        //And its own sun (#1434; the owner, 2026-12-24: the shafts to the other scenes with a bright sun, and "the sun's
+        //position in those scenes will have to be adjusted so that the shafts stand out"). Shafts are light between things that
+        //hide the sun, and in the desert those are the pyramids: it stands behind the tip of Khafre, the second of them, as a
+        //level's opening lens sees it, half of the disc over the stone, so the light parts down both its edges and across the
+        //cluster and the gun (DesertSunTests). It was the dome's 22 at -115, outside the opening frame, with nothing before it.
+        //⚠ The faces the pyramids turn to the arena are in shade under it, and under any sun this low that stands in the opening
+        //frame: the nearer of their edges catches light only 35 degrees off the frame's middle, which is where the frame ends.
+        private const float DESERT_SUN_ELEVATION = 11f, DESERT_SUN_AZIMUTH = 171.6f;
 
         /// <summary>
         /// The dome a scene brings with it, or 0 when it states none and keeps whatever dome is up (#595).
@@ -129,11 +135,10 @@ namespace Prazsky.Core
         /// whatever dome is up. One line a scene, and everything reads it: the light, the sun's map, the disc, the clouds, the
         /// intro and the Potato path all take their sun from the rig, and the rig takes it from here.
         /// </summary>
-        private static readonly (float, float)? TempPin = System.Environment.GetEnvironmentVariable("SUNPIN") is { } t ? (float.Parse(t.Split(',')[0], System.Globalization.CultureInfo.InvariantCulture), float.Parse(t.Split(',')[1], System.Globalization.CultureInfo.InvariantCulture)) : null; //TEMP
         private static (float Elevation, float Azimuth)? StatedSun(SceneKind scene) => scene switch
         {
             SceneKind.Meadow => (MEADOW_SUN_ELEVATION, SUNS[MEADOW_DOME - 1].Azimuth),
-            SceneKind.Desert => TempPin ?? (DESERT_SUN_ELEVATION, DESERT_SUN_AZIMUTH),
+            SceneKind.Desert => (DESERT_SUN_ELEVATION, DESERT_SUN_AZIMUTH),
             _ => null,
         };
 

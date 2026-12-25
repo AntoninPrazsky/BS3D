@@ -60,10 +60,7 @@ namespace Prazsky.Core.Render
             _critters = new DesertCritters(services.GraphicsDevice, content, _desertConfig);
 
             if (GraphicsSupport.SunShafts)
-            {
-                if (Environment.GetEnvironmentVariable("SHAFTLOOK") is { } t) { var v = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select(t.Split(','), x => float.Parse(x, System.Globalization.CultureInfo.InvariantCulture))); _desertConfig.Shafts = new SunShaftConfig { Strength = v[0], Tint = new(v[1], v[2], v[3]), Focus = v[4], SkyShare = v[5] }; } //TEMP
                 _shafts = new SunShafts(services.GraphicsDevice, content.Load<Effect>("Shaders/SunShafts"), _desertConfig.Shafts);
-            }
         }
 
         /// <summary>The creatures (#966), for the chapter tour's shot of one coming up out of the sand.</summary>

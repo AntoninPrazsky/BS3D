@@ -89,9 +89,10 @@ namespace Prazsky.Core.Render
         public Vector3 KeyLightPosition { get; private set; } = DOMELESS_SUN_DIRECTION * KEY_LIGHT_DISTANCE;
 
         /// <summary>
-        /// An instrument's pin: the height in degrees the dome's sun stands at instead of the scene's own, from the next <see cref="SetSky"/> (the Testbed's <c>sunheight=</c>, #1340). Null, which is what the
-        /// Game and the map editor leave it at, takes the scene's. A scene that states a sun of its own, or has no dome, is
-        /// not moved.
+        /// An instrument's pin: the height in degrees the dome's sun stands at instead of the scene's own, from the next
+        /// <see cref="SetSky"/> (the Testbed's <c>sunheight=</c>, #1340). Null, which is what the Game and the map editor leave
+        /// it at, takes the scene's. A scene with no dome over it (the Moon, the Big Top, whose sun is the renderer's) is not
+        /// moved.
         /// </summary>
         public float? SunElevationPin { get; set; }
 
