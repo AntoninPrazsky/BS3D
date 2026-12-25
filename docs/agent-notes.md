@@ -20,6 +20,13 @@ Pravidla:
 
 ---
 
+## 2026-12-25 — #1389 Harp k zahrání, předání Big Topu na hlavní desktop — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
+
+- Hotovo a na mainu: prototyp Harp pro místo 57 (stuha na strunách, 33 kuliček, sklo po 4); `LevelGen --from=<n>` hraje sondami jiné hry, než na kterých se level ladil; nástroje, zadání a tři rozkreslené levely v `Research/Level-Length/bigtop` (README říká, kde navázat).
+- ⚠ Nebezpečí mají dělat dvě nebo tři volby, které jde vzít zpět, a nebezpečný řez má být vidět zvenku. Scroll, který to porušil, šel stranou (`levelgen-design-lessons.md`, „A ribbon slung on strings“).
+- ⚠ Dva spodní díly Harpu se po startu houpou přes deset vteřin, s úvodní pružinou i bez ní: visí mimo své struny.
+- Otevřené: majitel zahraje Harp a znovu Whirligig a Twine s novým rozpočtem; místa 53, 56, 59 a boss 60. Pro 59 je nejslibnější plachta (`saddle`), zatím moc těžká. Pak první kapitola (#1390) a 0.8.0.
+
 ## 2026-12-25 — #1405 #1428 #1440 rákosí po celém břehu, šplouchnutí v trychtýři u moře, testovací slova a tabulky — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
 
 - Hotovo a na mainu: rákosí po celém bližším břehu rybníka, uprostřed nižší (`3b406746`, #1405 čeká na oko).
