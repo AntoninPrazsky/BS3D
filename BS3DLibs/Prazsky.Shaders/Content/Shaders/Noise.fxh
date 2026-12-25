@@ -109,8 +109,7 @@ HASH HashCell(float2 cell)
 }
 
 //The salt joins z. The deepest chain any caller makes is two salts (the meadow's lily pads), whose key stays a whole
-//number a float holds exactly; the largest single salt is the city's window buzz (65521 under GL, City.fxh). No two
-//chains a caller makes land on one key.
+//number a float holds exactly. No two chains a caller makes land on one key.
 static const float HASH_SALT_STRIDE = 4099.0;
 
 HASH HashSalt(HASH seed, float salt)

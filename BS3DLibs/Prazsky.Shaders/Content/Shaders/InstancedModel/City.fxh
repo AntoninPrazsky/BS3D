@@ -52,9 +52,6 @@ float WindowHoldVariation;
 float WindowSwitchSeconds;
 float WindowRestlessFraction;
 
-//The neon city's share of windows that buzz like a tired tube (#619)
-float WindowBuzzFraction;
-
 //How brightly the lit windows glow, and how dark the facade around them is
 float CityWindowBrightness;
 
@@ -107,11 +104,8 @@ static const float WindowSmoothness = 1.0;
 //OpenGL ES (#1058): the three below through Noise.fxh's key, which has no integer mix to call (see there). A window's key
 //is its cell offset by WINDOW_KEY_STRIDE cells per building id: a whole number a float holds exactly at every id the
 //city reaches, and every window of every tower apart while a facade has fewer cells than that along each axis (the
-//tallest skyline slab at the 2.2-unit pitch has about seventy). The buzz salt is not the desktop's 0x7fffffff, which a
-//float rounds to 2^31 and a key's lane then reads as salt 0; 65521 is still above any slot a window reaches (one every
-//four minutes or more: half a year).
+//tallest skyline slab at the 2.2-unit pitch has about seventy).
 static const float WINDOW_KEY_STRIDE = 257.0;
-static const float WINDOW_BUZZ_SALT = 65521.0;
 
 float BuildingRoll(float2 buildingId, float salt)
 {
@@ -152,13 +146,10 @@ uint WindowSeed(float2 buildingId, float2 cell)
     return HashMix(HashMix(asuint(b.x) * 0x8da6b343u ^ asuint(b.y) * 0xd8163841u) ^ asuint(c.x) * 0x9e3779b1u ^ asuint(c.y) * 0x85ebca77u);
 }
 
-//A window's roll in [0,1) for a salt: the lit state of each of its slots takes the slot's index, and the neon buzz
-//WINDOW_BUZZ_SALT, above any slot a window reaches (the index grows by one a hold of four minutes or more). The rolls
-//that need few bits - the rhythm, the restlessness, the lamp and the neon contrast - are cut from the seed's own bits
-//instead, since the seed is already a finished hash. A mix for each of them cost 0.11 ms on a screen of far facades
-//(Testbed, 3840 x 1600 at ssaa 2, four alternating pairs); cut from the seed, 0.02 in the day city and nothing in the neon.
-static const uint WINDOW_BUZZ_SALT = 0x7fffffffu;
-
+//A window's roll in [0,1) for a salt: the lit state of each of its slots takes the slot's index. The rolls that need
+//few bits - the rhythm, the restlessness, the lamp and the neon contrast - are cut from the seed's own bits instead,
+//since the seed is already a finished hash. A mix for each of them cost 0.11 ms on a screen of far facades (Testbed,
+//3840 x 1600 at ssaa 2, four alternating pairs); cut from the seed, 0.02 in the day city and nothing in the neon.
 float WindowRoll(uint seed, uint salt)
 {
     return HashUnit(HashSalt(seed, salt));
@@ -320,8 +311,8 @@ struct CityVSOutput
     float3 WorldPosition : TEXCOORD0;
     float3 WorldNormal : TEXCOORD1;
     //The instance's custom vector, which the city uses for itself (City.cs, #678): x is the tower's facade-kind roll,
-    //y is 1 on a cornice, zw the tower's anchor (#1066). The city has no neighbour occlusion, so CityPS hands the
-    //lighting the no-occlusion vector.
+    //y is 1 on a cornice, zw the tower's number, which CityVS takes from the anchor the vector carries there (#1066,
+    //#1436). The city has no neighbour occlusion, so CityPS hands the lighting the no-occlusion vector.
     float4 Style : TEXCOORD2;
     float3 PosFromCenter : TEXCOORD3;
     float3 BuildingSize : TEXCOORD4;
@@ -337,7 +328,12 @@ CityVSOutput CityVS(VertexShaderInput input, InstanceInput instance)
     output.WorldPosition = worldPosition.xyz;
     output.Position = mul(mul(worldPosition, View), Projection);
     output.WorldNormal = NormalToWorld(input.Normal, world);
-    output.Style = instance.Custom;
+    //The tower's number is taken HERE, from the instance's own anchor, and the pixel shader only rounds what arrives
+    //(#1436). Floored per pixel it was taken from an interpolated copy of the anchor, and an interpolator does not
+    //hand a value that is the same at all three corners back exact on every card: where anchor * 0.37 lies near a
+    //whole number the floor fell either way from one row of pixels to the next, and a window was drawn in stripes of
+    //two towers' patterns that changed with every move of the lens (a GTX 1650 SUPER; not a RX 6900 XT)
+    output.Style = float4(instance.Custom.xy, floor(instance.Custom.zw * 0.37));
 
     float3 center = mul(mul(float4(0, 0, 0, 1), Bone), world).xyz;
     output.PosFromCenter = worldPosition.xyz - center;
@@ -406,11 +402,12 @@ float4 CityShade(CityVSOutput input, out CityReflectInputs reflectInputs)
     //Roofs and the ground faces get no windows
     float vertical = 1 - step(0.5, abs(worldNormal.y));
 
-    //The building this facade belongs to: the tower's anchor, which every box of it carries in Style.zw (City.cs), so
-    //it is one value across the whole tower (neon hue per tower, and a window pattern that belongs to the building
-    //not the world grid). A box's own centre was it until #1066: an L's wing, a podium's tower and a leaning tier
-    //stand off the tower's centre and would each have been a building of another tone.
-    float2 buildingId = floor(input.Style.zw * 0.37);
+    //The building this facade belongs to: the tower's anchor, which every box of it carries in its custom vector's zw
+    //(City.cs) and CityVS turns into the tower's number, so it is one value across the whole tower (neon hue per
+    //tower, and a window pattern that belongs to the building not the world grid). A box's own centre was it until
+    //#1066: an L's wing, a podium's tower and a leaning tier stand off the tower's centre and would each have been a
+    //building of another tone. CityVS floors it (see there why); here the interpolator's error is rounded away.
+    float2 buildingId = floor(input.Style.zw + 0.5);
 
     //ITS KIND OF FACADE (#678's second step). Every tower wore the same punched windows, so the city was one
     //building ~1800 times over; the #671 audit's references draw a downtown of kinds. Half keep the punched wall
@@ -582,7 +579,6 @@ float4 CityShade(CityVSOutput input, out CityReflectInputs reflectInputs)
     }
 
     float3 lampColor = lamp;
-    float windowFlicker = 1.0;
     float3 signEmission = float3(0.0, 0.0, 0.0);
 
     //One tower is not the next. Real renders are mixed and painted and weathered per building, and once the
@@ -593,11 +589,11 @@ float4 CityShade(CityVSOutput input, out CityReflectInputs reflectInputs)
     //Neon night city, gated at runtime by CityNeon; both the Testbed and the map editor drive it (V cycles
     //to the neon scene in the editor too). The skyline runs on magenta and cyan, the pink-and-blue of a neon
     //street, with the odd off-colour tower; about one window in six sparks the opposite hue, a thin LED strip runs
-    //along one floor's slab edge on some towers in the contrast colour (NeonStrip, #1369), and a fraction of it all
-    //buzzes. Brightness sits over the glare threshold, so every lit pane blooms.
+    //along one floor's slab edge on some towers in the contrast colour (NeonStrip, #1369). Brightness sits
+    //over the glare threshold, so every lit pane blooms.
     //
     //A uniform branch, deliberately: CityNeon is 0 in the ordinary city — the DEFAULT scene — and this block
-    //is ~7 hashes of per-pixel work that the lerps below would throw away entirely at 0. A branch on a
+    //is ~6 hashes of per-pixel work that the lerps below would throw away entirely at 0. A branch on a
     //uniform is non-divergent (every pixel takes the same path) and there are no gradient ops inside, so it
     //is derivative-safe; the defaults above already hold the plain-city values for the else path.
     [branch]
@@ -615,14 +611,9 @@ float4 CityShade(CityVSOutput input, out CityReflectInputs reflectInputs)
         float strip = NeonStrip(buildingId, grid.y, count.y, cellPitch.y, footprint.y, fill.y, facadeY, posFromCenter.y,
             interior.y, vertical);
 
-        //A fraction of the windows buzz on and off, the way a tired neon tube does
-        float flickerId = WindowRoll(windowSeed, WINDOW_BUZZ_SALT);
-        float buzz = 0.55 + 0.45 * step(0.45, frac(CityWindowTime * (5.0 + flickerId * 9.0) + flickerId * 13.0));
-
         //Kept as lerps by CityNeon (not straight assignments), so a fractional CityNeon still blends exactly
         //as it did when this ran unconditionally
         lampColor = lerp(lamp, neonWindow, CityNeon);
-        windowFlicker = lerp(1.0, lerp(1.0, buzz, step(1.0 - WindowBuzzFraction, flickerId)), CityNeon);
         signEmission = strip * contrast * (CityWindowBrightness * 1.6) * CityNeon;
         facadeColor = lerp(facadeColor, FacadeNeonColor, CityNeon);
     }
@@ -731,7 +722,7 @@ float4 CityShade(CityVSOutput input, out CityReflectInputs reflectInputs)
 
     float4 shaded = ShadePixel(input.WorldPosition, shadingNormal, float4(0, 0, 0, 1), float4(facadeColor, 1), 1, cavity, surface);
 
-    shaded.rgb += coverage * lampColor * CityWindowBrightness * windowFlicker;
+    shaded.rgb += coverage * lampColor * CityWindowBrightness;
     shaded.rgb += signEmission;
 
     reflectInputs.Normal = worldNormal;
@@ -772,7 +763,8 @@ float4 CityFarPS(CityVSOutput input) : COLOR
     float2 posFromCenter = float2(lerp(input.PosFromCenter.x, input.PosFromCenter.z, facingX), input.PosFromCenter.y);
     float2 halfSize = float2(lerp(input.BuildingSize.x, input.BuildingSize.z, facingX), input.BuildingSize.y) * 0.5;
     float vertical = 1 - step(0.5, abs(worldNormal.y));
-    float2 buildingId = floor(input.Style.zw * 0.37);
+    //The tower's number as CityVS floored it, rounded here as CityShade rounds it
+    float2 buildingId = floor(input.Style.zw + 0.5);
 
     //The tower's kind of facade, as CityPS reads it
     float facadeKind = input.Style.x;
@@ -804,7 +796,7 @@ float4 CityFarPS(CityVSOutput input) : COLOR
     float3 facadeColor = FacadeColor * (1.0 + FacadeColorVariation * (BuildingRoll(buildingId, 1u) - 0.5) * 2.0);
     float3 signEmission = float3(0.0, 0.0, 0.0);
 
-    //The neon city's colours, as CityPS's own block draws them (no buzz: a tired tube is not seen from here)
+    //The neon city's colours, as CityPS's own block draws them
     [branch]
     if (CityNeon > 0.0)
     {

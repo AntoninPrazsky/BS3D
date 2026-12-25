@@ -18,7 +18,7 @@ namespace BS3D.Tools.LevelGen
     {
         /// <summary>The flags <see cref="Main"/> reads, exactly and by prefix — the one list the refusal below checks.</summary>
         private static readonly string[] Flags = { "--sag", "--clear", "--arrival", "--cuts", "--drops", "--drops=levels", "--play", "--person" };
-        private static readonly string[] ValuedFlags = { "--sag=", "--sagfile=", "--clearfile=", "--arrivalfile=", "--wind=", "--softness=", "--play=", "--playfile=", "--person=", "--personfile=", "--pressure=", "--deals=" };
+        private static readonly string[] ValuedFlags = { "--sag=", "--sagfile=", "--clearfile=", "--arrivalfile=", "--wind=", "--softness=", "--play=", "--playfile=", "--person=", "--personfile=", "--pressure=", "--deals=", "--from=" };
 
         /// <summary>Where the prototypes (#604) are written, under the campaign's own directory. See <see cref="Main"/>.</summary>
         private const string PROTOTYPES_DIR = "Prototypes";
@@ -41,7 +41,7 @@ namespace BS3D.Tools.LevelGen
                 if (plain.Length > 1) Console.WriteLine($"More than one output directory: {string.Join(", ", plain)}.");
                 Console.WriteLine("Usage: LevelGen [<output dir>] [--sag[=<name,...>]] [--sagfile=<file,...>] [--clear]"
                     + " [--clearfile=<file,...>] [--arrival] [--arrivalfile=<file,...>] [--cuts] [--drops[=levels]]"
-                    + " [--play[=<name,...>]] [--playfile=<file,...>] [--person[=<name,...>]] [--personfile=<file,...>] [--pressure=<shots>,<step>] [--deals=<n>] [--softness=<Hz>[:<damping>]]");
+                    + " [--play[=<name,...>]] [--playfile=<file,...>] [--person[=<name,...>]] [--personfile=<file,...>] [--pressure=<shots>,<step>] [--deals=<n>] [--from=<n>] [--softness=<Hz>[:<damping>]]");
                 return 2;
             }
 
@@ -200,6 +200,17 @@ namespace BS3D.Tools.LevelGen
                     return 2;
                 }
 
+                //A LEVEL TUNED ON THE FIRST DEALS IS JUDGED ON OTHERS (#1389): the best of ten variants is partly the one those
+                //deals happened to suit, so `--from=` skips that many
+                int from = 0;
+                string fromArg = args.FirstOrDefault(a => a.StartsWith("--from=", StringComparison.Ordinal));
+
+                if (fromArg != null && (!int.TryParse(fromArg["--from=".Length..], out from) || from < 0 || from > int.MaxValue - deals))
+                {
+                    Console.WriteLine($"'{fromArg}' is not a count of deals to skip: a whole number from 0.");
+                    return 2;
+                }
+
                 (int, int)? pressure = null;
                 string[] pressureArg = ListAfter(args, "--pressure=");
 
@@ -216,7 +227,8 @@ namespace BS3D.Tools.LevelGen
                 }
 
                 if (person) PersonProbe.PrintLegend(); else PlayProbe.PrintLegend(deals);
-                Action<PlayProbe.Subject> row = person ? level => PersonProbe.PlayRow(level, deals) : level => PlayProbe.PlayRow(level, deals);
+                if (from > 0) Console.WriteLine($"    the first {from} deals skipped: these are deals {from + 1} to {from + deals}");
+                Action<PlayProbe.Subject> row = person ? level => PersonProbe.PlayRow(level, deals, from) : level => PlayProbe.PlayRow(level, deals, from);
 
                 if (playFiles.Length > 0)
                 {
@@ -565,18 +577,19 @@ namespace BS3D.Tools.LevelGen
             //(#257): the sandbags and the juggling balls' cores pour out when what holds them is cut. Between the
             //Nebula and the Eruption since 2026-10-05: the bright tent between the void and the volcano, a breather of
             //small hanging pieces between two heavy chapters - see CampaignSet.BLOCKS. The order ramps by how much a player holds at once: two hoops woven
-            //through one another, a cloth under a drum, five balls on chains, four sails round an empty middle, a ball on eight cords, sandbags on a beam, a deck between
-            //towers, a stack of plates, a net on eight posts, and the tent itself.
+            //through one another, a cloth under a drum, five balls on chains, four sails round an empty middle, a ball on eight cords, sandbags on a beam, a ribbon slung
+            //on strings, a stack of plates, a net on eight posts, and the tent itself.
             //BEING REDRAWN to the length target (#1389). Drape, in Hammock's place, stands second: the owner put it near the
             //start (2026-12-23), and a cloth that folds is an idea new to the chapter. Bellows, in Chandelier's place, stands in
             //the second half by his word of the same day: it is one of the longer ones. Maypole, in Bunting's, stands fifth: around
             //the middle, his word again. Twine, in Tightrope's, opens it and Whirligig, in Trapeze's, stands fourth (2026-12-24): the one
-            //"an easier level, near the start", the other "at the end of the first half". The rest keep the old ramp until
+            //"an easier level, near the start", the other "at the end of the first half". Harp, in Footbridge's,
+            //stands seventh, in the harder half it was drawn for (2026-12-25). The rest keep the old ramp until
             //their own redraws; the chapter's order is proposed whole at the end, as the Cavern's was.
             Design[] bigtop =
             {
                 Twine(), Drape(), Juggler(), Whirligig(), Maypole(),
-                Sandbags(), Footbridge(), Bellows(), SafetyNet(), BigTopTent(),
+                Sandbags(), Harp(), Bellows(), SafetyNet(), BigTopTent(),
             };
 
             Design[] mirage =

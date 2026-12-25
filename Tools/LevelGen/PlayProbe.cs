@@ -166,8 +166,11 @@ namespace BS3D.Tools.LevelGen
             Console.WriteLine($"  {"#",3} {"level",-12} {"block",-15} {"balls",5} {"col",3} {"grp",3}  {"clr",3} {"sag",3} {"out",3}  {"shots",5} {"[min-max]",9} {"x",4}  {"nowhere",7} {"hidden",6} {"top",4}  {"line",5} {"calls",5} {"swing",5} {"swings",6} {"haul",5} {"tail",5}  flags");
         }
 
-        /// <summary>One level played <paramref name="deals"/> times under the pressures given, and its line of the table.</summary>
-        internal static void PlayRow(Subject level, int deals)
+        /// <summary>
+        /// One level played <paramref name="deals"/> times under the pressures given, after the first <paramref name="from"/>
+        /// deals, and its line of the table.
+        /// </summary>
+        internal static void PlayRow(Subject level, int deals, int from)
         {
             (string number, string name, string block, string path, int budget, int ceilingStep) = level;
             CultureInfo plain = CultureInfo.InvariantCulture;
@@ -189,7 +192,7 @@ namespace BS3D.Tools.LevelGen
                 for (int deal = 0; deal < deals; deal++)
                 {
                     logs[deal] = new SagProbe.PlayLog();
-                    runs[deal] = SagProbe.PlayLogged(path, budget, ceilingStep, deal + 1, logs[deal]);
+                    runs[deal] = SagProbe.PlayLogged(path, budget, ceilingStep, from + deal + 1, logs[deal]);
                 }
             }
             finally

@@ -104,14 +104,29 @@ float2 OutputSize;    //back-buffer pixels: one grain per OUTPUT pixel, whatever
 //the read altogether.
 float DisplayReferred;
 
-//THE TITLE'S VEIL (#1376): a soft ellipse of one colour mixed into the MAPPED frame, under the display-referred layer, so
+//THE TITLE'S VEIL (#1376): a soft shape of one colour mixed into the MAPPED frame, under the display-referred layer, so
 //the Game's 3D title stands on a blurred hint of a backdrop rather than on whatever the scene has behind it. Written as the
 //picture, as the title is (display-linear): a share of light mixed into a bright sky would vanish in the curve's
-//shoulder, and the bright scenes are where the title needs it most. Its weight is TitleVeilColour.a times exp(-d^2), d the
-//pixel's distance from TitleVeil.xy (uv) in radii, TitleVeil.zw being one over the radius on each axis. A zero strength
-//(every frame without the title, and every other executable) skips it.
+//shoulder, and the bright scenes are where the title needs it most. Its weight is TitleVeilColour.a times the shape's own
+//(#1433), read from a small texture stretched over the rectangle TitleVeil.zw reaches either way of TitleVeil.xy (uv; zw is
+//one over the reach). The texture holds the weight's square root, since the mix is in linear light and a step of 8 bits over
+//black would show as bands; it is zero along its edge, which the clamp carries over the rest of the frame. The glare is
+//laid over the veil as it is over the title (PictureUnderGlare): the veil replaces the scene's share of a pixel, not the
+//light in front of it, so the sun's shafts cross it unweakened however strong it is. A zero strength (every frame without
+//the title, and every other executable) skips it.
 float4 TitleVeil;
 float4 TitleVeilColour;
+
+texture TitleVeilShape;
+sampler2D TitleVeilSampler = sampler_state
+{
+    Texture = <TitleVeilShape>;
+    MinFilter = Linear;
+    MagFilter = Linear;
+    MipFilter = None;
+    AddressU = Clamp;
+    AddressV = Clamp;
+};
 
 //Underwater tint. When the camera dips below the sea surface the whole frame is pulled into a blue-green
 //murk so it reads as being submerged rather than showing the world unchanged with a water plane cutting
@@ -483,6 +498,15 @@ float4 SampleSceneWithAlpha(float2 uv)
     return scene;
 }
 
+//The glare over a colour that is the picture itself (the title's letters, the veil they stand on): mapped on its own and
+//added, so a halo or a shaft of the sun crosses it as brightly as it crosses the scene beside it
+float3 PictureUnderGlare(float3 picture, float2 uv)
+{
+    float3 glare = tex2Dlod(GlareSampler, float4(uv, 0, 0)).rgb * GlareIntensity;
+
+    return saturate(picture + ACESFilmic(glare * Exposure));
+}
+
 float4 MainPS(VertexShaderOutput input) : COLOR
 {
     float3 color = ResolveLinear(input.TexCoord);
@@ -496,7 +520,8 @@ float4 MainPS(VertexShaderOutput input) : COLOR
     if (TitleVeilColour.a > 0.0)
     {
         float2 d = (input.TexCoord - TitleVeil.xy) * TitleVeil.zw;
-        mapped = lerp(mapped, TitleVeilColour.rgb, TitleVeilColour.a * exp(-dot(d, d)));
+        float shape = tex2Dlod(TitleVeilSampler, float4(d * 0.5 + 0.5, 0, 0)).r;
+        mapped = lerp(mapped, PictureUnderGlare(TitleVeilColour.rgb, input.TexCoord), TitleVeilColour.a * shape * shape);
     }
 
     //The grain, on the tonemapped value (see the uniforms). The seed's fraction shifts the hash lattice
@@ -516,10 +541,7 @@ float4 MainPS(VertexShaderOutput input) : COLOR
         [branch]
         if (cover > 0.0)
         {
-            float3 glare = tex2Dlod(GlareSampler, float4(input.TexCoord, 0, 0)).rgb * GlareIntensity;
-            float3 title = saturate(layer.rgb + ACESFilmic(glare * Exposure));
-
-            mapped = lerp(mapped, title, cover);
+            mapped = lerp(mapped, PictureUnderGlare(layer.rgb, input.TexCoord), cover);
         }
     }
 

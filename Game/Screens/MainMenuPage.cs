@@ -69,6 +69,7 @@ namespace BS3D.Screens
         //the words stand on their own soft shadow (#1423). See BS3DGame.MENU_FRONT_BUTTON.
         internal override IBrush EntryRestBrush => BS3DGame.MENU_FRONT_BUTTON_BRUSH;
         internal override bool PromptBesideEntries => true;
+        internal override float WordmarkPresence => 1f;
 
         protected override Widget BuildTree()
         {

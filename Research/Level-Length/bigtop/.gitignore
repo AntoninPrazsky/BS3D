@@ -1,0 +1,9 @@
+# What the tools write while they work
+caps/
+locks/
+ud/
+__pycache__/
+*.pkl
+*.sketch.png
+designs/w-*/
+designs/ws/

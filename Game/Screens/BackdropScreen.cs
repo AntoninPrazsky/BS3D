@@ -754,7 +754,7 @@ namespace BS3D.Screens
         private float ExcursionSeconds => ApproachSeconds + CloseSeconds + RetreatSeconds;
         private float CycleSeconds => _wideSeconds + ExcursionSeconds;
 
-        //How small the 3D title gets while the flight is in among the balls (its `presence` floor, #261):
+        //How small the 3D title gets while the flight is in among the balls (its `aside` floor, #261):
         //not away to nothing — the owner's ruling on the first version was that it should stay, small, in
         //its corner — but to a third of its size, where it reads as a modest corner mark instead of the
         //frame-dominating name. It began as a depth answer - a ball nearer the lens than the block's 7-unit
@@ -1917,7 +1917,7 @@ namespace BS3D.Screens
         }
 
         /// <summary>
-        /// The game's name in 3D (#248), on the main menu and nowhere else — handed to
+        /// The game's name in 3D (#248), over the main menu and Extras and under no other page (#1432) — handed to
         /// <see cref="BS3DGame.FinishSceneDraw"/> as the frame's on-top slot (#600) and cached in
         /// <see cref="_drawWordmark"/>, so the hand-over allocates nothing per frame.
         /// </summary>
@@ -1933,13 +1933,17 @@ namespace BS3D.Screens
         /// never runs. The glass's bent copy of the frame (#541) is taken before it, so the pane cannot bend the
         /// letters into itself; and the front end runs no velocity pass, so no motion blur is smeared over it.
         /// <para>
-        /// <b>The gate is one test here rather than a call from the page</b>, and that is a correctness point,
-        /// not a preference: Screen.Enter and Screen.Leave are raised on a PUSH and a POP only, and every other
-        /// front-end page (Settings, Scene, About, the level picker) is pushed OVER the main menu without
-        /// popping it — so a Present/Hide pair in MainMenuPage would leave the title standing behind all four
-        /// of them. Being covered is not signalled at all: CoveredChanged goes only to the screen that ends up
-        /// on top (its doc, #585), and this screen is never that while a page stands. One test against the
-        /// active page needs no page to opt in and cannot be forgotten by a page added later. And it is in the
+        /// <b>The gate is one question put to the active page rather than a call from the page</b>, and that is a
+        /// correctness point, not a preference: Screen.Enter and Screen.Leave are raised on a PUSH and a POP only,
+        /// and every other front-end page (Settings, Scene, About, the level picker, Extras) is pushed OVER the main
+        /// menu without popping it — so a Present/Hide pair in MainMenuPage would leave the title standing behind
+        /// all of them. Being covered is not signalled at all: CoveredChanged goes only to the screen that ends up
+        /// on top (its doc, #585), and this screen is never that while a page stands. So
+        /// <see cref="MenuPage.WordmarkPresence"/> is asked of whatever is active each frame: nothing by default, so a
+        /// page added later shows no title, and whole on the two pages that wear the front end's composition (the
+        /// main menu and Extras). Between those two nothing moves: the block is solved off the camera and the wall
+        /// clock, never off the page, and the stack applies a push or a pop before the next draw, so there is no
+        /// frame without a page on top. And the gate is in the
         /// front end's own screen rather than in the host, where the fireworks, the confetti and the cup are
         /// drawn: nothing the host draws is front-end-only (which is why <c>celebrate</c> and <c>confetti</c>
         /// work as front-end test levers at all), while this screen is not reached once a session is on the
@@ -1951,8 +1955,8 @@ namespace BS3D.Screens
         /// into it, then flying to the corner as the menu arrived; the owner ruled that out, and for a while the
         /// splash held its logo on black and cut to a menu this title already stood in. Since #621 the splash
         /// fades into the menu, and this title grows in about its corner over the leg the picture fades out on —
-        /// the splash says how far (<see cref="SplashPage.WordmarkPresence"/>), and it multiplies the flight's
-        /// own presence below, which is one there. Held at zero before that leg, because the flat logo and the
+        /// the splash says how far (<see cref="SplashPage.WordmarkPresence"/>, the page's own answer), and it
+        /// multiplies the flight's own presence below, which is one there. Held at zero before that leg, because the flat logo and the
         /// block at full strength together read as one garbled word.
         /// </para>
         /// <para>
@@ -1963,12 +1967,7 @@ namespace BS3D.Screens
         /// </remarks>
         private void DrawWordmark()
         {
-            float arrival = Manager?.Active switch
-            {
-                MainMenuPage => 1f,
-                SplashPage splash => splash.WordmarkPresence,
-                _ => 0f,
-            };
+            float arrival = (Manager?.Active as MenuPage)?.WordmarkPresence ?? 0f;
 
             //Zero is skipped inside Draw (MIN_PRESENCE), so the legs of the splash before the hand-over cost nothing
             //The logo build writes display-referred colour, which the resolve has to be told of (#929), with the veil it stands
@@ -1976,7 +1975,7 @@ namespace BS3D.Screens
             if (arrival > 0f
                 && Game.TitleWordmark != null
                 && Game.TitleWordmark.Draw(Game.Camera, Game.WallClock,
-                    presence: arrival * MathHelper.Lerp(1f, WORDMARK_ASIDE_SCALE, Closeness(_flightClock))))
+                    presence: arrival, aside: MathHelper.Lerp(1f, WORDMARK_ASIDE_SCALE, Closeness(_flightClock))))
                 Game.MarkDisplayReferredLayer(Game.TitleWordmark.Veil);
         }
     }

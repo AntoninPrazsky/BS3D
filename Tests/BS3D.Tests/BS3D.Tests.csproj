@@ -200,6 +200,8 @@
     <Compile Include="..\..\Game\Effects\CityIntroShots.cs" />
     <Compile Include="..\..\Game\Effects\CitySwing.cs" />
     <Compile Include="..\..\Game\Effects\IntroLanding.cs" />
+    <!--The shape of the veil behind the menu's logo (#1433): a weight per texel, no device.-->
+    <Compile Include="..\..\Game\Effects\VeilShape.cs" />
     <!--The desert's scorpion home (#1110): the take-off from its scorpion onto the pose, over the desert's height mirror.-->
     <Compile Include="..\..\Game\Effects\DesertLanding.cs" />
     <!--The meadow's prologue (#893): the ground and solids a lens is held against, and the bench and bale orbits over the
@@ -316,6 +318,17 @@
     <Compile Include="..\..\Game\Screens\GunPass.cs" />
     <Compile Include="..\..\Game\Screens\GlassPass.cs" />
     <Compile Include="..\..\Game\Screens\ExcursionBag.cs" />
+  </ItemGroup>
+
+  <!--The launch words and what each does to an attempt (#1440): the game's parser, the session's test options and the
+      attempt with its marks, no device. PlayChangingWordsTests parses a word and reads the mark it leaves, and stands in for
+      the three names of the game's the parser reaches that need one.-->
+  <ItemGroup>
+    <Compile Include="..\..\Game\LaunchOptions.cs" />
+    <Compile Include="..\..\Game\PlayChangingWords.cs" />
+    <Compile Include="..\..\Game\ScriptedPlay.cs" />
+    <Compile Include="..\..\Game\Screens\SessionTestOptions.cs" />
+    <Compile Include="..\..\Game\Screens\LevelRun.cs" />
   </ItemGroup>
 
   <!--The map editor's key help (#1209): what it says and where it goes in a window of any size, strings and arithmetic

@@ -473,12 +473,6 @@ namespace Prazsky.Core.Render
         /// <summary>Neon window brightness, well over the glare threshold so each lit sign blooms.</summary>
         public float WindowBrightness { get; set; } = 0.9f;
 
-        /// <summary>
-        /// The share of lit windows that buzz like a tired neon tube, 5 to 14 times a second (#619: one in seven
-        /// until the owner's "the buzzing is fine, it should just do fewer windows" — one in twenty now).
-        /// </summary>
-        public float WindowBuzzFraction { get; set; } = 0.05f;
-
         /// <summary>Number of alternating magenta/cyan point lights ringing the island.</summary>
         public int LightCount { get; set; } = 6;
 

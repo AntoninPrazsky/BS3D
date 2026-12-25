@@ -3,6 +3,7 @@ using Prazsky.BS3D.GameStructure;
 using Prazsky.BS3D.Levels;
 using Prazsky.BS3D.Scoring;
 using System;
+using System.Linq;
 
 namespace BS3D.Screens
 {
@@ -188,6 +189,12 @@ namespace BS3D.Screens
         internal bool TestingWind { get; set; }
 
         /// <summary>
+        /// The launch words this attempt is played under that change what is played and have no mark of their own here, as the
+        /// run log names them (<see cref="PlayChangingWords"/>, #1440), or null for none.
+        /// </summary>
+        internal string ChangedByWords { get; set; }
+
+        /// <summary>
         /// Whether the level is one of the Extras chapters' (#1387): an unfinished level that is no part of the game. Said
         /// once, as the level is built (<c>GameplayScreen.BuildLevel</c>), and everything a session asks about it reads this:
         /// nothing of it leaves the machine, not its start, its ending, its leaving nor a clear sent late
@@ -200,7 +207,47 @@ namespace BS3D.Screens
         /// Whether nothing of this attempt goes to the online boards or the online play counts: it was not the game as dealt,
         /// or the level is on no board (<see cref="OffTheBoards"/>).
         /// </summary>
-        internal bool KeptOffline => DebugKindLoaded || OpenedShort || OtherPressure || TestingWind || OffTheBoards;
+        internal bool KeptOffline =>
+            DebugKindLoaded || OpenedShort || OtherPressure || TestingWind || ChangedByWords != null || OffTheBoards;
+
+        /// <summary>What of the attempt's own kept it from being the game as dealt, as the run log says it; empty for nothing.</summary>
+        internal string NotAsDealt => string.Join(", ", new[]
+        {
+            DebugKindLoaded ? "the debug row" : null,
+            OpenedShort ? "shotsleft=" : null,
+            OtherPressure ? "pressure=" : null,
+            TestingWind ? "wind=" : null,
+            ChangedByWords,
+        }.Where(mark => mark != null));
+
+        /// <summary>
+        /// Marks what the command line makes of this attempt, before anything reads it: its start is the first thing that would
+        /// otherwise leave the machine. The benchmark's play is not marked (<see cref="Benchmark"/> is set first), whatever of
+        /// these words reaches it: it writes no save, no play count and no board. <c>shotsleft=</c> marks where it takes the balls (<see cref="OpenShort"/>).
+        /// </summary>
+        internal void MarkFromLaunch(SessionTestOptions test)
+        {
+            if (Benchmark) return;
+
+            OtherPressure = test.Pressure != null;
+            TestingWind = test.WindScale > 0f;
+            ChangedByWords = test.PlayChangedBy;
+        }
+
+        /// <summary>
+        /// <c>shotsleft=</c> (#1292): counts balls as fired that nobody fired, until <paramref name="shotsLeft"/> are left of
+        /// the budget, and marks the attempt if it took any. Once <see cref="Score"/> is the level's.
+        /// </summary>
+        internal void OpenShort(int? shotsLeft)
+        {
+            if (Benchmark || shotsLeft is not int left) return;
+
+            while (Score.ShotsRemaining > left)
+            {
+                Score.Shot();
+                OpenedShort = true;
+            }
+        }
 
         /// <summary>
         /// Whether this attempt is the benchmark's play (#1018, <c>GameplayScreen.BuildBenchmarkLevel</c>): a level played by
