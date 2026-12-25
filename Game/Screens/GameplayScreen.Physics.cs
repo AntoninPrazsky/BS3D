@@ -167,6 +167,10 @@ namespace BS3D.Screens
 
             _scenery?.Remove();
             BuildSceneColliders();
+
+            //Played from here on without the scene's roof, which is not the level as dealt (#1441). Never taken back: a roof
+            //turned on again does not undo the shots fired without it. Once the level is over nothing more is played
+            if (Game.SceneryTurnedOff && !LevelOver) _run.SceneryOff = true;
         }
 
         /// <summary>
@@ -259,16 +263,16 @@ namespace BS3D.Screens
 
                 _world.Step(PHYSICS_TIMESTEP, _processContacts);
 
-                //The shots the scenery stopped in that step (#1344), each the miss a shot on the stone is. A roof stands over
-                //the island (the big top's canvas, the cavern's vault), where no escape has decided the shot yet, and a ball
-                //brought exactly into touch under it may never make the contact the handler waits for: measured, three
-                //shots in five fired up at the canvas were still undecided three seconds on. After the step, so a shot that
-                //landed on the cluster in it is the cluster's; OnShotSpent's own rule holds it once the level is over
+                //The shots the scenery stopped in that step (#1344), each the miss a shot on the stone is: a ball brought exactly
+                //into touch, under a roof above all, may never make the contact the handler waits for (measured, three shots in
+                //five fired up at the big top's canvas). A shot up at either roof there is now left the island's area over the
+                //glass first and was decided there (#1441); this holds what stands lower inside the area. After the step, so a
+                //shot that landed on the cluster in it is the cluster's; OnShotSpent's own rule holds it once the level is over
                 if (_scenery != null)
                     for (int struck = _scenery.DecideStruck(_world); struck > 0; struck--) OnShotSpent();
 
-                //And the shots that left the island in it (#230, #1325). By the step and not by the frame (#1344): a tower
-                //stands fifteen units past where an escape is decided, a long frame's flight, and which of the two a frame
+                //And the shots that left the island's area in it (#230, #1325, #1441). By the step and not by the frame (#1344):
+                //a tower stands fifteen units past where an escape is decided, a long frame's flight, and which of the two a frame
                 //saw first (the shot out past the island, or already spent on the tower) must not be what counts it
                 WatchForEscapes();
 

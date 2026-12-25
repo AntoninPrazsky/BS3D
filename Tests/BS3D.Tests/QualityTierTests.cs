@@ -194,7 +194,8 @@ namespace BS3D.Tests
             Assert.True(GameSettings.ChoosesPotato(path));
         }
 
-        /// <summary>The Scenery row (#808): absent from the file while on, stored as false when off, and read back so.</summary>
+        /// <summary>A dev build's Scenery row (#808, #1441): absent from the file while on, stored as false when off, and read back so.
+        /// What each build makes of the stored answer is <c>SceneryRowTests</c>'.</summary>
         [Fact]
         public void SceneryOffIsStoredAndOnIsTheDefault()
         {

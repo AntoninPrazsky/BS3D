@@ -13,15 +13,15 @@ namespace BS3D.Tests
     /// <summary>
     /// #1325, the owner's note of 2026-12-06: a shot fired past the map did not break the streak when it missed, and "STREAK
     /// LOST" came later at a moment he had fired nothing. A miss was decided only at the kill plane, which a shot that misses
-    /// everything reaches many seconds after it was fired; the Game now decides it where the shot escapes the arena (out past
-    /// the island and flying outward, <c>GameplayScreen.WatchForEscapes</c>), through <see cref="PhysicsWorld.DecideMiss"/>.
+    /// everything reaches many seconds after it was fired; the Game now decides it where the shot leaves the island's area (out
+    /// past the island or up over the glass, <see cref="IslandArea"/>, asked by <c>GameplayScreen.WatchForEscapes</c>), through
+    /// <see cref="PhysicsWorld.DecideMiss"/>. What the area is and that it takes no shot that lands is <c>IslandAreaTests</c>'.
     /// Shots fired through the real simulation beside a hung level, at the gun's speed, timed to both.
     /// </summary>
     public class MissDecisionTests(ITestOutputHelper output)
     {
-        //The Game's own figures: the kill plane (GameplayScreen.KILL_PLANE_Y) and where an escape is (WatchForEscapes)
+        //The Game's own figure: the kill plane (GameplayScreen.KILL_PLANE_Y)
         private const float KILL_PLANE_Y = -42f;
-        private const float ESCAPE_RADIUS = ArenaIsland.RADIUS + 3f;
 
         /// <summary>
         /// A shot fired beside the cluster from the gun's orbit, at three elevations: it escapes the arena within two seconds,
@@ -55,7 +55,7 @@ namespace BS3D.Tests
                 Assert.True(rig.LastLanding == null, "the shot meant to miss landed in the cluster");
 
                 System.Numerics.Vector3 at = shot.BallReference.Pose.Position, moving = shot.BallReference.Velocity.Linear;
-                if (float.IsNaN(escaped) && at.X * at.X + at.Z * at.Z >= ESCAPE_RADIUS * ESCAPE_RADIUS && at.X * moving.X + at.Z * moving.Z > 0f)
+                if (float.IsNaN(escaped) && IslandArea.HasLeft(at, moving, rig.Hung.Ceiling.Pose.Position.Y))
                 {
                     escaped = step * HungLevel.TIMESTEP;
                     Assert.True(rig.Hung.World.DecideMiss(shot.BallReference), "the escaping shot was no longer listening");
@@ -67,7 +67,8 @@ namespace BS3D.Tests
             output.WriteLine(string.Create(CultureInfo.InvariantCulture,
                 $"{elevation} degrees: escaped after {escaped:0.00} s, reached the kill plane after {killed:0.0} s"));
 
-            //Measured: 20 degrees escaped after 0.23 s and reached the kill plane after 14.5 s, 70 degrees 0.61 and 38.5; at 45
+            //Measured: 20 degrees left past the radius after 0.23 s and reached the kill plane after 14.5 s, 70 degrees left over
+            //the glass after 0.09 (it passed the radius after 0.61) and reached the plane after 38.5; at 45
             //it struck the glass first and fell, 0.41 and 3.1
             Assert.True(escaped <= 2f, $"the shot escaped only after {escaped:0.00} s");
             Assert.True(killed > escaped + 2f, $"the shot reached the kill plane after {killed:0.0} s, no later than it escaped");

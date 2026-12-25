@@ -189,6 +189,13 @@ namespace BS3D.Screens
         internal bool TestingWind { get; set; }
 
         /// <summary>
+        /// Whether a dev build's Scenery row had the scenery off while this attempt was played, at its start or at any step since
+        /// (#1441, <see cref="SceneryRow"/>): no scene collider stands then, the roof over the island in the Big Top and the Cavern
+        /// among them, which is what <c>nocolliders</c> is marked for. Never in a release, which draws the scenery whatever is stored.
+        /// </summary>
+        internal bool SceneryOff { get; set; }
+
+        /// <summary>
         /// The launch words this attempt is played under that change what is played and have no mark of their own here, as the
         /// run log names them (<see cref="PlayChangingWords"/>, #1440), or null for none.
         /// </summary>
@@ -208,7 +215,7 @@ namespace BS3D.Screens
         /// or the level is on no board (<see cref="OffTheBoards"/>).
         /// </summary>
         internal bool KeptOffline =>
-            DebugKindLoaded || OpenedShort || OtherPressure || TestingWind || ChangedByWords != null || OffTheBoards;
+            DebugKindLoaded || OpenedShort || OtherPressure || TestingWind || SceneryOff || ChangedByWords != null || OffTheBoards;
 
         /// <summary>What of the attempt's own kept it from being the game as dealt, as the run log says it; empty for nothing.</summary>
         internal string NotAsDealt => string.Join(", ", new[]
@@ -217,6 +224,7 @@ namespace BS3D.Screens
             OpenedShort ? "shotsleft=" : null,
             OtherPressure ? "pressure=" : null,
             TestingWind ? "wind=" : null,
+            SceneryOff ? "the scenery turned off" : null,
             ChangedByWords,
         }.Where(mark => mark != null));
 
