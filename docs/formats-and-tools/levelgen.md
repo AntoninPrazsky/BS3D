@@ -8,7 +8,8 @@ Part of [Formats and tools](../formats-and-tools.md).
 dotnet run --project Tools\LevelGen\LevelGen.csproj [output directory]
     [--sag[=<name,...>]] [--sagfile=<file,...>] [--clear] [--clearfile=<file,...>]
     [--arrival] [--arrivalfile=<file,...>] [--cuts] [--drops[=levels]]
-    [--play[=<name,...>]] [--playfile=<file,...>] [--deals=<n>]
+    [--play[=<name,...>]] [--playfile=<file,...>] [--person[=<name,...>]] [--personfile=<file,...>]
+    [--pressure=<shots>,<step>] [--deals=<n>] [--from=<n>]
     [--softness=<Hz>[:<damping>]] [--wind=<acceleration>]
 ```
 
