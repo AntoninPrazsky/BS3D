@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-25 — #1434 úvod Pouště ukazuje pyramidy hned a z větší dálky — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
+
+- Hotovo a na mainu (`d6b2fb79`), čeká na oko: první záběr úvodu má pyramidy v dálce vedle ostrova, pohled na ně je z 590 až 570 jednotek širším objektivem, obě celé.
+- majitel: paprsky v Poušti jsou dobré (slunce 17/180, síla 1,1 se nemění); první záběr má pyramidy ukázat, aby další nebyl překvapení, a kamera má být od pyramid dál.
+- ⚠ Dál od pyramid to bez ztráty nejde: pravá pyramida přestane krýt kotouč a paprsky zmizí; se sluncem za hranou velké zase světlo padá na pravou (`docs/scenes/desert.md`).
+- Mraky v prvních vteřinách úvodu nejsou chyba: je to osmivteřinový přechod oblohy (#411).
+- Otevřené: verdikt oka #1434 (stránka https://claude.ai/artifact/Ee3ZkKHbg6wJTaKCRucNxF); zkušební skripty jsou jen v `C:\BS3D-wt\scratch-shafts` na tomto stroji; Hory #1442.
+
 ## 2026-12-25 — #1441 #1434 #1433 Scenery jen v dev sestavení, oblast ostrova i nahoru, Poušť podle verdiktu — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
 
 - Hotovo a na mainu: řádek Scenery je jen v dev sestavení a kulička, která opustila oblast ostrova (i nahoru nad sklo), se už nepřichytí (`98efff17`, #1441 zavřeno); Poušť má slunce za clusterem a paprsky síly 1,1 (`4881ef22`). #1433 zavřeno na OK majitele.
