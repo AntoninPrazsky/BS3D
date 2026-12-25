@@ -14,7 +14,7 @@ namespace Prazsky.Core.Render
     /// <b>The figures are Giza's, compressed.</b> The sizes are the real ones at <see cref="SIZE_SCALE"/> units a metre (Khufu 139
     /// metres tall today and 230 across), and the plan is the real one - the three on their diagonal from north-east to south-
     /// west, sides on the compass, the queens east of Khufu and south of Menkaure - drawn in tighter by
-    /// <see cref="SPACING_SCALE"/>, so the whole group stands inside the dunes' grid (<c>DesertBackdrop</c>'s extent, 1000) with
+    /// <see cref="SPACING_SCALE"/>, so the whole group stands on the dunes' far ring (<c>DesertBackdrop.RING_AT_EVERY_TIER</c>), with
     /// Khufu <see cref="NEAREST"/> out and the rest receding behind it, as the photographs from the plateau's edge show them.
     /// </para>
     /// <para>
@@ -69,17 +69,19 @@ namespace Prazsky.Core.Render
         private readonly VertexBuffer _vertices;
         private readonly int _triangles;
 
-        //The far fade the dunes end in, and the dunes' grid extent it is stated for: the foot of a pyramid fades as the
-        //sand round it does (#1111)
+        //The far fade the dunes end in, and the dunes' grid extent and ring rule it is stated for: the foot of a pyramid fades
+        //as the sand round it does (#1111), at every tier (#1424)
         private readonly FarField _farField;
         private readonly float _duneExtent;
+        private readonly bool _duneRingAtEveryTier;
 
         public Pyramids(GraphicsDevice graphicsDevice, ContentManager content, DesertSceneConfig config, FarField farField,
-            float duneExtent)
+            float duneExtent, bool duneRingAtEveryTier)
         {
             _graphicsDevice = graphicsDevice;
             _farField = farField;
             _duneExtent = duneExtent;
+            _duneRingAtEveryTier = duneRingAtEveryTier;
             _effect = content.Load<Effect>("Shaders/Pyramid");
             _view = _effect.Parameters["View"];
             _projection = _effect.Parameters["Projection"];
@@ -208,7 +210,7 @@ namespace Prazsky.Core.Render
             _sunColor.SetValue(frame.SunColor);
             _zenith.SetValue(frame.ZenithLinear);
             _horizon.SetValue(frame.HorizonLinear);
-            _farField.Begin(_effect, frame, _duneExtent);
+            _farField.Begin(_effect, frame, _duneExtent, ringAtEveryTier: _duneRingAtEveryTier);
 
             BlendState blend = _graphicsDevice.BlendState;
             DepthStencilState depth = _graphicsDevice.DepthStencilState;

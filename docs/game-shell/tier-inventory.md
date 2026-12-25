@@ -4,7 +4,7 @@ Part of [The game: shell](../game-shell.md). The preset table and how a tier is 
 
 A tier is one value (`BS3DGame._quality`), one row of `QualityPreset.Presets` and one derived rule, `QualityLevels.DropsSceneDetail` (`Low` and `Potato`); `BS3DGame.ApplyQuality` writes them out. **Potato is not a lower row but another renderer**, chosen when the process starts (`BS3DGame.PotatoPath`): it has no shadows, no glare and none of the other passes of `PostProcessPipeline`, and draws the scenes in its own simplified form (`PotatoBackdrop.For`). A phone starts at `Medium` and has no `Ultra`, its `High` runs without supersampling and without what is marked *not on a phone*, and no tier of it takes multisamples (`PhoneTiers`, `GraphicsSupport`). **A change to what a tier draws changes this table in the same commit.**
 
-In three steps of the desktop: `Medium` adds to `Low` the full scene programs, the sun's shadows, the country out to the horizon, tufts and leaves, the glass ceiling's refraction, motion blur and window frames; `High` adds supersampling, the fine models and planting, the meadow's insects, clouds as volumes, the cities' window reflections and worn metal; `Ultra` adds only a shadow map twice the size and detailed trees farther from the lens.
+In three steps of the desktop: `Medium` adds to `Low` the full scene programs, the sun's shadows, the country out to the horizon (the Desert and the Outback have it at `Low` too), tufts and leaves, the glass ceiling's refraction, motion blur and window frames; `High` adds supersampling, the fine models and planting, the meadow's insects, clouds as volumes, the cities' window reflections and worn metal; `Ultra` adds only a shadow map twice the size and detailed trees farther from the lens.
 
 ## The switches
 
@@ -71,8 +71,8 @@ The same on every tier: where the trees, shrubs, fences and stones stand; the pa
 | **LIVING:** beetles (14) and scorpions (6) | no | coarse models | coarse models | fine jointed models | as High | `DesertBackdrop.DrawBlended`, `DesertCritters.Draw` |
 | their shadows, burrows, puffs of sand and prints | no | yes | yes | yes | yes | `DesertCritters.Draw` |
 | flock of birds (9) | no | yes | yes | yes | yes | `DesertBackdrop.DrawBlended` |
-| **PROPS:** pyramids | flat faces, no blocks | yes, the foot fading into the sky | full | full | full | `Pyramids.Draw`, `FarField.FarRingDrawn`, `PotatoBackdrop.Desert` |
-| **TERRAIN:** far dunes | yes, coarse | no, the sand ends inside the near grid | yes | yes | yes | `FarField.FarRingDrawn`, `PotatoBackdrop.Desert` |
+| **PROPS:** pyramids | flat faces, no blocks | yes | yes | yes | yes | `Pyramids.Draw`, `PotatoBackdrop.Desert` |
+| **TERRAIN:** far dunes | yes, coarse | yes | yes | yes | yes | `TerrainPass.RingAtEveryTier`, `PotatoBackdrop.Desert` |
 | ripples, grains, glint and dust of the sand | two shades | yes | yes | yes | yes | `DesertBackdrop.Draw` |
 | **LIGHT:** shadows of the island, the cluster and the cannon | no | no | map of at most 2048 | as authored | authored × 2 | `SceneRenderer.DrawShadowMaps` |
 | dunes mirrored in the beach balls | no | yes | yes | yes | yes | `BallRenderSet.ApplyScene` |
@@ -81,7 +81,7 @@ The same on every tier: where the trees, shrubs, fences and stones stand; the pa
 
 The same on every tier: the shape of the near dunes (a coarser mesh on Potato) and the drift of sand at the island. From `Low` to `Ultra` the sky is clear, with no clouds; Potato draws its cloud deck over the desert too.
 
-**The trap:** at `Low` the far ring is not drawn, so the far fade has to be complete inside the near grid, and the pyramids standing beyond it lose their feet in the sky.
+**The trap:** the pyramids stand past the near grid, so the far ring has to be drawn at `Low` here (`DesertBackdrop.RING_AT_EVERY_TIER`). Where it is not, the far fade is complete inside the grid, and they float over a white band of sky.
 
 ## Mountains
 
@@ -196,7 +196,7 @@ This holds in every scene unless a scene's table says otherwise.
 | look of the special balls | simplified | yes | yes | yes | yes | `InstancedModelRenderer.PotatoKindLookFor` |
 | balls fade when they sink or fall away | no | yes | yes | yes | yes | `BS3DGame.BeginSceneDraw` |
 | **SCENERY:** the scene round the arena | simplified in 14 scenes, none in 7 | yes | yes | yes | yes | `PotatoBackdrop.For` |
-| far country out to the horizon | not from this code | no (Outback only) | yes | yes | yes | `FarField.FarRingDrawn` |
+| far country out to the horizon | not from this code | no, but for Desert and Outback | yes | yes | yes | `FarField.FarRingDrawn`, `TerrainPass.RingAtEveryTier` |
 | **SKY:** the sun's disc, shadows of drifting clouds | no | yes | yes | yes | yes | `BS3DGame.BeginSceneDraw`, `BS3DGame.BeginPotatoSceneDraw` |
 | flat cloud deck | from a texture | yes | yes | yes, giving way to the volumes at the lens | as High | `CloudField.ApplyTo`, `PotatoCloudDeck` |
 | clouds as volumes (partly cloudy and cloudy skies only) | no | no | no | yes (not on a phone) | yes | `BS3DGame.CloudVolumesShown` |
@@ -221,7 +221,7 @@ The same on every tier, Potato included (there sometimes by a program of its own
 
 These are the Extras' scenes. **Potato draws nothing of Sea, Forest, Outback, Tropical, Mars, Storm and Polar ice** (`PotatoBackdrop.For` returns none): the island under a cloudy sky, so their tables have no Potato column.
 
-Across them: sun shadows from `Medium` in Savanna, City, Forest, Moon, Outback, Tropical, Volcano, Mars and Polar ice, none on any tier in Sea, Space, Dream, Storm and Grid (`SceneRenderer.DrawShadowMaps`); the far country from `Medium` in Sea, Savanna, Forest, Tropical, Volcano, Mars and Polar ice, and from `Low` in Outback (`FarField.FarRingDrawn`, `TerrainPass.RingAtEveryTier`); clouds as volumes from `High` in Sea, Savanna, Outback and Tropical (`BS3DGame.CloudVolumesShown`).
+Across them: sun shadows from `Medium` in Savanna, City, Forest, Moon, Outback, Tropical, Volcano, Mars and Polar ice, none on any tier in Sea, Space, Dream, Storm and Grid (`SceneRenderer.DrawShadowMaps`); the far country from `Medium` in Sea, Savanna, Forest, Tropical, Volcano, Mars and Polar ice, and from `Low` in Outback, as in the campaign's Desert (`FarField.FarRingDrawn`, `TerrainPass.RingAtEveryTier`); clouds as volumes from `High` in Sea, Savanna, Outback and Tropical (`BS3DGame.CloudVolumesShown`).
 
 ### Sea
 
