@@ -10,8 +10,8 @@ using Xunit;
 namespace BS3D.Tests
 {
     /// <summary>
-    /// The sun's shafts (#1340, <c>SunShafts.fx</c>, <see cref="SunShafts"/>), with no device: that they are the meadow's on a
-    /// desktop's High and Ultra alone, that a frame without them is drawn as it was, that they fade before they end as the lens
+    /// The sun's shafts (#1340, <c>SunShafts.fx</c>, <see cref="SunShafts"/>), with no device: that they are the meadow's and the
+    /// desert's (#1434) on a desktop's High and Ultra alone, that a frame without them is drawn as it was, that they fade before they end as the lens
     /// turns, and that the march reads the whole way to the sun with no hole in it. How they look is the captures' and the owner's.
     /// </summary>
     public class SunShaftsTests
@@ -166,8 +166,8 @@ namespace BS3D.Tests
 
         /// <summary>
         /// They are High and Ultra's on a desktop: the finer meshes, the field's full program, the layer's switch, and an effect
-        /// a phone never loads; no other scene answers with any, and a cloud before the sun ends them. Seen to fail with the
-        /// finer meshes' gate taken out.
+        /// a phone never loads; the meadow and the desert (#1434) answer with some and no other scene, and a cloud before the sun
+        /// ends them. Seen to fail with the finer meshes' gate taken out of either, and with the desert's answer taken out.
         /// </summary>
         [Fact]
         public void OnlyTheFinerTiersDrawTheShafts()
@@ -180,6 +180,16 @@ namespace BS3D.Tests
             Assert.Matches(@"SunShaftsFor\(in SceneFrame frame, float sunlight\) =>\s*DrawsShafts && _shafts\.Aim\(frame, sunlight\) \? _shafts : null;", backdrop);
             Assert.Matches(@"if \(GraphicsSupport\.SunShafts\)\s*_shafts = new SunShafts\(", backdrop);
             Assert.Contains("_shafts?.Dispose();", backdrop);
+
+            string desert = Repository.Code(Repository.CoreSource("DesertBackdrop.cs"));
+            Assert.Contains("private bool DrawsShafts => _shafts != null && Services.FineMeshes;", desert);
+            Assert.Matches(@"SunShaftsFor\(in SceneFrame frame, float sunlight\) =>\s*DrawsShafts && _shafts\.Aim\(frame, sunlight\) \? _shafts : null;", desert);
+            Assert.Matches(@"if \(GraphicsSupport\.SunShafts\)\s*_shafts = new SunShafts\(", desert);
+            Assert.Contains("_shafts?.Dispose();", desert);
+
+            Assert.Equal(new[] { "DesertBackdrop", "MeadowBackdrop" }, typeof(Backdrop).Assembly.GetTypes()
+                .Where(t => t.IsSubclassOf(typeof(Backdrop)) && t.GetMethod(nameof(Backdrop.SunShaftsFor)).DeclaringType == t)
+                .Select(t => t.Name).Order());
 
             Assert.Contains("public static bool SunShafts => !OperatingSystem.IsAndroid();", Repository.Code(Repository.CoreSource("GraphicsSupport.cs")));
             Assert.Contains("virtual SunShafts SunShaftsFor(in SceneFrame frame, float sunlight) => null;", Repository.Code(Repository.CoreSource("Backdrop.cs")));

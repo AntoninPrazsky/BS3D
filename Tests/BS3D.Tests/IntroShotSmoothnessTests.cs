@@ -140,11 +140,11 @@ namespace BS3D.Tests
                 ["desert: the pyramids"] = new(r => DesertIntroShots.PyramidsShot(desert, sand, FieldOfView, r), sand, DesertIntroShots.PYRAMIDS_CLEARANCE, false, true),
                 ["desert: the crest"] = new(r => DesertIntroShots.Crest(desert, sand, FieldOfView, r), sand, DesertIntroShots.CREST_CLEARANCE, true, true),
                 //The two close shots (#1110): the beetle dollying beside its beetle, and the scorpion where no flight home is clear
-                ["desert: the beetle"] = new(r => DesertIntroShots.Beetle(null, desert, sand, FieldOfView, r), sand, DesertIntroShots.BEETLE_LENS_ABOVE, true, true),
-                ["desert: the scorpion"] = new(r => DesertIntroShots.Scorpion(null, desert, sand, FieldOfView, r), sand,
+                ["desert: the beetle"] = new(r => DesertIntroShots.Beetle(null, desert, sand, FieldOfView, DesertLandingTests.Sun, r), sand, DesertIntroShots.BEETLE_LENS_ABOVE, true, true),
+                ["desert: the scorpion"] = new(r => DesertIntroShots.Scorpion(null, desert, sand, FieldOfView, DesertLandingTests.Sun, r), sand,
                     DesertIntroShots.SCORPION_CLEARANCE * 0.9f, true, true),
                 //The take-off from the scorpion onto Rope's pose (#1110): its height is the pose's by design, so it has a floor
-                ["desert: the scorpion home"] = new(r => DesertLanding.Build(desert, null, rope, ropeTarget, FieldOfView, r, out _), sand,
+                ["desert: the scorpion home"] = new(r => DesertLanding.Build(desert, null, rope, ropeTarget, FieldOfView, DesertLandingTests.Sun, r, out _), sand,
                     DesertLanding.LOWEST, true, false),
                 ["mountains: the range"] = new(r => MountainIntroShots.Range(mountain, rock, FieldOfView, r), rock, MountainIntroShots.WIDE_CLEARANCE, false, false),
                 ["mountains: the pass"] = new(r => MountainIntroShots.Pass(rock, FieldOfView, r), rock, MountainIntroShots.PASS_CLEARANCE, true, true),

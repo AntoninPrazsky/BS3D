@@ -27,6 +27,11 @@ namespace BS3D.Tests
         internal static readonly Vector3 GamePosition = new(0f, -7.33f, 29.4f);
         internal static readonly Vector3 GameTarget = new(0f, -1.92f, 0f);
 
+        /// <summary>Towards the desert's own sun, as the light rig hands it to the intro.</summary>
+        internal static readonly Vector3 Sun = Prazsky.Core.Render.SceneRenderer.DirectionFromElevationAzimuth(
+            Prazsky.Core.SkyDome.SunOver(SceneKind.Desert, Prazsky.Core.SkyDome.SceneDefault(SceneKind.Desert)).Elevation,
+            Prazsky.Core.SkyDome.SunOver(SceneKind.Desert, Prazsky.Core.SkyDome.SceneDefault(SceneKind.Desert)).Azimuth);
+
         //The game's lens stands 28-45 out (GameCameraFit); the sweep takes the axes exactly, as the meadow's and the big top's
         //do, and each pose is flown off a roll of its own. The dunes are not seeded (sceneseed= does not reach them), so the
         //rolls are what changes the land a flight is laid over
@@ -39,8 +44,8 @@ namespace BS3D.Tests
         private const float MIN_BUILT_SHARE = 0.95f;
 
         //The ride: the drone's limits for the view's turn and pitch and the landing (MeadowLandingTests), the desert's own for
-        //the rest, a margin over what the sweep comes to (9.4-9.9 s, up to 12.5 u/s, the view turning 23 and pitching 13 degrees
-        //a second, banked 2.1, 1.3 u/s in the last half second)
+        //the rest, a margin over what the sweep comes to (9.4-9.9 s, up to 13.9 u/s, the view turning 23 and pitching 13 degrees
+        //a second, banked 2.1, 1.5 u/s in the last half second)
         private const float MAX_SPEED = 16f;
         private const float MAX_YAW_RATE = 50f;
         private const float MAX_PITCH_RATE = 20f;
@@ -70,7 +75,7 @@ namespace BS3D.Tests
         }
 
         private static IntroShot Home(Vector3 pose, int seed, out DesertLanding.Walk walk) =>
-            DesertLanding.Build(Desert, null, pose, GameTarget, FieldOfView, new Random(seed), out walk);
+            DesertLanding.Build(Desert, null, pose, GameTarget, FieldOfView, Sun, new Random(seed), out walk);
 
         //Every pose of the sweep, built once for the tests that walk them
         private static readonly Lazy<List<(int Roll, int Bearing, float Radius, IntroShot Shot, DesertLanding.Walk Walk)>> Sweep = new(() =>
@@ -195,7 +200,7 @@ namespace BS3D.Tests
         [Fact]
         public void A_landing_desert_prologue_plays_no_tour_leg_and_ends_on_the_pose()
         {
-            IntroShot[] shots = DesertIntroShots.Build(Desert, null, GamePosition, GameTarget, FieldOfView, new Random(3));
+            IntroShot[] shots = DesertIntroShots.Build(Desert, null, GamePosition, GameTarget, FieldOfView, Sun, new Random(3));
             Assert.True(shots[^1].Lands);
             Assert.Equal(DesertLanding.NAME, shots[^1].Name);
             Assert.DoesNotContain(shots, s => s.Name == "the scorpion");
@@ -225,7 +230,7 @@ namespace BS3D.Tests
             Assert.Null(Home(crane, 1, out _));
             Assert.NotNull(Home(GamePosition, 1, out _));
 
-            IntroShot[] reel = DesertIntroShots.Build(Desert, null, crane, GameTarget, FieldOfView, new Random(1));
+            IntroShot[] reel = DesertIntroShots.Build(Desert, null, crane, GameTarget, FieldOfView, Sun, new Random(1));
             Assert.Contains(reel, s => s.Name == "the scorpion");
             Assert.False(reel[^1].Lands);
         }
@@ -241,7 +246,7 @@ namespace BS3D.Tests
                 {
                     Assert.True(scorpion, "the scorpion home cued a beetle");
                     (cuedAt, cuedYaw, cuedOnset) = (at, yaw, onset);
-                }, GamePosition, GameTarget, FieldOfView, new Random(5));
+                }, GamePosition, GameTarget, FieldOfView, Sun, new Random(5));
             Assert.True(float.IsNaN(cuedYaw), "cued before the shot came on screen");
 
             shots[^1].Track(0f);

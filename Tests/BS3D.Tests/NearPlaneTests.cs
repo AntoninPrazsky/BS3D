@@ -337,7 +337,7 @@ namespace BS3D.Tests
             var desert = new DesertSceneConfig();
             Func<float, float, float> sand = (x, z) => TerrainMirror.Desert(x, z, desert);
             yield return new Reel("desert", DesertIntroShots.Build(desert, null, DesertLandingTests.GamePosition, DesertLandingTests.GameTarget,
-                fov, new Random(roll)), sand, Over(sand));
+                fov, DesertLandingTests.Sun, new Random(roll)), sand, Over(sand));
 
             var mountain = new MountainSceneConfig();
             Func<float, float, float> rock = (x, z) => TerrainMirror.Mountain(x, z, mountain);

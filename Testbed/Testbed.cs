@@ -903,6 +903,9 @@ namespace Testbed
             //#1299: "leafdepth=0" shades every leaf card where it lies instead of laying the cards' depth first
             _sceneRenderer.LeafDepthFirst = _options.LeafDepthFirst;
 
+            //#1434: "shafts=0" draws the frame without the sun's shafts
+            _sceneRenderer.DrawsSunShafts = _options.SunShafts;
+
             //#471 PROBE: "shadow=" pins SceneRenderer.ShadowScale so a sun shadow map can be measured and
             //photographed against its own absence WITHOUT a second build - 0 is what a scene with no map
             //renders, exactly. It is alternable (see ApplyVariant), which is the point: alt=shadow=0;shadow=1
@@ -920,7 +923,7 @@ namespace Testbed
             //After the scene renderer, which the rig consults for the scenes that state their own lighting. The
             //cloud hook is captured ONCE here rather than per frame: a method group written at the call site
             //builds a fresh delegate every time it is evaluated, and this one used to be evaluated in Draw.
-            _rig = new SkyLightRig(_sceneRenderer) { CloudHook = _clouds.ApplyTo, SunElevationPin = _options.SunHeight };
+            _rig = new SkyLightRig(_sceneRenderer) { CloudHook = _clouds.ApplyTo, SunElevationPin = _options.SunHeight, SunAzimuthPin = _options.SunBearing };
 
             //Which lighting regime this run is in, said ONCE and out loud (#334). It is here rather than folded
             //into the [sky] line because that one is #if DEBUG and this has to reach a Release capture: a
@@ -1475,7 +1478,7 @@ namespace Testbed
         /// behind alike and <see cref="MarkVariantSwitch"/> waits out (#1129).
         /// </summary>
         private static readonly string[] ALTERNATION_DIALS =
-            { "arena", "capprobe", "scene", "sky", "balls", "colourcue", "ssaa", "msaa", "rscale", "detail", "finemeshes", "fardetail", "wear", "wearage", "envorder", "skyorder", "skyres", "bdres", "terraindepth", "leafdepth", "cityreflect", "cityreflectreach", "cityreflectsteps", "shadow", "shadowmap", "ballshadow", "glassshadow", "sunheight", "exposure", "nopost", "volcano", "aurora", "cavern", "meadow", "mountain", "forest", "mars", "outback" };
+            { "arena", "capprobe", "scene", "sky", "balls", "colourcue", "ssaa", "msaa", "rscale", "detail", "finemeshes", "fardetail", "wear", "wearage", "envorder", "skyorder", "skyres", "bdres", "terraindepth", "leafdepth", "cityreflect", "cityreflectreach", "cityreflectsteps", "shadow", "shadowmap", "ballshadow", "glassshadow", "sunheight", "sunbearing", "shafts", "exposure", "nopost", "volcano", "aurora", "cavern", "meadow", "mountain", "forest", "mars", "outback" };
 
         /// <summary>
         /// Prints the sweep's plan before the first window, and names anything it will not switch. A pin that
@@ -1639,6 +1642,21 @@ namespace Testbed
                             _rig.SunElevationPin = sunHeight;
                             ApplySkyLighting();
                         }
+                        break;
+
+                    //And on which bearing (#1434), the same way
+                    case "sunbearing":
+                        if (TestOptions.TryParseSunBearing(pin.Value, out float? sunBearing))
+                        {
+                            _rig.SunAzimuthPin = sunBearing;
+                            ApplySkyLighting();
+                        }
+                        break;
+
+                    //The sun's shafts alone (#1434), in whichever scene has them: nothing carries across, the sky marks itself and
+                    //the resolve adds them within one frame
+                    case "shafts":
+                        _sceneRenderer.DrawsSunShafts = pin.Value is not ("0" or "false" or "off");
                         break;
 
                     case "exposure":

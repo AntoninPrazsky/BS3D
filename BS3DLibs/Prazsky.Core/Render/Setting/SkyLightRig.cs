@@ -89,12 +89,16 @@ namespace Prazsky.Core.Render
         public Vector3 KeyLightPosition { get; private set; } = DOMELESS_SUN_DIRECTION * KEY_LIGHT_DISTANCE;
 
         /// <summary>
-        /// An instrument's pin: the height in degrees the dome's sun stands at instead of the scene's own, on the dome's
-        /// bearing, from the next <see cref="SetSky"/> (the Testbed's <c>sunheight=</c>, #1340). Null, which is what the
-        /// Game and the map editor leave it at, takes the scene's. A scene that states a sun of its own, or has no dome, is
-        /// not moved.
+        /// An instrument's pin: the height in degrees the dome's sun stands at instead of the scene's own, from the next
+        /// <see cref="SetSky"/> (the Testbed's <c>sunheight=</c>, #1340). Null, which is what the Game and the map editor leave
+        /// it at, takes the scene's. A scene with no dome over it (the Moon, the Big Top, whose sun is the renderer's) is not
+        /// moved.
         /// </summary>
         public float? SunElevationPin { get; set; }
+
+        /// <summary>The same for its bearing, in degrees from +Z towards +X as <c>SkyDome</c>'s <c>SUNS</c> has it: 180 is
+        /// straight ahead of a level's opening view (the Testbed's <c>sunbearing=</c>, #1434).</summary>
+        public float? SunAzimuthPin { get; set; }
 
         //The dome's sun over the scene, kept because Derive() runs again on every overcast step and the dome is only
         //handed over by SetSky.
@@ -247,7 +251,7 @@ namespace Prazsky.Core.Render
 
             ZenithLinear = ColorSpace.SrgbToLinear(sky.ZenithColor);
             HorizonLinear = ColorSpace.SrgbToLinear(sky.HorizonColor);
-            _domeSunDirection = sky.SunDirectionOver(scene, SunElevationPin);
+            _domeSunDirection = sky.SunDirectionOver(scene, SunElevationPin, SunAzimuthPin);
 
             for (int i = 0; i < FAR_SKY_STEPS; i++)
                 FarSky[i] = sky.DrawnLinearAt(FarSkyDirectionY(i));

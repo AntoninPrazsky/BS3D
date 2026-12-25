@@ -33,7 +33,8 @@ namespace BS3D.Effects
     /// <b>Found, not assumed.</b> Rolled candidates (how far behind the pose and how far round it, how far off the line the
     /// scorpion stands and which side, the cruise, the climb, the height, which way the lens arrives) are each laid in full
     /// and refused if any point is under <see cref="LOWEST"/> over the sand, near the scorpion's walk or nearer the axis than
-    /// the pose (<see cref="IntroLanding.KeepOutFor"/>), or if the close view does not stand on the clearing's flat sand. Null
+    /// the pose (<see cref="IntroLanding.KeepOutFor"/>), or if the close view does not stand on the clearing's flat sand; and one
+    /// whose scorpion walks in the sun is taken before any whose scorpion walks in the shade (<see cref="Shaded"/>, #1434). Null
     /// when none is clear, or for a pose inside the island's own radius (the menu's crane), and the desert then plays the reel
     /// it had before: the scorpion as a shot of its own, and the tour's arrival leg after the last one.
     /// </para>
@@ -83,12 +84,16 @@ namespace BS3D.Effects
         //and out to the second derivative (a smootherstep): a smoothstep's acceleration steps at its ends, and the climb on one
         //jerked the lens at 526 units a second cubed in one frame (the drone limit is 150, IntroShotSmoothnessTests)
         internal const float RAMP_SECONDS = 2f, CLIMB_SECONDS = 2.2f;
-        private const float CRUISE_MIN = 8f, CRUISE_MAX = 11f;
+        private const float CRUISE_MIN = 8f, CRUISE_MAX = 12.5f;
         private const float CRUISE_OVER_MIN = 0.5f, CRUISE_OVER_MAX = 2.5f;
         private const float SETTLE_SECONDS = 2.4f;
 
         //How long the flight should be: among clear candidates the one nearest it is preferred
         private const float TARGET_SECONDS = 9.5f;
+
+        //And one longer than this only where nothing shorter is clear: the ground in the sun lies farther out than the ground
+        //the target was set for, and the reel has a cap (DesertIntroShotsTests)
+        private const float LONG_SECONDS = 9.9f, LONG_COST = 10f;
 
         //No tighter than this off the creep's line onto the pose
         private const float TURN_RADIUS = 8f;
@@ -97,6 +102,12 @@ namespace BS3D.Effects
         private const float STEP = 0.1f;
         private const float DT = 1f / 60f;
         private const int CANDIDATES = 48;
+
+        //What a scorpion in the shade costs a candidate: more than everything else in the score comes to. The shade is the
+        //island's and the gun's, a post this far ahead of the pose, this wide and with its muzzle this high (GameCameraFit, the
+        //cannon's resting aim), whose shade is a lane out over the sand behind the pose
+        private const float SHADED_COST = 100f;
+        private const float GUN_AHEAD = 12f, GUN_RADIUS = 2.5f, GUN_TOP = -1f, GUN_SHADE_MARGIN = 0.5f;
 
         //Clearances: LOWEST over the sand; CRITTER_AIR off the scorpion's walk, its line raised by CRITTER_HEIGHT (its tail's
         //top at SceneRenderer's 0.95 a length); never nearer the axis than the pose less ARRIVAL_SLACK; the close view and the
@@ -129,10 +140,11 @@ namespace BS3D.Effects
         /// <paramref name="cue"/> is called on every frame of the shot (<see cref="IntroShot.Track"/>) with where the scorpion
         /// comes up, its heading and its onset in seconds from that frame, which is <see cref="ONSET"/> less how far into the
         /// shot the intro's clock is (the scene's <see cref="SceneRenderer.CueDesertCritter"/>, onset counted from now);
-        /// <paramref name="walk"/> says where and which way.
+        /// <paramref name="walk"/> says where and which way. <paramref name="sun"/> is towards the sun: a route whose scorpion walks
+        /// in the sun is taken before any whose scorpion walks in the island's shade.
         /// </summary>
         public static IntroShot Build(DesertSceneConfig desert, Action<Vector2, float, float> cue, Vector3 endPosition, Vector3 endTarget,
-            float fieldOfView, Random random, out Walk walk)
+            float fieldOfView, Vector3? sun, Random random, out Walk walk)
         {
             walk = default;
             if (desert == null) return null;
@@ -148,7 +160,7 @@ namespace BS3D.Effects
             var walks = new Dictionary<IntroLanding.Route, Walk>();
             IntroLanding.Route best = IntroLanding.Best(CANDIDATES, () =>
             {
-                IntroLanding.Route route = Lay(desert, endPosition, facing, random, out Walk laid);
+                IntroLanding.Route route = Lay(desert, endPosition, facing, sun, random, out Walk laid);
                 if (route != null) walks[route] = laid;
                 return route;
             }, p => Clear(desert, keepOut, p));
@@ -185,7 +197,13 @@ namespace BS3D.Effects
         private static Vector3 OverTheWalk(Vector2 at, DesertSceneConfig desert) =>
             new(at.X, TerrainMirror.Desert(at.X, at.Y, desert) + CRITTER_HEIGHT * 0.5f, at.Y);
 
-        private static IntroLanding.Route Lay(DesertSceneConfig desert, Vector3 endPosition, Vector2 facing, Random random, out Walk walk)
+        /// <summary>Whether a point of the scorpion's walk lies in the island's shade or in that of the gun the pose stands behind.</summary>
+        internal static bool Shaded(Vector2 at, Vector3 endPosition, Vector2 facing, Vector3? sun, DesertSceneConfig desert) =>
+            DesertIntroShots.InTheIslandsShade(at, sun, desert, DesertIntroShots.SHADE_MARGIN)
+            || DesertIntroShots.InTheShadeOf(new Vector2(endPosition.X, endPosition.Z) + facing * GUN_AHEAD, GUN_RADIUS, GUN_TOP, at, sun,
+                desert, GUN_SHADE_MARGIN);
+
+        private static IntroLanding.Route Lay(DesertSceneConfig desert, Vector3 endPosition, Vector2 facing, Vector3? sun, Random random, out Walk walk)
         {
             walk = default;
             float distance = Roll(random, DISTANCE_MIN, DISTANCE_MAX);
@@ -280,14 +298,18 @@ namespace BS3D.Effects
             foreach (Vector3 p in path)
                 if (!ClearOfRaisedWalk(p, walkFrom, walkTo)) return null;
 
-            //The best is the length asked for, arriving along the pose's facing, the island behind the scorpion
+            //The best is the length asked for, arriving along the pose's facing, the island behind the scorpion; and before all of
+            //that, the scorpion's whole walk in the sun. The desert's sun stands ahead of a level's opening pose (#1434), so the
+            //island's shade lies towards the lens, over most of the ground the close view is rolled on
+            bool shaded = Shaded(start, endPosition, facing, sun, desert) || Shaded(finish, endPosition, facing, sun, desert);
             float swivel = MathF.Acos(MathHelper.Clamp(Vector2.Dot(arrive, facing), -1f, 1f));
             float offIsland = MathF.Acos(MathHelper.Clamp(Vector2.Dot(view, Vector2.Normalize(-lens)), -1f, 1f));
             walk = new Walk(start, yaw);
             return new IntroLanding.Route
             {
                 Path = path, Speed = speed.ToArray(), DecelerateFrom = settleFrom,
-                Score = -MathF.Abs(seconds - TARGET_SECONDS) - 2f * swivel - offIsland + (float)random.NextDouble() * 0.5f,
+                Score = -MathF.Abs(seconds - TARGET_SECONDS) - LONG_COST * MathF.Max(seconds - LONG_SECONDS, 0f) - 2f * swivel - offIsland
+                    + (float)random.NextDouble() * 0.5f - (shaded ? SHADED_COST : 0f),
             };
         }
 

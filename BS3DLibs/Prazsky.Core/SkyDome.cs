@@ -432,7 +432,7 @@ namespace Prazsky.Core
         internal static (Vector3 Zenith, Vector3 Horizon) RigColoursOf(int domeNumber) => Extract(PALETTES[domeNumber - 1]);
 
         /// <summary>Where a dome's own sun stands, elevation and azimuth in degrees (<c>SUNS</c>), without a device. A scene can
-        /// stand it lower: <see cref="SunOver"/> is what it is lit by.</summary>
+        /// stand one of its own under it: <see cref="SunOver"/> is what it is lit by.</summary>
         internal static (float Elevation, float Azimuth) SunOf(int domeNumber) => SUNS[domeNumber - 1];
 
         /// <summary>The ramp read at one world height, between the two entries straddling it.</summary>

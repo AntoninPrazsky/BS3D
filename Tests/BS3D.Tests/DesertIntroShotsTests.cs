@@ -18,7 +18,7 @@ namespace BS3D.Tests
     public class DesertIntroShotsTests
     {
         private const float FieldOfView = DesertLandingTests.FieldOfView;
-        private static readonly Vector3 GamePosition = DesertLandingTests.GamePosition, GameTarget = DesertLandingTests.GameTarget;
+        private static readonly Vector3 GamePosition = DesertLandingTests.GamePosition, GameTarget = DesertLandingTests.GameTarget, Sun = DesertLandingTests.Sun;
         private static readonly DesertSceneConfig Desert = new();
 
         //The whole opening, landing or not, at most this long: the reel it replaced and its tour leg ran 23.2 s
@@ -43,17 +43,61 @@ namespace BS3D.Tests
             public void Take(Vector2 at, float yaw, float onset, bool scorpion) => (At, Yaw, Onset, Scorpion) = (at, yaw, onset, scorpion);
         }
 
+        /// <summary>
+        /// The beetle and the scorpion walk in the sun, whichever shot shows them (#1434): the desert's sun is low and stands ahead
+        /// of the opening pose, and the island's shade lies over the sand the close views are rolled on. A creature there was a
+        /// dull shape on dull sand; nor does the scorpion home stand in the gun's. Seen to fail without the shade's cost on a route,
+        /// without the gun in it, and without the beetle's or the scorpion's turn to the other side.
+        /// </summary>
+        [Fact]
+        public void The_creatures_walk_in_the_sun()
+        {
+            Func<float, float, float> ground = (x, z) => TerrainMirror.Desert(x, z, Desert);
+            int shadedWithoutASun = 0;
+
+            for (int seed = 1; seed <= 4 * ROLLS; seed++)
+            {
+                var cue = new Cue();
+                foreach (bool scorpion in new[] { false, true })
+                {
+                    IntroShot shot = scorpion ? DesertIntroShots.Scorpion(cue.Take, Desert, ground, FieldOfView, Sun, new Random(seed))
+                        : DesertIntroShots.Beetle(cue.Take, Desert, ground, FieldOfView, Sun, new Random(seed));
+                    shot.Track(0f);
+                    AssertInTheSun(cue.At, cue.Yaw, scorpion, seed);
+                }
+
+                DesertLanding.Build(Desert, null, GamePosition, GameTarget, FieldOfView, Sun, new Random(seed), out DesertLanding.Walk home);
+                AssertInTheSun(home.Start, home.Yaw, true, seed);
+                Assert.False(DesertIntroShots.InTheShadeOf(new Vector2(0f, 17.4f), 2.5f, -1f, home.Start, Sun, Desert, 0f), $"roll {seed}: in the gun's shade");
+
+                DesertLanding.Build(Desert, null, GamePosition, GameTarget, FieldOfView, null, new Random(seed), out DesertLanding.Walk any);
+                if (DesertIntroShots.InTheIslandsShade(any.Start, Sun, Desert, 0f)) shadedWithoutASun++;
+            }
+
+            Assert.True(shadedWithoutASun > ROLLS, $"only {shadedWithoutASun} rolls stand in the shade unasked: the check sees nothing");
+        }
+
+        private static void AssertInTheSun(Vector2 start, float yaw, bool scorpion, int seed)
+        {
+            for (float seconds = 0f; seconds < SceneRenderer.DesertFeatureSeconds(); seconds += 0.25f)
+            {
+                Vector3 foot = SceneRenderer.DesertFeatureAt(start, yaw, seconds, Desert, scorpion);
+                Assert.False(DesertIntroShots.InTheIslandsShade(new Vector2(foot.X, foot.Z), Sun, Desert, 0f),
+                    $"roll {seed}: the {(scorpion ? "scorpion" : "beetle")} is in the island's shade at {foot}, {seconds} s into its life");
+            }
+        }
+
         [Fact]
         public void The_reel_is_the_erg_the_pyramids_the_beetle_the_crest_and_the_scorpion_home()
         {
             for (int seed = 1; seed <= ROLLS; seed++)
             {
-                string[] names = DesertIntroShots.Build(Desert, null, GamePosition, GameTarget, FieldOfView, new Random(seed)).Select(s => s.Name).ToArray();
+                string[] names = DesertIntroShots.Build(Desert, null, GamePosition, GameTarget, FieldOfView, Sun, new Random(seed)).Select(s => s.Name).ToArray();
                 Assert.Equal(new[] { "the erg", "the pyramids", "the beetle", "the crest", DesertLanding.NAME }, names);
             }
 
             //Where no flight home is clear, the scorpion is the last shot and does not land
-            IntroShot[] reel = DesertIntroShots.Build(Desert, null, new Vector3(0f, -2f, 15f), GameTarget, FieldOfView, new Random(1));
+            IntroShot[] reel = DesertIntroShots.Build(Desert, null, new Vector3(0f, -2f, 15f), GameTarget, FieldOfView, Sun, new Random(1));
             Assert.Equal(new[] { "the erg", "the pyramids", "the beetle", "the crest", "the scorpion" }, reel.Select(s => s.Name).ToArray());
             Assert.False(reel[^1].Lands);
         }
@@ -66,14 +110,14 @@ namespace BS3D.Tests
             float shortest = float.MaxValue, longest = 0f;
             for (int seed = 1; seed <= ROLLS; seed++)
             {
-                float seconds = DesertIntroShots.Build(Desert, null, GamePosition, GameTarget, FieldOfView, new Random(seed)).Sum(s => s.Seconds);
+                float seconds = DesertIntroShots.Build(Desert, null, GamePosition, GameTarget, FieldOfView, Sun, new Random(seed)).Sum(s => s.Seconds);
                 Assert.True(seconds <= MAX_INTRO_SECONDS, $"roll {seed}: {seconds:F1} s");
                 shortest = MathF.Min(shortest, seconds);
                 longest = MathF.Max(longest, seconds);
             }
 
             float fallback = ChapterIntro.ARRIVAL_SECONDS
-                + DesertIntroShots.Build(Desert, null, new Vector3(0f, -2f, 15f), GameTarget, FieldOfView, new Random(1)).Sum(s => s.Seconds);
+                + DesertIntroShots.Build(Desert, null, new Vector3(0f, -2f, 15f), GameTarget, FieldOfView, Sun, new Random(1)).Sum(s => s.Seconds);
             Assert.True(fallback <= MAX_INTRO_SECONDS, $"the reel that does not land: {fallback:F1} s");
             _output.WriteLine(FormattableString.Invariant($"{shortest:F1}-{longest:F1} s at Rope's pose; {fallback:F1} s where no flight home is clear"));
         }
@@ -84,7 +128,7 @@ namespace BS3D.Tests
             for (int seed = 1; seed <= ROLLS; seed++)
             {
                 var cue = new Cue();
-                IntroShot beetle = DesertIntroShots.Beetle(cue.Take, Desert, Ground, FieldOfView, new Random(seed));
+                IntroShot beetle = DesertIntroShots.Beetle(cue.Take, Desert, Ground, FieldOfView, Sun, new Random(seed));
                 Assert.True(float.IsNaN(cue.Onset), "cued before the shot came on screen");
                 beetle.Track(0f);
 
@@ -118,7 +162,7 @@ namespace BS3D.Tests
                 float wall = 100f;
                 var cued = new[] { new Cue(), new Cue() };
                 IntroShot[] reel = DesertIntroShots.Build(Desert, (at, yaw, onset, scorpion) => cued[scorpion ? 1 : 0].Take(at, yaw, wall + onset, scorpion),
-                    GamePosition, GameTarget, FieldOfView, new Random(seed));
+                    GamePosition, GameTarget, FieldOfView, Sun, new Random(seed));
                 Assert.Equal(DesertLanding.NAME, reel[^1].Name);
 
                 float beetleFrom = reel[0].Seconds + reel[1].Seconds, beetleTo = beetleFrom + reel[2].Seconds;
@@ -170,7 +214,7 @@ namespace BS3D.Tests
             for (int seed = 1; seed <= ROLLS; seed++)
             {
                 var cue = new Cue();
-                IntroShot beetle = DesertIntroShots.Beetle(cue.Take, Desert, Ground, FieldOfView, new Random(seed));
+                IntroShot beetle = DesertIntroShots.Beetle(cue.Take, Desert, Ground, FieldOfView, Sun, new Random(seed));
                 beetle.Track(0f);
 
                 float under = SceneRenderer.DesertFeatureWalkEnds(scorpion: false) + cue.Onset + 0.8f;
@@ -202,7 +246,7 @@ namespace BS3D.Tests
             for (int seed = 1; seed <= ROLLS; seed++)
             {
                 var cue = new Cue();
-                IntroShot scorpion = DesertIntroShots.Scorpion(cue.Take, Desert, Ground, FieldOfView, new Random(seed));
+                IntroShot scorpion = DesertIntroShots.Scorpion(cue.Take, Desert, Ground, FieldOfView, Sun, new Random(seed));
                 scorpion.Track(0f);
                 Assert.True(cue.Scorpion);
 
@@ -232,16 +276,16 @@ namespace BS3D.Tests
             for (int seed = 1; seed <= ROLLS; seed++)
             {
                 var cue = new Cue();
-                IntroShot shot = DesertIntroShots.Beetle(cue.Take, Desert, Ground, FieldOfView, new Random(seed));
+                IntroShot shot = DesertIntroShots.Beetle(cue.Take, Desert, Ground, FieldOfView, Sun, new Random(seed));
                 shot.Track(0f);
                 Spans(ref beetle, shot, cue.At, cue.Yaw, cue.Onset, 0f, SceneRenderer.DesertFeatureWalkEnds(scorpion: false) + cue.Onset, scorpion: false);
 
-                IntroShot flight = DesertLanding.Build(Desert, null, GamePosition, GameTarget, FieldOfView, new Random(seed), out DesertLanding.Walk walk);
+                IntroShot flight = DesertLanding.Build(Desert, null, GamePosition, GameTarget, FieldOfView, Sun, new Random(seed), out DesertLanding.Walk walk);
                 Spans(ref home, flight, walk.Start, walk.Yaw, DesertLanding.ONSET, DesertLanding.ONSET + SceneRenderer.DESERT_FEATURE_EMERGE_SECONDS,
                     DesertLanding.Lift, scorpion: true);
 
                 cue = new Cue();
-                shot = DesertIntroShots.Scorpion(cue.Take, Desert, Ground, FieldOfView, new Random(seed));
+                shot = DesertIntroShots.Scorpion(cue.Take, Desert, Ground, FieldOfView, Sun, new Random(seed));
                 shot.Track(0f);
                 Spans(ref scorpion, shot, cue.At, cue.Yaw, cue.Onset, DesertIntroShots.SCORPION_ONSET + SceneRenderer.DESERT_FEATURE_EMERGE_SECONDS,
                     DesertIntroShots.SCORPION_ONSET + SceneRenderer.DesertFeatureWalkEnds(), scorpion: true);
@@ -275,7 +319,7 @@ namespace BS3D.Tests
             for (int seed = 1; seed <= ROLLS; seed++)
             {
                 var cue = new Cue();
-                IntroShot shot = DesertIntroShots.Beetle(cue.Take, Desert, Ground, FieldOfView, new Random(seed));
+                IntroShot shot = DesertIntroShots.Beetle(cue.Take, Desert, Ground, FieldOfView, Sun, new Random(seed));
                 shot.Track(0f);
                 var heights = new DesertCritters.SandHeights(Ground);
                 var wasDown = new bool[CritterMesh.BEETLE_FEET];
@@ -384,9 +428,9 @@ namespace BS3D.Tests
             float beetle = 0f, scorpion = 0f, held = 0f, flight = 0f;
             for (int seed = 1; seed <= ROLLS; seed++)
             {
-                beetle = MathF.Max(beetle, TurnAcceleration(DesertIntroShots.Beetle(null, Desert, Ground, FieldOfView, new Random(seed)), 0f, float.MaxValue));
-                scorpion = MathF.Max(scorpion, TurnAcceleration(DesertIntroShots.Scorpion(null, Desert, Ground, FieldOfView, new Random(seed)), 0f, float.MaxValue));
-                IntroShot home = DesertLanding.Build(Desert, null, GamePosition, GameTarget, FieldOfView, new Random(seed), out _);
+                beetle = MathF.Max(beetle, TurnAcceleration(DesertIntroShots.Beetle(null, Desert, Ground, FieldOfView, Sun, new Random(seed)), 0f, float.MaxValue));
+                scorpion = MathF.Max(scorpion, TurnAcceleration(DesertIntroShots.Scorpion(null, Desert, Ground, FieldOfView, Sun, new Random(seed)), 0f, float.MaxValue));
+                IntroShot home = DesertLanding.Build(Desert, null, GamePosition, GameTarget, FieldOfView, Sun, new Random(seed), out _);
                 held = MathF.Max(held, TurnAcceleration(home, 0f, DesertLanding.LetGo));
                 flight = MathF.Max(flight, TurnAcceleration(home, DesertLanding.LetGo, float.MaxValue));
             }

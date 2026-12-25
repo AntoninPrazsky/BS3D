@@ -1,7 +1,8 @@
 namespace Prazsky.Core.Render
 {
     /// <summary>
-    /// The look of a scene's sun shafts (#1340, <see cref="SunShafts"/>): light streaking out of the sun between what hides it.
+    /// The look of a scene's sun shafts (#1340, <see cref="SunShafts"/>): light streaking out of the sun between what hides it. The
+    /// figures here are the meadow's, tuned over grass, leaves and bark; the desert states its own (#1434).
     /// </summary>
     public sealed class SunShaftConfig
     {

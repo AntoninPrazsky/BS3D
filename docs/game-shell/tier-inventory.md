@@ -78,10 +78,11 @@ The same on every tier: where the trees, shrubs, fences and stones stand; the pa
 | ripples, grains, glint and dust of the sand | two shades | yes | yes | yes | yes | `DesertBackdrop.Draw` |
 | **LIGHT:** shadows of the island, the cluster and the cannon | no | no | map of at most 2048 | as authored | authored × 2 | `SceneRenderer.DrawShadowMaps` |
 | dunes mirrored in the beach balls | no | yes | yes | yes | yes | `BallRenderSet.ApplyScene` |
+| the sun's shafts past the pyramids and the cluster | no | no | no | yes (not on a phone) | yes | `DesertBackdrop.DrawsShafts` |
 | **SKY:** the sun's disc | no | yes | yes | yes | yes | `BS3DGame.BeginSceneDraw` |
 | **INTRO:** the beetle and the scorpion of the shots | no scene shots play | coarse | coarse | fine | fine | `DesertIntroShots.Build` |
 
-The same on every tier: the shape of the near dunes (a coarser mesh on Potato) and the drift of sand at the island. From `Low` to `Ultra` the sky is clear, with no clouds; Potato draws its cloud deck over the desert too.
+The same on every tier: where the sun stands, behind the second pyramid as a level opens; the shape of the near dunes (a coarser mesh on Potato) and the drift of sand at the island. From `Low` to `Ultra` the sky is clear, with no clouds; Potato draws its cloud deck over the desert too.
 
 **The trap:** the pyramids stand past the near grid, so the far ring has to be drawn at `Low` here (`DesertBackdrop.RING_AT_EVERY_TIER`). Where it is not, the far fade is complete inside the grid, and they float over a white band of sky.
 
