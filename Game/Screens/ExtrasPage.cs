@@ -15,7 +15,8 @@ namespace BS3D.Screens
     /// <para>
     /// It wears the front end's composition rather than a plate (<see cref="MainMenuPage"/>): the entries hang off the
     /// bottom-left corner over the turning scene, at the same inset, so it reads as the menu going one level deeper
-    /// rather than as a dialog. The pause page keeps its own Scene entry: the request was about the front end.
+    /// rather than as a dialog, and the game's logo stays over it (#1432). The pause page keeps its own Scene entry: the
+    /// request was about the front end.
     /// </para>
     /// </summary>
     internal sealed class ExtrasPage : MenuPage
@@ -28,6 +29,10 @@ namespace BS3D.Screens
         //(BS3DGame.MENU_FRONT_BUTTON)
         internal override IBrush EntryRestBrush => BS3DGame.MENU_FRONT_BUTTON_BRUSH;
         internal override bool PromptBesideEntries => true;
+
+        //The logo stays, in the same place and on the same clock as under the main menu: going to Extras and back leaves it
+        //alone (#1432, the owner's ruling)
+        internal override float WordmarkPresence => 1f;
 
         protected override Widget BuildTree()
         {
