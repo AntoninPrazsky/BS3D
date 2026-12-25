@@ -20,6 +20,15 @@ Pravidla:
 
 ---
 
+## 2026-12-25 — #1405 #1428 #1440 rákosí po celém břehu, šplouchnutí v trychtýři u moře, testovací slova a tabulky — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
+
+- Hotovo a na mainu: rákosí po celém bližším břehu rybníka, uprostřed nižší (`3b406746`, #1405 čeká na oko).
+- majitel: „Víc i uprostřed“ nahrazuje pravidlo „aspoň 80 % vody a volný střed“; test teď hlídá 48 % vody po usazení kamery, rákosí uprostřed i na koncích a volnou mezeru.
+- #1428 ověřeno bez změny kódu: šplouchnutí se v trychtýři u moře kreslí, ale herní kamera do něj nevidí (voda 3,3 jednotky pod okrajem, po 4 s ústí zmizí pod obrazem). Čeká na rozhodnutí majitele.
+- ⚠ Od děla se na rybník kouká skoro vodorovně: rostlina vysoká jednu jednotku zakryje celou vodu za sebou (`docs/scenes/meadow.md`).
+- ⚠ Na Moři se nehraje žádná ze 140 úrovní; k natočení poslouží kopie úrovně se `"scene": "sea"` přes `levelfile=`.
+- Otevřené: #1440 (slova měnící hru neposílají skóre, rozpracováno), #1436, #1432, #1433, #1434 rozpracováno.
+
 ## 2026-12-25 — #1405 #1422 #1421 #1420 modrý rybník, větší korunka, hmyz od Medium, pravidlo o živých věcech — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
 
 - Hotovo a na mainu: rybník Louky je zpoza děla modrý a korunka šplouchnutí je v něm dvakrát větší (`c07de779`); hmyz Louky se kreslí od Medium a High s Ultra mají u kamery podrobné čmeláky a motýly (`f3bed46b`); pravidlo o živých věcech stojí v dokumentech o úrovních (`ec4e21a6`, #1420 zavřeno).
