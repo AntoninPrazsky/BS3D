@@ -113,12 +113,12 @@ namespace Prazsky.Core.Render
 
         /// <summary>
         /// The sun's shafts past the pyramids, the island and the cluster on a desktop's High and Ultra (#1434,
-        /// <see cref="SunShafts"/>): light in dusty air. Weaker than the meadow's and more amber: there a shaft comes through
-        /// leaves and is a tenth to a third open, here it comes past a pyramid's edge whole, straight across the cluster, and at
-        /// the meadow's figures a red ball in it went salmon and a cyan one grey. Less of the sky's share, because the whole sky
-        /// over the dunes is open and warm light over its blue mixes to grey.
+        /// <see cref="SunShafts"/>): light in dusty air. Half the meadow's strength and more amber, because the sun stands behind
+        /// the cluster a level opens on and its light falls on the balls the player is reading: the owner found 1.6 too strong,
+        /// "it disturbs play". Less of the sky's share, because the whole sky over the dunes is open and warm light over its blue
+        /// mixes to grey.
         /// </summary>
-        public SunShaftConfig Shafts { get; set; } = new() { Strength = 1.6f, Tint = new(1f, 0.66f, 0.26f), SkyShare = 0.12f };
+        public SunShaftConfig Shafts { get; set; } = new() { Strength = 1.1f, Tint = new(1f, 0.66f, 0.26f), SkyShare = 0.12f };
 
         /// <summary>The shared flock of birds circling overhead.</summary>
         public BirdsConfig Birds { get; set; } = new();

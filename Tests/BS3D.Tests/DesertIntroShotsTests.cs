@@ -44,6 +44,58 @@ namespace BS3D.Tests
         }
 
         /// <summary>
+        /// The pyramids' shot flies against the sun with the disc on the shoulder Khafre turns to Khufu (#1434, the owner: the
+        /// shafts are to stand out in it): on every frame of every roll the edge cuts the disc, clear of the tip, and the disc and
+        /// the saddle the light comes through are inside a 16:9 frame; under a sun with no such place there is no shot. Seen to
+        /// fail with the sun four degrees round, with the run ending on the tip and with the lens on Khafre's other side.
+        /// </summary>
+        [Fact]
+        public void The_pyramids_shot_has_the_sun_on_the_shoulder_over_the_saddle()
+        {
+            const float DISC = 1.6f; //CloudField.SunDiscAngularRadius, degrees
+            Func<float, float, float> ground = (x, z) => TerrainMirror.Desert(x, z, Desert);
+            var placement = TerrainMirror.DesertPyramids(Desert);
+            (Vector3 khufu, _, _) = placement[0];
+            (Vector3 khafre, float side, float height) = placement[1];
+            float half = side * 0.7071f;
+
+            for (int seed = 1; seed <= ROLLS; seed++)
+            {
+                IntroShot shot = DesertIntroShots.PyramidsShot(Desert, ground, FieldOfView, Sun, new Random(seed));
+                Assert.NotNull(shot);
+                for (int k = 0; k <= 40; k++)
+                {
+                    shot.Pose(k / 40f, out Vector3 lens, out Vector3 look);
+
+                    //Where the ray to the disc's middle passes Khafre's middle: how far up the pyramid, and how far off its edge
+                    float reach = (khafre.Z - lens.Z) / Sun.Z;
+                    Vector3 at = lens + Sun * reach;
+                    float share = (at.Y - khafre.Y) / height;
+                    float off = MathF.Abs(at.X - khafre.X) - half * (1f - share);
+                    float degrees = MathHelper.ToDegrees(MathF.Atan(off * height / MathF.Sqrt(height * height + half * half) / reach));
+
+                    Assert.True(MathF.Sign(at.X - khafre.X) == MathF.Sign(khufu.X - khafre.X), $"roll {seed}, frame {k}: not Khufu's side");
+                    Assert.InRange(share, 0.65f, 0.92f);
+                    Assert.True(MathF.Abs(degrees) < 0.8f * DISC, $"roll {seed}, frame {k}: the disc stands {degrees:0.00} degrees off the edge");
+
+                    Matrix view = Matrix.CreateLookAt(lens, look, Vector3.Up);
+                    Assert.True(InFrame(Vector3.TransformNormal(Sun, view)), $"roll {seed}, frame {k}: the sun is out of the frame");
+                    Vector3 saddle = Vector3.Lerp(khufu, khafre, 0.6f) + Vector3.Up * 40f;
+                    Assert.True(InFrame(Vector3.Transform(saddle, view)), $"roll {seed}, frame {k}: the saddle is out of the frame");
+                }
+            }
+
+            Assert.Null(DesertIntroShots.PyramidsShot(Desert, ground, FieldOfView, null, new Random(1)));
+            Assert.Null(DesertIntroShots.PyramidsShot(Desert, ground, FieldOfView, new Vector3(0f, 1f, -0.1f), new Random(1)));
+
+            static bool InFrame(Vector3 seen)
+            {
+                float tall = MathF.Tan(FieldOfView * 0.5f) * (1f - FRAME_MARGIN);
+                return seen.Z < 0f && MathF.Abs(seen.Y / seen.Z) < tall && MathF.Abs(seen.X / seen.Z) < tall * 16f / 9f;
+            }
+        }
+
+        /// <summary>
         /// The beetle and the scorpion walk in the sun, whichever shot shows them (#1434): the desert's sun is low and stands ahead
         /// of the opening pose, and the island's shade lies over the sand the close views are rolled on. A creature there was a
         /// dull shape on dull sand; nor does the scorpion home stand in the gun's. Seen to fail without the shade's cost on a route,
@@ -53,7 +105,7 @@ namespace BS3D.Tests
         public void The_creatures_walk_in_the_sun()
         {
             Func<float, float, float> ground = (x, z) => TerrainMirror.Desert(x, z, Desert);
-            int shadedWithoutASun = 0;
+            int inTheIslandsUnasked = 0, inTheGunsUnasked = 0;
 
             for (int seed = 1; seed <= 4 * ROLLS; seed++)
             {
@@ -70,11 +122,15 @@ namespace BS3D.Tests
                 AssertInTheSun(home.Start, home.Yaw, true, seed);
                 Assert.False(DesertIntroShots.InTheShadeOf(new Vector2(0f, 17.4f), 2.5f, -1f, home.Start, Sun, Desert, 0f), $"roll {seed}: in the gun's shade");
 
+                //Unasked: the same rolls with no sun to keep them out of its shade
+                DesertIntroShots.Beetle(cue.Take, Desert, ground, FieldOfView, null, new Random(seed)).Track(0f);
+                if (DesertIntroShots.InTheIslandsShade(cue.At, Sun, Desert, 0f)) inTheIslandsUnasked++;
                 DesertLanding.Build(Desert, null, GamePosition, GameTarget, FieldOfView, null, new Random(seed), out DesertLanding.Walk any);
-                if (DesertIntroShots.InTheIslandsShade(any.Start, Sun, Desert, 0f)) shadedWithoutASun++;
+                if (DesertIntroShots.InTheShadeOf(new Vector2(0f, 17.4f), 2.5f, -1f, any.Start, Sun, Desert, 0f)) inTheGunsUnasked++;
             }
 
-            Assert.True(shadedWithoutASun > ROLLS, $"only {shadedWithoutASun} rolls stand in the shade unasked: the check sees nothing");
+            _output.WriteLine($"unasked, {inTheIslandsUnasked} beetles in the island's shade and {inTheGunsUnasked} scorpions in the gun's over {4 * ROLLS} rolls");
+            Assert.True(inTheIslandsUnasked > 0 && inTheGunsUnasked > 0, "no roll stands in the shade unasked: the check sees nothing");
         }
 
         private static void AssertInTheSun(Vector2 start, float yaw, bool scorpion, int seed)

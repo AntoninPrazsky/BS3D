@@ -77,13 +77,12 @@ namespace Prazsky.Core
         private const byte DESERT_DOME = 6;
 
         //And its own sun (#1434; the owner, 2026-12-24: the shafts to the other scenes with a bright sun, and "the sun's
-        //position in those scenes will have to be adjusted so that the shafts stand out"). Shafts are light between things that
-        //hide the sun, and in the desert those are the pyramids: it stands behind the tip of Khafre, the second of them, as a
-        //level's opening lens sees it, half of the disc over the stone, so the light parts down both its edges and across the
-        //cluster and the gun (DesertSunTests). It was the dome's 22 at -115, outside the opening frame, with nothing before it.
-        //⚠ The faces the pyramids turn to the arena are in shade under it, and under any sun this low that stands in the opening
-        //frame: one of those faces catches light only from 35 degrees off the frame's middle, which is where the frame ends.
-        private const float DESERT_SUN_ELEVATION = 11f, DESERT_SUN_AZIMUTH = 171.6f;
+        //position in those scenes will have to be adjusted so that the shafts stand out"), stood where he chose it on 2026-12-25
+        //from a sheet of five places: straight ahead of a level's opening view, over the gap between the two great pyramids and
+        //behind the cluster and the glass (DesertSunTests), so its light comes to the player through the cluster's own gaps.
+        //⚠ Not behind a pyramid's tip: with light down both its edges the pyramid read as made of light, or as a mere shadow.
+        //⚠ The faces the pyramids turn to the arena are in shade under it, as under any low sun ahead of the opening view.
+        private const float DESERT_SUN_ELEVATION = 17f, DESERT_SUN_AZIMUTH = 180f;
 
         /// <summary>
         /// The dome a scene brings with it, or 0 when it states none and keeps whatever dome is up (#595).

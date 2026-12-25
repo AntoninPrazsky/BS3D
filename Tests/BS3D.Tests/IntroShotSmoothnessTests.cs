@@ -137,7 +137,7 @@ namespace BS3D.Tests
             return new Dictionary<string, Case>
             {
                 ["desert: the erg"] = new(r => DesertIntroShots.Erg(sand, FieldOfView, r), sand, DesertIntroShots.WIDE_CLEARANCE, false, false),
-                ["desert: the pyramids"] = new(r => DesertIntroShots.PyramidsShot(desert, sand, FieldOfView, r), sand, DesertIntroShots.PYRAMIDS_CLEARANCE, false, true),
+                ["desert: the pyramids"] = new(r => DesertIntroShots.PyramidsShot(desert, sand, FieldOfView, DesertLandingTests.Sun, r), sand, DesertIntroShots.PYRAMIDS_CLEARANCE, false, true),
                 ["desert: the crest"] = new(r => DesertIntroShots.Crest(desert, sand, FieldOfView, r), sand, DesertIntroShots.CREST_CLEARANCE, true, true),
                 //The two close shots (#1110): the beetle dollying beside its beetle, and the scorpion where no flight home is clear
                 ["desert: the beetle"] = new(r => DesertIntroShots.Beetle(null, desert, sand, FieldOfView, DesertLandingTests.Sun, r), sand, DesertIntroShots.BEETLE_LENS_ABOVE, true, true),

@@ -41,6 +41,16 @@ namespace BS3D.Tests
         }
 
         /// <summary>
+        /// The desert's shafts are a fifth to two fifths weaker than the 1.6 the owner found "somewhat" too strong in play (#1434),
+        /// where they fall on the cluster. Seen to fail at 1.6.
+        /// </summary>
+        [Fact]
+        public void TheDesertsShaftsAreWeakerThanTheOwnerFoundThem()
+        {
+            Assert.InRange(new DesertSceneConfig().Shafts.Strength, 1.6f * 0.6f, 1.6f * 0.8f);
+        }
+
+        /// <summary>
         /// Turning the lens right round, at every elevation, never makes the shafts appear or vanish at a step: the fade is
         /// whole while the sun is on the frame, none behind the lens, and moves by a small share of itself for a tenth of a
         /// degree. Seen to fail with the fade cut to a step at the frame's edge and with the lens's back let through.

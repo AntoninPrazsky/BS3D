@@ -299,8 +299,9 @@ namespace BS3D.Effects
                 if (!ClearOfRaisedWalk(p, walkFrom, walkTo)) return null;
 
             //The best is the length asked for, arriving along the pose's facing, the island behind the scorpion; and before all of
-            //that, the scorpion's whole walk in the sun. The desert's sun stands ahead of a level's opening pose (#1434), so the
-            //island's shade lies towards the lens, over most of the ground the close view is rolled on
+            //that, the scorpion's whole walk in the sun. The desert's sun stands straight ahead of a level's opening pose (#1434), so
+            //the shade of the island and of the gun lies towards the lens, the gun's in a lane down the ground the close view is
+            //rolled on
             bool shaded = Shaded(start, endPosition, facing, sun, desert) || Shaded(finish, endPosition, facing, sun, desert);
             float swivel = MathF.Acos(MathHelper.Clamp(Vector2.Dot(arrive, facing), -1f, 1f));
             float offIsland = MathF.Acos(MathHelper.Clamp(Vector2.Dot(view, Vector2.Normalize(-lens)), -1f, 1f));
