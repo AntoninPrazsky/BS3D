@@ -72,7 +72,8 @@ namespace Prazsky.Core.Render
         private const int MAX_DISCS = (COUNT + 2) * 8 + (BEETLES + 1) * TRAIL_PRINTS;
         //The shadow: an ellipse this long and this wide either side of its middle, in body lengths, cast off the body by the
         //height of its middle, and this dark at its middle; no further than a sun this high casts it (its sine, 22 degrees):
-        //the ellipse is moved, not stretched, so under the desert's 11 (#1434) it lay clear of the body, which seemed to float
+        //the ellipse is moved, not stretched, so under a lower one, as the desert's is (#1434), it lies clear of the body, which
+        //seems to float
         private const float SHADOW_LENGTH = 0.5f, SHADOW_WIDTH = 0.3f, SHADOW_HEIGHT = 0.2f, SHADOW_LOWEST_SUN = 0.37f;
         private const float SHADOW_ALPHA = 0.7f, PRINT_ALPHA = 0.55f;
         //How far over the sand a disc lies (a print: moved along the line to the lens until it stands this high, as far as

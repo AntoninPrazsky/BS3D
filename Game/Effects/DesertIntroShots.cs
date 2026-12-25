@@ -92,18 +92,23 @@ namespace BS3D.Effects
         internal const float BEETLE_WALKED = 1.2f, BEETLE_SECONDS = 3.6f, BEETLE_LENS = 0.7f;
         private const float BEETLE_SMOOTH = 0.6f;
 
-        //How far off the island's shade (InTheIslandsShade) a close shot's creature stands: its walk, and the sand round it that
-        //the lens has in the frame
-        internal const float SHADE_MARGIN = 3f;
+        //How far off the arena's shade (InTheShade) a close shot's creature stands, and what throws it beside the island: the
+        //cluster and the glass it hangs from, half as wide as the chapter's first level hangs them and as high as its glass
+        internal const float SHADE_MARGIN = 1.5f;
+        private const float HUNG_RADIUS = 8f, HUNG_TOP = 15f;
 
-        //The pyramids (#1068, the owner: "the shot of the pyramids is missing"): a run this far out from Khufu to this far,
-        //low over the dunes, on the arena's side of the group and turned off the line to the arena by a roll in this range,
-        //so the three stand staggered rather than one behind another; the lens between Khufu and Khafre, this share up
-        //Khufu's height. The arena stays behind the lens: it is the far side of the whole run.
-        private const float PYRAMIDS_FROM = 560f, PYRAMIDS_TO = 400f;
+        //The pyramids (#1068, the owner: "the shot of the pyramids is missing"), flown so that the sun's shafts stand out in it
+        //(#1434, the owner): low over the dunes towards the sun, the disc cut the whole way by the shoulder Khafre turns to Khufu,
+        //so its light comes down that edge, through the saddle between the two and over Khufu's dark flank and the sand. The disc
+        //stands this share of Khafre's height up the edge at the start and at the end (the lens nears, so it sinks behind the
+        //stone), which is what says how far off the lens flies: some 520 and 370 units from it under the desert's sun. ⚠ Not at the tip:
+        //with light down both its edges the pyramid reads as made of light. A roll sets the disc up to PYRAMIDS_NUDGE to either
+        //side of the edge at the start, less than its own radius there, easing onto it. The look is on the saddle: this share of
+        //the way from Khufu to Khafre and this share up Khufu's height. The arena stays behind the lens the whole run.
+        internal const float PYRAMIDS_SHOULDER_FROM = 0.88f, PYRAMIDS_SHOULDER_TO = 0.7f;
+        private const float PYRAMIDS_NUDGE = 6f;
         internal const float PYRAMIDS_CLEARANCE = 7f;
-        private const float PYRAMIDS_TURN_MIN = 0.3f, PYRAMIDS_TURN_MAX = 0.6f;
-        private const float PYRAMIDS_LOOK_FRACTION = 0.3f;
+        private const float PYRAMIDS_LOOK_ACROSS = 0.6f, PYRAMIDS_LOOK_FRACTION = 0.35f;
         private const float PYRAMIDS_SECONDS = 4.2f;
 
         /// <summary>The prologue for the desert being drawn, or null when there is no desert config.</summary>
@@ -112,8 +117,8 @@ namespace BS3D.Effects
         /// <param name="endPosition">The pose the intro hands the camera back at (<see cref="IntroContext.GamePosition"/>),
         /// which the scorpion home lands on.</param>
         /// <param name="endTarget">What that pose looks at.</param>
-        /// <param name="sun">Towards the sun (<see cref="IntroContext.SunDirection"/>), whose shade off the island the two close
-        /// shots keep their creatures out of (<see cref="InTheIslandsShade"/>); null where there is no rig.</param>
+        /// <param name="sun">Towards the sun (<see cref="IntroContext.SunDirection"/>), whose shade off the arena the two close
+        /// shots keep their creatures out of (<see cref="InTheShade"/>); null where there is no rig.</param>
         public static IntroShot[] Build(SceneRenderer scenes, Func<float> clock, Vector3 endPosition, Vector3 endTarget, float fieldOfView,
             Vector3? sun, Random random)
         {
@@ -137,7 +142,7 @@ namespace BS3D.Effects
             //The erg, the pyramids, the scorpion and the crest rolled in the order they always were, the beetle's and the
             //landing's rolls after them
             IntroShot erg = Erg(Ground, fieldOfView, random);
-            IntroShot pyramids = PyramidsShot(desert, Ground, fieldOfView, random);
+            IntroShot pyramids = PyramidsShot(desert, Ground, fieldOfView, sun, random);
             IntroShot scorpion = Scorpion(cue, desert, Ground, fieldOfView, sun, random);
             IntroShot crest = Crest(desert, Ground, fieldOfView, random);
             IntroShot beetle = Beetle(cue, desert, Ground, fieldOfView, sun, random);
@@ -154,23 +159,23 @@ namespace BS3D.Effects
         }
 
         /// <summary>
-        /// Whether <paramref name="at"/> on the clearing's sand lies in the island's shade, or within <paramref name="margin"/> of
-        /// it: the disc of its top carried along the ground as far as this sun throws its height. The desert's sun is low (#1434)
-        /// and shades the sand out to twice the island's radius, where a scorpion or a beetle is a dull shape on dull sand; both
-        /// close shots stand in the sun. False with no sun.
+        /// Whether <paramref name="at"/> on the clearing's sand lies in the arena's shade, or within a creature's reach of it: the
+        /// island's, the disc of its top carried along the ground as far as this sun throws its height, and that of the cluster and
+        /// the glass over it, a lane as wide as they are and longer than the clearing. The desert's sun is low (#1434) and lays both
+        /// over the sand on the side of the opening pose, and a scorpion or a beetle there is a dull shape on dull sand: every
+        /// close shot stands in the sun. False with no sun.
         /// </summary>
-        internal static bool InTheIslandsShade(Vector2 at, Vector3? sun, DesertSceneConfig desert, float margin) =>
-            InTheShadeOf(Vector2.Zero, ArenaIsland.RADIUS, ArenaIsland.TOP_Y, at, sun, desert, margin);
+        internal static bool InTheShade(Vector2 at, Vector3? sun, DesertSceneConfig desert, float margin = SHADE_MARGIN) =>
+            InTheShadeOf(ArenaIsland.RADIUS, ArenaIsland.TOP_Y, at, sun, desert, margin) || InTheShadeOf(HUNG_RADIUS, HUNG_TOP, at, sun, desert, margin);
 
-        /// <summary>The same of a round thing of this radius standing at <paramref name="foot"/> with its top at
-        /// <paramref name="top"/>: the gun, for the scorpion home.</summary>
-        internal static bool InTheShadeOf(Vector2 foot, float radius, float top, Vector2 at, Vector3? sun, DesertSceneConfig desert, float margin)
+        //Of a round thing of this radius on the arena's axis with its top this high
+        private static bool InTheShadeOf(float radius, float top, Vector2 at, Vector3? sun, DesertSceneConfig desert, float margin)
         {
             if (sun is not { Y: > 0f } towards) return false;
 
-            Vector2 thrown = new Vector2(-towards.X, -towards.Z) * ((top - desert.LevelY) / towards.Y), off = at - foot;
-            float along = MathHelper.Clamp(Vector2.Dot(off, thrown) / MathF.Max(thrown.LengthSquared(), 1e-6f), 0f, 1f);
-            return Vector2.Distance(off, thrown * along) < radius + margin;
+            Vector2 thrown = new Vector2(-towards.X, -towards.Z) * ((top - desert.LevelY) / towards.Y);
+            float along = MathHelper.Clamp(Vector2.Dot(at, thrown) / MathF.Max(thrown.LengthSquared(), 1e-6f), 0f, 1f);
+            return Vector2.Distance(at, thrown * along) < radius + margin;
         }
 
         /// <summary>
@@ -203,8 +208,8 @@ namespace BS3D.Effects
         {
             Vector2 outward = AridIntroPaths.Bearing(AridIntroPaths.Roll(random, 0f, MathHelper.TwoPi));
             float radius = AridIntroPaths.Roll(random, BEETLE_INNER, BEETLE_OUTER);
-            //In the island's shade, the same place straight across it, which is in the sun
-            if (InTheIslandsShade(outward * radius, sun, desert, SHADE_MARGIN)) outward = -outward;
+            //In the arena's shade, the same place straight across it, which is in the sun
+            if (InTheShade(outward * radius, sun, desert)) outward = -outward;
             Vector2 middle = outward * radius;
             Vector2 heading = new Vector2(-outward.Y, outward.X) * (random.Next(2) == 0 ? 1f : -1f);
             float yaw = MathF.Atan2(heading.X, heading.Y);
@@ -238,26 +243,53 @@ namespace BS3D.Effects
         }
 
         /// <summary>
-        /// The Giza group from the sand (#1068): low over the dunes towards Khufu from the arena's side, turned off the line to
-        /// the arena so Khafre stands beside Khufu rather than behind it, the lens a little up their faces.
+        /// The Giza group from the sand (#1068), against the sun (#1434): low over the dunes towards the group with the disc on the
+        /// shoulder Khafre turns to Khufu, so the shafts come through the saddle between them. Null with no sun, or one too high
+        /// or too low to stand behind that shoulder from the sand between here and the arena.
         /// </summary>
-        internal static IntroShot PyramidsShot(DesertSceneConfig desert, Func<float, float, float> ground, float fieldOfView, Random random)
+        internal static IntroShot PyramidsShot(DesertSceneConfig desert, Func<float, float, float> ground, float fieldOfView, Vector3? sun,
+            Random random)
         {
+            //Rolled first, so a seed flies the other shots it always did whatever comes of this one
+            float nudge = (random.Next(2) == 0 ? 1f : -1f) * AridIntroPaths.Roll(random, 0f, PYRAMIDS_NUDGE);
+
             var placement = TerrainMirror.DesertPyramids(desert);
-            if (placement.Count < 2) return null;
+            if (placement.Count < 2 || sun is not { Y: > 0f } towards) return null;
 
             Vector3 khufu = placement[0].Centre, khafre = placement[1].Centre;
-            var foot = new Vector2(khufu.X, khufu.Z);
-            Vector2 towardsArena = foot.LengthSquared() > 1e-4f ? -Vector2.Normalize(foot) : Vector2.UnitX;
-            float side = random.Next(2) == 0 ? 1f : -1f;
-            Vector2 outward = AridIntroPaths.Bearing(MathF.Atan2(towardsArena.Y, towardsArena.X)
-                + side * AridIntroPaths.Roll(random, PYRAMIDS_TURN_MIN, PYRAMIDS_TURN_MAX));
+            var level = new Vector2(towards.X, towards.Z);
+            float rise = towards.Y / level.Length();
+            Vector2 back = -Vector2.Normalize(level), across = new(-back.Y, back.X);
+            var foot = new Vector2(khafre.X, khafre.Z);
+            if (Vector2.Dot(across, new Vector2(khufu.X, khufu.Z) - foot) < 0f) across = -across;
 
-            Vector2 from = foot + outward * PYRAMIDS_FROM, to = foot + outward * PYRAMIDS_TO;
-            Vector3[] path = AridIntroPaths.Hug(AridIntroPaths.Line(from, to), ground, PYRAMIDS_CLEARANCE, 3f, PYRAMIDS_SECONDS);
+            //Seen corner on, as the group is turned (Pyramids.PlanTurn), Khafre is half its diagonal wide either side of the tip
+            float halfWidth = placement[1].Side * 0.70710678f, height = placement[1].Height;
 
-            Vector3 between = Vector3.Lerp(khufu, khafre, 0.35f);
-            var lookAt = new Vector3(between.X, khufu.Y + placement[0].Height * PYRAMIDS_LOOK_FRACTION, between.Z);
+            //Where the lens stands for the disc to be `share` up the shoulder, from its own height: laid over flat sand first and
+            //twice more over the heights it is flown at
+            var plan = new Vector2[AridIntroPaths.POINTS];
+            var path = new Vector3[plan.Length];
+            for (int i = 0; i < plan.Length; i++) path[i].Y = desert.LevelY + PYRAMIDS_CLEARANCE;
+            for (int pass = 0; pass < 3; pass++)
+            {
+                for (int i = 0; i < plan.Length; i++)
+                {
+                    float s = i / (float)(plan.Length - 1), share = MathHelper.Lerp(PYRAMIDS_SHOULDER_FROM, PYRAMIDS_SHOULDER_TO, s);
+                    float away = (khafre.Y + share * height - path[i].Y) / rise;
+                    plan[i] = foot + back * away + across * (halfWidth * (1f - share) + nudge * (1f - s));
+                }
+                plan = AridIntroPaths.Even(plan);
+                path = AridIntroPaths.Hug(plan, ground, PYRAMIDS_CLEARANCE, 3f, PYRAMIDS_SECONDS);
+            }
+
+            //Past the clearing and short of the group's own feet, or there is no such shot under this sun
+            Vector2 last = plan[^1], first = plan[0];
+            if (first.Length() < desert.ClearingRadius || Vector2.Distance(last, foot) < placement[1].Side || Vector2.Dot(first, back) > 0f)
+                return null;
+
+            Vector3 saddle = Vector3.Lerp(khufu, khafre, PYRAMIDS_LOOK_ACROSS);
+            var lookAt = new Vector3(saddle.X, khufu.Y + placement[0].Height * PYRAMIDS_LOOK_FRACTION, saddle.Z);
             return new IntroShot("the pyramids", path, PYRAMIDS_SECONDS, fieldOfView, lookAt: lookAt);
         }
 
@@ -273,8 +305,8 @@ namespace BS3D.Effects
         {
             float bearing = AridIntroPaths.Roll(random, 0f, MathHelper.TwoPi);
             Vector2 burrow = AridIntroPaths.Bearing(bearing) * AridIntroPaths.Roll(random, SCORPION_INNER, SCORPION_OUTER);
-            //In the island's shade, straight across it, as the beetle
-            if (InTheIslandsShade(burrow, sun, desert, SHADE_MARGIN)) burrow = -burrow;
+            //In the arena's shade, straight across it, as the beetle
+            if (InTheShade(burrow, sun, desert)) burrow = -burrow;
             float view = AridIntroPaths.Roll(random, 0f, MathHelper.TwoPi);
             Vector2 back = AridIntroPaths.Bearing(view);
             Vector2 from = burrow + back * SCORPION_STAND, to = burrow + back * (SCORPION_STAND - SCORPION_PUSH);

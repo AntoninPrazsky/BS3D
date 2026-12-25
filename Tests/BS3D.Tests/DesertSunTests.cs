@@ -11,8 +11,8 @@ using Xunit;
 namespace BS3D.Tests
 {
     /// <summary>
-    /// The desert's sun (#1434): a height and a bearing of the scene's own, stood behind Khafre's tip as a level opens so that
-    /// its shafts show there, and one sun for all ten levels. Each seen to fail on a mutation, named at the test.
+    /// The desert's sun (#1434): a height and a bearing of the scene's own, straight ahead of a level's opening view behind the
+    /// cluster, where the owner chose it, and one sun for all ten levels. Each seen to fail on a mutation, named at the test.
     /// </summary>
     public class DesertSunTests
     {
@@ -31,35 +31,35 @@ namespace BS3D.Tests
         public void TheDesertStatesItsSun()
         {
             Assert.Equal(DESERT_DOME, SkyDome.SceneDefault(SceneKind.Desert));
-            Assert.Equal((11f, 171.6f), SkyDome.SunOver(SceneKind.Desert, DESERT_DOME));
+            Assert.Equal((17f, 180f), SkyDome.SunOver(SceneKind.Desert, DESERT_DOME));
             Assert.Equal((22f, -115f), SkyDome.SunOf(DESERT_DOME));
         }
 
         /// <summary>
-        /// From the lens a level opens on, however far off its cluster stands it, the sun is behind Khafre's tip: the pyramid
-        /// cuts the disc, which is what the shafts down both its edges are drawn between, and never hides it. Fails with the sun
-        /// two degrees higher, three degrees aside, and with the dome's own.
+        /// From the lens a level opens on, however far off its cluster stands it, the sun is in the frame straight behind the axis
+        /// the cluster hangs on, and clear of both great pyramids' tips by more than two of its discs: on a tip, with light down
+        /// both its edges, the pyramid read as made of light (the owner). Fails with the sun on Khafre's tip, and four degrees
+        /// aside.
         /// </summary>
         [Theory]
         [InlineData(24f)]
         [InlineData(29.4f)]
         [InlineData(40f)]
-        public void ItStandsBehindTheSecondPyramidsTipAsALevelOpens(float distance)
+        public void ItStandsBehindTheClusterAndOnNoPyramidsTipAsALevelOpens(float distance)
         {
-            (Vector3 foot, float side, float height) = TerrainMirror.DesertPyramids(new DesertSceneConfig())[1];
             var lens = new Vector3(0f, DesertLandingTests.GamePosition.Y, distance);
             Vector3 sun = Towards(SkyDome.SunOver(SceneKind.Desert, DESERT_DOME));
 
-            //How far the disc's middle stands over the tip, and beside it, in degrees
-            Vector3 tip = foot + Vector3.Up * height - lens;
-            float over = Elevation(sun) - Elevation(Vector3.Normalize(tip));
-            float beside = MathHelper.ToDegrees(MathHelper.WrapAngle(MathF.Atan2(sun.X, sun.Z) - MathF.Atan2(tip.X, tip.Z)));
+            Vector3 seen = Vector3.TransformNormal(sun, Matrix.CreateLookAt(lens, DesertLandingTests.GameTarget, Vector3.Up));
+            Assert.True(seen.Z < 0f && MathF.Abs(seen.Y / seen.Z) < 0.8f * MathF.Tan(DesertLandingTests.FieldOfView * 0.5f), "the sun is out of the frame");
+            Assert.True(MathF.Abs(MathHelper.ToDegrees(seen.X / seen.Z)) < 0.5f * DISC, "the sun stands beside the cluster's axis");
 
-            Assert.InRange(beside, -0.5f * DISC, 0.5f * DISC);
-            Assert.InRange(over, -0.5f * DISC, 0.5f * DISC);
-
-            //And it is the pyramid that stands there: its near faces are wider than the disc a disc's height under the tip
-            Assert.True(MathHelper.ToDegrees(side / tip.Length()) > 4f * DISC, "Khafre is too narrow to part the light");
+            foreach ((Vector3 foot, _, float height) in TerrainMirror.DesertPyramids(new DesertSceneConfig()).Take(2))
+            {
+                Vector3 tip = Vector3.Normalize(foot + Vector3.Up * height - lens);
+                float apart = MathHelper.ToDegrees(MathF.Acos(MathHelper.Clamp(Vector3.Dot(sun, tip), -1f, 1f)));
+                Assert.True(apart > 4f * DISC, $"the sun stands {apart:0.0} degrees off a pyramid's tip");
+            }
         }
 
         /// <summary>
@@ -92,13 +92,13 @@ namespace BS3D.Tests
 
             var rig = new SkyLightRig();
             rig.SetSky(dome, SceneKind.Desert);
-            Close(Towards((11f, 171.6f)), rig.SunDirection);
+            Close(Towards((17f, 180f)), rig.SunDirection);
             rig.SetSky(dome, SceneKind.Mountain);
             Close(Towards((22f, -115f)), rig.SunDirection);
 
             rig.SunAzimuthPin = 90f;
             rig.SetSky(dome, SceneKind.Desert);
-            Close(Towards((11f, 90f)), rig.SunDirection);
+            Close(Towards((17f, 90f)), rig.SunDirection);
             rig.SunElevationPin = 30f;
             rig.SetSky(dome, SceneKind.Desert);
             Close(Towards((30f, 90f)), rig.SunDirection);
