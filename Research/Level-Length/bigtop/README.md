@@ -10,12 +10,12 @@ The tools and briefs the chapter's redraws were made with, and three drawings fo
 | 54 | Whirligig | in the set |
 | 55 | Maypole | in the set |
 | 56 | Sandbags | to be redrawn: a little harder than Whirligig, and not strings and ribbons, since both its neighbours are |
-| 57 | Footbridge | `Harp` is its prototype (`Tools/LevelGen/Designs/Prototype_Harp.cs`), the owner plays it next |
+| 57 | Harp | in the set |
 | 58 | Bellows | in the set |
 | 59 | SafetyNet | to be redrawn: the hardest before the boss |
 | 60 | BigTop | the boss, to be redrawn last |
 
-What the owner said of each level, what makes tension and the figures wanted for 56 and 59 are in [briefs.md](briefs.md); the last part, round 7, is the newest.
+What the owner said of each level, what makes tension and the figures wanted for 56 and 59 are in [briefs.md](briefs.md); the last part, round 7, is the newest. **The owner has since changed one thing in them** (2026-12-25, having played Harp): the ending need not be tense, it only must not be drawn out. So "danger to the last third", "at most 4 quiet last shots" and "near moments in the last third" no longer hold; at most 5 shots on the last 15 % of the balls (the probes' `tail`) does.
 
 ## The three drawings begun
 

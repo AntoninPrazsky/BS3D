@@ -20,6 +20,13 @@ Pravidla:
 
 ---
 
+## 2026-12-25 — #1389 Harp v sadě, Whirligig a Twine potvrzené — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
+
+- Hotovo: Harp je level 57 místo Footbridge (33 ran, sklo po 4), stejný soubor, jaký majitel hrál. Whirligig (30) a Twine (25) po druhém hraní zůstávají, jak jsou.
+- **Rozhodnutí majitele, pro všechny levely**: konec levelu nemusí být napínavý, jen nemá být zdlouhavý. Hlídá se `tail` sond (rány na posledních 15 % kuliček, nejvýš 5), ne `quiet`.
+- Whirligig se po startu pořád uklidňuje déle než ostatní, ale jako chyba už nepůsobí.
+- Otevřené: místa 53, 56, 59 a boss 60 (`Research/Level-Length/bigtop/README.md`), pak pořadí celé kapitoly, první kapitola (#1390) a 0.8.0.
+
 ## 2026-12-25 — #1436 #1440 #1432 pruhovaná okna města, testovací slova mimo tabulky, logo na Extras — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
 
 - Hotovo a na mainu: bzučení oken Neon City je pryč a číslo věže se bere ve vertex shaderu (`e67a1afe`); běh pod slovem, které mění hru, neposílá nic na tabulky (`a3bed95c`); logo stojí i nad Extras (`5cac42a3`). Všechna tři issues zavřená podle dokladů.
