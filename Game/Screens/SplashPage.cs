@@ -106,7 +106,7 @@ namespace BS3D.Screens
         /// the end of the sequence, and a skip runs through that leg too; a second press cuts to the main menu, where
         /// the title is always at one, as it is with no splash at all.
         /// </summary>
-        internal float WordmarkPresence => SplashTimeline.WordmarkPresence(_age);
+        internal override float WordmarkPresence => SplashTimeline.WordmarkPresence(_age);
 
         public override void Enter()
         {

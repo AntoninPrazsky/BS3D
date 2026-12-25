@@ -403,6 +403,16 @@ namespace BS3D.Screens
         internal virtual bool PromptBesideEntries => false;
 
         /// <summary>
+        /// How much of the game's 3D logo stands over the scene while this page is on top, from 0 (none of it) to 1 (whole),
+        /// read by <c>BackdropScreen.DrawWordmark</c> every frame. None, except on the pages that wear the front end's own
+        /// composition, entries off the bottom-left inset straight over the scene: the main menu and Extras (#1432), which
+        /// answer 1, and the splash, under which the logo grows in as the picture leaves. A further page of that composition
+        /// keeps the logo by overriding this in one line. <c>TitleLogoPagesTests</c> lists every page, so a new one is
+        /// decided there too.
+        /// </summary>
+        internal virtual float WordmarkPresence => 0f;
+
+        /// <summary>
         /// Whether <paramref name="entry"/> is the page's primary action (#1305), the one that rests on the light primary slab
         /// under dark type: <c>ApplyNavHighlight</c> rests and lifts it in the primary brushes instead of the page's, and the
         /// focus prompt is drawn on it in the dark type's colour. The result page's leading way on; false everywhere else.

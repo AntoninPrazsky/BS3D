@@ -1324,9 +1324,9 @@ namespace BS3D.Effects
         }
 
         /// <summary>
-        /// Draws the wordmark, anchored to the frame. Called from the front end's own screen while the main menu
-        /// is the page on top, so it is on screen exactly there and nowhere else —
-        /// no page has to opt in and no page added later can forget to opt out.
+        /// Draws the wordmark, anchored to the frame. Called from the front end's own screen while the page on top
+        /// shows it (<c>MenuPage.WordmarkPresence</c>: the main menu, Extras, and the splash as it leaves), so it is on
+        /// screen exactly there and nowhere else: a page added later shows none unless it asks.
         /// </summary>
         /// <param name="wallClock">
         /// The host's wall clock. A front-end effect has no session, so play time does not exist for it — and
