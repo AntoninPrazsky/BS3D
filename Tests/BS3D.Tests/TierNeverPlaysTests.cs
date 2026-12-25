@@ -1,3 +1,4 @@
+using BS3D.Screens;
 using Prazsky.BS3D.Physics;
 using Prazsky.Core.Render;
 using System;
@@ -75,18 +76,18 @@ namespace BS3D.Tests
         }
 
         /// <summary>
-        /// An attempt hung in the testing wind is not the level every player plays, so it is marked before its start is counted
-        /// and hands nothing to the boards (<c>ExtrasWiringTests</c> hold that every door asks <c>KeptOffline</c>).
+        /// An attempt hung in the testing wind is not the level every player plays, so it hands nothing to the boards
+        /// (<c>PlayChangingWordsTests</c> holds that the mark is made before the start is counted, and <c>ExtrasWiringTests</c>
+        /// that every door asks <c>KeptOffline</c>).
         /// </summary>
         [Fact]
-        public void An_attempt_in_the_testing_wind_is_kept_off_the_boards_from_its_start()
+        public void An_attempt_in_the_testing_wind_is_kept_off_the_boards()
         {
-            string session = Repository.Text("Game", "Screens", "GameplayScreen.Session.cs");
-            int mark = session.IndexOf("_run.TestingWind = _test.WindScale > 0f && !_benchmarkNext;", StringComparison.Ordinal);
-            int started = session.IndexOf("Game.Stats?.Started(", StringComparison.Ordinal);
+            LevelRun run = new(0);
+            run.MarkFromLaunch(SessionTestOptions.From(LaunchOptions.Parse(["wind=1"])));
 
-            Assert.True(mark > 0, "BuildLevel no longer marks an attempt under wind=");
-            Assert.True(started > mark, "the start is counted before the attempt is marked");
+            Assert.True(run.TestingWind);
+            Assert.True(run.KeptOffline);
         }
     }
 }

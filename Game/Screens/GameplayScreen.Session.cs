@@ -60,16 +60,12 @@ namespace BS3D.Screens
             //would otherwise leave the machine
             _run.OffTheBoards = Game.IsExtraLevel(index);
 
-            //Testing only (pressure=, #1389): the file levelfile= names is played under a budget and a glass's step of its own.
-            //Marked here too, for the start below, which such a run hands to nothing online either
-            _run.OtherPressure = _test.Pressure != null && !_benchmarkNext;
-
-            //Testing only (wind=, #1427): the cluster sways where every player's hangs still, so this run's start, its ending and
-            //its leaving are handed to nothing online either. The benchmark's play has no wind, whatever the word says
-            _run.TestingWind = _test.WindScale > 0f && !_benchmarkNext;
-
             //The benchmark's play (#1018) is marked before anything reads the run, and asks its chapter's whole intro
             _run.Benchmark = _benchmarkNext;
+
+            //And what the command line makes of the attempt (pressure=, wind= and the other words that change play, #1440),
+            //for the start below, which such a run hands to nothing online either
+            _run.MarkFromLaunch(_test);
             if (_run.Benchmark) _welcomeTourRequested = true;
             _demo.Stop();
 
@@ -80,8 +76,8 @@ namespace BS3D.Screens
             //A counted attempt starts (#709), now that the install has said which board it is on (null for the built-in
             //fallback, which is counted nowhere). The one before it was closed by the TearDown above.
             //Not the benchmark's (#1018), which nobody plays
-            //An Extras level's start (#1387), and one opened short, under a pressure of its own or in wind='s wind, is counted in the file here
-            //and handed to nothing online
+            //An Extras level's start (#1387), and one opened short or under a launch word that changes what is played, is counted in
+            //the file here and handed to nothing online
             if (!_run.Benchmark) Game.Stats?.Started(_run.Identity, online: !_run.KeptOffline);
 
             //And the save remembers the level as started (#1371): the front end's preview map draws only from levels the player
@@ -317,8 +313,8 @@ namespace BS3D.Screens
         /// <summary>
         /// Counts the attempt open now as left mid-level (#709), with the shots and seconds it had: what
         /// <see cref="TearDown"/> does first, and what the host does on its way out before the online client stops, so the
-        /// change still reaches its outbox. Counts nothing when no attempt is open. A run that used the dev build's debug row
-        /// (#876), <c>shotsleft=</c> or <c>pressure=</c> is counted in <c>Stats.json</c> but not handed to the online play counts, as its
+        /// change still reaches its outbox. Counts nothing when no attempt is open. A run kept offline
+        /// (<see cref="LevelRun.KeptOffline"/>) is counted in <c>Stats.json</c> but not handed to the online play counts, as its
         /// ending is not.
         /// </summary>
         internal void AbandonAttempt()
@@ -487,12 +483,7 @@ namespace BS3D.Screens
                     + (LevelCeilingStep(index) is int step ? $"the glass every {step}" : "the glass at rest") + ", pressure='s and not the entry's");
 
             //Testing only (shotsleft=, #1292): the level opened near the end of its budget
-            if (_test.ShotsLeft is int shotsLeft && !_run.Benchmark)
-                while (_run.Score.ShotsRemaining > shotsLeft)
-                {
-                    _run.Score.Shot();
-                    _run.OpenedShort = true;
-                }
+            _run.OpenShort(_test.ShotsLeft);
         }
 
         /// <summary>

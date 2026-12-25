@@ -99,6 +99,9 @@ namespace BS3D
             "sweep", "aim", "rmb", "padrt", "padpress", "walk", "turn", "mbflip", "fire", "prism", "cut", "skiptakeover",
         };
 
+        /// <summary>The names of this class's inputs.</summary>
+        internal static IReadOnlyList<string> Inputs => INPUTS;
+
         /// <summary>Whether <paramref name="name"/> is one of this class's inputs, whatever value followed it.</summary>
         internal static bool IsInput(string name) => Array.Exists(INPUTS, input => string.Equals(input, name, StringComparison.OrdinalIgnoreCase));
 
