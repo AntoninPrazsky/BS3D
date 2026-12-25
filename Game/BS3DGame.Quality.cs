@@ -61,8 +61,9 @@ namespace BS3D
         /// <summary>
         /// What the Quality row says (#808). A locked build says so. A tier stored for the next start that needs the other
         /// renderer - Potato picked on the desktop path, or a desktop tier picked on a Potato run - says "(restart)",
-        /// since the renderer is chosen when the process starts. The desktop path with its scenery turned off reads
-        /// "Custom" (the owner's word): the tier is still in force, but the look is no longer the tier's own.
+        /// since the renderer is chosen when the process starts. The desktop path with its scenery turned off, which only a dev
+        /// build's row can do (#1441, so a release never says it), reads "Custom" (the owner's word): the tier is still in
+        /// force, but the look is no longer the tier's own.
         /// </summary>
         internal string QualityLabel
         {

@@ -285,9 +285,10 @@ namespace BS3D
         public QualityLevel? Quality { get; set; }
 
         /// <summary>
-        /// Whether the scene's scenery is drawn (#808, the owner's verdict of 2026-10-07): null or true, its default on
-        /// every desktop tier; false, the player's "Custom" - the island, the cluster, the gun and the sky stand alone, as
-        /// they do on the Potato path, which never draws scenery. Absent from a file unless turned off.
+        /// Whether the scene's scenery is drawn (#808): null or true, its default on every desktop tier; false, turned off on a
+        /// dev build's Scenery row - the island, the cluster, the gun and the sky stand alone. Absent from a file unless turned
+        /// off. <b>A release does not obey a stored false</b> (#1441, <see cref="Screens.SceneryRow.Shown"/>), and leaves it as it
+        /// found it: it changes nothing there, and a dev build on the same profile still finds the answer given in it.
         /// </summary>
         [JsonPropertyName("scenery")]
         public bool? Scenery { get; set; }

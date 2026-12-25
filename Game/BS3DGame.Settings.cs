@@ -494,13 +494,22 @@ namespace BS3D
         /// <summary>
         /// Whether this frame draws the scene's scenery (#808, the owner's verdict of 2026-10-07): the backdrop, the city,
         /// the wood, the weather, what stands on the ground and the shaft under the drain, and the shadows of all of it.
-        /// On by default on every desktop tier; turned off on the Scenery row, it leaves the island, the cluster, the gun,
-        /// the glass and the sky (or a sky-replacing scene's own background colour), and the Quality row reads "Custom".
+        /// On on every desktop tier; turned off on the Scenery row, which only a dev build has (#1441,
+        /// <see cref="Screens.SceneryRow"/>), it leaves the island, the cluster, the gun, the glass and the sky (or a
+        /// sky-replacing scene's own background colour), and the Quality row reads "Custom". A release draws it whatever the
+        /// file says.
         /// Never on the Potato path, which draws none of the desktop's scenery: its own low-poly backdrops
         /// (<see cref="PotatoBackdrop"/>, #829) are drawn by <see cref="BeginPotatoSceneDraw"/> whatever this says (see
         /// <c>BS3DGame.Potato.cs</c>).
         /// </summary>
-        internal bool SceneryShown => !PotatoPath && (_settings.Scenery != false || _benchmarking);
+        internal bool SceneryShown =>
+            !PotatoPath && (Screens.SceneryRow.Shown(BuildVersion.Release, _settings.Scenery) || _benchmarking);
+
+        /// <summary>
+        /// Whether the Scenery row has the scenery off: not merely undrawn, as it is on the Potato path, which draws its own and
+        /// stands its roofs. A level played so is not the level as dealt (<see cref="Screens.LevelRun.SceneryOff"/>).
+        /// </summary>
+        internal bool SceneryTurnedOff => !PotatoPath && !SceneryShown;
 
         /// <summary>
         /// Whether the clouds stand as volumes this frame (#989): High and Ultra (the finer meshes' switch), a scene that draws
@@ -514,10 +523,13 @@ namespace BS3D
         /// </summary>
         internal string SceneryLabel => PotatoPath ? "On (Potato)" : SceneryShown ? "On" : "Off";
 
-        /// <summary>The Scenery row (#808): off is the player's Custom; on is the tier's own look again.</summary>
+        /// <summary>
+        /// The Scenery row (#808): off, the Quality row reads Custom; on is the tier's own look again. <b>Inert in a release</b>, as
+        /// <see cref="ToggleUnlockAll"/> is and for its reason: the page draws no row there (<see cref="Screens.SceneryRow"/>).
+        /// </summary>
         internal void ToggleScenery()
         {
-            if (PotatoPath) return;
+            if (PotatoPath || !Screens.SceneryRow.Available(BuildVersion.Release)) return;
 
             _settings.Scenery = SceneryShown ? false : null;
             SaveSettings();

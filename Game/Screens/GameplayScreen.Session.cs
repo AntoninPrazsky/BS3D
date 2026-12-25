@@ -66,6 +66,9 @@ namespace BS3D.Screens
             //And what the command line makes of the attempt (pressure=, wind= and the other words that change play, #1440),
             //for the start below, which such a run hands to nothing online either
             _run.MarkFromLaunch(_test);
+
+            //And a dev build's Scenery row turned off (#1441): no roof over the island. Turned off later, FollowSceneChange marks it
+            _run.SceneryOff = Game.SceneryTurnedOff;
             if (_run.Benchmark) _welcomeTourRequested = true;
             _demo.Stop();
 

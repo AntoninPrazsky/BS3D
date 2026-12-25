@@ -167,6 +167,10 @@ namespace BS3D.Screens
 
             _scenery?.Remove();
             BuildSceneColliders();
+
+            //Played from here on without the scene's roof, which is not the level as dealt (#1441). Never taken back: a roof
+            //turned on again does not undo the shots fired without it. Once the level is over nothing more is played
+            if (Game.SceneryTurnedOff && !LevelOver) _run.SceneryOff = true;
         }
 
         /// <summary>

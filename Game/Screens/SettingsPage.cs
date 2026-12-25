@@ -626,8 +626,10 @@ namespace BS3D.Screens
             //see happen rather than have to know.
             AddCheckRow(grid, row++, "Auto quality", Game.ToggleAdaptiveQuality, out _adaptiveQualityCheck);
             //Whether the scene's scenery is drawn (#808): under the two rows it changes the meaning of, since turning it
-            //off makes the Quality row read Custom. The Potato path never draws it, and says so here.
-            AddCheckRow(grid, row++, "Scenery", Game.ToggleScenery, out _sceneryCheck);
+            //off makes the Quality row read Custom. DEV BUILDS ONLY since #1441, by the same word as Unlock all below: no
+            //player turns the scenery off, he lowers Quality. On the Potato path the row says the path draws its own
+            if (SceneryRow.Available(BuildVersion.Release))
+                AddCheckRow(grid, row++, "Scenery", Game.ToggleScenery, out _sceneryCheck);
             //The presentation cap (#124): synced to the monitor's refresh (frames nobody can see cost only
             //heat) or unlimited — the "nocap" launch argument's toggle, in the menu so a benchmarking session
             //is not the only way to lift it. Two states, but not On and Off, so it keeps its words (#816)
@@ -1148,7 +1150,8 @@ namespace BS3D.Screens
             //A locked build (GamePi, #788) says so on both rows rather than offering a click that does nothing
             _qualityValue.Text = Game.QualityLabel;
             _adaptiveQualityCheck.Show(Game.AdaptiveQualityLabel);
-            _sceneryCheck.Show(Game.SceneryLabel);
+            //Null in a release build, which draws no such row (#1441)
+            _sceneryCheck?.Show(Game.SceneryLabel);
             //Percent of the authored look, 100 % the default (#711), not the raw multiplier
             _exposureValue.Text = Game.BrightnessPercent.ToString(CultureInfo.InvariantCulture) + " %";
             _skyValue.Text = Game.SkyDomeNumber.ToString(CultureInfo.InvariantCulture);
@@ -1569,7 +1572,8 @@ namespace BS3D.Screens
                     case "auto": ShowTab(TAB_SCREEN); KeepOrDropTyping(); Game.ToggleAdaptiveQuality(); break;
                     //The FPS limit (#1074): on a phone the display asked for its 60 Hz mode, which only a run on the phone can show
                     case "fps": ShowTab(TAB_SCREEN); KeepOrDropTyping(); Game.ToggleFpsLimit(); break;
-                    case "scenery": ShowTab(TAB_SCREEN); KeepOrDropTyping(); Game.ToggleScenery(); break;
+                    //A dev build's row (#1441): in a release there is none, and the line below says so
+                    case "scenery" when SceneryRow.Available(BuildVersion.Release): ShowTab(TAB_SCREEN); KeepOrDropTyping(); Game.ToggleScenery(); break;
                     case "nickname": ShowTab(TAB_ONLINE); OnNickname(); break;
                     case "remove" when UserData.IsTestingDirectory: ShowTab(TAB_ONLINE); KeepOrDropTyping(); OnRemove(); break;
                     case "remove":
