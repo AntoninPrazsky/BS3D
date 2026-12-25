@@ -98,6 +98,8 @@
     <Compile Include="..\..\Game\Screens\WideMenuLayout.cs" />
     <!--How wide the main menu's and Extras' slabs are (#1397): plain numbers over whatever an entry is-->
     <Compile Include="..\..\Game\Screens\FrontColumn.cs" />
+    <!--The soft shadow under their words (#1423): a letter's coverage in and its shadow's out, no device-->
+    <Compile Include="..\..\Game\Screens\SoftShadow.cs" />
     <Compile Include="..\..\Game\Screens\PowerupKind.cs" />
     <Compile Include="..\..\Game\Screens\PowerupPictograms.cs" />
     <Compile Include="..\..\Game\Screens\PictogramCache.cs" />
