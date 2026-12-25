@@ -161,9 +161,9 @@ float3 MeadowFlowerColor(MeadowFlower flower, float2 within, float petalProfile,
 //Half and half with the zenith's blue it is grey, with a cloud in the water or without. So a low look at the pond mirrors the
 //dome as it is DRAWN over the skyline (FarSkyAt), and a share of the clouds is left out: seen edge on, the water mirrors only
 //the lowest strip of the sky, where the deck closes up, and they lay over it as one white sheet. Whole while the look's sine is
-//under POND_LOW_WHOLE, gone at POND_LOW_GONE, so from the bank and from above the pond is as it was; and none of it under a
-//closed deck (CloudCoverageBias: up to 0.3 for the skies with holes in them, 0.72 for the storm's lid and 0.85 for the
-//overcast's), where there is no blue to mirror. MeadowPondColourTests holds the figures.
+//under POND_LOW_WHOLE, gone at POND_LOW_GONE, so from above the pond is as it was, and from the bank its far end alone turns;
+//and none of it under a closed deck (CloudCoverageBias: up to 0.3 for the skies with holes in them, 0.72 for the storm's lid
+//and 0.85 for the overcast's), where there is no blue to mirror. MeadowPondColourTests holds the figures.
 static const float POND_LOW_WHOLE = 0.1;
 static const float POND_LOW_GONE = 0.22;
 static const float POND_LOW_CLOUD_OUT = 0.4;
