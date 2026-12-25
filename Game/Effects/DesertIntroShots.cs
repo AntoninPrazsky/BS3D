@@ -5,11 +5,11 @@ using System;
 namespace BS3D.Effects
 {
     /// <summary>
-    /// The desert's own shots for a chapter intro's prologue (#559): the erg round the island from high over the
-    /// dunes, the pyramids (#1068), a beetle walking low over the sand and digging back in (#1110), a low run downwind that
-    /// climbs a dune's windward slope and crests it over the slip face — cut together, and last the scorpion home
-    /// (<see cref="DesertLanding"/>, #1110): a close view of a scorpion coming up out of the sand and walking, that takes off
-    /// from it and lands on the gameplay pose. Where no flight home is clear, the scorpion is a shot of its own and the reel
+    /// The desert's own shots for a chapter intro's prologue (#559): the island in the erg from high over the
+    /// dunes with the pyramids in the distance, the pyramids (#1068), a beetle walking low over the sand and digging back in
+    /// (#1110), a low run downwind that climbs a dune's windward slope and crests it over the slip face — cut together, and last
+    /// the scorpion home (<see cref="DesertLanding"/>, #1110): a close view of a scorpion coming up out of the sand and walking,
+    /// that takes off from it and lands on the gameplay pose. Where no flight home is clear, the scorpion is a shot of its own and the reel
     /// cuts to the tour's last leg after it.
     /// <para>
     /// The owner (#1110): "give them more time in the intro", the critters. The two close shots are cued, not waited for: each
@@ -108,18 +108,18 @@ namespace BS3D.Effects
         //both great pyramids are seen whole with air round them (#1434, the owner): a slow push low over the dunes towards the
         //sun, the disc cut the whole way by the shoulder Khafre turns to Khufu, so its light comes down that edge, through the
         //saddle between the two and over the dark side of the dune in front. The disc stands this share of Khafre's height up
-        //the edge at the start and at the end, which is what says how far off the lens flies: some 610 and 580 units from it
+        //the edge at the start and at the end, which is what says how far off the lens flies: some 590 and 570 units from it
         //under the desert's sun. ⚠ That is as far as the disc can be cut at all: it is off the tip from much farther, and nearer
         //Khufu stands beside the lens and is cut off by the frame. So the distance the eye wants beyond it is the lens's:
         //PYRAMIDS_LENS times the game's. ⚠ Not at the tip: with light down both its edges the pyramid reads as made of light. A
         //roll sets the disc up to PYRAMIDS_NUDGE to either side of the edge at the start, a small part of its own radius there,
         //easing onto it. The look is between the two: this share of the way from Khufu to Khafre and this share up Khufu's
         //height. The arena stays behind the lens the whole run.
-        internal const float PYRAMIDS_SHOULDER_FROM = 0.93f, PYRAMIDS_SHOULDER_TO = 0.885f;
-        private const float PYRAMIDS_NUDGE = 3f;
+        internal const float PYRAMIDS_SHOULDER_FROM = 0.94f, PYRAMIDS_SHOULDER_TO = 0.905f;
+        private const float PYRAMIDS_NUDGE = 2f;
         internal const float PYRAMIDS_CLEARANCE = 7f;
-        private const float PYRAMIDS_LENS = 1.55f;
-        private const float PYRAMIDS_LOOK_ACROSS = 0.3f, PYRAMIDS_LOOK_FRACTION = 0.38f;
+        private const float PYRAMIDS_LENS = 1.5f;
+        private const float PYRAMIDS_LOOK_ACROSS = 0.27f, PYRAMIDS_LOOK_FRACTION = 0.38f;
         private const float PYRAMIDS_SECONDS = 4.2f;
 
         /// <summary>The prologue for the desert being drawn, or null when there is no desert config.</summary>

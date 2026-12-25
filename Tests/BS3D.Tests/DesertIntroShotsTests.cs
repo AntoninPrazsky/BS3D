@@ -47,21 +47,21 @@ namespace BS3D.Tests
         /// The pyramids' shot flies against the sun with the disc on the shoulder Khafre turns to Khufu (#1434, the owner: the
         /// shafts are to stand out in it, and the lens to stand farther off): on every frame of every roll the edge cuts the disc,
         /// clear of the tip, and the disc and both great pyramids whole are inside a 16:9 frame, from the tips down to where the
-        /// dunes hide their feet; under a sun with no such place there is no shot. Seen to fail with the sun four degrees round,
-        /// with the run ending on the tip, with the lens on Khafre's other side, with the game's lens and with the run going on
-        /// to 0.8 of the edge.
+        /// dunes hide their feet; under a sun with no such place there is no shot. Seen to fail
+        /// with the run ending on the tip and going on to 0.8 of the edge, with the lens on Khafre's other side, with the game's
+        /// field of view and with the disc rolled far off the edge.
         /// </summary>
         [Fact]
         public void The_pyramids_shot_has_the_sun_on_the_shoulder_over_the_saddle()
         {
             const float DISC = 1.6f; //CloudField.SunDiscAngularRadius, degrees
-            const float HIDDEN = 0.15f; //the share of a pyramid's edges the dunes hide from the shot
+            const float HIDDEN = 0.12f; //the share of a pyramid's edges the dunes hide from the shot
             Func<float, float, float> ground = (x, z) => TerrainMirror.Desert(x, z, Desert);
             var placement = TerrainMirror.DesertPyramids(Desert);
             (Vector3 khufu, _, _) = placement[0];
             (Vector3 khafre, float side, float height) = placement[1];
             float half = side * 0.7071f, lensOfTheShot = FieldOfView;
-            const float EDGE = 0.02f;
+            const float EDGE = 0.04f;
 
             for (int seed = 1; seed <= ROLLS; seed++)
             {
@@ -112,7 +112,7 @@ namespace BS3D.Tests
         /// The establishing shot has the island and both great pyramids beyond it, and the sun over them, in a 16:9 frame on every
         /// frame of every roll (#1434, the owner: with no pyramid in the first shot the next one "comes as a surprise"), the
         /// pyramids beside the island rather than behind it. Seen to fail with the arc a quarter turn round, with the look on the
-        /// island and with the arc on the line from the pyramids through it.
+        /// island, with the arc starting on the line from the pyramids through it and with every roll on one side.
         /// </summary>
         [Fact]
         public void The_first_shot_has_the_pyramids_beyond_the_island()
