@@ -508,13 +508,13 @@
       "par": 30
     },
     {
-      "file": "Footbridge.json",
-      "name": "Footbridge",
+      "file": "Harp.json",
+      "name": "Harp",
       "block": "The Big Top",
-      "shots": 32,
+      "shots": 33,
       "minStars": 82,
-      "ceilingStep": 9,
-      "par": 50
+      "ceilingStep": 4,
+      "par": 75
     },
     {
       "file": "Bellows.json",

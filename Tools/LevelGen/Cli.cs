@@ -577,18 +577,19 @@ namespace BS3D.Tools.LevelGen
             //(#257): the sandbags and the juggling balls' cores pour out when what holds them is cut. Between the
             //Nebula and the Eruption since 2026-10-05: the bright tent between the void and the volcano, a breather of
             //small hanging pieces between two heavy chapters - see CampaignSet.BLOCKS. The order ramps by how much a player holds at once: two hoops woven
-            //through one another, a cloth under a drum, five balls on chains, four sails round an empty middle, a ball on eight cords, sandbags on a beam, a deck between
-            //towers, a stack of plates, a net on eight posts, and the tent itself.
+            //through one another, a cloth under a drum, five balls on chains, four sails round an empty middle, a ball on eight cords, sandbags on a beam, a ribbon slung
+            //on strings, a stack of plates, a net on eight posts, and the tent itself.
             //BEING REDRAWN to the length target (#1389). Drape, in Hammock's place, stands second: the owner put it near the
             //start (2026-12-23), and a cloth that folds is an idea new to the chapter. Bellows, in Chandelier's place, stands in
             //the second half by his word of the same day: it is one of the longer ones. Maypole, in Bunting's, stands fifth: around
             //the middle, his word again. Twine, in Tightrope's, opens it and Whirligig, in Trapeze's, stands fourth (2026-12-24): the one
-            //"an easier level, near the start", the other "at the end of the first half". The rest keep the old ramp until
+            //"an easier level, near the start", the other "at the end of the first half". Harp, in Footbridge's,
+            //stands seventh, in the harder half it was drawn for (2026-12-25). The rest keep the old ramp until
             //their own redraws; the chapter's order is proposed whole at the end, as the Cavern's was.
             Design[] bigtop =
             {
                 Twine(), Drape(), Juggler(), Whirligig(), Maypole(),
-                Sandbags(), Footbridge(), Bellows(), SafetyNet(), BigTopTent(),
+                Sandbags(), Harp(), Bellows(), SafetyNet(), BigTopTent(),
             };
 
             Design[] mirage =
@@ -637,8 +638,7 @@ namespace BS3D.Tools.LevelGen
             //never into the set - played with the Game's `levelfile=`, hung with `--sagfile=`, walked with
             //`--arrivalfile=` - so nothing the campaign counts (unlocks, blocks, ScoreSim's ceilings) moves.
             //The Concertina (#1290) is the owner's glass core, drawn so that it can be played: Prototype_Concertina.cs.
-            //The Harp (#1389) is a ribbon slung on strings, for Footbridge's place in the Big Top: Prototype_Harp.cs.
-            Design[] prototypes = { Butterfly(), Concertina(), Harp() };
+            Design[] prototypes = { Butterfly(), Concertina() };
 
             string campaignDir = LevelEmitter.OutDir;
             LevelEmitter.OutDir = Path.Combine(campaignDir, PROTOTYPES_DIR);
