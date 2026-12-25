@@ -186,6 +186,7 @@ namespace Prazsky.Core.Render
         private readonly EffectParameter _tonemapDisplayReferredParam;
         private readonly EffectParameter _tonemapTitleVeilParam;
         private readonly EffectParameter _tonemapTitleVeilColourParam;
+        private readonly EffectParameter _tonemapTitleVeilShapeParam;
 
         private float _glareThreshold;
         private float _glareIntensity;
@@ -275,6 +276,7 @@ namespace Prazsky.Core.Render
             _tonemapDisplayReferredParam.SetValue(0f);
             _tonemapTitleVeilParam = tonemapEffect.Parameters["TitleVeil"];
             _tonemapTitleVeilColourParam = tonemapEffect.Parameters["TitleVeilColour"];
+            _tonemapTitleVeilShapeParam = tonemapEffect.Parameters["TitleVeilShape"];
             _tonemapTitleVeilColourParam.SetValue(Vector4.Zero);
 
             //Constant for the run in every executable; the per-frame amount starts at "not submerged"
@@ -383,7 +385,7 @@ namespace Prazsky.Core.Render
                 if (value == _titleVeil) return;
 
                 _titleVeil = value;
-                if (value.Strength <= 0f)
+                if (value.Strength <= 0f || value.Shape == null)
                 {
                     _tonemapTitleVeilColourParam.SetValue(Vector4.Zero);
                     return;
@@ -391,6 +393,7 @@ namespace Prazsky.Core.Render
 
                 _tonemapTitleVeilParam.SetValue(new Vector4(value.Centre,
                     1f / MathF.Max(value.Radius.X, 1e-4f), 1f / MathF.Max(value.Radius.Y, 1e-4f)));
+                _tonemapTitleVeilShapeParam.SetValue(value.Shape);
                 _tonemapTitleVeilColourParam.SetValue(new Vector4(ColorSpace.SrgbToLinear(value.Colour), value.Strength));
             }
         }

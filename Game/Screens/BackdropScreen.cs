@@ -754,7 +754,7 @@ namespace BS3D.Screens
         private float ExcursionSeconds => ApproachSeconds + CloseSeconds + RetreatSeconds;
         private float CycleSeconds => _wideSeconds + ExcursionSeconds;
 
-        //How small the 3D title gets while the flight is in among the balls (its `presence` floor, #261):
+        //How small the 3D title gets while the flight is in among the balls (its `aside` floor, #261):
         //not away to nothing — the owner's ruling on the first version was that it should stay, small, in
         //its corner — but to a third of its size, where it reads as a modest corner mark instead of the
         //frame-dominating name. It began as a depth answer - a ball nearer the lens than the block's 7-unit
@@ -1975,7 +1975,7 @@ namespace BS3D.Screens
             if (arrival > 0f
                 && Game.TitleWordmark != null
                 && Game.TitleWordmark.Draw(Game.Camera, Game.WallClock,
-                    presence: arrival * MathHelper.Lerp(1f, WORDMARK_ASIDE_SCALE, Closeness(_flightClock))))
+                    presence: arrival, aside: MathHelper.Lerp(1f, WORDMARK_ASIDE_SCALE, Closeness(_flightClock))))
                 Game.MarkDisplayReferredLayer(Game.TitleWordmark.Veil);
         }
     }
