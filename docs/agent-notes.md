@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-25 — #1441 #1434 #1433 Scenery jen v dev sestavení, oblast ostrova i nahoru, Poušť podle verdiktu — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
+
+- Hotovo a na mainu: řádek Scenery je jen v dev sestavení a kulička, která opustila oblast ostrova (i nahoru nad sklo), se už nepřichytí (`98efff17`, #1441 zavřeno); Poušť má slunce za clusterem a paprsky síly 1,1 (`4881ef22`). #1433 zavřeno na OK majitele.
+- majitel: hráč Scenery nikdy nevypíná, sníží Quality (nahrazuje verdikt z #808 i „stavět střechu“ z téhož dne); paprsky v Poušti jsou dobré, úvod má ukázat pyramidy už v prvním záběru a dívat se na ně z větší dálky.
+- ⚠ Slunce nikdy na špičku něčeho, co má vypadat pevně: světlo po obou hranách z pyramidy udělalo tvar ze světla (#1442).
+- ⚠ Střela odražená od hrany skla vyletí kolmo nahoru a vrátí se „živá“; hranice oblasti se ptá i na směr letu (`IslandArea`).
+- Otevřené: úvod Pouště (#1434, větev `1434-desert-intro-sees-the-pyramids`).
+
 ## 2026-12-25 — #1433 #1434 #1442 závan za logem, paprsky v Poušti, konec práce na tomto stroji — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
 
 - Hotovo a na mainu, čeká na oko: závan za logem je rozmazaný obrys loga (`fe0da087`, #1433); slunce Pouště stojí za špičkou druhé pyramidy a hází paprsky (`d4193a65`, #1434). Hory mají vlastní #1442 s poučením z Pouště.
