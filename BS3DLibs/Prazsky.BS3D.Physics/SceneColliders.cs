@@ -18,11 +18,12 @@ namespace Prazsky.BS3D.Physics
     /// physics; one per world, for as long as the world lives.
     /// <para>
     /// <b>It changes no rule.</b> A static is the island's stone to <see cref="BallContactEventHandler"/>: a shot that
-    /// touches one is spent, as it is on the dish. A shot that flies out past the island has been decided as a miss
-    /// before it can touch anything out there (the Game's escape watch), so what these statics add is where the ball is
-    /// seen to end. <b>A roof is the one thing a shot can meet undecided</b> (the big top's canvas and the cavern's vault
-    /// stand over the island), and there the stone's rule is kept by hand: a shot <see cref="Catch"/> stops is named
-    /// (<see cref="DecideStruck"/>), since a ball brought exactly into touch under a roof, with gravity taking it away
+    /// touches one is spent, as it is on the dish. A shot that leaves the island's area, out past the island or up over
+    /// the glass, has been decided as a miss before it can touch anything out there (<see cref="IslandArea"/>, the Game's
+    /// escape watch), so what these statics add is where the ball is seen to end; <b>a roof over the island</b> (the big
+    /// top's canvas and the cavern's vault) brings it back down into the arena, a dead ball. What stands inside the area a
+    /// shot can meet undecided, and there the stone's rule is kept by hand: a shot <see cref="Catch"/> stops is named
+    /// (<see cref="DecideStruck"/>), since a ball brought exactly into touch under something, with gravity taking it away
     /// again, may never make the contact the handler waits for.
     /// </para>
     /// <para>
