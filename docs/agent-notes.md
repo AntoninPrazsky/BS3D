@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-25 — #1436 #1440 #1432 pruhovaná okna města, testovací slova mimo tabulky, logo na Extras — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
+
+- Hotovo a na mainu: bzučení oken Neon City je pryč a číslo věže se bere ve vertex shaderu (`e67a1afe`); běh pod slovem, které mění hru, neposílá nic na tabulky (`a3bed95c`); logo stojí i nad Extras (`5cac42a3`). Všechna tři issues zavřená podle dokladů.
+- ⚠ Hodnotu, kterou nese instance a pixel shader by ji zaokrouhloval, zaokrouhli ve vertex shaderu. GTX 1650 SUPER nevrací interpolovanou hodnotu přesně: okna města se kreslila v pruzích dvou věží a s pohybem kamery blikala; RX 6900 XT to neukáže (`docs/scenes/city.md`).
+- ⚠ Svět ztrácí čas už pod 40 snímků za sekundu, ne až pod 30 (#1437).
+- Otevřené: #1441 (vypnutá Scenery ruší střechu v Cirkuse a Jeskyni, rozhodnutí majitele); #1433 a #1434 rozpracované na větvích `1433-logo-veil-tighter` a `1434-desert-sun-shafts`.
+- Stránka s verdikty patří osobnímu účtu majitele; sezení pod jiným účtem ji nepřečte ani neupraví.
+
 ## 2026-12-25 — #1389 Harp k zahrání, předání Big Topu na hlavní desktop — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
 
 - Hotovo a na mainu: prototyp Harp pro místo 57 (stuha na strunách, 33 kuliček, sklo po 4); `LevelGen --from=<n>` hraje sondami jiné hry, než na kterých se level ladil; nástroje, zadání a tři rozkreslené levely v `Research/Level-Length/bigtop` (README říká, kde navázat).
