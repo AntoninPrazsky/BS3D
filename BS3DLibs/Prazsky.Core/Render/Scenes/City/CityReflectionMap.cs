@@ -13,7 +13,7 @@ namespace Prazsky.Core.Render
     /// <para>
     /// Built once per <see cref="City"/> (a scene change between the two cities builds the other), from the towers'
     /// boxes alone: a cornice stands half a unit past its tier, under a texel's worth, and the far skyline stands off
-    /// the map. The id is <c>floor(anchor * 0.37)</c>, as <c>CityPS</c> takes it from <c>Style.zw</c>, so a reflected
+    /// the map. The id is <c>floor(anchor * 0.37)</c>, as <c>CityVS</c> takes it from the instance's anchor, so a reflected
     /// tower wears its own tone and lamps; both of its parts packed in one float (<see cref="ID_BIAS"/>).
     /// </para>
     /// <para>

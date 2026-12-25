@@ -24,7 +24,7 @@ technique InstancedCityReflect
 
 //The city's towers seen from above, a texel CityReflectTexel square (CityReflectionMap.cs, built once per city):
 //(r) the highest roof over the texel, or the street level where no tower stands; (g) that tower's building id,
-//floor(anchor * 0.37) as CityPS takes it from Style.zw, both parts packed in one float; (b) its facade-kind roll;
+//floor(anchor * 0.37) as CityVS takes it from the anchor, both parts packed in one float; (b) its facade-kind roll;
 //(a) how many texels away the nearest tower texel is (Chebyshev; 0 on one). Point-sampled: a texel is a fact about
 //one tower, and a blend of two is neither.
 texture CityReflectMap;
