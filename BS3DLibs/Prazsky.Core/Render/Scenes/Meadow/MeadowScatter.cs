@@ -384,7 +384,7 @@ namespace Prazsky.Core.Render
                     for (int k = 0; k < reedsHere; k++)
                     {
                         (float rx, float rz, float size, float yaw, float lean, float jitter) = RollPondReed(rng, config, a, shore,
-                            FAR_REED_SIZE, FAR_REED_SIZE_SPREAD);
+                            FAR_CLUMP_WIDTH, FAR_REED_SIZE, FAR_REED_SIZE_SPREAD);
                         //Not across the brook's mouth, where it comes in
                         if (MeadowCarve.OnBrookBank(rx, rz, config)) continue;
                         reedInstances.Add(At(rx, rz, size, yaw, POND_REED_SINK, lean, jitter));
@@ -403,7 +403,7 @@ namespace Prazsky.Core.Render
                 }
             }
 
-            //And a few reeds on the bank nearer the island (#1405), off dice of their own: the same reed, the same bucket
+            //And the reeds on the bank nearer the island (#1405), off dice of their own: the same reed, the same bucket
             reedInstances.AddRange(PlantNearReeds(config, seed, stand));
 
             //--- The bank the island sits in (#608): turf over earth round the foot, a few stones set into it and
@@ -620,16 +620,17 @@ namespace Prazsky.Core.Render
         }
 
         /// <summary>
-        /// <b>The reeds on the pond's bank nearer the island</b> (#1405, the owner, of the bank left bare when the pond was
-        /// brought nearer: "a little of the reeds should stay on the bank nearer the island too: now that bank is rather
-        /// empty"): a few clumps of the far bank's own reed, at fixed bearings round the pond whatever the seed, each reed's
-        /// place, size and turn rolled off <paramref name="seed"/> on dice of their own, so that nothing else in the planting
-        /// moves (a stone of the shore rolled among them is left out, <see cref="InNearReedClump"/>). <b>The thick ones stand at the two ends of the near bank, a small one low in front, with open water
-        /// between</b>. From behind the gun the lens looks along the water at a few degrees, so a reed reads there only where
-        /// it stands across the water, and hides as much of it as it shows: a clump a little way in from either end does
-        /// (22 and 107 degrees), and a wall of them would hide the pond that bank was opened for.
-        /// <c>MeadowNearReedsTests</c> holds how much of the water is still seen (at least 80 % on the settled view; about
-        /// 87 % with no reeds there), and that the intro's shots by the pond and its flight home keep clear of them.
+        /// <b>The reeds on the pond's bank nearer the island</b> (#1405, the owner, of a planting at the two ends of that bank
+        /// alone: "more, in the middle too"): clumps of the far bank's own reed along the whole of it, no two of one width,
+        /// height and count, at fixed bearings round the pond whatever the seed, each reed's place, size and turn rolled off
+        /// <paramref name="seed"/> on dice of their own, so that nothing else in the planting moves (a stone of the shore
+        /// rolled among them is left out, <see cref="InNearReedClump"/>). <b>Fullest and tallest at the two ends, lower and
+        /// lighter in the middle, water between the clumps</b>: from behind the gun the lens looks along the water at a few
+        /// degrees, so a reed reads there only where it stands across the water, and hides as much of it as it shows. One in
+        /// front as tall as the ends' would stand across all of the water behind it.
+        /// <c>MeadowNearReedsTests</c> holds how much of the water is still seen (about half on the settled view, 87 % with no
+        /// reeds there), how much of it stands behind reeds in the middle and at the ends, that a gap is left, and that the
+        /// intro's shots by the pond and its flight home keep clear of them.
         /// </summary>
         /// <param name="stand">The ground a reed stands on, the planting's own.</param>
         internal static List<ModelInstance> PlantNearReeds(MeadowSceneConfig config, int seed, Func<float, float, float> stand)
@@ -637,13 +638,14 @@ namespace Prazsky.Core.Render
             Random rng = new(seed + NEAR_REED_SEED);
             var reeds = new List<ModelInstance>();
             (float pondX, float pondZ) = MeadowPath.PondCentre(config);
-            foreach ((float degrees, int count, float sizeFrom, float sizeSpread) in NEAR_REED_CLUMPS)
+            foreach ((float degrees, float width, int count, float sizeFrom, float sizeSpread) in NEAR_REED_CLUMPS)
             {
                 float a = MathHelper.ToRadians(degrees);
                 float shore = config.PondRadius * MeadowPath.PondOutline(a);
                 for (int k = 0; k < count; k++)
                 {
-                    (float x, float z, float size, float yaw, float dryness, float jitter) = RollPondReed(rng, config, a, shore, sizeFrom, sizeSpread);
+                    (float x, float z, float size, float yaw, float dryness, float jitter) = RollPondReed(rng, config, a, shore,
+                        MathHelper.ToRadians(width), sizeFrom, sizeSpread);
                     if (MeadowCarve.OnBrookBank(x, z, config)) continue;
                     reeds.Add(Placed(x, stand(x, z) - POND_REED_SINK, z, size, yaw, dryness, jitter));
                 }
@@ -653,23 +655,23 @@ namespace Prazsky.Core.Render
         }
 
         /// <summary>Whether a stone at bearing <paramref name="a"/> round the pond would stand among the reeds of one of
-        /// <see cref="NEAR_REED_CLUMPS"/>: they stand up to 0.04 radians either side of the clump's bearing, and a stone is up to
-        /// 0.9 of a unit out from its own middle, on a shore some ten units from the pond's.</summary>
+        /// <see cref="NEAR_REED_CLUMPS"/>: they stand up to half the clump's width either side of its bearing, and a stone is up
+        /// to 0.9 of a unit out from its own middle, on a shore some ten units from the pond's.</summary>
         internal static bool InNearReedClump(float a)
         {
-            foreach ((float degrees, _, _, _) in NEAR_REED_CLUMPS)
-                if (MathF.Abs(MathHelper.WrapAngle(a - MathHelper.ToRadians(degrees))) < STONE_OFF_CLUMP) return true;
+            foreach ((float degrees, float width, _, _, _) in NEAR_REED_CLUMPS)
+                if (MathF.Abs(MathHelper.WrapAngle(a - MathHelper.ToRadians(degrees))) < MathHelper.ToRadians(width) * 0.5f + STONE_OFF_CLUMP) return true;
             return false;
         }
 
         //One reed of a clump at bearing a round the pond, from the shallows to the bank: its place, size, turn, dryness and
         //jitter, drawn in the order the far bank's have always been drawn
         private static (float X, float Z, float Size, float Yaw, float Dryness, float Jitter) RollPondReed(Random rng,
-            MeadowSceneConfig config, float a, float shore, float sizeFrom, float sizeSpread)
+            MeadowSceneConfig config, float a, float shore, float width, float sizeFrom, float sizeSpread)
         {
             (float pondX, float pondZ) = MeadowPath.PondCentre(config);
             float r = shore + (float)(rng.NextDouble() * 2.4 - 0.9);
-            float b = a + ((float)rng.NextDouble() - 0.5f) * 0.08f;
+            float b = a + ((float)rng.NextDouble() - 0.5f) * width;
             float x = pondX + MathF.Cos(b) * r, z = pondZ + MathF.Sin(b) * r;
             float size = sizeFrom + sizeSpread * (float)rng.NextDouble(), yaw = (float)rng.NextDouble() * MathHelper.TwoPi;
             float dryness = 0.3f * (float)rng.NextDouble();
@@ -677,30 +679,33 @@ namespace Prazsky.Core.Render
         }
 
         /// <summary>
-        /// The clumps of <see cref="PlantNearReeds"/>: the bearing round the pond's centre in degrees (the arena stands at
-        /// about 61, and from behind the gun the water runs from about -16 at its right end to about 180 at its left), how many reeds,
-        /// and their size from and by how much more. The far bank's are <see cref="FAR_REED_SIZE"/> and up to
-        /// <see cref="FAR_REED_SIZE_SPREAD"/> more. Moved or grown, a clump may hide more water, stand before the insects or
-        /// the pond's shot, or be met by the flight home: <c>MeadowNearReedsTests</c> says which.
+        /// The clumps of <see cref="PlantNearReeds"/>: the bearing round the pond's centre and how far round it the clump
+        /// reaches, both in degrees (the arena stands at about 61, and from behind the gun the water runs from about -16 at its
+        /// right end to about 125 at its left), how many reeds, and their size from and by how much more. The far bank's are
+        /// <see cref="FAR_REED_SIZE"/> and up to <see cref="FAR_REED_SIZE_SPREAD"/> more. The wide gap, 35 to 55, is where the
+        /// intro's pond shot stands on the bank (at 45) and looks out over the water. Moved or grown, a clump may hide more water, stand before the insects or the
+        /// pond's shot, or be met by the flight home: <c>MeadowNearReedsTests</c> says which.
         /// </summary>
-        internal static readonly (float Degrees, int Reeds, float SizeFrom, float SizeSpread)[] NEAR_REED_CLUMPS =
+        internal static readonly (float Degrees, float Width, int Reeds, float SizeFrom, float SizeSpread)[] NEAR_REED_CLUMPS =
         {
-            (-4f, 12, 0.9f, 0.5f), (22f, 4, 0.65f, 0.15f),      //the right end
-            (80f, 3, 0.3f, 0.1f),                               //low in front
-            (107f, 7, 0.75f, 0.1f), (177f, 8, 0.9f, 0.4f),      //the left end
+            (-4f, 5f, 12, 0.9f, 0.5f), (13f, 7f, 11, 0.85f, 0.4f), (30f, 9f, 16, 0.75f, 0.35f),     //the right end
+            (60f, 9f, 14, 0.55f, 0.3f), (72f, 2f, 2, 0.4f, 0.1f), (84f, 6f, 12, 0.65f, 0.25f),      //the middle, lower
+            (99f, 8f, 13, 0.75f, 0.35f), (111f, 6f, 12, 0.85f, 0.35f), (126f, 5f, 6, 0.7f, 0.3f),   //the left end
+            (177f, 4.6f, 8, 0.9f, 0.4f),                                                            //and past it, by the willow
         };
 
         /// <summary>The pond's reed (the brook's too): the tuft's reach and height, and its mesh's structural seed.</summary>
         internal const float REED_RADIUS = 0.3f, REED_HEIGHT = 2.2f;
         internal const int REED_MESH_SEED = 6130;
 
-        //A far bank's reed is this size and up to this much more; how far a pond's reed is sunk; and the near clumps' dice
-        private const float FAR_REED_SIZE = 0.9f, FAR_REED_SIZE_SPREAD = 0.9f;
+        //A far bank's clump reaches so far round the pond (radians), its reeds this size and up to this much more; how far a
+        //pond's reed is sunk; and the near clumps' dice
+        private const float FAR_CLUMP_WIDTH = 0.08f, FAR_REED_SIZE = 0.9f, FAR_REED_SIZE_SPREAD = 0.9f;
         private const float POND_REED_SINK = 0.1f;
         private const int NEAR_REED_SEED = 1405;
 
-        //How far round the pond a stone keeps from the middle of a near clump, in radians
-        private const float STONE_OFF_CLUMP = 0.15f;
+        //How far round the pond a stone keeps from the edge of a near clump, in radians
+        private const float STONE_OFF_CLUMP = 0.11f;
 
         /// <summary>
         /// The ground under a tree's roots (#1416): the lower of the field and the surface drawn there, so a root is under
