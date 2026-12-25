@@ -73,13 +73,13 @@ namespace BS3D.Tools.LevelGen
         }
 
         /// <summary>One level played by all three, and its line of the table.</summary>
-        internal static void PlayRow(PlayProbe.Subject level, int deals)
+        internal static void PlayRow(PlayProbe.Subject level, int deals, int from)
         {
             CultureInfo plain = CultureInfo.InvariantCulture;
             PlayProbe.Structure(level.Path, out int balls, out int colours, out int groups);
 
-            Play casual = Deals(level, deals, PersonShooter.Habit.Casual), high = Deals(level, deals, PersonShooter.Habit.High),
-                careless = Deals(level, deals, PersonShooter.Habit.Careless);
+            Play casual = Deals(level, deals, from, PersonShooter.Habit.Casual), high = Deals(level, deals, from, PersonShooter.Habit.High),
+                careless = Deals(level, deals, from, PersonShooter.Habit.Careless);
             int save = PlayProbe.Percent(casual.Saveable, casual.UnderLine);
 
             List<string> flags = new();
@@ -100,7 +100,7 @@ namespace BS3D.Tools.LevelGen
                 + $" | {wasted,-15} {string.Join(' ', flags)}"));
         }
 
-        private static Play Deals(PlayProbe.Subject level, int deals, PersonShooter.Habit habit)
+        private static Play Deals(PlayProbe.Subject level, int deals, int from, PersonShooter.Habit habit)
         {
             SagProbe.Run[] runs = new SagProbe.Run[deals];
             SagProbe.PlayLog[] logs = new SagProbe.PlayLog[deals];
@@ -116,7 +116,7 @@ namespace BS3D.Tools.LevelGen
                 {
                     PersonShooter player = new(habit);
                     logs[deal] = new SagProbe.PlayLog();
-                    runs[deal] = SagProbe.PlayLogged(level.Path, level.Budget, level.CeilingStep, deal + 1, logs[deal], player);
+                    runs[deal] = SagProbe.PlayLogged(level.Path, level.Budget, level.CeilingStep, from + deal + 1, logs[deal], player);
                     rounds[deal] = player.Rounds;
                 }
             }
