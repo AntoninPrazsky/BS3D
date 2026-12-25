@@ -48,8 +48,8 @@ namespace BS3D.Tests
     /// ⚠ <b>Smooth is not allowed to mean high</b>: a lens flown well over the ground is trivially smooth. So every
     /// frame keeps its shot's clearance over the ground under it, and a shot with no designed floor stays on average
     /// within <see cref="MAX_MEAN_LIFT"/> of its clearance on every roll (on its worst roll the pass, over the roughest
-    /// ground, flies 8.8 over it on average and 14.8 at its highest frame, the crest 6.4 and 10.4, the pyramids' run 5.8
-    /// and 12.1). The highest frame is not held: the lift over a cut crest is a plateau (see
+    /// ground, flies 8.8 over it on average and 14.8 at its highest frame, the crest 6.4 and 10.4, the pyramids' run 6.3
+    /// and 11.6). The highest frame is not held: the lift over a cut crest is a plateau (see
     /// <see cref="AridIntroPaths.LIFT_SECONDS"/>) whose height is the crest's cut however wide it is, so a bound on it
     /// failed only where this mean already does (a 2 s rounding), and never with the lift made five times as wide.
     /// The cut is a discontinuity of everything, so the derivatives are
@@ -137,7 +137,7 @@ namespace BS3D.Tests
             return new Dictionary<string, Case>
             {
                 ["desert: the erg"] = new(r => DesertIntroShots.Erg(sand, FieldOfView, r), sand, DesertIntroShots.WIDE_CLEARANCE, false, false),
-                ["desert: the pyramids"] = new(r => DesertIntroShots.PyramidsShot(desert, sand, FieldOfView, r), sand, DesertIntroShots.PYRAMIDS_CLEARANCE, false, true),
+                ["desert: the pyramids"] = new(r => DesertIntroShots.PyramidsShot(desert, sand, FieldOfView, DesertLandingTests.Sun, r), sand, DesertIntroShots.PYRAMIDS_CLEARANCE, false, true),
                 ["desert: the crest"] = new(r => DesertIntroShots.Crest(desert, sand, FieldOfView, r), sand, DesertIntroShots.CREST_CLEARANCE, true, true),
                 //The two close shots (#1110): the beetle dollying beside its beetle, and the scorpion where no flight home is clear
                 ["desert: the beetle"] = new(r => DesertIntroShots.Beetle(null, desert, sand, FieldOfView, DesertLandingTests.Sun, r), sand, DesertIntroShots.BEETLE_LENS_ABOVE, true, true),

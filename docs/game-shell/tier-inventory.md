@@ -82,7 +82,7 @@ The same on every tier: where the trees, shrubs, fences and stones stand; the pa
 | **SKY:** the sun's disc | no | yes | yes | yes | yes | `BS3DGame.BeginSceneDraw` |
 | **INTRO:** the beetle and the scorpion of the shots | no scene shots play | coarse | coarse | fine | fine | `DesertIntroShots.Build` |
 
-The same on every tier: where the sun stands, behind the second pyramid as a level opens; the shape of the near dunes (a coarser mesh on Potato) and the drift of sand at the island. From `Low` to `Ultra` the sky is clear, with no clouds; Potato draws its cloud deck over the desert too.
+The same on every tier: where the sun stands, behind the cluster as a level opens; the shape of the near dunes (a coarser mesh on Potato) and the drift of sand at the island. From `Low` to `Ultra` the sky is clear, with no clouds; Potato draws its cloud deck over the desert too.
 
 **The trap:** the pyramids stand past the near grid, so the far ring has to be drawn at `Low` here (`DesertBackdrop.RING_AT_EVERY_TIER`). Where it is not, the far fade is complete inside the grid, and they float over a white band of sky.
 

@@ -291,7 +291,7 @@
             ( 8f,  122f), //4  deep magenta twilight
             (16f,   15f), //5  vivid pink-magenta sky, lit to the top
             (22f, -115f), //6  a late desert afternoon (#681): amber sun under a thin warm haze and a pale blue sky. The
-                          //   desert stands it lower, behind its pyramids (SunOver)
+                          //   desert stands it lower, over its pyramids (SunOver)
             ( 4f, -160f), //7  blood red over a near-black violet - opens on its own sun
             (14f,  155f), //8  alpine early evening (#661): a pale skyline under a slate-blue zenith, the ridge
                           //   against its sun
