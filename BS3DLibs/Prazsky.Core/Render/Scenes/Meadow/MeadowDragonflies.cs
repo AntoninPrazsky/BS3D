@@ -5,7 +5,7 @@ using System;
 namespace Prazsky.Core.Render
 {
     /// <summary>
-    /// The dragonflies (#1340): over the pond and the brook on High and Ultra, <see cref="DRAGONFLY_COUNT"/> of them, each
+    /// The dragonflies (#1340): over the pond and the brook on Medium, High and Ultra, <see cref="DRAGONFLY_COUNT"/> of them, each
     /// hunting its own stretch of water, hovering and darting. <c>Meadow/Dragonflies.fxh</c> is what one dragonfly is and
     /// where it flies, a function of the scene's clock; this draws them in one instanced draw.
     /// </summary>

@@ -5,7 +5,8 @@ using System;
 namespace Prazsky.Core.Render
 {
     /// <summary>
-    /// The butterflies (#1340): life over the meadow on High and Ultra. Each of the <see cref="BUTTERFLY_CELL"/> cells round
+    /// The butterflies (#1340): life over the meadow on Medium, High and Ultra, the simple model of them
+    /// (<see cref="MeadowInsects"/> draws the nearest on High and Ultra). Each of the <see cref="BUTTERFLY_CELL"/> cells round
     /// the lens may keep one, more where the flowers stand thick, fluttering low over the grass round a home of its own and
     /// shrinking away towards <see cref="BUTTERFLY_FAR"/>. <c>Meadow/Butterflies.fxh</c> is what one butterfly is, its flight
     /// and its wings a function of the scene's clock; this lays the cells and draws them in one instanced draw.

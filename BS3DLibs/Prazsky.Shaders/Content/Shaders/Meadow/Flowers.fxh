@@ -1,4 +1,4 @@
-//THE FLOWERS STANDING UP (#1340): near the lens on High and Ultra each of the field's big flowers stands on a stem over the
+//THE FLOWERS STANDING UP (#1340): near the lens on Medium, High and Ultra each of the field's big flowers stands on a stem over the
 //rosette the field paints for it, the same flower (MeadowFlowerIn, MeadowFlowerEdge, MeadowFlowerColor), so a low lens sees
 //the meadow's colour above the blades and not buried under them. MeadowFlowers.cs lays the cells and says how it hands over;
 //this is what one flower is. DirectX only, as the blades (Meadow.fx includes it under !OPENGL).

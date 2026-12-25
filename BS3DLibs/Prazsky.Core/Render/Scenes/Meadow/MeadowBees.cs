@@ -5,7 +5,8 @@ using System;
 namespace Prazsky.Core.Render
 {
     /// <summary>
-    /// The bees (#1340): bumblebees at the flowers near the lens on High and Ultra. A share of the big flowers that stand keeps
+    /// The bees (#1340): bumblebees at the flowers near the lens on Medium, High and Ultra, the simple
+    /// model of them (<see cref="MeadowInsects"/> draws the nearest on High and Ultra). A share of the big flowers that stand keeps
     /// one, which flies from flower to flower round its own, lands on each and crawls about its middle; each shrinks away towards
     /// <see cref="BEE_FAR"/>. <c>Meadow/Bees.fxh</c> is what one bee is, its round a function of the scene's clock; this lays the
     /// flowers' cells round the lens and draws them in one instanced draw.

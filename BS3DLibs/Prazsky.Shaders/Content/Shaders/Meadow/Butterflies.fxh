@@ -1,8 +1,9 @@
-//THE BUTTERFLIES (#1340): life over the meadow on High and Ultra. Each of the cells round the lens may keep a butterfly, more
-//of them where the flowers stand thick (MeadowFlowerDrift), that flutters low over the grass round a home of its own: a white,
-//a yellow or an orange one, beating its wings in bursts and gliding between them. MeadowButterflies.cs lays the cells; this is
-//what one butterfly is. Nothing is tracked between frames: where it is and how its wings stand are functions of the scene's
-//clock, as the birds' are. DirectX only, as the blades (Meadow.fx includes it under !OPENGL).
+//THE BUTTERFLIES (#1340): life over the meadow on Medium, High and Ultra (#1421). Each of the cells round the lens may keep a
+//butterfly, more of them where the flowers stand thick (MeadowFlowerDrift), that flutters low over the grass round a home of its own: a white,
+//a yellow or an orange one, beating its wings in bursts and gliding between them. MeadowButterflies.cs lays the cells;
+//ButterflyFlight is where one butterfly is, and what follows it the simple model of it, on four quads: Medium's, and on High and
+//Ultra the one past InsectDetail's reach, within which InsectDetail.fxh draws the detailed one in the same flight. Nothing is
+//tracked between frames: where it is and how its wings stand are functions of the scene's clock, as the birds' are. DirectX only, as the blades (Meadow.fx includes it under !OPENGL).
 
 float2 ButterflyOrigin;   //the butterflies' cell under the lens, in BUTTERFLY_CELL cells
 
@@ -13,6 +14,23 @@ float2 ButterflyOrigin;   //the butterflies' cell under the lens, in BUTTERFLY_C
 float4 InsectGather;
 static const float GATHER_LOOP = 0.4;        //a gathered butterfly's loops, a share of a free one's: it stays in a close frame
 static const float GATHER_SPREAD = 0.6;      //how far round the group's middle their homes lie, a share of its reach
+
+//THE TWO MODELS (#1421): within InsectDetail's reach of the lens High and Ultra draw the detailed insects (InsectDetail.fxh) and past
+//it the simple ones: x, y where a bee's hand-over starts and ends and z, w a butterfly's, in units from the lens to the home the
+//insect keeps to. 0 on Medium, where the simple ones are drawn at every distance
+float4 InsectDetail;
+
+//How much of an insect the detailed model draws, 1 to 0 over its hand-over
+float InsectNear(float range, float2 reach)
+{
+    return reach.y > 0.0 ? 1.0 - smoothstep(reach.x, max(reach.y, reach.x + 1e-3), range) : 0.0;
+}
+
+//Which of the two draws a pixel through the hand-over, and how much of a film is there: a threshold a pixel, 0 to 1
+float InsectDither(float2 pixel)
+{
+    return frac(52.9829189 * frac(dot(pixel, float2(0.06711056, 0.00583715))));
+}
 
 static const float BUTTERFLY_CELL = 6.0;     //world units a side of a cell that may keep one (MeadowButterflies)
 static const float BUTTERFLY_FAR = 80.0;     //past this from the lens none is drawn; each shrinks away over the last fifth.
@@ -42,7 +60,22 @@ struct ButterflyVertexOutput
     float3 WorldPosition : TEXCOORD0;
     float4 Local : TEXCOORD1;   //x along the body, y how far out on a wing, z 1 on a wing, w which kind of butterfly
     float3 Normal : TEXCOORD2;  //a wing's upper face, or the body's
-    float2 Light : TEXCOORD3;   //x the clouds' sun where it flies
+    float2 Light : TEXCOORD3;   //x the clouds' sun where it flies; y how much of it the detailed model draws
+};
+
+//Where one butterfly is this frame, whichever model draws it
+struct ButterflyPose
+{
+    float drawn;       //1 where this cell keeps one that could be seen, 0 and nothing else where not
+    float near;        //how much of it the detailed model draws (InsectNear)
+    float kind;        //0 the white, 1 the yellow, 2 the orange one
+    float span;        //a wing's reach, world units
+    float angle;       //its wings' over the level, radians
+    float bend;        //how the air bends them: over 0 up at the tips (the stroke down), under 0 down
+    float3 centre;     //its body's middle, its axis towards the head, its side and its own up
+    float3 axis;
+    float3 side;
+    float3 back;
 };
 
 //Its wings' outline (x along the body, y how far out): a forewing swept forwards to its tip and a rounder hindwing behind it;
@@ -96,14 +129,14 @@ float ButterflyGround(float2 at)
     return ground;
 }
 
-ButterflyVertexOutput MeadowButterfliesVS(ButterflyVertexInput input)
+//The butterfly of a cell, `offset` cells from ButterflyOrigin
+ButterflyPose ButterflyFlight(float2 offset)
 {
-    ButterflyVertexOutput output = (ButterflyVertexOutput)0;
-    output.Position = BLADE_NONE;
+    ButterflyPose output = (ButterflyPose)0;
 
     //Whether this cell keeps one: more where the flowers stand thick. The roll is asked against the most any cell keeps
     //first, so most cells are done before the drift's noise is read
-    float2 cell = ButterflyOrigin + input.Cell;
+    float2 cell = ButterflyOrigin + offset;
     HASH seed = HashSalt(HashCell(cell), 1340u);
     float roll = HashBits(seed, 0u, 10u);
     bool gathered = InsectGather.z > 0.0;   //every cell handed in is one of the group's then (MeadowButterflies.DrawGathered)
@@ -156,6 +189,29 @@ ButterflyVertexOutput MeadowButterfliesVS(ButterflyVertexInput input)
     float3 axis = forward * cos(BUTTERFLY_PITCH) + float3(0.0, sin(BUTTERFLY_PITCH), 0.0);
     float3 back = cross(axis, side);   //the body's own up
 
+    output.drawn = 1.0;
+    output.near = InsectNear(range, InsectDetail.zw);
+    output.kind = floor(HashBits(seed3, 24u, 8u) * 2.999);
+    output.span = span;
+    output.angle = angle;
+    output.bend = -cos(beat) * flapping;
+    output.centre = centre;
+    output.axis = axis;
+    output.side = side;
+    output.back = back;
+    return output;
+}
+
+ButterflyVertexOutput MeadowButterfliesVS(ButterflyVertexInput input)
+{
+    ButterflyVertexOutput output = (ButterflyVertexOutput)0;
+    output.Position = BLADE_NONE;
+    ButterflyPose butterfly = ButterflyFlight(input.Cell);
+    [branch]
+    if (butterfly.drawn < 0.5 || butterfly.near >= 1.0) return output;
+
+    float3 centre = butterfly.centre, axis = butterfly.axis, side = butterfly.side, back = butterfly.back;
+    float span = butterfly.span, angle = butterfly.angle;
     float3 worldPosition;
     float3 normal;
     float which = input.Part.x;
@@ -176,17 +232,18 @@ ButterflyVertexOutput MeadowButterfliesVS(ButterflyVertexInput input)
         normal = input.Part.w > 0.5 ? side : back;
         output.Local = float4(input.Part.y, 0.0, 0.0, 0.0);
     }
-    output.Local.w = floor(HashBits(seed3, 24u, 8u) * 2.999);
+    output.Local.w = butterfly.kind;
 
     output.Position = mul(mul(float4(worldPosition, 1.0), View), Projection);
     output.WorldPosition = worldPosition;
     output.Normal = normal;
-    output.Light = float2(CloudSunlight(centre, SunDirection), 0.0);
+    output.Light = float2(CloudSunlight(centre, SunDirection), butterfly.near);
     return output;
 }
 
 float4 MeadowButterfliesPS(ButterflyVertexOutput input) : COLOR
 {
+    clip(InsectDither(input.Position.xy) - input.Light.y);   //the detailed model's share of it is left to that
     float3 worldPosition = input.WorldPosition;
     float3 toCamera = normalize(CameraPosition - worldPosition);
     float3 normal = normalize(input.Normal);

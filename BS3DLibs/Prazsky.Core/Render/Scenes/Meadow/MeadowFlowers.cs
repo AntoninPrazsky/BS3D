@@ -5,7 +5,7 @@ using System;
 namespace Prazsky.Core.Render
 {
     /// <summary>
-    /// The flowers standing up (#1340): near the lens on High and Ultra each of the field's big flowers stands on a stem over the
+    /// The flowers standing up (#1340): near the lens on Medium, High and Ultra each of the field's big flowers stands on a stem over the
     /// rosette the field paints for it, so a low lens sees the meadow's colour above the blades (<see cref="MeadowBlades"/>)
     /// and not buried under them. <c>Meadow/Flowers.fxh</c> is what one flower is, rolled by the field's own
     /// <c>MeadowFlowerIn</c> off the cell's integer seed; this lays the cells and draws them in one instanced draw.
