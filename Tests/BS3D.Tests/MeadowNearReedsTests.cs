@@ -13,12 +13,12 @@ using Xunit.Abstractions;
 namespace BS3D.Tests
 {
     /// <summary>
-    /// The few reeds on the meadow pond's bank nearer the island (#1405, the owner, of the bank left bare: "a little of the
-    /// reeds should stay on the bank nearer the island too: now that bank is rather empty"), held over every planting seed's
-    /// own roll of them (<see cref="MeadowScatter.PlantNearReeds"/>), their blades the mesh's own
-    /// (<see cref="GrassTuftMesh.Geometry"/>): the water is still seen from behind the gun on every Meadow level, its middle
-    /// clear and reeds across either end of it, no stone of the shore stands among them, and neither the chapter intro's two
-    /// shots by the pond nor its flight home has a reed across the lens.
+    /// The reeds on the meadow pond's bank nearer the island (#1405, the owner, of a planting at the two ends of that bank alone:
+    /// "more, in the middle too"), held over every planting seed's own roll of them
+    /// (<see cref="MeadowScatter.PlantNearReeds"/>), their blades the mesh's own (<see cref="GrassTuftMesh.Geometry"/>): from
+    /// behind the gun on every Meadow level the bank is reedy from end to end, the middle too and the ends more, with a gap of
+    /// open water and about half of the pond still seen; no stone of the shore stands among them, and neither the chapter
+    /// intro's two shots by the pond nor its flight home has a reed across the lens.
     /// </summary>
     public class MeadowNearReedsTests
     {
@@ -28,33 +28,37 @@ namespace BS3D.Tests
         //The planting seeds asked, as offsets off the planting's own (a launch rolls one)
         private const int SEEDS = 24;
 
-        //The least share of the pond's water a pose still sees with the reeds standing: the settled view the player plays in
-        //(0.87 to 0.88 without them; at least 0.805 with them), and the thin bright line a level opens on (0.33 to 0.35 without
-        //them; at least 0.325 with them)
-        private const float FOCUSED_SHARE = 0.80f, OPENING_SHARE = 0.30f;
+        //The least share of the pond's water a pose still sees with the reeds standing, or it is no pond any more: the settled
+        //view the player plays in (0.87 to 0.88 without them), and the thin bright line a level opens on for four seconds (0.33 to
+        //0.35 without them), which a reed half a unit tall already crosses
+        private const float FOCUSED_SHARE = 0.48f, OPENING_SHARE = 0.17f;
 
-        //The middle half of the water, across the screen, and how much of it may be behind a reed (0.007 at the most)
-        private const float MIDDLE_HIDDEN = 0.05f;
+        //On the settled view the water is asked in thirds across the screen. At least so much of the middle one and of either end
+        //is behind a reed: one reads from the gun only where it stands across the water, so a third with less looks like a bare
+        //bank; and the middle one is lighter than either end
+        private const float MIDDLE_PLANTED = 0.12f, ENDS_PLANTED = 0.25f;
 
-        //And the least of either outer quarter that is, on the settled view: a reed reads from the gun only where it stands across
-        //the water, and a bank whose reeds all stand clear of it still looks bare from there (0.079 at the least)
-        private const float ENDS_PLANTED = 0.06f;
+        //And in COLUMNS strips across, with so little behind a reed a strip is open water: the bank has one open stretch at least
+        //so wide, or it is a hedge, and none wider, or a part of it is bare
+        private const int COLUMNS = 30, GAP_LEAST = 3, GAP_MOST = 8;
+        private const float OPEN = 0.05f;
 
         //How near a reed's blade may come to a flying lens
         private const float FLIGHT_AIR = 0.75f;
 
-        //How near a lens a reed may stand: anywhere in the insects' frame past the insects, which fly 2.5 to 5 units out; in the
-        //middle of the pond's, as a share of its half-width, past the near bank it looks over
-        private const float INSECTS_CLEAR = 5.5f, POND_CLEAR = 6f, POND_MIDDLE = 0.5f;
+        //How near a lens a reed may stand anywhere in the insects' frame: past the insects, which fly 2.5 to 5 units out. The
+        //pond's shot stands on the bank among them and is framed by them at its sides: so much of the middle half of its frame at
+        //most may be behind one nearer than POND_NEAR
+        private const float INSECTS_CLEAR = 5.5f, POND_NEAR = 6f, POND_COVERED = 0.04f;
 
         private readonly ITestOutputHelper _output;
 
         public MeadowNearReedsTests(ITestOutputHelper output) => _output = output;
 
-        private sealed record Reed(BoundingSphere Bounds, Vector3[] Triangles);
+        internal sealed record Reed(BoundingSphere Bounds, Vector3[] Triangles);
 
         //Every planting seed's near reeds, their blades in the world
-        private static readonly Lazy<List<Reed>[]> Plantings = new(() =>
+        internal static readonly Lazy<List<Reed>[]> Plantings = new(() =>
         {
             (List<VertexPositionNormalTexture> v, List<short> idx, _) =
                 GrassTuftMesh.Geometry(MeadowScatter.REED_RADIUS, MeadowScatter.REED_HEIGHT, MeadowScatter.REED_MESH_SEED);
@@ -113,7 +117,7 @@ namespace BS3D.Tests
             }
 
             _output.WriteLine(FormattableString.Invariant($"{bearings} bearings a stone may stand at, a reed's root {nearest:0.00} from its middle at the nearest"));
-            Assert.True(bearings > 400, $"a stone may stand at only {bearings} of 629 bearings");
+            Assert.True(bearings > 300, $"a stone may stand at only {bearings} of 629 bearings");
             Assert.True(nearest >= 0.9f, FormattableString.Invariant($"a reed's root {nearest:0.00} from a stone's middle"));
         }
 
@@ -130,7 +134,7 @@ namespace BS3D.Tests
 
             //The ground and the island hide the same points from a lens whatever is planted: asked once a lens
             var open = new Dictionary<Vector3, bool[]>();
-            var lowest = new Dictionary<string, (float Share, float Middle, float Ends, string Where)>();
+            var worst = new Dictionary<string, (float Share, float Middle, float Ends, float Fuller, int GapLeast, int GapMost, string Where)>();
 
             foreach (string file in levels)
                 foreach (float aspect in ASPECTS)
@@ -148,84 +152,124 @@ namespace BS3D.Tests
                         }
 
                         float left = seen.Min(s => s.ScreenX), right = seen.Max(s => s.ScreenX);
-                        float middleOf = (left + right) * 0.5f, halfMiddle = (right - left) * 0.25f;
-                        int middle = seen.Count(s => MathF.Abs(s.ScreenX - middleOf) < halfMiddle);
-                        int leftEnd = seen.Count(s => s.ScreenX <= middleOf - halfMiddle), rightEnd = seen.Count - middle - leftEnd;
-
                         string kind = pose == "opening" ? "opening" : "focused";
                         for (int offset = 0; offset < SEEDS; offset++)
                         {
-                            int open1 = 0, hiddenMiddle = 0, hiddenLeft = 0, hiddenRight = 0;
+                            int[] all = new int[COLUMNS], hidden = new int[COLUMNS];
                             foreach ((Vector3 point, float x) in seen)
-                                if (!Behind(Plantings.Value[offset], lens, point)) open1++;
-                                else if (MathF.Abs(x - middleOf) < halfMiddle) hiddenMiddle++;
-                                else if (x < middleOf) hiddenLeft++;
-                                else hiddenRight++;
+                            {
+                                int column = Math.Min(COLUMNS - 1, (int)((x - left) / (right - left) * COLUMNS));
+                                all[column]++;
+                                if (Behind(Plantings.Value[offset], lens, point)) hidden[column]++;
+                            }
 
-                            float share = open1 / (float)water.Count, hidden = hiddenMiddle / (float)middle;
-                            float ends = MathF.Min(hiddenLeft / (float)leftEnd, hiddenRight / (float)rightEnd);
+                            float Third(int third) => hidden.Skip(third * COLUMNS / 3).Take(COLUMNS / 3).Sum()
+                                / (float)all.Skip(third * COLUMNS / 3).Take(COLUMNS / 3).Sum();
+                            float share = (seen.Count - hidden.Sum()) / (float)water.Count;
+                            float middle = Third(1), ends = MathF.Min(Third(0), Third(2));
+                            int gap = 0, run = 0;
+                            for (int i = 0; i < COLUMNS; i++)
+                            {
+                                run = hidden[i] <= OPEN * all[i] ? run + 1 : 0;
+                                gap = Math.Max(gap, run);
+                            }
+
                             string where = FormattableString.Invariant($"{Path.GetFileNameWithoutExtension(file)}, {aspect:0.00}:1, {pose}, seed +{offset}");
-                            if (!lowest.TryGetValue(kind, out var worst)) worst = (1f, 0f, 1f, where);
-                            if (share < worst.Share) (worst.Share, worst.Where) = (share, where);
-                            worst.Middle = MathF.Max(worst.Middle, hidden);
-                            worst.Ends = MathF.Min(worst.Ends, ends);
-                            lowest[kind] = worst;
+                            if (!worst.TryGetValue(kind, out var w)) w = (1f, 1f, 1f, 1f, COLUMNS, 0, where);
+                            worst[kind] = (MathF.Min(w.Share, share), MathF.Min(w.Middle, middle), MathF.Min(w.Ends, ends),
+                                MathF.Min(w.Fuller, ends - middle), Math.Min(w.GapLeast, gap), Math.Max(w.GapMost, gap), share < w.Share ? where : w.Where);
 
                             Assert.True(share >= (kind == "opening" ? OPENING_SHARE : FOCUSED_SHARE),
                                 FormattableString.Invariant($"{where}: {share:0.00} of the pond's water in sight past the reeds"));
-                            Assert.True(hidden <= MIDDLE_HIDDEN,
-                                FormattableString.Invariant($"{where}: {hidden:0.00} of the water's middle behind a reed"));
-                            Assert.True(kind == "opening" || ends >= ENDS_PLANTED,
-                                FormattableString.Invariant($"{where}: only {ends:0.00} of the water's barer end behind a reed, so that end of the bank looks empty"));
+                            if (kind == "opening") continue;
+
+                            Assert.True(middle >= MIDDLE_PLANTED,
+                                FormattableString.Invariant($"{where}: only {middle:0.00} of the middle of the water behind a reed, so the middle of the bank looks bare"));
+                            Assert.True(ends >= ENDS_PLANTED,
+                                FormattableString.Invariant($"{where}: only {ends:0.00} of the water's barer end behind a reed, so that end of the bank looks bare"));
+                            Assert.True(ends > middle,
+                                FormattableString.Invariant($"{where}: {middle:0.00} of the middle of the water behind a reed and {ends:0.00} of its barer end"));
+                            Assert.True(gap >= GAP_LEAST && gap <= GAP_MOST,
+                                FormattableString.Invariant($"{where}: the widest stretch of open water is {gap} of {COLUMNS} strips"));
                         }
                     }
 
-            foreach ((string kind, var worst) in lowest)
+            foreach ((string kind, var w) in worst)
                 _output.WriteLine(FormattableString.Invariant(
-                    $"{kind}: at least {worst.Share:0.000} of the water seen ({worst.Where}), at most {worst.Middle:0.000} of its middle and at least {worst.Ends:0.000} of either end behind a reed"));
+                    $"{kind}: at least {w.Share:0.000} of the water seen ({w.Where}); behind a reed at least {w.Middle:0.000} of its middle and {w.Ends:0.000} of either end, an end by {w.Fuller:0.000} more at the least; the widest open stretch {w.GapLeast} to {w.GapMost} strips of {COLUMNS}"));
         }
 
-        //The two still shots by the pond (#1406): the insects' (High, Ultra) and the pond's (below High), at both ends of their
-        //drift. No reed between the insects' lens and the insects; a reed may frame the pond's shot at a side
+        //The insects' still shot (#1406; High, Ultra), at both ends of its drift: no reed between the lens and the insects
         [Fact]
-        public void TheIntrosShotsByThePondHaveNoReedAcrossTheLens()
+        public void TheIntrosShotOfTheInsectsHasNoReedAcrossTheLens()
         {
             List<Reed> all = Plantings.Value.SelectMany(reeds => reeds).ToList();
-            var nearest = new Dictionary<string, float>();
+            float nearest = float.MaxValue;
+            Shots((planting, drift) => MeadowIntroShots.Insects(planting.Config, planting.Figures, drift, MeadowIntroShotsTests.INTRO_FIELD_OF_VIEW, _ => { }),
+                (layout, lens, viewProjection) =>
+                {
+                    //Only what could come nearer than the nearest found so far
+                    foreach (Reed reed in all.Where(reed => Vector3.Distance(lens, reed.Bounds.Center) - reed.Bounds.Radius < nearest))
+                        foreach (Vector3 point in reed.Triangles)
+                        {
+                            float away = Vector3.Distance(lens, point);
+                            if (away >= nearest) continue;
+                            Vector3 ndc = PlayViewOpenings.Project(point, viewProjection, out bool ahead);
+                            if (!ahead || MathF.Abs(ndc.X) >= 1f || MathF.Abs(ndc.Y) >= 1f) continue;
+                            nearest = away;
+                            Assert.True(away >= INSECTS_CLEAR, FormattableString.Invariant(
+                                $"layout {layout}: a reed {away:0.0} from the lens in the frame, at {ndc.X:0.00},{ndc.Y:0.00}"));
+                        }
+                });
+            _output.WriteLine(FormattableString.Invariant($"the nearest reed in the frame {nearest:0.0} from the lens"));
+        }
+
+        //And the pond's (below High), which stands on that bank: the reeds frame it at the sides, and the water, the lilies and
+        //the brook's mouth across the middle stay clear of them
+        [Fact]
+        public void TheIntrosShotOfThePondLooksOutBetweenTheReeds()
+        {
+            float most = 0f;
+            Shots((planting, drift) => MeadowIntroShots.Pond(planting.Config, planting.Figures, drift, MeadowIntroShotsTests.INTRO_FIELD_OF_VIEW),
+                (layout, lens, viewProjection) =>
+                {
+                    Matrix screen = Matrix.Invert(viewProjection);
+                    int asked = 0, covered = 0;
+                    for (float x = -0.5f; x <= 0.5f; x += 0.025f)
+                        for (float y = -0.975f; y < 1f; y += 0.05f)
+                        {
+                            Vector4 far = Vector4.Transform(new Vector4(x, y, 0.9f, 1f), screen);
+                            Vector3 way = Vector3.Normalize(new Vector3(far.X, far.Y, far.Z) / far.W - lens);
+                            asked++;
+                            if (Behind(Plantings.Value[layout % SEEDS], lens, lens + way * POND_NEAR)) covered++;
+                        }
+
+                    float share = covered / (float)asked;
+                    most = MathF.Max(most, share);
+                    Assert.True(share <= POND_COVERED, FormattableString.Invariant(
+                        $"layout {layout}: {share:0.000} of the middle of the frame behind a reed at the lens"));
+                });
+            _output.WriteLine(FormattableString.Invariant($"at most {most:0.000} of the middle of the frame behind a reed at the lens"));
+        }
+
+        //A still shot over every layout, at both ends and the middle of its drift either way
+        private static void Shots(Func<MeadowIntroShotsTests.Planting, float, IntroShot> build, Action<int, Vector3, Matrix> look)
+        {
             for (int layout = 1; layout <= SEEDS; layout++)
             {
                 MeadowIntroShotsTests.Planting planting = MeadowIntroShotsTests.Plant(layout);
                 foreach (float drift in new[] { -1f, 1f })
-                    foreach (IntroShot shot in new[]
+                {
+                    IntroShot shot = build(planting, drift);
+                    Assert.NotNull(shot);
+                    foreach (float t in new[] { 0f, 0.5f, 1f })
                     {
-                        MeadowIntroShots.Insects(planting.Config, planting.Figures, drift, MeadowIntroShotsTests.INTRO_FIELD_OF_VIEW, _ => { }),
-                        MeadowIntroShots.Pond(planting.Config, planting.Figures, drift, MeadowIntroShotsTests.INTRO_FIELD_OF_VIEW),
-                    })
-                    {
-                        Assert.NotNull(shot);
-                        foreach (float t in new[] { 0f, 0.5f, 1f })
-                        {
-                            shot.Pose(t, out Vector3 lens, out Vector3 look);
-                            Matrix viewProjection = Matrix.CreateLookAt(lens, look, Vector3.Up)
-                                * Matrix.CreatePerspectiveFieldOfView(shot.FieldOfViewAt(t), 16f / 9f, 0.1f, 2000f);
-                            bool insects = shot.Name == "the insects";
-                            float clear = insects ? INSECTS_CLEAR : POND_CLEAR, across = insects ? 1f : POND_MIDDLE;
-                            foreach (Reed reed in all)
-                                foreach (Vector3 point in reed.Triangles)
-                                {
-                                    Vector3 ndc = PlayViewOpenings.Project(point, viewProjection, out bool ahead);
-                                    if (!ahead || MathF.Abs(ndc.X) >= across || MathF.Abs(ndc.Y) >= 1f) continue;
-                                    float away = Vector3.Distance(lens, point);
-                                    if (!nearest.TryGetValue(shot.Name, out float sofar) || away < sofar) nearest[shot.Name] = away;
-                                    Assert.True(away >= clear, FormattableString.Invariant(
-                                        $"'{shot.Name}', layout {layout}: a reed {away:0.0} from the lens in the frame, at {ndc.X:0.00},{ndc.Y:0.00}"));
-                                }
-                        }
+                        shot.Pose(t, out Vector3 lens, out Vector3 at);
+                        look(layout, lens, Matrix.CreateLookAt(lens, at, Vector3.Up)
+                            * Matrix.CreatePerspectiveFieldOfView(shot.FieldOfViewAt(t), 16f / 9f, 0.1f, 2000f));
                     }
+                }
             }
-
-            foreach ((string name, float away) in nearest)
-                _output.WriteLine(FormattableString.Invariant($"'{name}': the nearest reed the rule asks of {away:0.0} from the lens"));
         }
 
         //The flight home (#1107) from the poses the game's lens takes: the axes and between, 29, 37 and 45 out
@@ -280,7 +324,7 @@ namespace BS3D.Tests
         }
 
         //Whether a blade stands on the line from the lens to the point
-        private static bool Behind(List<Reed> reeds, Vector3 lens, Vector3 point)
+        internal static bool Behind(List<Reed> reeds, Vector3 lens, Vector3 point)
         {
             Vector3 way = point - lens;
             float length = way.Length();
