@@ -6,6 +6,8 @@ A tier is one value (`BS3DGame._quality`), one row of `QualityPreset.Presets` an
 
 In three steps of the desktop: `Medium` adds to `Low` the full scene programs, the sun's shadows, the country out to the horizon (the Desert and the Outback have it at `Low` too), tufts and leaves, the meadow's insects and standing flowers, the glass ceiling's refraction, motion blur and window frames; `High` adds supersampling, the fine models and planting, the meadow's grass blades and detailed insects, clouds as volumes, the cities' window reflections and worn metal; `Ultra` adds only a shadow map twice the size and detailed trees farther from the lens.
 
+**Living things and objects are drawn from `Medium` at the latest, in every scene** (the owner's rule, 2026-12-24, #1420): a butterfly, a beetle, a bale or a boulder is a thing a player sees to be missing, so a tier may draw it more simply, and `Medium` does not leave it out. `Low` keeps what it has. `High` adds fineness only: fine models and planting, standing grass, pollen, shafts of light, clouds as volumes, reflections, wear. So a new living thing or object comes with a simple form for `Medium`, as the meadow's insects have. The campaign's seven scenes hold to it; two objects of the Extras' scenes do not yet, the Forest's snags and logs and the Outback's small red stones (#1439).
+
 ## The switches
 
 A dash in the Potato column: the switch draws nothing on that path.
