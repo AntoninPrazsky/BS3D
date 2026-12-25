@@ -1,10 +1,11 @@
-//THE BEES (#1340): bumblebees at the flowers near the lens on Medium, High and Ultra (#1421). A share of the big flowers that stand keeps one,
-//which flies from flower to flower among its own cell's and its neighbours', lands on each, crawls about its middle and takes
+//THE BEES (#1340): bumblebees at the flowers near the lens on Medium, High and Ultra (#1421). A share of the big flowers that
+//stand keeps one, which flies from flower to flower among its own cell's and its neighbours', lands on each, crawls about its middle and takes
 //off for the next. It finds a head where MeadowFlowersVS draws it (FlowerStemLength, FlowerBend, FlowerFace), so it rides the
 //head as the wind nods it, and sits on the paint where the flower lies down. MeadowBees.cs lays the cells; BeeFlight is where one
 //bee is, and what follows it the simple model of it, a body and two wings on quads: Medium's, and on High and Ultra the one past
-//InsectDetail's reach, within which InsectDetail.fxh draws the detailed one in the same flight. Nothing is tracked between frames: where it is and how its wings stand are functions of the scene's clock. DirectX only,
-//as the blades (Meadow.fx includes it under !OPENGL).
+//InsectDetail's reach, within which InsectDetail.fxh draws the detailed one in the same flight. Nothing is tracked
+//between frames: where it is and how its wings stand are functions of the scene's clock. DirectX only, as the blades (Meadow.fx
+//includes it under !OPENGL).
 
 float2 BeeOrigin;   //the bees' cell under the lens: a big flower's own, in FlowerSpacing cells
 

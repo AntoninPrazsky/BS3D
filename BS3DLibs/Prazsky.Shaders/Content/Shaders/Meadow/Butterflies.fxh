@@ -1,9 +1,9 @@
-//THE BUTTERFLIES (#1340): life over the meadow on Medium, High and Ultra (#1421). Each of the cells round the lens may keep a butterfly, more
-//of them where the flowers stand thick (MeadowFlowerDrift), that flutters low over the grass round a home of its own: a white,
+//THE BUTTERFLIES (#1340): life over the meadow on Medium, High and Ultra (#1421). Each of the cells round the lens may keep a
+//butterfly, more of them where the flowers stand thick (MeadowFlowerDrift), that flutters low over the grass round a home of its own: a white,
 //a yellow or an orange one, beating its wings in bursts and gliding between them. MeadowButterflies.cs lays the cells;
 //ButterflyFlight is where one butterfly is, and what follows it the simple model of it, on four quads: Medium's, and on High and
-//Ultra the one past InsectDetail's reach, within which InsectDetail.fxh draws the detailed one in the same flight. Nothing is tracked between frames: where it is and how its wings stand are functions of the scene's
-//clock, as the birds' are. DirectX only, as the blades (Meadow.fx includes it under !OPENGL).
+//Ultra the one past InsectDetail's reach, within which InsectDetail.fxh draws the detailed one in the same flight. Nothing is
+//tracked between frames: where it is and how its wings stand are functions of the scene's clock, as the birds' are. DirectX only, as the blades (Meadow.fx includes it under !OPENGL).
 
 float2 ButterflyOrigin;   //the butterflies' cell under the lens, in BUTTERFLY_CELL cells
 

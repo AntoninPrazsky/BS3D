@@ -34,7 +34,7 @@ namespace Prazsky.Core.Render
     internal sealed class MeadowInsects : IDisposable
     {
         /// <summary>A bee is the detailed one whole to here from the lens and not at all from <see cref="BEE_GONE"/>, measured to
-        /// its own flower; from there on it is about 25 pixels long at 1080 lines and shows none of it.</summary>
+        /// its own flower; from there on it is under some 18 pixels long at the game's lens and 1080 lines and shows none of it.</summary>
         internal const float BEE_WHOLE = 10f, BEE_GONE = 11.5f;
 
         /// <summary>The same of a butterfly, measured to its home.</summary>
