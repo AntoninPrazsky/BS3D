@@ -984,7 +984,6 @@ namespace BS3D.Screens
                 CraneHeight(_framing, closeRadius, Rise(_flightClock)),
                 clusterCloseness));
 
-            BS3D.Effects.VeilProbe.Jump(ref _angle);
             _angle += MathHelper.Lerp(WIDE_ROTATION_SPEED, CLOSE_ROTATION_SPEED, clusterCloseness) * elapsed;
             if (_angle >= MathHelper.TwoPi) _angle -= MathHelper.TwoPi;
 

@@ -110,8 +110,10 @@ float DisplayReferred;
 //shoulder, and the bright scenes are where the title needs it most. Its weight is TitleVeilColour.a times the shape's own
 //(#1433), read from a small texture stretched over the rectangle TitleVeil.zw reaches either way of TitleVeil.xy (uv; zw is
 //one over the reach). The texture holds the weight's square root, since the mix is in linear light and a step of 8 bits over
-//black would show as bands; it is zero along its edge, which the clamp carries over the rest of the frame. A zero strength
-//(every frame without the title, and every other executable) skips it.
+//black would show as bands; it is zero along its edge, which the clamp carries over the rest of the frame. The glare is
+//laid over the veil as it is over the title (PictureUnderGlare): the veil replaces the scene's share of a pixel, not the
+//light in front of it, so the sun's shafts cross it unweakened however strong it is. A zero strength (every frame without
+//the title, and every other executable) skips it.
 float4 TitleVeil;
 float4 TitleVeilColour;
 
@@ -519,9 +521,6 @@ float4 MainPS(VertexShaderOutput input) : COLOR
     {
         float2 d = (input.TexCoord - TitleVeil.xy) * TitleVeil.zw;
         float shape = tex2Dlod(TitleVeilSampler, float4(d * 0.5 + 0.5, 0, 0)).r;
-        if (TitleVeilColour.a > 2.5) mapped = TitleVeilColour.rgb;
-        else if (TitleVeilColour.a > 1.5) mapped = PictureUnderGlare(TitleVeilColour.rgb, input.TexCoord);
-        else
         mapped = lerp(mapped, PictureUnderGlare(TitleVeilColour.rgb, input.TexCoord), TitleVeilColour.a * shape * shape);
     }
 

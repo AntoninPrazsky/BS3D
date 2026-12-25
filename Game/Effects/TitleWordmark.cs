@@ -456,7 +456,8 @@ namespace BS3D.Effects
         //bright sky is lost in the curve's shoulder: over the meadow, where the logo most needs the backdrop, a veil of light
         //would barely show. VEIL_STRENGTH is the share of the frame it replaces where it is strongest. It grows in with the
         //title's arrival and does NOT fall when the title steps aside: a small logo needs its backdrop as a large one does.
-        //What limits it is the scene seen through it: a quarter of the frame is left at the middle.
+        //What limits it is the scene seen through it: a quarter of the frame is left at the middle, and all of the light in
+        //front of it, the sun's shafts and the bloom, which the resolve lays over the veil as over the letters.
         private static readonly Vector3 VEIL_COLOUR = new(190f / 255f, 150f / 255f, 255f / 255f);
         private const float VEIL_STRENGTH = 0.75f;
 
@@ -1333,12 +1334,16 @@ namespace BS3D.Effects
         /// menu, which is the same argument the balls' heartbeat and the clouds' drift make.
         /// </param>
         /// <param name="presence">
-        /// How present the title is, 1 fully and 0 not at all — the front end's fly-in passes its closeness
-        /// eased down to a floor, so the word shrinks to a small corner mark in among the balls and comes
-        /// back up as the lens leaves (#261; the floor rather than zero is the owner's ruling — the title
-        /// stays, small). What scales is the block's SIZE, because the letters are opaque geometry with no
-        /// alpha to fade; at or below <see cref="MIN_PRESENCE"/> nothing is drawn at
-        /// all. The caller supplies the easing — this class holds no clock of the flight's.
+        /// How far the title has arrived, 1 fully and 0 not at all: it grows in as the splash leaves. It scales the
+        /// block's SIZE, because the letters are opaque geometry with no alpha to fade, and the veil's strength. At or below
+        /// <see cref="MIN_PRESENCE"/>, <paramref name="aside"/> included, nothing is drawn at all.
+        /// </param>
+        /// <param name="aside">
+        /// The size a title that is fully there stands at, 1 whole: the front end's fly-in passes its closeness eased down
+        /// to a floor, so the word shrinks to a small corner mark in among the balls and comes back up as the lens leaves
+        /// (#261; the floor rather than zero is the owner's ruling — the title stays, small). It scales the block and the
+        /// veil's extent with it, and NOT the veil's strength, which a small logo needs as much as a large one (#1433).
+        /// The caller supplies the easing — this class holds no clock of the flight's.
         /// </param>
         /// <remarks>
         /// <b>The draw states are stated here and put back</b>, which is the contract <c>ArenaIsland</c>'s
@@ -1855,8 +1860,8 @@ namespace BS3D.Effects
 
             Vector2 past = _veilHalfSquare / (new Vector2(width, height) * 0.5f);
 
-            return VeilProbe.Apply(new ScreenVeil((min + max) * 0.5f, (max - min) * 0.5f * past, VEIL_COLOUR,
-                VEIL_STRENGTH * MathHelper.Clamp(arrival, 0f, 1f), _veil), camera, (min + max) * 0.5f, max - min, arrival);
+            return new ScreenVeil((min + max) * 0.5f, (max - min) * 0.5f * past, VEIL_COLOUR,
+                VEIL_STRENGTH * MathHelper.Clamp(arrival, 0f, 1f), _veil);
         }
 
         /// <summary>
