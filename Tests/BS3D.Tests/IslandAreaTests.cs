@@ -280,10 +280,13 @@ namespace BS3D.Tests
         private sealed class Sweep
         {
             public string Level;
-            public int Fired, Landed, Spent, Fell, LeftOver, LeftOut, BackDownInside;
+            public int Fired, Landed, Spent, Fell, LeftOver, LeftOut;
 
             /// <summary>Shots that landed although the area had them outside it at some step before.</summary>
             public readonly List<string> Conflicts = new();
+
+            /// <summary>Shots that went over the top and came back down inside the radius, still listening: what the top bound is for.</summary>
+            public readonly List<string> BackDownInside = new();
 
             /// <summary>Shots that landed and had been over a top bound <see cref="TOO_LOW"/> lower.</summary>
             public int TakenTooLow;
@@ -456,7 +459,8 @@ namespace BS3D.Tests
                         if (flight.OverTheTop && !flight.BackDown && velocity.Y < 0f && at.Y < top && out2 < IslandArea.RADIUS * IslandArea.RADIUS)
                         {
                             flight.BackDown = true;
-                            sweep.BackDownInside++;
+                            sweep.BackDownInside.Add(string.Create(CultureInfo.InvariantCulture,
+                                $"{sweep.Level}: {flight.Elevation:0.0} degrees from {flight.Stand:0.0} out, {flight.Left}, back at ({at.X:0.0},{at.Y:0.0},{at.Z:0.0}), the glass's face at {top:0.0}, {(step - flight.Born) * HungLevel.TIMESTEP:0.00} s after it was fired"));
                         }
                     }
 
@@ -488,12 +492,13 @@ namespace BS3D.Tests
                 i => found[i] = Fire(files[i], shots, 1441 + i, speed, watched: 15f));
 
             foreach (Sweep s in found.OrderByDescending(s => s.Highest)) output.WriteLine(Line(s.Level, [s]) + ": " + s.HighestHow);
+            foreach (string back in found.SelectMany(s => s.BackDownInside)) output.WriteLine("CAME BACK DOWN " + back);
             foreach (string conflict in found.SelectMany(s => s.Conflicts)) output.WriteLine("LANDED AFTER IT HAD LEFT " + conflict);
             output.WriteLine(Line($"All, at {speed} units a second", found));
         }
 
         private static string Line(string name, IReadOnlyCollection<Sweep> of) => string.Create(CultureInfo.InvariantCulture,
-            $"{name}: {of.Sum(s => s.Fired)} fired, {of.Sum(s => s.Landed)} landed, {of.Sum(s => s.Spent)} spent, {of.Sum(s => s.Fell)} fell past everything, {of.Sum(s => s.LeftOver)} left over the top, {of.Sum(s => s.LeftOut)} past the radius, {of.Sum(s => s.BackDownInside)} over the top came back down inside, {of.Sum(s => s.Conflicts.Count)} landed after they had left; the highest landing {of.Max(s => s.Highest):0.00} over the glass's upper face");
+            $"{name}: {of.Sum(s => s.Fired)} fired, {of.Sum(s => s.Landed)} landed, {of.Sum(s => s.Spent)} spent, {of.Sum(s => s.Fell)} fell past everything, {of.Sum(s => s.LeftOver)} left over the top, {of.Sum(s => s.LeftOut)} past the radius, {of.Sum(s => s.BackDownInside.Count)} over the top came back down inside, {of.Sum(s => s.Conflicts.Count)} landed after they had left; the highest landing {of.Max(s => s.Highest):0.00} over the glass's upper face");
 
         #endregion
     }
