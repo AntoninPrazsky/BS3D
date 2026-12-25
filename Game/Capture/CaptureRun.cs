@@ -160,6 +160,8 @@ namespace BS3D.Capture
         /// </summary>
         internal void FixStep(GameTime gameTime)
         {
+            if (BS3D.Effects.VeilProbe.Step(GameSeconds)) { gameTime.ElapsedGameTime = TimeSpan.Zero; return; }
+
             //An update inside the window whose frame was never drawn (the framework skips a draw now and then, the first of all) is a
             //step of the world with no picture of it: the clip jumps there. Counted from the first frame written, and said at the end
             if (_captured > 0 && !_finished && _lastDrawn != _update) _undrawn++;
@@ -200,6 +202,7 @@ namespace BS3D.Capture
             _scene = scene;
             if (_finished) return true;
             if (_update < Plan.FirstUpdate) return false;
+            if (BS3D.Effects.VeilProbe.Times != null && !BS3D.Effects.VeilProbe.Held) return false;
 
             int width = device.PresentationParameters.BackBufferWidth;
             int height = device.PresentationParameters.BackBufferHeight;
@@ -232,6 +235,7 @@ namespace BS3D.Capture
             if (_captured == 0) _firstFrameSeconds = GameSeconds;
             int frame = ++_captured;
             _writer.Submit(pixels, frame);
+            BS3D.Effects.VeilProbe.Written();
 
             //One line a second of game time: the clock the scripted arguments read, for writing a script against a run
             if (frame % Plan.Fps == 0 || frame == Plan.FrameCount)

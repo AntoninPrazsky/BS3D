@@ -445,35 +445,20 @@ namespace BS3D.Effects
         //letters, which cover it (DrawFine says why), and in the keyline's colour, so the two read as one band.
         private const float FINE_RIM_WIDTH = BADGE_RIM_WIDTH * FINE_BADGE_SCALE;
 
-        //THE VEIL BEHIND THE LOGO (#1376): a soft ellipse of one light violet laid over the frame behind the letters, with no
-        //edge, reading as a blurred hint of a backdrop behind the block rather than as a rim round its letters. It is a
-        //Gaussian, exp(-d²), whose radius is the block's own projected half-extent on each axis times VEIL_REACH (drawn in
-        //for a logo wider than VEIL_WIDEST_LOGO), so it follows the block's sway, its breath and its step aside, and stays
-        //the block's shape at any aspect. Its colour is
+        //THE VEIL BEHIND THE LOGO (#1376, its shape #1433): a soft light violet laid over the frame behind the letters, so the
+        //logo stands on a backdrop of its own. It is the logo's own outline blurred, strongest at the block's middle
+        //(VeilShape says why it is not an ellipse), baked once into a texture over the block's space and laid where the block
+        //stands on the frame, so it follows the block's sway, its breath and its step aside at any aspect, and ends close
+        //round the letters: beside the logo the scene keeps its own contrast. Its colour is
         //written as the picture itself, display-linear (as the letters' are): mixed into the MAPPED frame by the resolve on
         //the desktop (PostProcessPipeline.TitleVeil), and blended straight into the back buffer on the Potato path, whose
         //colours are already the picture there. In display terms rather than as light because a share of light mixed into a
         //bright sky is lost in the curve's shoulder: over the meadow, where the logo most needs the backdrop, a veil of light
-        //would barely show. VEIL_STRENGTH is the share of the frame it replaces at its middle, faded with the block's
-        //presence so it grows in with the title and shrinks aside with it.
+        //would barely show. VEIL_STRENGTH is the share of the frame it replaces where it is strongest. It grows in with the
+        //title's arrival and does NOT fall when the title steps aside: a small logo needs its backdrop as a large one does.
+        //What limits it is the scene seen through it: a quarter of the frame is left at the middle.
         private static readonly Vector3 VEIL_COLOUR = new(190f / 255f, 150f / 255f, 255f / 255f);
-        private const float VEIL_STRENGTH = 0.5f;
-        private const float VEIL_REACH = 1.1f;
-
-        //THE WIDEST LOGO THE VEIL GROWS WITH (#1376), as a share of the frame's width. The veil is the logo's own: on a 2.4:1
-        //display, the owner's, the block's box takes 0.35 to 0.36 of the width as it sways and breathes, stands in its
-        //corner over the sky, and he found the veil right. On a less wide display the block takes more of the width (0.45
-        //at 16:9, 0.48 at 16:10, 0.54 at 4:3), its box reaches over the hanging cluster and the middle of the island, and a
-        //veil grown with it lay on the scene rather than behind the logo. Past this share the veil stops growing: its
-        //radius is scaled by this share over the box's, so it is the veil of a logo this wide, about the width it has on
-        //the wide display, and stays behind the logo's middle (0.68 of the radius at 4:3). A logo on a wide display, a small one or one stepping aside is
-        //under it and keeps the veil as it was.
-        private const float VEIL_WIDEST_LOGO = 0.37f;
-
-        //The Potato path's veil is a texture of the same Gaussian out to VEIL_TEXTURE_EXTENT radii, where it has fallen to
-        //under a five-hundredth, pulled down to exactly zero at the square's edge so the quad never shows its outline
-        private const float VEIL_TEXTURE_EXTENT = 2.5f;
-        private const int VEIL_TEXTURE_SIZE = 64;
+        private const float VEIL_STRENGTH = 0.75f;
 
         //The badge's letters: flatter than round, as the scene's (BADGE_FLATNESS), with one thick dark rim instead of the
         //keyline (BADGE_RIM_WIDTH, from their surface, in their own units).
@@ -641,14 +626,17 @@ namespace BS3D.Effects
         //further than one letter's own LETTER_YAW moved its edges
         private readonly float _badgeAxis, _badgeYaw;
 
-        //The Potato path's veil (#1376): its Gaussian as a texture and the batch that lays it into the back buffer, which
-        //holds the picture there; null where the resolve lays it (the logo build) or no logo is drawn
-        private readonly Texture2D _potatoVeil;
+        //The veil's shape (VeilShape, #1433) as a texture, null where no logo is drawn, and half of what its square covers of
+        //block space; and the batch that lays it into the back buffer on the Potato path, which holds the picture there (null
+        //where the resolve lays it, the logo build)
+        private readonly Texture2D _veil;
+        private readonly Vector2 _veilHalfSquare;
         private readonly SpriteBatch _potatoVeilBatch;
 
         /// <summary>
-        /// The veil the last <see cref="Draw"/> of the logo build asks the resolve to lay behind the letters (#1376): a soft
-        /// ellipse of one light violet, in the frame's own uv, with the strength it has this frame. The host hands it on with
+        /// The veil the last <see cref="Draw"/> of the logo build asks the resolve to lay behind the letters (#1376): one light
+        /// violet in the logo's own blurred outline (<see cref="VeilShape"/>), placed in the frame's own uv, with the strength
+        /// it has this frame. The host hands it on with
         /// the display-referred layer (<c>BS3DGame.MarkDisplayReferredLayer</c>), and reads it only after a <see cref="Draw"/> that
         /// returned true; zero strength after a draw of the rainbow or of the Potato path.
         /// </summary>
@@ -897,7 +885,7 @@ namespace BS3D.Effects
 
                 if (_letters.Length == PNG_LETTERS.Length)
                 {
-                    _potatoVeil = VeilTexture(device);
+                    _veil = VeilTexture(device, words, sprite: true, out _veilHalfSquare);
                     _potatoVeilBatch = new SpriteBatch(device);
                 }
 
@@ -905,6 +893,8 @@ namespace BS3D.Effects
             }
 
             //=== The logo build (#929): the effect's passes and the disc's gradient ===
+
+            if (_letters.Length == PNG_LETTERS.Length) _veil = VeilTexture(device, words, sprite: false, out _veilHalfSquare);
 
             _fineBodyPass = _fineEffect.Techniques["Body"].Passes[0];
             _fineDiscPass = _fineEffect.Techniques["Disc"].Passes[0];
@@ -1013,25 +1003,34 @@ namespace BS3D.Effects
         }
 
         /// <summary>
-        /// The Potato path's veil (#1376): the Gaussian exp(-d²) in white over a square <see cref="VEIL_TEXTURE_EXTENT"/>
-        /// radii either way, as its alpha, pulled down so it is exactly zero at the square's edge and never shows the quad.
+        /// The veil's shape (<see cref="VeilShape"/>, #1433) of this logo as a texture: the lines' ink, rims included, and the
+        /// badge's disc with its own. For the Potato path's <paramref name="sprite"/> it is white with the weight as its alpha.
+        /// For the resolve it holds the weight's SQUARE ROOT, which the shader squares: the mix is made in linear light there,
+        /// where one step of 8 bits over a black cave is six codes of the picture, and the veil's faint end would be ruled in
+        /// bands.
         /// </summary>
-        private static Texture2D VeilTexture(GraphicsDevice device)
+        private Texture2D VeilTexture(GraphicsDevice device, string[] words, bool sprite, out Vector2 halfSquare)
         {
-            const int n = VEIL_TEXTURE_SIZE;
-            float floor = MathF.Exp(-VEIL_TEXTURE_EXTENT * VEIL_TEXTURE_EXTENT);
-            Color[] texels = new Color[n * n];
+            int count = _discRadius > 0f ? words.Length - 1 : words.Length;
+            Vector4[] lines = new Vector4[count];
+            for (int l = 0, letter = 0; l < count; letter += words[l].Length, l++)
+            {
+                float halfWidth = 0.5f * LetterShapes.WordWidth(words[l], 2f * FINE_TUBE_RADIUS + FINE_DAYLIGHT)
+                    + FINE_TUBE_RADIUS + FINE_RIM_WIDTH;
+                float halfHeight = 0.5f * LetterShapes.CAP_HEIGHT + FINE_TUBE_RADIUS + FINE_RIM_WIDTH;
+                float middle = _finePlacements[letter].Y;
+                lines[l] = new Vector4(-halfWidth, middle - halfHeight, halfWidth, middle + halfHeight);
+            }
 
-            for (int y = 0; y < n; y++)
-                for (int x = 0; x < n; x++)
-                {
-                    float dx = ((x + 0.5f) / n * 2f - 1f) * VEIL_TEXTURE_EXTENT;
-                    float dy = ((y + 0.5f) / n * 2f - 1f) * VEIL_TEXTURE_EXTENT;
-                    float a = MathF.Max(0f, (MathF.Exp(-(dx * dx + dy * dy)) - floor) / (1f - floor));
-                    texels[y * n + x] = new Color(1f, 1f, 1f, a);
-                }
+            float[] weights = VeilShape.Weights(lines,
+                new Vector3(_discPlacement.X, _discPlacement.Y, _discRadius > 0f ? _discRadius + DISC_RIM : 0f),
+                new Vector2(_fineBlockWidth, _fineBlockHeight) * 0.5f, out halfSquare);
 
-            Texture2D texture = new(device, n, n);
+            Color[] texels = new Color[weights.Length];
+            for (int i = 0; i < texels.Length; i++)
+                texels[i] = sprite ? new Color(1f, 1f, 1f, weights[i]) : new Color(new Vector4(MathF.Sqrt(weights[i])));
+
+            Texture2D texture = new(device, VeilShape.SIZE, VeilShape.SIZE);
             texture.SetData(texels);
 
             return texture;
@@ -1363,12 +1362,12 @@ namespace BS3D.Effects
         /// has to tell the resolve (<c>PostProcessPipeline.DisplayReferredLayer</c>) this frame, or they are tonemapped
         /// as light.
         /// </returns>
-        public bool Draw(ICamera camera, float wallClock, float presence = 1f)
+        public bool Draw(ICamera camera, float wallClock, float presence = 1f, float aside = 1f)
         {
             if (_letters.Length == 0) return false;
 
             //The step aside (#261), eased by the caller; this class only scales
-            if (presence <= MIN_PRESENCE) return false;
+            if (presence * aside <= MIN_PRESENCE) return false;
 
             //Which build: the logo's through its own effect wherever that exists (#929; every tier since #981), and on the
             //Potato path the logo's composition through the instanced effect - or the rainbow's, for a title that is not
@@ -1441,7 +1440,7 @@ namespace BS3D.Effects
             //THE STEP ASIDE rides the same line: the anchor below and every placement are in cap heights, so
             //scaling the cap shrinks the whole block about its anchored corner — letters, keylines and auras
             //together — with no second scale to keep in step. Opaque tubes cannot fade, they can only be small.
-            cap *= (1f + SCALE_BEAT * (beat * 2f - 1f)) * presence;
+            cap *= (1f + SCALE_BEAT * (beat * 2f - 1f)) * presence * aside;
 
             //THE ANCHOR, and it carries the same perspective term the fit above does — for the same reason and
             //with the same arithmetic. The corner has to land ON the inset when it is at its NEAREST, so the
@@ -1480,7 +1479,7 @@ namespace BS3D.Effects
                         wallClock, Hop(_letters[i].Phase, wallClock), in blockToWorld);
 
             //The veil behind the logo (#1376), where the block stands on the frame this frame
-            ScreenVeil veil = logo ? BlockVeil(camera, blockWidth * cap, blockHeight * cap, presence, in blockToWorld) : default;
+            ScreenVeil veil = logo ? BlockVeil(camera, blockWidth, blockHeight, cap, presence, in blockToWorld) : default;
 
             if (fine)
             {
@@ -1490,7 +1489,7 @@ namespace BS3D.Effects
             }
 
             Veil = default;
-            if (_potatoVeil != null && veil.Strength > 0f) DrawPotatoVeil(in veil);
+            if (_potatoVeilBatch != null && veil.Strength > 0f) DrawPotatoVeil(in veil);
 
             _device.BlendState = BlendState.Opaque;
             _device.DepthStencilState = DepthStencilState.Default;
@@ -1833,20 +1832,20 @@ namespace BS3D.Effects
 
         /// <summary>
         /// The veil behind the logo this frame (#1376): the block's four corners at rest put through the camera, their box on
-        /// the frame (in uv, y down) as the ellipse's centre and, times <see cref="VEIL_REACH"/>, its radius, so it follows
-        /// the block's sway and breath, no wider than a box <see cref="VEIL_WIDEST_LOGO"/> of the frame wide would give; its
-        /// strength faded with the block's presence.
+        /// the frame (in uv, y down) as its centre and, grown by what its square covers past the block, its half-extents, so it
+        /// follows the block's sway, breath and step aside. Its strength is the title's <paramref name="arrival"/>, never
+        /// how small the block has stepped aside (#1433).
         /// </summary>
-        private static ScreenVeil BlockVeil(ICamera camera, float width, float height, float presence, in Matrix blockToWorld)
+        private ScreenVeil BlockVeil(ICamera camera, float width, float height, float cap, float arrival, in Matrix blockToWorld)
         {
             Matrix viewProjection = blockToWorld * camera.View * camera.Projection;
+            Vector2 half = new Vector2(width, height) * (0.5f * cap);
             Vector2 min = new(float.MaxValue), max = new(float.MinValue);
 
             for (int k = 0; k < 4; k++)
             {
                 Vector4 clip = Vector4.Transform(
-                    new Vector4((k & 1) == 0 ? -0.5f * width : 0.5f * width, (k & 2) == 0 ? -0.5f * height : 0.5f * height, 0f, 1f),
-                    viewProjection);
+                    new Vector4((k & 1) == 0 ? -half.X : half.X, (k & 2) == 0 ? -half.Y : half.Y, 0f, 1f), viewProjection);
                 if (clip.W <= 1e-4f) return default;
 
                 Vector2 uv = new(0.5f + 0.5f * clip.X / clip.W, 0.5f - 0.5f * clip.Y / clip.W);
@@ -1854,16 +1853,15 @@ namespace BS3D.Effects
                 max = Vector2.Max(max, uv);
             }
 
-            Vector2 box = max - min;
-            float scale = box.X > VEIL_WIDEST_LOGO ? VEIL_WIDEST_LOGO / box.X : 1f;
+            Vector2 past = _veilHalfSquare / (new Vector2(width, height) * 0.5f);
 
-            return new ScreenVeil((min + max) * 0.5f, box * (0.5f * VEIL_REACH * scale), VEIL_COLOUR,
-                VEIL_STRENGTH * MathHelper.Clamp(presence, 0f, 1f));
+            return VeilProbe.Apply(new ScreenVeil((min + max) * 0.5f, (max - min) * 0.5f * past, VEIL_COLOUR,
+                VEIL_STRENGTH * MathHelper.Clamp(arrival, 0f, 1f), _veil), camera, (min + max) * 0.5f, max - min, arrival);
         }
 
         /// <summary>
         /// The Potato path's veil (#1376), laid straight into the back buffer before the letters: the Potato path writes the
-        /// picture there, so blending the veil's colour by its Gaussian is the same mix the desktop's resolve makes. The
+        /// picture there, so blending the veil's colour by its shape is the same mix the desktop's resolve makes. The
         /// sampler the batch states is put back for the letters' effect.
         /// </summary>
         private void DrawPotatoVeil(in ScreenVeil veil)
@@ -1871,16 +1869,12 @@ namespace BS3D.Effects
             Viewport viewport = _device.Viewport;
             SamplerState sampler = _device.SamplerStates[0];
 
-            //The texture spans VEIL_TEXTURE_EXTENT radii either way of its middle
-            Vector2 scale = new(
-                2f * VEIL_TEXTURE_EXTENT * veil.Radius.X * viewport.Width / VEIL_TEXTURE_SIZE,
-                2f * VEIL_TEXTURE_EXTENT * veil.Radius.Y * viewport.Height / VEIL_TEXTURE_SIZE);
-            Vector2 centre = new(veil.Centre.X * viewport.Width, veil.Centre.Y * viewport.Height);
+            Vector2 size = new Vector2(viewport.Width, viewport.Height);
 
             _potatoVeilBatch.Begin(SpriteSortMode.Deferred, BlendState.NonPremultiplied, SamplerState.LinearClamp,
                 DepthStencilState.None, RasterizerState.CullNone);
-            _potatoVeilBatch.Draw(_potatoVeil, centre, null, new Color(new Vector4(veil.Colour, veil.Strength)), 0f,
-                new Vector2(VEIL_TEXTURE_SIZE * 0.5f), scale, SpriteEffects.None, 0f);
+            _potatoVeilBatch.Draw(_veil, veil.Centre * size, null, new Color(new Vector4(veil.Colour, veil.Strength)), 0f,
+                new Vector2(VeilShape.SIZE * 0.5f), veil.Radius * size * 2f / VeilShape.SIZE, SpriteEffects.None, 0f);
             _potatoVeilBatch.End();
 
             _device.SamplerStates[0] = sampler;
@@ -1944,7 +1938,7 @@ namespace BS3D.Effects
             foreach (InstancedModelRenderer renderer in _auraRenderers) renderer?.Dispose();
             _potatoDisc?.Dispose();
             _potatoDiscRim?.Dispose();
-            _potatoVeil?.Dispose();
+            _veil?.Dispose();
             _potatoVeilBatch?.Dispose();
             foreach (LetterMesh mesh in _bodyMeshes) mesh?.Dispose();
             foreach (LetterMesh mesh in _outlineMeshes) mesh?.Dispose();

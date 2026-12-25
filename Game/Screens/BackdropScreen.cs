@@ -984,6 +984,7 @@ namespace BS3D.Screens
                 CraneHeight(_framing, closeRadius, Rise(_flightClock)),
                 clusterCloseness));
 
+            BS3D.Effects.VeilProbe.Jump(ref _angle);
             _angle += MathHelper.Lerp(WIDE_ROTATION_SPEED, CLOSE_ROTATION_SPEED, clusterCloseness) * elapsed;
             if (_angle >= MathHelper.TwoPi) _angle -= MathHelper.TwoPi;
 
@@ -1975,7 +1976,7 @@ namespace BS3D.Screens
             if (arrival > 0f
                 && Game.TitleWordmark != null
                 && Game.TitleWordmark.Draw(Game.Camera, Game.WallClock,
-                    presence: arrival * MathHelper.Lerp(1f, WORDMARK_ASIDE_SCALE, Closeness(_flightClock))))
+                    presence: arrival, aside: MathHelper.Lerp(1f, WORDMARK_ASIDE_SCALE, Closeness(_flightClock))))
                 Game.MarkDisplayReferredLayer(Game.TitleWordmark.Veil);
         }
     }
