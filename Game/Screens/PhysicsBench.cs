@@ -17,8 +17,14 @@ namespace BS3D.Screens
     /// <see cref="CeilingPlate"/>, the island's funnel
     /// floor, the scene's colliders where its scene has them (<see cref="SceneColliders"/>, #1343),
     /// <see cref="BallsConstraintsBuilder.BuildBallsStructure"/> at <see cref="ClusterHang.FitWorldOffset"/>, the
-    /// spring from the glass (<see cref="PhysicsWorld.BeginStartSwing"/>), the scene's air keeping it awake - and times every
-    /// <see cref="PhysicsWorld.FIXED_TIMESTEP"/> step on the stopwatch. Nothing is drawn: the world exists only here.
+    /// spring from the glass (<see cref="PhysicsWorld.BeginStartSwing"/>), and no wind, as no player's session has any (#1427) -
+    /// and times every <see cref="PhysicsWorld.FIXED_TIMESTEP"/> step on the stopwatch. Nothing is drawn: the world exists only here.
+    /// <para>
+    /// <b>The cluster is awake for every step of it, by its own swing</b>: a cluster asleep costs next to nothing, and a
+    /// segment that measured one would say nothing of the machine. <see cref="LEVEL"/>'s is far too big to settle in the time
+    /// (it had not in fifty seconds of steps), and <c>PhysicsBenchTests</c> holds that it is still stepped at the end, so a
+    /// level redrawn or swapped for one that settles sooner says so there.
+    /// </para>
     /// <para>
     /// It is the game's steady load, not its worst: no shot is fired, nothing attaches or falls. A level's cost is mostly
     /// its sockets' solve, which this is, and a shot adds one body and a handful of sockets to it.
@@ -53,7 +59,8 @@ namespace BS3D.Screens
         internal int Balls { get; }
 
         /// <param name="map">The cluster's map; centred here, as the game centres it.</param>
-        /// <param name="wind">The air over it, which also keeps it awake (an empty one lets it settle and sleep, as a tier without wind does).</param>
+        /// <param name="wind">The air it hangs in, which also keeps it awake: <see cref="WindField.None"/> for the benchmark, which
+        /// measures the game that is played, and a breeze for <see cref="PhysicsWarmup"/>, whose small cluster would settle and sleep.</param>
         /// <param name="steps">How many steps are measured after the warm-up; <see cref="STEPS"/> but for a test.</param>
         /// <param name="workerThreads">The world's worker threads, 0 for one a processor as the game's world has.</param>
         /// <param name="solids">The scene's ground, for the colliders a level's world has round the island (#1343), or null

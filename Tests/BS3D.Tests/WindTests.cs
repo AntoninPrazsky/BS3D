@@ -7,9 +7,9 @@ namespace BS3D.Tests
 {
     /// <summary>
     /// The air over a scene (#95): <see cref="WindField"/>'s arithmetic, and that <see cref="PhysicsWorld.Wind"/> really
-    /// reaches the bodies through the integrator. The gate that says a scene's wind leaves the sag verdicts standing is
-    /// <c>Tools/LevelGen</c>'s <c>--wind=</c>, whose figures are in <c>docs/game-session.md</c>; what is checked here is
-    /// what cannot be seen from a level: that a gust is bounded and smooth, that the field is deterministic (a retry
+    /// reaches the bodies through the integrator. No player's session has one (#1427, <see cref="TierNeverPlaysTests"/>): this
+    /// is the machinery of the <c>wind=</c> testing word and of <c>Tools/LevelGen</c>'s <c>--wind=</c>, which says what a wind
+    /// does to the sag verdicts. What is checked here is what cannot be seen from a level: that a gust is bounded and smooth, that the field is deterministic (a retry
     /// meets the same air), and that the push arrives.
     /// </summary>
     public class WindTests
@@ -104,7 +104,7 @@ namespace BS3D.Tests
                 throw new InvalidOperationException("an empty level");
             }
 
-            //A cluster in still air is designed to fall asleep between shots; one that is kept awake is stepped for
+            //A cluster in still air, every player's, is designed to fall asleep between shots; one that is kept awake is stepped for
             //as long as the level lasts, which is what a wind needs (a sleeping island is not integrated at all)
             Assert.False(AnyBall(ordinary).BallReference.Awake, "an ordinary cluster should have settled to sleep");
             Assert.True(AnyBall(kept).BallReference.Awake, "a kept-awake cluster must not sleep");

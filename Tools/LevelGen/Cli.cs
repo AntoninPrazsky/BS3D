@@ -49,9 +49,9 @@ namespace BS3D.Tools.LevelGen
             //a path can never be mistaken for one. See RunSagGate for what --sag costs and why it is opt-in.
             string dirArg = args.FirstOrDefault(a => !a.StartsWith("--", StringComparison.Ordinal));
 
-            //`--wind=<acceleration>` hangs every level the sag probe plays in the game's own gusting wind (#95), along the
-            //heading the scenes share, at that strength in units per second squared. A measurement lever: the gate's
-            //verdicts are given in still air, and this is how they are compared with the game's air.
+            //`--wind=<acceleration>` hangs every level the sag probe plays in the gusting wind of the game's own wind= (#95), along
+            //the heading the scenes share, at that strength in units per second squared. A measurement lever: the gate's
+            //verdicts are given in still air, as every player's session is (#1427), and this is how they are compared with a wind's.
             string windArg = args.FirstOrDefault(a => a.StartsWith("--wind=", StringComparison.Ordinal));
             if (windArg != null)
             {

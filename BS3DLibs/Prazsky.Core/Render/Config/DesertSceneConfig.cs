@@ -107,7 +107,8 @@ namespace Prazsky.Core.Render
         /// <summary>The wind, a direction in the XZ plane.</summary>
         public Vec2 Wind { get; set; } = new(0.86f, 0.51f);
 
-        /// <summary>World distance over which the dunes melt into the skyline haze.</summary>
+        /// <summary>World distance over which the dunes melt into the skyline haze. ⚠ Short of the camera grid's edge (under 490): the
+        /// far dunes are drawn with the air alone, which is their picture only where the haze is whole (<c>DesertFarRingTests</c>).</summary>
         public float HorizonHazeDistance { get; set; } = 420f;
 
         /// <summary>The shared flock of birds circling overhead.</summary>

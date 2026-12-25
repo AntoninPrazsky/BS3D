@@ -98,6 +98,8 @@
     <Compile Include="..\..\Game\Screens\WideMenuLayout.cs" />
     <!--How wide the main menu's and Extras' slabs are (#1397): plain numbers over whatever an entry is-->
     <Compile Include="..\..\Game\Screens\FrontColumn.cs" />
+    <!--The soft shadow under their words (#1423): a letter's coverage in and its shadow's out, no device-->
+    <Compile Include="..\..\Game\Screens\SoftShadow.cs" />
     <Compile Include="..\..\Game\Screens\PowerupKind.cs" />
     <Compile Include="..\..\Game\Screens\PowerupPictograms.cs" />
     <Compile Include="..\..\Game\Screens\PictogramCache.cs" />
@@ -234,6 +236,8 @@
     <Compile Include="..\..\Game\PlayStatsSession.cs" />
     <Compile Include="..\..\Game\BuildVersion.cs" />
     <Compile Include="..\..\Game\QualityLevel.cs" />
+    <!--#1427: what wind a session hangs its level in (none, whatever the tier), and the testing table behind it-->
+    <Compile Include="..\..\Game\SceneWind.cs" />
     <!--#1141: the Windows and Android build's quality lock, static flags over a tier, no device: a stored Potato must not
         undo a hold a weak phone's GPU made-->
     <Compile Include="..\..\Game\Platform\QualityLock.cs" />

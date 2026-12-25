@@ -55,9 +55,9 @@ namespace Prazsky.BS3D.Physics
     /// <see cref="SETTLE_HOLD"/> has shown the hit at full size, every awake ball of the structure is dragged at
     /// <see cref="SETTLE_RATE"/>, as air and the joints would drag it. It runs on the simulation's own step (its timestepper,
     /// as <see cref="ContactEvents"/> takes its snapshot), so every caller that pushes settles alike, at any frame rate, and
-    /// it unhooks itself when it is done. ⚠ It drags whatever moves the cluster, so on a tier with wind
-    /// (<c>QualityPreset.ClusterWind</c>) the wind's sway is calmed for those seconds too; the wind keeps the cluster awake
-    /// anyway, so there it is the swing's end and not the sleep the drag is for.
+    /// it unhooks itself when it is done. ⚠ It drags whatever moves the cluster, so under a
+    /// wind (<see cref="PhysicsWorld.Wind"/>, which no player's session has) the wind's sway is calmed for those seconds too; a
+    /// wind keeps the cluster awake anyway, so there it is the swing's end and not the sleep the drag is for.
     /// </para>
     /// <para>
     /// <b>And what the struck balls cannot take is handed on, not thrown away</b> (#1301, the owner's decision of 2026-12-06:

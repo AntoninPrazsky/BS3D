@@ -89,8 +89,8 @@ namespace Prazsky.Core.Render
         public float FarFadeStartLatest { get; set; } = FarField.FAR_FADE_START_LATEST;
 
         /// <summary>
-        /// Whether the far ring is drawn at Low too, where the others' ground ends at the grid: the outback's formations stand
-        /// past it at every tier, and without the ring they stood on a strip of bare sky (#1227).
+        /// Whether the far ring is drawn at Low too, where the others' ground ends at the grid: the outback's formations and the
+        /// desert's pyramids stand past it at every tier, and without the ring they stood on a strip of bare sky (#1227, #1424).
         /// </summary>
         public bool RingAtEveryTier { get; set; }
 

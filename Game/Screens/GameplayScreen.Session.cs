@@ -64,6 +64,10 @@ namespace BS3D.Screens
             //Marked here too, for the start below, which such a run hands to nothing online either
             _run.OtherPressure = _test.Pressure != null && !_benchmarkNext;
 
+            //Testing only (wind=, #1427): the cluster sways where every player's hangs still, so this run's start, its ending and
+            //its leaving are handed to nothing online either. The benchmark's play has no wind, whatever the word says
+            _run.TestingWind = _test.WindScale > 0f && !_benchmarkNext;
+
             //The benchmark's play (#1018) is marked before anything reads the run, and asks its chapter's whole intro
             _run.Benchmark = _benchmarkNext;
             if (_run.Benchmark) _welcomeTourRequested = true;
@@ -76,7 +80,7 @@ namespace BS3D.Screens
             //A counted attempt starts (#709), now that the install has said which board it is on (null for the built-in
             //fallback, which is counted nowhere). The one before it was closed by the TearDown above.
             //Not the benchmark's (#1018), which nobody plays
-            //An Extras level's start (#1387), and one opened short or under a pressure of its own, is counted in the file here
+            //An Extras level's start (#1387), and one opened short, under a pressure of its own or in wind='s wind, is counted in the file here
             //and handed to nothing online
             if (!_run.Benchmark) Game.Stats?.Started(_run.Identity, online: !_run.KeptOffline);
 
@@ -710,9 +714,9 @@ namespace BS3D.Screens
             //has it (#690, #1283)
             _releasePending = true;
 
-            //A level with air over it (#95) has a cluster that never falls asleep - a sleeping island is not integrated, so
-            //the wind would stop at the first lull. Decided here, once, with the wind BuildPhysicsWorld chose (none on a
-            //tier that gives it up, and none in a scene without air): see PhysicsWorld.KeepClusterAwake for what it costs.
+            //Under a testing wind (wind=, #95) the cluster never falls asleep - a sleeping island is not integrated, so the wind
+            //would stop at the first lull. Decided here, once, with the wind BuildPhysicsWorld took: none in any player's
+            //session (#1427), whose cluster settles and sleeps. See PhysicsWorld.KeepClusterAwake for what staying awake costs.
             if (_wind.Strength > 0f) _world.KeepClusterAwake(_physicsBalls);
 
             //The profile's backing array: one slot per cell, so the worst case (every cell occupied) is covered

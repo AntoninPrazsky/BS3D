@@ -96,10 +96,10 @@ namespace BS3D.Tools.LevelGen
 
         /// <summary>
         /// The wind the world is hung in (#95), <see cref="WindField.None"/> unless <c>--wind=</c> says otherwise. A
-        /// measurement lever and not a gate setting: the campaign's verdicts are given in still air (the level files
-        /// carry no scene wind into this tool), and what this exists for is to answer whether a scene's wind takes the
-        /// sag probe's answers with it before the game turns it on. The very <see cref="WindField"/> the game reads, so
-        /// the probe cannot hang a level in a different wind from the player's.
+        /// measurement lever and not a gate setting: the campaign's verdicts are given in still air, which is the air every
+        /// player's session has (#1427), and what this exists for is to answer whether a scene's wind would take the sag
+        /// probe's answers with it before the game turned one on (#1430). The very <see cref="WindField"/> the game's own
+        /// <c>wind=</c> reads, so the probe cannot hang a level in a different one.
         /// </summary>
         internal static WindField Wind { get; set; } = WindField.None;
 
@@ -558,7 +558,7 @@ namespace BS3D.Tools.LevelGen
             //so the gate sees the start the player sees.
             world.BeginStartSwing(balls);
 
-            //In the game's own air, which never lets the cluster sleep (#95) - see PhysicsWorld.KeepClusterAwake
+            //In a wind (--wind=) the cluster never sleeps, as under the game's wind= (#95) - see PhysicsWorld.KeepClusterAwake
             if (Wind.Strength > 0f) world.KeepClusterAwake(balls);
 
             //Released balls are collected so they can be culled once they are past the island: left in the

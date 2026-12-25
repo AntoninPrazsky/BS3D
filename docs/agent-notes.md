@@ -20,6 +20,17 @@ Pravidla:
 
 ---
 
+## 2026-12-25 — #1427 #1424 #1423 vítr na clusteru zrušen na všech úrovních, pyramidy na Low, stín v menu — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
+
+Na mainu: `95cb0e1d` (#1427, zavřený), `1b87e4e1` (#1424, zavřený), `5e79f349` (#1423, čeká na `verdict-eye`), `4a121051` (pravidlo v dokumentech).
+
+- majitel (24. 12.): „Úroveň grafiky by nikdy neměla ovlivňovat gameplay.“ Vítr na clusteru zrušit všude; jeho návrat se řeší až po 1.0 (#1430, `parked`). Úrovně grafiky: živé věci a drobné předměty nejpozději od Medium, Low zůstává (#1420). Rákosí i uprostřed břehu (#1405). U moře se kamera pádu potápí dál (#1428). Staré názvy v dokumentech nechat.
+- `QualityPreset.ClusterWind` není; o větru rozhoduje `SceneWind.ForSession`, zapne ho jen testovací `wind=<n>` (nic neposílá online).
+- ⚠ Střela v letu vítr bere, dokument tvrdil opak. ⚠ Pod 30 FPS se svět zpomalí a hodiny bonusu ne (#1437).
+- ⚠ Menu se `scene=` nad profilem, který v té scéně nic nehrál, kreslí jen sklo bez clusteru a děla: záměr, ne chyba.
+
+Otevřené: rybník a hmyz Louky (#1405, #1422, #1421), #1429, #1438.
+
 ## 2026-12-24 — #1402 #1401 #1405 bledší duha, tišší zvuky oslav, rákosí na bližším břehu — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
 
 Na mainu: `42d5c611` (#1402 čeká na `verdict-eye`, #1401 zavřený s majitelovým OK), `8e7c5ffc` (#1405, rákosí; čeká na `verdict-eye`).

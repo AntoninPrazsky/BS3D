@@ -2990,6 +2990,8 @@ namespace BS3D
             _menuFontSystemBold?.Dispose();
             _menuFontSystemDisplay?.Dispose();
             _menuFontSystemPrompt?.Dispose();
+            _menuFontSystemShadow?.Dispose();
+            _menuFontSystemPromptShadow?.Dispose();
 
             //The session: the simulation, the contact events, the dispatcher, the pool and the shot-trail
             //buffers all live on the gameplay screen now, which disposes them in the order they need

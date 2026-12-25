@@ -65,8 +65,8 @@ namespace BS3D.Screens
         internal override bool CanGoBack => false;
         internal override bool DimsFrame => false;
 
-        //The front end's own rest: the turning scene is what this page is for, so the slab is the lightest the owner would
-        //have under the type (#1397). See BS3DGame.MENU_FRONT_BUTTON.
+        //The front end's own rest: the turning scene is what this page is for, so the slab is nearly clear and
+        //the words stand on their own soft shadow (#1423). See BS3DGame.MENU_FRONT_BUTTON.
         internal override IBrush EntryRestBrush => BS3DGame.MENU_FRONT_BUTTON_BRUSH;
         internal override bool PromptBesideEntries => true;
 
