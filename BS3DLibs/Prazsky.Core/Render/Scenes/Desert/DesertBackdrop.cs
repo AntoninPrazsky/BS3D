@@ -158,7 +158,7 @@ namespace Prazsky.Core.Render
         }
 
         /// <summary>On (#1408), for the chapter intro's first shot: the island, the cluster and the gun are the map's only casters
-        /// here, and from that shot's far lens, looking towards the sun, they stand partly past the box's near side. From the
+        /// here, and from that shot's far lens, which looks towards the sun, they stand partly past the box's near side. From the
         /// play camera the frame is the same with it off.</summary>
         public override bool WholeThrow => true;
 

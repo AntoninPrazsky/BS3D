@@ -24,7 +24,7 @@ namespace BS3D.Effects
         /// How much of the shot's travel the lens's height is rounded over (#1109, #1112): the sigma of a Gaussian, in
         /// seconds at the shot's peak speed, so a fast run is rounded over as much time as a slow one rather than as much
         /// ground. The ride's smoothness is set here: a dune crossed in under about two of these is flown over rather
-        /// than into, and the pyramids' run at 44 u/s and the crest's at 22 are rounded alike.
+        /// than into, and the outback's approach at 40 u/s and the desert's crest at 22 are rounded alike.
         /// </summary>
         public const float ROUNDING_SECONDS = 0.7f;
 

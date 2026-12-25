@@ -45,24 +45,29 @@ namespace BS3D.Tests
 
         /// <summary>
         /// The pyramids' shot flies against the sun with the disc on the shoulder Khafre turns to Khufu (#1434, the owner: the
-        /// shafts are to stand out in it): on every frame of every roll the edge cuts the disc, clear of the tip, and the disc and
-        /// the saddle the light comes through are inside a 16:9 frame; under a sun with no such place there is no shot. Seen to
-        /// fail with the sun four degrees round, with the run ending on the tip and with the lens on Khafre's other side.
+        /// shafts are to stand out in it, and the lens to stand farther off): on every frame of every roll the edge cuts the disc,
+        /// clear of the tip, and the disc and both great pyramids whole are inside a 16:9 frame, from the tips down to where the
+        /// dunes hide their feet; under a sun with no such place there is no shot. Seen to fail
+        /// with the run ending on the tip and going on to 0.8 of the edge, with the lens on Khafre's other side, with the game's
+        /// field of view and with the disc rolled far off the edge.
         /// </summary>
         [Fact]
         public void The_pyramids_shot_has_the_sun_on_the_shoulder_over_the_saddle()
         {
             const float DISC = 1.6f; //CloudField.SunDiscAngularRadius, degrees
+            const float HIDDEN = 0.12f; //the share of a pyramid's edges the dunes hide from the shot
             Func<float, float, float> ground = (x, z) => TerrainMirror.Desert(x, z, Desert);
             var placement = TerrainMirror.DesertPyramids(Desert);
             (Vector3 khufu, _, _) = placement[0];
             (Vector3 khafre, float side, float height) = placement[1];
-            float half = side * 0.7071f;
+            float half = side * 0.7071f, lensOfTheShot = FieldOfView;
+            const float EDGE = 0.04f;
 
             for (int seed = 1; seed <= ROLLS; seed++)
             {
                 IntroShot shot = DesertIntroShots.PyramidsShot(Desert, ground, FieldOfView, Sun, new Random(seed));
                 Assert.NotNull(shot);
+                lensOfTheShot = shot.FieldOfView;
                 for (int k = 0; k <= 40; k++)
                 {
                     shot.Pose(k / 40f, out Vector3 lens, out Vector3 look);
@@ -75,24 +80,84 @@ namespace BS3D.Tests
                     float degrees = MathHelper.ToDegrees(MathF.Atan(off * height / MathF.Sqrt(height * height + half * half) / reach));
 
                     Assert.True(MathF.Sign(at.X - khafre.X) == MathF.Sign(khufu.X - khafre.X), $"roll {seed}, frame {k}: not Khufu's side");
-                    Assert.InRange(share, 0.65f, 0.92f);
+                    Assert.InRange(share, 0.85f, 0.95f);
                     Assert.True(MathF.Abs(degrees) < 0.8f * DISC, $"roll {seed}, frame {k}: the disc stands {degrees:0.00} degrees off the edge");
 
                     Matrix view = Matrix.CreateLookAt(lens, look, Vector3.Up);
                     Assert.True(InFrame(Vector3.TransformNormal(Sun, view)), $"roll {seed}, frame {k}: the sun is out of the frame");
-                    Vector3 saddle = Vector3.Lerp(khufu, khafre, 0.6f) + Vector3.Up * 40f;
-                    Assert.True(InFrame(Vector3.Transform(saddle, view)), $"roll {seed}, frame {k}: the saddle is out of the frame");
+                    foreach ((Vector3 foot, float wide, float tall) in placement.Take(2))
+                    {
+                        //The tip, and each edge as far down as the dunes leave it in sight. The corners stand on the axes, as
+                        //the group is turned (Pyramids.PlanTurn, 0.8 degrees off)
+                        Vector3 tip = foot + Vector3.Up * tall;
+                        Assert.True(InFrame(Vector3.Transform(tip, view)), $"roll {seed}, frame {k}: a tip is out of the frame");
+                        foreach (Vector3 corner in new[] { Vector3.Left, Vector3.Right, Vector3.Backward })
+                            Assert.True(InFrame(Vector3.Transform(Vector3.Lerp(foot + corner * (wide * 0.7071f), tip, HIDDEN), view)),
+                                $"roll {seed}, frame {k}: the pyramid at {foot} is cut off on its side {corner}");
+                    }
                 }
             }
 
             Assert.Null(DesertIntroShots.PyramidsShot(Desert, ground, FieldOfView, null, new Random(1)));
             Assert.Null(DesertIntroShots.PyramidsShot(Desert, ground, FieldOfView, new Vector3(0f, 1f, -0.1f), new Random(1)));
 
-            static bool InFrame(Vector3 seen)
+            bool InFrame(Vector3 seen)
             {
-                float tall = MathF.Tan(FieldOfView * 0.5f) * (1f - FRAME_MARGIN);
+                float tall = MathF.Tan(lensOfTheShot * 0.5f) * (1f - EDGE);
                 return seen.Z < 0f && MathF.Abs(seen.Y / seen.Z) < tall && MathF.Abs(seen.X / seen.Z) < tall * 16f / 9f;
             }
+        }
+
+        /// <summary>
+        /// The establishing shot has the island and both great pyramids beyond it, and the sun over them, in a 16:9 frame on every
+        /// frame of every roll (#1434, the owner: with no pyramid in the first shot the next one "comes as a surprise"), the
+        /// pyramids beside the island rather than behind it. Seen to fail with the arc a quarter turn round, with the look on the
+        /// island, with the arc starting on the line from the pyramids through it and with every roll on one side.
+        /// </summary>
+        [Fact]
+        public void The_first_shot_has_the_pyramids_beyond_the_island()
+        {
+            Func<float, float, float> ground = (x, z) => TerrainMirror.Desert(x, z, Desert);
+            var placement = TerrainMirror.DesertPyramids(Desert);
+            int left = 0;
+
+            for (int seed = 1; seed <= 4 * ROLLS; seed++)
+            {
+                IntroShot shot = DesertIntroShots.Erg(Desert, ground, FieldOfView, new Random(seed));
+                float tall = MathF.Tan(shot.FieldOfView * 0.5f), wide = tall * 16f / 9f;
+                for (int k = 0; k <= 20; k++)
+                {
+                    shot.Pose(k / 20f, out Vector3 lens, out Vector3 look);
+                    Matrix view = Matrix.CreateLookAt(lens, look, Vector3.Up);
+                    Vector2 Seen(Vector3 world, bool towards = false)
+                    {
+                        Vector3 at = towards ? Vector3.TransformNormal(world, view) : Vector3.Transform(world, view);
+                        Assert.True(at.Z < 0f, $"roll {seed}, frame {k}: {world} is behind the lens");
+                        return new Vector2(-at.X / at.Z / wide, -at.Y / at.Z / tall);
+                    }
+
+                    //The whole disc of the island, the pyramids from corner to corner, and the sun's disc: 1 is the frame's edge
+                    Vector3 across = Vector3.Normalize(Vector3.Cross(look - lens, Vector3.Up)) * ArenaIsland.RADIUS;
+                    Vector2 island = Seen(new Vector3(0f, ArenaIsland.TOP_Y, 0f));
+                    foreach (Vector2 at in new[] { Seen(new Vector3(0f, ArenaIsland.TOP_Y, 0f) + across), Seen(new Vector3(0f, ArenaIsland.TOP_Y, 0f) - across) })
+                        Assert.True(MathF.Abs(at.X) < 0.95f && MathF.Abs(at.Y) < 0.8f, $"roll {seed}, frame {k}: the island at {at}");
+                    foreach ((Vector3 foot, float side, float height) in placement.Take(2))
+                    {
+                        Vector2 tip = Seen(foot + Vector3.Up * height);
+                        Assert.True(MathF.Abs(tip.Y) < 0.9f && MathF.Abs(tip.X) < 0.95f, $"roll {seed}, frame {k}: a tip at {tip}");
+                        foreach (Vector3 corner in new[] { Vector3.Left, Vector3.Right })
+                            Assert.True(MathF.Abs(Seen(foot + corner * (side * 0.7071f)).X) < 1f, $"roll {seed}, frame {k}: a pyramid is cut off");
+                    }
+
+                    Vector2 sun = Seen(Sun, towards: true);
+                    Assert.True(sun.Y < 1f - MathF.Tan(MathHelper.ToRadians(1.6f)) / tall && MathF.Abs(sun.X) < 0.95f, $"roll {seed}, frame {k}: the sun at {sun}");
+                    Vector2 saddle = Seen(Vector3.Lerp(placement[0].Centre, placement[1].Centre, 0.5f));
+                    Assert.True(MathF.Abs(saddle.X - island.X) > 0.2f, $"roll {seed}, frame {k}: the pyramids stand behind the island");
+                    if (k == 0 && saddle.X < island.X) left++;
+                }
+            }
+
+            Assert.InRange(left, ROLLS, 3 * ROLLS);
         }
 
         /// <summary>

@@ -5,11 +5,11 @@ using System;
 namespace BS3D.Effects
 {
     /// <summary>
-    /// The desert's own shots for a chapter intro's prologue (#559): the erg round the island from high over the
-    /// dunes, the pyramids (#1068), a beetle walking low over the sand and digging back in (#1110), a low run downwind that
-    /// climbs a dune's windward slope and crests it over the slip face — cut together, and last the scorpion home
-    /// (<see cref="DesertLanding"/>, #1110): a close view of a scorpion coming up out of the sand and walking, that takes off
-    /// from it and lands on the gameplay pose. Where no flight home is clear, the scorpion is a shot of its own and the reel
+    /// The desert's own shots for a chapter intro's prologue (#559): the island in the erg from high over the
+    /// dunes with the pyramids in the distance, the pyramids (#1068), a beetle walking low over the sand and digging back in
+    /// (#1110), a low run downwind that climbs a dune's windward slope and crests it over the slip face — cut together, and last
+    /// the scorpion home (<see cref="DesertLanding"/>, #1110): a close view of a scorpion coming up out of the sand and walking,
+    /// that takes off from it and lands on the gameplay pose. Where no flight home is clear, the scorpion is a shot of its own and the reel
     /// cuts to the tour's last leg after it.
     /// <para>
     /// The owner (#1110): "give them more time in the intro", the critters. The two close shots are cued, not waited for: each
@@ -34,13 +34,20 @@ namespace BS3D.Effects
     /// </summary>
     internal static class DesertIntroShots
     {
-        //The erg: a slow arc round the arena this far out, dollying in and craning up over the dunes, the lens on
-        //the island. The ground is cleared by at least WIDE_CLEARANCE wherever the arc crosses a crest.
+        //The erg: the establishing shot, a slow arc over the dunes on the far side of the arena from the pyramids, dollying in and
+        //craning up, so that the island stands before them in its clearing and the scene is seen to have them before the closer
+        //look comes (#1434, the owner: with none in sight "the next shot of them comes as a surprise"). The arc runs between
+        //WIDE_OFF_FROM and WIDE_OFF_TO off the line from the pyramids through the arena, one way or the other, on either side of
+        //it, so they stand beside the island and its cables rather than behind them. The look is past the island, this share of
+        //the way on to the saddle between the two and level with the arena, which holds the island low on one side of the frame,
+        //the pyramids on the other and the sun over them. The ground is cleared by at least WIDE_CLEARANCE wherever the arc
+        //crosses a crest.
         private const float WIDE_FROM_RADIUS = 250f;
         private const float WIDE_TO_RADIUS = 210f;
-        private const float WIDE_SWEEP_RADIANS = 0.28f;
+        private const float WIDE_OFF_FROM = 0.26f, WIDE_OFF_TO = 0.52f, WIDE_OFF_JITTER = 0.03f;
         private const float WIDE_FROM_HEIGHT = 32f;
-        private const float WIDE_TO_HEIGHT = 56f;
+        private const float WIDE_TO_HEIGHT = 44f;
+        private const float WIDE_LOOK_ON = 0.28f, WIDE_LOOK_Y = 0f;
         internal const float WIDE_CLEARANCE = 12f;
         private const float WIDE_SECONDS = 3.2f;
 
@@ -97,18 +104,22 @@ namespace BS3D.Effects
         internal const float SHADE_MARGIN = 1.5f;
         private const float HUNG_RADIUS = 8f, HUNG_TOP = 15f;
 
-        //The pyramids (#1068, the owner: "the shot of the pyramids is missing"), flown so that the sun's shafts stand out in it
-        //(#1434, the owner): low over the dunes towards the sun, the disc cut the whole way by the shoulder Khafre turns to Khufu,
-        //so its light comes down that edge, through the saddle between the two and over Khufu's dark flank and the sand. The disc
-        //stands this share of Khafre's height up the edge at the start and at the end (the lens nears, so it sinks behind the
-        //stone), which is what says how far off the lens flies: some 520 and 370 units from it under the desert's sun. ⚠ Not at the tip:
-        //with light down both its edges the pyramid reads as made of light. A roll sets the disc up to PYRAMIDS_NUDGE to either
-        //side of the edge at the start, less than its own radius there, easing onto it. The look is on the saddle: this share of
-        //the way from Khufu to Khafre and this share up Khufu's height. The arena stays behind the lens the whole run.
-        internal const float PYRAMIDS_SHOULDER_FROM = 0.88f, PYRAMIDS_SHOULDER_TO = 0.7f;
-        private const float PYRAMIDS_NUDGE = 6f;
+        //The pyramids (#1068, the owner: "the shot of the pyramids is missing"), flown so that the sun's shafts stand out in it and
+        //both great pyramids are seen whole with air round them (#1434, the owner): a slow push low over the dunes towards the
+        //sun, the disc cut the whole way by the shoulder Khafre turns to Khufu, so its light comes down that edge, through the
+        //saddle between the two and over the dark side of the dune in front. The disc stands this share of Khafre's height up
+        //the edge at the start and at the end, which is what says how far off the lens flies: some 590 and 570 units from it
+        //under the desert's sun. ⚠ That is as far as the disc can be cut at all: it is off the tip from much farther, and nearer
+        //Khufu stands beside the lens and is cut off by the frame. So the distance the eye wants beyond it is the lens's:
+        //PYRAMIDS_LENS times the game's. ⚠ Not at the tip: with light down both its edges the pyramid reads as made of light. A
+        //roll sets the disc up to PYRAMIDS_NUDGE to either side of the edge at the start, a small part of its own radius there,
+        //easing onto it. The look is between the two: this share of the way from Khufu to Khafre and this share up Khufu's
+        //height. The arena stays behind the lens the whole run.
+        internal const float PYRAMIDS_SHOULDER_FROM = 0.94f, PYRAMIDS_SHOULDER_TO = 0.905f;
+        private const float PYRAMIDS_NUDGE = 2f;
         internal const float PYRAMIDS_CLEARANCE = 7f;
-        private const float PYRAMIDS_LOOK_ACROSS = 0.6f, PYRAMIDS_LOOK_FRACTION = 0.35f;
+        private const float PYRAMIDS_LENS = 1.5f;
+        private const float PYRAMIDS_LOOK_ACROSS = 0.27f, PYRAMIDS_LOOK_FRACTION = 0.38f;
         private const float PYRAMIDS_SECONDS = 4.2f;
 
         /// <summary>The prologue for the desert being drawn, or null when there is no desert config.</summary>
@@ -141,7 +152,7 @@ namespace BS3D.Effects
 
             //The erg, the pyramids, the scorpion and the crest rolled in the order they always were, the beetle's and the
             //landing's rolls after them
-            IntroShot erg = Erg(Ground, fieldOfView, random);
+            IntroShot erg = Erg(desert, Ground, fieldOfView, random);
             IntroShot pyramids = PyramidsShot(desert, Ground, fieldOfView, sun, random);
             IntroShot scorpion = Scorpion(cue, desert, Ground, fieldOfView, sun, random);
             IntroShot crest = Crest(desert, Ground, fieldOfView, random);
@@ -243,8 +254,8 @@ namespace BS3D.Effects
         }
 
         /// <summary>
-        /// The Giza group from the sand (#1068), against the sun (#1434): low over the dunes towards the group with the disc on the
-        /// shoulder Khafre turns to Khufu, so the shafts come through the saddle between them. Null with no sun, or one too high
+        /// The Giza group from the sand (#1068), against the sun (#1434): low over the dunes, both great pyramids whole, the disc on
+        /// the shoulder Khafre turns to Khufu, so the shafts come through the saddle between them. Null with no sun, or one too high
         /// or too low to stand behind that shoulder from the sand between here and the arena.
         /// </summary>
         internal static IntroShot PyramidsShot(DesertSceneConfig desert, Func<float, float, float> ground, float fieldOfView, Vector3? sun,
@@ -288,9 +299,9 @@ namespace BS3D.Effects
             if (first.Length() < desert.ClearingRadius || Vector2.Distance(last, foot) < placement[1].Side || Vector2.Dot(first, back) > 0f)
                 return null;
 
-            Vector3 saddle = Vector3.Lerp(khufu, khafre, PYRAMIDS_LOOK_ACROSS);
-            var lookAt = new Vector3(saddle.X, khufu.Y + placement[0].Height * PYRAMIDS_LOOK_FRACTION, saddle.Z);
-            return new IntroShot("the pyramids", path, PYRAMIDS_SECONDS, fieldOfView, lookAt: lookAt);
+            Vector3 between = Vector3.Lerp(khufu, khafre, PYRAMIDS_LOOK_ACROSS);
+            var lookAt = new Vector3(between.X, khufu.Y + placement[0].Height * PYRAMIDS_LOOK_FRACTION, between.Z);
+            return new IntroShot("the pyramids", path, PYRAMIDS_SECONDS, fieldOfView * PYRAMIDS_LENS, lookAt: lookAt);
         }
 
         /// <summary>
@@ -333,12 +344,19 @@ namespace BS3D.Effects
         internal static Vector3 ScorpionAt(Vector2 start, float yaw, float shown, DesertSceneConfig desert) =>
             SceneRenderer.DesertFeatureAt(start, yaw, shown - SCORPION_ONSET, desert) + Vector3.Up * DesertLanding.LOOK_ABOVE;
 
-        /// <summary>The establishing view: over the dunes looking back at the island standing in its clearing.</summary>
-        internal static IntroShot Erg(Func<float, float, float> ground, float fieldOfView, Random random)
+        /// <summary>The establishing view: over the dunes, the island standing in its clearing and the pyramids in the distance
+        /// beyond it (<see cref="WIDE_OFF_FROM"/>).</summary>
+        internal static IntroShot Erg(DesertSceneConfig desert, Func<float, float, float> ground, float fieldOfView, Random random)
         {
-            float from = AridIntroPaths.Roll(random, 0f, MathHelper.TwoPi);
-            float sign = random.Next(2) == 0 ? 1f : -1f;
-            Vector2[] plan = AridIntroPaths.Arc(Vector2.Zero, from, from + sign * WIDE_SWEEP_RADIANS, WIDE_FROM_RADIUS, WIDE_TO_RADIUS);
+            //Two rolls: which side of the line the arc runs on with a little of where along it, and which way it goes
+            float roll = AridIntroPaths.Roll(random, -1f, 1f);
+            bool outwards = random.Next(2) == 0;
+
+            var placement = TerrainMirror.DesertPyramids(desert);
+            Vector3 saddle = Vector3.Lerp(placement[0].Centre, placement[1].Centre, 0.5f);
+            float line = MathF.Atan2(-saddle.Z, -saddle.X), side = roll < 0f ? -1f : 1f, jitter = (MathF.Abs(roll) * 2f - 1f) * WIDE_OFF_JITTER;
+            float near = line + side * (WIDE_OFF_FROM + jitter), far = line + side * (WIDE_OFF_TO + jitter);
+            Vector2[] plan = AridIntroPaths.Arc(Vector2.Zero, outwards ? near : far, outwards ? far : near, WIDE_FROM_RADIUS, WIDE_TO_RADIUS);
 
             //The crane is the designed height, its foot and top flown as laid and its smoothstep rounded
             //(AridIntroPaths.Hug); the dunes can only lift it.
@@ -347,7 +365,7 @@ namespace BS3D.Effects
                 i => level + Crane(i, plan.Length, WIDE_FROM_HEIGHT, WIDE_TO_HEIGHT));
 
             return new IntroShot("the erg", path, WIDE_SECONDS, fieldOfView * 1.1f,
-                lookAt: new Vector3(0f, ArenaIsland.TOP_Y, 0f));
+                lookAt: new Vector3(saddle.X * WIDE_LOOK_ON, WIDE_LOOK_Y, saddle.Z * WIDE_LOOK_ON));
         }
 
         /// <summary>
