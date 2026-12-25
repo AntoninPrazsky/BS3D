@@ -27,8 +27,6 @@ Pravidla:
 - ⚠ Hladina viděná pod úhlem 1 až 3 stupně je z poloviny odraz oblohy. Šedla, protože brala průměr spodní části oblohy, ne to, co je nad obzorem nakreslené (`docs/scenes/meadow.md`).
 - Otevřené: verdikty oka #1405, #1422, #1421 a čtyři otázky na stránce s verdikty (potok, květiny a motýl na Medium, kamera úvodu); rákosí i uprostřed břehu (#1405, větev `1405-reeds-in-the-middle-too`); Les a Outback podle pravidla (#1439).
 
----
-
 ## 2026-12-25 — #1427 #1424 #1423 vítr na clusteru zrušen na všech úrovních, pyramidy na Low, stín v menu — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
 
 Na mainu: `95cb0e1d` (#1427, zavřený), `1b87e4e1` (#1424, zavřený), `5e79f349` (#1423, čeká na `verdict-eye`), `4a121051` (pravidlo v dokumentech).
