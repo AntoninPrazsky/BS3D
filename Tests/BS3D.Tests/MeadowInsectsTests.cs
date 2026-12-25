@@ -182,7 +182,7 @@ namespace BS3D.Tests
         [Fact]
         public void TheyAreTheSizeTheirFlightsHold()
         {
-            Assert.Equal(-Repository.Constant(Bees, "BEE_GIRTH"), MeadowInsectMesh.BEE_FEET, 1e-6);
+            Assert.Equal(MeadowInsectMesh.BEE_FEET, -Repository.Constant(Bees, "BEE_GIRTH"), 1e-6);
             (Vector3 min, Vector3 max) = Bounds(Meshes["bee"]);
             Assert.InRange(min.Y, MeadowInsectMesh.BEE_FEET - 0.01f, MeadowInsectMesh.BEE_FEET + 0.03f);
             Assert.InRange(min.X, -1.2f, -1f);
