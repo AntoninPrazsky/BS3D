@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-25 — #1433 #1434 #1442 závan za logem, paprsky v Poušti, konec práce na tomto stroji — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
+
+- Hotovo a na mainu, čeká na oko: závan za logem je rozmazaný obrys loga (`fe0da087`, #1433); slunce Pouště stojí za špičkou druhé pyramidy a hází paprsky (`d4193a65`, #1434). Hory mají vlastní #1442 s poučením z Pouště.
+- majitel: končí práci na tomto stroji a pokračuje z hlavního desktopu. Na tomto stroji nic rozdělaného nezůstává, všechny větve jsou sloučené a smazané.
+- ⚠ Paprsky ukáže jedna velká rovná hrana, která kotouč slunce řeže v úvodním pohledu; slunce na volné obloze nedá skoro nic (`docs/scenes/desert.md`).
+- ⚠ Scéna určuje výšku i směr slunce na jednom místě: `SkyDome.StatedSun`.
+- Otevřené: verdikty oka #1405, #1421, #1422, #1423, #1433, #1434; rozhodnutí #1428, #1437, #1441. Nové položky jsou na stránce https://claude.ai/artifact/Ee3ZkKHbg6wJTaKCRucNxF (pracovní účet, odpovědi v kolekci `odpovedi`); starší na stránce osobního účtu.
+
 ## 2026-12-25 — #1389 Harp v sadě, Whirligig a Twine potvrzené — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
 
 - Hotovo: Harp je level 57 místo Footbridge (33 ran, sklo po 4), stejný soubor, jaký majitel hrál. Whirligig (30) a Twine (25) po druhém hraní zůstávají, jak jsou.
