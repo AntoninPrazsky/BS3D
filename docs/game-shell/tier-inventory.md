@@ -281,7 +281,7 @@ An overcast sky: no cloud volumes on any tier.
 | forest on the far hills | painted | painted | trees, coarser past 420 units | trees, detailed to the edge | `ForestBackdrop.Draw`, `ForestFarStand.Draw` |
 | needle litter and the trees' shade on the ground | no | yes | yes | yes | `ForestBackdrop.SelectForestTechnique` |
 
-The same from Low to Ultra: the old lamps, the wind turbine, the bank with stones. An overcast sky: no cloud volumes. **The trap:** the number of trees is also what a ball can stop on, so a tier change moves the colliders (`GameplayScreen.FollowSceneChange`).
+The same from Low to Ultra: the old lamps, the wind turbine, the bank with stones. An overcast sky: no cloud volumes. **The trap:** the number of trees is also what a ball that has left the island can stop on, so a tier change moves the colliders (`GameplayScreen.FollowSceneChange`). Such a ball is already decided (a shot past the island's edge is a miss at once), so no rule and no score reads where it stops.
 
 ### Space
 
