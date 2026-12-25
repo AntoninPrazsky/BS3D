@@ -72,6 +72,13 @@ namespace Prazsky.Core
         //meadow's to turn. Only the height is stated; the bearing is the dome's.
         private const float MEADOW_SUN_ELEVATION = 32f;
 
+        //The desert's: the dome all ten of its levels name, a late afternoon (#681). Kept the dome that was up, the menu and
+        //the scene picker showed the dunes under the neon city's dusk, whose sun is not the one its shafts are placed for.
+        private const byte DESERT_DOME = 6;
+
+        //PLACEHOLDER
+        private const float DESERT_SUN_ELEVATION = 22f, DESERT_SUN_AZIMUTH = -115f;
+
         /// <summary>
         /// The dome a scene brings with it, or 0 when it states none and keeps whatever dome is up (#595).
         /// <para>
@@ -98,14 +105,14 @@ namespace Prazsky.Core
             SceneKind.Forest => FOREST_DOME,
             SceneKind.Outback => OUTBACK_DOME,
             SceneKind.Meadow => MEADOW_DOME,
+            SceneKind.Desert => DESERT_DOME,
             _ => 0,
         };
 
         /// <summary>
         /// Where the sun stands over a scene under a dome, elevation and azimuth in degrees, without a device: the dome's own
-        /// (<c>SUNS</c>), except over the meadow under the dome it brings, whose sun stands at
-        /// <see cref="MEADOW_SUN_ELEVATION"/> on that dome's bearing (#1340). Under any other dome the meadow takes that dome's
-        /// sun: a dusk's palette and a low day's sun would not be one sky.
+        /// (<c>SUNS</c>), except over a scene that states a sun of its own under the dome it brings (<see cref="StatedSun"/>).
+        /// Under any other dome such a scene takes that dome's sun: a dusk's palette and a low day's sun would not be one sky.
         /// <para>
         /// Here beside <see cref="SceneDefault"/>, and not in the scene's config, because the light rig asks it on every path:
         /// the Potato path has no scene renderer and so no configs (<see cref="SkyLightRig.SceneSun"/> is asked for scenes
@@ -114,10 +121,21 @@ namespace Prazsky.Core
         /// </summary>
         internal static (float Elevation, float Azimuth) SunOver(SceneKind scene, int domeNumber)
         {
-            (float elevation, float azimuth) = SUNS[domeNumber - 1];
-
-            return scene == SceneKind.Meadow && domeNumber == MEADOW_DOME ? (MEADOW_SUN_ELEVATION, azimuth) : (elevation, azimuth);
+            return domeNumber == SceneDefault(scene) && StatedSun(scene) is { } stated ? stated : SUNS[domeNumber - 1];
         }
+
+        /// <summary>
+        /// The sun a scene states for itself, elevation and azimuth in degrees as <c>SUNS</c> has them, or null for the sun of
+        /// whatever dome is up. One line a scene, and everything reads it: the light, the sun's map, the disc, the clouds, the
+        /// intro and the Potato path all take their sun from the rig, and the rig takes it from here.
+        /// </summary>
+        private static readonly (float, float)? TempPin = System.Environment.GetEnvironmentVariable("SUNPIN") is { } t ? (float.Parse(t.Split(',')[0], System.Globalization.CultureInfo.InvariantCulture), float.Parse(t.Split(',')[1], System.Globalization.CultureInfo.InvariantCulture)) : null; //TEMP
+        private static (float Elevation, float Azimuth)? StatedSun(SceneKind scene) => scene switch
+        {
+            SceneKind.Meadow => (MEADOW_SUN_ELEVATION, SUNS[MEADOW_DOME - 1].Azimuth),
+            SceneKind.Desert => TempPin ?? (DESERT_SUN_ELEVATION, DESERT_SUN_AZIMUTH),
+            _ => null,
+        };
 
         /// <summary>
         /// Towards the sun over a scene under the dome that is up, normalized by construction. The light rig alone reads it
@@ -126,13 +144,15 @@ namespace Prazsky.Core
         /// sun of its own since #220 (<c>SUNS</c>, where what an elevation and an azimuth each decide is written); before that
         /// one constant lit all eighteen, so nothing in a frame said whether it was morning or dusk but the two palette colours.
         /// </summary>
-        /// <param name="elevationPin">The height in degrees to stand it at instead, on the same bearing: an instrument's
+        /// <param name="elevationPin">The height in degrees to stand it at instead: an instrument's
         /// (<see cref="SkyLightRig.SunElevationPin"/>). Null everywhere else.</param>
-        public Vector3 SunDirectionOver(SceneKind scene, float? elevationPin = null)
+        /// <param name="azimuthPin">The bearing in degrees to stand it on instead, likewise
+        /// (<see cref="SkyLightRig.SunAzimuthPin"/>).</param>
+        public Vector3 SunDirectionOver(SceneKind scene, float? elevationPin = null, float? azimuthPin = null)
         {
             (float elevation, float azimuth) = SunOver(scene, _domeNumber);
 
-            return SceneRenderer.DirectionFromElevationAzimuth(elevationPin ?? elevation, azimuth);
+            return SceneRenderer.DirectionFromElevationAzimuth(elevationPin ?? elevation, azimuthPin ?? azimuth);
         }
     }
 }

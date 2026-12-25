@@ -111,6 +111,10 @@ namespace Prazsky.Core.Render
         /// far dunes are drawn with the air alone, which is their picture only where the haze is whole (<c>DesertFarRingTests</c>).</summary>
         public float HorizonHazeDistance { get; set; } = 420f;
 
+        /// <summary>The sun's shafts past the pyramids, the island and the cluster on a desktop's High and Ultra (#1434,
+        /// <see cref="SunShafts"/>).</summary>
+        public SunShaftConfig Shafts { get; set; } = new();
+
         /// <summary>The shared flock of birds circling overhead.</summary>
         public BirdsConfig Birds { get; set; } = new();
     }

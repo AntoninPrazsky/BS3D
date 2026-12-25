@@ -27,6 +27,9 @@ namespace Prazsky.Core.Render
         //The beetles and scorpions coming up out of the sand and digging back in (#966)
         private readonly DesertCritters _critters;
 
+        //The sun's shafts (#1434), null on a phone (GraphicsSupport.SunShafts)
+        private readonly SunShafts _shafts;
+
         //The dunes are real geometry: a camera-centred grid of this many vertices per side over this world
         //extent, displaced in the shader and snapped to a cell so they do not swim. Finer than the old dune
         //grid (200) so the crest silhouettes read smooth; the shading normal is per-pixel, so no grid shows.
@@ -55,6 +58,12 @@ namespace Prazsky.Core.Render
 
             _pyramids = new Pyramids(services.GraphicsDevice, content, _desertConfig, services.FarField, DESERT_EXTENT, RING_AT_EVERY_TIER);
             _critters = new DesertCritters(services.GraphicsDevice, content, _desertConfig);
+
+            if (GraphicsSupport.SunShafts)
+            {
+                if (Environment.GetEnvironmentVariable("SHAFTLOOK") is { } t) { var v = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select(t.Split(','), x => float.Parse(x, System.Globalization.CultureInfo.InvariantCulture))); _desertConfig.Shafts = new SunShaftConfig { Strength = v[0], Tint = new(v[1], v[2], v[3]), Focus = v[4], SkyShare = v[5] }; } //TEMP
+                _shafts = new SunShafts(services.GraphicsDevice, content.Load<Effect>("Shaders/SunShafts"), _desertConfig.Shafts);
+            }
         }
 
         /// <summary>The creatures (#966), for the chapter tour's shot of one coming up out of the sand.</summary>
@@ -65,6 +74,7 @@ namespace Prazsky.Core.Render
         {
             _pyramids?.Dispose();
             _critters?.Dispose();
+            _shafts?.Dispose();
         }
 
         /// <inheritdoc/>
@@ -118,6 +128,13 @@ namespace Prazsky.Core.Render
             _critters.Draw(frame, Services.FineMeshes);
             Services.Birds.Draw(frame, _desertConfig.Birds);
         }
+
+        /// <summary>The sun's shafts past whatever stands before it (#1434): a pyramid, a dune's crest, the island, the cluster, the
+        /// gun. A desktop's High and Ultra; nothing here is drawn for them.</summary>
+        public override SunShafts SunShaftsFor(in SceneFrame frame, float sunlight) =>
+            DrawsShafts && _shafts.Aim(frame, sunlight) ? _shafts : null;
+
+        private bool DrawsShafts => _shafts != null && Services.FineMeshes;
 
         /// <inheritdoc/>
         public override bool TryGetViewpoint(float bearing, out SceneViewpoint viewpoint)

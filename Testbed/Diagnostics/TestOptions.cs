@@ -407,6 +407,17 @@ namespace Testbed.Diagnostics
         /// </summary>
         public float? SunHeight { get; private set; }
 
+        /// <summary>
+        /// <c>sunbearing=&lt;degrees&gt;</c>: the bearing the dome's sun stands on, over the scene's own (#1434,
+        /// <see cref="Prazsky.Core.Render.SkyLightRig.SunAzimuthPin"/>): from +Z towards +X, 180 straight ahead of a level's
+        /// opening view. Null leaves the scene its own.
+        /// </summary>
+        public float? SunBearing { get; private set; }
+
+        /// <summary><c>shafts=&lt;0|1&gt;</c>: whether the sun's shafts are drawn where the scene has them
+        /// (<c>SceneRenderer.DrawsSunShafts</c>, #1434). 1, the default, is the shipped frame.</summary>
+        public bool SunShafts { get; private set; } = true;
+
         /// <summary><c>exposure=&lt;f&gt;</c>: the renderer's shutter speed. 0 = unset, so the default stands.</summary>
         public float Exposure { get; private set; }
 
@@ -653,6 +664,8 @@ namespace Testbed.Diagnostics
                 else if (arg.StartsWith("ballshadow=", StringComparison.OrdinalIgnoreCase)) options.BallShadowCasting = arg.Substring("ballshadow=".Length) is not ("0" or "false" or "off");
                 else if (arg.StartsWith("glassshadow=", StringComparison.OrdinalIgnoreCase)) options.CeilingShadowCasting = arg.Substring("glassshadow=".Length) is not ("0" or "false" or "off");
                 else if (arg.StartsWith("sunheight=", StringComparison.OrdinalIgnoreCase) && TryParseSunHeight(arg.Substring("sunheight=".Length), out float? sunHeight)) options.SunHeight = sunHeight;
+                else if (arg.StartsWith("sunbearing=", StringComparison.OrdinalIgnoreCase) && TryParseSunBearing(arg.Substring("sunbearing=".Length), out float? sunBearing)) options.SunBearing = sunBearing;
+                else if (arg.StartsWith("shafts=", StringComparison.OrdinalIgnoreCase)) options.SunShafts = arg.Substring("shafts=".Length) is not ("0" or "false" or "off");
                 else if (arg.StartsWith("exposure=", StringComparison.OrdinalIgnoreCase) && float.TryParse(arg.Substring("exposure=".Length), NumberStyles.Float, CultureInfo.InvariantCulture, out float parsedExposure)) options.Exposure = parsedExposure;
                 else if (arg.StartsWith("scene=", StringComparison.OrdinalIgnoreCase)) options.Scene = arg.Substring("scene=".Length);
                 else if (arg.StartsWith("sceneseed=", StringComparison.OrdinalIgnoreCase)
@@ -759,6 +772,17 @@ namespace Testbed.Diagnostics
             degrees = null;
             if (text.Equals("scene", StringComparison.OrdinalIgnoreCase)) return true;
             if (!float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out float parsed) || !(parsed >= 1f && parsed <= 89f)) return false;
+
+            degrees = parsed;
+            return true;
+        }
+
+        /// <summary><c>sunbearing=</c>'s value: degrees from +Z towards +X, -360 to 360, or <c>scene</c>, the scene's own (null).</summary>
+        public static bool TryParseSunBearing(string text, out float? degrees)
+        {
+            degrees = null;
+            if (text.Equals("scene", StringComparison.OrdinalIgnoreCase)) return true;
+            if (!float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out float parsed) || !(parsed >= -360f && parsed <= 360f)) return false;
 
             degrees = parsed;
             return true;

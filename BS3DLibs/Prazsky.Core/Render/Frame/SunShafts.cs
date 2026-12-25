@@ -64,7 +64,7 @@ namespace Prazsky.Core.Render
         private readonly Effect _effect;
         private readonly SunShaftConfig _look;
         private readonly EffectTechnique _openSky, _march, _turn, _shafts;
-        private readonly EffectParameter _sourceTexture, _sunAt, _aspect, _stride, _rayScale, _sunView, _shaftColor;
+        private readonly EffectParameter _sourceTexture, _sunAt, _aspect, _stride, _rayScale, _sunView, _shaftColor, _shaftFocus, _skyShare;
 
         //The two working targets the passes take turns in, half-floats: red the known way's openness, green the light a texel
         //takes, blue and alpha the open and the known part of the way, its own and then those round it. Built on the first frame
@@ -82,7 +82,7 @@ namespace Prazsky.Core.Render
         public readonly record struct Aimed(Vector2 SunAt, Vector3 SunView, Vector2 RayScale, float Fade);
 
         /// <param name="effect">The compiled <c>Shaders/SunShafts</c>.</param>
-        /// <param name="look">The scene's figures; read here once.</param>
+        /// <param name="look">The scene's figures.</param>
         public SunShafts(GraphicsDevice device, Effect effect, SunShaftConfig look)
         {
             _device = device ?? throw new ArgumentNullException(nameof(device));
@@ -101,8 +101,8 @@ namespace Prazsky.Core.Render
             _sunView = effect.Parameters["SunView"];
             _shaftColor = effect.Parameters["ShaftColor"];
 
-            effect.Parameters["ShaftFocus"].SetValue(look.Focus);
-            effect.Parameters["SkyShare"].SetValue(look.SkyShare);
+            _shaftFocus = effect.Parameters["ShaftFocus"];
+            _skyShare = effect.Parameters["SkyShare"];
         }
 
         /// <summary>
@@ -150,6 +150,10 @@ namespace Prazsky.Core.Render
         internal void TakeMask(RenderTarget2D head)
         {
             EnsureTargets(Math.Max(head.Width / HEAD_DIVISOR, 1), Math.Max(head.Height / HEAD_DIVISOR, 1));
+
+            //The look every frame, not once at load: the content manager hands every scene that has shafts the one effect
+            _skyShare.SetValue(_look.SkyShare);
+            _shaftFocus.SetValue(_look.Focus);
             Pass(_openSky, head, _one);
         }
 
