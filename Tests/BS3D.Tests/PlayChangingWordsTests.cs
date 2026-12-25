@@ -181,7 +181,7 @@ namespace BS3D.Tests
         [Fact]
         public void The_benchmarks_play_is_marked_by_no_word()
         {
-            //It takes none of them: it plays its own level at the shipped figures and records nothing
+            //Some of them reach it (powerups=, nocolliders); it needs no mark, since nothing of it is recorded or sent
             foreach ((string _, string said) in CHANGES_PLAY)
                 Assert.False(Attempt(benchmark: true, said).KeptOffline, said);
         }

@@ -222,8 +222,8 @@ namespace BS3D.Screens
 
         /// <summary>
         /// Marks what the command line makes of this attempt, before anything reads it: its start is the first thing that would
-        /// otherwise leave the machine. The benchmark's play takes none of these words (<see cref="Benchmark"/> is set first),
-        /// so nothing of them marks it. <c>shotsleft=</c> marks where it takes the balls (<see cref="OpenShort"/>).
+        /// otherwise leave the machine. The benchmark's play is not marked (<see cref="Benchmark"/> is set first), whatever of
+        /// these words reaches it: it writes no save, no play count and no board. <c>shotsleft=</c> marks where it takes the balls (<see cref="OpenShort"/>).
         /// </summary>
         internal void MarkFromLaunch(SessionTestOptions test)
         {
