@@ -4,7 +4,7 @@ Part of [The game: shell](../game-shell.md). The preset table and how a tier is 
 
 A tier is one value (`BS3DGame._quality`), one row of `QualityPreset.Presets` and one derived rule, `QualityLevels.DropsSceneDetail` (`Low` and `Potato`); `BS3DGame.ApplyQuality` writes them out. **Potato is not a lower row but another renderer**, chosen when the process starts (`BS3DGame.PotatoPath`): it has no shadows, no glare and none of the other passes of `PostProcessPipeline`, and draws the scenes in its own simplified form (`PotatoBackdrop.For`). A phone starts at `Medium` and has no `Ultra`, its `High` runs without supersampling and without what is marked *not on a phone*, and no tier of it takes multisamples (`PhoneTiers`, `GraphicsSupport`). **A change to what a tier draws changes this table in the same commit.**
 
-In three steps of the desktop: `Medium` adds to `Low` the full scene programs, the sun's shadows, the country out to the horizon, tufts and leaves, the glass ceiling's refraction, motion blur and window frames; `High` adds supersampling, the fine models and planting, the meadow's insects, clouds as volumes, the cities' window reflections, worn metal and the wind on the cluster; `Ultra` adds only a shadow map twice the size and detailed trees farther from the lens.
+In three steps of the desktop: `Medium` adds to `Low` the full scene programs, the sun's shadows, the country out to the horizon, tufts and leaves, the meadow's insects and standing flowers, the glass ceiling's refraction, motion blur and window frames; `High` adds supersampling, the fine models and planting, the meadow's grass blades and detailed insects, clouds as volumes, the cities' window reflections, worn metal and the wind on the cluster; `Ultra` adds only a shadow map twice the size and detailed trees farther from the lens.
 
 ## The switches
 
@@ -14,7 +14,7 @@ A dash in the Potato column: the switch draws nothing on that path.
 |---|---|---|---|---|---|---|---|
 | `SceneDetail` | – | reduced | full | full | full | full or reduced scene programs; shadows; the far country; tufts and leaves | `BS3DGame.ApplyQuality` |
 | `SurfaceDetail` | – | reduced | full | full | full | the fine relief of the island's stone | `BS3DGame.ApplyQuality` |
-| `FineMeshes` | – | no | no | yes | yes | fine meshes and planting, the meadow's life, clouds and fires as volumes | `BS3DGame.ApplyQuality` |
+| `FineMeshes` | – | no | no | yes | yes | fine meshes and planting, the meadow's blades, pollen and detailed insects, clouds and fires as volumes | `BS3DGame.ApplyQuality` |
 | `FarDetail` | – | no | no | no | yes | detailed trees farther out (Aurora, Forest, Savanna, Tropical) | `BS3DGame.ApplyQuality` |
 | `SupersampleFactor` | 1 | 1 | 1 | 2 (phone 1) | 2 | the scene's resolution per axis | `BS3DGame.ApplyQuality` |
 | `MsaaSamples` | 0 | 2 (phone 0) | 4 (phone 0) | none taken | none taken | edge antialiasing; a supersampled target takes none, nor does a phone's | `BS3DGame.ApplyQuality`, `GraphicsSupport.MultiSamples` |
@@ -35,13 +35,13 @@ A dash in the Potato column: the switch draws nothing on that path.
 
 | element | Potato | Low | Medium | High | Ultra | decided by |
 |---|---|---|---|---|---|---|
-| **LIVING:** butterflies | no | no | no | yes, to 80 units (not on a phone) | as High | `MeadowBackdrop.DrawsButterflies` |
-| bees at the flowers | no | no | no | yes, to 20 units (not on a phone) | as High | `MeadowBackdrop.DrawsBees` |
-| dragonflies over the water | no | no | no | 22, to 90 units (not on a phone) | as High | `MeadowBackdrop.DrawsDragonflies` |
+| **LIVING:** butterflies | no | no | simple, to 80 units (not on a phone) | detailed to 14 units, simple to 80 (not on a phone) | as High | `MeadowInsects.ModelFor`, `MeadowBackdrop.DrawsButterflies` |
+| bees at the flowers | no | no | simple, to 20 units (not on a phone) | detailed to 11.5 units, simple to 20 (not on a phone) | as High | `MeadowInsects.ModelFor`, `MeadowBackdrop.DrawsBees` |
+| dragonflies over the water | no | no | 22, to 90 units (not on a phone) | as Medium | as High | `MeadowBackdrop.DrawsDragonflies` |
 | **PROPS:** straw bales (14) | one colour | yes | yes | yes | yes | `MeadowScatter` |
 | fences, bench, boulders, stones | one colour | yes | yes | yes | yes | `MeadowScatter` |
 | **PLANTS:** standing grass blades | no | no, the grass is painted | no, painted | yes, to 48 units (not on a phone) | as High | `MeadowBackdrop.DrawsBlades` |
-| meadow flowers | no | painted | painted | large ones stand to 20 units, painted beyond (phone: painted only) | as High | `MeadowBackdrop.DrawsFlowers` |
+| meadow flowers | no | painted | large ones stand to 20 units, painted beyond (phone: painted only) | as Medium | as High | `MeadowBackdrop.DrawsFlowers` |
 | grass tufts | no | no | yes | yes | yes | `MeadowScatter` (`detailOnly`) |
 | crowns of the old trees | ellipsoids | solid lumps | twigs and leaves | as Medium | as Medium | `MeadowScatter` (`lowOnly`, `detailOnly`) |
 | trunks and boughs | a post | coarse | coarse | a grown fork with bark relief | as High | `MeadowScatter.AddWood` |

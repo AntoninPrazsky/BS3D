@@ -1,4 +1,4 @@
-//THE DRAGONFLIES (#1340): over the pond and the brook on High and Ultra. DRAGONFLY_COUNT of them, the first DRAGONFLY_POND
+//THE DRAGONFLIES (#1340): over the pond and the brook on Medium, High and Ultra. DRAGONFLY_COUNT of them, the first DRAGONFLY_POND
 //round the pond and the rest spread along the brook from past the pond's mouth to where it starts to fade towards its
 //spring. Each keeps to its own stretch of water and hunts as a dragonfly does: it hovers, darts to a new point, hovers
 //again. Nothing is tracked between frames: the points are rolled per step of the scene's clock. MeadowDragonflies.cs draws

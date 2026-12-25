@@ -23,7 +23,7 @@ namespace Prazsky.Core.Render
     /// draw the rest of them past <see cref="BEE_GONE"/> and <see cref="BUTTERFLY_GONE"/>.
     /// <para>
     /// <b>Its cells are chosen here, not in the shader.</b> The simple models lay every cell within their reach and let the vertex
-    /// shader refuse most of them, for a dozen vertices each; a bee's mesh is over two thousand. So a cell is handed over only when
+    /// shader refuse most of them, for a dozen vertices each; a detailed bee is over four thousand triangles. So a cell is handed over only when
     /// its own roll, and for a bee its flower's, says it keeps one: the shader's integer rolls, the same here to the bit, with
     /// the one that hangs on a noise asked a little generously. What is left to refuse (a flower on the path or on the
     /// island) the shader refuses still. The list is made again only when the lens has come to another cell. And where none of
