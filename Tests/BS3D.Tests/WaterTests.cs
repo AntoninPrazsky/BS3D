@@ -3,6 +3,9 @@ using Prazsky.BS3D.Physics;
 using Prazsky.Core.Render;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Text.RegularExpressions;
 using Xunit;
 using Xunit.Abstractions;
 using Vec3 = System.Numerics.Vector3;
@@ -444,6 +447,54 @@ namespace BS3D.Tests
             Assert.True(splashes.Add(new Vector3(0f, -34f, 0f), 20f, 1.3f));
             Assert.Equal(0f, WaterSplashes.StrengthOf(1f));
             Assert.Equal(1f, WaterSplashes.StrengthOf(40f));
+        }
+
+        /// <summary>
+        /// The meadow's pond throws its crown about twice as large as the other three waters (#1422, the owner: "make the crown about
+        /// twice as large"), those keep a ball's own size, and the hardest crown is down before its splash is taken off. Seen to fail
+        /// with the pond's scale at 1 and at 3, with the sea given one by a bare figure, with a shader that does not read it or lays the
+        /// height down without it, and with a jet whose last drops outlive the splash.
+        /// </summary>
+        [Fact]
+        public void ThePondAloneThrowsATwiceLargerCrown()
+        {
+            Assert.InRange(MeadowBackdrop.SPLASH_CROWN, 1.8f, 2.2f);
+            foreach ((string source, bool larger) in new[] { ("MeadowBackdrop.cs", true), ("SeaBackdrop.cs", false), ("TropicalBackdrop.cs", false), ("CavernBackdrop.cs", false) })
+            {
+                string made = Regex.Match(Repository.WithoutComments(File.ReadAllText(Repository.CoreSource(source))), @"new SplashRenderer\([^;]+;").Value;
+                Assert.NotEmpty(made);
+                Assert.Equal(larger, made.Contains("SPLASH_CROWN"));
+
+                //The size is the fifth argument, and the last: the other three waters give four, so none by a bare figure either
+                Assert.Equal(larger ? 5 : 4, made.Split(',').Length);
+            }
+
+            var registers = new Vector4[SplashRenderer.SPLASH_REGISTERS];
+            var splash = new WaterSplash { Strength = 1f, Seed = 0.5f };
+            Assert.True(SplashRenderer.Write(registers, 0, splash, 0f, Vector3.Zero, Vector4.Zero, Vector3.One, Vector3.UnitY * 50f));
+            Assert.Equal(1f, registers[1].W);
+            Assert.True(SplashRenderer.Write(registers, 0, splash, 0f, Vector3.Zero, Vector4.Zero, Vector3.One, Vector3.UnitY * 50f, MeadowBackdrop.SPLASH_CROWN));
+            Assert.Equal(MeadowBackdrop.SPLASH_CROWN, registers[1].W);
+
+            //And SplashVS throws it that much wider and higher, on a clock slower by the root
+            string crown = Repository.Body(Repository.Shader("Breakers.fx"), "BreakerVertexOutput SplashVS(");
+            Assert.Contains("float scale = throwing.w, slower = sqrt(scale);", crown);
+            Assert.Contains("float age = place.w / slower ", crown);
+            Assert.Contains("+ spread * max(age, 0.0)) * scale);", crown);
+            Assert.Contains("(0.04 + risen) * scale,", crown);
+
+            //The jet's fastest drop, thrown last: SplashVS's launch, share, and the two it starts late by
+            float launch = Figure(crown, @"launch = lerp\([\d.]+, ([\d.]+), throwing\.x\)"), share = Figure(crown, @"isJet \* lerp\([\d.]+, ([\d.]+), roll\.y\)");
+            float late = Figure(crown, @"- ([\d.]+) \* isJet") + Figure(crown, @"- ([\d.]+) \* roll\.w;");
+            float down = (2f * launch * share / 9.81f + late) * MathF.Sqrt(MeadowBackdrop.SPLASH_CROWN);
+            Assert.InRange(down, 1f, WaterSplashes.LIFE);
+        }
+
+        private static float Figure(string code, string pattern)
+        {
+            Match match = Regex.Match(code, pattern);
+            Assert.True(match.Success, pattern);
+            return float.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture);
         }
 
         /// <summary>

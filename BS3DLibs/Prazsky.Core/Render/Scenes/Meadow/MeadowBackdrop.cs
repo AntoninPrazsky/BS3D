@@ -130,7 +130,7 @@ namespace Prazsky.Core.Render
             if (GraphicsSupport.SunShafts)
                 _shafts = new SunShafts(_graphicsDevice, content.Load<Effect>("Shaders/SunShafts"), _meadowConfig.Shafts);
 
-            _splashRenderer = new SplashRenderer(_graphicsDevice, content, SPLASH_WHITE, _meadowConfig.HorizonHazeDistance);
+            _splashRenderer = new SplashRenderer(_graphicsDevice, content, SPLASH_WHITE, _meadowConfig.HorizonHazeDistance, SPLASH_CROWN);
 
             _bladeSwardParam = _meadowEffect.Parameters["BladeSward"];
             _flowerStandParam = _meadowEffect.Parameters["FlowerStand"];
@@ -454,6 +454,12 @@ namespace Prazsky.Core.Render
 
         /// <summary>Thrown water's own colour here: the brook's foam (<c>FOAM</c> in <c>Meadow.fx</c>).</summary>
         private static readonly Vector3 SPLASH_WHITE = new(0.75f, 0.78f, 0.76f);
+
+        /// <summary>The crown a ball throws in the pond, in the sizes it has in every other water (#1422, the owner: "make the crown
+        /// about twice as large"): the pond is seen from behind the gun, over 80 units away and almost edge on, where the crown is
+        /// all there is of a splash. The ring keeps its size: at 1.6 times it was a faint thread more from there, and ran out to
+        /// the banks.</summary>
+        internal const float SPLASH_CROWN = 2f;
 
         /// <summary>
         /// Everything planted (#609), opaque and depth-writing after the grass, one instanced draw per bucket — the
