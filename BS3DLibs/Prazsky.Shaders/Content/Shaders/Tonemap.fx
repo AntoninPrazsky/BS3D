@@ -496,6 +496,15 @@ float4 SampleSceneWithAlpha(float2 uv)
     return scene;
 }
 
+//The glare over a colour that is the picture itself (the title's letters, the veil they stand on): mapped on its own and
+//added, so a halo or a shaft of the sun crosses it as brightly as it crosses the scene beside it
+float3 PictureUnderGlare(float3 picture, float2 uv)
+{
+    float3 glare = tex2Dlod(GlareSampler, float4(uv, 0, 0)).rgb * GlareIntensity;
+
+    return saturate(picture + ACESFilmic(glare * Exposure));
+}
+
 float4 MainPS(VertexShaderOutput input) : COLOR
 {
     float3 color = ResolveLinear(input.TexCoord);
@@ -511,9 +520,9 @@ float4 MainPS(VertexShaderOutput input) : COLOR
         float2 d = (input.TexCoord - TitleVeil.xy) * TitleVeil.zw;
         float shape = tex2Dlod(TitleVeilSampler, float4(d * 0.5 + 0.5, 0, 0)).r;
         if (TitleVeilColour.a > 2.5) mapped = TitleVeilColour.rgb;
-        else if (TitleVeilColour.a > 1.5) mapped = saturate(TitleVeilColour.rgb + ACESFilmic(tex2Dlod(GlareSampler, float4(input.TexCoord, 0, 0)).rgb * GlareIntensity * Exposure));
+        else if (TitleVeilColour.a > 1.5) mapped = PictureUnderGlare(TitleVeilColour.rgb, input.TexCoord);
         else
-        mapped = lerp(mapped, TitleVeilColour.rgb, TitleVeilColour.a * shape * shape);
+        mapped = lerp(mapped, PictureUnderGlare(TitleVeilColour.rgb, input.TexCoord), TitleVeilColour.a * shape * shape);
     }
 
     //The grain, on the tonemapped value (see the uniforms). The seed's fraction shifts the hash lattice
@@ -533,10 +542,7 @@ float4 MainPS(VertexShaderOutput input) : COLOR
         [branch]
         if (cover > 0.0)
         {
-            float3 glare = tex2Dlod(GlareSampler, float4(input.TexCoord, 0, 0)).rgb * GlareIntensity;
-            float3 title = saturate(layer.rgb + ACESFilmic(glare * Exposure));
-
-            mapped = lerp(mapped, title, cover);
+            mapped = lerp(mapped, PictureUnderGlare(layer.rgb, input.TexCoord), cover);
         }
     }
 
