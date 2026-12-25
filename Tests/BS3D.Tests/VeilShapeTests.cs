@@ -17,7 +17,7 @@ namespace BS3D.Tests
     public class VeilShapeTests
     {
         private const float TUBE = 0.17f, RIM = 0.081f, TRACKING = 0.38f, LINE_GAP = 0.26f, LINE = 1.34f;
-        private const float DISC = 1.05f, DISC_OVERLAP = 0.22f;
+        private const float BADGE = 0.95f, BADGE_TRACKING = 0.39f, DISC_MARGIN = 1.1f, DISC_OVERLAP = 0.22f, WAVE = 0.05f;
 
         private readonly float[] _weights;
         private readonly Vector2 _halfBlock, _halfSquare;
@@ -26,11 +26,13 @@ namespace BS3D.Tests
         {
             float bubble = 0.5f * LetterShapes.WordWidth("BUBBLE", TRACKING) + TUBE;
             float shooter = 0.5f * LetterShapes.WordWidth("SHOOTER", TRACKING) + TUBE;
-            float discTop = 2f * LINE + LINE_GAP - DISC_OVERLAP;
-            _halfBlock = new Vector2(shooter, 0.5f * (discTop + 2f * DISC));
+            Vector2 badge = new Vector2(LetterShapes.WordWidth("3D", BADGE_TRACKING) + 2f * TUBE, LINE) * BADGE;
+            float disc = DISC_MARGIN * 0.5f * badge.Length() + RIM;
+            float discTop = WAVE + 2f * LINE + LINE_GAP - DISC_OVERLAP;
+            _halfBlock = new Vector2(shooter, 0.5f * (discTop + 2f * disc + WAVE));
 
-            Vector4[] lines = { Line(bubble, 0f), Line(shooter, LINE + LINE_GAP) };
-            _weights = VeilShape.Weights(lines, new Vector3(0f, _halfBlock.Y - discTop - DISC, DISC), _halfBlock, out _halfSquare);
+            Vector4[] lines = { Line(bubble, WAVE), Line(shooter, WAVE + LINE + LINE_GAP) };
+            _weights = VeilShape.Weights(lines, new Vector3(0f, _halfBlock.Y - discTop - disc, disc), _halfBlock, out _halfSquare);
 
             Vector4 Line(float halfWidth, float top) =>
                 new(-halfWidth - RIM, _halfBlock.Y - top - LINE - RIM, halfWidth + RIM, _halfBlock.Y - top + RIM);
