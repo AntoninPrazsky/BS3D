@@ -1007,8 +1007,8 @@ namespace BS3D.Effects
         /// The veil's shape (<see cref="VeilShape"/>, #1433) of this logo as a texture: the lines' ink, rims included, and the
         /// badge's disc with its own. For the Potato path's <paramref name="sprite"/> it is white with the weight as its alpha.
         /// For the resolve it holds the weight's SQUARE ROOT, which the shader squares: the mix is made in linear light there,
-        /// where one step of 8 bits over a black cave is six codes of the picture, and the veil's faint end would be ruled in
-        /// bands.
+        /// where one step of 8 bits in the weight itself is ten codes of blue over a black cave, and the veil's faint end would
+        /// be ruled in bands.
         /// </summary>
         private Texture2D VeilTexture(GraphicsDevice device, string[] words, bool sprite, out Vector2 halfSquare)
         {
