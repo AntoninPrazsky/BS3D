@@ -308,8 +308,8 @@ namespace BS3D.Effects
             return new IntroLanding.Route
             {
                 Path = path, Speed = speed.ToArray(), DecelerateFrom = settleFrom,
-                Score = -MathF.Abs(seconds - TARGET_SECONDS) - LONG_COST * MathF.Max(seconds - LONG_SECONDS, 0f) - 2f * swivel - offIsland + (float)random.NextDouble() * 0.5f
-                    - (shaded ? SHADED_COST : 0f),
+                Score = -MathF.Abs(seconds - TARGET_SECONDS) - LONG_COST * MathF.Max(seconds - LONG_SECONDS, 0f) - 2f * swivel - offIsland
+                    + (float)random.NextDouble() * 0.5f - (shaded ? SHADED_COST : 0f),
             };
         }
 

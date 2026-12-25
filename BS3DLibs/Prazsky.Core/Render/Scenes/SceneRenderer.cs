@@ -1833,8 +1833,8 @@ namespace Prazsky.Core.Render
         /// <summary>
         /// The sun's shafts <paramref name="scene"/> has this frame, pointed for its lens, or null (#1340,
         /// <see cref="SunShafts"/>): the meadow's and the desert's on High and Ultra, while the sun is on the frame or near it
-        /// and no cloud stands before it. A host asks before it draws the sky and hands the answer to both ends of the frame, the sky that
-        /// marks itself for them (<see cref="SkyPass.Prepare"/>) and the resolve that adds them
+        /// and no cloud stands before it. A host asks before it draws the sky and hands the answer to both ends of the frame, the
+        /// sky that marks itself for them (<see cref="SkyPass.Prepare"/>) and the resolve that adds them
         /// (<see cref="PostProcessPipeline.SunShafts"/>); null to both is the frame as it was before there were any.
         /// </summary>
         public SunShafts SunShaftsFor(SceneKind scene, in SceneFrame frame, CloudField clouds) =>

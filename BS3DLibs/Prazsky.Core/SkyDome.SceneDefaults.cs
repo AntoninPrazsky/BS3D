@@ -82,7 +82,7 @@ namespace Prazsky.Core
         //level's opening lens sees it, half of the disc over the stone, so the light parts down both its edges and across the
         //cluster and the gun (DesertSunTests). It was the dome's 22 at -115, outside the opening frame, with nothing before it.
         //⚠ The faces the pyramids turn to the arena are in shade under it, and under any sun this low that stands in the opening
-        //frame: the nearer of their edges catches light only 35 degrees off the frame's middle, which is where the frame ends.
+        //frame: one of those faces catches light only from 35 degrees off the frame's middle, which is where the frame ends.
         private const float DESERT_SUN_ELEVATION = 11f, DESERT_SUN_AZIMUTH = 171.6f;
 
         /// <summary>
