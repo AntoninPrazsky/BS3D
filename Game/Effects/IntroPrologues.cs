@@ -80,7 +80,8 @@ namespace BS3D.Effects
                 //and, for the sea, the dome's sun, which its swell shot heads into.
                 SceneKind.Sea => SeaIntroShots.Build(renderer, context.SunDirection, fieldOfView, random),
                 //#1110: the desert's last shot takes off from its scorpion and lands on the pose (DesertLanding)
-                SceneKind.Desert => DesertIntroShots.Build(renderer, context.Clock, context.GamePosition, context.GameTarget, fieldOfView, random),
+                SceneKind.Desert => DesertIntroShots.Build(renderer, context.Clock, context.GamePosition, context.GameTarget, fieldOfView,
+                    context.SunDirection, random),
                 SceneKind.Outback => OutbackIntroShots.Build(renderer, fieldOfView, random),
                 SceneKind.Mountain => MountainIntroShots.Build(renderer, fieldOfView, random),
                 //#1107: the meadow lands on the pose as the cities do, its brook home (MeadowLanding). ⚠ Here, for the desert

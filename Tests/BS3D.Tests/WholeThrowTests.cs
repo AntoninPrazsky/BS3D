@@ -122,7 +122,7 @@ namespace BS3D.Tests
             for (int seed = 1; seed <= 48; seed++)
             {
                 IntroShot erg = DesertIntroShots.Build(desert, null, DesertLandingTests.GamePosition, DesertLandingTests.GameTarget,
-                    DesertLandingTests.FieldOfView, new Random(seed))[0];
+                    DesertLandingTests.FieldOfView, DesertLandingTests.Sun, new Random(seed))[0];
                 for (int k = 0; k <= 20; k++)
                 {
                     erg.Pose(k / 20f, out Vector3 lens, out Vector3 look);

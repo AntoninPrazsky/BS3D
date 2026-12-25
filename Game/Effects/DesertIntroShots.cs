@@ -91,6 +91,11 @@ namespace BS3D.Effects
         private const float BEETLE_INNER = 40f, BEETLE_OUTER = 68f;
         internal const float BEETLE_WALKED = 1.2f, BEETLE_SECONDS = 3.6f, BEETLE_LENS = 0.7f;
         private const float BEETLE_SMOOTH = 0.6f;
+
+        //How far off the island's shade (InTheIslandsShade) a close shot's creature stands: its walk, and the sand round it that
+        //the lens has in the frame
+        internal const float SHADE_MARGIN = 3f;
+
         //The pyramids (#1068, the owner: "the shot of the pyramids is missing"): a run this far out from Khufu to this far,
         //low over the dunes, on the arena's side of the group and turned off the line to the arena by a roll in this range,
         //so the three stand staggered rather than one behind another; the lens between Khufu and Khafre, this share up
@@ -107,12 +112,14 @@ namespace BS3D.Effects
         /// <param name="endPosition">The pose the intro hands the camera back at (<see cref="IntroContext.GamePosition"/>),
         /// which the scorpion home lands on.</param>
         /// <param name="endTarget">What that pose looks at.</param>
+        /// <param name="sun">Towards the sun (<see cref="IntroContext.SunDirection"/>), whose shade off the island the two close
+        /// shots keep their creatures out of (<see cref="InTheIslandsShade"/>); null where there is no rig.</param>
         public static IntroShot[] Build(SceneRenderer scenes, Func<float> clock, Vector3 endPosition, Vector3 endTarget, float fieldOfView,
-            Random random)
+            Vector3? sun, Random random)
         {
             if (scenes?.GetSceneConfig(SceneKind.Desert) is not DesertSceneConfig desert) return null;
             return Build(desert, (at, yaw, onset, scorpion) => scenes.CueDesertCritter(at, yaw, (clock?.Invoke() ?? 0f) + onset, scorpion),
-                endPosition, endTarget, fieldOfView, random);
+                endPosition, endTarget, fieldOfView, sun, random);
         }
 
         /// <summary>
@@ -123,7 +130,7 @@ namespace BS3D.Effects
         /// of its own last, and the tour's arrival leg after it.
         /// </summary>
         internal static IntroShot[] Build(DesertSceneConfig desert, Action<Vector2, float, float, bool> cue, Vector3 endPosition,
-            Vector3 endTarget, float fieldOfView, Random random)
+            Vector3 endTarget, float fieldOfView, Vector3? sun, Random random)
         {
             float Ground(float x, float z) => TerrainMirror.Desert(x, z, desert);
 
@@ -131,11 +138,11 @@ namespace BS3D.Effects
             //landing's rolls after them
             IntroShot erg = Erg(Ground, fieldOfView, random);
             IntroShot pyramids = PyramidsShot(desert, Ground, fieldOfView, random);
-            IntroShot scorpion = Scorpion(cue, desert, Ground, fieldOfView, random);
+            IntroShot scorpion = Scorpion(cue, desert, Ground, fieldOfView, sun, random);
             IntroShot crest = Crest(desert, Ground, fieldOfView, random);
-            IntroShot beetle = Beetle(cue, desert, Ground, fieldOfView, random);
+            IntroShot beetle = Beetle(cue, desert, Ground, fieldOfView, sun, random);
             IntroShot home = DesertLanding.Build(desert, cue == null ? null : (at, yaw, onset) => cue(at, yaw, onset, true),
-                endPosition, endTarget, fieldOfView, random, out _);
+                endPosition, endTarget, fieldOfView, sun, random, out _);
 
             //The two close shots apart, the crest between them: two low shots over the sand in a row read as one
             var shots = new System.Collections.Generic.List<IntroShot> { erg };
@@ -144,6 +151,26 @@ namespace BS3D.Effects
             shots.Add(crest);
             shots.Add(home ?? scorpion);
             return shots.ToArray();
+        }
+
+        /// <summary>
+        /// Whether <paramref name="at"/> on the clearing's sand lies in the island's shade, or within <paramref name="margin"/> of
+        /// it: the disc of its top carried along the ground as far as this sun throws its height. The desert's sun is low (#1434)
+        /// and shades the sand out to twice the island's radius, where a scorpion or a beetle is a dull shape on dull sand; both
+        /// close shots stand in the sun. False with no sun.
+        /// </summary>
+        internal static bool InTheIslandsShade(Vector2 at, Vector3? sun, DesertSceneConfig desert, float margin) =>
+            InTheShadeOf(Vector2.Zero, ArenaIsland.RADIUS, ArenaIsland.TOP_Y, at, sun, desert, margin);
+
+        /// <summary>The same of a round thing of this radius standing at <paramref name="foot"/> with its top at
+        /// <paramref name="top"/>: the gun, for the scorpion home.</summary>
+        internal static bool InTheShadeOf(Vector2 foot, float radius, float top, Vector2 at, Vector3? sun, DesertSceneConfig desert, float margin)
+        {
+            if (sun is not { Y: > 0f } towards) return false;
+
+            Vector2 thrown = new Vector2(-towards.X, -towards.Z) * ((top - desert.LevelY) / towards.Y), off = at - foot;
+            float along = MathHelper.Clamp(Vector2.Dot(off, thrown) / MathF.Max(thrown.LengthSquared(), 1e-6f), 0f, 1f);
+            return Vector2.Distance(off, thrown * along) < radius + margin;
         }
 
         /// <summary>
@@ -172,10 +199,13 @@ namespace BS3D.Effects
         /// beside it dollying with its pace, the look on it; it stops and digs back in nose first, the dig done as the shot cuts.
         /// </summary>
         internal static IntroShot Beetle(Action<Vector2, float, float, bool> cue, DesertSceneConfig desert, Func<float, float, float> ground,
-            float fieldOfView, Random random)
+            float fieldOfView, Vector3? sun, Random random)
         {
             Vector2 outward = AridIntroPaths.Bearing(AridIntroPaths.Roll(random, 0f, MathHelper.TwoPi));
-            Vector2 middle = outward * AridIntroPaths.Roll(random, BEETLE_INNER, BEETLE_OUTER);
+            float radius = AridIntroPaths.Roll(random, BEETLE_INNER, BEETLE_OUTER);
+            //In the island's shade, the same place straight across it, which is in the sun
+            if (InTheIslandsShade(outward * radius, sun, desert, SHADE_MARGIN)) outward = -outward;
+            Vector2 middle = outward * radius;
             Vector2 heading = new Vector2(-outward.Y, outward.X) * (random.Next(2) == 0 ? 1f : -1f);
             float yaw = MathF.Atan2(heading.X, heading.Y);
 
@@ -239,10 +269,12 @@ namespace BS3D.Effects
         /// close view and takes off from it.
         /// </summary>
         internal static IntroShot Scorpion(Action<Vector2, float, float, bool> cue, DesertSceneConfig desert, Func<float, float, float> ground,
-            float fieldOfView, Random random)
+            float fieldOfView, Vector3? sun, Random random)
         {
             float bearing = AridIntroPaths.Roll(random, 0f, MathHelper.TwoPi);
             Vector2 burrow = AridIntroPaths.Bearing(bearing) * AridIntroPaths.Roll(random, SCORPION_INNER, SCORPION_OUTER);
+            //In the island's shade, straight across it, as the beetle
+            if (InTheIslandsShade(burrow, sun, desert, SHADE_MARGIN)) burrow = -burrow;
             float view = AridIntroPaths.Roll(random, 0f, MathHelper.TwoPi);
             Vector2 back = AridIntroPaths.Bearing(view);
             Vector2 from = burrow + back * SCORPION_STAND, to = burrow + back * (SCORPION_STAND - SCORPION_PUSH);
