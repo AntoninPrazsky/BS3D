@@ -33,7 +33,8 @@ namespace BS3D.Effects
     /// <b>Found, not assumed.</b> Rolled candidates (how far behind the pose and how far round it, how far off the line the
     /// scorpion stands and which side, the cruise, the climb, the height, which way the lens arrives) are each laid in full
     /// and refused if any point is under <see cref="LOWEST"/> over the sand, near the scorpion's walk or nearer the axis than
-    /// the pose (<see cref="IntroLanding.KeepOutFor"/>), or if the close view does not stand on the clearing's flat sand. Null
+    /// the pose (<see cref="IntroLanding.KeepOutFor"/>), or if the close view does not stand on the clearing's flat sand; and one
+    /// whose scorpion walks in the sun is taken before any whose scorpion walks in the shade (<see cref="Shaded"/>, #1434). Null
     /// when none is clear, or for a pose inside the island's own radius (the menu's crane), and the desert then plays the reel
     /// it had before: the scorpion as a shot of its own, and the tour's arrival leg after the last one.
     /// </para>
