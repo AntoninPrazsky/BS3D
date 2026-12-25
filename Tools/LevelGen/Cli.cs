@@ -18,7 +18,7 @@ namespace BS3D.Tools.LevelGen
     {
         /// <summary>The flags <see cref="Main"/> reads, exactly and by prefix — the one list the refusal below checks.</summary>
         private static readonly string[] Flags = { "--sag", "--clear", "--arrival", "--cuts", "--drops", "--drops=levels", "--play", "--person" };
-        private static readonly string[] ValuedFlags = { "--sag=", "--sagfile=", "--clearfile=", "--arrivalfile=", "--wind=", "--softness=", "--play=", "--playfile=", "--person=", "--personfile=", "--pressure=", "--deals=" };
+        private static readonly string[] ValuedFlags = { "--sag=", "--sagfile=", "--clearfile=", "--arrivalfile=", "--wind=", "--softness=", "--play=", "--playfile=", "--person=", "--personfile=", "--pressure=", "--deals=", "--from=" };
 
         /// <summary>Where the prototypes (#604) are written, under the campaign's own directory. See <see cref="Main"/>.</summary>
         private const string PROTOTYPES_DIR = "Prototypes";
@@ -41,7 +41,7 @@ namespace BS3D.Tools.LevelGen
                 if (plain.Length > 1) Console.WriteLine($"More than one output directory: {string.Join(", ", plain)}.");
                 Console.WriteLine("Usage: LevelGen [<output dir>] [--sag[=<name,...>]] [--sagfile=<file,...>] [--clear]"
                     + " [--clearfile=<file,...>] [--arrival] [--arrivalfile=<file,...>] [--cuts] [--drops[=levels]]"
-                    + " [--play[=<name,...>]] [--playfile=<file,...>] [--person[=<name,...>]] [--personfile=<file,...>] [--pressure=<shots>,<step>] [--deals=<n>] [--softness=<Hz>[:<damping>]]");
+                    + " [--play[=<name,...>]] [--playfile=<file,...>] [--person[=<name,...>]] [--personfile=<file,...>] [--pressure=<shots>,<step>] [--deals=<n>] [--from=<n>] [--softness=<Hz>[:<damping>]]");
                 return 2;
             }
 
@@ -200,6 +200,17 @@ namespace BS3D.Tools.LevelGen
                     return 2;
                 }
 
+                //A LEVEL TUNED ON THE FIRST DEALS IS JUDGED ON OTHERS (#1389): the best of ten variants is partly the one those
+                //deals happened to suit, so `--from=` skips that many
+                int from = 0;
+                string fromArg = args.FirstOrDefault(a => a.StartsWith("--from=", StringComparison.Ordinal));
+
+                if (fromArg != null && (!int.TryParse(fromArg["--from=".Length..], out from) || from < 0 || from > int.MaxValue - deals))
+                {
+                    Console.WriteLine($"'{fromArg}' is not a count of deals to skip: a whole number from 0.");
+                    return 2;
+                }
+
                 (int, int)? pressure = null;
                 string[] pressureArg = ListAfter(args, "--pressure=");
 
@@ -216,7 +227,8 @@ namespace BS3D.Tools.LevelGen
                 }
 
                 if (person) PersonProbe.PrintLegend(); else PlayProbe.PrintLegend(deals);
-                Action<PlayProbe.Subject> row = person ? level => PersonProbe.PlayRow(level, deals) : level => PlayProbe.PlayRow(level, deals);
+                if (from > 0) Console.WriteLine($"    the first {from} deals skipped: these are deals {from + 1} to {from + deals}");
+                Action<PlayProbe.Subject> row = person ? level => PersonProbe.PlayRow(level, deals, from) : level => PlayProbe.PlayRow(level, deals, from);
 
                 if (playFiles.Length > 0)
                 {
@@ -625,7 +637,8 @@ namespace BS3D.Tools.LevelGen
             //never into the set - played with the Game's `levelfile=`, hung with `--sagfile=`, walked with
             //`--arrivalfile=` - so nothing the campaign counts (unlocks, blocks, ScoreSim's ceilings) moves.
             //The Concertina (#1290) is the owner's glass core, drawn so that it can be played: Prototype_Concertina.cs.
-            Design[] prototypes = { Butterfly(), Concertina() };
+            //The Harp (#1389) is a ribbon slung on strings, for Footbridge's place in the Big Top: Prototype_Harp.cs.
+            Design[] prototypes = { Butterfly(), Concertina(), Harp() };
 
             string campaignDir = LevelEmitter.OutDir;
             LevelEmitter.OutDir = Path.Combine(campaignDir, PROTOTYPES_DIR);
