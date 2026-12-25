@@ -12,17 +12,18 @@ namespace BS3D.Screens
     /// <summary>
     /// <b>The impossible shot</b> (#230): the session's half of <see cref="Wormhole"/> — which shots count, and what
     /// happens to them. Three shots in a row from the same pose that all fly clean out of the island's area
-    /// (<see cref="RepeatedMiss"/>, <see cref="IslandArea"/>) open a hole in front of the last one, and every shot still in the air out there
-    /// is swallowed. Nothing about play changes: a swallowed shot is a miss retired through the door every other miss
-    /// goes through.
+    /// (<see cref="RepeatedMiss"/>, <see cref="IslandArea"/>) open a hole in front of the last one, and every shot still in
+    /// the air out there is swallowed. Where it opens is <see cref="WormholePlace"/>'s: just ahead of a shot that left past the
+    /// island, and out over the island's edge, clear of the cluster, for one that left over the glass. Nothing about play
+    /// changes: a swallowed shot is a miss retired through the door every other miss goes through.
     /// <para>
     /// <b>And an escape is where every miss is decided</b> (#1325): a ball that has once left the island's area never
     /// attaches (the owner, #1441), whether it went out past the island or up over the glass, so
     /// <see cref="WatchForEscapes"/> scores it as the miss it is there and then (<see cref="PhysicsWorld.DecideMiss"/>), and
     /// it flies on, to come down on the scenery where the scene has a collider (#1343) and out of sight to the kill plane
-    /// where it has none. Until then a miss was decided only at the kill
-    /// plane, 14 to 40 seconds after it was fired at the gun's 200 units a second: the streak broke then, after the player
-    /// had fired and scored again since, and "STREAK LOST" came at a moment they had done nothing (the owner, 2026-12-06).
+    /// where it has none. Until then a miss was decided only at the kill plane, 14 to 40 seconds after it was fired at the
+    /// gun's 200 units a second: the streak broke then, after the player had fired and scored again since, and "STREAK LOST"
+    /// came at a moment they had done nothing (the owner, 2026-12-06).
     /// </para>
     /// </summary>
     internal sealed partial class GameplayScreen
@@ -41,10 +42,11 @@ namespace BS3D.Screens
         /// <summary>
         /// Watches the shots in the air for one leaving the island's area undecided (<see cref="IslandArea.HasLeft"/>, out past
         /// the island or up over the glass where it hangs now) — an escape, reported with the pose it was fired from and decided
-        /// as a miss on the spot (#1325) — and for one resolving any other way, which breaks the run. Called after every step of the world (<see cref="StepPhysics"/>), so what it sees does not depend on
-        /// the frame: with the scenery solid (#1344) a shot is spent on a tower a few steps after it has escaped, and a
-        /// watch by the frame counted it as the one or the other by how long the frame was. A landing leaves
-        /// <see cref="_shotBalls"/> before this sees it, so <see cref="OnBallLanded"/> breaks the run itself.
+        /// as a miss on the spot (#1325) — and for one resolving any other way, which breaks the run. Called after every step of
+        /// the world (<see cref="StepPhysics"/>), so what it sees does not depend on the frame: with the scenery solid (#1344) a
+        /// shot is spent on a tower a few steps after it has escaped, and a watch by the frame counted it as the one or the other
+        /// by how long the frame was. A landing leaves <see cref="_shotBalls"/> before this sees it, so
+        /// <see cref="OnBallLanded"/> breaks the run itself.
         /// </summary>
         private void WatchForEscapes()
         {
@@ -87,7 +89,7 @@ namespace BS3D.Screens
         }
 
         /// <summary>
-        /// Opens the hole <see cref="Wormhole.AHEAD"/> in front of the shot that completed the run and swallows every
+        /// Opens the hole ahead of the shot that completed the run (<see cref="WormholePlace.Ahead"/>) and swallows every
         /// shot out of the island's area within <see cref="SWALLOW_REACH"/> of it: retired here and now, each through
         /// <see cref="OnShotSpent"/> if it was still undecided — exactly the kill plane's door — and handed to the
         /// effect as a drawing.
@@ -95,11 +97,12 @@ namespace BS3D.Screens
         private void OpenWormhole(Vector3 at, Vector3 velocity)
         {
             Matrix view = Camera.View;
-            Vector3 centre = KeepInView(at + Vector3.Normalize(velocity) * Wormhole.AHEAD, view, Camera.Projection);
+            Vector3 centre = KeepInView(at + Vector3.Normalize(velocity) * WormholePlace.Ahead(at, velocity), view, Camera.Projection);
             _wormhole.Open(centre, new Vector3(view.M11, view.M21, view.M31), new Vector3(view.M12, view.M22, view.M32),
                 Game.Audio);
 
-            Console.WriteLine($"[wormhole] opened at ({centre.X:0.0}, {centre.Y:0.0}, {centre.Z:0.0})");
+            Console.WriteLine($"[wormhole] opened at ({centre.X:0.0}, {centre.Y:0.0}, {centre.Z:0.0}), "
+                + $"{-Vector3.Transform(centre, view).Z:0.0} deep in the frame, for a shot that left at ({at.X:0.0}, {at.Y:0.0}, {at.Z:0.0})");
 
             for (int i = _shotBalls.Count - 1; i >= 0; i--)
             {

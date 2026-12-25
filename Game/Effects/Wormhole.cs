@@ -35,9 +35,6 @@ namespace BS3D.Effects
         /// <summary>The hole's radius at full size, in world units: a few balls across, small against the arena.</summary>
         public const float RADIUS = 4.5f;
 
-        /// <summary>How far ahead of the escaping shot the hole opens, in world units — just in front of it, so it flies into it.</summary>
-        public const float AHEAD = 6f;
-
         //The quad's half-size in hole radii. Must match QUAD_SPAN in Wormhole.fx.
         private const float QUAD_SPAN = 1.6f;
 
