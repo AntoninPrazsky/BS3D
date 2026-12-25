@@ -1672,8 +1672,8 @@ namespace BS3D.Screens
             bool newBest = cleared && Game.RecordLevelResult(_run.Index, _run.Score.Score, stars);
 
             //The attempt's ending, counted (#709) at the funnel the save's record and the boards' submission share, with the
-            //shots and seconds the boards are sent. A run that used the dev build's debug row (#876), shotsleft=, pressure= or wind= is counted in
-            //Stats.json like the save's record, but not handed to the online play counts: it is no play of the game as dealt.
+            //shots and seconds the boards are sent. A run that was not the game as dealt (LevelRun.KeptOffline) is counted in
+            //Stats.json like the save's record, but not handed to the online play counts.
             Game.Stats?.Ended(cleared ? PlayEnding.Cleared
                     : _pendingFailure == LevelFailure.OutOfBalls ? PlayEnding.OutOfBalls : PlayEnding.ClusterReachedLine,
                 _run.EndShots, _run.EndSeconds, firstClear, online: !_run.KeptOffline);
@@ -1686,13 +1686,14 @@ namespace BS3D.Screens
             //page's to know, so that it shows this ending's plate or none - never the last one's (#707).
             //
             //Nothing goes for a level of the Extras' unfinished chapters (#1387, LevelRun.OffTheBoards), which is on no board, nor
-            //for a run that used the dev build's debug row (#876), shotsleft= (#1292), pressure= (#1389) or wind= (#1427): a dev build is kept off the boards only by having
-            //no built-in server, and one whose Settings.json names a server submits, so the run carries its own mark. The save's
-            //record above is the player's own file and is left as the game always keeps it.
+            //for a run that used the dev build's debug row (#876) or a launch word that changes what is played (shotsleft=, #1292;
+            //pressure=, #1389; wind=, #1427; PlayChangingWords, #1440): the words work in the released build, and a dev build is
+            //kept off the boards only by having no built-in server, and one whose Settings.json names a server submits, so the
+            //run carries its own mark. The save's record above is the player's own file and is left as the game always keeps it.
             if (_run.KeptOffline)
                 Console.WriteLine(_run.OffTheBoards
                     ? "[online] An Extras level is on no board (#1387): the ending is not sent to the boards or the play counts"
-                    : "[online] This run used the debug row (#876), shotsleft=, pressure= or wind=: the ending is not sent to the boards or the play counts");
+                    : $"[online] This run was not the level as dealt ({_run.NotAsDealt}): the ending is not sent to the boards or the play counts");
             bool submitted = !_run.KeptOffline && Game.Online.SubmitEnding(_run.Identity, _run.Score.Score, stars, _run.EndShots, _run.EndSeconds,
                 savedClear: Game.LevelStars(_run.Index) > 0);
 
@@ -1703,7 +1704,7 @@ namespace BS3D.Screens
         /// <summary>
         /// Sends a clear that ended with online scores off, once the player has turned them on from its result page (#1304): the
         /// page offered the boards "to see where this clear ranks", and turning them on is the consent (#763). Only a clear, only
-        /// once, only one that went nowhere, and never a run the boards refuse anyway (the debug row, <c>shotsleft=</c>, <c>pressure=</c>, <c>wind=</c>, #876, #1292, #1389, #1427),
+        /// once, only one that went nowhere, and never a run the boards refuse anyway (<see cref="LevelRun.KeptOffline"/>),
         /// with the figures <see cref="RecordEnding"/> kept. The play counts are not sent again: those went to this machine alone.
         /// </summary>
         /// <returns>Whether the clear was handed to the client: what the result page's boards stand on from then.</returns>

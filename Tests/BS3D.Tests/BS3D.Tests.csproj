@@ -320,6 +320,17 @@
     <Compile Include="..\..\Game\Screens\ExcursionBag.cs" />
   </ItemGroup>
 
+  <!--The launch words and what each does to an attempt (#1440): the game's parser, the session's test options and the
+      attempt with its marks, no device. PlayChangingWordsTests parses a word and reads the mark it leaves, and stands in for
+      the three names of the game's the parser reaches that need one.-->
+  <ItemGroup>
+    <Compile Include="..\..\Game\LaunchOptions.cs" />
+    <Compile Include="..\..\Game\PlayChangingWords.cs" />
+    <Compile Include="..\..\Game\ScriptedPlay.cs" />
+    <Compile Include="..\..\Game\Screens\SessionTestOptions.cs" />
+    <Compile Include="..\..\Game\Screens\LevelRun.cs" />
+  </ItemGroup>
+
   <!--The map editor's key help (#1209): what it says and where it goes in a window of any size, strings and arithmetic
       over widths handed in, no device. The MapEditor is net10.0-windows, which this project is not; KeyHelpOverlay, which
       draws it, stays there.-->

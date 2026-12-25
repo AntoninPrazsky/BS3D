@@ -101,6 +101,8 @@ namespace BS3D.Screens
     /// played under (a step of 0 for a glass at rest), or null for those of the set entry it stands in for.</param>
     /// <param name="NoBarrelGlance">The <c>barrelglance=off</c> argument (#1292): the warning at the last three shots leaves the
     /// camera with the player.</param>
+    /// <param name="PlayChangedBy">The launch words that change what is played and have no mark of their own, as the run log
+    /// names them (<see cref="PlayChangingWords"/>, #1440), or null for none: such a run is kept off the online boards.</param>
     internal sealed record SessionTestOptions(
         int? ForcedStreak,
         int ForcedWildcardEvery,
@@ -127,7 +129,8 @@ namespace BS3D.Screens
         int? ShotsLeft = null,
         (int Shots, int CeilingStep)? Pressure = null,
         bool NoBarrelGlance = false,
-        bool NoSceneColliders = false)
+        bool NoSceneColliders = false,
+        string PlayChangedBy = null)
     {
         /// <summary>
         /// Reads the levers out of what the command line said. The one place their interpretation lives: any
@@ -162,6 +165,7 @@ namespace BS3D.Screens
             ShotsLeft: launch.ShotsLeft,
             Pressure: launch.Pressure,
             NoBarrelGlance: launch.NoBarrelGlance,
-            NoSceneColliders: launch.NoColliders);
+            NoSceneColliders: launch.NoColliders,
+            PlayChangedBy: PlayChangingWords.SaidBy(launch));
     }
 }
