@@ -680,18 +680,19 @@ namespace Prazsky.Core.Render
 
         /// <summary>
         /// The clumps of <see cref="PlantNearReeds"/>: the bearing round the pond's centre and how far round it the clump
-        /// reaches, both in degrees (the arena stands at about 61, and from behind the gun the water runs from about -16 at its
-        /// right end to about 125 at its left), how many reeds, and their size from and by how much more. The far bank's are
-        /// <see cref="FAR_REED_SIZE"/> and up to <see cref="FAR_REED_SIZE_SPREAD"/> more. The wide gap, 35 to 55, is where the
-        /// intro's pond shot stands on the bank (at 45) and looks out over the water. Moved or grown, a clump may hide more water, stand before the insects or the
-        /// pond's shot, or be met by the flight home: <c>MeadowNearReedsTests</c> says which.
+        /// reaches, both in degrees (the arena stands at about 61, and from behind the gun the water runs from about -10 at its
+        /// right end to about 180 at its left, the shore past 126 edge-on to that lens, a tenth of the water's width in all), how
+        /// many reeds, and their size from and by how much more. The far bank's are <see cref="FAR_REED_SIZE"/> and up to
+        /// <see cref="FAR_REED_SIZE_SPREAD"/> more. The gap from 35 to 55 is where the intro's pond shot stands on the bank (at 45)
+        /// and looks out over the water. Moved or grown, a clump may hide more water, stand before the insects or the pond's shot,
+        /// or be met by the flight home: <c>MeadowNearReedsTests</c> says which.
         /// </summary>
         internal static readonly (float Degrees, float Width, int Reeds, float SizeFrom, float SizeSpread)[] NEAR_REED_CLUMPS =
         {
             (-4f, 5f, 12, 0.9f, 0.5f), (13f, 7f, 11, 0.85f, 0.4f), (30f, 9f, 16, 0.75f, 0.35f),     //the right end
             (60f, 9f, 14, 0.55f, 0.3f), (72f, 2f, 2, 0.4f, 0.1f), (84f, 6f, 12, 0.65f, 0.25f),      //the middle, lower
             (99f, 8f, 13, 0.75f, 0.35f), (111f, 6f, 12, 0.85f, 0.35f), (126f, 5f, 6, 0.7f, 0.3f),   //the left end
-            (177f, 4.6f, 8, 0.9f, 0.4f),                                                            //and past it, by the willow
+            (177f, 4.6f, 8, 0.9f, 0.4f),                                                            //and the water's tip, by the willow
         };
 
         /// <summary>The pond's reed (the brook's too): the tuft's reach and height, and its mesh's structural seed.</summary>
