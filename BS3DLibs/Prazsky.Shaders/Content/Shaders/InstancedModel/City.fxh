@@ -311,8 +311,8 @@ struct CityVSOutput
     float3 WorldPosition : TEXCOORD0;
     float3 WorldNormal : TEXCOORD1;
     //The instance's custom vector, which the city uses for itself (City.cs, #678): x is the tower's facade-kind roll,
-    //y is 1 on a cornice, zw the tower's anchor (#1066). The city has no neighbour occlusion, so CityPS hands the
-    //lighting the no-occlusion vector.
+    //y is 1 on a cornice, zw the tower's number, which CityVS takes from the anchor the vector carries there (#1066,
+    //#1436). The city has no neighbour occlusion, so CityPS hands the lighting the no-occlusion vector.
     float4 Style : TEXCOORD2;
     float3 PosFromCenter : TEXCOORD3;
     float3 BuildingSize : TEXCOORD4;
@@ -328,7 +328,12 @@ CityVSOutput CityVS(VertexShaderInput input, InstanceInput instance)
     output.WorldPosition = worldPosition.xyz;
     output.Position = mul(mul(worldPosition, View), Projection);
     output.WorldNormal = NormalToWorld(input.Normal, world);
-    output.Style = instance.Custom;
+    //The tower's number is taken HERE, from the instance's own anchor, and the pixel shader only rounds what arrives
+    //(#1436). Floored per pixel it was taken from an interpolated copy of the anchor, and an interpolator does not
+    //hand a value that is the same at all three corners back exact on every card: where anchor * 0.37 lies near a
+    //whole number the floor fell either way from one row of pixels to the next, and a window was drawn in stripes of
+    //two towers' patterns that changed with every move of the lens (a GTX 1650 SUPER; not a RX 6900 XT)
+    output.Style = float4(instance.Custom.xy, floor(instance.Custom.zw * 0.37));
 
     float3 center = mul(mul(float4(0, 0, 0, 1), Bone), world).xyz;
     output.PosFromCenter = worldPosition.xyz - center;
@@ -397,11 +402,12 @@ float4 CityShade(CityVSOutput input, out CityReflectInputs reflectInputs)
     //Roofs and the ground faces get no windows
     float vertical = 1 - step(0.5, abs(worldNormal.y));
 
-    //The building this facade belongs to: the tower's anchor, which every box of it carries in Style.zw (City.cs), so
-    //it is one value across the whole tower (neon hue per tower, and a window pattern that belongs to the building
-    //not the world grid). A box's own centre was it until #1066: an L's wing, a podium's tower and a leaning tier
-    //stand off the tower's centre and would each have been a building of another tone.
-    float2 buildingId = floor(input.Style.zw * 0.37);
+    //The building this facade belongs to: the tower's anchor, which every box of it carries in its custom vector's zw
+    //(City.cs) and CityVS turns into the tower's number, so it is one value across the whole tower (neon hue per
+    //tower, and a window pattern that belongs to the building not the world grid). A box's own centre was it until
+    //#1066: an L's wing, a podium's tower and a leaning tier stand off the tower's centre and would each have been a
+    //building of another tone. CityVS floors it (see there why); here the interpolator's error is rounded away.
+    float2 buildingId = floor(input.Style.zw + 0.5);
 
     //ITS KIND OF FACADE (#678's second step). Every tower wore the same punched windows, so the city was one
     //building ~1800 times over; the #671 audit's references draw a downtown of kinds. Half keep the punched wall
@@ -757,7 +763,8 @@ float4 CityFarPS(CityVSOutput input) : COLOR
     float2 posFromCenter = float2(lerp(input.PosFromCenter.x, input.PosFromCenter.z, facingX), input.PosFromCenter.y);
     float2 halfSize = float2(lerp(input.BuildingSize.x, input.BuildingSize.z, facingX), input.BuildingSize.y) * 0.5;
     float vertical = 1 - step(0.5, abs(worldNormal.y));
-    float2 buildingId = floor(input.Style.zw * 0.37);
+    //The tower's number as CityVS floored it, rounded here as CityShade rounds it
+    float2 buildingId = floor(input.Style.zw + 0.5);
 
     //The tower's kind of facade, as CityPS reads it
     float facadeKind = input.Style.x;
