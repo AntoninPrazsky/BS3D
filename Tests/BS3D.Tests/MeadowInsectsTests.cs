@@ -109,6 +109,28 @@ namespace BS3D.Tests
         }
 
         /// <summary>
+        /// Where none of the cells is within the models' reach nothing is drawn, asked of each cell's middle: no home in a cell lies
+        /// farther from it than the slack allowed for, on the meadow's own ground, so no insect near the lens is skipped with the
+        /// rest. Seen to fail with the slack halved.
+        /// </summary>
+        [Fact]
+        public void ACellsMiddleStandsForEveryHomeInIt()
+        {
+            var meadow = new MeadowSceneConfig();
+            foreach (float cell in new[] { meadow.Flowers.Spacing, MeadowButterflies.BUTTERFLY_CELL })
+            {
+                Vector3 At(float x, float z) => new(x * cell, TerrainMirror.MeadowGround(x * cell, z * cell, meadow), z * cell);
+                float farthest = 0f;
+                int reach = (int)(240f / cell);
+                for (int x = -reach; x < reach; x++)
+                    for (int z = -reach; z < reach; z++)
+                        for (int corner = 0; corner < 4; corner++)
+                            farthest = MathF.Max(farthest, Vector3.Distance(At(x + 0.5f, z + 0.5f), At(x + corner % 2, z + corner / 2)));
+                Assert.True(farthest <= MeadowInsects.Slack(cell), $"a home may lie {farthest} from the middle of its {cell}-unit cell, over {MeadowInsects.Slack(cell)}");
+            }
+        }
+
+        /// <summary>
         /// What they weigh, as measured: a bee and its wings, a butterfly and its wings, in triangles; and that a 16-bit index reaches
         /// every vertex. Seen to fail with a shell more on the bee's fur.
         /// </summary>

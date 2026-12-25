@@ -125,7 +125,7 @@ namespace Prazsky.Core.Render
             EffectTechnique beesTechnique = _meadowEffect.Techniques["MeadowBees"];
             if (beesTechnique != null) _bees = new MeadowBees(_graphicsDevice, _meadowEffect, beesTechnique, _meadowConfig.Flowers.Spacing);
             _insectDetailParam = _meadowEffect.Parameters["InsectDetail"];
-            if (MeadowInsects.Has(_meadowEffect)) _insects = new MeadowInsects(_graphicsDevice, _meadowEffect, _meadowConfig.Flowers);
+            if (MeadowInsects.Has(_meadowEffect)) _insects = new MeadowInsects(_graphicsDevice, _meadowEffect, _meadowConfig);
             _pollenEffect = content.Load<Effect>("Shaders/Snow").Clone();
             _pollenLook = Snowfall.Prepare(_pollenEffect, _meadowConfig.Pollen);
             if (!_pollenLook.Scatters)

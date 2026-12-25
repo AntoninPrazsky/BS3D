@@ -79,6 +79,14 @@ float BeeTurn(float from, float to, float amount)
     return from + by * amount;
 }
 
+//The heading of a way from one root to another. ⚠ A call may be the flower it is on again, and that way is nothing but the
+//rounding of two roots worked out apart: its angle is any, and another in each program that flies the same bee, which would part
+//the wings from the body. Such a call has a heading of its own
+float BeeCourse(float2 way)
+{
+    return dot(way, way) > 1e-4 ? atan2(way.y, way.x) : 0.0;
+}
+
 //Whether a bee may be at a flower rooted here: anywhere, or at the group's own flowers while a close shot gathers one
 bool BeeRoams(float2 root)
 {
@@ -239,7 +247,7 @@ BeePose BeeFlight(BeeKept bee)
         //ON A FLOWER: hovering in, crawling round its middle, hovering out. Its nose turns from the way it flew in to its crawl,
         //and from its crawl to the way it flies out, as it hovers
         float2 way = leaving ? rootB - rootA : rootA - rootB;
-        float flown = atan2(way.y, way.x + 1e-6);
+        float flown = BeeCourse(way);
 
         lift = BeeLift(into, stay);
         centre = landed + face * (BEE_OVER * lift);
@@ -265,7 +273,7 @@ BeePose BeeFlight(BeeKept bee)
         float3 aside = normalize(float3(-way.y, 0.0, way.x + 1e-6));
         centre = lerp(from, to, smoothstep(0.0, 1.0, s)) + float3(0.0, BEE_ARC * span * sin(3.14159265 * s), 0.0)
             + aside * (BEE_WEAVE * span * sin(6.2831853 * s));
-        float yaw = atan2(way.y, way.x + 1e-6);
+        float yaw = BeeCourse(way);
         float3 heading = float3(cos(yaw), 0.0, sin(yaw));
         axis = heading * cos(BEE_PITCH) + float3(0.0, sin(BEE_PITCH), 0.0);
         up = float3(0.0, 1.0, 0.0);

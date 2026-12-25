@@ -26,7 +26,9 @@ namespace Prazsky.Core.Render
     /// shader refuse most of them, for a dozen vertices each; a bee's mesh is over two thousand. So a cell is handed over only when
     /// its own roll, and for a bee its flower's, says it keeps one: the shader's integer rolls, the same here to the bit, with
     /// the one that hangs on a noise asked a little generously. What is left to refuse (a flower on the path or on the
-    /// island) the shader refuses still. The list is made again only when the lens has come to another cell.
+    /// island) the shader refuses still. The list is made again only when the lens has come to another cell. And where none of
+    /// its cells is within the models' reach, as from the play camera, nothing is drawn: the shader would refuse the same bees one
+    /// vertex at a time.
     /// </para>
     /// </summary>
     internal sealed class MeadowInsects : IDisposable
@@ -50,6 +52,7 @@ namespace Prazsky.Core.Render
         private readonly UploadedMesh _beeBody, _beeWings, _butterflyBody, _butterflyWings;
         private readonly EffectPass _beeBodyPass, _beeWingsPass, _butterflyBodyPass, _butterflyWingsPass;
         private readonly EffectParameter _beeOrigin, _butterflyOrigin;
+        private readonly MeadowSceneConfig _meadow;
         private readonly FlowersConfig _flowers;
         private readonly Cells _bees, _butterflies;
         private int _beesDrawn;   //this frame, for their wings
@@ -59,6 +62,7 @@ namespace Prazsky.Core.Render
         {
             public readonly Vector2[] Offsets;
             public readonly Vector2[] Kept;
+            public readonly Vector3[] Places;   //the middle of each, on the ground
             public readonly DynamicVertexBuffer Buffer;
             public Vector2 Origin = new(float.NaN);
             public bool Gathered;
@@ -68,12 +72,21 @@ namespace Prazsky.Core.Render
             {
                 Offsets = offsets;
                 Kept = new Vector2[Math.Max(offsets.Length, MeadowPosy.BUTTERFLY_CELLS.Length)];
+                Places = new Vector3[Kept.Length];
                 Buffer = new DynamicVertexBuffer(device, CELL_INSTANCE, Kept.Length, BufferUsage.WriteOnly);
+            }
+
+            /// <summary>Whether any of them could keep an insect within <paramref name="reach"/> of the lens.</summary>
+            public bool AnyWithin(Vector3 lens, float reach)
+            {
+                for (int i = 0; i < Count; i++)
+                    if (Vector3.DistanceSquared(Places[i], lens) < reach * reach) return true;
+                return false;
             }
         }
 
         /// <summary>Builds the meshes and takes the programs, which the effect must carry (<see cref="Has"/>).</summary>
-        public MeadowInsects(GraphicsDevice device, Effect effect, FlowersConfig flowers)
+        public MeadowInsects(GraphicsDevice device, Effect effect, MeadowSceneConfig meadow)
         {
             _beeBodyPass = effect.Techniques["MeadowBeeBody"].Passes[0];
             _beeWingsPass = effect.Techniques["MeadowBeeWings"].Passes[0];
@@ -81,14 +94,15 @@ namespace Prazsky.Core.Render
             _butterflyWingsPass = effect.Techniques["MeadowButterflyWings"].Passes[0];
             _beeOrigin = effect.Parameters["BeeOrigin"];
             _butterflyOrigin = effect.Parameters["ButterflyOrigin"];
-            _flowers = flowers;
+            _meadow = meadow;
+            _flowers = meadow.Flowers;
 
             _beeBody = MeadowInsectMesh.BeeBody().Upload(device);
             _beeWings = MeadowInsectMesh.BeeWings().Upload(device);
             _butterflyBody = MeadowInsectMesh.ButterflyBody().Upload(device);
             _butterflyWings = MeadowInsectMesh.ButterflyWings().Upload(device);
 
-            _bees = new Cells(device, MeadowBlades.Offsets(flowers.Spacing, BEE_GONE));
+            _bees = new Cells(device, MeadowBlades.Offsets(_flowers.Spacing, BEE_GONE));
             _butterflies = new Cells(device, MeadowBlades.Offsets(MeadowButterflies.BUTTERFLY_CELL, BUTTERFLY_GONE));
         }
 
@@ -116,7 +130,9 @@ namespace Prazsky.Core.Render
         public void Draw(GraphicsDevice device, Vector3 lens, float ground, bool bees, bool butterflies, bool gathered)
         {
             _beesDrawn = bees && lens.Y - ground <= BEE_GONE + MeadowBlades.Rise(1) ? KeepBees(lens, gathered) : 0;
+            if (_beesDrawn > 0 && !_bees.AnyWithin(lens, BEE_GONE + Slack(_flowers.Spacing))) _beesDrawn = 0;
             int kept = butterflies ? KeepButterflies(lens, gathered) : 0;
+            if (kept > 0 && !_butterflies.AnyWithin(lens, BUTTERFLY_GONE + Slack(gathered ? 2f * MeadowPosy.REACH : MeadowButterflies.BUTTERFLY_CELL))) kept = 0;
 
             device.RasterizerState = RasterizerState.CullCounterClockwise;
             if (_beesDrawn > 0)
@@ -151,6 +167,10 @@ namespace Prazsky.Core.Render
             device.RasterizerState = RasterizerState.CullCounterClockwise;
         }
 
+        //How far from the middle of its cell, `cell` units a side, an insect's home may lie: the cell's corner, and how much higher or
+        //lower the meadow's ground is there
+        internal static float Slack(float cell) => 0.7072f * cell * 1.6f;
+
         private static void Draw(GraphicsDevice device, EffectPass pass, UploadedMesh mesh, Cells cells, int count)
         {
             device.Indices = mesh.IndexBuffer;
@@ -169,7 +189,7 @@ namespace Prazsky.Core.Render
             int count = 0;
             foreach (Vector2 offset in _bees.Offsets)
                 if (KeepsBee(origin + offset, _flowers, gathered)) _bees.Kept[count++] = offset;
-            return Fill(_bees, origin, gathered, count);
+            return Fill(_bees, origin, gathered, count, _flowers.Spacing);
         }
 
         private int KeepButterflies(Vector3 lens, bool gathered)
@@ -185,13 +205,19 @@ namespace Prazsky.Core.Render
             else
                 foreach (Vector2 offset in _butterflies.Offsets)
                     if (KeepsButterfly(origin + offset)) _butterflies.Kept[count++] = offset;
-            return Fill(_butterflies, origin, gathered, count);
+            return Fill(_butterflies, origin, gathered, count, MeadowButterflies.BUTTERFLY_CELL);
         }
 
-        private static int Fill(Cells cells, Vector2 origin, bool gathered, int count)
+        private int Fill(Cells cells, Vector2 origin, bool gathered, int count, float cell)
         {
             cells.Origin = origin;
             cells.Gathered = gathered;
+            for (int i = 0; i < count; i++)
+            {
+                //The gathered butterflies' homes lie round the group's middle, whichever cells they are the rolls of
+                Vector2 at = gathered && cells == _butterflies ? MeadowPosy.CENTRE : (origin + cells.Kept[i] + new Vector2(0.5f)) * cell;
+                cells.Places[i] = new Vector3(at.X, TerrainMirror.MeadowGround(at.X, at.Y, _meadow), at.Y);
+            }
             if (count > 0) cells.Buffer.SetData(cells.Kept, 0, count, SetDataOptions.Discard);
             return cells.Count = count;
         }

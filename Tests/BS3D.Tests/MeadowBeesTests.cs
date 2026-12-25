@@ -188,7 +188,9 @@ namespace BS3D.Tests
             Assert.Contains("bool leaving = into > 0.5 * stay;", Bees);
             Assert.Contains("MeadowFlower flowerB = BeeVisit(home, seed, leaving ? visit + 1.0 : visit - 1.0, rootB, reachB, groundB, callB);", Bees);
             Assert.Contains("float2 way = leaving ? rootB - rootA : rootA - rootB;", Bees);
-            Assert.Contains("float flown = atan2(way.y, way.x + 1e-6);", Bees);
+            Assert.Contains("float flown = BeeCourse(way);", Bees);
+            //A call may be the flower it is on: a way of nothing but rounding has no angle of its own to turn onto
+            Assert.Contains("return dot(way, way) > 1e-4 ? atan2(way.y, way.x) : 0.0;", Bees);
             Assert.Contains("float turned = leaving ? smoothstep(stay - BEE_HOVER, stay, into) : 1.0 - smoothstep(0.0, BEE_HOVER, into);", Bees);
             Assert.Contains("float yaw = BeeTurn(crawl, flown, turned);", Bees);
             Assert.Contains("by -= 6.2831853 * round(by / 6.2831853);", Bees);
@@ -198,7 +200,7 @@ namespace BS3D.Tests
 
             //In flight, the way it flies, as the hovers end and start
             Assert.Contains("float2 way = rootB - rootA;", Bees);
-            Assert.Contains("float yaw = atan2(way.y, way.x + 1e-6);", Bees);
+            Assert.Contains("float yaw = BeeCourse(way);", Bees);
             Assert.Contains("axis = heading * cos(BEE_PITCH) + float3(0.0, sin(BEE_PITCH), 0.0);", Bees);
             Assert.Contains("up = float3(0.0, 1.0, 0.0);", Bees);
 

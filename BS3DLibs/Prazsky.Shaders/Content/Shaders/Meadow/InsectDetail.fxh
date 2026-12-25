@@ -240,10 +240,11 @@ float4 MeadowBeeWingsPS(InsectVertexOutput input) : COLOR
     float stigma = smoothstep(0.60, 0.64, s) * (1.0 - smoothstep(0.74, 0.78, s)) * (1.0 - smoothstep(0.10, 0.15, m)) * (1.0 - hind);
     float dark = max(veins, stigma) * (1.0 - 0.4 * hind);
 
-    //The blur: thickest where the stroke turns, thinner out towards the tip, which passes fastest; the hindwing goes with the fore
+    //The blur: thickest where the stroke turns, thinner out towards the tip, which passes fastest, and gone softly at every edge: a
+    //fan cut off sharp reads as a sheet of glass laid over the bee. The hindwing goes with the fore
     float turned = abs(2.0 * m - 1.0);
-    float blur = (0.10 + 0.30 * turned * turned * turned * (1.0 - smoothstep(0.95, 1.0, turned))) * (1.0 - 0.45 * s) * (1.0 - smoothstep(0.88, 1.0, s));
-    blur = hind > 0.5 ? 0.0 : blur + 0.10 * (1.0 - smoothstep(0.0, 0.14, abs(s - 0.60))) * turned;
+    float blur = (0.15 + 0.27 * turned * turned) * (1.0 - smoothstep(0.62, 1.0, turned)) * (1.0 - 0.35 * s) * smoothstep(0.05, 0.35, s) * (1.0 - smoothstep(0.70, 1.0, s));
+    blur = hind > 0.5 ? 0.0 : blur;
 
     float open;
     float sunlight = InsectSun(input.WorldPosition, input.Light.x, open);
@@ -434,8 +435,8 @@ float4 MeadowButterflyWingsPS(InsectVertexOutput input) : COLOR
     float3 toCamera = normalize(CameraPosition - worldPosition);
     float3 normal = normalize(input.Normal);
     float under = dot(normal, toCamera) < 0.0 ? 1.0 : 0.0;
-    //The wing is ribbed: it stands up a little along each vein
-    normal = normalize(normal + input.Model * (0.22 * sin(6.2831853 * cell) * smoothstep(0.15, 0.5, at.x) * (1.0 - inCell)));
+    //The wing is ribbed: it stands up a little along each vein. Any more of it and the wing reads as pleated paper
+    normal = normalize(normal + input.Model * (0.09 * sin(6.2831853 * cell) * smoothstep(0.35, 0.7, at.x)));
     normal = under > 0.5 ? -normal : normal;
 
     float3 albedo = ButterflyScales(kind, hind, at, under, vein, cell);
