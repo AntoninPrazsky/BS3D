@@ -97,15 +97,15 @@ namespace BS3D.Tests
 
         /// <summary>
         /// The beetle and the scorpion walk in the sun, whichever shot shows them (#1434): the desert's sun is low and stands ahead
-        /// of the opening pose, and the island's shade lies over the sand the close views are rolled on. A creature there was a
-        /// dull shape on dull sand; nor does the scorpion home stand in the gun's. Seen to fail without the shade's cost on a route,
-        /// without the gun in it, and without the beetle's or the scorpion's turn to the other side.
+        /// of the opening pose, and the shade of the island, the cluster and the glass lies over the sand the close views are rolled
+        /// on. A creature there was a dull shape on dull sand. Seen to fail without the shade's cost on a route, without the cluster
+        /// in it, and without the beetle's or the scorpion's turn to the other side.
         /// </summary>
         [Fact]
         public void The_creatures_walk_in_the_sun()
         {
             Func<float, float, float> ground = (x, z) => TerrainMirror.Desert(x, z, Desert);
-            int inTheIslandsUnasked = 0, inTheGunsUnasked = 0;
+            int beetlesUnasked = 0, scorpionsUnasked = 0;
 
             for (int seed = 1; seed <= 4 * ROLLS; seed++)
             {
@@ -120,17 +120,16 @@ namespace BS3D.Tests
 
                 DesertLanding.Build(Desert, null, GamePosition, GameTarget, FieldOfView, Sun, new Random(seed), out DesertLanding.Walk home);
                 AssertInTheSun(home.Start, home.Yaw, true, seed);
-                Assert.False(DesertIntroShots.InTheShadeOf(new Vector2(0f, 17.4f), 2.5f, -1f, home.Start, Sun, Desert, 0f), $"roll {seed}: in the gun's shade");
 
                 //Unasked: the same rolls with no sun to keep them out of its shade
                 DesertIntroShots.Beetle(cue.Take, Desert, ground, FieldOfView, null, new Random(seed)).Track(0f);
-                if (DesertIntroShots.InTheIslandsShade(cue.At, Sun, Desert, 0f)) inTheIslandsUnasked++;
+                if (DesertIntroShots.InTheShade(cue.At, Sun, Desert, 0f)) beetlesUnasked++;
                 DesertLanding.Build(Desert, null, GamePosition, GameTarget, FieldOfView, null, new Random(seed), out DesertLanding.Walk any);
-                if (DesertIntroShots.InTheShadeOf(new Vector2(0f, 17.4f), 2.5f, -1f, any.Start, Sun, Desert, 0f)) inTheGunsUnasked++;
+                if (DesertIntroShots.InTheShade(any.Start, Sun, Desert, 0f)) scorpionsUnasked++;
             }
 
-            _output.WriteLine($"unasked, {inTheIslandsUnasked} beetles in the island's shade and {inTheGunsUnasked} scorpions in the gun's over {4 * ROLLS} rolls");
-            Assert.True(inTheIslandsUnasked > 0 && inTheGunsUnasked > 0, "no roll stands in the shade unasked: the check sees nothing");
+            _output.WriteLine($"in the shade unasked over {4 * ROLLS} rolls: {beetlesUnasked} beetles, {scorpionsUnasked} scorpions home");
+            Assert.True(beetlesUnasked > 0 && scorpionsUnasked > ROLLS, "no roll stands in the shade unasked: the check sees nothing");
         }
 
         private static void AssertInTheSun(Vector2 start, float yaw, bool scorpion, int seed)
@@ -138,8 +137,8 @@ namespace BS3D.Tests
             for (float seconds = 0f; seconds < SceneRenderer.DesertFeatureSeconds(); seconds += 0.25f)
             {
                 Vector3 foot = SceneRenderer.DesertFeatureAt(start, yaw, seconds, Desert, scorpion);
-                Assert.False(DesertIntroShots.InTheIslandsShade(new Vector2(foot.X, foot.Z), Sun, Desert, 0f),
-                    $"roll {seed}: the {(scorpion ? "scorpion" : "beetle")} is in the island's shade at {foot}, {seconds} s into its life");
+                Assert.False(DesertIntroShots.InTheShade(new Vector2(foot.X, foot.Z), Sun, Desert, 0f),
+                    $"roll {seed}: the {(scorpion ? "scorpion" : "beetle")} is in the arena's shade at {foot}, {seconds} s into its life");
             }
         }
 

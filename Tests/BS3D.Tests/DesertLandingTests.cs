@@ -44,8 +44,8 @@ namespace BS3D.Tests
         private const float MIN_BUILT_SHARE = 0.95f;
 
         //The ride: the drone's limits for the view's turn and pitch and the landing (MeadowLandingTests), the desert's own for
-        //the rest, a margin over what the sweep comes to (9.4-9.9 s, up to 13.9 u/s, the view turning 23 and pitching 13 degrees
-        //a second, banked 2.1, 1.5 u/s in the last half second)
+        //the rest, a margin over what the sweep comes to (9.4-9.9 s, up to 13.9 u/s, the view turning 27 and pitching 13 degrees
+        //a second, banked 2.8, 1.5 u/s in the last half second)
         private const float MAX_SPEED = 16f;
         private const float MAX_YAW_RATE = 50f;
         private const float MAX_PITCH_RATE = 20f;
