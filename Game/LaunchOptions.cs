@@ -3,6 +3,7 @@ using Prazsky.Core.Render;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 
 namespace BS3D
 {
@@ -690,8 +691,14 @@ namespace BS3D
 
         #region The table
 
+        /// <summary>Every word a launch can say: the rows' and <see cref="ScriptedPlay"/>'s inputs.</summary>
+        internal static IEnumerable<string> Words => Rows.Select(row => row.Name).Concat(ScriptedPlay.Inputs).Distinct();
+
         //One row per argument. A flag is the bare word; every other kind is "name=value", its value parsed as
         //the kind says and then offered to the row's accept test, if it has one. Spellings are case-insensitive.
+        //
+        //A new word is also said to change what is played or not (#1440): PlayChangingWordsTests fails for one in neither
+        //group, and one that does is added to PlayChangingWords, or its run is sent to the online boards like any other.
         private static readonly Row[] Rows =
         [
             //"checkargs" reads the launch's arguments and starts nothing (#1280): exit code 0 when every one is exact, the
@@ -1210,6 +1217,8 @@ namespace BS3D
                 return arg.StartsWith(_prefix, StringComparison.OrdinalIgnoreCase)
                     && _apply(options, arg.Substring(_prefix.Length));
             }
+
+            internal string Name => _name;
 
             internal static Row Flag(string name, Action<LaunchOptions> set) =>
                 new(name, Kind.Flag, (o, _) => { set(o); return true; });
