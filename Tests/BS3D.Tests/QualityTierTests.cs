@@ -123,7 +123,6 @@ namespace BS3D.Tests
             Assert.True(potato.MsaaSamples <= low.MsaaSamples);
             Assert.False(potato.CeilingRefraction);
             Assert.False(potato.MotionBlur);
-            Assert.False(potato.ClusterWind);
             Assert.True(potato.ShadowMapCap is > 0 and <= 2048);
         }
 

@@ -89,6 +89,13 @@ namespace BS3D
     /// <summary>
     /// What one tier turns down, and the measured reason for each entry.
     /// <para>
+    /// <b>⚠ A TIER CHANGES WHAT IS DRAWN AND NEVER WHAT IS PLAYED</b> (the owner, 2026-12-24, #1427: "the graphics quality
+    /// must never affect the gameplay"). The simulation, the rules, the aim, the timers and the score must be the same on
+    /// every tier and on both render paths, so that two players on one board have played the same level. So nothing the simulation
+    /// or a rule reads may be a field here, whatever it would save: a load on the processor that not every machine can carry
+    /// is a load no session has. <c>TierNeverPlaysTests</c> holds the one that was here, a wind on the hanging cluster.
+    /// </para>
+    /// <para>
     /// <b>⚠ ONE THING A TIER MAY NEVER TURN DOWN: THE RESOLUTION.</b> The scene is always drawn at the
     /// display's native size, and a tier lowers <i>what is drawn</i> — a specular highlight may go, a relief
     /// octave may go, a scene's own extras may go — never how many pixels it is drawn into. That is the
@@ -269,17 +276,6 @@ namespace BS3D
         public readonly bool CeilingRefraction;
 
         /// <summary>
-        /// Whether the air moves the hanging cluster (#95). <b>The one entry of this table that costs the CPU and not the
-        /// GPU</b>: a sleeping cluster is not integrated at all and a swaying one is, every step, so a level's 975 balls
-        /// went from 0.83 ms a frame of physics to 10.1 on the weak machine (2.6 steps a frame at 46 FPS), and it is a
-        /// steady cost, since the wind never lets the cluster settle to sleep. <b>High and Ultra only</b>: Medium is the weak
-        /// machine's rung and Low its floor, and both give it up with everything else that is only a look; the cluster
-        /// then hangs still, and the shaders' wind (grass, snow, swell) is untouched. See "The air over a scene" in
-        /// docs/game-session.md.
-        /// </summary>
-        public readonly bool ClusterWind;
-
-        /// <summary>
         /// Whether this rung can afford the motion blur (#402) — the velocity pass over the gun and whatever balls
         /// are moving, the four passes over the tiles and the reconstruction over the whole frame. The player's
         /// Settings row is the other half (<c>BS3DGame.MotionBlurActive</c> is the two together).
@@ -381,7 +377,7 @@ namespace BS3D
 
         public QualityPreset(int supersampleFactor, float facadeGrainStrength, float windowFrameWidth, int cityRadiusBlocks,
             int msaaSamples, int shadowMapCap, bool ceilingRefraction, bool motionBlur, int shadowMapScale = 1,
-            bool clusterWind = true, bool fineMeshes = false, bool cityReflections = false, bool horizonShimmer = false,
+            bool fineMeshes = false, bool cityReflections = false, bool horizonShimmer = false,
             bool farDetail = false, bool metalWear = false)
         {
             MetalWear = metalWear;
@@ -391,7 +387,6 @@ namespace BS3D
             FineMeshes = fineMeshes;
             ShadowMapScale = shadowMapScale;
             CeilingRefraction = ceilingRefraction;
-            ClusterWind = clusterWind;
             MotionBlur = motionBlur;
             SupersampleFactor = supersampleFactor;
             FacadeGrainStrength = facadeGrainStrength;
@@ -433,7 +428,7 @@ namespace BS3D
             //    rather than at Medium — see the note on Medium below for what moved and why
             //  · and the reduced programs the mountain and the cavern grew for it
             //The city's two dials stay, being the only entries that were ever worth anything here.
-            new(supersampleFactor: 1, facadeGrainStrength: 0f, windowFrameWidth: 0f, cityRadiusBlocks: 14, msaaSamples: 2, shadowMapCap: 2048, ceilingRefraction: false, motionBlur: false, clusterWind: false),
+            new(supersampleFactor: 1, facadeGrainStrength: 0f, windowFrameWidth: 0f, cityRadiusBlocks: 14, msaaSamples: 2, shadowMapCap: 2048, ceilingRefraction: false, motionBlur: false),
 
             //Medium — 30 FPS on the worst scene. Supersampling is what this STRUCT gives up, and it is the one
             //change that reaches every scene: on the weak machine it is worth 46 to 58 % of the frame
@@ -454,7 +449,7 @@ namespace BS3D
             //
             //4 samples rather than the pipeline's 8 since #540: on the weak machine the step is 0.31-0.61 ms
             //(see MsaaSamples), where the desktop had priced it at nothing and it had been left at 8 for that.
-            new(supersampleFactor: 1, facadeGrainStrength: 0.018f, windowFrameWidth: 0.1f, cityRadiusBlocks: 14, msaaSamples: 4, shadowMapCap: 2048, ceilingRefraction: true, motionBlur: true, clusterWind: false),
+            new(supersampleFactor: 1, facadeGrainStrength: 0.018f, windowFrameWidth: 0.1f, cityRadiusBlocks: 14, msaaSamples: 4, shadowMapCap: 2048, ceilingRefraction: true, motionBlur: true),
 
             //High — the look the game was authored at, the finer meshes (#758, #733) and the gun's worn metal (#1199).
             new(supersampleFactor: 2, facadeGrainStrength: 0.018f, windowFrameWidth: 0.1f, cityRadiusBlocks: 14, msaaSamples: PostProcessPipeline.MSAA_SAMPLES, shadowMapCap: 0, ceilingRefraction: true, motionBlur: true, fineMeshes: true, cityReflections: true, horizonShimmer: true, metalWear: true),
@@ -474,7 +469,7 @@ namespace BS3D
             //shadow map, so most of these dials have nothing to act on there. The row is read whole by "quality=potato"
             //alone, which sets it on the desktop renderer. It is last in this table because it is last in the enum; see
             //QualityLevel for why that is not its place on the ladder.
-            new(supersampleFactor: 1, facadeGrainStrength: 0f, windowFrameWidth: 0f, cityRadiusBlocks: 14, msaaSamples: 0, shadowMapCap: 2048, ceilingRefraction: false, motionBlur: false, clusterWind: false),
+            new(supersampleFactor: 1, facadeGrainStrength: 0f, windowFrameWidth: 0f, cityRadiusBlocks: 14, msaaSamples: 0, shadowMapCap: 2048, ceilingRefraction: false, motionBlur: false),
         };
     }
 }

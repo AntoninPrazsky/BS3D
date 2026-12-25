@@ -75,6 +75,7 @@ namespace BS3D.Tests
             Assert.Contains("DebugKindLoaded", kept);
             Assert.Contains("OpenedShort", kept);
             Assert.Contains("OtherPressure", kept);
+            Assert.Contains("TestingWind", kept);
 
             //The ending's count, its submission, the abandon's count and the clear sent late
             string rules = Source("Game", "Screens", "GameplayScreen.Rules.cs");

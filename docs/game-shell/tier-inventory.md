@@ -4,7 +4,7 @@ Part of [The game: shell](../game-shell.md). The preset table and how a tier is 
 
 A tier is one value (`BS3DGame._quality`), one row of `QualityPreset.Presets` and one derived rule, `QualityLevels.DropsSceneDetail` (`Low` and `Potato`); `BS3DGame.ApplyQuality` writes them out. **Potato is not a lower row but another renderer**, chosen when the process starts (`BS3DGame.PotatoPath`): it has no shadows, no glare and none of the other passes of `PostProcessPipeline`, and draws the scenes in its own simplified form (`PotatoBackdrop.For`). A phone starts at `Medium` and has no `Ultra`, its `High` runs without supersampling and without what is marked *not on a phone*, and no tier of it takes multisamples (`PhoneTiers`, `GraphicsSupport`). **A change to what a tier draws changes this table in the same commit.**
 
-In three steps of the desktop: `Medium` adds to `Low` the full scene programs, the sun's shadows, the country out to the horizon, tufts and leaves, the glass ceiling's refraction, motion blur and window frames; `High` adds supersampling, the fine models and planting, the meadow's insects, clouds as volumes, the cities' window reflections, worn metal and the wind on the cluster; `Ultra` adds only a shadow map twice the size and detailed trees farther from the lens.
+In three steps of the desktop: `Medium` adds to `Low` the full scene programs, the sun's shadows, the country out to the horizon (the Desert and the Outback have it at `Low` too), tufts and leaves, the glass ceiling's refraction, motion blur and window frames; `High` adds supersampling, the fine models and planting, the meadow's insects, clouds as volumes, the cities' window reflections and worn metal; `Ultra` adds only a shadow map twice the size and detailed trees farther from the lens.
 
 ## The switches
 
@@ -22,7 +22,6 @@ A dash in the Potato column: the switch draws nothing on that path.
 | `ShadowMapScale` | – | no map | 1 | 1 | 2 | multiplies the shadow map | `BS3DGame.ApplyQuality` |
 | `CeilingRefraction` | – | no | yes | yes | yes | the glass ceiling bends what is behind it | `BS3DGame.RefractsCeiling` |
 | `MotionBlur` | – | no | yes | yes | yes | motion blur; the player can turn it off | `BS3DGame.MotionBlurActive` |
-| `ClusterWind` | – | no | no | yes | yes | the wind sways the cluster | `BS3DGame.ClusterWindEnabled` |
 | `CityReflections` | – | no | no | yes (not on a phone) | yes | windows mirror the towers across the street | `BS3DGame.ApplyQuality` |
 | `HorizonShimmer` | – | no | no | yes (not on a phone) | yes | heat shimmer on the horizon (Outback) | `BS3DGame.ApplyQuality` |
 | `MetalWear` | – | no | no | yes (not on a phone) | yes | wear on the cannon and on the net's projectors | `BS3DGame.MetalWorn` |
@@ -72,8 +71,8 @@ The same on every tier: where the trees, shrubs, fences and stones stand; the pa
 | **LIVING:** beetles (14) and scorpions (6) | no | coarse models | coarse models | fine jointed models | as High | `DesertBackdrop.DrawBlended`, `DesertCritters.Draw` |
 | their shadows, burrows, puffs of sand and prints | no | yes | yes | yes | yes | `DesertCritters.Draw` |
 | flock of birds (9) | no | yes | yes | yes | yes | `DesertBackdrop.DrawBlended` |
-| **PROPS:** pyramids | flat faces, no blocks | yes, the foot fading into the sky | full | full | full | `Pyramids.Draw`, `FarField.FarRingDrawn`, `PotatoBackdrop.Desert` |
-| **TERRAIN:** far dunes | yes, coarse | no, the sand ends inside the near grid | yes | yes | yes | `FarField.FarRingDrawn`, `PotatoBackdrop.Desert` |
+| **PROPS:** pyramids | flat faces, no blocks | yes | yes | yes | yes | `Pyramids.Draw`, `PotatoBackdrop.Desert` |
+| **TERRAIN:** far dunes | yes, coarse | yes | yes | yes | yes | `TerrainPass.RingAtEveryTier`, `PotatoBackdrop.Desert` |
 | ripples, grains, glint and dust of the sand | two shades | yes | yes | yes | yes | `DesertBackdrop.Draw` |
 | **LIGHT:** shadows of the island, the cluster and the cannon | no | no | map of at most 2048 | as authored | authored × 2 | `SceneRenderer.DrawShadowMaps` |
 | dunes mirrored in the beach balls | no | yes | yes | yes | yes | `BallRenderSet.ApplyScene` |
@@ -82,7 +81,7 @@ The same on every tier: where the trees, shrubs, fences and stones stand; the pa
 
 The same on every tier: the shape of the near dunes (a coarser mesh on Potato) and the drift of sand at the island. From `Low` to `Ultra` the sky is clear, with no clouds; Potato draws its cloud deck over the desert too.
 
-**The trap:** at `Low` the far ring is not drawn, so the far fade has to be complete inside the near grid, and the pyramids standing beyond it lose their feet in the sky.
+**The trap:** the pyramids stand past the near grid, so the far ring has to be drawn at `Low` here (`DesertBackdrop.RING_AT_EVERY_TIER`). Where it is not, the far fade is complete inside the grid, and they float over a white band of sky.
 
 ## Mountains
 
@@ -195,10 +194,9 @@ This holds in every scene unless a scene's table says otherwise.
 | **BALLS:** materials and relief | one glossy ball per style, coarser mesh | full | full | full, relief finest under 2× resolution | as High | `InstancedModelRenderer.PotatoKindLookFor`, `BS3DGame.LoadContent` |
 | back wall of a transparent ball | no | yes | yes | yes | yes | `BallRenderSet.DrawShell` |
 | look of the special balls | simplified | yes | yes | yes | yes | `InstancedModelRenderer.PotatoKindLookFor` |
-| the cluster sways in the wind | no | no | no | yes | yes | `BS3DGame.ClusterWindEnabled`, `GameplayScreen.BuildPhysicsWorld` |
 | balls fade when they sink or fall away | no | yes | yes | yes | yes | `BS3DGame.BeginSceneDraw` |
 | **SCENERY:** the scene round the arena | simplified in 14 scenes, none in 7 | yes | yes | yes | yes | `PotatoBackdrop.For` |
-| far country out to the horizon | not from this code | no (Outback only) | yes | yes | yes | `FarField.FarRingDrawn` |
+| far country out to the horizon | not from this code | no, but for Desert and Outback | yes | yes | yes | `FarField.FarRingDrawn`, `TerrainPass.RingAtEveryTier` |
 | **SKY:** the sun's disc, shadows of drifting clouds | no | yes | yes | yes | yes | `BS3DGame.BeginSceneDraw`, `BS3DGame.BeginPotatoSceneDraw` |
 | flat cloud deck | from a texture | yes | yes | yes, giving way to the volumes at the lens | as High | `CloudField.ApplyTo`, `PotatoCloudDeck` |
 | clouds as volumes (partly cloudy and cloudy skies only) | no | no | no | yes (not on a phone) | yes | `BS3DGame.CloudVolumesShown` |
@@ -217,15 +215,13 @@ This holds in every scene unless a scene's table says otherwise.
 
 The same on every tier, Potato included (there sometimes by a program of its own): the island's shape per scene, the glass funnel and the shaft, the ceiling's cables and winches, the colour cue on the balls, the wave and the pulse through the cluster, the shots' trails, the aim beam, the crosshair, the blasts, the wormhole, confetti and the cup.
 
-**The wind is a difference of play, not only of look** (`High` and `Ultra`, `SceneWind.Strength`): of the campaign's scenes Meadow, Desert, Mountains, Aurora and Neon City push the cluster, Cavern and Big Top have no air. It is read when a level is built, so a tier changed during a level takes effect from the next one.
-
 **Scenes with one sample a pixel even at High:** Space (but for the stars), Dream, Cavern and Big Top (`SceneRenderer.DrawEnvironmentOpaque`), so `Medium` and `High` differ less there than elsewhere.
 
 ## The other fourteen scenes
 
 These are the Extras' scenes. **Potato draws nothing of Sea, Forest, Outback, Tropical, Mars, Storm and Polar ice** (`PotatoBackdrop.For` returns none): the island under a cloudy sky, so their tables have no Potato column.
 
-Across them: sun shadows from `Medium` in Savanna, City, Forest, Moon, Outback, Tropical, Volcano, Mars and Polar ice, none on any tier in Sea, Space, Dream, Storm and Grid (`SceneRenderer.DrawShadowMaps`); the far country from `Medium` in Sea, Savanna, Forest, Tropical, Volcano, Mars and Polar ice, and from `Low` in Outback (`FarField.FarRingDrawn`, `TerrainPass.RingAtEveryTier`); clouds as volumes from `High` in Sea, Savanna, Outback and Tropical (`BS3DGame.CloudVolumesShown`).
+Across them: sun shadows from `Medium` in Savanna, City, Forest, Moon, Outback, Tropical, Volcano, Mars and Polar ice, none on any tier in Sea, Space, Dream, Storm and Grid (`SceneRenderer.DrawShadowMaps`); the far country from `Medium` in Sea, Savanna, Forest, Tropical, Volcano, Mars and Polar ice, and from `Low` in Outback, as in the campaign's Desert (`FarField.FarRingDrawn`, `TerrainPass.RingAtEveryTier`); clouds as volumes from `High` in Sea, Savanna, Outback and Tropical (`BS3DGame.CloudVolumesShown`).
 
 ### Sea
 
@@ -285,7 +281,7 @@ An overcast sky: no cloud volumes on any tier.
 | forest on the far hills | painted | painted | trees, coarser past 420 units | trees, detailed to the edge | `ForestBackdrop.Draw`, `ForestFarStand.Draw` |
 | needle litter and the trees' shade on the ground | no | yes | yes | yes | `ForestBackdrop.SelectForestTechnique` |
 
-The same from Low to Ultra: the old lamps, the wind turbine, the bank with stones. An overcast sky: no cloud volumes. **The trap:** the number of trees is also what a ball can stop on, so a tier change moves the colliders (`GameplayScreen.FollowSceneChange`).
+The same from Low to Ultra: the old lamps, the wind turbine, the bank with stones. An overcast sky: no cloud volumes. **The trap:** the number of trees is also what a ball that has left the island can stop on, so a tier change moves the colliders (`GameplayScreen.FollowSceneChange`). Such a ball is already decided (a shot past the island's edge is a miss at once), so no rule and no score reads where it stops.
 
 ### Space
 

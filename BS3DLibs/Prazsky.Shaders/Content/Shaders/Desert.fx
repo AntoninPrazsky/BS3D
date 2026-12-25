@@ -706,13 +706,33 @@ technique Desert
     }
 };
 
-//THE DEPTH ALONE (#1097): each technique the camera grid or the far ring draws with, again with nothing but its cuts
-//in the pixel program (<technique>Depth). Where the scene supersamples, the grid's depth is laid with these first and
-//the ground is then shaded on it without writing depth, and so is the ring: a pixel a nearer rise hides is thrown
-//away before its program runs, whichever way the lens looks, and a discard costs nothing in a program that writes no
-//depth (TerrainGridCache.DrawSeenBlocks, FarField.DrawRing). The vertex program is the technique's own, or the two depths
-//would not be the same bits. DirectX only: OpenGL ES does not promise one depth from two programs, and there every
-//draw is the one pass it was.
+//THE FAR RING'S PROGRAM (#1424), found by its name (FarField.FarRingTechnique): the air and nothing else. The ring draws
+//only past the camera grid's square, over 480 units from the lens, and from HorizonHazeDistance (420) out DesertHaze is 1:
+//whatever DesertSurface makes of the sand there, its last lerp takes none of it. So this is that program's own picture
+//without working it out, on every tier, at about a tenth of the ring's cost at Low (docs/scenes/desert.md, "The far
+//dunes"). ⚠ It holds only while the haze is complete short of the ring's inner edge (DesertFarRingTests). It has no depth
+//twin: a hidden pixel shaded with this costs no more than one thrown away.
+float4 DesertReducedPS(DesertVertexOutput input) : COLOR
+{
+    DesertCuts(input.WorldPosition.xz);
+    return float4(FarFadeToSky(DesertMurk(), input.WorldPosition), 1.0);
+}
+
+technique DesertReduced
+{
+    pass P0
+    {
+        VertexShader = compile VS_SHADERMODEL DesertVS();
+        PixelShader = compile PS_SHADERMODEL DesertReducedPS();
+    }
+};
+
+//THE DEPTH ALONE (#1097): the technique the camera grid draws with, again with nothing but its cuts in the
+//pixel program (<technique>Depth). Where the scene supersamples, the grid's depth is laid with it first and the ground is
+//then shaded on it without writing depth: a pixel a nearer rise hides is thrown away before its program runs, whichever
+//way the lens looks, and a discard costs nothing in a program that writes no depth (TerrainGridCache.DrawSeenBlocks).
+//The vertex program is the technique's own, or the two depths would not be the same bits. DirectX only:
+//OpenGL ES does not promise one depth from two programs, and there every draw is the one pass it was.
 #if !OPENGL
 float4 DesertGroundDepthPS(DesertVertexOutput input) : COLOR
 {

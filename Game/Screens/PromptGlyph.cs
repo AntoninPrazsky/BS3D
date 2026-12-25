@@ -66,6 +66,12 @@ namespace BS3D.Screens
         /// </summary>
         public Widget StandsFor { get; set; }
 
+        /// <summary>
+        /// The dark the glyph stands on, or null for none: the front end's entries have next to no slab under them (#1423), so
+        /// Back's own key takes the shadow its word has.
+        /// </summary>
+        public TextBacking Backing { get; set; }
+
         /// <param name="game">The host, whose <see cref="BS3DGame.PromptsForPad"/> picks the picture.</param>
         /// <param name="font">PromptFont at the size the prompt is drawn at.</param>
         /// <param name="pad">What a pad player presses.</param>
@@ -110,6 +116,7 @@ namespace BS3D.Screens
                 MathF.Round(bounds.X + (bounds.Width - width) * 0.5f),
                 MathF.Round(bounds.Y + bounds.Height * 0.5f - _inkCentre));
 
+            Backing?.Draw(context, _font, text, at);
             context.DrawString(_font, text, at, Usable() ? Tint : BS3DGame.MENU_TEXT_DIM, 0f);
         }
 

@@ -30,8 +30,16 @@ namespace Prazsky.Core.Render
         //The dunes are real geometry: a camera-centred grid of this many vertices per side over this world
         //extent, displaced in the shader and snapped to a cell so they do not swim. Finer than the old dune
         //grid (200) so the crest silhouettes read smooth; the shading normal is per-pixel, so no grid shows.
-        private const int DESERT_GRID_N = 360;
-        private const float DESERT_EXTENT = 1000f;
+        internal const int DESERT_GRID_N = 360;
+        internal const float DESERT_EXTENT = 1000f;
+
+        /// <summary>
+        /// The dunes run out to the horizon at Low too (<see cref="TerrainPass.RingAtEveryTier"/>, #1424): the pyramids stand
+        /// past the camera grid at every tier. With the sand and their feet both gone into the sky by the grid's edge they
+        /// floated over a white band; with the pyramids alone kept, the last dunes, faded to the sky's colour, stood as white
+        /// shapes in front of them. One statement for the dunes' pass and the pyramids' far fade, which must agree.
+        /// </summary>
+        internal const bool RING_AT_EVERY_TIER = true;
 
         //Look/tuning parameters (dune height, clearing, ripples, dust, sand colour, wind, haze) now live in
         //DesertSceneConfig; the backdrop reads them from _desertConfig.
@@ -41,11 +49,11 @@ namespace Prazsky.Core.Render
         {
             //--- Desert: a flat lattice the shader displaces into Sahara dunes (per-pixel normal, no grid)
             _desertEffect = content.Load<Effect>("Shaders/Desert");
-            _desertPass = new TerrainPass(Services, _desertEffect, DESERT_GRID_N, DESERT_EXTENT, "DesertTime");
+            _desertPass = new TerrainPass(Services, _desertEffect, DESERT_GRID_N, DESERT_EXTENT, "DesertTime") { RingAtEveryTier = RING_AT_EVERY_TIER };
 
             ApplyDesertParameters();
 
-            _pyramids = new Pyramids(services.GraphicsDevice, content, _desertConfig, services.FarField, DESERT_EXTENT);
+            _pyramids = new Pyramids(services.GraphicsDevice, content, _desertConfig, services.FarField, DESERT_EXTENT, RING_AT_EVERY_TIER);
             _critters = new DesertCritters(services.GraphicsDevice, content, _desertConfig);
         }
 

@@ -43,8 +43,9 @@ namespace BS3D.Screens
     /// <param name="StagedLineLossSeconds">The <c>lineloss=</c> argument (#434): seconds into a level at which the
     /// line's loss is staged, or 0 for never. A real one takes a descending ceiling and a couple of dozen shots,
     /// and the Game takes no synthetic input, so without this the moment is unphotographable.</param>
-    /// <param name="WindScale">The <c>wind=</c> argument (#95): a multiplier on every scene's wind, or null for the table as
-    /// shipped. 0 is still air.</param>
+    /// <param name="WindScale">The <c>wind=</c> argument (#95, #1427): hangs every level in the air of <c>SceneWind</c>'s table
+    /// times this, on any tier, or null for the game as it is played, which has no wind on the cluster. 0 is still air too. It
+    /// changes play, so such an attempt sends nothing online (<see cref="LevelRun.TestingWind"/>).</param>
     /// <param name="NoSceneColliders">The <c>nocolliders</c> argument (#1343): the level's world gets no collider for its
     /// scene, and a ball that leaves the island falls through the scenery as it did before there were any.</param>
     /// <param name="DetonateSeconds">The <c>detonate=</c> argument (#389): wall-clock seconds — <c>shot=</c>'s

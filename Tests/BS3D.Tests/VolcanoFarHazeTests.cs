@@ -171,7 +171,8 @@ namespace BS3D.Tests
         /// The far field's cap is lifted in two places and no others: a <c>TerrainPass</c> hands <c>FarField.Begin</c> its own
         /// <c>FarFadeStartLatest</c> (which only the outback sets, <c>OutbackAirTests</c>), and the volcano hands it its haze
         /// distance. Every other call leaves the latest start at the far field's 600, which keeps the icesheet's teal line fixed.
-        /// Read off Prazsky.Core's source with its comments taken out: a call with a fourth argument anywhere else fails.
+        /// Read off Prazsky.Core's source with its comments taken out: a call with a fourth argument anywhere else fails, but
+        /// for the ring's rule handed over by its name, which moves no start (the desert's pyramids, #1424).
         /// </summary>
         [Fact]
         public void OnlyTheOutbackAndTheVolcanoLiftTheCap()
@@ -188,13 +189,14 @@ namespace BS3D.Tests
                 string code = CodeOf(file);
                 foreach (Match call in Regex.Matches(code, @"(?:FarField|_farField)\.Begin\("))
                 {
-                    //The call's arguments: commas at its own depth, up to its closing parenthesis
+                    //The call's arguments: commas at its own depth, up to its closing parenthesis, but the
+                    //one before the ring's rule by its name
                     int depth = 0, commas = 0;
                     for (int i = call.Index + call.Length - 1; i < code.Length; i++)
                     {
                         if (code[i] == '(') depth++;
                         else if (code[i] == ')' && --depth == 0) break;
-                        else if (code[i] == ',' && depth == 1) commas++;
+                        else if (code[i] == ',' && depth == 1 && !Regex.IsMatch(code[(i + 1)..], @"\A\s*ringAtEveryTier\s*:")) commas++;
                     }
 
                     if (commas < 3) continue;

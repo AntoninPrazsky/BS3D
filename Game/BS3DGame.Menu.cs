@@ -220,6 +220,10 @@ namespace BS3D
         //And a fourth for the prompt font (#189) — the tutorial's keycaps, mouse buttons and triggers — on the
         //rule above: its own system, or Anton's own A would be drawn where a keycap A was asked for.
         private FontSystem _menuFontSystemPrompt;
+
+        //The same display and prompt faces again, for the front end's shadow alone (#1423): their blurred glyphs are SoftShadow's, and
+        //a font system makes all of its blurred glyphs one way, so the HUD's backings and halos keep the library's
+        private FontSystem _menuFontSystemShadow, _menuFontSystemPromptShadow;
         private SpriteFontBase _menuFontBody, _menuFontSmall, _menuFontHeading, _menuFontTitle, _menuFontStars;
         private SpriteFontBase _menuFontPrompt;
 
@@ -234,6 +238,7 @@ namespace BS3D
         private SpriteFontBase _menuFontPromptSmall;
         private SpriteFontBase _menuFontSection;
         private SpriteFontBase _menuFontFrontEntry;
+        private SpriteFontBase _menuFontFrontShadow, _menuFontPromptShadow;
         private SpriteFontBase _menuFontTile;
 
         //The menu is deliberately GREYSCALE — no hue anywhere, and no coloured frames. It has to sit over
@@ -258,8 +263,8 @@ namespace BS3D
         //ANOTHER, the owner's call too (#813, 2026-10-07): the entry that writes to the author is sea teal, "so a player
         //notices it". It is one entry wherever it stands (the pause, About, Extras) and the hue is what says it is not one
         //more grey control but an invitation. Extras is where it is hardest to read: there it stands on no plate but on the
-        //front end's slab straight over the sky, at the contrast the owner accepted for the view behind it (#1397,
-        //MENU_FRONT_BUTTON). A darker teal would be read there worse still.
+        //front end's nearly clear slab straight over the sky, and what it is read against is the soft shadow under its own
+        //letters (#1423, Screens.SoftShadow). A darker teal would be read there worse.
         internal static readonly Color MENU_TEXT_NOTE = new(86, 226, 210);
 
         //The ONE deliberate exception to the greyscale rule above: the star rating (#139). Three things make
@@ -360,22 +365,22 @@ namespace BS3D
         private static readonly Color MENU_BUTTON_OVER = new(104, 104, 104, 230);   //grey 116, 90 %
         private static readonly Color MENU_BUTTON_PRESSED = new(132, 132, 132, 240);//grey 140, 94 %
 
-        //The front end's REST slab (the main menu and Extras, #1397): black that blocks 40 % and adds nothing, so three fifths
-        //of the scene shows through every entry. THE FIGURE IS THE OWNER'S (2026-12-23), chosen for the view: those two pages
-        //exist to show the scene turning behind them, and the menu disturbed it. He took the teal entry's lower contrast with
-        //it, so it is no arithmetic's to raise (MenuFrontSlabTests pins it). The same answer cut the slabs to the page's
-        //longest words (Screens.FrontColumn), the other half of standing less in the scene's way.
+        //The front end's REST slab (the main menu and Extras, #1423): black that blocks 15 % and adds nothing, so the scene is
+        //seen through every entry. THE FIGURE IS THE OWNER'S (2026-12-24), chosen for the view: those two pages exist to show
+        //the scene turning behind them. MenuFrontSlabTests pins it. The slabs are cut to the page's longest words for the same
+        //reason (Screens.FrontColumn).
         //
-        //What it leaves, worst over a WHITE backdrop: 2.6:1 for the near-white entries and 1.8:1 for MENU_TEXT_NOTE's teal.
+        //⚠ THE SLAB DOES NOT CARRY THE TYPE, the letters' own soft shadow does (FrontEndShadow): over a white scene it
+        //leaves near-white type 1.3:1, so a front-end entry whose words have no shadow is an entry nobody reads over a cloud.
         //menu-look.md has the figures over the scenes themselves.
         //
-        //  · Black and not a grey: at a given contrast the slab that adds no light of its own blocks the least of the scene.
+        //  · Black and not a grey: the slab says where the control is and adds no light of its own to the scene behind it.
         //  · MENU_BUTTON_OVER, which adds light, is 104 grey levels over it on a black scene and level with it where the
-        //    backdrop is about 207; over anything brighter the lifted entry is the darker one. There the pointer, or the
-        //    cursor's glyph, says which entry it is.
+        //    backdrop is about 138; over anything brighter the lifted entry is the darker one, by 88 levels over white. Where
+        //    the two are near, the pointer, or the cursor's glyph, says which entry it is.
         //
-        //Hover and pressed stay the shared tones (the owner, the same day: leave them).
-        private static readonly Color MENU_FRONT_BUTTON = new(0, 0, 0, 102);        //black, 40 %
+        //Hover and pressed stay the shared tones (the owner, 2026-12-23: leave them).
+        private static readonly Color MENU_FRONT_BUTTON = new(0, 0, 0, 38);         //black, 15 %
 
         //THE GLASS (#1305). ⚠ Declared before every brush made of it: a static field is initialized in the order it is
         //written, so a brush built above its colours is built with them still transparent, and draws no edge at all.
@@ -880,6 +885,11 @@ namespace BS3D
             _menuFontSystemBold = LoadEmbeddedFont("BS3D.Content.Fonts.Inter-Bold.ttf");
             _menuFontSystemPrompt ??= LoadEmbeddedFont("BS3D.Content.Fonts.PromptFont.ttf");  //loaded already for the HUD (#1146)
 
+            _menuFontSystemShadow = LoadEmbeddedFont("BS3D.Content.Fonts.Anton-Regular.ttf", new FontSystemSettings { GlyphRenderer = ShadowGlyph });
+            //Two glyphs in it at most, Back's Esc and B
+            _menuFontSystemPromptShadow = LoadEmbeddedFont("BS3D.Content.Fonts.PromptFont.ttf",
+                new FontSystemSettings { GlyphRenderer = ShadowGlyph, TextureWidth = 512, TextureHeight = 512 });
+
             //What a /f[name] command in a label's text switches to (#996). FontStashSharp's rich text asks this for every
             //such command; Myra sets nothing here, so without it the command throws inside the layout
             RichTextDefaults.FontResolver = ResolveProseFont;
@@ -989,6 +999,8 @@ namespace BS3D
             //The front end's own, for the one page with no height budget to keep (#217). It was two until
             //#248 took the game's name out of the widget tree — see MENU_FONT_FRONT_ENTRY's own note.
             _menuFontFrontEntry = _menuFontSystemDisplay.GetFont(Scaled(MENU_FONT_FRONT_ENTRY));
+            _menuFontFrontShadow = _menuFontSystemShadow.GetFont(_menuFontFrontEntry.FontSize);
+            _menuFontPromptShadow = _menuFontSystemPromptShadow.GetFont(_menuFontPrompt.FontSize);
 
             //The trees themselves are NOT rebuilt here: each page rebuilds its own the next time it is asked
             //for one, against this generation (MenuLayoutGeneration). A page the player never opens never
@@ -1179,9 +1191,9 @@ namespace BS3D
         /// with the file's own path, and a bare <see cref="NullReferenceException"/> on startup says nothing
         /// about which of the three moved.
         /// </summary>
-        private static FontSystem LoadEmbeddedFont(string resourceName)
+        private static FontSystem LoadEmbeddedFont(string resourceName, FontSystemSettings settings = null)
         {
-            FontSystem system = new();
+            FontSystem system = settings == null ? new() : new(settings);
 
             using Stream stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(resourceName)
                 ?? throw new FileNotFoundException($"Embedded font resource not found: {resourceName}", resourceName);
@@ -1191,6 +1203,19 @@ namespace BS3D
             system.AddFont(buffer.ToArray());
 
             return system;
+        }
+
+        /// <summary>
+        /// How the shadow font systems put a glyph into their atlas (#1423): its coverage softened by
+        /// <see cref="Screens.SoftShadow"/>, written as premultiplied white, as the library's own renderer writes one.
+        /// </summary>
+        private static void ShadowGlyph(byte[] coverage, byte[] texels, GlyphRenderOptions options)
+        {
+            Point size = options.Size;
+            if (options.Effect == FontSystemEffect.Blurry) Screens.SoftShadow.Soften(coverage, size.X, size.Y, options.EffectAmount);
+
+            for (int i = 0; i < size.X * size.Y; i++)
+                texels[i * 4] = texels[i * 4 + 1] = texels[i * 4 + 2] = texels[i * 4 + 3] = coverage[i];
         }
 
         /// <summary>
@@ -3264,15 +3289,13 @@ namespace BS3D
         /// </summary>
         internal Button MenuButton(string text, Action onClick, PromptGlyph prompt, HorizontalAlignment side, out Label label)
         {
-            label = new Label
-            {
-                Text = text,
-                Font = _menuFontBody,
-                TextColor = MENU_TEXT,
-                HorizontalAlignment = HorizontalAlignment.Center,
-                VerticalAlignment = VerticalAlignment.Center,
-            };
+            label = EntryWords(new Label(), text);
 
+            return MenuButton(label, onClick, prompt, side);
+        }
+
+        private Button MenuButton(Label label, Action onClick, PromptGlyph prompt, HorizontalAlignment side)
+        {
             prompt.HorizontalAlignment = side;
 
             PromptedContent content = new();
@@ -3293,9 +3316,10 @@ namespace BS3D
         /// </summary>
         internal Button FrontEndEntry(string text, Action onClick, PromptGlyph prompt)
         {
-            Button entry = MenuButton(text, onClick, prompt, HorizontalAlignment.Right, out Label label);
+            Label label = FrontEndWords(text);
+            prompt.Backing = new Screens.TextBacking(FrontEndShadow(), _menuFontPromptShadow);
 
-            return AsFrontEndEntry(entry, label);
+            return AsFrontEndEntry(MenuButton(label, onClick, prompt, HorizontalAlignment.Right), label);
         }
 
         internal Button FrontEndEntry(string text, Action onClick) => FrontEndEntry(text, onClick, out _);
@@ -3316,10 +3340,21 @@ namespace BS3D
         /// </summary>
         internal Button FrontEndEntry(string text, Action onClick, out Label label)
         {
-            Button entry = MenuButton(text, onClick, out label);
+            label = FrontEndWords(text);
 
-            return AsFrontEndEntry(entry, label);
+            return AsFrontEndEntry(MenuButton(label, onClick), label);
         }
+
+        /// <summary>A front-end entry's words, on their own soft shadow (#1423): its slab is too clear to read them against.</summary>
+        private Label FrontEndWords(string text) => EntryWords(new Screens.ShadowedLabel(FrontEndShadow(), _menuFontFrontShadow), text);
+
+        /// <summary>
+        /// The shadow under every front-end entry's words (<see cref="Screens.FrontColumn.SHADOW_REACH"/>), at the menu's present
+        /// scale: black, its strength the letters' own (<see cref="Screens.SoftShadow"/>). Asked as a page's tree is
+        /// built, which a new scale does again.
+        /// </summary>
+        private Screens.ShadowedLabel.Style FrontEndShadow() => new(FontSystemEffect.Blurry,
+            Scaled(Screens.FrontColumn.SHADOW_REACH), Point.Zero, Color.Black);
 
         /// <summary>
         /// Cuts every slab of a front-end column to one width: what the page's longest words need between the slab's paddings,
@@ -3389,21 +3424,31 @@ namespace BS3D
         /// </summary>
         internal Button MenuButton(string text, Action onClick, out Label label)
         {
-            label = new Label
-            {
-                Text = text,
-                Font = _menuFontBody,
-                TextColor = MENU_TEXT,
-                HorizontalAlignment = HorizontalAlignment.Center,
-                VerticalAlignment = VerticalAlignment.Center,
-            };
+            label = EntryWords(new Label(), text);
 
+            return MenuButton(label, onClick);
+        }
+
+        private Button MenuButton(Label label, Action onClick)
+        {
             Button button = MenuClickable(label, onClick);
 
             button.Width = Scaled(MENU_BUTTON_WIDTH);
             button.Padding = ScaledThickness(43, 18);
 
             return button;
+        }
+
+        /// <summary>A menu entry's words: the shared body type, centred on the slab, on whichever label they are said by.</summary>
+        private Label EntryWords(Label label, string text)
+        {
+            label.Text = text;
+            label.Font = _menuFontBody;
+            label.TextColor = MENU_TEXT;
+            label.HorizontalAlignment = HorizontalAlignment.Center;
+            label.VerticalAlignment = VerticalAlignment.Center;
+
+            return label;
         }
 
         /// <summary>

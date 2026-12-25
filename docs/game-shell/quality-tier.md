@@ -6,16 +6,18 @@ One bundled **`Quality: Low / Medium / High / Ultra`** setting (#63) replaced th
 
 **The rule: a tier lowers what is drawn, never the pixels.** The owner ruled (2026-08-28, #298) that no tier lowers the resolution: a magnified frame looks ugly and no frame rate buys that back. `PostProcessPipeline.RenderScale` (the Testbed's `rscale=`) is a measuring instrument only; supersampling *above* native is fine. The player's Resolution row is the one exception ([The resolution](resolution.md)).
 
+**And a tier changes what is drawn, never what is played** (the owner, 2026-12-24, #1427). The simulation, the rules, the aim, the timers and the score must be the same on every tier and on both render paths, so that two players on one board have played the same level. A load on the processor that not every machine can carry is therefore a load no session has, not a dial of the tier: that is why no wind moves the hanging cluster ([Wind](../game-session/physics-in-the-game.md#wind-95)). `TierNeverPlaysTests` holds the wind's part of it. ⚠ **One thing still follows the picture: where a ball that has left the island comes down.** The scenery's colliders are built off what is drawn, so in the Forest, whose trees are fewer on the lower tiers, a ball stops on different ones ([The Forest](tier-inventory.md#forest)), and on Potato a ball lies on that path's own coarser ground. Nothing ruled or scored reads it: a shot is a miss the moment it passes the island's edge (`WatchForEscapes`), before it can reach any scenery, and a released ball was counted when it was released. ⚠ **And a tier too heavy for the machine reaches play through the frame rate**: under 30 FPS the step cap runs the world slow while the play clock keeps real time ([The timestep and the frame](../game-session/physics-in-the-game.md#the-timestep-and-the-frame), #1437). The adaptive probe steps such a tier down; a tier the player chose is pinned and stays.
+
 ## What each tier carries
 
 The presets' own dials; what is then drawn, scene by scene, is in [What each tier draws](tier-inventory.md).
 
-| | supersampling | MSAA | scene detail, stone cap's fine relief | sun shadow map | ceiling refraction | motion blur | cluster wind | finer meshes | window reflections | far detail |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `Low` | 1× | 2 | given up | none | no | no | no | no | no | no |
-| `Medium` | 1× | 4 | full | capped 2048 | yes | yes | no | no | no | no |
-| `High` | 2× | none | full | authored | yes | yes | yes | yes | yes | no |
-| `Ultra` | as `High` | as `High` | full | authored × 2 (8192) | yes | yes | yes | yes | yes | yes |
+| | supersampling | MSAA | scene detail, stone cap's fine relief | sun shadow map | ceiling refraction | motion blur | finer meshes | window reflections | far detail |
+|---|---|---|---|---|---|---|---|---|---|
+| `Low` | 1× | 2 | given up | none | no | no | no | no | no |
+| `Medium` | 1× | 4 | full | capped 2048 | yes | yes | no | no | no |
+| `High` | 2× | none | full | authored | yes | yes | yes | yes | no |
+| `Ultra` | as `High` | as `High` | full | authored × 2 (8192) | yes | yes | yes | yes | yes |
 
 - **The table is not the whole tier**: `ApplyQuality` also owns `SceneRenderer.SceneDetail` (reduced scene programs) and `ArenaIsland.SurfaceDetail`, spent at `Low` alone through `QualityLevels.DropsSceneDetail`.
 - **The shadow map is a cap, not a size** (`ShadowMapCap`, `ShadowMapScale`, #484): a tier only takes away, so a scene authored small never grows ("Sun shadows" in `docs/rendering.md`). `Low` draws no map at all, the map being drawn only at scene detail (`SceneRenderer.DrawShadowMaps`). **Reduced programs** (forest, dream, mountain, cavern, Mars, meadow, savanna, volcano, aurora) each give up a *pair*: these passes are occupancy-bound and a lone cut buys nothing. The big top's drops its beams, the one part of its pass that integrates five cones a pixel. The ceiling's refraction (#541; `Medium` keeps it by the owner's word) is paid only while the plate is in frame (`BS3DGame.CeilingInView`).
