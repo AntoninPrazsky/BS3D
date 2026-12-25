@@ -298,7 +298,7 @@ namespace Prazsky.Core.Render
             _windowSillShadingParam, _windowRevealDepthParam, _windowBarWidthParam,
             _windowMarginParam, _windowLitFractionParam, _windowWarmParam, _windowCoolParam,
             _windowHoldSecondsParam, _windowHoldVariationParam, _windowSwitchSecondsParam,
-            _windowRestlessFractionParam, _windowBuzzFractionParam;
+            _windowRestlessFractionParam;
 
         //The plaster the windows sit in: its albedo, its grain, and how it answers light against how the glass
         //does. Only the city technique reads these, and the same CityConfig pushes them, so all three
@@ -1603,7 +1603,6 @@ namespace Prazsky.Core.Render
             _windowHoldVariationParam = _effect.Parameters["WindowHoldVariation"];
             _windowSwitchSecondsParam = _effect.Parameters["WindowSwitchSeconds"];
             _windowRestlessFractionParam = _effect.Parameters["WindowRestlessFraction"];
-            _windowBuzzFractionParam = _effect.Parameters["WindowBuzzFraction"];
             _facadeColorParam = _effect.Parameters["FacadeColor"];
             _facadeNeonColorParam = _effect.Parameters["FacadeNeonColor"];
             _facadeColorVariationParam = _effect.Parameters["FacadeColorVariation"];
@@ -2105,7 +2104,6 @@ namespace Prazsky.Core.Render
                 _windowHoldVariationParam.SetValue(city.WindowHoldVariation);
                 _windowSwitchSecondsParam.SetValue(city.WindowSwitchSeconds);
                 _windowRestlessFractionParam.SetValue(city.WindowRestlessFraction);
-                _windowBuzzFractionParam.SetValue(city.NeonLook.WindowBuzzFraction);
                 _facadeColorParam.SetValue(city.FacadeColor.ToVector3());
                 _facadeNeonColorParam.SetValue(city.FacadeNeonColor.ToVector3());
                 _facadeColorVariationParam.SetValue(city.FacadeColorVariation);

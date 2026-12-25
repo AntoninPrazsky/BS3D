@@ -52,9 +52,6 @@ float WindowHoldVariation;
 float WindowSwitchSeconds;
 float WindowRestlessFraction;
 
-//The neon city's share of windows that buzz like a tired tube (#619)
-float WindowBuzzFraction;
-
 //How brightly the lit windows glow, and how dark the facade around them is
 float CityWindowBrightness;
 
@@ -107,11 +104,8 @@ static const float WindowSmoothness = 1.0;
 //OpenGL ES (#1058): the three below through Noise.fxh's key, which has no integer mix to call (see there). A window's key
 //is its cell offset by WINDOW_KEY_STRIDE cells per building id: a whole number a float holds exactly at every id the
 //city reaches, and every window of every tower apart while a facade has fewer cells than that along each axis (the
-//tallest skyline slab at the 2.2-unit pitch has about seventy). The buzz salt is not the desktop's 0x7fffffff, which a
-//float rounds to 2^31 and a key's lane then reads as salt 0; 65521 is still above any slot a window reaches (one every
-//four minutes or more: half a year).
+//tallest skyline slab at the 2.2-unit pitch has about seventy).
 static const float WINDOW_KEY_STRIDE = 257.0;
-static const float WINDOW_BUZZ_SALT = 65521.0;
 
 float BuildingRoll(float2 buildingId, float salt)
 {
@@ -152,13 +146,10 @@ uint WindowSeed(float2 buildingId, float2 cell)
     return HashMix(HashMix(asuint(b.x) * 0x8da6b343u ^ asuint(b.y) * 0xd8163841u) ^ asuint(c.x) * 0x9e3779b1u ^ asuint(c.y) * 0x85ebca77u);
 }
 
-//A window's roll in [0,1) for a salt: the lit state of each of its slots takes the slot's index, and the neon buzz
-//WINDOW_BUZZ_SALT, above any slot a window reaches (the index grows by one a hold of four minutes or more). The rolls
-//that need few bits - the rhythm, the restlessness, the lamp and the neon contrast - are cut from the seed's own bits
-//instead, since the seed is already a finished hash. A mix for each of them cost 0.11 ms on a screen of far facades
-//(Testbed, 3840 x 1600 at ssaa 2, four alternating pairs); cut from the seed, 0.02 in the day city and nothing in the neon.
-static const uint WINDOW_BUZZ_SALT = 0x7fffffffu;
-
+//A window's roll in [0,1) for a salt: the lit state of each of its slots takes the slot's index. The rolls that need
+//few bits - the rhythm, the restlessness, the lamp and the neon contrast - are cut from the seed's own bits instead,
+//since the seed is already a finished hash. A mix for each of them cost 0.11 ms on a screen of far facades (Testbed,
+//3840 x 1600 at ssaa 2, four alternating pairs); cut from the seed, 0.02 in the day city and nothing in the neon.
 float WindowRoll(uint seed, uint salt)
 {
     return HashUnit(HashSalt(seed, salt));
@@ -582,7 +573,6 @@ float4 CityShade(CityVSOutput input, out CityReflectInputs reflectInputs)
     }
 
     float3 lampColor = lamp;
-    float windowFlicker = 1.0;
     float3 signEmission = float3(0.0, 0.0, 0.0);
 
     //One tower is not the next. Real renders are mixed and painted and weathered per building, and once the
@@ -593,11 +583,11 @@ float4 CityShade(CityVSOutput input, out CityReflectInputs reflectInputs)
     //Neon night city, gated at runtime by CityNeon; both the Testbed and the map editor drive it (V cycles
     //to the neon scene in the editor too). The skyline runs on magenta and cyan, the pink-and-blue of a neon
     //street, with the odd off-colour tower; about one window in six sparks the opposite hue, a thin LED strip runs
-    //along one floor's slab edge on some towers in the contrast colour (NeonStrip, #1369), and a fraction of it all
-    //buzzes. Brightness sits over the glare threshold, so every lit pane blooms.
+    //along one floor's slab edge on some towers in the contrast colour (NeonStrip, #1369). Brightness sits
+    //over the glare threshold, so every lit pane blooms.
     //
     //A uniform branch, deliberately: CityNeon is 0 in the ordinary city — the DEFAULT scene — and this block
-    //is ~7 hashes of per-pixel work that the lerps below would throw away entirely at 0. A branch on a
+    //is ~6 hashes of per-pixel work that the lerps below would throw away entirely at 0. A branch on a
     //uniform is non-divergent (every pixel takes the same path) and there are no gradient ops inside, so it
     //is derivative-safe; the defaults above already hold the plain-city values for the else path.
     [branch]
@@ -615,14 +605,9 @@ float4 CityShade(CityVSOutput input, out CityReflectInputs reflectInputs)
         float strip = NeonStrip(buildingId, grid.y, count.y, cellPitch.y, footprint.y, fill.y, facadeY, posFromCenter.y,
             interior.y, vertical);
 
-        //A fraction of the windows buzz on and off, the way a tired neon tube does
-        float flickerId = WindowRoll(windowSeed, WINDOW_BUZZ_SALT);
-        float buzz = 0.55 + 0.45 * step(0.45, frac(CityWindowTime * (5.0 + flickerId * 9.0) + flickerId * 13.0));
-
         //Kept as lerps by CityNeon (not straight assignments), so a fractional CityNeon still blends exactly
         //as it did when this ran unconditionally
         lampColor = lerp(lamp, neonWindow, CityNeon);
-        windowFlicker = lerp(1.0, lerp(1.0, buzz, step(1.0 - WindowBuzzFraction, flickerId)), CityNeon);
         signEmission = strip * contrast * (CityWindowBrightness * 1.6) * CityNeon;
         facadeColor = lerp(facadeColor, FacadeNeonColor, CityNeon);
     }
@@ -731,7 +716,7 @@ float4 CityShade(CityVSOutput input, out CityReflectInputs reflectInputs)
 
     float4 shaded = ShadePixel(input.WorldPosition, shadingNormal, float4(0, 0, 0, 1), float4(facadeColor, 1), 1, cavity, surface);
 
-    shaded.rgb += coverage * lampColor * CityWindowBrightness * windowFlicker;
+    shaded.rgb += coverage * lampColor * CityWindowBrightness;
     shaded.rgb += signEmission;
 
     reflectInputs.Normal = worldNormal;
@@ -804,7 +789,7 @@ float4 CityFarPS(CityVSOutput input) : COLOR
     float3 facadeColor = FacadeColor * (1.0 + FacadeColorVariation * (BuildingRoll(buildingId, 1u) - 0.5) * 2.0);
     float3 signEmission = float3(0.0, 0.0, 0.0);
 
-    //The neon city's colours, as CityPS's own block draws them (no buzz: a tired tube is not seen from here)
+    //The neon city's colours, as CityPS's own block draws them
     [branch]
     if (CityNeon > 0.0)
     {
