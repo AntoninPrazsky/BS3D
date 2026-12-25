@@ -29,7 +29,7 @@ A locked desktop takes no keystrokes, a synthetic one lands in whichever window 
 - `colourcue=<none|motif|motif:N>` sets the colour cue (#737), the figure every colour carries painted beside its hue. Without the argument every style but the lava draws its own figure set (the lava draws none) (`motif`, also `a`, `on` or `style`); `none` draws no figure, the look the balls had before; `motif:N` (1 to 4, or `figures`, `emblems`, `lines`, `spots`) puts set N on every style for a comparison ("The colour cue" in `docs/rendering/ball-styles.md`).
 - `tomenu=<s>` leaves the level for the main menu at that wall-clock second with the session **kept**, as the pause's Main Menu does; on `shot=`'s clock: `level=32 tomenu=20 shot=16,26,32`.
 - `detonate=<t1,t2,…>` sets off the lowest reachable bomb at those seconds (#389), answered as a real blast; it changes play, like `wildcard=`.
-- `wind=<scale>` multiplies the air's push on the hanging cluster (#95): 0 is still, 1 the table in `Game/SceneWind.cs`; none below the High tier (`QualityPreset.ClusterWind`).
+- `wind=<scale>` hangs every level in a wind no player's session has (#95, #1427), on any tier: 1 the table in `Game/SceneWind.cs`, 2 twice that, 0 still air, as without the word. It changes play, so the attempt sends nothing online ([Wind](../game-session/physics-in-the-game.md#wind-95)).
 - `seed=<n>` pins the session's generator (#582: the magazine's deal, the transmute, the drop cinematic's and chapter intro's rolls). Each level prints `[session] seed N`, so `level=<the level> seed=<N>` replays a report's queue.
 
 ## Testing the front end by keys

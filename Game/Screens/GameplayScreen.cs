@@ -365,8 +365,9 @@ namespace BS3D.Screens
 
         private float _physicsAccumulator;
 
-        //The air over this level's scene and the play clock it gusts on (#95). The clock counts fixed steps, so it stops
-        //with the world under a pause and a retry meets the same gusts in the same order; both are set in BuildPhysicsWorld.
+        //The air wind= hangs this level in, None in every player's session (#1427), and the play clock it gusts on (#95). The
+        //clock counts fixed steps, so it stops with the world under a pause and a retry meets the same gusts in the same order;
+        //both are set in BuildPhysicsWorld.
         private Prazsky.BS3D.Physics.WindField _wind;
         private float _windClock;
 

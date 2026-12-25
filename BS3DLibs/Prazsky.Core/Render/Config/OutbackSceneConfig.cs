@@ -259,9 +259,9 @@ namespace Prazsky.Core.Render
         public float HorizonHazeDistance { get; set; } = 1000f;
 
         /// <summary>
-        /// The wind, a direction in the XZ plane: the heading the hanging cluster sways along (<c>SceneWind</c>). Nothing on
-        /// the plain blows, and nothing in its air moves: the heat shimmer it once leaned crept over the plain as a pale fog
-        /// (#1123).
+        /// The wind, a direction in the XZ plane: the heading of the testing wind on the hanging cluster (the Game's
+        /// <c>SceneWind</c>), which no player's session has, and of nothing else. Nothing on the plain blows, and nothing in its
+        /// air moves: the heat shimmer it once leaned crept over the plain as a pale fog (#1123).
         /// </summary>
         public Vec2 Wind { get; set; } = new(0.91f, 0.41f);
     }

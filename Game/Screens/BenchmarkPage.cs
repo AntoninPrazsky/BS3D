@@ -5,6 +5,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Myra.Graphics2D.UI;
 using Prazsky.BS3D.GameStructure;
 using Prazsky.BS3D.Levels;
+using Prazsky.BS3D.Physics;
 using Prazsky.Core.Render;
 using System;
 using System.Diagnostics;
@@ -701,7 +702,7 @@ namespace BS3D.Screens
                 Level level = Level.Load(path);
                 SceneKind scene = level.Scene ?? SceneKind.City;
                 Game.TryGetSceneSolids(scene, out SceneSolids solids);
-                _physics = new PhysicsBench(new BallsMap(level.Map), SceneWind.For(scene, null), solids: solids);
+                _physics = new PhysicsBench(new BallsMap(level.Map), WindField.None, solids: solids);
                 _physicsBalls = _physics.Balls;
                 _phase = Phase.Physics;
                 BeginPart("PHYSICS", SEGMENTS.Length + 2, "real time", PhysicsBench.STEP_BUDGET_MILLISECONDS);

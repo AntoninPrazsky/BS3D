@@ -26,7 +26,7 @@ namespace BS3D.Tests
             foreach (var ball in new BallsMap(level.Map).GetStaticBallsArray())
                 if (ball != null) expected++;
 
-            using PhysicsBench bench = new(new BallsMap(level.Map), new WindField(new System.Numerics.Vector2(0.87f, 0.5f), 0.05f));
+            using PhysicsBench bench = new(new BallsMap(level.Map), WindField.None);
             Assert.Equal(expected, bench.Balls);
 
             //No time, no step
@@ -45,6 +45,10 @@ namespace BS3D.Tests
             Assert.Equal(PhysicsBench.STEPS, s.Frames);
             Assert.Equal(PhysicsBench.WARMUP_STEPS, first.Frames);
             Assert.True(s.Median > 0f && s.Median <= s.P99 && s.P99 <= s.Worst);
+
+            //With no wind to keep it awake (#1427) the cluster has to swing for the whole of the segment by itself: asleep it
+            //would be skipped by the solver and the figures would be of nothing
+            Assert.True(bench.AwakeBodies >= bench.Balls, $"only {bench.AwakeBodies} of {bench.Balls} balls were still stepped at the end");
             _output.WriteLine(string.Create(CultureInfo.InvariantCulture,
                 $"{PhysicsBench.LEVEL}: {bench.Balls} balls, {slices} slices, median {s.Median:0.000} ms, p99 {s.P99:0.000}, worst {s.Worst:0.00}, {PhysicsBench.TimeShare(s.Median) * 100f:0.0} % of every frame; warm-up worst {first.Worst:0.0} ms"));
         }

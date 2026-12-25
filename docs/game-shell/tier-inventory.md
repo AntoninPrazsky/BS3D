@@ -4,7 +4,7 @@ Part of [The game: shell](../game-shell.md). The preset table and how a tier is 
 
 A tier is one value (`BS3DGame._quality`), one row of `QualityPreset.Presets` and one derived rule, `QualityLevels.DropsSceneDetail` (`Low` and `Potato`); `BS3DGame.ApplyQuality` writes them out. **Potato is not a lower row but another renderer**, chosen when the process starts (`BS3DGame.PotatoPath`): it has no shadows, no glare and none of the other passes of `PostProcessPipeline`, and draws the scenes in its own simplified form (`PotatoBackdrop.For`). A phone starts at `Medium` and has no `Ultra`, its `High` runs without supersampling and without what is marked *not on a phone*, and no tier of it takes multisamples (`PhoneTiers`, `GraphicsSupport`). **A change to what a tier draws changes this table in the same commit.**
 
-In three steps of the desktop: `Medium` adds to `Low` the full scene programs, the sun's shadows, the country out to the horizon, tufts and leaves, the glass ceiling's refraction, motion blur and window frames; `High` adds supersampling, the fine models and planting, the meadow's insects, clouds as volumes, the cities' window reflections, worn metal and the wind on the cluster; `Ultra` adds only a shadow map twice the size and detailed trees farther from the lens.
+In three steps of the desktop: `Medium` adds to `Low` the full scene programs, the sun's shadows, the country out to the horizon, tufts and leaves, the glass ceiling's refraction, motion blur and window frames; `High` adds supersampling, the fine models and planting, the meadow's insects, clouds as volumes, the cities' window reflections and worn metal; `Ultra` adds only a shadow map twice the size and detailed trees farther from the lens.
 
 ## The switches
 
@@ -22,7 +22,6 @@ A dash in the Potato column: the switch draws nothing on that path.
 | `ShadowMapScale` | – | no map | 1 | 1 | 2 | multiplies the shadow map | `BS3DGame.ApplyQuality` |
 | `CeilingRefraction` | – | no | yes | yes | yes | the glass ceiling bends what is behind it | `BS3DGame.RefractsCeiling` |
 | `MotionBlur` | – | no | yes | yes | yes | motion blur; the player can turn it off | `BS3DGame.MotionBlurActive` |
-| `ClusterWind` | – | no | no | yes | yes | the wind sways the cluster | `BS3DGame.ClusterWindEnabled` |
 | `CityReflections` | – | no | no | yes (not on a phone) | yes | windows mirror the towers across the street | `BS3DGame.ApplyQuality` |
 | `HorizonShimmer` | – | no | no | yes (not on a phone) | yes | heat shimmer on the horizon (Outback) | `BS3DGame.ApplyQuality` |
 | `MetalWear` | – | no | no | yes (not on a phone) | yes | wear on the cannon and on the net's projectors | `BS3DGame.MetalWorn` |
@@ -195,7 +194,6 @@ This holds in every scene unless a scene's table says otherwise.
 | **BALLS:** materials and relief | one glossy ball per style, coarser mesh | full | full | full, relief finest under 2× resolution | as High | `InstancedModelRenderer.PotatoKindLookFor`, `BS3DGame.LoadContent` |
 | back wall of a transparent ball | no | yes | yes | yes | yes | `BallRenderSet.DrawShell` |
 | look of the special balls | simplified | yes | yes | yes | yes | `InstancedModelRenderer.PotatoKindLookFor` |
-| the cluster sways in the wind | no | no | no | yes | yes | `BS3DGame.ClusterWindEnabled`, `GameplayScreen.BuildPhysicsWorld` |
 | balls fade when they sink or fall away | no | yes | yes | yes | yes | `BS3DGame.BeginSceneDraw` |
 | **SCENERY:** the scene round the arena | simplified in 14 scenes, none in 7 | yes | yes | yes | yes | `PotatoBackdrop.For` |
 | far country out to the horizon | not from this code | no (Outback only) | yes | yes | yes | `FarField.FarRingDrawn` |
@@ -216,8 +214,6 @@ This holds in every scene unless a scene's table says otherwise.
 | Help: a ball partly outside its frame | left out | clipped | clipped | clipped | clipped | `HelpPage.TryPlaceBall` |
 
 The same on every tier, Potato included (there sometimes by a program of its own): the island's shape per scene, the glass funnel and the shaft, the ceiling's cables and winches, the colour cue on the balls, the wave and the pulse through the cluster, the shots' trails, the aim beam, the crosshair, the blasts, the wormhole, confetti and the cup.
-
-**The wind is a difference of play, not only of look** (`High` and `Ultra`, `SceneWind.Strength`): of the campaign's scenes Meadow, Desert, Mountains, Aurora and Neon City push the cluster, Cavern and Big Top have no air. It is read when a level is built, so a tier changed during a level takes effect from the next one.
 
 **Scenes with one sample a pixel even at High:** Space (but for the stars), Dream, Cavern and Big Top (`SceneRenderer.DrawEnvironmentOpaque`), so `Medium` and `High` differ less there than elsewhere.
 
