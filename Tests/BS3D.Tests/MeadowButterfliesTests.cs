@@ -38,7 +38,7 @@ namespace BS3D.Tests
         [Fact]
         public void TheCellsHoldEveryButterflyThatCouldShow()
         {
-            Assert.Contains("float2 cell = ButterflyOrigin + input.Cell;", Butterflies);
+            Assert.Contains("float2 cell = ButterflyOrigin + offset;", Butterflies);
             Assert.Contains("float2 home = (cell + float2(HashBits(seed, 10u, 8u), HashBits(seed, 18u, 8u))) * BUTTERFLY_CELL;", Butterflies);
             Assert.Contains("float range = distance(CameraPosition, float3(home.x, CoarseGridHeight(home), home.y));", Butterflies);
             Match fade = Regex.Match(Butterflies, @"float size = \(1\.0 - smoothstep\(([\d.]+) \* BUTTERFLY_FAR, ([\d.]+ \* )?BUTTERFLY_FAR, range\)\)");
@@ -156,17 +156,18 @@ namespace BS3D.Tests
         }
 
         /// <summary>
-        /// The butterflies are High and Ultra's, as the blades are: drawn only with the finer meshes and the field's full program,
-        /// compiled out of the effect on OpenGL ES (<c>MeadowBladesTests</c> hold the include). Seen to fail with the finer meshes'
-        /// gate taken out.
+        /// The butterflies are drawn on the tiers that have insects (#1421, <see cref="MeadowInsects.ModelFor"/>, which
+        /// <c>MeadowInsectsTests</c> hold), compiled out of the effect on OpenGL ES
+        /// (<c>MeadowBladesTests</c> hold the include). Seen to
+        /// fail with that gate taken out.
         /// </summary>
         [Fact]
-        public void OnlyTheFinerTiersDrawTheButterflies()
+        public void OnlyTheTiersWithInsectsDrawTheButterflies()
         {
             string backdrop = Repository.Code(Repository.CoreSource("MeadowBackdrop.cs"));
             Match gate = Regex.Match(backdrop, @"private bool DrawsButterflies =>([^;]+);");
             Assert.True(gate.Success, "MeadowBackdrop has no DrawsButterflies");
-            foreach (string term in new[] { "_butterflies != null", "Services.FineMeshes", "_sceneDetail > 0.5f", "MeadowLayer.Butterflies" })
+            foreach (string term in new[] { "_butterflies != null", "InsectModel != MeadowInsectModel.None", "MeadowLayer.Butterflies" })
                 Assert.Contains(term, gate.Groups[1].Value);
         }
     }

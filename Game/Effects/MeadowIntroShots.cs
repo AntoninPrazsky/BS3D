@@ -37,7 +37,7 @@ namespace BS3D.Effects
     /// <para>
     /// <b>The fourth shot is still, low and close by the pond, and which one it is goes by what the tier draws</b> (#1406, the
     /// owner: "replace the close-up of the bench with a close-up of the butterflies and bumblebees by the pond", and below
-    /// High "a shot of the pond itself"). Where the meadow draws its insects (High and Ultra,
+    /// High "a shot of the pond itself"). Where the meadow draws its detailed insects (High and Ultra,
     /// <see cref="SceneRenderer.MeadowDrawsInsects"/>) it is <see cref="Insects"/>: the group gathered at four flowers on the
     /// bank for these three seconds (<see cref="MeadowPosy"/>), the water behind them. Elsewhere it is <see cref="Pond"/>, across
     /// the water from the arena's bank to the willows; the Potato path flies no prologue in any scene (#789), so neither.

@@ -37,7 +37,7 @@ namespace BS3D.Tests
         public void TheyLiveInTheFlowersOwnCells()
         {
             Assert.Equal(MeadowFlowers.FAR, MeadowBees.BEE_FAR);
-            Assert.Contains("float2 home = BeeOrigin + input.Cell;", Bees);
+            Assert.Contains("float2 home = BeeOrigin + offset;", Bees);
             Assert.Contains("MeadowFlower own = MeadowFlowerIn(home);", Bees);
             Assert.Contains("float2 ownRoot = (home + own.centre) * FlowerSpacing;", Bees);
             Assert.Contains("float range = distance(CameraPosition, float3(ownRoot.x, ownGround, ownRoot.y));", Bees);
@@ -79,9 +79,11 @@ namespace BS3D.Tests
                 Assert.True(Math.Abs(step / (double)(1 << bits) - 1.0 / 3.0) < 0.025,
                     $"a cell pick of {bits} bits takes the steps {steps[0]}:{steps[1]}:{steps[2]}");
             Assert.True(2 * stride + 2 * bits <= 32 && stride >= 2 * bits, $"three tries of {bits} bits a step at {stride} apart do not fit the hash's 32");
-            Assert.Contains("bool stands = MeadowFlowerStands(root, reach, ground);", Bees);
-            Assert.Contains("if (flower.present > 0.5 && stands && BeeRoams(root)) return flower;", Bees);
-            Assert.Contains("root = (home + own.centre) * FlowerSpacing;", Bees);
+            Assert.Contains("bool stands = MeadowFlowerStands(at, flower.size * FlowerSpacing, unread);", Bees);
+            Assert.Contains("float2 chosen = home;", Bees);
+            Assert.Matches(@"if \(flower\.present > 0\.5 && stands && BeeRoams\(at\)\)\s*\{\s*chosen = cell;\s*break;\s*\}", Bees);
+            Assert.Contains("MeadowFlower flower = MeadowFlowerIn(chosen);", Bees);
+            Assert.Contains("root = (chosen + flower.centre) * FlowerSpacing;", Bees);
         }
 
         /// <summary>
@@ -153,10 +155,9 @@ namespace BS3D.Tests
 
             //The flight: from this call's flower at the stay's end to the next call's at its start, both lifted whole
             Assert.Contains("MeadowFlower flowerA = BeeVisit(home, seed, visit, rootA, reachA, groundA, callA);", Bees);
-            Assert.Contains("MeadowFlower flowerB = BeeVisit(home, seed, visit + 1.0, rootB, reachB, groundB, callB);", Bees);
-            Assert.Contains("float3 from = BeeOnFlower(flowerA, rootA, reachA, groundA, callA, stay, radius, tangent, faceA);", Bees);
-            Assert.Contains("float3 to = BeeOnFlower(flowerB, rootB, reachB, groundB, callB, 0.0, radius, tangent, faceB);", Bees);
-            Assert.Contains("from += faceA * BEE_OVER;", Bees);
+            Assert.Contains("float3 landed = BeeOnFlower(flowerA, rootA, reachA, groundA, callA, min(into, stay), radius, tangent, face);", Bees);
+            Assert.Contains("float3 to = BeeOnFlower(flowerB, rootB, reachB, groundB, callB, 0.0, radius, unread, faceB);", Bees);
+            Assert.Contains("float3 from = landed + face * BEE_OVER;", Bees);
             Assert.Contains("to += faceB * BEE_OVER;", Bees);
             Assert.Contains("float s = (into - stay) / BEE_FLIGHT;", Bees);
             Assert.Contains("centre = lerp(from, to, smoothstep(0.0, 1.0, s)) + float3(0.0, BEE_ARC * span * sin(3.14159265 * s), 0.0)", Bees);
@@ -185,9 +186,11 @@ namespace BS3D.Tests
         public void TheNoseTurnsOnlyInItsHovers()
         {
             Assert.Contains("bool leaving = into > 0.5 * stay;", Bees);
-            Assert.Contains("BeeVisit(home, seed, leaving ? visit + 1.0 : visit - 1.0, rootC, reachC, groundC, callC);", Bees);
-            Assert.Contains("float2 way = leaving ? rootC - rootA : rootA - rootC;", Bees);
-            Assert.Contains("float flown = atan2(way.y, way.x + 1e-6);", Bees);
+            Assert.Contains("MeadowFlower flowerB = BeeVisit(home, seed, leaving ? visit + 1.0 : visit - 1.0, rootB, reachB, groundB, callB);", Bees);
+            Assert.Contains("float2 way = leaving ? rootB - rootA : rootA - rootB;", Bees);
+            Assert.Contains("float flown = BeeCourse(way);", Bees);
+            //A call may be the flower it is on: a way of nothing but rounding has no angle of its own to turn onto
+            Assert.Contains("return dot(way, way) > 1e-4 ? atan2(way.y, way.x) : 0.0;", Bees);
             Assert.Contains("float turned = leaving ? smoothstep(stay - BEE_HOVER, stay, into) : 1.0 - smoothstep(0.0, BEE_HOVER, into);", Bees);
             Assert.Contains("float yaw = BeeTurn(crawl, flown, turned);", Bees);
             Assert.Contains("by -= 6.2831853 * round(by / 6.2831853);", Bees);
@@ -197,7 +200,7 @@ namespace BS3D.Tests
 
             //In flight, the way it flies, as the hovers end and start
             Assert.Contains("float2 way = rootB - rootA;", Bees);
-            Assert.Contains("float yaw = atan2(way.y, way.x + 1e-6);", Bees);
+            Assert.Contains("float yaw = BeeCourse(way);", Bees);
             Assert.Contains("axis = heading * cos(BEE_PITCH) + float3(0.0, sin(BEE_PITCH), 0.0);", Bees);
             Assert.Contains("up = float3(0.0, 1.0, 0.0);", Bees);
 
@@ -245,17 +248,18 @@ namespace BS3D.Tests
         }
 
         /// <summary>
-        /// The bees are High and Ultra's, as the blades are: drawn only with the finer meshes and the field's full program,
-        /// compiled out of the effect on OpenGL ES (<c>MeadowBladesTests</c> hold the include), drawn under that gate and
-        /// disposed with the backdrop. Seen to fail with the finer meshes' gate taken out.
+        /// The bees are drawn on the tiers that have insects (#1421, <see cref="MeadowInsects.ModelFor"/>, which
+        /// <c>MeadowInsectsTests</c> hold), drawn under that gate and
+        /// disposed with the backdrop. Seen to
+        /// fail with that gate taken out.
         /// </summary>
         [Fact]
-        public void OnlyTheFinerTiersDrawTheBees()
+        public void OnlyTheTiersWithInsectsDrawTheBees()
         {
             string backdrop = Repository.Code(Repository.CoreSource("MeadowBackdrop.cs"));
             Match gate = Regex.Match(backdrop, @"private bool DrawsBees =>([^;]+);");
             Assert.True(gate.Success, "MeadowBackdrop has no DrawsBees");
-            foreach (string term in new[] { "_bees != null", "Services.FineMeshes", "_sceneDetail > 0.5f", "MeadowLayer.Bees" })
+            foreach (string term in new[] { "_bees != null", "InsectModel != MeadowInsectModel.None", "MeadowLayer.Bees" })
                 Assert.Contains(term, gate.Groups[1].Value);
             Assert.Contains("bees = DrawsBees;", backdrop);
             Assert.Contains("if (bees) _bees.Draw(_graphicsDevice, lens, ground);", backdrop);

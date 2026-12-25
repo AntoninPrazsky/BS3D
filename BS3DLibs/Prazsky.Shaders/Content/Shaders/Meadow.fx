@@ -79,7 +79,7 @@ float4 ShadeFrame;           //xy the world XZ of the map's corner, z one over i
 //where none is drawn: below High, and on OpenGL ES, which has no blades), y how far from the lens they end, z how far the
 //first ring keeps all its blades
 float4 BladeSward;
-//The flowers standing up (#1340, MeadowFlowers): x 1 while they are drawn (High and Ultra; on OpenGL ES never), y how far
+//The flowers standing up (#1340, MeadowFlowers): x 1 while they are drawn (Medium, High and Ultra; on OpenGL ES never), y how far
 //from the lens one stands whole, z where its head lies down on its paint, which the field draws only from there out, and w
 //where it is gone
 float4 FlowerStand;
@@ -369,6 +369,7 @@ float4 MeadowBedPS(CarvedVertexOutput input) : COLOR
 #include "Meadow/Butterflies.fxh"
 #include "Meadow/Dragonflies.fxh"
 #include "Meadow/Bees.fxh"
+#include "Meadow/InsectDetail.fxh"
 #endif
 
 technique Meadow

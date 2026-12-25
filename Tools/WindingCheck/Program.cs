@@ -219,6 +219,11 @@ namespace BS3D.Tools.WindingCheck
             yield return ("SavannaScatter", () => new SavannaScatter(d, new SavannaSceneConfig(), (x, z) => 0f,
                 Array.Empty<ScatterSpacing.Footprint>()));
             yield return ("MeadowScatter", () => new MeadowScatter(d, new MeadowSceneConfig(), MeadowScatter.DEFAULT_SEED));
+            //High and Ultra's bumblebee and butterfly (#1421), their wings apart from their bodies
+            yield return ("MeadowInsectMesh.BeeBody", () => MeadowInsectMesh.BeeBody().Upload(d));
+            yield return ("MeadowInsectMesh.BeeWings", () => MeadowInsectMesh.BeeWings().Upload(d));
+            yield return ("MeadowInsectMesh.ButterflyBody", () => MeadowInsectMesh.ButterflyBody().Upload(d));
+            yield return ("MeadowInsectMesh.ButterflyWings", () => MeadowInsectMesh.ButterflyWings().Upload(d));
             yield return ("VolcanoPlanting", () => new VolcanoPlanting(d, (x, z) => 0f, (x, z) => false,
                 new[] { (new Vector3(80f, 0f, 0f), 6f, 4f) }, 6795));
             //The land past the volcano's field (#748): its snags, rubble, woods and village, planted on the real mirror so the

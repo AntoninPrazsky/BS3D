@@ -367,7 +367,7 @@ float StandingGround(float2 root, out float bare, out float sunk)
     return ground;
 }
 
-//WHERE A BIG FLOWER STANDS UP near the lens on High and Ultra (#1340, Flowers.fxh), and the ground it stands on: not on the
+//WHERE A BIG FLOWER STANDS UP near the lens on Medium, High and Ultra (#1340, Flowers.fxh), and the ground it stands on: not on the
 //island's bank, the path and its verge, the tree's worn patch, the cut, the water or a bank too steep, each read at its root.
 //ONE TEST FOR THE TWO: the field takes away near the lens the paint of exactly the flowers that stand and keeps the rest's,
 //where a flower refused by one test and its paint taken by another went missing to the hand-over's end and came back there
@@ -470,7 +470,7 @@ float4 MeadowField(float3 worldPosition, float3 worldNormal, float4 carve, bool 
     //the horizon - over the hills, uphill.
     present *= 1.0 - flowerless;
 
-    //Where the flower stands up near the lens on High and Ultra (Flowers.fxh) its paint is not drawn under it, until its head
+    //Where the flower stands up near the lens (Flowers.fxh) its paint is not drawn under it, until its head
     //lies down on it (FlowerStand.z), where the two are one: by the same test of where it stands (MeadowFlowerStands), so no
     //flower is both or neither. Its distance is to its root at this pixel's height, not its ground's as the one standing
     //measures it: the two differ by a sliver at FlowerStand.z, where it lies flat on its paint either way, and the ground

@@ -207,17 +207,18 @@ namespace BS3D.Tests
         }
 
         /// <summary>
-        /// The flowers are High and Ultra's, as the blades are: drawn only with the finer meshes and the field's full program,
-        /// compiled out of the effect on OpenGL ES (<c>MeadowBladesTests</c> hold the include), and the field told to stop
-        /// painting under them only while they are drawn. Seen to fail with the finer meshes' gate taken out.
+        /// The flowers are drawn on the tiers that have insects (#1421, <see cref="MeadowInsects.ModelFor"/>, which
+        /// <c>MeadowInsectsTests</c> hold), and the field told to stop
+        /// painting under them only while they are drawn. Seen to
+        /// fail with that gate taken out.
         /// </summary>
         [Fact]
-        public void OnlyTheFinerTiersDrawTheFlowers()
+        public void OnlyTheTiersWithInsectsDrawTheFlowers()
         {
             string backdrop = Repository.Code(Repository.CoreSource("MeadowBackdrop.cs"));
             Match gate = Regex.Match(backdrop, @"private bool DrawsFlowers =>([^;]+);");
             Assert.True(gate.Success, "MeadowBackdrop has no DrawsFlowers");
-            foreach (string term in new[] { "_flowers != null", "Services.FineMeshes", "_sceneDetail > 0.5f", "MeadowLayer.Flowers" })
+            foreach (string term in new[] { "_flowers != null", "InsectModel != MeadowInsectModel.None", "MeadowLayer.Flowers" })
                 Assert.Contains(term, gate.Groups[1].Value);
             Assert.Contains("if (FlowerStand.x > 0.0 && present > 0.0 && radius < 1.45 * size + aa", Surface);
             Assert.Contains("float contact = present * resolvable * (1.0 - smoothstep(petalEdge, petalEdge * 1.45, radius));", Surface);

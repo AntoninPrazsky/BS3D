@@ -630,8 +630,9 @@ namespace Prazsky.Core.Render
         /// </summary>
         public MeadowFigures MeadowFigures => _meadow.Figures;
 
-        /// <summary>Whether the meadow draws its butterflies and bees on this tier (High and Ultra, and never on OpenGL ES): the
-        /// chapter intro has a close shot of them only where it does (#1406).</summary>
+        /// <summary>Whether the meadow draws its detailed butterflies and bees on this tier (High and Ultra, and never on
+        /// OpenGL ES): the chapter intro has a close shot of them only where it does (#1406), the simple ones of Medium being drawn
+        /// for a lens farther off (#1421).</summary>
         public bool MeadowDrawsInsects => _meadow.DrawsInsects;
 
         /// <summary>

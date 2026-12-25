@@ -297,7 +297,7 @@ namespace BS3D.Tests
                 "float a2 = w2 * t + 6.2831853 * HashBits(seed2, 18u, 6u);",
                 "if (gathered) at = home + (at - home) * GATHER_LOOP;",
                 "+ 0.35 * sin((0.7 + 0.4 * HashBits(seed4, 0u, 8u)) * t + 6.2831853 * HashBits(seed4, 8u, 8u));",
-                "output.Local.w = floor(HashBits(seed3, 24u, 8u) * 2.999);",
+                "output.kind = floor(HashBits(seed3, 24u, 8u) * 2.999);",
             })
                 Assert.Contains(line, Butterflies);
 
@@ -307,7 +307,7 @@ namespace BS3D.Tests
                 "HASH seed2 = HashSalt(seed, 2u);",
                 "call = HashSalt(seed, HASH_SALT(visit + 8.0));",
                 "return InsectGather.z <= 0.0 || distance(root, InsectGather.xy) < InsectGather.z;",
-                "if (flower.present > 0.5 && stands && BeeRoams(root)) return flower;",
+                "if (flower.present > 0.5 && stands && BeeRoams(at))",
                 "if (!gathered && HashBits(seed, 0u, 10u) > BEE_SHARE) return output;",
                 "if (!BeeRoams(ownRoot)) return output;",
                 "float clock = (gathered ? InsectGather.w : MeadowTime) + period * HashBits(seed2, 6u, 8u);",
@@ -327,7 +327,7 @@ namespace BS3D.Tests
             Assert.Matches(@"if \(Vector2\.Distance\(new Vector2\(lens\.X, lens\.Z\), MeadowPosy\.CENTRE\) <= MeadowPosy\.LENS_WITHIN\)\s*\{[^}]*return _gatherBound = true;\s*\}\s*_insectCue = null;", backdrop);
             Assert.Contains("if (_gatherBound) _insectGatherParam?.SetValue(Vector4.Zero);", backdrop);
             Assert.Contains("if (butterflies && gathered) _butterflies.DrawGathered(_graphicsDevice);", backdrop);
-            Assert.Contains("public bool DrawsInsects => DrawsButterflies && DrawsBees && DrawsFlowers;", backdrop);
+            Assert.Contains("public bool DrawsInsects => InsectModel == MeadowInsectModel.Detailed && DrawsButterflies && DrawsBees && DrawsFlowers;", backdrop);
 
             foreach (float drift in new[] { -1f, 1f })
                 for (int pose = 0; pose <= POSES; pose++)
