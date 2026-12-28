@@ -86,9 +86,13 @@ namespace BS3D.Effects
             {
                 Range(mountain, Ground, fieldOfView, random),
                 Pass(Ground, fieldOfView, random),
-                Summit(Ground, fieldOfView, sun, random),
+                Summit(Ground, fieldOfView, AgainstTheSun(scenes.FineMeshes, sun), random),
             };
         }
+
+        /// <summary>The sun the summit's shot is flown against, on High and Ultra alone. ⚠ Below them there are no shafts and the
+        /// flat deck hides the disc, so against the sun the summit was a black shape with the coarse grid's cut tip.</summary>
+        internal static Vector3? AgainstTheSun(bool fineMeshes, Vector3? sun) => fineMeshes ? sun : null;
 
         /// <summary>The establishing view: across the island at the range on the basin's far side.</summary>
         internal static IntroShot Range(MountainSceneConfig mountain, Func<float, float, float> ground, float fieldOfView, Random random)

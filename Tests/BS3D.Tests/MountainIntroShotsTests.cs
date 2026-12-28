@@ -128,6 +128,19 @@ namespace BS3D.Tests
             }
         }
 
+        /// <summary>
+        /// Only the tiers that draw the shafts fly the shot against the sun; Low and Medium keep the arena's side. Fails with the
+        /// sun handed on whatever the tier, and with the reel's call past the rule.
+        /// </summary>
+        [Fact]
+        public void Only_the_finer_tiers_fly_the_summit_against_the_sun()
+        {
+            Assert.Equal(Sun, MountainIntroShots.AgainstTheSun(true, Sun));
+            Assert.Null(MountainIntroShots.AgainstTheSun(false, Sun));
+            Assert.Contains("Summit(Ground, fieldOfView, AgainstTheSun(scenes.FineMeshes, sun), random)",
+                Repository.Code("Game", "Effects", "MountainIntroShots.cs"));
+        }
+
         private static Vector3 Lowered(Vector3 direction, float degrees)
         {
             float elevation = MathF.Asin(direction.Y) - MathHelper.ToRadians(degrees);

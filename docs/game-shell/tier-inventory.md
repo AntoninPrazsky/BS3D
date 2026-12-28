@@ -99,6 +99,7 @@ The same on every tier: where the sun stands, behind the cluster as a level open
 | sun shadows | no | no | map of at most 2048 | as authored | authored × 2 | `SceneRenderer.DrawShadowMaps` |
 | glints of the sun in the ice balls | no | yes | yes | yes | yes | `BallRenderSet.ApplyScene` |
 | the sun's shafts past the ridges and the cluster | no | no | no | yes (not on a phone) | yes | `MountainBackdrop.DrawsShafts` |
+| **INTRO:** the summit seen against the sun | no scene shots play | from the arena's side | from the arena's side | yes | yes | `MountainIntroShots.AgainstTheSun` |
 | **SKY:** falling snow | no | yes | yes | yes | yes | `MountainBackdrop.DrawOverlays` |
 | clouds | flat deck | flat deck | flat deck | volumes (not on a phone) | volumes | `BS3DGame.CloudVolumesShown` |
 | the sun's disc and cloud shadows | no | yes | yes | yes | yes | `BS3DGame.BeginSceneDraw` |
