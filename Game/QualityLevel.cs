@@ -96,6 +96,12 @@ namespace BS3D
     /// is a load no session has. <c>TierNeverPlaysTests</c> holds the one that was here, a wind on the hanging cluster.
     /// </para>
     /// <para>
+    /// One reading by the simulation is allowed, because it is not play: the scenery's outline round the island
+    /// (<c>SceneColliders</c>) follows what the tier draws, so that a ball which has left the island lands on what is seen
+    /// (#1344), and <see cref="FineMeshes"/> picks which of the forest's trees stand in it. A shot out there is already a miss
+    /// and never attaches (<c>IslandArea</c>, #1441), so the outline decides where a lost ball comes to rest and nothing else.
+    /// </para>
+    /// <para>
     /// <b>⚠ ONE THING A TIER MAY NEVER TURN DOWN: THE RESOLUTION.</b> The scene is always drawn at the
     /// display's native size, and a tier lowers <i>what is drawn</i> — a specular highlight may go, a relief
     /// octave may go, a scene's own extras may go — never how many pixels it is drawn into. That is the

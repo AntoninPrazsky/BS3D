@@ -20,6 +20,22 @@ Pravidla:
 
 ---
 
+## 2026-12-28 — #1431 celé skladby místo smyček, krok 1 k poslechu — desktop (RDT-PC), Claude Code
+
+- Hotovo bez změny repozitáře: 70 celých skladeb z `masters-1364`, dvě kopie hry se spouštěči a tabulka v `C:\Users\panrd\AI\output\whole-pieces-1431`; stránka k poslechu (10 nahrávek, databáze `odpovedi`) https://claude.ai/artifact/Cm6vautLorE5zfxRDe57Ea na osobním účtu. Issue má `owner-decision`.
+- Zjištění: 12 ze 70 renderů je na 240 s utnutých uprostřed hraní; při návratu na začátek má 22 celých skladeb skok větší než okolí (`neon-electro` 32 % plné škály) a `MusicBake --shipped` z nich odmítne jen tři. Mediány v popisu issue neplatí: smyčka uřízne 38 s ze začátku a 52 s z konce.
+- ⚠ U sidecaru s `recut` jsou pozice v `loop_log` relativní k `recut.from_seconds`.
+- ⚠ Stránka s databází: `set` přepisuje celý dokument, takže se nic nezapisuje, dokud se nepřečte, co je uložené.
+- Otevřené: rozhodnutí majitele; krok 2 až po něm.
+
+## 2026-12-28 — #400 #1413 kontrola sloučení 20.–25. 12. (průchod 25) — desktop (RDT-PC), Claude Code
+
+- Patnáct sloučení bez nezávislého čtení (#1434, #1424, #1441, #1411, #1436, #1427, #1423, #1432, #1433, #1413, #1417, #1440, úvodní pružina #1389) prošli tři čtenáři a tři ověřovatelé: chyba v chování hry žádná.
+- Na mainu (`1baf080d`): tři komentáře uvedené na pravdu (pravidlo o úrovních v `QualityLevel` jmenuje obrys scenérie, dva seznamy scén s vlastní oblohou odkazují na `SkyDome.SceneDefault`) a `ClusterStartSwingTests` už nepočítá Whirligig dvakrát.
+- ⚠ `Tools/game-smoke.ps1` nikde neověřuje, že výstřel padl, a `fire=` běží jen v aktivním okně: řeší se ve větvi `1413-smoke-proves-a-shot`.
+- Ponecháno: `warp` není v `PlayChangingWords` (hráči nepomáhá).
+- Otevřené: obrys písma na stránce výsledku roste jen doprava a dolů (FontStashSharp, od #521); čeká na otázku majiteli se snímky před a po.
+
 ## 2026-12-25 — #1434 úvod Pouště ukazuje pyramidy hned a z větší dálky — GTX 1650 SUPER (MININT-T7HRUO8), Claude Code
 
 - Hotovo a na mainu (`d6b2fb79`), čeká na oko: první záběr úvodu má pyramidy v dálce vedle ostrova, pohled na ně je z 590 až 570 jednotek širším objektivem, obě celé.
