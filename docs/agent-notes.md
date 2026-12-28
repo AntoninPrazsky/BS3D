@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-28 — #1103 #1442 kontrola Ultra 3840×1500 po paprscích, test vzhledu paprsků — desktop (RDT-PC), Claude Code
+
+- Měření (komentář na #1103): deset levelů sedmi scén na Ultra při 3840 × 1500 vychází 4,4 až 8,8 ms proti hranici 13,33 ms. Od sestavení z 18. 12. (`98e2ef2a`) nejvíc +0,16 ms (Anchor, Aurora), Hory +0,09 až +0,10 ms. Pohled po otevření, bez výstřelu.
+- Na mainu (`ca28a4af`): `SunShaftsTests.ASceneSetsItsLookEveryFrame`. Louka, Poušť a Hory sdílejí jeden efekt, takže vzhled paprsků se nastavuje každý snímek.
+- ⚠ `fpscap=200` je strop 5,00 ms: Knot a BigTop na něm seděly a rozdíl sestavení ukázal až `fpscap=400`.
+- ⚠ `tier-matrix.ps1` kliká na titulek okna. Bez fokusu jde připnutý tier měřit přes `quiet-capture.ps1 -StdOut`; skripty jsou v `C:\Users\panrd\AI\output\ultra-check-2026-12-28`.
+- Otevřené: nic. Úvody, menu a hra s výstřely se neměřily.
+
 ## 2026-12-28 — #1442 Hory mají vlastní slunce za clusterem a jeho paprsky — desktop (RDT-PC), Claude Code
 
 - Na mainu (`bee944aa`), čeká na oko (`verdict-eye`): slunce Hor stojí 17° / 180° za clusterem pod kupolí 8 na všech kvalitách, paprsky kreslí High a Ultra na počítači (studené stříbro, síla 1,0). Záběr úvodu na štít letí proti slunci, jen když ho mrak nezakryje (`CloudVolumes.SunSeenAhead`, asi 2 úvody z 5); jinak, a na Low, Medium a v telefonu, ze strany arény.
