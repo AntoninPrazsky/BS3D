@@ -811,7 +811,7 @@ namespace BS3D.Audio
         }
 
         /// <summary>
-        /// The big top's jets of cold sparks (#1401), for as long as they burn: a soft sizzle, unplaced because the jets stand all
+        /// The big top's jets of cold sparks (#1401), for as long as they burn: a dry sputter, unplaced because the jets stand all
         /// round the tub and the lens among them.
         /// </summary>
         public void PlaySparkJets()
