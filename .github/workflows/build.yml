@@ -156,8 +156,8 @@ jobs:
       # The Game started once on each render path (#1413): every other step here builds or computes, and a fault only a drawn
       # frame shows left main green while the Potato path crashed in every level (#1411). It plays the first level for some
       # seconds on WARP, the runner having no graphics card, at Low and on Potato, and exits 1 on a crash, a run that never came to
-      # its scripted end, one that drew no level, or one no shot of which landed on the cluster. About 50 seconds. What it cannot catch, and what to do when it is
-      # red: "CI starts the Game" in docs/build-and-release.md.
+      # its scripted end, one that drew no level, or one no shot of which landed on the cluster. About 50 seconds. What it cannot
+      # catch, and what to do when it is red: "CI starts the Game" in docs/build-and-release.md.
       - name: Start the Game on each render path (game-smoke)
         run: ./Tools/game-smoke.ps1 -OutDir "$env:RUNNER_TEMP/game-smoke"
 
