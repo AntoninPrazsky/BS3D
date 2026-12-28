@@ -88,9 +88,10 @@ namespace Prazsky.Core
         //was up, the menu showed the snow deep violet under the neon city's dusk
         private const byte MOUNTAIN_DOME = 8;
 
-        //And its own sun (#1442), 17 up and straight ahead of a level's opening view, behind the cluster and some five
-        //degrees over the ridge there, so its light comes to the player past the cluster's edges and falls on the dark range to
-        //the left, not on the balls (MountainSunTests). On the dome's own bearing, 155, it stood in open sky beside the cluster
+        //And its own sun (#1442), 17 up and straight ahead of a level's opening view, behind the cluster and some four
+        //degrees over the ridge there (MountainSunTests). Most of its light comes past the cluster's edges and falls on the dark
+        //range to the left; some crosses the balls through the cluster's own gaps, and Pylon's middle gap shows the disc itself
+        //(docs/scenes/mountains.md). On the dome's own bearing, 155, it stood in open sky beside the cluster
         //with little to cut it, and what shafts there were lay over the balls. ⚠ Low enough to stand under the highest summit's
         //tip from the intro's lens, which flies its shot of it against this sun (MountainIntroShots.Summit).
         private const float MOUNTAIN_SUN_ELEVATION = 17f, MOUNTAIN_SUN_AZIMUTH = 180f;

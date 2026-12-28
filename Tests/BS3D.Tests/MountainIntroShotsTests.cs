@@ -129,16 +129,124 @@ namespace BS3D.Tests
         }
 
         /// <summary>
-        /// Only the tiers that draw the shafts fly the shot against the sun; Low and Medium keep the arena's side. Fails with the
-        /// sun handed on whatever the tier, and with the reel's call past the rule.
+        /// The shot is flown against the sun only where it will be seen: from the arena's side with nothing to ask (no shafts on
+        /// the tier or the device) and with a cloud before the disc at the shot's start, on the way or late in it; and it asks
+        /// about its own lens at its own moments, after the two shots ahead of it. Fails with the answer unread, with the start
+        /// alone asked about, and with the reel's seconds left out.
         /// </summary>
         [Fact]
-        public void Only_the_finer_tiers_fly_the_summit_against_the_sun()
+        public void The_summit_is_flown_against_the_sun_only_where_it_will_be_seen()
         {
-            Assert.Equal(Sun, MountainIntroShots.AgainstTheSun(true, Sun));
-            Assert.Null(MountainIntroShots.AgainstTheSun(false, Sun));
-            Assert.Contains("Summit(Ground, fieldOfView, AgainstTheSun(scenes.FineMeshes, sun), random)",
-                Repository.Code("Game", "Effects", "MountainIntroShots.cs"));
+            IntroShot arena = MountainIntroShots.Summit(Rock, FieldOfView, null, new Random(3));
+            IntroShot against = MountainIntroShots.Summit(Rock, FieldOfView, Sun, new Random(3));
+            Assert.False(Same(arena, against));
+
+            IntroShot Flown(Func<Vector3, float, float> seen) => MountainIntroShots.Summit(Rock, FieldOfView, Sun, seen, new Random(3));
+            Assert.True(Same(arena, Flown(null)), "against the sun where no shafts are drawn");
+            Assert.True(Same(arena, MountainIntroShots.Summit(Rock, FieldOfView, null, (_, _) => 1f, new Random(3))), "against a sun there is none of");
+            Assert.True(Same(against, Flown((_, _) => 1f)), "not against a sun in open sky");
+            Assert.True(Same(arena, Flown((_, _) => 0.4f)), "against a sun more than half behind a cloud");
+
+            float starts = MountainIntroShots.Range(Mountain, Rock, FieldOfView, new Random(3)).Seconds
+                + MountainIntroShots.Pass(Rock, FieldOfView, new Random(3)).Seconds;
+            Assert.True(Same(arena, Flown((_, later) => later > starts + 0.5f * against.Seconds ? 0f : 1f)), "a cloud over the sun half way through is not asked about");
+
+            float first = float.MaxValue, last = 0f;
+            Flown((lens, later) =>
+            {
+                against.Pose((later - starts) / against.Seconds, out Vector3 its, out _);
+                Assert.True(Vector3.Distance(its, lens) < 0.01f, $"asked from {lens}, where the shot's lens is at {its} {later:F1} s on");
+                (first, last) = (MathF.Min(first, later), MathF.Max(last, later));
+                return 1f;
+            });
+            Assert.Equal(starts, first, 3);
+            Assert.InRange(last, starts, starts + against.Seconds);
+        }
+
+        private static bool Same(IntroShot a, IntroShot b)
+        {
+            a.Pose(0.4f, out Vector3 lensA, out _);
+            b.Pose(0.4f, out Vector3 lensB, out _);
+            return a.Name == b.Name && a.Seconds == b.Seconds && Vector3.Distance(lensA, lensB) < 0.001f;
+        }
+
+        /// <summary>
+        /// Under the scene's own sky, over two hours of it: whenever the shot is flown against the sun, the lens does see the
+        /// disc past the heaps until the shoulder takes it, and that is a good third of the intros. Fails with the heaps' figure
+        /// taken now instead of when the shot is flown.
+        /// </summary>
+        [Fact]
+        public void The_clouds_leave_a_third_of_the_intros_against_the_sun()
+        {
+            float[] noise = ProxyVolumes.GradientNoiseTexels(CloudVolumes.NOISE_PERIOD, CloudVolumes.NOISE_TEXELS_PER_UNIT, CloudVolumes.NOISE_SEED);
+            var heaps = new CloudVolumes.Heap[CloudVolumes.CAPACITY];
+            var order = new float[CloudVolumes.CAPACITY];
+            var lattice = new CloudVolumes.Lattice();
+            float starts = MountainIntroShots.Range(Mountain, Rock, FieldOfView, new Random(3)).Seconds
+                + MountainIntroShots.Pass(Rock, FieldOfView, new Random(3)).Seconds;
+            IntroShot against = MountainIntroShots.Summit(Rock, FieldOfView, Sun, new Random(3));
+
+            var clouds = new CloudField();
+            clouds.SetWeatherImmediately(Mountain.Weather);
+            int intros = 0, flown = 0;
+            for (float begun = 0f; begun < 7200f; begun += 60f)
+            {
+                clouds.Time = begun;
+                IntroShot shot = MountainIntroShots.Summit(Rock, FieldOfView, Sun,
+                    (lens, later) => CloudVolumes.SunAhead(lens, Sun, clouds, later, heaps, order, noise, lattice), new Random(3));
+                Assert.Equal(begun, clouds.Time);
+                intros++;
+                if (!Same(shot, against)) continue;
+
+                flown++;
+                for (float t = 0f; t <= 0.6f; t += 0.1f)
+                {
+                    against.Pose(t, out Vector3 lens, out _);
+                    var then = new CloudField();
+                    then.SetWeatherImmediately(Mountain.Weather);
+                    then.Time = begun + starts + t * against.Seconds;
+                    float seen = CloudVolumes.SunPast(lens, Sun, then.Time, heaps, CloudVolumes.Place(lens, then, heaps, order, lattice), noise);
+                    Assert.True(seen > 0.5f, $"begun at {begun:F0} s: {seen:P0} of the sun seen at {t:F1} of a shot flown against it");
+                }
+            }
+
+            _output.WriteLine($"{flown} of {intros} intros fly the summit against the sun");
+            Assert.InRange(flown / (float)intros, 0.25f, 0.5f);
+        }
+
+        /// <summary>
+        /// The field asked about a moment to come stands as it will: its wind run on, a fade under way finished, and the field
+        /// itself left as it was. Fails with the fade left where it stands.
+        /// </summary>
+        [Fact]
+        public void The_clouds_ahead_have_finished_their_fade()
+        {
+            var clouds = new CloudField { Time = 100f };
+            clouds.SetWeatherImmediately(WeatherPreset.Overcast);
+            clouds.SetWeather(Mountain.Weather);
+            clouds.Step(1f);
+            float bias = clouds.CoverageBias;
+
+            CloudField then = clouds.Ahead(20f);
+            Assert.Equal(120f, then.Time);
+            Assert.Equal(WeatherLooks.Of(Mountain.Weather).CoverageBias, then.CoverageBias, 5);
+            Assert.Equal((100f, bias), (clouds.Time, clouds.CoverageBias));
+        }
+
+        /// <summary>
+        /// What no test of the reel reaches, read off the source: the game answers only where the shafts are drawn (null on a
+        /// phone, where High has the finer meshes and no shafts, and where no heaps stand), and the reel is built with that
+        /// answer. Fails with the device's gate left out, and with null handed on.
+        /// </summary>
+        [Fact]
+        public void The_game_tells_the_reel_what_of_the_sun_is_seen()
+        {
+            string game = Repository.Code("Game", "BS3DGame.Menu.cs");
+            Assert.Contains("if (!GraphicsSupport.SunShafts || !CloudVolumesShown || _rig == null) return null;", game);
+            Assert.Contains("_cityReflection?.Field, SunSeenAhead)", game);
+            Assert.Contains("MountainIntroShots.Build(renderer, fieldOfView, context.SunDirection, context.SunSeen, random)",
+                Repository.Code("Game", "Effects", "IntroPrologues.cs"));
+            Assert.Contains("Summit(Ground, fieldOfView, sun, sunSeen, random)", Repository.Code("Game", "Effects", "MountainIntroShots.cs"));
         }
 
         private static Vector3 Lowered(Vector3 direction, float degrees)

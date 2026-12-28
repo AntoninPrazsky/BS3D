@@ -28,9 +28,12 @@ namespace BS3D.Effects
     /// <param name="CityReflections">The city's reflection map on the CPU (<see cref="CityReflectionMap.Field"/>) where the
     /// tier draws the windows' reflections, null where it draws none: the city's facades are shot only where the panes
     /// mirror, and judged by the shader's own march (#1119).</param>
+    /// <param name="SunSeen">How much of the sun a lens will see past the clouds that many seconds from now, 0 to 1
+    /// (<see cref="CloudVolumes.SunSeenAhead"/>), or null where no sun's shafts are drawn: the mountains fly their summit against
+    /// the sun only where it is seen (#1442).</param>
     internal sealed record IntroContext(SceneRenderer Renderer, City City, CityRooftops Rooftops, ForestScatterRenderer ForestScatter,
         ForestScatterRenderer AuroraScatter, Vector3? SunDirection, float WallClock, Func<float> Clock,
-        Vector3 GamePosition, Vector3 GameTarget, CityReflectionField CityReflections);
+        Vector3 GamePosition, Vector3 GameTarget, CityReflectionField CityReflections, Func<Vector3, float, float> SunSeen);
 
     /// <summary>
     /// <b>The live scene's own shots to cut together ahead of its chapter tour</b>, or null for a scene with none —
@@ -83,7 +86,7 @@ namespace BS3D.Effects
                 SceneKind.Desert => DesertIntroShots.Build(renderer, context.Clock, context.GamePosition, context.GameTarget, fieldOfView,
                     context.SunDirection, random),
                 SceneKind.Outback => OutbackIntroShots.Build(renderer, fieldOfView, random),
-                SceneKind.Mountain => MountainIntroShots.Build(renderer, fieldOfView, context.SunDirection, random),
+                SceneKind.Mountain => MountainIntroShots.Build(renderer, fieldOfView, context.SunDirection, context.SunSeen, random),
                 //#1107: the meadow lands on the pose as the cities do, its brook home (MeadowLanding). ⚠ Here, for the desert
                 //and for the big top no test reaches this hand-over: a wrong pose (one inside the island, or no facing) builds no landing,
                 //and the reel quietly falls back to what it had before, with the tour's leg to the pose. The [intro] line

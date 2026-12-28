@@ -342,7 +342,9 @@ namespace BS3D.Tests
             var mountain = new MountainSceneConfig();
             Func<float, float, float> rock = (x, z) => TerrainMirror.Mountain(x, z, mountain);
             yield return new Reel("mountains", new[] { MountainIntroShots.Range(mountain, rock, fov, new Random(roll)),
-                MountainIntroShots.Pass(rock, fov, new Random(roll)), MountainIntroShots.Summit(rock, fov, MountainIntroShotsTests.Sun, new Random(roll)) }, rock, Over(rock));
+                MountainIntroShots.Pass(rock, fov, new Random(roll)), MountainIntroShots.Summit(rock, fov, MountainIntroShotsTests.Sun, new Random(roll)),
+                //And from the arena's side, as it is flown where there are no shafts to see (#1442)
+                MountainIntroShots.Summit(rock, fov, null, new Random(roll)) }, rock, Over(rock));
 
             foreach (bool neon in new[] { false, true })
             {

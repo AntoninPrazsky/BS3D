@@ -1488,6 +1488,25 @@ namespace BS3D
                 : null;
 
         /// <summary>
+        /// How much of the sun a lens will see past the clouds that many seconds from now, or null where no sun's shafts are
+        /// drawn: on Low and Medium, which draw no heaps either, and on a phone at any tier (<see cref="GraphicsSupport.SunShafts"/>).
+        /// </summary>
+        private Func<Vector3, float, float> SunSeenAhead
+        {
+            get
+            {
+                if (!GraphicsSupport.SunShafts || !CloudVolumesShown || _rig == null) return null;
+                Vector3 sun = _rig.SunDirection;
+                return (lens, seconds) =>
+                {
+                    //The frame's own statement of it (BeginSceneDraw) is not made yet when a level opens
+                    _clouds.Time = _wallClock;
+                    return _cloudVolumes.SunSeenAhead(lens, sun, _clouds, seconds);
+                };
+            }
+        }
+
+        /// <summary>
         /// The live scene's own shots to cut together ahead of its chapter tour, or null for a scene with none —
         /// see <see cref="BS3D.Effects.IntroPrologues"/>, where the dispatch and its reasons live since #596.
         /// </summary>
@@ -1500,7 +1519,7 @@ namespace BS3D
             //backdrop's own features
             !SceneryShown ? null : BS3D.Effects.IntroPrologues.For(_scene,
                 new BS3D.Effects.IntroContext(_sceneRenderer, _city, _rooftops, _forestScatter, _auroraScatter, _rig?.SunDirection, _wallClock,
-                    () => _wallClock, gamePosition, gameTarget, _cityReflection?.Field),
+                    () => _wallClock, gamePosition, gameTarget, _cityReflection?.Field, SunSeenAhead),
                 fieldOfView, random);
 
         /// <summary>
