@@ -57,6 +57,9 @@ namespace Prazsky.Core.Render
         private IslandBermPlanting _berm;
         private const int BERM_STONES = 80;
 
+        //The sun's shafts (#1442), null on a phone (GraphicsSupport.SunShafts)
+        private readonly SunShafts _shafts;
+
         /// <summary>Loads the effect, takes its grid through its <see cref="TerrainPass"/>, pushes the config at it and clones the snow.</summary>
         public MountainBackdrop(BackdropServices services, ContentManager content) : base(services)
         {
@@ -80,6 +83,9 @@ namespace Prazsky.Core.Render
                 stone: _mountainConfig.RockColorLight.ToVector3(), stones: BERM_STONES,
                 //Scree: many small dark stones spilling out over the snow from the foot, as the references drew it
                 stoneRadius: (ArenaIsland.RADIUS + 0.6f, ArenaIsland.RADIUS + 7.5f), stoneSize: (0.12f, 0.5f));
+
+            if (GraphicsSupport.SunShafts)
+                _shafts = new SunShafts(services.GraphicsDevice, content.Load<Effect>("Shaders/SunShafts"), _mountainConfig.Shafts);
         }
 
         private const int BERM_SEED = 9100;
@@ -180,11 +186,24 @@ namespace Prazsky.Core.Render
             if (_berm != null) _plants.DrawShadowCasters(shadowViewProjection, _berm.Buckets, Services.FineMeshes);
         }
 
-        /// <summary>The falling snow, through the shared flake buffer and this scene's own clone of <c>Snow.fx</c>.</summary>
+        /// <summary>The falling snow, through the shared flake buffer and this scene's own clone of <c>Snow.fx</c>. The colour alone
+        /// (#1442): a flake over the sky must not hide the sun from its shafts. Written with its alpha the falling snow left patches
+        /// of a shaft with half their light at one moment and all of it at the next.</summary>
         public override void DrawOverlays(in SceneFrame frame)
         {
-            if ((Layers & MountainLayer.Snow) != 0) Services.Snowfall.Draw(frame, _mountainSnowLook, _mountainConfig.Snow);
+            if ((Layers & MountainLayer.Snow) != 0) Services.Snowfall.Draw(frame, _mountainSnowLook, _mountainConfig.Snow, SunShafts.ColourOnlyBlend);
         }
+
+        /// <summary>The sun's shafts past whatever stands before it (#1442): a ridge, the cluster, the island, the gun. A desktop's
+        /// High and Ultra; nothing here is drawn for them.</summary>
+        public override SunShafts SunShaftsFor(in SceneFrame frame, float sunlight) =>
+            DrawsShafts && _shafts.Aim(frame, sunlight) ? _shafts : null;
+
+        private bool DrawsShafts => _shafts != null && Services.FineMeshes;
+
+        /// <summary>The disc is the heaps' to hide here: under this scene's broken sky it stands clear between them about twice as
+        /// often as the deck they stand on lets the light through, and mostly at other moments (<c>MountainSunTests</c>).</summary>
+        public override bool ShaftsPassTheHeaps => true;
 
         /// <inheritdoc/>
         public override bool TryGetViewpoint(float bearing, out SceneViewpoint viewpoint)
@@ -241,6 +260,7 @@ namespace Prazsky.Core.Render
             _mountainSnowEffect?.Dispose();
             _berm?.Dispose();
             _berm = null;
+            _shafts?.Dispose();
         }
     }
 }

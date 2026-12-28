@@ -594,6 +594,24 @@ namespace Prazsky.Core.Render
         public float SunlightThrough(Vector3 worldPosition, Vector3 sunDirection) => ShadowFloor >= 1f ? 1f
             : MathHelper.Clamp((SunlightAt(worldPosition, sunDirection) - ShadowFloor) / (1f - ShadowFloor), 0f, 1f);
 
+        /// <summary>
+        /// How much of the sun the lens sees, 0 to 1: past the heaps as far as they stand in the deck's place
+        /// (<see cref="SunPastHeaps"/>, <see cref="SunHeaps"/>), past the deck (<see cref="SunlightThrough"/>) as far as they do
+        /// not. The heaps' figure is the last frame's: this is asked before they are marched.
+        /// </summary>
+        public float SunSeenFrom(Vector3 lens, Vector3 sunDirection) =>
+            MathHelper.Lerp(SunlightThrough(lens, sunDirection), SunPastHeaps, SunHeaps);
+
+        /// <summary>The field as it will stand <paramref name="seconds"/> from now, its wind run on and a fade under way carried
+        /// on with it: a copy to ask things of (<see cref="CloudVolumes.SunSeenAhead"/>), this one left as it stands.</summary>
+        internal CloudField Ahead(float seconds)
+        {
+            var then = (CloudField)MemberwiseClone();
+            then.Time += seconds;
+            then.Step(seconds);
+            return then;
+        }
+
         //The gradient noise this field is built out of moved to ShaderMath when the savanna's trails
         //needed the same mirror (#476): it is Clouds.fxh's CloudNoise, and two transcriptions of it would
         //be two chances to drift from the shader that draws with it.

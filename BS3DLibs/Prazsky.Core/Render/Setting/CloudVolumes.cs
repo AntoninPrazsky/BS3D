@@ -512,6 +512,22 @@ namespace Prazsky.Core.Render
             return seen;
         }
 
+        /// <summary>
+        /// How much of the sun a lens will see <paramref name="seconds"/> from now, 0 to 1, where heaps are drawn: past the heaps
+        /// that will stand before it and past the deck as far as they do not (<see cref="CloudField.SunSeenFrom"/>, of a frame to
+        /// come). Places and marches a whole sky, so asked when something is planned, not every frame.
+        /// </summary>
+        public float SunSeenAhead(Vector3 lens, Vector3 sun, CloudField clouds, float seconds) =>
+            SunAhead(lens, sun, clouds, seconds, _heaps, _order, _noiseTexels, _lattice);
+
+        internal static float SunAhead(Vector3 lens, Vector3 sun, CloudField clouds, float seconds, Heap[] heaps, float[] order,
+            float[] noise, Lattice lattice = null)
+        {
+            CloudField then = clouds.Ahead(seconds);
+            int count = Place(lens, then, heaps, order, lattice);
+            return MathHelper.Lerp(then.SunlightThrough(lens, sun), SunPast(lens, sun, then.Time, heaps, count, noise), Strength(then));
+        }
+
         //CloudVolumePS's alpha for one ray through one heap: the bound (the cap's ellipsoid grown by the margin, over the
         //base plane), the march, the fade by distance and by how far the heap has faded in. 0 for a ray the bound misses.
         private static float HeapAlpha(Vector3 lens, Vector3 direction, float time, in Heap heap, float[] noise)

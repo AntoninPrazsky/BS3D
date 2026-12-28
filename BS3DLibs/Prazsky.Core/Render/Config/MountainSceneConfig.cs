@@ -144,6 +144,15 @@ namespace Prazsky.Core.Render
 
         /// <summary>The falling snow.</summary>
         public SnowConfig Snow { get; set; } = new();
+
+        /// <summary>
+        /// The sun's shafts past the ridges, the island and the cluster on a desktop's High and Ultra (#1442,
+        /// <see cref="SunShafts"/>): light in cold, clear air, a silver with a little blue in it, where the meadow's is gold and the
+        /// desert's amber. ⚠ A warm tint turned to brown dust over this range's black rock. Under half the meadow's strength, for the
+        /// desert's reason: the sun stands behind the cluster a level opens on. Little of the sky's share, because the sky round
+        /// this sun is pale already and more light there reads as fog.
+        /// </summary>
+        public SunShaftConfig Shafts { get; set; } = new() { Strength = 1f, Tint = new(0.72f, 0.87f, 1f), SkyShare = 0.12f };
     }
 
     /// <summary>The mountain's falling snow (and the aurora's, with its own figures, and the meadow's pollen, #1340): a static

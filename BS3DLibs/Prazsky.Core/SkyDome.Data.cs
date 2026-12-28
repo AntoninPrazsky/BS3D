@@ -281,8 +281,8 @@
         //how a dome says "unchanged" - and it is what the sky-replacing scenes keep, having no dome to
         //read a sun off at all (SkyLightRig.DOMELESS_SUN_DIRECTION), unless they state a sun of their own (the Moon, the Big Top).
         //
-        //A scene can stand a sun of its own under the dome it brings, height and bearing (StatedSun, the meadow's and the
-        //desert's): what lights a scene is SunOver, never this table read directly.
+        //A scene can stand a sun of its own under the dome it brings, height and bearing (StatedSun: the meadow's, the
+        //desert's and the mountains'): what lights a scene is SunOver, never this table read directly.
         private static readonly (float Elevation, float Azimuth)[] SUNS =
         {
             (48f,   40f), //1  clear day: warm sand horizon under a deep blue zenith. The meadow stands it lower (SunOver)
@@ -294,7 +294,7 @@
                           //   desert stands it lower, over its pyramids (SunOver)
             ( 4f, -160f), //7  blood red over a near-black violet - opens on its own sun
             (14f,  155f), //8  alpine early evening (#661): a pale skyline under a slate-blue zenith, the ridge
-                          //   against its sun
+                          //   against its sun. The mountains stand it behind the cluster (SunOver)
             ( 9f,  -90f), //9  grey-mauve and slate: the blue hour after sunset
             (11f,  108f), //10 peach to rose, the whole sky still lit
             (55f,  -70f), //11 bright day: cyan sky over a sandy horizon

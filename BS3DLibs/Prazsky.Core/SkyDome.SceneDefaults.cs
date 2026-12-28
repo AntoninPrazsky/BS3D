@@ -84,6 +84,18 @@ namespace Prazsky.Core
         //⚠ The faces the pyramids turn to the arena are in shade under it, as under any low sun ahead of the opening view.
         private const float DESERT_SUN_ELEVATION = 17f, DESERT_SUN_AZIMUTH = 180f;
 
+        //The mountains': the dome all ten of their levels name, the alpine evening generated for them (#661). Kept the dome that
+        //was up, the menu showed the snow deep violet under the neon city's dusk
+        private const byte MOUNTAIN_DOME = 8;
+
+        //And its own sun (#1442), 17 up and straight ahead of a level's opening view, behind the cluster and some four
+        //degrees over the ridge there (MountainSunTests). Most of its light comes past the cluster's edges and falls on the dark
+        //range to the left; some crosses the balls through the cluster's own gaps, and Pylon's middle gap shows the disc itself
+        //(docs/scenes/mountains.md). On the dome's own bearing, 155, it stood in open sky beside the cluster
+        //with little to cut it, and what shafts there were lay over the balls. ⚠ Low enough to stand under the highest summit's
+        //tip from the intro's lens, which flies its shot of it against this sun (MountainIntroShots.Summit).
+        private const float MOUNTAIN_SUN_ELEVATION = 17f, MOUNTAIN_SUN_AZIMUTH = 180f;
+
         /// <summary>
         /// The dome a scene brings with it, or 0 when it states none and keeps whatever dome is up (#595).
         /// <para>
@@ -111,6 +123,7 @@ namespace Prazsky.Core
             SceneKind.Outback => OUTBACK_DOME,
             SceneKind.Meadow => MEADOW_DOME,
             SceneKind.Desert => DESERT_DOME,
+            SceneKind.Mountain => MOUNTAIN_DOME,
             _ => 0,
         };
 
@@ -138,6 +151,7 @@ namespace Prazsky.Core
         {
             SceneKind.Meadow => (MEADOW_SUN_ELEVATION, SUNS[MEADOW_DOME - 1].Azimuth),
             SceneKind.Desert => (DESERT_SUN_ELEVATION, DESERT_SUN_AZIMUTH),
+            SceneKind.Mountain => (MOUNTAIN_SUN_ELEVATION, MOUNTAIN_SUN_AZIMUTH),
             _ => null,
         };
 

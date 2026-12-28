@@ -31,8 +31,9 @@ namespace BS3D.Tests
 
         /// <summary>
         /// The dome keeps its own 48, and every other scene under it that sun, the tropical beach first, which brings the same
-        /// dome; and the meadow under any other dome has that dome's. The meadow and the desert (<see cref="DesertSunTests"/>) are
-        /// the two scenes that state a sun of their own, each under the dome it brings alone. Fails with <c>SunOver</c> asking the
+        /// dome; and the meadow under any other dome has that dome's. The meadow, the desert (<see cref="DesertSunTests"/>) and
+        /// the mountains (<see cref="MountainSunTests"/>) are the three scenes that state a sun of their own, each under the dome it
+        /// brings alone. Fails with <c>SunOver</c> asking the
         /// dome or the scene alone.
         /// </summary>
         [Fact]
@@ -43,7 +44,7 @@ namespace BS3D.Tests
 
             foreach (SceneKind scene in Enum.GetValues<SceneKind>())
                 for (int dome = 1; dome <= DOMES; dome++)
-                    if (scene is not (SceneKind.Meadow or SceneKind.Desert) || dome != SkyDome.SceneDefault(scene))
+                    if (scene is not (SceneKind.Meadow or SceneKind.Desert or SceneKind.Mountain) || dome != SkyDome.SceneDefault(scene))
                         Assert.Equal(SkyDome.SunOf(dome), SkyDome.SunOver(scene, dome));
         }
 
