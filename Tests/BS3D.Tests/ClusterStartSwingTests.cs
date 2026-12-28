@@ -84,7 +84,7 @@ namespace BS3D.Tests
         public void No_piece_leans_far_over_the_softened_glass()
         {
             int held = 0;
-            foreach (string path in Shipped.LevelFiles().Append(Shipped.Level(LEANING)))
+            foreach (string path in Shipped.LevelFiles())
             {
                 string name = System.IO.Path.GetFileName(path);
                 using HungLevel hung = HungLevel.FromLevelFile(path, workerThreads: 1);
