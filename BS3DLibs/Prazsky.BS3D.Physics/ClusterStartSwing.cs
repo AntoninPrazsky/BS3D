@@ -71,9 +71,9 @@ namespace Prazsky.BS3D.Physics
         /// The farthest a piece's lean on its softened sockets may take any ball of it, in world units, beyond where the
         /// sockets as built would let it lean. The spring moves a dense block about half a unit past its rest at the first
         /// rebound, and this keeps a leaning piece's far end near that. It stands just over the 0.44 of Pennant, the game's first
-        /// level, whose sheet sways as the owner liked it. Of the campaign's seventy it holds six (Lean from 2.4, the others
-        /// from 0.9 or less) and Whirligig from 2.9: with it the sails go 1.7 from their rest where they went 3.9, and
-        /// after four seconds 1.2 where it was 2.7.
+        /// level, whose sheet sways as the owner liked it. It holds few of the campaign's levels, and two of them far:
+        /// Whirligig from 2.9 and Lean from 2.4, the others from 0.9 or less. With it Whirligig's sails go 1.7 from their rest
+        /// where they went 3.9, and after four seconds 1.2 where it was 2.7.
         /// </summary>
         public const float TIP_LIMIT = 0.45f;
 
