@@ -23,6 +23,13 @@ namespace BS3D.Tests
         //The shot's one roll is which way round it turns, so a few seeds cover both
         private const int ROLLS = 6;
 
+        //The scene's own sun, which the shot is flown against (#1442), and none, with which it turns on the arena's side
+        internal static readonly Vector3 Sun = SceneRenderer.DirectionFromElevationAzimuth(
+            Prazsky.Core.SkyDome.SunOver(SceneKind.Mountain, Prazsky.Core.SkyDome.SceneDefault(SceneKind.Mountain)).Elevation,
+            Prazsky.Core.SkyDome.SunOver(SceneKind.Mountain, Prazsky.Core.SkyDome.SceneDefault(SceneKind.Mountain)).Azimuth);
+
+        private static Vector3? SunOf(bool against) => against ? Sun : null;
+
         //The drawn tip's height in the frame, -1 at the bottom edge to 1 at the top, through the whole shot: high, so the flanks
         //under it fill the frame, and short of the top so the summit stands whole against the sky over it; and how far across
         //the middle it may stand (the shot turns round the highest 6-unit sample, and the tip stands a little aside of it)
@@ -44,14 +51,17 @@ namespace BS3D.Tests
 
         private static float Rock(float x, float z) => TerrainMirror.Mountain(x, z, Mountain);
 
-        [Fact]
-        public void The_summit_stands_high_in_the_frame_through_the_whole_turn()
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void The_summit_stands_high_in_the_frame_through_the_whole_turn(bool against)
         {
+            Vector3? sun = SunOf(against);
             Vector3 sampled = MountainIntroShots.Peak(Rock), tip = Tip(sampled);
             float lowest = float.MaxValue, highest = float.MinValue, aside = 0f;
             for (int seed = 1; seed <= ROLLS; seed++)
             {
-                IntroShot shot = MountainIntroShots.Summit(Rock, FieldOfView, new Random(seed));
+                IntroShot shot = MountainIntroShots.Summit(Rock, FieldOfView, sun, new Random(seed));
                 for (int k = 0; k <= 120; k++)
                 {
                     float t = k / 120f;
@@ -85,13 +95,84 @@ namespace BS3D.Tests
             return tip;
         }
 
+        /// <summary>
+        /// The sun's shafts stand out in the shot (#1442): the disc opens in the gap between the needle and the summit, hidden by
+        /// neither, stays in the frame, and goes down behind the summit's shoulder, more than half of it hidden at the end, over
+        /// dark rock the whole way. Off the CPU mirror, which stands a few units off High's drawn field, so the edges are the
+        /// captures' to confirm. Fails with the turn begun 26 degrees round, where the needle's tip stands before the disc, ended
+        /// at 14, where the disc is not behind the shoulder yet, and flown on the arena's side.
+        /// </summary>
         [Fact]
-        public void Rock_fills_most_of_the_summit_shot()
+        public void The_sun_goes_down_behind_the_summits_shoulder()
         {
+            for (int seed = 1; seed <= 2; seed++)
+            {
+                IntroShot shot = MountainIntroShots.Summit(Rock, FieldOfView, Sun, new Random(seed));
+                float before = 0f;
+                foreach (float t in new[] { 0f, 0.25f, 0.5f, 0.75f, 1f })
+                {
+                    shot.Pose(t, out Vector3 lens, out Vector3 look);
+                    Vector2 screen = DesertLandingTests.Screen(lens, look, lens + Sun * 1000f, shot.FieldOfViewAt(t), 16f / 9f);
+                    float hidden = DiscHidden(lens);
+                    _output.WriteLine(FormattableString.Invariant($"at {t:F2}: the disc at {screen.X:F2},{screen.Y:F2}, {hidden:P0} of it behind rock"));
+
+                    Assert.True(MathF.Abs(screen.X) < 0.7f && MathF.Abs(screen.Y) < 0.8f, $"the sun at {screen} at {t:F2}");
+                    Assert.True(hidden >= before - 0.05f, $"{hidden:P0} of the disc hidden at {t:F2}, {before:P0} before: it comes out again");
+                    if (t <= 0.25f) Assert.True(hidden < 0.15f, $"{hidden:P0} of the disc hidden at {t:F2}");
+                    for (float under = 8f; under <= 20f; under += 4f)
+                        Assert.True(MeetsRock(lens, Lowered(Sun, under)), $"no rock {under} degrees under the sun at {t:F2}");
+                    before = hidden;
+                }
+
+                Assert.True(before > 0.5f, $"{before:P0} of the disc hidden at the end");
+            }
+        }
+
+        private static Vector3 Lowered(Vector3 direction, float degrees)
+        {
+            float elevation = MathF.Asin(direction.Y) - MathHelper.ToRadians(degrees);
+            Vector2 level = Vector2.Normalize(new Vector2(direction.X, direction.Z)) * MathF.Cos(elevation);
+            return new Vector3(level.X, MathF.Sin(elevation), level.Y);
+        }
+
+        //The share of the sun's disc behind the range from a lens
+        private static float DiscHidden(Vector3 lens)
+        {
+            Vector3 right = Vector3.Normalize(Vector3.Cross(Sun, Vector3.Up)), up = Vector3.Cross(right, Sun);
+            float radius = MathF.Tan(MathHelper.ToRadians(MountainSunTests.DISC));
+            int hidden = 0, all = 0;
+            for (float x = -0.9f; x < 1f; x += 0.2f)
+                for (float y = -0.9f; y < 1f; y += 0.2f)
+                {
+                    if (x * x + y * y > 1f) continue;
+                    all++;
+                    if (MeetsRock(lens, Vector3.Normalize(Sun + (right * x + up * y) * radius))) hidden++;
+                }
+
+            return hidden / (float)all;
+        }
+
+        private static bool MeetsRock(Vector3 lens, Vector3 ray)
+        {
+            for (float d = 1f; d < ROCK_REACH; d += MathF.Max(0.25f, d * 0.004f))
+            {
+                Vector3 p = lens + ray * d;
+                if (p.Y < Rock(p.X, p.Z)) return true;
+            }
+
+            return false;
+        }
+
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void Rock_fills_most_of_the_summit_shot(bool against)
+        {
+            Vector3? sun = SunOf(against);
             float least = float.MaxValue, most = 0f;
             for (int seed = 1; seed <= 2; seed++)
             {
-                IntroShot shot = MountainIntroShots.Summit(Rock, FieldOfView, new Random(seed));
+                IntroShot shot = MountainIntroShots.Summit(Rock, FieldOfView, sun, new Random(seed));
                 foreach (float t in new[] { 0f, 0.5f, 1f })
                 {
                     shot.Pose(t, out Vector3 lens, out Vector3 look);

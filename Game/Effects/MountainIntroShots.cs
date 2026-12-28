@@ -65,8 +65,18 @@ namespace BS3D.Effects
         internal const float SUMMIT_CLEARANCE = 10f;
         private const float SUMMIT_SECONDS = 3.2f;
 
+        //Under a sun that stands behind the summit's body from there, the lens turns on the far side of the peak from it, so that
+        //the sun's shafts stand out in the shot (#1442): from this far round off the line that has the disc straight behind the
+        //peak to this, degrees. That carries the disc across the gap between the summit and the needle beside it and down behind
+        //the summit's shoulder, its light coming through the gap over the dark flanks under it. ⚠ From farther round the disc
+        //crosses the needle's tip, which then reads as made of light; from nearer it is behind the summit and there are no shafts.
+        internal const float SUMMIT_SUN_FROM = 18f, SUMMIT_SUN_TO = 11.5f;
+        private const float SUMMIT_SUN_SECONDS = 3.8f;
+
         /// <summary>The prologue for the range being drawn, or null when there is no mountain config.</summary>
-        public static IntroShot[] Build(SceneRenderer scenes, float fieldOfView, Random random)
+        /// <param name="sun">Towards the sun (<see cref="IntroContext.SunDirection"/>), which the summit's shot is flown
+        /// against; null where there is no rig.</param>
+        public static IntroShot[] Build(SceneRenderer scenes, float fieldOfView, Vector3? sun, Random random)
         {
             if (scenes?.GetSceneConfig(SceneKind.Mountain) is not MountainSceneConfig mountain) return null;
 
@@ -76,7 +86,7 @@ namespace BS3D.Effects
             {
                 Range(mountain, Ground, fieldOfView, random),
                 Pass(Ground, fieldOfView, random),
-                Summit(Ground, fieldOfView, random),
+                Summit(Ground, fieldOfView, sun, random),
             };
         }
 
@@ -126,8 +136,10 @@ namespace BS3D.Effects
         }
 
         /// <summary>Round the highest summit, a little under it, the look on the peak's axis under its apex
-        /// (<see cref="SUMMIT_LOOK_UNDER"/>), so the apex stands high in the frame over its own rock.</summary>
-        internal static IntroShot Summit(Func<float, float, float> ground, float fieldOfView, Random random)
+        /// (<see cref="SUMMIT_LOOK_UNDER"/>), so the apex stands high in the frame over its own rock: against the sun, whose disc
+        /// goes down behind the summit's shoulder (<see cref="SUMMIT_SUN_FROM"/>), or from the arena's side of the peak where
+        /// there is no sun, or one that would stand over the apex.</summary>
+        internal static IntroShot Summit(Func<float, float, float> ground, float fieldOfView, Vector3? sun, Random random)
         {
             Vector3 apex = Peak(ground);
             Vector2 peak = new(apex.X, apex.Z);
@@ -136,12 +148,23 @@ namespace BS3D.Effects
             //From the arena's side of the peak, turning to one side, so the summit stands against the sky beyond.
             float towardsArena = MathF.Atan2(-peak.Y, -peak.X);
             float sign = random.Next(2) == 0 ? 1f : -1f;
-            float from = towardsArena - sign * SUMMIT_SWEEP_RADIANS * 0.5f;
-            Vector2[] plan = AridIntroPaths.Arc(peak, from, from + sign * SUMMIT_SWEEP_RADIANS, SUMMIT_ORBIT, SUMMIT_ORBIT);
+            float from = towardsArena - sign * SUMMIT_SWEEP_RADIANS * 0.5f, to = from + sign * SUMMIT_SWEEP_RADIANS;
+            float seconds = SUMMIT_SECONDS;
 
-            Vector3[] path = AridIntroPaths.Hug(plan, ground, SUMMIT_CLEARANCE, 4f, SUMMIT_SECONDS, _ => peakY - SUMMIT_UNDER);
+            //Or from the far side of the peak from the sun, one way round alone: the needle stands on the one side of the summit
+            if (sun is { Y: > 0f } towards && towards.Y / new Vector2(towards.X, towards.Z).Length() < SUMMIT_UNDER / SUMMIT_ORBIT)
+            {
+                float awayFromSun = MathF.Atan2(-towards.Z, -towards.X);
+                from = awayFromSun + MathHelper.ToRadians(SUMMIT_SUN_FROM);
+                to = awayFromSun + MathHelper.ToRadians(SUMMIT_SUN_TO);
+                seconds = SUMMIT_SUN_SECONDS;
+            }
 
-            return new IntroShot("the summit", path, SUMMIT_SECONDS, fieldOfView * 1.1f,
+            Vector2[] plan = AridIntroPaths.Arc(peak, from, to, SUMMIT_ORBIT, SUMMIT_ORBIT);
+
+            Vector3[] path = AridIntroPaths.Hug(plan, ground, SUMMIT_CLEARANCE, 4f, seconds, _ => peakY - SUMMIT_UNDER);
+
+            return new IntroShot("the summit", path, seconds, fieldOfView * 1.1f,
                 lookAt: new Vector3(peak.X, peakY - SUMMIT_LOOK_UNDER, peak.Y));
         }
 

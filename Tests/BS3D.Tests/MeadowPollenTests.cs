@@ -104,7 +104,7 @@ namespace BS3D.Tests
             Assert.Contains("output.Glow = SnowScatter * pow(max(toward, 1e-4), 6.0) * CloudSunlight(center, SnowSun) * SnowSunColor * hue;", desktop);
             Assert.Contains("#include \"Clouds.fxh\"", desktop);
 
-            string draw = Repository.Body(Repository.Code(Repository.CoreSource("Snowfall.cs")), "public void Draw(in SceneFrame frame, Look look, SnowConfig config)");
+            string draw = Repository.Body(Repository.Code(Repository.CoreSource("Snowfall.cs")), "public void Draw(in SceneFrame frame, Look look, SnowConfig config, BlendState blend = null)");
             Assert.Matches(@"if \(config\.Scatter > 0f && look\.Scatters\)\s*\{\s*look\.Sun\.SetValue\(frame\.SunDirection\);\s*look\.SunColor\.SetValue\(frame\.SunColor\);\s*frame\.ApplyClouds\?\.Invoke\(look\.Effect\);\s*\}", draw);
             Assert.Single(Regex.Matches(draw, @"ApplyClouds"));
             Assert.Single(Regex.Matches(draw, @"look\.Sun\.SetValue"));

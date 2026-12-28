@@ -119,7 +119,9 @@ namespace Prazsky.Core.Render
         /// (<see cref="SnowConfig.Scatter"/>) the sun and the cloud deck (<see cref="SceneFrame.ApplyClouds"/>), which only it reads.
         /// </para>
         /// </summary>
-        public void Draw(in SceneFrame frame, Look look, SnowConfig config)
+        /// <param name="blend">A premultiplied blend to lay the flakes with instead of <see cref="BlendState.AlphaBlend"/>, the
+        /// default: a scene with the sun's shafts under its snow hands <see cref="SunShafts.ColourOnlyBlend"/>.</param>
+        public void Draw(in SceneFrame frame, Look look, SnowConfig config, BlendState blend = null)
         {
             Matrix inverseView = Matrix.Invert(frame.Camera.View);
             Matrix projection = frame.Camera.Projection;
@@ -142,7 +144,7 @@ namespace Prazsky.Core.Render
             int height = Math.Max(1, _graphicsDevice.Viewport.Height);
             look.Pixel.SetValue(projection.M22 > 0f ? 2f / (projection.M22 * height) : 0f);
 
-            _graphicsDevice.BlendState = BlendState.AlphaBlend;
+            _graphicsDevice.BlendState = blend ?? BlendState.AlphaBlend;
             _graphicsDevice.DepthStencilState = DepthStencilState.DepthRead;
             _graphicsDevice.RasterizerState = RasterizerState.CullNone;
 

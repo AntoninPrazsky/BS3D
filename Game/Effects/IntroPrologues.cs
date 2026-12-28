@@ -83,7 +83,7 @@ namespace BS3D.Effects
                 SceneKind.Desert => DesertIntroShots.Build(renderer, context.Clock, context.GamePosition, context.GameTarget, fieldOfView,
                     context.SunDirection, random),
                 SceneKind.Outback => OutbackIntroShots.Build(renderer, fieldOfView, random),
-                SceneKind.Mountain => MountainIntroShots.Build(renderer, fieldOfView, random),
+                SceneKind.Mountain => MountainIntroShots.Build(renderer, fieldOfView, context.SunDirection, random),
                 //#1107: the meadow lands on the pose as the cities do, its brook home (MeadowLanding). ⚠ Here, for the desert
                 //and for the big top no test reaches this hand-over: a wrong pose (one inside the island, or no facing) builds no landing,
                 //and the reel quietly falls back to what it had before, with the tour's leg to the pose. The [intro] line

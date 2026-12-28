@@ -147,7 +147,9 @@ namespace BS3D.Tests
                     DesertLanding.LOWEST, true, false),
                 ["mountains: the range"] = new(r => MountainIntroShots.Range(mountain, rock, FieldOfView, r), rock, MountainIntroShots.WIDE_CLEARANCE, false, false),
                 ["mountains: the pass"] = new(r => MountainIntroShots.Pass(rock, FieldOfView, r), rock, MountainIntroShots.PASS_CLEARANCE, true, true),
-                ["mountains: the summit"] = new(r => MountainIntroShots.Summit(rock, FieldOfView, r), rock, MountainIntroShots.SUMMIT_CLEARANCE, false, false),
+                //Against the sun, as the scene's own sun has it flown (#1442), and from the arena's side, as with none
+                ["mountains: the summit"] = new(r => MountainIntroShots.Summit(rock, FieldOfView, MountainIntroShotsTests.Sun, r), rock, MountainIntroShots.SUMMIT_CLEARANCE, false, false),
+                ["mountains: the summit, no sun"] = new(r => MountainIntroShots.Summit(rock, FieldOfView, null, r), rock, MountainIntroShots.SUMMIT_CLEARANCE, false, false),
                 ["outback: the plain"] = new(r => OutbackIntroShots.Plain(monolith, plain, FieldOfView, r), plain, OutbackIntroShots.WIDE_CLEARANCE, false, false),
                 ["outback: the approach"] = new(r => OutbackIntroShots.Approach(outback, monolith, plain, FieldOfView, r), plain, OutbackIntroShots.APPROACH_CLEARANCE, false, true),
                 ["outback: the crown"] = new(r => OutbackIntroShots.Crown(outback, monolith, plain, FieldOfView, r), plain, OutbackIntroShots.CRANE_CLEARANCE, false, false),

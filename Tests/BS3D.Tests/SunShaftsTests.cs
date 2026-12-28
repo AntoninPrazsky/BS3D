@@ -176,8 +176,8 @@ namespace BS3D.Tests
 
         /// <summary>
         /// They are High and Ultra's on a desktop: the finer meshes, the field's full program, the layer's switch, and an effect
-        /// a phone never loads; the meadow and the desert (#1434) answer with some and no other scene, and a cloud before the sun
-        /// ends them. Seen to fail with the finer meshes' gate taken out of either, and with the desert's answer taken out.
+        /// a phone never loads; the meadow, the desert (#1434) and the mountains (#1442) answer with some and no other scene, and a
+        /// cloud before the sun ends them. Seen to fail with the finer meshes' gate taken out of any, and with an answer taken out.
         /// </summary>
         [Fact]
         public void OnlyTheFinerTiersDrawTheShafts()
@@ -191,13 +191,16 @@ namespace BS3D.Tests
             Assert.Matches(@"if \(GraphicsSupport\.SunShafts\)\s*_shafts = new SunShafts\(", backdrop);
             Assert.Contains("_shafts?.Dispose();", backdrop);
 
-            string desert = Repository.Code(Repository.CoreSource("DesertBackdrop.cs"));
-            Assert.Contains("private bool DrawsShafts => _shafts != null && Services.FineMeshes;", desert);
-            Assert.Matches(@"SunShaftsFor\(in SceneFrame frame, float sunlight\) =>\s*DrawsShafts && _shafts\.Aim\(frame, sunlight\) \? _shafts : null;", desert);
-            Assert.Matches(@"if \(GraphicsSupport\.SunShafts\)\s*_shafts = new SunShafts\(", desert);
-            Assert.Contains("_shafts?.Dispose();", desert);
+            foreach (string file in new[] { "DesertBackdrop.cs", "MountainBackdrop.cs" })
+            {
+                string other = Repository.Code(Repository.CoreSource(file));
+                Assert.Contains("private bool DrawsShafts => _shafts != null && Services.FineMeshes;", other);
+                Assert.Matches(@"SunShaftsFor\(in SceneFrame frame, float sunlight\) =>\s*DrawsShafts && _shafts\.Aim\(frame, sunlight\) \? _shafts : null;", other);
+                Assert.Matches(@"if \(GraphicsSupport\.SunShafts\)\s*_shafts = new SunShafts\(", other);
+                Assert.Contains("_shafts?.Dispose();", other);
+            }
 
-            Assert.Equal(new[] { "DesertBackdrop", "MeadowBackdrop" }, typeof(Backdrop).Assembly.GetTypes()
+            Assert.Equal(new[] { "DesertBackdrop", "MeadowBackdrop", "MountainBackdrop" }, typeof(Backdrop).Assembly.GetTypes()
                 .Where(t => t.IsSubclassOf(typeof(Backdrop)) && t.GetMethod(nameof(Backdrop.SunShaftsFor)).DeclaringType == t)
                 .Select(t => t.Name).Order());
 
