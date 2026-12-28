@@ -20,6 +20,15 @@ Pravidla:
 
 ---
 
+## 2026-12-28 — #1442 Hory mají vlastní slunce za clusterem a jeho paprsky — desktop (RDT-PC), Claude Code
+
+- Na mainu (`bee944aa`), čeká na oko (`verdict-eye`): slunce Hor stojí 17° / 180° za clusterem pod kupolí 8 na všech kvalitách, paprsky kreslí High a Ultra na počítači (studené stříbro, síla 1,0). Záběr úvodu na štít letí proti slunci, jen když ho mrak nezakryje (`CloudVolumes.SunSeenAhead`, asi 2 úvody z 5); jinak, a na Low, Medium a v telefonu, ze strany arény.
+- Paprsky tlumí hromady mraků, ne vrstva pod nimi (`Backdrop.ShaftsPassTheHeaps`); sníh nepíše alfu.
+- Cena: +0,08 ms, Ultra Belfry 8,52 → 8,60 ms. Louka a Poušť jsou stejné na pixel.
+- ⚠ Záběr laděný na efekt ověř i tam, kde efekt není (nižší kvality, telefon, mrak před sluncem): první dvě minuty po spuštění je slunce vždy volné a snímky to skryjí.
+- ⚠ xUnit píše `[FAIL]` na stderr; skript mutací, který čte jen stdout, hlásí „nic neselhalo“.
+- Otevřené: verdikt (vzhled, slunce v mezeře Pylonu, místo slunce, obloha Broken nebo Mixed) na stránce z 28. 12.; v menu paprsky vidět nejsou.
+
 ## 2026-12-28 — #1429 prskání jisker v Big Topu je suché — desktop (RDT-PC), Claude Code
 
 - Na mainu (`b5009ea8`), čeká na ucho (`verdict-eye`): `CircusShowSynth.RenderJets` skládá osm trysek z ran a spršek krátkých cvaknutí bez tónu, pod nimi nic nezní. `PEAK`, `SPARK_JETS_VOLUME`, délka a fouknutí konfet se nezměnily; v průměru je zvuk o 1 až 3 dB tišší (ticho mezi jiskrami).
