@@ -53,7 +53,7 @@ $ErrorActionPreference = 'Stop'
 #thirty frames on any machine, however slow (it takes longer, and -LimitSeconds is the end of that), and -MinFrames cannot
 #refuse a run for the runner's speed. The seeds are pinned so that two runs deal the same level and the same colours. The
 #physics still moves with the frame rate, so where the second of the two shots goes differs from machine to machine (it has
-#missed where the first one's group left a hole), and only one of the two has to land: the first goes into the untouched
+#gone past the cluster after the first one's group had fallen), and only one of the two has to land: the first goes into the untouched
 #cluster from the gun's resting aim, and lands seconds before the Quit
 $words = 'warp nosplash mute nofocuspause windowed width=640 height=360 level=1 seed=1 sceneseed=1 loglens logfps logshots skiptakeover=5 shot=14 quitconfirm=17:quit'
 $shooting = 'fire=8,11'
