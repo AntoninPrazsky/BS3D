@@ -10,7 +10,7 @@ namespace BS3D.Audio
     /// ⚠ <b>A grain with a pitch that rings is a bubble.</b> A bubble in water IS a damped sine, at 1.4 kHz with a decay of 7 ms, and hundreds of
     /// those over a steady bed of noise are what the owner heard as bubbling water (#1429). So a spark here is a <b>click with no pitch</b>
     /// (<see cref="Click"/>: one bump and its two shoulders, over within a millisecond), nothing sounds under the clicks, and they come
-    /// in bursts with silence between them: each jet <b>spits</b>, a snap and a shower of tiny clicks that thins out within some hundredths of a second.
+    /// in bursts with quiet between them: each jet <b>spits</b>, a snap and a shower of tiny clicks that thins out within some hundredths of a second.
     /// </para>
     /// <para>
     /// ⚠ <b>Dry must not become bright.</b> A real crackle lives at the top of the spectrum, where the owner's monitor speakers play little and his standing
@@ -40,8 +40,11 @@ namespace BS3D.Audio
         private const float JETS_ATTACK_SECONDS = 0.16f;
 
         //A jet's spits: how far apart on average, and the least of it as a share, so that a jet neither stammers nor falls into a beat
-        private const float SPIT_SECONDS = 0.125f, SPIT_LEAST = 0.25f;
+        private const float SPIT_SECONDS = 0.15f, SPIT_LEAST = 0.25f;
         private const float SPIT_SOFTEST = 0.55f;
+
+        //From where the jets begin to go out, and how many times farther apart a jet's spits are by the end: they die by growing rare as well as quiet
+        private const float DYING_FROM = JET_SECONDS - 0.25f, SPITS_RARER = 3f;
 
         //The snap a spit begins with: a few clicks inside two milliseconds, which is one dry report and not a row of them
         private const int SNAP_CLICKS = 6;
@@ -49,10 +52,10 @@ namespace BS3D.Audio
         private const float SNAP_LOW_HZ = 900f, SNAP_HIGH_HZ = 2300f;
 
         //And the shower it throws off: how many tiny clicks, how soon they thin out, and how loud beside the snap
-        private const int SHOWER_FEWEST = 30, SHOWER_MOST = 110;
-        private const float SHOWER_SECONDS = 0.014f;
+        private const int SHOWER_FEWEST = 45, SHOWER_MOST = 140;
+        private const float SHOWER_SECONDS = 0.022f;
         private const float SHOWER_LOW_HZ = 1950f, SHOWER_HIGH_HZ = 3500f;
-        private const float SHOWER_LEVEL = 0.26f;
+        private const float SHOWER_LEVEL = 0.34f;
 
         //How far the tallest clicks are turned down, as a share of the tallest, and over how long: a spiky sound at the same peak is a
         //quieter one, and this gives it back the loudness the owner set (PEAK)
@@ -68,7 +71,10 @@ namespace BS3D.Audio
         public static float[] RenderJets(int sampleRate)
         {
             float[] signal = new float[(int)(sampleRate * JETS_DURATION)];
-            Random random = new(1429);
+
+            //⚠ Another seed is another sound: of five tried, two left a tenth of a second nearly silent under jets still seen burning,
+            //which CircusShowSynthTests refuses
+            Random random = new(1);
 
             for (int jet = 0; jet < JETS; jet++)
             {
@@ -94,7 +100,8 @@ namespace BS3D.Audio
                             EitherWay(random) * SHOWER_LEVEL * level * Lerp(0.3f, 1f, Next(random)) * MathF.Exp(-after / (2f * SHOWER_SECONDS)));
                     }
 
-                    at += SPIT_SECONDS * (SPIT_LEAST + Waiting(random, 1f - SPIT_LEAST));
+                    float dying = Math.Clamp((at - DYING_FROM) / (JETS_DURATION - DYING_FROM), 0f, 1f);
+                    at += SPIT_SECONDS * (SPIT_LEAST + Waiting(random, 1f - SPIT_LEAST)) * Lerp(1f, SPITS_RARER, dying);
                 }
             }
 
@@ -102,7 +109,7 @@ namespace BS3D.Audio
             for (int i = 0; i < signal.Length; i++)
             {
                 float t = (float)i / sampleRate;
-                float down = Math.Clamp((JETS_DURATION - t) / (JETS_DURATION - JET_SECONDS + 0.25f), 0f, 1f);
+                float down = Math.Clamp((JETS_DURATION - t) / (JETS_DURATION - DYING_FROM), 0f, 1f);
                 signal[i] *= SmoothStep(MathF.Min(1f, t / JETS_ATTACK_SECONDS)) * SmoothStep(down);
             }
 
@@ -220,19 +227,22 @@ namespace BS3D.Audio
         {
             int half = window / 2;
             float[] gain = new float[signal.Length];
-            for (int i = 0; i < gain.Length; i++)
+            Array.Fill(gain, 1f);
+            for (int i = 0; i < signal.Length; i++)
             {
-                float loudest = 0f;
-                for (int k = Math.Max(0, i - half); k <= Math.Min(signal.Length - 1, i + half); k++) loudest = MathF.Max(loudest, MathF.Abs(signal[k]));
-                gain[i] = loudest > ceiling ? ceiling / loudest : 1f;
+                float size = MathF.Abs(signal[i]);
+                if (size <= ceiling) continue;
+                for (int k = Math.Max(0, i - half); k <= Math.Min(gain.Length - 1, i + half); k++) gain[k] = MathF.Min(gain[k], ceiling / size);
             }
 
-            for (int i = 0; i < gain.Length; i++)
+            //The average as a running sum, or it would be the dearest part of the whole render
+            double sum = 0.0;
+            for (int k = 0; k < Math.Min(half, gain.Length); k++) sum += gain[k];
+            for (int i = 0; i < signal.Length; i++)
             {
-                float sum = 0f;
-                int from = Math.Max(0, i - half), to = Math.Min(gain.Length - 1, i + half);
-                for (int k = from; k <= to; k++) sum += gain[k];
-                signal[i] *= sum / (to - from + 1);
+                if (i + half < gain.Length) sum += gain[i + half];
+                if (i - half - 1 >= 0) sum -= gain[i - half - 1];
+                signal[i] *= (float)(sum / (Math.Min(gain.Length - 1, i + half) - Math.Max(0, i - half) + 1));
             }
         }
 

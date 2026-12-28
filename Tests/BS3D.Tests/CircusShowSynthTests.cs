@@ -8,8 +8,9 @@ namespace BS3D.Tests
 {
     /// <summary>
     /// #1401: the big top's two sounds hold to what this game asks of every effect (<see cref="CircusShowSynth"/>): their identity
-    /// where the owner's monitor speakers play, and no hiss, which a sizzle made of noise is the easiest thing to break. How they
-    /// sound is his ear's to say; that they are neither inaudible to him nor a hiss is said here.
+    /// where the owner's monitor speakers play, and no hiss, which sparks are the easiest thing to break it with. And #1429: the jets are
+    /// dry, which every measure here is seen to refuse a bubbling by (<see cref="Bubbling"/>). How they sound is his ear's to
+    /// say; that they are neither inaudible to him, nor a hiss, nor built as water is, is said here.
     /// </summary>
     public class CircusShowSynthTests
     {
@@ -61,6 +62,7 @@ namespace BS3D.Tests
         public void The_jets_sound_for_as_long_as_they_burn()
         {
             Assert.Equal(CircusCelebration.JET_SECONDS, CircusShowSynth.JET_SECONDS);
+            Assert.Equal(CircusShowParticles.JETS, CircusShowSynth.JETS);
 
             float[] signal = Render(jets: true);
             float burning = Rms(signal, 0.3f, 1.4f);
@@ -69,6 +71,190 @@ namespace BS3D.Tests
             Assert.True(Rms(signal, 0f, 0.03f) < 0.3f * burning, "it starts at once");
             Assert.InRange(Rms(signal, CircusShowSynth.JET_SECONDS, CircusShowSynth.JET_SECONDS + 0.15f) / burning, 0.15f, 0.9f);
             Assert.True(Rms(signal, CircusShowSynth.JETS_DURATION - 0.1f, CircusShowSynth.JETS_DURATION) < 0.1f * burning, "it is cut rather than dying");
+        }
+
+        /// <summary>
+        /// What makes the sputter sparks and not bubbling water (#1429), measured off the signal while the jets burn: silence between the
+        /// sparks, sparks that stand far over it, each over at once and without a note, little under 1 kHz, bursts and not a murmur, and
+        /// nothing steady at the top.
+        /// </summary>
+        [Fact]
+        public void The_jets_are_dry()
+        {
+            Dryness jets = new(Render(jets: true));
+            _output.WriteLine($"jets: {jets}");
+
+            Assert.True(jets.Quiet >= QUIET, $"only {jets.Quiet:P1} of the time is quiet: something sounds under the sparks");
+            Assert.True(jets.Spikes >= SPIKES, $"the sparks do not stand out: kurtosis {jets.Spikes:F1}");
+            Assert.True(jets.Ring <= RING, $"a spark rings on: {jets.Ring:F2} of its energy's shape is still there 2 ms later");
+            Assert.True(jets.Note <= NOTE, $"the sparks have a pitch: {jets.Note:F2}");
+            Assert.True(jets.Low <= LOW, $"{jets.Low:P1} of the energy is under 1 kHz");
+            Assert.True(jets.Bursts >= BURSTS, $"it murmurs evenly: {jets.Bursts:F2}");
+            Assert.True(jets.TopFloor <= TOP_FLOOR, $"the top is steady, a hiss: its floor is {jets.TopFloor:F1} dB under its level");
+        }
+
+        /// <summary>The measures above can say no: a bubbling, built as a bubbling is, fails every one of them.</summary>
+        [Fact]
+        public void A_bubbling_is_refused_by_every_measure()
+        {
+            Dryness wet = new(Bubbling());
+            _output.WriteLine($"bubbling: {wet}");
+
+            Assert.True(wet.Quiet < QUIET);
+            Assert.True(wet.Spikes < SPIKES);
+            Assert.True(wet.Ring > RING);
+            Assert.True(wet.Note > NOTE);
+            Assert.True(wet.Low > LOW);
+            Assert.True(wet.Bursts < BURSTS);
+            Assert.True(wet.TopFloor > TOP_FLOOR);
+        }
+
+        private const float QUIET = 0.10f, SPIKES = 8f, RING = 0.11f, NOTE = 0.30f, LOW = 0.30f, BURSTS = 0.65f, TOP_FLOOR = -8f;
+
+        /// <summary>The measures, over the second and a half in which the jets burn steadily.</summary>
+        private readonly struct Dryness
+        {
+            /// <summary>The share of the time in which the sound is 10 dB or more under its own level, over 2 ms.</summary>
+            public readonly float Quiet;
+
+            /// <summary>The kurtosis of the samples: 3 for noise, more the farther its peaks stand out.</summary>
+            public readonly float Spikes;
+
+            /// <summary>How much of a loud instant's energy is still there 2 ms later: the autocovariance of the energy, 1 at once.</summary>
+            public readonly float Ring;
+
+            /// <summary>How much the loud moments repeat themselves two to four milliseconds on, as a ringing note does: a normalised autocorrelation.</summary>
+            public readonly float Note;
+
+            /// <summary>The share of the energy under 1 kHz.</summary>
+            public readonly float Low;
+
+            /// <summary>How unevenly the energy comes, from one hundredth of a second to the next: its deviation over its mean.</summary>
+            public readonly float Bursts;
+
+            /// <summary>How far the top (over 4 kHz) falls between the sparks: the tenth percentile of its level over 2 ms against its level, in dB.</summary>
+            public readonly float TopFloor;
+
+            public Dryness(float[] whole)
+            {
+                float[] signal = whole[(int)(0.3f * SAMPLE_RATE)..(int)(1.7f * SAMPLE_RATE)];
+                float level = LevelOf(signal);
+
+                float[] short2 = Levels(signal, 0.002f);
+                Quiet = Array.FindAll(short2, l => l < level * 0.316f).Length / (float)short2.Length;
+
+                double fourth = 0.0;
+                foreach (float sample in signal) fourth += Math.Pow(sample / level, 4.0);
+                Spikes = (float)(fourth / signal.Length);
+
+                //The energy smoothed over half a millisecond, or the wave's own cycles would be read as a decay
+                float[] energy = Array.ConvertAll(Levels(signal, 0.0005f, step: 1), l => l * l / (level * level) - 1f);
+                int lag = (int)(0.002f * SAMPLE_RATE);
+                double now = 0.0, later = 0.0;
+                for (int i = 0; i + lag < energy.Length; i++)
+                {
+                    now += energy[i] * energy[i];
+                    later += energy[i] * energy[i + lag];
+                }
+
+                Ring = (float)(later / now);
+                Note = NoteOf(signal);
+                Low = BandEnergy(signal, BIN_HZ, 1000f) / BandEnergy(signal, BIN_HZ, TOP_HZ);
+
+                float[] hundredths = Array.ConvertAll(Levels(signal, 0.01f), l => l * l);
+                double mean = 0.0, spread = 0.0;
+                foreach (float e in hundredths) mean += e / hundredths.Length;
+                foreach (float e in hundredths) spread += (e - mean) * (e - mean) / hundredths.Length;
+                Bursts = (float)(Math.Sqrt(spread) / mean);
+
+                //Two high-passes at 4 kHz, which leave a tenth of what is an octave under it
+                float[] top = HighPass(HighPass(HighPass(signal, 4000f), 4000f), 4000f);
+                float[] floor = Levels(top, 0.002f);
+                Array.Sort(floor);
+                TopFloor = 20f * MathF.Log10(floor[floor.Length / 10] / LevelOf(top));
+            }
+
+            public override string ToString() => $"quiet {Quiet:P1}, spikes {Spikes:F1}, ring {Ring:F3}, note {Note:F3}, under 1 kHz {Low:P1}, bursts {Bursts:F2}, top's floor {TopFloor:F1} dB";
+
+            //The loudest attacks' own best match with themselves 2 to 4 ms later: each 6 ms from the attack on
+            private static float NoteOf(float[] signal)
+            {
+                int length = (int)(0.006f * SAMPLE_RATE), shortest = (int)(0.002f * SAMPLE_RATE), longest = (int)(0.004f * SAMPLE_RATE);
+                double sum = 0.0, weight = 0.0;
+                for (int from = 0; from + length + longest < signal.Length; from += length / 2)
+                {
+                    double here = 0.0, best = 0.0;
+                    for (int i = 0; i < length; i++) here += signal[from + i] * signal[from + i];
+                    for (int lag = shortest; lag <= longest; lag++)
+                    {
+                        double match = 0.0;
+                        for (int i = 0; i < length; i++) match += signal[from + i] * signal[from + i + lag];
+                        best = Math.Max(best, match);
+                    }
+
+                    sum += best;
+                    weight += here;
+                }
+
+                return (float)(sum / weight);
+            }
+
+            private static float LevelOf(float[] signal) => Levels(signal, (float)signal.Length / SAMPLE_RATE)[0];
+
+            private static float[] Levels(float[] signal, float seconds, int step = 0)
+            {
+                int length = Math.Min(signal.Length, (int)MathF.Round(seconds * SAMPLE_RATE));
+                if (step == 0) step = length;
+                float[] levels = new float[(signal.Length - length) / step + 1];
+                for (int f = 0; f < levels.Length; f++)
+                {
+                    double sum = 0.0;
+                    for (int i = 0; i < length; i++) sum += signal[f * step + i] * signal[f * step + i];
+                    levels[f] = (float)Math.Sqrt(sum / length);
+                }
+
+                return levels;
+            }
+
+            private static float[] HighPass(float[] input, float cutoff)
+            {
+                float alpha = 1f - MathF.Exp(-2f * MathF.PI * cutoff / SAMPLE_RATE), low = 0f;
+                float[] output = new float[input.Length];
+                for (int i = 0; i < input.Length; i++) output[i] = input[i] - (low += alpha * (input[i] - low));
+                return output;
+            }
+        }
+
+        /// <summary>
+        /// Bubbling water from first principles: 230 bubbles a second, each a damped sine of its own pitch as a bubble in water is
+        /// (at 1.4 kHz one dies in about 7 ms), over the steady rush of the water they rise in, noise round 1 kHz.
+        /// </summary>
+        private static float[] Bubbling()
+        {
+            float[] signal = new float[(int)(SAMPLE_RATE * CircusShowSynth.JETS_DURATION)];
+            Random random = new(7);
+
+            float once = 0f, twice = 0f, under = 0f;
+            for (int i = 0; i < signal.Length; i++)
+            {
+                once += 0.24f * ((float)random.NextDouble() * 2f - 1f - once);
+                twice += 0.24f * (once - twice);
+                under += 0.06f * (twice - under);
+                signal[i] = twice - under;
+            }
+
+            for (int k = 0; k < 230f * CircusShowSynth.JETS_DURATION; k++)
+            {
+                int first = random.Next(signal.Length);
+                float hz = 700f * MathF.Pow(2600f / 700f, (float)random.NextDouble()), level = (float)random.NextDouble() * 0.5f;
+                for (int i = 0; i < 0.035f * SAMPLE_RATE && first + i < signal.Length; i++)
+                {
+                    float t = (float)i / SAMPLE_RATE;
+                    signal[first + i] += level * MathF.Sin(2f * MathF.PI * hz * t) * MathF.Exp(-t / 0.007f);
+                }
+            }
+
+            return signal;
         }
 
         private static float[] Render(bool jets) => jets ? CircusShowSynth.RenderJets(SAMPLE_RATE) : CircusShowSynth.RenderPuff(SAMPLE_RATE);
