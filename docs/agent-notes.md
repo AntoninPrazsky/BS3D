@@ -20,6 +20,22 @@ Pravidla:
 
 ---
 
+## 2026-12-28 — #1429 prskání jisker v Big Topu je suché — desktop (RDT-PC), Claude Code
+
+- Na mainu (`b5009ea8`), čeká na ucho (`verdict-eye`): `CircusShowSynth.RenderJets` skládá osm trysek z ran a spršek krátkých cvaknutí bez tónu, pod nimi nic nezní. `PEAK`, `SPARK_JETS_VOLUME`, délka a fouknutí konfet se nezměnily; v průměru je zvuk o 1 až 3 dB tišší (ticho mezi jiskrami).
+- Příčina „bublání vody“: zrnko byl tlumený sinus 700–2600 Hz doznívající 7 ms, tedy bublina, a stálý šum pod ním zaplnil každé ticho.
+- ⚠ Místní model CLAP (`C:\Users\panrd\AI\audioscore`) starý zvuk sám označil za bubliny. Hodnotí se soubor na úrovni hry, ne plný buffer, a zvuk laděný podle něj jím není nezávisle ověřený.
+- ⚠ Pět ze šesti seedů má v hoření díru; test prochází celé hoření (`docs/game-feedback/sound-effects.md`).
+- Otevřené: verdikt; soubory k poslechu v `C:\Users\panrd\AI\output\sparks-1429`; cesta 2 (generativní AI) je rozhodnutí majitele.
+
+## 2026-12-28 — #1413 kouřový běh v CI dokazuje, že výstřel dopadl — desktop (RDT-PC), Claude Code
+
+- Na mainu (`240551a7`), doložené během CI 52324668914: `Tools/game-smoke.ps1` odmítne běh bez řádku `[shotlog] landed` a `-SelfTest` má případ bez `fire=`, který odmítnut být musí. Kód hry se neměnil.
+- Na runneru se střílí i dopadá (okno je aktivní): první rána dopadla v 6 bězích ze 6 na obou cestách, druhá může minout, proto stačí jedna.
+- Dočasně vložená chyba, která výstřel spolkne, byla odmítnuta na obou cestách; stará brána by ji pustila (exit 0, snímky, fotka).
+- ⚠ `fire=`, `padrt=` a `padpress=` běží jen v aktivním okně, i s `nofocuspause`; příznak je exit 0 a žádný `[shotlog]` (`docs/testbed/scripted-input.md`).
+- Otevřené: přestavba prvního levelu (#1390) může chtít jiné míření brány.
+
 ## 2026-12-28 — #1431 celé skladby místo smyček, krok 1 k poslechu — desktop (RDT-PC), Claude Code
 
 - Hotovo bez změny repozitáře: 70 celých skladeb z `masters-1364`, dvě kopie hry se spouštěči a tabulka v `C:\Users\panrd\AI\output\whole-pieces-1431`; stránka k poslechu (10 nahrávek, databáze `odpovedi`) https://claude.ai/artifact/Cm6vautLorE5zfxRDe57Ea na osobním účtu. Issue má `owner-decision`.
