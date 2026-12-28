@@ -66,7 +66,20 @@ namespace BS3D.Tests
 
             float[] signal = Render(jets: true);
             float burning = Rms(signal, 0.3f, 1.4f);
-            for (float t = 0.3f; t < 1.3f; t += 0.1f) Assert.InRange(Rms(signal, t, t + 0.1f) / burning, 0.7f, 1.4f);
+
+            //Every twentieth of a second of the burn, a hundredth apart, so that no hole falls between two looks: eight jets in their own time pause
+            //together in most arrangements of them
+            float least = float.MaxValue, most = 0f;
+            for (float t = 0.3f; t < CircusShowSynth.JET_SECONDS - 0.15f; t += 0.01f)
+            {
+                float level = Rms(signal, t, t + 0.05f) / burning;
+                least = MathF.Min(least, level);
+                most = MathF.Max(most, level);
+            }
+
+            _output.WriteLine($"jets, 50 ms at a time: {least:F2} to {most:F2} of the burn's level");
+            Assert.True(least >= 0.4f, $"it goes quiet while the jets burn: {least:F2} of its level");
+            Assert.True(most <= 1.8f, $"it bursts out while the jets burn: {most:F2} of its level");
 
             Assert.True(Rms(signal, 0f, 0.03f) < 0.3f * burning, "it starts at once");
             Assert.InRange(Rms(signal, CircusShowSynth.JET_SECONDS, CircusShowSynth.JET_SECONDS + 0.15f) / burning, 0.15f, 0.9f);

@@ -54,7 +54,7 @@ namespace BS3D.Audio
         //And the shower it throws off: how many tiny clicks, how soon they thin out, and how loud beside the snap
         private const int SHOWER_FEWEST = 45, SHOWER_MOST = 140;
         private const float SHOWER_SECONDS = 0.022f;
-        private const float SHOWER_LOW_HZ = 1950f, SHOWER_HIGH_HZ = 3500f;
+        private const float SHOWER_LOW_HZ = 1950f, SHOWER_HIGH_HZ = 3200f;
         private const float SHOWER_LEVEL = 0.34f;
 
         //How far the tallest clicks are turned down, as a share of the tallest, and over how long: a spiky sound at the same peak is a
@@ -72,9 +72,9 @@ namespace BS3D.Audio
         {
             float[] signal = new float[(int)(sampleRate * JETS_DURATION)];
 
-            //⚠ Another seed is another sound: of five tried, two left a tenth of a second nearly silent under jets still seen burning,
-            //which CircusShowSynthTests refuses
-            Random random = new(1);
+            //⚠ Another seed is another sound, and three in four of them have a hole in it: the eight jets catch their breath together, and for some
+            //hundredths of a second nothing sounds under sparks still seen burning. This one is even; CircusShowSynthTests refuses a hole.
+            Random random = new(106);
 
             for (int jet = 0; jet < JETS; jet++)
             {
