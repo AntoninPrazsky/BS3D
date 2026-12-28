@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
 Starts the built Game once on each render path, lets it play the first level for a few seconds and exits 1 when a run
-crashed, drew no level or did not come to its scripted end (#1413). build.yml runs it on every push.
+crashed, drew no level, landed no shot or did not come to its scripted end (#1413). build.yml runs it on every push.
 
 .DESCRIPTION
 CI built the Game and never started it, so a fault only a drawn frame shows left main green: the Potato path crashed in
@@ -19,6 +19,9 @@ A run passes only when every one of these holds, and each refusal is named in th
     line), so that one path cannot be run twice and both be called good
   - at least -MinFrames frames with the level on top ([lens] lines, one a frame) and the photograph of one ([shot], which
     is written from Draw)
+  - at least one of its shots landed on the cluster ([shotlog] landed, which the Game prints under logshots): a run whose
+    gun does nothing is not a level played. fire= reaches the gun only while the Game's window is the active one, so a
+    run on a desk whose window never had the focus is refused for this too
 
 Nothing here judges the picture. The words are in docs/game-session/controls-and-testing.md; the profile is a scratch one.
 
@@ -30,8 +33,8 @@ Where each run's profile (<path>\) and its whole output (<path>.log) are left. B
 
 .PARAMETER SelfTest
 Proves the refusals instead: an exe that is not there, a run that ends at once and draws nothing (the Game's own
-"checkargs"), and a run that really crashes (one Potato effect taken away for its length, so the Game throws out of its
-loop). Exits 1 unless each is refused, and for its own reason.
+"checkargs"), a run that plays the level and fires nothing (no fire=), and a run that really crashes (one Potato effect
+taken away for its length, so the Game throws out of its loop). Exits 1 unless each is refused, and for its own reason.
 
 .EXAMPLE
 powershell -ExecutionPolicy Bypass -File Tools\game-smoke.ps1
@@ -48,8 +51,12 @@ $ErrorActionPreference = 'Stop'
 
 #The seconds are the Game's own clock, and MonoGame counts at most half a second a frame into it. So seventeen seconds are over
 #thirty frames on any machine, however slow (it takes longer, and -LimitSeconds is the end of that), and -MinFrames cannot
-#refuse a run for the runner's speed. The seeds are pinned so that two runs play the same thing
-$words = 'warp nosplash mute nofocuspause windowed width=640 height=360 level=1 seed=1 sceneseed=1 loglens logfps logshots skiptakeover=5 fire=8,11 shot=14 quitconfirm=17:quit'
+#refuse a run for the runner's speed. The seeds are pinned so that two runs deal the same level and the same colours. The
+#physics still moves with the frame rate, so where the second of the two shots goes differs from machine to machine (it has
+#missed where the first one's group left a hole), and only one of the two has to land: the first goes into the untouched
+#cluster from the gun's resting aim, and lands seconds before the Quit
+$words = 'warp nosplash mute nofocuspause windowed width=640 height=360 level=1 seed=1 sceneseed=1 loglens logfps logshots skiptakeover=5 shot=14 quitconfirm=17:quit'
+$shooting = 'fire=8,11'
 
 $paths = @(
     @{ Name = 'desktop'; Words = 'quality=low'; Tier = 'low' }
@@ -57,7 +64,7 @@ $paths = @(
 )
 
 #Runs the Game once and returns why it is refused, a line a reason; nothing when it passed
-function Test-Run([hashtable]$path, [string]$exePath, [string]$extra = '') {
+function Test-Run([hashtable]$path, [string]$exePath, [string]$extra = '', [string]$fire = $shooting) {
     if (-not (Test-Path -LiteralPath $exePath -PathType Leaf)) { return @("there is no Game at '$exePath'") }
 
     $userData = Join-Path $OutDir $path.Name
@@ -65,7 +72,7 @@ function Test-Run([hashtable]$path, [string]$exePath, [string]$extra = '') {
     if (Test-Path -LiteralPath $userData) { Remove-Item -LiteralPath $userData -Recurse -Force }
     New-Item -ItemType Directory -Force -Path $userData | Out-Null
 
-    $arguments = "$words $($path.Words) `"userdata=$userData`" $extra".Trim()
+    $arguments = "$words $fire $($path.Words) `"userdata=$userData`" $extra".Trim()
     Write-Host "[$($path.Name)] BS3D.exe $arguments"
 
     $clock = [Diagnostics.Stopwatch]::StartNew()
@@ -81,13 +88,14 @@ function Test-Run([hashtable]$path, [string]$exePath, [string]$extra = '') {
     $shots = @($said -match '^\[shot\] .*\.png').Count
     $crashes = @($said -match '^\[crash\] ')
     $reports = @(Get-ChildItem -Path (Join-Path $userData 'Logs') -Filter 'crash-*.txt' -ErrorAction SilentlyContinue)
+    #One line a shot that came down, on the cluster ("landed at ...") or past it ("missed ...")
+    $resolved = @($said -match '^\[shotlog\] (landed|missed) ')
+    $landed = @($resolved -match '^\[shotlog\] landed ').Count
 
-    Write-Host ('[{0}] {1:0.0} s, exit code {2}, {3} frames of the level, {4} photographed' -f
-        $path.Name, $seconds, $(if ($ended) { $process.ExitCode } else { 'none (stopped)' }), $frames, $shots)
+    Write-Host ('[{0}] {1:0.0} s, exit code {2}, {3} frames of the level, {4} photographed, {5} shot(s) landed' -f
+        $path.Name, $seconds, $(if ($ended) { $process.ExitCode } else { 'none (stopped)' }), $frames, $shots, $landed)
     if ($rates.Count -gt 0) { Write-Host "[$($path.Name)] its last rate: $($rates[-1])" }
-    $resolved = @($said -match '^\[shotlog\] ')
     foreach ($line in $resolved) { Write-Host "[$($path.Name)] $line" }
-    Write-Host "[$($path.Name)] a shot landed: $(if (@($resolved -match '^\[shotlog\] landed ').Count -gt 0) { 'yes' } else { 'no' })"
 
     $why = @()
     foreach ($line in $crashes) { $why += "it crashed: $line" }
@@ -97,6 +105,12 @@ function Test-Run([hashtable]$path, [string]$exePath, [string]$extra = '') {
     if (-not ($said -match "^\[quit\] Testing: doing 'quit'")) { $why += 'it never reached its scripted Quit' }
     if ($frames -lt $MinFrames) { $why += "it drew $frames frames of the level, at least $MinFrames are asked for" }
     if ($shots -eq 0) { $why += 'no frame of it was photographed' }
+    #Two ways to it, told apart for whoever reads the log: shots that all went past the cluster, or none that came down at all
+    #- the gun never fired (fire= is read only while the window is the active one) or a ball was still in the air at the end
+    if ($landed -eq 0) {
+        $why += if ($resolved.Count -gt 0) { "no shot of it landed: $($resolved.Count) came down, all past the cluster" }
+                else { 'no shot of it landed: none came down (was the gun fired? fire= needs the active window)' }
+    }
     #No [fps] line at all is a refusal too, or a run that never named its tier would pass for the right path
     if ($rates.Count -eq 0) { $why += "no [fps] line says which path it drew through" }
     elseif (@($rates -match ", $($path.Tier), msaa ").Count -ne $rates.Count) { $why += "it did not draw through the $($path.Name) path" }
@@ -136,6 +150,8 @@ else {
 
     Expect 'an exe that is not there' 'there is no Game' @(Test-Run $potato "$Exe.missing")
     Expect 'a run that starts nothing' 'drew 0 frames' @(Test-Run $potato $Exe 'checkargs')
+    #Everything else about this run is a healthy one's, so the shot is the one thing that can refuse it
+    Expect 'a run that fires nothing' 'no shot of it landed' @(Test-Run $potato $Exe '' '')
 
     $effect = Join-Path (Split-Path $Exe) 'Content\Potato\Shaders\PotatoModel.xnb'
     Move-Item -LiteralPath $effect -Destination "$effect.away"
