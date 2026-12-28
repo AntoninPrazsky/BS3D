@@ -58,7 +58,7 @@ namespace BS3D.Audio
         private const float SHOWER_LEVEL = 0.34f;
 
         //How far the tallest clicks are turned down, as a share of the tallest, and over how long: a spiky sound at the same peak is a
-        //quieter one, and this gives it back the loudness the owner set (PEAK)
+        //quieter one, and this gives it back the loudness the owner set (PEAK) in its loudest moments, though not on average: there is quiet between the spits
         private const float CEILING = 0.4f, CEILING_SECONDS = 0.004f;
 
         //The puff: a breath of air whose band falls as it spreads, over a round thump that is only its weight
@@ -72,7 +72,7 @@ namespace BS3D.Audio
         {
             float[] signal = new float[(int)(sampleRate * JETS_DURATION)];
 
-            //⚠ Another seed is another sound, and three in four of them have a hole in it: the eight jets catch their breath together, and for some
+            //⚠ Another seed is another sound, and five in six of them have a hole in it: the eight jets catch their breath together, and for some
             //hundredths of a second nothing sounds under sparks still seen burning. This one is even; CircusShowSynthTests refuses a hole.
             Random random = new(106);
 

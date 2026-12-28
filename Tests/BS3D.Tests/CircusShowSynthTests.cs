@@ -9,7 +9,7 @@ namespace BS3D.Tests
     /// <summary>
     /// #1401: the big top's two sounds hold to what this game asks of every effect (<see cref="CircusShowSynth"/>): their identity
     /// where the owner's monitor speakers play, and no hiss, which sparks are the easiest thing to break it with. And #1429: the jets are
-    /// dry, which every measure here is seen to refuse a bubbling by (<see cref="Bubbling"/>). How they sound is his ear's to
+    /// dry, by measures seen to refuse a bubbling (<see cref="Bubbling"/>). How they sound is his ear's to
     /// say; that they are neither inaudible to him, nor a hiss, nor built as water is, is said here.
     /// </summary>
     public class CircusShowSynthTests
@@ -90,6 +90,11 @@ namespace BS3D.Tests
         /// What makes the sputter sparks and not bubbling water (#1429), measured off the signal while the jets burn: silence between the
         /// sparks, sparks that stand far over it, each over at once and without a note, little under 1 kHz, bursts and not a murmur, and
         /// nothing steady at the top.
+        /// <para>
+        /// ⚠ <b>Two of the seven know a bubble, Ring and Note.</b> Low knows water that lies deep; Quiet, Spikes, Bursts and TopFloor know the steady rush
+        /// under the bubbles, and separate bubbles can pass them (<see cref="Bubbles_with_no_rush_under_them_are_refused_by_their_ring"/>).
+        /// So neither Ring nor Note may be dropped on the strength of the others.
+        /// </para>
         /// </summary>
         [Fact]
         public void The_jets_are_dry()
@@ -122,6 +127,25 @@ namespace BS3D.Tests
             Assert.True(wet.TopFloor > TOP_FLOOR);
         }
 
+        /// <summary>
+        /// Bubbles alone, with quiet between them, are still water, and it is their ring that gives them away: the measures of a steady rush let them by.
+        /// </summary>
+        [Fact]
+        public void Bubbles_with_no_rush_under_them_are_refused_by_their_ring()
+        {
+            Dryness bare = new(Bubbling(rush: false));
+            _output.WriteLine($"bubbles alone: {bare}");
+
+            Assert.True(bare.Ring > RING);
+            Assert.True(bare.Note > NOTE);
+
+            //Not a wish but a warning: these are no evidence against a bubble
+            Assert.True(bare.Quiet >= QUIET && bare.Bursts >= BURSTS && bare.TopFloor <= TOP_FLOOR);
+        }
+
+        //⚠ RING is the one bound that lies inside the scatter of the design itself. It hangs on the few loudest spits, so over 300 seeds of the same jets it
+        //runs from 0.00 to 0.15 (0.06 in the middle), and 12 of them are refused by it alone with no spark ringing. After a new seed, a Ring that fails while
+        //Note stays well under its bound is the arrangement: take another seed
         private const float QUIET = 0.10f, SPIKES = 8f, RING = 0.11f, NOTE = 0.30f, LOW = 0.30f, BURSTS = 0.65f, TOP_FLOOR = -8f;
 
         /// <summary>The measures, over the second and a half in which the jets burn steadily.</summary>
@@ -240,9 +264,9 @@ namespace BS3D.Tests
 
         /// <summary>
         /// Bubbling water from first principles: 230 bubbles a second, each a damped sine of its own pitch as a bubble in water is
-        /// (at 1.4 kHz one dies in about 7 ms), over the steady rush of the water they rise in, noise round 1 kHz.
+        /// (at 1.4 kHz one dies in about 7 ms), over the steady <paramref name="rush"/> of the water they rise in, noise round 1 kHz.
         /// </summary>
-        private static float[] Bubbling()
+        private static float[] Bubbling(bool rush = true)
         {
             float[] signal = new float[(int)(SAMPLE_RATE * CircusShowSynth.JETS_DURATION)];
             Random random = new(7);
@@ -253,7 +277,7 @@ namespace BS3D.Tests
                 once += 0.24f * ((float)random.NextDouble() * 2f - 1f - once);
                 twice += 0.24f * (once - twice);
                 under += 0.06f * (twice - under);
-                signal[i] = twice - under;
+                if (rush) signal[i] = twice - under;
             }
 
             for (int k = 0; k < 230f * CircusShowSynth.JETS_DURATION; k++)
