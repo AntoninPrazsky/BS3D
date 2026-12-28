@@ -156,8 +156,8 @@ jobs:
       # The Game started once on each render path (#1413): every other step here builds or computes, and a fault only a drawn
       # frame shows left main green while the Potato path crashed in every level (#1411). It plays the first level for some
       # seconds on WARP, the runner having no graphics card, at Low and on Potato, and exits 1 on a crash, a run that never came to
-      # its scripted end, or one that drew no level. About 50 seconds. What it cannot catch, and what to do when it is
-      # red: "CI starts the Game" in docs/build-and-release.md.
+      # its scripted end, one that drew no level, or one no shot of which landed on the cluster. About 50 seconds. What it cannot
+      # catch, and what to do when it is red: "CI starts the Game" in docs/build-and-release.md.
       - name: Start the Game on each render path (game-smoke)
         run: ./Tools/game-smoke.ps1 -OutDir "$env:RUNNER_TEMP/game-smoke"
 
@@ -217,9 +217,10 @@ jobs:
           exit 0
 
       # The step that starts the Game must refuse an exe that is not there, a run that ends at once having drawn nothing
-      # (exit code 0) and a run that really crashes - a Potato effect is taken away for its length, so the Game throws out of its
-      # loop as #1411 did. Each for its own reason; two seconds.
-      - name: Self-check - game-smoke refuses a crash and a run of nothing
+      # (exit code 0), a run that plays the level and fires nothing, and a run that really crashes - a Potato effect is taken
+      # away for its length, so the Game throws out of its loop as #1411 did. Each for its own reason; some twenty seconds, nearly
+      # all of them the run that fires nothing, a whole Potato run.
+      - name: Self-check - game-smoke refuses a crash, a run of nothing and a gun that does nothing
         run: ./Tools/game-smoke.ps1 -SelfTest -OutDir "$env:RUNNER_TEMP/game-smoke-selftest"
 
       # The hook that refuses git clean / reset --hard, exercised in both directions (Git Bash on the runner).
