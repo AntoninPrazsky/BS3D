@@ -187,8 +187,8 @@ namespace Prazsky.Core.Render
         }
 
         /// <summary>The falling snow, through the shared flake buffer and this scene's own clone of <c>Snow.fx</c>. The colour alone
-        /// (#1442): a flake over the sky must not hide the sun from its shafts. Written with its alpha the falling snow took up to a
-        /// tenth of their light, more one second and less the next, so they flickered as it fell.</summary>
+        /// (#1442): a flake over the sky must not hide the sun from its shafts. Written with its alpha the falling snow left patches
+        /// of a shaft with half their light at one moment and all of it at the next.</summary>
         public override void DrawOverlays(in SceneFrame frame)
         {
             if ((Layers & MountainLayer.Snow) != 0) Services.Snowfall.Draw(frame, _mountainSnowLook, _mountainConfig.Snow, SunShafts.ColourOnlyBlend);
