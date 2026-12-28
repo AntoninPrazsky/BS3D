@@ -10,9 +10,10 @@ using Xunit;
 namespace BS3D.Tests
 {
     /// <summary>
-    /// The sun's shafts (#1340, <c>SunShafts.fx</c>, <see cref="SunShafts"/>), with no device: that they are the meadow's and the
-    /// desert's (#1434) on a desktop's High and Ultra alone, that a frame without them is drawn as it was, that they fade before they end as the lens
-    /// turns, and that the march reads the whole way to the sun with no hole in it. How they look is the captures' and the owner's.
+    /// The sun's shafts (#1340, <c>SunShafts.fx</c>, <see cref="SunShafts"/>), with no device: that they are the meadow's, the
+    /// desert's (#1434) and the mountains' (#1442) on a desktop's High and Ultra alone, that a frame without them is drawn as it
+    /// was, that they fade before they end as the lens turns, that the march reads the whole way to the sun with no hole in it,
+    /// and that each scene's look is set on every frame. How they look is the captures' and the owner's.
     /// </summary>
     public class SunShaftsTests
     {
@@ -274,6 +275,31 @@ namespace BS3D.Tests
             }
 
             Assert.True(none > 3 && whole > 3 && between > 3, $"{none} points under cloud, {whole} in the sun, {between} between: the sweep shows little");
+        }
+
+        /// <summary>
+        /// A scene's look reaches the effect on every frame and never where its shafts are made: the content manager hands the
+        /// meadow, the desert and the mountains the one compiled effect, so a figure set at load would be the last scene's in
+        /// all three, and nothing would say so. Seen to fail with either figure's set moved into the constructor, and with a
+        /// fifth figure added to the look.
+        /// </summary>
+        [Fact]
+        public void ASceneSetsItsLookEveryFrame()
+        {
+            string code = Repository.Code(Repository.CoreSource("SunShafts.cs"));
+            Assert.DoesNotContain(".SetValue(", Repository.Body(code, "public SunShafts(GraphicsDevice device, Effect effect, SunShaftConfig look)"));
+
+            string mask = Repository.Body(code, "internal void TakeMask(RenderTarget2D head)");
+            Assert.Contains("_skyShare.SetValue(_look.SkyShare);", mask);
+            Assert.Contains("_shaftFocus.SetValue(_look.Focus);", mask);
+
+            //The strength and the tint ride in the light, which Aim works out for the frame and Draw sets
+            Assert.Contains("_look.Tint.ToVector3() * (_look.Strength * sunlight * _aim.Fade)", Repository.Body(code, "public bool Aim(in SceneFrame frame, float sunlight)"));
+            Assert.Contains("_shaftColor.SetValue(_light / glareIntensity);", Repository.Body(code, "internal void Draw(RenderTarget2D head, float glareIntensity)"));
+
+            //Every figure of the look is one of those four: a fifth would need its own line here
+            string look = Repository.Code(Repository.CoreSource("SunShaftConfig.cs"));
+            Assert.Equal(4, Regex.Matches(look, @"\{ get; set; \}").Count);
         }
     }
 }
