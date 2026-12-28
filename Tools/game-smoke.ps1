@@ -49,7 +49,7 @@ $ErrorActionPreference = 'Stop'
 #The seconds are the Game's own clock, and MonoGame counts at most half a second a frame into it. So seventeen seconds are over
 #thirty frames on any machine, however slow (it takes longer, and -LimitSeconds is the end of that), and -MinFrames cannot
 #refuse a run for the runner's speed. The seeds are pinned so that two runs play the same thing
-$words = 'warp nosplash mute nofocuspause windowed width=640 height=360 level=1 seed=1 sceneseed=1 loglens logfps skiptakeover=5 fire=8,11 shot=14 quitconfirm=17:quit'
+$words = 'warp nosplash mute nofocuspause windowed width=640 height=360 level=1 seed=1 sceneseed=1 loglens logfps logshots skiptakeover=5 fire=8,11 shot=14 quitconfirm=17:quit'
 
 $paths = @(
     @{ Name = 'desktop'; Words = 'quality=low'; Tier = 'low' }
@@ -85,6 +85,9 @@ function Test-Run([hashtable]$path, [string]$exePath, [string]$extra = '') {
     Write-Host ('[{0}] {1:0.0} s, exit code {2}, {3} frames of the level, {4} photographed' -f
         $path.Name, $seconds, $(if ($ended) { $process.ExitCode } else { 'none (stopped)' }), $frames, $shots)
     if ($rates.Count -gt 0) { Write-Host "[$($path.Name)] its last rate: $($rates[-1])" }
+    $resolved = @($said -match '^\[shotlog\] ')
+    foreach ($line in $resolved) { Write-Host "[$($path.Name)] $line" }
+    Write-Host "[$($path.Name)] a shot landed: $(if (@($resolved -match '^\[shotlog\] landed ').Count -gt 0) { 'yes' } else { 'no' })"
 
     $why = @()
     foreach ($line in $crashes) { $why += "it crashed: $line" }
