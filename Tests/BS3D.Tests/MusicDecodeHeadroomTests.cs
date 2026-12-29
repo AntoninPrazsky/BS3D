@@ -12,8 +12,8 @@ namespace BS3D.Tests
     /// measured; <c>MusicBake --shipped</c> prints today's count), up to +1.01 dBFS - and the decode
     /// pressed every such sample onto the 16-bit rail (it was NVorbis's own clip, on by default, that did it).
     /// <para>
-    /// Held here: a real recording that overshoots (<c>ember-punk-01</c>, a peak of 1.095) reaches the 16-bit limit
-    /// at no sample once it is decoded as the music is, and does at about sixteen hundred of them as it was; the headroom and the voice
+    /// Held here: a real recording that overshoots (<c>lunar-celesta</c>, a peak of 1.052) reaches the 16-bit limit
+    /// at no sample once it is decoded as the music is, and does at about nineteen hundred of them as it was; the headroom and the voice
     /// volumes are each other's inverse, so nothing got quieter, and none is over 1; and, by reading the players'
     /// source as <see cref="RecordingLoopTests"/> reads the Jukebox's, that every voice playing a headroomed decode is given
     /// a compensated volume and every decode that is not the music's keeps its own. Every recording through the game's
@@ -30,11 +30,13 @@ namespace BS3D.Tests
 
         //⚠ A regenerated recording keeps its name and loses its overshoot: mirage-musicbox was this fixture until #915 made it
         //a new recording with a peak of 0.959, puppet-triphop (1.086) until its family left the game (#1270), and bloom-waltz
-        //(1.052) until #1364 regenerated it at 497 samples on the rail. ember-punk-01 is an ACE Music V1 Flash recording the
-        //owner chose (#1364) with more than a thousand samples on the rail at unity (1 642 when MusicBake measured it) whose
-        //peak the headroom still brings under 0.95 of full scale. The set's largest overshoot is bloom-pastoral's (15 845
-        //samples, peak 1.123), which the headroom leaves at 0.945: the margin the last test holds, not this one's fixture
-        private const string OVERSHOOTING_RECORDING = "ember-punk-01";
+        //(1.052) until #1364 regenerated it at 497 samples on the rail, and ember-punk-01 (1.096) until #1431 set out to
+        //replace all seventy of the campaign's recordings with whole pieces. So the fixture is now one of the Extras' own
+        //recordings, which the campaign's regenerations do not touch: lunar-celesta, an ACE-Step loop of #486, decodes to a
+        //peak of 1.052 with 1 906 samples on the rail at unity, and the headroom leaves its loudest sample at 0.885 of full
+        //scale. The set's largest overshoot is bloom-pastoral's (15 845 samples, peak 1.123), which the headroom leaves at
+        //0.945: the margin the last test holds, not this one's fixture
+        private const string OVERSHOOTING_RECORDING = "lunar-celesta";
 
         [Fact]
         public void A_recording_the_codec_overshoots_decodes_with_no_sample_on_the_rail()
