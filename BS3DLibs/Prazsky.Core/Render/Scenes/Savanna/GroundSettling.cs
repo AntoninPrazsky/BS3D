@@ -14,8 +14,9 @@ namespace Prazsky.Core.Render
     /// Both are answered here as the plain's trees were by <c>SavannaScatter.LowestUnder</c> (#658): from the ground itself.
     /// <see cref="RestHeight"/> puts a solid with a flat underside where its whole underside rim is under the ground, whatever
     /// the slope and the lean it was given; <see cref="LayLog"/> lays a stick along the ground, pitched to the slope under it
-    /// and sunk, instead of level at the height of its middle. Pure functions of a ground height, so a test holds them
-    /// without a device.
+    /// and sunk, instead of level at the height of its middle. <see cref="LayAlong"/> is the one that takes the log's own body, bend
+    /// and all, and the slope across it too: the forest's and the aurora's logs and the tropical beach's driftwood lie by it. Pure
+    /// functions of a ground height, so a test holds them without a device.
     /// </para>
     /// </summary>
     public static class GroundSettling
@@ -97,6 +98,57 @@ namespace Prazsky.Core.Render
                 rest = MathF.Min(rest, ground(x + dx * along, z + dz * along) - line);
             }
             return (pitch, rest - sink);
+        }
+
+        /// <summary>
+        /// Lays a planted log along the ground under it (#1439): it keeps its spot, its size and its heading, takes the slope of the ground
+        /// along itself and across, and is let down until no part of its underside is over the ground (<see cref="Highest"/>). The
+        /// one copy of the rule for every log that is drawn as a <see cref="DeadwoodMesh"/> and laid by its own <see cref="DeadwoodMesh.Body"/>.
+        /// </summary>
+        /// <param name="planted">Where it was planted: its spot, its size and its heading are read off it, its height and its tilt are not.</param>
+        /// <param name="body">The log at scale 1.</param>
+        /// <param name="sunk">How far its middle is let down into the ground at the least, at scale 1.</param>
+        /// <param name="ground">The ground as it is drawn.</param>
+        internal static Matrix LayAlong(Matrix planted, Slab[] body, float sunk, Func<float, float, float> ground)
+        {
+            float scale = new Vector3(planted.M11, planted.M12, planted.M13).Length(), x = planted.M41, z = planted.M43;
+            Vector2 along = Vector2.Normalize(new Vector2(planted.M11, planted.M13)), side = new(-along.Y, along.X);
+
+            //The slope of the line that fits the ground under it best, and the ground's own slope across it at its middle
+            const int STEPS = 8;
+            float half = body[^1].OffsetX * scale, slope = 0f, weight = 0f;
+            for (int i = 1; i <= STEPS; i++)
+            {
+                float d = half * i / STEPS;
+                slope += d * (ground(x + along.X * d, z + along.Y * d) - ground(x - along.X * d, z - along.Y * d));
+                weight += 2f * d * d;
+            }
+            slope /= weight;
+            float across = (ground(x + side.X, z + side.Y) - ground(x - side.X, z - side.Y)) * 0.5f;
+
+            Vector3 right = Vector3.Normalize(new Vector3(along.X, slope, along.Y));
+            Vector3 back = Vector3.Normalize(Vector3.Cross(right, new Vector3(-slope * along.X - across * side.X, 1f, -slope * along.Y - across * side.Y)));
+
+            Matrix world = Matrix.Identity;
+            world.Right = right * scale;
+            world.Up = Vector3.Cross(back, right) * scale;
+            world.Backward = back * scale;
+            world.Translation = new Vector3(x, ground(x, z), z);
+            world.M42 -= MathF.Max(sunk * scale, Highest(world, body, ground));
+            return world;
+        }
+
+        /// <summary>How far over <paramref name="ground"/> the underside of a lying log is where it is highest; below nought, it is in
+        /// the ground all along.</summary>
+        internal static float Highest(Matrix log, Slab[] body, Func<float, float, float> ground)
+        {
+            float scale = new Vector3(log.M11, log.M12, log.M13).Length(), highest = float.NegativeInfinity;
+            foreach (Slab slab in body)
+            {
+                Vector3 axis = Vector3.Transform(new Vector3(slab.OffsetX, (slab.Bottom + slab.Top) * 0.5f, slab.OffsetZ), log);
+                highest = MathF.Max(highest, axis.Y - slab.Radius * scale - ground(axis.X, axis.Z));
+            }
+            return highest;
         }
     }
 }

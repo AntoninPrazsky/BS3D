@@ -119,6 +119,7 @@ namespace Prazsky.Core.Render
         private StaticInstances[] _tropicalScrubInstances;
         private StaticInstances[] _tropicalTuftInstances;
         private StaticInstances[] _tropicalDriftInstances;
+        internal const int DRIFT_VARIANTS = 3, DRIFT_SEED = 6260;
         //The scrub at High and Ultra (#753): each dome a sea grape of red stems and round leaves, drawn through the plant pass
         //in the dome's place, off the domes' own instances
         private MeadowShrubMesh[] _seaGrapeMeshes;
@@ -431,7 +432,7 @@ namespace Prazsky.Core.Render
             //game-agnostic.
             TropicalDressingConfig dressing = _tropicalConfig.Dressing;
 
-            const int SCRUB_VARIANTS = 3, TUFT_VARIANTS = 3, DRIFT_VARIANTS = 3;
+            const int SCRUB_VARIANTS = 3, TUFT_VARIANTS = 3;
             _tropicalScrubMeshes = new FoliageMesh[SCRUB_VARIANTS];
             _seaGrapeMeshes = new MeadowShrubMesh[SCRUB_VARIANTS];
             for (int m = 0; m < SCRUB_VARIANTS; m++)
@@ -464,10 +465,8 @@ namespace Prazsky.Core.Render
             _tropicalDriftMeshes = new DeadwoodMesh[DRIFT_VARIANTS];
             for (int m = 0; m < DRIFT_VARIANTS; m++)
             {
-                _tropicalDriftMeshes[m] = new DeadwoodMesh(_graphicsDevice,
-                    length: dressing.DriftLength * (0.7f + 0.6f * (float)rng.NextDouble()),
-                    radius: dressing.DriftRadius * (0.8f + 0.5f * (float)rng.NextDouble()),
-                    seed: 6260 + m);
+                (float length, float radius) = RollDriftwood(rng, dressing);
+                _tropicalDriftMeshes[m] = new DeadwoodMesh(_graphicsDevice, length, radius, DRIFT_SEED + m);
             }
 
             const int ROCK_VARIANTS = 3;
@@ -671,11 +670,8 @@ namespace Prazsky.Core.Render
             for (int m = 0; m < SCRUB_VARIANTS; m++) scrubBuckets[m] = new List<ModelInstance>();
             var tuftBuckets = new List<ModelInstance>[TUFT_VARIANTS];
             for (int m = 0; m < TUFT_VARIANTS; m++) tuftBuckets[m] = new List<ModelInstance>();
-            var driftBuckets = new List<ModelInstance>[DRIFT_VARIANTS];
-            for (int m = 0; m < DRIFT_VARIANTS; m++) driftBuckets[m] = new List<ModelInstance>();
 
-            float dressInner = MathF.Max(dressing.MinRadius, 1f);
-            float dressOuter = MathF.Max(dressing.MaxRadius, dressInner + 1f);
+            float dressInner = DressingInner(dressing), dressOuter = DressingOuter(dressing);
 
             for (int i = 0; i < dressing.ScrubCount + dressing.TuftCount; i++)
             {
@@ -716,30 +712,8 @@ namespace Prazsky.Core.Render
                 else tuftBuckets[rng.Next(TUFT_VARIANTS)].Add(new ModelInstance(world, Vector4.Zero));
             }
 
-            for (int i = 0; i < dressing.DriftCount; i++)
-            {
-                float a = (float)rng.NextDouble() * MathHelper.TwoPi;
-                float r = dressInner + (float)rng.NextDouble() * (dressOuter - dressInner);
-                float cx = MathF.Cos(a) * r;
-                float cz = MathF.Sin(a) * r;
-
-                //The band the sea throws a log onto and leaves it: from a little under the waterline to a
-                //couple of units above, which is the rocks' own band and for the same reason.
-                float gh = TerrainMirror.Tropical(cx, cz, _tropicalConfig);
-                if (gh < waterY - 0.3f || gh > waterY + 2.2f) continue;
-
-                //A log lies where the last wave left it, so it lies ALONG the waterline more often than
-                //across it - the yaw is the tangent, scattered by about 50 degrees either way.
-                float tangent = MathF.Atan2(cx, -cz);
-                float yaw = tangent + ((float)rng.NextDouble() - 0.5f) * 1.8f;
-                float size = 0.8f + 0.5f * (float)rng.NextDouble();
-
-                Matrix world = Matrix.CreateScale(size)
-                    * Matrix.CreateRotationY(yaw)
-                    * Matrix.CreateTranslation(new Vector3(cx, gh, cz));
-
-                driftBuckets[rng.Next(DRIFT_VARIANTS)].Add(new ModelInstance(world, Vector4.Zero));
-            }
+            List<ModelInstance>[] driftBuckets = PlantDriftwood(rng, _tropicalConfig, Array.ConvertAll(_tropicalDriftMeshes, mesh => mesh.Trunk),
+                DrawnGround(_tropicalConfig));
 
             _tropicalScrubInstances = new StaticInstances[SCRUB_VARIANTS];
             for (int m = 0; m < SCRUB_VARIANTS; m++) _tropicalScrubInstances[m] = new StaticInstances(_graphicsDevice, scrubBuckets[m]);
@@ -866,6 +840,65 @@ namespace Prazsky.Core.Render
                 * Matrix.CreateTranslation(new Vector3(x, ground, z));
             buckets[variant].Add(new ModelInstance(world, Vector4.Zero));
         }
+
+        /// <summary>One variant of driftwood's length and radius at scale 1: two rolls of the planting's stream.</summary>
+        internal static (float Length, float Radius) RollDriftwood(Random rng, TropicalDressingConfig dressing)
+        {
+            float length = dressing.DriftLength * (0.7f + 0.6f * (float)rng.NextDouble());
+            return (length, dressing.DriftRadius * (0.8f + 0.5f * (float)rng.NextDouble()));
+        }
+
+        /// <summary>
+        /// The driftwood at the waterline (#445), by variant, each piece laid along the sand it is on (#1447,
+        /// <see cref="GroundSettling.LayAlong"/>, the rule of the forest's and the aurora's logs). ⚠ The beach falls away to the
+        /// water: planted level at the height of its middle, one piece in eight had an end more than 0.1 in the air over it (200
+        /// plantings: the Game rolls one a launch), the worst 0.68, more than the piece was thick. No roll is drawn for the laying,
+        /// so nothing else of the beach moves with it.
+        /// </summary>
+        /// <param name="rng">The planting's stream.</param>
+        /// <param name="config">The beach.</param>
+        /// <param name="bodies">A variant's body at scale 1 (<see cref="DeadwoodMesh.Body"/>).</param>
+        /// <param name="ground">The sand as it is drawn (<see cref="DrawnGround"/>).</param>
+        internal static List<ModelInstance>[] PlantDriftwood(Random rng, TropicalSceneConfig config, Slab[][] bodies, Func<float, float, float> ground)
+        {
+            TropicalDressingConfig dressing = config.Dressing;
+            float waterY = config.Water.LevelY, inner = DressingInner(dressing), outer = DressingOuter(dressing);
+            var buckets = new List<ModelInstance>[bodies.Length];
+            for (int m = 0; m < buckets.Length; m++) buckets[m] = new List<ModelInstance>();
+
+            for (int i = 0; i < dressing.DriftCount; i++)
+            {
+                float a = (float)rng.NextDouble() * MathHelper.TwoPi;
+                float r = inner + (float)rng.NextDouble() * (outer - inner);
+                float cx = MathF.Cos(a) * r;
+                float cz = MathF.Sin(a) * r;
+
+                //The band the sea throws a log onto and leaves it: from a little under the waterline to a
+                //couple of units above, which is the rocks' own band and for the same reason.
+                float gh = TerrainMirror.Tropical(cx, cz, config);
+                if (gh < waterY - 0.3f || gh > waterY + 2.2f) continue;
+
+                //A log lies where the last wave left it, so it lies ALONG the waterline more often than
+                //across it - the yaw is the tangent, scattered by about 50 degrees either way.
+                float tangent = MathF.Atan2(cx, -cz);
+                float yaw = tangent + ((float)rng.NextDouble() - 0.5f) * 1.8f;
+                float size = 0.8f + 0.5f * (float)rng.NextDouble();
+
+                Matrix world = Matrix.CreateScale(size)
+                    * Matrix.CreateRotationY(yaw)
+                    * Matrix.CreateTranslation(new Vector3(cx, gh, cz));
+
+                //No deeper than that: the mesh has its underside a little under its own origin already (DeadwoodMesh.Spine)
+                int variant = rng.Next(bodies.Length);
+                buckets[variant].Add(new ModelInstance(GroundSettling.LayAlong(world, bodies[variant], 0f, ground), Vector4.Zero));
+            }
+
+            return buckets;
+        }
+
+        //The ring the beach's dressing is scattered over
+        private static float DressingInner(TropicalDressingConfig dressing) => MathF.Max(dressing.MinRadius, 1f);
+        private static float DressingOuter(TropicalDressingConfig dressing) => MathF.Max(dressing.MaxRadius, DressingInner(dressing) + 1f);
 
         private static void DisposeInstances(StaticInstances[] sets)
         {
