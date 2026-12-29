@@ -89,7 +89,8 @@ namespace BS3D.Tests
             Assert.Equal(2, Regex.Matches(host, @"_menuFontSystem(Prompt)?Shadow = LoadEmbeddedFont\([^;]*GlyphRenderer = ShadowGlyph").Count);
 
             //And the shadow lies centred on its letters: the library hangs a blurred glyph its reach right of them and under them
-            Assert.Matches(@"FontSystemEffect\.Blurry\) at -= new Vector2\(_style\.Amount\);", Repository.Code("Game", "Screens", "TextBacking.cs"));
+            //(one rule for every effect that grows a glyph's bitmap, the blur's among them; ResultOutlineTests holds the stroke's side of it)
+            Assert.Matches(@"_style\.Effect != FontSystemEffect\.None\) at -= new Vector2\(_style\.Amount\);", Repository.Code("Game", "Screens", "TextBacking.cs"));
 
             //Both forms of an entry, and the key of the one that has a key
             Assert.Equal(2, Regex.Matches(host, @"return AsFrontEndEntry\(").Count);
