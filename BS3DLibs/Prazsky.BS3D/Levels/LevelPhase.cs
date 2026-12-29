@@ -84,8 +84,8 @@ namespace Prazsky.BS3D.Levels
 
         /// <summary>
         /// Whether a session standing in <paramref name="phase"/> still has its theme to come back to: only one still
-        /// being played. Every ending takes the theme away for good — a win stops it dead under the fanfare, a loss
-        /// under the defeat piece, the line's loss winds it down — so coming back from the main menu to a decided level
+        /// being played. Every ending takes the theme away for good — a win fades it briefly under the fanfare, a loss
+        /// for balls under the defeat piece, the line's loss winds it down (#1431, #1330) — so coming back from the main menu to a decided level
         /// brings none back, the win's beat (#1409) like the line loss's (#1330). The next level built starts its own.
         /// </summary>
         public static bool WantsTheme(LevelPhase phase) => !IsDecided(phase);

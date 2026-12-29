@@ -11,13 +11,13 @@ namespace BS3D.Audio
     /// decodes every track it has just encoded through it, so the length and loop-edge figures it prints are
     /// this decoder's rather than some other one's.
     /// <para>
-    /// <b>The length is what a loop turns on.</b> A track is cut so its last frame runs straight into its first,
+    /// <b>The length is what a loop turns on.</b> A loop is cut so its last frame runs straight into its first,
     /// and the feed (#212) submits the whole buffer again, so a single frame of padding at either end is a
-    /// hole at every repeat. Vorbis records the exact frame count in the last page's granule position, and the
-    /// decode stops there itself rather than leaving it to NVorbis: 0.10.5 trims its final packet to that count
-    /// but cannot reach back into the samples it still holds from the packet before, and Ember's end fell
-    /// there — it came back 80 frames long (measured through the tool, #444), the extra being the encoder's
-    /// extrapolation past the end.
+    /// hole at every repeat (a whole piece, #1431, ends and starts at silence and would forgive it). Vorbis records the
+    /// exact frame count in the last page's granule position, and the decode stops there itself rather than leaving it to
+    /// NVorbis: 0.10.5 trims its final packet to that count but cannot reach back into the samples it still holds from
+    /// the packet before, and Ember's end fell there — it came back 80 frames long (measured through the
+    /// tool, #444), the extra being the encoder's extrapolation past the end.
     /// </para>
     /// <para>
     /// <b>Two decodes, one conversion (#919).</b> <see cref="Decode(string, int)"/> is the effects' and the fanfares': the

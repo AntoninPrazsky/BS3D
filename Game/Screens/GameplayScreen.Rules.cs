@@ -909,13 +909,14 @@ namespace BS3D.Screens
             //and paper starting to fall is not a sound.
             if (_campaignCompleted) Game.Confetti?.Celebrate(CONFETTI_SECONDS);
 
-            //And the theme stops dead, so the reports land in silence. A bang competing with a four-to-the-
-            //floor kick is a bang nobody hears, and the sudden quiet is itself part of winning.
-            Game.Music?.Stop();
+            //And the theme goes, in a third of a second rather than at a cut (#1431, the owner: "it should be smooth"), so
+            //the reports still land in silence: a bang competing with a four-to-the-floor kick is a bang nobody hears, and
+            //the first of them waits CELEBRATION_DELAY, several times the fade.
+            Game.Music?.EndTheme();
 
-            //Into that silence, the fanfare — scaled by the score, so how big a win it was is audible before
-            //the result screen has said a word. It is a separate instance from the theme, so stopping the one
-            //above does not cut this off. A finished block takes it at full intensity whatever the last level
+            //Over the end of it, at once, the fanfare — scaled by the score, so how big a win it was is audible before
+            //the result screen has said a word. It is a separate instance from the theme, so the fade
+            //above does not touch it. A finished block takes it at full intensity whatever the last level
             //scored, because the milestone is the chapter and not that level.
             Game.Music?.PlayVictory(_run.Score.Score, grand: _blockCompleted);
         }
@@ -1474,10 +1475,12 @@ namespace BS3D.Screens
             _lineLoss.Update(elapsed);
 
             //The sound dragged down with the world (#1330): the cut under its own pitch and the dying theme under its tape's,
-            //exactly as deep as the world is slowed, and back to 0 as the beat ends or is skipped
+            //exactly as deep as the world is slowed, and back to 0 as the beat ends or is skipped. A skipped beat leaves the
+            //theme at the pitch it was dragged to: what is left of it goes in GameMusic.EndTheme's short fade, and the depth
+            //falling to 0 at once would jerk it back up in the middle of that (#1431)
             float depth = _lineLoss.Depth;
             Game.Audio.SlowLineLoss(-LINE_LOSS_CUT_DROP * depth);
-            Game.Music?.SetTapeDrop(-LINE_LOSS_THEME_DROP * depth);
+            if (!_lineLoss.HoldExpired) Game.Music?.SetTapeDrop(-LINE_LOSS_THEME_DROP * depth);
 
             //Once: the phase leaves LossHold here, and the flight's release is that exit's work (EnterPhase)
             if (!_lineLoss.HoldExpired || _phase != LevelPhase.LossHold) return;
@@ -1583,10 +1586,12 @@ namespace BS3D.Screens
                 case LevelPhase.Over when previous == LevelPhase.LossHold:
                     //Leaving play for a loss, or the line's slowed beat for its page. The music goes with the level, win or lose:
                     //a dance track carrying on cheerfully over a result screen that says the player ran out of balls is
-                    //the wrong feeling entirely. And the fanfare's scaling from the other end: a good score that
+                    //the wrong feeling entirely. It goes in the same short fade as at a clear, under the piece that begins
+                    //at once (#1431); after the line's beat it has died away already, and only a skipped beat leaves any.
+                    //And the fanfare's scaling from the other end: a good score that
                     //still lost gets a fuller, more dignified piece and a poor one gets three thin notes that do
                     //not resolve. Losing narrowly and losing badly should not sound the same.
-                    Game.Music?.Stop();
+                    Game.Music?.EndTheme();
                     Game.Music?.PlayDefeat(_run.Score.Score);
                     break;
             }
