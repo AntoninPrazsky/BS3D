@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-29 — #1443 obrys na stránce výsledku stojí kolem písmen — desktop (RDT-PC), Claude Code
+
+- Na mainu (`1d489722`), zavřeno na důkazech: `TextBacking` posouvá zpět i obrys `Stroked`, ne jen stín `Blurry`. Obrys kolem písmen měl vlevo / vpravo / nahoře / dole 0 / 4 / 0 / 4 px a má 2 / 2 / 2 / 2 (1080 řádků); drží to `ResultOutlineTests`.
+- majitel (29. 12.): „Obrys kolem písmen“.
+- ⚠ FontStashSharp 1.5.6 kreslí zvětšený obrysovaný znak od rohu obyčejného (příznak: stín vpravo dole místo obrysu). Obrys skládá ze čtyř posunutých kopií znaku, takže má vykousnuté vnější rohy.
+- ⚠ Okno `height=1600` se na tomhle počítači ořízne na 1581 řádků: log píše 3840×1600, PNG má 3840×1581.
+- Otevřené: nic. Neběželo na telefonu ani na Pi; obrys 3 px (2160 řádků) je změřený jen mimo hru. Snímky: `C:\Users\panrd\AI\output\result-outline-1443`.
+
 ## 2026-12-29 — #1431 #1442 #1429 #1443 odpovědi majitele: celé skladby po 90 s, historie zůstává — desktop (RDT-PC), Claude Code
 
 - majitel (stránka z 28. 12., zkopírováno na issues): #1442 slunce, paprsky i místo OK a obloha Hor má být Mixed (rozpracováno); #1429 OK, zavřeno; #1443 obrys má stát kolem písmen (rozpracováno).
