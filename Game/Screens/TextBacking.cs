@@ -65,9 +65,11 @@ namespace BS3D.Screens
 
             at += _style.Offset.ToVector2();
 
-            //⚠ A blurred glyph is a larger bitmap, the blur's reach wider on every side, and FontStashSharp hangs it by the same
-            //corner as the plain one: left alone the whole shadow stands that reach right of and under its letters
-            if (_style.Effect == FontSystemEffect.Blurry) at -= new Vector2(_style.Amount);
+            //⚠ A glyph with either effect is a larger bitmap, the effect's amount wider on every side, and FontStashSharp 1.5.6
+            //hangs it by the same corner as the plain one: left alone the whole backing stands that far right of and under its
+            //letters. A blurred shadow is then off centre (#1423), and a stroke is no outline but a drop shadow, twice its
+            //width to the lower right and nothing over or left of a letter (#1443)
+            if (_style.Effect != FontSystemEffect.None) at -= new Vector2(_style.Amount);
 
             context.DrawRichText(_layout, at, _style.Color, null, 0f, 0f, TextHorizontalAlignment.Left);
         }
