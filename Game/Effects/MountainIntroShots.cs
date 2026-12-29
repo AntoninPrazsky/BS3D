@@ -75,7 +75,7 @@ namespace BS3D.Effects
         private const float SUMMIT_SUN_SECONDS = 3.8f;
 
         //So only where the lens sees at least this much of the disc past the clouds, at the shot's start and until the shoulder
-        //begins to take it (SUMMIT_SUN_ASKED, shares of the shot). ⚠ This scene's sky has a cloud before the sun for more than
+        //begins to take it (SUMMIT_SUN_ASKED, shares of the shot). ⚠ This scene's sky has a cloud before the sun for about
         //half of the time, and there are no shafts then: against a hidden sun the summit is only its dark side.
         internal const float SUMMIT_SUN_SEEN = 0.7f;
         private static readonly float[] SUMMIT_SUN_ASKED = { 0f, 0.3f, 0.6f };
