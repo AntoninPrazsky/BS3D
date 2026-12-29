@@ -744,9 +744,11 @@ namespace BS3D.Tests
         /// <summary>
         /// The level's world asks after the scene on every frame it steps (#1344): no test steps a <c>GameplayScreen</c> (it
         /// needs the live game), so the hand-over is read off the source. The outline is rebuilt when the scene drawn, the
-        /// Scenery row or the tier's planting (#1345: the forest's and the aurora's wood is the tier's) is no longer what it
-        /// was built for, before the steps and before the far work, and the build records all three. Without the call, or
-        /// with any part of the comparison gone, the pause's Scene row is the owner's bug again.
+        /// Scenery row or the tier's planting (#1345: the forest's and the aurora's wood is the tier's; #1439: the forest's snags
+        /// come with Medium) is no longer what it was built for, before the steps and before the far work, and the build
+        /// records all four. Without the call, or with any part of the comparison gone, the pause's Scene row is the owner's bug again.
+        /// The line it writes names a planting only when the tier's changed: read off the two answers compared above it, which go by
+        /// the scene as well, a step out of the forest at Medium said "Low's planting".
         /// </summary>
         [Fact]
         public void TheLevelsWorldFollowsTheSceneDrawn()
@@ -754,8 +756,11 @@ namespace BS3D.Tests
             string physics = System.IO.File.ReadAllText(System.IO.Path.Combine(Repository.Root, "Game", "Screens", "GameplayScreen.Physics.cs"));
 
             Assert.Matches(@"private void StepPhysics\(float elapsed\)[\s\S]*?FollowSceneChange\(\);\s*\n\s*if \(_scenery is \{ Pending: true \}\) BuildMoreScenery\(\);[\s\S]*?while \(_physicsAccumulator", physics);
-            Assert.Matches(@"if \(Game\.Scene == _sceneryScene && Game\.SceneryShown == _sceneryShown && Game\.SceneFineMeshes == _sceneryFine\) return;\s*\n[\s\S]*?_scenery\?\.Remove\(\);\s*\n\s*BuildSceneColliders\(\);", physics);
-            Assert.Matches(@"private void BuildSceneColliders\(\)\s*\{[^}]*?_sceneryScene = Game\.Scene;\s*\n\s*_sceneryShown = Game\.SceneryShown;\s*\n\s*_sceneryFine = Game\.SceneFineMeshes;[^}]*?if \(_test\.NoSceneColliders\) return;", physics);
+            Assert.Matches(@"if \(Game\.Scene == _sceneryScene && Game\.SceneryShown == _sceneryShown && Game\.SceneFineMeshes == _sceneryFine\s*\n\s*&& Game\.SceneDeadWood == _sceneryDeadWood\) return;\s*\n[\s\S]*?_scenery\?\.Remove\(\);\s*\n\s*BuildSceneColliders\(\);", physics);
+            Assert.Matches(@"private void BuildSceneColliders\(\)\s*\{[^}]*?_sceneryScene = Game\.Scene;\s*\n\s*_sceneryShown = Game\.SceneryShown;\s*\n\s*_sceneryFine = Game\.SceneFineMeshes;\s*\n\s*_sceneryDeadWood = Game\.SceneDeadWood;\s*\n\s*_sceneryPlanting = Game\.ScenePlanting;[^}]*?if \(_test\.NoSceneColliders\) return;", physics);
+            Assert.Contains("(Game.ScenePlanting == _sceneryPlanting ? \"\" : $\", {Game.ScenePlanting}'s planting\")", physics);
+            Assert.Contains("internal string ScenePlanting => SceneFineMeshes ? \"High\" : _sceneRenderer?.ForestDeadWood == true ? \"Medium\" : \"Low\";",
+                Repository.Code("Game", "BS3DGame.Scene.cs"));
         }
 
         /// <summary>One frame of the Game's cull over a list, with the litter: what <c>GameplayScreen.RemoveFallenBalls</c> does.</summary>

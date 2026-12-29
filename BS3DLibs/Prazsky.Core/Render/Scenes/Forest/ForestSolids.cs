@@ -25,7 +25,8 @@ namespace Prazsky.Core.Render
     /// <para>
     /// <b>The wood of the tier that draws it</b> (#1345): High and Ultra plant more of everything than Low and Medium
     /// (<see cref="ForestScatter.FineConifers"/> and its siblings, the daytime forest's 400 trees more), so a collider
-    /// from the one list stood trees where the other tier draws none or left the drawn ones open to a ball.
+    /// from the one list stood trees where the other tier draws none or left the drawn ones open to a ball. The snags
+    /// stand from Medium (#1439, <see cref="ForestScatter.DeadWoodStands"/>), so they are asked for apart.
     /// </para>
     /// </summary>
     internal static class ForestSolids
@@ -48,7 +49,8 @@ namespace Prazsky.Core.Render
         /// <param name="planting">The wood as planted.</param>
         /// <param name="config">The figures it was planted with.</param>
         /// <param name="fine">Whether the tier draws High and Ultra's wood (<see cref="ForestScatter.ConifersAt"/>).</param>
-        public static (List<SolidCylinder> Cylinders, SolidSurface Crowns) Of(ForestScatter planting, ForestSceneConfig config, bool fine)
+        /// <param name="deadWood">Whether it draws the snags (<see cref="ForestScatter.DeadWoodStands"/>).</param>
+        public static (List<SolidCylinder> Cylinders, SolidSurface Crowns) Of(ForestScatter planting, ForestSceneConfig config, bool fine, bool deadWood)
         {
             List<SolidCylinder> cylinders = new();
             SolidSurface crowns = new();
@@ -68,7 +70,7 @@ namespace Prazsky.Core.Render
             }
 
             ForestDeadwoodConfig snags = config.Snags;
-            ModelInstance[][] standing = planting.SnagsAt(fine);
+            ModelInstance[][] standing = planting.SnagsAt(deadWood);
             for (int v = 0; v < standing.Length && v < ForestScatterRenderer.SNAG_SHAPES.Length; v++)
             {
                 Vector2 shape = ForestScatterRenderer.SNAG_SHAPES[v];
@@ -116,10 +118,11 @@ namespace Prazsky.Core.Render
         /// <param name="config">The figures it was planted with.</param>
         /// <param name="lamps">Where the lamps stand; null for none.</param>
         /// <param name="fine">Whether the tier draws High and Ultra's wood.</param>
+        /// <param name="deadWood">Whether it draws the snags (<see cref="ForestScatter.DeadWoodStands"/>).</param>
         public static (List<SolidCylinder> Cylinders, SolidSurface Crowns) OfDaytime(ForestScatter planting, ForestSceneConfig config,
-            ForestLampLayout lamps, bool fine)
+            ForestLampLayout lamps, bool fine, bool deadWood)
         {
-            (List<SolidCylinder> cylinders, SolidSurface crowns) = Of(planting, config, fine);
+            (List<SolidCylinder> cylinders, SolidSurface crowns) = Of(planting, config, fine, deadWood);
 
             ModelInstance[][] broadleaves = planting.BroadleavesAt(fine);
             for (int v = 0; v < broadleaves.Length && v < ForestScatterRenderer.BROADLEAF_SHAPES.Length; v++)

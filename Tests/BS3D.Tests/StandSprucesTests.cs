@@ -55,12 +55,12 @@ namespace BS3D.Tests
             Matrix camera = ForestCullingTests.ViewProjectionFrom(lens, target);
 
             //The Moon's pass first, as SceneRenderer.DrawShadowMaps runs it: the stand's spruces cast nothing, as the spires never did
-            passes.SunPass(ForestCullingTests.AuroraMoonMap(lens, target), lens, true);
+            passes.SunPass(ForestCullingTests.AuroraMoonMap(lens, target), lens, fineMeshes: true, deadWood: true);
             HashSet<Vector3> cast = ForestCullingTests.WhereDrawn(passes.Conifers);
             foreach (ModelInstance[] bucket in stand.Spruces)
                 foreach (ModelInstance spruce in bucket) Assert.DoesNotContain(spruce.World.Translation, cast);
 
-            passes.CameraPass(camera, lens, true);
+            passes.CameraPass(camera, lens, fineMeshes: true, deadWood: true);
             HashSet<Vector3> whole = ForestCullingTests.WhereDrawn(passes.Conifers);
             HashSet<Vector3> near = ForestCullingTests.WhereDrawn(passes.NearConifers);
             Dictionary<Vector3, float> arrivingTrunks = Arriving(passes.FadingTrunks), arrivingCrowns = Arriving(passes.FarFading);
@@ -264,7 +264,7 @@ namespace BS3D.Tests
 
                     //Low and Medium draw the lathe wood and the spires whole; the dial out (aurora=all/-standspruces) leaves
                     //the spires spires on High and Ultra too
-                    passes.CameraPass(camera, lens, fine);
+                    passes.CameraPass(camera, lens, fine, deadWood: true);
                     int taken = 0;
                     foreach (Vector3 at in ForestCullingTests.WhereDrawn(passes.Conifers)) if (stand.Contains(at)) taken++;
                     Assert.True(radius > 0f == taken > 0, $"fine meshes {fine}, the dial {dial}: StandVS is handed {radius} and the passes take {taken} spruces");
@@ -277,7 +277,7 @@ namespace BS3D.Tests
                 {
                     float bearing = step * MathHelper.TwoPi / 72f;
                     var play = new Vector3(MathF.Sin(bearing) * standOff, -4f, MathF.Cos(bearing) * standOff);
-                    passes.CameraPass(ForestCullingTests.ViewProjectionFrom(play, new Vector3(0f, -2f, 0f)), play, true);
+                    passes.CameraPass(ForestCullingTests.ViewProjectionFrom(play, new Vector3(0f, -2f, 0f)), play, fineMeshes: true, deadWood: true);
                     foreach (Vector3 at in ForestCullingTests.WhereDrawn(passes.Conifers)) Assert.DoesNotContain(at, stand);
                 }
         }
@@ -331,7 +331,7 @@ namespace BS3D.Tests
             foreach (Vector3 look in new[] { Vector3.UnitX, -Vector3.UnitX, Vector3.UnitZ, -Vector3.UnitZ })
             {
                 Matrix wide = Matrix.CreateLookAt(busiestLens, busiestLens + look, Vector3.Up) * Matrix.CreatePerspectiveFieldOfView(3f, 1f, 0.1f, 3000f);
-                passes.CameraPass(wide, busiestLens, true);
+                passes.CameraPass(wide, busiestLens, fineMeshes: true, deadWood: true);
                 foreach (Vector3 at in ForestCullingTests.WhereDrawn(passes.Conifers)) if (spruces.Contains(at)) taken.Add(at);
             }
             Assert.True(taken.Count > busiest / 2, $"the wide passes from {busiestLens} took {taken.Count} of the {busiest} spruces within the swap");

@@ -3,8 +3,8 @@
     /// <summary>
     /// The outback's separately drawn layers, for <see cref="SceneRenderer.OutbackLayers"/> (#1102): the plain (the camera grid),
     /// its far ring, the bank the island sits in, the formations' discs (#967), the bank's stones, what grows on the plain by
-    /// kind (#749: the spinifex hummocks, the saltbush, the dead timber, the mulga and dead trees, and High and Ultra's gibber,
-    /// #776), the flock, High and Ultra's crust in the plain's program (#776), the formations' baked shadows the land reads
+    /// kind (#749: the spinifex hummocks, the saltbush, the dead timber, the mulga and dead trees, and the gibber, from Medium,
+    /// #776, #1439), the flock, High and Ultra's crust in the plain's program (#776), the formations' baked shadows the land reads
     /// (#967; off, the land reads none, the bake kept), what the scene casts into the sun's map (the bank's planting and
     /// the plain's, whichever of them are drawn or not), whether High and Ultra lay the monoliths' depth before shading
     /// them (#1137; off, they are the one pass the lower tiers draw: the same picture), and the heat shimmer at the skyline

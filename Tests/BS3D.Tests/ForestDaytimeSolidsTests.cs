@@ -35,15 +35,20 @@ namespace BS3D.Tests
         /// <summary>
         /// High and Ultra plant 400 trees more than Low and Medium, and the outline is the one the tier draws: a
         /// cylinder for every stand's stem, snag, boulder, stump and broadleaf of that tier's lists, one a lamp and two
-        /// for the turbine, and a crown for every spruce. Seen to fail with the wood taken from Low's lists on High.
+        /// for the turbine, and a crown for every spruce. Seen to fail with the wood taken from Low's lists on High, and at
+        /// Medium with the snags taken by High's flag (#1439).
         /// </summary>
+        /// <param name="fine">High and Ultra's <c>SceneRenderer.FineMeshes</c>.</param>
+        /// <param name="detail">The tier's <c>SceneRenderer.SceneDetail</c>: 0 at Low.</param>
         [Theory]
-        [InlineData(false)]
-        [InlineData(true)]
-        public void TheOutlineIsTheWoodTheTierDraws(bool fine)
+        [InlineData(false, 0f)]
+        [InlineData(false, 1f)]
+        [InlineData(true, 1f)]
+        public void TheOutlineIsTheWoodTheTierDraws(bool fine, float detail)
         {
             (ForestScatter planting, ForestLampLayout lamps) = Forest.Value;
-            (List<SolidCylinder> cylinders, SolidSurface crowns) = ForestSolids.OfDaytime(planting, Config, lamps, fine);
+            (List<SolidCylinder> cylinders, SolidSurface crowns) = ForestSolids.OfDaytime(planting, Config, lamps, fine,
+                ForestScatter.DeadWoodStands(fine, detail));
 
             int stems = 0, spruces = 0;
             ModelInstance[][] conifers = planting.ConifersAt(fine);
@@ -53,7 +58,9 @@ namespace BS3D.Tests
                 if (ForestScatterRenderer.CONIFER_VARIANTS[v].Stand) stems += conifers[v].Length;
             }
 
-            int expected = stems + Count(planting.SnagsAt(fine)) + Count(planting.RocksAt(fine)) + Count(planting.StumpsAt(fine))
+            //Low stands no snag, and every tier from Medium the config's
+            int snags = detail > 0f ? Config.Snags.FineCount : 0;
+            int expected = stems + snags + Count(planting.RocksAt(fine)) + Count(planting.StumpsAt(fine))
                 + Count(planting.BroadleavesAt(fine)) + lamps.Lamps.Count + 2;
 
             Assert.Equal(expected, cylinders.Count);
@@ -79,7 +86,7 @@ namespace BS3D.Tests
         public void ABroadleafIsSolidFromItsFootToItsForkAsWideAsDrawn()
         {
             (ForestScatter planting, ForestLampLayout lamps) = Forest.Value;
-            (List<SolidCylinder> cylinders, _) = ForestSolids.OfDaytime(planting, Config, lamps, fine: false);
+            (List<SolidCylinder> cylinders, _) = ForestSolids.OfDaytime(planting, Config, lamps, fine: false, deadWood: false);
 
             int checkedTrees = 0;
             for (int v = 0; v < planting.Broadleaves.Length; v++)
@@ -135,7 +142,7 @@ namespace BS3D.Tests
         public void ThePolesAndTheTowerStandWhereTheyAreDrawn()
         {
             (ForestScatter planting, ForestLampLayout lamps) = Forest.Value;
-            (List<SolidCylinder> cylinders, _) = ForestSolids.OfDaytime(planting, Config, lamps, fine: false);
+            (List<SolidCylinder> cylinders, _) = ForestSolids.OfDaytime(planting, Config, lamps, fine: false, deadWood: false);
 
             foreach (ForestLampLayout.Lamp lamp in lamps.Lamps)
             {

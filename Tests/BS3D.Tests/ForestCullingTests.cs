@@ -212,7 +212,7 @@ namespace BS3D.Tests
         }
 
         //The forest's own planting, with stand-in bounds for the meshes a device would build: a tree some twenty units tall
-        private static ForestPasses Passes(out ForestScatter scatter)
+        internal static ForestPasses Passes(out ForestScatter scatter)
         {
             var config = new ForestSceneConfig();
             scatter = ForestScatterRenderer.Plant(ForestScatterRenderer.DEFAULT_SEED, config, (x, z) => TerrainMirror.Forest(x, z, config));
@@ -285,10 +285,10 @@ namespace BS3D.Tests
             {
                 Vector3 lens = start + heading * frame;
                 Matrix camera = ViewProjection(lens, lens + heading * 30f);
-                passes.SunPass(SUN, lens, true);
+                passes.SunPass(SUN, lens, fineMeshes: true, deadWood: true);
                 Dictionary<Vector3, float> cast = Shares(passes);
                 Assert.Equal(passes.Conifers.Counts.Sum(), cast.Count);
-                passes.CameraPass(camera, lens, true);
+                passes.CameraPass(camera, lens, fineMeshes: true, deadWood: true);
                 Dictionary<Vector3, float> drawn = Shares(passes);
                 Assert.Equal(passes.Conifers.Counts.Sum(), drawn.Count);
 
@@ -351,11 +351,11 @@ namespace BS3D.Tests
                     float bearing = step * MathHelper.TwoPi / 144f;
                     var lens = new Vector3(MathF.Sin(bearing) * standOff, -1.5f, MathF.Cos(bearing) * standOff);
                     Matrix camera = ViewProjection(lens, target);
-                    passes.SunPass(aurora ? AuroraMoonMap(lens, target) : ForestSunMap(lens, target), lens, true);
+                    passes.SunPass(aurora ? AuroraMoonMap(lens, target) : ForestSunMap(lens, target), lens, fineMeshes: true, deadWood: true);
                     foreach ((Vector3 at, float share) in Shares(passes))
                         if (share > 0f && !ForestScatterRenderer.InArenaReach(at)) castByLens++;
 
-                    passes.CameraPass(camera, lens, true);
+                    passes.CameraPass(camera, lens, fineMeshes: true, deadWood: true);
                     foreach (Vector3 at in Where(passes.NearConifers))
                         Assert.True(ForestScatterRenderer.InArenaReach(at),
                             $"from {lens}, a spruce at {at} outside the arena's reach wears the near crown: it changes as the gun walks");

@@ -152,11 +152,18 @@ namespace Prazsky.Core.Render
         /// <summary>
         /// Where a wood of <paramref name="config"/> stands, planted on <paramref name="terrainHeight"/> with every kind
         /// split between as many variants as the renderer builds meshes for: the one planting call, so a planting made
-        /// ahead of the renderer (the aurora's, which its snow is drifted round, #963) is the one the renderer draws.
+        /// ahead of the renderer (the aurora's, which its snow is drifted round, #963) is the one the renderer draws. The logs
+        /// planted past every tier's (the daytime forest's, all of them) are laid along the floor as its grid draws it
+        /// (<see cref="ForestScatter.LayLogs"/>, #1439).
         /// </summary>
-        public static ForestScatter Plant(int seed, ForestSceneConfig config, Func<float, float, float> terrainHeight) =>
-            new(seed, config, CONIFER_VARIANTS.Length, BROADLEAF_VARIANTS, ROCK_SHAPES.Length, STUMP_SHAPES.Length,
+        public static ForestScatter Plant(int seed, ForestSceneConfig config, Func<float, float, float> terrainHeight)
+        {
+            var planting = new ForestScatter(seed, config, CONIFER_VARIANTS.Length, BROADLEAF_VARIANTS, ROCK_SHAPES.Length, STUMP_SHAPES.Length,
                 SNAG_SHAPES.Length, LOG_SHAPES.Length, terrainHeight);
+            planting.LayLogs(v => DeadwoodMesh.Body(config.Logs.Length * LOG_SHAPES[v].X, config.Logs.Radius * LOG_SHAPES[v].Y, LOG_SEEDS[v]),
+                (x, z) => TerrainGridCache.DrawnHeight(terrainHeight, ForestBackdrop.FOREST_GRID_N, ForestBackdrop.FOREST_EXTENT, x, z));
+            return planting;
+        }
 
         //The material diffuse the scatter's meshes are built with, and it is 0.8 rather than white on
         //purpose: passing a diffuse tint makes the renderer reduce the material colour to its luminance and
@@ -268,9 +275,8 @@ namespace Prazsky.Core.Render
         private StumpMesh[] _stumpMeshes;
 
         //The dead wood (#462): standing snags and fallen logs, bark-dressed like the stumps. Built for every
-        //planting, the daytime forest's included, whose config plants none of either — two small tube meshes
-        //each and five renderers that never draw (DrawScatter skips an empty bucket), against a second code
-        //path for a wood without them.
+        //planting: the daytime forest draws them here at Medium (#1439), its High and Ultra through ForestDressing in the same
+        //shapes, and its Low none, whose buckets are empty (DrawScatter skips an empty one)
         private SnagMesh[] _snagMeshes;
         private DeadwoodMesh[] _logMeshes;
 
@@ -482,9 +488,11 @@ namespace Prazsky.Core.Render
         /// over <see cref="TreeMesh.FineShade"/> round <see cref="TreeMesh.FineStem"/>, and <see cref="TreeMesh.FineSnow"/>
         /// where the config lays snow on the crowns) or Low and Medium's lathe: the caller's <c>SceneRenderer.FineMeshes</c>,
         /// read per draw, so a tier change rebuilds nothing.</param>
-        public void Draw(ICamera camera, bool fineMeshes)
+        /// <param name="deadWood">Whether the snags and the logs stand at this tier (#1439): the caller's
+        /// <c>SceneRenderer.ForestDeadWood</c>.</param>
+        public void Draw(ICamera camera, bool fineMeshes, bool deadWood)
         {
-            _passes.CameraPass(camera.View * camera.Projection, camera.Position, fineMeshes);
+            _passes.CameraPass(camera.View * camera.Projection, camera.Position, fineMeshes, deadWood);
 
             bool dressed = fineMeshes && _woodDressed;
             if ((Layers & ForestLayer.Spruces) != 0)
@@ -605,7 +613,8 @@ namespace Prazsky.Core.Render
         /// shade the boughs inside them (#733).</param>
         /// <param name="camera">This frame's camera, which <see cref="Draw"/> is about to be called with: a tree casts the crown
         /// its distance from this lens gives it, as it is drawn (<see cref="ForestPasses.SunPass"/>).</param>
-        public void DrawShadow(Matrix shadowViewProjection, bool fineMeshes, ICamera camera)
+        /// <param name="deadWood">Whether the snags and the logs are cast: what <see cref="Draw"/> is told.</param>
+        public void DrawShadow(Matrix shadowViewProjection, bool fineMeshes, bool deadWood, ICamera camera)
         {
             if ((Layers & ForestLayer.WoodShadow) == 0) return;
 
@@ -613,7 +622,7 @@ namespace Prazsky.Core.Render
             //sun at the forest's 11 degrees throws a crown's shadow a hundred units, so the box is the test, never the lens's.
             //Unsorted, in the planting's order: the map is depth alone, with no shading for the nearest-first order to save. And
             //without the far stand's spruces (#1163), which cast nothing, as the spires they stand in for never did
-            _passes.SunPass(shadowViewProjection, camera.Position, fineMeshes);
+            _passes.SunPass(shadowViewProjection, camera.Position, fineMeshes, deadWood);
 
             bool dressed = fineMeshes && _woodDressed;
             if ((Layers & ForestLayer.Spruces) != 0)

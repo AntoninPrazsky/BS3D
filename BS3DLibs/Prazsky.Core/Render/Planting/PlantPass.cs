@@ -102,7 +102,7 @@ namespace Prazsky.Core.Render
         }
 
         //Which buckets a draw at this detail and these meshes takes
-        private static bool Drawn(ScatterBucket bucket, bool detail, bool fineMeshes) =>
+        internal static bool Drawn(ScatterBucket bucket, bool detail, bool fineMeshes) =>
             !(bucket.DetailOnly && !detail) && !(bucket.LowOnly && detail) && ScatterBucket.DrawnAt(bucket.FineMeshes, fineMeshes);
 
         /// <summary>

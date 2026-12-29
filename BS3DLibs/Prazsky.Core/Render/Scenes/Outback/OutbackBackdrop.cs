@@ -72,7 +72,7 @@ namespace Prazsky.Core.Render
         private readonly EffectParameter _landHeights;
         private readonly EffectParameter _bakeArea, _bakeSun, _terrainShadowMap, _terrainShadowArea;
 
-        //The crust and the gibber (#776): on at High and Ultra, stated every frame off the tier
+        //The crust (#776): on at High and Ultra, stated every frame off the tier
         private readonly EffectParameter _groundDetail;
 
         //The heat shimmer at the skyline (#1135): the frame read again in a strip at the far horizon, drawn by the host after

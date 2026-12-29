@@ -398,7 +398,8 @@ namespace Prazsky.Core.Render
         public override bool TryGetSolids(out SceneSolids solids)
         {
             //The floor under its bank, and what stands on it (#1345): the wood of this tier, the lamps' poles, the turbine
-            (List<SolidCylinder> cylinders, SolidSurface crowns) = ForestSolids.OfDaytime(_planting, _forestConfig, _lamps, Services.FineMeshes);
+            (List<SolidCylinder> cylinders, SolidSurface crowns) = ForestSolids.OfDaytime(_planting, _forestConfig, _lamps, Services.FineMeshes,
+                ForestScatter.DeadWoodStands(Services.FineMeshes, _sceneDetail));
             solids = SceneSolids.Forest(_forestConfig, ForestScatterRenderer.DEFAULT_SEED + Services.SeedOffset).With(null, cylinders, crowns.Points);
             return true;
         }

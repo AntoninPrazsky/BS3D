@@ -112,6 +112,8 @@ namespace BS3D.Screens
             _sceneryScene = Game.Scene;
             _sceneryShown = Game.SceneryShown;
             _sceneryFine = Game.SceneFineMeshes;
+            _sceneryDeadWood = Game.SceneDeadWood;
+            _sceneryPlanting = Game.ScenePlanting;
 
             //What a ball can fall into (#1361) goes with the scene as its ground does
             if (!Game.TryGetSceneWater(out _water)) _water = null;
@@ -143,7 +145,10 @@ namespace BS3D.Screens
 
         //The scene, the Scenery row and the tier's planting the scenery's colliders were built for (FollowSceneChange)
         private SceneKind _sceneryScene;
-        private bool _sceneryShown, _sceneryFine;
+        private bool _sceneryShown, _sceneryFine, _sceneryDeadWood;
+
+        //And the tier's planting by name, for the line that says what changed
+        private string _sceneryPlanting;
 
         //The scene's water (#1361), null where there is none
         private SceneWater _water;
@@ -156,13 +161,15 @@ namespace BS3D.Screens
         /// the first frame that steps the world after the change, so a pause that walks through several scenes builds
         /// only the one it leaves on. What lay on the old scenery falls (<see cref="SceneColliders.Remove"/>). A Quality step
         /// over the line between Medium and High is followed too (#1345): the forest's and the aurora's wood is the tier's.
+        /// So is one over the line between Low and Medium in the forest, whose snags stand from Medium (#1439).
         /// </summary>
         private void FollowSceneChange()
         {
-            if (Game.Scene == _sceneryScene && Game.SceneryShown == _sceneryShown && Game.SceneFineMeshes == _sceneryFine) return;
+            if (Game.Scene == _sceneryScene && Game.SceneryShown == _sceneryShown && Game.SceneFineMeshes == _sceneryFine
+                && Game.SceneDeadWood == _sceneryDeadWood) return;
 
             Console.WriteLine($"[colliders] the scene is {Game.Scene} now{(Game.SceneryShown ? "" : ", the scenery off")}"
-                + $"{(Game.SceneFineMeshes == _sceneryFine ? "" : Game.SceneFineMeshes ? ", High's planting" : ", Low's planting")}: "
+                + $"{(Game.ScenePlanting == _sceneryPlanting ? "" : $", {Game.ScenePlanting}'s planting")}: "
                 + $"{_scenery?.Statics ?? 0} statics of {_sceneryScene}'s outline taken out");
 
             _scenery?.Remove();

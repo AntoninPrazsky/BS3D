@@ -271,8 +271,8 @@ namespace Testbed.Diagnostics
         /// lathes, range and hall, so the two can be photographed from one pinned camera and, through <c>alt=</c>, measured in one
         /// process. ⚠ It is the Game's whole <c>QualityPreset.FineMeshes</c> lever, not only meshes, so a pair prices everything it
         /// switches at once: the cloud heaps (#989) wherever the sky stands as heaps (<c>weather=clear</c> takes them out of both
-        /// windows), the savanna fires' volume (#886), the daytime forest's whole High wood (#962), the volcano's flank program
-        /// (<c>Volcano</c> against <c>VolcanoMedium</c>), Mars's baked ground (#1100) and the outback's crust and gibber (#776).
+        /// windows), the savanna fires' volume (#886), the daytime forest's High wood (#962; not its snags and logs, which are Medium's too, #1439), the volcano's flank program
+        /// (<c>Volcano</c> against <c>VolcanoMedium</c>), Mars's baked ground (#1100) and the outback's crust (#776).
         /// "The dials" in docs/testbed/capture-and-measurement.md lists them.
         /// </summary>
         public bool? FineMeshes { get; private set; }
