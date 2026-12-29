@@ -29,9 +29,9 @@ What it does:
 3. The sidecar holds the exact request, the plan Flash's language model wrote, the render time, and how the music
    ended: `finish_reason`, `music_tokens` (25 a second), `rendered_seconds` and `last_second_db`, the last second's level
    against the whole render's. `stop` is a song the model ended itself. `length` is one that ran into its token ceiling,
-   which is exactly the duration asked for, and as a rule it is cut off in the middle of playing: of the 25 such renders
-   of #1364 and #1365, 20 were within 12 dB of their own level in the last second, against 18 of the 130 that stopped by
-   themselves. A song the model ends itself can be much shorter than asked (32.6 s and 84.6 s of 240).
+   which is the duration asked for (and `--tail` past it), and as a rule it is cut off in the middle of playing: of the
+   25 such renders of #1364 and #1365, 20 were within 12 dB of their own level in the last second, against 18 of the 130
+   that stopped by themselves. A song the model ends itself can be much shorter than asked (32.6 s and 84.6 s of 240).
 
 `--tail S` lets the model play S seconds past the duration its plan is told, so that a song planned for the duration has
 room to end: the token ceiling is raised and the plan is not. Off by default; the campaign's pieces (#1431) are rendered
