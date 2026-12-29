@@ -171,7 +171,8 @@ namespace BS3D.Tests
         }
 
         /// <summary>
-        /// Under the scene's own sky, over two hours of it: whenever the shot is flown against the sun, the lens does see the
+        /// Under the scene's own sky, over twenty hours of it (a short stretch says little of the share: two hours read anywhere
+        /// from about 40 % to 53 %): whenever the shot is flown against the sun, the lens does see the
         /// disc past the heaps until the shoulder takes it, and that is about half of the intros. Fails with the heaps' figure
         /// taken now instead of when the shot is flown, and, on the share, with the config's sky back on Broken.
         /// </summary>
@@ -189,7 +190,7 @@ namespace BS3D.Tests
             var clouds = new CloudField();
             clouds.SetWeatherImmediately(Mountain.Weather);
             int intros = 0, flown = 0;
-            for (float begun = 0f; begun < 7200f; begun += 60f)
+            for (float begun = 0f; begun < 72000f; begun += 200f)
             {
                 clouds.Time = begun;
                 IntroShot shot = MountainIntroShots.Summit(Rock, FieldOfView, Sun,

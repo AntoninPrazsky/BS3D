@@ -117,8 +117,13 @@ namespace BS3D.Tests
             Assert.True(Vector3.Distance(Towards((14f, 155f)), rig.SunDirection) < 1e-4f, $"the sun stands towards {rig.SunDirection}");
         }
 
-        //The sun's place past the heaps from the lens a level opens on, over two hours of a sky's drift: the share of the moments
-        //its disc is more than half seen
+        //The drift the sun's share is read over, and the step between its moments, seconds. A short stretch says little about
+        //this sky: two hours of Mixed read anywhere from about 40 % to 60 %, one stretch of this length within a few points of
+        //another
+        private const float SHARE_SPAN = 72000f, SHARE_STEP = 24f;
+
+        //The sun's place past the heaps from the lens a level opens on, over SHARE_SPAN of a sky's drift: the share of the
+        //moments its disc is more than half seen
         private static float SeenShare(WeatherPreset weather, out float through, out float disagree)
         {
             var lens = new Vector3(0f, DesertLandingTests.GamePosition.Y, DesertLandingTests.GamePosition.Z);
@@ -128,7 +133,7 @@ namespace BS3D.Tests
             var order = new float[CloudVolumes.CAPACITY];
 
             int moments = 0, seen = 0, deckThrough = 0, apart = 0;
-            for (float time = 0f; time < 7200f; time += 24f)
+            for (float time = 0f; time < SHARE_SPAN; time += SHARE_STEP)
             {
                 var clouds = new CloudField();
                 clouds.SetWeatherImmediately(weather);
@@ -167,7 +172,7 @@ namespace BS3D.Tests
             float broken = SeenShare(WeatherPreset.Broken, out _, out _);
             _output.WriteLine(FormattableString.Invariant($"the sun seen in {mixed:P0} of the moments, {broken:P0} under Broken"));
 
-            Assert.InRange(mixed, 0.42f, 0.56f);
+            Assert.InRange(mixed, 0.44f, 0.58f);
             Assert.True(mixed > broken + 0.08f, $"{mixed:P0} of the moments, {broken:P0} under Broken");
             Assert.Equal(WeatherPreset.Mixed, Mountain.Weather);
         }
