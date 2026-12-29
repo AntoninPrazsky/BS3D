@@ -20,6 +20,15 @@ Pravidla:
 
 ---
 
+## 2026-12-29 — #1431 #1444 nástroje pro skladbu s koncem, hudba na konci levelu doznívá — desktop (RDT-PC), Claude Code
+
+- Na mainu (`15aa5ffd`): `MusicBake` peče a hlídá dva druhy nahrávky, smyčku a skladbu (`"bake": {"piece": true}` v sidecaru; pravidla v `docs/formats-and-tools/music-bake.md`). Všech 132 dodaných nahrávek je pořád smyčka, bajt po bajtu stejných.
+- Hra: při dohrání levelu a prohře pro koule hudba 0,35 s doznívá (`GameMusic.EndTheme`), dřív se utnula. Čeká na ucho: #1444.
+- Zkouška: Flash na zadaných 95 s skončil sám ve 14 ze 14 renderů (88 až 95 s). Dávka 140 renderů běží v `C:\Users\panrd\AI\output\masters-1431`.
+- ⚠ Render hudby není `Testbed.exe` ani `BS3D.exe`, takže na něj měření ostatních nečekají. `masters-1431\tools\batch.py` proto po dobu renderu drží zástupný `tools\lock\Testbed.exe` a mezi rendery kartu pouští.
+- ⚠ Pick: `.ogg` a sidecar do jednoho commitu; `MusicDecodeHeadroomTests` stojí na `ember-punk-01`.
+- Otevřené: stránky k poslechu po kapitolách, výběry, pečení. Doznění nikdo neslyšel.
+
 ## 2026-12-29 — #1443 obrys na stránce výsledku stojí kolem písmen — desktop (RDT-PC), Claude Code
 
 - Na mainu (`1d489722`), zavřeno na důkazech: `TextBacking` posouvá zpět i obrys `Stroked`, ne jen stín `Blurry`. Obrys kolem písmen měl vlevo / vpravo / nahoře / dole 0 / 4 / 0 / 4 px a má 2 / 2 / 2 / 2 (1080 řádků); drží to `ResultOutlineTests`.
