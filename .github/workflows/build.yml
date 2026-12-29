@@ -3,7 +3,9 @@ name: Build
 # Every push, feature branch or main alike (#387) — this repo has no pull requests, so a direct push IS
 # how a merge into main lands, and "on push" already covers both cases the issue asks for in one trigger.
 # Except a push that touches nothing but the agent journal, the research folder (#588) or a release's
-# screenshot: none of them is read by any build, and a journal-only merge used to cost the full run. GitHub
+# screenshot: a journal-only merge used to cost the full run. One thing in there is read by a gate, a recording's sidecar
+# (Research/AI-Music/theme-*.json), which says whether the recording is a loop or a whole piece (#1431): it goes in the
+# commit that brings the recording, whose .ogg starts the run. ⚠ A push of sidecars alone is not checked until the next. GitHub
 # does not evaluate path filters for a tag push, so a release tag still runs everything.
 on:
   push:
@@ -137,7 +139,9 @@ jobs:
       # The music's gate (#919, #772): MusicBake --shipped decodes every committed recording through the game's own
       # OggTrack (NVorbis, in process - no ffmpeg, no masters, no model) and exits 1 on one whose post-codec peak is over
       # MusicLevels.MAX_CODEC_PEAK, which the game's decode headroom could not absorb, or that falls silent for longer
-      # than QUIET_LIMIT_SECONDS. A re-baked recording that clips used to be found by ear. --no-build: the Release build of
+      # than QUIET_LIMIT_SECONDS. A loop is also refused for a click at its wrap (#1289); a whole piece, which its sidecar in
+      # Research/AI-Music names (#1431), for a first or last sample that is not silence and for a length that is not about
+      # 90 seconds. A re-baked recording that clips used to be found by ear. --no-build: the Release build of
       # Game.sln above built the tool; it decodes as many recordings at once as there are cores.
       - name: Check the shipped music (MusicBake --shipped)
         run: |
@@ -180,17 +184,20 @@ jobs:
           if ($code -ne 1 -or $out -notmatch 'OVER CEILING') { throw "ScoreSim --ceiling-scale 0.25 exited $code; the ceiling gate did not fire" }
           exit 0
 
-      # The music's gate with its three limits scaled to a quarter (a peak of -10.5 dBFS, 1.5 s of silence, a wrap 1.25x as
-      # sharp as the wave around it) must refuse real recordings for each reason: the shipped set always has recordings over
-      # -10.5 dBFS, deliberate breaks longer than 1.5 s (mirage-electronica opens on 5.75 s), and wraps the codec left a
-      # little sharper than their surroundings (nebula-piano 4.1x). The same decode as the gate above.
+      # The music's gate with its limits scaled to a fifth (a peak of -12.5 dBFS, 1.2 s of silence, a wrap as sharp as the wave
+      # around it) must refuse real recordings for each reason. A whole piece's own rules (#1431) are asked of EVERY recording
+      # here, scaled too (an edge of 0.2 %, 400 to 22 s), so they fire however many of the set are pieces. Each refusal fires on
+      # one of the Extras' sixty loops, which stay loops: the silence on skyline-jazzhouse alone (1.5 s; the others over 1.2 s
+      # are the campaign's, and are being replaced), the click on lunar (3.7x) among others. The same decode as the gate above.
       - name: Self-check - the music gate fires on every limit
         run: |
-          $out = dotnet run --project Tools/MusicBake/MusicBake.csproj -c Release --no-build -- --shipped --gate-scale 0.25 | Out-String
+          $out = dotnet run --project Tools/MusicBake/MusicBake.csproj -c Release --no-build -- --shipped --gate-scale 0.2 | Out-String
           $code = $LASTEXITCODE
-          if ($code -ne 1 -or $out -notmatch 'decodes to .* REFUSED' -or $out -notmatch 'falls silent .* REFUSED' -or $out -notmatch 'clicks at its wrap.* REFUSED') {
+          $silent = 'decodes to .* REFUSED', 'falls silent .* REFUSED', 'clicks at its wrap.* REFUSED',
+            'does not start and end at silence.* REFUSED', 'too short.* REFUSED', 'too long.* REFUSED' | Where-Object { $out -notmatch $_ }
+          if ($code -ne 1 -or $silent) {
             $out
-            throw "MusicBake --shipped --gate-scale 0.25 exited $code; the peak, the silence or the click refusal did not fire"
+            throw "MusicBake --shipped --gate-scale 0.2 exited $code; did not fire: $($silent -join '; ')"
           }
           exit 0
 

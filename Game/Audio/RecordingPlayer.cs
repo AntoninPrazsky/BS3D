@@ -15,12 +15,12 @@ namespace BS3D.Audio
     /// <b>It never moves on by itself.</b> Next, Previous and a click on a recording all go through <see cref="PlayAt"/>,
     /// and leaving the page is <see cref="Stop"/>; nothing else ends a recording. Once the whole of it is queued the next
     /// chunk is its first again (<see cref="RecordingLoop"/>), so the voice is fed across the seam as it is within the
-    /// recording; the recordings are cut as loops (#704), the cut <see cref="GameMusic"/> chains for ever. An unreadable
+    /// recording: a loop runs straight on, a whole piece (#1431) ends and starts again, as under a level. An unreadable
     /// recording is the one that is still stepped past (<see cref="Open"/>).
     /// </para>
     /// <para>
     /// <b>Not <see cref="GameMusic"/>.</b> That one is level-shaped: a level states a family and plays the recording at its
-    /// place in its chapter (#1200), a loop chained for ever with no pause in place. This is the About page's player's
+    /// place in its chapter (#1200), chained for ever with no pause in place. This is the About page's player's
     /// pattern (<see cref="ProceduralJukebox"/>): its own <see cref="DynamicSoundEffectInstance"/>, its own PCM fed in
     /// half-second chunks, its own position clock for the analyser, and the game's music steps aside while it holds a
     /// recording (<see cref="GameMusic.Yielding"/>, asked by the audio director every frame).
@@ -199,7 +199,7 @@ namespace BS3D.Audio
 
             if (playing && _pcm != null)
             {
-                //A loop, so a window past either end is the other end of the recording, and the bars cross the seam as the music does
+                //Played round, so a window past either end is the other end of the recording, and the bars cross the seam as the music does
                 _analyser.Analyse(_pcm, _totalFrames, _totalFrames, _position, loops: true, MusicLevels.DECODE_HEADROOM);
             }
 

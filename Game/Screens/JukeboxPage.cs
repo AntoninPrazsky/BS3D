@@ -37,7 +37,7 @@ namespace BS3D.Screens
     /// Harpsichord · 4 / 10"), or says "Pick a recording" before one is chosen. It stands under the visualizer and over
     /// the buttons that change it, is the column's width and ends in an ellipsis rather than widen it, and is not a nav
     /// entry. It is rewritten by <see cref="ShowPlayer"/> when the player's state changes: a pick, Next and Previous move
-    /// the player's index, and a loop's wrap (#899) does not, since the same recording goes on, so the line stands as it is.
+    /// the player's index, and a recording starting again (#899) does not, since the same recording goes on, so the line stands as it is.
     /// </para>
     /// <para>
     /// <b>Picking a chapter does not rebuild the page</b> (#901): the recordings' column is cleared and refilled in place

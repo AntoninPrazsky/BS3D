@@ -1,5 +1,5 @@
 """
-Measures music loops against a reference family, the way the offending recordings of a family are named (#841, #824,
+Measures music recordings against a reference family, the way the offending recordings of a family are named (#841, #824,
 #706): the owner's ruling of 2026-10-11 is that which recordings offend is decided by measurement - tunelessness, the
 low-mid share, energy above 6 kHz - with the desert's `ember` family as the model.
 
@@ -26,6 +26,10 @@ venv has it), .ogg. Columns:
     from the loop's own 12-TET grid - what "drunk" would be if it were in the pitch. A synthetic +-25-cent wow on
     ember-punk-01 moved them from 2.0 / 2.1 to 6.4 / 15.3 (2026-10-13), so they can fire;
   - the level step across the loop's wrap (250 ms either side) and its percentile among the loop's own 250 ms steps.
+
+A recording whose own sidecar says it is a whole piece (`"bake": {"piece": true}`, #1431) has no wrap to measure: that
+column reads "piece" and its JSON fields are null. Its short gaps are not looked for across its end, nor counted where the
+piece begins or dies away, and its bars come from the tempo it was asked for, since no loop cut says how many it holds.
 
 The second table (#913, #910, #914):
   - short gaps: 20 ms frame RMS every 10 ms, the loudness around a frame its median over 2 s (circular: a loop plays
@@ -149,18 +153,27 @@ def out_of_key(note_pitch_classes, key):
     return (outside(key[0]) if key else None), best, best_label
 
 
-def short_gaps(mono, rate, drop_db):
+def is_piece(sidecar):
+    """Whether the recording's own sidecar says it is a whole piece and not a loop (#1431): what MusicBake asks it."""
+    return bool(sidecar) and sidecar.get("bake", {}).get("piece") is True
+
+
+def short_gaps(mono, rate, drop_db, piece=False):
     """Sub-second stretches that fall far under the music around them: 20 ms frame RMS every 10 ms, the loudness around
-    each frame its median over 2 s (circular - a loop plays on), a gap a run of GAP_MIN_S..GAP_MAX_S whose frames sit more
+    each frame its median over 2 s (circular - a loop plays on; a piece does not, and a quiet run at either of its ends
+    is its beginning or its ending), a gap a run of GAP_MIN_S..GAP_MAX_S whose frames sit more
     than drop_db under that. Longer runs are not counted: breakdowns and holes belong to the other checks, and a silence
     of 0.5-2 s to none."""
     win, hop = int(GAP_WINDOW_S * rate), int(GAP_HOP_S * rate)
     frames = windows(mono, win)[::hop]
     level = 10 * np.log10(np.einsum("ij,ij->i", frames, frames) / win + 1e-12)
     half = int(GAP_MEDIAN_S / GAP_HOP_S) // 2
-    local = np.median(windows(np.pad(level, half, mode="wrap"), 2 * half + 1), axis=-1)
+    local = np.median(windows(np.pad(level, half, mode="edge" if piece else "wrap"), 2 * half + 1), axis=-1)
     depth = local - level
     under = depth > drop_db
+    if piece and not under.all():
+        under[:int(np.argmin(under))] = False
+        under[len(under) - int(np.argmin(under[::-1])):] = False
     count, deepest, longest = 0, 0.0, 0.0
     if under.any() and not under.all():
         first = int(np.argmin(under))  # start on a frame that is not under, so a run over the wrap is one run
@@ -250,6 +263,7 @@ def repetition(features, bar_seconds, threshold):
 def measure(samples, rate, name, sidecar=None, exact=False, key=None, bpm=None, gap_db=GAP_DROP_DB, similar=SIMILAR):
     mono = samples.mean(axis=1).astype(np.float64)
     seconds = len(mono) / rate
+    piece = exact and is_piece(sidecar)
 
     # Band shares
     power = (np.abs(stft(mono, WELCH_SIZE, WELCH_SIZE // 2)) ** 2).mean(axis=0)
@@ -353,12 +367,14 @@ def measure(samples, rate, name, sidecar=None, exact=False, key=None, bpm=None, 
     level = lambda x: 10 * np.log10((x ** 2).mean() + 1e-12)
     blocks = mono[:(len(mono) // block) * block].reshape(-1, block)
     steps = np.abs(np.diff(10 * np.log10((blocks ** 2).mean(axis=1) + 1e-12)))
-    wrap = level(mono[:block]) - level(mono[-block:])
+    wrap = None if piece else level(mono[:block]) - level(mono[-block:])
 
     # Short gaps, repetition, held notes outside the key
-    gaps = short_gaps(mono, rate, gap_db)
-    bar = (60 * BEATS_PER_BAR / bpm if bpm else bar_from_sidecar(seconds, sidecar if exact else None))
-    bar_source = "option" if bpm else "sidecar" if bar else "estimated"
+    gaps = short_gaps(mono, rate, gap_db, piece)
+    asked = sidecar.get("request", {}).get("bpm") if piece else None
+    bar = (60 * BEATS_PER_BAR / bpm if bpm else 60 * BEATS_PER_BAR / asked if asked
+           else bar_from_sidecar(seconds, sidecar if exact else None))
+    bar_source = "option" if bpm else "asked" if asked else "sidecar" if bar else "estimated"
     bar = bar or bar_from_flux(flux, period / FLUX_FPS, seconds)
     arrangement = repetition(bar_features(tonal, bins, rate, bar, seconds), bar, similar)
     scale = parse_key(key or (sidecar or {}).get("request", {}).get("keyscale"))
@@ -373,7 +389,8 @@ def measure(samples, rate, name, sidecar=None, exact=False, key=None, bpm=None, 
                 held_changes=round(changes, 2), tempo_wander=round(100 * float(wander), 2), clipped=clipped,
                 wobble=round(float(np.median(spreads)), 1) if spreads else None,
                 detune=round(float(np.median(np.abs(means - tuning))), 1) if len(means) else None,
-                wrap_db=round(float(wrap), 1), wrap_pct=round(float((steps < abs(wrap)).mean() * 100)),
+                piece=piece, wrap_db=None if piece else round(float(wrap), 1),
+                wrap_pct=None if piece else round(float((steps < abs(wrap)).mean() * 100)),
                 **gaps, bar_source=bar_source, **arrangement, held_notes=len(notes), key=scale[1] if scale else None,
                 out_of_key=None if outside is None else round(100 * outside, 1), out_of_key_at=outside_at,
                 out_of_best=None if outside_best is None else round(100 * outside_best, 1), best_scale=best_scale)
@@ -399,7 +416,8 @@ def table(rows, reference):
         for c in columns:
             text = f"{r[c]}{units.get(c, '')}"
             cells.append(f"**{text}**" if refs and r not in refs and c in flags and flags[c](r) else text)
-        lines.append(f"| `{r['name']}` | " + " | ".join(cells) + f" | {r['wrap_db']:+.1f} dB (p{r['wrap_pct']}) |")
+        lines.append(f"| `{r['name']}` | " + " | ".join(cells)
+                     + (" | piece |" if r["piece"] else f" | {r['wrap_db']:+.1f} dB (p{r['wrap_pct']}) |"))
     if refs:
         span = [f"{low(c)}-{high(c)}{units.get(c, '')}" for c in columns]
         lines.append(f"| **{reference}, range of {len(refs)}** | " + " | ".join(span) + " | |")

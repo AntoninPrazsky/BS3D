@@ -6,7 +6,6 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Text.Json;
 using System.Threading.Tasks;
 
 namespace BS3D.Tools.MusicBake
@@ -30,9 +29,16 @@ namespace BS3D.Tools.MusicBake
     /// it to <c>Game/Music</c> as the Ogg Vorbis <c>GameMusic</c> decodes (#444) — printing the same table, so
     /// the old and the new sit in one set of numbers. Every track it encodes it also decodes again, through the
     /// game's own <see cref="OggTrack"/>, and says what came back: the length a loop depends on to the frame,
-    /// what the codec did at the loop's two edges, how long the game's load of all of them takes, and the largest sample
+    /// what the codec did at the track's two edges, how long the game's load of all of them takes, and the largest sample
     /// the codec produced, which has to fit the headroom the game decodes the music with (<see cref="MusicLevels"/>, #919):
     /// the knee keeps the PCM it encodes under full scale, and Ogg Vorbis overshoots it.
+    /// </para>
+    /// <para>
+    /// <b>A recording is a LOOP or a WHOLE PIECE, and its sidecar says which (#1431, <see cref="RecordingSidecar"/>).</b> A loop
+    /// is cut so its end runs on into its start and is baked as it comes. A piece plays from its own beginning to its own end
+    /// and starts again from its top: its master is the untouched render, of which the silence at the two ends goes, and it
+    /// has a loudness, two short fades and rules of its own (<see cref="WholePiece"/>). The menu's, the pause's and the Extras'
+    /// older recordings are loops; the campaign's seventy become pieces as their chapters are picked.
     /// </para>
     /// </summary>
     internal static class Program
@@ -53,6 +59,8 @@ namespace BS3D.Tools.MusicBake
         /// Where a generated theme is brought to, as combined L+R RMS in dBFS: what the five procedural themes
         /// measure through this tool (−14.9 to −15.2). The game's mix — music under the effects, the fanfare over
         /// the music — was tuned against that level, so a track arriving at it changes nothing about the balance.
+        /// A loop's figure: a whole piece is brought to <see cref="WholePiece.LOUDNESS_LUFS"/>, which was set to put its
+        /// body where the loops at this one sit.
         /// </summary>
         private const double THEME_RMS_DB = -15.0;
 
@@ -101,7 +109,9 @@ namespace BS3D.Tools.MusicBake
         //A recording may not fall silent for longer than this (#772): lunar-idm shipped with an 18.25 s breakdown at
         //-40 to -62 dBFS in the middle of its loop, and a level on the Moon that rotated
         //onto it played a quarter of every minute in silence - "in some levels on the Moon no music plays". Measured in
-        //quarter-second windows of the mono fold, round the loop (a quiet tail runs on into a quiet head). The limit sits
+        //quarter-second windows of the mono fold, twice round the recording: a loop's quiet tail runs on into its quiet head,
+        //and a whole piece starts again from its top, so its quiet tail and head together are the pause the player hears
+        //(#1431). The limit sits
         //over the longest deliberate-sounding breaks the rest of the music has (5.75 s at mirage-electronica's opening, 5
         //s near magma-doom's end, both left to the owner's ear in #772) and far under the hole it exists for.
         private const double QUIET_DBFS = -35.0;
@@ -110,8 +120,9 @@ namespace BS3D.Tools.MusicBake
 
         //A loop may not click where its end meets its start (#1289): how far the wave bends there against the most it bends
         //within WRAP_FRAMES either side. The clicks it was set against read 3.7 to 19.1 (five loops played with the drums
-        //layer #1303 removed, a step of 0.8 to 2.8 % of full scale at the wrap); what the codec alone leaves at a wrap reads
-        //4.1 at the most (nebula-piano).
+        //layer #1303 removed, a step of 0.8 to 2.8 % of full scale at the wrap); what the codec alone leaves at a wrap read
+        //4.1 at the most when this was set. Asked of loops alone: a whole piece begins and ends at silence, which is
+        //WholePiece.EdgeRefusal's to hold (#1431)
         private const int WRAP_FRAMES = 960;
         private const double CLICK_LIMIT = 5.0;
 
@@ -120,6 +131,13 @@ namespace BS3D.Tools.MusicBake
         private static double _quietLimitSeconds = QUIET_LIMIT_SECONDS;
         private static float _peakLimit = MusicLevels.MAX_CODEC_PEAK;
         private static double _clickLimit = CLICK_LIMIT;
+        private static double _edgeLimit = WholePiece.EDGE_LIMIT;
+        private static double _shortestSeconds = WholePiece.SHORTEST_SECONDS;
+        private static double _longestSeconds = WholePiece.LONGEST_SECONDS;
+
+        //Under --gate-scale the piece's rules are asked of every recording, so they are seen to fire on real ones however many
+        //of the shipped set are pieces (#1431). The other way round is not needed: a loop's click has the Extras' loops
+        private static bool _everyRecordingAsPiece;
 
         //The generated sound effects (#482): the game's effects are baked at 44.1 kHz (ProceduralAudio.SAMPLE_RATE), and
         //a render that is not is refused rather than resampled here. The file is written at a sane peak; the loudness
@@ -128,9 +146,9 @@ namespace BS3D.Tools.MusicBake
         private const float SFX_PEAK = 0.9f;
 
         /// <summary>
-        /// How many frames at each end of a track are held to the rest of it in the loop-edge check, about 43 ms:
-        /// the stretch either side of the wrap in which a codec that treats a file's edges worse than its body
-        /// would show it.
+        /// How many frames at each end of a track are held to the rest of it in the edge check, about 43 ms:
+        /// the stretch either side of a loop's wrap, or of a piece's restart, in which a codec that treats a file's edges
+        /// worse than its body would show it.
         /// </summary>
         private const int EDGE_FRAMES = 2048;
 
@@ -204,39 +222,31 @@ namespace BS3D.Tools.MusicBake
         }
 
         /// <summary>
-        /// The trim a recording's committed sidecar asks of the bake, in dB (0 when it names none):
-        /// <c>"bake": { "trim_db": -1.0, "why": "…" }</c> in <c>Research/AI-Music/theme-&lt;track&gt;.json</c>. It is
-        /// for a master so peaky that the themes' loudness lifts its peaks over full scale, where the knee can only
-        /// press them into runs at the top of its curve and the Vorbis decode overshoots further: <c>mural-mbira</c>
-        /// (crest factor 16.2 dB) put 205 samples over full scale that way and decoded to 14 runs at 0.98 of it
-        /// (#706). The trim lives in the sidecar rather than here so it belongs to the recording: a regenerated
-        /// recording's new sidecar starts without it. Only a cut is accepted (−6 to 0 dB); anything else is reported
-        /// and ignored, since a boost would push more of the master into the knee.
+        /// What the bake is told of a master (<see cref="RecordingSidecar"/>): by the track's committed sidecar, or, for a
+        /// candidate that has none yet, by the one the generator wrote beside the master. Where both are there they must
+        /// agree on the kind (#1431): the pick of a piece whose sidecar was not yet committed would otherwise be baked as the
+        /// loop it replaces, its quiet ends raised and its length never asked for. The menu's and the pause's masters are
+        /// read past it: they are loops.
         /// </summary>
-        private static double SidecarTrimDb(string masters, string track)
+        private static RecordingSidecar SidecarFor(string masters, string track, string master)
         {
-            string sidecar = Path.Combine(masters, THEME_MASTER_PREFIX + track + ".json");
-            if (!File.Exists(sidecar)) return 0;
+            if (!Path.GetFileName(master).StartsWith(THEME_MASTER_PREFIX, StringComparison.OrdinalIgnoreCase)) return default;
 
-            JsonDocument parsed;
-            try { parsed = JsonDocument.Parse(File.ReadAllText(sidecar)); }
-            catch (JsonException e)
-            {
-                Console.WriteLine($"  ⚠ {Path.GetFileName(sidecar)}: not valid JSON ({e.Message}) - no trim read");
-                return 0;
-            }
+            string committed = Path.Combine(masters, THEME_MASTER_PREFIX + track + ".json"), beside = Path.ChangeExtension(master, ".json");
+            bool isCommitted = File.Exists(committed);
 
-            using JsonDocument doc = parsed;
-            if (doc.RootElement.ValueKind != JsonValueKind.Object
-                || !doc.RootElement.TryGetProperty("bake", out JsonElement bake)
-                || bake.ValueKind != JsonValueKind.Object
-                || !bake.TryGetProperty("trim_db", out JsonElement trim)) return 0;
+            RecordingSidecar sidecar = RecordingSidecar.Read(isCommitted ? committed : beside);
+            if (sidecar.TrimProblem != null) Console.WriteLine($"  ⚠ {Path.GetFileName(committed)}: {sidecar.TrimProblem}");
 
-            if (trim.ValueKind == JsonValueKind.Number && trim.TryGetDouble(out double db) && db is >= -6.0 and <= 0.0) return db;
+            if (isCommitted && sidecar.KindProblem == null && File.Exists(beside) && RecordingSidecar.Read(beside).IsPiece != sidecar.IsPiece)
+                return sidecar with { KindProblem = $"the committed sidecar says a {(sidecar.IsPiece ? "piece" : "loop")} and the one beside the master a {(sidecar.IsPiece ? "loop" : "piece")}" };
 
-            Console.WriteLine($"  ⚠ {Path.GetFileName(sidecar)}: bake.trim_db {trim.GetRawText()} is not a cut of at most 6 dB - ignored");
-            return 0;
+            return sidecar;
         }
+
+        /// <summary>The line a recording whose sidecar does not say what it is gets refused with, or null.</summary>
+        private static string KindRefusal(string track, RecordingSidecar sidecar) =>
+            sidecar.KindProblem == null ? null : $"{track} is neither a loop nor a whole piece by its sidecar: {sidecar.KindProblem}: REFUSED";
 
         /// <summary>
         /// A serial the file's bytes can be reproduced from — a string's hash code changes per process in .NET, and
@@ -295,8 +305,12 @@ namespace BS3D.Tools.MusicBake
                     _peakLimit = MusicLevels.MAX_CODEC_PEAK * scale;
                     _quietLimitSeconds = QUIET_LIMIT_SECONDS * scale;
                     _clickLimit = CLICK_LIMIT * scale;
+                    _edgeLimit = WholePiece.EDGE_LIMIT * scale;
+                    _shortestSeconds = WholePiece.SHORTEST_SECONDS / scale;
+                    _longestSeconds = WholePiece.LONGEST_SECONDS * scale;
+                    _everyRecordingAsPiece = true;
                     Console.WriteLine(FormattableString.Invariant(
-                        $"[gate] limits scaled by {scale}: post-codec peak {Db(_peakLimit):+0.00;-0.00} dBFS, silence {_quietLimitSeconds:0.##} s, click {_clickLimit:0.##}x (a test of the refusals, not a bake)"));
+                        $"[gate] limits scaled by {scale}: post-codec peak {Db(_peakLimit):+0.00;-0.00} dBFS, silence {_quietLimitSeconds:0.##} s, a loop's click {_clickLimit:0.##}x, and every recording held to a whole piece's edges {100 * _edgeLimit:0.##} % and length {_shortestSeconds:0.#} to {_longestSeconds:0.#} s (a test of the refusals, not a bake)"));
                 }
                 else
                 {
@@ -623,15 +637,17 @@ namespace BS3D.Tools.MusicBake
             bool read = true;
             float highestPeak = 0f;
             string highestTrack = null;
-            int overshooting = 0;
+            int overshooting = 0, pieces = 0;
+            string sidecars = Path.Combine(repo, "Research", "AI-Music");
 
             //Each recording by itself, several at once and printed in their order (#1251): the decode is the whole cost, and it
             //is CI's minute twice over. A decoded loop and its float copy are tens of megabytes, so no more than eight
-            foreach ((string track, string lines, bool holds, double lufs, float codecPeak) in files.AsParallel().AsOrdered()
-                .WithDegreeOfParallelism(Math.Min(8, Environment.ProcessorCount)).Select(MeasureShippedTrack))
+            foreach ((string track, string lines, bool holds, bool isPiece, double lufs, float codecPeak) in files.AsParallel().AsOrdered()
+                .WithDegreeOfParallelism(Math.Min(8, Environment.ProcessorCount)).Select(file => MeasureShippedTrack(file, sidecars)))
             {
                 Console.Write(lines);
                 read &= holds;
+                if (isPiece) pieces++;
 
                 if (codecPeak > highestPeak)
                 {
@@ -661,13 +677,17 @@ namespace BS3D.Tools.MusicBake
                 Console.WriteLine($"Post-codec peak: {overshooting} of {files.Count} over full scale before any gain; the highest {Db(highestPeak):+0.00;-0.00} dBFS ({highestTrack}), "
                     + $"against the +{Db(MusicLevels.MAX_CODEC_PEAK):0.00} the game's {MusicLevels.DECODE_HEADROOM_DB:0.0} dB decode headroom absorbs");
 
+            //Which rules were asked of how many (#1431): a piece's sidecar left out would be held to a loop's without a word
+            Console.WriteLine($"{pieces} of {files.Count} are whole pieces by their sidecars, the rest loops");
+
             return read ? 0 : 1;
         }
 
         /// <summary>One recording of <see cref="MeasureShipped"/>'s table: its lines, and whether it is fit to ship.</summary>
-        private static (string Track, string Lines, bool Holds, double Lufs, float CodecPeak) MeasureShippedTrack(string path)
+        private static (string Track, string Lines, bool Holds, bool IsPiece, double Lufs, float CodecPeak) MeasureShippedTrack(string path, string sidecars)
         {
             string track = Path.GetFileNameWithoutExtension(path);
+            RecordingSidecar sidecar = RecordingSidecar.Read(Path.Combine(sidecars, THEME_MASTER_PREFIX + track + ".json"));
             using StringWriter lines = new();
 
             Stopwatch clock = Stopwatch.StartNew();
@@ -682,7 +702,7 @@ namespace BS3D.Tools.MusicBake
             }
             catch (Exception exception)
             {
-                return (track, $"{track,-14} could not be read: {exception.Message}{Environment.NewLine}", false, double.NegativeInfinity, 0f);
+                return (track, $"{track,-14} could not be read: {exception.Message}{Environment.NewLine}", false, sidecar.IsPiece, double.NegativeInfinity, 0f);
             }
 
             float[] mix = new float[pcm.Length / 2];
@@ -693,28 +713,61 @@ namespace BS3D.Tools.MusicBake
             double lufs = Report(lines, track, mix, TRACK_RATE, clock.Elapsed.TotalMilliseconds, -1);
 
             //A shipped track that falls silent too long fails the run (#772), one the game's decode headroom cannot hold
-            //(#919), and one that clicks where its loop begins again (#1289)
-            string click = ClickRefusal(track, pcm);
+            //(#919), a loop that clicks where it begins again (#1289), and a whole piece that does not start and end at silence
+            //or is not about as long as the owner asked (#1431)
+            List<string> refusals = new()
+            {
+                KindRefusal(track, sidecar),
+                QuietRefusal(track, mix, TRACK_RATE),
+                OvershootRefusal(track, codecPeak),
+            };
+            if (!sidecar.IsPiece) refusals.Add(ClickRefusal(track, pcm));
+            if (sidecar.IsPiece || _everyRecordingAsPiece) refusals.AddRange(PieceRefusals(track, pcm, TRACK_RATE));
+
+            if (sidecar.IsPiece) lines.WriteLine("                 " + PieceLine(pcm, TRACK_RATE));
 
             bool holds = true;
-            foreach (string refusal in new[] { QuietRefusal(track, mix, TRACK_RATE), OvershootRefusal(track, codecPeak), click })
+            foreach (string refusal in refusals)
             {
                 if (refusal == null) continue;
                 lines.WriteLine("                 " + refusal);
                 holds = false;
             }
 
-            return (track, lines.ToString(), holds, lufs, codecPeak);
+            return (track, lines.ToString(), holds, sidecar.IsPiece, lufs, codecPeak);
+        }
+
+        /// <summary>The rules a decoded recording is held to for being a whole piece (#1431), a line or null for each.</summary>
+        private static string[] PieceRefusals(string track, byte[] pcm, int rate)
+        {
+            double seconds = pcm.Length / 4 / (double)rate;
+            return new[]
+            {
+                WholePiece.EdgeRefusal(track, pcm, _edgeLimit),
+                WholePiece.TooShortRefusal(track, seconds, _shortestSeconds),
+                WholePiece.TooLongRefusal(track, seconds, _longestSeconds),
+            };
+        }
+
+        /// <summary>What a decoded whole piece measured against its own rules, said also where it passes them.</summary>
+        private static string PieceLine(byte[] pcm, int rate)
+        {
+            (double first, double last) = WholePiece.Edges(pcm);
+            return FormattableString.Invariant($"a whole piece of {pcm.Length / 4 / (double)rate:0.0} s ({_shortestSeconds:0.#} to {_longestSeconds:0.#} allowed), its first sample at {100 * first:0.000} % of full scale and its last at {100 * last:0.000} % ({100 * _edgeLimit:0.##} % allowed)");
         }
 
         /// <summary>
         /// Builds <c>Game/Music</c> from the masters: each brought to its loudness (less any trim its sidecar names,
-        /// <see cref="SidecarTrimDb"/>), its peaks shaped under full
+        /// <see cref="SidecarFor"/>), its peaks shaped under full
         /// scale, encoded as Ogg Vorbis at <paramref name="quality"/> and the master's own rate, then decoded again
         /// through <see cref="OggTrack"/> and checked. <paramref name="write"/> false measures without writing. The
-        /// table's "bake" column is the processing time and "entry" is empty — a generated loop is cut from its
-        /// render's body, so a level opens on it wherever it opens. Exits 1 if any track decodes to a different
-        /// length than its master, since that loop would open a gap at every repeat.
+        /// table's "bake" column is the processing time and "entry" is empty: a level plays a recording from its top. Exits 1
+        /// if any track decodes to a different length than its master, since that loop would open a gap at every repeat.
+        /// <para>
+        /// A loop is baked as it comes. A whole piece (#1431) is the untouched render: the silence at its two ends goes, its
+        /// loudness is a gated one, its edges are faded (<see cref="WholePiece"/>), and it is refused, and not written, when it
+        /// breaks a rule of its own.
+        /// </para>
         /// </summary>
         private static int BuildTracks(bool write, float quality, string extraMasters, string only)
         {
@@ -749,11 +802,21 @@ namespace BS3D.Tools.MusicBake
             bool framesHold = true;
             bool quietHold = true;
             bool peakHold = true;
+            bool pieceHold = true;
 
             for (int t = 0; t < found.Count; t++)
             {
                 (string path, string track, double rmsDb) = found[t];
                 string master = Path.GetFileNameWithoutExtension(path);
+
+                RecordingSidecar sidecar = SidecarFor(masters, track, path);
+                bool piece = sidecar.IsPiece;
+                if (KindRefusal(track, sidecar) is string unknown)
+                {
+                    Console.WriteLine(unknown);
+                    pieceHold = false;
+                    continue;
+                }
 
                 Stopwatch clock = Stopwatch.StartNew();
 
@@ -761,9 +824,26 @@ namespace BS3D.Tools.MusicBake
 
                 double sum = 0;
                 foreach (float s in mix) sum += (double)s * s;
-                double trimDb = SidecarTrimDb(masters, track);
-                double gainDb = rmsDb - Db(Math.Sqrt(sum / mix.Length)) + trimDb;
+                double trimDb = sidecar.TrimDb;
+                double gainDb = (piece ? WholePiece.LOUDNESS_LUFS - Lufs(mix, mix.Length / 2, rate) : rmsDb - Db(Math.Sqrt(sum / mix.Length))) + trimDb;
                 float gain = (float)Math.Pow(10, gainDb / 20);
+
+                //The silence at a piece's ends goes, judged at the level it is baked to. The gated loudness above did not hear it
+                string cut = null;
+                if (piece)
+                {
+                    int whole = mix.Length / 2;
+                    (int start, int end) = double.IsFinite(gainDb) ? WholePiece.Sounding(mix, rate, Math.Pow(10, WholePiece.SILENCE_DBFS / 20) / gain) : (0, 0);
+                    if (end == 0)
+                    {
+                        Console.WriteLine($"{track} is silent from end to end: REFUSED");
+                        pieceHold = false;
+                        continue;
+                    }
+
+                    mix = mix[(start * 2)..(end * 2)];
+                    cut = FormattableString.Invariant($"a whole piece: {(end - start) / (double)rate:0.00} of the render's {whole / (double)rate:0.00} s, {start / (double)rate:0.00} s of silence cut from its head and {(whole - end) / (double)rate:0.00} s from its tail; {WholePiece.LOUDNESS_LUFS:0.0} LUFS asked");
+                }
 
                 int shaped = 0;
                 for (int i = 0; i < mix.Length; i++)
@@ -780,12 +860,15 @@ namespace BS3D.Tools.MusicBake
                     mix[i] = x;
                 }
 
+                if (piece) WholePiece.FadeEdges(mix, rate);
+
                 clock.Stop();
 
                 Report(Console.Out, track, mix, rate, clock.Elapsed.TotalMilliseconds, -1);
                 Console.WriteLine($"                 from {master}.wav at {rate} Hz: gain {gainDb:+0.0;-0.0} dB"
                     + (trimDb != 0 ? $" (the sidecar's trim {trimDb:+0.0;-0.0} dB included)" : "") + ", "
                     + $"{100.0 * shaped / mix.Length:0.000} % of samples shaped above -1 dBFS");
+                if (piece) Console.WriteLine("                 " + cut);
 
                 //The serial is fixed per track rather than random, so an unchanged master rebakes to the same bytes
                 byte[] ogg = EncodeOgg(mix, rate, quality, SerialFor(track), title: track);
@@ -807,8 +890,9 @@ namespace BS3D.Tools.MusicBake
                 Console.WriteLine($"                 ogg q{quality.ToString("0.0#", CultureInfo.InvariantCulture)}: "
                     + $"{ogg.Length / 1024.0:0} KiB, {ogg.Length * 8 / trackSeconds / 1000:0} kbps, decoded in {decodeClock.Elapsed.TotalMilliseconds:0} ms "
                     + $"to {decoded.Length / 4} of {frames} frames, head {headLag:+0;-0;0} and tail {tailLag:+0;-0;0} frames out{(fits ? "" : " - DOES NOT FIT")}; "
-                    + $"{clipped} samples clipped; coding error at the loop edges {edgeRatio:0.00}x the body's; "
-                    + $"step across the wrap {wrapGrowth:+0.0000;-0.0000;0.0000} of full scale");
+                    + $"{clipped} samples clipped; coding error at the {(piece ? "piece's" : "loop")} edges {edgeRatio:0.00}x the body's"
+                    + (piece ? "" : $"; step across the wrap {wrapGrowth:+0.0000;-0.0000;0.0000} of full scale"));
+                if (piece) Console.WriteLine("                 " + PieceLine(decoded, rate));
 
                 //The PCM was kept under full scale and the codec brought it back over (#919): how far, against what the game absorbs
                 Console.WriteLine($"                 post-codec peak {Db(codecPeak):+0.00;-0.00} dBFS, against the +{Db(MusicLevels.MAX_CODEC_PEAK):0.00} the game's decode headroom absorbs");
@@ -829,7 +913,19 @@ namespace BS3D.Tools.MusicBake
                     peakHold = false;
                 }
 
-                if (silent == null && overshoot == null && write) File.WriteAllBytes(Path.Combine(tracks, track + ".ogg"), ogg);
+                //Nor a piece that breaks one of its own rules, or did not come back whole (#1431)
+                bool pieceFit = !piece || fits;
+                if (piece)
+                {
+                    foreach (string refusal in PieceRefusals(track, decoded, rate))
+                    {
+                        if (refusal == null) continue;
+                        Console.WriteLine("                 " + refusal);
+                        pieceFit = pieceHold = false;
+                    }
+                }
+
+                if (silent == null && overshoot == null && pieceFit && write) File.WriteAllBytes(Path.Combine(tracks, track + ".ogg"), ogg);
 
                 encoded.Add(ogg);
                 wavBytes += 44 + frames * 4L;
@@ -839,7 +935,13 @@ namespace BS3D.Tools.MusicBake
                 trackRate = rate;
             }
 
-            //What GameMusic's constructor does: every track handed to the thread pool at once
+            if (encoded.Count == 0)
+            {
+                Console.WriteLine("No master could be baked (above), and nothing was written");
+                return 1;
+            }
+
+            //Every track handed to the thread pool at once, the most the game could ever ask of it
             Stopwatch together = Stopwatch.StartNew();
             Task[] loads = new Task[encoded.Count];
             for (int i = 0; i < loads.Length; i++)
@@ -855,12 +957,13 @@ namespace BS3D.Tools.MusicBake
             Console.WriteLine($"Decoding took {decodeMs:0} ms one track after another, and {together.Elapsed.TotalMilliseconds:0} ms "
                 + $"all at once on the thread pool as the game loads them ({Environment.ProcessorCount} logical processors)");
 
-            if (!framesHold) Console.WriteLine("A track does not decode to its master's frames in place: its loop would jump or gap at every repeat");
+            if (!framesHold) Console.WriteLine("A track does not decode to its master's frames in place: a loop would jump or gap at every repeat, a whole piece lose its beginning or its end");
             if (!quietHold) Console.WriteLine("A master falls silent for longer than a recording may, and was not written (#772)");
             if (!peakHold) Console.WriteLine("A track decodes over what the game's decode headroom absorbs: it would be pressed onto the rail in play, and was not written (#919)");
+            if (!pieceHold) Console.WriteLine("A master breaks a whole piece's rules, or its sidecar does not say what it is, and was not written (#1431)");
             if (write) Console.WriteLine($"Written to {tracks}");
 
-            return framesHold && quietHold && peakHold ? 0 : 1;
+            return framesHold && quietHold && peakHold && pieceHold ? 0 : 1;
         }
 
         /// <summary>
@@ -1052,9 +1155,10 @@ namespace BS3D.Tools.MusicBake
         }
 
         /// <summary>
-        /// A stereo .wav as interleaved floats: 32-bit IEEE float (what ace-synth's wav32 writes, format tag 3)
-        /// or 16-bit PCM. The chunks are walked rather than a 44-byte header assumed, since a writer may put
-        /// other chunks before the data.
+        /// A stereo .wav as interleaved floats: 32-bit IEEE float (what ace-synth's wav32 writes, format tag 3),
+        /// 24-bit PCM (what ACE Music V1 Flash writes, so a whole piece's master is its untouched render, #1431) or 16-bit
+        /// PCM. The chunks are walked rather than a 44-byte header assumed, since a writer may put other chunks before the
+        /// data, and a WAVE_FORMAT_EXTENSIBLE header is read for the format it wraps, the first two bytes of its sub-format.
         /// </summary>
         private static (float[] Mix, int Rate) ReadWav(string path)
         {
@@ -1070,10 +1174,12 @@ namespace BS3D.Tools.MusicBake
 
                 if (data[pos] == 'f' && data[pos + 1] == 'm' && data[pos + 2] == 't')
                 {
-                    tag = BitConverter.ToInt16(data, pos + 8);
+                    const int EXTENSIBLE = 0xFFFE;
+                    tag = BitConverter.ToUInt16(data, pos + 8);
                     channels = BitConverter.ToInt16(data, pos + 10);
                     rate = BitConverter.ToInt32(data, pos + 12);
                     bits = BitConverter.ToInt16(data, pos + 22);
+                    if (tag == EXTENSIBLE && size >= 40) tag = BitConverter.ToUInt16(data, pos + 32);
                 }
                 else if (data[pos] == 'd' && data[pos + 1] == 'a' && data[pos + 2] == 't' && data[pos + 3] == 'a')
                 {
@@ -1099,15 +1205,23 @@ namespace BS3D.Tools.MusicBake
                 mix = new float[dataLength / 2];
                 for (int i = 0; i < mix.Length; i++) mix[i] = BitConverter.ToInt16(data, dataAt + i * 2) / 32768f;
             }
-            else throw new InvalidDataException($"{path}: format tag {tag} at {bits} bits is neither float32 nor PCM16");
+            else if (tag == 1 && bits == 24)
+            {
+                //The three bytes at the top of an int, so the sign comes with them
+                mix = new float[dataLength / 3];
+                for (int i = 0, at = dataAt; i < mix.Length; i++, at += 3)
+                    mix[i] = (data[at] << 8 | data[at + 1] << 16 | data[at + 2] << 24) / 2147483648f;
+            }
+            else throw new InvalidDataException($"{path}: format tag {tag} at {bits} bits is neither float32 nor PCM of 16 or 24 bits");
 
             return (mix, rate);
         }
 
         /// <summary>
-        /// The longest stretch of an interleaved stereo loop under <see cref="QUIET_DBFS"/>, in seconds, and where it
+        /// The longest stretch of an interleaved stereo recording under <see cref="QUIET_DBFS"/>, in seconds, and where it
         /// starts (#772). Windows of <see cref="QUIET_WINDOW_SECONDS"/> over the mono fold, walked twice round so a quiet
-        /// run across the wrap counts as one, capped at the loop's own length.
+        /// run across the wrap counts as one, capped at the recording's own length. Both kinds are walked so: a whole piece
+        /// starts again as its end is reached, and its tail and its head are one pause to whoever is listening (#1431).
         /// </summary>
         private static double LongestQuiet(float[] mix, int rate, out double startsAt)
         {
@@ -1166,7 +1280,7 @@ namespace BS3D.Tools.MusicBake
         /// the largest sample before any gain or clip, as a fraction of full scale. The knee keeps the PCM under full scale
         /// and Ogg Vorbis overshoots it - the shipped set decodes to +1.01 dBFS at the most - so what is held here is
         /// the file, which is what plays: over <see cref="MusicLevels.MAX_CODEC_PEAK"/> it would be pressed onto the rail in play. The
-        /// cure is a trim in the master's sidecar (<see cref="SidecarTrimDb"/>), as for a master too peaky for the loudness.
+        /// cure is a trim in the master's sidecar (<see cref="RecordingSidecar.TrimDb"/>), as for a master too peaky for the loudness.
         /// </summary>
         private static string OvershootRefusal(string track, float codecPeak) =>
             codecPeak > _peakLimit
@@ -1242,7 +1356,8 @@ namespace BS3D.Tools.MusicBake
             //Where one playing of the piece joins the next: both ends have to be at silence, or the seam is a
             //click. Half a second at each end, which is longer than any fade this file writes is steep. A
             //generated loop is the other case — cut so its tail runs straight on into its head — so for a
-            //track the two figures should instead be close to each other and to the rms.
+            //loop the two figures should instead be close to each other and to the rms. A whole piece (#1431) is
+            //neither: how its beginning and its ending sound is the music's own business.
             double head = WindowRms(mix, frames, 0, rate / 2);
             double tail = WindowRms(mix, frames, frames - rate / 2, rate / 2);
 

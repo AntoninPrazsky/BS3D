@@ -21,7 +21,14 @@ and their .json sidecars are committed here beside the .ogg the game plays.
 A recording that leaves the game takes its sidecar with it (the puppet family
 of #558 did in #1270); git keeps both.
 
-All loops, 48 kHz, 32-bit float, stereo.
+A sidecar's "bake" object is what MusicBake reads of it: "piece": true makes the
+recording a WHOLE PIECE (#1431), which plays from its beginning to its end and
+starts again; without it the recording is a LOOP. "trim_db" turns a peaky master
+down. The campaign's levels play pieces of about 90 s, the rest loops. A new
+recording's sidecar is committed together with its .ogg: CI does not run on a
+push that touches Research alone.
+
+The masters below are all loops, 48 kHz, 32-bit float, stereo.
 
   menu-loop-v2.wav    59.2s  A minor  100  front end's loop (BakeMenu's brief)
   theme-pulse.wav     63.8s  A minor  128  MusicTheme.Pulse
