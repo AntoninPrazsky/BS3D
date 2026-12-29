@@ -217,7 +217,7 @@ namespace Prazsky.Core.Render
         /// clumps of broad-leaf cards in place of the lobed loaf the hedgerows keep (<see cref="MeadowShrubMesh"/>, #890) — the spruces of the aurora's
         /// wood and the daytime forest, whose crowns are separate boughs with snow lying on them in lumps instead of a lathe
         /// of smooth skirts (<see cref="TreeMesh.FineCrown"/>, #733) — the daytime forest's wood twice as thick with young spruces, an
-        /// understorey (<see cref="ForestUnderstorey"/>, #1221), snags and logs, its broadleaves in leaf, ferns at its feet and a far stand on its hills (<see cref="ForestScatter.FineConifers"/>,
+        /// understorey (<see cref="ForestUnderstorey"/>, #1221), its broadleaves in leaf, ferns at its feet and a far stand on its hills (<see cref="ForestScatter.FineConifers"/>,
         /// <see cref="ForestDressing"/>, #962) — the mountain range (#781): a grid twice as fine
         /// carrying a sixth octave and crags, shaded by a program that lays the rock in three dimensions where the coarser
         /// one projects it on the ground plane — and the cavern's hall (<see cref="CavernGeometry.Detail"/>, #958): 176 cells
@@ -2381,6 +2381,12 @@ namespace Prazsky.Core.Render
         /// draws (its <c>planting</c> argument), so the leaves hang on the trees that are drawn.
         /// </summary>
         public ForestScatter ForestPlanting => _forest.Planting;
+
+        /// <summary>
+        /// Whether the wood's snags and logs stand at the tier set (#1439, <see cref="ForestScatter.DeadWoodStands"/>): what every
+        /// host tells its <see cref="ForestScatterRenderer"/>s beside <see cref="FineMeshes"/>, in the camera's pass and the sun's.
+        /// </summary>
+        public bool ForestDeadWood => ForestScatter.DeadWoodStands(FineMeshes, SceneDetail);
 
         /// <summary>
         /// Where the daytime forest's lamps stand round the island (#1166), planned off <see cref="ForestPlanting"/>: every host's

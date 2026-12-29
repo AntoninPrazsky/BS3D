@@ -38,7 +38,7 @@ namespace Prazsky.Core.Render
         public float Bark { get; }
 
         /// <summary>Drawn only at full <see cref="SceneRenderer.SceneDetail"/> — the grass tufts, which are
-        /// the most draws for the least silhouette and the first thing the Low tier can spare.</summary>
+        /// the most draws for the least silhouette and the first thing the Low tier can spare, and the outback's gibber (#1439).</summary>
         public bool DetailOnly { get; }
 
         /// <summary>

@@ -176,8 +176,8 @@ namespace Prazsky.Core.Render
 
         /// <summary>
         /// Standing dead spruces (#462, <see cref="SnagMesh"/>) — a few in the aurora's boreal wood, and in the daytime
-        /// forest on High and Ultra only (#962: the references' wood keeps its dead, and a snag with a broken top is the
-        /// imperfection that says the trees grew rather than were placed). <see cref="ForestDeadwoodConfig.Length"/> is a
+        /// forest from Medium (#1439, <see cref="ForestScatter.DeadWoodStands"/>; #962: the references' wood keeps its dead, and a
+        /// snag with a broken top is the imperfection that says the trees grew rather than were placed). <see cref="ForestDeadwoodConfig.Length"/> is a
         /// snag's height.
         /// </summary>
         public ForestDeadwoodConfig Snags { get; set; } = new()
@@ -188,7 +188,7 @@ namespace Prazsky.Core.Render
 
         /// <summary>
         /// Fallen trunks lying on the floor (#462, the savanna's <see cref="DeadwoodMesh"/>) — a few in the aurora's wood,
-        /// and in the daytime forest on High and Ultra only (#962). <see cref="ForestDeadwoodConfig.Length"/> is end to end.
+        /// and in the daytime forest from Medium (#962, #1439). <see cref="ForestDeadwoodConfig.Length"/> is end to end.
         /// </summary>
         public ForestDeadwoodConfig Logs { get; set; } = new()
         {
@@ -528,15 +528,16 @@ namespace Prazsky.Core.Render
 
     /// <summary>
     /// Dead wood scattered through the forest (#462): the standing snags and the fallen logs share this shape,
-    /// each as its own group on <see cref="ForestSceneConfig"/>. <b>None by default</b> — the daytime forest
-    /// never had any, and a count of zero plants nothing — so it is a scene that asks for them.
+    /// each as its own group on <see cref="ForestSceneConfig"/>. <b>None by default</b>, so it is a scene that asks for
+    /// them: the aurora's in <see cref="Count"/>, at every tier, the daytime forest's in <see cref="FineCount"/>, from Medium.
     /// </summary>
     public sealed class ForestDeadwoodConfig
     {
-        /// <summary>Number scattered across the floor. Zero plants none.</summary>
+        /// <summary>Number scattered across the floor at every tier. Zero plants none.</summary>
         public int Count { get; set; }
 
-        /// <summary>How many more High and Ultra plant (#962), after everything else. 0 plants none.</summary>
+        /// <summary>How many more stand from Medium (<see cref="ForestScatter.DeadWoodStands"/>, #1439), planted after everything
+        /// else (#962). 0 plants none.</summary>
         public int FineCount { get; set; }
 
         /// <summary>Inner radius of the scatter ring (kept clear of the island).</summary>

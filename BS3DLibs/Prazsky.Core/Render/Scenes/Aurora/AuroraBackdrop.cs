@@ -624,7 +624,8 @@ namespace Prazsky.Core.Render
         public override bool TryGetSolids(out SceneSolids solids)
         {
             //The snow, and the wood that stands on it (#1344): spruces, snags, boulders and stumps
-            (List<SolidCylinder> cylinders, SolidSurface crowns) = ForestSolids.Of(_planting, _config.Terrain, Services.FineMeshes);
+            (List<SolidCylinder> cylinders, SolidSurface crowns) = ForestSolids.Of(_planting, _config.Terrain, Services.FineMeshes,
+                ForestScatter.DeadWoodStands(Services.FineMeshes, _sceneDetail));
             solids = SceneSolids.Aurora(GroundHeight).With(null, cylinders, crowns.Points);
             return true;
         }

@@ -7,8 +7,9 @@ namespace BS3D.Tests
 {
     /// <summary>
     /// High and Ultra's wood in the daytime forest (#962): more trees, young spruces and dead wood planted after everything else, and
-    /// the broadleaves grown in leaf. What Low and Medium draw must not move, and the aurora, which plants no more, must get its
-    /// own arrays back. Device-free.
+    /// the broadleaves grown in leaf. The trees, the boulders and the stumps Low and Medium draw must not move (the snags and the logs
+    /// Medium draws too are <see cref="ObjectsFromMediumTests"/>'), and the aurora, which plants no more, must get its own arrays
+    /// back. Device-free.
     /// </summary>
     public class ForestFineWoodTests
     {

@@ -272,8 +272,9 @@ namespace Prazsky.Core.Render
                     detailOnly: false, earthed: true, fineMeshes: true), OutbackLayer.Trees);
             }
 
-            //--- The gibber (#776), last so that it moves nothing above it: the small dark iron-stained stones of the plain, at High and Ultra (where Outback.fx cracks the
-            //crust they lie on). Geometry, because painted in the ground a stone with no silhouette read as a hole in the
+            //--- The gibber (#776), last so that it moves nothing above it: the small dark iron-stained stones of the plain, from Medium
+            //(detailOnly, #1439: things are drawn from Medium at the latest, where the crust Outback.fx cracks under them, a fineness of
+            //the ground, waits for High). Geometry, because painted in the ground a stone with no silhouette read as a hole in the
             //earth at any low angle: the volcano's broken block (twenty faces), a hand or a fist across, lit and shadowed by
             //the pass like everything else here
             var gibber = new IProceduralMesh[4];
@@ -285,7 +286,7 @@ namespace Prazsky.Core.Render
             for (int m = 0; m < gibber.Length; m++)
                 if (gibberAt[m].Count > 0)
                     Add(new ScatterBucket(device, gibber[m], gibberAt[m], GIBBER, GIBBER_DUSTED, dapple: 0.2f, bark: 0.3f,
-                        detailOnly: false, fineMeshes: true), OutbackLayer.Gibber);
+                        detailOnly: true), OutbackLayer.Gibber);
 
             //--- The blocks that have come off the rock (#1227), at every tier: on a skirt of scree and round a foot, where the rock's own
             //program paints the small ones. The same broken block, from a chair's size to a hut's, small ones by far the most

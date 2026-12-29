@@ -98,7 +98,7 @@ namespace BS3D
     /// <para>
     /// One reading by the simulation is allowed, because it is not play: the scenery's outline round the island
     /// (<c>SceneColliders</c>) follows what the tier draws, so that a ball which has left the island lands on what is seen
-    /// (#1344), and <see cref="FineMeshes"/> picks which of the forest's trees stand in it. A shot out there is already a miss
+    /// (#1344), and <see cref="FineMeshes"/> picks which of the forest's trees stand in it, as the line under Medium does its snags (#1439). A shot out there is already a miss
     /// and never attaches (<c>IslandArea</c>, #1441), so the outline decides where a lost ball comes to rest and nothing else.
     /// </para>
     /// <para>
@@ -315,8 +315,8 @@ namespace BS3D
         /// of stems, twigs and leaf cards where Low and Medium keep the lobed dome (#883), the meadow's free-standing shrubs as
         /// stems and clumps of broad-leaf cards where Low and Medium, and every hedgerow, keep the lobed loaf (#890), the spruces' crowns as separate
         /// boughs with lumps of snow where Low and Medium keep the lathe of smooth skirts (#733), the daytime forest's wood twice as thick
-        /// with young spruces, an understorey of young broadleaves and hazels (#1221), snags and logs, its broadleaves in leaf, ferns at its feet and a far stand on its hills where Low and Medium keep
-        /// the wood they had (#962), the mountain range on a
+        /// with young spruces, an understorey of young broadleaves and hazels (#1221), its broadleaves in leaf, ferns at its feet and a far stand on its hills where Low and Medium keep
+        /// the wood they had (#962; its snags and logs stand from Medium, #1439), the mountain range on a
         /// grid twice as fine with crags and the rock shaded in three dimensions (#781), and the cavern's hall in 176 cells
         /// along a cube face's edge with every stalactite where Low and Medium use 104 and leave the short ones out (#958), the Moon's
         /// and the volcano's rocks as fractured blocks and worn boulders with a stone surface where Low and Medium keep twenty flat
@@ -326,7 +326,7 @@ namespace BS3D
         /// butterflies near the lens as detailed meshes where Medium keeps the simple models and Low has none (#1421).
         /// The same lever draws more than meshes, among them: the cloud heaps over the deck wherever the sky stands as heaps (#989,
         /// <c>BS3DGame.CloudVolumesShown</c>), the savanna's fires as volumes (#886), the volcano's authored flank program on its
-        /// full grid where Medium draws <c>VolcanoMedium</c> (#1037) and the outback's crust and gibber (#776); what each tier
+        /// full grid where Medium draws <c>VolcanoMedium</c> (#1037) and the outback's crust (#776); what each tier
         /// draws in each scene is in docs/game-shell/tier-inventory.md. Mars's ground read from its baked maps (#1100) is not
         /// this lever's: every tier that draws the full ground reads them, Medium included (<c>MarsBackdrop.BakeWanted</c>).
         /// <b>High and Ultra only</b>: the owner asked for the detail there ("on High / Ultra this

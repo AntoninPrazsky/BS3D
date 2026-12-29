@@ -1,0 +1,125 @@
+using BS3D;
+using Microsoft.Xna.Framework;
+using Prazsky.Core.Render;
+using System.Collections.Generic;
+using System.Linq;
+using Xunit;
+
+namespace BS3D.Tests
+{
+    /// <summary>
+    /// The owner's rule that things are drawn from Medium at the latest (#1420), in the two scenes that broke it (#1439): the
+    /// daytime forest's standing snags and fallen logs and the outback's small red stones stand at Medium, High and Ultra, and not
+    /// at Low or Potato. Asked of the presets themselves, through the choice each draw makes, with no device. What they look like
+    /// is the captures'.
+    /// </summary>
+    public class ObjectsFromMediumTests
+    {
+        public static TheoryData<QualityLevel> Tiers => new() { QualityLevel.Potato, QualityLevel.Low, QualityLevel.Medium, QualityLevel.High, QualityLevel.Ultra };
+
+        //What BS3DGame.ApplyQuality hands the scene renderer
+        private static bool Fine(QualityLevel tier) => QualityPreset.Presets[(int)tier].FineMeshes;
+        private static float Detail(QualityLevel tier) => QualityLevels.DropsSceneDetail(tier) ? 0f : 1f;
+
+        //The owner's line (QualityLevel's own order does not say it: Potato is its last)
+        private static bool FromMedium(QualityLevel tier) => tier is QualityLevel.Medium or QualityLevel.High or QualityLevel.Ultra;
+
+        private static int Drawn(ForestPasses.Culled set) => set.Counts.Sum();
+
+        /// <summary>
+        /// Every snag and every log the config plants, in the camera's pass and in the sun's alike, from Medium; none below it; and
+        /// the boulders, the stumps and the trees still thicken with High alone. A lens over the wood that sees all of it, so
+        /// nothing is culled. Seen to fail at Medium with the two kinds selected by <c>fineMeshes</c>, as they were.
+        /// </summary>
+        [Theory]
+        [MemberData(nameof(Tiers))]
+        public void TheForestsDeadWoodStandsFromMedium(QualityLevel tier)
+        {
+            var config = new ForestSceneConfig();
+            ForestPasses passes = ForestCullingTests.Passes(out ForestScatter wood);
+            var lens = new Vector3(0f, 600f, 0f);
+            Matrix all = Matrix.CreateLookAt(lens, Vector3.Zero, Vector3.UnitZ) * Matrix.CreateOrthographic(2000f, 2000f, 1f, 1200f);
+
+            bool fine = Fine(tier), stands = FromMedium(tier);
+            bool deadWood = ForestScatter.DeadWoodStands(fine, Detail(tier));
+            foreach (bool sun in new[] { true, false })
+            {
+                if (sun) passes.SunPass(all, lens, fine, deadWood);
+                else passes.CameraPass(all, lens, fine, deadWood);
+
+                Assert.Equal(stands ? config.Snags.FineCount : 0, Drawn(passes.Snags));
+                Assert.Equal(stands ? config.Logs.FineCount : 0, Drawn(passes.Logs));
+                Assert.Equal(wood.RocksAt(fine).Sum(v => v.Length), Drawn(passes.Rocks));
+                Assert.Equal(wood.StumpsAt(fine).Sum(v => v.Length), Drawn(passes.Stumps));
+                Assert.Equal(wood.BroadleavesAt(fine).Sum(v => v.Length), Drawn(passes.Broadleaves));
+                Assert.Equal(wood.ConifersAt(fine).Sum(v => v.Length), Drawn(passes.Conifers));
+            }
+        }
+
+        /// <summary>
+        /// The aurora, whose wood the same passes draw, has its snags and its logs at every tier as it had: the answer changes
+        /// nothing where the config plants no more of them.
+        /// </summary>
+        [Fact]
+        public void TheAurorasDeadWoodIsEveryTiers()
+        {
+            ForestSceneConfig config = new AuroraSceneConfig().Terrain;
+            ForestScatter wood = ForestScatterRenderer.Plant(ForestScatterRenderer.DEFAULT_SEED, config, (_, _) => 0f);
+
+            Assert.True(wood.Snags.Sum(v => v.Length) > 0 && wood.Logs.Sum(v => v.Length) > 0, "the aurora plants dead wood");
+            Assert.Same(wood.SnagsAt(false), wood.SnagsAt(true));
+            Assert.Same(wood.LogsAt(false), wood.LogsAt(true));
+        }
+
+        /// <summary>
+        /// Every host tells both of its passes the same answer: a snag drawn and not cast stands on lit floor, and one cast and not
+        /// drawn leaves a shadow of nothing. Seen to fail with one host's sun pass handed <c>FineMeshes</c> twice.
+        /// </summary>
+        [Theory]
+        [InlineData("Game", "BS3DGame.Scene.cs")]
+        [InlineData("Testbed", "Testbed.Draw.cs")]
+        [InlineData("MapEditor", "MapEditor.cs")]
+        public void EveryHostDrawsAndCastsTheSameDeadWood(string folder, string file)
+        {
+            string source = Repository.Code(folder, file);
+            foreach (string scatter in new[] { "_forestScatter", "_auroraScatter" })
+            {
+                Assert.Matches(scatter + @"\??\.Draw\(\w+, _sceneRenderer\.FineMeshes, _sceneRenderer\.ForestDeadWood\);", source);
+                Assert.Matches(scatter + @"\??\.DrawShadow\(shadowViewProjection, _sceneRenderer\.FineMeshes, _sceneRenderer\.ForestDeadWood, \w+\);", source);
+            }
+        }
+
+        /// <summary>
+        /// The outback's small red stones, all 4,600 of them, are drawn from Medium and cast there, and not at Low; and every
+        /// other kind of thing on its plain is there at every tier, in whichever of its meshes. Seen to fail at Medium with the stones'
+        /// buckets marked High's (<c>fineMeshes: true</c>), as they were.
+        /// </summary>
+        [Theory]
+        [MemberData(nameof(Tiers))]
+        public void TheOutbacksRedStonesLieFromMedium(QualityLevel tier)
+        {
+            var config = new OutbackSceneConfig();
+            List<TerrainMirror.Footprint> footprints = TerrainMirror.OutbackFootprints(config, OutbackBackdrop.PLANTING_REACH);
+            var planting = new OutbackPlanting(null, (x, z) => TerrainMirror.Outback(x, z, config), footprints, OutbackBackdrop.PLANTING_SEED);
+
+            int stones = 0;
+            var others = new HashSet<OutbackLayer>();
+            for (int i = 0; i < planting.Buckets.Length; i++)
+            {
+                ScatterBucket bucket = planting.Buckets[i];
+                bool drawn = PlantPass.Drawn(bucket, Detail(tier) > 0.5f, Fine(tier));
+                if (planting.Kinds[i] == OutbackLayer.Gibber)
+                {
+                    Assert.True(bucket.CastsShadow, "a red stone casts");
+                    if (drawn) stones += bucket.Count;
+                }
+                else if (drawn) others.Add(planting.Kinds[i]);
+            }
+
+            foreach (OutbackLayer kind in planting.Kinds.Where(k => k != OutbackLayer.Gibber))
+                Assert.True(others.Contains(kind), $"nothing of {kind} is drawn at {tier}");
+
+            Assert.Equal(FromMedium(tier) ? 4600 : 0, stones);
+        }
+    }
+}

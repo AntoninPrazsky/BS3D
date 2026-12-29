@@ -1227,7 +1227,7 @@ namespace BS3D
             //before the island: one draw per kind per mesh variant, and per material within a tree. The scene
             //gate stays here because the component draws the wood whenever it is called — where it sits in the
             //frame and whether this frame wants it at all are this file's business, not its.
-            if (_scene == SceneKind.Forest && SceneryShown) _forestScatter.Draw(_camera, _sceneRenderer.FineMeshes);
+            if (_scene == SceneKind.Forest && SceneryShown) _forestScatter.Draw(_camera, _sceneRenderer.FineMeshes, _sceneRenderer.ForestDeadWood);
 
             //The forest's firefly-like blinking lights (#487), on the same wall clock the roof beacon and the
             //campfire blink and flicker on.
@@ -1270,7 +1270,7 @@ namespace BS3D
                 //(SceneRenderer.AnimatesLightRig), so the re-light — whose walk is an iterator — runs only on a step.
                 if (_rig.StepSceneLight(_wallClock)) ApplySkyLighting();
 
-                if (SceneryShown) _auroraScatter.Draw(_camera, _sceneRenderer.FineMeshes);
+                if (SceneryShown) _auroraScatter.Draw(_camera, _sceneRenderer.FineMeshes, _sceneRenderer.ForestDeadWood);
             }
 
             //The backdrop's second half (#1098): what it blends over everything above without writing depth, to its end
@@ -1389,11 +1389,11 @@ namespace BS3D
             _balls?.DrawShadow(shadowViewProjection);
 
             //Scenery only where it is drawn (#808): the wood and the towers stay out of the map with the Scenery row off
-            if (_scene == SceneKind.Forest && SceneryShown) _forestScatter?.DrawShadow(shadowViewProjection, _sceneRenderer.FineMeshes, _camera);
+            if (_scene == SceneKind.Forest && SceneryShown) _forestScatter?.DrawShadow(shadowViewProjection, _sceneRenderer.FineMeshes, _sceneRenderer.ForestDeadWood, _camera);
             if (_scene == SceneKind.Forest && SceneryShown) _forestLamps?.DrawShadow(shadowViewProjection);
 
             //The aurora's wood under its Moon (#963): the spruces' long shadows across the snow
-            if (_scene == SceneKind.Aurora && SceneryShown) _auroraScatter?.DrawShadow(shadowViewProjection, _sceneRenderer.FineMeshes, _camera);
+            if (_scene == SceneKind.Aurora && SceneryShown) _auroraScatter?.DrawShadow(shadowViewProjection, _sceneRenderer.FineMeshes, _sceneRenderer.ForestDeadWood, _camera);
 
             //And the city's towers (#471). ⚠ ALL of them, not City.Visible: that set is culled to the
             //CAMERA's frustum, and a tower just off the side of the screen is exactly the one whose shadow
@@ -1481,6 +1481,13 @@ namespace BS3D
         /// (<c>GameplayScreen.FollowSceneChange</c>).
         /// </summary>
         internal bool SceneFineMeshes => _sceneRenderer?.FineMeshes == true;
+
+        /// <summary>
+        /// Whether the forest being drawn has its snags (<see cref="SceneRenderer.ForestDeadWood"/>, from Medium, #1439), which a
+        /// level's colliders follow as they do <see cref="SceneFineMeshes"/>: a snag is solid. False in every other scene, where
+        /// the line between Low and Medium moves nothing a ball meets and the colliders are not built again for it.
+        /// </summary>
+        internal bool SceneDeadWood => _scene == SceneKind.Forest && _sceneRenderer?.ForestDeadWood == true;
 
         /// <summary>
         /// The same of any scene: the benchmark's physics segment hangs a level whose scene is not the one on screen.

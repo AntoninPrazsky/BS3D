@@ -1400,7 +1400,7 @@ namespace MapEditor
             //they would draw through it. The state is the caller's, and it is already the game's: alpha blend,
             //depth test and write and counter-clockwise culling into the supersampled HDR target. The component
             //touches none of it, so the balls drawn after this are unaffected.
-            if (_scene == SceneKind.Forest) _forestScatter?.Draw(_gameCamera, _sceneRenderer.FineMeshes);
+            if (_scene == SceneKind.Forest) _forestScatter?.Draw(_gameCamera, _sceneRenderer.FineMeshes, _sceneRenderer.ForestDeadWood);
 
             //The forest's firefly-like blinking lights (#487), on the same wall clock the roof beacon
             //flashes on
@@ -1421,7 +1421,7 @@ namespace MapEditor
             //the rig steps rather than slides, so this re-lights only on a step.
             if (_rig.StepSceneLight(_sceneSeconds)) ApplySkyLighting();
 
-            _auroraScatter?.Draw(_gameCamera, _sceneRenderer.FineMeshes);
+            _auroraScatter?.Draw(_gameCamera, _sceneRenderer.FineMeshes, _sceneRenderer.ForestDeadWood);
         }
 
         /// <summary>
@@ -1437,9 +1437,9 @@ namespace MapEditor
             if (_islandShown) _island.DrawShadow(shadowViewProjection);
             _balls.DrawShadow(shadowViewProjection);
 
-            if (_scene == SceneKind.Forest) _forestScatter?.DrawShadow(shadowViewProjection, _sceneRenderer.FineMeshes, _gameCamera);
+            if (_scene == SceneKind.Forest) _forestScatter?.DrawShadow(shadowViewProjection, _sceneRenderer.FineMeshes, _sceneRenderer.ForestDeadWood, _gameCamera);
             if (_scene == SceneKind.Forest) _forestLamps?.DrawShadow(shadowViewProjection);
-            if (_scene == SceneKind.Aurora) _auroraScatter?.DrawShadow(shadowViewProjection, _sceneRenderer.FineMeshes, _gameCamera);
+            if (_scene == SceneKind.Aurora) _auroraScatter?.DrawShadow(shadowViewProjection, _sceneRenderer.FineMeshes, _sceneRenderer.ForestDeadWood, _gameCamera);
 
             if (_scene == SceneKind.City || _scene == SceneKind.NeonCity)
                 _cityRenderer.DrawDepth(shadowViewProjection, _city.Buildings, _city.Buildings.Length);

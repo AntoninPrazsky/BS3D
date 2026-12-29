@@ -4,9 +4,9 @@ Part of [The game: shell](../game-shell.md). The preset table and how a tier is 
 
 A tier is one value (`BS3DGame._quality`), one row of `QualityPreset.Presets` and one derived rule, `QualityLevels.DropsSceneDetail` (`Low` and `Potato`); `BS3DGame.ApplyQuality` writes them out. **Potato is not a lower row but another renderer**, chosen when the process starts (`BS3DGame.PotatoPath`): it has no shadows, no glare and none of the other passes of `PostProcessPipeline`, and draws the scenes in its own simplified form (`PotatoBackdrop.For`). A phone starts at `Medium` and has no `Ultra`, its `High` runs without supersampling and without what is marked *not on a phone*, and no tier of it takes multisamples (`PhoneTiers`, `GraphicsSupport`). **A change to what a tier draws changes this table in the same commit.**
 
-In three steps of the desktop: `Medium` adds to `Low` the full scene programs, the sun's shadows, the country out to the horizon (the Desert and the Outback have it at `Low` too), tufts and leaves, the meadow's insects and standing flowers, the glass ceiling's refraction, motion blur and window frames; `High` adds supersampling, the fine models and planting, the meadow's grass blades and detailed insects, clouds as volumes, the cities' window reflections and worn metal; `Ultra` adds only a shadow map twice the size and detailed trees farther from the lens.
+In three steps of the desktop: `Medium` adds to `Low` the full scene programs, the sun's shadows, the country out to the horizon (the Desert and the Outback have it at `Low` too), tufts and leaves, the meadow's insects and standing flowers, the Forest's snags and logs, the Outback's small red stones, the glass ceiling's refraction, motion blur and window frames; `High` adds supersampling, the fine models and planting, the meadow's grass blades and detailed insects, clouds as volumes, the cities' window reflections and worn metal; `Ultra` adds only a shadow map twice the size and detailed trees farther from the lens.
 
-**Living things and objects are drawn from `Medium` at the latest, in every scene** (the owner's rule, 2026-12-24, #1420): a butterfly, a beetle, a bale or a boulder is a thing a player sees to be missing, so a tier may draw it more simply, and `Medium` does not leave it out. `Low` keeps what it has. `High` adds fineness only: fine models and planting, standing grass, pollen, shafts of light, clouds as volumes, reflections, wear. So a new living thing or object comes with a simple form for `Medium`, as the meadow's insects have. The campaign's seven scenes hold to it; two objects of the Extras' scenes do not yet, the Forest's snags and logs and the Outback's small red stones (#1439).
+**Living things and objects are drawn from `Medium` at the latest, in every scene** (the owner's rule, 2026-12-24, #1420): a butterfly, a beetle, a bale or a boulder is a thing a player sees to be missing, so a tier may draw it more simply, and `Medium` does not leave it out. `Low` keeps what it has. `High` adds fineness only: fine models and planting, standing grass, pollen, shafts of light, clouds as volumes, reflections, wear. So a new living thing or object comes with a simple form for `Medium`, as the meadow's insects have. Where `High`'s own mesh is cheap enough, `Medium` draws that one: the Forest's snags and logs and the Outback's small red stones are the same meshes on the two (#1439, `ObjectsFromMediumTests`).
 
 ## The switches
 
@@ -276,7 +276,7 @@ An overcast sky: no cloud volumes on any tier.
 | element | Low | Medium | High | Ultra | decided by |
 |---|---|---|---|---|---|
 | fireflies (400) | yes | yes | yes | yes | `BS3DGame.BeginSceneDraw` |
-| standing snags and fallen logs | no | no | yes | yes | `ForestPasses.Select` |
+| standing snags (16) and fallen logs (26) | no | yes, in the stumps' bark | yes, in bark with relief and moss | as High | `ForestScatter.DeadWoodStands`, `ForestDressing` |
 | boulders and stumps | smooth, fewer | as Low | broken stone, more | as High | `ForestPasses.Select` |
 | number of trees | 240 | 240 | 640 and 128 young spruces | as High | `ForestPasses.Select` |
 | spruces | stacked cones | stacked cones | boughs with needles | as High | `ForestScatterRenderer.Draw` |
@@ -286,7 +286,7 @@ An overcast sky: no cloud volumes on any tier.
 | forest on the far hills | painted | painted | trees, coarser past 420 units | trees, detailed to the edge | `ForestBackdrop.Draw`, `ForestFarStand.Draw` |
 | needle litter and the trees' shade on the ground | no | yes | yes | yes | `ForestBackdrop.SelectForestTechnique` |
 
-The same from Low to Ultra: the old lamps, the wind turbine, the bank with stones. An overcast sky: no cloud volumes. **The trap:** the number of trees is also what a ball that has left the island can stop on, so a tier change moves the colliders (`GameplayScreen.FollowSceneChange`). Such a ball is already decided (a shot past the island's edge is a miss at once), so no rule and no score reads where it stops.
+The same from Low to Ultra: the old lamps, the wind turbine, the bank with stones. An overcast sky: no cloud volumes. **The trap:** the number of trees, and from `Medium` the snags, are also what a ball that has left the island can stop on, so a tier change moves the colliders (`GameplayScreen.FollowSceneChange`). Such a ball is already decided (a shot past the island's edge is a miss at once), so no rule and no score reads where it stops.
 
 ### Space
 
@@ -328,7 +328,7 @@ The same on every tier: the cratered plain (coarser on Potato and without the dr
 | spinifex, needles a tuft | 50 | 50 | 130 by the arena, 50 farther | as High | `OutbackPlanting` |
 | saltbush | domes | domes | stems and leaves | as High | `OutbackPlanting` |
 | mulga trees | slabs, coarse wood | leaves, coarse wood | leaves, fine wood | as High | `OutbackPlanting` |
-| small red stones | no | no | yes | yes | `OutbackPlanting` (`fineMeshes`) |
+| small red stones (4,600) | no | yes | yes | yes | `OutbackPlanting` (`detailOnly`) |
 | cracked ground | no | no | yes | yes | `OutbackBackdrop.Draw` (`OutbackLayer.Crust`) |
 | rock formations | coarser discs, map of 1024 | as Low | finer, 2048 | as High | `OutbackBackdrop.Draw`, `OutbackBackdrop.BakeShapes` |
 | the rocks' own shadows on the plain | yes, 1024 | yes, 1024 | yes, 2048 | yes, 2048 | `OutbackBackdrop.BeforeShadowMaps` |

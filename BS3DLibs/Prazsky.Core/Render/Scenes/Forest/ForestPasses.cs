@@ -90,7 +90,8 @@ namespace Prazsky.Core.Render
         }
 
         /// <summary>
-        /// The camera's pass: takes of every kind the tier draws (<paramref name="fineMeshes"/>) those whose bounds meet
+        /// The camera's pass: takes of every kind the tier draws (<paramref name="fineMeshes"/>, and for the snags and the logs
+        /// <paramref name="deadWood"/>) those whose bounds meet
         /// <paramref name="viewProjection"/>'s frustum, on High and Ultra with the stand's spruces <paramref name="lens"/> is
         /// within the swap of (<see cref="StandSpruces.SwapRadiusFor"/>), splits the spruces among them by the crown their
         /// distance from <paramref name="lens"/> gives them, and sorts each variant's spruces and broadleaves nearest the lens
@@ -99,10 +100,11 @@ namespace Prazsky.Core.Render
         /// <param name="viewProjection">The camera's view times its projection.</param>
         /// <param name="lens">This frame's camera position.</param>
         /// <param name="fineMeshes">The caller's <c>SceneRenderer.FineMeshes</c>: which planting and which spruce crowns.</param>
-        public void CameraPass(in Matrix viewProjection, Vector3 lens, bool fineMeshes)
+        /// <param name="deadWood">Whether the snags and the logs stand at this tier (<see cref="ForestScatter.DeadWoodStands"/>).</param>
+        public void CameraPass(in Matrix viewProjection, Vector3 lens, bool fineMeshes, bool deadWood)
         {
             _frustum.Matrix = viewProjection;
-            Select(fineMeshes, lens, camera: true);
+            Select(fineMeshes, deadWood, lens, camera: true);
 
             Conifers.SortFrom(lens);
             NearConifers.SortFrom(lens);
@@ -122,13 +124,15 @@ namespace Prazsky.Core.Render
         /// <param name="sunViewProjection">The sun's map's view times its projection: its box is the frustum.</param>
         /// <param name="lens">This frame's camera position.</param>
         /// <param name="fineMeshes">The caller's <c>SceneRenderer.FineMeshes</c>: which planting and which spruce crowns.</param>
-        public void SunPass(in Matrix sunViewProjection, Vector3 lens, bool fineMeshes)
+        /// <param name="deadWood">Whether the snags and the logs stand at this tier, as <see cref="CameraPass"/> is told, or one is
+        /// drawn without its shadow.</param>
+        public void SunPass(in Matrix sunViewProjection, Vector3 lens, bool fineMeshes, bool deadWood)
         {
             _frustum.Matrix = sunViewProjection;
-            Select(fineMeshes, lens, camera: false);
+            Select(fineMeshes, deadWood, lens, camera: false);
         }
 
-        private void Select(bool fineMeshes, Vector3 lens, bool camera)
+        private void Select(bool fineMeshes, bool deadWood, Vector3 lens, bool camera)
         {
             ModelInstance[][] conifers = _scatter.ConifersAt(fineMeshes);
             StandSpruces stand = _scatter.Stand;
@@ -199,8 +203,8 @@ namespace Prazsky.Core.Render
             SelectKind(_scatter.BroadleavesAt(fineMeshes), _broadleafBounds, Broadleaves);
             SelectKind(_scatter.RocksAt(fineMeshes), _rockBounds, Rocks);
             SelectKind(_scatter.StumpsAt(fineMeshes), _stumpBounds, Stumps);
-            SelectKind(_scatter.SnagsAt(fineMeshes), _snagBounds, Snags);
-            SelectKind(_scatter.LogsAt(fineMeshes), _logBounds, Logs);
+            SelectKind(_scatter.SnagsAt(deadWood), _snagBounds, Snags);
+            SelectKind(_scatter.LogsAt(deadWood), _logBounds, Logs);
         }
 
         private static ModelInstance Dithered(ModelInstance instance, float dissolve)

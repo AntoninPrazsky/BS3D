@@ -42,8 +42,8 @@ namespace Prazsky.Core.Render
         public ModelInstance[][] Logs { get; }
 
         /// <summary>
-        /// The wood High and Ultra stand (#962), by mesh variant: each of the arrays above with the config's <c>FineCount</c>
-        /// more of its kind after it (and the young spruces, <see cref="ForestTreeConfig.SaplingCount"/>), each variant's
+        /// The wood High and Ultra stand (#962), its snags and logs Medium too (<see cref="DeadWoodStands"/>), by mesh variant: each of the
+        /// arrays above with the config's <c>FineCount</c> more of its kind after it (and the young spruces, <see cref="ForestTreeConfig.SaplingCount"/>), each variant's
         /// own instances first, so every instance a lower tier draws is drawn in the same place by this one. The very arrays
         /// above where a config plants no more (the aurora's). Planted after everything else, from the same stream, so the
         /// lower tiers' wood does not move.
@@ -56,13 +56,27 @@ namespace Prazsky.Core.Render
         public ModelInstance[][] FineLogs { get; }
 
         /// <summary>A kind's instances as a tier draws them: the <c>Fine</c> arrays where <paramref name="fineMeshes"/>
-        /// (<c>SceneRenderer.FineMeshes</c>), the arrays every tier draws where not.</summary>
+        /// (<c>SceneRenderer.FineMeshes</c>), the arrays every tier draws where not. The snags and the logs go by
+        /// <see cref="DeadWoodStands"/> instead.</summary>
         public ModelInstance[][] ConifersAt(bool fineMeshes) => fineMeshes ? FineConifers : Conifers;
         public ModelInstance[][] BroadleavesAt(bool fineMeshes) => fineMeshes ? FineBroadleaves : Broadleaves;
         public ModelInstance[][] RocksAt(bool fineMeshes) => fineMeshes ? FineRocks : Rocks;
         public ModelInstance[][] StumpsAt(bool fineMeshes) => fineMeshes ? FineStumps : Stumps;
-        public ModelInstance[][] SnagsAt(bool fineMeshes) => fineMeshes ? FineSnags : Snags;
-        public ModelInstance[][] LogsAt(bool fineMeshes) => fineMeshes ? FineLogs : Logs;
+
+        /// <summary>The snags and the logs as a tier draws them: every one of them where <paramref name="deadWood"/>
+        /// (<see cref="DeadWoodStands"/>), and those planted for every tier where not.</summary>
+        public ModelInstance[][] SnagsAt(bool deadWood) => deadWood ? FineSnags : Snags;
+        public ModelInstance[][] LogsAt(bool deadWood) => deadWood ? FineLogs : Logs;
+
+        /// <summary>
+        /// Whether the snags and the logs a config plants past every tier's (<see cref="FineSnags"/>, <see cref="FineLogs"/>: the
+        /// daytime forest's only ones) stand at a tier (#1439): from Medium, the full <c>SceneRenderer.SceneDetail</c>, where the
+        /// rest of the <c>Fine</c> wood waits for High's <c>SceneRenderer.FineMeshes</c>. A snag is a thing and not a finer form of
+        /// one, and things are drawn from Medium at the latest (the owner's rule, #1420, docs/game-shell/tier-inventory.md).
+        /// The one place it is decided: what is drawn, what is cast into the sun's map and what a ball meets
+        /// (<see cref="ForestSolids"/>) all ask it. A wood that plants no more of them (the aurora's) has the same arrays either way.
+        /// </summary>
+        public static bool DeadWoodStands(bool fineMeshes, float sceneDetail) => fineMeshes || sceneDetail > 0.5f;
 
         /// <summary>
         /// A far stand's spires as this wood's spruces, drawn on High and Ultra in place of the spires the lens comes near
