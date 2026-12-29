@@ -6,7 +6,13 @@ A tier is one value (`BS3DGame._quality`), one row of `QualityPreset.Presets` an
 
 In three steps of the desktop: `Medium` adds to `Low` the full scene programs, the sun's shadows, the country out to the horizon (the Desert and the Outback have it at `Low` too), tufts and leaves, the meadow's insects and standing flowers, the Forest's snags and logs, the Outback's small red stones, the Volcano's village and woods, the glass ceiling's refraction, motion blur and window frames; `High` adds supersampling, the fine models and planting, the meadow's grass blades and detailed insects, clouds as volumes, the cities' window reflections and worn metal; `Ultra` adds only a shadow map twice the size and detailed trees farther from the lens.
 
-**Living things and objects are drawn from `Medium` at the latest, in every scene** (the owner's rule, 2026-12-24, #1420): a butterfly, a beetle, a bale or a boulder is a thing a player sees to be missing, so a tier may draw it more simply, and `Medium` does not leave it out. `Low` keeps what it has. `High` adds fineness only: fine models and planting, standing grass, pollen, shafts of light, clouds as volumes, reflections, wear. So a new living thing or object comes with a simple form for `Medium`, as the meadow's insects have. Where `High`'s own mesh is cheap enough, `Medium` draws that one: the Forest's snags and logs and the Outback's small red stones (#1439) and the Volcano's broadleaves (#1446) are the same meshes on the two (`ObjectsFromMediumTests`). **Every living thing and object in the tables below holds to the rule, in all twenty-one scenes.** What starts at `High` with nothing in its place on `Medium` is light, wear, relief of the ground and planting: the meadow's standing blades, which the rule names, and the Forest's undergrowth (60 young broadleaves, 90 hazels and the ferns), which is read as fine planting beside them; the wood's trees themselves stand on every tier.
+**Living things and objects are drawn from `Medium` at the latest, in every scene** (the owner's rule, 2026-12-24, #1420): a butterfly, a beetle, a bale or a boulder is a thing a player sees to be missing, so a tier may draw it more simply, and `Medium` does not leave it out. `Low` keeps what it has. `High` adds fineness only: fine models and planting, standing grass, pollen, shafts of light, clouds as volumes, reflections, wear. So a new living thing or object comes with a simple form for `Medium`, as the meadow's insects have. Where `High`'s own mesh is cheap enough, `Medium` draws that one: the Forest's snags and logs and the Outback's small red stones (#1439) and the Volcano's broadleaves (#1446) are the same meshes on the two (`ObjectsFromMediumTests`). What still starts at `High` with nothing in its place on `Medium`, in all twenty-one scenes, is read as fineness and not as an exception:
+
+- **light, wear and relief of the ground**;
+- **more of a kind `Medium` already draws**: the Forest's denser wood (400 more trees and 128 young spruces to its 240, 40 more boulders to its 60, 15 more stumps to its 35), the Cavern's short formations (the stalactites under 8 units and the stalagmites under 4.8) and the Sea's spray;
+- **planting among what stands**: the meadow's blades and the Forest's undergrowth (60 young broadleaves, 90 hazels and the ferns).
+
+The question the rule answers (#1420) left detailed models and dense planting to `High`, and named the Cavern's short stalactites in an option the owner did not take.
 
 ## The switches
 
@@ -151,7 +157,7 @@ The same on every tier: the ring of neon lamps on the island and the balls. Ther
 | **PROPS:** crystals | yes, opaque | yes, translucent | yes | yes | yes | `PotatoBackdrop.Cavern`, `CavernBackdrop.Draw` |
 | the win: crystals flare, beams between them | no, fireworks | yes, not mirrored | yes, mirrored | as Medium | as Medium | `CavernBeams`, `CelebrationChoice.ByTheScene` |
 | **TERRAIN:** shape of walls and bed, cells along a cube face's edge | 18 | 104 | 104 | 176 | 176 | `CavernGeometry.Detail`, `CavernBackdrop.Meshes` |
-| stalactites | columns and at most 50 of the longest | none shorter than 8 units | as Low | all, smoother | as High | `CavernGeometry.Detail` (`ShortestHanging`, `MaxHanging`) |
+| stalactites and stalagmites | columns and at most 50 of the longest | no stalactite under 8 units, no stalagmite under 4.8 | as Low | all, smoother | as High | `CavernGeometry.Detail` (`ShortestHanging`, `MaxHanging`) |
 | rock surface | shades in the vertices | no joints, less relief | full | full | full | `CavernBackdrop.Draw` |
 | **WATER:** the lake's mirror | no | no, only the crystals' glints | yes | yes | yes | `CavernBackdrop.Draw` (`DrawReflection`) |
 | rings and drops after a ball | no | yes, not mirrored | yes | yes | yes | `CavernBackdrop.Draw` |
@@ -277,7 +283,7 @@ An overcast sky: no cloud volumes on any tier.
 |---|---|---|---|---|---|
 | fireflies (400) | yes | yes | yes | yes | `BS3DGame.BeginSceneDraw` |
 | standing snags (16) and fallen logs (26) | no | yes, in the stumps' bark | yes, furrowed and mossed | as High | `ForestScatter.DeadWoodStands`, `ForestDressing` |
-| boulders and stumps | smooth, fewer | as Low | broken stone, more | as High | `ForestPasses.Select` |
+| boulders and stumps | smooth, 60 and 35 | as Low | broken stone, 100 and 50 | as High | `ForestPasses.Select` |
 | number of trees | 240 | 240 | 640 and 128 young spruces | as High | `ForestPasses.Select` |
 | spruces | stacked cones | stacked cones | boughs with needles | as High | `ForestScatterRenderer.Draw` |
 | broadleaves | solid lumps | solid lumps | leaves and twigs | as High | `ForestDressing` |

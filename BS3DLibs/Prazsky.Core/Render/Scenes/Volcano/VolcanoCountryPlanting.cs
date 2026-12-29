@@ -19,9 +19,9 @@ namespace Prazsky.Core.Render
     /// bank, most windows lit warm and a few houses dark.</item>
     /// </list>
     /// Planted by quarters round the arena (<see cref="Quarters"/>), each with the box it fills, so the backdrop draws only the
-    /// quarters the camera looks into: from the play pose the land is behind the lens and none of it is drawn. Nothing
-    /// casts into the sun's map: the map covers the field round the camera, and the land starts past it. Deterministic off
-    /// one seed.
+    /// quarters whose box the camera's view meets: from the play pose the village and nearly all of the river's trees are behind
+    /// the lens and not drawn, the woods either side of the cone and past it are. Nothing casts into the sun's map: the map
+    /// covers the field round the camera, and the land starts past it. Deterministic off one seed.
     /// <para>
     /// <b>All of it is drawn from Medium and none of it on Low</b> (<see cref="ScatterBucket.DetailOnly"/>, which is
     /// <see cref="VolcanoBackdrop.CountryDrawn"/>'s own test), in the same meshes on every tier that draws it. No bucket here
