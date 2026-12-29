@@ -71,6 +71,26 @@ namespace BS3D.Tests
             Assert.True(boost.IsPiece);
         }
 
+        /// <summary>
+        /// A piece copied without its sidecar meets the sidecar of the loop it replaces, which names that loop's length: nothing
+        /// else in the tool would tell the two apart, since the default is a loop.
+        /// </summary>
+        [Fact]
+        public void A_recording_that_is_not_as_long_as_its_sidecars_loop_is_refused()
+        {
+            RecordingSidecar loop = Read("""{ "loop_seconds": 154.3 }""");
+            Assert.False(loop.IsPiece);
+            Assert.Null(loop.LengthProblem(154.35));
+            Assert.Null(loop.LengthProblem(154.25));
+            Assert.NotNull(loop.LengthProblem(95));
+            Assert.NotNull(loop.LengthProblem(239.8));
+            Assert.Equal(154.3, Read("""{ "loop_seconds": 154.3, "bake": { "trim_db": -1 } }""").LoopSeconds);
+
+            //A piece has a band of its own, and a sidecar that names no length cannot be asked
+            Assert.Null(Read("""{ "loop_seconds": 154.3, "bake": { "piece": true } }""").LengthProblem(95));
+            Assert.Null(Read("""{ "loop_log": "24 bars" }""").LengthProblem(95));
+        }
+
         #endregion
 
         #region What the bake does to a piece
@@ -175,7 +195,8 @@ namespace BS3D.Tests
             Assert.Single(Of("theme-magma.json", """{ "bake": { "piece": true } }"""));
             Assert.Single(Of("theme-menu.json", """{ "bake": { "piece": true } }"""));
             Assert.Single(Of("theme-bloom.json", """{ "loop_seconds": 60, "bake": { "piece": true } }"""));
-            Assert.Single(Of("theme-bloom.json", """{ "bake": { "piece": true, "rotated": {} } }"""));
+            Assert.Single(Of("theme-bloom.json", """{ "bake": { "piece": true }, "recut": "from the first 73.5 s" }"""));
+            Assert.Single(Of("theme-bloom.json", """{ "bake": { "piece": true }, "rotated": { "bars": 1, "frames": 66131 } }"""));
             Assert.Single(Of("theme-bloom.json", """{ "bake": { "piece": "true" } }"""));
         }
 
@@ -192,9 +213,8 @@ namespace BS3D.Tests
 
             using JsonDocument doc = JsonDocument.Parse(File.ReadAllText(path));
             foreach (JsonProperty field in doc.RootElement.EnumerateObject())
-                if (field.Name.StartsWith("loop", StringComparison.Ordinal)) yield return $"{track} is a whole piece and carries '{field.Name}'";
-            foreach (JsonProperty field in doc.RootElement.GetProperty("bake").EnumerateObject())
-                if (field.Name is "rotated") yield return $"{track} is a whole piece and carries 'bake.{field.Name}'";
+                if (field.Name.StartsWith("loop", StringComparison.Ordinal) || field.Name is "recut" or "rotated")
+                    yield return $"{track} is a whole piece and carries '{field.Name}'";
         }
 
         private static HashSet<string> CampaignFamilies()

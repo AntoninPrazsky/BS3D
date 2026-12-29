@@ -139,9 +139,9 @@ jobs:
       # The music's gate (#919, #772): MusicBake --shipped decodes every committed recording through the game's own
       # OggTrack (NVorbis, in process - no ffmpeg, no masters, no model) and exits 1 on one whose post-codec peak is over
       # MusicLevels.MAX_CODEC_PEAK, which the game's decode headroom could not absorb, or that falls silent for longer
-      # than QUIET_LIMIT_SECONDS. A loop is also refused for a click at its wrap (#1289); a whole piece, which its sidecar in
-      # Research/AI-Music names (#1431), for a first or last sample that is not silence and for a length that is not about
-      # 90 seconds. A re-baked recording that clips used to be found by ear. --no-build: the Release build of
+      # than QUIET_LIMIT_SECONDS. A loop is also refused for a click at its wrap (#1289) and for a length that is not its
+      # sidecar's (a piece shipped under the old loop's sidecar); a whole piece, which its sidecar in Research/AI-Music names
+      # (#1431), for a first or last sample that is not silence and for a length that is not about 90 seconds. A re-baked recording that clips used to be found by ear. --no-build: the Release build of
       # Game.sln above built the tool; it decodes as many recordings at once as there are cores.
       - name: Check the shipped music (MusicBake --shipped)
         run: |

@@ -30,7 +30,7 @@ Since #443 these compositions are not what a level plays ([The game's music](mus
 
 ## The fanfares
 
-`PlayVictory`/`PlayDefeat` play on their **own** `SoundEffectInstance`, so `Stop()` on the theme does not cut the announcement. The victory is a recording since #482 ([The sound](sound-effects.md)); the bake below is the fallback for it and (#446) the defeat when the file is missing.
+`PlayVictory`/`PlayDefeat` play on their **own** `SoundEffectInstance`, so the level's ending fades the theme (`GameMusic.EndTheme`, #1431) and leaves the announcement at full. The victory is a recording since #482 ([The sound](sound-effects.md)); the bake below is the fallback for it and (#446) the defeat when the file is missing.
 
 - **Victory is a eurodance drop**, not a herald's call (a lone trombone read as old and cheap): an optional snare-roll build, three drop bars of **I-vi-IV** (dropping bar three of I-V-vi-IV would lose the IV the vi sets up), a supersaw hook in the **3-3-2 tresillo**. It uses the theme's own `Lead`: **register belongs to the instrument**, and a trombone could not carry that register. It scales with the score (`FANFARE_FULL_SCORE`).
 - **Defeat is the inverse**: minor, falling, slow, low and **no percussion** (a beat gives momentum). A good score that still lost gets a harmony and a resolution; a poor one **does not play its last note**. It is a **trombone** (`Brass`): its filter envelope opens with the note (a fixed filter is a synth pad), with breath on the attack, a sub an octave down and two filter poles. Below `DEFEAT_FULLER` it is three bars (**i-VI-i**: keep the VI the piece sags on and the i it lands on; #190), above it four.

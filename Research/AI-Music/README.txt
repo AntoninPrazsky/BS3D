@@ -24,9 +24,10 @@ of #558 did in #1270); git keeps both.
 A sidecar's "bake" object is what MusicBake reads of it: "piece": true makes the
 recording a WHOLE PIECE (#1431), which plays from its beginning to its end and
 starts again; without it the recording is a LOOP. "trim_db" turns a peaky master
-down. The campaign's levels play pieces of about 90 s, the rest loops. A new
-recording's sidecar is committed together with its .ogg: CI does not run on a
-push that touches Research alone.
+down. The campaign's recordings become pieces of about 90 s as they are chosen,
+and until then they are loops; the rest stay loops (MusicBake --shipped prints
+how many are pieces). A new recording's sidecar is committed together with its
+.ogg: CI does not run on a push that touches Research alone.
 
 The masters below are all loops, 48 kHz, 32-bit float, stereo.
 

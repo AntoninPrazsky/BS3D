@@ -118,11 +118,14 @@ def stft(signal, size, hop):
     return np.fft.rfft(windows(signal, size)[::hop] * np.hanning(size), axis=1)
 
 
-def load_sidecar(directory, name):
-    """The recording's sidecar and whether it is the recording's own. A candidate master (`magma-c3`) falls back to its
-    brief's sidecar (`magma`), good for the key; only an exact match may speak for the tempo and the loop cut."""
-    for stem, exact in ((name, True), (re.sub(r"-c\d+$", "", name), False)):
-        path = directory / f"theme-{stem}.json"
+def load_sidecar(directory, file, name):
+    """The recording's sidecar and whether it is the recording's own: the one lying beside the measured file, as
+    generate-music-flash.py writes it, before the one in `directory`, which for a candidate piece may still be the loop's it
+    is to replace. A candidate master (`magma-c3`) falls back to its brief's sidecar (`magma`), good for the key; only an
+    exact match may speak for the kind, the tempo and the loop cut."""
+    brief = re.sub(r"-c\d+$", "", name)
+    for folder, stem, exact in ((file.parent, name, True), (directory, name, True), (directory, brief, False)):
+        path = folder / f"theme-{stem}.json"
         if path.is_file() and (exact or stem != name):
             return json.loads(path.read_text(encoding="utf-8")), exact
     return None, False
@@ -457,7 +460,7 @@ def main():
     parser.add_argument("files", nargs="+", type=Path)
     parser.add_argument("--reference", default="ember", help="the family whose range the others are held to")
     parser.add_argument("--json", type=Path, help="also write one JSON line per recording here")
-    parser.add_argument("--sidecars", type=Path, default=SIDECARS, help="where theme-<name>.json sidecars are read from")
+    parser.add_argument("--sidecars", type=Path, default=SIDECARS, help="where theme-<name>.json is read from when none lies beside the file")
     parser.add_argument("--key", help='the key to hold the held notes to, e.g. "A minor"; default: the sidecar\'s keyscale')
     parser.add_argument("--bpm", type=float, help="the tempo, for every file given, overriding the sidecar's loop cut "
                                                   "(default: the sidecar's loop cut, or the recording's own beat); "
@@ -472,7 +475,7 @@ def main():
     for path in args.files:
         samples, rate = read_audio(path)
         name = path.stem.removeprefix("theme-")
-        sidecar, exact = load_sidecar(args.sidecars, name)
+        sidecar, exact = load_sidecar(args.sidecars, path, name)
         rows.append(measure(samples, rate, name, sidecar, exact, args.key, args.bpm, args.gap_db, args.similar))
         print(f"[measure] {rows[-1]['name']}", file=sys.stderr)
     if args.json:

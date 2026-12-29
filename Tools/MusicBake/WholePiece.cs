@@ -18,7 +18,7 @@ namespace BS3D.Tools.MusicBake
         /// out louder than the loops it plays among. The gate leaves most of the quiet out.
         /// <para>
         /// Set on the game as it shipped (2026-12-29): the campaign's seventy loops decode to a median of −13.3 LUFS (−15.4 to
-        /// −11.7). A 95 s stand-in for a piece made of each loop's own render (its first 60 s and its last 35) needs −13.8
+        /// −11.6). A 95 s stand-in for a piece made of each loop's own render (its first 60 s and its last 35) needs −13.8
         /// here for the median body, the stretch the loop was cut from, to sit at that −13.3, and the whole four-minute
         /// render −13.45. At this figure the median body is within 0.3 dB of the loops either way.
         /// </para>

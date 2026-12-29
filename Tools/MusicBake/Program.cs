@@ -225,8 +225,9 @@ namespace BS3D.Tools.MusicBake
         /// What the bake is told of a master (<see cref="RecordingSidecar"/>): by the track's committed sidecar, or, for a
         /// candidate that has none yet, by the one the generator wrote beside the master. Where both are there they must
         /// agree on the kind (#1431): the pick of a piece whose sidecar was not yet committed would otherwise be baked as the
-        /// loop it replaces, its quiet ends raised and its length never asked for. The menu's and the pause's masters are
-        /// read past it: they are loops.
+        /// loop it replaces, its quiet ends raised and its length never asked for. A pick whose sidecar was left behind
+        /// altogether is caught by the loop's length (<see cref="RecordingSidecar.LengthProblem"/>); a new loop's is read from
+        /// the sidecar beside it. The menu's and the pause's masters are read past it: they are loops.
         /// </summary>
         private static RecordingSidecar SidecarFor(string masters, string track, string master)
         {
@@ -234,19 +235,28 @@ namespace BS3D.Tools.MusicBake
 
             string committed = Path.Combine(masters, THEME_MASTER_PREFIX + track + ".json"), beside = Path.ChangeExtension(master, ".json");
             bool isCommitted = File.Exists(committed);
+            if (!isCommitted && !File.Exists(beside)) Console.WriteLine($"  ⚠ {track} has no sidecar, committed or beside its master: baked as a loop");
 
             RecordingSidecar sidecar = RecordingSidecar.Read(isCommitted ? committed : beside);
             if (sidecar.TrimProblem != null) Console.WriteLine($"  ⚠ {Path.GetFileName(committed)}: {sidecar.TrimProblem}");
 
-            if (isCommitted && sidecar.KindProblem == null && File.Exists(beside) && RecordingSidecar.Read(beside).IsPiece != sidecar.IsPiece)
+            if (!isCommitted || sidecar.KindProblem != null || !File.Exists(beside)) return sidecar;
+
+            RecordingSidecar own = RecordingSidecar.Read(beside);
+            if (own.KindProblem != null) return sidecar with { KindProblem = $"the one beside the master: {own.KindProblem}" };
+            if (own.IsPiece != sidecar.IsPiece)
                 return sidecar with { KindProblem = $"the committed sidecar says a {(sidecar.IsPiece ? "piece" : "loop")} and the one beside the master a {(sidecar.IsPiece ? "loop" : "piece")}" };
 
-            return sidecar;
+            return sidecar with { LoopSeconds = own.LoopSeconds ?? sidecar.LoopSeconds };
         }
 
         /// <summary>The line a recording whose sidecar does not say what it is gets refused with, or null.</summary>
         private static string KindRefusal(string track, RecordingSidecar sidecar) =>
             sidecar.KindProblem == null ? null : $"{track} is neither a loop nor a whole piece by its sidecar: {sidecar.KindProblem}: REFUSED";
+
+        /// <summary>The line a loop that is not as long as its sidecar says gets refused with, or null (<see cref="RecordingSidecar.LengthProblem"/>).</summary>
+        private static string LengthRefusal(string track, RecordingSidecar sidecar, double seconds) =>
+            sidecar.LengthProblem(seconds) is string problem ? $"{track} is not the loop its sidecar describes: {problem}: REFUSED" : null;
 
         /// <summary>
         /// A serial the file's bytes can be reproduced from — a string's hash code changes per process in .NET, and
@@ -713,11 +723,12 @@ namespace BS3D.Tools.MusicBake
             double lufs = Report(lines, track, mix, TRACK_RATE, clock.Elapsed.TotalMilliseconds, -1);
 
             //A shipped track that falls silent too long fails the run (#772), one the game's decode headroom cannot hold
-            //(#919), a loop that clicks where it begins again (#1289), and a whole piece that does not start and end at silence
-            //or is not about as long as the owner asked (#1431)
+            //(#919), a loop that clicks where it begins again (#1289) or is not the one its sidecar describes, and a whole
+            //piece that does not start and end at silence or is not about as long as the owner asked (#1431)
             List<string> refusals = new()
             {
                 KindRefusal(track, sidecar),
+                LengthRefusal(track, sidecar, pcm.Length / 4 / (double)TRACK_RATE),
                 QuietRefusal(track, mix, TRACK_RATE),
                 OvershootRefusal(track, codecPeak),
             };
@@ -821,6 +832,13 @@ namespace BS3D.Tools.MusicBake
                 Stopwatch clock = Stopwatch.StartNew();
 
                 (float[] mix, int rate) = ReadWav(path);
+
+                if (LengthRefusal(track, sidecar, mix.Length / 2 / (double)rate) is string another)
+                {
+                    Console.WriteLine(another);
+                    pieceHold = false;
+                    continue;
+                }
 
                 double sum = 0;
                 foreach (float s in mix) sum += (double)s * s;
@@ -960,7 +978,7 @@ namespace BS3D.Tools.MusicBake
             if (!framesHold) Console.WriteLine("A track does not decode to its master's frames in place: a loop would jump or gap at every repeat, a whole piece lose its beginning or its end");
             if (!quietHold) Console.WriteLine("A master falls silent for longer than a recording may, and was not written (#772)");
             if (!peakHold) Console.WriteLine("A track decodes over what the game's decode headroom absorbs: it would be pressed onto the rail in play, and was not written (#919)");
-            if (!pieceHold) Console.WriteLine("A master breaks a whole piece's rules, or its sidecar does not say what it is, and was not written (#1431)");
+            if (!pieceHold) Console.WriteLine("A master breaks a whole piece's rules, or is not what its sidecar says, and was not written (#1431)");
             if (write) Console.WriteLine($"Written to {tracks}");
 
             return framesHold && quietHold && peakHold && pieceHold ? 0 : 1;

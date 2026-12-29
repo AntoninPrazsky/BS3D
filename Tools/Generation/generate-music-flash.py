@@ -209,12 +209,15 @@ def main():
         "last_second_db": last_second,
         **cut,
     }
-    if args.meta:
-        record.update(json.loads(args.meta))
+    meta = json.loads(args.meta) if args.meta else {}
     if args.piece:
-        # After --meta, which a batch may copy from the sidecar of the loop this piece replaces: a cut, a trim or a rotation
-        # in it is that recording's. The tests refuse a piece that carries them (WholePieceTests)
-        record = {key: value for key, value in record.items() if not key.startswith("loop") and key != "recut"}
+        # A batch may copy --meta from the sidecar of the loop this piece replaces: what this render says of itself stands,
+        # and a cut, a trim or a rotation in it is that recording's. The tests refuse a piece that carries them (WholePieceTests)
+        meta = {key: value for key, value in meta.items() if key not in record}
+    record.update(meta)
+    if args.piece:
+        record = {key: value for key, value in record.items()
+                  if not key.startswith("loop") and key not in ("recut", "rotated")}
         record["bake"] = {"piece": True}
     sidecar.write_text(json.dumps(record, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     if args.piece:
