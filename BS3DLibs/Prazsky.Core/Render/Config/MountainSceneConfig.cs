@@ -12,11 +12,13 @@ namespace Prazsky.Core.Render
         public override SceneKind Kind => SceneKind.Mountain;
 
         /// <summary>
-        /// High ground makes its own cloud: a broken deck sitting on the range is what a mountain sky does, and the holes are what let the peaks catch light in patches.
+        /// High ground makes its own cloud, with holes that let the peaks catch light in patches. <see cref="WeatherPreset.Mixed"/>,
+        /// Broken's clouds with about as much open sky between them: the owner's ruling, so that the sun behind the cluster and its
+        /// shafts are seen more often (#1442; under <see cref="WeatherPreset.Broken"/> a cloud stood before the sun most of the time).
         /// </summary>
         public MountainSceneConfig()
         {
-            Weather = WeatherPreset.Broken;
+            Weather = WeatherPreset.Mixed;
 
             //The sun's cast shadows (#471), at the savanna's own figures — 0.9 is a shadow that is dark without
             //reading as a hole, and 260 units at 2048 is 0.13 units a texel. The island and the gun on the snow
