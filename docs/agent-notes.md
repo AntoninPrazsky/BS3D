@@ -20,6 +20,15 @@ Pravidla:
 
 ---
 
+## 2026-12-30 — #1446 Volcano: listnáče u vesnice a řeky od Medium — desktop (RDT-PC), Claude Code
+
+- Na mainu (`f1259102`), issue zavřené s důkazy: 170 listnáčů (40 ve vesnici, 130 u řeky) se kreslí od Medium, stejné modely i místa jako na High. Low, High a Ultra beze změny (High 0 pixelů).
+- Cena na Medium (desktop, 3840x1500): herní kamera 0 ms, všech 170 v záběru +0,08 ms, těsně u vesnice +0,25 ms.
+- Hlavička `tier-inventory.md` teď vyjmenovává, co začíná až na High bez náhrady: hustší les a podrost v Lese, krátké krápníky v Jeskyni, stébla trávy, světlo a opotřebení. Čteno jako jemnost podle otázky v #1420 (volba B); je to výklad agenta, majitel ho nepotvrdil.
+- ⚠ Větu „pravidlo platí všude“ ověřovat proti kódu i počtům: první verze přehlédla 528 stromů v Lese i krápníky.
+- ⚠ Krajina sopky za polem nevrhá stín a není pevná na žádném stupni; rozhoduje o ní jen `CountryDrawn`. `TerrainMirror.Volcano` vynechává škváru: paty měřit proti kreslené zemi.
+- Zbývá: telefon (začíná na Medium, stromy nově kreslí) neměřen.
+
 ## 2026-12-29 — #1445 Polární záře: padlé kmeny leží na svahu — desktop (RDT-PC), Claude Code
 
 - Na mainu (`07a23afa`), issue zavřené s důkazy. Před opravou 11 z 18 kmenů viselo víc než 0,3 nad sněhem (nejhorší 2,57); po opravě z herní vzdálenosti žádný z 3 600 kmenů ve 200 osázeních.
