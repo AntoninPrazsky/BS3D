@@ -9,10 +9,10 @@ using Xunit;
 namespace BS3D.Tests
 {
     /// <summary>
-    /// The owner's rule that things are drawn from Medium at the latest (#1420), in the two scenes that broke it (#1439): the
-    /// daytime forest's standing snags and fallen logs and the outback's small red stones stand at Medium, High and Ultra, and not
-    /// at Low or Potato. Asked of the presets themselves, through the choice each draw makes, with no device. What they look like
-    /// is the captures'.
+    /// The owner's rule that things are drawn from Medium at the latest (#1420), in the three scenes that broke it: the
+    /// daytime forest's standing snags and fallen logs and the outback's small red stones (#1439) and the volcano's broadleaves
+    /// (#1446) stand at Medium, High and Ultra, and not at Low or Potato. Asked of the presets themselves, through the choice
+    /// each draw makes, with no device. What they look like is the captures'.
     /// </summary>
     public class ObjectsFromMediumTests
     {
@@ -195,6 +195,54 @@ namespace BS3D.Tests
                 Assert.True(others.Contains(kind), $"nothing of {kind} is drawn at {tier}");
 
             Assert.Equal(FromMedium(tier) ? 4600 : 0, stones);
+        }
+
+        /// <summary>
+        /// The volcano's broadleaves by the village and the river (#1446), all of them and each on its own stem, are drawn from
+        /// Medium and not at Low; and so is every other bucket of the land past the field: what Medium draws of it is what Ultra
+        /// does, so nothing there waits for High. Seen to fail at Medium with the broadleaves' buckets marked High's
+        /// (<c>fineMeshes: true</c>), as they were.
+        /// </summary>
+        [Theory]
+        [MemberData(nameof(Tiers))]
+        public void TheVolcanosBroadleavesStandFromMedium(QualityLevel tier)
+        {
+            var config = new VolcanoSceneConfig();
+            VolcanoCountry country = VolcanoCountry.Of(config);
+            using var planting = new VolcanoCountryPlanting(null, config, country, (x, z) => TerrainMirror.Volcano(x, z, config, country), 7480);
+            ScatterBucket[] land = planting.Quarters.SelectMany(q => q.Buckets).ToArray();
+            ScatterBucket[] drawn = land.Where(b => PlantPass.Drawn(b, Detail(tier) > 0.5f, Fine(tier))).ToArray();
+
+            static HashSet<Vector3> Feet(IEnumerable<ScatterBucket> buckets) => buckets.SelectMany(b => b.Placed).Select(p => p.World.Translation).ToHashSet();
+            HashSet<Vector3> crowns = Feet(drawn.Where(b => b.Diffuse == VolcanoCountryPlanting.LEAF));
+            Assert.Equal(FromMedium(tier) ? VolcanoCountryPlanting.BROADLEAVES : 0, crowns.Count);
+            Assert.True(crowns.IsSubsetOf(Feet(drawn.Where(b => b.Diffuse != VolcanoCountryPlanting.LEAF))), "a crown without its stem");
+
+            Assert.Equal(FromMedium(tier) ? land.Length : 0, drawn.Length);
+        }
+
+        /// <summary>
+        /// One answer decides the land past the volcano's field, its trees included, for the picture, the sun's map and the colliders:
+        /// the picture asks <c>CountryDrawn</c>, which reads the full detail alone, and hands the pass every bucket of the
+        /// quarters in view; the map and the colliders are told of no part of the land at any tier, so no tier draws a tree whose shadow or
+        /// whose collider another tier has. Seen to fail with <c>CountryDrawn</c> asking High's <c>FineMeshes</c>, and with a bucket left to cast.
+        /// </summary>
+        [Fact]
+        public void TheVolcanosLandIsDecidedInOnePlace()
+        {
+            string source = Repository.Code(Repository.CoreSource("VolcanoBackdrop.cs"));
+            Assert.Contains("public bool CountryDrawn => _country != null && _sceneDetail > 0.5f && (Layers & VolcanoLayer.Country) != 0;", source);
+            Assert.Contains("if (CountryDrawn) DrawCountry(frame);", source);
+            Assert.Contains("_countryVisible.AddRange(quarter.Buckets);", source);
+            Assert.Single(System.Text.RegularExpressions.Regex.Matches(source, @"\bDrawCountry\(frame\)"));
+            Assert.Single(System.Text.RegularExpressions.Regex.Matches(source, @"_plants\.DrawShadowCasters\("));
+            Assert.Contains("_plants.DrawShadowCasters(shadowViewProjection, _planting.Buckets, Services.FineMeshes);", source);
+            Assert.Single(System.Text.RegularExpressions.Regex.Matches(source, @"solids\.With\("));
+            Assert.Contains("solids.With(null, _planting.SolidCylinders, _planting.SolidTriangles);", source);
+
+            var config = new VolcanoSceneConfig();
+            using var planting = new VolcanoCountryPlanting(null, config, VolcanoCountry.Of(config), (_, _) => 0f, 7480);
+            Assert.All(planting.Quarters.SelectMany(q => q.Buckets), b => Assert.False(b.CastsShadow, "the land casts nothing"));
         }
     }
 }

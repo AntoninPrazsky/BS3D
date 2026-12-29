@@ -14,20 +14,27 @@ namespace Prazsky.Core.Render
     /// front, with a few fallen ones lying among them (<see cref="SnagMesh"/>, <see cref="DeadwoodMesh"/>, in char).</item>
     /// <item><b>The woods</b> — dark spruce belts where <see cref="VolcanoCountry.ForestCover"/> says (the very mask the ground
     /// darkens to a forest floor by): the forest's <see cref="TreeMesh"/> spruces near, a cheap spire of the same silhouette
-    /// past <see cref="NEAR_REACH"/>. High and Ultra add broadleaves along the river and round the village.</item>
+    /// past <see cref="NEAR_REACH"/>, and broadleaves along the river and round the village.</item>
     /// <item><b>The village</b> — houses with pitched roofs of tile and slate and a church with a tower, on the river's far
     /// bank, most windows lit warm and a few houses dark.</item>
     /// </list>
     /// Planted by quarters round the arena (<see cref="Quarters"/>), each with the box it fills, so the backdrop draws only the
     /// quarters the camera looks into: from the play pose the land is behind the lens and none of it is drawn. Nothing
     /// casts into the sun's map: the map covers the field round the camera, and the land starts past it. Deterministic off
-    /// one seed. Not drawn on the Low tier (<see cref="ScatterBucket.DetailOnly"/>).
+    /// one seed.
+    /// <para>
+    /// <b>All of it is drawn from Medium and none of it on Low</b> (<see cref="ScatterBucket.DetailOnly"/>, which is
+    /// <see cref="VolcanoBackdrop.CountryDrawn"/>'s own test), in the same meshes on every tier that draws it. No bucket here
+    /// asks for High's <see cref="ScatterBucket.FineMeshes"/> alone: the broadleaves did, and a tree is a thing and not a
+    /// finer form of one, so <c>Medium</c>'s village stood without its trees (#1446; the owner's rule, #1420,
+    /// docs/game-shell/tier-inventory.md).
+    /// </para>
     /// </summary>
     public sealed class VolcanoCountryPlanting : IDisposable
     {
         //The forest's spruces (TreeMesh), named so for WindingCheck's trunk-and-crown assembly and declared before the
-        //quarters, so that is the path its walk reaches a spruce's open-topped trunk by; and High and Ultra's broadleaves
-        //round the village (the banks' are BankTree's, owned with the rest)
+        //quarters, so that is the path its walk reaches a spruce's open-topped trunk by; and the broadleaves round the
+        //village (the banks' are BankTree's, owned with the rest)
         private readonly TreeMesh[] _coniferMeshes;
         private readonly TreeMesh[] _broadleafMeshes;
 
@@ -42,7 +49,8 @@ namespace Prazsky.Core.Render
 
         //How many of each, and how far out from the arena the near spruces reach before the cheap spire takes over (a spruce
         //350 out is a few dozen pixels tall at 4K; past 520 its tiers are under a pixel each)
-        private const int SNAGS = 380, LOGS = 90, BLOCKS = 700, NEAR_CONIFERS = 1300, FAR_CONIFERS = 3600, BROADLEAVES = 170, HOUSES = 22;
+        private const int SNAGS = 380, LOGS = 90, BLOCKS = 700, NEAR_CONIFERS = 1300, FAR_CONIFERS = 3600, HOUSES = 22;
+        internal const int BROADLEAVES = 170;
         private const float NEAR_FROM = 240f, NEAR_REACH = 420f, FAR_REACH = 720f;
 
         //How many of the broadleaves are the village's own, grown as the forest's are (TreeMesh, four thousand triangles a
@@ -155,7 +163,7 @@ namespace Prazsky.Core.Render
         private static readonly Vector3 SPRUCE = new(0.020f, 0.042f, 0.020f);
         private static readonly Vector3 SPRUCE_DRY = new(0.032f, 0.040f, 0.022f);
         private static readonly Vector3 BARK = new(0.045f, 0.036f, 0.028f);
-        private static readonly Vector3 LEAF = new(0.022f, 0.036f, 0.014f);
+        internal static readonly Vector3 LEAF = new(0.022f, 0.036f, 0.014f);
         private static readonly Vector3 LEAF_DRY = new(0.042f, 0.042f, 0.020f);
 
         //The village: lime-washed walls a little dirty, red tile and grey slate, glass that is dark where no lamp is lit
@@ -372,7 +380,7 @@ namespace Prazsky.Core.Render
             PlantSpruces(NEAR_CONIFERS, NEAR_FROM, NEAR_REACH, near: true);
             PlantSpruces(FAR_CONIFERS, NEAR_REACH, FAR_REACH, near: false);
 
-            //--- High and Ultra's broadleaves: alders and willows along the banks, and the village's own trees round it
+            //--- The broadleaves: alders and willows along the banks, and the village's own trees round it
             for (int i = 0, tries = 0; i < BROADLEAVES && tries < BROADLEAVES * 60; tries++)
             {
                 bool byVillage = i < VILLAGE_TREES;
@@ -401,13 +409,13 @@ namespace Prazsky.Core.Render
                 if (byVillage)
                 {
                     TreeMesh tree = _broadleafMeshes[rng.Next(_broadleafMeshes.Length)];
-                    villageBuilder.Add(tree.Trunk, instance, x, z, 14f * scale, Material.BroadleafBark);
+                    villageBuilder.Add(tree.Trunk, instance, x, z, 14f * scale, Material.Bark);
                     villageBuilder.Add(tree.Crown, instance, x, z, 14f * scale, Material.Leaf);
                 }
                 else
                 {
                     (IProceduralMesh stem, IProceduralMesh crown) = bankTrees[rng.Next(bankTrees.Length)];
-                    QuarterOf(x, z).Add(stem, instance, x, z, 14f * scale, Material.BroadleafBark);
+                    QuarterOf(x, z).Add(stem, instance, x, z, 14f * scale, Material.Bark);
                     QuarterOf(x, z).Add(crown, instance, x, z, 14f * scale, Material.Leaf);
                 }
                 i++;
@@ -437,9 +445,9 @@ namespace Prazsky.Core.Render
         }
 
         /// <summary>The materials the land's buckets are drawn in.</summary>
-        private enum Material { Char, Basalt, Bark, Spruce, BroadleafBark, Leaf, Plaster, Tile, Slate, Lit, Dark }
+        private enum Material { Char, Basalt, Bark, Spruce, Leaf, Plaster, Tile, Slate, Lit, Dark }
 
-        /// <summary>A bucket for a mesh's instances in one material, and the High-and-Ultra or every-tier switch it carries.</summary>
+        /// <summary>A bucket for a mesh's instances in one material. Every one is the full detail's (Medium and up) and casts nothing.</summary>
         private ScatterBucket Bucket(GraphicsDevice device, IProceduralMesh mesh, List<ModelInstance> instances, Material material, Vector3 window)
         {
             ScatterBucket bucket = material switch
@@ -449,10 +457,7 @@ namespace Prazsky.Core.Render
                 Material.Basalt => new ScatterBucket(device, mesh, instances, BASALT, BASALT_DUSTED, dapple: 0.3f, bark: 0.35f, detailOnly: true, castsShadow: false),
                 Material.Bark => new ScatterBucket(device, mesh, instances, BARK, BARK * 1.2f, dapple: 0f, bark: 0.5f, detailOnly: true, castsShadow: false),
                 Material.Spruce => new ScatterBucket(device, mesh, instances, SPRUCE, SPRUCE_DRY, dapple: 0.5f, bark: 0f, detailOnly: true, castsShadow: false),
-                Material.BroadleafBark => new ScatterBucket(device, mesh, instances, BARK, BARK * 1.2f, dapple: 0f, bark: 0.5f, detailOnly: true,
-                    castsShadow: false, fineMeshes: true),
-                Material.Leaf => new ScatterBucket(device, mesh, instances, LEAF, LEAF_DRY, dapple: 0.7f, bark: 0f, detailOnly: true,
-                    castsShadow: false, fineMeshes: true),
+                Material.Leaf => new ScatterBucket(device, mesh, instances, LEAF, LEAF_DRY, dapple: 0.7f, bark: 0f, detailOnly: true, castsShadow: false),
                 Material.Plaster => new ScatterBucket(device, mesh, instances, PLASTER, PLASTER_DIRTY, dapple: 0f, bark: 0.12f, detailOnly: true, castsShadow: false),
                 Material.Tile => new ScatterBucket(device, mesh, instances, TILE, TILE_DRY, dapple: 0f, bark: 0.2f, detailOnly: true, castsShadow: false),
                 Material.Slate => new ScatterBucket(device, mesh, instances, SLATE, SLATE * 1.3f, dapple: 0f, bark: 0.15f, detailOnly: true, castsShadow: false),
