@@ -35,7 +35,7 @@ namespace BS3D.Tests
         //recordings, which the campaign's regenerations do not touch: lunar-celesta, an ACE-Step loop of #486, decodes to a
         //peak of 1.052 with 1 906 samples on the rail at unity, and the headroom leaves its loudest sample at 0.885 of full
         //scale. The set's largest overshoot is bloom-pastoral's (15 845 samples, peak 1.123), which the headroom leaves at
-        //0.945: the margin the last test holds, not this one's fixture
+        //0.945: the margin The_headroom_in_dB_and_as_a_factor_are_one_figure holds, not this one's fixture
         private const string OVERSHOOTING_RECORDING = "lunar-celesta";
 
         [Fact]
@@ -54,7 +54,8 @@ namespace BS3D.Tests
         [Fact]
         public void The_same_recording_decoded_as_it_was_is_pressed_onto_the_rail()
         {
-            //The fixture means something: this is today's decode of it, and it overshoots by a good deal
+            //The fixture means something: this is today's decode of it, and it overshoots. Its peak is only just over the
+            //figure asked for here, so it is the count of samples on the rail that says by how much
             using FileStream file = File.OpenRead(Shipped.Music(OVERSHOOTING_RECORDING));
             byte[] pcm = OggTrack.Decode(file, MUSIC_RATE, 1f, out float peak);
 
