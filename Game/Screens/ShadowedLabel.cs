@@ -8,10 +8,10 @@ namespace BS3D.Screens
     /// <summary>
     /// A Myra <see cref="Label"/> that carries its own backing under the type (#521): a second draw of the same
     /// text in a dark colour, through one of FontStashSharp's glyph effects — <see cref="FontSystemEffect.Stroked"/>
-    /// dilates every glyph by <see cref="Style.Amount"/> pixels into an outline (the result page's lines),
-    /// <see cref="FontSystemEffect.Blurry"/> softens it into a shadow on every side of the letters (the front end's
-    /// entries, #1423), <see cref="FontSystemEffect.None"/> is a plain copy — optionally displaced by
-    /// <see cref="Style.Offset"/> for a drop shadow. One widget, one <c>Text</c>, one <c>Visible</c>: the backing
+    /// dilates every glyph by <see cref="Style.Amount"/> pixels into an outline round the letters (the result page's
+    /// lines, #1443), <see cref="FontSystemEffect.Blurry"/> softens it into a shadow on every side of the letters (the
+    /// front end's entries, #1423), <see cref="FontSystemEffect.None"/> is a plain copy. Any of the three can be
+    /// displaced by <see cref="Style.Offset"/> for a drop shadow. One widget, one <c>Text</c>, one <c>Visible</c>: the backing
     /// is drawn from the same string the type is (<see cref="TextBacking"/>), so nothing has to copy a line's text and
     /// visibility down onto a second label after the page has written it.
     /// <para>

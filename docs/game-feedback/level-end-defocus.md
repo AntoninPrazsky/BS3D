@@ -17,7 +17,10 @@ A level's ending is the game's own spectacle (fireworks, the camera swinging rou
 
 *Backdrop-dependent legibility is not a dimmer shade of legible*. Each line carries its own backing.
 
-- **`ShadowedLabel`** is a `Label` whose `InternalRender` draws the string first through FontStashSharp's **Stroked** glyph effect (`SHADOW_STROKE`, 3 design pixels) in a dark shadow colour (not black or grey, so the scene's colour shows through), then the type over it. A drop shadow is one line away (`ShadowedLabel.Style` takes an offset and `FontSystemEffect.None`).
+- **`ShadowedLabel`** is a `Label` whose `InternalRender` draws the string first through FontStashSharp's **Stroked** glyph effect (`SHADOW_STROKE` design pixels) in a dark shadow colour (not black or grey, so the scene's colour shows through), then the type over it. A drop shadow is one line away (`ShadowedLabel.Style` takes an offset and `FontSystemEffect.None`).
+- **The outline stands the same width round the letters on every side** (the owner's choice, #1443): 2 px at 1080 lines and at 1600, 3 at 2160, 1 at 800.
+  - ⚠ FontStashSharp 1.5.6 hangs a stroked glyph's larger bitmap by the plain glyph's corner, so a backing drawn where the type is stands a stroke's width right of it and under it: twice the width there, nothing on the left or over a letter, which reads as a drop shadow. `TextBacking` takes it back.
+  - The library's stroke is four copies of the glyph, shifted left, right, up and down, not a dilation, so an outer corner of the outline is notched.
 - **A shadow, not a plate**: the star row sits between the level line and "New best", so a plate is two or three, and the heading stays unreadable over a bright sky.
 - ⚠ **FontStashSharp 1.5.6 has no `FontSystemSettings.Effect`**: an effect is an argument of each `DrawText` call and Myra's `RenderContext.DrawString` passes none. What works is Myra's `DrawRichText` with the effect as a rich-text command before the string (`/es3`; `/eb` blurs).
 - ⚠ A `RichTextLayout` given `Width = 0` wraps at every glyph; `null` means no wrapping.
