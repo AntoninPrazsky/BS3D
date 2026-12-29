@@ -17,6 +17,8 @@ namespace BS3D.Tests
     /// <see cref="AuroraSnowfieldConfig.LogDrift"/> at 1.2 (buried).</item>
     /// <item>Every log lies along the snow it is on, hills and all, in six plantings (#1445). Seen to fail with the logs left as they were
     /// planted, by the height at their middles and level: 11 of the 18 had a part more than 0.3 over the snow, the worst 2.57.</item>
+    /// <item>Nor does one hang over the coarse grid, which draws the snow past the fine one's edge, from any bearing of a ring round the
+    /// island, in 24 plantings. Seen to fail with the logs laid on the fine grid alone.</item>
     /// <item>The CPU mirror reads the mound map with the shader's bilinear arithmetic: at its texels to the bit, and
     /// anywhere against an independent bilinear in double precision.</item>
     /// </list>
@@ -121,12 +123,53 @@ namespace BS3D.Tests
             foreach (bool fine in new[] { false, true })
             {
                 (int logs, float steepest) = ObjectsFromMediumTests.AssertLogsLie(wood.LogsAt(fine), Config.Terrain.Logs,
-                    (x, z) => AuroraBackdrop.OnFineGrid(snow, x, z));
+                    (x, z) => AuroraBackdrop.LowestDrawn(snow, x, z));
                 Assert.Equal(Config.Terrain.Logs.Count, logs);
 
                 //A log planted level leans 0.05 at most (ForestScatter's LOG_LEAN); the gentlest of the six plantings has one climbing 0.29
                 Assert.True(steepest > 0.2f, $"the steepest log climbs {steepest:0.00} of its length: no hill was asked about");
             }
+        }
+
+        [Fact]
+        public void NoFallenLogHangsOverTheGridItsLensSees()
+        {
+            const int PLANTINGS = 24, EYES = 16;
+            const float HALF = AuroraBackdrop.FINE_EXTENT * 0.5f;
+            ForestDeadwoodConfig logs = Config.Terrain.Logs;
+            int onCoarse = 0;
+
+            for (int roll = 0; roll < PLANTINGS; roll++)
+            {
+                ForestScatter wood = AuroraBackdrop.Plant(ForestScatterRenderer.DEFAULT_SEED + roll, Config);
+                AuroraMoundMap mounds = AuroraMoundMap.Bake(wood, Config);
+                float Snow(float x, float z) => TerrainMirror.Aurora(x, z, Config, mounds);
+
+                for (int v = 0; v < wood.Logs.Length; v++)
+                {
+                    Vector2 shape = ForestScatterRenderer.LOG_SHAPES[v];
+                    Slab[] body = DeadwoodMesh.Body(logs.Length * shape.X, logs.Radius * shape.Y, ForestScatterRenderer.LOG_SEEDS[v]);
+                    foreach (ModelInstance log in wood.Logs[v])
+                    {
+                        for (int k = 0; k < EYES; k++)
+                        {
+                            //A ring farther out than the play camera's: the fine grid where the lens's square of it reaches, the coarse past it
+                            (float sin, float cos) = MathF.SinCos(k * MathHelper.TwoPi / EYES);
+                            Vector2 eye = new Vector2(cos, sin) * 40f;
+                            float Drawn(float x, float z) => MathF.Max(MathF.Abs(x - eye.X), MathF.Abs(z - eye.Y)) < HALF
+                                ? AuroraBackdrop.OnFineGrid(Snow, x, z) : AuroraBackdrop.OnCoarseGrid(Snow, x, z);
+
+                            float over = ForestScatter.Highest(log.World, body, Drawn);
+                            Assert.True(over < 0.01f, FormattableString.Invariant(
+                                $"planting {roll}: from {eye} the log at {log.World.Translation} hangs {over:0.00} over the snow drawn there"));
+                            if (MathF.Max(MathF.Abs(log.World.M41 - eye.X), MathF.Abs(log.World.M43 - eye.Y)) > HALF) onCoarse++;
+                        }
+                    }
+                }
+            }
+
+            //About a third of them stand past the fine grid
+            Assert.True(onCoarse > PLANTINGS * EYES * logs.Count / 5, $"only {onCoarse} were asked about on the coarse grid");
         }
 
         [Fact]
