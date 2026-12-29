@@ -20,6 +20,15 @@ Pravidla:
 
 ---
 
+## 2026-12-29 — #1439 souše, kmeny a kamínky od Medium, kmeny v Lese leží — desktop (RDT-PC), Claude Code
+
+- Na mainu (`cc2a3146`): Les na Medium kreslí 16 souší a 26 kmenů, Outback 4 600 červených kamínků (pravidlo z #1420); modely z High, i se stínem. Low beze změny. Cena na Medium (desktop, 3840x1500): Les 4,45 ms před i po, Outback 3,68 → 3,72 ms. Issue zavřené s důkazy.
+- O souších rozhoduje jediné místo, `ForestScatter.DeadWoodStands`: kreslení, stíny i kolize.
+- Z revize snímků: 13 z 26 kmenů v Lese viselo nad svahem (až 2,65), i na High. `ForestScatter.LayLogs` je pokládá podle kreslené země.
+- ⚠ Co leží, se nesmí sázet podle výšky v jediném bodě: na svahu trčí jako prkno.
+- ⚠ Les ani Outback nemá žádný level; hra se na nich zkouší přes `levelfile=` s přepsanou scénou.
+- Zbývá: listnáče ve Volcano až od High (#1446); kmeny v Polární záři visí podle čísel taky, 11 z 18 (#1445). Neměřeno na telefonu, Pi a APU.
+
 ## 2026-12-29 — #1431 celá kampaň přerenderovaná, sedm stránek k poslechu — desktop (RDT-PC), Claude Code
 
 - Hotovo: 175 renderů pro 70 míst (95 s a rezerva 20 s, 4,2 h); všechny skončily samy. Sedm stránek k poslechu, dva kandidáti na místo; odkazy a čísla jsou v komentářích #1431. Čeká se na výběr majitele.
