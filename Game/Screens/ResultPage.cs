@@ -60,9 +60,10 @@ namespace BS3D.Screens
         //SyncShadows loop copying each line's text and visibility down onto its copy — because Myra draws a
         //label in one colour and has no outline. It is ONE label per line now, drawing its own backing
         //(ShadowedLabel): the same string a second time through FontStashSharp's Stroked glyph effect, which
-        //dilates each glyph into an outline SHADOW_STROKE design pixels wide (scaled with the fonts), in the
-        //shadow colour, under the type and standing round it on every side (TextBacking takes back the offset the
-        //library draws it at, #1443). One widget, one Text, one Visible, no panel and no loop. The cost is
+        //makes an outline SHADOW_STROKE design pixels wide (scaled with the fonts) out of four copies of each
+        //glyph, shifted left, right, up and down, in the shadow colour, under the type and standing round it on
+        //every side (TextBacking takes back the offset the library draws it at, #1443). One widget, one Text,
+        //one Visible, no panel and no loop. The cost is
         //what it was — one more string draw per line on a page with six of them and no animation in the type —
         //from glyph variants rasterised into the atlas once.
         private const int SHADOW_STROKE = 3;
