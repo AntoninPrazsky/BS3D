@@ -20,6 +20,15 @@ Pravidla:
 
 ---
 
+## 2026-12-29 — #1431 celá kampaň přerenderovaná, sedm stránek k poslechu — desktop (RDT-PC), Claude Code
+
+- Hotovo: 175 renderů pro 70 míst (95 s a rezerva 20 s, 4,2 h); všechny skončily samy. Sedm stránek k poslechu, dva kandidáti na místo; odkazy a čísla jsou v komentářích #1431. Čeká se na výběr majitele.
+- Čísla dávky jsou v `docs/game-feedback/music-generation.md` (main `9c9c6d27`): 30 renderů končilo useknutě a dostalo další seed, dva odmítl `MusicBake` pro ticho.
+- ⚠ `neon-frenchhouse-01` a `-02` mají jedno zadání; se stejnými seedy dostaly stejné nahrávky, přestože to dokument zakazuje. Příznak: stejné délky kandidátů. `masters-1431\tools` teď porovnává otisky a stránku s dvojčaty nepostaví; `-02` má seedy 14321 až 14323.
+- `MusicDecodeHeadroomTests` stojí od `2627407c` na `lunar-celesta` (Extras), výběr Pouště ho nerozbije.
+- Po výběru: `picks_from_answers.py`, `apply_picks.py`, pečení, `--shipped`, testy, sloučení po kapitolách.
+- Neslyšeno: žádná nová skladba ani doznění (#1444).
+
 ## 2026-12-29 — #1442 obloha Hor je Mixed — desktop (RDT-PC), Claude Code
 
 - Na mainu (`f7e05ad5`): Hory mají Mixed místo Broken (verdikt majitele „Změnit na Mixed"); slunce, paprsky a předvolby mraků beze změny. Issue zavřené s důkazy.
