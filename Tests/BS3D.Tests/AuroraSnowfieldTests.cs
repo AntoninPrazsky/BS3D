@@ -15,6 +15,8 @@ namespace BS3D.Tests
     /// height (<see cref="AuroraSnowfieldConfig.TrunkDrift"/> 0).</item>
     /// <item>No log is buried whole (a fifth of its thickness at least shows over the snow) or lies on top of it. Seen to fail with
     /// <see cref="AuroraSnowfieldConfig.LogDrift"/> at 1.2 (buried).</item>
+    /// <item>Every log lies along the snow it is on, hills and all, in six plantings (#1445). Seen to fail with the logs left as they were
+    /// planted, by the height at their middles and level: 11 of the 18 had a part more than 0.3 over the snow, the worst 2.57.</item>
     /// <item>The CPU mirror reads the mound map with the shader's bilinear arithmetic: at its texels to the bit, and
     /// anywhere against an independent bilinear in double precision.</item>
     /// </list>
@@ -22,8 +24,7 @@ namespace BS3D.Tests
     public class AuroraSnowfieldTests
     {
         private static readonly AuroraSceneConfig Config = new();
-        private static readonly ForestScatter Planting = ForestScatterRenderer.Plant(ForestScatterRenderer.DEFAULT_SEED, Config.Terrain,
-            (x, z) => TerrainMirror.AuroraBase(x, z, Config));
+        private static readonly ForestScatter Planting = AuroraBackdrop.Plant(ForestScatterRenderer.DEFAULT_SEED, Config);
         private static readonly AuroraMoundMap Mounds = AuroraMoundMap.Bake(Planting, Config);
         private static float Ground(float x, float z) => TerrainMirror.Aurora(x, z, Config, Mounds);
         private static readonly AuroraCollars.Collar[] Collars = AuroraCollars.Build(Planting, Config, Ground);
@@ -101,6 +102,31 @@ namespace BS3D.Tests
             }
 
             Assert.Equal(Config.Terrain.Logs.Count, logs);
+        }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(1)]
+        [InlineData(2)]
+        [InlineData(3)]
+        [InlineData(4)]
+        [InlineData(5)]
+        public void NoFallenLogHangsOverTheSnow(int roll)
+        {
+            ForestScatter wood = AuroraBackdrop.Plant(ForestScatterRenderer.DEFAULT_SEED + roll, Config);
+            AuroraMoundMap mounds = AuroraMoundMap.Bake(wood, Config);
+            Func<float, float, float> snow = (x, z) => TerrainMirror.Aurora(x, z, Config, mounds);
+
+            //The snow as it is drawn, the tails behind the trunks with it, and the logs as any tier picks them
+            foreach (bool fine in new[] { false, true })
+            {
+                (int logs, float steepest) = ObjectsFromMediumTests.AssertLogsLie(wood.LogsAt(fine), Config.Terrain.Logs,
+                    (x, z) => AuroraBackdrop.OnFineGrid(snow, x, z));
+                Assert.Equal(Config.Terrain.Logs.Count, logs);
+
+                //A log planted level leans 0.05 at most (ForestScatter's LOG_LEAN); the gentlest of the six plantings has one climbing 0.29
+                Assert.True(steepest > 0.2f, $"the steepest log climbs {steepest:0.00} of its length: no hill was asked about");
+            }
         }
 
         [Fact]

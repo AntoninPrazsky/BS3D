@@ -54,8 +54,7 @@ namespace BS3D.Tests
         private static readonly Lazy<City> Neon = new(() => new City(new CitySceneConfig(), true, ArenaIsland.RADIUS));
 
         private static readonly AuroraSceneConfig AuroraConfig = new();
-        private static readonly Lazy<ForestScatter> Wood = new(() => ForestScatterRenderer.Plant(ForestScatterRenderer.DEFAULT_SEED,
-            AuroraConfig.Terrain, (x, z) => TerrainMirror.AuroraBase(x, z, AuroraConfig)));
+        private static readonly Lazy<ForestScatter> Wood = new(() => AuroraBackdrop.Plant(ForestScatterRenderer.DEFAULT_SEED, AuroraConfig));
         private static readonly Lazy<SceneSolids> WoodSolids = new(() =>
         {
             AuroraMoundMap mounds = AuroraMoundMap.Bake(Wood.Value, AuroraConfig);

@@ -136,8 +136,8 @@ namespace Prazsky.Core.Render
         //dark ones is half of what the references show a snag as. Past about 0.3 it reads as falling.
         private const float SNAG_LEAN = 0.28f;
 
-        //A log lies on the floor. A lean this small is right on level ground alone: the daytime forest's are laid along
-        //its hills after they are planted (LayLogs)
+        //A log lies on the floor. A lean this small is right on level ground alone: every log is laid along its hill after
+        //it is planted (LayLogs)
         private const float LOG_LEAN = 0.05f;
 
         //How deep a laid log's middle is sunk at scale 1, as PlantedWorld sinks what stands upright
@@ -303,22 +303,27 @@ namespace Prazsky.Core.Render
         }
 
         /// <summary>
-        /// Lays the logs planted past every tier's (<see cref="FineLogs"/> after <see cref="Logs"/>) along the floor under them
-        /// (#1439). A log is ten times as long as it is thick, and one planted by the height at its middle alone stuck out of a hill
-        /// like a plank: half of the daytime forest's had an end in the air, the worst 2.65 over the floor. Each keeps its spot, its
+        /// Lays every log, at whatever tier it is drawn, along the floor under it (#1439, #1445). A log is ten times as long as it is
+        /// thick, and one planted by the height at its middle alone stuck out of a hill like a plank: half of the daytime forest's had
+        /// an end in the air, the worst 2.65 over the floor, and 11 of the aurora's 18, the worst 2.57. Each keeps its spot, its
         /// size and its heading, and takes the slope along itself and across; then it is let down until no part of its underside is
-        /// over the floor. No roll is drawn, so nothing else of the planting moves.
+        /// over the floor. No roll is drawn, so nothing else of the planting moves. ⚠ Before anything else reads the planting: what
+        /// was built from it before (the snow heaped along a log) still lies where the log was planted.
         /// </summary>
         /// <param name="body">A variant's body at scale 1 (<see cref="DeadwoodMesh.Body"/>).</param>
         /// <param name="floor">The floor as it is drawn.</param>
         internal void LayLogs(Func<int, Slab[]> body, Func<float, float, float> floor)
         {
-            if (ReferenceEquals(Logs, FineLogs)) return;
             for (int v = 0; v < FineLogs.Length; v++)
             {
                 Slab[] log = body(v);
-                for (int i = Logs[v].Length; i < FineLogs[v].Length; i++)
+                for (int i = 0; i < FineLogs[v].Length; i++)
+                {
                     FineLogs[v][i] = new ModelInstance(Laid(FineLogs[v][i].World, log, floor), FineLogs[v][i].Custom);
+
+                    //A log every tier draws lies in both arrays at one index (Join): the same place in each, whichever is drawn
+                    if (i < Logs[v].Length) Logs[v][i] = FineLogs[v][i];
+                }
             }
         }
 

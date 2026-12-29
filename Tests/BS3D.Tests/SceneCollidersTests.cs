@@ -41,8 +41,7 @@ namespace BS3D.Tests
 
         private static readonly AuroraSceneConfig AuroraConfig = new();
         private static readonly AuroraMoundMap AuroraMounds = AuroraMoundMap.Bake(
-            ForestScatterRenderer.Plant(ForestScatterRenderer.DEFAULT_SEED, AuroraConfig.Terrain,
-                (x, z) => TerrainMirror.AuroraBase(x, z, AuroraConfig)), AuroraConfig);
+            AuroraBackdrop.Plant(ForestScatterRenderer.DEFAULT_SEED, AuroraConfig), AuroraConfig);
 
         /// <summary>The scenes whose ground is a height, each on the ground its backdrop hands out.</summary>
         private static SceneSolids Solids(string scene) => scene switch

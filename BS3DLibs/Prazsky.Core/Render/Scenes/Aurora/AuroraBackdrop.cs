@@ -123,8 +123,7 @@ namespace Prazsky.Core.Render
 
             //The wood stands on the snow before its own drifts (AuroraBase); the drifts are then baked round where it stands
             AuroraSceneConfig config = _config;
-            _planting = ForestScatterRenderer.Plant(ForestScatterRenderer.DEFAULT_SEED + Services.SeedOffset, config.Terrain,
-                (x, z) => TerrainMirror.AuroraBase(x, z, config));
+            _planting = Plant(ForestScatterRenderer.DEFAULT_SEED + Services.SeedOffset, config);
             _mounds = AuroraMoundMap.Bake(_planting, config);
             _moundTexture = new Texture2D(_graphicsDevice, AuroraMoundMap.SIZE, AuroraMoundMap.SIZE, false, SurfaceFormat.HalfVector4);
             _moundTexture.SetData(_mounds.Texels);
@@ -201,6 +200,22 @@ namespace Prazsky.Core.Render
 
         /// <summary>Where the wood stands: the hosts' <see cref="ForestScatterRenderer"/> draws this planting, so the snow is drifted round the trees that are drawn.</summary>
         public ForestScatter Planting => _planting;
+
+        /// <summary>
+        /// The aurora's wood (#1445), the one planting its backdrop draws and a test reads: planted on the snow before its own drifts
+        /// (<c>TerrainMirror.AuroraBase</c>), its logs laid along that snow as the fine grid draws it. The mounds baked round the
+        /// planting afterwards only raise the snow, so a log one of them reaches lies in it and none hangs over it.
+        /// </summary>
+        internal static ForestScatter Plant(int seed, AuroraSceneConfig config)
+        {
+            float Snow(float x, float z) => TerrainMirror.AuroraBase(x, z, config);
+            return ForestScatterRenderer.Plant(seed, config.Terrain, Snow, (x, z) => OnFineGrid(Snow, x, z));
+        }
+
+        /// <summary>The snow of <paramref name="height"/> at a point as the fine grid's triangles draw it: what a lens within half
+        /// the grid's extent of the point sees.</summary>
+        internal static float OnFineGrid(Func<float, float, float> height, float x, float z) =>
+            TerrainGridCache.DrawnHeight(height, FINE_GRID_N, FINE_EXTENT, x, z);
 
         /// <summary>The ground as drawn, mounds and all (<c>Aurora.fx</c>'s <c>SnowHeight</c>): what a lens laid over the snow keeps off.</summary>
         public float GroundHeight(float x, float z) => TerrainMirror.Aurora(x, z, _config, _mounds);

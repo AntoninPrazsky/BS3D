@@ -116,8 +116,7 @@ namespace BS3D.Tests
 
         private static (AuroraBackdrop.StandInstance[], AuroraBackdrop.StandSectors) NearRing(AuroraSceneConfig config)
         {
-            ForestScatter planting = ForestScatterRenderer.Plant(ForestScatterRenderer.DEFAULT_SEED, config.Terrain,
-                (x, z) => TerrainMirror.AuroraBase(x, z, config));
+            ForestScatter planting = AuroraBackdrop.Plant(ForestScatterRenderer.DEFAULT_SEED, config);
             return AuroraBackdrop.PlantStandInstances(config, config.FarStand.InnerRadius, config.FarStand.NearRadius, config.FarStand.Count, 0,
                 AuroraBackdrop.TakenCells(planting));
         }
@@ -148,8 +147,7 @@ namespace BS3D.Tests
         public void A_sector_s_box_holds_every_spire_of_its_run_whole()
         {
             var config = new AuroraSceneConfig();
-            ForestScatter planting = ForestScatterRenderer.Plant(ForestScatterRenderer.DEFAULT_SEED, config.Terrain,
-                (x, z) => TerrainMirror.AuroraBase(x, z, config));
+            ForestScatter planting = AuroraBackdrop.Plant(ForestScatterRenderer.DEFAULT_SEED, config);
             HashSet<(int, int)> taken = AuroraBackdrop.TakenCells(planting);
             AuroraFarStandConfig far = config.FarStand;
             foreach ((float inner, float outer, int count, int ring) in new[] { (far.InnerRadius, far.NearRadius, far.Count, 0), (far.NearRadius, far.OuterRadius, far.FarCount, 1) })
@@ -176,8 +174,7 @@ namespace BS3D.Tests
         public void Each_spruce_stands_on_its_spire_s_foot_as_tall_as_the_spire_and_the_spire_has_its_proportions()
         {
             var config = new AuroraSceneConfig();
-            ForestScatter planting = ForestScatterRenderer.Plant(ForestScatterRenderer.DEFAULT_SEED, config.Terrain,
-                (x, z) => TerrainMirror.AuroraBase(x, z, config));
+            ForestScatter planting = AuroraBackdrop.Plant(ForestScatterRenderer.DEFAULT_SEED, config);
             (AuroraBackdrop.StandInstance[] spires, _) = AuroraBackdrop.PlantStandInstances(config, config.FarStand.InnerRadius,
                 config.FarStand.NearRadius, config.FarStand.Count, 0, AuroraBackdrop.TakenCells(planting));
             StandSpruces stand = AuroraBackdrop.StandSprucesOf(spires, config);
