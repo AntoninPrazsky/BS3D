@@ -120,15 +120,24 @@ namespace BS3D.Tests
         {
             var config = new ForestSceneConfig();
             ForestScatter wood = ForestScatterRenderer.Plant(ForestScatterRenderer.DEFAULT_SEED + roll, config, (x, z) => TerrainMirror.Forest(x, z, config));
-            Func<float, float, float> floor = (x, z) => ForestBackdrop.DrawnFloor(config, x, z);
+            (int logs, float steepest) = AssertLogsLie(wood.FineLogs, config.Logs, (x, z) => ForestBackdrop.DrawnFloor(config, x, z));
 
+            Assert.Equal(config.Logs.FineCount, logs);
+            Assert.True(steepest > 0.3f, $"the steepest log climbs {steepest:0.00} of its length: no hill was asked about");
+        }
+
+        /// <summary>Every log of <paramref name="wood"/> lies in <paramref name="floor"/> from end to end: the one measure of both woods that
+        /// have logs, the forest's and the aurora's (<see cref="AuroraSnowfieldTests"/>). How many there are, and the most one
+        /// climbs over its length.</summary>
+        internal static (int Logs, float Steepest) AssertLogsLie(ModelInstance[][] wood, ForestDeadwoodConfig config, Func<float, float, float> floor)
+        {
             int logs = 0;
             float steepest = 0f;
-            for (int v = 0; v < wood.FineLogs.Length; v++)
+            for (int v = 0; v < wood.Length; v++)
             {
                 Vector2 shape = ForestScatterRenderer.LOG_SHAPES[v];
-                Slab[] body = DeadwoodMesh.Body(config.Logs.Length * shape.X, config.Logs.Radius * shape.Y, ForestScatterRenderer.LOG_SEEDS[v]);
-                foreach (ModelInstance log in wood.FineLogs[v])
+                Slab[] body = DeadwoodMesh.Body(config.Length * shape.X, config.Radius * shape.Y, ForestScatterRenderer.LOG_SEEDS[v]);
+                foreach (ModelInstance log in wood[v])
                 {
                     Vector3 along = new(log.World.M11, log.World.M12, log.World.M13);
                     float scale = along.Length(), over = ForestScatter.Highest(log.World, body, floor);
@@ -152,8 +161,7 @@ namespace BS3D.Tests
                 }
             }
 
-            Assert.Equal(config.Logs.FineCount, logs);
-            Assert.True(steepest > 0.3f, $"the steepest log climbs {steepest:0.00} of its length: no hill was asked about");
+            return (logs, steepest);
         }
 
         /// <summary>

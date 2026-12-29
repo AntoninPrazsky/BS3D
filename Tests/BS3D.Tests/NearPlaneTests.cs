@@ -427,8 +427,7 @@ namespace BS3D.Tests
         private static class Aurora
         {
             internal static readonly AuroraSceneConfig Config = new();
-            internal static readonly ForestScatter Planting = ForestScatterRenderer.Plant(ForestScatterRenderer.DEFAULT_SEED, Config.Terrain,
-                (x, z) => TerrainMirror.AuroraBase(x, z, Config));
+            internal static readonly ForestScatter Planting = AuroraBackdrop.Plant(ForestScatterRenderer.DEFAULT_SEED, Config);
             private static readonly AuroraMoundMap Mounds = AuroraMoundMap.Bake(Planting, Config);
             internal static float Ground(float x, float z) => TerrainMirror.Aurora(x, z, Config, Mounds);
         }

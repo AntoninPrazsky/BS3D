@@ -153,15 +153,17 @@ namespace Prazsky.Core.Render
         /// Where a wood of <paramref name="config"/> stands, planted on <paramref name="terrainHeight"/> with every kind
         /// split between as many variants as the renderer builds meshes for: the one planting call, so a planting made
         /// ahead of the renderer (the aurora's, which its snow is drifted round, #963) is the one the renderer draws. The logs
-        /// planted past every tier's (the daytime forest's, all of them) are laid along the floor as its grid draws it
-        /// (<see cref="ForestScatter.LayLogs"/>, #1439).
+        /// are laid along the floor as its grid draws it (<see cref="ForestScatter.LayLogs"/>, #1439).
         /// </summary>
-        public static ForestScatter Plant(int seed, ForestSceneConfig config, Func<float, float, float> terrainHeight)
+        /// <param name="drawnFloor">The floor as the scene's own grid draws it; null for the daytime forest's grid over
+        /// <paramref name="terrainHeight"/>. The aurora's is its own (<see cref="AuroraBackdrop.Plant"/>, #1445).</param>
+        public static ForestScatter Plant(int seed, ForestSceneConfig config, Func<float, float, float> terrainHeight,
+            Func<float, float, float> drawnFloor = null)
         {
+            drawnFloor ??= (x, z) => TerrainGridCache.DrawnHeight(terrainHeight, ForestBackdrop.FOREST_GRID_N, ForestBackdrop.FOREST_EXTENT, x, z);
             var planting = new ForestScatter(seed, config, CONIFER_VARIANTS.Length, BROADLEAF_VARIANTS, ROCK_SHAPES.Length, STUMP_SHAPES.Length,
                 SNAG_SHAPES.Length, LOG_SHAPES.Length, terrainHeight);
-            planting.LayLogs(v => DeadwoodMesh.Body(config.Logs.Length * LOG_SHAPES[v].X, config.Logs.Radius * LOG_SHAPES[v].Y, LOG_SEEDS[v]),
-                (x, z) => TerrainGridCache.DrawnHeight(terrainHeight, ForestBackdrop.FOREST_GRID_N, ForestBackdrop.FOREST_EXTENT, x, z));
+            planting.LayLogs(v => DeadwoodMesh.Body(config.Logs.Length * LOG_SHAPES[v].X, config.Logs.Radius * LOG_SHAPES[v].Y, LOG_SEEDS[v]), drawnFloor);
             return planting;
         }
 

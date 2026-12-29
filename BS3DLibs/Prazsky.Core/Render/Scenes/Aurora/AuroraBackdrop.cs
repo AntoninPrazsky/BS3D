@@ -30,11 +30,14 @@ namespace Prazsky.Core.Render
         //The fine grid round the camera carries the snow's drifts and the mounds round the trunks as geometry; the coarse
         //one runs out to the hills and sinks under the fine one wherever it draws (see Aurora.fx's SnowVS). Neither clips.
         private const int FINE_GRID_N = 481;
-        private const float FINE_EXTENT = 360f;
+        internal const float FINE_EXTENT = 360f;
         //The coarse grid reaches 900 units: the hills' last ridges, in the haze, stand on it with the far stand's tips
         //(at 600 the farthest ridge behind the cluster was the grid's own edge fading into the mist, smooth and bare)
         private const int COARSE_GRID_N = 260;
         private const float COARSE_EXTENT = 1800f;
+        //How far from the middle a lens is counted on to stand with the logs lying under it (LowestDrawn): the play camera, about 31
+        //out in the chapter's levels, the walk of its gun, and half a log's length to spare
+        internal const float LENS_REACH = 50f;
         private readonly VertexBuffer _fineVertices, _coarseVertices;
         private readonly IndexBuffer _fineIndices, _coarseIndices;
         private readonly int _fineIndexCount, _coarseIndexCount;
@@ -123,8 +126,7 @@ namespace Prazsky.Core.Render
 
             //The wood stands on the snow before its own drifts (AuroraBase); the drifts are then baked round where it stands
             AuroraSceneConfig config = _config;
-            _planting = ForestScatterRenderer.Plant(ForestScatterRenderer.DEFAULT_SEED + Services.SeedOffset, config.Terrain,
-                (x, z) => TerrainMirror.AuroraBase(x, z, config));
+            _planting = Plant(ForestScatterRenderer.DEFAULT_SEED + Services.SeedOffset, config);
             _mounds = AuroraMoundMap.Bake(_planting, config);
             _moundTexture = new Texture2D(_graphicsDevice, AuroraMoundMap.SIZE, AuroraMoundMap.SIZE, false, SurfaceFormat.HalfVector4);
             _moundTexture.SetData(_mounds.Texels);
@@ -201,6 +203,39 @@ namespace Prazsky.Core.Render
 
         /// <summary>Where the wood stands: the hosts' <see cref="ForestScatterRenderer"/> draws this planting, so the snow is drifted round the trees that are drawn.</summary>
         public ForestScatter Planting => _planting;
+
+        /// <summary>
+        /// The aurora's wood (#1445), the one planting its backdrop draws and a test reads: planted on the snow before its own drifts
+        /// (<c>TerrainMirror.AuroraBase</c>), its logs laid along that snow as it is drawn (<see cref="LowestDrawn"/>). The mounds baked
+        /// round the planting afterwards only raise the snow, so a log one of them reaches lies in it and none hangs over it.
+        /// </summary>
+        internal static ForestScatter Plant(int seed, AuroraSceneConfig config)
+        {
+            float Snow(float x, float z) => TerrainMirror.AuroraBase(x, z, config);
+            return ForestScatterRenderer.Plant(seed, config.Terrain, Snow, (x, z) => LowestDrawn(Snow, x, z));
+        }
+
+        /// <summary>
+        /// The lowest the snow of <paramref name="height"/> is drawn at a point for a lens within <see cref="LENS_REACH"/> of the middle:
+        /// the fine grid's where that is the one it sees there, and the lower of the two grids' where the point can be past the fine
+        /// one's edge. ⚠ The logs stand out to 300 and the fine grid ends 180 from the lens: laid on it alone, one log in thirteen of
+        /// 200 plantings hung by more than 0.05 over the coarse grid's long triangles, up to 0.52. Where the coarse one is the higher,
+        /// a log lies deeper in it; it never hangs over either.
+        /// </summary>
+        internal static float LowestDrawn(Func<float, float, float> height, float x, float z)
+        {
+            float fine = OnFineGrid(height, x, z);
+            return MathF.Max(MathF.Abs(x), MathF.Abs(z)) < FINE_EXTENT * 0.5f - LENS_REACH ? fine : MathF.Min(fine, OnCoarseGrid(height, x, z));
+        }
+
+        /// <summary>The snow of <paramref name="height"/> at a point as the fine grid's triangles draw it: what a lens within half
+        /// the grid's extent of the point, in X and in Z, sees.</summary>
+        internal static float OnFineGrid(Func<float, float, float> height, float x, float z) =>
+            TerrainGridCache.DrawnHeight(height, FINE_GRID_N, FINE_EXTENT, x, z);
+
+        /// <summary>The same as the coarse grid's triangles draw it: what a lens farther off sees.</summary>
+        internal static float OnCoarseGrid(Func<float, float, float> height, float x, float z) =>
+            TerrainGridCache.DrawnHeight(height, COARSE_GRID_N, COARSE_EXTENT, x, z);
 
         /// <summary>The ground as drawn, mounds and all (<c>Aurora.fx</c>'s <c>SnowHeight</c>): what a lens laid over the snow keeps off.</summary>
         public float GroundHeight(float x, float z) => TerrainMirror.Aurora(x, z, _config, _mounds);

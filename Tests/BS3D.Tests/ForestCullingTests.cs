@@ -392,7 +392,7 @@ namespace BS3D.Tests
         internal static ForestPasses AuroraPasses(out ForestScatter scatter, Func<bool> farDetail = null)
         {
             var config = new AuroraSceneConfig();
-            scatter = ForestScatterRenderer.Plant(ForestScatterRenderer.DEFAULT_SEED, config.Terrain, (x, z) => TerrainMirror.AuroraBase(x, z, config));
+            scatter = AuroraBackdrop.Plant(ForestScatterRenderer.DEFAULT_SEED, config);
             (AuroraBackdrop.StandInstance[] nearRing, _) = AuroraBackdrop.PlantStandInstances(config, config.FarStand.InnerRadius,
                 config.FarStand.NearRadius, config.FarStand.Count, 0, AuroraBackdrop.TakenCells(scatter));
             scatter.Stand = AuroraBackdrop.StandSprucesOf(nearRing, config, farDetail);
