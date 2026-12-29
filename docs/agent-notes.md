@@ -20,6 +20,15 @@ Pravidla:
 
 ---
 
+## 2026-12-29 — #1442 obloha Hor je Mixed — desktop (RDT-PC), Claude Code
+
+- Na mainu (`f7e05ad5`): Hory mají Mixed místo Broken (verdikt majitele „Změnit na Mixed"); slunce, paprsky a předvolby mraků beze změny. Issue zavřené s důkazy.
+- Slunce z otevíracího pohledu: 35 → 51 % času (20 h); úvody proti slunci 132 → 186 z 360.
+- ⚠ Mraky běží od spuštění hry: pod Mixed je slunce prvních 31 s za mrakem. Na snímek se sluncem `actions=40:level21`, ne level hned po startu.
+- ⚠ Dvě hodiny driftu na podíl nestačí (Mixed 38 až 62 %); testy podílu čtou 20 h.
+- ⚠ Cizí zátěž karty, která není `Testbed.exe` ani `BS3D.exe` (generování hudby), hlídání procesů nezachytí; pozná se podle rozptylu po sekundách.
+- Otevřené: příspěvek na blogu z 19. 11. má staré číslo mraků hor (1,4 ms, teď 0,7); pohyb oblohy nikdo neviděl.
+
 ## 2026-12-29 — #1431 #1444 nástroje pro skladbu s koncem, hudba na konci levelu doznívá — desktop (RDT-PC), Claude Code
 
 - Na mainu (`15aa5ffd`): `MusicBake` peče a hlídá dva druhy nahrávky, smyčku a skladbu (`"bake": {"piece": true}` v sidecaru; pravidla v `docs/formats-and-tools/music-bake.md`). Všech 132 dodaných nahrávek je pořád smyčka, bajt po bajtu stejných.
