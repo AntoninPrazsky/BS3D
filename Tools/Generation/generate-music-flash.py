@@ -34,7 +34,10 @@ What it does:
    themselves. A song the model ends itself can be much shorter than asked (32.6 s and 84.6 s of 240).
 
 `--tail S` lets the model play S seconds past the duration its plan is told, so that a song planned for the duration has
-room to end: the token ceiling is raised and the plan is not. Off by default and UNTESTED: no render was made with it.
+room to end: the token ceiling is raised and the plan is not. Off by default; the campaign's pieces (#1431) are rendered
+with `--duration 95 --tail 20`. Measured: `bloom-whistle`, seed 14312, played 99.16 s to its own end with it (2 479 tokens
+against the plan's 2 375), and the samples are the ones the batch of that day got by raising the model's token budget
+directly, so the same request and seed give the same render.
 
 A render whose master and sidecar exist is skipped, so a batch that calls this per render resumes where it stopped.
 """
@@ -134,7 +137,7 @@ def main():
     ap.add_argument("--piece", action="store_true", help="keep the render whole, as a campaign level's recording")
     ap.add_argument("--duration", type=float,
                     help=f"seconds asked for: {PIECE_SECONDS:g} for a piece, {LOOP_RENDER_SECONDS:g} to cut a loop from")
-    ap.add_argument("--tail", type=float, default=0.0, metavar="S", help="room to end past the duration (untested)")
+    ap.add_argument("--tail", type=float, default=0.0, metavar="S", help="room to end past the duration")
     ap.add_argument("--loop", type=float, nargs=2, metavar=("MIN", "MAX"), help="the loop's window, 120 180 by default")
     ap.add_argument("--out", type=pathlib.Path, default=pathlib.Path("flash-out"))
     ap.add_argument("--meta", help="JSON object merged into the sidecar (family, chapter, the brief it came from)")
