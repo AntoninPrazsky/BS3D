@@ -134,6 +134,12 @@
     <Compile Include="..\..\Game\Audio\RecordingChoice.cs" />
     <!--When the front end's loops may start: not over a level's fanfare (#1415); no voice or device.-->
     <Compile Include="..\..\Game\Audio\LoopCue.cs" />
+    <!--How a level's theme leaves (#1431): the fade GameMusic walks a retired chain through, plain arithmetic.-->
+    <Compile Include="..\..\Game\Audio\MusicFade.cs" />
+    <!--What a recording is to the bake, a loop or a whole piece, and a piece's own rules (#1431): MusicBake's sources, so
+        the committed sidecars are read here through the lines the tool reads them with.-->
+    <Compile Include="..\..\Tools\MusicBake\RecordingSidecar.cs" />
+    <Compile Include="..\..\Tools\MusicBake\WholePiece.cs" />
     <Compile Include="..\..\Game\Screens\LevelFilePath.cs" />
     <!--A launch whose arguments are not exact starts nothing (#1280): what a person is told, which launches are runs
         nobody is at, and which level a level= names.-->

@@ -117,7 +117,7 @@ namespace BS3D.Audio
         /// <summary>Procedurally generated SFX, shared by the gameplay screen and the menu.</summary>
         internal ProceduralAudio Sfx => _audio;
 
-        /// <summary>The music: generated loops for the levels and the menu (#443), and the procedural fanfares.</summary>
+        /// <summary>The music: generated recordings for the levels and the menu (#443), and the procedural fanfares.</summary>
         internal GameMusic Music => _music;
 
         /// <summary>The About page's player of the original procedural score (#443).</summary>
@@ -165,8 +165,8 @@ namespace BS3D.Audio
         internal void Update(float elapsed, SceneKind scene, SceneRenderer scenes, float wallClock, bool onFrontEnd, bool sessionBuilt,
             bool paused, bool bedsQuiet)
         {
-            //The music's feed: the sounding loop is queued again before the current pass ends, so the repeat is
-            //seamless (see GameMusic.Update). Up with the fireworks and for the same reason — it has to keep
+            //The music's feed: the sounding recording is queued again before the current pass ends, so the next one
+            //starts the sample it does (see GameMusic.Update). Up with the fireworks and for the same reason — it has to keep
             //running whatever is on the stack. It takes the frame's own time since #211: the fades move on it.
             _music.Update(elapsed);
 
@@ -222,14 +222,14 @@ namespace BS3D.Audio
 
             //Which music the moment wants is the stack question (#46): the front end's loop plays exactly
             //while no session screen is on it. The theme's own lifecycle stays the session's — BuildLevel
-            //starts it, TearDown and the level's endings stop it — this only closes the one gap that had no
+            //starts it, TearDown and the level's endings fade it out — this only closes the one gap that had no
             //owner: leaving to the main menu keeps the session but must not keep its music ("it plays while a
             //level is being played", docs/game-feedback.md), and Continue re-wants the theme of a level still being
             //played, never of one that has ended (#1409), because it comes back WITHOUT a BuildLevel, so GameMusic
             //plays the recording the level's build chose (#1407). A fresh build's own Play a moment later is the
             //"already sounding" no-op, so the two writers cannot fight. Both directions are a REPLACEMENT, so both
             //take the fading stop (#211): the theme leaves under the loop's held pads, the loop under the theme's
-            //prelude — the level endings' dead stop stays the endings' own, where the silence is the message.
+            //arrival; a level's ending has a shorter fade of its own (GameMusic.EndTheme).
             //Neither the loop nor the pause's comes in over an ending's fanfare: GameMusic holds it until the piece
             //has ended (#1415), so the front end reached inside one has the fanfare alone first.
             if (onFrontEnd != _menuMusicOn)

@@ -401,8 +401,8 @@ namespace BS3D.Audio
 
         private readonly MusicFade _fanfareFade = new();
 
-        //The fanfare is its own instance so it is independent of the theme: GameMusic.Stop() silences the level's
-        //theme without cutting off the piece that is announcing the result.
+        //The fanfare is its own instance so it is independent of the theme: GameMusic.EndTheme() fades the level's
+        //theme out without touching the piece that is announcing the result over it.
         /// <summary>
         /// What a baked fanfare is built from: its key and tempo, the two authored constants below (#229).
         /// It was also read back by the result screen's star chime, which tuned itself to the sounding piece

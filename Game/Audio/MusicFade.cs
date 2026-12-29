@@ -26,13 +26,38 @@ namespace BS3D.Audio
         /// <summary>True once a fade-out has arrived — the frame to actually stop the instance on.</summary>
         public bool Silent => Target == 0f && Level == 0f;
 
+        /// <summary>How long the walk still takes, in seconds: 0 at rest.</summary>
+        public float SecondsLeft => MathF.Abs(Level - Target) * _seconds;
+
         public void To(float target, float seconds)
         {
             Target = target;
             _seconds = seconds;
         }
 
-        /// <summary>Rest at full, instantly — what a chain being RETIRED starts its fade-out from.</summary>
+        /// <summary>
+        /// Goes to silence from where it stands, at no less than the pace of a whole fade in <paramref name="seconds"/>: one
+        /// already on its way out faster keeps its own pace, so a second reason to stop never makes a piece linger (#1431).
+        /// </summary>
+        public void HurryOut(float seconds)
+        {
+            if (Target != 0f || seconds < _seconds) _seconds = seconds;
+            Target = 0f;
+        }
+
+        /// <summary>
+        /// Goes to silence from the level <paramref name="sounding"/> has reached — what a chain being RETIRED does, taken
+        /// over from its own arrival. A piece let go before its arrival is over leaves from there: started from full, as it
+        /// was until #1431, it jumped up to be faded out.
+        /// </summary>
+        public void LeaveFrom(MusicFade sounding, float seconds)
+        {
+            Level = sounding.Level;
+            Target = 0f;
+            _seconds = seconds;
+        }
+
+        /// <summary>Rest at full, instantly — what the next fanfare starts at after the last one was faded.</summary>
         public void Reset()
         {
             Level = 1f;

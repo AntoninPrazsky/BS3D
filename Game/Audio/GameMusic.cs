@@ -8,8 +8,8 @@ using System.Threading.Tasks;
 namespace BS3D.Audio
 {
     /// <summary>
-    /// The game's music since #443: generated recordings (ACE-Step 1.5, see <c>Research/AI-Music</c>), seamless
-    /// loops read from <c>Music/*.ogg</c> beside the executable, plus the front end's own loop. The procedural
+    /// The game's music since #443: generated recordings (ACE Music V1 Flash and ACE-Step 1.5, see <c>Research/AI-Music</c>)
+    /// read from <c>Music/*.ogg</c> beside the executable, plus the front end's own loop. The procedural
     /// compositions that played here until then are the About page's now (<see cref="ProceduralJukebox"/>); the
     /// fanfares stayed procedural and are still baked by <see cref="ProceduralMusic"/>, which this class owns and
     /// forwards to, so the rest of the game keeps asking one object for its music.
@@ -36,10 +36,18 @@ namespace BS3D.Audio
     /// <b>What changed is where a buffer comes from, and nothing about how it is played.</b> The theme still runs
     /// through one <see cref="DynamicSoundEffectInstance"/> whose queue is fed the same buffer again while it is
     /// still sounding (#212), a change of piece still retires the sounding chain into a fading slot (#211), and
-    /// the menu is still a framework-looped instance. A generated loop is cut sample-exact at whole bars
-    /// (<c>loop_crossfade.py</c>, recorded in each master's sidecar), so the repeat that used to land in an
-    /// authored outro's silence now runs straight on. There is no entry offset (#201) any more: a loop is cut
-    /// from its render's body, so it has no prelude for a level to skip.
+    /// the menu is still a framework-looped instance. There is no entry offset (#201) any more: a level opens on its
+    /// recording at its top.
+    /// </para>
+    /// <para>
+    /// <b>A recording is a LOOP or a WHOLE PIECE, and nothing here asks which (#1431).</b> A loop is cut sample-exact at
+    /// whole bars out of its render's body (<c>loop_crossfade.py</c>, recorded in its sidecar), so its end runs straight on
+    /// into its start. A piece is the render from its own beginning to its own end, and when it has ended it starts again
+    /// from its top, as many times as the level lasts (the owner, 2026-12-29: the seam is not dealt with). Both are the
+    /// same buffer queued again, so they need no code to tell them apart; what the join sounds like is the file's, and
+    /// <c>Tools/MusicBake</c> holds each kind to its own rules there. The menu, the pause and the Extras' older recordings are
+    /// loops; the campaign's seventy become pieces of about 90 seconds as their chapters are picked, the sidecar saying which
+    /// are.
     /// </para>
     /// <para>
     /// The files are Ogg Vorbis at <see cref="SAMPLE_RATE"/> (#444; .wav until then), decoded on a background
@@ -121,11 +129,20 @@ namespace BS3D.Audio
         private const float THEME_FADE_SECONDS = 0.9f;
         private const float MENU_FADE_SECONDS = 0.5f;
 
+        /// <summary>
+        /// How long the theme takes to go when its level ends (<see cref="EndTheme"/>, #1431): long enough to be heard as a
+        /// fade and not as a cut, short enough to be gone before the fanfare over it has said much, and far inside the
+        /// <c>CELEBRATION_DELAY</c> the fireworks' first report waits. Squared like every fade here, so half the amplitude
+        /// is gone in the first tenth of a second. A starting point: the owner's ear decides.
+        /// </summary>
+        private const float LEVEL_END_FADE_SECONDS = 0.35f;
+
         //How long the ARRIVING side ramps in (#456). Until this the arrival never ramped at all — "fading the
         //outgoing side alone already is the crossfade" — which was true only of a HAND-OVER between two
         //pieces; the first level's own arrival has nothing leaving under it to make the switch read as one,
-        //and a generated loop (#443) is cut from a render's body with no prelude, so what a fresh chain's
-        //first sample gave was a full-band groove at once. The theme's own arrival runs a little LONGER than
+        //and a loop (#443) is cut from a render's body with no prelude, so what a fresh chain's
+        //first sample gave was a full-band groove at once. A whole piece (#1431) has a beginning of its own and arrives
+        //under the same ramp, for the menu loop leaving under it. The theme's own arrival runs a little LONGER than
         //the lobby's leaving, so the two overlap as a real cross-fade rather than meeting at a gap; the
         //lobby's own arrival is about as long as its own leaving. Lengths are a starting point, not a
         //measurement — the owner's ear decides (#456).
@@ -198,6 +215,9 @@ namespace BS3D.Audio
         /// <summary>The recording the sounding chain was built from, which the feed submits again — never a sibling variant.</summary>
         private Task<byte[]> _sounding;
 
+        /// <summary>How many times the sounding chain has been given its recording, for the log's word of each new pass.</summary>
+        private int _passesQueued;
+
         private bool _wanted;
         private bool _failed;
 
@@ -208,7 +228,7 @@ namespace BS3D.Audio
         /// <summary>
         /// The SOUNDING chain's own arrival (#456) — <see cref="Advance"/> sets it running every time it builds
         /// a fresh <see cref="_voice"/>, and only then: the feed's resubmit path in <see cref="Update"/> never
-        /// touches it, so a loop's own wrap is untouched, exactly as the issue's exception asks.
+        /// touches it, so a loop's own wrap and a whole piece's restart (#1431) are both played as the file holds them.
         /// </summary>
         private readonly MusicFade _themeFade = new();
 
@@ -324,7 +344,7 @@ namespace BS3D.Audio
 
         /// <summary>
         /// The player's volume settings (master × music), 1 for the authored level. Pushed onto whatever is already
-        /// sounding — a minute-long loop is long enough that "on the next play" would mean a minute late.
+        /// sounding — a recording of a minute and more is long enough that "on the next play" would mean a minute late.
         /// </summary>
         public float Gain
         {
@@ -477,20 +497,21 @@ namespace BS3D.Audio
         }
 
         /// <summary>
-        /// Stops the theme <b>dead</b> — the level endings' stop, where the silence is the message and the
-        /// fireworks' reports land in it. Every switch takes <see cref="FadeOut"/> instead. A still-retiring chain
-        /// goes with it, or "dead" would be a half-truth on the one call whose point is the silence.
+        /// Lets the theme go because the level is over: over <see cref="LEVEL_END_FADE_SECONDS"/>, under the fanfare that
+        /// begins at once. Until #1431 the endings stopped it dead, so that the fireworks' reports landed in silence; the
+        /// owner asked for the cut to be smooth (2026-12-29), and the reports still do, since the display waits far longer
+        /// than this. There is no dead stop any more. After a line loss the theme is already dying away
+        /// (<see cref="WindDown"/>): over the beat's end nothing is left of it, and out of a beat the player skipped the rest
+        /// goes in this fade.
         /// </summary>
-        public void Stop()
+        public void EndTheme()
         {
             _wanted = false;
 
-            _voice?.Dispose();
-            _voice = null;
-            _sounding = null;
-
-            _retiring?.Dispose();
-            _retiring = null;
+            if (RetireVoice(LEVEL_END_FADE_SECONDS))
+                Console.WriteLine(FormattableString.Invariant(
+                    $"[music] {_clock:F2} s the theme fades out over {_retiringFade.SecondsLeft:F2} s, the level being over"));
+            else HurryRetiring(LEVEL_END_FADE_SECONDS);
         }
 
         /// <summary>
@@ -501,31 +522,22 @@ namespace BS3D.Audio
         public void FadeOut()
         {
             _wanted = false;
-            bool handedOver = _voice != null && _voice.State == SoundState.Playing;
-            RetireVoice(THEME_FADE_SECONDS);
 
-            //RetireVoice handed nothing over (the theme had already been retired), so the chain fading is the wind-down's.
-            //A full-scale time, so what is left of it goes in at most THEME_FADE_SECONDS; a fade already that short is unchanged.
-            if (_retiring != null && !_retiringFade.Silent && _retiringFade.Level > 0f && !handedOver)
-            {
-                _retiringFade.To(0f, THEME_FADE_SECONDS);
-                Console.WriteLine(FormattableString.Invariant(
-                    $"[music] the theme already fading goes in {_retiringFade.Level * THEME_FADE_SECONDS:F2} s"));
-            }
+            //Nothing handed over means the theme had already been retired, so the chain fading is the wind-down's, or a
+            //level's end pressed past within its own shorter fade, which keeps it
+            if (!RetireVoice(THEME_FADE_SECONDS)) HurryRetiring(THEME_FADE_SECONDS);
         }
 
         /// <summary>
         /// Lets the theme die away over <paramref name="seconds"/> (#1330): a line loss's slowed beat, under which the owner
         /// chose to hear the music slow like a tape and fade rather than stop dead (2026-12-07). The tape's drag is
-        /// <see cref="SetTapeDrop"/>, asked every frame of the beat; <see cref="Stop"/> and the defeat piece follow as the
+        /// <see cref="SetTapeDrop"/>, asked every frame of the beat; <see cref="EndTheme"/> and the defeat piece follow as the
         /// page goes up.
         /// </summary>
         public void WindDown(float seconds)
         {
             _wanted = false;
-            bool sounding = _voice != null && _voice.State == SoundState.Playing;
-            RetireVoice(seconds);
-            Console.WriteLine(sounding
+            Console.WriteLine(RetireVoice(seconds)
                 ? FormattableString.Invariant($"[music] the theme winds down over {seconds:F2} s")
                 : "[music] no theme sounding to wind down");
         }
@@ -695,6 +707,13 @@ namespace BS3D.Audio
                 try
                 {
                     _voice.SubmitBuffer(_sounding.Result);
+
+                    //The second pass is queued the frame after the chain is built, with the first still sounding; every one
+                    //after it because a pass has just ended, so the recording has just started again from its top (#1431).
+                    //A muted run has no other way of showing that it does
+                    if (++_passesQueued > 2)
+                        Console.WriteLine(FormattableString.Invariant(
+                            $"[music] {_clock:F2} s the theme starts again from its top, pass {_passesQueued - 1}"));
                 }
                 catch (Exception exception)
                 {
@@ -795,16 +814,19 @@ namespace BS3D.Audio
         /// the next <see cref="Advance"/> builds a fresh chain under it (#211). A chain that is not actually
         /// sounding is disposed outright — there is nothing to fade.
         /// </summary>
-        private void RetireVoice(float seconds)
+        /// <returns>Whether a sounding chain was handed over, so its fade has just begun.</returns>
+        private bool RetireVoice(float seconds)
         {
-            if (_voice != null && _voice.State == SoundState.Playing)
+            //One at silence yet (built and let go before its first fade step) has nothing to fade either
+            bool sounding = _voice != null && _voice.State == SoundState.Playing && _themeFade.Level > 0f;
+
+            if (sounding)
             {
                 //One slot is enough for the flows the menus have: a previous occupant is let go where it stands
                 _retiring?.Dispose();
 
                 _retiring = _voice;
-                _retiringFade.Reset();
-                _retiringFade.To(0f, seconds);
+                _retiringFade.LeaveFrom(_themeFade, seconds);
             }
             else
             {
@@ -813,6 +835,20 @@ namespace BS3D.Audio
 
             _voice = null;
             _sounding = null;
+            return sounding;
+        }
+
+        /// <summary>
+        /// Hurries a chain already on its way out to a fade of <paramref name="seconds"/> (<see cref="MusicFade.HurryOut"/>:
+        /// never slows it) and says so; nothing where none is sounding.
+        /// </summary>
+        private void HurryRetiring(float seconds)
+        {
+            if (_retiring == null || _retiringFade.Level <= 0f) return;
+
+            _retiringFade.HurryOut(seconds);
+            Console.WriteLine(FormattableString.Invariant(
+                $"[music] {_clock:F2} s the theme already fading goes in {_retiringFade.SecondsLeft:F2} s"));
         }
 
         /// <summary>
@@ -889,6 +925,7 @@ namespace BS3D.Audio
                     _voice.Volume = ThemeVolume;
                     _sounding = track;
                     _voice.SubmitBuffer(track.Result);
+                    _passesQueued = 1;
 
                     //Disposed only once the replacement exists, so a failure part-way leaves the old chain playable
                     old?.Dispose();
