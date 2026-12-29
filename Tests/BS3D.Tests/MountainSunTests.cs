@@ -117,15 +117,14 @@ namespace BS3D.Tests
             Assert.True(Vector3.Distance(Towards((14f, 155f)), rig.SunDirection) < 1e-4f, $"the sun stands towards {rig.SunDirection}");
         }
 
-        /// <summary>
-        /// The shafts are dimmed by the clouds the player sees before the disc. On High and Ultra those are the heaps, and under this
-        /// scene's broken sky the lens sees the sun past them for a third of the time, where the deck they stand on lets it through
-        /// for under a fifth and disagrees with them at a quarter of the moments: asked of the deck, the disc blazed in open sky
-        /// with no shafts. The meadow and the desert ask the deck as they always have. Fails with <c>SunSeenFrom</c> answering the
-        /// deck's figure under heaps, and with the mountains' switch left false.
-        /// </summary>
-        [Fact]
-        public void TheShaftsTakeTheCloudsThePlayerSees()
+        //The drift the sun's share is read over, and the step between its moments, seconds. A short stretch says little about
+        //this sky: two hours of Mixed read anywhere from about 40 % to 60 %, one stretch of this length within a few points of
+        //another
+        private const float SHARE_SPAN = 72000f, SHARE_STEP = 24f;
+
+        //The sun's place past the heaps from the lens a level opens on, over SHARE_SPAN of a sky's drift: the share of the
+        //moments its disc is more than half seen
+        private static float SeenShare(WeatherPreset weather, out float through, out float disagree)
         {
             var lens = new Vector3(0f, DesertLandingTests.GamePosition.Y, DesertLandingTests.GamePosition.Z);
             Vector3 sun = Towards(SkyDome.SunOver(SceneKind.Mountain, MOUNTAIN_DOME));
@@ -133,11 +132,11 @@ namespace BS3D.Tests
             var heaps = new CloudVolumes.Heap[CloudVolumes.CAPACITY];
             var order = new float[CloudVolumes.CAPACITY];
 
-            int moments = 0, seen = 0, through = 0, disagree = 0;
-            for (float time = 0f; time < 7200f; time += 24f)
+            int moments = 0, seen = 0, deckThrough = 0, apart = 0;
+            for (float time = 0f; time < SHARE_SPAN; time += SHARE_STEP)
             {
                 var clouds = new CloudField();
-                clouds.SetWeatherImmediately(Mountain.Weather);
+                clouds.SetWeatherImmediately(weather);
                 clouds.Time = time;
                 float deck = clouds.SunlightThrough(lens, sun);
 
@@ -151,14 +150,48 @@ namespace BS3D.Tests
 
                 moments++;
                 if (past > 0.5f) seen++;
-                if (deck > 0.5f) through++;
-                if (past > 0.5f != deck > 0.5f) disagree++;
+                if (deck > 0.5f) deckThrough++;
+                if (past > 0.5f != deck > 0.5f) apart++;
             }
 
-            _output.WriteLine($"of {moments} moments the lens sees the sun in {seen}, the deck lets it through in {through}, they disagree in {disagree}");
-            Assert.InRange(seen / (float)moments, 0.25f, 0.45f);
-            Assert.True(through < 0.2f * moments, $"the deck lets the sun through in {through} of {moments}");
-            Assert.True(disagree > 0.25f * moments, $"the deck and the heaps disagree in {disagree} of {moments} moments alone");
+            through = deckThrough / (float)moments;
+            disagree = apart / (float)moments;
+            return seen / (float)moments;
+        }
+
+        /// <summary>
+        /// The owner's ruling that the sun and its shafts be seen more often (#1442): the mountains stand under
+        /// <see cref="WeatherPreset.Mixed"/>, and from the lens a level opens on the sun is seen past the heaps about half of
+        /// the moments of the drift, well over what <see cref="WeatherPreset.Broken"/> leaves. Fails with the config back on
+        /// Broken, where the share is about a third.
+        /// </summary>
+        [Fact]
+        public void TheSunIsOutAboutHalfTheTime()
+        {
+            float mixed = SeenShare(Mountain.Weather, out _, out _);
+            float broken = SeenShare(WeatherPreset.Broken, out _, out _);
+            _output.WriteLine(FormattableString.Invariant($"the sun seen in {mixed:P0} of the moments, {broken:P0} under Broken"));
+
+            Assert.InRange(mixed, 0.44f, 0.58f);
+            Assert.True(mixed > broken + 0.08f, $"{mixed:P0} of the moments, {broken:P0} under Broken");
+            Assert.Equal(WeatherPreset.Mixed, Mountain.Weather);
+        }
+
+        /// <summary>
+        /// The shafts are dimmed by the clouds the player sees before the disc. On High and Ultra those are the heaps, and they and
+        /// the deck they stand on disagree at more than a quarter of the moments, the deck letting the sun through more often than
+        /// the lens sees it past the heaps: asked of the deck, the shafts would blaze with a heap before the disc. The meadow and
+        /// the desert ask the deck as they always have. Fails with <c>SunSeenFrom</c> answering the deck's figure under heaps, and
+        /// with the mountains' switch left false.
+        /// </summary>
+        [Fact]
+        public void TheShaftsTakeTheCloudsThePlayerSees()
+        {
+            float seen = SeenShare(Mountain.Weather, out float through, out float disagree);
+
+            _output.WriteLine(FormattableString.Invariant($"the lens sees the sun in {seen:P0} of the moments, the deck lets it through in {through:P0}, they disagree in {disagree:P0}"));
+            Assert.True(through > seen + 0.1f, $"the deck lets the sun through in {through:P0} of the moments, the lens sees it in {seen:P0}");
+            Assert.True(disagree > 0.25f, $"the deck and the heaps disagree in {disagree:P0} of the moments alone");
 
             Assert.Contains("public override bool ShaftsPassTheHeaps => true;", Repository.Code(Repository.CoreSource("MountainBackdrop.cs")));
             Assert.DoesNotContain("ShaftsPassTheHeaps", Repository.Code(Repository.CoreSource("MeadowBackdrop.cs")));

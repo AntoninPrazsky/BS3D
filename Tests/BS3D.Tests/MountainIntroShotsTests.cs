@@ -171,12 +171,13 @@ namespace BS3D.Tests
         }
 
         /// <summary>
-        /// Under the scene's own sky, over two hours of it: whenever the shot is flown against the sun, the lens does see the
-        /// disc past the heaps until the shoulder takes it, and that is a good third of the intros. Fails with the heaps' figure
-        /// taken now instead of when the shot is flown.
+        /// Under the scene's own sky, over twenty hours of it (a short stretch says little of the share: two hours read anywhere
+        /// from about 40 % to 53 %): whenever the shot is flown against the sun, the lens does see the
+        /// disc past the heaps until the shoulder takes it, and that is about half of the intros. Fails with the heaps' figure
+        /// taken now instead of when the shot is flown, and, on the share, with the config's sky back on Broken.
         /// </summary>
         [Fact]
-        public void The_clouds_leave_a_third_of_the_intros_against_the_sun()
+        public void The_clouds_leave_half_of_the_intros_against_the_sun()
         {
             float[] noise = ProxyVolumes.GradientNoiseTexels(CloudVolumes.NOISE_PERIOD, CloudVolumes.NOISE_TEXELS_PER_UNIT, CloudVolumes.NOISE_SEED);
             var heaps = new CloudVolumes.Heap[CloudVolumes.CAPACITY];
@@ -189,7 +190,7 @@ namespace BS3D.Tests
             var clouds = new CloudField();
             clouds.SetWeatherImmediately(Mountain.Weather);
             int intros = 0, flown = 0;
-            for (float begun = 0f; begun < 7200f; begun += 60f)
+            for (float begun = 0f; begun < 72000f; begun += 200f)
             {
                 clouds.Time = begun;
                 IntroShot shot = MountainIntroShots.Summit(Rock, FieldOfView, Sun,
@@ -211,7 +212,7 @@ namespace BS3D.Tests
             }
 
             _output.WriteLine($"{flown} of {intros} intros fly the summit against the sun");
-            Assert.InRange(flown / (float)intros, 0.25f, 0.5f);
+            Assert.InRange(flown / (float)intros, 0.45f, 0.6f);
         }
 
         /// <summary>

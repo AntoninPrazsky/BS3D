@@ -56,10 +56,11 @@ namespace BS3D.Tests
         }
 
         [Fact]
-        public void TheSeaStandsUnderMixedAndTheMountainsKeepBroken()
+        public void TheSeaAndTheMountainsStandUnderMixed()
         {
+            //No scene's own sky is Broken since #1442; the preset stays, for a level file that names it (EverySkyIsWrittenAndReadByItsWord)
             Assert.Equal(WeatherPreset.Mixed, new SeaSceneConfig().Weather);
-            Assert.Equal(WeatherPreset.Broken, new MountainSceneConfig().Weather);
+            Assert.Equal(WeatherPreset.Mixed, new MountainSceneConfig().Weather);
         }
 
         [Fact]

@@ -201,8 +201,9 @@ namespace Prazsky.Core.Render
 
         private bool DrawsShafts => _shafts != null && Services.FineMeshes;
 
-        /// <summary>The disc is the heaps' to hide here: under this scene's broken sky it stands clear between them about twice as
-        /// often as the deck they stand on lets the light through, and mostly at other moments (<c>MountainSunTests</c>).</summary>
+        /// <summary>The disc is the heaps' to hide here: what the lens sees of it past them and what the deck they stand on lets
+        /// through disagree at more than a quarter of the moments, the deck saying clear more often than the lens sees the
+        /// sun (<c>MountainSunTests</c>).</summary>
         public override bool ShaftsPassTheHeaps => true;
 
         /// <inheritdoc/>
