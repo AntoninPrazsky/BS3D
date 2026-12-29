@@ -4,9 +4,15 @@ Part of [The game: shell](../game-shell.md). The preset table and how a tier is 
 
 A tier is one value (`BS3DGame._quality`), one row of `QualityPreset.Presets` and one derived rule, `QualityLevels.DropsSceneDetail` (`Low` and `Potato`); `BS3DGame.ApplyQuality` writes them out. **Potato is not a lower row but another renderer**, chosen when the process starts (`BS3DGame.PotatoPath`): it has no shadows, no glare and none of the other passes of `PostProcessPipeline`, and draws the scenes in its own simplified form (`PotatoBackdrop.For`). A phone starts at `Medium` and has no `Ultra`, its `High` runs without supersampling and without what is marked *not on a phone*, and no tier of it takes multisamples (`PhoneTiers`, `GraphicsSupport`). **A change to what a tier draws changes this table in the same commit.**
 
-In three steps of the desktop: `Medium` adds to `Low` the full scene programs, the sun's shadows, the country out to the horizon (the Desert and the Outback have it at `Low` too), tufts and leaves, the meadow's insects and standing flowers, the Forest's snags and logs, the Outback's small red stones, the glass ceiling's refraction, motion blur and window frames; `High` adds supersampling, the fine models and planting, the meadow's grass blades and detailed insects, clouds as volumes, the cities' window reflections and worn metal; `Ultra` adds only a shadow map twice the size and detailed trees farther from the lens.
+In three steps of the desktop: `Medium` adds to `Low` the full scene programs, the sun's shadows, the country out to the horizon (the Desert and the Outback have it at `Low` too), tufts and leaves, the meadow's insects and standing flowers, the Forest's snags and logs, the Outback's small red stones, the Volcano's village and woods, the glass ceiling's refraction, motion blur and window frames; `High` adds supersampling, the fine models and planting, the meadow's grass blades and detailed insects, clouds as volumes, the cities' window reflections and worn metal; `Ultra` adds only a shadow map twice the size and detailed trees farther from the lens.
 
-**Living things and objects are drawn from `Medium` at the latest, in every scene** (the owner's rule, 2026-12-24, #1420): a butterfly, a beetle, a bale or a boulder is a thing a player sees to be missing, so a tier may draw it more simply, and `Medium` does not leave it out. `Low` keeps what it has. `High` adds fineness only: fine models and planting, standing grass, pollen, shafts of light, clouds as volumes, reflections, wear. So a new living thing or object comes with a simple form for `Medium`, as the meadow's insects have. Where `High`'s own mesh is cheap enough, `Medium` draws that one: the Forest's snags and logs and the Outback's small red stones are the same meshes on the two (#1439, `ObjectsFromMediumTests`). The campaign's seven scenes hold to the rule; **one object of the Extras' scenes does not yet**: the Volcano's 170 broadleaves by the village and the river start at `High`, with nothing in their place on `Medium`.
+**Living things and objects are drawn from `Medium` at the latest, in every scene** (the owner's rule, 2026-12-24, #1420): a butterfly, a beetle, a bale or a boulder is a thing a player sees to be missing, so a tier may draw it more simply, and `Medium` does not leave it out. `Low` keeps what it has. `High` adds fineness only: fine models and planting, standing grass, pollen, shafts of light, clouds as volumes, reflections, wear. So a new living thing or object comes with a simple form for `Medium`, as the meadow's insects have. Where `High`'s own mesh is cheap enough, `Medium` draws that one: the Forest's snags and logs and the Outback's small red stones (#1439) and the Volcano's broadleaves (#1446) are the same meshes on the two (`ObjectsFromMediumTests`). What still starts at `High` with nothing in its place on `Medium`, in all twenty-one scenes, is read as fineness and not as an exception:
+
+- **light, wear and relief of the ground**;
+- **more of a kind `Medium` already draws**: the Forest's denser wood (400 more trees and 128 young spruces to its 240, 40 more boulders to its 60, 15 more stumps to its 35), the Cavern's short formations (the stalactites under 8 units and the stalagmites under 4.8) and the Sea's spray;
+- **planting among what stands, and what seats it**: the meadow's blades, the Forest's undergrowth (60 young broadleaves, 90 hazels and the ferns) and the roots and banked litter at the feet of its trees.
+
+The question the rule answers (#1420) left detailed models and dense planting to `High`, and named the Cavern's short stalactites in an option the owner did not take.
 
 ## The switches
 
@@ -151,7 +157,7 @@ The same on every tier: the ring of neon lamps on the island and the balls. Ther
 | **PROPS:** crystals | yes, opaque | yes, translucent | yes | yes | yes | `PotatoBackdrop.Cavern`, `CavernBackdrop.Draw` |
 | the win: crystals flare, beams between them | no, fireworks | yes, not mirrored | yes, mirrored | as Medium | as Medium | `CavernBeams`, `CelebrationChoice.ByTheScene` |
 | **TERRAIN:** shape of walls and bed, cells along a cube face's edge | 18 | 104 | 104 | 176 | 176 | `CavernGeometry.Detail`, `CavernBackdrop.Meshes` |
-| stalactites | columns and at most 50 of the longest | none shorter than 8 units | as Low | all, smoother | as High | `CavernGeometry.Detail` (`ShortestHanging`, `MaxHanging`) |
+| stalactites and stalagmites | columns and at most 50 of the longest | no stalactite under 8 units, no stalagmite under 4.8 | as Low | all, smoother | as High | `CavernGeometry.Detail` (`ShortestHanging`, `MaxHanging`) |
 | rock surface | shades in the vertices | no joints, less relief | full | full | full | `CavernBackdrop.Draw` |
 | **WATER:** the lake's mirror | no | no, only the crystals' glints | yes | yes | yes | `CavernBackdrop.Draw` (`DrawReflection`) |
 | rings and drops after a ball | no | yes, not mirrored | yes | yes | yes | `CavernBackdrop.Draw` |
@@ -277,7 +283,7 @@ An overcast sky: no cloud volumes on any tier.
 |---|---|---|---|---|---|
 | fireflies (400) | yes | yes | yes | yes | `BS3DGame.BeginSceneDraw` |
 | standing snags (16) and fallen logs (26) | no | yes, in the stumps' bark | yes, furrowed and mossed | as High | `ForestScatter.DeadWoodStands`, `ForestDressing` |
-| boulders and stumps | smooth, fewer | as Low | broken stone, more | as High | `ForestPasses.Select` |
+| boulders and stumps | smooth, 60 and 35 | as Low | broken stone, 100 and 50 | as High | `ForestPasses.Select` |
 | number of trees | 240 | 240 | 640 and 128 young spruces | as High | `ForestPasses.Select` |
 | spruces | stacked cones | stacked cones | boughs with needles | as High | `ForestScatterRenderer.Draw` |
 | broadleaves | solid lumps | solid lumps | leaves and twigs | as High | `ForestDressing` |
@@ -353,7 +359,7 @@ The same from Low to Ultra: the palms with their roots, the grass tufts, driftwo
 |---|---|---|---|---|---|---|
 | village: church and houses | no | no | yes | yes | yes | `VolcanoBackdrop.CountryDrawn` |
 | burnt snags, logs and the conifer wood | no | no | yes | yes | yes | `VolcanoCountryPlanting` (`detailOnly`) |
-| broadleaves by the village and the river | no | no | **no, nothing in their place** | yes | yes | `VolcanoCountryPlanting` (`fineMeshes`) |
+| broadleaves by the village and the river (170) | no | no | yes | yes | yes | `VolcanoBackdrop.CountryDrawn`, `VolcanoCountryPlanting` (`detailOnly`) |
 | blocks on the lava's front | no | no | yes | yes | yes | `VolcanoCountryPlanting` |
 | blocks and lava bombs on the field | no | angular | angular | broken | broken | `VolcanoPlanting` |
 | ash column | few puffs | half as many, denser | full | full | full | `VolcanoBackdrop.DrawLavaFountains`, `VolcanoBackdrop.DrawAsh` |

@@ -38,7 +38,7 @@ namespace Prazsky.Core.Render
             /// <summary>High and Ultra's (<see cref="SceneRenderer.FineMeshes"/>).</summary>
             public static Detail Fine => new(176, 300, 14, 0f, int.MaxValue, 140, 5);
 
-            /// <summary>Low and Medium's: the same hall on fewer vertices, and the smallest stalactites left out.</summary>
+            /// <summary>Low and Medium's: the same hall on fewer vertices, and the smallest stalactites and stalagmites left out.</summary>
             public static Detail Coarse => new(104, 180, 9, 8f, int.MaxValue, 80, 3);
 
             /// <summary>The Raspberry Pi's: the hall's shape, its columns and its longest stalactites.</summary>
