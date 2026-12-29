@@ -20,6 +20,15 @@ Pravidla:
 
 ---
 
+## 2026-12-29 — #1431 #1442 #1429 #1443 odpovědi majitele: celé skladby po 90 s, historie zůstává — desktop (RDT-PC), Claude Code
+
+- majitel (stránka z 28. 12., zkopírováno na issues): #1442 slunce, paprsky i místo OK a obloha Hor má být Mixed (rozpracováno); #1429 OK, zavřeno; #1443 obrys má stát kolem písmen (rozpracováno).
+- majitel (#1431): levely kampaně hrají celé skladby, ne smyčky. Všech 70 se vygeneruje znovu v délce asi 90 s, raději delší než kratší; na to, aby hráč slyšel konec, se necílí, dohraná skladba začne znovu. Menu, pauza a starší nahrávky Extras zůstávají smyčky.
+- majitel: historie gitu se kvůli nahrazené hudbě nepřepisuje (`docs/repo-conventions.md`, na mainu `4acc854f`). Lokální generování je bez omezení.
+- majitel: subagenti běží na modelu levnějším než Fable (Opus nebo Sonnet), ne jen na Sonnetu.
+- ACE Music V1 Flash: váhy beze změny od 12. 12., program 0.1.1 → 0.4.3 naší cestě (C++ Vulkan) nic nepřináší; zůstává nainstalovaná verze.
+- Otevřené: nástroje pro skladbu s koncem (větev `1431-pieces-tooling`), zkouška a dávka 140 renderů v `C:\Users\panrd\AI\output\masters-1431`, stránky k poslechu.
+
 ## 2026-12-28 — #1103 #1442 kontrola Ultra 3840×1500 po paprscích, test vzhledu paprsků — desktop (RDT-PC), Claude Code
 
 - Měření (komentář na #1103): deset levelů sedmi scén na Ultra při 3840 × 1500 vychází 4,4 až 8,8 ms proti hranici 13,33 ms. Od sestavení z 18. 12. (`98e2ef2a`) nejvíc +0,16 ms (Anchor, Aurora), Hory +0,09 až +0,10 ms. Pohled po otevření, bez výstřelu.
