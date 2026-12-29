@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-29 — #1445 Polární záře: padlé kmeny leží na svahu — desktop (RDT-PC), Claude Code
+
+- Na mainu (`07a23afa`), issue zavřené s důkazy. Před opravou 11 z 18 kmenů viselo víc než 0,3 nad sněhem (nejhorší 2,57); po opravě z herní vzdálenosti žádný z 3 600 kmenů ve 200 osázeních.
+- `ForestScatter.LayLogs` teď pokládá všechny kmeny; `AuroraBackdrop.Plant` je jediné osázení scény, čte ho pozadí i testy. Zbytek lesa je bit po bitu stejný.
+- ⚠ Poučení (našla revize): sníh kreslí dvě sítě a jemná končí 180 od kamery. Co stojí dál, musí ležet na té nižší (`LowestDrawn`); jinak 7,6 % kmenů dál viselo, až 0,52. Hra losuje osázení při každém spuštění, takže výchozí osázení jako důkaz nestačí.
+- Testy `NoFallenLogHangsOverTheSnow` a `NoFallenLogHangsOverTheGridItsLensSees`, oba viděny selhat. Důkazy: `C:/Users/panrd/AI/output/aurora-logs-1445`.
+- Zbývá (Extras, jen změřeno): naplavené dřevo v Tropech visí do 0,20, v jiných osázeních do 0,51 (#1447). Neviděno v pohybu, úvodní záběry nefoceny.
+
 ## 2026-12-29 — #1439 souše, kmeny a kamínky od Medium, kmeny v Lese leží — desktop (RDT-PC), Claude Code
 
 - Na mainu (`cc2a3146`): Les na Medium kreslí 16 souší a 26 kmenů, Outback 4 600 červených kamínků (pravidlo z #1420); modely z High, i se stínem. Low beze změny. Cena na Medium (desktop, 3840x1500): Les 4,45 ms před i po, Outback 3,68 → 3,72 ms. Issue zavřené s důkazy.
