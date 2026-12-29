@@ -10,7 +10,7 @@ In three steps of the desktop: `Medium` adds to `Low` the full scene programs, t
 
 - **light, wear and relief of the ground**;
 - **more of a kind `Medium` already draws**: the Forest's denser wood (400 more trees and 128 young spruces to its 240, 40 more boulders to its 60, 15 more stumps to its 35), the Cavern's short formations (the stalactites under 8 units and the stalagmites under 4.8) and the Sea's spray;
-- **planting among what stands**: the meadow's blades and the Forest's undergrowth (60 young broadleaves, 90 hazels and the ferns).
+- **planting among what stands, and what seats it**: the meadow's blades, the Forest's undergrowth (60 young broadleaves, 90 hazels and the ferns) and the roots and banked litter at the feet of its trees.
 
 The question the rule answers (#1420) left detailed models and dense planting to `High`, and named the Cavern's short stalactites in an option the owner did not take.
 
