@@ -136,8 +136,12 @@ namespace Prazsky.Core.Render
         //dark ones is half of what the references show a snag as. Past about 0.3 it reads as falling.
         private const float SNAG_LEAN = 0.28f;
 
-        //A log lies on the floor: only enough tilt to follow the lie of the ground it fell across.
+        //A log lies on the floor. A lean this small is right on level ground alone: the daytime forest's are laid along
+        //its hills after they are planted (LayLogs)
         private const float LOG_LEAN = 0.05f;
+
+        //How deep a laid log's middle is sunk at scale 1, as PlantedWorld sinks what stands upright
+        private const float LOG_SUNK = 0.15f;
 
         //A snag's clearance is its bare trunk and stubs, far narrower than a crown; a log's is half its length,
         //which keeps two from lying through each other.
@@ -296,6 +300,68 @@ namespace Prazsky.Core.Render
                 if (!ReferenceEquals(every, fine)) every[variant] = Without(every[variant], gone);
                 fine[variant] = Without(fine[variant], gone);
             }
+        }
+
+        /// <summary>
+        /// Lays the logs planted past every tier's (<see cref="FineLogs"/> after <see cref="Logs"/>) along the floor under them
+        /// (#1439). A log is ten times as long as it is thick, and one planted by the height at its middle alone stuck out of a hill
+        /// like a plank: half of the daytime forest's had an end in the air, the worst 2.65 over the floor. Each keeps its spot, its
+        /// size and its heading, and takes the slope along itself and across; then it is let down until no part of its underside is
+        /// over the floor. No roll is drawn, so nothing else of the planting moves.
+        /// </summary>
+        /// <param name="body">A variant's body at scale 1 (<see cref="DeadwoodMesh.Body"/>).</param>
+        /// <param name="floor">The floor as it is drawn.</param>
+        internal void LayLogs(Func<int, Slab[]> body, Func<float, float, float> floor)
+        {
+            if (ReferenceEquals(Logs, FineLogs)) return;
+            for (int v = 0; v < FineLogs.Length; v++)
+            {
+                Slab[] log = body(v);
+                for (int i = Logs[v].Length; i < FineLogs[v].Length; i++)
+                    FineLogs[v][i] = new ModelInstance(Laid(FineLogs[v][i].World, log, floor), FineLogs[v][i].Custom);
+            }
+        }
+
+        private static Matrix Laid(Matrix planted, Slab[] body, Func<float, float, float> floor)
+        {
+            float scale = new Vector3(planted.M11, planted.M12, planted.M13).Length(), x = planted.M41, z = planted.M43;
+            Vector2 along = Vector2.Normalize(new Vector2(planted.M11, planted.M13)), side = new(-along.Y, along.X);
+
+            //The slope of the line that fits the floor under it best, and the floor's own slope across it at its middle
+            const int STEPS = 8;
+            float half = body[^1].OffsetX * scale, slope = 0f, weight = 0f;
+            for (int i = 1; i <= STEPS; i++)
+            {
+                float d = half * i / STEPS;
+                slope += d * (floor(x + along.X * d, z + along.Y * d) - floor(x - along.X * d, z - along.Y * d));
+                weight += 2f * d * d;
+            }
+            slope /= weight;
+            float across = (floor(x + side.X, z + side.Y) - floor(x - side.X, z - side.Y)) * 0.5f;
+
+            Vector3 right = Vector3.Normalize(new Vector3(along.X, slope, along.Y));
+            Vector3 back = Vector3.Normalize(Vector3.Cross(right, new Vector3(-slope * along.X - across * side.X, 1f, -slope * along.Y - across * side.Y)));
+
+            Matrix world = Matrix.Identity;
+            world.Right = right * scale;
+            world.Up = Vector3.Cross(back, right) * scale;
+            world.Backward = back * scale;
+            world.Translation = new Vector3(x, floor(x, z), z);
+            world.M42 -= MathF.Max(LOG_SUNK * scale, Highest(world, body, floor));
+            return world;
+        }
+
+        /// <summary>How far over <paramref name="floor"/> the underside of a lying log is where it is highest; below nought, it is in
+        /// the floor all along.</summary>
+        internal static float Highest(Matrix log, Slab[] body, Func<float, float, float> floor)
+        {
+            float scale = new Vector3(log.M11, log.M12, log.M13).Length(), highest = float.NegativeInfinity;
+            foreach (Slab slab in body)
+            {
+                Vector3 axis = Vector3.Transform(new Vector3(slab.OffsetX, (slab.Bottom + slab.Top) * 0.5f, slab.OffsetZ), log);
+                highest = MathF.Max(highest, axis.Y - slab.Radius * scale - floor(axis.X, axis.Z));
+            }
+            return highest;
         }
 
         private static ModelInstance[] Without(ModelInstance[] bucket, HashSet<int> gone)

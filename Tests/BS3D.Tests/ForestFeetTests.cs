@@ -248,9 +248,18 @@ namespace BS3D.Tests
             int perSeat = v.Count / wood.Seats.Count, rings = (perSeat - 1) / ForestSeats.SIDES;
 
             //Wound as the ground's own up is, but for the rim's band, which goes steeply under it round the smallest seats
+            //and but for the lid inside the wood, which nobody sees: a long log's is one fan over the ground's own bends, steep against
+            //the litter's normals on a few of any planting's logs, so of it only the winding is asked
             var shown = new List<int>();
             for (int t = 0; t < idx.Count; t += 3)
-                if (Enumerable.Range(t, 3).All(i => idx[i] % perSeat / ForestSeats.SIDES != rings - 1)) shown.AddRange(idx.GetRange(t, 3));
+            {
+                if (idx[t] % perSeat == perSeat - 1)
+                {
+                    Vector3 a = v[idx[t]].Position, b = v[idx[t + 1]].Position, c = v[idx[t + 2]].Position;
+                    Assert.True(Vector3.Cross(b - a, c - a).Y < 0f, $"a seat's lid at {a} faces down");
+                }
+                else if (Enumerable.Range(t, 3).All(i => idx[i] % perSeat / ForestSeats.SIDES != rings - 1)) shown.AddRange(idx.GetRange(t, 3));
+            }
             Assert.True(shown.Count > idx.Count / 2);
             Assert.Equal(0, Folded(v, shown));
 

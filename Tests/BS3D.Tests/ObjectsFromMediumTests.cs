@@ -1,6 +1,7 @@
 using BS3D;
 using Microsoft.Xna.Framework;
 using Prazsky.Core.Render;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Xunit;
@@ -87,6 +88,72 @@ namespace BS3D.Tests
                 Assert.Matches(scatter + @"\??\.Draw\(\w+, _sceneRenderer\.FineMeshes, _sceneRenderer\.ForestDeadWood\);", source);
                 Assert.Matches(scatter + @"\??\.DrawShadow\(shadowViewProjection, _sceneRenderer\.FineMeshes, _sceneRenderer\.ForestDeadWood, \w+\);", source);
             }
+        }
+
+        /// <summary>
+        /// What a ball meets goes by the same answer as what is drawn: the forest's backdrop asks it for its solids, and the Game hands
+        /// the level's world whether that answer changed. With High's <c>FineMeshes</c> in either place, Medium would draw snags a ball
+        /// passes through.
+        /// </summary>
+        [Fact]
+        public void TheSnagsAreSolidWhereTheyAreDrawn()
+        {
+            Assert.Matches(@"ForestSolids\.OfDaytime\(_planting, _forestConfig, _lamps, Services\.FineMeshes,\s*ForestScatter\.DeadWoodStands\(Services\.FineMeshes, _sceneDetail\)\);",
+                Repository.Code(Repository.CoreSource("ForestBackdrop.cs")));
+            Assert.Contains("public bool ForestDeadWood => ForestScatter.DeadWoodStands(FineMeshes, SceneDetail);",
+                Repository.Code(Repository.CoreSource("SceneRenderer.cs")));
+            Assert.Contains("internal bool SceneDeadWood => _scene == SceneKind.Forest && _sceneRenderer?.ForestDeadWood == true;",
+                Repository.Code("Game", "BS3DGame.Scene.cs"));
+        }
+
+        /// <summary>
+        /// A log lies along the floor it is on (<see cref="ForestScatter.LayLogs"/>): from end to end its underside is in the floor as it is drawn
+        /// and its top out of it, on the forest's hills as on its clearing. Seen to fail with the logs left as they were planted, by
+        /// the height at their middles and level: 13 of the 26 had a part more than 0.3 over the floor, the worst 2.65.
+        /// </summary>
+        [Theory]
+        [InlineData(0)]
+        [InlineData(1)]
+        [InlineData(2)]
+        [InlineData(3)]
+        public void AFallenLogLiesOnTheFloor(int roll)
+        {
+            var config = new ForestSceneConfig();
+            ForestScatter wood = ForestScatterRenderer.Plant(ForestScatterRenderer.DEFAULT_SEED + roll, config, (x, z) => TerrainMirror.Forest(x, z, config));
+            Func<float, float, float> floor = (x, z) => ForestBackdrop.DrawnFloor(config, x, z);
+
+            int logs = 0;
+            float steepest = 0f;
+            for (int v = 0; v < wood.FineLogs.Length; v++)
+            {
+                Vector2 shape = ForestScatterRenderer.LOG_SHAPES[v];
+                Slab[] body = DeadwoodMesh.Body(config.Logs.Length * shape.X, config.Logs.Radius * shape.Y, ForestScatterRenderer.LOG_SEEDS[v]);
+                foreach (ModelInstance log in wood.FineLogs[v])
+                {
+                    Vector3 along = new(log.World.M11, log.World.M12, log.World.M13);
+                    float scale = along.Length(), over = ForestScatter.Highest(log.World, body, floor);
+                    Assert.True(over < 0.01f, FormattableString.Invariant($"a log at {log.World.Translation} hangs {over:0.00} over the floor"));
+
+                    int buried = 0;
+                    foreach (Slab slab in body)
+                    {
+                        Vector3 axis = Vector3.Transform(new Vector3(slab.OffsetX, (slab.Bottom + slab.Top) * 0.5f, slab.OffsetZ), log.World);
+                        if (axis.Y + slab.Radius * scale < floor(axis.X, axis.Z)) buried++;
+                    }
+                    Assert.True(buried <= body.Length / 5, $"a log at {log.World.Translation} is under the floor for {buried} of its {body.Length} parts");
+
+                    //Its axes are still a rotation at one scale: the shader turns normals by them
+                    Vector3 up = new(log.World.M21, log.World.M22, log.World.M23), back = new(log.World.M31, log.World.M32, log.World.M33);
+                    Assert.True(MathF.Abs(Vector3.Dot(along, up)) < 1e-3f && Vector3.Distance(Vector3.Cross(along, up) / scale, back) < 1e-3f,
+                        $"a log at {log.World.Translation} is sheared or mirrored");
+
+                    steepest = MathF.Max(steepest, MathF.Abs(along.Y) / scale);
+                    logs++;
+                }
+            }
+
+            Assert.Equal(config.Logs.FineCount, logs);
+            Assert.True(steepest > 0.3f, $"the steepest log climbs {steepest:0.00} of its length: no hill was asked about");
         }
 
         /// <summary>

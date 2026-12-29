@@ -152,11 +152,18 @@ namespace Prazsky.Core.Render
         /// <summary>
         /// Where a wood of <paramref name="config"/> stands, planted on <paramref name="terrainHeight"/> with every kind
         /// split between as many variants as the renderer builds meshes for: the one planting call, so a planting made
-        /// ahead of the renderer (the aurora's, which its snow is drifted round, #963) is the one the renderer draws.
+        /// ahead of the renderer (the aurora's, which its snow is drifted round, #963) is the one the renderer draws. The logs
+        /// planted past every tier's (the daytime forest's, all of them) are laid along the floor as its grid draws it
+        /// (<see cref="ForestScatter.LayLogs"/>, #1439).
         /// </summary>
-        public static ForestScatter Plant(int seed, ForestSceneConfig config, Func<float, float, float> terrainHeight) =>
-            new(seed, config, CONIFER_VARIANTS.Length, BROADLEAF_VARIANTS, ROCK_SHAPES.Length, STUMP_SHAPES.Length,
+        public static ForestScatter Plant(int seed, ForestSceneConfig config, Func<float, float, float> terrainHeight)
+        {
+            var planting = new ForestScatter(seed, config, CONIFER_VARIANTS.Length, BROADLEAF_VARIANTS, ROCK_SHAPES.Length, STUMP_SHAPES.Length,
                 SNAG_SHAPES.Length, LOG_SHAPES.Length, terrainHeight);
+            planting.LayLogs(v => DeadwoodMesh.Body(config.Logs.Length * LOG_SHAPES[v].X, config.Logs.Radius * LOG_SHAPES[v].Y, LOG_SEEDS[v]),
+                (x, z) => TerrainGridCache.DrawnHeight(terrainHeight, ForestBackdrop.FOREST_GRID_N, ForestBackdrop.FOREST_EXTENT, x, z));
+            return planting;
+        }
 
         //The material diffuse the scatter's meshes are built with, and it is 0.8 rather than white on
         //purpose: passing a diffuse tint makes the renderer reduce the material colour to its luminance and

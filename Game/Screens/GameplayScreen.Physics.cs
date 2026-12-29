@@ -113,6 +113,7 @@ namespace BS3D.Screens
             _sceneryShown = Game.SceneryShown;
             _sceneryFine = Game.SceneFineMeshes;
             _sceneryDeadWood = Game.SceneDeadWood;
+            _sceneryPlanting = Game.ScenePlanting;
 
             //What a ball can fall into (#1361) goes with the scene as its ground does
             if (!Game.TryGetSceneWater(out _water)) _water = null;
@@ -146,6 +147,9 @@ namespace BS3D.Screens
         private SceneKind _sceneryScene;
         private bool _sceneryShown, _sceneryFine, _sceneryDeadWood;
 
+        //And the tier's planting by name, for the line that says what changed
+        private string _sceneryPlanting;
+
         //The scene's water (#1361), null where there is none
         private SceneWater _water;
 
@@ -164,9 +168,8 @@ namespace BS3D.Screens
             if (Game.Scene == _sceneryScene && Game.SceneryShown == _sceneryShown && Game.SceneFineMeshes == _sceneryFine
                 && Game.SceneDeadWood == _sceneryDeadWood) return;
 
-            string planting = Game.SceneFineMeshes ? ", High's planting" : Game.SceneDeadWood ? ", Medium's planting" : ", Low's planting";
             Console.WriteLine($"[colliders] the scene is {Game.Scene} now{(Game.SceneryShown ? "" : ", the scenery off")}"
-                + $"{(Game.SceneFineMeshes == _sceneryFine && Game.SceneDeadWood == _sceneryDeadWood ? "" : planting)}: "
+                + $"{(Game.ScenePlanting == _sceneryPlanting ? "" : $", {Game.ScenePlanting}'s planting")}: "
                 + $"{_scenery?.Statics ?? 0} statics of {_sceneryScene}'s outline taken out");
 
             _scenery?.Remove();

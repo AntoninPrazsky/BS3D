@@ -1489,6 +1489,10 @@ namespace BS3D
         /// </summary>
         internal bool SceneDeadWood => _scene == SceneKind.Forest && _sceneRenderer?.ForestDeadWood == true;
 
+        /// <summary>The tier whose planting is drawn, by name, for the <c>[colliders]</c> line: the tier's own whatever scene is up, so
+        /// a change of scene alone does not read as one of tier.</summary>
+        internal string ScenePlanting => SceneFineMeshes ? "High" : _sceneRenderer?.ForestDeadWood == true ? "Medium" : "Low";
+
         /// <summary>
         /// The same of any scene: the benchmark's physics segment hangs a level whose scene is not the one on screen.
         /// <para>

@@ -6,7 +6,7 @@ A tier is one value (`BS3DGame._quality`), one row of `QualityPreset.Presets` an
 
 In three steps of the desktop: `Medium` adds to `Low` the full scene programs, the sun's shadows, the country out to the horizon (the Desert and the Outback have it at `Low` too), tufts and leaves, the meadow's insects and standing flowers, the Forest's snags and logs, the Outback's small red stones, the glass ceiling's refraction, motion blur and window frames; `High` adds supersampling, the fine models and planting, the meadow's grass blades and detailed insects, clouds as volumes, the cities' window reflections and worn metal; `Ultra` adds only a shadow map twice the size and detailed trees farther from the lens.
 
-**Living things and objects are drawn from `Medium` at the latest, in every scene** (the owner's rule, 2026-12-24, #1420): a butterfly, a beetle, a bale or a boulder is a thing a player sees to be missing, so a tier may draw it more simply, and `Medium` does not leave it out. `Low` keeps what it has. `High` adds fineness only: fine models and planting, standing grass, pollen, shafts of light, clouds as volumes, reflections, wear. So a new living thing or object comes with a simple form for `Medium`, as the meadow's insects have. Where `High`'s own mesh is cheap enough, `Medium` draws that one: the Forest's snags and logs and the Outback's small red stones are the same meshes on the two (#1439, `ObjectsFromMediumTests`).
+**Living things and objects are drawn from `Medium` at the latest, in every scene** (the owner's rule, 2026-12-24, #1420): a butterfly, a beetle, a bale or a boulder is a thing a player sees to be missing, so a tier may draw it more simply, and `Medium` does not leave it out. `Low` keeps what it has. `High` adds fineness only: fine models and planting, standing grass, pollen, shafts of light, clouds as volumes, reflections, wear. So a new living thing or object comes with a simple form for `Medium`, as the meadow's insects have. Where `High`'s own mesh is cheap enough, `Medium` draws that one: the Forest's snags and logs and the Outback's small red stones are the same meshes on the two (#1439, `ObjectsFromMediumTests`). The campaign's seven scenes hold to the rule; **one object of the Extras' scenes does not yet**: the Volcano's 170 broadleaves by the village and the river start at `High`, with nothing in their place on `Medium`.
 
 ## The switches
 
@@ -276,7 +276,7 @@ An overcast sky: no cloud volumes on any tier.
 | element | Low | Medium | High | Ultra | decided by |
 |---|---|---|---|---|---|
 | fireflies (400) | yes | yes | yes | yes | `BS3DGame.BeginSceneDraw` |
-| standing snags (16) and fallen logs (26) | no | yes, in the stumps' bark | yes, in bark with relief and moss | as High | `ForestScatter.DeadWoodStands`, `ForestDressing` |
+| standing snags (16) and fallen logs (26) | no | yes, in the stumps' bark | yes, furrowed and mossed | as High | `ForestScatter.DeadWoodStands`, `ForestDressing` |
 | boulders and stumps | smooth, fewer | as Low | broken stone, more | as High | `ForestPasses.Select` |
 | number of trees | 240 | 240 | 640 and 128 young spruces | as High | `ForestPasses.Select` |
 | spruces | stacked cones | stacked cones | boughs with needles | as High | `ForestScatterRenderer.Draw` |
