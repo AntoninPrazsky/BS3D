@@ -57,9 +57,7 @@ namespace BS3D.Tests
 
         private static readonly Lazy<Flight[]> Flights = new(() => Enumerable.Range(0, ROLLS).AsParallel().AsOrdered().SelectMany(roll =>
         {
-            ForestScatter planting = ForestScatterRenderer.Plant(ForestScatterRenderer.DEFAULT_SEED + roll, Forest, (x, z) => TerrainMirror.Forest(x, z, Forest));
-            ForestLampLayout lamps = ForestLampLayout.Plan(Forest, planting);
-            planting.Understorey = ForestUnderstorey.Plant(Forest, planting, lamps, ForestScatterRenderer.DEFAULT_SEED + roll);
+            ForestScatter planting = ForestBackdrop.Plant(ForestScatterRenderer.DEFAULT_SEED + roll, Forest, out ForestLampLayout lamps);
             return new[] { false, true }.Select(fine => new Flight(roll, fine, planting, lamps,
                 ForestIntroShots.Build(planting, Conifers, Broadleaves, Forest, lamps, fine, FIELD_OF_VIEW, new Random(roll))));
         }).ToArray());

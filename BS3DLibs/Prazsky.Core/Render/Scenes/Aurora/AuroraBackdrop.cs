@@ -226,7 +226,7 @@ namespace Prazsky.Core.Render
                 return y;
             }
             planting.SeatRocks(v => ForestScatterRenderer.RockSurface(config.Terrain.Rocks, v), ROCK_SHOWS,
-                (x, z) => LowestDrawn(Drifted, x, z), (x, z) => HighestDrawn(Drifted, x, z));
+                (x, z) => LowestDrawn(Drifted, x, z), (x, z) => HighestDrawn(Drifted, x, z), fine: true);
             return planting;
         }
 
