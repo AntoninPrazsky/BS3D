@@ -20,6 +20,15 @@ Pravidla:
 
 ---
 
+## 2026-12-30 — #1419 Voda má zase zvuk: nahrané žbluňknutí a jedno šplouchnutí za celý pád — desktop (RDT-PC), Claude Code
+
+- Na mainu (`f33bb5ba`), čeká na ucho majitele (stránka „Verdikty 30. 12.“, položka `voda-splouchnuti`; tichem se neuzavírá). `SplashRule` (`Prazsky.BS3D`) dostane každou kuličku ve vodě a odpoví: žbluňknutí, jedno velké šplouchnutí, nebo nic. Cut na Lamp: 177 kuliček za 11,4 s = 13 žbluňknutí + 1 velké, nejvýš 3 hlasy. Běží na hodinách světa (`_livedSeconds`), pauza pád nerozdělí.
+- Pět nahrávek ze Stable Audio (`splash-one-1..4`, `splash-many`), bez syntetické náhrady: chybějící soubor je ticho. B a C jsou v `AI/output/water-splash-1419` (`scripts/put.sh`).
+- ⚠ Render stříhej u samotného zvuku, ne u prvního ťuknutí: žbluňknutí chodilo o 170 ms pozdě a test na „nějaký zvuk na začátku“ to pustil.
+- ⚠ Small-SFX žádej o celé sekundy: 1,6 s dalo 40 renderů šumu ze 40.
+- ⚠ Rychlý `captureaudio` (30 s hry za 15 s) usekl pozdní zvuky, pomalý ne; příčina nedohledaná.
+- Nový `InvariantLinesTests` hlídá vnořený řetězec v invariantním řádku logu.
+
 ## 2026-12-30 — #1456 Les: balvany na Low a Medium leží ve svahu, pařezy mají patu — desktop (RDT-PC), Claude Code
 
 - Na mainu (`f787260c`), čeká na `verdict-eye` (stránka „Verdikty 30. 12.“, položka `les-balvany`). Balvany usazuje `ForestScatter.SeatRocks` (`ROCK_SHOWS` 0,25), pařezy mají `Foot` 1,0. Spodek přes 0,2 nad zemí: balvany 4 430 z 12 000 → 0, pařezy 1 166 ze 7 000 → 0.

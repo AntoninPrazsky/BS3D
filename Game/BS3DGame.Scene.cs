@@ -1463,15 +1463,18 @@ namespace BS3D
         }
 
         /// <summary>
-        /// A ball went into the scene's water (#1361): the ring and the drops, where this path draws them; the Potato path draws none.
-        /// <b>It makes no sound</b>, by the owner's ruling of 2026-12-24: a synthesised splash did not read as one, and a drained
-        /// cluster set it off over and over. A new one is #1419's.
+        /// A ball went into the scene's water (#1361): the ring and the drops, where this path draws them (the Potato path draws none), and
+        /// what is heard of it on every path (#1419, <see cref="BS3D.Audio.ProceduralAudio.PlaySplash"/>): the whole fall is one event, so most balls
+        /// of a big one start nothing.
         /// </summary>
         /// <param name="at">Where it went through the surface.</param>
         /// <param name="speed">How fast it was falling, world units a second.</param>
-        internal void SplashInWater(Vector3 at, float speed)
+        /// <param name="lived">When, on the clock of the world the ball is in, which stands under a pause as the ball does.</param>
+        /// <returns>What was started for it, for the run's log.</returns>
+        internal Prazsky.BS3D.SplashStart SplashInWater(Vector3 at, float speed, float lived)
         {
             if (!PotatoPath) _sceneRenderer?.Splash(_scene, at, speed, _wallClock);
+            return Audio.PlaySplash(at, speed, lived);
         }
 
         /// <summary>

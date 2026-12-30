@@ -180,7 +180,7 @@ namespace Testbed
 
         /// <summary>
         /// The balls that went into the scene's water this frame, each splashing once where it went in: the Game's rule
-        /// (<see cref="WaterEntry"/>) and its picture, without its sound.
+        /// (<see cref="WaterEntry"/>) and its picture. The Testbed has no sound.
         /// </summary>
         private void SplashBalls(List<PhysicsBall> balls, float seconds)
         {
