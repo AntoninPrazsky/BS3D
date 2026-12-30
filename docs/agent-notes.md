@@ -20,6 +20,13 @@ Pravidla:
 
 ---
 
+## 2026-12-30 — #1450 měření pat ve scénách kampaně — desktop (RDT-PC), Claude Code
+
+- Jen měření, kód beze změny, issue zavřené s důkazy. Sedm scén, 200 losů (Neon City 200 měst); tabulky, snímky a měřidlo jsou v `C:/Users/panrd/AI/output/campaign-feet-sweep-1450` (`sweep.md`, kamery snímků v `logs/cameras.md`).
+- Vady podle viditelnosti: Cavern, hlavy sloupů a kořeny krápníků končí ve vzduchu pod klenbou, vidět při hře (#1451); Cavern, stalagmity mimo skálu (#1452); Cavern na Potato, krystaly nad jezerem (#1455, `parked`); Aurora, balvany a pařezy až o 2,37 (#1453); Meadow a Mountains, kameny na svahu (#1454). Desert, Big Top, Neon City a pořadí kreslení vody jsou v pořádku.
+- ⚠ Patu na svahu měřit po celém okraji. Měřidlo nesmí při chybějící nakreslené zemi potichu vrátit přesnou výšku. Schválně rozbitý vstup musí rozbít každý měřený druh, ne jen některé. Samotné `RestHeight` by v Auroře schovalo 355 z 12 000 balvanů pod sníh.
+- Otevřené: opravy #1451 až #1454; Forest sází stejnou funkcí jako Aurora a změřený není (#1453); světla Big Topu jsou svítící koule bez lampy, otázka na majitele.
+
 ## 2026-12-30 — #1448 Tropy: kameny u vody se kreslí před lagunou — desktop (RDT-PC), Claude Code
 
 - Na mainu (`5dd71bb5`), issue zavřené s důkazy. Kameny i s mechem se kreslí před vodou spolu s naplaveným dřevem (`TropicalBackdrop.DrawAtTheWaterline`): kolem kamene je hladina a pata prosvítá pod ní. Osázení, kolize ani stíny se nezměnily.
