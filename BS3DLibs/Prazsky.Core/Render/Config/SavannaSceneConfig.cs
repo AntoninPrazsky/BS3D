@@ -150,7 +150,8 @@ namespace Prazsky.Core.Render
         /// and the desert's amber. ⚠ They are the sky's, not the ground's as the other scenes' are: four times the light over open sky
         /// and through the glass that falls on a solid thing, because what the light has round a wall of balls is sky, and because
         /// a ball it falls on goes pale. Balloon opens with gaps in its wall and the light runs through them onto a corner of
-        /// blue and teal balls: at a <c>Strength</c> of 0.6 their colour was gone, at this they keep it.
+        /// blue and teal balls: at a <c>Strength</c> of 0.6 five of them lose more than half of their
+        /// saturation, at this none does.
         /// </summary>
         public SunShaftConfig Shafts { get; set; } = new() { Strength = 0.25f, Tint = new(1f, 0.8f, 0.48f), SkyShare = 4f };
 
