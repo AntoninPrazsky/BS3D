@@ -20,6 +20,15 @@ Pravidla:
 
 ---
 
+## 2026-12-30 — #1451 #1452 Jeskyně: konce krápníků, sloupů a stalagmitů ve skále — desktop (RDT-PC), Claude Code
+
+- Na mainu (`a3734990`). Kořeny krápníků, hlavy sloupů a paty stalagmitů pokračují do skály, dokud v ní není celý koncový kruh, na síti každé kvality (`CavernChamber.SeatFormations`, `CavernDrawnRock`). Ve 200 jeskyních trčelo o víc než 0,5 celkem 667 z 1 000 hlav; teď nic. 195 stalagmitů nad nekresleným dnem je pryč. Zbytek jeskyně je bit po bitu stejný.
+- #1452 zavřeno s důkazy. #1451 čeká na oko (`verdict-eye`): kořen pod převisem se obloukem stáčí do stěny.
+- Poučení z revize: ptát se jen vrcholů kruhu nestačí, skála mezi nimi vystoupí až o 2; a rovně nahoru od převisu je vzduch, z pahýlu byla tyč 36 jednotek.
+- `Length` a `Root` zůstávají vylosované, přidaná část je v `Carry` a `Turn`.
+- Paty sloupů se neusazují: jsou 10 až 31 pod hladinou (#1450 je vedlo jako v pořádku).
+- Stránka „Verdikty 30. 12.“ (osobní účet): #1453, #1451, znovu #1405, #1421, #1423, #1444.
+
 ## 2026-12-30 — #1453 Aurora: balvany a pařezy sedí ve sněhu celým okrajem — desktop (RDT-PC), Claude Code
 
 - Na mainu (`3093ad6f`), čeká na oko majitele (`verdict-eye`). Ve 200 výsadbách trčelo nad sníh o víc než 0,2 celkem 4 576 z 12 000 balvanů (nejhorší 2,40) a 1 376 ze 7 000 pařezů; teď žádný. Zbytek lesa má stejný otisk.
