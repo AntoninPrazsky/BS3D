@@ -67,8 +67,8 @@ namespace Prazsky.Core.Render
             BuildRings(graphicsDevice, out _ringVertices, out _ringIndices);
         }
 
-        /// <summary>Lays the rings on the water of <paramref name="surface"/>, right after it is drawn and before anything stands in
-        /// front of it.</summary>
+        /// <summary>Lays the rings on the water of <paramref name="surface"/>, right after it is drawn and before
+        /// what is drawn over it. A thing drawn before the water hides by its depth what of a ring is behind it.</summary>
         /// <param name="surface">The water's waves, or null for water that lies still.</param>
         /// <param name="ringHole">The radius of the hole cut out of the water round the island, and the pool's inside it.</param>
         public void DrawRings(in SceneFrame frame, WaterSplashes splashes, SeaSurface surface, Vector2 ringHole)
