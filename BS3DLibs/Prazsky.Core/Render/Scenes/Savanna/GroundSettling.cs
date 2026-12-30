@@ -76,15 +76,15 @@ namespace Prazsky.Core.Render
 
         /// <summary>
         /// Seats a stone with a flat underside on sloping ground (#1453), so that its whole rim is in the ground and the stone is
-        /// not: it keeps its spot, its turn and its size and is <b>tilted to the slope</b> under it, the lean it was planted with kept as a lean
+        /// not: it keeps its spot, its turn and its width and is <b>tilted to the slope</b> under it, the lean it was planted with kept as a lean
         /// from the slope's own normal, and only then let down until no part of its rim is over the ground. ⚠ Let down alone (<see cref="RestHeight"/>)
         /// a wide stone goes under with its rim: of the aurora's 12,000 boulders in 200 plantings, 355 had nothing left over the snow.
         /// <para>
         /// It shows what it showed as it was planted, up to its own height (more than that was the gap under it), and
         /// <paramref name="least"/> at the least. Where it would show less it is raised as far as its rim lets it, then
         /// leans less, and what is still missing it is grown taller by where it stands, along its own axis alone. ⚠ Its own Y is then the longer of the
-        /// matrix's rows, so its size is read off the X row and its reach off both; the shader turns its normals by the matrix as they are,
-        /// which on a stone grown by a tenth is not to be seen.
+        /// matrix's rows, so its size is read off the X row and its reach off both. The instanced shader lights it as the shape it is, however far it
+        /// is grown (<c>NormalToWorld</c>, by the matrix's cofactors); a shader that turns a normal by the matrix itself, as <c>Palm.fx</c> does, would not.
         /// </para>
         /// </summary>
         /// <param name="planted">Where it was planted: a scale, a turn, a lean and a spot.</param>

@@ -512,7 +512,8 @@ namespace Prazsky.Core.Render
         /// <summary>
         /// A cylinder standing in an instance's own frame: about its local Y from <paramref name="bottom"/> to
         /// <paramref name="top"/> with <paramref name="radius"/>, all in the mesh's units, carried into the world by the
-        /// instance's matrix (a uniform scale, a rotation and a translation, as every planting's is).
+        /// instance's matrix: a rotation, a translation and a scale that is one across X and Z. Its Y may be longer (an aurora
+        /// boulder grown taller, <see cref="GroundSettling.SeatStone"/>), so the height comes through the matrix and the radius off the X row.
         /// </summary>
         public static SolidCylinder Standing(in Matrix world, float bottom, float top, float radius, float offsetX = 0f, float offsetZ = 0f)
         {

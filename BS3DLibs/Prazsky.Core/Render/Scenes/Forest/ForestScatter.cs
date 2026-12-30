@@ -115,10 +115,9 @@ namespace Prazsky.Core.Render
             float y = ground - (0.15f + lean * 0.9f) * scale;
 
             //Scale, then yaw about the axis, then lean the axis over, then translate: the mesh's base
-            //sits at Y=0, so translating by the terrain height plants it on the ground. The lean is a
-            //rotation, so it leaves the normals correct — a non-uniform scale would not (the shader
-            //transforms normals by the world matrix itself, with no inverse transpose), which is why the
-            //variety in proportions comes from the caller's mesh variants rather than from stretching.
+            //sits at Y=0, so translating by the terrain height plants it on the ground. One scale for every
+            //axis: the variety in proportions comes from the caller's mesh variants rather than from stretching,
+            //and what reads a planting's size takes it off the X row.
             return Matrix.CreateScale(scale)
                 * Matrix.CreateRotationY(yaw)
                 * Matrix.CreateFromAxisAngle(new Vector3(MathF.Cos(leanAzimuth), 0f, MathF.Sin(leanAzimuth)), lean)
@@ -328,7 +327,7 @@ namespace Prazsky.Core.Render
 
         /// <summary>
         /// Seats every boulder, at whatever tier it is drawn, in the ground under it by <see cref="GroundSettling.SeatStone"/>
-        /// (#1453): it keeps its spot, its turn and its size. No roll is drawn, so nothing else of the planting moves. ⚠ Before
+        /// (#1453): it keeps its spot, its turn and its width. No roll is drawn, so nothing else of the planting moves. ⚠ Before
         /// anything else reads the boulders, as <see cref="LayLogs"/>. The aurora's only: the daytime forest's boulders stand as they are planted, since
         /// High draws them as other stones (<see cref="ForestDressing"/>) and its lamps are placed by them.
         /// </summary>

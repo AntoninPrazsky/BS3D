@@ -9,8 +9,7 @@ namespace Prazsky.Core.Render
     /// sections, a satellite dish at two elevations with the neon ring its rim wears in the neon city, a pole
     /// of three 5G sector panels, and an air-conditioning unit. Every one stands on <b>y = 0</b> — the roof —
     /// with its own up along +Y, so <see cref="CityRooftops"/> places one with a yaw, a uniform scale and a
-    /// translation and nothing else (a uniform scale keeps the normals right under the shared shader, which
-    /// transforms them by the world matrix with no inverse transpose).
+    /// translation and nothing else.
     /// <para>
     /// <b>Proportions follow the references #441 rendered for this issue</b> — the lattice tower, the dish on
     /// its post with a feed arm at the focus, the three rectangular panels round a pole — simplified to what

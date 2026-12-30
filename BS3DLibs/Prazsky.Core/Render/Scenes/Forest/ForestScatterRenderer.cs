@@ -26,9 +26,9 @@ namespace Prazsky.Core.Render
     /// <b>Each kind is built at several sets of proportions AND its own structural seed</b>, and the scatter
     /// splits its instances between them. One mesh per kind is what makes a grove read as one tree stamped out
     /// fifty times — a uniform scale and a yaw do not change a silhouette, and the silhouette is what the eye
-    /// counts. The variety is in the <b>mesh</b> rather than in a per-instance stretch because the shader
-    /// transforms normals by the world matrix itself, with no inverse transpose, so a non-uniform scale would
-    /// shade a squashed tree as though it were still the shape it was authored at. The seed rolls what
+    /// counts. The variety is in the <b>mesh</b> rather than in a per-instance stretch, which would only give one
+    /// silhouette squashed; the shader would shade one correctly (<c>NormalToWorld</c>, #569), and the one instance that
+    /// is not scaled evenly is an aurora boulder grown taller (<see cref="GroundSettling.SeatStone"/>). The seed rolls what
     /// proportions cannot: the spruce's tier layout, the broadleaf's leaf lobes, every part's wobble phase
     /// (see <see cref="TreeMesh"/>) — proportions alone made three copies of one tree at three sizes, and the
     /// eye caught it. Six spruces, four broadleaves, three boulders and two stumps: some two dozen instanced
@@ -143,6 +143,13 @@ namespace Prazsky.Core.Render
 
         /// <summary>The two stumps' proportions against <see cref="ForestStumpConfig.Radius"/> and <c>Height</c> (X radius, Y height).</summary>
         public static readonly Vector2[] STUMP_SHAPES = { new(1f, 1f), new(1.3f, 0.55f) };
+
+        /// <summary>Where each stump starts in the lathe's wobble (<see cref="StumpMesh"/>), indexed as <see cref="STUMP_SHAPES"/>.</summary>
+        private static readonly float[] STUMP_PHASES = { 0f, 3.3f };
+
+        /// <summary>What stump <paramref name="variant"/>'s mesh is built from, and what a test asks its rim of (<see cref="StumpMesh.Rim"/>).</summary>
+        internal static StumpMesh.Shape StumpShape(ForestStumpConfig stumps, int variant) => new(stumps.Radius * STUMP_SHAPES[variant].X,
+            stumps.Height * STUMP_SHAPES[variant].Y, STUMP_PHASES[variant], stumps.Foot);
 
         /// <summary>The three snags' proportions against <see cref="ForestDeadwoodConfig.Length"/> and <c>Radius</c> (X length, Y radius).</summary>
         public static readonly Vector2[] SNAG_SHAPES = { new(1f, 1f), new(1.3f, 1.1f), new(0.65f, 0.95f) };
@@ -708,11 +715,8 @@ namespace Prazsky.Core.Render
                 _rockMeshes[v] = new RockMesh(_device, config.Rocks.Radius * ROCK_SHAPES[v].X, config.Rocks.Height * ROCK_SHAPES[v].Y,
                     irregularityPhase: ROCK_PHASES[v]);
 
-            _stumpMeshes = new[]
-            {
-                new StumpMesh(_device, config.Stumps.Radius * STUMP_SHAPES[0].X, config.Stumps.Height * STUMP_SHAPES[0].Y, foot: config.Stumps.Foot),
-                new StumpMesh(_device, config.Stumps.Radius * STUMP_SHAPES[1].X, config.Stumps.Height * STUMP_SHAPES[1].Y, irregularityPhase: 3.3f, foot: config.Stumps.Foot)
-            };
+            _stumpMeshes = new StumpMesh[STUMP_SHAPES.Length];
+            for (int v = 0; v < _stumpMeshes.Length; v++) _stumpMeshes[v] = new StumpMesh(_device, StumpShape(config.Stumps, v));
 
             //Three snags and two logs: a snag is one bent trunk and its stubs, and it is the stubs' layout and
             //the lean the scatter gives it that tell one from another, so fewer variants than the spruces need.

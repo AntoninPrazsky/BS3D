@@ -14,6 +14,7 @@ namespace BS3D.Tests
     public class GroundSettlingTests
     {
         private static Func<float, float, float> Slope(float rise) => (x, z) => rise * x + 0.3f * rise * z;
+        private static Vector3 Normal(float rise) => Vector3.Normalize(new Vector3(-rise, 1f, -0.3f * rise));
 
         private static readonly Func<float, float, float> ROLLING = (x, z) => 2.2f * MathF.Sin(x * 0.11f + 0.4f) * MathF.Cos(z * 0.07f) + 0.9f * MathF.Sin(z * 0.21f + x * 0.05f);
 
@@ -75,16 +76,18 @@ namespace BS3D.Tests
         }
 
         /// <summary>
-        /// A stone that must not go under with its rim (#1453): on a slope and on rolling ground its whole rim is under, it shows its least,
-        /// and it has its spot and its size. As it was planted it hangs and the same stone let down alone goes under, which the test asks too.
+        /// A stone that must not go under with its rim (#1453): on a slope and on rolling ground its whole rim is under, it shows its least
+        /// and what it showed as it was planted, up to its own height, and it has its spot and its width. On a plane, a stone planted upright stands along
+        /// the plane's own normal and is not grown by more than its rim is buried. As it was planted it hangs and the same stone let down alone goes under, which the test asks too.
         /// </summary>
         [Fact]
         public void ASeatedStoneHasItsRimInTheGroundAndIsNotUnderIt()
         {
-            const float LEAST = 0.25f;
-            Vector3[] stone = RockMesh.Surface(1.4f, 0.5f, irregularityPhase: 2.1f), rim = Array.FindAll(stone, point => point.Y == 0f);
+            const float LEAST = 0.25f, HEIGHT = 0.5f;
+            Vector3[] stone = RockMesh.Surface(1.4f, HEIGHT, irregularityPhase: 2.1f), rim = Array.FindAll(stone, point => point.Y == 0f);
             int hung = 0, under = 0;
-            foreach (Func<float, float, float> ground in new[] { Slope(0f), Slope(0.3f), Slope(0.7f), ROLLING })
+            foreach ((Func<float, float, float> ground, Vector3? normal) in new (Func<float, float, float>, Vector3?)[]
+                { (Slope(0f), Vector3.Up), (Slope(0.3f), Normal(0.3f)), (Slope(0.7f), Normal(0.7f)), (ROLLING, null) })
                 foreach (float lean in new[] { 0f, 0.2f, 0.35f })
                     for (float yaw = 0f; yaw < 6f; yaw += 0.7f)
                     {
@@ -98,6 +101,16 @@ namespace BS3D.Tests
                         Assert.True(shows > LEAST - 0.001f, $"lean {lean}, yaw {yaw}: the stone shows {shows:0.000}");
                         Assert.Equal((X, Z), (seated.M41, seated.M43));
                         Assert.Equal(SCALE, seated.Right.Length(), 4);
+
+                        float showed = MathF.Min(HEIGHT * SCALE, GroundSettling.Shows(planted, stone, ground));
+                        Assert.True(shows > showed - 0.001f, $"lean {lean}, yaw {yaw}: the stone shows {shows:0.000} and showed {showed:0.000}");
+                        if (normal is Vector3 square && lean == 0f)
+                        {
+                            float off = MathHelper.ToDegrees(MathF.Acos(MathF.Min(1f, Vector3.Dot(square, Vector3.Normalize(seated.Up)))));
+                            Assert.True(off < 1f, $"yaw {yaw}: the stone stands {off:0.0} degrees off the slope's normal");
+                            //What its rim's burial takes from it is the most it may be grown by
+                            Assert.InRange(seated.Up.Length(), SCALE - 1e-4f, SCALE * 1.02f);
+                        }
 
                         float hangs = GroundSettling.Shows(planted, rim, ground);
                         if (hangs > 0.05f) hung++;

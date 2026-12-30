@@ -22,7 +22,8 @@ namespace BS3D.Tests
     /// <item>Nor does one hang over the coarse grid, which draws the snow past the fine one's edge, from any bearing of a ring round the
     /// island, in 24 plantings. Seen to fail with the logs laid on the fine grid alone.</item>
     /// <item>Every boulder and every stump of 24 plantings has the whole rim of its underside in the snow, on either grid, and every boulder
-    /// shows <see cref="AuroraBackdrop.ROCK_SHOWS"/> over it and stands where, and as large as, it was planted (#1453). The planting before its
+    /// shows <see cref="AuroraBackdrop.ROCK_SHOWS"/> over it and what it showed as it was planted, up to its own height, and stands where, and as wide as,
+    /// it was planted (#1453). The planting before its
     /// boulders are seated, and a stump without its foot, are asked the same in the same test and have to fail it.</item>
     /// <item>Nor does a boulder go under the snow heaped at its foot, in 12 plantings. Seen to fail with
     /// <see cref="AuroraCollars.ROCK_HEAPED"/> at 9 (the heap by the stone's own height alone).</item>
@@ -203,12 +204,15 @@ namespace BS3D.Tests
                 {
                     Vector3[] stone = ForestScatterRenderer.RockSurface(rocks, v);
                     Vector3[] rim = Array.FindAll(stone, point => point.Y == 0f);
+                    float own = stone.Max(point => point.Y);
                     for (int i = 0; i < wood.Rocks[v].Length; i++)
                     {
                         Matrix world = wood.Rocks[v][i].World, before = planted.Rocks[v][i].World;
                         float over = RimOver(world, rim, Lowest), shows = GroundSettling.Shows(world, stone, Highest);
                         Assert.True(over <= 0f, FormattableString.Invariant($"planting {roll}: the rim of the boulder at {world.Translation} stands {over:0.00} over the snow"));
                         Assert.True(shows > AuroraBackdrop.ROCK_SHOWS - 0.005f, FormattableString.Invariant($"planting {roll}: the boulder at {world.Translation} shows {shows:0.00}"));
+                        float showed = MathF.Min(own * Scale(before), GroundSettling.Shows(before, stone, Highest));
+                        Assert.True(shows > showed - 0.005f, FormattableString.Invariant($"planting {roll}: the boulder at {world.Translation} shows {shows:0.00} and showed {showed:0.00}"));
 
                         Assert.Equal((before.M41, before.M43), (world.M41, world.M43));
                         Assert.Equal(Scale(before), Scale(world), 4);
@@ -222,13 +226,14 @@ namespace BS3D.Tests
 
                 for (int v = 0; v < wood.Stumps.Length; v++)
                 {
-                    //A tenth more than its radius: the bark's wobble
-                    float radius = stumps.Radius * ForestScatterRenderer.STUMP_SHAPES[v].X * 1.1f;
+                    //The edge of the mesh's own underside, and of the same stump without its foot
+                    StumpMesh.Shape shape = ForestScatterRenderer.StumpShape(stumps, v);
+                    Vector3[] foot = StumpMesh.Rim(shape), flat = StumpMesh.Rim(shape with { Foot = 0f });
                     foreach (ModelInstance stump in wood.Stumps[v])
                     {
-                        float over = RimOver(stump.World, Round(radius, -stumps.Foot), Lowest);
+                        float over = RimOver(stump.World, foot, Lowest);
                         Assert.True(over < 0f, FormattableString.Invariant($"planting {roll}: the foot of the stump at {stump.World.Translation} stands {over:0.00} over the snow"));
-                        if (RimOver(stump.World, Round(radius, 0f), Lowest) > 0.05f) footless++;
+                        if (RimOver(stump.World, flat, Lowest) > 0.05f) footless++;
                         cut++;
                     }
                 }
@@ -275,10 +280,6 @@ namespace BS3D.Tests
             }
             Assert.Equal(PLANTINGS * Config.Terrain.Rocks.Count, seen);
         }
-
-        private static Vector3[] Round(float radius, float y) =>
-            Enumerable.Range(0, 16)
-            .Select(k => new Vector3(radius * MathF.Cos(k * MathHelper.TwoPi / 16), y, radius * MathF.Sin(k * MathHelper.TwoPi / 16))).ToArray();
 
         //How far the highest part of a rim stands over the ground, asked at five places along each of its sides
         private static float RimOver(Matrix world, Vector3[] rim, Func<float, float, float> ground)
