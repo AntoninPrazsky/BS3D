@@ -42,6 +42,8 @@
 //The sun's cast shadows (#471): a palm stands in the shadow of the palm beside it, and throws its own
 //across the sand - the acacia's arrangement again, ShadowCaster technique at the bottom included.
 #include "Shadows.fxh"
+//A normal through an instance's matrix whatever its scale: a waterline rock seated in the sand may be grown taller alone (#1449).
+#include "CofactorNormal.fxh"
 
 float4x4 View;
 float4x4 Projection;
@@ -135,12 +137,10 @@ PalmVertexOutput PalmVS(PalmVertexInput input)
 
     output.WorldPosition = worldPosition.xyz;
     output.Position = mul(mul(worldPosition, View), Projection);
-    //The instance transform is rotation + uniform scale + translation, so the plain matrix rotates the
-    //normal (a uniform scale leaves it only needing a re-normalize). The sway's small horizontal
-    //offset is not un-rotated into the normal - at a fraction of a frond's length the lighting error
-    //is beneath notice, and the alternative is re-deriving a normal per vertex for a wind that barely
-    //tilts it.
-    output.WorldNormal = normalize(mul(input.Normal, (float3x3)world));
+    //By the matrix's cofactors, which a rock grown taller needs. The sway's small horizontal offset is not un-rotated into the
+    //normal - at a fraction of a frond's length the lighting error is beneath notice, and the alternative is re-deriving a
+    //normal per vertex for a wind that barely tilts it.
+    output.WorldNormal = CofactorNormal(input.Normal, input.World1.xyz, input.World2.xyz, input.World3.xyz);
     output.Surface = input.Sway;
 
     return output;
