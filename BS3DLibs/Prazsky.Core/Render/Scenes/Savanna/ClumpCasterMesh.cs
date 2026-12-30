@@ -1,0 +1,102 @@
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using System;
+using System.Collections.Generic;
+
+namespace Prazsky.Core.Render
+{
+    /// <summary>
+    /// <b>What a savanna treeline mass casts into the sun's map</b> (#1435): the clumps of the shrub it is drawn as near the lens
+    /// (<see cref="MeadowShrubMesh.Clumps"/>), each broken into <see cref="BLOBS"/> small octahedra, and never drawn on the screen. The
+    /// one caster of a mass on every tier that has a map and at every distance, whether the lens sees its dome or its shrub
+    /// (<see cref="SavannaScatter.CastersFor"/>), so nothing on the ground changes the frame a mass crosses its swap's radius.
+    /// <para>
+    /// <b>Why neither of the two meshes a mass is drawn as.</b> Its <b>dome</b> is one smooth solid: under the savanna's sun, 17 degrees up,
+    /// its shadow is over three times as long as it is high and runs down the hillside at the lens as a flat slab with straight sides and
+    /// rounded corners, with nothing standing by it that a player could read it off. The <b>leaf cards</b> of its shrub throw the right
+    /// shadow, clumps with the light between them, and are the dearest thing in the map: a thousand cards a mass, each texel of each cut
+    /// by the leaf's mask, over an 8192 map with no depth test. These octahedra throw the cards' shadow as far as a texel of the map can
+    /// tell, through the solid caster's program, which cuts nothing.
+    /// </para>
+    /// </summary>
+    internal sealed class ClumpCasterMesh : UploadedMesh
+    {
+        /// <summary>
+        /// How many octahedra stand for a clump. Fewer and bigger, their flat sides show at the shadow's far end, where a clump lies
+        /// alone on the grass (at 4 a clump the ends photographed as torn paper); more cost triangles nothing on the ground shows.
+        /// </summary>
+        internal const int BLOBS = 10;
+
+        //An octahedron's middle radius against its clump's, the share of it the roll moves it by either way, and how far from the clump's
+        //centre they stand. Together the light a mass lets through: ClumpCasterTests holds it between a lace and a slab
+        private const float BLOB_SIZE = 0.28f, BLOB_ROLL = 0.25f, BLOB_REACH = 0.75f;
+
+        //A clump is a spray flattened to this of its width (MeadowTreeMesh.AddSpray's half-height, as MeadowShrubMesh asks for it)
+        private const float CLUMP_FLATTEN = 0.8f;
+
+        public ClumpCasterMesh(GraphicsDevice device, IReadOnlyList<(Vector3 Centre, float Radius)> clumps, int seed)
+            : this(device, Build(clumps, seed))
+        {
+        }
+
+        private ClumpCasterMesh(GraphicsDevice device, (List<VertexPositionNormalTexture> Vertices, List<short> Indices, BoundingSphere Bounds) built)
+            : base(device, built.Vertices, built.Indices, built.Bounds)
+        {
+        }
+
+        /// <summary>The caster as lists, with no device: what the constructor uploads and what a test reads. The octahedra of a clump are
+        /// laid over a sphere of <see cref="BLOB_REACH"/> of its radius, evenly from its top to its foot at rolled bearings, each at a rolled
+        /// size and turn. Wound clockwise seen from outside, as every procedural mesh is, though the caster's pass culls nothing.</summary>
+        internal static (List<VertexPositionNormalTexture> Vertices, List<short> Indices, BoundingSphere Bounds) Build(
+            IReadOnlyList<(Vector3 Centre, float Radius)> clumps, int seed)
+        {
+            var vertices = new List<VertexPositionNormalTexture>(clumps.Count * BLOBS * 6);
+            var indices = new List<short>(clumps.Count * BLOBS * 24);
+            var rng = new Random(seed);
+            Span<Vector3> corners = stackalloc Vector3[6];
+
+            foreach ((Vector3 centre, float radius) in clumps)
+                for (int b = 0; b < BLOBS; b++)
+                {
+                    float y = 1f - 2f * (b + 0.5f) / BLOBS, ring = MathF.Sqrt(1f - y * y), a = (float)rng.NextDouble() * MathHelper.TwoPi;
+                    Vector3 at = centre + new Vector3(MathF.Cos(a) * ring, y * CLUMP_FLATTEN, MathF.Sin(a) * ring) * (radius * BLOB_REACH);
+                    float size = radius * BLOB_SIZE * (1f - BLOB_ROLL + 2f * BLOB_ROLL * (float)rng.NextDouble());
+                    Matrix turn = Matrix.CreateFromYawPitchRoll((float)rng.NextDouble() * MathHelper.TwoPi, (float)rng.NextDouble() * MathHelper.TwoPi,
+                        (float)rng.NextDouble() * MathHelper.TwoPi);
+
+                    //Three axes, each corner opposite the next: a face takes one corner of each axis
+                    corners[0] = turn.Right; corners[1] = turn.Left;
+                    corners[2] = turn.Up; corners[3] = turn.Down;
+                    corners[4] = turn.Backward; corners[5] = turn.Forward;
+                    int first = vertices.Count;
+                    foreach (Vector3 corner in corners) vertices.Add(new VertexPositionNormalTexture(at + corner * size, corner, Vector2.Zero));
+                    for (int face = 0; face < 8; face++)
+                    {
+                        int x = face & 1, up = 2 + (face >> 1 & 1), z = 4 + (face >> 2 & 1);
+                        //An odd number of the corners on their axes' far ends mirrors the face, so its order turns about
+                        bool mirrored = ((face & 1) + (face >> 1 & 1) + (face >> 2 & 1)) % 2 == 1;
+                        indices.Add((short)(first + x));
+                        indices.Add((short)(first + (mirrored ? up : z)));
+                        indices.Add((short)(first + (mirrored ? z : up)));
+                    }
+                }
+
+            BoundingSphere bounds = vertices.Count == 0 ? default : Bounds(vertices);
+            return (vertices, indices, bounds);
+        }
+
+        private static BoundingSphere Bounds(List<VertexPositionNormalTexture> vertices)
+        {
+            Vector3 low = vertices[0].Position, high = low;
+            foreach (VertexPositionNormalTexture v in vertices)
+            {
+                low = Vector3.Min(low, v.Position);
+                high = Vector3.Max(high, v.Position);
+            }
+            Vector3 middle = (low + high) * 0.5f;
+            float radius = 0f;
+            foreach (VertexPositionNormalTexture v in vertices) radius = MathF.Max(radius, Vector3.Distance(v.Position, middle));
+            return new BoundingSphere(middle, radius);
+        }
+    }
+}

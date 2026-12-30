@@ -615,7 +615,7 @@ namespace Prazsky.Core.Render
             bool fine = Services.FineMeshes;
 
             //The scrub and the treeline as shrubs near the lens and domes beyond it, on High and Ultra (#1195)
-            if (fine) SelectSwaps(frame.Camera.View * frame.Camera.Projection, frame.Camera.Position);
+            if (fine) SelectSwaps(frame.Camera.View * frame.Camera.Projection, frame.Camera.Position, casting: false);
 
             //The leaf cards' depth before anything is shaded, on the tiers that supersample (#1299, as PlantPass lays it)
             bool laid = _acaciaPrograms.LaysLeaves(Services);
@@ -692,13 +692,15 @@ namespace Prazsky.Core.Render
         /// <summary>
         /// Splits every swap of the plain (#1195, <see cref="SavannaScatter.Swaps"/>) for one pass: the plants
         /// <paramref name="viewProjection"/>'s frustum meets, shrubs within the tier's radius of <paramref name="lens"/> and domes
-        /// beyond. The camera's pass and the sun's of one frame are handed the same lens, so a plant casts what it is drawn as.
+        /// beyond. The camera's pass and the sun's of one frame are handed the same lens, so a plant casts what it is drawn as; the
+        /// sun's (<paramref name="casting"/>) leaves alone the swaps that cast something else (<see cref="ScatterSwap.CastsAsDrawn"/>).
         /// </summary>
-        private void SelectSwaps(in Matrix viewProjection, Vector3 lens)
+        private void SelectSwaps(in Matrix viewProjection, Vector3 lens, bool casting)
         {
             _swapFrustum.Matrix = viewProjection;
             ScatterSwap[] swaps = _savannaScatter.Swaps;
-            for (int s = 0; s < swaps.Length; s++) swaps[s].Select(_swapFrustum, lens, swaps[s].RadiusFor(Services.FarDetail));
+            for (int s = 0; s < swaps.Length; s++)
+                if (!casting || swaps[s].CastsAsDrawn) swaps[s].Select(_swapFrustum, lens, swaps[s].RadiusFor(Services.FarDetail));
         }
 
         /// <summary>What a pass draws of <paramref name="bucket"/>: its own instances, or on High and Ultra (<paramref name="fine"/>)
@@ -947,7 +949,7 @@ namespace Prazsky.Core.Render
         public override bool HasShadowCasters => true;
 
         /// <summary>
-        /// The savanna's own casters (#469): every bucket of the scatter and the ring of hearth stones,
+        /// The savanna's own casters (#469): the scatter's (<see cref="SavannaScatter.CastersFor"/>) and the ring of hearth stones,
         /// through <c>Acacia.fx</c>'s <c>ShadowCaster</c> technique. Puts the main technique back on the way
         /// out, the way <see cref="InstancedModelRenderer.DrawDepth(Matrix, ModelInstance[], int)"/> does.
         /// </summary>
@@ -957,21 +959,18 @@ namespace Prazsky.Core.Render
 
             _acaciaEffect.Parameters["ShadowViewProjection"].SetValue(shadowViewProjection);
 
-            ScatterBucket[] buckets = _savannaScatter.Buckets;
+            //The map exists only at scene detail, so the plate crowns never cast into it and the leaf sprays
+            //do, their leaflets cut out here as on screen (#610) — the dapple under a tree is the leaves'.
+            //One wood a tree, the tier's (#758), and a treeline mass its clumps on every tier (#1435)
             bool fine = Services.FineMeshes;
+            ScatterBucket[] casters = _savannaScatter.CastersFor(fine);
 
             //The swaps split by the map's box and by the frame's lens, the one the camera's pass splits by (#1195)
-            if (fine) SelectSwaps(shadowViewProjection, Services.ShadowLens);
+            if (fine) SelectSwaps(shadowViewProjection, Services.ShadowLens, casting: true);
 
-            for (int b = 0; b < buckets.Length; b++)
+            for (int b = 0; b < casters.Length; b++)
             {
-                ScatterBucket bucket = buckets[b];
-
-                //The map exists only at scene detail, so the plate crowns never cast into it and the leaf sprays
-                //do, their leaflets cut out here as on screen (#610) — the dapple under a tree is the leaves'.
-                //One wood a tree, the tier's (#758)
-                if (!bucket.CastsShadow) continue;
-                if (bucket.FineMeshes is bool meshes && meshes != fine) continue;
+                ScatterBucket bucket = casters[b];
                 (VertexBuffer instances, int count) = Drawn(bucket, fine);
                 if (count == 0) continue;
                 _acaciaLeavesParam.SetValue(bucket.Leaves);
