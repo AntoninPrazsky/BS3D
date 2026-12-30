@@ -365,11 +365,13 @@ namespace BS3D.Screens
 
         private float _physicsAccumulator;
 
-        //The air wind= hangs this level in, None in every player's session (#1427), and the play clock it gusts on (#95). The
-        //clock counts fixed steps, so it stops with the world under a pause and a retry meets the same gusts in the same order;
-        //both are set in BuildPhysicsWorld.
+        //The seconds this level's world has lived: it counts fixed steps from zero with each world (BuildPhysicsWorld), so it stops
+        //with the world under a pause. The wind gusts on it (#95), a retry meeting the same gusts in the same order, and the balls
+        //going into water are heard on it (#1419), a cut paused in mid-fall staying one splash.
+        private float _livedSeconds;
+
+        //The air wind= hangs this level in, None in every player's session (#1427); set in BuildPhysicsWorld
         private Prazsky.BS3D.Physics.WindField _wind;
-        private float _windClock;
 
         //Simulated seconds the last StepPhysics actually ran: whole steps, at most PHYSICS_MAX_STEPS_PER_FRAME of
         //them. Below 30 FPS that is less than the frame's elapsed, and the rules that judge the simulation read
