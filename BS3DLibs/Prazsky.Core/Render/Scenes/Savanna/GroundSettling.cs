@@ -17,8 +17,8 @@ namespace Prazsky.Core.Render
     /// the slope and the lean it was given; <see cref="LayLog"/> lays a stick along the ground, pitched to the slope under it
     /// and sunk, instead of level at the height of its middle. <see cref="LayAlong"/> is the one that takes the log's own body, bend
     /// and all, and the slope across it too: the forest's and the aurora's logs and the tropical beach's driftwood lie by it.
-    /// <see cref="SeatStone"/> seats a stone that must not go under with its rim: the aurora's boulders, the meadow's stones and those of
-    /// the banks <see cref="IslandBermPlanting"/> plants. Pure
+    /// <see cref="SeatStone"/> seats a stone that must not go under with its rim: the aurora's boulders, the meadow's stones, the
+    /// tropical waterline's rocks and the stones of the banks <see cref="IslandBermPlanting"/> plants. Pure
     /// functions of a ground height, so a test holds them without a device.
     /// </para>
     /// </summary>
@@ -84,8 +84,8 @@ namespace Prazsky.Core.Render
         /// It shows what it showed as it was planted, up to its own height (more than that was the gap under it), and
         /// <paramref name="least"/> at the least. Where it would show less it is raised as far as its rim lets it, then
         /// leans less, and what is still missing it is grown taller by where it stands, along its own axis alone. ⚠ Its own Y is then the longer of the
-        /// matrix's rows, so its size is read off the X row and its reach off both. The instanced shader lights it as the shape it is, however far it
-        /// is grown (<c>NormalToWorld</c>, by the matrix's cofactors); a shader that turns a normal by the matrix itself, as <c>Palm.fx</c> does, would not.
+        /// matrix's rows, so its size is read off the X row and its reach off both. The shaders a seated stone is drawn with light it as the shape it is, however far
+        /// it is grown (<c>CofactorNormal.fxh</c>, by the matrix's cofactors: the instanced, the plants' and the palms'); one that turned a normal by the matrix itself would not.
         /// </para>
         /// </summary>
         /// <param name="planted">Where it was planted: a scale, a turn, a lean and a spot.</param>

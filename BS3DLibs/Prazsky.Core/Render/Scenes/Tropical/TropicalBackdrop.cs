@@ -122,6 +122,30 @@ namespace Prazsky.Core.Render
         private LatheMesh[] _tropicalMossMeshes;
         private StaticInstances[] _tropicalRockInstances; //per variant; stone and cap share the matrices
 
+        /// <summary>What every waterline rock shows at the least over the sand, or over the lagoon at rest where that stands over it, in
+        /// world units (<see cref="GroundSettling.SeatStone"/>, #1449): what all but one in twenty show standing level.</summary>
+        internal const float ROCK_SHOWS = 0.75f;
+
+        /// <summary>The waterline's rocks in the order they were rolled: which of <see cref="RockMeshes"/> each is, the matrix it was planted
+        /// by (upright but for its tumble, by the height at its middle) and the one it is drawn by, seated in the sand.</summary>
+        internal IReadOnlyList<(int Mesh, Matrix Planted, Matrix World)> SeatedRocks { get; private set; }
+
+        /// <summary>The three rolled shapes the waterline's rocks are.</summary>
+        internal IReadOnlyList<RockMesh> RockMeshes => _tropicalRockMeshes;
+
+        /// <summary>The matrices the rocks and their moss are drawn and cast by, as they were uploaded.</summary>
+        internal IEnumerable<Matrix> DrawnRocks
+        {
+            get
+            {
+                foreach (StaticInstances set in _tropicalRockInstances)
+                    foreach (ModelInstance rock in set.Placed) yield return rock.World;
+            }
+        }
+
+        /// <summary>What a ball meets of the planting, the palms' trunks and the rocks.</summary>
+        internal IReadOnlyList<SolidCylinder> Solids => _solidCylinders;
+
         //The beach's dressing (#445): the low green scrub and sea grass at the tree line, and the driftwood
         //lying at the waterline. Three kinds, each with its own variants and its own instance buckets, drawn
         //through the palm effect exactly as the rocks are, the driftwood before the lagoon (DrawAtTheWaterline).
@@ -152,10 +176,15 @@ namespace Prazsky.Core.Render
             public VertexBuffer Buffer { get; private set; }
             public int Count { get; }
 
+            /// <summary>What was uploaded, for whoever asks without a device (a test).</summary>
+            public IReadOnlyList<ModelInstance> Placed { get; }
+
+            /// <param name="device">Null keeps the instances and uploads nothing.</param>
             public StaticInstances(GraphicsDevice device, List<ModelInstance> placed)
             {
+                Placed = placed;
                 Count = placed.Count;
-                if (Count == 0) return;
+                if (Count == 0 || device == null) return;
 
                 Buffer = new VertexBuffer(device, ModelInstance.VertexDeclaration, Count, BufferUsage.WriteOnly);
                 Buffer.SetData(placed.ToArray());
@@ -254,6 +283,10 @@ namespace Prazsky.Core.Render
             _plants = new PlantPass(services, content);
             _berm = PlantBank(_graphicsDevice, _tropicalConfig, BERM_SEED + Services.SeedOffset);
         }
+
+        /// <summary>The planting alone, on the services' seed offset and with no device: what a test asks of the beach the backdrop
+        /// draws. Nothing of it can be drawn.</summary>
+        internal TropicalBackdrop(BackdropServices services) : base(services) => BuildTropicalBuffers();
 
         /// <inheritdoc/>
         public override SceneKind Kind => SceneKind.Tropical;
@@ -405,9 +438,7 @@ namespace Prazsky.Core.Render
             Random rng = new(244 + Services.SeedOffset);
 
             //--- The palm variants: rolled proportions and structural seeds, so a grove is a mix rather
-            //than one palm stamped out. The variety is in the mesh and never in a per-instance stretch
-            //(the shader transforms normals by the world matrix — a squashed palm would shade as the
-            //shape it was authored at).
+            //than one palm stamped out. The variety is in the mesh and never in a per-instance stretch.
             const int PALM_VARIANTS = 4;
             _palmMeshes = new PalmMesh[PALM_VARIANTS];
             _palmDryness = new float[PALM_VARIANTS];
@@ -610,8 +641,16 @@ namespace Prazsky.Core.Render
 
             //The rocks: strung along the waterline by the height band alone, which follows the coast's
             //wiggle exactly — a rock half in the water is what the band is for. Their own occupancy
-            //list, and a tumble a boulder washed by surf has earned (sunk a little, so the turn never
-            //floats a face above the sand).
+            //list, and a tumble a boulder washed by surf has earned.
+            //
+            //Each is seated in the sand as it is drawn, or in the island's bank where that lies over it, and shows over the lagoon at rest
+            //where the sand is under it (#1449): level at the height of its middle, three rocks in five had the rim of the flat underside in
+            //the air on the side the beach falls away to. The seat draws no roll, so nothing behind it on the stream moves
+            Func<float, float, float> sand = DrawnGround(_tropicalConfig);
+            Func<float, float, float> bank = IslandBerm.Drawn((bx, bz) => TerrainMirror.Tropical(bx, bz, _tropicalConfig), BERM_SEED + Services.SeedOffset);
+            float drawnUnder(float px, float pz) => MathF.Max(sand(px, pz), bank(px, pz));
+            float drawnOver(float px, float pz) => MathF.Max(drawnUnder(px, pz), waterY);
+            var seatedRocks = new List<(int, Matrix, Matrix)>(rocks.Count);
             List<ScatterSpacing.Footprint> rockStanding = new(rocks.Count);
             for (int i = 0; i < rocks.Count; i++)
             {
@@ -652,18 +691,20 @@ namespace Prazsky.Core.Render
                 float yaw = (float)rng.NextDouble() * MathHelper.TwoPi;
                 float tumble = 0.3f * (float)rng.NextDouble();
                 float tumbleDir = (float)rng.NextDouble() * MathHelper.TwoPi;
-                Matrix world = Matrix.CreateScale(sizeScale)
+                Matrix planted = Matrix.CreateScale(sizeScale)
                     * Matrix.CreateFromAxisAngle(new Vector3(MathF.Cos(tumbleDir), 0f, MathF.Sin(tumbleDir)), tumble)
                     * Matrix.CreateRotationY(yaw)
                     * Matrix.CreateTranslation(basePos);
 
                 int rockVariant = rng.Next(ROCK_VARIANTS);
+                RockMesh rock = _tropicalRockMeshes[rockVariant];
+                Matrix world = GroundSettling.SeatStone(planted, rock.SurfacePoints, ROCK_SHOWS, drawnUnder, drawnOver);
+                seatedRocks.Add((rockVariant, planted, world));
                 rockBuckets[rockVariant].Add(new ModelInstance(world, Vector4.Zero));
-                rockFigures.Add(PlantFigure.Of(_tropicalRockMeshes[rockVariant].BoundingSphere, world, 0f));
-                if (SavannaScatter.TryRockSolid(_tropicalRockMeshes[rockVariant], world, (px, pz) => TerrainMirror.Tropical(px, pz, _tropicalConfig),
-                    out SolidCylinder rockSolid))
-                    _solidCylinders.Add(rockSolid);
+                rockFigures.Add(PlantFigure.Of(rock.BoundingSphere, world, 0f));
+                if (SavannaScatter.TryRockSolid(rock, world, drawnUnder, out SolidCylinder rockSolid)) _solidCylinders.Add(rockSolid);
             }
+            SeatedRocks = seatedRocks;
 
             //--- Planting the dressing (#445) ---------------------------------------------------------
             //All three are scattered AFTER the palms and the rocks, and that ordering is load-bearing for the
@@ -720,8 +761,7 @@ namespace Prazsky.Core.Render
                 else tuftBuckets[rng.Next(TUFT_VARIANTS)].Add(new ModelInstance(world, Vector4.Zero));
             }
 
-            List<ModelInstance>[] driftBuckets = PlantDriftwood(rng, _tropicalConfig, Array.ConvertAll(_tropicalDriftMeshes, mesh => mesh.Trunk),
-                DrawnGround(_tropicalConfig));
+            List<ModelInstance>[] driftBuckets = PlantDriftwood(rng, _tropicalConfig, Array.ConvertAll(_tropicalDriftMeshes, mesh => mesh.Trunk), sand);
 
             _tropicalScrubInstances = new StaticInstances[SCRUB_VARIANTS];
             for (int m = 0; m < SCRUB_VARIANTS; m++) _tropicalScrubInstances[m] = new StaticInstances(_graphicsDevice, scrubBuckets[m]);

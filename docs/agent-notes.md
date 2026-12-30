@@ -20,6 +20,24 @@ Pravidla:
 
 ---
 
+## 2026-12-30 — #1449 Tropický ostrov: kameny u vody leží v písku celým okrajem — desktop (RDT-PC), Claude Code
+
+- Na mainu (`a585f9fa`), uzavřeno na důkazech. Kameny usazuje `GroundSettling.SeatStone` do písku, jak ho kreslí mřížka, s valem ostrova nad ním. Přes 0,2 nad pískem viselo 1 811 z 6 000 (nejvíc 1,11); teď žádný, ani z 60 000. Každý vyčnívá aspoň 0,75 (`ROCK_SHOWS`), ve vodě nad hladinou.
+- Jen spustit dolů (`RestHeight`) nestačí: střepy, dva kameny pod vodou, o 255 kolizí méně.
+- ⚠ Kámen vytažený do výšky potřebuje normály přes kofaktory: `Palm.fx`, který kameny kreslí, teď bere `CofactorNormal.fxh`.
+- `collidercheck` hlásil míč ležící na kameni jako chybu (`sceneseed=154`); teď ho počítá na řádku `on a prop`.
+- ⚠ Než uvěříš, že rozbitá verze testem prošla, ověř, že se rozbití do souboru opravdu zapsalo.
+- `MeshBuilder.Build(null)` a `new TropicalBackdrop(services)` postaví celou pláž bez grafické karty (`SeatedStonesTests`).
+- Z herního pohledu se změnilo asi 0,1 % pixelů, verdikt není potřeba. Neověřeno: telefon, Pi, míč v pohybu na kameni.
+
+## 2026-12-30 — #1457 Testbed: level ze souboru stojí ve městě své scény — desktop (RDT-PC), Claude Code
+
+- Na mainu (`bafa24ca`), uzavřeno na důkazech. `Testbed.LoadLevel` po nastavení scény volá `EnsureCityLayout`. Dřív stál neonový level otevřený ze souboru mezi věžemi denního Města (3634 budov místo 4381) a denní level se `scene=neon` naopak.
+- Log po každé přestavbě města píše, které rozložení stojí (`[city] neon layout: …`) a kolik je vybavení střech.
+- ⚠ Měření a snímky Neonového města pořízené v Testbedu přes soubor levelu před touto opravou patří dennímu městu: u #1410 tak vyšla změna 1,96 % obrazu místo 0,17 %. Přeměřit, než o něčem rozhodnou.
+- Doloženo logy v obou směrech i s opravou vyjmutou; snímek se od `scene=neon` liší jen koulemi v zásobníku.
+- Nález z recenze #1410.
+
 ## 2026-12-30 — #1454 Louka, Hory a čtyři valy: kameny leží ve svahu celým okrajem v zemi — desktop (RDT-PC), Claude Code
 
 - Na mainu (`cd6edcad`). Kameny Louky (balvany, potok, jezírko, val) a všech pěti valů `IslandBermPlanting` (Hory, Les, Mars, Outback, Tropický ostrov) usazuje `GroundSettling.SeatStone`. 200 osázení: žádný okraj nad zemí (dřív až 1,14), nic nezmizelo, místa, natočení i šířky stejné. Extras opravené zároveň.

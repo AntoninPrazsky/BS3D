@@ -10,8 +10,8 @@ using Xunit.Abstractions;
 namespace BS3D.Tests
 {
     /// <summary>
-    /// Every stone of the meadow and of the banks <see cref="IslandBermPlanting"/> plants is seated in the ground as it is drawn
-    /// (#1454, <see cref="GroundSettling.SeatStone"/>): its whole rim is in the ground, it shows at least what its kind shows, and
+    /// Every stone of the meadow, of the banks <see cref="IslandBermPlanting"/> plants and of the tropical waterline (#1449) is seated in the
+    /// ground as it is drawn (#1454, <see cref="GroundSettling.SeatStone"/>): its whole rim is in the ground, it shows at least what its kind shows, and
     /// it leans as the ground under it does, in the plantings the backdrops draw, built with no device. And the two surfaces it
     /// is seated in are the ones drawn: the bank's own triangles and the brook's and the pond's patch at every distance.
     /// </summary>
@@ -25,9 +25,17 @@ namespace BS3D.Tests
         //What the ground's own edges between the points the seat asks of may stand off it, and the search's own step
         private const float EDGE = 0.02f, STEP = 0.005f;
 
-        //How far a stone's axis may stand off the upright of the plane fitted to the ground at its rim, in degrees: the seat fits its
-        //own over a wider ring
+        //How far a stone's axis may stand off the upright of the plane fitted to the ground at its rim, the lean it was planted with carried
+        //over, in degrees: the seat fits its own over a wider ring
         private const float LEAN_OFF = 10f;
+
+        //The same on the tropical beach, which is nowhere steep and bends slowly: no rock of it is off by more than 1.2, and one
+        //seated on the sand where the island's bank lies over it is by 2.8
+        private const float BEACH_LEAN_OFF = 2f;
+
+        //Of a kind's stones as planted, one in this many has to stand off the ground's upright by that much, or the check of it sees
+        //nothing; and on the beach, where 24 in a hundred do
+        private const int LEANING_SHARE = 3, BEACH_LEANING_SHARE = 6;
 
         //Distances half way between those the meadow's stones are seated for (MeadowScatter.PATCH_RANGES), and what a
         //rim may stand over the patch as drawn from there, and a stone show under its least: a pixel at sixty units on 1600 lines
@@ -126,6 +134,45 @@ namespace BS3D.Tests
             tally.Close(_output, scene);
         }
 
+        /// <summary>The tropical waterline's rocks (#1449), over the lagoon where that stands over the sand, and the collider of each.</summary>
+        [Fact]
+        public void EveryRockOfTheTropicalWaterlineStandsInTheSandWithItsWholeRim()
+        {
+            const int BEACHES = 100;
+            var tropical = new TropicalSceneConfig();
+            float level = tropical.Water.LevelY;
+            Func<float, float, float> sand = TropicalBackdrop.DrawnGround(tropical);
+            var tally = new Tally(BEACH_LEAN_OFF, BEACH_LEANING_SHARE);
+            int wet = 0;
+
+            for (int roll = 0; roll < BEACHES; roll++)
+            {
+                using var beach = new TropicalBackdrop(new BackdropServices(null, null, roll, null, null));
+                Func<float, float, float> bank = IslandBerm.Drawn((x, z) => TerrainMirror.Tropical(x, z, tropical), TropicalBackdrop.BERM_SEED + roll);
+                float Under(float x, float z) => MathF.Max(sand(x, z), bank(x, z));
+                float Over(float x, float z) => MathF.Max(Under(x, z), level);
+                Assert.Equal(beach.DrawnRocks.ToHashSet(), beach.SeatedRocks.Select(rock => rock.World).ToHashSet());
+
+                foreach ((int mesh, Matrix planted, Matrix world) in beach.SeatedRocks)
+                {
+                    RockMesh rock = beach.RockMeshes[mesh];
+                    tally.Hold($"the waterline, planting {roll}", rock, planted, world, TropicalBackdrop.ROCK_SHOWS, Under, Over);
+                    if (sand(world.M41, world.M43) < level) wet++;
+
+                    //A ball meets the rock as it stands: a cylinder up its own axis, tilted and grown as it is, that ends inside its crown
+                    Vector3 axis = Vector3.Normalize(world.Up), crown = Vector3.Transform(new Vector3(0f, rock.Height, 0f), world);
+                    Assert.Contains(beach.Solids, solid =>
+                    {
+                        float under = Vector3.Dot(crown - (solid.Centre + solid.Axis * solid.Length * 0.5f), axis);
+                        return Vector3.Dot(solid.Axis, axis) > 0.9999f && Vector3.Cross(solid.Centre - world.Translation, axis).Length() < 0.01f
+                            && under > 0f && under < 0.2f * rock.Height * world.Up.Length() && solid.Radius < rock.Radius * world.Right.Length();
+                    });
+                }
+            }
+            tally.Close(_output, "the waterline");
+            Assert.True(wet > BEACHES, $"only {wet} rocks stand over sand the lagoon covers");
+        }
+
         private static (Func<int, IslandBermPlanting>, int, float, Func<float, float, float>, Func<float, float, float>[]) Bank(string scene)
         {
             switch (scene)
@@ -161,7 +208,7 @@ namespace BS3D.Tests
             buckets.Where(bucket => bucket.Mesh is RockMesh).SelectMany(bucket => bucket.Placed.Select(instance => instance.World)).ToHashSet();
 
         //One kind's stones as they are asked, and what the same questions answer for the stones as they were planted, standing level
-        private sealed class Tally
+        private sealed class Tally(float leanOff = LEAN_OFF, int leaningShare = LEANING_SHARE)
         {
             private int _seen, _hung, _hidden, _upright;
             private float _over = float.NegativeInfinity, _shown = float.PositiveInfinity, _off;
@@ -182,16 +229,17 @@ namespace BS3D.Tests
                 Assert.True(shows > showed - EDGE, FormattableString.Invariant($"{where} shows {shows:0.000} and showed {showed:0.000}"));
 
                 Vector3 up = Upright(world, rim, lowest);
-                float off = Angle(world.Up, up);
-                Assert.True(off < LEAN_OFF, FormattableString.Invariant($"{where} stands {off:0.0} degrees off the ground's upright"));
+                float off = Off(planted, world, up);
+                Assert.True(off < leanOff, FormattableString.Invariant($"{where} stands {off:0.0} degrees off the ground's upright"));
 
-                //Its spot, its width and its turn: the axis taken back to the vertical, the X row points where it was rolled to
+                //Its spot, its width and its turn: the axis taken back to the vertical, the X row points where it was rolled to, but for the
+                //turn a stone planted leaning takes by being taken back two ways (the triangle between the vertical and its two axes)
                 Assert.Equal((planted.M41, planted.M43), (world.M41, world.M43));
                 Assert.Equal(planted.Right.Length(), world.Right.Length(), 1e-4f);
                 Assert.Equal(planted.Right.Length(), world.Backward.Length(), 1e-4f);
-                Vector3 axis = Vector3.Normalize(world.Up), about = Vector3.Cross(axis, Vector3.Up);
-                Vector3 back = world.Right * axis.Y + Vector3.Cross(about, world.Right) + about * (Vector3.Dot(about, world.Right) / (1f + axis.Y));
-                Assert.True((back - planted.Right).Length() < 1e-3f, FormattableString.Invariant($"{where} is turned from {planted.Right} to {back}"));
+                Vector3 rolled = Upended(planted), back = Upended(world);
+                float two = 0.6f * MathHelper.ToRadians(Angle(planted.Up, Vector3.Up)) * MathHelper.ToRadians(Angle(world.Up, Vector3.Up)) * planted.Right.Length();
+                Assert.True((back - rolled).Length() < 1e-3f + two, FormattableString.Invariant($"{where} is turned from {rolled} to {back}"));
 
                 _seen++;
                 _over = MathF.Max(_over, over);
@@ -199,16 +247,35 @@ namespace BS3D.Tests
                 _off = MathF.Max(_off, off);
                 if (RimOver(planted, rim, lowest) > 0.05f) _hung++;
                 if (GroundSettling.Shows(planted, stone, highest) < least) _hidden++;
-                if (Angle(Vector3.Up, up) >= LEAN_OFF) _upright++;
+                if (Off(planted, planted, up) >= leanOff) _upright++;
             }
 
             //Each check would have caught the stones standing level at the height of their middles: at the least a sixth of a
-            //kind hang and over a third stand off the ground's upright, and a few show too little
+            //kind hang and over one in leaningShare stand off the ground's upright, and a few show too little
             public void Close(ITestOutputHelper output, string what)
             {
                 output.WriteLine(FormattableString.Invariant(
                     $"{what}: {_seen} asked, the highest rim {_over:0.000}, the least shown {_shown:0.000}, the most off the upright {_off:0.0} degrees; as planted {_hung} hang, {_hidden} show too little, {_upright} are off the upright"));
-                Assert.True(_hung > _seen / 6 && _hidden > 0 && _upright > _seen / 3, $"{what}: as planted {_hung} of {_seen} hang, {_hidden} show too little and {_upright} are off the upright: the checks see nothing");
+                Assert.True(_hung > _seen / 6 && _hidden > 0 && _upright > _seen / leaningShare, $"{what}: as planted {_hung} of {_seen} hang, {_hidden} show too little and {_upright} are off the upright: the checks see nothing");
+            }
+
+            //How far a stone's axis stands off the one it was planted by carried over onto the slope, all of that lean kept or as little of
+            //it as the seat may leave (half)
+            private static float Off(Matrix planted, Matrix world, Vector3 up)
+            {
+                Vector3 axis = Vector3.Normalize(planted.Up), about = Vector3.Cross(Vector3.Up, up);
+                float sine = about.Length(), off = float.PositiveInfinity;
+                Matrix tilt = sine < 1e-6f ? Matrix.Identity : Matrix.CreateFromAxisAngle(about / sine, MathF.Asin(MathF.Min(sine, 1f)));
+                for (int part = 0; part <= 4; part++)
+                    off = MathF.Min(off, Angle(world.Up, Vector3.TransformNormal(Vector3.Lerp(Vector3.Up, axis, 0.5f + part * 0.125f), tilt)));
+                return off;
+            }
+
+            //A stone's X row with its axis taken back to the vertical by the shortest turn
+            private static Vector3 Upended(Matrix world)
+            {
+                Vector3 axis = Vector3.Normalize(world.Up), about = Vector3.Cross(axis, Vector3.Up);
+                return world.Right * axis.Y + Vector3.Cross(about, world.Right) + about * (Vector3.Dot(about, world.Right) / (1f + axis.Y));
             }
 
             private static float Angle(Vector3 a, Vector3 b) =>

@@ -335,8 +335,11 @@ namespace Prazsky.Core.Render
         /// on that bookkeeping (#429). Every executable runs the HiDef profile, which takes 32-bit indices.
         /// </para>
         /// </summary>
+        /// <param name="device">Null uploads nothing and answers the count alone, as <see cref="LatheMesh"/> does: a planting a test builds.</param>
         public (VertexBuffer Vertices, IndexBuffer Indices, int PrimitiveCount) Build(GraphicsDevice device)
         {
+            if (device == null) return (null, null, _indices.Count / 3);
+
             var vertexBuffer = new VertexBuffer(device, VertexPositionNormalTexture.VertexDeclaration, _vertices.Count, BufferUsage.WriteOnly);
             vertexBuffer.SetData(_vertices.ToArray());
 
