@@ -28,7 +28,7 @@ namespace Prazsky.Core.Render
         internal const int BLOBS = 10;
 
         //An octahedron's middle radius against its clump's, the share of it the roll moves it by either way, and how far from the clump's
-        //centre they stand. Together the light a mass lets through: ClumpCasterTests holds it between a lace and a slab
+        //centre they stand. Together the light a mass lets through: SavannaTreelineShadowTests holds it between a lace and a slab
         private const float BLOB_SIZE = 0.28f, BLOB_ROLL = 0.25f, BLOB_REACH = 0.75f;
 
         //A clump is a spray flattened to this of its width (MeadowTreeMesh.AddSpray's half-height, as MeadowShrubMesh asks for it)

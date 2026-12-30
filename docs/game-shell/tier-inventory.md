@@ -257,6 +257,7 @@ The same from Low to Ultra: the sea and its foam, the water in the funnel, the r
 | bushes | domes | domes | domes | thorn shrubs with leaves | as High | `SavannaScatter` (`FineMeshes`) |
 | scrub at the groves | domes | domes | domes | shrubs within 400 units | as High | `ScatterSwap.RadiusFor` |
 | trees on the horizon | domes | domes | domes | shrubs within 240 | within 600 | `SavannaBackdrop.SelectSwaps`, `ScatterSwap.RadiusFor` |
+| their shadows on the hillside | no | no | clumps of leaf | as Medium | as Medium | `SavannaScatter.CastersFor` |
 | grass tufts | no | no | yes | yes | yes | `SavannaScatter` (`detailOnly`) |
 | mounds of earth at the trees | no | no | yes | yes | yes | `SavannaScatter` (`detailOnly`) |
 | grass surface | one colour | no tufts or strokes | full, faint strokes | full | full | `SavannaBackdrop.SelectSavannaTechnique` |

@@ -87,6 +87,7 @@ namespace BS3D.Tests
             float elevation = MathHelper.ToRadians(SkyDome.SunOver(SceneKind.Savanna, SkyDome.SceneDefault(SceneKind.Savanna)).Elevation);
             float ground = SavannaScatter.TREELINE_SINK * new SavannaSceneConfig().Dressing.TreelineSize;
             float least = 1f, most = 0f, leastDome = 1f, mostDome = 0f, leastWide = float.MaxValue, leastTall = float.MaxValue, mostSphere = 0f;
+            int fewest = int.MaxValue, dearest = 0;
             foreach (int layout in LAYOUTS)
             {
                 SavannaScatter scatter = SavannaStoneTests.Plant(layout, out _);
@@ -99,6 +100,7 @@ namespace BS3D.Tests
                     var (vertices, indices, bounds) = ClumpCasterMesh.Build(plant.Shrub.Clumps, SavannaScatter.TREELINE_CASTER_SEED + m);
                     Assert.True(vertices.Count <= short.MaxValue, $"{at}: {vertices.Count} vertices");
                     Assert.InRange(indices.Count / 3, 1000, 4000);
+                    (fewest, dearest) = (Math.Min(fewest, indices.Count / 3), Math.Max(dearest, indices.Count / 3));
                     AssertWoundOutwards(vertices, indices);
 
                     //The very mesh the planting casts
@@ -134,7 +136,7 @@ namespace BS3D.Tests
                     }
             }
             _output.WriteLine($"light under a mass's top: {least:0.000} to {most:0.000} of its shadow; under its dome's {leastDome:0.000} to {mostDome:0.000}; "
-                + $"at least {leastWide:0.00} of the leaf's reach and {leastTall:0.00} of its height, at most {mostSphere:0.00} of the dome's sphere");
+                + $"at least {leastWide:0.00} of the leaf's reach and {leastTall:0.00} of its height, at most {mostSphere:0.00} of the dome's sphere; {fewest} to {dearest} triangles");
             Assert.True(mostDome < 0.05f, $"the measure finds {mostDome:0.000} of light under a dome, which lets none through but at its undercut rim");
             Assert.True(least > 0.15f, $"a mass casts a slab: {least:0.000} of its shadow is light");
             Assert.True(most < 0.6f, $"a mass casts a lace: {most:0.000} of its shadow is light");
