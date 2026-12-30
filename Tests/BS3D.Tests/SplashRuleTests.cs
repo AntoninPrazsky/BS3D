@@ -90,8 +90,12 @@ namespace BS3D.Tests
             Assert.InRange(many.Time, 0f, 2f);
             Assert.InRange(plops, 3, 4 + (int)(lasted / 0.8f));
 
-            //A splash of many is the middle of what made it, not off to one side
-            Assert.InRange(new Vector2(many.Start.At.X, many.Start.At.Z).Length(), 0f, 5f);
+            //Heard from the middle of the balls that made it
+            var again = new SplashRule();
+            int last = fall.FindIndex(ball => again.Enter(ball.Time, ball.Speed, ball.At).Sound == SplashSound.Many);
+            Vector3 middle = Vector3.Zero;
+            for (int i = 0; i < SplashRule.BURST; i++) middle += fall[last - i].At / SplashRule.BURST;
+            Assert.InRange(Vector3.Distance(middle, many.Start.At), 0f, 0.001f);
 
             List<Heard> after = heard.Where(h => h.Start.Sound == SplashSound.One && h.Time > many.Time).ToList();
             for (int i = 1; i < after.Count; i++)
