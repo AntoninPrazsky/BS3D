@@ -1011,11 +1011,11 @@ namespace Prazsky.Core.Render
         /// <para>
         /// Both kinds are registered. The sun is the dome's, so whether the neon city has a map is <c>SHADOW_MIN_SUN_HEIGHT</c>'s
         /// answer: none under dome 16, which every one of its levels states, and one under a higher sun, as in the menu, which
-        /// keeps whatever dome is up.
+        /// keeps whatever dome is up, or in a level whose player turns the Settings page's Sky row.
         /// </para>
         /// <para>
         /// The day city's map takes in the whole throw of its towers (<see cref="CitySceneConfig.SHADOW_WHOLE_THROW"/>), the
-        /// neon city's does not: only its menu would show it, and pay for it.
+        /// neon city's does not: under the dome of its levels nothing would show it.
         /// </para>
         /// <para>
         /// No receiver is handed in. <c>CityStreets.fx</c> carried one for a session and it came back out: the towers receive

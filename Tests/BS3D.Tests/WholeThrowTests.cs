@@ -157,8 +157,7 @@ namespace BS3D.Tests
             Vector3 sun = Towards((moon.Lighting.SunElevationDegrees, moon.Lighting.SunAzimuthDegrees));
             bool wholeThrow = Of<MoonBackdrop>().WholeThrow;
 
-            //What MoonBackdrop.TryShadowFit states: a crater's bowl below the plain, a rim and the tallest rock on it above
-            float below = terrain.CraterAmplitude, above = terrain.CraterAmplitude * 0.62f + 4f;
+            (float below, float above) = MoonBackdrop.ShadowRelief(terrain);
 
             int shaded = 0, cut = 0, cutByTheBox = 0;
             for (int bearing = 0; bearing < 360; bearing += 30)
