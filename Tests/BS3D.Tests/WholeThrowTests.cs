@@ -212,6 +212,22 @@ namespace BS3D.Tests
         }
 
         /// <summary>
+        /// The gate's answer reaches the map: the renderer fits it in one place, with <c>TakesWholeThrow</c> asked of the scene
+        /// and the sun the map is fitted to. That call needs a device, so it is read out of the source; every other test here
+        /// asks the gate itself, and would pass with the call reading the backdrop alone and the day city never let through.
+        /// Fails with the call given the backdrop's own <c>WholeThrow</c>, and with it given <c>false</c>.
+        /// </summary>
+        [Fact]
+        public void TheMapIsFittedWithTheGatesAnswer()
+        {
+            string code = Repository.Code(Repository.CoreSource("SceneRenderer.cs"));
+
+            string fit = Assert.Single(Repository.Calls(code, "_sunShadowMap.Fit"));
+            Assert.StartsWith("_sunShadowMap.Fit(centre, sunDirection,", fit);
+            Assert.EndsWith(", TakesWholeThrow(scene, sunDirection))", fit);
+        }
+
+        /// <summary>
         /// Exactly which domes give the day city the whole throw: the ones under whose suns it was timed and costs next to nothing
         /// (docs/rendering/sun-shadows.md has the figures). Fails with the constant moved across a dome's sun, or a dome's sun
         /// across the constant, and names that dome: it is timed before this list is changed.
