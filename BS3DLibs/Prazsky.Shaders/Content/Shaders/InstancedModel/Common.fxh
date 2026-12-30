@@ -12,21 +12,11 @@ float4x4 Projection;
 //Absolute transform of the mesh parent bone, applied before the per-instance world matrix
 float4x4 Bone;
 
-//An object-space normal into world space through the bone and the instance's world matrix. By the COFACTOR of
-//the world matrix's 3x3 rather than by the matrix itself (#569): the two agree for a rotation and a uniform
-//scale, which is all most instances carry, but the shot in flight is stretched along its path
-//(BallRenderSet.StretchAlong, up to 1.5x) and a building's box is scaled per axis, and a normal pushed through
-//a non-uniform scale leans towards the stretched axis - 22 degrees off at the shot's full stretch. The cofactor
-//is the inverse transpose times the determinant, and the result is normalised, so only the determinant's SIGN
-//survives - and it is put back, so a mirrored instance (negative determinant) is not turned inside out. Three
-//cross products a vertex.
+//An object-space normal into world space through the bone and the instance's world matrix, by the matrix's
+//cofactor (CofactorNormal.fxh): right for the shot stretched along its path and for a box scaled per axis.
 float3 NormalToWorld(float3 objectNormal, float4x4 world)
 {
-    float3 n = mul(float4(objectNormal, 0), Bone).xyz;
-    float3 r0 = world[0].xyz, r1 = world[1].xyz, r2 = world[2].xyz;
-    float3 c0 = cross(r1, r2);
-    float3 normal = n.x * c0 + n.y * cross(r2, r0) + n.z * cross(r0, r1);
-    return normalize(dot(r0, c0) < 0.0 ? -normal : normal);
+    return CofactorNormal(mul(float4(objectNormal, 0), Bone).xyz, world[0].xyz, world[1].xyz, world[2].xyz);
 }
 
 float3 EyePosition;
