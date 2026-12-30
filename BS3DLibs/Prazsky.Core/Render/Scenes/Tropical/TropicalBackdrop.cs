@@ -438,9 +438,7 @@ namespace Prazsky.Core.Render
             Random rng = new(244 + Services.SeedOffset);
 
             //--- The palm variants: rolled proportions and structural seeds, so a grove is a mix rather
-            //than one palm stamped out. The variety is in the mesh and never in a per-instance stretch
-            //(the shader transforms normals by the world matrix — a squashed palm would shade as the
-            //shape it was authored at).
+            //than one palm stamped out. The variety is in the mesh and never in a per-instance stretch.
             const int PALM_VARIANTS = 4;
             _palmMeshes = new PalmMesh[PALM_VARIANTS];
             _palmDryness = new float[PALM_VARIANTS];
