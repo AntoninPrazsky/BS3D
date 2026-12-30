@@ -1,4 +1,5 @@
 using BS3D.Audio;
+using Microsoft.Xna.Framework;
 using Prazsky.BS3D;
 using System;
 using System.Collections.Generic;
@@ -28,8 +29,7 @@ namespace BS3D.Tests
         public SplashSoundTests(ITestOutputHelper output) => _output = output;
 
         /// <summary>
-        /// Its identity is where the owner's monitor speakers play, 300 Hz to 4 kHz, with next to no hiss; it starts at once and
-        /// ends in silence.
+        /// Its identity is where the owner's monitor speakers play, 300 Hz to 4 kHz, with next to no hiss, and it ends in silence.
         /// </summary>
         [Theory]
         [MemberData(nameof(Recordings))]
@@ -37,16 +37,37 @@ namespace BS3D.Tests
         {
             float[] signal = Load(name);
             float carried = BandShare(signal, 300f, 4000f), hiss = BandShare(signal, 5000f, SAMPLE_RATE / 2f);
-            float peak = signal.Max(MathF.Abs), seconds = signal.Length / (float)SAMPLE_RATE;
-            int begins = Array.FindIndex(signal, s => MathF.Abs(s) > 0.05f * peak);
+            float seconds = signal.Length / (float)SAMPLE_RATE;
             _output.WriteLine($"{name}.ogg: {seconds:F2} s, 300-4000 Hz {carried:P1}, under 200 Hz {BandShare(signal, 0f, 200f):P1}, above 5 kHz {hiss:P2}");
 
             Assert.True(carried >= 0.80f, $"only {carried:P1} of {name}.ogg's energy is at 300-4000 Hz");
             Assert.True(hiss <= 0.02f, $"{hiss:P2} of {name}.ogg's energy is above 5 kHz");
-            Assert.InRange(begins / (float)SAMPLE_RATE, 0f, 0.05f);
             Assert.All(signal[^64..], sample => Assert.InRange(MathF.Abs(sample), 0f, 0.01f));
             if (name == "splash-many") Assert.InRange(seconds, 1.5f, 3f);
             else Assert.InRange(seconds, 0.3f, 0.8f);
+        }
+
+        /// <summary>
+        /// The splash is there when the ball is: the first 10 ms within 6 dB of its loudest begins inside 30 ms. The renders open with quiet
+        /// ticks of the tap up to 170 ms ahead of it, so a check that asked only for some sound at the start would pass them.
+        /// </summary>
+        [Theory]
+        [MemberData(nameof(Recordings))]
+        public void The_splash_itself_is_at_the_start_of_its_recording(string name)
+        {
+            float late = SplashAt(Load(name));
+            _output.WriteLine($"{name}.ogg: the splash at {late * 1000f:F0} ms");
+            Assert.True(late <= 0.03f, $"{name}.ogg's splash comes {late * 1000f:F0} ms after its start");
+        }
+
+        /// <summary>And refuses one that comes late behind a tick a sixth as loud.</summary>
+        [Fact]
+        public void The_start_check_refuses_a_tick_ahead_of_the_splash()
+        {
+            float[] splash = Load("splash-one-1"), late = new float[splash.Length + SAMPLE_RATE / 6];
+            for (int i = 0; i < SAMPLE_RATE / 50; i++) late[i] = 0.15f * MathF.Sin(i * MathHelper.TwoPi * 3500f / SAMPLE_RATE);
+            splash.CopyTo(late, SAMPLE_RATE / 6);
+            Assert.InRange(SplashAt(late), 0.16f, 0.2f);
         }
 
         /// <summary>The band check refuses a sound no monitor speaker plays: the red step's recording.</summary>
@@ -108,10 +129,30 @@ namespace BS3D.Tests
         public void Every_ball_that_makes_a_ring_is_told_to_the_audio()
         {
             string session = Regex.Replace(Comment.Replace(Repository.Text("Game", "Screens", "GameplayScreen.Physics.cs"), string.Empty), @"\s+", " ");
-            Assert.Matches(@"if \(!WaterEntry\.Splashes\([^;]*\)\) continue; SplashStart heard = Game\.SplashInWater\(at\.ToXna\(\), speed\);", session);
+            Assert.Matches(@"if \(!WaterEntry\.Splashes\([^;]*\)\) continue; SplashStart heard = Game\.SplashInWater\(at\.ToXna\(\), speed, _livedSeconds\);", session);
+
+            //On the world's own clock, which a pause stops (SplashRuleTests says why) and each level's world begins again
+            Assert.Contains("_livedSeconds += PHYSICS_TIMESTEP; _world.Step(PHYSICS_TIMESTEP", session);
+            Assert.Contains("_livedSeconds = 0f; Game.Audio.ForgetSplashes();", session);
 
             string host = Regex.Replace(Comment.Replace(Repository.Text("Game", "BS3DGame.Scene.cs"), string.Empty), @"\s+", " ");
-            Assert.Contains("if (!PotatoPath) _sceneRenderer?.Splash(_scene, at, speed, _wallClock); return Audio.PlaySplash(at, speed, _wallClock);", host);
+            Assert.Contains("if (!PotatoPath) _sceneRenderer?.Splash(_scene, at, speed, _wallClock); return Audio.PlaySplash(at, speed, lived);", host);
+        }
+
+        /// <summary>What the rule answers is what plays: the splash of many from its own voice and a plop from its take's, at the rule's level
+        /// and pitch, and nothing where a file is missing.</summary>
+        [Fact]
+        public void The_audio_plays_what_the_rule_answers()
+        {
+            string code = Repository.Code("Game", "Audio", "ProceduralAudio.cs");
+            string play = Regex.Replace(Repository.Body(code, "public SplashStart PlaySplash("), @"\s+", " ");
+            Assert.Contains("SplashStart start = _splashRule.Enter(time, speed, world);", play);
+            Assert.Contains("VoiceRing ring = many ? _splashManyRing : _splashOneRings[start.Take];", play);
+            Assert.Matches(@"if \(ring != null\) Speak\(ring, start\.At, [^;]*\(many \? SPLASH_MANY_VOLUME : SPLASH_ONE_VOLUME\) \* start\.Level \* VolumeForDistance\(DistanceTo\(start\.At\)\) \* Level[^;]* start\.Pitch\);", play);
+
+            string all = Regex.Replace(code, @"\s+", " ");
+            Assert.Contains("if (_splashOne[take] != null) _splashOneRings[take] = new VoiceRing(_splashOne[take], ", all);
+            Assert.Contains("if (_splashMany != null) _splashManyRing = new VoiceRing(_splashMany, ", all);
         }
 
         /// <summary>The recordings reach the three packages: the Windows game's folder, the Pi's and the APK take every .ogg of Game/Sfx.</summary>
@@ -132,6 +173,17 @@ namespace BS3D.Tests
             for (int i = 0; i < signal.Length; i++)
                 signal[i] = (short)(pcm[i * 4] | (pcm[i * 4 + 1] << 8)) / 32768f;
             return signal;
+        }
+
+        //Seconds to the first 10 ms, stepped by 5, that are within 6 dB of the loudest 10
+        private static float SplashAt(float[] signal)
+        {
+            int step = SAMPLE_RATE / 200;
+            float[] loud = new float[signal.Length / step - 1];
+            for (int w = 0; w < loud.Length; w++)
+                for (int i = w * step; i < (w + 2) * step; i++) loud[w] += signal[i] * signal[i];
+            float top = loud.Max();
+            return Array.FindIndex(loud, energy => energy >= top / 4f) * step / (float)SAMPLE_RATE;
         }
 
         //The share of the whole sound's energy between two frequencies, unwindowed (docs/game-feedback/sound-effects.md)

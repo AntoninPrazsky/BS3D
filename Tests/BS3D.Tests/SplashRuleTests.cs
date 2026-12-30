@@ -104,13 +104,33 @@ namespace BS3D.Tests
             Assert.True(after[0].Start.Level < 0.75f * many.Start.Level, $"{name}: a plop under the splash of many is as loud as it");
         }
 
+        /// <summary>However tight the clump, it is one body and never one stray ball: the splash of many at its fifth ball, on the plop of its
+        /// first. No logged fall has five balls so close with nothing round them, so these are made up.</summary>
+        [Theory]
+        [InlineData(5, 0f)]
+        [InlineData(5, 0.1f)]
+        [InlineData(12, 0f)]
+        [InlineData(12, 0.05f)]
+        [InlineData(12, 0.1f)]
+        [InlineData(12, 0.15f)]
+        [InlineData(60, 0.15f)]
+        public void A_tight_clump_is_the_splash_of_many(int balls, float seconds)
+        {
+            List<Heard> heard = Run(Enumerable.Range(0, balls).Select(i => new Ball(seconds * i / (balls - 1), 20f, new Vector3(i, -34f, 0f))));
+            Assert.Equal(new[] { SplashSound.One, SplashSound.Many }, heard.Select(h => h.Start.Sound));
+            Assert.Equal(seconds * (SplashRule.BURST - 1) / (balls - 1), heard[1].Time, 4);
+            Assert.True(heard[1].Start.Level > 0.9f, "a tight clump is not a thin one");
+        }
+
+        /// <summary>The splash of many alone does not wait: it is another recording, and comes on the plop that began its body.</summary>
         [Theory]
         [MemberData(nameof(EveryFall))]
-        public void No_two_starts_are_nearer_than_the_least_gap_and_no_take_follows_itself(string name)
+        public void No_plop_is_nearer_the_start_before_it_than_the_least_gap_and_no_take_follows_itself(string name)
         {
             List<Heard> heard = Run(Fall(name));
             for (int i = 1; i < heard.Count; i++)
-                Assert.True(heard[i].Time - heard[i - 1].Time >= SplashRule.LEAST_GAP - GRAIN, $"{name}: starts at {heard[i - 1].Time:F2} and {heard[i].Time:F2} s");
+                Assert.True(heard[i].Start.Sound == SplashSound.Many || heard[i].Time - heard[i - 1].Time >= SplashRule.LEAST_GAP - GRAIN,
+                    $"{name}: starts at {heard[i - 1].Time:F2} and {heard[i].Time:F2} s");
 
             List<int> takes = heard.Where(h => h.Start.Sound == SplashSound.One).Select(h => h.Start.Take).ToList();
             for (int i = 0; i < takes.Count; i++)
@@ -201,6 +221,18 @@ namespace BS3D.Tests
                 away += MathF.Max(SplashRule.LEAST_GAP, SplashRule.LEAST_GAP * MathF.Pow(SplashRule.GAP_GROWTH, i) * (1f - SplashRule.GAP_ROLL));
             Assert.True(away > takes.Max() * 1.15f, $"a take can be back after {away:F2} s and lasts {takes.Max():F2}");
             Assert.True(SplashRule.MANY_REST > many * 1.1f);
+        }
+
+        /// <summary>Why the Game hands the rule the world's clock and not the wall's: on one that runs on through a pause, a cut paused in
+        /// mid-fall splashes twice. On the world's the pause is not there at all.</summary>
+        [Theory]
+        [InlineData(3f, 1f)]
+        [InlineData(5f, 3.5f)]
+        public void A_clock_that_runs_on_through_a_pause_splashes_twice(float at, float seconds)
+        {
+            List<Ball> fall = Fall("cut-177");
+            Assert.Equal(1, Count(Run(fall), SplashSound.Many));
+            Assert.Equal(2, Count(Run(fall.Select(ball => ball.Time < at ? ball : ball with { Time = ball.Time + seconds })), SplashSound.Many));
         }
 
         [Fact]

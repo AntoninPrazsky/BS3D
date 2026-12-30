@@ -69,10 +69,12 @@ namespace BS3D.Screens
 
             //No air moves the cluster in any player's session, whatever the tier (#1427): this is None unless wind= hung the run
             //in the testing table (#95). The level has applied its scene by now (InstallLevel), so such a run gets the scene it
-            //sees, and the clock, read once a step below, starts at zero with the level so a retry meets the same gusts in the
-            //same order. Never the benchmark's play, which measures the game that is played.
+            //sees, and the world's clock, read once a step below, starts at zero with the level so a retry meets the same gusts in
+            //the same order; what was heard going into water is forgotten with it (#1419). Never the benchmark's play, which
+            //measures the game that is played.
             _wind = _run.Benchmark ? Prazsky.BS3D.Physics.WindField.None : Game.SessionWind(_test.WindScale);
-            _windClock = 0f;
+            _livedSeconds = 0f;
+            Game.Audio.ForgetSplashes();
             if (_wind.Strength > 0f)
                 Console.WriteLine(FormattableString.Invariant(
                     $"[session] a wind of up to {_wind.Strength:0.###} u/s2 sways the cluster, wind='s and no player's (#1427)"));
@@ -266,8 +268,8 @@ namespace BS3D.Screens
                 //work that belongs there is handed over rather than written after the call.
                 //The gust at this step, zero without wind= (#95, #1427): set before the step so the integrator broadcasts it with
                 //gravity, and advanced by the step so it stops with the world under a pause
-                _world.Wind = _wind.Acceleration(_windClock);
-                _windClock += PHYSICS_TIMESTEP;
+                _world.Wind = _wind.Acceleration(_livedSeconds);
+                _livedSeconds += PHYSICS_TIMESTEP;
 
                 _world.Step(PHYSICS_TIMESTEP, _processContacts);
 
@@ -342,10 +344,12 @@ namespace BS3D.Screens
             {
                 if (!WaterEntry.Splashes(balls[i], _water, WallClock, _simulatedThisFrame, out System.Numerics.Vector3 at, out float speed)) continue;
 
-                SplashStart heard = Game.SplashInWater(at.ToXna(), speed);
+                SplashStart heard = Game.SplashInWater(at.ToXna(), speed, _livedSeconds);
                 if (_test.LogShots)
                     Console.WriteLine(FormattableString.Invariant(
-                        $"[water] {balls[i].Type} in at {WallClock:F2} s: ({at.X:F1}, {at.Y:F1}, {at.Z:F1}), {speed:F1} u/s, heard: {(heard.Sound == SplashSound.None ? "-" : $"{heard.Sound} take {heard.Take} level {heard.Level:F2} pitch {heard.Pitch:F2}")}"));
+                        $"[water] {balls[i].Type} in at {WallClock:F2} s: ({at.X:F1}, {at.Y:F1}, {at.Z:F1}), {speed:F1} u/s, heard: ")
+                        + (heard.Sound == SplashSound.None ? "-" : FormattableString.Invariant(
+                            $"{heard.Sound} take {heard.Take} level {heard.Level:F2} pitch {heard.Pitch:F2}")));
             }
         }
 

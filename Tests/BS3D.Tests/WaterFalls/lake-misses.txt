@@ -1,4 +1,4 @@
-# level=Lamp skiptakeover=2,3,4 aim=6:2:35 fire=8,12 capture=<dir> capturefps=60 captureseconds=40 logshots (#1419): the [water] lines
+# level=Lamp skiptakeover=2,3,4 aim=6:2:35 fire=8,12 capture=<dir> capturefps=60 captureseconds=26 logshots (#1419): the [water] lines
 # seconds after the first ball, its fall in units a second, x y z
 0.00 21.7 -123.2 -34.0 -149.2
 4.01 21.7 -123.2 -34.0 -149.2

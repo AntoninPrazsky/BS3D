@@ -1469,11 +1469,12 @@ namespace BS3D
         /// </summary>
         /// <param name="at">Where it went through the surface.</param>
         /// <param name="speed">How fast it was falling, world units a second.</param>
+        /// <param name="lived">When, on the clock of the world the ball is in, which stands under a pause as the ball does.</param>
         /// <returns>What was started for it, for the run's log.</returns>
-        internal Prazsky.BS3D.SplashStart SplashInWater(Vector3 at, float speed)
+        internal Prazsky.BS3D.SplashStart SplashInWater(Vector3 at, float speed, float lived)
         {
             if (!PotatoPath) _sceneRenderer?.Splash(_scene, at, speed, _wallClock);
-            return Audio.PlaySplash(at, speed, _wallClock);
+            return Audio.PlaySplash(at, speed, lived);
         }
 
         /// <summary>

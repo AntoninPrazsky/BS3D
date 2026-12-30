@@ -36,8 +36,8 @@ namespace Prazsky.BS3D
     /// for that body.</description></item>
     /// <item><description><b>The plops thin out and fall away.</b> Each one in a body makes the next wait longer
     /// (<see cref="GAP_GROWTH"/>, up to <see cref="LONGEST_GAP"/>) and sound quieter (<see cref="LEVEL_FALL"/>, down to
-    /// <see cref="QUIETEST"/>), so a long drain is one swell dying into single plops, and is still heard at its last ball.
-    /// </description></item>
+    /// <see cref="QUIETEST"/>), so a long drain is one swell and then single plops, fainter and about a second apart with silence
+    /// between them, down to its last ball.</description></item>
     /// <item><description><b>No two alike.</b> The takes go round, so one comes back only after all the others, and the pitch follows the ball's
     /// speed (harder is deeper) and a small roll.</description></item>
     /// </list>
@@ -65,8 +65,9 @@ namespace Prazsky.BS3D
         /// <inheritdoc cref="BURST"/>
         public const float BURST_WINDOW = 0.5f;
 
-        /// <summary>The least time between two starts of any kind, seconds. A plop's loudest part lasts about a tenth; the refused
-        /// sound's gap was 0.09, and it rattled.</summary>
+        /// <summary>The least time between two plops, seconds, and from the splash of many to a plop (<see cref="SWELL"/> is longer). A plop's
+        /// loudest part lasts about a tenth; the refused sound's gap was 0.09, and it rattled. The splash of many alone does not wait
+        /// for it: it is another recording, and it swells out of the plop that began the body.</summary>
         public const float LEAST_GAP = 0.16f;
 
         /// <summary>How much longer each plop of a body makes the wait for the next.</summary>
@@ -117,7 +118,7 @@ namespace Prazsky.BS3D
 
         public SplashRule() => Reset();
 
-        /// <summary>Forgets every ball: a new level, or a clock set back.</summary>
+        /// <summary>Forgets every ball: a new level's world, whose clock starts again.</summary>
         public void Reset()
         {
             Array.Fill(_times, float.NegativeInfinity);
@@ -132,7 +133,8 @@ namespace Prazsky.BS3D
         /// <summary>
         /// A ball has gone into the water. To be told of every one, in order, whatever it answers.
         /// </summary>
-        /// <param name="time">When, seconds on any clock that runs forward.</param>
+        /// <param name="time">When, seconds on a clock that runs with the balls and stands while they do: on one that ran on through a pause,
+        /// the pause would end the body and one cut would splash twice. One that is set back forgets every ball.</param>
         /// <param name="speed">How fast it was falling, world units a second.</param>
         /// <param name="at">Where it went in.</param>
         /// <returns>What to start now.</returns>
@@ -153,9 +155,7 @@ namespace Prazsky.BS3D
             _places[_next] = at;
             _next = (_next + 1) % BURST;
 
-            float since = time - _lastStart;
-            if (since < LEAST_GAP) return default;
-
+            //Asked before the wait: the tighter the clump, the more it is one body, and its first ball's plop has just begun
             float took = time - _times[_next];
             if (!_poured && took <= BURST_WINDOW && time - _lastMany >= MANY_REST)
             {
@@ -171,7 +171,7 @@ namespace Prazsky.BS3D
                     middle / BURST);
             }
 
-            if (since < _wait) return default;
+            if (time - _lastStart < _wait) return default;
             _lastStart = time;
 
             float strength = WaterSplashes.StrengthOf(speed);

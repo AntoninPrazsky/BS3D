@@ -1008,7 +1008,7 @@ namespace BS3D.Audio
         /// <see cref="SplashRule"/> says whether it is heard as a plop, starts the one splash of many, or adds nothing to what is already
         /// sounding. Heard from where it went in, on the screen or off it, and falling off with the distance as a landing does.
         /// </summary>
-        /// <param name="time">The host's wall clock, seconds.</param>
+        /// <param name="time">Seconds of the ball's own world, which stand under a pause (<see cref="SplashRule.Enter"/>).</param>
         /// <param name="speed">How fast the ball was falling, world units a second.</param>
         /// <returns>What the rule started, for the run's log.</returns>
         public SplashStart PlaySplash(Vector3 world, float speed, float time)
@@ -1024,6 +1024,9 @@ namespace BS3D.Audio
                     start.Pitch);
             return start;
         }
+
+        /// <summary>A new level's world, and its clock from zero: what went into the water before is forgotten.</summary>
+        public void ForgetSplashes() => _splashRule.Reset();
 
         /// <summary>
         /// The round in the bore turning into a cutter (#767): a saw spooling up to a bright "ting" (<see cref="CutSynth"/>),
