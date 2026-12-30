@@ -324,17 +324,12 @@ namespace Prazsky.Core.Render
             var baleFigures = new List<PlantFigure>(baleInstances.Count);
             foreach (ModelInstance planted in baleInstances) baleFigures.Add(PlantFigure.Of(BaleBounds, planted.World, 0f));
 
-            //The ground the stones are seated in (#1454), as it is drawn, the island's bank over it; and what a stone shows over: the
-            //water too, where it stands over that ground. The Potato path draws its own grid, with no cut and no water in one
+            //The ground the stones are seated in (#1454), the lowest it is drawn from any distance, and what a stone shows over: the
+            //highest, the water too. The island's bank over either. The Potato path draws its own grid, with no cut and no water in one
             Func<float, float, float> bank = IslandBerm.Drawn(height, seed);
-            Func<float, float, float> lowest = ground == null ? LowestDrawn(config, drawnOn) : drawnOn;
+            (Func<float, float, float> lowest, Func<float, float, float> highest) = ground == null ? DrawnFromAnywhere(config, drawnOn) : (drawnOn, drawnOn);
             float drawnUnder(float x, float z) => MathF.Max(lowest(x, z), bank(x, z));
-            float drawnOver(float x, float z)
-            {
-                if (ground != null) return drawnUnder(x, z);
-                float under = AsDrawn(config, drawnOn, x, z, MeadowPatchGeometry.LOD_ROWS_FROM, out float water);
-                return MathF.Max(MathF.Max(under, water), bank(x, z));
-            }
+            float drawnOver(float x, float z) => MathF.Max(highest(x, z), bank(x, z));
 
             //--- The boulders, mossy
             var rockMeshes = new RockMesh[3];
@@ -748,7 +743,7 @@ namespace Prazsky.Core.Render
         /// The ground at a point as it is drawn there (#1454): the camera grid's planes (<paramref name="drawn"/>) and, where the
         /// brook's and the pond's patch is laid (<see cref="MeadowCarve.PatchWeight"/>), the cut field it eases onto them, a hair
         /// under the grid where it is not wholly the cut (<see cref="PATCH_SINK"/>). The patch as it is close to the lens: from
-        /// farther off its cells grow (<see cref="LowestDrawn"/>). The island's bank is not in it (<see cref="IslandBerm.Drawn"/>).
+        /// farther off its cells grow (<see cref="DrawnFromAnywhere"/>). The island's bank is not in it (<see cref="IslandBerm.Drawn"/>).
         /// </summary>
         /// <param name="range">How far off the lens is, which the hair goes by.</param>
         /// <param name="water">The level of the water over the point, or <see cref="float.MinValue"/> where there is none; it may
@@ -766,11 +761,14 @@ namespace Prazsky.Core.Render
         private const float PATCH_SINK = 0.02f, PATCH_SINK_PER_UNIT = 0.0003f;
 
         /// <summary>
-        /// The lowest the ground is drawn at a point from anywhere the pond and the brook are looked at (#1454): <see cref="AsDrawn"/>
-        /// close by and at each of <see cref="PATCH_RANGES"/>, where the patch's cells have grown and cut a bank's corner by up to a
-        /// quarter of a unit. A stone's rim held under the close one alone comes out of the bank as it is seen from play.
+        /// The lowest and the highest the ground is drawn at a point from anywhere the pond and the brook are looked at (#1454):
+        /// <see cref="AsDrawn"/> close by and at each of <see cref="PATCH_RANGES"/>, where the patch's cells have grown, cut a bank's
+        /// corner and filled its hollow. The highest is the water's level where that stands over the ground. A stone's rim held under
+        /// the close one alone comes out of the bank as it is seen from play, and a stone that shows enough over the close one alone
+        /// is half gone from there.
         /// </summary>
-        internal static Func<float, float, float> LowestDrawn(MeadowSceneConfig config, Func<float, float, float> drawn)
+        internal static (Func<float, float, float> Lowest, Func<float, float, float> Highest) DrawnFromAnywhere(MeadowSceneConfig config,
+            Func<float, float, float> drawn)
         {
             var far = new Func<float, float, float>[PATCH_RANGES.Length];
             for (int k = 0; k < far.Length; k++)
@@ -779,13 +777,15 @@ namespace Prazsky.Core.Render
                 far[k] = MeadowPatchGeometry.Drawn(config, range, (x, z) => AsDrawn(config, drawn, x, z, range, out _));
             }
 
-            return (x, z) =>
+            float Furthest(float x, float z, bool up)
             {
-                float lowest = AsDrawn(config, drawn, x, z, MeadowPatchGeometry.LOD_ROWS_FROM, out _);
+                float at = AsDrawn(config, drawn, x, z, MeadowPatchGeometry.LOD_ROWS_FROM, out float water);
+                if (up) at = MathF.Max(at, water);
                 if (MeadowCarve.PatchWeight(x, z, config) > 0f)
-                    foreach (Func<float, float, float> from in far) lowest = MathF.Min(lowest, from(x, z));
-                return lowest;
-            };
+                    foreach (Func<float, float, float> from in far) at = up ? MathF.Max(at, from(x, z)) : MathF.Min(at, from(x, z));
+                return at;
+            }
+            return ((x, z) => Furthest(x, z, false), (x, z) => Furthest(x, z, true));
         }
 
         /// <summary>The distances the pond's and the brook's banks are seen from, in world units: the first cells grown, the lens of

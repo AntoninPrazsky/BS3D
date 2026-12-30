@@ -30,7 +30,7 @@ namespace BS3D.Tests
         private const float LEAN_OFF = 10f;
 
         //Distances half way between those the meadow's stones are seated for (MeadowScatter.PATCH_RANGES), and what a
-        //rim may stand over the patch as drawn from there: a pixel at sixty units on 1600 lines
+        //rim may stand over the patch as drawn from there, and a stone show under its least: a pixel at sixty units on 1600 lines
         private static readonly float[] BETWEEN = { 17f, 24f, 33f, 46f, 59f, 75f, 97f, 140f };
         private const float FAR_EDGE = 0.03f;
 
@@ -41,10 +41,11 @@ namespace BS3D.Tests
         [Fact]
         public void EveryStoneOfTheMeadowStandsInTheGroundWithItsWholeRim()
         {
-            Func<float, float, float> grid = MeadowScatter.OnCameraGrid(Meadow), lowest = MeadowScatter.LowestDrawn(Meadow, grid);
+            Func<float, float, float> grid = MeadowScatter.OnCameraGrid(Meadow);
+            (Func<float, float, float> lowest, Func<float, float, float> highest) = MeadowScatter.DrawnFromAnywhere(Meadow, grid);
             Func<float, float, float>[] between = Array.ConvertAll(BETWEEN, range =>
                 MeadowPatchGeometry.Drawn(Meadow, range, (x, z) => MeadowScatter.AsDrawn(Meadow, grid, x, z, range, out _)));
-            float far = float.NegativeInfinity;
+            float far = float.NegativeInfinity, lacking = float.NegativeInfinity;
             var tallies = new Dictionary<MeadowScatter.StoneKind, Tally>();
 
             for (int roll = 0; roll < PLANTINGS; roll++)
@@ -53,10 +54,11 @@ namespace BS3D.Tests
                 using var scatter = new MeadowScatter(null, Meadow, seed);
                 Func<float, float, float> bank = IslandBerm.Drawn((x, z) => TerrainMirror.Meadow(x, z, Meadow), seed);
                 float Lowest(float x, float z) => MathF.Max(lowest(x, z), bank(x, z));
+                //The water and the patch close by asked for themselves, so that leaving either out of what a stone shows over is seen
                 float Highest(float x, float z)
                 {
                     float ground = MeadowScatter.AsDrawn(Meadow, grid, x, z, 0f, out float water);
-                    return MathF.Max(MathF.Max(ground, water), bank(x, z));
+                    return MathF.Max(MathF.Max(MathF.Max(ground, water), highest(x, z)), bank(x, z));
                 }
 
                 foreach (MeadowScatter.PlantedStone stone in scatter.Stones)
@@ -67,12 +69,23 @@ namespace BS3D.Tests
 
                     //And from the distances between those it is seated for, where the patch's cells have slid half way
                     if (MeadowCarve.PatchWeight(stone.World.M41, stone.World.M43, Meadow) <= 0f) continue;
-                    Vector3[] rim = scatter.RockMeshes[stone.Mesh].SurfacePoints.Where(point => point.Y == 0f).ToArray();
+                    IReadOnlyList<Vector3> points = scatter.RockMeshes[stone.Mesh].SurfacePoints;
+                    Vector3[] rim = points.Where(point => point.Y == 0f).ToArray();
                     foreach (Func<float, float, float> patch in between)
                     {
-                        float over = RimOver(stone.World, rim, (x, z) => MathF.Max(bank(x, z), MeadowCarve.PatchWeight(x, z, Meadow) > 0f ? patch(x, z) : grid(x, z)));
+                        float From(float x, float z) => MathF.Max(bank(x, z), MeadowCarve.PatchWeight(x, z, Meadow) > 0f ? patch(x, z) : grid(x, z));
+                        float over = RimOver(stone.World, rim, From);
                         far = MathF.Max(far, over);
                         Assert.True(over <= FAR_EDGE, FormattableString.Invariant($"planting {roll}: the {stone.Kind} stone at {stone.World.Translation} has its rim {over:0.000} over the patch as drawn from afar"));
+
+                        //What it shows there: over the patch, whose grown cells fill a hollow, and over the water, which no distance moves
+                        float missing = MeadowScatter.StoneShows(stone.Kind) - GroundSettling.Shows(stone.World, points, (x, z) =>
+                        {
+                            MeadowScatter.AsDrawn(Meadow, grid, x, z, 0f, out float water);
+                            return MathF.Max(From(x, z), water);
+                        });
+                        lacking = MathF.Max(lacking, missing);
+                        Assert.True(missing <= FAR_EDGE, FormattableString.Invariant($"planting {roll}: the {stone.Kind} stone at {stone.World.Translation} shows {missing:0.000} less than its least over the patch as drawn from afar"));
                     }
                 }
 
@@ -80,7 +93,7 @@ namespace BS3D.Tests
                 Assert.Equal(Drawn(scatter.Buckets), scatter.Stones.Select(stone => stone.World).ToHashSet());
             }
 
-            _output.WriteLine(FormattableString.Invariant($"the highest rim over the patch from between the distances seated for: {far:0.000}"));
+            _output.WriteLine(FormattableString.Invariant($"the highest rim over the patch from between the distances seated for: {far:0.000}, the most a stone shows under its least there: {lacking:0.000}"));
             Assert.Equal(4, tallies.Count);
             foreach ((MeadowScatter.StoneKind kind, Tally tally) in tallies) tally.Close(_output, $"the meadow's {kind}");
         }

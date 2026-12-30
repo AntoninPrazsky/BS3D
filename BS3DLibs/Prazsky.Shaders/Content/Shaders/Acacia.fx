@@ -413,6 +413,17 @@ struct AcaciaVertexOutput
     float Scale : TEXCOORD6;     //the instance's scale across: a rock's size, which its stone is laid out in (#777)
 };
 
+//The normal by the world matrix's cofactor, as InstancedModel/Common.fxh's NormalToWorld: most plants are turned and scaled evenly,
+//where the matrix itself would do, but a stone seated on a slope is grown taller alone (GroundSettling.SeatStone, #1454), the
+//volcano's spatter cones and the polar camp's drifts are scaled per axis, and the forest's roots are sheared along the ground
+//(RootFoot.Stand). Through the matrix itself a cone's flank is lit up to 22 degrees off the way it faces.
+float3 NormalToWorld(float3 objectNormal, float3 r0, float3 r1, float3 r2)
+{
+    float3 c0 = cross(r1, r2);
+    float3 normal = objectNormal.x * c0 + objectNormal.y * cross(r2, r0) + objectNormal.z * cross(r0, r1);
+    return normalize(dot(r0, c0) < 0.0 ? -normal : normal);
+}
+
 AcaciaVertexOutput AcaciaVS(AcaciaVertexInput input)
 {
     AcaciaVertexOutput output;
@@ -422,11 +433,7 @@ AcaciaVertexOutput AcaciaVS(AcaciaVertexInput input)
 
     output.WorldPosition = worldPosition.xyz;
     output.Position = mul(mul(worldPosition, View), Projection);
-    //The instance transform is a scale along the mesh's own axes, a rotation and a translation, and the scale is one for most
-    //but not all: a stone seated on a slope is grown taller alone (GroundSettling.SeatStone, #1454), by up to 1.8. So each row
-    //is taken over its own length squared, which is the inverse transpose of such a matrix.
-    float3 stretch = float3(dot(input.World1.xyz, input.World1.xyz), dot(input.World2.xyz, input.World2.xyz), dot(input.World3.xyz, input.World3.xyz));
-    output.WorldNormal = normalize(mul(input.Normal / stretch, (float3x3)world));
+    output.WorldNormal = NormalToWorld(input.Normal, input.World1.xyz, input.World2.xyz, input.World3.xyz);
     output.Tint = input.Custom.xy;
     output.UV = input.UV;
     output.Seed = input.World4.xz;

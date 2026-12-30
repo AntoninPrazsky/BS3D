@@ -22,8 +22,8 @@ namespace Prazsky.Core.Render
     /// variants at rolled proportions and its own structural seed (the eye counts a repeated silhouette
     /// before it counts the trees — the forest's lesson, #108), each instance carries its own dryness and
     /// brightness in <see cref="ModelInstance.Custom"/> so one variant is several shades, and a uniform scale
-    /// and a free yaw do the rest. Non-uniform scale is never used: the shader turns normals by the world
-    /// matrix itself.
+    /// and a free yaw do the rest. Non-uniform scale is never used: a stretch gives one silhouette squashed, and what
+    /// reads a plant's size takes it off its matrix's X row alone.
     /// </para>
     /// <para>
     /// The reference savannas rendered for #451 (and #281 before it) all say the same three things about
