@@ -308,6 +308,10 @@ namespace Prazsky.Core.Render
             return true;
         }
 
+        /// <summary>On (#1410): under a sun 16 degrees up the box alone ends some two hundred units out towards it, at the foot of
+        /// the highland belt, and the rocks strewn there stood without the shadows every nearer one has.</summary>
+        public override bool WholeThrow => true;
+
         /// <inheritdoc/>
         public override bool TryGetTerrainProbe(out Effect effect, out Func<float, float, float> mirror)
         {

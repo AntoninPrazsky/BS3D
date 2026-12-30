@@ -58,6 +58,13 @@ namespace Prazsky.Core.Render
         /// <see cref="SHADOW_BELOW"/>).</summary>
         public const float SHADOW_ABOVE = 170f;
 
+        /// <summary>
+        /// Whether the day city's map takes in every tower whose shadow falls in its window (<see cref="Backdrop.WholeThrow"/>'s
+        /// question, #1410). On: the box alone ends at its corner towards the sun, and a tower past it left whole facades lit
+        /// that it stands in front of. The neon city's map is without it (<see cref="SceneRenderer.SetHostCityShadows"/>).
+        /// </summary>
+        public const bool SHADOW_WHOLE_THROW = true;
+
         /// <summary>Neon night relight instead of the ordinary warm/cool daytime city (drives <see cref="Kind"/>).</summary>
         public bool Neon { get; set; } = false;
 

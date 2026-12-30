@@ -449,7 +449,7 @@ namespace Prazsky.Core.Render
 
         /// <summary>A backdrop whose shadow dials and fit come from the host rather than from a
         /// <see cref="SceneConfig"/> this renderer holds — see <see cref="SetHostShadowScene"/>.</summary>
-        private readonly record struct HostShadowScene(ShadowConfig Shadows, float GroundY, float Below, float Above);
+        private readonly record struct HostShadowScene(ShadowConfig Shadows, float GroundY, float Below, float Above, bool WholeThrow);
 
         //And the SHARED instanced effect's (#470), which is the one push that reaches the island, its drain,
         //the gun, the city and every ball at once — the same argument SceneLights makes for its four. It is
@@ -1009,8 +1009,13 @@ namespace Prazsky.Core.Render
         /// once at load by the Game, the Testbed and the map editor, each with the config its towers are built from; a host
         /// that does not call it gets no map in either city, its casters never run, and nothing in the frame says why.
         /// <para>
-        /// Both kinds are registered. The neon city's sun is under <c>SHADOW_MIN_SUN_HEIGHT</c>, so it costs nothing and the
-        /// day/night decision stays in that one gate rather than being restated here as "the city only".
+        /// Both kinds are registered. The sun is the dome's, so whether the neon city has a map is <c>SHADOW_MIN_SUN_HEIGHT</c>'s
+        /// answer: none under dome 16, which every one of its levels states, and one under a higher sun, as in the menu, which
+        /// keeps whatever dome is up.
+        /// </para>
+        /// <para>
+        /// The day city's map takes in the whole throw of its towers (<see cref="CitySceneConfig.SHADOW_WHOLE_THROW"/>), the
+        /// neon city's does not: only its menu would show it, and pay for it.
         /// </para>
         /// <para>
         /// No receiver is handed in. <c>CityStreets.fx</c> carried one for a session and it came back out: the towers receive
@@ -1022,7 +1027,7 @@ namespace Prazsky.Core.Render
         public void SetHostCityShadows(CitySceneConfig city)
         {
             SetHostShadowScene(SceneKind.City, city.Shadows, city.BaseY, CitySceneConfig.SHADOW_BELOW,
-                CitySceneConfig.SHADOW_ABOVE);
+                CitySceneConfig.SHADOW_ABOVE, CitySceneConfig.SHADOW_WHOLE_THROW);
             SetHostShadowScene(SceneKind.NeonCity, city.Shadows, city.BaseY, CitySceneConfig.SHADOW_BELOW,
                 CitySceneConfig.SHADOW_ABOVE);
         }
@@ -1049,11 +1054,13 @@ namespace Prazsky.Core.Render
         /// <param name="below">How far under that the map's box must reach.</param>
         /// <param name="above">And how far over it: the tallest thing that casts, which for the city is a
         /// tower.</param>
+        /// <param name="wholeThrow">Whether the map takes in every caster whose shadow falls in its window: the host's own
+        /// <see cref="Backdrop.WholeThrow"/>.</param>
         /// <param name="receivers">The host's own effects that include <c>Shadows.fxh</c>.</param>
         public void SetHostShadowScene(SceneKind scene, ShadowConfig shadows, float groundY, float below,
-            float above, params Effect[] receivers)
+            float above, bool wholeThrow = false, params Effect[] receivers)
         {
-            _hostShadowScenes[scene] = new HostShadowScene(shadows, groundY, below, above);
+            _hostShadowScenes[scene] = new HostShadowScene(shadows, groundY, below, above, wholeThrow);
 
             if (receivers == null || receivers.Length == 0) return;
 
@@ -2102,7 +2109,7 @@ namespace Prazsky.Core.Render
                 _sunShadowMap = new SunShadowMap(_graphicsDevice, size);
             }
 
-            _sunShadowMap.Fit(centre, sunDirection, shadows.Extent, yMin, yMax, BackdropFor(scene)?.WholeThrow == true);
+            _sunShadowMap.Fit(centre, sunDirection, shadows.Extent, yMin, yMax, TakesWholeThrow(scene));
 
             _graphicsDevice.SetRenderTarget(_sunShadowMap.Target);
             _graphicsDevice.Clear(Color.White);
@@ -2150,6 +2157,11 @@ namespace Prazsky.Core.Render
 
             _shadowsActive = true;
         }
+
+        /// <summary>Whether this scene's map takes in the whole throw: the backdrop's own answer
+        /// (<see cref="Backdrop.WholeThrow"/>), or the host's for a scene it registered (<see cref="SetHostShadowScene"/>).</summary>
+        internal bool TakesWholeThrow(SceneKind scene) =>
+            _hostShadowScenes.TryGetValue(scene, out HostShadowScene host) ? host.WholeThrow : BackdropFor(scene)?.WholeThrow == true;
 
         /// <summary>The ceiling's glass to every receiver, with <paramref name="take"/> in the centre's <c>w</c> (#553).</summary>
         private void PushCeilingShadow(float take)
