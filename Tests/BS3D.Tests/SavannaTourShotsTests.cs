@@ -86,9 +86,9 @@ namespace BS3D.Tests
         private static readonly Vector3 Sun = SceneRenderer.DirectionFromElevationAzimuth(
             Prazsky.Core.SkyDome.SunOver(SceneKind.Savanna, 14).Elevation, Prazsky.Core.SkyDome.SunOver(SceneKind.Savanna, 14).Azimuth);
 
-        private static IntroShot[] Reel(SavannaLand land, int roll, Func<Vector3, float, float> sunSeen) =>
+        private static IntroShot[] Reel(SavannaLand land, int roll, Func<Vector3, float, float> sunSeen, Vector3? sun = null) =>
             SavannaIntroShots.Build(land, SavannaLandingTests.Crane, SavannaLandingTests.GameTarget,
-                MeadowIntroShotsTests.INTRO_FIELD_OF_VIEW, new Random(roll), Sun, sunSeen);
+                MeadowIntroShotsTests.INTRO_FIELD_OF_VIEW, new Random(roll), sun ?? Sun, sunSeen);
 
         /// <summary>
         /// Where the sun is seen past the clouds, the acacia's shot is flown against it (#1435): the disc in the frame through
@@ -139,6 +139,64 @@ namespace BS3D.Tests
             _output.WriteLine(FormattableString.Invariant($"flown at {flown} of {plains} scene seeds; the sun from {lowest:F2} to {highest:F2} up the half frame and {widest:F2} aside; {nearest:F2} off a tree at the nearest"));
             Assert.True(flown >= 0.9f * plains, $"flown at {flown} of {plains} scene seeds");
             Assert.True(nearest >= TOUR_TREE_AIR, $"{nearest:F2} off a tree");
+        }
+
+        /// <summary>
+        /// The acacia's shot leaves the roll at the same place whether it is flown against the sun or not, so the flight home after
+        /// it is searched off the same numbers whatever stands before the sun. Fails with the track from any side rolled only where
+        /// the one against the sun is not flown.
+        /// </summary>
+        [Fact]
+        public void The_roll_is_the_same_whichever_way_the_acacia_is_flown()
+        {
+            int flown = 0;
+            foreach ((int layout, SavannaLandingTests.Plain plain) in SavannaLandingTests.LevelPlains.Value.Take(20))
+            {
+                var ground = new IntroGround(plain.Land.Height);
+                foreach (PlantFigure solid in plain.Land.Solids) ground.Add(solid);
+
+                int After(float sun)
+                {
+                    var random = new Random(layout);
+                    IntroShot shot = SavannaIntroShots.Acacia(ground, plain.Land.Acacias, MeadowIntroShotsTests.INTRO_FIELD_OF_VIEW, Sun, (_, _) => sun, 0f, random);
+                    Assert.Equal(sun > 0f ? SavannaIntroShots.ACACIA_AGAINST_THE_SUN : SavannaIntroShots.ACACIA, shot?.Name ?? SavannaIntroShots.ACACIA);
+                    return random.Next();
+                }
+
+                if (Reel(plain.Land, layout, (_, _) => 1f).All(s => s.Name != SavannaIntroShots.ACACIA_AGAINST_THE_SUN)) continue;
+                flown++;
+                Assert.Equal(After(0f), After(1f));
+            }
+
+            Assert.True(flown > 0, "the acacia was flown against the sun nowhere, so nothing was compared");
+        }
+
+        /// <summary>
+        /// A sun over the top of the shot's frame is not flown against, however clear the sky (a level file may put the scene under
+        /// any dome): under dome 11's, 55 degrees up, the shot is flown so only past a tree tall enough to pitch the lens up to
+        /// the sun, and from any side everywhere else. Fails with the height not asked.
+        /// </summary>
+        [Fact]
+        public void The_acacia_is_not_flown_against_a_sun_over_the_frame()
+        {
+            (float elevation, float azimuth) = Prazsky.Core.SkyDome.SunOver(SceneKind.Savanna, 11);
+            Vector3 high = SceneRenderer.DirectionFromElevationAzimuth(elevation, azimuth);
+            int against = 0, plains = 0;
+            foreach ((int layout, SavannaLandingTests.Plain plain) in SavannaLandingTests.LevelPlains.Value.Take(40))
+            {
+                plains++;
+                IntroShot shot = Reel(plain.Land, layout, (_, _) => 1f, high).SingleOrDefault(s => s.Name == SavannaIntroShots.ACACIA_AGAINST_THE_SUN);
+                if (shot == null) continue;
+
+                against++;
+                shot.Pose(0.5f, out Vector3 lens, out Vector3 look);
+                Vector3 seen = Vector3.TransformNormal(high, Matrix.CreateLookAt(lens, look, Vector3.Up));
+                float up = -seen.Y / seen.Z / MathF.Tan(shot.FieldOfView * 0.5f);
+                Assert.True(seen.Z < 0f && up < 1f, FormattableString.Invariant($"sceneseed={layout}: the sun stands at {up:F2} of the half frame"));
+            }
+
+            _output.WriteLine($"flown against a sun {elevation} up at {against} of {plains} scene seeds");
+            Assert.True(against < plains, "a sun 55 degrees up was in the frame everywhere, so nothing was refused");
         }
 
         /// <summary>

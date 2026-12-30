@@ -1,5 +1,4 @@
 using Microsoft.Xna.Framework;
-using Prazsky.BS3D.GameStructure;
 using Prazsky.BS3D.Levels;
 using Prazsky.Core;
 using Prazsky.Core.Render;
@@ -38,31 +37,14 @@ namespace BS3D.Tests
         public void TheSavannaStatesItsSun()
         {
             Assert.Equal(SAVANNA_DOME, SkyDome.SceneDefault(SceneKind.Savanna));
-            Assert.Equal((17f, 193f), SkyDome.SunOver(SceneKind.Savanna, SAVANNA_DOME));
+            Assert.Equal((17f, 194.5f), SkyDome.SunOver(SceneKind.Savanna, SAVANNA_DOME));
             Assert.Equal((30f, 95f), SkyDome.SunOf(SAVANNA_DOME));
         }
 
-        //The savanna's levels as they open: the balls where they hang, and the lens and what it looks at (the Game's [camera]
-        //lines: a field 17 wide is seen from a little farther off)
-        private static IEnumerable<(string Name, List<Vector3> Balls, Vector3 Lens, Vector3 Target)> Openings()
-        {
-            foreach (string path in Shipped.LevelFiles())
-            {
-                Level level = Level.Load(path);
-                if (level.Scene != SceneKind.Savanna) continue;
-
-                var map = new BallsMap(level.Map);
-                map.Center();
-                Vector3 offset = ClusterHang.FitWorldOffset(map, out _);
-                var balls = new List<Vector3>();
-                foreach (StaticBall ball in map.GetStaticBallsArray())
-                    if (ball != null) balls.Add(ball.GetPosition() + offset);
-
-                bool wide = map.StageSizeX > 15;
-                yield return (Path.GetFileNameWithoutExtension(path), balls, SavannaLandingTests.GamePosition + (wide ? new Vector3(0f, 0f, 0.6f) : Vector3.Zero),
-                    wide ? new Vector3(0f, -1.2f, 0f) : SavannaLandingTests.GameTarget);
-            }
-        }
+        //The savanna's levels as a player has them: the balls where they hang, and the lenses the overview holds, the one a level
+        //opens on and, a few seconds later and for as long as it is played, the closer one it focuses to (PlayViewOpenings)
+        private static IEnumerable<PlayViewOpenings.Opening> Openings(float aspect = 16f / 9f) =>
+            Shipped.LevelFiles().Where(path => Level.Load(path).Scene == SceneKind.Savanna).Select(path => PlayViewOpenings.Open(path, aspect));
 
         //How much of the disc the balls hide from a lens, 0 to 1
         private static float Hidden(List<Vector3> balls, Vector3 lens, (float Elevation, float Azimuth) sun)
@@ -86,49 +68,52 @@ namespace BS3D.Tests
         }
 
         /// <summary>
-        /// As each of the ten levels opens, the edge of its cluster crosses the sun's disc: part of it hidden, part of it out, so
-        /// light comes past the balls. Straight ahead, where the desert's and the mountains' stand, every one of these flat walls
-        /// hides it whole. Fails with the sun two degrees farther out (the disc clear of the narrow walls) and two farther in (it
-        /// is whole behind the wide ones).
+        /// In each of the ten levels, from the lens it is played from, the edge of the cluster crosses the sun's disc: part of it
+        /// hidden, and enough of it out to be seen, so light comes past the balls; and from the lens the level opens on, farther
+        /// off, some of it is out too. Straight ahead, where the desert's and the mountains' stand, every one of these walls hides
+        /// it whole. Fails with the sun one degree farther out (the disc clear of the narrow walls) and one farther in (whole
+        /// behind the wide ones).
         /// </summary>
         [Fact]
-        public void TheClustersEdgeCutsItsDiscAsEveryLevelOpens()
+        public void TheClustersEdgeCutsItsDiscAsEveryLevelIsPlayed()
         {
             var openings = Openings().ToList();
             (float Elevation, float Azimuth) sun = SkyDome.SunOver(SceneKind.Savanna, SAVANNA_DOME);
 
-            foreach ((string name, List<Vector3> balls, Vector3 lens, _) in openings)
-                _output.WriteLine(FormattableString.Invariant($"{name}: {Hidden(balls, lens, sun):P0} of the disc hidden, straight ahead {Hidden(balls, lens, (sun.Elevation, 180f)):P0}"));
-
             Assert.Equal(10, openings.Count);
-            foreach ((string name, List<Vector3> balls, Vector3 lens, _) in openings)
-            {
-                float hidden = Hidden(balls, lens, sun);
-                Assert.True(hidden is > 0.1f and < 0.95f, $"{name} hides {hidden:P0} of the disc");
-                Assert.True(Hidden(balls, lens, (sun.Elevation, 180f)) > 0.95f, $"{name} is no wall straight ahead");
-            }
+            foreach (PlayViewOpenings.Opening opening in openings)
+                foreach ((string pose, Vector3 lens, _, _) in opening.Poses)
+                {
+                    float hidden = Hidden(opening.Balls, lens, sun), ahead = Hidden(opening.Balls, lens, (sun.Elevation, 180f));
+                    _output.WriteLine(FormattableString.Invariant($"{opening.Level}, {pose}: {hidden:P0} of the disc hidden, straight ahead {ahead:P0}"));
+
+                    bool played = pose.StartsWith("focused", StringComparison.Ordinal);
+                    Assert.True(hidden < 0.85f && (!played || hidden > 0.1f), $"{opening.Level}, {pose}: the balls hide {hidden:P0} of the disc");
+                    Assert.True(ahead > 0.95f, $"{opening.Level}, {pose}: no wall straight ahead, {ahead:P0} of the disc hidden there");
+                }
         }
 
         /// <summary>
-        /// The whole disc is in the frame a level opens on, at 16:9 and on an ultrawide panel alike, on the left of it: the lens's
-        /// own field of view, no aspect assumed. Fails on the dome's own bearing.
+        /// The whole disc is in the frame, on the left of it, from the lens a level opens on and from the one it is played from,
+        /// at 16:9 and on an ultrawide panel alike. Fails on the dome's own bearing.
         /// </summary>
         [Theory]
         [InlineData(16f / 9f)]
         [InlineData(2.4f)]
-        public void ItIsInTheFrameAsALevelOpens(float aspect)
+        public void ItIsInTheFrameOfThePlayView(float aspect)
         {
             (float elevation, float azimuth) = SkyDome.SunOver(SceneKind.Savanna, SAVANNA_DOME);
-            Matrix projection = Matrix.CreatePerspectiveFieldOfView(DesertLandingTests.FieldOfView, aspect, 0.1f, 2000f);
 
-            foreach ((string name, _, Vector3 lens, Vector3 target) in Openings())
-                foreach ((float aside, float up) in new[] { (-1f, 0f), (1f, 0f), (0f, -1f), (0f, 1f) })
-                {
-                    Vector3 way = Towards((elevation + up * MountainSunTests.DISC, azimuth + aside * MountainSunTests.DISC));
-                    Vector4 at = Vector4.Transform(new Vector4(way, 0f), Matrix.CreateLookAt(lens, target, Vector3.Up) * projection);
-                    Assert.True(at.W > 0f && MathF.Abs(at.Y / at.W) < 0.9f && at.X / at.W is > -0.9f and < 0f,
-                        FormattableString.Invariant($"{name}: the sun's rim stands at ({at.X / at.W:F2}, {at.Y / at.W:F2}) of the frame"));
-                }
+            foreach (PlayViewOpenings.Opening opening in Openings(aspect))
+                foreach ((string pose, Vector3 lens, Vector3 target, float fov) in opening.Poses)
+                    foreach ((float aside, float up) in new[] { (-1f, 0f), (1f, 0f), (0f, -1f), (0f, 1f) })
+                    {
+                        Vector3 way = Towards((elevation + up * MountainSunTests.DISC, azimuth + aside * MountainSunTests.DISC));
+                        Vector4 at = Vector4.Transform(new Vector4(way, 0f), Matrix.CreateLookAt(lens, target, Vector3.Up)
+                            * Matrix.CreatePerspectiveFieldOfView(fov, aspect, 0.1f, 2000f));
+                        Assert.True(at.W > 0f && MathF.Abs(at.Y / at.W) < 0.9f && at.X / at.W is > -0.9f and < 0f,
+                            FormattableString.Invariant($"{opening.Level}, {pose}: the sun's rim stands at ({at.X / at.W:F2}, {at.Y / at.W:F2}) of the frame"));
+                    }
         }
 
         /// <summary>
@@ -161,7 +146,7 @@ namespace BS3D.Tests
 
             var rig = new SkyLightRig();
             rig.SetSky(dome, SceneKind.Savanna);
-            Assert.True(Vector3.Distance(Towards((17f, 193f)), rig.SunDirection) < 1e-4f, $"the sun stands towards {rig.SunDirection}");
+            Assert.True(Vector3.Distance(Towards((17f, 194.5f)), rig.SunDirection) < 1e-4f, $"the sun stands towards {rig.SunDirection}");
             rig.SetSky(dome, SceneKind.Desert);
             Assert.True(Vector3.Distance(Towards((30f, 95f)), rig.SunDirection) < 1e-4f, $"the sun stands towards {rig.SunDirection}");
         }
