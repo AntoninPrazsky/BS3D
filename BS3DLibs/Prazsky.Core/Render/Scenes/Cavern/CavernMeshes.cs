@@ -328,11 +328,11 @@ namespace Prazsky.Core.Render
         /// <summary>
         /// One ring of a stalactite's or a stalagmite's body, <paramref name="t"/> of the way from its root (0) to its tip (1),
         /// into <paramref name="points"/>, one a facet. For the part carried on into the rock <paramref name="t"/> is 0 and
-        /// <paramref name="carried"/> is where the ring stands from the root: the root's own girth, across the body's axis
-        /// still (so where the carried part bends to the rock its rings slide over each other), the drip rings and the lumps
-        /// running on. What the mesh is built of and what <see cref="CavernChamber"/> seats the end by, in one copy.
+        /// <paramref name="carried"/> is how far on along <see cref="CavernHanging.CarryAt"/>'s way the ring stands, its plane
+        /// across that way: the root's own girth, the drip rings and the lumps running on. What the mesh is built of and what
+        /// <see cref="CavernChamber"/> seats the end by, in one copy.
         /// </summary>
-        internal static void ConeRing(CavernHanging s, bool standing, float t, Vector3 carried, Span<Vector3> points)
+        internal static void ConeRing(CavernHanging s, bool standing, float t, float carried, Span<Vector3> points)
         {
             Vector3 axis = s.Direction;
             Vector3 helper = MathF.Abs(axis.Y) < 0.9f ? Vector3.Up : Vector3.Right;
@@ -345,9 +345,17 @@ namespace Prazsky.Core.Render
             if (!standing && t > 1f - straw) radius = MathF.Max(radius, MathF.Min(0.22f, s.Girth * 0.3f));
             //A stalagmite's crown is rounded, a stack of plates, never a point
             if (standing) radius = MathF.Max(radius, s.Girth * MathF.Max(0.35f * MathF.Sqrt(MathF.Max(0f, 1f - t)), 0.12f));
-            float along = t * s.Length - carried.Length();
+            Vector3 centre = s.Root + axis * (t * s.Length);
+            float along = t * s.Length - carried;
+            if (carried > 0f)
+            {
+                centre = s.CarryAt(carried, out Vector3 way);
+                //The ring's own two directions, by the turn that takes the way behind the root to the way here
+                Vector3 bend = way - axis;
+                side -= bend * (Vector3.Dot(side, way) / Vector3.Dot(bend, way));
+                other -= bend * (Vector3.Dot(other, way) / Vector3.Dot(bend, way));
+            }
             float ring = 1f + 0.10f * MathF.Sin(along * 0.85f + s.Seed) + 0.05f * MathF.Sin(along * 2.3f + s.Seed * 1.7f);
-            Vector3 centre = s.Root + axis * (t * s.Length) + carried;
             for (int a = 0; a < points.Length; a++)
             {
                 float angle = a * MathHelper.TwoPi / points.Length;
@@ -362,12 +370,15 @@ namespace Prazsky.Core.Render
         //A stalactite (hanging) or a stalagmite (standing) as a lathe round its own axis: a thick root, a taper, drip rings and
         //lumps, and for a stalactite the soda straw at its tip. Shapes: 0 a slender ringed cone, 1 a fat carrot, 2 a straw-tipped
         //needle. Displaced by world noise, so the same shape twice is two formations. An end carried on into the rock is rings
-        //more before the first, spaced as the body's are, and leaves every ring of the body where it was
+        //more before the first, spaced as the body's are or closer round a turn, and leaves every ring of the body where it was
         internal static void AddCone(CavernHanging s, int around, bool standing, int maxRings, List<VertexPositionNormalTexture> vertices, List<int> indices)
         {
             Vector3 axis = s.Direction;
             int bodyRings = Math.Clamp((int)(s.Length / 1.3f), Math.Min(5, maxRings), Math.Min(40, maxRings));
-            int carried = CarriedRings(s.Carry.Length(), s.Length / bodyRings);
+            float spacing = s.Length / bodyRings;
+            //Three rings at the least round a turn, or it is a mitre
+            if (s.TurnLength > 0f) spacing = MathF.Min(spacing, s.TurnLength / 3f);
+            int carried = CarriedRings(s.Carry, spacing);
             int rings = carried + bodyRings;
 
             int first = vertices.Count;
@@ -375,18 +386,20 @@ namespace Prazsky.Core.Render
             Span<Vector3> points = stackalloc Vector3[around];
             for (int r = 0; r <= rings; r++)
             {
-                ConeRing(s, standing, Math.Max(r - carried, 0) / (float)bodyRings, Off(r), points);
+                ConeRing(s, standing, Math.Max(r - carried, 0) / (float)bodyRings, On(r), points);
                 foreach (Vector3 p in points) positions.Add(p);
             }
             Vector3 tip = s.Root + axis * (s.Length + (standing ? s.Girth * 0.15f : 0.05f));
             positions.Add(tip);
 
-            //How far a ring of the carried part stands from the root, and which way out of the body a point of a ring is
-            Vector3 Off(int r) => r < carried ? s.Carry * ((carried - r) / (float)carried) : Vector3.Zero;
+            //How far on into the rock a ring of the carried part stands, and which way out of the body its point is
+            float On(int r) => r < carried ? s.Carry * (carried - r) / carried : 0f;
             Vector3 Outward(Vector3 p, int r)
             {
-                Vector3 off = p - s.Root - Off(r);
-                return off - axis * Vector3.Dot(off, axis);
+                Vector3 centre = s.Root, along = axis;
+                if (r < carried) centre = s.CarryAt(On(r), out along);
+                Vector3 off = p - centre;
+                return off - along * Vector3.Dot(off, along);
             }
 
             //Normals off the displaced rings: across the ring and along the axis
@@ -419,7 +432,9 @@ namespace Prazsky.Core.Render
                 AddTriangleList(indices, positions, first, rings * around + a, rings * around + (a + 1) % around, tipIndex, axis);
 
             //The root is shut too, though it lies buried in the rock: a mesh is closed (WindingCheck --openness)
-            AddRingCap(positions, vertices, indices, first, 0, around, -axis, new Vector2(0f, s.Seed % 1f));
+            Vector3 end = -axis;
+            if (carried > 0) s.CarryAt(s.Carry, out end);
+            AddRingCap(positions, vertices, indices, first, 0, around, end, new Vector2(0f, s.Seed % 1f));
         }
 
         private static void AddTriangleList(List<int> indices, List<Vector3> positions, int first, int a, int b, int c, Vector3 shown)

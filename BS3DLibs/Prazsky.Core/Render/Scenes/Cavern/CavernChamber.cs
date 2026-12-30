@@ -786,10 +786,9 @@ namespace Prazsky.Core.Render
         private const float CARRY_STEP = 0.25f, CARRY_MOST = 90f;
 
         //How far a stalactite's root may run straight on before it is turned towards the rock beside it, and the turns it may
-        //take: the least that is short enough, or the one with the shortest way of all. The rings stay across the body, so past
-        //seventy degrees what carries the root would be a shelf under a third as thick as it
+        //take: the least that brings it in that near, or the one with the shortest way of all. A right angle is level to a wall
         private const float STRAIGHT_MOST = 3f;
-        private static readonly float[] TURNS = { MathHelper.Pi / 9f, MathHelper.Pi * 2f / 9f, MathHelper.Pi / 3f, MathHelper.Pi * 7f / 18f };
+        private static readonly float[] TURNS = { MathHelper.Pi / 6f, MathHelper.Pi / 3f, MathHelper.PiOver2 };
 
         /// <summary>
         /// Carries a stalactite's root, a column's head and a stalagmite's foot on into the rock until the whole ring it ends in
@@ -827,7 +826,7 @@ namespace Prazsky.Core.Render
             {
                 CavernHanging s = Stalactites[k];
                 for (int d = 0; d < details.Length; d++) drawnBy[d] = CavernGeometry.Draws(details[d], s, false, ref taken[d]);
-                Stalactites[k] = s.Carried(RootCarry(s, carry => EndInRock(s, false, carry, details, rocks, drawnBy)));
+                Stalactites[k] = RootInRock(s, carried => EndInRock(carried, false, details, rocks, drawnBy));
             }
 
             Stalagmites.RemoveAll(s => !StandsOnDrawnBed(s, details, rocks, taken));
@@ -835,8 +834,8 @@ namespace Prazsky.Core.Render
             {
                 CavernHanging s = Stalagmites[k];
                 for (int d = 0; d < details.Length; d++) drawnBy[d] = CavernGeometry.Draws(details[d], s, true, ref taken[d]);
-                float carry = Carry(CARRY_MOST, carry => EndInRock(s, true, -s.Direction * carry, details, rocks, drawnBy));
-                if (carry < float.PositiveInfinity) Stalagmites[k] = s.Carried(-s.Direction * carry);
+                float carry = Carry(CARRY_MOST, carry => EndInRock(s.Carried(carry), true, details, rocks, drawnBy));
+                if (carry < float.PositiveInfinity) Stalagmites[k] = s.Carried(carry);
             }
 
             for (int k = 0; k < Columns.Count; k++)
@@ -856,42 +855,40 @@ namespace Prazsky.Core.Render
             return float.PositiveInfinity;
         }
 
-        //From a stalactite's root to where it ends in the rock. Straight on where that is near. ⚠ Under a lip of the wall it is
-        //not: the way up from the lip is the hall's own air, and a stub of ten units went on as a pole of thirty six. There the
-        //root turns to the rock beside it, against the wall's normal
-        private Vector3 RootCarry(CavernHanging s, Func<Vector3, bool> inRock)
+        //A stalactite with its root carried on to where it ends in the rock. Straight on where that is near. ⚠ Under a lip of the
+        //wall it is not: the way up from the lip is the hall's own air, and a stub of ten units went on as a pole of thirty six.
+        //There the root turns to the rock beside it, against the wall's normal
+        private CavernHanging RootInRock(CavernHanging s, Func<CavernHanging, bool> inRock)
         {
-            Vector3 up = -s.Direction;
-            float least = Carry(STRAIGHT_MOST, carry => inRock(up * carry));
-            if (least < float.PositiveInfinity) return up * least;
+            float least = Carry(STRAIGHT_MOST, carry => inRock(s.Carried(carry)));
+            if (least < float.PositiveInfinity) return s.Carried(least);
 
-            Vector3 way = up;
-            least = Carry(CARRY_MOST, carry => inRock(up * carry));
+            Vector3 turned = default;
+            least = Carry(CARRY_MOST, carry => inRock(s.Carried(carry)));
             Vector3 aside = -ShellNormal(Vector3.Normalize(s.Root - Centre));
-            aside -= up * Vector3.Dot(aside, up);
+            aside -= s.Direction * Vector3.Dot(aside, s.Direction);
             if (aside.LengthSquared() > 1e-4f)
             {
                 aside.Normalize();
                 foreach (float turn in TURNS)
                 {
-                    Vector3 turned = up * MathF.Cos(turn) + aside * MathF.Sin(turn);
-                    float carry = Carry(MathF.Min(least, CARRY_MOST), carry => inRock(turned * carry));
-                    if (carry < least) { least = carry; way = turned; }
+                    float carry = Carry(MathF.Min(least, CARRY_MOST), carry => inRock(s.Carried(carry, aside * turn)));
+                    if (carry < least) { least = carry; turned = aside * turn; }
                     if (least <= STRAIGHT_MOST) break;
                 }
             }
-            return least < float.PositiveInfinity ? way * least : Vector3.Zero;
+            return least < float.PositiveInfinity ? s.Carried(least, turned) : s;
         }
 
-        //Whether a stalactite's or a stalagmite's end, carried `carry` on from its root, is in the rock of every detail that draws it
-        private static bool EndInRock(CavernHanging s, bool standing, Vector3 carry, CavernGeometry.Detail[] details, CavernDrawnRock[] rocks, bool[] drawnBy)
+        //Whether a stalactite's or a stalagmite's end, as it is carried, is in the rock of every detail that draws it
+        private static bool EndInRock(CavernHanging s, bool standing, CavernGeometry.Detail[] details, CavernDrawnRock[] rocks, bool[] drawnBy)
         {
             Span<Vector3> room = stackalloc Vector3[MOST_FACETS];
             for (int d = 0; d < details.Length; d++)
             {
                 if (!drawnBy[d]) continue;
                 Span<Vector3> ring = room[..details[d].Around];
-                CavernGeometry.ConeRing(s, standing, 0f, carry, ring);
+                CavernGeometry.ConeRing(s, standing, 0f, s.Carry, ring);
                 if (!RingInRock(ring, rocks[d], standing, END_MARGIN)) return false;
             }
             return true;
@@ -937,7 +934,7 @@ namespace Prazsky.Core.Render
                 int before = taken[d];
                 if (!CavernGeometry.Draws(details[d], s, true, ref before)) continue;
                 Span<Vector3> ring = room[..details[d].Around];
-                CavernGeometry.ConeRing(s, true, 0f, Vector3.Zero, ring);
+                CavernGeometry.ConeRing(s, true, 0f, 0f, ring);
                 if (!RingInRock(ring, rocks[d], true, float.MinValue)) return false;
             }
             return true;
@@ -976,7 +973,9 @@ namespace Prazsky.Core.Render
         private static float HangingDistance(Vector3 p, CavernHanging s)
         {
             float body = SegmentDistance(p, s.Root, s.Tip);
-            return s.Carry == Vector3.Zero ? body : MathF.Min(body, SegmentDistance(p, s.End, s.Root));
+            if (s.Carry == 0f) return body;
+            Vector3 turned = s.CarryAt(MathF.Min(s.Carry, s.TurnLength), out _);
+            return MathF.Min(body, MathF.Min(SegmentDistance(p, s.Root, turned), SegmentDistance(p, turned, s.End)));
         }
 
         private static float SegmentDistance(Vector3 p, Vector3 a, Vector3 b)
@@ -1065,18 +1064,21 @@ namespace Prazsky.Core.Render
 
     /// <summary>
     /// A stalactite or stalagmite: its root as it was placed, the direction it grows, its length from that root to its tip,
-    /// its girth at the root, a seed, which of the shapes it takes, and the way from the root on to where the body ends in
-    /// the rock (nought for one that ends in it at the root). <see cref="Length"/> is the rolled figure: whatever chooses among the formations chooses by it (the
+    /// its girth at the root, a seed, which of the shapes it takes, and how far behind the root, and turned
+    /// which way, the body is carried on to end in the rock. <see cref="Length"/> is the rolled figure: whatever chooses among the formations chooses by it (the
     /// stalagmites under a curtain, what a tier draws, what is solid), so carrying an end moves none of those choices.
     /// </summary>
     public readonly struct CavernHanging
     {
         public readonly Vector3 Root, Direction;
-        public readonly float Length, Girth, Seed;
+        public readonly float Length, Girth, Seed, Carry;
         public readonly int Shape;
-        public readonly Vector3 Carry;
 
-        public CavernHanging(Vector3 root, Vector3 direction, float length, float girth, float seed, int shape, Vector3 carry = default)
+        /// <summary>Where what carries the end turns to, a direction across the body as long as the turn's angle: nought for one
+        /// that goes straight on.</summary>
+        public readonly Vector3 Turn;
+
+        public CavernHanging(Vector3 root, Vector3 direction, float length, float girth, float seed, int shape, float carry = 0f, Vector3 turn = default)
         {
             Root = root;
             Direction = direction;
@@ -1085,15 +1087,42 @@ namespace Prazsky.Core.Render
             Seed = seed;
             Shape = shape;
             Carry = carry;
+            Turn = turn;
         }
 
         /// <summary>Where the body ends in the rock: the middle of the drawn mesh's first ring.</summary>
-        public Vector3 End => Root + Carry;
+        public Vector3 End => CarryAt(Carry, out _);
+
+        //How wide the turn is, in girths: past the widest the lumps and the drip rings make a root, so that no ring of it cuts
+        //another on the inside
+        private const float TURN_RADIUS = 1.4f;
+
+        /// <summary>How much of the way into the rock the turn takes; from there on it is straight.</summary>
+        public float TurnLength => Turn.Length() * TURN_RADIUS * Girth;
+
+        /// <summary>The point <paramref name="far"/> behind the root on the way into the rock, and the direction the way has
+        /// there: straight on along the body, or an arc towards <see cref="Turn"/> and straight on from its end.</summary>
+        public Vector3 CarryAt(float far, out Vector3 way)
+        {
+            Vector3 up = -Direction;
+            float turn = Turn.Length();
+            if (turn < 1e-3f)
+            {
+                way = up;
+                return Root + up * far;
+            }
+
+            Vector3 aside = Turn / turn;
+            float radius = TURN_RADIUS * Girth, angle = MathF.Min(far / radius, turn);
+            way = up * MathF.Cos(angle) + aside * MathF.Sin(angle);
+            return Root + (up * MathF.Sin(angle) + aside * (1f - MathF.Cos(angle))) * radius + way * MathF.Max(far - turn * radius, 0f);
+        }
 
         public Vector3 Tip => Root + Direction * Length;
 
-        /// <summary>The same formation with its end carried by <paramref name="carry"/> from the root on into the rock.</summary>
-        public CavernHanging Carried(Vector3 carry) => new(Root, Direction, Length, Girth, Seed, Shape, carry);
+        /// <summary>The same formation with its end carried <paramref name="carry"/> on into the rock, turning by
+        /// <paramref name="turn"/>.</summary>
+        public CavernHanging Carried(float carry, Vector3 turn = default) => new(Root, Direction, Length, Girth, Seed, Shape, carry, turn);
     }
 
     /// <summary>A glowworm: its point, the phase of its breath and its size against the others.</summary>

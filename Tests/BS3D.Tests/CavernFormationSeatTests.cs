@@ -21,8 +21,9 @@ namespace BS3D.Tests
     public class CavernFormationSeatTests
     {
         //The shipped hall and the ones after it, and halls picked for what they hold: the ends that go on into the rock the
-        //furthest (16, 20, 21, 104) and the most stalagmites past the edge of the bed (131, 156, 189)
-        private static readonly int[] Seeds = Enumerable.Range(0, 16).Concat(new[] { 16, 20, 21, 104, 131, 156, 189, 199 }).ToArray();
+        //furthest (16, 20, 21, 104), a crease over an edge between two vertices that are in (33) and the most stalagmites past
+        //the edge of the bed (131, 156, 189)
+        private static readonly int[] Seeds = Enumerable.Range(0, 16).Concat(new[] { 16, 20, 21, 33, 104, 131, 156, 189, 199 }).ToArray();
 
         private static readonly (string Name, CavernGeometry.Detail Detail)[] Meshes =
         {
@@ -139,9 +140,9 @@ namespace BS3D.Tests
                 for (int k = 0; k < chamber.Stalactites.Count; k++)
                 {
                     CavernHanging s = chamber.Stalactites[k];
-                    float air = 0f, step = 0.25f, length = s.Carry.Length();
-                    for (float d = 0f; d < length; d += step)
-                        if (rock.InsideShell(s.Root + s.Carry * (d / length)) > 0f) air += step;
+                    float air = 0f, step = 0.25f;
+                    for (float d = 0f; d < s.Carry; d += step)
+                        if (rock.InsideShell(s.CarryAt(d, out _)) > 0f) air += step;
                     if (air > POLE) yield return $"{where}: {air:0.0} of what carries stalactite {k} at {s.Root} is in the open air";
                 }
             }
@@ -158,11 +159,11 @@ namespace BS3D.Tests
                     int carried = 0;
                     foreach ((CavernHanging s, bool standing) in chamber.Stalactites.Select(s => (s, false)).Concat(chamber.Stalagmites.Select(s => (s, true))))
                     {
-                        if (s.Carry == Vector3.Zero) continue;
+                        if (s.Carry == 0f) continue;
                         carried++;
                         //The body without its root's cap, and the same one after the rings that carry it
                         int cap = detail.Around + 1;
-                        Vector3[] placed = Mesh(s.Carried(Vector3.Zero), standing, detail).SkipLast(cap).Select(v => v.Position).ToArray();
+                        Vector3[] placed = Mesh(s.Carried(0f), standing, detail).SkipLast(cap).Select(v => v.Position).ToArray();
                         Vector3[] drawn = Mesh(s, standing, detail).SkipLast(cap).Select(v => v.Position).ToArray();
                         Assert.True(drawn.Length > placed.Length, $"{name}, sceneseed {seed}: nothing carries the end at {s.Root}");
                         Assert.Equal(placed, drawn[^placed.Length..]);
