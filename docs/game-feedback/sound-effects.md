@@ -2,7 +2,7 @@
 
 Part of [The game: feedback](../game-feedback.md).
 
-`Game/Audio/ProceduralAudio.cs` synthesizes the effects from raw 16-bit PCM at startup and plays them as plain `SoundEffect`s: no asset file, no `.mgcb` entry, no pipeline step. Seven of them are also generated recordings since #482 (see "The recordings" below), and the bake stays behind each as its fallback. The buffers are the host's, built in `LoadContent` and disposed in `UnloadContent`: a level is torn down and rebuilt per play, the sounds outlive it. Where a sound is placed and how loud it is: [Sound: placement, voices and the mix](sound-placement-and-mix.md).
+`Game/Audio/ProceduralAudio.cs` synthesizes the effects from raw 16-bit PCM at startup and plays them as plain `SoundEffect`s: no asset file, no `.mgcb` entry, no pipeline step. Seven of them are also generated recordings since #482 (see "The recordings" below), and the bake stays behind each as its fallback; a ball going into water is five recordings with no bake (#1419). The buffers are the host's, built in `LoadContent` and disposed in `UnloadContent`: a level is torn down and rebuilt per play, the sounds outlive it. Where a sound is placed and how loud it is: [Sound: placement, voices and the mix](sound-placement-and-mix.md).
 
 ## Rules to keep
 
@@ -60,9 +60,26 @@ It is **bass and nothing else**, and it is the fifth bake: an undriven sine boom
 4. The warm boom with nine shrapnel whizzes over it: refused, "take the squealing away completely and leave only maximum bass". The earlier verdict asking for a little shrapnel is superseded.
 5. Two mixing traps from that round still stand: balancing two halves by *peak* left the whizzes at 0.4 % of the energy (the high half's peak was a crack's first few samples), and a compressor follows an averaged level, so noise spikes sail through it and set the final normalisation's peak until a look-ahead `Limit` caught them.
 
-### A ball into the water: no sound (#1361)
+### A ball into the water (#1419)
 
-A ball that goes into the sea, the lagoon, the cavern's lake or the meadow's pond makes no sound, by the owner's ruling of 2026-12-24: a sound there has to be heard as water, and must not repeat over and over when many balls fall. One that does, most likely a recording generated locally, is #1419's; ⚠ a drained cluster puts balls into the lake for some ten seconds on end, so one sound for many balls is part of it. `WaterSilenceTests` refuses a splash in the Game's audio and a call to the audio from what answers a ball in the water; the picture is [the water's](../game-session/physics-in-the-game.md#water-a-ball-goes-under-splashes-and-is-gone-1361).
+A ball that goes into the sea, the lagoon, the cavern's lake or the meadow's pond is heard, and a cut that drains into the water is heard as **one splash that dies into single plops**. The owner refused the first sound on both counts (2026-12-24): it did not sound like a splash, and when several balls fell it came again and again.
+
+- **`SplashRule` says what is heard** (`Prazsky.BS3D`, no audio in it), told of every ball by the event that draws its ring (`BS3DGame.SplashInWater`, the Potato path too): one plop, the one splash of many, or nothing. Balls with no gap over `BODY_GAP` (0.7 s) between them are one body. Five of them within half a second start the splash of many, once for that body and never within `MANY_REST` (3 s) of the last. Each plop of a body makes the next wait longer (0.16 s up to 0.95, rolled 30 % either way) and 0.9 as loud, down to a quarter.
+- **What it does with falls logged from the Game** (`Tests/BS3D.Tests/WaterFalls`, the launch in each file's head):
+
+  | Fall | Balls, over | Busiest second | Plops | Splashes of many | Voices at once |
+  |---|---|---|---|---|---|
+  | A cut on Lamp | 177, 11.4 s | 25 | 12 | 1 | 3 |
+  | A higher cut on Lamp | 297, 17.3 s | 28 | 19 | 1 | 2 |
+  | A lower cut on Lamp | 88, 4.4 s | 25 | 5 | 1 | 3 |
+  | Scripted play on Lamp, no cut | 236, 25.0 s | 27 | 24 | 2 | 3 |
+  | A slow shot into the Meadow's pond | 1 | 1 | 1 | 0 | 1 |
+
+  With a plop a ball the first of them is 177 starts and 18 voices, at one level for eleven seconds. The most the rule can add is `MOST_VOICES`, five: each recording has one voice.
+- **Five recordings, no bake.** `Sfx/splash-one-1.ogg` to `-4` (0.72 s, 88.9 to 97.2 % of the energy at 300-4000 Hz, under 0.5 % above 5 kHz) and `Sfx/splash-many.ogg` (2.40 s, 91.0 % and 0.73 %). ⚠ A missing file is silence (`FromSfxOrSilence`), never a synthesised stand-in: that is the sound he refused. The plops go round, so one comes back only after the other three, and a harder strike is deeper.
+- ⚠ **The band share does not say whether a sound is water.** The refused synth had 99.7 % of its energy in the band. Two listening models (CLAP, zero-shot over a list of what it could be) were asked too: one put the synth at 80 % "a synthesizer beep" and 12 % water, and the five at 46 to 89 % water.
+- **Levels**, the loudest 0.4 s at 300-4000 Hz as played from the gun on Lamp, one channel: the first plop into the lake -37.1 to -37.5 dBFS and the last of a long fall -51.2, a landing in a middle colour -38.7, the splash of many -31.6. A release is -32.3 for three balls, -31.4 for five and -27.9 for fifteen, and five is the least that can start the splash of many: **the water is not louder than the pop that let the balls go**.
+- **Checked by** `SplashRuleTests` (the rule over those falls, its voices over the shipped files' lengths) and `SplashSoundTests` (the files, no synth behind them, the wiring, the three packages). In the Game `logshots` ends each `[water]` line with what was heard; the picture is [the water's](../game-session/physics-in-the-game.md#water-a-ball-goes-under-splashes-and-is-gone-1361).
 
 ### The gun refusing a shot, and the aim meeting its stop
 
@@ -180,6 +197,6 @@ Seven effects are generated recordings: the shot, a landing, a release, the fire
 
 - **A file goes through its bake's own law and voices.** A report takes the same `Loudness` its bake uses (the shot at 0.27 RMS, the burst at `BURST_TARGET_RMS`), **not** the bomb's compressor: that had left the burst 12 dB under the bake it replaced (-22.9 dBFS against -10.5) and the owner heard the launch's whoosh over it (#498). The release is peak-normalised to 0.9 as its bake is. Every one is then placed by the same `VoiceRing`s, the same distance law and pitch jitter, so nothing in the mix moved but the timbre.
 - **The landing keeps its colour ladder by resampling**: the one file is played 2^((type - 7)/6) times faster per colour times the material's `PitchScale`. What a file cannot carry is #314's per-material ring, partials and sub: the trade a recording makes.
-- **A missing file leaves the bake standing**, silently (a load path logs nothing), so the folder can be emptied sound by sound.
+- **A missing file leaves the bake standing**, silently (a load path logs nothing), so the folder can be emptied sound by sound. The [water's five](#a-ball-into-the-water-1419) have no bake: they go missing as silence.
 - **The fanfares are the eighth and ninth.** `Sfx/victory-fanfare.ogg` keeps its stereo image (the owner ruled the recording is the bed); the render is `fanfare-m2-12s-12`, a modern hybrid (cinematic synth horns over electronic drums, a motif that builds three bars into a drop), twelve seconds, after four rounds of the owner's ear: a 4 s orchestral brass was "really very short", a 12 s brass "strange, a little funereal". It carries `ROOT` and `BPM` Vorbis comments the tool measures (a Krumhansl-profile match for the key, an autocorrelation of onset flux for the tempo; `--root`/`--bpm` override an estimate the ear disagrees with). The defeat (#446) is `Sfx/defeat-fanfare.ogg`, the render `defeat-a-6s-21` (a descending minor synth line over a soft kick and electric piano, six seconds). `GameMusic` hands each to `ProceduralMusic`, which plays it through the path the bake takes (a completed task, the same realisation, fades and ducking); the bake is the fallback when the file is missing. What a recording gives up is the bake's growth with the score. See [The procedural score](procedural-music.md#the-fanfares).
-- **What the prompts taught:** "soft, gentle, clean" came back "dull, weak and boring"; "punchy, satisfying, arcade, big" is the register for everything but impacts; an impact has to be told its volume in words ("moderate volume", negative prompt "loud, aggressive") or the model saturates (8 of 9 attach renders clipped); balloons render harsh whatever the numbers say.
+- **What the prompts taught:** "soft, gentle, clean" came back "dull, weak and boring"; "punchy, satisfying, arcade, big" is the register for everything but impacts; an impact has to be told its volume in words ("moderate volume", negative prompt "loud, aggressive") or the model saturates (8 of 9 attach renders clipped); balloons render harsh whatever the numbers say. ⚠ **Ask Small-SFX for whole seconds** (`generate-sfx.py`, #1419): forty renders of 1.6 s came back as noise at full scale, 68 to 78 % of the samples clipped, and the same prompts at 2.0 s were clean, as one prompt and seed was at 1.0 and 2.0 and not at 1.5 or 1.6.

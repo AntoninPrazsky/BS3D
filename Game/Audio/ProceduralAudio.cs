@@ -1,5 +1,6 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Audio;
+using Prazsky.BS3D;
 using Prazsky.BS3D.GameStructure;
 using Prazsky.BS3D.Scoring;
 using Prazsky.Core.Camera;
@@ -28,7 +29,7 @@ namespace BS3D.Audio
     /// <b>Every sound that has a place in the world is placed there</b> (#75): the shot leaves the
     /// muzzle, a landing sounds at the cell it stuck to, a release at the cell that broke, a shell whistles
     /// and bursts where it actually is, and the ice break, the blasts, the wormhole, the eruption, the Cut,
-    /// the ceiling step and the line's cut and touch sound where they happen. They go through
+    /// the ceiling step, the line's cut and touch and a ball going into water sound where they happen. They go through
     /// <see cref="Speak"/> onto a <see cref="VoiceRing"/> and
     /// are positioned by X3DAudio from a real <see cref="AudioEmitter"/> against a real
     /// <see cref="AudioListener"/> posed from the camera — an <i>angle</i> to the source rather than the
@@ -181,6 +182,14 @@ namespace BS3D.Audio
         /// <summary>The gun or a power-up refusing what the player asked (#431, #1008); see <see cref="PlayShotRefused"/>.</summary>
         private readonly SoundEffect _shotRefused;
 
+        /// <summary>Balls going into water (#1419): the takes of one ball's plop, and the one splash of many. Recordings alone, each null
+        /// when its file is missing: see <see cref="PlaySplash"/>.</summary>
+        private readonly SoundEffect[] _splashOne = new SoundEffect[SplashRule.TAKES];
+        private readonly SoundEffect _splashMany;
+        private readonly VoiceRing[] _splashOneRings = new VoiceRing[SplashRule.TAKES];
+        private readonly VoiceRing _splashManyRing;
+        private readonly SplashRule _splashRule = new();
+
         /// <summary>The barrel pressed into its stop (#811); see <see cref="AimStopSynth"/>.</summary>
         private readonly SoundEffect _aimStop;
 
@@ -331,6 +340,10 @@ namespace BS3D.Audio
         //of the same colour — well past what a single shot can cause.
         private const int LANDED_VOICES = 3;
 
+        //One voice a plop's take and one for the splash of many: SplashRule brings a take back only after the others, and a
+        //second splash of many only after the first has ended (SplashRule.MOST_VOICES, held over the shipped files by SplashRuleTests)
+        private const int SPLASH_VOICES = 1;
+
         //A release is 0.6 s and only one group can come loose per landing.
         private const int RELEASE_VOICES = 3;
 
@@ -338,6 +351,12 @@ namespace BS3D.Audio
         //because it IS one event: the group leaving. Two, not three, because unlike a release it cannot
         //overlap itself: a second landing cannot resolve while the first is still in flight.
         private const int ICE_BREAK_VOICES = 2;
+
+        //Balls going into water (#1419): Sfx/splash-one-1.ogg to -4 and Sfx/splash-many.ogg, every take at one loudness, and
+        //the levels they play at, measured as played beside the sounds they follow (docs/game-feedback/sound-effects.md)
+        private const string SPLASH_ONE_SFX = "splash-one-", SPLASH_MANY_SFX = "splash-many", SPLASH_ONE_CUE = "splash-one";
+        private const float SPLASH_ONE_RMS = 0.07f, SPLASH_MANY_RMS = 0.07f, SPLASH_CEILING = 0.98f;
+        private const float SPLASH_ONE_VOLUME = 0.55f, SPLASH_MANY_VOLUME = 0.7f;
 
         //The ceiling's step (#500), the red one: a step is one event and the next is shots away, so two voices cover a
         //queued step landing on the last one's tail. Quiet by design — it says "look up" under the music and never
@@ -484,6 +503,9 @@ namespace BS3D.Audio
 
             _release = FromSfxOrBake("release", BakeRelease);
             _iceBreak = BakeIceBreak();
+            for (int take = 0; take < _splashOne.Length; take++)
+                _splashOne[take] = FromSfxOrSilence(SPLASH_ONE_SFX + (take + 1), SPLASH_ONE_RMS);
+            _splashMany = FromSfxOrSilence(SPLASH_MANY_SFX, SPLASH_MANY_RMS);
             //The ceiling's two steps (#500, #726), each saying which of its file and its bake it took, for the [ceiling] line
             _ceilingStep = FromSfxOrBake(CEILING_STEP_SFX, BakeCeilingStep, out _ceilingStepCue);
             _ceilingFeed = FromSfxOrBake(CEILING_FEED_SFX, () => ToSoundEffect(CeilingFeedSynth.Render(SAMPLE_RATE)),
@@ -541,6 +563,10 @@ namespace BS3D.Audio
             _shootRing = new VoiceRing(_shoot, SHOOT_VOICES, VoiceClass.Play, "shot");
             _releaseRing = new VoiceRing(_release, RELEASE_VOICES, VoiceClass.Play, "release");
             _iceBreakRing = new VoiceRing(_iceBreak, ICE_BREAK_VOICES, VoiceClass.Play, "ice-break");
+            for (int take = 0; take < _splashOne.Length; take++)
+                if (_splashOne[take] != null)
+                    _splashOneRings[take] = new VoiceRing(_splashOne[take], SPLASH_VOICES, VoiceClass.Play, SPLASH_ONE_CUE);
+            if (_splashMany != null) _splashManyRing = new VoiceRing(_splashMany, SPLASH_VOICES, VoiceClass.Play, SPLASH_MANY_SFX);
             _ceilingRing = new VoiceRing(_ceilingStep, CEILING_VOICES, VoiceClass.Event, "ceiling-step");
             _ceilingFeedRing = new VoiceRing(_ceilingFeed, CEILING_FEED_VOICES, VoiceClass.Event, "ceiling-feed");
             _lineLossRing = new VoiceRing(_lineLoss, LINE_LOSS_VOICES, VoiceClass.Event, "line-loss");
@@ -975,6 +1001,28 @@ namespace BS3D.Audio
         public void PlayAimStop()
         {
             VoiceBudget.TryPlay(_aimStop, AIM_STOP_VOLUME * Level * NON_SPATIAL_TRIM, NextPitch(0.02f), 0f, VoiceClass.Event, "aim-stop");
+        }
+
+        /// <summary>
+        /// A ball going into the sea, the lagoon, the cavern's lake or the meadow's pond (#1419), told of every one of them:
+        /// <see cref="SplashRule"/> says whether it is heard as a plop, starts the one splash of many, or adds nothing to what is already
+        /// sounding. Heard from where it went in, on the screen or off it, and falling off with the distance as a landing does.
+        /// </summary>
+        /// <param name="time">The host's wall clock, seconds.</param>
+        /// <param name="speed">How fast the ball was falling, world units a second.</param>
+        /// <returns>What the rule started, for the run's log.</returns>
+        public SplashStart PlaySplash(Vector3 world, float speed, float time)
+        {
+            SplashStart start = _splashRule.Enter(time, speed, world);
+            if (start.Sound == SplashSound.None) return start;
+
+            bool many = start.Sound == SplashSound.Many;
+            VoiceRing ring = many ? _splashManyRing : _splashOneRings[start.Take];
+            if (ring != null)
+                Speak(ring, start.At, NEAR_WIDEN,
+                    MathHelper.Clamp((many ? SPLASH_MANY_VOLUME : SPLASH_ONE_VOLUME) * start.Level * VolumeForDistance(DistanceTo(start.At)) * Level, 0f, 1f),
+                    start.Pitch);
+            return start;
         }
 
         /// <summary>
@@ -3389,6 +3437,19 @@ namespace BS3D.Audio
         }
 
         /// <summary>
+        /// The file through the report's law (<see cref="Loudness"/>), or null when it is not there: for a sound with no bake behind it.
+        /// The splashes are those: the owner refused the synthesised one (#1361), so a missing recording is silence and never a stand-in.
+        /// </summary>
+        private static SoundEffect FromSfxOrSilence(string name, float targetRms)
+        {
+            float[] signal = TryLoadSfx(name);
+            if (signal == null) return null;
+
+            Loudness(signal, targetRms, SPLASH_CEILING);
+            return ToSoundEffect(signal);
+        }
+
+        /// <summary>
         /// The generated landing on the bake's own colour ladder: the file resampled by 2^((type − <see cref="LANDED_SFX_ROOT_TYPE"/>)/6),
         /// a whole tone per colour exactly as <see cref="BakeLanded"/> tunes its note, times the material's <c>PitchScale</c>, so a
         /// colour is still told by its pitch and a material by its transposition. What a file cannot carry is the material's
@@ -3452,6 +3513,8 @@ namespace BS3D.Audio
             _ceilingFeedRing?.Dispose();
             _lineLossRing?.Dispose();
             _lineTouchRing?.Dispose();
+            foreach (VoiceRing ring in _splashOneRings) ring?.Dispose();
+            _splashManyRing?.Dispose();
             _lineHumVoiceA?.Dispose();
             _lineHumVoiceB?.Dispose();
             _blastRing?.Dispose();
@@ -3475,6 +3538,8 @@ namespace BS3D.Audio
             _ceilingFeed?.Dispose();
             _lineLoss?.Dispose();
             _lineTouch?.Dispose();
+            foreach (SoundEffect take in _splashOne) take?.Dispose();
+            _splashMany?.Dispose();
             _lineHumA?.Dispose();
             _lineHumB?.Dispose();
             _blast?.Dispose();

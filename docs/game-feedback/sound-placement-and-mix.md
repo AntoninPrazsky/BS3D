@@ -11,7 +11,7 @@ Part of [The game: feedback](../game-feedback.md).
 
 ## Voices: `VoiceRing`
 
-**`Apply3D` needs a handle and `SoundEffect.Play` is fire-and-forget, so each spatial buffer gets a `VoiceRing`**: a fixed ring of `SoundEffectInstance`s built once at load and reused (4 shot, 3 per ball type, 3 release, 4 launch, 32 burst).
+**`Apply3D` needs a handle and `SoundEffect.Play` is fire-and-forget, so each spatial buffer gets a `VoiceRing`**: a fixed ring of `SoundEffectInstance`s built once at load and reused (4 shot, 3 per ball type, 3 release, 4 launch, 32 burst, 1 for each of the water's five).
 
 - ⚠ **The framework will not bound it.** `MAX_PLAYING_INSTANCES` is `int.MaxValue` on WindowsDX, so a create-per-play design leaks a source voice per sound with no symptom.
 - ⚠ **Every `Take()` stops the slot it hands back**, because `SoundEffectInstance.Play()` returns early on an instance that is already playing: a still-sounding slot would swallow the new sound.

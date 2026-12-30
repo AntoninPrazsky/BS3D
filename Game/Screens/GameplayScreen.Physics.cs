@@ -1,4 +1,5 @@
 using BepuPhysics;
+using Prazsky.BS3D;
 using Prazsky.BS3D.GameStructure;
 using Prazsky.BS3D.GameStructure.DataBags;
 using Prazsky.BS3D.Physics;
@@ -341,10 +342,10 @@ namespace BS3D.Screens
             {
                 if (!WaterEntry.Splashes(balls[i], _water, WallClock, _simulatedThisFrame, out System.Numerics.Vector3 at, out float speed)) continue;
 
-                Game.SplashInWater(at.ToXna(), speed);
+                SplashStart heard = Game.SplashInWater(at.ToXna(), speed);
                 if (_test.LogShots)
                     Console.WriteLine(FormattableString.Invariant(
-                        $"[water] {balls[i].Type} in at {WallClock:F2} s: ({at.X:F1}, {at.Y:F1}, {at.Z:F1}), {speed:F1} u/s"));
+                        $"[water] {balls[i].Type} in at {WallClock:F2} s: ({at.X:F1}, {at.Y:F1}, {at.Z:F1}), {speed:F1} u/s, heard: {(heard.Sound == SplashSound.None ? "-" : $"{heard.Sound} take {heard.Take} level {heard.Level:F2} pitch {heard.Pitch:F2}")}"));
             }
         }
 
