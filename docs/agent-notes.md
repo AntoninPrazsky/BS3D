@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-30 — #1457 Testbed: level ze souboru stojí ve městě své scény — desktop (RDT-PC), Claude Code
+
+- Na mainu (`bafa24ca`), uzavřeno na důkazech. `Testbed.LoadLevel` po nastavení scény volá `EnsureCityLayout`. Dřív stál neonový level otevřený ze souboru mezi věžemi denního Města (3634 budov místo 4381) a denní level se `scene=neon` naopak.
+- Log po každé přestavbě města píše, které rozložení stojí (`[city] neon layout: …`) a kolik je vybavení střech.
+- ⚠ Měření a snímky Neonového města pořízené v Testbedu přes soubor levelu před touto opravou patří dennímu městu: u #1410 tak vyšla změna 1,96 % obrazu místo 0,17 %. Přeměřit, než o něčem rozhodnou.
+- Doloženo logy v obou směrech i s opravou vyjmutou; snímek se od `scene=neon` liší jen koulemi v zásobníku.
+- Nález z recenze #1410.
+
 ## 2026-12-30 — #1454 Louka, Hory a čtyři valy: kameny leží ve svahu celým okrajem v zemi — desktop (RDT-PC), Claude Code
 
 - Na mainu (`cd6edcad`). Kameny Louky (balvany, potok, jezírko, val) a všech pěti valů `IslandBermPlanting` (Hory, Les, Mars, Outback, Tropický ostrov) usazuje `GroundSettling.SeatStone`. 200 osázení: žádný okraj nad zemí (dřív až 1,14), nic nezmizelo, místa, natočení i šířky stejné. Extras opravené zároveň.
