@@ -20,6 +20,16 @@ Pravidla:
 
 ---
 
+## 2026-12-30 — #1456 Les: balvany na Low a Medium leží ve svahu, pařezy mají patu — desktop (RDT-PC), Claude Code
+
+- Na mainu (`f787260c`), čeká na `verdict-eye` (stránka „Verdikty 30. 12.“, položka `les-balvany`). Balvany usazuje `ForestScatter.SeatRocks` (`ROCK_SHOWS` 0,25), pařezy mají `Foot` 1,0. Spodek přes 0,2 nad zemí: balvany 4 430 z 12 000 → 0, pařezy 1 166 ze 7 000 → 0.
+- High a Ultra beze změny: uzavřené kameny jsou kusem v zemi a usazené podle svahu vypadaly, že se skutálí (zkoušeno, vyfoceno).
+- Les se sází jednou metodou `ForestBackdrop.Plant`. ⚠ Lampy se plánují před usazením balvanů, jinak se jich pár pohne.
+- K posouzení: na prudkém svahu je zdola vidět celý vršek balvanu a působí plošší.
+- ⚠ U uzavřeného kamene není výška spodku nad zemí vada; rozhoduje nejnižší bod a snímek.
+- ⚠ Čas na procesoru měř, až když nic jiného neběží: vedle jiné práce vyšlo +27 ms, v klidu +16.
+- `LevelIdentityCacheTests` jednou spadl v CI na ARM po 30 s, další běhy prošly.
+
 ## 2026-12-30 — #1410 Vzdálené stíny: Měsíc vždy, Město jen pod vysokým sluncem — desktop (RDT-PC), Claude Code
 
 - Na mainu (`1bfa04a3`), uzavřeno na důkazech. Měsíc bere celý vrh stínů (`WholeThrow`). Denní Město jen pod sluncem nad 50° (`CitySceneConfig.SHADOW_WHOLE_THROW_MIN_SUN_HEIGHT`): oblohy 11 (levely), 19 a 20. Obloha 1 (48°) a nižší mají mapu jako dřív, Neon City taky.
