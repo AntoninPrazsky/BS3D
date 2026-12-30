@@ -952,8 +952,8 @@ namespace Prazsky.Core.Render
         /// </summary>
         public override void DrawBlended(in SceneFrame frame)
         {
-            //The lagoon depth-read over the bed the land owns and the wood and the rocks on it, then the scatter that no
-            //planting stands in the water (the palms, their root mats, the scrub, the grass), then the flock over the water.
+            //The lagoon depth-read over the bed the land owns and the wood and the rocks on it, then the scatter no planting
+            //ever stands in the water (the palms, their root mats, the scrub, the grass), then the flock over the water.
             DrawTropicalWater(frame);
             DrawPalms(frame);
             DrawTropicalDressing(frame);
