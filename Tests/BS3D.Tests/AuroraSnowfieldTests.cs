@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework;
 using Prazsky.Core.Render;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Xunit;
 
 namespace BS3D.Tests
@@ -23,6 +24,8 @@ namespace BS3D.Tests
     /// <item>Every boulder and every stump of 24 plantings has the whole rim of its underside in the snow, on either grid, and every boulder
     /// shows <see cref="AuroraBackdrop.ROCK_SHOWS"/> over it and stands where, and as large as, it was planted (#1453). The planting before its
     /// boulders are seated, and a stump without its foot, are asked the same in the same test and have to fail it.</item>
+    /// <item>Nor does a boulder go under the snow heaped at its foot, in 12 plantings. Seen to fail with
+    /// <see cref="AuroraCollars.ROCK_HEAPED"/> at 9 (the heap by the stone's own height alone).</item>
     /// <item>The CPU mirror reads the mound map with the shader's bilinear arithmetic: at its texels to the bit, and
     /// anywhere against an independent bilinear in double precision.</item>
     /// </list>
@@ -242,24 +245,40 @@ namespace BS3D.Tests
         [Fact]
         public void NoBoulderGoesUnderTheSnowHeapedAtIt()
         {
-            int index = Collars.Length, seen = 0;
-            foreach (ModelInstance[][] kind in new[] { Planting.Logs, Planting.Stumps, Planting.Rocks })
-                foreach (ModelInstance[] bucket in kind) index -= bucket.Length;
-            for (int v = 0; v < Planting.Rocks.Length; v++)
-                foreach (ModelInstance rock in Planting.Rocks[v])
+            const int PLANTINGS = 12;
+            int seen = 0;
+            for (int roll = 0; roll < PLANTINGS; roll++)
+            {
+                ForestScatter wood = AuroraBackdrop.Plant(ForestScatterRenderer.DEFAULT_SEED + roll, Config, out AuroraMoundMap mounds);
+                float Snow(float x, float z) => TerrainMirror.Aurora(x, z, Config, mounds);
+                AuroraCollars.Collar[] collars = AuroraCollars.Build(wood, Config, Snow);
+
+                //The boulders' collars come after the trees' and the snags'
+                int index = 0;
+                foreach (ModelInstance[] bucket in wood.Conifers) index += bucket.Length;
+                foreach (ModelInstance[] bucket in wood.Snags) index += bucket.Length;
+                for (int v = 0; v < wood.Rocks.Length; v++)
                 {
-                    AuroraCollars.Collar collar = Collars[index++];
-                    Assert.Equal((rock.World.M41, rock.World.M43), (collar.Place.X, collar.Place.Y));
-                    float shows = GroundSettling.Shows(rock.World, ForestScatterRenderer.RockSurface(Config.Terrain.Rocks, v), Ground);
-                    float heaped = AuroraCollars.HeightAt(collar, collar.Place.W, 0f, Config.Snowfield.CollarLee);
-                    Assert.True(heaped < 0.7f * shows, FormattableString.Invariant($"the boulder at {rock.World.Translation} shows {shows:0.00} and the snow against it stands {heaped:0.00}"));
-                    seen++;
+                    Vector3[] stone = ForestScatterRenderer.RockSurface(Config.Terrain.Rocks, v);
+                    foreach (ModelInstance rock in wood.Rocks[v])
+                    {
+                        AuroraCollars.Collar collar = collars[index++];
+                        Assert.Equal((rock.World.M41, rock.World.M43), (collar.Place.X, collar.Place.Y));
+                        float shows = GroundSettling.Shows(rock.World, stone, Snow);
+                        //At its full rise, which is inside the stone, where the crown stands
+                        float heaped = AuroraCollars.HeightAt(collar, 0f, 0f, Config.Snowfield.CollarLee);
+                        Assert.True(heaped < 0.7f * shows, FormattableString.Invariant(
+                            $"planting {roll}: the boulder at {rock.World.Translation} shows {shows:0.00} and the snow against it stands {heaped:0.00}"));
+                        seen++;
+                    }
                 }
-            Assert.Equal(Config.Terrain.Rocks.Count, seen);
+            }
+            Assert.Equal(PLANTINGS * Config.Terrain.Rocks.Count, seen);
         }
 
         private static Vector3[] Round(float radius, float y) =>
-            Array.ConvertAll(System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Range(0, 16)), k => new Vector3(radius * MathF.Cos(k * MathHelper.TwoPi / 16), y, radius * MathF.Sin(k * MathHelper.TwoPi / 16)));
+            Enumerable.Range(0, 16)
+            .Select(k => new Vector3(radius * MathF.Cos(k * MathHelper.TwoPi / 16), y, radius * MathF.Sin(k * MathHelper.TwoPi / 16))).ToArray();
 
         //How far the highest part of a rim stands over the ground, asked at five places along each of its sides
         private static float RimOver(Matrix world, Vector3[] rim, Func<float, float, float> ground)
