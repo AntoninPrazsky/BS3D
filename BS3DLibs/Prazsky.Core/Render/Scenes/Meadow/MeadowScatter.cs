@@ -328,6 +328,7 @@ namespace Prazsky.Core.Render
             //highest, the water too. The island's bank over either. The Potato path draws its own grid, with no cut and no water in one
             Func<float, float, float> bank = IslandBerm.Drawn(height, seed);
             (Func<float, float, float> lowest, Func<float, float, float> highest) = ground == null ? DrawnFromAnywhere(config, drawnOn) : (drawnOn, drawnOn);
+            Func<float, float, float> close = ground == null ? (x, z) => MathF.Max(CloseBy(config, drawnOn, x, z), bank(x, z)) : null;
             float drawnUnder(float x, float z) => MathF.Max(lowest(x, z), bank(x, z));
             float drawnOver(float x, float z) => MathF.Max(highest(x, z), bank(x, z));
 
@@ -344,7 +345,7 @@ namespace Prazsky.Core.Render
             var stones = new List<PlantedStone>();
             void AddStone(StoneKind kind, int variant, ModelInstance planted)
             {
-                Matrix seated = GroundSettling.SeatStone(planted.World, rockMeshes[variant].SurfacePoints, StoneShows(kind), drawnUnder, drawnOver);
+                Matrix seated = GroundSettling.SeatStone(planted.World, rockMeshes[variant].SurfacePoints, StoneShows(kind), drawnUnder, drawnOver, close);
                 rockInstances[variant].Add(new ModelInstance(seated, planted.Custom));
                 stones.Add(new PlantedStone(kind, variant, planted.World, seated));
             }
@@ -779,14 +780,17 @@ namespace Prazsky.Core.Render
 
             float Furthest(float x, float z, bool up)
             {
-                float at = AsDrawn(config, drawn, x, z, MeadowPatchGeometry.LOD_ROWS_FROM, out float water);
-                if (up) at = MathF.Max(at, water);
+                float at = up ? CloseBy(config, drawn, x, z) : AsDrawn(config, drawn, x, z, MeadowPatchGeometry.LOD_ROWS_FROM, out _);
                 if (MeadowCarve.PatchWeight(x, z, config) > 0f)
                     foreach (Func<float, float, float> from in far) at = up ? MathF.Max(at, from(x, z)) : MathF.Min(at, from(x, z));
                 return at;
             }
             return ((x, z) => Furthest(x, z, false), (x, z) => Furthest(x, z, true));
         }
+
+        //The ground or the water over it as they are drawn close by: nowhere over the highest, and asked in well under half the time
+        private static float CloseBy(MeadowSceneConfig config, Func<float, float, float> drawn, float x, float z) =>
+            MathF.Max(AsDrawn(config, drawn, x, z, MeadowPatchGeometry.LOD_ROWS_FROM, out float water), water);
 
         /// <summary>The distances the pond's and the brook's banks are seen from, in world units: the first cells grown, the lens of
         /// play at the pond's near and far side, and the coarsest the patch is drawn at. Between two of them its cells slide from the
