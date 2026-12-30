@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-30 — #1448 Tropy: kameny u vody se kreslí před lagunou — desktop (RDT-PC), Claude Code
+
+- Na mainu (`5dd71bb5`), issue zavřené s důkazy. Kameny i s mechem se kreslí před vodou spolu s naplaveným dřevem (`TropicalBackdrop.DrawAtTheWaterline`): kolem kamene je hladina a pata prosvítá pod ní. Osázení, kolize ani stíny se nezměnily.
+- Ve 200 osázeních stojí ve vodě 526 z 6 000 kamenů (nejhlubší 1,03); palmy, kořeny, keře ani tráva nikdy, zůstaly po vodě.
+- ⚠ Dva snímky z Testbedu se liší i bez změny: kulička v hlavni má při každém spuštění náhodnou barvu (187 bodů v herním pohledu). Bez kontrolní dvojice to vypadá jako chyba změny.
+- Blikání jde změřit bez videa: `clock=` po 1/60 s s `clockstill` a počítat body, které se změní tam a zpět. Kruh po kouli s `clockstill` nestárne, na ten nechat hodiny běžet.
+- Zbývá: kameny stojí vodorovně na svahu a trčí nad písek (217 z 6 000 o víc než 0,5, nejhorší 1,11): #1449. V pohybu neviděno.
+
 ## 2026-12-30 — #1447 Tropy: naplavené dřevo leží na písku a ve vodě pod hladinou — desktop (RDT-PC), Claude Code
 
 - Na mainu (`cd9397cd`), issue zavřené s důkazy. Ve 200 osázeních viselo 707 z 4 040 kusů víc než 0,05 nad pískem (nejhorší 0,68, kus je silný 0,60); po opravě žádný. Zblízka to bylo vidět jasně, z herního pohledu skoro ne.
