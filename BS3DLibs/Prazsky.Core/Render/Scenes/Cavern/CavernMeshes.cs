@@ -362,7 +362,7 @@ namespace Prazsky.Core.Render
         //lumps, and for a stalactite the soda straw at its tip. Shapes: 0 a slender ringed cone, 1 a fat carrot, 2 a straw-tipped
         //needle. Displaced by world noise, so the same shape twice is two formations. An end carried on into the rock is rings
         //more before the first, spaced as the body's are, and leaves every ring of the body where it was
-        private static void AddCone(CavernHanging s, int around, bool standing, int maxRings, List<VertexPositionNormalTexture> vertices, List<int> indices)
+        internal static void AddCone(CavernHanging s, int around, bool standing, int maxRings, List<VertexPositionNormalTexture> vertices, List<int> indices)
         {
             Vector3 axis = s.Direction;
             int bodyRings = Math.Clamp((int)(s.Length / 1.3f), Math.Min(5, maxRings), Math.Min(40, maxRings));
@@ -468,7 +468,7 @@ namespace Prazsky.Core.Render
         //flowstone. Never a smooth trunk with a fanned head - that read as a crooked tree (#958) - and never a turned post:
         //the folds are ridged noise round it and the plates' spacing is rolled, so no two rings repeat. A head carried on into
         //the rock is rings more over the last, and leaves every ring under them where it was
-        private static void AddColumn(CavernColumn c, int around, int maxRings, List<VertexPositionNormalTexture> vertices, List<int> indices)
+        internal static void AddColumn(CavernColumn c, int around, int maxRings, List<VertexPositionNormalTexture> vertices, List<int> indices)
         {
             float height = c.Top - c.Bottom;
             int bodyRings = Math.Clamp((int)(height / 1.4f), Math.Min(24, maxRings), maxRings);
