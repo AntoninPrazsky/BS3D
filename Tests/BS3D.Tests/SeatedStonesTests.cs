@@ -179,8 +179,8 @@ namespace BS3D.Tests
             return (wood, rolled, lamps, (x, z) => MathF.Max(grid(x, z), bank(x, z)));
         }
 
-        /// <summary>The daytime forest's boulders (#1456), at every tier: Low and Medium draw the first of High's and Ultra's. Nothing else of the wood moves, and
-        /// each boulder's collider stands as it does.</summary>
+        /// <summary>The boulders of the daytime forest as Low and Medium draw them (#1456), and each one's collider. Nothing else of the wood moves, the
+        /// broken stones High and Ultra draw least of all.</summary>
         [Fact]
         public void EveryBoulderOfTheForestStandsInTheFloorWithItsWholeRim()
         {
@@ -192,19 +192,18 @@ namespace BS3D.Tests
             {
                 (ForestScatter wood, ForestScatter rolled, ForestLampLayout lamps, Func<float, float, float> floor) = Wood(forest, roll);
                 foreach (Func<ForestScatter, ModelInstance[][]> kind in new Func<ForestScatter, ModelInstance[][]>[]
-                    { w => w.FineConifers, w => w.FineBroadleaves, w => w.FineStumps, w => w.Stumps, w => w.FineSnags, w => w.FineLogs })
+                    { w => w.FineConifers, w => w.FineBroadleaves, w => w.FineRocks, w => w.FineStumps, w => w.Stumps, w => w.FineSnags, w => w.FineLogs })
                     Assert.Equal(kind(rolled), kind(wood));
 
-                List<SolidCylinder> solids = ForestSolids.OfDaytime(wood, forest, lamps, fine: true, deadWood: true).Cylinders;
+                List<SolidCylinder> solids = ForestSolids.OfDaytime(wood, forest, lamps, fine: false, deadWood: true).Cylinders;
                 for (int v = 0; v < stones.Length; v++)
                 {
                     float height = stones[v].Max(point => point.Y), radius = forest.Rocks.Radius * ForestScatterRenderer.ROCK_SHAPES[v].X;
-                    Assert.Equal(rolled.FineRocks[v].Length, wood.FineRocks[v].Length);
-                    Assert.Equal(wood.FineRocks[v].Take(wood.Rocks[v].Length), wood.Rocks[v]);
-                    for (int i = 0; i < wood.FineRocks[v].Length; i++)
+                    Assert.Equal(rolled.Rocks[v].Length, wood.Rocks[v].Length);
+                    for (int i = 0; i < wood.Rocks[v].Length; i++)
                     {
-                        Matrix world = wood.FineRocks[v][i].World;
-                        tally.Hold($"the forest, planting {roll}", stones[v], rolled.FineRocks[v][i].World, world, ForestBackdrop.ROCK_SHOWS, floor, floor);
+                        Matrix world = wood.Rocks[v][i].World;
+                        tally.Hold($"the forest, planting {roll}", stones[v], rolled.Rocks[v][i].World, world, ForestBackdrop.ROCK_SHOWS, floor, floor);
                         AssertSolid(solids, world, height, radius);
                     }
                 }
