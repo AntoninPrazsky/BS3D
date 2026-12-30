@@ -74,6 +74,39 @@ namespace BS3D.Tests
             }
         }
 
+        /// <summary>
+        /// A stone that must not go under with its rim (#1453): on a slope and on rolling ground its whole rim is under, it shows its least,
+        /// and it has its spot and its size. As it was planted it hangs and the same stone let down alone goes under, which the test asks too.
+        /// </summary>
+        [Fact]
+        public void ASeatedStoneHasItsRimInTheGroundAndIsNotUnderIt()
+        {
+            const float LEAST = 0.25f;
+            Vector3[] stone = RockMesh.Surface(1.4f, 0.5f, irregularityPhase: 2.1f), rim = Array.FindAll(stone, point => point.Y == 0f);
+            int hung = 0, under = 0;
+            foreach (Func<float, float, float> ground in new[] { Slope(0f), Slope(0.3f), Slope(0.7f), ROLLING })
+                foreach (float lean in new[] { 0f, 0.2f, 0.35f })
+                    for (float yaw = 0f; yaw < 6f; yaw += 0.7f)
+                    {
+                        const float X = 12f, Z = -31f, SCALE = 1.2f;
+                        Matrix planted = Matrix.CreateScale(SCALE) * Matrix.CreateRotationY(yaw) * Matrix.CreateRotationX(lean)
+                            * Matrix.CreateTranslation(X, ground(X, Z) - 0.2f, Z);
+                        Matrix seated = GroundSettling.SeatStone(planted, stone, LEAST, ground, ground);
+
+                        float over = GroundSettling.Shows(seated, rim, ground), shows = GroundSettling.Shows(seated, stone, ground);
+                        Assert.True(over < 0f, $"lean {lean}, yaw {yaw}: the rim stands {over:0.000} over the ground");
+                        Assert.True(shows > LEAST - 0.001f, $"lean {lean}, yaw {yaw}: the stone shows {shows:0.000}");
+                        Assert.Equal((X, Z), (seated.M41, seated.M43));
+                        Assert.Equal(SCALE, seated.Right.Length(), 4);
+
+                        float hangs = GroundSettling.Shows(planted, rim, ground);
+                        if (hangs > 0.05f) hung++;
+                        planted.M42 -= MathF.Max(0f, hangs);
+                        if (GroundSettling.Shows(planted, stone, ground) < LEAST) under++;
+                    }
+            Assert.True(hung > 20 && under > 5, $"{hung} hung as planted and {under} went under let down: the check sees nothing");
+        }
+
         /// <summary>A rock on a rock: a flat top 10 up and 5 wide, nothing beyond it.</summary>
         private static float Plinth(float x, float z) => MathF.Sqrt(x * x + z * z) < 5f ? 10f : float.NegativeInfinity;
 
