@@ -18,8 +18,9 @@ namespace Testbed.Diagnostics
     /// doc in <c>TestOptions.cs</c>.
     /// <para>
     /// <b>The table is the one place a name stands</b>: the reader walks it, the refusal takes its names and what each takes
-    /// from it, and <c>alt=</c>'s dials are its rows marked <see cref="Argument.AsDial()"/>. An argument read anywhere else
-    /// would be one the refusal calls unknown; <c>TestbedArgumentsTests</c> fails on it.
+    /// from it, and <c>alt=</c>'s dials are its rows marked <see cref="Argument.AsDial()"/>. An argument compared by hand would
+    /// be one the refusal's names leave out, so <see cref="Parse"/> and <see cref="Read"/> name none, and
+    /// <c>TestbedArgumentsTests</c> holds them and <c>Program</c> to that.
     /// </para>
     /// </summary>
     public sealed partial class TestOptions
@@ -61,8 +62,9 @@ namespace Testbed.Diagnostics
             //period, which keeps a cheap scene from running the card flat out (see FpsCap)
             Whole("fpscap", 1, int.MaxValue, (o, v) => { o.FpsCap = v; o.UncappedFps = true; }),
             Flag("logfps", o => o.LogFrameRate = true),
-            Flag("nopost", o => o.NoPostEffects = true).AsDial(SWITCH_TAKES, value => TryParseSwitch(value, out _)),
-            FlagOrValue("nancheck", "nothing, a number of frames or plant", (o, v) =>
+            Flag("nopost", o => o.NoPostEffects = true)
+                .AsDial(value => TryParseSwitch(value, out _) ? null : NotTaken(value, "nopost", SWITCH_TAKES)),
+            FlagOrValue("nancheck", "a number of frames or plant, or nothing where nancheck stands alone", (o, v) =>
             {
                 if (!NonFiniteCheck.TryParse(v, out int every, out bool plant)) return false;
                 o.NanCheck = (every, plant);
@@ -70,12 +72,10 @@ namespace Testbed.Diagnostics
             }),
             Flag("nooverc", o => o.NoOvercast = true),
             Flag("noovercast", o => o.NoOvercast = true),
-            Value("arena", LayersTake<ArenaMembers>(), (o, v) =>
-            {
-                if (LayerDial.Unread<ArenaMembers>(v) != null) return false;
-                o.Arena = ParseArenaMembers(v);
-                return true;
-            }).AsDial(),
+            //In a variant the list may come in several pins, split at its commas (ReadAlternation), so a pin alone may start by
+            //taking a member out
+            Layers<ArenaMembers>("arena", (o, v) => o.Arena = ParseArenaMembers(v))
+                .AsDial(value => LayerDial.Unread<ArenaMembers>(value) == null ? null : NotTaken(value, "arena", LayersTake<ArenaMembers>())),
             Whole("capprobe", 0, 6, (o, v) => o.CapProbe = v).AsDial(),
             Flag("mirrorcheck", o => o.MirrorCheck = true),
             Flag("collidercheck", o => o.ColliderCheck = true),
@@ -89,7 +89,13 @@ namespace Testbed.Diagnostics
                 o.Softness = softness;
                 return true;
             }),
-            Whole("msaa", 0, 8, (o, v) => o.MsaaSamples = v).AsDial(),
+            //The counts a target can carry: the device rounds any other down without a word
+            Value("msaa", "0, 2, 4 or 8", (o, v) =>
+            {
+                if (!TryParseWhole(v, out int samples) || samples is not (0 or 2 or 4 or 8)) return false;
+                o.MsaaSamples = samples;
+                return true;
+            }).AsDial(),
             Number("rscale", 0.25f, 1f, (o, v) => o.RenderScale = v).AsDial(),
             Number("detail", 0f, 1f, (o, v) => o.SceneDetail = v).AsDial(),
             Switch("finemeshes", (o, v) => o.FineMeshes = v).AsDial(),
@@ -171,8 +177,8 @@ namespace Testbed.Diagnostics
                 o.ColourCue = cue;
                 return true;
             }).AsDial(),
-            Whole("width", 1, int.MaxValue, (o, v) => o.WindowWidth = v),
-            Whole("height", 1, int.MaxValue, (o, v) => o.WindowHeight = v),
+            Whole("width", 1, TEXTURE_SIDE_MAX, (o, v) => o.WindowWidth = v),
+            Whole("height", 1, TEXTURE_SIDE_MAX, (o, v) => o.WindowHeight = v),
             Value("campos", "<x>,<y>,<z>", (o, v) =>
             {
                 if (!TryParseVec3(v, out Vector3 position)) return false;
@@ -219,6 +225,9 @@ namespace Testbed.Diagnostics
         //What SceneRenderer clamps the sun's map to
         private const int SHADOW_MAP_MIN = 256, SHADOW_MAP_MAX = 8192;
 
+        //The longest side of a Direct3D 11 texture, a back buffer's too: over it the device is not made at all
+        private const int TEXTURE_SIDE_MAX = 16384;
+
         private const string SWITCH_TAKES = "1 or 0 (on, off, true and false are read too)";
 
         /// <summary>Every argument's name.</summary>
@@ -250,9 +259,8 @@ namespace Testbed.Diagnostics
             //Keeps a value on the options and answers null, or says why it is not one and has kept nothing worth keeping
             private readonly Func<TestOptions, string, string> _read;
 
-            //What the dial takes inside alt=, where that is not what the argument takes on the line: a flag's 1 or 0
-            private string _dialTakes;
-            private Func<string, bool> _dialReads;
+            //What is wrong with a value inside alt=, where that is not what is wrong with it on the line: a flag's 1 or 0
+            private Func<string, string> _wrongPin;
 
             public Argument(string name, Kind kind, string takes, Func<TestOptions, string, string> read)
             {
@@ -274,11 +282,13 @@ namespace Testbed.Diagnostics
                 return this;
             }
 
-            /// <summary>A flag that is a dial: inside <c>alt=</c> it takes a value, having no other way to be put back.</summary>
-            public Argument AsDial(string takes, Func<string, bool> reads)
+            /// <summary>
+            /// A dial read otherwise inside <c>alt=</c> than on the line, <paramref name="wrongPin"/> answering null or the reason:
+            /// a flag, which there takes a value, having no other way to be put back.
+            /// </summary>
+            public Argument AsDial(Func<string, string> wrongPin)
             {
-                _dialTakes = takes;
-                _dialReads = reads;
+                _wrongPin = wrongPin;
                 return AsDial();
             }
 
@@ -296,7 +306,7 @@ namespace Testbed.Diagnostics
                     return $"{Name} takes no value" + (IsDial ? $" on the line; {Name}=<value> is for a variant of alt=" : string.Empty);
 
                 if (value == null && _kind == Kind.Value || value != null && value.Trim().Length == 0)
-                    return $"needs a value, {Name}=<value>: {_takes}";
+                    return $"needs a value{(_kind == Kind.FlagOrValue ? " after its =" : string.Empty)}, {Name}=<value>: {_takes}";
 
                 string wrong = _read(options, value ?? string.Empty);
 
@@ -313,7 +323,7 @@ namespace Testbed.Diagnostics
             /// <summary>What is wrong with <paramref name="value"/> as a variant's pin of this dial, or null.</summary>
             public string WrongPin(string value)
             {
-                if (_dialReads != null) return _dialReads(value) ? null : NotTaken(value, Name, _dialTakes);
+                if (_wrongPin != null) return _wrongPin(value);
                 return value.Length == 0 ? $"{Name}= needs a value: {_takes}" : _read(new TestOptions(), value);
             }
         }
@@ -359,12 +369,27 @@ namespace Testbed.Diagnostics
             return true;
         });
 
-        private static Argument Layers<T>(string name) where T : struct, Enum =>
-            Value(name, LayersTake<T>(), (_, v) => LayerDial.Unread<T>(v) == null).ForRun();
+        //A scene's layers, a dial with no option of its own
+        private static Argument Layers<T>(string name) where T : struct, Enum => Layers<T>(name, null).ForRun();
+
+        private static Argument Layers<T>(string name, Action<TestOptions, string> set) where T : struct, Enum =>
+            new(name, Kind.Value, LayersTake<T>(), (o, v) =>
+            {
+                if (LayerDial.Unread<T>(v) != null) return NotTaken(v, name, LayersTake<T>());
+                if (StartsByRemoving(v)) return OutOfNothing(name, v);
+                set?.Invoke(o, v);
+                return null;
+            });
 
         private static string LayersTake<T>() where T : struct, Enum =>
-            "names, each taken out by a leading -, separated by / or , (all/-" + Enum.GetNames<T>()[1].ToLowerInvariant() + "): "
-            + string.Join(", ", Enum.GetNames<T>().Select(layer => layer.ToLowerInvariant()));
+            "names added to an empty list from the left, a leading - taking one out again, separated by / (or, outside alt=, by ,), as all/-"
+            + Enum.GetNames<T>()[1].ToLowerInvariant() + ": " + string.Join(", ", Enum.GetNames<T>().Select(layer => layer.ToLowerInvariant()));
+
+        //"volcano=-plume" reads as everything but the plume and draws no volcano at all
+        private static bool StartsByRemoving(string list) => list.TrimStart().StartsWith('-');
+
+        private static string OutOfNothing(string name, string list) =>
+            $"'{list}' starts by taking out of an empty list: write what it is taken out of first, {name}=all/{list.Trim()}";
 
         /// <summary>
         /// A list of entries, every one of which has to be read. <paramref name="read"/> answers null for a read entry, a reason
@@ -394,10 +419,11 @@ namespace Testbed.Diagnostics
 
         /// <summary>
         /// Reads the switches out of <c>argv</c>. Order does not matter, and a later argument of one name wins over an earlier
-        /// one, the last map path too (the timeline's five add up). Whatever is not exact is in <see cref="Faults"/>, all of it
-        /// at once: a name no argument has, a value its argument does not take, a flag given a value, an argument that needs one
-        /// given none, a variant of <c>alt=</c> naming what is no dial or a value its dial does not take, a map that is no file
-        /// or no map.
+        /// one, so a script's own pins can be written over (the timeline's five add up). Whatever is not exact is in
+        /// <see cref="Faults"/>, all of it at once: a name no argument has, a value its argument does not take, a flag given a
+        /// value, an argument that needs one given none, a variant of <c>alt=</c> naming what is no dial or a value its dial does
+        /// not take, a map that is no file or no map, and a second <c>alt=</c> or a second map, the first of which would be
+        /// dropped whole.
         /// </summary>
         public static TestOptions Parse(string[] args)
         {
@@ -431,7 +457,9 @@ namespace Testbed.Diagnostics
             if (Named(name) is Argument argument) return argument.Read(this, equals < 0 ? null : arg.Substring(equals + 1));
 
             //Only something that looks like a file is taken for the map (#574); a bare word beside the program is a mistyped switch
-            if (!LooksLikeAPath(arg)) return "no such argument" + Meant(name, ARGUMENTS);
+            if (!LooksLikeAPath(arg)) return Directory.Exists(arg) ? A_FOLDER : "no such argument" + Meant(name, ARGUMENTS);
+
+            if (StartupMapPath != null) return $"a second map: the run opens on '{StartupMapPath}' (switchmap=<path> loads another over it)";
 
             StartupMapPath = arg;
             return WrongMap(arg);
@@ -452,12 +480,15 @@ namespace Testbed.Diagnostics
             return arg.IndexOfAny(new[] { '\\', '/', '.' }) >= 0;
         }
 
+        private const string A_FOLDER = "a folder, not a map or a level file";
+
         /// <summary>
         /// What is wrong with a map's path, or null: read whole here, as the Testbed will read it, because a map that is not there
         /// or is no map otherwise leaves the run on an empty field that measures and photographs like a finding.
         /// </summary>
         private static string WrongMap(string path)
         {
+            if (Directory.Exists(path)) return A_FOLDER;
             if (!File.Exists(path)) return Path.IsPathRooted(path) ? "no such file" : $"no such file in '{Directory.GetCurrentDirectory()}'";
 
             try
@@ -504,12 +535,16 @@ namespace Testbed.Diagnostics
         /// measurement must not have to translate it first. There is no ambiguity to trade for it — a general
         /// pin always carries an <c>=</c> and an arena member list never can.
         /// </para>
+        /// <para>
+        /// A variant naming one dial twice is refused, the first of the two being lost; <c>arena=</c> alone joins its pins.
+        /// </para>
         /// </summary>
         /// <returns>Null, or everything wrong with the list, each fault once.</returns>
         private string ReadAlternation(string spec)
         {
+            if (_alternation.Count > 0) return "a second alt=: one run cycles one list, its variants separated by ;";
+
             List<string> wrong = new();
-            _alternation.Clear();
 
             void Add(List<Pin> pins, string dial, string value)
             {
@@ -529,17 +564,32 @@ namespace Testbed.Diagnostics
 
                     if (pin.Length == 0) wrong.Add(one.Length == 0 ? "a variant is empty" : $"a pin of '{one}' is empty");
                     else if (equals >= 0) Add(pins, pin.Substring(0, equals).Trim().ToLowerInvariant(), pin.Substring(equals + 1).Trim());
-                    else if (Named(pin) != null) wrong.Add($"'{pin}' needs its value in a variant, {pin}=<value>");
+                    else if (Named(pin) is Argument named)
+                        wrong.Add(named.IsDial ? $"'{pin}' needs its value in a variant, {pin}=<value>" : WrongPin(pin.ToLowerInvariant(), string.Empty));
                     else
                     {
                         //The old arena spelling. The member list is comma-separated too, so it arrives here one member at a time and
                         //each becomes its own arena= pin, which is exactly right: ApplyPins puts them back together
                         int slash = pin.LastIndexOf('/');
+                        string members = slash < 0 ? pin : pin.Substring(0, slash);
 
-                        if (slash != 0) Add(pins, "arena", slash < 0 ? pin : pin.Substring(0, slash));
+                        //Beside a pin with its = it is more likely the rest of that pin's list, cut off at a comma
+                        if (one.Contains('=') && slash != 0 && LayerDial.Unread<ArenaMembers>(members) != null)
+                        {
+                            wrong.Add($"'{pin}' is no <dial>=<value> and no member of the arena; a , starts the variant's next pin, so a list inside one is separated by /");
+                            continue;
+                        }
+
+                        if (slash != 0) Add(pins, "arena", members);
                         if (slash >= 0) Add(pins, "capprobe", pin.Substring(slash + 1));
                     }
                 }
+
+                string arena = string.Join("/", pins.Where(pin => pin.Dial == "arena").Select(pin => pin.Value));
+                if (StartsByRemoving(arena)) wrong.Add(OutOfNothing("arena", arena));
+
+                foreach (string twice in pins.Where(pin => pin.Dial != "arena").GroupBy(pin => pin.Dial).Where(same => same.Count() > 1).Select(same => same.Key))
+                    wrong.Add($"'{one}' gives {twice}= twice");
 
                 _alternation.Add(new Variant(one, pins, string.Empty));
             }

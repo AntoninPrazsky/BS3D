@@ -84,6 +84,9 @@ function Measure-Run([string]$scene, [int]$ssaa, [string[]]$extra) {
     Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
     Start-Sleep -Milliseconds 400
 
+    # Again, for a start so slow that the refusal had not been written the first time
+    Assert-NotRefused $log
+
     $text = Get-Content $log -Raw -ErrorAction SilentlyContinue
     if (-not $text) { Write-Warning "no output from $tag - see $log.err"; return $null }
     # The game writes the decimal separator in the machine's locale, so accept a comma as well as a dot.
@@ -94,7 +97,7 @@ function Measure-Run([string]$scene, [int]$ssaa, [string[]]$extra) {
     # The opening seconds are shader compiles and the first touch of each render target - the same reason the
     # game's own adaptive probe waits before it believes a number.
     $kept = @($all | Select-Object -Skip $WarmupLines)
-    if ($kept.Count -eq 0) { return $null }
+    if ($kept.Count -eq 0) { Write-Warning "no reading after the first $WarmupLines from $tag - see $log"; return $null }
 
     $mean = [math]::Round(($kept | Measure-Object -Average).Average, 1)
 

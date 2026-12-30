@@ -2,6 +2,7 @@
 using Prazsky.BS3D.GameStructure;
 using Prazsky.Core.Render;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Testbed.Diagnostics
 {
@@ -22,7 +23,7 @@ namespace Testbed.Diagnostics
     /// </summary>
     public sealed partial class TestOptions
     {
-        /// <summary>Map or level to load right after startup — the one argument with no name, the last one taken.</summary>
+        /// <summary>Map or level to load right after startup — the one argument with no name, and one a run.</summary>
         public string StartupMapPath { get; private set; }
 
         /// <summary>
@@ -223,7 +224,46 @@ namespace Testbed.Diagnostics
         /// <summary>One <c>&lt;dial&gt;=&lt;value&gt;</c> pin, already checked but unparsed: the Testbed applies it.</summary>
         public readonly record struct Pin(string Dial, string Value);
 
-        /// <summary><c>sky=&lt;n&gt;</c>: the starting dome, pinned over a startup level's own. 0 = unset.</summary>
+        /// <summary>
+        /// What each of <see cref="RunPins"/>' dials was last pinned at in a running Testbed: what lets a switch pass over a
+        /// pin of the line that no variant moved, and bring back one that a variant did.
+        /// </summary>
+        public sealed class StandingPins
+        {
+            private readonly Dictionary<string, string> _standing = new();
+
+            /// <summary>
+            /// Those of <paramref name="pins"/> that have to be applied, which the caller then does: all of them but a run pin
+            /// standing at that very value.
+            /// </summary>
+            public List<Pin> ToApply(IEnumerable<Pin> pins)
+            {
+                List<Pin> apply = new();
+
+                foreach (Pin pin in pins)
+                {
+                    if (RunPins.Contains(pin.Dial))
+                    {
+                        if (_standing.TryGetValue(pin.Dial, out string value) && value == pin.Value) continue;
+                        _standing[pin.Dial] = pin.Value;
+                    }
+
+                    apply.Add(pin);
+                }
+
+                return apply;
+            }
+        }
+
+        /// <summary>
+        /// The line's pins the run stands on while <paramref name="variant"/> of <see cref="Alternation"/> is drawn, as the
+        /// <c>[fps]</c> line names them: not one the variant pins itself, which is in the variant's own text. All of them
+        /// without <c>alt=</c>, whatever the number.
+        /// </summary>
+        public string HeldIn(int variant) => _alternation.Count > 0 ? _alternation[variant].Held : Describe(_linePins);
+
+        /// <summary><c>sky=&lt;n&gt;</c>: the starting dome, 1 to <c>SkyDome.Count</c>, pinned over a startup level's own. The
+        /// property is 0 when it is left out.</summary>
         public byte SkyNumber { get; private set; }
 
         /// <summary>
@@ -237,20 +277,21 @@ namespace Testbed.Diagnostics
         public int SupersampleFactor { get; private set; } = 2;
 
         /// <summary>
-        /// <c>msaa=&lt;n&gt;</c>: how many multisample samples the scene target carries when supersampling is
-        /// OFF (0-8; 8 is the default and what every build has always run). Above <c>ssaa</c> 1 it is
+        /// <c>msaa=&lt;0|2|4|8&gt;</c>: how many multisample samples the scene target carries when supersampling is
+        /// OFF (8 is the default and what every build has always run). Above <c>ssaa</c> 1 it is
         /// ignored - the supersample resolve already averages geometry edges.
         /// <para>
         /// It is here to be MEASURED (#298), not to be shipped as a setting: both rungs of the quality
         /// ladder below <c>High</c> run at <c>ssaa</c> 1 and therefore carry all eight samples, and on a
-        /// weak GPU that is bandwidth nobody has priced. -1 leaves the pipeline's own default.
+        /// weak GPU that is bandwidth nobody has priced. Left out (the property is -1), the pipeline's own default.
         /// </para>
         /// </summary>
         public int MsaaSamples { get; private set; } = -1;
 
         /// <summary>
         /// <c>rscale=&lt;f&gt;</c>: render the scene at this fraction of the back buffer and magnify it back
-        /// (0.25-1). Ignored above <c>ssaa</c> 1, the two dials being the same dimension. -1 leaves native.
+        /// (0.25-1). Ignored above <c>ssaa</c> 1, the two dials being the same dimension. 1 is native, and so is a line
+        /// without it (the property is -1).
         /// <para>
         /// The other half of #298, and the only lever that reaches the CAVERN and the DREAM (and the big top since #1096): those
         /// three shade a backdrop the size of the back buffer and scale it up (#155), which is why supersampling barely
@@ -269,9 +310,9 @@ namespace Testbed.Diagnostics
         public float RenderScale { get; private set; } = -1f;
 
         /// <summary>
-        /// <c>detail=&lt;0|1&gt;</c>: the scene shaders' expensive extras - <c>SceneRenderer.SceneDetail</c>.
+        /// <c>detail=&lt;0..1&gt;</c>: the scene shaders' expensive extras - <c>SceneRenderer.SceneDetail</c>.
         /// 1 is the authored look, 0 the reduced program each such scene compiles as a second technique
-        /// (forest, dream, and since #298 the cavern and the mountain). -1 leaves the authored look, which is
+        /// (forest, dream, and since #298 the cavern and the mountain). Left out (the property is -1), the authored look, which is
         /// what the Testbed and the editor want by default: they are where a scene is tuned and looked at.
         /// <para>
         /// Here so a reduced program can be MEASURED and PHOTOGRAPHED without going through the Game's tier,
@@ -394,7 +435,7 @@ namespace Testbed.Diagnostics
         /// <summary>
         /// <c>shadow=&lt;0..1&gt;</c>: a multiplier over whichever scene's <c>ShadowConfig.Strength</c> is up -
         /// <c>SceneRenderer.ShadowScale</c>. 0 is no map at all (no target, no caster pass, no taps), 1 the
-        /// authored look. -1 leaves it alone, which is the default.
+        /// authored look, and that of a line without it (the property is -1).
         /// <para>
         /// <b>It is here so a shadow map can be swept, and the sweep is the whole reason it exists.</b> Until
         /// it there was no way to measure or photograph a shadow against its own absence inside ONE process:
@@ -438,7 +479,8 @@ namespace Testbed.Diagnostics
         /// (<c>SceneRenderer.DrawsSunShafts</c>, #1434). 1, the default, is the shipped frame.</summary>
         public bool SunShafts { get; private set; } = true;
 
-        /// <summary><c>exposure=&lt;f&gt;</c>: the renderer's shutter speed. 0 = unset, so the default stands.</summary>
+        /// <summary><c>exposure=&lt;f&gt;</c>: the renderer's shutter speed, over 0. Left out (the property is 0), the
+        /// pipeline's own default.</summary>
         public float Exposure { get; private set; }
 
         /// <summary><c>scene=&lt;name&gt;</c>: the starting backdrop, through <c>SceneRenderer.TryParseScene</c>.</summary>
@@ -534,7 +576,8 @@ namespace Testbed.Diagnostics
         /// <summary>
         /// <c>width=</c>/<c>height=</c>: the windowed back buffer, so a screenshot can be captured at play
         /// resolution from any machine (#141). The 16:9 default is the narrowest aspect the game targets, so
-        /// what is framed in a window is the tightest case and a wider display only adds width.
+        /// what is framed in a window is the tightest case and a wider display only adds width. Either side stops at the
+        /// longest a texture can have, and the scene's target is <see cref="SupersampleFactor"/> times the window.
         /// </summary>
         public int WindowWidth { get; private set; } = 1600;
 

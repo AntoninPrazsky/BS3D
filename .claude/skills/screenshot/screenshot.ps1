@@ -84,7 +84,7 @@ Start-Sleep -Seconds $Wait
 
 # Before anything is clicked or copied: a run that has ended has no window, and the capture would be of the desktop
 if ($p.HasExited) {
-    Assert-NotRefused $log
+    try { Assert-NotRefused $log } catch { Remove-Item -LiteralPath $log -ErrorAction SilentlyContinue; throw }
     throw "The Testbed ended before the capture; its output is in $log"
 }
 $hwnd = $p.MainWindowHandle
@@ -157,3 +157,6 @@ $bmp.Save($Out)
 $bmp.Dispose()
 Write-Output "saved $Out ($w x $h)"
 Stop-Process -Id $p.Id -Force
+# The log is this script's own, and is held open until the run has gone
+$p.WaitForExit(5000) | Out-Null
+Remove-Item -LiteralPath $log -ErrorAction SilentlyContinue

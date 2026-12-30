@@ -51,7 +51,8 @@ FILL.update({name: 'all' for name in SCENE_LAYERS})
 FOR_EITHER = {'.claude/skills/benchmark/benchmark.ps1'}
 
 # Written wrong on purpose, to say what a wrong one does, or no command line at all
-NOT_A_LINE = {('docs/game-shell/command-line-and-run-log.md', 'fpscap=abc'), ('docs/website.md', 'alt=""')}
+NOT_A_LINE = {('docs/game-shell/command-line-and-run-log.md', 'fpscap=abc'), ('docs/website.md', 'alt=""'),
+              ('docs/testbed/capture-and-measurement.md', 'volcano=-plume')}
 
 OTHER_PROGRAM =re.compile(r'BS3D(\.exe)?\b(?!-)|MapEditor|LevelGen|ScoreSim|MusicBake|SemanticSearch|WindingCheck|DocDrift|LatticeProbe|'
                            r'IlDiff|play-latest|\badb\b|\bam start\b|\bgit\b|\bgh\b|\bcurl\b|\bpython\b|sd-cli|Game\.csproj')
@@ -255,7 +256,9 @@ def main():
     if not options.exe or not os.path.isfile(options.exe):
         sys.exit('No Testbed.exe: dotnet build Testbed.sln -c Release')
 
-    log = [f'exe: {os.path.abspath(options.exe)}']
+    # Each line runs from a directory of its own, which a relative path would be looked for in
+    options.exe = os.path.abspath(options.exe)
+    log = [f'exe: {options.exe}']
     checked, left_out = [], {}
     read = files()
     for path in read:

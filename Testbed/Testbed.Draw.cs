@@ -444,9 +444,6 @@ namespace Testbed
         //the single-variant path left standing.
         private int _variant;
 
-        //The line's own pins in the [fps] line's words, put together once
-        private string _linePinsText;
-
         /// <summary>
         /// Switches to the next variant of <see cref="TestOptions.Alternation"/>, or leaves the run alone when
         /// nothing asked for a cycle. Called once per <c>[fps]</c> window and never on a per-frame path.
@@ -606,8 +603,7 @@ namespace Testbed
             int capProbe = _island.CapTriplanarProbe;
 
             //The line's own pins this window stood on (#1458), one its variant pins itself being in the variant's text instead
-            _linePinsText ??= TestOptions.Describe(_options.LinePins);
-            string pins = alternating ? _options.Alternation[_variant].Held : _linePinsText;
+            string pins = _options.HeldIn(_variant);
 
             //The frame time beside the rate (#374): every measurement written into docs/ or the journal is a
             //millisecond figure, and until this was on the line each one was a hand conversion of the rate -

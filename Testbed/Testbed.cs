@@ -1496,9 +1496,7 @@ namespace Testbed
                 + string.Join(" | ", _options.Alternation.Select(variant => variant.Spec)));
         }
 
-        //The value each of TestOptions.RunPins' dials was last pinned at, as written: what lets a switch pass over a pin of the
-        //line that no variant moved
-        private readonly Dictionary<string, string> _pinnedAt = new();
+        private readonly TestOptions.StandingPins _standingPins = new();
 
         /// <summary>
         /// Applies one variant's pins, or the line's own where there is no <c>alt=</c>. The value spellings are the command
@@ -1507,8 +1505,8 @@ namespace Testbed
         /// second vocabulary would be a second thing to keep in step. Every pin that reaches this has been read by its row
         /// of <see cref="TestOptions"/>' table, and every row marked a dial there needs its <c>case</c> here.
         /// <para>
-        /// <b>A pin of the line standing where it was is passed over</b>, so carrying it through a switch does nothing at all:
-        /// the forest's and the outback's layers re-pick their planting's buckets when they are set.
+        /// <b>A pin of the line standing where it was is passed over</b> (<see cref="TestOptions.StandingPins"/>), so carrying it
+        /// through a switch does nothing at all: the forest's and the outback's layers re-pick their planting's buckets when they are set.
         /// </para>
         /// <para>
         /// <b>The arena's members are collected and parsed once</b>, not applied pin by pin: the member
@@ -1521,14 +1519,8 @@ namespace Testbed
         {
             string arena = null;
 
-            foreach (TestOptions.Pin pin in pins)
+            foreach (TestOptions.Pin pin in _standingPins.ToApply(pins))
             {
-                if (TestOptions.RunPins.Contains(pin.Dial))
-                {
-                    if (_pinnedAt.TryGetValue(pin.Dial, out string standing) && standing == pin.Value) continue;
-                    _pinnedAt[pin.Dial] = pin.Value;
-                }
-
                 switch (pin.Dial)
                 {
                     case "arena":

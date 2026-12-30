@@ -95,6 +95,29 @@ namespace BS3D.Tests
             }
         }
 
+        /// <summary>
+        /// Where the line passes through, no name is compared by hand: such an argument would be taken and stand in no table, no
+        /// refusal and no example. A bare lower-case word in quotes is what a comparison needs; a refusal's words have spaces.
+        /// </summary>
+        [Fact]
+        public void WhatReadsTheLineNamesNoArgumentItself()
+        {
+            string reader = Repository.Code("Testbed", "Diagnostics", "TestOptions.Arguments.cs"), program = Repository.Code("Testbed", "Program.cs");
+
+            foreach (string body in new[]
+                     {
+                         Repository.Body(reader, "TestOptions Parse(string[] args)"), Repository.Body(reader, "string Read(string arg)"),
+                         Repository.Body(reader, "string Read(TestOptions options, string value)"),
+                         Repository.Body(reader, "bool LooksLikeAPath("), Repository.Body(program, "void Main("),
+                     })
+                Assert.DoesNotMatch(@"""[A-Za-z]+=?""", body);
+
+            //Program hands the line on whole and counts it, no more
+            foreach (string known in new[] { "Main(string[] args)", "TestOptions.Parse(args)", "{args.Length}", "[args]" })
+                program = program.Replace(known, string.Empty);
+            Assert.DoesNotMatch(@"\bargs\b", program);
+        }
+
         private static Dictionary<string, string> State(TestOptions options) => typeof(TestOptions)
             .GetProperties(BindingFlags.Public | BindingFlags.Instance)
             .Where(property => property.Name != nameof(TestOptions.Unattended))
@@ -136,6 +159,26 @@ namespace BS3D.Tests
         [InlineData("fov=171", "from 1 to 170")]
         [InlineData("campos=1,2", "<x>,<y>,<z>")]
         [InlineData("nancheck=often", "plant")]
+        [InlineData("nancheck=", "or nothing where nancheck stands alone")]
+        [InlineData("msaa=0,", "0, 2, 4 or 8")]
+        [InlineData("msaa=1", "0, 2, 4 or 8")]
+        [InlineData("msaa=3", "0, 2, 4 or 8")]
+        [InlineData("msaa=7", "0, 2, 4 or 8")]
+        [InlineData("msaa=16", "0, 2, 4 or 8")]
+        [InlineData("alt=msaa=2;msaa=3", "0, 2, 4 or 8")]
+        [InlineData("width=16385", "from 1 to 16384")]
+        [InlineData("height=100000", "from 1 to 16384")]
+        [InlineData("volcano=-plume", "write what it is taken out of first, volcano=all/-plume")]
+        [InlineData("arena=-glass", "arena=all/-glass")]
+        [InlineData("alt=volcano=all;volcano=-plume", "volcano=all/-plume")]
+        [InlineData("alt=all;-cap", "arena=all/-cap")]
+        [InlineData("alt=volcano=all;volcano=all/-plume,-ash", "a list inside one is separated by /")]
+        [InlineData("alt=volcano=all;volcano=all/-plume,-cap", "arena=all/-cap")]
+        [InlineData("alt=logfps", "'logfps' is no dial alt= switches: give it to the whole run")]
+        [InlineData("alt=fov;ssaa=1", "'fov' is no dial alt= switches: give it to the whole run")]
+        [InlineData("alt=nooverc", "the overcast lerp carries across a switch")]
+        [InlineData("alt=ssaa=1,shadow=0,ssaa=2", "gives ssaa= twice")]
+        [InlineData("alt=all/6,none/0", "gives capprobe= twice")]
         [InlineData("at=2:F10,3:F2", "'3:F2' opens a modal dialog")]
         [InlineData("at=2:Q", "'2:Q' names no key with an action")]
         [InlineData("at=F10:2", "<seconds>:<key>")]
@@ -183,8 +226,34 @@ namespace BS3D.Tests
                 Assert.Empty(Faults(prefix + Level));
                 Assert.Contains("not a map or a level", ReasonOf(prefix + notes));
                 Assert.Contains("not a map or a level", ReasonOf(prefix + otherJson));
-                Assert.Contains("no such file", ReasonOf(prefix + Path.GetDirectoryName(Map)));
+                Assert.Contains("a folder, not a map", ReasonOf(prefix + Path.GetDirectoryName(Map)));
             }
+        }
+
+        /// <summary>
+        /// A folder named by a bare word (<c>Maps</c>) is said as one, and not as a mistyped <c>mars</c>. The word is a folder of
+        /// the directory the tests run in, the shaders' <c>Content</c> or any other without a dot.
+        /// </summary>
+        [Fact]
+        public void AFolderNamedByABareWordIsSaidAsOne()
+        {
+            string folder = Directory.GetDirectories(Directory.GetCurrentDirectory()).Select(Path.GetFileName).First(name => !name.Contains('.'));
+            Assert.Contains("a folder, not a map", ReasonOf(folder));
+        }
+
+        /// <summary>
+        /// A second list or a second map would drop the first whole, without a word; any other argument may be written over, which
+        /// is how a script's own pins are.
+        /// </summary>
+        [Fact]
+        public void ASecondListAndASecondMapAreRefusedAndAnyOtherArgumentIsWrittenOver()
+        {
+            TestOptions options = TestOptions.Parse(new[] { "alt=shafts=0;shafts=1", Map, "ssaa=2", "alt=ssaa=1;ssaa=2", Level, "ssaa=4" });
+
+            Assert.Equal(new[] { "alt=ssaa=1;ssaa=2", Level }, options.Faults.Select(fault => fault.Argument));
+            Assert.Contains("a second alt=", options.Faults[0].Reason);
+            Assert.Contains("a second map", options.Faults[1].Reason);
+            Assert.Equal(4, options.SupersampleFactor);
         }
 
         /// <summary>
@@ -244,6 +313,65 @@ namespace BS3D.Tests
                     variants.Select(variant => TestOptions.Describe(variant.Pins)));
                 Assert.Equal(new[] { "fardetail=1 shadowmap=2048", "fardetail=1 shadowmap=2048", "fardetail=1" }, variants.Select(variant => variant.Held));
                 Assert.Equal(new[] { "shafts=0", "shafts=1", "shadowmap=8192" }, variants.Select(variant => variant.Spec));
+            }
+        }
+
+        /// <summary>
+        /// Two cycles as the running Testbed goes through them: the run pin a variant moved comes back in the next window, one that
+        /// stood where it was is not set again (a planting would pick its buckets anew for nothing), every other dial is set at
+        /// each switch, and what the <c>[fps]</c> line says the window stands on is what does stand.
+        /// </summary>
+        [Fact]
+        public void ALinesPinComesBackAfterAVariantMovedItAndIsNotSetAgainWhereItStood()
+        {
+            TestOptions options = TestOptions.Parse(new[] { "fardetail=1", "shadowmap=4096", "alt=shafts=0;shadowmap=8192;shafts=1" });
+            TestOptions.StandingPins standing = new();
+            Dictionary<string, string> drawn = new();
+            List<string> applied = new();
+
+            for (int window = 0; window < 6; window++)
+            {
+                int variant = window % options.Alternation.Count;
+                List<TestOptions.Pin> apply = standing.ToApply(options.Alternation[variant].Pins);
+
+                foreach (TestOptions.Pin pin in apply) drawn[pin.Dial] = pin.Value;
+                applied.Add(TestOptions.Describe(apply));
+
+                Assert.Equal("1", drawn["fardetail"]);
+                Assert.Equal(variant == 1 ? "8192" : "4096", drawn["shadowmap"]);
+                Assert.Equal(variant == 1 ? "fardetail=1" : "fardetail=1 shadowmap=4096", options.HeldIn(variant));
+            }
+
+            Assert.Equal(new[] { "fardetail=1 shadowmap=4096 shafts=0", "shadowmap=8192", "shadowmap=4096 shafts=1", "shafts=0", "shadowmap=8192", "shadowmap=4096 shafts=1" }, applied);
+            Assert.Equal("fardetail=1 shadowmap=4096", TestOptions.Parse(new[] { "fardetail=1", "shadowmap=4096" }).HeldIn(0));
+
+            Assert.Contains("in _standingPins.ToApply(pins))", Repository.Body(Repository.Code("Testbed", "Testbed.cs"), "void ApplyPins("));
+            Assert.Contains("string pins = _options.HeldIn(_variant);", Repository.Body(Repository.Code("Testbed", "Testbed.Draw.cs"), "void LogFrameRate("));
+        }
+
+        /// <summary>Each dial with no option of its own sets the property it is for, and every dial's case reads the pin's value.</summary>
+        [Fact]
+        public void EveryRunPinSetsItsOwnProperty()
+        {
+            Dictionary<string, string> sets = new()
+            {
+                ["fardetail"] = "_sceneRenderer.FarDetail", ["shadowmap"] = "_sceneRenderer.ShadowMapSizeOverride",
+                ["cityreflectreach"] = "_cityRenderer.CityReflectionReach", ["cityreflectsteps"] = "_cityRenderer.CityReflectionSteps",
+                ["volcano"] = "_sceneRenderer.VolcanoLayers", ["aurora"] = "_sceneRenderer.AuroraLayers", ["cavern"] = "_sceneRenderer.CavernLayers",
+                ["meadow"] = "_sceneRenderer.MeadowLayers", ["mountain"] = "_sceneRenderer.MountainLayers", ["forest"] = "_sceneRenderer.ForestLayers",
+                ["mars"] = "_sceneRenderer.MarsLayers", ["outback"] = "_sceneRenderer.OutbackLayers",
+            };
+            Assert.Equal(sets.Keys.Order(), TestOptions.RunPins.Order());
+
+            string apply = Repository.Body(Repository.Code("Testbed", "Testbed.cs"), "void ApplyPins(");
+
+            foreach (string dial in TestOptions.Dials)
+            {
+                int from = apply.IndexOf($"case \"{dial}\":", StringComparison.Ordinal);
+                string body = apply.Substring(from, apply.IndexOf("break;", from, StringComparison.Ordinal) - from);
+
+                Assert.Contains("pin.Value", body);
+                if (sets.TryGetValue(dial, out string property)) Assert.Contains($"{property} = ", body);
             }
         }
 
