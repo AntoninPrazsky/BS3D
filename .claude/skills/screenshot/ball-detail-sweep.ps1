@@ -71,5 +71,7 @@ foreach ($style in $Styles) {
             "at=0:F5 at=0:F12 shot=3.5 at=5:Escape"
         & $quiet -Exe $Exe -Arguments $arguments -Shots 1 -Timeout $Timeout -OutDir $OutDir -Tag $tag `
             -StdOut (Join-Path $OutDir "$tag.log")
+        # 2 is a refused launch, its reasons printed above: every other capture would be refused for the same argument
+        if ($LASTEXITCODE -eq 2) { throw "The Testbed refused the launch of $tag" }
     }
 }

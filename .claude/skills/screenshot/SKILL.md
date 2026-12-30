@@ -85,7 +85,8 @@ Paste it straight back; the numbers are invariant and comma-separated exactly as
 `fov=` appears only in free mode, the only mode that argument reaches.
 
 The free (fly) camera has no runtime "teleport", so to frame a reproducible shot the Testbed takes two
-startup args (parsed in `Program.cs`, applied in `Initialize`):
+startup args (read in `TestOptions.Arguments.cs`, applied in `Initialize`; like every argument they are exact or
+nothing starts, exit code 2):
 
 - `campos=x,y,z` — place the free camera here.
 - `camtarget=x,y,z` — aim it at this world point (defaults to the arena at the origin `0,0,0`).
@@ -261,15 +262,14 @@ Testbed.exe Maps\Full.json scene=meadow at=8:F10 at=9:F12 hold=A:10:14 shot=11,1
 ```
 
 - **`at=<t>:<key>`** — press that key's action at a wall-clock second. The key names are the Testbed's own
-  (the same ones `-Keys` uses below), looked up in its control table, so a new key is scriptable the day it
-  exists. Repeatable, and a comma-separated list is the same thing: `at=2:F10,2.5:F12`.
+  (the same ones `-Keys` uses below), those of its control table. Repeatable, and a comma-separated list is the same thing: `at=2:F10,2.5:F12`.
 - **`hold=<key>:<from>:<to>`** — hold `W`/`A`/`S`/`D` across an interval. **Two holds over one interval are
   exactly simultaneous** (one clock, read per frame), which `-Hold` could only approximate. Holds are ORed
   with the real keyboard, so a hand at the machine still works.
 - **`at=<t>:Escape` ends the run**, which is the difference between a capture batch that manages processes and
   one that just launches them.
-- The run prints its plan on a `[script]` line first, then every tap and hold edge — so a name that matched
-  no action reads as `dropped, no such action`, not as a press missing from a picture.
+- The run prints its plan on a `[script]` line first, then every tap and hold edge. A name that matches no
+  action refuses the launch (`'8:F13' names no key with an action`), so it is never a press missing from a picture.
 - **Verified with the window minimized**: the taps, the four-second hold and both `shot=` captures all landed,
   and the camera had visibly orbited between the two frames. Nothing in that run touched the desktop.
 - **`aim=<t>:<elevation>:<traverse>`** — put the barrel at a stated pose in **degrees** (#379): elevation above
@@ -284,7 +284,7 @@ Testbed.exe Maps\Full.json scene=meadow at=8:F10 at=9:F12 hold=A:10:14 shot=11,1
 - **`C` prints the aim back** in game mode, beside the camera line:
   `[aimpin] elevation 30.0 deg, traverse 20.0 deg  ->  aim=<t>:30.0:20.0`. Fly the framing by hand, press `C`
   (or `at=<t>:C`), paste both halves — the lens and the barrel — into the next run.
-- ⚠ `at=…:F2` is **refused and named** (`dropped, opens a modal dialog a script cannot dismiss`): its action
+- ⚠ `at=…:F2` **refuses the launch** (`opens a modal dialog a script cannot dismiss`): its action
   opens the modal load dialog, which nothing in the timeline could dismiss, so the run would stand there.
 - ⚠ A `rmb=` without an `at=<t>:F10` before it says so on a line of its own rather than photographing a run that
   looks like a broken lean.

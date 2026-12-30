@@ -556,9 +556,8 @@ namespace Testbed
 
             //Testing: "scene=<name>" picks the starting environment, through the one parser every executable
             //now shares (#75 — this was an if/else chain here and a switch in the game, kept in step by hand,
-            //which is exactly what a script driving both cannot afford). An unrecognised name leaves the
-            //default city standing. It is no longer the only way to reach eleven of the eighteen: since #380
-            //NumPad2 walks the whole enum, so this pins where a run STARTS rather than what it can see.
+            //which is exactly what a script driving both cannot afford). Without it the default city stands.
+            //NumPad2 walks the whole enum (#380), so this pins where a run STARTS rather than what it can see.
             //The scene's procedural roll (see _sceneSeedOffset), and the line that makes a capture of it
             //reproducible: a frame of a city nobody can generate twice is a frame nobody can compare against.
             _sceneSeedOffset = options.SceneSeed ?? Random.Shared.Next();
@@ -784,7 +783,7 @@ namespace Testbed
                 ChromaticAberration = _options.NoPostEffects ? 0f : CHROMATIC_ABERRATION,
                 FilmGrain = _options.NoPostEffects ? 0f : FILM_GRAIN,
                 SupersampleFactor = _supersampleFactor,
-                NonFiniteCheck = _options.NonFiniteCheck,
+                NonFiniteCheck = _options.NanCheck is (int every, bool plant) ? new NonFiniteCheck(every, plant) : null,
             };
 
             //#298 PROBE: "msaa=" prices the samples the two lower quality rungs both carry. Applied after the
@@ -880,7 +879,7 @@ namespace Testbed
             if (_arenaIsolated && _environmentOrder == EnvironmentOrder.Auto)
                 Console.WriteLine("[envorder] first in every window: this run isolates the arena (arena=, capprobe=), and the island's depth laid first would price the ground its members hide with them (#1098)");
 
-            //A run that takes a domed scene's layers apart (volcano=, meadow=, mountain=, forest=, mars=, outback=, which are alt= pins only) prices a
+            //A run that takes a domed scene's layers apart (volcano=, meadow=, mountain=, forest=, mars=, outback=, on the line or in alt=) prices a
             //layer net of the sky it hides while the sky is drawn behind the opaque scene: a layer left out gives back the sky
             //behind it, which is what a tier cutting the layer would save. skyorder=first prices the layer alone, the way
             //every layer price was taken before #1104. Said, not forced: both are true figures, of two different questions.
@@ -888,7 +887,8 @@ namespace Testbed
             //multisampled one, so ssaa=1 (eight samples unless msaa=0) prices the layer alone. A variant pinning ssaa= or
             //msaa= rebuilds the target and the frame asks again (Testbed.Draw.cs); this line reads the run's own.
             if (_skyOrderPin == null
-                && _options.Alternation.Any(variant => variant.Pins.Any(pin => pin.Dial is "volcano" or "meadow" or "mountain" or "forest" or "mars" or "outback")))
+                && _options.LinePins.Concat(_options.Alternation.SelectMany(variant => variant.Pins))
+                    .Any(pin => pin.Dial is "volcano" or "meadow" or "mountain" or "forest" or "mars" or "outback"))
                 Console.WriteLine(SkyPass.BehindScene(_pipeline.SceneTarget)
                     ? "[skyorder] this run takes a scene's layers apart with the sky drawn behind the opaque scene: a layer's price is net of the sky it hides (what a tier cutting it saves); skyorder=first prices the layer alone (#1104)"
                     : "[skyorder] this run takes a scene's layers apart with the sky drawn first (the scene target carries samples, and the sky is never drawn behind into one): a layer is priced alone, not net of the sky it hides; skyorder=late prices it net (#1104)");
@@ -908,7 +908,7 @@ namespace Testbed
 
             //#471 PROBE: "shadow=" pins SceneRenderer.ShadowScale so a sun shadow map can be measured and
             //photographed against its own absence WITHOUT a second build - 0 is what a scene with no map
-            //renders, exactly. It is alternable (see ApplyVariant), which is the point: alt=shadow=0;shadow=1
+            //renders, exactly. It is alternable (see ApplyPins), which is the point: alt=shadow=0;shadow=1
             //puts both halves of the comparison in one process, on one camera and one scene seed.
             if (_options.ShadowScale >= 0f) _sceneRenderer.ShadowScale = _options.ShadowScale;
 
@@ -995,16 +995,12 @@ namespace Testbed
 
             BuildTestHarnesses();
 
-            if (!string.IsNullOrEmpty(_options.StartupMapPath))
-            {
-                if (File.Exists(_options.StartupMapPath)) DeserializeMapFromFile(_options.StartupMapPath);
-                else Console.WriteLine($"[args] No map at '{_options.StartupMapPath}'; starting on the empty field (#574)");
-            }
+            //A map the line names is there and reads as one, or nothing was started (TestOptions.WrongMap)
+            if (_options.StartupMapPath != null) DeserializeMapFromFile(_options.StartupMapPath);
 
-            //Start playable even with nothing on the command line (and as a fallback if a startup map failed to
-            //load): an empty field the player can aim and shoot into right away. Without a map _map stays null,
-            //which gates off the mouse aim and precise aim (UpdateCannon), so game mode could not aim or shoot.
-            //A map loaded or dropped later replaces this one.
+            //Start playable even with no map on the command line: an empty field the player can aim and shoot into right
+            //away. Without a map _map stays null, which gates off the mouse aim and precise aim (UpdateCannon), so game
+            //mode could not aim or shoot. A map loaded or dropped later replaces this one.
             if (_map == null) InstallMap(new BallsMap(DEFAULT_EMPTY_MAP_X, DEFAULT_EMPTY_MAP_Z, DEFAULT_EMPTY_MAP_LEVELS));
 
             //The command-line sky= only pins the startup dome; a level opened at runtime takes its own dome
@@ -1022,10 +1018,14 @@ namespace Testbed
             //set, and BuildCity runs before two of the three exist. Seeding it there threw a
             //NullReferenceException out of LoadContent the first time a run said "alt=ssaa=1;ssaa=2" — the
             //variant has to be applied over the FINISHED startup state, which is what this line is.
-            if (_options.Alternation.Count > 0)
+            //
+            //The line's own pins (#1458) are applied over the same state by the same code: a variant carries them, and a
+            //run with no alt= applies them alone, once, with no cycle started.
+            if (_options.Alternation.Count == 0) ApplyPins(_options.LinePins);
+            else
             {
                 AnnounceVariants();
-                ApplyVariant(_options.Alternation[0]);
+                ApplyPins(_options.Alternation[0].Pins);
 
                 //The first window waits for the GPU like every later one (#1129): here what it waits out is the
                 //load's own uploads rather than another variant, but a cycle whose every line says it settled
@@ -1479,20 +1479,10 @@ namespace Testbed
         }
 
         /// <summary>
-        /// The dials <see cref="ApplyVariant"/> can switch between two <c>[fps]</c> windows, and the reason
-        /// the list is short: <b>a variant switch must leave nothing behind</b>, or the window after it
-        /// measures the transition rather than the variant. Every one of these is either a plain assignment
-        /// or a setter whose whole effect lands in the same frame. That is this program's half; the GPU's is the
-        /// forty-odd frames of the variant before still queued for it at the switch, which every dial leaves
-        /// behind alike and <see cref="MarkVariantSwitch"/> waits out (#1129).
-        /// </summary>
-        private static readonly string[] ALTERNATION_DIALS =
-            { "arena", "capprobe", "scene", "sky", "balls", "colourcue", "ssaa", "msaa", "rscale", "detail", "finemeshes", "fardetail", "wear", "wearage", "envorder", "skyorder", "skyres", "bdres", "terraindepth", "leafdepth", "cityreflect", "cityreflectreach", "cityreflectsteps", "shadow", "shadowmap", "ballshadow", "glassshadow", "sunheight", "sunbearing", "shafts", "exposure", "nopost", "volcano", "aurora", "cavern", "meadow", "mountain", "forest", "mars", "outback" };
-
-        /// <summary>
-        /// Prints the sweep's plan before the first window, and names anything it will not switch. A pin that
-        /// was silently dropped would be a sweep whose two halves are the same build measured twice — which
-        /// reads as "the change costs nothing", the exact false negative this mechanism exists to prevent.
+        /// Prints the sweep's plan before the first window. Every pin in it is a dial <see cref="ApplyPins"/> switches and
+        /// a value it takes: a list with any other is refused with the whole line (<see cref="TestOptions.Faults"/>), since a pin
+        /// dropped would be a sweep whose two halves are one build measured twice, which reads as "the change costs
+        /// nothing", the exact false negative this mechanism exists to prevent.
         /// </summary>
         private void AnnounceVariants()
         {
@@ -1504,28 +1494,22 @@ namespace Testbed
                     ? ", each window opening only once the GPU has drawn the last frame of the variant before (#1129): "
                     : ": ")
                 + string.Join(" | ", _options.Alternation.Select(variant => variant.Spec)));
-
-            foreach (string dial in _options.Alternation
-                .SelectMany(variant => variant.Pins)
-                .Select(pin => pin.Dial)
-                .Where(dial => Array.IndexOf(ALTERNATION_DIALS, dial) < 0)
-                .Distinct())
-            {
-                //Named rather than refused wholesale, and "nooverc" is named with its reason because it is the
-                //one a reader will reach for and it is refused on principle rather than for want of plumbing:
-                //the overcast lerp carries its position across the switch, so a variant that turned it off
-                //would still be sliding towards the dome's own ambient through the window that followed.
-                Console.WriteLine(dial == "nooverc"
-                    ? "[alt] ignored 'nooverc': the overcast lerp carries across a switch, so it cannot be alternated honestly - pin it for the whole run instead"
-                    : $"[alt] ignored '{dial}': not one of {string.Join(", ", ALTERNATION_DIALS)}");
-            }
         }
 
+        //The value each of TestOptions.RunPins' dials was last pinned at, as written: what lets a switch pass over a pin of the
+        //line that no variant moved
+        private readonly Dictionary<string, string> _pinnedAt = new();
+
         /// <summary>
-        /// Applies one variant's pins. The value spellings are the command line's own
-        /// (<see cref="SceneRenderer.TryParseScene"/>, <see cref="BallStyles.TryParse"/>,
+        /// Applies one variant's pins, or the line's own where there is no <c>alt=</c>. The value spellings are the command
+        /// line's own (<see cref="SceneRenderer.TryParseScene"/>, <see cref="BallStyles.TryParse"/>,
         /// <see cref="TestOptions.ParseArenaMembers"/>), because a variant IS a little command line and a
-        /// second vocabulary would be a second thing to keep in step.
+        /// second vocabulary would be a second thing to keep in step. Every pin that reaches this has been read by its row
+        /// of <see cref="TestOptions"/>' table, and every row marked a dial there needs its <c>case</c> here.
+        /// <para>
+        /// <b>A pin of the line standing where it was is passed over</b>, so carrying it through a switch does nothing at all:
+        /// the forest's and the outback's layers re-pick their planting's buckets when they are set.
+        /// </para>
         /// <para>
         /// <b>The arena's members are collected and parsed once</b>, not applied pin by pin: the member
         /// grammar accumulates within one string (<c>all,-cap</c> is "everything except the cap") and starts
@@ -1533,12 +1517,18 @@ namespace Testbed
         /// list alone rather than the intersection anybody would read there.
         /// </para>
         /// </summary>
-        private void ApplyVariant(TestOptions.Variant variant)
+        private void ApplyPins(IReadOnlyList<TestOptions.Pin> pins)
         {
             string arena = null;
 
-            foreach (TestOptions.Pin pin in variant.Pins)
+            foreach (TestOptions.Pin pin in pins)
             {
+                if (TestOptions.RunPins.Contains(pin.Dial))
+                {
+                    if (_pinnedAt.TryGetValue(pin.Dial, out string standing) && standing == pin.Value) continue;
+                    _pinnedAt[pin.Dial] = pin.Value;
+                }
+
                 switch (pin.Dial)
                 {
                     case "arena":
@@ -1584,18 +1574,18 @@ namespace Testbed
 
                     //High's finer meshes or Low and Medium's (#758): read per draw, so nothing carries across the switch
                     case "finemeshes":
-                        _sceneRenderer.FineMeshes = pin.Value is not ("0" or "false" or "off");
+                        _sceneRenderer.FineMeshes = TestOptions.IsOn(pin.Value);
                         break;
 
                     //Ultra's farther reach (#1208): the aurora stand's spruces out to 300 instead of 200 and the savanna's treeline
                     //masses as shrubs out to 600 instead of 240 (#1195), read per draw
                     case "fardetail":
-                        _sceneRenderer.FarDetail = pin.Value is not ("0" or "false" or "off");
+                        _sceneRenderer.FarDetail = TestOptions.IsOn(pin.Value);
                         break;
 
                     //The gun's worn metal or its plain material (#1199): a technique picked per draw
                     case "wear":
-                        _cannonRig.Worn = pin.Value is not ("0" or "false" or "off");
+                        _cannonRig.Worn = TestOptions.IsOn(pin.Value);
                         break;
 
                     //How old the metal looks (#1253): read per draw, so nothing carries across
@@ -1635,12 +1625,12 @@ namespace Testbed
                     //"shadow" is; ballshadow=0 isolates the cluster's own cost from the island-and-gun-only
                     //shadow #470's base work already shipped, in one alternating process.
                     case "ballshadow":
-                        _ballShadowCasting = pin.Value is not ("0" or "false" or "off");
+                        _ballShadowCasting = TestOptions.IsOn(pin.Value);
                         break;
 
                     //Whether the ceiling's glass shades what is under it (#553), on by default
                     case "glassshadow":
-                        _ceilingShadowCasting = pin.Value is not ("0" or "false" or "off");
+                        _ceilingShadowCasting = TestOptions.IsOn(pin.Value);
                         break;
 
                     //How high the dome's sun stands (#1340), "scene" for the scene's own. The light, the disc, the clouds and the
@@ -1665,7 +1655,7 @@ namespace Testbed
                     //The sun's shafts alone (#1434), in whichever scene has them: nothing carries across, the sky marks itself and
                     //the resolve adds them within one frame
                     case "shafts":
-                        _sceneRenderer.DrawsSunShafts = pin.Value is not ("0" or "false" or "off");
+                        _sceneRenderer.DrawsSunShafts = TestOptions.IsOn(pin.Value);
                         break;
 
                     case "exposure":
@@ -1719,43 +1709,43 @@ namespace Testbed
                     //before it, "envorder=auto" the scene's answer. Read at the top of the next frame's scene block, so
                     //nothing carries across the switch.
                     case "envorder":
-                        _environmentOrder = TestOptions.ParseEnvironmentOrder(pin.Value);
+                        if (TestOptions.TryParseEnvironmentOrder(pin.Value, out EnvironmentOrder order)) _environmentOrder = order;
                         break;
 
                     //Where the sky is drawn (#1104): "skyorder=first" is the frame before it, "skyorder=late" behind the opaque
                     //scene, "skyorder=auto" what the Game does. Read where the next frame draws its sky, so nothing carries across
                     //the switch.
                     case "skyorder":
-                        _skyOrderPin = TestOptions.ParseSkyBehindScene(pin.Value);
+                        if (TestOptions.TryParseSkyBehindScene(pin.Value, out bool? behind)) _skyOrderPin = behind;
                         break;
 
                     //At what resolution a supersampled frame shades the sky (#1104): "skyres=full" at every sample, the look
                     //before it, "skyres=display" once a display pixel. Read by the next frame's SkyPass.Prepare.
                     case "skyres":
-                        _skyPass.AtDisplayResolution = TestOptions.ParseSkyAtDisplayResolution(pin.Value);
+                        if (TestOptions.TryParseSkyAtDisplayResolution(pin.Value, out bool atDisplay)) _skyPass.AtDisplayResolution = atDisplay;
                         _skyResPinned = true;
                         break;
 
                     //Whether the backdrops that ask for it are shaded at display resolution (#155, #1096): "bdres=0" draws
                     //them into the scene target with its samples. Read per frame by the renderer
                     case "bdres":
-                        _sceneRenderer.BackdropsAtDisplayResolution = pin.Value is not ("0" or "false" or "off");
+                        _sceneRenderer.BackdropsAtDisplayResolution = TestOptions.IsOn(pin.Value);
                         break;
 
                     //Whether a supersampled terrain lays its depth through its twin first (#1097): a pair either side of
                     //"terraindepth=0;terraindepth=1" is identical unless the twin and its ground disagree on this GPU (#1130)
                     case "terraindepth":
-                        _sceneRenderer.TerrainDepthFirst = pin.Value is not ("0" or "false" or "off");
+                        _sceneRenderer.TerrainDepthFirst = TestOptions.IsOn(pin.Value);
                         break;
 
                     //Whether a supersampled frame lays the leaf cards' depth before shading them (#1299)
                     case "leafdepth":
-                        _sceneRenderer.LeafDepthFirst = pin.Value is not ("0" or "false" or "off");
+                        _sceneRenderer.LeafDepthFirst = TestOptions.IsOn(pin.Value);
                         break;
 
                     //On/off like the switch it mirrors: "nopost=1" is the argument, "nopost=0" the authored look
                     case "nopost":
-                        bool off = pin.Value is "1" or "true" or "on";
+                        bool off = TestOptions.IsOn(pin.Value);
                         _pipeline.ChromaticAberration = off ? 0f : CHROMATIC_ABERRATION;
                         _pipeline.FilmGrain = off ? 0f : FILM_GRAIN;
                         break;

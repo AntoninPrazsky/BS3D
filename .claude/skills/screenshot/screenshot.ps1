@@ -29,6 +29,7 @@ param(
 
 # #657: refuse a path a shell mangled (C:Userspanrd... - the backslashes eaten). A relative -Out stays allowed.
 . "$PSScriptRoot\..\..\..\Tools\PathGuard.ps1"
+. "$PSScriptRoot\..\..\..\Tools\RefusedLaunch.ps1"
 Assert-SanePath Out $Out
 Assert-SanePath Exe $Exe
 
@@ -74,8 +75,18 @@ function Send-Key([string]$name, [bool]$release) {
     [Shot]::keybd_event([byte]$vk, [byte]$scan, [uint32]$flags, [IntPtr]::Zero)
 }
 
-$p = Start-Process $Exe -ArgumentList $GameArgs -PassThru
+# Start-Process refuses an empty -ArgumentList, and a launch with no arguments is a launch like any other
+$log = [IO.Path]::GetTempFileName()
+$launch = @{ FilePath = $Exe; PassThru = $true; RedirectStandardOutput = $log }
+if ($GameArgs.Count -gt 0) { $launch.ArgumentList = $GameArgs }
+$p = Start-Process @launch
 Start-Sleep -Seconds $Wait
+
+# Before anything is clicked or copied: a run that has ended has no window, and the capture would be of the desktop
+if ($p.HasExited) {
+    Assert-NotRefused $log
+    throw "The Testbed ended before the capture; its output is in $log"
+}
 $hwnd = $p.MainWindowHandle
 
 # Focus: SetForegroundWindow alone often fails from a background process, so click the title bar (left side,

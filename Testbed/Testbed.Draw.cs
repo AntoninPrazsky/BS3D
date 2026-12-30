@@ -413,7 +413,7 @@ namespace Testbed
 
             //The cluster (#470's own remaining half). Gated by its own dial rather than shipped bare, on the
             //issue's own instruction: it is the project's heaviest pass, so it gets a measured on/off rather
-            //than joining the island and the gun above unconditionally. See "ballshadow=" in ApplyVariant.
+            //than joining the island and the gun above unconditionally. See "ballshadow=" in ApplyPins.
             if (_ballShadowCasting) _balls?.DrawShadow(shadowViewProjection);
 
             //The wood, on the same gate the scene block draws it on (#471). It is the host's object like the
@@ -444,6 +444,9 @@ namespace Testbed
         //the single-variant path left standing.
         private int _variant;
 
+        //The line's own pins in the [fps] line's words, put together once
+        private string _linePinsText;
+
         /// <summary>
         /// Switches to the next variant of <see cref="TestOptions.Alternation"/>, or leaves the run alone when
         /// nothing asked for a cycle. Called once per <c>[fps]</c> window and never on a per-frame path.
@@ -458,12 +461,10 @@ namespace Testbed
         /// is what <see cref="MarkVariantSwitch"/> waits for (#1129).
         /// </para>
         /// <para>
-        /// #151 built this for the arena's members and its cap probe; #374 made the variant a list of the
-        /// command line's own pins, so a scene, a dome, a ball material, <c>ssaa</c>, <c>msaa</c>,
-        /// <c>rscale</c>, <c>detail</c>, <c>shadow</c>, <c>exposure</c> and <c>nopost</c> can be swept the same
-        /// way — and retired the "TEMPORARY" the first two carried, since a general mechanism is not a probe.
-        /// What may be alternated is decided by hysteresis in this program's own state (see <c>ApplyVariant</c>);
-        /// the frames still queued for the GPU are the switch's marker's business, for every dial alike.
+        /// A variant is a list of the command line's own pins (#374), over the pins the line itself gives the run
+        /// (<see cref="TestOptions.LinePins"/>). What may be alternated is decided by hysteresis in this program's own
+        /// state (<see cref="TestOptions.Dials"/>); the frames still queued for the GPU are the switch's marker's
+        /// business, for every dial alike.
         /// </para>
         /// </summary>
         private void AdvanceVariant()
@@ -471,7 +472,7 @@ namespace Testbed
             if (_options.Alternation.Count == 0) return;
 
             _variant = (_variant + 1) % _options.Alternation.Count;
-            ApplyVariant(_options.Alternation[_variant]);
+            ApplyPins(_options.Alternation[_variant].Pins);
 
             MarkVariantSwitch();
         }
@@ -597,12 +598,16 @@ namespace Testbed
 
             //Divided by the window actually measured rather than assumed to be a second: at the frame rates
             //this exists to measure, one frame overshoots it by more than a tenth
-            //The clamped factor rather than the argument's: "ssaa=9" runs at 4, and the line has to say what
-            //was actually shaded or it misreports the one setting that moves the number most
+            //The live factor rather than the argument's, which a variant moves: the line has to say what was
+            //actually shaded or it misreports the one setting that moves the number most
             //The island's LIVE members and probe, not the ones the command line asked for: under "alt=" they
             //change every window, and the line is what says which variant a reading belongs to
             bool alternating = _options.Alternation.Count > 0;
             int capProbe = _island.CapTriplanarProbe;
+
+            //The line's own pins this window stood on (#1458), one its variant pins itself being in the variant's text instead
+            _linePinsText ??= TestOptions.Describe(_options.LinePins);
+            string pins = alternating ? _options.Alternation[_variant].Held : _linePinsText;
 
             //The frame time beside the rate (#374): every measurement written into docs/ or the journal is a
             //millisecond figure, and until this was on the line each one was a hand conversion of the rate -
@@ -633,6 +638,9 @@ namespace Testbed
                 + $", skyorder {(_skyDrawnBehind ? "late" : "first")}"
                 //And at what resolution the window's last frame shaded it (#1104: skyres=; "display" only above ssaa=1)
                 + $", skyres {(_skyPass.DrawsAtDisplayResolution ? "display" : "full")}"
+                //The dials nothing else on the line speaks of, pinned for the run - before "settled" and "variant", which
+                //alt-paired.py reads from the line's end
+                + (pins.Length > 0 ? $", pins {pins}" : string.Empty)
                 //How long the window waited after its switch for the GPU to finish the variant before (#1129):
                 //what says the reading is the variant's own, so .claude/skills/benchmark/alt-paired.py refuses a
                 //cycling log without it, and what shows the queue's depth in frames on every line

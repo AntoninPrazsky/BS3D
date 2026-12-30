@@ -276,8 +276,9 @@ and 20 minutes into a continuous session, which said the spread was the level an
 `logfps` is the Testbed's as well now (#151), writing the same `[fps]` line, so `benchmark.ps1 -Exe …\Testbed.exe`
 works unchanged. Before that the Testbed's only frame-rate line came out of `autoshoot`, which fires a ball a
 second to produce it, and the overlay's own counter stops advancing while the overlay is hidden — which a
-benchmark run does. Note an argument the Testbed does **not** recognise falls through to its startup map path,
-so `logfps` used to make it try to load a map called "logfps" rather than fail.
+benchmark run does. **An argument the Testbed does not take, or a value out of its range, starts nothing**: the
+run says each one on an `[args] Refused` line and exits with 2, and `benchmark.ps1` throws with those lines. Put
+`checkargs` beside a long line to have it read and checked without a run.
 
 What the Testbed has and the Game has not is `campos=x,y,z` / `camtarget=x,y,z` — a **fixed** camera. The
 Game's front end orbits, so its absolute figures are one arc of an orbit (above); pin the camera and an A/B is
@@ -314,12 +315,15 @@ can submit and nothing about the frame.
   The dials are `arena`, `capprobe`, `scene`, `sky`, `balls`, `ssaa`, `msaa`, `rscale`, `detail`, `exposure`,
   `nopost`, `aurora` (the aurora's layers, #1027: `aurora=all/-farstand`, `…/-nearstand`, `…/-sky`, `…/-wood`, and
   the grids, collars and snow), `cavern` (#1029: `cavern=all/-rock`, `…/-formations`, …), `meadow` (#1028: `meadow=all/-field`, `…/-farring`, `…/-plants`, …), `mountain` (#1035: `mountain=all/-range`, `…/-snow`, …), `forest` (#1099: `forest=all/-spruces`, `…/-leaves`, `…/-woodshadow`, and since #1102 `…/-floor`, `…/-farring`, `…/-bank` apart), `mars` (#1102: `mars=all/-ground`, `…/-bake`, `…/-moons`, …), `outback` (#1102: `outback=all/-formations`, `…/-spinifex`, `…/-sunbake`, …) and `volcano` (the volcano's layers, #540: `volcano=all/-plume`, `…/-jets/-glow`, `…/-ash`,
-  `…/-terrain`, and since #1037 `…/-planting`, `…/-country`, since #1038 `…/-steam` — `/` separates them because `,` separates pins; **⚠ a dial a variant does not name keeps the
-  last variant's value**, so give every variant `volcano=all` when one of them takes a layer out, or every cycle
-  after the first measures the frame without it — which is how #540's first probe run read seven variants alike), and **the list is short for one reason: a switch must leave nothing behind**, or the window
-  after it measures the transition. `nooverc` is refused for exactly that (the overcast lerp carries across),
-  and a scene switch snaps its weather instead of fading it. The run prints its plan on an `[alt]` line and
-  names anything it refused, so a mistyped pin cannot quietly turn a sweep into one build measured twice —
+  `…/-terrain`, and since #1037 `…/-planting`, `…/-country`, since #1038 `…/-steam` — `/` separates them because `,` separates pins). The rest of the list (`fardetail`, `shadowmap`, `cityreflectreach` and more) is in
+  `docs/testbed/capture-and-measurement.md`. **Every dial is a plain argument too**: on the line it is pinned for the whole run, every variant starts
+  from it, a variant's own pin wins in its window, and the `[fps]` line names the line's pins (`pins fardetail=1 shadowmap=8192`). So what all
+  variants share goes on the line once. **⚠ A dial neither the variant nor the line names keeps the
+  last variant's value**, so give the line or every variant `volcano=all` when one of them takes a layer out, or every cycle
+  after the first measures the frame without it — which is how #540's first probe run read seven variants alike. **A dial must leave nothing behind
+  at a switch**, or the window after it measures the transition: `nooverc` is no dial for exactly that (the overcast lerp carries across),
+  and a scene switch snaps its weather instead of fading it. The run prints its plan on an `[alt]` line, and a
+  variant that is not exact refuses the launch, so a mistyped pin cannot quietly turn a sweep into one build measured twice —
   which would read as "the change costs nothing".
 
   Every `[fps]` line ends with `variant <spec>` in your own words, and the switch happens after the line is

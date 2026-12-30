@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using System.Text.RegularExpressions;
+using Testbed.Diagnostics;
 using Xunit;
 
 namespace BS3D.Tests
@@ -98,13 +98,25 @@ namespace BS3D.Tests
             Assert.NotEqual(ForestLayer.None, ForestLayer.All & ForestLayer.Bank);
         }
 
+        /// <summary>What the Testbed refuses a launch over (#1458): a name that is no layer, wherever it stands, and a list with a gap.</summary>
+        [Fact]
+        public void AnyNameThatIsNoLayerIsSaid()
+        {
+            Assert.Null(LayerDial.Unread<MarsLayer>("all/-moons/-bake"));
+            Assert.Null(LayerDial.Unread<MarsLayer>(" Ground , BANK "));
+            Assert.Equal("-nosuchlayer", LayerDial.Unread<OutbackLayer>("all/-spinifex/-nosuchlayer"));
+            Assert.Equal("", LayerDial.Unread<MarsLayer>(""));
+            Assert.Equal("", LayerDial.Unread<MarsLayer>("all/"));
+            Assert.Equal("--moons", LayerDial.Unread<MarsLayer>("all/--moons"));
+            //Enum.Parse reads a number as a flag, and a dial's numbers are nobody's to write
+            Assert.Equal("4", LayerDial.Unread<MarsLayer>("all/4"));
+        }
+
         [Fact]
         public void EveryDialIsOneTheTestbedAlternatesAndApplies()
         {
             string source = Repository.Text("Testbed", "Testbed.cs");
-            Match list = Regex.Match(source, @"ALTERNATION_DIALS\s*=\s*\{([^}]*)\}");
-            Assert.True(list.Success, "ALTERNATION_DIALS not found in Testbed.cs");
-            string[] alternated = Regex.Matches(list.Groups[1].Value, "\"([a-z]+)\"").Select(m => m.Groups[1].Value).ToArray();
+            string[] alternated = TestOptions.Dials.ToArray();
 
             foreach (PropertyInfo dial in Dials())
             {
