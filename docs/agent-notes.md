@@ -20,6 +20,25 @@ Pravidla:
 
 ---
 
+## 2026-12-30 — #1410 Vzdálené stíny: Měsíc vždy, Město jen pod vysokým sluncem — desktop (RDT-PC), Claude Code
+
+- Na mainu (`1bfa04a3`), uzavřeno na důkazech. Měsíc bere celý vrh stínů (`WholeThrow`). Denní Město jen pod sluncem nad 50° (`CitySceneConfig.SHADOW_WHOLE_THROW_MIN_SUN_HEIGHT`): oblohy 11 (levely), 19 a 20. Obloha 1 (48°) a nižší mají mapu jako dřív, Neon City taky.
+- Moje rozhodnutí v zastoupení, opřené o cíl majitele (Ultra, 3840x1600, 75 snímků): pod oblohou 13 by celý vrh stál +3,31 ms na mapě 8192.
+- ⚠ Medián párového měření nepozná cizí zátěž karty: běh s 32 rušenými cykly ze 45 dal základ 1,84 ms místo 1,15, rozdíl zůstal správný. Před zápisem čísla porovnej okna s klidnou úrovní běhu.
+- ⚠ O setinách milisekundy rozhoduje velikost rozdílu a prohozené pořadí variant, ne podíl cyklů se stejným znaménkem.
+- ⚠ Snímek z jiného běhu se liší v houpající se kouli a jejím stínu; porovnávej mimo ně.
+- Vedlejší nález opravil #1457. Neověřeno: Město v pohybu pod oblohami 19 a 20, přepnutí oblohy přes hranici naživo.
+
+## 2026-12-30 — #1449 Tropický ostrov: kameny u vody leží v písku celým okrajem — desktop (RDT-PC), Claude Code
+
+- Na mainu (`a585f9fa`), uzavřeno na důkazech. Kameny usazuje `GroundSettling.SeatStone` do písku, jak ho kreslí mřížka, s valem ostrova nad ním. Přes 0,2 nad pískem viselo 1 811 z 6 000 (nejvíc 1,11); teď žádný, ani z 60 000. Každý vyčnívá aspoň 0,75 (`ROCK_SHOWS`), ve vodě nad hladinou.
+- Jen spustit dolů (`RestHeight`) nestačí: střepy, dva kameny pod vodou, o 255 kolizí méně.
+- ⚠ Kámen vytažený do výšky potřebuje normály přes kofaktory: `Palm.fx`, který kameny kreslí, teď bere `CofactorNormal.fxh`.
+- `collidercheck` hlásil míč ležící na kameni jako chybu (`sceneseed=154`); teď ho počítá na řádku `on a prop`.
+- ⚠ Než uvěříš, že rozbitá verze testem prošla, ověř, že se rozbití do souboru opravdu zapsalo.
+- `MeshBuilder.Build(null)` a `new TropicalBackdrop(services)` postaví celou pláž bez grafické karty (`SeatedStonesTests`).
+- Z herního pohledu se změnilo asi 0,1 % pixelů, verdikt není potřeba. Neověřeno: telefon, Pi, míč v pohybu na kameni.
+
 ## 2026-12-30 — #1457 Testbed: level ze souboru stojí ve městě své scény — desktop (RDT-PC), Claude Code
 
 - Na mainu (`bafa24ca`), uzavřeno na důkazech. `Testbed.LoadLevel` po nastavení scény volá `EnsureCityLayout`. Dřív stál neonový level otevřený ze souboru mezi věžemi denního Města (3634 budov místo 4381) a denní level se `scene=neon` naopak.

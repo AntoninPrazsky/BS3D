@@ -58,6 +58,17 @@ namespace Prazsky.Core.Render
         /// <see cref="SHADOW_BELOW"/>).</summary>
         public const float SHADOW_ABOVE = 170f;
 
+        /// <summary>
+        /// How high the sun has to stand (its direction's Y, as <see cref="SceneRenderer.SHADOW_MIN_SUN_HEIGHT"/> has it) for the
+        /// day city's map to take in every tower whose shadow falls in its window (<see cref="Backdrop.WholeThrow"/>'s question,
+        /// #1410). The box alone ends at its corner towards the sun, and a tower past it leaves whole facades lit that it stands
+        /// in front of. This is 50 degrees, between dome 1's sun at 48 and dome 20's at 52: it lets through domes 11 (every city
+        /// level's), 19 and 20. The lower suns are out for what they would cost: the lower the sun, the more towers the longer
+        /// box takes in, each drawn over the others (the figures: "The map" in <c>docs/rendering/sun-shadows.md</c>). The neon
+        /// city's map never takes it (<see cref="SceneRenderer.SetHostCityShadows"/>).
+        /// </summary>
+        public const float SHADOW_WHOLE_THROW_MIN_SUN_HEIGHT = 0.766f;
+
         /// <summary>Neon night relight instead of the ordinary warm/cool daytime city (drives <see cref="Kind"/>).</summary>
         public bool Neon { get; set; } = false;
 

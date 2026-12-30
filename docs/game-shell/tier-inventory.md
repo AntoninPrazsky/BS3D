@@ -146,7 +146,7 @@ The same on every tier: the number and the places of the near spruces.
 | **SKY:** overcast | flat deck from a texture | flat deck | flat deck | flat deck | flat deck | `CitySceneConfig.Weather` |
 | **INTRO:** the shot along the mirroring facades | no scene shots play | no | no | yes (not on a phone) | yes | `IntroPrologues.For` |
 
-The same on every tier: the ring of neon lamps on the island and the balls. There are no sun shadows on any tier: the neon city's own sun stands under `SceneRenderer.SHADOW_MIN_SUN_HEIGHT`, below which no map is drawn.
+The same on every tier: the ring of neon lamps on the island and the balls. Its levels have no sun shadows on any tier: the sun of their dome 16 stands under `SceneRenderer.SHADOW_MIN_SUN_HEIGHT`, below which no map is drawn. Under a dome whose sun is higher, `Medium` and up draw the towers' shadows: in the menu, where the scene stands under whatever dome is up (13 at a launch, or the Settings page's Sky row), and in a level whose player turns that row.
 
 ## Cavern
 
