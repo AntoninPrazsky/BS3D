@@ -65,12 +65,16 @@ namespace Prazsky.Core.Render
         /// <param name="toRing">The last ring it spans.</param>
         public static BermMesh Build(GraphicsDevice device, Func<float, float, float> height, int seed, int fromRing, int toRing)
         {
-            int rings = SECTION.Length;
-            var positions = new Vector3[rings, SEGMENTS + 1];
+            (List<VertexPositionNormalTexture> v, List<short> idx) = Geometry(height, seed, fromRing, toRing);
+            return new BermMesh(device, v, idx, new BoundingSphere(new Vector3(0f, FOOT_Y, 0f), ArenaIsland.RADIUS + 9f));
+        }
 
-            for (int s = 0; s <= SEGMENTS; s++)
-                for (int r = 0; r < rings; r++)
-                    positions[r, s] = RingPoint(height, seed, MathHelper.TwoPi * s / SEGMENTS, r);
+        /// <summary>The vertices and indices <see cref="Build"/> uploads, with no device.</summary>
+        internal static (List<VertexPositionNormalTexture> Vertices, List<short> Indices) Geometry(
+            Func<float, float, float> height, int seed, int fromRing, int toRing)
+        {
+            int rings = SECTION.Length;
+            Vector3[,] positions = Positions(height, seed);
 
             //Normals off the surface itself: the cross of the two grid directions, averaged into each vertex
             var normals = new Vector3[rings, SEGMENTS + 1];
@@ -107,8 +111,53 @@ namespace Prazsky.Core.Render
                     Tri(i00, i11, i01);
                 }
 
-            float outer = ArenaIsland.RADIUS + 9f;
-            return new BermMesh(device, v, idx, new BoundingSphere(new Vector3(0f, FOOT_Y, 0f), outer));
+            return (v, idx);
+        }
+
+        //Every vertex of the bank, ring by ring from the drum out, the last of each ring its first again
+        private static Vector3[,] Positions(Func<float, float, float> height, int seed)
+        {
+            var positions = new Vector3[RINGS, SEGMENTS + 1];
+            for (int s = 0; s <= SEGMENTS; s++)
+                for (int r = 0; r < RINGS; r++)
+                    positions[r, s] = RingPoint(height, seed, MathHelper.TwoPi * s / SEGMENTS, r);
+            return positions;
+        }
+
+        /// <summary>
+        /// The bank as its meshes draw it (#1454): the height of the triangle over a world point, or negative infinity past the
+        /// bank's outer edge. <see cref="SurfaceY"/> follows the curve the triangles are cut from, and a stone's rim is held to
+        /// hundredths. Nearer the axis than the inner ring, which is inside the drum, it goes on level: the drum hides what is there.
+        /// A caller takes the larger of this and its ground as drawn.
+        /// </summary>
+        public static Func<float, float, float> Drawn(Func<float, float, float> height, int seed)
+        {
+            Vector3[,] at = Positions(height, seed);
+
+            //Which side of the line from a to b a point lies on: the axis is on the positive side of every ring's
+            static float Side(Vector3 a, Vector3 b, float x, float z) => (b.X - a.X) * (z - a.Z) - (b.Z - a.Z) * (x - a.X);
+
+            static float On(Vector3 a, Vector3 b, Vector3 c, float x, float z)
+            {
+                float whole = Side(a, b, c.X, c.Z);
+                return a.Y + ((b.Y - a.Y) * Side(c, a, x, z) + (c.Y - a.Y) * Side(a, b, x, z)) / whole;
+            }
+
+            return (x, z) =>
+            {
+                float turn = MathF.Atan2(z, x) / MathHelper.TwoPi;
+                float around = (turn < 0f ? turn + 1f : turn) * SEGMENTS;
+                int s = Math.Min((int)around, SEGMENTS - 1);
+                if (Side(at[0, s], at[0, s + 1], x, z) >= 0f) return MathHelper.Lerp(at[0, s].Y, at[0, s + 1].Y, around - s);
+
+                for (int r = 1; r < RINGS; r++)
+                    if (Side(at[r, s], at[r, s + 1], x, z) >= 0f)
+                        //The two triangles of a quad meet on the line from its inner first corner to its outer second (Geometry)
+                        return Side(at[r - 1, s], at[r, s + 1], x, z) * Side(at[r - 1, s], at[r, s + 1], at[r, s].X, at[r, s].Z) >= 0f
+                            ? On(at[r - 1, s], at[r, s], at[r, s + 1], x, z)
+                            : On(at[r - 1, s], at[r, s + 1], at[r - 1, s + 1], x, z);
+                return float.NegativeInfinity;
+            };
         }
 
         /// <summary>

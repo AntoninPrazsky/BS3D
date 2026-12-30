@@ -1220,6 +1220,22 @@ namespace Prazsky.Core.Render
             return hd + (1f - u) * (hc - hd) + (1f - v) * (hb - hd);
         }
 
+        /// <summary>
+        /// <see cref="OnGrid"/> of one grid, keeping the vertices it has worked out: what a planting seated on the ground as it is
+        /// drawn asks for each of them many times over (#1454). It is asked from one thread and let go with the planting.
+        /// </summary>
+        internal static Func<float, float, float> KeptGrid(Func<float, float, float> height, int gridN, float extent)
+        {
+            var known = new Dictionary<(float, float), float>();
+            float Vertex(float x, float z)
+            {
+                if (!known.TryGetValue((x, z), out float y)) known[(x, z)] = y = height(x, z);
+                return y;
+            }
+            Func<float, float, float> vertex = Vertex;
+            return (x, z) => OnGrid(vertex, gridN, extent, x, z);
+        }
+
         /// <summary><c>Moon.fx</c>'s <c>CraterLayer</c>, its height alone (the ejecta and the shadow are colour, not ground).</summary>
         private static float MoonCraterLayer(Vector2 p, float seed, float chance)
         {

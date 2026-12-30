@@ -17,7 +17,8 @@ namespace Prazsky.Core.Render
     /// the slope and the lean it was given; <see cref="LayLog"/> lays a stick along the ground, pitched to the slope under it
     /// and sunk, instead of level at the height of its middle. <see cref="LayAlong"/> is the one that takes the log's own body, bend
     /// and all, and the slope across it too: the forest's and the aurora's logs and the tropical beach's driftwood lie by it.
-    /// <see cref="SeatStone"/> seats a stone that must not go under with its rim: the aurora's boulders. Pure
+    /// <see cref="SeatStone"/> seats a stone that must not go under with its rim: the aurora's boulders, the meadow's stones and those of
+    /// the banks <see cref="IslandBermPlanting"/> plants. Pure
     /// functions of a ground height, so a test holds them without a device.
     /// </para>
     /// </summary>
@@ -157,7 +158,7 @@ namespace Prazsky.Core.Render
             return world;
         }
 
-        //Where the search for a grown stone's height gives up, in its own heights: never met on the aurora's snow (2.7 is the most of 200 plantings)
+        //Where the search for a grown stone's height gives up, in its own heights: never met (2.7 is the most of 200 plantings, on the aurora's snow)
         private const float STONE_TALLEST = 8f;
 
         /// <summary>How far over <paramref name="ground"/> a stone stands where it stands highest; below nought, all of it is under.</summary>

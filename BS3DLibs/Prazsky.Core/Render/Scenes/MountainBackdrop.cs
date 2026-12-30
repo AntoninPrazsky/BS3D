@@ -24,8 +24,8 @@ namespace Prazsky.Core.Render
 
         //Finer than the first version (240) so the craggier peaks resolve; needs the 32-bit index buffer (360*360
         //vertices overflow a 16-bit one). Per-vertex base normal, per-pixel rock relief on top (see Mountain.fx)
-        private const int MOUNTAIN_GRID_N = 360;
-        private const float MOUNTAIN_EXTENT = 1200f;
+        internal const int MOUNTAIN_GRID_N = 360;
+        internal const float MOUNTAIN_EXTENT = 1200f;
 
         //High and Ultra's grid (#781, SceneRenderer.FineMeshes): twice as fine, 1.67 units a cell, for the field's sixth
         //octave - its ridges run about 4 units apart, the two and a bit cells a period the coarse grid gives the fifth.
@@ -35,7 +35,7 @@ namespace Prazsky.Core.Render
         //then never rebuilds a grid, where SetGrid on one pass would free it and build it again each time. Its quads run
         //NEAR FIRST (TerrainGridCache) and its program cuts the island's hole in the vertex shader rather than with
         //clip(), so the depth test rejects what a nearer ridge hides before it is shaded (see InHole in Mountain.fx).
-        private const int FINE_GRID_N = 720;
+        internal const int FINE_GRID_N = 720;
         private TerrainPass _finePass;
 
         //The three programs, resolved once (BestPractices §1), and which one the last draw used
@@ -55,7 +55,7 @@ namespace Prazsky.Core.Render
         //The bank the island sits in (#608): a drift of snow over scree against the drum, stones showing through it
         private readonly PlantPass _plants;
         private IslandBermPlanting _berm;
-        private const int BERM_STONES = 80;
+        internal const int BERM_STONES = 80;
 
         //The sun's shafts (#1442), null on a phone (GraphicsSupport.SunShafts)
         private readonly SunShafts _shafts;
@@ -76,19 +76,32 @@ namespace Prazsky.Core.Render
             _mountainSnowLook = Snowfall.Prepare(_mountainSnowEffect, _mountainConfig.Snow);
 
             _plants = new PlantPass(services, content);
-            _berm = new IslandBermPlanting(services.GraphicsDevice, (x, z) => TerrainMirror.Mountain(x, z, _mountainConfig),
-                BERM_SEED + Services.SeedOffset,
-                earth: _mountainConfig.RockColorLight.ToVector3(), earthDry: _mountainConfig.RockColor.ToVector3() * 1.6f,
-                cover: _mountainConfig.SnowColor.ToVector3(), coverDry: _mountainConfig.SnowColor.ToVector3() * 0.92f, coverDapple: 0.15f,
-                stone: _mountainConfig.RockColorLight.ToVector3(), stones: BERM_STONES,
-                //Scree: many small dark stones spilling out over the snow from the foot, as the references drew it
-                stoneRadius: (ArenaIsland.RADIUS + 0.6f, ArenaIsland.RADIUS + 7.5f), stoneSize: (0.12f, 0.5f));
+            _berm = PlantBank(services.GraphicsDevice, _mountainConfig, BERM_SEED + Services.SeedOffset);
 
             if (GraphicsSupport.SunShafts)
                 _shafts = new SunShafts(services.GraphicsDevice, content.Load<Effect>("Shaders/SunShafts"), _mountainConfig.Shafts);
         }
 
-        private const int BERM_SEED = 9100;
+        internal const int BERM_SEED = 9100;
+
+        /// <summary>The bank round the island and its scree, the one planting the backdrop draws and a test reads. Two grids draw
+        /// the snow the stones are seated in, Low and Medium's and High and Ultra's, whose sixth octave is nought in the clearing.</summary>
+        internal static IslandBermPlanting PlantBank(GraphicsDevice device, MountainSceneConfig config, int seed)
+        {
+            float Snow(float x, float z) => TerrainMirror.Mountain(x, z, config);
+            Func<float, float, float> coarse = TerrainMirror.KeptGrid(Snow, MOUNTAIN_GRID_N, MOUNTAIN_EXTENT),
+                fine = TerrainMirror.KeptGrid(Snow, FINE_GRID_N, MOUNTAIN_EXTENT);
+            return new IslandBermPlanting(device, Snow, seed,
+                earth: config.RockColorLight.ToVector3(), earthDry: config.RockColor.ToVector3() * 1.6f,
+                cover: config.SnowColor.ToVector3(), coverDry: config.SnowColor.ToVector3() * 0.92f, coverDapple: 0.15f,
+                stone: config.RockColorLight.ToVector3(), stones: BERM_STONES,
+                //Scree: many small dark stones spilling out over the snow from the foot, as the references drew it
+                stoneRadius: (ArenaIsland.RADIUS + 0.6f, ArenaIsland.RADIUS + 7.5f), stoneSize: (0.12f, 0.5f), stoneShows: STONE_SHOWS,
+                drawn: (x, z) => MathF.Min(coarse(x, z), fine(x, z)), drawnHighest: (x, z) => MathF.Max(coarse(x, z), fine(x, z)));
+        }
+
+        /// <summary>What every stone of the bank shows over the snow at the least: what all but one in twenty show standing level.</summary>
+        internal const float STONE_SHOWS = 0.09f;
 
         /// <inheritdoc/>
         public override SceneKind Kind => SceneKind.Mountain;

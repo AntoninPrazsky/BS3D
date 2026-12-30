@@ -410,7 +410,7 @@ struct AcaciaVertexOutput
     float2 UV : TEXCOORD3;
     float2 Seed : TEXCOORD4;     //the instance's own place, so two trees do not lose the same leaflets
     float RootY : TEXCOORD5;     //the ground at the instance's foot, for the bark's earth and darker base (#610, #670)
-    float Scale : TEXCOORD6;     //the instance's uniform scale: a rock's size, which its stone is laid out in (#777)
+    float Scale : TEXCOORD6;     //the instance's scale across: a rock's size, which its stone is laid out in (#777)
 };
 
 AcaciaVertexOutput AcaciaVS(AcaciaVertexInput input)
@@ -422,9 +422,11 @@ AcaciaVertexOutput AcaciaVS(AcaciaVertexInput input)
 
     output.WorldPosition = worldPosition.xyz;
     output.Position = mul(mul(worldPosition, View), Projection);
-    //The instance transform is rotation + uniform scale + translation, so the plain matrix rotates the normal
-    //(a uniform scale leaves it only needing a re-normalize).
-    output.WorldNormal = normalize(mul(input.Normal, (float3x3)world));
+    //The instance transform is a scale along the mesh's own axes, a rotation and a translation, and the scale is one for most
+    //but not all: a stone seated on a slope is grown taller alone (GroundSettling.SeatStone, #1454), by up to 1.8. So each row
+    //is taken over its own length squared, which is the inverse transpose of such a matrix.
+    float3 stretch = float3(dot(input.World1.xyz, input.World1.xyz), dot(input.World2.xyz, input.World2.xyz), dot(input.World3.xyz, input.World3.xyz));
+    output.WorldNormal = normalize(mul(input.Normal / stretch, (float3x3)world));
     output.Tint = input.Custom.xy;
     output.UV = input.UV;
     output.Seed = input.World4.xz;

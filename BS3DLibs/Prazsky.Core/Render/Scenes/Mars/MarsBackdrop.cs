@@ -148,13 +148,7 @@ namespace Prazsky.Core.Render
 
             //The clearing round the island is the plain at LevelY: the craters and the mesas stand far out past it
             _plants = new PlantPass(services, content);
-            _berm = new IslandBermPlanting(_graphicsDevice, (x, z) => _marsConfig.Terrain.LevelY, BERM_SEED + Services.SeedOffset,
-                earth: _marsConfig.Surface.RustColor.ToVector3(), earthDry: _marsConfig.Surface.StrataColorDark.ToVector3(),
-                //The plain's rust, deeper and redder than its pale pigment: measured against the plain in the issue's
-                //frame, the pale one read as a tan ring round the island
-                cover: _marsConfig.Surface.RustColor.ToVector3() * new Vector3(1.5f, 1.1f, 0.65f), coverDry: _marsConfig.Surface.RustColor.ToVector3(), coverDapple: 0.5f,
-                stone: _marsConfig.Surface.BoulderColorBright.ToVector3(), stones: 40,
-                stoneRadius: (ArenaIsland.RADIUS + 0.8f, ArenaIsland.RADIUS + 7f), stoneSize: (0.15f, 0.7f));
+            _berm = PlantBank(_graphicsDevice, _marsConfig, BERM_SEED + Services.SeedOffset);
             _bermStones = _berm.Buckets[IslandBermPlanting.BANK_BUCKETS..];
 
             //The bank itself as the plain's own rust (#983), the very mesh the planting's two halves are cut from
@@ -471,6 +465,20 @@ namespace Prazsky.Core.Render
         }
 
         internal const int BERM_SEED = 9200;
+
+        //What every stone of the bank shows over the ground at the least: what all but one in twenty show standing level
+        internal const float BERM_STONE_SHOWS = 0.1f;
+
+        /// <summary>The bank round the island and its stones, the one planting the backdrop draws and a test reads.</summary>
+        internal static IslandBermPlanting PlantBank(GraphicsDevice device, MarsSceneConfig config, int seed) =>
+            new IslandBermPlanting(device, (x, z) => config.Terrain.LevelY, seed,
+                earth: config.Surface.RustColor.ToVector3(), earthDry: config.Surface.StrataColorDark.ToVector3(),
+                //The plain's rust, deeper and redder than its pale pigment: measured against the plain in the issue's
+                //frame, the pale one read as a tan ring round the island
+                cover: config.Surface.RustColor.ToVector3() * new Vector3(1.5f, 1.1f, 0.65f), coverDry: config.Surface.RustColor.ToVector3(), coverDapple: 0.5f,
+                stone: config.Surface.BoulderColorBright.ToVector3(), stones: 40,
+                stoneRadius: (ArenaIsland.RADIUS + 0.8f, ArenaIsland.RADIUS + 7f), stoneSize: (0.15f, 0.7f), stoneShows: BERM_STONE_SHOWS,
+                drawn: DrawnGround(config.Terrain));
 
         /// <inheritdoc/>
         public override void Dispose()
