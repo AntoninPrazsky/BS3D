@@ -159,7 +159,7 @@ namespace BS3D.Tests
                             float Drawn(float x, float z) => MathF.Max(MathF.Abs(x - eye.X), MathF.Abs(z - eye.Y)) < HALF
                                 ? AuroraBackdrop.OnFineGrid(Snow, x, z) : AuroraBackdrop.OnCoarseGrid(Snow, x, z);
 
-                            float over = ForestScatter.Highest(log.World, body, Drawn);
+                            float over = GroundSettling.Highest(log.World, body, Drawn);
                             Assert.True(over < 0.01f, FormattableString.Invariant(
                                 $"planting {roll}: from {eye} the log at {log.World.Translation} hangs {over:0.00} over the snow drawn there"));
                             if (MathF.Max(MathF.Abs(log.World.M41 - eye.X), MathF.Abs(log.World.M43 - eye.Y)) > HALF) onCoarse++;

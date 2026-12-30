@@ -126,21 +126,34 @@ namespace BS3D.Tests
             Assert.True(steepest > 0.3f, $"the steepest log climbs {steepest:0.00} of its length: no hill was asked about");
         }
 
-        /// <summary>Every log of <paramref name="wood"/> lies in <paramref name="floor"/> from end to end: the one measure of both woods that
-        /// have logs, the forest's and the aurora's (<see cref="AuroraSnowfieldTests"/>). How many there are, and the most one
-        /// climbs over its length.</summary>
+        /// <summary><see cref="AssertLogsLie(ModelInstance[][], Slab[][], Func{float, float, float})"/> for a wood's logs, the forest's
+        /// or the aurora's (<see cref="AuroraSnowfieldTests"/>).</summary>
         internal static (int Logs, float Steepest) AssertLogsLie(ModelInstance[][] wood, ForestDeadwoodConfig config, Func<float, float, float> floor)
+        {
+            var bodies = new Slab[wood.Length][];
+            for (int v = 0; v < wood.Length; v++)
+            {
+                Vector2 shape = ForestScatterRenderer.LOG_SHAPES[v];
+                bodies[v] = DeadwoodMesh.Body(config.Length * shape.X, config.Radius * shape.Y, ForestScatterRenderer.LOG_SEEDS[v]);
+            }
+
+            return AssertLogsLie(wood, bodies, floor);
+        }
+
+        /// <summary>Every log of <paramref name="wood"/>, by variant as <paramref name="bodies"/> are, lies in <paramref name="floor"/>
+        /// from end to end: the one measure of every scene whose logs are laid by <see cref="GroundSettling.LayAlong"/>. How many there
+        /// are, and the most one climbs over its length.</summary>
+        internal static (int Logs, float Steepest) AssertLogsLie(ModelInstance[][] wood, Slab[][] bodies, Func<float, float, float> floor)
         {
             int logs = 0;
             float steepest = 0f;
             for (int v = 0; v < wood.Length; v++)
             {
-                Vector2 shape = ForestScatterRenderer.LOG_SHAPES[v];
-                Slab[] body = DeadwoodMesh.Body(config.Length * shape.X, config.Radius * shape.Y, ForestScatterRenderer.LOG_SEEDS[v]);
+                Slab[] body = bodies[v];
                 foreach (ModelInstance log in wood[v])
                 {
                     Vector3 along = new(log.World.M11, log.World.M12, log.World.M13);
-                    float scale = along.Length(), over = ForestScatter.Highest(log.World, body, floor);
+                    float scale = along.Length(), over = GroundSettling.Highest(log.World, body, floor);
                     Assert.True(over < 0.01f, FormattableString.Invariant($"a log at {log.World.Translation} hangs {over:0.00} over the floor"));
 
                     int buried = 0;
