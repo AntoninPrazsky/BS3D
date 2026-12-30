@@ -26,7 +26,7 @@ namespace BS3D.Tests
         /// The six that were photographed with it and are right with it, and no other: a scene that turns it on gets shadows
         /// it did not draw, and is looked at for them first (docs/rendering/sun-shadows.md says what was found in each). Fails
         /// with any one of the six off, and with the mountains' on. The cities are the host's and have a test of their own
-        /// (<see cref="TheDayCityTakesInTheWholeThrowAndTheNeonCityDoesNot"/>).
+        /// (<see cref="TheDayCityTakesInTheWholeThrowUnderAHighSunAndTheNeonCityUnderNone"/>).
         /// </summary>
         [Fact]
         public void TheScenesThatTakeInTheWholeThrowAreTheOnesLookedAt()
@@ -195,34 +195,55 @@ namespace BS3D.Tests
 
         /// <summary>
         /// The registration every executable's cities go through (<see cref="SceneRenderer.SetHostCityShadows"/>): the day city's
-        /// map takes in the whole throw, the neon city's is the box alone. Fails with either flipped there.
+        /// map takes in the whole throw under dome 11, which every city level states, and is the box alone under dome 13, which
+        /// the menu comes up with; the neon city's is the box alone under both. Fails with
+        /// <see cref="CitySceneConfig.SHADOW_WHOLE_THROW_MIN_SUN_HEIGHT"/> under dome 13's sun or over dome 11's, and with the
+        /// neon city given it too.
         /// </summary>
         [Fact]
-        public void TheDayCityTakesInTheWholeThrowAndTheNeonCityDoesNot()
+        public void TheDayCityTakesInTheWholeThrowUnderAHighSunAndTheNeonCityUnderNone()
         {
-            //Without a device: the renderer's table of host scenes alone, which its constructor would have made
-            var renderer = (SceneRenderer)RuntimeHelpers.GetUninitializedObject(typeof(SceneRenderer));
-            FieldInfo table = typeof(SceneRenderer).GetField("_hostShadowScenes", BindingFlags.Instance | BindingFlags.NonPublic);
-            table.SetValue(renderer, Activator.CreateInstance(table.FieldType));
+            SceneRenderer renderer = CitiesRegistered();
 
-            renderer.SetHostCityShadows(new CitySceneConfig());
-
-            Assert.True(renderer.TakesWholeThrow(SceneKind.City));
-            Assert.False(renderer.TakesWholeThrow(SceneKind.NeonCity));
+            Assert.True(TakesWholeThrow(renderer, SceneKind.City, 11));
+            Assert.False(TakesWholeThrow(renderer, SceneKind.City, 13));
+            Assert.False(TakesWholeThrow(renderer, SceneKind.NeonCity, 11));
+            Assert.False(TakesWholeThrow(renderer, SceneKind.NeonCity, 13));
         }
 
         /// <summary>
-        /// From anywhere on the play orbit under the dome every city level states, and under the one the menu comes up with, no
-        /// top of a tower's wall in the picture loses the tower that shades it to the map's near plane. The box alone loses some
-        /// under both. Fails with <see cref="CitySceneConfig.SHADOW_WHOLE_THROW"/> off.
+        /// Exactly which domes give the day city the whole throw: the ones under whose suns it was timed and costs next to nothing
+        /// (docs/rendering/sun-shadows.md has the figures). Fails with the constant moved across a dome's sun, or a dome's sun
+        /// across the constant, and names that dome: it is timed before this list is changed.
+        /// </summary>
+        [Fact]
+        public void TheCityTakesInTheWholeThrowUnderTheseDomesAlone()
+        {
+            SceneRenderer renderer = CitiesRegistered();
+            int[] cheap = { 11, 19, 20 };
+
+            string[] moved = Enumerable.Range(1, SkyDome.Count)
+                .Where(dome => TakesWholeThrow(renderer, SceneKind.City, dome) != cheap.Contains(dome))
+                .Select(dome => $"dome {dome}, its sun {SkyDome.SunOver(SceneKind.City, dome).Elevation} degrees up, "
+                    + (cheap.Contains(dome) ? "lost the whole throw" : "gives the whole throw")).ToArray();
+
+            Assert.True(moved.Length == 0, string.Join("; ", moved));
+        }
+
+        /// <summary>
+        /// From anywhere on the play orbit under the dome every city level states, and under the lowest sun that gives the day
+        /// city the whole throw, no top of a tower's wall in the picture loses the tower that shades it to the map's near plane.
+        /// The box alone loses some under both. The fit is asked with the gate's own answer, so it fails with
+        /// <see cref="CitySceneConfig.SHADOW_WHOLE_THROW_MIN_SUN_HEIGHT"/> over either sun.
         /// </summary>
         [Theory]
         [InlineData(11)]
-        [InlineData(13)]
+        [InlineData(20)]
         public void NoTowersShadowIsCutFromTheCitysPlayOrbit(int dome)
         {
             var config = new CitySceneConfig();
             Vector3 sun = Towards(SkyDome.SunOver(SceneKind.City, dome));
+            bool wholeThrow = CitiesRegistered().TakesWholeThrow(SceneKind.City, sun);
             (Vector3 Min, Vector3 Max)[] boxes = new City(config, neon: false, ArenaIsland.RADIUS).Buildings
                 .Select(b => (Box: b.World, Half: new Vector3(b.World.M11, b.World.M22, b.World.M33) * 0.5f))
                 .Select(b => (b.Box.Translation - b.Half, b.Box.Translation + b.Half)).ToArray();
@@ -252,7 +273,7 @@ namespace BS3D.Tests
                 float around = MathHelper.ToRadians(bearing);
                 Vector3 lens = new(MathF.Sin(around) * 53f, -7.4f, MathF.Cos(around) * 53f), target = new(0f, 7.4f, 0f);
                 (Matrix map, Matrix box) = Maps(lens, target, sun, config.Shadows.Extent, config.BaseY, CitySceneConfig.SHADOW_BELOW,
-                    CitySceneConfig.SHADOW_ABOVE, CitySceneConfig.SHADOW_WHOLE_THROW);
+                    CitySceneConfig.SHADOW_ABOVE, wholeThrow);
                 Matrix camera = ForestCullingTests.ViewProjectionFrom(lens, target);
 
                 foreach ((Vector3 at, Vector3[] casters) in shadedWalls)
@@ -267,6 +288,21 @@ namespace BS3D.Tests
             Assert.True(cut == 0, $"{cut} of the {shaded} shaded walls in the picture lose their tower to the map's near plane");
             Assert.True(cutByTheBox > shaded / 100, $"the box alone loses {cutByTheBox} of {shaded}: the check sees nothing");
         }
+
+        //Without a device: the renderer's table of host scenes alone, which its constructor would have made, filled the way every
+        //executable fills it
+        private static SceneRenderer CitiesRegistered()
+        {
+            var renderer = (SceneRenderer)RuntimeHelpers.GetUninitializedObject(typeof(SceneRenderer));
+            FieldInfo table = typeof(SceneRenderer).GetField("_hostShadowScenes", BindingFlags.Instance | BindingFlags.NonPublic);
+            table.SetValue(renderer, Activator.CreateInstance(table.FieldType));
+
+            renderer.SetHostCityShadows(new CitySceneConfig());
+            return renderer;
+        }
+
+        private static bool TakesWholeThrow(SceneRenderer renderer, SceneKind scene, int dome) =>
+            renderer.TakesWholeThrow(scene, Towards(SkyDome.SunOver(scene, dome)));
 
         private static (Matrix Map, Matrix Box) Maps(Vector3 lens, Vector3 target, Vector3 sun, float extent, float groundY, float below,
             float above, bool wholeThrow)
