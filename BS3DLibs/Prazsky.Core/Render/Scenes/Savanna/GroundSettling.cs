@@ -17,7 +17,7 @@ namespace Prazsky.Core.Render
     /// the slope and the lean it was given; <see cref="LayLog"/> lays a stick along the ground, pitched to the slope under it
     /// and sunk, instead of level at the height of its middle. <see cref="LayAlong"/> is the one that takes the log's own body, bend
     /// and all, and the slope across it too: the forest's and the aurora's logs and the tropical beach's driftwood lie by it.
-    /// <see cref="SeatStone"/> seats a stone that must not go under with its rim: the aurora's boulders, the meadow's stones, the
+    /// <see cref="SeatStone"/> seats a stone that must not go under with its rim: the forest's and the aurora's boulders, the meadow's stones, the
     /// tropical waterline's rocks and the stones of the banks <see cref="IslandBermPlanting"/> plants. Pure
     /// functions of a ground height, so a test holds them without a device.
     /// </para>

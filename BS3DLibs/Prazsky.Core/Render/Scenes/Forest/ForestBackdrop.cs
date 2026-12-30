@@ -165,9 +165,9 @@ namespace Prazsky.Core.Render
         /// <summary>
         /// The daytime wood with everything that stands in it (#1456), the one planting the backdrop draws and a test reads: rolled, the
         /// lamps planned off it, its boulders seated in the floor as its grid draws it (<see cref="ForestScatter.SeatRocks"/>) and its understorey
-        /// planted. ⚠ In that order: a pole keeps off a boulder by the height it stands at, so the lamps are planned while the
-        /// boulders stand as they were rolled, and where no spot in a pole's reach is clear the wood gives way
-        /// (<see cref="ForestLampLayout.Plan"/> fells out of the planting), so whatever is built from the planting comes after.
+        /// planted. ⚠ In that order: a pole keeps off a boulder by the height and the size read off its matrix, so the lamps are planned
+        /// while the boulders stand as they were rolled and no seat can move one; and where no spot in a pole's reach is clear the wood
+        /// gives way (<see cref="ForestLampLayout.Plan"/> fells out of the planting), so whatever is built from the planting comes after.
         /// </summary>
         /// <param name="lamps">The lamps round the island.</param>
         internal static ForestScatter Plant(int seed, ForestSceneConfig config, out ForestLampLayout lamps)
