@@ -327,11 +327,12 @@ namespace Prazsky.Core.Render
 
         /// <summary>
         /// One ring of a stalactite's or a stalagmite's body, <paramref name="t"/> of the way from its root (0) to its tip (1),
-        /// into <paramref name="points"/>, one a facet. Under 0 is the part carried on into the rock, at the root's own girth:
-        /// the drip rings and the lumps run on, the taper does not. What the mesh is built of and what
-        /// <see cref="CavernChamber"/> seats the end by, in one copy.
+        /// into <paramref name="points"/>, one a facet. For the part carried on into the rock <paramref name="t"/> is 0 and
+        /// <paramref name="carried"/> is where the ring stands from the root: the root's own girth, across the body's axis
+        /// still (so where the carried part bends to the rock its rings slide over each other), the drip rings and the lumps
+        /// running on. What the mesh is built of and what <see cref="CavernChamber"/> seats the end by, in one copy.
         /// </summary>
-        internal static void ConeRing(CavernHanging s, bool standing, float t, Span<Vector3> points)
+        internal static void ConeRing(CavernHanging s, bool standing, float t, Vector3 carried, Span<Vector3> points)
         {
             Vector3 axis = s.Direction;
             Vector3 helper = MathF.Abs(axis.Y) < 0.9f ? Vector3.Up : Vector3.Right;
@@ -340,13 +341,13 @@ namespace Prazsky.Core.Render
             float straw = s.Shape == 2 ? 0.20f : 0.08f;
             float power = s.Shape == 1 ? 0.65f : standing ? 0.55f : 0.95f;
 
-            float body = MathF.Max(t, 0f);
-            float radius = s.Girth * MathF.Pow(1f - body, power);
+            float radius = s.Girth * MathF.Pow(1f - t, power);
             if (!standing && t > 1f - straw) radius = MathF.Max(radius, MathF.Min(0.22f, s.Girth * 0.3f));
             //A stalagmite's crown is rounded, a stack of plates, never a point
-            if (standing) radius = MathF.Max(radius, s.Girth * MathF.Max(0.35f * MathF.Sqrt(MathF.Max(0f, 1f - body)), 0.12f));
-            float ring = 1f + 0.10f * MathF.Sin(t * s.Length * 0.85f + s.Seed) + 0.05f * MathF.Sin(t * s.Length * 2.3f + s.Seed * 1.7f);
-            Vector3 centre = s.Root + axis * (t * s.Length);
+            if (standing) radius = MathF.Max(radius, s.Girth * MathF.Max(0.35f * MathF.Sqrt(MathF.Max(0f, 1f - t)), 0.12f));
+            float along = t * s.Length - carried.Length();
+            float ring = 1f + 0.10f * MathF.Sin(along * 0.85f + s.Seed) + 0.05f * MathF.Sin(along * 2.3f + s.Seed * 1.7f);
+            Vector3 centre = s.Root + axis * (t * s.Length) + carried;
             for (int a = 0; a < points.Length; a++)
             {
                 float angle = a * MathHelper.TwoPi / points.Length;
@@ -366,7 +367,7 @@ namespace Prazsky.Core.Render
         {
             Vector3 axis = s.Direction;
             int bodyRings = Math.Clamp((int)(s.Length / 1.3f), Math.Min(5, maxRings), Math.Min(40, maxRings));
-            int carried = CarriedRings(s.Carry, s.Length / bodyRings);
+            int carried = CarriedRings(s.Carry.Length(), s.Length / bodyRings);
             int rings = carried + bodyRings;
 
             int first = vertices.Count;
@@ -374,11 +375,19 @@ namespace Prazsky.Core.Render
             Span<Vector3> points = stackalloc Vector3[around];
             for (int r = 0; r <= rings; r++)
             {
-                ConeRing(s, standing, r < carried ? -s.Carry * (carried - r) / carried / s.Length : (r - carried) / (float)bodyRings, points);
+                ConeRing(s, standing, Math.Max(r - carried, 0) / (float)bodyRings, Off(r), points);
                 foreach (Vector3 p in points) positions.Add(p);
             }
             Vector3 tip = s.Root + axis * (s.Length + (standing ? s.Girth * 0.15f : 0.05f));
             positions.Add(tip);
+
+            //How far a ring of the carried part stands from the root, and which way out of the body a point of a ring is
+            Vector3 Off(int r) => r < carried ? s.Carry * ((carried - r) / (float)carried) : Vector3.Zero;
+            Vector3 Outward(Vector3 p, int r)
+            {
+                Vector3 off = p - s.Root - Off(r);
+                return off - axis * Vector3.Dot(off, axis);
+            }
 
             //Normals off the displaced rings: across the ring and along the axis
             for (int r = 0; r <= rings; r++)
@@ -388,7 +397,7 @@ namespace Prazsky.Core.Render
                     Vector3 next = positions[r * around + (a + 1) % around] - positions[r * around + (a + around - 1) % around];
                     Vector3 down = positions[Math.Min(r + 1, rings) * around + a] - positions[Math.Max(r - 1, 0) * around + a];
                     Vector3 normal = Vector3.Cross(next, down);
-                    Vector3 outward = p - (s.Root + axis * Vector3.Dot(p - s.Root, axis));
+                    Vector3 outward = Outward(p, r);
                     if (Vector3.Dot(normal, outward) < 0f) normal = -normal;
                     if (normal.LengthSquared() < 1e-10f) normal = outward;
                     if (normal.LengthSquared() < 1e-10f) normal = axis;
@@ -402,7 +411,7 @@ namespace Prazsky.Core.Render
                 {
                     int v00 = r * around + a, v10 = r * around + (a + 1) % around;
                     int v01 = v00 + around, v11 = v10 + around;
-                    Vector3 shown = positions[v00] - (s.Root + axis * Vector3.Dot(positions[v00] - s.Root, axis));
+                    Vector3 shown = Outward(positions[v00], r);
                     AddTriangleList(indices, positions, first, v00, v10, v11, shown);
                     AddTriangleList(indices, positions, first, v00, v11, v01, shown);
                 }

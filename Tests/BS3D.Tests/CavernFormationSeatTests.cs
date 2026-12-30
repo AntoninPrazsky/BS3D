@@ -11,11 +11,12 @@ using Xunit;
 namespace BS3D.Tests
 {
     /// <summary>
-    /// Every formation of the cavern ends in the rock (#1451, #1452): the root of a stalactite and the head of a column inside
-    /// the vault, the foot of a stalagmite under the bed. An end is a level ring placed by the rock at its middle, so under a
+    /// The formations of the cavern end in the rock (#1451, #1452): the root of a stalactite and the head of a column inside
+    /// the vault, the foot of a stalagmite under the bed. (A column's foot is not seated, and nothing here asks it.) An end is a level ring placed by the rock at its middle, so under a
     /// sloping vault its low side stood in the air with the flat cut showing, up to twenty units of it on a column by a wall. The
     /// hall is rolled at every launch, so many halls are asked, and the ring and the rock are both the ones the draw builds,
-    /// on each of the three meshes.
+    /// on each of the three meshes, the ring along its edges too: a crease of the rock can stand over an edge between two
+    /// vertices that are in.
     /// </summary>
     public class CavernFormationSeatTests
     {
@@ -45,9 +46,26 @@ namespace BS3D.Tests
             Assert.True(wrong.IsEmpty, $"{wrong.Count} ends: {string.Join("; ", wrong.OrderBy(l => l).Take(5))}");
         }
 
-        //The ring a drawn formation is shut with: the vertices of its last cap, but for the cap's middle
-        private static Vector3[] End(List<VertexPositionNormalTexture> mesh, int around) =>
-            mesh.Skip(mesh.Count - around - 1).Take(around).Select(v => v.Position).ToArray();
+        //The ring a drawn formation is shut with, the vertices of its last cap but for the cap's middle, and eight points along
+        //each of its edges
+        private static IEnumerable<Vector3> End(List<VertexPositionNormalTexture> mesh, int around)
+        {
+            int first = mesh.Count - around - 1;
+            for (int a = 0; a < around; a++)
+                for (int i = 0; i < 8; i++)
+                    yield return Vector3.Lerp(mesh[first + a].Position, mesh[first + (a + 1) % around].Position, i / 8f);
+        }
+
+        //The ends are seated by points half a unit apart along an edge, and between two of them the rock may come this far over
+        //it: nothing a frame shows
+        private const float HAIR = 0.05f;
+
+        //How much of what carries a stalactite's root may stand in the hall's own air. Straight up from under a lip of the wall
+        //it was up to 36 units, a pole where a stub had been
+        private const float POLE = 8f;
+
+        //The fewest stalagmites any of the halls asked may be left with: the barest of them has 23
+        private const int FEWEST = 20;
 
         private static List<VertexPositionNormalTexture> Mesh(CavernHanging s, bool standing, CavernGeometry.Detail detail)
         {
@@ -76,13 +94,13 @@ namespace BS3D.Tests
                     CavernHanging s = chamber.Stalactites[k];
                     if (!CavernGeometry.Draws(detail, s, false, ref hanging)) continue;
                     float air = End(Mesh(s, false, detail), detail.Around).Max(rock.InsideShell);
-                    if (air > 0f) yield return $"{where}: the root of stalactite {k} at {s.Root} is {air:0.00} out of the vault";
+                    if (air > HAIR) yield return $"{where}: the root of stalactite {k} at {s.Root} is {air:0.00} out of the vault";
                 }
                 for (int k = 0; k < chamber.Columns.Count; k++)
                 {
                     CavernColumn c = chamber.Columns[k];
                     float air = End(Mesh(c, detail), CavernGeometry.ColumnAround(detail)).Max(rock.InsideShell);
-                    if (air > 0f) yield return $"{where}: the head of column {k} at {c.Axis} is {air:0.00} out of the vault";
+                    if (air > HAIR) yield return $"{where}: the head of column {k} at {c.Axis} is {air:0.00} out of the vault";
                 }
             }
         }
@@ -97,13 +115,34 @@ namespace BS3D.Tests
                 //After the stalactites, as the draw takes them: Potato has its fifty by then
                 int hanging = 0;
                 foreach (CavernHanging s in chamber.Stalactites) CavernGeometry.Draws(detail, s, false, ref hanging);
+                //One that stands where no bed is drawn is taken away, and only such a one: with none left the rest asks nothing
+                if (chamber.Stalagmites.Count < FEWEST) yield return $"{where}: {chamber.Stalagmites.Count} stalagmites are left";
                 for (int k = 0; k < chamber.Stalagmites.Count; k++)
                 {
                     CavernHanging s = chamber.Stalagmites[k];
                     if (!CavernGeometry.Draws(detail, s, true, ref hanging)) continue;
                     float air = End(Mesh(s, true, detail), detail.Around).Max(p => p.Y - rock.BedAt(p.X, p.Z));
                     if (float.IsPositiveInfinity(air)) yield return $"{where}: stalagmite {k} at {s.Root} stands where no bed is drawn";
-                    else if (air > 0f) yield return $"{where}: the foot of stalagmite {k} at {s.Root} is {air:0.00} over the bed";
+                    else if (air > HAIR) yield return $"{where}: the foot of stalagmite {k} at {s.Root} is {air:0.00} over the bed";
+                }
+            }
+        }
+
+        [Fact]
+        public void No_root_is_carried_through_the_halls_air_as_a_pole()
+        {
+            InEveryHall(Poles);
+
+            static IEnumerable<string> Poles(string where, CavernChamber chamber, CavernGeometry.Detail detail, DrawnTriangles rock)
+            {
+                if (detail.ShellCells != CavernGeometry.Detail.Fine.ShellCells) yield break;
+                for (int k = 0; k < chamber.Stalactites.Count; k++)
+                {
+                    CavernHanging s = chamber.Stalactites[k];
+                    float air = 0f, step = 0.25f, length = s.Carry.Length();
+                    for (float d = 0f; d < length; d += step)
+                        if (rock.InsideShell(s.Root + s.Carry * (d / length)) > 0f) air += step;
+                    if (air > POLE) yield return $"{where}: {air:0.0} of what carries stalactite {k} at {s.Root} is in the open air";
                 }
             }
         }
@@ -111,7 +150,7 @@ namespace BS3D.Tests
         [Fact]
         public void An_end_carried_into_the_rock_leaves_the_body_where_it_was()
         {
-            foreach (int seed in new[] { 0, 16, 20 })
+            foreach (int seed in Seeds)
             {
                 var chamber = new CavernChamber(new CavernSceneConfig(), seed);
                 foreach ((string name, CavernGeometry.Detail detail) in Meshes)
@@ -119,11 +158,11 @@ namespace BS3D.Tests
                     int carried = 0;
                     foreach ((CavernHanging s, bool standing) in chamber.Stalactites.Select(s => (s, false)).Concat(chamber.Stalagmites.Select(s => (s, true))))
                     {
-                        if (s.Carry == 0f) continue;
+                        if (s.Carry == Vector3.Zero) continue;
                         carried++;
                         //The body without its root's cap, and the same one after the rings that carry it
                         int cap = detail.Around + 1;
-                        Vector3[] placed = Mesh(s.Carried(0f), standing, detail).SkipLast(cap).Select(v => v.Position).ToArray();
+                        Vector3[] placed = Mesh(s.Carried(Vector3.Zero), standing, detail).SkipLast(cap).Select(v => v.Position).ToArray();
                         Vector3[] drawn = Mesh(s, standing, detail).SkipLast(cap).Select(v => v.Position).ToArray();
                         Assert.True(drawn.Length > placed.Length, $"{name}, sceneseed {seed}: nothing carries the end at {s.Root}");
                         Assert.Equal(placed, drawn[^placed.Length..]);
