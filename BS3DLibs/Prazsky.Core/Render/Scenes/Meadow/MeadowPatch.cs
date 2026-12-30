@@ -115,12 +115,12 @@ namespace Prazsky.Core.Render
             private static float Level(Vector4 v, int level) => level switch { 0 => v.X, 1 => v.Y, 2 => v.Z, _ => v.W };
         }
 
-        /// <summary>Builds the ground patch.</summary>
-        public static GroundMesh Ground(MeadowSceneConfig config)
+        //The lattice the patch is cut from: its rows' distances out along the brook, a whole number of blocks, and how many columns
+        //stand either side of the centreline
+        private static (List<float> Rows, int Half) Lattice(MeadowSceneConfig config)
         {
             (float pondX, float pondZ) = MeadowPath.PondCentre(config);
             float pondD = MathF.Sqrt(pondX * pondX + pondZ * pondZ);
-            float brookStart = config.ClearingRadius * MeadowPath.BROOK_START;
             float blockReach = LOD_BLOCK * MathF.Max(POND_ROW_STEP, SIDE_STEP) * 1.5f;
 
             //The rows: fine over the pond, coarser along the brook past it, a whole number of blocks
@@ -136,7 +136,73 @@ namespace Prazsky.Core.Render
             foreach (float d in rows)
                 if (d <= pondTo) wander = MathF.Max(wander, MathF.Abs(SideOf(pondX, pondZ, d, config)));
             int half = (int)MathF.Ceiling((MeadowCarve.POND_PATCH_RADIUS + wander + blockReach) / SIDE_STEP);
-            half = (half + LOD_BLOCK - 1) / LOD_BLOCK * LOD_BLOCK;
+            return (rows, (half + LOD_BLOCK - 1) / LOD_BLOCK * LOD_BLOCK);
+        }
+
+        //Where a vertex slides to: its row down to the level's spacing, its column (off the centreline) towards it, so the blocks'
+        //edges - whole multiples of the coarsest spacing - never move, and nor does the patch's outline
+        private static int RowAt(int row, int level) => row - row % (1 << level);
+        private static int SideAt(int column, int level) => Math.Sign(column) * RowAt(Math.Abs(column), level);
+
+        /// <summary>
+        /// The patch's surface over a point as it is drawn from <paramref name="range"/> units off (#1454), its cells grown as
+        /// <c>MeadowCarvedVS</c> grows them there: the plane of the triangle over the point, through the heights
+        /// <paramref name="height"/> gives its corners, which are kept. Asked only where the patch is laid
+        /// (<see cref="MeadowCarve.PatchWeight"/> over nought). Every vertex is taken at the one range, near enough for a thing
+        /// small against it.
+        /// </summary>
+        public static Func<float, float, float> Drawn(MeadowSceneConfig config, float range, Func<float, float, float> height)
+        {
+            (List<float> rows, int half) = Lattice(config);
+            float rowLevel = MathHelper.Clamp(MathF.Log2(range / LOD_ROWS_FROM), 0f, LOD_LEVELS),
+                sideLevel = MathHelper.Clamp(MathF.Log2(range / LOD_COLUMNS_FROM), 0f, LOD_LEVELS);
+
+            float Row(int i)
+            {
+                int level = Math.Min((int)rowLevel, LOD_LEVELS - 1);
+                return MathHelper.Lerp(rows[RowAt(i, level)], rows[RowAt(i, level + 1)], rowLevel - level);
+            }
+            float Side(int j)
+            {
+                int level = Math.Min((int)sideLevel, LOD_LEVELS - 1);
+                return MathHelper.Lerp(SideAt(j, level), SideAt(j, level + 1), sideLevel - level) * SIDE_STEP;
+            }
+
+            var known = new Dictionary<(int, int), Vector3>();
+            Vector3 Corner(int i, int j)
+            {
+                if (known.TryGetValue((i, j), out Vector3 at)) return at;
+                (float x, float z) = MeadowPath.BrookPoint(Row(i), Side(j), config);
+                return known[(i, j)] = new Vector3(x, height(x, z), z);
+            }
+
+            return (x, z) =>
+            {
+                float d = MathF.Sqrt(x * x + z * z), side = SideOf(x, z, d, config);
+
+                //The cell over the point: its block, whose edges never move, then the last line in it at or before the point
+                int i = rows.BinarySearch(d);
+                i = RowAt(Math.Clamp(i < 0 ? ~i - 1 : i, 0, rows.Count - 2), LOD_LEVELS);
+                int lastRow = Math.Min(i + LOD_BLOCK, rows.Count - 1) - 1;
+                while (i < lastRow && Row(i + 1) <= d) i++;
+                int j = Math.Clamp((int)MathF.Floor(side / (SIDE_STEP * LOD_BLOCK)) * LOD_BLOCK, -half, half - LOD_BLOCK);
+                int lastSide = j + LOD_BLOCK - 1;
+                while (j < lastSide && Side(j + 1) <= side) j++;
+
+                //Its two triangles meet on the line from the inner row's far column to the outer row's near one (Ground)
+                float along = (d - Row(i)) / (Row(i + 1) - Row(i)), across = (side - Side(j)) / (Side(j + 1) - Side(j));
+                Vector3 b = Corner(i, j + 1), c = Corner(i + 1, j), a = along + across <= 1f ? Corner(i, j) : Corner(i + 1, j + 1);
+                Vector3 normal = Vector3.Cross(b - a, c - a);
+                return a.Y - (normal.X * (x - a.X) + normal.Z * (z - a.Z)) / normal.Y;
+            };
+        }
+
+        /// <summary>Builds the ground patch.</summary>
+        public static GroundMesh Ground(MeadowSceneConfig config)
+        {
+            (float pondX, float pondZ) = MeadowPath.PondCentre(config);
+            float brookStart = config.ClearingRadius * MeadowPath.BROOK_START;
+            (List<float> rows, int half) = Lattice(config);
             int columns = 2 * half + 1;
 
             var at = new Vector2[rows.Count * columns];
@@ -146,15 +212,6 @@ namespace Prazsky.Core.Render
                     (float x, float z) = MeadowPath.BrookPoint(rows[i], (j - half) * SIDE_STEP, config);
                     at[i * columns + j] = new Vector2(x, z);
                 }
-
-            //Where a vertex slides to: its row down to the level's spacing, its column towards the centreline, so the blocks'
-            //edges - whole multiples of the coarsest spacing - never move, and nor does the patch's outline
-            static int RowAt(int i, int level) => i - i % (1 << level);
-            int SideAt(int j, int level)
-            {
-                int r = j - half, m = Math.Abs(r);
-                return Math.Sign(r) * (m - m % (1 << level));
-            }
 
             float pondKeep2 = MeadowCarve.POND_PATCH_RADIUS * MeadowCarve.POND_PATCH_RADIUS;
             float pondCarve2 = MeadowCarve.POND_CARVE_RADIUS * MeadowCarve.POND_CARVE_RADIUS;
@@ -194,7 +251,7 @@ namespace Prazsky.Core.Render
                     remap[v] = vertices.Count;
                     vertices.Add(new Vector3(at[v].X, 0f, at[v].Y));
                     rowsAt.Add(new Vector4(rows[RowAt(i, 0)], rows[RowAt(i, 1)], rows[RowAt(i, 2)], rows[RowAt(i, 3)]));
-                    sidesAt.Add(new Vector4(SideAt(j, 0), SideAt(j, 1), SideAt(j, 2), SideAt(j, 3)) * SIDE_STEP);
+                    sidesAt.Add(new Vector4(SideAt(j - half, 0), SideAt(j - half, 1), SideAt(j - half, 2), SideAt(j - half, 3)) * SIDE_STEP);
                 }
                 return remap[v];
             }

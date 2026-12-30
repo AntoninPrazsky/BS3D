@@ -146,11 +146,7 @@ namespace Prazsky.Core.Render
             };
 
             _plants = new PlantPass(services, content);
-            _berm = new IslandBermPlanting(services.GraphicsDevice, (x, z) => TerrainMirror.Outback(x, z, _outbackConfig), BERM_SEED + Services.SeedOffset,
-                earth: _outbackConfig.Surface.SoilColor.ToVector3() * 0.7f, earthDry: _outbackConfig.Surface.RockColorDeep.ToVector3(),
-                cover: _outbackConfig.Surface.SoilColor.ToVector3(), coverDry: _outbackConfig.Surface.SoilColorPale.ToVector3(), coverDapple: 0.5f,
-                stone: _outbackConfig.Surface.RockColorBright.ToVector3(), stones: 28,
-                stoneRadius: (ArenaIsland.RADIUS + 1f, ArenaIsland.RADIUS + 6.5f), stoneSize: (0.15f, 0.6f));
+            _berm = PlantBank(services.GraphicsDevice, _outbackConfig, BERM_SEED + Services.SeedOffset);
             _bermStones = _berm.Buckets[IslandBermPlanting.BANK_BUCKETS..];
 
             //The bank itself as the plain (#983), the very mesh the planting's two halves are cut from
@@ -317,6 +313,18 @@ namespace Prazsky.Core.Render
         }
 
         internal const int BERM_SEED = 9300;
+
+        //What every stone of the bank shows over the ground at the least: what all but one in twenty show standing level
+        internal const float BERM_STONE_SHOWS = 0.1f;
+
+        /// <summary>The bank round the island and its stones, the one planting the backdrop draws and a test reads.</summary>
+        internal static IslandBermPlanting PlantBank(GraphicsDevice device, OutbackSceneConfig config, int seed) =>
+            new IslandBermPlanting(device, (x, z) => TerrainMirror.Outback(x, z, config), seed,
+                earth: config.Surface.SoilColor.ToVector3() * 0.7f, earthDry: config.Surface.RockColorDeep.ToVector3(),
+                cover: config.Surface.SoilColor.ToVector3(), coverDry: config.Surface.SoilColorPale.ToVector3(), coverDapple: 0.5f,
+                stone: config.Surface.RockColorBright.ToVector3(), stones: 28,
+                stoneRadius: (ArenaIsland.RADIUS + 1f, ArenaIsland.RADIUS + 6.5f), stoneSize: (0.15f, 0.6f), stoneShows: BERM_STONE_SHOWS,
+                drawn: TerrainMirror.KeptGrid((x, z) => TerrainMirror.Outback(x, z, config), OUTBACK_GRID_N, OUTBACK_EXTENT));
 
         //The planting's seed, and how far out the formations are listed that it keeps off (past its own reach) and lays fallen
         //blocks under

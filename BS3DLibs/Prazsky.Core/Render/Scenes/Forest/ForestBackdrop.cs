@@ -118,13 +118,7 @@ namespace Prazsky.Core.Render
             _turbine = new ForestTurbine(services.GraphicsDevice, _forestEffect, config);
 
             _plants = new PlantPass(services, content);
-            _berm = new IslandBermPlanting(services.GraphicsDevice, (x, z) => TerrainMirror.Forest(x, z, _forestConfig),
-                ForestScatterRenderer.DEFAULT_SEED + Services.SeedOffset,
-                earth: _forestConfig.EarthColor.ToVector3() * 2.5f, earthDry: _forestConfig.LitterColorDark.ToVector3(),
-                cover: _forestConfig.LitterColor.ToVector3() * 0.62f, coverDry: _forestConfig.ForestColor.ToVector3() * 0.6f, coverDapple: 0.8f,
-                stone: _forestConfig.Rocks.Color.ToVector3(), stones: BERM_STONES,
-                //Mossy boulders at the foot, a few of them big, as the references drew the forest's
-                stoneRadius: (IslandBerm.STONE_RADIUS_MIN, IslandBerm.STONE_RADIUS_MAX + 2f), stoneSize: (0.4f, 1.4f));
+            _berm = PlantBank(services.GraphicsDevice, _forestConfig, ForestScatterRenderer.DEFAULT_SEED + Services.SeedOffset);
             _bermStones = _berm.Buckets[IslandBermPlanting.BANK_BUCKETS..];
 
             _bank = IslandBerm.Build(services.GraphicsDevice, (x, z) => TerrainMirror.Forest(x, z, _forestConfig),
@@ -175,6 +169,19 @@ namespace Prazsky.Core.Render
         }
 
         private const int BERM_STONES = 14;
+
+        //What every stone of the bank shows over the ground at the least: what all but one in twenty show standing level
+        internal const float BERM_STONE_SHOWS = 0.3f;
+
+        /// <summary>The bank round the island and its stones, the one planting the backdrop draws and a test reads.</summary>
+        internal static IslandBermPlanting PlantBank(GraphicsDevice device, ForestSceneConfig config, int seed) =>
+            new IslandBermPlanting(device, (x, z) => TerrainMirror.Forest(x, z, config), seed,
+                earth: config.EarthColor.ToVector3() * 2.5f, earthDry: config.LitterColorDark.ToVector3(),
+                cover: config.LitterColor.ToVector3() * 0.62f, coverDry: config.ForestColor.ToVector3() * 0.6f, coverDapple: 0.8f,
+                stone: config.Rocks.Color.ToVector3(), stones: BERM_STONES,
+                //Mossy boulders at the foot, a few of them big, as the references drew the forest's
+                stoneRadius: (IslandBerm.STONE_RADIUS_MIN, IslandBerm.STONE_RADIUS_MAX + 2f), stoneSize: (0.4f, 1.4f), stoneShows: BERM_STONE_SHOWS,
+                drawn: TerrainMirror.KeptGrid((x, z) => TerrainMirror.Forest(x, z, config), FOREST_GRID_N, FOREST_EXTENT));
 
         /// <summary>Where the wood stands: the hosts' <see cref="ForestScatterRenderer"/> draws this planting, so what this
         /// backdrop dresses it with on High and Ultra hangs on the trees that are drawn (#962), less whatever the lamps' poles

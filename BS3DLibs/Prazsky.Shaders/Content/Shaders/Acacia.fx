@@ -29,6 +29,8 @@
 //The outback's formations' baked shadow on what is planted round them (#1226), off (its area zero) in every other scene:
 //PlantPass.SetTerrainShadow states it for the one pass that has it and takes it off after the draw.
 #include "TerrainShadow.fxh"
+//A normal through an instance's matrix whatever its scale: not every plant's is one (the header names them).
+#include "CofactorNormal.fxh"
 
 float4x4 View;
 float4x4 Projection;
@@ -410,7 +412,7 @@ struct AcaciaVertexOutput
     float2 UV : TEXCOORD3;
     float2 Seed : TEXCOORD4;     //the instance's own place, so two trees do not lose the same leaflets
     float RootY : TEXCOORD5;     //the ground at the instance's foot, for the bark's earth and darker base (#610, #670)
-    float Scale : TEXCOORD6;     //the instance's uniform scale: a rock's size, which its stone is laid out in (#777)
+    float Scale : TEXCOORD6;     //the instance's scale across: a rock's size, which its stone is laid out in (#777)
 };
 
 AcaciaVertexOutput AcaciaVS(AcaciaVertexInput input)
@@ -422,9 +424,7 @@ AcaciaVertexOutput AcaciaVS(AcaciaVertexInput input)
 
     output.WorldPosition = worldPosition.xyz;
     output.Position = mul(mul(worldPosition, View), Projection);
-    //The instance transform is rotation + uniform scale + translation, so the plain matrix rotates the normal
-    //(a uniform scale leaves it only needing a re-normalize).
-    output.WorldNormal = normalize(mul(input.Normal, (float3x3)world));
+    output.WorldNormal = CofactorNormal(input.Normal, input.World1.xyz, input.World2.xyz, input.World3.xyz);
     output.Tint = input.Custom.xy;
     output.UV = input.UV;
     output.Seed = input.World4.xz;

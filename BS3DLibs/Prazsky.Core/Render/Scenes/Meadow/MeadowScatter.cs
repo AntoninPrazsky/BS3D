@@ -82,8 +82,7 @@ namespace Prazsky.Core.Render
         public MeadowScatter(GraphicsDevice device, MeadowSceneConfig config, int seed, Func<float, float, float> ground = null,
             Func<float, float, float> drawn = null)
         {
-            Func<float, float, float> drawnOn = drawn ?? new Func<float, float, float>((x, z) => TerrainMirror.OnGrid(
-                (px, pz) => TerrainMirror.MeadowGround(px, pz, config), MeadowBackdrop.MEADOW_GRID_N, MeadowBackdrop.MEADOW_EXTENT, x, z));
+            Func<float, float, float> drawnOn = drawn ?? OnCameraGrid(config);
             Func<float, float, float> standOn = ground ?? StandOn(config, null);
             float height(float x, float z) => standOn(x, z);
             float pathLateral(float x, float z) => MeadowPath.Lateral(x, z, config);
@@ -325,6 +324,14 @@ namespace Prazsky.Core.Render
             var baleFigures = new List<PlantFigure>(baleInstances.Count);
             foreach (ModelInstance planted in baleInstances) baleFigures.Add(PlantFigure.Of(BaleBounds, planted.World, 0f));
 
+            //The ground the stones are seated in (#1454), the lowest it is drawn from any distance, and what a stone shows over: the
+            //highest, the water too. The island's bank over either. The Potato path draws its own grid, with no cut and no water in one
+            Func<float, float, float> bank = IslandBerm.Drawn(height, seed);
+            (Func<float, float, float> lowest, Func<float, float, float> highest) = ground == null ? DrawnFromAnywhere(config, drawnOn) : (drawnOn, drawnOn);
+            Func<float, float, float> close = ground == null ? (x, z) => MathF.Max(CloseBy(config, drawnOn, x, z), bank(x, z)) : null;
+            float drawnUnder(float x, float z) => MathF.Max(lowest(x, z), bank(x, z));
+            float drawnOver(float x, float z) => MathF.Max(highest(x, z), bank(x, z));
+
             //--- The boulders, mossy
             var rockMeshes = new RockMesh[3];
             var rockInstances = new List<ModelInstance>[3];
@@ -333,13 +340,23 @@ namespace Prazsky.Core.Render
                 rockMeshes[m] = Own(new RockMesh(device, 1f, 0.6f + 0.25f * (float)rng.NextDouble(), 14, m * 1.7f));
                 rockInstances[m] = new List<ModelInstance>();
             }
+
+            //Every stone there is, set down as it is rolled: tilted to the ground under it, its whole rim in it (#1454)
+            var stones = new List<PlantedStone>();
+            void AddStone(StoneKind kind, int variant, ModelInstance planted)
+            {
+                Matrix seated = GroundSettling.SeatStone(planted.World, rockMeshes[variant].SurfacePoints, StoneShows(kind), drawnUnder, drawnOver, close);
+                rockInstances[variant].Add(new ModelInstance(seated, planted.Custom));
+                stones.Add(new PlantedStone(kind, variant, planted.World, seated));
+            }
+
             for (int i = 0, tries = 0; i < BOULDERS && tries < 600; tries++)
             {
                 (float x, float z) = Site(INNER + 10f, OUTER);
                 float size = 0.9f + 1.8f * (float)rng.NextDouble();
                 if (!Free(x, z, size)) continue;
                 occupied.Add((x, z, size));
-                rockInstances[rng.Next(3)].Add(At(x, z, size, (float)rng.NextDouble() * MathHelper.TwoPi, size * 0.25f + seat(x, z, size * 0.6f), 0f, Jitter()));
+                AddStone(StoneKind.Boulder, rng.Next(3), At(x, z, size, (float)rng.NextDouble() * MathHelper.TwoPi, size * 0.25f + seat(x, z, size * 0.6f), 0f, Jitter()));
                 i++;
             }
 
@@ -360,7 +377,7 @@ namespace Prazsky.Core.Render
                     float onMargin = STONE_PAST_WATER + MeadowCarve.BrookMargin(d, side) * (0.3f + 0.3f * MathF.Sin(d * 2.3f));
                     (float sx, float sz) = MeadowPath.BrookPoint(d, side * (MeadowCarve.BrookWaterHalf(d, config) + onMargin), config);
                     float size = 0.35f + 0.5f * (float)rng.NextDouble();
-                    rockInstances[rng.Next(3)].Add(At(sx, sz, size, (float)rng.NextDouble() * MathHelper.TwoPi, size * 0.3f, 0f, Jitter()));
+                    AddStone(StoneKind.Brook, rng.Next(3), At(sx, sz, size, (float)rng.NextDouble() * MathHelper.TwoPi, size * 0.3f, 0f, Jitter()));
                 }
                 (float rx, float rz) = MeadowPath.BrookPoint(d, side * (MeadowCarve.BrookWaterHalf(d, config) + REED_FROM_WATER
                     + (MeadowCarve.BrookShore(d, side) - REED_FROM_WATER) * (float)rng.NextDouble()), config);
@@ -399,7 +416,7 @@ namespace Prazsky.Core.Render
                     float yaw = (float)rng.NextDouble() * MathHelper.TwoPi, jitter = Jitter();
                     //Nor in a clump of the near bank's reeds, whose blades would come out through it
                     if (!MeadowCarve.OnBrookBank(sx, sz, config) && !InNearReedClump(a))
-                        rockInstances[variant].Add(At(sx, sz, size, yaw, size * 0.35f, 0f, jitter));
+                        AddStone(StoneKind.Pond, variant, At(sx, sz, size, yaw, size * 0.35f, 0f, jitter));
                 }
             }
 
@@ -415,9 +432,11 @@ namespace Prazsky.Core.Render
                 float a = (float)rng.NextDouble() * MathHelper.TwoPi;
                 float d = MathHelper.Lerp(IslandBerm.STONE_RADIUS_MIN, IslandBerm.STONE_RADIUS_MAX, (float)rng.NextDouble());
                 float size = 0.35f + 0.6f * (float)rng.NextDouble();
-                rockInstances[rng.Next(3)].Add(At(MathF.Cos(a) * d, MathF.Sin(a) * d, size, (float)rng.NextDouble() * MathHelper.TwoPi,
+                AddStone(StoneKind.Bank, rng.Next(3), At(MathF.Cos(a) * d, MathF.Sin(a) * d, size, (float)rng.NextDouble() * MathHelper.TwoPi,
                     size * 0.15f, 0f, Jitter()));
             }
+            Stones = stones;
+            RockMeshes = rockMeshes;
 
             //--- The grass tufts: blades that stand up, the one thing the shader's grass cannot do. Nearest the
             //play camera where they read, thinning outward; the Low tier skips them.
@@ -528,7 +547,7 @@ namespace Prazsky.Core.Render
 
             Figures = new MeadowFigures(treeFigures, solids);
 
-            //The boulders: a worn dome, flat on top, as the cylinder that stands inside it
+            //The stones, every one of them: a worn dome, flat on top, as the cylinder that stands inside it, tilted and grown as it is
             for (int m = 0; m < rockMeshes.Length; m++)
                 foreach (ModelInstance planted in rockInstances[m])
                     solidCylinders.Add(SolidCylinder.Standing(planted.World, -ROCK_FOOT, rockMeshes[m].Height * ROCK_SOLID_HEIGHT,
@@ -721,6 +740,94 @@ namespace Prazsky.Core.Render
             return weight >= 1f ? field : MathF.Min(field, MathHelper.Lerp(drawn(x, z), field, weight));
         }
 
+        /// <summary>
+        /// The ground at a point as it is drawn there (#1454): the camera grid's planes (<paramref name="drawn"/>) and, where the
+        /// brook's and the pond's patch is laid (<see cref="MeadowCarve.PatchWeight"/>), the cut field it eases onto them, a hair
+        /// under the grid where it is not wholly the cut (<see cref="PATCH_SINK"/>). The patch as it is close to the lens: from
+        /// farther off its cells grow (<see cref="DrawnFromAnywhere"/>). The island's bank is not in it (<see cref="IslandBerm.Drawn"/>).
+        /// </summary>
+        /// <param name="range">How far off the lens is, which the hair goes by.</param>
+        /// <param name="water">The level of the water over the point, or <see cref="float.MinValue"/> where there is none; it may
+        /// lie under the ground.</param>
+        internal static float AsDrawn(MeadowSceneConfig config, Func<float, float, float> drawn, float x, float z, float range, out float water)
+        {
+            water = float.MinValue;
+            float weight = MeadowCarve.PatchWeight(x, z, config);
+            if (weight <= 0f) return drawn(x, z);
+            float cut = MeadowCarve.Height(x, z, config, out water);
+            return weight >= 1f ? cut : MathHelper.Lerp(drawn(x, z), cut, weight) - (1f - weight) * (PATCH_SINK + PATCH_SINK_PER_UNIT * range);
+        }
+
+        //How far under the camera grid the patch is laid where it is all grid, near and per unit of distance: Meadow.fx's own
+        private const float PATCH_SINK = 0.02f, PATCH_SINK_PER_UNIT = 0.0003f;
+
+        /// <summary>
+        /// The lowest and the highest the ground is drawn at a point from anywhere the pond and the brook are looked at (#1454):
+        /// <see cref="AsDrawn"/> close by and at each of <see cref="PATCH_RANGES"/>, where the patch's cells have grown, cut a bank's
+        /// corner and filled its hollow. The highest is the water's level where that stands over the ground. A stone's rim held under
+        /// the close one alone comes out of the bank as it is seen from play, and a stone that shows enough over the close one alone
+        /// is half gone from there.
+        /// </summary>
+        internal static (Func<float, float, float> Lowest, Func<float, float, float> Highest) DrawnFromAnywhere(MeadowSceneConfig config,
+            Func<float, float, float> drawn)
+        {
+            var far = new Func<float, float, float>[PATCH_RANGES.Length];
+            for (int k = 0; k < far.Length; k++)
+            {
+                float range = PATCH_RANGES[k];
+                far[k] = MeadowPatchGeometry.Drawn(config, range, (x, z) => AsDrawn(config, drawn, x, z, range, out _));
+            }
+
+            float Furthest(float x, float z, bool up)
+            {
+                float at = up ? CloseBy(config, drawn, x, z) : AsDrawn(config, drawn, x, z, MeadowPatchGeometry.LOD_ROWS_FROM, out _);
+                if (MeadowCarve.PatchWeight(x, z, config) > 0f)
+                    foreach (Func<float, float, float> from in far) at = up ? MathF.Max(at, from(x, z)) : MathF.Min(at, from(x, z));
+                return at;
+            }
+            return ((x, z) => Furthest(x, z, false), (x, z) => Furthest(x, z, true));
+        }
+
+        //The ground or the water over it as they are drawn close by: nowhere over the highest, and asked in well under half the time
+        private static float CloseBy(MeadowSceneConfig config, Func<float, float, float> drawn, float x, float z) =>
+            MathF.Max(AsDrawn(config, drawn, x, z, MeadowPatchGeometry.LOD_ROWS_FROM, out float water), water);
+
+        /// <summary>The distances the pond's and the brook's banks are seen from, in world units: the first cells grown, the lens of
+        /// play at the pond's near and far side, and the coarsest the patch is drawn at. Between two of them its cells slide from the
+        /// one shape into the other.</summary>
+        internal static readonly float[] PATCH_RANGES = { 20f, 28f, 40f, 52f, 66f, 84f, 112f, 176f };
+
+        /// <summary>The camera grid's surface between its vertices, on the field uncut (<see cref="TerrainMirror.KeptGrid"/>).</summary>
+        internal static Func<float, float, float> OnCameraGrid(MeadowSceneConfig config) =>
+            TerrainMirror.KeptGrid((x, z) => TerrainMirror.MeadowGround(x, z, config), MeadowBackdrop.MEADOW_GRID_N, MeadowBackdrop.MEADOW_EXTENT);
+
+        /// <summary>Which of the meadow's stones one is (#1454): a boulder out on the hills, a stone on the brook's gravel margin, one on
+        /// the pond's shore, or one set into the island's bank.</summary>
+        internal enum StoneKind { Boulder, Brook, Pond, Bank }
+
+        /// <summary>A stone of the planting: which of <see cref="RockMeshes"/> it is, the matrix it was planted by (level, by the height
+        /// at its middle) and the one it is drawn by, seated in the ground.</summary>
+        internal readonly record struct PlantedStone(StoneKind Kind, int Mesh, Matrix Planted, Matrix World);
+
+        /// <summary>Every stone, in the order they were rolled.</summary>
+        internal IReadOnlyList<PlantedStone> Stones { get; }
+
+        /// <summary>The three rolled shapes the stones are.</summary>
+        internal IReadOnlyList<RockMesh> RockMeshes { get; }
+
+        /// <summary>What a stone of a kind shows at the least over the ground, or over the water where that stands over it, in world
+        /// units (<see cref="GroundSettling.SeatStone"/>). Each is what all but one in twenty of its kind show standing level at the
+        /// height of their middle.</summary>
+        internal static float StoneShows(StoneKind kind) => kind switch
+        {
+            StoneKind.Boulder => BOULDER_SHOWS,
+            StoneKind.Brook => BROOK_STONE_SHOWS,
+            StoneKind.Pond => POND_STONE_SHOWS,
+            _ => BANK_STONE_SHOWS,
+        };
+
+        private const float BOULDER_SHOWS = 0.55f, BROOK_STONE_SHOWS = 0.2f, POND_STONE_SHOWS = 0.22f, BANK_STONE_SHOWS = 0.25f;
+
         /// <summary><see cref="Underfoot"/> as a tree planted at <paramref name="world"/> sees it: the height under a point of
         /// its own frame, in that frame's units (a tree is turned about Y, moved and scaled evenly).</summary>
         internal static Func<float, float, float> RootGround(MeadowSceneConfig config, Func<float, float, float> drawn, Matrix world)
@@ -785,16 +892,16 @@ namespace Prazsky.Core.Render
 
         /// <summary>
         /// What of the planting a ball meets (#1344, <see cref="SceneSolids"/>): the old trees' boles up to the fork, the
-        /// hay bales, the boulders, the bench and the fences' spans. Left out: the crowns and the limbs, the shrubs and the
-        /// hedgerows (leaves), the stones on the bank and by the water (under a ball's size), the grass and the reeds.
+        /// hay bales, the boulders and the smaller stones, the bench and the fences' spans. Left out: the crowns and the limbs, the shrubs and the
+        /// hedgerows (leaves), the grass and the reeds.
         /// </summary>
         public IReadOnlyCollection<SolidBox> SolidBoxes { get; }
 
         /// <inheritdoc cref="SolidBoxes"/>
         public IReadOnlyCollection<SolidCylinder> SolidCylinders { get; }
 
-        //How far under its pivot a bole's and a boulder's collider is carried (the meshes start 0.6 under theirs, and a
-        //boulder is sunk a quarter of its size), and how much of its bole's radius and of its own dome a collider takes
+        //How far under its pivot a bole's and a stone's collider is carried (the bole's mesh starts 0.6 under its own, and a stone's
+        //underside is seated in the ground), and how much of its bole's radius and of its own dome a collider takes
         private const float TRUNK_FOOT = 1f, TRUNK_SOLID = 1.1f;
         private const float ROCK_FOOT = 1f, ROCK_SOLID_RADIUS = 0.75f, ROCK_SOLID_HEIGHT = 0.85f;
 

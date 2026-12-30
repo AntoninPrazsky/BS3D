@@ -1,4 +1,5 @@
 using Microsoft.Xna.Framework;
+using System;
 
 namespace Prazsky.Core.Render
 {
@@ -30,12 +31,14 @@ namespace Prazsky.Core.Render
 
         /// <summary>
         /// A figure out of a mesh's own bounding sphere under an instance's world matrix — the sphere's centre
-        /// moved with the instance, its radius scaled by the matrix's (uniform) scale.
+        /// moved with the instance, its radius scaled as the instance is across or, where a stone is grown taller
+        /// (<see cref="GroundSettling.SeatStone"/>), along its own height.
         /// </summary>
         public static PlantFigure Of(BoundingSphere local, Matrix world, float stem)
         {
             float scale = new Vector3(world.M11, world.M12, world.M13).Length();
-            return new PlantFigure(world.Translation, Vector3.Transform(local.Center, world), local.Radius * scale, stem * scale);
+            float tall = new Vector3(world.M21, world.M22, world.M23).Length();
+            return new PlantFigure(world.Translation, Vector3.Transform(local.Center, world), local.Radius * MathF.Max(scale, tall), stem * scale);
         }
     }
 }

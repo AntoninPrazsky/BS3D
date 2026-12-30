@@ -17,7 +17,8 @@ namespace Prazsky.Core.Render
     /// the slope and the lean it was given; <see cref="LayLog"/> lays a stick along the ground, pitched to the slope under it
     /// and sunk, instead of level at the height of its middle. <see cref="LayAlong"/> is the one that takes the log's own body, bend
     /// and all, and the slope across it too: the forest's and the aurora's logs and the tropical beach's driftwood lie by it.
-    /// <see cref="SeatStone"/> seats a stone that must not go under with its rim: the aurora's boulders. Pure
+    /// <see cref="SeatStone"/> seats a stone that must not go under with its rim: the aurora's boulders, the meadow's stones and those of
+    /// the banks <see cref="IslandBermPlanting"/> plants. Pure
     /// functions of a ground height, so a test holds them without a device.
     /// </para>
     /// </summary>
@@ -93,8 +94,10 @@ namespace Prazsky.Core.Render
         /// <param name="least">What it shows over the ground at the least, in world units.</param>
         /// <param name="lowest">The ground as it is drawn, the lowest it is at a point: what the rim lies under.</param>
         /// <param name="highest">The highest it is drawn at a point: what the stone shows over. The same function where one grid draws the ground.</param>
+        /// <param name="near">Where <paramref name="highest"/> is dear to ask: a cheaper height, nowhere over it (<see cref="Shows"/>).
+        /// It changes no answer.</param>
         internal static Matrix SeatStone(Matrix planted, IReadOnlyList<Vector3> stone, float least,
-            Func<float, float, float> lowest, Func<float, float, float> highest)
+            Func<float, float, float> lowest, Func<float, float, float> highest, Func<float, float, float> near = null)
         {
             float scale = planted.Right.Length(), x = planted.M41, z = planted.M43;
             var rim = new List<Vector3>();
@@ -125,7 +128,7 @@ namespace Prazsky.Core.Render
             Matrix turned = planted;
             turned.Translation = Vector3.Zero;
             Vector3 axis = Vector3.Normalize(planted.Up);
-            float shows = MathF.Max(least, MathF.Min(height * scale, Shows(planted, stone, highest)));
+            float shows = MathF.Max(least, MathF.Min(height * scale, Shows(planted, stone, highest, near)));
 
             Matrix world = planted;
             foreach (float kept in STONE_LEANS)
@@ -133,16 +136,16 @@ namespace Prazsky.Core.Render
                 world = turned * Turn(axis, Vector3.Normalize(Vector3.Lerp(Vector3.Up, axis, kept))) * tilt;
                 float rest = RimRest(world, rim, x, z, lowest) - STONE_BURIAL * scale;
                 world.Translation = new Vector3(x, MathF.Min(planted.M42, rest), z);
-                float missing = shows - Shows(world, stone, highest);
+                float missing = shows - Shows(world, stone, highest, near, shows);
                 if (missing <= 0f) return world;
                 world.M42 = MathF.Min(world.M42 + missing, rest);
-                if (Shows(world, stone, highest) >= shows - 1e-4f) return world;
+                if (Shows(world, stone, highest, near, shows) >= shows - 1e-4f) return world;
             }
 
             //Taller by as little as it takes. The ground under its crown moves as it grows, so the height is searched for
             Vector3 up = world.Up;
             float under = 1f, over = 1.25f;
-            for (world.Up = up * over; over < STONE_TALLEST && Shows(world, stone, highest) < shows; world.Up = up * over)
+            for (world.Up = up * over; over < STONE_TALLEST && Shows(world, stone, highest, near, shows) < shows; world.Up = up * over)
             {
                 under = over;
                 over *= 1.25f;
@@ -151,23 +154,27 @@ namespace Prazsky.Core.Render
             {
                 float half = (under + over) * 0.5f;
                 world.Up = up * half;
-                if (Shows(world, stone, highest) < shows) under = half; else over = half;
+                if (Shows(world, stone, highest, near, shows) < shows) under = half; else over = half;
             }
             world.Up = up * over;
             return world;
         }
 
-        //Where the search for a grown stone's height gives up, in its own heights: never met on the aurora's snow (2.7 is the most of 200 plantings)
+        //Where the search for a grown stone's height gives up, in its own heights: never met (2.7 is the most of 200 plantings, on the aurora's snow)
         private const float STONE_TALLEST = 8f;
 
-        /// <summary>How far over <paramref name="ground"/> a stone stands where it stands highest; below nought, all of it is under.</summary>
-        internal static float Shows(Matrix world, IReadOnlyList<Vector3> stone, Func<float, float, float> ground)
+        /// <summary>How far over <paramref name="ground"/> a stone stands where it stands highest; below nought, all of it is under.
+        /// Asked from its crown down, and where a cheaper height nowhere over the ground is given (<paramref name="near"/>), the ground
+        /// itself only at the points that stand higher over that than any so far does over the ground.
+        /// The first point that shows <paramref name="enough"/> is the answer, for whoever asks no more.</summary>
+        internal static float Shows(Matrix world, IReadOnlyList<Vector3> stone, Func<float, float, float> ground, Func<float, float, float> near = null,
+            float enough = float.PositiveInfinity)
         {
             float shows = float.NegativeInfinity;
-            foreach (Vector3 point in stone)
+            for (int k = stone.Count - 1; k >= 0 && shows < enough; k--)
             {
-                Vector3 at = Vector3.Transform(point, world);
-                shows = MathF.Max(shows, at.Y - ground(at.X, at.Z));
+                Vector3 at = Vector3.Transform(stone[k], world);
+                if (near == null || at.Y - near(at.X, at.Z) > shows) shows = MathF.Max(shows, at.Y - ground(at.X, at.Z));
             }
             return shows;
         }
