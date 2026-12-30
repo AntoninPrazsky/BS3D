@@ -33,6 +33,10 @@ namespace BS3D.Tests
         //seated on the sand where the island's bank lies over it is by 2.8
         private const float BEACH_LEAN_OFF = 2f;
 
+        //Of a kind's stones as planted, one in this many has to stand off the ground's upright by that much, or the check of it sees
+        //nothing; and on the beach, where 24 in a hundred do
+        private const int LEANING_SHARE = 3, BEACH_LEANING_SHARE = 6;
+
         //Distances half way between those the meadow's stones are seated for (MeadowScatter.PATCH_RANGES), and what a
         //rim may stand over the patch as drawn from there, and a stone show under its least: a pixel at sixty units on 1600 lines
         private static readonly float[] BETWEEN = { 17f, 24f, 33f, 46f, 59f, 75f, 97f, 140f };
@@ -138,7 +142,7 @@ namespace BS3D.Tests
             var tropical = new TropicalSceneConfig();
             float level = tropical.Water.LevelY;
             Func<float, float, float> sand = TropicalBackdrop.DrawnGround(tropical);
-            var tally = new Tally(BEACH_LEAN_OFF);
+            var tally = new Tally(BEACH_LEAN_OFF, BEACH_LEANING_SHARE);
             int wet = 0;
 
             for (int roll = 0; roll < BEACHES; roll++)
@@ -204,7 +208,7 @@ namespace BS3D.Tests
             buckets.Where(bucket => bucket.Mesh is RockMesh).SelectMany(bucket => bucket.Placed.Select(instance => instance.World)).ToHashSet();
 
         //One kind's stones as they are asked, and what the same questions answer for the stones as they were planted, standing level
-        private sealed class Tally(float leanOff = LEAN_OFF)
+        private sealed class Tally(float leanOff = LEAN_OFF, int leaningShare = LEANING_SHARE)
         {
             private int _seen, _hung, _hidden, _upright;
             private float _over = float.NegativeInfinity, _shown = float.PositiveInfinity, _off;
@@ -247,12 +251,12 @@ namespace BS3D.Tests
             }
 
             //Each check would have caught the stones standing level at the height of their middles: at the least a sixth of a
-            //kind hang and as many stand off the ground's upright, and a few show too little
+            //kind hang and over one in leaningShare stand off the ground's upright, and a few show too little
             public void Close(ITestOutputHelper output, string what)
             {
                 output.WriteLine(FormattableString.Invariant(
                     $"{what}: {_seen} asked, the highest rim {_over:0.000}, the least shown {_shown:0.000}, the most off the upright {_off:0.0} degrees; as planted {_hung} hang, {_hidden} show too little, {_upright} are off the upright"));
-                Assert.True(_hung > _seen / 6 && _hidden > 0 && _upright > _seen / 6, $"{what}: as planted {_hung} of {_seen} hang, {_hidden} show too little and {_upright} are off the upright: the checks see nothing");
+                Assert.True(_hung > _seen / 6 && _hidden > 0 && _upright > _seen / leaningShare, $"{what}: as planted {_hung} of {_seen} hang, {_hidden} show too little and {_upright} are off the upright: the checks see nothing");
             }
 
             //How far a stone's axis stands off the one it was planted by carried over onto the slope, all of that lean kept or as little of

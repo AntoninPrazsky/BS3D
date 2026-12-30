@@ -34,7 +34,8 @@ namespace Testbed.Diagnostics
     /// it: its live config, its seed offset and the rounding the GPU's noise hash was found to have.
     /// </para>
     /// <para>
-    /// The exit code is 0 when every ring's ball lies within <see cref="ALLOWANCE"/> of the ground and nothing went
+    /// The exit code is 0 when every ring's ball lies within <see cref="ALLOWANCE"/> of the ground, or over it against a box
+    /// or a cylinder (a ball come down on a rock lies there, and is counted; #1449), and nothing went
     /// where it cannot go, 1 when one did, 2 when the scene has no collider. What cannot be: a ball of a ring gone
     /// through the ground; <b>a ball let go over a prop gone</b> (through a roof to the kill plane, with or without a
     /// ground under it: it was let go over the prop's middle) <b>or sunk in its own prop</b> (its centre inside the box
@@ -267,6 +268,20 @@ namespace Testbed.Diagnostics
             return false;
         }
 
+        //Whether a ball at a point lies against any box or cylinder of the scene, as one let go over a prop lies against its own
+        private static bool AgainstAProp(SolidBox[] boxes, SolidCylinder[] cylinders, Vector3 point)
+        {
+            float radius = BallsConstraintsBuilder.BALL_RADIUS;
+
+            foreach (SolidBox box in boxes)
+                if (MathF.Abs(Off(box, point) - radius) <= ALLOWANCE) return true;
+
+            foreach (SolidCylinder cylinder in cylinders)
+                if (MathF.Abs(Off(cylinder, point) - radius) <= ALLOWANCE) return true;
+
+            return false;
+        }
+
         /// <summary>
         /// A slope a ball should not stop on, in degrees: the ground lets a ball that has stopped go on any slope over
         /// about 4.8° (<see cref="SceneColliders.ROLLING_RESISTANCE"/>), so one at rest on ground steeper than this is held
@@ -345,7 +360,7 @@ namespace Testbed.Diagnostics
             Array.Fill(lowest, float.MaxValue);
             Array.Fill(highest, float.MinValue);
 
-            int rings = 0, off = 0, through = 0, moving = 0, under = 0;
+            int rings = 0, off = 0, through = 0, moving = 0, under = 0, propped = 0;
             float worst = 0f;
             System.Numerics.Vector3 worstAt = default;
 
@@ -415,6 +430,13 @@ namespace Testbed.Diagnostics
                         }
                         if (MathF.Abs(clearance) <= ALLOWANCE) break;
 
+                        //Come to lie on a prop, which holds it over the ground: under the ground nothing excuses it
+                        if (clearance > 0f && AgainstAProp(boxes, cylinders, at.ToXna()))
+                        {
+                            propped++;
+                            break;
+                        }
+
                         off++;
                         if (MathF.Abs(clearance) > MathF.Abs(worst))
                         {
@@ -470,6 +492,8 @@ namespace Testbed.Diagnostics
             if (resting > 0)
                 Console.WriteLine(FormattableString.Invariant(
                     $"[collidercheck]   at rest: {resting} of the rings' balls, {restingSteep} on ground steeper than {STEEP_DEGREES:0}°, the steepest {steepest:0.0}° at ({steepestAt.X:0.0}, {steepestAt.Z:0.0})"));
+
+            if (propped > 0) Console.WriteLine($"[collidercheck]   on a prop: {propped} of the rings' balls");
 
             string[] names = { "boxes", "cylinders" };
             int lost = 0, sunk = 0;
