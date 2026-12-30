@@ -20,6 +20,16 @@ Pravidla:
 
 ---
 
+## 2026-12-30 — #1447 Tropy: naplavené dřevo leží na písku a ve vodě pod hladinou — desktop (RDT-PC), Claude Code
+
+- Na mainu (`cd9397cd`), issue zavřené s důkazy. Ve 200 osázeních viselo 707 z 4 040 kusů víc než 0,05 nad pískem (nejhorší 0,68, kus je silný 0,60); po opravě žádný. Zblízka to bylo vidět jasně, z herního pohledu skoro ne.
+- Pravidlo pokládání je v jedné kopii, `GroundSettling.LayAlong` (Les, Polární záře, Tropy). Palmy, kameny a tráva se nehnuly.
+- Revize našla, že kus ležící ve vodě se maloval celý přes hladinu. Dřevo se teď kreslí před lagunou (`TropicalBackdrop.DrawDriftwood`).
+- ⚠ Laguna nepíše hloubku: co v ní stojí a kreslí se po ní, je celé přes vodu. Položit věc na dno nestačí, rozhoduje i pořadí kreslení.
+- ⚠ Výchozí osázení bylo mírnější než tři čtvrtiny ostatních; 200 osázení se změří za 6 s.
+- Tropy nepoužívá žádný level: hra je ukáže přes `levelfile=` s kopií levelu a `"scene": "tropical"`.
+- Zbývá: mechové kameny u vody mají stejnou chybu pořadí (#1448). Dřevo dál nevrhá stín. V pohybu neviděno.
+
 ## 2026-12-30 — #1446 Volcano: listnáče u vesnice a řeky od Medium — desktop (RDT-PC), Claude Code
 
 - Na mainu (`f1259102`), issue zavřené s důkazy: 170 listnáčů (40 ve vesnici, 130 u řeky) se kreslí od Medium, stejné modely i místa jako na High. Low, High a Ultra beze změny (High 0 pixelů).
