@@ -20,6 +20,16 @@ Pravidla:
 
 ---
 
+## 2026-12-30 — #1454 Louka, Hory a čtyři valy: kameny leží ve svahu celým okrajem v zemi — desktop (RDT-PC), Claude Code
+
+- Na mainu (`cd6edcad`). Kameny Louky (balvany, potok, jezírko, val) a všech pěti valů `IslandBermPlanting` (Hory, Les, Mars, Outback, Tropický ostrov) usazuje `GroundSettling.SeatStone`. 200 osázení: žádný okraj nad zemí (dřív až 1,14), nic nezmizelo, místa, natočení i šířky stejné. Extras opravené zároveň.
+- Čeká na oko (`verdict-eye`, stránka „Verdikty 30. 12.“): kameny na příkrém břehu jezírka leží až o 58° šikmo a část je vyšší.
+- ⚠ Záplata potoka a jezírka s dálkou hrubne: okraj se drží pod jejím nejnižším a viditelná část nad nejvyšším tvarem ze všech vzdáleností (`DrawnFromAnywhere`, `PATCH_RANGES`).
+- ⚠ `Acacia.fx` kreslí i nerovnoměrně zvětšené věci (kužely Vulkánu, polární závěje, kořeny): normála jde přes `CofactorNormal.fxh`.
+- ⚠ Cenu stavby scény měřit studenou v novém procesu (Louka +85 ms, Hory +29 ms).
+- `new MeadowScatter(null, …)` jde postavit bez grafické karty (`SeatedStonesTests`).
+- Otevřené: míče se z nakloněných kamenů skutálejí, ve hře neposouzeno.
+
 ## 2026-12-30 — #1451 #1452 Jeskyně: konce krápníků, sloupů a stalagmitů ve skále — desktop (RDT-PC), Claude Code
 
 - Na mainu (`a3734990`). Kořeny krápníků, hlavy sloupů a paty stalagmitů pokračují do skály, dokud v ní není celý koncový kruh, na síti každé kvality (`CavernChamber.SeatFormations`, `CavernDrawnRock`). Ve 200 jeskyních trčelo o víc než 0,5 celkem 667 z 1 000 hlav; teď nic. 195 stalagmitů nad nekresleným dnem je pryč. Zbytek jeskyně je bit po bitu stejný.
