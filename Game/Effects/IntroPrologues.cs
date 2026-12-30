@@ -30,7 +30,7 @@ namespace BS3D.Effects
     /// mirror, and judged by the shader's own march (#1119).</param>
     /// <param name="SunSeen">How much of the sun a lens will see past the clouds that many seconds from now, 0 to 1
     /// (<see cref="CloudVolumes.SunSeenAhead"/>), or null where no sun's shafts are drawn: the mountains fly their summit against
-    /// the sun only where it is seen (#1442).</param>
+    /// the sun only where it is seen (#1442), and the savanna its acacia (#1435).</param>
     internal sealed record IntroContext(SceneRenderer Renderer, City City, CityRooftops Rooftops, ForestScatterRenderer ForestScatter,
         ForestScatterRenderer AuroraScatter, Vector3? SunDirection, float WallClock, Func<float> Clock,
         Vector3 GamePosition, Vector3 GameTarget, CityReflectionField CityReflections, Func<Vector3, float, float> SunSeen);
@@ -97,7 +97,8 @@ namespace BS3D.Effects
                     //#1406: its butterflies and bees from near only where they are drawn; elsewhere the same place is the pond's
                     renderer?.MeadowDrawsInsects == true ? renderer.CueMeadowInsects : null),
                 //#1108: and the savanna, its grass home (SavannaLanding)
-                SceneKind.Savanna => SavannaIntroShots.Build(renderer, context.GamePosition, context.GameTarget, fieldOfView, random),
+                SceneKind.Savanna => SavannaIntroShots.Build(renderer, context.GamePosition, context.GameTarget, fieldOfView,
+                    context.SunDirection, context.SunSeen, random),
                 SceneKind.Forest => ForestIntroShots.Build(context.ForestScatter,
                     renderer?.GetSceneConfig(SceneKind.Forest) as ForestSceneConfig, renderer?.ForestLamps, renderer?.FineMeshes ?? false,
                     fieldOfView, random),

@@ -261,8 +261,10 @@ The same from Low to Ultra: the sea and its foam, the water in the funnel, the r
 | mounds of earth at the trees | no | no | yes | yes | yes | `SavannaScatter` (`detailOnly`) |
 | grass surface | one colour | no tufts or strokes | full, faint strokes | full | full | `SavannaBackdrop.SelectSavannaTechnique` |
 | paths and burnt ground | no | yes | yes | yes | yes | `Savanna.fx` (`SavannaField`) |
+| the sun's shafts past the cluster and the crowns | no | no | no | yes (not on a phone) | yes | `SavannaBackdrop.DrawsShafts` |
+| **INTRO:** the acacia seen against the sun | no scene shots play | from any side | from any side | yes, with no cloud before the sun (not on a phone) | as High | `BS3DGame.SunSeenAhead` |
 
-The same on every tier: palms, termite mounds, boulders, rocks and fallen trunks (the heavy models as simple shapes on Potato).
+The same on every tier: where the sun stands, on the cluster's edge as a level opens; palms, termite mounds, boulders, rocks and fallen trunks (the heavy models as simple shapes on Potato).
 
 ### City
 

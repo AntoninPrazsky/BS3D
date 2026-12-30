@@ -282,7 +282,7 @@
         //read a sun off at all (SkyLightRig.DOMELESS_SUN_DIRECTION), unless they state a sun of their own (the Moon, the Big Top).
         //
         //A scene can stand a sun of its own under the dome it brings, height and bearing (StatedSun: the meadow's, the
-        //desert's and the mountains'): what lights a scene is SunOver, never this table read directly.
+        //desert's, the mountains' and the savanna's): what lights a scene is SunOver, never this table read directly.
         private static readonly (float Elevation, float Azimuth)[] SUNS =
         {
             (48f,   40f), //1  clear day: warm sand horizon under a deep blue zenith. The meadow stands it lower (SunOver)
@@ -300,7 +300,8 @@
             (55f,  -70f), //11 bright day: cyan sky over a sandy horizon
             (10f,  -35f), //12 rose-purple dusk
             (13f,  135f), //13 teal-grey horizon into indigo: cool twilight
-            (30f,   95f), //14 a clear savanna afternoon (#681): gold sun under a blue sky
+            (30f,   95f), //14 a clear savanna afternoon (#681): gold sun under a blue sky. The savanna stands it
+                          //   lower, on the cluster's edge (SunOver)
             (11f,  -55f), //15 the forest's late twilight (#1165): a pale skyline strip under a blue-grey sky, a slate zenith
             ( 4f,  180f), //16 near-black zenith over a cream lit horizon: the sun going down dead ahead
             (42f,   25f), //17 cream horizon, pale teal day

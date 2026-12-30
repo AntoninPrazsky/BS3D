@@ -144,6 +144,16 @@ namespace Prazsky.Core.Render
         /// <summary>The ring of campfires: their point lights and their visible flame billboards.</summary>
         public CampfireConfig Campfire { get; set; } = new();
 
+        /// <summary>
+        /// The sun's shafts past the cluster, the island and the crowns on a desktop's High and Ultra (#1435,
+        /// <see cref="SunShafts"/>): light in the dust of a dry afternoon, a pale straw gold where the meadow's is a deeper one
+        /// and the desert's amber. As much light over open sky as over anything, because the wall of balls a level opens on lets
+        /// none through itself and the shafts stand round it, in the sky and in the glass above. A quarter of the meadow's
+        /// strength: once the wall has holes the light falls on the balls behind them, and at 0.6 that is about what the
+        /// desert's puts on the same balls.
+        /// </summary>
+        public SunShaftConfig Shafts { get; set; } = new() { Strength = 0.6f, Tint = new(1f, 0.8f, 0.48f), Focus = 5f, SkyShare = 1f };
+
         /// <summary>The shared flock of birds circling overhead.</summary>
         public BirdsConfig Birds { get; set; } = new();
     }

@@ -106,8 +106,8 @@ namespace Prazsky.Core.Render
         public virtual void DrawRefraction(in SceneFrame frame, PostProcessPipeline pipeline) { }
 
         /// <summary>The sun's shafts this frame has (<see cref="SceneRenderer.SunShaftsFor"/>), pointed for its lens, or null:
-        /// the meadow's, the desert's and the mountains' on High and Ultra (#1340). <paramref name="sunlight"/> is how much of the sun's beam the clouds let
-        /// through to the lens. None by default.</summary>
+        /// the meadow's, the desert's, the mountains' and the savanna's on High and Ultra (#1340).
+        /// <paramref name="sunlight"/> is how much of the sun's beam the clouds let through to the lens. None by default.</summary>
         public virtual SunShafts SunShaftsFor(in SceneFrame frame, float sunlight) => null;
 
         /// <summary>

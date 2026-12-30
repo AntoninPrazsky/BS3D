@@ -117,6 +117,9 @@ namespace Prazsky.Core.Render
         private readonly Vector3[] _savannaLightColor = new Vector3[MAX_SCENE_LIGHTS];
         private readonly float[] _savannaLightRange = new float[MAX_SCENE_LIGHTS];
 
+        //The sun's shafts (#1435), null on a phone (GraphicsSupport.SunShafts)
+        private readonly SunShafts _shafts;
+
         //The savanna's campfire: a real point light that warms the grass, the island and the balls near it
         //(set on the savanna effect here and on the instanced effect by the Testbed), plus the visible flame
         //billboard below. It sits on the ground just off the island. Position/colour are public so the Testbed
@@ -207,6 +210,9 @@ namespace Prazsky.Core.Render
                 _flameNoise.SetData(ProxyVolumes.GradientNoiseTexels(FLAME_NOISE_PERIOD, FLAME_NOISE_TEXELS_PER_UNIT, FLAME_NOISE_SEED));
                 _flameEffect.Parameters["FlameNoiseVolume"].SetValue(_flameNoise);
             }
+
+            if (GraphicsSupport.SunShafts)
+                _shafts = new SunShafts(_graphicsDevice, content.Load<Effect>("Shaders/SunShafts"), _savannaConfig.Shafts);
         }
 
         /// <inheritdoc/>
@@ -890,6 +896,17 @@ namespace Prazsky.Core.Render
             _graphicsDevice.DrawIndexedPrimitives(PrimitiveType.TriangleList, 0, 0, triangles);
         }
 
+        /// <summary>The sun's shafts past whatever stands before it (#1435): the cluster, a crown, the island, the gun. A desktop's
+        /// High and Ultra; nothing here is drawn for them.</summary>
+        public override SunShafts SunShaftsFor(in SceneFrame frame, float sunlight) =>
+            DrawsShafts && _shafts.Aim(frame, sunlight) ? _shafts : null;
+
+        private bool DrawsShafts => _shafts != null && Services.FineMeshes;
+
+        /// <summary>The disc is the heaps' to hide here, as over the mountains: what the lens sees of it past them and what the
+        /// deck they stand on lets through disagree at about a third of the moments (<c>SavannaSunTests</c>).</summary>
+        public override bool ShaftsPassTheHeaps => true;
+
         /// <inheritdoc/>
         public override bool TryGetViewpoint(float bearing, out SceneViewpoint viewpoint)
         {
@@ -1026,6 +1043,7 @@ namespace Prazsky.Core.Render
             _sparkVertexBuffer?.Dispose();
             _sparkIndexBuffer?.Dispose();
             _trailWarp?.Dispose();
+            _shafts?.Dispose();
         }
     }
 }

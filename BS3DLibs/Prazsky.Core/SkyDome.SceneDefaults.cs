@@ -96,6 +96,14 @@ namespace Prazsky.Core
         //tip from the intro's lens, which flies its shot of it against this sun (MountainIntroShots.Summit).
         private const float MOUNTAIN_SUN_ELEVATION = 17f, MOUNTAIN_SUN_AZIMUTH = 180f;
 
+        //The savanna's own (#1435): as low as those two and thirteen degrees aside, on the left edge of the cluster a level opens
+        //on. ⚠ Not behind it: the plain's ten clusters are flat walls with no gap, some 30 degrees across from the opening lens,
+        //and a sun on 180 is behind one whole: no disc and no light past the balls until the wall is shot through, only a faint
+        //fan in the glass above. On the edge the balls cut the disc and the light comes past them (SavannaSunTests). Not the plain's trees either: they are
+        //planted anew every launch, and none stands over the skyline there for certain. On the dome's own bearing, 95, the sun
+        //is off the frame.
+        private const float SAVANNA_SUN_ELEVATION = 17f, SAVANNA_SUN_AZIMUTH = 193f;
+
         /// <summary>
         /// The dome a scene brings with it, or 0 when it states none and keeps whatever dome is up (#595).
         /// <para>
@@ -152,6 +160,7 @@ namespace Prazsky.Core
             SceneKind.Meadow => (MEADOW_SUN_ELEVATION, SUNS[MEADOW_DOME - 1].Azimuth),
             SceneKind.Desert => (DESERT_SUN_ELEVATION, DESERT_SUN_AZIMUTH),
             SceneKind.Mountain => (MOUNTAIN_SUN_ELEVATION, MOUNTAIN_SUN_AZIMUTH),
+            SceneKind.Savanna => (SAVANNA_SUN_ELEVATION, SAVANNA_SUN_AZIMUTH),
             _ => null,
         };
 
