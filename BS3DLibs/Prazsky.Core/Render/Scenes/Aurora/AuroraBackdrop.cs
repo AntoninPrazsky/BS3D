@@ -124,10 +124,10 @@ namespace Prazsky.Core.Render
             Services.AcquireGridMesh(FINE_GRID_N, FINE_EXTENT, out _fineVertices, out _fineIndices, out _fineIndexCount, nearFirst: true);
             Services.AcquireGridMesh(COARSE_GRID_N, COARSE_EXTENT, out _coarseVertices, out _coarseIndices, out _coarseIndexCount);
 
-            //The wood stands on the snow before its own drifts (AuroraBase); the drifts are then baked round where it stands
+            //The wood stands on the snow before its own drifts (AuroraBase); the drifts are then baked round where it stands, and
+            //its boulders seated in the snow with them
             AuroraSceneConfig config = _config;
-            _planting = Plant(ForestScatterRenderer.DEFAULT_SEED + Services.SeedOffset, config);
-            _mounds = AuroraMoundMap.Bake(_planting, config);
+            _planting = Plant(ForestScatterRenderer.DEFAULT_SEED + Services.SeedOffset, config, out _mounds);
             _moundTexture = new Texture2D(_graphicsDevice, AuroraMoundMap.SIZE, AuroraMoundMap.SIZE, false, SurfaceFormat.HalfVector4);
             _moundTexture.SetData(_mounds.Texels);
 
@@ -208,12 +208,36 @@ namespace Prazsky.Core.Render
         /// The aurora's wood (#1445), the one planting its backdrop draws and a test reads: planted on the snow before its own drifts
         /// (<c>TerrainMirror.AuroraBase</c>), its logs laid along that snow as it is drawn (<see cref="LowestDrawn"/>). The mounds baked
         /// round the planting afterwards only raise the snow, so a log one of them reaches lies in it and none hangs over it.
+        /// The boulders are seated last (#1453, <see cref="ForestScatter.SeatRocks"/>), in the snow with the mounds: a tail can stand higher than a
+        /// boulder, which has to show over it. The mounds are of the spruces and the snags alone, so seating a boulder moves none of them.
         /// </summary>
-        internal static ForestScatter Plant(int seed, AuroraSceneConfig config)
+        /// <param name="mounds">The drifts round it, baked here since the boulders are seated in them.</param>
+        internal static ForestScatter Plant(int seed, AuroraSceneConfig config, out AuroraMoundMap mounds)
         {
             float Snow(float x, float z) => TerrainMirror.AuroraBase(x, z, config);
-            return ForestScatterRenderer.Plant(seed, config.Terrain, Snow, (x, z) => LowestDrawn(Snow, x, z));
+            ForestScatter planting = ForestScatterRenderer.Plant(seed, config.Terrain, Snow, (x, z) => LowestDrawn(Snow, x, z));
+            AuroraMoundMap drifts = mounds = AuroraMoundMap.Bake(planting, config);
+
+            //A boulder is held against the few vertices of the grids under it over and over: each is worked out once
+            var known = new Dictionary<(float, float), float>();
+            float Drifted(float x, float z)
+            {
+                if (!known.TryGetValue((x, z), out float y)) known[(x, z)] = y = TerrainMirror.Aurora(x, z, config, drifts);
+                return y;
+            }
+            planting.SeatRocks(v => ForestScatterRenderer.RockSurface(config.Terrain.Rocks, v), ROCK_SHOWS,
+                (x, z) => LowestDrawn(Drifted, x, z), (x, z) => HighestDrawn(Drifted, x, z));
+            return planting;
         }
+
+        /// <inheritdoc cref="Plant(int, AuroraSceneConfig, out AuroraMoundMap)"/>
+        internal static ForestScatter Plant(int seed, AuroraSceneConfig config) => Plant(seed, config, out _);
+
+        /// <summary>
+        /// What every boulder shows over the snow at the least (#1453), before the snow heaped at its foot: what all but one boulder in twenty
+        /// showed as they were planted, by the height at their middles.
+        /// </summary>
+        internal const float ROCK_SHOWS = 0.25f;
 
         /// <summary>
         /// The lowest the snow of <paramref name="height"/> is drawn at a point for a lens within <see cref="LENS_REACH"/> of the middle:
@@ -225,8 +249,18 @@ namespace Prazsky.Core.Render
         internal static float LowestDrawn(Func<float, float, float> height, float x, float z)
         {
             float fine = OnFineGrid(height, x, z);
-            return MathF.Max(MathF.Abs(x), MathF.Abs(z)) < FINE_EXTENT * 0.5f - LENS_REACH ? fine : MathF.Min(fine, OnCoarseGrid(height, x, z));
+            return AlwaysFine(x, z) ? fine : MathF.Min(fine, OnCoarseGrid(height, x, z));
         }
+
+        /// <summary>The highest it is drawn there for the same lenses: what a boulder has to show over (<see cref="ROCK_SHOWS"/>).</summary>
+        internal static float HighestDrawn(Func<float, float, float> height, float x, float z)
+        {
+            float fine = OnFineGrid(height, x, z);
+            return AlwaysFine(x, z) ? fine : MathF.Max(fine, OnCoarseGrid(height, x, z));
+        }
+
+        //Whether every lens within LENS_REACH of the middle sees the fine grid at a point
+        private static bool AlwaysFine(float x, float z) => MathF.Max(MathF.Abs(x), MathF.Abs(z)) < FINE_EXTENT * 0.5f - LENS_REACH;
 
         /// <summary>The snow of <paramref name="height"/> at a point as the fine grid's triangles draw it: what a lens within half
         /// the grid's extent of the point, in X and in Z, sees.</summary>

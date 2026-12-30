@@ -326,6 +326,31 @@ namespace Prazsky.Core.Render
             }
         }
 
+        /// <summary>
+        /// Seats every boulder, at whatever tier it is drawn, in the ground under it by <see cref="GroundSettling.SeatStone"/>
+        /// (#1453): it keeps its spot, its turn and its size. No roll is drawn, so nothing else of the planting moves. ⚠ Before
+        /// anything else reads the boulders, as <see cref="LayLogs"/>. The aurora's only: the daytime forest's boulders stand as they are planted, since
+        /// High draws them as other stones (<see cref="ForestDressing"/>) and its lamps are placed by them.
+        /// </summary>
+        /// <param name="stone">A variant's own points at scale 1 (<see cref="ForestScatterRenderer.RockSurface"/>).</param>
+        /// <param name="least">What a boulder shows over the ground at the least, in world units.</param>
+        /// <param name="lowest">The ground as it is drawn, the lowest it is at a point.</param>
+        /// <param name="highest">The highest it is drawn there: another height only where two grids can draw one point.</param>
+        internal void SeatRocks(Func<int, Vector3[]> stone, float least, Func<float, float, float> lowest, Func<float, float, float> highest)
+        {
+            for (int v = 0; v < FineRocks.Length; v++)
+            {
+                Vector3[] points = stone(v);
+                for (int i = 0; i < FineRocks[v].Length; i++)
+                {
+                    FineRocks[v][i] = new ModelInstance(GroundSettling.SeatStone(FineRocks[v][i].World, points, least, lowest, highest), FineRocks[v][i].Custom);
+
+                    //The same boulder in both arrays, as a log is (LayLogs)
+                    if (i < Rocks[v].Length) Rocks[v][i] = FineRocks[v][i];
+                }
+            }
+        }
+
         private static ModelInstance[] Without(ModelInstance[] bucket, HashSet<int> gone)
         {
             var kept = new List<ModelInstance>(bucket.Length);

@@ -134,6 +134,13 @@ namespace Prazsky.Core.Render
         /// </summary>
         public static readonly Vector2[] ROCK_SHAPES = { new(1f, 1f), new(1.25f, 0.7f), new(0.8f, 1.5f) };
 
+        /// <summary>Where each boulder starts in the lathe's wobble (<see cref="RockMesh"/>), indexed as <see cref="ROCK_SHAPES"/>.</summary>
+        private static readonly float[] ROCK_PHASES = { 0f, 2.1f, 4.2f };
+
+        /// <summary>Boulder <paramref name="variant"/>'s own points at scale 1 (<see cref="RockMesh.Surface"/>), as its mesh is built.</summary>
+        internal static Vector3[] RockSurface(ForestRockConfig rocks, int variant) =>
+            RockMesh.Surface(rocks.Radius * ROCK_SHAPES[variant].X, rocks.Height * ROCK_SHAPES[variant].Y, irregularityPhase: ROCK_PHASES[variant]);
+
         /// <summary>The two stumps' proportions against <see cref="ForestStumpConfig.Radius"/> and <c>Height</c> (X radius, Y height).</summary>
         public static readonly Vector2[] STUMP_SHAPES = { new(1f, 1f), new(1.3f, 0.55f) };
 
@@ -156,7 +163,7 @@ namespace Prazsky.Core.Render
         /// are laid along the floor as its grid draws it (<see cref="ForestScatter.LayLogs"/>, #1439).
         /// </summary>
         /// <param name="drawnFloor">The floor as the scene's own grid draws it; null for the daytime forest's grid over
-        /// <paramref name="terrainHeight"/>. The aurora's is its own (<see cref="AuroraBackdrop.Plant"/>, #1445).</param>
+        /// <paramref name="terrainHeight"/>. The aurora's is its own (<see cref="AuroraBackdrop.Plant(int, AuroraSceneConfig)"/>, #1445).</param>
         public static ForestScatter Plant(int seed, ForestSceneConfig config, Func<float, float, float> terrainHeight,
             Func<float, float, float> drawnFloor = null)
         {
@@ -696,17 +703,15 @@ namespace Prazsky.Core.Render
 
             _broadleafMeshes = Array.ConvertAll(BROADLEAF_SHAPES, variant => NewBroadleaf(trees, variant));
 
-            _rockMeshes = new[]
-            {
-                new RockMesh(_device, config.Rocks.Radius * ROCK_SHAPES[0].X, config.Rocks.Height * ROCK_SHAPES[0].Y),
-                new RockMesh(_device, config.Rocks.Radius * ROCK_SHAPES[1].X, config.Rocks.Height * ROCK_SHAPES[1].Y, irregularityPhase: 2.1f),
-                new RockMesh(_device, config.Rocks.Radius * ROCK_SHAPES[2].X, config.Rocks.Height * ROCK_SHAPES[2].Y, irregularityPhase: 4.2f)
-            };
+            _rockMeshes = new RockMesh[ROCK_SHAPES.Length];
+            for (int v = 0; v < _rockMeshes.Length; v++)
+                _rockMeshes[v] = new RockMesh(_device, config.Rocks.Radius * ROCK_SHAPES[v].X, config.Rocks.Height * ROCK_SHAPES[v].Y,
+                    irregularityPhase: ROCK_PHASES[v]);
 
             _stumpMeshes = new[]
             {
-                new StumpMesh(_device, config.Stumps.Radius * STUMP_SHAPES[0].X, config.Stumps.Height * STUMP_SHAPES[0].Y),
-                new StumpMesh(_device, config.Stumps.Radius * STUMP_SHAPES[1].X, config.Stumps.Height * STUMP_SHAPES[1].Y, irregularityPhase: 3.3f)
+                new StumpMesh(_device, config.Stumps.Radius * STUMP_SHAPES[0].X, config.Stumps.Height * STUMP_SHAPES[0].Y, foot: config.Stumps.Foot),
+                new StumpMesh(_device, config.Stumps.Radius * STUMP_SHAPES[1].X, config.Stumps.Height * STUMP_SHAPES[1].Y, irregularityPhase: 3.3f, foot: config.Stumps.Foot)
             };
 
             //Three snags and two logs: a snag is one bent trunk and its stubs, and it is the stubs' layout and
@@ -1011,10 +1016,13 @@ namespace Prazsky.Core.Render
         private ForestPasses _passes;
 
         /// <summary>Whether a mesh whose bounds at scale 1 are <paramref name="local"/>, placed by <paramref name="world"/> (a
-        /// uniform scale, a rotation and a translation, as every planting is), can put anything inside <paramref name="frustum"/>.</summary>
+        /// scale, a rotation and a translation), can put anything inside <paramref name="frustum"/>. The scale is one for every axis
+        /// but on a boulder grown taller where it stands (<see cref="GroundSettling.SeatStone"/>), whose own Y is the longer: the
+        /// sphere takes the larger of the two.</summary>
         internal static bool Meets(BoundingFrustum frustum, BoundingSphere local, in Matrix world)
         {
-            float scale = MathF.Sqrt(world.M11 * world.M11 + world.M12 * world.M12 + world.M13 * world.M13);
+            float scale = MathF.Sqrt(MathF.Max(world.M11 * world.M11 + world.M12 * world.M12 + world.M13 * world.M13,
+                world.M21 * world.M21 + world.M22 * world.M22 + world.M23 * world.M23));
             var sphere = new BoundingSphere(Vector3.Transform(local.Center, world), local.Radius * scale);
             return frustum.Contains(sphere) != ContainmentType.Disjoint;
         }
