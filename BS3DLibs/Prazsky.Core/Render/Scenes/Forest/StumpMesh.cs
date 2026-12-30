@@ -20,15 +20,41 @@ namespace Prazsky.Core.Render
         public int PrimitiveCount => _lathe.PrimitiveCount;
         public BoundingSphere BoundingSphere => _lathe.BoundingSphere;
 
-        /// <param name="graphicsDevice">The device the buffers are created on.</param>
-        /// <param name="radius">Radius at the base (the top is narrower — a stump flares at the roots).</param>
-        /// <param name="height">Height of the cut stump.</param>
-        /// <param name="segments">Facets around the axis.</param>
-        /// <param name="irregularityPhase">Offsets the wobble pattern, so two stumps of different
+        //Facets around the axis
+        private const int SEGMENTS = 10;
+
+        /// <summary>What a stump is built from: the one description its mesh and its <see cref="Rim"/> are both made of.</summary>
+        /// <param name="Radius">Radius at the base (the top is narrower — a stump flares at the roots).</param>
+        /// <param name="Height">Height of the cut stump.</param>
+        /// <param name="IrregularityPhase">Offsets the wobble pattern, so two stumps of different
         /// proportions do not undulate identically — see <see cref="LatheMesh"/>.</param>
-        public StumpMesh(GraphicsDevice graphicsDevice, float radius, float height, int segments = 10,
-            float irregularityPhase = 0f)
+        /// <param name="Foot">How far the bark goes on down under y = 0 before it is closed with a floor: 0 for a stump on level
+        /// ground. A stump stands upright on a slope, so without a foot its downhill rim is a black edge over the ground.</param>
+        internal readonly record struct Shape(float Radius, float Height, float IrregularityPhase, float Foot);
+
+        /// <param name="graphicsDevice">The device the buffers are created on.</param>
+        /// <param name="shape">The stump to build.</param>
+        internal StumpMesh(GraphicsDevice graphicsDevice, Shape shape) =>
+            _lathe = new LatheMesh(graphicsDevice, Profile(shape), SEGMENTS, irregularityAmplitude: Wobble(shape),
+                irregularityPhase: shape.IrregularityPhase);
+
+        /// <summary>The lowest ring of the stump <paramref name="shape"/> builds, in order round it, with no mesh and no device: the
+        /// edge of its flat underside, which has to be in the ground.</summary>
+        internal static Vector3[] Rim(Shape shape)
         {
+            List<LathePoint> profile = Profile(shape);
+            Vector3[,] rings = LatheMesh.RingPositions(profile, SEGMENTS, Wobble(shape), shape.IrregularityPhase);
+            var rim = new Vector3[SEGMENTS];
+            for (int s = 0; s < SEGMENTS; s++) rim[s] = rings[profile.Count - 2, s];
+            return rim;
+        }
+
+        //Less irregular than a rock: bark is rough, but the trunk is still a trunk.
+        private static float Wobble(Shape shape) => shape.Radius * 0.10f;
+
+        private static List<LathePoint> Profile(Shape shape)
+        {
+            (float radius, float height, _, float foot) = shape;
             float topRadius = radius * 0.78f;
             float heartwoodY = height * 0.94f;
 
@@ -36,19 +62,15 @@ namespace Prazsky.Core.Render
             //to the bark rim, then down the irregular bark flank to the ground and in along the buried
             //underside — the top → outside → underside direction LatheMesh documents. The heartwood sits a
             //little below the bark rim, so the cut is not a knife-edge disc.
-            var profile = new List<LathePoint>
+            return new List<LathePoint>
             {
                 new(0f,                    heartwoodY, crease: true),
                 new(topRadius * 0.86f,     heartwoodY),                     //the sawn cut, facing the sky
                 new(topRadius,             height,  crease: true),          //bark rim, hard edge
                 new(radius,                height * 0.4f, wobble: 1f),
-                new(radius,                0f,      crease: true),          //hard arris at the ground
-                new(0f,                    0f)
+                new(radius,                -foot,   crease: true, wobble: foot > 0f ? 1f : 0f),   //hard arris at the ground, or the bark's own line on under it
+                new(0f,                    -foot)
             };
-
-            //Less irregular than a rock: bark is rough, but the trunk is still a trunk.
-            _lathe = new LatheMesh(graphicsDevice, profile, segments, irregularityAmplitude: radius * 0.10f,
-                irregularityPhase: irregularityPhase);
         }
 
         public void Dispose() => _lathe.Dispose();

@@ -1,5 +1,6 @@
 using Microsoft.Xna.Framework;
 using System;
+using System.Collections.Generic;
 
 namespace Prazsky.Core.Render
 {
@@ -15,7 +16,8 @@ namespace Prazsky.Core.Render
     /// <see cref="RestHeight"/> puts a solid with a flat underside where its whole underside rim is under the ground, whatever
     /// the slope and the lean it was given; <see cref="LayLog"/> lays a stick along the ground, pitched to the slope under it
     /// and sunk, instead of level at the height of its middle. <see cref="LayAlong"/> is the one that takes the log's own body, bend
-    /// and all, and the slope across it too: the forest's and the aurora's logs and the tropical beach's driftwood lie by it. Pure
+    /// and all, and the slope across it too: the forest's and the aurora's logs and the tropical beach's driftwood lie by it.
+    /// <see cref="SeatStone"/> seats a stone that must not go under with its rim: the aurora's boulders. Pure
     /// functions of a ground height, so a test holds them without a device.
     /// </para>
     /// </summary>
@@ -63,6 +65,134 @@ namespace Prazsky.Core.Render
                 perch = MathF.Max(perch, support(x + rim.X, z + rim.Z) - rim.Y);
             }
             return float.IsNegativeInfinity(perch) ? float.NaN : perch - embed;
+        }
+
+        //A seated stone's rim lies this far under the ground at the least, at the stone's scale 1: what the ground's own edges
+        //between the points asked can fall away by
+        private const float STONE_BURIAL = 0.03f;
+
+        //What a stone keeps of the lean it was planted with, over the slope: all of it where it can, less where it would show too little
+        private static readonly float[] STONE_LEANS = { 1f, 0.75f, 0.5f };
+
+        /// <summary>
+        /// Seats a stone with a flat underside on sloping ground (#1453), so that its whole rim is in the ground and the stone is
+        /// not: it keeps its spot, its turn and its width and is <b>tilted to the slope</b> under it, the lean it was planted with kept as a lean
+        /// from the slope's own normal, and only then let down until no part of its rim is over the ground. ⚠ Let down alone (<see cref="RestHeight"/>)
+        /// a wide stone goes under with its rim: of the aurora's 12,000 boulders in 200 plantings, 355 had nothing left over the snow.
+        /// <para>
+        /// It shows what it showed as it was planted, up to its own height (more than that was the gap under it), and
+        /// <paramref name="least"/> at the least. Where it would show less it is raised as far as its rim lets it, then
+        /// leans less, and what is still missing it is grown taller by where it stands, along its own axis alone. ⚠ Its own Y is then the longer of the
+        /// matrix's rows, so its size is read off the X row and its reach off both. The instanced shader lights it as the shape it is, however far it
+        /// is grown (<c>NormalToWorld</c>, by the matrix's cofactors); a shader that turns a normal by the matrix itself, as <c>Palm.fx</c> does, would not.
+        /// </para>
+        /// </summary>
+        /// <param name="planted">Where it was planted: a scale, a turn, a lean and a spot.</param>
+        /// <param name="stone">The stone's own points at scale 1, the rim of its flat underside at y = 0 among them in order round it
+        /// (<see cref="RockMesh.SurfacePoints"/>).</param>
+        /// <param name="least">What it shows over the ground at the least, in world units.</param>
+        /// <param name="lowest">The ground as it is drawn, the lowest it is at a point: what the rim lies under.</param>
+        /// <param name="highest">The highest it is drawn at a point: what the stone shows over. The same function where one grid draws the ground.</param>
+        internal static Matrix SeatStone(Matrix planted, IReadOnlyList<Vector3> stone, float least,
+            Func<float, float, float> lowest, Func<float, float, float> highest)
+        {
+            float scale = planted.Right.Length(), x = planted.M41, z = planted.M43;
+            var rim = new List<Vector3>();
+            float height = 0f, reach = 0f;
+            foreach (Vector3 point in stone)
+            {
+                height = MathF.Max(height, point.Y);
+                if (point.Y != 0f) continue;
+                rim.Add(point);
+                reach += point.Length();
+            }
+            reach *= scale / rim.Count;
+
+            //The slope of the plane that fits the ground under it best: over a ring at the rim and one half as wide, whose own sums
+            //are even all round, so each way's slope is asked by itself
+            float slopeX = 0f, slopeZ = 0f, weight = 0f;
+            for (int ring = 1; ring <= 2; ring++)
+                for (int k = 0; k < RIM_SAMPLES; k++)
+                {
+                    float around = MathHelper.TwoPi * k / RIM_SAMPLES;
+                    float dx = MathF.Cos(around) * reach * ring * 0.5f, dz = MathF.Sin(around) * reach * ring * 0.5f, y = lowest(x + dx, z + dz);
+                    slopeX += dx * y;
+                    slopeZ += dz * y;
+                    weight += dx * dx;
+                }
+            Matrix tilt = Turn(Vector3.Up, Vector3.Normalize(new Vector3(-slopeX / weight, 1f, -slopeZ / weight)));
+
+            Matrix turned = planted;
+            turned.Translation = Vector3.Zero;
+            Vector3 axis = Vector3.Normalize(planted.Up);
+            float shows = MathF.Max(least, MathF.Min(height * scale, Shows(planted, stone, highest)));
+
+            Matrix world = planted;
+            foreach (float kept in STONE_LEANS)
+            {
+                world = turned * Turn(axis, Vector3.Normalize(Vector3.Lerp(Vector3.Up, axis, kept))) * tilt;
+                float rest = RimRest(world, rim, x, z, lowest) - STONE_BURIAL * scale;
+                world.Translation = new Vector3(x, MathF.Min(planted.M42, rest), z);
+                float missing = shows - Shows(world, stone, highest);
+                if (missing <= 0f) return world;
+                world.M42 = MathF.Min(world.M42 + missing, rest);
+                if (Shows(world, stone, highest) >= shows - 1e-4f) return world;
+            }
+
+            //Taller by as little as it takes. The ground under its crown moves as it grows, so the height is searched for
+            Vector3 up = world.Up;
+            float under = 1f, over = 1.25f;
+            for (world.Up = up * over; over < STONE_TALLEST && Shows(world, stone, highest) < shows; world.Up = up * over)
+            {
+                under = over;
+                over *= 1.25f;
+            }
+            for (int step = 0; step < 10; step++)
+            {
+                float half = (under + over) * 0.5f;
+                world.Up = up * half;
+                if (Shows(world, stone, highest) < shows) under = half; else over = half;
+            }
+            world.Up = up * over;
+            return world;
+        }
+
+        //Where the search for a grown stone's height gives up, in its own heights: never met on the aurora's snow (2.7 is the most of 200 plantings)
+        private const float STONE_TALLEST = 8f;
+
+        /// <summary>How far over <paramref name="ground"/> a stone stands where it stands highest; below nought, all of it is under.</summary>
+        internal static float Shows(Matrix world, IReadOnlyList<Vector3> stone, Func<float, float, float> ground)
+        {
+            float shows = float.NegativeInfinity;
+            foreach (Vector3 point in stone)
+            {
+                Vector3 at = Vector3.Transform(point, world);
+                shows = MathF.Max(shows, at.Y - ground(at.X, at.Z));
+            }
+            return shows;
+        }
+
+        //The height a rim turned by <paramref name="turned"/> stands at with its highest part on the ground: its points and the middles
+        //of its sides, since a side is as long as a cell of the finest grid is wide
+        private static float RimRest(Matrix turned, List<Vector3> rim, float x, float z, Func<float, float, float> ground)
+        {
+            float rest = float.PositiveInfinity;
+            Vector3 last = Vector3.TransformNormal(rim[^1], turned);
+            foreach (Vector3 point in rim)
+            {
+                Vector3 at = Vector3.TransformNormal(point, turned), middle = (last + at) * 0.5f;
+                rest = MathF.Min(rest, MathF.Min(ground(x + at.X, z + at.Z) - at.Y, ground(x + middle.X, z + middle.Z) - middle.Y));
+                last = at;
+            }
+            return rest;
+        }
+
+        //The shortest turn from one direction to another, both of unit length
+        private static Matrix Turn(Vector3 from, Vector3 to)
+        {
+            Vector3 about = Vector3.Cross(from, to);
+            float sine = about.Length();
+            return sine < 1e-6f ? Matrix.Identity : Matrix.CreateFromAxisAngle(about / sine, MathF.Atan2(sine, Vector3.Dot(from, to)));
         }
 
         /// <summary>

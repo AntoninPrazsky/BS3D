@@ -115,10 +115,9 @@ namespace Prazsky.Core.Render
             float y = ground - (0.15f + lean * 0.9f) * scale;
 
             //Scale, then yaw about the axis, then lean the axis over, then translate: the mesh's base
-            //sits at Y=0, so translating by the terrain height plants it on the ground. The lean is a
-            //rotation, so it leaves the normals correct — a non-uniform scale would not (the shader
-            //transforms normals by the world matrix itself, with no inverse transpose), which is why the
-            //variety in proportions comes from the caller's mesh variants rather than from stretching.
+            //sits at Y=0, so translating by the terrain height plants it on the ground. One scale for every
+            //axis: the variety in proportions comes from the caller's mesh variants rather than from stretching,
+            //and what reads a planting's size takes it off the X row.
             return Matrix.CreateScale(scale)
                 * Matrix.CreateRotationY(yaw)
                 * Matrix.CreateFromAxisAngle(new Vector3(MathF.Cos(leanAzimuth), 0f, MathF.Sin(leanAzimuth)), lean)
@@ -322,6 +321,31 @@ namespace Prazsky.Core.Render
 
                     //A log every tier draws lies in both arrays at one index (Join): the same place in each, whichever is drawn
                     if (i < Logs[v].Length) Logs[v][i] = FineLogs[v][i];
+                }
+            }
+        }
+
+        /// <summary>
+        /// Seats every boulder, at whatever tier it is drawn, in the ground under it by <see cref="GroundSettling.SeatStone"/>
+        /// (#1453): it keeps its spot, its turn and its width. No roll is drawn, so nothing else of the planting moves. ⚠ Before
+        /// anything else reads the boulders, as <see cref="LayLogs"/>. The aurora's only: the daytime forest's boulders stand as they are planted, since
+        /// High draws them as other stones (<see cref="ForestDressing"/>) and its lamps are placed by them.
+        /// </summary>
+        /// <param name="stone">A variant's own points at scale 1 (<see cref="ForestScatterRenderer.RockSurface"/>).</param>
+        /// <param name="least">What a boulder shows over the ground at the least, in world units.</param>
+        /// <param name="lowest">The ground as it is drawn, the lowest it is at a point.</param>
+        /// <param name="highest">The highest it is drawn there: another height only where two grids can draw one point.</param>
+        internal void SeatRocks(Func<int, Vector3[]> stone, float least, Func<float, float, float> lowest, Func<float, float, float> highest)
+        {
+            for (int v = 0; v < FineRocks.Length; v++)
+            {
+                Vector3[] points = stone(v);
+                for (int i = 0; i < FineRocks[v].Length; i++)
+                {
+                    FineRocks[v][i] = new ModelInstance(GroundSettling.SeatStone(FineRocks[v][i].World, points, least, lowest, highest), FineRocks[v][i].Custom);
+
+                    //The same boulder in both arrays, as a log is (LayLogs)
+                    if (i < Rocks[v].Length) Rocks[v][i] = FineRocks[v][i];
                 }
             }
         }
