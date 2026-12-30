@@ -211,6 +211,19 @@ namespace BS3D.Tests
             tally.Close(_output, "the forest");
         }
 
+        /// <summary>A forest that plants High and Ultra no more boulders than Low shares one array between the tiers
+        /// (<see cref="ForestScatter.FineRocks"/>); the seat of Low's still leaves High's as they were planted.</summary>
+        [Fact]
+        public void TheSeatLeavesHighsBrokenStonesAloneInAForestThatPlantsNoMoreOfThem()
+        {
+            var forest = new ForestSceneConfig();
+            forest.Rocks.FineCount = 0;
+            (ForestScatter wood, ForestScatter rolled, _, _) = Wood(forest, 0);
+            Assert.Same(rolled.Rocks, rolled.FineRocks);
+            Assert.Equal(rolled.FineRocks, wood.FineRocks);
+            Assert.NotEqual(rolled.Rocks, wood.Rocks);
+        }
+
         /// <summary>Low's and Medium's stumps (#1456), which stand upright on whatever slope: the edge of the mesh's own underside is
         /// under the floor all round, by the foot its bark goes down on.</summary>
         [Fact]

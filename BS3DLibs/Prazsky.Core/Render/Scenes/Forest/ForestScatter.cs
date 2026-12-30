@@ -30,7 +30,7 @@ namespace Prazsky.Core.Render
         public ModelInstance[][] Broadleaves { get; }
 
         /// <summary>Boulders by mesh variant.</summary>
-        public ModelInstance[][] Rocks { get; }
+        public ModelInstance[][] Rocks { get; private set; }
 
         /// <summary>Cut stumps by mesh variant.</summary>
         public ModelInstance[][] Stumps { get; }
@@ -329,16 +329,20 @@ namespace Prazsky.Core.Render
         /// <summary>
         /// Seats every boulder that is drawn with a flat underside in the ground under it by <see cref="GroundSettling.SeatStone"/>
         /// (#1453): it keeps its spot, its turn and its width. No roll is drawn, so nothing else of the planting moves. ⚠ Before
-        /// anything else reads the boulders, as <see cref="LayLogs"/>.
+        /// anything that is to read them as they lie (the colliders, the passes, the culling); what is to read them as they were planted reads them
+        /// first, as the daytime forest's lamps do (<see cref="ForestBackdrop.Plant"/>).
         /// </summary>
         /// <param name="stone">A variant's own points at scale 1 (<see cref="ForestScatterRenderer.RockSurface"/>).</param>
         /// <param name="least">What a boulder shows over the ground at the least, in world units.</param>
         /// <param name="lowest">The ground as it is drawn, the lowest it is at a point.</param>
         /// <param name="highest">The highest it is drawn there: another height only where two grids can draw one point.</param>
         /// <param name="fine">Whether High's and Ultra's are those boulders too, as in the aurora. Not in the daytime forest, which
-        /// draws them as broken stones closed all round (<see cref="ForestDressing"/>): <see cref="FineRocks"/> stay as they were planted.</param>
+        /// draws them as broken stones closed all round (<see cref="ForestDressing"/>): <see cref="FineRocks"/> stay as they were planted, also
+        /// where the config plants no more of them and the two were one array.</param>
         internal void SeatRocks(Func<int, Vector3[]> stone, float least, Func<float, float, float> lowest, Func<float, float, float> highest, bool fine)
         {
+            if (!fine && ReferenceEquals(Rocks, FineRocks)) Rocks = Array.ConvertAll(Rocks, bucket => (ModelInstance[])bucket.Clone());
+
             for (int v = 0; v < FineRocks.Length; v++)
             {
                 Vector3[] points = stone(v);
