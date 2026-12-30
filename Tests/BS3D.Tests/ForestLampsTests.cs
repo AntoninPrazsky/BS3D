@@ -50,9 +50,8 @@ namespace BS3D.Tests
         private static readonly Lazy<(int Roll, ForestScatter Planting, ForestLampLayout Layout)[]> Planned = new(() =>
             ROLLS.AsParallel().AsOrdered().Select(roll =>
             {
-                ForestScatter planting = ForestScatterRenderer.Plant(ForestScatterRenderer.DEFAULT_SEED + roll, Forest,
-                    (x, z) => TerrainMirror.Forest(x, z, Forest));
-                return (roll, planting, ForestLampLayout.Plan(Forest, planting));
+                ForestScatter planting = ForestBackdrop.Plant(ForestScatterRenderer.DEFAULT_SEED + roll, Forest, out ForestLampLayout lamps);
+                return (roll, planting, lamps);
             }).ToArray());
 
         private static ForestLampLayout Layout0 => Planned.Value[0].Layout;

@@ -215,7 +215,7 @@ namespace BS3D.Tests
         internal static ForestPasses Passes(out ForestScatter scatter)
         {
             var config = new ForestSceneConfig();
-            scatter = ForestScatterRenderer.Plant(ForestScatterRenderer.DEFAULT_SEED, config, (x, z) => TerrainMirror.Forest(x, z, config));
+            scatter = ForestBackdrop.Plant(ForestScatterRenderer.DEFAULT_SEED, config, out _);
             var tree = new BoundingSphere(new Vector3(0f, 9f, 0f), 10f);
             var low = new BoundingSphere(new Vector3(0f, 0.5f, 0f), 2f);
             static BoundingSphere[] Each(ModelInstance[][] kind, BoundingSphere sphere)

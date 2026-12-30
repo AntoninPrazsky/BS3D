@@ -328,8 +328,9 @@ namespace Prazsky.Core.Render
         /// <summary>
         /// Seats every boulder, at whatever tier it is drawn, in the ground under it by <see cref="GroundSettling.SeatStone"/>
         /// (#1453): it keeps its spot, its turn and its width. No roll is drawn, so nothing else of the planting moves. ⚠ Before
-        /// anything else reads the boulders, as <see cref="LayLogs"/>. The aurora's only: the daytime forest's boulders stand as they are planted, since
-        /// High draws them as other stones (<see cref="ForestDressing"/>) and its lamps are placed by them.
+        /// anything else reads the boulders, as <see cref="LayLogs"/>, but for the daytime forest's lamps, which are placed by the
+        /// boulders as they were rolled (<see cref="ForestBackdrop.Plant"/>). The broken stones High and Ultra draw in the forest's boulders'
+        /// place (<see cref="ForestDressing"/>) take the seat with them.
         /// </summary>
         /// <param name="stone">A variant's own points at scale 1 (<see cref="ForestScatterRenderer.RockSurface"/>).</param>
         /// <param name="least">What a boulder shows over the ground at the least, in world units.</param>

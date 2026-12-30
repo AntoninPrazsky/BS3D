@@ -10,9 +10,10 @@ using Xunit.Abstractions;
 namespace BS3D.Tests
 {
     /// <summary>
-    /// Every stone of the meadow, of the banks <see cref="IslandBermPlanting"/> plants and of the tropical waterline (#1449) is seated in the
+    /// Every stone of the meadow, of the banks <see cref="IslandBermPlanting"/> plants, of the tropical waterline (#1449) and of the daytime forest (#1456) is seated in the
     /// ground as it is drawn (#1454, <see cref="GroundSettling.SeatStone"/>): its whole rim is in the ground, it shows at least what its kind shows, and
-    /// it leans as the ground under it does, in the plantings the backdrops draw, built with no device. And the two surfaces it
+    /// it leans as the ground under it does, in the plantings the backdrops draw, built with no device. The forest's stumps, which stand upright, reach
+    /// the ground with their foot. And the two surfaces a stone
     /// is seated in are the ones drawn: the bank's own triangles and the brook's and the pond's patch at every distance.
     /// </summary>
     public class SeatedStonesTests
@@ -72,7 +73,7 @@ namespace BS3D.Tests
                 foreach (MeadowScatter.PlantedStone stone in scatter.Stones)
                 {
                     if (!tallies.TryGetValue(stone.Kind, out Tally tally)) tallies[stone.Kind] = tally = new Tally();
-                    tally.Hold($"the meadow's {stone.Kind}, planting {roll}", scatter.RockMeshes[stone.Mesh], stone.Planted, stone.World,
+                    tally.Hold($"the meadow's {stone.Kind}, planting {roll}", scatter.RockMeshes[stone.Mesh].SurfacePoints, stone.Planted, stone.World,
                         MeadowScatter.StoneShows(stone.Kind), Lowest, Highest);
 
                     //And from the distances between those it is seated for, where the patch's cells have slid half way
@@ -128,7 +129,7 @@ namespace BS3D.Tests
                 {
                     float Surface(float x, float z) => MathF.Max(grid(x, z), bank(x, z));
                     foreach ((int mesh, Matrix planted, Matrix world) in planting.Stones)
-                        tally.Hold($"{scene}, planting {roll}", planting.RockMeshes[mesh], planted, world, shows, Surface, Surface);
+                        tally.Hold($"{scene}, planting {roll}", planting.RockMeshes[mesh].SurfacePoints, planted, world, shows, Surface, Surface);
                 }
             }
             tally.Close(_output, scene);
@@ -156,21 +157,101 @@ namespace BS3D.Tests
                 foreach ((int mesh, Matrix planted, Matrix world) in beach.SeatedRocks)
                 {
                     RockMesh rock = beach.RockMeshes[mesh];
-                    tally.Hold($"the waterline, planting {roll}", rock, planted, world, TropicalBackdrop.ROCK_SHOWS, Under, Over);
+                    tally.Hold($"the waterline, planting {roll}", rock.SurfacePoints, planted, world, TropicalBackdrop.ROCK_SHOWS, Under, Over);
                     if (sand(world.M41, world.M43) < level) wet++;
-
-                    //A ball meets the rock as it stands: a cylinder up its own axis, tilted and grown as it is, that ends inside its crown
-                    Vector3 axis = Vector3.Normalize(world.Up), crown = Vector3.Transform(new Vector3(0f, rock.Height, 0f), world);
-                    Assert.Contains(beach.Solids, solid =>
-                    {
-                        float under = Vector3.Dot(crown - (solid.Centre + solid.Axis * solid.Length * 0.5f), axis);
-                        return Vector3.Dot(solid.Axis, axis) > 0.9999f && Vector3.Cross(solid.Centre - world.Translation, axis).Length() < 0.01f
-                            && under > 0f && under < 0.2f * rock.Height * world.Up.Length() && solid.Radius < rock.Radius * world.Right.Length();
-                    });
+                    AssertSolid(beach.Solids, world, rock.Height, rock.Radius);
                 }
             }
             tally.Close(_output, "the waterline");
             Assert.True(wet > BEACHES, $"only {wet} rocks stand over sand the lagoon covers");
+        }
+
+        //The daytime wood a planting draws, the floor it is drawn on (the grid's, and the island's bank over it), and the same wood as its rolls
+        //left it, its boulders standing level
+        private static (ForestScatter Wood, ForestScatter Rolled, ForestLampLayout Lamps, Func<float, float, float> Floor) Wood(ForestSceneConfig forest, int roll)
+        {
+            int seed = ForestScatterRenderer.DEFAULT_SEED + roll;
+            float Ground(float x, float z) => TerrainMirror.Forest(x, z, forest);
+            ForestScatter wood = ForestBackdrop.Plant(seed, forest, out ForestLampLayout lamps), rolled = ForestScatterRenderer.Plant(seed, forest, Ground);
+            ForestLampLayout before = ForestLampLayout.Plan(forest, rolled);
+            Assert.Equal(before.Lamps, lamps.Lamps);
+            Func<float, float, float> grid = TerrainMirror.KeptGrid(Ground, ForestBackdrop.FOREST_GRID_N, ForestBackdrop.FOREST_EXTENT), bank = IslandBerm.Drawn(Ground, seed);
+            return (wood, rolled, lamps, (x, z) => MathF.Max(grid(x, z), bank(x, z)));
+        }
+
+        /// <summary>The daytime forest's boulders (#1456), at every tier: Low and Medium draw the first of High's and Ultra's. Nothing else of the wood moves, and
+        /// each boulder's collider stands as it does.</summary>
+        [Fact]
+        public void EveryBoulderOfTheForestStandsInTheFloorWithItsWholeRim()
+        {
+            var forest = new ForestSceneConfig();
+            Vector3[][] stones = Enumerable.Range(0, ForestScatterRenderer.ROCK_SHAPES.Length).Select(v => ForestScatterRenderer.RockSurface(forest.Rocks, v)).ToArray();
+            var tally = new Tally();
+
+            for (int roll = 0; roll < PLANTINGS; roll++)
+            {
+                (ForestScatter wood, ForestScatter rolled, ForestLampLayout lamps, Func<float, float, float> floor) = Wood(forest, roll);
+                foreach (Func<ForestScatter, ModelInstance[][]> kind in new Func<ForestScatter, ModelInstance[][]>[]
+                    { w => w.FineConifers, w => w.FineBroadleaves, w => w.FineStumps, w => w.Stumps, w => w.FineSnags, w => w.FineLogs })
+                    Assert.Equal(kind(rolled), kind(wood));
+
+                List<SolidCylinder> solids = ForestSolids.OfDaytime(wood, forest, lamps, fine: true, deadWood: true).Cylinders;
+                for (int v = 0; v < stones.Length; v++)
+                {
+                    float height = stones[v].Max(point => point.Y), radius = forest.Rocks.Radius * ForestScatterRenderer.ROCK_SHAPES[v].X;
+                    Assert.Equal(rolled.FineRocks[v].Length, wood.FineRocks[v].Length);
+                    Assert.Equal(wood.FineRocks[v].Take(wood.Rocks[v].Length), wood.Rocks[v]);
+                    for (int i = 0; i < wood.FineRocks[v].Length; i++)
+                    {
+                        Matrix world = wood.FineRocks[v][i].World;
+                        tally.Hold($"the forest, planting {roll}", stones[v], rolled.FineRocks[v][i].World, world, ForestBackdrop.ROCK_SHOWS, floor, floor);
+                        AssertSolid(solids, world, height, radius);
+                    }
+                }
+            }
+            tally.Close(_output, "the forest");
+        }
+
+        /// <summary>Low's and Medium's stumps (#1456), which stand upright on whatever slope: the edge of the mesh's own underside is
+        /// under the floor all round, by the foot its bark goes down on.</summary>
+        [Fact]
+        public void EveryStumpOfTheForestReachesTheFloorAllRound()
+        {
+            var forest = new ForestSceneConfig();
+            int seen = 0, footless = 0;
+            float most = float.NegativeInfinity;
+
+            for (int roll = 0; roll < PLANTINGS; roll++)
+            {
+                (ForestScatter wood, _, _, Func<float, float, float> floor) = Wood(forest, roll);
+                for (int v = 0; v < wood.FineStumps.Length; v++)
+                {
+                    StumpMesh.Shape shape = ForestScatterRenderer.StumpShape(forest.Stumps, v);
+                    Vector3[] foot = StumpMesh.Rim(shape), flat = StumpMesh.Rim(shape with { Foot = 0f });
+                    foreach (ModelInstance stump in wood.FineStumps[v])
+                    {
+                        float over = RimOver(stump.World, foot, floor);
+                        Assert.True(over < 0f, FormattableString.Invariant($"the forest, planting {roll}: the foot of the stump at {stump.World.Translation} stands {over:0.00} over the floor"));
+                        most = MathF.Max(most, over);
+                        if (RimOver(stump.World, flat, floor) > 0.05f) footless++;
+                        seen++;
+                    }
+                }
+            }
+            _output.WriteLine(FormattableString.Invariant($"the forest's stumps: {seen} asked, the highest foot {most:0.00}; without one {footless} hang"));
+            Assert.True(footless > seen / 3, $"without a foot {footless} of {seen} stumps hang: the check sees nothing");
+        }
+
+        //A ball meets a stone as it stands: a cylinder up its own axis, tilted and grown as it is, that ends inside its crown
+        private static void AssertSolid(IEnumerable<SolidCylinder> solids, Matrix world, float height, float radius)
+        {
+            Vector3 axis = Vector3.Normalize(world.Up), crown = Vector3.Transform(new Vector3(0f, height, 0f), world);
+            Assert.Contains(solids, solid =>
+            {
+                float under = Vector3.Dot(crown - (solid.Centre + solid.Axis * solid.Length * 0.5f), axis);
+                return Vector3.Dot(solid.Axis, axis) > 0.9999f && Vector3.Cross(solid.Centre - world.Translation, axis).Length() < 0.01f
+                    && under > 0f && under < 0.2f * height * world.Up.Length() && solid.Radius < radius * world.Right.Length();
+            });
         }
 
         private static (Func<int, IslandBermPlanting>, int, float, Func<float, float, float>, Func<float, float, float>[]) Bank(string scene)
@@ -213,9 +294,9 @@ namespace BS3D.Tests
             private int _seen, _hung, _hidden, _upright;
             private float _over = float.NegativeInfinity, _shown = float.PositiveInfinity, _off;
 
-            public void Hold(string what, RockMesh mesh, Matrix planted, Matrix world, float least, Func<float, float, float> lowest, Func<float, float, float> highest)
+            public void Hold(string what, IReadOnlyList<Vector3> surface, Matrix planted, Matrix world, float least, Func<float, float, float> lowest, Func<float, float, float> highest)
             {
-                Vector3[] stone = mesh.SurfacePoints.ToArray(), rim = Array.FindAll(stone, point => point.Y == 0f);
+                Vector3[] stone = surface.ToArray(), rim = Array.FindAll(stone, point => point.Y == 0f);
                 float own = stone.Max(point => point.Y) * planted.Right.Length();
                 string where = FormattableString.Invariant($"{what}: the stone at {world.Translation}");
 
