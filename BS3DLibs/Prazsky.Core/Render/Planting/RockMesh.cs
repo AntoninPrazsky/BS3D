@@ -62,44 +62,58 @@ namespace Prazsky.Core.Render
         public RockMesh(GraphicsDevice graphicsDevice, float radius, float height, int segments = 16,
             float irregularityPhase = 0f)
         {
-            //A flattened dome: a worn rounded crown, a wide low shoulder, and a flat underside at the ground.
-            //Traced top → outside → underside, the direction LatheMesh documents (the other way the stone is
-            //inside out — same silhouette, far side drawn, shading dark). Every ring carries the full wobble,
-            //so the whole stone is irregular, not just its middle.
-            var profile = new List<LathePoint>
-            {
-                new(0f,             height, crease: true),   //worn crown
-                new(radius * 0.5f,  height,         wobble: 1f),
-                new(radius * 0.82f, height * 0.7f,  wobble: 1f),
-                new(radius,         height * 0.35f, wobble: 1f),
-                new(radius,         0f,     crease: true, wobble: 1f),   //hard arris where the stone meets the ground
-                new(0f,             0f)
-            };
+            List<LathePoint> profile = Profile(radius, height);
 
             Radius = radius;
             Height = height;
 
-            //The irregularity is a large share of the base radius — enough that two rocks of the same size do
-            //not share a silhouette, but not so much the surface self-intersects.
-            _lathe = new LatheMesh(graphicsDevice, profile, segments, irregularityAmplitude: radius * 0.34f,
+            _lathe = new LatheMesh(graphicsDevice, profile, segments, irregularityAmplitude: radius * WOBBLE,
                 irregularityPhase: irregularityPhase);
 
             //The side's rings as drawn, the wobble in them: the crown's ring down to the arris, what Off reads
-            Vector3[,] rings = LatheMesh.RingPositions(profile, segments, radius * 0.34f, irregularityPhase);
+            Vector3[] points = Surface(radius, height, segments, irregularityPhase);
             _sideY = new float[SIDE_RINGS];
             _side = new float[SIDE_RINGS, segments];
-            var points = new Vector3[SIDE_RINGS * segments + 1];
-            points[^1] = new Vector3(0f, height, 0f);
             for (int k = 0; k < SIDE_RINGS; k++)
             {
                 _sideY[k] = profile[k + 1].Y;
                 for (int s = 0; s < segments; s++)
-                {
-                    _side[k, s] = new Vector2(rings[k + 1, s].X, rings[k + 1, s].Z).Length();
-                    points[k * segments + s] = rings[k + 1, s];
-                }
+                    _side[k, s] = new Vector2(points[k * segments + s].X, points[k * segments + s].Z).Length();
             }
             SurfacePoints = points;
+        }
+
+        //The irregularity is a large share of the base radius — enough that two rocks of the same size do
+        //not share a silhouette, but not so much the surface self-intersects.
+        private const float WOBBLE = 0.34f;
+
+        //A flattened dome: a worn rounded crown, a wide low shoulder, and a flat underside at the ground.
+        //Traced top → outside → underside, the direction LatheMesh documents (the other way the stone is
+        //inside out — same silhouette, far side drawn, shading dark). Every ring carries the full wobble,
+        //so the whole stone is irregular, not just its middle.
+        private static List<LathePoint> Profile(float radius, float height) => new()
+        {
+            new(0f,             height, crease: true),   //worn crown
+            new(radius * 0.5f,  height,         wobble: 1f),
+            new(radius * 0.82f, height * 0.7f,  wobble: 1f),
+            new(radius,         height * 0.35f, wobble: 1f),
+            new(radius,         0f,     crease: true, wobble: 1f),   //hard arris where the stone meets the ground
+            new(0f,             0f)
+        };
+
+        /// <summary>
+        /// The <see cref="SurfacePoints"/> of the stone these figures build, with no mesh and no device: what a planter seats a
+        /// stone by (<see cref="GroundSettling.SeatStone"/>). Ring by ring from the crown's edge down to the arris at y = 0, each
+        /// ring in order round the stone, the middle of the crown last.
+        /// </summary>
+        internal static Vector3[] Surface(float radius, float height, int segments = 16, float irregularityPhase = 0f)
+        {
+            Vector3[,] rings = LatheMesh.RingPositions(Profile(radius, height), segments, radius * WOBBLE, irregularityPhase);
+            var points = new Vector3[SIDE_RINGS * segments + 1];
+            points[^1] = new Vector3(0f, height, 0f);
+            for (int k = 0; k < SIDE_RINGS; k++)
+                for (int s = 0; s < segments; s++) points[k * segments + s] = rings[k + 1, s];
+            return points;
         }
 
         //The rings of the side, from the crown's edge (at the full height) down to the arris on the ground, and how far each

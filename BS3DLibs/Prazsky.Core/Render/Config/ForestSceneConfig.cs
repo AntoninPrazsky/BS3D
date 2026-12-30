@@ -608,6 +608,11 @@ namespace Prazsky.Core.Render
         /// <summary>Stump height (the cut).</summary>
         public float Height { get; set; } = 1.3f;
 
+        /// <summary>How far the bark goes on down under the planted foot, before per-instance scale (<see cref="StumpMesh"/>'s
+        /// <c>foot</c>): what carries a stump standing upright on a slope into the ground on its downhill side. 0 ends it flat at
+        /// the foot.</summary>
+        public float Foot { get; set; }
+
         /// <summary>Stump wood colour (linear radiance), applied as the stump renderers' diffuse tint. Lighter
         /// than the bark it shares a texture with — a stump is mostly the pale sawn face.</summary>
         public Rgb Color { get; set; } = new(0.078f, 0.074f, 0.066f);

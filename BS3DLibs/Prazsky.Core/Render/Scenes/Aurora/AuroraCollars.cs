@@ -29,6 +29,10 @@ namespace Prazsky.Core.Render
         /// <summary>How sharply the rise falls away from the wood: the profile is (1 - u) to this power.</summary>
         public const float PROFILE_POWER = 2.5f;
 
+        /// <summary>The most of what a boulder shows over the snow (<see cref="AuroraBackdrop.ROCK_SHOWS"/>) that the drift against it may cover:
+        /// one seated deep in a hollow went under its own heap.</summary>
+        public const float ROCK_HEAPED = 0.6f;
+
         /// <summary>How far under the snow the rim sits, so the two surfaces cross rather than fight where they meet.</summary>
         public const float SINK = 0.02f;
 
@@ -59,7 +63,8 @@ namespace Prazsky.Core.Render
         /// <summary>
         /// Every collar of <paramref name="planting"/>: the spruces, the snags, the boulders, the stumps and the logs, in that
         /// order. <paramref name="ground"/> is the snow the collars stand on (<c>TerrainMirror.Aurora</c>): a log's drift is
-        /// measured from it to the log's own axis, so a thin log and a thick one lie equally deep.
+        /// measured from it to the log's own axis, so a thin log and a thick one lie equally deep, and a boulder's is held under what
+        /// the boulder shows over it.
         /// </summary>
         public static Collar[] Build(ForestScatter planting, AuroraSceneConfig config, Func<float, float, float> ground)
         {
@@ -94,11 +99,13 @@ namespace Prazsky.Core.Render
             for (int v = 0; v < planting.Rocks.Length; v++)
             {
                 Vector2 shape = ForestScatterRenderer.ROCK_SHAPES[v];
+                Vector3[] stone = ForestScatterRenderer.RockSurface(terrain.Rocks, v);
                 foreach (ModelInstance rock in planting.Rocks[v])
                 {
                     float scale = ScaleOf(rock.World);
                     float radius = terrain.Rocks.Radius * shape.X * scale, height = terrain.Rocks.Height * shape.Y * scale;
-                    collars.Add(Round(rock.World, radius * 0.85f, height * 0.4f, radius * 1.2f));
+                    float rise = MathF.Min(height * 0.4f, ROCK_HEAPED * GroundSettling.Shows(rock.World, stone, ground));
+                    collars.Add(Round(rock.World, radius * 0.85f, rise, radius * 1.2f));
                 }
             }
 
