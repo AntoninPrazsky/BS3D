@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-30 — #1453 Aurora: balvany a pařezy sedí ve sněhu celým okrajem — desktop (RDT-PC), Claude Code
+
+- Na mainu (`3093ad6f`), čeká na oko majitele (`verdict-eye`). Ve 200 výsadbách trčelo nad sníh o víc než 0,2 celkem 4 576 z 12 000 balvanů (nejhorší 2,40) a 1 376 ze 7 000 pařezů; teď žádný. Zbytek lesa má stejný otisk.
+- Balvan se nakloní podle svahu, pak se spustí, a když by ukazoval míň než 0,25, zvedne se nebo povyroste (38 % je vyšších): `GroundSettling.SeatStone`, připravené pro #1449 a #1454. Pařez má patu pod sněhem (`ForestStumpConfig.Foot`).
+- ⚠ Usazovat až po upečení závějí: závěj až 1,6 balvan zasype. Test usazení prošel i bez náklonu, dokud se na náklon neptal. Instanční shader otáčí normály kofaktory (#569); staré komentáře tvrdily opak.
+- K verdiktu: balvan na svahu 45° má půl sněhové čepice a ve stínu je tmavý.
+- Otevřené: Forest má na Low a Medium stejnou vadu: #1456.
+
 ## 2026-12-30 — #1450 měření pat ve scénách kampaně — desktop (RDT-PC), Claude Code
 
 - Jen měření, kód beze změny, issue zavřené s důkazy. Sedm scén, 200 losů (Neon City 200 měst); tabulky, snímky a měřidlo jsou v `C:/Users/panrd/AI/output/campaign-feet-sweep-1450` (`sweep.md`, kamery snímků v `logs/cameras.md`).
