@@ -778,7 +778,8 @@ namespace Prazsky.Core.Render
         //How far under the drawn rock every point of a formation's end is put at the least, and how far apart the points are that
         //are asked along the straight edge from one vertex of the ring to the next. ⚠ Asked at the vertices alone, a crease of
         //the rock stood over an edge between two that were in: a facet is up to 2.7 units wide on a stalactite and 7.3 on a
-        //column, and the rock rose by up to 2 in it. The margin is past what the rock does between two points this near
+        //column, and the rock rose by up to 2 in it. The margin is past what the rock does between two points this near, but for
+        //one end in some two hundred thousand (1,000 halls)
         private const float END_MARGIN = 0.15f, EDGE_STEP = 0.5f;
 
         //How finely the way on into the rock is searched, and how far. A column's head by a wall may have to go up most of the
