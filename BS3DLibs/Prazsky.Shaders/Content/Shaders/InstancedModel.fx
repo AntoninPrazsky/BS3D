@@ -46,6 +46,9 @@ float3 SrgbToLinear(float3 color)
 //The dither two trees cross in where one gives way to the other (#1282): functions, no uniform.
 #include "CrossFade.fxh"
 
+//A normal through an instance's matrix whatever its scale: a function, no uniform.
+#include "CofactorNormal.fxh"
+
 //THE REST OF THE EFFECT, ONE FILE PER CONCERN (#581). It is still ONE Effect - the renderer switches technique
 //on one shared set of parameters, and that is the whole reason every surface in the game draws through it - but
 //the 7,500 lines it had grown to are split into the includes below, and every technique is in the file of what

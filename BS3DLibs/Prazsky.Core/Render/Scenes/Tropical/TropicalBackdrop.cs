@@ -25,6 +25,18 @@ namespace Prazsky.Core.Render
         private IslandBermPlanting _berm;
         internal const int BERM_SEED = 9500;
 
+        //What every stone of the bank shows over the ground at the least: what all but one in twenty show standing level
+        internal const float BERM_STONE_SHOWS = 0.07f;
+
+        /// <summary>The bank round the island and its stones, the one planting the backdrop draws and a test reads.</summary>
+        internal static IslandBermPlanting PlantBank(GraphicsDevice device, TropicalSceneConfig config, int seed) =>
+            new IslandBermPlanting(device, (x, z) => TerrainMirror.Tropical(x, z, config), seed,
+                earth: config.Terrain.SandColor.ToVector3() * 0.8f, earthDry: config.Terrain.SandColor.ToVector3(),
+                cover: config.Terrain.SandColor.ToVector3() * 0.85f, coverDry: config.Terrain.SandColor.ToVector3(), coverDapple: 0.3f,
+                stone: new Vector3(0.62f, 0.58f, 0.52f), stones: 24,
+                stoneRadius: (ArenaIsland.RADIUS + 1f, ArenaIsland.RADIUS + 6f), stoneSize: (0.1f, 0.35f), stoneShows: BERM_STONE_SHOWS,
+                drawn: DrawnGround(config));
+
         private readonly GraphicsDevice _graphicsDevice;
 
         private readonly Effect _tropicalEffect;
@@ -240,11 +252,7 @@ namespace Prazsky.Core.Render
 
             //Sand drifted against the drum, a few pale bits of coral and shell strewn past its foot
             _plants = new PlantPass(services, content);
-            _berm = new IslandBermPlanting(_graphicsDevice, (x, z) => TerrainMirror.Tropical(x, z, _tropicalConfig), BERM_SEED + Services.SeedOffset,
-                earth: _tropicalConfig.Terrain.SandColor.ToVector3() * 0.8f, earthDry: _tropicalConfig.Terrain.SandColor.ToVector3(),
-                cover: _tropicalConfig.Terrain.SandColor.ToVector3() * 0.85f, coverDry: _tropicalConfig.Terrain.SandColor.ToVector3(), coverDapple: 0.3f,
-                stone: new Vector3(0.62f, 0.58f, 0.52f), stones: 24,
-                stoneRadius: (ArenaIsland.RADIUS + 1f, ArenaIsland.RADIUS + 6f), stoneSize: (0.1f, 0.35f));
+            _berm = PlantBank(_graphicsDevice, _tropicalConfig, BERM_SEED + Services.SeedOffset);
         }
 
         /// <inheritdoc/>

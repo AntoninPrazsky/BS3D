@@ -1,0 +1,321 @@
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using Prazsky.Core.Render;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace BS3D.Tests
+{
+    /// <summary>
+    /// Every stone of the meadow and of the banks <see cref="IslandBermPlanting"/> plants is seated in the ground as it is drawn
+    /// (#1454, <see cref="GroundSettling.SeatStone"/>): its whole rim is in the ground, it shows at least what its kind shows, and
+    /// it leans as the ground under it does, in the plantings the backdrops draw, built with no device. And the two surfaces it
+    /// is seated in are the ones drawn: the bank's own triangles and the brook's and the pond's patch at every distance.
+    /// </summary>
+    public class SeatedStonesTests
+    {
+        private static readonly MeadowSceneConfig Meadow = new();
+
+        //sceneseed 0 on, each planting as good as any other the game rolls at a launch
+        private const int PLANTINGS = 40;
+
+        //What the ground's own edges between the points the seat asks of may stand off it, and the search's own step
+        private const float EDGE = 0.02f, STEP = 0.005f;
+
+        //How far a stone's axis may stand off the upright of the plane fitted to the ground at its rim, in degrees: the seat fits its
+        //own over a wider ring
+        private const float LEAN_OFF = 10f;
+
+        //Distances half way between those the meadow's stones are seated for (MeadowScatter.PATCH_RANGES), and what a
+        //rim may stand over the patch as drawn from there, and a stone show under its least: a pixel at sixty units on 1600 lines
+        private static readonly float[] BETWEEN = { 17f, 24f, 33f, 46f, 59f, 75f, 97f, 140f };
+        private const float FAR_EDGE = 0.03f;
+
+        private readonly ITestOutputHelper _output;
+
+        public SeatedStonesTests(ITestOutputHelper output) => _output = output;
+
+        [Fact]
+        public void EveryStoneOfTheMeadowStandsInTheGroundWithItsWholeRim()
+        {
+            Func<float, float, float> grid = MeadowScatter.OnCameraGrid(Meadow);
+            (Func<float, float, float> lowest, Func<float, float, float> highest) = MeadowScatter.DrawnFromAnywhere(Meadow, grid);
+            Func<float, float, float>[] between = Array.ConvertAll(BETWEEN, range =>
+                MeadowPatchGeometry.Drawn(Meadow, range, (x, z) => MeadowScatter.AsDrawn(Meadow, grid, x, z, range, out _)));
+            float far = float.NegativeInfinity, lacking = float.NegativeInfinity;
+            var tallies = new Dictionary<MeadowScatter.StoneKind, Tally>();
+
+            for (int roll = 0; roll < PLANTINGS; roll++)
+            {
+                int seed = MeadowScatter.DEFAULT_SEED + roll;
+                using var scatter = new MeadowScatter(null, Meadow, seed);
+                Func<float, float, float> bank = IslandBerm.Drawn((x, z) => TerrainMirror.Meadow(x, z, Meadow), seed);
+                float Lowest(float x, float z) => MathF.Max(lowest(x, z), bank(x, z));
+                //The water and the patch close by asked for themselves, so that leaving either out of what a stone shows over is seen
+                float Highest(float x, float z)
+                {
+                    float ground = MeadowScatter.AsDrawn(Meadow, grid, x, z, 0f, out float water);
+                    return MathF.Max(MathF.Max(MathF.Max(ground, water), highest(x, z)), bank(x, z));
+                }
+
+                foreach (MeadowScatter.PlantedStone stone in scatter.Stones)
+                {
+                    if (!tallies.TryGetValue(stone.Kind, out Tally tally)) tallies[stone.Kind] = tally = new Tally();
+                    tally.Hold($"the meadow's {stone.Kind}, planting {roll}", scatter.RockMeshes[stone.Mesh], stone.Planted, stone.World,
+                        MeadowScatter.StoneShows(stone.Kind), Lowest, Highest);
+
+                    //And from the distances between those it is seated for, where the patch's cells have slid half way
+                    if (MeadowCarve.PatchWeight(stone.World.M41, stone.World.M43, Meadow) <= 0f) continue;
+                    IReadOnlyList<Vector3> points = scatter.RockMeshes[stone.Mesh].SurfacePoints;
+                    Vector3[] rim = points.Where(point => point.Y == 0f).ToArray();
+                    foreach (Func<float, float, float> patch in between)
+                    {
+                        float From(float x, float z) => MathF.Max(bank(x, z), MeadowCarve.PatchWeight(x, z, Meadow) > 0f ? patch(x, z) : grid(x, z));
+                        float over = RimOver(stone.World, rim, From);
+                        far = MathF.Max(far, over);
+                        Assert.True(over <= FAR_EDGE, FormattableString.Invariant($"planting {roll}: the {stone.Kind} stone at {stone.World.Translation} has its rim {over:0.000} over the patch as drawn from afar"));
+
+                        //What it shows there: over the patch, whose grown cells fill a hollow, and over the water, which no distance moves
+                        float missing = MeadowScatter.StoneShows(stone.Kind) - GroundSettling.Shows(stone.World, points, (x, z) =>
+                        {
+                            MeadowScatter.AsDrawn(Meadow, grid, x, z, 0f, out float water);
+                            return MathF.Max(From(x, z), water);
+                        });
+                        lacking = MathF.Max(lacking, missing);
+                        Assert.True(missing <= FAR_EDGE, FormattableString.Invariant($"planting {roll}: the {stone.Kind} stone at {stone.World.Translation} shows {missing:0.000} less than its least over the patch as drawn from afar"));
+                    }
+                }
+
+                //They are the stones that are drawn, all of them
+                Assert.Equal(Drawn(scatter.Buckets), scatter.Stones.Select(stone => stone.World).ToHashSet());
+            }
+
+            _output.WriteLine(FormattableString.Invariant($"the highest rim over the patch from between the distances seated for: {far:0.000}, the most a stone shows under its least there: {lacking:0.000}"));
+            Assert.Equal(4, tallies.Count);
+            foreach ((MeadowScatter.StoneKind kind, Tally tally) in tallies) tally.Close(_output, $"the meadow's {kind}");
+        }
+
+        [Theory]
+        [InlineData("Mountains")]
+        [InlineData("Forest")]
+        [InlineData("Mars")]
+        [InlineData("Outback")]
+        [InlineData("Tropical")]
+        public void EveryStoneOfABankStandsInTheGroundWithItsWholeRim(string scene)
+        {
+            (Func<int, IslandBermPlanting> plant, int from, float shows, Func<float, float, float> ground, Func<float, float, float>[] grids) = Bank(scene);
+            var tally = new Tally();
+
+            for (int roll = 0; roll < PLANTINGS; roll++)
+            {
+                using IslandBermPlanting planting = plant(from + roll);
+                Func<float, float, float> bank = IslandBerm.Drawn(ground, from + roll);
+                Assert.Equal(Drawn(planting.Buckets), planting.Stones.Select(stone => stone.World).ToHashSet());
+
+                //On each grid by itself, so that a scene two of them draw is held on both
+                foreach (Func<float, float, float> grid in grids)
+                {
+                    float Surface(float x, float z) => MathF.Max(grid(x, z), bank(x, z));
+                    foreach ((int mesh, Matrix planted, Matrix world) in planting.Stones)
+                        tally.Hold($"{scene}, planting {roll}", planting.RockMeshes[mesh], planted, world, shows, Surface, Surface);
+                }
+            }
+            tally.Close(_output, scene);
+        }
+
+        private static (Func<int, IslandBermPlanting>, int, float, Func<float, float, float>, Func<float, float, float>[]) Bank(string scene)
+        {
+            switch (scene)
+            {
+                case "Mountains":
+                    var mountain = new MountainSceneConfig();
+                    float Snow(float x, float z) => TerrainMirror.Mountain(x, z, mountain);
+                    return (seed => MountainBackdrop.PlantBank(null, mountain, seed), MountainBackdrop.BERM_SEED, MountainBackdrop.STONE_SHOWS, Snow,
+                        new[] { TerrainMirror.KeptGrid(Snow, MountainBackdrop.MOUNTAIN_GRID_N, MountainBackdrop.MOUNTAIN_EXTENT),
+                            TerrainMirror.KeptGrid(Snow, MountainBackdrop.FINE_GRID_N, MountainBackdrop.MOUNTAIN_EXTENT) });
+                case "Forest":
+                    var forest = new ForestSceneConfig();
+                    float Floor(float x, float z) => TerrainMirror.Forest(x, z, forest);
+                    return (seed => ForestBackdrop.PlantBank(null, forest, seed), ForestScatterRenderer.DEFAULT_SEED, ForestBackdrop.BERM_STONE_SHOWS, Floor,
+                        new[] { TerrainMirror.KeptGrid(Floor, ForestBackdrop.FOREST_GRID_N, ForestBackdrop.FOREST_EXTENT) });
+                case "Mars":
+                    var mars = new MarsSceneConfig();
+                    return (seed => MarsBackdrop.PlantBank(null, mars, seed), MarsBackdrop.BERM_SEED, MarsBackdrop.BERM_STONE_SHOWS,
+                        (_, _) => mars.Terrain.LevelY, new[] { MarsBackdrop.DrawnGround(mars.Terrain) });
+                case "Outback":
+                    var outback = new OutbackSceneConfig();
+                    float Plain(float x, float z) => TerrainMirror.Outback(x, z, outback);
+                    return (seed => OutbackBackdrop.PlantBank(null, outback, seed), OutbackBackdrop.BERM_SEED, OutbackBackdrop.BERM_STONE_SHOWS, Plain,
+                        new[] { TerrainMirror.KeptGrid(Plain, OutbackBackdrop.OUTBACK_GRID_N, OutbackBackdrop.OUTBACK_EXTENT) });
+                default:
+                    var tropical = new TropicalSceneConfig();
+                    return (seed => TropicalBackdrop.PlantBank(null, tropical, seed), TropicalBackdrop.BERM_SEED, TropicalBackdrop.BERM_STONE_SHOWS,
+                        (x, z) => TerrainMirror.Tropical(x, z, tropical), new[] { TropicalBackdrop.DrawnGround(tropical) });
+            }
+        }
+
+        private static HashSet<Matrix> Drawn(IEnumerable<ScatterBucket> buckets) =>
+            buckets.Where(bucket => bucket.Mesh is RockMesh).SelectMany(bucket => bucket.Placed.Select(instance => instance.World)).ToHashSet();
+
+        //One kind's stones as they are asked, and what the same questions answer for the stones as they were planted, standing level
+        private sealed class Tally
+        {
+            private int _seen, _hung, _hidden, _upright;
+            private float _over = float.NegativeInfinity, _shown = float.PositiveInfinity, _off;
+
+            public void Hold(string what, RockMesh mesh, Matrix planted, Matrix world, float least, Func<float, float, float> lowest, Func<float, float, float> highest)
+            {
+                Vector3[] stone = mesh.SurfacePoints.ToArray(), rim = Array.FindAll(stone, point => point.Y == 0f);
+                float own = stone.Max(point => point.Y) * planted.Right.Length();
+                string where = FormattableString.Invariant($"{what}: the stone at {world.Translation}");
+
+                float over = RimOver(world, rim, lowest);
+                Assert.True(over <= EDGE, FormattableString.Invariant($"{where} has its rim {over:0.000} over the ground"));
+
+                float shows = GroundSettling.Shows(world, stone, highest);
+                Assert.True(shows > least - STEP, FormattableString.Invariant($"{where} shows {shows:0.000} of {least}"));
+
+                float showed = MathF.Min(own, GroundSettling.Shows(planted, stone, highest));
+                Assert.True(shows > showed - EDGE, FormattableString.Invariant($"{where} shows {shows:0.000} and showed {showed:0.000}"));
+
+                Vector3 up = Upright(world, rim, lowest);
+                float off = Angle(world.Up, up);
+                Assert.True(off < LEAN_OFF, FormattableString.Invariant($"{where} stands {off:0.0} degrees off the ground's upright"));
+
+                //Its spot, its width and its turn: the axis taken back to the vertical, the X row points where it was rolled to
+                Assert.Equal((planted.M41, planted.M43), (world.M41, world.M43));
+                Assert.Equal(planted.Right.Length(), world.Right.Length(), 1e-4f);
+                Assert.Equal(planted.Right.Length(), world.Backward.Length(), 1e-4f);
+                Vector3 axis = Vector3.Normalize(world.Up), about = Vector3.Cross(axis, Vector3.Up);
+                Vector3 back = world.Right * axis.Y + Vector3.Cross(about, world.Right) + about * (Vector3.Dot(about, world.Right) / (1f + axis.Y));
+                Assert.True((back - planted.Right).Length() < 1e-3f, FormattableString.Invariant($"{where} is turned from {planted.Right} to {back}"));
+
+                _seen++;
+                _over = MathF.Max(_over, over);
+                _shown = MathF.Min(_shown, shows);
+                _off = MathF.Max(_off, off);
+                if (RimOver(planted, rim, lowest) > 0.05f) _hung++;
+                if (GroundSettling.Shows(planted, stone, highest) < least) _hidden++;
+                if (Angle(Vector3.Up, up) >= LEAN_OFF) _upright++;
+            }
+
+            //Each check would have caught the stones standing level at the height of their middles: at the least a sixth of a
+            //kind hang and over a third stand off the ground's upright, and a few show too little
+            public void Close(ITestOutputHelper output, string what)
+            {
+                output.WriteLine(FormattableString.Invariant(
+                    $"{what}: {_seen} asked, the highest rim {_over:0.000}, the least shown {_shown:0.000}, the most off the upright {_off:0.0} degrees; as planted {_hung} hang, {_hidden} show too little, {_upright} are off the upright"));
+                Assert.True(_hung > _seen / 6 && _hidden > 0 && _upright > _seen / 3, $"{what}: as planted {_hung} of {_seen} hang, {_hidden} show too little and {_upright} are off the upright: the checks see nothing");
+            }
+
+            private static float Angle(Vector3 a, Vector3 b) =>
+                MathHelper.ToDegrees(MathF.Acos(MathHelper.Clamp(Vector3.Dot(Vector3.Normalize(a), Vector3.Normalize(b)), -1f, 1f)));
+
+            //The upright of the plane through the ground under a stone's rim that fits it best
+            private static Vector3 Upright(Matrix world, Vector3[] rim, Func<float, float, float> ground)
+            {
+                float xx = 0f, xz = 0f, zz = 0f, xy = 0f, zy = 0f, y = 0f, mx = 0f, mz = 0f;
+                var at = new Vector3[rim.Length];
+                for (int k = 0; k < rim.Length; k++)
+                {
+                    Vector3 point = Vector3.Transform(rim[k], world) - world.Translation;
+                    at[k] = new Vector3(point.X, ground(world.M41 + point.X, world.M43 + point.Z), point.Z);
+                    mx += point.X / rim.Length; mz += point.Z / rim.Length; y += at[k].Y / rim.Length;
+                }
+                foreach (Vector3 point in at)
+                {
+                    float dx = point.X - mx, dz = point.Z - mz, dy = point.Y - y;
+                    xx += dx * dx; xz += dx * dz; zz += dz * dz; xy += dx * dy; zy += dz * dy;
+                }
+                float whole = xx * zz - xz * xz;
+                return Vector3.Normalize(new Vector3(-(xy * zz - zy * xz) / whole, 1f, -(zy * xx - xy * xz) / whole));
+            }
+        }
+
+        //How far the highest part of a rim stands over the ground, asked at five places along each of its sides
+        private static float RimOver(Matrix world, Vector3[] rim, Func<float, float, float> ground)
+        {
+            float over = float.NegativeInfinity;
+            for (int k = 0; k < rim.Length; k++)
+                for (int part = 0; part < 5; part++)
+                {
+                    Vector3 at = Vector3.Transform(Vector3.Lerp(rim[k], rim[(k + 1) % rim.Length], part / 5f), world);
+                    over = MathF.Max(over, at.Y - ground(at.X, at.Z));
+                }
+            return over;
+        }
+
+        //A point inside a triangle, off its middle, so that neither of its neighbours has it
+        private static Vector3 Inside(Vector3 a, Vector3 b, Vector3 c) => a * 0.3f + b * 0.45f + c * 0.25f;
+
+        [Fact]
+        public void TheBankIsAskedAsItsTrianglesAreDrawn()
+        {
+            float Ground(float x, float z) => TerrainMirror.Meadow(x, z, Meadow);
+            float curved = 0f;
+            foreach (int seed in new[] { 1, 60900, 60941 })
+            {
+                Func<float, float, float> drawn = IslandBerm.Drawn(Ground, seed);
+                (List<VertexPositionNormalTexture> v, List<short> idx) = IslandBerm.Geometry(Ground, seed, 0, IslandBerm.RINGS - 1);
+                for (int i = 0; i < idx.Count; i += 3)
+                {
+                    Vector3 at = Inside(v[idx[i]].Position, v[idx[i + 1]].Position, v[idx[i + 2]].Position);
+                    Assert.Equal(at.Y, drawn(at.X, at.Z), 0.002f);
+                    curved = MathF.Max(curved, MathF.Abs(at.Y - IslandBerm.SurfaceY(Ground, seed, at.X, at.Z)));
+                }
+                Assert.Equal(float.NegativeInfinity, drawn(ArenaIsland.RADIUS + 9f, 0f));
+            }
+
+            //And the curve the triangles are cut from is not the same surface, or the check sees nothing
+            Assert.True(curved > 0.01f, $"the curve is nowhere more than {curved} off its triangles");
+        }
+
+        [Fact]
+        public void TheBrooksPatchIsAskedAsItsTrianglesAreDrawnFromAnyDistance()
+        {
+            Func<float, float, float> grid = MeadowScatter.OnCameraGrid(Meadow);
+            MeadowPatchGeometry.GroundMesh mesh = MeadowPatchGeometry.Ground(Meadow);
+            float grown = 0f;
+
+            foreach (float range in new[] { 10f, 28f, 88f, 176f })
+            {
+                float Height(float x, float z) => MeadowScatter.AsDrawn(Meadow, grid, x, z, range, out _);
+                Func<float, float, float> drawn = MeadowPatchGeometry.Drawn(Meadow, range, Height);
+
+                //Meadow.fx's PatchLevel, and MeadowCarvedVS's two levels
+                static float Level(Vector4 places, float level)
+                {
+                    float at = MathHelper.Lerp(places.X, places.Y, MathHelper.Clamp(level, 0f, 1f));
+                    at = MathHelper.Lerp(at, places.Z, MathHelper.Clamp(level - 1f, 0f, 1f));
+                    return MathHelper.Lerp(at, places.W, MathHelper.Clamp(level - 2f, 0f, 1f));
+                }
+                float rows = MathHelper.Clamp(MathF.Log2(range / MeadowPatchGeometry.LOD_ROWS_FROM), 0f, 3f);
+                float sides = MathHelper.Clamp(MathF.Log2(range / MeadowPatchGeometry.LOD_COLUMNS_FROM), 0f, 3f);
+                Vector3 Corner(int index)
+                {
+                    (float x, float z) = MeadowPath.BrookPoint(Level(mesh.Rows[index], rows), Level(mesh.Sides[index], sides), Meadow);
+                    return new Vector3(x, Height(x, z), z);
+                }
+
+                int asked = 0;
+                for (int i = 0; i < mesh.Indices.Length; i += 3 * 7)
+                {
+                    Vector3 a = Corner(mesh.Indices[i]), b = Corner(mesh.Indices[i + 1]), c = Corner(mesh.Indices[i + 2]);
+                    //A cell slid shut has no surface
+                    if (MathF.Abs(Vector3.Cross(b - a, c - a).Y) < 1e-3f) continue;
+                    Vector3 at = Inside(a, b, c);
+                    Assert.Equal(at.Y, drawn(at.X, at.Z), 0.005f);
+                    grown = MathF.Max(grown, MathF.Abs(at.Y - Height(at.X, at.Z)));
+                    asked++;
+                }
+                Assert.True(asked > 150, $"only {asked} triangles asked at {range}");
+            }
+
+            //And grown cells do cut the bank, or the check sees nothing
+            Assert.True(grown > 0.1f, $"the patch is nowhere more than {grown} off its field");
+        }
+    }
+}
