@@ -6,10 +6,11 @@ namespace Prazsky.Core.Render
     /// <summary>
     /// The cavern's rock <b>as one tier draws it</b>, asked at a point (#1451): the shell and the lake's bed of
     /// <see cref="CavernGeometry.BuildRock"/> at a <see cref="CavernGeometry.Detail"/>, without building the mesh. The
-    /// drawn rock is the chords of the functions it samples, and a chord cuts off what stands between two vertices: under
-    /// a unit on the fine mesh, over ten on Potato's, whose cells are seventeen units wide at the wall. So whatever must
-    /// not be seen to end in the air is seated against this and not against <see cref="CavernChamber.ShellRadius(Vector3)"/>
-    /// or <see cref="CavernChamber.FloorHeight"/>.
+    /// drawn rock is the chords of the functions it samples, and a chord cuts off what stands between two vertices. The
+    /// shell is off its function by 0.3 or less at nineteen places in twenty on the fine mesh and by 4 on Potato's, whose
+    /// cells are seventeen units wide at the wall; at the worst, a pocket's edge, by 2 and by 69 (20 halls). So whatever
+    /// must not be seen to end in the air is seated against this and not against
+    /// <see cref="CavernChamber.ShellRadius(Vector3)"/> or <see cref="CavernChamber.FloorHeight"/>.
     /// <para>
     /// The vertices are asked of the chamber only where a question falls, and kept: a hall's formations stand on a small
     /// part of the mesh. Two threads may ask at once (a vertex asked twice comes out the same).
