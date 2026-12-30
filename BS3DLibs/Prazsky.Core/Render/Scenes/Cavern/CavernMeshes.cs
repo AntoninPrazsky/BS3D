@@ -80,21 +80,31 @@ namespace Prazsky.Core.Render
             (Vector3.UnitY, Vector3.UnitX, -Vector3.UnitZ),
         };
 
+        /// <summary>Where grid line <paramref name="i"/> of <paramref name="n"/> cells runs on a cube face's plane, -1 to 1: the
+        /// equi-angular cube map, cells of nearly equal angle across the face, where a plain cube's corners crowd.</summary>
+        internal static float ShellCoordinate(int i, int n) => MathF.Tan((i / (float)n * 2f - 1f) * MathHelper.PiOver4);
+
+        /// <summary>The unit direction from the hall's centre to vertex (<paramref name="i"/>, <paramref name="j"/>) of one
+        /// face of the drawn shell.</summary>
+        internal static Vector3 ShellDirection(int face, int i, int j, int n)
+        {
+            (Vector3 axisOut, Vector3 right, Vector3 up) = FACES[face];
+            return Vector3.Normalize(axisOut + right * ShellCoordinate(i, n) + up * ShellCoordinate(j, n));
+        }
+
         private static void AddShell(CavernChamber chamber, int n, List<VertexPositionNormalTexture> vertices, List<int> indices)
         {
             int side = n + 1;
             float deepest = chamber.WaterY - 46f;
-            foreach ((Vector3 axisOut, Vector3 right, Vector3 up) in FACES)
+            for (int f = 0; f < FACES.Length; f++)
             {
+                int cubeFace = f;
                 var face = new VertexPositionNormalTexture[side * side];
-                //The equi-angular cube map: cells of nearly equal angle across the face, where a plain cube's corners crowd
                 Parallel.For(0, side, j =>
                 {
-                    float b = MathF.Tan((j / (float)n * 2f - 1f) * MathHelper.PiOver4);
                     for (int i = 0; i < side; i++)
                     {
-                        float a = MathF.Tan((i / (float)n * 2f - 1f) * MathHelper.PiOver4);
-                        Vector3 u = Vector3.Normalize(axisOut + right * a + up * b);
+                        Vector3 u = ShellDirection(cubeFace, i, j, n);
                         float radius = chamber.ShellRadius(u, out float medium);
                         Vector3 position = chamber.Centre + u * radius;
                         Vector3 normal = chamber.ShellNormal(u);
@@ -165,7 +175,29 @@ namespace Prazsky.Core.Render
                 float bearing = b * MathHelper.TwoPi / 360f;
                 extent = MathF.Max(extent, chamber.WallAtWater(MathF.Cos(bearing), MathF.Sin(bearing)));
             }
-            return MathF.Min(extent + 30f, 700f);
+            return MathF.Min(extent + BED_PAST_WALL, 700f);
+        }
+
+        //How far past the wall at the waterline the bed is drawn: hidden behind the wall by then, but down a passage, whose
+        //floor ends there
+        private const float BED_PAST_WALL = 30f;
+
+        /// <summary>Whether a vertex of the bed's grid at (<paramref name="x"/>, <paramref name="z"/>) is near enough to the
+        /// hall to be drawn: a cell none of whose corners is, is left out.</summary>
+        internal static bool BedKept(CavernChamber chamber, float x, float z)
+        {
+            float wall = chamber.WallAtWater(x, z);
+            return x * x + z * z < (wall + BED_PAST_WALL) * (wall + BED_PAST_WALL);
+        }
+
+        /// <summary>Whether cell (<paramref name="i"/>, <paramref name="j"/>) of the bed's grid stands round a rock island, and
+        /// so is subdivided on a detail that subdivides.</summary>
+        internal static bool IslandCell(CavernChamber chamber, float extent, float cell, int i, int j)
+        {
+            Vector2 centre = new(-extent + (i + 0.5f) * cell, -extent + (j + 0.5f) * cell);
+            foreach (CavernOutcrop o in chamber.Outcrops)
+                if (Vector2.Distance(centre, o.Centre) < o.Radius * 1.9f + cell) return true;
+            return false;
         }
 
         /// <summary>
@@ -189,8 +221,7 @@ namespace Prazsky.Core.Render
                 for (int i = 0; i < side; i++)
                 {
                     float x = -extent + i * cell;
-                    float wall = chamber.WallAtWater(x, z);
-                    keep[j * side + i] = x * x + z * z < (wall + 30f) * (wall + 30f);
+                    keep[j * side + i] = BedKept(chamber, x, z);
                     grid[j * side + i] = FloorVertex(chamber, x, z, cell * 0.5f, 3f * cell);
                 }
             });
@@ -201,11 +232,7 @@ namespace Prazsky.Core.Render
             if (k > 1)
                 for (int j = 0; j < n; j++)
                     for (int i = 0; i < n; i++)
-                    {
-                        Vector2 centre = new(-extent + (i + 0.5f) * cell, -extent + (j + 0.5f) * cell);
-                        foreach (CavernOutcrop o in chamber.Outcrops)
-                            if (Vector2.Distance(centre, o.Centre) < o.Radius * 1.9f + cell) { fine[j * n + i] = true; break; }
-                    }
+                        fine[j * n + i] = IslandCell(chamber, extent, cell, i, j);
 
             int first = vertices.Count;
             vertices.AddRange(grid);
@@ -271,7 +298,8 @@ namespace Prazsky.Core.Render
         /// <summary>
         /// Every stalactite, stalagmite and column as one mesh, each displaced by world-space noise so no two are alike.
         /// Texture coordinate X is how far along the formation the vertex is (0 at the root, 1 at the tip; a column's
-        /// waist is 0.5), Y is a per-formation roll; the normal is the surface's, outward.
+        /// waist is 0.5), Y is a per-formation roll; the normal is the surface's, outward. What carries an end on into the rock
+        /// (<see cref="CavernHanging.Carry"/>, <see cref="CavernColumn.Carry"/>) is rings more past that end, at its X.
         /// </summary>
         public static (VertexPositionNormalTexture[] Vertices, int[] Indices) BuildFormations(CavernChamber chamber, Detail detail)
         {
@@ -279,50 +307,100 @@ namespace Prazsky.Core.Render
             var indices = new List<int>();
             int hanging = 0;
             foreach (CavernHanging s in chamber.Stalactites)
-                if (s.Length >= detail.ShortestHanging && hanging++ < detail.MaxHanging) AddCone(s, detail.Around, false, detail.ColumnRings, vertices, indices);
+                if (Draws(detail, s, false, ref hanging)) AddCone(s, detail.Around, false, detail.ColumnRings, vertices, indices);
             foreach (CavernHanging s in chamber.Stalagmites)
-                if (s.Length >= detail.ShortestHanging * 0.6f && hanging++ < detail.MaxHanging) AddCone(s, detail.Around, true, detail.ColumnRings, vertices, indices);
-            foreach (CavernColumn c in chamber.Columns) AddColumn(c, detail.Around * 3, detail.ColumnRings, vertices, indices);
+                if (Draws(detail, s, true, ref hanging)) AddCone(s, detail.Around, true, detail.ColumnRings, vertices, indices);
+            foreach (CavernColumn c in chamber.Columns) AddColumn(c, ColumnAround(detail), detail.ColumnRings, vertices, indices);
             return (vertices.ToArray(), indices.ToArray());
         }
 
-        //A stalactite (hanging) or a stalagmite (standing) as a lathe round its own axis: a thick root, a taper, drip rings and
-        //lumps, and for a stalactite the soda straw at its tip. Shapes: 0 a slender ringed cone, 1 a fat carrot, 2 a straw-tipped
-        //needle. Displaced by world noise, so the same shape twice is two formations.
-        private static void AddCone(CavernHanging s, int around, bool standing, int maxRings, List<VertexPositionNormalTexture> vertices, List<int> indices)
+        /// <summary>
+        /// Whether a detail draws this stalactite or stalagmite, asked of all of them in their order, the stalactites first:
+        /// <paramref name="taken"/> counts those long enough so far. By the length as rolled, never by how far its end is
+        /// carried into the rock.
+        /// </summary>
+        internal static bool Draws(Detail detail, CavernHanging s, bool standing, ref int taken) =>
+            s.Length >= (standing ? detail.ShortestHanging * 0.6f : detail.ShortestHanging) && taken++ < detail.MaxHanging;
+
+        /// <summary>Facets round a column: a column is some three times a stalactite's girth and more.</summary>
+        internal static int ColumnAround(Detail detail) => detail.Around * 3;
+
+        /// <summary>
+        /// One ring of a stalactite's or a stalagmite's body, <paramref name="t"/> of the way from its root (0) to its tip (1),
+        /// into <paramref name="points"/>, one a facet. For the part carried on into the rock <paramref name="t"/> is 0 and
+        /// <paramref name="carried"/> is how far on along <see cref="CavernHanging.CarryAt"/>'s way the ring stands, its plane
+        /// across that way: the root's own girth, the drip rings and the lumps running on. What the mesh is built of and what
+        /// <see cref="CavernChamber"/> seats the end by, in one copy.
+        /// </summary>
+        internal static void ConeRing(CavernHanging s, bool standing, float t, float carried, Span<Vector3> points)
         {
             Vector3 axis = s.Direction;
             Vector3 helper = MathF.Abs(axis.Y) < 0.9f ? Vector3.Up : Vector3.Right;
             Vector3 side = Vector3.Normalize(Vector3.Cross(axis, helper));
             Vector3 other = Vector3.Cross(axis, side);
-            int rings = Math.Clamp((int)(s.Length / 1.3f), Math.Min(5, maxRings), Math.Min(40, maxRings));
             float straw = s.Shape == 2 ? 0.20f : 0.08f;
             float power = s.Shape == 1 ? 0.65f : standing ? 0.55f : 0.95f;
 
+            float radius = s.Girth * MathF.Pow(1f - t, power);
+            if (!standing && t > 1f - straw) radius = MathF.Max(radius, MathF.Min(0.22f, s.Girth * 0.3f));
+            //A stalagmite's crown is rounded, a stack of plates, never a point
+            if (standing) radius = MathF.Max(radius, s.Girth * MathF.Max(0.35f * MathF.Sqrt(MathF.Max(0f, 1f - t)), 0.12f));
+            Vector3 centre = s.Root + axis * (t * s.Length);
+            float along = t * s.Length - carried;
+            if (carried > 0f)
+            {
+                centre = s.CarryAt(carried, out Vector3 way);
+                //The ring's own two directions, by the turn that takes the way behind the root to the way here
+                Vector3 bend = way - axis;
+                side -= bend * (Vector3.Dot(side, way) / Vector3.Dot(bend, way));
+                other -= bend * (Vector3.Dot(other, way) / Vector3.Dot(bend, way));
+            }
+            float ring = 1f + 0.10f * MathF.Sin(along * 0.85f + s.Seed) + 0.05f * MathF.Sin(along * 2.3f + s.Seed * 1.7f);
+            for (int a = 0; a < points.Length; a++)
+            {
+                float angle = a * MathHelper.TwoPi / points.Length;
+                Vector3 radial = side * MathF.Cos(angle) + other * MathF.Sin(angle);
+                Vector3 p = centre + radial * (radius * ring);
+                float lump = CavernNoise.Fbm(p * 0.45f + new Vector3(s.Seed, 0f, 0f), 2);
+                p += radial * (radius * 0.28f * lump);
+                points[a] = p;
+            }
+        }
+
+        //A stalactite (hanging) or a stalagmite (standing) as a lathe round its own axis: a thick root, a taper, drip rings and
+        //lumps, and for a stalactite the soda straw at its tip. Shapes: 0 a slender ringed cone, 1 a fat carrot, 2 a straw-tipped
+        //needle. Displaced by world noise, so the same shape twice is two formations. An end carried on into the rock is rings
+        //more before the first, spaced as the body's are or closer round a turn, and leaves every ring of the body where it was
+        internal static void AddCone(CavernHanging s, int around, bool standing, int maxRings, List<VertexPositionNormalTexture> vertices, List<int> indices)
+        {
+            Vector3 axis = s.Direction;
+            int bodyRings = Math.Clamp((int)(s.Length / 1.3f), Math.Min(5, maxRings), Math.Min(40, maxRings));
+            float spacing = s.Length / bodyRings;
+            //Three rings at the least round a turn, or it is a mitre
+            if (s.TurnLength > 0f) spacing = MathF.Min(spacing, s.TurnLength / 3f);
+            int carried = CarriedRings(s.Carry, spacing);
+            int rings = carried + bodyRings;
+
             int first = vertices.Count;
             var positions = new List<Vector3>();
+            Span<Vector3> points = stackalloc Vector3[around];
             for (int r = 0; r <= rings; r++)
             {
-                float t = r / (float)rings;
-                float taper = MathF.Pow(1f - t, power);
-                float radius = s.Girth * taper;
-                if (!standing && t > 1f - straw) radius = MathF.Max(radius, MathF.Min(0.22f, s.Girth * 0.3f));
-                //A stalagmite's crown is rounded, a stack of plates, never a point
-                if (standing) radius = MathF.Max(radius, s.Girth * MathF.Max(0.35f * MathF.Sqrt(MathF.Max(0f, 1f - t)), 0.12f));
-                float ring = 1f + 0.10f * MathF.Sin(t * s.Length * 0.85f + s.Seed) + 0.05f * MathF.Sin(t * s.Length * 2.3f + s.Seed * 1.7f);
-                Vector3 centre = s.Root + axis * (t * s.Length);
-                for (int a = 0; a < around; a++)
-                {
-                    float angle = a * MathHelper.TwoPi / around;
-                    Vector3 radial = side * MathF.Cos(angle) + other * MathF.Sin(angle);
-                    Vector3 p = centre + radial * (radius * ring);
-                    float lump = CavernNoise.Fbm(p * 0.45f + new Vector3(s.Seed, 0f, 0f), 2);
-                    p += radial * (radius * 0.28f * lump);
-                    positions.Add(p);
-                }
+                ConeRing(s, standing, Math.Max(r - carried, 0) / (float)bodyRings, On(r), points);
+                foreach (Vector3 p in points) positions.Add(p);
             }
             Vector3 tip = s.Root + axis * (s.Length + (standing ? s.Girth * 0.15f : 0.05f));
             positions.Add(tip);
+
+            //How far on into the rock a ring of the carried part stands, and which way out of the body its point is
+            float On(int r) => r < carried ? s.Carry * (carried - r) / carried : 0f;
+            Vector3 Outward(Vector3 p, int r)
+            {
+                Vector3 centre = s.Root, along = axis;
+                if (r < carried) centre = s.CarryAt(On(r), out along);
+                Vector3 off = p - centre;
+                return off - along * Vector3.Dot(off, along);
+            }
 
             //Normals off the displaced rings: across the ring and along the axis
             for (int r = 0; r <= rings; r++)
@@ -332,11 +410,11 @@ namespace Prazsky.Core.Render
                     Vector3 next = positions[r * around + (a + 1) % around] - positions[r * around + (a + around - 1) % around];
                     Vector3 down = positions[Math.Min(r + 1, rings) * around + a] - positions[Math.Max(r - 1, 0) * around + a];
                     Vector3 normal = Vector3.Cross(next, down);
-                    Vector3 outward = p - (s.Root + axis * Vector3.Dot(p - s.Root, axis));
+                    Vector3 outward = Outward(p, r);
                     if (Vector3.Dot(normal, outward) < 0f) normal = -normal;
                     if (normal.LengthSquared() < 1e-10f) normal = outward;
                     if (normal.LengthSquared() < 1e-10f) normal = axis;
-                    vertices.Add(new VertexPositionNormalTexture(p, Vector3.Normalize(normal), new Vector2(r / (float)rings, s.Seed % 1f)));
+                    vertices.Add(new VertexPositionNormalTexture(p, Vector3.Normalize(normal), new Vector2(Math.Max(r - carried, 0) / (float)bodyRings, s.Seed % 1f)));
                 }
             vertices.Add(new VertexPositionNormalTexture(tip, axis, new Vector2(1f, s.Seed % 1f)));
 
@@ -346,7 +424,7 @@ namespace Prazsky.Core.Render
                 {
                     int v00 = r * around + a, v10 = r * around + (a + 1) % around;
                     int v01 = v00 + around, v11 = v10 + around;
-                    Vector3 shown = positions[v00] - (s.Root + axis * Vector3.Dot(positions[v00] - s.Root, axis));
+                    Vector3 shown = Outward(positions[v00], r);
                     AddTriangleList(indices, positions, first, v00, v10, v11, shown);
                     AddTriangleList(indices, positions, first, v00, v11, v01, shown);
                 }
@@ -354,7 +432,9 @@ namespace Prazsky.Core.Render
                 AddTriangleList(indices, positions, first, rings * around + a, rings * around + (a + 1) % around, tipIndex, axis);
 
             //The root is shut too, though it lies buried in the rock: a mesh is closed (WindingCheck --openness)
-            AddRingCap(positions, vertices, indices, first, 0, around, -axis, new Vector2(0f, s.Seed % 1f));
+            Vector3 end = -axis;
+            if (carried > 0) s.CarryAt(s.Carry, out end);
+            AddRingCap(positions, vertices, indices, first, 0, around, end, new Vector2(0f, s.Seed % 1f));
         }
 
         private static void AddTriangleList(List<int> indices, List<Vector3> positions, int first, int a, int b, int c, Vector3 shown)
@@ -366,45 +446,65 @@ namespace Prazsky.Core.Render
             indices.Add(first + c);
         }
 
+        /// <summary>
+        /// One ring of a column's body, <paramref name="t"/> of the way from its foot (0) to its head (1), into
+        /// <paramref name="points"/>, one a facet; for a head carried on into the rock, <paramref name="t"/> is 1 and
+        /// <paramref name="above"/> is how far over it the ring stands: the head's girth, its folds' depth and its place, and
+        /// the plates, the ribs and the lumps running on with the height. What the mesh is built of and what
+        /// <see cref="CavernChamber"/> seats the head by, in one copy.
+        /// </summary>
+        internal static void ColumnRing(CavernColumn c, float t, float above, Span<Vector3> points)
+        {
+            float height = c.Top - c.Bottom;
+            float y = c.Bottom + t * height + above;
+            //The stalagmite's plates: lobes of rolled spacing that die out up the lower third
+            //Plates all the way up, broad and deep at the foot and shallower over the shaft, so the silhouette is a stack
+            //of rounded lips rather than a trunk's smooth taper
+            float plateCoord = y * 0.30f + 2.4f * CavernNoise.Fbm(new Vector3(y * 0.05f, c.Seed, 1f), 2);
+            float plates = MathF.Pow(MathF.Abs(MathF.Sin(plateCoord)), 0.5f);
+            float foot = MathF.Exp(-t * 6f) * 0.9f;
+            //The stalactite's drapery: wider into the vault, but folded rather than fanned
+            float head = MathF.Exp(-(1f - t) * 12f) * 0.6f;
+            float radius = c.Girth * (0.74f + foot + head + plates * (0.05f + 0.42f * MathF.Exp(-t * 3.5f)));
+            float fold = 0.36f + 0.22f * MathF.Exp(-(1f - t) * 5f);
+            //The axis wanders a little, as a column grown from two drip points does
+            Vector2 wander = new Vector2(CavernNoise.Fbm(new Vector3(t * 2.2f, c.Seed, 0f), 2), CavernNoise.Fbm(new Vector3(c.Seed, t * 2.2f, 5f), 2)) * c.Girth * 0.7f;
+            var seed = new Vector3(c.Seed, 11f, 3f);
+            for (int a = 0; a < points.Length; a++)
+            {
+                float angle = a * MathHelper.TwoPi / points.Length;
+                Vector3 radial = new(MathF.Cos(angle), 0f, MathF.Sin(angle));
+                Vector3 p0 = new(c.Axis.X + wander.X + radial.X * radius, y, c.Axis.Y + wander.Y + radial.Z * radius);
+                //Folds: ribs running down the column, their depth and spacing off noise stretched along it (no regular
+                //cos(n theta), which reads as a turned post; no single ring frequency, which read as a corkscrew)
+                float rib = CavernNoise.Ridged(new Vector3(radial.X * 3.0f, y * 0.010f, radial.Z * 3.0f) + seed, 3);
+                float lumps = CavernNoise.Fbm(p0 * 0.11f + seed, 2);
+                float r1 = radius * (1f + fold * (rib - 0.35f) + 0.10f * lumps);
+                points[a] = new Vector3(c.Axis.X + wander.X + radial.X * r1, y, c.Axis.Y + wander.Y + radial.Z * r1);
+            }
+        }
+
+        //How many rings carry an end `carry` on into the rock at about the body's own spacing: none where it is not carried
+        private static int CarriedRings(float carry, float spacing) => carry > 0f ? Math.Max(1, (int)MathF.Round(carry / spacing)) : 0;
+
         //A column: a stalagmite and a stalactite grown into one. The stalagmite's half is a stack of rounded plates broad at the
         //foot, the stalactite's half drapes down out of the vault in deep folds, and the two meet in a shaft of organ-pipe
         //flowstone. Never a smooth trunk with a fanned head - that read as a crooked tree (#958) - and never a turned post:
-        //the folds are ridged noise round it and the plates' spacing is rolled, so no two rings repeat
-        private static void AddColumn(CavernColumn c, int around, int maxRings, List<VertexPositionNormalTexture> vertices, List<int> indices)
+        //the folds are ridged noise round it and the plates' spacing is rolled, so no two rings repeat. A head carried on into
+        //the rock is rings more over the last, and leaves every ring under them where it was
+        internal static void AddColumn(CavernColumn c, int around, int maxRings, List<VertexPositionNormalTexture> vertices, List<int> indices)
         {
             float height = c.Top - c.Bottom;
-            int rings = Math.Clamp((int)(height / 1.4f), Math.Min(24, maxRings), maxRings);
+            int bodyRings = Math.Clamp((int)(height / 1.4f), Math.Min(24, maxRings), maxRings);
+            int carried = CarriedRings(c.Carry, height / bodyRings);
+            int rings = bodyRings + carried;
             int first = vertices.Count;
             var positions = new List<Vector3>();
-            var seed = new Vector3(c.Seed, 11f, 3f);
+            Span<Vector3> points = stackalloc Vector3[around];
             for (int r = 0; r <= rings; r++)
             {
-                float t = r / (float)rings;
-                float y = c.Bottom + t * height;
-                //The stalagmite's plates: lobes of rolled spacing that die out up the lower third
-                //Plates all the way up, broad and deep at the foot and shallower over the shaft, so the silhouette is a stack
-                //of rounded lips rather than a trunk's smooth taper
-                float plateCoord = y * 0.30f + 2.4f * CavernNoise.Fbm(new Vector3(y * 0.05f, c.Seed, 1f), 2);
-                float plates = MathF.Pow(MathF.Abs(MathF.Sin(plateCoord)), 0.5f);
-                float foot = MathF.Exp(-t * 6f) * 0.9f;
-                //The stalactite's drapery: wider into the vault, but folded rather than fanned
-                float head = MathF.Exp(-(1f - t) * 12f) * 0.6f;
-                float radius = c.Girth * (0.74f + foot + head + plates * (0.05f + 0.42f * MathF.Exp(-t * 3.5f)));
-                float fold = 0.36f + 0.22f * MathF.Exp(-(1f - t) * 5f);
-                //The axis wanders a little, as a column grown from two drip points does
-                Vector2 wander = new Vector2(CavernNoise.Fbm(new Vector3(t * 2.2f, c.Seed, 0f), 2), CavernNoise.Fbm(new Vector3(c.Seed, t * 2.2f, 5f), 2)) * c.Girth * 0.7f;
-                for (int a = 0; a < around; a++)
-                {
-                    float angle = a * MathHelper.TwoPi / around;
-                    Vector3 radial = new(MathF.Cos(angle), 0f, MathF.Sin(angle));
-                    Vector3 p0 = new(c.Axis.X + wander.X + radial.X * radius, y, c.Axis.Y + wander.Y + radial.Z * radius);
-                    //Folds: ribs running down the column, their depth and spacing off noise stretched along it (no regular
-                    //cos(n theta), which reads as a turned post; no single ring frequency, which read as a corkscrew)
-                    float rib = CavernNoise.Ridged(new Vector3(radial.X * 3.0f, y * 0.010f, radial.Z * 3.0f) + seed, 3);
-                    float lumps = CavernNoise.Fbm(p0 * 0.11f + seed, 2);
-                    float r1 = radius * (1f + fold * (rib - 0.35f) + 0.10f * lumps);
-                    positions.Add(new Vector3(c.Axis.X + wander.X + radial.X * r1, y, c.Axis.Y + wander.Y + radial.Z * r1));
-                }
+                ColumnRing(c, Math.Min(r, bodyRings) / (float)bodyRings, r > bodyRings ? c.Carry * (r - bodyRings) / carried : 0f, points);
+                foreach (Vector3 p in points) positions.Add(p);
             }
 
             for (int r = 0; r <= rings; r++)
@@ -417,7 +517,7 @@ namespace Prazsky.Core.Render
                     Vector3 outward = new(p.X - centre.X, 0f, p.Z - centre.Z);
                     Vector3 normal = Vector3.Cross(next, up);
                     if (Vector3.Dot(normal, outward) < 0f) normal = -normal;
-                    float t = r / (float)rings;
+                    float t = Math.Min(r, bodyRings) / (float)bodyRings;
                     vertices.Add(new VertexPositionNormalTexture(p, Vector3.Normalize(normal), new Vector2(t, 2f + c.Seed % 1f)));
                 }
 
