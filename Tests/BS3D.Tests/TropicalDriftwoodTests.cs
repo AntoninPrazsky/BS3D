@@ -67,6 +67,26 @@ namespace BS3D.Tests
             }
         }
 
+        [Fact]
+        public void TheDriftwoodIsDrawnBeforeTheLagoon()
+        {
+            //A piece at the waterline is partly under the surface, and the water covers only what is in the frame before it. Read off the
+            //source, for no test has a device to draw it with. Seen to fail with the driftwood drawn among the dressing, after the water
+            string code = Repository.Code(Repository.CoreSource("TropicalBackdrop.cs"));
+            string Body(string method)
+            {
+                int start = code.IndexOf(method, StringComparison.Ordinal);
+                Assert.True(start >= 0, $"no {method} in TropicalBackdrop.cs; update this test with it");
+                return code[start..code.IndexOf("\n        }", start, StringComparison.Ordinal)];
+            }
+
+            Assert.Contains("DrawPalmPart(_tropicalDriftMeshes[", Body("void DrawDriftwood("));
+            Assert.Contains("DrawDriftwood(frame)", Body("override void Draw("));
+            Assert.Contains("DrawTropicalWater(frame)", Body("override void DrawBlended("));
+            Assert.Equal(1, code.Split("DrawPalmPart(_tropicalDriftMeshes[").Length - 1);
+            Assert.Equal(2, code.Split("DrawDriftwood(").Length - 1);
+        }
+
         //The driftwood alone, off a stream of its own: the beach before it draws on the same one, and needs a device
         private static (ModelInstance[][] Wood, Slab[][] Bodies) Plant(int roll, Func<float, float, float> sand)
         {

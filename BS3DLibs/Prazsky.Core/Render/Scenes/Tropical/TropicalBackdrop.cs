@@ -112,7 +112,7 @@ namespace Prazsky.Core.Render
 
         //The beach's dressing (#445): the low green scrub and sea grass at the tree line, and the driftwood
         //lying at the waterline. Three kinds, each with its own variants and its own instance buckets, drawn
-        //through the palm effect exactly as the rocks are.
+        //through the palm effect exactly as the rocks are, the driftwood before the lagoon (DrawDriftwood).
         private FoliageMesh[] _tropicalScrubMeshes;
         private GrassTuftMesh[] _tropicalTuftMeshes;
         private DeadwoodMesh[] _tropicalDriftMeshes;
@@ -937,22 +937,23 @@ namespace Prazsky.Core.Render
             _tropicalMossMeshes = null;
         }
 
-        /// <summary>The land and the bank round the island: what the lagoon is drawn over.</summary>
+        /// <summary>The land, the bank round the island and the driftwood: what the lagoon is drawn over.</summary>
         public override void Draw(in SceneFrame frame)
         {
             //The land first (it writes depth); the lagoon reads the bed it owns from DrawBlended
             DrawTropicalTerrain(frame);
             if (_berm != null) _plants.Draw(frame, _berm.Buckets, _tropicalConfig.Terrain.HorizonHazeDistance, detail: true, Services.FineMeshes);
+            DrawDriftwood(frame);
         }
 
         /// <summary>
-        /// The lagoon over the land, then what stands on the sand and the flock over the water: from the first draw that
+        /// The lagoon over the land and the driftwood, then what stands on the sand and the flock over the water: from the first draw that
         /// writes no depth to the end, in the order they always had (#1098).
         /// </summary>
         public override void DrawBlended(in SceneFrame frame)
         {
-            //The lagoon depth-read over the bed the land owns, then the scatter that stands on the sand, then the flock
-            //over the water.
+            //The lagoon depth-read over the bed the land owns and the driftwood lying on it, then the scatter that stands
+            //on the sand, then the flock over the water.
             DrawTropicalWater(frame);
             DrawPalms(frame);
             DrawTropicalRocks(frame);
@@ -1089,8 +1090,9 @@ namespace Prazsky.Core.Render
         }
 
         /// <summary>
-        /// The beach's dressing (#445): the low scrub and sea grass at the tree line and the driftwood at the
-        /// waterline, through the palm effect like everything else standing on this sand.
+        /// The beach's dressing (#445): the low scrub and sea grass at the tree line, through the palm effect like
+        /// everything else standing on this sand. The driftwood of the same dressing is drawn before the water
+        /// (<see cref="DrawDriftwood"/>).
         /// <para>
         /// ⚠ <b>None of it sways</b>, and that is not laziness about grass. <c>Palm.fx</c> reads
         /// <c>TEXCOORD0.x</c> as its sway weight, which <see cref="PalmMesh"/> bakes as a deliberate ramp
@@ -1123,13 +1125,6 @@ namespace Prazsky.Core.Render
                 DrawPalmPart(_tropicalTuftMeshes[m], instances, _tropicalTuftColor, dappleStrength: 0.25f, swayStrength: 0f);
             }
 
-            for (int m = 0; m < _tropicalDriftMeshes.Length; m++)
-            {
-                StaticInstances instances = _tropicalDriftInstances[m];
-                if (instances.Count == 0) continue;
-                DrawPalmPart(_tropicalDriftMeshes[m], instances, _tropicalDriftColor, dappleStrength: 0f, swayStrength: 0f);
-            }
-
             //The palms' root mats (#754): no sway (a root does not move), no mottle
             for (int m = 0; m < _palmFootMeshes.Length; m++)
             {
@@ -1137,6 +1132,28 @@ namespace Prazsky.Core.Render
                 if (instances.Count == 0) continue;
                 DrawPalmPart(_palmFootMeshes[m], instances, PALM_ROOT_COLOR, dappleStrength: 0f, swayStrength: 0f);
             }
+        }
+
+        /// <summary>
+        /// The driftwood (#445), before the lagoon (#1447): a piece at the waterline lies on the bed with a part of it under
+        /// the surface, and only what already stands in the frame is taken under the water. The water writes no depth, so drawn
+        /// after it a sunken end was painted whole over it, and the log read as hanging above the lagoon.
+        /// Opaque and depth-writing, no sway and no mottle; it leaves the scene's baseline states.
+        /// </summary>
+        private void DrawDriftwood(in SceneFrame frame)
+        {
+            if (_tropicalDriftMeshes == null) return;
+
+            ApplyPalmFrame(frame);
+
+            for (int m = 0; m < _tropicalDriftMeshes.Length; m++)
+            {
+                StaticInstances instances = _tropicalDriftInstances[m];
+                if (instances.Count == 0) continue;
+                DrawPalmPart(_tropicalDriftMeshes[m], instances, _tropicalDriftColor, dappleStrength: 0f, swayStrength: 0f);
+            }
+
+            _graphicsDevice.BlendState = BlendState.AlphaBlend;
         }
 
         /// <summary>
