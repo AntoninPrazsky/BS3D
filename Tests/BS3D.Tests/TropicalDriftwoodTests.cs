@@ -67,11 +67,14 @@ namespace BS3D.Tests
             }
         }
 
-        [Fact]
-        public void TheDriftwoodIsDrawnBeforeTheLagoon()
+        [Theory]
+        [InlineData("DrawDriftwood", new[] { "_tropicalDriftMeshes" })]
+        [InlineData("DrawTropicalRocks", new[] { "_tropicalRockMeshes", "_tropicalMossMeshes" })]
+        public void WhatStandsInTheWaterIsDrawnBeforeTheLagoon(string draw, string[] meshes)
         {
-            //A piece at the waterline is partly under the surface, and the water covers only what is in the frame before it. Read off the
-            //source, for no test has a device to draw it with. Seen to fail with the driftwood drawn among the dressing, after the water
+            //A log or a rock at the waterline is partly under the surface, and the water covers only what is in the frame before it
+            //(#1447, #1448). Read off the source, for no test has a device to draw it with. Seen to fail for each of the two with it
+            //drawn in DrawBlended, after the water
             string code = Repository.Code(Repository.CoreSource("TropicalBackdrop.cs"));
             string Body(string method)
             {
@@ -79,12 +82,25 @@ namespace BS3D.Tests
                 Assert.True(start >= 0, $"no {method} in TropicalBackdrop.cs; update this test with it");
                 return code[start..code.IndexOf("\n        }", start, StringComparison.Ordinal)];
             }
+            int Count(string text) => code.Split(text).Length - 1;
 
-            Assert.Contains("DrawPalmPart(_tropicalDriftMeshes[", Body("void DrawDriftwood("));
-            Assert.Contains("DrawDriftwood(frame)", Body("override void Draw("));
+            Assert.Contains("DrawAtTheWaterline(frame)", Body("override void Draw("));
             Assert.Contains("DrawTropicalWater(frame)", Body("override void DrawBlended("));
-            Assert.Equal(1, code.Split("DrawPalmPart(_tropicalDriftMeshes[").Length - 1);
-            Assert.Equal(2, code.Split("DrawDriftwood(").Length - 1);
+            Assert.Contains($"{draw}()", Body("void DrawAtTheWaterline("));
+
+            //One declaration and one call of each, so none is drawn again after the water; the lagoon likewise
+            Assert.Equal(2, Count("DrawAtTheWaterline("));
+            Assert.Equal(2, Count("DrawTropicalWater("));
+            Assert.Equal(2, Count($"{draw}("));
+
+            //The meshes themselves: in that draw, and nowhere else but in the sun's map
+            string casters = Body("override void DrawShadowCasters(");
+            foreach (string mesh in meshes)
+            {
+                string part = $"DrawPalmPart({mesh}[";
+                Assert.Contains(part, Body($"void {draw}("));
+                Assert.Equal(1 + casters.Split(part).Length - 1, Count(part));
+            }
         }
 
         //The driftwood alone, off a stream of its own: the beach before it draws on the same one, and needs a device

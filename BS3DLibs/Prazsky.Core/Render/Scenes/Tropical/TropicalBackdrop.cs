@@ -112,7 +112,7 @@ namespace Prazsky.Core.Render
 
         //The beach's dressing (#445): the low green scrub and sea grass at the tree line, and the driftwood
         //lying at the waterline. Three kinds, each with its own variants and its own instance buckets, drawn
-        //through the palm effect exactly as the rocks are, the driftwood before the lagoon (DrawDriftwood).
+        //through the palm effect exactly as the rocks are, the driftwood before the lagoon (DrawAtTheWaterline).
         private FoliageMesh[] _tropicalScrubMeshes;
         private GrassTuftMesh[] _tropicalTuftMeshes;
         private DeadwoodMesh[] _tropicalDriftMeshes;
@@ -937,26 +937,25 @@ namespace Prazsky.Core.Render
             _tropicalMossMeshes = null;
         }
 
-        /// <summary>The land, the bank round the island and the driftwood: what the lagoon is drawn over.</summary>
+        /// <summary>The land, the bank round the island, the driftwood and the waterline's rocks: what the lagoon is drawn over.</summary>
         public override void Draw(in SceneFrame frame)
         {
             //The land first (it writes depth); the lagoon reads the bed it owns from DrawBlended
             DrawTropicalTerrain(frame);
             if (_berm != null) _plants.Draw(frame, _berm.Buckets, _tropicalConfig.Terrain.HorizonHazeDistance, detail: true, Services.FineMeshes);
-            DrawDriftwood(frame);
+            DrawAtTheWaterline(frame);
         }
 
         /// <summary>
-        /// The lagoon over the land and the driftwood, then what stands on the sand and the flock over the water: from the first draw that
-        /// writes no depth to the end, in the order they always had (#1098).
+        /// The lagoon over the land, the driftwood and the rocks, then what stands on dry sand alone and the flock over the water: from
+        /// the first draw that writes no depth to the end (#1098).
         /// </summary>
         public override void DrawBlended(in SceneFrame frame)
         {
-            //The lagoon depth-read over the bed the land owns and the driftwood lying on it, then the scatter that stands
-            //on the sand, then the flock over the water.
+            //The lagoon depth-read over the bed the land owns and the wood and the rocks on it, then the scatter that no
+            //planting stands in the water (the palms, their root mats, the scrub, the grass), then the flock over the water.
             DrawTropicalWater(frame);
             DrawPalms(frame);
-            DrawTropicalRocks(frame);
             DrawTropicalDressing(frame);
             Services.Birds.Draw(frame, _tropicalConfig.Birds);
         }
@@ -1016,7 +1015,8 @@ namespace Prazsky.Core.Render
 
             _graphicsDevice.DepthStencilState = DepthStencilState.Default;
 
-            //The rings of the balls that went in (#1361), on the water and under the palms and the rocks in front of it
+            //The rings of the balls that went in (#1361), on the water: the depth of the rocks and the driftwood, in the frame
+            //before it, hides what of a ring is behind them or inside them, and the palms are drawn over it
             _splashRenderer.DrawRings(frame, _splashes, _surface, new Vector2(clip, 0f));
         }
 
@@ -1135,36 +1135,37 @@ namespace Prazsky.Core.Render
         }
 
         /// <summary>
-        /// The driftwood (#445), before the lagoon (#1447): a piece at the waterline lies on the bed with a part of it under
-        /// the surface, and only what already stands in the frame is taken under the water. The water writes no depth, so drawn
-        /// after it a sunken end was painted whole over it, and the log read as hanging above the lagoon.
-        /// Opaque and depth-writing, no sway and no mottle; it leaves the scene's baseline states.
+        /// What the planting stands at the waterline, before the lagoon: the driftwood (#1447) and the rocks (#1448). A part of
+        /// one may be under the surface, and only what already stands in the frame is taken under the water: it writes no depth,
+        /// so drawn after it a sunken part was painted whole over it, and the thing read as hanging or sitting on the lagoon.
+        /// Opaque and depth-writing, still, off one push of the frame; it leaves the scene's baseline states.
         /// </summary>
-        private void DrawDriftwood(in SceneFrame frame)
+        private void DrawAtTheWaterline(in SceneFrame frame)
         {
-            if (_tropicalDriftMeshes == null) return;
-
             ApplyPalmFrame(frame);
+            DrawDriftwood();
+            DrawTropicalRocks();
+            _graphicsDevice.BlendState = BlendState.AlphaBlend;
+        }
 
+        /// <summary>The driftwood (#445), no sway and no mottle; <see cref="DrawAtTheWaterline"/>'s.</summary>
+        private void DrawDriftwood()
+        {
             for (int m = 0; m < _tropicalDriftMeshes.Length; m++)
             {
                 StaticInstances instances = _tropicalDriftInstances[m];
                 if (instances.Count == 0) continue;
                 DrawPalmPart(_tropicalDriftMeshes[m], instances, _tropicalDriftColor, dappleStrength: 0f, swayStrength: 0f);
             }
-
-            _graphicsDevice.BlendState = BlendState.AlphaBlend;
         }
 
         /// <summary>
         /// Draws the waterline's rocks: the stone (grey-brown, plain) and its moss cap (green, a light
         /// mottle so the moss is foliage and not paint) over the same per-plant matrices, shaded by the
-        /// same <c>Palm.fx</c>. Opaque and depth-writing; tropical scene only, after the palms.
+        /// same <c>Palm.fx</c>. Opaque and depth-writing; <see cref="DrawAtTheWaterline"/>'s, before the lagoon.
         /// </summary>
-        private void DrawTropicalRocks(in SceneFrame frame)
+        private void DrawTropicalRocks()
         {
-            ApplyPalmFrame(frame);
-
             for (int m = 0; m < _tropicalRockMeshes.Length; m++)
             {
                 StaticInstances instances = _tropicalRockInstances[m];
@@ -1194,8 +1195,8 @@ namespace Prazsky.Core.Render
         }
 
         /// <summary>
-        /// Pushes the frame's shared palm-effect parameters — the two draws below run them once each, so
-        /// the pushing lives in one place between them. The states are the acacia's: opaque, depth-writing
+        /// Pushes the frame's shared palm-effect parameters — what stands at the waterline, the palms and the dressing
+        /// each open with it, so the pushing lives in one place between them. The states are the acacia's: opaque, depth-writing
         /// solids wound like every lathe. The palms' leaves are the one exception, drawn unculled by
         /// <see cref="DrawPalms"/> around their own draw (#557).
         /// </summary>

@@ -49,7 +49,7 @@ namespace Prazsky.Core.Render
         /// <summary>
         /// The rest of the environment (<see cref="SceneRenderer.DrawEnvironmentBlended"/>, #1098): from the first thing the
         /// scene draws without writing depth to its end, in the order it always had — the sea's water, the lagoon and what
-        /// stands on its beach, the storm, the volcano's fountains, Mars's moons, the desert's creatures. It is drawn after
+        /// stands on its dry sand, the storm, the volcano's fountains, Mars's moons, the desert's creatures. It is drawn after
         /// <see cref="Draw"/> and after whatever it is blended over, the host's own wood and the sky included: the gap
         /// between the two halves is where a sky drawn after the opaque scene belongs, under all of this. ⚠ It starts from
         /// the states <see cref="Draw"/> leaves (the scene's baseline: alpha blend, depth test and write, back-face
