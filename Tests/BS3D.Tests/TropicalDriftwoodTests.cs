@@ -11,6 +11,8 @@ namespace BS3D.Tests
     /// measure of the forest's and the aurora's logs. Asked of many plantings, because the Game rolls one at every launch and three in
     /// four were worse than the default one. Seen to fail with the pieces left as they were planted, level at the height of their
     /// middles: 17.5 % of the pieces of the beach's own 200 plantings had an end more than 0.05 in the air so, the worst 0.68.
+    /// It holds the draw order of what stands in the lagoon too, the driftwood and the waterline's rocks with their moss
+    /// (<see cref="WhatStandsInTheWaterIsDrawnBeforeTheLagoon"/>, #1447, #1448).
     /// </summary>
     public class TropicalDriftwoodTests
     {
