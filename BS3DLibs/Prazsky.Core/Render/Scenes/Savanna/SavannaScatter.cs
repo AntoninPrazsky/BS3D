@@ -190,7 +190,7 @@ namespace Prazsky.Core.Render
         //plants' haze. SavannaShapedScrubTests holds every one of those poses off both radii
         internal const int SCRUB_SHAPES = 3, TREELINE_SHAPES = 3;
         private const int SCRUB_SHAPE_SEED = 11950, TREELINE_SHAPE_SEED = 11960;
-        private const int TREELINE_CASTER_SEED = 14350;     //the masses' casters' own dice (#1435)
+        internal const int TREELINE_CASTER_SEED = 14350;     //the masses' casters' own dice (#1435)
         internal const float SCRUB_SWAP_RADIUS = 400f, SCRUB_FAR_DETAIL_SWAP_RADIUS = 400f;
         internal const float TREELINE_SWAP_RADIUS = 240f, TREELINE_FAR_DETAIL_SWAP_RADIUS = 600f;
 
