@@ -1345,7 +1345,16 @@ namespace Testbed
             _rooftops.Rebuild(_city, _cityConfig);
             _streets.Rebuild(_city);
             RebuildCityReflection();
+            LogCity();
+            LogRooftops();
         }
+
+        //Which city stands, in the run's log, after every rebuild: the two layouts differ in every count a measurement
+        //quotes, and the startup city's lines alone name the city that was replaced (#1457)
+        private void LogCity() => Console.WriteLine($"[city] {(_cityIsNeon ? "neon" : "day")} layout: {_city.TowerCount} buildings, "
+            + $"{_city.Buildings.Length - _city.TowerCount} cornices, island radius {ArenaIsland.RADIUS}, floor at {ArenaIsland.TOP_Y}");
+
+        private void LogRooftops() => Console.WriteLine($"[city] {_rooftops.Total} pieces of rooftop equipment");
 
         //The map of the towers the windows mirror (#1065), built with the city and with each city the scene switches to;
         //the renderer takes it while cityreflect= says so
@@ -1425,7 +1434,7 @@ namespace Testbed
             _city = new City(_cityConfig, neon: _scene == SceneKind.NeonCity, ArenaIsland.RADIUS);
             _cityIsNeon = _scene == SceneKind.NeonCity;
 
-            Console.WriteLine($"[city] {_city.TowerCount} buildings, {_city.Buildings.Length - _city.TowerCount} cornices, island radius {ArenaIsland.RADIUS}, floor at {ArenaIsland.TOP_Y}");
+            LogCity();
 
             _cityRenderer = new InstancedModelRenderer(GraphicsDevice, _unitBox, Vector3.One, _instancingEffect)
             {
@@ -1447,7 +1456,7 @@ namespace Testbed
 
             _rooftops = new CityRooftops(GraphicsDevice, _instancingEffect, _city, _cityConfig, SCENE_AMBIENT_INTENSITY,
                 CityRooftops.DEFAULT_SEED + _sceneSeedOffset);
-            Console.WriteLine($"[city] {_rooftops.Total} pieces of rooftop equipment");
+            LogRooftops();
             _streets = new CityStreets(GraphicsDevice, Content.Load<Effect>("Shaders/CityStreets"), _city);
 
             //The arena the gun stands on, all of it: the island's stone cap and concrete drum, the glass
@@ -1903,10 +1912,15 @@ namespace Testbed
             InstallMap(map);
 
             //A level names its scene and nothing more (format 2): the scene's parameters are fixed in code,
-            //so switching to it is exactly what the NumPad2 cycle does — set the kind and draw. The city
-            //needs nothing either: the default city stands from startup, and the draw derives day/neon from
-            //_scene per frame.
-            if (level.Scene is SceneKind sceneKind) _scene = sceneKind;
+            //so switching to it is to set the kind and draw. ⚠ Except between the two cities, which are different
+            //layouts (SetScene): the city that stands is the startup scene's, and without the rebuild a neon level
+            //opened from a file stands among the day city's towers under neon light, its building counts, shadows
+            //and timings another city's (#1457).
+            if (level.Scene is SceneKind sceneKind)
+            {
+                _scene = sceneKind;
+                EnsureCityLayout(sceneKind == SceneKind.NeonCity);
+            }
 
             //The level's own sky, or its scene's where it names none (#221) — the game's own order, so a
             //level looks the same in both.
