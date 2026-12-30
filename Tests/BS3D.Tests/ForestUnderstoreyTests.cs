@@ -25,9 +25,8 @@ namespace BS3D.Tests
         private static readonly Lazy<Wood[]> Woods = new(() => Enumerable.Range(0, ROLLS).Select(roll =>
         {
             int seed = ForestScatterRenderer.DEFAULT_SEED + roll;
-            ForestScatter planting = ForestScatterRenderer.Plant(seed, Forest, Ground);
-            ForestLampLayout lamps = ForestLampLayout.Plan(Forest, planting);
-            return new Wood(roll, planting, lamps, ForestUnderstorey.Plant(Forest, planting, lamps, seed));
+            ForestScatter planting = ForestBackdrop.Plant(seed, Forest, out ForestLampLayout lamps);
+            return new Wood(roll, planting, lamps, planting.Understorey);
         }).ToArray());
 
         private static float Ground(float x, float z) => TerrainMirror.Forest(x, z, Forest);

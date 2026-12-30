@@ -30,7 +30,7 @@ namespace Prazsky.Core.Render
         public ModelInstance[][] Broadleaves { get; }
 
         /// <summary>Boulders by mesh variant.</summary>
-        public ModelInstance[][] Rocks { get; }
+        public ModelInstance[][] Rocks { get; private set; }
 
         /// <summary>Cut stumps by mesh variant.</summary>
         public ModelInstance[][] Stumps { get; }
@@ -44,7 +44,8 @@ namespace Prazsky.Core.Render
         /// <summary>
         /// The wood High and Ultra stand (#962), its snags and logs Medium too (<see cref="DeadWoodStands"/>), by mesh variant: each of the
         /// arrays above with the config's <c>FineCount</c> more of its kind after it (and the young spruces, <see cref="ForestTreeConfig.SaplingCount"/>), each variant's
-        /// own instances first, so every instance a lower tier draws is drawn in the same place by this one. The very arrays
+        /// own instances first, so every instance a lower tier draws is drawn in the same place by this one (but for the forest's boulders,
+        /// which are seated for the lower tiers alone, <see cref="SeatRocks"/>). The very arrays
         /// above where a config plants no more (the aurora's). Planted after everything else, from the same stream, so the
         /// lower tiers' wood does not move.
         /// </summary>
@@ -326,26 +327,32 @@ namespace Prazsky.Core.Render
         }
 
         /// <summary>
-        /// Seats every boulder, at whatever tier it is drawn, in the ground under it by <see cref="GroundSettling.SeatStone"/>
+        /// Seats every boulder that is drawn with a flat underside in the ground under it by <see cref="GroundSettling.SeatStone"/>
         /// (#1453): it keeps its spot, its turn and its width. No roll is drawn, so nothing else of the planting moves. ⚠ Before
-        /// anything else reads the boulders, as <see cref="LayLogs"/>. The aurora's only: the daytime forest's boulders stand as they are planted, since
-        /// High draws them as other stones (<see cref="ForestDressing"/>) and its lamps are placed by them.
+        /// anything that is to read them as they lie (the colliders, the passes, the culling); what is to read them as they were planted reads them
+        /// first, as the daytime forest's lamps do (<see cref="ForestBackdrop.Plant"/>).
         /// </summary>
         /// <param name="stone">A variant's own points at scale 1 (<see cref="ForestScatterRenderer.RockSurface"/>).</param>
         /// <param name="least">What a boulder shows over the ground at the least, in world units.</param>
         /// <param name="lowest">The ground as it is drawn, the lowest it is at a point.</param>
         /// <param name="highest">The highest it is drawn there: another height only where two grids can draw one point.</param>
-        internal void SeatRocks(Func<int, Vector3[]> stone, float least, Func<float, float, float> lowest, Func<float, float, float> highest)
+        /// <param name="fine">Whether High's and Ultra's are those boulders too, as in the aurora. Not in the daytime forest, which
+        /// draws them as broken stones closed all round (<see cref="ForestDressing"/>): <see cref="FineRocks"/> stay as they were planted, also
+        /// where the config plants no more of them and the two were one array.</param>
+        internal void SeatRocks(Func<int, Vector3[]> stone, float least, Func<float, float, float> lowest, Func<float, float, float> highest, bool fine)
         {
+            if (!fine && ReferenceEquals(Rocks, FineRocks)) Rocks = Array.ConvertAll(Rocks, bucket => (ModelInstance[])bucket.Clone());
+
             for (int v = 0; v < FineRocks.Length; v++)
             {
                 Vector3[] points = stone(v);
-                for (int i = 0; i < FineRocks[v].Length; i++)
+                int seated = fine ? FineRocks[v].Length : Rocks[v].Length;
+                for (int i = 0; i < seated; i++)
                 {
-                    FineRocks[v][i] = new ModelInstance(GroundSettling.SeatStone(FineRocks[v][i].World, points, least, lowest, highest), FineRocks[v][i].Custom);
-
                     //The same boulder in both arrays, as a log is (LayLogs)
-                    if (i < Rocks[v].Length) Rocks[v][i] = FineRocks[v][i];
+                    var rock = new ModelInstance(GroundSettling.SeatStone(FineRocks[v][i].World, points, least, lowest, highest), FineRocks[v][i].Custom);
+                    if (i < Rocks[v].Length) Rocks[v][i] = rock;
+                    if (fine) FineRocks[v][i] = rock;
                 }
             }
         }

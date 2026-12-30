@@ -200,9 +200,7 @@ namespace BS3D.Tools.WindingCheck
             yield return ("ForestDressing", () =>
             {
                 var forest = new ForestSceneConfig();
-                ForestScatter planting = ForestScatterRenderer.Plant(ForestScatterRenderer.DEFAULT_SEED, forest, (x, z) => TerrainMirror.Forest(x, z, forest));
-                planting.Understorey = ForestUnderstorey.Plant(forest, planting, ForestLampLayout.Plan(forest, planting), ForestScatterRenderer.DEFAULT_SEED);
-                return new ForestDressing(d, forest, planting, ForestScatterRenderer.DEFAULT_SEED);
+                return new ForestDressing(d, forest, ForestBackdrop.Plant(ForestScatterRenderer.DEFAULT_SEED, forest, out _), ForestScatterRenderer.DEFAULT_SEED);
             });
             foreach (int roll in StandBroadleafMesh.ROLLS)
             {

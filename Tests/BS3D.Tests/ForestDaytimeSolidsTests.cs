@@ -16,13 +16,11 @@ namespace BS3D.Tests
     {
         private static readonly ForestSceneConfig Config = new();
 
-        //The planting and the lamps planned off it, in the order the backdrop takes them: the plan fells what stands in a
-        //pole's way, so the planting is only the drawn one once the lamps are planned
+        //The planting and the lamps planned off it, as the backdrop makes them
         private static readonly Lazy<(ForestScatter Planting, ForestLampLayout Lamps)> Forest = new(() =>
         {
-            ForestScatter planting = ForestScatterRenderer.Plant(ForestScatterRenderer.DEFAULT_SEED, Config,
-                (x, z) => TerrainMirror.Forest(x, z, Config));
-            return (planting, ForestLampLayout.Plan(Config, planting));
+            ForestScatter planting = ForestBackdrop.Plant(ForestScatterRenderer.DEFAULT_SEED, Config, out ForestLampLayout lamps);
+            return (planting, lamps);
         });
 
         private static int Count(ModelInstance[][] kinds)

@@ -100,13 +100,7 @@ namespace Prazsky.Core.Render
             ApplyForestParameters();
 
             ForestSceneConfig config = _forestConfig;
-            _planting = ForestScatterRenderer.Plant(ForestScatterRenderer.DEFAULT_SEED + Services.SeedOffset, config,
-                (x, z) => TerrainMirror.Forest(x, z, config));
-
-            //The lamps first: where no spot in a pole's reach is clear the wood gives way (ForestLampLayout.Plan fells out of
-            //the planting), so everything built from the planting comes after
-            _lamps = ForestLampLayout.Plan(config, _planting);
-            _planting.Understorey = ForestUnderstorey.Plant(config, _planting, _lamps, ForestScatterRenderer.DEFAULT_SEED + Services.SeedOffset);
+            _planting = Plant(ForestScatterRenderer.DEFAULT_SEED + Services.SeedOffset, config, out _lamps);
             _farStand = new ForestFarStand(services.GraphicsDevice, _forestEffect, config, _planting);
             _dressing = new ForestDressing(services.GraphicsDevice, config, _planting, ForestScatterRenderer.DEFAULT_SEED + Services.SeedOffset);
             _dressingDrawn = _dressing.Buckets;
@@ -167,6 +161,36 @@ namespace Prazsky.Core.Render
 
             _forestEffect.CurrentTechnique = grid;
         }
+
+        /// <summary>
+        /// The daytime wood with everything that stands in it (#1456), the one planting the backdrop draws and a test reads: rolled, the
+        /// lamps planned off it, Low's and Medium's boulders seated in the floor as its grid draws it (<see cref="ForestScatter.SeatRocks"/>) and its
+        /// understorey planted. ⚠ The lamps first: where no spot in a pole's reach is clear the wood gives way (<see cref="ForestLampLayout.Plan"/>
+        /// fells out of the planting), so whatever is built from the planting comes after.
+        /// <para>
+        /// High and Ultra draw another boulder, broken stone closed all round (<see cref="ForestDressing"/>). It stands level as it was planted: some of it is in the
+        /// ground on any slope and it has no flat underside to show, and tilted with the hill the tall ones look about to roll. The lamps, the litter and
+        /// that tier's colliders read those (<see cref="ForestScatter.FineRocks"/>).
+        /// </para>
+        /// </summary>
+        /// <param name="lamps">The lamps round the island.</param>
+        internal static ForestScatter Plant(int seed, ForestSceneConfig config, out ForestLampLayout lamps)
+        {
+            float Ground(float x, float z) => TerrainMirror.Forest(x, z, config);
+            ForestScatter planting = ForestScatterRenderer.Plant(seed, config, Ground);
+            lamps = ForestLampLayout.Plan(config, planting);
+
+            //One grid draws the floor under every boulder at every tier, and the island's bank reaches none of them
+            Func<float, float, float> drawn = TerrainMirror.KeptGrid(Ground, FOREST_GRID_N, FOREST_EXTENT);
+            planting.SeatRocks(v => ForestScatterRenderer.RockSurface(config.Rocks, v), ROCK_SHOWS, drawn, drawn, fine: false);
+
+            planting.Understorey = ForestUnderstorey.Plant(config, planting, lamps, seed);
+            return planting;
+        }
+
+        /// <summary>What every boulder of Low and Medium shows over the floor at the least: what all but one in twenty-five show standing by the
+        /// height at their middles.</summary>
+        internal const float ROCK_SHOWS = 0.25f;
 
         private const int BERM_STONES = 14;
 

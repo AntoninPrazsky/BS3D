@@ -171,8 +171,9 @@ namespace Prazsky.Core.Render
         /// <summary>The scattered rocks and boulders; High and Ultra lay more of them (#962).</summary>
         public ForestRockConfig Rocks { get; set; } = new() { FineCount = 40 };
 
-        /// <summary>The scattered stumps; High and Ultra cut a few more (#962).</summary>
-        public ForestStumpConfig Stumps { get; set; } = new() { FineCount = 15 };
+        /// <summary>The scattered stumps; High and Ultra cut a few more (#962). Low's and Medium's stand on a foot in the ground
+        /// (<see cref="ForestStumpConfig.Foot"/>): the steepest floor under one of 1000 plantings asks for 0.73 of it (#1456).</summary>
+        public ForestStumpConfig Stumps { get; set; } = new() { FineCount = 15, Foot = 1f };
 
         /// <summary>
         /// Standing dead spruces (#462, <see cref="SnagMesh"/>) — a few in the aurora's boreal wood, and in the daytime
