@@ -301,12 +301,21 @@ namespace Prazsky.Core.Render
         /// <inheritdoc/>
         public override bool TryShadowFit(out float groundY, out float below, out float above)
         {
-            //The plain round the camera: a crater's bowl below it, a rim and the tallest rock on it above
             groundY = _moonConfig.Terrain.LevelY;
-            below = _moonConfig.Terrain.CraterAmplitude;
-            above = _moonConfig.Terrain.CraterAmplitude * 0.62f + 4f;
+            (below, above) = ShadowRelief(_moonConfig.Terrain);
             return true;
         }
+
+        /// <summary>
+        /// What of the plain round the camera the map's box reaches: a crater's bowl below it, a rim and the tallest rock on it
+        /// above. Device-free, so a test lays the box <see cref="TryShadowFit"/> does.
+        /// </summary>
+        internal static (float Below, float Above) ShadowRelief(MoonTerrainConfig terrain) =>
+            (terrain.CraterAmplitude, terrain.CraterAmplitude * 0.62f + 4f);
+
+        /// <summary>On (#1410): under a sun 16 degrees up the box alone ends some two hundred units out towards it, at the foot of
+        /// the highland belt, and the rocks strewn there stood without the shadows every nearer one has.</summary>
+        public override bool WholeThrow => true;
 
         /// <inheritdoc/>
         public override bool TryGetTerrainProbe(out Effect effect, out Func<float, float, float> mirror)
