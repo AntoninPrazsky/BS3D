@@ -20,6 +20,14 @@ Pravidla:
 
 ---
 
+## 2026-12-31 — #1435 Savana: nízké slunce u okraje clusteru a sluneční paprsky — desktop (RDT-PC), Claude Code
+
+- Na mainu (`c9907afb`), jen Savana; čeká na `verdict-eye` (stránka „Verdikty 30. 12.“, položka `savana-slunce`, odpověď může být i „čistý svah“). Slunce 17° na azimutu 194,5, paprsky na High a Ultra, akácie v intru proti slunci.
+- ⚠ Náhradní kopule keře pod nízkým sluncem vrhá plochou desku stínu. Žádná kopule listí už do mapy stínů nejde: vrhají chomáče listí (`ClumpCasterMesh`, `SavannaScatter.CastersFor`), ořezané na mapu. Caster musí být celý uvnitř kopule, jinak jí udělá na osvětlené straně šrámy.
+- Ultra zlevnila: celý snímek hry 8,8 → 7,5 ms.
+- ⚠ Režim záznamu hry odmítne neprázdnou složku; skript pak zkopíroval starý snímek a rozdíl vyšel 0 pixelů. Nulový rozdíl po změně je důvod k podezření.
+- Otevřené: ostatní scény z tabulky #1435, po jedné, až majitel posoudí Savanu.
+
 ## 2026-12-31 — #1458 Testbed s nepřesným argumentem nic nespustí; přepínače z `alt=` jdou i na řádek — desktop (RDT-PC), Claude Code
 
 - Na mainu (`970a073e`), zavřeno na důkazech. Vychází z pravidla hry (#1280). Důvod: v #1435 se `fardetail=1 shadowmap=8192` mimo `alt=` potichu ignorovaly a cena nízkého slunce na Ultra vyšla +0,36 místo +1,54 ms.
