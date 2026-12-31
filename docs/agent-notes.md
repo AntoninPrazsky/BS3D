@@ -20,6 +20,17 @@ Pravidla:
 
 ---
 
+## 2026-12-31 — #1458 Testbed s nepřesným argumentem nic nespustí; přepínače z `alt=` jdou i na řádek — desktop (RDT-PC), Claude Code
+
+- Na mainu (`970a073e`), zavřeno na důkazech. Vychází z pravidla hry (#1280). Důvod: v #1435 se `fardetail=1 shadowmap=8192` mimo `alt=` potichu ignorovaly a cena nízkého slunce na Ultra vyšla +0,36 místo +1,54 ms.
+- Nepřesný řádek: `[args] Refused '<argument>': <důvod>` za každou chybu, kód 2, žádné okno. `checkargs` řádek jen zkontroluje (0 nebo 2).
+- Dvanáct přepínačů jen pro `alt=` jde psát i na řádek, platí celý běh a `[fps]` je jmenuje (`pins …`).
+- ⚠ Jen těch dvanáct se po variantě vrací na hodnotu z řádku. Ostatní uveď ve všech variantách.
+- Argumenty jsou řádky tabulky `TestOptions.ARGUMENTS`; `TestbedArgumentsTests` hlídá nový argument bez řádku.
+- `python .claude/skills/verify/check-command-lines.py` prožene `checkargs` každý řádek pro Testbed ve skillech, nástrojích a dokumentech (1098, dva byly špatně).
+- Skripty se na odmítnutí zastaví (`Tools/RefusedLaunch.ps1`).
+- Neověřeno: `screenshot.ps1` neběžel celý (kliká myší).
+
 ## 2026-12-30 — #1419 Voda má zase zvuk: nahrané žbluňknutí a jedno šplouchnutí za celý pád — desktop (RDT-PC), Claude Code
 
 - Na mainu (`f33bb5ba`), čeká na ucho majitele (stránka „Verdikty 30. 12.“, položka `voda-splouchnuti`; tichem se neuzavírá). `SplashRule` (`Prazsky.BS3D`) dostane každou kuličku ve vodě a odpoví: žbluňknutí, jedno velké šplouchnutí, nebo nic. Cut na Lamp: 177 kuliček za 11,4 s = 13 žbluňknutí + 1 velké, nejvýš 3 hlasy. Běží na hodinách světa (`_livedSeconds`), pauza pád nerozdělí.
