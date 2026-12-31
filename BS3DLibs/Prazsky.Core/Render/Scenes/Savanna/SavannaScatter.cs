@@ -288,10 +288,10 @@ namespace Prazsky.Core.Render
         public ScatterSwap[] CasterSwapsFor(bool fine) => fine ? Swaps : _casterSwapsCoarse;
         private ScatterSwap[] _casterSwapsCoarse = Array.Empty<ScatterSwap>();
 
-        /// <summary>One clump caster (<see cref="ClumpCasts"/>): the dome it casts for, the clumps and the seed its mesh is built from
-        /// (<see cref="ClumpCasterMesh.Build"/>, so a test builds the very mesh with no device), and its bucket.</summary>
+        /// <summary>One clump caster (<see cref="ClumpCasts"/>): the dome it casts for, the clumps, the seed and the dome's figures its mesh
+        /// is built from (<see cref="ClumpCasterMesh.Build"/>, so a test builds the very mesh with no device), and its bucket.</summary>
         internal readonly record struct ClumpCast(string Kind, FoliageMesh Dome, IReadOnlyList<(Vector3 Centre, float Radius)> Clumps, int Seed,
-            ScatterBucket Bucket);
+            ClumpCasterMesh.FoliageMass Mass, ScatterBucket Bucket);
 
         //The clumps alone, the last of the lists above, and the swaps the bushes' are dealt by, which no camera's pass makes: theirs
         //to dispose of, as Buckets and Swaps hold neither
@@ -440,6 +440,7 @@ namespace Prazsky.Core.Render
             var bushVolume = new Slab[BUSH][];
             var bushRadius = new float[BUSH];
             var bushFit = new (float Reach, float Top)[BUSH];
+            var bushMass = new ClumpCasterMesh.FoliageMass[BUSH];
             var bushHeight = new float[BUSH];
             for (int m = 0; m < BUSH; m++)
             {
@@ -449,6 +450,7 @@ namespace Prazsky.Core.Render
                 bushVolume[m] = new Slab[] { new(0f, 2f * bh, br * 0.9f) };
                 bushRadius[m] = br;
                 bushHeight[m] = 2f * bh;
+                bushMass[m] = new ClumpCasterMesh.FoliageMass(br, bh, bh, 4200 + m, FoliageStyle.Crown);
                 bushFit[m] = MeadowScatter.FineShrubSize(br, bh, bh, 4200 + m, FoliageStyle.Crown);
             }
 
@@ -467,12 +469,14 @@ namespace Prazsky.Core.Render
             var scrub = new FoliageMesh[SCRUB];
             var scrubVolume = new Slab[SCRUB][];
             var scrubFit = new (float Reach, float Top)[SCRUB];
+            var scrubMass = new ClumpCasterMesh.FoliageMass[SCRUB];
             for (int m = 0; m < SCRUB; m++)
             {
                 float r = dr.ScrubSize * (0.8f + 0.4f * (float)rng.NextDouble());
                 float hh = r * (0.55f + 0.2f * (float)rng.NextDouble());
                 scrub[m] = Own(new FoliageMesh(device, r, hh, centreY: hh * 0.8f, seed: 4300 + m, FoliageStyle.Scrub));
                 scrubVolume[m] = new Slab[] { new(0f, 1.8f * hh, r * 0.9f) };
+                scrubMass[m] = new ClumpCasterMesh.FoliageMass(r, hh, hh * 0.8f, 4300 + m, FoliageStyle.Scrub);
                 scrubFit[m] = MeadowScatter.FineShrubSize(r, hh, hh * 0.8f, 4300 + m);
             }
 
@@ -547,6 +551,7 @@ namespace Prazsky.Core.Render
             var treeline = new FoliageMesh[TREELINE];
             var treelineBody = new Slab[TREELINE][];
             var treelineFit = new (float Reach, float Top)[TREELINE];
+            var treelineMass = new ClumpCasterMesh.FoliageMass[TREELINE];
             for (int m = 0; m < TREELINE; m++)
             {
                 float r = dr.TreelineSize * (0.8f + 0.4f * (float)rng.NextDouble());
@@ -554,6 +559,7 @@ namespace Prazsky.Core.Render
                 //Its body (#1157): the mass stands from under the ground (its middle sinks into it) to 1.6 of its half-height
                 treelineBody[m] = new Slab[] { new(0f, 1.6f * hh, 0.9f * r) };
                 treeline[m] = Own(new FoliageMesh(device, r, hh, centreY: hh * 0.6f, seed: 4600 + m, FoliageStyle.Scrub));
+                treelineMass[m] = new ClumpCasterMesh.FoliageMass(r, hh, hh * 0.6f, 4600 + m, FoliageStyle.Scrub);
                 treelineFit[m] = MeadowScatter.FineShrubSize(r, hh, hh * 0.6f, 4600 + m);
             }
 
@@ -1372,17 +1378,17 @@ namespace Prazsky.Core.Render
             //every tier; the scrub's where it is drawn as domes, since a shrub near the lens throws its own leaf; and the bushes' there
             //too, off shrubs of the scrub's form as big as their domes (the thorn bush is a smaller plant than the dome it stands for)
             for (int m = 0; m < treelineShapes.Length; m++)
-                Clumps("treeline", treeline[m / TREELINE_SHAPES], SwapOf(treeline[m / TREELINE_SHAPES]), m % TREELINE_SHAPES, treelineShapes[m].Clumps, TREELINE_CASTER_SEED + m);
+                Clumps("treeline", treeline[m / TREELINE_SHAPES], treelineMass[m / TREELINE_SHAPES], SwapOf(treeline[m / TREELINE_SHAPES]), m % TREELINE_SHAPES, treelineShapes[m].Clumps, TREELINE_CASTER_SEED + m);
             _castersFine = CastersAt(true);
             for (int m = 0; m < scrubShapes.Length; m++)
-                Clumps("scrub", scrub[m / SCRUB_SHAPES], SwapOf(scrub[m / SCRUB_SHAPES]), m % SCRUB_SHAPES, scrubShapes[m].Clumps, SCRUB_CASTER_SEED + m);
+                Clumps("scrub", scrub[m / SCRUB_SHAPES], scrubMass[m / SCRUB_SHAPES], SwapOf(scrub[m / SCRUB_SHAPES]), m % SCRUB_SHAPES, scrubShapes[m].Clumps, SCRUB_CASTER_SEED + m);
             for (int m = 0; m < BUSH; m++)
             {
                 if (bushInstances[m].Count == 0) continue;
                 var swap = new ScatterSwap(device, bushInstances[m], THORN_PER_DOME, bushes[m].BoundingSphere, 0f, 0f);
                 _bushSwaps.Add(swap);
                 for (int k = 0; k < THORN_PER_DOME; k++)
-                    Clumps("bush", bushes[m], swap, k, MeadowShrubMesh.Build(bushFit[m].Reach, bushFit[m].Top, BUSH_CLUMP_SEED + m * THORN_PER_DOME + k,
+                    Clumps("bush", bushes[m], bushMass[m], swap, k, MeadowShrubMesh.Build(bushFit[m].Reach, bushFit[m].Top, BUSH_CLUMP_SEED + m * THORN_PER_DOME + k,
                         SCRUB_CARD, SCRUB_COVER, SCRUB_FORM).Clumps, BUSH_CASTER_SEED + m * THORN_PER_DOME + k);
             }
             _castersCoarse = CastersAt(false);
@@ -1390,10 +1396,10 @@ namespace Prazsky.Core.Render
             _casterSwapsCoarse = swaps.ToArray();
 
             ScatterSwap SwapOf(FoliageMesh dome) => buckets.Find(b => ReferenceEquals(b.Mesh, dome))?.Swap;
-            void Clumps(string kind, FoliageMesh dome, ScatterSwap swap, int shape, IReadOnlyList<(Vector3 Centre, float Radius)> clumps, int casterSeed)
+            void Clumps(string kind, FoliageMesh dome, in ClumpCasterMesh.FoliageMass mass, ScatterSwap swap, int shape, IReadOnlyList<(Vector3 Centre, float Radius)> clumps, int casterSeed)
             {
                 if (swap == null || swap.Near[shape].Length == 0) return;
-                ClumpCasts.Add(new ClumpCast(kind, dome, clumps, casterSeed, new ScatterBucket(device, Own(new ClumpCasterMesh(device, clumps, casterSeed)),
+                ClumpCasts.Add(new ClumpCast(kind, dome, clumps, casterSeed, mass, new ScatterBucket(device, Own(new ClumpCasterMesh(device, clumps, casterSeed, mass)),
                     ScatterSwap.Dealt(swap.Placed, swap.Shapes, shape), Vector3.Zero, Vector3.Zero, dapple: 0f, bark: 0f, detailOnly: false,
                     fineMeshes: true, swap: swap, swapShape: shape)));
             }

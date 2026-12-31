@@ -109,7 +109,7 @@ namespace BS3D.Tests
                 //Every caster is the mesh its clumps build, so what the last test measures is what is cast
                 Assert.All(scatter.ClumpCasts, c =>
                 {
-                    var (_, indices, bounds) = ClumpCasterMesh.Build(c.Clumps, c.Seed);
+                    var (_, indices, bounds) = ClumpCasterMesh.Build(c.Clumps, c.Seed, c.Mass);
                     Assert.Equal((indices.Count / 3, bounds), (c.Bucket.Mesh.PrimitiveCount, c.Bucket.Mesh.BoundingSphere));
                     Assert.True(c.Bucket.FineMeshes == true, "the swap hands a caster its shape's plants, which is the shrubs' side of it");
                 });
@@ -163,6 +163,45 @@ namespace BS3D.Tests
             Assert.InRange(most, 1, MOST_CLUMP_TRIANGLES);
         }
 
+        [Fact]
+        public void NoClumpSticksOutOfTheDomeItCastsFor()
+        {
+            //One that does shades the dome's own lit face with claw marks. Asked of the very dome drawn, triangle by triangle, and not of
+            //FoliageMesh.SurfaceAlong, which the caster is built by
+            float farthest = 0f;
+            foreach (int layout in LAYOUTS)
+                foreach (SavannaScatter.ClumpCast cast in SavannaStoneTests.Plant(layout, out _).ClumpCasts)
+                {
+                    var dome = new List<VertexPositionNormalTexture>();
+                    var faces = new List<short>();
+                    float reach = FoliageMesh.Generate(dome, faces, cast.Mass.Radius, cast.Mass.HalfHeight, cast.Mass.Centre, cast.Mass.Seed, cast.Mass.Style);
+                    Assert.Equal(new BoundingSphere(cast.Mass.Centre, reach), cast.Dome.BoundingSphere);
+                    foreach (VertexPositionNormalTexture corner in ClumpCasterMesh.Build(cast.Clumps, cast.Seed, cast.Mass).Vertices)
+                    {
+                        Vector3 from = corner.Position - cast.Mass.Centre;
+                        var ray = new Ray(cast.Mass.Centre, Vector3.Normalize(from));
+                        float surface = float.MaxValue;
+                        for (int f = 0; f < faces.Count; f += 3)
+                            surface = MathF.Min(surface, Hit(ray, dome[faces[f]].Position, dome[faces[f + 1]].Position, dome[faces[f + 2]].Position));
+                        Assert.True(surface < float.MaxValue, "the dome is shut round its middle");
+                        farthest = MathF.Max(farthest, from.Length() / surface);
+                    }
+                }
+            _output.WriteLine($"a clump's corner stands at most {farthest:0.000} of the way to its dome's surface");
+            Assert.InRange(farthest, 0.9f, ClumpCasterMesh.INSIDE + 0.002f);
+        }
+
+        //Where a ray meets a triangle (Moller and Trumbore's test), let out by a rounding at its edges
+        private static float Hit(Ray ray, Vector3 a, Vector3 b, Vector3 c)
+        {
+            Vector3 ab = b - a, ac = c - a, p = Vector3.Cross(ray.Direction, ac);
+            float det = Vector3.Dot(ab, p);
+            if (MathF.Abs(det) < 1e-9f) return float.MaxValue;
+            Vector3 s = ray.Position - a, q = Vector3.Cross(s, ab);
+            float u = Vector3.Dot(s, p) / det, v = Vector3.Dot(ray.Direction, q) / det, t = Vector3.Dot(ac, q) / det;
+            return u >= -1e-4f && v >= -1e-4f && u + v <= 1.0001f && t > 0f ? t : float.MaxValue;
+        }
+
         private static BoundingSphere Sphere(BoundingSphere local, Matrix world) => new(Vector3.Transform(local.Center, world),
             local.Radius * MathF.Sqrt(world.M11 * world.M11 + world.M12 * world.M12 + world.M13 * world.M13));
 
@@ -209,7 +248,7 @@ namespace BS3D.Tests
                     foreach (SavannaScatter.ClumpCast cast in casts)
                     {
                         string at = $"sceneseed={layout}, a {kind} (seed {cast.Seed})";
-                        var (vertices, indices, _) = ClumpCasterMesh.Build(cast.Clumps, cast.Seed);
+                        var (vertices, indices, _) = ClumpCasterMesh.Build(cast.Clumps, cast.Seed, cast.Mass);
                         Assert.True(vertices.Count <= short.MaxValue, $"{at}: {vertices.Count} vertices");
                         (fewest, dearest) = (Math.Min(fewest, indices.Count / 3), Math.Max(dearest, indices.Count / 3));
                         AssertWoundOutwards(vertices, indices);
@@ -242,7 +281,7 @@ namespace BS3D.Tests
                 //A scrub or a bush is a few big clumps close over each other, denser from some sides than a mass of many small ones
                 Assert.True(least > (kind == "treeline" ? 0.15f : 0.08f), $"a {kind} casts a slab: {least:0.000} of its shadow is light");
                 Assert.True(most < 0.6f, $"a {kind} casts a lace: {most:0.000} of its shadow is light");
-                Assert.True(leastWide > 0.7f && leastTall > 0.7f, $"a {kind}'s clumps reach {leastWide:0.00} of its width and {leastTall:0.00} of its height");
+                Assert.True(leastWide > (kind == "treeline" ? 0.8f : 0.6f) && leastTall > 0.7f, $"a {kind}'s clumps reach {leastWide:0.00} of its width and {leastTall:0.00} of its height");
                 Assert.True(mostSphere < 1f, $"a {kind}'s clumps reach {mostSphere:0.00} of its dome's sphere");
             }
 

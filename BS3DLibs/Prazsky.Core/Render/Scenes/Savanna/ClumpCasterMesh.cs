@@ -19,6 +19,10 @@ namespace Prazsky.Core.Render
     /// by the leaf's mask, over an 8192 map with no depth test. These octahedra throw the cards' shadow as far as a texel of the map can
     /// tell, through the solid caster's program, which cuts nothing.
     /// </para>
+    /// <para>
+    /// ⚠ <b>Every octahedron stands inside the dome</b> (<see cref="FoliageMass"/>): one that sticks out of it on the sun's side shades
+    /// the dome's own lit face, dark claw marks on a smooth bush, seen wherever the lens looks away from the sun.
+    /// </para>
     /// </summary>
     internal sealed class ClumpCasterMesh : UploadedMesh
     {
@@ -35,8 +39,25 @@ namespace Prazsky.Core.Render
         //A clump is a spray flattened to this of its width (MeadowTreeMesh.AddSpray's half-height, as MeadowShrubMesh asks for it)
         private const float CLUMP_FLATTEN = 0.8f;
 
-        public ClumpCasterMesh(GraphicsDevice device, IReadOnlyList<(Vector3 Centre, float Radius)> clumps, int seed)
-            : this(device, Build(clumps, seed))
+        //How far out towards the dome's surface an octahedron's corner may stand, a share of the way from the dome's middle: short of it by
+        //more than the map's texel and the lookup's spread, on the smallest bush
+        internal const float INSIDE = 0.94f;
+
+        /// <summary>A dome of leaf by what <see cref="FoliageMesh"/> is built from, on the vertical axis: the one a caster stands in for.</summary>
+        internal readonly record struct FoliageMass(float Radius, float HalfHeight, float CentreY, int Seed, FoliageStyle Style)
+        {
+            public Vector3 Centre => new(0f, CentreY, 0f);
+
+            public List<VertexPositionNormalTexture> Vertices()
+            {
+                var vertices = new List<VertexPositionNormalTexture>();
+                FoliageMesh.Generate(vertices, new List<short>(), Radius, HalfHeight, Centre, Seed, Style);
+                return vertices;
+            }
+        }
+
+        public ClumpCasterMesh(GraphicsDevice device, IReadOnlyList<(Vector3 Centre, float Radius)> clumps, int seed, in FoliageMass dome)
+            : this(device, Build(clumps, seed, dome))
         {
         }
 
@@ -47,10 +68,13 @@ namespace Prazsky.Core.Render
 
         /// <summary>The caster as lists, with no device: what the constructor uploads and what a test reads. The octahedra of a clump are
         /// laid over a sphere of <see cref="BLOB_REACH"/> of its radius, evenly from its top to its foot at rolled bearings, each at a rolled
-        /// size and turn. Wound clockwise seen from outside, as every procedural mesh is, though the caster's pass culls nothing.</summary>
+        /// size and turn, and one that would stick out of <paramref name="dome"/> is drawn in towards the dome's middle, smaller by as much,
+        /// until it does not (<see cref="INSIDE"/>). Wound clockwise seen from outside, as every procedural mesh is, though the caster's pass culls nothing.</summary>
         internal static (List<VertexPositionNormalTexture> Vertices, List<short> Indices, BoundingSphere Bounds) Build(
-            IReadOnlyList<(Vector3 Centre, float Radius)> clumps, int seed)
+            IReadOnlyList<(Vector3 Centre, float Radius)> clumps, int seed, in FoliageMass dome)
         {
+            List<VertexPositionNormalTexture> shell = dome.Vertices();
+            Vector3 middle = dome.Centre;
             var vertices = new List<VertexPositionNormalTexture>(clumps.Count * BLOBS * 6);
             var indices = new List<short>(clumps.Count * BLOBS * 24);
             var rng = new Random(seed);
@@ -69,6 +93,17 @@ namespace Prazsky.Core.Render
                     corners[0] = turn.Right; corners[1] = turn.Left;
                     corners[2] = turn.Up; corners[3] = turn.Down;
                     corners[4] = turn.Backward; corners[5] = turn.Forward;
+                    //Scaled about the dome's middle, so each corner keeps its bearing and one measure of the shell answers for it
+                    float over = 1f;
+                    foreach (Vector3 corner in corners)
+                    {
+                        Vector3 from = at + corner * size - middle;
+                        float length = from.Length();
+                        if (length > 1e-4f) over = MathF.Max(over, length / (INSIDE * FoliageMesh.SurfaceAlong(shell, middle, from / length)));
+                    }
+                    at = middle + (at - middle) / over;
+                    size /= over;
+
                     int first = vertices.Count;
                     foreach (Vector3 corner in corners) vertices.Add(new VertexPositionNormalTexture(at + corner * size, corner, Vector2.Zero));
                     for (int face = 0; face < 8; face++)

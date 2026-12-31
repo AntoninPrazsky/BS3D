@@ -1633,6 +1633,42 @@ namespace Prazsky.Core.Render
             return reach;
         }
 
+        /// <summary>
+        /// How far the surface of a mass stands from its <paramref name="centre"/> along the unit <paramref name="direction"/>, of one
+        /// generated alone into <paramref name="v"/> at the full tessellation. A vertex keeps its bearing round the axis
+        /// (<see cref="Generate(List{VertexPositionNormalTexture}, List{short}, float, float, Vector3, int, FoliageStyle)"/>), so only the
+        /// triangles of the one slice the direction points into are asked.
+        /// </summary>
+        internal static float SurfaceAlong(List<VertexPositionNormalTexture> v, Vector3 centre, Vector3 direction)
+        {
+            float turn = MathF.Atan2(direction.Z, direction.X) / MathHelper.TwoPi;
+            int slice = Math.Clamp((int)((turn - MathF.Floor(turn)) * SLICES), 0, SLICES - 1), next = (slice + 1) % SLICES;
+            Vector3 At(int stack, int column) =>
+                (stack == 0 ? v[0] : stack == STACKS ? v[^1] : v[1 + (stack - 1) * SLICES + column]).Position - centre;
+
+            float nearest = float.MaxValue;
+            for (int stack = 0; stack < STACKS; stack++)
+            {
+                Vector3 a = At(stack, slice), b = At(stack, next), c = At(stack + 1, slice), d = At(stack + 1, next);
+                nearest = MathF.Min(nearest, MathF.Min(Along(a, c, b), Along(b, c, d)));
+            }
+            return nearest;
+
+            //A direction in the plane of a slice's side may pass between two triangles by a rounding: the test is let out a hair
+            float Along(Vector3 a, Vector3 b, Vector3 c)
+            {
+                Vector3 n = Vector3.Cross(b - a, c - a);
+                float along = Vector3.Dot(n, direction), area = n.LengthSquared();
+                if (MathF.Abs(along) < 1e-9f || area < 1e-12f) return float.MaxValue;
+                float t = Vector3.Dot(n, a) / along;
+                if (t <= 0f) return float.MaxValue;
+                Vector3 p = direction * t;
+                float slack = -1e-4f * area;
+                return Vector3.Dot(n, Vector3.Cross(b - a, p - a)) >= slack && Vector3.Dot(n, Vector3.Cross(c - b, p - b)) >= slack
+                    && Vector3.Dot(n, Vector3.Cross(a - c, p - c)) >= slack ? t : float.MaxValue;
+            }
+        }
+
         //The mass narrows towards its underside so it settles over the branches instead of balancing on them.
         private static float BottomTuck(float y, float strength)
         {
