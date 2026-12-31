@@ -982,12 +982,13 @@ namespace Prazsky.Core.Render
 
         /// <summary>
         /// The same for any <see cref="FoliageStyle.Scrub"/> loaf, by the radius, half-height and centre height it is built with: the
-        /// tropical beach's scrub is a loaf of its own proportions (#753).
+        /// tropical beach's scrub is a loaf of its own proportions (#753). Another <paramref name="style"/> where one is given: the
+        /// savanna's bushes are lobed crowns (#1435).
         /// </summary>
-        internal static (float Reach, float Top) FineShrubSize(float radius, float halfHeight, float centreY, int loafSeed)
+        internal static (float Reach, float Top) FineShrubSize(float radius, float halfHeight, float centreY, int loafSeed, FoliageStyle? style = null)
         {
             var vertices = new List<VertexPositionNormalTexture>();
-            FoliageMesh.Generate(vertices, new List<short>(), radius, halfHeight, new Vector3(0f, centreY, 0f), loafSeed, FoliageStyle.Scrub);
+            FoliageMesh.Generate(vertices, new List<short>(), radius, halfHeight, new Vector3(0f, centreY, 0f), loafSeed, style ?? FoliageStyle.Scrub);
             float reach = 0f, top = 0f;
             foreach (VertexPositionNormalTexture v in vertices)
             {

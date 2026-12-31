@@ -19,10 +19,9 @@ namespace Prazsky.Core.Render
     /// rule (#883), so several shapes stand where one dome mesh did; each shape's buckets draw <see cref="Near"/> of their own.
     /// </para>
     /// <para>
-    /// A pass (<see cref="Select"/>) takes the instances whose bounds meet its frustum and splits them by the lens: the camera's
-    /// pass by the camera's frustum, the sun's by its map's box, both by the same lens (the sun's pass is handed the frame's,
-    /// <c>BackdropServices.ShadowLens</c>), so a plant casts what it is drawn as, and nothing it casts follows the lens's turn. The
-    /// treeline's masses are the exception: they cast one thing always, off no swap (<see cref="CastsAsDrawn"/>).
+    /// The camera's pass (<see cref="Select"/>) takes the instances whose bounds meet its frustum and splits them by the lens. The
+    /// sun's (<see cref="SelectCasters"/>) takes those that meet its map's box and splits nothing: every plant casts through the
+    /// caster of its shape at any distance, on every tier that has a map, and never its dome (#1435, <see cref="ClumpCasterMesh"/>).
     /// An instance outside the frustum puts nothing on the screen or into the map, so the cut is exact, and it spares the GPU
     /// the vertices of the plants behind the lens.
     /// </para>
@@ -45,13 +44,6 @@ namespace Prazsky.Core.Render
 
         /// <summary>The same on Ultra (<see cref="SceneRenderer.FarDetail"/>, #1208's rung).</summary>
         public float FarDetailRadius { get; }
-
-        /// <summary>
-        /// Whether a plant casts what it is drawn as, so the sun's pass splits this swap as the camera's does. False for the treeline's
-        /// masses (#1435): each casts its clumps alone, whatever it is drawn as and however far it is (<see cref="ClumpCasterMesh"/>),
-        /// and the sun's pass has no use for the split.
-        /// </summary>
-        public bool CastsAsDrawn { get; }
 
         /// <summary>This pass's plants within the radius, by the shape they wear (the first <see cref="NearCount"/> of each),
         /// drawn by that shape's buckets.</summary>
@@ -77,11 +69,9 @@ namespace Prazsky.Core.Render
         /// <param name="local">The sphere round every mesh the plant is drawn or cast with, at scale 1 in its own space.</param>
         /// <param name="radius">The swap's radius on High.</param>
         /// <param name="farDetailRadius">The swap's radius on Ultra.</param>
-        /// <param name="castsAsDrawn">Whether a plant casts what it is drawn as (<see cref="CastsAsDrawn"/>).</param>
         public ScatterSwap(GraphicsDevice device, IReadOnlyList<ModelInstance> placed, int shapes, BoundingSphere local, float radius,
-            float farDetailRadius, bool castsAsDrawn = true)
+            float farDetailRadius)
         {
-            CastsAsDrawn = castsAsDrawn;
             _placed = new ModelInstance[placed.Count];
             for (int i = 0; i < placed.Count; i++) _placed[i] = placed[i];
             Shapes = Math.Max(shapes, 1);
@@ -165,6 +155,10 @@ namespace Prazsky.Core.Render
                 if (NearCount[k] > 0) _nearBuffers[k].SetData(Near[k], 0, NearCount[k], SetDataOptions.Discard);
             if (far > 0) _farBuffer.SetData(Far, 0, far, SetDataOptions.Discard);
         }
+
+        /// <summary>The sun's pass: every plant whose bounds meet the map's box (<paramref name="map"/>) into <see cref="Near"/> by its
+        /// shape, whatever its distance from the lens, and none into <see cref="Far"/>.</summary>
+        public void SelectCasters(BoundingFrustum map) => Select(map, Vector3.Zero, float.PositiveInfinity);
 
         /// <summary>What <paramref name="bucket"/> (one carrying this swap) draws this pass, as its instance buffer and count: the near
         /// plants of its shape for a shrub's bucket (<see cref="ScatterBucket.FineMeshes"/> <c>true</c>), the far ones for the dome.</summary>

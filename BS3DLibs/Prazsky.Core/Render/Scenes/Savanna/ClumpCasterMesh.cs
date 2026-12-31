@@ -6,14 +6,15 @@ using System.Collections.Generic;
 namespace Prazsky.Core.Render
 {
     /// <summary>
-    /// <b>What a savanna treeline mass casts into the sun's map</b> (#1435): the clumps of the shrub it is drawn as near the lens
-    /// (<see cref="MeadowShrubMesh.Clumps"/>), each broken into <see cref="BLOBS"/> small octahedra, and never drawn on the screen. The
-    /// one caster of a mass on every tier that has a map and at every distance, whether the lens sees its dome or its shrub
-    /// (<see cref="SavannaScatter.CastersFor"/>), so nothing on the ground changes the frame a mass crosses its swap's radius.
+    /// <b>What a savanna plant drawn as a foliage dome casts into the sun's map</b> (#1435): the clumps of a shrub as big as the dome
+    /// (<see cref="MeadowShrubMesh.Clumps"/>), each broken into <see cref="BLOBS"/> small octahedra, and never drawn on the screen
+    /// (<see cref="SavannaScatter.CastersFor"/>). The one caster of a treeline mass on every tier that has a map and at every distance,
+    /// whether the lens sees its dome or its shrub, so nothing on the ground changes the frame a mass crosses its swap's radius; and the
+    /// scrub's and the bushes' on Medium, which draws them as domes.
     /// <para>
-    /// <b>Why neither of the two meshes a mass is drawn as.</b> Its <b>dome</b> is one smooth solid: under the savanna's sun, 17 degrees up,
-    /// its shadow is over three times as long as it is high and runs down the hillside at the lens as a flat slab with straight sides and
-    /// rounded corners, with nothing standing by it that a player could read it off. The <b>leaf cards</b> of its shrub throw the right
+    /// <b>Why neither of the two meshes a mass is drawn as.</b> The <b>dome</b> is one smooth solid: under the savanna's sun, 17 degrees up,
+    /// its shadow is over three times as long as it is high and lies on a hillside as a flat slab with straight sides and rounded
+    /// corners, nothing of a plant in it. The <b>leaf cards</b> of a mass's shrub throw the right
     /// shadow, clumps with the light between them, and are the dearest thing in the map: a thousand cards a mass, each texel of each cut
     /// by the leaf's mask, over an 8192 map with no depth test. These octahedra throw the cards' shadow as far as a texel of the map can
     /// tell, through the solid caster's program, which cuts nothing.

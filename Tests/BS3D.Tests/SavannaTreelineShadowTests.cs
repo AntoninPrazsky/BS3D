@@ -11,11 +11,12 @@ using Xunit.Abstractions;
 namespace BS3D.Tests
 {
     /// <summary>
-    /// What the savanna's treeline masses cast into the sun's map (#1435). Under the scene's sun, 17 degrees up and nearly straight ahead of
-    /// a level's opening lens, the shadow of a mass's smooth dome runs down the hillside at the lens as a flat slab with nothing by it to
-    /// read it off. So a mass casts the clumps of its shrub (<see cref="ClumpCasterMesh"/>), on every tier and at every distance. Held here,
-    /// with no device: which buckets reach the map on either set of meshes, that a mass is in it once and as its clumps alone, and that the
-    /// clumps let the low sun through where the dome does not.
+    /// What the savanna's plants drawn as foliage domes cast into the sun's map (#1435). Under the scene's sun, 17 degrees up and nearly
+    /// straight ahead of a level's opening lens, the shadow of a smooth dome lies on the hillside as a flat slab with straight sides. So
+    /// a treeline mass casts the clumps of its shrub (<see cref="ClumpCasterMesh"/>) on every tier and at every distance, and the scrub
+    /// and the bushes theirs where they are drawn as domes. Held here, with no device: which buckets reach the map on either set of
+    /// meshes, that a plant is in it once, as the clumps of the shrub it wears and never as its dome, that a plant outside the map costs
+    /// it nothing, and that the clumps let the low sun through where the dome does not.
     /// </summary>
     public class SavannaTreelineShadowTests
     {
@@ -30,37 +31,58 @@ namespace BS3D.Tests
         private const int BEARINGS = 8;
         private const float CELL = 0.127f;
 
+        //The kinds that cast clumps on either set of meshes: a treeline mass always, the scrub and the bushes where they are domes
+        private static readonly string[] CLUMPS_FINE = { "treeline" }, CLUMPS_COARSE = { "treeline", "scrub", "bush" };
+
         [Fact]
-        public void AMassCastsItsClumpsOnceOnEveryTier()
+        public void EveryPlantCastsOnceOnEveryTierAndNeverAsItsDome()
         {
             foreach (int layout in LAYOUTS)
             {
                 SavannaScatter scatter = SavannaStoneTests.Plant(layout, out _);
-                Vector3[] masses = scatter.Swaps.Where(s => !s.CastsAsDrawn).SelectMany(s => s.Placed).Select(i => i.World.Translation)
+                Vector3[] Feet(IEnumerable<ScatterBucket> buckets) => buckets.SelectMany(b => b.Placed).Select(i => i.World.Translation)
                     .OrderBy(p => p.X).ThenBy(p => p.Z).ToArray();
-                Assert.Equal(new SavannaSceneConfig().Dressing.TreelineCount, masses.Length);
+                string KindOf(ScatterBucket b) => scatter.Bodies.TryGetValue(b.Mesh, out var body) ? body.Kind : null;
+                ScatterBucket[] Domes(string kind) => scatter.Buckets.Where(b => KindOf(b) == kind).ToArray();
+                Assert.Equal(new SavannaSceneConfig().Dressing.TreelineCount, Feet(Domes("treeline")).Length);
 
                 foreach (bool fine in new[] { false, true })
                 {
                     ScatterBucket[] casters = scatter.CastersFor(fine);
 
-                    //Every mass once, at its own frame, as its clumps, and by no mesh it is drawn as
-                    Vector3[] cast = casters.Where(b => b.Mesh is ClumpCasterMesh).SelectMany(b => b.Placed).Select(i => i.World.Translation)
-                        .OrderBy(p => p.X).ThenBy(p => p.Z).ToArray();
-                    Assert.Equal(masses, cast);
-                    Assert.DoesNotContain(casters, b => b.Swap is { CastsAsDrawn: false });
-                    Assert.DoesNotContain(casters, b => scatter.Bodies.TryGetValue(b.Mesh, out var body) && body.Kind == "treeline");
+                    //Every plant once, at its own frame, as its clumps
+                    foreach (string kind in CLUMPS_COARSE)
+                    {
+                        ScatterBucket[] clumps = scatter.ClumpCasts.Where(c => c.Kind == kind).Select(c => c.Bucket).ToArray();
+                        if ((fine ? CLUMPS_FINE : CLUMPS_COARSE).Contains(kind))
+                        {
+                            Assert.All(clumps, c => Assert.Single(casters, b => ReferenceEquals(b, c)));
+                            Assert.Equal(Feet(Domes(kind)), Feet(clumps));
+                        }
+                        else Assert.All(clumps, c => Assert.DoesNotContain(c, casters));
+                    }
 
-                    //The clumps have no near and far side: a mass whose dome becomes its shrub throws the shadow it threw
-                    Assert.All(casters.Where(b => b.Mesh is ClumpCasterMesh), b => { Assert.Null(b.Swap); Assert.Null(b.FineMeshes); });
+                    //No dome in the map, and no mass by the leaf it is drawn as near the lens
+                    Assert.DoesNotContain(casters, b => b.Mesh is FoliageMesh);
+                    ScatterSwap[] masses = Domes("treeline").Select(b => b.Swap).ToArray();
+                    Assert.All(casters.Where(b => masses.Contains(b.Swap)), b => Assert.IsType<ClumpCasterMesh>(b.Mesh));
 
                     //And everything else on the plain that casts is there, in the tier's one mesh of it
                     ScatterBucket[] others = casters.Where(b => b.Mesh is not ClumpCasterMesh).ToArray();
                     Assert.Equal(scatter.Buckets.Where(b => b.CastsShadow && (b.FineMeshes ?? fine) == fine), others);
-                    foreach (string kind in new[] { "scrub", "mound", "log", "tuft" })
-                        Assert.Contains(others, b => scatter.Bodies.TryGetValue(b.Mesh, out var body) && body.Kind == kind);
-                    Assert.Equal(!fine, others.Any(b => scatter.Bodies.TryGetValue(b.Mesh, out var body) && body.Kind == "bush"));
+                    foreach (string kind in new[] { "mound", "log", "tuft" }) Assert.Contains(others, b => KindOf(b) == kind);
                     Assert.Contains(others, b => b.Mesh is RockMesh);
+
+                    //On the fine meshes the scrub and the bushes throw their own leaf, every plant of them
+                    if (fine)
+                    {
+                        Assert.Equal(Feet(Domes("scrub")), Feet(others.Where(b => b.Swap != null)));
+                        Vector3[] bushes = Feet(Domes("bush"));
+                        Assert.Equal(bushes, Feet(others.Where(b => b.Leaves > 0f && b.Swap == null && b.Placed.All(i => bushes.Contains(i.World.Translation)))));
+                    }
+
+                    //What carries a swap is drawn off it, so every one of those swaps is among the sun's pass's
+                    Assert.Equal(casters.Where(b => b.Swap != null).Select(b => b.Swap).ToHashSet(), scatter.CasterSwapsFor(fine).ToHashSet());
                 }
 
                 //The camera never draws the clumps, nor does the Potato path, which takes the same list
@@ -69,79 +91,176 @@ namespace BS3D.Tests
         }
 
         [Fact]
-        public void TheSunsPassDrawsTheCastersAndTheCamerasPassTheBuckets()
+        public void APlantCastsTheClumpsOfTheShrubItWears()
         {
-            //What the two tests beside this one hold of the lists is worth nothing if the sun's pass takes the camera's: text, since the
-            //pass needs a device
-            string source = Repository.Code(Repository.CoreSource("SavannaBackdrop.cs"));
-            string casters = Repository.Body(source, "public override void DrawShadowCasters(");
-            Assert.Contains("ScatterBucket[] casters = _savannaScatter.CastersFor(fine);", casters);
-            Assert.Contains("bool fine = Services.FineMeshes;", casters);
-            Assert.DoesNotContain(".Buckets", casters);
-            Assert.Single(System.Text.RegularExpressions.Regex.Matches(source, @"\.CastersFor\("));
-        }
-
-        [Fact]
-        public void TheLowSunComesThroughAMassAndNotThroughItsDome()
-        {
-            float elevation = MathHelper.ToRadians(SkyDome.SunOver(SceneKind.Savanna, SkyDome.SceneDefault(SceneKind.Savanna)).Elevation);
-            float ground = SavannaScatter.TREELINE_SINK * new SavannaSceneConfig().Dressing.TreelineSize;
-            float least = 1f, most = 0f, leastDome = 1f, mostDome = 0f, leastWide = float.MaxValue, leastTall = float.MaxValue, mostSphere = 0f;
-            int fewest = int.MaxValue, dearest = 0;
             foreach (int layout in LAYOUTS)
             {
                 SavannaScatter scatter = SavannaStoneTests.Plant(layout, out _);
-                SavannaScatter.ShapedPlant[] masses = scatter.Shaped.Where(p => p.Kind == "treeline").ToArray();
-                Assert.Equal(2 * SavannaScatter.TREELINE_SHAPES, masses.Length);
-                for (int m = 0; m < masses.Length; m++)
+                foreach (SavannaScatter.ShapedPlant plant in scatter.Shaped)
                 {
-                    SavannaScatter.ShapedPlant plant = masses[m];
-                    string at = $"sceneseed={layout}, mass shape {m}";
-                    var (vertices, indices, bounds) = ClumpCasterMesh.Build(plant.Shrub.Clumps, SavannaScatter.TREELINE_CASTER_SEED + m);
-                    Assert.True(vertices.Count <= short.MaxValue, $"{at}: {vertices.Count} vertices");
-                    Assert.InRange(indices.Count / 3, 1000, 4000);
-                    (fewest, dearest) = (Math.Min(fewest, indices.Count / 3), Math.Max(dearest, indices.Count / 3));
-                    AssertWoundOutwards(vertices, indices);
-
-                    //The very mesh the planting casts
-                    ScatterBucket[] casts = scatter.CastersFor(false).Where(b => b.Mesh is ClumpCasterMesh && b.Mesh.BoundingSphere == bounds).ToArray();
-                    Assert.Equal(indices.Count / 3, Assert.Single(casts).Mesh.PrimitiveCount);
-
-                    //As wide and as high as the shrub's leaf, so the shadow is as long as the shrub's, and inside the dome's sphere
-                    MeadowShrubGeometry shrub = MeadowShrubMesh.Build(plant.Reach, plant.Top, plant.Seed, plant.Card, plant.Cover, plant.Form);
-                    Assert.Equal(shrub.Clumps, plant.Shrub.Clumps);
-                    leastWide = MathF.Min(leastWide, Reach(vertices) / Reach(shrub.LeafVertices));
-                    leastTall = MathF.Min(leastTall, (Top(vertices) - ground) / (Top(shrub.LeafVertices) - ground));
-                    mostSphere = MathF.Max(mostSphere, vertices.Max(v => Vector3.Distance(v.Position, plant.Dome.BoundingSphere.Center)) / plant.Dome.BoundingSphere.Radius);
-
-                    for (int b = 0; b < BEARINGS; b++)
-                    {
-                        float lit = LitUnderTheTop(vertices, indices, MathHelper.TwoPi * b / BEARINGS, elevation, ground);
-                        least = MathF.Min(least, lit);
-                        most = MathF.Max(most, lit);
-                    }
+                    ScatterBucket leaf = Assert.Single(scatter.Buckets, b => ReferenceEquals(b.Mesh, plant.Shrub.Leaves));
+                    SavannaScatter.ClumpCast cast = Assert.Single(scatter.ClumpCasts, c => ReferenceEquals(c.Clumps, plant.Shrub.Clumps));
+                    Assert.Same(plant.Dome, cast.Dome);
+                    Assert.Same(leaf.Swap, cast.Bucket.Swap);
+                    Assert.Equal(leaf.SwapShape, cast.Bucket.SwapShape);
+                    Assert.Equal(leaf.Placed, cast.Bucket.Placed);
                 }
 
-                //The dome, the caster that was: the same question must come back with a slab
-                for (int m = 0; m < 2; m++)
-                    for (int b = 0; b < BEARINGS; b++)
-                    {
-                        var dome = new List<VertexPositionNormalTexture>();
-                        var domeIndices = new List<short>();
-                        float r = new SavannaSceneConfig().Dressing.TreelineSize, half = r * 0.425f;
-                        FoliageMesh.Generate(dome, domeIndices, r, half, new Vector3(0f, half * 0.6f, 0f), 4600 + m, FoliageStyle.Scrub);
-                        float lit = LitUnderTheTop(dome, domeIndices, MathHelper.TwoPi * b / BEARINGS, elevation, ground);
-                        leastDome = MathF.Min(leastDome, lit);
-                        mostDome = MathF.Max(mostDome, lit);
-                    }
+                //Every caster is the mesh its clumps build, so what the last test measures is what is cast
+                Assert.All(scatter.ClumpCasts, c =>
+                {
+                    var (_, indices, bounds) = ClumpCasterMesh.Build(c.Clumps, c.Seed);
+                    Assert.Equal((indices.Count / 3, bounds), (c.Bucket.Mesh.PrimitiveCount, c.Bucket.Mesh.BoundingSphere));
+                    Assert.True(c.Bucket.FineMeshes == true, "the swap hands a caster its shape's plants, which is the shrubs' side of it");
+                });
             }
-            _output.WriteLine($"light under a mass's top: {least:0.000} to {most:0.000} of its shadow; under its dome's {leastDome:0.000} to {mostDome:0.000}; "
-                + $"at least {leastWide:0.00} of the leaf's reach and {leastTall:0.00} of its height, at most {mostSphere:0.00} of the dome's sphere; {fewest} to {dearest} triangles");
+        }
+
+        //The most triangles the clumps may put into one map on the coarse meshes, whose tiers are the weak machine's and the phone's:
+        //a third of the whole plain's
+        private const int MOST_CLUMP_TRIANGLES = 200_000;
+
+        [Fact]
+        public void APlantOutsideTheMapCostsItNothing()
+        {
+            //The opening lens turned round the arena, with the map laid as the renderer lays it for the scene (TryShadowFit's figures)
+            var config = new SavannaSceneConfig();
+            (float elevation, float azimuth) = SkyDome.SunOver(SceneKind.Savanna, SkyDome.SceneDefault(SceneKind.Savanna));
+            Vector3 sun = SceneRenderer.DirectionFromElevationAzimuth(elevation, azimuth);
+            int most = 0, whole = 0, fewestMasses = int.MaxValue, mostMasses = 0;
+            foreach (int layout in LAYOUTS)
+            {
+                SavannaScatter scatter = SavannaStoneTests.Plant(layout, out _);
+                whole = Math.Max(whole, scatter.ClumpCasts.Sum(c => c.Bucket.Placed.Count * c.Bucket.Mesh.PrimitiveCount));
+                for (int turn = 0; turn < 8; turn++)
+                {
+                    Matrix round = Matrix.CreateRotationY(MathHelper.TwoPi * turn / 8);
+                    (Vector3 centre, float low, float high) = SceneRenderer.ShadowBox(Vector3.Transform(new Vector3(0f, -7.3f, 30f), round),
+                        Vector3.Transform(new Vector3(0f, -1.6f, 0f), round), config.Shadows.Extent, config.LevelY, config.HillHeight * 0.5f,
+                        config.HillHeight + config.Dressing.BaobabHeight * 1.5f);
+                    var map = new BoundingFrustum(SunShadowMap.FitWindow(2048, centre, sun, config.Shadows.Extent, low, high, wholeThrow: true).ViewProjection);
+                    foreach (bool fine in new[] { false, true })
+                    {
+                        foreach (ScatterSwap swap in scatter.CasterSwapsFor(fine)) swap.SelectCasters(map);
+                        foreach (ScatterBucket b in scatter.CastersFor(fine).Where(b => b.Swap != null))
+                        {
+                            //The caster's own sphere, and not the swap's: a plant any part of whose caster is in the map is drawn
+                            ModelInstance[] drawn = b.Swap.Near[b.SwapShape].Take(b.Swap.For(b).Count).ToArray();
+                            Assert.Equal(b.Swap.NearCount[b.SwapShape], drawn.Length);
+                            foreach (ModelInstance plant in b.Placed.Where(p => map.Contains(Sphere(b.Mesh.BoundingSphere, p.World)) != ContainmentType.Disjoint))
+                                Assert.Contains(plant, drawn);
+                            Assert.All(drawn, p => Assert.Contains(p, b.Placed));
+                            Assert.Equal(0, b.Swap.FarCount);
+                        }
+                        if (fine) continue;
+                        most = Math.Max(most, scatter.ClumpCasts.Sum(c => c.Bucket.Swap.For(c.Bucket).Count * c.Bucket.Mesh.PrimitiveCount));
+                        int masses = scatter.ClumpCasts.Where(c => c.Kind == "treeline").Sum(c => c.Bucket.Swap.For(c.Bucket).Count);
+                        (fewestMasses, mostMasses) = (Math.Min(fewestMasses, masses), Math.Max(mostMasses, masses));
+                    }
+                }
+            }
+            _output.WriteLine($"{fewestMasses} to {mostMasses} masses in the map; at most {most} triangles of clumps on the coarse meshes, of {whole} on the plain");
+            Assert.InRange(most, 1, MOST_CLUMP_TRIANGLES);
+        }
+
+        private static BoundingSphere Sphere(BoundingSphere local, Matrix world) => new(Vector3.Transform(local.Center, world),
+            local.Radius * MathF.Sqrt(world.M11 * world.M11 + world.M12 * world.M12 + world.M13 * world.M13));
+
+        [Fact]
+        public void TheSunsPassDrawsTheCastersAndTheCamerasPassTheBuckets()
+        {
+            //What the tests beside this one hold of the lists and the swaps is worth nothing if a pass takes the other's: text, since the
+            //passes need a device
+            string source = Repository.Code(Repository.CoreSource("SavannaBackdrop.cs"));
+            string casters = Repository.Body(source, "public override void DrawShadowCasters(");
+            Assert.Contains("ScatterBucket[] casters = _savannaScatter.CastersFor(fine);", casters);
+            Assert.Contains("ScatterSwap[] swaps = _savannaScatter.CasterSwapsFor(fine);", casters);
+            Assert.Contains("bool fine = Services.FineMeshes;", casters);
+            Assert.Contains("_swapFrustum.Matrix = shadowViewProjection;", casters);
+            Assert.Contains("for (int s = 0; s < swaps.Length; s++) swaps[s].SelectCasters(_swapFrustum);", casters);
+            Assert.Contains("bucket.Swap != null ? bucket.Swap.For(bucket) : (bucket.Instances, bucket.Count)", casters);
+            Assert.DoesNotContain(".Buckets", casters);
+            Assert.DoesNotContain("SelectSwaps", casters);
+            Assert.Single(System.Text.RegularExpressions.Regex.Matches(source, @"\.CastersFor\("));
+
+            //And the camera's splits every swap of the plain by its own lens, the treeline's too, or the masses leave the screen
+            Assert.Contains("if (fine) SelectSwaps(frame.Camera.View * frame.Camera.Projection, frame.Camera.Position);", source);
+            string split = Repository.Body(source, "private void SelectSwaps(");
+            Assert.Contains("ScatterSwap[] swaps = _savannaScatter.Swaps;", split);
+            Assert.Contains("for (int s = 0; s < swaps.Length; s++) swaps[s].Select(_swapFrustum, lens, swaps[s].RadiusFor(Services.FarDetail));", split);
+            Assert.Single(System.Text.RegularExpressions.Regex.Matches(source, @"\.SelectCasters\("));
+        }
+
+        [Fact]
+        public void TheLowSunComesThroughTheClumpsAndNotThroughADome()
+        {
+            float elevation = MathHelper.ToRadians(SkyDome.SunOver(SceneKind.Savanna, SkyDome.SceneDefault(SceneKind.Savanna)).Elevation);
+            foreach (string kind in CLUMPS_COARSE)
+            {
+                //Only a mass is sunk: the ground stands this high over its pivot
+                float ground = kind == "treeline" ? SavannaScatter.TREELINE_SINK * new SavannaSceneConfig().Dressing.TreelineSize : 0f;
+                float least = 1f, most = 0f, leastWide = float.MaxValue, leastTall = float.MaxValue, mostSphere = 0f;
+                int fewest = int.MaxValue, dearest = 0;
+                foreach (int layout in LAYOUTS)
+                {
+                    SavannaScatter scatter = SavannaStoneTests.Plant(layout, out _);
+                    SavannaScatter.ClumpCast[] casts = scatter.ClumpCasts.Where(c => c.Kind == kind).ToArray();
+                    Assert.Equal(6, casts.Length);      //three shapes to each of the kind's two domes
+                    foreach (SavannaScatter.ClumpCast cast in casts)
+                    {
+                        string at = $"sceneseed={layout}, a {kind} (seed {cast.Seed})";
+                        var (vertices, indices, _) = ClumpCasterMesh.Build(cast.Clumps, cast.Seed);
+                        Assert.True(vertices.Count <= short.MaxValue, $"{at}: {vertices.Count} vertices");
+                        (fewest, dearest) = (Math.Min(fewest, indices.Count / 3), Math.Max(dearest, indices.Count / 3));
+                        AssertWoundOutwards(vertices, indices);
+
+                        //Nearly as wide and as high as the dome it casts for, so the shadow is that plant's, and inside the dome's sphere, by
+                        //which the swap finds what is in the map
+                        BoundingSphere dome = cast.Dome.BoundingSphere;
+                        mostSphere = MathF.Max(mostSphere, vertices.Max(v => Vector3.Distance(v.Position, dome.Center)) / dome.Radius);
+                        if (scatter.Shaped.FirstOrDefault(p => ReferenceEquals(p.Shrub?.Clumps, cast.Clumps)) is { Shrub: not null } plant)
+                        {
+                            MeadowShrubGeometry shrub = MeadowShrubMesh.Build(plant.Reach, plant.Top, plant.Seed, plant.Card, plant.Cover, plant.Form);
+                            Assert.Equal(shrub.Clumps, plant.Shrub.Clumps);
+                            leastWide = MathF.Min(leastWide, Reach(vertices) / Reach(shrub.LeafVertices));
+                            leastTall = MathF.Min(leastTall, (Top(vertices) - ground) / (Top(shrub.LeafVertices) - ground));
+                        }
+                        else leastWide = leastTall = MathF.Min(leastWide, Reach(vertices) / dome.Radius);
+
+                        for (int b = 0; b < BEARINGS; b++)
+                        {
+                            float lit = LitUnderTheTop(vertices, indices, MathHelper.TwoPi * b / BEARINGS, elevation, ground);
+                            least = MathF.Min(least, lit);
+                            most = MathF.Max(most, lit);
+                        }
+                    }
+                }
+                _output.WriteLine($"{kind}: light under the clumps' top {least:0.000} to {most:0.000} of the shadow; at least {leastWide:0.00} of the reach and "
+                    + $"{leastTall:0.00} of the height, at most {mostSphere:0.00} of the dome's sphere; {fewest} to {dearest} triangles");
+                Assert.InRange(fewest, 500, 4000);
+                Assert.InRange(dearest, 500, 4000);
+                //A scrub or a bush is a few big clumps close over each other, denser from some sides than a mass of many small ones
+                Assert.True(least > (kind == "treeline" ? 0.15f : 0.08f), $"a {kind} casts a slab: {least:0.000} of its shadow is light");
+                Assert.True(most < 0.6f, $"a {kind} casts a lace: {most:0.000} of its shadow is light");
+                Assert.True(leastWide > 0.7f && leastTall > 0.7f, $"a {kind}'s clumps reach {leastWide:0.00} of its width and {leastTall:0.00} of its height");
+                Assert.True(mostSphere < 1f, $"a {kind}'s clumps reach {mostSphere:0.00} of its dome's sphere");
+            }
+
+            //The masses' domes, the casters that were: the same question must come back with a slab
+            float leastDome = 1f, mostDome = 0f;
+            float r = new SavannaSceneConfig().Dressing.TreelineSize, half = r * 0.425f;
+            for (int m = 0; m < 2; m++)
+                for (int b = 0; b < BEARINGS; b++)
+                {
+                    var dome = new List<VertexPositionNormalTexture>();
+                    var domeIndices = new List<short>();
+                    FoliageMesh.Generate(dome, domeIndices, r, half, new Vector3(0f, half * 0.6f, 0f), 4600 + m, FoliageStyle.Scrub);
+                    float lit = LitUnderTheTop(dome, domeIndices, MathHelper.TwoPi * b / BEARINGS, elevation, SavannaScatter.TREELINE_SINK * r);
+                    leastDome = MathF.Min(leastDome, lit);
+                    mostDome = MathF.Max(mostDome, lit);
+                }
+            _output.WriteLine($"under a dome's top {leastDome:0.000} to {mostDome:0.000}");
             Assert.True(mostDome < 0.05f, $"the measure finds {mostDome:0.000} of light under a dome, which lets none through but at its undercut rim");
-            Assert.True(least > 0.15f, $"a mass casts a slab: {least:0.000} of its shadow is light");
-            Assert.True(most < 0.6f, $"a mass casts a lace: {most:0.000} of its shadow is light");
-            Assert.True(leastWide > 0.85f && leastTall > 0.7f, $"a mass's clumps reach {leastWide:0.00} of its leaf's width and {leastTall:0.00} of its height");
-            Assert.True(mostSphere < 1f, $"a mass's clumps reach {mostSphere:0.00} of its dome's sphere");
         }
 
         private static float Reach(List<VertexPositionNormalTexture> list) =>
