@@ -432,6 +432,7 @@ namespace Testbed.Diagnostics
             foreach (string arg in args)
                 if (options.Read(arg) is string reason) options._faults.Add(new Fault(arg, reason));
 
+            options.RefuseAWindowTooLargeToSupersample();
             options.Drops.Sort((a, b) => a.Time.CompareTo(b.Time));
 
             //Once the whole line is read, the line's pins standing before alt= or after it: every variant starts from them, its own
@@ -444,6 +445,22 @@ namespace Testbed.Diagnostics
             }
 
             return options;
+        }
+
+        /// <summary>
+        /// The scene's target is the window times <c>ssaa=</c>, the line's or a variant's, and has a texture's longest side too: the
+        /// one thing two arguments get wrong together, each being exact alone.
+        /// </summary>
+        private void RefuseAWindowTooLargeToSupersample()
+        {
+            //A variant's factor that is no factor is refused with its list
+            int factor = _alternation.SelectMany(variant => variant.Pins).Where(pin => pin.Dial == "ssaa" && WrongPin(pin.Dial, pin.Value) == null)
+                .Select(pin => TryParseWhole(pin.Value, out int pinned) ? pinned : 1).Append(SupersampleFactor).Max();
+
+            foreach ((string name, int side) in new[] { ("width", WindowWidth), ("height", WindowHeight) })
+                if (side * factor > TEXTURE_SIDE_MAX)
+                    _faults.Add(new Fault($"{name}={side}", $"the scene's target would be {side * factor} long at ssaa={factor}"
+                        + $"{(factor == new TestOptions().SupersampleFactor ? ", its default," : string.Empty)} and a texture's longest side is {TEXTURE_SIDE_MAX}"));
         }
 
         /// <summary>Pins in the spelling they were given in, for a log line.</summary>

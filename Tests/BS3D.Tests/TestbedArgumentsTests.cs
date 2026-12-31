@@ -214,6 +214,18 @@ namespace BS3D.Tests
             Assert.Contains("overcast", ReasonOf(line[4]));
         }
 
+        /// <summary>The scene's target is the window times ssaa=, on the line or in a variant, and is a texture too.</summary>
+        [Fact]
+        public void AWindowTooLargeForItsSupersamplingIsRefused()
+        {
+            Assert.Empty(Faults("width=8192", "height=8192"));
+            Assert.Empty(Faults("width=16384", "ssaa=1"));
+            Assert.Contains("16386 long at ssaa=2, its default,", ReasonOf("width=8193"));
+            Assert.Equal(new[] { "width=8193", "height=9000" }, Faults("width=8193", "height=9000").Select(fault => fault.Argument));
+            Assert.Contains("20000 long at ssaa=4 ", Assert.Single(Faults("height=5000", "ssaa=1", "alt=ssaa=1;ssaa=4")).Reason);
+            Assert.Equal("alt=ssaa=1;ssaa=99", Assert.Single(Faults("width=8192", "alt=ssaa=1;ssaa=99")).Argument);
+        }
+
         /// <summary>A map is read whole before the launch: a level, a bare map, and what is neither.</summary>
         [Fact]
         public void AMapThatIsNoMapIsRefused()
