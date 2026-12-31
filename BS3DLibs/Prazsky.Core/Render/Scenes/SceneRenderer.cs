@@ -1843,8 +1843,8 @@ namespace Prazsky.Core.Render
 
         /// <summary>
         /// The sun's shafts <paramref name="scene"/> has this frame, pointed for its lens, or null (#1340,
-        /// <see cref="SunShafts"/>): the meadow's, the desert's and the mountains' on High and Ultra, while the sun is on the frame or near it
-        /// and no cloud stands before it. A host asks before it draws the sky and hands the answer to both ends of the frame, the
+        /// <see cref="SunShafts"/>): the meadow's, the desert's, the mountains' and the savanna's on High and Ultra, while the
+        /// sun is on the frame or near it and no cloud stands before it. A host asks before it draws the sky and hands the answer to both ends of the frame, the
         /// sky that marks itself for them (<see cref="SkyPass.Prepare"/>) and the resolve that adds them
         /// (<see cref="PostProcessPipeline.SunShafts"/>); null to both is the frame as it was before there were any.
         /// </summary>
@@ -2128,9 +2128,7 @@ namespace Prazsky.Core.Render
             //for both: two-sided blades, fans and fronds, and a closed solid drawn from both sides cannot
             //peter-pan out of its own shadow. The FOREST's wood is not here because it is no backdrop's: the
             //hosts own their ForestScatterRenderer, so it casts through extraCasters below with the island and
-            //the gun. The frame's lens first, which the casters are not handed: a rule by the distance from it casts what the
-            //camera's pass draws (#1195, the savanna's ScatterSwaps)
-            _services.ShadowLens = camera.Position;
+            //the gun.
             if (sceneryCasts) BackdropFor(scene)?.DrawShadowCasters(_sunShadowMap.ViewProjection);
 
             //And whatever the caller casts (#470): the island and the gun, which are the executable's objects

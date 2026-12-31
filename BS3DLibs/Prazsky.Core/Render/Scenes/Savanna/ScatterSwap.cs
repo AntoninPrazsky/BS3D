@@ -19,9 +19,9 @@ namespace Prazsky.Core.Render
     /// rule (#883), so several shapes stand where one dome mesh did; each shape's buckets draw <see cref="Near"/> of their own.
     /// </para>
     /// <para>
-    /// A pass (<see cref="Select"/>) takes the instances whose bounds meet its frustum and splits them by the lens: the camera's
-    /// pass by the camera's frustum, the sun's by its map's box, both by the same lens (the sun's pass is handed the frame's,
-    /// <c>BackdropServices.ShadowLens</c>), so a plant casts what it is drawn as, and nothing it casts follows the lens's turn.
+    /// The camera's pass (<see cref="Select"/>) takes the instances whose bounds meet its frustum and splits them by the lens. The
+    /// sun's (<see cref="SelectCasters"/>) takes those that meet its map's box and splits nothing: every plant casts through the
+    /// caster of its shape at any distance, on every tier that has a map, and never its dome (#1435, <see cref="ClumpCasterMesh"/>).
     /// An instance outside the frustum puts nothing on the screen or into the map, so the cut is exact, and it spares the GPU
     /// the vertices of the plants behind the lens.
     /// </para>
@@ -155,6 +155,10 @@ namespace Prazsky.Core.Render
                 if (NearCount[k] > 0) _nearBuffers[k].SetData(Near[k], 0, NearCount[k], SetDataOptions.Discard);
             if (far > 0) _farBuffer.SetData(Far, 0, far, SetDataOptions.Discard);
         }
+
+        /// <summary>The sun's pass: every plant whose bounds meet the map's box (<paramref name="map"/>) into <see cref="Near"/> by its
+        /// shape, whatever its distance from the lens, and none into <see cref="Far"/>.</summary>
+        public void SelectCasters(BoundingFrustum map) => Select(map, Vector3.Zero, float.PositiveInfinity);
 
         /// <summary>What <paramref name="bucket"/> (one carrying this swap) draws this pass, as its instance buffer and count: the near
         /// plants of its shape for a shrub's bucket (<see cref="ScatterBucket.FineMeshes"/> <c>true</c>), the far ones for the dome.</summary>

@@ -11,8 +11,8 @@ namespace BS3D.Tests
 {
     /// <summary>
     /// The sun's shafts (#1340, <c>SunShafts.fx</c>, <see cref="SunShafts"/>), with no device: that they are the meadow's, the
-    /// desert's (#1434) and the mountains' (#1442) on a desktop's High and Ultra alone, that a frame without them is drawn as it
-    /// was, that they fade before they end as the lens turns, that the march reads the whole way to the sun with no hole in it,
+    /// desert's (#1434), the mountains' (#1442) and the savanna's (#1435) on a desktop's High and Ultra alone, that a frame
+    /// without them is drawn as it was, that they fade before they end as the lens turns, that the march reads the whole way to the sun with no hole in it,
     /// and that each scene's look is set on every frame. How they look is the captures' and the owner's.
     /// </summary>
     public class SunShaftsTests
@@ -177,8 +177,8 @@ namespace BS3D.Tests
 
         /// <summary>
         /// They are High and Ultra's on a desktop: the finer meshes, the field's full program, the layer's switch, and an effect
-        /// a phone never loads; the meadow, the desert (#1434) and the mountains (#1442) answer with some and no other scene, and a
-        /// cloud before the sun ends them. Seen to fail with the finer meshes' gate taken out of any, and with an answer taken out.
+        /// a phone never loads; the meadow, the desert (#1434), the mountains (#1442) and the savanna (#1435) answer with some and no
+        /// other scene, and a cloud before the sun ends them. Seen to fail with the finer meshes' gate taken out of any, and with an answer taken out.
         /// </summary>
         [Fact]
         public void OnlyTheFinerTiersDrawTheShafts()
@@ -192,7 +192,7 @@ namespace BS3D.Tests
             Assert.Matches(@"if \(GraphicsSupport\.SunShafts\)\s*_shafts = new SunShafts\(", backdrop);
             Assert.Contains("_shafts?.Dispose();", backdrop);
 
-            foreach (string file in new[] { "DesertBackdrop.cs", "MountainBackdrop.cs" })
+            foreach (string file in new[] { "DesertBackdrop.cs", "MountainBackdrop.cs", "SavannaBackdrop.cs" })
             {
                 string other = Repository.Code(Repository.CoreSource(file));
                 Assert.Contains("private bool DrawsShafts => _shafts != null && Services.FineMeshes;", other);
@@ -201,7 +201,7 @@ namespace BS3D.Tests
                 Assert.Contains("_shafts?.Dispose();", other);
             }
 
-            Assert.Equal(new[] { "DesertBackdrop", "MeadowBackdrop", "MountainBackdrop" }, typeof(Backdrop).Assembly.GetTypes()
+            Assert.Equal(new[] { "DesertBackdrop", "MeadowBackdrop", "MountainBackdrop", "SavannaBackdrop" }, typeof(Backdrop).Assembly.GetTypes()
                 .Where(t => t.IsSubclassOf(typeof(Backdrop)) && t.GetMethod(nameof(Backdrop.SunShaftsFor)).DeclaringType == t)
                 .Select(t => t.Name).Order());
 
@@ -279,8 +279,8 @@ namespace BS3D.Tests
 
         /// <summary>
         /// A scene's look reaches the effect on every frame and never where its shafts are made: the content manager hands the
-        /// meadow, the desert and the mountains the one compiled effect, so a figure set at load would be the last scene's in
-        /// all three, and nothing would say so. Seen to fail with either figure's set moved into the constructor, and with a
+        /// meadow, the desert, the mountains and the savanna the one compiled effect, so a figure set at load would be the last
+        /// scene's in all four, and nothing would say so. Seen to fail with either figure's set moved into the constructor, and with a
         /// fifth figure added to the look.
         /// </summary>
         [Fact]

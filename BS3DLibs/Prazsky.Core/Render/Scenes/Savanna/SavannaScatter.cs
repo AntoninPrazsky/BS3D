@@ -190,6 +190,10 @@ namespace Prazsky.Core.Render
         //plants' haze. SavannaShapedScrubTests holds every one of those poses off both radii
         internal const int SCRUB_SHAPES = 3, TREELINE_SHAPES = 3;
         private const int SCRUB_SHAPE_SEED = 11950, TREELINE_SHAPE_SEED = 11960;
+
+        //The clump casters' own dice (#1435), and those of the shrubs whose clumps a bush's dome casts, which nothing draws
+        internal const int TREELINE_CASTER_SEED = 14350, SCRUB_CASTER_SEED = 14360, BUSH_CASTER_SEED = 14370;
+        private const int BUSH_CLUMP_SEED = 14380;
         internal const float SCRUB_SWAP_RADIUS = 400f, SCRUB_FAR_DETAIL_SWAP_RADIUS = 400f;
         internal const float TREELINE_SWAP_RADIUS = 240f, TREELINE_FAR_DETAIL_SWAP_RADIUS = 600f;
 
@@ -268,6 +272,31 @@ namespace Prazsky.Core.Render
         /// <summary>Every draw of the scatter, in draw order. Never empty buckets — a kind with a count of
         /// zero simply has none.</summary>
         public ScatterBucket[] Buckets { get; private set; }
+
+        /// <summary>
+        /// What casts into the sun's map (#1435): every bucket of <see cref="Buckets"/> that casts
+        /// (<see cref="ScatterBucket.CastsShadow"/>) on a tier drawing the fine meshes (<paramref name="fine"/>,
+        /// <see cref="SceneRenderer.FineMeshes"/>) or the coarse ones, so a thing drawn in two meshes throws one shadow, and clumps of
+        /// leaf (<see cref="ClumpCasterMesh"/>), which are in no bucket the camera draws, for every plant that would otherwise cast a
+        /// foliage dome: the treeline's masses on every tier, the scrub and the bushes where they are drawn as domes.
+        /// </summary>
+        public ScatterBucket[] CastersFor(bool fine) => fine ? _castersFine : _castersCoarse;
+        private ScatterBucket[] _castersFine, _castersCoarse;
+
+        /// <summary>The swaps the buckets of <see cref="CastersFor"/> carry: the sun's pass selects each
+        /// (<see cref="ScatterSwap.SelectCasters"/>) before drawing them, so what stands outside the map costs it nothing.</summary>
+        public ScatterSwap[] CasterSwapsFor(bool fine) => fine ? Swaps : _casterSwapsCoarse;
+        private ScatterSwap[] _casterSwapsCoarse = Array.Empty<ScatterSwap>();
+
+        /// <summary>One clump caster (<see cref="ClumpCasts"/>): the dome it casts for, the clumps, the seed and the dome's figures its mesh
+        /// is built from (<see cref="ClumpCasterMesh.Build"/>, so a test builds the very mesh with no device), and its bucket.</summary>
+        internal readonly record struct ClumpCast(string Kind, FoliageMesh Dome, IReadOnlyList<(Vector3 Centre, float Radius)> Clumps, int Seed,
+            ClumpCasterMesh.FoliageMass Mass, ScatterBucket Bucket);
+
+        //The clumps alone, the last of the lists above, and the swaps the bushes' are dealt by, which no camera's pass makes: theirs
+        //to dispose of, as Buckets and Swaps hold neither
+        internal List<ClumpCast> ClumpCasts { get; } = new();
+        private readonly List<ScatterSwap> _bushSwaps = new();
 
         /// <summary>
         /// The distance swaps among <see cref="Buckets"/> (#1195): the scrub's and the treeline masses', each one dome mesh's
@@ -410,6 +439,8 @@ namespace Prazsky.Core.Render
             var bushes = new FoliageMesh[BUSH];
             var bushVolume = new Slab[BUSH][];
             var bushRadius = new float[BUSH];
+            var bushFit = new (float Reach, float Top)[BUSH];
+            var bushMass = new ClumpCasterMesh.FoliageMass[BUSH];
             var bushHeight = new float[BUSH];
             for (int m = 0; m < BUSH; m++)
             {
@@ -419,6 +450,8 @@ namespace Prazsky.Core.Render
                 bushVolume[m] = new Slab[] { new(0f, 2f * bh, br * 0.9f) };
                 bushRadius[m] = br;
                 bushHeight[m] = 2f * bh;
+                bushMass[m] = new ClumpCasterMesh.FoliageMass(br, bh, bh, 4200 + m, FoliageStyle.Crown);
+                bushFit[m] = MeadowScatter.FineShrubSize(br, bh, bh, 4200 + m, FoliageStyle.Crown);
             }
 
             //The thorn bushes High and Ultra draw in the dome's place (#883): smaller than the dome, so inside the volume the dome
@@ -436,12 +469,14 @@ namespace Prazsky.Core.Render
             var scrub = new FoliageMesh[SCRUB];
             var scrubVolume = new Slab[SCRUB][];
             var scrubFit = new (float Reach, float Top)[SCRUB];
+            var scrubMass = new ClumpCasterMesh.FoliageMass[SCRUB];
             for (int m = 0; m < SCRUB; m++)
             {
                 float r = dr.ScrubSize * (0.8f + 0.4f * (float)rng.NextDouble());
                 float hh = r * (0.55f + 0.2f * (float)rng.NextDouble());
                 scrub[m] = Own(new FoliageMesh(device, r, hh, centreY: hh * 0.8f, seed: 4300 + m, FoliageStyle.Scrub));
                 scrubVolume[m] = new Slab[] { new(0f, 1.8f * hh, r * 0.9f) };
+                scrubMass[m] = new ClumpCasterMesh.FoliageMass(r, hh, hh * 0.8f, 4300 + m, FoliageStyle.Scrub);
                 scrubFit[m] = MeadowScatter.FineShrubSize(r, hh, hh * 0.8f, 4300 + m);
             }
 
@@ -516,6 +551,7 @@ namespace Prazsky.Core.Render
             var treeline = new FoliageMesh[TREELINE];
             var treelineBody = new Slab[TREELINE][];
             var treelineFit = new (float Reach, float Top)[TREELINE];
+            var treelineMass = new ClumpCasterMesh.FoliageMass[TREELINE];
             for (int m = 0; m < TREELINE; m++)
             {
                 float r = dr.TreelineSize * (0.8f + 0.4f * (float)rng.NextDouble());
@@ -523,6 +559,7 @@ namespace Prazsky.Core.Render
                 //Its body (#1157): the mass stands from under the ground (its middle sinks into it) to 1.6 of its half-height
                 treelineBody[m] = new Slab[] { new(0f, 1.6f * hh, 0.9f * r) };
                 treeline[m] = Own(new FoliageMesh(device, r, hh, centreY: hh * 0.6f, seed: 4600 + m, FoliageStyle.Scrub));
+                treelineMass[m] = new ClumpCasterMesh.FoliageMass(r, hh, hh * 0.6f, 4600 + m, FoliageStyle.Scrub);
                 treelineFit[m] = MeadowScatter.FineShrubSize(r, hh, hh * 0.6f, 4600 + m);
             }
 
@@ -1277,7 +1314,8 @@ namespace Prazsky.Core.Render
             //dryness leans it GREEN): a relabelling, since dryness is rolled evenly on 0 to 1 and the same shades come out either way, left
             //as it is so no pixel of the tiers that draw the dome moves. The thorn bush takes the trees' order, so dryness means
             //one thing across the plain
-            Add(buckets, device, bushes, bushInstances, canopyDry, canopy, dapple: 0.5f, bark: 0f, detailOnly: false, fineMeshes: false);
+            Add(buckets, device, bushes, bushInstances, canopyDry, canopy, dapple: 0.5f, bark: 0f, detailOnly: false, fineMeshes: false,
+                castsShadow: false);
             Vector3 bushLeaf = Greyed(canopy, THORN_LEAF_GREY), bushLeafDry = Greyed(canopyDry, THORN_LEAF_GREY);
             Vector3 bushWood = Greyed(trunk * THORN_WOOD_GAIN, THORN_WOOD_GREY);
             for (int m = 0; m < thorns.Length; m++)
@@ -1322,7 +1360,7 @@ namespace Prazsky.Core.Render
             Add(buckets, device, tufts, tuftInstances, tuftColor, tuftColor * new Vector3(0.6f, 0.8f, 0.6f), dapple: 0.8f, bark: 0f, detailOnly: true);
             Vector3 treelineColor = dr.TreelineColor.ToVector3();
             AddSwapped(buckets, swaps, device, treeline, treelineShapes, TREELINE_SHAPES, treelineInstances, treelineColor, treelineColor * 1.6f,
-                TREELINE_SWAP_RADIUS, TREELINE_FAR_DETAIL_SWAP_RADIUS, trunk * SHAPED_WOOD, dapple: 0.4f);
+                TREELINE_SWAP_RADIUS, TREELINE_FAR_DETAIL_SWAP_RADIUS, trunk * SHAPED_WOOD, dapple: 0.4f, leafCasts: false);
             Swaps = swaps.ToArray();
 
             //The bank the island sits in (#608): dry grass over packed earth, one instance where it was built
@@ -1335,6 +1373,42 @@ namespace Prazsky.Core.Render
                 dapple: 0.6f, bark: 0f, detailOnly: false));
 
             Buckets = buckets.ToArray();
+
+            //What casts in a dome's place (#1435): the clumps of the shrub each plant wears, dealt as the shrubs are. The masses' on
+            //every tier; the scrub's where it is drawn as domes, since a shrub near the lens throws its own leaf; and the bushes' there
+            //too, off shrubs of the scrub's form as big as their domes (the thorn bush is a smaller plant than the dome it stands for)
+            for (int m = 0; m < treelineShapes.Length; m++)
+                Clumps("treeline", treeline[m / TREELINE_SHAPES], treelineMass[m / TREELINE_SHAPES], SwapOf(treeline[m / TREELINE_SHAPES]), m % TREELINE_SHAPES, treelineShapes[m].Clumps, TREELINE_CASTER_SEED + m);
+            _castersFine = CastersAt(true);
+            for (int m = 0; m < scrubShapes.Length; m++)
+                Clumps("scrub", scrub[m / SCRUB_SHAPES], scrubMass[m / SCRUB_SHAPES], SwapOf(scrub[m / SCRUB_SHAPES]), m % SCRUB_SHAPES, scrubShapes[m].Clumps, SCRUB_CASTER_SEED + m);
+            for (int m = 0; m < BUSH; m++)
+            {
+                if (bushInstances[m].Count == 0) continue;
+                var swap = new ScatterSwap(device, bushInstances[m], THORN_PER_DOME, bushes[m].BoundingSphere, 0f, 0f);
+                _bushSwaps.Add(swap);
+                for (int k = 0; k < THORN_PER_DOME; k++)
+                    Clumps("bush", bushes[m], bushMass[m], swap, k, MeadowShrubMesh.Build(bushFit[m].Reach, bushFit[m].Top, BUSH_CLUMP_SEED + m * THORN_PER_DOME + k,
+                        SCRUB_CARD, SCRUB_COVER, SCRUB_FORM).Clumps, BUSH_CASTER_SEED + m * THORN_PER_DOME + k);
+            }
+            _castersCoarse = CastersAt(false);
+            swaps.AddRange(_bushSwaps);
+            _casterSwapsCoarse = swaps.ToArray();
+
+            ScatterSwap SwapOf(FoliageMesh dome) => buckets.Find(b => ReferenceEquals(b.Mesh, dome))?.Swap;
+            void Clumps(string kind, FoliageMesh dome, in ClumpCasterMesh.FoliageMass mass, ScatterSwap swap, int shape, IReadOnlyList<(Vector3 Centre, float Radius)> clumps, int casterSeed)
+            {
+                if (swap == null || swap.Near[shape].Length == 0) return;
+                ClumpCasts.Add(new ClumpCast(kind, dome, clumps, casterSeed, mass, new ScatterBucket(device, Own(new ClumpCasterMesh(device, clumps, casterSeed, mass)),
+                    ScatterSwap.Dealt(swap.Placed, swap.Shapes, shape), Vector3.Zero, Vector3.Zero, dapple: 0f, bark: 0f, detailOnly: false,
+                    fineMeshes: true, swap: swap, swapShape: shape)));
+            }
+            ScatterBucket[] CastersAt(bool fine)
+            {
+                List<ScatterBucket> casting = buckets.FindAll(b => b.CastsShadow && ScatterBucket.DrawnAt(b.FineMeshes, fine));
+                foreach (ClumpCast cast in ClumpCasts) casting.Add(cast.Bucket);
+                return casting.ToArray();
+            }
 
             for (int m = 0; m < trees.Count; m++) Bodies[trees[m].Wood] = ("acacia", trees[m].Volume);
             for (int m = 0; m < BUSH; m++) Bodies[bushes[m]] = ("bush", bushVolume[m]);
@@ -1444,12 +1518,13 @@ namespace Prazsky.Core.Render
         }
 
         private static void Add<T>(List<ScatterBucket> buckets, GraphicsDevice device, T[] meshes, List<ModelInstance>[] instances,
-            Vector3 diffuse, Vector3 diffuseDry, float dapple, float bark, bool detailOnly, bool? fineMeshes = null) where T : IProceduralMesh
+            Vector3 diffuse, Vector3 diffuseDry, float dapple, float bark, bool detailOnly, bool? fineMeshes = null, bool? castsShadow = null) where T : IProceduralMesh
         {
             for (int m = 0; m < meshes.Length; m++)
             {
                 if (instances[m].Count == 0) continue;
-                buckets.Add(new ScatterBucket(device, meshes[m], instances[m], diffuse, diffuseDry, dapple, bark, detailOnly, fineMeshes: fineMeshes));
+                buckets.Add(new ScatterBucket(device, meshes[m], instances[m], diffuse, diffuseDry, dapple, bark, detailOnly,
+                    castsShadow: castsShadow, fineMeshes: fineMeshes));
             }
         }
 
@@ -1464,12 +1539,14 @@ namespace Prazsky.Core.Render
         /// the <paramref name="perDome"/> shrubs each dome's instances are dealt round in turn (instance i of dome m wears shape
         /// <c>m * perDome + i % perDome</c>), their wood and their leaf on the swap's near side: the dome's bucket is the one it
         /// was, in the same place in the list, so Low, Medium and the Potato path draw what they drew. The leaf takes the dome's
-        /// colours (<see cref="SHAPED_LEAF"/> of them), a broad leaf (<see cref="BROAD_LEAVES"/>) with no mottle of its own, and casts;
-        /// the stems do not (too thin to cast anything the leaf over them does not, the meadow's rule).
+        /// colours (<see cref="SHAPED_LEAF"/> of them), a broad leaf (<see cref="BROAD_LEAVES"/>) with no mottle of its own, and casts
+        /// unless <paramref name="leafCasts"/> is false (the treeline, whose masses cast their clumps on every tier). The stems never do
+        /// (too thin to cast anything the leaf over them does not, the meadow's rule), nor does the dome: under this scene's sun its
+        /// shadow is a slab (#1435), and the clumps cast for it where it is what is drawn.
         /// </summary>
         private static void AddSwapped(List<ScatterBucket> buckets, List<ScatterSwap> swaps, GraphicsDevice device, FoliageMesh[] domes,
             MeadowShrubMesh[] shapes, int perDome, List<ModelInstance>[] instances, Vector3 diffuse, Vector3 diffuseDry, float radius,
-            float farDetailRadius, Vector3 wood, float dapple = 0.5f)
+            float farDetailRadius, Vector3 wood, float dapple = 0.5f, bool leafCasts = true)
         {
             for (int m = 0; m < domes.Length; m++)
             {
@@ -1480,7 +1557,8 @@ namespace Prazsky.Core.Render
                 var swap = new ScatterSwap(device, instances[m], perDome, local, radius, farDetailRadius);
                 swaps.Add(swap);
 
-                buckets.Add(new ScatterBucket(device, domes[m], instances[m], diffuse, diffuseDry, dapple, bark: 0f, detailOnly: false, swap: swap));
+                buckets.Add(new ScatterBucket(device, domes[m], instances[m], diffuse, diffuseDry, dapple, bark: 0f, detailOnly: false,
+                    castsShadow: false, swap: swap));
                 for (int k = 0; k < perDome; k++)
                 {
                     MeadowShrubMesh shape = shapes[m * perDome + k];
@@ -1488,7 +1566,7 @@ namespace Prazsky.Core.Render
                     buckets.Add(new ScatterBucket(device, shape.Wood, dealt, wood, wood * 1.15f, dapple: 0f, bark: 0.35f, detailOnly: false,
                         castsShadow: false, fineMeshes: true, swap: swap, swapShape: k));
                     buckets.Add(new ScatterBucket(device, shape.Leaves, dealt, diffuse * SHAPED_LEAF, diffuseDry * SHAPED_LEAF, dapple: 0f, bark: 0f,
-                        detailOnly: false, leaves: BROAD_LEAVES, fineMeshes: true, swap: swap, swapShape: k));
+                        detailOnly: false, leaves: BROAD_LEAVES, castsShadow: leafCasts, fineMeshes: true, swap: swap, swapShape: k));
                 }
             }
         }
@@ -1510,6 +1588,12 @@ namespace Prazsky.Core.Render
         {
             if (Buckets != null) foreach (ScatterBucket bucket in Buckets) bucket.Dispose();
             Buckets = null;
+            foreach (ClumpCast cast in ClumpCasts) cast.Bucket.Dispose();
+            ClumpCasts.Clear();
+            _castersFine = _castersCoarse = null;
+            foreach (ScatterSwap swap in _bushSwaps) swap.Dispose();
+            _bushSwaps.Clear();
+            _casterSwapsCoarse = Array.Empty<ScatterSwap>();
             foreach (ScatterSwap swap in Swaps) swap.Dispose();
             Swaps = Array.Empty<ScatterSwap>();
             foreach (IDisposable mesh in _meshes) mesh.Dispose();

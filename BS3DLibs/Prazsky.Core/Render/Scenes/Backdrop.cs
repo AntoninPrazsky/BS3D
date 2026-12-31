@@ -106,8 +106,8 @@ namespace Prazsky.Core.Render
         public virtual void DrawRefraction(in SceneFrame frame, PostProcessPipeline pipeline) { }
 
         /// <summary>The sun's shafts this frame has (<see cref="SceneRenderer.SunShaftsFor"/>), pointed for its lens, or null:
-        /// the meadow's, the desert's and the mountains' on High and Ultra (#1340). <paramref name="sunlight"/> is how much of the sun's beam the clouds let
-        /// through to the lens. None by default.</summary>
+        /// the meadow's, the desert's, the mountains' and the savanna's on High and Ultra (#1340).
+        /// <paramref name="sunlight"/> is how much of the sun's beam the clouds let through to the lens. None by default.</summary>
         public virtual SunShafts SunShaftsFor(in SceneFrame frame, float sunlight) => null;
 
         /// <summary>
@@ -394,13 +394,6 @@ namespace Prazsky.Core.Render
         /// <summary>Whether a distance rule reaches farther than High's — <see cref="SceneRenderer.FarDetail"/>, which forwards
         /// here. Read per draw, so a tier change needs no hook.</summary>
         public bool FarDetail { get; set; }
-
-        /// <summary>
-        /// The lens of the frame whose sun's map is being drawn: <see cref="SceneRenderer.DrawShadowMaps"/> states it before the
-        /// backdrop's casters, which are handed only the map's matrix, so a rule by the distance from the lens casts what the
-        /// camera's pass of the same frame draws (the savanna's scrub and treeline, #1195, <see cref="ScatterSwap"/>).
-        /// </summary>
-        public Vector3 ShadowLens { get; set; }
 
         /// <summary>
         /// True while the renderer has a backdrop drawing into its own display-resolution target (#155) rather than the

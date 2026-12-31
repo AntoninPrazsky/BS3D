@@ -46,6 +46,17 @@ namespace BS3D.Effects
         private const float ACACIA_SECONDS = 3.2f;
         private const float GROVE_REACH = 28f;
 
+        //The acacia against the sun (#1435): the track laid on the far side of the tree from the sun, or this many degrees round
+        //from there where something stands in its way, so the crown and its boughs break the disc and its shafts come through
+        //them; flown so only where this much of the disc is seen past the clouds at each of these shares of the shot. The
+        //offsets are asked in this order, nearest to straight against the sun first
+        private static readonly float[] ACACIA_SUN_ASIDE = { 0f, 10f, -10f, 20f, -20f };
+        private static readonly float[] ACACIA_SUN_ASKED = { 0f, 0.5f, 1f };
+        private const float ACACIA_SUN_SEEN = 0.5f;
+
+        /// <summary>The acacia's shot, by the way it was flown, in the intro's log line.</summary>
+        internal const string ACACIA = "the acacia", ACACIA_AGAINST_THE_SUN = "the acacia against the sun";
+
         //Every path keeps this much air off every solid, and off the ground.
         private const float MARGIN = 1.2f;
         private const float ABOVE_GROUND = 1.5f;
@@ -56,11 +67,17 @@ namespace BS3D.Effects
         /// <param name="endPosition">The pose the intro hands the camera back at (<see cref="IntroContext.GamePosition"/>),
         /// which the grass home lands on.</param>
         /// <param name="endTarget">What that pose looks at.</param>
-        public static IntroShot[] Build(SceneRenderer scenes, Vector3 endPosition, Vector3 endTarget, float fieldOfView, Random random) =>
-            Build(SavannaLand.Of(scenes), endPosition, endTarget, fieldOfView, random);
+        /// <param name="sun">Towards the sun (<see cref="IntroContext.SunDirection"/>), which the acacia's track is flown against
+        /// (#1435).</param>
+        /// <param name="sunSeen">What a lens will see of that sun (<see cref="IntroContext.SunSeen"/>), null where the tier or the
+        /// device draws no shafts.</param>
+        public static IntroShot[] Build(SceneRenderer scenes, Vector3 endPosition, Vector3 endTarget, float fieldOfView, Vector3? sun,
+            Func<Vector3, float, float> sunSeen, Random random) =>
+            Build(SavannaLand.Of(scenes), endPosition, endTarget, fieldOfView, random, sun, sunSeen);
 
         /// <summary>The prologue over <paramref name="land"/>, or null without one: the same, with no device (a test's).</summary>
-        internal static IntroShot[] Build(SavannaLand land, Vector3 endPosition, Vector3 endTarget, float fieldOfView, Random random)
+        internal static IntroShot[] Build(SavannaLand land, Vector3 endPosition, Vector3 endTarget, float fieldOfView, Random random,
+            Vector3? sun = null, Func<Vector3, float, float> sunSeen = null)
         {
             if (land == null) return null;
 
@@ -85,7 +102,7 @@ namespace BS3D.Effects
                     return -nearest;
                 });
             IntroShot baobab = Baobab(ground, land.Baobabs, fieldOfView, random);
-            IntroShot acacia = Acacia(ground, land.Acacias, fieldOfView, random);
+            IntroShot acacia = Acacia(ground, land.Acacias, fieldOfView, sun, sunSeen, (plain?.Seconds ?? 0f) + (baobab?.Seconds ?? 0f), random);
 
             //Last the flight home, cut from whichever shot stands before it (#1108); off the same roll after the three, so they
             //are the shots they were
@@ -137,8 +154,14 @@ namespace BS3D.Effects
             return null;
         }
 
-        /// <summary>A lateral track past an acacia in the thickest grove, the lens on its crown.</summary>
-        private static IntroShot Acacia(IntroGround ground, IReadOnlyList<PlantFigure> acacias, float fieldOfView, Random random)
+        /// <summary>
+        /// A lateral track past an acacia in the thickest grove, the lens on its crown: against the sun where its shafts are drawn
+        /// and <paramref name="sunSeen"/> says the disc stands clear of the clouds when the reel comes to it,
+        /// <paramref name="startsAt"/> seconds in (#1435), from any side of the tree otherwise. ⚠ With no shafts, with a cloud
+        /// before the sun, or with the sun over the frame, the side turned to the lens is only the tree's dark one.
+        /// </summary>
+        internal static IntroShot Acacia(IntroGround ground, IReadOnlyList<PlantFigure> acacias, float fieldOfView, Vector3? sun,
+            Func<Vector3, float, float> sunSeen, float startsAt, Random random)
         {
             if (acacias.Count == 0) return null;
 
@@ -153,28 +176,63 @@ namespace BS3D.Effects
                 order.Add((i, grove));
             }
             order.Sort((a, b) => b.Grove.CompareTo(a.Grove));
+            int tried = Math.Min(order.Count, 12);
 
-            for (int n = 0; n < Math.Min(order.Count, 12); n++)
-            {
-                PlantFigure tree = acacias[order[n].Index];
-                Vector2 root = new(tree.Crown.X, tree.Crown.Z);
-                float distance = tree.Reach + ACACIA_AIR;
+            //The track from any side first, though the one against the sun may take its place: the roll is drawn the same whether
+            //a cloud stands before the sun or not, and the flight home after it is rolled the same
+            IntroShot any = null;
+            for (int n = 0; n < tried && any == null; n++)
+                for (int attempt = 0; attempt < 8 && any == null; attempt++)
+                    any = AcaciaTrack(ground, acacias[order[n].Index], (float)random.NextDouble() * MathHelper.TwoPi, fieldOfView, ACACIA);
 
-                for (int attempt = 0; attempt < 8; attempt++)
+            if (sun is not { Y: > 0f } towards || sunSeen == null) return any;
+
+            float farSide = MathF.Atan2(-towards.Z, -towards.X);
+            for (int n = 0; n < tried; n++)
+                foreach (float aside in ACACIA_SUN_ASIDE)
                 {
-                    Vector2 away = IntroGround.Heading((float)random.NextDouble() * MathHelper.TwoPi);
-                    Vector2 across = new(-away.Y, away.X);
-                    Vector2 middle = root + away * distance;
-                    Vector3[] path = ground.Hug(middle - across * (ACACIA_TRACK * 0.5f), middle + across * (ACACIA_TRACK * 0.5f),
-                        ACACIA_ABOVE, ACACIA_ABOVE, IntroGround.PATH_POINTS);
-
-                    if (!ground.Clear(path, MARGIN, ABOVE_GROUND)) continue;
-
-                    return new IntroShot("the acacia", path, ACACIA_SECONDS, fieldOfView * 1.1f, lookAt: tree.Crown);
+                    IntroShot against = AcaciaTrack(ground, acacias[order[n].Index], farSide + MathHelper.ToRadians(aside),
+                        fieldOfView, ACACIA_AGAINST_THE_SUN);
+                    if (against != null && SunUnderTheTopEdge(against, towards) && SunStaysOut(against, sunSeen, startsAt)) return against;
                 }
+
+            return any;
+        }
+
+        /// <summary>The track past <paramref name="tree"/> with the lens on the side of it that <paramref name="bearing"/> points
+        /// to, or null where something planted stands in it.</summary>
+        private static IntroShot AcaciaTrack(IntroGround ground, in PlantFigure tree, float bearing, float fieldOfView, string name)
+        {
+            Vector2 away = IntroGround.Heading(bearing);
+            Vector2 across = new(-away.Y, away.X);
+            Vector2 middle = new Vector2(tree.Crown.X, tree.Crown.Z) + away * (tree.Reach + ACACIA_AIR);
+            Vector3[] path = ground.Hug(middle - across * (ACACIA_TRACK * 0.5f), middle + across * (ACACIA_TRACK * 0.5f),
+                ACACIA_ABOVE, ACACIA_ABOVE, IntroGround.PATH_POINTS);
+
+            return ground.Clear(path, MARGIN, ABOVE_GROUND)
+                ? new IntroShot(name, path, ACACIA_SECONDS, fieldOfView * 1.1f, lookAt: tree.Crown)
+                : null;
+        }
+
+        //Whether the sun stands low enough for the shot's lens, halfway through it, to have it in the frame. A level file can put
+        //the scene under another dome, whose sun may be 55 degrees up: against that one the shot is a tree's dark side
+        private static bool SunUnderTheTopEdge(IntroShot shot, Vector3 towards)
+        {
+            shot.Pose(0.5f, out Vector3 lens, out Vector3 look);
+            Vector3 seen = Vector3.TransformNormal(towards, Matrix.CreateLookAt(lens, look, Vector3.Up));
+            return seen.Z < 0f && seen.Y < -seen.Z * MathF.Tan(shot.FieldOfView * 0.5f);
+        }
+
+        //Whether the clouds leave the sun out for a shot that begins startsAt seconds from now
+        private static bool SunStaysOut(IntroShot shot, Func<Vector3, float, float> sunSeen, float startsAt)
+        {
+            foreach (float t in ACACIA_SUN_ASKED)
+            {
+                shot.Pose(t, out Vector3 lens, out _);
+                if (sunSeen(lens, startsAt + t * shot.Seconds) < ACACIA_SUN_SEEN) return false;
             }
 
-            return null;
+            return true;
         }
     }
 }

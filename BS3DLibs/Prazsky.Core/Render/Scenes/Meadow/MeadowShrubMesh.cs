@@ -49,6 +49,9 @@ namespace Prazsky.Core.Render
         /// <summary>How far from its axis anything of it stands, at scale 1.</summary>
         public float Reach { get; }
 
+        /// <summary>Where its leaf clumps are, at scale 1 (<see cref="MeadowShrubGeometry.Clumps"/>): what a caster of its own is built on.</summary>
+        public IReadOnlyList<(Vector3 Centre, float Radius)> Clumps { get; }
+
         //=== The dome the clumps are laid over, as shares of the shrub's height: its centre and its half-height (the clumps' outer
         //faces reach about its top), and the lowest point of it a clump's centre is laid at, in half-heights under the centre - the
         //rim's clumps hang down towards the grass, the middle of the underside is open over the stems
@@ -138,6 +141,7 @@ namespace Prazsky.Core.Render
         private MeadowShrubMesh(GraphicsDevice device, MeadowShrubGeometry geometry)
         {
             Reach = geometry.Reach;
+            Clumps = geometry.Clumps;
             Wood =new UploadedMesh(device, geometry.WoodVertices, geometry.WoodIndices, geometry.Bounds);
             //A shrub's cards are a few hundred: 16-bit indices, the half of the buffer a tree's 32-bit ones take
             var leafIndices = new List<short>(geometry.LeafIndices.Count);
@@ -317,6 +321,7 @@ namespace Prazsky.Core.Render
             g.TwigRadius = H * TWIG_RADIUS;
             g.FootRadius = stemRadius * STEM_FOOT;
             g.SprayBases.AddRange(sprayBases);
+            foreach ((Vector3 centre, float r, _) in clumps) g.Clumps.Add((centre, r));
 
             //--- Fitted: scaled as a whole about the pivot so the outermost vertex is at the reach asked for, or the highest at the
             //top, whichever binds first; normals are untouched by a uniform scale
@@ -370,6 +375,9 @@ namespace Prazsky.Core.Render
         /// <summary>Every clump's spray base, where its twigs fan out: a stem's or a branch's end.</summary>
         public readonly List<Vector3> SprayBases = new();
 
+        /// <summary>Every leaf clump's centre and its radius across: the ball its spray of cards is laid round (#1435).</summary>
+        public readonly List<(Vector3 Centre, float Radius)> Clumps = new();
+
         public BoundingSphere Bounds;
 
         /// <summary>How far from its axis its farthest vertex stands.</summary>
@@ -402,6 +410,7 @@ namespace Prazsky.Core.Render
                 for (int k = 0; k < stem.Length; k++) stem[k] += up;
             for (int i = 0; i < Branches.Count; i++) Branches[i] = (Branches[i].From + up, Branches[i].StemRadius);
             for (int i = 0; i < SprayBases.Count; i++) SprayBases[i] += up;
+            for (int i = 0; i < Clumps.Count; i++) Clumps[i] = (Clumps[i].Centre + up, Clumps[i].Radius);
         }
 
         /// <summary>Scales everything about the pivot (#890's fit): positions and the recorded points; normals stay.</summary>
@@ -423,6 +432,7 @@ namespace Prazsky.Core.Render
                 for (int k = 0; k < stem.Length; k++) stem[k] *= s;
             for (int i = 0; i < Branches.Count; i++) Branches[i] = (Branches[i].From * s, Branches[i].StemRadius * s);
             for (int i = 0; i < SprayBases.Count; i++) SprayBases[i] *= s;
+            for (int i = 0; i < Clumps.Count; i++) Clumps[i] = (Clumps[i].Centre * s, Clumps[i].Radius * s);
             TwigRadius *= s;
             FootRadius *= s;
         }

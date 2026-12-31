@@ -2,7 +2,8 @@ namespace Prazsky.Core.Render
 {
     /// <summary>
     /// The look of a scene's sun shafts (#1340, <see cref="SunShafts"/>): light streaking out of the sun between what hides it. The
-    /// figures here are the meadow's, tuned over grass, leaves and bark; the desert (#1434) and the mountains (#1442) state their own.
+    /// figures here are the meadow's, tuned over grass, leaves and bark; the desert (#1434), the mountains (#1442) and
+    /// the savanna (#1435) state their own.
     /// </summary>
     public sealed class SunShaftConfig
     {
@@ -27,7 +28,8 @@ namespace Prazsky.Core.Render
 
         /// <summary>
         /// The share of a shaft's light that open sky takes: warm light over the blue mixes to a pale grey, so a shaft is
-        /// drawn over leaves, wood and grass and only hinted at between them.
+        /// drawn over leaves, wood and grass and only hinted at between them. Over 1 the sky takes more than what stands before
+        /// it does: the savanna's, whose light is to show round the balls and not on them.
         /// </summary>
         public float SkyShare { get; set; } = 0.2f;
     }
