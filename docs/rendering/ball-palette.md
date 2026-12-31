@@ -21,7 +21,7 @@ There are thirteen `BallType`s (`Type1..Type13`; tints and ambient in `BasicEffe
 
 **A level may not hang a pair its chapter's scene and style merge** (#1349, `ChapterPaletteTests`; the bubble's own pairs, merged in every scene, are `BubblePaletteTests`). Each v1.0 chapter's thirteen colours were measured on the rig under the chapter's own scene, dome and style. Each figure is CIEDE2000 with lightness at half weight (`-Whole -LightnessWeight 2`, #395), because in play a cluster's shading and distance compress lightness while hue survives: black and silver differ by a lightness step on a lit row and by nothing in a shaded pile.
 
-How the figures were taken: `Thirteen_Colors scene=<s> sky=<n> balls=<style> nopost nooverc ssaa=2 fpscap=75 width=1600 height=900`, with the camera line above and `shot=6,6.4,6.9,7.3,7.8,8.2`, sampled at `-RowY 416 -Radius 16` with the Xs above. The brightest frame is dropped and the figure is the median of the other five.
+How the figures were taken: `Thirteen_Colors.json scene=<s> sky=<n> balls=<style> nopost nooverc ssaa=2 fpscap=75 width=1600 height=900`, with the camera line above and `shot=6,6.4,6.9,7.3,7.8,8.2`, sampled at `-RowY 416 -Radius 16` with the Xs above. The brightest frame is dropped and the figure is the median of the other five.
 
 **The scale is calibrated on play, at three points:**
 - **Merged:** the owner could not tell Reel's black and silver apart on the metal in the neon city (2026-12-14: "too alike, they can be mistaken"). They measure **6.9**, the tightest of the 78 pairs there.

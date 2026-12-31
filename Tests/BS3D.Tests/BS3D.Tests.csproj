@@ -354,6 +354,14 @@
     <Compile Include="..\..\MapEditor\LevelWrite.cs" />
   </ItemGroup>
 
+  <!--The Testbed's command line (#1458): the table of its arguments and the reader over it, and the timeline whose entries it
+      judges, which names a control table it is handed. No window and no device, so the tests read a launch as Program does.-->
+  <ItemGroup>
+    <Compile Include="..\..\Testbed\Diagnostics\TestOptions.cs" />
+    <Compile Include="..\..\Testbed\Diagnostics\TestOptions.Arguments.cs" />
+    <Compile Include="..\..\Testbed\Diagnostics\InputScript.cs" />
+  </ItemGroup>
+
   <!--The website capture's parts that have no device in them (#946): its clock and window, the stated camera's keys and curves,
       the PNG encoder and the writer threads the frames go out through, and the frames' own size (#1177). CaptureRun, which reads
       the back buffer, is read as source.-->

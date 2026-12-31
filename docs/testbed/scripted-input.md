@@ -13,11 +13,12 @@ Use it instead of sending input from another process, which fails silently: wron
 
 ## Keys: `at=` and `hold=`
 
-- **`at=<t>:<key>`** runs one of the key table's actions (`ButtonAction[]`) at a wall-clock second. The key is a case-insensitive `Keys` name (`F10`, `End`, `Space`, `D1`, `NumPad2`, `C`, `Escape`), the spelling of the overlay help and `screenshot.ps1`'s `-Keys`, so a key added to the table is scriptable the day it exists. `Escape` ends the run.
-- **`hold=<key>:<from>:<to>`** holds `W`, `A`, `S` or `D` (`InputScript.HoldableKeys`), the only input read as held (the orbit and the walk, game mode only). Any other key, or an interval ending before it starts, is refused at the parse.
+- **`at=<t>:<key>`** runs one of the key table's actions (`ButtonAction[]`) at a wall-clock second. The key is a case-insensitive `Keys` name (`F10`, `End`, `Space`, `D1`, `NumPad2`, `C`, `Escape`), the spelling of the overlay help and `screenshot.ps1`'s `-Keys`, one of `InputScript.TappableKeys`, which a test holds to the table: a key added to one is added to both. `Escape` ends the run.
+- **`hold=<key>:<from>:<to>`** holds `W`, `A`, `S` or `D` (`InputScript.HoldableKeys`), the only input read as held (the orbit and the walk, game mode only).
+- **An entry that would do nothing refuses the launch** ([nothing is started](capture-and-measurement.md#a-launch-whose-arguments-are-not-exact-starts-nothing)): a key with no action, any other key held, an interval that ends before it starts, an entry with a part missing.
 - Both accumulate and take comma-separated lists. Holds over one interval are exactly simultaneous, and are ORed with the real keyboard.
-- One `[script]` line states the whole plan first, then every tap and hold edge is logged; an unknown key prints `[script] dropped, no such action: <keys>`.
-- ⚠ **`at=<t>:F2` is refused**: `[script] dropped, opens a modal dialog a script cannot dismiss: F2`, because the Win32 load dialog would stall the run. `InputScript.ModalKeys` is the list.
+- One `[script]` line states the whole plan first, then every tap and hold edge is logged.
+- ⚠ **`at=<t>:F2` is refused** (`'2:F2' opens a modal dialog a script cannot dismiss`), because the Win32 load dialog would stall the run. `InputScript.ModalKeys` is the list.
 - A tap calls the action's delegate directly, bypassing the one-frame skip after focus returns that exists for a human's click.
 
 ## The mouse: `aim=` and `rmb=`

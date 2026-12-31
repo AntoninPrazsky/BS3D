@@ -19,7 +19,12 @@ any capture or measurement: `set` is a hash over every compiled shader's name an
 content), and after a shader rebuild that landed, `newest` is the file you just edited. See "Prove the exe is
 running the change" in `.claude/skills/screenshot` for the trap they exist to catch.
 
-CLI arguments (any order):
+CLI arguments (any order). **A line that is not exact starts nothing** (#1458): each argument that is not one, or
+whose value is out of its range, is said on an `[args] Refused '<argument>': <reason>` line, no window opens and the
+exit code is 2. So look at the exit code, or at the first lines, before waiting for a frame. **`checkargs`** beside a
+line reads and checks it and starts nothing (0 when it is exact, 2 when it is not), and
+`python .claude/skills/verify/check-command-lines.py` does that to every Testbed line the skills, the tools and the
+documents write; run it after renaming an argument, changing a range or adding an example.
 
 - a path to a map JSON — loaded right at startup
 - `autoshoot` — shoots a random ball every second and logs one line per second to stdout:
@@ -35,7 +40,7 @@ CLI arguments (any order):
   onto the back buffer, which is what keeps the balls' procedural relief sharp; `ssaa=1` turns it off (and
   hands antialiasing back to 8x MSAA) for a before/after or when a machine is fill-rate bound. On the dense
   map it costs nothing measurable — CPU physics is the bottleneck long before the fill rate is.
-- `sky=<n>` — starts with sky dome n (1–18) instead of 1; each dome logs `[sky] Dome n: zenith …, horizon …`
+- `sky=<n>` — starts with sky dome n (1–22) instead of 1; each dome logs `[sky] Dome n: zenith …, horizon …`
   on load. Use separate launches per dome for lighting comparisons — synthetic NumPad1 presses don't register
   (numpad VKs need NumLock; only extended keys like End/F10 work via keybd_event).
 - `balls=<name>` — what the balls are made of for the run: `beach` (the vinyl, and the default for a plain
@@ -69,10 +74,10 @@ help. `at=<t>:Escape` ends the run, so a scripted run need not be killed from ou
 Testbed.exe Maps\Full.json scene=meadow at=8:F10 at=9:F12 hold=A:10:14 shot=11,13 at=16:Escape
 ```
 
-The script announces its plan on a `[script]` line and logs every tap and hold edge, so a typo shows up as
-"dropped, no such action" instead of a press nobody can see missing. **Verified with the window minimized** —
+The script announces its plan on a `[script]` line and logs every tap and hold edge, and a key with no action
+refuses the launch, so a typo cannot become a press nobody can see missing. **Verified with the window minimized** —
 no focus, no scan codes, no unlocked desktop. Only `W`/`A`/`S`/`D` can be held (they are the only held input
-this program reads, and game mode only), and `at=…:F2` is refused and named, because its modal load dialog is
+this program reads, and game mode only), and `at=…:F2` is refused too, because its modal load dialog is
 a Win32 window nothing in the timeline could dismiss.
 
 **The mouse is on the timeline too (#379).** `aim=<t>:<elevation>:<traverse>` puts the barrel at a stated pose

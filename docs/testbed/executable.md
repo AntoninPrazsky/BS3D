@@ -8,13 +8,14 @@ Part of [The Testbed](../testbed.md).
 
 | File | Holds |
 |---|---|
-| `Testbed.cs` | Every field, the lifecycle, the key table, scene and sky (`SwitchScene`, `SetSkyDome`, `ApplySkyLighting`, `UpdateOvercast`), the setting (`BuildCity`, `BuildCeiling`), map and level loading (`DeserializeMapFromFile`, `LoadLevel`, `InstallMap`, `FitCeilingToMap`), the camera fit, the overlay text, `ApplyVariant` |
+| `Testbed.cs` | Every field, the lifecycle, the key table, scene and sky (`SwitchScene`, `SetSkyDome`, `ApplySkyLighting`, `UpdateOvercast`), the setting (`BuildCity`, `BuildCeiling`), map and level loading (`DeserializeMapFromFile`, `LoadLevel`, `InstallMap`, `FitCeilingToMap`), the camera fit, the overlay text, `ApplyPins` (the pins of the line and of an `alt=` variant) |
 | `Testbed.Update.cs` | One simulation step, the wall-clock ageing outside that gate, the input poll, the game-mode transition, the harness ticks |
 | `Testbed.Draw.cs` | Scene, resolve, overlay, `CollectMagazineBalls`, the back buffer (`SetGraphics`), the `[fps]` line, the frame cap and, last, the capture |
 | `Testbed.Input.cs` | `SwitchGameMode`, `UpdateCannon`, `UpdateMouseAim` |
 | `Testbed.Shooting.cs` | `InitializeShooting`, `ShootBall`, the cull (`RemoveFallenBalls`, `KILL_PLANE_Y`), teardown (`RemoveCurrentBallsStructure`, `RemoveAllConstraints`, `ReleaseAllBalls`) |
-| `Program.cs` | The `[build]` lines, then `new Testbed(TestOptions.Parse(args))` |
-| `Diagnostics/TestOptions.cs` | Every switch, parsed once |
+| `Program.cs` | The `[build]` lines, `TestOptions.Parse(args)`, the refusal of a line that is not exact (exit 2) and `checkargs`, then `new Testbed(options)` |
+| `Diagnostics/TestOptions.cs` | What the line asked for: every option, with the doc comment that is its reference |
+| `Diagnostics/TestOptions.Arguments.cs` | How the line is read: the table `ARGUMENTS` (the one list of names, for the parser, the refusals and the `alt=` dials), the parse, the reasons |
 | `Diagnostics/InputScript.cs`, `TerrainMirrorCheck.cs`, `ColliderCheck.cs` | The input timeline; `mirrorcheck`; `collidercheck` (#1343, #1344) |
 | `Diagnostics/AutoShootDriver.cs`, `AimShootDriver.cs`, `SwitchMapDriver.cs` | The harnesses, each **null unless its switch was given** and ticked from one line |
 

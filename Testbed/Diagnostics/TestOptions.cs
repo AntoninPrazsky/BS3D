@@ -1,29 +1,29 @@
 ﻿using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Input;
 using Prazsky.BS3D.GameStructure;
 using Prazsky.Core.Render;
-using System;
 using System.Collections.Generic;
-using System.Globalization;
+using System.Linq;
 
 namespace Testbed.Diagnostics
 {
     /// <summary>
-    /// Everything the Testbed's command line can say, parsed once. It was fourteen locals in <c>Program.Main</c>
-    /// handed to fourteen constructor parameters by name (#73), which is one list of the same thing written
-    /// three times — the parse, the argument list and the fields it lands in — and a new switch had to be added
-    /// to all three.
+    /// Everything the Testbed's command line can say, parsed once: this half is what each argument means, and
+    /// <c>TestOptions.Arguments.cs</c> the table they are read by.
     /// <para>
-    /// <b>Every string here is a contract, not a convenience.</b> <c>.claude/skills/verify</c>,
-    /// <c>.claude/skills/screenshot</c> and its <c>screenshot.ps1</c> drive this executable by these exact
-    /// argument spellings, so the surface is documented there as much as here and renaming one silently breaks
-    /// a script rather than failing a build. What the parse does with an argument it cannot read is leave the
-    /// default standing, deliberately: a mistyped <c>ssaa=x</c> should still open a window to look at.
+    /// <b>Every string here is a contract, not a convenience.</b> The skills in <c>.claude/skills</c> and their
+    /// scripts drive this executable by these exact argument spellings, so the surface is documented there as much
+    /// as here, and renaming one breaks a script rather than failing a build.
+    /// <c>.claude/skills/verify/check-command-lines.py</c> puts every command line they write through <c>checkargs</c>.
+    /// </para>
+    /// <para>
+    /// <b>A line that is not exact starts nothing</b> (#1458, the Game's rule since #1280): every fault is in
+    /// <see cref="Faults"/>, and <c>Program</c> says them and exits with 2 before there is a window. This executable's job is
+    /// to be measured and photographed, and a run on another state than the one asked for looks like a finding.
     /// </para>
     /// </summary>
-    public sealed class TestOptions
+    public sealed partial class TestOptions
     {
-        /// <summary>Map or level to load right after startup — the one bare argument, taken last.</summary>
+        /// <summary>Map or level to load right after startup — the one argument with no name, and one a run.</summary>
         public string StartupMapPath { get; private set; }
 
         /// <summary>
@@ -82,9 +82,9 @@ namespace Testbed.Diagnostics
 
         /// <summary>
         /// <c>nancheck</c>, <c>nancheck=&lt;frames&gt;</c> or <c>nancheck=plant</c> (#1252): the HDR scene read back and its pixels that are
-        /// not a number counted (<see cref="NonFiniteCheck"/>). Null without it.
+        /// not a number counted: the two figures a <see cref="NonFiniteCheck"/> is built from. Null without it.
         /// </summary>
-        public NonFiniteCheck NonFiniteCheck { get; private set; }
+        public (int Every, bool Plant)? NanCheck { get; private set; }
 
         /// <summary>
         /// <c>nooverc</c>: stop stepping the overcast lerp, so <see cref="SkyLightRig.Overcast"/> stays 0 and
@@ -156,8 +156,8 @@ namespace Testbed.Diagnostics
         /// <c>alt=&lt;pins&gt;;&lt;pins&gt;;…</c>: cycles the listed variants, one per <c>[fps]</c> window, so a
         /// sweep's variants are measured <b>inside one process under one clock</b> rather than as separate runs.
         /// <b>Each variant is a little command line</b> — a comma-separated list of the same
-        /// <c>&lt;dial&gt;=&lt;value&gt;</c> pins this parser already takes, so there is no second vocabulary to
-        /// learn or to keep in step (#374):
+        /// <c>&lt;dial&gt;=&lt;value&gt;</c> pins the line itself takes, read by the same rows of the table, so there is no
+        /// second vocabulary to learn or to keep in step (#374):
         /// <code>
         /// alt=scene=meadow;scene=savanna;scene=forest
         /// alt=ssaa=1;ssaa=2;ssaa=4
@@ -174,37 +174,96 @@ namespace Testbed.Diagnostics
         /// that way says "nothing costs anything", which is a false negative rather than a noisy reading.
         /// </para>
         /// <para>
-        /// <b>Which dials may be alternated is a decision about hysteresis, not about plumbing</b> — the
-        /// switch has to leave nothing behind, or the window after it is measuring the transition. The Testbed
-        /// keeps that list (see its <c>ApplyVariant</c>) and prints what it refused; the spelling of a value is
-        /// this file's, since every dial here is one this parser already reads. What every switch does leave
-        /// behind, the frames of the variant before still queued for the GPU, the Testbed waits out before the
-        /// next window opens (#1129, its <c>MarkVariantSwitch</c>).
+        /// <b>Which dials may be alternated is a decision about hysteresis, not about plumbing</b> (<see cref="Dials"/>):
+        /// the switch has to leave nothing behind, or the window after it is measuring the transition. A variant naming
+        /// anything else is refused with the rest of the line. What every switch does leave behind, the frames of the
+        /// variant before still queued for the GPU, the Testbed waits out before the next window opens (#1129, its
+        /// <c>MarkVariantSwitch</c>).
+        /// </para>
+        /// <para>
+        /// ⚠ <b>A dial a variant does not name keeps the value the last variant that named it left</b>, so a list names the
+        /// same dials in every variant. The line's own pins are the exception (<see cref="LinePins"/>): each variant starts
+        /// from them.
         /// </para>
         /// </summary>
-        public IReadOnlyList<Variant> Alternation { get; private set; } = Array.Empty<Variant>();
+        public IReadOnlyList<Variant> Alternation => _alternation;
+
+        private readonly List<Variant> _alternation = new();
 
         /// <summary>
-        /// One entry of <see cref="Alternation"/>: the pins that make up one window's variant, and the text
-        /// they were written as — which is what the <c>[fps]</c> line names the reading with, so a log says
-        /// which variant a number belongs to in the caller's own words.
+        /// The dials named plainly on the line that have no option of their own (<see cref="RunPins"/>), as written: pins of
+        /// the whole run, applied over the finished startup state by the same code as a variant's. Beside <c>alt=</c> every
+        /// variant carries them, its own pin of the same dial winning in its window, and the <c>[fps]</c> line names them
+        /// (#1458).
+        /// </summary>
+        public IReadOnlyList<Pin> LinePins => _linePins;
+
+        private readonly List<Pin> _linePins = new();
+
+        /// <summary>
+        /// One entry of <see cref="Alternation"/>: the pins that make up one window's variant, the line's own
+        /// (<see cref="LinePins"/>) before those it names, and the text it was written as — which is what the <c>[fps]</c>
+        /// line names the reading with, so a log says which variant a number belongs to in the caller's own words.
         /// </summary>
         public readonly struct Variant
         {
             public readonly string Spec;
             public readonly IReadOnlyList<Pin> Pins;
 
-            public Variant(string spec, IReadOnlyList<Pin> pins)
+            /// <summary>The line's pins this variant stands on, those it does not itself name, in the line's spelling.</summary>
+            public readonly string Held;
+
+            public Variant(string spec, IReadOnlyList<Pin> pins, string held)
             {
                 Spec = spec;
                 Pins = pins;
+                Held = held;
             }
         }
 
-        /// <summary>One <c>&lt;dial&gt;=&lt;value&gt;</c> of a variant, unparsed: the Testbed applies it.</summary>
+        /// <summary>One <c>&lt;dial&gt;=&lt;value&gt;</c> pin, already checked but unparsed: the Testbed applies it.</summary>
         public readonly record struct Pin(string Dial, string Value);
 
-        /// <summary><c>sky=&lt;n&gt;</c>: the starting dome, pinned over a startup level's own. 0 = unset.</summary>
+        /// <summary>
+        /// What each of <see cref="RunPins"/>' dials was last pinned at in a running Testbed: what lets a switch pass over a
+        /// pin of the line that no variant moved, and bring back one that a variant did.
+        /// </summary>
+        public sealed class StandingPins
+        {
+            private readonly Dictionary<string, string> _standing = new();
+
+            /// <summary>
+            /// Those of <paramref name="pins"/> that have to be applied, which the caller then does: all of them but a run pin
+            /// standing at that very value.
+            /// </summary>
+            public List<Pin> ToApply(IEnumerable<Pin> pins)
+            {
+                List<Pin> apply = new();
+
+                foreach (Pin pin in pins)
+                {
+                    if (RunPins.Contains(pin.Dial))
+                    {
+                        if (_standing.TryGetValue(pin.Dial, out string value) && value == pin.Value) continue;
+                        _standing[pin.Dial] = pin.Value;
+                    }
+
+                    apply.Add(pin);
+                }
+
+                return apply;
+            }
+        }
+
+        /// <summary>
+        /// The line's pins the run stands on while <paramref name="variant"/> of <see cref="Alternation"/> is drawn, as the
+        /// <c>[fps]</c> line names them: not one the variant pins itself, which is in the variant's own text. All of them
+        /// without <c>alt=</c>, whatever the number.
+        /// </summary>
+        public string HeldIn(int variant) => _alternation.Count > 0 ? _alternation[variant].Held : Describe(_linePins);
+
+        /// <summary><c>sky=&lt;n&gt;</c>: the starting dome, 1 to <c>SkyDome.Count</c>, pinned over a startup level's own. The
+        /// property is 0 when it is left out.</summary>
         public byte SkyNumber { get; private set; }
 
         /// <summary>
@@ -214,24 +273,25 @@ namespace Testbed.Diagnostics
         /// </summary>
         public (float Frequency, float Damping)? Softness { get; private set; }
 
-        /// <summary><c>ssaa=&lt;n&gt;</c>: supersample factor, clamped to 1–4 by the game itself.</summary>
+        /// <summary><c>ssaa=&lt;n&gt;</c>: supersample factor, 1–4.</summary>
         public int SupersampleFactor { get; private set; } = 2;
 
         /// <summary>
-        /// <c>msaa=&lt;n&gt;</c>: how many multisample samples the scene target carries when supersampling is
-        /// OFF (0-8; 8 is the default and what every build has always run). Above <c>ssaa</c> 1 it is
+        /// <c>msaa=&lt;0|2|4|8&gt;</c>: how many multisample samples the scene target carries when supersampling is
+        /// OFF (8 is the default and what every build has always run). Above <c>ssaa</c> 1 it is
         /// ignored - the supersample resolve already averages geometry edges.
         /// <para>
         /// It is here to be MEASURED (#298), not to be shipped as a setting: both rungs of the quality
         /// ladder below <c>High</c> run at <c>ssaa</c> 1 and therefore carry all eight samples, and on a
-        /// weak GPU that is bandwidth nobody has priced. -1 leaves the pipeline's own default.
+        /// weak GPU that is bandwidth nobody has priced. Left out (the property is -1), the pipeline's own default.
         /// </para>
         /// </summary>
         public int MsaaSamples { get; private set; } = -1;
 
         /// <summary>
         /// <c>rscale=&lt;f&gt;</c>: render the scene at this fraction of the back buffer and magnify it back
-        /// (0.25-1). Ignored above <c>ssaa</c> 1, the two dials being the same dimension. -1 leaves native.
+        /// (0.25-1). Ignored above <c>ssaa</c> 1, the two dials being the same dimension. 1 is native, and so is a line
+        /// without it (the property is -1).
         /// <para>
         /// The other half of #298, and the only lever that reaches the CAVERN and the DREAM (and the big top since #1096): those
         /// three shade a backdrop the size of the back buffer and scale it up (#155), which is why supersampling barely
@@ -250,9 +310,9 @@ namespace Testbed.Diagnostics
         public float RenderScale { get; private set; } = -1f;
 
         /// <summary>
-        /// <c>detail=&lt;0|1&gt;</c>: the scene shaders' expensive extras - <c>SceneRenderer.SceneDetail</c>.
+        /// <c>detail=&lt;0..1&gt;</c>: the scene shaders' expensive extras - <c>SceneRenderer.SceneDetail</c>.
         /// 1 is the authored look, 0 the reduced program each such scene compiles as a second technique
-        /// (forest, dream, and since #298 the cavern and the mountain). -1 leaves the authored look, which is
+        /// (forest, dream, and since #298 the cavern and the mountain). Left out (the property is -1), the authored look, which is
         /// what the Testbed and the editor want by default: they are where a scene is tuned and looked at.
         /// <para>
         /// Here so a reduced program can be MEASURED and PHOTOGRAPHED without going through the Game's tier,
@@ -371,10 +431,11 @@ namespace Testbed.Diagnostics
         /// <c>alt=</c>, measured in one process. Over 1 exaggerates the reflection, to see what it hits.
         /// </summary>
         public float CityReflect { get; private set; } = 1f;
+
         /// <summary>
         /// <c>shadow=&lt;0..1&gt;</c>: a multiplier over whichever scene's <c>ShadowConfig.Strength</c> is up -
         /// <c>SceneRenderer.ShadowScale</c>. 0 is no map at all (no target, no caster pass, no taps), 1 the
-        /// authored look. -1 leaves it alone, which is the default.
+        /// authored look, and that of a line without it (the property is -1).
         /// <para>
         /// <b>It is here so a shadow map can be swept, and the sweep is the whole reason it exists.</b> Until
         /// it there was no way to measure or photograph a shadow against its own absence inside ONE process:
@@ -418,7 +479,8 @@ namespace Testbed.Diagnostics
         /// (<c>SceneRenderer.DrawsSunShafts</c>, #1434). 1, the default, is the shipped frame.</summary>
         public bool SunShafts { get; private set; } = true;
 
-        /// <summary><c>exposure=&lt;f&gt;</c>: the renderer's shutter speed. 0 = unset, so the default stands.</summary>
+        /// <summary><c>exposure=&lt;f&gt;</c>: the renderer's shutter speed, over 0. Left out (the property is 0), the
+        /// pipeline's own default.</summary>
         public float Exposure { get; private set; }
 
         /// <summary><c>scene=&lt;name&gt;</c>: the starting backdrop, through <c>SceneRenderer.TryParseScene</c>.</summary>
@@ -514,7 +576,8 @@ namespace Testbed.Diagnostics
         /// <summary>
         /// <c>width=</c>/<c>height=</c>: the windowed back buffer, so a screenshot can be captured at play
         /// resolution from any machine (#141). The 16:9 default is the narrowest aspect the game targets, so
-        /// what is framed in a window is the tightest case and a wider display only adds width.
+        /// what is framed in a window is the tightest case and a wider display only adds width. Either side stops at the
+        /// longest a texture can have, and the scene's target is <see cref="SupersampleFactor"/> times the window.
         /// </summary>
         public int WindowWidth { get; private set; } = 1600;
 
@@ -600,431 +663,8 @@ namespace Testbed.Diagnostics
         /// </summary>
         public int[] ShotFrames { get; private set; }
 
-        /// <summary>
-        /// Reads the switches out of <c>argv</c>. Order does not matter and an unreadable value is ignored;
-        /// anything that matches no prefix is taken as the startup map path, so the last bare argument wins.
-        /// </summary>
-        public static TestOptions Parse(string[] args)
-        {
-            TestOptions options = new();
-
-            foreach (string arg in args)
-            {
-                if (string.Equals(arg, "autoshoot", StringComparison.OrdinalIgnoreCase)) options.AutoShoot = true;
-                //"aimcheck" logs per map whether the cannon can aim at every cell; "aimshoot" auto-enters
-                //game mode and fires up the field's centre column so the aim + shoot path is exercised end to end
-                else if (string.Equals(arg, "aimcheck", StringComparison.OrdinalIgnoreCase)) options.AimCheck = true;
-                else if (string.Equals(arg, "aimshoot", StringComparison.OrdinalIgnoreCase)) { options.AimShoot = true; options.AimCheck = true; }
-                else if (string.Equals(arg, "nocap", StringComparison.OrdinalIgnoreCase)) options.UncappedFps = true;
-                //"fpscap=N" is nocap with a ceiling: it presents immediately (so nothing quantizes the
-                //reading) but idles out the rest of the period, which keeps a cheap scene from running the
-                //card flat out at thousands of frames a second. See TestOptions.FpsCap.
-                else if (arg.StartsWith("fpscap=", StringComparison.OrdinalIgnoreCase) && int.TryParse(arg.Substring("fpscap=".Length), out int parsedCap) && parsedCap > 0)
-                {
-                    options.FpsCap = parsedCap;
-                    options.UncappedFps = true;
-                }
-                //"logfps" is the Game's spelling deliberately, so one benchmark script drives either
-                //executable. It also has to be read here rather than ignored: an argument this parse does not
-                //recognise falls through to StartupMapPath below, so passing it before now made the Testbed
-                //try to load a map called "logfps".
-                else if (string.Equals(arg, "logfps", StringComparison.OrdinalIgnoreCase)) options.LogFrameRate = true;
-                else if (string.Equals(arg, "nopost", StringComparison.OrdinalIgnoreCase)) options.NoPostEffects = true;
-                else if ((string.Equals(arg, "nancheck", StringComparison.OrdinalIgnoreCase) || arg.StartsWith("nancheck=", StringComparison.OrdinalIgnoreCase))
-                    && NonFiniteCheck.TryParse(arg.Length > "nancheck=".Length ? arg.Substring("nancheck=".Length) : "", out int nanEvery, out bool nanPlant))
-                    options.NonFiniteCheck = new NonFiniteCheck(nanEvery, nanPlant);
-                else if (string.Equals(arg, "nooverc", StringComparison.OrdinalIgnoreCase)
-                    || string.Equals(arg, "noovercast", StringComparison.OrdinalIgnoreCase)) options.NoOvercast = true;
-                else if (arg.StartsWith("arena=", StringComparison.OrdinalIgnoreCase)) options.Arena = ParseArenaMembers(arg.Substring("arena=".Length));
-                else if (arg.StartsWith("capprobe=", StringComparison.OrdinalIgnoreCase) && int.TryParse(arg.Substring("capprobe=".Length), out int parsedCapProbe) && parsedCapProbe >= 0 && parsedCapProbe <= 6) options.CapProbe = parsedCapProbe;
-                else if (string.Equals(arg, "mirrorcheck", StringComparison.OrdinalIgnoreCase)) options.MirrorCheck = true;
-                else if (string.Equals(arg, "collidercheck", StringComparison.OrdinalIgnoreCase)) options.ColliderCheck = true;
-                else if (arg.StartsWith("alt=", StringComparison.OrdinalIgnoreCase)) options.Alternation = ParseAlternation(arg.Substring("alt=".Length));
-                else if (arg.StartsWith("switchmap=", StringComparison.OrdinalIgnoreCase)) options.SwitchMapPath = arg.Substring("switchmap=".Length);
-                else if (arg.StartsWith("sky=", StringComparison.OrdinalIgnoreCase) && byte.TryParse(arg.Substring("sky=".Length), out byte parsedSky)) options.SkyNumber = parsedSky;
-                else if (arg.StartsWith("ssaa=", StringComparison.OrdinalIgnoreCase) && int.TryParse(arg.Substring("ssaa=".Length), out int parsedSsaa)) options.SupersampleFactor = parsedSsaa;
-                else if (arg.StartsWith("softness=", StringComparison.OrdinalIgnoreCase) && TryParseSoftness(arg.Substring("softness=".Length), out (float, float) parsedSoftness)) options.Softness = parsedSoftness;
-                else if (arg.StartsWith("msaa=", StringComparison.OrdinalIgnoreCase) && int.TryParse(arg.Substring("msaa=".Length), out int parsedMsaa)) options.MsaaSamples = parsedMsaa;
-                else if (arg.StartsWith("rscale=", StringComparison.OrdinalIgnoreCase) && float.TryParse(arg.Substring("rscale=".Length), NumberStyles.Float, CultureInfo.InvariantCulture, out float parsedRscale)) options.RenderScale = parsedRscale;
-                else if (arg.StartsWith("detail=", StringComparison.OrdinalIgnoreCase) && float.TryParse(arg.Substring("detail=".Length), NumberStyles.Float, CultureInfo.InvariantCulture, out float parsedDetail)) options.SceneDetail = parsedDetail;
-                else if (arg.StartsWith("finemeshes=", StringComparison.OrdinalIgnoreCase)) options.FineMeshes = arg.Substring("finemeshes=".Length) is not ("0" or "false" or "off");
-                else if (arg.StartsWith("wear=", StringComparison.OrdinalIgnoreCase)) options.Wear = arg.Substring("wear=".Length) is not ("0" or "false" or "off");
-                else if (arg.StartsWith("wearage=", StringComparison.OrdinalIgnoreCase) && float.TryParse(arg.Substring("wearage=".Length), NumberStyles.Float, CultureInfo.InvariantCulture, out float parsedWearAge)) options.WearAge = Math.Clamp(parsedWearAge, 0f, 1f);
-                else if (arg.StartsWith("envorder=", StringComparison.OrdinalIgnoreCase)) options.EnvironmentOrder = ParseEnvironmentOrder(arg.Substring("envorder=".Length));
-                else if (arg.StartsWith("skyorder=", StringComparison.OrdinalIgnoreCase)) options.SkyBehindScene = ParseSkyBehindScene(arg.Substring("skyorder=".Length));
-                else if (arg.StartsWith("skyres=", StringComparison.OrdinalIgnoreCase)) options.SkyAtDisplayResolution = ParseSkyAtDisplayResolution(arg.Substring("skyres=".Length));
-                else if (arg.StartsWith("bdres=", StringComparison.OrdinalIgnoreCase)) options.BackdropsAtDisplayResolution = arg.Substring("bdres=".Length) is not ("0" or "false" or "off");
-                else if (arg.StartsWith("leafdepth=", StringComparison.OrdinalIgnoreCase)) options.LeafDepthFirst = arg.Substring("leafdepth=".Length) is not ("0" or "false" or "off");
-                else if (arg.StartsWith("terraindepth=", StringComparison.OrdinalIgnoreCase)) options.TerrainDepthFirst = arg.Substring("terraindepth=".Length) is not ("0" or "false" or "off");
-                else if (arg.StartsWith("cityreflect=", StringComparison.OrdinalIgnoreCase) && float.TryParse(arg.Substring("cityreflect=".Length), NumberStyles.Float, CultureInfo.InvariantCulture, out float cityReflect)) options.CityReflect = MathF.Max(0f, cityReflect);
-                else if (arg.StartsWith("shadow=", StringComparison.OrdinalIgnoreCase) && float.TryParse(arg.Substring("shadow=".Length), NumberStyles.Float, CultureInfo.InvariantCulture, out float parsedShadow)) options.ShadowScale = parsedShadow;
-                //Read here for the same reason "logfps" is (see the comment above it): an argument this parse
-                //does not recognise falls through to StartupMapPath, so "ballshadow=0" before now overwrote
-                //whatever level or map path had already been parsed with the literal text "ballshadow=0".
-                else if (arg.StartsWith("ballshadow=", StringComparison.OrdinalIgnoreCase)) options.BallShadowCasting = arg.Substring("ballshadow=".Length) is not ("0" or "false" or "off");
-                else if (arg.StartsWith("glassshadow=", StringComparison.OrdinalIgnoreCase)) options.CeilingShadowCasting = arg.Substring("glassshadow=".Length) is not ("0" or "false" or "off");
-                else if (arg.StartsWith("sunheight=", StringComparison.OrdinalIgnoreCase) && TryParseSunHeight(arg.Substring("sunheight=".Length), out float? sunHeight)) options.SunHeight = sunHeight;
-                else if (arg.StartsWith("sunbearing=", StringComparison.OrdinalIgnoreCase) && TryParseSunBearing(arg.Substring("sunbearing=".Length), out float? sunBearing)) options.SunBearing = sunBearing;
-                else if (arg.StartsWith("shafts=", StringComparison.OrdinalIgnoreCase)) options.SunShafts = arg.Substring("shafts=".Length) is not ("0" or "false" or "off");
-                else if (arg.StartsWith("exposure=", StringComparison.OrdinalIgnoreCase) && float.TryParse(arg.Substring("exposure=".Length), NumberStyles.Float, CultureInfo.InvariantCulture, out float parsedExposure)) options.Exposure = parsedExposure;
-                else if (arg.StartsWith("scene=", StringComparison.OrdinalIgnoreCase)) options.Scene = arg.Substring("scene=".Length);
-                else if (arg.StartsWith("sceneseed=", StringComparison.OrdinalIgnoreCase)
-                    && int.TryParse(arg.Substring("sceneseed=".Length), NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsedSceneSeed))
-                    options.SceneSeed = parsedSceneSeed;
-                else if (arg.StartsWith("clock=", StringComparison.OrdinalIgnoreCase)
-                    && float.TryParse(arg.Substring("clock=".Length), NumberStyles.Float, CultureInfo.InvariantCulture, out float parsedClock))
-                    options.ClockOffset = Math.Max(parsedClock, 0f);
-                else if (string.Equals(arg, "clockstill", StringComparison.OrdinalIgnoreCase)) options.ClockStill = true;
-                else if (arg.StartsWith("weather=", StringComparison.OrdinalIgnoreCase)) options.Weather = arg.Substring("weather=".Length);
-                else if (arg.StartsWith("balls=", StringComparison.OrdinalIgnoreCase) && BallStyles.TryParse(arg.Substring("balls=".Length), out BallStyle parsedBalls)) options.Balls = parsedBalls;
-                //Always consumed, so a spelling the parse refuses (the carved prototype's "shape") is named and dropped
-                //rather than falling through to StartupMapPath
-                else if (arg.StartsWith("colourcue=", StringComparison.OrdinalIgnoreCase))
-                {
-                    if (ColourCues.TryParse(arg.Substring("colourcue=".Length), out int parsedCue)) options.ColourCue = parsedCue;
-                    else Console.WriteLine($"[colourcue] \"{arg}\" is not a figure set: none, motif (each style its own) or motif:1 to motif:{ColourCues.SET_COUNT}");
-                }
-                else if (arg.StartsWith("width=", StringComparison.OrdinalIgnoreCase) && int.TryParse(arg.Substring("width=".Length), out int parsedWidth) && parsedWidth > 0) options.WindowWidth = parsedWidth;
-                else if (arg.StartsWith("height=", StringComparison.OrdinalIgnoreCase) && int.TryParse(arg.Substring("height=".Length), out int parsedHeight) && parsedHeight > 0) options.WindowHeight = parsedHeight;
-                //"campos=x,y,z" / "camtarget=x,y,z" place and aim the free camera at startup, so a screenshot
-                //can be taken from any vantage (e.g. under the sea, or close in on the drain).
-                else if (arg.StartsWith("campos=", StringComparison.OrdinalIgnoreCase) && TryParseVec3(arg.Substring("campos=".Length), out Vector3 parsedPos)) options.CamPos = parsedPos;
-                else if (arg.StartsWith("camtarget=", StringComparison.OrdinalIgnoreCase) && TryParseVec3(arg.Substring("camtarget=".Length), out Vector3 parsedTarget)) options.CamTarget = parsedTarget;
-                //Bounded on both sides: a zero or a negative degenerates the projection matrix, and past about
-                //170 the frame is a fisheye with the near plane through the lens. Out of range is IGNORED
-                //rather than clamped, the way an unknown scene name is - this is a diagnostic and must never be
-                //the reason a scripted run fails to start.
-                else if (arg.StartsWith("fov=", StringComparison.OrdinalIgnoreCase)
-                    && float.TryParse(arg.Substring("fov=".Length), NumberStyles.Float, CultureInfo.InvariantCulture, out float parsedFov)
-                    && parsedFov >= 1f && parsedFov <= 170f) options.FreeFovDegrees = parsedFov;
-                //Both schedules go through ScreenshotWriter's own parse rather than a copy of it here, for the
-                //reason balls= goes through BallStyles.TryParse: the Game takes shot= too, and one script has
-                //to be able to hand the same list to either executable. A list nothing in it parses comes back
-                //null, which is the same as not asking - a mistyped diagnostic must never stop a run starting.
-                //Both accumulate rather than replace, so "at=" and "hold=" can be written once per entry or
-                //once per list - a timeline is read and edited a line at a time, and an argument that
-                //silently replaced the previous one would drop half a script without a word.
-                else if (arg.StartsWith("at=", StringComparison.OrdinalIgnoreCase)) ParseTaps(arg.Substring("at=".Length), options.ScriptTaps);
-                else if (arg.StartsWith("hold=", StringComparison.OrdinalIgnoreCase)) ParseHolds(arg.Substring("hold=".Length), options.ScriptHolds);
-                else if (arg.StartsWith("aim=", StringComparison.OrdinalIgnoreCase)) ParseAims(arg.Substring("aim=".Length), options.ScriptAims);
-                else if (arg.StartsWith("drop=", StringComparison.OrdinalIgnoreCase)) ParseDrops(arg.Substring("drop=".Length), options.Drops);
-                else if (arg.StartsWith("rmb=", StringComparison.OrdinalIgnoreCase)) ParseAdsHolds(arg.Substring("rmb=".Length), options.ScriptAdsHolds);
-                else if (arg.StartsWith("shot=", StringComparison.OrdinalIgnoreCase)) options.ShotSeconds = ScreenshotWriter.ParseSeconds(arg.Substring("shot=".Length));
-                else if (arg.StartsWith("shotframe=", StringComparison.OrdinalIgnoreCase)) options.ShotFrames = ScreenshotWriter.ParseFrames(arg.Substring("shotframe=".Length));
-                //Only something that looks like a FILE is taken for the map (#574). Everything above tests its
-                //value inside the condition, so a mistyped key or a value that did not parse ("sky=abc",
-                //"ssaa=x", "logfsp") used to land here, replace any map already named, and - there being no
-                //such file - leave the Testbed on its default map without a word: a capture of the wrong thing
-                //that looks like a finding, on the one executable whose job is to be measured. Said instead.
-                else if (LooksLikeAPath(arg)) options.StartupMapPath = arg;
-                else Console.WriteLine($"[args] Ignored '{arg}': not an argument the Testbed takes, or its value did not parse");
-            }
-
-            return options;
-        }
-
-        /// <summary>
-        /// Whether a leftover argument names a file rather than a switch: it has a directory separator or an
-        /// extension, and is not a <c>key=value</c> with a plain word for a key.
-        /// </summary>
-        private static bool LooksLikeAPath(string arg)
-        {
-            int equals = arg.IndexOf('=');
-            if (equals > 0)
-            {
-                bool wordKey = true;
-                for (int i = 0; i < equals; i++) wordKey &= char.IsLetterOrDigit(arg[i]);
-                if (wordKey) return false;
-            }
-
-            return arg.IndexOfAny(new[] { '\\', '/', '.' }) >= 0;
-        }
-
-        //Parses the arena member list: names of ArenaMembers, comma-separated, each added or - with a leading
-        //'-' - removed, left to right. So "arena=all,-glass" draws everything but the drain's glass and
-        //"arena=cap" only the stone top. Subtraction is the form the isolation actually wants (take ONE member
-        //out of an otherwise complete frame and measure again), which is why "all" is a name rather than the
-        //implied starting point. Lenient like the rest of the parse: an unreadable name is skipped.
-        public static ArenaMembers ParseArenaMembers(string list)
-        {
-            ArenaMembers members = ArenaMembers.None;
-
-            foreach (string token in list.Split(','))
-            {
-                string name = token.Trim();
-                if (name.Length == 0) continue;
-
-                bool remove = name[0] == '-';
-                if (remove) name = name.Substring(1);
-
-                if (!Enum.TryParse(name, ignoreCase: true, out ArenaMembers one)) continue;
-
-                if (remove) members &= ~one;
-                else members |= one;
-            }
-
-            return members;
-        }
-
-        /// <summary><c>sunheight=</c>'s value: degrees over the horizon, 1 to 89, or <c>scene</c>, the scene's own (null).</summary>
-        public static bool TryParseSunHeight(string text, out float? degrees)
-        {
-            degrees = null;
-            if (text.Equals("scene", StringComparison.OrdinalIgnoreCase)) return true;
-            if (!float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out float parsed) || !(parsed >= 1f && parsed <= 89f)) return false;
-
-            degrees = parsed;
-            return true;
-        }
-
-        /// <summary><c>sunbearing=</c>'s value: degrees from +Z towards +X, -360 to 360, or <c>scene</c>, the scene's own (null).</summary>
-        public static bool TryParseSunBearing(string text, out float? degrees)
-        {
-            degrees = null;
-            if (text.Equals("scene", StringComparison.OrdinalIgnoreCase)) return true;
-            if (!float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out float parsed) || !(parsed >= -360f && parsed <= 360f)) return false;
-
-            degrees = parsed;
-            return true;
-        }
-
-        //The volcano's layers (#540), the aurora's (#1027), the cavern's (#1029), the meadow's (#1028), the mountain's (#1035), the
-        //forest's (#1099), Mars's and the outback's (#1102), in one grammar (LayerDial.Parse, in Prazsky.Core so the tests reach
-        //it): names of the flags, each added or, with a leading '-', removed, left to right, separated by '/' as well as ','
-        //so a list fits in one alternation pin, where ',' already separates pins: "alt=volcano=all;volcano=all/-plume".
-        public static VolcanoLayer ParseVolcanoLayers(string list) => LayerDial.Parse<VolcanoLayer>(list);
-
-        public static ForestLayer ParseForestLayers(string list) => LayerDial.Parse<ForestLayer>(list);
-
-        public static AuroraLayer ParseAuroraLayers(string list) => LayerDial.Parse<AuroraLayer>(list);
-
-        public static CavernLayer ParseCavernLayers(string list) => LayerDial.Parse<CavernLayer>(list);
-
-        public static MeadowLayer ParseMeadowLayers(string list) => LayerDial.Parse<MeadowLayer>(list);
-
-        public static MountainLayer ParseMountainLayers(string list) => LayerDial.Parse<MountainLayer>(list);
-
-        public static MarsLayer ParseMarsLayers(string list) => LayerDial.Parse<MarsLayer>(list);
-
-        public static OutbackLayer ParseOutbackLayers(string list) => LayerDial.Parse<OutbackLayer>(list);
-
-        /// <summary><c>envorder=</c>'s value (<see cref="EnvironmentOrder"/>); anything unread is <c>auto</c>, the scene's answer.</summary>
-        public static EnvironmentOrder ParseEnvironmentOrder(string value) => value.Trim().ToLowerInvariant() switch
-        {
-            "first" => EnvironmentOrder.First,
-            "island" => EnvironmentOrder.Island,
-            _ => EnvironmentOrder.Auto
-        };
-
-        /// <summary><c>skyorder=</c>'s value: <c>first</c> pins the dome first (false), <c>late</c> behind the opaque scene (true);
-        /// anything else is <c>auto</c> (null), the target's answer.</summary>
-        public static bool? ParseSkyBehindScene(string value) => value.Trim().ToLowerInvariant() switch
-        {
-            "first" => false,
-            "late" => true,
-            _ => null
-        };
-
-        /// <summary><c>skyres=</c>'s value: <c>full</c> is the sky at every sample; anything else is <c>display</c>, once a display pixel.</summary>
-        public static bool ParseSkyAtDisplayResolution(string value) => !value.Trim().Equals("full", StringComparison.OrdinalIgnoreCase);
-
-        //Parses the alternation cycle: variants separated by ';', each an arena member list with an optional
-        //'/N' cap probe after it. ';' and '/' are used because ',' and '-' already mean something inside a
-        //member list. A variant whose member list is unreadable still contributes ArenaMembers.None, which is
-        //a legitimate variant (the arena out of the frame) - so unlike the rest of this parse, an empty result
-        //is what says the argument said nothing, and the caller leaves the single-variant path alone.
-        /// <summary>
-        /// Splits <c>alt=</c> into variants on <c>;</c> and each variant into pins on <c>,</c>. A pin is
-        /// <c>&lt;dial&gt;=&lt;value&gt;</c>.
-        /// <para>
-        /// <b>A token with no <c>=</c> is read as the old arena-only spelling</b> (<c>alt=all;none</c>,
-        /// <c>alt=all/6;all/0</c>) and becomes <c>arena=</c> plus, past a <c>/</c>, <c>capprobe=</c>. That is
-        /// not politeness towards old scripts: those two spellings are what `.claude/skills/benchmark` and
-        /// every #151 sweep in `docs/agent-notes.md` are written in, and a reader reproducing a recorded
-        /// measurement must not have to translate it first. There is no ambiguity to trade for it — a general
-        /// pin always carries an <c>=</c> and an arena member list never can.
-        /// </para>
-        /// </summary>
-        private static IReadOnlyList<Variant> ParseAlternation(string spec)
-        {
-            List<Variant> variants = new();
-
-            foreach (string token in spec.Split(';'))
-            {
-                string one = token.Trim();
-                if (one.Length == 0) continue;
-
-                List<Pin> pins = new();
-
-                foreach (string part in one.Split(','))
-                {
-                    string pin = part.Trim();
-                    if (pin.Length == 0) continue;
-
-                    int equals = pin.IndexOf('=');
-
-                    if (equals > 0)
-                    {
-                        pins.Add(new Pin(pin.Substring(0, equals).Trim().ToLowerInvariant(), pin.Substring(equals + 1).Trim()));
-                        continue;
-                    }
-
-                    //The legacy arena spelling. The member list is comma-separated too, so it arrives here one
-                    //member at a time and each becomes its own arena= pin - which is exactly right, because
-                    //ArenaMembers pins accumulate through the same "-" removal grammar either way.
-                    int slash = pin.LastIndexOf('/');
-
-                    if (slash >= 0)
-                    {
-                        string probe = pin.Substring(slash + 1);
-                        pin = pin.Substring(0, slash);
-
-                        if (pin.Length > 0) pins.Add(new Pin("arena", pin));
-
-                        pins.Add(new Pin("capprobe", probe));
-                        continue;
-                    }
-
-                    pins.Add(new Pin("arena", pin));
-                }
-
-                if (pins.Count > 0) variants.Add(new Variant(one, pins));
-            }
-
-            return variants;
-        }
-
-        //Parses "x,y,z" (invariant, so a decimal point) into a Vector3
-        /// <summary>
-        /// <c>at=</c>: <c>&lt;seconds&gt;:&lt;key&gt;</c> pairs, comma-separated. The key is a
-        /// <see cref="Keys"/> name (<c>F10</c>, <c>End</c>, <c>Space</c>, <c>D1</c>, <c>NumPad2</c>) parsed
-        /// case-insensitively, which is the spelling the overlay's help and <c>screenshot.ps1</c>'s
-        /// <c>-Keys</c> both already use. Whether such an action exists is <see cref="InputScript"/>'s
-        /// question, not this one's — it holds the table.
-        /// </summary>
-        private static void ParseTaps(string list, List<InputScript.Tap> taps)
-        {
-            foreach (string entry in list.Split(','))
-            {
-                string[] parts = entry.Split(':');
-
-                if (parts.Length == 2
-                    && float.TryParse(parts[0], NumberStyles.Float, CultureInfo.InvariantCulture, out float time)
-                    && time >= 0f
-                    && Enum.TryParse(parts[1], ignoreCase: true, out Keys key))
-                    taps.Add(new InputScript.Tap(time, key));
-            }
-        }
-
-        /// <summary>
-        /// <c>hold=</c>: <c>&lt;key&gt;:&lt;from&gt;:&lt;to&gt;</c> triples, comma-separated. Only the four
-        /// keys anything reads as held are accepted (<see cref="InputScript.HoldableKeys"/>) and an interval
-        /// that ends before it starts is dropped — both would otherwise be a hold that does nothing, which is
-        /// the one failure this facility exists to stop producing.
-        /// </summary>
-        private static void ParseHolds(string list, List<InputScript.Hold> holds)
-        {
-            foreach (string entry in list.Split(','))
-            {
-                string[] parts = entry.Split(':');
-
-                if (parts.Length == 3
-                    && Enum.TryParse(parts[0], ignoreCase: true, out Keys key)
-                    && Array.IndexOf(InputScript.HoldableKeys, key) >= 0
-                    && float.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out float from)
-                    && float.TryParse(parts[2], NumberStyles.Float, CultureInfo.InvariantCulture, out float to)
-                    && from >= 0f && to > from)
-                    holds.Add(new InputScript.Hold(key, from, to));
-            }
-        }
-
-        /// <summary>
-        /// <c>aim=</c>: <c>&lt;t&gt;:&lt;elevation&gt;:&lt;traverse&gt;</c> triples, comma-separated (#379).
-        /// Colon-separated inside an entry like <c>hold=</c>'s, so the comma goes on meaning "next entry"
-        /// throughout the timeline rather than meaning one thing in <c>at=</c> and another here.
-        /// <para>
-        /// The angles are <b>not</b> range-checked here: the clamps are the gun's own
-        /// (<c>Cannon.MinElevation</c>/<c>ElevationLimit</c>/<c>MaxTraverse</c>), they depend on the level the
-        /// run loaded, and <c>Cannon.AimTo</c> both applies and reports them. Refusing a pose here would be a
-        /// second opinion about the gun's reach held by the thing that parses strings.
-        /// </para>
-        /// </summary>
-        private static void ParseAims(string list, List<InputScript.AimSet> aims)
-        {
-            foreach (string entry in list.Split(','))
-            {
-                string[] parts = entry.Split(':');
-
-                if (parts.Length == 3
-                    && float.TryParse(parts[0], NumberStyles.Float, CultureInfo.InvariantCulture, out float time)
-                    && time >= 0f
-                    && float.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out float elevation)
-                    && float.TryParse(parts[2], NumberStyles.Float, CultureInfo.InvariantCulture, out float traverse))
-                    aims.Add(new InputScript.AimSet(time, elevation, traverse));
-            }
-        }
-
-        /// <summary>
-        /// <c>rmb=</c>: <c>&lt;from&gt;:&lt;to&gt;</c> pairs, comma-separated (#379). An interval that ends
-        /// before it starts is dropped, on <see cref="ParseHolds"/>'s reasoning exactly — it would be a lean
-        /// that never happens, which is the silent no-op this facility exists to stop producing.
-        /// </summary>
-        private static void ParseAdsHolds(string list, List<InputScript.AdsHold> holds)
-        {
-            foreach (string entry in list.Split(','))
-            {
-                string[] parts = entry.Split(':');
-
-                if (parts.Length == 2
-                    && float.TryParse(parts[0], NumberStyles.Float, CultureInfo.InvariantCulture, out float from)
-                    && float.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out float to)
-                    && from >= 0f && to > from)
-                    holds.Add(new InputScript.AdsHold(from, to));
-            }
-        }
-
-        /// <summary><c>&lt;Hz&gt;[:&lt;damping&gt;]</c>, both positive; damping 0.3 when it is left out (see <see cref="Softness"/>).</summary>
-        private static bool TryParseSoftness(string value, out (float Frequency, float Damping) softness)
-        {
-            softness = default;
-            string[] parts = value.Split(':');
-
-            if (!float.TryParse(parts[0], NumberStyles.Float, CultureInfo.InvariantCulture, out float frequency) || frequency <= 0f) return false;
-
-            float damping = 0.3f;
-            if (parts.Length > 1 && (!float.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out damping) || damping <= 0f)) return false;
-
-            softness = (frequency, damping);
-            return true;
-        }
-
-        private static void ParseDrops(string list, List<(float Time, Vector3 At, Vector3 Velocity)> drops)
-        {
-            foreach (string entry in list.Split(','))
-            {
-                string[] parts = entry.Split(':');
-                float[] figures = new float[7];
-                bool read = parts.Length is 4 or 7;
-                for (int i = 0; read && i < parts.Length; i++)
-                    read = float.TryParse(parts[i], NumberStyles.Float, CultureInfo.InvariantCulture, out figures[i]) && float.IsFinite(figures[i]);
-
-                if (read) drops.Add((figures[0], new Vector3(figures[1], figures[2], figures[3]), new Vector3(figures[4], figures[5], figures[6])));
-                else Console.WriteLine($"[args] drop: '{entry}' is not <t>:<x>:<y>:<z> or <t>:<x>:<y>:<z>:<vx>:<vy>:<vz>");
-            }
-            drops.Sort((a, b) => a.Time.CompareTo(b.Time));
-        }
-
-        private static bool TryParseVec3(string s, out Vector3 result)
-        {
-            result = Vector3.Zero;
-            string[] parts = s.Split(',');
-            if (parts.Length != 3) return false;
-            if (!float.TryParse(parts[0], NumberStyles.Float, CultureInfo.InvariantCulture, out float x)) return false;
-            if (!float.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out float y)) return false;
-            if (!float.TryParse(parts[2], NumberStyles.Float, CultureInfo.InvariantCulture, out float z)) return false;
-            result = new Vector3(x, y, z);
-            return true;
-        }
+        /// <summary><c>checkargs</c>: read and check the whole line, say whether it is exact, and start nothing (#1458).</summary>
+        public bool CheckArguments { get; private set; }
     }
 
     /// <summary>

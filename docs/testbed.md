@@ -2,7 +2,9 @@
 
 The Testbed is the project's development instrument (#100): the rig every colour, cost and shading judgement is framed through, and where the shot, the gun and its cameras are built and tuned. **It must never become a second game** (no menu, no HUD, no level flow), because every step towards the game takes away what it is for: a camera that holds still and reads back (`campos`/`camtarget`/`fov`, `C`), passes that can be isolated (`arena=`, `capprobe=`), a CPU mirror checked against its shader (`mirrorcheck`), variants swept in one process (`alt=`), a self-driving input timeline (`at=`, `hold=`, `aim=`, `rmb=`) and its own frame writer (`shot=`, `shotframe=`). The Game's camera orbits and its levels override the scene; the MapEditor has no simulation or gun.
 
-**Its argument spellings and log lines are a contract.** `.claude/skills/verify`, `screenshot` (with `screenshot.ps1`) and `benchmark` drive it by those exact strings, so `Testbed/Diagnostics/TestOptions.cs` may gain switches but never rename one, and a log line changes only together with every script that reads it. Each switch's doc comment in `TestOptions.cs` is its reference.
+**Its argument spellings and log lines are a contract.** `.claude/skills/verify`, `screenshot` (with `screenshot.ps1`) and `benchmark` drive it by those exact strings, so `Testbed/Diagnostics/TestOptions.cs` may gain switches but never rename one, and a log line changes only together with every script that reads it. Each switch's doc comment in `TestOptions.cs` is its reference, and the table `ARGUMENTS` in `TestOptions.Arguments.cs` is the one list of names.
+
+**A launch whose arguments are not exact starts nothing**: every argument that is not one is said with its reason, no window opens and the exit code is 2. `checkargs` anywhere on a line only checks it ([the rules](testbed/capture-and-measurement.md#a-launch-whose-arguments-are-not-exact-starts-nothing)).
 
 The gun, the magazine, the camera fit, precise aim, the physics session and the ball draw are one copy each in the libraries (#76), so much of this is also what the Game does.
 

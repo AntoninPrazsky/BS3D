@@ -62,6 +62,7 @@ $Scenes = @($Scenes | ForEach-Object { $_ -split ',' } | Where-Object { $_ })
 $Vantages = @($Vantages | ForEach-Object { $_ -split ',' } | Where-Object { $_ })
 
 . "$PSScriptRoot\PathGuard.ps1"
+. "$PSScriptRoot\RefusedLaunch.ps1"
 Assert-SanePath -Name Out -Value $Out -Full
 Assert-SanePath -Name Exe -Value $Exe
 
@@ -89,8 +90,11 @@ foreach ($scene in $Scenes) {
         $arguments = @($map, "scene=$scene", "sceneseed=$Seed") + $camera[$vantage] +
             @('width=1600', 'height=900', 'nopost', 'nooverc', 'fpscap=60', 'at=1:F12', "shotframe=$Frame", 'at=12:Escape')
 
-        $process = Start-Process -FilePath $Exe -ArgumentList $arguments -WorkingDirectory (Split-Path $Exe) -PassThru -WindowStyle Minimized
+        $log = Join-Path $Out "$scene-$vantage.log"
+        $process = Start-Process -FilePath $Exe -ArgumentList $arguments -WorkingDirectory (Split-Path $Exe) -PassThru -WindowStyle Minimized `
+            -RedirectStandardOutput $log
         if (-not $process.WaitForExit(90000)) { Stop-Process -Id $process.Id -Force }
+        Assert-NotRefused $log
 
         $shot = Get-ChildItem $shotDir -Filter '*.png' -ErrorAction SilentlyContinue |
             Where-Object { $_.LastWriteTime -gt $stamp } | Sort-Object LastWriteTime | Select-Object -Last 1

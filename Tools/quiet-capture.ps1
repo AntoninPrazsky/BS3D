@@ -11,8 +11,11 @@
     appears over the owner's work and nothing he types or clicks can reach it. Shown with SW_SHOWNOACTIVATE alone, a
     window came up on top of his, and a click that landed on it took his keyboard and mouse (the owner, 2026-12-10).
     A Testbed frame taken there was byte for byte the one taken in a shown window (1600x900, the meadow, post on).
-    -Visible starts it on the owner's desktop as before. Its console is not shown, and its output goes to its run log,
+    -Visible starts it on the owner's desktop as before. Its console is not shown, and its output goes to -StdOut's file,
     not here.
+
+    Exit code 0 with every frame there, 1 without, and 2 when the launch was refused because its arguments are not exact:
+    the program starts nothing then, and its [args] lines, which name each argument and why, are printed here.
 
     BS3D.exe is given `mute` and `windowed` unless its arguments name them (or `fullscreen`), or -Sound is passed: a
     Game run without them played its sound to the owner's speakers and opened over the whole panel.
@@ -55,8 +58,9 @@
 
 .PARAMETER StdOut
     A file the program's standard output and error go to, for a run whose lines are the point: a Testbed or Game
-    `logfps` run, where every [fps] line is a reading. Without it the output is dropped. With -Shots 1, a shot=
-    late in the run and an at=...:Escape after it (the Testbed), the run measures, photographs and ends itself.
+    `logfps` run, where every [fps] line is a reading. Without it the output is read here alone and dropped. With
+    -Shots 1, a shot= late in the run and an at=...:Escape after it (the Testbed), the run measures, photographs and
+    ends itself.
 
 .PARAMETER Visible
     Start the program on the owner's desktop, shown but not activated, as this did before 2026-12-10. For a run
@@ -88,6 +92,7 @@ param(
 )
 
 . "$PSScriptRoot\PathGuard.ps1"
+. "$PSScriptRoot\RefusedLaunch.ps1"
 Assert-SanePath -Name Exe -Value $Exe -Full
 Assert-SanePath -Name OutDir -Value $OutDir -Full
 if ($StdOut) { Assert-SanePath -Name StdOut -Value $StdOut -Full }
@@ -212,7 +217,8 @@ if ((Split-Path $Exe -Leaf) -ieq 'BS3D.exe') {
     if (-not $Sound -and $named -notmatch '\s(mute|captureaudio)\s') { $Arguments += ' mute' }
     if ($named -notmatch '\s(windowed|fullscreen)\s') { $Arguments += ' windowed' }
 }
-$id = [QuietCapture.Launcher4]::Start($Exe, $Arguments, $startedFrom, $StdOut, -not $Visible)
+$output = if ($StdOut) { $StdOut } else { [System.IO.Path]::GetTempFileName() }
+$id = [QuietCapture.Launcher4]::Start($Exe, $Arguments, $startedFrom, $output, -not $Visible)
 if ($id -le 0) { throw "CreateProcess failed with Win32 error $(-$id)." }
 
 #The whole PNGs this run has written so far, oldest first
@@ -245,6 +251,14 @@ finally {
     [QuietCapture.Launcher4]::CloseOutput()
 }
 
+$refused = @(Get-RefusedLaunch $output)
+if (-not $StdOut) { Remove-Item -LiteralPath $output -ErrorAction SilentlyContinue }
+if ($refused.Count -gt 0) {
+    Write-Output ('{0}: the launch was refused' -f $Tag)
+    Write-Output $refused
+    exit 2
+}
+
 $n = 0
 foreach ($frame in $frames) {
     $n++
@@ -254,7 +268,8 @@ foreach ($frame in $frames) {
 $seconds = ((Get-Date) - $started).TotalSeconds
 Write-Output ('{0}: {1} of {2} frame(s) in {3:N0} s' -f $Tag, $n, $Shots, $seconds)
 if ($n -lt $Shots) {
-    #The Game refuses a launch whose arguments are not exact (#1280): no window, exit code 2, the reasons in its log
-    if ($endedByItself) { Write-Output ('{0}: the program ended by itself before its frames; its log says why ([args] Refused lines for an inexact argument)' -f $Tag) }
+    if ($endedByItself) { Write-Output ('{0}: the program ended by itself before its frames; -StdOut keeps what it said' -f $Tag) }
     exit 1
 }
+#Said, or a caller reads the code of whatever ran before this
+exit 0
