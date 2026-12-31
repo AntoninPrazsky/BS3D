@@ -6,6 +6,10 @@ namespace Testbed
 {
     public static class Program
     {
+        //What a launch refused over its arguments exits with, the Game's own (LaunchRefusal.EXIT_CODE, #1280): the scripts
+        //that drive either tell a refusal from a crash by it
+        private const int REFUSED_EXIT_CODE = 2;
+
         [STAThread]
         private static void Main(string[] args)
         {
@@ -15,11 +19,29 @@ namespace Testbed
             //"measurement" once could not be asked and were wrong about.
             BuildStamp.Report();
 
-            //Every switch and its spelling is TestOptions' since #73 — this used to be fourteen locals parsed
-            //here and handed over as fourteen named arguments, which is the same list written out three times.
-            //The argument surface itself is unchanged and must stay so: .claude/skills/verify and
-            //.claude/skills/screenshot drive this executable by those exact strings.
-            using (Testbed game = new(TestOptions.Parse(args))) game.Run();
+            //Every switch and its spelling is TestOptions' (#73). The argument surface is a contract:
+            //.claude/skills/verify and .claude/skills/screenshot drive this executable by those exact strings.
+            TestOptions options = TestOptions.Parse(args);
+
+            //A line that is not exact starts nothing (#1458): everything wrong with it is said at once, before there is a
+            //window or a graphics device, and there is no message box, nobody being there to answer one
+            if (options.Faults.Count > 0)
+            {
+                foreach (TestOptions.Fault fault in options.Faults)
+                    Console.WriteLine($"[args] Refused '{fault.Argument}': {fault.Reason}");
+
+                Console.WriteLine($"[args] Nothing was started: {options.Faults.Count} launch argument(s) not exact, exit code {REFUSED_EXIT_CODE}");
+                Environment.ExitCode = REFUSED_EXIT_CODE;
+                return;
+            }
+
+            if (options.CheckArguments)
+            {
+                Console.WriteLine($"[args] checkargs: every one of the {args.Length} argument(s) is exact; nothing was started");
+                return;
+            }
+
+            using (Testbed game = new(options)) game.Run();
         }
     }
 }

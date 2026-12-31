@@ -24,10 +24,10 @@ namespace Testbed.Diagnostics
     /// capture photographs a gun that simply did not move, <b>which reads as a broken feature</b>.
     /// <para>
     /// <b>The names are the key names, and they are not invented here.</b> A tap is looked up in the
-    /// Testbed's own <see cref="ButtonAction"/> table, so <c>at=2:F10</c> runs exactly what pressing F10 runs
-    /// and a key added to that table is scriptable the day it exists. The spellings are also the ones
-    /// <c>screenshot.ps1</c>'s <c>-Keys</c> already used, so a script converting from it does not have to
-    /// relearn them.
+    /// Testbed's own <see cref="ButtonAction"/> table, so <c>at=2:F10</c> runs exactly what pressing F10 runs.
+    /// The table is built with the window, and an entry that names no action is refused before there is one, so the
+    /// names stand in <see cref="TappableKeys"/> too, which <c>TestbedArgumentsTests</c> holds to the table. The spellings
+    /// are also the ones <c>screenshot.ps1</c>'s <c>-Keys</c> uses.
     /// </para>
     /// <para>
     /// <b>Two holds of the same interval really are simultaneous</b>, which the external route could only
@@ -35,9 +35,8 @@ namespace Testbed.Diagnostics
     /// one clock, so the diagonal walk that makes an omnidirectional wheel decompose its motion is exact.
     /// </para>
     /// <para>
-    /// It announces its whole plan on startup and logs every event it fires, because the alternative to a
-    /// silent no-op is not an error — it is a line saying what the run is going to do, where a typo is
-    /// obvious before the run is believed.
+    /// It announces its whole plan on startup and logs every event it fires, so a log says what drove the run. An
+    /// entry that would do nothing never gets here: the launch is refused over it (<see cref="TestOptions.Faults"/>).
     /// </para>
     /// </remarks>
     public sealed class InputScript
@@ -60,7 +59,7 @@ namespace Testbed.Diagnostics
         /// <summary>
         /// The only keys anything reads as HELD: the cannon's orbit (A/D) and its advance walk (W/S), polled
         /// every game-mode frame in <c>Testbed.Input.cs</c>. A hold of anything else would be a silent no-op,
-        /// so it is refused at the parse and named in the log instead.
+        /// so the launch is refused over it.
         /// </summary>
         public static readonly Keys[] HoldableKeys = { Keys.W, Keys.A, Keys.S, Keys.D };
 
@@ -68,7 +67,7 @@ namespace Testbed.Diagnostics
         /// Keys whose action opens something <b>modal</b>, which a script may not tap: the run would stand in a
         /// Win32 dialog no game state can dismiss, and standing still is the one failure mode this whole
         /// facility exists to remove — a scripted run that stops silently is worse than one that never started.
-        /// Refused at the parse and named in the plan, exactly as an unholdable key is.
+        /// The launch is refused over one, exactly as over an unholdable key.
         /// <para>
         /// Today that is F2 alone (the map loader's file dialog). It is a list here rather than a flag on
         /// <c>ButtonAction</c> for the reason <see cref="HoldableKeys"/> is: what the timeline can drive is a
@@ -76,6 +75,17 @@ namespace Testbed.Diagnostics
         /// </para>
         /// </summary>
         public static readonly Keys[] ModalKeys = { Keys.F2 };
+
+        /// <summary>
+        /// Every other key of the Testbed's control table, which is what an <c>at=</c> entry may tap. A second list of the
+        /// same names because the table's rows are the window's own methods and an entry has to be judged before there is a
+        /// window; <c>TestbedArgumentsTests</c> fails when the two part.
+        /// </summary>
+        public static readonly Keys[] TappableKeys =
+        {
+            Keys.Escape, Keys.F5, Keys.F6, Keys.F8, Keys.F9, Keys.F10, Keys.F11, Keys.F12, Keys.End, Keys.NumPad1, Keys.NumPad2,
+            Keys.D1, Keys.D2, Keys.D3, Keys.D4, Keys.D5, Keys.D6, Keys.C, Keys.L, Keys.R, Keys.Space
+        };
 
         private readonly Tap[] _taps;
         private readonly Hold[] _holds;
@@ -112,8 +122,7 @@ namespace Testbed.Diagnostics
         /// <param name="taps">Parsed <c>at=</c> entries, in the order the command line gave them.</param>
         /// <param name="holds">Parsed <c>hold=</c> entries.</param>
         /// <param name="actions">
-        /// The Testbed's own control table. A tap names a key in it; anything else is dropped and named in
-        /// the plan, because a table entry is the only definition of what a key does.
+        /// The Testbed's own control table, which every tap names a key of (<see cref="TappableKeys"/>).
         /// </param>
         /// <param name="aims">Parsed <c>aim=</c> entries (#379), angles in degrees.</param>
         /// <param name="adsHolds">Parsed <c>rmb=</c> intervals (#379).</param>
@@ -132,24 +141,11 @@ namespace Testbed.Diagnostics
             Dictionary<Keys, Action> methods = new();
             foreach (ButtonAction action in actions) methods[action.Key] = action.Method;
 
-            List<Tap> kept = new();
-            List<Keys> unknown = new();
-            List<Keys> modal = new();
-
-            foreach (Tap tap in taps ?? Array.Empty<Tap>())
-            {
-                //A modal key is refused BEFORE the table is consulted, so the reason printed is the useful one:
-                //F2 is a perfectly good action and naming it "no such action" would send a reader looking for a
-                //typo that is not there
-                if (Array.IndexOf(ModalKeys, tap.Key) >= 0) modal.Add(tap.Key);
-                else if (methods.ContainsKey(tap.Key)) kept.Add(tap);
-                else unknown.Add(tap.Key);
-            }
-
             //Sorted by time, because the list is walked forward: the command line may name them in any order
             //(and a caller reading a timeline aloud often does), but a schedule that is not ordered would fire
             //everything after the first late entry at once.
-            kept.Sort((left, right) => left.Time.CompareTo(right.Time));
+            List<Tap> ordered = new(taps ?? Array.Empty<Tap>());
+            ordered.Sort((left, right) => left.Time.CompareTo(right.Time));
 
             Hold[] held = new Hold[holds?.Count ?? 0];
             for (int i = 0; i < held.Length; i++) held[i] = holds[i];
@@ -162,19 +158,15 @@ namespace Testbed.Diagnostics
             AdsHold[] leans = new AdsHold[adsHolds?.Count ?? 0];
             for (int i = 0; i < leans.Length; i++) leans[i] = adsHolds[i];
 
-            InputScript script = new(kept.ToArray(), held, poses.ToArray(), leans, methods, aimTo);
+            InputScript script = new(ordered.ToArray(), held, poses.ToArray(), leans, methods, aimTo);
 
-            script.Announce(unknown, modal);
+            script.Announce();
 
             return script;
         }
 
-        /// <summary>
-        /// The whole plan on one line before the run does anything, and the keys that were dropped on
-        /// another. This is what makes a typo visible: an entry that named nothing is not silently missing
-        /// from a capture, it is named here.
-        /// </summary>
-        private void Announce(List<Keys> unknown, List<Keys> modal)
+        /// <summary>The whole plan on one line before the run does anything.</summary>
+        private void Announce()
         {
             StringBuilder plan = new();
 
@@ -205,13 +197,6 @@ namespace Testbed.Diagnostics
 
             Console.WriteLine($"[script] {_taps.Length + _holds.Length + _aims.Length + _adsHolds.Length}"
                 + $" entries: {plan}");
-
-            if (unknown.Count > 0)
-                Console.WriteLine($"[script] dropped, no such action: {string.Join(", ", unknown)}");
-
-            if (modal.Count > 0)
-                Console.WriteLine($"[script] dropped, opens a modal dialog a script cannot dismiss: "
-                    + $"{string.Join(", ", modal)}");
         }
 
         /// <summary>
