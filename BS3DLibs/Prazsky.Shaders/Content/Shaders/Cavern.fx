@@ -457,6 +457,190 @@ float4 FormationReducedPS(RockOutput input) : COLOR0 { return FormationScene(inp
 float4 FormationMirroredPS(RockOutput input) : COLOR0 { return FormationScene(input, false, true); }
 
 //===================================================================================================================
+//THE DRIPSTONE: the formations as High and Ultra draw them (#1460, CavernDripstone's mesh)
+//===================================================================================================================
+//
+//Calcite the water laid down. It is matt and grainy and shines only where water runs on it: down a few paths, at a live
+//tip and by the lake. Ribs and pits a few pixels wide are in the normal, the stains run down the flow and lie in the
+//creases, and the body darkens where it meets the rock. The slopes come out of the noise itself (GradientNoise3Slope),
+//because this pass is shaded once a display pixel and a normal off ddx and ddy is one answer for four of those.
+
+struct DripstoneInput
+{
+    float4 Position : POSITION0;
+    float3 Normal : NORMAL0;
+    float2 Data : TEXCOORD0;    //x along the body, y its roll, 2 and over on a column
+    float4 Told : COLOR0;       //x out of the relief (0 in a crease), y over the rock, z how thick
+};
+
+struct DripstoneOutput
+{
+    float4 Position : SV_POSITION;
+    float3 World : TEXCOORD0;
+    float3 Normal : TEXCOORD1;
+    float2 Data : TEXCOORD2;
+    float3 Told : TEXCOORD3;
+};
+
+DripstoneOutput DripstoneVS(DripstoneInput input)
+{
+    DripstoneOutput output;
+    output.World = input.Position.xyz;
+    output.Position = mul(float4(input.Position.xyz, 1.0), ViewProjection);
+    output.Normal = input.Normal;
+    output.Data = input.Data;
+    output.Told = input.Told.xyz;
+    return output;
+}
+
+static const float CONTACT_REACH = 6.0;     //CavernDripstone's: the height over the rock that Told.y runs to
+static const float THICKEST = 4.0;          //and the thickness that Told.z runs to
+
+static const float SHAFT_SIDE_LIGHT = 2.2;  //a shaft's own light on the stone beside it, over ShaftColor
+static const float SHAFT_SIDE_NEAR = 30.0;  //world units: how far from the beam that light has halved
+
+static const float3 STAIN_TAN = float3(0.80, 0.56, 0.34);   //over the calcite's colour: thin iron
+static const float3 STAIN_RUST = float3(0.44, 0.20, 0.09);  //iron
+static const float3 STAIN_DARK = float3(0.16, 0.15, 0.15);  //manganese
+
+//One layer of relief: a height in world units and its slope, off noise read at p * scale and faded as its finest period
+//nears the pixel. `crease` 0 takes the noise as it is, 1 its size alone: round tops with a sharp crease between two
+float4 Relief(float3 p, float3 scale, float amplitude, float crease, float footprint)
+{
+    float4 n = GradientNoise3Slope(p * scale);
+    n *= lerp(1.0, n.x < 0.0 ? -1.0 : 1.0, crease);
+    float finest = max(scale.x, scale.y);
+    float fade = 1.0 - smoothstep(0.22, 0.60, footprint * finest);
+    return float4(n.x, n.yzw * scale) * (amplitude * fade);
+}
+
+//What lights the stone: the fills and the crystals as LightStone has them, with the wrap the stone's thinness asks for, and
+//the two shafts of daylight, which beside a formation are a lamp as tall as the hall. `film` is the water on it
+float3 LightDripstone(float3 albedo, float3 p, float3 normal, float3 filmNormal, float3 view, float occlusion, float thin, float film)
+{
+    float lowness = exp(-max(p.y - WaterLevelY, 0.0) / 45.0);
+    float3 colour = albedo * occlusion * (AmbientTop * (0.22 + 0.78 * saturate(normal.y * 0.5 + 0.5))
+        + WaterGlowColor * (saturate(0.5 - 0.5 * normal.y) * 0.8 + 0.2) * lowness * 4.0);
+
+    float wrap = 0.10 + 0.35 * thin;
+    float3 shine = 0.0;
+    ARRAY_LOOP(k, LightCount, MAX_LIGHTS)
+    {
+        float3 toLight = LightPosition[k].xyz - p;
+        float d2 = dot(toLight, toLight);
+        float3 l = toLight * rsqrt(max(d2, 1e-4));
+        float range = saturate(1.0 - d2 * LightPosition[k].w);
+        float falloff = range * range / (1.0 + d2 / (LIGHT_NEAR * LIGHT_NEAR));
+        float lit = saturate((dot(normal, l) + wrap) / (1.0 + wrap));
+        float glint = pow(saturate(dot(filmNormal, normalize(l + view))), 220.0);
+        colour += LightColor[k].rgb * (falloff * occlusion * lit) * albedo;
+        shine += LightColor[k].rgb * (falloff * glint);
+    }
+
+    [unroll]
+    for (int s = 0; s < SHAFT_COUNT; s++)
+    {
+        float3 source = ShaftSource[s].xyz, direction = ShaftDirection[s].xyz;
+        float along = clamp(dot(p - source, direction), 0.0, ShaftDirection[s].w);
+        float3 toLight = source + direction * along - p;
+        float d2 = dot(toLight, toLight);
+        float3 l = toLight * rsqrt(max(d2, 1e-4));
+        float falloff = 1.0 / (1.0 + d2 / (SHAFT_SIDE_NEAR * SHAFT_SIDE_NEAR));
+        float3 light = ShaftColor * (ShaftStrength * SHAFT_SIDE_LIGHT * falloff);
+        float lit = saturate((dot(normal, l) + wrap) / (1.0 + wrap));
+        colour += light * (occlusion * lit) * albedo;
+        shine += light * pow(saturate(dot(filmNormal, normalize(l + view))), 220.0);
+    }
+
+    colour += shine * (film * 1.1);
+    return colour + albedo * ShaftColor * (ShaftPool(p, normal) * ShaftStrength * 3.0);
+}
+
+float4 DripstoneScene(DripstoneOutput input, uniform bool mirrored)
+{
+    float3 p = input.World;
+    if (mirrored) clip(p.y - WaterLevelY + 0.2);
+
+    float3 baseNormal = normalize(input.Normal);
+    float3 view = normalize(CameraPosition - p);
+    float footprint = length(fwidth(p));
+    bool column = input.Data.y >= 2.0;
+    float crest = input.Told.x;
+    float over = input.Told.y * CONTACT_REACH;
+    float thin = 1.0 - saturate(input.Told.z * THICKEST / 1.1);
+    float tip = column ? 0.0 : smoothstep(0.45, 1.0, input.Data.x);
+
+    //Two slow fields: which part of the body water still feeds, and how far its stain has gone
+    float patches = GradientNoise3(p * float3(0.21, 0.07, 0.21) + 31.0);
+    float live = saturate(0.35 + 1.3 * patches + 0.6 * tip);
+    //The paths the water takes, a few round a body and running all down it
+    float paths = GradientNoise3(p * float3(0.85, 0.05, 0.85) + 11.0);
+
+    float3 slope = 0.0;
+    float ribs = 0.0, grain = 0.0;
+    if (!mirrored)
+    {
+        //Ribs down the flow, ledges across it, and where the body is dry the knobs and pits of a crust
+        float dry = 1.0 - live;
+        float4 rib = Relief(p, float3(2.3, 0.15, 2.3), 0.30, 1.0, footprint);
+        float4 ledge = Relief(p, float3(0.55, 3.1, 0.55), 0.060, 0.0, footprint);
+        float4 crust = Relief(p + 5.0, float3(4.6, 3.4, 4.6), lerp(0.045, 0.13, dry), 1.0, footprint);
+        float4 pit = Relief(p + 9.0, float3(11.0, 8.0, 11.0), 0.030, 1.0, footprint);
+        ribs = rib.x / 0.30;
+        grain = crust.x / 0.13 + pit.x / 0.06;
+        slope = rib.yzw + ledge.yzw + crust.yzw + pit.yzw;
+    }
+    slope -= baseNormal * dot(slope, baseNormal);
+    float3 normal = normalize(baseNormal - slope);
+
+    //Out of the relief, the mesh's and the pixel's own: what a crease keeps of the light, and where a stain stays
+    float height = saturate(crest + 0.55 * (ribs - 0.28) + 0.25 * (grain - 0.3));
+
+    //Cream where it is fed, tan to rust by patches and down the paths' edges, manganese in the creases of the old parts
+    float stain = saturate(0.42 - 0.9 * patches + 0.75 * paths - 0.35 * tip);
+    float3 albedo = CalciteColor * 1.25 * lerp(1.0, STAIN_TAN, saturate(stain * 1.8));
+    albedo = lerp(albedo, CalciteColor * STAIN_RUST, smoothstep(0.55, 1.0, stain) * 0.75);
+    float soot = smoothstep(0.10, 0.34, -paths + 0.25 * (0.5 - height)) * (1.0 - 0.7 * live);
+    albedo = lerp(albedo, CalciteColor * STAIN_DARK, 0.75 * soot);
+    albedo *= 0.55 + 0.62 * height;
+
+    //Where it comes out of the rock it is the rock: its colour, its light under the worms, and the dark of the join
+    float away = saturate((over + 1.6 * patches + 0.8 * (height - 0.5)) / 3.4);
+    float rooted = 1.0 - away * away * (3.0 - 2.0 * away);
+    albedo = lerp(albedo, RockColor * (0.7 + 0.6 * height), rooted * 0.9);
+    float occlusion = (0.30 + 0.70 * smoothstep(0.0, 0.75, height)) * (0.45 + 0.55 * saturate(over / 4.5));
+
+    //Water: a film in the middle of a path, all round a live tip and at the lake
+    float shore = 1.0 - smoothstep(0.0, 6.0, p.y - WaterLevelY);
+    float film = max(smoothstep(0.16, 0.34, paths) * live * (1.0 - rooted), smoothstep(0.55, 1.0, tip) * live);
+    film = max(film, shore);
+    albedo *= lerp(1.0, 0.62, film);
+    //It fills what is finer than itself
+    float3 filmNormal = normalize(lerp(baseNormal, normal, 0.55));
+
+    float3 colour;
+    if (!mirrored && p.y < WaterLevelY)
+    {
+        float3 bedColour = LightDripstone(albedo, p, normal, filmNormal, view, occlusion, thin, 0.0);
+        colour = SeenThroughWater(p, bedColour, input.Position.xy, 0.0);
+    }
+    else
+    {
+        colour = LightDripstone(albedo, p, normal, filmNormal, view, occlusion, thin, film);
+        colour += VaultGlow(p, float3(0.0, -1.0, 0.0), occlusion) * rooted;
+        //Calcite this thin lets light through: the rim of a straw glows against the dark
+        float rim = pow(1.0 - saturate(dot(baseNormal, view)), 3.0) * thin;
+        colour += albedo * MistColor * (rim * 5.0);
+        colour = Atmosphere(colour, p, CameraPosition);
+    }
+
+    return float4(colour, 1.0);
+}
+
+float4 DripstonePS(DripstoneOutput input) : COLOR0 { return DripstoneScene(input, false); }
+float4 DripstoneMirroredPS(DripstoneOutput input) : COLOR0 { return DripstoneScene(input, true); }
+
+//===================================================================================================================
 //THE CRYSTALS: translucent six-sided prisms glowing from within (#756)
 //===================================================================================================================
 
@@ -1083,6 +1267,24 @@ technique FormationMirrored
     {
         VertexShader = compile VS_SHADERMODEL RockVS();
         PixelShader = compile PS_SHADERMODEL FormationMirroredPS();
+    }
+};
+
+technique Dripstone
+{
+    pass P0
+    {
+        VertexShader = compile VS_SHADERMODEL DripstoneVS();
+        PixelShader = compile PS_SHADERMODEL DripstonePS();
+    }
+};
+
+technique DripstoneMirrored
+{
+    pass P0
+    {
+        VertexShader = compile VS_SHADERMODEL DripstoneVS();
+        PixelShader = compile PS_SHADERMODEL DripstoneMirroredPS();
     }
 };
 

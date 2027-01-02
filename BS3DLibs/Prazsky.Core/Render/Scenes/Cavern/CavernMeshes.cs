@@ -24,7 +24,11 @@ namespace Prazsky.Core.Render
             public readonly int ShellCells, FloorCells, Around, MaxHanging, ColumnRings, IslandSubdivision;
             public readonly float ShortestHanging;
 
-            public Detail(int shellCells, int floorCells, int around, float shortestHanging, int maxHanging, int columnRings, int islandSubdivision)
+            /// <summary>Whether the formations are sculpted (<see cref="CavernDripstone"/>, #1460) or the plain lathes of
+            /// <see cref="BuildFormations"/>. <see cref="Around"/> is the ring their ends are seated by either way.</summary>
+            public readonly bool Dripstone;
+
+            public Detail(int shellCells, int floorCells, int around, float shortestHanging, int maxHanging, int columnRings, int islandSubdivision, bool dripstone = false)
             {
                 ShellCells = shellCells;
                 FloorCells = floorCells;
@@ -33,10 +37,11 @@ namespace Prazsky.Core.Render
                 MaxHanging = maxHanging;
                 ColumnRings = columnRings;
                 IslandSubdivision = islandSubdivision;
+                Dripstone = dripstone;
             }
 
             /// <summary>High and Ultra's (<see cref="SceneRenderer.FineMeshes"/>).</summary>
-            public static Detail Fine => new(176, 300, 14, 0f, int.MaxValue, 140, 5);
+            public static Detail Fine => new(176, 300, 14, 0f, int.MaxValue, 140, 5, dripstone: true);
 
             /// <summary>Low and Medium's: the same hall on fewer vertices, and the smallest stalactites and stalagmites left out.</summary>
             public static Detail Coarse => new(104, 180, 9, 8f, int.MaxValue, 80, 3);
@@ -869,6 +874,9 @@ namespace Prazsky.Core.Render
 
         public Mesh Rock { get; }
         public Mesh Formations { get; }
+
+        /// <summary>Whether <see cref="Formations"/> is the sculpted mesh (#1460), which the dripstone programs alone can shade.</summary>
+        public bool Dripstone { get; }
         public Mesh Crystals { get; }
         public Mesh Glowworms { get; }
         public Mesh Shafts { get; }
@@ -877,13 +885,17 @@ namespace Prazsky.Core.Render
         public sealed class Arrays
         {
             public (VertexPositionNormalTexture[] Vertices, int[] Indices) Rock, Formations, Shafts;
+
+            /// <summary>The sculpted formations, in place of <see cref="Formations"/> on a detail that draws them (#1460).</summary>
+            public (CavernDripstoneVertex[] Vertices, int[] Indices) Dripstone;
             public (CavernCrystalVertex[] Vertices, int[] Indices) Crystals;
             public (CavernGlowwormVertex[] Vertices, int[] Indices) Glowworms;
 
             public static Arrays Build(CavernChamber chamber, CavernGeometry.Detail detail) => new()
             {
                 Rock = CavernGeometry.BuildRock(chamber, detail),
-                Formations = CavernGeometry.BuildFormations(chamber, detail),
+                Formations = detail.Dripstone ? default : CavernGeometry.BuildFormations(chamber, detail),
+                Dripstone = detail.Dripstone ? CavernDripstone.Build(chamber, detail) : default,
                 Crystals = CavernGeometry.BuildCrystals(chamber),
                 Glowworms = CavernGeometry.BuildGlowworms(chamber),
                 Shafts = CavernGeometry.BuildShafts(chamber),
@@ -893,7 +905,10 @@ namespace Prazsky.Core.Render
         public CavernMeshes(GraphicsDevice device, Arrays arrays)
         {
             Rock = Mesh.Of(device, VertexPositionNormalTexture.VertexDeclaration, arrays.Rock.Vertices, arrays.Rock.Indices);
-            Formations = Mesh.Of(device, VertexPositionNormalTexture.VertexDeclaration, arrays.Formations.Vertices, arrays.Formations.Indices);
+            Dripstone = arrays.Dripstone.Vertices != null;
+            Formations = Dripstone
+                ? Mesh.Of(device, CavernDripstoneVertex.Declaration, arrays.Dripstone.Vertices, arrays.Dripstone.Indices)
+                : Mesh.Of(device, VertexPositionNormalTexture.VertexDeclaration, arrays.Formations.Vertices, arrays.Formations.Indices);
             Crystals = Mesh.Of(device, CavernCrystalVertex.Declaration, arrays.Crystals.Vertices, arrays.Crystals.Indices);
             Glowworms = Mesh.Of(device, CavernGlowwormVertex.Declaration, arrays.Glowworms.Vertices, arrays.Glowworms.Indices);
             Shafts = Mesh.Of(device, VertexPositionNormalTexture.VertexDeclaration, arrays.Shafts.Vertices, arrays.Shafts.Indices);

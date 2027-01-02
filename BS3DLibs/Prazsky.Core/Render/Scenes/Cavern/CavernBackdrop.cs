@@ -37,6 +37,7 @@ namespace Prazsky.Core.Render
 
         private readonly Effect _effect;
         private readonly EffectTechnique _rock, _rockReduced, _rockMirrored, _formation, _formationReduced, _formationMirrored,
+            _dripstone, _dripstoneMirrored,
             _crystal, _crystalMirrored, _glowworm, _shaft, _beam, _fly, _depth;
         private readonly EffectParameter _viewProjection, _cameraPosition, _time, _viewportSize, _lightPosition, _lightColor,
             _lightCount, _reflection, _reflectionAvailable, _glowwormPixels, _glowwormLevel, _glowwormTurn, _crystalFlare, _showSeconds, _beamLevel;
@@ -107,6 +108,8 @@ namespace Prazsky.Core.Render
             _formation = _effect.Techniques["Formation"];
             _formationReduced = _effect.Techniques["FormationReduced"];
             _formationMirrored = _effect.Techniques["FormationMirrored"];
+            _dripstone = _effect.Techniques["Dripstone"];
+            _dripstoneMirrored = _effect.Techniques["DripstoneMirrored"];
             _crystal = _effect.Techniques["Crystal"];
             _crystalMirrored = _effect.Techniques["CrystalMirrored"];
             _glowworm = _effect.Techniques["Glowworm"];
@@ -225,8 +228,9 @@ namespace Prazsky.Core.Render
             {
                 var clock = System.Diagnostics.Stopwatch.StartNew();
                 CavernMeshes.Arrays arrays = CavernMeshes.Arrays.Build(placed.Result, detail);
+                int formations = (detail.Dripstone ? arrays.Dripstone.Indices : arrays.Formations.Indices).Length / 3;
                 Console.WriteLine($"[cavern] {(fine ? "fine" : "coarse")} meshes built off the frame in {clock.ElapsedMilliseconds} ms: " +
-                    $"rock {arrays.Rock.Vertices.Length} vertices, formations {arrays.Formations.Indices.Length / 3} triangles");
+                    $"rock {arrays.Rock.Vertices.Length} vertices, formations {formations} triangles");
                 return arrays;
             }, TaskScheduler.Default);
         }
@@ -510,7 +514,10 @@ namespace Prazsky.Core.Render
             _viewportSize.SetValue(new Vector2(viewport.Width, viewport.Height));
             _glowwormPixels.SetValue(GLOWWORM_PIXELS * viewport.Height / 1080f);
 
-            DrawHall(meshes, _fullDetail ? _rock : _rockReduced, _fullDetail ? _formation : _formationReduced, _crystal,
+            //The sculpted formations have their own program (#1460). Asked of the mesh, not of the tier: the other detail's mesh
+            //is drawn until a changed tier's own is ready
+            EffectTechnique formation = meshes.Dripstone ? _dripstone : _fullDetail ? _formation : _formationReduced;
+            DrawHall(meshes, _fullDetail ? _rock : _rockReduced, formation, _crystal,
                 RasterizerState.CullCounterClockwise);
 
             if (splashes > 0)
@@ -731,7 +738,7 @@ namespace Prazsky.Core.Render
             _viewportSize.SetValue(new Vector2(width, height));
             _glowwormPixels.SetValue(GLOWWORM_PIXELS * height / 1080f);
 
-            DrawHall(meshes, _rockMirrored, _formationMirrored, _crystalMirrored, RasterizerState.CullClockwise);
+            DrawHall(meshes, _rockMirrored, meshes.Dripstone ? _dripstoneMirrored : _formationMirrored, _crystalMirrored, RasterizerState.CullClockwise);
 
             //The crowns stand in the mirror as the hall does; a ring lies in its plane and has no reflection
             if (splashes > 0)

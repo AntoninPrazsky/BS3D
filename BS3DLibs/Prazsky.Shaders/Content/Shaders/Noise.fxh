@@ -200,6 +200,46 @@ float GradientNoise3(float3 p)
                  dot(NoiseHash33(i + float3(1, 1, 1)), f - float3(1, 1, 1)), u.x), u.y), u.z);
 }
 
+//GradientNoise3 and its own slope (#1460): x the value, yzw how it climbs along x, y and z. For a height whose normal is
+//wanted at every pixel: PerturbNormalFromHeight reads the slope off ddx and ddy, which are one answer for each 2 x 2 block
+//of pixels, so a relief a few pixels wide comes out in blocks twice the pixel's size where nothing supersamples it. Cost:
+//the same eight hashes, and about a third over GradientNoise3.
+float4 GradientNoise3Slope(float3 p)
+{
+    float3 i = floor(p);
+    float3 f = frac(p);
+    float3 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+    float3 du = 30.0 * f * f * (f * (f - 2.0) + 1.0);
+
+    float3 ga = NoiseHash33(i);
+    float3 gb = NoiseHash33(i + float3(1, 0, 0));
+    float3 gc = NoiseHash33(i + float3(0, 1, 0));
+    float3 gd = NoiseHash33(i + float3(1, 1, 0));
+    float3 ge = NoiseHash33(i + float3(0, 0, 1));
+    float3 gf = NoiseHash33(i + float3(1, 0, 1));
+    float3 gg = NoiseHash33(i + float3(0, 1, 1));
+    float3 gh = NoiseHash33(i + float3(1, 1, 1));
+
+    float a = dot(ga, f);
+    float b = dot(gb, f - float3(1, 0, 0));
+    float c = dot(gc, f - float3(0, 1, 0));
+    float d = dot(gd, f - float3(1, 1, 0));
+    float e = dot(ge, f - float3(0, 0, 1));
+    float g = dot(gf, f - float3(1, 0, 1));
+    float h = dot(gg, f - float3(0, 1, 1));
+    float k = dot(gh, f - float3(1, 1, 1));
+
+    float3 single = float3(b - a, c - a, e - a);
+    float3 pair = float3(a - b - c + d, a - c - e + h, a - b - e + g);  //xy, yz, zx
+    float all = -a + b + c - d + e - g - h + k;
+    float3 uu = u * u.yzx;
+
+    float value = a + dot(u, single) + dot(uu, pair) + u.x * uu.y * all;
+    float3 slope = lerp(lerp(lerp(ga, gb, u.x), lerp(gc, gd, u.x), u.y), lerp(lerp(ge, gf, u.x), lerp(gg, gh, u.x), u.y), u.z)
+        + du * (single + u.yzx * pair + u.zxy * pair.zxy + uu.yzx * all);
+    return float4(value, slope);
+}
+
 //--- Fractal Brownian motion --------------------------------------------------------------------------
 //Octaves of gradient noise, each about twice the frequency and half the amplitude of the last, the domain
 //ROTATED between octaves - without the rotation the octaves' lattices align and their common axes read as
