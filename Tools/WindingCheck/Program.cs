@@ -75,6 +75,7 @@ namespace BS3D.Tools.WindingCheck
             ("SkyDome", "the dome keeps its captured order on purpose: seen from inside (CLAUDE.md)"),
             ("WireBoxMesh", "wound inward on purpose: its faces front the camera inside the outline (its AddBox doc)"),
             ("FunnelRimsMesh", "zero-thickness ribbons drawn CullNone without TwoSidedNormals: no front face is read"),
+            ("CavernDripstone(fine)", "every body is shut and its volume is the right way out (CavernDripstoneTests); a few dozen of its 1.3 million triangles lie in the tight fold under a column's fringe, where the normal averaged over the fold faces away from them"),
         };
 
         private sealed class Part
@@ -267,6 +268,12 @@ namespace BS3D.Tools.WindingCheck
             //glowworms and shafts at Low and Medium's detail, and the Potato path's crystals
             var cavern = new CavernChamber(new CavernSceneConfig());
             yield return ("CavernMeshes(coarse)", () => new CavernMeshes(d, CavernMeshes.Arrays.Build(cavern, CavernGeometry.Detail.Coarse)));
+            //High and Ultra's formations (#1460): a mesh of their own, on the plain vertex the tool reads
+            yield return ("CavernDripstone(fine)", () =>
+            {
+                (CavernDripstoneVertex[] sculpted, int[] i) = CavernDripstone.Build(cavern, CavernGeometry.Detail.Fine);
+                return new CavernProceduralMesh(d, Array.ConvertAll(sculpted, v => new VertexPositionNormalTexture(v.Position, v.Normal, v.Place)), i);
+            });
             yield return ("CavernProceduralMesh(potato cluster)", () =>
             {
                 (VertexPositionNormalTexture[] v, int[] i) = CavernGeometry.BuildClusterPlain(cavern.Clusters[0], 0);

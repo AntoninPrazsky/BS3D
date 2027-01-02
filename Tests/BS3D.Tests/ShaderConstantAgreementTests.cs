@@ -56,6 +56,7 @@ namespace BS3D.Tests
             ("Flame.fx", "SavannaBackdrop.cs"),
             ("Cavern.fx", "CavernBackdrop.cs"),
             ("Cavern.fx", "CavernCelebration.cs"),
+            ("Cavern.fx", "CavernDripstone.cs"),
             ("Circus.fx", "CircusBackdrop.cs"),
             ("Circus.fx", "CircusCelebration.cs"),
             ("CircusShow.fx", "CircusShowParticles.cs"),

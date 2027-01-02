@@ -499,9 +499,9 @@ static const float THICKEST = 4.0;          //and the thickness that Told.z runs
 static const float SHAFT_SIDE_LIGHT = 2.2;  //a shaft's own light on the stone beside it, over ShaftColor
 static const float SHAFT_SIDE_NEAR = 30.0;  //world units: how far from the beam that light has halved
 
-static const float3 STAIN_TAN = float3(0.80, 0.56, 0.34);   //over the calcite's colour: thin iron
-static const float3 STAIN_RUST = float3(0.44, 0.20, 0.09);  //iron
-static const float3 STAIN_DARK = float3(0.16, 0.15, 0.15);  //manganese
+static const float3 STAIN_TAN = float3(0.88, 0.66, 0.44);   //over the calcite's colour: thin iron
+static const float3 STAIN_RUST = float3(0.56, 0.27, 0.13);  //iron
+static const float3 STAIN_DARK = float3(0.24, 0.22, 0.21);  //manganese
 
 //One layer of relief: a height in world units and its slope, off noise read at p * scale and faded as its finest period
 //nears the pixel. `crease` 0 takes the noise as it is, 1 its size alone: round tops with a sharp crease between two
@@ -552,7 +552,7 @@ float3 LightDripstone(float3 albedo, float3 p, float3 normal, float3 filmNormal,
         shine += light * pow(saturate(dot(filmNormal, normalize(l + view))), 220.0);
     }
 
-    colour += shine * (film * 1.1);
+    colour += shine * (film * 0.8);
     return colour + albedo * ShaftColor * (ShaftPool(p, normal) * ShaftStrength * 3.0);
 }
 
@@ -582,26 +582,29 @@ float4 DripstoneScene(DripstoneOutput input, uniform bool mirrored)
     {
         //Ribs down the flow, ledges across it, and where the body is dry the knobs and pits of a crust
         float dry = 1.0 - live;
-        float4 rib = Relief(p, float3(2.3, 0.15, 2.3), 0.30, 1.0, footprint);
-        float4 ledge = Relief(p, float3(0.55, 3.1, 0.55), 0.060, 0.0, footprint);
-        float4 crust = Relief(p + 5.0, float3(4.6, 3.4, 4.6), lerp(0.045, 0.13, dry), 1.0, footprint);
-        float4 pit = Relief(p + 9.0, float3(11.0, 8.0, 11.0), 0.030, 1.0, footprint);
+        //The ribs are read off a field drawn out along the vertical, so they go where a face lies down: there its slices
+        //would be contour lines
+        float steep = saturate(1.35 * (1.0 - baseNormal.y * baseNormal.y) - 0.25);
+        float4 rib = Relief(p, float3(2.3, 0.22, 2.3), 0.30, 1.0, footprint) * (steep * steep);
+        float4 ledge = Relief(p, float3(0.9, 2.7, 0.9), 0.050, 0.0, footprint);
+        float4 crust = Relief(p + 5.0, float3(4.9, 2.6, 4.9), lerp(0.03, 0.10, dry), 0.8, footprint);
+        float4 pit = Relief(p + 9.0, float3(12.0, 9.0, 12.0), 0.030, 0.7, footprint);
         ribs = rib.x / 0.30;
-        grain = crust.x / 0.13 + pit.x / 0.06;
+        grain = crust.x / 0.10 + pit.x / 0.06;
         slope = rib.yzw + ledge.yzw + crust.yzw + pit.yzw;
     }
     slope -= baseNormal * dot(slope, baseNormal);
     float3 normal = normalize(baseNormal - slope);
 
     //Out of the relief, the mesh's and the pixel's own: what a crease keeps of the light, and where a stain stays
-    float height = saturate(crest + 0.55 * (ribs - 0.28) + 0.25 * (grain - 0.3));
+    float height = saturate(crest + 0.50 * (ribs - 0.28) + 0.25 * (grain - 0.3));
 
     //Cream where it is fed, tan to rust by patches and down the paths' edges, manganese in the creases of the old parts
-    float stain = saturate(0.42 - 0.9 * patches + 0.75 * paths - 0.35 * tip);
-    float3 albedo = CalciteColor * 1.25 * lerp(1.0, STAIN_TAN, saturate(stain * 1.8));
-    albedo = lerp(albedo, CalciteColor * STAIN_RUST, smoothstep(0.55, 1.0, stain) * 0.75);
-    float soot = smoothstep(0.10, 0.34, -paths + 0.25 * (0.5 - height)) * (1.0 - 0.7 * live);
-    albedo = lerp(albedo, CalciteColor * STAIN_DARK, 0.75 * soot);
+    float stain = saturate(0.30 - 0.9 * patches + 0.75 * paths - 0.35 * tip);
+    float3 albedo = CalciteColor * 1.75 * lerp(1.0, STAIN_TAN, saturate(stain * 1.8));
+    albedo = lerp(albedo, CalciteColor * 1.4 * STAIN_RUST, smoothstep(0.55, 1.0, stain) * 0.7);
+    float soot = smoothstep(0.14, 0.40, -paths + 0.25 * (0.5 - height)) * (1.0 - 0.7 * live);
+    albedo = lerp(albedo, CalciteColor * STAIN_DARK, 0.65 * soot);
     albedo *= 0.55 + 0.62 * height;
 
     //Where it comes out of the rock it is the rock: its colour, its light under the worms, and the dark of the join
@@ -616,7 +619,7 @@ float4 DripstoneScene(DripstoneOutput input, uniform bool mirrored)
     film = max(film, shore);
     albedo *= lerp(1.0, 0.62, film);
     //It fills what is finer than itself
-    float3 filmNormal = normalize(lerp(baseNormal, normal, 0.55));
+    float3 filmNormal = normalize(lerp(baseNormal, normal, 0.45));
 
     float3 colour;
     if (!mirrored && p.y < WaterLevelY)

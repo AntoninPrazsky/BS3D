@@ -96,6 +96,11 @@ namespace Prazsky.Core.Render
             return f < LIP ? f / LIP * (f / LIP) : 1f - ShaderMath.SmoothStep(LIP, 1f, f);
         }
 
+        //How far the body spreads where it leaves the rock: most at the surface, less over it by `reach`, and gone a little way
+        //in, where rings that wide would cross each other at the bend of what carries the end
+        private static float Skirt(float over, float reach) =>
+            over > 0f ? MathF.Exp(-over / reach) : ShaderMath.SmoothStep(-1.6f, 0f, over);
+
         private static float Patch(Vector3 at, float scale, float seed) =>
             ShaderMath.SmoothStep(-0.15f, 0.25f, CavernNoise.Gradient(at * scale + new Vector3(seed, 41f, 2f)));
 
@@ -161,7 +166,7 @@ namespace Prazsky.Core.Render
                     float ribs = Ribs(cos, sin, s.Girth, along, perUnit, standing ? 0.22f : 0.09f, s.Seed) * room;
                     float ledge = Ledge(points[a], standing ? -along : along, ledgePeriod, s.Seed);
                     float terraced = standing ? 0.55f + 0.45f * Patch(points[a], 0.3f, s.Seed) : Patch(points[a], 0.16f, s.Seed);
-                    float relief = (standing ? 0.13f : 0.19f) * ribs + (standing ? 0.34f : 0.17f) * terraced * (ledge - 0.35f) * room;
+                    float relief = (standing ? 0.13f : 0.16f) * ribs + (standing ? 0.34f : 0.14f) * terraced * (ledge - 0.35f) * room;
                     Vector3 p = centre + radial * (radius * (1f + relief) * round);
 
                     //What drips off a ledge's edge hangs under it, where a rib reaches it
@@ -170,10 +175,10 @@ namespace Prazsky.Core.Render
                     //The skirt: where it leaves the rock the body spreads over it
                     float over = Over(rock, p, standing);
                     float reach = 0.35f + 0.45f * s.Girth;
-                    p += radial * (s.Girth * (standing ? 0.75f : 0.60f) * MathF.Exp(-MathF.Max(over, 0f) / reach) * (0.75f + 0.5f * MathF.Max(0f, ribs)) * (1f - seated));
+                    p += radial * (s.Girth * (standing ? 0.75f : 0.60f) * Skirt(over, reach) * (0.75f + 0.5f * MathF.Max(0f, ribs)) * (1f - seated));
 
                     if (seated > 0f) p = Vector3.Lerp(p, OnPolygon(polygon, a, seats), seated);
-                    float cavity = Math.Clamp(0.5f + 0.42f * ribs + 0.55f * terraced * (ledge - 0.45f), 0f, 1f);
+                    float cavity = Math.Clamp(0.5f + 0.42f * ribs + (standing ? 0.45f : 0.22f) * terraced * (ledge - 0.45f), 0f, 1f);
                     grid.Put(r, a, p, new Vector2(MathF.Max(t, 0f), s.Seed % 1f), cavity, Over(rock, p, standing), radius * round);
                 }
             }
@@ -222,14 +227,15 @@ namespace Prazsky.Core.Render
                     //between them, most at the foot
                     float ribs = Ribs(cos, sin, c.Girth, y, perUnit, 0.05f, c.Seed);
                     float tier = Ledge(points[a], -y, 13f, c.Seed);
+                    float tiered = Patch(points[a], 0.045f, c.Seed + 7f);
                     float ledge = Ledge(points[a], -y, 2.9f, c.Seed + 31f);
                     float terraced = MathF.Max(Patch(points[a], 0.07f, c.Seed), MathF.Exp(-t * 7f));
-                    Vector3 p = centre + radial * (radius + 0.62f * ribs + 1.5f * (tier - 0.35f) + 0.55f * terraced * (ledge - 0.35f));
+                    Vector3 p = centre + radial * (radius + 0.62f * ribs + (0.4f + 1.1f * tiered) * (tier - 0.35f) + 0.55f * terraced * (ledge - 0.35f));
                     float crest = MathF.Max(0f, ribs + 0.35f);
-                    p.Y -= (1.6f * tier * tier * tier + 0.55f * terraced * ledge * ledge) * crest * (1f - seated);
+                    p.Y -= ((0.4f + 0.8f * tiered) * tier * tier * tier + 0.35f * terraced * ledge * ledge) * crest * (1f - seated);
 
                     float over = Over(rock, p, false);
-                    p += radial * (1.8f * MathF.Exp(-MathF.Max(over, 0f) / 3f) * (0.6f + 0.6f * crest) * (1f - seated));
+                    p += radial * (1.8f * Skirt(over, 3f) * (0.6f + 0.6f * crest) * (1f - seated));
 
                     if (seated > 0f) p = Vector3.Lerp(p, OnPolygon(polygon, a, COLUMN_SEATS), seated);
                     float cavity = Math.Clamp(0.45f + 0.38f * ribs + 0.30f * (tier - 0.35f) + 0.35f * terraced * (ledge - 0.4f), 0f, 1f);
@@ -276,32 +282,39 @@ namespace Prazsky.Core.Render
             }
 
             //The rings as a shut mesh: the first ring's cap facing `first`, and at the other end a fan to `tip`, or a cap facing
-            //`last`. `down` says which way round the rings' order and the facets' order make an outward normal (a cone's axis
-            //leads away from its first ring as its side and its other direction turn; a column's turn the other way)
+            //`last`. `down` says which way round the rings' order and the facets' order make an outward normal (a cone's rings
+            //are laid down its axis, a column's up)
             public void Write(Part part, bool down, Vector3 first, Vector3? tip, Vector3 last)
             {
-                for (int r = 0; r < _rings; r++)
-                    for (int a = 0; a < _around; a++)
-                    {
-                        int k = r * _around + a;
-                        Vector3 across = _positions[r * _around + (a + 1) % _around] - _positions[r * _around + (a + _around - 1) % _around];
-                        Vector3 along = _positions[Math.Min(r + 1, _rings - 1) * _around + a] - _positions[Math.Max(r - 1, 0) * _around + a];
-                        Vector3 normal = down ? Vector3.Cross(across, along) : Vector3.Cross(along, across);
-                        normal = normal.LengthSquared() > 1e-12f ? Vector3.Normalize(normal) : last;
-                        part.Vertices.Add(new CavernDripstoneVertex(_positions[k], normal, _places[k], _told[k]));
-                    }
-
+                //A vertex's normal is its triangles' by their area: where a fringe folds over, the two neighbours across it say
+                //nothing of the face between them
+                var normals = new Vector3[_positions.Length];
                 for (int r = 0; r < _rings - 1; r++)
                     for (int a = 0; a < _around; a++)
                     {
                         int v00 = r * _around + a, v10 = r * _around + (a + 1) % _around;
                         int v01 = v00 + _around, v11 = v10 + _around;
-                        if (down) { Add(part, v00, v01, v10); Add(part, v10, v01, v11); }
-                        else { Add(part, v00, v10, v01); Add(part, v10, v11, v01); }
+                        if (down) { Face(part, normals, v00, v01, v10); Face(part, normals, v10, v01, v11); }
+                        else { Face(part, normals, v00, v10, v01); Face(part, normals, v10, v11, v01); }
                     }
+                for (int k = 0; k < _positions.Length; k++)
+                {
+                    Vector3 normal = normals[k].LengthSquared() > 1e-12f ? Vector3.Normalize(normals[k]) : last;
+                    part.Vertices.Add(new CavernDripstoneVertex(_positions[k], normal, _places[k], _told[k]));
+                }
 
                 Cap(part, 0, first, null);
                 Cap(part, _rings - 1, last, tip);
+            }
+
+            //A triangle of the side, clockwise seen from outside, and its say in its corners' normals
+            private void Face(Part part, Vector3[] normals, int a, int b, int c)
+            {
+                Add(part, a, b, c);
+                Vector3 outward = Vector3.Cross(_positions[c] - _positions[a], _positions[b] - _positions[a]);
+                normals[a] += outward;
+                normals[b] += outward;
+                normals[c] += outward;
             }
 
             private static void Add(Part part, int a, int b, int c)
