@@ -26,6 +26,9 @@ namespace Prazsky.Core.Render
 
         private readonly Effect _savannaEffect;
 
+        //What the grass's soft shadow measures the sun's map by (#1435), pushed with the map's casters each frame
+        private readonly EffectParameter _savannaShadowPerUnitParam;
+
         //Its camera grid and the pass that draws it (#580)
         private readonly TerrainPass _savannaPass;
 
@@ -143,6 +146,8 @@ namespace Prazsky.Core.Render
             //--- Savanna: a flat lattice the shader displaces into gentle grassland (per-pixel normal, no grid)
             _savannaEffect = content.Load<Effect>("Shaders/Savanna");
             _savannaPass = new TerrainPass(Services, _savannaEffect, SAVANNA_GRID_N, SAVANNA_EXTENT, "SavannaTime");
+
+            _savannaShadowPerUnitParam = _savannaEffect.Parameters["SoftShadowPerUnit"];
 
             ApplySavannaParameters();
 
@@ -319,6 +324,7 @@ namespace Prazsky.Core.Render
             _savannaEffect.Parameters["TrailStrength"].SetValue(_savannaConfig.TrailStrength);
             _savannaEffect.Parameters["TrailWidth"].SetValue(_savannaConfig.TrailWidth);
             _savannaEffect.Parameters["TrailFrequency"].SetValue(_savannaConfig.TrailFrequency);
+            _savannaEffect.Parameters["SoftShadowThins"].SetValue(SavannaSceneConfig.ShadowThins);
 
             ApplyHearthParameters();
         }
@@ -956,6 +962,7 @@ namespace Prazsky.Core.Render
             if (_savannaScatter == null) return;
 
             _acaciaEffect.Parameters["ShadowViewProjection"].SetValue(shadowViewProjection);
+            _savannaShadowPerUnitParam.SetValue(SunShadowMap.PerUnit(shadowViewProjection));
 
             //The map exists only at scene detail, so the plate crowns never cast into it and the leaf sprays
             //do, their leaflets cut out here as on screen (#610) — the dapple under a tree is the leaves'.

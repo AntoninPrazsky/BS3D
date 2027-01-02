@@ -138,6 +138,17 @@ namespace Prazsky.Core.Render
                 texelX);
         }
 
+        /// <summary>
+        /// How much of the map's UV (x across, y up) and of its depth (z) one world unit is, across the light and along it, for a
+        /// map drawn with <paramref name="viewProjection"/>: what a receiver that widens a shadow with the way it has come
+        /// measures by (<c>SoftShadow.fxh</c>, #1435). The view being a rotation, they are the lengths of the matrix's columns,
+        /// halved where clip space's two units are one of UV.
+        /// </summary>
+        internal static Vector3 PerUnit(in Matrix viewProjection) => new(
+            0.5f * new Vector3(viewProjection.M11, viewProjection.M21, viewProjection.M31).Length(),
+            0.5f * new Vector3(viewProjection.M12, viewProjection.M22, viewProjection.M32).Length(),
+            new Vector3(viewProjection.M13, viewProjection.M23, viewProjection.M33).Length());
+
         public void Dispose()
         {
             Target?.Dispose();

@@ -17,6 +17,8 @@
 #include "Noise.fxh"
 //The sun's cast shadows (#469): the acacias, the rocks and the mounds on the grass, off SceneRenderer's map.
 #include "Shadows.fxh"
+//And how the grass reads them (#1435): an edge that widens and thins with the way the light has come.
+#include "SoftShadow.fxh"
 
 float4x4 View;
 float4x4 Projection;
@@ -448,12 +450,19 @@ float4 SavannaField(SavannaVertexOutput input, bool detail)
     //drift across the sky sweep their shadows over the field
     float sunlight = CloudSunlight(worldPosition, SunDirection);
 
-    //The sun's cast shadows (#469), into the same sunlight factor the clouds dim: the sun term, the sheen and
-    //the backlit glow all read off it, so shadowed grass neither glints nor glows. The base normal rather than
-    //the combed one, so the blades' relief does not put the field in and out of its own bias.
+    //The sun's cast shadows (#469), into the same sunlight factor the clouds dim, and soft with the way they have come
+    //(#1435, SoftShadow.fxh). The sun term takes them whole, its own N.L having said how much sun there is to lose. The
+    //sheen and the backlit glow do not ask which way the ground faces, so they take them by the grip: shadowed grass
+    //neither glints nor glows on the plain, and a slope turned from the sun carries no dark bands. The base normal rather
+    //than the combed one, so the blades' relief does not put the field in and out of its own bias.
+    float bladelight = sunlight;
     [branch]
     if (ShadowStrength > 0.0)
-        sunlight *= SunShadow(worldPosition, baseNormal, SunDirection);
+    {
+        float2 shadow = SoftSunShadow(worldPosition, baseNormal, SunDirection);
+        sunlight *= shadow.x;
+        bladelight *= lerp(1.0, shadow.x, SoftShadowGrip(baseNormal, SunDirection, shadow.y));
+    }
 
     float ndotl = saturate(dot(normal, SunDirection));
     float3 skyAmbient = lerp(HorizonColor, ZenithColor, saturate(normal.y * 0.5 + 0.5));
@@ -482,12 +491,12 @@ float4 SavannaField(SavannaVertexOutput input, bool detail)
 
     float3 sheenColor = lerp(grass, GrassTipColor, 0.5) + 0.1;
     color += bladeCover * GrassSheenStrength * grazing * sheenColor
-        * (skyAmbient * AmbientStrength + SunColor * (0.35 * sunlight));
+        * (skyAmbient * AmbientStrength + SunColor * (0.35 * bladelight));
 
     float towardSun = saturate(dot(-toCamera, SunDirection));
     float backlit = towardSun * towardSun;
     backlit *= backlit * backlit;
-    color += bladeCover * GrassTranslucency * backlit * sunlight * (0.35 + 0.65 * pow(grazing, 0.33))
+    color += bladeCover * GrassTranslucency * backlit * bladelight * (0.35 + 0.65 * pow(grazing, 0.33))
         * SunColor * lerp(grass, GrassTipColor, 0.7);
 
     //Horizon haze: the distant field softens into the skyline

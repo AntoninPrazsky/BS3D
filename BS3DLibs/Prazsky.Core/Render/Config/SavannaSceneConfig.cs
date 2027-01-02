@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Text.Json.Serialization;
+using Microsoft.Xna.Framework;
 
 namespace Prazsky.Core.Render
 {
@@ -29,6 +30,28 @@ namespace Prazsky.Core.Render
             //things that move it.
             Shadows = new ShadowConfig(strength: 0.9f, extent: 260f);
         }
+
+        /// <summary>
+        /// THE ONE SWITCH between the two hillsides of #1435: true, the trees and the bushes up on the crest lay their long shadow
+        /// on the slope below as a real one is, soft and half thinned away by the distance; false, the slope is clean, a shadow
+        /// being gone by the time it has come <see cref="CLEAN_HILL_GAP"/> units. What stands on the plain keeps the shadow at
+        /// its foot either way.
+        /// </summary>
+        internal const bool HILL_TAKES_SHADOW = true;
+
+        /// <summary>How far, in world units along the light, a shadow comes before it has thinned all it will (<see cref="SHADOW_THIN_MOST"/>).</summary>
+        internal const float SHADOW_THIN_GAP = 150f;
+
+        /// <summary>The most of a shadow that thins away with distance, where the hill takes one.</summary>
+        internal const float SHADOW_THIN_MOST = 0.5f;
+
+        /// <summary>How far a shadow comes before it is gone altogether, where the hill is kept clean.</summary>
+        internal const float CLEAN_HILL_GAP = 40f;
+
+        /// <summary>Savanna.fx's <c>SoftShadowThins</c>: the share of a shadow gone with every unit it has come, and the most that goes.</summary>
+        internal static Vector2 ShadowThins => HILL_TAKES_SHADOW
+            ? new Vector2(SHADOW_THIN_MOST / SHADOW_THIN_GAP, SHADOW_THIN_MOST)
+            : new Vector2(1f / CLEAN_HILL_GAP, 1f);
 
         /// <summary>Mean grass level, sitting at the island's foot (world origin clearing).</summary>
         public float LevelY { get; set; } = -13.5f;
